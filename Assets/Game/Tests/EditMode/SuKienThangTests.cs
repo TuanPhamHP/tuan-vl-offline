@@ -84,8 +84,8 @@ namespace LacKiem.Tests
             Assert.IsTrue(g.SktExpire()); Assert.AreEqual(1, g.SktMonthNow); Assert.AreEqual("Vui Tết Đoàn Viên", g.SktNow.Name);
             Assert.AreEqual(0, Have(g, mo.Mat(1)) + Have(g, mo.Cake(1)) + Have(g, mo.Cake(3)) + Have(g, SuKienThang.HOP), 1e-9);
             Assert.AreEqual(0, g.SktUsed(0) + g.SktUsed(1) + g.SktUsed(2), 1e-9);
-            // Dưới cấp 80 không tham gia
-            c.Lvl = 70; Give(g, g.SktNow.Cake(1), 1); StringAssert.Contains("Cấp 80", g.SktUseWhy(0) ?? "");
+            // Dưới cấp 50 không tham gia (chủ dự án 26/12/2026 hạ từ 80 của server)
+            c.Lvl = 45; Give(g, g.SktNow.Cake(1), 1); StringAssert.Contains("Cấp 50", g.SktUseWhy(0) ?? "");
         }
 
         /// <summary>Chữ theo thiết kế giao-dien/su-kien-thang.md: đủ 12 tháng ở mỗi bảng, không câu rỗng; tên món mới (mục 5); đủ icon riêng ở Items/Pack</summary>

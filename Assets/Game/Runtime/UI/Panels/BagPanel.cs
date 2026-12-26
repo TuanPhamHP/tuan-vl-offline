@@ -33,6 +33,8 @@ namespace LacKiem.Runtime.UI
         public override bool Bare => true;
         public override bool Edges => true;
         public override bool AsideLeft => true;
+        /// <summary>Điện thoại: Hành trang sát mép phải, cột thẻ chi tiết bên trái (chủ dự án 26/12/2026), như máy tính (Edges, AsideLeft)</summary>
+        public override bool SheetRight => true;
         public override float FrameH => PairH(Host);
         /// <summary>Hệ số phóng cửa sổ JX2 trên máy tính</summary>
         public const float DESK_K = 1.3f;
@@ -66,6 +68,8 @@ namespace LacKiem.Runtime.UI
         string potSel;
         /// <summary>Món hàng cửa hàng linh thạch đang xem thẻ (id trong Shops.HELD); mỗi lúc chỉ xem một trong ba loại</summary>
         string goodsSel;
+        /// <summary>Số món định dùng một lần ở thẻ món hàng (UseRow); chọn món khác thì về 1</summary>
+        int useN = 1;
         /// <summary>Chọn hàng loạt (chủ dự án 22/12/2026): 0 tắt, 1 bán nhanh, 2 phân giải nhanh; các món đang chọn</summary>
         int bulk;
         readonly HashSet<Item> picked = new HashSet<Item>();
@@ -190,12 +194,34 @@ namespace LacKiem.Runtime.UI
 
         void PickGoods(string id)
         {
-            goodsSel = goodsSel == id ? null : id; sel = null; potSel = null; Msg = null; Note = null; Host.Refresh();
+            goodsSel = goodsSel == id ? null : id; useN = 1; sel = null; potSel = null; Msg = null; Note = null; Host.Refresh();
         }
 
         /// <summary>
-        /// Thẻ của món hàng đang chọn. Món dùng được (hai món đan ủy thác) có nút "Dùng" gọi Game.UseGoods: mỗi viên cộng 8 giờ vào
-        /// quỹ thời gian ủy thác. Món khác chỉ có dòng công dụng trên thẻ.
+        /// Hàng chọn số dùng (chủ dự án 26/12/2026: "khi dùng nên cho chọn số dùng, và có nút tất cả"): bớt, thêm 10 hay 1, Tất cả, rồi nút
+        /// dùng gọi use(n). Có dưới hai món thì chỉ có nút dùng
+        /// </summary>
+        VisualElement UseRow(double have, string label, System.Action<int> use)
+        {
+            int max = (int)System.Math.Max(1, System.Math.Floor(have)); useN = System.Math.Max(1, System.Math.Min(useN, max));
+            var box = new VisualElement();
+            if (max >= 2)
+            {
+                var row = new VisualElement(); row.style.flexDirection = FlexDirection.Row; row.style.alignItems = Align.Center; row.style.marginBottom = 4;
+                Button Step(string t, int d) { var b = Btn(t, () => { useN = System.Math.Max(1, System.Math.Min(max, useN + d)); Msg = null; Note = null; Host.Refresh(); }, "#24201a", 13); b.style.flexGrow = 1; b.style.marginRight = 3; return b; }
+                row.Add(Step("−10", -10)); row.Add(Step("−", -1));
+                var n = Lbl(Fmt.Num(useN), 15, Theme.TX1, true); n.style.minWidth = 44; n.style.unityTextAlign = UnityEngine.TextAnchor.MiddleCenter; n.style.marginRight = 3; row.Add(n);
+                row.Add(Step("+", 1)); row.Add(Step("+10", 10));
+                var all = Btn("Tất cả", () => { useN = max; Msg = null; Note = null; Host.Refresh(); }, "#3a3222", 13); all.style.flexGrow = 1.4f; row.Add(all);
+                box.Add(row);
+            }
+            box.Add(Btn(max >= 2 ? label + " " + Fmt.Num(useN) : label, Act(() => use(useN)), "#2d3a22", 14));
+            return box;
+        }
+
+        /// <summary>
+        /// Thẻ của món hàng đang chọn. Món dùng được có hàng chọn số rồi nút "Dùng" gọi Game.UseGoods từng món tới đủ số hay tới khi không
+        /// dùng được nữa; hai món đan ủy thác cộng 8 giờ mỗi viên vào quỹ thời gian ủy thác. Món khác chỉ có dòng công dụng trên thẻ.
         /// </summary>
         VisualElement GoodsCard(Game g, float w)
         {
@@ -319,27 +345,40 @@ namespace LacKiem.Runtime.UI
                 bx.style.width = Length.Percent(48); bg.style.width = Length.Percent(48); bx.style.marginTop = bg.style.marginTop = 3; row.Add(bx); row.Add(bg);
                 return GearUi.GoodsCard(g, id, w, row);
             }
-            // Túi Quà Võ Lâm (Game.TuiQua.cs): "Dùng" mở một túi, "Mở hết" mở tới TuiQua.OPEN_ALL túi; kết quả ghi ở dòng báo và nhật ký
+            // Túi Quà Võ Lâm (Game.TuiQua.cs): chọn số túi (tới TuiQua.OPEN_ALL mỗi lần) rồi mở; kết quả ghi ở dòng báo và nhật ký
             if (id == TuiQua.ID)
-            {
-                Button Open(int n, string label) => Btn(label, Act(() =>
+                return GearUi.GoodsCard(g, id, w, UseRow(System.Math.Min(g.TqHave(), TuiQua.OPEN_ALL), "Mở", n =>
                 {
                     string why = g.TqOpenWhy(); string got = why == null ? g.TqOpen(n) : null;
                     if (got == null) { Fail(why ?? g.TqOpenWhy() ?? "Chưa mở được lúc này."); return; }
                     Note = got + $" Hôm nay đã nhận {Fmt.Num(g.TqToday())}/{Fmt.Num(g.TqLimit())} túi từ hoạt động.";
-                }), n > 1 ? "#3a3222" : "#2d3a22", 14);
-                return g.TqHave() >= 2 ? GearUi.GoodsCard(g, id, w, Open(1, "Dùng"), Open(TuiQua.OPEN_ALL, "Mở hết")) : GearUi.GoodsCard(g, id, w, Open(1, "Dùng"));
-            }
+                }));
             if (Shops.Usable(id))
-                use = Btn("Dùng", Act(() =>
+            {
+                // Món dùng một lần là xong (mở trang hành trang, mở cửa hàng đổi, gọi boss, ghép mảnh theo bộ) thì không chọn số
+                bool once = id == Shops.BAG_EXT_ITEM || id == TrangBiBo.CO_LINH || id == ThaiNhatThap.HHLJ || id == MonPhoBan.MANH_THIEN_MON || id == MonPhoBan.MANH_HC6 || id == MonPhoBan.MANH_HC7;
+                double have = once ? 1 : g.GoodsHave(id, false) + g.GoodsHave(id, true);
+                var row = UseRow(have, "Dùng", n =>
                 {
-                    string why = g.UseGoodsWhy(id);
-                    if (why != null || !g.UseGoods(id)) { Fail(why ?? "Chưa dùng được lúc này."); return; }
+                    // Game.UseGoodsN: Hộp Hên Xui, bánh Sự kiện tháng, túi đá quý gộp kết quả một dòng (SktLastText, GemLastText)
+                    int done = (int)g.UseGoodsN(id, n); string why = done < n ? g.UseGoodsWhy(id) : null;
+                    if (done == 0) { Fail(why ?? "Chưa dùng được lúc này."); return; }
+                    string name = ItemLooks.Goods(id).Name, more = done < n ? $" Dừng ở {Fmt.Num(done)}/{Fmt.Num(n)}: {why ?? "không dùng được nữa."}" : "";
+                    if (SuKienThang.IsGoods(id) && g.SktLastText != null) { Note = g.SktLastText + more; return; }
+                    if (Gem.PouchLv(id) > 0 && g.GemLastText != null) { Note = g.GemLastText + more; return; }
                     if (id == Shops.BAG_EXT_ITEM) { Note = $"Đã mở trang hành trang mở rộng thứ hai: hành trang có {Fmt.Num(Chars.BagCap(g.C))} ô."; Jx2Bag.ExtOpen = true; Jx2Bag.ExtPage = 1; return; }
-                    if (Jx2Books.Usable(id)) { Note = id == Jx2Books.K_TU_CHAN ? $"Tu vi {Fmt.Num(g.C.TuVi)} / {Fmt.Num(g.TuViMax)}." : "Tọa thiền ở tab Mật tịch của bảng Võ công để hưởng Nhân sâm."; return; }
-                    double left = g.OfflineLeft(out double dai);
-                    Note = $"Đã dùng {ItemLooks.Goods(id).Name}. Thời gian ủy thác còn {Fmt.Dur(left)}" + (dai >= 1 ? $", trong đó Đại Bạch Câu Hoàn {Fmt.Dur(dai)}." : ".");
-                }), "#2d3a22", 14);
+                    if (Jx2Books.Usable(id)) { Note = (id == Jx2Books.K_TU_CHAN ? $"Tu vi {Fmt.Num(g.C.TuVi)} / {Fmt.Num(g.TuViMax)}." : "Tọa thiền ở tab Mật tịch của bảng Võ công để hưởng Nhân sâm.") + more; return; }
+                    // Chỉ hai viên đan ủy thác mới báo quỹ thời gian ủy thác (trước đây món nào cũng báo, chủ dự án thấy ở Hộp Hên Xui 26/12/2026)
+                    if (id == Economy.PILL || id == Economy.PILL_DAI)
+                    {
+                        double left = g.OfflineLeft(out double dai);
+                        Note = $"Đã dùng {Fmt.Num(done)} {name}. Thời gian ủy thác còn {Fmt.Dur(left)}" + (dai >= 1 ? $", trong đó Đại Bạch Câu Hoàn {Fmt.Dur(dai)}." : ".") + more;
+                        return;
+                    }
+                    Note = $"Đã dùng {Fmt.Num(done)} {name}; vật phẩm nhận được ghi ở nhật ký." + more;
+                });
+                return GearUi.GoodsCard(g, id, w, row);
+            }
             return GearUi.GoodsCard(g, id, w, use);
         }
 
@@ -381,7 +420,8 @@ namespace LacKiem.Runtime.UI
             var main = Jx2Bag.Main(g, K, slots, (s, size) => SlotCell(g, s, size), tools, Host.Close, rows);
             row.Add(main.Root);
             if (Jx2Bag.ExtOpen) { var ext = Jx2Bag.Ext(g, K, slots, (s, size) => SlotCell(g, s, size), Host.Refresh, Jx2Bag.COLS * rows); ext.Root.style.marginLeft = GAP; row.Add(ext.Root); }
-            if (SideW > 0) row.Add(Side(g, SideW, Jx2Bag.H * K));
+            // Cột thẻ chi tiết nằm bên trái Hành trang (chủ dự án 26/12/2026)
+            if (SideW > 0) { var side = Side(g, SideW, Jx2Bag.H * K); side.style.marginLeft = 0; side.style.marginRight = GAP; row.Insert(0, side); }
             Body.Add(row);
             if (!Sheet && Aside != null) AsideCard(g);
         }

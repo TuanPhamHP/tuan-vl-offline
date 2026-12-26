@@ -177,7 +177,8 @@ namespace LacKiem.Runtime.UI
             }
             g.SktExpire();
             if (devLvl > 0) { c.Lvl = devLvl; devLvl = 0; }
-            if (tail == "lv") { devLvl = c.Lvl; c.Lvl = 50; }
+            // Cảnh "Cần cấp": dưới mốc tham gia 10 cấp, theo SuKienThang.LVL để đổi mốc không phải sửa lại
+            if (tail == "lv") { devLvl = c.Lvl; c.Lvl = SuKienThang.LVL - 10; }
             else if (!SkLvlOk(g)) { devLvl = c.Lvl; c.Lvl = 90; }
             var m = c.Mats;
             m[SuKienThang.K_A] = tail == "qua" ? SuKienThang.GIFT_REQ : 1240; m[SuKienThang.K_B] = 860; m[SuKienThang.K_C] = 420; m[SuKienThang.K_GIFT] = 0;

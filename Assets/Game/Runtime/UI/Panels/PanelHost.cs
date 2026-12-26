@@ -35,6 +35,8 @@ namespace LacKiem.Runtime.UI
         const float NARROW_W = 960, NARROW_H = 560;
         /// <summary>Tờ không lớn quá mức này (đơn vị tờ); máy tính bảng thì căn giữa</summary>
         const float SHEET_MAX_W = 1180, SHEET_MAX_H = 820;
+        /// <summary>Lề phải của khung tờ sát mép phải (GamePanel.SheetRight)</summary>
+        const float SHEET_EDGE = 10;
         /// <summary>Trong tờ: nút cao tối thiểu (đơn vị tờ, khoảng 44 px CSS), cỡ chữ tối thiểu, cỡ nút đóng</summary>
         public const float TOUCH_BTN = 40; const int MIN_FONT = 13; const float CLOSE = 40;
         /// <summary>Cỡ nút đóng và chiều cao tab của bảng dày đặc (GamePanel.Dense)</summary>
@@ -410,6 +412,8 @@ namespace LacKiem.Runtime.UI
             var p = s.P; if (p == null) return;
                 // Bảng gọn: khung nhỏ căn giữa màn, thanh trên và nút đóng thấp lại; bảng thường lấp đầy như cũ
             var box = p.SheetBox; float bh = p.Dense ? CLOSE_DENSE : CLOSE;
+            // Bảng sát mép phải (GamePanel.SheetRight, Hành trang) hay căn giữa màn
+            sheetRoot.style.alignItems = p.SheetRight ? Align.FlexEnd : Align.Center; sheetRoot.style.paddingRight = p.SheetRight ? SHEET_EDGE : 0;
             // Bề rộng theo bảng (cửa sổ gọn giữa màn như game kiếm hiệp trên điện thoại); màn hẹp hơn thì co theo màn
             s.Frame.style.maxWidth = box.x > 0 ? box.x : Mathf.Min(SHEET_MAX_W, p.Width + SHEET_PAD);
             // Chừa mép trên dưới: bảng dài không dán sát mép màn hình

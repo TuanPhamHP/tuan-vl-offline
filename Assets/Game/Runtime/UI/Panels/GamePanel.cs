@@ -51,6 +51,8 @@ namespace LacKiem.Runtime.UI
         public virtual float FrameH => 0;
         /// <summary>Lớp nổi (Aside) nằm bên trái khung; mặc định bên phải</summary>
         public virtual bool AsideLeft => false;
+        /// <summary>Dạng tờ (điện thoại): khung sát mép phải màn thay vì căn giữa (chủ dự án 26/12/2026: Hành trang luôn bên phải)</summary>
+        public virtual bool SheetRight => false;
 
         protected App App;
         protected PanelHost Host;

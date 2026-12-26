@@ -38,8 +38,10 @@ namespace LacKiem.Data
         public const string HOP = "hop_qua_su_kien", TDN = "tieu_dao_ngoc";
         /// <summary>Vai NPC Liên Chi ở Biện Kinh (autoload_npc.lua: map 200 (1332, 2794), mẫu Chủ quản Hỏa Khí phòng)</summary>
         public const string ROLE = "lienchi";
-        /// <summary>Cấp tham gia (GetBigLevel = trùng sinh × 100 + cấp, MONTHLY_EVENT_REQUIRE_LEVEL)</summary>
-        public const double LVL = 80;
+        /// <summary>
+        /// Cấp tham gia (GetBigLevel = trùng sinh × 100 + cấp). Server MONTHLY_EVENT_REQUIRE_LEVEL là 80; chủ dự án 26/12/2026 hạ xuống 50 [Đ]
+        /// </summary>
+        public const double LVL = 50;
         /// <summary>Trần dùng mỗi loại bánh mỗi tháng (MONTHLY_EVENT_MAX_USE); bánh C mở khi đã dùng REQ_USE bánh A và REQ_USE bánh B; quà khi đủ GIFT_REQ</summary>
         public const double MAX_USE = 5000, REQ_USE = 2000, GIFT_REQ = 2000;
         /// <summary>Đổi bánh thường: 10 nguyên liệu 1, 10 nguyên liệu 2, 20 Tiêu Dao Ngọc ra một bánh A hay B (50%); bánh C: 1 A, 1 B, 20 nguyên liệu 3</summary>

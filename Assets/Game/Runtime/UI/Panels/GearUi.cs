@@ -467,7 +467,13 @@ namespace LacKiem.Runtime.UI
                     if (b == null && jx.RSect != null && Skills.SECTS[jx.RSect] != null) req += (jx.Sex != 0 ? ", " : "") + "đệ tử " + Skills.SECTS[jx.RSect].Name;
                     var l = Lbl("Dành cho " + req, 13, Theme.TX3); l.style.marginTop = 2; box.Add(l);
                 }
-                if (ew == null && Chars.LineReq(jx) is string lr) { var l = Lbl(lr, 13, Theme.TX3); l.style.marginTop = 2; l.style.whiteSpace = WhiteSpace.Normal; box.Add(l); }
+                // Yêu cầu của dòng sư môn, chiến trường luôn hiện (chủ dự án 26/12/2026: cửa hàng Cổ Linh Thạch chỉ ghi cấp, thiếu điểm sư môn); sư
+                // môn chưa đủ điểm thì đỏ
+                if (Chars.LineReq(jx) is string lr)
+                {
+                    bool lack = jx.Line == "sm" && jx.ReqSumon > 0 && (c.Sumon?.Pts ?? 0) < jx.ReqSumon;
+                    var l = Lbl(lr, 13, lack ? Theme.NG : Theme.TX3); l.style.marginTop = 2; l.style.whiteSpace = WhiteSpace.Normal; box.Add(l);
+                }
             }
             else if (why != null) box.Add(Lbl(why == Chars.WHY_BROKEN ? "✕ Đã hỏng" : "✕ Sai loại vũ khí", 12, Theme.NG));
 
