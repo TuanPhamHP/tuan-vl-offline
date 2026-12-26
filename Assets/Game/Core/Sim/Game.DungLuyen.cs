@@ -72,20 +72,35 @@ namespace LacKiem.Sim
         {
             if (DlOpenWhy() != null) return 0;
             double used = 0; var parts = new List<string>();
+            var plan = DlFeedAllPlan();
             for (int p = 0; p < DungLuyen.PARTS.Length; p++)
             {
-                if (DlLvl(p) >= DlCap(p)) continue;
                 int l0 = DlLvl(p); double pu = 0;
-                foreach (var (fid, x) in DungLuyen.PARTS[p].Feed[DlRank(p)])
-                {
-                    if (DlNeed(p) <= 0) break;
-                    double n = Math.Min(Math.Floor(DlHave(fid)), Math.Ceiling(DlNeed(p) / x)); if (n <= 0) continue;
-                    TakeGoods(fid, n); DlAddXp(p, n * x); pu += n;
-                }
+                foreach (var (pp, fid, n, x) in plan) { if (pp != p) continue; TakeGoods(fid, n); DlAddXp(p, n * x); pu += n; }
                 if (pu > 0) { used += pu; parts.Add($"{DungLuyen.PARTS[p].Name} {Js.Num(pu)} món" + (DlLvl(p) > l0 ? $" (cấp {Js.Num(DlLvl(p))})" : "")); }
             }
             if (used > 0) { Log("Luyện nhanh: " + string.Join(", ", parts) + ".", "good"); Refresh(); Rev++; }
             return used;
+        }
+        /// <summary>
+        /// Món luyện nhanh sẽ dùng (bảng xác nhận lần hai của client): mỗi vị trí chưa chạm trần bậc, theo thứ tự 1, 5, 10 kinh nghiệm, đủ tới cấp tối
+        /// đa của bậc. Mỗi dòng: vị trí, món, số, kinh nghiệm mỗi cái. Không đổi state
+        /// </summary>
+        public List<(int Part, string Id, double N, double Xp)> DlFeedAllPlan()
+        {
+            var r = new List<(int, string, double, double)>(); if (DlOpenWhy() != null) return r;
+            for (int p = 0; p < DungLuyen.PARTS.Length; p++)
+            {
+                if (DlLvl(p) >= DlCap(p)) continue;
+                double need = DlNeed(p);
+                foreach (var (fid, x) in DungLuyen.PARTS[p].Feed[DlRank(p)])
+                {
+                    if (need <= 0) break;
+                    double n = Math.Min(Math.Floor(DlHave(fid)), Math.Ceiling(need / x)); if (n <= 0) continue;
+                    r.Add((p, fid, n, x)); need -= n * x;
+                }
+            }
+            return r;
         }
         /// <summary>Vì sao luyện nhanh không dùng được món nào; null là có ít nhất một vị trí nhận được nguyên liệu</summary>
         public string DlFeedAllWhy()

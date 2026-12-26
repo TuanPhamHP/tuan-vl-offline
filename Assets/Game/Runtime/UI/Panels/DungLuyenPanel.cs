@@ -23,9 +23,11 @@ namespace LacKiem.Runtime.UI
         public override float Width => 900;
 
         static int sel; static string result; static bool resultBad;
+        /// <summary>Bấm lần thứ nhất của Dung luyện (món đang hỏi) hay Luyện nhanh ("*"): hiện câu xác nhận của client, bấm lần nữa mới làm</summary>
+        static string armed;
         /// <summary>Tờ ngang: phần chiều cao tờ dành cho thanh tiêu đề và lề, còn lại cho lò</summary>
         const float SHEET_CHROME = 96;
-        public override void OnOpen(Game g) { base.OnOpen(g); result = null; }
+        public override void OnOpen(Game g) { base.OnOpen(g); result = null; armed = null; }
 
         /// <summary>DevShot ("dungluyen_*"): "dungluyen_moi" chưa đủ điều kiện; "dungluyen_dang" đã mở, Đầu cấp 7, Y phục chạm trần bậc 0, có nguyên liệu. Chỉ để chụp</summary>
         public static void DevSeed(Game g, string tag)
@@ -67,7 +69,8 @@ namespace LacKiem.Runtime.UI
             var l = Lbl(text, 12, "#f6ead0", true); l.pickingMode = PickingMode.Ignore; b.Add(l);
             return b;
         }
-        void Say(string r, bool bad) { result = r; resultBad = bad; Host.Refresh(); }
+        void Say(string r, bool bad) { result = r; resultBad = bad; armed = null; Host.Refresh(); }
+        void Ask(string key, string r) { result = r; resultBad = false; armed = key; Host.Refresh(); }
 
         public override void Render(Game g)
         {
@@ -92,7 +95,7 @@ namespace LacKiem.Runtime.UI
             for (int p = 0; p < DungLuyen.PARTS.Length; p++)
             {
                 int pp = p; bool worn = g.C.Equip?[DungLuyen.SLOT[p]] != null;
-                var b = Btn($"{DungLuyen.PARTS[p].Name} · {g.DlLvl(p)}/{g.DlCap(p)}", () => { sel = pp; result = null; Host.Refresh(); }, sel == p ? "#4a3a1a" : "#1e1a14", 12);
+                var b = Btn($"{DungLuyen.PARTS[p].Name} · {g.DlLvl(p)}/{g.DlCap(p)}", () => { sel = pp; result = null; armed = null; Host.Refresh(); }, sel == p ? "#4a3a1a" : "#1e1a14", 12);
                 b.style.color = C(worn ? "#f6ead0" : "#9a8f7c"); b.style.marginRight = 4; b.style.marginBottom = 4; if (!tall) b.style.minWidth = 116;
                 if (sel == p) Ui.Border(b, "#ffcf3f", 0.9f, 1);
                 row.Add(b);
@@ -159,6 +162,8 @@ namespace LacKiem.Runtime.UI
                     {
                         var w = g.DlFeedWhy(p, mid); if (w != null) { Say(w, true); return; }
                         int l0 = g.DlLvl(p); double n = g.DlUseN(p, mid);
+                        // Câu xác nhận của client (599d26c8.txt): bấm lần nữa vào cùng món mới dung luyện
+                        if (armed != mid) { Ask(mid, $"Xác nhận tốn {Fmt.Num(n)} {ItemLooks.Goods(mid)?.Name} để dung luyện? Nếu sau khi dung luyện đạt đến cấp tối đa, kinh nghiệm dư ra sẽ biến mất. Chạm lần nữa để dung luyện."); return; }
                         if (g.DlFeed(p, mid)) Say($"Dùng {Fmt.Num(n)} {ItemLooks.Goods(mid)?.Name}" + (g.DlLvl(p) > l0 ? $", lên cấp {g.DlLvl(p)}." : "."), false);
                     }));
                     foot.Add(col);
@@ -183,10 +188,17 @@ namespace LacKiem.Runtime.UI
                     var w = g.DlRankUpWhy(p); if (w != null) { Say(w, true); return; }
                     if (g.DlRankUp(p)) Say($"Tăng bậc xong: dung luyện tiếp tới cấp {g.DlCap(p)}.", false);
                 }, g.DlRankUpWhy(p) == null));
-            foot.Add(Seal("Luyện nhanh", "luyen_ky", () =>
+            foot.Add(Seal(armed == "*" ? "Xác nhận" : "Luyện nhanh", "luyen_ky", () =>
             {
                 var w = g.DlFeedAllWhy(); if (w != null) { Say(w, true); return; }
-                double n = g.DlFeedAll(); Say($"Luyện nhanh xong: đã dùng {Fmt.Num(n)} món nguyên liệu.", false);
+                // Bảng xác nhận lần hai của client: liệt kê nguyên liệu sẽ dùng, bấm lần nữa mới luyện
+                if (armed != "*")
+                {
+                    var parts = new System.Collections.Generic.List<string>();
+                    foreach (var (pp, id, n, _) in g.DlFeedAllPlan()) parts.Add($"{DungLuyen.PARTS[pp].Name}: {Fmt.Num(n)} {ItemLooks.Goods(id)?.Name}");
+                    Ask("*", "Luyện nhanh sẽ dùng nguyên liệu trong túi, món khóa trước: " + string.Join("; ", parts) + ". Bấm Xác nhận để luyện."); return;
+                }
+                double used = g.DlFeedAll(); Say($"Luyện nhanh xong: đã dùng {Fmt.Num(used)} món nguyên liệu.", false);
             }, g.DlFeedAllWhy() == null));
             f.Add(foot);
             return f;

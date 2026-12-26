@@ -78,6 +78,9 @@ namespace LacKiem.Tests
         {
             var g = Make(); var c = g.C; c.Mats[DungLuyen.LvlKey(1)] = 10;
             Give(g, "dl_263", 500, false); Give(g, "dl_266", 500, false); Give(g, "dl_272", 3, true);
+            var plan = g.DlFeedAllPlan();
+            Assert.AreEqual(503, plan.Sum(x => x.N), "bảng xác nhận liệt kê đúng số món");
+            Assert.AreEqual(500, g.GoodsHave("dl_263", false), "xem trước không trừ món");
             double n = g.DlFeedAll();
             Assert.AreEqual(503, n, "Y phục đã chạm trần nên không lấy Bạch Ngân Khoáng");
             Assert.AreEqual(500, g.GoodsHave("dl_266", false));
