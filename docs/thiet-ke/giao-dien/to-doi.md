@@ -52,7 +52,7 @@ Số đo là điểm CSS trên iPhone cầm dọc 440 × 956 và cầm ngang 956
 
 ## 3b. Phần dưới màn hình cảm ứng: bình, joystick, icon chat
 
-Chủ dự án chốt 26/12/2026. Bình và joystick áp cho cả màn dọc và màn ngang. **Chat chỉ đổi ở màn dọc; điện thoại xoay ngang giữ khung chat như cũ** y nguyên tranh, cỡ và chỗ của bản đang chạy: vùng tin có mũi tên cuộn, sáu tab hai hàng, nút kéo giãn, thanh "Chạm để chat" với ba nút. Mở ra và thanh tụ chiêu cũng như hiện tại. Chỉ sửa một lỗi: dòng trạng thái auto đang đè lên tin đầu, dời lên hẳn phía trên khung, cách 6 điểm. Các dòng về chat dưới đây và mục 3c chỉ nói màn dọc.
+Chủ dự án chốt 26/12/2026. Bình và joystick áp cho cả màn dọc và màn ngang. **Chat chỉ đổi ở màn dọc; điện thoại xoay ngang giữ khung chat như cũ** giữ tranh và chỗ của bản đang chạy: vùng tin có mũi tên cuộn, một hàng bốn tab (mục 3d), nút kéo giãn, thanh "Chạm để chat" với ba nút. Mở ra và thanh tụ chiêu cũng như hiện tại. Sửa thêm một lỗi: dòng trạng thái auto đang đè lên tin đầu, dời lên hẳn phía trên khung, cách 6 điểm. Các dòng về chat dưới đây và mục 3c chỉ nói màn dọc.
 
 - **Hai ô bình** rời chỗ giữa màn, sang khu chiêu thức. Nút tròn trên `de_icon`, cỡ bằng nút khinh công, viền màu theo phẩm cấp bình, số lượng ở đáy. Hai bình nằm trên **cung ngoài cùng, cùng tâm và bán kính với nút khinh công**, đi tiếp lên từ nút này: khinh công, bình máu, bình nội lực, cách nhau khoảng 20 độ. Góc tính từ phương ngang bên trái của nút đánh:
 
@@ -72,8 +72,8 @@ Chủ dự án chốt 26/12/2026. Bình và joystick áp cho cả màn dọc và
 
 Bấm icon chat là mở. Phủ kín màn, nền tối 98%, trò chơi vẫn chạy phía dưới. Bấm ✕ hoặc nút quay lại của máy thì đóng. Nội dung và luật giữ của `ChatPanel`, chỉ bày lại:
 
-- **Màn dọc**, từ trên xuống, chừa vùng an toàn: tiêu đề và ✕ (48), sáu tab ngang chia đều (44), vùng tin, lệnh nhanh (46, vuốt ngang), hàng nhập (58).
-- **Sáu tab** như hiện có: Tổng hợp, Thế giới, Rao bán, Mật, Chiến đấu, Hệ thống. Tab Mật có số chưa đọc, mở tab là hết số.
+- **Màn dọc**, từ trên xuống, chừa vùng an toàn: tiêu đề và ✕ (48), bốn tab ngang chia đều (44), vùng tin, lệnh nhanh (46, vuốt ngang), hàng nhập (58).
+- **Bốn kênh** theo mục 3d. Tab Mật có số chưa đọc, mở tab là hết số.
 - **Vùng tin:** tin mới ở đáy, tự cuộn khi đang ở đáy. Đang đọc tin cũ thì không cuộn, hiện nút "Tin mới" ở đáy vùng tin. Tên kênh tô màu theo kênh, tên người màu vàng nhạt, chữ 14,5. Chạm tin Mật là trả lời riêng người đó.
 - **Lời hỏi mua** là dải ghim đầu vùng tin, có hai nút Bán, Không như cũ.
 - **Lệnh nhanh:** đủ các chip đang có ở thanh chat HUD, cùng tác dụng. Chip nào mở bảng khác hoặc ra lệnh di chuyển thì đóng bảng chat.
@@ -81,6 +81,20 @@ Bấm icon chat là mở. Phủ kín màn, nền tối 98%, trò chơi vẫn ch�
 - Mở bảng không tự bật bàn phím, chỉ bật khi chạm ô nhập.
 
 Máy tính và điện thoại xoay ngang giữ bảng `ChatPanel` hiện tại. Xoay máy lúc bảng đang mở thì bảng đổi cách bày, giữ tab và chữ đang gõ.
+
+## 3d. Bốn kênh chat trên một hàng (mọi cỡ màn)
+
+Chủ dự án chốt 26/12/2026: gộp Rao bán và Chiến đấu vào Thế giới, nút chuyển kênh sát nhau và chỉ nằm trên một hàng. Áp cho khung chat trên HUD và bảng `ChatPanel`, cả máy tính lẫn điện thoại.
+
+| Kênh | Gồm |
+|---|---|
+| Tổng hợp | mọi tin |
+| Thế giới | tin Thế giới như cũ, **thêm Rao bán và Chiến đấu** (thua trận, boss, đồ hỏng, nhặt đồ) |
+| Mật | tin nhắn riêng |
+| Hệ thống | như cũ |
+
+- Nhãn đầu tin vẫn ghi [Rao bán], [Chiến đấu] kèm màu cũ, hiện ở cả tab Tổng hợp và tab Thế giới, để gộp rồi vẫn phân biệt được.
+- Hàng tab của khung chat: khe giữa hai nút 2 điểm, nút kéo giãn nằm cuối cùng hàng đó, cao bằng nút tab. **Không bao giờ xuống hàng**: khung hẹp thì nút co lại đều nhau. Khung thấp đi đúng một hàng tab, mép dưới giữ nguyên.
 
 ## 4. Bảng Tổ Đội
 

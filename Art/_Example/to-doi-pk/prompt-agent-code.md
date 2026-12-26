@@ -24,8 +24,9 @@ Lập kế hoạch ngắn chờ duyệt, rồi làm theo các đợt dưới đ�
 
 ## Đợt 2b. Phần dưới màn cảm ứng và bảng Trò Chuyện
 
-Theo `to-doi.md` mục 3b, 3c. Việc 1, 2 áp cho màn cảm ứng dọc và ngang. Việc 3 tới 6 chỉ áp cho màn dọc: điện thoại xoay ngang giữ nguyên khung chat đang chạy (tranh, cỡ, chỗ, sáu tab, `castBox`), không nới khung ra khi hai ô bình rời đi. Chỉ sửa `botTxt`: đang đè lên dòng tin đầu, phải đứng hẳn trên mép khung, cách 6 điểm CSS, kể cả khi khung kéo giãn hoặc có thanh tụ chiêu. Máy tính giữ như cũ. Xoay máy phải đổi qua lại đúng giữa hai cách.
+Theo `to-doi.md` mục 3b, 3c. Việc 1, 2 áp cho màn cảm ứng dọc và ngang. Việc 3 tới 6 chỉ áp cho màn dọc: điện thoại xoay ngang giữ khung chat đang chạy (tranh, bề ngang, chỗ, `castBox`), chỉ đổi hàng tab theo việc 0, không nới khung ra khi hai ô bình rời đi. Sửa thêm `botTxt`: đang đè lên dòng tin đầu, phải đứng hẳn trên mép khung, cách 6 điểm CSS, kể cả khi khung kéo giãn hoặc có thanh tụ chiêu. Máy tính giữ như cũ. Xoay máy phải đổi qua lại đúng giữa hai cách.
 
+0. Bốn kênh chat trên một hàng, áp cho **mọi cỡ màn kể cả máy tính**, theo mục 3d. `CHAT_TABS` còn Tổng hợp, Thế giới, Mật, Hệ thống; `Pass()` sửa theo: tab Thế giới nhận thêm `rb` và `Combat(tone)`, Mật thành số 2, Hệ thống thành số 3. Nhãn kênh (`Chan`) giữ như cũ và hiện thêm ở tab Thế giới, cả khung HUD lẫn `ChatLines`. `logHead` bỏ `Wrap.Wrap`, tab co đều khi thiếu chỗ, `logFold` cao bằng tab. Rà mọi chỗ dùng số thứ tự tab cũ.
 1. `qHp`, `qMp` rời chỗ cũ (`quick`), đặt theo góc và bán kính ở mục 3b, cùng tâm với cụm chiêu, tính cùng chỗ với nút khinh công trong `Layout()` để co giãn theo cụm. Chạm, giữ, viền phẩm cấp, số lượng giữ nguyên.
 2. Joystick (`stickBase` và núm) nhân 1,1, kèm bán kính kéo và vùng chạm. Giữ mép trái, mép dưới.
 3. Màn dọc không hiện `logWrap` (gồm `chatBar`, `chatChips`, `emoBox`, `logLine`). Hai thứ đang sống nhờ `logWrap` phải dời ra trước: `castBox` (`HudCast.cs` chèn vào đầu `logWrap`) ra giữa màn dưới chân nhân vật, `botTxt` (`PlaceBotTxt` đo chiều cao `logWrap`) sang cạnh icon chat. `ChatFrame` vẫn phải chạy để có Toast hỏi mua.
