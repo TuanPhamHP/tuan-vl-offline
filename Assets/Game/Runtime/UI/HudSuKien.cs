@@ -207,7 +207,7 @@ namespace LacKiem.Runtime
             else
             {
                 var e = RowOf(); var n = Note(SuKienThangTalk.BOX_EMPTY); n.style.flexShrink = 1; n.style.flexGrow = 1; e.Add(n);
-                e.Add(SktBtn(SuKienThangTalk.BOX_WHERE, "di_toi", () => Panels?.Open("quests"), true, 84));
+                e.Add(SktBtn(SuKienThangTalk.BOX_WHERE, "di_toi", () => { QuestsPanel.Tab = QuestsPanel.T_SK; Panels?.Open("quests"); }, true, 84));
                 f.Add(e);
             }
             return f;

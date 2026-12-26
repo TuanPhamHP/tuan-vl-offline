@@ -73,11 +73,11 @@ namespace LacKiem.Runtime.UI
 
         /* =================== Tab đang xem (nhớ trong phiên) =================== */
 
-        public const int T_NV = 0, T_HD = 1;
+        public const int T_NV = 0, T_HD = 1, T_SK = 2;
         public const int S_CHINH = 0, S_PHU = 1, S_NGAY = 2;
         /// <summary>Tab lớn đang xem; tab con của từng tab lớn; việc đang chọn của từng tab con Nhiệm vụ. Lần đầu mở là Nhiệm vụ, Chính tuyến</summary>
         public static int Tab;
-        public static readonly int[] SubOf = new int[2];
+        public static readonly int[] SubOf = new int[3];
         static readonly string[] SelOf = new string[3];
         static readonly string[] NV_SUBS = { "Chính tuyến", "Phụ tuyến", "Hằng ngày" };
         /// <summary>Tab con Hoạt động: ba hoạt động cũ rồi năm phó bản theo cấp vào (thứ tự khớp H_BOSS … H_YV)</summary>
@@ -132,12 +132,13 @@ namespace LacKiem.Runtime.UI
             root.Add(Header(g, tone));
             var main = GearUi.El(); main.style.flexGrow = 1; main.style.flexShrink = 1; main.style.minHeight = 0; main.style.alignItems = Align.Stretch;
             main.style.flexDirection = tall ? FlexDirection.Column : FlexDirection.Row;
-            main.Add(SubBar(g));
+            // Sự Kiện mới có một sự kiện nên không có cột tab con, thẻ chiếm hết bề ngang
+            if (Tab != T_SK) main.Add(SubBar(g));
             var content = GearUi.El(); content.style.flexGrow = 1; content.style.flexShrink = 1; content.style.flexBasis = 0; content.style.minWidth = 0; content.style.minHeight = 0;
             content.style.alignItems = Align.Stretch;
             main.Add(content);
             root.Add(main);
-            if (Tab == T_HD) HoatDong(g, content); else NhiemVu(g, content);
+            if (Tab == T_HD) HoatDong(g, content); else if (Tab == T_SK) SuKien(g, content); else NhiemVu(g, content);
 
             // Bốn góc ngoặc màu nhấn, đè lên mép khung như các bảng theo token
             var deco = GearUi.El(); Abs(deco, 0, 0, 0, 0); GearUi.Corners(deco, Theme.Col(tone.Ac, 0.9f), sheet ? 14 : 18, 2, 4); root.Add(deco);
@@ -156,7 +157,7 @@ namespace LacKiem.Runtime.UI
             {
                 // Hai tab lớn căn giữa khung, cao bằng thanh tiêu đề
                 var tabs = Row(); Abs(tabs, 0, 0, 0, 0); tabs.style.justifyContent = Justify.Center; tabs.style.alignItems = Align.Stretch;
-                for (int i = 0; i < 2; i++) tabs.Add(BigTab(g, i, d.TabW));
+                for (int i = 0; i < 3; i++) tabs.Add(BigTab(g, i, d.TabW));
                 head.Add(tabs);
             }
             var close = Btn("×", () => Host.Close(), Theme.BG2, sheet ? 20 : 22);
@@ -168,7 +169,7 @@ namespace LacKiem.Runtime.UI
             if (tall)
             {
                 var tabs = Row(); tabs.style.height = d.TabRow; tabs.style.alignItems = Align.Stretch; tabs.style.borderBottomWidth = 1; tabs.style.borderBottomColor = Theme.Col(LINE);
-                for (int i = 0; i < 2; i++) { var t = BigTab(g, i, 0); t.style.flexGrow = 1; t.style.flexBasis = 0; tabs.Add(t); }
+                for (int i = 0; i < 3; i++) { var t = BigTab(g, i, 0); t.style.flexGrow = 1; t.style.flexBasis = 0; tabs.Add(t); }
                 box.Add(tabs);
             }
             return box;
@@ -185,8 +186,8 @@ namespace LacKiem.Runtime.UI
                 b.style.backgroundColor = Theme.Col(GOLD, 0.10f);
                 var bar = GearUi.El(); Abs(bar, 0, null, 0, 0); bar.style.height = 3; bar.style.backgroundColor = Theme.Col(GOLD); b.Add(bar);
             }
-            var l = Lbl(i == T_NV ? "Nhiệm vụ" : "Hoạt động", d.FTab, on ? "#fff6d8" : Theme.TX3, true); l.style.whiteSpace = WhiteSpace.NoWrap; b.Add(l);
-            if (i == T_NV ? NvDot(g) : HdDot(g)) b.Add(Dot(8, 8));
+            var l = Lbl(i == T_NV ? "Nhiệm vụ" : i == T_HD ? "Hoạt động" : SuKienThangTalk.TAB, d.FTab, on ? "#fff6d8" : Theme.TX3, true); l.style.whiteSpace = WhiteSpace.NoWrap; b.Add(l);
+            if (i == T_NV ? NvDot(g) : i == T_HD ? HdDot(g) : SkDot(g)) b.Add(Dot(8, 8));
             int k = i; b.AddManipulator(new Clickable(() => { if (Tab == k) return; Tab = k; Host.Refresh(); }));
             return b;
         }
@@ -403,7 +404,7 @@ namespace LacKiem.Runtime.UI
         /// <summary>Chân bảng của việc hay hoạt động đang chọn (như lần dựng gần nhất)</summary>
         Foot CurFoot(Game g)
         {
-            if (Tab == T_HD) { var st = HdState(g, Mathf.Clamp(SubOf[T_HD], 0, HD_SUBS.Length - 1)); return new Foot { Status = st.Status, Tone = st.Tone, CanGo = st.CanGo && !g.Dead, Go = st.Go }; }
+            if (Tab == T_HD || Tab == T_SK) { var st = Tab == T_SK ? SkSt(g) : HdState(g, Mathf.Clamp(SubOf[T_HD], 0, HD_SUBS.Length - 1)); return new Foot { Status = st.Status, Tone = st.Tone, CanGo = st.CanGo && !g.Dead, Go = st.Go }; }
             string key = SelOf[SubOf[T_NV]]; return key != null ? Detail(g, key)?.Foot : null;
         }
 
@@ -490,6 +491,7 @@ namespace LacKiem.Runtime.UI
             string pbk = k == "tnth" ? "tnt" : k == "yvh" ? "yv" : k;
             int pbi = pbk == "vkt" ? H_VKT : pbk == "dhc" ? H_DHC : pbk == "tnt" ? H_TNT : pbk == "ls" ? H_LS : pbk == "yv" ? H_YV : -1;
             bool hd = k.StartsWith("boss", StringComparison.Ordinal) || k.StartsWith("tk", StringComparison.Ordinal) || k == "ct" || pbi >= 0;
+            if (k.StartsWith("sk", StringComparison.Ordinal)) { SkSeed(g, k); return "quests"; }
             Tab = hd ? T_HD : T_NV;
             SubOf[T_NV] = k == "phu" ? S_PHU : k == "ngay" ? S_NGAY : S_CHINH;
             SubOf[T_HD] = pbi >= 0 ? pbi : k.StartsWith("tk", StringComparison.Ordinal) ? H_TK : k == "ct" ? H_CT : H_BOSS;

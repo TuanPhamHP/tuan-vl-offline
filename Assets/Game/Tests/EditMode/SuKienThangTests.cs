@@ -114,6 +114,16 @@ namespace LacKiem.Tests
                 Assert.IsTrue(System.IO.File.Exists(System.IO.Path.Combine(pack, kv.Key + ".png")) && System.IO.File.Exists(System.IO.Path.Combine(pack, kv.Key + "_s.png")), kv.Key);
             }
             Assert.IsTrue(System.IO.File.Exists(System.IO.Path.Combine(pack, "diem_phong_hoa_s.png")));
+            // Tab Sự Kiện ở bảng Thế Giới: tranh nền từng tháng su_kien_01..12 kèm meta; mọi món trong bảng thưởng, mốc, quà đều có tên để hiện ô quà
+            var ui = System.IO.Path.Combine(d.FullName, "Assets", "Game", "Art", "Ui", "Resources", "Ui", "TheGioi");
+            for (int m = 1; m <= 12; m++)
+            {
+                var f = System.IO.Path.Combine(ui, $"su_kien_{m:00}.png");
+                Assert.IsTrue(System.IO.File.Exists(f) && System.IO.File.Exists(f + ".meta"), "tranh tháng " + m);
+            }
+            foreach (var a in SuKienThang.AWARD1.Concat(SuKienThang.AWARD2).Concat(SuKienThang.MILESTONES.Select(x => x.A)).Concat(SuKienThang.GIFTS.SelectMany(x => x)))
+                if (a.Id != null) Assert.IsNotNull(ItemLooks.Goods(a.Id)?.Name, a.Id);
+            Assert.AreEqual(0.40f, SuKienThangTalk.BannerAnchor(10)); Assert.AreEqual(0.36f, SuKienThangTalk.BannerAnchor(3));
         }
     }
 }

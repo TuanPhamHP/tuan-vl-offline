@@ -194,7 +194,7 @@ namespace LacKiem.Runtime.UI
         void HdTick(Game g)
         {
             double sec = Math.Floor(g.C.Epoch / 1000); if (sec == hdSec) return; hdSec = sec;
-            var st = Tab == T_HD ? HdState(g, Mathf.Clamp(SubOf[T_HD], 0, HD_SUBS.Length - 1)) : null;
+            var st = Tab == T_HD ? HdState(g, Mathf.Clamp(SubOf[T_HD], 0, HD_SUBS.Length - 1)) : Tab == T_SK ? SkSt(g) : null;
             string key = HdKeyOf(g, st);
             if (key != hdKey) { hdKey = key; Host.Refresh(); return; }
             if (st == null) return;
@@ -202,8 +202,8 @@ namespace LacKiem.Runtime.UI
             if (footStatus != null && footStatus.text != st.Status) footStatus.text = st.Status;
         }
 
-        /// <summary>Khóa dựng lại: chấm đỏ ba hoạt động và trạng thái hoạt động đang xem (không gồm đồng hồ)</summary>
-        static string HdKeyOf(Game g, HdSt st) => (BossDot(g) ? "1" : "0") + (TkDot(g) ? "1" : "0") + (st?.Key ?? "");
+        /// <summary>Khóa dựng lại: chấm đỏ các hoạt động, Sự Kiện và trạng thái hoạt động đang xem (không gồm đồng hồ)</summary>
+        static string HdKeyOf(Game g, HdSt st) => (BossDot(g) ? "1" : "0") + (TkDot(g) ? "1" : "0") + (SkDot(g) ? "1" : "0") + (st?.Key ?? "");
 
         HdSt HdState(Game g, int i) => IsPb(i) ? PbSt(g, i) : i == H_BOSS ? BossSt(g) : i == H_TK ? TkSt(g) : CtSt(g);
 
@@ -223,7 +223,7 @@ namespace LacKiem.Runtime.UI
         {
             double sec = Math.Floor(g.C.Epoch / 1000);
             if (sec == hudSec && g.Rev == hudRev) return hudDot;
-            hudSec = sec; hudRev = g.Rev; hudDot = NvDot(g) || HdDot(g);
+            hudSec = sec; hudRev = g.Rev; hudDot = NvDot(g) || HdDot(g) || SkDot(g);
             return hudDot;
         }
 
