@@ -52,7 +52,7 @@ Số đo là điểm CSS trên iPhone cầm dọc 440 × 956 và cầm ngang 956
 
 ## 3b. Phần dưới màn hình cảm ứng: bình, joystick, icon chat
 
-Chủ dự án chốt 26/12/2026. Bình và joystick áp cho cả màn dọc và màn ngang. **Chat chỉ đổi ở màn dọc; điện thoại xoay ngang giữ khung chat như cũ** (tin, tab, ô nhập, dòng trạng thái auto đứng ngay trên khung, thanh tụ chiêu trong khung, bảng chat mở ra như hiện tại). Các dòng về chat dưới đây và mục 3c chỉ nói màn dọc.
+Chủ dự án chốt 26/12/2026. Bình và joystick áp cho cả màn dọc và màn ngang. **Chat chỉ đổi ở màn dọc; điện thoại xoay ngang giữ khung chat như cũ** y nguyên tranh, cỡ và chỗ của bản đang chạy: vùng tin có mũi tên cuộn, sáu tab hai hàng, nút kéo giãn, thanh "Chạm để chat" với ba nút. Mở ra và thanh tụ chiêu cũng như hiện tại. Chỉ sửa một lỗi: dòng trạng thái auto đang đè lên tin đầu, dời lên hẳn phía trên khung, cách 6 điểm. Các dòng về chat dưới đây và mục 3c chỉ nói màn dọc.
 
 - **Hai ô bình** rời chỗ giữa màn, sang khu chiêu thức. Nút tròn trên `de_icon`, cỡ bằng nút khinh công, viền màu theo phẩm cấp bình, số lượng ở đáy. Hai bình nằm trên **cung ngoài cùng, cùng tâm và bán kính với nút khinh công**, đi tiếp lên từ nút này: khinh công, bình máu, bình nội lực, cách nhau khoảng 20 độ. Góc tính từ phương ngang bên trái của nút đánh:
 
