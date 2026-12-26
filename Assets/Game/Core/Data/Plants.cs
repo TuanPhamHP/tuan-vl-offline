@@ -26,7 +26,10 @@ namespace LacKiem.Data
         public double MinLvl; public bool NeedSect;
         /// <summary>Giá một hạt (linh thạch thường; Ngự Các khóa nhân LSK_RATE), giây để lớn, số cây trồng được mỗi ngày</summary>
         public double Price, Grow, DayCap;
-        /// <summary>Thưởng cố định khi thu: kinh nghiệm theo phần của một cấp, danh vọng, điểm sư môn, công trạng</summary>
+        /// <summary>
+        /// Thưởng cố định khi thu: kinh nghiệm Xp × cấp (chủ dự án 26/12/2026: Bồ Đề Bình Dân 1.000, Hồ Lô Hên Xui 2.000, Bồ Đề Rụng Vàng 5.000
+        /// nhân cấp; trước đây theo phần của một cấp), danh vọng, điểm sư môn, công trạng
+        /// </summary>
         public double Xp, Fame, Sumon, Merit;
         /// <summary>Số trái rơi quanh gốc khi thu (Bồ Đề Rụng Vàng), mỗi trái gieo theo FRUIT</summary>
         public int Fruits;
@@ -64,14 +67,14 @@ namespace LacKiem.Data
             new PlantDef
             {
                 Id = "bo_de_binh_dan", Seed = "hat_bo_de_binh_dan", Art = "cay_bo_de_binh_dan", MinLvl = 10, Price = 3, Grow = 90, DayCap = 16,
-                Xp = 0.004, Fame = 2, Sumon = 3,
+                Xp = 1000, Fame = 2, Sumon = 3,
                 Loot = new[] { new PlantLoot { W = 60, Money = 1 }, new PlantLoot { W = 30, Iron = 1 }, new PlantLoot { W = 9, LsK = 6 }, new PlantLoot { W = 1, Pouch = YQ(0) } },
                 Marks = new[] { new PlantMark { At = 4, LsK = 5 }, new PlantMark { At = 8, Pouch = YQ(0) }, new PlantMark { At = 12, LsK = 10 }, new PlantMark { At = 16, Pouch = YQ(1) } },
             },
             new PlantDef
             {
                 Id = "ho_lo", Seed = "hat_ho_lo", Art = "cay_ho_lo", MinLvl = 10, Price = 4, Grow = 150, DayCap = 16,
-                Xp = 0.006, Fame = 2, Sumon = 3,
+                Xp = 2000, Fame = 2, Sumon = 3,
                 // Năm dòng theo màu quả: trắng xám, lục, lam, tím, vàng
                 Loot = new[] { new PlantLoot { W = 50, Money = 1, Iron = 1 }, new PlantLoot { W = 28, LsK = 9 }, new PlantLoot { W = 15, Pouch = YQ(1) }, new PlantLoot { W = 6, Pouch = YQ(2) }, new PlantLoot { W = 1, Pouch = YQ(3) } },
                 Marks = new[] { new PlantMark { At = 4, LsK = 5 }, new PlantMark { At = 8, Pouch = YQ(1) }, new PlantMark { At = 12, LsK = 10 }, new PlantMark { At = 16, Pouch = YQ(2) } },
@@ -79,7 +82,7 @@ namespace LacKiem.Data
             new PlantDef
             {
                 Id = "bo_de_vang", Seed = "hat_bo_de_vang", Art = "cay_bo_de_vang", MinLvl = 30, NeedSect = true, Price = 8, Grow = 240, DayCap = 16,
-                Xp = 0.01, Fame = 3, Sumon = 5, Merit = 2, Fruits = 5,
+                Xp = 5000, Fame = 3, Sumon = 5, Merit = 2, Fruits = 5,
                 Loot = new[] { new PlantLoot { W = 85, LsK = 15 }, new PlantLoot { W = 12, Pouch = MT(0) }, new PlantLoot { W = 3, Pouch = MT(1) } },
                 Marks = new[] { new PlantMark { At = 4, LsK = 10 }, new PlantMark { At = 8, Pouch = MT(0) }, new PlantMark { At = 12, LsK = 20, Merit = 10 }, new PlantMark { At = 16, Pouch = MT(1), Sumon = 20 } },
             },

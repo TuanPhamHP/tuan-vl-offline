@@ -71,7 +71,8 @@ namespace LacKiem.Tests
             c.Epoch += 51 * 1000; Assert.AreEqual(3, g.PlantStage(p)); Assert.AreEqual(0, g.PlantLeftSec(p));
             double fame = c.Fame, xp = c.Xp, lvl = c.Lvl; var r = g.Harvest();
             Assert.IsTrue(r != null && r.Fame == 2 && c.Fame == fame + 2 && r.Sumon == 0 && r.Merit == 0, "Tân Thủ chưa chọn phe chỉ được kinh nghiệm và danh vọng");
-            Assert.IsTrue(r.Xp == System.Math.Round(World.XpNeed(lvl, 0) * 0.004) && (c.Xp == xp + r.Xp || c.Lvl > lvl));
+            // Chủ dự án 26/12/2026: Bồ Đề Bình Dân 1.000 × cấp kinh nghiệm
+            Assert.IsTrue(r.Xp == 1000 * lvl && (c.Xp == xp + r.Xp || c.Lvl > lvl), "kinh nghiệm cây " + r.Xp);
             Assert.IsTrue(r.Money > 0 || r.Iron > 0 || r.LsK > 0 || r.Pouches.Count > 0, "thiếu thưởng ngẫu nhiên");
             Assert.IsTrue(g.PlantStage(p) == 4 && g.PlantHarvested("bo_de_binh_dan") == 1 && g.PlantLeft("bo_de_binh_dan") == 15 && g.Harvest() == null);
             // Cây đã thu đứng thêm một lúc rồi biến mất; trồng lại được ngay vì cây đã thu không còn tính

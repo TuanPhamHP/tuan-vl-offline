@@ -129,7 +129,7 @@ namespace LacKiem.Sim
             // Hộp Quà Sự Kiện (Game.SuKienThang.cs, ksg_system_listener.lua): cây Bồ Đề Rụng Vàng (Bát Nhã lớn của server) 5, cây khác 2
             SktGive(d.Seed == "hat_bo_de_vang" ? SuKienThang.SRC_PLANT_BIG : SuKienThang.SRC_PLANT_SMALL, "Thu hoạch cây");
             // Cố định
-            r.Xp = c.Lvl >= World.LEVEL_MAX ? 0 : Js.Round(World.XpNeed(c.Lvl, c.Rebirth) * d.Xp);
+            r.Xp = c.Lvl >= World.LEVEL_MAX ? 0 : Js.Round(d.Xp * c.Lvl);
             GainFame(d.Fame); r.Fame += d.Fame;
             if (d.Sumon > 0 && c.Sect != "tanthu") { GainSumon(d.Sumon); r.Sumon += d.Sumon; }
             if (d.Merit > 0 && !string.IsNullOrEmpty(c.Side)) { GainMerit(d.Merit); r.Merit += d.Merit; }

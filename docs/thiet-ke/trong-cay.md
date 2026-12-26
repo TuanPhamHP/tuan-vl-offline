@@ -57,7 +57,7 @@ Túi hiện đều là túi của Võ Đang Đạo Gia, vì mới có phái này
 ## 4. Hệ quả
 
 - Trồng đủ 48 cây mỗi ngày được 122 danh vọng, nhiều hơn ngân sách 30 điểm của mục 2.4 trong `diem-va-tui.md`; chủ dự án chấp nhận. Chặng 3.600 tới 10.000 danh vọng khi đó mất khoảng 5 tuần.
-- Đủ 48 cây được khoảng 32% kinh nghiệm của một cấp mỗi ngày. Sim không trồng cây nên mốc sim không đổi.
+- Kinh nghiệm mỗi cây (chủ dự án 26/12/2026): Bồ Đề Bình Dân 1.000 × cấp, Hồ Lô Hên Xui 2.000 × cấp, Bồ Đề Rụng Vàng 5.000 × cấp; đủ 48 cây mỗi ngày được 128.000 × cấp (trước đây khoảng 32% kinh nghiệm của một cấp). Sim không trồng cây nên mốc sim không đổi.
 - Tốn 240 linh thạch thường mỗi ngày nếu mua hết hạt ở Thiên Khố.
 
 ## 5. Kẻ hôi trái
