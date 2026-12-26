@@ -14,6 +14,9 @@ namespace LacKiem.Runtime
     /// FxEvent có id chiêu (chỗ trúng), và đọc Game.Projs mỗi khung (hiệu ứng bám đạn). Chỉ đọc state và sự kiện.
     /// Dữ liệu hình không nằm trong Resources: bản web chia gói theo phái trong StreamingAssets (Editor/BuildWeb.PackJx2Fx), gói nào
     /// cần mới tải; trong Editor đọc thẳng AssetDatabase. Chiêu chưa có hiệu ứng JX2 (hoặc gói chưa tải xong) thì SkillFx vẽ như cũ.
+    /// Soát 26/12/2026 (docs/thiet-ke/hieu-ung-chieu-jx2.md): đạn của lõi tan, trúng thì phát hiệu ứng tan, va chạm gốc; đạn JX2 mà lõi
+    /// không có (đạn đứng yên, mưa kiếm, tường, vòng, đạn bay của chiêu vùng) dựng lại theo số viên, hình thế, thứ tự sinh của bảng đạn;
+    /// hình bay ở độ cao và độ rơi của đạn; hiệu ứng ra chiêu gắn theo SFXPos và lặp suốt lúc vận khi Waittime âm; phần tử thử Z như engine.
     /// </summary>
     public sealed class Jx2FxView : MonoBehaviour
     {
@@ -407,7 +410,7 @@ namespace LacKiem.Runtime
         readonly List<Live> lives = new List<Live>();
         readonly Dictionary<Jx2Fx, Stack<Live>> pool = new Dictionary<Jx2Fx, Stack<Live>>();
         readonly Dictionary<double, Live> byProj = new Dictionary<double, Live>(), byZone = new Dictionary<double, Live>();
-        Material matAdd, matAlpha;
+        Material matAdd, matAlpha, matAddZ, matAlphaZ;
         MaterialPropertyBlock mpb;
         static Mesh quad;
         static readonly Dictionary<long, Mesh> domes = new Dictionary<long, Mesh>();
@@ -423,6 +426,9 @@ namespace LacKiem.Runtime
             matAdd.SetFloat("_Add", 1); matAdd.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.One); matAdd.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.One);
             matAlpha = new Material(sh) { name = "jx2fx alpha" };
             matAlpha.SetFloat("_Add", 0); matAlpha.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha); matAlpha.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            // Bản thử Z (LessEqual) cho phần tử có cờ thử Z: model người, ngựa ghi Z nên che phần hiệu ứng nằm sau thân như engine gốc
+            matAddZ = new Material(matAdd) { name = "jx2fx add z" }; matAddZ.SetFloat("_ZTest", (float)UnityEngine.Rendering.CompareFunction.LessEqual);
+            matAlphaZ = new Material(matAlpha) { name = "jx2fx alpha z" }; matAlphaZ.SetFloat("_ZTest", (float)UnityEngine.Rendering.CompareFunction.LessEqual);
             mpb = new MaterialPropertyBlock();
             return true;
         }
@@ -445,7 +451,7 @@ namespace LacKiem.Runtime
             {
                 lv = new Live { Fx = fx, Root = new GameObject(fx.name).transform };
                 lv.Root.SetParent(transform, false);
-                lv.Parts = BuildParts(fx, lv.Root, matAdd, matAlpha);
+                lv.Parts = BuildParts(fx, lv.Root, matAdd, matAlpha, matAddZ, matAlphaZ);
             }
             lv.T = 0; lv.Loop = loop; lv.Life = life; lv.X = x; lv.Y = y; lv.Yaw = yaw; lv.FollowPlayer = follow; lv.Up = 0; lv.FollowId = 0;
             lv.Bone = null; lv.CastLoop = null; lv.Vx = lv.Vy = 0; lv.Vz = 0; lv.Pitch = 0; lv.Then = null;
@@ -459,7 +465,7 @@ namespace LacKiem.Runtime
         }
 
         /// <summary>Dựng các phần tử của fx dưới root (lưới chung tứ giác, vòm; nón có lưới riêng), vật liệu cộng sáng hay trộn alpha theo phần tử</summary>
-        internal static Part[] BuildParts(Jx2Fx fx, Transform root, Material add, Material alpha)
+        internal static Part[] BuildParts(Jx2Fx fx, Transform root, Material add, Material alpha, Material addZ = null, Material alphaZ = null)
         {
             var parts = new Part[fx.Elems.Length];
             for (int i = 0; i < fx.Elems.Length; i++)
@@ -467,7 +473,8 @@ namespace LacKiem.Runtime
                 var e = fx.Elems[i];
                 var go = new GameObject("e" + i) { layer = root.gameObject.layer }; go.transform.SetParent(root, false);
                 var p = new Part { T = go.transform, F = go.AddComponent<MeshFilter>(), R = go.AddComponent<MeshRenderer>() };
-                p.R.sharedMaterial = e.Add ? add : alpha;
+                // Phần tử có cờ thử Z của engine dùng vật liệu thử Z (khi bên gọi đưa): người, ngựa đứng trước che nó
+                p.R.sharedMaterial = e.Add ? (e.ZTest && addZ != null ? addZ : add) : (e.ZTest && alphaZ != null ? alphaZ : alpha);
                 p.R.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; p.R.receiveShadows = false;
                 p.R.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off; p.R.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
                 switch (e.Type)
@@ -502,6 +509,8 @@ namespace LacKiem.Runtime
         {
             if (matAdd != null) Destroy(matAdd);
             if (matAlpha != null) Destroy(matAlpha);
+            if (matAddZ != null) Destroy(matAddZ);
+            if (matAlphaZ != null) Destroy(matAlphaZ);
             foreach (var lv in lives) foreach (var p in lv.Parts) if (p.Own != null) Destroy(p.Own);
             if (inst == this) inst = null;
         }
