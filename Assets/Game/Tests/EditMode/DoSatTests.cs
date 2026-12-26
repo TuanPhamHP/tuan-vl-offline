@@ -25,9 +25,12 @@ namespace LacKiem.Tests
         }
 
         /// <summary>Người chơi cấp 60 (thử võ công không dùng được ở đây vì Thử võ công tắt giang hồ) đứng ở map ngoài hợp cấp, giang hồ bật</summary>
-        static Game Field(double seed = 3)
+        /// <summary>Mốc đồng hồ giờ thật (ms) lúc h giờ GMT+7, cùng ngày với AT21</summary>
+        static double At(int h) => AT21 + ((h - Economy.HourOf(AT21) + 24) % 24) * H;
+
+        static Game Field(double seed = 3, double epoch = AT21)
         {
-            var c = Chars.NewChar("Thiếu hiệp", new NewLook { Gender = "nam" }, BotConfig.DefaultBot(), AT21); c.Lvl = 40;
+            var c = Chars.NewChar("Thiếu hiệp", new NewLook { Gender = "nam" }, BotConfig.DefaultBot(), epoch); c.Lvl = 40;
             var g = new Game(c, seed); g.GhOn = true; Assert.IsTrue(g.TestBoost("vodang", "daogia"));
             g.Enter(FieldFor(60) ?? FieldFor(50)); g.GhViewCap = 30; g.Tick(DT); g.Events.Clear();
             return g;
@@ -63,6 +66,76 @@ namespace LacKiem.Tests
             Assert.AreEqual(g.PcDef(a).Branch, k.Char.Branch);
             if (Jx2Items.Loaded) Assert.IsTrue(k.Char.Equip.Values().Exists(it => it?.T != null && Jx2Items.Get(it.T)?.Line == "sm"), "mặc đồ bộ sư môn");
             Assert.Greater(a.St.HpMax, 10000, "sinh lực như người chơi cùng cấp có đồ bộ");
+        }
+
+        /// <summary>
+        /// Bốn bot Đồ sát đứng sát người chơi trong 30 giây: số bot cùng đánh nhiều nhất, có gọi đồng bọn không, bot gọi có nói câu trên kênh
+        /// Lân cận không (câu gọi đồng bọn của DoSatTalk)
+        /// </summary>
+        static (int most, bool called, bool said) Gang(Game g)
+        {
+            var bots = Bring(g, "dosat", 4); g.GhChatK = 1;
+            foreach (var a in bots) { a.X = g.Player.X + 4; a.Y = g.Player.Y; }
+            int most = 0; bool called = false, said = false; string caller = null;
+            for (int i = 0; i < 20 * 30; i++)
+            {
+                g.Tick(DT);
+                foreach (var e in g.Events)
+                {
+                    if (e is not LogEvent l) continue;
+                    int gi = l.Text.IndexOf(" gọi "); if (l.Text.Contains("tới đánh hội đồng") && gi > 0) { called = true; caller ??= l.Text.Substring(0, gi); }
+                    if (caller != null && l.Tone == "ln" && l.Text.StartsWith(caller + ": ")) said = true;
+                }
+                g.Events.Clear(); g.Player.Hp = g.Player.St.HpMax;
+                most = Math.Max(most, g.Pcs.Count(a => g.PcHostile(a) && a.Hp > 0));
+            }
+            return (most, called, said);
+        }
+
+        [Test]
+        public void DemChiMotBotDanhNguoiChoi()
+        {
+            // Chủ dự án chốt 27/12/2026: từ 23:00 tới 07:00 (giờ GMT+7 của đồng hồ giờ thật trong game) tối đa DoSat.NIGHT_GANG bot đánh người
+            // chơi, không gọi đồng bọn. 23:00 đúng là đêm, 06:59 vẫn là đêm, 07:00 là ngày
+            var g = Field(5, At(DoSat.NIGHT_FROM)); Assert.IsTrue(g.DsNight, "23:00 là đêm");
+            var (most, called, _) = Gang(g);
+            Assert.IsTrue(g.DsNight, "30 giây sau vẫn là đêm");
+            Assert.IsFalse(called, "ban đêm không gọi đồng bọn");
+            Assert.Greater(most, 0, "ban đêm vẫn có bot gây sự");
+            Assert.LessOrEqual(most, DoSat.NIGHT_GANG, "ban đêm tối đa một bot đánh người chơi");
+            Assert.IsTrue(Field(5, At(DoSat.NIGHT_TO) - 60e3).DsNight, "06:59 vẫn là đêm");
+        }
+
+        [Test]
+        public void BayGioSangLaiDanhHoiDong()
+        {
+            // 07:00 hết khung đêm: lại gọi đồng bọn, cùng lúc tới DoSat.GANG bot như ban ngày
+            var g = Field(5, At(DoSat.NIGHT_TO)); Assert.IsFalse(g.DsNight, "07:00 là ngày");
+            var (most, called, said) = Gang(g);
+            Assert.IsTrue(called, "ban ngày bot gây sự gọi đồng bọn");
+            Assert.IsTrue(said, "bot gọi đồng bọn nói câu trên kênh Lân cận");
+            Assert.GreaterOrEqual(most, 2, "có lúc từ hai bot cùng đánh");
+            Assert.LessOrEqual(most, DoSat.GANG);
+        }
+
+        [Test]
+        public void AutoBoQuaiDanhTraKePk()
+        {
+            // Chủ dự án chốt 26/12/2026: auto của người chơi bỏ quái, quay sang đánh trả bot đang PK mình
+            var g = Field(11); var a = Bring(g, "dosat", 1)[0];
+            var bot = new LacKiem.Bot.Bot(g); bot.Start();
+            bool hostile = false, onPk = false; double hp0 = 0;
+            for (int i = 0; i < 20 * 40 && !onPk; i++)
+            {
+                if (!hostile) { var at = PathFind.NearestFree(g.Map, new Pt(g.Player.X + 6, g.Player.Y)); if (at != null) { a.X = at.X; a.Y = at.Y; } }
+                bot.Tick(DT); g.Tick(DT); g.Events.Clear(); g.Player.Hp = g.Player.St.HpMax;
+                if (!hostile && g.PcHostile(a)) { hostile = true; hp0 = a.Hp; }
+                if (hostile && g.Order != null && g.Order.Target == a.Id) onPk = true;
+            }
+            Assert.IsTrue(hostile, "bot Đồ sát gây sự");
+            Assert.IsTrue(onPk, "auto quay sang đánh kẻ PK");
+            for (int i = 0; i < 20 * 6; i++) { bot.Tick(DT); g.Tick(DT); g.Events.Clear(); g.Player.Hp = g.Player.St.HpMax; }
+            Assert.Less(a.Hp, a.St.HpMax, "auto đánh trúng kẻ PK");
         }
 
         [Test]

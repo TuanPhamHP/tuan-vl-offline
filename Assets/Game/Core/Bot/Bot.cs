@@ -774,7 +774,9 @@ namespace LacKiem.Bot
 
         /* ---------- Ngoài bãi ---------- */
         // Bot giang hồ nằm trong Mobs (người chơi được đánh) nhưng chưa giao chiến thì không tính là đang đánh mình
-        List<Actor> Attackers() { var g = G; var p = g.Player; return g.Mobs.FindAll(m => m.Hp > 0 && m.Target != 0 && m.Returning != true && !g.IsProp(m) && g.PkAutoOk(m) && Dist(m.X, m.Y, p.X, p.Y) < 10); }
+        /// <summary>Bot giang hồ đang PK mình (Kind "pc", đang giao chiến) đánh từ xa hơn quái: tính là đang đánh mình trong chừng này ô</summary>
+        const double PK_BACK_R = 14;
+        List<Actor> Attackers() { var g = G; var p = g.Player; return g.Mobs.FindAll(m => m.Hp > 0 && m.Target != 0 && m.Returning != true && !g.IsProp(m) && g.PkAutoOk(m) && Dist(m.X, m.Y, p.X, p.Y) < (m.Kind == "pc" ? PK_BACK_R : 10)); }
         /// <summary>
         /// Bị đánh liên tục quá chừng này giây (bãi 9 con, quái hồi nhanh gấp 1,5, phát hiện xa gấp đôi: chủ dự án 25/12/2026) mà máu còn
         /// trên BUSY_HP thì vẫn đi làm việc ở chỗ khác (về trấn, đổi bãi, tới bãi hay vật nhiệm vụ); không thì auto đánh mãi một bãi
@@ -934,6 +936,13 @@ namespace LacKiem.Bot
         {
             var g = G; var p = g.Player; var f = Cfg; var cur = g.Order != null ? g.Mobs.Find(m => m.Id == g.Order.Target && m.Hp > 0 && m.Returning != true) : null;
             Func<Actor, double> d = m => Dist(m.X, m.Y, p.X, p.Y);
+            // Bị bot giang hồ PK (chủ dự án chốt 26/12/2026): bỏ quái, quay sang đánh trả kẻ PK, đang đánh một kẻ PK thì giữ, không thì kẻ gần
+            // nhất. Cả lúc đang đi tới bãi, vật nhiệm vụ (quái dọc đường vẫn bỏ qua như cũ, người khác đánh thì đánh lại)
+            if (at.Exists(m => m.Kind == "pc"))
+            {
+                if (cur != null && cur.Kind == "pc" && cur.Target != 0) return cur;
+                var pcs = at.FindAll(m => m.Kind == "pc"); Js.Sort(pcs, (a, b) => d(a) - d(b)); return pcs[0];
+            }
             if (at.Count > 0 && at.Count < f.Pull && p.Hp > p.St.HpMax * 0.65 && !at.Exists(m => m.Def.Boss == true || m.Elite == true))
             {
                 var mores = g.Mobs.FindAll(m => m.Target == 0 && Allowed(m, go) && m.Def.Boss != true && m.Elite != true && d(m) < 5.5);

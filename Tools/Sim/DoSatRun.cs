@@ -34,8 +34,15 @@ namespace LacKiem.Tools.SimRun
         const double DT = 0.05;
         /// <summary>Giây nghỉ ở thành sau khi chết rồi mới quay lại bãi</summary>
         const double BACK_S = 30;
-        /// <summary>Người chơi đánh trả kẻ PK (LK_DOSAT_REACT=0 để tắt, chỉ để auto tự xử)</summary>
-        static readonly bool React = Environment.GetEnvironmentVariable("LK_DOSAT_REACT") != "0";
+        /// <summary>Giây bot gục ở thành rồi mới quay lại bãi</summary>
+        const double BOT_BACK = 180;
+        /// <summary>
+        /// Bộ đo ra lệnh đánh trả kẻ PK thay người chơi (LK_DOSAT_REACT=1). Từ 27/12/2026 auto của người chơi tự ưu tiên đánh trả bot đang PK mình
+        /// nên mặc định tắt: auto tự xử như trong game
+        /// </summary>
+        static readonly bool React = Environment.GetEnvironmentVariable("LK_DOSAT_REACT") == "1";
+        /// <summary>Giờ GMT+7 lúc bắt đầu mỗi lượt (LK_DOSAT_HOUR, mặc định giữ giờ của nhân vật thử); 23 tới 6 là khung đêm của DoSat</summary>
+        static readonly int Hour = int.TryParse(Environment.GetEnvironmentVariable("LK_DOSAT_HOUR"), out var hh) ? hh : -1;
         /// <summary>Số bot tối đa đưa lên map (LK_DOSAT_N; 1 là đấu tay đôi với một bot Đồ sát)</summary>
         static readonly int MaxBots = int.TryParse(Environment.GetEnvironmentVariable("LK_DOSAT_N"), out var mb) ? mb : 12;
 
@@ -71,7 +78,7 @@ namespace LacKiem.Tools.SimRun
                     if (r != null) runs.Add(r);
                 }
             var sb = new StringBuilder();
-            sb.AppendLine($"Đồ sát tự động: {runs.Count} lượt × {mins:0} phút, người chơi cấp {lvl:0} chế độ {mode}, {(DateTime.Now - t0).TotalSeconds:0} giây chạy thật. Bộ não đồ sát: {(MIND != null ? "có" : "không (bản cũ)")}.");
+            sb.AppendLine($"Đồ sát tự động: {runs.Count} lượt × {mins:0} phút, người chơi cấp {lvl:0} chế độ {mode}, {(Hour >= 0 ? "bắt đầu lúc " + Hour + " giờ, " : "")}{(React ? "bộ đo ra lệnh đánh trả, " : "auto tự đánh trả, ")}{(DateTime.Now - t0).TotalSeconds:0} giây chạy thật. Bộ não đồ sát: {(MIND != null ? "có" : "không (bản cũ)")}.");
             sb.AppendLine();
             sb.AppendLine("## Người chơi");
             sb.AppendLine("| Nhân vật | Lượt | Phút | Chết | Hạ bot | Sống tới lần chết đầu (phút) | Máu TB | Hội đồng tối đa | Giây có 1 bot / từ 2 bot | Lượt giao chiến | Gọi đồng bọn | Lọt map |");
@@ -121,6 +128,7 @@ namespace LacKiem.Tools.SimRun
         static RunRec One(string sect, string branch, double lvl, string mode, double mins, int seed, bool timeline)
         {
             var c = Chars.SimChar("Đồ sát thử", BotConfig.DefaultBot(), "tho"); c.Lvl = 30;
+            if (Hour >= 0) c.Epoch += ((Hour - Economy.HourOf(c.Epoch) + 24) % 24) * 3600e3;
             var g = new Game(c, seed); g.GhOn = true; g.GhChatK = 1; g.Refresh();
             if (!g.TestBoost(sect, branch)) { Console.Error.WriteLine($"không đổi được sang {sect}/{branch}"); return null; }
             c.Lvl = lvl; c.Pots["hp"][3] = 60; if (c.Pots["mp"] != null) c.Pots["mp"][3] = 60;
@@ -151,7 +159,7 @@ namespace LacKiem.Tools.SimRun
             var r = new RunRec { Me = sect + "/" + (branch ?? c.Branch), Seed = seed, Timeline = timeline ? new List<string>() : null };
             r.Timeline?.Add($"# {r.Me} cấp {lvl:0}, chế độ {mode}, map {g.Map.Def.Name}; bot: " + string.Join(", ", pick.Select(b => $"{b.Def.Name} ({b.Def.Sect}/{b.Def.Branch}, {Game.BotPkMode(b.Def)}, hiếu chiến {b.Def.War:0.00}, cấp {b.S.Lvl:0})")));
             var open = new Dictionary<double, Fight>(); var done = new List<Fight>(); var fledOnce = new HashSet<string>(); var called = new HashSet<string>();
-            var lastState = new Dictionary<double, string>();
+            var lastState = new Dictionary<double, string>(); var botGone = new Dictionary<string, double>();
             double deaths0 = c.Stat.Deaths; double t = 0, deadAt = -1e9; int ticks = (int)(mins * 60 / DT); double nextSec = 0;
             void Close(Fight f, object mind, string end)
             {
@@ -169,7 +177,12 @@ namespace LacKiem.Tools.SimRun
                 foreach (var b in pick)
                 {
                     b.On = true; b.S.Quit = 0; b.Stall = false; b.ActT = 1e12;
-                    if (b.S.Map != field && !g.Pcs.Exists(x => g.PcBotId(x) == b.Def.Id)) { b.S.Map = field; b.Act = "luyen"; }
+                    // Bot gục thì về thành hồi sinh: BOT_BACK giây sau mới quay lại bãi (như người thật), không đưa lại ngay
+                    if (b.S.Map != field && !g.Pcs.Exists(x => g.PcBotId(x) == b.Def.Id))
+                    {
+                        if (!botGone.ContainsKey(b.Def.Id)) botGone[b.Def.Id] = t;
+                        if (t - botGone[b.Def.Id] >= BOT_BACK || t < 1) { b.S.Map = field; b.Act = "luyen"; botGone.Remove(b.Def.Id); }
+                    }
                 }
                 if (g.Map.Def.Id != field && !g.Dead)
                 {
@@ -252,6 +265,12 @@ namespace LacKiem.Tools.SimRun
                 {
                     if (Environment.GetEnvironmentVariable("LK_DOSAT_DBG") == "1") Console.Error.WriteLine($"{t:0.00} mất {kv.Value.Bot} id {kv.Key}; map {g.Map.Def.Id} (field {field}); Pcs {g.Pcs.Count}: {string.Join(",", g.Pcs.Select(x => x.Name + "#" + x.Id))}; dead {g.Dead}");
                     Close(kv.Value, null, "gục"); open.Remove(kv.Key); r.Kills++;
+                }
+                if (hostile >= 2 && Environment.GetEnvironmentVariable("LK_DOSAT_DBG") == "2")
+                {
+                    var pcsF = typeof(Game).GetField("pcs", BindingFlags.NonPublic | BindingFlags.Instance); var dict = pcsF.GetValue(g) as System.Collections.IDictionary;
+                    string St(Actor a) { var ps = dict?[a.Id]; return $"by={ps?.GetType().GetField("ByPlayer")?.GetValue(ps)} prov={ps?.GetType().GetField("Provoked")?.GetValue(ps)} called={ps?.GetType().GetField("CalledBy")?.GetValue(ps) != null}"; }
+                    Console.Error.WriteLine($"{r.Me} {t:0.00} hai bot: " + string.Join(" | ", g.Pcs.Where(a => g.PcHostile(a) && a.Hp > 0).Select(a => $"{a.Name} {a.State} chạy={(bool?)FLEE?.Invoke(g, new object[] { a })} {St(a)}")));
                 }
                 foreach (var f in open.Values) f.Gang = Math.Max(f.Gang, hostile);
                 r.GangMax = Math.Max(r.GangMax, hostile); if (hostile >= 2) r.Gang2T += DT; else if (hostile == 1) r.Gang1T += DT;

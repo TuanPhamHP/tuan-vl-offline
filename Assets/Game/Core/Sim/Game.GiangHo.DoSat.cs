@@ -73,9 +73,14 @@ namespace LacKiem.Sim
             // Bị đánh trước thì chế độ nào cũng đánh trả được (bot vào Mobs ở PkSync): báo tối đa PK_HINT_S giây một lần
             if (ghClock >= pkHintAt) { pkHintAt = ghClock + GiangHo.PK_HINT_S; Log($"{s.G.Def.Name} ({PkModeName(BotPkMode(s.G.Def))}) đang đánh bạn, đánh trả được.", "bad"); }
             var k = DsBrain(a, s); if (k == null) return;
-            if (back) k.Returns++;
+            if (back) { k.Returns++; if (GhChatK > 0 && GhNext() < 0.5) GhSay(s.G, "ln", "ds_lai", 1.2, DoSatTalk.LAI); }
             if (!called) DsCall(a, s, k);
         }
+
+        /// <summary>Đang là ban đêm theo luật đồ sát (DoSat.NIGHT_FROM tới trước NIGHT_TO giờ GMT+7 của đồng hồ giờ thật trong game)</summary>
+        public bool DsNight { get { int h = Economy.HourOf(C.Epoch); return DoSat.NIGHT_FROM > DoSat.NIGHT_TO ? h >= DoSat.NIGHT_FROM || h < DoSat.NIGHT_TO : h >= DoSat.NIGHT_FROM && h < DoSat.NIGHT_TO; } }
+        /// <summary>Số bot tối đa cùng đánh người chơi lúc này: ban đêm NIGHT_GANG, ban ngày GANG</summary>
+        int DsGang => DsNight ? DoSat.NIGHT_GANG : DoSat.GANG;
 
         /// <summary>Thế trận đơn giản như người chơi ước bằng mắt: (sinh lực hiệu dụng × sát thương mỗi giây) của x, theo máu đang còn</summary>
         static double DsMight(Actor x, string dmg)
@@ -133,7 +138,7 @@ namespace LacKiem.Sim
                 l.Add((o, d - (def.Sect == sect ? 20 : 0)));
             }
             l.Sort((x, y) => x.sc.CompareTo(y.sc));
-            int room = DoSat.GANG - 1 - DsMates(a).Count;
+            int room = DsGang - 1 - DsBusyCount(a);
             var r = new List<Actor>(); foreach (var (o, _) in l) { if (r.Count >= room) break; r.Add(o); }
             return r;
         }
@@ -142,10 +147,18 @@ namespace LacKiem.Sim
         void DsCall(Actor a, PcState s, PkMind k)
         {
             var hs = DsHelpers(a, s); if (hs.Count == 0) return;
-            var names = new List<string>();
-            foreach (var o in hs) { var s2 = pcs[o.Id]; s2.CalledBy = s.G; PkEngage(o, s2, true); names.Add(o.Name); }
+            var names = new List<string>(); bool kin = true;
+            foreach (var o in hs) { var s2 = pcs[o.Id]; s2.CalledBy = s.G; PkEngage(o, s2, true); names.Add(o.Name); kin &= s2.G.Def.Sect == s.G.Def.Sect; }
             k.Calls++;
             Log($"{a.Name} gọi {string.Join(", ", names)} tới đánh hội đồng.", "bad");
+            // Câu gọi trên kênh Lân cận: đồng môn thì gọi sư huynh; thù, ganh, cùng phái với người chơi thì câu theo quan hệ phái; đồng bọn đáp lời
+            if (GhChatK > 0)
+            {
+                char rel = GiangHoThoai.Rel(s.G.Def.Sect, s.G.Def.Branch, C.Sect, C.Branch);
+                var pool = kin && GhNext() < 0.6 ? DoSatTalk.GOI_DONGMON : DoSatTalk.GOI_REL.TryGetValue(rel, out var rp) && GhNext() < 0.6 ? rp : DoSatTalk.GOI;
+                GhSay(s.G, "ln", "ds_goi", 0.2, DsFill(pool, string.Join(", ", names)));
+                foreach (var o in hs) if (GhNext() < 0.4) GhSay(pcs[o.Id].G, "ln", "ds_toi", 1 + GhNext() * 2, DoSatTalk.TOI);
+            }
         }
 
         /// <summary>Đồng bọn đang đánh người chơi cùng a (bot giang hồ khác đang giao chiến, còn sống, trong 12 ô quanh người chơi)</summary>
@@ -157,13 +170,24 @@ namespace LacKiem.Sim
         }
 
         /// <summary>
+        /// Số bot khác đang chiếm chỗ đánh người chơi: ban ngày là đồng bọn đang đánh (DsMates, bot đang chạy không tính); ban đêm mọi bot đang
+        /// giao chiến với người chơi, kể cả bot đang chạy (luật đêm: chỉ một bot dây vào người chơi)
+        /// </summary>
+        int DsBusyCount(Actor a)
+        {
+            if (!DsNight) return DsMates(a).Count;
+            int n = 0; foreach (var o in Pcs) if (o != a && o.Hp > 0 && pcs.TryGetValue(o.Id, out var s2) && s2.Hostile) n++;
+            return n;
+        }
+
+        /// <summary>
         /// Bot dựng như người chơi có nên gây sự lúc này không (PkWants đã xét luật PK): máu đủ, đã qua lúc phải lui hồi máu, và thế trận đủ tốt
         /// theo hiếu chiến; người chơi mải đánh quái, mất máu, đồng bọn sẵn lòng tới giúp thì dễ gây sự hơn. revenge: đang thù hay vừa phải chạy
         /// </summary>
         bool DsWants(Actor a, PcState s, bool revenge)
         {
             if (C.Clock < s.DsAt) return false; s.DsAt = C.Clock + DoSat.LOOK;
-            if (C.Clock < DsMemOf(s).BackAt || a.Hp < a.St.HpMax * DoSat.READY_HP || DsMates(a).Count >= DoSat.GANG) return false;
+            if (C.Clock < DsMemOf(s).BackAt || a.Hp < a.St.HpMax * DoSat.READY_HP || DsBusyCount(a) >= DsGang) return false;
             var p = Player; double score = DsOdds(a, null);
             if (DsBusy()) score *= DoSat.BUSY_K;
             double php = p.Hp / Math.Max(1, p.St.HpMax); score *= php < 0.5 ? DoSat.LOW_K : php < 0.75 ? DoSat.HURT_K : 1;
@@ -185,7 +209,14 @@ namespace LacKiem.Sim
             s.Quiet = 0; a.Target = p.Id;
             double fade = Math.Exp(-dt / DoSat.WIN); k.DmgIn *= fade; k.DmgOut *= fade;
             if (s.FleeUntil > C.Clock) { DsFlee(a, k, s, dt); return; }
-            if (DsShouldFlee(a, k, s)) { s.FleeUntil = C.Clock + DoSat.FLEE_T; s.FleeTo = null; k.Flees++; DsFlee(a, k, s, dt); return; }
+            if (DsShouldFlee(a, k, s))
+            {
+                s.FleeUntil = C.Clock + DoSat.FLEE_T; s.FleeTo = null; k.Flees++;
+                // Câu bỏ chạy: câu riêng của phái hay câu chung, mỗi lần chạy một câu (không theo hồi câu nói trong lúc đánh)
+                if (GhChatK > 0 && GhNext() < 0.6)
+                    GhSay(s.G, "ln", "ds_chay", 0.1, DoSatTalk.CHAY_PHAI.TryGetValue(s.G.Def.Sect, out var cp) && GhNext() < 0.5 ? cp : DoSatTalk.CHAY);
+                DsFlee(a, k, s, dt); return;
+            }
             PkFight(a, k, s, p, dt);
         }
 
@@ -217,7 +248,7 @@ namespace LacKiem.Sim
             if (dist >= DoSat.SAFE || C.Clock >= s.FleeUntil)
             {
                 bool safe = dist >= DoSat.SAFE * 0.7;
-                if (safe) { k.Fled++; var mm = DsMemOf(s); mm.Grudge = true; mm.BackAt = C.Clock + DoSat.BACK; PkSay(k, "thoat"); }
+                if (safe) { k.Fled++; var mm = DsMemOf(s); mm.Grudge = true; mm.BackAt = C.Clock + DoSat.BACK; }
                 s.FleeUntil = 0; PkStop(a, s); return;
             }
             if (a.State == "cast") return;
@@ -228,6 +259,14 @@ namespace LacKiem.Sim
             }
             if (s.FleeTo == null || Dist(a.X, a.Y, s.FleeTo.X, s.FleeTo.Y) < 0.4) s.FleeTo = PkAway(a, k, p, 6);
             if (s.FleeTo == null || !Step(a, s.FleeTo.X, s.FleeTo.Y, dt)) s.FleeTo = PkAway(a, k, p, 4);
+        }
+
+        /// <summary>Điền chỗ trống riêng của câu đồ sát: {dong} tên đồng bọn, {pphai} phái người chơi</summary>
+        string[] DsFill(string[] pool, string dong)
+        {
+            string ph = Skills.SECTS[C.Sect]?.Name ?? "Tân Thủ"; var r = new string[pool.Length];
+            for (int i = 0; i < pool.Length; i++) r[i] = pool[i].Replace("{dong}", dong).Replace("{pphai}", ph);
+            return r;
         }
 
         /// <summary>Câu nói trong lúc đánh của bot (kênh Lân cận): chỉ các tình huống hợp ngoài lôi đài (DoSat.TALK), mỗi bot một câu mỗi TALK_GAP giây</summary>

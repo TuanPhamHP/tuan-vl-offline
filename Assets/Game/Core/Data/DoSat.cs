@@ -1,7 +1,7 @@
 // Số liệu lớp hoạt động đồ sát của bộ não PK chung (docs/thiet-ke/pk-ai.md mục 4; chủ dự án 26/12/2026: bot PK "thông minh" ở mọi hoạt
 // động). Bot giang hồ dựng như người chơi cùng cấp chọn lúc gây sự (người chơi yếu, đang mất máu, đang mải đánh quái), gọi đồng bọn đánh hội
-// đồng, rút lui khi bất lợi, chạy khi sắp chết, hồi máu rồi quay lại báo thù. Mọi số là [Đ] agent code chọn, chỉnh theo bộ đo Tools/Sim
-// (DoSatRun), chờ chủ dự án duyệt.
+// đồng, rút lui khi bất lợi, chạy khi sắp chết, hồi máu rồi quay lại báo thù. Mọi số do agent code chọn, chỉnh theo bộ đo Tools/Sim
+// (DoSatRun); chủ dự án giữ bản nháp này (chốt 26/12/2026).
 namespace LacKiem.Data
 {
     public static class DoSat
@@ -24,6 +24,12 @@ namespace LacKiem.Data
         /// </summary>
         public const double CALL_R = 14, CALL_HP = 0.7, SATED = 120;
         public const int GANG = 3;
+        /// <summary>
+        /// Ban đêm (chủ dự án chốt 27/12/2026): từ NIGHT_FROM giờ tới trước NIGHT_TO giờ (giờ GMT+7 của đồng hồ giờ thật trong game, c.Epoch)
+        /// cùng lúc tối đa NIGHT_GANG bot đánh người chơi: không gọi đồng bọn, đã có một bot đang đánh thì bot khác không gây sự, không báo thù;
+        /// báo thù tay đôi vẫn được
+        /// </summary>
+        public const int NIGHT_FROM = 23, NIGHT_TO = 7, NIGHT_GANG = 1;
 
         /// <summary>
         /// Rút: chỉ xét sau FIGHT_MIN giây giao chiến. Nhịp mất máu tính trên cửa sổ WIN giây (giảm dần theo hàm mũ). Sắp chết: máu dưới
@@ -35,8 +41,8 @@ namespace LacKiem.Data
         /// <summary>Chạy: tối đa FLEE_T giây, ra xa SAFE ô thì thoát; thoát rồi BACK giây sau (đã hồi máu) mới quay lại báo thù được</summary>
         public const double FLEE_T = 10, SAFE = 17, BACK = 25;
 
-        /// <summary>Câu nói trong lúc đánh (ArenaTalk.SAY: combo, ne, binh_toi, khinh, thoat): mỗi bot tối đa một câu mỗi TALK_GAP giây, xác suất TALK_P + TALK_FUN × hài hước</summary>
+        /// <summary>Câu nói trong lúc đánh (ArenaTalk.SAY: combo, ne, binh_toi, khinh; câu gọi đồng bọn, bỏ chạy, quay lại ở DoSatTalk): mỗi bot tối đa một câu mỗi TALK_GAP giây, xác suất TALK_P + TALK_FUN × hài hước</summary>
         public const double TALK_GAP = 10, TALK_P = 0.25, TALK_FUN = 0.3;
-        public static readonly string[] TALK = { "combo", "ne", "binh_toi", "khinh", "thoat" };
+        public static readonly string[] TALK = { "combo", "ne", "binh_toi", "khinh" };
     }
 }

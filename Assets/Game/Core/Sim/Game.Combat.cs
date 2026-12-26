@@ -1190,8 +1190,9 @@ namespace LacKiem.Sim
             if (Pcs.Count > 0 && a.Kind == "mob" && v > 0) KsNote(a, v, src);
             // Boss thế giới (Sim/Game.WorldBoss.cs): sổ sát thương theo người đánh, gộp theo đội
             if (Wb != null && v > 0 && IsWb(a)) WbNote(a, v, src);
-            // Người chơi (hay đồng đội) đánh bot giang hồ: bot vào giao chiến và đánh lại (PK)
-            if (Pcs.Count > 0 && a.Kind == "pc" && v > 0 && (src == p.Id || PartyMember(src) != null)) PkHurt(a, src);
+            // Người chơi (hay đồng đội) đánh bot giang hồ: bot vào giao chiến và đánh lại (PK). Độc còn ngấm sau trận (bot đã chạy, đã thôi giao
+            // chiến) không tính là bị đánh trước [Đ]: trước đó độc làm bot vừa chạy thoát quay vào đánh lại ngay
+            if (Pcs.Count > 0 && a.Kind == "pc" && v > 0 && !dot && (src == p.Id || PartyMember(src) != null)) PkHurt(a, src);
             if (a.Kind == "mob" && !Tr(a.Target)) { var s = Actor(src); if (s != null) Aggro(a, s); }
             else if (a.Kind == "mob" && Allies.Count > 0) AllyTaunt(a, Actor(src));
             if (a.Hp > 0) return;

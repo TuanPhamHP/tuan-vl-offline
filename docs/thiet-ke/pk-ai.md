@@ -88,50 +88,65 @@ Nguồn của từng chuỗi ghi trong trường `Src`. Ghi chép đầy đủ g
 - **Báo thù**: chạy thoát thì nuôi thù (`DsMem`, giữ qua các lần bot hiện thân lại), 25 giây sau và máu từ 85% thì gây sự lại với ngưỡng báo thù.
 - **Đối thủ là Actor bất kỳ**: phần quan sát của lôi đài (chiêu người chơi vừa tung, chiêu lớn còn hồi, tầm đòn thường, chiêu đang niệm, vùng chiêu của phía đối thủ) tách khỏi người chơi (mục 1), dùng lại được cho chiến trường.
 - **Hình**: bot khinh công thì renderer phát bật nhảy, bay, đáp đất như người chơi (`Game.PkLeapOf`, `WorldView`).
-- **Câu nói trong lúc đánh**: chỉ các tình huống hợp ngoài lôi đài của `ArenaTalk.SAY` (combo, né, uống bình, khinh công áp sát, thoát), mỗi bot tối đa một câu mỗi 10 giây; câu gây sự, báo thù, thắng, thua dùng câu giang hồ có sẵn.
+- **Câu nói**: câu gọi đồng bọn, câu đồng bọn đáp lời, câu bỏ chạy, câu quay lại báo thù riêng của đồ sát (`Data/DoSatTalk.cs`, agent code viết theo chốt của chủ dự án 26/12/2026: giọng bỗ bã, trêu tếu như kho câu giang hồ, đúng lore và quan hệ phái). Câu gọi theo quan hệ phái của bot với phái người chơi (ma trận `GiangHoThoai.REL`, `giang-ho-hoi-thoai.md` mục 3): thù thì gọi nhau trừ hại, ganh thì gọi nhau dạy một bài, cùng phái với người chơi thì "dọn dẹp môn hộ"; gọi đồng môn thì gọi sư huynh. Câu bỏ chạy có câu riêng mười phái (Thiếu Lâm "a di đà phật, bần tăng xin lui", Đường Môn "để lại vài cái bẫy làm quà"…). Trong lúc đánh dùng các tình huống hợp ngoài lôi đài của `ArenaTalk.SAY` (combo, né, uống bình, khinh công áp sát), mỗi bot tối đa một câu mỗi 10 giây; câu gây sự, báo thù, thắng, thua dùng câu giang hồ có sẵn.
+- **Auto của người chơi đánh trả kẻ PK** (`Bot.PickTarget`, chủ dự án chốt 26/12/2026): bot giang hồ đang PK mình trong 14 ô thì auto bỏ quái, quay sang đánh nó (đang đánh một kẻ PK thì giữ, không thì kẻ gần nhất), kể cả lúc đang đi tới bãi, vật nhiệm vụ; quái dọc đường vẫn bỏ qua như luật 26/12/2026 (0d7392d).
+- **Độc không tính là bị đánh trước** [Đ]: độc còn ngấm sau trận (bot đã chạy thoát, đã thôi giao chiến) không làm bot vào giao chiến lại; trước đó bot vừa chạy thoát quay vào đánh ngay vì độc của người chơi.
 
-### 4.2 Luật công bằng [Đ]
+### 4.2 Luật công bằng
 
 - Chỉ nhìn những gì người chơi thật thấy: thanh máu, cấp, đồ (qua chỉ số), ai đang đánh ai, chiêu đang niệm; không nhìn hồi chiêu ẩn của người chơi (theo dõi bằng quan sát như đấu thủ lôi đài).
-- Cùng lúc tối đa 3 bot đánh người chơi (`DoSat.GANG`); đủ rồi thì bot khác không gây sự, không gọi thêm.
+- Ban ngày cùng lúc tối đa 3 bot đang đánh người chơi (`DoSat.GANG`, bot đang chạy không tính); đủ rồi thì bot khác không gây sự, không gọi thêm.
+- **Ban đêm** (chủ dự án chốt 27/12/2026): từ 23:00 tới trước 07:00 giờ GMT+7 của đồng hồ giờ thật trong game (`c.Epoch`, `Economy.HourOf`; không dùng đồng hồ máy nên sim vẫn tất định) tối đa 1 bot dây vào người chơi (`DoSat.NIGHT_FROM`, `NIGHT_TO`, `NIGHT_GANG`): không gọi đồng bọn; đã có một bot đang giao chiến (kể cả đang chạy) thì bot khác không gây sự, không báo thù; báo thù tay đôi vẫn được. 07:00 trở đi về luật ban ngày.
 - Hạ được người chơi thì cả bọn nghỉ 120 giây (`DoSat.SATED`) mới gây sự lại, không canh chỗ người chơi hồi sinh.
-- Ngoài lôi đài, ra khỏi vùng chiêu theo phản xạ của bot giang hồ: thấy vùng mới thì sau `PK_REACT + (1 − tay nghề) × PK_REACT_K` giây mới ra, và có `1 − PK_DODGE_P × tay nghề` khả năng chịu trận (lôi đài giữ như vòng 4). Bản đầu ra vùng ngay lập tức làm test `BotPkNeVungChieu` (có lúc chịu trận) đỏ.
+- Ngoài lôi đài, ra khỏi vùng chiêu theo phản xạ của bot giang hồ [Đ]: thấy vùng mới thì sau `PK_REACT + (1 − tay nghề) × PK_REACT_K` giây mới ra, và có `1 − PK_DODGE_P × tay nghề` khả năng chịu trận (lôi đài giữ như vòng 4). Bản đầu ra vùng ngay lập tức làm test `BotPkNeVungChieu` (có lúc chịu trận) đỏ.
 - Đánh hội đồng chỉ gồm bot mà luật PK cho đánh người chơi; bot Luyện công không tới giúp.
 
 ### 4.3 Bộ đo (`Tools/Sim/DoSatRun.cs`)
 
-`dotnet run -c Release --project Tools/Sim -- dosat [số lượt mỗi nhân vật] [phút mỗi lượt] [số lượt ghi diễn biến]`, `LK_DOSAT_OUT=<thư mục>`, `LK_DOSAT_N=1` (một bot Đồ sát, đấu tay đôi), `LK_DOSAT_MODE`, `LK_DOSAT_ME`, `LK_DOSAT_LVL`, `LK_DOSAT_REACT=0`. Người chơi cấp 60 (thử võ công: mọi chiêu tối đa, đồ thường) bật auto đánh quái ở bãi hợp cấp xa cổng chuyển map của Phong Đô, chế độ Luyện công; bot cùng cấp (lệch −4..+4) ở chế độ Đồ sát, Chiến đấu hiếu chiến và vài bot Luyện công được đưa lên map. Người chơi đánh trả kẻ PK như người thật (auto chỉ tự đánh con đang nhắm mình gần nhất nên hay mải đánh quái); chết thì auto hồi sinh ở thành rồi tự về bãi. Đo: số lần chết, số bot hạ, thời gian sống tới lần chết đầu, máu trung bình, số bot đánh cùng lúc, lượt giao chiến của từng bot (kết: gục, hạ người chơi, chạy thoát, bỏ), máu thấp nhất, được gọi tới, báo thù, combo, khinh công, số lần bắt đầu chạy, chiêu mỗi phút, sát thương mỗi giây. Số đếm của bộ não đọc qua `Game.PkMindOf` bằng reflection, nên cùng tệp đo chạy được trên bản trước (đã chạy trên a78fc9f để so).
+`dotnet run -c Release --project Tools/Sim -- dosat [số lượt mỗi nhân vật] [phút mỗi lượt] [số lượt ghi diễn biến]`, `LK_DOSAT_OUT=<thư mục>`, `LK_DOSAT_N=1` (một bot Đồ sát, đấu tay đôi), `LK_DOSAT_HOUR=23` (giờ GMT+7 lúc bắt đầu, để đo luật đêm), `LK_DOSAT_MODE`, `LK_DOSAT_ME`, `LK_DOSAT_LVL`, `LK_DOSAT_REACT=1` (bộ đo ra lệnh đánh trả thay auto, như bản đo đầu). Người chơi cấp 60 (thử võ công: mọi chiêu tối đa, đồ thường) bật auto đánh quái ở bãi hợp cấp xa cổng chuyển map của Phong Đô, chế độ Luyện công; bot cùng cấp (lệch −4..+4) ở chế độ Đồ sát, Chiến đấu hiếu chiến và vài bot Luyện công được đưa lên map. Auto của người chơi tự đánh trả kẻ PK (mục 4.1); chết thì auto hồi sinh ở thành rồi tự về bãi. Bot gục thì về thành, 180 giây sau mới được đưa lại lên bãi. Đo: số lần chết, số bot hạ, thời gian sống tới lần chết đầu, máu trung bình, số bot đánh cùng lúc, lượt giao chiến của từng bot (kết: gục, hạ người chơi, chạy thoát, bỏ), máu thấp nhất, được gọi tới, báo thù, combo, khinh công, số lần bắt đầu chạy, chiêu mỗi phút, sát thương mỗi giây. Số đếm của bộ não đọc qua `Game.PkMindOf` bằng reflection, nên cùng tệp đo chạy được trên bản trước (đã chạy trên a78fc9f để so).
 
 ### 4.4 Đo
 
-Mỗi bảng 5 nhân vật người chơi (Đạo Gia, Phật Gia, Ám Khí, Tà Hiệp, Thiếu Lâm Tục Gia). Bản ghi ở `~/personal/lackiem-scratch-backup/pk-ai/b-truoc-1`, `b-sau-1` (tay đôi, 20 lượt × 10 phút), `b-truoc-dong`, `b-sau-dong` (đông, 15 lượt × 10 phút).
+Mỗi bảng 5 nhân vật người chơi (Đạo Gia, Phật Gia, Ám Khí, Tà Hiệp, Thiếu Lâm Tục Gia), auto tự xử. Bản "trước" là code a78fc9f (bot dựng kiểu cũ, PcFight, auto chưa đánh trả kẻ PK) chạy cùng tệp đo. Bản ghi ở `~/personal/lackiem-scratch-backup/pk-ai/b2-truoc-1`, `b2-auto-1` (tay đôi, 20 lượt × 10 phút), `b2-truoc-dong`, `b2-auto-dong` (đông, 15 lượt × 10 phút, bắt đầu 21:00), `b2-dem-dong` (đông, bắt đầu 23:00).
 
 | Cảnh | Bản | Người chơi chết | Bot bị hạ | Lượt giao chiến | Bot hạ người chơi / lượt | Bot gục / lượt | Chạy thoát | Báo thù | Được gọi tới | Bot đánh cùng lúc tối đa | Giây có từ 2 bot | Combo / lượt | Khinh công (áp sát / thoát) | Chiêu mỗi phút |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Tay đôi, 200 phút | trước | 90 | 122 | 220 | 39% | 55% | 0 | 0 | 0 | 1 | 0 | không đo | 0 / 0 | không đo |
-| Tay đôi, 200 phút | sau | 50 | 21 | 78 | 59% | 27% | 7 | 13 | 0 | 1 | 0 | 0,40 | 2 / 197 | 35,9 |
-| Đông, 150 phút | trước | 157 | 207 | 664 | 66% | 31% | 0 | 0 | 0 | 5 | 4.730 | không đo | 0 / 0 | không đo |
-| Đông, 150 phút | sau | 64 | 31 | 201 | 79% | 15% | 5 | 13 | 77 | 3 | 1.148 | 0,44 | 9 / 126 | 34,0 |
+| Tay đôi, 200 phút | trước | 34 | 49 | 79 | 34% | 62% | 0 | 0 | 0 | 1 | 0 | không đo | 0 / 0 | không đo |
+| Tay đôi, 200 phút | sau | 42 | 21 | 76 | 51% | 28% | 10 | 16 | 0 | 1 | 0 | 0,76 | 4 / 213 | 28,1 |
+| Đông, 150 phút, ngày | trước | 42 | 126 | 229 | 42% | 55% | 0 | 0 | 0 | 5 | 1.920 | không đo | 0 / 0 | không đo |
+| Đông, 150 phút, ngày | sau | 38 | 18 | 131 | 71% | 14% | 8 | 11 | 47 | 4 (một đang chạy) | 1.429 | 0,79 | 6 / 171 | 29,8 |
+| Đông, 150 phút, đêm | sau | 36 | 65 | 139 | 22% | 47% | 28 | 25 | 0 | 1 | 0 | 1,06 | 12 / 383 | 25,1 |
 
-- **Bot cũ** (PcChar, PcFight): gặp là lao vào, đánh tới chết; mỗi lượt kéo dài 35 giây, máu thấp nhất trung bình 25%, bot gục 55% lượt tay đôi. Ở cảnh đông, cả 4 bot Đồ sát cùng lúc lao vào (có lúc 5 bot), người chơi chết 157 lần trong 150 phút vì bị đánh lại ngay lúc quay về bãi.
-- **Bot mới**: ít lượt hơn hẳn (chọn lúc gây sự, nghỉ sau khi hạ người chơi) nhưng mỗi lượt nguy hiểm hơn (hạ người chơi 59% lượt tay đôi so với 39%) và hiếm khi chết (27% so với 55%): bất lợi thì chạy, chạy thoát rồi quay lại báo thù. Người chơi chết ít hơn: 50 so với 90 (tay đôi), 64 so với 157 (đông).
-- **Theo nhánh** (tay đôi, bản sau): Tà Hiệp hạ người chơi 13 trên 15 lượt, combo 1,2 mỗi lượt (Thi Bộc rồi Vạn Độc Đoạt Mệnh Đao); Cổ Sư bắt đầu chạy 25 lần, chạy thoát 4, báo thù 6; Phật Gia gục 7 trên 12 lượt (bot hồi máu nhưng sát thương thấp); Côn Lôn, Thúy Yên hạ người chơi phần lớn lượt.
-- **Khinh công**: bot mới khinh công 126–197 lần, gần hết là thoát (thả diều khi bị áp sát, chạy lúc sắp chết); khinh công áp sát ít vì bot đánh xa nhiều.
+- **Bot cũ**: gặp là lao vào, đánh tới chết (gục 55–62% lượt, máu thấp nhất trung bình 28–34%); ở cảnh đông có lúc 5 bot cùng đánh.
+- **Bot mới, ban ngày**: ít lượt hơn (chọn lúc gây sự, nghỉ sau khi hạ người chơi) nhưng mỗi lượt nguy hiểm hơn (tay đôi hạ người chơi 51% so với 34%), hiếm khi chết (28% so với 62%): bất lợi thì chạy, chạy thoát rồi quay lại báo thù. Cảnh đông: người chơi chết 38 so với 42 lần, bot bị hạ 18 so với 126 lần; 47 lượt bot được gọi tới đánh hội đồng.
+- **Ban đêm**: luôn chỉ một bot, không ai được gọi; người chơi chết 36 lần trong 150 phút (ban ngày 38) vì các bot thay nhau đánh tay đôi, nhưng bot gục nhiều hơn (47% lượt) và chạy thoát nhiều hơn (28 lượt) vì không có đồng bọn đỡ.
+- **Auto đánh trả**: bot mới nhận 879 sát thương mỗi giây ở tay đôi (bản đo đầu, bộ đo ra lệnh đánh trả: 791), tức auto đánh trả ít nhất ngang lệnh ngoài.
+- **Khinh công**: gần hết là thoát (thả diều khi bị áp sát, chạy lúc sắp chết).
 
 ### 4.5 Diễn biến mẫu
 
-- `b-sau-1/dien-bien-vodang-daogia-542.txt` (tay đôi với Ngũ Độc Cổ Sư "Tây Độc Hết Độc"): giây 383–421 Cổ Sư xoay Phong Cổ, Cuồng Phong Trảo, Thi Cổ, Độc Cổ, Vạn Cổ Thực Thiên ở 3–5 ô, uống bình lúc 59% (giây 408), khinh công lùi khi bị áp sát (giây 400). Giây 422 máu 39%, hết bình: chạy, khinh công ba lần từ 3,9 ra 21 ô, thoát lúc 426 với 38% máu. Người chơi đuổi đánh trúng nên nó đánh lại (73% máu sau bình), về sau quay lại báo thù hai lần.
-- `b-sau-dong/dien-bien-duongmon-jx6-556.txt` (đông): giây 5 Phật Gia "Sư Thái Nóng Tính" gây sự rồi gọi hai Côn Lôn tới, người chơi gục sau 5 giây; cả bọn nghỉ tới giây 131 mới gây sự lại (cùng ba người). Giữa đó Cổ Sư gây sự một mình lúc 16 giây, đánh tới giây 102 thì chạy thoát với 50% máu, quay lại báo thù lúc 175 và 211.
+- `b-sau-1/dien-bien-vodang-daogia-542.txt` (bản đo đầu, bộ đo ra lệnh đánh trả; tay đôi với Ngũ Độc Cổ Sư "Tây Độc Hết Độc"): giây 383–421 Cổ Sư xoay Phong Cổ, Cuồng Phong Trảo, Thi Cổ, Độc Cổ, Vạn Cổ Thực Thiên ở 3–5 ô, uống bình lúc 59% (giây 408), khinh công lùi khi bị áp sát (giây 400). Giây 422 máu 39%, hết bình: chạy, khinh công ba lần từ 3,9 ra 21 ô, thoát lúc 426 với 38% máu. Người chơi đuổi đánh trúng nên nó đánh lại (73% máu sau bình), về sau quay lại báo thù hai lần.
+- `b-sau-dong/dien-bien-duongmon-jx6-556.txt` (bản đo đầu; đông): giây 5 Phật Gia "Sư Thái Nóng Tính" gây sự rồi gọi hai Côn Lôn tới, người chơi gục sau 5 giây; cả bọn nghỉ tới giây 131 mới gây sự lại (cùng ba người). Giữa đó Cổ Sư gây sự một mình lúc 16 giây, đánh tới giây 102 thì chạy thoát với 50% máu, quay lại báo thù lúc 175 và 211.
 
-### 4.6 [Đ] Điểm tự quyết vòng B
+- `b2-dem-dong/dien-bien-thieulam-jx2-556.txt` (đêm, bắt đầu 23:00): Phật Gia "Sư Thái Nóng Tính" gây sự lúc 5 giây, gục lúc 75; Cổ Sư vào lúc 88, gục lúc 151; Côn Lôn vào lúc 187, chạy thoát với 39% máu lúc 251, quay lại báo thù lúc 314 (khi không còn bot nào đang đánh). Cả 10 phút không lúc nào có hai bot cùng đánh, không ai gọi đồng bọn.
 
-1. Hạng đồ của bot (`GhTier`): quỹ giang hồ nâng đồ hai bậc hay cường hóa từ 6 là hạng Liều Mạng, nâng một bậc hay chăm cày từ 0,7 là Kỳ Phùng, còn lại Luyện Tay Chân.
-2. Mọi số của `Data/DoSat.cs`: ngưỡng thế trận, hệ số mải đánh quái, máu thấp, đồng bọn; ngưỡng chạy; tối đa 3 bot cùng đánh; nghỉ 120 giây sau khi hạ người chơi; quay lại sau 25 giây.
-3. Ước thế trận bằng chỉ số (sinh lực hiệu dụng × sát thương mỗi giây), không tính hệ số chiêu của từng nhánh.
-4. Bot chỉ nhắm người chơi; đồng đội của người chơi làm thế trận xấu đi nhưng chưa bị bot nhắm riêng (đòn vùng, đạn của bot ngoài chiến trường chỉ trúng người chơi như luật cũ).
-5. Câu gọi đồng bọn, câu lúc chạy riêng của đồ sát chưa có trong kho câu giang hồ: nhật ký ghi "X gọi Y tới đánh hội đồng", lúc chạy dùng câu "thoát" của lôi đài. Agent thiết kế viết câu riêng thì thay.
-6. Bộ đo cho người chơi đánh trả kẻ PK bằng lệnh đánh ngoài auto. Đề xuất: auto của người chơi ưu tiên đánh trả bot đang PK mình (hiện auto có thể mải đánh quái tới chết).
-7. Lực chiến trên bảng xếp hạng (`Game.GiangHo.Social.cs`) vẫn tính theo nhân vật dựng kiểu cũ (`PcChar`), chưa theo nhân vật đầy đủ.
+### 4.6 Chốt và điểm tự quyết vòng B
+
+Chủ dự án chốt ngày 26/12/2026:
+
+1. Mọi số của `Data/DoSat.cs` và cách xếp hạng đồ bot `GhTier` (quỹ giang hồ nâng đồ hai bậc hay cường hóa từ 6 là hạng Liều Mạng, nâng một bậc hay chăm cày từ 0,7 là Kỳ Phùng, còn lại Luyện Tay Chân): giữ bản nháp.
+2. Bot chỉ nhắm người chơi như hiện tại; đồng đội của người chơi làm thế trận xấu đi nhưng không bị bot nhắm riêng.
+3. Agent code tự viết câu gọi đồng bọn, câu bỏ chạy riêng của đồ sát (đã làm, `Data/DoSatTalk.cs`).
+4. Auto của người chơi ưu tiên đánh trả bot đang PK mình (đã làm, mục 4.1).
+
+Chủ dự án chốt ngày 27/12/2026: luật đêm (mục 4.2).
+
+Còn tự quyết [Đ]:
+
+1. Ước thế trận bằng chỉ số (sinh lực hiệu dụng × sát thương mỗi giây), không tính hệ số chiêu của từng nhánh.
+2. Ban ngày bot đang chạy không tính vào trần 3 bot (đo được lúc 4 bot giao chiến, một con đang chạy); ban đêm tính.
+3. Độc còn ngấm sau trận không tính là bị đánh trước (mục 4.1).
+4. Lực chiến trên bảng xếp hạng (`Game.GiangHo.Social.cs`) vẫn tính theo nhân vật dựng kiểu cũ (`PcChar`).
 
 ## 5. Giai đoạn 3: chiến trường (chưa làm)
 
