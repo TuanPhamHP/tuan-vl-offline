@@ -202,7 +202,7 @@ namespace LacKiem.Sim
                     if (Math.Abs(da) < (Tr(sd.Arc) ? sd.Arc.Value * Math.PI / 360 : 1.15)) circle(pend, p.X, p.Y, Tr(sd.Arc) ? sd.Radius : sd.Radius + 0.7, t);
                 }
                 else if (sd.Kind == "bolt" && pend.Target == a.Id)
-                    line(pend, p.X, p.Y, a.X - p.X, a.Y - p.Y, sd.Radius * Skills.PROJ_HIT_K, sd.Range + 1.2, t + dist / 13, t > 0.1);
+                    line(pend, p.X, p.Y, a.X - p.X, a.Y - p.Y, sd.Radius * Skills.PROJ_HIT_K, sd.Range + 1.2, t + dist / Skills.ProjV(sd), t > 0.1);
             }
             foreach (var q in Projs)
             {

@@ -192,6 +192,10 @@ namespace LacKiem.Data
         public static SkillDef GatherOf(string sect, string branch) { foreach (var k in Of(sect, branch)) if (k.Gather) return k; return null; }
 
         public static readonly JsMap<SkillDef> SKILL;
+        /// <summary>Tốc bay mặc định của đạn chiêu (ô mỗi giây) khi chiêu không ghi SkillDef.Speed</summary>
+        public const double PROJ_V = 13;
+        /// <summary>Tốc bay của đạn chiêu sd (ô mỗi giây): theo bảng đạn JX2 (SkillDef.Speed), không có thì PROJ_V</summary>
+        public static double ProjV(SkillDef sd) => sd?.Speed ?? PROJ_V;
 
         static Skills()
         {

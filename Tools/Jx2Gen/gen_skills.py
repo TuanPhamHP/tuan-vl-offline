@@ -542,7 +542,8 @@ BOW_ROUTE, BOW_FLY = 18, 2.0
 def bow(G):
     G = dict(G); G.pop('pierce', None)
     rng = G.get('range') or RANGE_MAX
-    G['fly'] = round(BOW_FLY * (G.get('fly') or (rng + 1.2) / rng), 2)
+    # 'fly_jx' (chỉnh tay): quãng bay đúng bảng đạn JX2, không nhân BOW_FLY (phượng Bá Vương bay 10 giây, 26/12/2026)
+    G['fly'] = G['fly_jx'] if G.get('fly_jx') else round(BOW_FLY * (G.get('fly') or (rng + 1.2) / rng), 2)
     return G
 
 
@@ -854,6 +855,7 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False, sub_ba
         if G.get('count'): f += ['Count = %s' % num(G['count']), 'Spread = %s' % num(round(G['spread'], 3))]
         if G.get('pierce'): f.append('Pierce = true')
         if G.get('fly'): f.append('Fly = %s' % num(G['fly']))
+        if G.get('speed'): f.append('Speed = %s' % num(G['speed']))
     if kind == 'summon': f.append('Count = 1')
     if G.get('trap'):
         f.append('Trap = true'); both('Count', g1.get('count') or G['count'], G['count'])

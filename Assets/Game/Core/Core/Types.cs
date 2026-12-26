@@ -567,7 +567,8 @@ namespace LacKiem.Core
         public string Stream; public double? StreamEvery, StreamFrom;
         /// <summary>
         /// Đạn đang bay cứ SubEvery giây phóng SubCount mũi con (Bá Vương Tường Phụng Tiễn: mao tiễn, chiêu con JX2 556; 0 mũi cấp 1–5, 4 → 16
-        /// mũi cấp 6–20), mỗi mũi trúng một kẻ địch gần nhất trong SubR ô quanh đạn, số liệu của chiêu con SubSkill ở cấp của chiêu này
+        /// mũi cấp 6–20): mũi con có đạn thật tỏa vòng quanh đạn mẹ, bay theo tốc, quãng của chiêu con SubSkill, số liệu chiêu con ở cấp của chiêu
+        /// này (26/12/2026, như JX2; SubR không còn dùng)
         /// </summary>
         public string SubSkill; public double? SubEvery, SubCount, SubR;
         /// <summary>Hiệu ứng xấu chỉ gắn ở nhịp cuối của đòn nhiều nhịp (JX2 thức 2 mới có: Đạt Ma Võ Kinh 30% choáng 2 giây)</summary>
@@ -682,6 +683,18 @@ namespace LacKiem.Core
         /// so với hướng nhắm (Liên Xạ Thuật 15 độ, chủ dự án chốt 24/12/2026), các mũi khác bay thẳng
         /// </summary>
         public double? Wobble;
+        /// <summary>
+        /// Tốc bay của đạn (ô mỗi giây) theo bảng đạn JX2: Speed (điểm mỗi khung) × 18 ÷ 60 điểm một ô (tên Dương Gia 120–150 điểm ra 36–45 ô
+        /// mỗi giây, phượng Bá Vương 80 ra 24); null là Skills.PROJ_V (chủ dự án chốt 26/12/2026: tốc đạn theo bảng đạn thay 13 ô chung)
+        /// </summary>
+        public double? Speed;
+        /// <summary>
+        /// Quạt mũi (MisslesForm 2 của JX2, Liên Xạ Thuật): FanN hướng chia đều trong góc Fan độ quanh hướng nhắm; mỗi nhịp một mũi vào một
+        /// hướng chưa dùng, thứ tự ngẫu nhiên (MissleGenerateOrder 3); thay cho Wobble
+        /// </summary>
+        public double? Fan; public int FanN;
+        /// <summary>Tường mũi (MisslesForm 0 của JX2, Lưu Quang Tuyệt Ảnh Tiễn): Count mũi xếp hàng ngang vuông góc hướng bắn, cách nhau Lane ô, bay song song</summary>
+        public double? Lane;
         /// <summary>Trong lúc vùng bám người của chiêu này còn, người ra chiêu không tung được chiêu nào khác (Bích Nguyệt Phi Tinh Thương bão kích)</summary>
         public bool Hold;
         /// <summary>Đòn strike chỉ trúng mục tiêu (La Hán Quyền, Ca Diệp Thoái, Long Trảo Thủ); không thì trúng mọi quái trong cung trước mặt</summary>

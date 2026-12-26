@@ -674,6 +674,8 @@ def model(db, s, lv):
     if zone and zone.get('r'): M['zrad'] = max(0.6, min(4.5, zone['r'] * CELL / UNIT / 2))
     M['vol'] = vol
     M['fly'] = (g['speed'] * g['life'] / UNIT) if g and g['speed'] else None
+    # tốc đạn (điểm mỗi khung) của bảng đạn: lõi bay đúng tốc này (SkillDef.Speed, chủ dự án chốt 26/12/2026: thay 13 ô mỗi giây chung)
+    M['speed'] = g['speed'] if g and g['speed'] else None
     M['pierce'] = bool(g and g['speed'] and not g['vanish'])
     M['ring'] = bool(g and g['form'] == 3 and g['n'] > 2)
     # ----- Loại -----
@@ -819,6 +821,8 @@ def to_game(M):
             if v and not G.get('beats'): G['count'] = v['count']; G['spread'] = 1.2 if v['form'] == 2 else 2 * math.pi * (1 - 1.0 / v['count'])
             if M['pierce']: G['pierce'] = True
             if M.get('fly'): G['fly'] = round(max(1.0, min(2.0, M['fly'] / rng)), 2) if rng else None
+            # tốc bay theo bảng đạn: điểm mỗi khung × 18 khung ÷ 60 điểm một ô
+            if M.get('speed'): G['speed'] = round(M['speed'] * FPS / UNIT, 2)
         if G.get('trap'):
             # Bẫy nằm chờ rồi kích một lần (lõi SkillDef.Trap): bỏ vùng theo nhịp, đặt quanh người, số bẫy tối đa theo số đạn
             G.pop('ticks', None); G.pop('every', None); G['range'] = TRAP_NEAR; G['count'] = M.get('trap_n') or 1

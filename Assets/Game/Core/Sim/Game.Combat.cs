@@ -118,7 +118,16 @@ namespace LacKiem.Sim
             ChainStart(sd, p.CastDur);
             pend = new Pending { Sd = Skills.SKILL[id], Beats = sd.Beats, Target = target, X = x, Y = y, Fired = false };
             // Mũi chệch hướng (SkillDef.Wobble: Liên Xạ Thuật): 1 tới 3 mũi trong lần tung lệch ngẫu nhiên trong ± Wobble độ, mũi khác bay thẳng
-            if (Tr(sd.Wobble) && sd.Beats != null && sd.Beats.Length > 0)
+            // Quạt mũi (SkillDef.Fan, FanN: Liên Xạ Thuật 9 hướng như JX2): mỗi nhịp một mũi vào một hướng của quạt, thứ tự ngẫu nhiên, gieo bằng
+            // cùng RNG riêng của mũi chệch
+            if (Tr(sd.Fan) && sd.FanN > 1 && sd.Beats != null && sd.Beats.Length > 0)
+            {
+                int nb = sd.Beats.Length, fn = sd.FanN; var slot = new int[fn]; for (int j = 0; j < fn; j++) slot[j] = j;
+                for (int j = fn - 1; j > 0; j--) { int r = (int)wobRng.Int(0, j); int t0 = slot[j]; slot[j] = slot[r]; slot[r] = t0; }
+                pend.Dev = new double[nb];
+                for (int j = 0; j < nb; j++) pend.Dev[j] = (slot[j % fn] / (double)(fn - 1) - 0.5) * sd.Fan.Value * Math.PI / 180;
+            }
+            else if (Tr(sd.Wobble) && sd.Beats != null && sd.Beats.Length > 0)
             {
                 int nb = sd.Beats.Length, k = Math.Min(nb, (int)wobRng.Int(1, 3)); pend.Dev = new double[nb];
                 for (int j = 0; j < k; j++)
@@ -407,14 +416,16 @@ namespace LacKiem.Sim
             double n = sd.Count ?? 1, b = JsMath.Atan2(ty - p.Y, tx - p.X) + dev;
             // Quãng bay: Range + 1,2 ô; chiêu có Fly thì bay Fly lần tầm tung (Tích Dương bay gấp đôi tầm)
             double fly = sd.Fly.HasValue ? sd.Range * sd.Fly.Value : sd.Range + 1.2;
+            // Tốc bay theo bảng đạn JX2 (SkillDef.Speed); tường mũi (SkillDef.Lane) xếp hàng ngang vuông góc hướng bắn, bay song song
+            double v = Skills.ProjV(sd), lane = sd.Lane ?? 0;
             for (int i = 0; i < n; i++)
             {
-                double a = b + (n > 1 ? (i / (n - 1) - 0.5) * (sd.Spread ?? 0) : 0), v = 13;
-                Projs.Add(new Projectile { Id = nid++, X = p.X, Y = p.Y, Vx = JsMath.Cos(a) * v, Vy = JsMath.Sin(a) * v, Left = fly, Owner = p.Id, Skill = sd, Coef = co, Pierce = sd.Pierce == true || JuePierce(), Hit = new List<double>(), Fx = sd.Fx, Color = sd.Color, Friendly = true, R = sd.Radius * Skills.PROJ_HIT_K, Delay = (sd.Gap ?? 0) * i, Push = push.HasValue && i == (int)n - 1 ? push.Value : 0 });
+                double a = lane > 0 ? b : b + (n > 1 ? (i / (n - 1) - 0.5) * (sd.Spread ?? 0) : 0), off = lane > 0 && n > 1 ? (i - (n - 1) / 2) * lane : 0;
+                Projs.Add(new Projectile { Id = nid++, X = p.X - JsMath.Sin(b) * off, Y = p.Y + JsMath.Cos(b) * off, Vx = JsMath.Cos(a) * v, Vy = JsMath.Sin(a) * v, Left = fly, Owner = p.Id, Skill = sd, Coef = co, Pierce = sd.Pierce == true || JuePierce(), Hit = new List<double>(), Fx = sd.Fx, Color = sd.Color, Friendly = true, R = sd.Radius * Skills.PROJ_HIT_K, Delay = (sd.Gap ?? 0) * i, Push = push.HasValue && i == (int)n - 1 ? push.Value : 0 });
             }
             // Dải lửa quét cuối: rộng gấp đôi, xuyên thấu, đi sau luồng cuối cùng
             if (sd.Finish.HasValue)
-                Projs.Add(new Projectile { Id = nid++, X = p.X, Y = p.Y, Vx = JsMath.Cos(b) * 13, Vy = JsMath.Sin(b) * 13, Left = fly, Owner = p.Id, Skill = sd, Coef = co * sd.Finish.Value, Pierce = true, Hit = new List<double>(), Fx = sd.Fx, Color = sd.Color, Friendly = true, R = sd.Radius * 2 * Skills.PROJ_HIT_K, Delay = (sd.Gap ?? 0) * n + Skills.WAVE_WAIT, Wave = true });
+                Projs.Add(new Projectile { Id = nid++, X = p.X, Y = p.Y, Vx = JsMath.Cos(b) * v, Vy = JsMath.Sin(b) * v, Left = fly, Owner = p.Id, Skill = sd, Coef = co * sd.Finish.Value, Pierce = true, Hit = new List<double>(), Fx = sd.Fx, Color = sd.Color, Friendly = true, R = sd.Radius * 2 * Skills.PROJ_HIT_K, Delay = (sd.Gap ?? 0) * n + Skills.WAVE_WAIT, Wave = true });
         }
 
         /// <summary>Tăng sức của tầng chiêu (SkillUp.Buff): chép tăng sức gốc rồi đè các trường số tầng có ghi và thời gian</summary>
@@ -1631,14 +1642,21 @@ namespace LacKiem.Sim
             }
             m.Path = new List<Pt>();
         }
-        /// <summary>Một lượt mũi con của đạn q: SubCount kẻ địch gần đạn nhất trong SubR ô, mỗi kẻ một mũi theo số liệu của chiêu con ở cấp chiêu gốc</summary>
+        /// <summary>
+        /// Một lượt mũi con của đạn q (mao tiễn của Bá Vương Tường Phụng Tiễn): như JX2 (chiêu 556, đạn 159 hình thế vòng, chủ dự án chốt 26/12/2026)
+        /// SubCount mũi có đạn thật tỏa đều quanh đạn mẹ, bay theo tốc, quãng của chiêu con, mỗi mũi trúng một kẻ địch theo số liệu chiêu con ở cấp
+        /// chiêu gốc; phóng cả khi không có kẻ địch gần (trước: đánh thẳng SubCount kẻ địch gần đạn trong SubR ô, không có đạn)
+        /// </summary>
         void SubShots(Projectile q)
         {
             var p = Player; var s0 = Skills.SKILL[q.Skill.SubSkill]; if (s0 == null || p.Hp <= 0) return;
-            var ss = Skills.At(s0, SkillLv(q.Skill.Id)); double r = q.Skill.SubR ?? 3; int n = (int)q.Skill.SubCount.Value;
-            var l = Mobs.FindAll(m => m.Hp > 0 && !IsProp(m) && JsMath.Hypot(m.X - q.X, m.Y - q.Y) < r + m.R);
-            l.Sort((a, b) => JsMath.Hypot(a.X - q.X, a.Y - q.Y).CompareTo(JsMath.Hypot(b.X - q.X, b.Y - q.Y)));
-            for (int i = 0; i < n && l.Count > 0; i++) { var m = l[i % l.Count]; if (m.Hp > 0) { Emit(new FxEvent { Fx = q.Fx, X = m.X, Y = m.Y, Dir = 0, R = 0.4, Color = q.Color, Skill = q.Skill.Id }); Hit(p, m, ss.Coef, ss); } }
+            var ss = Skills.At(s0, SkillLv(q.Skill.Id)); int n = (int)q.Skill.SubCount.Value;
+            double v = Skills.ProjV(ss), fly = ss.Fly.HasValue ? ss.Range * ss.Fly.Value : ss.Range + 1.2, a0 = JsMath.Atan2(q.Vy, q.Vx);
+            for (int i = 0; i < n; i++)
+            {
+                double a = a0 + Math.PI * 2 * i / n;
+                Projs.Add(new Projectile { Id = nid++, X = q.X, Y = q.Y, Vx = JsMath.Cos(a) * v, Vy = JsMath.Sin(a) * v, Left = fly, Owner = q.Owner, Skill = ss, Coef = ss.Coef, Pierce = false, Hit = new List<double>(), Fx = ss.Fx, Color = q.Color, Friendly = q.Friendly, R = ss.Radius * Skills.PROJ_HIT_K });
+            }
         }
         void TickProj(double dt)
         {
@@ -1650,7 +1668,9 @@ namespace LacKiem.Sim
                 if (q.Delay > 0) { q.Delay -= dt; continue; }
                 // Đạn phóng mũi con trên đường bay (SkillDef.SubSkill: mao tiễn của Bá Vương Tường Phụng Tiễn)
                 if (q.Friendly && q.Skill?.SubSkill != null && q.Skill.SubCount > 0) { q.SubT -= dt; if (q.SubT <= 0) { q.SubT += q.Skill.SubEvery ?? 0.5; SubShots(q); } }
-                const int sub = 2;
+                // Bước con đủ nhỏ (tối đa 0,35 ô) để đạn nhanh theo bảng đạn JX2 (tới 45 ô mỗi giây) không bay xuyên quái hay vách; đạn 13 ô mỗi
+                // giây vẫn 2 bước như cũ
+                int sub = Math.Max(2, (int)Math.Ceiling(JsMath.Hypot(q.Vx, q.Vy) * dt / 0.35));
                 for (int s = 0; s < sub && q.Left > 0; s++)
                 {
                     // const list = q.friendly ? this.mobs : [p, ...this.pets]: chụp mảng trước khi đánh
@@ -1747,7 +1767,7 @@ namespace LacKiem.Sim
             if (t == null) return;
             double a = JsMath.Atan2(t.Y - p.Y, t.X - p.X); p.Dir = a;
             Emit(new CastEvent { Skill = sd.Id, X = p.X, Y = p.Y });
-            Projs.Add(new Projectile { Id = nid++, X = p.X, Y = p.Y, Vx = JsMath.Cos(a) * 13, Vy = JsMath.Sin(a) * 13, Left = Dist(p.X, p.Y, t.X, t.Y) + 1, Owner = p.Id, Skill = sd, Coef = z.Coef * sd.Throw.Value, Hit = new List<double>(), Fx = sd.Fx, Color = sd.Color, Friendly = true, R = 0.5 * Skills.PROJ_HIT_K });
+            Projs.Add(new Projectile { Id = nid++, X = p.X, Y = p.Y, Vx = JsMath.Cos(a) * Skills.ProjV(sd), Vy = JsMath.Sin(a) * Skills.ProjV(sd), Left = Dist(p.X, p.Y, t.X, t.Y) + 1, Owner = p.Id, Skill = sd, Coef = z.Coef * sd.Throw.Value, Hit = new List<double>(), Fx = sd.Fx, Color = sd.Color, Friendly = true, R = 0.5 * Skills.PROJ_HIT_K });
         }
         /// <summary>Tường kiếm với một con quái: trong dải tường thì đẩy ra về phía nó đang đứng và đánh (mỗi WALL_HIT giây một lần)</summary>
         void WallTry(Zone z, Actor o, Actor m)

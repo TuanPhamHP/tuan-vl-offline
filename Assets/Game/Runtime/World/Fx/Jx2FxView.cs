@@ -206,9 +206,6 @@ namespace LacKiem.Runtime
                     if (l == null) break;
                     var v = I; v.game = g;
                     var sd = LacKiem.Data.Skills.SKILL[f.Skill];
-                    // Chiêu bắn có mũi con (Bá Vương Tường Phụng Tiễn: mao tiễn 556): sự kiện mang id chiêu chỉ đến từ mũi con trúng (SubShots),
-                    // nên dùng hiệu ứng của chiêu con
-                    if (sd != null && sd.Kind == "bolt" && sd.SubSkill != null) { var ls = Of(sd.SubSkill); if (ls == null) break; l = ls; sd = LacKiem.Data.Skills.SKILL[sd.SubSkill]; }
                     // Đạn JX2 lõi không có (đạn đứng yên, mưa kiếm, tường, vòng): dựng lại quanh chỗ nổ; khi đó hiệu ứng tan đi theo từng viên
                     bool emu = !LoreShoots(sd) && !Tr(sd?.Ticks) && v.Emulate(g, l, f.X, f.Y, f.R, f.Dir, sd != null && sd.Beats != null && sd.Beats.Length > 1 ? 1f / sd.Beats.Length : 1f);
                     var fx = Pick(l, emu ? CENTER_ROLES : HIT_ROLES);
@@ -333,17 +330,6 @@ namespace LacKiem.Runtime
             best.Hit = true; best.Hx = f.X; best.Hy = f.Y;
             var en = First(Of(best.Skill), "hit"); var fx = en != null ? Get(en) : null;
             if (fx != null) Spawn(fx, f.X, f.Y, Iso.Yaw(f.Dir), false, 0, null);
-        }
-
-        /// <summary>Lúc phóng vòng mũi con kế tiếp của từng đạn (SubRing)</summary>
-        readonly Dictionary<double, float> subNext = new Dictionary<double, float>();
-        void SubRing(Game g, Projectile pr)
-        {
-            if (subNext.TryGetValue(pr.Id, out float at) && at > clock) return;
-            subNext[pr.Id] = clock + (float)(pr.Skill.SubEvery ?? 0.5);
-            var ls = Of(pr.Skill.SubSkill); var fly = First(ls, "fly"); if (fly == null || fly.Num <= 0) return;
-            int n = Math.Min(8, (int)(LacKiem.Data.Skills.At(pr.Skill, g.SkillLv(pr.Skill.Id)).SubCount ?? 0));
-            if (n > 0) Emulate(g, ls, pr.X, pr.Y, 0.5, JsMath.Atan2(pr.Vy, pr.Vx), n / (float)fly.Num);
         }
 
         Shot Track(Projectile pr)
@@ -590,9 +576,6 @@ namespace LacKiem.Runtime
                 if (pr.Skill == null || pr.Delay > 0) continue;
                 var l = Of(pr.Skill.Id);
                 if (l != null && (First(l, "hit") != null || First(l, "vanish") != null)) Track(pr);
-                // Đạn có mũi con (Bá Vương Tường Phụng Tiễn): JX2 cứ 9 khung phóng một vòng mao tiễn (chiêu 556, hình thế vòng) dù có địch hay
-                // không; dựng lại theo SubEvery của lõi, số mũi theo SubCount ở cấp hiện tại (0 ở cấp thấp như JX2), tối đa 8 cho nhẹ
-                if (pr.Skill.SubSkill != null && pr.Friendly) SubRing(g, pr);
                 if (byProj.TryGetValue(pr.Id, out var lv))
                 {
                     lv.Seen = true;
@@ -619,7 +602,6 @@ namespace LacKiem.Runtime
                     break;
                 }
             }
-            if (subNext.Count > 32) subNext.Clear();
             // Đạn đã mất (trúng rồi dừng, hết quãng, chạm vách): hiệu ứng tan gốc (VanishSFX) ở chỗ viên dừng
             gone.Clear();
             foreach (var kv in shots) if (!kv.Value.Seen) gone.Add(kv.Key);

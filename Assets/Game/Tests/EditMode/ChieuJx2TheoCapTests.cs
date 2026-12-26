@@ -649,29 +649,33 @@ namespace LacKiem.Tests
         [Test]
         public void Vong4Lo16LienXaThuat()
         {
-            // Liên Xạ Thuật: 3 → 7 mũi theo cấp, mỗi mũi 77% → 99%; mỗi lần tung 1 tới 3 mũi chệch trong ±15 độ, các mũi khác bay thẳng
-            var lx = Skills.SKILL["jx735"]; int[] n = { 3, 4, 4, 5, 6, 6, 7 };
+            // Liên Xạ Thuật (chủ dự án chốt 26/12/2026 theo server): 3 → 9 mũi theo cấp như mô tả JX2; hệ số mỗi mũi chia lại theo số mũi cũ ÷ mới
+            // để tổng một lần tung giữ như bản 3 → 7 mũi (giữ độ khó; JX2 77% → 99% mỗi mũi); quạt 9 hướng chia đều
+            // trong 20 độ, mỗi mũi một hướng chưa dùng, thứ tự ngẫu nhiên (MisslesForm 2, MissleGenerateOrder 3)
+            var lx = Skills.SKILL["jx735"]; int[] n = { 3, 4, 5, 6, 7, 8, 9 };
             for (int l = 1; l <= 7; l++) Assert.AreEqual(n[l - 1], Skills.At(lx, l).Beats.Length, "số mũi cấp " + l);
-            Assert.AreEqual(0.77, Skills.At(lx, 1).Coef, 1e-9); Assert.AreEqual(0.99, Skills.At(lx, 7).Coef, 1e-9); Assert.AreEqual(15, lx.Wobble.Value, 1e-9);
+            Assert.AreEqual(0.77, Skills.At(lx, 1).Coef, 1e-9); Assert.AreEqual(0.77, Skills.At(lx, 7).Coef, 1e-9);
+            Assert.AreEqual(0.99 * 7, Skills.At(lx, 7).Coef * 9, 1e-9, "tổng 9 mũi cấp 7 bằng 7 mũi 99% của bản trước");
+            Assert.AreEqual(20, lx.Fan.Value, 1e-9); Assert.AreEqual(9, lx.FanN); Assert.IsNull(lx.Wobble);
             var (g, t) = Dummy("duonggia", "jx18"); var p = g.Player; g.C.Skills["jx735"] = 7; g.Refresh(); t.X = p.X + 5; t.Y = p.Y;
             int casts = 0, seenWide = 0;
             for (int round = 0; round < 12; round++)
             {
                 g.Projs.Clear(); var ang = new List<double>();
                 Assert.AreEqual("ok", g.Cast("jx735", t)); casts++;
-                for (int i = 0; i < 60 && ang.Count < 7; i++)
+                for (int i = 0; i < 60 && ang.Count < 9; i++)
                 {
                     foreach (var pr in g.Projs) if (pr.Skill?.Id == "jx735" && !pr.Hit.Contains(-1)) { ang.Add(Math.Atan2(pr.Vy, pr.Vx) * 180 / Math.PI); pr.Hit.Add(-1); }
                     g.Tick(DT); g.Events.Clear();
                 }
-                Assert.AreEqual(7, ang.Count, "cấp 7 bắn 7 mũi");
-                double aim = Math.Atan2(t.Y - p.Y, t.X - p.X) * 180 / Math.PI; int off = 0;
-                foreach (var a in ang) { double d = Math.Abs(a - aim); Assert.LessOrEqual(d, 15 + 1, "chệch không quá 15 độ"); if (d > 1) off++; if (d > 8) seenWide++; }
-                Assert.That(off, Is.InRange(1, 3), "mỗi lần 1 tới 3 mũi chệch");
+                Assert.AreEqual(9, ang.Count, "cấp 7 bắn 9 mũi");
+                double aim = Math.Atan2(t.Y - p.Y, t.X - p.X) * 180 / Math.PI; var slots = new HashSet<long>();
+                foreach (var a in ang) { double d = a - aim; Assert.LessOrEqual(Math.Abs(d), 10 + 1e-6, "trong quạt 20 độ"); slots.Add((long)Math.Round((d + 10) / 2.5)); if (Math.Abs(d) > 7) seenWide++; }
+                Assert.AreEqual(9, slots.Count, "mỗi mũi một hướng của quạt 9 hướng");
                 for (int i = 0; i < 80 && p.State == "cast"; i++) { g.Tick(DT); g.Events.Clear(); }
                 Run(g, 1.2); t.X = p.X + 5; t.Y = p.Y; t.Hp = t.St.HpMax;
             }
-            Assert.Greater(seenWide, 0, "có mũi chệch xa");
+            Assert.Greater(seenWide, 0, "có mũi ở mép quạt");
             // Cấp 1 bắn đúng 3 mũi: vòng phát nhịp đọc bản chiêu theo cấp (trước đọc bản gốc 7 nhịp nên cấp nào cũng bắn 7 mũi)
             for (int l = 1; l <= 3; l++)
             {
@@ -687,9 +691,9 @@ namespace LacKiem.Tests
             // Mô tả ghi số mũi theo BeatN (client ghi 3 → 9) và sát thương tính sẵn cạnh phần trăm lực đánh, bỏ chữ "điểm" thừa
             var ds = SkillText.Jx2Desc("jx735");
             Assert.AreEqual("Liên tiếp bắn 3 tiễn, lực tấn công mỗi tiễn 77% lực đánh", SkillText.Jx2Lines(ds, 1, null)[2]);
-            Assert.AreEqual("Liên tiếp bắn 4 tiễn, lực tấn công mỗi tiễn 84% (168–193) lực đánh",
+            Assert.AreEqual("Liên tiếp bắn 5 tiễn, lực tấn công mỗi tiễn 67% (134–154) lực đánh",
                 SkillText.Jx2Lines(ds, 3, null, (x, z) => Math.Floor(200 * x + z) + "–" + Math.Floor(230 * x + z))[2]);
-            Assert.AreEqual("Liên tiếp bắn 7 tiễn, lực tấn công mỗi tiễn 99% lực đánh", SkillText.Jx2Lines(ds, 7, null)[2]);
+            Assert.AreEqual("Liên tiếp bắn 9 tiễn, lực tấn công mỗi tiễn 77% lực đánh", SkillText.Jx2Lines(ds, 7, null)[2]);
         }
 
         /// <summary>Một lần đo ở bảng tốc Tích Dương Kiếm Khí: niệm tới lúc phóng, cả động tác, chu kỳ tung lặp; đòn thường; giây</summary>

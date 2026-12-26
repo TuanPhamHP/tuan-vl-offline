@@ -179,15 +179,52 @@ namespace LacKiem.Tests
         [Test]
         public void LuuQuangMuoiHaiHangTienMoiHangBaDenNamNhip()
         {
-            // Theo script server JX2 (đề xuất chủ dự án duyệt 24/12/2026, thay bản 12 hàng × 5 mũi chốt 22/12): 3 hàng, mỗi hàng 6 → 12 mũi
+            // Theo script server JX2 (đề xuất chủ dự án duyệt 24/12/2026, thay bản 12 hàng × 5 mũi chốt 22/12): 3 hàng, mỗi hàng 6 → 12 mũi;
+            // mỗi hàng là tường mũi bay song song (MisslesForm 0, chủ dự án chốt 26/12/2026)
             var sd = Skills.SKILL["jx744"];
             Assert.AreEqual(3, sd.Beats.Length); Assert.AreEqual(sd.Beats[0].At, sd.Impact);
             Assert.AreEqual(6, Skills.At(sd, 1).Count.Value, 1e-9); Assert.AreEqual(12, Skills.At(sd, Skills.MaxLv(sd)).Count.Value, 1e-9);
-            // Đứng gần: mỗi hàng dính đủ số mũi của cấp; đứng xa gần hết tầm thì dính ít hơn
+            // Tường mũi bay song song (không tỏa ra như quạt)
             var g = Test("duonggia", "jx18"); var t = Lone(g, 2.5); int n = (int)g.SkillAt("jx744").Count.Value;
-            Assert.AreEqual("ok", g.Cast("jx744", t)); int near = Hits(g, t); Assert.AreEqual(3 * n, near);
+            // tường 12 mũi rộng 2,2 ô (cách nhau 0,2 ô): một hình nhân dính khoảng hai phần ba số mũi mỗi hàng
+            Assert.AreEqual("ok", g.Cast("jx744", t)); int near = Hits(g, t); Assert.GreaterOrEqual(near, 2 * n); Assert.LessOrEqual(near, 3 * n);
             g = Test("duonggia", "jx18"); t = Lone(g, 6.8);
-            Assert.AreEqual("ok", g.Cast("jx744", t)); int far = Hits(g, t); Assert.Greater(far, 0); Assert.Less(far, near);
+            // xa thì mũi ở mép tường có thể vướng vách bên đường (hình nhân chỉ chọn hướng thông ở đường giữa)
+            Assert.AreEqual("ok", g.Cast("jx744", t)); int far = Hits(g, t); Assert.Greater(far, 0); Assert.LessOrEqual(far, near);
+        }
+
+        [Test]
+        public void TocDanTheoBangDanJx2()
+        {
+            // Chủ dự án chốt 26/12/2026: đạn bay theo tốc của bảng đạn JX2 (điểm mỗi khung × 18 ÷ 60), thay 13 ô mỗi giây chung
+            Assert.AreEqual(45, Skills.SKILL["jx741"].Speed.Value, 1e-9, "Toái Kim Tiễn: đạn 409 tốc 150");
+            Assert.AreEqual(24, Skills.SKILL["jx745"].Speed.Value, 1e-9, "phượng Bá Vương: đạn 158 tốc 80");
+            Assert.AreEqual(18, Skills.SKILL["jx126"].Speed.Value, 1e-9, "Võ Đang Kiếm Pháp: đạn 8 tốc 60");
+            Assert.AreEqual(Skills.PROJ_V, Skills.ProjV(new SkillDef()), 1e-9, "chiêu không ghi tốc bay 13 ô mỗi giây như cũ");
+            var g = Test("duonggia", "jx18"); var p = g.Player; g.Mobs.Clear();
+            Assert.AreEqual("ok", g.CastAt("jx741", p.X + 3, p.Y));
+            Projectile q = null;
+            for (int i = 0; i < 120 && q == null; i++) { g.Tick(DT); g.Events.Clear(); q = g.Projs.Find(x => x.Skill?.Id == "jx741"); }
+            Assert.IsNotNull(q); Assert.AreEqual(45, Math.Sqrt(q.Vx * q.Vx + q.Vy * q.Vy), 1e-6);
+            // Đạn nhanh không bay xuyên kẻ địch: bước con tối đa 0,35 ô
+            g = Test("duonggia", "jx18"); var t = Lone(g, 5);
+            Assert.AreEqual("ok", g.Cast("jx741", t)); bool hit = false;
+            for (int i = 0; i < 200 && !hit; i++) { g.Tick(DT); foreach (var e in g.Events) hit |= e is DmgEvent d && d.Id == t.Id; g.Events.Clear(); }
+            Assert.IsTrue(hit, "tên 45 ô mỗi giây vẫn trúng mục tiêu 5 ô");
+        }
+
+        [Test]
+        public void BaVuongPhuongBayMuoiGiayMaoTienCoDan()
+        {
+            // Phượng bay 10 giây (180 khung, tốc 80: 240 ô), cứ nửa giây phóng một vòng mao tiễn có đạn thật (chiêu 556, đạn 159 tốc 30) như JX2
+            var sd = Skills.SKILL["jx745"]; Assert.AreEqual(240, sd.Range * sd.Fly.Value, 0.1);
+            var g = Test("duonggia", "jx18"); var p = g.Player; g.Mobs.Clear(); g.C.Skills["jx745"] = 10; g.Refresh();
+            int n = (int)Skills.At(sd, 10).SubCount.Value; Assert.Greater(n, 0);
+            Assert.AreEqual("ok", g.CastAt("jx745", p.X + 3, p.Y));
+            List<Projectile> ring = null;
+            for (int i = 0; i < 200 && (ring == null || ring.Count == 0); i++) { g.Tick(DT); g.Events.Clear(); ring = g.Projs.FindAll(x => x.Skill?.Id == "jx556"); }
+            Assert.AreEqual(n, ring.Count, "một vòng SubCount mũi");
+            foreach (var f in ring) Assert.AreEqual(9, Math.Sqrt(f.Vx * f.Vx + f.Vy * f.Vy), 1e-6, "mao tiễn tốc 30 điểm mỗi khung");
         }
 
         [Test]
@@ -225,9 +262,9 @@ namespace LacKiem.Tests
             g.Use("jx739"); int h1 = 0;
             for (int i = 0; i < 0.9 / DT; i++) { g.Tick(DT); foreach (var e in g.Events) if (e is DmgEvent d && d.Id == t.Id && d.Dot != true || e is MissEvent) h1++; g.Events.Clear(); }
             Assert.AreEqual(10, h1, "loạt đầu: đứng sát dính cả 10 mũi");
-            // Suốt thế đứng 10 giây: mỗi giây thêm một loạt 10 mũi như lúc bấm (chủ dự án 22/12/2026), tổng 10 loạt
+            // Suốt thế đứng 10 giây: 5 loạt 10 mũi cách nhau 2 giây như JX2 (chiêu 960 → 964; chủ dự án chốt 26/12/2026 theo server)
             for (int i = 0; i < 11 / DT; i++) { g.Tick(DT); foreach (var e in g.Events) if (e is DmgEvent d && d.Id == t.Id && d.Dot != true || e is MissEvent) h1++; g.Events.Clear(); }
-            Assert.AreEqual(100, h1, "10 loạt, mỗi loạt 10 mũi, đứng sát dính hết");
+            Assert.AreEqual(50, h1, "5 loạt, mỗi loạt 10 mũi, đứng sát dính hết");
             Assert.IsNull(g.Player.Buffs.Find(b => b.Id == "jx739"), "hết thế đứng sau 10 giây");
         }
 

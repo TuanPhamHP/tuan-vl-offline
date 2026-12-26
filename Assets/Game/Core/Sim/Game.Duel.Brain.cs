@@ -419,7 +419,7 @@ namespace LacKiem.Sim
                 double go = Math.Min(sk.Range, dist - 1);
                 s.Rx = (p.X - m.X) / dist; s.Ry = (p.Y - m.Y) / dist; s.RushLeft = go; s.RushV = go / Math.Max(0.05, m.CastDur * (sk.Impact ?? 0.45));
             }
-            if (Ctrl(fire.Debuff)) { duelCtrl = sk; duelCtrlBy = C.Clock + m.CastDur * (sk.Impact ?? 0.45) + (sk.Kind == "bolt" ? dist / 13 : 0) + 0.4; }
+            if (Ctrl(fire.Debuff)) { duelCtrl = sk; duelCtrlBy = C.Clock + m.CastDur * (sk.Impact ?? 0.45) + (sk.Kind == "bolt" ? dist / Skills.ProjV(sk) : 0) + 0.4; }
             if (Tr(sk.Cd)) Log(m.Name + " tung " + sk.Name + ".", "bad");
         }
 

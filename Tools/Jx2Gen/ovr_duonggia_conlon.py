@@ -53,7 +53,7 @@ OVR = {
     # lần hai chốt tốc chạy chỉ thêm 5% (cấp 1) → 25% (cấp 7)
     731: {'lvtab': {'Throw': [2.0833, 2.1138, 2.1429, 2.1653, 2.1875, 2.2047, 2.2222]}, 'kind': 'nova', 'radius': 1.47, 'ticks': 3, 'every': 1, 'cast': 0.4, 'impact': 0.5, 'coef': 4.5, 'raw': True,
           'lo': {'coef': 3.0, 'stance': {'Speed': 0.05}}, 'stance': {'Speed': 0.25}, 'stance_dur': 3.5, 'rush': None, 'shot': None,
-          'cs': {'Throw': 2.222, 'Hold': True},
+          'cs': {'Throw': 2.222, 'Hold': True, 'Speed': 45},
           'why': 'bão kích 3 giây: mỗi giây đánh quanh thân 300% → 450%, chạy nhanh thêm 5% → 25% (chủ dự án chốt), không tung được chiêu khác; hết bão kích ném thương Phi Tinh 2,22 lần một nhịp (JX2 625% → 1000%)'},
     # Liên Hoàn Toàn Long Thương (sát khí): bảng chung đặt vùng quanh thân 20 nhịp mỗi nửa giây (giữ). Server: mỗi nhịp 20% → 100% lực
     # đánh, với NPC cộng 1000 → 3000; múa 5 giây (cấp 1–2) tăng dần tới 10 giây (cấp 11–20), nên số nhịp 10 → 20; giảm tốc 0 (cấp 1–10)
@@ -107,12 +107,20 @@ OVR = {
     # Liên Xạ Thuật (chủ dự án chốt 24/12/2026): số mũi tăng 3 → 7 theo cấp (BeatN), mỗi nhịp một mũi rải đều trong lúc ra chiêu, mỗi mũi
     # 77% → 99% lực đánh (script server damage_life X, trước 9 nhịp ở mọi cấp, cấp 7 tổng hơn 10 lần lực đánh); mỗi lần tung 1 tới 3 mũi
     # chệch ngẫu nhiên trong ±15 độ (SkillDef.Wobble), các mũi khác bay thẳng
-    735: {'raw': True, 'coef': 0.99, 'lo': {'coef': 0.77}, 'cs': {'Wobble': 15},
-          'beats': [(0.222, 1), (0.333, 1), (0.444, 1), (0.556, 1), (0.667, 1), (0.778, 1), (0.889, 1)],
-          'lvtab': {'Coef': [0.77, 0.8, 0.84, 0.88, 0.91, 0.95, 0.99], 'Beats.0.At': [0.222, 0.222, 0.222, 0.222, 0.222, 0.222, 0.222], 'Beats.1.At': [0.555, 0.444, 0.444, 0.389, 0.355, 0.355, 0.333], 'Beats.2.At': [0.889, 0.667, 0.667, 0.555, 0.489, 0.489, 0.444], 'Beats.3.At': [0.889, 0.889, 0.889, 0.722, 0.622, 0.622, 0.556], 'Beats.4.At': [0.889, 0.889, 0.889, 0.889, 0.756, 0.756, 0.667], 'Beats.5.At': [0.889, 0.889, 0.889, 0.889, 0.889, 0.889, 0.778], 'Beats.6.At': [0.889, 0.889, 0.889, 0.889, 0.889, 0.889, 0.889], 'BeatN': [3, 4, 4, 5, 6, 6, 7]},
+    # Liên Xạ Thuật (chủ dự án chốt 26/12/2026, theo server thay bản 24/12): MissleNum 9 hình quạt (MisslesForm 2), sinh ngẫu nhiên lần lượt
+    # (MissleGenerateOrder 3) cách nhau 3 khung sau MissleWaitTime 8, cả chuỗi theo BurstSpeed 120 (chia 1,2); số mũi bắn ra theo mô tả
+    # "liên tiếp bắn [skill_display_persist_time] tiễn" 3 → 9 theo cấp (BeatN), mỗi mũi vào một hướng của quạt 9 hướng chia đều trong 20 độ
+    # (SkillDef.Fan, FanN; góc quạt ước lượng [Đ]: hẹp đủ để cả quạt trúng một mục tiêu trong tầm 7 ô như bản cũ đa số mũi bay thẳng; quạt
+    # 36 độ làm Cung Kỵ chết 37 lần trong sim 64 giờ). Giữ độ khó (sim 64 giờ Cung Kỵ: bản đủ 77% → 99% mỗi mũi lên cấp 30 nhanh hơn 6
+    # giờ): hệ số mỗi mũi nhân số mũi cũ ÷ số mũi mới theo cấp (3/3, 4/4, 4/5, 5/6, 6/7, 6/8, 7/9) nên tổng sát thương một lần tung bằng bản
+    # trước; JX2 ghi 77% → 99% mỗi mũi (damage_life X) [Đ]
+    735: {'raw': True, 'coef': 0.77, 'lo': {'coef': 0.77}, 'cs': {'Fan': 20, 'FanN': 9},
+          'beats': [(0.222, 1), (0.306, 1), (0.389, 1), (0.472, 1), (0.556, 1), (0.639, 1), (0.722, 1), (0.806, 1), (0.889, 1)],
+          'lvtab': dict({'Coef': [0.77, 0.8, 0.672, 0.7333, 0.78, 0.7125, 0.77], 'BeatN': [3, 4, 5, 6, 7, 8, 9]}, **{'Beats.0.At': [0.476, 0.417, 0.351, 0.303, 0.267, 0.247, 0.222], 'Beats.1.At': [0.655, 0.573, 0.482, 0.417, 0.367, 0.34, 0.306], 'Beats.2.At': [0.833, 0.729, 0.614, 0.53, 0.467, 0.432, 0.389], 'Beats.3.At': [0.95, 0.885, 0.746, 0.644, 0.567, 0.525, 0.472], 'Beats.4.At': [0.95, 0.95, 0.877, 0.758, 0.667, 0.617, 0.556], 'Beats.5.At': [0.95, 0.95, 0.95, 0.871, 0.767, 0.71, 0.639], 'Beats.6.At': [0.95, 0.95, 0.95, 0.95, 0.867, 0.802, 0.722], 'Beats.7.At': [0.95, 0.95, 0.95, 0.95, 0.95, 0.895, 0.806], 'Beats.8.At': [0.95, 0.95, 0.95, 0.95, 0.95, 0.95, 0.889]}),
           # mô tả client ghi 3 → 9 tiễn: chỗ trống số tiễn theo BeatN cho bảng Võ công khớp số mũi bắn ra
-          'dtok': {1: {'Z': [3, 4, 4, 5, 6, 6, 7]}},
-          'why': 'bắn liên tiếp 3 → 7 mũi theo cấp, mỗi mũi 77% → 99% lực đánh; 1 tới 3 mũi chệch ±15 độ'},
+          # chỗ trống 2 (lực tấn công mỗi tiễn) theo hệ số đã chia lại, để bảng Võ công ghi đúng sát thương thật
+          'dtok': {1: {'Z': [3, 4, 5, 6, 7, 8, 9]}, 2: {'Z': [0], 'X': [77, 80, 67.2, 73.33, 78, 71.25, 77]}},
+          'why': 'bắn liên tiếp 3 → 9 mũi theo cấp như mô tả JX2, quạt 9 hướng trong 20 độ (MisslesForm 2) thứ tự ngẫu nhiên; hệ số mỗi mũi chia lại để tổng một lần tung bằng bản trước (giữ độ khó; JX2 77% → 99% mỗi mũi)'},
     # Triền Vân Tiễn (server): sát thương 0 ở cấp 1–4 rồi 120%, 140%, 160%, 180% (cấp 5–8); giảm tốc theo hai vòng 20% → 35% (cấp 1–4),
     # 20% → 39% (cấp 5–8) trong 6 giây (cấp 1–4), 8 giây (cấp 5–8); giảm né 6% → 28%; nội lực 4 (cấp 1–4), 5 (cấp 5–8). Phần cộng theo
     # Nội công (trần 85%) lõi chưa có, giữ số cố định
@@ -124,8 +132,9 @@ OVR = {
     # Kỳ Môn Thuẫn: giữ bản chủ dự án chốt 22/12/2026 ở bảng chung (thế đứng 10 giây, mỗi giây một loạt 10 mũi, hệ số giữ nguyên, tốc
     # chạy 20%), lệch JX2: JX2 bắn 5 loạt cách nhau 2 giây (chiêu 960 → 964), mỗi mũi 60% → 100%, tung chiêu khác thì hủy thế đứng (lõi
     # chưa có). Nội lực đúng server 8, 8, 9, 9, 10
-    739: {'lvtab': {'Mp': [8, 8, 9, 9, 10]}, 'note': 'Mỗi giây bắn một loạt 10 mũi tỏa 150 độ trong 10 giây, JX2 bắn 5 loạt cách nhau 2 giây.',
-          'why': 'không niệm; thế đứng 10 giây đi được với tốc 20%, tăng phòng thủ, khiên chặn đòn bay, mỗi giây một loạt 10 mũi tỏa 150 độ (chủ dự án 22/12/2026, JX2 5 loạt cách 2 giây); tung chiêu khác thì thế đứng tan như JX2 (đòn thường không tính); nội lực đúng từng cấp'},
+    739: {'lvtab': {'Mp': [8, 8, 9, 9, 10]}, 'cs': {'Volley': 2, 'Speed': 45},
+          'note': 'Khiên chặn mọi đòn bay trong 10 giây; bảng JX2 ghi thêm hai tham số khiên (60 → 80, 40 → 200) chưa rõ nghĩa.',
+          'why': 'không niệm; thế đứng 10 giây đi được với tốc 20%, tăng phòng thủ, khiên chặn đòn bay, 5 loạt 10 mũi tỏa 150 độ cách nhau 2 giây như JX2 (chiêu 960 → 964, đạn 429 tốc 150; chủ dự án chốt 26/12/2026 theo server, thay bản mỗi giây một loạt 22/12); tung chiêu khác thì thế đứng tan như JX2 (đòn thường không tính); nội lực đúng từng cấp'},
     # Chánh Khí Tiễn: bắn một mũi tên (đạn tốc 150) mang độc 10 giây; bản sinh thành vùng nổ tại điểm nhắm. Server: mỗi giây mất 88% →
     # 220% lực đánh với quái (22% → 66% với người chơi); độc đúng số JX2 từ lô 5 (Dps 0,22 → 0,66, quái nhận thêm DpsNpcK); vòng 4 lô 15 bỏ
     # bảng Debuff.Dps 1,32 → 1,5 còn sót của bản quy đổi cũ (đè lên số JX2, độc gấp khoảng 6 lần).
@@ -158,21 +167,28 @@ OVR = {
     # giây, đạn sinh từ giây thứ nhất. Bỏ bản chủ dự án 22/12 (12 hàng × 5 mũi = 60 mũi mọi cấp) theo đề xuất đã duyệt 24/12: ba hàng ở
     # giây 1, 2, 3, mỗi hàng 6 → 12 mũi tỏa hẹp 0,5 rad, nên tổng số mũi đúng JX2 từng cấp. Đứng gần dưới khoảng 5 ô thì dính đủ mọi mũi
     # (18 → 36 nhát), xa hơn dính ít dần. Tầng 2, 3 (chiêu 765, 766) cộng thẳng 165, 330 mỗi mũi chưa có (SkillUp chưa có Flat)
-    744: {'beats': [(0.25, 1), (0.5, 1), (0.75, 1)], 'impact': 0.25, 'count': 6, 'spread': 0.5, 'coef': 1.1, 'raw': True, 'lo': {'coef': 0.77},
+    # Chủ dự án chốt 26/12/2026 theo server: mỗi hàng là tường mũi (MisslesForm 0) xếp ngang vuông góc hướng bắn, cách nhau 0,2 ô (ước lượng
+    # [Đ]), bay song song thay vì tỏa quạt; đạn bay từ trên không (Height 240, ZSpeed −24, phần hình ở Jx2FxView); tốc 150 theo bảng đạn
+    744: {'beats': [(0.25, 1), (0.5, 1), (0.75, 1)], 'impact': 0.25, 'count': 6, 'spread': 0.5, 'coef': 1.1, 'raw': True, 'lo': {'coef': 0.77}, 'cs': {'Lane': 0.2},
           'lvtab': {'Coef': [0.77, 0.82, 0.88, 0.93, 0.99, 1.04, 1.1], 'Count': [6, 7, 8, 9, 10, 11, 12]},
-          'why': 'tổng cộng 18 → 36 tiễn như JX2 (ba hàng, mỗi hàng 6 → 12 mũi tỏa hẹp), mỗi tiễn 77% → 110% lực đánh'},
+          'why': 'tổng cộng 18 → 36 tiễn như JX2 (ba hàng, mỗi hàng 6 → 12 mũi xếp tường bay song song), mỗi tiễn 77% → 110% lực đánh'},
     # Bá Vương Tường Phụng Tiễn (sát khí, server): phượng hoàng bay tới, tan khi chạm (missle_vanish_after_collide), trúng một lần: 35% → 75%
     # sinh lực tối đa, với NPC cộng 15000 → 35000, đẩy lùi 18 đơn vị (4,8 ô); bỏ vùng 10 nhịp của bảng chung. Trên đường bay cứ nửa giây
     # phóng mao tiễn (chiêu 556: 0 mũi cấp 1–5, 4 → 16 mũi cấp 6–20, mỗi mũi với NPC 1000 → 2000) chưa có cơ chế (đạn phóng đạn con).
     # Phần trăm sinh lực lõi chưa có: hệ số lực đánh tạm 1 như bộ sinh (chiêu chỉ có % sinh lực) nhân theo % sinh lực từng cấp / 35%
     # Mao tiễn (chiêu con 556 của Bá Vương Tường Phụng Tiễn, dựng ẩn): JX2 không có phần lực đánh
-    556: {'coef': 0, 'raw': True, 'lo': {'coef': 0},
+    # 26/12/2026 (chủ dự án chốt theo server): mao tiễn có đạn thật, đạn 159 tốc 30 điểm mỗi khung (9 ô mỗi giây), sống 72 khung (36 ô, Fly
+    # 36 / 7), vùng trúng 3 (0,4 ô); Game.SubShots tỏa vòng SubCount mũi quanh phượng
+    556: {'coef': 0, 'raw': True, 'lo': {'coef': 0}, 'radius': 0.4, 'cs': {'Speed': 9, 'Fly': 5.14},
           'lvtab': {'FlatNpc': [0] * 5 + [1000] * 10 + [1200, 1400, 1600, 1800, 2000], 'HpPct': [0] * 5 + [0.05] * 10 + [0.06, 0.07, 0.08, 0.09, 0.1]}, 'why': 'mao tiễn: với NPC 0 → 2000 điểm, đánh người 0 → 10% sinh lực như JX2'},
     745: {'kind': '__bo__', 'radius': '__bo__', 'ticks': '__bo__', 'every': '__bo__', 'cast': '__bo__', 'impact': '__bo__', 'push': '__bo__',
           'coef': 0, 'raw': True, 'lo': {'coef': 0},
           # mao tiễn (chiêu con 556): đạn bay cứ 9 khung phóng mũi con, 0 mũi cấp 1–5, 4 → 16 mũi cấp 6–20, mỗi mũi với NPC 1000 → 2000 và
           # 5% → 10% sinh lực khi đánh người; mũi trúng kẻ địch gần đạn trong 3 ô (ước lượng)
-          'cs': {'SubSkill': 'jx556', 'SubEvery': 0.5, 'SubR': 3},
+          # phượng bay đúng bảng đạn 158 (chủ dự án chốt 26/12/2026): tốc 80 điểm mỗi khung (24 ô mỗi giây, bộ sinh tự ghi Speed), sống 180
+          # khung (10 giây, 240 ô: Fly 240 / 7, không nhân BOW_FLY), tan khi chạm kẻ địch đầu tiên
+          'fly_jx': 34.29,
+          'cs': {'SubSkill': 'jx556', 'SubEvery': 0.5},
           'lvtab': {'SubCount': [0] * 5 + [round(4 + i * 12 / 14) for i in range(15)]},
           'why': 'phượng hoàng bay tới trúng một lần, với NPC cộng 15000 → 35000, đánh người 35% → 75% sinh lực tối đa (HpPct), không có phần lực đánh như JX2, '
                  'đẩy lùi 4,8 ô; từ cấp 6 trên đường bay cứ nửa giây phóng 4 → 16 mao tiễn (chiêu con 556)'},

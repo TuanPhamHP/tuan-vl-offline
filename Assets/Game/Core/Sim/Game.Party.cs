@@ -606,7 +606,7 @@ namespace LacKiem.Sim
                         for (int i = 0; i < n; i++)
                         {
                             double an = b + (n > 1 ? (i / (n - 1) - 0.5) * (sd.Spread ?? 0) : 0);
-                            Projs.Add(new Projectile { Id = nid++, X = a.X, Y = a.Y, Vx = JsMath.Cos(an) * 13, Vy = JsMath.Sin(an) * 13, Left = fly, Owner = a.Id, Skill = sd, Coef = co, Pierce = sd.Pierce == true, Hit = new List<double>(), Fx = sd.Fx, Color = sd.Color, Friendly = true, R = sd.Radius * Skills.PROJ_HIT_K, Delay = (sd.Gap ?? 0) * i });
+                            Projs.Add(new Projectile { Id = nid++, X = a.X, Y = a.Y, Vx = JsMath.Cos(an) * Skills.ProjV(sd), Vy = JsMath.Sin(an) * Skills.ProjV(sd), Left = fly, Owner = a.Id, Skill = sd, Coef = co, Pierce = sd.Pierce == true, Hit = new List<double>(), Fx = sd.Fx, Color = sd.Color, Friendly = true, R = sd.Radius * Skills.PROJ_HIT_K, Delay = (sd.Gap ?? 0) * i });
                         }
                         break;
                     }
