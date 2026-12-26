@@ -4,7 +4,7 @@ import base64, io, json, os, re, sys
 H = os.path.dirname(os.path.abspath(__file__)) + '/'
 sys.path.insert(0, H)
 from PIL import Image
-import chu, hinh
+import chu, hinh, mon
 R = H + '../../../../'; UI = R + 'Assets/Game/Art/Ui/Resources/Ui/'; PACK = R + 'Assets/Game/Art/Items/Pack/'; NPC = R + 'Art/_Example/npc/'; TG = R + 'Art/_Example/the-gioi/'
 o = {k: 'data:image/svg+xml;base64,' + base64.b64encode(v.encode()).decode() for k, v in hinh.H.items()}
 def uri(im, q=90):
@@ -25,7 +25,7 @@ for k in 'mo mo_het doi dung qua di_toi dong'.split(): n['i_' + k] = uri(Image.o
 w = open(NPC + 'mockup/hoi-thoai-npc.html', encoding='utf8').read(); css = w[w.index('*{box-sizing'):w.index('</style>')]; font = w[w.index('<style>') + 7:w.index('*{box-sizing')]
 for k in ('canh', 'npc'): n[k] = re.search('"' + k + r'": "(data:[^"]+)"', w).group(1)
 t = open(H + 'mockup.tpl.html', encoding='utf8').read()
-for a, b in (('/*FONT*/', font), ('/*NPC*/', css), ('/*IMG*/', J(n)), ('/*THANG*/', J(TH)), ('/*LOI*/', J(chu.LOI)), ('/*CHUNG*/', J(chu.CHUNG))): t = t.replace(a, b, 1)
+for a, b in (('/*FONT*/', font), ('/*NPC*/', css), ('/*IMG*/', J(n)), ('/*THANG*/', J(TH)), ('/*LOI*/', J(chu.LOI)), ('/*CHUNG*/', J(chu.CHUNG)), ('/*HAI*/', J([[y[0] for y in x] for x in mon.D])), ('/*NGOC*/', J(mon.TDN[0])), ('/*HOPT*/', J(mon.HOP[0]))): t = t.replace(a, b, 1)
 os.makedirs(sys.argv[1], exist_ok=True); open(sys.argv[1] + '/hoi-thoai-lien-chi.html', 'w', encoding='utf8').write(t)
 print('hoi-thoai-lien-chi.html', len(t) // 1024, 'KB')
 # Thẻ Hoạt động: vá vào mockup bảng Thế Giới (the-gioi.html dựng bởi Art/_Example/the-gioi/cong-cu/build.py, nhúng icon JX2 nên không commit)

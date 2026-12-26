@@ -9,6 +9,7 @@ Mẫu ở `Art/_Example/su-kien/`:
 | Tệp | Nội dung |
 |---|---|
 | `mockup/hoi-thoai-lien-chi.html` | **Mẫu bấm được**: đổi màn, tình huống, tháng; mở hộp, đổi, dùng, nhận quà chạy thử được |
+| `mockup/ten-vat-pham.html` | Tên, lời dẫn 74 món kèm icon và lời từng tháng (mục 5) |
 | `mockup/ngang-*.jpg`, `nho-*.jpg`, `doc-*.jpg`, `pc-*.jpg` | Hội thoại ở bốn cỡ màn |
 | `mockup/the-pc-*.jpg`, `the-ngang-*.jpg`, `the-doc-*.jpg` | Thẻ ở tab Hoạt động |
 | `tranh/su_kien_01.png` … `su_kien_12.png` | Ảnh nền của thẻ, mỗi tháng một tranh; xem gộp ở `mockup/anh-nen-12-thang.jpg` |
@@ -29,17 +30,17 @@ Liên Chi trước coi Hỏa Khí phòng (đúng mẫu NPC "Chủ quản Hỏa K
 | Tháng | Sự kiện | Câu của Liên Chi |
 |---|---|---|
 | 1 | Vui Tết Đoàn Viên | Tết tới rồi! Ta thức trắng ba đêm canh nồi bánh chưng. Đêm thứ ba mới nhớ ra là chưa nhóm lửa. |
-| 2 | Phúc Lộc Đầu Xuân | Đầu xuân ta viết câu đối tặng khắp phố. Nhà nào cũng treo ngược, bảo treo xuôi thì đọc ra chữ của ta. |
-| 3 | Quốc Sắc Thiên Hương | Tháng này chế nước hoa. Ta xịt thử lên con chó đầu ngõ, giờ nó đi đâu cũng có ba con mèo theo tán. |
-| 4 | Đại Lễ Pháo Hoa | Đại lễ pháo hoa, kinh thành lại giao thuốc nổ cho ta. Cả phố tự nhiên rủ nhau về quê thăm họ hàng. |
-| 5 | Giải Nhiệt Ngày Hè | Trời nóng, ta nấu mười bát chè đãi khách. Nếm thử chín bát, còn một bát. Khách nhìn ta, ta nhìn bát. |
-| 6 | Trở Về Tuổi Thơ | Gom đồ chơi cho trẻ con. Cái nào ta cũng phải chơi thử cho an toàn, bọn trẻ xếp hàng chờ ta từ mùng một. |
-| 7 | Tuổi Học Trò | Mùa phượng nở, học trò viết lưu bút cho nhau. Cuốn của ta mười hai trang, trang nào cũng nhắc trả tiền mực. |
-| 8 | Thất Tịch Cầu Duyên | Thất Tịch, Ngưu Lang Chức Nữ mỗi năm gặp một lần. Ta năm nào cũng gặp một người, là người tới đòi tiền nhà. |
-| 9 | Vui Hội Đêm Trăng | Bánh trung thu thập cẩm đây! Mười món nhân, ta kể được sáu. Bốn món kia cắn trúng thì báo ta với. |
-| 10 | Quốc Sắc Thiên Hương | Lại tới mùa nước hoa. Mẻ tháng ba nồng quá, ong đuổi ta ba dặm. Mẻ này dịu hơn, ong chỉ đi bộ theo. |
-| 11 | Tôn Sư Trọng Đạo | Tháng nhớ ơn thầy. Ta gói quà biếu sư phụ, người gửi trả kèm lời phê: gói chưa vuông, làm lại. |
-| 12 | Giáng Sinh An Lành | Thương nhân phương Tây gửi cây thông, dặn treo ngôi sao lên ngọn. Tối qua ta trèo lên treo, sáng nay mới xuống được. |
+| 2 | Phúc Lộc Đầu Xuân | Ta viết câu đối tặng khắp phố. Nhà nào cũng treo ngược, bảo treo xuôi thì đọc ra chữ của ta. |
+| 3 | Quốc Sắc Thiên Hương | Ta xịt thử nước hoa lên con chó đầu ngõ. Giờ nó có ba con mèo theo tán, đang xin ta thuốc giải. |
+| 4 | Đại Lễ Pháo Hoa | Kinh thành lại giao thuốc nổ cho ta! Cả phố tự nhiên rủ nhau về quê thăm họ hàng, thăm luôn cả tháng. |
+| 5 | Giải Nhiệt Ngày Hè | Ta nấu mười bát chè đãi khách. Nếm thử chín bát, còn một bát. Khách nhìn ta, ta nhìn bát. |
+| 6 | Trở Về Tuổi Thơ | Đồ chơi cho trẻ con thì ta phải chơi thử cho an toàn. Bọn trẻ xếp hàng chờ từ mùng một, đứa đầu hàng đã mọc râu. |
+| 7 | Tuổi Học Trò | Cuốn lưu bút của ta có mười hai trang, trang nào cũng ghi mãi không quên. Ký tên: ông chủ tiệm mực ta còn thiếu nợ. |
+| 8 | Thất Tịch Cầu Duyên | Ngưu Lang Chức Nữ mỗi năm gặp một lần. Ta với ông chủ nhà cũng vậy, năm nào ông ấy đòi, năm đó ta trốn được. |
+| 9 | Vui Hội Đêm Trăng | Bánh thập cẩm mười món nhân đây! Ta nhớ được sáu. Bốn món kia ai cắn trúng thì báo ta ghi vào công thức. |
+| 10 | Quốc Sắc Thiên Hương | Mẻ nước hoa tháng ba nồng quá, ong đuổi ta ba dặm. Mẻ này dịu hơn, ong chỉ đi bộ theo. |
+| 11 | Tôn Sư Trọng Đạo | Ta gói quà tặng sư phụ cũ. Người gửi trả kèm lời phê: gói chưa vuông, làm lại, nộp trước giờ Ngọ. |
+| 12 | Giáng Sinh An Lành | Thương nhân phương Tây dặn treo ngôi sao lên ngọn thông. Tối qua ta trèo lên treo, sáng nay cả phố mới tìm được thang. |
 
 ## 2. Hội thoại Liên Chi
 
@@ -75,7 +76,7 @@ Mười hai nút gom thành **bốn ô ở dải dịch vụ đáy tấm**, đi 
 
 ### 2.2. Khung tiến độ (luôn thấy ở đầu vùng cuộn)
 
-Nền `nen_hang`, ba cột cách 18 (cầm dọc xếp ba hàng). Mỗi bánh: tranh 44 viền màu phẩm, tên 14 đậm, số đã dùng 14 `#ffe6a8` bên phải, thanh cao 9 (nền `#0a0605`, viền `#5a4326`, ruột vàng `#a06c1c` tới `#ffd35a`), dòng nhỏ 12,5.
+Nền `nen_hang`, ba cột cách 18 (cầm dọc xếp ba hàng). Mỗi bánh: tranh 44 viền màu phẩm, tên 14 đậm, số đã dùng 14 `#ffe6a8` bên phải (màn rộng dưới 900 đơn vị chỉ ghi số đã dùng, bỏ "/{5.000}" để tên không bị cắt), thanh cao 9 (nền `#0a0605`, viền `#5a4326`, ruột vàng `#a06c1c` tới `#ffd35a`), dòng nhỏ 12,5.
 
 - Thanh dài bằng trần `MAX_USE`. Vạch trắng rộng 2 đánh dấu mốc: {A}, {B} một vạch ở `GIFT_REQ`; {C} mỗi mốc của `MILESTONES` một vạch. Qua mốc thì vạch thành xanh `#8fe07a`.
 - {C} còn khóa: tranh xám tối, thanh vẫn hiện vạch để thấy trước có gì.
@@ -151,18 +152,18 @@ Bấm xong thì câu kết quả thay câu của Liên Chi ở dòng đầu, mà
 
 | Tháng | Câu của tháng |
 |---|---|
-| 1 | Cả giang hồ gác kiếm về gói bánh. Đại hiệp chém đứt sắt như chém bùn, cắt đòn bánh tét thì khoanh dày khoanh mỏng, bị mẹ mắng. |
-| 2 | Ngày xuân gặp nhau không ai rút kiếm, chỉ rút hồng bao. Cao thủ khinh công năm nay trốn lì xì nhanh hơn trốn kẻ thù. |
-| 3 | Kinh thành mở hội nước hoa, sát thủ thất nghiệp cả tháng. Nấp kỹ tới đâu thì cũng bị ngửi thấy từ đầu phố. |
-| 4 | Pháo hoa nổ rợp trời, chưởng môn các phái ngồi xem rất trật tự. Chỉ có đội chữa cháy là chưa được ngồi. |
-| 5 | Nóng tới mức Hỏa hệ xin nghỉ phép, Thủy hệ thì bị cả phố rủ đi chơi. Ai không có bạn hệ Thủy thì ăn chè. |
-| 6 | Ngày của trẻ con, nên các đại hiệp sáu mươi tuổi xếp hàng nhận quà rất đúng giờ. Hỏi tuổi thì ai cũng khai lên tám. |
-| 7 | Các phái cho đệ tử nghỉ hè. Đệ tử khóc vì xa bạn, sư phụ cũng khóc, nhưng quay mặt đi nên không rõ vì sao. |
-| 8 | Đêm Thất Tịch, đôi nào có đôi thì đi ngắm sao. Ai lẻ bóng thì đi đánh quái, thành ra tháng này quái cũng không được yên. |
-| 9 | Trăng tròn, bánh tròn, bụng cũng tròn. Khinh công cả giang hồ tháng này đồng loạt thấp đi một thước. |
-| 10 | Hội nước hoa trở lại vì mẻ tháng ba bán ế, à không, vì được yêu mến. Cái Bang năm nay cũng cử người dự, đứng cuối gió. |
-| 11 | Đệ tử các phái đua nhau tặng quà thầy. Sư phụ dặn không cần quà cáp, dặn xong thì đứng chờ ở cửa. |
-| 12 | Ông lão áo đỏ từ phương Tây chui ống khói tặng quà. Ba phái đã bắt nhầm ông vì tưởng trộm, có phái bắt hai lần. |
+| 1 | Cả giang hồ gác kiếm về gói bánh. Đại hiệp chém sắt như chém bùn, cắt đòn bánh tét thì khoanh dày khoanh mỏng, bị mẹ tịch thu dao. |
+| 2 | Ngày xuân gặp nhau không ai rút kiếm, chỉ rút hồng bao. Cao thủ khinh công thấy trẻ con là phóng lên mái nhà, trẻ con giờ cũng biết khinh công. |
+| 3 | Kinh thành mở hội nước hoa, sát thủ thất nghiệp cả tháng. Nấp trên xà nhà nín thở hai canh giờ, chủ nhà bước vào hỏi ai xịt mùi hoa nhài. |
+| 4 | Pháo hoa nổ rợp trời, chưởng môn các phái ngồi xem rất trật tự. Ghế hàng đầu để trống, vì hàng đầu năm ngoái giờ vẫn chưa mọc lại lông mày. |
+| 5 | Nóng tới mức cao thủ hệ Hỏa bị cả phái mời ra ngoài ngủ. Cao thủ hệ Thủy thì một tháng nhận bốn trăm lời kết nghĩa huynh đệ. |
+| 6 | Ngày của trẻ con, các đại hiệp sáu mươi tuổi xếp hàng nhận quà rất đúng giờ. Hỏi tuổi thì ai cũng khai lên tám, râu là râu giả. |
+| 7 | Các phái cho đệ tử nghỉ hè. Đệ tử ôm nhau khóc ngoài cổng, sư phụ đóng cổng lại rồi mở tiệc. |
+| 8 | Đêm Thất Tịch, có đôi thì đi ngắm sao, lẻ bóng thì đi đánh quái. Bầy quái đã gửi đơn xin mọi người sớm có đôi. |
+| 9 | Trăng tròn, bánh tròn, bụng cũng tròn. Khinh công cả giang hồ tháng này đồng loạt thấp đi một thước, thợ lợp ngói làm không hết việc. |
+| 10 | Hội nước hoa trở lại vì mẻ tháng ba bán ế, à không, vì được yêu mến. Cái Bang cũng cử người dự thi, ban giám khảo xin nghỉ ốm cả bàn. |
+| 11 | Đệ tử các phái đua nhau tặng quà thầy. Sư phụ dặn thầy không cần quà cáp, dặn ba lần, lần nào cũng kèm địa chỉ nhà. |
+| 12 | Ông lão áo đỏ từ phương Tây chui ống khói tặng quà. Ba phái đã bắt nhầm ông vì tưởng trộm, có phái bắt hai lần vì quà lần đầu nhỏ. |
 
 **Các dòng:**
 
@@ -247,88 +248,90 @@ Tranh gốc ở `goc/`, vẽ bằng Figma AI (GPT Flare). Phần đang dùng là
 
 ## 5. Tên và lời dẫn món (đề xuất, chờ duyệt riêng)
 
-**Đề xuất giữ tên món của server**, vì tên bánh gắn với tên sự kiện và người chơi cũ nhận ra ngay; chỉ sửa 14 tên viết hoa chưa thống nhất. Phần hài để ở lời dẫn: 74 câu dưới đây thay câu "Dùng để chế tạo …" của server. Công dụng không mất, vì dòng `UseLine` của thẻ món đã nói đủ. Câu của server cũng có lỗi: Chè Sen ghi làm từ "Canh Tam Sắc, Canh Thập Cẩm", tháng 2 ghi "chê tạo", tháng 8 ghi "Uyên Ường".
+Mỗi món một tên riêng hài và một lời dẫn, theo quy tắc ở [trang-bi.md](trang-bi.md) mục 5. Tên dài nhất 24 ký tự, vẫn giữ chữ gọi ra món gốc để người chơi cũ nhận ra. Lời dẫn thay câu "Dùng để chế tạo …" của server; công dụng không mất vì dòng `UseLine` của thẻ món đã nói đủ. **Khóa món giữ nguyên**, chỉ đổi chữ hiển thị. Chưa duyệt thì giữ chữ server.
 
-| Khóa | Tên | Lời dẫn đề xuất |
-|---|---|---|
-| `hop_qua_su_kien` | Hộp Quà Sự Kiện | Hộp buộc nơ đỏ. Lắc nghe lọc xọc, đoán mãi không ra nên đành mở. |
-| `tieu_dao_ngoc` | Tiêu Dao Ngọc | Ngọc của người thích rong chơi. Cầm vào là tự nhiên muốn xin nghỉ một hôm. |
-| `skt_55` | Lá Dong | Lá to để gói bánh, lá nhỏ để cãi nhau xem ai gói đẹp hơn. |
-| `skt_56` | Gạo Nếp *(sửa viết hoa)* | Ngâm một đêm cho mềm. Người thức canh thì mềm trước cả nếp. |
-| `skt_57` | Đậu Xanh Thịt Heo | Nhân bánh ngon nhất, nên lần nào gói cũng thiếu một ít không rõ vì sao. |
-| `skt_58` | Bánh Tét | Bánh dài một đòn, cắt mười khoanh. Khoanh giữa luôn có người xí trước. |
-| `skt_59` | Bánh Chưng | Vuông vức bốn góc. Góc nào méo thì quay vào trong. |
-| `skt_60` | Bánh Chưng Thập Cẩm | Nhân nhiều tới mức vỏ bánh chỉ còn mang tính nghi lễ. |
-| `skt_74` | Trái Cây *(sửa viết hoa)* | Hái lúc sáng sớm, bày lúc trưa, đến chiều thì vơi một nửa. |
-| `skt_75` | Bút Nghiên Giấy Mực | Đủ bộ của người hay chữ. Chữ có hay không thì bút không chịu trách nhiệm. |
-| `skt_76` | Hồng Bao *(sửa viết hoa)* | Phong bao đỏ thắm. Đẹp nhất là lúc chưa biết bên trong có gì. |
-| `skt_77` | Mâm Ngũ Quả | Năm loại quả cầu năm điều lành. Điều thứ sáu là đừng ai ăn vụng. |
-| `skt_78` | Câu Đối Đỏ | Vế trên chúc phú quý, vế dưới nhắc trả nợ, đối nhau chan chát. |
-| `skt_79` | Lì Xì Đại Cát | Dày cộp, mở ra là một lá thư khuyên chăm chỉ dài ba trang. |
-| `skt_80` | Hổ Phách | Nhựa cây ngủ ngàn năm hóa ngọc. Đánh thức dậy để làm nước hoa, nó hơi dỗi. |
-| `skt_81` | Túi Xạ Hương | Treo bên hông thơm ba dặm. Đi rình ai thì nhớ tháo ra. |
-| `skt_82` | Phụng Huyết Hương | Hương quý nghe đồn từ phượng hoàng. Phượng hoàng nói không biết gì cả. |
-| `skt_83` | Nước Hoa Khô | Khô mà vẫn gọi là nước hoa. Người bán giải thích rất lâu, không ai hiểu. |
-| `skt_84` | Nước Hoa Tinh Chất | Một giọt thơm cả ngày. Lỡ tay hai giọt thì cả phố thơm cùng. |
-| `skt_85` | Quốc Sắc Thiên Hương | Mùi hương nghiêng nước nghiêng thành. Người xịt thì nên đứng cho vững. |
-| `skt_1` | Ngòi Pháo | Sợi dây ngắn quyết định bạn chạy nhanh cỡ nào. |
-| `skt_2` | Ống Phóng | Ống tre thẳng tắp. Hướng lên trời, xin nhắc lại, hướng lên trời. |
-| `skt_3` | Thuốc Nổ | Để xa bếp, xa đèn, và xa Liên Chi. |
-| `skt_4` | Pháo Hoa Huy Hoàng | Nổ một tiếng, sáng cả góc trời, chó cả phố hưởng ứng. |
-| `skt_5` | Pháo Hoa Rực Rỡ | Đủ bảy màu. Màu thứ tám là mặt người châm ngòi. |
-| `skt_6` | Pháo Hoa Đại Lễ | Bắn lên rồng bay phượng múa. Tàn rơi xuống thì ai đứng dưới người ấy quét. |
-| `skt_7` | Các Loại Đậu *(sửa viết hoa)* | Đỏ, xanh, đen, trắng đủ cả. Nhặt riêng từng loại là hình phạt của sư phụ. |
-| `skt_8` | Đường Phèn | Tảng đường trong như ngọc. Từng có người mang đi cầm đồ, suýt được. |
-| `skt_9` | Hạt Sen | Tâm sen thì đắng, hạt sen thì bùi, bóc vỏ thì mỏi tay. |
-| `skt_10` | Chè Ba Màu *(sửa viết hoa)* | Ba màu ba tầng, khuấy một cái còn một màu. |
-| `skt_11` | Chè Thập Cẩm | Có gì trong bếp là có trong bát. Bếp trưởng gọi đó là thập cẩm. |
-| `skt_12` | Chè Sen | Thanh mát tới mức ăn xong quên luôn mình đang giận ai. |
-| `skt_13` | Diều Giấy | Bay cao hay thấp nhờ gió, mắc cây thì nhờ bạn trèo. |
-| `skt_14` | Con Quay | Quay tít không ngừng. Nhìn lâu thì người quay theo. |
-| `skt_15` | Robot | Người sắt không rõ môn phái nào. Hỏi gì cũng chỉ kêu bíp. |
-| `skt_16` | Hộp Đồ Chơi Nhỏ | Hộp nhỏ, đồ chơi nhỏ, tiếng giành nhau thì rất to. |
-| `skt_17` | Hộp Đồ Chơi Lớn | Hộp to hơn để đỡ giành nhau. Giờ thì giành cái hộp. |
-| `skt_18` | Thùng Đồ Chơi | Cả tuổi thơ trong một thùng. Nắp không đóng được nữa. |
-| `skt_19` | Bút Mực | Viết chữ thì nhạt, dây ra áo thì đậm. |
-| `skt_20` | Tập Vở | Trang đầu nắn nót, trang giữa ngoáy vội, trang cuối vẽ sư phụ. |
-| `skt_21` | Hoa Phụng Hoàng | Nở đúng mùa thi. Đẹp thật, nhưng không ai có thời gian nhìn. |
-| `skt_22` | Kỷ Yếu | Ghi lại thành tích cả năm. Phần thành tích ngủ gật được bỏ qua. |
-| `skt_23` | Lưu Bút | Ai cũng hẹn mai sau gặp lại, nhất là người đang nợ mình tiền. |
-| `skt_24` | Sổ Tay Kỷ Niệm | Kẹp một cánh phượng, hai bài thơ và một tờ giấy nhắc bài. |
-| `skt_25` | Nước Mắt Chức Nữ | Khóc một năm một lần mà đầy cả bình. Đủ biết nhớ tới đâu. |
-| `skt_26` | Đóa Hoa Ngưu Lang | Chàng hái tặng nàng, trâu ăn mất một nửa, nửa còn lại đây. |
-| `skt_27` | Cầu Ô Thước | Quạ xếp thành cầu. Đi nhẹ thôi, con thứ ba hay nhột. |
-| `skt_28` | Hộp Quà Ngưu Lang | Trong hộp có một bó hoa và mùi trâu thoang thoảng. |
-| `skt_29` | Hộp Quà Chức Nữ | Khăn tự dệt, đường kim khít tới mức mở hộp mãi không ra. |
-| `skt_30` | Hộp Quà Uyên Ương | Quà cho hai người. Một mình mở cũng được, hộp không hỏi. |
-| `skt_31` | Bột Mì *(sửa viết hoa)* | Nhào thì dẻo, rắc thì bay, soi gương thì đã thành ông lão. |
-| `skt_32` | Nhân Bánh | Ngọt vừa phải. Người nếm nói vậy sau thìa thứ mười hai. |
-| `skt_33` | Nhân Bánh Thập Cẩm | Mười món trộn một. Công thức gia truyền, truyền tới đời này thì thiếu vài dòng. |
-| `skt_34` | Bánh Trung Thu *(sửa viết hoa)* | Tròn như trăng. Cắn một miếng là trăng khuyết. |
-| `skt_35` | Bánh Đặc Biệt *(sửa viết hoa)* | Đặc biệt chỗ nào thì thợ làm bánh xin giữ bí mật, vì chính họ cũng quên. |
-| `skt_36` | Bánh Thập Cẩm *(sửa viết hoa)* | Cắt tám miếng cho công bằng. Miếng có trứng muối thì hết công bằng. |
-| `skt_37` | Xạ Hương *(sửa viết hoa)* | Quý như vàng, thơm như vàng mà biết thơm. |
-| `skt_38` | Túi Thơm | Thêu uyên ương, người mua nhìn ra vịt, người thêu im lặng. |
-| `skt_39` | Túi Thơm Đặc Biệt | Đặc biệt vì khâu hai lớp. Lớp ngoài để thơm, lớp trong để giấu tiền. |
-| `skt_40` | Nước Hoa Thường *(sửa viết hoa)* | Thơm bình thường, giá bình thường, chỉ người khen là bất thường. |
-| `skt_41` | Nước Hoa Khô | Lại khô. Mẻ này người bán đã thôi giải thích. |
-| `skt_42` | Nước Hoa Nồng Nàn | Nồng nàn tới mức người chưa tới, mùi đã vào chào trước. |
-| `skt_43` | Túi Quà | Túi rỗng rất đẹp. Đẹp tới mức người ta quên bỏ quà vào. |
-| `skt_44` | Giấy Bạc | Lấp lánh như bạc, xài như giấy, đừng mang ra tiệm cầm đồ. |
-| `skt_45` | Thiệp Tôn Sư | Viết lời cảm ơn thầy. Thầy đọc xong khoanh ba lỗi chính tả. |
-| `skt_46` | Hộp Quà Bạc | Biếu sư phụ để tỏ lòng thành. Sư phụ hỏi luôn bài tập đâu. |
-| `skt_47` | Hộp Quà Bạch Kim | Sáng loáng, soi gương được. Sư phụ dùng để xem ai ngủ gật phía sau. |
-| `skt_48` | Hộp Quà Tôn Sư *(sửa viết hoa)* | Gói bằng cả tấm lòng, buộc bằng dây thừng luyện công. |
-| `skt_49` | Cây Thông Giáo Hội *(sửa viết hoa)* | Đi thuyền từ phương Tây sang. Say sóng nên rụng mất ít lá. |
-| `skt_50` | Vật Trang Trí | Quả cầu xanh đỏ đủ màu. Đừng cắn, đã có người thử. |
-| `skt_51` | Ngôi Sao Giáng Sinh | Sáng nhất trên ngọn cây. Muốn treo thì phải hỏi ai biết khinh công. |
-| `skt_52` | Cây Thông An Lành | Đặt cạnh cửa cầu bình an. Vướng lối đi, nhưng vướng một cách an lành. |
-| `skt_53` | Cây Thông Ấm Áp *(sửa viết hoa)* | Đứng gần thấy ấm. Đứng gần quá thì xem lại, nến đang cháy. |
-| `skt_54` | Cây Thông Giáng Sinh | Đủ đèn, đủ sao, đủ quà dưới gốc. Mỗi việc dọn là chưa có người nhận. |
+Duyệt tên thì mọi chỗ {A}, {B}, {C}, Hộp Quà Sự Kiện, Tiêu Dao Ngọc trong tài liệu này hiện tên mới, vì đều đọc từ dữ liệu. Tên sự kiện của 12 tháng giữ nguyên.
+
+| Khóa | Tên server | Tên đề xuất | Lời dẫn đề xuất |
+|---|---|---|---|
+| `hop_qua_su_kien` | Hộp Quà Sự Kiện | Hộp Quà Lắc Lọc Xọc | Lắc nghe lọc xọc, đoán ra vàng. Mở ra không phải vàng, nhưng tiếng lọc xọc thì đúng là có thật. |
+| `tieu_dao_ngoc` | Tiêu Dao Ngọc | Tiêu Dao Ngọc Trốn Việc | Cầm vào là thấy người lâng lâng, muốn xin nghỉ một hôm. Sư phụ cấm mang tới lớp. |
+| `skt_55` | Lá Dong | Lá Dong Nhà Hàng Xóm | Xanh, to, không rách. Hàng xóm khen lá đẹp, chưa biết là lá nhà mình. |
+| `skt_56` | Gạo nếp | Nếp Ngâm Quên Vớt | Dặn ngâm một đêm. Người canh ngủ quên hai đêm, nếp giờ mềm hơn cả lời xin lỗi. |
+| `skt_57` | Đậu Xanh Thịt Heo | Đậu Thịt Hao Hụt | Cân lúc mua hai cân, cân lúc gói còn một cân rưỡi. Con mèo có bằng chứng ngoại phạm. |
+| `skt_58` | Bánh Tét | Bánh Tét Khoanh Giữa | Cả đòn mười khoanh, ai cũng đòi khoanh giữa. Hai đầu để dành cho người tới muộn. |
+| `skt_59` | Bánh Chưng | Bánh Chưng Hơi Vuông | Vuông ba góc, góc thứ tư đang cố gắng. Quay vào tường thì không ai biết. |
+| `skt_60` | Bánh Chưng Thập Cẩm | Bánh Chưng Toàn Nhân | Nhân nhiều tới mức nếp phải xin vào ở nhờ. Ăn một miếng, bỏ luôn bữa tối. |
+| `skt_74` | Trái cây | Trái Cây Cấm Sờ | Để chưng, không phải để ăn. Quả đào bị quay mặt vào trong là có lý do. |
+| `skt_75` | Bút Nghiên Giấy Mực | Bút Nghiên Chữ Gà Bới | Bút tốt, mực tốt, giấy tốt. Chữ xấu thì chỉ còn một nghi phạm. |
+| `skt_76` | Hồng bao | Hồng Bao Mỏng Dính | Giơ lên soi đèn thấy hai chữ Bình An. Đúng là chỉ có hai chữ Bình An. |
+| `skt_77` | Mâm Ngũ Quả | Mâm Ngũ Quả Còn Bốn | Bày đủ năm loại lúc sáng. Trẻ con trong nhà đồng thanh nói nó vốn có bốn. |
+| `skt_78` | Câu Đối Đỏ | Câu Đối Treo Ngược | Khách khen ý tứ thâm sâu, đọc mãi chưa hiểu. Chủ nhà cũng chưa hiểu. |
+| `skt_79` | Lì Xì Đại Cát | Lì Xì Mẹ Giữ Hộ | Dày cộp, nặng tay, rực rỡ. Mẹ nói giữ hộ tới khi lớn, năm nay đã ba mươi tám tuổi. |
+| `skt_80` | Hổ Phách | Hổ Phách Ngủ Nướng | Nhựa cây ngủ ngàn năm hóa ngọc. Người ngủ ngàn năm thì chỉ bị trừ lương. |
+| `skt_81` | Túi Xạ Hương | Túi Xạ Hương Ba Dặm | Thơm xa ba dặm. Đeo đi rình trộm thì trộm chào trước. |
+| `skt_82` | Phụng Huyết Hương | Phụng Hương Nhổ Trộm | Hương quý từ lông phượng hoàng. Phượng hoàng đang đi tìm người nhổ. |
+| `skt_83` | Nước Hoa Khô | Nước Hoa Quên Nước | Tên là nước hoa, bên trong khô ran. Người bán bảo nước tính tiền riêng. |
+| `skt_84` | Nước Hoa Tinh Chất | Nước Hoa Một Giọt | Một giọt thơm cả ngày. Có người đổ cả lọ, giờ sống một mình trên núi. |
+| `skt_85` | Quốc Sắc Thiên Hương | Quốc Sắc Ngất Cả Phố | Đi tới đâu người ngã tới đó. Chưa rõ vì đẹp hay vì xịt quá tay. |
+| `skt_1` | Ngòi Pháo | Ngòi Pháo Ngắn Ngủn | Châm xong có đúng ba bước chân để chạy. Người chân ngắn nên nhờ bạn. |
+| `skt_2` | Ống Phóng | Ống Phóng Đầu Nào Lên | Có hai đầu giống hệt nhau. Đoán đúng thì đẹp trời, đoán sai thì đẹp đất. |
+| `skt_3` | Thuốc Nổ | Thuốc Nổ Giấu Liên Chi | Trên nắp ghi: để xa lửa, xa trẻ em, xa Liên Chi. Dòng cuối gạch chân ba lần. |
+| `skt_4` | Pháo Hoa Huy Hoàng | Pháo Hoa Chó Sủa | Nổ một tiếng, sáng nửa trời, chó cả phố hưởng ứng tới sáng. |
+| `skt_5` | Pháo Hoa Rực Rỡ | Pháo Hoa Tám Màu | Trên trời đủ bảy màu. Màu thứ tám nằm trên mặt người châm ngòi. |
+| `skt_6` | Pháo Hoa Đại Lễ | Đại Pháo Cháy Lông Mày | Rồng bay phượng múa, cả thành vỗ tay. Người bắn đứng nhận hoa, lông mày thì không về kịp. |
+| `skt_7` | Các loại đậu | Đậu Nhặt Cả Buổi | Sư phụ bảo tách riêng bốn màu để luyện kiên nhẫn. Tách xong, sư phụ đổ chung nấu chè. |
+| `skt_8` | Đường Phèn | Đường Phèn Giả Ngọc | Từng có người mang đi cầm đồ. Chủ tiệm liếm thử một cái, vụ làm ăn đổ bể. |
+| `skt_9` | Hạt Sen | Hạt Sen Mỏi Tay | Bóc một canh giờ được một bát. Ăn mất ba thìa. |
+| `skt_10` | Chè ba màu | Chè Ba Màu Lỡ Khuấy | Ba tầng ba màu rất đẹp. Khuấy một cái còn một màu, màu gì thì không ai dám nói. |
+| `skt_11` | Chè Thập Cẩm | Chè Vét Tủ Bếp | Trong bếp có gì thì trong bát có nấy. Ai ăn trúng cái thìa thì trả lại giúp. |
+| `skt_12` | Chè Sen | Chè Sen Quên Thù | Mát tới mức ăn xong quên mình đang đi trả thù ai. Kẻ thù cũng đang ngồi ăn bàn bên. |
+| `skt_13` | Diều Giấy | Diều Giấy Mắc Cây | Bay được bảy trượng thì gặp cây đa. Từ đó hai bên gắn bó. |
+| `skt_14` | Con Quay | Con Quay Chóng Mặt | Quay mãi không đổ. Người ngồi xem thì đổ trước. |
+| `skt_15` | Robot | Người Sắt Kêu Bíp | Không rõ môn phái, không rõ sư thừa. Hỏi gì cũng bíp, vậy mà cãi nhau chưa thua ai. |
+| `skt_16` | Hộp Đồ Chơi Nhỏ | Hộp Đồ Chơi Giành Nhau | Một hộp, hai đứa trẻ, ba trận quyết đấu mỗi ngày. |
+| `skt_17` | Hộp Đồ Chơi Lớn | Hộp Đồ Chơi Khỏi Giành | Mua to hơn để hết giành nhau. Giờ chúng giành cái hộp, đồ chơi để ngoài. |
+| `skt_18` | Thùng Đồ Chơi | Thùng Tuổi Thơ Tràn Nắp | Mua cho con, mà con thì chưa được sờ vào. Bố đang kiểm tra an toàn, tuần thứ ba. |
+| `skt_19` | Bút Mực | Bút Mực Dây Ra Áo | Viết lên giấy thì nhạt, dây ra áo thì ba đời không phai. |
+| `skt_20` | Tập Vở | Tập Vở Ba Trang Đầu | Ba trang đầu nắn nót như bí kíp. Từ trang bốn trở đi là bí kíp thật, không ai đọc nổi. |
+| `skt_21` | Hoa Phụng Hoàng | Hoa Phượng Báo Thi | Hoa nở là tới mùa thi. Đẹp thật, nhưng học trò nhìn thấy là đau bụng. |
+| `skt_22` | Kỷ Yếu | Kỷ Yếu Mắt Nhắm | Vẽ chung cả lớp một bức. Ba mươi người thì mười hai người đang chớp mắt. |
+| `skt_23` | Lưu Bút | Lưu Bút Đòi Nợ | Trang nào cũng viết mãi không quên nhau. Đọc kỹ thì là mãi không quên hai đồng tiền chè. |
+| `skt_24` | Sổ Tay Kỷ Niệm | Sổ Vàng Nhớ Dai | Ghi đủ kỷ niệm đẹp, và ai là người mách thầy hôm mồng ba tháng chín. |
+| `skt_25` | Nước Mắt Chức Nữ | Lệ Chức Nữ Cả Năm | Một năm khóc một lần, hứng đủ cả bình. Dùng để làm quà thì hơi mặn. |
+| `skt_26` | Đóa Hoa Ngưu Lang | Hoa Ngưu Lang Trâu Gặm | Hái một bó tặng nàng, dọc đường trâu gặm mất nửa. Nửa còn lại vẫn rất chân thành. |
+| `skt_27` | Cầu Ô Thước | Cầu Ô Thước Nhột Lưng | Quạ khiêng cầu cả đêm không than. Chỉ xin hai người bớt nhảy, con thứ ba hay nhột. |
+| `skt_28` | Hộp Quà Ngưu Lang | Quà Ngưu Lang Mùi Trâu | Có hoa, có thơ, có tấm lòng. Mùi trâu là quà tặng kèm. |
+| `skt_29` | Hộp Quà Chức Nữ | Quà Chức Nữ May Kín | Khăn tự tay dệt, gói tự tay khâu. Khâu kín quá, nhận từ năm ngoái giờ chưa mở được. |
+| `skt_30` | Hộp Quà Uyên Ương | Quà Uyên Ương Lẻ Bóng | Quà cho hai người, người mở có một. Hộp quà rất tế nhị, không hỏi gì. |
+| `skt_31` | Bột mì | Bột Mì Hóa Ông Lão | Nhào một mẻ, soi gương thấy mình già đi năm mươi tuổi. Rửa mặt là trẻ lại. |
+| `skt_32` | Nhân Bánh | Nhân Bánh Nếm Hoài | Nếm thìa thứ nhất để thử ngọt. Mười một thìa sau để cho chắc. |
+| `skt_33` | Nhân Bánh Thập Cẩm | Nhân Mười Món Nhớ Sáu | Công thức gia truyền mười vị. Truyền tới đời này nhớ sáu, bốn vị kia tùy tâm trạng. |
+| `skt_34` | Bánh trung thu | Bánh Trung Thu Khuyết | Tròn như trăng rằm. Người canh bánh nói trăng nào rồi cũng khuyết. |
+| `skt_35` | Bánh đặc biệt | Bánh Đặc Biệt Quên Bài | Đặc biệt ở bí quyết riêng. Thợ bánh giữ kín tới mức chính mình cũng quên. |
+| `skt_36` | Bánh thập cẩm | Bánh Trăng Trứng Muối | Cắt tám miếng cho công bằng, miếng có trứng muối thì mở lôi đài. |
+| `skt_37` | Xạ hương | Xạ Hương Nín Thở | Ngửi xa thì quý phái, ngửi gần thì chảy nước mắt. Khuyên dùng từ phố bên cạnh. |
+| `skt_38` | Túi Thơm | Túi Thơm Giấu Quỹ Đen | May hai lớp: lớp ngoài đựng hương, lớp trong đựng tiền. Vợ khen thơm, chưa khen gì thêm. |
+| `skt_39` | Túi Thơm Đặc Biệt | Túi Thơm Uyên Ương Vịt | Thêu đôi uyên ương, ai xem cũng khen đôi vịt béo. Người thêu cảm ơn rất nhỏ. |
+| `skt_40` | Nước hoa thường | Nước Hoa Cũng Được | Hỏi có thơm không, ai cũng đáp cũng được. Giá thì không cũng được chút nào. |
+| `skt_41` | Nước Hoa Khô | Nước Hoa Lại Quên Nước | Hứa mẻ này sẽ có nước. Mẻ này có lời xin lỗi in rất đẹp. |
+| `skt_42` | Nước Hoa Nồng Nàn | Nước Hoa Tới Trước | Người còn ở đầu phố, mùi đã vào nhà ngồi uống trà với chủ. |
+| `skt_43` | Túi Quà | Túi Quà Quên Bỏ Quà | Túi rất đẹp, nơ rất xinh, bên trong rất thoáng. |
+| `skt_44` | Giấy Bạc | Giấy Bạc Hết Hồn | Lấp lánh như bạc thật. Trả tiền phở bằng cái này thì phải rửa bát tới tối. |
+| `skt_45` | Thiệp Tôn Sư | Thiệp Sai Ba Lỗi | Viết lời cảm ơn thầy dạy chữ. Thầy khoanh đỏ ba lỗi, cho sáu điểm, bắt chép lại. |
+| `skt_46` | Hộp Quà Bạc | Hộp Bạc Kèm Bài Tập | Tặng sư phụ hộp quà. Sư phụ cảm động, tặng lại một trăm vòng chạy quanh núi. |
+| `skt_47` | Hộp Quà Bạch Kim | Hộp Bạch Kim Soi Gương | Bóng tới mức sư phụ đặt trên bàn để canh ai ngủ gật ở hàng cuối. |
+| `skt_48` | Hộp Quà Tôn sư | Hộp Tôn Sư Khỏi Mở | Sư phụ bảo thầy không cần quà. Nói xong ôm hộp đi mất, chạy nhanh hơn lúc dạy khinh công. |
+| `skt_49` | Cây thông giáo hội | Thông Con Say Sóng | Đi thuyền ba tháng từ phương Tây sang. Say sóng nên lá xanh, mặt cũng xanh. |
+| `skt_50` | Vật Trang Trí | Quả Châu Cấm Cắn | Tròn, đỏ, bóng như táo. Trên quả đã có sẵn hai dấu răng của người đi trước. |
+| `skt_51` | Ngôi Sao Giáng Sinh | Ngôi Sao Thiếu Thang | Phải treo trên ngọn cây cao nhất. Võ lâm có mười phái mà không phái nào có cái thang. |
+| `skt_52` | Cây Thông An Lành | Thông An Lành Chắn Cửa | Đặt ngay cửa để đón bình an. Bình an vào được, người trong nhà thì phải leo cửa sổ. |
+| `skt_53` | Cây Thông ấm áp | Thông Ấm Áp Hơi Khét | Nến lung linh, không khí ấm áp. Ấm dần lên, rồi có người đi xách nước. |
+| `skt_54` | Cây Thông Giáng Sinh | Cây Thông Quên Dọn | Lộng lẫy nhất kinh thành. Dựng từ Giáng Sinh năm kia, giờ vẫn đang chờ người dọn. |
 
 ## 6. Chưa chốt
 
-1. Duyệt lời dẫn món ở mục 5. Chưa duyệt thì agent code giữ chữ server.
+1. Duyệt tên và lời dẫn món ở mục 5. Chưa duyệt thì agent code giữ chữ server.
 2. Tranh đầu của Boss, Tàng Kiếm, Chiến trường và năm phó bản có vẽ lại cùng kiểu tiên hiệp này hay không.
 3. Chấm đỏ có nên bật thêm khi sắp hết tháng mà còn hộp, bánh chưa dùng hay không.
 4. Chân dung Liên Chi chụp từ model `passby_085_085_085a`; ảnh nền vẽ cô mặc áo đỏ trắng thêu vàng, có thể khác model. Cần ảnh chụp trong game để so.

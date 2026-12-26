@@ -53,7 +53,7 @@ Vai trò cạnh tên Liên Chi thành "{tên sự kiện} · còn {n} ngày". L�
 - Các ô 166 tới 239 của atlas giữ nguyên, để không lệch số ô của món khác.
 - Kiểm bản web: tranh trong `Pack/` được gói thành AssetBundle riêng.
 
-**Phần 5: lời dẫn món.** Chỉ làm khi chủ dự án nói đã duyệt mục 5. Khi đó sửa ở `gen_sukien.py` rồi sinh lại, không sửa tay `SuKienThangData.cs`. Lời dẫn của Hộp Quà và Tiêu Dao Ngọc sửa ở chỗ đang khai báo hai món đó.
+**Phần 5: tên và lời dẫn món.** Chỉ làm khi chủ dự án nói đã duyệt mục 5. Khi đó sửa ở `gen_sukien.py` rồi sinh lại, không sửa tay `SuKienThangData.cs`; `HOP`, `TDN` sửa ở `SuKienThang.cs`. Khóa món giữ nguyên nên save không đổi. Chữ nào đang viết cứng "Hộp Quà Sự Kiện", "Tiêu Dao Ngọc" ở giao diện, nhật ký thì đổi sang đọc tên từ dữ liệu.
 
 **Kiểm tra**
 

@@ -27,7 +27,7 @@ h5{font-size:14px;line-height:20px;color:#e8c46a;margin-bottom:5px;display:flex;
 </style><body><div id="thanh"></div><div id="vo"><div id="khung"></div></div><script>
 const I=/*IMG*/,TH=/*THANG*/,LOI=/*LOI*/,CHUNG=/*CHUNG*/;
 const R=document.documentElement.style;for(const[k,v]of Object.entries({mep:'mep_tam',quai:'quai_keo',hang:'nen_hang',nut:'nut_vang',khung:'khung_chan_dung'}))R.setProperty('--'+k,`url(${I[v]})`);
-const u=new URLSearchParams(location.search),tinh=u.has('man'),$=c=>document.querySelector(c),$$=c=>[...document.querySelectorAll(c)],f=n=>n.toLocaleString('vi');
+const HAI=/*HAI*/;let hai=1;const NGOC=/*NGOC*/,HOPT=/*HOPT*/;const u=new URLSearchParams(location.search),tinh=u.has('man'),$=c=>document.querySelector(c),$$=c=>[...document.querySelectorAll(c)],f=n=>n.toLocaleString('vi');
 const QC=['#b9b5cf','#53e08c','#4fb2ff','#bc72ff','#ffc94d'];
 const CANH={moi:{t:'Mới tới',lv:84,hop:0,m:[0,0,0],tdn:0,c:[0,0,0],d:[0,0,0],q:[0,0]},giua:{t:'Đang gom',lv:96,hop:36,m:[126,85,40],tdn:240,c:[14,11,0],d:[1240,1215,0],q:[0,0]},du:{t:'Đủ mốc, chờ nhận quà',lv:112,hop:12,m:[1240,1085,2060],tdn:2100,c:[320,295,118],d:[2150,2006,436],q:[0,0]},thap:{t:'Chưa đủ cấp',lv:62,hop:9,m:[60,44,12],tdn:0,c:[0,0,0],d:[0,0,0],q:[0,0]}};
 const MOC=[[200,'ph','2.000 điểm Phong Hoa',2000],[400,'manh_mat_tich','300 Bí Kíp Gói Xôi',300],[500,'da','2 Thiên Thạch Tinh Thạch',2],[800,'da','1 Đại Định Hồn',1],[1800,'da','2 Hỏa Phụng Linh',2],[2000,'da','2 Thiên Môn Kim Lệnh',2],[2200,'da','2 Thiên Cang Lệnh',2],[4000,'da','3 Hỏa Phụng Linh',3]];
@@ -36,7 +36,7 @@ let man=u.get('man')||(innerHeight>innerWidth*1.15?'doc':'ngang'),canh=u.get('ca
 const viec=()=>{const l=S.lv>=80;return{qua:[0,1].filter(i=>S.d[i]>=2000&&!S.q[i]).length,hop:S.hop,doi:l?Math.floor(Math.min(S.m[0]/10,S.m[1]/10,S.tdn/20))+Math.floor(Math.min(S.c[0],S.c[1],S.m[2]/20)):0,dung:l?S.c[0]+S.c[1]+(mo()?S.c[2]:0):0}};
 const mo=()=>S.d[0]>=2000&&S.d[1]>=2000;
 function dat(k){canh=k;S=JSON.parse(JSON.stringify(CANH[k]));bao=null;const v=viec();tab=u.get('tab')||['qua','hop','doi','dung'].find(x=>v[x])||'hop'}
-const N=i=>TH[th-1][2][i],anh=k=>I[/^(m\d|[abc])$/.test(k)?k+'_'+th:k];
+const N=i=>(hai?HAI[th-1]:TH[th-1][2])[i],anh=k=>I[/^(m\d|[abc])$/.test(k)?k+'_'+th:k];
 const h=(k,q,n,thieu)=>`<i class="hinh" style="--q:${QC[q]};background-image:url('${anh(k)}')">${n!=null?`<u class="${thieu?'th':''}">${n}</u>`:''}</i>`;
 const an=(ic,t,d,tat)=>`<div class="anb ${tat?'mo':''}" data-l="${d}"><i style="background-image:url(${I['i_'+ic]})"></i>${t}</div>`;
 const nut=(t,ic,d,tat)=>`<div class="nut ${tat?'mo':''}" data-l="${d}"><s style="background-image:url(${I['i_'+ic]})"></s>${t}</div>`;
@@ -46,10 +46,10 @@ function tiep(){const v=viec(),[a,b]=S.d;if(S.lv<80)return`Cấp 80 mới đổi
  if(!mo()){const p=[0,1].filter(i=>S.d[i]<2000).map(i=>`${f(2000-S.d[i])} ${N(3+i)}`);return`Dùng thêm ${p.join(' và ')} nữa là mở khóa ${N(5)}.`}
  const m=MOC.find(x=>x[0]>S.d[2]);return m?`Dùng thêm ${f(m[0]-S.d[2])} ${N(5)} nữa là nhận ${m[2]}.`:`Hết mốc rồi. ${N(5)} vẫn dùng tiếp được, chỉ là không còn ai vỗ tay.`}
 function tien(i){const d=S.d[i],k=i==2&&!mo();const sm=i<2?(S.q[i]?'Đã nhận quà 2.000':d>=2000?'Đủ 2.000, nhận quà đi':`Quà ở mốc 2.000`):k?`Khóa: cần 2.000 bánh mỗi loại`:'Vạch trắng là mốc có quà';
- return`<div class="tb ${k?'kh':''}">${h('abc'[i],i<2?3:4)}<div><b><span>${N(3+i)}</span><em>${f(d)}/5.000</em></b><div class="vach"><i style="width:${d/50}%"></i>${(i<2?[2000]:MOC.map(m=>m[0])).map(x=>`<s class="${d>=x?'qua':''}" style="left:${x/50}%"></s>`).join('')}</div><small class="${i<2&&d>=2000?'x':''}">${sm}</small></div></div>`}
+ return`<div class="tb ${k?'kh':''}">${h('abc'[i],i<2?3:4)}<div><b><span>${N(3+i)}</span><em>${f(d)}${man=='nho'?'':'/5.000'}</em></b><div class="vach"><i style="width:${d/50}%"></i>${(i<2?[2000]:MOC.map(m=>m[0])).map(x=>`<s class="${d>=x?'qua':''}" style="left:${x/50}%"></s>`).join('')}</div><small class="${i<2&&d>=2000?'x':''}">${sm}</small></div></div>`}
 const NOI={
 hop:()=>`<div class="khu"><div class="hg"><div class="ct">${h('hop',3,f(S.hop))}<span class="mui">›</span>${[0,1,2].map(i=>h('m'+(i+1),2,G(S.m[i]))).join('')}<p>${S.hop?`Mỗi hộp ra một loại nguyên liệu. Đang có ${S.m.map((n,i)=>f(n)+' '+N(i)).join(', ')}.`:'Hết hộp rồi. Đi phó bản, việc sư môn, chiến trường, boss, trồng cây hay online đủ giờ đều được nhét hộp.'}</p></div><div class="an3">${S.hop?an('mo','Mở 1','mo1')+(S.hop>1?an('mo_het','Mở hết '+f(S.hop),'moh'):''):an('di_toi','Xem chỗ kiếm','xem')}</div></div></div>`,
-doi:()=>`<div class="khu">${[0,1].map(c=>{const L=c?[['a',S.c[0],1,3,N(3)],['b',S.c[1],1,3,N(4)],['m3',S.m[2],20,2,N(2)]]:[['m1',S.m[0],10,2,N(0)],['m2',S.m[1],10,2,N(1)],['tdn',S.tdn,20,2,'Tiêu Dao Ngọc']],t=L.find(x=>x[1]<x[2]);
+doi:()=>`<div class="khu">${[0,1].map(c=>{const L=c?[['a',S.c[0],1,3,N(3)],['b',S.c[1],1,3,N(4)],['m3',S.m[2],20,2,N(2)]]:[['m1',S.m[0],10,2,N(0)],['m2',S.m[1],10,2,N(1)],['tdn',S.tdn,20,2,hai?NGOC:'Tiêu Dao Ngọc']],t=L.find(x=>x[1]<x[2]);
  return`<div class="hg"><div class="ct">${L.map(x=>h(x[0],x[3],G(x[1])+'/'+x[2],x[1]<x[2])).join('')}<span class="mui">›</span>${c?h('c',4):h('a',3)+'<span class="hay">hoặc</span>'+h('b',3)}<p class="${t||S.lv<80?'do':''}">${S.lv<80?'Cấp 80 trở lên mới đổi được.':t?`Thiếu ${f(t[2]-t[1])} ${t[4]}${t[0]=='tdn'?', Ngự Các có bán':''}.`:c?`Ra một ${N(5)}.`:'Ra bánh nào là do tay, mỗi bên một nửa.'}</p></div><div class="an3">${[1,10,100].map(n=>an('doi','Đổi '+n,'d'+c+n,S.lv<80||L.some(x=>x[1]<x[2]*n))).join('')}</div></div>`}).join('')}</div>`,
 dung:()=>`<div class="khu"><div class="dung">${[0,1,2].map(i=>{const n=S.c[i],w=S.lv<80?'Cấp 80 trở lên mới dùng được.':i==2&&!mo()?`Khóa tới khi dùng đủ 2.000 ${N(3)} và 2.000 ${N(4)}.`:!n?'Chưa có cái nào, sang Đổi bánh.':'';const x=Math.min(n,100);
  return`<div class="dc">${h('abc'[i],i<2?3:4)}<div><b>${N(3+i)}</b><small>Đang có ${f(n)}</small></div>${an('dung','Dùng 1','u'+i+'1',w)}${n>1||!n?an('dung','Dùng '+(x||100),'u'+i+(x||100),w):''}${w?`<div class="do">${w}</div>`:''}</div>`}).join('')}</div></div>`,
@@ -63,12 +63,12 @@ function ve(){const m=MAN[man],W=m.w-2*m.den,pc=m.cls=='pc',v=viec(),K=$('#khung
  $$('[data-tab]').forEach(e=>e.onclick=()=>{tab=e.dataset.tab;bao=null;ve()});$$('[data-l]').forEach(e=>e.onclick=()=>{lam(e.dataset.l,e.classList.contains('mo'));ve()});vua()}
 function lam(l,tat){if(tat){bao=['Chưa làm được: xem dòng đỏ bên dưới.','do'];return}
  if(l=='xem'){bao=['Trong game: mở thẻ Sự kiện tháng ở bảng Thế Giới.','tot'];return}
- if(l[0]=='m'){const n=l=='mo1'?1:S.hop,g=[0,0,0];for(let i=0;i<n;i++){const r=Math.random();g[r<.4?0:r<.8?1:2]+=5+Math.floor(Math.random()*16)}S.hop-=n;g.forEach((x,i)=>S.m[i]+=x);bao=[`Mở ${f(n)} Hộp Quà Sự Kiện: được ${g.map((x,i)=>x&&f(x)+' '+N(i)).filter(Boolean).join(', ')}.`,'tot']}
+ if(l[0]=='m'){const n=l=='mo1'?1:S.hop,g=[0,0,0];for(let i=0;i<n;i++){const r=Math.random();g[r<.4?0:r<.8?1:2]+=5+Math.floor(Math.random()*16)}S.hop-=n;g.forEach((x,i)=>S.m[i]+=x);bao=[`Mở ${f(n)} ${hai?HOPT:'Hộp Quà Sự Kiện'}: được ${g.map((x,i)=>x&&f(x)+' '+N(i)).filter(Boolean).join(', ')}.`,'tot']}
  if(l[0]=='d'){const n=+l.slice(2);if(l[1]=='1'){S.c[0]-=n;S.c[1]-=n;S.m[2]-=20*n;S.c[2]+=n;bao=[`Đổi được ${n} ${N(5)}.`,'tot']}else{let a=0;for(let i=0;i<n;i++)a+=Math.random()<.5;S.m[0]-=10*n;S.m[1]-=10*n;S.tdn-=20*n;S.c[0]+=a;S.c[1]+=n-a;bao=[`Đổi được ${a} ${N(3)}, ${n-a} ${N(4)}.`,'tot']}}
  if(l[0]=='u'){const i=+l[1],n=+l.slice(2);S.c[i]-=n;S.d[i]+=n;bao=[`Dùng ${n} ${N(3+i)}: được kinh nghiệm và ${n} phần thưởng.`,'tot']}
  if(l[0]=='q'){S.q[+l[1]]=1;bao=[`Nhận quà dùng đủ 2.000 ${N(3+ +l[1])}.`,'tot']}}
 function vua(){if(tinh)return;const K=Math.min(innerWidth/MAN[man].w,(innerHeight-$('#thanh').offsetHeight)/MAN[man].h);$('#khung').style.transform=`scale(${K})`;$('#vo').style.width=MAN[man].w*K+'px';$('#vo').style.height=MAN[man].h*K+'px'}
 if(tinh)$('#thanh').remove();else{const ch=(t,o,v,fn)=>{const l=document.createElement('label');l.textContent=t;const s=document.createElement('select');o.forEach(([a,b])=>s.add(new Option(b,a,a==v,a==v)));s.onchange=()=>{fn(s.value);ve()};l.append(s);$('#thanh').append(l)};
- ch('Màn',[['ngang','Điện thoại ngang'],['nho','Màn nhỏ'],['doc','Cầm dọc'],['pc','Máy tính']],man,v=>man=v);ch('Tình huống',Object.entries(CANH).map(([k,v])=>[k,v.t]),canh,dat);ch('Tháng',TH.map(t=>[t[0],t[0]+' · '+t[1]]),th,v=>{th=+v;bao=null});onresize=vua}
+ ch('Màn',[['ngang','Điện thoại ngang'],['nho','Màn nhỏ'],['doc','Cầm dọc'],['pc','Máy tính']],man,v=>man=v);ch('Tình huống',Object.entries(CANH).map(([k,v])=>[k,v.t]),canh,dat);ch('Tháng',TH.map(t=>[t[0],t[0]+' · '+t[1]]),th,v=>{th=+v;bao=null});ch('Tên món',[['1','Tên hài'],['','Tên server']],'1',v=>hai=v);onresize=vua}
 dat(canh);ve();window.kiem=()=>({than:$('.than').clientHeight,nd:$('.than').scrollHeight,tam:$('.tam').offsetHeight});
 </script></body></html>
