@@ -53,5 +53,30 @@ namespace LacKiem.Runtime.UI
                 list.Add(r);
             }
         }
+
+        /// <summary>Thẻ Cổ Linh: hàng ngoại trang phái của tiệm tạp hóa Cổ Linh Thạch 3001 (vòng T12), chọn món thì thử áo, xem trước như thẻ Bán</summary>
+        void ClTab(Game g, VisualElement list)
+        {
+            var c = g.C; int body = ThoiTrang.BodyOf(c);
+            var hd = Lbl($"Cổ Linh Thạch {Fmt.Num(g.TclCoLinh)}", 14, "#ffe6a8", true); hd.style.marginBottom = 2; list.Add(hd);
+            list.Add(GearUi.Dim("Tiệm tạp hóa Cổ Linh Thạch: ngoại trang phái, mỗi món 10 Cổ Linh Thạch và 3 vàng, hạn 30 ngày.", 12));
+            for (int i = 0; i < TiemCoLinh.WARES.Length; i++)
+            {
+                var w = TiemCoLinh.WARES[i]; if (w.Body != body) continue;
+                var t = Jx2Items.Get(w.T); string why = g.TclWhy(i);
+                var r = Row(); r.style.alignItems = Align.Center; r.style.marginBottom = 3; r.style.paddingLeft = r.style.paddingRight = 4;
+                if (sel == w.T) r.style.backgroundColor = new Color(1, 0.85f, 0.45f, 0.10f);
+                r.Add(Icon(w.T));
+                var info = new VisualElement(); info.style.flexGrow = 1; info.style.flexShrink = 1; info.style.minWidth = 0;
+                info.Add(Lbl(t?.Name ?? w.T, 14, "#f0e6d2", true));
+                info.Add(Lbl(ThoiTrang.PartName(t?.Slot) + $" · {Fmt.Num(w.CoLinh)} Cổ Linh Thạch, {Fmt.Money(TrangBiBo.Money(w.Money / 10000))}" + (why != null ? " · " + why : ""), 12, why != null ? GearUi.RED : GearUi.DIM));
+                r.Add(info);
+                var tt = w.T; info.RegisterCallback<ClickEvent>(_ => { sel = tt; Host.Refresh(); });
+                int k = i;
+                var b = Btn("Đổi", Act(() => { string ww = g.TclWhy(k); var it = ww == null ? g.TclBuy(k) : null; if (it == null) Fail(ww ?? "Chưa đổi được."); else Note = $"Đã đổi {Items.ItemName(it)}, cất vào túi đồ."; }), why == null ? "#2d3a22" : "#3a2222", 12);
+                b.style.flexShrink = 0; r.Add(b);
+                list.Add(r);
+            }
+        }
     }
 }
