@@ -828,10 +828,12 @@ namespace LacKiem.Runtime
                 if (weapon != null) weapon.Draw(app.G, a, pos, al, Time.unscaledDeltaTime);
                 return;
             }
-            // Đồng đội bot (người chơi ảo): dùng đúng model người chơi (Hero3D, model JX2 theo giới tính và đồ đang mặc), chủ dự án 22/12/2026
-            if ((a.Kind == "ally" || a.Kind == "pc" || a.Kind == "off" || a.Kind == "bf") && hero != null)
+            // Đồng đội bot (người chơi ảo): dùng đúng model người chơi (Hero3D, model JX2 theo giới tính và đồ đang mặc), chủ dự án 22/12/2026.
+            // Đấu thủ lôi đài cũng vậy (chủ dự án 26/12/2026: "hình ảnh không giống người chơi gì cả"): nhân vật ở DuelState.Char
+            bool duelFoe = app.G.IsDuelFoe(a);
+            if ((a.Kind == "ally" || a.Kind == "pc" || a.Kind == "off" || a.Kind == "bf" || duelFoe) && hero != null)
             {
-                var ac = app.G.AllyChar(a);
+                var ac = duelFoe ? app.G.Duel.Char : app.G.AllyChar(a);
                 if (ac != null && AllyHero(a, ac) is Hero3D h)
                 {
                     av.Body.enabled = false; av.Head.enabled = false;
@@ -846,6 +848,7 @@ namespace LacKiem.Runtime
                         if (h.DrawnFor >= Mathf.Max(OFF_FREEZE, h.SitLen + 0.3f)) h.Freeze();
                         return;
                     }
+                    if (duelFoe) { DuelFoeDraw(a, h, ac, pos); return; }
                     int n = app.G.AllyCastN(a, out var sk);
                     if (!allyCast.TryGetValue(a.Id, out var seen) || seen != n) { allyCast[a.Id] = n; if (seen != 0 || n != 0) h.Cast(sk); }
                     h.DrawAs(a, pos, Time.unscaledDeltaTime, false, ac.Sect, ac.Equip?["weapon"], false, null, true, null, app.G.DancingOf(a));
@@ -858,6 +861,28 @@ namespace LacKiem.Runtime
             bool flash = (a.Flash ?? 0) > 0;
             var bc = flash ? Color.Lerp(body, Color.white, 0.7f) : body; if (dead) bc.a = 0.45f;
             av.Body.color = bc; av.Head.color = head;
+        }
+
+        /// <summary>
+        /// Vẽ đấu thủ lôi đài bằng model người chơi: mỗi lần ra đòn (DuelState.CastN đổi) phát động tác chiêu như người chơi và hiệu ứng ra
+        /// chiêu JX2 ở chỗ đấu thủ (Jx2FxView.ActorCast); khinh công (DuelState.Leap) phát bật nhảy, bay, đáp đất như người chơi
+        /// </summary>
+        void DuelFoeDraw(LacKiem.Core.Actor a, Hero3D h, LacKiem.Sim.Char ac, Vector2 pos)
+        {
+            var d = app.G.Duel; int n = d.CastN;
+            if (!allyCast.TryGetValue(a.Id, out var seen) || seen != n)
+            {
+                allyCast[a.Id] = n;
+                if (seen != 0 || n != 0) { h.Cast(d.CastId); Jx2FxView.ActorCast(app.G, a, d.CastId); }
+            }
+            int leap = 0; float lk = 0; var l = d.Leap;
+            if (l != null && a.State == "leap")
+            {
+                double dx = l.X1 - l.X0, dy = l.Y1 - l.Y0, d2 = dx * dx + dy * dy;
+                lk = d2 > 1e-6 ? Mathf.Clamp01((float)(((pos.x - l.X0) * dx + (pos.y - l.Y0) * dy) / d2)) : 1;
+                leap = l.T >= l.Land - 1e-9 ? 2 : 1;
+            }
+            h.DrawAs(a, pos, Time.unscaledDeltaTime, false, ac.Sect, ac.Equip?["weapon"], false, null, true, null, app.G.DancingOf(a), leap, lk, l);
         }
 
         /// <summary>Id giả của "cầm khúc" cho chủ sạp ủy thác: không có chuỗi động tác nên Hero3D ngồi thiền giữ khung cuối</summary>

@@ -43,6 +43,8 @@ namespace LacKiem.Sim
             public double RushLeft, Rx, Ry, RushV;
             public Pt DodgeTo; public double DodgeT, DodgeCd;
             public object Threat; public double React; public bool Stay;
+            /// <summary>Giây đã chờ né mối nguy hiện tại mà chưa né được (bot giang hồ thôi chờ sau 0,5 giây, PcFight)</summary>
+            public double ThreatT;
             public double PrevD, Run;
             /// <summary>Tay nghề PK cố định (0..1) cho người đánh không phải bot giang hồ (boss sư môn); âm là tính theo hồ sơ bot (PcKnack)</summary>
             public double Knack = -1;
@@ -317,7 +319,9 @@ namespace LacKiem.Sim
                         // Chiêu nhắm người chơi (PK) đi đường của đấu thủ lôi đài: đạn, vùng Friendly = false trúng người chơi
                         if (s.PendVs) { s.PendVs = false; if (Player.Hp > 0) FoeResolve(a, q, s.PendX, s.PendY, true); } else AllyResolve(a, q, MobAlive(s.PendT), s.PendX, s.PendY);
                     }
-                    if (a.StateT < a.CastDur) continue; a.State = "idle"; a.StateT = 0; s.Think = Bots.THINK * (0.8 + GhNext() * 0.8);
+                    // Đang đánh người chơi mà người chơi còn dính khống chế: nối chiêu nhanh (combo), không ngập ngừng như lúc thường
+                    if (a.StateT < a.CastDur) continue; a.State = "idle"; a.StateT = 0;
+                    s.Think = s.Hostile && HeldLeft(Player) > 0.3 ? Bots.THINK * 0.3 : Bots.THINK * (0.8 + GhNext() * 0.8);
                 }
                 // PK: bot mà chế độ cho phép đánh người chơi (PkWants) thì lao vào; đang giao chiến thì đánh người chơi thay vì đánh quái
                 if (!s.Hostile && PkWants(a, s))

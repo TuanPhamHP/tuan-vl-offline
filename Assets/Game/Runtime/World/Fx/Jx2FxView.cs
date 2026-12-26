@@ -154,6 +154,8 @@ namespace LacKiem.Runtime
 
         Game game;
         readonly List<(float At, Jx2FxTable.Entry E)> queue = new List<(float, Jx2FxTable.Entry)>();
+        /// <summary>Hiệu ứng ra chiêu của người khác người chơi (đấu thủ lôi đài) chờ phát: thời điểm, hiệu ứng, id người tung</summary>
+        readonly List<(float At, Jx2FxTable.Entry E, double Id)> actorQ = new List<(float, Jx2FxTable.Entry, double)>();
         /// <summary>Kiếm giáng chờ phát (RAIN): thời điểm, hiệu ứng, chỗ rơi</summary>
         readonly List<(float At, Jx2FxTable.Entry E, double X, double Y)> rain = new List<(float, Jx2FxTable.Entry, double, double)>();
         readonly System.Random rainRng = new System.Random(145);
@@ -219,6 +221,29 @@ namespace LacKiem.Runtime
             }
         }
         static readonly string[] HIT_ROLES = { "hit", "target", "vanish" };
+
+        /// <summary>
+        /// Một lần ra đòn của người khác người chơi có model người chơi (đấu thủ lôi đài, WorldView gọi khi số lần ra đòn đổi): hiệu ứng ra
+        /// chiêu, bám người của chiêu JX2 phát ở chỗ người đó và đi theo người đó, như CastEvent của người chơi
+        /// </summary>
+        public static void ActorCast(Game g, Actor a, string skill)
+        {
+            if (!On || g == null || a == null || skill == null) return;
+            var l = Of(skill); if (l == null || Held(skill)) return;
+            var v = I; v.game = g;
+            float cast = (float)Math.Max(0.1, a.CastDur);
+            bool burst = false;
+            foreach (var en in l) if (en.Role == "burst") { burst = true; v.actorQ.Add((v.clock + Mathf.Min(en.Delay, cast * 0.8f), en, a.Id)); }
+            if (!burst) foreach (var en in l) if (en.Role == "persist") { v.actorQ.Add((v.clock, en, a.Id)); break; }
+        }
+
+        /// <summary>Người tung id trên map (đấu thủ, quái, bot giang hồ) để hiệu ứng đi theo; null khi đã mất</summary>
+        static Actor ActorOf(Game g, double id)
+        {
+            if (id == g.Player.Id) return g.Player;
+            foreach (var m in g.Mobs) if (m.Id == id) return m;
+            return null;
+        }
         /// <summary>
         /// Hệ số cỡ mọi hiệu ứng JX2 so với cỡ gốc, và hệ số dày thêm của hiệu ứng đạn bay (chủ dự án 22/12/2026). Vùng trúng của đạn
         /// nhân theo Skills.PROJ_HIT_K, đổi cỡ hình thì xem lại hệ số đó.
@@ -241,6 +266,8 @@ namespace LacKiem.Runtime
         {
             public Jx2Fx Fx; public Transform Root; public Part[] Parts; public float T; public bool Loop; public float Life;
             public bool FollowPlayer; public double X, Y; public float Yaw, Up;
+            /// <summary>Đi theo người tung này (khác người chơi); 0 là không</summary>
+            public double FollowId;
             /// <summary>Đạn đang bám (Id), 0 là không</summary>
             public double Proj; public Vector2 Sim; public bool Seen;
             /// <summary>Hiệu ứng đạn bay (vai "fly"): nằm theo hướng bay; Thick: đạn của chiêu bắn (tên, ám khí) thì dày thêm THICK lần</summary>
@@ -292,7 +319,7 @@ namespace LacKiem.Runtime
                 lv.Root.SetParent(transform, false);
                 lv.Parts = BuildParts(fx, lv.Root, matAdd, matAlpha);
             }
-            lv.T = 0; lv.Loop = loop; lv.Life = life; lv.X = x; lv.Y = y; lv.Yaw = yaw; lv.FollowPlayer = follow; lv.Up = 0;
+            lv.T = 0; lv.Loop = loop; lv.Life = life; lv.X = x; lv.Y = y; lv.Yaw = yaw; lv.FollowPlayer = follow; lv.Up = 0; lv.FollowId = 0;
             lv.Proj = proj != null ? proj.Id : 0; lv.Seen = true; lv.Fly = proj != null; lv.Zone = 0;
             // Đầu sói của xung kích (lưới 3D) không phải mũi tên: chỉ to gấp đôi như mọi hiệu ứng, không dày thêm
             lv.Thick = proj != null && proj.Skill?.Kind == "bolt";
@@ -339,7 +366,7 @@ namespace LacKiem.Runtime
         void ClearAll()
         {
             for (int i = lives.Count - 1; i >= 0; i--) Kill(i);
-            queue.Clear(); rain.Clear(); hero = null; zoneNext.Clear();
+            queue.Clear(); actorQ.Clear(); rain.Clear(); hero = null; zoneNext.Clear();
         }
 
         void OnDestroy()
@@ -367,6 +394,18 @@ namespace LacKiem.Runtime
                 if (fx == null) continue;
                 bool persist = en.Role == "persist";
                 Spawn(fx, pl.X, pl.Y, Iso.Yaw(pl.Dir), persist, persist ? Mathf.Clamp(fx.Duration * 0.002f, 1.5f, 3f) : 0, null, true);
+            }
+
+            // Hiệu ứng ra chiêu của đấu thủ tới giờ phát: ở chỗ người tung, đi theo người đó
+            for (int i = actorQ.Count - 1; i >= 0; i--)
+            {
+                if (actorQ[i].At > clock) continue;
+                var (_, en, id) = actorQ[i]; actorQ.RemoveAt(i);
+                var who = ActorOf(g, id); var fx = Get(en);
+                if (fx == null || who == null) continue;
+                bool persist = en.Role == "persist";
+                var nl = Spawn(fx, who.X, who.Y, Iso.Yaw(who.Dir), persist, persist ? Mathf.Clamp(fx.Duration * 0.002f, 1.5f, 3f) : 0, null);
+                if (nl != null) nl.FollowId = id;
             }
 
             // Kiếm giáng (RAIN) tới giờ rơi
@@ -427,7 +466,9 @@ namespace LacKiem.Runtime
             {
                 foreach (var z in g.Zones)
                 {
-                    if (!z.Friendly || z.Trap || z.Skill == null || z.T < 0 || !LacKiem.Data.SkillsJx2.IsJx(z.Skill.Branch)) continue;
+                    // Vùng của đấu thủ lôi đài (Friendly = false) cũng phát hiệu ứng gốc như vùng của người chơi
+                    bool duelZone = g.Duel != null && z.Owner == g.Duel.MobId;
+                    if ((!z.Friendly && !duelZone) || z.Trap || z.Skill == null || z.T < 0 || !LacKiem.Data.SkillsJx2.IsJx(z.Skill.Branch)) continue;
                     if ((z.Skill.Sit || z.Skill.Dance) && z.Owner == pl.Id) { Keep(z, pl); continue; }
                     if (zoneNext.TryGetValue(z.Id, out var nt) && nt > clock) continue;
                     zoneNext[z.Id] = clock + Mathf.Max(0.5f, (float)z.Every);
@@ -454,6 +495,7 @@ namespace LacKiem.Runtime
                 bool done = lv.Proj != 0 || lv.Zone != 0 ? !lv.Seen : lv.Loop ? lv.T >= lv.Life * 1000 : lv.T >= lv.Fx.Duration;
                 if (done) { Kill(i); continue; }
                 if (lv.FollowPlayer) { lv.X = pl.X; lv.Y = pl.Y; }
+                else if (lv.FollowId != 0) { var who = ActorOf(g, lv.FollowId); if (who != null) { lv.X = who.X; lv.Y = who.Y; } }
                 Pose(lv);
             }
         }

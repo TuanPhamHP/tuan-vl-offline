@@ -48,6 +48,9 @@ namespace LacKiem.Sim
         {
             var p = Player; bool clear = ClearLine(a.X, a.Y, p.X, p.Y, 0.05), rooted = HasRoot(a), flee = s.Run > GiangHo.PK_FLEE_V;
             bool held = p.Buffs.Exists(b => !b.Good && Ctrl(b));
+            // Bot giang hồ (có hồ sơ) nối combo như đấu thủ lôi đài (Game.Duel.Brain.cs): khống chế sắp tan thì nối khống chế, còn lâu thì dồn
+            // chiêu sát thương kịp trúng; boss sư môn (không hồ sơ) giữ cách chọn cũ
+            bool pro = s.G != null; double heldLeft = pro ? HeldLeft(p) : 0;
             var basic = PcBasic(s); double top = 0, far = basic != null ? PvpReach(basic) : 0;
             foreach (var sk in s.Kit)
             {
@@ -70,7 +73,9 @@ namespace LacKiem.Sim
                 if (dash && dmg <= 0 && !ctrl && !gap) continue;
                 double sc = 0.5 + 0.5 * (top > 0 ? dmg / top : 0);
                 sc += dist <= reach && clear ? 0.6 : -0.4 + 0.03 * Math.Min(10, reach);
-                if (ctrl) sc += flee ? 1 : held ? -0.2 : 0.4;
+                double hitAt = pro ? CastDur(a, sk) * (sk.Impact ?? 0.45) : 0;
+                if (ctrl) sc += flee ? 1 : held ? (pro && heldLeft < hitAt + 0.15 ? 0.3 : -0.2) : 0.4;
+                if (pro && !Ctrl(sk.Debuff) && sk.Coef > 0 && heldLeft > hitAt + 0.05) sc += sk.Cd >= 20 ? 0.5 : 0.3;
                 if (ctrl && ranged && dist < Arena.KITE_NEAR + 1) sc += 0.4;
                 if (sk.Pull && dist > 1.8) sc += flee ? 1.2 : 0.5;
                 if (dash && gap) sc += flee ? 1.3 : 0.8;
@@ -104,8 +109,10 @@ namespace LacKiem.Sim
             }
             var basic = PcBasic(s);
             if (PcDodge(a, s, basic != null && basic.Range > 3, dist, dt)) return;
-            // Đã thấy chiêu sắp trúng và định né thì không ra đòn mới (ra đòn là kẹt trong động tác tới khi dứt)
-            if (s.Think > 0 || (s.Threat != null && !s.Stay)) { PcPress(a, s, basic, dist, dt); return; }
+            // Đã thấy chiêu sắp trúng và định né thì không ra đòn mới (ra đòn là kẹt trong động tác tới khi dứt); người chơi ra đòn liên tục
+            // thì bot giang hồ chỉ chờ tối đa 0,5 giây rồi đánh tiếp, không đứng im cả trận (26/12/2026, cùng lỗi với đấu thủ lôi đài)
+            bool wait = s.Threat != null && !s.Stay; s.ThreatT = wait ? s.ThreatT + dt : 0;
+            if (s.Think > 0 || (wait && (s.G == null || s.ThreatT < 0.5))) { PcPress(a, s, basic, dist, dt); return; }
             var sk = PcPickVs(a, s, dist); if (sk == null) { PcPress(a, s, basic, dist, dt); return; }
             bool nova = sk.Kind == "nova"; bool self = Skills.SelfCast(sk) && !nova;
             if (!self && (dist > PvpReach(sk) || !ClearLine(a.X, a.Y, p.X, p.Y, 0.05))) { PcChase(a, s, p, Math.Max(1, (nova ? sk.Radius * 0.8 : sk.Range) * 0.85), dt); return; }

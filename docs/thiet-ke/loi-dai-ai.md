@@ -107,7 +107,17 @@ Câu ở `Core/Data/ArenaTalk.cs`, giọng bỗ bã như người chơi ảo gia
 
 ## 5. [Đ] Điểm tự quyết
 
-Điền ở mục 8 sau khi làm xong.
+1. **[Đ] Nhánh đấu thủ** gieo ngẫu nhiên trong các nhánh của phái (`ArenaAi.Branches`), trừ Thiếu Lâm Võ Tông: đấu thủ chưa có bộ não tụ khí Thất Bảo nên đánh Võ Tông thiếu ô khí, không giống người chơi. Thiếu Lâm lên đài là Tục Gia hay Thiền Tăng. Danh sách phái lên đài vẫn là năm phái có tên đấu thủ trong `ArenaText.FIGHTERS` (tên do agent thiết kế viết); năm phái mới chưa có tên đấu thủ nên chưa lên đài.
+2. **[Đ] Giới tính đấu thủ** theo tên (`ArenaAi.Female`): Nga Mi đều là nữ; Ngũ Độc có Hà Xà Xà, Phượng Bếp, Hạt Tử Nương là nữ; còn lại nam.
+3. **[Đ] Đồ để vẽ** theo hạng: phẩm chất 1, 2, 3 và cường hóa +0, +3, +6; ngoại trang (một bộ nón, áo, quần cùng nhóm của tủ áo) với xác suất 15%, 55%, 90%; hạng cao nhất có 60% đeo thêm một trang sức. Chỉ để vẽ, chỉ số vẫn là bản sao người chơi. Chưa có thú cưỡi vì năm phái lên đài không có nhánh cưỡi ngựa.
+4. **[Đ] Nội lực thật** cho đấu thủ (bản sao `MpMax`, hồi như người chơi, uống bình nội lực cùng bậc người chơi mang, không giới hạn số bình như người chơi). Trước đây đấu thủ không tốn nội lực.
+5. **[Đ] Bình sinh lực** hồi ngay phần Now và hồi dần phần Hot như `UsePot` của người chơi (trước đây đấu thủ hồi cả hai phần ngay lập tức).
+6. **[Đ] Thể lực khinh công** của đấu thủ: quỹ 100, mỗi cú 5, hồi 1/6 mỗi giây như người chơi ở chế độ PK (`Jx2Combat.QG_STAMINA`, `STAMINA_REGEN_FIGHT`). Đấu thủ đánh xa dùng khinh công để thoát khi bị áp sát dưới 2,5 ô hay khi máu thấp mà bình đang hồi; cận chiến dùng để áp sát khi người chơi cách quá 4,5 ô hay đang chạy, đáp cách 1,5 ô, không đáp vào vùng chiêu của người chơi.
+7. **[Đ] Đòn thường nối nhau** như người giữ phím (nghỉ `BasicGap` 0,3, 0,15, 0,05 giây theo hạng), chỉ chiêu có hồi chiêu mới phải nghĩ `Think`. Trước đây đấu thủ nghỉ 1,4 giây sau cả đòn thường.
+8. **[Đ] Hồi chiêu người chơi** chỉ biết qua quan sát (mục 2.5); hạng Luyện Tay Chân không theo dõi (`Read` = false).
+9. **[Đ] Trash talk** hiện ở kênh Lân cận và bong bóng; trong trận HUD vẫn ẩn nhật ký như thiết kế `giao-dien/loi-dai.md` mục 6, nên trong trận người chơi thấy bong bóng, câu vẫn nằm trong lịch sử kênh. Kiểu gõ theo đấu thủ (một phần ba viết tắt như game thủ, còn lại đủ dấu).
+10. **[Đ] Hiệu ứng**: đòn của đấu thủ, bot PK giang hồ, boss sư môn, boss thế giới (mọi chỗ gọi `FoeResolve`, trừ chiến trường đông người) mang id chiêu nên có hiệu ứng trúng gốc JX2; hiệu ứng ra chiêu, bám người, vùng gốc JX2 hiện cho đấu thủ lôi đài. Vòng báo vùng dựng bằng code của vùng đấu thủ vẫn giữ để người chơi thấy chỗ nguy.
+11. **[Đ] Bot PK giang hồ** dùng chung phần nối combo: chiêu sát thương được cộng điểm khi người chơi còn dính khống chế đủ lâu, khống chế sắp tan thì nối khống chế, và nghĩ ngắn khi người chơi đang dính khống chế. Boss sư môn (không có hồ sơ giang hồ) giữ cách chọn cũ.
 
 ## 6. Đo
 

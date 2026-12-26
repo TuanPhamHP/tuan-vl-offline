@@ -1,7 +1,8 @@
-// Lôi đài tỉ thí: đấu 1 chọi 1 với một đấu thủ máy (Core/Data/Arena.cs). Bản đầu: đấu ngay tại chỗ trong thành, đấu thủ là một quái
-// hình người mang chỉ số của người chơi nhân hệ số mức; sân đấu riêng và đấu thủ dùng chiêu của phái làm ở đợt sau.
+// Lôi đài tỉ thí: đấu 1 chọi 1 với một đấu thủ máy (Core/Data/Arena.cs) trên sân riêng. Trong sim đấu thủ là một quái mang chỉ số của
+// người chơi nhân hệ số mức; hình là người chơi (DuelState.Char, Hero3D), bộ não PK ở Game.Duel.Brain.cs (docs/thiet-ke/loi-dai-ai.md).
 using System;
 using System.Collections.Generic;
+using LacKiem.Bot;
 using LacKiem.Core;
 using LacKiem.Data;
 
@@ -18,16 +19,22 @@ namespace LacKiem.Sim
         public string Sect, Name, Nick;
         /// <summary>Bộ chiêu của đấu thủ (đúng cấp chiêu), hồi chiêu từng chiêu, chiêu đang niệm và chỗ nhắm lúc bắt đầu niệm</summary>
         public List<SkillDef> Kit; public JsMap<double> Cds; public SkillDef Pend; public double PendX, PendY;
-        /// <summary>Hồi lùi giữ tầm, đang lùi</summary>
-        public double KiteCd; public bool Kiting;
         /// <summary>null | "win" | "ko" (hết máu) | "time" (hết giờ) | "quit" (bỏ cuộc) | "left" (rời chỗ đấu)</summary>
         public string Over;
         /// <summary>Số bình sinh lực mỗi bên đã uống trong trận (tối đa Arena.POTS); bậc bình và hồi bình của đấu thủ (−1 là không có)</summary>
         public int Pots, FoePots; public int FoePotT = -1; public double FoePotCd;
-        /// <summary>Giây đấu thủ còn ngập ngừng trước khi ra chiêu kế (Arena.FOE_THINK sau mỗi chiêu)</summary>
-        public double Think;
-        /// <summary>Hồi né chiêu</summary>
-        public double DodgeCd;
+        /// <summary>Nhánh của đấu thủ; nhân vật để vẽ như người chơi (phái, nhánh, giới tính, đồ, ngoại trang) bằng Hero3D</summary>
+        public string Branch; public Char Char;
+        /// <summary>Số lần ra đòn và chiêu vừa ra (renderer so số lần để phát động tác như bot giang hồ)</summary>
+        public int CastN; public string CastId;
+        /// <summary>Cú khinh công đang bay (null là không nhảy), giây giãn cách còn lại, thể lực khinh công (ArenaAi.STAMINA)</summary>
+        public Game.LeapRun Leap; public double LeapCd, Stamina;
+        /// <summary>Bậc bình nội lực (−1 là không có) và hồi bình nội lực của đấu thủ</summary>
+        public int FoeMpT = -1; public double FoeMpCd;
+        /// <summary>Câu vừa nói (bong bóng trên đầu), giây còn hiện; mọi câu đã nói trong trận</summary>
+        public string Bubble; public double BubbleT; public List<DuelTalk> Talks = new List<DuelTalk>();
+        /// <summary>Đếm cho đo đạc: số lần khinh công, số lần bắt đầu né</summary>
+        public int Leaps, Dodges;
     }
 
     /// <summary>Kết quả trận vừa xong, để giao diện hiện bảng kết quả</summary>
@@ -95,12 +102,14 @@ namespace LacKiem.Sim
 
         /// <summary>
         /// Thách đấu mức tier (0..2): lên đài, hai bên đầy máu, đồng hồ Arena.TIME giây. foeSect để thử: ép phái của đấu thủ (một
-        /// trong Arena.SECTS, kể cả phái chưa làm lại bộ chiêu); bỏ trống thì gieo trong các phái đã làm lại bộ chiêu.
+        /// trong Arena.SECTS, kể cả phái chưa làm lại bộ chiêu); bỏ trống thì gieo trong các phái đã làm lại bộ chiêu. foeBranch để thử: ép
+        /// nhánh của đấu thủ; bỏ trống thì gieo trong ArenaAi.Branches của phái.
         /// </summary>
-        public bool StartDuel(int tier, string foeSect = null)
+        public bool StartDuel(int tier, string foeSect = null, string foeBranch = null)
         {
             if (tier < 0 || tier >= Arena.TIERS.Length || DuelWhy() != null) return false;
             if (foeSect != null && Array.IndexOf(Arena.SECTS, foeSect) < 0) return false;
+            if (foeBranch != null && (foeSect == null || Skills.Branch(foeSect, foeBranch) == null)) return false;
             var t = Arena.TIERS[tier];
             // Lên đài: nhớ chỗ cũ rồi sang map lôi đài; đã ở trên đài (Đấu tiếp) thì chỉ dọn sàn. Người chơi đứng nửa tây, đấu thủ nửa đông
             if (!InArena) { arenaFromMap = Map.Def.Id; arenaFromAt = new Pt(Player.X, Player.Y); Enter(Arena.MAP); }
@@ -116,13 +125,23 @@ namespace LacKiem.Sim
             Stop(); Refresh(); p.Hp = p.St.HpMax; p.Mp = p.St.MpMax;
             var m = MkMob(def, C.Lvl, at.X, at.Y, false);
             var who = ArenaText.FIGHTERS[sect]; var f = who[(int)Math.Min(who.Length - 1, Math.Floor(duelRng.Next() * who.Length))]; m.Name = f.Name;
+            var brs = ArenaAi.Branches(sect); string branch = foeBranch ?? (brs.Count > 0 ? brs[(int)Math.Min(brs.Count - 1, Math.Floor(duelRng.Next() * brs.Count))] : "");
             // Chỉ số: bản sao đúng mọi chỉ số của người chơi (tốc đánh, chí mạng, kháng, giảm hồi chiêu…); công, thủ, máu, chính xác,
             // né nhân hệ số mức. Mức Kỳ Phùng Địch Thủ (hệ số 1) là đúng một bản sao của người chơi, không độn máu, không bớt công
             var st = CloneStats(p.St); double atk = Math.Max(st.Patk, st.Matk) * t.K;
             st.Patk = atk; st.Matk = atk; st.Pdef *= t.K; st.Mdef *= t.K; st.HpMax = Js.Round(st.HpMax * t.K); st.AccR *= t.K; st.DodgeR *= t.K;
-            st.MpMax = 0; st.Leech = 0; m.St = st;
-            m.Hp = st.HpMax; m.Home = new Pt(p.X, p.Y);
-            Duel = new DuelState { Tier = tier, MobId = m.Id, T = Arena.TIME, Wait = Arena.READY, Sect = sect, Name = f.Name, Nick = f.Nick };
+            // Phần CloneStats không chép mà trận người với người cần (26/12/2026, trước đây đấu thủ thiếu nên đánh nhẹ hơn hẳn bản sao): công vũ
+            // khí, hộ giáp, tốc ra chiêu, ngũ hành Văn Sức; tiềm năng cùng tổng điểm của người chơi chia lại theo nhánh của đấu thủ (Skills.AttrSplit)
+            var ps = p.St; st.WpnPMin = ps.WpnPMin * t.K; st.WpnPMax = ps.WpnPMax * t.K; st.PArmor = ps.PArmor * t.K; st.MArmor = ps.MArmor * t.K; st.Burst = ps.Burst;
+            st.EleAtk = ps.EleAtk; st.EleDef = ps.EleDef; st.Pot = ps.Pot; st.Pts = FoePts(ps, sect, branch, t.K);
+            // Nội lực thật như người chơi (bản sao MpMax, hồi nội lực, tiêu hao theo chiêu; trước 26/12/2026 đấu thủ không tốn nội lực)
+            st.Leech = 0; m.St = st;
+            m.Hp = st.HpMax; m.Mp = st.MpMax; m.Home = new Pt(p.X, p.Y);
+            Duel = new DuelState { Tier = tier, MobId = m.Id, T = Arena.TIME, Wait = Arena.READY, Sect = sect, Name = f.Name, Nick = f.Nick, Branch = branch };
+            Duel.Char = FoeChar(sect, branch, ArenaAi.Female(sect, f.Name), f.Name, C.Lvl, tier); m.Look = Chars.LookOf(Duel.Char);
+            // Nội lực: không thấp hơn nội lực của một người chơi nhánh đấu thủ cùng cấp (người chơi khác phái, nhất là Tân Thủ, có thể ít
+            // nội lực hơn hẳn giá chiêu của nhánh đấu thủ)
+            { var fs = Chars.CalcStats(Duel.Char); if (fs.MpMax > st.MpMax) { st.MpMax = fs.MpMax; m.Mp = st.MpMax; } st.MpRegen = Math.Max(st.MpRegen, fs.MpRegen); }
             LastDuel = null;
             // Khiên người chơi bật từ trước trận tính theo sát thương ngoài đài, bỏ đi cho công bằng; đấu thủ bật sẵn chiêu tăng sức
             // trong lúc đếm ngược như người chơi vẫn làm
@@ -130,7 +149,10 @@ namespace LacKiem.Sim
             Duel.Cds = new JsMap<double>();
             // Bậc bình sinh lực tốt nhất người chơi đang mang; không mang bình thì đấu thủ cũng không có
             var hpRow = C.Pots["hp"]; if (hpRow != null) for (int i = 0; i < hpRow.Count; i++) if (hpRow[i] > 0) Duel.FoePotT = i;
-            foreach (var bs in FoeSkills(m)) if (bs.Kind == "buff") { FoeResolve(m, bs, m.X, m.Y); if (Tr(bs.Cd)) Duel.Cds[bs.Id] = bs.Cd * (1 - m.St.Cdr); }
+            var mpRow = C.Pots["mp"]; if (mpRow != null) for (int i = 0; i < mpRow.Count; i++) if (mpRow[i] > 0) Duel.FoeMpT = i;
+            // Buff giữ lâu bật trong lúc đếm ngược như người chơi; hộ thân (khiên, giảm sát thương) để dành cho lúc nguy (Game.Duel.Brain.cs)
+            foreach (var bs in FoeSkills(m)) if (bs.Kind == "buff" && !DuelGuard(bs)) { FoeResolve(m, bs, m.X, m.Y); if (Tr(bs.Cd)) Duel.Cds[bs.Id] = bs.Cd * (1 - m.St.Cdr); }
+            DuelBrainNew(m);
             Log("Lên đài: " + m.Name + " (mức " + t.Name + "). Hạ đối thủ trong " + Js.Num(Arena.TIME) + " giây.", "quest");
             NdAdd(NangDong.LOI_DAI);
             Emit(new QuestEvent()); Rev++; return true;
@@ -142,6 +164,8 @@ namespace LacKiem.Sim
         void TickDuel(double dt)
         {
             var d = Duel; var mob = Mobs.Find(x => x.Id == d.MobId);
+            // Việc không tốn lượt của đấu thủ (hồi chiêu, bình, khinh công đang bay, quan sát, câu nói), chạy cả lúc nó bị choáng
+            if (d.Over == null && mob != null && mob.Hp > 0) FoeAlways(mob, dt);
             if (d.Over == null && d.Wait > 0)
             {
                 // Đếm ngược: đồng hồ trận chưa chạy, đấu thủ đứng yên (TickMob bỏ qua), đòn đánh vào đấu thủ không tính (ApplyDamage)
@@ -163,7 +187,7 @@ namespace LacKiem.Sim
             if (d.Over != null) EndDuel(mob);
         }
 
-        /* ---------------- Bộ não của đấu thủ: đánh như người chơi ---------------- */
+        /* ---------------- Bộ chiêu và hình của đấu thủ (bộ não ở Game.Duel.Brain.cs) ---------------- */
 
         /// <summary>Cấp chiêu của đấu thủ ở cấp nhân vật lvl: cao nhất mà cấp đó luyện được (như người chơi luyện đều tay)</summary>
         static double FoeSkillLv(SkillDef s, double lvl)
@@ -172,148 +196,87 @@ namespace LacKiem.Sim
             return k;
         }
 
-        /// <summary>Bộ chiêu của đấu thủ: chiêu chủ động của nhánh đầu của phái mà cấp của nó đã mở, lấy số liệu đúng cấp chiêu</summary>
+        /// <summary>
+        /// Bộ chiêu của đấu thủ: chiêu chủ động của nhánh (DuelState.Branch) mà cấp của nó đã mở, lấy số liệu đúng cấp chiêu. Bỏ bị động, gọi
+        /// thú, vận tụ khí, trận bật tắt, tường kiếm, bẫy (chưa có bản đánh người chơi); vũ đạo, cầm khúc như bot giang hồ: không ngồi giữ
+        /// người, tối đa 8 nhịp
+        /// </summary>
         List<SkillDef> FoeSkills(Actor m)
         {
             var d = Duel; if (d.Kit != null) return d.Kit;
-            var bs = Skills.BranchesOf(d.Sect); string branch = bs.Count > 0 ? bs[0].Id : null; var kit = new List<SkillDef>();
+            duelLv.Clear(); string branch = d.Branch; if (string.IsNullOrEmpty(branch)) { var bs = Skills.BranchesOf(d.Sect); branch = bs.Count > 0 ? bs[0].Id : null; }
+            var kit = new List<SkillDef>();
             foreach (var s in Skills.Of(d.Sect, branch))
             {
                 // Cùng nhánh với người chơi: người chơi có chiêu nào thì đấu thủ có chiêu đó, kể cả chiêu chưa tới cấp mở (nhân vật thử
                 // nhanh có đủ mọi chiêu), để hai bên đúng là bản sao của nhau
                 bool mine = C.Sect == d.Sect && C.Branch == branch && C.Skills[s.Id] > 0;
                 if (s.Kind == "passive" || s.Kind == "summon" || (s.Unlock > m.Lvl && !mine)) continue;
-                // Vận tụ khí và trận bật tắt là cơ chế riêng của người chơi; đấu thủ Võ Tông chưa có bộ não tụ khí (làm ở đợt sau)
-                if (s.Gather || s.Toggle) continue;
-                // Tường kiếm chỉ đẩy và đánh quái (WallTry), chưa có bản đánh người chơi
-                if (s.Wall.HasValue) continue;
+                if (s.Gather || s.Toggle || s.Wall.HasValue || s.Trap) continue;
                 // Cùng nhánh với người chơi thì chiêu không thấp hơn cấp người chơi đã luyện, để hai bên thật sự ngang nhau
                 double lv = FoeSkillLv(s, m.Lvl); if (C.Sect == d.Sect && C.Branch == branch) lv = Math.Max(lv, C.Skills[s.Id]);
-                kit.Add(Skills.At(s, lv));
+                var sd = Skills.At(s, lv); duelLv[s.Id] = lv;
+                if (sd.Dance) { sd = sd.CloneDef(); sd.Dance = false; if (Tr(sd.Ticks)) sd.Ticks = Math.Min(sd.Ticks.Value, 8); }
+                kit.Add(sd);
             }
             return d.Kit = kit;
         }
 
-        /// <summary>
-        /// Chọn chiêu như một người chơi xoay chiêu: bật khiên trước khi vào trận và khi khiên hết; chiêu có hồi chiêu dài (mạnh) dùng
-        /// ngay khi hồi xong; không có gì thì đòn thường. Chiêu lướt chỉ dùng khi còn xa. Trả null khi chưa có chiêu nào dùng được.
-        /// </summary>
-        SkillDef FoePick(Actor m, double dist)
+        /// <summary>Tiềm năng của đấu thủ: tổng điểm tiềm năng của người chơi (nhân hệ số mức) chia theo nhánh của đấu thủ như người chơi nhánh đó cộng điểm</summary>
+        static double[] FoePts(Stats ps, string sect, string branch, double k)
         {
-            var d = Duel; var p = Player; SkillDef best = null, basic = null; double bestScore = -1;
-            bool ranged = m.Def.Range > 3;
-            // Người chơi đang bị khống chế (choáng, trói, chậm): lúc dồn chiêu lớn
-            bool held = p.Buffs.Exists(b => !b.Good && (b.Stun == true || b.Root == true || Tr(b.Slow)));
-            foreach (var s in FoeSkills(m))
+            if (ps.Pts == null) return null;
+            double total = 0; foreach (var v in ps.Pts) total += v;
+            var r = new double[ps.Pts.Length];
+            foreach (var kv in Skills.AttrSplit(null, sect, branch, total)) { int i = Array.IndexOf(Attrs.ATTR_IDS, kv.Key); if (i >= 0 && i < r.Length) r[i] = kv.Value * k; }
+            return r;
+        }
+
+        /// <summary>
+        /// Nhân vật để vẽ đấu thủ như người chơi (chủ dự án 26/12/2026: "hình ảnh không giống người chơi gì cả"): phái, nhánh, giới tính, đồ JX2
+        /// theo cấp, loại vũ khí của nhánh, phẩm chất và cường hóa theo hạng; hạng trên có ngoại trang, hạng cao nhất thêm trang sức. Chỉ để
+        /// vẽ: chỉ số trận vẫn là bản sao của người chơi. RNG riêng theo tên và hạng nên cùng đấu thủ thì cùng hình
+        /// </summary>
+        Char FoeChar(string sect, string branch, bool female, string name, double lvl, int tier)
+        {
+            string gender = female ? "nu" : "nam";
+            var c = Chars.NewChar(name, new NewLook { Gender = gender }, BotConfig.DefaultBot(), C.Epoch);
+            c.Sect = sect; c.Branch = branch; c.Lvl = lvl;
+            // Tiềm năng như người chơi nhánh đó cộng điểm (để tính nội lực của một người chơi nhánh này, Chars.CalcStats)
+            c.Attr = Chars.EmptyAttr(); foreach (var kv in Skills.AttrSplit(null, sect, branch, Chars.TotalPotential(lvl, 0))) c.Attr[kv.Key] = kv.Value;
+            var sk = new JsMap<double>(); foreach (var s in Skills.Of(sect, branch)) if (s.Unlock <= lvl) sk[s.Id] = FoeSkillLv(s, lvl); c.Skills = sk;
+            var rng = new Rng(GiangHo.Mix(GiangHo.Hash(name), (uint)(lvl * 7 + tier)));
+            var wts = Chars.WeaponTypesOf(c); double q = Math.Min(3, 1 + tier), plus = tier * 3;
+            foreach (var sl in Items.SLOTS)
             {
-                if (!Tr(s.Cd)) { if (basic == null) basic = s; continue; }
-                if (d.Cds[s.Id] > 0) continue;
-                if (s.Kind == "buff") { if (!m.Buffs.Exists(b => b.Id == s.Id)) return s; continue; }
-                if (s.Kind == "heal") { if (m.Hp < m.St.HpMax * 0.6) return s; continue; }
-                // Lướt: phái cận chiến lao vào ngay khi người chơi giãn ra; phái đánh xa chỉ lướt khi người chơi ở ngoài tầm mọi chiêu
-                if (s.Kind == "dash") { if (dist > (ranged ? m.Def.Range + 4 : Arena.RUSH_FROM)) return s; continue; }
-                if (s.Kind == "nova" && dist > s.Radius + 0.5) continue;
-                // Điểm chọn chiêu, như một người xoay chiêu có tính toán: phủ hiệu ứng xấu trước, khống chế rồi mới dồn chiêu lớn
-                double score = s.Cd; var db = s.Debuff;
-                if (db != null && !p.Buffs.Exists(b => b.Id == s.Id))
+                var it = Items.MakeItem(rng, c.NextId++, sect, lvl, q, sl, null, sl == "weapon" && wts.Count > 0 ? wts[0] : null);
+                Items.ApplyJx2(it, gender, branch, true); it.Plus = plus; c.Equip[sl] = it;
+            }
+            // Ngoại trang (một bộ nón, áo, quần cùng nhóm) và trang sức: theo hạng, chỉ khi bảng món JX2 đã nạp
+            int body = female ? 3 : 1;
+            if (rng.Next() < (tier == 0 ? 0.15 : tier == 1 ? 0.55 : 0.9))
+            {
+                var groups = new List<string>(); foreach (var x in ThoiTrang.COATS) if (x.Body == body && !groups.Contains(x.Group)) groups.Add(x.Group);
+                if (groups.Count > 0)
                 {
-                    bool ctrl = db.Stun == true || db.Root == true || Tr(db.Slow);
-                    score += ctrl ? (held ? 20 : 100) : 60;
-                    // Phái đánh xa bị áp sát: ưu tiên chiêu khống chế để cắt đuôi rồi mới lùi
-                    if (ctrl && ranged && dist < Arena.KITE_NEAR + 1) score += 50;
+                    string grp = groups[(int)Math.Min(groups.Count - 1, Math.Floor(rng.Next() * groups.Count))];
+                    foreach (var x in ThoiTrang.COATS)
+                    {
+                        if (x.Body != body || x.Group != grp) continue; var tp = Jx2Items.Get(x.T); if (tp == null || !ThoiTrang.IsSlot(tp.Slot)) continue;
+                        c.Equip[tp.Slot] = ThoiTrang.Preview(tp);
+                    }
                 }
-                // Chiêu lớn (hồi từ 20 giây): để dành tới lúc người chơi đang bị khống chế
-                if (s.Cd >= 20) score += held ? 80 : 0;
-                if (score > bestScore) { bestScore = score; best = s; }
             }
-            return best ?? basic;
-        }
-
-        /// <summary>
-        /// Né chiêu: tìm hướng thoát khỏi vùng chiêu của người chơi đang phủ lên đấu thủ (vùng đứng yên, không phải kiếm bám theo hay
-        /// tường), hoặc khỏi tầm chiêu quanh thân người chơi đang niệm. Có chỗ thoát thì đặt đường chạy và trả true.
-        /// </summary>
-        bool FoeDodge(Actor m)
-        {
-            var d = Duel; var p = Player; double need = 0, ux = 0, uy = 0;
-            void consider(double cx, double cy, double r)
+            if (tier >= 2 && rng.Next() < 0.6)
             {
-                double dd = Dist(m.X, m.Y, cx, cy); if (dd >= r + 0.3) return;
-                double go = r + 1 - dd; if (go <= need) return;
-                need = go;
-                if (dd > 0.05) { ux = (m.X - cx) / dd; uy = (m.Y - cy) / dd; } else { double a = Rng.Range(0, 2 * Math.PI); ux = JsMath.Cos(a); uy = JsMath.Sin(a); }
+                var orns = new List<CoatDef>(); foreach (var x in TrangSuc.ORNS) if (x.Body == body) orns.Add(x);
+                if (orns.Count > 0)
+                {
+                    var o = orns[(int)Math.Min(orns.Count - 1, Math.Floor(rng.Next() * orns.Count))]; var tp = Jx2Items.Get(o.T);
+                    if (tp != null && TrangSuc.IsSlot(tp.Slot)) c.Equip[tp.Slot] = ThoiTrang.Preview(tp);
+                }
             }
-            foreach (var z in Zones)
-            {
-                if (z.Owner != p.Id || z.Follow.HasValue || z.Chase.HasValue || z.Skill?.Wall.HasValue == true || z.T >= z.Dur) continue;
-                consider(z.X, z.Y, z.R);
-            }
-            if (p.State == "cast" && pend != null && !pend.Fired && pend.Sd.Kind == "nova") consider(p.X, p.Y, pend.Sd.Radius);
-            if (need <= 0) return false;
-            d.DodgeCd = Arena.DODGE_CD;
-            if (need > Arena.DODGE_MAX || !Rng.Chance(Arena.DODGE_P)) return false;
-            // Thử hướng thẳng ra, rồi lệch hai bên, lấy hướng đầu tiên có chỗ trống và đường thông
-            foreach (double turn in new[] { 0.0, 0.6, -0.6, 1.2, -1.2 })
-            {
-                double c = JsMath.Cos(turn), s = JsMath.Sin(turn), vx = ux * c - uy * s, vy = ux * s + uy * c;
-                var to = PathFind.NearestFree(Map, new Pt(m.X + vx * (need + 0.4), m.Y + vy * (need + 0.4)));
-                if (to == null || !ClearLine(m.X, m.Y, to.X, to.Y)) continue;
-                m.Path = new List<Pt> { to }; d.Kiting = true; m.State = "move"; return true;
-            }
-            return false;
-        }
-
-        void FoeTick(Actor m, double dt)
-        {
-            var d = Duel; var p = Player; if (d.Wait > 0 || d.Over != null) return;
-            if (d.Cds == null) d.Cds = new JsMap<double>();
-            CdTick(d.Cds, CastHold(m), dt);
-            d.KiteCd -= dt; d.FoePotCd -= dt;
-            // Uống bình sinh lực như người chơi: cùng bậc bình người chơi mang, cùng số bình tối đa, cùng thời gian hồi bình
-            if (d.FoePotT >= 0 && d.FoePots < Arena.POTS && d.FoePotCd <= 0 && m.Hp < m.St.HpMax * Arena.POT_AT)
-            {
-                var pd = Economy.POTS["hp"][d.FoePotT]; var a = Economy.PotAmount(pd, m.St.HpMax); double heal = Math.Min(m.St.HpMax - m.Hp, a.Now + a.Hot);
-                m.Hp += heal; d.FoePots++; d.FoePotCd = pd.Cd; Emit(new HealEvent { X = m.X, Y = m.Y, V = Js.Round(heal) });
-                Log(d.Name + " uống " + pd.Name + ".", "bad");
-            }
-            double dist = Dist(m.X, m.Y, p.X, p.Y);
-            if (m.State == "cast")
-            {
-                var q = d.Pend;
-                if (q != null && m.StateT >= m.CastDur * (q.Impact ?? 0.45)) { d.Pend = null; FoeResolve(m, q, d.PendX, d.PendY); }
-                if (m.StateT < m.CastDur) return; m.State = "idle"; m.StateT = 0; d.Think = Arena.FOE_THINK;
-            }
-            // Đang lùi giữ tầm hoặc đang chạy né: đi cho hết đoạn (kể cả lúc đang ngập ngừng giữa hai chiêu)
-            d.DodgeCd -= dt; if (d.Think > 0) d.Think -= dt;
-            if (m.Path.Count > 0 && d.Kiting) { Follow(m, dt); if (m.Path.Count == 0) d.Kiting = false; else return; }
-            // Né chiêu trước khi nghĩ tới chuyện đánh
-            if (d.DodgeCd <= 0 && FoeDodge(m)) return;
-            // Ngập ngừng một nhịp giữa hai chiêu như người bấm tay, không nối chiêu khít từng nhịp như máy
-            if (d.Think > 0) return;
-            var sk = FoePick(m, dist); if (sk == null) return;
-            bool ranged = m.Def.Range > 3;
-            // Phái đánh xa ngại bị áp sát: người chơi vào gần thì lùi giữ tầm; vừa khống chế được người chơi thì càng phải lùi ngay.
-            // Chiêu khống chế đang sẵn mà người chơi chưa dính thì tung trước rồi mới lùi (FoePick đã cộng điểm cho nó).
-            bool peel = sk.Debuff != null && (sk.Debuff.Stun == true || sk.Debuff.Root == true || Tr(sk.Debuff.Slow)) && !p.Buffs.Exists(b => b.Id == sk.Id);
-            if (ranged && dist < Arena.KITE_NEAR && d.KiteCd <= 0 && !peel)
-            {
-                // Bị áp sát: lùi ra xa theo hướng ngược người chơi, lệch một góc ngẫu nhiên, tới ô trống gần đó
-                double a = JsMath.Atan2(m.Y - p.Y, m.X - p.X) + Rng.Range(-0.7, 0.7);
-                var to = PathFind.NearestFree(Map, new Pt(m.X + JsMath.Cos(a) * Arena.KITE_STEP, m.Y + JsMath.Sin(a) * Arena.KITE_STEP));
-                d.KiteCd = Arena.KITE_CD;
-                if (to != null && ClearLine(m.X, m.Y, to.X, to.Y)) { m.Path = new List<Pt> { to }; d.Kiting = true; m.State = "move"; return; }
-            }
-            // Chiêu quanh thân có sát thương (nova) phải áp sát tới trong bán kính mới tung
-            bool nova = sk.Kind == "nova"; bool self = Skills.SelfCast(sk) && !nova; double reach = self ? 1e9 : nova ? sk.Radius * 0.8 : sk.Range + p.R * 0.6;
-            if (!self && (dist > reach || !ClearLine(m.X, m.Y, p.X, p.Y, 0.05))) { Chase(m, p.X, p.Y, Math.Max(1, (nova ? sk.Radius * 0.8 : sk.Range) * 0.85), dt); return; }
-            // Ra đòn: đặt hồi chiêu, vào trạng thái niệm; chiêu phát ở mốc Impact (hoặc 45% thời gian ra đòn) như người chơi
-            if (m.State == "move") { m.State = "idle"; }
-            m.Path = new List<Pt>(); m.Dir = JsMath.Atan2(p.Y - m.Y, p.X - m.X);
-            // Tốc đánh và giảm hồi chiêu tính như người chơi (chỉ số của đấu thủ chép từ người chơi)
-            if (Tr(sk.Cd)) d.Cds[sk.Id] = sk.Cd * (1 - m.St.Cdr);
-            m.State = "cast"; m.StateT = 0; m.CastDur = CastDur(m, sk); m.Tele = 0; m.CastId = sk.Id;
-            d.Pend = sk; d.PendX = p.X; d.PendY = p.Y;
-            if (Tr(sk.Cd)) Log(m.Name + " tung " + sk.Name + ".", "bad");
+            return c;
         }
 
         /// <summary>
@@ -333,7 +296,9 @@ namespace LacKiem.Sim
             var p = tgt ?? Player; double co = Skills.IsNew(sd) ? sd.Coef : Skills.SkillCoef(sd, FoeSkillLv(sd, m.Lvl));
             // Đòn nhiều nhịp của Võ Tông: đấu thủ dồn cả chuỗi nhịp vào một đòn, và chưa theo luật tụ khí, chuỗi liên chiêu (làm ở đợt sau)
             if (sd.Beats != null) { double k = 0; foreach (var b in sd.Beats) k += b.K; co *= k; }
-            void fx(double x, double y, double r) => Emit(new FxEvent { Fx = sd.Fx, X = x, Y = y, Dir = m.Dir, R = r, Color = sd.Color });
+            // Id chiêu đi kèm (hiệu ứng trúng gốc JX2 ở Jx2FxView) và người tung (Director không coi là chiêu người chơi); chiến trường đông
+            // người thì không kèm id để khỏi tràn hiệu ứng
+            void fx(double x, double y, double r) => Emit(new FxEvent { Fx = sd.Fx, X = x, Y = y, Dir = m.Dir, R = r, Color = sd.Color, Skill = Bf == null ? sd.Id : null, Src = m.Id });
             bool near(double x, double y, double r) => p.Hp > 0 && JsMath.Hypot(p.X - x, p.Y - y) < r + p.R;
             // Đánh người trong vùng: ngoài chiến trường chỉ người bị nhắm; ở chiến trường mọi người phe người chơi trong vùng
             void strike(double x, double y, double r, double k)
@@ -438,7 +403,10 @@ namespace LacKiem.Sim
 
         void EndDuel(Actor mob)
         {
-            var d = Duel; var c = C; var p = Player; var t = Arena.TIERS[d.Tier]; bool win = d.Over == "win"; Duel = null;
+            var d = Duel; var c = C; var p = Player; var t = Arena.TIERS[d.Tier]; bool win = d.Over == "win";
+            // Câu chốt trận của đấu thủ (người chơi thắng thì đấu thủ cay, thua thì đấu thủ khoe); bỏ cuộc cũng là đấu thủ thắng
+            if (mob != null && d.Over != "left") FoeSay(win ? "thua" : "thang", null, true);
+            Duel = null; duelBrain = null;
             if (mob != null) Mobs.Remove(mob);
             Projs = new List<Projectile>(); Zones = new List<Zone>();
             p.Buffs.RemoveAll(b => !b.Good); if (!Dead) { p.Hp = p.St.HpMax; p.Mp = p.St.MpMax; }

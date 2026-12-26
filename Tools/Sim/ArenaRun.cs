@@ -43,7 +43,8 @@ namespace LacKiem.Tools.SimRun
             public double Len, FirstFoeHit = -1, FirstMyHit = -1, FoeHpEnd, MyHpEnd;
             public int Casts, Basics, Combos, ComboFull, ComboLen, DodgeOk, DodgeFail, LeapIn, LeapOut, HitRun, Pots, PotsOk, Guards, GuardsOk, GuardsWaste;
             public int Idle, MissRange, MissOther, Talk;
-            public double InBand, Fought, MyCtrlT, FoeCtrlT;
+            public double InBand, Fought, MyCtrlT, FoeCtrlT, DmgFoe, DmgMe;
+            public Dictionary<string, double> DmgBy = new Dictionary<string, double>();
             public Dictionary<string, int> Openers = new Dictionary<string, int>(), Closers = new Dictionary<string, int>(), TalkBy = new Dictionary<string, int>();
             public List<string> Timeline;
         }
@@ -79,6 +80,12 @@ namespace LacKiem.Tools.SimRun
             Table(sb, "Theo hạng và nhánh đấu thủ", all.GroupBy(f => Arena.TIERS[f.Tier].Name + " / " + f.Foe));
             Table(sb, "Theo nhân vật người chơi (mọi hạng)", all.GroupBy(f => f.Me));
             Combos(sb, all);
+            if (Environment.GetEnvironmentVariable("LK_ARENA_DBG") == "1")
+            {
+                var d = new Dictionary<string, double>(); foreach (var f in all) foreach (var kv in f.DmgBy) d[kv.Key] = (d.TryGetValue(kv.Key, out var v) ? v : 0) + kv.Value;
+                sb.AppendLine("## Sát thương theo chiêu (gán theo chiêu vừa tung, gần đúng)");
+                foreach (var kv in d.Where(x => !x.Key.StartsWith("#")).OrderByDescending(x => x.Value).Take(30)) sb.AppendLine($"- {kv.Key}: {kv.Value:0} ({d["#" + kv.Key]:0} lần trúng, {kv.Value / d["#" + kv.Key]:0} mỗi lần)");
+            }
             Console.Write(sb.ToString());
             if (outDir != null)
             {
@@ -96,13 +103,13 @@ namespace LacKiem.Tools.SimRun
         static void Table(StringBuilder sb, string title, IEnumerable<IGrouping<string, Fight>> groups)
         {
             sb.AppendLine("## " + title);
-            sb.AppendLine("| Nhóm | Trận | Thắng | Dài TB (min–max) | Trúng đầu (đấu thủ/người) | Chiêu/phút | Combo/trận | Dài combo | Trúng trọn | Né vùng | Khinh công (vào/ra) | Đúng tầm | Hit&run | Bình (đúng lúc) | Hộ thân (đúng/phí) | Đứng yên >1s | Hụt tầm/khác | Bị khống chế (giây, ng/đt) | Câu nói |");
-            sb.AppendLine("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|");
+            sb.AppendLine("| Nhóm | Trận | Thắng | Dài TB (min–max) | Trúng đầu (đấu thủ/người) | Chiêu/phút | Combo/trận | Dài combo | Trúng trọn | Né vùng | Khinh công (vào/ra) | Đúng tầm | Hit&run | Bình (đúng lúc) | Hộ thân (đúng/phí) | Đứng yên >1s | Hụt tầm/khác | Bị khống chế (giây, ng/đt) | Câu nói | Sát thương/giây (đt/ng) |");
+            sb.AppendLine("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|");
             foreach (var g in groups.OrderBy(x => x.Key))
             {
                 var l = g.ToList(); int n = l.Count; double fought = l.Sum(f => f.Fought);
                 int combos = l.Sum(f => f.Combos), dOk = l.Sum(f => f.DodgeOk), dAll = dOk + l.Sum(f => f.DodgeFail);
-                sb.AppendLine($"| {g.Key} | {n} | {l.Count(f => f.Win)} | {N(Avg(l.Select(f => f.Len)), 0)} ({N(l.Min(f => f.Len), 0)}–{N(l.Max(f => f.Len), 0)}) | {N(Avg(l.Where(f => f.FirstFoeHit >= 0).Select(f => f.FirstFoeHit)))}/{N(Avg(l.Where(f => f.FirstMyHit >= 0).Select(f => f.FirstMyHit)))} | {N(l.Sum(f => f.Casts) / Math.Max(1, fought) * 60)} | {N(combos / (double)n, 2)} | {N(combos > 0 ? l.Sum(f => f.ComboLen) / (double)combos : double.NaN)} | {(combos > 0 ? N(100.0 * l.Sum(f => f.ComboFull) / combos, 0) + "%" : "-")} | {dOk}/{dAll} | {l.Sum(f => f.LeapIn)}/{l.Sum(f => f.LeapOut)} | {N(100 * l.Sum(f => f.InBand) / Math.Max(1e-9, fought), 0)}% | {l.Sum(f => f.HitRun)} | {l.Sum(f => f.Pots)} ({l.Sum(f => f.PotsOk)}) | {l.Sum(f => f.GuardsOk)}/{l.Sum(f => f.GuardsWaste)} trên {l.Sum(f => f.Guards)} | {l.Sum(f => f.Idle)} | {l.Sum(f => f.MissRange)}/{l.Sum(f => f.MissOther)} | {N(Avg(l.Select(f => f.MyCtrlT)))}/{N(Avg(l.Select(f => f.FoeCtrlT)))} | {l.Sum(f => f.Talk)} |");
+                sb.AppendLine($"| {g.Key} | {n} | {l.Count(f => f.Win)} | {N(Avg(l.Select(f => f.Len)), 0)} ({N(l.Min(f => f.Len), 0)}–{N(l.Max(f => f.Len), 0)}) | {N(Avg(l.Where(f => f.FirstFoeHit >= 0).Select(f => f.FirstFoeHit)))}/{N(Avg(l.Where(f => f.FirstMyHit >= 0).Select(f => f.FirstMyHit)))} | {N(l.Sum(f => f.Casts) / Math.Max(1, fought) * 60)} | {N(combos / (double)n, 2)} | {N(combos > 0 ? l.Sum(f => f.ComboLen) / (double)combos : double.NaN)} | {(combos > 0 ? N(100.0 * l.Sum(f => f.ComboFull) / combos, 0) + "%" : "-")} | {dOk}/{dAll} | {l.Sum(f => f.LeapIn)}/{l.Sum(f => f.LeapOut)} | {N(100 * l.Sum(f => f.InBand) / Math.Max(1e-9, fought), 0)}% | {l.Sum(f => f.HitRun)} | {l.Sum(f => f.Pots)} ({l.Sum(f => f.PotsOk)}) | {l.Sum(f => f.GuardsOk)}/{l.Sum(f => f.GuardsWaste)} trên {l.Sum(f => f.Guards)} | {l.Sum(f => f.Idle)} | {l.Sum(f => f.MissRange)}/{l.Sum(f => f.MissOther)} | {N(Avg(l.Select(f => f.MyCtrlT)))}/{N(Avg(l.Select(f => f.FoeCtrlT)))} | {l.Sum(f => f.Talk)} | {N(l.Sum(f => f.DmgFoe) / Math.Max(1e-9, fought), 0)}/{N(l.Sum(f => f.DmgMe) / Math.Max(1e-9, fought), 0)} |");
             }
             sb.AppendLine();
         }
@@ -130,14 +137,21 @@ namespace LacKiem.Tools.SimRun
         static Fight One(string mySect, string myBranch, string foeSect, int tier, int seed, bool timeline)
         {
             var c = Chars.SimChar("Đấu sĩ", BotConfig.DefaultBot(), "tho"); c.Lvl = 30; c.Fame = 300; c.Side = Points.SIDE_TONG;
+            if (int.TryParse(Environment.GetEnvironmentVariable("LK_ARENA_SEED"), out var fixSeed)) seed = fixSeed;
             var g = new Game(c, seed); g.Refresh();
-            if (!g.TestBoost(mySect, myBranch)) { Console.Error.WriteLine($"không đổi được sang {mySect}/{myBranch}"); return null; }
+            if (Environment.GetEnvironmentVariable("LK_ARENA_RAW") != "1" && !g.TestBoost(mySect, myBranch)) { Console.Error.WriteLine($"không đổi được sang {mySect}/{myBranch}"); return null; }
             // Hai bên mang bình như nhau: đấu thủ uống cùng bậc bình sinh lực người chơi mang (Game.StartDuel)
-            c.Pots["hp"][3] = 20; if (c.Pots["mp"] != null) c.Pots["mp"][3] = 20;
+            if (Environment.GetEnvironmentVariable("LK_ARENA_NOPOT") != "1") { c.Pots["hp"][3] = 20; if (c.Pots["mp"] != null) c.Pots["mp"][3] = 20; }
             g.Refresh(); g.Player.Hp = g.Player.St.HpMax; g.Player.Mp = g.Player.St.MpMax;
             var bot = new LacKiem.Bot.Bot(g); bot.Start();
             if (!g.StartDuel(tier, foeSect)) { Console.Error.WriteLine("không thách đấu được: " + g.DuelWhy()); return null; }
             var d = g.Duel; double foeId = d.MobId; string foeName = d.Name;
+            if (Environment.GetEnvironmentVariable("LK_ARENA_KIT") == "1")
+            {
+                string Fl(SkillDef s) => $"{s.Id} {s.Name} [{s.Kind} cd{s.Cd} cast{s.Cast} r{s.Range} R{s.Radius} coef{s.Coef:0.##} mp{s.Mp}{(s.Debuff != null ? " db" : "")}{(s.Toggle ? " toggle" : "")}{(s.Gather ? " gather" : "")}{(s.Wall.HasValue ? " wall" : "")}{(s.Trap ? " trap" : "")}{(s.Book ? " book" : "")}{(s.Swords.HasValue ? " swords" : "")}{(s.Ticks.HasValue ? " ticks" + s.Ticks : "")}{(s.Beats != null ? " beats" + s.Beats.Length : "")}{(s.Count.HasValue ? " n" + s.Count : "")}{(s.AttrK != null ? " attrK" : "")} unlock{s.Unlock}]";
+                Console.Error.WriteLine("ĐẤU THỦ " + foeSect + "/" + FoeBranch(g) + ": " + string.Join("\n  ", (d.Kit ?? new List<SkillDef>()).Select(Fl)));
+                Console.Error.WriteLine("NGƯỜI CHƠI: " + string.Join("\n  ", g.MySkills.Where(s => c.Skills[s.Id] > 0).Select(Fl)));
+            }
             var f = new Fight { Me = mySect + "/" + (myBranch ?? c.Branch), Foe = foeSect + "/" + FoeBranch(g), Tier = tier, Timeline = timeline ? new List<string>() : null };
             bool ranged = (Skills.Branch(foeSect, FoeBranch(g))?.Role ?? "").Contains("xa");
             var casts = new List<CastRec>(); CastRec cur = null;
@@ -152,7 +166,7 @@ namespace LacKiem.Tools.SimRun
             // Khinh công của đấu thủ (bản mới: trạng thái "leap")
             double leapD0 = -1;
             // Chiêu quanh thân người chơi đang niệm phủ đấu thủ
-            double novaAt = -1; double novaR = 0;
+            double novaAt = -1; double novaR = 0; string myLast = null;
             var dmgToMe = new List<double>(); var tlEvents = new List<string>();
             int talkSeen = 0;
             void CloseCombo()
@@ -167,10 +181,22 @@ namespace LacKiem.Tools.SimRun
             }
             for (int i = 0; i < (int)((Arena.TIME + Arena.READY + 5) / DT) && g.Duel != null; i++)
             {
-                g.Tick(DT); bot.Tick(DT);
+                g.Tick(DT); if (Environment.GetEnvironmentVariable("LK_ARENA_IDLE") != "1") bot.Tick(DT); else g.Player.Hp = g.Player.St.HpMax;
                 var foe = g.Mobs.Find(m => m.Id == foeId); var p = g.Player;
                 if (g.Duel == null || foe == null) { g.Events.Clear(); break; }
                 if (g.Duel.Wait > 0) { g.Events.Clear(); fx0 = foe.X; fy0 = foe.Y; prevState = foe.State; prevStateT = foe.StateT; continue; }
+                if (!started && Environment.GetEnvironmentVariable("LK_ARENA_PROBE") is string probe)
+                {
+                    // Đo một đòn hai chiều bằng đúng Hit của Game (gọi qua phản chiếu): cùng chiêu, cùng hệ số, xem chênh do đâu
+                    var hit = typeof(Game).GetMethod("Hit", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+                    var skAt = typeof(Game).GetMethod("SkillAt");
+                    var sdP = (SkillDef)skAt.Invoke(g, new object[] { probe }); var sdF = d.Kit.Find(x => x.Id == probe) ?? sdP;
+                    double run(Actor src, Actor dst, SkillDef sd) { double sum = 0; for (int k = 0; k < 400; k++) { dst.Hp = dst.St.HpMax; double h0 = dst.Hp; dst.Buffs.Clear(); hit.Invoke(g, new object[] { src, dst, sd.Coef, sd }); sum += h0 - dst.Hp; } g.Events.Clear(); return sum / 400; }
+                    Console.Error.WriteLine($"PROBE {probe}: coefP {sdP.Coef:0.###} coefF {sdF.Coef:0.###} | ng→đt (chiêu ng) {run(p, foe, sdP):0} | đt→ng (chiêu đt) {run(foe, p, sdF):0} | đt→ng (chiêu ng) {run(foe, p, sdP):0} | ng→đt (chiêu đt) {run(p, foe, sdF):0}");
+                    var a = p.St; var b = foe.St;
+                    Console.Error.WriteLine($"  ng: Matk {a.Matk:0} [{a.MatkMin:0}-{a.MatkMax:0}] Patk {a.Patk:0} Mdef {a.Mdef:0} MdefP {a.MdefP:0.##} Pdef {a.Pdef:0} PdefP {a.PdefP:0.##} Crit {a.Crit:0.##} CritD {a.CritD:0.##} Dr {a.Dr:0.##} MArmor {a.MArmor:0} Hp {a.HpMax:0} Pts {(a.Pts == null ? "-" : string.Join(",", a.Pts.Select(x => x.ToString("0"))))} buffs {string.Join(",", p.Buffs.Select(x => x.Id))}");
+                    Console.Error.WriteLine($"  đt: Matk {b.Matk:0} [{b.MatkMin:0}-{b.MatkMax:0}] Patk {b.Patk:0} Mdef {b.Mdef:0} MdefP {b.MdefP:0.##} Pdef {b.Pdef:0} PdefP {b.PdefP:0.##} Crit {b.Crit:0.##} CritD {b.CritD:0.##} Dr {b.Dr:0.##} MArmor {b.MArmor:0} Hp {b.HpMax:0} Pts {(b.Pts == null ? "-" : string.Join(",", b.Pts.Select(x => x.ToString("0"))))} buffs {string.Join(",", foe.Buffs.Select(x => x.Id))}");
+                }
                 if (!started) { started = true; }
                 t = Arena.TIME - g.Duel.T;
                 double dist = Math.Sqrt((foe.X - p.X) * (foe.X - p.X) + (foe.Y - p.Y) * (foe.Y - p.Y));
@@ -184,8 +210,8 @@ namespace LacKiem.Tools.SimRun
                     switch (e)
                     {
                         case DmgEvent de:
-                            if (de.ToPlayer && de.Id == p.Id) { if (f.FirstFoeHit < 0) f.FirstFoeHit = t; dmgToMe.Add(t); }
-                            else if (de.Id == foeId && f.FirstMyHit < 0) f.FirstMyHit = t;
+                            if (de.ToPlayer && de.Id == p.Id) { if (f.FirstFoeHit < 0) f.FirstFoeHit = t; dmgToMe.Add(t); f.DmgFoe += de.V; var k = "đt " + (casts.Count > 0 ? casts[casts.Count - 1].Sd.Name : "?") + (de.Dot == true ? " (độc)" : ""); f.DmgBy[k] = (f.DmgBy.TryGetValue(k, out var v0) ? v0 : 0) + de.V; f.DmgBy["#" + k] = (f.DmgBy.TryGetValue("#" + k, out var c0) ? c0 : 0) + 1; }
+                            else if (de.Id == foeId) { if (f.FirstMyHit < 0) f.FirstMyHit = t; f.DmgMe += de.V; var k = "ng " + (myLast ?? "?") + (de.Dot == true ? " (độc)" : ""); f.DmgBy[k] = (f.DmgBy.TryGetValue(k, out var v0) ? v0 : 0) + de.V; f.DmgBy["#" + k] = (f.DmgBy.TryGetValue("#" + k, out var c0) ? c0 : 0) + 1; }
                             break;
                         case LogEvent le:
                             if (le.Text.StartsWith(foeName + " uống "))
@@ -199,6 +225,7 @@ namespace LacKiem.Tools.SimRun
                             break;
                         case HealEvent he: if (Math.Abs(he.X - foe.X) < 1e-6 && Math.Abs(he.Y - foe.Y) < 1e-6) lastHeal = he.V; break;
                         case CastEvent ce:
+                            myLast = ce.Skill != null ? Skills.SKILL[ce.Skill]?.Name ?? ce.Skill : null;
                             // Người chơi bắt đầu tung chiêu quanh thân phủ lên đấu thủ: ra khỏi bán kính trước mốc phát là né được
                             if (ce.Skill != null && Skills.SKILL[ce.Skill] is SkillDef ms && ms.Kind == "nova" && ms.Cd > 0 && dist < ms.Radius + foe.R)
                             { novaAt = t + p.CastDur * (ms.Impact ?? 0.45); novaR = ms.Radius; }
@@ -288,9 +315,9 @@ namespace LacKiem.Tools.SimRun
                 if (f.Timeline != null && (i % 20 == 0 || tlEvents.Count > 0))
                 {
                     string st(Actor a) => a.State == "cast" && a.CastId != null ? "ra " + (Skills.SKILL[a.CastId]?.Name ?? a.CastId) : a.State;
-                    string cc(Actor a) => string.Join("+", a.Buffs.Where(Ctrl).Select(b => b.Stun == true ? "choáng" : b.Root == true ? "trói" : "chậm"));
+                    string cc(Actor a) => string.Join("+", a.Buffs.Where(Ctrl).Select(b => b.Stun == true ? "choáng" : b.Root == true ? "trói" : "chậm")) + (Environment.GetEnvironmentVariable("LK_ARENA_BUFF") == "1" ? " [" + string.Join(",", a.Buffs.Where(b => b.Good).Select(b => b.Name ?? b.Id)) + "]" : "");
                     if (i % 20 == 0)
-                        f.Timeline.Add($"{N(t, 1),6}s | ng ({N(p.X)},{N(p.Y)}) {N(100 * p.Hp / p.St.HpMax, 0)}% {st(p)} {cc(p)} | đt ({N(foe.X)},{N(foe.Y)}) {N(100 * foe.Hp / foe.St.HpMax, 0)}% {st(foe)} {cc(foe)} | cách {N(dist)}");
+                        f.Timeline.Add($"{N(t, 1),6}s | ng ({N(p.X)},{N(p.Y)}) {N(100 * p.Hp / p.St.HpMax, 0)}% {st(p)} {cc(p)} | đt ({N(foe.X)},{N(foe.Y)}) {N(100 * foe.Hp / foe.St.HpMax, 0)}% nl {N(foe.Mp, 0)}/{N(foe.St.MpMax, 0)} {st(foe)} {cc(foe)} | cách {N(dist)}");
                     foreach (var ev in tlEvents) f.Timeline.Add($"{N(t, 2),7}s   * đấu thủ {ev}");
                 }
                 tlEvents.Clear();

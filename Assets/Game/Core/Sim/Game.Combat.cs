@@ -383,7 +383,8 @@ namespace LacKiem.Sim
         double hitKA = 1, hitKF = 1;
         double HitFlat(Actor src, Actor dst, SkillDef sd)
         {
-            if (sd == null || src.Kind == "mob") return 0;
+            // Đấu thủ lôi đài đánh như người chơi: có phần theo tiềm năng, vũ khí, cộng thẳng của chiêu (Game.Duel.cs chép Pts, công vũ khí)
+            if (sd == null || (src.Kind == "mob" && !IsDuelFoe(src))) return 0;
             double f = sd.Flat ?? 0;
             if (dst.Kind == "mob" && (Duel == null || dst.Id != Duel.MobId)) f += sd.FlatNpc ?? 0;
             // phần theo công vũ khí (SkillDef.WpnK, JX2 F): trung bình ngoại công vũ khí, chiêu lấy lực đánh tối đa thì lấy mức tối đa
@@ -799,7 +800,8 @@ namespace LacKiem.Sim
             // Trúng hay trượt (docs/thiet-ke/chien-dau-jx2.md mục 3): người chơi, đồng đội, thú nuôi đánh luôn trúng (đo trong JX2); quái đánh
             // trúng theo chính xác / (chính xác + né), kẹp 50–100%; cộng bùa né tạm thời của người bị đánh
             double miss = Mod(dst, ModK.Dodge);
-            if (src.Kind == "mob")
+            // Đấu thủ lôi đài là người chơi máy: đánh luôn trúng như người chơi (trước 26/12/2026 tính như quái, trượt theo chính xác / né)
+            if (src.Kind == "mob" && !IsDuelFoe(src))
             {
                 double acc = (src.St.AccR + Mod(src, ModK.Acc)) * Math.Max(0, 1 + Mod(src, ModK.AccP)), dg = Math.Max(0, dst.St.DodgeR);
                 miss += 1 - Math.Max(Jx2Combat.MOB_HIT_MIN, Math.Min(1, acc + dg > 0 ? acc / (acc + dg) : 1));
@@ -1117,13 +1119,14 @@ namespace LacKiem.Sim
             // Chiến trường: lúc chuẩn bị chưa ai đánh được ai, đứng trong vùng hòa bình (hậu doanh) thì không bị đánh
             if (Bf != null && BfPerson(a) && (Bf.Phase != "fight" || BfSafe(a))) return;
             if (a.Returning == true) v *= 0.2;
-            if (dot && a == p) v *= 1 - p.St.DotRed;
+            if (dot && (a == p || IsDuelFoe(a))) v *= 1 - a.St.DotRed;
             if (a == p || src == p.Id) CombatT = 0;
             // Liên kết sinh lực (Buff.LinkP): người chơi hay đồng đội đang mang liên kết bị đánh thì phần đó chia đều cho đồng đội còn sống gần đó
             if (v > 0 && !linking && Allies.Count > 0 && (a == p || a.Kind == "ally") && a.Buffs.Count > 0) v = LinkShare(a, v, crit, src, dot);
             if (a == p || (Duel != null && a.Id == Duel.MobId)) foreach (var b in a.Buffs) if (Tr(b.Shield) && v > 0) { double k = Math.Min(b.Shield.Value, v); b.Shield -= k; v -= k; if (b.Shield <= 0) b.T = 0; }
-            // Nội lực gánh sát thương (Vô Ngã Tâm Pháp, Buff.MpGuard): phần gánh trừ vào nội lực theo MpGuardK sát thương mỗi điểm
-            if (a == p && v > 0 && a.Mp > 0)
+            // Nội lực gánh sát thương (Vô Ngã Tâm Pháp, Buff.MpGuard): phần gánh trừ vào nội lực theo MpGuardK sát thương mỗi điểm. Đấu thủ lôi
+            // đài cũng vậy (26/12/2026: trước đây chỉ người chơi, nên cùng Vô Ngã mà người chơi gánh tới 80% còn đấu thủ chịu đủ)
+            if ((a == p || IsDuelFoe(a)) && v > 0 && a.Mp > 0)
             {
                 bool guarded = false;
                 foreach (var b in a.Buffs)

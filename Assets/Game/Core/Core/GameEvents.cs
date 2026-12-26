@@ -41,6 +41,8 @@ namespace LacKiem.Core
         public string Color;
         /// <summary>Id chiêu, chỉ là dữ liệu kèm theo</summary>
         public string Skill;
+        /// <summary>Id người tung khi không phải người chơi (đấu thủ lôi đài, bot PK, boss dùng chiêu: Game.FoeResolve); 0 là người chơi hay không rõ</summary>
+        public double Src;
         public FxEvent() : base("fx") { }
     }
 

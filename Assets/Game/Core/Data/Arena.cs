@@ -39,23 +39,10 @@ namespace LacKiem.Data
         public const double PVP_DMG = 1;
         /// <summary>Mỗi bên uống tối đa POTS bình sinh lực mỗi trận; đấu thủ uống khi máu dưới POT_AT, cùng bậc bình người chơi mang</summary>
         public const int POTS = 3; public const double POT_AT = 0.45;
-        /// <summary>Giây đấu thủ ngập ngừng giữa hai chiêu, như người bấm tay; không có thì nó nối chiêu khít từng nhịp và auto không thắng nổi</summary>
-        public const double FOE_THINK = 1.4;
-        // Đo 20/12/2026 sau khi đấu thủ biết né chiêu, phủ hiệu ứng xấu, khống chế rồi mới dồn chiêu lớn (Võ Đang Đạo Gia thử nhanh
-        // cấp 60, 12 trận mỗi dòng). Người chơi bật chiêu tăng sức lúc đếm ngược, dồn hai chiêu lớn rồi để auto đánh tiếp: mức 0,8
-        // thắng 12/12, khoảng 36 giây; mức 1 (bản sao) thắng 9/12, khoảng 58 giây; mức 1,3 thua 12/12, khoảng 43 giây. Chỉ bật auto
-        // từ đầu: mức 0,8 thắng 12/12, mức 1 thua 12/12 (khoảng 48 giây), mức 1,3 thua 12/12. Mức bản sao rất nhạy với FOE_THINK:
-        // 1,2 giây thì cách chơi trên chỉ thắng 2/12, 1,3 giây 3/12, 1,6 giây 11/12.
-        // Trước đó (cùng ngày) chủ dự án báo dồn Vạn Kiếm Quy Tông và Chân Vũ Thất Tiệt Kiếm là thắng trong 7 giây: đấu thủ khi ấy chỉ
-        // lấy chiêu theo cấp mở nên thiếu chiêu của nhân vật thử nhanh, và hệ số 0,12 để hai chiêu lớn lấy gần hết máu.
-        /// <summary>Đấu thủ đánh xa bị áp sát dưới KITE_NEAR ô thì lùi ra KITE_STEP ô rồi mới đánh tiếp, mỗi KITE_CD giây một lần</summary>
-        public const double KITE_NEAR = 3, KITE_STEP = 4.5, KITE_CD = 3.5;
-        /// <summary>
-        /// Né chiêu: đấu thủ đang đứng trong vùng chiêu của người chơi, hoặc trong tầm chiêu quanh thân người chơi đang niệm, thì chạy
-        /// ra ngoài với xác suất DODGE_P, mỗi DODGE_CD giây xét một lần; vùng phải chạy xa hơn DODGE_MAX ô mới thoát thì chịu trận.
-        /// Đang niệm chiêu thì không né (đã ra tay thì phải đánh hết đòn, như người chơi).
-        /// </summary>
-        public const double DODGE_P = 0.65, DODGE_CD = 2.5, DODGE_MAX = 3.5;
+        // Đo 20/12/2026 với bộ não cũ (FOE_THINK 1,4 giây giữa hai chiêu, né theo DODGE_P, lùi KITE_STEP ô): xem lịch sử git. Từ 26/12/2026
+        // tay nghề đấu thủ theo hạng ở ArenaAi.TIERS, bộ não ở Sim/Game.Duel.Brain.cs, số đo ở docs/thiet-ke/loi-dai-ai.md mục 6.
+        /// <summary>Đấu thủ đánh xa bị áp sát dưới KITE_NEAR ô thì ưu tiên chiêu khống chế để cắt đuôi (bộ não PK giang hồ và lôi đài)</summary>
+        public const double KITE_NEAR = 3;
         /// <summary>Đấu thủ cận chiến lướt vào ngay khi người chơi cách xa hơn chừng này ô</summary>
         public const double RUSH_FROM = 2.5;
         /// <summary>

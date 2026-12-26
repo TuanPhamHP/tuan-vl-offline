@@ -130,7 +130,8 @@ namespace LacKiem.Runtime
                 case "release": if (c.Actor == p.Id) Burst(c.Actor, c); break;
                 case "impact":
                     if (c.Actor == p.Id) { Burst(c.Actor, c); Impact(c, g); }
-                    else Boom(c);
+                    // Chiêu JX2 của đấu thủ, bot PK đã có hiệu ứng trúng gốc (Jx2FxView): không chồng thêm vụ nổ dựng bằng code
+                    else if (!JxOwn(c.Skill)) Boom(c);
                     break;
                 case "hit":
                     if (c.Src == "fx" && c.Fx == "spark") sparks.Add((c.X, c.Y, c.SimT, c.Color));

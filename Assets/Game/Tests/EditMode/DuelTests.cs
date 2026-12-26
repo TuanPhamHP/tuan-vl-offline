@@ -90,7 +90,7 @@ namespace LacKiem.Tests
                 for (int i = 0; i < 80 && g.Duel != null; i++)
                 {
                     // giữ vùng sống suốt lúc thử, người chơi đứng yên ở xa và không chết
-                    if (!g.Zones.Exists(z => z.Id == 9001)) g.Zones.Add(new Zone { Id = 9001, X = zx, Y = zy, R = 2, T = 0, Dur = 99, Every = 99, Next = 99, Owner = g.Player.Id, Skill = sd, Coef = 0, Friendly = true });
+                    if (!g.Zones.Exists(z => z.Id == 9001)) g.Zones.Add(new Zone { Id = 9001, X = zx, Y = zy, R = 2, T = 0, Dur = 99, Every = 99, Next = 99, Owner = g.Player.Id, Skill = sd, Coef = 1, Friendly = true });
                     g.Player.Hp = g.Player.St.HpMax; g.Tick(0.05); g.Events.Clear();
                     if (System.Math.Sqrt((mob.X - zx) * (mob.X - zx) + (mob.Y - zy) * (mob.Y - zy)) > 2.3) { escaped++; break; }
                 }
@@ -105,7 +105,7 @@ namespace LacKiem.Tests
             // chiêu lớn không khống chế (hồi chiêu dài nhất của nhánh): khống chế rồi mới dồn sát thương
             bool Ctrl(Buff db) => db != null && (db.Stun == true || db.Root == true || db.Slow > 0);
             var big = Skills.Of("vodang", "daogia").Where(s => s.Coef > 0 && s.Kind != "passive" && s.Kind != "buff" && !Ctrl(s.Debuff)).OrderByDescending(s => s.Cd).First();
-            var g = Ready(3); g.TestBoost("vodang", "daogia"); g.Refresh(); Assert.IsTrue(g.StartDuel(1, "vodang"), g.DuelWhy());
+            var g = Ready(3); g.TestBoost("vodang", "daogia"); g.Refresh(); Assert.IsTrue(g.StartDuel(1, "vodang", "daogia"), g.DuelWhy());
             string name = g.Duel.Name; int ctrlAt = -1, ultAt = -1, n = 0;
             for (int i = 0; i < 500 && g.Duel != null; i++)
             {

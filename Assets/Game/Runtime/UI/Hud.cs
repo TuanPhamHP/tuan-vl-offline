@@ -1370,7 +1370,7 @@ namespace LacKiem.Runtime
         float HeadZ(Game g, Actor a)
         {
             if (a == g.Player) return app.View.HeroIs3D ? Crowd3D.Head(1f) + (g.Riding ? Hero3D.RIDE_HEAD * Hero3D.HEIGHT_UP * Iso.UP : 0) : 0.9f * WorldView.SizeOf(a) + 0.08f;
-            if (a.Kind == "ally" || a.Kind == "pc") return app.View.HeroIs3D ? Crowd3D.Head(1f) : app.View.MobHeadZ(a);
+            if (a.Kind == "ally" || a.Kind == "pc" || g.IsDuelFoe(a)) return app.View.HeroIs3D ? Crowd3D.Head(1f) : app.View.MobHeadZ(a);
             return app.View.MobHeadZ(a);
         }
 
@@ -1577,6 +1577,8 @@ namespace LacKiem.Runtime
                 if (g.BsmIsChest(m)) { PutTag(w, m.Name, "#9fd8ff", 1, 1, false); continue; }
                 // NPC phe ta, vật trong Kiếm Đãng Yến Vân: chỉ tên
                 if (g.YvIsNpc(m)) { PutTag(w, m.Name, "#9ff0c4", 1, 1, false); continue; }
+                // Đấu thủ lôi đài: tên, thanh máu như người chơi ảo đang đánh mình (màu Đồ sát), bong bóng câu nói trên đầu
+                if (g.IsDuelFoe(m)) { PutTag(w, m.Name, PkPanel.Col("dosat", false), m.Hp, m.St.HpMax, true); if (g.DuelBubble(m) is string db) PutBubble(w, db); continue; }
                 PutTag(w, $"{m.Name} {Fmt.Num(m.Lvl)}", boss ? "#ffcf3d" : m.Elite == true ? "#ffb070" : focus ? "#fff2c0" : "#f4efe2", m.Hp, m.St.HpMax, true);
             }
             // NPC của map đang đứng; dấu ?, ! chỉ tính lại khi state đổi (g.Rev) hoặc sang map khác

@@ -123,7 +123,10 @@ namespace LacKiem.Present
                     }
                 case FxEvent fe:
                     {
-                        if (fe.Skill != null)
+                        // Chiêu của đấu thủ, bot PK (FoeResolve gửi người tung trong Src): chỗ nổ của địch, không phải chiêu người chơi
+                        if (fe.Skill != null && fe.Src != 0 && fe.Src != p.Id)
+                            Cue(new CombatCue { Kind = "impact", SimT = now, X = fe.X, Y = fe.Y, Dir = fe.Dir, R = fe.R, Fx = fe.Fx, Color = fe.Color, Src = "fx", Actor = fe.Src, Arch = ArchOf(fe.Skill), Skill = fe.Skill, Power = Power(fe.Skill), Prio = 2 });
+                        else if (fe.Skill != null)
                         {
                             Tracks.TryGetValue(p.Id, out var tr);
                             if (tr != null && tr.Skill == fe.Skill && !tr.ImpactSeen) { tr.ImpactSeen = true; tr.Impact = now; Recover(tr, p, now); }

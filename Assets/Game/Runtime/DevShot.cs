@@ -464,6 +464,41 @@ namespace LacKiem.Runtime
             Application.Quit();
         }
 
+        /// <summary>
+        /// Cảnh "dauthu.&lt;hạng&gt;.&lt;phái&gt;.&lt;nhánh&gt;.&lt;lúc&gt;": thoát Thử võ công, người chơi thử nhanh phái -lk-fxsect, mang bình, bật auto, thách đấu
+        /// đúng phái, nhánh đấu thủ rồi chờ (tối đa 40 giây) tới lúc cần chụp: cast (đấu thủ đang giữa động tác một chiêu có hồi chiêu), leap
+        /// (đang bay khinh công), noi (đang có bong bóng câu nói), t8 (giây thứ 8 của trận). Giữ máu người chơi từ 40% để trận không xong sớm
+        /// </summary>
+        IEnumerator DuelAct(App app, LacKiem.Sim.Game g, string spec)
+        {
+            var q = spec.Split('.'); int tier = q.Length > 1 && int.TryParse(q[1], out var tv) ? tv : 1;
+            string sect = q.Length > 2 ? q[2] : "vodang", branch = q.Length > 3 && q[3] != "" ? q[3] : null, at = q.Length > 4 ? q[4] : "cast";
+            g.EndTest(); g.C.Fame = Math.Max(g.C.Fame, 300); if (g.C.Side == "") g.C.Side = "tong";
+            if (!g.TestBoost(fxSect)) Debug.Log("[LK hud] không thử nhanh được " + fxSect);
+            g.C.Pots["hp"][3] = 20; g.C.Pots["mp"][3] = 20;
+            // Thách đấu chỉ được trong thành: đang ở map ngoài thì thần hành về thành chính trước
+            if (!g.InArena && World.HubOf(g.Map.Def.Id) != g.Map.Def.Id && g.Travel(World.HOME)) { float tw = Time.realtimeSinceStartup; while ((g.Channel != null || g.Map.Def.Id != World.HOME) && Time.realtimeSinceStartup - tw < 20) yield return null; }
+            if (!g.StartDuel(tier, sect, branch)) { Debug.Log("[LK hud] không vào được trận: " + g.DuelWhy()); yield break; }
+            LacKiem.Runtime.UI.DuelHud.Show(app, g);
+            if (!app.B.On) app.B.Start();
+            float t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 40 && g.Duel != null)
+            {
+                var d = g.Duel; var m = g.Mobs.Find(x => x.Id == d.MobId);
+                g.Player.Hp = Math.Max(g.Player.Hp, g.Player.St.HpMax * 0.4);
+                if (m != null && d.Wait <= 0)
+                {
+                    var sk = m.CastId != null ? Skills.SKILL[m.CastId] : null;
+                    if (at == "cast" && m.State == "cast" && sk != null && sk.Cd > 0 && m.StateT >= m.CastDur * 0.45) break;
+                    if (at == "leap" && d.Leap != null && d.Leap.T >= d.Leap.Move * 0.55) break;
+                    if (at == "noi" && d.BubbleT > 0.8 && d.BubbleT < 2.5) break;
+                    if (at == "t8" && Arena.TIME - d.T >= 8) break;
+                }
+                yield return null;
+            }
+            Debug.Log($"[LK hud] dauthu {spec}: {(g.Duel == null ? "trận đã xong" : $"chụp ở giây {Arena.TIME - g.Duel.T:0.0}")}");
+        }
+
         /* ---------- Chụp HUD cỡ điện thoại ---------- */
         IEnumerator HudRun()
         {
@@ -546,6 +581,11 @@ namespace LacKiem.Runtime
                     // "arena" là bảng Lôi đài lúc chưa chọn phe, "arena+" là đã vào phe Tống có công trạng; "duel" thoát thử võ công, vào một
                     // trận mức Ngang sức và chụp dải trạng thái trong trận (không mở bảng nào)
                     bool duelShot = pid == "duel" || pid == "duel0" || pid == "duel2"; int duelTier = pid == "duel0" ? 0 : pid == "duel2" ? 2 : 1;
+                    // "dauthu.<hạng>.<phái>.<nhánh>.<cast|leap|noi|t8>": người chơi (phái -lk-fxsect, thử nhanh) bật auto đấu một trận với đấu thủ
+                    // đúng phái, nhánh đó, chụp đúng lúc đấu thủ đang tung chiêu có hồi chiêu (giữa động tác), đang khinh công, đang nói, hay giây 8
+                    // (docs/thiet-ke/loi-dai-ai.md mục 3: đấu thủ trông như người chơi, có động tác và hiệu ứng chiêu)
+                    bool duelAct = pid.StartsWith("dauthu.", StringComparison.Ordinal);
+                    if (duelAct) yield return DuelAct(app, g, pid);
                     // "arena" chưa đủ điều kiện (danh vọng 0), "arena#" màn Đầu quân, "arena+" bảng chính phe Tống, "arena!" kết quả thắng có thăng chức
                     // "cay": thoát thử võ công, trồng ba loại cây quanh chỗ đứng ở ba giai đoạn (đã chín, cây non, mới gieo), không mở bảng;
                     // "cay+" thì cả ba đã chín (Hồ Lô quả tím)
@@ -692,18 +732,19 @@ namespace LacKiem.Runtime
                         if (pid == "shop-doctor" && rn != null) { app.Talk(rn.Id); yield return new WaitForSecondsRealtime(0.8f); }
                     }
                     if (pid == "shop-linh") { g.C.LsK = 99999; g.C.LsT = 9999; LacKiem.Runtime.UI.ShopPanel.DevTab = pick ? 1 : 0; LacKiem.Runtime.UI.ShopPanel.DevCart = pick; LacKiem.Runtime.UI.ShopPanel.DevLast = bags; }
-                    if (!duelShot && !plantShot && pid != "talk") app.Hud.Panels?.Open(pid);
+                    if (!duelShot && !duelAct && !plantShot && pid != "talk") app.Hud.Panels?.Open(pid);
                     // Bảng Thế Giới "thegioi_go_<việc>": bấm Tới nơi như người chơi rồi chụp chỗ nhân vật tới (TheGioiGo)
                     if (shotTag != null && shotTag.StartsWith("thegioi_go_", StringComparison.Ordinal)) yield return TheGioiGo(g);
                     if (pouchShot != null) { yield return new WaitForSecondsRealtime(0.5f); LacKiem.Runtime.UI.PouchOpen.Show(app.Hud.Root, g, pouchShot == "pouch1" ? "tui_yq_daogia_4" : "tui_yq_daogia_3", pouchShot == "pouchall"); }
-                    yield return new WaitForSecondsRealtime(pouchShot == "pouchall" ? 2.5f : 1.5f);
+                    yield return new WaitForSecondsRealtime(duelAct ? 0.02f : pouchShot == "pouchall" ? 2.5f : 1.5f);
                     var w1 = Read(r1); var u1 = Read(r2); var a1 = w1.GetPixels32(); var b1 = u1.GetPixels32();
                     for (int i = 0; i < a1.Length; i++) { float k = 1 - b1[i].a / 255f; a1[i] = new Color32((byte)Mathf.Min(255, b1[i].r + a1[i].r * k), (byte)Mathf.Min(255, b1[i].g + a1[i].g * k), (byte)Mathf.Min(255, b1[i].b + a1[i].b * k), 255); }
                     w1.SetPixels32(a1); w1.Apply(); System.IO.File.WriteAllBytes(stem + "_" + (pouchShot ?? ndShot ?? shotTag ?? pid) + (pick ? "2" : goods ? "3" : bags ? "4" : "") + ".png", w1.EncodeToPNG());
                     // Tấm hội thoại, quầy hàng trong tấm: đóng sau mỗi ảnh
                     app.Hud.CloseNpc();
                     if (tsLvl > 0) { g.C.Sect = tsSect; g.C.Branch = tsBranch; g.C.Lvl = tsLvl; tsLvl = 0; g.Refresh(); g.Rev++; }
-                    LacKiem.Runtime.UI.PouchOpen.CloseCurrent(); if (duelShot) { g.ForfeitDuel(); LacKiem.Runtime.UI.DuelHud.Close(); g.Tick(0.05); g.Events.Clear(); g.LastDuel = null; }
+                    LacKiem.Runtime.UI.PouchOpen.CloseCurrent(); if (duelShot || duelAct) { g.ForfeitDuel(); LacKiem.Runtime.UI.DuelHud.Close(); g.Tick(0.05); g.Events.Clear(); g.LastDuel = null; }
+                    if (duelAct && app.B.On) app.B.Stop();
                     Debug.Log("[LK hud] đã chụp bảng " + pid0); Destroy(w1); Destroy(u1);
                     app.Hud.Panels?.Close(); LacKiem.Runtime.UI.BagPanel.DevPickFirst = false; LacKiem.Runtime.UI.BagPanel.DevGoods = null; LacKiem.Runtime.UI.BagPanel.DevBulk = 0; LacKiem.Runtime.UI.CharPanel.DevMount = false; LacKiem.Runtime.UI.CharPanel.DevSlot = null;
                     LacKiem.Runtime.UI.ShopPanel.DevGrp = null; LacKiem.Runtime.UI.ShopPanel.DevPick = null;
