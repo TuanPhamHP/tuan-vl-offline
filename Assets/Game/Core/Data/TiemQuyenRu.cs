@@ -20,16 +20,21 @@ namespace LacKiem.Data
             return Math.Max(0, c.Mats[K_DUNG]) + Math.Max(0, ThoiTrang.Charm(c) - Math.Max(0, c.Mats[K_MOC]));
         }
 
-        /// <summary>Loại hàng: hộp ngoại trang (mở ngay khi đổi [Đ]), thú cưỡi, trang sức đeo hông hay túi trang sức (chờ hệ trang sức)</summary>
-        public const string K_BOX = "hop", K_MOUNT = "ngua", K_ORN = "trang_suc";
+        /// <summary>
+        /// Loại hàng: hộp ngoại trang (mở ngay khi đổi [Đ]), thú cưỡi, trang sức đeo hông (món 0,119/120/121, có hình từ vòng T11) hay túi trang
+        /// sức 2/1/315xx (khóa: bảng other.txt trỏ script\item\ornament_bag.lua mà server không có tệp này, túi không mở được)
+        /// </summary>
+        public const string K_BOX = "hop", K_MOUNT = "ngua", K_ORN = "trang_suc", K_BAG = "tui_trang_suc";
         public static string Kind(string jx)
         {
             if (jx == null) return null;
             if (jx.StartsWith("0,105,", StringComparison.Ordinal)) return K_MOUNT;
             if (jx.StartsWith("0,119,", StringComparison.Ordinal) || jx.StartsWith("0,120,", StringComparison.Ordinal) || jx.StartsWith("0,121,", StringComparison.Ordinal)) return K_ORN;
             foreach (var b in BOXES) if (b.Box == jx) return K_BOX;
-            return K_ORN;   // túi trang sức 2/1/315xx
+            return K_BAG;   // túi trang sức 2/1/315xx
         }
+        /// <summary>Mã món trang sức của game ("119_17") ứng với hàng 0,119,17; hàng khác thì null</summary>
+        public static string OrnOf(string jx) => Kind(jx) == K_ORN ? jx.Substring(2).Replace(',', '_') : null;
         /// <summary>Id thú cưỡi của game ứng với món 0,105,p (Mounts: "ma" + p)</summary>
         public static string MountOf(string jx) => jx != null && jx.StartsWith("0,105,", StringComparison.Ordinal) ? "ma" + jx.Substring(6) : null;
         /// <summary>Hàng hợp giới tính, dáng của người chơi (−1 là mọi)</summary>

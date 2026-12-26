@@ -66,6 +66,14 @@ namespace LacKiem.Runtime
         /// đứng và lúc chạy ở góc máy game (thế giới cộng HUD) với cả hai dáng người, ảnh &lt;tệp -lk-hud bỏ đuôi&gt;_&lt;id&gt;_&lt;nam|nu&gt;_dung.png, _chay.png
         /// </summary>
         string hudMount;
+        /// <summary>
+        /// -lk-ts a+b+c,d+e,... cùng -lk-hud: soi trang sức đeo hông (docs/thiet-ke/thoi-trang.md mục 15 vòng T11): vào Thử võ công, mỗi nhóm
+        /// mặc các món nêu (mã món dáng 1; dáng 3 đổi theo ngăn trang sức của tủ áo), chụp đứng và chạy ở góc máy game gần nhất, chân dung trước
+        /// và sau lưng, với cả hai dáng; ảnh &lt;tệp -lk-hud bỏ đuôi&gt;_&lt;nhóm&gt;_&lt;nam|nu&gt;_dung.png, _chay.png, _cd.png, _cdsau.png. Trước đó đo khung
+        /// hình sơ bộ: 6 giây không trang sức, 6 giây mặc nhóm đầu (log "[LK ts]"); ảnh chụp giữ mọi hiệu ứng ở mốc 1 giây (TrangSucView.FreezeMs),
+        /// chân dung thêm góc nghiêng _cdben.png
+        /// </summary>
+        string hudOrn;
 
         /// <summary>Đọc tham số dòng lệnh; trả về ô lưu muốn dùng (mặc định giữ nguyên)</summary>
         public static int Setup(App app, int slot)
@@ -111,6 +119,7 @@ namespace LacKiem.Runtime
                 if (float.TryParse(Arg(a, "-lk-leap"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var lf)) d.hudLeap = lf;
                 d.hudYv = Arg(a, "-lk-yv");
                 d.hudMount = Arg(a, "-lk-mount");
+                d.hudOrn = Arg(a, "-lk-ts");
                 d.fxDir = fx; d.fxSect = Arg(a, "-lk-fxsect") ?? "vodang"; d.fxOnly = Arg(a, "-lk-fxonly"); d.fxMap = Arg(a, "-lk-fxmap") ?? "truclam";
                 if (int.TryParse(Arg(a, "-lk-fxlv"), out var lv)) d.fxLv = lv;
             }
@@ -450,6 +459,7 @@ namespace LacKiem.Runtime
 #endif
             app.Hud.SetTouch(!hudDesk); app.View.ZoomIndex = hudZoom;
             if (hudMount != null) { yield return MountShots(app); yield break; }
+            if (hudOrn != null) { yield return OrnShots(app); yield break; }
             // Soi hình đồ rơi (-lk-drops): rải đồ thử quanh người chơi, hiện tên mọi món
             if (hudDrops) { g.TestDrops(); DropView.DevNames = true; }
             // Soi hàng icon trạng thái (-lk-buffs): bật Vô Ngã Tâm Pháp, uống một bình sinh lực và một bình nội lực
@@ -1174,6 +1184,107 @@ namespace LacKiem.Runtime
                 pl.X = pl.Px = sx; pl.Y = pl.Py = sy; pl.Path.Clear();
                 yield return new WaitForSecondsRealtime(0.3f);
             }
+            }
+            cam.targetTexture = null; app.Hud.RenderTo(null);
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.Exit(0);
+#else
+            Application.Quit();
+#endif
+        }
+
+        /// <summary>Soi trang sức đeo hông (-lk-ts): đo khung hình sơ bộ, rồi mỗi nhóm chụp đứng, chạy, chân dung trước và sau, hai dáng; rồi thoát</summary>
+        IEnumerator OrnShots(App app)
+        {
+            var g = app.G; var c = g.C; var cam = app.View.Cam;
+            var rw = new RenderTexture(hudW, hudH, 24); var ru = new RenderTexture(hudW, hudH, 24);
+            cam.targetTexture = rw; app.Hud.RenderTo(ru);
+            string stem = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(hudOut) ?? "", System.IO.Path.GetFileNameWithoutExtension(hudOut));
+            // Đứng giữa khoảng trống rộng để nhà, cây không che (như MountShots)
+            {
+                var pl = g.Player; int n = (int)g.Map.N, cx = (int)pl.X, cy = (int)pl.Y, bx = cx, by = cy, br = -1;
+                for (int y = Math.Max(0, cy - 30); y < Math.Min(n, cy + 30); y += 2)
+                    for (int x = Math.Max(0, cx - 30); x < Math.Min(n, cx + 30); x += 2)
+                    {
+                        int r = 0; while (r < 8 && !LacKiem.Sim.PathFind.Blocked(g.Map, x + 0.5 + r, y + 0.5) && !LacKiem.Sim.PathFind.Blocked(g.Map, x + 0.5 - r, y + 0.5)
+                            && !LacKiem.Sim.PathFind.Blocked(g.Map, x + 0.5, y + 0.5 + r) && !LacKiem.Sim.PathFind.Blocked(g.Map, x + 0.5, y + 0.5 - r)) r++;
+                        if (r > br) { br = r; bx = x; by = y; }
+                    }
+                pl.X = pl.Px = bx + 0.5; pl.Y = pl.Py = by + 0.5; pl.Path.Clear();
+            }
+            double sx = g.Player.X, sy = g.Player.Y;
+            var groups = hudOrn.Split(',');
+            // Mã món theo dáng: dáng 1 giữ nguyên; dáng 3 lấy món cùng idx trong ngăn trang sức của tủ áo, không có thì particular + 2
+            string ForBody(string id, int body)
+            {
+                if (body == 1 || Jx2Items.Get(id) == null) return id;
+                var x = TrangSuc.OrnOfT(id); if (x != null) { var y = TrangSuc.Orn(x.Idx, body); if (y != null) return y.T; }
+                var p = id.Split('_'); return p.Length == 2 && int.TryParse(p[1], out int k) && Jx2Items.Get(p[0] + "_" + (k + 2)) != null ? p[0] + "_" + (k + 2) : id;
+            }
+            void Wear(string grp)
+            {
+                foreach (var sl in TrangSuc.SLOTS) c.Equip.Delete(sl);
+                int body = ThoiTrang.BodyOf(c);
+                foreach (var raw in (grp ?? "").Split('+'))
+                {
+                    var t = Jx2Items.Get(ForBody(raw.Trim(), body)); if (t == null || !TrangSuc.IsSlot(t.Slot)) continue;
+                    c.Equip[t.Slot] = ThoiTrang.Make(c, t);
+                }
+                g.Player.Look = LacKiem.Sim.Chars.LookOf(c); g.Refresh();
+            }
+            // Đo sơ bộ: khung hình không giới hạn, 6 giây không trang sức rồi 6 giây mặc nhóm đầu
+            {
+                int tf = Application.targetFrameRate, vs = QualitySettings.vSyncCount; Application.targetFrameRate = -1; QualitySettings.vSyncCount = 0;
+                double[] fps = new double[2], cost = new double[2];
+                for (int k = 0; k < 2; k++)
+                {
+                    Wear(k == 0 ? null : groups[0]);
+                    yield return new WaitForSecondsRealtime(2f);
+                    TrangSucView.CostMs = 0; TrangSucView.CostFrames = 0;
+                    int f0 = Time.frameCount; float t0 = Time.realtimeSinceStartup;
+                    while (Time.realtimeSinceStartup - t0 < 6) yield return null;
+                    fps[k] = (Time.frameCount - f0) / (Time.realtimeSinceStartup - t0);
+                    cost[k] = TrangSucView.CostFrames > 0 ? TrangSucView.CostMs / TrangSucView.CostFrames : 0;
+                }
+                Debug.Log($"[LK ts] khung/giây: không trang sức {fps[0]:0.0}, mặc {groups[0]} {fps[1]:0.0}; TrangSucView {cost[1]:0.000} ms mỗi khung");
+                Application.targetFrameRate = tf; QualitySettings.vSyncCount = vs;
+            }
+            var pv = app.View.Portrait;
+            // Ảnh chụp: mọi hiệu ứng đứng ở 1 giây (nhiều hình trang sức mờ dần rồi tắt một nửa vòng lặp, như cánh Oanh Trần Vũ)
+            TrangSucView.FreezeMs = 1000;
+            for (int pass = 0; pass < 2; pass++)
+            {
+                if (pass == 1) { c.Gender = c.Gender == "nu" ? "nam" : "nu"; app.View.RebuildHero(); pv = app.View.Portrait; yield return new WaitForSecondsRealtime(1.5f); }
+                string sex = c.Gender == "nu" ? "nu" : "nam";
+                foreach (var grp in groups)
+                {
+                    Wear(grp);
+                    yield return new WaitForSecondsRealtime(2f);
+                    string tag = stem + "_" + grp.Replace('+', '-') + "_" + sex;
+                    var w = Read(rw); var u = Read(ru); Compose(w, u, tag + "_dung.png");
+                    var pl = g.Player; var to = LacKiem.Sim.PathFind.NearestFree(g.Map, new LacKiem.Core.Pt(pl.X + 10, pl.Y - 10));
+                    if (to != null) g.MoveTo(to.X, to.Y);
+                    yield return new WaitForSecondsRealtime(0.9f);
+                    w = Read(rw); u = Read(ru); Compose(w, u, tag + "_chay.png");
+                    float t0 = Time.realtimeSinceStartup;
+                    while (pl.Path.Count > 0 && Time.realtimeSinceStartup - t0 < 6) yield return null;
+                    pl.X = pl.Px = sx; pl.Y = pl.Py = sy; pl.Path.Clear();
+                    // Chân dung (máy quay riêng, như bảng Nhân vật): trước mặt và sau lưng
+                    if (pv != null)
+                    {
+                        pv.Show(true);
+                        for (int side = 0; side < 3; side++)
+                        {
+                            pv.Yaw = side == 0 ? 180 : side == 1 ? 0 : 90;
+                            t0 = Time.realtimeSinceStartup;
+                            while (Time.realtimeSinceStartup - t0 < 1.2f) { pv.Draw(g, Time.unscaledDeltaTime); yield return null; }
+                            var rt = pv.Rt;
+                            if (rt != null) { var pt = Read(rt); System.IO.File.WriteAllBytes(tag + (side == 0 ? "_cd.png" : side == 1 ? "_cdsau.png" : "_cdben.png"), pt.EncodeToPNG()); Destroy(pt); }
+                        }
+                        pv.Show(false);
+                    }
+                    Debug.Log($"[LK ts] {grp} {sex}: {string.Join(", ", Array.ConvertAll(grp.Split('+'), x => x + (TrangSuc.HinhOf(ForBody(x.Trim(), ThoiTrang.BodyOf(c))) != null ? "" : " (không có hình)")))}");
+                }
             }
             cam.targetTexture = null; app.Hud.RenderTo(null);
 #if UNITY_EDITOR

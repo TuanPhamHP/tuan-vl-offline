@@ -1,5 +1,5 @@
-// Tiệm quyến rũ (equip_shop 3080, docs/thiet-ke/thoi-trang.md mục 15, vòng T5): đổi điểm quyến rũ dùng được lấy hộp ngoại trang, thú cưỡi;
-// hàng trang sức đeo hông chờ hệ trang sức. Luật, bảng ở Data/TiemQuyenRu.cs, TiemQuyenRuGen.cs. Sim không mở tủ áo nên mốc không đổi.
+// Tiệm quyến rũ (equip_shop 3080, docs/thiet-ke/thoi-trang.md mục 15, vòng T5): đổi điểm quyến rũ dùng được lấy hộp ngoại trang, thú cưỡi,
+// trang sức đeo hông (mở từ vòng T11, khi trang sức có hình); túi trang sức còn khóa vì server không có script mở túi. Luật, bảng ở Data/TiemQuyenRu.cs, TiemQuyenRuGen.cs. Sim không mở tủ áo nên mốc không đổi.
 using System;
 using System.Collections.Generic;
 using LacKiem.Core;
@@ -19,7 +19,8 @@ namespace LacKiem.Sim
             var w = TiemQuyenRu.WARES[i];
             if (!TiemQuyenRu.Fits(w, c)) return "Hàng này không hợp dáng người.";
             string k = TiemQuyenRu.Kind(w.Jx);
-            if (k == TiemQuyenRu.K_ORN) return "Trang sức đeo hông chưa có trong game (chờ vòng trang sức).";
+            if (k == TiemQuyenRu.K_BAG) return "Túi trang sức chưa mở được (máy chủ chưa có cách mở túi).";
+            if (k == TiemQuyenRu.K_ORN && Jx2Items.Get(TiemQuyenRu.OrnOf(w.Jx)) == null) return "Trang sức này chưa có trong game.";
             if (ThoiTrang.Charm(c) < w.Limit) return "Tổng Mị lực cần từ " + Js.Num(w.Limit) + ".";
             if (TqrUsable < w.Cost) return "Cần " + Js.Num(w.Cost) + " điểm quyến rũ (có " + Js.Num(Math.Floor(TqrUsable)) + ").";
             if (k == TiemQuyenRu.K_MOUNT)
@@ -28,6 +29,7 @@ namespace LacKiem.Sim
                 if (Mounts.Get(id) == null) return "Thú cưỡi này chưa có trong game.";
                 if (HasMount(id) && MountExpire(id) == null) return "Đã có " + Mounts.Get(id).Name + ".";
             }
+            if (k == TiemQuyenRu.K_ORN && Chars.BagFull(c)) return "Hành trang đã đầy.";
             if (k == TiemQuyenRu.K_BOX)
             {
                 int n = 0, body = ThoiTrang.BodyOf(c); foreach (var b in TiemQuyenRu.BOXES) if (b.Box == w.Jx && b.Body == body) n++;
@@ -52,6 +54,11 @@ namespace LacKiem.Sim
             {
                 var id = TiemQuyenRu.MountOf(w.Jx);
                 if (GainMountTimed(id, 0)) got.Add(Mounts.Get(id).Name);
+            }
+            else if (TiemQuyenRu.Kind(w.Jx) == TiemQuyenRu.K_ORN)
+            {
+                // Trang sức đeo hông vĩnh viễn, vào túi (thu vào ngăn trang sức của tủ áo thì cộng Mị lực như món mua ở ngăn)
+                var it = TtGive(TiemQuyenRu.OrnOf(w.Jx), null, false); if (it != null) got.Add(Items.ItemName(it));
             }
             else
             {

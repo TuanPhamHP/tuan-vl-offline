@@ -25,7 +25,7 @@ namespace LacKiem.Runtime.UI
                 var info = new VisualElement(); info.style.flexGrow = 1; info.style.flexShrink = 1; info.style.minWidth = 0;
                 string why = g.TqrWhy(i);
                 info.Add(Lbl(w.Name, 14, why == null ? "#f0e6d2" : "#b8a88a", true));
-                string kind = TiemQuyenRu.Kind(w.Jx) == TiemQuyenRu.K_MOUNT ? "Thú cưỡi" : TiemQuyenRu.Kind(w.Jx) == TiemQuyenRu.K_BOX ? "Hộp ngoại trang" : "Trang sức đeo hông";
+                string kind = TiemQuyenRu.Kind(w.Jx) == TiemQuyenRu.K_MOUNT ? "Thú cưỡi" : TiemQuyenRu.Kind(w.Jx) == TiemQuyenRu.K_BOX ? "Hộp ngoại trang" : TiemQuyenRu.Kind(w.Jx) == TiemQuyenRu.K_BAG ? "Túi trang sức" : "Trang sức đeo hông";
                 info.Add(Lbl(kind + (w.Limit > 0 ? $" · Mị lực từ {Fmt.Num(w.Limit)}" : "") + (why != null ? " · " + why : ""), 12, why != null ? GearUi.RED : GearUi.DIM));
                 r.Add(info);
                 int k = i;

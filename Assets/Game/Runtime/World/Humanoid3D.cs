@@ -396,6 +396,12 @@ namespace LacKiem.Runtime
         {
             if (wardrobe == null || model == null) return;
             var g = l?.Gear;
+            // Trang sức đeo hông: hiệu ứng .3e gắn xương (TrangSucView, thời trang đợt 2 vòng T11), dựng lần đầu người mặc trang sức
+            if (orn != null || (g != null && (g.OrnDau != null || g.OrnLung != null || g.OrnChan != null)))
+            {
+                if (orn == null) orn = TrangSucView.Create(this, model);
+                orn.Set(g?.OrnDau, g?.OrnLung, g?.OrnChan);
+            }
             // Đang mặc ngoại trang mà chưa có tủ mảnh ngoại trang phần đó: hỏi Jx2Closet (gói tải lúc cần); có tủ thì mặc lại
             if (ttBody != null && g != null)
             {
@@ -507,6 +513,10 @@ namespace LacKiem.Runtime
             }
         }
         Renderer[] bodyRs; bool bodyHidden;
+        /// <summary>Trang sức đeo hông đang gắn (null khi người chưa từng mặc trang sức)</summary>
+        TrangSucView orn;
+        /// <summary>Cả người đang bị ẩn (HideBody); trang sức gắn xương cũng ẩn theo</summary>
+        public bool BodyHidden => bodyHidden;
         /// <summary>Ẩn, hiện cả người (thú cưỡi có HideNpc: Diều Bay); con thú cưỡi nằm ngoài lưới người nên vẫn hiện</summary>
         public void HideBody(bool hide)
         {

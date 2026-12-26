@@ -806,6 +806,11 @@ namespace LacKiem.Core
         public string HelmBase, ArmorBase, PantsBase;
         /// <summary>Tay cầm vũ khí (ItemTpl.Hand): 0 tay phải, 1 tay trái, 2 hai tay</summary>
         public double Hand;
+        /// <summary>
+        /// Trang sức đeo hông đang đeo ở ô ts_dau, ts_lung, ts_chan (mã món detail_particular, TrangSuc.HINH); null là ô trống hay nút "Hiển thị
+        /// ngoại trang" đang tắt (Chars.LookOf)
+        /// </summary>
+        public string OrnDau, OrnLung, OrnChan;
     }
 
     public class Look

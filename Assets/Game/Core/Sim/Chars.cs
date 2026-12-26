@@ -139,6 +139,8 @@ namespace LacKiem.Sim
                     var tm = Jx2Items.Get(e[ThoiTrang.MU]?.T)?.Look; if (tm != null) { gear.HelmBase = gear.HelmLook ?? ""; gear.HelmLook = tm; }
                     var ta = Jx2Items.Get(e[ThoiTrang.AO]?.T)?.Look; if (ta != null) { gear.ArmorBase = gear.ArmorLook ?? ""; gear.ArmorLook = ta; }
                     var tq = Jx2Items.Get(e[ThoiTrang.QUAN]?.T)?.Look; if (tq != null) { gear.PantsBase = gear.PantsLook ?? ""; gear.PantsLook = tq; }
+                    // Trang sức đeo hông: hiệu ứng gắn xương theo mã món (vòng T11), cùng nút "Hiển thị ngoại trang"
+                    gear.OrnDau = e[TrangSuc.DAU]?.T; gear.OrnLung = e[TrangSuc.LUNG]?.T; gear.OrnChan = e[TrangSuc.CHAN]?.T;
                 }
             }
             double t = gear?.Armor?[0] ?? 0;

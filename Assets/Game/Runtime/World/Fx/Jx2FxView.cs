@@ -230,7 +230,8 @@ namespace LacKiem.Runtime
 
         /* ---------- Phát ---------- */
 
-        sealed class Part
+        /// <summary>Một phần tử đang vẽ của hiệu ứng (dùng chung với TrangSucView, hình trang sức gắn xương)</summary>
+        internal sealed class Part
         {
             public Transform T; public MeshRenderer R; public MeshFilter F; public Mesh Own;
             public Vector3 lastScale = new Vector3(float.NaN, 0, 0);
@@ -287,25 +288,9 @@ namespace LacKiem.Runtime
             if (pool.TryGetValue(fx, out var st) && st.Count > 0) { lv = st.Pop(); lv.Root.gameObject.SetActive(true); }
             else
             {
-                lv = new Live { Fx = fx, Root = new GameObject(fx.name).transform, Parts = new Part[fx.Elems.Length] };
+                lv = new Live { Fx = fx, Root = new GameObject(fx.name).transform };
                 lv.Root.SetParent(transform, false);
-                for (int i = 0; i < fx.Elems.Length; i++)
-                {
-                    var e = fx.Elems[i];
-                    var go = new GameObject("e" + i); go.transform.SetParent(lv.Root, false);
-                    var p = new Part { T = go.transform, F = go.AddComponent<MeshFilter>(), R = go.AddComponent<MeshRenderer>() };
-                    p.R.sharedMaterial = e.Add ? matAdd : matAlpha;
-                    p.R.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; p.R.receiveShadows = false;
-                    p.R.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off; p.R.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
-                    switch (e.Type)
-                    {
-                        case 1: case 2: case 5: p.F.sharedMesh = Quad(); break;
-                        case 3: p.F.sharedMesh = Dome(e.W, Mathf.Max(1, e.Rings)); break;
-                        case 4: p.Own = new Mesh { name = "cone" }; p.Own.MarkDynamic(); p.F.sharedMesh = p.Own; break;
-                        default: p.F.sharedMesh = e.Mesh; break;
-                    }
-                    lv.Parts[i] = p;
-                }
+                lv.Parts = BuildParts(fx, lv.Root, matAdd, matAlpha);
             }
             lv.T = 0; lv.Loop = loop; lv.Life = life; lv.X = x; lv.Y = y; lv.Yaw = yaw; lv.FollowPlayer = follow; lv.Up = 0;
             lv.Proj = proj != null ? proj.Id : 0; lv.Seen = true; lv.Fly = proj != null; lv.Zone = 0;
@@ -315,6 +300,30 @@ namespace LacKiem.Runtime
             lives.Add(lv);
             Pose(lv);
             return lv;
+        }
+
+        /// <summary>Dựng các phần tử của fx dưới root (lưới chung tứ giác, vòm; nón có lưới riêng), vật liệu cộng sáng hay trộn alpha theo phần tử</summary>
+        internal static Part[] BuildParts(Jx2Fx fx, Transform root, Material add, Material alpha)
+        {
+            var parts = new Part[fx.Elems.Length];
+            for (int i = 0; i < fx.Elems.Length; i++)
+            {
+                var e = fx.Elems[i];
+                var go = new GameObject("e" + i) { layer = root.gameObject.layer }; go.transform.SetParent(root, false);
+                var p = new Part { T = go.transform, F = go.AddComponent<MeshFilter>(), R = go.AddComponent<MeshRenderer>() };
+                p.R.sharedMaterial = e.Add ? add : alpha;
+                p.R.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; p.R.receiveShadows = false;
+                p.R.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off; p.R.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
+                switch (e.Type)
+                {
+                    case 1: case 2: case 5: p.F.sharedMesh = Quad(); break;
+                    case 3: p.F.sharedMesh = Dome(e.W, Mathf.Max(1, e.Rings)); break;
+                    case 4: p.Own = new Mesh { name = "cone" }; p.Own.MarkDynamic(); p.F.sharedMesh = p.Own; break;
+                    default: p.F.sharedMesh = e.Mesh; break;
+                }
+                parts[i] = p;
+            }
+            return parts;
         }
 
         void Kill(int i)
@@ -463,7 +472,7 @@ namespace LacKiem.Runtime
             if (nl != null) { nl.Zone = z.Id; byZone[z.Id] = nl; }
         }
 
-        static float At(float[] t, int n, float ms, out int a, out int b)
+        internal static float At(float[] t, int n, float ms, out int a, out int b)
         {
             a = b = 0;
             if (t == null || n == 0) return 0;
@@ -488,11 +497,19 @@ namespace LacKiem.Runtime
             root.SetPositionAndRotation(w + Iso.Tilt * (Vector3.up * (lv.Up * 100 * unit)), facing);
             // Chủ dự án 22/12/2026: hiệu ứng gốc to gấp đôi; đạn bay dày gấp đôi nữa (bề ngang và bề dày, không đổi chiều dài theo hướng bay)
             root.localScale = lv.Thick ? new Vector3(unit * SIZE * THICK, unit * SIZE, unit * SIZE * THICK) : Vector3.one * (unit * SIZE);
-            int order = Iso.Order(lv.X, lv.Y, 9);
+            PoseElems(fx, lv.Parts, ms, mpb, Iso.Order(lv.X, lv.Y, 9), Quaternion.identity);
+        }
 
+        /// <summary>
+        /// Đặt từng phần tử của fx ở thời điểm ms (vị trí, xoay, tỉ lệ, màu, ô flipbook) dưới gốc của nó. bill: hướng của máy quay đang vẽ, tấm
+        /// billboard quay theo (máy quay cảnh iso là hướng gốc). Dùng chung với TrangSucView: billRoot khác null thì tấm billboard (đã đặt làm
+        /// con của một gốc tỉ lệ đều) chỉ lấy vị trí từ billRoot, cỡ theo cỡ riêng của phần tử nhân billUnit, không nhân tỉ lệ của billRoot
+        /// </summary>
+        internal static void PoseElems(Jx2Fx fx, Part[] parts, float ms, MaterialPropertyBlock mpb, int order, Quaternion bill, Transform billRoot = null, float billUnit = 1)
+        {
             for (int i = 0; i < fx.Elems.Length; i++)
             {
-                var e = fx.Elems[i]; var p = lv.Parts[i];
+                var e = fx.Elems[i]; var p = parts[i];
                 bool vis = true;
                 if (e.Vis != null && e.Vis.Length > 0) { At(e.VisT, e.Vis.Length, ms, out int va, out _); vis = e.Vis[va]; }
                 Color c = Color.white;
@@ -518,8 +535,15 @@ namespace LacKiem.Runtime
                         break;
                     }
                     case 5:
+                        if (billRoot != null)
+                        {
+                            p.T.position = billRoot.TransformPoint(pos);
+                            p.T.rotation = bill * Quaternion.AngleAxis(deg, Vector3.forward);
+                            p.T.localScale = new Vector3(scl.x * e.W * 0.5f * billUnit, scl.y * e.H * 0.5f * billUnit, 1);
+                            break;
+                        }
                         p.T.localPosition = pos;
-                        p.T.rotation = Quaternion.AngleAxis(deg, Vector3.forward);
+                        p.T.rotation = bill * Quaternion.AngleAxis(deg, Vector3.forward);
                         p.T.localScale = new Vector3(scl.x * e.W * 0.5f, scl.y * e.H * 0.5f, 1);
                         break;
                     case 4:
@@ -547,7 +571,7 @@ namespace LacKiem.Runtime
 
         /* ---------- Hình sinh bằng code (theo tools/fx/fx3e.py) ---------- */
 
-        static Mesh Quad()
+        internal static Mesh Quad()
         {
             if (quad != null) return quad;
             quad = new Mesh { name = "jx2fx quad" };
@@ -559,7 +583,7 @@ namespace LacKiem.Runtime
         }
 
         /// <summary>Nón cụt: vòng trên bán kính rt ở +hh, vòng dưới rb ở −hh</summary>
-        static void Cone(Mesh m, float rt, float rb, float hh, int segs, bool radial)
+        internal static void Cone(Mesh m, float rt, float rb, float hh, int segs, bool radial)
         {
             var v = new Vector3[2 * (segs + 1)]; var uv = new Vector2[v.Length]; var t = new int[segs * 6];
             for (int i = 0; i <= segs; i++)
@@ -580,7 +604,7 @@ namespace LacKiem.Runtime
         }
 
         /// <summary>Vòm nửa cầu bán kính R, đỉnh ở (0, R, 0); uv chiếu thẳng từ trên xuống</summary>
-        static Mesh Dome(float R, int rings)
+        internal static Mesh Dome(float R, int rings)
         {
             long key = ((long)Mathf.RoundToInt(R * 100) << 8) | (uint)rings;
             if (domes.TryGetValue(key, out var m) && m != null) return m;

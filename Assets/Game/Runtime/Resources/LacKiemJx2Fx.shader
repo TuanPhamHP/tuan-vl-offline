@@ -1,5 +1,6 @@
 // Hiệu ứng chiêu gốc JX2 (Runtime/World/Fx/Jx2FxView.cs): lưới unlit hai mặt, màu và ô flipbook đặt qua MaterialPropertyBlock.
-// _Add = 1: cộng sáng (Blend One One, màu × alpha); _Add = 0: trộn alpha thường. Không ghi Z, không thử Z (vẽ theo thứ tự sorting).
+// _Add = 1: cộng sáng (Blend One One, màu × alpha); _Add = 0: trộn alpha thường. Không ghi Z; mặc định không thử Z (vẽ theo thứ tự sorting),
+// _ZTest = 4 (LessEqual) thì thử Z: hình trang sức gắn xương (TrangSucView) bị thân người che đúng chỗ.
 // Một lượt không có LightMode (SRPDefaultUnlit) nên Renderer 2D vẽ được, như LacKiemFx.
 Shader "LacKiem/Jx2Fx"
 {
@@ -10,6 +11,7 @@ Shader "LacKiem/Jx2Fx"
         _Add ("Additive", Float) = 1
         [Enum(UnityEngine.Rendering.BlendMode)] _SrcBlend ("Src Blend", Float) = 1
         [Enum(UnityEngine.Rendering.BlendMode)] _DstBlend ("Dst Blend", Float) = 1
+        [Enum(UnityEngine.Rendering.CompareFunction)] _ZTest ("ZTest", Float) = 8
     }
     SubShader
     {
@@ -19,7 +21,7 @@ Shader "LacKiem/Jx2Fx"
             Name "Jx2Fx"
             Blend [_SrcBlend] [_DstBlend]
             ZWrite Off
-            ZTest Always
+            ZTest [_ZTest]
             Cull Off
             HLSLPROGRAM
             #pragma vertex vert

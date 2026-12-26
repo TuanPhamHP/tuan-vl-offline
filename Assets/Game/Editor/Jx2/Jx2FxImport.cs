@@ -40,6 +40,51 @@ namespace LacKiem.EditorTools
             Array.Sort(files, StringComparer.Ordinal);
 
             // 1. Chép atlas rồi nhập một lượt
+            var texPath = CopyTextures(files, dir);
+
+            // 2. Từng hiệu ứng. Xóa hiệu ứng của lần nhập trước: số hiệu fxNNNN và gói đổi khi bộ chiêu đổi (gen_fx.py sinh lại cả bộ),
+            // tệp cũ còn lại thì gói hiệu ứng của bản web phình ra
+            foreach (string old in Directory.GetDirectories(dir, "b*")) AssetDatabase.DeleteAsset(old.Replace('\\', '/'));
+            var store = new LacKiem.Jx2.Jx2Store(Jx2HeroImport.Root);
+            var meshes = new Dictionary<string, Mesh>();
+            int n = 0, elems = 0, bundles = 0;
+            for (int fi = 0; fi < files.Length; fi++)
+            {
+                if (fi % 25 == 0) EditorUtility.DisplayProgressBar("JX2", $"Hiệu ứng {fi}/{files.Length}", (float)fi / files.Length);
+                var fx = Parse(files[fi], texPath, meshes, dir, out int bundle);
+                if (fx == null) continue;
+                string bd = dir + "b" + bundle + "/";
+                Directory.CreateDirectory(bd);
+                string path = bd + fx.name + ".asset";
+                if (File.Exists(path)) AssetDatabase.DeleteAsset(path);
+                AssetDatabase.CreateAsset(fx, path);
+                n++; elems += fx.Elems.Length; bundles = Mathf.Max(bundles, bundle + 1);
+            }
+
+            // 3. Bảng nối
+            var entries = new List<Jx2FxTable.Entry>();
+            foreach (string line in File.ReadLines(Path.Combine(Src, "table.tsv")))
+            {
+                var c = line.Split('\t');
+                if (c.Length < 6) continue;
+                int.TryParse(c[4], NumberStyles.Integer, INV, out int pos);
+                entries.Add(new Jx2FxTable.Entry { Skill = c[0], Role = c[1], Fx = c[2], Delay = F(c[3]), Pos = pos, Bundle = int.Parse(c[5], INV) });
+            }
+            var table = AssetDatabase.LoadAssetAtPath<Jx2FxTable>(TABLE);
+            bool fresh = table == null;
+            if (fresh) table = ScriptableObject.CreateInstance<Jx2FxTable>();
+            table.Entries = entries.ToArray(); table.Bundles = bundles;
+            if (fresh) AssetDatabase.CreateAsset(table, TABLE); else EditorUtility.SetDirty(table);
+            AssetDatabase.SaveAssets();
+            Debug.Log($"[JX2] Hiệu ứng chiêu: {n} hiệu ứng, {elems} phần tử, {texPath.Count} atlas, {meshes.Count} lưới, {entries.Count} dòng nối, {bundles} gói");
+        }
+
+        /// <summary>
+        /// Chép atlas của mọi phần tử trong các tệp .fxt vào dir/tex/ (bỏ qua tệp đã chép cùng cỡ) rồi đặt cài đặt nhập một lượt: không mipmap,
+        /// kẹp mép, alpha trong suốt, tối đa 1024, giữ cỡ không lũy thừa 2. Trả đường dẫn nguồn → asset. Dùng chung với Jx2TrangSucImport
+        /// </summary>
+        internal static Dictionary<string, string> CopyTextures(string[] files, string dir)
+        {
             var texPath = new Dictionary<string, string>();
             foreach (string f in files)
                 foreach (string line in File.ReadLines(f))
@@ -68,66 +113,43 @@ namespace LacKiem.EditorTools
                 }
             }
             finally { AssetDatabase.StopAssetEditing(); }
+            return texPath;
+        }
 
-            // 2. Từng hiệu ứng. Xóa hiệu ứng của lần nhập trước: số hiệu fxNNNN và gói đổi khi bộ chiêu đổi (gen_fx.py sinh lại cả bộ),
-            // tệp cũ còn lại thì gói hiệu ứng của bản web phình ra
-            foreach (string old in Directory.GetDirectories(dir, "b*")) AssetDatabase.DeleteAsset(old.Replace('\\', '/'));
-            var store = new LacKiem.Jx2.Jx2Store(Jx2HeroImport.Root);
-            var meshes = new Dictionary<string, Mesh>();
-            int n = 0, elems = 0, bundles = 0;
-            for (int fi = 0; fi < files.Length; fi++)
+        /// <summary>
+        /// Đọc một tệp .fxt (dòng "fx tên thời_lượng tự_xoay gói", "el …" mỗi phần tử, "tr …" các track) thành Jx2Fx chưa lưu; phần tử thiếu
+        /// texture hay thiếu lưới bị bỏ. bundle là số ở cột thứ tư của dòng fx (0 khi không phải số). Dùng chung với Jx2TrangSucImport
+        /// </summary>
+        internal static Jx2Fx Parse(string file, Dictionary<string, string> texPath, Dictionary<string, Mesh> meshes, string dir, out int bundle)
+        {
+            Jx2Fx fx = null; var list = new List<Jx2Fx.Elem>(); Jx2Fx.Elem cur = null; bundle = 0;
+            foreach (string line in File.ReadLines(file))
             {
-                if (fi % 25 == 0) EditorUtility.DisplayProgressBar("JX2", $"Hiệu ứng {fi}/{files.Length}", (float)fi / files.Length);
-                Jx2Fx fx = null; var list = new List<Jx2Fx.Elem>(); Jx2Fx.Elem cur = null; int bundle = 0;
-                foreach (string line in File.ReadLines(files[fi]))
+                var c = line.Split(' ');
+                if (c[0] == "fx")
                 {
-                    var c = line.Split(' ');
-                    if (c[0] == "fx")
-                    {
-                        fx = ScriptableObject.CreateInstance<Jx2Fx>(); fx.name = c[1]; fx.Duration = Mathf.Max(1, F(c[2])); fx.Spin = F(c[3]); bundle = int.Parse(c[4], INV);
-                    }
-                    else if (c[0] == "el")
-                    {
-                        cur = new Jx2Fx.Elem
-                        {
-                            Type = int.Parse(c[1], INV), Add = c[2] == "1", X2 = c[3] == "1", W = F(c[4]), H = F(c[5]), E = F(c[6]),
-                            Segs = int.Parse(c[7], INV), Radial = c[8] == "1", Rings = int.Parse(c[9], INV), HasPivot = c[10] == "1",
-                            Frames = int.Parse(c[11], INV), Cols = int.Parse(c[12], INV), Rows = int.Parse(c[13], INV), FrameMs = Mathf.Max(0.001f, F(c[14])),
-                            FrameStart = int.Parse(c[15], INV), Bright = F(c[16]),
-                        };
-                        cur.Tex = texPath.TryGetValue(c[17], out string tp) ? AssetDatabase.LoadAssetAtPath<Texture2D>(tp) : null;
-                        if (cur.Type == 6) cur.Mesh = MeshOf(c[18], meshes, dir);
-                        list.Add(cur);
-                    }
-                    else if (c[0] == "tr" && cur != null) Track(cur, c);
+                    fx = ScriptableObject.CreateInstance<Jx2Fx>(); fx.name = c[1]; fx.Duration = Mathf.Max(1, F(c[2])); fx.Spin = F(c[3]);
+                    int.TryParse(c[4], NumberStyles.Integer, INV, out bundle);
                 }
-                if (fx == null) continue;
-                list.RemoveAll(e => e.Tex == null || (e.Type == 6 && e.Mesh == null));
-                fx.Elems = list.ToArray();
-                string bd = dir + "b" + bundle + "/";
-                Directory.CreateDirectory(bd);
-                string path = bd + fx.name + ".asset";
-                if (File.Exists(path)) AssetDatabase.DeleteAsset(path);
-                AssetDatabase.CreateAsset(fx, path);
-                n++; elems += fx.Elems.Length; bundles = Mathf.Max(bundles, bundle + 1);
+                else if (c[0] == "el")
+                {
+                    cur = new Jx2Fx.Elem
+                    {
+                        Type = int.Parse(c[1], INV), Add = c[2] == "1", X2 = c[3] == "1", W = F(c[4]), H = F(c[5]), E = F(c[6]),
+                        Segs = int.Parse(c[7], INV), Radial = c[8] == "1", Rings = int.Parse(c[9], INV), HasPivot = c[10] == "1",
+                        Frames = int.Parse(c[11], INV), Cols = int.Parse(c[12], INV), Rows = int.Parse(c[13], INV), FrameMs = Mathf.Max(0.001f, F(c[14])),
+                        FrameStart = int.Parse(c[15], INV), Bright = F(c[16]),
+                    };
+                    cur.Tex = texPath.TryGetValue(c[17], out string tp) ? AssetDatabase.LoadAssetAtPath<Texture2D>(tp) : null;
+                    if (cur.Type == 6) cur.Mesh = MeshOf(c[18], meshes, dir);
+                    list.Add(cur);
+                }
+                else if (c[0] == "tr" && cur != null) Track(cur, c);
             }
-
-            // 3. Bảng nối
-            var entries = new List<Jx2FxTable.Entry>();
-            foreach (string line in File.ReadLines(Path.Combine(Src, "table.tsv")))
-            {
-                var c = line.Split('\t');
-                if (c.Length < 6) continue;
-                int.TryParse(c[4], NumberStyles.Integer, INV, out int pos);
-                entries.Add(new Jx2FxTable.Entry { Skill = c[0], Role = c[1], Fx = c[2], Delay = F(c[3]), Pos = pos, Bundle = int.Parse(c[5], INV) });
-            }
-            var table = AssetDatabase.LoadAssetAtPath<Jx2FxTable>(TABLE);
-            bool fresh = table == null;
-            if (fresh) table = ScriptableObject.CreateInstance<Jx2FxTable>();
-            table.Entries = entries.ToArray(); table.Bundles = bundles;
-            if (fresh) AssetDatabase.CreateAsset(table, TABLE); else EditorUtility.SetDirty(table);
-            AssetDatabase.SaveAssets();
-            Debug.Log($"[JX2] Hiệu ứng chiêu: {n} hiệu ứng, {elems} phần tử, {texPath.Count} atlas, {meshes.Count} lưới, {entries.Count} dòng nối, {bundles} gói");
+            if (fx == null) return null;
+            list.RemoveAll(e => e.Tex == null || (e.Type == 6 && e.Mesh == null));
+            fx.Elems = list.ToArray();
+            return fx;
         }
 
         static void Track(Jx2Fx.Elem e, string[] c)

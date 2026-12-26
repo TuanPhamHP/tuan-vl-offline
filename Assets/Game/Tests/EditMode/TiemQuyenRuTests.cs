@@ -1,5 +1,6 @@
 // Tiệm quyến rũ (equip_shop 3080, docs/thiet-ke/thoi-trang.md mục 15, vòng T5): bảng theo server, điểm dùng được cộng theo phần Mị lực tăng
-// thêm và không cộng hai lần, mốc tổng Mị lực, hộp ngoại trang mở ra món vĩnh viễn theo dáng, thú cưỡi vĩnh viễn, trang sức còn khóa.
+// thêm và không cộng hai lần, mốc tổng Mị lực, hộp ngoại trang mở ra món vĩnh viễn theo dáng, thú cưỡi vĩnh viễn, trang sức đeo hông vĩnh
+// viễn (vòng T11), túi trang sức còn khóa.
 using System.Linq;
 using LacKiem.Bot;
 using LacKiem.Core;
@@ -20,7 +21,8 @@ namespace LacKiem.Tests
             var ld = TiemQuyenRu.WARES.First(w => w.Id == 35045);
             Assert.AreEqual((95000.0, 40000.0), (ld.Limit, ld.Cost), "Lạc Đà Trắng: mốc 95.000, 40.000 điểm");
             Assert.AreEqual(TiemQuyenRu.K_MOUNT, TiemQuyenRu.Kind(ld.Jx)); Assert.AreEqual("ma148", TiemQuyenRu.MountOf(ld.Jx));
-            Assert.AreEqual(TiemQuyenRu.K_ORN, TiemQuyenRu.Kind("0,119,17")); Assert.AreEqual(TiemQuyenRu.K_ORN, TiemQuyenRu.Kind("2,1,31545"));
+            Assert.AreEqual(TiemQuyenRu.K_ORN, TiemQuyenRu.Kind("0,119,17")); Assert.AreEqual(TiemQuyenRu.K_BAG, TiemQuyenRu.Kind("2,1,31545"));
+            Assert.AreEqual("120_235", TiemQuyenRu.OrnOf("0,120,235")); Assert.IsNull(TiemQuyenRu.OrnOf("2,1,31545"));
             Assert.AreEqual(14, TiemQuyenRu.BOXES.Length, "ba hộp, dáng 1 và 3");
         }
 
@@ -46,9 +48,21 @@ namespace LacKiem.Tests
             double u = g.TqrUsable; var y = ThoiTrang.COATS.First(x => x.Body == 1 && x.Charm > 0 && c.Mats[ThoiTrang.KeyCoat(x.Idx)] < 1);
             c.Mats[ThoiTrang.KeyCoat(y.Idx)] = 1;
             Assert.AreEqual(u + y.Charm, g.TqrUsable, 1e-6);
-            // Trang sức chưa có: khóa
+            // Túi trang sức: khóa (server không có script mở túi)
+            int bag = System.Array.FindIndex(TiemQuyenRu.WARES, w => TiemQuyenRu.Kind(w.Jx) == TiemQuyenRu.K_BAG && TiemQuyenRu.Fits(w, c));
+            StringAssert.Contains("Túi trang sức", g.TqrWhy(bag));
+            // Trang sức đeo hông (vòng T11): đủ mốc và điểm thì đổi được, nhận món vĩnh viễn đúng dáng vào túi
             int ts = System.Array.FindIndex(TiemQuyenRu.WARES, w => TiemQuyenRu.Kind(w.Jx) == TiemQuyenRu.K_ORN && TiemQuyenRu.Fits(w, c));
-            StringAssert.Contains("Trang sức", g.TqrWhy(ts));
+            var tw = TiemQuyenRu.WARES[ts];
+            if (Jx2Items.Get(TiemQuyenRu.OrnOf(tw.Jx)) == null) Assert.Ignore("Jx2Data chưa có mẫu trang sức");
+            StringAssert.Contains("Mị lực", g.TqrWhy(ts), "chưa đủ mốc tổng Mị lực");
+            foreach (var x in ThoiTrang.COATS) if (x.Body == 1 && x.Charm > 0) c.Mats[ThoiTrang.KeyCoat(x.Idx)] = 1;
+            foreach (var x in TrangSuc.ORNS) if (x.Body == 1 && x.Charm > 0 && ThoiTrang.Charm(c) < tw.Limit) c.Mats[TrangSuc.KeyOrn(x.Idx)] = 1;
+            if (ThoiTrang.Charm(c) < tw.Limit) Assert.Ignore("tủ áo chưa đủ Mị lực cho mốc " + tw.Limit);
+            c.Mats[TiemQuyenRu.K_DUNG] = tw.Cost; c.Mats[TiemQuyenRu.K_MOC] = ThoiTrang.Charm(c);
+            Assert.IsNull(g.TqrWhy(ts)); Assert.IsTrue(g.TqrBuy(ts));
+            var orn = c.Bag.Last(); Assert.AreEqual(TiemQuyenRu.OrnOf(tw.Jx), orn.T); Assert.IsNull(orn.Exp, "vĩnh viễn"); Assert.IsTrue(TrangSuc.IsSlot(orn.Slot));
+            Assert.IsNotNull(TrangSuc.HinhOf(orn.T), "món của tiệm có hình gắn xương");
         }
     }
 }

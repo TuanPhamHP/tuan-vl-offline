@@ -59,6 +59,7 @@ namespace LacKiem.EditorTools
             if (!PackJxMaps()) return false;
             if (!PackJx2Npc()) return false;
             if (!PackJx2Mounts()) return false;
+            if (!PackTrangSuc()) return false;
 
             // Xóa bản cũ: tên tệp là mã băm, không xóa thì tệp cũ bị đẩy lên cùng
             if (Directory.Exists(OUT)) Directory.Delete(OUT, true);
@@ -408,6 +409,44 @@ namespace LacKiem.EditorTools
             AssetDatabase.Refresh();
             Debug.Log($"[LacKiem] Gói thú cưỡi đặc biệt: {builds.Count} gói, tổng {total / 1048576.0:0.00} MiB, gói lớn nhất {max / 1048576.0:0.00} MiB ({big})" + sizes);
             if (max > MOUNT_LIMIT) { Debug.LogError("[LacKiem] Có gói thú cưỡi đặc biệt quá 20 MiB (" + big + ")."); return false; }
+            return true;
+        }
+
+        /// <summary>
+        /// Gói hình trang sức đeo hông (Jx2TrangSucImport, docs/thiet-ke/thoi-trang.md mục 15 vòng T10): mỗi hiệu ứng ở TrangSucView.DIR một
+        /// AssetBundle TrangSucView.PackOf(tên) trong StreamingAssets (kéo theo atlas, lưới của nó), TrangSucView tải gói của món đang đeo lúc
+        /// cần, nên đeo một món chỉ tải vài trăm KiB. Gói nào quá 25 MiB thì dừng build; in tổng cỡ, gói lớn nhất. Máy chưa nhập thì bỏ qua.
+        /// Chỉ đóng gói (đo cỡ): -executeMethod LacKiem.EditorTools.BuildWeb.PackTrangSucOnly
+        /// </summary>
+        public static void PackTrangSucOnly() { PackTrangSuc(); }
+
+        static bool PackTrangSuc()
+        {
+            string dir = LacKiem.Runtime.TrangSucView.DIR, pre = LacKiem.Runtime.TrangSucView.PACK;
+            const string SA = "Assets/StreamingAssets";
+            if (Directory.Exists(SA)) foreach (var f in Directory.GetFiles(SA, pre + "*")) File.Delete(f);
+            if (!Directory.Exists(dir)) { Debug.Log("[LacKiem] Không có hình trang sức JX2, bỏ qua gói."); return true; }
+            var builds = new List<AssetBundleBuild>();
+            foreach (var a in Directory.GetFiles(dir, "*.asset").Select(f => f.Replace('\\', '/')).OrderBy(f => f, StringComparer.Ordinal))
+                builds.Add(new AssetBundleBuild { assetBundleName = LacKiem.Runtime.TrangSucView.PackOf(Path.GetFileNameWithoutExtension(a)), assetNames = new[] { a } });
+            if (builds.Count == 0) return true;
+            const string TMP = "Temp/goi-trang-suc";
+            if (Directory.Exists(TMP)) Directory.Delete(TMP, true);
+            Directory.CreateDirectory(TMP);
+            var man = BuildPipeline.BuildAssetBundles(TMP, builds.ToArray(), BuildAssetBundleOptions.ChunkBasedCompression, BuildTarget.WebGL);
+            if (man == null) { Debug.LogError("[LacKiem] Gói hình trang sức thất bại."); return false; }
+            Directory.CreateDirectory(SA);
+            long total = 0, max = 0; string big = null;
+            foreach (var b in builds)
+            {
+                string built = Path.Combine(TMP, b.assetBundleName);
+                if (!File.Exists(built)) { Debug.LogError("[LacKiem] Thiếu gói " + b.assetBundleName); return false; }
+                File.Copy(built, Path.Combine(SA, b.assetBundleName), true);
+                long n = new FileInfo(built).Length; total += n; if (n > max) { max = n; big = b.assetBundleName; }
+            }
+            AssetDatabase.Refresh();
+            Debug.Log($"[LacKiem] Gói hình trang sức: {builds.Count} gói, tổng {total / 1048576.0:0.00} MiB, gói lớn nhất {max / 1048576.0:0.00} MiB ({big})");
+            if (max > LIMIT) { Debug.LogError("[LacKiem] Có gói hình trang sức quá 25 MiB (" + big + ")."); return false; }
             return true;
         }
 

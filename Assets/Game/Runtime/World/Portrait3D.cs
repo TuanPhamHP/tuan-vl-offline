@@ -40,6 +40,8 @@ namespace LacKiem.Runtime
         PortraitCam pc;
         Camera cam;
         float yaw, lastX;
+        /// <summary>Góc xoay đang xem (độ quanh trục đứng; Yaw0 khi mới mở); DevShot đặt để chụp trước mặt, sau lưng</summary>
+        public float Yaw { get => yaw; set => yaw = value; }
         bool dragging, shown;
         string sect;
         Look look;
