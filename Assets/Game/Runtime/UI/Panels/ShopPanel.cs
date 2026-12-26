@@ -50,6 +50,8 @@ namespace LacKiem.Runtime.UI
         public static bool DevLast;
         /// <summary>Chỉ để chụp soi (DevShot "shop_kx"): mở bảng ở mục này của quầy, chọn sẵn món DevPick</summary>
         public static string DevGrp, DevPick;
+        /// <summary>Lần mở tới vào quầy, mục và trang có món này, chọn sẵn nó (bảng Chiến Đấu: nút Mua Tiêu Kiếp Tán); dùng một lần rồi về null</summary>
+        public static string Want;
 
         int tab;
         /// <summary>Mục của Ngự Các đang chọn theo quầy (Shops.NGU_CAC_TABS); trang, món đang chọn tính trong mục đó</summary>
@@ -80,6 +82,16 @@ namespace LacKiem.Runtime.UI
             if (DevTab >= 0 && DevTab < Shops.ALL.Length) tab = DevTab;
             if (DevLast) { grp[tab] = "Bách Thú"; page[tab] = 0; sel[tab] = null; }
             if (DevGrp != null) { grp[tab] = DevGrp; page[tab] = 0; sel[tab] = DevPick; }
+            if (Want != null)
+            {
+                for (int i = 0; i < Shops.ALL.Length; i++)
+                {
+                    var ws = Shops.ALL[i]; if (!Shows(ws) || Shops.Good(ws, Want) == null) continue;
+                    tab = i; grp[i] = Shops.TabOf(ws, Want); var wv = View(ws); page[i] = Mathf.Max(0, wv.FindIndex(x => x.Id == Want)) / PER; sel[i] = Want;
+                    break;
+                }
+                Want = null;
+            }
             if (DevCart) { var s = Shops.ALL[tab]; for (int i = 0; i < s.Goods.Length && i < 2; i++) if (s.Goods[i].Price != null) qty[tab][s.Goods[i].Id] = i + 2; }
         }
 

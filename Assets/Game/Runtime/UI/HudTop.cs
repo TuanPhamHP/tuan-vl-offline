@@ -194,11 +194,11 @@ namespace LacKiem.Runtime
         void UpdatePk(Game g)
         {
             string mode = g.PkNewbie ? "baoho" : g.PkMode; if (mode == pkShown) return; pkShown = mode;
-            string col = mode == "baoho" ? PkPanel.Col("luyen") : PkPanel.Col(mode);
+            string col = mode == "baoho" ? PkPanel.Col("luyen", true) : PkPanel.Col(mode);
             pkTxt.text = mode == "baoho" ? "Bảo hộ" : Game.PkModeName(mode);
             pkTxt.style.color = C(col);
-            // Ba phe Chiến đấu chung icon pk_chien, phân biệt bằng màu chữ
-            pkArt.Kind = "pk_" + (mode == "baoho" ? "luyen" : Game.PkCamp(mode) > 0 ? "chien" : mode); pkArt.Paint(C(col), C("#fff3d6"));
+            // Mỗi chế độ một icon (pk_luyen, pk_chien1..3, pk_dosat; giao-dien/chien-dau-pk.md mục 1); Tân Thủ dùng pk_luyen, tên Bảo hộ màu trắng
+            pkArt.Kind = "pk_" + (mode == "baoho" ? "luyen" : mode); pkArt.Paint(C(col), C("#fff3d6"));
         }
 
         void SizeBuff(BuffIcon ic)

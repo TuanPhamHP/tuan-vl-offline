@@ -42,7 +42,7 @@ namespace LacKiem.Runtime.UI
             }
         }
 
-        /// <summary>Kiểu hình: bag, char, skills, quests, map, settings, shop, market, pk_luyen, pk_chien, pk_dosat, gift, xp, check, lock, padlock, talk, hp, mp, auto, person, mob, up, down, left, right, cd</summary>
+        /// <summary>Kiểu hình: bag, char, skills, quests, map, settings, shop, market, pk_luyen, pk_chien1, pk_chien2, pk_chien3, pk_dosat, gift, xp, check, lock, padlock, talk, hp, mp, auto, person, mob, up, down, left, right, cd</summary>
         public string Kind { get => kind; set { if (kind == value) return; kind = value; UseArt(); MarkDirtyRepaint(); } }
 
         /// <summary>Màu chính và màu nhấn; chỉ vẽ lại khi đổi</summary>
@@ -227,9 +227,11 @@ namespace LacKiem.Runtime.UI
                     p.BeginPath(); p.MoveTo(P(.43f, .57f)); p.LineTo(P(.57f, .57f)); p.LineTo(P(.57f, .71f)); p.LineTo(P(.43f, .71f)); p.ClosePath(); p.Fill();
                     return;
                 case "pk_luyen":
-                case "pk_chien":
+                case "pk_chien1":
+                case "pk_chien2":
+                case "pk_chien3":
                 case "pk_dosat":
-                    Saber(p, P, s, kind == "pk_dosat" ? 3 : kind == "pk_chien" ? 2 : 1);
+                    Saber(p, P, s, kind == "pk_dosat" ? 3 : kind == "pk_luyen" ? 1 : 2);
                     return;
                 case "market":
                     // Chợ: cân đĩa, cột giữa có đế, đòn ngang, hai đĩa treo

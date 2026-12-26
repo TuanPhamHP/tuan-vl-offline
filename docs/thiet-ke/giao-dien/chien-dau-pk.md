@@ -57,3 +57,18 @@ Số 1, 4, 5, 10 đọc từ hằng `GiangHo.PK_*`.
 ## 4. Chưa chốt
 
 - Icon 128 của ba phe ở cỡ dưới 24 chỉ còn phân biệt bằng màu; chỗ quá nhỏ thì tô màu tên thay cho icon.
+- Câu chân bảng khi đang ngồi đại lao ở Biện Kinh: agent code tạm giữ câu của bảng cũ "Đang ngồi đại lao ở Biện Kinh: còn {n} phút, mãn hạn thì điểm PK về 0.", không có nút. Agent thiết kế viết lại nếu cần.
+
+## 5. Khi code (26/12/2026)
+
+Agent code dựng theo đợt 4 của `Art/_Example/to-doi-pk/prompt-agent-code.md`. Những chỗ phải chọn cách làm hay lệch thiết kế:
+
+- **Icon**: nút PK trên HUD (`HudTop.UpdatePk`) và `IconArt.HUD` dùng `pk_luyen`, `pk_chien1`, `pk_chien2`, `pk_chien3`, `pk_dosat` theo đúng chế độ; `pk_chien.png` đã xóa. Hình vẽ tạm khi thiếu tranh (`HudArt`) nhận ba kiểu mới. Nút PK của Tân Thủ ghi "Bảo hộ" màu trắng theo mục 1 (trước là xanh lá).
+- **Bảng** `Runtime/UI/Panels/PkPanel.cs` tự vẽ khung (`GamePanel.Bare`) theo khuôn bảng Thế Giới: máy tính 1180 × 692 đơn vị giao diện, màn ngang 800 × 430, màn dọc 470 × 900 đơn vị tờ. Hàng thẻ và chân bảng đứng yên, phần giữa cuộn. Bảng không dựng lại theo `g.Rev` mà so chữ ký (chế độ, điểm, cừu nhân, người quanh đây) nửa giây một lần, giữ vị trí cuộn.
+- **Tân Thủ**: thẻ đầu ghi "Bảo hộ" màu trắng với icon `pk_luyen`, như nút PK trên HUD; bốn thẻ sau mờ, không bấm được; khung mô tả dùng câu Bảo hộ và ghi "Chỉ quái".
+- **Mốc 1** không có hằng riêng trong `GiangHo` vì lõi so thẳng với 1 (`PkDeathLoss`, `PkSurrenderWhy`), nên bảng đặt `PK_FIRST = 1` cạnh lời giải thích; mốc 4, 5, trần 10 và số "4" trong câu chân bảng đọc từ `PK_RED`, `PK_EQUIP_FROM`, `PK_MAX`.
+- **Nút** dùng nút chung của game có ấn icon tiên hiệp (`GearUi.BtnSub`, `BtnDanger` qua `UiIcons.Dress`) thay nút chữ phẳng của mockup, theo luật nút của chủ dự án (22/12/2026). Đánh nền đỏ tối chữ đỏ, Bật Đồ sát nền đỏ.
+- **Quanh đây**: người đang đánh mình (đánh trả được ở mọi chế độ) thì dòng phụ thêm ", đang đánh bạn", giữ từ bảng cũ, để người chơi Luyện công hiểu vì sao vẫn có tên ở đây. Ô trống viền liền mảnh vì UI Toolkit không có viền đứt.
+- **Cừu nhân** đang online mà không tra ra tên map thì dòng phụ ghi "Đang online." thay vế "Đang ở {map}.".
+- **Chân bảng**: "Tới Bộ đầu" gọi `App.GoNpcAt(GiangHo.PK_JAIL_NPC)` (khác map thì Thần hành tới Biện Kinh, bấm lần nữa để đi tiếp); "Mua Tiêu Kiếp Tán" mở Ngự Các ở mục Bảo Đường, chọn sẵn món (`ShopPanel.Want`). Màn dọc thì câu ở trên, nút ở dưới như mockup. Câu hỏi Đồ sát giữ thẻ đang bật như cũ cho tới khi bấm Bật Đồ sát; mở lại bảng là thôi hỏi.
+- **DevShot**: `-lk-tour jx102,jx102,jx102,jx102,jx102 -lk-pk luyen:0,chien1:2,dosat:6,chien2:0:hoi,tanthu:0 -lk-panel pk` chụp năm cảnh, ảnh có đuôi `_pk-<cảnh>`; `:hoi` mở sẵn câu hỏi Đồ sát. Map chưa có người giang hồ thì DevShot gọi sáu người online (đủ năm chế độ) về đứng quanh người chơi, thêm ba cừu nhân nếu danh sách trống, chụp xong trả lại phái, chế độ, điểm PK, cừu nhân, map của người được gọi.

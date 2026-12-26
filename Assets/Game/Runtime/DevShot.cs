@@ -27,7 +27,13 @@ namespace LacKiem.Runtime
         int hudW = 2682, hudH = 1320; float hudDpr = 3; string hudPanel, hudTour, hudGoto; bool hudAim, hudBuffs; int hudZoom = 4;
         /// <summary>-lk-chat "câu" cùng -lk-tour: gõ câu này vào ô chat (Game.Chat) trước khi chụp từng map, để soi chat, biểu cảm, bong bóng của giang hồ</summary>
         string hudChat;
-        /// <summary>-lk-pk luyen|chien1|chien2|chien3|dosat[:điểm] cùng -lk-tour: vào phái nếu còn Tân Thủ, đổi chế độ PK (và điểm PK), đứng cạnh người chơi ảo gần nhất rồi chụp, để soi màu tên, thanh máu</summary>
+        /// <summary>
+        /// -lk-pk luyen|chien1|chien2|chien3|dosat|tanthu[:điểm] cùng -lk-tour: vào phái nếu còn Tân Thủ ("tanthu" thì ngược lại, về Tân Thủ), đổi chế
+        /// độ PK (và điểm PK), đứng cạnh người chơi ảo gần nhất rồi chụp, để soi màu tên, thanh máu. Nhiều cảnh cách nhau dấu phẩy thì mỗi mục tour
+        /// lấy một cảnh theo thứ tự, ảnh thêm đuôi _pk-&lt;cảnh&gt; (bảng Chiến Đấu: -lk-tour jx102,jx102 -lk-pk luyen:0,dosat:6:hoi -lk-panel pk; ":hoi" mở
+        /// sẵn câu hỏi lại trước khi bật Đồ sát);
+        /// danh sách cừu nhân đang trống thì thêm ba người giang hồ (hai online, một offline)
+        /// </summary>
         string hudPk;
         /// <summary>-lk-gh8 cùng -lk-tour: dựng sẵn cảnh giang hồ vòng 8 trước khi chụp (Gh8Seed)</summary>
         bool hudGh8;
@@ -810,7 +816,10 @@ namespace LacKiem.Runtime
             var rw = new RenderTexture(hudW, hudH, 24); var ru = new RenderTexture(hudW, hudH, 24);
             cam.targetTexture = rw; app.Hud.RenderTo(ru);
             string stem = hudOut.EndsWith(".png") ? hudOut.Substring(0, hudOut.Length - 4) : hudOut;
-            int wbI = 0, yvI = 0;
+            int wbI = 0, yvI = 0, pkI = 0;
+            // -lk-pk: phái, nhánh, chế độ, điểm PK, số cừu nhân trước cảnh đầu, trả lại sau vòng tour để ô lưu không giữ điểm PK, Tân Thủ của cảnh chụp
+            string pk0Sect = null, pk0Branch = null, pk0Mode = null; double pk0Pts = 0; int pk0Foes = 0;
+            var pkCalled = new System.Collections.Generic.Dictionary<LacKiem.Sim.Game.GhLive, (string map, double actT)>();
             foreach (var item in hudTour.Split(','))
             {
                 var parts = item.Split('@'); string id = parts[0], tag = parts.Length > 1 ? "_" + parts[1].Replace(':', '-') : "";
@@ -864,13 +873,39 @@ namespace LacKiem.Runtime
                 }
                 if (hudPk != null)
                 {
-                    var pk = hudPk.Split(':');
-                    if (g.PkNewbie) { g.C.Sect = "thuyyen"; g.C.Branch = "jx29"; g.Refresh(); }
-                    g.SetPkMode(pk[0]); if (pk.Length > 1 && double.TryParse(pk[1], out var pts)) g.C.Pk.Pts = pts;
+                    if (pk0Sect == null) { pk0Sect = g.C.Sect; pk0Branch = g.C.Branch; pk0Mode = g.PkMode; pk0Pts = g.PkPts; pk0Foes = g.PkFoes.Count; }
+                    var pks = hudPk.Split(','); string pkm = pks[Math.Min(pkI++, pks.Length - 1)]; if (pks.Length > 1) tag += "_pk-" + pkm.Replace(':', '-');
+                    var pk = pkm.Split(':');
+                    if (pk[0] == "tanthu") { g.C.Sect = "tanthu"; g.C.Branch = ""; g.Refresh(); g.Rev++; }
+                    else { if (g.PkNewbie) { g.C.Sect = "thuyyen"; g.C.Branch = "jx29"; g.Refresh(); } g.SetPkMode(pk[0]); }
+                    if (pk.Length > 1 && double.TryParse(pk[1], out var pts)) { _ = g.PkPts; g.C.Pk.Pts = pts; g.Rev++; }
+                    // Đuôi ":hoi" (luyen:0:hoi): bảng Chiến Đấu mở sẵn câu hỏi lại trước khi bật Đồ sát ở chân bảng
+                    LacKiem.Runtime.UI.PkPanel.DevAsk = pk.Length > 2 && pk[2] == "hoi";
+                    if (g.PkFoes.Count == 0) { int fOn = 0, fOff = 0; foreach (var gl in g.Gh) { if (gl.On ? fOn++ < 2 : fOff++ < 1) g.PkFoes.Add(gl.Def.Id); if (fOn >= 2 && fOff >= 1) break; } }
+                    // Bảng Chiến Đấu cần người quanh đây: map ngoài chưa có ai thì gọi sáu người giang hồ đang online (đủ năm chế độ PK) về map này
+                    if (g.PkField && !g.Gh.Exists(x => x.On && x.S.Map == g.Map.Def.Id))
+                    {
+                        bool ok(LacKiem.Sim.Game.GhLive x) => x.On && !x.Stall && x.S.Lvl >= Skills.SECT_JOIN_LVL && !pkCalled.ContainsKey(x);
+                        foreach (var m in LacKiem.Sim.Game.PK_MODES) { var gl = g.Gh.Find(x => ok(x) && LacKiem.Sim.Game.BotPkMode(x.Def) == m); if (gl != null) pkCalled[gl] = (gl.S.Map, gl.ActT); }
+                        foreach (var gl in g.Gh) { if (pkCalled.Count >= 6) break; if (ok(gl)) pkCalled[gl] = (gl.S.Map, gl.ActT); }
+                        // Giữ việc đang làm thật lâu để tầng thế giới không chọn việc mới (đổi map) trước khi chụp
+                        foreach (var gl in pkCalled.Keys) { gl.S.Map = g.Map.Def.Id; gl.ActT = 9999; }
+                    }
                     yield return new WaitForSecondsRealtime(4f);
                     LacKiem.Core.Actor near = null; double nd = 1e9;
                     foreach (var x in g.Pcs) { double d2 = (x.X - g.Player.X) * (x.X - g.Player.X) + (x.Y - g.Player.Y) * (x.Y - g.Player.Y); if (d2 < nd) { nd = d2; near = x; } }
                     if (near != null) { g.Player.X = g.Player.Px = near.X + 1.5; g.Player.Y = g.Player.Py = near.Y + 1; }
+                    // Người đã gọi về thì đứng vòng quanh người chơi (trong tầm "Quanh đây")
+                    if (near != null && pkCalled.Count > 0)
+                    {
+                        int k = 0;
+                        foreach (var x in g.Pcs)
+                        {
+                            if (x == near) continue; double an = k++ * 1.1;
+                            var at = LacKiem.Sim.PathFind.NearestFree(g.Map, new LacKiem.Core.Pt(g.Player.X + Math.Cos(an) * 3.5, g.Player.Y + Math.Sin(an) * 3.5));
+                            if (at != null) { x.X = x.Px = at.X; x.Y = x.Py = at.Y; }
+                        }
+                    }
                     yield return new WaitForSecondsRealtime(1.5f);
                     Debug.Log($"[LK tour] PK {g.PkMode}, điểm {g.PkPts}, người chơi ảo {g.Pcs.Count}: " + string.Join(", ", g.Pcs.ConvertAll(x => x.Name + " " + g.PcPkMode(x))));
                 }
@@ -963,6 +998,14 @@ namespace LacKiem.Runtime
                     Debug.Log("[LK tour] đã chụp " + file + ", map " + g.Map.Def.Id + ", quái " + g.Mobs.Count);
                     Destroy(w); Destroy(u);
                 }
+            }
+            if (pk0Sect != null)
+            {
+                g.C.Sect = pk0Sect; g.C.Branch = pk0Branch; g.Refresh(); g.SetPkMode(pk0Mode); g.C.Pk.Pts = pk0Pts;
+                if (g.PkFoes.Count > pk0Foes) g.PkFoes.RemoveRange(pk0Foes, g.PkFoes.Count - pk0Foes);
+                foreach (var kv in pkCalled) { kv.Key.S.Map = kv.Value.map; kv.Key.ActT = kv.Value.actT; }
+                // Lưu ngay: lượt tự lưu giữa chừng có thể đã ghi điểm PK, Tân Thủ của cảnh chụp vào ô lưu
+                g.Rev++; app.Save();
             }
             cam.targetTexture = null; app.Hud.RenderTo(null);
             Debug.Log("[LK tour] xong");
