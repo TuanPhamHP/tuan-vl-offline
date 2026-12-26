@@ -37,20 +37,22 @@ Theo hệ Kinh mạch (经脉) của server JX2 offline. Bản tra cứu đầy 
 | Bồi Nguyên Đơn (2,1,30351; Ngự Các 10 xu; rương, lá bài Địa Huyền Cung, Lương Sơn, Thái Nhất Tháp) | 6 |
 | Tứ Linh Quy Nguyên Đơn (2,1,30352; Ngự Các 20 xu; rương, lá bài) | 12 |
 
-Kinh Mạch Đồng Nhân (2,1,30730) là vật liệu lên Võ Vương, Võ Tôn và đả thông tầng 4; Ngân Nhân (2,1,30731) cho tầng 5, 6; cả hai có ở lá bài, rương Lương Sơn. Tụ Linh Hoàn (2,1,30458) và Dịch Cân Đan (2,1,30549) bán ở Ngự Các. Tên và lời dẫn ba món giữ chữ server; agent thiết kế có thể viết lại theo `giao-dien/trang-bi.md` mục 5.
+Kinh Mạch Đồng Nhân (2,1,30730) là vật liệu lên Võ Vương, Võ Tôn và đả thông tầng 4; Ngân Nhân (2,1,30731) cho tầng 5, 6; cả hai có ở lá bài, rương Lương Sơn. Tụ Linh Hoàn (2,1,30458) và Dịch Cân Đan (2,1,30549) bán ở Ngự Các. Sáu món giữ tên server (chủ dự án chốt 27/12/2026), lời dẫn theo [giao-dien/kinh-mach.md](giao-dien/kinh-mach.md) mục 1.1, tranh của client.
 
 ## 4. Code
 
 - `Assets/Game/Core/Data/KinhMach.cs` (cảnh giới, trần, điều kiện, món, quy thuộc tính), `KinhMachData.cs` (66 huyệt, sinh bằng `python3 -I Tools/Jx2Gen/gen_kinhmach.py` từ `huyet-vi.tsv`).
 - `Assets/Game/Core/Sim/Game.KinhMach.cs`: `KmUp`, `KmNodeUp`, `KmGainQi` cùng bản `…Why`; `Chars.CalcStats` cộng thuộc tính huyệt và dùng `KinhMach.AttrCap`.
 - Lưu ở `c.Mats`: `km_canh_gioi`, `km_khi_hai`, `km_h<huyệt>`; Đan Điền tính lại từ tầng huyệt.
-- NPC `jx502_nbq` Nhạc Bất Quần ở Hoa Sơn (`gen_hoaphung.py`), hội thoại trong `Hud.cs`, bảng `KinhMachPanel` (danh sách tạm).
+- NPC `jx502_nbq` Nhạc Bất Quần ở Hoa Sơn (`gen_hoaphung.py`); hội thoại `HudKinhMach.cs` (khung đột phá, khung ghép, giao-dien/kinh-mach.md mục 3); bảng đồ thị `KinhMachPanel` (mục 2: bản đồ 66 huyệt trên nền sao client theo ô lưới client, đường nối `KinhMach.CONNS` vẽ bằng Painter2D, thẻ huyệt, mạch, cảnh giới).
+- Chữ: `Core/Data/KinhMachTalk.cs` (lời Nhạc Bất Quần, câu thông, hụt, tẩy, lý do, báo toàn server); lời dẫn 66 huyệt `KmNode.Desc` và đường nối sinh bằng `gen_kinhmach.py` từ `Art/_Example/kinh-mach/mo-ta-huyet.tsv`, `duong-noi.json`. Lý do chưa đả thông ở `Game.KmNodeWhyOf` (loại và id huyệt), `KmNodeWhy` dựng câu từ đó.
+- Tranh: `Resources/Ui/KinhMach/nen.png`, `huyet.png` (66 icon × khung xám, màu) xuất từ client bằng `Tools/Jx2Gen/gen_kinhmach_art.py`; `thien_1`, `thien_2`, `chan_khi` là tranh của agent thiết kế (chủ dự án chọn thay BodyImage và viên chân khí của client).
 - Ba món ở ô 282 tới 284 của atlas `jx2goods` (`gen_goods.py`), lá bài phó bản qua `GDP` của `gen_dun_cards.py`.
 - Kiểm tra: `KinhMachTests`.
 
 ## 5. Vòng sau và chưa chốt
 
 - Vòng 2 đã làm: tầng 4 tới 6, Võ Tôn, Võ Hoàng, Võ Thánh, ghép Ngân Nhân, Dịch Cân Đan tẩy mạch, Tụ Linh Hoàn. Còn bốn kỹ năng huyệt cuối mạch (Cấp Tốc, Thiểm Hiển, Phá Phủ, Nội Hỏa).
-- Vòng 3: bảng đồ thị theo client (cần agent thiết kế), Tụ Linh Hoàn khi ủy thác, các nguồn phụ.
+- Giao diện theo thiết kế đã làm (97057e8, 9d31f39). Còn: chế độ xem một mạch cho màn nhỏ và cầm dọc (đang thu nhỏ cả bốn mạch), tên huyệt trên bản đồ, DevShot so mẫu bốn cỡ màn.
 - Chờ chủ dự án chọn: Bắc Đẩu Tụ Khí Thuật với đồng đội AI; Đại Tụ Linh Hoàn, Tụ Linh Tiên Đơn.
-- Lời NPC Nhạc Bất Quần đang là chữ chức năng; agent thiết kế viết lại.
+- Lời Nhạc Bất Quần, tên và lời dẫn món theo thiết kế đã thay (tên món giữ chữ server).
