@@ -72,6 +72,8 @@ namespace LacKiem.Sim
         public PkBody Body; public ArenaSkill Ai; public Rng Dec;
         /// <summary>Lôi đài: vùng nguy là vùng người chơi tung, ghi nhật ký mỗi lần tung chiêu, câu nói theo luật đài</summary>
         public bool Arena;
+        /// <summary>Đứng về phe người chơi (đồng đội ở chiến trường): đánh kẻ địch trong Mobs qua AllyResolve, né đòn của phe địch</summary>
+        public bool Ally;
         /// <summary>Câu nói theo tình huống (ArenaTalk.SAY): tình huống, tên chiêu, bắt buộc nói; null là không nói</summary>
         public System.Action<string, string, bool> Say;
 
@@ -103,5 +105,7 @@ namespace LacKiem.Sim
         /* Đếm cho bộ đo (Tools/Sim): số chuỗi khống chế dính, số lần ra đòn, khinh công thoát, khinh công áp sát; đồ sát: số lần bắt đầu chạy,
            chạy thoát, gọi đồng bọn, quay lại báo thù */
         public int Combos, Casts, Escapes, LeapIns, Flees, Fled, Calls, Returns;
+        /// <summary>Chiến trường (Game.ChienTruong.Brain.cs): lúc cân nhắc lại mục tiêu; số lần đổi mục tiêu, trong đó vì che đồng đội máu thấp; số lần rút về hậu doanh</summary>
+        public double PickAt; public int Picks, Peels, Retreats;
     }
 }

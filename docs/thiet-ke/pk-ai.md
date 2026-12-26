@@ -4,7 +4,7 @@ Chủ dự án giao ngày 26/12/2026: "tôi muốn bot pk 'Thông minh' hơn, ba
 
 1. **Lôi đài** (xong giai đoạn 1, tài liệu lôi đài ở `loi-dai-ai.md` mục 10).
 2. **Đồ sát, PK tự do của bot giang hồ** (`Game.GiangHo.DoSat.cs`): xong vòng B, mục 4.
-3. **Chiến trường** (`Game.ChienTruong.cs`, bot hai phe): chưa làm.
+3. **Chiến trường** (`Game.ChienTruong.cs`, bot hai phe): xong vòng C, mục 5.
 
 Chỗ đánh dấu **[Đ]** là agent code tự quyết, chờ chủ dự án xem lại.
 
@@ -148,7 +148,40 @@ Còn tự quyết [Đ]:
 3. Độc còn ngấm sau trận không tính là bị đánh trước (mục 4.1).
 4. Lực chiến trên bảng xếp hạng (`Game.GiangHo.Social.cs`) vẫn tính theo nhân vật dựng kiểu cũ (`PcChar`).
 
-## 5. Giai đoạn 3: chiến trường (chưa làm)
+## 5. Giai đoạn 3: chiến trường (vòng C, 27/12/2026)
 
-- Bot phe địch (`Kind "bf"`) dùng cùng bộ não khi nhắm người chơi; đánh đồng đội (`Kind "ally"`) thì cần vùng, đạn của người chơi ảo trúng đồng đội. Thêm lớp chiến thuật đội: đội hình, dồn mục tiêu yếu, bảo vệ người máu thấp, giữ mục tiêu trận, rút về hồi máu.
-- Bộ đo chiến trường viết thêm trong `Tools/Sim` như `ArenaRun.cs`, `DoSatRun.cs`.
+### 5.1 Đã làm
+
+- **Bot hai phe là nhân vật đầy đủ.** Đồng đội phe ta (Kind "ally") và bot phe địch (Kind "bf") dựng bằng `Chars.BuildFighter` như bot giang hồ cùng cấp (hạng đồ `GhTier` của bot giang hồ cùng tên, giang hồ tắt thì theo chăm cày), mỗi con một `PkMind` và một `PcState` của bộ não chung (`Game.ChienTruong.Brain.cs`, `BfBrainNew`). Bot nhánh trống (không có) dựng như cũ.
+- **Cùng bộ não cho hai phe.** Bộ não chung biết đứng về phe nào (`PkMind.Ally`): phe ta phát chiêu qua `AllyResolve` (đạn, vùng Friendly trúng kẻ địch trong Mobs; khúc đàn ngồi tấu thành vùng Friendly), né vùng, đạn và chiêu đang niệm của bot phe địch (`PcDodge(…, vsFoes)`), ra khỏi vùng của phe địch (`PkFoeZone`); phe địch phát chiêu qua `FoeResolve` nhắm đúng người (người chơi hay đồng đội). Phe ta bỏ gọi thú, bẫy (bản của người chơi ảo chỉ đánh được phe người chơi). Mỗi lần sống (vào trận, hồi sinh) có thân mới: bình đầy (6 bình theo cấp), khinh công, quan sát lại từ đầu; gục thì khúc đàn, thú, mục tiêu bỏ, hồi chiêu vẫn chạy.
+- **Vùng, đạn của địch trúng đồng đội**: đã có từ trước (`TickZones`, `TickProj`, `FoeResolve` ở chiến trường xét cả `Allies`); test `VungCuaDichTrungDongDoi` giữ luật này.
+- **Chiến thuật đội** (`Data/BfAi.cs`):
+  - *Chọn mục tiêu* mỗi 0,5 giây (đang ra đòn thì giữ): điểm = −0,12 × khoảng cách + 1,5 × phần máu đã mất (dồn người yếu) + 0,35 × số đồng đội đang nhắm nó, tối đa 3 (dồn cùng một người) + 1,0 nếu nó đang đánh một đồng đội dưới 40% máu trong 8 ô (che người máu thấp) + 0,4 cho mục tiêu đang đánh. Không đuổi kẻ địch đứng sát hậu doanh của nó (dưới 3 ô ngoài vùng hòa bình) trừ khi nó dưới 25% máu.
+  - *Giữ thôn giữa* (mục tiêu trận) khi chưa thấy địch: cả đội tụ quanh thôn giữa theo chỗ của từng người (vòng 4 ô, lệch 2 ô về phía hậu doanh mình), chỗ đứng phải nhìn thẳng được từ tâm thôn, vì thôn có nhà, tường và chỗ sau tường thì đường đi vòng rất xa, nên người đó thử các góc kế tiếp; phe mình từ 5 người trong 9 ô quanh thôn và hơn phe địch từ 3 người thì đẩy lên hậu doanh địch.
+  - *Giữ đội hình*: đi tới thôn giữa hay đẩy lên mà đã đi trước tâm đội (những người đã ra khỏi hậu doanh) quá 10 ô thì đứng chờ người sau.
+  - *Rút về hồi máu*: máu dưới 20%, hay dưới 35% mà hết bình, thì về hậu doanh (khinh công về khi được), hồi tới 95% mới ra lại.
+- **Bộ đo** `Tools/Sim/ChienTruongRun.cs` (mục 5.3).
+
+### 5.2 [Đ] Điểm tự quyết vòng C
+
+1. Mọi số của `Data/BfAi.cs` (trọng số chọn mục tiêu, giữ thôn giữa, đội hình, rút).
+2. Thôn giữa là mục tiêu trận để giữ (trận chưa có điểm theo chỗ đứng, chỉ có điểm hạ người); đông hơn rõ mới đẩy lên hậu doanh địch.
+3. Bot chiến trường mang 6 bình mỗi lần sống; trước đó bot hồi 35% máu mỗi 10 giây không giới hạn.
+4. Bot hai phe dựng như người chơi nên mạnh hơn bản cũ (bản cũ: đồ thường phẩm 1, chiêu học dở); phe ta không còn thắng áp đảo.
+5. Chọn mục tiêu chưa có trần dồn người: phe đông hơn có lúc tới hơn 20 người cùng nhắm một kẻ, phần lớn sát thương thừa. Nếu chủ dự án muốn bot chia lửa thì thêm điểm trừ khi số người đang nhắm vượt một ngưỡng.
+6. Người chơi bật auto trong bộ đo đứng ở hậu doanh suốt trận (hạ 0, gục 0) ở cả bản trước lẫn bản sau. Vòng C không đổi auto của người chơi ở chiến trường, việc này chờ chủ dự án quyết.
+
+### 5.3 Bộ đo (`Tools/Sim/ChienTruongRun.cs`)
+
+`dotnet run -c Release --project Tools/Sim -- ct [số trận] [số trận ghi diễn biến]`, `LK_CT_OUT=<thư mục>`, `LK_CT_ME=vodang:daogia`, `LK_CT_LVL=60`. Người chơi cấp 60 (thử võ công) phe Tống bật auto vào trận Nhạn Môn Quan, đánh hết 20 phút cùng 19 bot phe ta và 25 bot phe địch. Đo: kết quả, điểm hai phe, số hạ, số gục, thời gian sống trung bình mỗi lần sống của bot, giây mỗi phe giữ thôn giữa (đông người hơn trong 9 ô quanh thôn), dồn mục tiêu (lúc một người gục, số người phe kia đang nhắm đúng người đó), khinh công, combo, số lần đổi mục tiêu, che đồng đội, rút về hồi máu. Số đếm của bộ não đọc qua `Game.PkMindOf`, `Game.BfAimOf` bằng reflection, nên cùng tệp đo chạy được trên bản trước (bản cũ không có thì để 0).
+
+### 5.4 Số đo (`ct 6 1`, 27/12/2026, trên origin/main f720639)
+
+Sáu trận 20 phút, người chơi Võ Đang Đạo Gia cấp 60. Bản trước là f720639, bản sau là f720639 cộng vòng C; số đếm của bộ não ở bản trước là 0 vì bản đó chưa có bộ não chiến trường.
+
+| Bản | Thắng / thua | Hạ / gục phe ta | Sống TB mỗi lần, ta / địch (giây) | Giữ thôn giữa, ta / địch (giây) | Dồn mục tiêu TB lúc hạ, ta / địch | Hạ có từ 3 người dồn, ta / địch | Che đồng đội, ta / địch | Rút về hồi máu, ta / địch |
+|---|---|---|---|---|---|---|---|---|
+| Trước | 6 / 0 | 3035 / 894 | 121 / 48 | 4986 / 1670 | 0 / 0 | 0% / 0% | 0 / 0 | 0 / 0 |
+| Sau | 4 / 2 | 1445 / 1400 | 84 / 105 | 2796 / 3596 | 5,85 / 8,50 | 64% / 73% | 3198 / 4476 | 618 / 1093 |
+
+Bản trước, bot phe địch yếu hẳn nên phe ta thắng áp đảo cả sáu trận. Bản sau, hai phe ngang nhau về số hạ, còn phe địch giữ thôn giữa lâu hơn vì đông hơn (25 bot so với 19 bot, người chơi đứng ở hậu doanh). Diễn biến trận 1 cho thấy hai phe ở hậu doanh hết giai đoạn chuẩn bị rồi cùng tới thôn giữa theo nhóm, ta 16 người, địch 25 người, và trận giáp mặt đầu tiên phe đông hơn thắng. Lôi đài (660 trận), đồ sát (20 lượt × 10 phút) và sim 7 giờ cho kết quả giống từng byte với bản trước.

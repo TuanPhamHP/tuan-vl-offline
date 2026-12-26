@@ -19,9 +19,9 @@ namespace LacKiem.Sim
         /// Đặt lại bộ não lúc vào trận: thân, tay nghề, RNG quyết định, câu nói, quan sát đối thủ t. arena: lớp lôi đài (vùng nguy là vùng của
         /// người chơi, ghi nhật ký mỗi lần tung chiêu)
         /// </summary>
-        void PkBrainReset(PkMind k, PkBody body, ArenaSkill ai, Rng dec, bool arena, Actor t, Action<string, string, bool> say)
+        void PkBrainReset(PkMind k, PkBody body, ArenaSkill ai, Rng dec, bool arena, Actor t, Action<string, string, bool> say, bool ally = false)
         {
-            k.Body = body; k.Ai = ai; k.Dec = dec; k.Arena = arena; k.Say = say; k.Target = t?.Id ?? 0;
+            k.Body = body; k.Ai = ai; k.Dec = dec; k.Arena = arena; k.Ally = ally; k.Say = say; k.Target = t?.Id ?? 0;
             k.Seen.Clear(); k.SeenKey = t == Player ? pend : null; k.SeenN = t != null && t != Player ? AllyCastN(t, out _) : 0;
             k.Still = 0; k.Tx = t?.X ?? 0; k.Ty = t?.Y ?? 0;
             k.FreeAt = -99; k.WasHeld = false; k.Ctrl = null; k.ComboUntil = -1; k.MoveTo = null; k.StrafeAt = 0;
@@ -91,8 +91,13 @@ namespace LacKiem.Sim
             return false;
         }
 
-        /// <summary>Vùng z là của phía đối thủ (vùng nguy cho người chơi ảo): lôi đài là vùng người chơi tung; ngoài lôi đài là vùng phe người chơi (không phải của người chơi ảo khác)</summary>
-        bool PkFoeZone(PkMind k, Zone z) => k.Arena ? z.Owner == Player.Id : z.Friendly && PcOf(z.Owner) == null;
+        /// <summary>
+        /// Vùng z là của phía đối thủ (vùng nguy cho người chơi ảo): lôi đài là vùng người chơi tung; người chơi ảo phe người chơi (đồng đội ở
+        /// chiến trường) sợ vùng của bot phe địch; còn lại là vùng phe người chơi (không phải của người chơi ảo giang hồ khác)
+        /// </summary>
+        bool PkFoeZone(PkMind k, Zone z) => k.Arena ? z.Owner == Player.Id : k.Ally ? !z.Friendly && !z.Trap && IsBfFoe(z.Owner) : z.Friendly && PcOf(z.Owner) == null;
+        /// <summary>id là bot phe địch của trận chiến trường đang đánh</summary>
+        bool IsBfFoe(double id) { if (Bf == null) return false; foreach (var o in bfFoes) if (o.Id == id) return true; return false; }
 
         /* ---------------- Việc mỗi nhịp không tốn lượt (lớp hoạt động gọi, kể cả lúc người chơi ảo bị choáng) ---------------- */
 
@@ -617,6 +622,7 @@ namespace LacKiem.Sim
                     // Chiêu nhắm người như người chơi nhắm quái (Resolve lấy chỗ mục tiêu lúc phát): vùng nổ ở chỗ đối thủ đang đứng lúc phát
                     if (q.Gather) PkGatherHit(k, s, q);
                     else if (k.HideNext && Tr(q.Stealth)) { k.HideNext = false; PkStealth(m, q); }
+                    else if (p.Hp > 0 && k.Ally) PkAllyResolve(m, k, q, p);
                     else if (p.Hp > 0) FoeResolve(m, q, q.Kind == "blast" && !q.Trap ? p.X : s.PendX, q.Kind == "blast" && !q.Trap ? p.Y : s.PendY, true, p == Player ? null : p);
                 }
                 if (m.StateT < m.CastDur) return;
@@ -643,7 +649,7 @@ namespace LacKiem.Sim
             }
             s.DodgeCd -= dt;
             var threat = s.Threat;
-            if (PcDodge(m, s, ranged, dist, dt))
+            if (PcDodge(m, s, ranged, dist, dt, k.Ally))
             {
                 k.MoveTo = null; d.Dodges++;
                 k.Dodged = PkThreatName(threat); k.DodgeAt = C.Clock + 1.2; k.DodgeHp = m.Hp;
@@ -746,6 +752,32 @@ namespace LacKiem.Sim
                 kit.Add(sd);
             }
             return kit;
+        }
+
+        /// <summary>
+        /// Phát chiêu của người chơi ảo phe người chơi (đồng đội ở chiến trường) nhắm kẻ địch t: khúc đàn ngồi tấu (vùng Friendly đánh kẻ địch),
+        /// trận bật tắt qua bộ não chung; còn lại qua AllyResolve như đồng đội (đạn, vùng Friendly trúng Mobs)
+        /// </summary>
+        void PkAllyResolve(Actor m, PkMind k, SkillDef q, Actor t)
+        {
+            if (q.Sit && Tr(q.Ticks)) { PkSongStart(m, k, q, q.Coef); return; }
+            if (q.Toggle) { PkToggle(m, q); return; }
+            if (q.Kind == "buff" && q.Dance && q.Buff == null) { PkSongStop(m, k); return; }
+            if (q.Kind == "summon" || q.Trap) return;
+            // Lướt (AllyResolve của đồng đội không có): lướt tới cách kẻ địch 1 ô, không quá tầm chiêu (xung kích đã lao trong lúc ra đòn), rồi đánh
+            if (q.Kind == "dash")
+            {
+                if (!q.Rush)
+                {
+                    double dx = t.X - m.X, dy = t.Y - m.Y, l = JsMath.Hypot(dx, dy), go = Math.Min(q.Range, l > 1 ? l - 1 : 0);
+                    double f = l > 1e-6 ? go / l : 0, nx = m.X + dx * f, ny = m.Y + dy * f;
+                    if (!Blocked(nx, ny)) { m.X = nx; m.Y = ny; }
+                }
+                Emit(new FxEvent { Fx = q.Fx, X = t.X, Y = t.Y, Dir = m.Dir, R = q.Radius, Color = q.Color, Skill = Bf == null ? q.Id : null, Src = m.Id });
+                if ((q.Coef > 0 || q.Debuff != null) && JsMath.Hypot(t.X - m.X, t.Y - m.Y) < q.Radius + 1 + t.R) Hit(m, t, q.Coef, q);
+                return;
+            }
+            AllyResolve(m, q, t, t.X, t.Y);
         }
     }
 }

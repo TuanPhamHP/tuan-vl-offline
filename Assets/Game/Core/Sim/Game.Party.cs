@@ -528,12 +528,14 @@ namespace LacKiem.Sim
             var p = Player;
             foreach (var a in Allies.ToArray())
             {
-                var s = ally[a.Id];
-                CdTick(s.Cds, CastHold(a), dt);
-                s.Think -= dt; s.PotCd -= dt; s.Quiet += dt;
+                var s = ally[a.Id]; var bps = BfPs(a);
+                // Đồng đội chiến trường có bộ não chung (Game.ChienTruong.Brain.cs): hồi chiêu, nghĩ, bình do PkAlways lo
+                if (bps == null) { CdTick(s.Cds, CastHold(a), dt); s.Think -= dt; s.PotCd -= dt; }
+                s.Quiet += dt;
                 // Gục: nằm REVIVE giây rồi đứng dậy cạnh người chơi với nửa máu; ở chiến trường thì dậy ở hậu doanh sau ChienTruong.REVIVE giây
                 if (a.Hp <= 0)
                 {
+                    if (bps != null) BfDeadTick(a, s, dt);
                     if (a.State != "dead")
                     {
                         a.State = "dead"; a.StateT = 0; a.Path = new List<Pt>(); a.Buffs = new List<Buff>(); s.Pend = null; s.Back = false;
@@ -551,7 +553,9 @@ namespace LacKiem.Sim
                 TickBuffs(a, dt); if (a.Hp <= 0) continue;
                 // Lôi đài là chuyện một chọi một: đồng đội đứng ngoài
                 if (Duel != null) { a.Path = new List<Pt>(); continue; }
-                if (HasStun(a)) { if (a.State == "cast") { a.State = "idle"; s.Pend = null; } continue; }
+                if (bps != null) { BfUpkeep(a, bps, dt); if (a.Hp <= 0) continue; }
+                if (HasStun(a)) { if (a.State == "cast") { a.State = "idle"; s.Pend = null; if (bps != null) bps.Pend = null; } continue; }
+                if (bps != null) { BfAct(a, s, bps, true, dt); continue; }
                 // Hồi phục ngoài trận, uống bình trong trận
                 if (s.Quiet > 5) { a.Hp = Math.Min(a.St.HpMax, a.Hp + a.St.HpMax * Bots.OUT_REGEN * dt); a.Mp = Math.Min(a.St.MpMax, a.Mp + a.St.MpMax * Bots.OUT_REGEN * dt); }
                 else a.Mp = Math.Min(a.St.MpMax, a.Mp + a.St.MpRegen * dt);

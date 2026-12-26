@@ -106,7 +106,13 @@ namespace LacKiem.Sim
         {
             var b = new BotDef { Id = "ct_" + d.Id, Name = d.Name, Sect = d.Sect, Branch = d.Branch, Female = d.Female };
             double lv = Math.Max(Skills.SECT_JOIN_LVL, Math.Min(Bots.LVL_MAX, C.Lvl + Math.Round(mine ? bfRng.Range(ChienTruong.ALLY_LV_LO, ChienTruong.ALLY_LV_HI) : bfRng.Range(ChienTruong.FOE_LV_LO, ChienTruong.FOE_LV_HI))));
-            var c = BotChar(b, lv, out var kit); var st = Chars.CalcStats(c);
+            // Vòng C (pk-ai.md mục 5): bot hai phe là nhân vật đầy đủ như người chơi cùng cấp (Chars.BuildFighter như bot giang hồ), đánh bằng bộ
+            // não PK chung (Game.ChienTruong.Brain.cs); nhánh trống thì dựng kiểu cũ (BotChar) và đánh như cũ
+            int tier = BfTier(d); bool brain = !string.IsNullOrEmpty(d.Branch);
+            List<SkillDef> kit; Char c;
+            if (brain) { c = Chars.BuildFighter(new FighterSpec { Name = d.Name, Gender = d.Female ? "nu" : "nam", Sect = d.Sect, Branch = d.Branch, Lvl = lv, Tier = tier, Epoch = C.Epoch, Seed = GiangHo.Mix(GiangHo.Hash(d.Id), (uint)lv) }); kit = PcFarmKit(c); }
+            else c = BotChar(b, lv, out kit);
+            var st = Chars.CalcStats(c);
             var at = BfSpot(mine ? Bf.Side : Bf.Foe);
             var a = new Actor
             {
@@ -116,6 +122,7 @@ namespace LacKiem.Sim
             ally[a.Id] = new AllyState { Def = b, C = c, Kit = kit, Slot = slot };
             if (mine) Allies.Add(a);
             else { a.Def = PkDef(c.Sect); bfFoes.Add(a); Mobs.Add(a); }
+            if (brain) BfBrainNew(a, ally[a.Id], d, mine, tier);
         }
 
         /// <summary>Một chỗ trống trong vùng hòa bình của phe</summary>
@@ -181,6 +188,7 @@ namespace LacKiem.Sim
             var at = BfSpot(BfSideOf(a));
             a.X = a.Px = at.X; a.Y = a.Py = at.Y; a.Hp = a.St.HpMax; a.Mp = a.St.MpMax; a.State = "idle"; a.StateT = 0; a.Path = new List<Pt>(); a.Buffs = new List<Buff>(); a.Target = 0;
             if (a.Kind == "bf" && !Mobs.Contains(a)) Mobs.Add(a);
+            if (a != Player) { if (ally.TryGetValue(a.Id, out var s0)) s0.Back = false; BfBrainLife(a, a.Kind == "ally"); }
         }
 
         void TickBattle(double dt)
@@ -229,6 +237,7 @@ namespace LacKiem.Sim
         /// <summary>Dọn trận: bỏ bot hai phe; gọi trước khi đổi map</summary>
         void BfClear()
         {
+            BfBrainClear();
             foreach (var a in Allies) ally.Remove(a.Id); Allies.Clear();
             foreach (var a in bfFoes) { ally.Remove(a.Id); Mobs.Remove(a); }
             bfFoes.Clear(); Bf = null; Rev++;
@@ -311,12 +320,14 @@ namespace LacKiem.Sim
         {
             foreach (var a in bfFoes.ToArray())
             {
-                var s = ally[a.Id];
-                CdTick(s.Cds, CastHold(a), dt);
-                s.Think -= dt; s.PotCd -= dt;
-                if (a.Hp <= 0) { s.Down -= dt; if (s.Down <= 0) BfRevive(a); continue; }
+                var s = ally[a.Id]; var ps = BfPs(a);
+                // Bot có bộ não chung (Game.ChienTruong.Brain.cs): hồi chiêu, nghĩ, bình, khinh công do PkAlways lo như đấu thủ lôi đài
+                if (ps == null) { CdTick(s.Cds, CastHold(a), dt); s.Think -= dt; s.PotCd -= dt; }
+                if (a.Hp <= 0) { if (ps != null) BfDeadTick(a, s, dt); s.Down -= dt; if (s.Down <= 0) BfRevive(a); continue; }
                 TickBuffs(a, dt); if (a.Hp <= 0) continue;
-                if (HasStun(a)) { if (a.State == "cast") { a.State = "idle"; s.Pend = null; } continue; }
+                if (ps != null) { BfUpkeep(a, ps, dt); if (a.Hp <= 0) continue; }
+                if (HasStun(a)) { if (a.State == "cast") { a.State = "idle"; s.Pend = null; if (ps != null) ps.Pend = null; } continue; }
+                if (ps != null) { BfAct(a, s, ps, false, dt); continue; }
                 a.Mp = Math.Min(a.St.MpMax, a.Mp + a.St.MpRegen * dt);
                 if (a.Hp < a.St.HpMax * Bots.POT_AT && s.PotCd <= 0) { double h = Js.Round(a.St.HpMax * Bots.POT_HEAL); a.Hp = Math.Min(a.St.HpMax, a.Hp + h); s.PotCd = Bots.POT_CD; }
                 else if (a.Mp < a.St.MpMax * Bots.MP_POT_AT && s.PotCd <= 0) { a.Mp = Math.Min(a.St.MpMax, a.Mp + a.St.MpMax * Bots.MP_POT); s.PotCd = Bots.POT_CD; }

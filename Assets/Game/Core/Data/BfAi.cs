@@ -1,0 +1,33 @@
+// Số liệu lớp chiến thuật chiến trường của bộ não PK chung (docs/thiet-ke/pk-ai.md mục 5, vòng C; chủ dự án 26/12/2026: bot PK "thông minh"
+// ở mọi hoạt động, chiến trường thì giữ đội hình, dồn mục tiêu yếu, che người máu thấp, giành giữ mục tiêu trận, rút về hồi máu). Mọi số do
+// agent code chọn, chỉnh theo bộ đo Tools/Sim (ChienTruongRun), chờ chủ dự án duyệt.
+namespace LacKiem.Data
+{
+    public static class BfAi
+    {
+        /// <summary>
+        /// Chọn mục tiêu mỗi PICK giây (đang ra đòn thì giữ): điểm = −khoảng cách × DIST_K + máu đã mất × LOW_K (dồn mục tiêu yếu) + số đồng đội
+        /// đang nhắm nó (tối đa FOCUS_MAX) × FOCUS_K (dồn cùng một người) + PEEL_K nếu nó đang đánh đồng đội máu dưới PEEL_HP trong PEEL_R ô (che
+        /// người máu thấp) + STICK cho mục tiêu đang đánh. Kẻ địch đứng cách hậu doanh của nó dưới CAMP_GAP ô ngoài vùng hòa bình thì bỏ qua (đừng
+        /// đuổi vào sát hậu doanh địch), trừ khi máu nó dưới CHASE_HP
+        /// </summary>
+        public const double PICK = 0.5, DIST_K = 0.12, LOW_K = 1.5, FOCUS_K = 0.35, PEEL_K = 1.0, PEEL_HP = 0.4, PEEL_R = 8, STICK = 0.4, CAMP_GAP = 3, CHASE_HP = 0.25;
+        public const int FOCUS_MAX = 3;
+
+        /// <summary>
+        /// Giữ thôn giữa (mục tiêu trận): không thấy địch thì cả đội tụ quanh thôn giữa (vòng HOLD_RING ô, mỗi người một chỗ theo Slot, lệch về phía
+        /// hậu doanh mình HOLD_BACK ô); đếm người còn sống trong HOLD_R ô quanh thôn giữa, phe mình từ HOLD_MIN người và hơn phe địch từ HOLD_PUSH
+        /// người thì đẩy lên hậu doanh địch như cũ. Giữ đội hình: đi tới thôn giữa hay đẩy lên mà đã đi trước tâm đội (những người đã ra khỏi
+        /// hậu doanh) quá LEASH ô thì đứng chờ người sau
+        /// </summary>
+        public const double HOLD_R = 9, HOLD_RING = 4, HOLD_BACK = 2, LEASH = 10;
+        public const int HOLD_MIN = 5, HOLD_PUSH = 3;
+
+        /// <summary>
+        /// Rút về hậu doanh hồi máu: máu dưới RETREAT_HP, hay dưới RETREAT_DRY mà hết bình (bình đã uống đủ, đang hồi); mỗi lần sống mang tối đa
+        /// POTS bình như người chơi mua đủ bình đi chiến trường
+        /// </summary>
+        public const double RETREAT_HP = 0.2, RETREAT_DRY = 0.35;
+        public const int POTS = 6;
+    }
+}

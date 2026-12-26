@@ -1742,14 +1742,15 @@ namespace LacKiem.Sim
                 double was = z.T; z.T += dt; if (Tr(z.Follow)) { z.X = p.X; z.Y = p.Y; }
                 // Cầm khúc ngồi tấu: nhịp do SongTick đánh (Game.Song.cs); vùng chỉ bám người, khúc đã dừng (chết, bị ngắt) thì tan
                 if (z.Friendly && z.Owner == p.Id && z.Skill != null && z.Skill.Sit) { if (Playing != z.Skill.Id) z.T = z.Dur + 1; continue; }
-                if (z.Chase.HasValue) { var cm = MobAlive(z.Chase.Value); if (cm != null) { z.X = cm.X; z.Y = cm.Y; } }
+                if (z.Chase.HasValue) { var cm = MobAlive(z.Chase.Value) ?? (z.Friendly ? Allies.Find(x => x.Id == z.Chase.Value && x.Hp > 0) : null); if (cm != null) { z.X = cm.X; z.Y = cm.Y; } }
                 if (z.T < 0) continue;
                 // Sự kiện nổ không mang id chiêu là của vùng địch (Director coi là vùng địch nổ); vùng trễ của người chơi không phát
                 if (was < 0 && !z.Friendly) Emit(new FxEvent { Fx = z.Fx, X = z.X, Y = z.Y, Dir = 0, R = z.R, Color = z.Color });
                 z.Next -= dt; if (z.Next > 0) continue; z.Next += z.Every;
                 var o = Actor(z.Owner); if (o == null || (o.Hp <= 0 && !z.Friendly)) { z.T = z.Dur + 1; continue; }
                 // Điệu múa trừ nội lực theo nhịp của nó; không đủ nội lực thì dừng múa
-                if (z.Friendly && z.Skill != null && (z.Skill.Dance || z.Skill.DanceBuff) && Tr(z.Skill.Drain))
+                // Khúc đàn của người chơi ảo (vùng Chase) trừ nội lực theo nhịp ở PkSongTick, không trừ lần nữa ở đây
+                if (z.Friendly && z.Skill != null && (z.Skill.Dance || z.Skill.DanceBuff) && Tr(z.Skill.Drain) && !z.Chase.HasValue)
                 {
                     double need = z.Skill.Drain.Value * z.Every;
                     if (o.Mp < need) { z.T = z.Dur + 1; Log(z.Skill.Name + " dừng vì hết nội lực.", "info"); Rev++; continue; }

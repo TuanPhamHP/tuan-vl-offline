@@ -1,0 +1,141 @@
+// Lớp chiến thuật chiến trường của bộ não PK chung (Sim/Game.ChienTruong.Brain.cs, docs/thiet-ke/pk-ai.md mục 5): bot hai phe dựng như người
+// chơi cùng cấp, có bộ não chung; đòn vùng của phe địch trúng đồng đội; chọn mục tiêu dồn người yếu, che đồng đội máu thấp; máu thấp thì rút
+// về hậu doanh; chưa thấy địch thì giữ thôn giữa thay vì kéo một mình lên hậu doanh địch.
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using LacKiem.Bot;
+using LacKiem.Core;
+using LacKiem.Data;
+using LacKiem.Sim;
+using NUnit.Framework;
+
+namespace LacKiem.Tests
+{
+    public class ChienTruongAiTests
+    {
+        const double DT = 0.05;
+        [SetUp] public void Jx2World() => World.JX2_ONLY = true;
+        [TearDown] public void Legacy() => World.JX2_ONLY = false;
+        static void Run(Game g, double sec) { for (int i = 0; i < sec / DT; i++) { g.Tick(DT); g.Events.Clear(); } }
+        static double Dist(Actor a, double x, double y) => Math.Sqrt((a.X - x) * (a.X - x) + (a.Y - y) * (a.Y - y));
+
+        /// <summary>Người chơi cấp 60 Võ Đang Đạo Gia phe Tống đã vào trận, qua giai đoạn chuẩn bị</summary>
+        static Game Fight()
+        {
+            var c = Chars.SimChar("Thử", BotConfig.DefaultBot()); c.Lvl = 60; c.Sect = "vodang"; c.Branch = "daogia"; c.Side = Points.SIDE_TONG;
+            c.Skills = new JsMap<double> { [Skills.Basic("vodang", "daogia").Id] = 1 };
+            var g = new Game(c, 13); g.Enter(World.HubOf(ChienTruong.MAP)); g.Refresh();
+            Assert.IsTrue(g.EnterBattle(), g.BattleWhy());
+            Run(g, ChienTruong.READY + 0.2); Assert.AreEqual("fight", g.Bf.Phase);
+            return g;
+        }
+
+        static List<Actor> Foes(Game g) => g.Mobs.Where(m => m.Kind == "bf").ToList();
+
+        /// <summary>Dồn mọi người khác về hậu doanh của phe mình (vùng hòa bình), để dựng thế trận nhỏ ở thôn giữa</summary>
+        static void Clear(Game g, params Actor[] keep)
+        {
+            foreach (var a in g.Allies.Concat(Foes(g)).Concat(new[] { g.Player }))
+            {
+                if (keep.Contains(a)) continue;
+                var cp = ChienTruong.CampOf(a.Kind == "bf" ? g.Bf.Foe : g.Bf.Side); a.X = a.Px = cp.X; a.Y = a.Py = cp.Y; a.Path = new List<Pt>();
+            }
+        }
+
+        static void Put(Game g, Actor a, double dx, double dy)
+        {
+            var mid = ChienTruong.MID; var at = PathFind.NearestFree(g.Map, new Pt(mid.X + dx, mid.Y + dy)) ?? new Pt(mid.X + dx, mid.Y + dy);
+            a.X = a.Px = at.X; a.Y = a.Py = at.Y; a.Path = new List<Pt>();
+        }
+
+        static bool Sees(Game g, Actor a, Actor b) => PathFind.ClearLine(g.Map, new Pt(a.X, a.Y), new Pt(b.X, b.Y), 0.05);
+
+        /// <summary>Đặt b, c cách đều a (lệch dx, ±dy quanh thôn giữa) ở chỗ cả hai có đường nhìn tới a; thôn giữa có nhà che nên thử vài chỗ</summary>
+        static void PutPair(Game g, Actor a, Actor b, Actor c)
+        {
+            foreach (var (dx, dy) in new[] { (4.0, 2.0), (-4.0, 2.0), (2.0, 4.0), (2.0, -4.0), (3.0, 1.5), (-3.0, 1.5), (5.0, 2.5), (-5.0, 2.5) })
+            {
+                Put(g, a, 0, 0); Put(g, b, dx, dy); Put(g, c, dx, -dy);
+                if (Sees(g, a, b) && Sees(g, a, c)) return;
+                Put(g, b, dy, dx); Put(g, c, -dy, dx);
+                if (Sees(g, a, b) && Sees(g, a, c)) return;
+            }
+            Assert.Fail("không tìm được chỗ đứng có đường nhìn quanh thôn giữa");
+        }
+
+        [Test]
+        public void BotHaiPheDungNhuNguoiChoi()
+        {
+            // Bot hai phe là nhân vật đầy đủ (Chars.BuildFighter) có bộ não chung; đồng đội đứng về phe người chơi
+            var g = Fight();
+            bool HasBranch(Actor a) => !string.IsNullOrEmpty(g.AllyDef(a)?.Branch);
+            Assert.Greater(g.Allies.Count(HasBranch), 15);
+            Assert.IsTrue(g.Allies.Where(HasBranch).All(a => g.PkMindOf(a)?.Char != null && g.PkMindOf(a).Ally), "đồng đội có bộ não, đứng phe người chơi");
+            Assert.IsTrue(Foes(g).Where(HasBranch).All(a => g.PkMindOf(a)?.Char != null && !g.PkMindOf(a).Ally), "bot phe địch có bộ não");
+            if (Jx2Items.Loaded) Assert.IsTrue(Foes(g).Exists(a => g.PkMindOf(a).Char.Equip.Values().Exists(it => it?.T != null && Jx2Items.Get(it.T)?.Line == "sm")), "mặc đồ bộ sư môn");
+        }
+
+        [Test]
+        public void VungCuaDichTrungDongDoi()
+        {
+            // Vùng chiêu của bot phe địch (Friendly = false) trúng cả đồng đội của người chơi, không chỉ người chơi
+            var g = Fight(); var al = g.Allies[0]; var f = Foes(g)[0]; Clear(g, al, f); Put(g, al, 0, 0); Put(g, f, 12, 0);
+            double hp0 = al.Hp; var sd = Skills.At(Skills.SKILL[Skills.Basic(g.PkMindOf(f).Char.Sect, g.PkMindOf(f).Char.Branch).Id], 1);
+            g.Zones.Add(new Zone { Id = 9e8, X = al.X, Y = al.Y, R = 2, T = 0, Dur = 1.5, Every = 0.25, Next = 0, Owner = f.Id, Skill = sd, Coef = 1, Friendly = false });
+            // Giữ đồng đội đứng yên trong vùng (không cho né ra), chỉ xét vùng có trúng hay không
+            // Chiêu cấp 1 vào người cấp 60 chỉ ăn 1 máu và hồi lại ngay trong nhịp sau, nên xét máu thấp nhất trong lúc đứng trong vùng
+            double x0 = al.X, y0 = al.Y, lo = hp0;
+            for (int i = 0; i < 20; i++) { al.X = al.Px = x0; al.Y = al.Py = y0; al.Path = new List<Pt>(); g.Tick(DT); g.Events.Clear(); lo = Math.Min(lo, al.Hp); }
+            Assert.Less(lo, hp0, "đồng đội trong vùng của địch phải mất máu");
+        }
+
+        [Test]
+        public void DonNguoiYeuVaCheDongDoiMauThap()
+        {
+            // Một đồng đội ở thôn giữa, hai bot địch cách đều: dồn kẻ máu thấp. Rồi một đồng đội khác máu thấp bị kẻ thứ ba đánh: quay sang che
+            var g = Fight(); var al = g.Allies[0]; var fs = Foes(g); var f1 = fs[0]; var f2 = fs[1];
+            Clear(g, al, f1, f2); PutPair(g, al, f1, f2); f1.Hp = f1.St.HpMax * 0.2;
+            // Mục tiêu chọn trước khi dựng thế (lúc còn ở hậu doanh) bỏ đi, cân nhắc lại ngay
+            var k = g.PkMindOf(al); k.Target = 0; k.PickAt = 0;
+            for (int i = 0; i < 3; i++) { f1.Hp = f1.St.HpMax * 0.2; g.Tick(DT); g.Events.Clear(); }
+            Assert.AreEqual(f1.Id, k.Target, "dồn kẻ địch máu thấp");
+
+            var g2 = Fight(); var a1 = g2.Allies[0]; var a2 = g2.Allies[1]; var fs2 = Foes(g2); var near = fs2[0]; var hunter = fs2[1];
+            Clear(g2, a1, a2, near, hunter); Put(g2, a1, 0, 0); Put(g2, near, 3, 0); Put(g2, a2, -5, 3); Put(g2, hunter, -6, 4);
+            a2.Hp = a2.St.HpMax * 0.25; var kh = g2.PkMindOf(hunter); var k1 = g2.PkMindOf(a1); k1.Target = 0; k1.PickAt = 0;
+            bool peel = false;
+            for (int i = 0; i < 40 && !peel; i++)
+            {
+                kh.Target = a2.Id; hunter.Target = a2.Id; a2.Hp = a2.St.HpMax * 0.25;
+                g2.Tick(DT); g2.Events.Clear(); peel = k1.Target == hunter.Id;
+            }
+            Assert.IsTrue(peel, "che đồng đội máu thấp: đánh kẻ đang đánh người đó dù kẻ khác đứng gần hơn");
+            Assert.Greater(k1.Peels, 0);
+        }
+
+        [Test]
+        public void MauThapThiRutVeHauDoanh()
+        {
+            var g = Fight(); var al = g.Allies[0]; var f = Foes(g)[0]; Clear(g, al, f); Put(g, al, 0, 0); Put(g, f, 5, 0);
+            var k = g.PkMindOf(al); k.Body.FoePots = k.Body.PotMax; al.Hp = al.St.HpMax * 0.15;
+            var cp = ChienTruong.CampOf(g.Bf.Side); double d0 = Dist(al, cp.X, cp.Y);
+            for (int i = 0; i < 20 * 4; i++) { g.Tick(DT); g.Events.Clear(); if (al.Hp > 0) al.Hp = Math.Min(al.Hp, al.St.HpMax * 0.15); }
+            Assert.Greater(k.Retreats, 0, "máu thấp, hết bình thì rút");
+            Assert.Less(Dist(al, cp.X, cp.Y), d0 - 3, "đang về hậu doanh");
+        }
+
+        [Test]
+        public void ChuaThayDichThiGiuThonGiua()
+        {
+            // Chưa thấy địch, phe mình không đông hơn rõ ở thôn giữa: đồng đội đứng giữ quanh thôn giữa, không kéo một mình lên hậu doanh địch
+            var g = Fight(); var al = g.Allies[0]; Clear(g, al); Put(g, al, 0, 0);
+            var foeCamp = ChienTruong.CampOf(g.Bf.Foe); double d0 = Dist(al, foeCamp.X, foeCamp.Y);
+            // Giữ mọi người khác ở hậu doanh suốt lúc đo, để đồng đội này thật sự không thấy địch
+            for (int i = 0; i < 8 / DT; i++) { Clear(g, al); g.Tick(DT); g.Events.Clear(); }
+            var mid = ChienTruong.MID;
+            Assert.Less(Dist(al, mid.X, mid.Y), BfAi.HOLD_R, "giữ quanh thôn giữa");
+            Assert.Greater(Dist(al, foeCamp.X, foeCamp.Y), d0 - 6, "không kéo lên hậu doanh địch");
+        }
+    }
+}

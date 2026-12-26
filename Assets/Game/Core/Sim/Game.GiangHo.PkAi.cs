@@ -166,7 +166,11 @@ namespace LacKiem.Sim
         /// chỗ mình lúc phát); chiêu khóa mục tiêu khác (đòn đơn, chiêu vùng nhắm thẳng mình) không né được. Vùng bám quanh người chơi chỉ bot
         /// đánh xa mới lùi ra. Có chỗ né thì đặt bước né và trả true
         /// </summary>
-        bool PcDodge(Actor a, PcState s, bool ranged, double dist, double dt)
+        /// <remarks>
+        /// vsFoes (người chơi ảo phe người chơi ở chiến trường): mối nguy là vùng, đạn của bot phe địch (Friendly = false) và chiêu quanh thân,
+        /// chiêu nhắm đất bot phe địch đang niệm; không nhìn chiêu của người chơi
+        /// </remarks>
+        bool PcDodge(Actor a, PcState s, bool ranged, double dist, double dt, bool vsFoes = false)
         {
             if (HasRoot(a)) return false;
             var p = Player; object key = null; double when = GiangHo.PK_DODGE_LOOK, go = 0, ux = 0, uy = 0; bool hold = false;
@@ -188,11 +192,21 @@ namespace LacKiem.Sim
             }
             foreach (var z in Zones)
             {
-                if (!z.Friendly || z.T >= z.Dur || z.Wall || z.Trap || z.Chase.HasValue || PcOf(z.Owner) != null || (z.Coef <= 0 && z.Skill?.Debuff == null)) continue;
+                if (vsFoes ? z.Friendly || !IsBfFoe(z.Owner) : !z.Friendly || PcOf(z.Owner) != null) continue;
+                if (z.T >= z.Dur || z.Wall || z.Trap || (!vsFoes && z.Chase.HasValue) || (z.Coef <= 0 && z.Skill?.Debuff == null)) continue;
                 if (z.Follow.HasValue && !ranged) continue;
                 circle(z, z.X, z.Y, z.R, Math.Max(0, -z.T));
             }
-            if (p.State == "cast" && pend != null && !pend.Fired && Tr(pend.Sd.Cd))
+            if (vsFoes)
+                foreach (var o in bfFoes)
+                {
+                    // Chiêu quanh thân, chiêu nhắm đất bot phe địch đang niệm phủ lên mình
+                    if (o.Hp <= 0 || o.State != "cast" || !ally.TryGetValue(o.Id, out var os) || os.Pend == null) continue;
+                    var od = os.Pend; double t = Math.Max(0, o.CastDur * (od.Impact ?? 0.45) - o.StateT);
+                    if (od.Kind == "nova") circle(os, o.X, o.Y, od.Radius, t);
+                    else if (od.Kind == "blast") circle(os, os.PendX, os.PendY, od.Radius, t);
+                }
+            else if (p.State == "cast" && pend != null && !pend.Fired && Tr(pend.Sd.Cd))
             {
                 var sd = SkillAt(pend.Sd.Id); double t = Math.Max(0, p.CastDur * (sd.Impact ?? 0.45) - p.StateT);
                 if (pend.RushLeft > 0 && !pend.Hop) line(pend, p.X, p.Y, pend.Rx * pend.RushV, pend.Ry * pend.RushV, sd.Radius, pend.RushLeft + Skills.RUSH_HIT + sd.Radius, 0, false);
@@ -208,7 +222,8 @@ namespace LacKiem.Sim
             }
             foreach (var q in Projs)
             {
-                if (!q.Friendly || q.Left <= 0 || PcOf(q.Owner) != null || (q.Hit != null && q.Hit.Contains(a.Id))) continue;
+                if (vsFoes ? q.Friendly || !IsBfFoe(q.Owner) : !q.Friendly || PcOf(q.Owner) != null) continue;
+                if (q.Left <= 0 || (q.Hit != null && q.Hit.Contains(a.Id))) continue;
                 line(q, q.X, q.Y, q.Vx, q.Vy, q.R, q.Left, Math.Max(0, q.Delay), false);
             }
             if (key == null) { s.Threat = null; return false; }

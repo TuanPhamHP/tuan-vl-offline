@@ -1,0 +1,216 @@
+// Lớp chiến thuật chiến trường của bộ não PK chung (docs/thiet-ke/pk-ai.md mục 5, vòng C; chủ dự án 26/12/2026: bot PK "thông minh" ở mọi
+// hoạt động). Bot hai phe (đồng đội Kind "ally" và bot phe địch Kind "bf") là nhân vật đầy đủ như người chơi cùng cấp (Chars.BuildFighter),
+// mỗi con một PkMind và một PcState của bộ não chung (Game.Pk.Brain.cs: kế đánh theo nhánh, combo, né, khinh công, bình); phe ta đánh qua
+// AllyResolve, né đòn của phe địch; phe địch đánh qua FoeResolve, đòn vùng và đạn trúng cả người chơi lẫn đồng đội. Lớp này lo việc của đội:
+// chọn mục tiêu (dồn người yếu, dồn cùng một người, che đồng đội máu thấp, không đuổi vào sát hậu doanh địch), giữ thôn giữa và đội hình khi
+// chưa thấy địch, đông hơn rõ thì đẩy lên, rút về hậu doanh hồi máu. Số liệu ở Data/BfAi.cs.
+using System;
+using System.Collections.Generic;
+using LacKiem.Core;
+using LacKiem.Data;
+
+namespace LacKiem.Sim
+{
+    public partial class Game
+    {
+        /// <summary>Trạng thái bộ não chung của bot chiến trường (theo Actor.Id); AllyState vẫn giữ để renderer, đồng đội đọc lượt ra đòn</summary>
+        readonly Dictionary<double, PcState> bfBrain = new Dictionary<double, PcState>();
+
+        /// <summary>PcState của bộ não chung nếu a là bot chiến trường đã gắn bộ não; null nếu không</summary>
+        PcState BfPs(Actor a) => Bf != null && bfBrain.Count > 0 && bfBrain.TryGetValue(a.Id, out var s) ? s : null;
+
+        /// <summary>Hạng đồ của bot chiến trường như bot giang hồ hiện thân (GhTier); giang hồ tắt thì theo chăm cày của hồ sơ</summary>
+        int BfTier(GhDef d) { var g = Gh.Count > 0 ? GhById(d.Id) : null; return g != null ? GhTier(g) : d.Grind >= DoSat.GRIND_TIER ? 1 : 0; }
+
+        /// <summary>Tay nghề theo hồ sơ (như PcKnack của bot giang hồ: hiếu chiến, chăm cày, cấp)</summary>
+        static double BfKnack(GhDef d, double lv) => Math.Min(1, 0.25 + 0.45 * d.War + 0.2 * d.Grind + Math.Min(0.1, lv / 900));
+
+        /// <summary>
+        /// Gắn bộ não chung cho bot chiến trường vừa dựng: PkMind (yếu quyết, dòng kích hoạt sửa chỉ số), PcState với bộ chiêu PK (phe ta bỏ gọi
+        /// thú, bẫy vì thú, bẫy của người chơi ảo chỉ có bản đánh phe người chơi), tay nghề theo hồ sơ
+        /// </summary>
+        void BfBrainNew(Actor a, AllyState s, GhDef d, bool mine, int tier)
+        {
+            var c = s.C; var k = PkNew(a, c); PkJue(k, c, a.St, tier); PkProcsBuild(k, c); a.Hp = a.St.HpMax; a.Mp = a.St.MpMax;
+            var kit = PkKit(k, c, c.Sect, c.Branch, a.Lvl);
+            if (mine) kit.RemoveAll(x => x.Kind == "summon" || x.Trap);
+            double kn = BfKnack(d, a.Lvl);
+            var ps = new PcState { Kit = kit, Cds = s.Cds, Knack = kn };
+            s.Kit = kit; bfBrain[a.Id] = ps;
+            k.Dec = new Rng((uint)(a.Id * 15485863 + 0x6bf));
+            BfBrainLife(a, mine);
+        }
+
+        /// <summary>Một lần sống mới (vào trận, hồi sinh ở hậu doanh): thân mới, bình đầy, quan sát lại từ đầu</summary>
+        void BfBrainLife(Actor a, bool mine)
+        {
+            var k = PkOf(a); var ps = BfPs(a); if (k == null || ps == null) return;
+            PkSongStop(a, k); PkPetsClear(k);
+            int pt = Economy.PotDropTier(a.Lvl, false);
+            var body = new PkBody { PotMax = BfAi.POTS, FoePotT = pt, FoeMpT = Economy.POTS["mp"] != null ? pt : -1 };
+            double kn = ps.Knack; var ai = ArenaAi.TIERS[kn >= 0.8 ? 2 : kn >= 0.55 ? 1 : 0];
+            PkBrainReset(k, body, ai, k.Dec, false, null, null, mine);
+            k.Qi = PkQiMax(k, ps); k.ChainT = 0; k.Chain = null; k.ChainSeen.Clear(); k.PickAt = 0;
+            ps.Pend = null; ps.DodgeTo = null; ps.Threat = null; ps.RushLeft = 0; ps.PrevD = 0; ps.Run = 0; ps.SideTo = null; ps.Think = 0;
+        }
+
+        /// <summary>Bot có bộ não đang gục chờ hồi sinh: hồi chiêu vẫn chạy như người chơi, khúc đàn, thú, mục tiêu bỏ</summary>
+        void BfDeadTick(Actor a, AllyState s, double dt)
+        {
+            CdTick(s.Cds, null, dt);
+            var k = PkOf(a); if (k == null) return;
+            if (k.Song != null) PkSongStop(a, k);
+            if (k.Pets.Count > 0) PkPetsClear(k);
+            k.Target = 0;
+        }
+
+        /// <summary>Việc không tốn lượt của bộ não mỗi nhịp, kể cả lúc bị choáng: hồi chiêu, máu, nội lực, bình, khinh công đang bay, thú, khúc đàn, trận</summary>
+        void BfUpkeep(Actor a, PcState ps, double dt)
+        {
+            var k = PkOf(a); if (k?.Body == null) return;
+            var t = k.Target != 0 ? Actor(k.Target) : null; if (t != null && t.Hp <= 0) t = null;
+            PkAlways(a, k, ps, t, dt); PkPetsTick(k, t, dt); PkSongTick(a, k, t, dt); PkToggleTick(a, dt);
+        }
+
+        /// <summary>
+        /// Một nhịp hành động của bot chiến trường có bộ não (không gọi khi bị choáng): chuẩn bị thì đứng ở hậu doanh; máu thấp thì rút về hồi
+        /// máu; chọn mục tiêu theo đội; không có thì giữ thôn giữa, đội hình; có thì đánh bằng bộ não chung. Đồng bộ lượt ra đòn sang AllyState
+        /// cho renderer, cho bot phe kia quan sát
+        /// </summary>
+        void BfAct(Actor a, AllyState s, PcState ps, bool mine, double dt)
+        {
+            var k = PkOf(a); if (k?.Body == null) return;
+            try
+            {
+                if (Bf.Phase != "fight") { BfAdvance(a, mine, dt); return; }
+                if (k.Body.Leap != null) return;
+                // Rút về hậu doanh: máu rất thấp, hay thấp mà hết bình (BfRetreat giữ tới khi hồi BACK_AT máu)
+                bool was = s.Back;
+                if (!s.Back && a.State != "cast" && k.Song == null)
+                {
+                    var d = k.Body; bool dry = d.FoePots >= d.PotMax || d.FoePotCd > 1.5; double hp = a.Hp / a.St.HpMax;
+                    if (hp < BfAi.RETREAT_HP || (hp < BfAi.RETREAT_DRY && dry)) { s.Back = true; PkSongStop(a, k); }
+                }
+                bool back = BfRetreat(a, s, dt);
+                if (!was && s.Back) k.Retreats++;
+                if (back) { if (PkCanLeap(a, k) && !BfSafe(a)) BfLeapHome(a, k, ps); return; }
+                var t = BfPick(a, mine, k);
+                if (t == null) { k.Target = 0; a.Target = 0; BfHold(a, s, mine, dt); return; }
+                PkFight(a, k, ps, t, dt);
+            }
+            finally
+            {
+                s.CastN = ps.CastN; s.CastId = ps.CastId; s.Pend = a.State == "cast" ? ps.Pend : null; s.PendX = ps.PendX; s.PendY = ps.PendY; s.PendT = ps.PendT;
+            }
+        }
+
+        /// <summary>Rút về: khinh công về phía hậu doanh mình khi được (đúng số khinh công người chơi)</summary>
+        void BfLeapHome(Actor a, PkMind k, PcState ps)
+        {
+            var cp = ChienTruong.CampOf(BfSideOf(a)); double dx = cp.X - a.X, dy = cp.Y - a.Y, d = JsMath.Hypot(dx, dy); if (d < ChienTruong.PEACE_R + 2) return;
+            double go = Math.Min(Skills.QG_RANGE, d - ChienTruong.PEACE_R * 0.5);
+            var to = PathFind.NearestFree(Map, new Pt(a.X + dx / d * go, a.Y + dy / d * go));
+            if (to != null && PkLeapTo(a, k, ps, to.X, to.Y)) k.Escapes++;
+        }
+
+        /// <summary>Người phe x đang nhắm ai (bộ não chung: PkMind.Target; người chơi: lệnh đánh; đồng đội cũ: chiêu đang niệm)</summary>
+        double BfAim(Actor x)
+        {
+            if (x == Player) return Order?.Target ?? 0;
+            var k = PkOf(x); if (k != null && k.Target != 0) return k.Target;
+            return x.Target;
+        }
+
+        /// <summary>
+        /// Chọn mục tiêu theo đội (BfAi): dồn người yếu, dồn cùng một người với đồng đội, che đồng đội máu thấp (đánh kẻ đang đánh người đó), không
+        /// đuổi vào sát hậu doanh địch; đang ra đòn hay chưa tới lượt cân nhắc lại thì giữ mục tiêu cũ. Chỉ chọn người trong tầm thấy, có đường nhìn,
+        /// không đứng trong vùng hòa bình
+        /// </summary>
+        Actor BfPick(Actor a, bool mine, PkMind k)
+        {
+            var cur = k.Target != 0 ? Actor(k.Target) : null;
+            bool ok(Actor o) => o != null && o.Hp > 0 && (o != Player || !Dead) && !BfSafe(o) && Dist(a.X, a.Y, o.X, o.Y) < ChienTruong.SEE * 1.3;
+            if (ok(cur) && (a.State == "cast" || C.Clock < k.PickAt)) return cur;
+            k.PickAt = C.Clock + BfAi.PICK;
+            var foes = new List<Actor>(); var mates = new List<Actor>();
+            if (mine) { foes.AddRange(bfFoes); if (!Dead) mates.Add(Player); mates.AddRange(Allies); }
+            else { if (!Dead) foes.Add(Player); foes.AddRange(Allies); mates.AddRange(bfFoes); }
+            Actor best = null; double bs = double.MinValue; bool bestPeel = false;
+            foreach (var o in foes)
+            {
+                if (o.Hp <= 0 || (o == Player && Dead) || BfSafe(o)) continue;
+                double d = Dist(a.X, a.Y, o.X, o.Y); if (d >= ChienTruong.SEE || !ClearLine(a.X, a.Y, o.X, o.Y, 0.05)) continue;
+                double hpF = o.Hp / Math.Max(1, o.St.HpMax);
+                var oc = ChienTruong.CampOf(BfSideOf(o)); if (Dist(o.X, o.Y, oc.X, oc.Y) < ChienTruong.PEACE_R + BfAi.CAMP_GAP && hpF >= BfAi.CHASE_HP) continue;
+                int focus = 0; bool peel = false; double aim = BfAim(o);
+                foreach (var m in mates)
+                {
+                    if (m == a || m.Hp <= 0) continue;
+                    if (BfAim(m) == o.Id) focus++;
+                    if (m.Id == aim && m.Hp < m.St.HpMax * BfAi.PEEL_HP && Dist(m.X, m.Y, a.X, a.Y) < BfAi.PEEL_R) peel = true;
+                }
+                double sc = -d * BfAi.DIST_K + (1 - hpF) * BfAi.LOW_K + Math.Min(BfAi.FOCUS_MAX, focus) * BfAi.FOCUS_K + (peel ? BfAi.PEEL_K : 0) + (o == cur ? BfAi.STICK : 0);
+                if (sc > bs) { bs = sc; best = o; bestPeel = peel; }
+            }
+            if (best != null && best != cur) { if (bestPeel) k.Peels++; k.Picks++; }
+            if (best != null) k.Target = best.Id;
+            return best;
+        }
+
+        /// <summary>
+        /// Chưa thấy địch: giữ thôn giữa (mục tiêu trận) theo đội hình, mỗi người một chỗ quanh thôn, lệch về phía hậu doanh mình; phe mình đông
+        /// hơn rõ ở thôn giữa thì đẩy lên hậu doanh địch (BfAdvance như cũ), không chạy trước tâm đội quá LEASH ô
+        /// </summary>
+        void BfHold(Actor a, AllyState s, bool mine, double dt)
+        {
+            var mid = ChienTruong.MID; int ours = 0, theirs = 0; double cx = 0, cy = 0; int n = 0;
+            void count(Actor o, bool ourSide)
+            {
+                if (o.Hp <= 0 || (o == Player && Dead)) return;
+                if (Dist(o.X, o.Y, mid.X, mid.Y) < BfAi.HOLD_R) { if (ourSide) ours++; else theirs++; }
+                if (ourSide && !BfSafe(o)) { cx += o.X; cy += o.Y; n++; }
+            }
+            if (mine) { count(Player, true); foreach (var o in Allies) count(o, true); foreach (var o in bfFoes) count(o, false); }
+            else { foreach (var o in bfFoes) count(o, true); count(Player, false); foreach (var o in Allies) count(o, false); }
+            var own = ChienTruong.CampOf(mine ? Bf.Side : Bf.Foe); var foeCamp = ChienTruong.CampOf(mine ? Bf.Foe : Bf.Side);
+            bool push = ours >= BfAi.HOLD_MIN && ours >= theirs + BfAi.HOLD_PUSH;
+            if (n > 1) { cx /= n; cy /= n; }
+            void wait() { if (a.State == "move") { a.State = "idle"; a.Path = new List<Pt>(); } }
+            if (push)
+            {
+                // Giữ đội hình khi đẩy: cách tâm đội quá LEASH ô về phía hậu doanh địch thì đứng chờ
+                if (n > 1 && Dist(a.X, a.Y, foeCamp.X, foeCamp.Y) < Dist(cx, cy, foeCamp.X, foeCamp.Y) && Dist(a.X, a.Y, cx, cy) > BfAi.LEASH) { wait(); return; }
+                BfAdvance(a, mine, dt); return;
+            }
+            // Đi tới thôn giữa theo nhóm: chưa tới thôn mà đã đi trước tâm đội quá LEASH ô thì đứng chờ người sau, không tới thôn một mình
+            if (n > 1)
+            {
+                double da = Dist(a.X, a.Y, mid.X, mid.Y), dc = Dist(cx, cy, mid.X, mid.Y);
+                if (da > BfAi.HOLD_R && da < dc - BfAi.LEASH) { wait(); return; }
+            }
+            double bx = own.X - mid.X, by = own.Y - mid.Y, bl = Math.Max(1e-6, JsMath.Hypot(bx, by)); bx /= bl; by /= bl;
+            // Chỗ đứng trên vòng quanh thôn giữa, phải nhìn thẳng được từ tâm thôn: thôn có nhà, tường; chỗ sau tường thì đường đi vòng rất xa,
+            // nên thử lần lượt các góc kế tiếp, không có chỗ nào thì đứng ở tâm
+            var c0 = PathFind.NearestFree(Map, new Pt(mid.X, mid.Y)) ?? new Pt(mid.X, mid.Y); Pt to = c0;
+            for (int j = 0; j < 8; j++)
+            {
+                double ang = (s.Slot + j) * 0.83 + (mine ? 0 : Math.PI);
+                double px = mid.X + bx * BfAi.HOLD_BACK + JsMath.Cos(ang) * BfAi.HOLD_RING, py = mid.Y + by * BfAi.HOLD_BACK + JsMath.Sin(ang) * BfAi.HOLD_RING;
+                var p = PathFind.NearestFree(Map, new Pt(px, py));
+                if (p != null && PathFind.ClearLine(Map, c0, p)) { to = p; break; }
+            }
+            if (Dist(a.X, a.Y, to.X, to.Y) > 0.6) Chase(a, to.X, to.Y, 0.4, dt);
+            else if (a.State == "move") { a.State = "idle"; a.Path = new List<Pt>(); }
+        }
+
+        /// <summary>Bỏ bộ não của mọi bot chiến trường (hết trận)</summary>
+        void BfBrainClear()
+        {
+            foreach (var kv in bfBrain) { var a = Actor(kv.Key); if (a != null) PkDrop(a); else pkMinds.Remove(kv.Key); }
+            bfBrain.Clear();
+        }
+
+        /// <summary>Bộ đo Tools/Sim đọc: bot chiến trường có bộ não chung không, nó đang nhắm ai</summary>
+        public double BfAimOf(Actor a) => BfAim(a);
+    }
+}

@@ -24,7 +24,8 @@ namespace LacKiem.Sim
         {
             PkSongStop(m, k);
             double dur = (sd.Ticks ?? 0) * (sd.Every ?? 1); if (!(dur > 0)) return;
-            var z = new Zone { Id = nid++, X = m.X, Y = m.Y, R = sd.Radius, T = 0, Dur = dur, Every = sd.Every ?? 1, Next = 0, Owner = m.Id, Skill = sd, Coef = co, Fx = sd.Fx, Color = sd.Color, Friendly = false, Chase = m.Id };
+            // Người chơi ảo phe người chơi (đồng đội ở chiến trường): vùng Friendly đánh kẻ địch trong Mobs
+            var z = new Zone { Id = nid++, X = m.X, Y = m.Y, R = sd.Radius, T = 0, Dur = dur, Every = sd.Every ?? 1, Next = 0, Owner = m.Id, Skill = sd, Coef = co, Fx = sd.Fx, Color = sd.Color, Friendly = k.Ally, Chase = m.Id };
             Zones.Add(z);
             // Hiệu ứng lúc phát khúc mang id chiêu và người tung như chiêu khác của người chơi ảo (hình JX2 ở Jx2FxView)
             Emit(new FxEvent { Fx = sd.Fx, X = m.X, Y = m.Y, Dir = m.Dir, R = sd.Radius, Color = sd.Color, Skill = sd.Id, Src = m.Id });
