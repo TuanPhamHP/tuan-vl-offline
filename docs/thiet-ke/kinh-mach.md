@@ -50,9 +50,60 @@ Kinh Mạch Đồng Nhân (2,1,30730) là vật liệu lên Võ Vương, Võ Tô
 - Ba món ở ô 282 tới 284 của atlas `jx2goods` (`gen_goods.py`), lá bài phó bản qua `GDP` của `gen_dun_cards.py`.
 - Kiểm tra: `KinhMachTests`.
 
-## 5. Vòng sau và chưa chốt
+## 5. Bản đầy đủ (27/12/2026)
 
-- Vòng 2 đã làm: tầng 4 tới 6, Võ Tôn, Võ Hoàng, Võ Thánh, ghép Ngân Nhân, Dịch Cân Đan tẩy mạch, Tụ Linh Hoàn. Còn bốn kỹ năng huyệt cuối mạch (Cấp Tốc, Thiểm Hiển, Phá Phủ, Nội Hỏa).
-- Giao diện theo thiết kế đã làm (97057e8, 9d31f39). Còn: chế độ xem một mạch cho màn nhỏ và cầm dọc (đang thu nhỏ cả bốn mạch), tên huyệt trên bản đồ, DevShot so mẫu bốn cỡ màn.
-- Chờ chủ dự án chọn: Bắc Đẩu Tụ Khí Thuật với đồng đội AI; Đại Tụ Linh Hoàn, Tụ Linh Tiên Đơn.
-- Lời Nhạc Bất Quần, tên và lời dẫn món theo thiết kế đã thay (tên món giữ chữ server).
+Chủ dự án giao làm đầy đủ Kinh mạch trong đợt 7 giờ không hỏi. Bản tra cứu phần còn lại: `~/personal/jx2-combat-formula/research/kinh-mach/kinh-mach-bo-sung.md`. Ký hiệu [Đ] là quyết định của agent theo lệnh "luôn ưu tiên thông tin sát với JX2 server nguyên bản".
+
+### 5.1 Bốn kỹ năng huyệt cuối mạch (vòng 3a)
+
+Engine cho kỹ năng với cấp bằng tầng huyệt (tối đa 6), gỡ khi huyệt về tầng 0. Trị nội suy tuyến tính giữa cấp 1 và 6. Ba chiêu chủ động hiện ở bảng chiêu, đặt được lên thanh phím, dùng được trong thành, không giới hạn vũ khí; auto không dùng [Đ].
+
+| Huyệt | Kỹ năng | Luật |
+|---|---|---|
+| Bách Li (Nhậm) | Cấp Tốc | Bật, tắt. Mỗi giây trừ 2 thể lực, hết thể lực thì tắt. Khi di chuyển, cứ 2 giây thêm một nấc tốc chạy 15% (tầng 5, 6: 20%) tới trần 37%, 40%, 43%; đứng yên thì nấc về 0 [Đ]. Né tránh +20 tới +80. Không dùng khi cưỡi ngựa, không tốn nội lực, không hồi chiêu. Dùng chiêu khác không tắt [Đ: script không có luật này]. |
+| Tinh Minh (Đốc) | Thiểm Hiển | Tốn 5% nội lực tối đa, dịch chuyển tức thì tới điểm chọn trong tầm 600 đơn vị engine, không vào ô chặn [Đ]. Hồi chiêu 300, 240, 180, 120, 60, 30 giây. Không dùng khi cưỡi ngựa; dùng mọi nơi trừ chỗ game đã cấm dịch chuyển [Đ]. |
+| Thiếu Xung (Đới) | Phá Phủ | Tốn 5% nội lực tối đa, 10 giây sinh lực tối đa +3.000 tới +8.000, phòng nội và ngoại +200 tới +400; hồi chiêu 300 giây; dùng được khi cưỡi ngựa. Không hồi máu; hết hiệu lực thì sinh lực kẹp về trần cũ. |
+| Khí Xung (Xung) | Nội Hỏa | Bị động: Nội công +25 tới +50, đánh chí mạng +5% tới +20%. Chữ theo magic `state_critical_hit_rate`, không theo chữ "chính xác" của client [Đ]. |
+
+### 5.2 Sáu hiệu ứng "tấn công có tỷ lệ" (vòng 3b)
+
+Khi đánh trúng đối thủ (cùng luật đối thủ với dòng kích hoạt Văn Sức), duyệt các huyệt đang mở; gieo bằng RNG riêng và chỉ gieo khi có huyệt, để sim không lệch.
+
+| Huyệt | Hiệu ứng | Trị tầng 1 tới 6 | Luật |
+|---|---|---|---|
+| Hậu Đỉnh | Kèm độc sát | 150 tới 480 | Game chưa có độc sát: giữ "chưa có tác dụng" như dòng cùng loại của Văn Sức [Đ] |
+| Bách Hội | Sát thương tăng thêm | 120 tới 384 | 10% mỗi đòn trúng, 10 giây, giãn cách 2 giây |
+| Thân Trụ | Cổ độc lên mục tiêu | 200 tới 640 | Mỗi đòn trúng gắn hay làm mới cổ độc 10 giây |
+| Phong Phủ | Đòn kèm cổ độc | 250 tới 800 | 10% nhận lớp 10 giây (giãn cách 2 giây); trong lớp, mỗi đòn trúng gắn cổ độc như Thân Trụ |
+| Thiên Tông | Ngoại công % | 10% tới 30% | 10%, 10 giây, giãn cách 2 giây |
+| Thương Khúc | Nội công % | 10% tới 30% | như Thiên Tông |
+
+Trạng thái cùng dòng làm mới thời gian, không cộng dồn. Cổ độc dùng đường độc của yếu quyết.
+
+### 5.3 Nguồn chân khí thêm (vòng 3c)
+
+- Chiến trường Nhạn Môn Quan: nhận thưởng sau trận cộng 10 chân khí khi thua, 30 khi thắng (`t_award_zhanchang`). Trận nhỏ 5, 15 khi game có trận nhỏ.
+- Tẩy Trần Đan (2,1,30613): rơi ở rương boss Lương Sơn cấp 4 (4%) và cấp 5 (5%). Dùng nhập số viên, mỗi viên 400 chân khí, chỉ khi Khí Hải + Đan Điền < 150.000, số viên tối đa `⌈(150.000 − Khí Hải − Đan Điền) / 400⌉`.
+- Danh hiệu cảnh giới chỉ để hiển thị, không cộng thuộc tính; làm khi game có bảng danh hiệu.
+- Để sau vì game chưa có hoạt động: Thiên Môn Trận (180 tới 420 khi thắng), Tài Nguyên Chiến (10), ba chuỗi gtask Hoa Sơn (2.185, 8.000 chân khí), Bắc Đẩu Tụ Khí Thuật với đồng đội AI, Đại Tụ Linh Hoàn, Tụ Linh Tiên Đơn.
+
+### 5.4 Không làm
+
+Cảnh giới 7 tới 12 và huyệt tầng 7 tới 12 của client mới (Võ Thần, Động Minh…): server không có [Đ].
+
+## 6. Kế hoạch tổng thể đợt 27/12/2026
+
+Cùng đợt với [tiem-nang.md](tiem-nang.md) và [dung-luyen.md](dung-luyen.md). Mỗi lượt build, test, sim lần lượt theo luật RAM, commit và push sau mỗi lượt lớn, không build web, không deploy.
+
+1. Tiềm năng sát server (tiem-nang.md), sim 64 giờ trước và sau; sửa bố cục bảng Kinh mạch ở màn ngang thấp.
+2. Kinh mạch vòng 3b (hiệu ứng có tỷ lệ) và 3c (chiến trường, Tẩy Trần Đan).
+3. Dung Luyện DL1 (lõi, chỉ số, nguồn tạm) và DL2 (bảng, nút ở bảng Nhân vật).
+4. Kinh mạch vòng 3a (bốn kỹ năng huyệt).
+5. Dung Luyện DL3 (Dung Luyện Thạch, Hào Hiệp, Vẩy Kỳ Lân).
+6. DevShot, cập nhật tài liệu, prompt cho agent thiết kế (tranh món Dung Luyện, bảng Dung Luyện).
+
+## 7. Chưa chốt
+
+- Giao diện còn: chế độ xem một mạch cho màn nhỏ và cầm dọc, tên huyệt trên bản đồ.
+- Chờ chủ dự án chọn: Bắc Đẩu Tụ Khí Thuật với đồng đội AI; nguồn Đại Tụ Linh Hoàn, Tụ Linh Tiên Đơn.
+- Các [Đ] ở mục 5 nếu chủ dự án muốn khác: Cấp Tốc tắt khi ra chiêu, Hậu Đỉnh quy về độc, chữ Nội Hỏa.
