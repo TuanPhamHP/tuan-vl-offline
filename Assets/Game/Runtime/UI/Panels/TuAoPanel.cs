@@ -114,6 +114,7 @@ namespace LacKiem.Runtime.UI
                 list.Add(GearUi.Dim("Thú cưỡi đang có tự tính vào mị lực; cưỡi, cất ngựa ở ô thú cưỡi của bảng Nhân vật.", 12));
             }
             cols.Add(list);
+            if (DevSel != null) { sel = DevSel; DevSel = null; }
             var st = sel != null ? Jx2Items.Get(sel) : null;
             if (st == null) tryT = null;
             if (st != null)

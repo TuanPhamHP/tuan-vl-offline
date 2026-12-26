@@ -15,6 +15,8 @@ namespace LacKiem.Runtime.UI
     public sealed partial class TuAoPanel
     {
         Portrait3D Pv => App != null && App.View != null ? App.View.Portrait : null;
+        /// <summary>DevShot: món chọn sẵn ở lần vẽ kế (soi thử áo)</summary>
+        public static string DevSel;
         /// <summary>Mẫu đang thử; null là không thử (tắt máy quay chân dung)</summary>
         string tryT;
 
