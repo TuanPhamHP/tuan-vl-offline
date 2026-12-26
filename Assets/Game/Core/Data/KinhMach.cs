@@ -187,7 +187,23 @@ namespace LacKiem.Data
             ["state_hat_restore_time"] = "helm", ["state_clothes_restore_time"] = "armor", ["state_trousers_restore_time"] = "pants", ["state_weapon_restore_600s"] = "weapon",
         };
         public const double RESTORE_EVERY = 600;
-        public static bool SpecialLive(string magic) => magic == M_EQUIP_NEED || magic == M_EXP || RESTORE_SLOT.ContainsKey(magic);
+        /// <summary>Kiên Tĩnh, Chính Doanh, Âm Đô: Gân cốt ảnh hưởng sinh lực, Sức mạnh ảnh hưởng ngoại công, Nội công ảnh hưởng nội công +% (Chars.CalcStats)</summary>
+        public const string M_VIT_LIFE = "state_vitality_life_per_add", M_STR_ATK = "state_strength_attack_per_add", M_ENE_ATK = "state_energy_i_attack_per_add";
+        public static bool SpecialLive(string magic) => magic == M_EQUIP_NEED || magic == M_EXP || RESTORE_SLOT.ContainsKey(magic) || magic == M_VIT_LIFE || magic == M_STR_ATK || magic == M_ENE_ATK;
+        /// <summary>Ba hệ số "tiềm năng ảnh hưởng chỉ số" (phần, 0,05 là 5%) của c trong một lượt duyệt huyệt; chưa có cảnh giới thì 0</summary>
+        public static void PerOf(Char c, out double vitLife, out double strAtk, out double eneAtk)
+        {
+            vitLife = strAtk = eneAtk = 0;
+            if (c?.Mats == null || c.Mats[K_REALM] <= 0) return;
+            foreach (var n in NODES)
+            {
+                int l = (int)System.Math.Max(0, System.Math.Min(MAX_LEVEL, c.Mats[NodeKey(n.Id)])); if (l <= 0) continue;
+                foreach (var a in n.Attrs)
+                {
+                    if (a.Magic == M_VIT_LIFE) vitLife += a.V[l - 1] / 100; else if (a.Magic == M_STR_ATK) strAtk += a.V[l - 1] / 100; else if (a.Magic == M_ENE_ATK) eneAtk += a.V[l - 1] / 100;
+                }
+            }
+        }
         /// <summary>Tổng trị của loại thuộc tính magic ở các huyệt đã thông của c (0 khi chưa có cảnh giới)</summary>
         public static double SumOf(Char c, string magic)
         {

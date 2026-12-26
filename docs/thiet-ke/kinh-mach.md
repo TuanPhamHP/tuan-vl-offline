@@ -92,7 +92,8 @@ Trạng thái cùng dòng làm mới thời gian, không cộng dồn. Cổ đ�
 - Kiến Li (`state_dec_equip_need`): giảm cấp yêu cầu trang bị 3 tới 8 (`Chars.EquipWhy`). Cùng đợt sửa điều kiện cấp mặc đồ: cấp từ 100 trở lên là cấp quy đổi của JX2 (590 là trùng sinh 5 cấp 90, 690 là trùng sinh 6 cấp 90) như Kim Xà đã làm; trước đó đồ Hào Hiệp, Hỏa Phụng, nhẫn 790 không mặc được từ túi.
 - Quan Nguyên (`state_inc_exp_gain`): kinh nghiệm nhận được tăng 5% tới 30% (`Game.GainXp`).
 - Tuyền Ky, Tử Cung, Thiên Đột, Liêm Tuyền: mỗi 600 giây hồi 2 tới 4 độ bền cho nón, áo, quần, vũ khí đang mặc (`Game.KmRestoreTick`, theo đồng hồ nhân vật).
-- Còn chưa có cơ chế: độc sát (Huyền Khu, Hậu Đỉnh), vác năng (game không có sức mang), tốc cưỡi ngựa cộng thêm (chưa rõ thang của trị 100 tới 200%), ba loại "thuộc tính ảnh hưởng" (Gân cốt ra sinh lực, Sức mạnh ra ngoại công, Nội công ra nội công; nằm ở vòng tâm pháp của CalcStats do phiên Mật tịch giữ), tránh đẩy lùi.
+- Kiên Tĩnh, Chính Doanh, Âm Đô: phần sinh lực do Gân cốt, phần ngoại công do Sức mạnh, phần nội công do Nội công tăng 5% tới 20% (`KinhMach.PerOf`, đặt sau khi có tiềm năng cuối trong `CalcStats`, phiên Mật tịch đồng ý).
+- Còn chưa có cơ chế: độc sát (Huyền Khu, Hậu Đỉnh), vác năng (game không có sức mang), tốc cưỡi ngựa cộng thêm (chưa rõ thang của trị 100 tới 200%), tránh đẩy lùi.
 
 ### 5.5 Không làm
 

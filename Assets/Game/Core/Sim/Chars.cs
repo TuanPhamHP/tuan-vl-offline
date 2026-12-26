@@ -606,7 +606,10 @@ namespace LacKiem.Sim
             // Đan Tiểu Thế Giới (tieu-the-gioi.md mục 5): phần trăm vĩnh viễn nhân vào chỉ số cuối, mỗi chỉ số tối đa TheLuc.PILL_CAP
             var pill = c.TheLuc?.Pill;
             double PillK(string k) => pill == null ? 1 : 1 + Math.Min(TheLuc.PILL_CAP, Math.Max(0, pill[k]));
-            double hpMax = Jx2Combat.RoundLife((Jx2Combat.LifeOf(br, c.Lvl, vit) + lin[L_HP] + iHp + p.Hp) * (1 + p.HpP) * PillK("hp"));
+            // Huyệt Kiên Tĩnh, Chính Doanh, Âm Đô (KinhMach.PerOf): phần sinh lực do Gân cốt, phần công do Sức mạnh (ngoại), Nội công (nội) tăng thêm %
+            KinhMach.PerOf(c, out double kmVit, out double kmStr, out double kmEne);
+            double vitLife = kmVit > 0 ? (Jx2Combat.LifeOf(br, c.Lvl, vit) - Jx2Combat.LifeOf(br, c.Lvl, 0)) * kmVit : 0;
+            double hpMax = Jx2Combat.RoundLife((Jx2Combat.LifeOf(br, c.Lvl, vit) + vitLife + lin[L_HP] + iHp + p.Hp) * (1 + p.HpP) * PillK("hp"));
             // Kháng từ đồ đổi thành điểm, đi chung đường cong của Ý Chí để không phá trần
             var res = new JsMap<double>();
             foreach (var e in Attrs.ELEMS) res[e] = Math.Min(CAPS.EleRes, Attrs.BaseRes(c.Lvl) + cv(C_ELERES, Attrs.RatingOf(p.ResOf(e), CAP[C_ELERES] ?? 0.3)));
@@ -618,8 +621,8 @@ namespace LacKiem.Sim
             bool noi = Skills.DmgOf(c.Sect, c.Branch) == "noi";
             double K(int st) { int o = st * 5; return pk5 == null ? 0 : pk5[o] * str + pk5[o + 1] * dex + pk5[o + 2] * ene + pk5[o + 3] * vit + pk5[o + 4] * obs; }
             double kDmg = K(Skills.K_DMG);
-            double pAdd = (ex != null && !noi ? ex[0] * str + ex[1] * dex + ex[2] * obs : str) + iAtk + p.Dmg + kDmg + lin[L_PATK];
-            double mAdd = (ex != null && noi ? ex[0] * ene + ex[1] * dex + ex[2] * obs : ene) + iAtk + p.Dmg + kDmg + lin[L_MATK];
+            double pAdd = (ex != null && !noi ? ex[0] * str * (1 + kmStr) + ex[1] * dex + ex[2] * obs : str * (1 + kmStr)) + iAtk + p.Dmg + kDmg + lin[L_PATK];
+            double mAdd = (ex != null && noi ? ex[0] * ene * (1 + kmEne) + ex[1] * dex + ex[2] * obs : ene * (1 + kmEne)) + iAtk + p.Dmg + kDmg + lin[L_MATK];
             double pk = (1 + p.AtkP + p.PatkP) * PillK("patk"), mk = (1 + p.AtkP + p.MatkP) * PillK("matk");
             if (tt) { double dk = 1 + Tt("dmg"); pk *= dk; mk *= dk; }
             double pMin = Math.Floor((wPMin + pAdd) * pk), pMax = Math.Max(pMin + 1, Math.Floor((wPMax + pAdd) * pk));

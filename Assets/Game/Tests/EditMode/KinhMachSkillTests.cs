@@ -96,5 +96,15 @@ namespace LacKiem.Tests
             w.Dur = w.DurMax - 10; c.Clock = 1200.5; Tick(g, 0.05);
             Tick(g, 600); Assert.AreEqual(w.DurMax - 6, w.Dur, 1e-9, "tầng 6: mỗi 600 giây hồi 4 độ bền vũ khí");
         }
+
+        [Test]
+        public void TiemNangAnhHuongChiSo()
+        {
+            var g = NewGame(); var c = g.C; int kt = KinhMach.NODES.First(n => n.Attrs.Any(a => a.Magic == KinhMach.M_VIT_LIFE)).Id;
+            var s0 = Chars.CalcStats(c); c.Mats[KinhMach.NodeKey(kt)] = 6; var s6 = Chars.CalcStats(c);
+            double vit = s0.Pot[System.Array.IndexOf(Attrs.ATTR_IDS, "thechat")];
+            Assert.Greater(s6.HpMax, s0.HpMax, "Kiên Tĩnh tầng 6: phần sinh lực do Gân cốt +20%");
+            Assert.IsTrue(KinhMach.SpecialLive(KinhMach.M_STR_ATK) && KinhMach.SpecialLive(KinhMach.M_ENE_ATK));
+        }
     }
 }
