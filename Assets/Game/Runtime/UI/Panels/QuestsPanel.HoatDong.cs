@@ -11,7 +11,8 @@ using static LacKiem.Runtime.UI.GiftUi;
 namespace LacKiem.Runtime.UI
 {
     /// <summary>
-    /// Tab Hoạt động của bảng Thế Giới (giao-dien/the-gioi.md mục 3, 4): Boss thế giới, Tàng Kiếm Sơn Trang, Chiến trường Tống Liêu. Tranh đầu
+    /// Tab Hoạt động của bảng Thế Giới (giao-dien/the-gioi.md mục 3, 4): Boss thế giới, Tàng Kiếm Sơn Trang, Chiến trường Tống Liêu, cộng năm
+    /// phó bản ở QuestsPanel.PhoBan.cs (mục 8b). Tranh đầu
     /// phủ kín bề ngang, tối dần xuống đáy, tên hoạt động góc dưới trái, nhãn trạng thái góc dưới phải; lời dẫn, các dòng số đọc từ dữ liệu
     /// (WorldBoss, TangKiem, ChienTruong và Game), quà bằng hình chia nhóm đọc từ bảng thưởng trong code. Máy tính và màn ngang hai cột (cột quà
     /// bên phải), màn dọc một cột: mô tả, dòng đầu, quà, các dòng còn lại. Đồng hồ (nhãn, câu tình trạng) cập nhật mỗi giây mà không dựng
@@ -69,22 +70,27 @@ namespace LacKiem.Runtime.UI
             }
         }
 
-        /// <summary>Tranh đầu cao h: tranh phủ kín bề ngang neo dọc theo hoạt động, lớp tối dần, tên hoạt động góc dưới trái, nhãn trạng thái góc dưới phải</summary>
-        VisualElement Banner(int i, float h, HdSt st)
+        /// <summary>
+        /// Tranh đầu cao h: tranh phủ kín bề ngang neo dọc theo hoạt động, lớp tối dần, tên hoạt động góc dưới trái, nhãn trạng thái góc dưới phải.
+        /// Hoạt động chưa có tranh (năm phó bản, mục Chưa chốt) thì dải nền tối thấp hơn, chỉ có tên và nhãn
+        /// </summary>
+        VisualElement Banner(string name, string art, float anchor, float h, HdSt st)
         {
+            var tex = art != null ? ItemArt.UiPiece("TheGioi/" + art) : null;
+            if (tex == null && !(sheet && !tall)) h = Mathf.Round(h * 0.55f);
             var bn = GearUi.El(); bn.style.height = h; bn.style.flexShrink = 0; bn.style.overflow = Overflow.Hidden; bn.style.backgroundColor = Theme.Col("#0b1316");
-            var tex = ItemArt.UiPiece("TheGioi/" + HD_ART[i]);
             if (tex != null)
             {
                 bn.style.backgroundImage = new StyleBackground(tex);
                 bn.style.backgroundSize = new BackgroundSize(BackgroundSizeType.Cover);
                 bn.style.backgroundPositionX = new BackgroundPosition(BackgroundPositionKeyword.Center);
-                bn.style.backgroundPositionY = new BackgroundPosition(BackgroundPositionKeyword.Top, new Length(HD_ANCHOR[i], LengthUnit.Percent));
+                bn.style.backgroundPositionY = new BackgroundPosition(BackgroundPositionKeyword.Top, new Length(anchor, LengthUnit.Percent));
             }
+            else { bn.style.borderBottomWidth = 1; bn.style.borderBottomColor = Theme.Col(LINE); }
             var sh = new Image { image = Shade, scaleMode = ScaleMode.StretchToFill, pickingMode = PickingMode.Ignore }; Abs(sh, 0, 0, 0, 0); bn.Add(sh);
             int fs = !sheet ? 40 : tall ? 28 : 24;
             float side = tall ? d.Pad : d.Pad + 14, bot = sheet ? 5 : 12;
-            var t = Lbl(HD_NAME[i], fs, "#fff3d6", true); Abs(t, side, null, null, sheet ? 2 : 6); t.style.whiteSpace = WhiteSpace.NoWrap;
+            var t = Lbl(name, fs, "#fff3d6", true); Abs(t, side, null, null, sheet ? 2 : 6); t.style.whiteSpace = WhiteSpace.NoWrap;
             t.style.textShadow = new TextShadow { offset = new Vector2(0, 2), blurRadius = 4, color = new Color(0, 0, 0, 0.9f) };
             bn.Add(t);
             // Nhãn trạng thái: xanh khi vào được, xám khi hết lượt hay chưa tới giờ
@@ -99,15 +105,15 @@ namespace LacKiem.Runtime.UI
 
         void HoatDong(Game g, VisualElement content)
         {
-            int i = Mathf.Clamp(SubOf[T_HD], 0, HD_ART.Length - 1);
+            int i = Mathf.Clamp(SubOf[T_HD], 0, HD_SUBS.Length - 1); bool pb = IsPb(i);
             var st = HdState(g, i); hdKey = HdKeyOf(g, st); hdSec = Math.Floor(g.C.Epoch / 1000);
-            var rows = i == H_BOSS ? BossRows(g) : i == H_TK ? TkRows(g) : CtRows(g);
-            var groups = i == H_BOSS ? BossGifts(g) : i == H_TK ? TkGifts(g) : CtGifts(g);
+            var rows = pb ? PbRows(g, i) : i == H_BOSS ? BossRows(g) : i == H_TK ? TkRows(g) : CtRows(g);
+            var groups = pb ? PbGifts(g, i) : i == H_BOSS ? BossGifts(g) : i == H_TK ? TkGifts(g) : CtGifts(g);
 
             var sc = ScrollBox(); detSc = sc;
-            sc.Add(Banner(i, d.Banner, st));
+            sc.Add(pb ? Banner(PbName(PbId(i)), null, 0, d.Banner, st) : Banner(HD_NAME[i], HD_ART[i], HD_ANCHOR[i], d.Banner, st));
             var body = GearUi.El(); body.style.paddingLeft = body.style.paddingRight = tall ? d.Pad : d.Pad + 14; body.style.paddingTop = sheet ? 8 : 14; body.style.paddingBottom = d.Pad;
-            var intro = Lbl(HD_INTRO[i], d.FText + (sheet ? 0 : 1), Theme.TX2); intro.style.marginBottom = sheet ? 4 : 8;
+            var intro = Lbl(pb ? PbIntro(PbId(i)) : HD_INTRO[i], d.FText + (sheet ? 0 : 1), Theme.TX2); intro.style.marginBottom = sheet ? 4 : 8;
             if (tall)
             {
                 // Màn dọc: mô tả, dòng đầu, quà, các dòng còn lại
@@ -188,7 +194,7 @@ namespace LacKiem.Runtime.UI
         void HdTick(Game g)
         {
             double sec = Math.Floor(g.C.Epoch / 1000); if (sec == hdSec) return; hdSec = sec;
-            var st = Tab == T_HD ? HdState(g, Mathf.Clamp(SubOf[T_HD], 0, 2)) : null;
+            var st = Tab == T_HD ? HdState(g, Mathf.Clamp(SubOf[T_HD], 0, HD_SUBS.Length - 1)) : null;
             string key = HdKeyOf(g, st);
             if (key != hdKey) { hdKey = key; Host.Refresh(); return; }
             if (st == null) return;
@@ -199,7 +205,7 @@ namespace LacKiem.Runtime.UI
         /// <summary>Khóa dựng lại: chấm đỏ ba hoạt động và trạng thái hoạt động đang xem (không gồm đồng hồ)</summary>
         static string HdKeyOf(Game g, HdSt st) => (BossDot(g) ? "1" : "0") + (TkDot(g) ? "1" : "0") + (st?.Key ?? "");
 
-        HdSt HdState(Game g, int i) => i == H_BOSS ? BossSt(g) : i == H_TK ? TkSt(g) : CtSt(g);
+        HdSt HdState(Game g, int i) => IsPb(i) ? PbSt(g, i) : i == H_BOSS ? BossSt(g) : i == H_TK ? TkSt(g) : CtSt(g);
 
         /// <summary>Boss thế giới có chấm: boss đang ra mà người chơi đủ điều kiện, hoặc còn hộp, rương mở được</summary>
         static bool BossDot(Game g) => (g.Wb != null && g.Wb.Status == "live" && g.WbAutoWhy() == null) || g.WbCanBox || g.WbCanBig;

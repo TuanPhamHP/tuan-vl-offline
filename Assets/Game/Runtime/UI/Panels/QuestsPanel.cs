@@ -80,7 +80,8 @@ namespace LacKiem.Runtime.UI
         public static readonly int[] SubOf = new int[2];
         static readonly string[] SelOf = new string[3];
         static readonly string[] NV_SUBS = { "Chính tuyến", "Phụ tuyến", "Hằng ngày" };
-        static readonly string[] HD_SUBS = { "Boss thế giới", "Tàng Kiếm", "Chiến trường" };
+        /// <summary>Tab con Hoạt động: ba hoạt động cũ rồi năm phó bản theo cấp vào (thứ tự khớp H_BOSS … H_YV)</summary>
+        static readonly string[] HD_SUBS = { "Boss thế giới", "Tàng Kiếm", "Chiến trường", "Vạn Kiếm Trũng", "Địa Huyền Cung", "Thái Nhất Tháp", "Lương Sơn", "Kiếm Đãng" };
 
         Dim d; bool sheet, tall; double rev = -1, sig = -1;
         /// <summary>Khung ngoài: thẻ nổi khi chạm ô quà gắn vào đây</summary>
@@ -117,7 +118,7 @@ namespace LacKiem.Runtime.UI
             var c = g.C; Theme.Use(c.Sect); var tone = Theme.Of(c.Sect); live = this;
             sheet = Sheet; tall = sheet && Tall; d = !sheet ? D_DESK : tall ? D_PORT : D_LAND;
             // Giữ vị trí cuộn khi dựng lại cùng tab con; đổi tab thì về đầu
-            int at = Tab * 3 + SubOf[Tab];
+            int at = Tab * 16 + SubOf[Tab];
             if (keepFor == at) { if (listSc != null) listKeep = listSc.scrollOffset; if (detSc != null) detKeep = detSc.scrollOffset; }
             else { listKeep = detKeep = Vector2.zero; keepFor = at; }
             listSc = detSc = null; tip = scrim = null; hdTag = footStatus = null;
@@ -198,29 +199,46 @@ namespace LacKiem.Runtime.UI
             return dot;
         }
 
-        /// <summary>Ba tab con: cột trái (máy tính, màn ngang) hay một hàng dưới tab lớn (màn dọc). Đang chọn: nền vàng mờ, viền vàng, vạch sáng bên trái</summary>
+        /// <summary>
+        /// Tab con: cột trái (máy tính, màn ngang) hay hàng dưới tab lớn (màn dọc). Đang chọn: nền vàng mờ, viền vàng, vạch sáng bên trái. Tab
+        /// Hoạt động có tám tab con: màn ngang hạ cao và khoảng cách để cột vừa khung, màn dọc xếp bốn nút một hàng
+        /// </summary>
         VisualElement SubBar(Game g)
         {
+            var names = Tab == T_HD ? HD_SUBS : NV_SUBS;
+            bool many = names.Length > 3; int per = tall && many ? 4 : names.Length;
+            float sh = d.SubH, gap = d.SubGap;
+            if (many && sheet) { sh = tall ? d.SubH - 4 : 34; gap = tall ? d.SubGap : 5; }
             var box = GearUi.El(); box.style.flexShrink = 0;
-            if (tall) { box.style.flexDirection = FlexDirection.Row; box.style.paddingLeft = box.style.paddingRight = d.Pad; box.style.paddingTop = d.Pad - 2; box.style.paddingBottom = 4; }
+            if (tall)
+            {
+                box.style.flexDirection = FlexDirection.Row; box.style.flexWrap = Wrap.Wrap; box.style.paddingLeft = box.style.paddingRight = d.Pad; box.style.paddingTop = d.Pad - 2; box.style.paddingBottom = 4;
+                if (many) box.style.justifyContent = Justify.SpaceBetween;
+            }
             else
             {
-                box.style.width = d.SubW; box.style.paddingLeft = box.style.paddingRight = d.Pad; box.style.paddingTop = d.Pad + 2;
+                // Màn ngang nhiều tab: lề cột hẹp lại để tên dài (Vạn Kiếm Trũng, Địa Huyền Cung) vừa nút
+                box.style.width = d.SubW; box.style.paddingLeft = box.style.paddingRight = sheet && many ? 6 : d.Pad; box.style.paddingTop = sheet && many ? d.Pad - 2 : d.Pad + 2;
                 box.style.borderRightWidth = 1; box.style.borderRightColor = Theme.Col(LINE);
             }
-            var names = Tab == T_HD ? HD_SUBS : NV_SUBS;
             for (int i = 0; i < names.Length; i++)
             {
                 bool on = SubOf[Tab] == i;
-                var b = GearUi.El(); b.pickingMode = PickingMode.Position; b.style.height = d.SubH; b.style.justifyContent = Justify.Center; b.style.alignItems = Align.Center; Radius(b, 2);
-                if (tall) { b.style.flexGrow = 1; b.style.flexBasis = 0; if (i > 0) b.style.marginLeft = d.SubGap; } else if (i > 0) b.style.marginTop = d.SubGap;
+                var b = GearUi.El(); b.pickingMode = PickingMode.Position; b.style.height = sh; b.style.justifyContent = Justify.Center; b.style.alignItems = Align.Center; Radius(b, 2);
+                if (tall && many)
+                {
+                    // Bốn nút một hàng, chia đều bề ngang trừ ba khoảng cách; hàng sau cách hàng trên một khoảng
+                    b.style.width = new Length((100f - 3f * 1.4f) / per, LengthUnit.Percent); if (i >= per) b.style.marginTop = gap;
+                }
+                else if (tall) { b.style.flexGrow = 1; b.style.flexBasis = 0; if (i > 0) b.style.marginLeft = d.SubGap; }
+                else if (i > 0) b.style.marginTop = gap;
                 if (on)
                 {
                     b.style.backgroundColor = Theme.Col(GOLD, 0.14f); GearUi.Bd(b, Theme.Col(GOLD2));
                     var bar = GearUi.El(); Abs(bar, 0, 6, null, 6); bar.style.width = 3; bar.style.backgroundColor = Theme.Col(GOLD); b.Add(bar);
                 }
                 else { b.style.backgroundColor = Theme.Col(ROW_BG); GearUi.Bd(b, Theme.Col(SUB_BD)); }
-                var l = Lbl(names[i], d.FSub, on ? "#fff6d8" : Theme.TX2, true); l.style.whiteSpace = WhiteSpace.NoWrap; b.Add(l);
+                var l = Lbl(names[i], many && sheet ? d.FSub - (tall ? 1 : 2) : d.FSub, on ? "#fff6d8" : Theme.TX2, true); l.style.whiteSpace = WhiteSpace.NoWrap; b.Add(l);
                 if (Tab == T_NV ? SubDot(g, i) : HdSubDot(g, i)) b.Add(Dot(-4, -4));
                 int k = i; b.AddManipulator(new Clickable(() => { if (SubOf[Tab] == k) return; SubOf[Tab] = k; Host.Refresh(); }));
                 box.Add(b);
@@ -372,8 +390,10 @@ namespace LacKiem.Runtime.UI
         /// (boss20, tk20, ct20) đặt nhân vật cấp 20 (cảnh boss khác nâng tạm lên 90 nếu dưới cấp 79), cảnh Hoạt động sau đó trả lại cấp cũ. Cảnh Hoạt động tạm bỏ trạng thái Thử võ công lúc
         /// bảng mở (để không vướng "đang bận") và trả lại khi đóng bảng, để App không lưu nhân vật thử vào ô 9 của DevShot. Cảnh nhân vật mới:
         /// moi (cấp 1, Tân Thủ, đang làm việc Tân thủ đầu tiên, tab Chính tuyến), moingay (Hằng ngày), moict (Chiến trường); ngaydai (Hằng ngày,
-        /// đang săn truy nã con quái có tên dài nhất, soi dòng phụ cắt bằng dấu ba chấm). Các cảnh này để cuối danh sách. Cảnh bấm thử Tới nơi:
-        /// go_bounty (truy nã đang săn), go_bountyok (đủ số), go_sect, go_letter, go_boss, go_tk, go_ct (DevShot bấm bằng DevPress). Chỉ để chụp.
+        /// đang săn truy nã con quái có tên dài nhất, soi dòng phụ cắt bằng dấu ba chấm). Các cảnh này để cuối danh sách. Năm phó bản: vkt, dhc,
+        /// tnt, tnth (bản Anh Hùng), ls, yv, yvh (bản Anh Hùng), nhân vật tạm lên cấp 99 (yvh: 100) để thấy được cả năm, trả lại cấp cũ ở cảnh
+        /// sau như cảnh cấp 20. Cảnh bấm thử Tới nơi: go_bounty (truy nã đang săn), go_bountyok (đủ số), go_sect, go_letter, go_boss, go_tk, go_ct,
+        /// go_vkt, go_dhc, go_tnt, go_ls, go_yv (DevShot bấm bằng DevPress). Chỉ để chụp.
         /// </summary>
         static double devLvl;
         static LacKiem.Sim.Char devTesting;
@@ -383,7 +403,7 @@ namespace LacKiem.Runtime.UI
         /// <summary>Chân bảng của việc hay hoạt động đang chọn (như lần dựng gần nhất)</summary>
         Foot CurFoot(Game g)
         {
-            if (Tab == T_HD) { var st = HdState(g, Mathf.Clamp(SubOf[T_HD], 0, 2)); return new Foot { Status = st.Status, Tone = st.Tone, CanGo = st.CanGo && !g.Dead, Go = st.Go }; }
+            if (Tab == T_HD) { var st = HdState(g, Mathf.Clamp(SubOf[T_HD], 0, HD_SUBS.Length - 1)); return new Foot { Status = st.Status, Tone = st.Tone, CanGo = st.CanGo && !g.Dead, Go = st.Go }; }
             string key = SelOf[SubOf[T_NV]]; return key != null ? Detail(g, key)?.Foot : null;
         }
 
@@ -466,10 +486,13 @@ namespace LacKiem.Runtime.UI
             showDone = k == "xong";
             bool tipOn = k.EndsWith("_tip", StringComparison.Ordinal); if (tipOn) k = k.Substring(0, k.Length - 4);
             bool lv20 = k.EndsWith("20", StringComparison.Ordinal) && !k.StartsWith("tk60", StringComparison.Ordinal); if (lv20) k = k.Substring(0, k.Length - 2);
-            bool hd = k.StartsWith("boss", StringComparison.Ordinal) || k.StartsWith("tk", StringComparison.Ordinal) || k == "ct";
+            // Năm phó bản: tnth, yvh là bản Anh Hùng của Thái Nhất Tháp, Kiếm Đãng
+            string pbk = k == "tnth" ? "tnt" : k == "yvh" ? "yv" : k;
+            int pbi = pbk == "vkt" ? H_VKT : pbk == "dhc" ? H_DHC : pbk == "tnt" ? H_TNT : pbk == "ls" ? H_LS : pbk == "yv" ? H_YV : -1;
+            bool hd = k.StartsWith("boss", StringComparison.Ordinal) || k.StartsWith("tk", StringComparison.Ordinal) || k == "ct" || pbi >= 0;
             Tab = hd ? T_HD : T_NV;
             SubOf[T_NV] = k == "phu" ? S_PHU : k == "ngay" ? S_NGAY : S_CHINH;
-            SubOf[T_HD] = k.StartsWith("tk", StringComparison.Ordinal) ? H_TK : k == "ct" ? H_CT : H_BOSS;
+            SubOf[T_HD] = pbi >= 0 ? pbi : k.StartsWith("tk", StringComparison.Ordinal) ? H_TK : k == "ct" ? H_CT : H_BOSS;
             if (go == null) SelOf[S_CHINH] = SelOf[S_PHU] = SelOf[S_NGAY] = null;
             if (hd)
             {
@@ -482,7 +505,10 @@ namespace LacKiem.Runtime.UI
                 if (k == "boss0") c.Epoch = WorldBoss.SlotStart(day, 1) - (3 * 3600 + 12 * 60 + 8) * 1000.0;
                 TkTier = k == "tk60" ? 60 : 0; if (k.StartsWith("tk", StringComparison.Ordinal)) c.Daily.Tk = 1;
                 if (k == "ct" && string.IsNullOrEmpty(c.Side)) c.Side = Points.SIDE_TONG;
-                DevTip = tipOn ? (k.StartsWith("boss", StringComparison.Ordinal) ? "goods" : "gear") : null;
+                // Phó bản: tạm lên cấp 99 (Địa Huyền Cung nhận tới 99), bản Anh Hùng Kiếm Đãng cấp 100; nút bản đặt theo cảnh
+                if (pbi >= 0) { if (devLvl <= 0) devLvl = c.Lvl; c.Lvl = k == "yvh" ? YenVan.HERO_LVL : DiaHuyenCung.LVL_MAX; }
+                TntMode = k == "tnth" ? ThaiNhatThap.HERO : ThaiNhatThap.NORMAL; YvMode = k == "yvh" ? YenVan.HERO : YenVan.NORMAL;
+                DevTip = tipOn ? (k.StartsWith("boss", StringComparison.Ordinal) || pbi >= 0 ? "goods" : "gear") : null;
             }
             g.Rev++;
             return "quests";
