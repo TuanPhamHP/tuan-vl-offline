@@ -74,6 +74,12 @@ namespace LacKiem.Runtime
         /// chân dung thêm góc nghiêng _cdben.png
         /// </summary>
         string hudOrn;
+        /// <summary>
+        /// -lk-dmg cùng -lk-hud: soi chữ nổi sát thương (vào Thử võ công): bắn sự kiện sát thương thường, chí mạng, độc, né lên các hình nhân
+        /// và sát thương lên người chơi rồi chụp ngay khung đầu (_dung.png) và giữa đường bay (_bay.png); đánh thường thật một hình nhân
+        /// (_auto.png); cưỡi Xích Ký rồi bắn lại (_cuoi.png, _cuoibay.png). Ảnh đặt tên &lt;tệp -lk-hud bỏ đuôi&gt;_&lt;cảnh&gt;.png
+        /// </summary>
+        bool hudDmg;
 
         /// <summary>Đọc tham số dòng lệnh; trả về ô lưu muốn dùng (mặc định giữ nguyên)</summary>
         public static int Setup(App app, int slot)
@@ -120,6 +126,7 @@ namespace LacKiem.Runtime
                 d.hudYv = Arg(a, "-lk-yv");
                 d.hudMount = Arg(a, "-lk-mount");
                 d.hudOrn = Arg(a, "-lk-ts");
+                d.hudDmg = Array.IndexOf(a, "-lk-dmg") >= 0;
                 d.fxDir = fx; d.fxSect = Arg(a, "-lk-fxsect") ?? "vodang"; d.fxOnly = Arg(a, "-lk-fxonly"); d.fxMap = Arg(a, "-lk-fxmap") ?? "truclam";
                 if (int.TryParse(Arg(a, "-lk-fxlv"), out var lv)) d.fxLv = lv;
             }
@@ -460,6 +467,7 @@ namespace LacKiem.Runtime
             app.Hud.SetTouch(!hudDesk); app.View.ZoomIndex = hudZoom;
             if (hudMount != null) { yield return MountShots(app); yield break; }
             if (hudOrn != null) { yield return OrnShots(app); yield break; }
+            if (hudDmg) { yield return DmgShots(app); yield break; }
             // Soi hình đồ rơi (-lk-drops): rải đồ thử quanh người chơi, hiện tên mọi món
             if (hudDrops) { g.TestDrops(); DropView.DevNames = true; }
             // Soi hàng icon trạng thái (-lk-buffs): bật Vô Ngã Tâm Pháp, uống một bình sinh lực và một bình nội lực
@@ -1187,6 +1195,58 @@ namespace LacKiem.Runtime
                 yield return new WaitForSecondsRealtime(0.3f);
             }
             }
+            cam.targetTexture = null; app.Hud.RenderTo(null);
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.Exit(0);
+#else
+            Application.Quit();
+#endif
+        }
+
+        /// <summary>Soi chữ nổi sát thương (-lk-dmg): sự kiện giả qua đúng Hud.OnEvent như sự kiện của sim, đòn thật, rồi lúc cưỡi ngựa; rồi thoát</summary>
+        IEnumerator DmgShots(App app)
+        {
+            var g = app.G; var cam = app.View.Cam;
+            var rw = new RenderTexture(hudW, hudH, 24); var ru = new RenderTexture(hudW, hudH, 24);
+            cam.targetTexture = rw; app.Hud.RenderTo(ru);
+            string stem = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(hudOut) ?? "", System.IO.Path.GetFileNameWithoutExtension(hudOut));
+            yield return new WaitForSecondsRealtime(3);
+            var pl = g.Player;
+            // Bốn hình nhân gần người chơi nhất
+            var near = g.Mobs.FindAll(m => m.Hp > 0 && m.Kind == "mob");
+            near.Sort((a, b) => ((a.X - pl.X) * (a.X - pl.X) + (a.Y - pl.Y) * (a.Y - pl.Y)).CompareTo((b.X - pl.X) * (b.X - pl.X) + (b.Y - pl.Y) * (b.Y - pl.Y)));
+            void Burst()
+            {
+                var h = app.Hud;
+                if (near.Count > 0) h.OnEvent(new LacKiem.Core.DmgEvent { X = near[0].X, Y = near[0].Y, V = 1234, Id = near[0].Id });
+                if (near.Count > 1) h.OnEvent(new LacKiem.Core.DmgEvent { X = near[1].X, Y = near[1].Y, V = 56789, Crit = true, Id = near[1].Id });
+                if (near.Count > 2) h.OnEvent(new LacKiem.Core.MissEvent { X = near[2].X, Y = near[2].Y });
+                if (near.Count > 3) h.OnEvent(new LacKiem.Core.DmgEvent { X = near[3].X, Y = near[3].Y, V = 321, Dot = true, Id = near[3].Id });
+                h.OnEvent(new LacKiem.Core.DmgEvent { X = pl.X, Y = pl.Y, V = 842, ToPlayer = true, Id = pl.Id });
+            }
+            IEnumerator Shot(string name, float wait)
+            {
+                Burst();
+                // Hai khung để HUD đặt chữ xong (chữ vừa xuất phát), rồi chờ thêm nếu cần chụp giữa đường bay
+                yield return null; yield return null;
+                if (wait > 0) yield return new WaitForSecondsRealtime(wait);
+                var w = Read(rw); var u = Read(ru); Compose(w, u, stem + "_" + name + ".png");
+                yield return new WaitForSecondsRealtime(1.2f);
+            }
+            yield return Shot("dung", 0);
+            yield return Shot("bay", 0.45f);
+            // Đòn thật: đánh thường hình nhân gần nhất, chụp sau chừng một giây
+            if (near.Count > 0) { g.Attack(near[0].Id); yield return new WaitForSecondsRealtime(1.3f); var w = Read(rw); var u = Read(ru); Compose(w, u, stem + "_auto.png"); g.Stop(); }
+            yield return new WaitForSecondsRealtime(1.5f);
+            // Cưỡi ngựa thường (Xích Ký): tên nâng theo Hero3D.RIDE_HEAD, chữ nổi trên người chơi phải theo
+            g.GainMountTimed("ma1", 0); g.UseMount("ma1");
+            if (!g.MountUp()) Debug.Log("[LK dmg] không lên được ngựa: " + g.MountUpWhy());
+            float t0 = Time.realtimeSinceStartup;
+            while (!g.Riding && Time.realtimeSinceStartup - t0 < 8) yield return null;
+            yield return new WaitForSecondsRealtime(2.5f);
+            Debug.Log($"[LK dmg] cưỡi {g.Riding}, đầu cao thêm {Hero3D.RIDE_HEAD:0.00}");
+            yield return Shot("cuoi", 0);
+            yield return Shot("cuoibay", 0.45f);
             cam.targetTexture = null; app.Hud.RenderTo(null);
 #if UNITY_EDITOR
             UnityEditor.EditorApplication.Exit(0);

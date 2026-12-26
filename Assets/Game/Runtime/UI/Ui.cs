@@ -24,7 +24,7 @@ namespace LacKiem.Runtime.UI
         /// nên mọi nhãn cao như cũ, đường chân chữ không đổi, và dấu chồng của chữ hoa (Ấ, Ễ, Ộ) có chỗ. Khung gốc của Be Vietnam Pro
         /// chỉ lên 1,0 trong khi dấu chồng vươn tới 1,26; của Phudu là 1,025 và 0,2.
         /// </summary>
-        const float LINE_UP = 1.069f, LINE_DOWN = 0.293f;
+        internal const float LINE_UP = 1.069f, LINE_DOWN = 0.293f;
 
         /// <summary>Nạp ba font từ Resources/Fonts, mỗi font một Font Asset động có hai font dự phòng. Gọi nhiều lần chỉ nạp một lần</summary>
         public static void LoadFonts()

@@ -1255,11 +1255,13 @@ namespace LacKiem.Runtime
                 case BossEvent b: Line($"{b.Name} đã xuất hiện.", "bad"); break;
                 // Tụ khí đầy: chỉ báo khi người chơi tự vận, auto không hiện chữ
                 case QiEvent q when q.Full && app != null && !app.B.On: Toast("Tràng hạt đã sáng đủ, ra quyền thôi."); break;
-                case ResistEvent r: Float(r.X, r.Y, r.Block ? "Chặn" : "Kháng", r.Block ? "#ffd27a" : "#c9d1d9", 15); break;
-                case SkillUpEvent su: Float(su.X, su.Y, su.Name, "#ffd75a", 16); break;
-                case DmgEvent d: Float(d.X, d.Y, Fmt.Dmg(d.V), d.ToPlayer ? "#ff7a66" : d.Dot == true ? "#b9e86e" : d.Crit ? "#ffd24a" : "#fff6e2", d.Dot == true ? 13 : d.Crit ? 24 : 17); break;
-                case HealEvent h: Float(h.X, h.Y, "+" + Fmt.Dmg(h.V), "#8fe89a", 17); break;
-                case MissEvent m: Float(m.X, m.Y, "Né", "#c9d6dc", 15); break;
+                // Chữ nổi to thêm 2 điểm ảnh mọi loại, giữ tỉ lệ giữa các loại (chủ dự án 26/12/2026): độc 15, thường 19, chí mạng 26,
+                // hồi máu 19, né, kháng, chặn 17, tên tầng chiêu 18. Hồi máu, né không mang id nên tìm mục tiêu theo vị trí
+                case ResistEvent r: Float(r.Id, r.X, r.Y, r.Block ? "Chặn" : "Kháng", r.Block ? "#ffd27a" : "#c9d1d9", 17); break;
+                case SkillUpEvent su: Float(su.Id, su.X, su.Y, su.Name, "#ffd75a", 18); break;
+                case DmgEvent d: Float(d.Id, d.X, d.Y, Fmt.Dmg(d.V), d.ToPlayer ? "#ff7a66" : d.Dot == true ? "#b9e86e" : d.Crit ? "#ffd24a" : "#fff6e2", d.Dot == true ? 15 : d.Crit ? 26 : 19); break;
+                case HealEvent h: Float(double.NaN, h.X, h.Y, "+" + Fmt.Dmg(h.V), "#8fe89a", 19); break;
+                case MissEvent m: Float(double.NaN, m.X, m.Y, "Né", "#c9d6dc", 17); break;
             }
         }
 
@@ -1287,25 +1289,99 @@ namespace LacKiem.Runtime
         /// (chủ dự án 25/12/2026)
         /// </summary>
         static float TagFont => Mathf.Round(13 * FONT_K) - (Quality.Touch ? 1 : 2);
+        /// <summary>Thanh máu dưới tên: cao và cách tên bao nhiêu điểm ảnh panel (chữ nổi tính chỗ đứng theo hai số này)</summary>
+        const float TAG_BAR_H = 6, TAG_BAR_GAP = 2;
         readonly List<Tag> tags = new List<Tag>(); int tagN;
 
-        sealed class Floater { public Label L; public Vector3 W; public float T; }
+        /// <summary>
+        /// Chữ nổi (sát thương, hồi máu, né, kháng, tên tầng chiêu). A là mục tiêu tìm được lúc nhận sự kiện; điểm xuất phát W và độ nâng
+        /// Lift tính ở khung vẽ đầu tiên (Set) theo đúng chỗ nhãn tên của A, rồi bay lên, mờ dần như cũ
+        /// </summary>
+        sealed class Floater { public Label L; public Vector3 W; public float T; public Actor A; public double X, Y; public float Jit, Lift; public int Size; public bool Set; }
         readonly List<Floater> floats = new List<Floater>(); readonly Stack<Floater> spare = new Stack<Floater>();
+        /// <summary>Hộp chữ nổi rộng bao nhiêu điểm ảnh panel (số chí mạng hàng triệu cỡ 26 vẫn lọt), canh giữa theo điểm xuất phát</summary>
+        const float FLOAT_W = 160;
+        /// <summary>
+        /// Chữ nổi bắt đầu ngay trên tên mục tiêu (chủ dự án 26/12/2026, thay cho giữa người, "cách 3-5px"): đáy chữ số cách đỉnh chữ của tên
+        /// FLOAT_GAP điểm ảnh panel. Đỉnh chữ của tên lấy ở NAME_TOP lần cỡ chữ trên đường chân chữ: chữ hoa, chữ có đuôi của Oswald cao 0,81,
+        /// chữ thường có một dấu 0,84 đến 0,89; chữ có dấu chồng như "ỗ" vươn tới 1,01 nên khung đầu sát hơn chừng 2 điểm ảnh, rồi số bay lên
+        /// ngay. Đo ảnh DevShot -lk-dmg: khung đầu trống chừng 4 điểm ảnh panel tới đỉnh chữ hoa (1600×900 là 3 đến 5 điểm ảnh màn hình)
+        /// </summary>
+        const float FLOAT_GAP = 3, NAME_TOP = 0.85f;
 
-        void Float(double x, double y, string text, string col, int size)
+        void Float(double id, double x, double y, string text, string col, int size)
         {
             if (floats.Count > 80) return;
             var f = spare.Count > 0 ? spare.Pop() : new Floater { L = NewFloatLabel() };
             f.L.text = text; f.L.style.color = C(col); f.L.style.fontSize = size; f.L.style.display = DisplayStyle.Flex;
-            f.W = Iso.W(x, y, 0.9f) + new Vector3(UnityEngine.Random.Range(-0.15f, 0.15f), 0, 0); f.T = 0;
+            f.A = app.G != null ? FloatTarget(app.G, id, x, y) : null; f.X = x; f.Y = y; f.Size = size; f.Set = false;
+            f.Jit = UnityEngine.Random.Range(-0.15f, 0.15f); f.T = 0;
             floats.Add(f);
         }
 
         Label NewFloatLabel()
         {
-            var l = Lbl("", 16, null, true); Abs(l, 0, 0); l.style.width = 120; l.style.unityTextAlign = TextAnchor.MiddleCenter;
+            var l = Lbl("", 16, null, true); Abs(l, 0, 0); l.style.width = FLOAT_W; l.style.unityTextAlign = TextAnchor.MiddleCenter;
             l.style.unityTextOutlineColor = Color.black; l.style.unityTextOutlineWidth = 0.15f; l.style.whiteSpace = WhiteSpace.NoWrap;
+            // Đặt theo đáy hộp chữ: top là đáy, chữ mọc lên trên
+            l.style.translate = new Translate(0, Length.Percent(-100));
             overlay.Add(l); return l;
+        }
+
+        /// <summary>
+        /// Mục tiêu của chữ nổi: theo id khi sự kiện có (sát thương, kháng, tầng chiêu), không thì người hay quái đứng gần (x, y) nhất trong
+        /// 0,8 ô (hồi máu, né mang đúng tọa độ của mục tiêu lúc sim bắn sự kiện). Không thấy thì null
+        /// </summary>
+        static Actor FloatTarget(Game g, double id, double x, double y)
+        {
+            bool byId = !double.IsNaN(id); Actor best = null; double bd = 0.64;
+            bool Pick(Actor a)
+            {
+                if (a == null) return false;
+                if (byId) { if (a.Id == id) { best = a; return true; } return false; }
+                double dx = a.X - x, dy = a.Y - y, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = a; }
+                return false;
+            }
+            if (Pick(g.Player)) return best;
+            foreach (var a in g.Allies) if (Pick(a)) return best;
+            foreach (var a in g.Mobs) if (Pick(a)) return best;
+            foreach (var a in g.Pcs) if (Pick(a)) return best;
+            foreach (var a in g.Pets) if (Pick(a)) return best;
+            return best;
+        }
+
+        /// <summary>Độ cao điểm đặt nhãn tên (đáy nhãn) của a trên đầu, cùng công thức cho nhãn và chữ nổi: người chơi cưỡi thì nâng theo Hero3D.RIDE_HEAD</summary>
+        float HeadZ(Game g, Actor a)
+        {
+            if (a == g.Player) return app.View.HeroIs3D ? Crowd3D.Head(1f) + (g.Riding ? Hero3D.RIDE_HEAD * Hero3D.HEIGHT_UP * Iso.UP : 0) : 0.9f * WorldView.SizeOf(a) + 0.08f;
+            if (a.Kind == "ally" || a.Kind == "pc") return app.View.HeroIs3D ? Crowd3D.Head(1f) : app.View.MobHeadZ(a);
+            return app.View.MobHeadZ(a);
+        }
+
+        /// <summary>Nhãn tên của a như Overlay dựng: 0 không có nhãn (thú nuôi), 1 chỉ tên, 2 tên và thanh máu</summary>
+        static int TagKind(Game g, Actor a)
+        {
+            if (a == g.Player || a.Kind == "ally") return 2;
+            if (a.Kind == "pet") return 0;
+            if (a.Kind == "pc") return g.PcHostile(a) || a.Hp < a.St.HpMax || PkBar(g.PcPkMode(a), g.PcNewbie(a), g.PcPkPts(a)) != null ? 2 : 1;
+            return g.WbIsBox(a) || g.BsmIsChest(a) || g.YvIsNpc(a) ? 1 : 2;
+        }
+
+        /// <summary>
+        /// Điểm xuất phát của chữ nổi, tính một lần ở khung vẽ đầu: W là đáy nhãn tên của mục tiêu (cùng điểm PutTag dùng), Lift là khoảng
+        /// từ đó lên tới đáy hộp chữ nổi, theo điểm ảnh panel. Khung dòng của font (Ui.LINE_UP, Ui.LINE_DOWN) cho biết đỉnh chữ của tên nằm
+        /// dưới mép trên nhãn bao nhiêu và chân chữ số nằm trên đáy hộp chữ nổi bao nhiêu. Mục tiêu đã gục (nhãn vừa tắt) vẫn tính như còn
+        /// nhãn để số cuối không tụt xuống; không có nhãn thì chữ số đứng ngay trên đầu
+        /// </summary>
+        void StartFloat(Game g, Floater f, float al)
+        {
+            f.Set = true; int kind; float z; double x = f.X, y = f.Y;
+            if (f.A != null) { var p = WorldView.PosOf(f.A, al); x = p.x; y = p.y; z = HeadZ(g, f.A); kind = TagKind(g, f.A); }
+            else { z = app.View.HeroIs3D ? Crowd3D.Head(1f) : 0.9f; kind = 2; }
+            f.W = Iso.W(x, y, z) + new Vector3(f.Jit, 0, 0);
+            float nameTop = 0;
+            if (kind > 0) nameTop = (Ui.LINE_UP + Ui.LINE_DOWN) * TagFont + (kind == 2 ? TAG_BAR_H + TAG_BAR_GAP : 0) - (Ui.LINE_UP - NAME_TOP) * TagFont;
+            f.Lift = nameTop + FLOAT_GAP - Ui.LINE_DOWN * f.Size;
         }
 
         Tag GetTag()
@@ -1317,7 +1393,7 @@ namespace LacKiem.Runtime
                 t.Name = Lbl("", 13, "#f0e6d0", true); t.Name.style.unityTextAlign = TextAnchor.MiddleCenter; t.Name.style.whiteSpace = WhiteSpace.NoWrap;
                 t.Name.style.fontSize = TagFont;
                 t.Name.style.unityTextOutlineWidth = 0.22f;
-                t.Bar = new VisualElement { pickingMode = PickingMode.Ignore }; t.Bar.style.width = 66; t.Bar.style.height = 6; t.Bar.style.backgroundColor = C("#000000", 0.7f); t.Bar.style.marginTop = 2;
+                t.Bar = new VisualElement { pickingMode = PickingMode.Ignore }; t.Bar.style.width = 66; t.Bar.style.height = TAG_BAR_H; t.Bar.style.backgroundColor = C("#000000", 0.7f); t.Bar.style.marginTop = TAG_BAR_GAP;
                 t.Bar.style.borderLeftWidth = t.Bar.style.borderRightWidth = t.Bar.style.borderTopWidth = t.Bar.style.borderBottomWidth = 1;
                 t.Bar.style.borderLeftColor = t.Bar.style.borderRightColor = t.Bar.style.borderTopColor = t.Bar.style.borderBottomColor = C("#000000", 0.85f);
                 t.Fill = new VisualElement { pickingMode = PickingMode.Ignore }; t.Fill.style.height = Length.Percent(100); t.Fill.style.backgroundColor = C(BAR_OK);
@@ -1328,8 +1404,20 @@ namespace LacKiem.Runtime
 
         void Place(VisualElement e, Vector3 world, float halfW)
         {
-            var p = RuntimePanelUtils.CameraTransformWorldToPanel(root.panel, world, app.View.Cam);
+            var p = WorldToPanel(world);
             e.style.left = p.x - halfW; e.style.top = p.y;
+        }
+
+        /// <summary>
+        /// Điểm thế giới ra tọa độ panel. HUD vẽ vào texture (DevShot, FakeScreen) thì lật trục y theo cỡ texture: CameraTransformWorldToPanel
+        /// lật theo Screen.height, mà Editor nền có màn hình nhỏ hơn texture, nên nhãn tên, chữ nổi trong ảnh chụp từng lệch cả khối lên trên
+        /// </summary>
+        Vector2 WorldToPanel(Vector3 world)
+        {
+            var cam = app.View.Cam;
+            if (FakeScreen.y <= 0) return RuntimePanelUtils.CameraTransformWorldToPanel(root.panel, world, cam);
+            var s = cam.WorldToScreenPoint(world);
+            return RuntimePanelUtils.ScreenToPanel(root.panel, new Vector2(s.x, FakeScreen.y - s.y));
         }
 
         /// <summary>barCol khác null thì thanh máu tô màu đó (chế độ PK), không đổi sang vàng cam khi máu thấp</summary>
@@ -1428,7 +1516,7 @@ namespace LacKiem.Runtime
             tagN = 0;
             var p = g.Player; var pp = WorldView.PosOf(p, al);
             // Model 3D cao Hero3D.HEIGHT_UP đơn vị đứng; chấm tròn cũ thấp hơn nhiều
-            float headZ = app.View != null && app.View.HeroIs3D ? Crowd3D.Head(1f) + (g.Riding ? Hero3D.RIDE_HEAD * Hero3D.HEIGHT_UP * Iso.UP : 0) : 0.9f * WorldView.SizeOf(p) + 0.08f;
+            float headZ = HeadZ(g, p);
             PutTag(Iso.W(pp.x, pp.y, headZ), p.Name, PkPanel.Col(g.PkMode, g.PkNewbie), p.Hp, p.St.HpMax, true, PkBar(g.PkMode, g.PkNewbie, g.PkPts));
             bubN = 0; signN = 0;
             if (g.MyStallOn) PutSign(Iso.W(pp.x, pp.y, headZ), g.MyStallSign);
@@ -1436,14 +1524,14 @@ namespace LacKiem.Runtime
             foreach (var a in g.Allies)
             {
                 var ap = WorldView.PosOf(a, al);
-                PutTag(Iso.W(ap.x, ap.y, app.View.HeroIs3D ? Crowd3D.Head(1f) : app.View.MobHeadZ(a)), a.Hp > 0 ? $"{a.Name} {Fmt.Num(a.Lvl)}" : $"{a.Name} (gục)", "#9ff0c4", Math.Max(0, a.Hp), a.St.HpMax, true);
+                PutTag(Iso.W(ap.x, ap.y, HeadZ(g, a)), a.Hp > 0 ? $"{a.Name} {Fmt.Num(a.Lvl)}" : $"{a.Name} (gục)", "#9ff0c4", Math.Max(0, a.Hp), a.St.HpMax, true);
             }
             var cam = app.View.Cam; float half = cam.orthographicSize * cam.aspect + 1, halfH = cam.orthographicSize + 1; var cp = cam.transform.position;
             // Bot giang hồ hiện thân: tên theo màu chế độ PK như người chơi, nền tối; thanh máu hiện khi đã mất máu, đang đánh người chơi hay
             // không Luyện công
             foreach (var a in g.Pcs)
             {
-                var ap = WorldView.PosOf(a, al); var w = Iso.W(ap.x, ap.y, app.View.HeroIs3D ? Crowd3D.Head(1f) : app.View.MobHeadZ(a));
+                var ap = WorldView.PosOf(a, al); var w = Iso.W(ap.x, ap.y, HeadZ(g, a));
                 if (Mathf.Abs(w.x - cp.x) > half || Mathf.Abs(w.y - cp.y) > halfH) continue;
                 string pm = g.PcPkMode(a); bool nb = g.PcNewbie(a); string bc = PkBar(pm, nb, g.PcPkPts(a));
                 PutTag(w, a.Hp > 0 ? a.Name : $"{a.Name} (gục)", PkPanel.Col(pm, nb), Math.Max(0, a.Hp), a.St.HpMax, g.PcHostile(a) || a.Hp < a.St.HpMax || bc != null, bc);
@@ -1465,7 +1553,7 @@ namespace LacKiem.Runtime
             {
                 // Bot giang hồ đang giao chiến nằm tạm trong Mobs: nhãn tên đã vẽ ở vòng bot phía trên
                 if (m.Hp <= 0 || m.Kind == "pc") continue;
-                var mp = WorldView.PosOf(m, al); var w = Iso.W(mp.x, mp.y, app.View.MobHeadZ(m));
+                var mp = WorldView.PosOf(m, al); var w = Iso.W(mp.x, mp.y, HeadZ(g, m));
                 if (Mathf.Abs(w.x - cp.x) > half || Mathf.Abs(w.y - cp.y) > halfH) continue;
                 bool boss = m.Def?.Boss == true, focus = g.Order != null && g.Order.Target == m.Id || app.View.Hover == m.Id;
                 // Hộp, rương quanh xác boss thế giới là vật: chỉ tên, không cấp, không thanh máu
@@ -1516,12 +1604,14 @@ namespace LacKiem.Runtime
             if (dv != null) for (int i = 0; i < dv.TagCount; i++) PutTag(dv.TagPos(i), dv.TagName(i), dv.TagHex(i), 0, 1, false);
             for (int i = tagN; i < tags.Count; i++) if (tags[i].El.style.display != DisplayStyle.None) tags[i].El.style.display = DisplayStyle.None;
 
-            // Chữ nổi: bay lên, mờ dần
+            // Chữ nổi: xuất phát ngay trên tên mục tiêu, bay lên, mờ dần
             for (int i = floats.Count - 1; i >= 0; i--)
             {
                 var f = floats[i]; f.T += dt;
                 if (f.T > 0.95f) { f.L.style.display = DisplayStyle.None; floats.RemoveAt(i); spare.Push(f); continue; }
-                Place(f.L, f.W + new Vector3(0, f.T * 0.55f, 0), 60);
+                if (!f.Set) StartFloat(g, f, al);
+                Place(f.L, f.W + new Vector3(0, f.T * 0.55f, 0), FLOAT_W * 0.5f);
+                f.L.style.top = f.L.style.top.value.value - f.Lift;
                 f.L.style.opacity = f.T < 0.6f ? 1 : 1 - (f.T - 0.6f) / 0.35f;
             }
         }
