@@ -10,7 +10,7 @@ namespace LacKiem.Data
         /* ---------- Khóa món hàng (c.Mats) ---------- */
         public const string MANH_TU_CHAN = "manh_tu_chan_yeu_quyet", THANH_VAT = "thanh_vat_su_mon", BACH_CAU_TIEN = "bach_cau_tien_don",
             MANH_THIEN_MON = "manh_thien_mon", TUI_TIEN = "tui_tien", NHAN_SAM_VN = "nhan_sam_van_nam", MANH_THIEN_CANG = "manh_thien_cang",
-            TT_LINH_THACH = "thien_thach_linh_thach", BAO_THIEN_THACH = "bao_thien_thach", HOA_THI_BICH = "hoa_thi_bich", TAY_TUY_LINH = "tay_tuy_linh_don",
+            TT_LINH_THACH = "thien_thach_linh_thach", BAO_THIEN_THACH = "bao_thien_thach", HOA_THI_BICH = "hoa_thi_bich", TAY_TUY_LINH = "tay_tuy_linh_don", BAT_BAO_TAY_TUY = "bat_bao_tay_tuy_tien_don",
             MANH_HC6 = "manh_huy_chuong_kx6", MANH_HC7 = "manh_huy_chuong_kx7";
         /// <summary>
         /// Kim Xà vòng 3 (docs/thiet-ke/kim-xa.md mục 10): Luyện Lô Thiết cấp 1 tới 7 (2/1/30527–30532, 31401; tinh luyện), Tẩy Tâm Thạch cấp
@@ -99,6 +99,8 @@ namespace LacKiem.Data
             [BAO_THIEN_THACH] = new GoodsLook { Name = "Bao Thiên Thạch", Kind = "Thần bí", Desc = "Thiên Thạch lớn, chứa 100 Thiên Thạch.", Art = "jx2goods:138", Quality = 3 },
             [HOA_THI_BICH] = new GoodsLook { Name = "Hòa Thị Bích", Kind = "Thần bí", Desc = "Hội tụ tinh hoa đất trời, giá trị vô song. Nhấp chuột phải để đổi 2000 vàng.", Art = "jx2goods:139", Quality = 4 },
             [TAY_TUY_LINH] = new GoodsLook { Name = "Tẩy Tủy linh đơn", Kind = "Dược phẩm", Desc = "Các tiên nhân đặc biệt bào chế cho người muốn chuyển hướng luyện công. Tùy ý phân phối lại điểm tiềm năng.", Art = "jx2goods:140", Quality = 4 },
+            // Bát Bảo Tẩy Tủy Tiên Đơn 2,0,138 (quest.json, babaoxisuixiandan.lua): cả năm tiềm năng về gốc 1, thưởng bảng 2 của Sự kiện tháng (docs/thiet-ke/tiem-nang.md mục 5)
+            [BAT_BAO_TAY_TUY] = new GoodsLook { Name = "Bát Bảo Tẩy Tủy Tiên Đơn", Kind = "Dược phẩm", Desc = "Thần dược của Thái Thượng lão quân chế luyện. Tẩy lại tất cả điểm tiềm năng.", Art = "jx2goods:310", Quality = 4 },
             [MANH_HC6] = new GoodsLook { Name = "Mảnh Huy Chương Kim Xà Cấp 6", Kind = "Thần bí", Desc = "Đủ 1000 mảnh trùng luyện được 1 Huy Chương Kim Xà Cấp 6.", Art = "jx2goods:141", Quality = 4 },
             [MANH_HC7] = new GoodsLook { Name = "Mảnh Huy Chương Cấp 7", Kind = "Thần bí", Desc = "Đủ 1000 mảnh trùng luyện được 1 Huy Chương Cấp 7.", Art = "jx2goods:142", Quality = 4 },
             [KHOANG_TTT] = new GoodsLook { Name = "Tẩy Tâm Thạch Khoáng", Kind = "Nguyên liệu", Desc = "Tẩy Tâm Thạch Khoáng, có thể nhận được các loại cấp độ Tẩy Tâm Thạch, cần phải dùng Bí Ngân Toản (Ngự Các có bán) để mở.", Art = "jx2goods:157", Quality = 2 },

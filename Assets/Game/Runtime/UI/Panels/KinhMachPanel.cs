@@ -30,6 +30,8 @@ namespace LacKiem.Runtime.UI
         const float VY0 = 40, VY1 = 552;
         /// <summary>Tờ ngang: phần chiều cao tờ dành cho thanh tiêu đề và lề, còn lại cho bản đồ</summary>
         const float SHEET_CHROME = 84;
+        /// <summary>Cầm dọc xem một mạch (0..3) hay toàn đồ (−1); −2 là chưa chọn, lần vẽ đầu lấy mạch của huyệt đang chọn (giao-dien/kinh-mach.md mục 2.1)</summary>
+        static int viewMach = -2;
         static int selNode, selMach = -1, armMach = -1, joke; static bool selRealm, picked; static string result; static bool resultBad;
         float k, nodeS;
 
@@ -116,7 +118,9 @@ namespace LacKiem.Runtime.UI
             var root = El(); root.style.flexDirection = tall ? FlexDirection.Column : FlexDirection.Row; root.style.alignItems = Align.FlexStart;
             if (tall)
             {
-                root.Add(Status(g)); root.Add(MachRow(g)); var m = Map(g); m.style.marginTop = 6; root.Add(m); var cd = Card(g); cd.style.marginTop = 6; cd.style.alignSelf = Align.Stretch; root.Add(cd);
+                // Cầm dọc: tab bốn mạch và Toàn đồ thay bốn ấn; xem một mạch thì bản đồ phóng to mạch đó, có tên huyệt, không có tâm
+                if (viewMach == -2) viewMach = KinhMach.Node(selNode)?.Mach ?? 0;
+                root.Add(Status(g)); root.Add(ViewTabs(g)); var m = viewMach >= 0 ? MachMap(g, viewMach, mapW) : Map(g); m.style.marginTop = 6; root.Add(m); var cd = Card(g); cd.style.marginTop = 6; cd.style.alignSelf = Align.Stretch; root.Add(cd);
             }
             else
             {
@@ -161,10 +165,15 @@ namespace LacKiem.Runtime.UI
         }
 
         /* ---------- Bản đồ (mục 2.3, 2.4) ---------- */
-        VisualElement Map(Game g)
+        VisualElement Map(Game g) => Map(g, -1, 0, VY0, W0, VY1 - VY0);
+        /// <summary>
+        /// Bản đồ trong khung cắt (cx, cy, cw, ch) theo điểm ảnh tranh client; mach ≥ 0 thì chỉ vẽ đường nối và huyệt của mạch đó, không có tâm.
+        /// Tên huyệt hiện khi xem một mạch hay bản đồ rộng trên 1000 đơn vị (mục 2.1)
+        /// </summary>
+        VisualElement Map(Game g, int mach, float cx, float cy, float cw, float ch)
         {
-            var view = El(); view.style.width = W0 * k; view.style.height = (VY1 - VY0) * k; view.style.flexShrink = 0; view.style.overflow = Overflow.Hidden; Radius(view, 4);
-            var map = El(); map.style.position = Position.Absolute; map.style.left = 0; map.style.top = -VY0 * k; map.style.width = W0 * k; map.style.height = H0 * k;
+            var view = El(); view.style.width = cw * k; view.style.height = ch * k; view.style.flexShrink = 0; view.style.overflow = Overflow.Hidden; Radius(view, 4);
+            var map = El(); map.style.position = Position.Absolute; map.style.left = -cx * k; map.style.top = -cy * k; map.style.width = W0 * k; map.style.height = H0 * k;
             view.Add(map);
             map.style.backgroundColor = C("#0a1020"); Pic(map, ItemArt.UiPiece("KinhMach/nen")); map.style.unityBackgroundScaleMode = ScaleMode.StretchToFill;
             // Đường nối: một element dưới các huyệt; hai đầu đã mở thì sáng dày 3, còn lại dày 1,6 mờ 38%
@@ -176,6 +185,7 @@ namespace LacKiem.Runtime.UI
                 foreach (var cn in KinhMach.CONNS)
                 {
                     var a = KinhMach.Node(cn.From); var b = KinhMach.Node(cn.To); if (a == null || b == null) continue;
+                    if (mach >= 0 && (a.Mach != mach || b.Mach != mach)) continue;
                     bool lit = g.KmLevel(a.Id) > 0 && g.KmLevel(b.Id) > 0; var col = C(MACH_COL[a.Mach]); if (!lit) col.a = 0.38f;
                     p.strokeColor = col; p.lineWidth = (lit ? 3f : 1.6f) * Mathf.Max(0.8f, kk);
                     Vector2 A = Center(a, kk), B = Center(b, kk); float mx = (BX + cn.Mark * G + 15) * kk, my = (BY + cn.Mark * G + 15) * kk;
@@ -191,9 +201,44 @@ namespace LacKiem.Runtime.UI
                 }
             };
             map.Add(lines);
-            map.Add(CenterPiece(g));
-            foreach (var n in KinhMach.NODES) map.Add(NodeEl(g, n));
+            if (mach < 0) map.Add(CenterPiece(g));
+            bool names = mach >= 0 || W0 * k > 1000;
+            foreach (var n in KinhMach.NODES)
+            {
+                if (mach >= 0 && n.Mach != mach) continue;
+                map.Add(NodeEl(g, n));
+                if (!names) continue;
+                var ct = Center(n, k); var nl = Lbl(n.Name, Mathf.RoundToInt(Mathf.Clamp(nodeS * 0.26f, 10, 13)), "#f6ead0");
+                nl.style.position = Position.Absolute; nl.style.width = 90; nl.style.left = ct.x - 45; nl.style.top = ct.y + nodeS / 2 + 1;
+                nl.style.unityTextAlign = TextAnchor.UpperCenter; nl.style.unityTextOutlineWidth = 1; nl.style.unityTextOutlineColor = Color.black; nl.pickingMode = PickingMode.Ignore;
+                map.Add(nl);
+            }
             return view;
+        }
+
+        /// <summary>Cầm dọc: bản đồ một mạch phóng theo khung bao các huyệt của mạch (chừa chỗ tên huyệt), rộng width, cao tối đa 620</summary>
+        VisualElement MachMap(Game g, int mach, float width)
+        {
+            float x0 = float.MaxValue, y0 = float.MaxValue, x1 = float.MinValue, y1 = float.MinValue;
+            foreach (var n in KinhMach.NODES) { if (n.Mach != mach) continue; var c = Center(n, 1); x0 = Mathf.Min(x0, c.x); y0 = Mathf.Min(y0, c.y); x1 = Mathf.Max(x1, c.x); y1 = Mathf.Max(y1, c.y); }
+            x0 -= 34; y0 -= 30; x1 += 34; y1 += 44;
+            float cw = x1 - x0, ch = y1 - y0;
+            k = Mathf.Min(width / cw, 620 / ch); nodeS = Mathf.Clamp(30 * k, 34, 50);
+            return Map(g, mach, x0, y0, cw, ch);
+        }
+
+        /// <summary>Cầm dọc: bốn tab mạch (tên, chân khí đã đổ) và Toàn đồ; chạm tab mạch thì xem mạch đó và mở thẻ mạch</summary>
+        VisualElement ViewTabs(Game g)
+        {
+            var row = Row(true); row.style.marginTop = 4;
+            for (int i = 0; i < 4; i++)
+            {
+                int m = i; double dt = g.KmDanTian(m);
+                var b = Btn(KinhMach.MACH[m] + (dt > 0 ? " · " + Fmt.Num(dt) : ""), () => Sel(() => { viewMach = m; selMach = m; selNode = 0; selRealm = false; }), viewMach == m ? "#4a3a1a" : "#1e1a14", 12);
+                b.style.color = C(MACH_COL[m]); b.style.marginRight = 4; b.style.marginBottom = 4; row.Add(b);
+            }
+            var all = Btn("Toàn đồ", () => Sel(() => { viewMach = -1; }), viewMach == -1 ? "#4a3a1a" : "#1e1a14", 12); all.style.marginBottom = 4; row.Add(all);
+            return row;
         }
 
         /// <summary>Tâm bản đồ: người ngồi thiền (thien_1 tới Võ Tôn, xám khi chưa có cảnh giới; thien_2 cho Võ Hoàng, Võ Thánh), viền màu cảnh giới, sáu hạt</summary>
@@ -347,7 +392,7 @@ namespace LacKiem.Runtime.UI
             ResultLine(f);
             if (armMach != m) f.Add(Txt(KinhMach.Node(KinhMach.ROOT[m]).Desc, 13, "#d8c08a"));
             f.Add(Txt($"Huyệt cuối {last.Name} tầng {g.KmLevel(last.Id)}/{KinhMach.MAX_LEVEL}", 12, "#e8dcc4"));
-            foreach (var a in last.Attrs) if (a.Skill > 0) f.Add(Txt($"Kỹ năng {a.Desc} {KinhMachTalk.NOT_LIVE}", 12, GearUi.DIM));
+            foreach (var a in last.Attrs) if (a.Skill > 0) { int ll = g.KmLevel(last.Id); f.Add(Txt(KinhMach.SkillText(last.Id, Math.Max(1, ll)), 12, ll > 0 ? "#ffffff" : GearUi.DIM)); }
             if (armMach == m)
                 f.Add(Txt(string.Format(KinhMachTalk.RESET_ASK, opened, Fmt.Num(dt), ItemLooks.Goods(KinhMach.DONG_NHAN)?.Name, ItemLooks.Goods(KinhMach.NGAN_NHAN)?.Name), 13, "#ff8a7a"));
             double h = g.GoodsHave(KinhMach.DICH_CAN, true) + g.GoodsHave(KinhMach.DICH_CAN, false);

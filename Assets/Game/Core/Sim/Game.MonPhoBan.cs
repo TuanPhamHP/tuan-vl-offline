@@ -30,6 +30,9 @@ namespace LacKiem.Sim
                     return c.Lvl < MonPhoBan.HTB_LVL_FREE && c.Mats[MonPhoBan.K_HTB_DAY] == Economy.DayOf(c.Epoch) ? "Dưới cấp 76 mỗi ngày chỉ dùng được một Hòa Thị Bích." : null;
                 case MonPhoBan.TT_LINH_THACH: return "Mang tới Thợ rèn Lưu ở Tương Dương để nâng vũ khí lên +7.";
                 case MonPhoBan.TAY_TUY_LINH: return "Chọn tiềm năng muốn khôi phục ở Túi đồ.";
+                case MonPhoBan.BAT_BAO_TAY_TUY:
+                    if (Testing != null) return "Đang thử võ công.";
+                    return AttrSpent() <= 0 && Chars.Goc1(c) ? "Hiện bạn không cần dùng Bát Bảo Tẩy Tủy Tiên Đơn!" : null;
                 case MonPhoBan.MANH_THIEN_CANG: return c.Lvl >= World.LEVEL_MAX && c.Xp >= World.XpNeed(c.Lvl, c.Rebirth) - 1 ? "Kinh nghiệm đã đầy." : null;
                 // Kim Xà vòng 3 (Sim/Game.KimXa.cs): khoáng mở bằng Bí Ngân; đá, dụng cụ, Băng Tinh Thạch dùng ở Ngũ Hành Tôn Giả
                 case MonPhoBan.KHOANG_TTT: case MonPhoBan.KHOANG_LLT: return KxOreWhy(id);
@@ -58,6 +61,12 @@ namespace LacKiem.Sim
             }
             switch (id)
             {
+                // Bát Bảo Tẩy Tủy Tiên Đơn: cả năm tiềm năng về gốc 1 (babaoxisuixiandan.lua), lần đầu 15 điểm khởi đầu cũng thành điểm tự do
+                case MonPhoBan.BAT_BAO_TAY_TUY:
+                {
+                    double n = AttrSpent() + Chars.SetGoc1(c); c.Attr = Chars.EmptyAttr(); c.AttrPts += n; Refresh();
+                    Log($"Đã tẩy lại toàn bộ điểm tiềm năng, nhận {Js.Num(n)} điểm để phân lại.", "good"); break;
+                }
                 case MonPhoBan.MANH_TU_CHAN:
                 {
                     double v = Math.Min(MonPhoBan.TU_CHAN_MANH, TuViMax - c.TuVi); c.TuVi += v;

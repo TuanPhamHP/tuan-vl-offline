@@ -109,12 +109,13 @@ namespace LacKiem.Data
             new SktAward { W = 4.5, Id = Jx2Books.K_TU_CHAN, Jx2 = "2/0/554" }, new SktAward { W = 0.5, Id = Jx2Books.K_NU_OA, Jx2 = "2/1/504" },
             new SktAward { W = 0.1, Id = TrangBiBo.HPL, News = true, Jx2 = "2/1/50020" }, new SktAward { W = 0.5, Id = TrangBiBo.KIM, News = true, Jx2 = "2/1/30370" },
             new SktAward { W = 0.5, Id = TrangBiBo.CANG, News = true, Jx2 = "2/95/204" },
+            new SktAward { W = 1, Id = MonPhoBan.BAT_BAO_TAY_TUY, Jx2 = "2/0/138" },
         };
         /// <summary>Dòng của bảng 2 game chưa có, bị bỏ (tên, trọng số server); cộng AWARD2 ra 101</summary>
         public static readonly (string Name, double W)[] DROP2 =
         {
             ("Đấu Hồn", 1), ("Linh Chi Tục Mệnh Hoàn", 3), ("Dao Trì Đại Hoàn Đơn", 3), ("Tuyết Sâm Phản Khí Hoàn", 3), ("Vé Đổi Trang Sức Ngoại Trang", 2),
-            ("Tam Thanh Tiên Đơn", 3), ("Lục Thần Tiên Đơn", 2), ("Thất Hoa Tụ Linh Tán", 4), ("Bát Bảo Tẩy Tủy Đơn", 1), ("Tàng Rương", 1), ("Mảnh Thái Dịch", 3),
+            ("Tam Thanh Tiên Đơn", 3), ("Lục Thần Tiên Đơn", 2), ("Thất Hoa Tụ Linh Tán", 4), ("Tàng Rương", 1), ("Mảnh Thái Dịch", 3),
             ("Trứng Linh Thú-Cao", 0.3), ("Quân Công Đại", 4), ("Quân Công Huy Hoàng", 2), ("Thần Tài Bảo Rương", 0.1), ("Bánh ít bát bảo", 4), ("Bánh ít chân gà", 4),
             ("5 Bánh Bột Vàng", 5), ("5 Minh Nguyệt Dạ", 5), ("5 Tây Bắc Vọng", 4.4), ("Túi Sách Kỹ Năng Thú Nuôi Cấp 6", 0.05), ("Thẻ Tọa Kỵ Truyền Thuyết", 0.05),
         };

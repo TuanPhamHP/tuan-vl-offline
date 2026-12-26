@@ -104,6 +104,6 @@ Cùng đợt với [tiem-nang.md](tiem-nang.md) và [dung-luyen.md](dung-luyen.m
 
 ## 7. Chưa chốt
 
-- Giao diện còn: chế độ xem một mạch cho màn nhỏ và cầm dọc, tên huyệt trên bản đồ; đặt Cấp Tốc, Thiểm Hiển, Phá Phủ lên thanh phím (cần đưa vào hệ chiêu, phối hợp phiên đang sửa bảng chiêu); Thiểm Hiển chọn điểm đến bằng chạm.
+- Giao diện: cầm dọc đã có tab bốn mạch và Toàn đồ, xem một mạch có tên huyệt (máy tính 1180 đơn vị nên chưa hiện tên ở toàn đồ, như mục 2.1 của thiết kế); màn 16:9 nhỏ chưa tách riêng. Còn: đặt Cấp Tốc, Thiểm Hiển, Phá Phủ lên thanh phím (cần đưa vào hệ chiêu, phối hợp phiên đang sửa bảng chiêu); Thiểm Hiển chọn điểm đến bằng chạm.
 - Chờ chủ dự án chọn: Bắc Đẩu Tụ Khí Thuật với đồng đội AI; nguồn Đại Tụ Linh Hoàn, Tụ Linh Tiên Đơn.
 - Các [Đ] ở mục 5 nếu chủ dự án muốn khác: Cấp Tốc tắt khi ra chiêu, Hậu Đỉnh quy về độc, chữ Nội Hỏa.

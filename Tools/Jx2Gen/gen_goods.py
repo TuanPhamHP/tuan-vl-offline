@@ -351,6 +351,8 @@ for _i, _g in enumerate([
     ('dl_278', _O + 'ormeta_006a0.spr', 'Lục Tùng Thạch'), ('dl_279', _O + 'ormeta_003a0.spr', 'Đá Tăng Bậc 279'), ('dl_367', _O + 'ormeta_010a0.spr', 'Đá Tăng Bậc 367'),
     ('dung_luyen_thach', _O + '烈武石a0.spr', 'Dung Luyện Thạch'),
     ('tay_tran_don', _O + 'item_121a0.spr', 'Tẩy Trần Đan'),
+    # ô 310: Bát Bảo Tẩy Tủy Tiên Đơn 2/0/138 (quest.json) của phần tiềm năng (docs/thiet-ke/tiem-nang.md)
+    ('bat_bao_tay_tuy_tien_don', '\\image\\item\\usable\\rich_003a0.spr', 'Bát Bảo Tẩy Tủy Tiên Đơn'),
 ]):
     AT[DL_FIRST_CELL + _i] = _g
 

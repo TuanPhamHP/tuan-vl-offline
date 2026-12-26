@@ -93,5 +93,17 @@ namespace LacKiem.Tests
             g.AddAttr("coluc", 10); new Game(c, 1);
             Assert.AreEqual(10, c.Attr["coluc"], "chỉ trả một lần");
         }
+
+        [Test]
+        public void BatBaoTayTuy()
+        {
+            var g = Make(20); var c = g.C; g.AddAttr("coluc", 10); g.AddAttr("thechat", 5); double pts = c.AttrPts;
+            c.Mats[Shops.MatKey(MonPhoBan.BAT_BAO_TAY_TUY, true)] = 2;
+            Assert.IsNull(g.UseGoodsWhy(MonPhoBan.BAT_BAO_TAY_TUY)); Assert.IsTrue(g.UseGoods(MonPhoBan.BAT_BAO_TAY_TUY));
+            Assert.AreEqual(pts + 15 + 15, c.AttrPts, "trả 15 điểm đã phân và 15 điểm khởi đầu khi gốc về 1");
+            Assert.IsTrue(Chars.Goc1(c) && Attrs.ATTR_IDS.All(k => c.Attr[k] == 0));
+            Assert.IsNotNull(g.UseGoodsWhy(MonPhoBan.BAT_BAO_TAY_TUY), "chưa phân lại thì không cần dùng");
+            Assert.IsTrue(SuKienThang.AWARD2.Any(a => a.Id == MonPhoBan.BAT_BAO_TAY_TUY), "thưởng bảng 2 Sự kiện tháng");
+        }
     }
 }

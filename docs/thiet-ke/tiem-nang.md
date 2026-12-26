@@ -37,11 +37,12 @@ Không tăng `SAVE_V`. Cờ `c.Mats["tn_jx2_b"]` chạy một lần khi nạp (`
 - `Attrs.PotAt` trả 0 khi cấp trên `Attrs.MAX_POT_LVL` (99).
 - `Chars.Goc1`, `StartOf`, `FreeStart`, `SetGoc1`; `CalcStats` dùng gốc theo cờ và cộng hệ phái ngoài trần, cộng `Jx2Combat.ACC_TL`, `DODGE_TL` × `TlTimes(trùng sinh)`.
 - `Game.PotTotal` thay cho `TotalPotential + TlAttrBonus` ở trùng sinh, bái sư, tẩy, nút thử, chuyển save; `Game.AllocRoom` tính chỗ còn phân được; `Skills.AttrSplit` nhận điểm khởi đầu để auto không cộng quá trần.
+- Bát Bảo Tẩy Tủy Tiên Đơn 2,0,138 (`MonPhoBan.BAT_BAO_TAY_TUY`, atlas `jx2goods` ô 310, tranh client `rich_003a0.spr`): dùng ở Túi đồ, cả năm tiềm năng về gốc 1 (lần đầu thêm 15 điểm khởi đầu), như `babaoxisuixiandan.lua`; nguồn là bảng thưởng 2 của Sự kiện tháng (trọng số 1 như server, trước đây ở danh sách món game chưa có).
 - Kiểm tra: `TiemNangServerTests`, `TiemNangJx2Tests`.
 
 ## 5. Chưa chốt
 
 - Hai dòng giữ theo chủ dự án ở mục 2 (cột điểm khi trùng sinh, số lần trùng sinh). Nếu muốn sát server hơn: trùng sinh 1 tới 5 dùng cột 0 và trần 350, trùng sinh 6 tới 10 dùng cột 1 tới 5.
 - Tẩy Tủy Đơn, Tẩy Tủy Linh Đơn với Tân Thủ chưa bái sư vẫn chỉ trả phần đã phân (server trừ cả phần khởi đầu, lệch tối đa 4 điểm).
-- Bát Bảo Tẩy Tủy Tiên Đơn (cả năm về 1) và Tiên Thiên Thái Dịch Hỗn Nguyên Công (+5 mỗi tuần, 10 lần, cấp 99) chưa làm.
+- Tiên Thiên Thái Dịch Hỗn Nguyên Công (+5 mỗi tuần, 10 lần, cấp 99) chưa làm; game đang có điểm thưởng Tiểu Thế Giới thay chỗ này.
 - Nhân vật bot giang hồ, đối thủ lôi đài dựng bằng `Chars.BuildFighter` vẫn giữ điểm khởi đầu 5, 4, 4, 5, 2.
