@@ -19,6 +19,8 @@ Chốt với chủ dự án ngày 16/12/2026. Thư mục này là nguồn chuẩ
 | [tieu-the-gioi.md](tieu-the-gioi.md) | Tiểu Thế Giới (thay Thế Lực): đảo 72 × 72 chạy được, người và thú, bảng bên phải, nút hình, tên và lời dẫn, bảng tranh, gói tranh riêng | Chốt hình 24/12, tranh đã xuất, chưa gắn vào code |
 | [linh-thu.md](linh-thu.md) | Linh thú thay Linh dân ở Tiểu Thế Giới: 10 loài, tên riêng, 24 kỹ năng bị động, câu bong bóng, bảng chữ thay thế, thẻ và danh sách, Tổ Linh Thú, tranh và cách ghép đồ nghề | Loài, tên loài, Tổ Linh Thú đã duyệt 25/12; tranh đã xuất; tên riêng, tên kỹ năng, mockup duyệt cùng PR; chưa gắn vào code |
 | [the-gioi.md](the-gioi.md) | Bảng Thế Giới thay bảng Nhiệm vụ: tab Nhiệm vụ (Chính tuyến, Phụ tuyến, Hằng ngày), tab Hoạt động (Boss thế giới, Tàng Kiếm, Chiến trường), quà bằng hình, chữ, ba tranh đầu, icon HUD | Chốt bố cục 25/12, chưa code |
+| [to-doi.md](to-doi.md) | Bảng Tổ Đội (đội của tôi, mời người, lập nhanh), tab Tổ đội trên HUD, xếp lại HUD màn dọc và ngang cho hết đè nhau, icon chat và bảng Trò Chuyện toàn màn hình | Thiết kế 26/12, chưa code |
+| [chien-dau-pk.md](chien-dau-pk.md) | Bảng Chiến Đấu (PK), năm icon chế độ, câu chữ | Thiết kế 26/12, chưa code |
 
 Đọc cùng: [../trang-bi.md](../trang-bi.md) (hệ thống trang bị), [../the-gioi.md](../the-gioi.md) (lore, giọng điệu ở mục 1, hình ảnh ở mục 9), [../kinh-te.md](../kinh-te.md) (cửa hàng, dược phẩm), [../vo-cong.md](../vo-cong.md) (chiêu, ngũ hành).
 
