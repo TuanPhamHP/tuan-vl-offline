@@ -294,6 +294,8 @@ namespace LacKiem.Data
             || id == TrangBiBoCt.TUI_TTTT || id == TrangBiBoCt.BKHB_TRONG || id == TrangBiBoCt.BKHB || id == TrangBiBoCt.NGAN_PHIEU || id == TrangBiBoCt.CUU_THIEN
             // Hoang Hỏa Lưu Kim: ở Vạn Linh Đài gọi boss Hoang Hỏa Lưu Kim (Chân thân) (Game.HpSummon)
             || id == ThaiNhatThap.HHLJ
+            // Món bảng thưởng phó bản dùng được (Data/MonPhoBan.cs; hạt giống bị tắt như server)
+            || MonPhoBan.LOOKS.ContainsKey(id)
             // Túi tùy thân của bảy boss sư môn mở ra một dòng thưởng
             || BossSuMon.OfBag(id) != null
             // Bàn Long Bích đổi 35 vàng (giới hạn lần mỗi ngày theo cấp); hộp vũ khí chưa giám định, Tẩy Tủy Đơn chọn ở Túi đồ (BagPanel)

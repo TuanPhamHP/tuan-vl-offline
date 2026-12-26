@@ -1,0 +1,73 @@
+// Món của bảng thưởng phó bản (Vạn Kiếm Trũng, Thái Nhất Tháp, Lương Sơn, Địa Huyền Cung) mà trước đây game chưa có, nhóm A: dùng được ngay với
+// hệ game đã có (docs/thiet-ke/mon-pho-ban.md; nghiên cứu ở scratchpad mon-chua-co.tsv của phiên). Tên, lời dẫn của other.txt, quest.txt của server;
+// công dụng theo script dùng của từng món. Luật chạy ở Sim/Game.MonPhoBan.cs.
+using System.Collections.Generic;
+
+namespace LacKiem.Data
+{
+    public static class MonPhoBan
+    {
+        /* ---------- Khóa món hàng (c.Mats) ---------- */
+        public const string MANH_TU_CHAN = "manh_tu_chan_yeu_quyet", THANH_VAT = "thanh_vat_su_mon", BACH_CAU_TIEN = "bach_cau_tien_don",
+            MANH_THIEN_MON = "manh_thien_mon", TUI_TIEN = "tui_tien", NHAN_SAM_VN = "nhan_sam_van_nam", MANH_THIEN_CANG = "manh_thien_cang",
+            TT_LINH_THACH = "thien_thach_linh_thach", BAO_THIEN_THACH = "bao_thien_thach", HOA_THI_BICH = "hoa_thi_bich", TAY_TUY_LINH = "tay_tuy_linh_don",
+            HAT_BAT_NHA_NHO = "hat_bat_nha_nho", HAT_BAT_NHA = "hat_bat_nha", HAT_TU_LINH = "hat_tu_linh";
+
+        /* ---------- Công dụng (script dùng của server) ---------- */
+        /// <summary>Mảnh Tu Chân Yếu Quyết 2/1/30315: 50 điểm tu luyện mỗi mảnh (item_use_add.ini dòng 24, ModifyPopur), không vượt trần tu vi</summary>
+        public const double TU_CHAN_MANH = 50;
+        /// <summary>Thánh Vật Sư Môn 2/1/30311: 2 điểm cống hiến sư môn (item_use_add.ini dòng 22)</summary>
+        public const double THANH_VAT_PTS = 2;
+        /// <summary>Bạch Câu Tiên Đơn 2/1/1008: 8 giờ ủy thác rời mạng, hiệu quả gấp 2 Bạch Câu Hoàn (baiju.lua dòng 45 tới 50, lời dẫn)</summary>
+        public const double TIEN_XP = 2;
+        /// <summary>Mảnh Thiên Môn 2/1/30410: 200 mảnh ghép 1 Thiên Môn Kim Lệnh (item_tianmensuipian.lua dòng 10 tới 23)</summary>
+        public const double THIEN_MON_GHEP = 200;
+        /// <summary>Túi tiền 2/1/30367: nhận tiền bằng giá bán của món, 9 vàng JX2 (jinqiandai.lua dòng 3 tới 10)</summary>
+        public const double TUI_TIEN_VANG = 9;
+        /// <summary>Nhân Sâm Vạn Năm 2/1/30071: 5.000.000 kinh nghiệm JX2, từ cấp 60, tối đa 200 viên mỗi tháng (ginseng_item.lua dòng 14 tới 39)</summary>
+        public const double NHAN_SAM_XP = 5000000, NHAN_SAM_LVL = 60, NHAN_SAM_MONTH = 200;
+        public const string K_NHAN_SAM_THANG = "nsvn_thang", K_NHAN_SAM_N = "nsvn_n";
+        /// <summary>Mảnh Thiên Cang 2/1/30390: 1 mảnh đổi 400.000 kinh nghiệm JX2, hay 999 mảnh ghép 1 Thiên Cang Lệnh báo toàn server (tiangangsuipian.lua dòng 19 tới 57)</summary>
+        public const double THIEN_CANG_XP = 400000, THIEN_CANG_GHEP = 999;
+        /// <summary>Thiên Thạch linh thạch 2/1/1068: ở Thợ rèn Lưu nâng thẳng vũ khí lên +7 (lời dẫn; engine)</summary>
+        public const double TT_LINH_PLUS = 7;
+        /// <summary>Bao Thiên Thạch 2/1/1050: 100 Thiên thạch 2/2/8 (dabaoyuntie.lua dòng 16 tới 33)</summary>
+        public const double BAO_THIEN_THACH_N = 100;
+        /// <summary>Hòa Thị Bích 2/1/1001: đổi 2.000 vàng; cấp 50 trở xuống không dùng được, cấp 51 tới 75 mỗi ngày một viên, trên 75 không giới hạn (heshibi.lua dòng 17 tới 70)</summary>
+        public const double HTB_VANG = 2000, HTB_LVL_MIN = 51, HTB_LVL_FREE = 76;
+        public const string K_HTB_DAY = "htb_ngay";
+        /// <summary>Ba hạt giống: server tắt ("Tính năng tạm đóng nhé", seed_item_xiao.lua, seed_item.lua, item_4soultreeseed.lua)</summary>
+        public static readonly HashSet<string> SEEDS = new HashSet<string> { HAT_BAT_NHA_NHO, HAT_BAT_NHA, HAT_TU_LINH };
+        public const string SEED_OFF = "Tính năng tạm đóng nhé.";
+
+        /// <summary>Bốn loại thuốc của bảng thưởng quy về bậc bình của game (Economy.POTS) theo lượng hồi của usable.txt [Đ]</summary>
+        public static readonly Dictionary<string, string> POTS = new Dictionary<string, string>
+        {
+            ["1,0,6"] = "hp:3",        // Hắc Ngọc Đoạn Tục Cao: hồi sinh lực theo thời gian
+            ["1,0,16"] = "hp:3,mp:3",  // Sinh Sinh Hóa Tán: hồi cả sinh lực, nội lực theo thời gian
+            ["1,0,11"] = "mp:3",       // Vạn Vật Quy Nguyên Đơn: hồi nội lực theo thời gian
+            ["1,0,32"] = "hp:5,mp:5",  // Cửu Chuyển Hoàn Hồn Đan: hồi ngay toàn bộ sinh lực, nội lực
+        };
+
+        /// <summary>Món của nhóm này (giữ tên, lời dẫn của server như các món JX2 khác)</summary>
+        public static bool IsGoods(string id) => id != null && LOOKS.ContainsKey(id);
+        /// <summary>Tên, lời dẫn của server và ô atlas món hàng (gen_goods.py)</summary>
+        public static readonly Dictionary<string, GoodsLook> LOOKS = new Dictionary<string, GoodsLook>
+        {
+            [MANH_TU_CHAN] = new GoodsLook { Name = "Mảnh Tu Chân Yếu Quyết", Kind = "Thần bí", Desc = "Sử dụng có thể nhận được 50 điểm tu luyện.", Art = "jx2goods:130", Quality = 2 },
+            [THANH_VAT] = new GoodsLook { Name = "Thánh Vật Sư Môn", Kind = "Thần bí", Desc = "Sử dụng có thể nhận được 2 điểm cống hiến sư môn.", Art = "jx2goods:131", Quality = 2 },
+            [BACH_CAU_TIEN] = new GoodsLook { Name = "Bạch Câu Tiên Đơn", Kind = "Dược phẩm", Desc = "Tập hợp tinh hoa khi chế tạo Bạch Câu Hoàn. Ủy thác rời mạng 8 giờ, hiệu quả gấp 2 lần Bạch Câu Hoàn.", Art = "jx2goods:132", Quality = 3 },
+            [MANH_THIEN_MON] = new GoodsLook { Name = "Mảnh Thiên Môn", Kind = "Thần bí", Desc = "Có thể ghép thành Thiên Môn Kim Lệnh.", Art = "jx2goods:133", Quality = 2 },
+            [TUI_TIEN] = new GoodsLook { Name = "Túi tiền", Kind = "Thần bí", Desc = "Túi đựng tiền, mở ra nhận 9 vàng.", Art = "jx2goods:134", Quality = 2 },
+            [NHAN_SAM_VN] = new GoodsLook { Name = "Nhân Sâm Vạn Năm", Kind = "Dược phẩm", Desc = "Giang hồ đồn rằng, ai sử dụng Nhân Sâm Vạn Năm sẽ được trường sinh bất lão.", Art = "jx2goods:135", Quality = 3 },
+            [MANH_THIEN_CANG] = new GoodsLook { Name = "Mảnh Thiên Cang", Kind = "Thần bí", Desc = "Có thể ghép thành Thiên Cang Lệnh, đổi các loại kỳ binh diệu khí.", Art = "jx2goods:136", Quality = 3 },
+            [TT_LINH_THACH] = new GoodsLook { Name = "Thiên Thạch linh thạch", Kind = "Thần bí", Desc = "Có thể tăng cấp vũ khí đến một giới hạn nhất định. Trực tiếp tăng đến cấp 7, đến Thợ rèn Lưu để thao tác.", Art = "jx2goods:137", Quality = 3 },
+            [BAO_THIEN_THACH] = new GoodsLook { Name = "Bao Thiên Thạch", Kind = "Thần bí", Desc = "Thiên Thạch lớn, chứa 100 Thiên Thạch.", Art = "jx2goods:138", Quality = 3 },
+            [HOA_THI_BICH] = new GoodsLook { Name = "Hòa Thị Bích", Kind = "Thần bí", Desc = "Hội tụ tinh hoa đất trời, giá trị vô song. Nhấp chuột phải để đổi 2000 vàng.", Art = "jx2goods:139", Quality = 4 },
+            [TAY_TUY_LINH] = new GoodsLook { Name = "Tẩy Tủy linh đơn", Kind = "Dược phẩm", Desc = "Các tiên nhân đặc biệt bào chế cho người muốn chuyển hướng luyện công. Tùy ý phân phối lại điểm tiềm năng.", Art = "jx2goods:140", Quality = 4 },
+            [HAT_BAT_NHA_NHO] = new GoodsLook { Name = "Cây Bát Nhã nhỏ", Kind = "Thần bí", Desc = "Hạt giống cây Bát Nhã nhỏ. Có thể trồng ở Biện Kinh, Thành Đô, Tuyền Châu.", Art = "jx2goods:141", Quality = 2 },
+            [HAT_BAT_NHA] = new GoodsLook { Name = "Cây Bát Nhã", Kind = "Thần bí", Desc = "Hạt giống cây Bát Nhã Đa Mật. Có thể trồng ở Tây Thành Đô.", Art = "jx2goods:142", Quality = 3 },
+            [HAT_TU_LINH] = new GoodsLook { Name = "Cây Tứ Linh", Kind = "Thần bí", Desc = "Cây giống Tứ Linh, dùng để trồng cây Tứ Linh thần kỳ.", Art = "jx2goods:143", Quality = 3 },
+        };
+    }
+}

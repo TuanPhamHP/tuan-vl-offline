@@ -63,8 +63,28 @@ def const(name):
     return next(iter(v))
 
 
-def resolve(hint, g, d, p):
-    """Gợi ý "game đã có" của bảng → dict trường của DunCard"""
+# Món trước đây game chưa có, nay có (Data/MonPhoBan.cs; docs/thiet-ke/mon-pho-ban.md): mã server → trường DunCard. Bình thuốc quy về bậc bình của game
+GDP = {
+    (2, 1, 30315): {'Id': 'manh_tu_chan_yeu_quyet'}, (2, 1, 30311): {'Id': 'thanh_vat_su_mon'}, (2, 1, 1008): {'Id': 'bach_cau_tien_don'},
+    (2, 1, 30410): {'Id': 'manh_thien_mon'}, (2, 1, 30367): {'Id': 'tui_tien'}, (2, 1, 30071): {'Id': 'nhan_sam_van_nam'},
+    (2, 1, 30390): {'Id': 'manh_thien_cang'}, (2, 1, 1068): {'Id': 'thien_thach_linh_thach'}, (2, 1, 1050): {'Id': 'bao_thien_thach'},
+    (2, 1, 1001): {'Id': 'hoa_thi_bich'}, (2, 0, 137): {'Id': 'tay_tuy_linh_don'}, (2, 0, 504): {'Id': 'hat_bat_nha_nho'},
+    (2, 0, 398): {'Id': 'hat_bat_nha'}, (2, 1, 30269): {'Id': 'hat_tu_linh'}, (2, 2, 8): {'Id': 'thien_thach'}, (2, 0, 554): {'Id': 'tu_chan_yeu_quyet'},
+    (1, 0, 6): {'Pot': 'hp:3'}, (1, 0, 16): {'Pot': 'hp:3,mp:3'}, (1, 0, 11): {'Pot': 'mp:3'}, (1, 0, 32): {'Pot': 'hp:5,mp:5'},
+}
+
+
+def resolve(hint, g, d, p, name=''):
+    """Gợi ý "game đã có" của bảng → dict trường của DunCard; món chưa có thì tra GDP, MA_GivePopur(n) là n điểm tu luyện"""
+    mp = re.match(r'MA_GivePopur\((\d+)\)', name or '')
+    if mp:
+        return {'TuVi': float(mp.group(1))}
+    try:
+        k = (int(g), int(d), int(p))
+    except (TypeError, ValueError):
+        k = None
+    if k in GDP:
+        return dict(GDP[k])
     h = (hint or '').strip()
     m = re.match(r'có: items\.tsv (\d+_\d+)', h)
     if m:
@@ -97,9 +117,10 @@ def card(name, g, d, p, n, w, bind, hours, glob_, extra):
     if hours: f.append('Hours = %s' % num(hours))
     if bind: f.append('Bind = true')
     if glob_: f.append('Global = true')
-    for k in ('Id', 'Tpl', 'Kx', 'Mount', 'Sub'):
+    for k in ('Id', 'Tpl', 'Kx', 'Mount', 'Sub', 'Pot'):
         if extra.get(k): f.append('%s = %s' % (k, cs(extra[k])))
     if extra.get('Money'): f.append('Money = %s' % num(extra['Money']))
+    if extra.get('TuVi'): f.append('TuVi = %s' % num(extra['TuVi']))
     return 'new DunCard { %s }' % ', '.join(f)
 
 
@@ -121,7 +142,7 @@ def parse_tnt():
         elif re.match(r'chưa: dáng [24]', have):
             ex = {'Tpl': '%d_%d' % (d, p - 1)}   # Linh Đồ dáng 2, 4: quy về dáng 1, 3 (mẫu liền trước) [Đ]
         else:
-            ex = resolve(have, g, d, p)
+            ex = resolve(have, g, d, p, r['ten'])
         name = re.sub(r'\s*\(nhóm \d+ [a-z0-9_]+\)$', '', r['ten']).strip()
         tables.setdefault(grp, []).append(card(name, g, d, p, float(r['so_luong'] or 1), float(r['trong_so'] or 0), r['khoa'] == 'khóa',
                                                float(r['han_gio'] or 0), r['bao_toan_server'] == 'có', ex))
@@ -153,8 +174,8 @@ def parse_ls():
         mm = re.match(r'MA_GiveMoney\((\d+)\)', name)
         if mm:
             ex = {'Money': float(mm.group(1))}; name = 'Tiền'
-        elif have.startswith('có'):
-            ex = resolve(have, g, d, p)
+        else:
+            ex = resolve(have, g, d, p, name)
         hours = re.match(r'([\d.]+)\s*giờ', r['han'] or '')
         tables.setdefault(key, []).append(card(name, g, d, p, float(r['so_luong'] or 1) if not ex.get('Money') else 1, float(r['trong_so'] or 0),
                                                r['khoa'] in ('khóa', 'có'), float(hours.group(1)) if hours else 0, r['bao_toan_server'] in ('có', '1'), ex))
@@ -185,8 +206,8 @@ def parse_dhc():
         mm = re.match(r'MA_GiveMoney\((\d+)\)', name)
         if mm:
             ex = {'Money': float(mm.group(1))}; name = 'Tiền'
-        elif have.startswith('có'):
-            ex = resolve(have, g, d, p)
+        else:
+            ex = resolve(have, g, d, p, name)
         hours = re.match(r'([\d.]+)\s*giờ', r['han'] or ''); days = re.match(r'([\d.]+)\s*ngày', r['han'] or '')
         h = float(hours.group(1)) if hours else float(days.group(1)) * 24 if days else 0
         tables.setdefault(key, []).append(card(name, g, d, p, float(r['so_luong'] or 1) if not ex.get('Money') else 1, float(r['trong_so'] or 0),

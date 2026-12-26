@@ -66,9 +66,9 @@ namespace LacKiem.Data
         /// <summary>Lá miễn phí ải 4 (t_award.t_free_award, nhóm tạp vật _t_free_award_no_stage.t_other_group), tổng trọng số 10000; ải 1 tới 3 bị chú thích</summary>
         public static readonly VktCard[] FREE =
         {
-            C("Cây Bát Nhã nhỏ", 2, 0, 504, 1, 600, true, 7, false, null, null),
-            C("Cây Bát Nhã", 2, 0, 398, 1, 600, true, 7, false, null, null),
-            C("Cây Tứ Linh", 2, 1, 30269, 1, 600, true, 7, false, null, null),
+            C("Cây Bát Nhã nhỏ", 2, 0, 504, 1, 600, true, 7, false, MonPhoBan.HAT_BAT_NHA_NHO, null),
+            C("Cây Bát Nhã", 2, 0, 398, 1, 600, true, 7, false, MonPhoBan.HAT_BAT_NHA, null),
+            C("Cây Tứ Linh", 2, 1, 30269, 1, 600, true, 7, false, MonPhoBan.HAT_TU_LINH, null),
             C("Tu Chân Yếu Quyết", 2, 0, 554, 1, 600, true, 7, false, Jx2Books.K_TU_CHAN, null),
             C("Thiên Lý Truyền Âm Phù Chỉ", 2, 1, 3508, 1, 300, true, 0, false, null, null),
             C("Tứ Linh Quy Nguyên Đơn", 2, 1, 30352, 1, 500, true, 7, false, null, null),
@@ -77,7 +77,7 @@ namespace LacKiem.Data
             C("Bạch Câu Hoàn", 2, 1, 270, 1, 500, true, 7, false, Economy.PILL, null),
             C("Tẩy Tâm Thạch Khoáng", 2, 1, 30536, 1, 300, false, 0, false, null, null),
             C("Luyện Lô Thiết Khoáng", 2, 1, 30537, 1, 300, false, 0, false, null, null),
-            C("Túi tiền", 2, 1, 30367, 1, 500, true, 0, false, null, null),
+            C("Túi tiền", 2, 1, 30367, 1, 500, true, 0, false, MonPhoBan.TUI_TIEN, null),
             C("Thiết Tinh cấp 1", 2, 1, 30533, 1, 500, true, 0, false, TT1, null),
             C("Thiết Tinh cấp 2", 2, 1, 30534, 1, 550, true, 0, false, VanSuc.THIET_TINH_2, null),
             C("Thiết Tinh cấp 3", 2, 1, 30535, 1, 947, true, 0, false, TT3, null),
@@ -98,12 +98,12 @@ namespace LacKiem.Data
         /// <summary>Lá trả phí ải 4 (t_award.t_ib_award._t_ib_award_no_stage.t_ib_award), mỗi lá 1 Thiên Kiêu Lệnh, tổng trọng số 10000</summary>
         public static readonly VktCard[] PAID =
         {
-            C("Cây Bát Nhã nhỏ", 2, 0, 504, 1, 600, false, 7, false, null, null),
-            C("Cây Bát Nhã", 2, 0, 398, 1, 600, false, 7, false, null, null),
-            C("Cây Tứ Linh", 2, 1, 30269, 1, 600, false, 7, false, null, null),
+            C("Cây Bát Nhã nhỏ", 2, 0, 504, 1, 600, false, 7, false, MonPhoBan.HAT_BAT_NHA_NHO, null),
+            C("Cây Bát Nhã", 2, 0, 398, 1, 600, false, 7, false, MonPhoBan.HAT_BAT_NHA, null),
+            C("Cây Tứ Linh", 2, 1, 30269, 1, 600, false, 7, false, MonPhoBan.HAT_TU_LINH, null),
             C("Bạch Câu Hoàn", 2, 1, 270, 1, 600, false, 7, false, Economy.PILL, null),
             C("Đại Bạch Câu hoàn", 2, 1, 1007, 1, 600, false, 7, false, Economy.PILL_DAI, null),
-            C("Bạch Câu Tiên đơn", 2, 1, 1008, 1, 600, false, 7, false, null, null),
+            C("Bạch Câu Tiên đơn", 2, 1, 1008, 1, 600, false, 7, false, MonPhoBan.BACH_CAU_TIEN, null),
             C("Đại Nhân sâm", 2, 0, 553, 1, 500, false, 7, false, Jx2Books.K_SAM_DAI, null),
             C("Huân chương anh hùng", 2, 1, 30499, 1, 1506, true, 0, false, VanSuc.HUAN_CHUONG, null),
             C("Huân chương anh hùng", 2, 1, 30499, 2, 500, true, 0, false, VanSuc.HUAN_CHUONG, null),
@@ -121,9 +121,9 @@ namespace LacKiem.Data
             C("Chiến Hài Hỏa Chế ngũ hành", 0, 154, 7, 1, 100, false, 0, false, null, null),
             C("Chiến Hài Thổ Chế ngũ hành", 0, 154, 8, 1, 100, false, 0, false, null, null),
             C("Chiến Hài Âm Chế ngũ hành", 0, 154, 9, 1, 100, false, 0, false, null, null),
-            C("Mảnh Thiên Môn", 2, 1, 30410, 2, 500, false, 0, false, null, null),
-            C("Mảnh Thiên Môn", 2, 1, 30410, 4, 200, false, 0, false, null, null),
-            C("Mảnh Thiên Môn", 2, 1, 30410, 20, 50, false, 0, false, null, null),
+            C("Mảnh Thiên Môn", 2, 1, 30410, 2, 500, false, 0, false, MonPhoBan.MANH_THIEN_MON, null),
+            C("Mảnh Thiên Môn", 2, 1, 30410, 4, 200, false, 0, false, MonPhoBan.MANH_THIEN_MON, null),
+            C("Mảnh Thiên Môn", 2, 1, 30410, 20, 50, false, 0, false, MonPhoBan.MANH_THIEN_MON, null),
             C("Thiên Môn Kim Lệnh", 2, 1, 30370, 1, 10, false, 0, false, TrangBiBo.KIM, null),
             C("Trường Hài Du Hiệp", 0, 154, 26, 1, 30, false, 0, true, null, null),
             C("Chiến Hài Thiết Huyết", 0, 154, 27, 1, 30, false, 0, true, null, null),
@@ -135,12 +135,12 @@ namespace LacKiem.Data
         /// <summary>Rương Bạc ải 1 tới 3 bản Thường (npc/box_yin.lua tAward), tổng trọng số 100000</summary>
         public static readonly VktCard[] YIN =
         {
-            C("Cây Bát Nhã nhỏ", 2, 0, 504, 1, 6000, false, 7, false, null, null),
-            C("Cây Bát Nhã", 2, 0, 398, 1, 6000, false, 7, false, null, null),
-            C("Cây Tứ Linh", 2, 1, 30269, 1, 6000, false, 7, false, null, null),
+            C("Cây Bát Nhã nhỏ", 2, 0, 504, 1, 6000, false, 7, false, MonPhoBan.HAT_BAT_NHA_NHO, null),
+            C("Cây Bát Nhã", 2, 0, 398, 1, 6000, false, 7, false, MonPhoBan.HAT_BAT_NHA, null),
+            C("Cây Tứ Linh", 2, 1, 30269, 1, 6000, false, 7, false, MonPhoBan.HAT_TU_LINH, null),
             C("Bạch Câu Hoàn", 2, 1, 270, 1, 6000, false, 7, false, Economy.PILL, null),
             C("Đại Bạch Câu hoàn", 2, 1, 1007, 1, 6000, false, 7, false, Economy.PILL_DAI, null),
-            C("Bạch Câu Tiên đơn", 2, 1, 1008, 1, 6000, false, 7, false, null, null),
+            C("Bạch Câu Tiên đơn", 2, 1, 1008, 1, 6000, false, 7, false, MonPhoBan.BACH_CAU_TIEN, null),
             C("Đại Nhân sâm", 2, 0, 553, 1, 5000, false, 7, false, Jx2Books.K_SAM_DAI, null),
             C("Huân chương anh hùng", 2, 1, 30499, 1, 15060, true, 0, false, VanSuc.HUAN_CHUONG, null),
             C("Huân chương anh hùng", 2, 1, 30499, 2, 5000, true, 0, false, VanSuc.HUAN_CHUONG, null),
@@ -158,9 +158,9 @@ namespace LacKiem.Data
             C("Chiến Hài Hỏa Chế ngũ hành", 0, 154, 7, 1, 1000, false, 0, false, null, null),
             C("Chiến Hài Thổ Chế ngũ hành", 0, 154, 8, 1, 1000, false, 0, false, null, null),
             C("Chiến Hài Âm Chế ngũ hành", 0, 154, 9, 1, 1000, false, 0, false, null, null),
-            C("Mảnh Thiên Môn", 2, 1, 30410, 2, 5000, false, 0, false, null, null),
-            C("Mảnh Thiên Môn", 2, 1, 30410, 4, 2000, false, 0, false, null, null),
-            C("Mảnh Thiên Môn", 2, 1, 30410, 20, 500, false, 0, false, null, null),
+            C("Mảnh Thiên Môn", 2, 1, 30410, 2, 5000, false, 0, false, MonPhoBan.MANH_THIEN_MON, null),
+            C("Mảnh Thiên Môn", 2, 1, 30410, 4, 2000, false, 0, false, MonPhoBan.MANH_THIEN_MON, null),
+            C("Mảnh Thiên Môn", 2, 1, 30410, 20, 500, false, 0, false, MonPhoBan.MANH_THIEN_MON, null),
             C("Thiên Môn Kim Lệnh", 2, 1, 30370, 1, 100, false, 0, true, TrangBiBo.KIM, null),
             C("Trường Hài Du Hiệp", 0, 154, 26, 1, 300, false, 0, true, null, null),
             C("Chiến Hài Thiết Huyết", 0, 154, 27, 1, 300, false, 0, true, null, null),
@@ -175,7 +175,7 @@ namespace LacKiem.Data
             new VktCard[0],
             new[]
             {
-                C("Mảnh Tu Chân Yếu Quyết", 2, 1, 30315, 1, 10, true, 0, false, null, null),
+                C("Mảnh Tu Chân Yếu Quyết", 2, 1, 30315, 1, 10, true, 0, false, MonPhoBan.MANH_TU_CHAN, null),
                 C("Thiết Tinh cấp 1", 2, 1, 30533, 1, 40, true, 0, false, TT1, null),
                 C("Thiết Tinh cấp 2", 2, 1, 30534, 1, 30, true, 0, false, VanSuc.THIET_TINH_2, null),
                 C("Thiết Tinh cấp 3", 2, 1, 30535, 1, 20, true, 0, false, TT3, null),
@@ -184,7 +184,7 @@ namespace LacKiem.Data
             {
                 C("Tứ Linh Quy Nguyên Đơn", 2, 1, 30352, 1, 5, true, 0, false, null, null),
                 C("Bồi Nguyên Đơn", 2, 1, 30351, 1, 10, true, 0, false, null, null),
-                C("Mảnh Tu Chân Yếu Quyết", 2, 1, 30315, 1, 5, true, 0, false, null, null),
+                C("Mảnh Tu Chân Yếu Quyết", 2, 1, 30315, 1, 5, true, 0, false, MonPhoBan.MANH_TU_CHAN, null),
                 C("Thiết Tinh cấp 1", 2, 1, 30533, 1, 20, true, 0, false, TT1, null),
                 C("Thiết Tinh cấp 2", 2, 1, 30534, 1, 20, true, 0, false, VanSuc.THIET_TINH_2, null),
                 C("Thiết Tinh cấp 3", 2, 1, 30535, 1, 10, true, 0, false, TT3, null),
@@ -195,7 +195,7 @@ namespace LacKiem.Data
             {
                 C("Tứ Linh Quy Nguyên Đơn", 2, 1, 30352, 1, 5, true, 0, false, null, null),
                 C("Bồi Nguyên Đơn", 2, 1, 30351, 1, 5, true, 0, false, null, null),
-                C("Mảnh Tu Chân Yếu Quyết", 2, 1, 30315, 1, 5, true, 0, false, null, null),
+                C("Mảnh Tu Chân Yếu Quyết", 2, 1, 30315, 1, 5, true, 0, false, MonPhoBan.MANH_TU_CHAN, null),
                 C("Thiết Tinh cấp 1", 2, 1, 30533, 1, 15, true, 0, false, TT1, null),
                 C("Thiết Tinh cấp 2", 2, 1, 30534, 1, 15, true, 0, false, VanSuc.THIET_TINH_2, null),
                 C("Thiết Tinh cấp 3", 2, 1, 30535, 1, 10, true, 0, false, TT3, null),

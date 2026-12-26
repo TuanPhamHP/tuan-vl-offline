@@ -145,6 +145,8 @@ namespace LacKiem.Data
         public const string PILL = "bach_cau_hoan", PILL_DAI = "dai_bach_cau_hoan";
         /// <summary>Khóa c.Mats của hai quỹ thời gian ủy thác, tính bằng giây (quỹ thường và quỹ của Đại Bạch Câu Hoàn), để không đổi hình dạng save</summary>
         public const string OFFLINE_S = "uy_thac_s", OFFLINE_DAI_S = "uy_thac_dai_s";
+        /// <summary>Quỹ của Bạch Câu Tiên Đơn (Data/MonPhoBan.cs): kinh nghiệm nhân MonPhoBan.TIEN_XP, tiêu trước hai quỹ kia</summary>
+        public const string OFFLINE_TIEN_S = "uy_thac_tien_s";
         /// <summary>Hồi sinh tại chỗ: lần đầu trong ngày, mỗi lần chết sau trong cùng ngày gấp đôi</summary>
         public static readonly double REVIVE_BASE = Bac(2);
         public static double ReviveCost(double deathsToday) => REVIVE_BASE * JsMath.Pow(2, Math.Max(0, deathsToday - 1));

@@ -1,0 +1,54 @@
+# Món bảng thưởng phó bản
+
+Bảng thưởng của Vạn Kiếm Trũng, Thái Nhất Tháp, Lương Sơn và Địa Huyền Cung còn khoảng 120 món mà game chưa có; trước vòng này, rút trúng thì nhật ký chỉ ghi tên. Chủ dự án chốt ngày 25/12/2026 làm các món này ở một vòng riêng sau chuỗi Hỏa Phụng, tra nguồn và nhập từng món theo công dụng server. Tài liệu này ghi kết quả tra cứu, phần đã làm (nhóm A) và kế hoạch cho phần còn lại.
+
+Nguồn là server JX2 offline ở `~/personal/jx2offline_tuan/extract/server`: dòng định nghĩa ở `settings/item/other.txt`, `quest.txt`, `usable.txt`, công dụng ở script dùng của từng món. Công tắc hệ thống (`script/system_switch_config.lua`): Kinh mạch bật, Đá quý bật, Bang Hội Vinh Danh bật, Thông Thiên Huyễn Cảnh tắt, Công trạng võ lâm tắt.
+
+## 1. Nhóm A: dùng được với hệ game đã có (đã làm)
+
+| Món | Mã | Công dụng server | Trong game |
+|---|---|---|---|
+| Mảnh Tu Chân Yếu Quyết | 2/1/30315 | 50 điểm tu luyện mỗi mảnh | cộng `c.TuVi`, kẹp ở trần tu vi |
+| Tu Chân Yếu Quyết | 2/0/554 | 1.000 điểm tu luyện | món đã có (`Jx2Books.K_TU_CHAN`), bảng thưởng trỏ tới |
+| MA_GivePopur(n) | hàm thưởng | n điểm tu luyện (nhiệm vụ ngày Lương Sơn, Địa Huyền Cung) | `DunCard.TuVi` |
+| Thánh Vật Sư Môn | 2/1/30311 | 2 điểm cống hiến sư môn | cộng điểm sư môn tích lũy và tiêu được |
+| Bạch Câu Tiên Đơn | 2/1/1008 | 8 giờ ủy thác, hiệu quả gấp 2 Bạch Câu Hoàn | quỹ ủy thác thứ ba `uy_thac_tien_s`, kinh nghiệm nhân 2, tiêu trước hai quỹ kia |
+| Mảnh Thiên Môn | 2/1/30410 | 200 mảnh ghép 1 Thiên Môn Kim Lệnh | Dùng là ghép |
+| Mảnh Thiên Cang | 2/1/30390 | 1 mảnh đổi 400.000 kinh nghiệm JX2, hay 999 mảnh ghép 1 Thiên Cang Lệnh | hai nút ở Túi đồ; ghép báo toàn server |
+| Túi tiền | 2/1/30367 | tiền bằng giá bán, 9 vàng | cộng 9 vàng |
+| Nhân Sâm Vạn Năm | 2/1/30071 | 5.000.000 kinh nghiệm JX2, từ cấp 60, tối đa 200 viên mỗi tháng | như server, tháng dương lịch GMT+7 |
+| Bao Thiên Thạch | 2/1/1050 | 100 Thiên thạch | cộng 100 Thiên thạch (Kích hoạt vũ khí 76) |
+| Hòa Thị Bích | 2/1/1001 | đổi 2.000 vàng; cấp 50 trở xuống không dùng, 51 tới 75 mỗi ngày một viên | như server, cách làm như Bàn Long Bích |
+| Tẩy Tủy linh đơn | 2/0/137 | khôi phục toàn bộ điểm của một tiềm năng | chọn tiềm năng ở Túi đồ, trả hết điểm đã cộng |
+| Thiên Thạch linh thạch | 2/1/1068 | ở Thợ rèn Lưu nâng thẳng vũ khí lên +7 | lựa chọn ở Thợ rèn Lưu, vũ khí đang cầm dưới +7 |
+| Thiên thạch | 2/2/8 | vật liệu Kích hoạt vũ khí 76 | món đã có, bảng thưởng trỏ tới |
+| Hắc Ngọc Đoạn Tục Cao, Vạn Vật Quy Nguyên Đơn, Sinh Sinh Hóa Tán, Cửu Chuyển Hoàn Hồn Đan | 1/0/6, 11, 16, 32 | thuốc hồi sinh lực, nội lực của engine | quy về bậc bình của game [Đ]: bình máu bậc 4, bình nội lực bậc 4, cả hai bậc 4, cả hai bậc 6 |
+| Cây Bát Nhã nhỏ, Cây Bát Nhã, Cây Tứ Linh | 2/0/504, 2/0/398, 2/1/30269 | hạt giống, server tắt ("Tính năng tạm đóng nhé") | món có trong túi, dùng thì báo tạm đóng như server |
+| Giày Vải Thô | 0/154/1 | giày Kim Xà 1 sao | đã có từ vòng Kim Xà |
+
+Mười bốn món mới có tên, lời dẫn của server và icon client ở ô atlas 130 tới 143 (`MonPhoBan.LOOKS`, `gen_goods.py`). Bảng thưởng Thái Nhất Tháp, Lương Sơn, Địa Huyền Cung sinh lại bằng `gen_dun_cards.py` với bảng mã `GDP`; bảng Vạn Kiếm Trũng trỏ thẳng tới khóa món mới. Luật chạy ở `Core/Sim/Game.MonPhoBan.cs`, kiểm ở `Tests/EditMode/MonPhoBanTests.cs`.
+
+## 2. Nhóm B: cần một cơ chế nhỏ (chưa làm)
+
+- **Kim Xà nhiều sao** (42 món): áo choàng 0/152, huy chương 0/153, giày 0/154 với mã 2 tới 9 (2 và 3 sao, 3 sao chia ngũ hành), 26 tới 28 (4 sao Sĩ, Hiệp, Ẩn), 29 tới 37 (5 tới 7 sao). Bảng grow, unlock, exp của từng bậc có ở `settings/item/equip_feed`, `gen_kimxa.py` mới sinh bậc 1 sao. Kèm Mảnh Huy Chương Kim Xà cấp 6, 7 (1.000 mảnh ghép một huy chương; bản bung thiếu script).
+- **Kim Xà trùng luyện, tinh luyện**: Tẩy Tâm Thạch cấp 2, 3 (trùng luyện, server tắt), Luyện Lô Thiết cấp 2, 3 (tinh luyện, đang chạy), hai loại khoáng mở bằng Bí Ngân Toản, Bí Ngân Chùy (ra đá cấp 1 tới 4 theo 50, 30, 15, 5%), Băng Tinh Thạch ghép 4 viên cấp thấp thành 1 viên cấp cao.
+- **Cường hóa kiểu JX2**: Mảnh Thiên Thạch (cường hóa +1 tới +4), Hộp Mảnh Thiên Thạch nhỏ (10 mảnh), Đại Định Hồn Thiên Thạch Linh Thạch (giữ món ở +10 khi thất bại).
+- **Lặt vặt**: Ngũ Hoa Tụ Nguyên Tán (5 loại, +50 một tiềm năng 10 phút), Bánh ít Bác Bảo (+60 cả năm tiềm năng 3 phút) cần buff cộng điểm tiềm năng; Quân Công Chương, Đại, Huy Hoàng (công trạng nhân 2, 5, 10, kinh nghiệm nhân 1,5, 2, 2,5 khi nhận thưởng chiến trường); Mảnh Thú Cưỡi (1.000 mảnh nâng tốc ngựa đang cưỡi lên 140%); Thiên Lý Truyền Âm Phù Chỉ (phù chat Thế giới).
+- **Đi theo hệ khác**: Ma Đao Thạch cấp 1 tới 3 (gieo lại lực công vũ khí, cần đọc engine), Phiếu Đổi Ngoại Trang (Tiệm Phong Hoa, trang sức đeo hông), Lưu Li Kim (chế Nhẫn Hào Hiệp), Bích Ngọc Linh Lung (gtask 315).
+
+## 3. Nhóm C: cần cả một hệ lớn (chưa làm)
+
+| Hệ | Món | Việc chính | Cỡ ước lượng |
+|---|---|---|---|
+| Kinh mạch | Tứ Linh Quy Nguyên Đơn, Bồi Nguyên Đơn, Kinh Mạch Đồng Nhân, Ngân Nhân | sáu cảnh giới, huyệt vị, chân khí có trần ngày | 3 tới 4 vòng |
+| Đá quý | Huyết Trích, Nguyệt Bạch, Hổ Phách, Hắc Diệu Thạch cấp 1 tới 5, Túi Đá Quý cấp 1 tới 4 | đục lỗ, khảm, thuộc tính theo ô; chỉ một số bộ đồ có lỗ | 2 tới 3 vòng |
+| Linh Thạch Bát Quái | Linh Thạch Nguyên Thạch cấp 4 tới 6 | Tụ Linh Đỉnh, linh thạch 7 cấp, bộ Bát Quái; phải đặt tên khác vì "linh thạch" là tiền của game | 3 vòng trở lên |
+| Sát khí | Đấu hồn | thanh sát khí, chiêu trấn phái tiêu sát khí; đổi cân bằng | 1 tới 2 vòng |
+| Sự kiện tháng | Hộp Quà Sự Kiện | nguyên liệu theo tháng, đổi bánh, thưởng theo mốc | 1 tới 2 vòng |
+| Bang hội | Mảnh Lệnh Bài Bang Hội | chủ dự án đã thay Bang Hội Vinh Danh bằng hạng phe | không làm |
+
+## 4. Thứ tự đề xuất
+
+1. Kim Xà vòng 2 tới 4 (nhiều sao, dưỡng thành, trùng luyện, tinh luyện, cường hóa Kim Xà): dùng khoảng 55 dòng của nhóm B.
+2. Lô lặt vặt của nhóm B (buff tiềm năng, Quân Công Chương, Mảnh Thú Cưỡi, phù chat, bùa giữ cấp).
+3. Các hệ lớn theo chủ dự án chọn: Kinh mạch, Đá quý, Sát khí, Sự kiện tháng, Linh Thạch Bát Quái.

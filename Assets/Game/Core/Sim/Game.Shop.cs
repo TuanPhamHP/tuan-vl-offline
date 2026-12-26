@@ -137,6 +137,8 @@ namespace LacKiem.Sim
             if (id == Shops.BAG_EXT_ITEM && C.Mats[Chars.K_BAG_EXT] >= 1) return "Hành trang đã mở trang mở rộng thứ hai.";
             if (BookUsable(id)) return BookUseWhy(id);
             if (id == GiangHo.PK_PILL) return PkPillWhy();
+            // Món bảng thưởng phó bản (Data/MonPhoBan.cs)
+            if (MonPhoBan.LOOKS.ContainsKey(id)) { var mw = MpbWhy(id); if (mw != null) return mw; }
             if (id == ThaiNhatThap.HHLJ) return HpSummonWhy();
             if (id == KimXa.BAG && Chars.BagFull(C)) return "Hành trang đã đầy, chừa một ô để nhận món Kim Xà.";
             // Khắc bản Linh Hoạt, Hoàn Mỹ không mở ngẫu nhiên: chọn ở bảng Văn Sức (VsOpenPlate), Túi đồ mở bảng thay cho UseGoods
@@ -165,8 +167,9 @@ namespace LacKiem.Sim
             if (TheLuc.BagSplit(id).recipe != null) return TlUse(id);
             // Cổ Linh Thạch: dùng là mở cửa hàng đổi (item/gulinshi.lua), không mất viên nào; giao diện mở bảng khi nhận NpcEvent CL_SHOP
             if (id == TrangBiBo.CO_LINH) { Emit(new NpcEvent { Id = TrangBiBo.CL_SHOP }); return true; }
-            // Hoang Hỏa Lưu Kim gọi boss ở Vạn Linh Đài; HpSummon tự trừ món
+            // Hoang Hỏa Lưu Kim gọi boss ở Vạn Linh Đài; HpSummon tự trừ món. Mảnh Thiên Môn dùng là ghép theo bộ 200
             if (id == ThaiNhatThap.HHLJ) return HpSummon();
+            if (id == MonPhoBan.MANH_THIEN_MON) return GhepManh(id);
             var m = C.Mats; string lk = Shops.MatKey(id, true), fk = Shops.MatKey(id, false);
             bool locked = m[lk] >= 1;
             if (locked) m[lk] = m[lk] - 1; else m[fk] = m[fk] - 1;
@@ -197,6 +200,7 @@ namespace LacKiem.Sim
             // Túi tùy thân của boss sư môn (*_baoguo.lua): một dòng thưởng (Sim/Game.BossSuMon.cs)
             if (BossSuMon.OfBag(id) != null) { BsmBagOpen(id); Rev++; return true; }
             if (id == WeaponKf.BAN_LONG) { BanLongUse(); Rev++; return true; }
+            if (MonPhoBan.LOOKS.ContainsKey(id)) { MpbUse(id); Rev++; return true; }
             if (TinhLuc.Gain(id) > 0) { TinhLucAdd(TinhLuc.Gain(id)); Rev++; return true; }
             if (id == TrangBiBoCt.NGAN_PHIEU) { m[TrangBiBoCt.XU] = Math.Max(0, m[TrangBiBoCt.XU]) + TrangBiBoCt.NGAN_PHIEU_XU; Log("Đổi Hoàng Kim Đại Ngân Phiếu: nhận " + Js.Num(TrangBiBoCt.NGAN_PHIEU_XU) + " Vật phẩm Xu.", "good"); Rev++; return true; }
             if (id == TrangBiBo.HB_DAY) { C.Money += TrangBiBo.Money(TrangBiBo.HB_VANG); Log("Mở Hoàng Kim Đại Hồng Bao: nhận " + Economy.Money(TrangBiBo.Money(TrangBiBo.HB_VANG)) + ".", "good"); Rev++; return true; }
@@ -227,7 +231,7 @@ namespace LacKiem.Sim
         public double OfflineLeft(out double dai)
         {
             var m = C.Mats; dai = 0; if (m == null) return 0;
-            dai = Math.Max(0, m[Economy.OFFLINE_DAI_S]);
+            dai = Math.Max(0, m[Economy.OFFLINE_DAI_S]) + Math.Max(0, m[Economy.OFFLINE_TIEN_S]);
             return dai + Math.Max(0, m[Economy.OFFLINE_S]);
         }
 
@@ -239,6 +243,7 @@ namespace LacKiem.Sim
         public double SpendOffline(double dt)
         {
             var m = C.Mats; if (m == null || !(dt > 0)) return 0;
+            if (TakeOffline(m, Economy.OFFLINE_TIEN_S, dt)) return MonPhoBan.TIEN_XP;
             if (TakeOffline(m, Economy.OFFLINE_DAI_S, dt)) return Economy.OFFLINE_DAI_XP;
             if (TakeOffline(m, Economy.OFFLINE_S, dt)) return 1;
             return 0;

@@ -59,7 +59,8 @@ namespace LacKiem.Tests
             foreach (var grp in all.GroupBy(x => (x.G, x.D, x.P))) Assert.AreEqual(1, grp.Select(x => x.Id ?? "").Distinct().Count(), grp.First().Name);
             // Món game đã có: Tu Chân Yếu Quyết, Bạch Câu Hoàn, Đại Bạch Câu hoàn, Đại Nhân sâm, Huân chương, ba Thiết Tinh, Lôi Hổ Tinh Phách, Thiên Môn Kim Lệnh, hai Đại Hồng Bao trống; giày Kim Xà 1 sao
             var ids = all.Where(x => x.Id != null).Select(x => x.Id).Distinct().ToArray();
-            CollectionAssert.AreEquivalent(new[] { Jx2Books.K_TU_CHAN, Economy.PILL, Economy.PILL_DAI, Jx2Books.K_SAM_DAI, VanSuc.HUAN_CHUONG, VanKiemTrungCards.TT1, VanSuc.THIET_TINH_2, VanKiemTrungCards.TT3, TrangBiBoCt.LHTP, TrangBiBo.KIM, TrangBiBo.HB_TRONG, TrangBiBoCt.BKHB_TRONG }, ids);
+            CollectionAssert.AreEquivalent(new[] { Jx2Books.K_TU_CHAN, Economy.PILL, Economy.PILL_DAI, Jx2Books.K_SAM_DAI, VanSuc.HUAN_CHUONG, VanKiemTrungCards.TT1, VanSuc.THIET_TINH_2, VanKiemTrungCards.TT3, TrangBiBoCt.LHTP, TrangBiBo.KIM, TrangBiBo.HB_TRONG, TrangBiBoCt.BKHB_TRONG,
+                MonPhoBan.HAT_BAT_NHA_NHO, MonPhoBan.HAT_BAT_NHA, MonPhoBan.HAT_TU_LINH, MonPhoBan.TUI_TIEN, MonPhoBan.BACH_CAU_TIEN, MonPhoBan.MANH_THIEN_MON, MonPhoBan.MANH_TU_CHAN }, ids);
         }
 
         [Test]

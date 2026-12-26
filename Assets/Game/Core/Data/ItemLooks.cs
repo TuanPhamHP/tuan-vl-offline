@@ -405,6 +405,8 @@ namespace LacKiem.Data
         internal static readonly bool TtLooks = AddLooks(ThoiTrang.LOOKS);
         /// <summary>Vật phẩm danh vọng ba phe (Data/DanhVong.LOOKS)</summary>
         internal static readonly bool DvLooks = AddLooks(DanhVong.LOOKS);
+        /// <summary>Món bảng thưởng phó bản (Data/MonPhoBan.LOOKS) ghép vào GOODS_LOOKS</summary>
+        internal static readonly bool MpbLooks = AddLooks(MonPhoBan.LOOKS);
         static bool AddLooks(System.Collections.Generic.Dictionary<string, GoodsLook> d) { foreach (var kv in d) GOODS_LOOKS[kv.Key] = kv.Value; return true; }
 
         /// <summary>

@@ -912,9 +912,11 @@ namespace LacKiem.Runtime
                     sh.Choice("Chế Thiên Quái Thạch (3 Phi Yên)", () => { if (!g.TqMake(true)) { npcSay = g.TqWhy(true); npcBad = true; npcRev = -1; } }, why: g.TqWhy(true), pic: tq);
                     sh.Choice("Thử chế (1 Phi Yên, 30%)", () => { if (g.TqWhy(false) != null) { npcSay = g.TqWhy(false); npcBad = true; npcRev = -1; } else g.TqMake(false); }, why: g.TqWhy(false), pic: tq);
                 }
-                // Thợ rèn Lưu: tách đồ Tàng Kiếm, vũ khí Bộ Phi Yên lấy Phi Yên Thạch (Game.PhiYen)
+                // Thợ rèn Lưu: tách đồ Tàng Kiếm, vũ khí Bộ Phi Yên lấy Phi Yên Thạch (Game.PhiYen); Thiên Thạch linh thạch nâng vũ khí lên +7
                 if (npcId == Game.SMITH_LUU)
                 {
+                    if (g.GoodsHave(MonPhoBan.TT_LINH_THACH, true) + g.GoodsHave(MonPhoBan.TT_LINH_THACH, false) > 0)
+                        sh.Choice("Dùng Thiên Thạch linh thạch nâng vũ khí đang cầm lên +7", () => { if (!g.TtLinh()) { npcSay = g.TtLinhWhy(); npcBad = true; npcRev = -1; } }, why: g.TtLinhWhy(), pic: ItemArt.Goods(MonPhoBan.TT_LINH_THACH, true));
                     foreach (var it in new List<Item>(c.Bag))
                     {
                         double py = TrangBiBoCt.PhiYenOf(it.T); if (py <= 0) continue; var item = it; var why = g.PhiYenWhy(it);

@@ -73,6 +73,12 @@ namespace LacKiem.Sim
                 Log($"{from}: nhận được thú cưỡi {Mounts.Get(c.Mount).Name}" + (c.Hours > 0 ? $" ({Js.Num(c.Hours / 24)} ngày)." : "."), "good");
                 foreach (var l in lines) Log(l, "info");
             }
+            else if (c.TuVi > 0)
+            {
+                double v = Math.Min(c.TuVi, Math.Max(0, TuViMax - C.TuVi)); C.TuVi += v;
+                Log($"{from}: nhận được {Js.Num(v)} điểm tu luyện.", "good");
+            }
+            else if (c.Pot != null) GivePots(c.Pot, c.N, from);
             else if (c.Money > 0)
             {
                 double m = TrangBiBo.Money(c.Money / 10000); C.Money += m;

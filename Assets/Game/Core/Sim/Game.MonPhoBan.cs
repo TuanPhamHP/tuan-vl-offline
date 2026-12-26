@@ -1,0 +1,149 @@
+// Món của bảng thưởng phó bản dùng được với hệ game đã có (Data/MonPhoBan.cs; docs/thiet-ke/mon-pho-ban.md): tu vi, điểm sư môn, quỹ ủy thác
+// Bạch Câu Tiên Đơn, ghép mảnh Thiên Môn, Thiên Cang, Túi tiền, Nhân Sâm Vạn Năm, Bao Thiên Thạch, Hòa Thị Bích, Tẩy Tủy linh đơn, Thiên Thạch
+// linh thạch ở Thợ rèn Lưu; hạt giống bị tắt như server.
+using System;
+using LacKiem.Core;
+using LacKiem.Data;
+
+namespace LacKiem.Sim
+{
+    public partial class Game
+    {
+        /// <summary>Tháng dương lịch GMT+7 (năm × 12 + tháng) cho trần Nhân Sâm Vạn Năm mỗi tháng</summary>
+        double MonthOf(double epochMs) { var t = DateTime.UnixEpoch.AddMilliseconds(epochMs + Economy.TZ_OFFSET_H * 3600e3); return t.Year * 12 + t.Month; }
+
+        /// <summary>Vì sao chưa dùng được món id của nhóm này; null là dùng được (UseGoodsWhy gọi khi id thuộc MonPhoBan)</summary>
+        string MpbWhy(string id)
+        {
+            var c = C;
+            if (MonPhoBan.SEEDS.Contains(id)) return MonPhoBan.SEED_OFF;
+            switch (id)
+            {
+                case MonPhoBan.MANH_TU_CHAN: return c.TuVi >= TuViMax ? "Tu vi đã đầy, không nhận thêm điểm tu luyện được." : null;
+                case MonPhoBan.THANH_VAT: return c.Sumon == null ? "Phải gia nhập môn phái mới nhận được điểm sư môn." : null;
+                case MonPhoBan.MANH_THIEN_MON: return GoodsAll(id) < MonPhoBan.THIEN_MON_GHEP ? $"Cần {Js.Num(MonPhoBan.THIEN_MON_GHEP)} Mảnh Thiên Môn để ghép 1 Thiên Môn Kim Lệnh." : null;
+                case MonPhoBan.NHAN_SAM_VN:
+                    if (c.Lvl < MonPhoBan.NHAN_SAM_LVL) return $"Cấp {Js.Num(MonPhoBan.NHAN_SAM_LVL)} trở lên mới dùng được Nhân Sâm Vạn Năm.";
+                    return NhanSamMonth() >= MonPhoBan.NHAN_SAM_MONTH ? $"Tháng này đã dùng {Js.Num(MonPhoBan.NHAN_SAM_MONTH)} Nhân Sâm Vạn Năm." : null;
+                case MonPhoBan.HOA_THI_BICH:
+                    if (c.Lvl < MonPhoBan.HTB_LVL_MIN) return $"Cấp {Js.Num(MonPhoBan.HTB_LVL_MIN)} trở lên mới dùng được Hòa Thị Bích.";
+                    return c.Lvl < MonPhoBan.HTB_LVL_FREE && c.Mats[MonPhoBan.K_HTB_DAY] == Economy.DayOf(c.Epoch) ? "Dưới cấp 76 mỗi ngày chỉ dùng được một Hòa Thị Bích." : null;
+                case MonPhoBan.TT_LINH_THACH: return "Mang tới Thợ rèn Lưu ở Tương Dương để nâng vũ khí lên +7.";
+                case MonPhoBan.TAY_TUY_LINH: return "Chọn tiềm năng muốn khôi phục ở Túi đồ.";
+                case MonPhoBan.MANH_THIEN_CANG: return c.Lvl >= World.LEVEL_MAX && c.Xp >= World.XpNeed(c.Lvl, c.Rebirth) - 1 ? "Kinh nghiệm đã đầy." : null;
+            }
+            return null;
+        }
+        double NhanSamMonth() => C.Mats[MonPhoBan.K_NHAN_SAM_THANG] == MonthOf(C.Epoch) ? Math.Max(0, C.Mats[MonPhoBan.K_NHAN_SAM_N]) : 0;
+
+        /// <summary>Dùng một món của nhóm này (UseGoods đã trừ một viên, trừ Mảnh Thiên Môn ghép theo bộ)</summary>
+        void MpbUse(string id)
+        {
+            var c = C;
+            switch (id)
+            {
+                case MonPhoBan.MANH_TU_CHAN:
+                {
+                    double v = Math.Min(MonPhoBan.TU_CHAN_MANH, TuViMax - c.TuVi); c.TuVi += v;
+                    Log($"Nhận được {Js.Num(v)} điểm tu luyện.", "good"); break;
+                }
+                case MonPhoBan.THANH_VAT:
+                    c.Sumon.Pts += MonPhoBan.THANH_VAT_PTS; c.Sumon.Spend += MonPhoBan.THANH_VAT_PTS;
+                    Log($"Nhận được {Js.Num(MonPhoBan.THANH_VAT_PTS)} điểm cống hiến sư môn.", "good"); break;
+                case MonPhoBan.BACH_CAU_TIEN:
+                    c.Mats[Economy.OFFLINE_TIEN_S] = Math.Max(0, c.Mats[Economy.OFFLINE_TIEN_S]) + Economy.OFFLINE_PILL_SECONDS;
+                    Log($"Đã dùng Bạch Câu Tiên Đơn: cộng {Js.Num(Economy.OFFLINE_PILL_SECONDS / 3600)} giờ ủy thác, kinh nghiệm nhân {Js.Num(MonPhoBan.TIEN_XP)}.", "good"); break;
+                case MonPhoBan.TUI_TIEN:
+                {
+                    double m = TrangBiBo.Money(MonPhoBan.TUI_TIEN_VANG); c.Money += m; Log($"Mở Túi tiền: nhận {Economy.Money(m)}.", "good"); break;
+                }
+                case MonPhoBan.NHAN_SAM_VN:
+                {
+                    double mo = MonthOf(c.Epoch); if (c.Mats[MonPhoBan.K_NHAN_SAM_THANG] != mo) { c.Mats[MonPhoBan.K_NHAN_SAM_THANG] = mo; c.Mats[MonPhoBan.K_NHAN_SAM_N] = 0; }
+                    c.Mats[MonPhoBan.K_NHAN_SAM_N] = c.Mats[MonPhoBan.K_NHAN_SAM_N] + 1;
+                    double xp = WorldBoss.Xp(MonPhoBan.NHAN_SAM_XP, c.Lvl, c.Rebirth); GainXp(xp); Log($"Dùng Nhân Sâm Vạn Năm: nhận {Js.Num(xp)} kinh nghiệm.", "good"); break;
+                }
+                case MonPhoBan.MANH_THIEN_CANG:
+                {
+                    double xp = WorldBoss.Xp(MonPhoBan.THIEN_CANG_XP, c.Lvl, c.Rebirth); GainXp(xp); Log($"Đổi 1 Mảnh Thiên Cang: nhận {Js.Num(xp)} kinh nghiệm.", "good"); break;
+                }
+                case MonPhoBan.BAO_THIEN_THACH:
+                {
+                    var k = Shops.MatKey(WeaponKf.THIEN_THACH, true); c.Mats[k] = Math.Max(0, c.Mats[k]) + MonPhoBan.BAO_THIEN_THACH_N;
+                    Log($"Mở Bao Thiên Thạch: nhận {Js.Num(MonPhoBan.BAO_THIEN_THACH_N)} Thiên thạch.", "good"); break;
+                }
+                case MonPhoBan.HOA_THI_BICH:
+                {
+                    c.Mats[MonPhoBan.K_HTB_DAY] = Economy.DayOf(c.Epoch);
+                    double m = TrangBiBo.Money(MonPhoBan.HTB_VANG); c.Money += m; Log($"Đổi Hòa Thị Bích: nhận {Js.Num(MonPhoBan.HTB_VANG)} vàng ({Economy.Money(m)}).", "good"); break;
+                }
+            }
+        }
+
+        /// <summary>Ghép Mảnh Thiên Môn (200 thành 1 Thiên Môn Kim Lệnh) hay Mảnh Thiên Cang (999 thành 1 Thiên Cang Lệnh, báo toàn server); null là ghép được</summary>
+        public string GhepManhWhy(string id)
+        {
+            double need = id == MonPhoBan.MANH_THIEN_MON ? MonPhoBan.THIEN_MON_GHEP : id == MonPhoBan.MANH_THIEN_CANG ? MonPhoBan.THIEN_CANG_GHEP : 0;
+            if (need <= 0) return "Món này không ghép được.";
+            return GoodsAll(id) < need ? $"Cần {Js.Num(need)} {ItemLooks.Goods(id).Name}." : null;
+        }
+        public bool GhepManh(string id)
+        {
+            var why = GhepManhWhy(id); if (why != null) { Log(why, "bad"); return false; }
+            bool mon = id == MonPhoBan.MANH_THIEN_MON; double need = mon ? MonPhoBan.THIEN_MON_GHEP : MonPhoBan.THIEN_CANG_GHEP;
+            TakeGoods(id, need); string to = mon ? TrangBiBo.KIM : TrangBiBo.CANG;
+            var k = Shops.MatKey(to, true); C.Mats[k] = Math.Max(0, C.Mats[k]) + 1;
+            Log($"Ghép {Js.Num(need)} {ItemLooks.Goods(id).Name} thành 1 {ItemLooks.Goods(to)?.Name}.", "good");
+            if (!mon) Log($"Người chơi {C.Name} ghép được 1 Thiên Cang Lệnh!", "ht");
+            Rev++; return true;
+        }
+
+        /// <summary>Vì sao chưa dùng Tẩy Tủy linh đơn khôi phục tiềm năng k được (xisuilingdan.lua); null là được</summary>
+        public string TayTuyLinhWhy(string k)
+        {
+            if (GoodsAll(MonPhoBan.TAY_TUY_LINH) < 1) return "Bạn không mang theo Tẩy Tủy Linh Đơn!";
+            if (Array.IndexOf(Jx2Attrs.POT5, k) < 0) return "Chỉ khôi phục được năm tiềm năng gốc.";
+            if (Testing != null) return "Đang thử võ công.";
+            if (C.Attr[k] < 1) return "Hiện bạn không cần dùng Tẩy Tủy Linh Đơn!";
+            return null;
+        }
+        /// <summary>Dùng Tẩy Tủy linh đơn: trả toàn bộ điểm đã cộng vào tiềm năng k về điểm chưa cộng (SetStrength(1 − hiện có)…)</summary>
+        public bool TayTuyLinh(string k)
+        {
+            var why = TayTuyLinhWhy(k); if (why != null) { Log(why, "bad"); return false; }
+            var c = C; double n = c.Attr[k];
+            TakeGoods(MonPhoBan.TAY_TUY_LINH, 1); c.Attr[k] = 0; c.AttrPts += n; Refresh();
+            Log("Bạn đã thành công khôi phục " + Attrs.ATTRS[k].Name + " (" + Js.Num(n) + " điểm)!", "good");
+            Rev++; return true;
+        }
+
+        /// <summary>Vì sao chưa dùng Thiên Thạch linh thạch được: đứng gần Thợ rèn Lưu, đang cầm vũ khí dưới +7; null là được</summary>
+        public string TtLinhWhy()
+        {
+            if (GoodsAll(MonPhoBan.TT_LINH_THACH) < 1) return "Không có Thiên Thạch linh thạch.";
+            if (!NearNpc(SMITH_LUU)) return "Phải đứng gần Thợ rèn Lưu.";
+            var w = C.Equip["weapon"]; if (w == null) return "Phải đang cầm vũ khí.";
+            return w.Plus >= MonPhoBan.TT_LINH_PLUS ? $"Vũ khí đã +{Js.Num(MonPhoBan.TT_LINH_PLUS)} trở lên." : null;
+        }
+        /// <summary>Dùng Thiên Thạch linh thạch: vũ khí đang cầm lên thẳng +7</summary>
+        public bool TtLinh()
+        {
+            var why = TtLinhWhy(); if (why != null) { Log(why, "bad"); return false; }
+            var w = C.Equip["weapon"]; TakeGoods(MonPhoBan.TT_LINH_THACH, 1); w.Plus = MonPhoBan.TT_LINH_PLUS; Refresh();
+            Log($"Thợ rèn Lưu dùng Thiên Thạch linh thạch nâng {Items.ItemName(w)} lên +{Js.Num(MonPhoBan.TT_LINH_PLUS)}.", "good");
+            Rev++; return true;
+        }
+
+        /// <summary>Bình thuốc của bảng thưởng ("hp:3,mp:3": loại, bậc Economy.POTS) cộng n bình mỗi loại</summary>
+        void GivePots(string spec, double n, string from)
+        {
+            foreach (var part in spec.Split(','))
+            {
+                var kv = part.Split(':'); string k = kv[0]; int t = int.Parse(kv[1]);
+                if (C.Pots[k] == null) C.Pots[k] = new System.Collections.Generic.List<double>();
+                var l = C.Pots[k]; while (l.Count <= t) l.Add(0); l[t] += n;
+                Log($"{from}: nhận được {Js.Num(n)} {Economy.POTS[k][t].Name}.", "good");
+            }
+        }
+    }
+}

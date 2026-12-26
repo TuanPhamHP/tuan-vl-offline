@@ -295,6 +295,30 @@ namespace LacKiem.Runtime.UI
                 }
                 return GearUi.GoodsCard(g, id, w, tt);
             }
+            // Tẩy Tủy linh đơn (xisuilingdan.lua): chọn một trong năm tiềm năng gốc, trả toàn bộ điểm đã cộng về điểm chưa cộng
+            if (id == MonPhoBan.TAY_TUY_LINH)
+            {
+                var tt = new VisualElement(); tt.style.flexDirection = FlexDirection.Row; tt.style.flexWrap = Wrap.Wrap;
+                foreach (var k in Jx2Attrs.POT5)
+                {
+                    string key = k; var b = Btn(Attrs.ATTRS[k].Name, Act(() =>
+                    {
+                        string why = g.TayTuyLinhWhy(key); if (why != null || !g.TayTuyLinh(key)) { Fail(why ?? "Chưa dùng được lúc này."); return; }
+                        Note = $"Đã khôi phục {Attrs.ATTRS[key].Name}, cộng lại ở bảng Nhân vật.";
+                    }), "#2d3a22", 13);
+                    b.style.width = Length.Percent(31); b.style.marginTop = 3; tt.Add(b);
+                }
+                return GearUi.GoodsCard(g, id, w, tt);
+            }
+            // Mảnh Thiên Cang (tiangangsuipian.lua): dùng một mảnh đổi kinh nghiệm, hay ghép 999 mảnh thành Thiên Cang Lệnh
+            if (id == MonPhoBan.MANH_THIEN_CANG)
+            {
+                var row = new VisualElement(); row.style.flexDirection = FlexDirection.Row; row.style.flexWrap = Wrap.Wrap;
+                var bx = Btn("Đổi kinh nghiệm", Act(() => { var why = g.UseGoodsWhy(id); if (why != null || !g.UseGoods(id)) Fail(why ?? "Chưa dùng được lúc này."); }), "#2d3a22", 13);
+                var bg = Btn($"Ghép {Fmt.Num(MonPhoBan.THIEN_CANG_GHEP)}", Act(() => { var why = g.GhepManhWhy(id); if (why != null || !g.GhepManh(id)) Fail(why ?? "Chưa ghép được."); }), "#5a3a18", 13);
+                bx.style.width = Length.Percent(48); bg.style.width = Length.Percent(48); bx.style.marginTop = bg.style.marginTop = 3; row.Add(bx); row.Add(bg);
+                return GearUi.GoodsCard(g, id, w, row);
+            }
             if (Shops.Usable(id))
                 use = Btn("Dùng", Act(() =>
                 {

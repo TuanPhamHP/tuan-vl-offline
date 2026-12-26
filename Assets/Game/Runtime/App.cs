@@ -267,7 +267,7 @@ namespace LacKiem.Runtime
                         double mul = g.SpendOffline(DT);
                         if (mul == 0) { spent = true; break; }
                         if (mul != g.XpMul) g.SetXpMul(mul);
-                        if (mul == Economy.OFFLINE_DAI_XP) usedDai += DT; else usedPill += DT;
+                        if (mul == Economy.OFFLINE_DAI_XP || mul == MonPhoBan.TIEN_XP) usedDai += DT; else usedPill += DT;
                         g.Tick(DT); b.Tick(DT);
                         var ev = g.Events;
                         for (int k = 0; k < ev.Count; k++) { var e = ev[k]; b.OnEvent(e); if (e is LootEvent le && le.Kind == "item" && le.Q >= 2) rare++; }
