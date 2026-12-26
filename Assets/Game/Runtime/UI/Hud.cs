@@ -217,7 +217,7 @@ namespace LacKiem.Runtime
             deathBox = Box(18, "#1a0c0a", 0.92f); Center(deathBox, 420); deathBox.style.display = DisplayStyle.None; deathBox.pickingMode = PickingMode.Position; hud.Add(deathBox);
             // Tấm hội thoại NPC trượt từ đáy (NpcSheet.cs), lớp riêng sau HUD
             npcSheet = new NpcSheet(npcLayer);
-            npcSheet.Dismissed += () => { npcId = null; npcFace?.Stop(); shopView = null; };
+            npcSheet.Dismissed += () => { npcId = null; npcFace?.Stop(); shopView = null; sktZone = -1; };
             npcSheet.Relaid += () => { npcRev = -1; shopRev = -1; };
             npcSheet.Back += ShopBack;
             foreach (var v in new SheetShop[] { shopNpc, shopDoc, shopMer }) { v.Refresh = RenderShop; v.Say = ShopSay; }
@@ -676,7 +676,7 @@ namespace LacKiem.Runtime
             // Bảng lớn nằm trên tấm (npc.md mục 3.3): nói chuyện với NPC thì đóng bảng đang mở
             if (Panels != null && Panels.IsOpen) Panels.Close();
             panelWas = false;
-            npcId = id; npcSay = null; npcBad = false; npcRev = -1; sectDrop = false; sectPage = 0;
+            npcId = id; npcSay = null; npcBad = false; npcRev = -1; sectDrop = false; sectPage = 0; if (!keep) sktZone = -1;
             StickUp();
             npcSheet.Fit(rootSize, npcPxK, npcIns);
             npcSheet.Open(n?.Name ?? id, n?.Hint, keep);
@@ -849,7 +849,8 @@ namespace LacKiem.Runtime
             }
             else
             {
-                if (!string.IsNullOrEmpty(npcSay)) sh.Info(npcSay, npcBad);
+                // Liên Chi tự in dòng kết quả (xanh) ở đầu hộp của mình (HudSuKien.cs)
+                if (!string.IsNullOrEmpty(npcSay) && n.Role != SuKienThang.ROLE) sh.Info(npcSay, npcBad);
                 // Bước "gặp người" đang chờ NPC này
                 if (g.TalkWaiting(npcId)) sh.Task(null).Gold("Kể lại sự việc", () => { npcSay = g.Talk(npcId); npcBad = false; npcRev = -1; });
                 // Đưa thư hằng ngày ở Dã Tẩu (Data/DuaThu.cs)

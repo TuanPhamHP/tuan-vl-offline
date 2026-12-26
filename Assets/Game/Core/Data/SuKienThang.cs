@@ -152,7 +152,7 @@ namespace LacKiem.Data
             foreach (var m in MONTHS) foreach (var it in m.Items) if (it.Id == id) return m.Month;
             return 0;
         }
-        /// <summary>Tên, lời dẫn, ô atlas: hộp, Tiêu Dao Ngọc theo other.txt; 72 món theo activity_item.txt (gen_sukien.py)</summary>
+        /// <summary>Tên, lời dẫn (thiết kế giao-dien/su-kien-thang.md mục 5, chủ dự án duyệt 26/12/2026), tranh riêng ở Items/Pack theo khóa món (thiết kế mục 4.2)</summary>
         /// (dựng lười ở lần dùng đầu: MONTHS ở tệp sinh SuKienThangData.cs, thứ tự khởi tạo giữa hai tệp của partial class không cố định)
         public static Dictionary<string, GoodsLook> LOOKS => looks ??= BuildLooks();
         static Dictionary<string, GoodsLook> looks;
@@ -160,14 +160,14 @@ namespace LacKiem.Data
         {
             var d = new Dictionary<string, GoodsLook>
             {
-                [HOP] = new GoodsLook { Name = "Hộp Quà Sự Kiện", Kind = "Túi", Desc = "Hộp quà sự kiện, nhận được khi tham gia các phó bản và hoạt động trong game. Mở ra nhận được nguyên liệu sự kiện tháng; hết hạn khi sang tháng.", Art = "jx2goods:166", Quality = 3 },
-                [TDN] = new GoodsLook { Name = "Tiêu Dao Ngọc", Kind = "Nguyên liệu", Desc = "Vật phẩm sự kiện.", Art = "jx2goods:167", Quality = 2 },
+                [HOP] = new GoodsLook { Name = "Hộp Hên Xui", Kind = "Túi", Desc = "Hên thì cười, xui thì cười méo. Đằng nào cũng mở thêm hộp nữa.", Art = HOP, Quality = 3 },
+                [TDN] = new GoodsLook { Name = "Ngọc Lười", Kind = "Nguyên liệu", Desc = "Cầm lên là muốn nằm. Người mài viên ngọc này mài được một nửa thì đi ngủ.", Art = TDN, Quality = 2 },
             };
             foreach (var m in MONTHS)
                 for (int i = 0; i < m.Items.Length; i++)
                 {
                     var it = m.Items[i];
-                    d[it.Id] = new GoodsLook { Name = it.Name, Kind = i < 3 ? "Nguyên liệu" : "Bánh sự kiện", Desc = it.Desc, Art = "jx2goods:" + it.Cell, Quality = i < 3 ? 2 : i < 5 ? 3 : 4 };
+                    d[it.Id] = new GoodsLook { Name = it.Name, Kind = i < 3 ? "Nguyên liệu" : "Bánh sự kiện", Desc = it.Desc, Art = it.Id, Quality = i < 3 ? 2 : i < 5 ? 3 : 4 };
                 }
             return d;
         }
@@ -179,7 +179,7 @@ namespace LacKiem.Data
             int mo = MonthOfItem(id); if (mo == 0) return null;
             var m = Month(mo); int i = System.Array.FindIndex(m.Items, x => x.Id == id);
             string when = $"Sự kiện {m.Name} (tháng {mo}). ";
-            if (i < 2) return when + $"Ở Liên Chi (Biện Kinh): {Js.Num(EX_M1)} {m.Items[0].Name}, {Js.Num(EX_M2)} {m.Items[1].Name} và {Js.Num(EX_TDN)} Tiêu Dao Ngọc đổi một bánh {m.Items[3].Name} hay {m.Items[4].Name}.";
+            if (i < 2) return when + $"Ở Liên Chi (Biện Kinh): {Js.Num(EX_M1)} {m.Items[0].Name}, {Js.Num(EX_M2)} {m.Items[1].Name} và {Js.Num(EX_TDN)} {LOOKS[TDN].Name} đổi một bánh {m.Items[3].Name} hay {m.Items[4].Name}.";
             if (i == 2) return when + $"Ở Liên Chi: 1 {m.Items[3].Name}, 1 {m.Items[4].Name} và {Js.Num(EX_M3)} {m.Items[2].Name} đổi một {m.Items[5].Name}.";
             if (i < 5) return when + $"Dùng (từ cấp {Js.Num(LVL)}): nhận kinh nghiệm và một phần thưởng ngẫu nhiên, mỗi tháng tối đa {Js.Num(MAX_USE)} cái.";
             return when + $"Dùng (từ cấp {Js.Num(LVL)}, đã dùng {Js.Num(REQ_USE)} {m.Items[3].Name} và {Js.Num(REQ_USE)} {m.Items[4].Name}): nhận kinh nghiệm, phần thưởng ngẫu nhiên và quà theo mốc số lần dùng.";

@@ -20,6 +20,8 @@ namespace LacKiem.Runtime.UI
         const float MAX_W = 1180, PC_W = 1040;
         /// <summary>Cao tối đa theo phần màn: ngang, dọc, máy tính (để thanh HP, MP, tên map còn thấy)</summary>
         const float MAX_H_NGANG = 0.76f, MAX_H_DOC = 0.70f, MAX_H_PC = 0.60f;
+        /// <summary>Trần chiều cao của tấm cao (Tall, Liên Chi: su-kien-thang.md mục 2.1): ngang 92%, dọc 86% như quầy hàng, máy tính 60%</summary>
+        const float TALL_H_NGANG = 0.92f, TALL_H_DOC = 0.86f, TALL_H_PC = 0.60f;
         /// <summary>Độ tối của màn tối (nhạt hơn 0,55 của bảng lớn để còn theo dõi máu và quái), tính như CSS của mẫu</summary>
         const float DIM = 0.45f;
         /// <summary>
@@ -382,7 +384,8 @@ namespace LacKiem.Runtime.UI
                 var cc = scroll.contentContainer;
                 float body = cc.layout.height, sv = svcOn ? svc.layout.height : 0;
                 if (float.IsNaN(body) || float.IsNaN(sv) || body <= 0) return;
-                want = Mathf.Min(maxH, HEAD_H + body + sv + bottomH);
+                float cap = Tall ? rootH * (Kind == Mode.Doc ? TALL_H_DOC : Kind == Mode.Pc ? TALL_H_PC : TALL_H_NGANG) : maxH;
+                want = Mathf.Min(cap, HEAD_H + body + sv + bottomH);
             }
             if (Mathf.Abs(want - natLast) < 0.5f && measured) return;
             natLast = want;
@@ -432,8 +435,29 @@ namespace LacKiem.Runtime.UI
         public void Clear()
         {
             if (Visible) { scrollKeep = scroll.scrollOffset; keepScroll = true; }
-            Body.Clear(); svc.Clear(); svcOn = false; svc.style.display = DisplayStyle.None; lastGrid = null; FirstIcon = null;
+            Body.Clear(); svc.Clear(); svcOn = false; svc.style.display = DisplayStyle.None; lastGrid = null; FirstIcon = null; Tall = false;
         }
+
+        static Texture2D selTex;
+        /// <summary>Nền ô đang chọn: vàng mờ dần từ trong suốt ở trên tới 22% ở đáy (USS không có gradient)</summary>
+        static Texture2D SelTex
+        {
+            get
+            {
+                if (selTex != null) return selTex;
+                var t = new Texture2D(1, 32, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+                var y = C("#ffd35a");
+                for (int i = 0; i < 32; i++) t.SetPixel(0, i, new Color(y.r, y.g, y.b, Op(0.22f) * (1 - i / 31f)));
+                t.Apply(); return selTex = t;
+            }
+        }
+
+        /// <summary>Lần dựng này dùng trần chiều cao của tấm cao (TALL_H_*); Clear đặt lại false nên NPC khác không đổi</summary>
+        public bool Tall { get; set; }
+        /// <summary>Vị trí cuộn dọc của vùng nội dung (Liên Chi: dòng đầu khuất thì thêm toast)</summary>
+        public float ScrollY => scroll.scrollOffset.y;
+        /// <summary>Đổi dòng vai trò cạnh tên khi đang mở (Liên Chi: "{sự kiện} · còn {n} ngày")</summary>
+        public void SetRole(string hint) { role.text = hint ?? ""; role.style.display = string.IsNullOrEmpty(hint) ? DisplayStyle.None : DisplayStyle.Flex; }
 
         /// <summary>Ấn của nút đầu tiên trong lần dựng này (chân dung dự phòng)</summary>
         public string FirstIcon { get; private set; }
@@ -445,11 +469,11 @@ namespace LacKiem.Runtime.UI
         /// <summary>Thêm vào vùng cuộn, cách hàng trước GAP</summary>
         void Put(VisualElement e) { e.style.marginBottom = GAP; e.style.flexShrink = 0; Body.Add(e); }
 
-        /// <summary>Dòng tin không đi với nút nào; bad là lý do không làm được (đỏ)</summary>
-        public void Info(string t, bool bad = false)
+        /// <summary>Dòng tin không đi với nút nào; bad là lý do không làm được (đỏ); col là màu riêng (kết quả xanh của Liên Chi)</summary>
+        public void Info(string t, bool bad = false, string col = null)
         {
             if (string.IsNullOrEmpty(t)) return;
-            var l = Lbl(t, Kind == Mode.Pc ? 15 : 14, bad ? "#ff8a7a" : "#cfc3ae");
+            var l = Lbl(t, Kind == Mode.Pc ? 15 : 14, col ?? (bad ? "#ff8a7a" : "#cfc3ae"));
             l.style.paddingLeft = l.style.paddingRight = 20; l.style.paddingTop = 1;
             Put(l);
         }
@@ -553,8 +577,12 @@ namespace LacKiem.Runtime.UI
             return b;
         }
 
-        /// <summary>Ô dịch vụ (mức 2) ở dải đáy: ấn 46, chữ 13 đậm tối đa hai dòng, không viền, không nền; bấm thì ấn thu 0,94</summary>
-        public Button Svc(string text, Action fn, string icon = null)
+        /// <summary>
+        /// Ô dịch vụ (mức 2) ở dải đáy: ấn 46, chữ 13 đậm tối đa hai dòng, không viền, không nền; bấm thì ấn thu 0,94. on: ô đang chọn (nền vàng mờ
+        /// dần lên, vạch vàng 3 ở đáy như tab lớn của bảng Thế Giới); badge: số đỏ ở góc ấn (0 ẩn, quá 999 ghi "999+"); evenly: chia đều một hàng
+        /// (cầm dọc không xuống hàng hai). Các tham số này tùy chọn, NPC khác không đổi
+        /// </summary>
+        public Button Svc(string text, Action fn, string icon = null, bool on = false, int badge = 0, bool evenly = false)
         {
             svcOn = true; svc.style.display = DisplayStyle.Flex;
             var b = new Button(fn) { name = "npc-svc-tile", text = "" }; Plain(b);
@@ -563,8 +591,25 @@ namespace LacKiem.Runtime.UI
             b.style.marginLeft = b.style.marginRight = GAP / 2;
             b.style.flexDirection = FlexDirection.Column; b.style.alignItems = Align.Center;
             var ic = icon ?? UiIcons.For(text); Icon(ic);
-            var s = UiIcons.Seal(ic, 46); s.style.marginBottom = 3; b.Add(s);
-            var l = Lbl(text, Kind == Mode.Pc ? 14 : 13, "#f6ead0", true); l.style.unityTextAlign = TextAnchor.UpperCenter; l.style.maxWidth = w + 10; b.Add(l);
+            if (evenly) { b.style.flexBasis = 0; b.style.flexGrow = 1; b.style.minWidth = 0; svc.style.flexWrap = Wrap.NoWrap; }
+            if (on)
+            {
+                var bg = new VisualElement { pickingMode = PickingMode.Ignore }; Abs(bg, 0, 0, 0, 0);
+                bg.style.backgroundImage = new StyleBackground(SelTex); b.Add(bg);
+                var bar = new VisualElement { pickingMode = PickingMode.Ignore }; bar.style.position = Position.Absolute; bar.style.left = 8; bar.style.right = 8; bar.style.bottom = 0;
+                bar.style.height = 3; bar.style.backgroundColor = C("#ffd35a"); b.Add(bar);
+            }
+            var sw = new VisualElement { pickingMode = PickingMode.Ignore }; sw.style.marginBottom = 3;
+            var s = UiIcons.Seal(ic, 46); sw.Add(s);
+            if (badge > 0)
+            {
+                var dot = new VisualElement { pickingMode = PickingMode.Ignore }; dot.style.position = Position.Absolute; dot.style.right = -8; dot.style.top = -4;
+                dot.style.height = 19; dot.style.minWidth = 19; dot.style.paddingLeft = dot.style.paddingRight = 5; dot.style.backgroundColor = C("#c8281e"); Radius(dot, 10);
+                dot.style.justifyContent = Justify.Center; dot.style.alignItems = Align.Center;
+                var dl = Lbl(badge > 999 ? "999+" : badge.ToString(), 12, "#ffffff", true); dl.style.unityTextAlign = TextAnchor.MiddleCenter; dot.Add(dl); sw.Add(dot);
+            }
+            b.Add(sw);
+            var l = Lbl(text, Kind == Mode.Pc ? 14 : 13, on ? "#ffe6a8" : "#f6ead0", true); l.style.unityTextAlign = TextAnchor.UpperCenter; l.style.maxWidth = w + 10; b.Add(l);
             Press(b); svc.Add(b);
             return b;
         }

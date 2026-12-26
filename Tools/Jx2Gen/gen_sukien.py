@@ -2,6 +2,9 @@
 # script/ksgvn/event/monthly của server JX2 (monthly_head.lua _g_monthlyEvent_BaseCfg: tên sự kiện, ba nguyên liệu, ba bánh, mã 2/200/x), tên và
 # lời dẫn từng món theo settings/item/activity_item.txt (dòng thứ x là mã 2/200/x; cột 19 tranh lớn, cột 20 lời dẫn). gen_goods.py gọi items()
 # để nối tranh vào atlas jx2goods theo đúng thứ tự (ô FIRST_CELL trở đi), nên ô của món là FIRST_CELL + (tháng − 1) × 6 + thứ tự trong tháng.
+# Tên và lời dẫn hiển thị lấy từ bảng mục 5 của docs/thiet-ke/giao-dien/su-kien-thang.md (chủ dự án duyệt 26/12/2026; khóa món giữ nguyên);
+# món nào chưa có trong bảng thì giữ chữ server. Tranh là icon riêng ở Assets/Game/Art/Items/Pack/<khóa> (Art = khóa món); ô atlas vẫn sinh để
+# không lệch số ô của món khác.
 # Chạy: python3 -I Tools/Jx2Gen/gen_sukien.py [thư mục server]
 import os
 import re
@@ -10,6 +13,7 @@ import sys
 SRV = sys.argv[1] if len(sys.argv) > 1 and __name__ == '__main__' else os.path.expanduser('~/personal/jx2offline_tuan/extract/server')
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(REPO, 'Assets', 'Game', 'Core', 'Data', 'SuKienThangData.cs')
+DESIGN = os.path.join(REPO, 'docs', 'thiet-ke', 'giao-dien', 'su-kien-thang.md')
 # Ô atlas đầu tiên của 72 món (Hộp Quà Sự Kiện ô 166, Tiêu Dao Ngọc ô 167 nằm trong GOODS của gen_goods.py)
 FIRST_CELL = 168
 
@@ -61,23 +65,34 @@ def items():
     return out
 
 
+def names():
+    """{khóa: (tên, lời dẫn)} theo bảng mục 5 của tài liệu thiết kế giao diện (| `khóa` | tên server | tên mới | lời dẫn |)"""
+    if not os.path.exists(DESIGN):
+        return {}
+    t = open(DESIGN, encoding='utf-8').read()
+    sec = t[t.index('## 5. Tên và lời dẫn món'):]
+    sec = sec[:sec.index('\n## ', 4)] if '\n## ' in sec[4:] else sec
+    return {k: (n.strip(), d.strip()) for k, _, n, d in re.findall(r'^\| `([a-z_0-9]+)` \| ([^|]*) \| ([^|]*) \| ([^|]*) \|$', sec, re.M)}
+
+
 def q(s):
     return '"' + s.replace('\\', '\\\\').replace('"', '\\"') + '"'
 
 
 def main():
     ms = {m[0]: m for m in months()}
-    its = items()
+    its = items(); nm = names()
     with open(OUT, 'w', encoding='utf-8') as fh:
         w = fh.write
         w('// Sinh bởi Tools/Jx2Gen/gen_sukien.py, đừng sửa tay. Nguồn: monthly_head.lua, activity_item.txt của server JX2 (docs/thiet-ke/su-kien-thang.md).\n')
         w('namespace LacKiem.Data\n{\n    public static partial class SuKienThang\n    {\n')
-        w('        /// <summary>Mười hai bộ áo theo tháng dương lịch: tháng, tên sự kiện, sáu món (nguyên liệu 1, 2, 3, bánh A, B, C): khóa, tên, lời dẫn, ô atlas</summary>\n')
+        w('        /// <summary>Mười hai bộ áo theo tháng dương lịch: tháng, tên sự kiện, sáu món (nguyên liệu 1, 2, 3, bánh A, B, C): khóa, tên, lời dẫn (thiết kế mục 5), ô atlas</summary>\n')
         w('        public static readonly SktMonth[] MONTHS =\n        {\n')
         for mo in range(1, 13):
             row = [x for x in its if x[4] == mo]
             w('            new SktMonth(%d, %s, new[]\n            {\n' % (mo, q(ms[mo][1])))
             for k, _, name, desc, _, i, _ in row:
+                name, desc = nm.get(k, (name, desc))
                 w('                new SktItem(%s, %s, %s, %d),\n' % (q(k), q(name), q(desc), FIRST_CELL + (mo - 1) * 6 + i - 1))
             w('            }),\n')
         w('        };\n    }\n}\n')

@@ -64,7 +64,7 @@ namespace LacKiem.Tests
             StringAssert.Contains("Liên Chi", g.SktMakeWhy(false));
             AtLienChi(g);
             Give(g, mo.Mat(1), 1000); Give(g, mo.Mat(2), 1000); Give(g, mo.Mat(3), 100); Give(g, SuKienThang.TDN, 0);
-            StringAssert.Contains("Tiêu Dao Ngọc", g.SktMakeWhy(false)); Give(g, SuKienThang.TDN, 2000);
+            StringAssert.Contains(ItemLooks.Goods(SuKienThang.TDN).Name, g.SktMakeWhy(false)); Give(g, SuKienThang.TDN, 2000);
             Assert.IsTrue(g.SktMake(false, 100)); Assert.AreEqual(100, Have(g, mo.Cake(1)) + Have(g, mo.Cake(2)), 1e-9);
             Assert.Greater(Have(g, mo.Cake(1)), 20); Assert.Greater(Have(g, mo.Cake(2)), 20);
             Assert.AreEqual(0, Have(g, mo.Mat(1)), 1e-9); Assert.AreEqual(0, Have(g, SuKienThang.TDN), 1e-9);
@@ -86,6 +86,34 @@ namespace LacKiem.Tests
             Assert.AreEqual(0, g.SktUsed(0) + g.SktUsed(1) + g.SktUsed(2), 1e-9);
             // Dưới cấp 80 không tham gia
             c.Lvl = 70; Give(g, g.SktNow.Cake(1), 1); StringAssert.Contains("Cấp 80", g.SktUseWhy(0) ?? "");
+        }
+
+        /// <summary>Chữ theo thiết kế giao-dien/su-kien-thang.md: đủ 12 tháng ở mỗi bảng, không câu rỗng; tên món mới (mục 5); đủ icon riêng ở Items/Pack</summary>
+        [Test]
+        public void ChuVaIconTheoThietKe()
+        {
+            foreach (var t in new[] { SuKienThangTalk.LIEN_CHI, SuKienThangTalk.CARD, SuKienThangTalk.CARD_SMALL })
+            {
+                Assert.AreEqual(13, t.Length);
+                for (int m = 1; m <= 12; m++) Assert.IsFalse(string.IsNullOrWhiteSpace(t[m]), "tháng " + m);
+            }
+            Assert.IsFalse(string.IsNullOrWhiteSpace(SuKienThangTalk.INTRO)); Assert.IsFalse(string.IsNullOrWhiteSpace(SuKienThangTalk.GUIDE));
+            // Tên mới thay tên server; tháng 3 và tháng 10 trùng tên sự kiện nhưng khác câu và khác bánh
+            Assert.AreEqual("Hộp Hên Xui", ItemLooks.Goods(SuKienThang.HOP).Name); Assert.AreEqual("Ngọc Lười", ItemLooks.Goods(SuKienThang.TDN).Name);
+            Assert.AreEqual("Lá Dong Dỏng", SuKienThang.Month(1).Items[0].Name); Assert.AreEqual("Thông Minh Đột Xuất", SuKienThang.Month(12).Items[5].Name);
+            Assert.AreEqual(SuKienThang.Month(3).Name, SuKienThang.Month(10).Name);
+            Assert.AreNotEqual(SuKienThangTalk.LIEN_CHI[3], SuKienThangTalk.LIEN_CHI[10]); Assert.AreNotEqual(SuKienThang.Month(3).Cake(3), SuKienThang.Month(10).Cake(3));
+            // Icon riêng: Art là khóa món, có tệp thẻ và ô ở Assets/Game/Art/Items/Pack
+            var d = new System.IO.DirectoryInfo(System.IO.Directory.GetCurrentDirectory());
+            while (d != null && !System.IO.Directory.Exists(System.IO.Path.Combine(d.FullName, "Assets", "Game", "Art", "Items", "Pack"))) d = d.Parent;
+            if (d == null) Assert.Ignore("không thấy thư mục Assets");
+            var pack = System.IO.Path.Combine(d.FullName, "Assets", "Game", "Art", "Items", "Pack");
+            foreach (var kv in SuKienThang.LOOKS)
+            {
+                Assert.AreEqual(kv.Key, kv.Value.Art, kv.Key);
+                Assert.IsTrue(System.IO.File.Exists(System.IO.Path.Combine(pack, kv.Key + ".png")) && System.IO.File.Exists(System.IO.Path.Combine(pack, kv.Key + "_s.png")), kv.Key);
+            }
+            Assert.IsTrue(System.IO.File.Exists(System.IO.Path.Combine(pack, "diem_phong_hoa_s.png")));
         }
     }
 }
