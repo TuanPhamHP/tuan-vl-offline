@@ -1478,8 +1478,6 @@ namespace LacKiem.Sim
             {
                 if (Dist(m.X, m.Y, home.X, home.Y) < 0.6) { m.Returning = false; m.Target = 0; m.Path = new List<Pt>(); m.State = "idle"; }
                 else { double ox = m.X, oy = m.Y; Chase(m, home.X, home.Y, 0.3, dt); if (ox == m.X && oy == m.Y && m.StateT > 4) { m.X = home.X; m.Y = home.Y; } }
-            // Đang về chỗ sinh: không hồi máu (chủ dự án 26/12/2026 bỏ luật quái, boss hồi đầy máu khi thôi đuổi; trùm phó bản vẫn hồi đầy khi
-            // cả đội gục, Game.BossReset)
                 return;
             }
             if (m.State == "cast")
