@@ -62,12 +62,15 @@ namespace LacKiem.Sim
                     double x = p.X + dx * d, y = p.Y + dy * d; if (Blocked(x, y)) break;
                     bx = x; by = y;
                 }
+                Emit(new CastEvent { Skill = KinhMach.FX_THIEM_HIEN, X = ox, Y = oy });
                 p.X = p.Px = bx; p.Y = p.Py = by; p.Path?.Clear(); if (p.State == "move") { p.State = "idle"; p.StateT = 0; }
+                Emit(new FxEvent { Fx = Skills.SKILL[KinhMach.FX_THIEM_HIEN]?.Fx, X = bx, Y = by, Dir = p.Dir, R = 1, Color = Skills.SKILL[KinhMach.FX_THIEM_HIEN]?.Color, Skill = KinhMach.FX_THIEM_HIEN });
                 Log($"{name}: dịch chuyển {Js.Num(Math.Round(Dist(ox, oy, bx, by), 1))} ô.", "info");
             }
             else if (node == KinhMach.SK_PHA_PHU)
             {
                 c.Mats[KinhMach.K_PHA_PHU_END] = c.Clock + KinhMach.PHA_PHU_DUR;
+                Emit(new CastEvent { Skill = KinhMach.FX_PHA_PHU, X = p.X, Y = p.Y });
                 Log($"{name}: {Js.Num(KinhMach.PHA_PHU_DUR)} giây sinh lực tối đa +{Js.Num(KinhMach.PHA_PHU_HP[l - 1])}, phòng nội và ngoại +{Js.Num(KinhMach.PHA_PHU_DEF[l - 1])}.", "good");
                 Refresh();
             }

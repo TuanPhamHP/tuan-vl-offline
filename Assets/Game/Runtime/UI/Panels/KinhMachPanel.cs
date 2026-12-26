@@ -33,16 +33,18 @@ namespace LacKiem.Runtime.UI
         static int selNode, selMach = -1, armMach = -1, joke; static bool selRealm, picked; static string result; static bool resultBad;
         float k, nodeS;
 
-        public override void OnOpen(Game g) { base.OnOpen(g); picked = false; result = null; armMach = -1; }
+        /// <summary>Đã chạy DevSeed (chỉ trong phiên DevShot): mở bảng, tờ dựng lại khi đo xong cỡ đều giữ lựa chọn của hạt</summary>
+        static bool seeded;
+        public override void OnOpen(Game g) { base.OnOpen(g); if (!seeded) { picked = false; armMach = -1; } result = null; }
 
         /// <summary>
         /// DevShot ("kinhmach_*"): dựng sẵn trạng thái rồi mở bảng. "kinhmach_moi" chưa có cảnh giới; "kinhmach_vt" Võ Tôn, Nhậm Mạch thông tới Bách Li tầng 3,
         /// Đốc Mạch mở Thân Trụ (khóa Huyền Khu, Chí Dương), đủ chân khí, chọn Khúc Cốt tầng 4; "kinhmach_tay" như vt, đang hỏi lại tẩy Nhậm Mạch;
-        /// "kinhmach_canh" như vt, mở thẻ cảnh giới. Chỉ để chụp, không lưu
+        /// "kinhmach_canh" như vt, mở thẻ cảnh giới; "kinhmach_kn" như vt, chọn Bách Li. Chỉ để chụp, không lưu
         /// </summary>
         public static void DevSeed(Game g, string tag)
         {
-            var c = g.C; picked = true; result = null; armMach = -1; selMach = -1; selRealm = false; selNode = 1;
+            var c = g.C; picked = true; seeded = true; result = null; armMach = -1; selMach = -1; selRealm = false; selNode = 1;
             foreach (var n in KinhMach.NODES) c.Mats.Delete(KinhMach.NodeKey(n.Id));
             c.Mats[KinhMach.K_QI] = 0; c.Mats[KinhMach.K_REALM] = 0;
             if (tag == "kinhmach_moi") { selRealm = true; g.Rev++; return; }
@@ -54,6 +56,8 @@ namespace LacKiem.Runtime.UI
             selNode = 5;
             if (tag == "kinhmach_tay") { selMach = 0; armMach = 0; c.Mats[Shops.MatKey(KinhMach.DICH_CAN, false)] = 1; }
             if (tag == "kinhmach_canh") selRealm = true;
+            // "kinhmach_kn": như vt, chọn Bách Li (kỹ năng Cấp Tốc tầng 3) để soi ấn kỹ năng huyệt
+            if (tag == "kinhmach_kn") selNode = KinhMach.SK_CAP_TOC;
             g.Refresh(); g.Rev++;
         }
 

@@ -141,6 +141,8 @@ namespace LacKiem.Data
         public const double PHA_PHU_DUR = 10, PHA_PHU_CD = 300;
         /// <summary>Nội Hỏa: Nội công (state_add_energy), đánh chí mạng % (state_critical_hit_rate; chữ client ghi nhầm "chính xác") tầng 1..6</summary>
         public static readonly double[] NOI_HOA_ENE = { 25, 30, 35, 40, 45, 50 }, NOI_HOA_CRIT = { 5, 8, 11, 14, 17, 20 };
+        /// <summary>Chiêu mượn hiệu ứng (skill_res.txt 1159, 1160): Thiểm Hiển dùng Ngự Kiếm Quyết của Võ Đang, Phá Phủ dùng Kim Cang Bất Hoại của Thiếu Lâm</summary>
+        public const string FX_THIEM_HIEN = "jx138", FX_PHA_PHU = "jx50";
         public static double SkillCd(int node, int l) => node == SK_THIEM_HIEN ? THIEM_CD[System.Math.Max(0, System.Math.Min(5, l - 1))] : node == SK_PHA_PHU ? PHA_PHU_CD : 0;
         public const string K_CAP_TOC = "km_ct_on", K_CAP_TOC_N = "km_ct_n", K_PHA_PHU_END = "km_pp_end";
         static readonly Dictionary<int, string> cdKeys = new Dictionary<int, string>();
