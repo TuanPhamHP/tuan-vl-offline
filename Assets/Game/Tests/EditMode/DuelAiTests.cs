@@ -107,20 +107,23 @@ namespace LacKiem.Tests
         public void ButQuanTuRoiNoiChuoiVaTanAnh()
         {
             // Kế đánh của Võ Đang Tục Gia (Data/PkPlan.cs): Quân Tử định dính thì nối lướt (Càn Khôn, Thế Vân) hay Thất Tinh; Bắc Đẩu Thất Tinh trận
-            // bật là tăng sức giữ mãi, trừ nội lực; mất máu thì Tàn Ảnh tàng hình vô địch, ra đòn chiêu khác thì Tàn Ảnh vào hồi chiêu
-            int follow = 0, quan = 0, inv = 0, drained = 0;
+            // bật là tăng sức giữ mãi, trừ nội lực; mất máu thì Tàn Ảnh tàng hình vô địch, hồi chiêu tính từ lần tàng hình như người chơi
+            int follow = 0, quan = 0, inv = 0, drained = 0, hideCd = 0, hideNoCd = 0;
             var after = new[] { "Càn Khôn Quyết", "Thế Vân Tung", "Thất Tinh Quyết" };
             for (int seed = 1; seed <= 4; seed++)
             {
                 var g = Ready(seed); Assert.IsTrue(g.StartDuel(2, "vodang", "jx15"), g.DuelWhy()); PastReady(g);
                 var m = Foe(g); var p = g.Player; string name = g.Duel.Name; m.X = p.X + 4; m.Y = p.Y;
-                var seq = new List<string>(); double mp0 = -1;
+                var seq = new List<string>(); double mp0 = -1; bool wasHid = false;
                 for (int i = 0; i < 600 && g.Duel != null; i++)
                 {
                     p.Hp = Math.Max(p.Hp, p.St.HpMax * 0.5);
                     if (i == 300) m.Hp = m.St.HpMax * 0.8;
                     if (m.Buffs.Exists(b => b.Id == "jx155" && b.Drain > 0)) { if (mp0 < 0) mp0 = m.Mp; else if (m.Mp < mp0 - 1e-6) drained++; mp0 = m.Mp; }
                     if (m.Buffs.Exists(b => b.Inv == true)) inv++;
+                    // Lúc vừa tàng hình (nhịp đầu có tàng hình), Tàn Ảnh phải đang hồi chiêu
+                    bool hid = m.Buffs.Exists(b => b.Id == "jx156:an"); if (hid && !wasHid) { if (g.Duel.Cds["jx156"] > 0) hideCd++; else hideNoCd++; }
+                    wasHid = hid;
                     g.Tick(0.05);
                     foreach (var e in g.Events) if (e is LogEvent l && l.Text.StartsWith(name + " tung ")) seq.Add(l.Text.Substring(name.Length + 6).TrimEnd('.'));
                     g.Events.Clear();
@@ -134,6 +137,7 @@ namespace LacKiem.Tests
             Assert.Greater(quan, 0, "Bút không dùng Quân Tử Công");
             Assert.Greater(follow, 0, "Quân Tử dính mà Bút không nối lướt hay Thất Tinh");
             Assert.Greater(inv, 0, "Bút mất máu mà không Tàn Ảnh vô địch");
+            Assert.Greater(hideCd, 0); Assert.AreEqual(0, hideNoCd, "Bút đang tàng hình mà Tàn Ảnh chưa vào hồi chiêu");
             Assert.Greater(drained, 0, "Bắc Đẩu Thất Tinh trận bật mà không trừ nội lực");
         }
 

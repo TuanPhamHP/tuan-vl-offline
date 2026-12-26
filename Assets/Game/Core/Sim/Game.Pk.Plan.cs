@@ -42,6 +42,8 @@ namespace LacKiem.Sim
                     case "rush": ok = s.Run < -1; break;
                     case "casting": ok = t.State == "cast" && t.CastDur - t.StateT >= (v > 0 ? v : 0.8); break;
                     case "mp": ok = m.Mp >= m.St.MpMax * v; break;
+                    // Đối thủ trong vùng khúc đàn sẵn sàng rộng nhất, cách mép vào trong ít nhất X ô (vùng khúc theo yếu quyết, không phải số cứng)
+                    case "song": ok = dist <= PkSongReach(s) - v; break;
                     case "hidden": ok = Hidden(m); break;
                     case "noinv": ok = !m.Buffs.Exists(b => b.Inv == true); break;
                     default: ok = false; break;
@@ -51,11 +53,22 @@ namespace LacKiem.Sim
             return true;
         }
 
-        /// <summary>Chiêu của bước (Id "a|b": chiêu đầu tiên có trong bộ mà usable cho dùng); null là chưa dùng được</summary>
-        static SkillDef PkStepSkill(PkStep st, PcState s, Func<SkillDef, bool> usable)
+        /// <summary>
+        /// Chiêu của bước (Id "a|b": chiêu đầu tiên có trong bộ mà usable cho dùng); null là chưa dùng được. Khúc đàn ngồi tấu chỉ lấy khi đối thủ
+        /// đang trong vùng khúc (cách tâm dưới bán kính trừ SONG_IN), vì yếu quyết làm mỗi khúc rộng một khác
+        /// </summary>
+        static SkillDef PkStepSkill(PkStep st, PcState s, Func<SkillDef, bool> usable, double dist)
         {
-            foreach (var id in st.Id.Split('|')) foreach (var sk in s.Kit) if (sk.Id == id && usable(sk)) return sk;
+            foreach (var id in st.Id.Split('|')) foreach (var sk in s.Kit) if (sk.Id == id && usable(sk) && (!sk.Sit || dist <= sk.Radius - PkPlans.SONG_IN)) return sk;
             return null;
+        }
+
+        /// <summary>Bán kính khúc đàn ngồi tấu rộng nhất đã hồi xong trong bộ (không có khúc nào hồi xong thì khúc rộng nhất); 0 là không có khúc</summary>
+        static double PkSongReach(PcState s)
+        {
+            double r = 0, any = 0;
+            foreach (var sk in s.Kit) { if (!sk.Sit) continue; any = Math.Max(any, sk.Radius); if (s.Cds[sk.Id] <= 0) r = Math.Max(r, sk.Radius); }
+            return r > 0 ? r : any;
         }
 
         /// <summary>Giây hồi còn lại ngắn nhất của các chiêu của bước; vô cùng là không có trong bộ</summary>
@@ -97,7 +110,7 @@ namespace LacKiem.Sim
                         if (!PkIf(ch.If, m, k, s, t, dist)) continue;
                         // Mở được: bước làm được đầu tiên (bỏ qua bước Opt chưa làm được) có chiêu dùng ngay
                         bool ok = false;
-                        foreach (var st in ch.Steps) { if (PkStepSkill(st, s, usable) != null && PkIf(st.If, m, k, s, t, dist)) { ok = true; break; } if (!st.Opt) break; }
+                        foreach (var st in ch.Steps) { if (PkStepSkill(st, s, usable, dist) != null && PkIf(st.If, m, k, s, t, dist)) { ok = true; break; } if (!st.Opt) break; }
                         if (!ok) continue;
                         k.Chain = ch; k.Step = 0; k.ChainAt = now; k.StepAt = now; k.Chains++; k.ChainSeen[ch.Name] = now; k.WaitLand = null;
                         if (ch.Toggle) { var tt = PkToggleWant(m, k, s, true); if (tt != null) return tt; }
@@ -108,7 +121,7 @@ namespace LacKiem.Sim
                 var steps = k.Chain.Steps;
                 while (k.Step < steps.Length)
                 {
-                    var st = steps[k.Step]; bool cond = PkIf(st.If, m, k, s, t, dist); var sk = cond ? PkStepSkill(st, s, usable) : null;
+                    var st = steps[k.Step]; bool cond = PkIf(st.If, m, k, s, t, dist); var sk = cond ? PkStepSkill(st, s, usable, dist) : null;
                     if (sk != null) return sk;
                     if (st.Opt || !cond) { k.Step++; continue; }
                     // Chưa hồi xong: chờ tối đa Wait giây (giữa lúc đó phần chấm điểm chung lấp chỗ trống)

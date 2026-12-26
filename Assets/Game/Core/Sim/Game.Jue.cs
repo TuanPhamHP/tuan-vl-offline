@@ -35,6 +35,15 @@ namespace LacKiem.Sim
         /// thành phần phòng thủ. Đẩy lùi theo đơn vị DamageRange (16 điểm bản đồ) như bộ sinh chiêu (Tools/Jx2Gen/jx2skill.py)
         /// </summary>
         public const double DMG_REF = 4000, DOT_REF = 1000, DEF_REF = 1000, CELL_JX = 16.0 / 60;
+        /// <summary>
+        /// Phạm vi sát thương thêm của yếu quyết (state_missle_damage_range_add, mô tả JX2 "phạm vi hiệu quả của cầm tăng 13 ô") quy ra bán kính
+        /// theo ô của game. Ô trong mô tả là ô của engine: một đơn vị tọa độ thế giới, 32 điểm bản đồ (script server ra lệnh NpcCommand(x*32,
+        /// y*32), đặt chỗ SetPos(x/32, y/32); ~/personal/jx2-skill-timeline/README.md mục 2) [S]. Phạm vi là cạnh vùng vuông quanh đạn như
+        /// engine Kingsoft đếm ô quanh đạn [Đ], nên thêm v ô vào cạnh là bán kính thêm v × 32 / 2 điểm; ô của game 60 điểm. Khúc đàn có yếu quyết
+        /// 13 ô ở dòng hỗ trợ 100 thành cạnh 23 + 13 = 36 ô, 1.152 điểm, gần bằng bề ngang màn 1.280 điểm ảnh của JX2 (1 điểm ngang ≈ 1 điểm ảnh),
+        /// khớp lời người chơi "khúc rộng hơn một màn hình"; bản trước (26/12/2026) chia thêm 2 theo đơn vị 16 điểm của bộ sinh chiêu thành 1,7 ô
+        /// </summary>
+        public const double RANGE_JX = 32.0 / 2 / 60;
 
         /// <summary>Dòng hỗ trợ của cuốn đang mang cho Type 1..4, đã cộng Stats.BookAdd (dòng đồ "Hỗ trợ mật tịch"); không mang sách thì −1</summary>
         public double JueS(int type)
@@ -146,7 +155,7 @@ namespace LacKiem.Sim
                         case "state_cast_interval_reduce": M().CdSub += v / 18; continue;
                         case "state_burst_enhance_rate": case "state_burst_enhance_rate2": case "state_burst_enhance_rate_spec_1":
                             M().CastK /= 1 + Math.Max(0, JueLow(e, s)) / 100.0; continue;
-                        case "state_missle_damage_range_add": M().RadiusAdd += v * CELL_JX / 2; continue;
+                        case "state_missle_damage_range_add": M().RadiusAdd += v * RANGE_JX; continue;
                         case "state_skill_use_range_add": M().RangeK *= 1 + v / 100.0; continue;
                         case "state_skill_persist_time_add": M().DurK *= 1 + v / 100.0; continue;
                         case "state_skill_persist_time_dec": M().DurK *= Math.Max(0.2, 1 - v / 100.0); continue;

@@ -197,6 +197,23 @@ namespace LacKiem.Tests
             g.BookOff(); Assert.AreEqual(cd0, g.SkillAt("jx133").Cd, 1e-9);
         }
 
+        [Test]
+        public void YeuQuyetKhucDanTangPhamViTheoOJx2()
+        {
+            // Ô Dạ Đề quyết (69, chủ dự án 26/12/2026 "sửa tầm yếu quyết theo JX2"): "phạm vi hiệu quả đàn cầm tăng 13* ô". Ô là ô của engine
+            // (32 điểm bản đồ), phạm vi là cạnh vùng vuông, nên bán kính thêm trunc(13 × dòng hỗ trợ / 100) × 32 / 2 điểm, quy ra ô của game 60 điểm
+            Assert.AreEqual(32.0 / 2 / 60, Game.RANGE_JX, 1e-12);
+            var g = Test("ngami", "jx9");
+            double r0 = Skills.At(Skills.SKILL["jx100"], g.SkillLv("jx100")).Radius, m0 = Skills.At(Skills.SKILL["jx101"], g.SkillLv("jx101")).Radius;
+            Assert.AreEqual(4, r0, 1e-9, "khúc đàn rộng 4 ô khi chưa có yếu quyết");
+            var b = g.GainBook(11); g.BookEquip(b.Id); b.Pg = 4; for (int i = 0; i < 4; i++) b.S[i] = 100;
+            g.GainJue(69); Assert.IsTrue(g.JueInsert(69), g.JueWhy(69));
+            double v = Math.Truncate(13 * g.JueS(Jx2Books.Jue(69).Type) / 100);
+            Assert.AreEqual(r0 + v * 32 / 2.0 / 60, g.SkillAt("jx100").Radius, 1e-9);
+            Assert.GreaterOrEqual(g.SkillAt("jx100").Radius, 7.4, "dòng hỗ trợ 100: khúc rộng 4 + 3,47 ô");
+            Assert.AreEqual(m0, g.SkillAt("jx101").Radius, 1e-9, "yếu quyết của Ô Dạ Đề không đổi khúc khác");
+        }
+
         /// <summary>Game ngoài chế độ thử võ công, đã vào nhánh, cấp 60</summary>
         static Game Real(string sect, string branch)
         {

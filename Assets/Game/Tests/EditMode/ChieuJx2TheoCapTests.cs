@@ -369,6 +369,25 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void TanAnhHoiChieuTuLanTangHinh()
+        {
+            // Chủ dự án 26/12/2026: hồi chiêu của Tàn Ảnh Quyết tính từ lần tàng hình (JX2: chiêu 156 có giãn cách 25 giây, đòn Tàn Ảnh Thích 330
+            // không có). Chế độ thử võ công xóa hồi chiêu mỗi nhịp nên chỉ xét ngay sau lệnh, chưa qua nhịp nào
+            var (g, t) = Dummy("vodang", "jx15"); var p = g.Player; t.X = p.X + 2;
+            Assert.AreEqual("hide", g.Cast("jx156", t));
+            double cd0 = g.Cds["jx156"]; Assert.Greater(cd0, 20, "tàng hình là vào hồi chiêu");
+            // Bước hai khi đang tàng hình: không xét hồi chiêu, ra đòn mà không đặt lại hồi chiêu
+            Assert.AreEqual("ok", g.CanCast("jx156"), "đang tàng hình thì Tàn Ảnh Thích tung được dù hồi chiêu đang chạy");
+            Assert.AreEqual("ok", g.Cast("jx156", t)); Assert.AreEqual(cd0, g.Cds["jx156"], 1e-9, "ra đòn không đặt lại hồi chiêu");
+            Assert.IsFalse(p.Buffs.Exists(b => b.Stealth == true), "ra đòn thì hiện ra");
+            // Lỗ cũ: tàng hình rồi ra đòn chiêu khác để hiện ra, rồi tàng hình lại ngay
+            var (g2, t2) = Dummy("vodang", "jx15"); var p2 = g2.Player; t2.X = p2.X + 1;
+            Assert.AreEqual("hide", g2.Cast("jx156", t2));
+            Assert.AreEqual("ok", g2.Cast(g2.BasicId, t2)); Assert.IsFalse(p2.Buffs.Exists(b => b.Stealth == true), "đòn thường làm hiện ra");
+            Assert.AreEqual("cd", g2.CanCast("jx156"), "hiện ra bằng chiêu khác thì chưa tàng hình lại được tới khi hết hồi chiêu");
+        }
+
+        [Test]
         public void Vong4Lo8()
         {
             // Vẫn Thương ấn: ấn chờ 10 giây, bị chảy máu thì mất 4% → 10% sinh lực tối đa và giảm tốc ra đòn

@@ -2,7 +2,8 @@
 // Mi Tục Gia (như Game.Song.cs của người chơi: ngồi yên tấu Ticks × Every giây, mỗi nhịp đánh đối thủ trong bán kính, hiệu ứng có xác suất
 // gieo từng nhịp, trừ nội lực theo nhịp, choáng hay hết nội lực thì dừng, trúng đòn có Skills.SONG_BREAK xác suất gãy khúc, chỉ Đoạn Thủy Tâm
 // Pháp dừng khúc chủ động), trận bật tắt (Toggle: tăng sức giữ mãi, trừ nội lực mỗi giây), tàng hình hai bước (Stealth: lần đầu tàng hình,
-// vô địch mấy giây, không tốn nội lực, hồi chiêu; lần sau ra đòn). Chỉ đúng số liệu chiêu của người chơi, RNG riêng của từng PkMind.
+// vô địch mấy giây, không tốn nội lực, hồi chiêu tính từ lúc tàng hình; lần sau ra đòn). Chỉ đúng số liệu chiêu của người chơi, RNG riêng của
+// từng PkMind.
 using System;
 using System.Collections.Generic;
 using LacKiem.Core;
@@ -116,8 +117,10 @@ namespace LacKiem.Sim
 
         /* ---------------- Tàng hình hai bước ---------------- */
 
-        /// <summary>Lần tung này của chiêu Stealth là lần đầu (tàng hình, vô địch; không tốn nội lực, không hồi chiêu)</summary>
+        /// <summary>Lần tung này của chiêu Stealth là lần đầu (tàng hình, vô địch; không tốn nội lực, hồi chiêu bắt đầu chạy)</summary>
         static bool PkStealthFirst(Actor m, SkillDef sk) => Tr(sk.Stealth) && !m.Buffs.Exists(b => b.Id == sk.Id + ":an");
+        /// <summary>Chiêu sk của người chơi ảo m dùng được về hồi chiêu: đã hồi xong, hay là bước hai của chiêu tàng hình đang tàng hình (StealthSecond)</summary>
+        static bool PkCdOk(Actor m, PcState s, SkillDef sk) => s.Cds[sk.Id] <= 0 || StealthSecond(m, sk);
 
         /// <summary>Lần đầu của chiêu Stealth như người chơi (Game.Cast): tàng hình Stealth giây, vô địch StealthInv giây</summary>
         void PkStealth(Actor m, SkillDef sd)

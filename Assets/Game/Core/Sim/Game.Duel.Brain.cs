@@ -346,7 +346,7 @@ namespace LacKiem.Sim
             SkillDef best = null; double bs = double.MinValue;
             foreach (var sk in s.Kit)
             {
-                if (!Tr(sk.Cd) || s.Cds[sk.Id] > 0 || m.Mp < FoeMp(m, sk) || sk.Kind == "buff" || sk.Kind == "heal" || sk.Gather || !PkQiOk(dm, sk)) continue;
+                if (!Tr(sk.Cd) || !PkCdOk(m, s, sk) || m.Mp < FoeMp(m, sk) || sk.Kind == "buff" || sk.Kind == "heal" || sk.Gather || !PkQiOk(dm, sk)) continue;
                 // Bẫy: điểm riêng (đặt trên đường người chơi áp sát, đuổi theo)
                 if (sk.Trap) { double ts = DuelTrapScore(m, s, sk, dist); if (ts > 0) { ts += duelRng.Next() * 0.2; if (ts > bs) { bs = ts; best = sk; } } continue; }
                 // Gọi thú: khi chưa có thú (hết giờ, bị hạ) thì gọi trước, thú gánh đòn và cắn người chơi
@@ -428,14 +428,12 @@ namespace LacKiem.Sim
             s.SideTo = null; duelMoveTo = null; m.Path = new List<Pt>();
             bool self = Skills.SelfCast(sk) && sk.Kind != "nova";
             if (!self || dist > 0.05) m.Dir = JsMath.Atan2(p.Y - m.Y, p.X - m.X);
-            // Lần đầu của chiêu tàng hình hai bước: không tốn nội lực, không hồi chiêu như người chơi (Game.Cast)
-            bool hide = PkStealthFirst(m, sk); dm.HideNext = hide;
-            if (Tr(sk.Cd) && !hide) s.Cds[sk.Id] = sk.Cd * (1 - m.St.Cdr);
+            // Chiêu tàng hình hai bước như người chơi (Game.Cast): lần đầu không tốn nội lực, hồi chiêu tính từ lần tàng hình; bước hai (Tàn Ảnh
+            // Thích) giữ hồi chiêu đang chạy. Ra đòn chiêu khác lúc tàng hình thì hiện ra, hồi chiêu vẫn tính từ lần tàng hình
+            bool hide = PkStealthFirst(m, sk), second = StealthSecond(m, sk); dm.HideNext = hide;
+            if (Tr(sk.Cd) && !second) s.Cds[sk.Id] = sk.Cd * (1 - m.St.Cdr);
             if (!hide) m.Mp = Math.Max(0, m.Mp - FoeMp(m, sk));
             m.State = "cast"; m.StateT = 0; m.CastDur = CastDur(m, sk); m.Tele = 0; m.CastId = sk.Id;
-            // Đang tàng hình mà ra đòn chiêu khác (không phải Tàn Ảnh Thích): hiện ra, chiêu tàng hình vào hồi chiêu như đã dùng hết [Đ] (bản người
-            // chơi chưa tính hồi chiêu khi hiện ra kiểu này, đấu thủ không lợi dụng để tàng hình lại ngay)
-            if (Hidden(m) && !Tr(sk.Stealth)) foreach (var k2 in s.Kit) if (Tr(k2.Stealth) && Tr(k2.Cd) && m.Buffs.Exists(b => b.Id == k2.Id + ":an")) s.Cds[k2.Id] = k2.Cd * (1 - m.St.Cdr);
             PkQiCast(dm, sk, m.CastDur); PkUnhide(m);
             PkPlanCast(dm, sk, C.Clock + m.CastDur * (sk.Impact ?? 0.45) + (sk.Kind == "bolt" ? dist / Skills.ProjV(sk) : 0) + 0.5);
             double tx = p.X, ty = p.Y;
@@ -654,7 +652,7 @@ namespace LacKiem.Sim
             // Đang tàng hình vô địch (Tàn Ảnh): không ra đòn (ra đòn là hiện ra), chỉ giữ chỗ chờ kế đánh gọi Tàn Ảnh Thích
             if (Hidden(m) && m.Buffs.Exists(b => b.Inv == true)) { FoeMove(m, s, ai, dist, ranged, dt); return; }
             // Kế đánh theo nhánh trước (Data/PkPlan.cs), không có bước nào làm được thì chấm điểm chiêu chung
-            var sk = PkPlanPick(m, dm, s, p, dist, k => s.Cds[k.Id] <= 0 && m.Mp >= FoeMp(m, k) && PkQiOk(dm, k) && (k.Kind != "summon" || dm.Pets.Count == 0))
+            var sk = PkPlanPick(m, dm, s, p, dist, k => PkCdOk(m, s, k) && m.Mp >= FoeMp(m, k) && PkQiOk(dm, k) && (k.Kind != "summon" || dm.Pets.Count == 0))
                 ?? DuelPick(m, s, ai, dist, ranged);
             if (sk == null) { FoeMove(m, s, ai, dist, ranged, dt); return; }
             bool nova = sk.Kind == "nova", self = (Skills.SelfCast(sk) && !nova) || PkStealthFirst(m, sk);

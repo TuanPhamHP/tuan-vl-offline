@@ -206,7 +206,7 @@ namespace LacKiem.Sim
                         case "state_cast_interval_reduce": if (id != null) M().CdSub += v / 18; continue;
                         case "state_burst_enhance_rate": case "state_burst_enhance_rate2": case "state_burst_enhance_rate_spec_1":
                             if (id != null) M().CastK /= 1 + Math.Max(0, JueLow(e, s)) / 100.0; continue;
-                        case "state_missle_damage_range_add": if (id != null) M().RadiusAdd += v * CELL_JX / 2; continue;
+                        case "state_missle_damage_range_add": if (id != null) M().RadiusAdd += v * RANGE_JX; continue;
                         case "state_skill_use_range_add": if (id != null) M().RangeK *= 1 + v / 100.0; continue;
                         case "state_skill_persist_time_add": if (id != null) M().DurK *= 1 + v / 100.0; continue;
                         case "state_skill_persist_time_dec": if (id != null) M().DurK *= Math.Max(0.2, 1 - v / 100.0); continue;

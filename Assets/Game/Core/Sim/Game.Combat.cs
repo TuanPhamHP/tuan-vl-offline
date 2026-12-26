@@ -28,7 +28,8 @@ namespace LacKiem.Sim
             var hr = HorseRule(sd); if (hr != null) return hr;
             // Không cầm vũ khí hợp phái thì không thi triển được chiêu, chỉ đánh thường (chủ dự án 24/12/2026); Thử võ công thì bỏ qua
             if (Testing == null && id != BasicId && !Chars.Armed(C)) return "weapon";
-            if (Tr(Cds[id])) return "cd";
+            // Bước hai của chiêu tàng hình (Tàn Ảnh Thích khi đang tàng hình) không xét hồi chiêu: hồi chiêu đã tính từ lần tàng hình (StealthSecond)
+            if (Tr(Cds[id]) && !StealthSecond(Player, sd)) return "cd";
             if (!ChainOpen(sd)) return "chain"; if (Tr(sd.Qi) && Qi < sd.Qi) return "qi";
             // Thử võ công không tốn nội lực, kể cả chiêu tốn hơn cả thanh nội lực (nội lực JX2, chủ dự án 23/12/2026)
             if (Testing == null && Player.Mp < MpCost(sd)) return "mp";
@@ -52,10 +53,13 @@ namespace LacKiem.Sim
             // Đang tấu cầm khúc: chỉ Đoạn Thủy tung được (luật JX2, Game.Song.cs)
             if (Playing != null && id != Skills.SONG_CUT) return "busy";
             var r = CanCast(id); if (r != "ok") return r; var sd = SkillAt(id);
-            // Chiêu hai bước (SkillDef.Stealth, Tàn Ảnh Quyết): lần đầu tàng hình, vô địch mấy giây đầu, không tốn nội lực, không hồi chiêu; trả
-            // "hide" để lệnh đánh giữ chiêu này cho lần bấm sau (đang tàng hình thì ra đòn như thường, Begin bỏ tàng hình theo AtkDel)
+            // Chiêu hai bước (SkillDef.Stealth, Tàn Ảnh Quyết): lần đầu tàng hình, vô địch mấy giây đầu, không tốn nội lực; trả "hide" để lệnh
+            // đánh giữ chiêu này cho lần bấm sau (đang tàng hình thì ra đòn như thường, Begin bỏ tàng hình theo AtkDel). Hồi chiêu tính từ lần tàng
+            // hình như JX2 (chiêu 156 có skill_cast_interval 25 giây, đòn Tàn Ảnh Thích 330 không có; chủ dự án 26/12/2026): trước đó lần đầu
+            // không vào hồi chiêu nên ra đòn chiêu khác để hiện ra rồi tàng hình lại ngay được, vô địch 10 giây mỗi 12 giây
             if (Tr(sd.Stealth) && !p.Buffs.Exists(b => b.Id == id + ":an"))
             {
+                if (Tr(sd.Cd)) Cds[id] = sd.Cd * (1 - p.St.Cdr);
                 AddBuff(p, new Buff { Id = id + ":an", Name = "Tàng hình", T = sd.Stealth, Dur = sd.Stealth.Value, Good = true, Stealth = true, AtkDel = true, Color = sd.Color });
                 if (Tr(sd.StealthInv)) AddBuff(p, new Buff { Id = id + ":vodich", Name = "Vô địch", T = sd.StealthInv, Dur = sd.StealthInv.Value, Good = true, Inv = true, AtkDel = true, Color = sd.Color });
                 foreach (var m in Mobs) if (m.Target == p.Id) m.Target = 0;
@@ -98,7 +102,8 @@ namespace LacKiem.Sim
             var p = Player;
             // Đang tấu cầm khúc mà ra đòn khác: khúc dừng trước (Game.Song.cs)
             if (Playing != null) StopSong();
-            p.Mp = Math.Max(0, p.Mp - MpCost(sd)); if (Tr(sd.Cd)) Cds[id] = sd.Cd * (1 - p.St.Cdr);
+            // Bước hai của chiêu tàng hình giữ hồi chiêu đang chạy từ lần tàng hình
+            p.Mp = Math.Max(0, p.Mp - MpCost(sd)); if (Tr(sd.Cd) && !StealthSecond(p, sd)) Cds[id] = sd.Cd * (1 - p.St.Cdr);
             if (Testing == null && Tr(sd.HpCost)) p.Hp = Math.Max(1, p.Hp - p.St.HpMax * sd.HpCost.Value);
             // Trận kỳ: tung Phụ Kỳ Lệnh là đeo cờ; lập trận nào thì cờ đổi theo hệ trận đó
             if (flagDef != null) { if (id == flagDef.Id) flagOn = true; else if (flagDef.Flags.Has(id)) flagSkill = id; }
@@ -1535,6 +1540,11 @@ namespace LacKiem.Sim
         }
         /// <summary>Người đang tàng hình (Buff.Stealth): quái không thấy</summary>
         static bool Hidden(Actor a) => a.Buffs.Count > 0 && a.Buffs.Exists(b => b.Stealth == true);
+        /// <summary>
+        /// Lần tung này của chiêu tàng hình hai bước (SkillDef.Stealth) là bước hai: a đang tàng hình bằng chính chiêu đó, nên ra đòn (Tàn Ảnh
+        /// Thích) mà không xét, không đặt lại hồi chiêu (hồi chiêu đã chạy từ lần tàng hình). Dùng cho cả người chơi và người chơi ảo
+        /// </summary>
+        static bool StealthSecond(Actor a, SkillDef sd) => sd != null && Tr(sd.Stealth) && a.Buffs.Count > 0 && a.Buffs.Exists(b => b.Id == sd.Id + ":an");
         void MobStrike(Actor m)
         {
             var d = m.Def; var t = Actor(m.Target); if (t == null || t.Hp <= 0) return;

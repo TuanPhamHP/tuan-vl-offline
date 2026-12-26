@@ -8,7 +8,7 @@ namespace LacKiem.Data
     /// Một bước của chuỗi: chiêu (Id, "a|b" là chiêu đầu tiên dùng được), điều kiện (If: các mục cách bằng dấu phẩy, đều phải đúng: held đối
     /// thủ đang dính khống chế, free không dính, near:X cách tới X ô, far:X cách từ X ô, melee/ranged đối thủ cận chiến hay đánh xa, low:X máu
     /// mình dưới phần X, tlow:X máu đối thủ dưới X, thp:X máu đối thủ từ X, rush đối thủ đang lao vào (khoảng cách giảm nhanh), casting:X đối thủ đang niệm chiêu còn từ X giây, mp:X nội lực từ phần X,
-    /// hidden mình đang tàng hình, noinv mình không còn vô địch)
+    /// song:X đối thủ trong vùng khúc đàn sẵn sàng rộng nhất, cách mép vào trong từ X ô, hidden mình đang tàng hình, noinv mình không còn vô địch)
     /// </summary>
     public class PkStep
     {
@@ -53,6 +53,8 @@ namespace LacKiem.Data
         public const double TOGGLE_OFF = 0.3, TOGGLE_ON = 0.55;
         /// <summary>Khúc đàn: đối thủ ở ngoài vùng khúc quá chừng này giây thì Đoạn Thủy dừng khúc</summary>
         public const double SONG_OUT = 1.2;
+        /// <summary>Khúc đàn: chỉ ngồi tấu khi đối thủ ở trong vùng khúc, cách mép vào trong ít nhất chừng này ô</summary>
+        public const double SONG_IN = 0.4;
         /// <summary>Đoạn Thủy Tâm Pháp (dừng khúc ngay, Skills.SONG_CUT của người chơi)</summary>
         public const string SONG_CUT = "jx94";
 
@@ -71,7 +73,7 @@ namespace LacKiem.Data
                 new PkChain { Name = "Chen lúc đối thủ niệm", If = "casting:0.8,near:3.6", Every = 2, Src = "nghien-cuu-pk.md mục 3 ý 3", Steps = new[]
                     { S("jx91|jx101", cut: "end") } },
                 // Đối thủ vào vùng khúc: rải khống chế (loạn, định, ngủ), ra chữ thì Đoạn Thủy đổi sang Tùy Ý, Mê Tâm
-                new PkChain { Name = "Loạn, định rồi xả", If = "near:3.2", Every = 2, Src = "C9, C13, C19", Steps = new[]
+                new PkChain { Name = "Loạn, định rồi xả", If = "song:0.8", Every = 2, Src = "C9, C13, C19", Steps = new[]
                     { S("jx97|jx100|jx95", cut: "land"), S("jx91", "held", cut: "end", opt: true), S("jx101", opt: true, cut: "end"), S("jx99", opt: true) } },
                 new PkChain { Name = "Mê Tâm sát người", If = "near:2.6", Every = 3, Src = "C16, C3", Steps = new[] { S("jx101", cut: "end"), S("jx99", opt: true) } },
                 // Đối thủ ở ngoài vùng khúc: đánh xa bằng Phần Cầm, Bích Hải (đòn ngoại công, đánh lui) như Cầm giữ khoảng cách

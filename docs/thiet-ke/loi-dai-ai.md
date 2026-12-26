@@ -400,3 +400,53 @@ ArenaRun như vòng 3: 110 trận mỗi hạng, 11 nhánh × 5 nhân vật × 2 
 4. Cận chiến không né vùng sát thương thường (mục 10.1).
 5. Tàn Ảnh vô địch khi máu dưới 90%.
 6. Tục Gia Bút bật Bắc Đẩu Trận từ lúc đếm ngược như mọi tăng sức giữ lâu.
+
+## 11. Vòng 5: hai sửa luật (chủ dự án chốt 26/12/2026)
+
+Chủ dự án duyệt hai việc ở mục 10.4, áp cho cả người chơi và đấu thủ, và dặn "không hạ nhánh mạnh nào cả, giữ nguyên": không giảm sức Tà Hiệp, Đạo Gia hay nhánh nào, không chỉnh độ khó theo nhánh để ép tỉ lệ.
+
+### 11.1 Đã làm
+
+- **Phạm vi yếu quyết theo ô engine JX2** (mục 10.4 ý 1): "tăng 13 ô" thành bán kính thêm 13 × 32 / 2 / 60 = 3,47 ô của game ở dòng hỗ trợ 100. Cách quy đổi và nguồn ở `pk-ai.md` mục 2. Khúc đàn có yếu quyết ở hạng Liều Mạng (dòng hỗ trợ 100) rộng 7,47 ô, hạng Kỳ Phùng (50) rộng 5,6 ô; Luyện Tay Chân không mang mật tịch nên vẫn 4 ô.
+- **Hồi chiêu Tàn Ảnh tính từ lần tàng hình** (mục 10.4 ý 3): người chơi không còn tàng hình liên tục được; đấu thủ bỏ luật riêng [Đ] của vòng 4, dùng chung luật người chơi.
+- **Kế đánh Cầm theo vùng khúc thật**: điều kiện mở chuỗi "Loạn, định rồi xả" đổi từ `near:3.2` (số của khúc 4 ô) thành `song:0.8`, và bước khúc đàn chỉ chọn khúc nào đang phủ đối thủ. Nhờ vậy Cầm có yếu quyết mở Dương Quan, Tĩnh Dạ từ 5–7 ô. Chuỗi Tùy Ý giữ `near:3.6` vì Tùy Ý không có yếu quyết phạm vi. Số đo không làm Cầm yếu đi nên giữ (quy tắc ở `pk-ai.md` mục 3).
+- Test: `TanAnhHoiChieuTuLanTangHinh` (tàng hình là vào hồi chiêu, bước hai không xét, không đặt lại hồi chiêu, hiện ra bằng chiêu khác thì chưa tàng hình lại được), `YeuQuyetKhucDanTangPhamViTheoOJx2` (Ô Dạ Đề quyết thêm đúng trunc(13 × dòng hỗ trợ / 100) × 32 / 2 / 60 ô), `ButQuanTuRoiNoiChuoiVaTanAnh` thêm điều kiện lúc vừa tàng hình thì Tàn Ảnh đang hồi chiêu. 788 test qua, 1 bỏ qua.
+
+### 11.2 Đo
+
+ArenaRun như mục 10.3 (110 trận mỗi hạng, cấp 60). Bản trước đo lại trên code hiện tại trước khi sửa (khác số mục 10.3 một chút vì code đã đổi sau vòng 4). Bản ghi ở `~/personal/lackiem-scratch-backup/pk-ai/a-truoc/` và `a-sau2/` (`a-sau/` là bản chỉ có hai sửa luật, chưa đổi kế đánh Cầm).
+
+| Nhóm | Trận | Thắng | Dài TB (min–max) | Trúng đầu (đấu thủ/người) | Chiêu/phút | Combo/trận | Dài combo | Trúng trọn | Né vùng | Khinh công (vào/ra) | Đúng tầm | Hit&run | Bình (đúng lúc) | Hộ thân (đúng/phí) | Đứng yên >1s | Hụt tầm/khác | Bị khống chế (giây, ng/đt) | Câu nói | Sát thương/giây (đt/ng) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Kỳ Phùng Địch Thủ | 110 | 70 | 76 (9–180) | 3.4/7.5 | 27.6 | 2.95 | 3.3 | 52% | 82/573 | 50/241 | 71% | 464 | 275 (166) | 73/30 trên 155 | 131 | 70/320 | 9.9/9.9 | 548 | 736/1206 |
+| Liều Mạng Một Phen | 110 | 54 | 72 (8–180) | 3.1/7.9 | 30.3 | 2.86 | 3.6 | 56% | 87/595 | 78/253 | 68% | 261 | 247 (137) | 85/76 trên 264 | 178 | 85/327 | 9.8/9.7 | 542 | 995/1110 |
+| Luyện Tay Chân | 110 | 87 | 68 (9–180) | 3.3/8.2 | 23.6 | 2.41 | 3.1 | 40% | 80/552 | 23/147 | 74% | 413 | 273 (232) | 51/14 trên 98 | 487 | 55/302 | 8.9/8.4 | 464 | 526/1187 |
+
+- **Theo hạng**: người chơi auto thắng 79%, 64%, 49% (trước khi sửa 80%, 65%, 51%), vẫn sát mục tiêu 80, 65, 50.
+- **Theo nhánh**, số trận đấu thủ thắng trên 30 trận:
+
+  | Nhánh | Trước sửa | Hai sửa luật | Thêm kế đánh Cầm theo vùng |
+  |---|---|---|---|
+  | Ngũ Độc Tà Hiệp | 30 | 30 | 30 |
+  | Võ Đang Đạo Gia | 24 | 24 | 24 |
+  | Thiếu Lâm Tục Gia | 14 | 14 | 14 |
+  | Nga Mi Phật Gia | 13 | 13 | 13 |
+  | Thiếu Lâm Thiền Tăng | 11 | 13 | 13 |
+  | Ngũ Độc Cổ Sư | 12 | 12 | 12 |
+  | Đường Môn Nhậm Hiệp | 5 | 5 | 5 |
+  | Đường Môn Ám Khí | 4 | 4 | 4 |
+  | Võ Đang Tục Gia | 1 | 3 | 3 |
+  | Nga Mi Tục Gia | 0 | 0 | 1 |
+  | Thiếu Lâm Võ Tông | 0 | 0 | 0 |
+
+- **Cầm**: trận dài hơn (Liều Mạng 67 lên 106 giây), sát thương mỗi giây của người chơi đánh Cầm giảm từ 1.419 xuống 945 vì khúc khống chế, giảm công phủ được người chơi ở 5–7 ô; Cầm thắng 1 trận. Cầm vẫn yếu vì sát thương của chính nó thấp (413–429 mỗi giây so với 945–1.164 của người chơi): khúc có yếu quyết phạm vi là khúc khống chế, còn Tùy Ý (khúc sát thương chính) không có yếu quyết phạm vi nên vẫn 4 ô. Diễn biến (`a-sau2/dien-bien-2-ngami-jx9-vodang-daogia.txt`): giây 8,95 Dương Quan ở 5,3 ô, 12,35 Tĩnh Dạ ở 5,3 ô, Đoạn Thủy đổi khúc khi người chơi ra khỏi vùng, giây 35,4 khinh công áp sát rồi Dương Quan, Mê Tâm ở 1,5 ô.
+- **Bút**: thắng 1 lên 3, nhờ tàng hình lần sau sớm hơn (hồi chiêu chạy từ lúc tàng hình, không phải từ lúc ra đòn như luật riêng vòng 4). Vẫn yếu vì lý do ở mục 10.4 ý 2 (máu ít, một khống chế mỗi 18 giây).
+- **Võ Tông**: không đổi (0), lý do ở mục 10.4 ý 2.
+- **Thiền Tăng** 11 lên 13 vì yếu quyết Minh Chú (Bất Động Minh Vương Chú) cũng rộng gấp đôi trước.
+- Sim 64 giờ không chạy lại: sim dùng nhánh đầu của mỗi phái (Thiếu Lâm Tục Gia, Võ Đang Đạo Gia, Nga Mi Phật Gia, Đường Môn Ám Khí, Ngũ Độc Tà Hiệp), auto của sim không khảm yếu quyết (chỉ `TestBooks` của DevShot khảm) và không có Tàn Ảnh, nên hai sửa luật không chạm tới sim.
+
+### 11.3 [Đ] Điểm tự quyết vòng 5
+
+1. Ô trong mô tả yếu quyết là ô engine 32 điểm, phạm vi là cạnh vùng vuông (`pk-ai.md` mục 2). Bán kính gốc của chiêu giữ nguyên.
+2. Kế đánh Cầm đổi điều kiện theo vùng khúc thật (`song:X`, bước khúc chỉ chọn khúc đang phủ đối thủ).
+3. Chưa làm gì thêm cho Cầm, Bút, Võ Tông ngoài hai sửa luật vì chủ dự án dặn không chỉnh độ khó theo nhánh.

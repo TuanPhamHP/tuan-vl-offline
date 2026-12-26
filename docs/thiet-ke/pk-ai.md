@@ -27,8 +27,10 @@ Chỉ đúng số liệu chiêu của người chơi, RNG riêng của từng `P
 
 - **Khúc đàn ngồi tấu** (`SkillDef.Sit`, Nga Mi Tục Gia), như `Game.Song.cs` của người chơi: ngồi yên `Ticks × Every` giây, vùng bám người (`Zone.Chase`) đánh đối thủ mỗi nhịp; hiệu ứng có xác suất gieo từng nhịp; trừ nội lực theo nhịp; choáng hay hết nội lực thì dừng; trúng đòn có `Skills.SONG_BREAK` xác suất gãy khúc. Chủ động dừng thì chỉ có Đoạn Thủy Tâm Pháp. Khi phát khúc có `FxEvent` mang id chiêu để vẽ hình JX2.
 - **Trận bật tắt** (`SkillDef.Toggle`: La Hán Trận, Bắc Đẩu Thất Tinh Trận, Phật Quang Phổ Chiếu): tăng sức giữ mãi, trừ `Drain` nội lực mỗi giây. **[Đ]** Nội lực dưới 30% thì trận tự tắt ngay, không tốn lượt ra đòn.
-- **Tàng hình hai bước** (`SkillDef.Stealth`, Tàn Ảnh Quyết): lần đầu tàng hình, vô địch `StealthInv` giây, không tốn nội lực, không hồi chiêu; lần sau là đòn đánh. **[Đ]** Đang tàng hình mà ra đòn chiêu khác thì chiêu tàng hình vào hồi chiêu đủ 25 giây. Bản người chơi chưa tính hồi chiêu trong trường hợp này, nên người chơi có thể tàng hình lại ngay (vô địch 10 giây mỗi 12 giây). Đây là lỗ của luật người chơi, chờ chủ dự án quyết; người chơi ảo không lợi dụng lỗ này.
+- **Tàng hình hai bước** (`SkillDef.Stealth`, Tàn Ảnh Quyết): lần đầu tàng hình, vô địch `StealthInv` giây, không tốn nội lực; lần sau là đòn đánh (Tàn Ảnh Thích). **[S]** Hồi chiêu 25 giây tính từ lần tàng hình, cho cả người chơi và người chơi ảo (chủ dự án chốt 26/12/2026): chiêu 156 của JX2 có `skill_cast_interval` 450 khung, còn đòn 330 Tàn Ảnh Thích không có giãn cách. Bước hai lúc đang tàng hình không xét, không đặt lại hồi chiêu (`StealthSecond` trong `Game.Combat.cs`, `PkCdOk` trong `Game.Pk.Song.cs`). Ra đòn chiêu khác thì hiện ra, hồi chiêu vẫn chạy từ lần tàng hình. Trước ngày này lần đầu không vào hồi chiêu, nên người chơi tàng hình lại ngay được (vô địch 10 giây mỗi 12 giây).
 - **Tụ khí, cổ trùng, bẫy, dòng kích hoạt, yếu quyết**: như vòng 3 (`loi-dai-ai.md` mục 9), nay nằm trong `PkMind` của từng người.
+- **Phạm vi yếu quyết** (`state_missle_damage_range_add`, chủ dự án chốt 26/12/2026 "sửa tầm yếu quyết theo JX2"): "tăng 13 ô" là 13 ô của engine. **[S]** Một ô engine là một đơn vị tọa độ thế giới, 32 điểm bản đồ (script server `NpcCommand(x*32, y*32)`, `SetPos(x/32, y/32)`, ghi ở `~/personal/jx2-skill-timeline/README.md` mục 2). **[Đ]** Phạm vi đạn là cạnh vùng vuông quanh đạn như engine Kingsoft đếm ô, nên bán kính thêm `v × 32 / 2` điểm, quy ra ô của game (60 điểm) là `v × Game.RANGE_JX` (0,267 ô mỗi ô engine). Khúc đàn có yếu quyết 13 ô ở dòng hỗ trợ 100 thành 4 + 3,47 = 7,47 ô; dòng hỗ trợ 50 là trunc(13 × 0,5) = 6 ô engine, thêm 1,6 ô. Đối chiếu: cạnh vùng khúc JX2 23 + 13 = 36 ô, 1.152 điểm, gần bằng bề ngang màn 1.280 điểm ảnh (1 điểm ngang ≈ 1 điểm ảnh), khớp lời người chơi "khúc rộng hơn một màn hình". Bản trước chia thêm 2 theo đơn vị 16 điểm của bộ sinh chiêu, chỉ 1,7 ô. Áp cho mọi yếu quyết có hiệu ứng này (Văn Vân, Vô Ảnh, Minh Chú, Tâm Nhãn, Thiếu Âm, Chích Phong Toàn, Bách Điệp, Kiếm Thủ Không Minh…), cho người chơi (`BuildJue`) và người chơi ảo (`PkJue`).
+  - **[Đ] Chờ duyệt:** bán kính gốc của chiêu do bộ sinh chiêu tính (`Tools/Jx2Gen/jx2skill.py`, `DamageRange × 16 / 60 / 2`) bằng một nửa cách đọc ô engine 32 điểm ở trên, nên phần yếu quyết giờ lớn hơn tỉ lệ so với gốc (khúc đàn gốc được chủ dự án đặt 4 ô, JX2 đọc theo ô engine là 6,1 ô). Agent code chưa đổi bán kính gốc của các chiêu.
 - **Tường kiếm**: chưa có, vì không chiêu nào trong dữ liệu dùng `SkillDef.Wall`.
 
 ## 3. Kế đánh theo nhánh (`Data/PkPlan.cs`)
@@ -61,7 +63,10 @@ Mỗi bước có:
 | `rush` | đối thủ đang lao vào |
 | `casting:X` | đối thủ đang niệm chiêu, còn từ X giây |
 | `mp:X` | nội lực mình từ phần X |
+| `song:X` | đối thủ trong vùng khúc đàn sẵn sàng rộng nhất, cách mép vào trong từ X ô (vùng khúc theo yếu quyết đang khảm) |
 | `hidden`, `noinv` | mình đang tàng hình; mình hết vô địch |
+
+Bước có chiêu khúc đàn ngồi tấu chỉ lấy chiêu đó khi đối thủ đang trong vùng của chính khúc ấy (cách mép vào trong `PkPlans.SONG_IN` 0,4 ô), vì yếu quyết làm mỗi khúc rộng một khác.
 
 Trận của nhánh (`Toggle`) bật suốt trận (`ToggleAlways`) hay khi mở chuỗi có `Toggle`. `Keep` là khoảng cách muốn giữ, 0 là để phần chung tự tính theo tầm chiêu. `PkPlans.OFF` tắt kế đánh của từng nhánh để đo so sánh (`LK_PK_OFF` ở `Tools/Sim/ArenaRun.cs`).
 
