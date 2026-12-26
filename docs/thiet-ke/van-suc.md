@@ -115,7 +115,7 @@ Quyết định **[Đ]** (theo yêu cầu bám sát JX2 server):
 ## 9. Chưa làm, để vòng sau
 
 - ~~Phó bản Kiếm Đãng Yến Vân, cùng nguồn Thái Nhất quyển, danh vọng Chiết Xung Xã riêng và Lưu Kim, Thiên Văn Thạch của lật bài.~~ Đã làm ở `docs/thiet-ke/kiem-dang-yen-van.md` (vòng A11 tới A14).
-- Tráp Tầm Bảo của tiệm Chiết Xung Xã (mốc 40.000, 2000 điểm Phong Hoa) chờ game có ô trang sức lưng và điểm Phong Hoa.
+- Tráp Tầm Bảo của tiệm Chiết Xung Xã (mốc 40.000, 2000 điểm Phong Hoa; món 0/120/195–198): ô trang sức lưng, điểm Phong Hoa (thời trang vòng T9) và hình trên người (vòng T11, `docs/thiet-ke/thoi-trang.md` mục 15.5) đã có; còn phải cho tiệm bán loại hàng là món trang sức.
 - Không làm, theo tra server ngày 25/12/2026.
   - Trùng luyện chết ở cả menu, nguyên liệu và phần thưởng (mục 4).
   - Cường hóa cao cấp có menu bị chú thích, đá gần như không có nguồn (mục 4).
