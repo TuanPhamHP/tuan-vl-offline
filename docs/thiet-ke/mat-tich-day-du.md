@@ -212,13 +212,57 @@ Mỗi vòng xong thì commit, push. Không build web, không deploy. Mọi dotne
 
 | Vòng | Việc | Kiểm |
 |---|---|---|
-| M1 | Bộ sinh chiêu: bộ lọc, `passive_of`, nhánh route 0; sinh lại `SkillsJx2.cs`, `SkillDescJx2.cs`; `gen_fx.py` | Test mang từng bậc ra đúng hai chiêu, cấp theo thành; không trùng id |
-| M2 | Tâm pháp vào `CalcStats`: tiềm năng, Phá Địch, Vô Cụ, sinh lực điểm | Test Chân Quyển thành 10 cộng +35 năm tiềm năng; Bí Điển +100, Phá Địch, Vô Cụ +50; trần |
+| M1, **xong** 27/12 (mục 9.1) | Bộ sinh chiêu: bộ lọc, `passive_of`, nhánh route 0; sinh lại `SkillsJx2.cs`, `SkillDescJx2.cs`; `gen_fx.py` | Test mang từng bậc ra đúng hai chiêu, cấp theo thành; không trùng id |
+| M2, **xong** 27/12 (mục 9.2) | Tâm pháp vào `CalcStats`: tiềm năng, Phá Địch, Vô Cụ, sinh lực điểm | Test Chân Quyển thành 10 cộng +35 năm tiềm năng; Bí Điển +100, Phá Địch, Vô Cụ +50; trần |
 | M3 | Nguồn: quái rơi phổ thông, Lan Hoa, thưởng việc sư môn, túi boss sư môn, Lương Sơn, tiệm Chân Quyển, tiệm danh vọng cao, siêu cấp, Nhà Sưu Tầm (trung cấp, Bí Điển, mảnh) | Test từng đường đổi, tỉ lệ bằng RNG riêng |
 | M4 | Cơ chế chiêu phổ thông: Bổ Kim, Bổ Thạch, Thiên Hà, Tử Hà, Triêm Y, Tứ Linh | Test |
 | M5 | Giao diện: khối "Hiệu quả vĩnh viễn", bậc sách, bảng NPC đổi; auto | DevShot khi RAM cho phép |
 | M6 | Sim 64 giờ, so mốc | Mốc CLAUDE.md |
 | Sau | Chân Võ Mật Tịch: tách sách, Tinh Hoa, Quán Thông, Thủ Ký, lịch luyện, 8 tầng (`chan-vo.md`) | Ngoài phạm vi chủ dự án nêu, làm khi còn thời gian |
+| Chờ Unity | Nhập lại bảng hiệu ứng: `python3 -I Tools/Jx2Gen/gen_fx.py` rồi `Jx2FxImport` trong Unity (mục 9.1) | Chạy khi RAM cho phép, theo luật đếm Unity |
+
+### 9.1 Vòng M1: chiêu mật tịch mọi bậc
+
+Làm trong commit "Mật tịch đầy đủ vòng M1, M2" ngày 27/12/2026.
+
+- **Bộ sinh** `Tools/Jx2Gen/gen_skills.py` nhận thêm ba bậc "Sư môn trung cấp", "Chân Quyển" (cả cao cấp, siêu cấp) và "Bí Điển". Trong một hệ phái, chiêu xếp theo bậc rồi theo thứ tự bảng, nên chiêu sơ cấp giữ nguyên chỗ trong tệp sinh.
+- **Số chiêu:** thêm 145 chiêu, gồm 132 chiêu sư môn (22 hệ phái × 6) và 13 chiêu chung route 0. Số `SkillDef` tăng từ 372 lên 517, `JX2_ANI` từ 282 lên 351, `JX2_ICON` từ 352 lên 431, bảng theo cấp từ 181 lên 275 chiêu. Tệp sinh chỉ có dòng thêm, chiêu cũ không đổi số nào.
+- **Chiêu chung route 0** (459–465, 495, 496, 967–970) có `Branch = null` và `Sect = "chung"`. **[Đ]** Lý do chọn một mã phái không có trong `SECTS`: nếu gán vào Tân Thủ thì chúng lọt vào `Skills.SectSkills("tanthu")`, `Skills.BookOf` và bộ chiêu dựng sẵn cho bot Tân Thủ. Lõi coi `Branch = null` là dùng được ở mọi hệ phái (`Skills.InUse`, `SyncBookSkills`). Bảng Võ công chưa hiện các chiêu này, việc đó để vòng M5.
+- **`passive_of`** đọc thêm thuộc tính tâm pháp. Phần đọc thêm chỉ áp cho chiêu mật tịch, để tâm pháp nền của sư phụ giữ nguyên số và sim không đổi.
+
+| Thuộc tính JX2 | Khóa `Passive` | Ghi chú |
+|---|---|---|
+| `state_add_allability` | `allPot5` | Cộng vào năm tiềm năng (mục 9.2) |
+| `state_add_strength`, `_energy`, `_vitality`, `_dexterity`, `_observe` | `coluc`, `noinang`, `thechat`, `phanxa`, `cambien` | Như trên |
+| `state_destiny_attack_point_add`, `state_destiny_armor_point_add` | `phaDich`, `voCu` | Cùng chỉ số với Văn Sức, Thương Hải Châu |
+| `state_life_max_point_add`, `state_neili_max_point_add` | `hp`, `mp` | Giữ dạng điểm. Tâm pháp nền vẫn quy ra phần trăm như cũ |
+| `state_max_damage` | `crit` | **[Đ]** Mỗi điểm là 1% bạo kích, như dòng đồ (`Jx2Attrs.MAGIC` đã đối chiếu engine SO2GameSvrD) |
+| `state_ignore_dodge` | `accP` | **[Đ]** Quy ra chính xác phần trăm, như yếu quyết (`Game.Jue`), vì lõi chưa có chỉ số bỏ qua né |
+| `state_cast_technique_rate` | `tierP` | **[Đ]** Cộng vào xác suất lên tầng chiêu, như tâm pháp Khởi Vũ |
+| `state_attack_buff_time`, `state_defence_buff_time` | `atkBuffT`, `defBuffT` | Lõi đã có chỉ số này từ Kim Xà nhưng combat chưa đọc, nên hiện chưa có tác dụng thật |
+
+- **Thuộc tính bỏ qua** vì lõi chưa có chỉ số tương ứng: `state_life_link` (nối máu của route 20), `state_burst_enhance_rate_spec_1` (tốc thi triển riêng một chiêu, số gói), hai dòng `*_parmor_per_add_when_life_less_than_per` của route 26 (không có trị Z) và `state_max_carry_percent_add` của Ngũ Quỷ.
+- **[Đ] Kế thừa chỉnh tay của sơ cấp.** Phụ Kỳ Hành Trận Lệnh, Hồng Trần Túy Mộng Ngâm và Phong Hoa Thiên Diệp ở cả ba bậc trên (9 chiêu) bị mô hình chung đọc thành chiêu tiện ích, không tung được. Trong khi đó chiêu sơ cấp cùng hệ phái đã có bảng chỉnh tay, và mục 3.1 cho thấy chiêu chủ động gần như không đổi qua các bậc. Vì vậy các chiêu này kế thừa bảng của 1203, 1194, 1253 (`BOOK_INHERIT`). Riêng Hồng Trần Túy Mộng Ngâm duy trì 15 giây thay vì 10 giây, theo `tier_diff.txt`.
+- **Chỗ bậc trên khác sơ cấp theo mô hình chung,** giữ như mô hình ra và rà lại ở M4:
+  - Route 25: bậc trên ra chiêu hồi máu, trong khi sơ cấp đã chỉnh tay thành tăng tốc ra đòn.
+  - Route 12: từ Chân Quyển ra chiêu vùng thay cho đánh gần.
+  - Route 20: U Minh ở mọi bậc là chiêu tiện ích, giống sơ cấp.
+- **Chiêu route 0 chưa có cơ chế.** Bổ Kim, Bổ Thạch, Thiên Hà, Tử Hà, Triêm Y, Tứ Linh Thiên Ý và Tử Ý đang là chiêu tiện ích không tác dụng, còn Ngũ Quỷ là bị động rỗng. Tu La Công, Tứ Linh Chiến Ý và Vô Song là tăng sức theo mô hình, nhưng phần phòng −100 → −50 của Tu La chưa quy. Ngũ Hành và Bách Thảo đã đủ. Phần còn lại làm ở M4.
+- **Tâm pháp** vẫn có `Icon` chung và `Desc` trống. Việc gộp vào thẻ chiêu chủ động để vòng M5.
+- **Bảng hiệu ứng.** Đã chạy `gen_fx.py` với `FX_OUT` trỏ ra thư mục tạm. Bảng nối tăng từ 537 lên 660 dòng, vì chiêu bậc trên dùng chung tệp `.3e` với sơ cấp. Danh sách hiệu ứng tăng từ 473 lên 480 vì có 7 tệp `.3e` mới của route 0 trong thư mục `秘籍` (Thiên Hà, Tử Hà, Tu La Công, Triêm Y, và tệp Kim Thiền Công mà Tứ Linh Chiến Ý dùng lúc tung), nên số `fxNNNN` từ fx0421 trở đi bị đánh lại. Vòng này không ghi đè `jx2-assets/fx_unity` và không chạy Unity. Trong lúc chờ, chiêu mới dùng hiệu ứng theo tên `Fx` như các chiêu chưa có hiệu ứng riêng. Việc nhập lại ghi ở dòng "Chờ Unity" của bảng trên.
+- `gen_books.py` chạy thử ra thư mục tạm cho `books.tsv` và `jue.tsv` giống từng byte, nên không cần sinh lại.
+- **Test.** `MatTichTests` kiểm năm bậc sách cùng Tử Hà và Ngũ Hành: mang cuốn có từ 1 thành thì có đúng các chiêu của cuốn với cấp bằng `min(10, thành)`, cất sách thì mất. Test cũng kiểm mọi cuốn trong phạm vi đều có chiêu và không có hai `SkillDef` trùng id. Hai chỗ trong `VoTongTests` từng coi 978, 1428, 1442 là chiêu không có trong bảng, nay đã sửa theo bảng mới.
+
+### 9.2 Vòng M2: tâm pháp cộng tiềm năng
+
+- **`Chars.CalcStats`,** trong vòng tâm pháp: khóa `allPot5` cộng vào năm tiềm năng JX2, còn năm khóa riêng cộng vào đúng tiềm năng của nó, như dòng đồ ở `AddAffix`. Điểm này không tính vào trần tự phân 350 nhưng vẫn kẹp trần tổng ở `T(k)`. Phá Địch, Vô Cụ, sinh lực và nội lực điểm đi qua `Pct.Add` sẵn có, nên không phải sửa thêm.
+- **Test** (`MatTichTests`):
+  - Chân Quyển 204 ở 10 thành cộng 35 vào năm tiềm năng.
+  - Bí Điển 30045 cộng 100 cùng Phá Địch 50 và Vô Cụ 50, không cộng thêm dòng 3–35 của Chân Quyển.
+  - Cổ Sư trung cấp chỉ cộng 25 vào Gân cốt và Linh hoạt.
+  - Tâm pháp Tiềm Long cộng 2.000 sinh lực dạng điểm.
+  - Tiềm năng đã chạm trần tổng thì giữ nguyên.
+- **Sim 7 giờ** chạy trước và sau trên cùng gốc, ra giống từng byte (trừ cột thời gian chạy thật), vì auto chưa mang cuốn bậc trên.
 
 ## 10. Chưa chốt
 
@@ -227,3 +271,4 @@ Mỗi vòng xong thì commit, push. Không build web, không deploy. Mọi dotne
 3. Đặt Nhà Sưu Tầm Mật Tịch ở đâu, và có giữ đường đổi 5 sơ cấp ra 1 trung cấp của VNG 2010 không.
 4. Tên "Tất cả thuộc tính" hay "Kháng tất cả" cho dòng tâm pháp.
 5. Chân Võ Mật Tịch.
+6. Các **[Đ]** của vòng M1 ở mục 9.1: mã phái "chung" cho chiêu route 0, cách quy `state_max_damage`, `state_ignore_dodge`, `state_cast_technique_rate`, và việc kế thừa chỉnh tay sơ cấp.

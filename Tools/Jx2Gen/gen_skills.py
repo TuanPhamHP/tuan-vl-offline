@@ -213,6 +213,30 @@ def passive_of(s):
         lo[k], hi[k] = (a if a > 0 else round(b / 10, 4)), b
     g = lambda n: magic(s, 'state', n)
     gz = lambda n: magic(s, 'state', n, ('damage_factor_z',))
+    book = s['id'] in BOOK_SK
+    if book:
+        # Tâm pháp mật tịch (vòng M1, docs/thiet-ke/mat-tich-day-du.md mục 3.2 và 4): đọc thêm các thuộc tính engine có mà bộ đọc tâm pháp
+        # nền bỏ qua. Tiềm năng cộng thẳng vào năm tiềm năng như dòng đồ (KSpecialAttribute::AddAllAbility gọi StrengthAdd … ObserveAdd
+        # cùng một trị; Chars.CalcStats cộng ngoài trần tự phân, vẫn kẹp trần tổng); Phá Địch, Vô Cụ là điểm như Văn Sức; sinh lực, nội lực
+        # là điểm (tâm pháp 70 cộng 1.000–2.000 sinh lực, không quy ra phần trăm như tâm pháp nền)
+        put('allPot5', gz('state_add_allability'), 1, 200)
+        for m, k in (('state_add_strength', 'coluc'), ('state_add_energy', 'noinang'), ('state_add_vitality', 'thechat'),
+                     ('state_add_dexterity', 'phanxa'), ('state_add_observe', 'cambien')):
+            put(k, gz(m), 1, 200)
+        put('phaDich', gz('state_destiny_attack_point_add'), 1, 200)
+        put('voCu', gz('state_destiny_armor_point_add'), 1, 200)
+        put('hp', gz('state_life_max_point_add'), 1, 5000)
+        put('mp', gz('state_neili_max_point_add'), 1, 5000)
+        # Xác suất tấn công tối đa (state_max_damage) là điểm Bạo Kích, mỗi điểm 1% bạo kích như dòng đồ (Jx2Attrs.MAGIC, engine SO2GameSvrD)
+        put('crit', g('state_max_damage'), 0.01, 0.2)
+        # Bỏ qua né tránh: như yếu quyết (Game.Jue) quy ra chính xác phần trăm
+        put('accP', g('state_ignore_dodge'), 0.01, 0.3)
+        # Kéo dài tăng sức công, thủ (phần, khóa Kim Xà atkBuffT, defBuffT); tỉ lệ xuất chiêu vào xác suất lên tầng chiêu (tierP, như Khởi Vũ)
+        put('atkBuffT', g('state_attack_buff_time'), 0.01, 0.5)
+        put('defBuffT', g('state_defence_buff_time'), 0.01, 0.5)
+        put('tierP', g('state_cast_technique_rate'), 0.01, 0.3)
+        # Chưa có chỉ số tương ứng nên bỏ: state_life_link (nối máu), state_burst_enhance_rate_spec_1 (tốc thi triển riêng một chiêu, số gói),
+        # *_parmor_per_add_when_life_less_than_per (không có trị Z), state_max_carry_percent_add (sức mang)
     # physicalwound/magicwound_per_add là tốc hồi phục ngoại/nội thương, không phải lực đánh (rà soát 22/12/2026)
     put('atkP', g('state_p_attack_percent_add') or g('state_m_attack_percent_add') or g('state_weapondam_percent_add2'), 0.01, 0.3)
     put('hpP', g('state_life_max_percent_add'), 0.01, 0.4)
@@ -239,8 +263,9 @@ def passive_of(s):
     put('speed', g('state_move_speed_percent_add'), 0.01, 0.3)
     put('crit', g('state_critical_hit_rate'), 0.01, 0.2)
     put('atkP', g('state_weapondam_percent_add'), 0.01, 0.3)
-    put('hpP', g('state_life_max_point_add'), 0.0002, 0.2)
-    put('mpP', g('state_neili_max_point_add'), 0.0002, 0.2)
+    if not book:
+        put('hpP', g('state_life_max_point_add'), 0.0002, 0.2)
+        put('mpP', g('state_neili_max_point_add'), 0.0002, 0.2)
     # Điểm sát thương cộng thẳng vào lực đánh (Cung Pháp Tổng quyết "sát thương cung tiễn tăng 10 điểm", Dương Gia Thương Pháp Tổng
     # Quyết "lực tấn công thương tăng 20 điểm"; 24/12/2026): đúng số JX2, chỉ đọc Z (phần theo thuộc tính ở passive_k)
     # Thiếu Lâm đao pháp ghi 400 tới 1000 điểm, gấp khoảng 20 lần mọi tâm pháp cùng loại (20 tới 83): chưa rõ đơn vị nên bỏ qua
@@ -644,8 +669,18 @@ def tags_of(G):
 
 
 # Chiêu mật tịch (đợt MT3, docs/thiet-ke/jx2-yeu-quyet-mat-tich.md mục 6.2): id chiêu → cấp đeo của cuốn dạy nó. Không học ở sư phụ,
-# có khi mang cuốn có từ 1 thành, cấp chiêu bằng số thành (lõi: SkillDef.Book, Game.SyncBookSkills). Đợt này chỉ sách sư môn sơ cấp
+# có khi mang cuốn có từ 1 thành, cấp chiêu bằng số thành (lõi: SkillDef.Book, Game.SyncBookSkills). Đợt MT3 chỉ sách sư môn sơ cấp;
+# vòng M1 (docs/thiet-ke/mat-tich-day-du.md) thêm trung cấp, Chân Quyển, Bí Điển và chiêu chung route 0
 BOOK_SK = {}
+# Chiêu chung của mật tịch phổ thông cao (Tu La Công … Triêm Y Thập Bát Điệt), Ngũ Hành, Bách Thảo, Tứ Linh: Branch = null, Sect = R0_SECT
+# (không phái nào, để không lọt vào bộ chiêu Tân Thủ hay Skills.BookOf của phái nào); lõi coi Branch null là dùng được ở mọi hệ phái
+ROUTE0_BOOK = set(range(459, 466)) | {495, 496, 967, 968, 969, 970}
+R0_SECT, R0_ELEM, R0_COLOR = 'chung', 'vo', '#e8d9a8'
+# Chiêu chủ động bậc trên mà mô hình chung chỉ ra chiêu tiện ích (không tung được) trong khi chiêu sơ cấp cùng hệ phái đã có bảng chỉnh tay
+# (Phụ Kỳ, Túy Mộng, Phồn Hoa): kế thừa bảng của chiêu sơ cấp, vì chiêu chủ động gần như không đổi qua các bậc (mat-tich-day-du.md mục
+# 3.1, tier_diff); chỗ server khác số giữa hai bậc ghi ở BOOK_INHERIT_ADJ (Hồng Trần Túy Mộng Ngâm duy trì 10 thành 15 giây)
+BOOK_INHERIT = {1300: 1203, 1458: 1203, 30255: 1203, 1305: 1194, 1462: 1194, 30259: 1194, 1308: 1253, 1464: 1253, 30261: 1253}
+BOOK_INHERIT_ADJ = {1305: {'buff_dur': 15}, 1462: {'buff_dur': 15}, 30259: {'buff_dur': 15}}
 
 
 def learn_cs(s, maxlv):
@@ -669,7 +704,7 @@ CAST_K = {'jx12': round(1 / 0.8, 4)}
 
 
 def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False, sub_basic=False):
-    f = ['Id = "%s"' % sid, 'Sect = "%s"' % sect, 'Branch = "%s"' % branch]
+    f = ['Id = "%s"' % sid, 'Sect = "%s"' % sect, 'Branch = %s' % ('null' if branch is None else '"%s"' % branch)]
     if basic:
         # Đòn thường của hệ: theo đòn thường của các phái trong lõi (tầm theo UseRange của đòn thường JX2 theo vũ khí)
         kind = 'bolt' if (s.get('UseRange') or 0) > MELEE else 'strike'
@@ -1291,13 +1326,31 @@ def main(write=True):
             if db_s is not None and server_level_data(db_s, t0): nsv += 1
     print('số theo cấp từ script server: %d bản ghi' % nsv)
     LEARN.update(JL.load())
-    # Chiêu mật tịch của sách sư môn sơ cấp, theo hệ phái (cột 7 của book.txt, catalog/rules/mat_tich.tsv)
-    book_by_route = {}
+    # Chiêu mật tịch theo hệ phái (cột 7 của book.txt, catalog/rules/mat_tich.tsv): sư môn sơ cấp (đợt MT3), trung cấp, Chân Quyển (cả
+    # cao cấp, siêu cấp dùng chung cặp chiêu, cấp đeo 75) và Bí Điển (cấp đeo 90), vòng M1 của docs/thiet-ke/mat-tich-day-du.md. Trong
+    # một hệ phái xếp theo bậc rồi theo thứ tự bảng, để chiêu sơ cấp giữ chỗ cũ trong tệp sinh
+    tiers = ('Sư môn sơ cấp', 'Sư môn trung cấp', 'Chân Quyển', 'Bí Điển')
+    book_by_route, book_r0, rank = {}, [], {}
     for ln in open(os.path.join(os.path.dirname(SRC), 'mat_tich.tsv'), encoding='utf-8').read().split('\n')[1:]:
         c = ln.split('\t')
-        if len(c) < 8 or 'Sư môn sơ cấp' not in c[2] or not c[4].strip(): continue
+        if len(c) < 8: continue
+        if not c[4].strip():
+            # Chiêu chung không thuộc hệ phái nào (route 0): phổ thông cao Tu La … Triêm Y, Ngũ Hành, Bách Thảo, Tứ Linh (mục 3.3).
+            # Phổ thông thấp Trường Quyền … Kim Thiền (450–458) ngoài phạm vi chủ dự án nêu
+            for x in re.findall(r'(\d+):', c[6]):
+                if int(x) in ROUTE0_BOOK and int(x) not in BOOK_SK: BOOK_SK[int(x)] = int(c[7] or 45); book_r0.append(int(x))
+            continue
+        t = next((i for i, k in enumerate(tiers) if k in c[2]), None)
+        if t is None: continue
         for x in re.findall(r'(\d+):', c[6]):
-            if int(x) not in BOOK_SK: BOOK_SK[int(x)] = int(c[7] or 45); book_by_route.setdefault(int(c[4]), []).append(int(x))
+            if int(x) not in BOOK_SK:
+                BOOK_SK[int(x)] = int(c[7] or 45); rank[int(x)] = t; book_by_route.setdefault(int(c[4]), []).append(int(x))
+    for v in book_by_route.values(): v.sort(key=lambda x: rank[x])
+    for k, b in BOOK_INHERIT.items():
+        if k not in OVR and b in OVR:
+            OVR[k] = dict(json.loads(json.dumps(OVR[b])), **BOOK_INHERIT_ADJ.get(k, {}))
+            OVR[k]['why'] = OVR[b].get('why', 'bảng chỉnh tay') + ' (kế thừa chiêu sơ cấp jx%d)' % b
+            if 'flags' in OVR[b]: OVR[k]['flags'] = dict(OVR[b]['flags'])
     sects, branches, skills, ani, icon, stat = [], [], [], {}, {}, []
     aniH, aniF = {}, {}
     aniS = {}   # id chiêu → chuỗi động tác [vào, lặp, ...] (JX2_ANI_SEQ)
@@ -1384,6 +1437,33 @@ def main(write=True):
             line, _ = skill_cs(*args)
             skills.append(with_lv(line, args, s)); kinds['đòn thường thay thế'] = kinds.get('đòn thường thay thế', 0) + 1
         stat.append((r, d['route_name'], sect, bid, n, kinds))
+    # Chiêu chung route 0 (vòng M1): sinh như chiêu mật tịch hệ phái, nhánh null; chiêu con ẩn (nếu có) đi nhánh R0_SECT_dt
+    skills.append('            // ---- Chiêu mật tịch chung, route 0 (%d chiêu: phổ thông cao, Ngũ Hành, Bách Thảo, Tứ Linh) ----' % len(book_r0))
+    n0 = len(skills)
+    for bsid in book_r0:
+        s = ALL.get(bsid)
+        if s is None: continue
+        sid = 'jx%d' % bsid
+        args = (s, sid, R0_SECT, None, R0_ELEM, R0_COLOR, 'ngoai', None)
+        line, kind = skill_cs(*args)
+        skills.append(with_lv(line, args, s)); add_desc(sid, s)
+        a = anis(s)
+        if a: ani[sid] = a
+        q = anis_seq(s)
+        if q: aniS[sid] = q
+        a = anis(s, 'AniBurstSkillOnHorse')
+        if a: aniH[sid] = a
+        ic = (s.get('client') or {}).get('Icon')
+        if ic: icon[sid] = ic
+    subs = {int(x): k for ln in skills[n0:] for k, x in re.findall(r'(Basic|EndSkill|SubSkill|Stream|Aura) = "jx(\d+)"', ln)}
+    for bx in sorted(set(subs) - set(SUB_DONE)):
+        s = ALL.get(bx)
+        if s is None or ('jx%d' % bx) in DESC: continue
+        SUB_DONE.add(bx)
+        args = (s, 'jx%d' % bx, R0_SECT, R0_SECT + '_dt', R0_ELEM, R0_COLOR, 'ngoai', None, False, subs[bx] == 'Basic')
+        line, _ = skill_cs(*args)
+        skills.append(with_lv(line, args, s))
+    print('chiêu mật tịch chung route 0: %d chiêu, %d chiêu con ẩn' % (len(book_r0), len(skills) - n0 - len(book_r0)))
     o = []
     o.append('// TỆP SINH, đừng sửa tay. Sinh bằng: python3 -I Tools/Jx2Gen/gen_skills.py')
     o.append('// Nguồn: catalog/rules/skills/<route>.json trích từ client và server JX2 offline (skills.txt, script Lua theo cấp, bảng chiêu client).')

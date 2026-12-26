@@ -504,6 +504,11 @@ namespace LacKiem.Sim
                 bool nw = Skills.IsNew(sk); double lv = nw ? 1 : kv.Value; var at = nw ? Skills.At(sk, kv.Value) : sk; var ps = at.Passive;
                 foreach (var e in ps)
                 {
+                    // Tâm pháp mật tịch cộng tiềm năng (docs/thiet-ke/mat-tich-day-du.md mục 4): "Tất cả thuộc tính" vào năm tiềm năng JX2, khóa
+                    // tiềm năng riêng vào đúng tiềm năng đó, như dòng đồ (AddAffix): ngoài trần điểm tự phân, vẫn kẹp trần tổng ở T(k)
+                    if (e.Key == "allPot5") { for (int i = 0; i < a.Length; i++) if (JX2_ATTR[i] >= 0) a[i] = (double.IsNaN(a[i]) ? 0 : a[i]) + e.Value * lv; continue; }
+                    if (e.Key == "coluc" || e.Key == "phanxa" || e.Key == "noinang" || e.Key == "thechat" || e.Key == "cambien")
+                    { int ai = Array.IndexOf(Attrs.ATTR_IDS, e.Key); if (ai >= 0) a[ai] = (double.IsNaN(a[ai]) ? 0 : a[ai]) + e.Value * lv; continue; }
                     if (e.Key == "hpRegenP") hpReg += e.Value * lv; else if (e.Key == "dotP") dotP += e.Value * lv; else if (e.Key != "hasteCap" && e.Key != "burstCap") p.Add(e.Key, e.Value * lv);
                 }
                 if (at.PassiveK != null)

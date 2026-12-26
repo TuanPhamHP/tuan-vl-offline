@@ -29,9 +29,9 @@ namespace LacKiem.Tests
             Assert.IsTrue(g.UsesQi); Assert.AreEqual("jx34", Skills.GatherOf("thieulam", "votong").Id);
             // Chiêu làm tay đã bỏ khỏi bảng chiêu, kể cả bộ kiểu cũ của Nga Mi, Đường Môn, Ngũ Độc
             foreach (var id in new[] { "vt_lahanquyen", "vt_thatbao", "dg_tichduong", "dg_thaicuc", "nm1", "dm4", "nd6" }) Assert.IsNull(Skills.SKILL[id], id);
-            // Chiêu con và biến thể Mật Tịch bậc trên không vào bảng chiêu (Bá Vương Tường Phụng Tiễn Vũ Mao, Vô Song...); chiêu mật tịch
-            // sơ cấp có trong bảng (đợt MT3) nhưng là chiêu mật tịch, không nằm trong bộ chiêu sư phụ dạy
-            foreach (var id in new[] { "jx978", "jx1428" }) Assert.IsNull(Skills.SKILL[id], id);
+            // Chiêu mật tịch mọi bậc có trong bảng (sơ cấp đợt MT3; trung cấp, Chân Quyển, Bí Điển vòng M1 của mat-tich-day-du.md) nhưng là
+            // chiêu mật tịch, không nằm trong bộ chiêu sư phụ dạy
+            foreach (var id in new[] { "jx978", "jx1428" }) { Assert.IsTrue(Skills.SKILL[id].Book, id); Assert.IsFalse(g.MySkills.Exists(x => x.Id == id), id); }
             // Mao tiễn (jx556) là chiêu con dựng ẩn của Bá Vương Tường Phụng Tiễn (SkillDef.SubSkill): nhánh ẩn, không học được (vòng 4)
             Assert.IsTrue(Skills.SKILL["jx556"].Branch.EndsWith("_dt", System.StringComparison.Ordinal)); Assert.IsFalse(g.MySkills.Exists(x => x.Id == "jx556"));
             foreach (var id in new[] { "jx402", "jx426", "jx1884", "jx1898" }) { Assert.IsTrue(Skills.SKILL[id].Book, id); Assert.IsFalse(g.MySkills.Exists(x => x.Id == id), id); }
@@ -102,7 +102,7 @@ namespace LacKiem.Tests
             o["hotbar"] = new JObject
             {
                 ["l"] = "vt_lahanquyen", ["r"] = "vt_longho", ["keys"] = new JObject { ["Q"] = new JObject { ["s"] = "vt_vida", ["m"] = "R" }, ["W"] = new JObject { ["s"] = "vt_longho", ["m"] = "L" } },
-                ["sets"] = new JArray { new JArray { "vt_cadiep", "", "vt_longho", "jx1442" } }, ["set"] = 0.0,
+                ["sets"] = new JArray { new JArray { "vt_cadiep", "", "vt_longho", "jx99999" } }, ["set"] = 0.0,
             };
             ((JObject)o["bot"])["skills"] = new JObject { ["vt_daitudi"] = false, ["vt_longho"] = true };
             var c = SaveFile.Parse(o.ToString(Newtonsoft.Json.Formatting.None), NOW);
@@ -118,12 +118,12 @@ namespace LacKiem.Tests
             // Đạo Gia: chiêu dg_* đổi id, ba chiêu không có trong JX2 bỏ; Yếu Quyết trong túi đổi id, của chiêu đã bỏ thì mất
             var d0 = Chars.SimChar("Đạo Gia", BotConfig.DefaultBot()); d0.Sect = "vodang"; d0.Branch = "daogia"; d0.Lvl = 50;
             var d = JObject.Parse(SaveFile.Serialize(d0)); d["v"] = 16.0;
-            d["skills"] = new JObject { ["dg_kiemphap"] = 9.0, ["dg_tichduong"] = 4.0, ["dg_thaihu"] = 6.0, ["dg_thaicuc"] = 30.0, ["jx1442"] = 2.0 };
+            d["skills"] = new JObject { ["dg_kiemphap"] = 9.0, ["dg_tichduong"] = 4.0, ["dg_thaihu"] = 6.0, ["dg_thaicuc"] = 30.0, ["jx99999"] = 2.0 };
             d["mats"] = new JObject { ["yq_dg_tichduong_2"] = 3.0, ["yq_dg_nguhanh_1"] = 2.0, ["tui_yq_daogia_0"] = 4.0 };
             var dc = SaveFile.Parse(d.ToString(Newtonsoft.Json.Formatting.None), NOW);
             Assert.IsNotNull(dc);
             Assert.IsTrue(dc.Skills["jx126"] == 8 && dc.Skills["jx136"] == 4 && dc.Skills["jx146"] == 20 && dc.Skills["jxb14"] == 1);
-            Assert.IsFalse(dc.Skills.Has("dg_thaihu") || dc.Skills.Has("jx1442"), "chiêu không có trong JX2, biến thể Mật Tịch phải bỏ");
+            Assert.IsFalse(dc.Skills.Has("dg_thaihu") || dc.Skills.Has("jx99999"), "chiêu không có trong bảng chiêu phải bỏ");
             Assert.AreEqual(3, dc.Mats["yq_jx136_2"]); Assert.IsFalse(dc.Mats.Has("yq_dg_tichduong_2") || dc.Mats.Has("yq_dg_nguhanh_1")); Assert.AreEqual(4, dc.Mats["tui_yq_daogia_0"]);
             Assert.IsTrue(Pouches.TryYq("yq_jx136_2", out var ys, out int yq) && ys.Id == "jx136" && yq == 2, "Yếu Quyết đổi id phải dùng được");
             // Đường Môn còn bộ kiểu cũ: bỏ, trả điểm võ công (trừ tầng 1 đòn thường), chọn nhánh miễn phí khi vào game
