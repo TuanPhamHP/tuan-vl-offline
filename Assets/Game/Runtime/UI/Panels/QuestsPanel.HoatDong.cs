@@ -470,8 +470,8 @@ namespace LacKiem.Runtime.UI
             string side = string.IsNullOrEmpty(c.Side) ? Points.SIDE_TONG : c.Side;
             foreach (var a in ChienTruong.AWARD)
             {
-                // Món đổi ra là đồ trắng phẩm Thường như Game.BuyWare (Items.FromTpl), nên ô viền màu phẩm Thường
-                shop.Gifts.Add(GearGift(g, CtTpl(g, a, side), 0, "Đổi bằng điểm tích lũy"));
+                // Ô viền màu của bộ như món đổi ra ở Game.BuyWare (Items.FromTpl, TrangBiBo.SetQ)
+                var t = CtTpl(g, a, side); shop.Gifts.Add(GearGift(g, t, TrangBiBo.SetQ(t), "Đổi bằng điểm tích lũy"));
             }
             r.Add(shop);
             return r;

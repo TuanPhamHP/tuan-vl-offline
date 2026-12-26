@@ -20,6 +20,14 @@ namespace LacKiem.Data
         public static double VangOf(ItemTpl t) => t?.Line != "sm" ? 0 : t.LTier == 4 ? (t.Slot == "weapon" ? 30 : 20) : t.LTier == 5 ? (t.Slot == "weapon" ? 40 : 30) : 0;
         /// <summary>Vàng JX2 quy sang Đồng như cửa hàng NPC (vàng × 10.000 đồng JX2, đồng JX2 × HanhCuoc.JX)</summary>
         public static double Money(double vang) => vang * 10000 * HanhCuoc.JX;
+        /// <summary>
+        /// Phẩm chất (màu) của món theo bộ, chủ dự án chốt 26/12/2026: sư môn bộ 1, 2 xanh dương (Hiếm), bộ 3 tím (Cực phẩm), bộ 4, 5 vàng
+        /// (Thần binh); chiến trường nhánh Đô Thống tím, các nhánh khác vàng. Món không theo bộ trả 0. Items.FromTpl gán khi sinh món,
+        /// Game.ToJx2Base sửa món cũ trong save (trước đây mọi món theo bộ ra phẩm Thường, màu xám)
+        /// </summary>
+        public static int SetQ(ItemTpl t) => t?.Line == "sm" ? (t.LTier <= 2 ? 2 : t.LTier == 3 ? 3 : 4) : t?.Line == "ct" ? (t.LBranch == "ĐôThống" ? 3 : 4) : 0;
+        /// <summary>Món thuộc dòng Sư môn hay Chiến trường (auto không bán, không phân giải)</summary>
+        public static bool IsSet(LacKiem.Core.Item it) => it?.T != null && Jx2Items.Get(it.T)?.Line != null;
 
         /* ---------- Cổ Linh Thạch (vòng 5) ---------- */
         /// <summary>

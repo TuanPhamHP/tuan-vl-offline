@@ -52,6 +52,30 @@ namespace LacKiem.Tests
             c.Lvl = Skills.SECT_JOIN_LVL; Assert.IsTrue(g.JoinSect("vodang", "daogia"));
             Assert.AreEqual("sm", Jx2Items.Get(c.Equip["helm"]?.T)?.Line); Assert.AreEqual("sm", Jx2Items.Get(c.Equip["weapon"]?.T)?.Line);
             Assert.IsTrue(c.Bag.Exists(x => Jx2Items.Get(x.T)?.Line == "sm" && x.Slot == "armor"), "áo bộ 1 vào hành trang");
+            Assert.AreEqual(2, c.Equip["helm"].Q, 1e-9, "nón bộ 1 màu xanh dương");
+        }
+
+        [Test]
+        public void MauTheoBo()
+        {
+            // Chủ dự án 26/12/2026: sư môn bộ 1, 2 xanh dương (2), bộ 3 tím (3), bộ 4, 5 vàng (4); chiến trường Đô Thống tím, nhánh khác vàng
+            double[] sm = { 0, 2, 2, 3, 4, 4 }; int n = 0;
+            foreach (var t in Jx2Items.ALL)
+            {
+                if (t.Line == "sm") { Assert.AreEqual(sm[(int)t.LTier], TrangBiBo.SetQ(t), 1e-9, t.Id); n++; }
+                else if (t.Line == "ct") { Assert.AreEqual(t.LBranch == "ĐôThống" ? 3 : 4, TrangBiBo.SetQ(t), 1e-9, t.Id); n++; }
+                else Assert.AreEqual(0, TrangBiBo.SetQ(t), 1e-9, t.Id);
+            }
+            Assert.Greater(n, 3000);
+            // Món sinh ra mang màu của bộ, nhưng chỉ số, độ bền, dòng vẫn như món phẩm Thường (không thêm dòng ngẫu nhiên theo phẩm chất)
+            var ct = Items.FromTpl(Jx2Items.ALL.First(t => t.Line == "ct" && t.LBranch == "Soái"), 1, "vodang");
+            Assert.AreEqual(4, ct.Q, 1e-9); Assert.AreEqual(Items.DUR_MAX(0), ct.DurMax, 1e-9); Assert.AreEqual(0, ct.Affix.Count);
+            Assert.AreEqual(3, Items.FromTpl(Jx2Items.Get("100_2231"), 2, "vodang").Q, 1e-9, "Tống Đô Thống chiến bào màu tím");
+            // Đồ theo bộ trong save cũ (phẩm Thường) đổi sang màu của bộ lúc dựng Game; auto không bán, không phân giải
+            var c = Chars.SimChar("Thử", BotConfig.DefaultBot());
+            var old = Items.FromTpl(Jx2Items.Get("100_1401"), c.NextId++, c.Sect); old.Q = 0; c.Bag.Add(old);
+            new Game(c, 7); Assert.AreEqual(2, old.Q, 1e-9);
+            Assert.IsTrue(TrangBiBo.IsSet(old)); Assert.IsFalse(TrangBiBo.IsSet(new Item { T = Jx2Items.Candidates("armor", 10, null, "nam", "daogia").First().Id }));
         }
 
         [Test]

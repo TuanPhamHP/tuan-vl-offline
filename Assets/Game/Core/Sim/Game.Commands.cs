@@ -75,6 +75,8 @@ namespace LacKiem.Sim
                 if (it?.T == null) return; var t = Jx2Items.Get(it.T); if (t == null) return;
                 if (!Items.HasJx2Base(it)) Items.RollJx2Base(it, t);
                 it.Atk = 0; it.Def = 0; it.Hp = 0;
+                // Món theo bộ sinh trước 26/12/2026 ra phẩm Thường: đổi sang màu của bộ
+                if (t.Line != null) it.Q = TrangBiBo.SetQ(t);
             }
             foreach (var it in c.Bag) Fix(it);
             foreach (var k in c.Equip.Keys()) Fix(c.Equip[k]);

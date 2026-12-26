@@ -99,7 +99,7 @@ namespace LacKiem.Runtime.UI
             foreach (var w in wares)
             {
                 var t = Jx2Items.Get(w.T); string tid = t.Id;
-                s.WareCell(grid, ItemArt.Of(new Item { T = t.Id }, true), 0, t.Name, Lines(g, c, t, w), sel == tid, () => Pick(() =>
+                s.WareCell(grid, ItemArt.Of(new Item { T = t.Id }, true), TrangBiBo.SetQ(t), t.Name, Lines(g, c, t, w), sel == tid, () => Pick(() =>
                 {
                     sel = tid;
                     // Chọn món chưa mặc được (cấp, giới tính, hệ phái): lời rao "chưa vừa"

@@ -144,6 +144,8 @@ namespace LacKiem.Sim
         {
             var it = MakeItem(new Rng(id + 7919), id, sect, t.Lvl, 0, t.Slot, null, t.WType ?? (t.Slot == "weapon" ? "sword" : null));
             Fit(it, t, true);
+            // Món theo bộ mang màu của bộ (TrangBiBo.SetQ); gán sau khi gieo nên chỉ số, độ bền, dòng thuộc tính vẫn như món phẩm Thường
+            if (t.Line != null) it.Q = TrangBiBo.SetQ(t);
             return it;
         }
         static bool Tr(double v) => v != 0 && !double.IsNaN(v);
