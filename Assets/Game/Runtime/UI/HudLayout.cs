@@ -49,11 +49,32 @@ namespace LacKiem.Runtime
             ("quests", "Thế Giới", "quests", true), ("char", "Nhân Vật", "char", true), ("skills", "Võ Công", "skills", true), ("settings", "Cài Đặt", "settings", true),
         };
         const int TOP_N = 7;
-        VisualElement colBox, colFold, mmFrame, cloudL, cloudR, logLine, logHead, autoGlow, questHead;
+        VisualElement colBox, colFold, mmFrame, mmCol, cloudL, cloudR, logLine, logHead, autoGlow, questHead, tgtFace;
         readonly VisualElement[] mmCorner = new VisualElement[4];
         HudIcon colFoldArt, lockArt; Label logLineTxt, lockName;
-        bool colOpen = true, colInit;
-        int buffRowsN; float tgtPad, questBottom, mmSH = 150;
+        bool colOpen = true;
+        int buffRowsN; float questBottom, mmSH = 150;
+
+        /// <summary>
+        /// Nút ☰ mở, thu hàng icon (to-doi.md mục 3, chủ dự án chốt 26/12/2026). menuTall: màn dọc, hàng 2 bên trái, mở ra lưới 11 icon 6 cột
+        /// (menuGrid) nổi thẳng trên khung chơi, mặc định thu. menuLand: màn ngang và máy tính, sát trái minimap, thu hàng 7 icon, mặc định mở và
+        /// nhớ lựa chọn (PlayerPrefs, không vào save). Chấm đỏ khi một icon đang ẩn có chấm
+        /// </summary>
+        VisualElement menuTall, menuLand, menuGrid, menuTallDot, menuLandDot; HudIcon menuTallArt, menuLandArt;
+        bool menuOpenTall, menuOpenLand = true;
+        const string PREF_ICONS = "lk_hud_icons";
+        /// <summary>Bố cục đang theo màn dọc (Layout đặt); laidOnce false là chưa xếp lần nào</summary>
+        bool laidTall, laidOnce;
+        /// <summary>Màn dọc: mép trên bảng theo dõi (hàng 3) và mép dưới của hàng 2 cùng cột tiền (lưới icon nằm dưới mốc này)</summary>
+        float questTopTall, gridTopTall;
+        /// <summary>Icon chat của màn dọc (to-doi.md mục 3b): tranh tro_chuyen trên đế, số tin Mật chưa đọc</summary>
+        VisualElement chatIco, chatBadge; Label chatBadgeN; int chatShownN = -1;
+        /// <summary>Số tin Mật nhận được chưa xem (chỉ ở giao diện, không vào save); mở tab Mật của bảng Trò Chuyện là về 0</summary>
+        public int MatUnread { get; private set; }
+        /// <summary>Đã xem tab Mật: xóa số chưa đọc</summary>
+        public void MatSeen() { MatUnread = 0; }
+        /// <summary>Số đo theo điểm CSS (to-doi.md mục 3) ra đơn vị panel</summary>
+        float P(float css) => css * ptK;
 
         /// <summary>Nút chiêu: ô chuột trái (nút to ở góc), ô chuột phải (nút nhỏ phía trong), hoặc chiêu trên cung (Slot null)</summary>
         sealed class SkillBtn
@@ -75,7 +96,11 @@ namespace LacKiem.Runtime
         string toneSect, meKey, tgtKey, mmMap, botStatus;
         double lastLvl = -1, lastMoney = -1, lastHpN = -1, lastMpN = -1, lastTgt = -1;
         int mmObjs = -1, mmX = int.MinValue, mmY = int.MinValue, questTab, logTab;
-        bool questOpen = true, lastBot, lastBotSet;
+        bool lastBot, lastBotSet;
+        /// <summary>Bảng theo dõi đang mở đủ tab hay thu còn một dòng: màn dọc mặc định thu, màn ngang mặc định mở, nhớ riêng từng hướng</summary>
+        bool questOpenTall, questOpenLand = true;
+        bool questOpen { get => laidTall ? questOpenTall : questOpenLand; set { if (laidTall) questOpenTall = value; else questOpenLand = value; } }
+        VisualElement questLine; Label questLineTxt;
         /// <summary>Số dòng khung chat đang hiện (1: dòng mới nhất có nhãn kênh; 6; 10), đổi bằng nút kéo giãn; dòng đang cuộn lên khỏi đáy</summary>
         int logRows = 6, logScroll;
         bool logOpen => logRows > 1;
@@ -121,15 +146,16 @@ namespace LacKiem.Runtime
             // Góc trên trái: khung người chơi (HudTop.cs)
             meBox = El(); Abs(meBox, 0, 0); BuildTop(); hud.Add(meBox);
 
-            // Giữa trên: mục tiêu (chân dung nhỏ, tên, cấp, phần trăm máu)
-            tgtBox = El(); Abs(tgtBox, null, M); tgtBox.style.left = Length.Percent(50); tgtBox.style.translate = new Translate(Length.Percent(-50), 0);
+            // Khung mục tiêu gọn một hàng (to-doi.md mục 3): chân dung nhỏ, tên và cấp, thanh máu có phần trăm. Màn dọc nằm cạnh nút ☰ ở
+            // hàng 2; màn ngang, máy tính nằm giữa nút PK và icon đầu hàng. Cỡ, chỗ đặt ở Layout
+            tgtBox = El(); Abs(tgtBox, null, M);
             tgtBox.style.flexDirection = FlexDirection.Row; tgtBox.style.alignItems = Align.Center;
-            tgtBox.style.backgroundColor = T(Theme.BG0, 0.72f); Round(tgtBox, 4); tgtBox.style.paddingLeft = tgtBox.style.paddingRight = 8; tgtBox.style.paddingTop = tgtBox.style.paddingBottom = 5;
-            var face = El(); Size(face, 40, 40); Round(face, 20); face.style.backgroundColor = T(Theme.BG2, 0.95f); Ring(face, T("#c8443a", 0.8f), 1.5f);
+            tgtBox.style.backgroundColor = T(Theme.BG0, 0.72f); Round(tgtBox, 4);
+            var face = tgtFace = El(); face.style.flexShrink = 0; face.style.backgroundColor = T(Theme.BG2, 0.95f); Ring(face, T("#c8443a", 0.8f), 1.5f);
             tgtArt = new HudIcon("mob"); Fill(tgtArt, 16); face.Add(tgtArt); tgtBox.Add(face);
-            var tc = El(); tc.style.marginLeft = 8;
-            tgtName = Lbl("", 14, "#ffcfb8", true); tgtName.style.whiteSpace = WhiteSpace.NoWrap;
-            tgtBar = MkBar("#c8443a", 200, 12); tgtBar.Pct = true;
+            var tc = El(); tc.style.flexGrow = 1; tc.style.flexShrink = 1; tc.style.minWidth = 0;
+            tgtName = Lbl("", 14, "#ffcfb8", true); tgtName.style.whiteSpace = WhiteSpace.NoWrap; tgtName.style.overflow = Overflow.Hidden; tgtName.style.textOverflow = TextOverflow.Ellipsis;
+            tgtBar = MkBar("#c8443a", 200, 12); tgtBar.Pct = true; tgtBar.El.style.width = Length.Percent(100);
             tc.Add(tgtName); tc.Add(tgtBar.El); tgtBox.Add(tc);
             tgtBox.style.display = DisplayStyle.None; hud.Add(tgtBox);
 
@@ -137,7 +163,16 @@ namespace LacKiem.Runtime
             trBox = El(); Abs(trBox, null, 0, 0); trBox.style.flexDirection = FlexDirection.Row; trBox.style.alignItems = Align.FlexStart;
             iconGrid = El(); iconGrid.style.flexDirection = FlexDirection.Row; iconGrid.style.flexWrap = Wrap.Wrap; iconGrid.style.justifyContent = Justify.FlexEnd;
             trBox.Add(iconGrid);
-            var mmCol = El(); mmCol.style.alignItems = Align.FlexEnd;
+            // Nút ☰ sát trái minimap (màn ngang, máy tính): thu, mở hàng 7 icon, nhớ lựa chọn
+            try { menuOpenLand = PlayerPrefs.GetInt(PREF_ICONS, 1) != 0; } catch (Exception) { menuOpenLand = true; }
+            menuLand = MenuToggle(out menuLandArt, out menuLandDot, () =>
+            {
+                menuOpenLand = !menuOpenLand;
+                try { PlayerPrefs.SetInt(PREF_ICONS, menuOpenLand ? 1 : 0); PlayerPrefs.Save(); } catch (Exception) { }
+                MenuShow(); Layout();
+            });
+            trBox.Add(menuLand);
+            mmCol = El(); mmCol.style.alignItems = Align.FlexEnd;
             mmFrame = El();
             mmBox = El(true); mmBox.style.position = Position.Absolute; mmBox.style.overflow = Overflow.Hidden; mmBox.style.backgroundColor = C("#1b1410"); Ring(mmBox, C("#c99a3e"), 2);
             mmBox.AddManipulator(new Clickable(() => Panels?.Toggle("map")));
@@ -164,16 +199,17 @@ namespace LacKiem.Runtime
             colFold.AddManipulator(new Clickable(() => { colOpen = !colOpen; ColShow(); }));
             colBox.Add(colFold); hud.Add(colBox);
 
-            // Bảng theo dõi nhiệm vụ đứng bên phải cột: đầu bảng là hai tab chữ Nhiệm vụ, Truy nã và mũi tên gập; vạch vàng bên trái
+            // Bảng theo dõi đứng bên phải cột (màn dọc: hàng 3, dưới nút ☰): đầu bảng là ba tab chữ Nhiệm vụ, Truy nã, Tổ đội {n} và mũi tên
+            // gập; vạch vàng bên trái. Gập thì còn một dòng việc đầu kèm tiến độ và dải đội (to-doi.md mục 2, 3)
             questBox = El(); questBox.style.position = Position.Absolute; questBox.style.overflow = Overflow.Hidden;
             questBox.style.backgroundColor = C("#140c08", 0.66f); questBox.style.borderLeftWidth = 3; questBox.style.borderLeftColor = C("#e3b65a");
             questBox.style.paddingLeft = 10; questBox.style.paddingRight = 8; questBox.style.paddingTop = 4; questBox.style.paddingBottom = 6;
             questHead = El(); questHead.style.flexDirection = FlexDirection.Row; questHead.style.alignItems = Align.Center;
-            string[] qt = { "Nhiệm vụ", "Truy nã" };
+            string[] qt = { "Nhiệm vụ", "Truy nã", "Tổ đội" };
             for (int i = 0; i < qt.Length; i++)
             {
-                int k = i; var b = El(true); b.style.paddingRight = 10; b.style.paddingTop = b.style.paddingBottom = 3; b.style.marginRight = 6;
-                b.Add(Lbl(qt[i], 12, "#ffd75a", true));
+                int k = i; var b = El(true); b.style.paddingTop = b.style.paddingBottom = 3; b.style.flexShrink = 0;
+                var ql = Lbl(qt[i], 12, "#ffd75a", true); ql.style.whiteSpace = WhiteSpace.NoWrap; b.Add(ql);
                 b.AddManipulator(new Clickable(() => { questTab = k; questOpen = true; QuestShow(); }));
                 questHead.Add(b); questTabs.Add(b);
             }
@@ -181,6 +217,14 @@ namespace LacKiem.Runtime
             questFold = El(true); questFoldArt = new HudIcon("up"); Fill(questFoldArt, 14); questFoldArt.Paint(C("#ffd75a"), C("#ffd75a")); questFold.Add(questFoldArt);
             questFold.AddManipulator(new Clickable(() => { questOpen = !questOpen; QuestShow(); }));
             questHead.Add(questFold); questBox.Add(questHead);
+            // Dòng thu gọn: tên việc đầu và tiến độ, mũi tên mở; bấm là mở đủ ba tab ở tab Nhiệm vụ
+            questLine = El(true); questLine.style.flexDirection = FlexDirection.Row; questLine.style.alignItems = Align.Center;
+            questLineTxt = Lbl("", 15, "#ffd75a", true); questLineTxt.style.flexGrow = 1; questLineTxt.style.flexShrink = 1; questLineTxt.style.minWidth = 0;
+            questLineTxt.style.whiteSpace = WhiteSpace.NoWrap; questLineTxt.style.overflow = Overflow.Hidden; questLineTxt.style.textOverflow = TextOverflow.Ellipsis;
+            questLine.Add(questLineTxt);
+            var qla = new HudIcon("down"); qla.style.flexShrink = 0; qla.Paint(C("#ffd75a"), C("#ffd75a")); questLine.Add(qla);
+            questLine.AddManipulator(new Clickable(() => { questTab = 0; questOpen = true; QuestShow(); }));
+            questBox.Add(questLine);
             questBody = El(); questBody.style.overflow = Overflow.Hidden;
             track = El(); questBody.Add(track);
             bountyTxt = Ui.UseBold(Lbl("", 14, "#fff3d6")); questBody.Add(bountyTxt);
@@ -188,8 +232,15 @@ namespace LacKiem.Runtime
             bountyDay = Lbl("", 12, "#b8a98a"); bountyDay.style.flexGrow = 1; bountyDay.style.whiteSpace = WhiteSpace.NoWrap; bountyRow.Add(bountyDay);
             bountyBtn = UiArt.Gold("Bắt đầu", () => app?.ToggleHunt(), 24, 12); bountyRow.Add(bountyBtn);
             questBody.Add(bountyRow);
-            questBox.Add(questBody); hud.Add(questBox);
+            BuildParty();
+            questBox.Add(questBody); questBox.Add(partyStrip); hud.Add(questBox);
             QuestShow();
+
+            // Nút ☰ của màn dọc (hàng 2, trái) và lưới icon nó mở ra: không nền, không viền, khoảng trống giữa icon vẫn nhận chạm của khung chơi
+            menuTall = MenuToggle(out menuTallArt, out menuTallDot, () => { menuOpenTall = !menuOpenTall; MenuShow(); });
+            menuTall.style.position = Position.Absolute; hud.Add(menuTall);
+            menuGrid = El(); menuGrid.style.position = Position.Absolute; menuGrid.style.flexDirection = FlexDirection.Row; menuGrid.style.flexWrap = Wrap.Wrap;
+            menuGrid.style.display = DisplayStyle.None; hud.Add(menuGrid);
 
             // Khung chat dựng theo cửa sổ chat JX2 (ui/181bce67, thanh nhập update_c/0c294e41; chủ dự án 23/12/2026: "HUD chat UX quá kém, học
             // layout bên source offline"): máy tính ở dưới trái, cảm ứng ở giữa đáy (chừa joystick). Tin nhắn nền gần trong suốt, chữ viền đen,
@@ -327,26 +378,96 @@ namespace LacKiem.Runtime
                 it.Name.style.unityTextOutlineColor = C("#2a1608"); it.Name.style.unityTextOutlineWidth = 0.22f;
                 it.Btn.Add(it.Name);
                 var k = Panels?.KeyOf(id); if (k != null) it.Key = KeyChip(k, it.Btn, null, -2, 0);
-                var pid = id; it.Btn.AddManipulator(new Clickable(() => { if (pid == "theluc") SonMon?.Toggle(); else Panels?.Toggle(pid); }));
-                if (side) colBox.Insert(colBox.IndexOf(colFold), it.Btn); else iconGrid.Add(it.Btn);
+                // Màn dọc: chọn một icon là thu lưới icon lại
+                var pid = id; it.Btn.AddManipulator(new Clickable(() => { if (laidTall && menuOpenTall) { menuOpenTall = false; MenuShow(); } if (pid == "theluc") SonMon?.Toggle(); else Panels?.Toggle(pid); }));
                 menuItems.Add(it);
             }
+            MenuPlace(laidTall);
             toneSect = null; Layout(); ColShow();
         }
 
-        /// <summary>Gập, mở cột menu: gập thì chỉ còn mũi tên</summary>
+        /// <summary>Nút ☰ trên nền tối viền vàng, chấm đỏ ở góc trên phải; bấm gọi fn</summary>
+        VisualElement MenuToggle(out HudIcon art, out VisualElement dot, Action fn)
+        {
+            var b = El(true); b.style.backgroundColor = C("#1c120c", 0.86f); Ring(b, C("#c99a3e"), 1.5f); Round(b, 5);
+            art = new HudIcon("menu"); Fill(art, 14); art.Paint(C("#ffd75a"), C("#ffd75a")); b.Add(art);
+            dot = El(); dot.style.position = Position.Absolute; dot.style.backgroundColor = C("#e0201a"); Ring(dot, C("#fff0d0"), 1.5f);
+            dot.style.display = DisplayStyle.None; b.Add(dot);
+            b.AddManipulator(new Clickable(fn));
+            return b;
+        }
+
+        /// <summary>
+        /// Đặt nút menu vào chỗ theo hướng màn: màn dọc cả 11 nút vào lưới của nút ☰ (bốn nút cột trái trước, như to-doi.md mục 3); màn ngang,
+        /// máy tính thì bốn nút về cột trái, bảy nút về hàng trên
+        /// </summary>
+        void MenuPlace(bool tall)
+        {
+            if (menuGrid == null) return;
+            foreach (var it in menuItems) it.Btn.RemoveFromHierarchy();
+            if (tall)
+            {
+                foreach (var it in menuItems) if (it.Side) menuGrid.Add(it.Btn);
+                foreach (var it in menuItems) if (!it.Side) menuGrid.Add(it.Btn);
+            }
+            else foreach (var it in menuItems) if (it.Side) colBox.Insert(colBox.IndexOf(colFold), it.Btn); else iconGrid.Add(it.Btn);
+            ColShow(); MenuShow();
+        }
+
+        /// <summary>Hiện, ẩn lưới icon (màn dọc) hay hàng icon (màn ngang) theo nút ☰; màn dọc lúc lưới mở thì bảng theo dõi tạm ẩn</summary>
+        void MenuShow()
+        {
+            if (menuGrid == null) return;
+            bool tall = laidTall;
+            menuGrid.style.display = tall && menuOpenTall ? DisplayStyle.Flex : DisplayStyle.None;
+            iconGrid.style.display = !tall && menuOpenLand ? DisplayStyle.Flex : DisplayStyle.None;
+            menuTall.style.display = tall ? DisplayStyle.Flex : DisplayStyle.None;
+            menuLand.style.display = tall ? DisplayStyle.None : DisplayStyle.Flex;
+            menuTallArt.Kind = menuOpenTall ? "close" : "menu"; menuLandArt.Kind = menuOpenLand ? "close" : "menu";
+            questBox.style.display = tall && menuOpenTall ? DisplayStyle.None : DisplayStyle.Flex;
+            MenuDots();
+        }
+
+        /// <summary>Chấm đỏ trên nút ☰: có icon đang ẩn mà có chấm (màn ngang chỉ tính bảy icon hàng trên)</summary>
+        void MenuDots()
+        {
+            if (menuTallDot == null) return;
+            bool any = false, top = false;
+            foreach (var it in menuItems) if (it.Red) { any = true; if (!it.Side) top = true; }
+            menuTallDot.style.display = !menuOpenTall && any ? DisplayStyle.Flex : DisplayStyle.None;
+            menuLandDot.style.display = !menuOpenLand && top ? DisplayStyle.Flex : DisplayStyle.None;
+        }
+
+        /// <summary>Màn dọc: lưới icon đang mở mà chạm xuống chỗ khác ngoài lưới và nút ☰ (khung chơi, phần HUD khác) thì thu lưới lại</summary>
+        void MenuOutside()
+        {
+            if (!laidTall || !menuOpenTall || root?.panel == null) return;
+            Vector2? at = null;
+            var ts = UnityEngine.InputSystem.Touchscreen.current;
+            if (ts != null && ts.primaryTouch.press.wasPressedThisFrame) at = ts.primaryTouch.position.ReadValue();
+            var ms = UnityEngine.InputSystem.Mouse.current;
+            if (at == null && ms != null && ms.leftButton.wasPressedThisFrame) at = ms.position.ReadValue();
+            if (at == null) return;
+            var s = at.Value; var p = RuntimePanelUtils.ScreenToPanel(root.panel, new Vector2(s.x, Screen.height - s.y));
+            var e = root.panel.Pick(p);
+            if (e != null && (menuTall.Contains(e) || menuGrid.Contains(e))) return;
+            menuOpenTall = false; MenuShow();
+        }
+
+        /// <summary>Gập, mở cột menu: gập thì chỉ còn mũi tên (màn dọc các nút nằm trong lưới của nút ☰, luôn hiện)</summary>
         void ColShow()
         {
             if (colBox == null) return;
-            foreach (var it in menuItems) if (it.Side) it.Btn.style.display = colOpen ? DisplayStyle.Flex : DisplayStyle.None;
+            foreach (var it in menuItems) if (it.Side) it.Btn.style.display = colOpen || laidTall ? DisplayStyle.Flex : DisplayStyle.None;
             colFoldArt.Kind = colOpen ? "down" : "up";
         }
 
-        /// <summary>Chỗ bảng nhiệm vụ: bên phải cột, dưới thẻ phái và các hàng icon trạng thái đang hiện</summary>
+        /// <summary>Chỗ bảng nhiệm vụ: màn dọc ở hàng 3; màn ngang, máy tính bên phải cột, dưới khung người chơi và các hàng icon trạng thái đang hiện</summary>
         void PlaceQuest()
         {
             if (questBox == null) return;
-            float bh = buffS + Mathf.Round(10 * FONT_K) + 8, top = TopBottom + 2 * hk + tgtPad + buffRowsN * bh + (buffRowsN > 0 ? 2 : 6);
+            float bh = buffS + Mathf.Round(10 * FONT_K) + 8;
+            float top = laidTall ? questTopTall : TopBottom + 2 * hk + buffRowsN * bh + (buffRowsN > 0 ? 2 : 6);
             questBox.style.top = top; questBox.style.maxHeight = Mathf.Max(110, questBottom - top);
         }
 
@@ -480,55 +601,73 @@ namespace LacKiem.Runtime
             float u = t ? Mathf.Max(64, touchSize) : 72;
             float W = rootSize.x > 1 ? rootSize.x - hud.style.left.value.value - hud.style.right.value.value : 1600;
             float H = rootSize.y > 1 ? rootSize.y - hud.style.top.value.value - hud.style.bottom.value.value : 900;
-            // Màn dọc (điện thoại cầm đứng): hàng icon xuống dưới minimap thành lưới 4 + 3, cột trái gập mặc định, cụm chiêu thu 85%,
-            // khung mục tiêu xuống dưới khung người chơi, ô nhanh và nhật ký lên trên joystick
+            // Màn dọc (điện thoại cầm đứng, to-doi.md mục 3): phần trên chỉ còn hàng khung người chơi, minimap; hàng nút ☰, khung mục tiêu,
+            // tiền; bảng theo dõi thu gọn. Mọi icon menu nằm trong lưới của nút ☰, cụm chiêu thu 85%
             bool tall = t && H > W * 1.15f;
             // Hệ số từ mockup (tờ 1920 × 886) sang đơn vị HUD cho các phần trang trí; nút chiêu thì theo cỡ chạm tối thiểu u
             hk = tall ? Mathf.Clamp(W / 900f, 0.6f, 1.05f) : Mathf.Clamp(Mathf.Min(W / 1920f, H / 886f), 0.6f, 1.2f);
             float k = hk;
-            if (tall && !colInit) { colInit = true; colOpen = false; ColShow(); }
+            if (tall != laidTall || !laidOnce) { laidTall = tall; laidOnce = true; MenuPlace(tall); QuestShow(); }
+            float edge = P(6), gp = P(4);
 
-            // Trên trái: khung người chơi
-            float under = TopLayout(t);
+            // Trên trái: khung người chơi; màn dọc thì hàng icon trạng thái nối bên phải khung (TopLayout)
+            TopLayout(t);
 
-            // Trên phải: hàng icon trên đế chung, minimap
+            // Trên phải: hàng icon trên đế chung, nút ☰, minimap; màn dọc chỉ còn minimap 90 × 78 và tiền bên dưới
             float bw = 104 * k, nameH = Mathf.Round(Fs(20) * 1.3f), bh = 80 * k + nameH;
-            // Màn dọc: lưới 4 + 3 (hud.md mục 4, agent thiết kế 24/12/2026); màn quá hẹp, bảng nhiệm vụ còn dưới 220 thì về 3 cột
-            int cols = tall ? (W - 132 * k - 4 * (bw + 6 * k) - 24 >= 220 ? 4 : 3) : TOP_N;
-            iconGrid.style.width = cols * (bw + 6 * k) + 1; iconGrid.style.marginTop = (tall ? 4 : 10) * k; iconGrid.style.marginRight = (tall ? 14 : 4) * k;
-            trBox.style.flexDirection = tall ? FlexDirection.ColumnReverse : FlexDirection.Row;
+            iconGrid.style.width = TOP_N * (bw + 6 * k) + 1; iconGrid.style.marginTop = 10 * k; iconGrid.style.marginRight = 4 * k;
+            trBox.style.flexDirection = tall ? FlexDirection.Column : FlexDirection.Row;
             trBox.style.alignItems = tall ? Align.FlexEnd : Align.FlexStart;
-            float mw = 216 * k, mh = 190 * k;
-            if (Mathf.Abs(mw - mmS) > 0.5f) { mmS = mw; mmSH = mh; mmMap = null; }
-            Size(mmFrame, 236 * k, 210 * k); mmFrame.style.marginTop = 14 * k; mmFrame.style.marginRight = 20 * k;
-            mmBox.style.left = 10 * k; mmBox.style.top = 10 * k; Size(mmBox, mw, mh);
-            float cs = 70 * k, co = -4 * k;
+            float mfw = tall ? P(90) : 236 * k, mfh = tall ? P(78) : 210 * k, ix = mfw * 10f / 236f, iy = mfh * 10f / 210f;
+            float mw = mfw - 2 * ix, mh = mfh - 2 * iy;
+            if (Mathf.Abs(mw - mmS) > 0.5f || Mathf.Abs(mh - mmSH) > 0.5f) { mmS = mw; mmSH = mh; mmMap = null; }
+            float mmTop = tall ? gp : 14 * k, mmRight = tall ? edge : 20 * k;
+            Size(mmFrame, mfw, mfh); mmFrame.style.marginTop = mmTop; mmFrame.style.marginRight = mmRight;
+            mmBox.style.left = ix; mmBox.style.top = iy; Size(mmBox, mw, mh);
+            float cs = mfw * 70f / 236f, co = -mfw * 4f / 236f;
             for (int i = 0; i < 4; i++)
             {
                 var cn = mmCorner[i]; Size(cn, cs, cs * 441f / 438f);
                 cn.style.left = i == 0 || i == 2 ? co : StyleKeyword.Auto; cn.style.right = i == 1 || i == 3 ? co : StyleKeyword.Auto;
                 cn.style.top = i < 2 ? co : StyleKeyword.Auto; cn.style.bottom = i >= 2 ? co : StyleKeyword.Auto;
             }
-            mmName.style.fontSize = Fs(20); mmXY.style.fontSize = Fs(15);
-            coin.style.fontSize = Fs(18); coin.style.marginRight = 26 * k; coin.style.marginTop = 2 * k;
-            float mmBottom = (14 + 210) * k + Fs(18) * 1.4f + 6;
+            mmName.style.fontSize = tall ? P(11) : Fs(20); mmXY.style.fontSize = tall ? P(10) : Fs(15);
+            float coinF = tall ? P(12) : Fs(18);
+            coin.style.fontSize = coinF; coin.style.marginRight = tall ? edge : 26 * k; coin.style.marginTop = tall ? P(2) : 2 * k;
+            coin.style.maxWidth = tall ? P(150) : StyleKeyword.None;
+            float mmBottom = mmTop + mfh + (tall ? P(2) : 2 * k) + coinF * 1.4f + 6;
+            // Nút ☰ sát trái minimap (màn ngang, máy tính)
+            Size(menuLand, P(28), P(30)); menuLand.style.marginTop = mmTop + P(8); menuLand.style.marginRight = P(4);
+            foreach (var (tg, dt) in new[] { (menuLand, menuLandDot), (menuTall, menuTallDot) })
+            { float ds = P(9); Size(dt, ds, ds); Round(dt, ds / 2); dt.style.right = -ds * 0.35f; dt.style.top = -ds * 0.35f; }
 
-            // Cột menu dọc bên trái: nếu không đủ chỗ phía trên joystick thì thu nhỏ icon trong cột
-            float colTop = TopBottom + 2 * k, stickD = 2.2f * touchSize;
+            // Cột menu dọc bên trái (màn ngang, máy tính): nếu không đủ chỗ phía trên joystick thì thu nhỏ icon trong cột
+            float colTop = TopBottom + 2 * k, stickD = STICK_D * touchSize;
             float cName = Mathf.Round(Fs(18) * 1.3f), foldH = Mathf.Max(26, 30 * k);
             float avail = (t ? H - 24 - stickD - 10 : H - M - 30) - colTop;
             float kc = Mathf.Clamp((avail - 4 * (cName + 6) - foldH - 16) / (4 * 68f), 0.62f * k, k);
+            colBox.style.display = tall ? DisplayStyle.None : DisplayStyle.Flex;
             colBox.style.left = 16 * k; colBox.style.top = colTop; colBox.style.width = 104 * k; Round(colBox, 14 * k);
             colBox.style.paddingTop = 8 * k; colBox.style.paddingBottom = 2;
             Size(colFold, 60 * k, foldH);
+            // Màn dọc: lưới 6 cột ngay dưới hàng 2 và cột tiền, icon trên đế tròn, tên viền tối, không nền khay
+            float gw = W - 2 * edge, cw = Mathf.Floor(gw / 6), gd = Mathf.Min(P(42), cw - P(10)), gName = P(12);
             foreach (var it in menuItems)
             {
-                float dot = Mathf.Max(11, 18 * k);
+                float dot = tall ? P(9) : Mathf.Max(11, 18 * k);
                 Size(it.Dot, dot, dot); Round(it.Dot, dot / 2);
-                if (it.Side)
+                if (tall)
+                {
+                    Size(it.Btn, cw, gd + gName * 1.45f); it.Btn.style.marginLeft = 0; it.Btn.style.marginBottom = P(6);
+                    Size(it.Ring, gd, gd); it.Ring.style.left = (cw - gd) / 2; it.Ring.style.top = 0;
+                    Size(it.Art, gd * 0.95f, gd * 0.95f); it.Art.style.left = (cw - gd * 0.95f) / 2; it.Art.style.top = gd * 0.025f;
+                    it.Dot.style.right = (cw - gd) / 2 - dot * 0.2f; it.Dot.style.top = 0;
+                    it.Name.style.fontSize = gName;
+                }
+                else if (it.Side)
                 {
                     float w = 100 * k, de = 64 * kc, ic = 68 * kc;
-                    Size(it.Btn, w, 68 * kc + cName); it.Btn.style.marginBottom = 6;
+                    Size(it.Btn, w, 68 * kc + cName); it.Btn.style.marginBottom = 6; it.Btn.style.marginLeft = 0;
                     Size(it.Ring, de, de); it.Ring.style.left = (w - de) / 2; it.Ring.style.top = 2 * kc;
                     Size(it.Art, ic, ic); it.Art.style.left = (w - ic) / 2; it.Art.style.top = 0;
                     it.Dot.style.right = (w - de) / 2 - 2; it.Dot.style.top = 0;
@@ -536,13 +675,41 @@ namespace LacKiem.Runtime
                 }
                 else
                 {
-                    Size(it.Btn, bw, bh); it.Btn.style.marginLeft = 6 * k; it.Btn.style.marginBottom = tall ? 2 : 0;
+                    Size(it.Btn, bw, bh); it.Btn.style.marginLeft = 6 * k; it.Btn.style.marginBottom = 0;
                     Size(it.Ring, 80 * k, 80 * k); it.Ring.style.left = 12 * k; it.Ring.style.top = 0;
                     Size(it.Art, 76 * k, 76 * k); it.Art.style.left = 14 * k; it.Art.style.top = 2 * k;
                     it.Dot.style.right = 12 * k; it.Dot.style.top = 2 * k;
                     it.Name.style.fontSize = Fs(20);
                 }
             }
+
+            // Hàng 2 của màn dọc: nút ☰ 46 × 30, khung mục tiêu 240 (hẹp lại để không chạm cột minimap); hàng 3 là bảng theo dõi
+            float tgtH = P(30), tgtW, tgtL, tgtT;
+            if (tall)
+            {
+                float y2 = Mathf.Max(TopBottom, BuffBottom()) + gp;
+                Abs(menuTall, edge, y2); Size(menuTall, P(46), P(30));
+                tgtL = edge + P(46) + P(6); tgtT = y2;
+                tgtW = Mathf.Min(P(240), W - edge - mfw - gp - tgtL);
+                questTopTall = y2 + P(30) + gp;
+                gridTopTall = Mathf.Max(questTopTall, mmBottom + gp);
+                Abs(menuGrid, edge, gridTopTall); menuGrid.style.width = gw;
+            }
+            else
+            {
+                // Màn ngang, máy tính: khung mục tiêu nằm gọn giữa nút PK và icon đầu hàng, rộng 138 (máy tính tới 200), thiếu chỗ thì hẹp lại
+                // tới 120; vẫn thiếu thì xuống dưới hàng icon
+                float iconW = menuOpenLand ? TOP_N * (bw + 6 * k) + 1 + 4 * k : 0;
+                float trW = iconW + P(28) + P(4) + mfw + mmRight;
+                float lo = TopRight + gp, hi = W - trW - gp;
+                tgtW = Mathf.Min(t ? P(138) : P(200), hi - lo); tgtL = lo; tgtT = edge;
+                if (tgtW < P(120)) { tgtW = P(138); tgtL = Mathf.Max(lo, W - trW); tgtT = 10 * k + bh + gp; }
+                else tgtL = lo + Mathf.Max(0, (hi - lo - tgtW) / 2);
+            }
+            tgtBox.style.left = tgtL; tgtBox.style.top = tgtT; tgtBox.style.width = tgtW; tgtBox.style.translate = new Translate(0, 0);
+            tgtBox.style.height = tgtH; tgtBox.style.paddingLeft = P(4); tgtBox.style.paddingRight = P(6); tgtBox.style.paddingTop = tgtBox.style.paddingBottom = 0;
+            Size(tgtFace, P(24), P(24)); Round(tgtFace, P(12)); tgtFace.style.marginRight = P(5);
+            tgtName.style.fontSize = P(12); tgtBar.El.style.height = P(9); tgtBar.El.style.marginTop = P(1); tgtBar.Txt.style.fontSize = P(8);
 
             // Cụm chiêu: f là bề ngang viền vàng của một nút chiêu (cỡ chạm tối thiểu), icon chiêu bằng 87,5% viền. Tâm nút đánh
             // chính cách mép phải cr, cách đáy cb; 3 ô vòng trong bán kính ri (178°, 133°, 88°), 5 ô vòng ngoài bán kính R (183° tới
@@ -664,20 +831,24 @@ namespace LacKiem.Runtime
             logLineTxt.style.fontSize = Fs(15); logLine.style.height = Fs(15) + 10;
             ChatLayout(chs);
 
-            // Khung mục tiêu: giữa khoảng trống của khung người chơi và hàng icon; màn dọc thì xuống dưới khung người chơi
-            tgtPad = tall ? 58 : 0;
-            float gapL = TopRight, gapR = W - 256 * k - TOP_N * (bw + 6 * k) - 10 * k;
-            tgtBox.style.left = tall || gapR - gapL < 290 ? Length.Percent(50) : new Length((gapL + gapR) / 2);
-            tgtBox.style.top = tall ? under + 4 : gapR - gapL < 290 ? bh + 16 * k : M;
-
-            // Hàng icon trạng thái và bảng nhiệm vụ: bên phải cột, dưới thẻ phái; không đè joystick, nhật ký
-            buffRow.style.top = TopBottom + 2 * k + tgtPad;
-            questBox.style.left = 132 * k; questBox.style.width = Mathf.Max(320, 330 * k);
-            if (tall) questBox.style.width = Mathf.Clamp(W - 132 * k - cols * (bw + 6 * k) - 24, 220, 380);
+            // Bảng theo dõi: màn dọc ở hàng 3, rộng 212; màn ngang rộng 172, máy tính như cũ; bên phải cột menu, dưới khung người chơi và hàng
+            // icon trạng thái; không đè joystick, nhật ký
+            questBox.style.left = tall ? edge : 132 * k;
+            questBox.style.width = tall ? P(212) : t ? P(172) : Mathf.Max(320, 330 * k);
             questBottom = tall ? H - logBot - lineH - 40 : t ? H - 24 - stickD - 12 : H - M - 20;
-            float qh = t ? Mathf.Max(36, 0.4f * u) : 28;
+            float qh = tall ? P(22) : t ? Mathf.Max(36, 0.4f * u) : 28;
             Size(questFold, qh, qh);
-            foreach (var b in questTabs) { b.style.height = qh; b.style.justifyContent = Justify.Center; var l = b.Q<Label>(); if (l != null) l.style.fontSize = Fs(17); }
+            questBox.style.paddingLeft = tall ? P(6) : 10; questBox.style.paddingRight = tall ? P(4) : 8;
+            questBox.style.paddingTop = tall ? P(2) : 4; questBox.style.paddingBottom = tall ? P(3) : 6;
+            for (int i = 0; i < questTabs.Count; i++)
+            {
+                var b = questTabs[i]; b.style.height = qh; b.style.justifyContent = Justify.Center;
+                b.style.paddingRight = tall ? P(4) : t ? P(5) : 10; b.style.marginRight = tall ? P(5) : t ? P(4) : 6;
+                var l = b.Q<Label>(); if (l != null) l.style.fontSize = tall ? P(12) : t ? P(12.5f) : Fs(17);
+            }
+            questLine.style.height = tall ? P(22) : qh; questLineTxt.style.fontSize = tall ? P(12.5f) : t ? P(13) : Fs(17);
+            var qla = questLine.Q<HudIcon>(); if (qla != null) Size(qla, tall ? P(18) : qh * 0.8f, tall ? P(18) : qh * 0.8f);
+            PartyLayout(tall, t);
             PlaceQuest();
 
             foreach (var kl in keyLabels) if (kl != null) kl.style.display = t ? DisplayStyle.None : DisplayStyle.Flex;
@@ -711,20 +882,150 @@ namespace LacKiem.Runtime
 
         void MenuDot(string id, bool on)
         {
-            foreach (var it in menuItems) if (it.Id == id && it.Red != on) { it.Red = on; it.Dot.style.display = on ? DisplayStyle.Flex : DisplayStyle.None; }
+            foreach (var it in menuItems) if (it.Id == id && it.Red != on) { it.Red = on; it.Dot.style.display = on ? DisplayStyle.Flex : DisplayStyle.None; MenuDots(); }
         }
 
         void QuestShow()
         {
             if (questBody == null) return;
-            questBody.style.display = questOpen ? DisplayStyle.Flex : DisplayStyle.None;
-            questFoldArt.Kind = questOpen ? "up" : "down";
+            // Mở: ba tab và thân tab đang chọn; thu: một dòng việc đầu. Dải đội ở đáy khi có đội, trừ lúc đang mở tab Tổ đội
+            bool open = questOpen;
+            questHead.style.display = open ? DisplayStyle.Flex : DisplayStyle.None;
+            questLine.style.display = open ? DisplayStyle.None : DisplayStyle.Flex;
+            questBody.style.display = open ? DisplayStyle.Flex : DisplayStyle.None;
+            questFoldArt.Kind = "up";
             track.style.display = questTab == 0 ? DisplayStyle.Flex : DisplayStyle.None;
             bountyTxt.style.display = bountyRow.style.display = questTab == 1 ? DisplayStyle.Flex : DisplayStyle.None;
+            partyBody.style.display = questTab == 2 ? DisplayStyle.Flex : DisplayStyle.None;
+            partyStrip.style.display = partyCount > 0 && (!open || questTab != 2) ? DisplayStyle.Flex : DisplayStyle.None;
             for (int i = 0; i < questTabs.Count; i++)
             {
                 var l = questTabs[i].Q<Label>(); if (l != null) l.style.color = i == questTab ? C("#ffd75a") : C("#b8a98a");
             }
+        }
+
+        /// <summary>
+        /// Mỗi khung: xếp các hộp boss thế giới, boss sư môn, phó bản (to-doi.md mục 3) theo chiều cao thật của phần đứng trên. Màn dọc xếp
+        /// chồng một cột ở mép trái, dưới bảng theo dõi (hay lưới icon đang mở), rộng tối đa 92%; màn ngang, máy tính xếp giữa trên, dưới khung
+        /// mục tiêu và hàng icon, không lấn sang bảng theo dõi bên trái và cột minimap bên phải. Chỉ ghi style khi đổi quá nửa đơn vị
+        /// </summary>
+        void PlaceBoxes()
+        {
+            if (hud == null || questBox == null) return;
+            var hb = hud.worldBound; if (float.IsNaN(hb.width) || hb.width <= 0) return;
+            float W = hb.width, edge = P(6), gap = P(6);
+            bool Shown(VisualElement e) => e != null && e.resolvedStyle.display == DisplayStyle.Flex && e.resolvedStyle.visibility == Visibility.Visible && e.worldBound.height > 0;
+            float Bottom(VisualElement e) => Shown(e) ? e.worldBound.yMax - hb.y : 0;
+            float y, lo = edge, hi = W - edge;
+            if (laidTall)
+            {
+                y = Mathf.Max(Mathf.Max(Bottom(meBox), Bottom(menuTall)), Mathf.Max(Bottom(tgtBox), Bottom(trBox)));
+                y = Mathf.Max(y, Mathf.Max(Bottom(questBox), Bottom(menuGrid))) + gap;
+            }
+            else
+            {
+                y = Mathf.Max(Mathf.Max(Bottom(tgtBox), Bottom(iconGrid)), Bottom(menuLand)) + gap;
+                if (Shown(questBox) && questBox.worldBound.yMax - hb.y > y) lo = questBox.worldBound.xMax - hb.x + gap;
+                if (Shown(trBox) && Bottom(mmCol) > y) hi = mmCol.worldBound.xMin - hb.x - gap;
+            }
+            foreach (var b in boxOrder())
+            {
+                if (!Shown(b)) continue;
+                float w = b.worldBound.width, x;
+                if (laidTall) { x = edge; float mw = 0.92f * W; if (b.style.maxWidth.value.value != mw) b.style.maxWidth = mw; }
+                else x = Mathf.Clamp((W - w) / 2, lo, Mathf.Max(lo, hi - w));
+                if (Mathf.Abs(b.style.left.value.value - x) > 0.5f || b.style.left.value.unit != LengthUnit.Pixel) b.style.left = x;
+                if (Mathf.Abs(b.style.top.value.value - y) > 0.5f) b.style.top = y;
+                if (b.style.translate.value.x.value != 0) b.style.translate = new Translate(0, 0);
+                y += b.worldBound.height + gap;
+            }
+        }
+
+        /* ---------- Kiểm tra bố cục (DevShot -lk-layout) ---------- */
+
+        /// <summary>DevShot: đảo nút ☰ của hướng màn đang dùng (màn dọc mở lưới, màn ngang thu hàng icon), không ghi lựa chọn</summary>
+        public void DevMenuFlip() { if (laidTall) menuOpenTall = !menuOpenTall; else menuOpenLand = !menuOpenLand; MenuShow(); Layout(); }
+        /// <summary>DevShot: mở bảng theo dõi ở tab cho trước, hay thu gọn (open false)</summary>
+        public void DevTracker(int tab, bool open) { questTab = tab; questOpen = open; QuestShow(); }
+
+        /// <summary>
+        /// Kiểm các phần HUD đang hiện (to-doi.md mục 1: không phần nào đè phần nào): lấy worldBound từng phần, nút tròn tính theo hình tròn
+        /// nội tiếp; báo mọi cặp giao nhau quá 1 điểm CSS, và (màn dọc) chiều cao phần trên tính từ mép dưới vùng an toàn, chưa kể hộp boss,
+        /// phó bản. Trả một dòng tóm tắt và danh sách cặp
+        /// </summary>
+        public string LayoutCheck(out List<string> pairs)
+        {
+            pairs = new List<string>();
+            var hb = hud.worldBound; float k = Mathf.Max(0.01f, ptK);
+            var parts = new List<(string name, VisualElement e, bool round, bool top)>();
+            void Add(string n, VisualElement e, bool round = false, bool top = false) { if (e != null) parts.Add((n, e, round, top)); }
+            Add("khung người chơi", meBox, false, true);
+            for (int i = 0; i < buffIcons.Count; i++) Add("icon trạng thái " + (i + 1), buffIcons[i].El, false, true);
+            Add("+n trạng thái", buffMore, false, true);
+            Add("mục tiêu", tgtBox, false, true);
+            Add("☰ dọc", menuTall, false, true); Add("☰ ngang", menuLand, false, true);
+            foreach (var it in menuItems) Add("icon " + it.Id, it.Btn, false, true);
+            Add("minimap", mmFrame, false, true); Add("tiền", coin, false, true);
+            Add("cột menu", colBox, false, true); Add("bảng theo dõi", questBox, false, true);
+            Add("khung chat", logWrap); Add("dòng auto", botTxt); Add("thanh tụ chiêu", castBox);
+            Add("icon chat", chatIco, true); Add("joystick", stickBase, true); Add("khung giây", infoTxt);
+            foreach (var b in sk) Add("nút " + (b.Slot ?? "ô " + (b.Bar + 1)), b.El, true);
+            if (leapBtn != null) Add("khinh công", leapBtn.El, true);
+            Add("Auto", qAuto, true); Add("Khóa", lockBtn, true); Add("nói chuyện", talkBtn, true);
+            Add("bình máu", qHp, true); Add("bình nội lực", qMp, true);
+            for (int i = 0; i < setPills.Count; i++) Add("bộ " + (i + 1), setPills[i], true);
+            Add("hộp boss thế giới", wbBox); Add("hộp boss sư môn", bsmBox); Add("hộp phó bản", dunBox);
+            bool Visible(VisualElement e)
+            {
+                if (e.worldBound.width <= 0.5f || e.worldBound.height <= 0.5f || float.IsNaN(e.worldBound.width)) return false;
+                for (var x = e; x != null && x != hud; x = x.parent)
+                    if (x.resolvedStyle.display == DisplayStyle.None || x.resolvedStyle.visibility == Visibility.Hidden || x.resolvedStyle.opacity <= 0.01f) return false;
+                return true;
+            }
+            var vis = parts.FindAll(p => Visible(p.e));
+            float topMax = 0;
+            foreach (var p in vis) if (p.top) topMax = Mathf.Max(topMax, p.e.worldBound.yMax - hb.y);
+            for (int i = 0; i < vis.Count; i++)
+                for (int j = i + 1; j < vis.Count; j++)
+                {
+                    var a = vis[i]; var b = vis[j];
+                    // Một phần nằm trong phần kia (nút trong cụm, icon trong lưới) thì không tính
+                    if (a.e.Contains(b.e) || b.e.Contains(a.e)) continue;
+                    Rect ra = a.e.worldBound, rb = b.e.worldBound;
+                    float ow = Mathf.Min(ra.xMax, rb.xMax) - Mathf.Max(ra.xMin, rb.xMin), oh = Mathf.Min(ra.yMax, rb.yMax) - Mathf.Max(ra.yMin, rb.yMin);
+                    if (ow <= k || oh <= k) continue;
+                    if (a.round || b.round)
+                    {
+                        // Tròn với tròn: khoảng cách tâm; tròn với chữ nhật: khoảng cách từ tâm tới chữ nhật
+                        float Dist(Rect c, Rect r, bool rr)
+                        {
+                            var cc = c.center; float rc = Mathf.Min(c.width, c.height) / 2;
+                            if (rr) return Vector2.Distance(cc, r.center) - rc - Mathf.Min(r.width, r.height) / 2;
+                            float dx = Mathf.Max(r.xMin - cc.x, 0, cc.x - r.xMax), dy = Mathf.Max(r.yMin - cc.y, 0, cc.y - r.yMax);
+                            return Mathf.Sqrt(dx * dx + dy * dy) - rc;
+                        }
+                        float d = a.round ? Dist(ra, rb, b.round) : Dist(rb, ra, false);
+                        if (d >= -k) continue;
+                        pairs.Add($"{a.name} × {b.name}: lấn {(-d / k):0.#} điểm");
+                    }
+                    else pairs.Add($"{a.name} × {b.name}: {(ow / k):0.#} × {(oh / k):0.#} điểm");
+                }
+            return $"{(laidTall ? "dọc" : Quality.Touch ? "ngang" : "máy tính")} {hb.width / k:0}×{hb.height / k:0} điểm, {vis.Count} phần đang hiện, {pairs.Count} cặp giao nhau"
+                + (laidTall ? $", phần trên cao {topMax / k:0.#} điểm" : "");
+        }
+
+        readonly VisualElement[] boxes = new VisualElement[3];
+        VisualElement[] boxOrder() { boxes[0] = wbBox; boxes[1] = bsmBox; boxes[2] = dunBox; return boxes; }
+
+        static readonly System.Text.RegularExpressions.Regex PROG =new System.Text.RegularExpressions.Regex(@"\d[\d\.]*/\d[\d\.]*");
+
+        /// <summary>Dòng thu gọn của bảng theo dõi: tên việc đầu (vàng, xanh khi xong) và tiến độ "n/m" lấy từ dòng bước nếu có</summary>
+        void QuestLineSet(string title, string step, bool ok)
+        {
+            if (questLineTxt == null) return;
+            var m = PROG.Match(step ?? "");
+            string t = (title ?? "").Replace("<", "‹") + (m.Success ? $"  <color=#9ff0a8>{m.Value}</color>" : "");
+            SetText(questLineTxt, t); questLineTxt.style.color = C(ok ? "#9ff0a8" : "#ffd75a");
         }
 
         /* ---------- Cập nhật (10 lần mỗi giây; chữ chỉ gán khi đổi) ---------- */

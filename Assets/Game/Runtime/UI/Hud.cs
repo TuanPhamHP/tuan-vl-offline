@@ -29,7 +29,7 @@ namespace LacKiem.Runtime
         {
             var v = on ? Visibility.Hidden : Visibility.Visible;
             // minimap cũng ẩn: map lôi đài chưa có hình thu nhỏ riêng
-            foreach (var e in new[] { questBox, logWrap, iconGrid, mmFrame, colBox }) if (e != null) e.style.visibility = v;
+            foreach (var e in new[] { questBox, logWrap, iconGrid, mmFrame, colBox, menuTall, menuLand, menuGrid }) if (e != null) e.style.visibility = v;
         }
         /// <summary>
         /// Hóa thân vào đảo Tiểu Thế Giới (TheLucView): ẩn cụm chiêu, thuốc nhanh, minimap, bảng nhiệm vụ, nhật ký, hàng icon; nhãn thế giới
@@ -38,7 +38,7 @@ namespace LacKiem.Runtime
         public void IslandMode(bool on)
         {
             Island = on; var v = on ? Visibility.Hidden : Visibility.Visible;
-            foreach (var e in new[] { questBox, logWrap, iconGrid, mmFrame, colBox, cluster, quick, trBox }) if (e != null) e.style.visibility = v;
+            foreach (var e in new[] { questBox, logWrap, iconGrid, mmFrame, colBox, cluster, quick, trBox, menuTall, menuGrid }) if (e != null) e.style.visibility = v;
             if (leapBtn?.El != null) leapBtn.El.style.visibility = v;
             if (!on) IslandPanel(false);
             deathShown = !g0Dead; // để Death dựng lại hộp theo trạng thái mới
@@ -225,7 +225,13 @@ namespace LacKiem.Runtime
             branchBox = Box(18, "#0c1418", 0.94f); Center(branchBox, 560); branchBox.style.display = DisplayStyle.None; branchBox.pickingMode = PickingMode.Position; hud.Add(branchBox);
             // Joystick ảo cho màn cảm ứng (ẩn khi không phải .touch)
             BuildStick(); root.EnableInClassList("touch", Quality.Touch);
+            // Mốc cuối của các phần HUD dựng sẵn: hộp dựng sau (boss, phó bản) chèn trước mốc này để luôn nằm dưới Tiểu Thế Giới và các bảng
+            hudMark = new VisualElement { name = "hud-mark", pickingMode = PickingMode.Ignore }; hud.Add(hudMark);
         }
+
+        VisualElement hudMark;
+        /// <summary>Thêm một phần HUD dựng sau lúc đầu: luôn nằm dưới các bảng đang mở (to-doi.md mục 1), không đè lên khung bảng</summary>
+        void HudAdd(VisualElement e) { int i = hudMark != null ? hud.IndexOf(hudMark) : -1; if (i >= 0) hud.Insert(i, e); else hud.Add(e); }
 
         static void Center(VisualElement e, float w)
         {
@@ -297,6 +303,7 @@ namespace LacKiem.Runtime
             npcPxK = ky; npcIns = new Vector4(safe.xMin * kx, (sh - safe.yMax) * ky, (sw - safe.xMax) * kx, safe.yMin * ky);
             // Nút chạm tối thiểu 56 điểm ảnh CSS (bản web) hoặc 56 dp (bản cài), quy ra đơn vị panel
             touchSize = Mathf.Max(58, TOUCH_MIN * Quality.Dpr * ky);
+            ptK = Mathf.Max(0.05f, Quality.Dpr * ky);
             TouchLayout();
         }
 
@@ -310,6 +317,10 @@ namespace LacKiem.Runtime
         int stickPtr = -1;
         /// <summary>Cỡ nút chạm tối thiểu quy ra đơn vị panel (FitRoot tính lại khi đổi cỡ màn hình)</summary>
         float touchSize = 117;
+        /// <summary>Đơn vị panel của một điểm ảnh CSS (bản web) hay một dp (bản cài); FitRoot tính lại</summary>
+        float ptK = 1.85f;
+        /// <summary>Đường kính joystick và núm giữa theo cỡ nút chạm</summary>
+        const float STICK_D = 2.2f, STICK_K = 0.9f;
 
         /// <summary>Bật, tắt chế độ cảm ứng: lớp .touch trên gốc, joystick, nút chiêu và thuốc to hơn</summary>
         public void SetTouch(bool on)
@@ -325,7 +336,7 @@ namespace LacKiem.Runtime
             bool on = Quality.Touch;
             if (stickBase == null) return;
             stickBase.style.display = on ? DisplayStyle.Flex : DisplayStyle.None;
-            float d = 2.2f * touchSize, k = 0.9f * touchSize;
+            float d = STICK_D * touchSize, k = STICK_K * touchSize;
             stickBase.style.width = d; stickBase.style.height = d; Round(stickBase, d * 0.5f);
             stickKnob.style.width = k; stickKnob.style.height = k; Round(stickKnob, k * 0.5f);
             StickKnob(Stick);
@@ -372,7 +383,7 @@ namespace LacKiem.Runtime
         void StickKnob(Vector2 v)
         {
             if (stickKnob == null) return;
-            float d = 2.2f * touchSize, k = 0.9f * touchSize, r = d * 0.5f, m = r - k * 0.5f;
+            float d = STICK_D * touchSize, k = STICK_K * touchSize, r = d * 0.5f, m = r - k * 0.5f;
             stickKnob.style.left = r + v.x * m - k * 0.5f; stickKnob.style.top = r - v.y * m - k * 0.5f;
         }
 
@@ -385,7 +396,7 @@ namespace LacKiem.Runtime
             if (toastT > 0 && (toastT -= dt) <= 0) toast.style.display = DisplayStyle.None;
             Overlay(g, dt, al);
             NpcFrame(g);
-            ChatFrame(g); DungeonFrame(g); PartyFrame(g); WorldBossFrame(g); BossSuMonFrame(g);
+            ChatFrame(g); DungeonFrame(g); PartyFrame(g); WorldBossFrame(g); BossSuMonFrame(g); PlaceBoxes(); MenuOutside();
             CastFrame(g, dt, al);
             FrameFast(g, dt);
             hudT += dt; if (hudT < 0.1f) return; hudT = 0;
@@ -447,7 +458,7 @@ namespace LacKiem.Runtime
             {
                 picker = Box(10, "#0c1418", 0.95f); Abs(picker, null, null, null, 150); picker.style.left = Length.Percent(50); picker.style.translate = new Translate(Length.Percent(-50), 0);
                 picker.style.width = 380; picker.style.maxHeight = Length.Percent(60); picker.pickingMode = PickingMode.Position;
-                picker.RegisterCallback<PointerLeaveEvent>(_ => PickHover = null); hud.Add(picker);
+                picker.RegisterCallback<PointerLeaveEvent>(_ => PickHover = null); HudAdd(picker);
             }
             picker.Clear(); picker.style.display = DisplayStyle.Flex;
             picker.Add(Lbl($"Chiêu cho {(PickSlot == "L" ? "chuột trái" : "chuột phải")}", 15, "#bfe8ff", true));
@@ -569,6 +580,7 @@ namespace LacKiem.Runtime
             var key = new StringBuilder();
             foreach (var r in rows) key.Append(r.a).Append('|').Append(r.t).Append('|').Append(r.ok).Append(';');
             var k = key.ToString(); if (k == lastTrack) return; lastTrack = k;
+            QuestLineSet(rows.Count > 0 ? rows[0].a : "", rows.Count > 0 ? rows[0].t : "", rows.Count > 0 && rows[0].ok);
             track.Clear();
             foreach (var r in rows)
             {

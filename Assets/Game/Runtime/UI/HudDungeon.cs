@@ -21,10 +21,10 @@ namespace LacKiem.Runtime
         {
             if (dunBox == null)
             {
+                // Chỗ đặt do PlaceBoxes lo (HudLayout): màn dọc xếp chồng dưới bảng theo dõi, màn ngang giữa trên, dưới khung mục tiêu
                 dunBox = Box(14, "#140f0c", 0.92f); Abs(dunBox, null, null);
-                dunBox.style.left = Length.Percent(50); dunBox.style.top = Length.Percent(16); dunBox.style.width = 460;
-                dunBox.style.translate = new Translate(Length.Percent(-50), 0); dunBox.style.display = DisplayStyle.None; dunBox.pickingMode = PickingMode.Position;
-                hud.Add(dunBox);
+                dunBox.style.width = 460; dunBox.style.display = DisplayStyle.None; dunBox.pickingMode = PickingMode.Position;
+                HudAdd(dunBox);
             }
             var d = g?.Dungeon; string key = null; int near = -1; string kind = null;
             // Kiếm Đãng Yến Vân có hộp riêng (HudYenVan.cs), phần dưới là của Tàng Kiếm

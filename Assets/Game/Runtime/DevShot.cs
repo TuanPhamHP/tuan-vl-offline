@@ -80,6 +80,12 @@ namespace LacKiem.Runtime
         /// (_auto.png); cưỡi Xích Ký rồi bắn lại (_cuoi.png, _cuoibay.png). Ảnh đặt tên &lt;tệp -lk-hud bỏ đuôi&gt;_&lt;cảnh&gt;.png
         /// </summary>
         bool hudDmg;
+        /// <summary>
+        /// -lk-layout cùng -lk-hud: soi bố cục HUD (docs/thiet-ke/giao-dien/to-doi.md mục 3): chụp một loạt cảnh (không đội, khóa mục tiêu, tụ
+        /// chiêu, nút ☰ đảo trạng thái, đội 5, đội 8 có người gục, hộp boss thế giới, trong phó bản), mỗi cảnh ghi &lt;tệp -lk-hud bỏ đuôi&gt;_&lt;cảnh&gt;.png
+        /// và in dòng "[LK layout]" kiểm các phần HUD giao nhau (Hud.LayoutCheck)
+        /// </summary>
+        bool hudLayout;
 
         /// <summary>Đọc tham số dòng lệnh; trả về ô lưu muốn dùng (mặc định giữ nguyên)</summary>
         public static int Setup(App app, int slot)
@@ -127,6 +133,7 @@ namespace LacKiem.Runtime
                 d.hudMount = Arg(a, "-lk-mount");
                 d.hudOrn = Arg(a, "-lk-ts");
                 d.hudDmg = Array.IndexOf(a, "-lk-dmg") >= 0;
+                d.hudLayout = Array.IndexOf(a, "-lk-layout") >= 0;
                 d.fxDir = fx; d.fxSect = Arg(a, "-lk-fxsect") ?? "vodang"; d.fxOnly = Arg(a, "-lk-fxonly"); d.fxMap = Arg(a, "-lk-fxmap") ?? "truclam";
                 if (int.TryParse(Arg(a, "-lk-fxlv"), out var lv)) d.fxLv = lv;
             }
@@ -468,6 +475,7 @@ namespace LacKiem.Runtime
             if (hudMount != null) { yield return MountShots(app); yield break; }
             if (hudOrn != null) { yield return OrnShots(app); yield break; }
             if (hudDmg) { yield return DmgShots(app); yield break; }
+            if (hudLayout) { yield return LayoutShots(app); yield break; }
             // Soi hình đồ rơi (-lk-drops): rải đồ thử quanh người chơi, hiện tên mọi món
             if (hudDrops) { g.TestDrops(); DropView.DevNames = true; }
             // Soi hàng icon trạng thái (-lk-buffs): bật Vô Ngã Tâm Pháp, uống một bình sinh lực và một bình nội lực
@@ -1386,6 +1394,94 @@ namespace LacKiem.Runtime
                 var p = g.Player; var at = LacKiem.Sim.PathFind.NearestFree(g.Map, new LacKiem.Core.Pt(p.X + 2.5, p.Y + 1));
                 if (at != null) g.GhTrees.Add(new LacKiem.Sim.GhTree { P = new LacKiem.Sim.PlantT { Kind = "bo_de_vang", Map = g.Map.Def.Id, X = at.X, Y = at.Y, At = g.C.Epoch - 241e3, Roll = -1 }, Owner = owner.Def.Id, OwnerName = owner.Def.Name });
             }
+        }
+
+        /// <summary>
+        /// Cảnh soi bố cục HUD (-lk-layout): Thử võ công trước (không đội, khóa mục tiêu, tụ chiêu, nút ☰), rồi rời thử võ công, nâng nhân vật như
+        /// cảnh Tàng Kiếm để lập đội 5, đội 8 có một người gục, bật boss thế giới đợt gần nhất, vào Tàng Kiếm ải 2 (hộp hỏi của Tổng quản nội viện)
+        /// </summary>
+        IEnumerator LayoutShots(App app)
+        {
+            var g = app.G; var cam = app.View.Cam; var hud = app.Hud;
+            var rw = new RenderTexture(hudW, hudH, 24); var ru = new RenderTexture(hudW, hudH, 24);
+            cam.targetTexture = rw; hud.RenderTo(ru);
+            string stem = hudOut.EndsWith(".png") ? hudOut.Substring(0, hudOut.Length - 4) : hudOut;
+            yield return new WaitForSecondsRealtime(3);
+            IEnumerator Shot(string name, float wait = 1.5f)
+            {
+                yield return new WaitForSecondsRealtime(wait);
+                var w = Read(rw); var u = Read(ru); var pw = w.GetPixels32(); var pu = u.GetPixels32();
+                for (int i = 0; i < pw.Length; i++) { float k = 1 - pu[i].a / 255f; pw[i] = new Color32((byte)Mathf.Min(255, pu[i].r + pw[i].r * k), (byte)Mathf.Min(255, pu[i].g + pw[i].g * k), (byte)Mathf.Min(255, pu[i].b + pw[i].b * k), 255); }
+                w.SetPixels32(pw); w.Apply(); System.IO.File.WriteAllBytes(stem + "_" + name + ".png", w.EncodeToPNG()); Destroy(w); Destroy(u);
+                var sum = hud.LayoutCheck(out var pairs);
+                Debug.Log("[LK layout] " + name + ": " + sum);
+                foreach (var pr in pairs) Debug.Log("[LK layout] " + name + "   " + pr);
+            }
+            LacKiem.Core.Actor Near()
+            {
+                LacKiem.Core.Actor best = null; double bd = 1e9;
+                foreach (var m in g.Mobs) { if (m.Hp <= 0) continue; double d2 = (m.X - g.Player.X) * (m.X - g.Player.X) + (m.Y - g.Player.Y) * (m.Y - g.Player.Y); if (d2 < bd) { bd = d2; best = m; } }
+                return best;
+            }
+            yield return Shot("khong-doi");
+            var dm = Near(); if (dm != null) g.Attack(dm.Id);
+            yield return Shot("khoa");
+            g.Stop();
+            { var pl = g.Player; var at = new Vector2((float)pl.X + 3.5f, (float)pl.Y + 1.5f); g.CastAt("jx136", at.x, at.y); hud.Aim = new AimView { On = true, At = at, Range = 7, Radius = 2 }; }
+            yield return Shot("tu-chieu", 1.1f);
+            hud.Aim = default;
+            hud.DevMenuFlip(); yield return Shot("menu", 0.8f); hud.DevMenuFlip();
+            // Rời thử võ công: nhân vật nâng như cảnh Tàng Kiếm (cấp, tiềm năng, đồ), giữ đầy máu
+            g.EndTest(); g.C.Stat.Time = Math.Max(g.C.Stat.Time, 3600 * 40);
+            if (g.C.Sect == "tanthu") g.TestBoost("vodang"); else g.TestBoost(g.C.Sect, string.IsNullOrEmpty(g.C.Branch) ? null : g.C.Branch);
+            g.Player.Buffs.Add(new LacKiem.Core.Buff { Id = "shot_vo_dich", Name = "Chụp", T = 1e6, Dur = 1e6, Inv = true, Good = true });
+            bool gh = g.GhOn; g.GhOn = false; g.Disband(); g.FormParty(4); g.GhOn = gh;
+            yield return Shot("doi-5");
+            hud.DevTracker(2, true); yield return Shot("doi-5-tab", 0.6f);
+            gh = g.GhOn; g.GhOn = false; g.FormParty(7); g.GhOn = gh;
+            for (int i = 0; i < 20; i++) yield return null;
+            if (g.Allies.Count > 2) g.Allies[2].Hp = 0;
+            yield return Shot("doi-8", 1.2f);
+            hud.DevTracker(0, false);
+            // Boss thế giới: nhảy đồng hồ tới đợt boss gần nhất (boss ở map khác, hộp hiện nút Tới map boss)
+            {
+                double day = Economy.DayOf(g.C.Epoch), st0 = -1;
+                for (int k = 0; k < 3 && st0 < 0; k++) for (int i = 0; i < WorldBoss.SLOT_MIN.Length && st0 < 0; i++) { double st = WorldBoss.SlotStart(day + k, i); if (st > g.C.Epoch) st0 = st; }
+                if (st0 > 0) { g.C.Mats[LacKiem.Sim.Game.WB_DONE] = 0; g.C.Epoch = st0 + 60e3; }
+                float t0 = Time.realtimeSinceStartup; while ((g.Wb == null || g.Wb.Status != "live") && Time.realtimeSinceStartup - t0 < 8) yield return null;
+                Debug.Log("[LK layout] boss thế giới: " + (g.Wb?.Status ?? "không có") + " ở " + g.Wb?.Boss.MapName);
+            }
+            yield return Shot("boss");
+            hud.DevTracker(2, true); yield return Shot("boss-tab", 0.6f); hud.DevTracker(0, false);
+            // Phó bản: Tàng Kiếm ải 2 dừng ở hộp hỏi của Tổng quản nội viện (phải đứng trong thành mới vào được)
+            {
+                if (!g.Town && g.Travel(World.HOME)) { float t0 = Time.realtimeSinceStartup; while ((g.Channel != null || !g.Town) && Time.realtimeSinceStartup - t0 < 20) yield return null; yield return new WaitForSecondsRealtime(1.5f); }
+                gh = g.GhOn; g.GhOn = false; g.Disband(); g.Chat("pt đi tàng kiếm"); g.GhOn = gh;
+                if (g.Dungeon == null)
+                {
+                    double tier = TangKiem.DefaultTier(g.C.Lvl); g.C.Daily.Tk = 0;
+                    gh = g.GhOn; g.GhOn = false; if (g.Allies.Count < 4) g.FormParty(4); g.GhOn = gh;
+                    foreach (var a in g.Allies) if (a.Lvl < tier) a.Lvl = tier;
+                    if (g.TangKiemWhy() == null) g.EnterTangKiem();
+                }
+                if (g.Dungeon == null) Debug.Log("[LK layout] không vào được Tàng Kiếm: " + g.TangKiemWhy());
+                for (int i = 0; i < 60; i++) yield return null;
+                var dg = g.Dungeon;
+                if (dg != null && dg.Stage == 1)
+                {
+                    dg.GiaDinh = TangKiem.ST1_KILLS - 1; var gd = g.Mobs.Find(m => m.Hp > 0 && m.Def.Id == "tk_giadinh"); if (gd != null) gd.Hp = 0;
+                    g.Tick(0.05); var bm = g.Mobs.Find(m => m.Id == dg.BossId); if (bm != null) bm.Hp = 0; g.Tick(0.05);
+                    g.NextStage(); for (int i = 0; i < 30; i++) yield return null;
+                }
+                for (int i = 0; i < 60; i++) { g.Player.Hp = g.Player.St.HpMax; yield return null; }
+            }
+            yield return Shot("pho-ban");
+            cam.targetTexture = null; hud.RenderTo(null);
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.Exit(0);
+#else
+            Application.Quit();
+#endif
         }
 
         static Texture2D Read(RenderTexture rt)

@@ -37,15 +37,11 @@ namespace LacKiem.Runtime
                 bsmBar = MkBar("#c8443a", touch ? 380 : 322, touch ? 14 : 12); bsmBar.Pct = true; bsmBar.El.style.marginTop = 4; bsmBox.Add(bsmBar.El);
                 bsmMe = Lbl("", touch ? 14 : 12, "#9ff0a8"); bsmMe.style.marginTop = 3; bsmBox.Add(bsmMe);
                 bsmRow = Row(true); bsmRow.style.justifyContent = Justify.Center; bsmRow.style.marginTop = 4; bsmRow.pickingMode = PickingMode.Position; bsmBox.Add(bsmRow);
-                hud.Add(bsmBox);
+                HudAdd(bsmBox);
             }
             if (!show) { if (bsmBox.style.display != DisplayStyle.None) bsmBox.style.display = DisplayStyle.None; bsmKey = null; return; }
             bsmBox.style.display = DisplayStyle.Flex;
-            var hb = hud.worldBound; float top = 8;
-            if (tgtBox.resolvedStyle.display == DisplayStyle.Flex && tgtBox.worldBound.height > 0) top = Mathf.Max(top, tgtBox.worldBound.yMax - hb.y + 6);
-            if (iconGrid != null && iconGrid.worldBound.height > 0) top = Mathf.Max(top, iconGrid.worldBound.yMax - hb.y + 6);
-            if (wbBox != null && wbBox.resolvedStyle.display == DisplayStyle.Flex && wbBox.worldBound.height > 0) top = Mathf.Max(top, wbBox.worldBound.yMax - hb.y + 6);
-            if (!float.IsNaN(top)) bsmBox.style.top = top;
+            // Chỗ đặt do PlaceBoxes lo (HudLayout), ngay dưới hộp boss thế giới nếu cả hai cùng hiện
             var b = l.Boss; var p = g.Player;
             SetText(bsmTitle, "Boss sư môn · " + b.Title + " " + b.Name);
             string key;

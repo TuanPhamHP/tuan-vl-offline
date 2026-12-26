@@ -40,16 +40,11 @@ namespace LacKiem.Runtime
                 wbBar = MkBar("#c8443a", touch ? 380 : 322, touch ? 14 : 12); wbBar.Pct = true; wbBar.El.style.marginTop = 4; wbBox.Add(wbBar.El);
                 wbMe = Lbl("", touch ? 14 : 12, "#9ff0a8"); wbMe.style.marginTop = 3; wbBox.Add(wbMe);
                 wbRow = Row(true); wbRow.style.justifyContent = Justify.Center; wbRow.style.marginTop = 4; wbRow.pickingMode = PickingMode.Position; wbBox.Add(wbRow);
-                hud.Add(wbBox);
+                HudAdd(wbBox);
             }
             if (!show) { if (wbBox.style.display != DisplayStyle.None) wbBox.style.display = DisplayStyle.None; wbKey = null; return; }
             wbBox.style.display = DisplayStyle.Flex;
-            // Dưới khung mục tiêu và hàng icon góc trên phải (hai phần đó tự đặt chỗ theo cỡ màn ở HudLayout); ảnh chụp điện thoại ngang
-            // 25/12/2026 cho thấy đặt ngay dưới khung mục tiêu thì che chữ hàng icon
-            var hb = hud.worldBound; float top = 8;
-            if (tgtBox.resolvedStyle.display == DisplayStyle.Flex && tgtBox.worldBound.height > 0) top = Mathf.Max(top, tgtBox.worldBound.yMax - hb.y + 6);
-            if (iconGrid != null && iconGrid.worldBound.height > 0) top = Mathf.Max(top, iconGrid.worldBound.yMax - hb.y + 6);
-            if (!float.IsNaN(top)) wbBox.style.top = top;
+            // Chỗ đặt do PlaceBoxes lo (HudLayout): màn dọc xếp chồng dưới bảng theo dõi, màn ngang dưới khung mục tiêu và hàng icon
             SetText(wbTitle, "Boss thế giới · " + w.Boss.Name);
             var body = onMap ? g.WbBody() : null; var p = g.Player;
             string key;

@@ -96,6 +96,24 @@ Chủ dự án chốt 26/12/2026: gộp Rao bán và Chiến đấu vào Thế g
 - Nhãn đầu tin vẫn ghi [Rao bán], [Chiến đấu] kèm màu cũ, hiện ở cả tab Tổng hợp và tab Thế giới, để gộp rồi vẫn phân biệt được.
 - Hàng tab của khung chat: khe giữa hai nút 2 điểm, nút kéo giãn nằm cuối cùng hàng đó, cao bằng nút tab. **Không bao giờ xuống hàng**: khung hẹp thì nút co lại đều nhau. Khung thấp đi đúng một hàng tab, mép dưới giữ nguyên.
 
+### 3e. Trạng thái code (26/12/2026)
+
+**Đợt 2, HUD hết đè (đã làm):**
+
+- Bỏ hàng thẻ đồng đội nổi. Bảng theo dõi có ba tab Nhiệm vụ, Truy nã, Tổ đội {n} và dải thu gọn (`Runtime/UI/HudParty.cs`); dòng thu gọn lấy việc đầu của bảng theo dõi kèm tiến độ "n/m" nếu dòng bước có. Nút Quản lý, Lập đội mở bảng Tổ Đội (`"party"`, tab qua `PartyPanel.Want`), bản chưa có bảng đó thì mở bảng Trò Chuyện.
+- `HudLayout.Layout()` xếp theo mục 3, số đo đổi từ điểm CSS sang đơn vị panel bằng `Hud.ptK`. Màn dọc: khung người chơi, icon trạng thái nối bên phải (tối đa 5, dư thì "+n"), minimap 90 × 78; hàng 2 là nút ☰ 46 × 30 và khung mục tiêu 240, tiền dưới minimap; hàng 3 là bảng theo dõi 212, mặc định thu gọn. Nút ☰ mở lưới 11 icon 6 cột không nền ngay dưới hàng 2 và cột tiền; lúc mở thì bảng theo dõi ẩn, chạm ra ngoài lưới hay chọn một icon thì lưới thu lại. Màn ngang và máy tính: nút ☰ 28 × 30 sát trái minimap thu, mở hàng 7 icon, mặc định mở, lựa chọn nhớ ở PlayerPrefs `lk_hud_icons` (không vào save); khung mục tiêu nằm giữa nút PK và icon đầu hàng, rộng 138, hẹp lại tới 120; bảng theo dõi rộng 172.
+- Hộp boss thế giới, boss sư môn, phó bản (gồm mọi hộp dùng chung `dunBox`) do `PlaceBoxes` xếp mỗi khung theo chiều cao thật của phần đứng trên: màn dọc một cột ở mép trái, dưới bảng theo dõi hay lưới icon đang mở, rộng tối đa 92%; màn ngang, máy tính giữa trên, dưới khung mục tiêu và hàng icon, không lấn sang bảng theo dõi và cột minimap.
+- Phần HUD dựng sau lúc đầu (hộp boss, phó bản, bảng chọn chiêu) chèn trước mốc `hud-mark`, nên luôn nằm dưới Tiểu Thế Giới và mọi bảng đang mở.
+- Kiểm tự động: DevShot `-lk-hud <tệp> -lk-layout` chụp các cảnh (không đội, khóa mục tiêu, tụ chiêu, nút ☰, đội 5, đội 8 có người gục, hộp boss, phó bản) và in dòng `[LK layout]` của `Hud.LayoutCheck`: mọi cặp phần HUD đang hiện giao nhau quá 1 điểm (nút tròn tính theo hình tròn), và chiều cao phần trên của màn dọc.
+
+**Chỗ lệch hoặc thiết kế chưa nói:**
+
+- Code chưa có hộp chiến trường (bảng điểm chiến trường chưa làm), nên cột hộp hiện chỉ có ba loại; hộp chiến trường sau này thêm vào `PlaceBoxes`.
+- Máy tính: khung mục tiêu rộng tới 200, bảng theo dõi giữ bề ngang cũ (320 đơn vị panel); số 138, 172 của mục 3 chỉ áp cho màn cảm ứng.
+- Màn dọc: icon trạng thái hiện tối đa 5 nhưng ít hơn khi khoảng trống trước minimap hẹp (màn 390 điểm).
+- Lưới icon màn dọc thu lại khi chạm bất kỳ chỗ nào ngoài lưới và nút ☰, kể cả phần HUD khác, không chỉ khung chơi.
+- Chấm đỏ của nút ☰ màn ngang chỉ tính bảy icon hàng trên, vì bốn icon cột trái không bị nút này ẩn.
+
 ## 4. Bảng Tổ Đội
 
 Khuôn, viền, tab, nút vàng dùng lại của bảng Thế Giới, ba cỡ: 1180 × 692, 800 × 430, 470 × 900. Mở từ nút Quản lý, Lập đội, và chip "Lập đội" trong bảng Trò Chuyện (màn ngang, máy tính: thanh chat). Ba tab:

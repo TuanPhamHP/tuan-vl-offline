@@ -47,6 +47,9 @@ namespace LacKiem.Runtime
         readonly List<BuffIcon> buffIcons = new List<BuffIcon>();
         /// <summary>Tối đa icon trạng thái hiện cùng lúc (hai hàng trên màn dọc)</summary>
         const int BUFF_MAX = 12;
+        /// <summary>Số icon trạng thái hiện được theo bố cục (màn dọc tối đa 5); phần dư ghi "+n" ở buffMore</summary>
+        int buffCap = BUFF_MAX, buffMoreN;
+        Label buffMore;
         float buffS = 34;
         /// <summary>Hệ số từ điểm ảnh của mockup sang đơn vị HUD (Layout tính theo cỡ màn)</summary>
         float hk = 1;
@@ -108,6 +111,9 @@ namespace LacKiem.Runtime
             buffRow = El(); buffRow.style.position = Position.Absolute; buffRow.style.flexDirection = FlexDirection.Row; buffRow.style.flexWrap = Wrap.Wrap;
             buffRow.style.alignItems = Align.FlexStart;
             meBox.Add(buffRow);
+            // Số icon trạng thái không hiện hết (màn dọc chỉ đủ chỗ 5 icon)
+            buffMore = Lbl("", 11, "#fff3d6", true); buffMore.style.whiteSpace = WhiteSpace.NoWrap; buffMore.style.display = DisplayStyle.None;
+            buffRow.Add(buffMore);
         }
 
         PBar MkPBar(string tag, string top, string mid, string bot)
@@ -162,10 +168,22 @@ namespace LacKiem.Runtime
             pkTxt.style.left = -34 * k; pkTxt.style.right = -34 * k; pkTxt.style.top = 70 * k; pkTxt.style.fontSize = Ft(15);
             buffS = t ? Mathf.Max(34, 40 * hk) : 34;
             buffRow.style.left = 132 * hk; buffRow.style.top = TopBottom + 2 * hk; buffRow.style.width = 6 * (buffS + 8) + 4;
+            buffCap = BUFF_MAX;
+            if (laidTall)
+            {
+                // Màn dọc (to-doi.md mục 3): hàng icon trạng thái nối bên phải khung người chơi, tối đa 5 icon vừa chỗ trước minimap, dư thì "+n"
+                float left = TopRight + P(2), room = (rootSize.x > 1 ? rootSize.x - hud.style.left.value.value - hud.style.right.value.value : 800) - P(6) - P(90) - P(4) - left;
+                buffCap = Mathf.Clamp(Mathf.FloorToInt((room - P(20)) / (buffS + 8)), 0, 5);
+                buffRow.style.left = left; buffRow.style.top = P(4); buffRow.style.width = room;
+            }
+            buffMore.style.fontSize = laidTall ? P(11) : Mathf.Round(11 * FONT_K); buffMore.style.marginTop = laidTall ? P(3) : 6;
             foreach (var ic in buffIcons) SizeBuff(ic);
             Size(meBox, PK_RIGHT * k, TOP_H * k);
             return TopBottom;
         }
+
+        /// <summary>Màn dọc: mép dưới hàng icon trạng thái (icon và dòng giờ) nối bên phải khung người chơi</summary>
+        float BuffBottom() => laidTall ? P(4) + buffS + Mathf.Round(10 * FONT_K) + 4 : 0;
 
         /// <summary>Mép phải khung người chơi (cả nút PK), đơn vị mockup chưa nhân TOP_K</summary>
         const float PK_RIGHT = 600;
@@ -199,10 +217,10 @@ namespace LacKiem.Runtime
             if (xv != xpV || xm != xpM) { xpV = xv; xpM = xm; xpFill.style.width = Length.Percent(Mathf.Clamp01((float)(xv / Math.Max(1, xm))) * 100); }
             double sv = Math.Floor(g.StaminaNow), sm = g.StaminaMax;
             if (sv != staV || sm != staM) { staV = sv; staM = sm; staFill.style.width = Length.Percent(Mathf.Clamp01((float)(sv / Math.Max(1, sm))) * 100); staTrack.tooltip = "Thể lực " + Js.Num(sv) + "/" + Js.Num(sm); }
-            int n = 0;
+            int n = 0, more = 0;
             foreach (var b in p.Buffs)
             {
-                if (n >= BUFF_MAX) break;
+                if (n >= buffCap) { more++; continue; }
                 var ic = n < buffIcons.Count ? buffIcons[n] : AddBuff();
                 n++;
                 if (ic.Id != b.Id || ic.Name != b.Name) { ic.Id = b.Id; ic.Name = b.Name; BuffLook(ic, b); ic.Sec = -2; }
@@ -211,7 +229,8 @@ namespace LacKiem.Runtime
                 if (sec != ic.Sec) { ic.Sec = sec; ic.Time.text = sec == -3 ? "Bật" : sec < 0 ? "" : $"{sec / 60}:{sec % 60:00}"; }
                 if (ic.El.style.display != DisplayStyle.Flex) ic.El.style.display = DisplayStyle.Flex;
             }
-            int rows = (n + 5) / 6;
+            if (more != buffMoreN) { buffMoreN = more; buffMore.text = more > 0 ? "+" + more : ""; buffMore.style.display = more > 0 ? DisplayStyle.Flex : DisplayStyle.None; buffMore.BringToFront(); }
+            int rows = laidTall ? 0 : (n + 5) / 6;
             if (rows != buffRowsN) { buffRowsN = rows; PlaceQuest(); }
             for (int i = n; i < buffIcons.Count; i++) if (buffIcons[i].El.style.display != DisplayStyle.None) { buffIcons[i].El.style.display = DisplayStyle.None; buffIcons[i].Id = null; }
         }

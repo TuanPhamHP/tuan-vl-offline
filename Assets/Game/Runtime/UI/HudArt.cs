@@ -309,6 +309,18 @@ namespace LacKiem.Runtime.UI
                     else { p.MoveTo(P(.38f, .28f)); p.LineTo(P(.62f, .5f)); p.LineTo(P(.38f, .72f)); }
                     p.Stroke();
                     return;
+                case "menu":
+                    // Nút ☰ mở, thu hàng icon (to-doi.md mục 3): ba vạch ngang
+                    p.lineWidth = s * .11f;
+                    p.BeginPath();
+                    for (int i = 0; i < 3; i++) { p.MoveTo(P(.2f, .28f + .22f * i)); p.LineTo(P(.8f, .28f + .22f * i)); }
+                    p.Stroke();
+                    return;
+                case "close":
+                    // Dấu đóng: hai vạch chéo (font không có ký tự ✕)
+                    p.lineWidth = s * .11f;
+                    p.BeginPath(); p.MoveTo(P(.27f, .27f)); p.LineTo(P(.73f, .73f)); p.MoveTo(P(.73f, .27f)); p.LineTo(P(.27f, .73f)); p.Stroke();
+                    return;
             }
         }
     }
