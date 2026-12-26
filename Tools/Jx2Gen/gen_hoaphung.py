@@ -36,8 +36,10 @@ NPCS = [
     ('jx8011_hpt', 'Hỏa Phụng Tử', 'hoaphungvld', 8011, 1552, 3211, 'Côn Lôn Tân Phó Chưởng Môn'),
     # Ngũ Hành Tôn Giả ở Thành Đô: dưỡng thành Kim Xà (script/equip_feed/equip_feed_npc.lua, docs/thiet-ke/kim-xa.md vòng 2)
     ('jx300_nhtg', 'Ngũ Hành Tôn Giả', 'nguhanhtongia', 300, 1921, 3576, 'Côn Lôn Tân Chưởng Môn'),
+    # Liên Chi ở Biện Kinh: Sự kiện tháng (script/ksgvn/autoexec/autoload_npc.lua dòng 6, mẫu Chủ quản Hỏa Khí phòng; docs/thiet-ke/su-kien-thang.md)
+    ('jx200_lienchi', 'Liên Chi', 'lienchi', 200, 1332, 2794, 'Chủ quản Hỏa Khí phòng'),
 ]
-NAMES = ['Trấn mộ lãnh quân', 'Côn Luân Nam đệ tử', 'Lò nướng bánh', 'Hồ Yêu', 'tianyuanshizhu', 'Côn Lôn Tân Chưởng Môn']
+NAMES = ['Trấn mộ lãnh quân', 'Côn Luân Nam đệ tử', 'Lò nướng bánh', 'Hồ Yêu', 'tianyuanshizhu', 'Côn Lôn Tân Chưởng Môn', 'Chủ quản Hỏa Khí phòng']
 
 
 @functools.lru_cache(maxsize=None)

@@ -208,6 +208,8 @@ namespace LacKiem.Sim
             c.MeritSpend += aw.Pts; c.Merit += aw.Merit;
             double hc = ChienTruong.HuanChuong(r);
             if (hc > 0) c.Mats[VanSuc.HUAN_CHUONG] = c.Mats[VanSuc.HUAN_CHUONG] + hc;
+            // Hộp Quà Sự Kiện (Game.SuKienThang.cs, ksg_system_listener.lua): 10 nhân (hệ số quân công, game chưa có nên 1, cộng 1 khi thắng)
+            SktGive(SuKienThang.SRC_CT * (1 + (r > 0 ? 1 : 0)), "Thưởng chiến trường");
             double day = Economy.DayOf(c.Epoch), xp = 0;
             if (c.Mats[ChienTruong.K_XP] != day) { c.Mats[ChienTruong.K_XP] = day; xp = Js.Round(aw.Xp * World.XpNeed(c.Lvl, c.Rebirth)); }
             Log($"Thưởng chiến trường: {Js.Num(aw.Pts)} điểm tích lũy, {Js.Num(aw.Merit)} công trạng" + (xp > 0 ? $", {Js.Num(xp)} kinh nghiệm" : "") + (hc > 0 ? $", {Js.Num(hc)} Huân chương anh hùng" : "") + $" (tích cực {Js.Num(Math.Min(ChienTruong.ACT_MAX, b.Act))}%).", "good");

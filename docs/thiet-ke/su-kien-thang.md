@@ -1,0 +1,62 @@
+# Sự kiện tháng
+
+Hệ sự kiện chạy theo tháng dương lịch của JX2 (`script/ksgvn/event/monthly` của server offline, bản VNG khoảng 2020 tới 2022). Mỗi tháng có một bộ áo riêng, gồm ba nguyên liệu và ba loại bánh; người chơi nhận Hộp Quà Sự Kiện khi đi phó bản và hoạt động, mở ra nguyên liệu, đổi bánh ở Liên Chi (Biện Kinh) rồi dùng bánh lấy kinh nghiệm và phần thưởng. Bản tra cứu đủ tệp và dòng ở `research/su-kien-thang/su-kien-thang.md` của `~/personal/jx2-combat-formula`.
+
+Ký hiệu: **[S]** theo server, **[Đ]** suy đoán hay quy đổi của game.
+
+## 1. Quyết định của chủ dự án (26/12/2026)
+
+- Làm đủ 12 tháng (72 món), chạy theo tháng dương lịch GMT+7 như server.
+- Tiêu Dao Ngọc (vật liệu đổi bánh thường) bán ở Ngự Các giá 2 linh thạch một viên như server (1 xu); không bán bằng linh thạch khóa.
+- Giữ ngưỡng và mốc của server (mở bánh C sau 2.000 bánh A và 2.000 bánh B, trần 5.000 mỗi loại, mốc tới 5.000), bù lại bằng cách nhân số Hộp Quà Sự Kiện của mọi nguồn lên 3 lần.
+- Thưởng game chưa có thì bỏ rồi chia lại trọng số như Túi Quà.
+
+## 2. Mười hai bộ áo [S]
+
+Tên sự kiện và mã món theo `monthly_head.lua`, tên và lời dẫn từng món theo `settings/item/activity_item.txt`, tranh theo cột tranh lớn của bảng đó. Dữ liệu sinh bởi `Tools/Jx2Gen/gen_sukien.py` vào `Assets/Game/Core/Data/SuKienThangData.cs`; tranh ở ô atlas 168 tới 239 (Hộp Quà Sự Kiện ô 166, Tiêu Dao Ngọc ô 167).
+
+| Tháng | Tên sự kiện | Nguyên liệu 1 / 2 / 3 | Bánh A / B / C |
+|---|---|---|---|
+| 1 | Vui Tết Đoàn Viên | Lá Dong / Gạo nếp / Đậu Xanh Thịt Heo | Bánh Tét / Bánh Chưng / Bánh Chưng Thập Cẩm |
+| 2 | Phúc Lộc Đầu Xuân | Trái cây / Bút Nghiên Giấy Mực / Hồng bao | Mâm Ngũ Quả / Câu Đối Đỏ / Lì Xì Đại Cát |
+| 3 | Quốc Sắc Thiên Hương | Hổ Phách / Túi Xạ Hương / Phụng Huyết Hương | Nước Hoa Khô / Nước Hoa Tinh Chất / Quốc Sắc Thiên Hương |
+| 4 | Đại Lễ Pháo Hoa | Ngòi Pháo / Ống Phóng / Thuốc Nổ | Pháo Hoa Huy Hoàng / Pháo Hoa Rực Rỡ / Pháo Hoa Đại Lễ |
+| 5 | Giải Nhiệt Ngày Hè | Các loại đậu / Đường Phèn / Hạt Sen | Chè ba màu / Chè Thập Cẩm / Chè Sen |
+| 6 | Trở Về Tuổi Thơ | Diều Giấy / Con Quay / Robot | Hộp Đồ Chơi Nhỏ / Hộp Đồ Chơi Lớn / Thùng Đồ Chơi |
+| 7 | Tuổi Học Trò | Bút Mực / Tập Vở / Hoa Phụng Hoàng | Kỷ Yếu / Lưu Bút / Sổ Tay Kỷ Niệm |
+| 8 | Thất Tịch Cầu Duyên | Nước Mắt Chức Nữ / Đóa Hoa Ngưu Lang / Cầu Ô Thước | Hộp Quà Ngưu Lang / Hộp Quà Chức Nữ / Hộp Quà Uyên Ương |
+| 9 | Vui Hội Đêm Trăng | Bột mì / Nhân Bánh / Nhân Bánh Thập Cẩm | Bánh trung thu / Bánh đặc biệt / Bánh thập cẩm |
+| 10 | Quốc Sắc Thiên Hương | Xạ hương / Túi Thơm / Túi Thơm Đặc Biệt | Nước hoa thường / Nước Hoa Khô / Nước Hoa Nồng Nàn |
+| 11 | Tôn Sư Trọng Đạo | Túi Quà / Giấy Bạc / Thiệp Tôn Sư | Hộp Quà Bạc / Hộp Quà Bạch Kim / Hộp Quà Tôn sư |
+| 12 | Giáng Sinh An Lành | Cây thông giáo hội / Vật Trang Trí / Ngôi Sao Giáng Sinh | Cây Thông An Lành / Cây Thông ấm áp / Cây Thông Giáng Sinh |
+
+Tên giữ đúng chữ server, chỉ sửa chữ dính ("Túi ThơmĐặc Biệt") và viết hoa đầu tên. Tháng 3 và tháng 10 cùng tên sự kiện, "Nước Hoa Khô" của hai tháng là hai món khác nhau như server.
+
+## 3. Luật
+
+- **Hộp Quà Sự Kiện** (2/1/50263) **[S]**: mở ra một lần nguyên liệu 1 (40%), 2 (40%) hay 3 (20%) của tháng đang chạy, mỗi lần 5 tới 20 cái, không khóa. Mở ở Túi đồ hay ở Liên Chi (mở một hay mở hết). Không xét cấp.
+- **Nguồn hộp** (`ksg_system_listener.lua`, số server nhân 3): online 60 phút trong ngày 5; mỗi ải Lương Sơn, Vạn Kiếm Trũng, Địa Huyền Cung, Tàng Kiếm, Kiếm Đãng Yến Vân 5; mỗi ải Thái Nhất Tháp 2; trả việc sư môn 5; hết trận chiến trường 10, thắng 20 (hệ số quân công game chưa có nên là 1) **[Đ]**; boss thế giới: tự tay hạ 50, Đại Chiến Bảo Hạp 10, Rương Vàng 20; thu hoạch cây Bồ Đề Rụng Vàng 5, cây khác 2. Không có trần ngày. Các hoạt động game chưa có (Thái Hư, Tử Quang Các, Thiên Môn Trận, vận tiêu, thương hội, Tài Nguyên Chiến, Sao May Mắn, Nữ Oa Bảo Hạp) thì bỏ.
+- **Đổi bánh** ở Liên Chi, ba nút ×1, ×10, ×100 **[S]**: 10 nguyên liệu 1, 10 nguyên liệu 2 và 20 Tiêu Dao Ngọc ra một bánh A hay B (mỗi bên một nửa); 1 bánh A, 1 bánh B và 20 nguyên liệu 3 ra một bánh C. Cần từ cấp 80.
+- **Dùng bánh** ở Túi đồ hay ở Liên Chi **[S]**: từ cấp 80 (trùng sinh × 100 + cấp); mỗi loại tối đa 5.000 cái một tháng; bánh C chỉ dùng được khi đã dùng 2.000 bánh A và 2.000 bánh B. Bánh A, B cho 10 triệu, bánh C 20 triệu kinh nghiệm JX2, quy về game theo tỉ lệ Túi Quà (5 triệu kinh nghiệm JX2 bằng 500 × cấp, tức 1.000 × cấp và 2.000 × cấp; cấp tối đa thì không có) **[Đ]**, cộng một lần rút bảng thưởng.
+- **Bảng 1** (bánh A, B): kinh nghiệm 5,9 tới 12 triệu (quy đổi như trên), 50 danh vọng, 50 điểm sư môn, bình máu, bình nội lực, bình cả hai bậc 4, Bạch Câu Hoàn, Tẩy Tủy linh đơn, Tiêu Kiếp Tán, Tiểu Nhân Sâm, hạt Bồ Đề Bình Dân, hạt Bồ Đề Rụng Vàng, Thiên Thạch linh thạch, Định Hồn Thiên Thạch Thần Thạch. Bỏ 25% trọng số game chưa có (mật tịch siêu cấp, chân khí, Mảnh Thái Dịch, Tam Thanh Hoàn, Lục Thần Hoàn, Thần Nông Đơn, Quân Công, lịch luyện, Đấu Hồn, Tàng Rương, Tinh Hồn, Nguyệt Phách, Túi Sách Kỹ Năng Thú Nuôi) rồi chia lại phần còn lại.
+- **Bảng 2** (bánh C): kinh nghiệm 6 tới 34 triệu, 1.000 công trạng, 20 điểm Phong Hoa, 50 Hiệp Nghĩa Chi Chứng, Bạch Câu Tiên Đơn, Thiên Thạch Tinh Thạch, Đại Nhân Sâm, Thiên Thạch linh thạch, Định Hồn, Tu Chân Yếu Quyết, Nữ Oa Tinh Thạch, Hỏa Phụng Linh (Túi Hỏa Phụng của server mở ra 1 Hỏa Phụng Linh), Thiên Môn Kim Lệnh, Thiên Cang Lệnh. Server ghi tổng 101 nên 1% cuối không bao giờ ra; game bỏ phần chưa có rồi chia lại nên mọi dòng giữ lại ra đúng trọng số danh nghĩa **[Đ]**.
+- **Mốc bánh C** (trao đúng lần dùng thứ N) **[S]**: 200 lần 2.000 điểm Phong Hoa, 400 lần 300 Bí Kíp Gói Xôi (Mảnh Mật Tịch), 500 lần 2 Thiên Thạch Tinh Thạch, 800 lần 1 Đại Định Hồn, 1.800 lần 2 Hỏa Phụng Linh, 2.000 lần 2 Thiên Môn Kim Lệnh, 2.200 lần 2 Thiên Cang Lệnh, 4.000 lần 3 Hỏa Phụng Linh. Các mốc có món game chưa có (Quân Công, Kinh Nghiệm Đơn-Cao, Cổ Phổ, Thần Tài Bảo Rương, Thẻ Ngoại Trang Chí Tôn, Khôi Lỗi Cơ Quan Nhân, Nguyệt Phách) bỏ.
+- **Quà khi đủ 2.000** (mỗi tháng một lần, nhận ở Liên Chi) **[S]**: đủ 2.000 bánh A được 10.000 danh vọng, 10.000 điểm sư môn, 3.000 điểm Phong Hoa; đủ 2.000 bánh B được 100 Bột Trân Châu. Kinh Nghiệm Đơn-Siêu và Mảnh Cơ Quan Mặc Gia game chưa có nên bỏ.
+- Hạn 7 ngày, 14 ngày của món thưởng trên server bỏ như Túi Quà. Thưởng hiếm báo toàn server.
+- **Sang tháng**: lần đầu mở game, mỗi lần qua ngày, và mỗi khi nhận, mở, đổi, dùng, game xét tháng; sang tháng thì thu hồi mọi Hộp Quà Sự Kiện, nguyên liệu và bánh của các tháng khác (server chỉ xóa tháng liền trước; game offline hay vắng lâu nên xóa hết **[Đ]**), đặt lại số đã dùng và cờ quà.
+- **NPC Liên Chi** ở Biện Kinh, map 200 (1332, 2794), mẫu "Chủ quản Hỏa Khí phòng" (`autoload_npc.lua`), dùng model `passby_085_085_085a` đã nhập. Hội thoại có: tên sự kiện, số bánh đã dùng, mốc kế tiếp, mở hộp, đổi bánh ×1, ×10, ×100, dùng bánh 1 hay 100, nhận quà 2.000.
+- Lưu ở `c.Mats` (tháng đang ghi, số bánh A, B, C đã dùng, cờ quà), không tăng `SAVE_V`. Gieo bằng RNG riêng của sự kiện, không đụng chuỗi ngẫu nhiên chiến đấu. Auto không tự mở hộp, đổi hay dùng bánh.
+
+## 4. Code
+
+- `Assets/Game/Core/Data/SuKienThang.cs`: hằng số, bảng thưởng, mốc, quà, thông tin hiển thị; `SuKienThangData.cs` sinh bởi `gen_sukien.py`.
+- `Assets/Game/Core/Sim/Game.SuKienThang.cs`: sang tháng, nhận, mở hộp, đổi, dùng bánh, quà. Nguồn hộp gắn ở `Game.Welfare.cs`, `LuongSon`, `VanKiemTrung`, `DiaHuyenCung`, `ThaiNhatThap`, `Dungeon` (Tàng Kiếm), `YenVan`, `SectTask`, `Plant`, `ChienTruong`, `WorldBoss`.
+- `Assets/Game/Runtime/UI/HudSuKien.cs`: hội thoại Liên Chi.
+- Ngự Các: Tiêu Dao Ngọc trong `Shops.NGU_CAC_FREE_ONLY` (chỉ bày ở Ngự Các thường).
+- Kiểm tra: `SuKienThangTests`.
+
+## 5. Chưa chốt
+
+- Hệ số kinh nghiệm theo tỉ lệ Túi Quà là quy đổi của agent; nếu chủ dự án muốn bánh cho nhiều hơn thì đổi `SuKienThang.Xp`.
+- Số hộp mỗi ngày trong game chưa đo bằng sim (sim không gọi online 60 phút, auto không mở hộp).
+- Tên, lời dẫn giữ nguyên chữ server; nếu muốn tên vui theo `giao-dien/trang-bi.md` mục 5 thì giao agent thiết kế.

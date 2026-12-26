@@ -1,0 +1,188 @@
+// Sự kiện tháng theo hệ script/ksgvn/event/monthly của server JX2 (docs/thiet-ke/su-kien-thang.md; tra cứu ở research/su-kien-thang của
+// jx2-combat-formula). Chủ dự án chốt 26/12/2026: đủ 12 tháng theo tháng dương lịch GMT+7; Tiêu Dao Ngọc bán ở Ngự Các 2 linh thạch, không bán
+// bằng linh thạch khóa; ngưỡng, mốc giữ số server và số Hộp Quà Sự Kiện phát ra nhân BOX_MUL; thưởng game chưa có thì bỏ rồi chia lại trọng số.
+// Bộ áo 12 tháng ở SuKienThangData.cs (sinh bởi Tools/Jx2Gen/gen_sukien.py); luật chạy ở Sim/Game.SuKienThang.cs.
+using System.Collections.Generic;
+using LacKiem.Core;
+
+namespace LacKiem.Data
+{
+    /// <summary>Một món của bộ áo tháng: khóa món hàng (skt_ + mã 2/200/x), tên, lời dẫn của server, ô atlas jx2goods</summary>
+    public sealed class SktItem
+    {
+        public readonly string Id, Name, Desc; public readonly int Cell;
+        public SktItem(string id, string name, string desc, int cell) { Id = id; Name = name; Desc = desc; Cell = cell; }
+    }
+
+    /// <summary>Bộ áo của một tháng: tháng, tên sự kiện, sáu món (nguyên liệu 1, 2, 3, bánh A, B, C)</summary>
+    public sealed class SktMonth
+    {
+        public readonly int Month; public readonly string Name; public readonly SktItem[] Items;
+        public SktMonth(int month, string name, SktItem[] items) { Month = month; Name = name; Items = items; }
+        public string Mat(int i) => Items[i - 1].Id;
+        public string Cake(int i) => Items[2 + i].Id;
+    }
+
+    /// <summary>
+    /// Một dòng thưởng: trọng số server (W, %), món hàng Id × N, kinh nghiệm JX2 Xp (quy đổi theo SuKienThang.Xp), danh vọng, điểm sư môn, điểm
+    /// Phong Hoa, công trạng, bình thuốc Pot ("hp:3", bậc Economy.POTS), báo toàn server News; Jx2 là mã server để đối chiếu
+    /// </summary>
+    public sealed class SktAward
+    {
+        public double W, N = 1, Xp, Fame, Sumon, Ph, Merit; public string Id, Pot, Jx2; public bool News;
+    }
+
+    public static partial class SuKienThang
+    {
+        /// <summary>Hộp Quà Sự Kiện 2/1/50263, Tiêu Dao Ngọc 2/1/30603</summary>
+        public const string HOP = "hop_qua_su_kien", TDN = "tieu_dao_ngoc";
+        /// <summary>Vai NPC Liên Chi ở Biện Kinh (autoload_npc.lua: map 200 (1332, 2794), mẫu Chủ quản Hỏa Khí phòng)</summary>
+        public const string ROLE = "lienchi";
+        /// <summary>Cấp tham gia (GetBigLevel = trùng sinh × 100 + cấp, MONTHLY_EVENT_REQUIRE_LEVEL)</summary>
+        public const double LVL = 80;
+        /// <summary>Trần dùng mỗi loại bánh mỗi tháng (MONTHLY_EVENT_MAX_USE); bánh C mở khi đã dùng REQ_USE bánh A và REQ_USE bánh B; quà khi đủ GIFT_REQ</summary>
+        public const double MAX_USE = 5000, REQ_USE = 2000, GIFT_REQ = 2000;
+        /// <summary>Đổi bánh thường: 10 nguyên liệu 1, 10 nguyên liệu 2, 20 Tiêu Dao Ngọc ra một bánh A hay B (50%); bánh C: 1 A, 1 B, 20 nguyên liệu 3</summary>
+        public const double EX_M1 = 10, EX_M2 = 10, EX_TDN = 20, EX_M3 = 20, EX_AB_P = 0.5;
+        /// <summary>Ba nút đổi của NPC (×1, ×10, ×100)</summary>
+        public static readonly double[] EX_TIMES = { 1, 10, 100 };
+        /// <summary>Mở hộp: rút một lần nguyên liệu 1 (40%), 2 (40%), 3 (20%), mỗi lần random(5, 20) cái (monthlyEvent_DropMaterial)</summary>
+        public static readonly double[] BOX_P = { 0.4, 0.4, 0.2 };
+        public const int BOX_LO = 5, BOX_HI = 20;
+        /// <summary>Chủ dự án 26/12/2026: giữ ngưỡng server, bù bằng số hộp mỗi nguồn nhân BOX_MUL</summary>
+        public const double BOX_MUL = 3;
+        /// <summary>Số hộp mỗi nguồn theo ksg_system_listener.lua (trước khi nhân BOX_MUL)</summary>
+        public const double SRC_ONLINE = 5, SRC_DUN = 5, SRC_TNT = 2, SRC_SECT = 5, SRC_WB_KILL = 50, SRC_WB_SMALL = 10, SRC_WB_BIG = 20;
+        /// <summary>Chiến trường: Thôn trang 10, Thảo cốc 10, Thành trì 15, Nhạn Môn Quan 20 nhân (hệ số quân công, game chưa có nên là 1, cộng 1 khi thắng)</summary>
+        public const double SRC_CT = 10;
+        /// <summary>Trồng cây: thu hoạch cây lớn 5, cây nhỏ 2 (Bát Nhã lớn, nhỏ của server; game là cây Bồ Đề)</summary>
+        public const double SRC_PLANT_BIG = 5, SRC_PLANT_SMALL = 2;
+        /// <summary>Kinh nghiệm JX2 của bánh A, B và bánh C (MONTHLY_EVENT_AWARD_EXP1, 2)</summary>
+        public const double EXP_AB = 10e6, EXP_C = 20e6;
+        /// <summary>
+        /// Kinh nghiệm JX2 quy về game theo tỉ lệ Túi Quà đã chốt [Đ]: 5.000.000 kinh nghiệm JX2 bằng TuiQua.XP_PER_LVL × cấp; cấp tối đa thì 0 như
+        /// Túi Quà
+        /// </summary>
+        public static double Xp(double jx2, double lvl) => lvl >= World.LEVEL_MAX ? 0 : jx2 / 5e6 * TuiQua.XP_PER_LVL * lvl;
+
+        /// <summary>Bộ áo của tháng m (1..12)</summary>
+        public static SktMonth Month(int m) => MONTHS[(m - 1 + 1200) % 12];
+
+        /// <summary>
+        /// Bảng 1 (bánh A, B; _g_monthlyEvent_AwardType1, tổng 100): chỉ giữ dòng game đã có, rút theo trọng số còn lại (chia lại, như Túi Quà).
+        /// Ba thuốc 1/0/6, 11, 16 quy về bình bậc 4 như MonPhoBan.POTS; Cây Bát Nhã nhỏ, Cây Bát Nhã là hạt cây Bồ Đề (MonPhoBan.SEED_OF). Hạn 7
+        /// ngày của server bỏ, như Túi Quà
+        /// </summary>
+        public static readonly SktAward[] AWARD1 =
+        {
+            new SktAward { W = 10, Xp = 5.9e6 }, new SktAward { W = 8, Xp = 6.8e6 }, new SktAward { W = 6, Xp = 7.9e6 },
+            new SktAward { W = 5, Xp = 8.6e6 }, new SktAward { W = 4, Xp = 9.9e6 }, new SktAward { W = 3, Xp = 12e6 },
+            new SktAward { W = 2, Fame = 50 }, new SktAward { W = 2.5, Sumon = 50 },
+            new SktAward { W = 5, Pot = "hp:3", Jx2 = "1/0/6" }, new SktAward { W = 5, Pot = "mp:3", Jx2 = "1/0/11" }, new SktAward { W = 5, Pot = "hp:3,mp:3", Jx2 = "1/0/16" },
+            new SktAward { W = 4, Id = Economy.PILL, Jx2 = "2/1/270" }, new SktAward { W = 0.5, Id = MonPhoBan.TAY_TUY_LINH, Jx2 = "2/0/137" },
+            new SktAward { W = 2, Id = GiangHo.PK_PILL, Jx2 = "2/0/141" }, new SktAward { W = 3, Id = Jx2Books.K_SAM_TIEU, Jx2 = "2/0/552" },
+            new SktAward { W = 6, Id = "hat_bo_de_binh_dan", Jx2 = "2/0/504" }, new SktAward { W = 3, Id = "hat_bo_de_vang", Jx2 = "2/0/398" },
+            new SktAward { W = 0.5, Id = MonPhoBan.TT_LINH_THACH, News = true, Jx2 = "2/1/1068" }, new SktAward { W = 0.5, Id = TrangBiBoCt.DINH_HON, News = true, Jx2 = "2/1/1067" },
+        };
+        /// <summary>Dòng của bảng 1 game chưa có, bị bỏ (tên, trọng số server); cộng AWARD1 ra 100</summary>
+        public static readonly (string Name, double W)[] DROP1 =
+        {
+            ("Mật tịch siêu cấp lưu phái", 0.1), ("100 chân khí", 1), ("Mảnh Thái Dịch", 2), ("Tam Thanh Hoàn", 4), ("Lục Thần Hoàn", 4), ("Thần Nông Đơn", 3),
+            ("Quân Công Chương", 3), ("Quân Công Đại", 2), ("Quân Công Huy Hoàng", 1), ("50 điểm lịch luyện", 2), ("Đấu Hồn", 1), ("Tàng Rương", 0.8),
+            ("Tinh Hồn", 0.7), ("Nguyệt Phách", 0.3), ("Túi Sách Kỹ Năng Thú Nuôi Cấp 6", 0.1),
+        };
+        /// <summary>
+        /// Bảng 2 (bánh C; _g_monthlyEvent_AwardType2, tổng server 101 nên 1% cuối không bao giờ ra): chỉ giữ dòng game đã có rồi chia lại trọng số,
+        /// nên Thiên Cang Lệnh ra đúng trọng số danh nghĩa [Đ]; Túi Hỏa Phụng mở ra 1 Hỏa Phụng Linh nên trao thẳng Hỏa Phụng Linh; công trạng
+        /// cộng vào công trạng chiến trường
+        /// </summary>
+        public static readonly SktAward[] AWARD2 =
+        {
+            new SktAward { W = 9, Xp = 6e6 }, new SktAward { W = 5, Xp = 12e6 }, new SktAward { W = 4, Xp = 18e6 },
+            new SktAward { W = 4, Xp = 24e6 }, new SktAward { W = 3, Xp = 28e6 }, new SktAward { W = 3, Xp = 34e6 },
+            new SktAward { W = 3, Merit = 1000 }, new SktAward { W = 1, Ph = 20 },
+            new SktAward { W = 1, Id = VanSuc.HIEP_NGHIA, N = 50, Jx2 = "2/1/30912" }, new SktAward { W = 2, Id = MonPhoBan.BACH_CAU_TIEN, Jx2 = "2/1/1008" },
+            new SktAward { W = 1, Id = TrangBiBoCt.TTTT, Jx2 = "2/1/1009" }, new SktAward { W = 3, Id = Jx2Books.K_SAM_DAI, Jx2 = "2/0/553" },
+            new SktAward { W = 0.5, Id = MonPhoBan.TT_LINH_THACH, News = true, Jx2 = "2/1/1068" }, new SktAward { W = 0.5, Id = TrangBiBoCt.DINH_HON, News = true, Jx2 = "2/1/1067" },
+            new SktAward { W = 4.5, Id = Jx2Books.K_TU_CHAN, Jx2 = "2/0/554" }, new SktAward { W = 0.5, Id = Jx2Books.K_NU_OA, Jx2 = "2/1/504" },
+            new SktAward { W = 0.1, Id = TrangBiBo.HPL, News = true, Jx2 = "2/1/50020" }, new SktAward { W = 0.5, Id = TrangBiBo.KIM, News = true, Jx2 = "2/1/30370" },
+            new SktAward { W = 0.5, Id = TrangBiBo.CANG, News = true, Jx2 = "2/95/204" },
+        };
+        /// <summary>Dòng của bảng 2 game chưa có, bị bỏ (tên, trọng số server); cộng AWARD2 ra 101</summary>
+        public static readonly (string Name, double W)[] DROP2 =
+        {
+            ("Đấu Hồn", 1), ("Linh Chi Tục Mệnh Hoàn", 3), ("Dao Trì Đại Hoàn Đơn", 3), ("Tuyết Sâm Phản Khí Hoàn", 3), ("Vé Đổi Trang Sức Ngoại Trang", 2),
+            ("Tam Thanh Tiên Đơn", 3), ("Lục Thần Tiên Đơn", 2), ("Thất Hoa Tụ Linh Tán", 4), ("Bát Bảo Tẩy Tủy Đơn", 1), ("Tàng Rương", 1), ("Mảnh Thái Dịch", 3),
+            ("Trứng Linh Thú-Cao", 0.3), ("Quân Công Đại", 4), ("Quân Công Huy Hoàng", 2), ("Thần Tài Bảo Rương", 0.1), ("Bánh ít bát bảo", 4), ("Bánh ít chân gà", 4),
+            ("5 Bánh Bột Vàng", 5), ("5 Minh Nguyệt Dạ", 5), ("5 Tây Bắc Vọng", 4.4), ("Túi Sách Kỹ Năng Thú Nuôi Cấp 6", 0.05), ("Thẻ Tọa Kỵ Truyền Thuyết", 0.05),
+        };
+        /// <summary>
+        /// Mốc dùng bánh C (_g_monthlyEvent_AwardAccumulate): trao khi số đã dùng bằng đúng mốc. Giữ mốc có món game đã có; mốc 10, 50, 300, 600
+        /// (Quân Công), 100 (Kinh Nghiệm Đơn-Cao), 1.200 (Cổ Phổ), 1.600 (Thần Tài Bảo Rương), 2.500 (Thẻ Ngoại Trang Chí Tôn), 3.000 (Khôi Lỗi Cơ Quan
+        /// Nhân), 5.000 (Nguyệt Phách) bỏ
+        /// </summary>
+        public static readonly (double At, SktAward A)[] MILESTONES =
+        {
+            (200, new SktAward { Ph = 2000 }), (400, new SktAward { Id = "manh_mat_tich", N = 300 }), (500, new SktAward { Id = TrangBiBoCt.TTTT, N = 2 }),
+            (800, new SktAward { Id = MonPhoBan.DAI_DINH_HON }), (1800, new SktAward { Id = TrangBiBo.HPL, N = 2 }),
+            (2000, new SktAward { Id = TrangBiBo.KIM, N = 2, News = true }), (2200, new SktAward { Id = TrangBiBo.CANG, N = 2, News = true }),
+            (4000, new SktAward { Id = TrangBiBo.HPL, N = 3, News = true }),
+        };
+        /// <summary>
+        /// Quà khi đã dùng GIFT_REQ bánh A (Gift1) hay bánh B (Gift2), mỗi tháng nhận một lần ở Liên Chi. Kinh Nghiệm Đơn-Siêu, Mảnh Cơ Quan Mặc Gia
+        /// game chưa có nên bỏ
+        /// </summary>
+        public static readonly SktAward[][] GIFTS =
+        {
+            new[] { new SktAward { Fame = 10000 }, new SktAward { Sumon = 10000 }, new SktAward { Ph = 3000 } },
+            new[] { new SktAward { Id = ThuongHai.DUST, N = 100 } },
+        };
+
+        /* ---------- Lưu ở c.Mats ---------- */
+        /// <summary>Tháng đang ghi (năm × 12 + tháng), số bánh A, B, C đã dùng, cờ quà (bit 1 Gift1, bit 2 Gift2)</summary>
+        public const string K_VER = "skt_ver", K_A = "skt_dung_a", K_B = "skt_dung_b", K_C = "skt_dung_c", K_GIFT = "skt_qua";
+
+        /* ---------- Món hàng ---------- */
+        static HashSet<string> all;
+        /// <summary>Món của sự kiện (hộp, Tiêu Dao Ngọc, 72 món của 12 tháng)</summary>
+        public static bool IsGoods(string id) { if (id == null) return false; if (all == null) { var h = new HashSet<string>(LOOKS.Keys); all = h; } return all.Contains(id); }
+        /// <summary>Tháng của một món 2/200/x (1..12), 0 khi không phải</summary>
+        public static int MonthOfItem(string id)
+        {
+            foreach (var m in MONTHS) foreach (var it in m.Items) if (it.Id == id) return m.Month;
+            return 0;
+        }
+        /// <summary>Tên, lời dẫn, ô atlas: hộp, Tiêu Dao Ngọc theo other.txt; 72 món theo activity_item.txt (gen_sukien.py)</summary>
+        /// (dựng lười ở lần dùng đầu: MONTHS ở tệp sinh SuKienThangData.cs, thứ tự khởi tạo giữa hai tệp của partial class không cố định)
+        public static Dictionary<string, GoodsLook> LOOKS => looks ??= BuildLooks();
+        static Dictionary<string, GoodsLook> looks;
+        static Dictionary<string, GoodsLook> BuildLooks()
+        {
+            var d = new Dictionary<string, GoodsLook>
+            {
+                [HOP] = new GoodsLook { Name = "Hộp Quà Sự Kiện", Kind = "Túi", Desc = "Hộp quà sự kiện, nhận được khi tham gia các phó bản và hoạt động trong game. Mở ra nhận được nguyên liệu sự kiện tháng; hết hạn khi sang tháng.", Art = "jx2goods:166", Quality = 3 },
+                [TDN] = new GoodsLook { Name = "Tiêu Dao Ngọc", Kind = "Nguyên liệu", Desc = "Vật phẩm sự kiện.", Art = "jx2goods:167", Quality = 2 },
+            };
+            foreach (var m in MONTHS)
+                for (int i = 0; i < m.Items.Length; i++)
+                {
+                    var it = m.Items[i];
+                    d[it.Id] = new GoodsLook { Name = it.Name, Kind = i < 3 ? "Nguyên liệu" : "Bánh sự kiện", Desc = it.Desc, Art = "jx2goods:" + it.Cell, Quality = i < 3 ? 2 : i < 5 ? 3 : 4 };
+                }
+            return d;
+        }
+        /// <summary>Dòng công dụng ở thẻ món (Shops.UseLine); null khi không phải món của sự kiện</summary>
+        public static string UseLine(string id)
+        {
+            if (id == HOP) return "Dùng: nhận 5 tới 20 nguyên liệu 1, 2 (40% mỗi loại) hay 3 (20%) của sự kiện tháng đang chạy. Hộp của tháng trước bị thu hồi khi sang tháng.";
+            if (id == TDN) return $"Đổi bánh sự kiện ở Liên Chi (Biện Kinh): mỗi bánh thường cần {Js.Num(EX_TDN)} viên.";
+            int mo = MonthOfItem(id); if (mo == 0) return null;
+            var m = Month(mo); int i = System.Array.FindIndex(m.Items, x => x.Id == id);
+            string when = $"Sự kiện {m.Name} (tháng {mo}). ";
+            if (i < 2) return when + $"Ở Liên Chi (Biện Kinh): {Js.Num(EX_M1)} {m.Items[0].Name}, {Js.Num(EX_M2)} {m.Items[1].Name} và {Js.Num(EX_TDN)} Tiêu Dao Ngọc đổi một bánh {m.Items[3].Name} hay {m.Items[4].Name}.";
+            if (i == 2) return when + $"Ở Liên Chi: 1 {m.Items[3].Name}, 1 {m.Items[4].Name} và {Js.Num(EX_M3)} {m.Items[2].Name} đổi một {m.Items[5].Name}.";
+            if (i < 5) return when + $"Dùng (từ cấp {Js.Num(LVL)}): nhận kinh nghiệm và một phần thưởng ngẫu nhiên, mỗi tháng tối đa {Js.Num(MAX_USE)} cái.";
+            return when + $"Dùng (từ cấp {Js.Num(LVL)}, đã dùng {Js.Num(REQ_USE)} {m.Items[3].Name} và {Js.Num(REQ_USE)} {m.Items[4].Name}): nhận kinh nghiệm, phần thưởng ngẫu nhiên và quà theo mốc số lần dùng.";
+        }
+    }
+}

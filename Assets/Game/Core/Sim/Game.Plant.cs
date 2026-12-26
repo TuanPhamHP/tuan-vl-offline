@@ -126,6 +126,8 @@ namespace LacKiem.Sim
             var c = C; var x = RipeNear(); if (x == null || Dead || Duel != null) return null;
             var d = Plants.Of(x.Kind); var m = c.Mats; PlantDay(); var r = new PlantHarvest { Kind = x.Kind };
             x.Done = c.Epoch;
+            // Hộp Quà Sự Kiện (Game.SuKienThang.cs, ksg_system_listener.lua): cây Bồ Đề Rụng Vàng (Bát Nhã lớn của server) 5, cây khác 2
+            SktGive(d.Seed == "hat_bo_de_vang" ? SuKienThang.SRC_PLANT_BIG : SuKienThang.SRC_PLANT_SMALL, "Thu hoạch cây");
             // Cố định
             r.Xp = c.Lvl >= World.LEVEL_MAX ? 0 : Js.Round(World.XpNeed(c.Lvl, c.Rebirth) * d.Xp);
             GainFame(d.Fame); r.Fame += d.Fame;

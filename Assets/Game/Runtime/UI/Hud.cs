@@ -944,6 +944,8 @@ namespace LacKiem.Runtime
                 if (npcId == TrangBiBoCt.HPT_NPC && CtUpBox(true) == 0) Say("Mặc trang bị Lôi Hổ +7 (trang sức không cần) để nâng lên Hỏa Phụng; tỉ lệ 10%, trang sức 5%, trượt thì món giữ nguyên và được 1 Hỏa Phụng Tinh Hoa.");
                 // Chuỗi Hỏa Phụng (HudHoaPhung.cs): nhận, trả việc ở Hỏa Phụng Tử, Đệ Tử Côn Lôn, Yêu Hồ; vào Vạn Linh Đài ở Yêu Hồ
                 if (n.Role == HoaPhung.R_HPT || n.Role == HoaPhung.R_DTCL || n.Role == HoaPhung.R_YH) HpChainBox(g, n.Role, Say, Why);
+                // Liên Chi (Biện Kinh): Sự kiện tháng (HudSuKien.cs)
+                if (n.Role == SuKienThang.ROLE) SktNpcBox(g, Say, Why);
                 if (n.Role == HoaPhung.R_YH) HpYhBox(g, Say, Why);
                 // Hỏa Long Đỉnh: nâng vũ khí Hỏa Phụng cấp 1 đang mặc lên cấp 2 (công thức 39b, cửa hàng 3052)
                 if (n.Role == HoaPhung.R_HLD) { Say(HoaPhung.SAY_HLD); if (CtUpBox(true) == 0) Say("Chưa mặc vũ khí Hỏa Phụng cấp 1 nào nâng được ở đây."); }

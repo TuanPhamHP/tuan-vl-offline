@@ -287,6 +287,23 @@ GOODS += [
     ('dai_dinh_hon', r'\image\item\other\强化精石.spr', 'Đại Định Hồn'),
 ]
 
+# Sự kiện tháng (Data/SuKienThang.cs, docs/thiet-ke/su-kien-thang.md): Hộp Quà Sự Kiện 2/1/50263 ô 166, Tiêu Dao Ngọc 2/1/30603 ô 167 (tranh lớn
+# theo other.txt), rồi 72 món 2/200/x của 12 tháng từ ô 168 theo gen_sukien.items() (tranh lớn cột 19 của activity_item.txt)
+GOODS += [
+    ('hop_qua_su_kien', r'\image\item\other\礼盒红.spr', 'Hộp Quà Sự Kiện'),
+    ('tieu_dao_ngoc', r'\image\item\other\玄阴令a0.spr', 'Tiêu Dao Ngọc'),
+]
+
+
+def _sukien():
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import gen_sukien  # noqa: E402
+    assert len(GOODS) == gen_sukien.FIRST_CELL, 'GOODS phải dừng ở ô %d trước 72 món sự kiện' % gen_sukien.FIRST_CELL
+    return [(k, spr, name) for k, spr, name, _, _, _, _ in gen_sukien.items()]
+
+
+GOODS += _sukien()
+
 
 if __name__ == '__main__':
     main()

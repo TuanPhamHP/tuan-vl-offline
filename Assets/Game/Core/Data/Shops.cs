@@ -138,6 +138,11 @@ namespace LacKiem.Data
         /// 1 linh thạch khóa (chủ dự án 23/12/2026), Ngự Các thường không bán. Nhiệm vụ mới đòi món kỹ năng sống thì thêm vào đây
         /// </summary>
         public static readonly string[] NGU_CAC_QUEST = { "banh_ngo", "linh_phu_chi", "chu_sa" };
+        /// <summary>
+        /// Món chỉ bán ở Ngự Các thường (linh thạch), không bày ở Ngự Các khóa: Tiêu Dao Ngọc của Sự kiện tháng (ib.txt 1 xu, chủ dự án chốt 26/12/2026
+        /// không bán bằng linh thạch khóa)
+        /// </summary>
+        public static readonly string[] NGU_CAC_FREE_ONLY = { SuKienThang.TDN };
         /// <summary>Giá xu ở Ngự Các JX2 của các món có trong bảng ib.txt (Đại Bạch Câu hoàn 2/1/1007, Lệnh bài mở rộng rương 2/1/50257, ngựa Bách Thú)</summary>
         static readonly JsMap<double> NGU_CAC_XU = new JsMap<double>
         {
@@ -158,6 +163,8 @@ namespace LacKiem.Data
             [TinhLuc.HOAN] = 100, [TinhLuc.TIEU_HOAN] = 20,
             // Túi Trang Bị Kim Xà: 150 xu (tin VNG 6376, 6/2013)
             [KimXa.BAG] = KimXa.BAG_XU,
+            // Tiêu Dao Ngọc 1 xu một viên (ib.txt dòng 4, 5: túi 100 viên 100 xu, bao 1.000 viên 1.000 xu; game bán lẻ từng viên)
+            [SuKienThang.TDN] = 1,
             // Bí Ngân Toản 120 xu, Bí Ngân Chùy 180 xu, Luyện Lô Thiết cấp 3 1.800 xu (tin VNG 6376); Băng Tinh Thạch 90 xu (chú thích đầu bingjingshi.lua)
             [MonPhoBan.BI_NGAN_TOAN] = 120, [MonPhoBan.BI_NGAN_CHUY] = 180, ["luyen_lo_thiet_3"] = 1800, [MonPhoBan.BANG_TINH] = 90,
             // Bao mảnh Thiên Thạch (100 mảnh) 1.000 xu, Đại Định Hồn 5.000 xu (ib.txt dòng 51, 55)
@@ -188,7 +195,7 @@ namespace LacKiem.Data
 
         static ShopGood[] NguCac(bool lsK)
         {
-            var r = new ShopGood[NGU_CAC_GOODS.Length + (lsK ? NGU_CAC_QUEST.Length : 0)];
+            var r = new ShopGood[NGU_CAC_GOODS.Length + (lsK ? NGU_CAC_QUEST.Length : NGU_CAC_FREE_ONLY.Length)];
             for (int i = 0; i < NGU_CAC_GOODS.Length; i++)
             {
                 string id = NGU_CAC_GOODS[i]; double lsT = LsTOf(id);
@@ -197,6 +204,8 @@ namespace LacKiem.Data
             }
             // Ngự Các khóa bày thêm vật phẩm nhiệm vụ, giá riêng 1 linh thạch khóa
             if (lsK) for (int i = 0; i < NGU_CAC_QUEST.Length; i++) r[NGU_CAC_GOODS.Length + i] = new ShopGood { Id = NGU_CAC_QUEST[i], Price = PRICE[NGU_CAC_QUEST[i]].LsK };
+            // Ngự Các thường bày thêm món chỉ bán bằng linh thạch
+            else for (int i = 0; i < NGU_CAC_FREE_ONLY.Length; i++) r[NGU_CAC_GOODS.Length + i] = new ShopGood { Id = NGU_CAC_FREE_ONLY[i], Price = LsTOf(NGU_CAC_FREE_ONLY[i]) };
             return r;
         }
 
@@ -311,7 +320,9 @@ namespace LacKiem.Data
             // Thuốc tinh lực (Data/TinhLuc.cs)
             || id == TinhLuc.HOAN || id == TinhLuc.TIEU_HOAN
             // Túi Quà Võ Lâm mở ra điểm Phong Hoa hay một món (Data/TuiQua.cs)
-            || id == TuiQua.ID;
+            || id == TuiQua.ID
+            // Sự kiện tháng: mở hộp, dùng bánh; nguyên liệu, Tiêu Dao Ngọc đổi ở Liên Chi (Data/SuKienThang.cs)
+            || SuKienThang.IsGoods(id);
         /// <summary>
         /// Món mở trang hành trang mở rộng thứ hai (vật phẩm 2/1/31527 "Mở rộng hành trang" của JX2: "Dùng xong sẽ mở trang hành trang mở rộng
         /// thứ hai"); tên, lời dẫn, tranh của agent thiết kế (Túi Không Đáy Lắm). Bán ở Ngự Các mục Thông Thiên cạnh món mở rộng rương
@@ -327,7 +338,7 @@ namespace LacKiem.Data
         /// </summary>
         public static string UseLine(string id, bool inShop)
         {
-            string pouch = Pouches.UseLine(id) ?? Plants.UseLine(id) ?? TheLuc.UseLine(id) ?? VanSuc.UseLine(id) ?? YenVan.ChestLine(id) ?? ThoiTrang.UseLine(id) ?? DanhVong.UseLine(id) ?? KimXa.UseLine(id); if (pouch != null) return pouch;
+            string pouch = Pouches.UseLine(id) ?? Plants.UseLine(id) ?? TheLuc.UseLine(id) ?? VanSuc.UseLine(id) ?? YenVan.ChestLine(id) ?? ThoiTrang.UseLine(id) ?? DanhVong.UseLine(id) ?? KimXa.UseLine(id) ?? SuKienThang.UseLine(id); if (pouch != null) return pouch;
             string hours = Js.Num(Economy.OFFLINE_PILL_SECONDS / 3600);
             if (id == Economy.PILL) return "Dùng: cộng " + hours + " giờ treo máy lúc rời game.";
             if (id == Economy.PILL_DAI) return "Dùng: cộng " + hours + " giờ treo máy lúc rời game, kinh nghiệm trong thời gian đó nhân " + Js.Num(Economy.OFFLINE_DAI_XP).Replace('.', ',') + ".";

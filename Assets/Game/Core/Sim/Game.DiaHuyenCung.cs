@@ -542,6 +542,8 @@ namespace LacKiem.Sim
         {
             var v = d.Dhc; var bm = Mobs.Find(m => m.Id == v.BossId); double x = bm?.X ?? DhcReset(st)[0], y = bm?.Y ?? DhcReset(st)[1];
             DhcTaskAdd(2, bm != null ? DhcKeyOf(bm) : null);
+            // Hộp Quà Sự Kiện (Game.SuKienThang.cs, ksg_system_listener.lua)
+            SktGive(SuKienThang.SRC_DUN, "Qua ải Địa Huyền Cung");
             // Dọn quái (ClearMapNpc), giữ Võ Lâm Tinh Anh đã cứu
             foreach (var id in new List<double>(v.Adds)) if (!v.Kind.TryGetValue(id, out var k) || k != 30) DhcRemove(d, id);
             foreach (var m in Mobs) if (m.Hp > 0 && d.Mine.Contains(m.Id) && !d.Props.Contains(m.Id)) { m.Hp = 0; m.State = "dead"; m.StateT = 0; }

@@ -424,6 +424,8 @@ namespace LacKiem.Sim
             foreach (var m in Mobs) if (m.Hp > 0 && d.Mine.Contains(m.Id) && !d.Props.Contains(m.Id)) { m.Hp = 0; m.State = "dead"; m.StateT = 0; }
             v.Unkill.Clear(); v.AddLife.Clear(); v.Fails = 0;
             int st = d.Stage;
+            // Hộp Quà Sự Kiện (Game.SuKienThang.cs, ksg_system_listener.lua)
+            SktGive(SuKienThang.SRC_DUN, "Qua ải Vạn Kiếm Trũng");
             double jx2 = VanKiemTrungCards.STAGE_XP[st] * (1 + VanKiemTrungCards.ROUTE_XP_ADD[Math.Max(0, Math.Min(7, v.Routes - 1))]), xp = WorldBoss.Xp(jx2, C.Lvl, C.Rebirth);
             GainXp(xp);
             Log($"Vượt ải {st} {VanKiemTrung.STAGE_NAME[st]} thành công! Nhận {Js.Num(xp)} kinh nghiệm ({v.Routes} lưu phái).", "good");

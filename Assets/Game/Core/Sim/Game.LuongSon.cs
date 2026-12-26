@@ -304,6 +304,8 @@ namespace LacKiem.Sim
             double jx2 = st == 6 ? (k >= 4 ? LuongSon.XP_TN_LAST : LuongSon.XP_TN) : st == 5 ? LuongSon.XP[Math.Min(4, k)] : LuongSon.XP[Math.Min(4, b)];
             double xp = WorldBoss.Xp(jx2 * (1 + VanKiemTrungCards.ROUTE_XP_ADD[Math.Max(0, Math.Min(7, v.Routes - 1))]), C.Lvl, C.Rebirth); GainXp(xp);
             Log($"Vượt ải {LuongSon.STAGE_NAME[st]}{(k > 0 ? $" (boss thứ {k})" : "")}! Nhận {Js.Num(xp)} kinh nghiệm ({v.Routes} lưu phái).", "good");
+            // Hộp Quà Sự Kiện (Game.SuKienThang.cs, ksg_system_listener.lua)
+            SktGive(SuKienThang.SRC_DUN, "Vượt ải " + LuongSon.STAGE_NAME[st]);
             // Rương: ải 1, 2, 3 (và ải ẩn thay 2, 3): Rương Đồng theo ải, 4 Rương Bạc; ải 4: Kim Rương 1; ải 5 boss 1-3 như ải 1-3, boss 4 Kim Rương 1;
             // Tụ Nghĩa boss 1-3: Rương Hảo Hán, 4 Rương Bạc, Rương Đồng 4-6; boss 4: Kim Rương 2 và Rương Hảo Hán
             int tier = st == 5 ? k : st == 6 ? 0 : b;

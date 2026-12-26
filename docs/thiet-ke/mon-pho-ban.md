@@ -44,7 +44,7 @@ Mười một món mới có tên, lời dẫn của server và icon client ở 
 | Đá quý | Huyết Trích, Nguyệt Bạch, Hổ Phách, Hắc Diệu Thạch cấp 1 tới 5, Túi Đá Quý cấp 1 tới 4 | đục lỗ, khảm, thuộc tính theo ô; chỉ một số bộ đồ có lỗ | 2 tới 3 vòng |
 | Linh Thạch Bát Quái | Linh Thạch Nguyên Thạch cấp 4 tới 6 | Tụ Linh Đỉnh, linh thạch 7 cấp, bộ Bát Quái; phải đặt tên khác vì "linh thạch" là tiền của game | 3 vòng trở lên |
 | Sát khí | Đấu hồn | thanh sát khí, chiêu trấn phái tiêu sát khí; đổi cân bằng | 1 tới 2 vòng |
-| Sự kiện tháng | Hộp Quà Sự Kiện | nguyên liệu theo tháng, đổi bánh, thưởng theo mốc | 1 tới 2 vòng |
+| Sự kiện tháng | Hộp Quà Sự Kiện | đã làm ngày 26/12/2026 (`docs/thiet-ke/su-kien-thang.md`): 12 tháng, Liên Chi ở Biện Kinh, đổi bánh, thưởng theo mốc | xong |
 | Bang hội | Mảnh Lệnh Bài Bang Hội | chủ dự án đã thay Bang Hội Vinh Danh bằng hạng phe | không làm |
 
 ## 4. Thứ tự đề xuất

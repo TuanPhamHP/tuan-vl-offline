@@ -159,7 +159,7 @@ namespace LacKiem.Tests
             Assert.IsTrue(g.WbOpen(small[0].ActorId));
             Assert.IsTrue(small[0].Taken); Assert.AreEqual(w.Key, g.C.Mats[WorldBoss.K_BOX]);
             Assert.IsTrue(g.C.Lvl > lv0 || g.C.Xp > xp0, "có kinh nghiệm");
-            int got = 0; foreach (var kv in g.C.Mats) if (kv.Value > before[kv.Key] && kv.Key != WorldBoss.K_BOX && kv.Key != TuiQua.ID && !kv.Key.StartsWith("tq_")) got++;
+            int got = 0; foreach (var kv in g.C.Mats) if (kv.Value > before[kv.Key] && kv.Key != WorldBoss.K_BOX && kv.Key != TuiQua.ID && !kv.Key.StartsWith("tq_") && kv.Key != SuKienThang.HOP && !kv.Key.StartsWith("skt_")) got++;
             Assert.AreEqual(1, got, "một món theo bảng");
             Assert.AreEqual(tq0 + TuiQua.WB_SMALL_N, g.TqHave(), "10 Túi Quà Võ Lâm");
             Step(g); Assert.IsFalse(g.Mobs.Exists(o => o.Id == small[0].ActorId), "hộp đã mở biến mất");

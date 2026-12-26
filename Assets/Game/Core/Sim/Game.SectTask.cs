@@ -125,7 +125,10 @@ namespace LacKiem.Sim
             c.Money += r.Money; c.LsT += r.LsT; GainSumon(r.Pts); if (r.Round) GainFame(Economy.SUMON_ROUND_FAME);
             Log("Trả việc sư môn: " + Js.Num(r.Xp) + " kinh nghiệm, " + Economy.Money(r.Money) + ", " + Js.Num(r.Pts) + " điểm sư môn."
                 + (r.Round ? " Khép một vòng " + Js.Num(Economy.SUMON_ROUND) + " việc, sư môn thưởng thêm, được " + Js.Num(Economy.SUMON_ROUND_FAME) + " danh vọng và " + Js.Num(r.LsT) + " linh thạch." : ""), "quest");
-            GainXp(r.Xp); SumonBookEvent(); NdAdd(NangDong.SUMON); Emit(new QuestEvent()); Rev++; return true;
+            GainXp(r.Xp); SumonBookEvent(); NdAdd(NangDong.SUMON);
+            // Hộp Quà Sự Kiện (Game.SuKienThang.cs, ksg_system_listener.lua)
+            SktGive(SuKienThang.SRC_SECT, "Trả việc sư môn");
+            Emit(new QuestEvent()); Rev++; return true;
         }
         /// <summary>Bỏ việc sư môn đang làm (ở đâu cũng bỏ được): chuỗi việc của vòng về 0, lượt trong ngày không mất</summary>
         public bool AbandonSectTask()

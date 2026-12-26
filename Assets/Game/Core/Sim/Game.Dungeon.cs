@@ -787,6 +787,8 @@ namespace LacKiem.Sim
             double xp = Js.Round(World.MobXp(d.Lvl) * (TangKiem.STAGE_XP.TryGetValue(d.Stage, out var k) ? k : 40));
             GainXp(xp);
             Log($"Qua ải {d.Stage} {TangKiem.STAGE_NAME[d.Stage]}! Được {Js.Num(xp)} kinh nghiệm.", "good");
+            // Hộp Quà Sự Kiện (Game.SuKienThang.cs, ksg_system_listener.lua)
+            SktGive(SuKienThang.SRC_DUN, "Qua ải " + TangKiem.STAGE_NAME[d.Stage]);
             // Đồ quý của boss, rồi Rương tinh chế: trang bị đúng phái của người chơi
             if (DunRng.Chance(TangKiem.BossGoodP(d.Lvl))) GiveDunItem(d, 3, TangKiem.BOSS_GOOD_SLOT[d.Stage], "Đồ quý của " + TangKiem.MOBS[TangKiem.BOSS[d.Stage]].Name);
             // Tàng Kiếm vàng của trùm ải 5 (mức cao nhất, người chơi từ cấp 80): quay một lần, trúng tối đa một món; ngoài điều kiện thì không quay

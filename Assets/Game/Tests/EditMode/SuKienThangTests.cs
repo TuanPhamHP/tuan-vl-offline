@@ -1,0 +1,91 @@
+// Sự kiện tháng (Data/SuKienThang.cs, Sim/Game.SuKienThang.cs; docs/thiet-ke/su-kien-thang.md)
+using System;
+using System.Linq;
+using LacKiem.Bot;
+using LacKiem.Core;
+using LacKiem.Data;
+using LacKiem.Sim;
+using NUnit.Framework;
+
+namespace LacKiem.Tests
+{
+    public class SuKienThangTests
+    {
+        bool jx2Was;
+        [SetUp] public void Jx2() { jx2Was = World.JX2_ONLY; World.JX2_ONLY = true; }
+        [TearDown] public void Restore() => World.JX2_ONLY = jx2Was;
+
+        static double Ms(int y, int mo, int d) => new DateTimeOffset(y, mo, d, 12, 0, 0, TimeSpan.FromHours(7)).ToUnixTimeMilliseconds();
+        static Game Hero(int month = 12)
+        {
+            var c = Chars.SimChar("Thử", BotConfig.DefaultBot()); var g = new Game(c, 3);
+            Assert.IsTrue(g.TestBoost("vodang")); c.Lvl = 85; c.Epoch = Ms(2026, month, 15); g.Refresh(); return g;
+        }
+        static double Have(Game g, string id) => g.GoodsHave(id, true) + g.GoodsHave(id, false);
+        static void Give(Game g, string id, double n) => g.C.Mats[Shops.MatKey(id, false)] = n;
+        static void AtLienChi(Game g)
+        {
+            var n = World.Npc("jx200_lienchi"); Assert.IsNotNull(n, "Liên Chi ở Biện Kinh");
+            g.Enter(n.Map, new Pt(n.X + 1, n.Y)); g.Player.X = g.Player.Px = n.X + 1; g.Player.Y = g.Player.Py = n.Y;
+        }
+
+        [Test]
+        public void DuLieu()
+        {
+            // 12 tháng, 72 món, ô atlas 168 tới 239 theo thứ tự; tháng 12 là Giáng Sinh An Lành
+            Assert.AreEqual(12, SuKienThang.MONTHS.Length); Assert.AreEqual(72, SuKienThang.MONTHS.Sum(m => m.Items.Length));
+            CollectionAssert.AreEqual(Enumerable.Range(168, 72).ToArray(), SuKienThang.MONTHS.SelectMany(m => m.Items).Select(x => x.Cell).ToArray());
+            Assert.AreEqual("Giáng Sinh An Lành", SuKienThang.Month(12).Name); Assert.AreEqual("skt_54", SuKienThang.Month(12).Cake(3));
+            foreach (var kv in SuKienThang.LOOKS) { Assert.AreSame(kv.Value, ItemLooks.Goods(kv.Key), kv.Key); Assert.IsTrue(Shops.Usable(kv.Key), kv.Key); StringAssert.EndsWith(".", kv.Value.Desc, kv.Key); }
+            // Phần giữ cộng phần bỏ ra đúng tổng nRate server: bảng 1 là 100, bảng 2 là 101
+            Assert.AreEqual(100, SuKienThang.AWARD1.Sum(a => a.W) + SuKienThang.DROP1.Sum(d => d.W), 1e-9);
+            Assert.AreEqual(101, SuKienThang.AWARD2.Sum(a => a.W) + SuKienThang.DROP2.Sum(d => d.W), 1e-9);
+            foreach (var a in SuKienThang.AWARD1.Concat(SuKienThang.AWARD2).Concat(SuKienThang.MILESTONES.Select(m => m.A)).Concat(SuKienThang.GIFTS.SelectMany(x => x)))
+            {
+                if (a.Id != null) Assert.IsNotNull(ItemLooks.Goods(a.Id), a.Id);
+                if (a.Pot != null) foreach (var part in a.Pot.Split(',')) { var kv = part.Split(':'); Assert.IsNotNull(Economy.POTS[kv[0]][int.Parse(kv[1])], a.Pot); }
+            }
+            // Kinh nghiệm: 10 triệu JX2 bằng 2 × 500 × cấp (tỉ lệ Túi Quà); cấp tối đa thì 0
+            Assert.AreEqual(1000 * 85, SuKienThang.Xp(SuKienThang.EXP_AB, 85), 1e-6); Assert.AreEqual(0, SuKienThang.Xp(SuKienThang.EXP_C, World.LEVEL_MAX), 1e-9);
+            // Tiêu Dao Ngọc chỉ ở Ngự Các thường, 1 xu (2 linh thạch)
+            Assert.AreEqual(2, Shops.ALL.First(s => s.Id == Shops.NGU_CAC).Goods.First(x => x.Id == SuKienThang.TDN).Price);
+            Assert.IsFalse(Shops.ALL.First(s => s.Id == Shops.NGU_CAC_KHOA).Goods.Any(x => x.Id == SuKienThang.TDN));
+        }
+
+        [Test]
+        public void HopDoiDungBanhVaSangThang()
+        {
+            var g = Hero(12); var c = g.C; var mo = g.SktNow; Assert.AreEqual(12, g.SktMonthNow);
+            // Hộp: số server nhân 3; mở ra nguyên liệu của tháng, mỗi hộp 5 tới 20 cái
+            Assert.AreEqual(15, g.SktTestGive(5), 1e-9); Assert.AreEqual(15, Have(g, SuKienThang.HOP), 1e-9);
+            Assert.IsNotNull(g.SktOpen(100)); Assert.AreEqual(0, Have(g, SuKienThang.HOP), 1e-9);
+            double mats = Have(g, mo.Mat(1)) + Have(g, mo.Mat(2)) + Have(g, mo.Mat(3)); Assert.That(mats, Is.InRange(15 * 5, 15 * 20));
+            // Đổi ở Liên Chi: 10 + 10 nguyên liệu và 20 Tiêu Dao Ngọc mỗi bánh thường, ra A hay B
+            StringAssert.Contains("Liên Chi", g.SktMakeWhy(false));
+            AtLienChi(g);
+            Give(g, mo.Mat(1), 1000); Give(g, mo.Mat(2), 1000); Give(g, mo.Mat(3), 100); Give(g, SuKienThang.TDN, 0);
+            StringAssert.Contains("Tiêu Dao Ngọc", g.SktMakeWhy(false)); Give(g, SuKienThang.TDN, 2000);
+            Assert.IsTrue(g.SktMake(false, 100)); Assert.AreEqual(100, Have(g, mo.Cake(1)) + Have(g, mo.Cake(2)), 1e-9);
+            Assert.Greater(Have(g, mo.Cake(1)), 20); Assert.Greater(Have(g, mo.Cake(2)), 20);
+            Assert.AreEqual(0, Have(g, mo.Mat(1)), 1e-9); Assert.AreEqual(0, Have(g, SuKienThang.TDN), 1e-9);
+            Assert.IsTrue(g.SktMake(true, 1)); Assert.AreEqual(1, Have(g, mo.Cake(3)), 1e-9); Assert.AreEqual(80, Have(g, mo.Mat(3)), 1e-9);
+            // Bánh A: kinh nghiệm quy đổi, đếm số đã dùng; bánh C cần đủ 2.000 A và 2.000 B
+            double xp0 = c.Xp, lv0 = c.Lvl; Assert.IsNotNull(g.SktUse(0, 1)); Assert.AreEqual(1, g.SktUsed(0), 1e-9); Assert.IsTrue(c.Lvl > lv0 || c.Xp > xp0);
+            StringAssert.Contains("2000", g.SktUseWhy(2) ?? "");
+            c.Mats[SuKienThang.K_A] = 2000; c.Mats[SuKienThang.K_B] = 2000; c.Mats[SuKienThang.K_C] = 199;
+            double ph = Math.Max(0, c.Mats[TrangSuc.K_PTS]); Assert.IsNotNull(g.SktUse(2, 1)); Assert.AreEqual(200, g.SktUsed(2), 1e-9);
+            Assert.GreaterOrEqual(c.Mats[TrangSuc.K_PTS], ph + 2000, "mốc 200: 2.000 điểm Phong Hoa");
+            // Quà dùng đủ 2.000 bánh A: mỗi tháng một lần
+            double fame = c.Fame; Assert.IsTrue(g.SktGift(0), g.SktGiftWhy(0)); Assert.AreEqual(fame + 10000, c.Fame, 1e-6); StringAssert.Contains("đã nhận", g.SktGiftWhy(0));
+            // Trần tháng 5.000 mỗi loại
+            c.Mats[SuKienThang.K_B] = SuKienThang.MAX_USE; StringAssert.Contains("5000", g.SktUseWhy(1) ?? "");
+            // Sang tháng 1: thu hồi món tháng 12 và hộp, đặt lại số đã dùng; tháng 1 là Vui Tết Đoàn Viên
+            g.SktTestGive(1); c.Epoch = Ms(2027, 1, 2);
+            Assert.IsTrue(g.SktExpire()); Assert.AreEqual(1, g.SktMonthNow); Assert.AreEqual("Vui Tết Đoàn Viên", g.SktNow.Name);
+            Assert.AreEqual(0, Have(g, mo.Mat(1)) + Have(g, mo.Cake(1)) + Have(g, mo.Cake(3)) + Have(g, SuKienThang.HOP), 1e-9);
+            Assert.AreEqual(0, g.SktUsed(0) + g.SktUsed(1) + g.SktUsed(2), 1e-9);
+            // Dưới cấp 80 không tham gia
+            c.Lvl = 70; Give(g, g.SktNow.Cake(1), 1); StringAssert.Contains("Cấp 80", g.SktUseWhy(0) ?? "");
+        }
+    }
+}

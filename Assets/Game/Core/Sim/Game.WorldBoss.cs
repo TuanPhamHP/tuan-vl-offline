@@ -215,7 +215,7 @@ namespace LacKiem.Sim
             // Thưởng hạ boss cho cả đội người ra đòn cuối (wb_KillAward qua gf_TeamOperateEX): đội người chơi thì người chơi nhận
             if (team == WB_TEAM && !Away) { WbKillAward(); HpWorldBoss(w.Boss.Id); }
             // Túi Quà Võ Lâm (ksg_system_listener.lua _ksg_onActivityFinish_KillWorldBoss): người ra đòn cuối nhận 50 túi, cả khi là thú gọi ra
-            if (team == WB_TEAM && !Away && name == C.Name) TqGive(TuiQua.WB_KILL_N, "Tiêu diệt BOSS");
+            if (team == WB_TEAM && !Away && name == C.Name) { TqGive(TuiQua.WB_KILL_N, "Tiêu diệt BOSS"); SktGive(SuKienThang.SRC_WB_KILL, "Tiêu diệt BOSS"); }
             w.DeadX = a?.X ?? w.X; w.DeadY = a?.Y ?? w.Y; w.BoxEnd = w.Start + (t + WorldBoss.BOX_LIFE) * 1000;
             if (pending) w.BoxPending = true; else WbMakeBoxes(w.DeadX, w.DeadY);
             WbCrowdKilled(w);
@@ -604,7 +604,7 @@ namespace LacKiem.Sim
             double xp = WbXp(WorldBoss.JX2_SMALL_XP); Log(WorldBoss.BOX_MOB.Name + ": được " + Js.Num(xp) + " kinh nghiệm.", "good");
             WbGive(WorldBoss.Roll(WorldBoss.SMALL, WbRng.Next()), WorldBoss.BOX_MOB.Name);
             // Túi Quà Võ Lâm (_ksg_onActivityFinish_OpenSmallBox_WorldBoss): 10 túi
-            TqGive(TuiQua.WB_SMALL_N, WorldBoss.BOX_MOB.Name);
+            TqGive(TuiQua.WB_SMALL_N, WorldBoss.BOX_MOB.Name); SktGive(SuKienThang.SRC_WB_SMALL, WorldBoss.BOX_MOB.Name);
         }
 
         /// <summary>Rương Vàng Đại Chiến (wb_BigBoxAward): kinh nghiệm, 40 Mảnh Mật Tịch, cộng một món theo bảng WorldBoss.BIG</summary>
@@ -618,7 +618,7 @@ namespace LacKiem.Sim
             // Vé Tiếu Y (docs/thiet-ke/thoi-trang.md mục 6, [Đ]): Đồng 30%, Bạc 5%
             TtVeRoll(WorldBoss.BIG_MOB.Name, ThoiTrang.VE_WB);
             // Túi Quà Võ Lâm (_ksg_onActivityFinish_OpenGoldBox_WorldBoss): 20 túi
-            TqGive(TuiQua.WB_BIG_N, WorldBoss.BIG_MOB.Name);
+            TqGive(TuiQua.WB_BIG_N, WorldBoss.BIG_MOB.Name); SktGive(SuKienThang.SRC_WB_BIG, WorldBoss.BIG_MOB.Name);
         }
 
         /// <summary>Số món id đang có (phần tự do cộng phần khóa)</summary>

@@ -328,6 +328,8 @@ namespace LacKiem.Sim
         {
             var y = d.Yv; d.Done = true; d.BossUp = false; d.BossId = 0;
             YvRunEnd(d);
+            // Hộp Quà Sự Kiện (Game.SuKienThang.cs, ksg_system_listener.lua)
+            SktGive(SuKienThang.SRC_DUN, "Qua ải Kiếm Đãng Yến Vân");
             foreach (var m in Mobs) if (m.Hp > 0 && d.Mine.Contains(m.Id) && !d.Props.Contains(m.Id)) { m.Hp = 0; m.State = "dead"; m.StateT = 0; }
             y.Phase = "flip"; y.PhaseLeft = d.Stage >= DunLast(d) ? YenVan.FLIP_T_LAST : YenVan.FLIP_T; y.Fails = 0;
             Log($"Vượt ải {d.Stage} {YenVan.STAGE_NAME[d.Stage]} thành công!", "good");

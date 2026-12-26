@@ -287,6 +287,8 @@ namespace LacKiem.Sim
         {
             var v = d.Tnt; int st = d.Stage; d.Done = true; d.BossUp = false; d.BossId = 0;
             TntClearMobs(d, false);
+            // Hộp Quà Sự Kiện (Game.SuKienThang.cs, ksg_system_listener.lua)
+            SktGive(SuKienThang.SRC_TNT, "Qua ải Thái Nhất Tháp");
             bool hero = v.Mode == ThaiNhatThap.HERO;
             double jx2 = (hero ? ThaiNhatThapCardsGen.XP_HERO : ThaiNhatThapCardsGen.XP_NORMAL)[st] * (1 + VanKiemTrungCards.ROUTE_XP_ADD[Math.Max(0, Math.Min(7, v.Routes - 1))]);
             double xp = WorldBoss.Xp(jx2, C.Lvl, C.Rebirth); GainXp(xp);
