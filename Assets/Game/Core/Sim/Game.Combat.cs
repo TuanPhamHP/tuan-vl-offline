@@ -1356,6 +1356,8 @@ namespace LacKiem.Sim
             }
             // Chuỗi Hỏa Phụng (Sim/Game.HoaPhung.cs): đếm quái, rơi vật nhiệm vụ, Đông Trấn mộ Tướng quân, boss Vạn Linh Đài
             HpKill(m);
+            // Chuỗi Thế Lực Ba Phe 313–317 (Sim/Game.BaPhe.cs): đếm Bộ tộc phản loạn, rơi Bích Ngọc Linh Lung
+            BpKill(m);
             if (c.Bounty.On && c.Bounty.Mob == d.Id && c.Bounty.N < c.Bounty.Need) { c.Bounty.N++; Emit(new QuestEvent()); if (c.Bounty.N >= c.Bounty.Need) Log("Đủ số truy nã, về gặp Bổ đầu nhận thưởng.", "quest"); }
             SectKill(d);
         }

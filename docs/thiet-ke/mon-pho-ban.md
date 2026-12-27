@@ -34,7 +34,7 @@ Mười một món mới có tên, lời dẫn của server và icon client ở 
 - **Kim Xà trùng luyện, tinh luyện**: đã làm ngày 26/12/2026 (`docs/thiet-ke/kim-xa.md` mục 10): Luyện Lô Thiết tinh luyện dòng ẩn ở Ngũ Hành Tôn Giả, Tẩy Tâm Thạch có món nhưng trùng luyện tắt như server, hai loại khoáng mở bằng Bí Ngân Toản, Bí Ngân Chùy (ra đá cấp 1 tới 4 theo 50, 30, 15, 5%), Băng Tinh Thạch ghép 4 viên cấp thấp thành 1 viên cấp cao.
 - **Cường hóa kiểu JX2**: đã làm cho Kim Xà ngày 26/12/2026 (`docs/thiet-ke/kim-xa.md` mục 11): Mảnh Thiên Thạch (cường hóa +1 tới +4), Hộp Mảnh Thiên Thạch nhỏ (10 mảnh), Bao mảnh Thiên Thạch (100 mảnh), Đại Định Hồn (giữ món ở +10 khi thất bại).
 - **Lặt vặt**: đã làm ngày 27/12/2026 (mục 2.2): Ngũ Hoa, Thất Hoa Tụ Nguyên Tán, ba bánh ít, Bảo Rương Thiên Âm Tinh Lực của Địa Huyền Cung, Linh Thạch Nguyên Thạch cấp 1 tới 7 (chỉ có món), bốn loại Quân Công Chương, Mảnh Thú Cưỡi, Thiên Lý Truyền Âm Phù Chỉ.
-- **Đi theo hệ khác**: Ma Đao Thạch cấp 1 tới 3 (đã làm ngày 27/12/2026, mục 2.1), Phiếu Đổi Ngoại Trang (đã làm ngày 27/12/2026, mục 2.3: thẻ Phong Hoa của Tủ áo, ngoại trang và trang sức đeo hông), Lưu Li Kim (chế Nhẫn Hào Hiệp), Bích Ngọc Linh Lung (gtask 315).
+- **Đi theo hệ khác**: Ma Đao Thạch cấp 1 tới 3 (đã làm ngày 27/12/2026, mục 2.1), Phiếu Đổi Ngoại Trang (đã làm ngày 27/12/2026, mục 2.3: thẻ Phong Hoa của Tủ áo, ngoại trang và trang sức đeo hông), Lưu Li Kim (chế Nhẫn Hào Hiệp) và Bích Ngọc Linh Lung (gtask 315) đã làm ngày 27/12/2026 cùng hệ Thế Lực Ba Phe (mục 2.4).
 
 ### 2.1 Ma Đao Thạch: mài vũ khí (đã làm 27/12/2026)
 
@@ -73,6 +73,15 @@ Nghiên cứu ở `~/personal/jx2-combat-formula/research/mon-pho-ban/nhom-b-he-
 - **Nguồn đã gắn Id**: bảy dòng của bảng thưởng Lương Sơn (Rương Bạc, Rương Hảo Hán B tới E, lá trả phí Kim Rương 1, 2; `GDP` của `gen_dun_cards.py`, sinh lại `LuongSonCardsGen.cs`), trước đây nhật ký báo "game chưa có". Dòng "Vé Đổi Trang Sức Ngoại Trang" của Sự kiện tháng là món khác (2/1/31320, `monthly_head.lua` dòng 301), vẫn nằm ở `SuKienThang.DROP2`.
 - **Dùng**: nút Mở ở Túi đồ mở thẳng thẻ Phong Hoa của Tủ áo. Auto không dùng.
 - **Test**: `Tests/EditMode/PhongHoaTests.cs`.
+
+### 2.4 Lưu Li Kim, Bích Ngọc Linh Lung (đã làm 27/12/2026)
+
+Làm cùng hệ Thế Lực Ba Phe và trang sức Hào Hiệp, luật đủ ở [the-luc-ba-phe.md](the-luc-ba-phe.md).
+
+- **Lưu Li Kim** (`BaPhe.LUU_LI_KIM`, 2/1/30684, ô atlas 370): nguyên liệu ghép Hào Hiệp Giới, Bội (10 viên mỗi món). Rương Thái Nhất Tháp bản Anh Hùng nay ra món thật (`GDP` của `gen_dun_cards.py`, sinh lại `ThaiNhatThapCardsGen.cs`); đổi ở ba Tiệm Danh Vọng thế lực từ 40.000 danh vọng bằng 200 Tiên Âm Thạch, 200 Lôi Viêm Thạch, 20 Linh Ngọc, 15 Thái Nhất Lệnh theo server (VNG bỏ Tiên Âm Thạch). Lôi Viêm Thạch chưa có nguồn.
+- **Bích Ngọc Linh Lung** (`BaPhe.BICH_NGOC`, 2/1/30848, ô atlas 375): vật của bước 315 "Thu thập Bích Ngọc Linh Lung" (chuỗi Thế Lực Ba Phe 313–317, nhận ở Võ Lâm Minh trưởng lão Bách Hiểu Sinh khi trùng sinh 7 cấp 90). Nhân Kiếm Diệp Mộng ở ải 3 Vạn Kiếm Trũng rơi 50% mỗi lần hạ khi đang làm bước, cần 10 viên, trả ở Lý Đức Dực Quốc Vương được 7.000.000 kinh nghiệm JX2 (quy theo cấp); bỏ qua được bằng 2 Thiên Môn Kim Lệnh.
+- Món kèm: Linh Thiết, Linh Ngọc, Lôi Viêm Thạch, Phối Phương Trang Sức Hào Hiệp, Tiên Ngọc Linh Hoàn, Võ Lâm Minh Tín Vật, Thư Biểu Dương (ô 371 tới 378).
+- Đường 999 Lưu Li Kim đổi Nhẫn Hào Hiệp (Phế) không làm (server không bày ở tiệm nào, chủ dự án chốt).
 
 ## 3. Nhóm C: cần cả một hệ lớn (chưa làm)
 

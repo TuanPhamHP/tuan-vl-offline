@@ -40,7 +40,7 @@ Trang VNG: https://volam2.vnggames.com/cam-nang/tinh-nang-noi-bat/uan-linh-cap-7
 - Ba số độc lập, không dính danh vọng chung (`c.Fame`) hay danh vọng Chiết Xung Xã **[S][V]**.
 - **Mở**: chưa mở thì NPC chỉ nói "Hãy hoàn thành nhiệm vụ hướng dẫn danh vọng trước rồi quay lại!" **[S]**. Xong việc cuối của chuỗi dẫn nhập (348, 352, 357) thì mở và cộng 2.000 **[S]**. Cờ mở ở `c.Mats["dv_mo_<task>"]`.
 - **Mức** (tên của `pop_ex.lua`): Sơ xuất mao lư (dưới 2.000), Bộc lộ tài năng (2.000), Danh tiếng thước khởi (6.000), Công danh lớn lao (13.000), Cựu phụ thịnh danh (24.000), Vạn người ngưỡng mộ (40.000), trần 40.000 **[V]**. Bảng chung của engine (`pop_level.txt`) ghi 12.000 và 20.000, nhưng mốc mở hàng của ba tiệm là 13.000 "Công danh lớn lao" và 24.000, khớp bảng VNG, nên game theo VNG và tiệm **[Đ]**.
-- **Điều kiện**: cấp 80 (`gtask_condition` 30001) cho việc dẫn nhập đầu và mọi việc lặp **[S]**. VNG ghi thêm điều kiện đã vào một trong ba thế lực Đại Lý, Thổ Phồn, Tây Hạ; game chưa có Thế Lực Ba Phe nên không đòi **[Đ]**.
+- **Điều kiện**: cấp 80 (`gtask_condition` 30001) cho việc dẫn nhập đầu và mọi việc lặp **[S]**. VNG ghi thêm điều kiện đã vào một trong ba thế lực Đại Lý, Thổ Phồn, Tây Hạ; lúc làm game chưa có Thế Lực Ba Phe nên không đòi **[Đ]**. Thế Lực Ba Phe có từ 27/12/2026 ([the-luc-ba-phe.md](the-luc-ba-phe.md)) nhưng điều kiện này vẫn chưa bật, chờ chủ dự án hỏi lại.
 
 ### 2.2 Chuỗi dẫn nhập (làm một lần mỗi phe)
 
@@ -117,7 +117,7 @@ Chỉ nhận được khi danh vọng phe đó đã mở **[S]**. Mỗi lần tr
 4. **Thu vật** (Phong Tín Tử nở rộ, Biện Lôi) là vật điều tra trên map, đứng sát một giây là thu; không mô phỏng thời gian chờ mọc lại của bụi.
 5. **Dạ yến** gặp ba người theo thứ tự Biện Kinh, Tuyền Châu, Thành Đô (server nhận theo thứ tự nào cũng được).
 6. **Mốc mức** theo VNG và tiệm (13.000, 24.000), trần 40.000; không theo bảng engine 12.000, 20.000.
-7. **Không đòi vào Thế Lực Ba Phe** (game chưa có hệ đó); điều kiện chỉ là cấp 80 như gtask.
+7. **Không đòi vào Thế Lực Ba Phe** (lúc làm game chưa có hệ đó; có từ 27/12/2026 nhưng chưa bật điều kiện); điều kiện chỉ là cấp 80 như gtask.
 8. **Vật phẩm +10** ở Túi cao thủ Boss sư môn (mục 2.4); vật phẩm +100 chờ.
 9. **Auto**: công tắc `BotCfg.DvJobs` (mặc định bật như `SectJobs`); chỉ chạy ở chế độ tự làm việc (`AutoQuest`, sim) như sư môn.
 10. **Kinh nghiệm** của việc dẫn nhập quy theo `WorldBoss.Xp`; việc lặp không có kinh nghiệm như server.

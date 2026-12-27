@@ -100,6 +100,8 @@ GDP = {
     **{(2, 1, 30412 + k): {'Id': 'nguyen_thach_%d' % k} for k in range(1, 8)},
     # Phiếu Đổi Ngoại Trang: đổi ở thẻ Phong Hoa của Tủ áo kèm điểm Phong Hoa (Data/PhongHoa.cs, docs/thiet-ke/thoi-trang.md mục 15.8)
     (2, 1, 31233): {'Id': 'phieu_doi_ngoai_trang'},
+    # Thế Lực Ba Phe, trang sức Hào Hiệp (Data/BaPhe.cs): Lưu Li Kim, Linh Thiết, Linh Ngọc, Lôi Viêm Thạch
+    (2, 1, 30684): {'Id': 'luu_li_kim'}, (2, 1, 30681): {'Id': 'linh_thiet'}, (2, 1, 30682): {'Id': 'linh_ngoc'}, (2, 1, 30683): {'Id': 'loi_viem_thach'},
 }
 
 

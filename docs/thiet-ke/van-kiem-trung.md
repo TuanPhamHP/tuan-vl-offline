@@ -121,9 +121,10 @@ Lệch có chủ đích [Đ]:
 
 Chưa có trong game, nên lá bài ra món đó chỉ ghi nhật ký: Cây Bát Nhã nhỏ, Cây Bát Nhã, Cây Tứ Linh, Thiên Lý Truyền Âm Phù Chỉ, Tứ Linh Quy Nguyên Đơn, Bồi Nguyên Đơn, Băng Tinh Thạch, Tẩy Tâm Thạch Khoáng, Luyện Lô Thiết Khoáng, Túi tiền, Bạch Câu Tiên Đơn, Mảnh Thiên Môn, Mảnh Tu Chân Yếu Quyết, giày Kim Xà từ 2 sao (Tinh Trí Bố Hài, Bố Chế Cao Đồng Ngoa, sáu Chiến Hài ngũ hành, ba giày báo toàn server). Các món này cũng đang thiếu ở Thương Hải Di Châu và Kiếm Đãng.
 
+Đã làm sau: rơi Bích Ngọc Linh Lung cho gtask 315 ("rơi đặc biệt" 特殊掉落 của `gtask_tsdl.txt` thuộc chuỗi Thế Lực Ba Phe, không phải "Thiên Sư Đạo Lục"): Nhân Kiếm Diệp Mộng rơi 50% khi đang làm bước, xem `the-luc-ba-phe.md` mục 4 (27/12/2026).
+
 Chưa làm vì phụ thuộc hệ thống khác:
 
-- Rơi Bích Ngọc Linh Lung cho nhiệm vụ gtask 315 (chuỗi Thiên Sư Đạo Lục chưa có).
 - Mảnh Lệnh Bài Bang Hội 20% mỗi ải (Bang Hội Vinh Danh chưa có).
 - Năm Hộp Quà Sự Kiện mỗi ải của mô-đun ksgvn (chưa xác nhận server có nạp).
 

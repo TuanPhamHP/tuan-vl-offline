@@ -132,6 +132,8 @@ namespace LacKiem.Sim
             if (LanHoa.IsXcl(id)) return XclWhy(id);
             // Đấu hồn, Nghịch Lân nạp sát khí (Game.SatKhi.cs)
             if (SatKhi.IsGoods(id)) return SkUseGoodsWhy(id);
+            // Võ Lâm Minh Tín Vật, Thư Biểu Dương cộng danh vọng thế lực (Game.BaPhe.cs)
+            if (BaPhe.Usable(id)) return BpUseWhy(id);
             var look = id == null ? null : ItemLooks.GOODS_LOOKS[id];
             if (look == null) return "Không có món này.";
             // Túi Quà Võ Lâm (Game.TuiQua.cs): hết hạn khi sang tháng
@@ -205,6 +207,7 @@ namespace LacKiem.Sim
             if (LanHoa.IsXcl(id)) return XclUse(id);
             if (SatKhi.IsGoods(id)) return SkUseGoods(id);
             if (LatVat.IsGoods(id)) return LvUse(id);
+            if (BaPhe.Usable(id)) return BpUse(id);
             if (UseGoodsWhy(id) != null) return false;
             if (ThoiTrang.IsGoods(id)) return TtUse(id);
             if (DanhVong.IsGoods(id)) return DvUse(id);

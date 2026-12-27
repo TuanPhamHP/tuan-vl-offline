@@ -521,6 +521,8 @@ namespace LacKiem.Runtime
             if (dun != null && dun.Id == DiaHuyenCung.ID) { rows.Add((DhcTrackTitle(dun), DhcTrackText(g, dun), dun.Done, null)); dun = null; }
             // Chuỗi Hỏa Phụng (HudHoaPhung.cs): bước đang làm
             { var ht = HpTrackTitle(g); if (ht != null) rows.Add((ht, HpTrackText(g), g.HpMet(), null)); }
+            // Chuỗi Thế Lực Ba Phe 313–317 (HudBaPhe.cs): bước đang làm
+            { var bt = BpTrackTitle(g); if (bt != null) rows.Add((bt, BpTrackText(g), g.BpMet(), null)); }
             if (dun != null)
             {
                 var left = $"{(int)dun.Left / 60}:{(int)dun.Left % 60:00}"; string dt;
@@ -959,6 +961,8 @@ namespace LacKiem.Runtime
                 if (npcId == TrangBiBoCt.HPT_NPC && CtUpBox(true) == 0) Say("Mặc trang bị Lôi Hổ +7 (trang sức không cần) để nâng lên Hỏa Phụng; tỉ lệ 10%, trang sức 5%, trượt thì món giữ nguyên và được 1 Hỏa Phụng Tinh Hoa.");
                 // Chuỗi Hỏa Phụng (HudHoaPhung.cs): nhận, trả việc ở Hỏa Phụng Tử, Đệ Tử Côn Lôn, Yêu Hồ; vào Vạn Linh Đài ở Yêu Hồ
                 if (n.Role == HoaPhung.R_HPT || n.Role == HoaPhung.R_DTCL || n.Role == HoaPhung.R_YH) HpChainBox(g, n.Role, Say, Why);
+                // Chuỗi Thế Lực Ba Phe 313–317 (HudBaPhe.cs): Bách Hiểu Sinh giao bước đầu, Tán Phổ Kham Bố, Lý Đức Dực, Lý Nguyên Trân ở Đại Lý phủ
+                if (n.Role == BaPhe.R_BHS || n.Role == BaPhe.R_TPKB || n.Role == BaPhe.R_LDD || n.Role == BaPhe.R_LNT) BpChainBox(g, n.Role, Say, Why);
                 // Liên Chi (Biện Kinh): Sự kiện tháng (HudSuKien.cs)
                 if (n.Role == SuKienThang.ROLE) SktNpcBox(g, Say, Why);
                 // Hoàn Nhan Hy Y (Tương Dương): đục lỗ, khảm, tháo, ghép đá quý (HudGem.cs)
@@ -1102,6 +1106,8 @@ namespace LacKiem.Runtime
                     case DiaHuyenCung.ROLE: DhcNpcBox(g, n, body, Say); break;
                     // Danh vọng ba phe (docs/thiet-ke/danh-vong.md, HudDanhVong.cs): Thiên Khải, Đạp Vân, Lâm Gia Thành ở Đại Lý phủ
                     case DanhVong.ROLE: DvNpcBox(g, n, Say); break;
+                    // Thế Lực Ba Phe (docs/thiet-ke/the-luc-ba-phe.md, HudBaPhe.cs): Đoạn Hòa Huyền, Cát Khâm Xích Ba, Lý Kế Tinh ở Đại Lý phủ
+                    case BaPhe.ROLE: BpNpcBox(g, n, Say, Why); break;
                     // Vạn Kiếm Trũng (docs/thiet-ke/van-kiem-trung.md): Hắc Tổng Quản Nhật Nguyệt Thần Giáo ở Phượng Tường
                     case VanKiemTrung.ROLE:
                         Say(VanKiemTrung.SAY_HTQ);

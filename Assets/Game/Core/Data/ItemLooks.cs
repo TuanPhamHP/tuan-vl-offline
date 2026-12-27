@@ -428,6 +428,8 @@ namespace LacKiem.Data
         internal static readonly bool SkLooks = AddLooks(SatKhi.LOOKS);
         /// <summary>Phiếu Đổi Ngoại Trang của thẻ Phong Hoa trong Tủ áo (Data/PhongHoa.LOOKS)</summary>
         internal static readonly bool PhLooks = AddLooks(PhongHoa.LOOKS);
+        /// <summary>Thế Lực Ba Phe, trang sức Hào Hiệp: Lưu Li Kim, Linh Thiết, Linh Ngọc, Lôi Viêm Thạch, phối phương, vật nhiệm vụ 315, 316, vật phẩm danh vọng thế lực (Data/BaPhe.LOOKS)</summary>
+        internal static readonly bool BpLooks = AddLooks(BaPhe.LOOKS);
         static bool AddLooks(System.Collections.Generic.Dictionary<string, GoodsLook> d) { foreach (var kv in d) GOODS_LOOKS[kv.Key] = kv.Value; return true; }
 
         /// <summary>

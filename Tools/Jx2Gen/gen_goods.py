@@ -441,5 +441,22 @@ for _i, _g in enumerate([
 ]):
     AT[PH_FIRST_CELL + _i] = _g
 
+# Thế Lực Ba Phe, trang sức Hào Hiệp (Data/BaPhe.cs FIRST_CELL, docs/thiet-ke/the-luc-ba-phe.md), ô cố định 370 tới 378 (AT; 330 tới 369 dành cho
+# phiên khác): tranh lớn a0 theo other.txt của server (Lưu Li Kim dòng 2042, Linh Thiết 2039, phối phương 2242, Linh Ngọc 2040, Lôi Viêm Thạch 2041,
+# Bích Ngọc Linh Lung 2211, Tiên Ngọc Linh Hoàn 2212, Võ Lâm Minh Tín Vật 2/95/935, Thư Biểu Dương 2/95/936)
+BP_FIRST_CELL = 370
+for _i, _g in enumerate([
+    ('luu_li_kim', _O + '琉璃金a0.spr', 'Lưu Li Kim'),
+    ('linh_thiet', _O + '灵铁a0.spr', 'Linh Thiết'),
+    ('phoi_phuong_hao_hiep', _O + '配方技能书a0.spr', 'Phối Phương Trang Sức Hào Hiệp'),
+    ('linh_ngoc', '\\image\\item\\stone\\太始灵石7级阴a0.spr', 'Linh Ngọc'),
+    ('loi_viem_thach', _O + '雷炎石a0.spr', 'Lôi Viêm Thạch'),
+    ('bich_ngoc_linh_lung', _O + 'ormeta_006a0.spr', 'Bích Ngọc Linh Lung'),
+    ('tien_ngoc_linh_hoan', _O + 'secr_019a0.spr', 'Tiên Ngọc Linh Hoàn'),
+    ('vo_lam_minh_tin_vat', _O + '小年兽神符a0.spr', 'Võ Lâm Minh Tín Vật'),
+    ('vo_lam_minh_thu_bieu_duong', _O + 'coll_137a0.spr', 'Võ Lâm Minh Thư Biểu Dương'),
+]):
+    AT[BP_FIRST_CELL + _i] = _g
+
 if __name__ == '__main__':
     main()
