@@ -89,8 +89,8 @@ namespace LacKiem.Sim
             double roll = rng.Next();
             if (towns.Count > 0 && (cands.Count == 0 || roll < Economy.SUMON_TALK_P))
             {
-                // NPC danh vọng ba phe, Nhà Sưu Tầm Mật Tịch, Công Dã, Thần Du Chân Nhân, Võ Lâm Sứ Giả không nhận thư sư môn (thêm sau, để chuỗi ngẫu nhiên của sim giữ như trước)
-                var town = rng.Pick(towns); var pool = World.NpcsOf(town.Id); if (pool.Exists(BatQuai.IsNpc)) pool = pool.FindAll(x => !BatQuai.IsNpc(x)); if (town.Id == DanhVong.NPC_MAP) pool = pool.FindAll(x => !DanhVong.IsNpc(x.Id) && !BaPhe.IsNpc(x.Id)); if (town.Id == MatTichNguon.NPC_MAP) pool = pool.FindAll(x => x.Id != MatTichNguon.NPC_ID); pool = pool.FindAll(x => !SuGia.IsNpc(x.Id)); var npc = rng.Pick(pool);
+                // NPC danh vọng ba phe, Nhà Sưu Tầm Mật Tịch, Công Dã, Thần Du Chân Nhân, Võ Lâm Sứ Giả, NPC dựng thêm cho nhiệm vụ JX2 (QuestsJx2.NPCS) không nhận thư sư môn (thêm sau, để chuỗi ngẫu nhiên của sim giữ như trước)
+                var town = rng.Pick(towns); var pool = World.NpcsOf(town.Id); if (pool.Exists(BatQuai.IsNpc)) pool = pool.FindAll(x => !BatQuai.IsNpc(x)); if (town.Id == DanhVong.NPC_MAP) pool = pool.FindAll(x => !DanhVong.IsNpc(x.Id) && !BaPhe.IsNpc(x.Id)); if (town.Id == MatTichNguon.NPC_MAP) pool = pool.FindAll(x => x.Id != MatTichNguon.NPC_ID); pool = pool.FindAll(x => !SuGia.IsNpc(x.Id) && !QuestsJx2.IsNpc(x.Id)); var npc = rng.Pick(pool);
                 t.Kind = "talk"; t.Map = town.Id; t.Npc = npc.Id; t.Mob = ""; t.Item = ""; t.Need = 1;
             }
             else if (cands.Count > 0)

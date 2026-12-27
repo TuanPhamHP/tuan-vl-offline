@@ -1009,6 +1009,8 @@ namespace LacKiem.Core
     // và của thế giới mở rộng (nhiem-vu-v2.md): 'arc' (chuỗi cốt truyện) | 'world' (nhiệm vụ thế giới)
     // StepKind (kiểu bước, nhiem-vu.md mục 4): 'kill' | 'collect' | 'talk' | 'reach' | 'interact' | 'defend' | 'elite' | 'sect'
     // | 'give' (nộp Need món hàng Item ở c.Mats cho NPC Npc) | 'level' (luyện tới cấp Need; Map là nơi gợi ý luyện, có thể trống)
+    // | 'choose' (chọn một trong Opts ở NPC Npc, Game.Choose; vòng A0 của nhiem-vu-jx2.md) | 'battle' (thắng Need trận chiến trường
+    // Nhạn Môn Quan, đếm khi Game.EndBattle báo phe mình thắng)
     public class QuestStep
     {
         /// <summary>StepKind</summary>
@@ -1024,6 +1026,28 @@ namespace LacKiem.Core
         public string Obj, Near;
         /// <summary>bước gặp người: lời NPC; các bước khác: lời kể khi xong bước</summary>
         public string Say;
+        /// <summary>Bước chọn ('choose'): các lựa chọn, theo thứ tự hiện ở hội thoại NPC (cái đầu là mặc định của auto khi không gắn phe)</summary>
+        public List<QuestOpt> Opts;
+        /// <summary>Chỉ làm bước này khi đã chọn lựa chọn có Id này (QuestOpt.Id, ở bất kỳ việc nào); chọn khác hay chưa chọn thì bỏ qua bước</summary>
+        public string If;
+        /// <summary>Danh vọng cộng ngay khi xong bước, số cố định theo server (Points.FixedFame: việc có số này không vào lượt chia SplitQuestFame)</summary>
+        public double Fame;
+    }
+
+    /// <summary>Một lựa chọn của bước 'choose' (ví dụ Thiên Môn Trận bước 120: theo Liêu hay theo Tống)</summary>
+    public class QuestOpt
+    {
+        /// <summary>Id duy nhất trong mọi nhiệm vụ: chọn rồi thì ghi c.Mats["qchon_" + Id] = 1 (Game.Picked), không đổi hình dạng save</summary>
+        public string Id;
+        /// <summary>Chữ trên nút chọn; lời NPC khi chọn (có thể trống)</summary>
+        public string Label, Say;
+        /// <summary>
+        /// Phe chiến trường gắn với lựa chọn (Points.SIDE_*): đã có phe (c.Side) thì chỉ chọn được đúng phe đó; chưa có thì chọn là gia nhập
+        /// phe này luôn (Game.ChooseSide, một lần duy nhất). Trống là lựa chọn không dính phe
+        /// </summary>
+        public string Side;
+        /// <summary>Danh vọng cộng ngay khi chọn, số cố định theo server</summary>
+        public double Fame;
     }
 
     public class QuestDef
@@ -1041,8 +1065,16 @@ namespace LacKiem.Core
         public string Text, Done;
         public List<QuestStep> Steps;
         public double Xp, Gold;
-        /// <summary>Danh vọng khi trả: Points.SplitQuestFame chia theo cấp nhiệm vụ lúc nạp bảng, không đặt tay</summary>
+        /// <summary>
+        /// Danh vọng khi trả: Points.SplitQuestFame chia theo cấp nhiệm vụ lúc nạp bảng, không đặt tay. Việc có danh vọng cố định
+        /// (Points.FixedFame: FameFix hay bước có Fame) thì lượt chia bỏ qua, Fame = FameFix (trống là 0)
+        /// </summary>
         public double Fame;
+        /// <summary>
+        /// Danh vọng cố định khi trả, đúng số server (chủ dự án chốt 28/12/2026: việc JX2 mới lấy số server từng bước, không đi qua
+        /// SplitQuestFame; 23 việc JX2 cũ giữ số chia như trước). Null là việc chia theo cấp như cũ
+        /// </summary>
+        public double? FameFix;
         public double? ItemQ;
         /// <summary>tinh thiết, số bình thuốc sinh lực (phẩm cấp hợp cấp hồi) khi trả</summary>
         public double? Iron, Pots;

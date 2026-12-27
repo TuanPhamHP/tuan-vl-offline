@@ -239,6 +239,8 @@ namespace LacKiem.Data
         public static bool Register(QuestDef q)
         {
             if (q?.Id == null || q.Line == "main" || QUEST[q.Id] != null) return false;
+            // Việc có danh vọng cố định: Fame lấy FameFix như lượt chia lúc nạp bảng (Points.SplitQuestFame); việc khác giữ Fame đã đặt
+            if (Points.FixedFame(q)) q.Fame = q.FameFix ?? 0;
             QUESTS.Add(q); QUEST[q.Id] = q;
             if (q.Giver != null) { if (!BY_GIVER.TryGetValue(q.Giver, out var l)) BY_GIVER[q.Giver] = l = new List<QuestDef>(); l.Add(q); }
             if (q.Line == "arc" && !ARCS.Contains(ArcOf(q))) ARCS.Add(ArcOf(q));
@@ -292,6 +294,9 @@ namespace LacKiem.Data
                 case "give": return "Mang " + Js.Grp(s.Need) + " " + Str(ItemLooks.Goods(s.Item)?.Name ?? s.Item) + " tới " + Str(NpcName(s.Npc)) + NpcWhere(s.Npc);
                 case "level": return "Luyện tới cấp " + Js.Grp(s.Need) + where;
                 case "sect": return World.JX2_ONLY ? "Bái sư ở Sứ giả môn phái, từ cấp " + Js.Grp(Skills.SECT_JOIN_LVL) : "Bái sư ở Sứ giả Tịch Phong";
+                // Vòng A0 (nhiem-vu-jx2.md): chọn một trong hai đường ở NPC, thắng trận chiến trường Nhạn Môn Quan
+                case "choose": return "Quyết định với " + Str(NpcName(s.Npc)) + NpcWhere(s.Npc);
+                case "battle": return (s.Need == 1 ? "Thắng một trận" : "Thắng " + Js.Grp(s.Need) + " trận") + " chiến trường Nhạn Môn Quan";
             }
             return null;
         }

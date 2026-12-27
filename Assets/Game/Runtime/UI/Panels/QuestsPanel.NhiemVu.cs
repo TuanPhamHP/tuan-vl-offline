@@ -333,7 +333,8 @@ namespace LacKiem.Runtime.UI
             if (q.Xp > 0) t.Gifts.Add(XpGift(q.Xp));
             if (stone > 0) t.Gifts.Add(GiftOf(ItemArt.LinhThachKhoa, "LT khóa", stone, BD_LSK));
             if ((q.Pots ?? 0) > 0) t.Gifts.Add(GiftOf(ItemArt.Pot("hp", pt, true), Economy.POTS["hp"][pt].Name, q.Pots.Value, BD_POT));
-            if (q.Fame > 0) t.Gifts.Add(GiftOf(ItemArt.DanhVong(true), "Danh vọng", q.Fame, BD_FAME));
+            // Danh vọng khi trả cộng phần cố định của các bước, lựa chọn (Game.QuestFame); việc cũ chỉ có phần khi trả
+            double qf = g.QuestFame(q); if (qf > 0) t.Gifts.Add(GiftOf(ItemArt.DanhVong(true), "Danh vọng", qf, BD_FAME));
             if (q.ItemQ.HasValue)
             {
                 // Món trang bị sinh lúc trả (vũ khí hay áo theo thứ tự hồi, cấp nhân vật, phái); ô hiện tranh lớp nền cùng ô, bậc tranh, viền màu phẩm chất
@@ -354,6 +355,8 @@ namespace LacKiem.Runtime.UI
             for (int i = 0; i < q.Steps.Count; i++)
             {
                 var s = q.Steps[i]; bool done = on && i < st.Step, cur = on && i == st.Step;
+                // Bước của nhánh chưa chọn (QuestStep.If, bước chọn đường) không hiện
+                if (!g.StepOn(s)) continue;
                 t.Steps.Add((Quests.StepLabel(s), done ? 2 : cur ? 1 : 0, cur && s.Need > 1 ? $"{Fmt.Num(st.N)}/{Fmt.Num(s.Need)}" : null));
             }
             QuestGifts(g, q, t);
@@ -370,7 +373,7 @@ namespace LacKiem.Runtime.UI
         Det DoneDet(Game g, QuestDef q)
         {
             var t = new Det { Title = q.Name, Giver = $"{Quests.NpcName(q.Giver)} giao{Where(q.Giver)} · cấp {Fmt.Num(q.Lvl)}", Quote = string.IsNullOrEmpty(q.Done) ? q.Text : q.Done };
-            foreach (var s in q.Steps) t.Steps.Add((Quests.StepLabel(s), 2, null));
+            foreach (var s in q.Steps) if (g.StepOn(s)) t.Steps.Add((Quests.StepLabel(s), 2, null));
             QuestGifts(g, q, t);
             t.Foot.Status = "Việc này xong rồi, giờ chỉ còn để kể lại."; t.Foot.Tone = 3;
             return t;

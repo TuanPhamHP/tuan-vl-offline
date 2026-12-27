@@ -208,6 +208,17 @@ Nguồn: Figma AI (GPT Flare) ngày 25/12/2026, hai ảnh `goc/tranh-dau.png` v�
 
 ## 8. Chưa chốt
 
+- **Bước chọn đường, bước thắng chiến trường của nhiệm vụ JX2** (vòng A0, agent code viết 28/12/2026; `nhiem-vu-jx2.md` mục 6): chưa có việc nào dùng, chữ dưới là khung để các chuỗi sau (Thiên Môn Trận) điền lời server. Cần agent thiết kế duyệt hay viết lại:
+
+| Chỗ | Câu |
+|---|---|
+| Nhãn bước chọn (sổ nhiệm vụ, bảng theo dõi) | Quyết định với {Tiêu Thiên Hựu} ở {Vương Kỳ} |
+| Nhãn bước chiến trường | Thắng một trận chiến trường Nhạn Môn Quan · Thắng {2} trận chiến trường Nhạn Môn Quan |
+| Hội thoại NPC, bước chọn | Lời hỏi và chữ trên nút lấy từ dữ liệu việc (`QuestStep.Say`, `QuestOpt.Label`); nút không chọn được thì mờ |
+| Lý do không chọn được | Đã theo phe {Tống} thì không chọn phe {Liêu} được. · Phải đứng gần {Tiêu Thiên Hựu}. · Không có việc nào đang chờ chọn. · Không có lựa chọn này. |
+| Nhật ký khi xong bước, chọn lựa chọn có danh vọng | Nhận {25} danh vọng. |
+| Trạng thái auto | Báo danh chiến trường |
+
 - **Chỗ báo danh chiến trường** (đã quyết 25/12/2026): chủ dự án chọn thêm NPC báo danh ở Biện Kinh. Phiên chiến trường đã thêm Triệu Diên Niên nhận phe Tống, Tiêu Viễn Lâu nhận phe Liêu (`ChienTruong.SignupOf`), nên nút "Tới nơi" của tab Chiến trường đưa tới NPC phe mình, không cần nút tạm "Vào trận".
 - Tranh riêng từng boss.
 - Việc thế giới JX2 chưa có dữ liệu nên Phụ tuyến đang trống.

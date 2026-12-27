@@ -198,6 +198,16 @@ namespace LacKiem.Data
             }, 2),
         };
 
+        /// <summary>
+        /// NPC thành mà các chuỗi nhiệm vụ JX2 cần nhưng dữ liệu bản đồ (Jx2Maps, bảng tìm đường của client) không có: dựng theo mẫu server
+        /// (tên, map, tọa độ đổi bằng Tools/Jx2Gen/npc_spot.py, model theo NpcResType qua PETS của gen_npcs.py; quy trình ở
+        /// docs/thiet-ke/nhiem-vu-jx2.md mục 6). Không nhận thư sư môn (IsNpc, Game.SectTask), để chuỗi ngẫu nhiên của sim không đổi.
+        /// World nối danh sách này vào cuối NPCS. Vòng A0 mới dựng khung, chưa có NPC nào
+        /// </summary>
+        public static readonly List<NpcDef> NPCS = new List<NpcDef>();
+        /// <summary>NPC do danh sách NPCS dựng thêm</summary>
+        public static bool IsNpc(string id) { foreach (var n in NPCS) if (n.Id == id) return true; return false; }
+
         /// <summary>Đặt NPC nhận trả cho việc của chuỗi Tân thủ (Đưa thư trả ở Triệu Diên Niên)</summary>
         static QuestDef With(this QuestDef q, string to) { q.To = to; return q; }
     }

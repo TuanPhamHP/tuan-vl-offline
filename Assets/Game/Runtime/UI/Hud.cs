@@ -681,7 +681,7 @@ namespace LacKiem.Runtime
             var g = app.G; var n = World.Npc(id);
             // Bàn đổi thưởng chiến trường tạm (không có NPC trên bản đồ): mở thẳng bảng đổi
             if (id == ChienTruong.AWARD_NPC || id == TrangBiBo.CL_SHOP) { CloseNpc(); NpcShopPanel.NpcId = id; Panels?.Open("shop-npc"); return; }
-            if (n != null && n.Role == "xaphu" && g.NearNpc(id) && !g.TalkWaiting(id) && g.Offers(id).Count == 0 && g.Given(id).Count == 0) { CloseNpc(); Panels?.Open("map"); return; }
+            if (n != null && n.Role == "xaphu" && g.NearNpc(id) && !g.TalkWaiting(id) && g.ChoicesAt(id).Count == 0 && g.Offers(id).Count == 0 && g.Given(id).Count == 0) { CloseNpc(); Panels?.Open("map"); return; }
             // Đang mở đúng NPC này (tới gần sau khi bấm Đi tới): không chạy lại hiệu ứng, giữ chiều cao tấm; đang ở quầy hàng của NPC đó
             // thì ở lại quầy, chỉ dựng lại
             bool keep = npcId == id && npcSheet.Shown;
@@ -867,6 +867,17 @@ namespace LacKiem.Runtime
                 if (!string.IsNullOrEmpty(npcSay) && n.Role != SuKienThang.ROLE && n.Role != Gem.ROLE && n.Role != KinhMach.ROLE) sh.Info(npcSay, npcBad);
                 // Bước "gặp người" đang chờ NPC này
                 if (g.TalkWaiting(npcId)) sh.Task(null).Gold("Kể lại sự việc", () => { npcSay = g.Talk(npcId); npcBad = false; npcRev = -1; });
+                // Bước chọn đường của nhiệm vụ (Game.Choose, vòng A0 của nhiem-vu-jx2.md): lời NPC, mỗi lựa chọn một nút vàng; lựa chọn không chọn
+                // được (khác phe đã theo) thì mờ, bấm báo lý do
+                foreach (var cq in g.ChoicesAt(npcId))
+                {
+                    var cs = g.Qstep(cq); var row = sh.Task(cs.Say);
+                    foreach (var o in cs.Opts)
+                    {
+                        string qid = cq, oid = o.Id, osay = o.Say;
+                        row.Gold(o.Label, () => { if (g.Choose(qid, oid)) { npcSay = osay ?? ""; npcBad = false; } else { npcSay = g.ChooseWhy(qid, oid) ?? ""; npcBad = true; } npcRev = -1; }, g.ChooseWhy(qid, oid) == null);
+                    }
+                }
                 // Đưa thư hằng ngày ở Dã Tẩu (Data/DuaThu.cs)
                 if (DuaThu.IsGiver(npcId) && g.DuaThuOpen())
                 {

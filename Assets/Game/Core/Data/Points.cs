@@ -60,12 +60,25 @@ namespace LacKiem.Data
         }
 
         /// <summary>
+        /// Việc có danh vọng cố định theo server (QuestDef.FameFix, hay bước, lựa chọn có Fame): không vào lượt chia SplitQuestFame, nên thêm
+        /// việc JX2 mới không làm đổi số của các việc đã có (chủ dự án chốt 28/12/2026)
+        /// </summary>
+        public static bool FixedFame(QuestDef q)
+        {
+            if (q == null) return false; if (q.FameFix.HasValue) return true;
+            if (q.Steps != null) foreach (var s in q.Steps) { if (s.Fame > 0) return true; if (s.Opts != null) foreach (var o in s.Opts) if (o.Fame > 0) return true; }
+            return false;
+        }
+
+        /// <summary>
         /// Chia QUEST_FAME cho các nhiệm vụ theo cấp: các nhiệm vụ cùng cấp chia đều phần tăng của đường danh vọng từ cấp đó tới cấp
         /// nhiệm vụ kế tiếp, nhóm cấp cao nhất nhận phần còn lại. Mọi số tròn 5, mỗi nhiệm vụ ít nhất 5. Gọi một lần khi nạp bảng nhiệm vụ.
+        /// Việc có danh vọng cố định (FixedFame) đứng ngoài lượt chia: Fame = FameFix (trống là 0, phần của bước cộng lúc xong bước).
         /// </summary>
         public static void SplitQuestFame(List<QuestDef> quests)
         {
-            var by = new List<QuestDef>(quests);
+            var by = new List<QuestDef>();
+            foreach (var q in quests) { if (FixedFame(q)) q.Fame = q.FameFix ?? 0; else by.Add(q); }
             // Sắp ổn định theo cấp (List.Sort không ổn định)
             var idx = new Dictionary<QuestDef, int>(); for (int i = 0; i < by.Count; i++) idx[by[i]] = i;
             by.Sort((a, b) => a.Lvl != b.Lvl ? a.Lvl.CompareTo(b.Lvl) : idx[a].CompareTo(idx[b]));

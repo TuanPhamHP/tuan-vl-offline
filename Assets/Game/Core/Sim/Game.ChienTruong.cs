@@ -251,6 +251,8 @@ namespace LacKiem.Sim
 
             BfClear(); Enter(b.BackMap, b.BackAt); if (Dead) { Player.State = "idle"; Player.Hp = Player.St.HpMax; }
             if (xp > 0) GainXp(xp);
+            // Bước nhiệm vụ "thắng một trận chiến trường" (Game.Quest.cs, vòng A0 của nhiem-vu-jx2.md)
+            if (win) QuestBattleWon();
             Rev++;
         }
 

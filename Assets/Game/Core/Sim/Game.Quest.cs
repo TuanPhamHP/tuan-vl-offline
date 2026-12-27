@@ -88,7 +88,10 @@ namespace LacKiem.Sim
         {
             var q = id != null ? Quests.QUEST[id] : null; if (q == null) return null; var s = Qstep(id);
             bool back = !C.Quests.Has(id) || QuestReady(id);
-            string npc = back ? (C.Quests.Has(id) ? Quests.ToOf(q) : q.Giver) : s?.Kind == "talk" || s?.Kind == "give" ? s.Npc : s?.Kind == "sect" ? World.NpcOfRole(World.TownWith(Map.Def.Id, "sect"), "sect")?.Id : null;
+            string npc = back ? (C.Quests.Has(id) ? Quests.ToOf(q) : q.Giver) : s?.Kind == "talk" || s?.Kind == "give" || s?.Kind == "choose" ? s.Npc
+                : s?.Kind == "sect" ? World.NpcOfRole(World.TownWith(Map.Def.Id, "sect"), "sect")?.Id
+                // Thắng trận chiến trường: tới người báo danh của phe mình (chưa có phe thì người của phe Tống)
+                : s?.Kind == "battle" ? ChienTruong.SignupOf(C.Side) : null;
             string map = npc != null ? World.Npc(npc)?.Map : s?.Map;
             return new QuestSpot { Map = map != null && World.MAP.Has(map) ? map : World.HOME, Npc = npc };
         }
@@ -154,7 +157,7 @@ namespace LacKiem.Sim
         public string NpcMark(string npc)
         {
             var c = C; string role = NpcById(npc)?.Role;
-            foreach (var id in c.Quests.Keys()) { var s = Qstep(id); if ((Quests.ToOf(Quests.QUEST[id]) == npc && QuestReady(id)) || ((s?.Kind == "talk" || s?.Kind == "give") && s.Npc == npc) || (s?.Kind == "sect" && role == "sect")) return "?"; }
+            foreach (var id in c.Quests.Keys()) { var s = Qstep(id); if ((Quests.ToOf(Quests.QUEST[id]) == npc && QuestReady(id)) || ((s?.Kind == "talk" || s?.Kind == "give" || s?.Kind == "choose") && s.Npc == npc) || (s?.Kind == "sect" && role == "sect")) return "?"; }
             // Đưa thư hằng ngày: người nhận thư hiện '?', Dã Tẩu còn thư để nhờ hiện '!'
             if (DuaThuTo() == npc) return "?";
             // Việc sư môn: người nhận thư và sứ giả chờ trả việc hiện '?', sứ giả còn việc để giao hiện '!'
@@ -177,22 +180,86 @@ namespace LacKiem.Sim
         void Advance(string id)
         {
             var st = C.Quests[id]; var q = Quests.QUEST[id]; var s = StepAt(q, st.Step); if (s == null) return;
-            if (!string.IsNullOrEmpty(s.Say) && s.Kind != "talk") Log(s.Say, "quest");
+            if (!string.IsNullOrEmpty(s.Say) && s.Kind != "talk" && s.Kind != "choose") Log(s.Say, "quest");
+            // Danh vọng cố định của bước (số server, QuestStep.Fame): cộng ngay khi xong bước
+            if (s.Fame > 0) { Log("Nhận " + Js.Grp(s.Fame) + " danh vọng.", "quest"); GainFame(s.Fame); }
             st.Step++; st.N = 0; SkipDone(id);
             if (st.Step >= q.Steps.Count) Log("Xong việc \"" + q.Name + "\", về gặp " + Quests.NpcName(Quests.ToOf(q)) + ".", "quest");
             SyncQuest(); Emit(new QuestEvent()); Rev++;
         }
         static QuestStep StepAt(QuestDef q, double i) => i >= 0 && i < q.Steps.Count && i == Math.Floor(i) ? q.Steps[(int)i] : null;
-        /** Bỏ qua bước đã đạt sẵn: bái sư khi đã có phái, luyện tới cấp khi đã đủ cấp */
+        /**
+         * Bỏ qua bước đã đạt sẵn: bái sư khi đã có phái, luyện tới cấp khi đã đủ cấp, bước chọn đã chọn rồi; và bước của nhánh khác (QuestStep.If
+         * chưa được chọn)
+         */
         bool SkipDone(string id)
         {
             var st = C.Quests[id]; var q = Quests.QUEST[id]; bool any = false;
-            for (var s = StepAt(q, st.Step); s != null && (s.Kind == "sect" && C.Sect != "tanthu" || s.Kind == "level" && C.Lvl >= s.Need); s = StepAt(q, st.Step))
+            for (var s = StepAt(q, st.Step); s != null && (!StepOn(s) || s.Kind == "sect" && C.Sect != "tanthu" || s.Kind == "level" && C.Lvl >= s.Need || s.Kind == "choose" && PickOf(s) != null); s = StepAt(q, st.Step))
             {
-                if (s.Kind == "level" && !string.IsNullOrEmpty(s.Say)) Log(s.Say, "quest");
+                if (StepOn(s) && s.Kind == "level" && !string.IsNullOrEmpty(s.Say)) Log(s.Say, "quest");
                 st.Step++; st.N = 0; any = true;
             }
             return any;
+        }
+
+        /* ---------- Bước chọn, bước thắng chiến trường (vòng A0 của docs/thiet-ke/nhiem-vu-jx2.md) ---------- */
+        const string K_PICK = "qchon_";
+        /// <summary>Đã chọn lựa chọn này (QuestOpt.Id) ở một bước chọn nào đó; ghi ở c.Mats["qchon_" + id], không đổi hình dạng save</summary>
+        public bool Picked(string optId) => !string.IsNullOrEmpty(optId) && C.Mats != null && C.Mats[K_PICK + optId] > 0;
+        /// <summary>Lựa chọn đã chọn của một bước chọn; null khi chưa chọn</summary>
+        public QuestOpt PickOf(QuestStep s) { if (s?.Opts != null) foreach (var o in s.Opts) if (Picked(o.Id)) return o; return null; }
+        /// <summary>Bước có thuộc nhánh đã chọn không: bước không gắn nhánh (If trống) luôn thuộc; bước gắn nhánh chỉ khi lựa chọn đó đã được chọn</summary>
+        public bool StepOn(QuestStep s) => s != null && (string.IsNullOrEmpty(s.If) || Picked(s.If));
+        /// <summary>Các việc đang ở bước chọn với NPC này, theo thứ tự nhận (hội thoại NPC bày nút chọn cho từng việc)</summary>
+        public List<string> ChoicesAt(string npc)
+        {
+            var r = new List<string>();
+            foreach (var id in C.Quests.Keys()) { var s = Qstep(id); if (s?.Kind == "choose" && s.Npc == npc) r.Add(id); }
+            return r;
+        }
+        /// <summary>
+        /// Vì sao chưa chọn được lựa chọn opt ở bước chọn đang làm của việc id; null là được. Lựa chọn gắn phe: đã có phe khác thì không chọn
+        /// được (phe chiến trường chọn một lần duy nhất, Game.ChooseSide)
+        /// </summary>
+        public string ChooseWhy(string id, string opt)
+        {
+            var s = Qstep(id); if (s?.Kind != "choose" || s.Opts == null) return "Không có việc nào đang chờ chọn.";
+            var o = s.Opts.Find(x => x.Id == opt); if (o == null) return "Không có lựa chọn này.";
+            if (!NearNpc(s.Npc)) return "Phải đứng gần " + Quests.NpcName(s.Npc) + ".";
+            if (!string.IsNullOrEmpty(o.Side) && !string.IsNullOrEmpty(C.Side) && C.Side != o.Side)
+                return "Đã theo phe " + Points.SideName(C.Side) + " thì không chọn phe " + Points.SideName(o.Side) + " được.";
+            return null;
+        }
+        /// <summary>
+        /// Chọn opt ở bước chọn của việc id (đứng gần NPC của bước): lựa chọn gắn phe mà chưa có phe thì gia nhập phe đó luôn; ghi lựa chọn,
+        /// cộng danh vọng cố định của lựa chọn (QuestOpt.Fame), qua bước (các bước của nhánh kia tự bỏ qua). Trả false khi ChooseWhy có lý do
+        /// </summary>
+        public bool Choose(string id, string opt)
+        {
+            if (ChooseWhy(id, opt) != null) return false;
+            var s = Qstep(id); var o = s.Opts.Find(x => x.Id == opt);
+            if (!string.IsNullOrEmpty(o.Side) && string.IsNullOrEmpty(C.Side) && !ChooseSide(o.Side)) return false;
+            if (C.Mats == null) C.Mats = new JsMap<double>();
+            C.Mats[K_PICK + o.Id] = 1;
+            if (!string.IsNullOrEmpty(o.Say)) Log(Quests.NpcName(s.Npc) + ": \"" + o.Say + "\"", "quest");
+            if (o.Fame > 0) { Log("Nhận " + Js.Grp(o.Fame) + " danh vọng.", "quest"); GainFame(o.Fame); }
+            Advance(id); return true;
+        }
+        /// <summary>
+        /// Danh vọng cả việc để hiện ở sổ nhiệm vụ: phần khi trả (QuestDef.Fame) cộng danh vọng cố định của các bước thuộc nhánh đã chọn (bước
+        /// gắn nhánh chưa chọn không tính) và của lựa chọn đã chọn
+        /// </summary>
+        public double QuestFame(QuestDef q)
+        {
+            if (q == null) return 0; double n = q.Fame;
+            if (q.Steps != null) foreach (var s in q.Steps) { if (StepOn(s)) n += s.Fame; var o = PickOf(s); if (o != null) n += o.Fame; }
+            return n;
+        }
+        /// <summary>Thắng một trận chiến trường (Game.EndBattle gọi khi phe mình thắng): mọi bước 'battle' đang làm cộng một trận</summary>
+        void QuestBattleWon()
+        {
+            foreach (var id in C.Quests.Keys()) if (Qstep(id)?.Kind == "battle") Progress(id);
         }
         /// <summary>Bước luyện tới cấp: lên đủ cấp thì qua bước (gọi khi người chơi lên cấp)</summary>
         void QuestLevel()

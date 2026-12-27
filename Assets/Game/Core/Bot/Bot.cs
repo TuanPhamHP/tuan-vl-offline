@@ -492,8 +492,9 @@ namespace LacKiem.Bot
             var g = G;
             foreach (var id in Active())
             {
-                // Luyện tới cấp: không có đích riêng, luyện ở bãi hợp cấp như thường (GoalOf); nộp vật phẩm làm ở thành (TownQuest)
-                var s = g.Qstep(id); if (s == null || string.IsNullOrEmpty(s.Map) || s.Kind == "level" || s.Kind == "give") continue; var m = World.MAP[s.Map];
+                // Luyện tới cấp: không có đích riêng, luyện ở bãi hợp cấp như thường (GoalOf); nộp vật phẩm, chọn đường, báo danh chiến trường
+                // làm ở thành (TownQuest)
+                var s = g.Qstep(id); if (s == null || string.IsNullOrEmpty(s.Map) || s.Kind == "level" || s.Kind == "give" || s.Kind == "choose" || s.Kind == "battle") continue; var m = World.MAP[s.Map];
                 if (m == null) { SkipQuest(id, "không có map " + s.Map); continue; }
                 string label = Quests.QUEST[id].Name + ": " + Quests.StepLabel(s);
                 Func<string, bool> camps = mob => m.Camps.Exists(x => x.Mob == mob && x.Lvl <= MaxLvl() + 1);
@@ -526,6 +527,23 @@ namespace LacKiem.Bot
             var g = G; var s = g.Qstep(id); if (s?.Kind != "give") return;
             double lack = s.Need - g.GoodsHave(s.Item, true) - g.GoodsHave(s.Item, false); if (lack <= 0) return;
             if (!g.BuyGoods(Shops.NGU_CAC_KHOA, s.Item, lack) && !g.BuyGoods(Shops.NGU_CAC, s.Item, lack)) SkipQuest(id, "không mua được " + (ItemLooks.Goods(s.Item)?.Name ?? s.Item));
+        }
+        /// <summary>
+        /// Lựa chọn auto chọn ở bước chọn: lựa chọn gắn đúng phe đang theo (c.Side) nếu có; không thì lựa chọn đầu tiên chọn được (chưa có phe
+        /// thì lựa chọn đầu gắn phe nào là theo phe đó luôn)
+        /// </summary>
+        string PickOpt(QuestStep s)
+        {
+            var g = G; if (s?.Opts == null) return null; string side = g.C.Side;
+            if (!string.IsNullOrEmpty(side)) foreach (var o in s.Opts) if (o.Side == side) return o.Id;
+            foreach (var o in s.Opts) if (string.IsNullOrEmpty(o.Side) || string.IsNullOrEmpty(side) || o.Side == side) return o.Id;
+            return null;
+        }
+        /// <summary>Chọn ở bước chọn của việc id (đang đứng cạnh người hỏi); không lựa chọn nào chọn được thì bỏ việc trong phiên, để không đứng mãi</summary>
+        void ChooseFor(string id)
+        {
+            var s = G.Qstep(id); string o = PickOpt(s);
+            if (o == null || !G.Choose(id, o)) SkipQuest(id, "không chọn được ở " + Quests.NpcName(s?.Npc) + (o != null ? ": " + G.ChooseWhy(id, o) : ""));
         }
         /// <summary>
         /// Bãi luyện công hợp cấp: map ngoài có bãi đầu cao nhất mà chưa quá cấp auto dám đánh; bằng nhau thì map khai trước (map chương 1).
@@ -570,8 +588,8 @@ namespace LacKiem.Bot
             if (bad == null && q.Steps != null) foreach (var s in q.Steps)
             {
                 var m = !string.IsNullOrEmpty(s.Map) ? World.MAP[s.Map] : null; var md = !string.IsNullOrEmpty(s.Mob) ? World.MOBS[s.Mob] : null;
-                if (s.Kind == "talk" || s.Kind == "give") { var n = World.Npc(s.Npc); if (n == null || !World.IsTown(n.Map)) bad = "không thấy người cần gặp " + s.Npc; }
-                else if (s.Kind == "sect" || s.Kind == "level") continue;
+                if (s.Kind == "talk" || s.Kind == "give" || s.Kind == "choose") { var n = World.Npc(s.Npc); if (n == null || !World.IsTown(n.Map)) bad = "không thấy người cần gặp " + s.Npc; }
+                else if (s.Kind == "sect" || s.Kind == "level" || s.Kind == "battle") continue;
                 else if (m == null) bad = "không có map " + s.Map;
                 else if (s.Kind == "reach" || s.Kind == "interact") continue;
                 else if (md == null) bad = "không có quái " + s.Mob;
@@ -627,7 +645,9 @@ namespace LacKiem.Bot
             }
             var act = Active(); bool hit = false;
             foreach (var id in act) if (g.QuestReady(id) && pick(0, id, Quests.ToOf(Quests.QUEST[id]))) { hit = true; break; }
-            if (!hit) foreach (var id in act) { var s = g.Qstep(id); if ((s?.Kind == "talk" || s?.Kind == "give") && pick(1, id, s.Npc)) { hit = true; break; } }
+            if (!hit) foreach (var id in act) { var s = g.Qstep(id); if ((s?.Kind == "talk" || s?.Kind == "give" || s?.Kind == "choose") && pick(1, id, s.Npc)) { hit = true; break; } }
+            // Thắng trận chiến trường: báo danh ở người của phe mình khi vào trận được (đã có phe, còn lượt hôm nay); không được thì để sau
+            if (!hit) foreach (var id in act) { var s = g.Qstep(id); if (s?.Kind == "battle" && !string.IsNullOrEmpty(g.C.Side) && g.BattleWhy() == null && pick(3, id, ChienTruong.SignupOf(g.C.Side))) { hit = true; break; } }
             if (!hit) foreach (var q in Quests.QUESTS) if (!Quests.IsSide(q) && !questSkip.Contains(q.Id) && g.CanAccept(q.Id) && pick(2, q.Id, q.Giver)) { hit = true; break; }
             // Việc danh vọng ba phe (không nằm trong Quests.QUESTS): nhận khi đang ở thành hay hết việc ngoài bãi, như việc thế giới
             if (!hit && DvOn() && g.C.Lvl >= DanhVong.LVL && (g.Town || QuestGoal() == null)) foreach (var q in DanhVong.QUESTS) if (DvWanted(q) && pick(2, q.Id, q.Giver)) { hit = true; break; }
@@ -641,7 +661,8 @@ namespace LacKiem.Bot
             if (kind < 0) return null;
             string tid = bid, tnpc = bnpc, name = Quests.QUEST[tid].Name, map = World.Npc(tnpc).Map;
             if (kind == 0) return new TownTask { Npc = tnpc, Map = map, Quest = tid, Label = "Trả nhiệm vụ " + name, Act = () => g.TurnIn(tid) };
-            if (kind == 1) return new TownTask { Npc = tnpc, Map = map, Quest = tid, Label = "Gặp " + Quests.NpcName(tnpc), Act = () => { BuyFor(tid); g.Talk(tnpc); } };
+            if (kind == 1) return new TownTask { Npc = tnpc, Map = map, Quest = tid, Label = "Gặp " + Quests.NpcName(tnpc), Act = () => { BuyFor(tid); if (g.Qstep(tid)?.Kind == "choose") ChooseFor(tid); else g.Talk(tnpc); } };
+            if (kind == 3) return new TownTask { Npc = tnpc, Map = map, Quest = tid, Label = "Báo danh chiến trường", Act = () => g.SignUp(tnpc) };
             return new TownTask { Npc = tnpc, Map = map, Quest = tid, Label = "Nhận nhiệm vụ " + name, Act = () => g.AcceptQuest(tid) };
         }
         const double SIDE_SCAN = 5; double sideScanAt = -1;
