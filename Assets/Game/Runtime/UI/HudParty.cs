@@ -74,8 +74,9 @@ namespace LacKiem.Runtime
         void PartyFrame(Game g)
         {
             if (partyBody == null) return;
-            // Chiến trường: 19 bot phe mình không phải tổ đội, không hiện ở đây (bảng điểm chiến trường làm riêng)
-            var al = g?.Bf != null ? null : g?.Allies;
+            // Chiến trường: 19 bot phe mình không phải tổ đội, không hiện ở đây (bảng theo dõi chiến trường làm riêng); chỉ hiện Nga Mi đi theo
+            // buff của tổ đội chiến trường (Game.BfParty)
+            var al = g?.Bf != null ? g.BfParty() : g?.Allies;
             int n = al?.Count ?? 0;
             var key = new System.Text.StringBuilder();
             if (al != null) foreach (var a in al) key.Append(a.Id).Append(',');

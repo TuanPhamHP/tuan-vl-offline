@@ -398,7 +398,7 @@ namespace LacKiem.Runtime
             if (toastT > 0 && (toastT -= dt) <= 0) toast.style.display = DisplayStyle.None;
             Overlay(g, dt, al);
             NpcFrame(g);
-            ChatFrame(g); DungeonFrame(g); PartyFrame(g); WorldBossFrame(g); BossSuMonFrame(g); HoangKimFrame(g); PlaceBoxes(); MenuOutside(); PlaceBotTxt(); ChatIcoFrame();
+            ChatFrame(g); DungeonFrame(g); BattleFrame(g); PartyFrame(g); WorldBossFrame(g); BossSuMonFrame(g); HoangKimFrame(g); PlaceBoxes(); MenuOutside(); PlaceBotTxt(); ChatIcoFrame();
             CastFrame(g, dt, al);
             FrameFast(g, dt);
             hudT += dt; if (hudT < 0.1f) return; hudT = 0;
@@ -905,7 +905,8 @@ namespace LacKiem.Runtime
                     {
                         var turns = $"Hôm nay còn {g.BattleTurns()}/{ChienTruong.DAILY} trận. Quân hàm {Points.RANKS[Chars.RankOf(c) - 1]}, điểm tích lũy {Fmt.Num(c.MeritSpend)}.";
                         var why = g.SignUpWhy(npcId);
-                        if (why != null) { Say(turns); Why(why); } else sh.Task(turns).Gold("Báo danh vào trận", () => { CloseNpc(); g.SignUp(bid); });
+                        if (why != null) { Say(turns); Why(why); } else sh.Task(turns).Gold("Báo danh vào trận", () => { CloseNpc(); g.SignUp(bid); })
+                            .Gold("Vào trận cùng Nga Mi buff", () => { CloseNpc(); g.SignUp(bid, true); });
                         // Quân Công Chương chọn trước (Game.QcChoose, sign_up_npc.lua): hết trận tự trừ một cái, nhân công trạng, kinh nghiệm, Huân chương
                         int qcCur = g.QcPick;
                         Say(qcCur == 0 ? "Nhận thưởng trận tới: không dùng Quân Công Chương." : $"Nhận thưởng trận tới: dùng 1 {ItemLooks.Goods(LatVat.QC[qcCur]).Name}, hết trận tự trừ.");

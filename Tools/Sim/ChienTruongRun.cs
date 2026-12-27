@@ -34,6 +34,8 @@ namespace LacKiem.Tools.SimRun
         sealed class Side
         {
             public int Kills, Deaths, Leaps, Combos, Picks, Peels, Retreats, Lives; public double LifeSum, Hold, FocusSum; public int FocusN, Focus3;
+            /// <summary>Độ tụ: mỗi giây, mỗi người còn sống ngoài hậu doanh đếm số người cùng phe trong 2 ô và đo khoảng cách tới tâm phe (người ngoài hậu doanh)</summary>
+            public double NearSum, CenSum; public int NearN;
         }
         sealed class Battle { public string Me, Result; public double PubMine, PubTheirs; public int MyKills, MyDeaths; public double Pts; public Side Ours = new Side(), Theirs = new Side(); public List<string> Timeline; }
 
@@ -55,13 +57,13 @@ namespace LacKiem.Tools.SimRun
             int k = 1; foreach (var b in all) sb.AppendLine($"| {k++} | {b.Result} | {b.PubMine:0} / {b.PubTheirs:0} | {b.MyKills} / {b.MyDeaths} | {b.Pts:0} |");
             sb.AppendLine();
             sb.AppendLine("## Hai phe (cộng mọi trận)");
-            sb.AppendLine("| Phe | Hạ | Gục | Sống TB mỗi lần (giây) | Giữ thôn giữa (giây) | Dồn mục tiêu TB lúc hạ | Hạ có từ 3 người dồn | Khinh công | Combo | Đổi mục tiêu | Che đồng đội | Rút về hồi máu |");
-            sb.AppendLine("|---|---|---|---|---|---|---|---|---|---|---|---|");
+            sb.AppendLine("| Phe | Hạ | Gục | Sống TB mỗi lần (giây) | Giữ thôn giữa (giây) | Dồn mục tiêu TB lúc hạ | Hạ có từ 3 người dồn | Khinh công | Combo | Đổi mục tiêu | Che đồng đội | Rút về hồi máu | Kề trong 2 ô TB | Cách tâm phe TB (ô) |");
+            sb.AppendLine("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|");
             void Row(string name, IEnumerable<Side> ss)
             {
                 var l = ss.ToList();
                 int kills = l.Sum(s => s.Kills), fn = l.Sum(s => s.FocusN);
-                sb.AppendLine($"| {name} | {kills} | {l.Sum(s => s.Deaths)} | {(l.Sum(s => s.Lives) > 0 ? (l.Sum(s => s.LifeSum) / l.Sum(s => s.Lives)).ToString("0", CultureInfo.InvariantCulture) : "-")} | {l.Sum(s => s.Hold):0} | {(fn > 0 ? (l.Sum(s => s.FocusSum) / fn).ToString("0.00", CultureInfo.InvariantCulture) : "-")} | {(fn > 0 ? (100.0 * l.Sum(s => s.Focus3) / fn).ToString("0", CultureInfo.InvariantCulture) + "%" : "-")} | {l.Sum(s => s.Leaps)} | {l.Sum(s => s.Combos)} | {l.Sum(s => s.Picks)} | {l.Sum(s => s.Peels)} | {l.Sum(s => s.Retreats)} |");
+                sb.AppendLine($"| {name} | {kills} | {l.Sum(s => s.Deaths)} | {(l.Sum(s => s.Lives) > 0 ? (l.Sum(s => s.LifeSum) / l.Sum(s => s.Lives)).ToString("0", CultureInfo.InvariantCulture) : "-")} | {l.Sum(s => s.Hold):0} | {(fn > 0 ? (l.Sum(s => s.FocusSum) / fn).ToString("0.00", CultureInfo.InvariantCulture) : "-")} | {(fn > 0 ? (100.0 * l.Sum(s => s.Focus3) / fn).ToString("0", CultureInfo.InvariantCulture) + "%" : "-")} | {l.Sum(s => s.Leaps)} | {l.Sum(s => s.Combos)} | {l.Sum(s => s.Picks)} | {l.Sum(s => s.Peels)} | {l.Sum(s => s.Retreats)} | {(l.Sum(s => s.NearN) > 0 ? (l.Sum(s => s.NearSum) / l.Sum(s => s.NearN)).ToString("0.00", CultureInfo.InvariantCulture) : "-")} | {(l.Sum(s => s.NearN) > 0 ? (l.Sum(s => s.CenSum) / l.Sum(s => s.NearN)).ToString("0.0", CultureInfo.InvariantCulture) : "-")} |");
             }
             Row("Phe ta (người chơi + 19 bot)", all.Select(b => b.Ours));
             Row("Phe địch (25 bot)", all.Select(b => b.Theirs));
@@ -102,6 +104,14 @@ namespace LacKiem.Tools.SimRun
                 // Giữ thôn giữa
                 int on = ours.Count(a => a.Hp > 0 && Dist(a, mid.X, mid.Y) < HOLD_R), fn = foes.Count(a => a.Hp > 0 && Dist(a, mid.X, mid.Y) < HOLD_R);
                 if (g.Bf.Phase == "fight") { if (on > fn) b.Ours.Hold += DT; else if (fn > on) b.Theirs.Hold += DT; }
+                // Độ tụ, mỗi giây một lần lúc giao chiến
+                if (g.Bf.Phase == "fight" && (int)(t / 1.0) != (int)((t - DT) / 1.0))
+                    foreach (var (list, side, camp) in new[] { (ours, b.Ours, ChienTruong.CampOf(bf.Side)), (foes, b.Theirs, ChienTruong.CampOf(bf.Foe)) })
+                    {
+                        var live = list.Where(a => a.Hp > 0 && a.State != "dead" && Dist(a, camp.X, camp.Y) >= ChienTruong.PEACE_R).ToList(); if (live.Count == 0) continue;
+                        double cx = live.Average(a => a.X), cy = live.Average(a => a.Y);
+                        foreach (var a in live) { side.NearSum += live.Count(o => o != a && Dist(a, o.X, o.Y) < 2); side.CenSum += Dist(a, cx, cy); side.NearN++; }
+                    }
                 foreach (var (list, side, other) in new[] { (ours, b.Ours, foes), (foes, b.Theirs, ours) })
                     foreach (var a in list)
                     {

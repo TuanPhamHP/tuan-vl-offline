@@ -31,6 +31,8 @@ namespace LacKiem.Sim
             public readonly Dictionary<double, int> Series = new Dictionary<double, int>();
             /// <summary>Giây còn lại tới lúc người chơi dậy ở hậu doanh</summary>
             public double Down;
+            /// <summary>Điểm trận của từng bot (theo Actor.Id), tính như điểm của người chơi: hạ được cộng điểm, bị hạ mất một phần ba; để xếp hạng</summary>
+            public readonly Dictionary<double, double> BotPts = new Dictionary<double, double>();
             /// <summary>Map và chỗ đứng trước khi vào trận, hết trận trả về đó</summary>
             public string BackMap; public Pt BackAt;
         }
@@ -71,7 +73,7 @@ namespace LacKiem.Sim
             return BattleWhy();
         }
         /// <summary>Báo danh ở NPC của phe mình rồi vào trận (EnterBattle)</summary>
-        public bool SignUp(string npcId) => SignUpWhy(npcId) == null && EnterBattle();
+        public bool SignUp(string npcId, bool buffer = false) => SignUpWhy(npcId) == null && EnterBattle(buffer);
         /// <summary>Chọn phe lần đầu ở NPC báo danh: theo phe của NPC (server xếp phe theo NPC người chơi báo danh), một lần duy nhất như ChooseSide</summary>
         public bool JoinSideAt(string npcId)
         {
@@ -79,8 +81,12 @@ namespace LacKiem.Sim
             return camp != null && NearNpc(npcId) && ChooseSide(camp);
         }
 
-        /// <summary>Vào trận: mất một lượt, rời tổ đội, đứng ở hậu doanh phe mình; 19 bot phe ta và 25 bot phe địch vào theo</summary>
-        public bool EnterBattle()
+        /// <summary>
+        /// Vào trận: mất một lượt, rời tổ đội, đứng ở hậu doanh phe mình; 19 bot phe ta và 25 bot phe địch vào theo. buffer: lập tổ đội chiến trường
+        /// với một Nga Mi (Bots.BUFFER) đi theo buff cho người chơi. Server JX2 không cho tổ đội trong trận (BT_SetPlayerState gọi LeaveTeam,
+        /// FORBIDENT_CREATE_TEAM); đây là yêu cầu của chủ dự án ngày 27/12/2026
+        /// </summary>
+        public bool EnterBattle(bool buffer = false)
         {
             if (BattleWhy() != null) return false;
             var c = C; double day = Economy.DayOf(c.Epoch);
@@ -98,6 +104,7 @@ namespace LacKiem.Sim
             for (int i = 0; i < ChienTruong.ALLY_N && pool.Count > 0; i++, k++) BfSpawn(pool[k % pool.Count], true, i);
             for (int i = 0; i < ChienTruong.FOE_N && pool.Count > 0; i++, k++) BfSpawn(pool[k % pool.Count], false, i);
             Log("Vào chiến trường Nhạn Môn Quan, phe " + Points.SideName(Bf.Side) + ". Còn " + Js.Grp(ChienTruong.READY) + " giây chuẩn bị.", "good");
+            if (buffer) BfAddBuffer();
             Rev++; return true;
         }
 
@@ -159,6 +166,9 @@ namespace LacKiem.Sim
             int n = b.Series.TryGetValue(sid, out var s0) ? s0 + 1 : 1; b.Series[sid] = n;
             double pt = kp + Math.Floor(n / 2.0);
             if (foe) b.PubMine += pt; else b.PubTheirs += pt;
+            // Điểm của bot để xếp hạng điểm cá nhân (bảng theo dõi chiến trường): người hạ được cộng, bot bị hạ mất một phần ba điểm của một mạng
+            if (!byMe) b.BotPts[sid] = (b.BotPts.TryGetValue(sid, out var bp) ? bp : 0) + pt;
+            if (!me) b.BotPts[a.Id] = Math.Max(0, (b.BotPts.TryGetValue(a.Id, out var vp) ? vp : 0) - Math.Ceiling(kp / 3));
             if (byMe)
             {
                 b.MyKills++; Emit(new KillEvent { Mob = "bf", Name = a.Name, X = a.X, Y = a.Y, Xp = 0, Lvl = a.Lvl });

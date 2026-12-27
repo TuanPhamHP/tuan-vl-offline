@@ -23,6 +23,23 @@ namespace LacKiem.Data
         public const double SPREAD_MIN = 3, SPREAD_HP = 5, SPREAD_K = 0.6;
 
         /// <summary>
+        /// Chia nhóm theo mục tiêu (chủ dự án giao 27/12/2026, [Đ] số và cách chia): chỗ của bot trong đội (AllyState.Slot) lặp theo ROLES,
+        /// ROLE_HOLD giữ thôn giữa trên vòng HOLD_RING ô quanh tâm thôn lệch HOLD_BACK ô về phía hậu doanh mình, mỗi người cách nhau một góc
+        /// HOLD_ANG (góc vàng, không ai trùng chỗ); ROLE_BLOCK chặn đường từ thôn giữa sang hậu doanh địch, đứng thành hàng ngang cách tâm thôn
+        /// BLOCK_D ô, mỗi người cách nhau BLOCK_W ô; ROLE_FLANK đánh vòng, đứng ở hai cánh cách trục thôn giữa, hậu doanh địch FLANK_W ô, lệch
+        /// FLANK_F ô về phía địch. Chỗ chặn, chỗ vòng phải cách hậu doanh địch ít nhất PEACE_R + CAMP_GAP + 2 ô, không thì về giữ thôn
+        /// </summary>
+        public const int ROLE_HOLD = 0, ROLE_BLOCK = 1, ROLE_FLANK = 2;
+        public static readonly int[] ROLES = { 0, 1, 0, 2, 0, 0, 1, 2, 0, 2 };
+        public const double HOLD_ANG = 2.39996, BLOCK_D = 11, BLOCK_W = 2.5, FLANK_F = 6, FLANK_W = 12;
+
+        /// <summary>Đẩy lên hậu doanh địch: dàn PUSH_COLS người một hàng ngang, các hàng và các người cách nhau PUSH_GAP ô, hàng đầu ngay ngoài dải sát hậu doanh</summary>
+        public const int PUSH_COLS = 6; public const double PUSH_GAP = 2.4;
+
+        /// <summary>Giãn cách: bot đang đứng (không ra đòn, không chạy) mà có đồng đội trong SEP_R ô thì bước ra xa người đó, không đứng chồng lên nhau</summary>
+        public const double SEP_R = 1.1;
+
+        /// <summary>
         /// Giữ thôn giữa (mục tiêu trận): không thấy địch thì cả đội tụ quanh thôn giữa (vòng HOLD_RING ô, mỗi người một chỗ theo Slot, lệch về phía
         /// hậu doanh mình HOLD_BACK ô); đếm người còn sống trong HOLD_R ô quanh thôn giữa, phe mình từ HOLD_MIN người và hơn phe địch từ HOLD_PUSH
         /// người thì đẩy lên hậu doanh địch như cũ. Giữ đội hình: đi tới thôn giữa hay đẩy lên mà đã đi trước tâm đội (những người đã ra khỏi

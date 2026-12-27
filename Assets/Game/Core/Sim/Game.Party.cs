@@ -63,6 +63,8 @@ namespace LacKiem.Sim
             public SkillDef Pend; public double PendX, PendY, PendT; public double Think, PotCd, Down, Quiet; public int Slot;
             /// <summary>Chiến trường: đang rút về hậu doanh hồi máu (Game.BfRetreat)</summary>
             public bool Back;
+            /// <summary>Chiến trường: Nga Mi đi theo buff cho người chơi (tổ đội chiến trường, Game.EnterBattle): không đánh, không theo chiến thuật đội</summary>
+            public bool BfBuff;
         }
         readonly Dictionary<double, AllyState> ally = new Dictionary<double, AllyState>();
         // RNG riêng của tổ đội (chọn câu nói, lệch đội hình): không đụng chuỗi ngẫu nhiên của chiến đấu khi không có đội
@@ -580,6 +582,9 @@ namespace LacKiem.Sim
                 }
                 // Kiếm Đãng Yến Vân: né vùng chết người, tới vật bấm (Hắc Quan, Kim Bài, Bát Vân Kiếm) trước khi đánh (Game.YenVan.Script.cs)
                 if (Dungeon?.Yv?.Run != null && YvAllyHold(a, dt)) continue;
+                // Chiến trường: Nga Mi đi theo buff (chủ dự án chốt 27/12/2026) chỉ theo người chơi và buff như trong tổ đội thường (BufferPick), không
+                // đánh ai, không theo chiến thuật đội; bị bỏ xa quá Bots.TELEPORT thì dịch chuyển tới cạnh người chơi
+                if (Bf != null && s.BfBuff) { BfBufferTick(a, s, dt); continue; }
                 // Chiến trường: chuẩn bị thì đứng ở hậu doanh, máu thấp thì rút về, không thấy địch thì tiến về phía hậu doanh địch
                 if (Bf != null && (Bf.Phase != "fight" || BfRetreat(a, s, dt))) { if (Bf.Phase != "fight") BfAdvance(a, true, dt); continue; }
                 var t = Bf != null ? BfTarget(a, true) : AllyTarget(a);

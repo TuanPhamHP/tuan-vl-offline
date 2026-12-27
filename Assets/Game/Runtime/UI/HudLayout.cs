@@ -1089,8 +1089,8 @@ namespace LacKiem.Runtime
                 + (laidTall ? $", phần trên cao {topMax / k:0.#} điểm" : "");
         }
 
-        readonly VisualElement[] boxes = new VisualElement[4];
-        VisualElement[] boxOrder() { boxes[0] = wbBox; boxes[1] = bsmBox; boxes[2] = hkBox; boxes[3] = dunBox; return boxes; }
+        readonly VisualElement[] boxes = new VisualElement[5];
+        VisualElement[] boxOrder() { boxes[0] = wbBox; boxes[1] = bsmBox; boxes[2] = hkBox; boxes[3] = dunBox; boxes[4] = ctBox; return boxes; }
 
         static readonly System.Text.RegularExpressions.Regex PROG =new System.Text.RegularExpressions.Regex(@"\d[\d\.]*/\d[\d\.]*");
 

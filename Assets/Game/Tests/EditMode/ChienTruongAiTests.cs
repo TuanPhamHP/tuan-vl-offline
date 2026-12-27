@@ -176,6 +176,58 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void ChiaNhomTheoMucTieuKhongDungChong()
+        {
+            // Chủ dự án giao 27/12/2026: chưa thấy địch thì phe ta chia nhóm (giữ thôn giữa, chặn đường, đánh vòng), không dồn một cục
+            var g = Fight(); var keep = g.Allies.ToArray();
+            for (int i = 0; i < 90 / DT; i++) { foreach (var f in Foes(g)) { var cp = ChienTruong.CampOf(g.Bf.Foe); f.X = f.Px = cp.X; f.Y = f.Py = cp.Y; f.Path = new List<Pt>(); } g.Tick(DT); g.Events.Clear(); }
+            var mid = ChienTruong.MID; var live = g.Allies.Where(a => a.Hp > 0).ToList();
+            int far = live.Count(a => Dist(a, mid.X, mid.Y) > BfAi.HOLD_R + 3);
+            Assert.GreaterOrEqual(far, 4, "có nhóm chặn đường, đánh vòng ngoài thôn giữa");
+            double near = live.Average(a => live.Count(o => o != a && Dist(a, o.X, o.Y) < 2));
+            Assert.Less(near, 2.0, "không dồn một cục: trung bình dưới 2 người cùng phe trong 2 ô");
+            double minD = double.MaxValue; foreach (var a in live) foreach (var o in live) if (a != o) minD = Math.Min(minD, Dist(a, o.X, o.Y));
+            Assert.Greater(minD, 0.5, "không đứng chồng lên nhau");
+        }
+
+        [Test]
+        public void ToDoiChienTruongNgaMiChiBuff()
+        {
+            // Chủ dự án chốt 27/12/2026: vào trận cùng một Nga Mi (Bots.BUFFER) đi theo buff, không đánh, không theo chiến thuật đội
+            var c = Chars.SimChar("Thử", BotConfig.DefaultBot()); c.Lvl = 60; c.Sect = "vodang"; c.Branch = "daogia"; c.Side = Points.SIDE_TONG;
+            c.Skills = new JsMap<double> { [Skills.Basic("vodang", "daogia").Id] = 1 };
+            var g = new Game(c, 13); g.Enter(World.HubOf(ChienTruong.MAP)); g.Refresh();
+            Assert.IsTrue(g.EnterBattle(true), g.BattleWhy());
+            var party = g.BfParty(); Assert.AreEqual(1, party.Count, "tổ đội chiến trường có một Nga Mi");
+            var nm = party[0]; Assert.AreEqual(Bots.BUFFER, g.AllyDef(nm).Branch);
+            Assert.IsNull(g.PkMindOf(nm), "không có bộ não chiến thuật");
+            var p = g.Player; bool buffed = false, attacked = false; int b0 = p.Buffs.Count(b => b.Good);
+            Run(g, ChienTruong.READY + 0.2);
+            var to = PathFind.NearestFree(g.Map, new Pt(ChienTruong.MID.X, ChienTruong.MID.Y)); g.MoveTo(to.X, to.Y);
+            for (int i = 0; i < 30 / DT; i++)
+            {
+                g.Tick(DT); g.Events.Clear();
+                if (p.Buffs.Count(b => b.Good) > b0) buffed = true;
+                if (nm.State == "cast") { var sd = Skills.SKILL[nm.CastId ?? ""]; if (sd != null && sd.Kind != "buff" && sd.Kind != "heal" && sd.Kind != "passive") attacked = true; }
+            }
+            Assert.IsTrue(buffed, "người chơi được buff");
+            Assert.IsFalse(attacked, "Nga Mi đi theo không ra đòn đánh");
+            Assert.Less(Dist(nm, p.X, p.Y), Bots.FOLLOW_FAR + 2, "đi theo người chơi");
+        }
+
+        [Test]
+        public void BangTheoDoiDocDungSo()
+        {
+            // Số cho bảng theo dõi chiến trường: giờ còn lại giảm dần, ai giữ thôn giữa, hạng điểm cá nhân
+            var g = Fight(); double l0 = g.BfLeft(); Run(g, 1); Assert.Less(g.BfLeft(), l0);
+            var al = g.Allies[0]; Clear(g, al); Put(g, al, 0, 0);
+            Assert.AreEqual(1, g.BfMidState(out int ours, out int theirs), "chỉ phe ta trong thôn giữa"); Assert.AreEqual(1, ours); Assert.AreEqual(0, theirs);
+            var f = Foes(g)[0]; Put(g, f, 1, 1); Assert.AreEqual(3, g.BfMidState(out _, out _), "hai phe cùng đứng là tranh chấp");
+            int r = g.BfRank(out int n); Assert.AreEqual(1 + ChienTruong.ALLY_N + ChienTruong.FOE_N, n); Assert.AreEqual(1, r, "chưa ai có điểm thì đứng đầu");
+            g.Bf.BotPts[f.Id] = g.Bf.Pts + 5; Assert.AreEqual(2, g.BfRank(out _));
+        }
+
+        [Test]
         public void MauThapThiRutVeHauDoanh()
         {
             var g = Fight(); var al = g.Allies[0]; var f = Foes(g)[0]; Clear(g, al, f); Put(g, al, 0, 0); Put(g, f, 5, 0);

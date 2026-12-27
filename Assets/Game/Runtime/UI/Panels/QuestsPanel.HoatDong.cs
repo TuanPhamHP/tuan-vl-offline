@@ -688,7 +688,7 @@ namespace LacKiem.Runtime.UI
             r.Add(new InfoRow
             {
                 Label = "Một trận", Value = $"{Fmt.Num((ChienTruong.READY + ChienTruong.FIGHT) / 60)} phút: {Fmt.Num(ChienTruong.READY / 60)} phút chuẩn bị, {Fmt.Num(ChienTruong.FIGHT / 60)} phút giao chiến",
-                Small = "Phe nhiều điểm hơn thắng. Trong trận auto xin nghỉ phép, phải tự tay đánh.",
+                Small = "Phe nhiều điểm hơn thắng. Trong trận auto ra trận cùng phe ta. Báo danh có thể dắt theo một Nga Mi chuyên buff.",
             });
             r.Add(new InfoRow
             {

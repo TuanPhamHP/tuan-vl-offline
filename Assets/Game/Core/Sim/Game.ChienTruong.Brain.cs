@@ -96,8 +96,8 @@ namespace LacKiem.Sim
                 if (!was && s.Back) k.Retreats++;
                 if (back) { if (PkCanLeap(a, k) && !BfSafe(a)) BfLeapHome(a, k, ps); return; }
                 var t = BfPick(a, mine, k);
-                if (t == null) { k.Target = 0; a.Target = 0; BfHold(a, s, mine, dt); return; }
-                PkFight(a, k, ps, t, dt);
+                if (t == null) { k.Target = 0; a.Target = 0; BfHold(a, s, mine, dt); BfSpace(a, mine, dt); return; }
+                PkFight(a, k, ps, t, dt); BfSpace(a, mine, dt);
             }
             finally
             {
@@ -176,7 +176,6 @@ namespace LacKiem.Sim
         {
             int plan = BfHoldPlan(a, s.Slot, mine, out var to);
             if (plan == HOLD_WAIT) { if (a.State == "move") { a.State = "idle"; a.Path = new List<Pt>(); } return; }
-            if (plan == HOLD_PUSH) { BfAdvance(a, mine, dt); return; }
             if (Dist(a.X, a.Y, to.X, to.Y) > 0.6) Chase(a, to.X, to.Y, 0.4, dt);
             else if (a.State == "move") { a.State = "idle"; a.Path = new List<Pt>(); }
         }
@@ -187,21 +186,31 @@ namespace LacKiem.Sim
         int BfHoldPlan(Actor a, int slot, bool mine, out Pt to)
         {
             to = null; var mid = ChienTruong.MID; int ours = 0, theirs = 0; double cx = 0, cy = 0; int n = 0;
+            var own = ChienTruong.CampOf(mine ? Bf.Side : Bf.Foe); var foeCamp = ChienTruong.CampOf(mine ? Bf.Foe : Bf.Side);
+            double midD = Dist(mid.X, mid.Y, own.X, own.Y);
+            // Đếm thế trận ở tiền tuyến: phe mình đã tới thôn giữa hay qua thôn (cách hậu doanh mình từ midD − HOLD_R ô), phe kia ở thôn giữa hay
+            // đã sang nửa bên này; trước 27/12/2026 chỉ đếm trong HOLD_R ô quanh thôn nên vừa đẩy lên khỏi thôn là thôi đẩy, chạy qua chạy lại
             void count(Actor o, bool ourSide)
             {
                 if (o.Hp <= 0 || (o == Player && Dead)) return;
-                if (Dist(o.X, o.Y, mid.X, mid.Y) < BfAi.HOLD_R) { if (ourSide) ours++; else theirs++; }
+                double d = Dist(o.X, o.Y, own.X, own.Y);
+                if (ourSide ? d > midD - BfAi.HOLD_R && !BfSafe(o) : d < midD + BfAi.HOLD_R && !BfSafe(o)) { if (ourSide) ours++; else theirs++; }
                 if (ourSide && !BfSafe(o)) { cx += o.X; cy += o.Y; n++; }
             }
             if (mine) { count(Player, true); foreach (var o in Allies) count(o, true); foreach (var o in bfFoes) count(o, false); }
             else { foreach (var o in bfFoes) count(o, true); count(Player, false); foreach (var o in Allies) count(o, false); }
-            var own = ChienTruong.CampOf(mine ? Bf.Side : Bf.Foe); var foeCamp = ChienTruong.CampOf(mine ? Bf.Foe : Bf.Side);
             bool push = ours >= BfAi.HOLD_MIN && ours >= theirs + BfAi.HOLD_PUSH;
             if (n > 1) { cx /= n; cy /= n; }
             if (push)
             {
                 // Giữ đội hình khi đẩy: cách tâm đội quá LEASH ô về phía hậu doanh địch thì đứng chờ
                 if (n > 1 && Dist(a.X, a.Y, foeCamp.X, foeCamp.Y) < Dist(cx, cy, foeCamp.X, foeCamp.Y) && Dist(a.X, a.Y, cx, cy) > BfAi.LEASH) return HOLD_WAIT;
+                // Đẩy lên: dàn hàng ngang ngay ngoài dải sát hậu doanh địch (PEACE_R + CAMP_GAP + 1 ô), mỗi người một chỗ theo slot. Trước 27/12/2026
+                // đẩy bằng BfAdvance: tới thôn giữa cách 3 ô thì không bao giờ tính là đã qua thôn, cả đội đứng kẹt ở mép thôn
+                double ux = foeCamp.X - mid.X, uy = foeCamp.Y - mid.Y, ul = Math.Max(1e-6, JsMath.Hypot(ux, uy)); ux /= ul; uy /= ul;
+                int ps0 = slot < 0 ? 0 : slot;
+                double pr = ChienTruong.PEACE_R + BfAi.CAMP_GAP + 1 + ps0 / BfAi.PUSH_COLS * BfAi.PUSH_GAP, pw = (ps0 % BfAi.PUSH_COLS - (BfAi.PUSH_COLS - 1) / 2.0) * BfAi.PUSH_GAP;
+                to = PathFind.NearestFree(Map, new Pt(foeCamp.X - ux * pr - uy * pw, foeCamp.Y - uy * pr + ux * pw)) ?? new Pt(mid.X, mid.Y);
                 return HOLD_PUSH;
             }
             // Đi tới thôn giữa theo nhóm: chưa tới thôn mà đã đi trước tâm đội quá LEASH ô thì đứng chờ người sau, không tới thôn một mình
@@ -211,12 +220,23 @@ namespace LacKiem.Sim
                 if (da > BfAi.HOLD_R && da < dc - BfAi.LEASH) return HOLD_WAIT;
             }
             double bx = own.X - mid.X, by = own.Y - mid.Y, bl = Math.Max(1e-6, JsMath.Hypot(bx, by)); bx /= bl; by /= bl;
+            // Chia nhóm theo mục tiêu (BfAi.ROLES): chặn đường sang hậu doanh địch, đánh vòng hai cánh; còn lại giữ thôn giữa. Người chơi (slot −1)
+            // giữ thôn. Trục u từ tâm thôn sang hậu doanh địch, v vuông góc
+            int role = slot < 0 ? BfAi.ROLE_HOLD : BfAi.ROLES[slot % BfAi.ROLES.Length];
+            if (role != BfAi.ROLE_HOLD)
+            {
+                double vx = by, vy = -bx, f, w;
+                if (role == BfAi.ROLE_BLOCK) { f = BfAi.BLOCK_D; w = (slot % 3 - 1) * BfAi.BLOCK_W; }
+                else { f = BfAi.FLANK_F; w = (slot % 2 == 0 ? 1 : -1) * (BfAi.FLANK_W + slot / BfAi.ROLES.Length * 2); }
+                var q = PathFind.NearestFree(Map, new Pt(mid.X - bx * f + vx * w, mid.Y - by * f + vy * w));
+                if (q != null && Dist(q.X, q.Y, foeCamp.X, foeCamp.Y) > ChienTruong.PEACE_R + BfAi.CAMP_GAP + 2) { to = q; return HOLD_GO; }
+            }
             // Chỗ đứng trên vòng quanh thôn giữa, phải nhìn thẳng được từ tâm thôn: thôn có nhà, tường; chỗ sau tường thì đường đi vòng rất xa,
             // nên thử lần lượt các góc kế tiếp, không có chỗ nào thì đứng ở tâm
             var c0 = PathFind.NearestFree(Map, new Pt(mid.X, mid.Y)) ?? new Pt(mid.X, mid.Y); to = c0;
             for (int j = 0; j < 8; j++)
             {
-                double ang = (slot + j) * 0.83 + (mine ? 0 : Math.PI);
+                double ang = (slot + j) * BfAi.HOLD_ANG + (mine ? 0 : Math.PI);
                 double px = mid.X + bx * BfAi.HOLD_BACK + JsMath.Cos(ang) * BfAi.HOLD_RING, py = mid.Y + by * BfAi.HOLD_BACK + JsMath.Sin(ang) * BfAi.HOLD_RING;
                 var p = PathFind.NearestFree(Map, new Pt(px, py));
                 if (p != null && PathFind.ClearLine(Map, c0, p)) { to = p; break; }
@@ -240,14 +260,22 @@ namespace LacKiem.Sim
         public Pt BfHoldFor()
         {
             if (Bf == null || Dead || Bf.Phase != "fight") return null;
-            var p = Player; int plan = BfHoldPlan(p, -1, true, out var to);
-            if (plan == HOLD_WAIT) return null;
-            if (plan == HOLD_GO) return to;
-            // Đẩy lên như BfAdvance: chưa qua thôn giữa thì tới thôn, qua rồi thì tới sát ngoài vùng hòa bình của hậu doanh địch
-            var mid = ChienTruong.MID; var foe = ChienTruong.CampOf(Bf.Foe); var own = ChienTruong.CampOf(Bf.Side);
-            if (Dist(p.X, p.Y, own.X, own.Y) <= Dist(mid.X, mid.Y, own.X, own.Y)) return PathFind.NearestFree(Map, new Pt(mid.X, mid.Y)) ?? new Pt(mid.X, mid.Y);
-            double dx = p.X - foe.X, dy = p.Y - foe.Y, d = Math.Max(1e-6, JsMath.Hypot(dx, dy)), r = ChienTruong.PEACE_R + 2;
-            return PathFind.NearestFree(Map, new Pt(foe.X + dx / d * r, foe.Y + dy / d * r)) ?? new Pt(mid.X, mid.Y);
+            int plan = BfHoldPlan(Player, -1, true, out var to);
+            return plan == HOLD_WAIT ? null : to;
+        }
+
+        /// <summary>Giãn cách (BfAi.SEP_R): bot đang đứng yên mà có người cùng phe đứng sát thì bước ra xa người gần nhất, không đứng chồng lên nhau</summary>
+        void BfSpace(Actor a, bool mine, double dt)
+        {
+            if (a.State != "idle" || a.Hp <= 0) return;
+            Actor near = null; double nd = BfAi.SEP_R;
+            void look(Actor o) { if (o == a || o.Hp <= 0) return; double d = Dist(a.X, a.Y, o.X, o.Y); if (d < nd) { nd = d; near = o; } }
+            if (mine) { if (!Dead) look(Player); foreach (var o in Allies) look(o); } else foreach (var o in bfFoes) look(o);
+            if (near == null) return;
+            double dx = a.X - near.X, dy = a.Y - near.Y, l = JsMath.Hypot(dx, dy);
+            if (l < 1e-6) { double an = a.Id * 2.39996; dx = JsMath.Cos(an); dy = JsMath.Sin(an); l = 1; }
+            double r = BfAi.SEP_R - nd + 0.2, x = a.X + dx / l * r, y = a.Y + dy / l * r;
+            if (!Blocked(x, y)) Step(a, x, y, dt);
         }
 
         /// <summary>Bỏ bộ não của mọi bot chiến trường (hết trận)</summary>
