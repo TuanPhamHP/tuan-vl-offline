@@ -11,7 +11,7 @@ Chủ dự án chốt làm theo server JX2 ngày 27/12/2026. Tài liệu này gh
 | Sát Thủ Lệnh, Tàng Bảo Đồ, Pháo hoa | `中原二区/襄阳/npc/卓天行.lua` (Task_Confirm), `item/cangbaotu.lua`, `task/killer/cangbaotu_head.lua`, `monster_fight.lua`, `item/chuanxinyanhuo.lua`, `killer_top_fight.lua` | `cangbaotu_pos.txt`, `cangbaotu_monster_mode.txt`, `cangbaotu_equip.txt`, `killer_top_mode.txt` |
 | Sát Thủ Đường | `task/killer_hall/` (killer_hall_head.lua, entrance_npc.lua, mission/mission_head.lua, npc_death.lua, box_npc.lua, quest_npc.lua, book_frag_item.lua), `global/autoexec.lua` AddKillerHall, `task/faction_boss/wulinmeng_teshi.lua` (mặt nạ) | npcs.txt dòng 1379 tới 1382 |
 
-Server đã tắt Mật thất (`do return end` ở đầu `backroom_main`), ẩn dòng giải Sát Thủ Lệnh ở Trác Thiên Hành. Chủ dự án chốt mở lại cả hai theo dữ liệu còn trong script [Đ].
+Server đã tắt Mật thất (`do return end` ở đầu `backroom_main`), ẩn dòng giải Sát Thủ Lệnh ở Trác Thiên Hành. Chủ dự án chốt mở lại cả hai theo dữ liệu còn trong script (chốt lại ngày 27/12/2026).
 
 ## 2. Mật thất sư môn
 
@@ -54,7 +54,7 @@ Server đã tắt Mật thất (`do return end` ở đầu `backroom_main`), ẩ
 ## 6. Kinh nghiệm, món hàng
 
 - Kinh nghiệm JX2 quy sang game theo cùng phần trăm một cấp ở cấp hiện tại của người chơi (`MatThat.Xp`, bảng `uplevel.txt` trong `MatThatGen.JX2_NEED`) [Đ]: các việc này nằm ở cấp 20 tới 90, mốc cấp 90 của `WorldBoss.Xp` làm thưởng cấp thấp gần như bằng 0.
-- Món hàng (c.Mats, không đổi cấu trúc Char): 21 tín vật `tv_<phái>_<cấp>`, `mat_that_lenh` (bán ở Ngự Các, giá đề xuất 10 linh thạch chờ duyệt [Đ]), `mat_na_sat_thu_duong`, `sat_thu_lenh`, `tang_bao_do_<mã>`, `phao_hoa_dua_tin`, `manh_mat_tich_that_lac`. Icon client ở ô atlas 480 tới 499, 540 tới 544 (`gen_goods.py` khối MT, ST).
+- Món hàng (c.Mats, không đổi cấu trúc Char): 21 tín vật `tv_<phái>_<cấp>`, `mat_that_lenh` (bán ở Ngự Các, giá 10 linh thạch, chủ dự án chốt 27/12/2026), `mat_na_sat_thu_duong`, `sat_thu_lenh`, `tang_bao_do_<mã>`, `phao_hoa_dua_tin`, `manh_mat_tich_that_lac`. Icon client ở ô atlas 480 tới 499, 540 tới 544 (`gen_goods.py` khối MT, ST).
 - Tiến độ trong c.Mats: mật thất `mt_tuan`, `mt_vao`, `mt_xoa`, `mt_luu`, `mt_nhanh<độ khó>`; truy nã `stk_*`; Sát Thủ Đường `std_*`.
 
 ## 7. Chỗ cắm vào game
@@ -68,7 +68,6 @@ Server đã tắt Mật thất (`do return end` ở đầu `backroom_main`), ẩ
 ## 8. Chưa chốt
 
 - Tranh đầu hai thẻ Hoạt động, lời dẫn, tên riêng và lời dẫn vui của các món mới (ghi ở `giao-dien/the-gioi.md` mục 8).
-- Giá Sư môn mật thất lệnh ở Ngự Các.
 - Cơ quan riêng từng hệ phái trong mật thất; mật tịch sư môn, túi quyết yếu đổi bằng tín vật (cần bảng TB_FACTION_ITEM).
 - Bảng hạng thời gian vượt độ khó (server ghi relay, game mới lưu thời gian tốt nhất của mình ở `mt_nhanh<độ khó>`).
 - Chế độ đồ sát giữa người chơi trong Sát Thủ Đường khi giang hồ 100 bot có mặt.

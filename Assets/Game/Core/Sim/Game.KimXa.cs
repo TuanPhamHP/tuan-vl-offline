@@ -195,7 +195,7 @@ namespace LacKiem.Sim
         /// Vì sao chưa cường hóa được món Kim Xà it; null là được: đứng gần Thợ rèn Lưu (武器强化.lua), món đang mặc hay trong hành trang, chưa +15,
         /// đủ một viên vật liệu của cấp kế (KimXa.ENH) và phí
         /// </summary>
-        public string KxEnhWhy(Item it)
+        public string KxEnhWhy(Item it, bool safe = false)
         {
             if (!KimXa.Is(it)) return "Không phải trang bị dưỡng thành.";
             if (!NearNpc(SMITH_LUU)) return "Phải đứng gần " + (World.Npc(SMITH_LUU)?.Name ?? "Thợ rèn Lưu") + ".";
@@ -204,20 +204,23 @@ namespace LacKiem.Sim
             var r = KimXa.ENH[(int)it.Plus];
             if (GoodsAll(r.Mat) < 1) return $"Cần 1 {ItemLooks.Goods(r.Mat)?.Name}.";
             double fee = TrangBiBo.Money(KimXa.EnhFee(it.Plus) / 10000);
-            return C.Money < fee ? $"Cần {Economy.Money(fee)} phí cường hóa." : null;
+            if (C.Money < fee) return $"Cần {Economy.Money(fee)} phí cường hóa.";
+            return safe ? SafeWhy(it) : null;
         }
         /// <summary>
         /// Cường hóa món Kim Xà it một cấp (engine 0x850112): trừ vật liệu và phí trước, thành công khi rand(100) nhỏ hơn tỉ lệ của bảng; thất
         /// bại về +0, hay về +7, +10 nếu đã định hồn (KimXa.EnhFailTo); không bao giờ mất món. Lên từ +10 trở lên thì báo toàn server. Trả 'ok' |
         /// 'fail' | 'no'
         /// </summary>
-        public string KxEnhance(Item it)
+        public string KxEnhance(Item it, bool safe = false)
         {
-            var why = KxEnhWhy(it); if (why != null) { Log(why, "bad"); return "no"; }
+            var why = KxEnhWhy(it, safe); if (why != null) { Log(why, "bad"); return "no"; }
             var r = KimXa.ENH[(int)it.Plus];
             TakeGoods(r.Mat, 1); C.Money -= TrangBiBo.Money(KimXa.EnhFee(it.Plus) / 10000);
+            // Cường hóa an toàn (kiểu 3 của engine): tốn thêm Cường Hóa Quyển của dòng, thất bại giữ nguyên cấp (Game.ChiaVang.cs)
+            if (safe) TakeGoods(SafeQuyen(it), 1);
             bool ok = KxRng.Next() * 100 < r.Odd;
-            if (ok) it.Plus++; else it.Plus = KimXa.EnhFailTo(it, it.Plus);
+            if (ok) it.Plus++; else if (!safe) it.Plus = KimXa.EnhFailTo(it, it.Plus);
             Emit(new EnhanceEvent { Ok = ok, Plus = it.Plus });
             if (ok) Log(it.Plus >= 10 ? $"Người chơi {C.Name} cường hóa {Items.ItemName(it)} lên +{Js.Grp(it.Plus)}!" : $"{Items.ItemName(it)} lên +{Js.Grp(it.Plus)}.", it.Plus >= 10 ? "ht" : "good");
             else Log($"Cường hóa {Items.ItemName(it)} thất bại, còn +{Js.Grp(it.Plus)}.", "bad");

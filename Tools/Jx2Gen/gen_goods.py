@@ -665,6 +665,25 @@ for _i, _g in enumerate([
 ]):
     AT[MD_FIRST_CELL + _i] = _g
 
+# Cửa hàng Chìa Khóa Vàng, gọi hào kiệt Lương Sơn (Data/ChiaVang.cs CELL, Data/HoangKimGoi.cs CELL; docs/thiet-ke/chia-khoa-vang.md; dải 585 tới 599 giao
+# cho việc này ngày 27/12/2026), ô cố định 585 tới 593 (AT): tranh lớn theo cột "Hiện hình lớn trên giao diện" của other.txt server. Cường hóa quyển 12–15
+# 2/1/30424–30427 (dòng 1784 tới 1787, 保护符1..4), Lương Sơn tín vật 30392 (蓝田玉), Xuyên Vân Tiễn Nhỏ 30388 (coll_057), Lớn 30389 (secr_027), Chìa khóa
+# vàng Lương Sơn Đại Bao 30386 (千年雪精包, túi 10 chìa), Tiểu Bao 30387 (蓝色高级包裹, túi 50 chìa). Xuyên Vân Tiễn 30391 dùng chung tranh holi_012 của
+# Pháo hoa đưa tin (ô 544). Dán riêng như khối mật thất: GOODS_OUT=<tệp tạm> python3 -I Tools/Jx2Gen/gen_goods.py --chi-o 585-593 rồi chỉ chép các ô này
+CKV_FIRST_CELL = 585
+for _i, _g in enumerate([
+    ('cuong_hoa_quyen_12', _O + '保护符1_A0.spr', 'Cường hóa quyển 12'),
+    ('cuong_hoa_quyen_13', _O + '保护符2_A0.spr', 'Cường hóa quyển 13'),
+    ('cuong_hoa_quyen_14', _O + '保护符3_A0.spr', 'Cường hóa quyển 14'),
+    ('cuong_hoa_quyen_15', _O + '保护符4_A0.spr', 'Cường hóa quyển 15'),
+    ('ls_tin_vat', _O + '蓝田玉a0.spr', 'Lương Sơn tín vật'),
+    ('xuyen_van_tien_nho', _O + 'coll_057a0.spr', 'Xuyên Vân Tiễn Nhỏ'),
+    ('xuyen_van_tien_lon', _O + 'secr_027a0.spr', 'Xuyên Vân Tiễn Lớn'),
+    ('ls_chia_khoa_bao_10', _O + '千年雪精包a0.spr', 'Chìa khóa vàng Lương Sơn Đại Bao'),
+    ('ls_chia_khoa_bao_50', _O + '蓝色高级包裹a0.spr', 'Chìa khóa vàng Lương Sơn Tiểu Bao'),
+]):
+    AT[CKV_FIRST_CELL + _i] = _g
+
 if __name__ == '__main__':
     if '--chi-o' in sys.argv:
         spec = sys.argv[sys.argv.index('--chi-o') + 1]; cells = []

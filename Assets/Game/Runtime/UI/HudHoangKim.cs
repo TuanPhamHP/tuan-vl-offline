@@ -22,6 +22,9 @@ namespace LacKiem.Runtime
             var w = g?.Hk;
             bool show = w != null && g.Testing == null && g.Duel == null && g.Dungeon == null && g.Bf == null && Panels?.IsOpen != true && g.Map.Def.Id == w.Map
                 && (w.Live || g.HkBoxesLeft(true) + g.HkBoxesLeft(false) > 0);
+            // Không có đợt Boss Hoàng Kim ở map này thì khung hiện hào kiệt, rương người chơi gọi bằng tín vật, Xuyên Vân Tiễn (Game.HoangKimGoi.cs)
+            var hg = !show && g != null && g.Testing == null && g.Duel == null && g.Dungeon == null && g.Bf == null && Panels?.IsOpen != true ? g.HgHere() : null;
+            if (hg != null) show = true;
             if (hkBox == null)
             {
                 if (!show) return;
@@ -37,6 +40,7 @@ namespace LacKiem.Runtime
             }
             if (!show) { if (hkBox.style.display != DisplayStyle.None) hkBox.style.display = DisplayStyle.None; hkKey = null; return; }
             hkBox.style.display = DisplayStyle.Flex;
+            if (hg != null) { HgFrame(g, hg); return; }
             var p = g.Player; int na = g.HkBoxesLeft(false), nb = g.HkBoxesLeft(true);
             SetText(hkTitle, "Boss Đại Hoàng Kim · " + w.Boss.Name);
             if (w.Live)
@@ -65,6 +69,35 @@ namespace LacKiem.Runtime
                 if (canNear) hkRow.Add(UiArt.Gold("Mở " + near.Name, () => { var x = g.HkNearBox(); if (x != null) g.HkOpen(x.Id); }, 30, 13));
                 else if (want != null) hkRow.Add(UiArt.Gold("Tới " + (want.Big ? HoangKim.BIG_MOB.Name : HoangKim.BOX_MOB.Name), () => { var x = g.HkWant(); if (x != null) g.MoveTo(x.X, x.Y); }, 30, 13));
                 else if (nearBoss) hkRow.Add(UiArt.Gold("Đánh " + w.Boss.Name, () => { var b = g.HkBody(); if (b != null) g.Attack(b.Id); }, 30, 13));
+            }
+            hkRow.style.display = hkRow.childCount > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+        }
+
+        /// <summary>Khung hào kiệt Lương Sơn người chơi gọi ra: tên, giờ còn, thanh máu; hay rương của người gọi với nút mở, nút tới</summary>
+        void HgFrame(Game g, HgSummon s)
+        {
+            var p = g.Player; int left = (int)Math.Ceiling(g.HgLeft(s));
+            if (s.Boss != null)
+            {
+                SetText(hkTitle, (s.Mid ? "Boss Trung · " : "Tiểu Boss · ") + s.Name);
+                SetText(hkInfo, $"Còn {left / 60}:{left % 60:00}");
+                hkBar.El.style.display = DisplayStyle.Flex; hkBar.Set(g.HgBody(s)?.Hp ?? s.Hp, g.HgHpMax(s));
+                SetText(hkMe, "Hạ hào kiệt thì rương của các hạ rơi ngay chỗ đứng."); hkMe.style.color = C("#9ff0a8");
+            }
+            else
+            {
+                SetText(hkTitle, s.Name); SetText(hkInfo, $"Còn {left / 60}:{left % 60:00}"); hkBar.El.style.display = DisplayStyle.None;
+                var why = g.HgOpenWhy(s.ActorId); SetText(hkMe, why ?? "Mở được."); hkMe.style.color = C(why == null ? "#9ff0a8" : "#cdbfa6");
+            }
+            var near = g.HgNearBox(); bool canNear = near != null && g.HgOpenWhy(near.Id) == null;
+            var bd = s.Boss != null ? g.HgBody(s) : null; bool nearBoss = bd != null && WbDist(bd.X, bd.Y, p) < 30;
+            string key = "hg" + s.Name + canNear + nearBoss + (s.Boss == null);
+            if (key != hkKey)
+            {
+                hkKey = key; hkRow.Clear();
+                if (canNear) hkRow.Add(UiArt.Gold("Mở " + near.Name, () => { var x = g.HgNearBox(); if (x != null) g.HgOpen(x.Id); }, 30, 13));
+                else if (s.Boss == null) hkRow.Add(UiArt.Gold("Tới " + s.Name, () => g.MoveTo(s.X, s.Y), 30, 13));
+                else if (nearBoss) hkRow.Add(UiArt.Gold("Đánh " + s.Name, () => { var b = g.HgBody(s); if (b != null) g.Attack(b.Id); }, 30, 13));
             }
             hkRow.style.display = hkRow.childCount > 0 ? DisplayStyle.Flex : DisplayStyle.None;
         }

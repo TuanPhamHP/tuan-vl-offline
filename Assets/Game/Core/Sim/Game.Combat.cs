@@ -1193,7 +1193,7 @@ namespace LacKiem.Sim
             // Túi cao thủ quanh xác boss sư môn cũng là vật
             if (Bsm != null && BsmIsChest(a)) return;
             // Bảo rương quanh Boss Hoàng Kim cũng là vật
-            if (Hk != null && HkIsBox(a)) return;
+            if (HkIsBox(a)) return;
             // Linh Điêu không bị đánh (chủ dự án 24/12/2026 theo bản 2009); đang vô địch (Buff.Inv) thì không nhận sát thương
             if (a.Kind == "pet" && a.Name == Skills.PET_NAME) return;
             if (a.Buffs.Count > 0 && a.Buffs.Exists(b => b.Inv == true)) return;
@@ -1282,6 +1282,8 @@ namespace LacKiem.Sim
                 if (IsSt(a)) { StMobDie(a); return; }
                 // Boss Hoàng Kim: thưởng C cho đội ra đòn cuối, 40 Đại Bảo Rương (Sim/Game.HoangKim.cs)
                 if (IsHk(a)) { HkDie(a, src); return; }
+                // Hào kiệt Lương Sơn do người chơi gọi: rương của người gọi (Sim/Game.HoangKimGoi.cs)
+                if (IsHg(a)) { HgDie(a, src); return; }
                 // Quái do bot giang hồ hạ: người chơi không được gì
                 if (Pcs.Count > 0) { KsDone(a, src); if (PcOf(src) != null) { PcKillMob(a); return; } }
                 KillMob(a);
@@ -1297,6 +1299,8 @@ namespace LacKiem.Sim
             bool elite = m.Elite == true;
             // Sát khí: boss, tinh anh +1 mỗi con, quái thường +1 mỗi 100 con (Game.SatKhi.cs)
             SkKill(boss || elite);
+            // Lương Sơn tín vật rơi từ quái quanh Phượng Tường (Game.HoangKimGoi.cs)
+            HgDrop(m);
             // XclK: Bồng Lai Lộ Thủy, Tiên Thủy (Tiên Thảo Lộ, Sim/Game.LanHoa.cs) đang có thì nhân thêm; không có là 1, số giữ nguyên
             double xp = Js.Round(World.MobXp(m.Lvl) * d.Xp * (elite ? 4 : 1) * f * (1 + Player.St.XpP) * XclK); GainXp(xp);
             // Giết địch hồi sinh lực, nội lực (dòng đồ JX2)

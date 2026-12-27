@@ -168,6 +168,9 @@ namespace LacKiem.Sim
             if (KinhMach.IsGoods(id)) return KmUseGoodsWhy(id);
             // Món lẻ của bảng thưởng: Tiểu Bạch Câu, Truyền Công Đơn, Võ Lâm Báo Mới, Sư Môn Lệnh Kỳ, Quân Công Bài, Bao Tinh Thạch Thiên Thạch, Mảnh Bạch Kim (Game.MonThuong.cs)
             if (MonThuong.IsGoods(id)) return MtgWhy(id);
+            // Cường Hóa Quyển 12–15 dùng khi cường hóa an toàn; tín vật, Xuyên Vân Tiễn gọi hào kiệt Lương Sơn, túi mở ra món (Game.ChiaVang.cs, Game.HoangKimGoi.cs)
+            if (ChiaVang.IsGoods(id)) return look.Name + " dùng khi cường hóa an toàn lên +" + (12 + Array.IndexOf(ChiaVang.QUYEN, id)) + " ở Thợ rèn hay Thợ rèn Lưu.";
+            if (HoangKimGoi.IsGoods(id)) return HgUseWhy(id);
             // Mật tịch vòng M3: Túi mật tịch sư môn cao cấp mở ra cuốn trung cấp; phiếu, mảnh dùng ở NPC (Game.MatTichNguon.cs)
             if (MatTichNguon.IsGoods(id)) return MtUseGoodsWhy(id);
             // Chân Võ Mật Tịch: Quán Thông Quyển thăng hoa cuốn đang mang, Chân Võ Hồn Thạch cộng lịch luyện (Game.ChanVo.cs)
@@ -233,6 +236,7 @@ namespace LacKiem.Sim
             if (BatQuai.IsGoods(id)) return BqUseSource(id);
             if (KinhMach.IsGoods(id)) return KmUseGoods(id);
             if (MonThuong.IsGoods(id)) return MtgUse(id);
+            if (HoangKimGoi.IsGoods(id)) return HgUse(id);
             if (MatTichNguon.IsGoods(id)) return MtUseGoods(id);
             if (ChanVoData.IsGoods(id)) return CvUseGoods(id);
             if (UyThac.IsGoods(id)) return UtUse(id);
@@ -352,6 +356,8 @@ namespace LacKiem.Sim
             if (npcId == ChienTruong.AWARD_NPC) return BfAwardShop();
             if (npcId == TrangBiBo.CL_SHOP) return ClShop();
             if (npcId == TrangBiBoCt.HPT_NPC) return HpShop();
+            // Thần Binh Các trưởng lão (Tương Dương): đổi Võ Lâm Hoàng Kim Lệnh lấy Sư Môn Hoàng Kim bộ 4 (Game.ChiaVang.cs)
+            if (npcId == ThanBinhCac.NPC) return TbcShop();
             // Tiếp dẫn sư môn của phái mình: đổi trang bị sư môn bộ 4, 5 bằng tín vật mật thất (Game.MatThat.cs)
             var mtf = MatThat.FactionOfNpc(npcId); if (mtf != null) return mtf.Sect == C.Sect ? MtShop() : null;
             var camp = ChienTruong.CampOfNpc(npcId); if (camp != null) return camp == C.Side ? BfAwardShop() : null;
@@ -386,6 +392,7 @@ namespace LacKiem.Sim
             if (MaTinhHave() < mt) return "Cần " + Js.Grp(mt) + " Ma Tinh.";
             double cl = s.Id.StartsWith("cl:") ? TrangBiBo.ClOf(tp) : 0;
             if (GoodsAll(TrangBiBo.CO_LINH) < cl) return "Cần " + Js.Grp(cl) + " Cổ Linh Thạch.";
+            if (s.Id.StartsWith("tbc:")) { var tw = TbcCostWhy(); if (tw != null) return tw; }
             var (mtk, mtn) = s.Id.StartsWith("mt:") ? MtWareCost(tp) : (null, 0);
             if (mtk != null && GoodsAll(mtk) < mtn) return "Cần " + Js.Grp(mtn) + " " + ItemLooks.Goods(mtk).Name + ".";
             // Vũ khí Hỏa Phụng ở Hỏa Phụng Tử: Hỏa Phụng Tinh Hoa, Thái Nhất Lệnh theo công thức 8, 9
@@ -477,6 +484,7 @@ namespace LacKiem.Sim
             if (cl > 0) { TakeGoods(TrangBiBo.CO_LINH, cl); cost[0] = Js.Grp(cl) + " Cổ Linh Thạch"; }
             var (mtk, mtn) = s.Id.StartsWith("mt:") ? MtWareCost(tp) : (null, 0);
             if (mtk != null) { TakeGoods(mtk, mtn); cost[0] = Js.Grp(mtn) + " " + ItemLooks.Goods(mtk).Name; }
+            bool tbc = s.Id.StartsWith("tbc:"); if (tbc) TbcPay(cost);
             var hp = s.Id.StartsWith("hp:") ? HpPair(t) : null;
             if (hp != null) { cost.Clear(); foreach (var (id, n) in TrangBiBoCt.Mats(TrangBiBoCt.CostOf(hp))) { CtTake(id, n); cost.Add(Js.Num(n) + " " + CtMatName(id)); } }
             // Ngoại trang: món riêng (Data/ThoiTrang.Make), vĩnh viễn, khóa
@@ -485,7 +493,7 @@ namespace LacKiem.Sim
             if (tp.Line == "sm" && tp.LTier >= 4) it.Bind = true;
             // Vũ khí Hỏa Phụng đổi ở cửa hàng equip_shop: món ra khóa
             if (hp != null) it.Bind = true;
-            if (a != null || mt > 0 || cl > 0 || hp != null || mtk != null) Log("Đổi " + it.Name + ": " + string.Join(", ", cost) + ".", "good");
+            if (a != null || mt > 0 || cl > 0 || hp != null || mtk != null || tbc) Log("Đổi " + it.Name + ": " + string.Join(", ", cost) + ".", "good");
             else Log("Mua " + it.Name + ", " + Economy.Money(w.Price) + ".", "good");
             Rev++; return it;
         }

@@ -114,5 +114,5 @@ Cùng đợt với [tiem-nang.md](tiem-nang.md) và [dung-luyen.md](dung-luyen.m
 ## 7. Chưa chốt
 
 - Giao diện: cầm dọc đã có tab bốn mạch và Toàn đồ, xem một mạch có tên huyệt (máy tính 1180 đơn vị nên chưa hiện tên ở toàn đồ, như mục 2.1 của thiết kế); màn 16:9 nhỏ chưa tách riêng. Còn: Thiểm Hiển chọn điểm đến bằng chạm (đang theo hướng nhìn).
-- Chờ chủ dự án chọn: Bắc Đẩu Tụ Khí Thuật với đồng đội AI; nguồn Đại Tụ Linh Hoàn, Tụ Linh Tiên Đơn.
+- Chờ chủ dự án chọn: Bắc Đẩu Tụ Khí Thuật với đồng đội AI. Đại Tụ Linh Hoàn, Tụ Linh Tiên Đơn đã có nguồn (lô Hoàng Kim A, `mon-chua-co.md` mục 13); ba quỹ Tụ Linh tự tiêu quỹ mạnh trước, chủ dự án chốt 27/12/2026.
 - Các [Đ] ở mục 5 nếu chủ dự án muốn khác: Cấp Tốc tắt khi ra chiêu, Hậu Đỉnh quy về độc, chữ Nội Hỏa.

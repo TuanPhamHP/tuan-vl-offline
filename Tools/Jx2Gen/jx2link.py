@@ -809,6 +809,14 @@ def tangkiem(maps, npcs):
         if p is not None:
             npcs.append({'id': 'jx350_htl', 'name': 'Học trò Thợ rèn Lưu', 'zh': '刘铁匠弟子', 'role': 'hoctroluu', 'map': 350, 'x': p[0], 'y': p[1],
                          'model': 'jx2:passby_072_072_072a:60', 'scale': 1.0, 'female': False})
+        # Thần Binh Các trưởng lão (online_activites/shimen_tier4/npc/spwan.lua: mẫu Tô Thức 苏轼, Tương Dương 350 (1470, 2811)): đổi Võ Lâm
+        # Hoàng Kim Lệnh lấy trang bị Sư Môn Hoàng Kim bộ 4 (docs/thiet-ke/chia-khoa-vang.md mục 3). Lưới passby 010 của 苏轼 dùng chất liệu 010e
+        # chưa nhập, tạm dùng bản 010b cùng lưới (Bách Hiểu Sinh)
+        used = {(int(q['x']), int(q['y'])) for q in npcs if q['map'] == 350}
+        p = free_spot(m, W.cell_sim(geo, m.d['rect'], 1470, 2811), used)
+        if p is not None:
+            npcs.append({'id': 'jx350_tbc', 'name': 'Thần Binh Các trưởng lão', 'zh': '神兵阁长老', 'role': 'thanbinhcac', 'map': 350, 'x': p[0], 'y': p[1],
+                         'model': 'jx2:passby_010_010_010b:60', 'scale': 1.0, 'female': False})
     # Hỏa Phụng Tử (huofengtask/server_start.lua: mẫu Côn Lôn Tân Phó Chưởng Môn 昆仑副掌门新, Tuyền Châu 100 (1451, 2821)): nâng Lôi Hổ lên Hỏa
     # Phụng, vũ khí Hỏa Phụng (vòng 5 phần 3). Model theo Jx2Npcs.HPT_NPC (PETS của gen_npcs.py)
     mh = re.search(r'HPT_NPC = "([^"]+)"', npc_cs); hpt_model = mh.group(1) if mh else 'jx2:passby_460_460_460_460:60'

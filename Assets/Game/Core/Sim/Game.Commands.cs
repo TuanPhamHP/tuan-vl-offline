@@ -516,14 +516,19 @@ namespace LacKiem.Sim
         public bool Sell(Item it) { int i = C.Bag.IndexOf(it); if (i < 0 || ThoiTrang.Is(it) || BatQuai.InSuit(it)) return false; C.Bag.RemoveAt(i); C.Money += Items.SellPrice(it); Rev++; return true; }
         /** Phân giải làm được ở mọi nơi để bot không phải chạy về quá nhiều */
         public bool Dismantle(Item it) { int i = C.Bag.IndexOf(it); if (i < 0 || !Items.CanDismantle(it)) return false; C.Bag.RemoveAt(i); C.Iron += Items.IronYield(it); NdAdd(NangDong.PHAN_GIAI); Rev++; return true; }
-        /// <summary>'ok' | 'fail' | 'no'</summary>
-        public string Enhance(Item it)
+        /// <summary>
+        /// 'ok' | 'fail' | 'no'. safe: cường hóa an toàn bằng Cường Hóa Quyển của cấp đích +12..+15 (Game.ChiaVang.cs): mỗi lần thử tốn 1 quyển,
+        /// thất bại thì giữ nguyên cấp thay vì tụt một bậc (EnhanceItem(3) của JX2)
+        /// </summary>
+        public string Enhance(Item it, bool safe = false)
         {
             // Kim Xà cường hóa bằng bảng riêng ở vòng sau (docs/thiet-ke/kim-xa.md mục 5); Văn Sức cường hóa ở Lưu Thi Anh (van-suc.md mục 4); món đã
             // hợp bộ Bát Quái không cường hóa được tới khi tách (LOC_G_UI_DEPOSE_PUTIN_BAGUA_ERR2)
             var c = C; if (!Near("smith") || it.Plus >= Items.PLUS_MAX || KimXa.Is(it) || VanSuc.Is(it) || ThoiTrang.Is(it) || BatQuai.InSuit(it)) return "no"; var e = Items.EnhanceCost(it); if (c.Money < e.Money || c.Iron < e.Iron) return "no";
-            c.Money -= e.Money; c.Iron -= e.Iron; bool ok = Rng.Chance(e.Rate); if (ok) it.Plus++; else if (it.Plus + 1 >= Items.PLUS_DROP) it.Plus--;
-            Emit(new EnhanceEvent { Ok = ok, Plus = it.Plus }); Log(ok ? Items.ItemName(it) + " lên +" + Js.Grp(it.Plus) + "." : "Cường hóa " + Items.ItemName(it) + " thất bại, còn +" + Js.Grp(it.Plus) + ".", ok ? "good" : "bad");
+            if (safe && SafeWhy(it) != null) return "no";
+            c.Money -= e.Money; c.Iron -= e.Iron; if (safe) TakeGoods(SafeQuyen(it), 1);
+            bool ok = Rng.Chance(e.Rate); if (ok) it.Plus++; else if (!safe && it.Plus + 1 >= Items.PLUS_DROP) it.Plus--;
+            Emit(new EnhanceEvent { Ok = ok, Plus = it.Plus }); Log(ok ? Items.ItemName(it) + " lên +" + Js.Grp(it.Plus) + "." : (safe ? "Cường hóa an toàn " : "Cường hóa ") + Items.ItemName(it) + " thất bại, " + (safe ? "vẫn giữ +" : "còn +") + Js.Grp(it.Plus) + ".", ok ? "good" : "bad");
             if (GhOn) GhReact(ok ? "enh_ok" : "enh_fail", Items.ItemName(it), it.Plus);
             Refresh(); return ok ? "ok" : "fail";
         }

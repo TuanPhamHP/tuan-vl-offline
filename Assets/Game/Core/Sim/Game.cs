@@ -372,6 +372,7 @@ namespace LacKiem.Sim
             if (QdOn) TickQd();
             // Boss Hoàng Kim (Sim/Game.HoangKim.cs): chỉ khi App bật
             if (HkOn) TickHk(dt);
+            TickHg();
             // Tinh lực hồi theo giờ thật, lần đầu có trần thì nạp đầy (Sim/Game.TinhLuc.cs)
             TlSync();
             // Thử võ công: đầy nội lực, không hồi chiêu, hình nhân tụt dưới 40% máu thì hồi đầy

@@ -420,6 +420,8 @@ namespace LacKiem.Data
         internal static readonly bool KmLooks = AddLooks(KinhMach.LOOKS);
         /// <summary>Món lẻ của bảng thưởng: Tiểu Bạch Câu Hoàn, hai Truyền Công Đơn, Võ Lâm Báo Mới, Sư Môn Lệnh Kỳ, Quân Công Bài, Bao Tinh Thạch Thiên Thạch, Mảnh Bạch Kim (Data/MonThuong.LOOKS)</summary>
         internal static readonly bool MtgLooks = AddLooks(MonThuong.LOOKS);
+        /// <summary>Cường Hóa Quyển 12–15 (Data/ChiaVang.LOOKS); Lương Sơn tín vật, Xuyên Vân Tiễn, túi chìa khóa vàng Lương Sơn (Data/HoangKimGoi.LOOKS)</summary>
+        internal static readonly bool CkvLooks = AddLooks(ChiaVang.LOOKS), HgLooks = AddLooks(HoangKimGoi.LOOKS);
         /// <summary>Mật tịch vòng M3: Túi mật tịch sư môn cao cấp, Phiếu Đổi Mật Tịch Siêu Cấp, Mảnh Mật Tịch Siêu Cấp 90; vòng M7: Mảnh Mật Tịch 99 (Data/MatTichNguon.LOOKS)</summary>
         internal static readonly bool MtLooks = AddLooks(MatTichNguon.LOOKS);
         /// <summary>Dung Luyện: nguyên liệu, đá tăng bậc, Dung Luyện Thạch, Vẩy Kỳ Lân (Data/DungLuyen.LOOKS)</summary>

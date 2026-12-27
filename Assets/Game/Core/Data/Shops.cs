@@ -169,6 +169,8 @@ namespace LacKiem.Data
             NgoiSao.SAO, NgoiSao.NU_OA,
             // Cường Tam Thanh Hoàn, Cường Lục Thần Hoàn, Tam Thanh Tiên Đơn, Lục Thần Tiên Đơn: Ngự Các JX2 mục Bảo Đường (ib.txt trang 1; Data/UyThac.cs)
             UyThac.TT2, UyThac.LT2, UyThac.TT3, UyThac.LT3,
+            // Xuyên Vân Tiễn Nhỏ, Lớn, túi chìa khóa vàng Lương Sơn 10, 50 chìa (Data/HoangKimGoi.cs; bản offline không bán, giá quy đổi [Đ])
+            HoangKimGoi.XVT_NHO, HoangKimGoi.XVT_LON, HoangKimGoi.KEY_BAO_10, HoangKimGoi.KEY_BAO_50,
         };
         /// <summary>
         /// Vật phẩm nhiệm vụ JX2 làm từ kỹ năng sống (Bánh Ngô, Linh Phù Chỉ, Chu Sa…): game chưa có kỹ năng sống nên bán ở Ngự Các khóa giá
@@ -247,6 +249,8 @@ namespace LacKiem.Data
             [NgoiSao.SAO] = NgoiSao.SAO_XU, [NgoiSao.NU_OA] = NgoiSao.NU_OA_XU,
             // Cường Tam Thanh 16, Cường Lục Thần 12, Tam Thanh Tiên Đơn 32, Lục Thần Tiên Đơn 24 xu (ib.txt mục Bảo Đường; cột TimeLimit 30 ngày bỏ [Đ])
             [UyThac.TT2] = UyThac.XU_TT2, [UyThac.LT2] = UyThac.XU_LT2, [UyThac.TT3] = UyThac.XU_TT3, [UyThac.LT3] = UyThac.XU_LT3,
+            // Xuyên Vân Tiễn Nhỏ 7, Lớn 70, túi chìa khóa vàng Lương Sơn 150, 750 xu (quy từ số server, Data/HoangKimGoi.cs [Đ])
+            [HoangKimGoi.XVT_NHO] = HoangKimGoi.XU_XVT_NHO, [HoangKimGoi.XVT_LON] = HoangKimGoi.XU_XVT_LON, [HoangKimGoi.KEY_BAO_10] = HoangKimGoi.XU_KEY_BAO_10, [HoangKimGoi.KEY_BAO_50] = HoangKimGoi.XU_KEY_BAO_50,
         };
         /// <summary>
         /// Các mục của Ngự Các theo thứ tự số mục của JX2 (catalog/rules/ngu_cac.tsv, cột ten_muc: 1 Lạc Viên … 8 Tình Duyên, 12 Thái Hoa), cộng
@@ -397,6 +401,8 @@ namespace LacKiem.Data
             || LatVat.Usable(id)
             // Món lẻ của bảng thưởng (Data/MonThuong.cs): Tiểu Bạch Câu, Truyền Công Đơn, Võ Lâm Báo Mới, Sư Môn Lệnh Kỳ, Quân Công Bài, Bao Tinh Thạch Thiên Thạch
             || MonThuong.Usable(id)
+            // Lương Sơn tín vật, Xuyên Vân Tiễn gọi hào kiệt; túi Xuyên Vân Tiễn, túi chìa khóa vàng Lương Sơn (Data/HoangKimGoi.cs)
+            || HoangKimGoi.IsGoods(id)
             // Túi tùy thân của bảy boss sư môn mở ra một dòng thưởng
             || BossSuMon.OfBag(id) != null
             // Bàn Long Bích đổi 35 vàng (giới hạn lần mỗi ngày theo cấp); hộp vũ khí chưa giám định, Tẩy Tủy Đơn chọn ở Túi đồ (BagPanel)
@@ -438,7 +444,7 @@ namespace LacKiem.Data
         /// </summary>
         public static string UseLine(string id, bool inShop)
         {
-            string pouch = Pouches.UseLine(id) ?? Plants.UseLine(id) ?? TheLuc.UseLine(id) ?? VanSuc.UseLine(id) ?? YenVan.ChestLine(id) ?? ThoiTrang.UseLine(id) ?? DanhVong.UseLine(id) ?? KimXa.UseLine(id) ?? SuKienThang.UseLine(id) ?? Gem.UseLine(id) ?? KinhMach.UseLine(id) ?? MonThuong.UseLine(id) ?? MatTichNguon.UseLine(id) ?? DungLuyen.UseLine(id) ?? ChanVoData.UseLine(id) ?? LanHoa.UseLine(id) ?? HoangKim.UseLine(id) ?? SatKhi.UseLine(id) ?? LatVat.UseLine(id) ?? PhongHoa.UseLine(id) ?? BaPhe.UseLine(id) ?? BatQuai.UseLine(id) ?? BaPheHd.UseLine(id) ?? NgoiSao.UseLine(id) ?? ThaiHu.UseLine(id) ?? UyThac.UseLine(id) ?? MonDe.UseLine(id); if (pouch != null) return pouch;
+            string pouch = Pouches.UseLine(id) ?? Plants.UseLine(id) ?? TheLuc.UseLine(id) ?? VanSuc.UseLine(id) ?? YenVan.ChestLine(id) ?? ThoiTrang.UseLine(id) ?? DanhVong.UseLine(id) ?? KimXa.UseLine(id) ?? SuKienThang.UseLine(id) ?? Gem.UseLine(id) ?? KinhMach.UseLine(id) ?? MonThuong.UseLine(id) ?? MatTichNguon.UseLine(id) ?? DungLuyen.UseLine(id) ?? ChanVoData.UseLine(id) ?? LanHoa.UseLine(id) ?? HoangKim.UseLine(id) ?? SatKhi.UseLine(id) ?? LatVat.UseLine(id) ?? PhongHoa.UseLine(id) ?? BaPhe.UseLine(id) ?? BatQuai.UseLine(id) ?? BaPheHd.UseLine(id) ?? NgoiSao.UseLine(id) ?? ThaiHu.UseLine(id) ?? UyThac.UseLine(id) ?? ChiaVang.UseLine(id) ?? HoangKimGoi.UseLine(id) ?? MonDe.UseLine(id); if (pouch != null) return pouch;
             string hours = Js.Num(Economy.OFFLINE_PILL_SECONDS / 3600);
             if (id == Economy.PILL) return "Dùng: cộng " + hours + " giờ treo máy lúc rời game.";
             if (id == Economy.PILL_DAI) return "Dùng: cộng " + hours + " giờ treo máy lúc rời game, kinh nghiệm trong thời gian đó nhân " + Js.Num(Economy.OFFLINE_DAI_XP).Replace('.', ',') + ".";

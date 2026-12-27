@@ -131,7 +131,7 @@ Thứ tự theo độ dễ nhân với số bảng và tỉ lệ bị mất lư�
 2. **Lô Hoàng Kim A, một vòng. Đã làm 27/12/2026.** Tiểu Bạch Câu Hoàn, Tiểu Truyền Công Đơn, Truyền Công Đơn, Võ Lâm Báo Mới, Sư Môn Lệnh Kỳ, Quân Công Bài, Bao Tinh Thạch Thiên Thạch, Đại Tụ Linh Hoàn, Tụ Linh Tiên Đơn. Chín món đều nối vào hệ có sẵn, trả lại 31% bảng A, 7% rương Kim và 2,5% Thần Tài.
 3. **Tam Thanh và Lục Thần, một vòng** (đã làm 27/12/2026, mục 14). Tám món dùng chung một kiểu quỹ ủy thác, có mặt ở Hoàng Kim A, B, rương Kim (32%), Sự kiện tháng và Ngôi Sao lần 16.
 4. **Thuốc và món ăn, nửa vòng** (đã làm 27/12/2026, mục 14). Ba thuốc cấp 6, hai Thiên Môn dược, Bánh Bột Vàng, Minh Nguyệt Dạ, Tây Bắc Vọng.
-5. **Túi Quà, nửa vòng.** Bốn mảnh giày, phi phong Kim Xà, Túi Đá Quý Cấp 7, Rương Trấn Phái (đã làm 27/12/2026, mục 14); sau đó Cường Hóa Quyển 12 tới 15.
+5. **Túi Quà, nửa vòng.** Bốn mảnh giày, phi phong Kim Xà, Túi Đá Quý Cấp 7, Rương Trấn Phái (đã làm 27/12/2026, mục 14); Cường Hóa Quyển 12 tới 15 (đã làm 27/12/2026, `chia-khoa-vang.md`).
 6. **Chuỗi Tinh Khắc, một tới hai vòng.** Mảnh Tinh Ngân, Ngũ Hành Huyền Thạch, Ngũ Hành Bảo Rương, Thiên Ngoại Lưu Tinh, trả lại 18% bảng A và 11% bảng B.
 
 ## 11. Không làm hoặc cần chủ dự án quyết
@@ -158,13 +158,13 @@ Lô "sửa dữ liệu để trống" và lô Hoàng Kim A, chủ dự án giao 
 - **Dữ liệu để trống.** Lá miễn phí Anh Hùng Kiếm Đãng, lá miễn phí và lá trả phí Thương Hải, sáu lá Vạn Kiếm Trũng nay trao Tứ Linh Quy Nguyên Đơn, Bồi Nguyên Đơn, Thiết Tinh 1, 3, Bạch Câu Tiên Đơn. Sự kiện tháng mở lại mật tịch siêu cấp lưu phái, 100 chân khí, 50 lịch luyện, Tàng Rương ở bảng 1, Tàng Rương và Thần Tài Bảo Rương ở bảng 2, mốc 1.600 bánh C (3 Thần Tài Bảo Rương), đúng trọng số server. Chân khí chưa có cảnh giới hay đã đầy thì mất như server; lịch luyện kẹp ở trần 5.000 **[Đ]**; Tân Thủ không nhận mật tịch siêu cấp vì chưa có lưu phái, như `SuperFactionBook` của server.
 - **Tiểu Bạch Câu Hoàn** cộng 20 phút vào quỹ Bạch Câu Hoàn. **Tiểu Truyền Công Đơn, Truyền Công Đơn** cho 100.000 và 300.000 kinh nghiệm JX2 quy đổi bằng `WorldBoss.Xp`. **Võ Lâm Báo Mới** cho 1 danh vọng. **Quân Công Bài** cộng 1.000 điểm tích lũy chiến trường. **Bao Tinh Thạch Thiên Thạch** mở ra 100 Thiên Thạch Tinh Thạch khóa, cùng cờ khóa với Bao Thiên Thạch.
 - **Sư Môn Lệnh Kỳ**: đã bái sư, mỗi ngày dùng một lần theo ngày GMT+7 của đồng hồ game; việc sư môn trả trong ngày đó được điểm sư môn gấp 3, cả phần khép vòng (`SectTaskReward`, như `factiontasklink_temp.lua`). Server còn bước đổi từ Sư Môn Lệnh Thư (gấp 2) lên gấp 3, game chưa có Lệnh Thư nên không có bước này.
-- **Đại Tụ Linh Hoàn, Tụ Linh Tiên Đơn**: mỗi viên 480 phút ở quỹ riêng, chân khí mỗi phút gấp 2 và gấp 3 Tụ Linh Hoàn khi ủy thác rời mạng. Server để người chơi chọn quỹ khi đổi ở NPC; game tự tiêu quỹ Tiên Đơn trước, rồi Đại, rồi thường **[Đ]**. Ngôi Sao May Mắn mở lại dòng đổi Tụ Linh Tiên Đơn (449 hộp, 249 Vật phẩm Xu).
+- **Đại Tụ Linh Hoàn, Tụ Linh Tiên Đơn**: mỗi viên 480 phút ở quỹ riêng, chân khí mỗi phút gấp 2 và gấp 3 Tụ Linh Hoàn khi ủy thác rời mạng. Server để người chơi chọn quỹ khi đổi ở NPC; game tự tiêu quỹ Tiên Đơn trước, rồi Đại, rồi thường (chủ dự án chốt 27/12/2026). Ngôi Sao May Mắn mở lại dòng đổi Tụ Linh Tiên Đơn (449 hộp, 249 Vật phẩm Xu).
 - **Mảnh Bạch Kim**: hai công thức của server (đổi trang bị Hạo Nguyệt, nâng Bạch Kim Viêm Đế ở NPC rương báu, `online_activites/treasure_box/npc_treasuer_chests.lua`) đều bị chú thích khỏi hội thoại, và game chưa có hai loại trang bị đó. Món rơi được ở bảng C hạ Boss Hoàng Kim, cất và bán cho tiệm 200 Đồng **[Đ]**; thẻ món ghi chưa có công dụng.
 - Không cho auto dùng các món này, như Nhân Sâm Vạn Năm **[Đ]**. Không đổi save: mọi quỹ, ngày dùng đều ở `c.Mats`.
 
 Chưa chốt:
 
-- Cửa hàng chìa khóa vàng của Võ Lâm Bảo Hạp (`online/viet_event/volambaohap/head.lua` dòng 593 tới 660) đổi Cường Hóa Quyển 12 tới 15 và rút thưởng ngẫu nhiên có Mảnh Bạch Kim 33%; cần xem chìa khóa 2/1/30133 có phải Chìa Khóa Vàng của game không rồi mới làm.
+- Cửa hàng Chìa Khóa Vàng của Võ Lâm Bảo Hạp: đã làm 27/12/2026; chìa 2/1/30133 của server đúng là Chìa Khóa Vàng game đang dùng (`docs/thiet-ke/chia-khoa-vang.md`).
 - Muốn Mảnh Bạch Kim có công dụng thì phải có trang bị Hạo Nguyệt hoặc Bạch Kim Viêm Đế, và mở lại công thức mà server đã tắt; cần chủ dự án quyết.
 
 ## 14. Đã làm: lô Tam Thanh, Lục Thần, thuốc, món ăn, Túi Quà (27/12/2026)
@@ -192,7 +192,7 @@ Kiểm: `MonChuaCo3Tests`, sim 64 giờ trước và sau giống hệt từng d�
 
 **Chưa chốt**
 - Thời gian rời mạng đổi điểm luôn, không qua NPC ủy thác; chủ dự án muốn giữ bước ra NPC như server thì thêm hội thoại đổi ở một NPC trong thành.
-- Cường Hóa Quyển 12 tới 15 (phần sau của lô 5) chưa làm.
+- Cường Hóa Quyển 12 tới 15: đã làm 27/12/2026 (cường hóa an toàn, nguồn từ cửa hàng Chìa Khóa Vàng và Túi Quà Võ Lâm), `docs/thiet-ke/chia-khoa-vang.md`.
 
 ## 15. Đã làm: lô món dễ còn lại (27/12/2026)
 

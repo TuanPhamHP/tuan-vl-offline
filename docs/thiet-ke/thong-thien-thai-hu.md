@@ -81,7 +81,7 @@ Bảng tổng dưới 10.000 (bảng sư môn bộ 5 tổng 9.734, nhóm đồ �
 
 ### 1.5 Thông Thiên Lệnh, nhiệm vụ
 
-- Thông Thiên Lệnh (2/1/30409) bán ở Ngự Các mục Thông Thiên, giá 20 xu như Thiên Kiêu Lệnh, vì server không ghi giá [Đ]. Bao lệnh nhỏ, lớn của IB không làm.
+- Thông Thiên Lệnh (2/1/30409) bán ở Ngự Các mục Thông Thiên, giá 20 xu như Thiên Kiêu Lệnh, vì server không ghi giá (chủ dự án chốt 27/12/2026). Bao lệnh nhỏ, lớn của IB không làm.
 - gtask 83 (ngày, vượt 1 lần) cho 4 triệu kinh nghiệm JX2 và 4 Cổ Linh Thạch.
 - gtask 84 (tuần, vượt 4 lần) cho 12 triệu kinh nghiệm JX2 và 2 Cổ Linh Ngọc. Việc này trước đây tạm đặt ở Hắc Tổng Quản và đếm Vạn Kiếm Trũng; nay về đúng Nhậm Doanh Doanh.
 - Trạng thái lưu ở `c.Mats["ttd_nv<i>_…"]` và `ttd_dem`, không đổi `SAVE_V`.
@@ -90,7 +90,7 @@ Bảng tổng dưới 10.000 (bảng sư môn bộ 5 tổng 9.734, nhóm đồ �
 
 Nguồn ở `script/太虚幻境/` (`head.lua`, `trigger.lua`, `award.lua`, `空空和尚.lua`), `settings/太虚幻境/monster.txt` và `vng/award/feature_award.lua`. Bản offline bỏ lượt và phí ở `CheckMaxJoinCount`; game theo đoạn code VNG nằm sau lệnh bỏ đó.
 
-- **Vào.** Thần Du Chân Nhân ở Tuyền Châu (NPC của hệ Bát Quái, `jx100_tdcn`; `EnterTx` chỉ cho vào từ Tuyền Châu). Ai trong đội cũng từ cấp 70. Mỗi ngày tối đa 6 lượt: lượt đầu 29 vàng; lượt 2 tới 6 tốn 20 Vật phẩm Xu, game quy ra 40 linh thạch như Ngự Các [Đ]. Cả đội vào một trong bốn cảnh của map 1010 (Băng Thiên Tuyết Địa, Giang Nam Xuân Sắc, Dung Nham Địa Ngục, Hạn Hải Hoàng Sa). Map 1010 dùng lưới server để giữ đủ bốn cảnh.
+- **Vào.** Thần Du Chân Nhân ở Tuyền Châu (NPC của hệ Bát Quái, `jx100_tdcn`; `EnterTx` chỉ cho vào từ Tuyền Châu). Ai trong đội cũng từ cấp 70. Mỗi ngày tối đa 6 lượt: lượt đầu 29 vàng; lượt 2 tới 6 tốn 20 Vật phẩm Xu, game quy ra 40 linh thạch như Ngự Các (chủ dự án chốt 27/12/2026). Cả đội vào một trong bốn cảnh của map 1010 (Băng Thiên Tuyết Địa, Giang Nam Xuân Sắc, Dung Nham Địa Ngục, Hạn Hải Hoàng Sa). Map 1010 dùng lưới server để giữ đủ bốn cảnh.
 - **Nhịp.** Mỗi bước 14 giây. Đợt đầu ra ở bước 2. Mỗi đợt 80 quái một mẫu ngẫu nhiên trong chín mẫu. Hạ hết thì đợt sau ra sau 2 bước. Số đợt bằng số lưu phái của đội, tối đa 8. Bước 129 (khoảng 30 phút) hết Đa Mật quả. Gục trong cảnh không mất gì, đứng dậy ở điểm vào của cảnh [Đ].
 - **Thưởng từng đợt** (`ThaiHu_ThuongVuotAi`). Bảng 1 cho lượt đầu ngày, bảng 2 cho lượt sau:
   - Đợt 1 tới 6: kinh nghiệm 2 tới 5 triệu (bảng 2 là 3 tới 7,5 triệu) và chân khí 10 tới 40.

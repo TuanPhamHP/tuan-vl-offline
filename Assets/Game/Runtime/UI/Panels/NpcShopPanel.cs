@@ -136,7 +136,7 @@ namespace LacKiem.Runtime.UI
         }
 
         /// <summary>Món đổi bằng vật phẩm (thưởng chiến trường, Ma Tinh, Cổ Linh Thạch, Hỏa Phụng) thì nút ghi "Đổi"</summary>
-        bool Swap(Game g, ItemTpl t) => award || (sectShop && TrangBiBo.MaTinhOf(t) > 0) || (clShop && TrangBiBo.ClOf(t) > 0) || g.HpCostText(t.Id) != null || g.MtWareText(NpcId, t.Id) != null;
+        bool Swap(Game g, ItemTpl t) => award || (sectShop && TrangBiBo.MaTinhOf(t) > 0) || (clShop && TrangBiBo.ClOf(t) > 0) || g.HpCostText(t.Id) != null || g.MtWareText(NpcId, t.Id) != null || g.TbcWareText(NpcId) != null;
 
         /// <summary>
         /// Dòng nhỏ của thẻ hàng (cell) hay của thẻ chi tiết: giá (thẻ hàng), lý do chưa mặc được, điểm sư môn cần, điều kiện đổi thưởng chiến
@@ -174,6 +174,9 @@ namespace LacKiem.Runtime.UI
             // Trang bị sư môn bộ 4, 5 ở Tiếp dẫn sư môn: tín vật mật thất (Game.MatThat.cs)
             var mtc = g.MtWareText(NpcId, t.Id);
             if (mtc != null) r.Add(("Đổi cần " + mtc.Value.Text, mtc.Value.Ok ? OK : NG));
+            // Thần Binh Các trưởng lão: Võ Lâm Hoàng Kim Lệnh, Nữ Oa Tinh Thạch, điểm sư môn (Game.ChiaVang.cs)
+            var tbc = g.TbcWareText(NpcId);
+            if (tbc != null) r.Add(("Đổi cần " + tbc.Value.Text, tbc.Value.Ok ? OK : NG));
             return r;
         }
     }

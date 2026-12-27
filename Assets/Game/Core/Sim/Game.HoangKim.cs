@@ -45,7 +45,7 @@ namespace LacKiem.Sim
         /// <summary>Quái này là thân boss đang đứng</summary>
         public bool IsHk(Actor m) => Hk != null && m != null && Hk.ActorId != 0 && m.Id == Hk.ActorId;
         /// <summary>Quái này là Bảo rương, Đại Bảo Rương</summary>
-        public bool HkIsBox(Actor m) => Hk != null && m?.Def != null && (m.Def == HoangKim.BOX_MOB || m.Def == HoangKim.BIG_MOB);
+        public bool HkIsBox(Actor m) => m?.Def != null && ((Hk != null && (m.Def == HoangKim.BOX_MOB || m.Def == HoangKim.BIG_MOB)) || HoangKimGoi.IsBoxDef(m.Def));
         /// <summary>Thân boss ở map hiện tại; null khi không có</summary>
         public Actor HkBody() { if (Hk == null || Hk.ActorId == 0) return null; foreach (var m in Mobs) if (m.Id == Hk.ActorId) return m; return null; }
         /// <summary>Chỗ boss đang đứng (thân còn sống nếu có, không thì chỗ ra) cho nút Tới nơi và auto</summary>
@@ -61,6 +61,8 @@ namespace LacKiem.Sim
             if (Hk != null && Hk.Live && c.Epoch >= Hk.End) HkTimeUp();
             int slot = HoangKim.SlotAt(c.Epoch, out double start);
             if (Hk != null && (slot < 0 || start != Hk.Start) && !Hk.Live && HkBoxesLeft(true) + HkBoxesLeft(false) == 0) { HkClear(); Hk = null; Rev++; }
+            // Boss Đại Hoàng Kim do người chơi gọi (Game.HoangKimGoi.cs) đang sống lúc tới giờ đợt: đợt đó không ra nữa (Relay thấy đã có Boss Hoàng Kim)
+            if (slot >= 0 && Hk != null && Hk.Live && Hk.Key < 0 && Hk.Start != start) c.Mats[HoangKim.K_DONE] = Math.Max(c.Mats[HoangKim.K_DONE], HoangKim.SlotKey(Economy.DayOf(start), slot));
             if (slot >= 0 && (Hk == null || (Hk.Start != start && !Hk.Live)))
             {
                 if (Hk != null) HkClear();
@@ -91,6 +93,18 @@ namespace LacKiem.Sim
                 else if (HkCanShow()) HkSpawn();
             }
             TickHkBoxes();
+        }
+
+        /// <summary>
+        /// Boss Đại Hoàng Kim do người chơi gọi bằng tín vật, Xuyên Vân Tiễn (LSB_Create_Gold_Boss với nFlag 0): hào kiệt bi ra ở chỗ ra spot của map
+        /// người gọi, sống 30 phút như đợt thường; khóa đợt âm nên không ghi vào K_DONE
+        /// </summary>
+        void HkStartSummoned(int spot, int bi)
+        {
+            if (Hk != null) HkClear();
+            double now = C.Epoch;
+            Hk = new HkState { Key = -1, Start = now, End = now + HoangKim.LIFE * 1000, Spot = spot, Map = HoangKimGen.MAP[spot], Boss = HoangKim.BOSSES[bi], X = HoangKimGen.POS[spot * 2], Y = HoangKimGen.POS[spot * 2 + 1] };
+            Rev++;
         }
 
         /// <summary>Có thân boss, rương được không: người chơi có mặt ở map boss, không ở lôi đài, phó bản, chiến trường, Thử võ công</summary>

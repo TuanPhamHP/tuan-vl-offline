@@ -92,6 +92,9 @@ namespace LacKiem.Data
             new TqItem { Id = "luyen_lo_thiet_3", W = 0.1, Jx2 = "2/1/30529" },
             // Đại Định Hồn: món thật từ Kim Xà vòng 4 (MonPhoBan.DAI_DINH_HON), trước nằm ở DROPPED
             new TqItem { Id = "dai_dinh_hon", W = 0.001, Jx2 = "2/1/1113" },
+            // Cường Hóa Quyển 12 tới 15: món thật từ cửa hàng Chìa Khóa Vàng (Data/ChiaVang.cs), trước nằm ở DROPPED; server xếp ngay trước Túi Đá Quý
+            new TqItem { Id = ChiaVang.Q12, W = 0.1, Jx2 = "2/1/30424" }, new TqItem { Id = ChiaVang.Q13, W = 0.1, Jx2 = "2/1/30425" },
+            new TqItem { Id = ChiaVang.Q14, W = 0.1, Jx2 = "2/1/30426" }, new TqItem { Id = ChiaVang.Q15, W = 0.1, Jx2 = "2/1/30427" },
             // Túi Đá Quý cấp 1 tới 3: món thật từ Đá quý (Data/Gem.cs), trước nằm ở DROPPED
             new TqItem { Id = "tui_da_quy_1", W = 2, Jx2 = "2/1/30998" }, new TqItem { Id = "tui_da_quy_2", W = 0.5, Jx2 = "2/1/30999" },
             new TqItem { Id = "tui_da_quy_3", W = 0.1, Jx2 = "2/1/31000" },
@@ -110,10 +113,9 @@ namespace LacKiem.Data
             new TqItem { Id = MonPhoBan.MANH_PP7, W = 0.05 / 3, N = 3, News = 2, Jx2 = "2/1/31399" },
         };
 
-        /// <summary>Món của bảng server game chưa có, bị bỏ (tên theo other.txt, nRate của server); tổng 0,426 (cộng ITEMS ra ITEM_TOTAL)</summary>
+        /// <summary>Món của bảng server game chưa có, bị bỏ (tên theo other.txt, nRate của server); tổng 0,026 (cộng ITEMS ra ITEM_TOTAL)</summary>
         public static readonly (string Name, double W)[] DROPPED =
         {
-            ("Cường hóa quyển 12", 0.1), ("Cường hóa quyển 13", 0.1), ("Cường hóa quyển 14", 0.1), ("Cường hóa quyển 15", 0.1),
             ("Hồi Tiên Đơn", 0.02),
             ("Cổ Phổ-Túi Tàn Quyển", 0.001), ("Túi Sách Kỹ Năng Thú Nuôi Cấp 6", 0.005),
         };

@@ -38,7 +38,7 @@ Server có đủ dữ liệu (`item_nvwabaohe.lua`), nên làm luôn.
 
 ## 4. Võ Lâm Bảo Hạp
 
-### 4.1 Nhận hộp (chủ dự án chọn cả hai cách)
+### 4.1 Nhận hộp (chủ dự án chọn cả hai cách; ngày 27/12/2026 chốt giữ hai nguồn thay thế truy nã lớn đầu ngày và bánh Sự kiện tháng)
 
 | Nguồn | Server | Trong game |
 |---|---|---|
@@ -73,7 +73,7 @@ Tụ Linh Tiên Đơn (449 hộp, 249 xu) mở lại ngày 27/12/2026 khi game c
 | Bạch Ngân | 10 triệu | 200 |
 | Vàng | 120 triệu | 3.500 |
 
-Trần mỗi tuần (thứ Hai GMT+7, `NangDong.WeekOf`): 1,8 tỷ kinh nghiệm JX2 (180.000 vạn) và 52.500 quân công. Chìa cuối chỉ cho phần kinh nghiệm còn lại của trần; chạm trần kinh nghiệm hay trần quân công thì không mở được nữa, như server. Quân công chỉ cộng khi đã vào phe; như server, phần kẹp theo trần chỉ dùng để đếm, còn cộng đủ số của chìa. Cột chân khí của server đã bị chú thích, không trao. Cửa hàng Chìa Khóa Vàng (`gold_key_shop`) server đã tắt nên không làm.
+Trần mỗi tuần (thứ Hai GMT+7, `NangDong.WeekOf`): 1,8 tỷ kinh nghiệm JX2 (180.000 vạn) và 52.500 quân công. Chìa cuối chỉ cho phần kinh nghiệm còn lại của trần; chạm trần kinh nghiệm hay trần quân công thì không mở được nữa, như server. Quân công chỉ cộng khi đã vào phe; như server, phần kẹp theo trần chỉ dùng để đếm, còn cộng đủ số của chìa. Cột chân khí của server đã bị chú thích, không trao. Cửa hàng Chìa Khóa Vàng (`gold_key_shop`) server đã tắt; chủ dự án chốt mở lại ngày 27/12/2026 ở Lễ quan: đổi Cường Hóa Quyển 12 tới 15, rút thưởng có 33% Mảnh Bạch Kim (`docs/thiet-ke/chia-khoa-vang.md`).
 
 ## 5. Auto
 
@@ -93,5 +93,5 @@ Trần mỗi tuần (thứ Hai GMT+7, `NangDong.WeekOf`): 1,8 tỷ kinh nghiệm
 - Tranh thẻ, lời dẫn thẻ, nhãn, câu tình trạng: chờ agent thiết kế (mục 8 của `giao-dien/the-gioi.md`).
 - Lễ quan ở Tuyền Châu là chỗ tự chọn để đổi hộp; nếu chủ dự án muốn có Tiếu Ngạo Giang Hồ Lục như server thì chuyển sang món đó.
 - Ngôi Sao, Nữ Oa của VNG còn cho Linh Lực, điểm Bạn Đồng Hành: thêm khi game có Bạn Đồng Hành.
-- Tụ Linh Tiên Đơn: thêm vào bảng đổi và quà mốc khi game có món này. Tam Thanh Hoàn, Lục Thần Hoàn đã có từ 27/12/2026, sao thứ 16 trao phút như server.
+- Tụ Linh Tiên Đơn đã vào bảng đổi từ 27/12/2026. Tam Thanh Hoàn, Lục Thần Hoàn đã có từ 27/12/2026, sao thứ 16 trao phút như server.
 - Trị Quốc Bình Thiên Hạ (VNG, nộp Nữ Oa Bảo Hạp, Ngôi Sao May Mắn ở hướng Cúng Tế) chưa làm.

@@ -30,7 +30,7 @@ Tên món theo `settings/item/other.txt`; đọc Lua bằng `~/personal/jx2-asse
 
 ## 2. Lịch và chỗ
 
-- Bốn đợt mỗi ngày 12:30, 15:30, 19:30, 22:30 theo `c.Epoch`, ngày GMT+7, mỗi đợt 30 phút như lời Đại Sứ hoạt động của server. Không trùng Lan Hoa (9:30, 14:30, một giờ; đợt 15:30 bắt đầu đúng lúc Lan Hoa hết) và boss thế giới (14:30, 21:30, 20 phút). Hoạt động chạy mọi ngày, không giới hạn mùa 2012 như server [Đ]. Chỉ chạy khi `Game.HkOn` (App bật; sim, test để tắt).
+- Bốn đợt mỗi ngày 12:30, 15:30, 19:30, 22:30 theo `c.Epoch`, ngày GMT+7, mỗi đợt 30 phút như lời Đại Sứ hoạt động của server. Không trùng Lan Hoa (9:30, 14:30, một giờ; đợt 15:30 bắt đầu đúng lúc Lan Hoa hết) và boss thế giới (14:30, 21:30, 20 phút). Hoạt động chạy mọi ngày, không giới hạn mùa 2012 như server (chủ dự án chốt 27/12/2026). Chỉ chạy khi `Game.HkOn` (App bật; sim, test để tắt).
 - Hào kiệt rút theo trọng số `LSB_NPC_GOLD_BOSS`, chỗ chia đều trong ba chỗ [Đ: Relay truyền chỗ], cả hai bằng hạt giống năm-tháng-ngày-giờ `WorldBoss.Seed` như boss thế giới, Lan Hoa.
 - Boss xong (gục hay hết giờ) ghi khóa đợt ở `c.Mats["hk_xong"]`, mở lại game giữa đợt thì không ra lại. Boss chỉ có thân khi người chơi đứng ở map của đợt; rời map giữ máu đã mất. Lúc vắng mặt không có thân, không có thưởng; tin gom lại báo khi quay về.
 - Tin hệ thống: lúc ra câu Relay của server; lúc gục "{người} đã đánh bại Boss Đại Hoàng Kim {tên}."; hết giờ "Boss Đại Hoàng Kim {tên} ở {map} đã bỏ đi, hẹn giang hồ lần sau." [Đ: server không báo].
@@ -92,7 +92,22 @@ Cùng luật boss thế giới, Lan Hoa (`Bot.HoangKim.cs`, đứng sau Lan Hoa 
 
 ## 9. Chưa chốt
 
-- **Lương Sơn tín vật và hai loại boss nhỏ.** Server còn cho quái quanh Phượng Tường (507, 504, 501) rơi Lương Sơn tín vật 20% khi đang mùa hoạt động (`lsb_trigger.lua`); 9 tín vật gọi một hào kiệt, mỗi ngày 5 lần: 0,6% Boss Đại Hoàng Kim (người gọi nhận Bảo Rương Hoàng Kim riêng, `box_e.lua`), 6% Boss Trung (12 người, rương D), 93,4% Tiểu Boss (22 người, rương C); Xuyên Vân Tiễn ở Ngự Các gọi không giới hạn; ba việc ngày của Đại Sứ hoạt động (gtask 89, 90, 91). Chưa làm vì cần 34 mẫu NPC mới và món Ngự Các.
+- Lương Sơn tín vật, Boss Trung, Tiểu Boss, túi chìa khóa ở Ngự Các: đã làm 27/12/2026, xem mục 10.
 - **Món game chưa có** trong các bảng (xem `python3 -I Tools/Jx2Gen/gen_hoangkim.py`): Ngũ Hành Huyền Thạch, Mảnh Tinh Ngấn, Ngũ hành bảo rương, Thiên Ngoại Lưu Tinh, Thần hành bí phổ, Tử Quang Mật Bảo, Tử Quang Lệnh, Túi hạt giống, sách kỹ năng thú nuôi. Rút trúng thì chỉ ghi tên. Ngày 27/12/2026 đã có món (lô Hoàng Kim A, `docs/thiet-ke/mon-chua-co.md` mục 13): Tiểu Bạch Câu Hoàn, Tiểu Truyền Công Đơn, Truyền Công Đơn, Võ Lâm Báo Mới, Sư Môn Lệnh Kỳ, Quân Công Bài, Bao Tinh Thạch Thiên Thạch, Đại Tụ Linh Hoàn, Tụ Linh Tiên Đơn và Mảnh Bạch Kim (chỉ cất, bán); tám dòng Tam Thanh, Lục Thần (lô Tam Thanh, Lục Thần, `docs/thiet-ke/mon-chua-co.md` mục 14).
-- Túi chìa khóa 10, 50 cái ở Ngự Các chưa bán (giá Ngự Các server không có trong bảng đã trích).
 - Tranh thẻ, lời dẫn, tên vui cho bảy món mới: chờ agent thiết kế.
+
+## 10. Gọi hào kiệt bằng tín vật, Xuyên Vân Tiễn (27/12/2026)
+
+Chủ dự án chốt ngày 27/12/2026 làm theo server, chạy mỗi ngày như Boss Hoàng Kim. Mã: `Data/HoangKimGoi.cs`, `Sim/Game.HoangKimGoi.cs`, khung HUD chung với Boss Hoàng Kim (`HudHoangKim.cs` `HgFrame`), dòng "Gọi hào kiệt" ở thẻ Hoạt động, test `ChiaVangTests.GoiHaoKiet`, `GoiRaBossDaiHoangKim`. Nguồn: `online/liangshanboss/lsb_trigger.lua`, `item/lsxinwu.lua`, `item/chuanyunjian.lua`, bốn tệp túi trong `item/`, `lsb_head.lua`, `lsb_npc_table.lua`, `npc/mid_boss_death.lua`, `sma_boss_death.lua`, `npc/box/box_c.lua`, `box_d.lua`, `box_e.lua`; chỉ số ở `settings/npcs.txt` dòng 2557 tới 2597.
+
+- **Rơi tín vật:** cấp 80 đã vào phái, hạ quái của Long Môn trấn (Nhất Phẩm Đường Mật Sứ, Cao thủ quan ngoại), Bắc Phụng Tường (Yêu cơ Ba Tư, Tây Vực Hãn Phụ; game dựng bằng mẫu Tả hộ pháp, Hồng bào sứ giả) hay Nam Phụng Tường (Tây Bắc Tráng Hán, Tây Bắc Yên Hán) thì 20% rơi 1 Lương Sơn tín vật. RNG riêng `HkRng`; sim không tới cấp 80 nên chuỗi sim không đổi.
+- **Gọi:** dùng 9 tín vật (mỗi ngày 5 lần) hay 1 Xuyên Vân Tiễn (không giới hạn) ở một trong ba map; hai món chung thời gian chờ 120 giây. Đang có hào kiệt hay rương Bảo Rương, Đại Bảo Rương của mình thì không gọi được, như `LSB_Check_NpcName`.
+- **Rút:** Boss Đại Hoàng Kim 6, Boss Trung 60, Tiểu Boss 934 trên 1000. Boss Đại Hoàng Kim chỉ ra khi chưa có Boss Hoàng Kim nào đang sống, ngoài 2 giờ tới 10 giờ, và hôm nay mới gọi ra dưới 2 con (server đếm cả máy chủ, game đếm cho nhân vật **[Đ]**); không thì đổi đều thành Boss Trung hay Tiểu Boss. Boss Đại Hoàng Kim ra ở chỗ ra của map như đợt thường (sống 30 phút, rương theo mốc máu, thưởng C khi hạ), báo toàn server câu của server, và để lại Bảo Rương Hoàng Kim ở chỗ gọi (thưởng cố định C và một lượt bảng C). Đang có Boss Hoàng Kim do người chơi gọi lúc tới giờ đợt thì đợt đó không ra nữa (Relay thấy đã có boss).
+- **Boss Trung, Tiểu Boss:** mười hai và hai mươi hai hào kiệt theo trọng số server, đứng ngay chỗ gọi, sống 10 và 5 phút. Cấp 85, sinh lực 300.000 và 200.000, công 800 tới 1.000, chính xác 2000, né 30, phòng thủ 100 điểm 20%. Chiêu 624 (634) gộp vào đòn thường **[Đ]**. Model theo NpcResType như mẫu phó bản Lương Sơn; Cao thủ quan ngoại lấy model quái Long Môn trấn. Sửa lỗi gõ ba tên server (Mao Đầu, Tinh, Úy) **[Đ]**.
+- **Rương của người gọi:** người chơi hạ hào kiệt thì rương rơi ngay chỗ đứng, sống 3 phút: Tiểu Boss ra "{tên} Bảo Rương" (thưởng A), Boss Trung ra "Đại Bảo Rương của {tên}" (thưởng B). Mở cần cấp 80 đã vào phái, hành trang còn chỗ, không chờ 60 giây như rương quanh Boss Hoàng Kim. Bot giang hồ hạ thì không có rương.
+- **Không lưu:** như Boss Hoàng Kim, thoát game thì hào kiệt, rương đang có mất; rời map thì giữ máu, quay lại thì dựng lại.
+- **Ngự Các** (mục Lạc Viên): Xuyên Vân Tiễn Nhỏ (1 mũi) 7 xu, Xuyên Vân Tiễn Lớn (10 mũi) 70 xu, Chìa khóa vàng Lương Sơn Đại Bao (10 chìa) 150 xu, Tiểu Bao (50 chìa) 750 xu. Bản offline không bán các món này (`ib.txt` không có dòng); giá quy từ số server theo tỉ lệ 1 xu khoảng 3,5 vàng của bảng đổi Võ Lâm Bảo Hạp: Xuyên Vân Tiễn giá 250.000 đồng (25 vàng) ra 7 xu, chìa khóa đổi 50 vàng ra 15 xu **[Đ]**. Hai túi chìa giữ tên server dù "Đại Bao" là túi 10 chìa.
+- **Auto:** không dùng tín vật, Xuyên Vân Tiễn, không mở túi **[Đ]**; tín vật rơi vào hành trang khi auto luyện ở ba map ấy.
+- Icon client ở atlas `goods-icons.png` ô 589 tới 593 (`gen_goods.py` `CKV_FIRST_CELL`); Xuyên Vân Tiễn dùng chung ô 544 (tranh `holi_012`) với Pháo hoa đưa tin.
+- Chưa chốt: ba việc ngày của Đại Sứ hoạt động (gtask 89, 90, 91, trong đó việc gọi 5 lần hào kiệt) chưa làm.
+

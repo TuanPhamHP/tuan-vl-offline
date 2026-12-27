@@ -72,7 +72,7 @@ Server không còn danh vọng Liên Minh Thương Hội chạy được **[S]**
 - NPC "Liên Minh Thương Hội Sứ" bị chú thích trong `autoexec.lua`, Chủ tiền trang Vạn gia Tiền Phu Nhân (người giao chuỗi danh vọng) bị chú thích trong `missions/yp/vn/server_start.lua`, nút "Mở danh vọng Liên Minh Thương Hội" bị chú thích trong `pop/npc_openman.lua`. Bản 2012 của tệp NPC đã đổi thành NPC danh vọng Chiết Xung Xã.
 - Shiina (`ksgvn/event/tubaotrai/`) kể các Chủ Thương Hội lập ra Tụ Bảo Trai; danh vọng Tụ Bảo Trai của game (`danh-vong.md`) là phần còn lại của nhánh thương nhân.
 
-Vì vậy chuỗi việc Thương Hội của game chỉ đổi danh vọng chung (`c.Fame`) như `business_link_head.lua`, không có khóa danh vọng Thương Hội riêng.
+Vì vậy chuỗi việc Thương Hội của game chỉ đổi danh vọng chung (`c.Fame`) như `business_link_head.lua`, không có khóa danh vọng Thương Hội riêng. Chủ dự án chốt ngày 27/12/2026 không mở danh vọng Liên Minh Thương Hội riêng.
 
 ## 4. Giao diện
 
@@ -91,9 +91,8 @@ Theo cách làm việc sư môn (công tắc `BotCfg.DailyJobs`, mặc định b
 
 ## 6. Chưa chốt
 
-- Võ Lâm Hoàng Kim Lệnh chưa đổi được: đổi trang bị Sư Môn Hoàng Kim bộ 4 ở Thần Binh Các Trưởng Lão (`VET_Tier4ExchaneEquip_Dlg` của `tier4.lua`) là việc sau.
+- Võ Lâm Hoàng Kim Lệnh đổi trang bị Sư Môn Hoàng Kim bộ 4 ở Thần Binh Các trưởng lão (Tương Dương): đã làm 27/12/2026, `docs/thiet-ke/chia-khoa-vang.md` mục 3.
 - Thần Nông Đơn (ủy thác thu thập), Bát Nhã Chứng Thư (nộp 16 ở Võ Lâm Sứ Giả của việc trồng cây ủy thác), Ngự dụng bạch ngọc thạch (gọi Bộ Phi Yên) chưa có công dụng trong game.
 - Icon client của Bát Nhã Chứng Thư có chữ Hán; cần agent thiết kế xem có thay không.
 - Thái Hư Huyễn Cảnh có quái thì đổi việc cá nhân về đếm quái Thái Hư như server.
-- Có mở danh vọng Liên Minh Thương Hội riêng (khóa mới, nguồn, phần thưởng) hay không là quyết định của chủ dự án, vì server không còn dữ liệu.
 - Cột Honor của `prize_form_11.txt` có thật là danh vọng không: cần tra engine `FinishTaskStep`.

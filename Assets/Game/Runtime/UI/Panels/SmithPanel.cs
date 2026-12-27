@@ -68,6 +68,16 @@ namespace LacKiem.Runtime.UI
                         else if (res == "ok") Note = $"{Items.ItemName(x)} lên +{Fmt.Num(x.Plus)}.";
                         else Msg = $"Cường hóa thất bại, còn +{Fmt.Num(x.Plus)}.";
                     }), "#3a2a3a", 12), money && iron));
+                    // Cường hóa an toàn bằng Cường Hóa Quyển của cấp đích +12..+15 (Game.ChiaVang.cs): chỉ hiện khi đang mang quyển
+                    var sq = g.SafeQuyen(it);
+                    if (sq != null && g.GoodsHave(sq, true) + g.GoodsHave(sq, false) > 0)
+                        r.Add(GearUi.Disable(Btn("An toàn", Act(() =>
+                        {
+                            var res = g.Enhance(x, true);
+                            if (res == "no") Fail(g.SafeWhy(x) ?? (!g.Near("smith") ? "Phải đứng gần Thợ rèn." : "Không đủ tiền hoặc tinh thiết."));
+                            else if (res == "ok") Note = $"{Items.ItemName(x)} lên +{Fmt.Num(x.Plus)}.";
+                            else Msg = $"Cường hóa an toàn thất bại, vẫn giữ +{Fmt.Num(x.Plus)}.";
+                        }), "#2a3a3a", 12), money && iron));
                 }
                 scroll.Add(r);
             }

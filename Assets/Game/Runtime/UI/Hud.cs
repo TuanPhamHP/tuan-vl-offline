@@ -979,6 +979,14 @@ namespace LacKiem.Runtime
                 if (n.Role == SuKienThang.ROLE) SktNpcBox(g, Say, Why);
                 // Lễ quan (Tuyền Châu): đổi Võ Lâm Bảo Hạp, mở chìa khóa (HudNgoiSao.cs)
                 if (n.Role == NgoiSao.ROLE) NsNpcBox(g, Say, Why);
+                // Thần Binh Các trưởng lão (Tương Dương): đổi Võ Lâm Hoàng Kim Lệnh lấy Sư Môn Hoàng Kim bộ 4 ở nút cửa hàng (Game.ChiaVang.cs)
+                if (n.Role == ThanBinhCac.ROLE)
+                {
+                    Say(ThanBinhCac.SAY_INTRO); Say(ThanBinhCac.SAY_HELP);
+                    if (string.IsNullOrEmpty(c.Branch) || c.Sect == "tanthu") Why(ThanBinhCac.SAY_NO_ROUTE);
+                    else if (!ThanBinhCac.HasRoute(c.Branch)) Why(ThanBinhCac.SAY_NONE);
+                    else Say($"{ThanBinhCac.SAY_PICK} Mỗi món cần {Fmt.Num(ThanBinhCac.HKL)} Võ Lâm Hoàng Kim Lệnh, {Fmt.Num(ThanBinhCac.NU_OA)} Nữ Oa Tinh Thạch, {Fmt.Num(ThanBinhCac.VANG)} vàng và {Fmt.Num(ThanBinhCac.SU_MON)} điểm sư môn. Đang có {Fmt.Num(g.GoodsHave(SuGia.HKL, true) + g.GoodsHave(SuGia.HKL, false))} lệnh, {Fmt.Num(g.NuOaHave())} Nữ Oa, {Fmt.Num(g.TbcSumon())} điểm sư môn.");
+                }
                 // Hoàn Nhan Hy Y (Tương Dương): đục lỗ, khảm, tháo, ghép đá quý (HudGem.cs)
                 if (n.Role == Gem.ROLE) GemNpcBox(g, Say, Why);
                 // Bát Quái (HudBatQuai.cs): Công Dã tặng Tụ Linh Đỉnh; Thần Du Chân Nhân kích hoạt món Bát Quái đang mặc
@@ -1057,7 +1065,7 @@ namespace LacKiem.Runtime
                 }
                 // Cửa hàng trang bị JX2 của NPC (Data/Jx2Shops): vũ khí, y phục, trang sức; Sứ giả môn phái bán đồ sư môn của phái; NPC báo danh đổi thưởng chiến trường
                 var shop = g.ShopOf(npcId);
-                if (shop != null && Jx2Items.Loaded) { var sid = npcId; sh.Svc(shop.Id.StartsWith("sect:") ? "Cửa hàng sư môn" : shop.Id.StartsWith("mt:") ? "Đổi trang bị sư môn" : shop.Id.StartsWith("ct:") ? "Đổi thưởng chiến trường" : shop.Id.StartsWith("hp:") ? "Đổi vũ khí Hỏa Phụng" : "Mua hàng", () => { NpcShopPanel.NpcId = sid; OpenShop("shop-npc"); }); }
+                if (shop != null && Jx2Items.Loaded) { var sid = npcId; sh.Svc(shop.Id.StartsWith("sect:") ? "Cửa hàng sư môn" : shop.Id.StartsWith("mt:") ? "Đổi trang bị sư môn" : shop.Id.StartsWith("ct:") ? "Đổi thưởng chiến trường" : shop.Id.StartsWith("hp:") ? "Đổi vũ khí Hỏa Phụng" : shop.Id.StartsWith("tbc:") ? "Đổi trang bị Sư Môn Hoàng Kim bộ 4" : "Mua hàng", () => { NpcShopPanel.NpcId = sid; OpenShop("shop-npc"); }); }
                 switch (n.Role)
                 {
                     case "sect":

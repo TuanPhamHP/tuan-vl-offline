@@ -72,6 +72,9 @@ namespace LacKiem.Runtime.UI
             }
             r.Add(new InfoRow { Label = "Điều kiện", Value = $"Cấp {Fmt.Num(HoangKim.MIN_LVL)} đã vào phái mới nhặt rương, nhận thưởng",
                 Small = $"Mỗi loại rương cách {Fmt.Num(HoangKim.CLICK_CD)} giây mới mở tiếp được. Auto tự đi đánh và nhặt rương." });
+            // Gọi hào kiệt bằng Lương Sơn tín vật, Xuyên Vân Tiễn (Game.HoangKimGoi.cs)
+            r.Add(new InfoRow { Label = "Gọi hào kiệt", Value = $"{Fmt.Num(HoangKimGoi.TIN_NEED)} Lương Sơn tín vật hay 1 Xuyên Vân Tiễn · tín vật hôm nay {Fmt.Num(g.HgTinUsed)}/{Fmt.Num(HoangKimGoi.TIN_MAX)} lần",
+                Small = "Quái ba nơi quanh Phượng Tường rơi tín vật; dùng ở đó gọi Tiểu Boss, Boss Trung, hiếm khi cả Boss Đại Hoàng Kim. Xuyên Vân Tiễn, túi chìa khóa vàng bán ở Ngự Các." });
             return r;
         }
 

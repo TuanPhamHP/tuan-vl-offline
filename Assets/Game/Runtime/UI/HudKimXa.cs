@@ -102,6 +102,11 @@ namespace LacKiem.Runtime
                     npcSheet.Choice($"Cường hóa {Items.ItemName(it)} lên +{Fmt.Num(it.Plus + 1)}", () => { if (g.KxEnhance(it) == "no") { npcSay = g.KxEnhWhy(it); npcBad = true; npcRev = -1; } },
                         sub: $"1 {ItemLooks.Goods(r.Mat)?.Name}, {Economy.Money(TrangBiBo.Money(KimXa.EnhFee(it.Plus) / 10000))}, tỉ lệ {Fmt.Num(r.Odd)}%" + (r.Odd < 100 ? $"; thất bại về +{Fmt.Num(to)}." : "."),
                         why: g.KxEnhWhy(it), pic: ItemArt.Of(it, true), q: it.Q);
+                    // Cường hóa an toàn bằng Cường Hóa Quyển của cấp đích +12..+15 (Game.ChiaVang.cs): chỉ hiện khi đang mang quyển
+                    var sq = g.SafeQuyen(it);
+                    if (sq != null && g.GoodsHave(sq, true) + g.GoodsHave(sq, false) > 0)
+                        npcSheet.Choice($"Cường hóa an toàn {Items.ItemName(it)} lên +{Fmt.Num(it.Plus + 1)}", () => { if (g.KxEnhance(it, true) == "no") { npcSay = g.KxEnhWhy(it, true); npcBad = true; npcRev = -1; } },
+                            sub: $"Thêm 1 {ItemLooks.Goods(sq)?.Name}; thất bại giữ nguyên +{Fmt.Num(it.Plus)}.", why: g.KxEnhWhy(it, true), pic: ItemArt.Goods(sq, true), q: it.Q);
                 }
                 foreach (var big0 in new[] { false, true })
                 {
