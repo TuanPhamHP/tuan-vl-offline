@@ -144,9 +144,10 @@ namespace LacKiem.Data
             ChanVoData.HON_THACH,
             // Đấu hồn: trị sát khí thành 10 (Data/SatKhi.cs). Server không bày ở Ngự Các, VNG 2009 nói sát khí mua được ở Ngự Các [Đ]
             SatKhi.DAU_HON,
-            // Bát Quái (Data/BatQuai.cs, docs/thiet-ke/bat-quai.md): Linh Thạch bao cấp 7 (ib.txt dòng 50), phôi Thiên Địa Huyền Hoàng linh khí 120 (khôi,
-            // giáp, trang theo giới tính, 12 vũ khí); mua phôi xong vào hành trang
-            BatQuai.BAO7,
+            // Bát Quái (Data/BatQuai.cs, docs/thiet-ke/bat-quai.md): Linh Thạch bao cấp 7 (ib.txt dòng 50), tám Vòng Thái Hư, Thần Mộc, Tử Kim Bát Quái
+            // để kích hoạt, phôi Thiên Địa Huyền Hoàng linh khí 120 (khôi, giáp, trang theo giới tính, 12 vũ khí); mua phôi xong vào hành trang
+            BatQuai.BAO7, BatQuai.VONG[0], BatQuai.VONG[1], BatQuai.VONG[2], BatQuai.VONG[3], BatQuai.VONG[4], BatQuai.VONG[5], BatQuai.VONG[6], BatQuai.VONG[7],
+            BatQuai.THAN_MOC, BatQuai.TU_KIM,
             BatQuai.PHOI[0].Id, BatQuai.PHOI[1].Id, BatQuai.PHOI[2].Id, BatQuai.PHOI[3].Id, BatQuai.PHOI[4].Id, BatQuai.PHOI[5].Id, BatQuai.PHOI[6].Id, BatQuai.PHOI[7].Id,
             BatQuai.PHOI[8].Id, BatQuai.PHOI[9].Id, BatQuai.PHOI[10].Id, BatQuai.PHOI[11].Id, BatQuai.PHOI[12].Id, BatQuai.PHOI[13].Id, BatQuai.PHOI[14].Id,
         };
@@ -205,8 +206,11 @@ namespace LacKiem.Data
             [ChanVoData.HON_THACH] = ChanVoData.HON_XU,
             // Đấu hồn 35 xu theo giá thương nhân Tài Nguyên Chiến (newres_saleman_npc.lua) [Đ]
             [SatKhi.DAU_HON] = SatKhi.DAU_HON_XU,
-            // Linh Thạch bao cấp 7 888 xu (ib.txt dòng 50). Server không bán phôi Thiên Địa Huyền Hoàng: 150 xu [Đ]
+            // Linh Thạch bao cấp 7 888 xu (ib.txt dòng 50). Server không bán Vòng Thái Hư, Thần Mộc, Tử Kim, phôi Thiên Địa Huyền Hoàng: 10, 20, 20, 150 xu [Đ]
             [BatQuai.BAO7] = BatQuai.BAO7_XU,
+            [BatQuai.VONG[0]] = BatQuai.VONG_XU, [BatQuai.VONG[1]] = BatQuai.VONG_XU, [BatQuai.VONG[2]] = BatQuai.VONG_XU, [BatQuai.VONG[3]] = BatQuai.VONG_XU,
+            [BatQuai.VONG[4]] = BatQuai.VONG_XU, [BatQuai.VONG[5]] = BatQuai.VONG_XU, [BatQuai.VONG[6]] = BatQuai.VONG_XU, [BatQuai.VONG[7]] = BatQuai.VONG_XU,
+            [BatQuai.THAN_MOC] = BatQuai.MOC_KIM_XU, [BatQuai.TU_KIM] = BatQuai.MOC_KIM_XU,
             [BatQuai.PHOI[0].Id] = BatQuai.PHOI_XU, [BatQuai.PHOI[1].Id] = BatQuai.PHOI_XU, [BatQuai.PHOI[2].Id] = BatQuai.PHOI_XU, [BatQuai.PHOI[3].Id] = BatQuai.PHOI_XU,
             [BatQuai.PHOI[4].Id] = BatQuai.PHOI_XU, [BatQuai.PHOI[5].Id] = BatQuai.PHOI_XU, [BatQuai.PHOI[6].Id] = BatQuai.PHOI_XU, [BatQuai.PHOI[7].Id] = BatQuai.PHOI_XU,
             [BatQuai.PHOI[8].Id] = BatQuai.PHOI_XU, [BatQuai.PHOI[9].Id] = BatQuai.PHOI_XU, [BatQuai.PHOI[10].Id] = BatQuai.PHOI_XU, [BatQuai.PHOI[11].Id] = BatQuai.PHOI_XU,

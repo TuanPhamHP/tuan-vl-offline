@@ -1411,6 +1411,8 @@ namespace LacKiem.Sim
                 Jx2Attrs.AddProcs(it.Affix, procs);
                 if (it.T != null) Jx2Attrs.AddProcs(Jx2Attrs.FixedLive(Jx2Items.Get(it.T)), procs);
             }
+            // Dòng quẻ kép loại kích hoạt khi đánh trúng của các cặp món Bát Quái đã kích hoạt (như Chars.CalcStats)
+            BqTwinProcs(procs);
             // Dòng thưởng bộ đang bật loại kích hoạt khi đánh trúng (bộ sư môn 3–5…): đếm ô của cùng bộ như Chars.CalcStats
             if (Jx2Attrs.SUITS.Count > 0)
             {

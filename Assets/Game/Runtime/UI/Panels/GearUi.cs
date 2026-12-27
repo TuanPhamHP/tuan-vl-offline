@@ -302,9 +302,10 @@ namespace LacKiem.Runtime.UI
         }
         /// <summary>
         /// Khối "Bát Quái" của thẻ trang bị linh khí (Data/BatQuai.cs): linh khí hiện có trên giới hạn; ba hào (Âm, Dương, cấp, linh khí; viên có
-        /// hiệu ứng game chưa có thì in lời gốc kèm "chưa có tác dụng", viên có tác dụng nằm ở dòng thuộc tính phía trên); quẻ, cấp quẻ
+        /// hiệu ứng game chưa có thì in lời gốc kèm "chưa có tác dụng", viên có tác dụng nằm ở dòng thuộc tính phía trên); quẻ, cấp quẻ, đã kích
+        /// hoạt chưa; khi đang mặc và đã kích hoạt thì mỗi dòng quẻ kép đang nhận từ món Bát Quái khác
         /// </summary>
-        static void BqBlock(Item it, VisualElement box)
+        static void BqBlock(Game g, Item it, VisualElement box)
         {
             box.Add(Sep());
             var head = Row(); head.style.marginBottom = 3;
@@ -325,8 +326,16 @@ namespace LacKiem.Runtime.UI
             int gua = BatQuai.Gua(it);
             if (gua >= 0)
             {
-                var q = Lbl($"Quẻ {BatQuai.GuaText(gua)} cấp {BatQuai.GuaLv(it)}, chưa kích hoạt", 13, Theme.TX2);
+                var q = Lbl($"Quẻ {BatQuai.GuaText(gua)} cấp {BatQuai.GuaLv(it)}, {(it.Kh == true ? "đã kích hoạt" : "chưa kích hoạt (Thần Du Chân Nhân)")}", 13, it.Kh == true ? Theme.AFF : Theme.TX2);
                 q.style.marginTop = 2; box.Add(q);
+            }
+            if (it.Kh != true || g == null) return;
+            foreach (var (id, lv, live) in g.BqTwinOf(it))
+            {
+                var r = Jx2Attrs.Get(Js.Num(id)); if (r == null) continue;
+                string t = lv < BatQuai.MinLv(r) ? $"Quẻ kép: {BatQuai.Text(r, BatQuai.MinLv(r), BatQuai.TWIN_ROLL)} (cần cấp {BatQuai.MinLv(r)}, đang cấp {lv})"
+                    : live.Length > 0 ? "Quẻ kép: " + string.Join(", ", Jx2Attrs.Lines(live)) : "Quẻ kép: " + BatQuai.Text(r, lv, BatQuai.TWIN_ROLL, true);
+                var l = Lbl(t, 12, live.Length > 0 ? Theme.AFF : Theme.TX4); l.style.whiteSpace = WhiteSpace.Normal; box.Add(l);
             }
         }
         /// <summary>Vàng của vòng lỗ trống (thẻ đồ, hội thoại Hoàn Nhan Hy Y)</summary>
@@ -539,8 +548,8 @@ namespace LacKiem.Runtime.UI
             // 6b. Đá quý (docs/thiet-ke/giao-dien/da-quy.md mục 3): tiêu đề và số viên, mỗi lỗ một dòng (đá kèm hiệu ứng theo ô màu loại đá, lỗ
             // trống, chưa đục); món đục được mà chưa đục lỗ nào chỉ có tiêu đề; thẻ thu gọn bỏ tên đá
             if (Gem.PartOf(it.Slot) >= 0 && (Gem.Holeable(it) || Gem.Holes(it) > 0)) GemBlock(it, box, compact);
-            // 6c. Bát Quái (docs/thiet-ke/bat-quai.md): trang bị linh khí có linh khí, ba hào, quẻ
-            if (BatQuai.Is(it)) BqBlock(it, box);
+            // 6c. Bát Quái (docs/thiet-ke/bat-quai.md): trang bị linh khí có linh khí, ba hào, quẻ, kích hoạt, dòng quẻ kép đang nhận
+            if (BatQuai.Is(it)) BqBlock(g, it, box);
 
             // 7. Thưởng bộ đồ (đợt 8): tên bộ, số ô đang mặc trên tổng; dòng đang bật sáng, dòng chưa bật mờ kèm số món cần mặc
             var suit = Jx2Attrs.SuitOf(jx);

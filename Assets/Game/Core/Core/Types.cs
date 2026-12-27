@@ -115,6 +115,8 @@ namespace LacKiem.Core
         public double? Lk;
         /// <summary>Hào Thạch đã khảm theo thứ tự khảm (hào 1 dưới cùng, tối đa 3); hiệu ứng có tác dụng của các viên nằm ở Affix; null là chưa khảm</summary>
         public List<HaoSlot> Hao;
+        /// <summary>Món Bát Quái đã kích hoạt ở Thần Du Chân Nhân (cờ 0x4000 của engine); null là chưa</summary>
+        public bool? Kh;
     }
 
     /// <summary>

@@ -1,4 +1,4 @@
-// Linh Thạch Bát Quái vòng 1 (Data/BatQuai.cs, Sim/Game.BatQuai.cs; docs/thiet-ke/bat-quai.md)
+// Linh Thạch Bát Quái vòng 1, 2 (Data/BatQuai.cs, Sim/Game.BatQuai.cs; docs/thiet-ke/bat-quai.md)
 using System.Collections.Generic;
 using System.Linq;
 using LacKiem.Bot;
@@ -66,6 +66,7 @@ namespace LacKiem.Tests
             Assert.AreEqual("Âm Hào Thạch cấp 3", ItemLooks.Goods(St(11, 0, 3, 8)).Name); Assert.AreEqual("jx2goods:400", ItemLooks.Goods(St(11, 0, 3, 8)).Art);
             Assert.IsNull(BatQuai.StoneOf(St(11, 2, 7, 27)), "Sinh lực không có ở vũ khí");
             Assert.AreEqual("jx2goods:406", ItemLooks.Goods(BatQuai.DINH).Art); Assert.AreEqual("jx2goods:432", ItemLooks.Goods("phoi_bq_7_15").Art);
+            for (int q = 0; q < 8; q++) Assert.AreEqual("Vòng Thái Hư Bát Quái - " + BatQuai.GUA_NAME[q], ItemLooks.Goods(BatQuai.VONG[q]).Name);
         }
 
         [Test]
@@ -153,18 +154,68 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void KichHoatDungGia()
+        {
+            Need();
+            // Bảng tBaguaNum, tWood: linh khí 120 Ly 9 Vòng + 5 Thần Mộc, Tốn 9 + 5 Tử Kim, Khôn, Đoài 10; 61–79 Chấn 2, Cấn 3, Càn 10; tới 60 Chấn 1, Càn miễn phí
+            Assert.AreEqual((9.0, BatQuai.THAN_MOC, 5.0), BatQuai.ActCost(120, BatQuai.LI)); Assert.AreEqual((9.0, BatQuai.TU_KIM, 5.0), BatQuai.ActCost(120, BatQuai.XUN));
+            Assert.AreEqual((10.0, (string)null, 0.0), BatQuai.ActCost(120, BatQuai.KUN)); Assert.AreEqual((2.0, (string)null, 0.0), BatQuai.ActCost(70, BatQuai.ZHEN));
+            Assert.AreEqual((3.0, (string)null, 0.0), BatQuai.ActCost(79, BatQuai.GEN)); Assert.AreEqual((10.0, (string)null, 0.0), BatQuai.ActCost(61, BatQuai.QIAN));
+            Assert.AreEqual((1.0, (string)null, 0.0), BatQuai.ActCost(60, BatQuai.XUN)); Assert.AreEqual((0.0, (string)null, 0.0), BatQuai.ActCost(60, BatQuai.QIAN));
+
+            var g = Hero(); var c = g.C;
+            var helm = Phoi(g, "phoi_bq_helm"); Kham(g, helm, (11, 7, 27), (39, 7, 32), (357, 7, 61));
+            StringAssert.Contains("Thần Du Chân Nhân", g.BqActWhy("helm"));
+            Stand(g, "jx200_tdcn"); if (c.Equip["helm"] != null) g.Unequip("helm");
+            StringAssert.Contains("không mặc", g.BqActWhy("helm"), "món trong hành trang không kích hoạt được");
+            g.Equip(helm);
+            c.Lvl = 69; StringAssert.Contains("Cấp 70", g.BqActWhy("helm")); c.Lvl = 90;
+            Give(g, BatQuai.VONG[BatQuai.LI], 9, true); Give(g, BatQuai.THAN_MOC, 4);
+            StringAssert.Contains("Thần Mộc", g.BqActWhy("helm"));
+            Give(g, BatQuai.THAN_MOC, 6);
+            Assert.IsTrue(g.BqAct("helm"), g.BqActWhy("helm"));
+            Assert.AreEqual(true, helm.Kh); Assert.AreEqual(0, Have(g, BatQuai.VONG[BatQuai.LI])); Assert.AreEqual(1, Have(g, BatQuai.THAN_MOC));
+            StringAssert.Contains("đã kích hoạt", g.BqActWhy("helm"));
+        }
+
+        [Test]
+        public void QueKepCongDong()
+        {
+            Need();
+            var g = Hero(); var c = g.C; Stand(g, "jx200_tdcn");
+            var helm = Phoi(g, "phoi_bq_helm"); Kham(g, helm, (11, 7, 27), (39, 7, 32), (357, 7, 61));
+            var armor = Phoi(g, "phoi_bq_armor"); Kham(g, armor, (11, 7, 19), (340, 7, 50), (341, 7, 51));
+            Assert.AreEqual(BatQuai.LI, BatQuai.Gua(armor)); Assert.AreEqual(7, BatQuai.GuaLv(armor));
+            g.Equip(helm); g.Equip(armor);
+            // Chưa kích hoạt: không góp quẻ kép [Đ]
+            Assert.AreEqual(0, g.BqTwinOf(helm).Count);
+            double hp0 = Chars.CalcStats(c).HpMax;
+            Give(g, BatQuai.VONG[BatQuai.LI], 18, true); Give(g, BatQuai.THAN_MOC, 10);
+            Assert.IsTrue(g.BqAct("helm")); Assert.AreEqual(0, g.BqTwinOf(helm).Count, "một món kích hoạt chưa thành cặp");
+            Assert.AreEqual(hp0, Chars.CalcStats(c).HpMax, 1e-6);
+            Assert.IsTrue(g.BqAct("armor"));
+            // Ly với Ly: mỗi món một dòng Tăng Sinh lực (twin_diagram mã 11) cấp ⌊(7 + 7) / 2⌋ = 7, lăn giữa khoảng 341–400
+            var tw = g.BqTwinOf(helm); Assert.AreEqual(1, tw.Count); Assert.AreEqual(11, tw[0].Id); Assert.AreEqual(7, tw[0].Lv);
+            double one = tw[0].Live.Single(a => a.K == "hp").V; Assert.AreEqual(Js.Round(341 + 59 * 0.5), one, 1e-9);
+            Assert.Greater(Chars.CalcStats(c).HpMax, hp0 + 1.5 * one, "hai dòng quẻ kép, mỗi món một dòng");
+            // Cởi một món thì mất cặp (tính lại, không lưu)
+            g.Unequip("armor"); Assert.AreEqual(0, g.BqTwinOf(helm).Count);
+            Assert.AreEqual(BatQuai.TwinLv(7, 4), 5);
+        }
+
+        [Test]
         public void SaveCuKhongLoi()
         {
             Need();
-            // Save cũ không có lk, hao: món thường, đọc ghi không đổi
+            // Save cũ không có lk, hao, kh: món thường, đọc ghi không đổi
             var g = Hero(); var c = g.C;
             var raw = SaveFile.Serialize(c); var back = SaveFile.Parse(raw, 0);
-            Assert.IsNotNull(back); Assert.IsTrue(back.Bag.All(it => it.Lk == null && it.Hao == null));
+            Assert.IsNotNull(back); Assert.IsTrue(back.Bag.All(it => it.Lk == null && it.Hao == null && it.Kh == null));
             StringAssert.DoesNotContain("\"hao\"", raw);
-            // Món Bát Quái lưu đủ hào; nạp lại vẫn ra cùng quẻ
-            var helm = Phoi(g, "phoi_bq_helm"); Kham(g, helm, (11, 7, 27), (39, 7, 32), (357, 7, 61));
+            // Món Bát Quái lưu đủ hào, cờ kích hoạt; nạp lại vẫn ra cùng quẻ
+            var helm = Phoi(g, "phoi_bq_helm"); Kham(g, helm, (11, 7, 27), (39, 7, 32), (357, 7, 61)); helm.Kh = true;
             var b2 = SaveFile.Parse(SaveFile.Serialize(c), 0); var h2 = b2.Bag.Single(it => it.Id == helm.Id);
-            Assert.AreEqual(120, h2.Lk); Assert.AreEqual(3, h2.Hao.Count); Assert.AreEqual(BatQuai.LI, BatQuai.Gua(h2));
+            Assert.AreEqual(120, h2.Lk); Assert.AreEqual(3, h2.Hao.Count); Assert.AreEqual(true, h2.Kh); Assert.AreEqual(BatQuai.LI, BatQuai.Gua(h2));
             Assert.AreEqual(helm.Hao[0].R, h2.Hao[0].R, 1e-12); Assert.AreEqual(helm.Affix.Count, h2.Affix.Count);
             Assert.AreEqual(SaveFile.Serialize(b2), SaveFile.Serialize(SaveFile.Parse(SaveFile.Serialize(b2), 0)));
         }

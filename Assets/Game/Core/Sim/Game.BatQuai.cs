@@ -1,6 +1,7 @@
-// Linh Thạch Bát Quái vòng 1 (Data/BatQuai.cs, docs/thiet-ke/bat-quai.md): Tụ Linh Đỉnh (lấy Hào Thạch ngẫu nhiên, đổi chỉ định, nâng lượt;
+// Linh Thạch Bát Quái vòng 1, 2 (Data/BatQuai.cs, docs/thiet-ke/bat-quai.md): Tụ Linh Đỉnh (lấy Hào Thạch ngẫu nhiên, đổi chỉ định, nâng lượt;
 // Công Dã tặng đỉnh), nguồn lượt (Linh Thạch Nguyên Thạch, Linh Thạch bao cấp 7), khảm Hào Thạch vào trang bị linh khí ở mọi nơi như chuột phải
-// của JX2. Hiệu ứng viên lưu ở Item.Affix, hào ở Item.Hao (không tăng SAVE_V). RNG riêng. Auto không gọi các lệnh này.
+// của JX2, kích hoạt món Bát Quái đang mặc ở Thần Du Chân Nhân từ cấp 70. Hiệu ứng viên lưu ở Item.Affix, hào ở Item.Hao, cờ kích hoạt ở
+// Item.Kh (không tăng SAVE_V). RNG riêng. Auto không gọi các lệnh này.
 using System;
 using System.Collections.Generic;
 using LacKiem.Core;
@@ -131,7 +132,7 @@ namespace LacKiem.Sim
         {
             if (id == BatQuai.BAO7) return BqSourceWhy(id);
             if (id == BatQuai.DINH) return "Lấy Hào Thạch, đổi, nâng lượt ở thẻ Tụ Linh Đỉnh trong Túi đồ.";
-            return "Chưa dùng được.";
+            return "Mang tới Thần Du Chân Nhân (Biện Kinh, Thành Đô, Tuyền Châu) để kích hoạt trang bị Bát Quái.";
         }
 
         /* ---------- Phôi Thiên Địa Huyền Hoàng ---------- */
@@ -143,7 +144,7 @@ namespace LacKiem.Sim
         {
             var t = Jx2Items.Get(BatQuai.PhoiTpl(goodsId, C.Gender)); if (t == null) return null;
             var it = Items.FromTpl(t, C.NextId++, C.Sect);
-            it.Affix = new List<Affix>(); it.Lk = BatQuai.LK_PHOI; it.Hao = null;
+            it.Affix = new List<Affix>(); it.Lk = BatQuai.LK_PHOI; it.Hao = null; it.Kh = null;
             if (locked) it.Bind = true;
             return it;
         }
@@ -185,6 +186,66 @@ namespace LacKiem.Sim
             if (gua >= 0) text += $" {Items.ItemName(it)} thành trang bị Bát Quái quẻ {BatQuai.GUA_NAME[gua]} cấp {BatQuai.GuaLv(it)}, chưa kích hoạt.";
             else if (BatQuai.HaoN(it) >= BatQuai.HAO) text += $" Tổng linh khí {Js.Num(BatQuai.LkSum(it))}/{Js.Num(it.Lk.Value)} chưa đầy nên không thành trang bị Bát Quái.";
             BqLog(text); BqChanged(it); return true;
+        }
+
+        /* ---------- Quẻ kép ---------- */
+        /// <summary>Quẻ, cấp quẻ của các món Bát Quái đã kích hoạt, còn hiệu lực đang mặc (theo thứ tự ô đầu, áo, vũ khí, quần)</summary>
+        public List<(Item It, int Gua, int Lv)> BqWorn()
+        {
+            var r = new List<(Item, int, int)>();
+            foreach (var slot in BatQuai.PART_SLOT)
+            {
+                var it = C.Equip[slot]; if (!BatQuai.Active(it) || !Chars.IsActive(C, it)) continue;
+                r.Add((it, BatQuai.Gua(it), BatQuai.GuaLv(it)));
+            }
+            return r;
+        }
+        /// <summary>Dòng quẻ kép món it đang nhận (thẻ đồ): mỗi món Bát Quái kích hoạt khác đang mặc một dòng (mã dòng, cấp, hiệu ứng có tác dụng)</summary>
+        public List<(int Id, int Lv, Affix[] Live)> BqTwinOf(Item it)
+        {
+            var r = new List<(int, int, Affix[])>(); var w = BqWorn(); int me = w.FindIndex(x => x.It == it); if (me < 0) return r;
+            for (int j = 0; j < w.Count; j++)
+                if (j != me) { int lv = BatQuai.TwinLv(w[me].Lv, w[j].Lv); r.Add((BatQuai.TwinId(w[me].Gua, w[j].Gua), lv, BatQuai.TwinLive(w[me].Gua, w[j].Gua, lv))); }
+            return r;
+        }
+        /// <summary>Dòng quẻ kép loại kích hoạt khi đánh trúng (BuildProcs gọi)</summary>
+        void BqTwinProcs(List<ProcLine> list)
+        {
+            bool any = false; foreach (var kv in C.Equip) if (kv.Value?.Kh == true) { any = true; break; }
+            if (!any) return;
+            var w = BqWorn();
+            for (int i = 0; i < w.Count; i++) for (int j = 0; j < w.Count; j++) if (i != j) Jx2Attrs.AddProcs(BatQuai.TwinLive(w[i].Gua, w[j].Gua, BatQuai.TwinLv(w[i].Lv, w[j].Lv)), list);
+        }
+
+        /* ---------- Kích hoạt ở Thần Du Chân Nhân (vòng 2) ---------- */
+        /// <summary>
+        /// Vì sao chưa kích hoạt được món Bát Quái đang mặc ở ô slot (helm, armor, pants, weapon); null là được (空空和尚.lua choose_lingqi): đứng
+        /// gần Thần Du Chân Nhân, từ cấp 70, món đang mặc (NPC không xem hành trang), là món Bát Quái chưa kích hoạt, đủ vật tiêu theo linh khí và quẻ
+        /// </summary>
+        public string BqActWhy(string slot)
+        {
+            if (!Near(BatQuai.ROLE_TD)) return "Phải đứng gần Thần Du Chân Nhân ở Biện Kinh, Thành Đô hay Tuyền Châu.";
+            if (!KimXa.LvlOk(BatQuai.ACT_LVL, C.Lvl, C.Rebirth)) return $"Cấp {Js.Grp(BatQuai.ACT_LVL)} trở lên mới kích hoạt được lực bát quái của trang bị.";
+            if (BatQuai.PartOf(slot) < 0) return "Chỉ kích hoạt được đầu, y phục, hạ y, vũ khí.";
+            var it = C.Equip[slot]; if (it == null) return "Ngươi không mặc nó trên người!";
+            int g = BatQuai.Gua(it);
+            if (!BatQuai.Is(it)) return "Trang bị ngươi đang mặc không phải trang bị bát quái.";
+            if (it.Kh == true) return "Trang bị trên người ngươi đã kích hoạt rồi.";
+            if (g < 0) return "Trang bị ngươi đang mặc không phải trang bị bát quái chưa kích hoạt.";
+            var (n, extra, en) = BatQuai.ActCost(it.Lk.Value, g);
+            if (GoodsAll(BatQuai.VONG[g]) < n) return $"Cần {Js.Grp(n)} {ItemLooks.Goods(BatQuai.VONG[g]).Name}, đang có {Js.Grp(GoodsAll(BatQuai.VONG[g]))}.";
+            if (extra != null && GoodsAll(extra) < en) return $"Có đủ {ItemLooks.Goods(extra).Name} rồi đến gặp ta: cần {Js.Grp(en)}, đang có {Js.Grp(GoodsAll(extra))}.";
+            return null;
+        }
+        /// <summary>Kích hoạt (item_jihuo, jihuo_zhengua, mianfei_jihuo_weizhi): trừ Vòng Thái Hư đúng quẻ và món phụ (khóa trước), đặt cờ kích hoạt</summary>
+        public bool BqAct(string slot)
+        {
+            var why = BqActWhy(slot); if (why != null) { Log(why, "bad"); return false; }
+            var it = C.Equip[slot]; int g = BatQuai.Gua(it); var (n, extra, en) = BatQuai.ActCost(it.Lk.Value, g);
+            if (n > 0) TakeGoods(BatQuai.VONG[g], n);
+            if (extra != null && en > 0) TakeGoods(extra, en);
+            it.Kh = true;
+            BqLog($"Chúc mừng bạn đã kích hoạt {BatQuai.PART_NAME[BatQuai.PartOf(slot)]} trang bị thuộc tính bát quái (quẻ {BatQuai.GUA_NAME[g]})."); BqChanged(it); return true;
         }
     }
 }

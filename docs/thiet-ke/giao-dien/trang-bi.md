@@ -150,9 +150,9 @@ Chưa chốt, mài vũ khí bằng Ma Đao Thạch (27/12/2026, `docs/thiet-ke/m
 
 Chưa chốt, Bát Quái (27/12/2026, `docs/thiet-ke/bat-quai.md`). Câu và bố cục agent code tự đặt, chờ agent thiết kế:
 
-1. Khối "Bát Quái" trên thẻ đồ linh khí: tiêu đề "Bát Quái", "Linh khí x/120"; mỗi hào "Hào k: Dương, cấp n, linh khí x" hay "Hào k: còn trống", viên chưa có tác dụng nối lời gốc kèm "(chưa có tác dụng)"; "Quẻ ☲ Ly cấp n, chưa kích hoạt".
+1. Khối "Bát Quái" trên thẻ đồ linh khí: tiêu đề "Bát Quái", "Linh khí x/120"; mỗi hào "Hào k: Dương, cấp n, linh khí x" hay "Hào k: còn trống", viên chưa có tác dụng nối lời gốc kèm "(chưa có tác dụng)"; "Quẻ ☲ Ly cấp n, đã kích hoạt" hay "…, chưa kích hoạt (Thần Du Chân Nhân)"; "Quẻ kép: <dòng>" và "(cần cấp m, đang cấp n)".
 2. Thẻ Hào Thạch ở Túi đồ: tên "Âm/Dương Hào Thạch cấp n", loại "Hào Thạch", dòng công dụng "<thuộc tính lo-hi>. Vị trí: Mão. Cấp n, linh khí x (Dương). Khảm vào trang bị linh khí ở thẻ món này."; mỗi món khảm được ghi "Linh khí x/120; hào đã khảm: Dương 41, Âm 40.", "Quẻ còn có thể thành: ☲ Ly, ☴ Tốn.", nút "Khảm", câu "Chưa có trang bị linh khí ở vị trí … (phôi Thiên Địa Huyền Hoàng bán ở Ngự Các).".
 3. Thẻ Tụ Linh Đỉnh: hàng "Cấp n: x lượt" với nút "Lấy 1", "Lấy hết", "Nâng (3 ra 1 cấp n+1)"; câu "Đổi chỉ định: bỏ nhiều lượt cùng cấp để lấy Hào Thạch chọn thuộc tính và vị trí.", nút cấp, vị trí, mỗi thuộc tính "<thuộc tính lo-hi> · k lượt".
-4. Dòng công dụng ở thẻ món (`BatQuai.UseLine`, `LatVat.UseLine`): Tụ Linh Đỉnh, Linh Thạch bao cấp 7, phôi Thiên Địa Huyền Hoàng, Linh Thạch Nguyên Thạch ("Dùng: cộng 1 lượt Hào Thạch cấp k vào Tụ Linh Đỉnh…").
-5. Lời dẫn đã sửa từ server: viên Dương "chí dương", Tụ Linh Đỉnh "(dùng để lấy Hào Thạch ngẫu nhiên)"; lời dẫn phôi lấy từ mẫu, thêm dấu chấm cuối câu.
+4. Dòng công dụng ở thẻ món (`BatQuai.UseLine`, `LatVat.UseLine`): Tụ Linh Đỉnh, Linh Thạch bao cấp 7, Vòng Thái Hư, Thần Mộc, Tử Kim, phôi Thiên Địa Huyền Hoàng, Linh Thạch Nguyên Thạch ("Dùng: cộng 1 lượt Hào Thạch cấp k vào Tụ Linh Đỉnh…").
+5. Lời dẫn đã sửa từ server: viên Dương "chí dương", Tụ Linh Đỉnh "(dùng để lấy Hào Thạch ngẫu nhiên)", Thần Mộc, Tử Kim "Thần Du Chân Nhân"; lời dẫn phôi lấy từ mẫu, thêm dấu chấm cuối câu.
 6. Món Bát Quái không có tên riêng hài hước, lời dẫn vui (giữ tên server theo quyết định của chủ dự án); icon là tranh client.

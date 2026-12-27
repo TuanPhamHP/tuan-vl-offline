@@ -1,8 +1,9 @@
-// Linh Thạch Bát Quái (灵石·八卦) của JX2, vòng 1 (docs/thiet-ke/bat-quai.md; tra cứu research/linh-thach-bat-quai của jx2-combat-formula).
+// Linh Thạch Bát Quái (灵石·八卦) của JX2, vòng 1 và 2 (docs/thiet-ke/bat-quai.md; tra cứu research/linh-thach-bat-quai của jx2-combat-formula).
 // Chủ dự án chốt 27/12/2026: viên đá khảm (Linh Thạch 2/18 của JX2) gọi là Hào Thạch vì "linh thạch" là tiền của game; món khác giữ tên server.
 // Trang bị linh khí chỉ có phôi Thiên Địa Huyền Hoàng linh khí 120 bán ở Ngự Các (equip_shop.lua g_tBaguaItem). Khảm đủ ba viên, tổng linh khí
-// bằng giới hạn thì thành món Bát Quái; thứ tự Âm (linh khí chẵn), Dương (lẻ) của ba hào ra quẻ. Bảng 137 dòng, cấp tối thiểu, 64 quẻ kép (vòng 2) ở
-// BatQuaiData.cs (Tools/Jx2Gen/gen_batquai.py); luật chạy ở Sim/Game.BatQuai.cs.
+// bằng giới hạn thì thành món Bát Quái; thứ tự Âm (linh khí chẵn), Dương (lẻ) của ba hào ra quẻ; Thần Du Chân Nhân kích hoạt; mỗi cặp món Bát
+// Quái đã kích hoạt đang mặc cho thêm một dòng quẻ kép. Bảng 137 dòng, cấp tối thiểu, 64 quẻ kép ở BatQuaiData.cs (Tools/Jx2Gen/gen_batquai.py);
+// luật chạy ở Sim/Game.BatQuai.cs, dòng quẻ kép cộng ở Chars.CalcStats.
 using System;
 using System.Collections.Generic;
 using LacKiem.Core;
@@ -21,13 +22,13 @@ namespace LacKiem.Data
 
     public static partial class BatQuai
     {
-        /// <summary>Vai NPC: Công Dã (Tương Dương, Dương Châu, Đại Lý; gongyeshijia.lua) tặng Tụ Linh Đỉnh</summary>
-        public const string ROLE_CD = "congda";
+        /// <summary>Vai NPC: Thần Du Chân Nhân (Biện Kinh, Thành Đô, Tuyền Châu; 空空和尚.lua) kích hoạt; Công Dã (Tương Dương, Dương Châu, Đại Lý; gongyeshijia.lua) tặng Tụ Linh Đỉnh</summary>
+        public const string ROLE_TD = "thandu", ROLE_CD = "congda";
         /// <summary>NPC của hệ (thêm sau, không nhận thư sư môn để chuỗi ngẫu nhiên của sim giữ như trước)</summary>
-        public static bool IsNpc(NpcDef n) => n != null && n.Role == ROLE_CD;
-        /// <summary>Số hào của món Bát Quái; linh khí của phôi Thiên Địa Huyền Hoàng (equip_shop.lua: nEquipLingqi = 120)</summary>
+        public static bool IsNpc(NpcDef n) => n != null && (n.Role == ROLE_TD || n.Role == ROLE_CD);
+        /// <summary>Số hào của món Bát Quái; linh khí của phôi Thiên Địa Huyền Hoàng (equip_shop.lua: nEquipLingqi = 120); cấp mở mục kích hoạt ở Thần Du Chân Nhân</summary>
         public const int HAO = 3;
-        public const double LK_PHOI = 120;
+        public const double LK_PHOI = 120, ACT_LVL = 70;
         /// <summary>Tên bốn ô theo lời NPC server (Mão, Y phục, Vũ khí, Hạ y); ô của lingshiattr: 0 đầu, 1 áo, 2 vũ khí, 3 quần</summary>
         public static readonly string[] PART_NAME = { "Mão", "Y phục", "Vũ khí", "Hạ y" };
         public static readonly string[] PART_SLOT = { "helm", "armor", "weapon", "pants" };
@@ -65,6 +66,23 @@ namespace LacKiem.Data
             double s = 0; for (int k = 0; k < HAO; k++) s += it.Hao[k].L;
             return (int)Math.Floor(s / HAO);
         }
+        /// <summary>Món Bát Quái đã kích hoạt (góp quẻ kép)</summary>
+        public static bool Active(Item it) => it?.Kh == true && Gua(it) >= 0;
+
+        /* ---------- Kích hoạt (tBaguaNum, tWood của 空空和尚.lua) ---------- */
+        /// <summary>
+        /// Vật tiêu khi kích hoạt món linh khí lk quẻ g: số Vòng Thái Hư đúng quẻ, món phụ (Thần Mộc, Tử Kim Bát Quái) và số món phụ. Linh khí tới
+        /// 60: Chấn, Tốn 1 Vòng, quẻ khác miễn phí; 61–79: Khảm, Khôn, Càn, Đoài 10, Chấn, Tốn 2, Cấn, Ly 3; 80–120: Khảm, Khôn, Càn, Đoài 10, Chấn,
+        /// Tốn 9 kèm 5 Tử Kim, Cấn, Ly 9 kèm 5 Thần Mộc
+        /// </summary>
+        public static (double Vong, string Extra, double ExtraN) ActCost(double lk, int g)
+        {
+            bool cz = g == ZHEN || g == XUN, gl = g == GEN || g == LI;
+            if (lk <= 60) return (cz ? 1 : 0, null, 0);
+            if (lk < 80) return (cz ? 2 : gl ? 3 : 10, null, 0);
+            return (cz || gl ? 9 : 10, cz ? TU_KIM : gl ? THAN_MOC : null, cz || gl ? 5 : 0);
+        }
+
         /* ---------- Bảng dòng ---------- */
         static Dictionary<int, List<HtRow>> byId; static List<int> ids;
         static void Index()
@@ -106,7 +124,7 @@ namespace LacKiem.Data
             ["state_attack_buff_time"] = "atkBuffT", ["state_defence_buff_time"] = "defBuffT", ["state_spatter"] = "spatter",
         };
         /// <summary>
-        /// Hiệu ứng có tác dụng của dòng r cấp n lăn roll, theo khóa chỉ số của game (lưu vào Item.Affix khi khảm): trị số
+        /// Hiệu ứng có tác dụng của dòng r cấp n lăn roll, theo khóa chỉ số của game (lưu vào Item.Affix khi khảm; quẻ kép tính mỗi lần): trị số
         /// JX2 (Raw) nhân hệ số của loại hiệu ứng (Jx2Attrs.MAGIC), khóa phần trăm chia thêm 100, như Kim Xà, châu, Đá quý. Dòng kích hoạt khi
         /// đánh trúng đi qua Jx2Attrs.Line ở cấp tương đối n − m + 1 trên món cấp 70 (cách quy của dòng đồ thường) [Đ]. Hiệu ứng game chưa có thì
         /// bỏ (thẻ đồ in theo lời gốc kèm "chưa có tác dụng")
@@ -157,8 +175,32 @@ namespace LacKiem.Data
         /// <summary>Dòng r có ít nhất một hiệu ứng game đã có</summary>
         public static bool Alive(AttrRow r, int n) => Live(r, n, 0.5).Count > 0;
 
-        /// <summary>Bỏ bộ đệm dựng từ bảng thuộc tính (viên, thẻ món; Jx2Attrs nạp lại bảng thì gọi)</summary>
-        public static void Reset() { stones.Clear(); dyn.Clear(); }
+        /* ---------- Quẻ kép (twin_diagram) ---------- */
+        /// <summary>Lần lăn của dòng quẻ kép: engine gieo lại mỗi lần tính đồ, game lấy giữa khoảng để chỉ số không nhảy khi đổi đồ [Đ]</summary>
+        public const double TWIN_ROLL = 0.5;
+        static readonly Affix[][] twinLive = new Affix[8 * 8 * 8][];
+        static readonly Affix[] NONE = new Affix[0];
+        /// <summary>Mã dòng quẻ kép cho món quẻ g khi mặc cùng món quẻ h (engine 0x7c094e: ngoại là quẻ món nhận)</summary>
+        public static int TwinId(int g, int h) => g < 0 || h < 0 || g > 7 || h > 7 ? 0 : TWIN[g, h];
+        /// <summary>
+        /// Hiệu ứng có tác dụng của dòng quẻ kép (món quẻ g nhận, món kia quẻ h, cấp lv 1..7): dựng một lần mỗi bộ ba, CalcStats đọc không cấp
+        /// phát. Cấp dưới cấp tối thiểu của dòng (Hút huyết miễn dịch chỉ có ở cấp 7…) thì không có dòng [Đ]
+        /// </summary>
+        public static Affix[] TwinLive(int g, int h, int lv)
+        {
+            if (g < 0 || h < 0 || g > 7 || h > 7 || lv < 1) return NONE;
+            lv = Math.Min(7, lv); int k = (g * 8 + h) * 8 + lv;
+            if (twinLive[k] == null)
+            {
+                var r = Jx2Attrs.Get(Js.Num(TWIN[g, h]));
+                twinLive[k] = r == null || lv < MinLv(r) ? NONE : Live(r, lv, TWIN_ROLL).ToArray();
+            }
+            return twinLive[k];
+        }
+        /// <summary>Bỏ bộ đệm dựng từ bảng thuộc tính (dòng quẻ kép, viên, thẻ món; Jx2Attrs nạp lại bảng thì gọi)</summary>
+        public static void Reset() { for (int i = 0; i < twinLive.Length; i++) twinLive[i] = null; stones.Clear(); dyn.Clear(); }
+        /// <summary>Cấp dòng quẻ kép của cặp: trung bình cấp quẻ hai món, làm tròn xuống (engine 0x76ac90)</summary>
+        public static int TwinLv(int lvA, int lvB) => (lvA + lvB) / 2;
 
         /* ---------- Hào Thạch trong hành trang ---------- */
         /// <summary>Tiền tố khóa c.Mats của Hào Thạch: ht_&lt;mã dòng&gt;_&lt;ô&gt;_&lt;cấp&gt;_&lt;linh khí&gt;; viên xếp chồng, trị số gieo lúc khảm [Đ]</summary>
@@ -228,8 +270,14 @@ namespace LacKiem.Data
         /// <summary>Linh Thạch bao cấp 7 (2/1/30305, Ngự Các ib.txt dòng 50, 888 Xu): dùng thì cộng 1 lượt cấp 7 vào Tụ Linh Đỉnh</summary>
         public const string BAO7 = "lt_bao_7";
         public const double BAO7_XU = 888;
-        /// <summary>Giá Ngự Các: server không bán phôi Thiên Địa Huyền Hoàng nên tự định (xu, 1 xu = 2 linh thạch) [Đ]</summary>
-        public const double PHOI_XU = 150;
+        /// <summary>Vòng Thái Hư Bát Quái theo quẻ (2/1/469–476: Càn 469, Khôn 470, Khảm 471, Đoài 472, Ly 473, Chấn 474, Cấn 475, Tốn 476)</summary>
+        public static readonly string[] VONG = { "thai_hu_kan", "thai_hu_kun", "thai_hu_zhen", "thai_hu_xun", "thai_hu_qian", "thai_hu_dui", "thai_hu_gen", "thai_hu_li" };
+        public static readonly int[] VONG_P = { 471, 470, 474, 476, 469, 472, 475, 473 };
+        /// <summary>Thần Mộc Bát Quái 2/95/550 (Cấn, Ly linh khí 80+), Tử Kim Bát Quái 2/95/551 (Chấn, Tốn linh khí 80+)</summary>
+        public const string THAN_MOC = "than_moc_bat_quai", TU_KIM = "tu_kim_bat_quai";
+        /// <summary>Giá Ngự Các: server không bán Vòng Thái Hư, Thần Mộc, Tử Kim, phôi Thiên Địa Huyền Hoàng nên tự định (xu, 1 xu = 2 linh thạch) [Đ]</summary>
+        public const double VONG_XU = 10, MOC_KIM_XU = 20, PHOI_XU = 150;
+        public static int VongOf(string id) => id == null ? -1 : Array.IndexOf(VONG, id);
 
         /// <summary>
         /// Phôi Thiên Địa Huyền Hoàng linh khí 120 (equip_shop.lua g_tBaguaItem; mẫu mũ, giáp, quần 85 cho nam, 87 cho nữ, game không có mẫu 86, 88):
@@ -253,12 +301,12 @@ namespace LacKiem.Data
         /// <summary>Mẫu của phôi theo giới tính nhân vật ("nu" lấy mẫu nữ khi có)</summary>
         public static string PhoiTpl(string id, string gender) { int i = PhoiOf(id); return i < 0 ? null : gender == "nu" && PHOI[i].Female != null ? PHOI[i].Female : PHOI[i].Male; }
 
-        /// <summary>Ô atlas jx2goods đầu tiên của khối (gen_goods.py BQ_FIRST_CELL, ô cố định 400 tới 432): Hào Thạch Âm 3 tranh, Dương 3 tranh, Tụ Linh Đỉnh, 8 Vòng Thái Hư, Thần Mộc, Tử Kim (vòng 2), Linh Thạch bao, 15 phôi</summary>
+        /// <summary>Ô atlas jx2goods đầu tiên của khối (gen_goods.py BQ_FIRST_CELL, ô cố định 400 tới 432): Hào Thạch Âm 3 tranh, Dương 3 tranh, Tụ Linh Đỉnh, 8 Vòng Thái Hư, Thần Mộc, Tử Kim, Linh Thạch bao, 15 phôi</summary>
         public const int CELL = 400;
         static int StoneCell(bool yang, int lv) => CELL + (yang ? 3 : 0) + (lv <= 3 ? 0 : lv <= 6 ? 1 : 2);
         static int Q(int lv) => lv <= 2 ? 1 : lv <= 4 ? 2 : lv <= 6 ? 3 : 4;
 
-        /// <summary>Món hàng cố định: Tụ Linh Đỉnh, Linh Thạch bao cấp 7 (tên, lời dẫn server; ghép vào ItemLooks.GOODS_LOOKS)</summary>
+        /// <summary>Món hàng cố định: Tụ Linh Đỉnh, tám Vòng Thái Hư, Thần Mộc, Tử Kim, Linh Thạch bao cấp 7 (tên, lời dẫn server; ghép vào ItemLooks.GOODS_LOOKS)</summary>
         public static readonly Dictionary<string, GoodsLook> LOOKS = BuildLooks();
         static Dictionary<string, GoodsLook> BuildLooks()
         {
@@ -266,9 +314,14 @@ namespace LacKiem.Data
             {
                 // quest.txt dòng 1402; câu trong ngoặc của server nói "Linh thạch", game gọi viên đá là Hào Thạch
                 [DINH] = new GoodsLook { Name = "Tụ Linh Đỉnh", Kind = "Thần bí", Desc = "Bảo đỉnh trong truyền thuyết được tiên nhân thượng cổ sử dụng, có thể dung nạp linh khí trên thế gian (dùng để lấy Hào Thạch ngẫu nhiên).", Art = "jx2goods:" + (CELL + 6), Quality = 3 },
+                // other.txt dòng 1472, 1473 (sửa "đất,có" và "Thần Du Trân Nhân")
+                [THAN_MOC] = new GoodsLook { Name = "Thần Mộc Bát Quái", Kind = "Thần bí", Desc = "Thần Mộc Bát Quái Bàn bao hàm linh khí trời đất, có thể đến gặp Thần Du Chân Nhân kích hoạt Quái Vị chỉ định của trang bị Bát Quái.", Art = "jx2goods:" + (CELL + 15), Quality = 3 },
+                [TU_KIM] = new GoodsLook { Name = "Tử Kim Bát Quái", Kind = "Thần bí", Desc = "Tử Kim Bát Quái Bàn bao hàm linh khí trời đất, có thể đến gặp Thần Du Chân Nhân kích hoạt Quái Vị chỉ định của trang bị Bát Quái.", Art = "jx2goods:" + (CELL + 16), Quality = 3 },
                 // other.txt dòng 1665
                 [BAO7] = new GoodsLook { Name = "Linh Thạch bao cấp 7", Kind = "Thần bí", Desc = "Hành trang chứa 1 mảnh Linh Thạch cấp 7 (chuột phải sử dụng, mở ra nhận được 1 Linh Thạch cấp 7 thêm vào Tụ Linh Đỉnh).", Art = "jx2goods:" + (CELL + 17), Quality = 4 },
             };
+            for (int g = 0; g < 8; g++)
+                d[VONG[g]] = new GoodsLook { Name = "Vòng Thái Hư Bát Quái - " + GUA_NAME[g], Kind = "Thần bí", Desc = "Pháp bảo của Cửu Thiên Huyền Nữ dùng trừ yêu diệt ma, chính giữa có chữ " + GUA_NAME[g] + ".", Art = "jx2goods:" + (CELL + 7 + g), Quality = 2 };
             return d;
         }
         public static bool IsGoods(string id) => id != null && LOOKS.ContainsKey(id);
@@ -292,6 +345,10 @@ namespace LacKiem.Data
         {
             if (id == DINH) return "Dùng ở Túi đồ: xem lượt Hào Thạch theo cấp, lấy viên ngẫu nhiên, đổi viên chọn thuộc tính (cấp 1 tới 5), nâng lượt cấp thấp lên cấp trên. Công Dã (Tương Dương, Dương Châu, Đại Lý) tặng một cái.";
             if (id == BAO7) return "Dùng: cộng 1 lượt Hào Thạch cấp 7 vào Tụ Linh Đỉnh.";
+            int v = VongOf(id);
+            if (v >= 0) return $"Kích hoạt trang bị Bát Quái quẻ {GUA_NAME[v]} ở Thần Du Chân Nhân (Biện Kinh, Thành Đô, Tuyền Châu), từ cấp {Js.Grp(ACT_LVL)}.";
+            if (id == THAN_MOC) return "Kích hoạt trang bị Bát Quái quẻ Cấn, Ly có linh khí từ 80 ở Thần Du Chân Nhân: mỗi món 5 cái kèm 9 Vòng Thái Hư.";
+            if (id == TU_KIM) return "Kích hoạt trang bị Bát Quái quẻ Chấn, Tốn có linh khí từ 80 ở Thần Du Chân Nhân: mỗi món 5 cái kèm 9 Vòng Thái Hư.";
             if (IsPhoi(id)) return $"Trang bị linh khí {Js.Grp(LK_PHOI)}, ba lỗ trống. Khảm đủ ba Hào Thạch đúng vị trí, tổng linh khí bằng {Js.Grp(LK_PHOI)} thì thành trang bị Bát Quái. Mua xong vào hành trang; khôi, giáp, trang theo giới tính nhân vật.";
             var s = StoneOf(id);
             if (s != null) return $"{Text(s.Attr, s.Lv, null, !Alive(s.Attr, s.Lv))}. Vị trí: {PART_NAME[s.Part]}. Cấp {s.Lv}, linh khí {Js.Num(s.Lk)} ({(s.Yang ? "Dương" : "Âm")}). Khảm vào trang bị linh khí ở thẻ món này.";

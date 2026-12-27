@@ -459,6 +459,8 @@ namespace LacKiem.Sim
             double iAtk = 0, iDef = 0, iHp = 0, hpReg = 0, dotP = 0;
             // Chỉ số JX2 của đồ (docs/thiet-ke/chien-dau-jx2.md): khoảng sát thương vũ khí, điểm phòng của mão, áo, hạ y
             double wPMin = 0, wPMax = 0, wMMin = 0, wMMax = 0, ePdef = 0, eMdef = 0;
+            // Món Bát Quái đã kích hoạt đang mặc (quẻ, cấp quẻ) cho dòng quẻ kép ở dưới; mảng chỉ cấp khi có món như vậy
+            int nbq = 0; int[] bqG = null, bqL = null;
             foreach (var kv in equip)
             {
                 var it = kv.Value;
@@ -472,7 +474,18 @@ namespace LacKiem.Sim
                 if (it.Gem != null) { int part = Gem.PartOf(it.Slot); for (int gi = 0; gi < it.Gem.Count; gi++) if (it.Gem[gi] > Gem.HOLE_EMPTY) foreach (var f in Gem.Live(Gem.DefP(it.Gem[gi]), part)) AddAffix(c, a, p, f); }
                 // Dòng cố định của mẫu JX2 (không lưu trên món, đọc từ mẫu)
                 if (it.T != null) foreach (var f in Jx2Attrs.FixedLive(Jx2Items.Get(it.T))) AddAffix(c, a, p, f);
+                // Hào Thạch đã khảm nằm ở it.Affix (cộng ở trên); món Bát Quái đã kích hoạt góp quẻ kép (Data/BatQuai.cs)
+                if (it.Kh == true && nbq < 4)
+                {
+                    int bg = BatQuai.Gua(it);
+                    if (bg >= 0) { if (bqG == null) { bqG = new int[4]; bqL = new int[4]; } bqG[nbq] = bg; bqL[nbq] = BatQuai.GuaLv(it); nbq++; }
+                }
             }
+            // Quẻ kép (twin_diagram, engine 0x76ac90): mỗi cặp món Bát Quái đã kích hoạt cho món này một dòng tạm theo quẻ của nó và quẻ món kia,
+            // cấp trung bình cấp quẻ của cặp; tính lại mỗi lần, không lưu. Món chưa kích hoạt không góp (lời Thần Du Chân Nhân) [Đ]
+            for (int bi = 0; bi < nbq; bi++)
+                for (int bj = 0; bj < nbq; bj++)
+                    if (bi != bj) foreach (var f in BatQuai.TwinLive(bqG[bi], bqG[bj], BatQuai.TwinLv(bqL[bi], bqL[bj]))) AddAffix(c, a, p, f);
             // Thú cưỡi đang cưỡi (docs/thiet-ke/thu-cuoi.md mục 2.3): dòng gốc khác tốc chạy cộng như dòng đồ; tốc chạy của ngựa cộng ngoài trần ở dưới
             var ride = Mounts.RideOf(c);
             if (ride != null) foreach (var f in Mounts.LiveBase(ride)) AddAffix(c, a, p, f);
