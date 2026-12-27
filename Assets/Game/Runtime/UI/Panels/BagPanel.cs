@@ -198,24 +198,27 @@ namespace LacKiem.Runtime.UI
         }
 
         /// <summary>
-        /// Hàng chọn số dùng (chủ dự án 26/12/2026: "khi dùng nên cho chọn số dùng, và có nút tất cả"): bớt, thêm 10 hay 1, Tất cả, rồi nút
-        /// dùng gọi use(n). Có dưới hai món thì chỉ có nút dùng
+        /// Hàng chọn số dùng (chủ dự án 26/12/2026: "khi dùng nên cho chọn số dùng, và có nút tất cả"): hàng trên bớt, thêm 10 hay 1; hàng dưới
+        /// Tất cả cạnh nút dùng gọi use(n). Có dưới hai món thì chỉ có nút dùng. Chữ trên nút không xuống dòng và nút không co dưới cỡ chữ: cầm dọc
+        /// thẻ hẹp, sáu nút chung một hàng từng bị ép tới mức chữ dựng dọc từng ký tự (27/12/2026)
         /// </summary>
         VisualElement UseRow(double have, string label, System.Action<int> use)
         {
             int max = (int)System.Math.Max(1, System.Math.Floor(have)); useN = System.Math.Max(1, System.Math.Min(useN, max));
             var box = new VisualElement();
-            if (max >= 2)
-            {
-                var row = new VisualElement(); row.style.flexDirection = FlexDirection.Row; row.style.alignItems = Align.Center; row.style.marginBottom = 4;
-                Button Step(string t, int d) { var b = Btn(t, () => { useN = System.Math.Max(1, System.Math.Min(max, useN + d)); Msg = null; Note = null; Host.Refresh(); }, "#24201a", 13); b.style.flexGrow = 1; b.style.marginRight = 3; return b; }
-                row.Add(Step("−10", -10)); row.Add(Step("−", -1));
-                var n = Lbl(Fmt.Num(useN), 15, Theme.TX1, true); n.style.minWidth = 44; n.style.unityTextAlign = UnityEngine.TextAnchor.MiddleCenter; n.style.marginRight = 3; row.Add(n);
-                row.Add(Step("+", 1)); row.Add(Step("+10", 10));
-                var all = Btn("Tất cả", () => { useN = max; Msg = null; Note = null; Host.Refresh(); }, "#3a3222", 13); all.style.flexGrow = 1.4f; row.Add(all);
-                box.Add(row);
-            }
-            box.Add(Btn(max >= 2 ? label + " " + Fmt.Num(useN) : label, Act(() => use(useN)), "#2d3a22", 14));
+            Button Keep(Button b) { var t = b.Q<Label>("txt"); if (t != null) t.style.whiteSpace = WhiteSpace.NoWrap; b.style.whiteSpace = WhiteSpace.NoWrap; b.style.flexShrink = 0; return b; }
+            var use1 = Keep(Btn(max >= 2 ? label + " " + Fmt.Num(useN) : label, Act(() => use(useN)), "#2d3a22", 14));
+            if (max < 2) { box.Add(use1); return box; }
+            var row = new VisualElement(); row.style.flexDirection = FlexDirection.Row; row.style.alignItems = Align.Center; row.style.justifyContent = Justify.Center; row.style.marginBottom = 2;
+            Button Step(string t, int d) { var b = Keep(Btn(t, () => { useN = System.Math.Max(1, System.Math.Min(max, useN + d)); Msg = null; Note = null; Host.Refresh(); }, "#24201a", 13)); b.style.flexGrow = 1; return b; }
+            row.Add(Step("−10", -10)); row.Add(Step("−", -1));
+            var n = Lbl(Fmt.Num(useN), 15, Theme.TX1, true); n.style.minWidth = 44; n.style.flexShrink = 0; n.style.unityTextAlign = UnityEngine.TextAnchor.MiddleCenter; row.Add(n);
+            row.Add(Step("+", 1)); row.Add(Step("+10", 10));
+            box.Add(row);
+            var row2 = new VisualElement(); row2.style.flexDirection = FlexDirection.Row; row2.style.alignItems = Align.Center;
+            var all = Keep(Btn("Tất cả", () => { useN = max; Msg = null; Note = null; Host.Refresh(); }, "#3a3222", 13)); all.style.flexGrow = 1; row2.Add(all);
+            use1.style.flexGrow = 2; row2.Add(use1);
+            box.Add(row2);
             return box;
         }
 
