@@ -1,4 +1,4 @@
-// Linh Thạch Bát Quái vòng 1, 2 (Data/BatQuai.cs, Sim/Game.BatQuai.cs; docs/thiet-ke/bat-quai.md)
+// Linh Thạch Bát Quái vòng 1 tới 4 (Data/BatQuai*.cs, Sim/Game.BatQuai*.cs; docs/thiet-ke/bat-quai.md)
 using System.Collections.Generic;
 using System.Linq;
 using LacKiem.Bot;
@@ -201,6 +201,121 @@ namespace LacKiem.Tests
             // Cởi một món thì mất cặp (tính lại, không lưu)
             g.Unequip("armor"); Assert.AreEqual(0, g.BqTwinOf(helm).Count);
             Assert.AreEqual(BatQuai.TwinLv(7, 4), 5);
+        }
+
+        /* ---------- Vòng 3: bộ Bát Quái ---------- */
+        /// <summary>Món Bát Quái đã kích hoạt dựng thẳng (phôi đổi giới hạn linh khí, hào đặt sẵn theo quẻ g, cấp lv): giới hạn lẻ cho quẻ lẻ</summary>
+        static Item BqItem(Game g, string phoi, int gua, int lv)
+        {
+            var it = Phoi(g, phoi); bool odd = BatQuai.GuaOdd(gua); it.Lk = odd ? 119 : 120;
+            var h = new List<HaoSlot>(); double left = it.Lk.Value;
+            for (int k = 0; k < 3; k++)
+            {
+                bool y = BatQuai.GuaYang(gua, k); double lk = k < 2 ? (y ? 39 : 40) : left; left -= lk;
+                h.Add(new HaoSlot { J = "11", P = BatQuai.PartOf(it.Slot), L = lv, Lk = lk });
+            }
+            it.Hao = h; it.Kh = true; Assert.AreEqual(gua, BatQuai.Gua(it), phoi); return it;
+        }
+        /// <summary>Bốn món của Tiềm Long (đầu Càn, áo Khôn, vũ khí Đoài, quần Khảm), mặc lên người</summary>
+        static Item[] TiemLong(Game g, int lv, bool wear = true)
+        {
+            var s = BatQuai.Suit(81001);
+            var r = new[] { BqItem(g, "phoi_bq_helm", s.Gua[0], lv), BqItem(g, "phoi_bq_armor", s.Gua[1], lv), BqItem(g, "phoi_bq_2_39", s.Gua[2], lv), BqItem(g, "phoi_bq_pants", s.Gua[3], lv) };
+            if (wear) foreach (var it in r) { g.Equip(it); Assert.AreSame(it, g.C.Equip[it.Slot], it.Slot); }
+            return r;
+        }
+
+        [Test]
+        public void DuLieuBo()
+        {
+            Need();
+            // 27 bộ của ba_gua_suit; Tiềm Long: đầu Càn, áo Khôn, vũ khí Đoài, quần Khảm, linh khí 80–120, Tăng Sinh lực 900–1800 / 2801–3000 (cấp 1 / 7)
+            Assert.AreEqual(27, BatQuai.SUITS.Length);
+            var tl = BatQuai.Suit(81001); Assert.AreEqual("Tiềm Long Bát Quái", tl.Name);
+            CollectionAssert.AreEqual(new[] { BatQuai.QIAN, BatQuai.KUN, BatQuai.DUI, BatQuai.KAN }, tl.Gua); Assert.AreEqual(80, tl.LkMin); Assert.AreEqual(120, tl.LkMax);
+            Assert.AreEqual((900.0, 1800.0), BatQuai.Range(Jx2Attrs.Get("475"), 0, 1)); Assert.AreEqual((2801.0, 3000.0), BatQuai.Range(Jx2Attrs.Get("475"), 0, 7));
+            Assert.AreEqual("Chu Tước Bát Quái", BatQuai.Suit(81010).Name, "cloth.txt ghi P 8100");
+            // Mọi bộ đều cần ít nhất một quẻ lẻ: phôi 120 (chẵn) một mình không hợp được bộ nào
+            foreach (var s in BatQuai.SUITS) Assert.IsTrue(s.Gua.Any(BatQuai.GuaOdd), s.Name);
+            // Giá trị (0x9fafe2): tổng kẹp trần lớn nhất; 20 Xích Thiết Tinh 7.000, thêm 1 Nguyệt Hoa 10.000
+            var add = new JsMap<double>(); add[BatQuai.XICH_THIET] = 20; Assert.AreEqual(7000, BatQuai.Value(add));
+            add[BatQuai.NGUYET_HOA] = 1; Assert.AreEqual(10000, BatQuai.Value(add)); add[BatQuai.XICH_THIET] = 2; Assert.AreEqual(1300, BatQuai.Value(add));
+            // ba_gua_attr_active: giá trị 0 cho cấp 1–7, 1–1000 từ cấp 2, từ 10000 cấp 5–7
+            Assert.AreEqual((1, 7), BatQuai.ActiveSpan(0)); Assert.AreEqual((2, 7), BatQuai.ActiveSpan(500)); Assert.AreEqual((5, 7), BatQuai.ActiveSpan(10000));
+            // Khoảng cấp dòng bộ (0xa95b04): cận dưới theo giá trị, cận trên không quá trung bình cấp quẻ; giá trị quá cao thì không hợp được
+            Assert.AreEqual((1, 4), BatQuai.SuitSpan(0, 4, 1)); Assert.AreEqual((5, 6), BatQuai.SuitSpan(10000, 6, 1)); Assert.AreEqual((0, 0), BatQuai.SuitSpan(10000, 4, 1));
+            Assert.AreEqual((3, 3), BatQuai.SuitSpan(0, 2, 3), "cấp tối thiểu của dòng nâng cả hai cận");
+            // ba_gua_suit_scatter: giá trị 0 mất 1, 2, 3 món 50, 30, 20%; từ 10000 không mất
+            CollectionAssert.AreEqual(new double[] { 50, 30, 20 }, BatQuai.ScatterP(0)); CollectionAssert.AreEqual(new double[] { 0, 0, 0 }, BatQuai.ScatterP(10000));
+            CollectionAssert.AreEqual(new double[] { 80, 0, 0 }, BatQuai.ScatterP(3500));
+            Assert.AreEqual("jx2goods:433", ItemLooks.Goods(BatQuai.BAO_DIEN).Art); Assert.AreEqual("jx2goods:435", ItemLooks.Goods(BatQuai.XICH_THIET).Art);
+            Assert.AreEqual("Nguyệt Hoa", ItemLooks.Goods(BatQuai.NGUYET_HOA).Name);
+        }
+
+        [Test]
+        public void HopBo()
+        {
+            Need();
+            var g = Hero(); var c = g.C; var tl = TiemLong(g, 4);
+            StringAssert.Contains("Công Dã", g.BqComposeWhy(81001));
+            Stand(g, "jx350_cdb");
+            StringAssert.Contains("Thiếu", g.BqComposeWhy(81002), "Hỗn độn cần Khôn ở đầu");
+            // Giá trị 10.000 cần trung bình cấp quẻ từ 5
+            Give(g, BatQuai.XICH_THIET, 20); Give(g, BatQuai.NGUYET_HOA, 1);
+            var add = new JsMap<double>(); add[BatQuai.XICH_THIET] = 20; add[BatQuai.NGUYET_HOA] = 1;
+            StringAssert.Contains("trung bình cấp quẻ", g.BqComposeWhy(81001, add));
+            add[BatQuai.NGUYET_HOA] = 2; StringAssert.Contains("Không đủ", g.BqComposeWhy(81001, add)); add[BatQuai.NGUYET_HOA] = 1;
+            double hp0 = Chars.CalcStats(c).HpMax;
+            Assert.IsTrue(g.BqCompose(81001), g.BqComposeWhy(81001));
+            Assert.IsTrue(tl.All(it => it.Bs != null && it.Bs.S == 81001 && it.Bs.G == tl[0].Id));
+            var h = tl[0].Bs.L.Single(); Assert.AreEqual("475", h.J); Assert.That(h.L, Is.InRange(1, 4), "giá trị 0: cấp 1 tới trung bình cấp quẻ");
+            Assert.AreEqual(20, Have(g, BatQuai.XICH_THIET), "không đặt vật thêm vào thì không mất");
+            Assert.Greater(Chars.CalcStats(c).HpMax, hp0 + 400, "mặc đủ bốn món thì dòng bộ có tác dụng");
+            Assert.IsNotNull(g.BqComposeWhy(81001), "món đã vào bộ không hợp lần nữa");
+            // Cởi một món thì bộ hết tác dụng; món đã hợp bộ không bán, không cường hóa
+            g.Unequip("pants"); Assert.IsNull(Chars.BqSuitWorn(c)); Assert.AreEqual(hp0, Chars.CalcStats(c).HpMax, 1e-6);
+            Assert.IsFalse(g.Sell(tl[3])); g.Equip(tl[3]); Assert.IsNotNull(Chars.BqSuitWorn(c));
+            // Lưu, nạp lại giữ bộ
+            var b2 = SaveFile.Parse(SaveFile.Serialize(c), 0); Assert.AreEqual(81001, b2.Equip["helm"].Bs.S); Assert.AreEqual(tl[0].Bs.A.Count, b2.Equip["helm"].Bs.A.Count);
+            Assert.IsNotNull(Chars.BqSuitWorn(b2));
+            // Giá trị 10.000 với bốn món cấp quẻ 6: mỗi dòng cấp 5 hoặc 6, trừ đủ vật thêm vào
+            var g2 = Hero(); var tl2 = TiemLong(g2, 6); Stand(g2, "jx350_cdb"); Give(g2, BatQuai.XICH_THIET, 20); Give(g2, BatQuai.NGUYET_HOA, 1);
+            Assert.IsTrue(g2.BqCompose(81001, add), g2.BqComposeWhy(81001, add));
+            Assert.That(tl2[0].Bs.L[0].L, Is.InRange(5, 6)); Assert.AreEqual(0, Have(g2, BatQuai.XICH_THIET)); Assert.AreEqual(0, Have(g2, BatQuai.NGUYET_HOA));
+        }
+
+        [Test]
+        public void TachBo()
+        {
+            Need();
+            // Nạp 10.000 giá trị: không mất món, bốn món trở về món Bát Quái đã kích hoạt
+            var g = Hero(); var c = g.C; var tl = TiemLong(g, 5); Stand(g, "jx350_cdb");
+            Assert.IsTrue(g.BqCompose(81001), g.BqComposeWhy(81001));
+            Give(g, BatQuai.XICH_THIET, 20); Give(g, BatQuai.NGUYET_HOA, 1);
+            var add = new JsMap<double>(); add[BatQuai.XICH_THIET] = 20; add[BatQuai.NGUYET_HOA] = 1;
+            Assert.IsTrue(g.BqDepose(tl[2], add), g.BqDeposeWhy(tl[2], add));
+            Assert.IsTrue(tl.All(it => it.Bs == null && it.Kh == true && g.C.Equip[it.Slot] == it)); StringAssert.Contains("không mất", g.BqLastText);
+            StringAssert.Contains("chưa hợp", g.BqDeposeWhy(tl[0]));
+            // Không vật thêm vào (giá trị 0): mất 1 tới 3 món, món còn lại hết bộ
+            for (int seed = 0; seed < 4; seed++)
+            {
+                var gx = Hero(); var t = TiemLong(gx, 5, seed % 2 == 0); Stand(gx, "jx350_cdb"); Assert.IsTrue(gx.BqCompose(81001), gx.BqComposeWhy(81001));
+                Assert.IsTrue(gx.BqDepose(t[0]));
+                var left = t.Where(it => gx.C.Bag.Contains(it) || gx.C.Equip[it.Slot] == it).ToList();
+                Assert.That(left.Count, Is.InRange(1, 3)); Assert.IsTrue(left.All(it => it.Bs == null)); StringAssert.Contains("mất", gx.BqLastText);
+            }
+        }
+
+        [Test]
+        public void NguyetHoaBaoDien()
+        {
+            Need();
+            var g = Hero(); var c = g.C; Stand(g, "jx350_cdb"); Assert.IsTrue(g.BqDinhGive());
+            // 5 lượt Hào Thạch cấp 5 đổi 1 Nguyệt Hoa
+            c.Mats[BatQuai.DinhKey(5)] = 9; StringAssert.Contains("Cần 10", g.BqMoonWhy(2));
+            Assert.IsTrue(g.BqMoon(1), g.BqMoonWhy(1)); Assert.AreEqual(4, g.BqLuot(5)); Assert.AreEqual(1, Have(g, BatQuai.NGUYET_HOA));
+            // Bảo Điển: Công Dã tặng một quyển
+            Assert.IsTrue(g.BqBaoDienGive(), g.BqBaoDienWhy()); Assert.IsTrue(g.BqHasBaoDien); StringAssert.Contains("đã có", g.BqBaoDienWhy());
         }
 
         [Test]

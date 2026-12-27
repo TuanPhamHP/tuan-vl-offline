@@ -448,6 +448,18 @@ namespace LacKiem.Sim
             else p.Add(f.K, f.V);
         }
 
+        /// <summary>
+        /// Bộ Bát Quái đang có hiệu lực (Item.Bs): bốn ô đầu, áo, vũ khí, quần đều mặc món cùng mã bộ, cùng nhóm và còn hiệu lực; null khi chưa đủ.
+        /// Không cấp phát (CalcStats gọi)
+        /// </summary>
+        public static BqSuit BqSuitWorn(Char c, JsMap<Item> equip = null)
+        {
+            if (equip == null) equip = c.Equip;
+            var h = equip["helm"]; if (h?.Bs == null || !IsActive(c, h)) return null;
+            foreach (var s in BatQuai.PART_SLOT) { var it = equip[s]; if (it?.Bs == null || it.Bs.G != h.Bs.G || it.Bs.S != h.Bs.S || !IsActive(c, it)) return null; }
+            return h.Bs;
+        }
+
         public static Stats CalcStats(Char c, JsMap<Item> equip = null)
         {
             if (equip == null) equip = c.Equip;
@@ -486,6 +498,9 @@ namespace LacKiem.Sim
             for (int bi = 0; bi < nbq; bi++)
                 for (int bj = 0; bj < nbq; bj++)
                     if (bi != bj) foreach (var f in BatQuai.TwinLive(bqG[bi], bqG[bj], BatQuai.TwinLv(bqL[bi], bqL[bj]))) AddAffix(c, a, p, f);
+            // Bộ Bát Quái (ba_gua_suit, docs/thiet-ke/bat-quai.md mục 9): mặc đủ bốn món đầu, áo, vũ khí, quần cùng một nhóm đã hợp, cả bốn còn hiệu
+            // lực thì cộng các dòng bộ (lưu trên món lúc hợp)
+            var bqs = BqSuitWorn(c, equip); if (bqs?.A != null) foreach (var f in bqs.A) AddAffix(c, a, p, f);
             // Thú cưỡi đang cưỡi (docs/thiet-ke/thu-cuoi.md mục 2.3): dòng gốc khác tốc chạy cộng như dòng đồ; tốc chạy của ngựa cộng ngoài trần ở dưới
             var ride = Mounts.RideOf(c);
             if (ride != null) foreach (var f in Mounts.LiveBase(ride)) AddAffix(c, a, p, f);

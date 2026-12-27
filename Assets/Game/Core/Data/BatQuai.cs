@@ -324,15 +324,16 @@ namespace LacKiem.Data
                 d[VONG[g]] = new GoodsLook { Name = "Vòng Thái Hư Bát Quái - " + GUA_NAME[g], Kind = "Thần bí", Desc = "Pháp bảo của Cửu Thiên Huyền Nữ dùng trừ yêu diệt ma, chính giữa có chữ " + GUA_NAME[g] + ".", Art = "jx2goods:" + (CELL + 7 + g), Quality = 2 };
             return d;
         }
-        public static bool IsGoods(string id) => id != null && LOOKS.ContainsKey(id);
+        public static bool IsGoods(string id) => id != null && (LOOKS.ContainsKey(id) || LOOKS34.ContainsKey(id));
         static readonly Dictionary<string, GoodsLook> dyn = new Dictionary<string, GoodsLook>();
-        /// <summary>Thẻ món dựng theo khóa (ItemLooks.Goods gọi): Hào Thạch (tên theo Âm, Dương và cấp; lời dẫn other.txt dòng 685 tới 690), phôi Thiên Địa Huyền Hoàng ở Ngự Các</summary>
+        /// <summary>Thẻ món dựng theo khóa (ItemLooks.Goods gọi): Hào Thạch (tên theo Âm, Dương và cấp; lời dẫn other.txt dòng 685 tới 690), phôi Thiên Địa Huyền Hoàng ở Ngự Các, tấm phối phương</summary>
         public static GoodsLook Look(string id)
         {
             if (id == null) return null;
             if (dyn.TryGetValue(id, out var g)) return g;
-            var s = StoneOf(id); int pi = PhoiOf(id);
-            if (s != null && !id.StartsWith(Shops.LOCK, StringComparison.Ordinal))
+            var s = StoneOf(id); int pi = PhoiOf(id), pf = PfIdx(id);
+            if (pf >= 0 && !id.StartsWith(Shops.LOCK, StringComparison.Ordinal)) g = PfLook(pf);
+            else if (s != null && !id.StartsWith(Shops.LOCK, StringComparison.Ordinal))
                 // Server ghi "chí âm" cả ở viên Dương (lỗi của bản Việt), game sửa thành "chí dương"
                 g = new GoodsLook { Name = (s.Yang ? "Dương" : "Âm") + " Hào Thạch cấp " + s.Lv, Kind = "Hào Thạch", Desc = "Bảo thạch tụ tập linh khí chí " + (s.Yang ? "dương" : "âm") + " của tam giới, có thể mang lại năng lực rất lớn.", Art = "jx2goods:" + StoneCell(s.Yang, s.Lv), Quality = Q(s.Lv) };
             else if (pi >= 0)
@@ -349,6 +350,15 @@ namespace LacKiem.Data
             if (v >= 0) return $"Kích hoạt trang bị Bát Quái quẻ {GUA_NAME[v]} ở Thần Du Chân Nhân (Biện Kinh, Thành Đô, Tuyền Châu), từ cấp {Js.Grp(ACT_LVL)}.";
             if (id == THAN_MOC) return "Kích hoạt trang bị Bát Quái quẻ Cấn, Ly có linh khí từ 80 ở Thần Du Chân Nhân: mỗi món 5 cái kèm 9 Vòng Thái Hư.";
             if (id == TU_KIM) return "Kích hoạt trang bị Bát Quái quẻ Chấn, Tốn có linh khí từ 80 ở Thần Du Chân Nhân: mỗi món 5 cái kèm 9 Vòng Thái Hư.";
+            if (id == XICH_THIET || id == NGUYET_HOA) return $"Vật thêm vào khi hợp bộ, tách bộ Bát Quái và rút Hào Thạch ở Công Dã: giá trị {Js.Grp(VALUE_ITEMS[ValueIdx(id)].Value)} mỗi món, tổng giá trị không quá {Js.Grp(VALUE_ITEMS[ValueIdx(id)].Max)} khi có món này." + (id == NGUYET_HOA ? $" Đổi ở Tụ Linh Đỉnh: {Js.Grp(NGUYET_HOA_NEED)} lượt Hào Thạch cấp {NGUYET_HOA_LV} lấy 1 viên." : "");
+            if (id == BAO_DIEN) return "Bảng tra 27 bộ Bát Quái: quẻ cần ở đầu, y phục, vũ khí, hạ y, khoảng linh khí và thuộc tính bộ. Công Dã tặng một quyển.";
+            if (IsNguyenThach(id)) return $"Rút Hào Thạch dòng {RawLine(id)} của trang bị ở Công Dã, tới cấp {RawMax(id)}; thành công thì viên thành Hào Thạch, trang bị mất. Bán ở Chủ tiệm tạp hóa.";
+            if (id == THIEN_CO_TOAN) return "Lấy một Hào Thạch khỏi trang bị Bát Quái ở Công Dã; trang bị mất, thêm Thiên Cơ đồ thì trang bị trở về chưa khảm.";
+            if (id == THIEN_CO_DO) return "Vật thêm vào khi lấy Hào Thạch bằng Thiên Cơ Toàn: giữ lại trang bị (trở về chưa khảm).";
+            if (id == TUI_BAO_THACH) return "Dùng: cộng 1 lượt Hào Thạch cấp 1 tới 7 vào Tụ Linh Đỉnh (cấp 1 tới 4 93,9%, cấp 5 5%, cấp 6 1%, cấp 7 0,1%).";
+            if (id == VAN_BAO_DO) return "Dùng: cộng 1 lượt phối phương cấp 4 tới 7 vào Tụ Linh Đỉnh (cấp 4 50%, cấp 5 25%, cấp 6 20%, cấp 7 5%).";
+            int pk = PfIdx(id);
+            if (pk >= 0) return "Công thức: " + PfText(PF[pk]) + ". Hợp thành ở Công Dã.";
             if (IsPhoi(id)) return $"Trang bị linh khí {Js.Grp(LK_PHOI)}, ba lỗ trống. Khảm đủ ba Hào Thạch đúng vị trí, tổng linh khí bằng {Js.Grp(LK_PHOI)} thì thành trang bị Bát Quái. Mua xong vào hành trang; khôi, giáp, trang theo giới tính nhân vật.";
             var s = StoneOf(id);
             if (s != null) return $"{Text(s.Attr, s.Lv, null, !Alive(s.Attr, s.Lv))}. Vị trí: {PART_NAME[s.Part]}. Cấp {s.Lv}, linh khí {Js.Num(s.Lk)} ({(s.Yang ? "Dương" : "Âm")}). Khảm vào trang bị linh khí ở thẻ món này.";

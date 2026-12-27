@@ -571,6 +571,16 @@ def paste(cells):
     atlas.save(OUT, optimize=True)
     print('đã dán %d ô: %s' % (len(cells), os.path.relpath(OUT, REPO)))
 
+# Bát Quái vòng 3, 4 (Data/BatQuaiBo.cs CELL34, docs/thiet-ke/bat-quai.md mục 7), khối ô cố định 433 tới 439 (AT; 440 trở đi là việc khác): Bát
+# Quái Bảo Điển 2/1/2639 (coll_067, other.txt dòng 1037), Thiên Cơ đồ 2/1/1179 và Vạn Bảo đồ 2/1/2643 dùng chung tranh 神兵锻图碎片 (dòng 1103,
+# 1078), Xích Thiết Tinh 2/1/2652 (赤铁砂, dòng 1106). Món khác của vòng dùng lại ô đã có; ô 436 tới 439 để trống cho món sau của khối
+BQ34_FIRST_CELL = 433
+for _i, _g in enumerate([
+    ('bat_quai_bao_dien', _O + 'coll_067a0.spr', 'Bát Quái Bảo Điển'),
+    ('thien_co_do', _O + '神兵锻图碎片a0.spr', 'Thiên Cơ đồ, Vạn Bảo Các Vạn Bảo đồ'),
+    ('xich_thiet_tinh', _O + '赤铁砂a0.spr', 'Xích Thiết Tinh'),
+]):
+    AT[BQ34_FIRST_CELL + _i] = _g
 
 # Boss Hoàng Kim, Thần Tài Bảo Rương (Data/HoangKim.cs CELL, docs/thiet-ke/boss-hoang-kim.md), ô cố định 520 tới 526 (AT; dải 520 tới 539 giao cho
 # việc này): tranh lớn theo cột "Hiện hình lớn trên giao diện" của other.txt server (Lương Sơn Mật Bảo Rương 2/1/30384 dòng 1744, Chìa khóa vàng

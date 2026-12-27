@@ -132,6 +132,9 @@ namespace LacKiem.Sim
         {
             if (id == BatQuai.BAO7) return BqSourceWhy(id);
             if (id == BatQuai.DINH) return "Lấy Hào Thạch, đổi, nâng lượt ở thẻ Tụ Linh Đỉnh trong Túi đồ.";
+            if (id == BatQuai.BAO_DIEN) return "Bảng tra bộ Bát Quái nằm ngay trên thẻ Bảo Điển trong Túi đồ.";
+            if (BatQuai.IsValueItem(id)) return "Vật thêm vào khi hợp bộ, tách bộ, rút Hào Thạch ở Công Dã (Tương Dương, Dương Châu, Đại Lý).";
+            if (BatQuai.IsNguyenThach(id) || id == BatQuai.THIEN_CO_TOAN || id == BatQuai.THIEN_CO_DO) return "Rút Hào Thạch ở Công Dã (Tương Dương, Dương Châu, Đại Lý).";
             return "Mang tới Thần Du Chân Nhân (Biện Kinh, Thành Đô, Tuyền Châu) để kích hoạt trang bị Bát Quái.";
         }
 
@@ -215,6 +218,8 @@ namespace LacKiem.Sim
             if (!any) return;
             var w = BqWorn();
             for (int i = 0; i < w.Count; i++) for (int j = 0; j < w.Count; j++) if (i != j) Jx2Attrs.AddProcs(BatQuai.TwinLive(w[i].Gua, w[j].Gua, BatQuai.TwinLv(w[i].Lv, w[j].Lv)), list);
+            // Dòng bộ Bát Quái loại kích hoạt khi đánh trúng (như Chars.CalcStats)
+            var bs = Chars.BqSuitWorn(C); if (bs?.A != null) Jx2Attrs.AddProcs(bs.A, list);
         }
 
         /* ---------- Kích hoạt ở Thần Du Chân Nhân (vòng 2) ---------- */

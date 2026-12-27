@@ -329,6 +329,15 @@ namespace LacKiem.Runtime.UI
                 var q = Lbl($"Quẻ {BatQuai.GuaText(gua)} cấp {BatQuai.GuaLv(it)}, {(it.Kh == true ? "đã kích hoạt" : "chưa kích hoạt (Thần Du Chân Nhân)")}", 13, it.Kh == true ? Theme.AFF : Theme.TX2);
                 q.style.marginTop = 2; box.Add(q);
             }
+            // Bộ Bát Quái đã hợp (Item.Bs): tên bộ, số món cùng nhóm đang mặc, các dòng bộ; sáng khi mặc đủ bốn món
+            if (it.Bs != null)
+            {
+                var s = BatQuai.Suit(it.Bs.S); int worn = 0;
+                if (g != null) foreach (var sl in BatQuai.PART_SLOT) { var w = g.C.Equip[sl]; if (w?.Bs != null && w.Bs.G == it.Bs.G) worn++; }
+                bool on = g != null && Chars.BqSuitWorn(g.C)?.G == it.Bs.G;
+                var hl = Lbl($"Bộ {s?.Name ?? "Bát Quái"} ({Fmt.Num(worn)}/4)", 13, Theme.SETC, true); hl.style.marginTop = 3; box.Add(hl);
+                if (it.Bs.L != null) foreach (var h in it.Bs.L) { var l = Lbl($"{BatQuai.SuitLine(h)} (cấp {Fmt.Num(h.L)})", 12, on ? Theme.AFF : Theme.TX4); l.style.whiteSpace = WhiteSpace.Normal; box.Add(l); }
+            }
             if (it.Kh != true || g == null) return;
             foreach (var (id, lv, live) in g.BqTwinOf(it))
             {

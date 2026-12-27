@@ -232,6 +232,7 @@ namespace LacKiem.Runtime.UI
             // Hào Thạch: thẻ viên liệt kê trang bị linh khí khảm được (chuột phải để khảm của JX2); Tụ Linh Đỉnh: lượt theo cấp, lấy, nâng, đổi chỉ định
             if (BatQuai.IsStone(id)) return GearUi.GoodsCard(g, id, w, BqStoneBox(g, id));
             if (id == BatQuai.DINH) return GearUi.GoodsCard(g, id, w, BqDinhBox(g));
+            if (id == BatQuai.BAO_DIEN) return GearUi.GoodsCard(g, id, w, BqBookBox(g));
             // Túi: "Dùng" mở một túi, "Mở hết" khi có từ hai túi cùng loại; kết quả hiện ở màn mở túi (PouchOpen)
             if (Pouches.IsPouch(id))
             {
@@ -545,6 +546,9 @@ namespace LacKiem.Runtime.UI
                 if (n >= 2) r.Add(B("Lấy hết", () => g.BqTakeWhy(l0, System.Math.Floor(g.BqLuot(l0))), () => g.BqTake(l0, System.Math.Floor(g.BqLuot(l0))) != null, "#3a3222"));
                 if (lv < BatQuai.UP_NEED.Length && n >= BatQuai.UP_NEED[lv])
                     r.Add(B($"Nâng ({Fmt.Num(BatQuai.UP_NEED[lv])} ra 1 cấp {lv + 1})", () => g.BqUpWhy(l0, 1), () => g.BqUp(l0, 1), "#2d3a5a"));
+                // Đổi 5 lượt cấp 5 lấy 1 Nguyệt Hoa (jubaoping.lua)
+                if (lv == BatQuai.NGUYET_HOA_LV && n >= BatQuai.NGUYET_HOA_NEED)
+                    r.Add(B($"Đổi Nguyệt Hoa ({Fmt.Num(BatQuai.NGUYET_HOA_NEED)} lượt)", () => g.BqMoonWhy(1), () => g.BqMoon(1), "#3a2d5a"));
                 box.Add(r);
             }
             // Đổi chỉ định: cấp 1..5, vị trí, thuộc tính
@@ -567,6 +571,29 @@ namespace LacKiem.Runtime.UI
                     Note = g.BqLastText;
                 }), "#2d3a22", 11), why == null);
                 b.style.marginTop = 2; b.style.whiteSpace = WhiteSpace.Normal; box.Add(b);
+            }
+            return box;
+        }
+
+        /// <summary>
+        /// Bảng tra của Bát Quái Bảo Điển (baguagaodian.lua): 27 bộ hợp được, mỗi bộ quẻ cần ở bốn ô kèm chẵn lẻ của giới hạn linh khí món đó, khoảng
+        /// linh khí, thuộc tính bộ ở cấp 1 và cấp 7; bộ đã đủ bốn món trong người ghi "đủ món"
+        /// </summary>
+        VisualElement BqBookBox(Game g)
+        {
+            var box = new VisualElement(); box.style.flexDirection = FlexDirection.Column;
+            box.Add(BqSmall("Bốn món Bát Quái đã kích hoạt đúng quái vị, giới hạn linh khí trong khoảng của bộ thì hợp thành bộ ở Công Dã. Quẻ lẻ cần giới hạn linh khí lẻ, quẻ chẵn cần giới hạn chẵn.", GearUi.DIM));
+            foreach (var s in BatQuai.SUITS)
+            {
+                bool full = true; foreach (var it in g.BqSuitPick(s)) if (it == null) full = false;
+                var r = new VisualElement(); r.style.marginTop = 6; r.style.paddingTop = 5; r.style.borderTopWidth = 1; r.style.borderTopColor = Theme.Col(Theme.LINE);
+                r.Add(GearUi.Lq(s.Name + (full ? " (đủ món)" : ""), full ? 4 : 3, 12, true));
+                var q = new List<string>(); for (int p = 0; p < 4; p++) q.Add($"{BatQuai.PART_NAME[p]} {BatQuai.GuaText(s.Gua[p])} ({(BatQuai.GuaOdd(s.Gua[p]) ? "lẻ" : "chẵn")})");
+                r.Add(BqSmall(string.Join(", ", q) + $"; linh khí mỗi món {Fmt.Num(s.LkMin)} tới {Fmt.Num(s.LkMax)}.", GearUi.DIM));
+                var at = new List<string>();
+                foreach (var a in s.Attr) { var ar = Jx2Attrs.Get(Js.Num(a)); if (ar != null) at.Add($"{BatQuai.Text(ar, 1, null)} (cấp 1) tới {BatQuai.Text(ar, 7, null)} (cấp 7)"); }
+                r.Add(BqSmall(string.Join("; ", at), Theme.TX2));
+                box.Add(r);
             }
             return box;
         }

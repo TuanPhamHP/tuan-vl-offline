@@ -117,6 +117,19 @@ namespace LacKiem.Core
         public List<HaoSlot> Hao;
         /// <summary>Món Bát Quái đã kích hoạt ở Thần Du Chân Nhân (cờ 0x4000 của engine); null là chưa</summary>
         public bool? Kh;
+        /// <summary>Bộ Bát Quái đã hợp ở Công Dã (vật "bộ" 0/100/81xx của JX2, docs/thiet-ke/bat-quai.md mục 9); null là món chưa vào bộ nào</summary>
+        public BqSuit Bs;
+    }
+
+    /// <summary>
+    /// Bộ Bát Quái của một món (bốn món cùng nhóm, mỗi món giữ một bản): mã bộ S (ba_gua_suit), nhóm G (Id của món đầu lúc hợp), các dòng bộ L
+    /// (mã dòng J, cấp L, lần lăn R của HaoSlot; P, Lk không dùng) và hiệu ứng có tác dụng A của chúng (cộng khi mặc đủ bốn món cùng nhóm)
+    /// </summary>
+    public class BqSuit
+    {
+        public double S, G;
+        public List<HaoSlot> L;
+        public List<Affix> A;
     }
 
     /// <summary>
