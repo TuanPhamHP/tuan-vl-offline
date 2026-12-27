@@ -62,6 +62,19 @@ namespace LacKiem.Data
 
         public static ItemTpl Get(string id) => id != null && BY_ID.TryGetValue(id, out var t) ? t : null;
 
+        /// <summary>
+        /// Tên món bỏ ký tự điều khiển và gộp dấu cách thừa: client JX2 có tên hỏng sẵn (bộ Khất Xảo Như ý ghi "Xảo \u0016 Y", font vẽ ra ô vuông),
+        /// đọc thành "Xảo Y"
+        /// </summary>
+        static string CleanName(string s)
+        {
+            bool bad = false; foreach (char ch in s) if (char.IsControl(ch)) { bad = true; break; }
+            if (!bad) return s;
+            var b = new System.Text.StringBuilder(s.Length);
+            foreach (char ch in s) { if (char.IsControl(ch)) continue; if (ch == ' ' && b.Length > 0 && b[b.Length - 1] == ' ') continue; b.Append(ch); }
+            return b.ToString().Trim();
+        }
+
         /// <summary>Nạp bảng từ nội dung tệp items.tsv; nạp lại thì thay bảng cũ</summary>
         public static void Load(string tsv)
         {
@@ -76,7 +89,7 @@ namespace LacKiem.Data
                 double N(int i) => double.TryParse(f[i], NumberStyles.Float, ci, out var v) ? v : 0;
                 var t = new ItemTpl
                 {
-                    Id = f[0], Slot = f[1], WType = f[2].Length > 0 ? f[2] : null, Name = f[3], Lvl = N(4), Sex = N(5), Body = N(6),
+                    Id = f[0], Slot = f[1], WType = f[2].Length > 0 ? f[2] : null, Name = CleanName(f[3]), Lvl = N(4), Sex = N(5), Body = N(6),
                     Branch = f[7].Length > 0 ? f[7] : null, Tier = N(8), Dur = N(9), Price = N(10), K = N(11), Icon = (int)N(12),
                     Show = f[13], Set = N(14), Drop = f[15], Desc = f[16],
                     Look = f.Length > 17 && f[17].Length > 0 ? f[17] : null, Hand = f.Length > 18 ? N(18) : 0, Fixed = f.Length > 19 ? f[19] : null,

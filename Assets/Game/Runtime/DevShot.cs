@@ -770,7 +770,12 @@ namespace LacKiem.Runtime
                     if (pid.StartsWith("party_", StringComparison.Ordinal)) { shotTag = pid; pid = LacKiem.Runtime.UI.PartyPanel.DevSeed(g, pid); }
                     // "chat_many": 90 tin dài trong nhật ký rồi mở cửa sổ chat, soi lúc tin dồn quá khung (từng vẽ các dòng đè lên nhau)
                     // "satkhi": sát khí đầy 10 ô (ô lưu thử đã học chiêu trấn phái), không mở bảng nào, soi ô số sát khí trên thanh kỹ năng (HudSatKhi)
-                    if (pid == "satkhi") { g.C.Mats[LacKiem.Data.SatKhi.K_SK] = LacKiem.Data.SatKhi.MAX; shotTag = pid; pid = "hud_only"; }
+                    // Nhân vật thử chưa học chiêu trấn phái của nhánh thì cho học cấp 1 (sát khí chỉ chạy khi đã học, Game.SkOn)
+                    if (pid == "satkhi")
+                    {
+                        var skId = g.SkSkill; if (skId != null && g.C.Skills[skId] < 1) { g.C.Skills[skId] = 1; g.Refresh(); }
+                        g.C.Mats[LacKiem.Data.SatKhi.K_SK] = LacKiem.Data.SatKhi.MAX; g.Rev++; shotTag = pid; pid = "hud_only";
+                    }
                     if (pid == "chat_many")
                     {
                         for (int ci = 0; ci < 90; ci++) g.Log($"Tin thử {ci + 1}: câu dài để soi xuống dòng trong cửa sổ chat lớn khi tin dồn lên nhiều, dòng này phải nằm riêng một hàng.", "info");
