@@ -120,7 +120,7 @@ namespace LacKiem.Tests
             var shop = ThoiTrang.UlShop(3074); g.C.Money = 1e12;
             Assert.IsNull(g.TtUlBuyWhy(3074, 0), g.TtUlBuyWhy(3074, 0)); Assert.IsTrue(g.TtUlBuy(3074, 0));
             Assert.AreEqual(1, g.GoodsHave(ThoiTrang.TINH_HOA4, true), "Tinh Hoa khóa");
-            int u7 = Array.FindIndex(shop.Wares, w => w.StartsWith("148_")); StringAssert.Contains("13000", g.TtUlBuyWhy(3074, u7));
+            int u7 = Array.FindIndex(shop.Wares, w => w.StartsWith("148_")); StringAssert.Contains("13.000", g.TtUlBuyWhy(3074, u7));
             // Lưu, nạp lại giữ danh vọng và cờ mở
             var g2 = new Game(SaveFile.Parse(SaveFile.Serialize(g.C), g.C.Epoch), 1); Assert.IsTrue(g2.DvOpen(0)); Assert.AreEqual(2000, g2.DvPoints(0));
         }

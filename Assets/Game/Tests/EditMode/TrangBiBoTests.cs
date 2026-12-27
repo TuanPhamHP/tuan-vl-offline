@@ -86,7 +86,7 @@ namespace LacKiem.Tests
             Assert.IsTrue(System.Array.Exists(s.Wares, w => Jx2Items.Get(w.T)?.Line == "sm" && Jx2Items.Get(w.T).LTier == 2 && w.Sumon == 150));
             var ao3 = System.Array.Find(s.Wares, w => Jx2Items.Get(w.T)?.LTier == 3 && Jx2Items.Get(w.T).Slot == "armor");
             Assert.IsNotNull(ao3); Assert.AreEqual(4000, ao3.Sumon, 1e-9);
-            StringAssert.StartsWith("Dòng sư môn, bộ 3, cần 4000 điểm sư môn", Chars.LineReq(Jx2Items.Get(ao3.T)));
+            StringAssert.StartsWith("Dòng sư môn, bộ 3, cần 4.000 điểm sư môn", Chars.LineReq(Jx2Items.Get(ao3.T)));
             // Sứ giả môn phái mở cửa hàng sư môn của phái người chơi; mua cần đủ điểm sư môn tích lũy, không trừ điểm
             var g = Vd(); var c = g.C; var envoy = "jx100_23";
             Assert.AreEqual("sect:vodang", g.ShopOf(envoy)?.Id);
@@ -116,7 +116,7 @@ namespace LacKiem.Tests
             c.Money = w4.Price; c.Sumon.Pts = 0; StringAssert.Contains("Ma Tinh", g.BuyWareWhy(envoy, w4.T));
             c.Mats[TrangBiBo.MA_TINH] = 120; var it = g.BuyWare(envoy, w4.T); Assert.IsNotNull(it, g.BuyWareWhy(envoy, w4.T));
             Assert.AreEqual(0, g.MaTinhHave(), 1e-9); Assert.AreEqual(0, c.Money, 1e-9);
-            c.Lvl = 90; StringAssert.Contains("10000 điểm sư môn", Chars.EquipWhy(c, it));
+            c.Lvl = 90; StringAssert.Contains("10.000 điểm sư môn", Chars.EquipWhy(c, it));
         }
 
         [Test]

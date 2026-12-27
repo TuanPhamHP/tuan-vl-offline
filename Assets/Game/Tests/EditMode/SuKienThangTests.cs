@@ -71,14 +71,14 @@ namespace LacKiem.Tests
             Assert.IsTrue(g.SktMake(true, 1)); Assert.AreEqual(1, Have(g, mo.Cake(3)), 1e-9); Assert.AreEqual(80, Have(g, mo.Mat(3)), 1e-9);
             // Bánh A: kinh nghiệm quy đổi, đếm số đã dùng; bánh C cần đủ 2.000 A và 2.000 B
             double xp0 = c.Xp, lv0 = c.Lvl; Assert.IsNotNull(g.SktUse(0, 1)); Assert.AreEqual(1, g.SktUsed(0), 1e-9); Assert.IsTrue(c.Lvl > lv0 || c.Xp > xp0);
-            StringAssert.Contains("2000", g.SktUseWhy(2) ?? "");
+            StringAssert.Contains("2.000", g.SktUseWhy(2) ?? "");
             c.Mats[SuKienThang.K_A] = 2000; c.Mats[SuKienThang.K_B] = 2000; c.Mats[SuKienThang.K_C] = 199;
             double ph = Math.Max(0, c.Mats[TrangSuc.K_PTS]); Assert.IsNotNull(g.SktUse(2, 1)); Assert.AreEqual(200, g.SktUsed(2), 1e-9);
             Assert.GreaterOrEqual(c.Mats[TrangSuc.K_PTS], ph + 2000, "mốc 200: 2.000 điểm Phong Hoa");
             // Quà dùng đủ 2.000 bánh A: mỗi tháng một lần
             double fame = c.Fame; Assert.IsTrue(g.SktGift(0), g.SktGiftWhy(0)); Assert.AreEqual(fame + 10000, c.Fame, 1e-6); StringAssert.Contains("đã nhận", g.SktGiftWhy(0));
             // Trần tháng 5.000 mỗi loại
-            c.Mats[SuKienThang.K_B] = SuKienThang.MAX_USE; StringAssert.Contains("5000", g.SktUseWhy(1) ?? "");
+            c.Mats[SuKienThang.K_B] = SuKienThang.MAX_USE; StringAssert.Contains("5.000", g.SktUseWhy(1) ?? "");
             // Sang tháng 1: thu hồi món tháng 12 và hộp, đặt lại số đã dùng; tháng 1 là Vui Tết Đoàn Viên
             g.SktTestGive(1); c.Epoch = Ms(2027, 1, 2);
             Assert.IsTrue(g.SktExpire()); Assert.AreEqual(1, g.SktMonthNow); Assert.AreEqual("Vui Tết Đoàn Viên", g.SktNow.Name);

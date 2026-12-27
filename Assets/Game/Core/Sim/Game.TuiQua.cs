@@ -35,7 +35,7 @@ namespace LacKiem.Sim
             var c = C; if (c.Mats == null) c.Mats = new JsMap<double>();
             var m = c.Mats; double mo = MonthOf(c.Epoch); if (m[TuiQua.K_THANG] == mo) return 0;
             double n = TqHave(); m.Delete(Shops.MatKey(TuiQua.ID, false)); m.Delete(Shops.MatKey(TuiQua.ID, true)); m[TuiQua.K_THANG] = mo;
-            if (n >= 1) { Log("Túi Quà Võ Lâm của tháng trước đã hết hạn: thu hồi " + Js.Num(n) + " túi.", "info"); Rev++; }
+            if (n >= 1) { Log("Túi Quà Võ Lâm của tháng trước đã hết hạn: thu hồi " + Js.Grp(n) + " túi.", "info"); Rev++; }
             return n;
         }
 
@@ -59,7 +59,7 @@ namespace LacKiem.Sim
             m[TuiQua.K_NGAY] = Economy.DayOf(C.Epoch); m[TuiQua.K_NHAN] = cur + n;
             string k = Shops.MatKey(TuiQua.ID, false); m[k] = Math.Max(0, m[k]) + n;
             Emit(new LootEvent { Kind = "item", Text = TuiQua.LOOKS[TuiQua.ID].Name, N = n, Q = TuiQua.LOOKS[TuiQua.ID].Quality });
-            Log(from + ": nhận " + Js.Num(n) + " Túi Quà Võ Lâm. " + string.Format(TuiQua.LEFT, Js.Num(Math.Max(0, lim - cur - n)), Js.Num(lim)) + ".", "good");
+            Log(from + ": nhận " + Js.Grp(n) + " Túi Quà Võ Lâm. " + string.Format(TuiQua.LEFT, Js.Grp(Math.Max(0, lim - cur - n)), Js.Grp(lim)) + ".", "good");
             Rev++; return n;
         }
 
@@ -84,11 +84,11 @@ namespace LacKiem.Sim
             public string Text()
             {
                 var parts = new List<string>();
-                if (Ph > 0) parts.Add(Js.Num(Ph) + " điểm Phong Hoa");
+                if (Ph > 0) parts.Add(Js.Grp(Ph) + " điểm Phong Hoa");
                 foreach (var name in Order) parts.Add(Js.Num(Goods[name]) + " " + name);
-                if (Xp > 0) parts.Add(Js.Num(Xp) + " kinh nghiệm");
-                if (Fame > 0) parts.Add(Js.Num(Fame) + " danh vọng");
-                if (Sumon > 0) parts.Add(Js.Num(Sumon) + " điểm sư môn");
+                if (Xp > 0) parts.Add(Js.Grp(Xp) + " kinh nghiệm");
+                if (Fame > 0) parts.Add(Js.Grp(Fame) + " danh vọng");
+                if (Sumon > 0) parts.Add(Js.Grp(Sumon) + " điểm sư môn");
                 return parts.Count == 0 ? "không có gì" : string.Join(", ", parts);
             }
         }
@@ -132,7 +132,7 @@ namespace LacKiem.Sim
             if (TqOpenWhy() != null || max < 1) return null;
             var s = new TqSum();
             while (s.Bags < max && TqHave() >= 1) TqOpenOne(s);
-            string text = "Mở " + (s.Bags > 1 ? Js.Num(s.Bags) + " " : "") + "Túi Quà Võ Lâm: được " + s.Text() + ".";
+            string text = "Mở " + (s.Bags > 1 ? Js.Grp(s.Bags) + " " : "") + "Túi Quà Võ Lâm: được " + s.Text() + ".";
             Log(text, "good");
             Rev++; return text;
         }

@@ -24,7 +24,7 @@ namespace LacKiem.Sim
             while (pts - last >= HanhCuoc.CARD_PTS)
             {
                 last += HanhCuoc.CARD_PTS;
-                if (has) { m[card.Key] = m[card.Key] + 1; Log("Cống hiến sư môn đủ " + Js.Num(HanhCuoc.CARD_PTS) + " điểm, nhận được " + card.Name + ".", "good"); }
+                if (has) { m[card.Key] = m[card.Key] + 1; Log("Cống hiến sư môn đủ " + Js.Grp(HanhCuoc.CARD_PTS) + " điểm, nhận được " + card.Name + ".", "good"); }
             }
             m[HanhCuoc.K_CARD_PTS] = last;
         }
@@ -50,9 +50,9 @@ namespace LacKiem.Sim
         {
             var c = C; if (!Jx2Books.Loaded) return "Chưa nạp bảng yếu quyết.";
             if (Map?.Def == null || !HanhCuoc.MAPS.Contains(Map.Def.Id)) return "Hành Cước Thương Nhân chỉ buôn bán ở Biện Kinh, Tương Dương, Thành Đô.";
-            if (HourNow < HanhCuoc.HOUR) return "Thương nhân chỉ buôn bán từ " + Js.Num(HanhCuoc.HOUR) + " giờ, giờ này ông đang nghỉ chân.";
-            if (c.Lvl < HanhCuoc.LVL || c.Sect == "tanthu") return "Phải đạt cấp " + Js.Num(HanhCuoc.LVL) + " và đã gia nhập môn phái mới đổi được.";
-            if (HanhCuocLeft < times) return HanhCuocLeft <= 0 ? "Hôm nay đã đổi đủ " + Js.Num(HanhCuoc.DAILY) + " lần, ngày mai quay lại." : "Hôm nay chỉ còn đổi được " + Js.Num(HanhCuocLeft) + " lần.";
+            if (HourNow < HanhCuoc.HOUR) return "Thương nhân chỉ buôn bán từ " + Js.Grp(HanhCuoc.HOUR) + " giờ, giờ này ông đang nghỉ chân.";
+            if (c.Lvl < HanhCuoc.LVL || c.Sect == "tanthu") return "Phải đạt cấp " + Js.Grp(HanhCuoc.LVL) + " và đã gia nhập môn phái mới đổi được.";
+            if (HanhCuocLeft < times) return HanhCuocLeft <= 0 ? "Hôm nay đã đổi đủ " + Js.Grp(HanhCuoc.DAILY) + " lần, ngày mai quay lại." : "Hôm nay chỉ còn đổi được " + Js.Grp(HanhCuocLeft) + " lần.";
             return null;
         }
 
@@ -61,7 +61,7 @@ namespace LacKiem.Sim
         {
             string b = HanhCuocBase(n); if (b != null) return b;
             if (!HanhCuoc.CARD.ContainsKey(C.Sect ?? "")) return "Môn phái của ngươi không có Lệnh bài sư môn, yếu quyết mua ở chủ quầy trong môn phái.";
-            if (CardHave() < HanhCuoc.CARDS * n) return "Cần " + Js.Num(HanhCuoc.CARDS * n) + " Lệnh bài sư môn, đang có " + Js.Num(CardHave()) + ".";
+            if (CardHave() < HanhCuoc.CARDS * n) return "Cần " + Js.Grp(HanhCuoc.CARDS * n) + " Lệnh bài sư môn, đang có " + Js.Grp(CardHave()) + ".";
             if (C.Money < HanhCuoc.COST * n) return "Cần " + Economy.Money(HanhCuoc.COST * n) + ".";
             return null;
         }
@@ -77,7 +77,7 @@ namespace LacKiem.Sim
                 if (j == null) continue; GainJue(j.Id, 1, false); got.Add(j.Id);
             }
             HanhCuocCount(n);
-            Log("Hành Cước Thương Nhân đổi " + Js.Num(n) + " yếu quyết: " + string.Join(", ", got.ConvertAll(x => Jx2Books.Jue(x).Name)) + ".", "good");
+            Log("Hành Cước Thương Nhân đổi " + Js.Grp(n) + " yếu quyết: " + string.Join(", ", got.ConvertAll(x => Jx2Books.Jue(x).Name)) + ".", "good");
             Rev++; return got;
         }
 

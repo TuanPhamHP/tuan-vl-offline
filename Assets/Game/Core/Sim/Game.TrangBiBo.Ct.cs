@@ -54,10 +54,10 @@ namespace LacKiem.Sim
         {
             var cost = TrangBiBoCt.CostOf(p); var parts = new List<string>();
             foreach (var (id, n) in TrangBiBoCt.Mats(cost)) parts.Add(Js.Num(n) + " " + CtMatName(id));
-            if (cost.Vang > 0) parts.Add(Js.Num(cost.Vang) + " vàng");
-            var tp = Jx2Items.Get(it?.T); string need = cost.NeedPlus > 0 && tp?.Slot != "ring" ? ", món +" + Js.Num(cost.NeedPlus) : "";
+            if (cost.Vang > 0) parts.Add(Js.Grp(cost.Vang) + " vàng");
+            var tp = Jx2Items.Get(it?.T); string need = cost.NeedPlus > 0 && tp?.Slot != "ring" ? ", món +" + Js.Grp(cost.NeedPlus) : "";
             double r = it != null ? CtRate(p, it) : cost.Rate;
-            return string.Join(", ", parts) + need + (r < 100 ? ", thành công " + Js.Num(r) + "%" : "");
+            return string.Join(", ", parts) + need + (r < 100 ? ", thành công " + Js.Grp(r) + "%" : "");
         }
         /// <summary>Vì sao chưa nâng được món it ở NPC npcId; null là nâng được</summary>
         public string CtUpWhy(Item it, string npcId, CtUpPair pick = null)
@@ -67,13 +67,13 @@ namespace LacKiem.Sim
             if (!NearNpc(npcId)) return "Phải đứng gần " + (World.Npc(npcId)?.Name ?? "người nâng đồ") + ".";
             bool worn = TrangBiBoCt.Worn(p.Recipe);
             if (worn ? !IsWorn(it) : !c.Bag.Contains(it)) return worn ? "Phải đang mặc món này mới nâng được." : "Món phải nằm trong hành trang.";
-            if (cost.NeedPlus > 0 && tp.Slot != "ring" && it.Plus < cost.NeedPlus) return "Món phải cường hóa +" + Js.Num(cost.NeedPlus) + " trở lên.";
+            if (cost.NeedPlus > 0 && tp.Slot != "ring" && it.Plus < cost.NeedPlus) return "Món phải cường hóa +" + Js.Grp(cost.NeedPlus) + " trở lên.";
             if (TrangBiBoCt.IsThienChi(p.Recipe) && it.Bind == true) return "Món đã khóa thì không nâng lên Thiên Chi được.";
-            if (TrangBiBoCt.IsHaoHiep(p.Recipe) && (c.Rebirth < TrangBiBoCt.HH_REBIRTH || c.Lvl < TrangBiBoCt.HH_LVL)) return "Cần trùng sinh " + Js.Num(TrangBiBoCt.HH_REBIRTH) + " lần và cấp " + Js.Num(TrangBiBoCt.HH_LVL) + " mới tăng cấp vũ khí Chiến Cuồng.";
-            if (p.Recipe == "28" && (c.Merit < TrangBiBoCt.R28_MERIT || Chars.RankOf(c) < 6)) return "Cần quân hàm Nguyên Soái và " + Js.Num(TrangBiBoCt.R28_MERIT) + " công trạng.";
+            if (TrangBiBoCt.IsHaoHiep(p.Recipe) && (c.Rebirth < TrangBiBoCt.HH_REBIRTH || c.Lvl < TrangBiBoCt.HH_LVL)) return "Cần trùng sinh " + Js.Grp(TrangBiBoCt.HH_REBIRTH) + " lần và cấp " + Js.Grp(TrangBiBoCt.HH_LVL) + " mới tăng cấp vũ khí Chiến Cuồng.";
+            if (p.Recipe == "28" && (c.Merit < TrangBiBoCt.R28_MERIT || Chars.RankOf(c) < 6)) return "Cần quân hàm Nguyên Soái và " + Js.Grp(TrangBiBoCt.R28_MERIT) + " công trạng.";
             var hw = HpCtWhy(p.Recipe); if (hw != null) return hw;
-            if (c.Money < TrangBiBo.Money(cost.Vang)) return "Cần " + Js.Num(cost.Vang) + " vàng (" + Economy.Money(TrangBiBo.Money(cost.Vang)) + ").";
-            foreach (var (id, n) in TrangBiBoCt.Mats(cost)) if (CtHave(id) < n) return "Cần " + Js.Num(n) + " " + CtMatName(id) + ".";
+            if (c.Money < TrangBiBo.Money(cost.Vang)) return "Cần " + Js.Grp(cost.Vang) + " vàng (" + Economy.Money(TrangBiBo.Money(cost.Vang)) + ").";
+            foreach (var (id, n) in TrangBiBoCt.Mats(cost)) if (CtHave(id) < n) return "Cần " + Js.Grp(n) + " " + CtMatName(id) + ".";
             return null;
         }
         /// <summary>
@@ -98,7 +98,7 @@ namespace LacKiem.Sim
                 {
                     var (lid, lp) = TrangBiBoCt.FailLoss(p.Recipe); string lose = TbbRng.Next() < lp ? lid : Jx2Books.K_NU_OA;
                     CtTake(lose, 1);
-                    Log("Nâng " + Items.ItemName(it) + " thất bại: mất 1 " + CtMatName(lose) + (cost.Vang > 0 ? " và " + Js.Num(cost.Vang) + " vàng" : "") + ", món giữ nguyên.", "bad");
+                    Log("Nâng " + Items.ItemName(it) + " thất bại: mất 1 " + CtMatName(lose) + (cost.Vang > 0 ? " và " + Js.Grp(cost.Vang) + " vàng" : "") + ", món giữ nguyên.", "bad");
                 }
                 Rev++; return null;
             }
@@ -143,7 +143,7 @@ namespace LacKiem.Sim
             if (c.Sumon != null && c.Sumon.Pts < TrangBiBoCt.CT_SU_MON) { c.Sumon.Spend += TrangBiBoCt.CT_SU_MON - c.Sumon.Pts; c.Sumon.Pts = TrangBiBoCt.CT_SU_MON; }
             c.Merit = Math.Max(c.Merit, TrangBiBoCt.CT_CONG_TRANG);
             Refresh(); Player.Hp = Player.St.HpMax; Player.Mp = Player.St.MpMax; GrantMounts(true); if (c.Quests.Count > 0) QuestLevel();
-            Log("Dùng Cửu Thiên Vô Cực Đơn: cấp " + Js.Num(c.Lvl) + ", danh vọng " + Js.Num(c.Fame) + ", điểm sư môn " + Js.Num(c.Sumon?.Pts ?? 0) + ", công trạng " + Js.Num(c.Merit) + ".", "good");
+            Log("Dùng Cửu Thiên Vô Cực Đơn: cấp " + Js.Grp(c.Lvl) + ", danh vọng " + Js.Grp(c.Fame) + ", điểm sư môn " + Js.Grp(c.Sumon?.Pts ?? 0) + ", công trạng " + Js.Grp(c.Merit) + ".", "good");
         }
 
         /* ---------- Vũ khí Hỏa Phụng đổi bằng Hỏa Phụng Tinh Hoa (8, 9) ---------- */
@@ -193,14 +193,14 @@ namespace LacKiem.Sim
             var c = C; double n = TrangBiBoCt.PhiYenOf(it.T);
             c.Bag.Remove(it); TakeGoods(Jx2Books.K_NU_OA, 1); if (TrangBiBoCt.PhiYenNeedHb(it.T)) TakeGoods(TrangBiBo.HB_DAY, 1);
             c.Mats[TrangBiBoCt.PHI_YEN] = Math.Max(0, c.Mats[TrangBiBoCt.PHI_YEN]) + n;
-            Log("Thợ rèn Lưu tách " + Items.ItemName(it) + ": nhận " + Js.Num(n) + " Phi Yên Thạch.", "good"); Rev++; return n;
+            Log("Thợ rèn Lưu tách " + Items.ItemName(it) + ": nhận " + Js.Grp(n) + " Phi Yên Thạch.", "good"); Rev++; return n;
         }
         /// <summary>Vì sao chưa chế được Thiên Quái Thạch (sure: 3 Phi Yên chắc chắn, không thì 1 Phi Yên 30%); null là chế được</summary>
         public string TqWhy(bool sure)
         {
             if (!NearNpc(TrangBiBo.UP_NPC)) return "Phải đứng gần " + (World.Npc(TrangBiBo.UP_NPC)?.Name ?? "Học trò Thợ rèn Lưu") + ".";
             if (GoodsAll(TrangBiBoCt.PHI_YEN) < (sure ? 3 : 1)) return "Cần " + (sure ? 3 : 1) + " Phi Yên Thạch.";
-            if (C.Money < TrangBiBo.Money(TrangBiBoCt.TQ_VANG)) return "Cần " + Js.Num(TrangBiBoCt.TQ_VANG) + " vàng.";
+            if (C.Money < TrangBiBo.Money(TrangBiBoCt.TQ_VANG)) return "Cần " + Js.Grp(TrangBiBoCt.TQ_VANG) + " vàng.";
             return null;
         }
         /// <summary>Chế Thiên Quái Thạch (make_tianguashi): trừ Phi Yên Thạch và 100 vàng trước, rồi xét tỉ lệ; trả true khi được viên</summary>

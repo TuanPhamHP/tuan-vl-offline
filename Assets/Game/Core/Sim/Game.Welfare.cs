@@ -36,10 +36,10 @@ namespace LacKiem.Sim
             NdTo(NangDong.ONLINE, b / 60);
             // Túi Quà Võ Lâm (Game.TuiQua.cs): xét hết hạn khi mở game, qua ngày; online đủ 60 phút trong ngày thì nhận 5 túi
             TqTick();
-            if (a < TuiQua.ONLINE_MIN * 60 && b >= TuiQua.ONLINE_MIN * 60) TqGive(TuiQua.ONLINE_N, "Online " + Js.Num(TuiQua.ONLINE_MIN) + " phút");
+            if (a < TuiQua.ONLINE_MIN * 60 && b >= TuiQua.ONLINE_MIN * 60) TqGive(TuiQua.ONLINE_N, "Online " + Js.Grp(TuiQua.ONLINE_MIN) + " phút");
             // Sự kiện tháng (Game.SuKienThang.cs): xét sang tháng như Túi Quà; online 60 phút trong ngày nhận Hộp Quà Sự Kiện
             SktTick();
-            if (a < TuiQua.ONLINE_MIN * 60 && b >= TuiQua.ONLINE_MIN * 60) SktGive(SuKienThang.SRC_ONLINE, "Online " + Js.Num(TuiQua.ONLINE_MIN) + " phút");
+            if (a < TuiQua.ONLINE_MIN * 60 && b >= TuiQua.ONLINE_MIN * 60) SktGive(SuKienThang.SRC_ONLINE, "Online " + Js.Grp(TuiQua.ONLINE_MIN) + " phút");
             bool opened = false;
             foreach (var gift in Welfare.ONLINE) { double need = gift.Minutes * 60; if (a < need && b >= need) opened = true; }
             if (turned || opened) Rev++;
@@ -84,14 +84,14 @@ namespace LacKiem.Sim
             c.Mats[Welfare.K_AT] = ((long)c.Mats[Welfare.K_AT] & ~(mask << sh)) | (((minute + 1) & mask) << sh);
             c.LsK += gift.LsK; c.LsT += gift.LsT;
             string what = "";
-            if (xp > 0) what += Js.Num(xp) + " kinh nghiệm, ";
-            what += Js.Num(gift.LsK) + " linh thạch khóa";
-            if (gift.LsT > 0) what += ", " + Js.Num(gift.LsT) + " linh thạch";
+            if (xp > 0) what += Js.Grp(xp) + " kinh nghiệm, ";
+            what += Js.Grp(gift.LsK) + " linh thạch khóa";
+            if (gift.LsT > 0) what += ", " + Js.Grp(gift.LsT) + " linh thạch";
             // Hạt giống tặng kèm vào hành trang, bản khóa như linh thạch khóa
-            if (gift.Seed != null && gift.SeedN > 0) { string sk = Shops.MatKey(gift.Seed, true); c.Mats[sk] = c.Mats[sk] + gift.SeedN; what += ", " + Js.Num(gift.SeedN) + " hạt " + ItemLooks.Goods(gift.Seed).Name; }
+            if (gift.Seed != null && gift.SeedN > 0) { string sk = Shops.MatKey(gift.Seed, true); c.Mats[sk] = c.Mats[sk] + gift.SeedN; what += ", " + Js.Grp(gift.SeedN) + " hạt " + ItemLooks.Goods(gift.Seed).Name; }
             // Hộp nguyên liệu sự kiện (chủ dự án 27/12/2026)
             if (gift.Boxes > 0 && SktGiveN(gift.Boxes, null) > 0) what += ", " + Js.Num(gift.Boxes) + " " + SuKienThang.LOOKS[SuKienThang.HOP].Name;
-            Log("Quà Online " + Js.Num(gift.Minutes) + " phút: nhận " + what + ".", "good");
+            Log("Quà Online " + Js.Grp(gift.Minutes) + " phút: nhận " + what + ".", "good");
             if (xp > 0) GainXp(xp);
             Rev++; return true;
         }

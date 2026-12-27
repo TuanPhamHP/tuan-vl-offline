@@ -158,7 +158,7 @@ namespace LacKiem.Data
         public static string SayAppear(WbBoss b, string sect) => SayAppear(b) + $" Lần này {b.Name} dùng võ công {SectName(sect)}.";
         public static string SectName(string sect) => Skills.SECTS[sect]?.Name ?? sect;
         /// <summary>Tin thưởng báo toàn server (câu của gf_EventGiveRandAward)</summary>
-        public static string SayLucky(string who, string from, string item, double n) => $"Chúc mừng người chơi {who} trong {from} nhận được {item}*{Js.Num(n)}";
+        public static string SayLucky(string who, string from, string item, double n) => $"Chúc mừng người chơi {who} trong {from} nhận được {item}*{Js.Grp(n)}";
         public static string SayEscape(WbBoss b) => $"Sau một hồi chiến đấu kịch liệt, {b.Name} ở {b.MapName} đã chạy thoát!";
         public static string SayKilled(WbBoss b, string killer) => $"Sau một hồi chiến đấu kịch liệt, cuối cùng {b.Name} đã bị {killer} tiêu diệt thành công.";
 

@@ -88,7 +88,7 @@ namespace LacKiem.Data
         public static string Text(GemDef g, int part)
         {
             var l = Live(g, part);
-            if (l.Length == 0) return g.Magic[part] == "state_poison_damage" ? $"Độc sát {Js.Num(g.Raw[part] / 10)} điểm mỗi lần trúng (chưa có tác dụng)" : g.Magic[part];
+            if (l.Length == 0) return g.Magic[part] == "state_poison_damage" ? $"Độc sát {Js.Grp(g.Raw[part] / 10)} điểm mỗi lần trúng (chưa có tác dụng)" : g.Magic[part];
             var parts = new List<string>(); foreach (var a in l) parts.Add(Jx2Attrs.Text(a));
             return string.Join(", ", parts);
         }

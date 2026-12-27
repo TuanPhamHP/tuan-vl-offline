@@ -123,8 +123,8 @@ namespace LacKiem.Sim
             SumonDay(); var r = SectTaskReward();
             t.On = false; s.Today++; s.Done++; s.Streak = r.Round ? 0 : s.Streak + 1; if (r.Round) s.Rounds++;
             c.Money += r.Money; c.LsT += r.LsT; GainSumon(r.Pts); if (r.Round) GainFame(Economy.SUMON_ROUND_FAME);
-            Log("Trả việc sư môn: " + Js.Num(r.Xp) + " kinh nghiệm, " + Economy.Money(r.Money) + ", " + Js.Num(r.Pts) + " điểm sư môn."
-                + (r.Round ? " Khép một vòng " + Js.Num(Economy.SUMON_ROUND) + " việc, sư môn thưởng thêm, được " + Js.Num(Economy.SUMON_ROUND_FAME) + " danh vọng và " + Js.Num(r.LsT) + " linh thạch." : ""), "quest");
+            Log("Trả việc sư môn: " + Js.Grp(r.Xp) + " kinh nghiệm, " + Economy.Money(r.Money) + ", " + Js.Grp(r.Pts) + " điểm sư môn."
+                + (r.Round ? " Khép một vòng " + Js.Grp(Economy.SUMON_ROUND) + " việc, sư môn thưởng thêm, được " + Js.Grp(Economy.SUMON_ROUND_FAME) + " danh vọng và " + Js.Grp(r.LsT) + " linh thạch." : ""), "quest");
             GainXp(r.Xp); SumonBookEvent(); NdAdd(NangDong.SUMON);
             // Phần thưởng đặc biệt của việc sư môn: mật tịch sơ cấp, phổ thông cao (task_head.lua PayAward; Sim/Game.MatTichNguon.cs)
             MtSectRoll();
@@ -145,8 +145,8 @@ namespace LacKiem.Sim
             var t = Sumon.Task; if (!t.On) return "";
             string map = World.MAP[t.Map]?.Name ?? t.Map, mob = World.MOBS[t.Mob]?.Name ?? t.Mob;
             if (t.Kind == "talk") return "Đưa thư cho " + Quests.NpcName(t.Npc) + " ở " + map;
-            if (t.Kind == "collect") return "Thu " + Js.Num(t.Need) + " " + t.Item + " từ " + mob + " ở " + map;
-            return "Hạ " + Js.Num(t.Need) + " " + mob + " ở " + map;
+            if (t.Kind == "collect") return "Thu " + Js.Grp(t.Need) + " " + t.Item + " từ " + mob + " ở " + map;
+            return "Hạ " + Js.Grp(t.Need) + " " + mob + " ở " + map;
         }
         /// <summary>Lời sứ giả theo phái của nhân vật: lời giao việc đang làm, hoặc lời khen khi việc đã đủ số; rỗng khi chưa nhận</summary>
         public string SectTaskSay()
@@ -181,7 +181,7 @@ namespace LacKiem.Sim
         void SectKill(MobDef d)
         {
             var t = C.Sumon?.Task; if (t == null || !t.On || t.Mob != d.Id || t.N >= t.Need || (t.Kind != "kill" && t.Kind != "collect")) return;
-            if (t.Kind == "collect") { if (!smDropRng.Chance(Economy.SUMON_DROP)) return; Log("Nhặt được " + t.Item + " (" + Js.Num(t.N + 1) + "/" + Js.Num(t.Need) + ").", "quest"); }
+            if (t.Kind == "collect") { if (!smDropRng.Chance(Economy.SUMON_DROP)) return; Log("Nhặt được " + t.Item + " (" + Js.Grp(t.N + 1) + "/" + Js.Grp(t.Need) + ").", "quest"); }
             t.N++; Emit(new QuestEvent()); Rev++;
             if (t.N >= t.Need) Log("Xong việc sư môn, về gặp sứ giả môn phái ở thành nào cũng được.", "quest");
         }

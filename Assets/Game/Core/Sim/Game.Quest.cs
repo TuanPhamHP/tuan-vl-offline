@@ -118,7 +118,7 @@ namespace LacKiem.Sim
             if (DanhVong.Is(q)) return DvTurnIn(q);
             int mi = Quests.MAIN.IndexOf(q); double st0 = mi >= 0 ? Economy.StoneQuest(mi) : 1;
             int pt = Economy.PotDropTier(q.Lvl, false); c.Quests.Delete(id); c.Qdone.Add(id); c.Money += q.Gold; c.LsK += st0; c.Iron += q.Iron ?? 0; c.Pots["hp"][pt] += q.Pots ?? 0;
-            Log("Hoàn thành \"" + q.Name + "\": " + Js.Num(q.Xp) + " kinh nghiệm, " + Economy.Money(q.Gold) + ", " + Js.Num(st0) + " linh thạch khóa, " + Js.Num(q.Iron ?? 0) + " tinh thiết, " + Js.Num(q.Pots ?? 0) + " " + Economy.POTS["hp"][pt].Name + ", " + Js.Num(q.Fame) + " danh vọng.", "quest");
+            Log("Hoàn thành \"" + q.Name + "\": " + Js.Grp(q.Xp) + " kinh nghiệm, " + Economy.Money(q.Gold) + ", " + Js.Grp(st0) + " linh thạch khóa, " + Js.Grp(q.Iron ?? 0) + " tinh thiết, " + Js.Grp(q.Pots ?? 0) + " " + Economy.POTS["hp"][pt].Name + ", " + Js.Grp(q.Fame) + " danh vọng.", "quest");
             GainFame(q.Fame);
             if (q.ItemQ.HasValue && !Chars.BagFull(c)) { var it = NewItem(Rng, c.NextId++, c.Sect, c.Lvl, q.ItemQ.Value, (mi + 1) % 2 != 0 ? "weapon" : "armor", wpnRng, BranchWeapon); c.Bag.Add(it); Emit(new LootEvent { Kind = "item", Text = Items.ItemName(it), Q = it.Q }); }
             GainXp(q.Xp); Emit(new QuestEvent()); Rev++; return true;
@@ -134,9 +134,9 @@ namespace LacKiem.Sim
                 {
                     // Nộp vật phẩm: đủ món thì trừ (món khóa trước) rồi qua bước, thiếu thì NPC nhắc còn thiếu bao nhiêu
                     string name = ItemLooks.Goods(s.Item)?.Name ?? s.Item; double have = GoodsHave(s.Item, true) + GoodsHave(s.Item, false);
-                    if (have < s.Need) { say = $"Còn thiếu {Js.Num(s.Need - have)} {name}. Ngự Các có bán đấy."; Log(Quests.NpcName(npc) + ": \"" + say + "\"", "quest"); continue; }
+                    if (have < s.Need) { say = $"Còn thiếu {Js.Grp(s.Need - have)} {name}. Ngự Các có bán đấy."; Log(Quests.NpcName(npc) + ": \"" + say + "\"", "quest"); continue; }
                     double left = s.Need; foreach (bool lk in new[] { true, false }) { string k = Shops.MatKey(s.Item, lk); double take = Math.Min(left, C.Mats[k]); C.Mats[k] = C.Mats[k] - take; left -= take; }
-                    Log($"Đã nộp {Js.Num(s.Need)} {name} cho {Quests.NpcName(npc)}.", "quest");
+                    Log($"Đã nộp {Js.Grp(s.Need)} {name} cho {Quests.NpcName(npc)}.", "quest");
                     say = s.Say ?? ""; if (say != "") Log(Quests.NpcName(npc) + ": \"" + say + "\"", "quest"); Advance(id); continue;
                 }
                 if (s.Kind != "talk") continue;
@@ -269,7 +269,7 @@ namespace LacKiem.Sim
                     if ((waveIdle += dt) < 30) { if ((waveCall -= dt) <= 0) { waveCall = 2; foreach (var m in left) Aggro(m, Player); } return; }
                     Mobs = Mobs.FindAll(m => !left.Contains(m));
                 }
-                wave = new List<double>(); waveIdle = 0; Log("Đẩy lui đợt " + Js.Num(st.N + 1) + "/" + Js.Num(s.Need) + ".", "quest"); Progress(o.Quest); return;
+                wave = new List<double>(); waveIdle = 0; Log("Đẩy lui đợt " + Js.Grp(st.N + 1) + "/" + Js.Grp(s.Need) + ".", "quest"); Progress(o.Quest); return;
             }
             if (d > 4 || World.MOBS[s.Mob] == null) return;
             var def = World.MOBS[s.Mob]; var camp = Map.Def.Camps.Find(x => x.Mob == s.Mob); double lvl = camp != null ? camp.Lvl : C.Lvl, k = 3 + st.N;
@@ -279,7 +279,7 @@ namespace LacKiem.Sim
                 // Đợt cuối có một tinh anh dẫn đầu
                 var m = MkMob(def, lvl, q?.X ?? o.X, q?.Y ?? o.Y, i == 0 && st.N == s.Need - 1); Aggro(m, Player); wave.Add(m.Id);
             }
-            Log("Đợt " + Js.Num(st.N + 1) + "/" + Js.Num(s.Need) + ": " + def.Name + " kéo tới.", "quest");
+            Log("Đợt " + Js.Grp(st.N + 1) + "/" + Js.Grp(s.Need) + ": " + def.Name + " kéo tới.", "quest");
         }
         /// <summary>Số lần truy nã đã trả hôm nay (ngày GMT+7 theo đồng hồ nhân vật; đã qua ngày mà chưa đếm thì 0)</summary>
         public double BountyToday() { var m = C.Mats; return m == null || m[Economy.K_BOUNTY_DAY] != Economy.DayOf(C.Epoch) ? 0 : Math.Max(0, m[Economy.K_BOUNTY_N]); }
@@ -327,7 +327,7 @@ namespace LacKiem.Sim
             BountyDay(); double a = BountyToday() + 1; c.Mats[Economy.K_BOUNTY_NTH] = a;
             c.Bounty.On = true; c.Bounty.Map = m.Id; c.Bounty.Mob = cp.Mob; c.Bounty.N = 0;
             c.Bounty.Need = BountyBig(a) ? Economy.BOUNTY_BIG_KILL * a : Rng.Int(Economy.BOUNTY_KILL_MIN, Economy.BOUNTY_KILL_MAX);
-            Log($"Nhận truy nã lần {Js.Num(a)} hôm nay: {Js.Num(c.Bounty.Need)} {World.MOBS[cp.Mob].Name}.", "quest"); Rev++; return true;
+            Log($"Nhận truy nã lần {Js.Grp(a)} hôm nay: {Js.Grp(c.Bounty.Need)} {World.MOBS[cp.Mob].Name}.", "quest"); Rev++; return true;
         }
         /// <summary>
         /// Thưởng nếu trả lệnh đang nhận lúc này: kinh nghiệm bằng số con phải hạ nhân kinh nghiệm một con quái cùng cấp nhân vật; lần lớn
@@ -377,11 +377,11 @@ namespace LacKiem.Sim
             BountyDay(); c.Mats[Economy.K_BOUNTY_N] = BountyToday() + 1; c.Mats.Delete(Economy.K_BOUNTY_NTH);
             // Lệnh lớn: linh thạch, điểm luyện, Điểm Tiếu Y, hộp nguyên liệu sự kiện (chủ dự án 27/12/2026)
             string extra = "";
-            if (r.LsT > 0) { c.LsT += r.LsT; extra += ", " + Js.Num(r.LsT) + " linh thạch"; }
-            if (r.TuVi > 0) { c.TuVi = Math.Min(TuViMax, c.TuVi + r.TuVi); extra += ", " + Js.Num(r.TuVi) + " điểm luyện"; }
-            if (r.TieuY > 0) { c.Mats[ThoiTrang.K_PTS] = Math.Max(0, c.Mats[ThoiTrang.K_PTS]) + r.TieuY; extra += ", " + Js.Num(r.TieuY) + " Điểm Tiếu Y"; }
+            if (r.LsT > 0) { c.LsT += r.LsT; extra += ", " + Js.Grp(r.LsT) + " linh thạch"; }
+            if (r.TuVi > 0) { c.TuVi = Math.Min(TuViMax, c.TuVi + r.TuVi); extra += ", " + Js.Grp(r.TuVi) + " điểm luyện"; }
+            if (r.TieuY > 0) { c.Mats[ThoiTrang.K_PTS] = Math.Max(0, c.Mats[ThoiTrang.K_PTS]) + r.TieuY; extra += ", " + Js.Grp(r.TieuY) + " Điểm Tiếu Y"; }
             if (r.Boxes > 0 && SktGiveN(r.Boxes, null) > 0) extra += ", " + Js.Num(r.Boxes) + " " + SuKienThang.LOOKS[SuKienThang.HOP].Name;
-            Log("Nhận thưởng truy nã: " + Js.Num(r.Xp) + " kinh nghiệm, " + Economy.Money(r.Money) + ", " + Js.Num(r.Iron) + " tinh thiết, " + Js.Num(r.LsK) + " linh thạch khóa" + extra + ".", "quest");
+            Log("Nhận thưởng truy nã: " + Js.Grp(r.Xp) + " kinh nghiệm, " + Economy.Money(r.Money) + ", " + Js.Grp(r.Iron) + " tinh thiết, " + Js.Grp(r.LsK) + " linh thạch khóa" + extra + ".", "quest");
             GainXp(r.Xp); NdAdd(NangDong.TRUY_NA); Emit(new QuestEvent()); Rev++; return true;
         }
         public string Describe(Item it) => Items.Q_NAME[(int)it.Q] + " " + Items.ItemName(it);

@@ -50,10 +50,10 @@ namespace LacKiem.Sim
             var s = HoaPhung.Step(HpHeld); if (s == null) return "";
             switch (s.Kind)
             {
-                case "kill": return s.Mob2 == null ? $"{Js.Num(Math.Min(HpN, s.Need))}/{Js.Num(s.Need)}" : $"Cầm Tiên Tử {Js.Num(Math.Min(HpN, s.Need))}/{Js.Num(s.Need)}, Kiếm tiên Tử {Js.Num(Math.Min(HpN2, s.Need2))}/{Js.Num(s.Need2)}";
-                case "item": return $"{Js.Num(Math.Min(GoodsAll(s.Item), s.Need))}/{Js.Num(s.Need)} {ItemLooks.Goods(s.Item)?.Name}" + (s.Gold > 0 ? $", {Js.Num(s.Gold)} vàng" : "");
+                case "kill": return s.Mob2 == null ? $"{Js.Grp(Math.Min(HpN, s.Need))}/{Js.Grp(s.Need)}" : $"Cầm Tiên Tử {Js.Grp(Math.Min(HpN, s.Need))}/{Js.Grp(s.Need)}, Kiếm tiên Tử {Js.Grp(Math.Min(HpN2, s.Need2))}/{Js.Grp(s.Need2)}";
+                case "item": return $"{Js.Grp(Math.Min(GoodsAll(s.Item), s.Need))}/{Js.Grp(s.Need)} {ItemLooks.Goods(s.Item)?.Name}" + (s.Gold > 0 ? $", {Js.Grp(s.Gold)} vàng" : "");
                 case "chau": { int n = 0; foreach (var k in HoaPhung.CHAU) if (GoodsAll(k) >= 1) n++; return $"{n}/4 Linh Châu"; }
-                case "chien": return $"{Js.Num(Math.Min(HpN, s.Need))}/{Js.Num(s.Need)} người phe địch";
+                case "chien": return $"{Js.Grp(Math.Min(HpN, s.Need))}/{Js.Grp(s.Need)} người phe địch";
                 default: return HpMet() ? "đã xong" : "chưa xong";
             }
         }
@@ -75,8 +75,8 @@ namespace LacKiem.Sim
             if (HpNear(role) == null) return "Đứng gần người giao việc mới nhận được.";
             if (id == HoaPhung.FIRST)
             {
-                if (C.Rebirth * 100 + C.Lvl < HoaPhung.REBIRTH * 100 + HoaPhung.LVL) return $"Cần trùng sinh {Js.Num(HoaPhung.REBIRTH)} cấp {Js.Num(HoaPhung.LVL)} trở lên.";
-                if (C.Merit < HoaPhung.MERIT) return $"Cần công trạng {Js.Num(HoaPhung.MERIT)} trở lên.";
+                if (C.Rebirth * 100 + C.Lvl < HoaPhung.REBIRTH * 100 + HoaPhung.LVL) return $"Cần trùng sinh {Js.Grp(HoaPhung.REBIRTH)} cấp {Js.Grp(HoaPhung.LVL)} trở lên.";
+                if (C.Merit < HoaPhung.MERIT) return $"Cần công trạng {Js.Grp(HoaPhung.MERIT)} trở lên.";
                 if (GoodsAll(ThaiNhatThap.HHLJ) < 1) return "Phải mang theo 1 Hoang Hỏa Lưu Kim (qua ải 5 Thái Nhất Tháp).";
             }
             if (Chars.BagFull(C)) return "Hành trang đã đầy.";
@@ -98,7 +98,7 @@ namespace LacKiem.Sim
             if (s.To != role) return "Trả việc này ở người khác.";
             if (HpNear(role) == null) return "Đứng gần người nhận mới trả được.";
             if (!HpMet()) return "Chưa xong việc: " + HpProgress() + ".";
-            if (s.Gold > 0 && C.Money < TrangBiBo.Money(s.Gold)) return $"Cần {Js.Num(s.Gold)} vàng.";
+            if (s.Gold > 0 && C.Money < TrangBiBo.Money(s.Gold)) return $"Cần {Js.Grp(s.Gold)} vàng.";
             if (Chars.BagFull(C)) return "Hành trang đã đầy.";
             return null;
         }
@@ -108,12 +108,12 @@ namespace LacKiem.Sim
         {
             var s = HoaPhung.Step(HpHeld); if (s == null || s.Skip <= 0) return "Việc này không bỏ qua được.";
             if (HpNear(s.To) == null) return "Đứng gần người nhận mới bỏ qua được.";
-            return TklHave() < s.Skip ? $"Cần {Js.Num(s.Skip)} Thiên Kiêu Lệnh." : null;
+            return TklHave() < s.Skip ? $"Cần {Js.Grp(s.Skip)} Thiên Kiêu Lệnh." : null;
         }
         public bool HpSkip()
         {
             var why = HpSkipWhy(); if (why != null) { Log(why, "bad"); return false; }
-            var s = HoaPhung.Step(HpHeld); TklPay(s.Skip); Log($"Nộp {Js.Num(s.Skip)} Thiên Kiêu Lệnh để coi như xong {s.Name}.", "info");
+            var s = HoaPhung.Step(HpHeld); TklPay(s.Skip); Log($"Nộp {Js.Grp(s.Skip)} Thiên Kiêu Lệnh để coi như xong {s.Name}.", "info");
             return HpFinish(s.To, true);
         }
         bool HpFinish(string role, bool skip)
@@ -126,7 +126,7 @@ namespace LacKiem.Sim
             if (s.Gold > 0) C.Money -= TrangBiBo.Money(s.Gold);
             C.Mats[HoaPhung.K_DONE] = s.Id; C.Mats[HoaPhung.K_HELD] = 0; C.Mats[HoaPhung.K_N] = 0; C.Mats[HoaPhung.K_N2] = 0; C.Mats[HoaPhung.K_MET] = 0;
             double xp = WorldBoss.Xp(s.Xp, C.Lvl, C.Rebirth); GainXp(xp);
-            Log($"Hoàn thành {s.Name}: {Js.Num(xp)} kinh nghiệm.", "good");
+            Log($"Hoàn thành {s.Name}: {Js.Grp(xp)} kinh nghiệm.", "good");
             if (s.Id == HoaPhung.LAST) Log("Đã xong chuỗi nhiệm vụ Hỏa Phụng: vào Vạn Linh Đài qua Yêu Hồ để nâng vũ khí và gọi Hoang Hỏa Lưu Kim (Chân thân).", "quest");
             Emit(new QuestEvent()); Rev++; return true;
         }
@@ -158,13 +158,13 @@ namespace LacKiem.Sim
         void HpGive(string item, double need)
         {
             var k = Shops.MatKey(item, true); C.Mats[k] = Math.Max(0, C.Mats[k]) + 1;
-            Log($"Nhận được {ItemLooks.Goods(item)?.Name} ({Js.Num(GoodsAll(item))}/{Js.Num(need)}).", "quest"); Emit(new QuestEvent()); Rev++;
+            Log($"Nhận được {ItemLooks.Goods(item)?.Name} ({Js.Grp(GoodsAll(item))}/{Js.Grp(need)}).", "quest"); Emit(new QuestEvent()); Rev++;
         }
         /// <summary>Người chơi hạ một người phe địch ở chiến trường (Game.BfDown): đếm cho bước Huyết tế</summary>
         void HpBattleKill()
         {
             var s = HoaPhung.Step(HpHeld); if (s == null || s.Kind != "chien" || HpN >= s.Need) return;
-            C.Mats[HoaPhung.K_N] = HpN + 1; if (HpN >= s.Need) Log($"Đã hạ đủ {Js.Num(s.Need)} người phe địch: về gặp Hỏa Phụng Tử trả việc {s.Name}.", "quest");
+            C.Mats[HoaPhung.K_N] = HpN + 1; if (HpN >= s.Need) Log($"Đã hạ đủ {Js.Grp(s.Need)} người phe địch: về gặp Hỏa Phụng Tử trả việc {s.Name}.", "quest");
         }
         /// <summary>Hạ Hoang Hỏa Lưu Kim ở ải 5 Thái Nhất Tháp (kill_fenghuoliujin_call_back): chỉ tính bản Anh Hùng khi đang làm bước 268</summary>
         void HpTntBoss(int mode)
@@ -245,7 +245,7 @@ namespace LacKiem.Sim
             // InitScript tzwj_boss.lua: điểm công thêm 100, hộ giáp 200, phòng ngũ hành mỗi hệ +150
             AddBuff(b, new Buff { Id = "hp_tzwj", Name = "Thiên Tử Uy", T = 99999, Dur = 99999, Good = true, Dmg = 100, Pdef = 200, Mdef = 200, Src = b.Id });
             hpBossId = b.Id; hpBossLeft = HoaPhung.BOSS_LIFE;
-            Log($"{HoaPhung.BOSS_NAME} xuất hiện! Hạ trong {Js.Num(HoaPhung.BOSS_LIFE / 60)} phút.", "bad"); Rev++; return true;
+            Log($"{HoaPhung.BOSS_NAME} xuất hiện! Hạ trong {Js.Grp(HoaPhung.BOSS_LIFE / 60)} phút.", "bad"); Rev++; return true;
         }
         /// <summary>Boss chết (npc_huanghuoliujin_death.lua): người gọi còn ở Vạn Linh Đài thì tăng lượt tuần, nhận 1 Hoang Hỏa Chi Tâm</summary>
         void HpBossDie()
@@ -253,7 +253,7 @@ namespace LacKiem.Sim
             hpBossId = 0; if (Map.Def.Id != HoaPhungGen.VLD_MAP) return;
             double wk = NangDong.WeekOf(Economy.DayOf(C.Epoch)); C.Mats[HoaPhung.K_WEEK_N] = HpWeekN() + 1; C.Mats[HoaPhung.K_WEEK] = wk;
             var k = Shops.MatKey(HoaPhung.HHCT, true); C.Mats[k] = Math.Max(0, C.Mats[k]) + HoaPhung.BOSS_HHCT;
-            Log($"Hạ {HoaPhung.BOSS_NAME}: nhận {Js.Num(HoaPhung.BOSS_HHCT)} Hoang Hỏa Chi Tâm.", "good"); Rev++;
+            Log($"Hạ {HoaPhung.BOSS_NAME}: nhận {Js.Grp(HoaPhung.BOSS_HHCT)} Hoang Hỏa Chi Tâm.", "good"); Rev++;
         }
 
         /* ---------------- Vào, rời Vạn Linh Đài ---------------- */
@@ -265,7 +265,7 @@ namespace LacKiem.Sim
             if (Dungeon != null || Bf != null || Testing != null || Duel != null) return "Đang bận việc khác.";
             if (Dead) return "Đang trọng thương.";
             double need = HoaPhung.VLD_TKL * (Allies.Count + 1);
-            return TklHave() < need ? $"Cần {Js.Num(need)} Thiên Kiêu Lệnh (mỗi người trong đội 1 lệnh)." : null;
+            return TklHave() < need ? $"Cần {Js.Grp(need)} Thiên Kiêu Lệnh (mỗi người trong đội 1 lệnh)." : null;
         }
         public bool EnterVld()
         {

@@ -138,8 +138,8 @@ namespace LacKiem.Sim
             var d = Mounts.Get(MountRules.CHIEN_TUONG); if (d == null) return "Không có Chiến Tượng.";
             if (HasMount(d.Id) && MountExpire(d.Id) == null) return "Đã có " + d.Name + ".";
             var why = Mounts.UseWhy(d, C); if (why != null) return why;
-            if (C.MeritSpend < MountRules.CT_PTS) return "Cần " + Js.Num(MountRules.CT_PTS) + " điểm tích lũy chiến trường, đang có " + Js.Num(Math.Floor(C.MeritSpend)) + ".";
-            if (C.LsT < MountRules.CtLsT) return "Cần " + Js.Num(MountRules.CtLsT) + " linh thạch, đang có " + Js.Num(Math.Floor(C.LsT)) + ".";
+            if (C.MeritSpend < MountRules.CT_PTS) return "Cần " + Js.Grp(MountRules.CT_PTS) + " điểm tích lũy chiến trường, đang có " + Js.Grp(Math.Floor(C.MeritSpend)) + ".";
+            if (C.LsT < MountRules.CtLsT) return "Cần " + Js.Grp(MountRules.CtLsT) + " linh thạch, đang có " + Js.Grp(Math.Floor(C.LsT)) + ".";
             return null;
         }
         /// <summary>Đổi Chiến Tượng: trừ điểm tích lũy, linh thạch, nhận con 90 ngày (đang có bản có hạn thì kéo hạn tới mốc xa hơn)</summary>
@@ -149,7 +149,7 @@ namespace LacKiem.Sim
             var d = Mounts.Get(MountRules.CHIEN_TUONG);
             C.MeritSpend -= MountRules.CT_PTS; C.LsT -= MountRules.CtLsT;
             GainMountTimed(d.Id, MountRules.CT_DAYS * 86400);
-            Log("Đổi " + d.Name + " (" + Js.Num(MountRules.CT_DAYS) + " ngày), hết " + Js.Num(MountRules.CT_PTS) + " điểm tích lũy, " + Js.Num(MountRules.CtLsT) + " linh thạch.", "good");
+            Log("Đổi " + d.Name + " (" + Js.Grp(MountRules.CT_DAYS) + " ngày), hết " + Js.Grp(MountRules.CT_PTS) + " điểm tích lũy, " + Js.Grp(MountRules.CtLsT) + " linh thạch.", "good");
             Rev++; return true;
         }
     }

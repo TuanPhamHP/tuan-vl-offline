@@ -210,7 +210,7 @@ namespace LacKiem.Sim
             C.Money += pay; g.S.Money -= pay;
             while (g.S.Bought.Count <= i) g.S.Bought.Add(0);
             g.S.Bought[i] += n;
-            Log($"Đã bán {Js.Num(n)} {(b.Goods == "iron" ? "tinh thiết" : ItemLooks.Goods(b.Goods)?.Name ?? b.Goods)} cho {g.Def.Name}.", "good"); Rev++; NdAdd(NangDong.BAN);
+            Log($"Đã bán {Js.Grp(n)} {(b.Goods == "iron" ? "tinh thiết" : ItemLooks.Goods(b.Goods)?.Name ?? b.Goods)} cho {g.Def.Name}.", "good"); Rev++; NdAdd(NangDong.BAN);
             GhFr(g, GiangHo.FR_STALL); GhMet(g, "thu mua của bạn");
             if (GhChatK > 0 && GhNext() < 0.6) GhSay(g, "ln", "cam_on_ban", 0.5, null, true);
             return n;

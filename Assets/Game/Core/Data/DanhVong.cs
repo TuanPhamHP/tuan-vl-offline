@@ -250,7 +250,7 @@ namespace LacKiem.Data
         public static string UseLine(string id)
         {
             var (f, n) = ItemGain(id); if (f < 0) return null;
-            return "Dùng: cộng " + Js.Num(n) + " danh vọng " + FACTIONS[f].Name + " (phải mở danh vọng này trước).";
+            return "Dùng: cộng " + Js.Grp(n) + " danh vọng " + FACTIONS[f].Name + " (phải mở danh vọng này trước).";
         }
     }
 }

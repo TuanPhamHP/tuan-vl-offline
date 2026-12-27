@@ -107,11 +107,11 @@ namespace LacKiem.Data
         public static string UseLine(string id)
         {
             string N(string k) => ItemLooks.Goods(k)?.Name ?? k;
-            if (id == TAY_TRAN) return $"Dùng: nhận {Js.Num(QI_TAY_TRAN)} chân khí vào Khí Hải, chỉ khi Khí Hải cộng Đan Điền dưới {Js.Num(TAY_TRAN_LIMIT)}. Cần có cảnh giới Kinh mạch.";
-            if (QiOf(id) > 0) return $"Dùng: nhận {Js.Num(QiOf(id))} chân khí vào Khí Hải. Cần có cảnh giới Kinh mạch.";
-            if (id == DONG_NHAN) return $"Đột phá Võ Vương, Võ Tôn và đả thông huyệt tầng 4. {Js.Num(CRAFT_DONG)} cái ghép được 1 {N(NGAN_NHAN)} ở Nhạc Bất Quần, Hoa Sơn.";
-            if (id == NGAN_NHAN) return $"Đả thông huyệt tầng 5 ({Js.Num(MAT[5].N)} cái mỗi lần thử) và tầng 6 ({Js.Num(MAT[6].N)} cái).";
-            if (id == TU_LINH_HOAN) return $"Dùng: thêm {Js.Num(TU_LINH_MIN)} phút Tụ Linh. Ủy thác rời mạng thì mỗi phút được {Js.Num(TU_LINH_QI_MIN)} chân khí.";
+            if (id == TAY_TRAN) return $"Dùng: nhận {Js.Grp(QI_TAY_TRAN)} chân khí vào Khí Hải, chỉ khi Khí Hải cộng Đan Điền dưới {Js.Grp(TAY_TRAN_LIMIT)}. Cần có cảnh giới Kinh mạch.";
+            if (QiOf(id) > 0) return $"Dùng: nhận {Js.Grp(QiOf(id))} chân khí vào Khí Hải. Cần có cảnh giới Kinh mạch.";
+            if (id == DONG_NHAN) return $"Đột phá Võ Vương, Võ Tôn và đả thông huyệt tầng 4. {Js.Grp(CRAFT_DONG)} cái ghép được 1 {N(NGAN_NHAN)} ở Nhạc Bất Quần, Hoa Sơn.";
+            if (id == NGAN_NHAN) return $"Đả thông huyệt tầng 5 ({Js.Grp(MAT[5].N)} cái mỗi lần thử) và tầng 6 ({Js.Grp(MAT[6].N)} cái).";
+            if (id == TU_LINH_HOAN) return $"Dùng: thêm {Js.Grp(TU_LINH_MIN)} phút Tụ Linh. Ủy thác rời mạng thì mỗi phút được {Js.Grp(TU_LINH_QI_MIN)} chân khí.";
             if (id == DICH_CAN) return "Tẩy một mạch ở bảng Kinh mạch: mọi huyệt về tầng 0, chân khí trả về Khí Hải.";
             return null;
         }
@@ -165,13 +165,13 @@ namespace LacKiem.Data
         /// <summary>Chữ kỹ năng của huyệt node ở cấp l cho thẻ huyệt</summary>
         public static string SkillText(int node, int l)
         {
-            int i = System.Math.Max(0, System.Math.Min(5, l - 1)); string n = SkillName(node) + " cấp " + Js.Num(System.Math.Max(1, l));
+            int i = System.Math.Max(0, System.Math.Min(5, l - 1)); string n = SkillName(node) + " cấp " + Js.Grp(System.Math.Max(1, l));
             switch (node)
             {
-                case SK_CAP_TOC: return $"{n}: bật tắt, mỗi giây tốn {Js.Num(CAP_TOC_STAMINA)} thể lực; khi di chuyển mỗi {Js.Num(CAP_TOC_EVERY)} giây tăng tốc {Js.Num(CAP_TOC_STEP[i])}%, tối đa {Js.Num(CAP_TOC_CAP[i])}%; né tránh +{Js.Num(CAP_TOC_DODGE[i])}. Không dùng khi cưỡi ngựa.";
-                case SK_THIEM_HIEN: return $"{n}: tốn 5% nội lực, chớp mắt dịch chuyển tới {Js.Num(THIEM_RANGE)} ô theo hướng đang nhìn. Hồi chiêu {Js.Num(THIEM_CD[i])} giây.";
-                case SK_PHA_PHU: return $"{n}: tốn 5% nội lực, {Js.Num(PHA_PHU_DUR)} giây sinh lực tối đa +{Js.Num(PHA_PHU_HP[i])}, phòng nội và ngoại +{Js.Num(PHA_PHU_DEF[i])}. Hồi chiêu {Js.Num(PHA_PHU_CD)} giây.";
-                case SK_NOI_HOA: return $"{n} (bị động): Nội công +{Js.Num(NOI_HOA_ENE[i])}, đánh chí mạng +{Js.Num(NOI_HOA_CRIT[i])}%.";
+                case SK_CAP_TOC: return $"{n}: bật tắt, mỗi giây tốn {Js.Grp(CAP_TOC_STAMINA)} thể lực; khi di chuyển mỗi {Js.Grp(CAP_TOC_EVERY)} giây tăng tốc {Js.Grp(CAP_TOC_STEP[i])}%, tối đa {Js.Grp(CAP_TOC_CAP[i])}%; né tránh +{Js.Grp(CAP_TOC_DODGE[i])}. Không dùng khi cưỡi ngựa.";
+                case SK_THIEM_HIEN: return $"{n}: tốn 5% nội lực, chớp mắt dịch chuyển tới {Js.Grp(THIEM_RANGE)} ô theo hướng đang nhìn. Hồi chiêu {Js.Grp(THIEM_CD[i])} giây.";
+                case SK_PHA_PHU: return $"{n}: tốn 5% nội lực, {Js.Grp(PHA_PHU_DUR)} giây sinh lực tối đa +{Js.Grp(PHA_PHU_HP[i])}, phòng nội và ngoại +{Js.Grp(PHA_PHU_DEF[i])}. Hồi chiêu {Js.Grp(PHA_PHU_CD)} giây.";
+                case SK_NOI_HOA: return $"{n} (bị động): Nội công +{Js.Grp(NOI_HOA_ENE[i])}, đánh chí mạng +{Js.Grp(NOI_HOA_CRIT[i])}%.";
             }
             return null;
         }
@@ -269,7 +269,7 @@ namespace LacKiem.Data
         public static string Text(KmAttr a, int l)
         {
             double v = l >= 1 && l <= MAX_LEVEL ? a.V[l - 1] : 0;
-            if (a.Skill > 0) return $"Kỹ năng {a.Desc} cấp {Js.Num(l)}";
+            if (a.Skill > 0) return $"Kỹ năng {a.Desc} cấp {Js.Grp(l)}";
             return a.Desc.Replace("%d", Js.Num(v)).Replace("%%", "%");
         }
         /// <summary>

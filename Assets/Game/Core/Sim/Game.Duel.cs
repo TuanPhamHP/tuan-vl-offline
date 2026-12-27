@@ -86,8 +86,8 @@ namespace LacKiem.Sim
             if (Duel != null) return "Đang trong trận.";
             if (Testing != null) return "Đang thử võ công.";
             if (Dead) return "Đang trọng thương.";
-            if (c.Lvl < Arena.MIN_LVL) return "Cần cấp " + Js.Num(Arena.MIN_LVL) + ".";
-            if (c.Fame < Arena.MIN_FAME) return "Cần " + Js.Num(Arena.MIN_FAME) + " danh vọng.";
+            if (c.Lvl < Arena.MIN_LVL) return "Cần cấp " + Js.Grp(Arena.MIN_LVL) + ".";
+            if (c.Fame < Arena.MIN_FAME) return "Cần " + Js.Grp(Arena.MIN_FAME) + " danh vọng.";
             if (string.IsNullOrEmpty(c.Side)) return "Chưa chọn phe.";
             if (!InArena && World.HubOf(Map.Def.Id) != Map.Def.Id) return "Chỉ thách đấu được khi đang ở trong thành.";
             return null;
@@ -139,7 +139,7 @@ namespace LacKiem.Sim
             // Buff giữ lâu bật trong lúc đếm ngược như người chơi; hộ thân (khiên, giảm sát thương) để dành cho lúc nguy (Game.Duel.Brain.cs)
             foreach (var bs in FoeSkills(m)) if (bs.Kind == "buff" && !DuelGuard(bs)) { FoeResolve(m, bs, m.X, m.Y); if (Tr(bs.Cd)) Duel.Cds[bs.Id] = bs.Cd * (1 - m.St.Cdr); }
             DuelBrainNew(m);
-            Log("Lên đài: " + m.Name + " (mức " + t.Name + "). Hạ đối thủ trong " + Js.Num(Arena.TIME) + " giây.", "quest");
+            Log("Lên đài: " + m.Name + " (mức " + t.Name + "). Hạ đối thủ trong " + Js.Grp(Arena.TIME) + " giây.", "quest");
             NdAdd(NangDong.LOI_DAI);
             Emit(new QuestEvent()); Rev++; return true;
         }
@@ -385,8 +385,8 @@ namespace LacKiem.Sim
             int rank1 = Points.TierAt(Points.RANK_MARKS, c.Merit); if (rank1 > rank0) r.Rank = Points.RANKS[rank1];
             LastDuel = r;
             string why = d.Over == "time" ? "hết giờ" : d.Over == "quit" ? "bỏ cuộc" : d.Over == "left" ? "rời đài" : "bị hạ";
-            Log(win ? "Thắng " + d.Name + ": được " + Js.Num(r.Merit) + " công trạng." + (counted ? "" : " Hôm nay đã hết trận tính thưởng.")
-                    : "Thua " + d.Name + " (" + why + "): " + (counted ? "được " + Js.Num(r.Merit) + " công trạng, mất " + Js.Num(-r.Fame > 0 ? -r.Fame : 0) + " danh vọng." : "trận đánh cho vui, không mất gì."), win ? "good" : "bad");
+            Log(win ? "Thắng " + d.Name + ": được " + Js.Grp(r.Merit) + " công trạng." + (counted ? "" : " Hôm nay đã hết trận tính thưởng.")
+                    : "Thua " + d.Name + " (" + why + "): " + (counted ? "được " + Js.Grp(r.Merit) + " công trạng, mất " + Js.Grp(-r.Fame > 0 ? -r.Fame : 0) + " danh vọng." : "trận đánh cho vui, không mất gì."), win ? "good" : "bad");
             if (r.Rank != null) Log("Thăng quân hàm " + r.Rank + ".", "good");
             Emit(new QuestEvent()); Rev++;
         }

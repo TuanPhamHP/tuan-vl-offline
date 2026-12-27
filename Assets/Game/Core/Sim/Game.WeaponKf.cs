@@ -27,7 +27,7 @@ namespace LacKiem.Sim
             if (alt)
             {
                 string id = WeaponKf.ALT_ID[tier]; double n = WeaponKf.ALT_N[tier];
-                return GoodsAll(id) < n ? "Cần " + Js.Num(n) + " " + ItemLooks.Goods(id).Name + "." : null;
+                return GoodsAll(id) < n ? "Cần " + Js.Grp(n) + " " + ItemLooks.Goods(id).Name + "." : null;
             }
             if (GoodsAll(WeaponKf.THIEN_THACH) < WeaponKf.COST_TT[tier] || GoodsAll(WeaponKf.PHU) < WeaponKf.COST_PHU[tier] || C.Money < TrangBiBo.Money(WeaponKf.COST_VANG[tier])
                 || GoodsAll(BossSuMon.SO_TAY) < WeaponKf.COST_SOTAY[tier])
@@ -39,9 +39,9 @@ namespace LacKiem.Sim
         public static string KfCostText(int tier, bool alt)
         {
             if (alt) return Js.Num(WeaponKf.ALT_N[tier]) + " " + ItemLooks.Goods(WeaponKf.ALT_ID[tier]).Name;
-            string s = Js.Num(WeaponKf.COST_TT[tier]) + " Thiên thạch, " + Js.Num(WeaponKf.COST_PHU[tier]) + " Giám định phù cấp 7";
-            if (WeaponKf.COST_SOTAY[tier] > 0) s += ", " + Js.Num(WeaponKf.COST_SOTAY[tier]) + " Sổ tay chế tạo vũ khí";
-            return s + ", " + Js.Num(WeaponKf.COST_VANG[tier]) + " vàng (" + Economy.Money(TrangBiBo.Money(WeaponKf.COST_VANG[tier])) + ")";
+            string s = Js.Grp(WeaponKf.COST_TT[tier]) + " Thiên thạch, " + Js.Grp(WeaponKf.COST_PHU[tier]) + " Giám định phù cấp 7";
+            if (WeaponKf.COST_SOTAY[tier] > 0) s += ", " + Js.Grp(WeaponKf.COST_SOTAY[tier]) + " Sổ tay chế tạo vũ khí";
+            return s + ", " + Js.Grp(WeaponKf.COST_VANG[tier]) + " vàng (" + Economy.Money(TrangBiBo.Money(WeaponKf.COST_VANG[tier])) + ")";
         }
 
         /// <summary>
@@ -69,7 +69,7 @@ namespace LacKiem.Sim
             it.Q = lines.Count;
             c.Bag.Add(it);
             Emit(new LootEvent { Kind = "item", Text = Items.ItemName(it), Q = it.Q });
-            Log("Chúc mừng bạn, vũ khí " + Items.ItemName(it) + " Kích hoạt thành công!" + (lines.Count == 0 ? " Vũ khí không có dòng thuộc tính nào." : " Có " + Js.Num(lines.Count) + " dòng thuộc tính."), "good");
+            Log("Chúc mừng bạn, vũ khí " + Items.ItemName(it) + " Kích hoạt thành công!" + (lines.Count == 0 ? " Vũ khí không có dòng thuộc tính nào." : " Có " + Js.Grp(lines.Count) + " dòng thuộc tính."), "good");
             return it;
         }
 
@@ -80,7 +80,7 @@ namespace LacKiem.Sim
         string BanLongWhy()
         {
             double max = WeaponKf.BlDayMax(C.Lvl);
-            return BlToday >= max ? "Hôm nay đã dùng " + Js.Num(max) + " lần Bàn Long Bích, cấp càng cao dùng được càng nhiều lần." : null;
+            return BlToday >= max ? "Hôm nay đã dùng " + Js.Grp(max) + " lần Bàn Long Bích, cấp càng cao dùng được càng nhiều lần." : null;
         }
         /// <summary>Dùng Bàn Long Bích (đã trừ viên ở UseGoods): đổi 35 vàng, đếm lần trong ngày</summary>
         void BanLongUse()
@@ -89,7 +89,7 @@ namespace LacKiem.Sim
             if (m[WeaponKf.K_BL_DAY] != day) { m[WeaponKf.K_BL_DAY] = day; m[WeaponKf.K_BL_N] = 0; }
             m[WeaponKf.K_BL_N] = m[WeaponKf.K_BL_N] + 1;
             double v = TrangBiBo.Money(WeaponKf.BL_VANG); C.Money += v;
-            Log("Đổi Bàn Long Bích: nhận " + Js.Num(WeaponKf.BL_VANG) + " vàng (" + Economy.Money(v) + ").", "good");
+            Log("Đổi Bàn Long Bích: nhận " + Js.Grp(WeaponKf.BL_VANG) + " vàng (" + Economy.Money(v) + ").", "good");
         }
 
         /// <summary>Vì sao chưa dùng Tẩy Tủy Đơn trả điểm tiềm năng k được; null là được (k là một trong năm tiềm năng gốc Jx2Attrs.POT5)</summary>
@@ -107,7 +107,7 @@ namespace LacKiem.Sim
             var why = TayTuyWhy(k); if (why != null) { Log(why, "bad"); return false; }
             var c = C; double n = Math.Min(WeaponKf.TT_POINTS, c.Attr[k]);
             TakeGoods(WeaponKf.TAY_TUY, 1); c.Attr[k] -= n; c.AttrPts += n; Refresh();
-            Log("Bạn đã thay đổi thành công " + Js.Num(n) + " điểm " + Attrs.ATTRS[k].Name + "!", "good");
+            Log("Bạn đã thay đổi thành công " + Js.Grp(n) + " điểm " + Attrs.ATTRS[k].Name + "!", "good");
             Rev++; return true;
         }
 
@@ -127,7 +127,7 @@ namespace LacKiem.Sim
             var why = PhuBuyWhy(npcId, n); if (why != null) { Log(why, "bad"); return false; }
             C.Money -= TrangBiBo.Money(WeaponKf.PHU_VANG) * n;
             var k = Shops.MatKey(WeaponKf.PHU, false); C.Mats[k] = Math.Max(0, C.Mats[k]) + n;
-            Log("Mua " + Js.Num(n) + " Giám định phù cấp 7.", "good");
+            Log("Mua " + Js.Grp(n) + " Giám định phù cấp 7.", "good");
             Rev++; return true;
         }
 

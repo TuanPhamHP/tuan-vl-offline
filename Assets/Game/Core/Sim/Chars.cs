@@ -262,7 +262,7 @@ namespace LacKiem.Sim
             // Kim Xà xét cấp theo bảng riêng (Data/KimXa), kể cả khi chưa nạp bảng mẫu JX2
             var kx = KimXa.Piece(it?.T); if (kx != null && !KimXa.LvlOk(kx.Lvl, c.Lvl, c.Rebirth)) return KimXa.LvlWhy(kx.Lvl);
             // Văn Sức mặc từ cấp VanSuc.REQ_LVL (Data/VanSuc), kể cả khi chưa nạp bảng mẫu JX2
-            if (VanSuc.Is(it) && c.Lvl < VanSuc.REQ_LVL) return "Cần đạt cấp " + Js.Num(VanSuc.REQ_LVL) + ".";
+            if (VanSuc.Is(it) && c.Lvl < VanSuc.REQ_LVL) return "Cần đạt cấp " + Js.Grp(VanSuc.REQ_LVL) + ".";
             var t = Jx2Items.Get(it?.T); if (t == null) return null;
             // Cấp từ 100 trở lên là cấp quy đổi của JX2 (590 là trùng sinh 5 cấp 90), xét như Kim Xà; huyệt Kiến Li giảm cấp yêu cầu
             if (kx == null && !KimXa.LvlOk(t.Lvl - KinhMach.SumOf(c, KinhMach.M_EQUIP_NEED), c.Lvl, c.Rebirth)) return KimXa.LvlWhy(t.Lvl);
@@ -288,12 +288,12 @@ namespace LacKiem.Sim
         public static string LineWhy(Char c, ItemTpl t)
         {
             if (t?.Line == null) return null;
-            if (t.ReqSumon > 0 && (c.Sumon?.Pts ?? 0) < t.ReqSumon) return "Cần " + Js.Num(t.ReqSumon) + " điểm sư môn.";
+            if (t.ReqSumon > 0 && (c.Sumon?.Pts ?? 0) < t.ReqSumon) return "Cần " + Js.Grp(t.ReqSumon) + " điểm sư môn.";
             if (t.Line != "ct") return null;
             if (t.Side != null && c.Side != t.Side) return "Chỉ phe " + Points.SideName(t.Side) + " mặc được.";
             int need = (int)Math.Min(6, t.ReqRank);
             bool rankOk = need <= 0 || RankOf(c) >= need, meritOk = t.ReqMerit <= 0 || c.Merit >= t.ReqMerit;
-            string rank = need > 0 ? "quân hàm " + Points.RANKS[Math.Min(Points.RANKS.Length, need) - 1] : null, merit = Js.Num(t.ReqMerit) + " công trạng";
+            string rank = need > 0 ? "quân hàm " + Points.RANKS[Math.Min(Points.RANKS.Length, need) - 1] : null, merit = Js.Grp(t.ReqMerit) + " công trạng";
             if (need > 0 && t.ReqMerit > 0) return rankOk || meritOk ? null : "Cần " + rank + " hoặc " + merit + ".";
             if (!rankOk) return "Cần " + rank + ".";
             if (!meritOk) return "Cần " + merit + ".";
@@ -303,9 +303,9 @@ namespace LacKiem.Sim
         public static string LineReq(ItemTpl t)
         {
             if (t?.Line == null) return null;
-            if (t.Line != "ct") return "Dòng sư môn, bộ " + Js.Num(t.LTier) + (t.ReqSumon > 0 ? ", cần " + Js.Num(t.ReqSumon) + " điểm sư môn tích lũy." : ".");
+            if (t.Line != "ct") return "Dòng sư môn, bộ " + Js.Grp(t.LTier) + (t.ReqSumon > 0 ? ", cần " + Js.Grp(t.ReqSumon) + " điểm sư môn tích lũy." : ".");
             int need = (int)Math.Min(6, t.ReqRank);
-            string rank = need > 0 ? "quân hàm " + Points.RANKS[Math.Min(Points.RANKS.Length, need) - 1] : null, merit = t.ReqMerit > 0 ? Js.Num(t.ReqMerit) + " công trạng" : null;
+            string rank = need > 0 ? "quân hàm " + Points.RANKS[Math.Min(Points.RANKS.Length, need) - 1] : null, merit = t.ReqMerit > 0 ? Js.Grp(t.ReqMerit) + " công trạng" : null;
             string req = rank != null && merit != null ? rank + " hoặc " + merit : rank ?? merit;
             return "Dòng chiến trường" + (t.Side != null ? ", phe " + Points.SideName(t.Side) : "") + (req != null ? ", cần " + req + "." : ".");
         }

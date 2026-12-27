@@ -58,9 +58,9 @@ namespace LacKiem.Sim
             if (Testing != null || Duel != null || Bf != null) return "Đang bận việc khác.";
             if (!NearNpc(VanKiemTrung.NPC_ID)) return "Phải đứng gần Hắc Tổng Quản.";
             if (Allies.Count + 1 < VanKiemTrung_PartyMin) return $"Cần đội từ {VanKiemTrung_PartyMin} người (tính cả đồng đội).";
-            if (VktRoutes() < VanKiemTrungCards.ENTER_ROUTES) return $"Đội cần từ {Js.Num(VanKiemTrungCards.ENTER_ROUTES)} lưu phái khác nhau, hiện có {VktRoutes()}.";
-            if (C.Lvl < VanKiemTrungCards.ENTER_LVL || Allies.Exists(a => a.Lvl < VanKiemTrungCards.ENTER_LVL)) return $"Mọi người trong đội phải từ cấp {Js.Num(VanKiemTrungCards.ENTER_LVL)}.";
-            if (mode == VanKiemTrung.THIEN_KIEU) return TklHave() < VanKiemTrungCards.ENTER_TKL ? $"Cần {Js.Num(VanKiemTrungCards.ENTER_TKL)} Thiên Kiêu Lệnh." : null;
+            if (VktRoutes() < VanKiemTrungCards.ENTER_ROUTES) return $"Đội cần từ {Js.Grp(VanKiemTrungCards.ENTER_ROUTES)} lưu phái khác nhau, hiện có {VktRoutes()}.";
+            if (C.Lvl < VanKiemTrungCards.ENTER_LVL || Allies.Exists(a => a.Lvl < VanKiemTrungCards.ENTER_LVL)) return $"Mọi người trong đội phải từ cấp {Js.Grp(VanKiemTrungCards.ENTER_LVL)}.";
+            if (mode == VanKiemTrung.THIEN_KIEU) return TklHave() < VanKiemTrungCards.ENTER_TKL ? $"Cần {Js.Grp(VanKiemTrungCards.ENTER_TKL)} Thiên Kiêu Lệnh." : null;
             return TinhLucWhy(VanKiemTrungCards.ENTER_ENERGY);
         }
         /// <summary>Đội tối thiểu (tState.count &lt; 5 thì từ chối)</summary>
@@ -83,7 +83,7 @@ namespace LacKiem.Sim
             Dungeon = null; Enter(VanKiemTrungGen.MAP, new Pt(VanKiemTrungGen.ENTRY[0], VanKiemTrungGen.ENTRY[1])); Dungeon = d;
             foreach (var a in Allies) { a.Hp = a.St.HpMax; a.Mp = a.St.MpMax; if (a.State == "dead") { a.State = "idle"; a.StateT = 0; } }
             d.Vkt.TranLinhId = VktProp(d, VanKiemTrung.M_TRANLINH, VanKiemTrung.N_TRANLINH, VanKiemTrungGen.TRAN_LINH).Id;
-            Log($"Vào {VanKiemTrung.NAME} bản {VanKiemTrung.ModeName(mode)}. Đội có {d.Vkt.Routes} lưu phái; cả phó bản tối đa {Js.Num(VanKiemTrung.MISSION / 60)} phút.", "quest");
+            Log($"Vào {VanKiemTrung.NAME} bản {VanKiemTrung.ModeName(mode)}. Đội có {d.Vkt.Routes} lưu phái; cả phó bản tối đa {Js.Grp(VanKiemTrung.MISSION / 60)} phút.", "quest");
             VktPrep(d, 1);
             return true;
         }
@@ -164,7 +164,7 @@ namespace LacKiem.Sim
             if (Dead || v.InDeath || Dist(Player.X, Player.Y, z[0], z[1]) > 30) VktPlace(Player, z, true);
             foreach (var a in Allies) if (a.Hp <= 0 || Dist(a.X, a.Y, z[0], z[1]) > 30) VktPlace(a, z, true);
             v.InDeath = false;
-            Log($"Ải {st} {VanKiemTrung.STAGE_NAME[st]}: {VanKiemTrung.SAY_OPEN} (tối đa {Js.Num(VanKiemTrung.PREP / 60)} phút).", "quest");
+            Log($"Ải {st} {VanKiemTrung.STAGE_NAME[st]}: {VanKiemTrung.SAY_OPEN} (tối đa {Js.Grp(VanKiemTrung.PREP / 60)} phút).", "quest");
             Emit(new QuestEvent()); Rev++;
         }
 
@@ -188,7 +188,7 @@ namespace LacKiem.Sim
             v.Chests.Clear();
             v.Phase = "fight"; v.PhaseLeft = VanKiemTrung.FIGHT; v.T = 0;
             Log($"Bạn: Mở ải thứ {d.Stage}.", "chat-me");
-            Log($"Ải {d.Stage} {VanKiemTrung.STAGE_NAME[d.Stage]} bắt đầu, {Js.Num(VanKiemTrung.FIGHT / 60)} phút để vượt ải. Giang Biệt Hạc niệm phá {VanKiemTrung.SEAL_NAME[d.Stage]}.", "quest");
+            Log($"Ải {d.Stage} {VanKiemTrung.STAGE_NAME[d.Stage]} bắt đầu, {Js.Grp(VanKiemTrung.FIGHT / 60)} phút để vượt ải. Giang Biệt Hạc niệm phá {VanKiemTrung.SEAL_NAME[d.Stage]}.", "quest");
             if (d.Stage == 4)
             {
                 // Ải 4: Nhậm Ngã Hành, Nhậm Doanh Doanh, Giang Biệt Hạc tới chỗ của ải
@@ -206,7 +206,7 @@ namespace LacKiem.Sim
         {
             var v = d.Vkt ??= new VktState();
             v.MissionLeft -= dt;
-            if (v.MissionLeft <= 0) { LeaveDungeon($"Hết {Js.Num(VanKiemTrung.MISSION / 60)} phút, {VanKiemTrung.NAME} đóng lại, cả đội được đưa về thành."); return; }
+            if (v.MissionLeft <= 0) { LeaveDungeon($"Hết {Js.Grp(VanKiemTrung.MISSION / 60)} phút, {VanKiemTrung.NAME} đóng lại, cả đội được đưa về thành."); return; }
             foreach (var id in d.Props) { var pm = MobAlive(id); if (pm != null) { pm.Hp = pm.St.HpMax; pm.Target = 0; } }
             foreach (var id in v.Unkill) { var um = MobAlive(id); if (um != null) um.Hp = um.St.HpMax; }
             if (v.Phase == "prep")
@@ -428,7 +428,7 @@ namespace LacKiem.Sim
             SktGive(SuKienThang.SRC_DUN, "Qua ải Vạn Kiếm Trũng");
             double jx2 = VanKiemTrungCards.STAGE_XP[st] * (1 + VanKiemTrungCards.ROUTE_XP_ADD[Math.Max(0, Math.Min(7, v.Routes - 1))]), xp = WorldBoss.Xp(jx2, C.Lvl, C.Rebirth);
             GainXp(xp);
-            Log($"Vượt ải {st} {VanKiemTrung.STAGE_NAME[st]} thành công! Nhận {Js.Num(xp)} kinh nghiệm ({v.Routes} lưu phái).", "good");
+            Log($"Vượt ải {st} {VanKiemTrung.STAGE_NAME[st]} thành công! Nhận {Js.Grp(xp)} kinh nghiệm ({v.Routes} lưu phái).", "good");
             if (st < VanKiemTrungCards.STAGES)
             {
                 // Rương ải này đứng tới khi mở ải kế (stageFight*_* xóa Rương Đồng/Bạc ải trước khi bấm mở ải sau)
@@ -442,7 +442,7 @@ namespace LacKiem.Sim
                     var m = MkMob(i == 0 ? tong : yin, 1, at.X, at.Y, false, false); m.Dir = 0.6;
                     d.Props.Add(m.Id); d.Mine.Add(m.Id); v.Chests.Add(m.Id);
                 }
-                Log($"Xuất hiện 1 Rương Đồng (miễn phí) và {VanKiemTrungCards.YIN_PER_STAGE} Rương Bạc ({Js.Num(VanKiemTrungCards.YIN_TKL)} Thiên Kiêu Lệnh mỗi rương); mở ải kế thì rương biến mất.", "quest");
+                Log($"Xuất hiện 1 Rương Đồng (miễn phí) và {VanKiemTrungCards.YIN_PER_STAGE} Rương Bạc ({Js.Grp(VanKiemTrungCards.YIN_TKL)} Thiên Kiêu Lệnh mỗi rương); mở ải kế thì rương biến mất.", "quest");
                 return;
             }
             // Ải 4: Kim Rương, Nhậm Doanh Doanh đưa cả đội ra; 5 phút cuối
@@ -474,7 +474,7 @@ namespace LacKiem.Sim
             var d = Dungeon;
             if (d.Vkt.Phase != "fight") { VktPlace(Player, VktStart(d.Stage), true); Rev++; return; }
             VktPlace(Player, VanKiemTrungGen.DEATH, true); d.Vkt.InDeath = true;
-            Log($"Hồi sinh ở mật thất. Muốn quay lại trận thì nói với Trận Linh ({Js.Num(VanKiemTrung.BACK_TKL)} Thiên Kiêu Lệnh).", "info");
+            Log($"Hồi sinh ở mật thất. Muốn quay lại trận thì nói với Trận Linh ({Js.Grp(VanKiemTrung.BACK_TKL)} Thiên Kiêu Lệnh).", "info");
             Rev++;
         }
         /// <summary>Vì sao chưa quay lại trận được; null là được: ải đang đánh, đứng gần Trận Linh, đủ 1 Thiên Kiêu Lệnh</summary>
@@ -493,7 +493,7 @@ namespace LacKiem.Sim
             var why = VktBackWhy(); if (why != null) { Log(why, "bad"); return false; }
             TklPay(VanKiemTrung.BACK_TKL);
             var d = Dungeon; VktPlace(Player, VktStart(d.Stage), true); Player.Hp = Player.St.HpMax; Player.Mp = Player.St.MpMax; d.Vkt.InDeath = false;
-            Log($"Đã trả {Js.Num(VanKiemTrung.BACK_TKL)} Thiên Kiêu Lệnh, quay lại trận.", "info");
+            Log($"Đã trả {Js.Grp(VanKiemTrung.BACK_TKL)} Thiên Kiêu Lệnh, quay lại trận.", "info");
             Rev++; return true;
         }
 
@@ -583,9 +583,9 @@ namespace LacKiem.Sim
                 var k = Shops.MatKey(c.Id, c.Bind); C.Mats[k] = Math.Max(0, C.Mats[k]) + c.N;
                 var look = ItemLooks.Goods(c.Id); string nm = look?.Name ?? c.Name;
                 Emit(new LootEvent { Kind = "item", Text = nm, N = c.N, Q = look?.Quality ?? 2 });
-                Log($"{from}: nhận được {Js.Num(c.N)} {nm}{(c.Bind ? " (khóa)" : "")}.", "good");
+                Log($"{from}: nhận được {Js.Grp(c.N)} {nm}{(c.Bind ? " (khóa)" : "")}.", "good");
             }
-            else Log($"{from}: {c.Name} ×{Js.Num(c.N)} (món này game chưa có).", "info");
+            else Log($"{from}: {c.Name} ×{Js.Grp(c.N)} (món này game chưa có).", "info");
             if (c.Global) Log($"Người chơi {C.Name} vượt ải {VanKiemTrung.NAME} nhận được {c.Name}!", "ht");
         }
 
@@ -616,7 +616,7 @@ namespace LacKiem.Sim
         {
             if (i < 0 || i >= VanKiemTrungCards.TASKS.Length) return "Không có nhiệm vụ này.";
             if (!NearNpc(VanKiemTrung.NPC_ID)) return "Phải đứng gần Hắc Tổng Quản.";
-            if (C.Lvl < VanKiemTrungCards.TASK_LVL) return $"Cấp {Js.Num(VanKiemTrungCards.TASK_LVL)} trở lên mới nhận được.";
+            if (C.Lvl < VanKiemTrungCards.TASK_LVL) return $"Cấp {Js.Grp(VanKiemTrungCards.TASK_LVL)} trở lên mới nhận được.";
             if (VktTaskHeld(i)) return "Đang làm nhiệm vụ này.";
             if (VktTaskDone(i)) return VanKiemTrungCards.TaskWeekly(i) ? "Tuần này đã trả nhiệm vụ này." : "Hôm nay đã trả nhiệm vụ này.";
             return null;
@@ -646,7 +646,7 @@ namespace LacKiem.Sim
             if (!NearNpc(VanKiemTrung.NPC_ID)) return "Phải đứng gần Hắc Tổng Quản.";
             if (!VktTaskHeld(i)) return "Chưa nhận nhiệm vụ này.";
             var t = VanKiemTrungCards.TASKS[i];
-            return VktTaskN(i) < t.Times ? $"Mới xong {Js.Num(VktTaskN(i))}/{Js.Num(t.Times)} lần." : null;
+            return VktTaskN(i) < t.Times ? $"Mới xong {Js.Grp(VktTaskN(i))}/{Js.Grp(t.Times)} lần." : null;
         }
         /// <summary>Trả nhiệm vụ i (gtask_prize.txt): kinh nghiệm quy theo cấp như Boss thế giới, vàng, Huân chương anh hùng, Cổ Linh Ngọc không khóa</summary>
         public bool VktTaskClaim(int i)
@@ -658,7 +658,7 @@ namespace LacKiem.Sim
             if (t.Gold > 0) C.Money += TrangBiBo.Money(t.Gold);
             string hc = VanSuc.HUAN_CHUONG; if (t.Medal > 0) C.Mats[hc] = Math.Max(0, C.Mats[hc]) + t.Medal;
             string ng = ThoiTrang.CO_LINH_NGOC; if (t.Ngoc > 0) C.Mats[ng] = Math.Max(0, C.Mats[ng]) + t.Ngoc;
-            Log($"Trả nhiệm vụ {t.Task}: {Js.Num(xp)} kinh nghiệm{(t.Gold > 0 ? ", " + Js.Num(t.Gold) + " vàng" : "")}{(t.Medal > 0 ? ", " + Js.Num(t.Medal) + " Huân chương anh hùng" : "")}{(t.Ngoc > 0 ? ", " + Js.Num(t.Ngoc) + " Cổ Linh Ngọc" : "")}.", "good");
+            Log($"Trả nhiệm vụ {t.Task}: {Js.Grp(xp)} kinh nghiệm{(t.Gold > 0 ? ", " + Js.Grp(t.Gold) + " vàng" : "")}{(t.Medal > 0 ? ", " + Js.Grp(t.Medal) + " Huân chương anh hùng" : "")}{(t.Ngoc > 0 ? ", " + Js.Grp(t.Ngoc) + " Cổ Linh Ngọc" : "")}.", "good");
             Rev++; return true;
         }
 

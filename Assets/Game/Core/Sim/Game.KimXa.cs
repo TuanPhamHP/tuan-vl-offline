@@ -72,7 +72,7 @@ namespace LacKiem.Sim
             if (lv >= max) have = 0;
             it.Fl = lv; it.Fx = have; KimXa.Regrow(it);
             if (IsWorn(it)) Refresh();
-            Log($"Nuôi {Items.ItemName(it)}: +{Js.Num(exp)} kinh nghiệm" + (up > 0 ? $", lên cấp dưỡng thành {Js.Num(lv)}." : "."), "good");
+            Log($"Nuôi {Items.ItemName(it)}: +{Js.Grp(exp)} kinh nghiệm" + (up > 0 ? $", lên cấp dưỡng thành {Js.Grp(lv)}." : "."), "good");
             for (int i = 0; i < (it.Hide?.Count ?? 0); i++)
             {
                 double ul = KimXa.UnlockLv(it, i);
@@ -101,7 +101,7 @@ namespace LacKiem.Sim
             if (!IsWorn(it) && !C.Bag.Contains(it)) return "Món phải đang mặc hay nằm trong hành trang.";
             if (KxPendItem != null) return "Hãy chọn Thu hoạch hay Hủy bỏ kết quả tinh luyện trước.";
             var e = KimXa.Refine(p); if (e == null || (it.Hide?.Count ?? 0) == 0) return "Món này không có thuộc tính mở khóa để tinh luyện.";
-            if (GoodsAll(e.Mat) < e.N) return $"Cần {Js.Num(e.N)} {ItemLooks.Goods(e.Mat)?.Name}.";
+            if (GoodsAll(e.Mat) < e.N) return $"Cần {Js.Grp(e.N)} {ItemLooks.Goods(e.Mat)?.Name}.";
             double fee = TrangBiBo.Money(e.Money / 10000);
             return C.Money < fee ? $"Cần {Economy.Money(fee)} phí tinh luyện." : null;
         }
@@ -156,8 +156,8 @@ namespace LacKiem.Sim
             if (i < 0 || i >= KimXa.COMBINE.Length || n < 1) return "Công thức không hợp lệ.";
             if (!NearNpc(KX_NPC)) return "Phải đứng gần Ngũ Hành Tôn Giả ở Thành Đô.";
             var r = KimXa.COMBINE[i];
-            if (GoodsAll(r.In) < r.InN * n) return $"Cần {Js.Num(r.InN * n)} {ItemLooks.Goods(r.In)?.Name}.";
-            return GoodsAll(MonPhoBan.BANG_TINH) < r.Bang * n ? $"Cần {Js.Num(r.Bang * n)} {ItemLooks.Goods(MonPhoBan.BANG_TINH)?.Name}." : null;
+            if (GoodsAll(r.In) < r.InN * n) return $"Cần {Js.Grp(r.InN * n)} {ItemLooks.Goods(r.In)?.Name}.";
+            return GoodsAll(MonPhoBan.BANG_TINH) < r.Bang * n ? $"Cần {Js.Grp(r.Bang * n)} {ItemLooks.Goods(MonPhoBan.BANG_TINH)?.Name}." : null;
         }
         /// <summary>Ghép n lần công thức i: trừ đá cấp dưới và Băng Tinh Thạch, cộng n viên cấp trên bản khóa như server (chắc chắn, không tốn tiền)</summary>
         public bool KxCombine(int i, double n = 1)
@@ -166,7 +166,7 @@ namespace LacKiem.Sim
             var r = KimXa.COMBINE[i];
             TakeGoods(r.In, r.InN * n); TakeGoods(MonPhoBan.BANG_TINH, r.Bang * n);
             var k = Shops.MatKey(r.Out, true); C.Mats[k] = Math.Max(0, C.Mats[k]) + n;
-            Log($"Ghép được {Js.Num(n)} {ItemLooks.Goods(r.Out)?.Name} (khóa).", "good");
+            Log($"Ghép được {Js.Grp(n)} {ItemLooks.Goods(r.Out)?.Name} (khóa).", "good");
             Rev++; return true;
         }
 
@@ -176,7 +176,7 @@ namespace LacKiem.Sim
             int i = Array.FindIndex(KimXa.HC_TOOLS, t => t.Id == id); if (i < 0 || n < 1) return "Không đổi được món này.";
             if (!NearNpc(KX_NPC)) return "Phải đứng gần Ngũ Hành Tôn Giả ở Thành Đô.";
             double need = KimXa.HC_TOOLS[i].Hc * n;
-            return GoodsAll(VanSuc.HUAN_CHUONG) < need ? $"Cần {Js.Num(need)} {ItemLooks.Goods(VanSuc.HUAN_CHUONG)?.Name}." : null;
+            return GoodsAll(VanSuc.HUAN_CHUONG) < need ? $"Cần {Js.Grp(need)} {ItemLooks.Goods(VanSuc.HUAN_CHUONG)?.Name}." : null;
         }
         /// <summary>Đổi n Bí Ngân Toản hay Bí Ngân Chùy: trừ Huân chương anh hùng, món ra không khóa như cửa hàng 3029</summary>
         public bool KxTool(string id, double n = 1)
@@ -185,7 +185,7 @@ namespace LacKiem.Sim
             var t = Array.Find(KimXa.HC_TOOLS, x => x.Id == id);
             TakeGoods(VanSuc.HUAN_CHUONG, t.Hc * n);
             var k = Shops.MatKey(id, false); C.Mats[k] = Math.Max(0, C.Mats[k]) + n;
-            Log($"Đổi được {Js.Num(n)} {ItemLooks.Goods(id)?.Name}.", "good");
+            Log($"Đổi được {Js.Grp(n)} {ItemLooks.Goods(id)?.Name}.", "good");
             Rev++; return true;
         }
 
@@ -200,7 +200,7 @@ namespace LacKiem.Sim
             if (!KimXa.Is(it)) return "Không phải trang bị dưỡng thành.";
             if (!NearNpc(SMITH_LUU)) return "Phải đứng gần " + (World.Npc(SMITH_LUU)?.Name ?? "Thợ rèn Lưu") + ".";
             if (!IsWorn(it) && !C.Bag.Contains(it)) return "Món phải đang mặc hay nằm trong hành trang.";
-            if (it.Plus >= KimXa.EnhMax) return $"Trang bị đã cường hóa tới +{Js.Num(KimXa.EnhMax)}.";
+            if (it.Plus >= KimXa.EnhMax) return $"Trang bị đã cường hóa tới +{Js.Grp(KimXa.EnhMax)}.";
             var r = KimXa.ENH[(int)it.Plus];
             if (GoodsAll(r.Mat) < 1) return $"Cần 1 {ItemLooks.Goods(r.Mat)?.Name}.";
             double fee = TrangBiBo.Money(KimXa.EnhFee(it.Plus) / 10000);
@@ -219,8 +219,8 @@ namespace LacKiem.Sim
             bool ok = KxRng.Next() * 100 < r.Odd;
             if (ok) it.Plus++; else it.Plus = KimXa.EnhFailTo(it, it.Plus);
             Emit(new EnhanceEvent { Ok = ok, Plus = it.Plus });
-            if (ok) Log(it.Plus >= 10 ? $"Người chơi {C.Name} cường hóa {Items.ItemName(it)} lên +{Js.Num(it.Plus)}!" : $"{Items.ItemName(it)} lên +{Js.Num(it.Plus)}.", it.Plus >= 10 ? "ht" : "good");
-            else Log($"Cường hóa {Items.ItemName(it)} thất bại, còn +{Js.Num(it.Plus)}.", "bad");
+            if (ok) Log(it.Plus >= 10 ? $"Người chơi {C.Name} cường hóa {Items.ItemName(it)} lên +{Js.Grp(it.Plus)}!" : $"{Items.ItemName(it)} lên +{Js.Grp(it.Plus)}.", it.Plus >= 10 ? "ht" : "good");
+            else Log($"Cường hóa {Items.ItemName(it)} thất bại, còn +{Js.Grp(it.Plus)}.", "bad");
             if (IsWorn(it)) Refresh();
             Rev++; return ok ? "ok" : "fail";
         }

@@ -214,7 +214,7 @@ namespace LacKiem.Sim
                 var k = Shops.MatKey(b.Bag, false); C.Mats[k] = Math.Max(0, C.Mats[k]) + 1;
                 var look = ItemLooks.Goods(b.Bag);
                 Emit(new LootEvent { Kind = "item", Text = look?.Name ?? b.Bag, N = 1, Q = look?.Quality ?? 3 });
-                Log("Đánh bại " + b.Name + ": được " + Js.Num(xp) + " kinh nghiệm, 1 " + (look?.Name ?? b.Bag) + ".", "good");
+                Log("Đánh bại " + b.Name + ": được " + Js.Grp(xp) + " kinh nghiệm, 1 " + (look?.Name ?? b.Bag) + ".", "good");
             }
             Emit(new KillEvent { Mob = a.Def.Id, Name = a.Name, Boss = true, X = a.X, Y = a.Y, Xp = 0, Lvl = a.Lvl });
             if (!Away) Log(BossSuMon.SayKilled(l.Killer, b), "ht");
@@ -420,11 +420,11 @@ namespace LacKiem.Sim
                 // cuốn của phái boss như cũ
                 double own = bag ? 0 : MatTichNguon.BsmBook(C.Branch);
                 double id = own > 0 ? own : b.Books[(int)Math.Min(b.Books.Length - 1, Math.Floor(rng.Next() * b.Books.Length))];
-                var bk = GainBook(id, false); Log(from + ": nhận được mật tịch " + (bk != null ? Jx2Books.Book(id)?.Name : Js.Num(id)) + ".", "good");
+                var bk = GainBook(id, false); Log(from + ": nhận được mật tịch " + (bk != null ? Jx2Books.Book(id)?.Name : Js.Grp(id)) + ".", "good");
                 return;
             }
             var r = BossSuMon.Roll(bag ? BossSuMon.BAG : BossSuMon.CHEST, rng.Next());
-            if (r.Xp > 0) { double xp = WorldBoss.Xp(r.Xp, C.Lvl, C.Rebirth); GainXp(xp); Log(from + ": nhận được " + Js.Num(xp) + " kinh nghiệm.", "good"); }
+            if (r.Xp > 0) { double xp = WorldBoss.Xp(r.Xp, C.Lvl, C.Rebirth); GainXp(xp); Log(from + ": nhận được " + Js.Grp(xp) + " kinh nghiệm.", "good"); }
             switch (r.Kind)
             {
                 case BossSuMon.R_WEAPON:

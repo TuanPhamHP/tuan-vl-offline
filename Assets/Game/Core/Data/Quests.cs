@@ -282,16 +282,16 @@ namespace LacKiem.Data
             string mob = !string.IsNullOrEmpty(s.Mob) ? World.MOBS[s.Mob]?.Name ?? s.Mob : "", where = !string.IsNullOrEmpty(s.Map) ? " ở " + (World.MAP[s.Map]?.Name ?? s.Map) : "";
             switch (s.Kind)
             {
-                case "kill": return s.Need == 1 ? "Hạ " + mob + where : "Hạ " + Js.Num(s.Need) + " " + mob + where;
-                case "collect": return "Thu " + Js.Num(s.Need) + " " + Str(s.Item) + " từ " + mob + where;
+                case "kill": return s.Need == 1 ? "Hạ " + mob + where : "Hạ " + Js.Grp(s.Need) + " " + mob + where;
+                case "collect": return "Thu " + Js.Grp(s.Need) + " " + Str(s.Item) + " từ " + mob + where;
                 case "talk": return "Gặp " + Str(NpcName(s.Npc)) + NpcWhere(s.Npc);
                 case "reach": return "Tới " + Str(s.Obj) + where;
-                case "interact": return s.Need == 1 ? "Điều tra " + Str(s.Obj) + where : "Điều tra " + Js.Num(s.Need) + " " + Str(s.Obj) + where;
-                case "defend": return "Canh " + Str(s.Obj) + " qua " + Js.Num(s.Need) + " đợt " + mob;
+                case "interact": return s.Need == 1 ? "Điều tra " + Str(s.Obj) + where : "Điều tra " + Js.Grp(s.Need) + " " + Str(s.Obj) + where;
+                case "defend": return "Canh " + Str(s.Obj) + " qua " + Js.Grp(s.Need) + " đợt " + mob;
                 case "elite": return "Hạ " + Str(s.Obj) + where;
-                case "give": return "Mang " + Js.Num(s.Need) + " " + Str(ItemLooks.Goods(s.Item)?.Name ?? s.Item) + " tới " + Str(NpcName(s.Npc)) + NpcWhere(s.Npc);
-                case "level": return "Luyện tới cấp " + Js.Num(s.Need) + where;
-                case "sect": return World.JX2_ONLY ? "Bái sư ở Sứ giả môn phái, từ cấp " + Js.Num(Skills.SECT_JOIN_LVL) : "Bái sư ở Sứ giả Tịch Phong";
+                case "give": return "Mang " + Js.Grp(s.Need) + " " + Str(ItemLooks.Goods(s.Item)?.Name ?? s.Item) + " tới " + Str(NpcName(s.Npc)) + NpcWhere(s.Npc);
+                case "level": return "Luyện tới cấp " + Js.Grp(s.Need) + where;
+                case "sect": return World.JX2_ONLY ? "Bái sư ở Sứ giả môn phái, từ cấp " + Js.Grp(Skills.SECT_JOIN_LVL) : "Bái sư ở Sứ giả Tịch Phong";
             }
             return null;
         }

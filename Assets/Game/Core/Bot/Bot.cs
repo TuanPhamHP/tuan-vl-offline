@@ -93,7 +93,7 @@ namespace LacKiem.Bot
         public string StartHunt()
         {
             var g = G; if (g.Testing != null) return "Đang thử võ công.";
-            if (g.C.Lvl < BOUNTY_LVL) return $"Truy nã mở từ cấp {Js.Num(BOUNTY_LVL)}.";
+            if (g.C.Lvl < BOUNTY_LVL) return $"Truy nã mở từ cấp {Js.Grp(BOUNTY_LVL)}.";
             if (!g.C.Bounty.On && g.BountyWhy() != null) return g.BountyWhy();
             if (!On) Start();
             Hunt = true; Paused = 0; deathsAt = new List<double>(); Set("Truy nã"); g.Log("Bắt đầu tự làm truy nã.", "bot"); return null;
@@ -282,7 +282,7 @@ namespace LacKiem.Bot
             if (Simple)
             {
                 // Bãi quá sức: chết liên tiếp thì về thành và tắt auto, không lao lại chỗ chết mãi
-                if (deathsAt.Count >= BotConfig.ANCHOR_DEATHS) { deathsAt = new List<double>(); g.Revive(false); deadT = 0; g.Log("Chết " + Js.Num(BotConfig.ANCHOR_DEATHS) + " lần liên tiếp ở bãi này, auto tự tắt.", "bot"); Stop(); return; }
+                if (deathsAt.Count >= BotConfig.ANCHOR_DEATHS) { deathsAt = new List<double>(); g.Revive(false); deadT = 0; g.Log("Chết " + Js.Grp(BotConfig.ANCHOR_DEATHS) + " lần liên tiếp ở bãi này, auto tự tắt.", "bot"); Stop(); return; }
                 bool hereOk = Cfg.ReviveHere && g.C.Money >= g.ReviveCost();
                 if (!hereOk && anchorMap != null) backTo = anchorMap;
                 g.Revive(Cfg.ReviveHere); deadT = 0; resting = false; return;
@@ -290,7 +290,7 @@ namespace LacKiem.Bot
             if (Hunt && deathsAt.Count >= BotConfig.ANCHOR_DEATHS)
             {
                 deathsAt = new List<double>(); g.Revive(false); deadT = 0;
-                StopHunt("Chết " + Js.Num(BotConfig.ANCHOR_DEATHS) + " lần liên tiếp ở bãi truy nã, dừng truy nã."); return;
+                StopHunt("Chết " + Js.Grp(BotConfig.ANCHOR_DEATHS) + " lần liên tiếp ở bãi truy nã, dừng truy nã."); return;
             }
             if (!Hunt && deathsAt.Count >= 2 && Caution < 6) { Caution += 2; deathsAt = new List<double>(); g.Log("Chết liên tiếp, auto chuyển sang bãi dễ hơn.", "bot"); }
             g.Revive(Cfg.ReviveHere); deadT = 0; resting = false;
@@ -359,7 +359,7 @@ namespace LacKiem.Bot
                     if (ThoiTrang.Is(it) || !Chars.CanEquip(c, it)) continue;
                     double w = Chars.PowerWith(c, it); if (w > bp) { bp = w; best = it; }
                 }
-                if (best != null) { g.Equip(best); g.Log("Mặc " + Items.ItemName(best) + " (" + Items.Q_NAME[(int)best.Q] + "), lực chiến " + Js.Num(now) + " lên " + Js.Num(Chars.CharPower(c)) + ".", "bot"); return; }
+                if (best != null) { g.Equip(best); g.Log("Mặc " + Items.ItemName(best) + " (" + Items.Q_NAME[(int)best.Q] + "), lực chiến " + Js.Grp(now) + " lên " + Js.Grp(Chars.CharPower(c)) + ".", "bot"); return; }
             }
             if (f.BreakQ > f.SellQ) { var it = c.Bag.Find(i => i.Q <= f.BreakQ && i.Q > f.SellQ && Items.CanDismantle(i) && !TrangBiBo.IsSet(i)); if (it != null) { g.Dismantle(it); return; } }
             if (Chars.BagFree(c) <= 4 && f.BreakQ >= 0)
@@ -744,13 +744,13 @@ namespace LacKiem.Bot
             var junk = c.Bag.FindAll(i => i.Q <= f.SellQ && !KimXa.Is(i) && !VanSuc.Is(i) && !ThoiTrang.Is(i) && !TrangBiBo.IsSet(i));
             if (junk.Count > 0)
             {
-                at("merchant", "Bán đồ thừa", () => { double s = 0; double g0 = c.Money; foreach (var i in junk) { g.Sell(i); s++; } Sess.Money += c.Money - g0; g.Log("Bán " + Js.Num(s) + " món, được " + Economy.Money(c.Money - g0) + ".", "bot"); });
+                at("merchant", "Bán đồ thừa", () => { double s = 0; double g0 = c.Money; foreach (var i in junk) { g.Sell(i); s++; } Sess.Money += c.Money - g0; g.Log("Bán " + Js.Grp(s) + " món, được " + Economy.Money(c.Money - g0) + ".", "bot"); });
                 return;
             }
             // Đã về trấn thì sửa luôn mọi món đã mòn mà đủ tiền sửa
             if (f.RepairAt > 0 && (c.Equip.Values().Exists(i => i != null && i.Dur < i.DurMax * 0.95 && Items.RepairCost(i) <= c.Money) || (g.CurMount != null && g.MountDur(c.Mount) < g.MountDurMax(c.Mount) * 0.95 && g.FeedCost(c.Mount) <= c.Money)))
             {
-                at("smith", "Sửa đồ", () => { double m0 = c.Money; double n = g.RepairAll(); if (n != 0) g.Log("Sửa " + Js.Num(n) + " món, hết " + Economy.Money(m0 - c.Money) + ".", "bot"); });
+                at("smith", "Sửa đồ", () => { double m0 = c.Money; double n = g.RepairAll(); if (n != 0) g.Log("Sửa " + Js.Grp(n) + " món, hết " + Economy.Money(m0 - c.Money) + ".", "bot"); });
                 return;
             }
             // Mua khi thiếu một trong hai loại; whyTown về trấn vì hết thuốc nội lực thì ở đây cũng phải mua, không thì chạy qua lại mãi
@@ -873,7 +873,7 @@ namespace LacKiem.Bot
             var t = PickTarget(go, at);
             if (t != null && t.Id != chaseId) { chaseId = t.Id; chaseT = 0; }
             else if (t != null && t.Target == 0) { chaseT += dt; if (chaseT > 14) { mobBan[t.Id] = g.C.Clock + 30; g.Stop(); return; } }
-            if (t != null) { Set("Đánh " + t.Name + " cấp " + Js.Num(t.Lvl)); roamCamp = -1; if (!CheckNoDamage(t, dt)) Fight(t, at); return; }
+            if (t != null) { Set("Đánh " + t.Name + " cấp " + Js.Grp(t.Lvl)); roamCamp = -1; if (!CheckNoDamage(t, dt)) Fight(t, at); return; }
             Roam(go);
         }
 

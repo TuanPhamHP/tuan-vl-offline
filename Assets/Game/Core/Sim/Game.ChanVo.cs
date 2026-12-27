@@ -35,7 +35,7 @@ namespace LacKiem.Sim
             var k = Shops.MatKey(id, true); C.Mats[k] = Math.Max(0, C.Mats[k]) + n;
             var look = ItemLooks.Goods(id);
             Emit(new LootEvent { Kind = "item", Text = look?.Name ?? id, N = n, Q = look?.Quality ?? 3 });
-            Log(from + ": nhận được " + Js.Num(n) + " " + (look?.Name ?? id) + ".", "good"); Rev++;
+            Log(from + ": nhận được " + Js.Grp(n) + " " + (look?.Name ?? id) + ".", "good"); Rev++;
         }
 
         /* ---------------- Tách Chân Quyển (EquipRecycle) ---------------- */
@@ -81,7 +81,7 @@ namespace LacKiem.Sim
         {
             var busy = CvBusy(); if (busy != null) return busy;
             double cost = CvCost(id); if (cost <= 0) return "Cửa hàng không bán món này.";
-            if (GoodsAll(ChanVoData.TINH_HOA) < cost) return "Cần " + Js.Num(cost) + " Chân Quyển Tinh Hoa, đang có " + Js.Num(GoodsAll(ChanVoData.TINH_HOA)) + ".";
+            if (GoodsAll(ChanVoData.TINH_HOA) < cost) return "Cần " + Js.Grp(cost) + " Chân Quyển Tinh Hoa, đang có " + Js.Grp(GoodsAll(ChanVoData.TINH_HOA)) + ".";
             if (GoodsAll(id) < 1 && Chars.BagFull(C)) return "Hành trang đã đầy, chừa một ô để nhận " + ItemLooks.Goods(id)?.Name + ".";
             return null;
         }
@@ -127,8 +127,8 @@ namespace LacKiem.Sim
         {
             var busy = CvBusy(); if (busy != null) return busy;
             n = Math.Floor(n); if (!(n >= 1)) return "Chọn số lịch luyện muốn đổi.";
-            if (CvSpace < 1) return "Lịch luyện đã đầy " + Js.Num(ChanVoData.LL_MAX) + ", luyện bớt rồi hãy đổi.";
-            if (C.TuVi < ChanVoData.LL_RATE) return "Cần " + Js.Num(ChanVoData.LL_RATE) + " tu vi để đổi 1 lịch luyện.";
+            if (CvSpace < 1) return "Lịch luyện đã đầy " + Js.Grp(ChanVoData.LL_MAX) + ", luyện bớt rồi hãy đổi.";
+            if (C.TuVi < ChanVoData.LL_RATE) return "Cần " + Js.Grp(ChanVoData.LL_RATE) + " tu vi để đổi 1 lịch luyện.";
             return null;
         }
         /// <summary>Đổi tu vi thành lịch luyện 300:1: kẹp n theo chỗ trống và theo tu vi; trả số lịch luyện nhận được</summary>
@@ -137,7 +137,7 @@ namespace LacKiem.Sim
             if (CvExchangeWhy(n) != null) return 0;
             double k = Math.Min(Math.Floor(n), CvExchangeMax); if (k < 1) return 0;
             C.TuVi -= k * ChanVoData.LL_RATE; C.LichLuyen += k;
-            Log("Đã đổi " + Js.Num(k * ChanVoData.LL_RATE) + " tu vi lấy " + Js.Num(k) + " lịch luyện.", "info"); Rev++; return k;
+            Log("Đã đổi " + Js.Grp(k * ChanVoData.LL_RATE) + " tu vi lấy " + Js.Grp(k) + " lịch luyện.", "info"); Rev++; return k;
         }
 
         /* ---------------- Chân Võ Hồn Thạch ---------------- */
@@ -151,7 +151,7 @@ namespace LacKiem.Sim
             if (id == ChanVoData.QUAN_THONG) return CvAscendWhy();
             if (id == ChanVoData.THU_KY) return CvRecordWhy();
             // Hồn Thạch: chỉ chặn khi đã đầy, phần cộng không kẹp (simple_item.lua dòng 9–21)
-            if (id == ChanVoData.HON_THACH && C.LichLuyen >= ChanVoData.LL_MAX) return "Lịch luyện đã đầy " + Js.Num(ChanVoData.LL_MAX) + ".";
+            if (id == ChanVoData.HON_THACH && C.LichLuyen >= ChanVoData.LL_MAX) return "Lịch luyện đã đầy " + Js.Grp(ChanVoData.LL_MAX) + ".";
             return null;
         }
         bool CvUseGoods(string id)
@@ -160,7 +160,7 @@ namespace LacKiem.Sim
             if (id == ChanVoData.QUAN_THONG) return CvAscend();
             if (id == ChanVoData.THU_KY) return CvRecord() != null;
             TakeGoods(id, 1); C.LichLuyen += ChanVoData.HON_LL;
-            Log("Dùng " + ItemLooks.Goods(id).Name + ": lịch luyện +" + Js.Num(ChanVoData.HON_LL) + ".", "good"); Rev++; return true;
+            Log("Dùng " + ItemLooks.Goods(id).Name + ": lịch luyện +" + Js.Grp(ChanVoData.HON_LL) + ".", "good"); Rev++; return true;
         }
 
         /* ---------------- Chân Võ Thủ Ký và Kỷ Yếu (item_zhenwushouji.lua) ---------------- */
@@ -271,8 +271,8 @@ namespace LacKiem.Sim
                 if (cv.Pts < ChanVoData.Need(a, cv, n)) continue;
                 cv.Pts = 0; var r = ChanVoData.Feed(a, cv, n, CvRng); Refresh(); Rev++;
                 var ly = a.L[n - 1];
-                if (r.Up) Log("Tu luyện lần này có hiệu quả cao, tầng " + n + " lên cấp " + Js.Num(cv.L[n - 1]) + (r.Pity ? " (bảo hiểm sau nhiều lần trượt)" : "") + ": " + ChanVoData.Text(ly, cv.L[n - 1]) + ".", "good");
-                else Log("Hiệu quả tu luyện lần này không tốt (gieo " + r.Got + "), giữ lại cấp " + Js.Num(cv.L[n - 1]) + " của tầng " + n + ".", "info");
+                if (r.Up) Log("Tu luyện lần này có hiệu quả cao, tầng " + n + " lên cấp " + Js.Grp(cv.L[n - 1]) + (r.Pity ? " (bảo hiểm sau nhiều lần trượt)" : "") + ": " + ChanVoData.Text(ly, cv.L[n - 1]) + ".", "good");
+                else Log("Hiệu quả tu luyện lần này không tốt (gieo " + r.Got + "), giữ lại cấp " + Js.Grp(cv.L[n - 1]) + " của tầng " + n + ".", "info");
                 if (r.L8 > 0) Log("Chân Võ Bảo Điển tầng 8 lên cấp " + r.L8 + ": " + ChanVoData.Text(a.L[ChanVoData.TRAIN], r.L8) + ".", "good");
                 if (cv.L[n - 1] >= ly.Hi) { StopMeditate("Tầng " + n + " Chân Võ Bảo Điển đã đạt tối đa."); break; }
             }

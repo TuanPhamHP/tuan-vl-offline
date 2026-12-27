@@ -27,7 +27,7 @@ namespace LacKiem.Sim
             if (!DuaThu.IsGiver(giver)) return "Người này không nhờ đưa thư.";
             if (!DuaThuOpen()) return "Làm xong việc \"Đưa thư\" của Dã Tẩu đã.";
             var to = DuaThuTo(); if (to != null) return "Đang cầm thư gửi " + Quests.NpcName(to) + ", đưa xong rồi nhận tiếp.";
-            if (DuaThuDone() >= DuaThu.PER_DAY) return "Hôm nay đã đưa đủ " + Js.Num(DuaThu.PER_DAY) + " lá thư, mai quay lại.";
+            if (DuaThuDone() >= DuaThu.PER_DAY) return "Hôm nay đã đưa đủ " + Js.Grp(DuaThu.PER_DAY) + " lá thư, mai quay lại.";
             if (!NearNpc(giver)) return "Lại gần Dã Tẩu để nhận thư.";
             return null;
         }
@@ -47,7 +47,7 @@ namespace LacKiem.Sim
             if (pool.Count == 0) { Log("Không có ai để đưa thư.", "bad"); return false; }
             int k = pool[(int)(letterRng.Next() * pool.Count)]; C.Mats[DuaThu.K_TO] = k + 1;
             var to = World.Npc(DuaThu.TO[k]);
-            Log($"Nhận thư của Dã Tẩu gửi {to.Name} ở {World.MAP[to.Map]?.Name ?? to.Map} (lần {Js.Num(DuaThuDone() + 1)}/{Js.Num(DuaThu.PER_DAY)} hôm nay).", "quest");
+            Log($"Nhận thư của Dã Tẩu gửi {to.Name} ở {World.MAP[to.Map]?.Name ?? to.Map} (lần {Js.Grp(DuaThuDone() + 1)}/{Js.Grp(DuaThu.PER_DAY)} hôm nay).", "quest");
             Emit(new QuestEvent()); Rev++; return true;
         }
 
@@ -65,8 +65,8 @@ namespace LacKiem.Sim
             c.Money += money; c.LsT += lst;
             string say = "Thư của Dã Tẩu à? Đa tạ thiếu hiệp đã cất công mang tới.";
             Log(Quests.NpcName(npc) + ": \"" + say + "\"", "quest");
-            Log($"Đưa thư xong (lần {Js.Num(n)}/{Js.Num(DuaThu.PER_DAY)} hôm nay): {Js.Num(xp)} kinh nghiệm" + (money > 0 ? ", " + Economy.Money(money) : "") + (lst > 0 ? $", {Js.Num(lst)} linh thạch" : "") + ".", "quest");
-            if (n == DuaThu.PER_DAY) { string k = Shops.MatKey(DuaThu.CHEST, true); m[k] = m[k] + 1; Log($"Đủ {Js.Num(DuaThu.PER_DAY)} lá thư hôm nay, nhận {ItemLooks.Goods(DuaThu.CHEST).Name}.", "good"); }
+            Log($"Đưa thư xong (lần {Js.Grp(n)}/{Js.Grp(DuaThu.PER_DAY)} hôm nay): {Js.Grp(xp)} kinh nghiệm" + (money > 0 ? ", " + Economy.Money(money) : "") + (lst > 0 ? $", {Js.Grp(lst)} linh thạch" : "") + ".", "quest");
+            if (n == DuaThu.PER_DAY) { string k = Shops.MatKey(DuaThu.CHEST, true); m[k] = m[k] + 1; Log($"Đủ {Js.Grp(DuaThu.PER_DAY)} lá thư hôm nay, nhận {ItemLooks.Goods(DuaThu.CHEST).Name}.", "good"); }
             if (xp > 0) GainXp(xp);
             NdAdd(NangDong.THU);
             Emit(new QuestEvent()); Rev++; return say;
@@ -76,9 +76,9 @@ namespace LacKiem.Sim
         void DuaThuChest()
         {
             var p = DuaThu.CHEST_TABLE[DuaThu.Roll(letterRng)]; var c = C; string got; double xp = 0;
-            if (p.LsT > 0) { c.LsT += p.LsT; got = Js.Num(p.LsT) + " linh thạch"; }
+            if (p.LsT > 0) { c.LsT += p.LsT; got = Js.Grp(p.LsT) + " linh thạch"; }
             else if (p.Goods != null) { string k = Shops.MatKey(p.Goods, true); c.Mats[k] = c.Mats[k] + p.N; got = Js.Num(p.N) + " " + (ItemLooks.Goods(p.Goods)?.Name ?? p.Goods); }
-            else { xp = c.Lvl >= World.LEVEL_MAX ? 0 : Js.Round(World.XpNeed(c.Lvl, c.Rebirth) * p.XpK); got = Js.Num(xp) + " kinh nghiệm"; }
+            else { xp = c.Lvl >= World.LEVEL_MAX ? 0 : Js.Round(World.XpNeed(c.Lvl, c.Rebirth) * p.XpK); got = Js.Grp(xp) + " kinh nghiệm"; }
             Log("Mở " + ItemLooks.Goods(DuaThu.CHEST).Name + ": " + got + (p.LsT >= 100 ? ". Trúng giải đặc biệt!" : "."), "good");
             if (xp > 0) GainXp(xp);
         }

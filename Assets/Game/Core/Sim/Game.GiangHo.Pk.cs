@@ -214,7 +214,7 @@ namespace LacKiem.Sim
         bool PkTownBlocked(string id)
         {
             if (!PkTownBan || Town || !World.IsTown(id)) return false;
-            if (C.Clock >= pkBanLogAt) { pkBanLogAt = C.Clock + 5; Log($"Điểm PK {Js.Num(Math.Floor(C.Pk.Pts))}: lính canh không cho kẻ sát nhân vào thành. Chết rồi mới vào lại được, hoặc dùng Tiêu Kiếp Tán.", "bad"); }
+            if (C.Clock >= pkBanLogAt) { pkBanLogAt = C.Clock + 5; Log($"Điểm PK {Js.Grp(Math.Floor(C.Pk.Pts))}: lính canh không cho kẻ sát nhân vào thành. Chết rồi mới vào lại được, hoặc dùng Tiêu Kiếp Tán.", "bad"); }
             return true;
         }
 
@@ -247,7 +247,7 @@ namespace LacKiem.Sim
                 var slots = new List<string>(); foreach (var sl in Items.SLOTS) if (c.Equip[sl] != null) slots.Add(sl);
                 if (slots.Count > 0) { var sl = slots[(int)rng.Int(0, slots.Count - 1)]; var it = c.Equip[sl]; c.Equip[sl] = null; drop(it); Refresh(); }
             }
-            if (lost.Count > 0) Log($"Mang {Js.Num(pts)} điểm PK nên chết mất thêm: {string.Join(", ", lost)}. Đồ rơi quanh chỗ chết.", "bad");
+            if (lost.Count > 0) Log($"Mang {Js.Grp(pts)} điểm PK nên chết mất thêm: {string.Join(", ", lost)}. Đồ rơi quanh chỗ chết.", "bad");
         }
 
         /// <summary>Vì sao chưa đầu thú được; null là được</summary>
@@ -264,7 +264,7 @@ namespace LacKiem.Sim
         {
             if (PkSurrenderWhy() != null) return false;
             var pk = Pk; pk.Jail = Math.Ceiling(pk.Pts) * GiangHo.PK_JAIL_S; PkHold();
-            Log($"Đầu thú với Bộ đầu: vào đại lao ngồi {Js.Num(Math.Ceiling(pk.Jail / 60))} phút rửa tội, mãn hạn thì điểm PK về 0.", "info"); Rev++; return true;
+            Log($"Đầu thú với Bộ đầu: vào đại lao ngồi {Js.Grp(Math.Ceiling(pk.Jail / 60))} phút rửa tội, mãn hạn thì điểm PK về 0.", "info"); Rev++; return true;
         }
 
         /// <summary>Mỗi nhịp khi đang ngồi đại lao: đứng yên, bỏ mọi lệnh (GhTick chạy trước TickPlayer nên lệnh ra giữa hai nhịp không kịp chạy)</summary>
@@ -286,7 +286,7 @@ namespace LacKiem.Sim
         void PkPill()
         {
             var pk = Pk; pk.Pts = Math.Max(0, Math.Ceiling(pk.Pts) - 1);
-            Log($"Dùng {ItemLooks.Goods(GiangHo.PK_PILL).Name}: điểm PK còn {Js.Num(pk.Pts)}.", "good");
+            Log($"Dùng {ItemLooks.Goods(GiangHo.PK_PILL).Name}: điểm PK còn {Js.Grp(pk.Pts)}.", "good");
         }
 
         /// <summary>Hệ số mất kinh nghiệm khi chết theo điểm PK (tên đỏ chết mất nhiều hơn)</summary>

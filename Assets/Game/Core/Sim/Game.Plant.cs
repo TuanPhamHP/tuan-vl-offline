@@ -66,11 +66,11 @@ namespace LacKiem.Sim
             string name = ItemLooks.GOODS_LOOKS[d.Seed].Name;
             if (Dead) return "Đang trọng thương."; if (Testing != null) return "Đang thử võ công."; if (Duel != null || InArena) return "Đang ở trên lôi đài.";
             if (!Town) return "Chỉ trồng được trong thành.";
-            if (c.Lvl < d.MinLvl) return "Cần cấp " + Js.Num(d.MinLvl) + ".";
+            if (c.Lvl < d.MinLvl) return "Cần cấp " + Js.Grp(d.MinLvl) + ".";
             if (d.NeedSect && c.Sect == "tanthu") return "Cần vào phái trước.";
             if (SeedHave(d.Seed) < 1) return "Không có hạt " + name + ".";
             if (c.Plants.Exists(x => x.Kind == kind)) return "Đang trồng một cây " + name + " rồi, thu xong mới trồng tiếp.";
-            if (PlantLeft(kind) < 1) return "Hôm nay đã trồng đủ " + Js.Num(d.DayCap) + " cây " + name + ".";
+            if (PlantLeft(kind) < 1) return "Hôm nay đã trồng đủ " + Js.Grp(d.DayCap) + " cây " + name + ".";
             var p = Player;
             foreach (var n in World.NpcsOf(Map.Def.Id)) if (Dist(n.X, n.Y, p.X, p.Y) < 1.6) return "Đứng sát người khác quá, lùi ra một chút rồi trồng.";
             foreach (var x in c.Plants) if (x.Map == Map.Def.Id && Dist(x.X, x.Y, p.X, p.Y) < 2) return "Chỗ này sát cây khác quá.";
@@ -140,12 +140,12 @@ namespace LacKiem.Sim
             plantLive.Remove(x); robDue.Remove(x);
             // Mốc
             string hk = Plants.KHarvested(x.Kind); m[hk] = m[hk] + 1; m[Plants.K_LIFE] = m[Plants.K_LIFE] + 1;
-            foreach (var k in d.Marks) if (m[hk] == k.At) { Give(r, k); Log("Đạt mốc " + Js.Num(k.At) + " cây " + ItemLooks.GOODS_LOOKS[d.Seed].Name + " trong ngày.", "good"); }
+            foreach (var k in d.Marks) if (m[hk] == k.At) { Give(r, k); Log("Đạt mốc " + Js.Grp(k.At) + " cây " + ItemLooks.GOODS_LOOKS[d.Seed].Name + " trong ngày.", "good"); }
             bool all = true; foreach (var o in Plants.ALL) if (m[Plants.KHarvested(o.Id)] < o.DayCap) all = false;
             if (all && m[Plants.K_ALL] < 1) { m[Plants.K_ALL] = 1; Give(r, Plants.DAY_ALL); Log("Thu đủ cây của cả ba loại trong ngày.", "good"); }
-            foreach (var k in Plants.LIFE) if (m[Plants.K_LIFE] == k.At) { Give(r, k); Log("Đã thu tổng cộng " + Js.Num(k.At) + " cây.", "good"); }
-            string got = Js.Num(r.Xp) + " kinh nghiệm, " + Js.Num(r.Fame) + " danh vọng" + (r.Sumon > 0 ? ", " + Js.Num(r.Sumon) + " điểm sư môn" : "") + (r.Merit > 0 ? ", " + Js.Num(r.Merit) + " công trạng" : "")
-                + (r.Money > 0 ? ", " + Economy.Money(r.Money) : "") + (r.Iron > 0 ? ", " + Js.Num(r.Iron) + " tinh thiết" : "") + (r.LsK > 0 ? ", " + Js.Num(r.LsK) + " linh thạch khóa" : "");
+            foreach (var k in Plants.LIFE) if (m[Plants.K_LIFE] == k.At) { Give(r, k); Log("Đã thu tổng cộng " + Js.Grp(k.At) + " cây.", "good"); }
+            string got = Js.Grp(r.Xp) + " kinh nghiệm, " + Js.Grp(r.Fame) + " danh vọng" + (r.Sumon > 0 ? ", " + Js.Grp(r.Sumon) + " điểm sư môn" : "") + (r.Merit > 0 ? ", " + Js.Grp(r.Merit) + " công trạng" : "")
+                + (r.Money > 0 ? ", " + Economy.Money(r.Money) : "") + (r.Iron > 0 ? ", " + Js.Grp(r.Iron) + " tinh thiết" : "") + (r.LsK > 0 ? ", " + Js.Grp(r.LsK) + " linh thạch khóa" : "");
             foreach (var pid in r.Pouches) got += ", " + Pouches.Look(pid).Name;
             Log("Thu " + ItemLooks.GOODS_LOOKS[d.Seed].Name + ": " + got + "." + (r.Fruits > 0 ? " Trái rụng quanh gốc, nhặt kẻo người khác lấy." : ""), "good");
             LastHarvest = r; if (r.Xp > 0) GainXp(r.Xp);

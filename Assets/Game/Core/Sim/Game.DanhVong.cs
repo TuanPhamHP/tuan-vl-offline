@@ -21,7 +21,7 @@ namespace LacKiem.Sim
         {
             if (n <= 0) return; var fa = DanhVong.FACTIONS[f]; double v0 = DvPoints(f), v1 = Math.Min(DanhVong.CAP, v0 + n);
             C.Mats[DanhVong.Key(f)] = v1;
-            Log($"Bạn nhận được {Js.Num(v1 - v0)} danh vọng {fa.Name} (đang có {Js.Num(v1)}).", "good");
+            Log($"Bạn nhận được {Js.Grp(v1 - v0)} danh vọng {fa.Name} (đang có {Js.Grp(v1)}).", "good");
             if (DanhVong.TierOf(v1) > DanhVong.TierOf(v0)) Log($"Danh vọng {fa.Name} lên mức {DanhVong.TierName(v1)}.", "good");
             Rev++;
         }
@@ -51,7 +51,7 @@ namespace LacKiem.Sim
         public string DvAcceptWhy(QuestDef q)
         {
             var m = DanhVong.Meta(q?.Id); if (m == null) return "Không có nhiệm vụ này.";
-            if (C.Lvl < q.Lvl) return $"Cấp {Js.Num(q.Lvl)} trở lên mới nhận được.";
+            if (C.Lvl < q.Lvl) return $"Cấp {Js.Grp(q.Lvl)} trở lên mới nhận được.";
             if (C.Quests[q.Id] != null) return "Đang làm nhiệm vụ này.";
             if (!m.Repeat) return IsDone(q.Id) ? "Đã làm nhiệm vụ này." : !string.IsNullOrEmpty(q.After) && !IsDone(q.After) ? "Phải xong việc trước của chuỗi." : null;
             if (!DvOpen(m.Faction)) return DanhVong.SAY_LOCKED;
@@ -73,7 +73,7 @@ namespace LacKiem.Sim
             if (!m.Repeat)
             {
                 c.Qdone.Add(q.Id);
-                if (m.Jx2Xp > 0) { double xp = WorldBoss.Xp(m.Jx2Xp, c.Lvl, c.Rebirth); Log("Nhận " + Js.Num(xp) + " kinh nghiệm.", "quest"); GainXp(xp); }
+                if (m.Jx2Xp > 0) { double xp = WorldBoss.Xp(m.Jx2Xp, c.Lvl, c.Rebirth); Log("Nhận " + Js.Grp(xp) + " kinh nghiệm.", "quest"); GainXp(xp); }
                 if (m.Opens) DvOpenNow(m.Faction);
             }
             else
@@ -119,7 +119,7 @@ namespace LacKiem.Sim
             {
                 if (DvRng.Next() >= DanhVong.BSM_P) continue;
                 string k = Shops.MatKey(fa.ItemSmall, true); C.Mats[k] = Math.Max(0, C.Mats[k]) + DanhVong.BSM_N;
-                Log($"{from}: nhận {Js.Num(DanhVong.BSM_N)} {ItemLooks.Goods(fa.ItemSmall)?.Name}.", "good");
+                Log($"{from}: nhận {Js.Grp(DanhVong.BSM_N)} {ItemLooks.Goods(fa.ItemSmall)?.Name}.", "good");
             }
         }
     }

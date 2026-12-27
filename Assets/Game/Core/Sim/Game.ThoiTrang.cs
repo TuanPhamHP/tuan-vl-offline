@@ -121,7 +121,7 @@ namespace LacKiem.Sim
             if (m[lk] >= 1) m[lk] = m[lk] - 1; else m[fk] = m[fk] - 1;
             int body = ThoiTrang.BodyOf(c);
             double pts = ThoiTrang.VePts(id);
-            if (pts > 0) { m[ThoiTrang.K_PTS] = Math.Max(0, m[ThoiTrang.K_PTS]) + pts; Log("Dùng " + ItemLooks.Goods(id).Name + ": được " + Js.Num(pts) + " Điểm Tiếu Y (có " + Js.Num(m[ThoiTrang.K_PTS]) + ").", "good"); Rev++; return true; }
+            if (pts > 0) { m[ThoiTrang.K_PTS] = Math.Max(0, m[ThoiTrang.K_PTS]) + pts; Log("Dùng " + ItemLooks.Goods(id).Name + ": được " + Js.Grp(pts) + " Điểm Tiếu Y (có " + Js.Grp(m[ThoiTrang.K_PTS]) + ").", "good"); Rev++; return true; }
             if (ThoiTrang.VipIdx(id) is int[] vi)
             {
                 var got = new List<string>();
@@ -131,7 +131,7 @@ namespace LacKiem.Sim
             if (id == ThoiTrang.KHIEM_VU)
             {
                 var its = new List<Item>(); foreach (var t in ThoiTrang.KhiemVu(body)) its.Add(TtGive(t, c.Epoch + ThoiTrang.KHIEM_VU_DAYS * ThoiTrang.DAY_MS, false));
-                Log("Mở " + ItemLooks.Goods(id).Name + ": nhận " + string.Join(", ", NamesOf(its.ToArray())) + " (hạn " + Js.Num(ThoiTrang.KHIEM_VU_DAYS) + " ngày).", "good"); return true;
+                Log("Mở " + ItemLooks.Goods(id).Name + ": nhận " + string.Join(", ", NamesOf(its.ToArray())) + " (hạn " + Js.Grp(ThoiTrang.KHIEM_VU_DAYS) + " ngày).", "good"); return true;
             }
             if (id == ThoiTrang.HL_Y || id == ThoiTrang.HL_TS || id == ThoiTrang.HL_CH)
             {
@@ -192,7 +192,7 @@ namespace LacKiem.Sim
             if (x == null || mode < 0 || mode > 2) return "Tủ áo không có món này.";
             double p = x.Sell[mode]; if (!(p > 0)) return "Món này không bán ở hạn " + ThoiTrang.SELL_NAME[mode] + ".";
             if (mode == 2 && TtOwned(idx)) return "Đã lưu món này trong tủ, lấy ra ở trang Đã có.";
-            if (TtPoints < p) return "Không đủ Điểm Tiếu Y (cần " + Js.Num(p) + ").";
+            if (TtPoints < p) return "Không đủ Điểm Tiếu Y (cần " + Js.Grp(p) + ").";
             if (Chars.BagFull(c)) return "Hành trang đã đầy.";
             return null;
         }
@@ -205,7 +205,7 @@ namespace LacKiem.Sim
             double days = mode == 2 ? ThoiTrang.POP_DAYS : ThoiTrang.SELL_DAYS[mode];
             var it = TtGive(x.T, c.Epoch + days * ThoiTrang.DAY_MS, false);
             if (mode == 2) c.Mats[ThoiTrang.KeyCoat(idx)] = 1;
-            Log("Mua ở Tủ áo: " + Items.ItemName(it) + " (" + ThoiTrang.SELL_NAME[mode] + (mode == 2 ? ", đã lưu vào tủ, bản lấy ra hạn " + Js.Num(ThoiTrang.POP_DAYS) + " ngày" : "") + "), hết " + Js.Num(p) + " Điểm Tiếu Y.", "good");
+            Log("Mua ở Tủ áo: " + Items.ItemName(it) + " (" + ThoiTrang.SELL_NAME[mode] + (mode == 2 ? ", đã lưu vào tủ, bản lấy ra hạn " + Js.Grp(ThoiTrang.POP_DAYS) + " ngày" : "") + "), hết " + Js.Grp(p) + " Điểm Tiếu Y.", "good");
             Rev++; return it;
         }
 
@@ -232,7 +232,7 @@ namespace LacKiem.Sim
             c.Money -= k;
             var it = TtGive(x.T, c.Epoch + ThoiTrang.POP_DAYS * ThoiTrang.DAY_MS, false);
             if (u != null) UlPut(it, u);
-            Log("Lấy ra khỏi Tủ áo: " + Items.ItemName(it) + (u != null ? " thêu " + ThoiTrang.UlShort(u) + " cấp " + Js.Num(u.Lvl) : "") + " (hạn " + Js.Num(ThoiTrang.POP_DAYS) + " ngày), hết " + Economy.Money(k) + ".", "good");
+            Log("Lấy ra khỏi Tủ áo: " + Items.ItemName(it) + (u != null ? " thêu " + ThoiTrang.UlShort(u) + " cấp " + Js.Grp(u.Lvl) : "") + " (hạn " + Js.Grp(ThoiTrang.POP_DAYS) + " ngày), hết " + Economy.Money(k) + ".", "good");
             return it;
         }
 
@@ -258,12 +258,12 @@ namespace LacKiem.Sim
             string t = s.Wares[i]; var u = ThoiTrang.UlOfWare(t);
             if (u == null && ThoiTrang.GoodsOfJx(t) == null) return "Tiệm không bày món này.";
             if (u != null && !ThoiTrang.UlLive(u)) return "Uẩn linh này chưa có tác dụng.";
-            if (n < 1 || n > (u != null ? 1 : x.Batch)) return "Mỗi lần đổi tối đa " + Js.Num(u != null ? 1 : x.Batch) + " món.";
-            if (x.Pop > 0 && TtFame(x.Pop) < x.PopMin) return "Cần danh vọng " + ThoiTrang.PopName(x.Pop) + " từ " + Js.Num(x.PopMin) + ", đang có " + Js.Num(Math.Floor(TtFame(x.Pop))) + ".";
+            if (n < 1 || n > (u != null ? 1 : x.Batch)) return "Mỗi lần đổi tối đa " + Js.Grp(u != null ? 1 : x.Batch) + " món.";
+            if (x.Pop > 0 && TtFame(x.Pop) < x.PopMin) return "Cần danh vọng " + ThoiTrang.PopName(x.Pop) + " từ " + Js.Grp(x.PopMin) + ", đang có " + Js.Grp(Math.Floor(TtFame(x.Pop))) + ".";
             foreach (var (jx, k) in x.Items)
             {
                 var g = ThoiTrang.GoodsOfJx(jx); if (g == null) return "Cần món đổi game chưa có.";
-                if (TtMatHave(g) < (double)k * n) return "Cần " + Js.Num((double)k * n) + " " + (ItemLooks.Goods(g)?.Name ?? g) + ".";
+                if (TtMatHave(g) < (double)k * n) return "Cần " + Js.Grp((double)k * n) + " " + (ItemLooks.Goods(g)?.Name ?? g) + ".";
             }
             if (C.Money < TrangBiBo.Money(x.Money / 10000) * n) return "Không đủ tiền (cần " + Economy.Money(TrangBiBo.Money(x.Money / 10000) * n) + ").";
             return null;
@@ -280,8 +280,8 @@ namespace LacKiem.Sim
             foreach (var (jx, k) in x.Items) { var g = ThoiTrang.GoodsOfJx(jx); TakeGoods(g, (double)k * n); cost.Add(Js.Num((double)k * n) + " " + (ItemLooks.Goods(g)?.Name ?? g)); }
             double m = TrangBiBo.Money(x.Money / 10000) * n; if (m > 0) { C.Money -= m; cost.Add(Economy.Money(m)); }
             string got;
-            if (u != null) { C.Mats[ThoiTrang.KeyUlN(u.Idx)] = TtUlHave(u.Idx) + n; got = u.Name + " (" + ThoiTrang.UlShort(u) + " cấp " + Js.Num(u.Lvl) + ")"; }
-            else { var g = ThoiTrang.GoodsOfJx(t); string k = Shops.MatKey(g, x.Bind); C.Mats[k] = Math.Max(0, C.Mats[k]) + n; got = Js.Num(n) + " " + (ItemLooks.Goods(g)?.Name ?? g) + (x.Bind ? " (khóa)" : ""); }
+            if (u != null) { C.Mats[ThoiTrang.KeyUlN(u.Idx)] = TtUlHave(u.Idx) + n; got = u.Name + " (" + ThoiTrang.UlShort(u) + " cấp " + Js.Grp(u.Lvl) + ")"; }
+            else { var g = ThoiTrang.GoodsOfJx(t); string k = Shops.MatKey(g, x.Bind); C.Mats[k] = Math.Max(0, C.Mats[k]) + n; got = Js.Grp(n) + " " + (ItemLooks.Goods(g)?.Name ?? g) + (x.Bind ? " (khóa)" : ""); }
             Log("Đổi " + got + ", hết " + string.Join(", ", cost) + ".", "good"); Rev++; return true;
         }
         /// <summary>Hàng đầu tiên của tiệm Tụ Bảo bày uẩn linh mã t (cấp 1–3), (-1, -1) nếu không có</summary>
@@ -334,7 +334,7 @@ namespace LacKiem.Sim
             c.Mats[ThoiTrang.KeyUlN(idx)] = TtUlHave(idx) - 1;
             UlPut(it, u);
             if (u.Lvl >= ThoiTrang.UL_LONG_LVL) { double cap = c.Epoch + ThoiTrang.UL_LONG_DAYS * ThoiTrang.DAY_MS; if (it.Exp == null || it.Exp.Value > cap) it.Exp = cap; }
-            Log("Thêu " + ThoiTrang.UlShort(u) + " cấp " + Js.Num(u.Lvl) + " lên " + Items.ItemName(it) + ".", "good");
+            Log("Thêu " + ThoiTrang.UlShort(u) + " cấp " + Js.Grp(u.Lvl) + " lên " + Items.ItemName(it) + ".", "good");
             Refresh(); Rev++; return true;
         }
         // Ngoại trang chuyển sinh giữ dòng gắn sẵn của nó (ChuyenSinhTrang.Base), chỉ phần uẩn linh bị thay (thoi-trang.md mục 15, vòng T6)
@@ -347,7 +347,7 @@ namespace LacKiem.Sim
             if (TtUlLearned(idx)) return "Đã lưu phối phương này.";
             var k = ThoiTrang.UlLearnCost(u.Lvl);
             if (C.Money < TrangBiBo.Money(k.Vang)) return "Cần " + Economy.Money(TrangBiBo.Money(k.Vang)) + ".";
-            if (k.KhacBan > 0 && TtMatHave(ThoiTrang.KHAC_BAN) < k.KhacBan) return "Cần " + Js.Num(k.KhacBan) + " Khắc bản.";
+            if (k.KhacBan > 0 && TtMatHave(ThoiTrang.KHAC_BAN) < k.KhacBan) return "Cần " + Js.Grp(k.KhacBan) + " Khắc bản.";
             return null;
         }
         /// <summary>Lưu uẩn linh idx thành phối phương trong tủ: trả vàng, Khắc bản (bản khóa trước), hết một uẩn linh; từ đó lấy ngoại trang ra là đính kèm được</summary>
@@ -357,7 +357,7 @@ namespace LacKiem.Sim
             var u = ThoiTrang.Ul(idx); var k = ThoiTrang.UlLearnCost(u.Lvl); double m = TrangBiBo.Money(k.Vang);
             C.Money -= m; if (k.KhacBan > 0) TakeGoods(ThoiTrang.KHAC_BAN, k.KhacBan);
             C.Mats[ThoiTrang.KeyUlN(idx)] = TtUlHave(idx) - 1; C.Mats[ThoiTrang.KeyUl(idx)] = 1;
-            Log("Lưu phối phương " + ThoiTrang.UlShort(u) + " cấp " + Js.Num(u.Lvl) + " vào Tủ áo, hết " + Economy.Money(m) + (k.KhacBan > 0 ? ", " + Js.Num(k.KhacBan) + " Khắc bản" : "") + ".", "good"); Rev++; return true;
+            Log("Lưu phối phương " + ThoiTrang.UlShort(u) + " cấp " + Js.Grp(u.Lvl) + " vào Tủ áo, hết " + Economy.Money(m) + (k.KhacBan > 0 ? ", " + Js.Grp(k.KhacBan) + " Khắc bản" : "") + ".", "good"); Rev++; return true;
         }
         /// <summary>Vì sao chưa đính kèm phối phương ul khi lấy món idx ra được (đã lưu, đúng phần, đủ PopCost tiền và món); null là được</summary>
         public string TtPopUlWhy(int idx, int ul)
@@ -366,7 +366,7 @@ namespace LacKiem.Sim
             if (u == null || !TtUlLearned(ul)) return "Chưa lưu phối phương này.";
             if (t == null || u.Slot != t.Slot) return "Phối phương không hợp phần của món.";
             if (C.Money < TtPopCost(idx) + TrangBiBo.Money(u.Money / 10000)) return "Không đủ tiền.";
-            if (u.Items != null) foreach (var (id, n) in u.Items) { var g = ThoiTrang.UlCostGoods(id); if (g == null) return "Cần món đính kèm game chưa có."; if (GoodsAll(g) < n) return "Cần " + Js.Num(n) + " " + ItemLooks.Goods(g).Name + "."; }
+            if (u.Items != null) foreach (var (id, n) in u.Items) { var g = ThoiTrang.UlCostGoods(id); if (g == null) return "Cần món đính kèm game chưa có."; if (GoodsAll(g) < n) return "Cần " + Js.Grp(n) + " " + ItemLooks.Goods(g).Name + "."; }
             return null;
         }
 

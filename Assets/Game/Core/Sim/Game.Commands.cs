@@ -62,7 +62,7 @@ namespace LacKiem.Sim
             if (!Jx2Items.Loaded) return 0; var c = C; int n = 0; double money = 0;
             for (int i = c.Bag.Count - 1; i >= 0; i--) if (c.Bag[i].T == null) { money += Items.SellPrice(c.Bag[i]); c.Bag.RemoveAt(i); n++; }
             foreach (var k in c.Equip.Keys()) { var it = c.Equip[k]; if (it != null && it.T == null) { money += Items.SellPrice(it); c.Equip.Delete(k); n++; } }
-            if (n > 0) { c.Money += money; Log("Đồ cũ đã đổi sang hệ đồ JX2: thu mua " + Js.Num(n) + " món đồ cũ, được " + Economy.Money(money) + ".", "good"); }
+            if (n > 0) { c.Money += money; Log("Đồ cũ đã đổi sang hệ đồ JX2: thu mua " + Js.Grp(n) + " món đồ cũ, được " + Economy.Money(money) + ".", "good"); }
             return n;
         }
         /// <summary>
@@ -191,10 +191,10 @@ namespace LacKiem.Sim
             GrantMounts(false); Refresh(); Player.Hp = Player.St.HpMax; Player.Mp = Player.St.MpMax;
             // Ngựa chuyển sinh (define_reborn.lua, 30 ngày): Niên thú, Bạch Hổ, Hắc Hổ, phi kiếm, Long Mã, Cửu Vĩ Tuyết Hồ theo lần trùng sinh
             var rh = MountRules.RebirthHorse(c.Rebirth);
-            if (rh != null && GainMountTimed(rh, MountRules.REBIRTH_HORSE_DAYS * 86400)) Log("Nhận thú cưỡi " + Mounts.Get(rh).Name + " (" + Js.Num(MountRules.REBIRTH_HORSE_DAYS) + " ngày).", "good");
+            if (rh != null && GainMountTimed(rh, MountRules.REBIRTH_HORSE_DAYS * 86400)) Log("Nhận thú cưỡi " + Mounts.Get(rh).Name + " (" + Js.Grp(MountRules.REBIRTH_HORSE_DAYS) + " ngày).", "good");
             // Ngoại trang chuyển sinh (define_reborn.lua g_tbRebornCoats): bộ của tầng min(n, 10) theo hướng đã chọn (Game.ChuyenSinhTrang.cs)
             CsOnRebirth();
-            Emit(new RebirthEvent { N = c.Rebirth }); Log("Trùng sinh lần " + Js.Num(c.Rebirth) + ". Về cấp " + Js.Num(Economy.REBIRTH_START) + ", có " + Js.Num(c.AttrPts) + " điểm tiềm năng; lên cấp nhận điểm theo bảng chuyển sinh " + Js.Num(Math.Min(5, c.Rebirth)) + " của JX2.", "good");
+            Emit(new RebirthEvent { N = c.Rebirth }); Log("Trùng sinh lần " + Js.Grp(c.Rebirth) + ". Về cấp " + Js.Grp(Economy.REBIRTH_START) + ", có " + Js.Grp(c.AttrPts) + " điểm tiềm năng; lên cấp nhận điểm theo bảng chuyển sinh " + Js.Grp(Math.Min(5, c.Rebirth)) + " của JX2.", "good");
             Rev++; return true;
         }
         /** Bái sư được không: đang là Tân Thủ, đủ cấp, đúng giới tính phái nhận */
@@ -375,7 +375,7 @@ namespace LacKiem.Sim
             if (spent <= 0 && c.AttrPts == total) return;
             c.Attr = Chars.EmptyAttr(); c.AttrPts = total;
             var names = new List<string>(); foreach (var k in Jx2Attrs.POT5) names.Add(Attrs.ATTRS[k].Name);
-            Log("Điểm tiềm năng đổi theo luật JX2: mỗi cấp nhận 3 tới 12 điểm tùy cấp, chỉ " + string.Join(", ", names) + " nhận điểm. Đã trả lại toàn bộ, có " + Js.Num(total) + " điểm để phân lại.", "info");
+            Log("Điểm tiềm năng đổi theo luật JX2: mỗi cấp nhận 3 tới 12 điểm tùy cấp, chỉ " + string.Join(", ", names) + " nhận điểm. Đã trả lại toàn bộ, có " + Js.Grp(total) + " điểm để phân lại.", "info");
         }
         /// <summary>
         /// Save trước luật tiềm năng 27/12/2026 (docs/thiet-ke/tiem-nang.md): cấp trên 99 không còn điểm, nhân vật đã bái sư có gốc năm thuộc tính
@@ -390,14 +390,14 @@ namespace LacKiem.Sim
             double spent = AttrSpent(), total = PotTotal();
             if (spent <= 0 && c.AttrPts == total) return;
             c.Attr = Chars.EmptyAttr(); c.AttrPts = total;
-            Log("Điểm tiềm năng chỉnh theo server JX2: từ cấp " + Js.Num(Attrs.MAX_POT_LVL + 1) + " không nhận thêm điểm, đã bái sư thì năm tiềm năng gốc về 1 và 15 điểm khởi đầu thành điểm tự do. Đã trả lại toàn bộ, có " + Js.Num(total) + " điểm để phân lại.", "info");
+            Log("Điểm tiềm năng chỉnh theo server JX2: từ cấp " + Js.Grp(Attrs.MAX_POT_LVL + 1) + " không nhận thêm điểm, đã bái sư thì năm tiềm năng gốc về 1 và 15 điểm khởi đầu thành điểm tự do. Đã trả lại toàn bộ, có " + Js.Grp(total) + " điểm để phân lại.", "info");
         }
         public double AttrSpent() { double n = 0; var c = C; foreach (var k in Attrs.ATTR_IDS) n += c.Attr[k]; return n; }
         /// <summary>Lý do chưa tẩy điểm tiềm năng miễn phí được; null là tẩy được. Dưới cấp Attrs.FREE_RESET_LVL thì tẩy được, không tính lúc Thử võ công</summary>
         public string ResetAttrsWhy()
         {
             if (Testing != null) return "Đang thử võ công, không tẩy điểm được.";
-            if (C.Lvl >= Attrs.FREE_RESET_LVL) return "Từ cấp " + Js.Num(Attrs.FREE_RESET_LVL) + " không còn tẩy điểm miễn phí.";
+            if (C.Lvl >= Attrs.FREE_RESET_LVL) return "Từ cấp " + Js.Grp(Attrs.FREE_RESET_LVL) + " không còn tẩy điểm miễn phí.";
             return AttrSpent() > 0 ? null : "Chưa cộng điểm tiềm năng nào.";
         }
         /// <summary>
@@ -410,7 +410,7 @@ namespace LacKiem.Sim
             if (ResetAttrsWhy() != null) return false;
             // Tẩy như ResetProperty: gốc về 1, lần đầu thì 15 điểm khởi đầu cũng thành điểm tự do
             var c = C; double n = AttrSpent() + Chars.SetGoc1(c); c.Attr = Chars.EmptyAttr(); c.AttrPts += n; Refresh();
-            Log("Đã tẩy điểm tiềm năng, trả lại " + Js.Num(n) + " điểm để cộng lại.", "good");
+            Log("Đã tẩy điểm tiềm năng, trả lại " + Js.Grp(n) + " điểm để cộng lại.", "good");
             return true;
         }
         public bool Learn(string id)
@@ -512,7 +512,7 @@ namespace LacKiem.Sim
             // Kim Xà cường hóa bằng bảng riêng ở vòng sau (docs/thiet-ke/kim-xa.md mục 5); Văn Sức cường hóa ở Lưu Thi Anh (van-suc.md mục 4)
             var c = C; if (!Near("smith") || it.Plus >= Items.PLUS_MAX || KimXa.Is(it) || VanSuc.Is(it) || ThoiTrang.Is(it)) return "no"; var e = Items.EnhanceCost(it); if (c.Money < e.Money || c.Iron < e.Iron) return "no";
             c.Money -= e.Money; c.Iron -= e.Iron; bool ok = Rng.Chance(e.Rate); if (ok) it.Plus++; else if (it.Plus + 1 >= Items.PLUS_DROP) it.Plus--;
-            Emit(new EnhanceEvent { Ok = ok, Plus = it.Plus }); Log(ok ? Items.ItemName(it) + " lên +" + Js.Num(it.Plus) + "." : "Cường hóa " + Items.ItemName(it) + " thất bại, còn +" + Js.Num(it.Plus) + ".", ok ? "good" : "bad");
+            Emit(new EnhanceEvent { Ok = ok, Plus = it.Plus }); Log(ok ? Items.ItemName(it) + " lên +" + Js.Grp(it.Plus) + "." : "Cường hóa " + Items.ItemName(it) + " thất bại, còn +" + Js.Grp(it.Plus) + ".", ok ? "good" : "bad");
             if (GhOn) GhReact(ok ? "enh_ok" : "enh_fail", Items.ItemName(it), it.Plus);
             Refresh(); return ok ? "ok" : "fail";
         }
@@ -550,7 +550,7 @@ namespace LacKiem.Sim
             foreach (var kv in Economy.POTS)
                 for (int t = 0; t < kv.Value.Length; t++)
                     if (!string.IsNullOrEmpty(kv.Value[t].Art)) c.Pots[kv.Key][t] += 5;
-            Log("Nhận đồ thử: " + Js.Num(n) + " món đã có tranh, mỗi loại thuốc có tranh 5 bình.", "good");
+            Log("Nhận đồ thử: " + Js.Grp(n) + " món đã có tranh, mỗi loại thuốc có tranh 5 bình.", "good");
             Rev++; return n;
         }
 
@@ -582,7 +582,7 @@ namespace LacKiem.Sim
                     c.Bag.Add(TestItem(rng, t, i == 0 ? (t >= 2 ? BranchWeapon : null) ?? TEST_WEAPON[t - 1] : TEST_SLOTS[i - 1], q % 5)); n++; q++;
                 }
             }
-            Log("Nhận đồ thử: " + Js.Num(n) + " món.", "good");
+            Log("Nhận đồ thử: " + Js.Grp(n) + " món.", "good");
             Rev++; return n;
         }
 
@@ -659,7 +659,7 @@ namespace LacKiem.Sim
             foreach (var s in MySkills) c.Skills[s.Id] = Skills.MaxLv(s);
             BarFill();
             Refresh(); Player.Hp = Player.St.HpMax; Player.Mp = Player.St.MpMax;
-            Log("Thử: nhân vật ở cấp " + Js.Num(c.Lvl) + ", danh vọng " + Js.Num(c.Fame) + ", mọi chiêu ở cấp cao nhất.", "good"); Rev++; return true;
+            Log("Thử: nhân vật ở cấp " + Js.Grp(c.Lvl) + ", danh vọng " + Js.Grp(c.Fame) + ", mọi chiêu ở cấp cao nhất.", "good"); Rev++; return true;
         }
 
         /* ---------------- Thử võ công (mở từ Cài đặt, không lưu) ---------------- */

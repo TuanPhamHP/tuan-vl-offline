@@ -465,7 +465,7 @@ namespace LacKiem.Sim
             if (Dead) return "Đang trọng thương.";
             if (Away) return "Đang vắng mặt.";
             if (Dist(Player.X, Player.Y, b.X, b.Y) > WorldBoss.OPEN_R) return "Đứng gần " + name + " hơn mới mở được.";
-            if (C.Lvl < WorldBoss.OPEN_LVL || C.Sect == "tanthu") return "Người chơi cấp " + Js.Num(WorldBoss.OPEN_LVL) + " trở lên đã gia nhập hệ phái mới có thể tham gia hoạt động.";
+            if (C.Lvl < WorldBoss.OPEN_LVL || C.Sect == "tanthu") return "Người chơi cấp " + Js.Grp(WorldBoss.OPEN_LVL) + " trở lên đã gia nhập hệ phái mới có thể tham gia hoạt động.";
             if (!WbJoined) return "Chỉ có người chơi tham gia tiêu diệt BOSS mới có thể mở bảo rương.";
             if (!b.Big && C.Mats[WorldBoss.K_BOX] == w.Key) return "Đã nhận phần thưởng " + name + " rồi, không thể nhận lại.";
             if (b.Big && C.Mats[WorldBoss.K_BIG] == Economy.DayOf(C.Epoch)) return "Mỗi ngày chỉ được nhận 1 lần phần thưởng " + name + ".";
@@ -485,7 +485,7 @@ namespace LacKiem.Sim
             {
                 w.Chan = b; w.ChanLeft = WorldBoss.BIG_CHANNEL;
                 AddBuff(Player, new Buff { Id = "wb_kenh", Name = "Mở " + WorldBoss.BIG_MOB.Name, T = WorldBoss.BIG_CHANNEL + 1, Dur = WorldBoss.BIG_CHANNEL + 1, Root = true, Good = true, Color = "#ffd27a" });
-                Log("Đang mở " + WorldBoss.BIG_MOB.Name + ", giữ yên " + Js.Num(WorldBoss.BIG_CHANNEL) + " giây.", "info");
+                Log("Đang mở " + WorldBoss.BIG_MOB.Name + ", giữ yên " + Js.Grp(WorldBoss.BIG_CHANNEL) + " giây.", "info");
                 Rev++; return true;
             }
             b.Taken = true; C.Mats[WorldBoss.K_BOX] = w.Key; TickWbBoxes(0);
@@ -526,7 +526,7 @@ namespace LacKiem.Sim
             if (Away) return "Đang vắng mặt.";
             if (Testing != null || Duel != null || Dungeon != null || Bf != null || InArena) return "Đang bận việc khác.";
             if (PkJail > 0) return "Đang ngồi đại lao.";
-            if (C.Lvl < WorldBoss.OPEN_LVL || C.Sect == "tanthu") return "Cấp " + Js.Num(WorldBoss.OPEN_LVL) + " trở lên đã gia nhập môn phái mới tham gia được.";
+            if (C.Lvl < WorldBoss.OPEN_LVL || C.Sect == "tanthu") return "Cấp " + Js.Grp(WorldBoss.OPEN_LVL) + " trở lên đã gia nhập môn phái mới tham gia được.";
             if (!CanTravel(w.Boss.Map)) return "Chưa tới được " + w.Boss.MapName + ".";
             return null;
         }
@@ -586,7 +586,7 @@ namespace LacKiem.Sim
             var k = Shops.MatKey(a.Goods, a.Locked); C.Mats[k] = Math.Max(0, C.Mats[k]) + a.N;
             var look = ItemLooks.Goods(a.Goods); string nm = look?.Name ?? a.Goods;
             Emit(new LootEvent { Kind = "item", Text = nm, N = a.N, Q = look?.Quality ?? 1 });
-            Log(from + ": nhận " + Js.Num(a.N) + " " + nm + (a.Locked ? " (khóa)" : "") + ".", "good");
+            Log(from + ": nhận " + Js.Grp(a.N) + " " + nm + (a.Locked ? " (khóa)" : "") + ".", "good");
             if (a.News) Log(WorldBoss.SayLucky(C.Name, from, nm, a.N), "ht");
         }
 
@@ -595,13 +595,13 @@ namespace LacKiem.Sim
         {
             double xp = WbXp(WorldBoss.JX2_KILL_XP);
             foreach (var a in WorldBoss.KILL) WbGive(new WbAward { Goods = a.Goods, N = a.N, Locked = a.Locked }, "Tiêu diệt BOSS");
-            Log($"Chúc mừng [{C.Name}] đã tiêu diệt {Wb.Boss.Name}, nhận được {Js.Num(xp)} kinh nghiệm, {ItemLooks.Goods(WorldBoss.MANH_MAT_TICH).Name}*20, {ItemLooks.Goods(VanSuc.THIEN_VAN).Name}*1.", "ht");
+            Log($"Chúc mừng [{C.Name}] đã tiêu diệt {Wb.Boss.Name}, nhận được {Js.Grp(xp)} kinh nghiệm, {ItemLooks.Goods(WorldBoss.MANH_MAT_TICH).Name}*20, {ItemLooks.Goods(VanSuc.THIEN_VAN).Name}*1.", "ht");
         }
 
         /// <summary>Đại Chiến Bảo Hạp (wb_SmallBoxAward): kinh nghiệm cộng một món theo bảng WorldBoss.SMALL</summary>
         void WbSmallAward()
         {
-            double xp = WbXp(WorldBoss.JX2_SMALL_XP); Log(WorldBoss.BOX_MOB.Name + ": được " + Js.Num(xp) + " kinh nghiệm.", "good");
+            double xp = WbXp(WorldBoss.JX2_SMALL_XP); Log(WorldBoss.BOX_MOB.Name + ": được " + Js.Grp(xp) + " kinh nghiệm.", "good");
             WbGive(WorldBoss.Roll(WorldBoss.SMALL, WbRng.Next()), WorldBoss.BOX_MOB.Name);
             // Túi Quà Võ Lâm (_ksg_onActivityFinish_OpenSmallBox_WorldBoss): 10 túi
             TqGive(TuiQua.WB_SMALL_N, WorldBoss.BOX_MOB.Name); SktGive(SuKienThang.SRC_WB_SMALL, WorldBoss.BOX_MOB.Name);
@@ -610,7 +610,7 @@ namespace LacKiem.Sim
         /// <summary>Rương Vàng Đại Chiến (wb_BigBoxAward): kinh nghiệm, 40 Mảnh Mật Tịch, cộng một món theo bảng WorldBoss.BIG</summary>
         void WbBigAward()
         {
-            double xp = WbXp(WorldBoss.JX2_BIG_XP); Log(WorldBoss.BIG_MOB.Name + ": được " + Js.Num(xp) + " kinh nghiệm.", "good");
+            double xp = WbXp(WorldBoss.JX2_BIG_XP); Log(WorldBoss.BIG_MOB.Name + ": được " + Js.Grp(xp) + " kinh nghiệm.", "good");
             WbGive(WorldBoss.BIG_FIXED, WorldBoss.BIG_MOB.Name);
             WbGive(WorldBoss.Roll(WorldBoss.BIG, WbRng.Next()), WorldBoss.BIG_MOB.Name);
             // Thiên Cang Lệnh, Thiên Môn Kim Lệnh theo bảng Boss Năm Mới (Game.TrangBiBo.cs, docs/thiet-ke/trang-bi-su-mon-chien-truong.md vòng 5)
@@ -647,7 +647,7 @@ namespace LacKiem.Sim
             var m = C.Mats; string lk = Shops.MatKey(id, true), fk = Shops.MatKey(id, false);
             double fromLock = Math.Min(n, Math.Max(0, m[lk])); m[lk] = m[lk] - fromLock; m[fk] = m[fk] - (n - fromLock);
             double v = SellGoodsValue(id, n); C.Money += v;
-            Log("Bán " + Js.Num(n) + " " + ItemLooks.Goods(id).Name + ", được " + Economy.Money(v) + ".", "good");
+            Log("Bán " + Js.Grp(n) + " " + ItemLooks.Goods(id).Name + ", được " + Economy.Money(v) + ".", "good");
             Rev++; return true;
         }
     }

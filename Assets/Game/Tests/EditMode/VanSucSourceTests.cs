@@ -152,15 +152,15 @@ namespace LacKiem.Tests
             Assert.IsTrue(g.BuyGoods(VanSuc.SHOP, "kb_vo1_dau", 2)); Assert.AreEqual(2, g.GoodsHave("kb_vo1_dau", true), "món mua ra bị khóa");
             Assert.AreEqual(1e6, c.LsK); Assert.AreEqual(18, g.GoodsHave(VanSuc.DONG_QUYEN, false)); Assert.AreEqual(490, g.GoodsHave(VanSuc.HAO_HIEP, false));
             var why = g.BuyGoodsWhy(VanSuc.SHOP, Cart("kb_vo1_ao"));
-            StringAssert.Contains("mở bán khi danh vọng Chiết Xung Xã đạt 2000 (Bộc lộ tài năng)", why); StringAssert.Contains("đang có 0", why);
+            StringAssert.Contains("mở bán khi danh vọng Chiết Xung Xã đạt 2.000 (Bộc lộ tài năng)", why); StringAssert.Contains("đang có 0", why);
             // Một dòng chưa đủ danh vọng chặn cả giỏ
             Assert.IsFalse(g.BuyGoods(VanSuc.SHOP, Cart("kb_vo2_dau", "kb_vo1_ao"))); Assert.AreEqual(0, g.GoodsHave("kb_vo2_dau", true));
             c.Mats[YenVan.K_FAME] = 2000; Assert.IsTrue(g.BuyGoods(VanSuc.SHOP, Cart("kb_vo2_dau", "kb_vo1_ao")));
-            StringAssert.Contains("6000", g.BuyGoodsWhy(VanSuc.SHOP, Cart("kb_vo1_quan")));
-            c.Mats[YenVan.K_FAME] = 19999; StringAssert.Contains("20000", g.BuyGoodsWhy(VanSuc.SHOP, Cart("kb_lh2_boi")));
+            StringAssert.Contains("6.000", g.BuyGoodsWhy(VanSuc.SHOP, Cart("kb_vo1_quan")));
+            c.Mats[YenVan.K_FAME] = 19999; StringAssert.Contains("20.000", g.BuyGoodsWhy(VanSuc.SHOP, Cart("kb_lh2_boi")));
             c.Mats[YenVan.K_FAME] = 20000; Assert.IsNull(g.BuyGoodsWhy(VanSuc.SHOP, Cart("kb_lh2_boi", "kb_vo1_nhan", "kb_vo1_quan")));
             // Danh vọng chung không mở hàng nữa
-            c.Fame = 1e6; c.Mats[YenVan.K_FAME] = 0; StringAssert.Contains("2000", g.BuyGoodsWhy(VanSuc.SHOP, Cart("kb_vo1_ao"))); c.Mats[YenVan.K_FAME] = 20000;
+            c.Fame = 1e6; c.Mats[YenVan.K_FAME] = 0; StringAssert.Contains("2.000", g.BuyGoodsWhy(VanSuc.SHOP, Cart("kb_vo1_ao"))); c.Mats[YenVan.K_FAME] = 20000;
             // Tiệm không tốn linh thạch khóa, thiếu phụ liệu thì báo phụ liệu; Ngự Các không bày khắc bản
             c.LsK = 0; Assert.IsNull(g.BuyGoodsWhy(VanSuc.SHOP, Cart("kb_lh2_boi")));
             c.Mats[VanSuc.DH_MA_NAO] = 59; StringAssert.Contains("Không đủ Đôn Hoàng Mã Não", g.BuyGoodsWhy(VanSuc.SHOP, Cart("kb_lh2_boi")));

@@ -147,12 +147,12 @@ namespace LacKiem.Sim
         {
             if (ghRecruit == null || ghClock > ghRecruitUntil || !GhWantsJoin(text)) return false;
             var p = ghRecruit; var lead = p.Leader;
-            string why = p.Stage > 0 ? "đội vào ải rồi, lần sau nhé" : C.Lvl < p.Tier ? $"cấp {Js.Num(C.Lvl)} chưa đủ, đội đi mức {Js.Num(p.Tier)}" : p.Members.Count >= GiangHo.TK_SIZE ? "đủ người rồi" : null;
+            string why = p.Stage > 0 ? "đội vào ải rồi, lần sau nhé" : C.Lvl < p.Tier ? $"cấp {Js.Grp(C.Lvl)} chưa đủ, đội đi mức {Js.Grp(p.Tier)}" : p.Members.Count >= GiangHo.TK_SIZE ? "đủ người rồi" : null;
             if (why != null) { if (GhChatK > 0) GhSay(lead, "tg", "rep", 1.5, new[] { why }, true); return true; }
             if (Allies.Count > 0) Disband();
             GhParties.Remove(p); ghRecruit = null;
             foreach (var m in p.Members) AddAlly(BotDefOf(m.Def));
-            Log($"Đã vào đội của {lead.Def.Name} (Tàng Kiếm mức {Js.Num(p.Tier)}). Gõ \"đi tàng kiếm {Js.Num(p.Tier)}\" hoặc tới Sứ giả Tàng Kiếm để vào ải.", "good");
+            Log($"Đã vào đội của {lead.Def.Name} (Tàng Kiếm mức {Js.Grp(p.Tier)}). Gõ \"đi tàng kiếm {Js.Grp(p.Tier)}\" hoặc tới Sứ giả Tàng Kiếm để vào ải.", "good");
             if (GhChatK > 0) GhSay(lead, "tg", "pt_vao", 2, null, true);
             return true;
         }

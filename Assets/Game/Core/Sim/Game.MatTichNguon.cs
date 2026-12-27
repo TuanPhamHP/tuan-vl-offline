@@ -72,7 +72,7 @@ namespace LacKiem.Sim
             var k = Shops.MatKey(id, false); C.Mats[k] = Math.Max(0, C.Mats[k]) + n;
             var look = ItemLooks.Goods(id);
             Emit(new LootEvent { Kind = "item", Text = look?.Name ?? id, N = n, Q = look?.Quality ?? 3 });
-            Log(from + ": nhận được " + Js.Num(n) + " " + (look?.Name ?? id) + ".", "good"); Rev++;
+            Log(from + ": nhận được " + Js.Grp(n) + " " + (look?.Name ?? id) + ".", "good"); Rev++;
         }
 
         /* ---------------- Túi mật tịch sư môn cao cấp ---------------- */
@@ -167,14 +167,14 @@ namespace LacKiem.Sim
             if (Map?.Def?.Id != map) return dv ? "Phải tới Tiệm Danh Vọng ở " + (World.MAP[map]?.Name ?? map) + "." : "Phải tới gặp " + MatTichNguon.NPC_NAME + " ở " + (World.MAP[map]?.Name ?? map) + ".";
             if (t.Own && MtOwnOut(t) == null) return C.Sect == "tanthu" ? "Phải bái sư nhập môn mới đổi được mật tịch theo hệ phái." : "Hệ phái của ngươi không có " + Jx2Books.GrpName(t.OutGrp) + ".";
             if (dv && DvPoints(t.Faction) < t.PopMin)
-                return "Cần danh vọng " + DanhVong.FACTIONS[t.Faction].Name + " đạt " + DanhVong.TierName(t.PopMin) + " (" + Js.Num(t.PopMin) + "), hiện có " + Js.Num(DvPoints(t.Faction)) + ".";
-            foreach (var (g, n) in t.Mats) if (GoodsAll(g) < n) return "Cần " + Js.Num(n) + " " + (ItemLooks.Goods(g)?.Name ?? g) + ", đang có " + Js.Num(GoodsAll(g)) + ".";
+                return "Cần danh vọng " + DanhVong.FACTIONS[t.Faction].Name + " đạt " + DanhVong.TierName(t.PopMin) + " (" + Js.Grp(t.PopMin) + "), hiện có " + Js.Grp(DvPoints(t.Faction)) + ".";
+            foreach (var (g, n) in t.Mats) if (GoodsAll(g) < n) return "Cần " + Js.Grp(n) + " " + (ItemLooks.Goods(g)?.Name ?? g) + ", đang có " + Js.Grp(GoodsAll(g)) + ".";
             if (t.Vang > 0 && C.Money < TrangBiBo.Money(t.Vang)) return "Cần " + Economy.Money(TrangBiBo.Money(t.Vang)) + ".";
             if (t.InGrp != null)
             {
                 var give = MtGive(t, pick, out var w); if (give == null) return w;
-                if (give.Count < t.InN) return "Cần " + Js.Num(t.InN) + " cuốn " + MtGrpText(t) + " chưa khảm yếu quyết, không phải cuốn đang mang; đang có " + Js.Num(give.Count) + ".";
-                if (give.Count > t.InN) return "Chỉ nộp " + Js.Num(t.InN) + " cuốn.";
+                if (give.Count < t.InN) return "Cần " + Js.Grp(t.InN) + " cuốn " + MtGrpText(t) + " chưa khảm yếu quyết, không phải cuốn đang mang; đang có " + Js.Grp(give.Count) + ".";
+                if (give.Count > t.InN) return "Chỉ nộp " + Js.Grp(t.InN) + " cuốn.";
             }
             if (t.OutGoods != null && GoodsAll(t.OutGoods) < 1 && Chars.BagFull(C)) return "Hành trang đã đầy, chừa một ô để nhận " + ItemLooks.Goods(t.OutGoods)?.Name + ".";
             return null;

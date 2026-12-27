@@ -44,10 +44,10 @@ namespace LacKiem.Data
         };
         /// <summary>Dòng công dụng trên thẻ món (Shops.UseLine)</summary>
         public static string UseLine(string id) =>
-            id == TINH_HOA ? "Đổi ở Cửa Hàng Chân Võ Tinh Hoa: " + Js.Num(QT_COST) + " cái một Quán Thông Quyển, " + Js.Num(TK_COST) + " cái một Chân Võ Thủ Ký. Có được khi tách Chân Quyển cấp 99 ở Trác Thiên Hành (Tương Dương)." :
+            id == TINH_HOA ? "Đổi ở Cửa Hàng Chân Võ Tinh Hoa: " + Js.Grp(QT_COST) + " cái một Quán Thông Quyển, " + Js.Grp(TK_COST) + " cái một Chân Võ Thủ Ký. Có được khi tách Chân Quyển cấp 99 ở Trác Thiên Hành (Tương Dương)." :
             id == QUAN_THONG ? "Dùng: thăng hoa Sư Môn Chân Quyển (thường, cao cấp, siêu cấp) cấp 99 đang mang thành Chân Võ Mật Tịch theo hệ phái của ngươi." :
             id == THU_KY ? "Dùng: chép Chân Võ của cuốn đang mang sang Kỷ Yếu lưu phái, tầng của cuốn về 0; Kỷ Yếu chép vào Chân Quyển cấp 99 đã thăng hoa cùng hệ phái (kể cả cao cấp, siêu cấp)." :
-            id == HON_THACH ? "Dùng: cộng " + Js.Num(HON_LL) + " lịch luyện khi lịch luyện chưa đầy " + Js.Num(LL_MAX) + "." : null;
+            id == HON_THACH ? "Dùng: cộng " + Js.Grp(HON_LL) + " lịch luyện khi lịch luyện chưa đầy " + Js.Grp(LL_MAX) + "." : null;
 
         /* ---------- Kỷ Yếu 2/114/121–142 (head.lua g_tItemExchange) ---------- */
         public const int KY_FIRST = 121, KY_LAST = 142;

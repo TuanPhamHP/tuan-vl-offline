@@ -240,7 +240,7 @@ namespace LacKiem.Runtime.UI
         }
 
         /// <summary>Dòng "nhãn: giá trị" của thẻ, chênh lệch (tam giác xanh lên, đỏ xuống) ở bên phải</summary>
-        static VisualElement Line(string k, string v, double? d = null, string vcol = Theme.TX1)
+        internal static VisualElement Line(string k, string v, double? d = null, string vcol = Theme.TX1)
         {
             var r = Row(); r.style.marginBottom = 2;
             if (wideLines)
@@ -872,6 +872,36 @@ namespace LacKiem.Runtime.UI
                 foreach (var a in acts) if (a != null) { if (r == null) { r = Row(); r.style.marginTop = 9; r.style.marginLeft = r.style.marginRight = -3; } a.style.flexGrow = 1; a.style.flexBasis = 0; r.Add(a); }
                 if (r != null) box.Add(r);
             }
+            return outer;
+        }
+
+        /// <summary>
+        /// Khung thẻ có tranh cho thứ không phải đồ hay món hàng (uẩn linh, hộp ngoại trang, túi trang sức của Tủ áo; thoi-trang.md mục 15.7):
+        /// cùng khung với Card, GoodsCard: quầng và viền màu phẩm chất q, góc màu phái, nhãn đầu head, icon gốc JX2 phóng giữa khung tranh, bảng
+        /// tên kèm grade. Trả khung ngoài; các dòng (Line, nhãn) thêm vào box
+        /// </summary>
+        public static VisualElement PicCard(Texture2D tex, double q, string head, string name, string grade, float width, out VisualElement box)
+        {
+            var tone = Theme.Cur; string qh = Theme.QHex(q);
+            var outer = El(); outer.style.width = width; outer.style.flexShrink = 0; Bd(outer, Theme.QCol(q, 0.14f), 3); Radius(outer, 5);
+            box = El(); Bg(box, Theme.BG0, 0.97f); Bd(box, Theme.QCol(q, 0.6f)); Radius(box, 3); Pad(box, 11, 9);
+            outer.Add(box);
+            Corners(box, Theme.Col(tone.Ac, 0.85f));
+            if (head != null) { var h = Cap(head, Theme.TX3, 10); h.style.marginBottom = 5; box.Add(h); }
+            var art = El(); art.style.height = tex != null ? 92 : 54; art.style.marginLeft = art.style.marginRight = -4;
+            Bg(art, Theme.BG1); art.style.overflow = Overflow.Hidden; Radius(art, 2); art.style.alignItems = Align.Center; art.style.justifyContent = Justify.Center;
+            if (tex != null)
+            {
+                art.Add(Glow(Theme.QCol(q, 0.30f + tone.Aura * 0.25f), 0.9f));
+                var ic = El(); ic.style.width = ic.style.height = 72; ic.style.backgroundImage = tex; ic.style.unityBackgroundScaleMode = ScaleMode.ScaleToFit; art.Add(ic);
+            }
+            box.Add(art);
+            var plate = El(); plate.style.marginLeft = plate.style.marginRight = -4; Pad(plate, 6, 7);
+            plate.style.borderTopWidth = plate.style.borderBottomWidth = 1; plate.style.borderTopColor = plate.style.borderBottomColor = Theme.QCol(q, 0.55f);
+            plate.style.backgroundColor = Theme.QCol(q, 0.07f); plate.style.marginBottom = 7;
+            var nm = Lbl(name.ToUpperInvariant(), 16, qh, true); nm.style.unityTextAlign = TextAnchor.MiddleCenter; nm.style.letterSpacing = 0.5f; nm.style.whiteSpace = WhiteSpace.Normal; plate.Add(nm);
+            if (grade != null) { var qn = Cap(grade, qh, 10, 3); qn.style.marginTop = 2; plate.Add(qn); }
+            box.Add(plate);
             return outer;
         }
 

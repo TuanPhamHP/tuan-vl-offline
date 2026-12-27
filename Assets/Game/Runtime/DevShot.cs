@@ -147,6 +147,46 @@ namespace LacKiem.Runtime
         }
 
         /// <summary>
+        /// Vào thẳng map của NPC id và đứng ngay dưới NPC (như "talk:&lt;id&gt;"): bảng NPC cần đứng gần mới bấm được; tắt auto trước để nó không
+        /// thần hành kéo nhân vật đi. Chờ map JX2 dựng xong tối đa 20 giây
+        /// </summary>
+        IEnumerator NearNpc(App app, LacKiem.Sim.Game g, string id)
+        {
+            var nn = World.Npc(id); if (nn == null) { Debug.Log("[LK hud] không có NPC " + id); yield break; }
+            if (app.B != null && app.B.On) app.B.Stop();
+            if (g.Map.Def.Id != nn.Map)
+            {
+                g.Enter(nn.Map, new LacKiem.Core.Pt(nn.X, nn.Y + 1)); float w0 = Time.realtimeSinceStartup; yield return new WaitForSecondsRealtime(0.5f);
+                while (Jx2MapView.Busy && Time.realtimeSinceStartup - w0 < 20) yield return null;
+                yield return new WaitForSecondsRealtime(1.5f);
+            }
+            g.Player.X = nn.X; g.Player.Y = nn.Y + 1;
+            if (g.Map.Def.Id != nn.Map) Debug.Log($"[LK hud] chưa vào được map {nn.Map} của {id}, đang ở {g.Map.Def.Id}");
+        }
+
+        /// <summary>
+        /// Chân Võ để chụp (Data/ChanVo.cs): mang Chân Quyển của nhánh (Game.TestBookTiers), đầy cấp 99, thăng hoa bằng một Quán Thông Quyển
+        /// như người chơi (Game.CvAscend), bốn tầng đầu đã luyện ở các bậc màu khác nhau, đang luyện tầng 5, có lịch luyện, tu vi, Tinh Hoa
+        /// </summary>
+        static void CvSeed(LacKiem.Sim.Game g)
+        {
+            var wb = g.BookWorn;
+            if (wb == null || !ChanVoData.Ascendable(Jx2Books.Book(wb.N))) { g.TestBookTiers(); wb = g.BookWorn; }
+            if (wb == null) { Debug.Log("[LK hud] không có Chân Quyển để thăng hoa"); return; }
+            wb.Lvl = Jx2Books.MAX_LV;
+            if (wb.Cv == null) { g.C.Mats[ChanVoData.QUAN_THONG] = 1; if (!g.CvAscend()) Debug.Log("[LK hud] không thăng hoa được: " + g.CvAscendWhy()); }
+            var a = wb.Cv != null ? ChanVoData.App((int)wb.Cv.App) : null;
+            if (a != null)
+            {
+                double[] k = { 0.95, 0.6, 0.3, 0.05 };
+                for (int i = 0; i < k.Length && i < ChanVoData.LAYERS; i++) wb.Cv.L[i] = Math.Round(a.L[i].Lo + (a.L[i].Hi - a.L[i].Lo) * k[i]);
+                wb.Cv.Layer = 5; wb.Cv.Pts = Math.Round(a.L[4].Need * 0.4);
+            }
+            g.C.LichLuyen = 1200; g.C.TuVi = Math.Max(g.C.TuVi, 90000); g.C.Mats[ChanVoData.TINH_HOA] = 12; g.C.Mats[ChanVoData.THU_KY] = 2;
+            g.Refresh(); g.Rev++;
+        }
+
+        /// <summary>
         /// Dựng cảnh Kim Xà để chụp (docs/thiet-ke/kim-xa.md): cấp 70; "char_kx" mặc ba món 1 sao (RNG cố định để ảnh lặp lại được), "bag_kx"
         /// đặt một món chưa khóa vào ô đầu Túi đồ, "shop_kx" đủ linh thạch và mở Ngự Các ở mục của Túi Kim Xà. Trả mã bảng cần mở
         /// </summary>
@@ -613,6 +653,7 @@ namespace LacKiem.Runtime
                     }
                     if (duelShot) { g.EndTest(); g.C.Lvl = 30; g.C.Fame = 300; if (g.C.Side == "") g.C.Side = "tong"; if (g.StartDuel(duelTier)) LacKiem.Runtime.UI.DuelHud.Show(app, g); else Debug.Log("[LK hud] không vào được trận: " + g.DuelWhy()); }
                     if ((bags && pid == "bag") || pouchShot != null) { g.TestPouches(6); LacKiem.Runtime.UI.BagPanel.DevGoods = "tui_yq_daogia_3"; }
+                    string shotTag = null;
                     // "mattich": tab Mật tịch của bảng Võ công với một cuốn sư môn đã luyện vài cấp, yếu quyết, Tu Chân, Nhân sâm (Game.TestBooks)
                     if (pid == "mattich") { g.TestBooks(); LacKiem.Runtime.UI.SkillsPanel.DevTab = 1; pid = "skills"; }
                     // "nhasuutam+": bảng đổi của Nhà Sưu Tầm Mật Tịch có sẵn sáu cuốn sơ cấp của nhánh (một cuốn đã khảm yếu quyết), Thiên Môn
@@ -625,14 +666,20 @@ namespace LacKiem.Runtime
                         var jq = Jx2Books.JUES.Find(x => x.Branch == g.C.Branch && x.Cls == "pho"); var b5 = so.Count > 0 ? g.C.Books[g.C.Books.Count - 1] : null;
                         if (jq != null && b5 != null && b5.Pg >= 1) b5.Jue.Add(jq.Id);
                         g.C.Mats[TrangBiBo.KIM] = 3; g.C.Mats[WorldBoss.MANH_MAT_TICH] = 20; g.C.Money = Math.Max(g.C.Money, 2e7); g.Rev++;
-                        // Đường đổi chỉ bấm được ở Phụng Tường phủ: thần hành tới đó, và cuộn bảng tới đường đổi 5 cuốn sơ cấp (danh sách chọn cuốn)
-                        string nm = MatTichNguon.NPC_MAP;
-                        if (g.Map.Def.Id != nm)
-                        {
-                            if (g.Travel(nm)) { float tw = Time.realtimeSinceStartup; while ((g.Channel != null || g.Map.Def.Id != nm) && Time.realtimeSinceStartup - tw < 20) yield return null; }
-                            else Debug.Log($"[LK hud] không thần hành được tới {nm}: có map {World.MAP.Has(nm)}, mở {World.Open(nm)}, chết {g.Dead}");
-                        }
+                        // Cuộn bảng tới đường đổi 5 cuốn sơ cấp (danh sách chọn cuốn)
                         LacKiem.Runtime.UI.MatTichPanel.DevScroll = "trung_5so";
+                    }
+                    // Đường đổi chỉ bấm được khi đứng cạnh Nhà Sưu Tầm Mật Tịch ở Phụng Tường phủ (jx500): vào thẳng map của NPC rồi đứng cạnh như
+                    // "talk:<id>", cả hai bản "nhasuutam", "nhasuutam+". Trước đây gọi g.Travel: ô lưu thử chưa mở map Phụng Tường (World.Open false)
+                    // nên lệnh thần hành bị từ chối, ảnh chụp ở map cũ
+                    if (pid == MatTichNguon.ROLE) yield return NearNpc(app, g, MatTichNguon.NPC_ID);
+                    // Chân Võ (Data/ChanVo.cs): "chanvo" là bảng Chân Võ Mật Tịch khi đứng cạnh Trác Thiên Hành ở Tương Dương, "chanvo_mt" là tab Mật
+                    // tịch có khối Chân Võ; cả hai mang Chân Quyển đầy cấp đã thăng hoa, bốn tầng đã luyện, lịch luyện, tu vi, Tinh Hoa (CvSeed)
+                    if (pid == "chanvo" || pid == "chanvo_mt")
+                    {
+                        shotTag = pid; CvSeed(g);
+                        if (pid == "chanvo") { yield return NearNpc(app, g, ChanVoData.NPC_ID); pid = ChanVoData.ROLE; }
+                        else { LacKiem.Runtime.UI.SkillsPanel.DevTab = 1; pid = "skills"; }
                     }
                     if (pid == "bag" && bulkShot) { g.TestKit(); LacKiem.Runtime.UI.BagPanel.DevBulk = 2; }
                     if (pid == "bag" && pick) { if (hudKit != null) g.TestKitTiers(KitTiers(hudKit)); else g.TestKit(); LacKiem.Runtime.UI.BagPanel.DevPickFirst = true; }
@@ -649,8 +696,7 @@ namespace LacKiem.Runtime
                     }
                     // Kim Xà (docs/thiet-ke/kim-xa.md): "char_kx" cấp 70 mặc ba món 1 sao, "+" thì mở sẵn thẻ ô áo choàng; "bag_kx" Túi đồ có món Kim Xà
                     // chưa khóa ở ô đầu, mở sẵn thẻ của nó; "shop_kx" Ngự Các mục Kỳ Trân Các, chọn sẵn Túi Kim Xà
-                    string shotTag = pid == "char_kx" || pid == "bag_kx" || pid == "shop_kx" ? pid : null;
-                    if (shotTag != null) pid = KxSeed(g, shotTag, pick);
+                    if (pid == "char_kx" || pid == "bag_kx" || pid == "shop_kx") { shotTag = pid; pid = KxSeed(g, shotTag, pick); }
                     // "char_tab_<tab>" (attr, stat, pts, vs, tt): bảng Nhân vật dạng tờ mở sẵn tab đó ở khu còn lại
                     if (pid.StartsWith("char_tab_", StringComparison.Ordinal)) { shotTag = pid; LacKiem.Runtime.UI.CharPanel.DevTab = pid.Substring(9); pid = "char"; }
                     // Mật tịch đầy đủ vòng M5 (Game.TestBookTiers: mỗi bậc một cuốn, mang Chân Quyển 4 thành): "mattich_cq" là tab Mật tịch với

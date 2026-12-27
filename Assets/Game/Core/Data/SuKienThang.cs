@@ -178,14 +178,14 @@ namespace LacKiem.Data
         public static string UseLine(string id)
         {
             if (id == HOP) return "Dùng: nhận 5 tới 20 nguyên liệu 1, 2 (40% mỗi loại) hay 3 (20%) của sự kiện tháng đang chạy. Hộp của tháng trước bị thu hồi khi sang tháng.";
-            if (id == TDN) return $"Đổi bánh sự kiện ở Liên Chi (Biện Kinh): mỗi bánh thường cần {Js.Num(EX_TDN)} viên.";
+            if (id == TDN) return $"Đổi bánh sự kiện ở Liên Chi (Biện Kinh): mỗi bánh thường cần {Js.Grp(EX_TDN)} viên.";
             int mo = MonthOfItem(id); if (mo == 0) return null;
             var m = Month(mo); int i = System.Array.FindIndex(m.Items, x => x.Id == id);
             string when = $"Sự kiện {m.Name} (tháng {mo}). ";
-            if (i < 2) return when + $"Ở Liên Chi (Biện Kinh): {Js.Num(EX_M1)} {m.Items[0].Name}, {Js.Num(EX_M2)} {m.Items[1].Name} và {Js.Num(EX_TDN)} {LOOKS[TDN].Name} đổi một bánh {m.Items[3].Name} hay {m.Items[4].Name}.";
-            if (i == 2) return when + $"Ở Liên Chi: 1 {m.Items[3].Name}, 1 {m.Items[4].Name} và {Js.Num(EX_M3)} {m.Items[2].Name} đổi một {m.Items[5].Name}.";
-            if (i < 5) return when + $"Dùng (từ cấp {Js.Num(LVL)}): nhận kinh nghiệm và một phần thưởng ngẫu nhiên, mỗi tháng tối đa {Js.Num(MAX_USE)} cái.";
-            return when + $"Dùng (từ cấp {Js.Num(LVL)}, đã dùng {Js.Num(REQ_USE)} {m.Items[3].Name} và {Js.Num(REQ_USE)} {m.Items[4].Name}): nhận kinh nghiệm, phần thưởng ngẫu nhiên và quà theo mốc số lần dùng.";
+            if (i < 2) return when + $"Ở Liên Chi (Biện Kinh): {Js.Grp(EX_M1)} {m.Items[0].Name}, {Js.Grp(EX_M2)} {m.Items[1].Name} và {Js.Grp(EX_TDN)} {LOOKS[TDN].Name} đổi một bánh {m.Items[3].Name} hay {m.Items[4].Name}.";
+            if (i == 2) return when + $"Ở Liên Chi: 1 {m.Items[3].Name}, 1 {m.Items[4].Name} và {Js.Grp(EX_M3)} {m.Items[2].Name} đổi một {m.Items[5].Name}.";
+            if (i < 5) return when + $"Dùng (từ cấp {Js.Grp(LVL)}): nhận kinh nghiệm và một phần thưởng ngẫu nhiên, mỗi tháng tối đa {Js.Grp(MAX_USE)} cái.";
+            return when + $"Dùng (từ cấp {Js.Grp(LVL)}, đã dùng {Js.Grp(REQ_USE)} {m.Items[3].Name} và {Js.Grp(REQ_USE)} {m.Items[4].Name}): nhận kinh nghiệm, phần thưởng ngẫu nhiên và quà theo mốc số lần dùng.";
         }
     }
 }

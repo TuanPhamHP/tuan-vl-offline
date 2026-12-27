@@ -185,7 +185,7 @@ namespace LacKiem.Sim
             if (ours && !Away)
             {
                 double xp = WorldBoss.Xp(d.KillXp, C.Lvl, C.Rebirth); GainXp(xp);
-                Log("Đánh bại " + d.Name + ": được " + Js.Num(xp) + " kinh nghiệm.", "good");
+                Log("Đánh bại " + d.Name + ": được " + Js.Grp(xp) + " kinh nghiệm.", "good");
                 LhDrops(d);
             }
             Emit(new KillEvent { Mob = a.Def.Id, Name = a.Name, Boss = true, X = a.X, Y = a.Y, Xp = 0, Lvl = a.Lvl });
@@ -250,7 +250,7 @@ namespace LacKiem.Sim
             if (Away) return "Đang vắng mặt.";
             if (Testing != null || Duel != null || Dungeon != null || Bf != null || InArena) return "Đang bận việc khác.";
             if (PkJail > 0) return "Đang ngồi đại lao.";
-            if (C.Lvl < LanHoa.AUTO_LVL || C.Sect == "tanthu") return "Cấp " + Js.Num(LanHoa.AUTO_LVL) + " trở lên đã gia nhập môn phái auto mới đi đánh " + LanHoa.TITLE + ".";
+            if (C.Lvl < LanHoa.AUTO_LVL || C.Sect == "tanthu") return "Cấp " + Js.Grp(LanHoa.AUTO_LVL) + " trở lên đã gia nhập môn phái auto mới đi đánh " + LanHoa.TITLE + ".";
             if (!CanTravel(LanHoaGen.MAP)) return "Chưa tới được " + LanHoa.MapName + ".";
             return null;
         }

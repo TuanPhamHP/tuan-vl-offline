@@ -32,8 +32,8 @@ namespace LacKiem.Sim
                 return null;
             }
             if (node == KinhMach.SK_THIEM_HIEN && Riding) return "Không dùng Thiểm Hiển khi cưỡi ngựa.";
-            double cd = KmSkillCd(node); if (cd > 0) return $"Còn {Js.Num(Math.Ceiling(cd))} giây hồi chiêu.";
-            double mp = Math.Floor(Player.St.MpMax * KinhMach.SK_MANA_P); if (Player.Mp < mp) return $"Cần {Js.Num(mp)} nội lực.";
+            double cd = KmSkillCd(node); if (cd > 0) return $"Còn {Js.Grp(Math.Ceiling(cd))} giây hồi chiêu.";
+            double mp = Math.Floor(Player.St.MpMax * KinhMach.SK_MANA_P); if (Player.Mp < mp) return $"Cần {Js.Grp(mp)} nội lực.";
             return null;
         }
 
@@ -50,7 +50,7 @@ namespace LacKiem.Sim
             {
                 bool on = !KmCapTocOn;
                 c.Mats[KinhMach.K_CAP_TOC] = on ? 1 : 0; c.Mats[KinhMach.K_CAP_TOC_N] = 0; capTocMove = 0;
-                Log(on ? $"{name} bật: mỗi giây tốn {Js.Num(KinhMach.CAP_TOC_STAMINA)} thể lực, di chuyển mỗi {Js.Num(KinhMach.CAP_TOC_EVERY)} giây thêm tốc chạy." : $"{name} tắt.", "info");
+                Log(on ? $"{name} bật: mỗi giây tốn {Js.Grp(KinhMach.CAP_TOC_STAMINA)} thể lực, di chuyển mỗi {Js.Grp(KinhMach.CAP_TOC_EVERY)} giây thêm tốc chạy." : $"{name} tắt.", "info");
                 Refresh(); Rev++; return true;
             }
             p.Mp -= Math.Floor(p.St.MpMax * KinhMach.SK_MANA_P);
@@ -70,7 +70,7 @@ namespace LacKiem.Sim
                 Emit(new CastEvent { Skill = KinhMach.FX_THIEM_HIEN, X = ox, Y = oy });
                 p.X = p.Px = bx; p.Y = p.Py = by; p.Path?.Clear(); if (p.State == "move") { p.State = "idle"; p.StateT = 0; }
                 Emit(new FxEvent { Fx = Skills.SKILL[KinhMach.FX_THIEM_HIEN]?.Fx, X = bx, Y = by, Dir = p.Dir, R = 1, Color = Skills.SKILL[KinhMach.FX_THIEM_HIEN]?.Color, Skill = KinhMach.FX_THIEM_HIEN });
-                Log($"{name}: dịch chuyển {Js.Num(Math.Round(Dist(ox, oy, bx, by), 1))} ô.", "info");
+                Log($"{name}: dịch chuyển {Js.Grp(Math.Round(Dist(ox, oy, bx, by), 1))} ô.", "info");
             }
             else if (node == KinhMach.SK_PHA_PHU)
             {
@@ -78,7 +78,7 @@ namespace LacKiem.Sim
                 Emit(new CastEvent { Skill = KinhMach.FX_PHA_PHU, X = p.X, Y = p.Y });
                 // Script chỉ cộng giới hạn sinh lực, không hồi máu: giữ sinh lực hiện tại (Refresh vốn nâng theo tỉ lệ khi trần tăng)
                 double hp0 = p.Hp;
-                Log($"{name}: {Js.Num(KinhMach.PHA_PHU_DUR)} giây sinh lực tối đa +{Js.Num(KinhMach.PHA_PHU_HP[l - 1])}, phòng nội và ngoại +{Js.Num(KinhMach.PHA_PHU_DEF[l - 1])}.", "good");
+                Log($"{name}: {Js.Grp(KinhMach.PHA_PHU_DUR)} giây sinh lực tối đa +{Js.Grp(KinhMach.PHA_PHU_HP[l - 1])}, phòng nội và ngoại +{Js.Grp(KinhMach.PHA_PHU_DEF[l - 1])}.", "good");
                 Refresh(); p.Hp = Math.Min(hp0, p.St.HpMax);
             }
             Rev++; return true;

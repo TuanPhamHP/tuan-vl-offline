@@ -23,7 +23,7 @@ namespace LacKiem.Bot
         void LhDied()
         {
             lhRevive = true;
-            if (++lhDeaths >= LH_DEATHS) { lhQuit = lhKey; G.Log("Chết " + Js.Num(LH_DEATHS) + " lần ở " + LanHoa.TITLE + ", auto thôi đánh đợt này.", "bot"); }
+            if (++lhDeaths >= LH_DEATHS) { lhQuit = lhKey; G.Log("Chết " + Js.Grp(LH_DEATHS) + " lần ở " + LanHoa.TITLE + ", auto thôi đánh đợt này.", "bot"); }
         }
 
         /// <summary>Mỗi lần nghĩ: còn con nào đang ra và đủ điều kiện thì tới đánh con gần nhất, trả true; không thì quay lại chỗ cũ nếu cần</summary>

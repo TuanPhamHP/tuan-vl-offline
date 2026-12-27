@@ -71,7 +71,7 @@ namespace LacKiem.Data
         public static readonly (int P, double W)[] BAG_W = { (1, 30), (2, 30), (3, 30), (4, 1), (5, 1), (6, 1), (7, 1), (8, 1), (9, 5) };
         /// <summary>Cấp yêu cầu từ 100 trở lên là trùng sinh × 100 + cấp như mọi cấp yêu cầu JX2 (590: trùng sinh 5 cấp 90)</summary>
         public static bool LvlOk(double need, double lvl, double rebirth) => need >= 100 ? rebirth * 100 + lvl >= need : lvl >= need;
-        public static string LvlWhy(double need) => need >= 100 ? $"Cần trùng sinh {Js.Num(System.Math.Floor(need / 100))} cấp {Js.Num(need % 100)}." : "Cần đạt cấp " + Js.Num(need) + ".";
+        public static string LvlWhy(double need) => need >= 100 ? $"Cần trùng sinh {Js.Grp(System.Math.Floor(need / 100))} cấp {Js.Grp(need % 100)}." : "Cần đạt cấp " + Js.Grp(need) + ".";
         /// <summary>Trị số trong bảng item_attribute của dòng dưỡng thành gấp 10 lần số hiện (Sinh lực "2500;200" hiện +250, khớp tooltip VNG)</summary>
         public const double RAW_DIV = 10;
 
@@ -291,15 +291,15 @@ namespace LacKiem.Data
         public static string UseLine(string id)
         {
             int l = MonPhoBan.LltLv(id), t = MonPhoBan.TttLv(id), o = OreOf(id);
-            if (l > 0) return $"Tinh luyện trang bị dưỡng thành {Js.Num(l)} sao ở Ngũ Hành Tôn Giả (Thành Đô): rút lại mọi thuộc tính mở khóa, xem rồi giữ mới hay giữ cũ.";
+            if (l > 0) return $"Tinh luyện trang bị dưỡng thành {Js.Grp(l)} sao ở Ngũ Hành Tôn Giả (Thành Đô): rút lại mọi thuộc tính mở khóa, xem rồi giữ mới hay giữ cũ.";
             if (t > 0) return "Trùng luyện trang bị dưỡng thành đang tạm đóng (theo server); ghép lên cấp cao bằng Băng Tinh Thạch ở Ngũ Hành Tôn Giả.";
             if (o >= 0) return $"Dùng (cần 1 {ItemLooks.Goods(ORES[o].Tool)?.Name}): ra 1 viên cấp 1, 2, 3, 4 theo tỉ lệ 50, 30, 15, 5%, không khóa.";
-            foreach (var h in HC_TOOLS) if (h.Id == id) return $"Tự dùng khi mở khoáng. Đổi ở Ngũ Hành Tôn Giả, mỗi món {Js.Num(h.Hc)} Huân chương anh hùng.";
+            foreach (var h in HC_TOOLS) if (h.Id == id) return $"Tự dùng khi mở khoáng. Đổi ở Ngũ Hành Tôn Giả, mỗi món {Js.Grp(h.Hc)} Huân chương anh hùng.";
             if (id == MonPhoBan.BANG_TINH) return "Ở Ngũ Hành Tôn Giả: ghép 4 viên Luyện Lô Thiết, Tẩy Tâm Thạch cấp dưới thành 1 viên cấp trên (tới cấp 4), món ra khóa.";
             // Vòng 4: cường hóa Kim Xà ở Thợ rèn Lưu
             if (id == MonPhoBan.MANH_TT) return "Cường hóa trang bị dưỡng thành lên +1 tới +4 ở Thợ rèn Lưu (Tương Dương), mỗi lần 1 mảnh.";
-            if (id == MonPhoBan.HOP_MANH_TT) return $"Dùng: nhận {Js.Num(MonPhoBan.HOP_MANH_N)} Mảnh Thiên thạch.";
-            if (id == MonPhoBan.BAO_MANH_TT) return $"Dùng: nhận {Js.Num(MonPhoBan.BAO_MANH_N)} Mảnh Thiên thạch.";
+            if (id == MonPhoBan.HOP_MANH_TT) return $"Dùng: nhận {Js.Grp(MonPhoBan.HOP_MANH_N)} Mảnh Thiên thạch.";
+            if (id == MonPhoBan.BAO_MANH_TT) return $"Dùng: nhận {Js.Grp(MonPhoBan.BAO_MANH_N)} Mảnh Thiên thạch.";
             if (id == MonPhoBan.DAI_DINH_HON) return "Định hồn trang bị dưỡng thành ở Thợ rèn Lưu: cường hóa từ +10 trở lên thất bại thì về +10 thay vì về +0.";
             if (id == TrangBiBoCt.DINH_HON) return "Định hồn trang bị dưỡng thành ở Thợ rèn Lưu: cường hóa từ +7 trở lên thất bại thì về +7 thay vì về +0.";
             return null;

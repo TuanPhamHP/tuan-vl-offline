@@ -176,7 +176,7 @@ namespace LacKiem.Sim
             if (!CardHasGoods(g.Id)) { Log("Lật bài: ra " + g.Name + " (game chưa có món này).", "info"); Rev++; return lastCard = g.Name; }
             var m = C.Mats; string key = Shops.MatKey(g.Id, bind); m[key] = m[key] + g.N;
             Emit(new LootEvent { Kind = "item", Text = ItemLooks.Goods(g.Id).Name, Q = 2 });
-            Log("Lật bài: nhận " + (g.N > 1 ? Js.Num(g.N) + " " : "") + ItemLooks.Goods(g.Id).Name + ".", "good"); Rev++;
+            Log("Lật bài: nhận " + (g.N > 1 ? Js.Grp(g.N) + " " : "") + ItemLooks.Goods(g.Id).Name + ".", "good"); Rev++;
             return lastCard = (g.N > 1 ? Js.Num(g.N) + " " : "") + ItemLooks.Goods(g.Id).Name;
         }
         /// <summary>Tên món của lá vừa lật (CardGive)</summary>

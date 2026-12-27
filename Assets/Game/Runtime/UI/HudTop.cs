@@ -216,7 +216,7 @@ namespace LacKiem.Runtime
             double xv = c.Lvl >= World.LEVEL_MAX ? 1 : c.Xp, xm = c.Lvl >= World.LEVEL_MAX ? 1 : World.XpNeed(c.Lvl, c.Rebirth);
             if (xv != xpV || xm != xpM) { xpV = xv; xpM = xm; xpFill.style.width = Length.Percent(Mathf.Clamp01((float)(xv / Math.Max(1, xm))) * 100); }
             double sv = Math.Floor(g.StaminaNow), sm = g.StaminaMax;
-            if (sv != staV || sm != staM) { staV = sv; staM = sm; staFill.style.width = Length.Percent(Mathf.Clamp01((float)(sv / Math.Max(1, sm))) * 100); staTrack.tooltip = "Thể lực " + Js.Num(sv) + "/" + Js.Num(sm); }
+            if (sv != staV || sm != staM) { staV = sv; staM = sm; staFill.style.width = Length.Percent(Mathf.Clamp01((float)(sv / Math.Max(1, sm))) * 100); staTrack.tooltip = "Thể lực " + Js.Grp(sv) + "/" + Js.Grp(sm); }
             int n = 0, more = 0;
             foreach (var b in p.Buffs)
             {

@@ -88,8 +88,8 @@ namespace LacKiem.Sim
             var sects = new HashSet<string>(); if (C.Sect != "tanthu") sects.Add(C.Sect);
             foreach (var a in Allies) sects.Add(AllyDef(a).Sect);
             if (sects.Count < TangKiem.MIN_SECTS) return $"Đội cần đủ {TangKiem.MIN_SECTS} hệ phái khác nhau (đang có {sects.Count}).";
-            if (C.Lvl < tier) return $"{TangKiem.TierName(tier)} cần cấp {Js.Num(tier)} trở lên.";
-            foreach (var a in Allies) if (a.Lvl < tier) return $"{a.Name} chưa tới cấp {Js.Num(tier)} để vào {TangKiem.TierName(tier)}.";
+            if (C.Lvl < tier) return $"{TangKiem.TierName(tier)} cần cấp {Js.Grp(tier)} trở lên.";
+            foreach (var a in Allies) if (a.Lvl < tier) return $"{a.Name} chưa tới cấp {Js.Grp(tier)} để vào {TangKiem.TierName(tier)}.";
             if (C.Daily.Tk >= TangKiem.DAILY_MAX) return $"Hôm nay đã vượt ải {TangKiem.DAILY_MAX} lượt, mai hãy quay lại.";
             if (C.Daily.Tk >= TangKiem.FREE_DAILY && TicketCount() < 1) return $"Từ lượt thứ {TangKiem.FREE_DAILY + 1} trong ngày cần một Tàng Kiếm Anh Hùng Thiếp (bán ở Ngự Các).";
             return null;
@@ -111,7 +111,7 @@ namespace LacKiem.Sim
             var d = new DungeonState { Id = "tangkiem", Stage = 1, Lvl = tier, Back = Map.Def.Id, BackAt = new Pt(Player.X, Player.Y) };
             Stop(); Channel = null;
             EnterStage(d, 1);
-            Log($"Lượt thứ {Js.Num(C.Daily.Tk)}/{TangKiem.DAILY_MAX} hôm nay. Giới hạn 30 phút mỗi ải.", "info");
+            Log($"Lượt thứ {Js.Grp(C.Daily.Tk)}/{TangKiem.DAILY_MAX} hôm nay. Giới hạn 30 phút mỗi ải.", "info");
             return true;
         }
 
@@ -134,7 +134,7 @@ namespace LacKiem.Sim
         static string StageGoal(int st) => st == 1 ? $"đánh bại {TangKiem.ST1_KILLS} Gia đinh để gọi Tổng quản ngoại viện."
             : st == 2 ? "nói chuyện với Tổng quản nội viện, rồi đánh bại ông ta."
             : st == 3 ? $"đánh bại {TangKiem.LAOBOC_N} Lão bộc (cứ {TangKiem.LAOBOC_PER} Gia đinh gọi một Lão bộc), rồi đánh bại Đại tiểu thư. Đừng giẫm lên luống hoa."
-            : st == 4 ? $"phá lư hương: phá một cái thì trong {Js.Num(TangKiem.CENSER_LIMIT)} giây phải phá nốt hai cái cùng màu, không thì cả màu hồi sinh. Phá hết một màu thì Đại trang chủ ra."
+            : st == 4 ? $"phá lư hương: phá một cái thì trong {Js.Grp(TangKiem.CENSER_LIMIT)} giây phải phá nốt hai cái cùng màu, không thì cả màu hồi sinh. Phá hết một màu thì Đại trang chủ ra."
             : st == 5 ? "rút năm thanh kiếm (người đủ tiềm năng của hệ mới rút được), hạ Bảo vệ ngũ hành, rồi cắm kiếm vào kiếm đài theo đúng một quy luật ngũ hành."
             : "";
 
@@ -581,7 +581,7 @@ namespace LacKiem.Sim
                 Log($"Đánh ầm một tiếng, Lư hương {TangKiem.CENSER[col]} đã bị phá hỏng hoàn toàn, không thể trùng sinh nữa!", "good");
                 if (!d.BossUp) SpawnBoss(d);
             }
-            else if (d.ColorT[col] <= 0) { d.ColorT[col] = TangKiem.CENSER_LIMIT; Log($"Trong {Js.Num(TangKiem.CENSER_LIMIT)} giây hãy phá nốt {left} Lư hương {TangKiem.CENSER[col]}, bằng không chúng sẽ trùng sinh!", "quest"); }
+            else if (d.ColorT[col] <= 0) { d.ColorT[col] = TangKiem.CENSER_LIMIT; Log($"Trong {Js.Grp(TangKiem.CENSER_LIMIT)} giây hãy phá nốt {left} Lư hương {TangKiem.CENSER[col]}, bằng không chúng sẽ trùng sinh!", "quest"); }
             Rev++;
         }
 
@@ -632,7 +632,7 @@ namespace LacKiem.Sim
             var d = Dungeon; int el = d.SwordElem[i]; var s = MobAlive(d.SwordIds[i]); var who = PullerOf(d, el);
             d.Props.Remove(s.Id); s.Hp = 0; s.State = "dead"; s.StateT = 0; d.Counted.Add(s.Id); d.SwordIds[i] = 0; d.PullOrder.Add(el);
             if (who != null) Log($"{who.Name} rút {TangKiem.ELEM_NAME[el]} kiếm ra! ({d.PullOrder.Count}/5)", "quest");
-            else Log($"Không ai đủ {Attrs.ATTRS[TangKiem.PULL_ATTR[el]].Name} {Js.Num(TangKiem.PullNeed(d.Lvl))}: cưỡng rút {TangKiem.ELEM_NAME[el]} kiếm, Bảo vệ ngũ hành nổi giận! ({d.PullOrder.Count}/5)", "bad");
+            else Log($"Không ai đủ {Attrs.ATTRS[TangKiem.PULL_ATTR[el]].Name} {Js.Grp(TangKiem.PullNeed(d.Lvl))}: cưỡng rút {TangKiem.ELEM_NAME[el]} kiếm, Bảo vệ ngũ hành nổi giận! ({d.PullOrder.Count}/5)", "bad");
             SpawnGuards(d, el, s.X, s.Y, who == null ? TangKiem.FORCE_K : 1);
             Emit(new QuestEvent()); Rev++; return true;
         }
@@ -737,8 +737,8 @@ namespace LacKiem.Sim
             switch (fx)
             {
                 case "money": { double v = Js.Round(xp * TangKiem.CHEST_MONEY * DunRng.Range(0.8, 1.2)); C.Money += v; what = "nhặt được " + Economy.Money(v); break; }
-                case "xp": { double v = Js.Round(xp * DunRng.Range(0.8, 1.2)); GainXp(v); what = "được " + Js.Num(v) + " kinh nghiệm"; break; }
-                case "xp2": { double v = Js.Round(xp * 2); GainXp(v); what = "được gấp đôi kinh nghiệm: " + Js.Num(v); break; }
+                case "xp": { double v = Js.Round(xp * DunRng.Range(0.8, 1.2)); GainXp(v); what = "được " + Js.Grp(v) + " kinh nghiệm"; break; }
+                case "xp2": { double v = Js.Round(xp * 2); GainXp(v); what = "được gấp đôi kinh nghiệm: " + Js.Grp(v); break; }
                 case "bleed": { var b = B("Mất máu", false, 15); b.Dps = who.St.HpMax * 0.02; b.Tick = 0.5; AddBuff(who, b); what = "trúng bẫy, mất máu 15 giây"; bad = true; break; }
                 case "drain": who.Mp = Math.Max(0, who.Mp - who.St.MpMax * 0.5); what = "bị hút mất nửa nội lực"; bad = true; break;
                 case "dodge": { var b = B("Né tránh", true, 30); b.Dodge = 0.5; AddBuff(who, b); what = "né tránh tăng 50% trong 30 giây"; break; }
@@ -757,7 +757,7 @@ namespace LacKiem.Sim
                         double t = fx == "sleep" ? 20 : fx == "stun" ? 10 : 15;
                         string nm = fx == "chaos" ? "Hỗn loạn" : fx == "para" ? "Tê liệt" : fx == "sleep" ? "Ngủ say" : "Choáng";
                         var b = B(nm, false, t); b.Stun = true; AddBuff(who, b);
-                        what = nm.ToLowerInvariant() + " " + Js.Num(t) + " giây"; bad = true; break;
+                        what = nm.ToLowerInvariant() + " " + Js.Grp(t) + " giây"; bad = true; break;
                     }
             }
             Log($"{who.Name} đập vỡ bảo rương: {what}.", bad ? "bad" : "good");
@@ -775,7 +775,7 @@ namespace LacKiem.Sim
             if (!Near(TangKiem.ROLE)) return "Phải đứng gần Sứ giả Tàng Kiếm.";
             if (string.IsNullOrEmpty(C.Sect) || C.Sect == "tanthu") return "Ngươi chưa gia nhập môn phái, không thể nhận phần thưởng!";
             if (TkBoiTpl(bac) == null) return "Tại hạ hình như không thấy lưu phái các hạ đã học, nên không có trang bị nào dành cho các hạ đổi.";
-            if (TkScore < TangKiem.BoiCost(bac)) return $"Điểm tích lũy của bạn không đủ (cần {Js.Num(TangKiem.BoiCost(bac))}, đang có {Js.Num(TkScore)}).";
+            if (TkScore < TangKiem.BoiCost(bac)) return $"Điểm tích lũy của bạn không đủ (cần {Js.Grp(TangKiem.BoiCost(bac))}, đang có {Js.Grp(TkScore)}).";
             if (Chars.BagFull(C)) return "Túi đã đầy.";
             return null;
         }
@@ -786,7 +786,7 @@ namespace LacKiem.Sim
             var t = TkBoiTpl(bac); C.Mats[TangKiem.K_DIEM] = TkScore - TangKiem.BoiCost(bac);
             var it = Items.FromTpl(t, C.NextId++, C.Sect); it.Q = TangKiem.RUONG_Q; C.Bag.Add(it);
             Emit(new LootEvent { Kind = "item", Text = Items.ItemName(it), Q = it.Q });
-            Log($"Đổi {Js.Num(TangKiem.BoiCost(bac))} điểm tích lũy Tàng Kiếm lấy {Items.ItemName(it)}.", "good"); Rev++; return true;
+            Log($"Đổi {Js.Grp(TangKiem.BoiCost(bac))} điểm tích lũy Tàng Kiếm lấy {Items.ItemName(it)}.", "good"); Rev++; return true;
         }
 
         /* ---------- Thưởng 7 lượt ---------- */
@@ -802,7 +802,7 @@ namespace LacKiem.Sim
             C.LsK += TangKiem.SEVEN_LSK; var k = Shops.MatKey(TangKiem.TICKET, true); C.Mats[k] = Math.Max(0, C.Mats[k]) + TangKiem.SEVEN_TICKET;
             // 10 Ma Tinh không khóa như server (TrangBiBo.SEVEN_MA_TINH), đổi sư môn bộ 4, 5 ở Sứ giả môn phái
             C.Mats[TrangBiBo.MA_TINH] = Math.Max(0, C.Mats[TrangBiBo.MA_TINH]) + TrangBiBo.SEVEN_MA_TINH;
-            Log($"Thưởng vượt Tàng Kiếm 7 lượt: {Js.Num(xp)} kinh nghiệm, {Js.Num(TangKiem.SEVEN_LSK)} linh thạch khóa, {Js.Num(TangKiem.SEVEN_TICKET)} Anh Hùng Thiếp, {Js.Num(TrangBiBo.SEVEN_MA_TINH)} Ma Tinh.", "good");
+            Log($"Thưởng vượt Tàng Kiếm 7 lượt: {Js.Grp(xp)} kinh nghiệm, {Js.Grp(TangKiem.SEVEN_LSK)} linh thạch khóa, {Js.Grp(TangKiem.SEVEN_TICKET)} Anh Hùng Thiếp, {Js.Grp(TrangBiBo.SEVEN_MA_TINH)} Ma Tinh.", "good");
             Rev++; return true;
         }
 
@@ -817,10 +817,10 @@ namespace LacKiem.Sim
             foreach (var m in Mobs) if (m.Hp > 0 && d.Mine.Contains(m.Id)) { m.Hp = 0; m.State = "dead"; m.StateT = 0; d.Counted.Add(m.Id); }
             double xp = Js.Round(World.MobXp(d.Lvl) * (TangKiem.STAGE_XP.TryGetValue(d.Stage, out var k) ? k : 40));
             GainXp(xp);
-            Log($"Qua ải {d.Stage} {TangKiem.STAGE_NAME[d.Stage]}! Được {Js.Num(xp)} kinh nghiệm.", "good");
+            Log($"Qua ải {d.Stage} {TangKiem.STAGE_NAME[d.Stage]}! Được {Js.Grp(xp)} kinh nghiệm.", "good");
             // Điểm tích lũy Tàng Kiếm (TB_StoreScore), đổi Bội ở Sứ giả
             double sc = TangKiem.StageScore(d.Lvl, d.Stage);
-            if (sc > 0) { C.Mats[TangKiem.K_DIEM] = Math.Max(0, C.Mats[TangKiem.K_DIEM]) + sc; Log($"Điểm tích lũy Tàng Kiếm +{Js.Num(sc)} (đang có {Js.Num(C.Mats[TangKiem.K_DIEM])}).", "info"); }
+            if (sc > 0) { C.Mats[TangKiem.K_DIEM] = Math.Max(0, C.Mats[TangKiem.K_DIEM]) + sc; Log($"Điểm tích lũy Tàng Kiếm +{Js.Grp(sc)} (đang có {Js.Grp(C.Mats[TangKiem.K_DIEM])}).", "info"); }
             // Hộp Quà Sự Kiện (Game.SuKienThang.cs, ksg_system_listener.lua)
             SktGive(SuKienThang.SRC_DUN, "Qua ải " + TangKiem.STAGE_NAME[d.Stage]);
             // Thưởng boss (chủ dự án 27/12/2026): chắc chắn một món thần binh hay bộ Tàng Kiếm theo lưu phái; bộ tím đúng mẫu server vẫn có tỉ lệ ở mức
@@ -832,9 +832,9 @@ namespace LacKiem.Sim
             if (DunRng.Chance(TangKiem.BOSS_HK_P)) GiveHk(TangKiem.HkTpl(TangKiem.HkAny(DunRng.Next()), C.Gender), d.Stage);
             if (TangKiem.HkOn(d.Stage, d.Lvl, C.Lvl)) { var hk = TangKiem.HkRoll(DunRng.Next(), C.Lvl); if (hk != null) GiveHk(TangKiem.HkTpl(hk, C.Gender)); }
             double lst = TangKiem.STAGE_LST.TryGetValue(d.Stage, out var lv0) ? lv0 : 0;
-            if (lst > 0) { C.LsT += lst; Emit(new LootEvent { Kind = "stone", Text = Js.Num(lst) + " linh thạch", N = lst, Q = 4 }); Log($"{good}: nhận {Js.Num(lst)} linh thạch.", "good"); }
-            Log(more ? $"Chọn \"Sang ải {d.Stage + 1}\" (hoặc gõ \"tiếp\") để vào {TangKiem.STAGE_NAME[d.Stage + 1]}; sau {Js.Num(TangKiem.NEXT_WAIT)} giây không chọn thì cả đội về thành."
-                     : $"Các ải sau chưa mở. Cả đội sẽ về thành sau {Js.Num(TangKiem.DONE_WAIT)} giây (gõ \"ra\" để về ngay).", "info");
+            if (lst > 0) { C.LsT += lst; Emit(new LootEvent { Kind = "stone", Text = Js.Grp(lst) + " linh thạch", N = lst, Q = 4 }); Log($"{good}: nhận {Js.Grp(lst)} linh thạch.", "good"); }
+            Log(more ? $"Chọn \"Sang ải {d.Stage + 1}\" (hoặc gõ \"tiếp\") để vào {TangKiem.STAGE_NAME[d.Stage + 1]}; sau {Js.Grp(TangKiem.NEXT_WAIT)} giây không chọn thì cả đội về thành."
+                     : $"Các ải sau chưa mở. Cả đội sẽ về thành sau {Js.Grp(TangKiem.DONE_WAIT)} giây (gõ \"ra\" để về ngay).", "info");
             Emit(new QuestEvent()); Rev++;
         }
 

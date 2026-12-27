@@ -40,7 +40,7 @@ namespace LacKiem.Sim
             foreach (var mm in SuKienThang.MONTHS) if (mm.Month != now) foreach (var it in mm.Items) Drop(it.Id);
             foreach (var k in new[] { SuKienThang.K_A, SuKienThang.K_B, SuKienThang.K_C, SuKienThang.K_GIFT }) m.Delete(k);
             m[SuKienThang.K_VER] = mo;
-            if (had && n >= 1) Log($"Sự kiện tháng trước đã hết: thu hồi {Js.Num(n)} hộp quà, nguyên liệu và bánh sự kiện. Đang diễn ra: {SktNow.Name}.", "info");
+            if (had && n >= 1) Log($"Sự kiện tháng trước đã hết: thu hồi {Js.Grp(n)} hộp quà, nguyên liệu và bánh sự kiện. Đang diễn ra: {SktNow.Name}.", "info");
             Rev++; return true;
         }
 
@@ -59,7 +59,7 @@ namespace LacKiem.Sim
             var k = Shops.MatKey(SuKienThang.HOP, false); C.Mats[k] = Math.Max(0, C.Mats[k]) + n;
             var look = SuKienThang.LOOKS[SuKienThang.HOP];
             Emit(new LootEvent { Kind = "item", Text = look.Name, N = n, Q = look.Quality });
-            Log($"{from}: nhận {Js.Num(n)} {look.Name}.", "good");
+            Log($"{from}: nhận {Js.Grp(n)} {look.Name}.", "good");
             Rev++; return n;
         }
         /// <summary>
@@ -73,7 +73,7 @@ namespace LacKiem.Sim
             var k = Shops.MatKey(SuKienThang.HOP, false); C.Mats[k] = Math.Max(0, C.Mats[k]) + n;
             var look = SuKienThang.LOOKS[SuKienThang.HOP];
             Emit(new LootEvent { Kind = "item", Text = look.Name, N = n, Q = look.Quality });
-            if (from != null) Log($"{from}: nhận {Js.Num(n)} {look.Name}.", "good");
+            if (from != null) Log($"{from}: nhận {Js.Grp(n)} {look.Name}.", "good");
             Rev++; return n;
         }
         /// <summary>Chỉ cho test, công cụ chụp: nhận hộp như một hoạt động (n hộp của server)</summary>
@@ -94,7 +94,7 @@ namespace LacKiem.Sim
             }
             var parts = new List<string>();
             for (int i = 0; i < 3; i++) if (got[i] > 0) parts.Add(Js.Num(got[i]) + " " + mo.Items[i].Name);
-            string text = $"Mở {Js.Num(boxes)} {SuKienThang.LOOKS[SuKienThang.HOP].Name}: được {string.Join(", ", parts)}.";
+            string text = $"Mở {Js.Grp(boxes)} {SuKienThang.LOOKS[SuKienThang.HOP].Name}: được {string.Join(", ", parts)}.";
             Log(text, "good"); SktLastText = text; Rev++; return text;
         }
 
@@ -103,13 +103,13 @@ namespace LacKiem.Sim
         public string SktMakeWhy(bool cake3, double n = 1)
         {
             if (!Near(SuKienThang.ROLE)) return "Phải đứng gần Liên Chi ở Biện Kinh.";
-            if (!SktLvlOk) return $"Cấp {Js.Num(SuKienThang.LVL)} trở lên mới tham gia sự kiện.";
+            if (!SktLvlOk) return $"Cấp {Js.Grp(SuKienThang.LVL)} trở lên mới tham gia sự kiện.";
             if (n < 1) return "Số lần không hợp lệ.";
             var mo = SktNow;
             (string Id, double N)[] need = cake3
                 ? new[] { (mo.Cake(1), n), (mo.Cake(2), n), (mo.Mat(3), SuKienThang.EX_M3 * n) }
                 : new[] { (mo.Mat(1), SuKienThang.EX_M1 * n), (mo.Mat(2), SuKienThang.EX_M2 * n), (SuKienThang.TDN, SuKienThang.EX_TDN * n) };
-            foreach (var x in need) if (GoodsAll(x.Id) < x.N) return $"Cần {Js.Num(x.N)} {ItemLooks.Goods(x.Id)?.Name}.";
+            foreach (var x in need) if (GoodsAll(x.Id) < x.N) return $"Cần {Js.Grp(x.N)} {ItemLooks.Goods(x.Id)?.Name}.";
             return null;
         }
         /// <summary>Đổi n lần: bánh thường ra A hay B mỗi bên một nửa (IsRate(50)), bánh C từ 1 A, 1 B, 20 nguyên liệu 3. Món ra không khóa</summary>
@@ -121,7 +121,7 @@ namespace LacKiem.Sim
             {
                 TakeGoods(mo.Cake(1), n); TakeGoods(mo.Cake(2), n); TakeGoods(mo.Mat(3), SuKienThang.EX_M3 * n);
                 var k = Shops.MatKey(mo.Cake(3), false); m[k] = Math.Max(0, m[k]) + n;
-                Log(SktLastText = $"Đổi được {Js.Num(n)} {mo.Items[5].Name}.", "good");
+                Log(SktLastText = $"Đổi được {Js.Grp(n)} {mo.Items[5].Name}.", "good");
             }
             else
             {
@@ -129,7 +129,7 @@ namespace LacKiem.Sim
                 double a = 0; var rng = SktRng; for (int i = 0; i < n; i++) if (rng.Next() < SuKienThang.EX_AB_P) a++;
                 var ka = Shops.MatKey(mo.Cake(1), false); var kb = Shops.MatKey(mo.Cake(2), false);
                 m[ka] = Math.Max(0, m[ka]) + a; m[kb] = Math.Max(0, m[kb]) + (n - a);
-                Log(SktLastText = $"Đổi được {Js.Num(a)} {mo.Items[3].Name}, {Js.Num(n - a)} {mo.Items[4].Name}.", "good");
+                Log(SktLastText = $"Đổi được {Js.Grp(a)} {mo.Items[3].Name}, {Js.Grp(n - a)} {mo.Items[4].Name}.", "good");
             }
             Rev++; return true;
         }
@@ -141,11 +141,11 @@ namespace LacKiem.Sim
         {
             if (kind < 0 || kind > 2) return "Không phải bánh của sự kiện tháng này.";
             var mo = SktNow;
-            if (!SktLvlOk) return $"Cấp {Js.Num(SuKienThang.LVL)} trở lên mới dùng được {mo.Items[3 + kind].Name}.";
+            if (!SktLvlOk) return $"Cấp {Js.Grp(SuKienThang.LVL)} trở lên mới dùng được {mo.Items[3 + kind].Name}.";
             if (GoodsAll(mo.Cake(kind + 1)) < 1) return $"Không có {mo.Items[3 + kind].Name} trong hành trang.";
-            if (SktUsed(kind) >= SuKienThang.MAX_USE) return $"Tháng này đã dùng {Js.Num(SuKienThang.MAX_USE)} {mo.Items[3 + kind].Name}.";
+            if (SktUsed(kind) >= SuKienThang.MAX_USE) return $"Tháng này đã dùng {Js.Grp(SuKienThang.MAX_USE)} {mo.Items[3 + kind].Name}.";
             if (kind == 2 && (SktUsed(0) < SuKienThang.REQ_USE || SktUsed(1) < SuKienThang.REQ_USE))
-                return $"Cần dùng đủ {Js.Num(SuKienThang.REQ_USE)} {mo.Items[3].Name} và {Js.Num(SuKienThang.REQ_USE)} {mo.Items[4].Name} trước.";
+                return $"Cần dùng đủ {Js.Grp(SuKienThang.REQ_USE)} {mo.Items[3].Name} và {Js.Grp(SuKienThang.REQ_USE)} {mo.Items[4].Name} trước.";
             return null;
         }
 
@@ -158,10 +158,10 @@ namespace LacKiem.Sim
             public string Text()
             {
                 var p = new List<string>();
-                if (Xp > 0) p.Add(Js.Num(Xp) + " kinh nghiệm");
+                if (Xp > 0) p.Add(Js.Grp(Xp) + " kinh nghiệm");
                 foreach (var name in Order) p.Add(Js.Num(Goods[name]) + " " + name);
-                if (Fame > 0) p.Add(Js.Num(Fame) + " danh vọng"); if (Sumon > 0) p.Add(Js.Num(Sumon) + " điểm sư môn");
-                if (Ph > 0) p.Add(Js.Num(Ph) + " điểm Phong Hoa"); if (Merit > 0) p.Add(Js.Num(Merit) + " công trạng");
+                if (Fame > 0) p.Add(Js.Grp(Fame) + " danh vọng"); if (Sumon > 0) p.Add(Js.Grp(Sumon) + " điểm sư môn");
+                if (Ph > 0) p.Add(Js.Grp(Ph) + " điểm Phong Hoa"); if (Merit > 0) p.Add(Js.Grp(Merit) + " công trạng");
                 return p.Count == 0 ? "không có gì" : string.Join(", ", p);
             }
         }
@@ -178,7 +178,7 @@ namespace LacKiem.Sim
             {
                 var k = Shops.MatKey(a.Id, false); C.Mats[k] = Math.Max(0, C.Mats[k]) + a.N;
                 var look = ItemLooks.Goods(a.Id); string name = look?.Name ?? a.Id; s.Add(name, a.N);
-                if (a.News) Log($"Chúc mừng {C.Name} từ sự kiện {SktNow.Name} nhận được {Js.Num(a.N)} {name}!", "ht");
+                if (a.News) Log($"Chúc mừng {C.Name} từ sự kiện {SktNow.Name} nhận được {Js.Grp(a.N)} {name}!", "ht");
             }
         }
         /// <summary>Rút một dòng của bảng theo trọng số còn lại (dòng game chưa có đã bỏ, chia lại trọng số)</summary>
@@ -207,11 +207,11 @@ namespace LacKiem.Sim
                     foreach (var ms in SuKienThang.MILESTONES)
                         if (ms.At == SktUsed(2))
                         {
-                            SktGiveAward(ms.A, s, "Mốc " + Js.Num(ms.At));
-                            Log($"Đã dùng {Js.Num(ms.At)} {mo.Items[5].Name}: nhận quà mốc.", "good");
+                            SktGiveAward(ms.A, s, "Mốc " + Js.Grp(ms.At));
+                            Log($"Đã dùng {Js.Grp(ms.At)} {mo.Items[5].Name}: nhận quà mốc.", "good");
                         }
             }
-            string text = $"Dùng {Js.Num(s.N)} {mo.Items[3 + kind].Name}: được {s.Text()}.";
+            string text = $"Dùng {Js.Grp(s.N)} {mo.Items[3 + kind].Name}: được {s.Text()}.";
             Log(text, "good"); SktLastText = text; Rev++; return text;
         }
         /// <summary>Mốc bánh C kế tiếp (số lần, phần thưởng), null khi đã qua hết</summary>
@@ -229,7 +229,7 @@ namespace LacKiem.Sim
             if (i < 0 || i > 1) return "Không có quà này.";
             if (!Near(SuKienThang.ROLE)) return "Phải đứng gần Liên Chi ở Biện Kinh.";
             if (((int)Math.Max(0, C.Mats[SuKienThang.K_GIFT]) & (1 << i)) != 0) return "Tháng này đã nhận quà này rồi.";
-            return SktUsed(i) < SuKienThang.GIFT_REQ ? $"Cần dùng đủ {Js.Num(SuKienThang.GIFT_REQ)} {SktNow.Items[3 + i].Name}." : null;
+            return SktUsed(i) < SuKienThang.GIFT_REQ ? $"Cần dùng đủ {Js.Grp(SuKienThang.GIFT_REQ)} {SktNow.Items[3 + i].Name}." : null;
         }
         public bool SktGift(int i)
         {
@@ -237,7 +237,7 @@ namespace LacKiem.Sim
             var why = SktGiftWhy(i); if (why != null) { Log(why, "bad"); return false; }
             C.Mats[SuKienThang.K_GIFT] = (int)Math.Max(0, C.Mats[SuKienThang.K_GIFT]) | (1 << i);
             var s = new SktSum(); foreach (var a in SuKienThang.GIFTS[i]) SktGiveAward(a, s, "Quà sự kiện");
-            Log(SktLastText = $"Nhận quà dùng đủ {Js.Num(SuKienThang.GIFT_REQ)} {SktNow.Items[3 + i].Name}: {s.Text()}.", "good");
+            Log(SktLastText = $"Nhận quà dùng đủ {Js.Grp(SuKienThang.GIFT_REQ)} {SktNow.Items[3 + i].Name}: {s.Text()}.", "good");
             Rev++; return true;
         }
 

@@ -68,7 +68,10 @@ namespace LacKiem.Runtime.UI
         /// <summary>Thôi thử: tắt máy quay chân dung, bỏ Look và thú cưỡi thử</summary>
         void NoTry() { tryT = null; tryKey = null; Portrait3D.TryLook = null; Portrait3D.TryMount = null; }
 
-        /// <summary>Danh sách món của bộ (hộp, túi ở Quyến rũ) dưới chân dung: icon, tên, phần; chạm một món thì thẻ bên phải đổi sang món đó</summary>
+        /// <summary>
+        /// Danh sách món của bộ (hộp, túi ở Quyến rũ) dưới chân dung: icon, tên, phần; chạm một món thì thẻ bên phải đổi sang món đó, chạm lại thì
+        /// về thẻ của hộp, túi
+        /// </summary>
         VisualElement SetList(IList<ItemTpl> tpls, ItemTpl pick)
         {
             var box = new VisualElement(); box.style.marginTop = 4;
@@ -82,7 +85,7 @@ namespace LacKiem.Runtime.UI
                 var nl = Lbl(st.Name, 12, Theme.TX1, true); nl.style.whiteSpace = WhiteSpace.Normal; info.Add(nl);
                 info.Add(Lbl(ThoiTrang.PartName(st.Slot), 10, Theme.TX3));
                 r.Add(info);
-                r.RegisterCallback<ClickEvent>(_ => { selPiece = id; Host.Refresh(); });
+                r.RegisterCallback<ClickEvent>(_ => { selPiece = selPiece == id ? null : id; Host.Refresh(); });
                 r.pickingMode = PickingMode.Position;
                 box.Add(r);
             }

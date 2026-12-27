@@ -17,7 +17,7 @@ namespace LacKiem.Sim
             var w = TiemCoLinh.WARES[i]; int body = ThoiTrang.BodyOf(c);
             if (w.Body != body) return "Hàng này không hợp dáng người.";
             if (Jx2Items.Get(w.T) == null) return "Món này chưa có trong game.";
-            if (TclCoLinh < w.CoLinh) return "Cần " + Js.Num(w.CoLinh) + " Cổ Linh Thạch (có " + Js.Num(TclCoLinh) + ").";
+            if (TclCoLinh < w.CoLinh) return "Cần " + Js.Grp(w.CoLinh) + " Cổ Linh Thạch (có " + Js.Grp(TclCoLinh) + ").";
             double m = TrangBiBo.Money(w.Money / 10000);
             if (c.Money < m) return "Không đủ tiền (cần " + Economy.Money(m) + ").";
             if (Chars.BagFull(c)) return "Hành trang đã đầy.";
@@ -31,7 +31,7 @@ namespace LacKiem.Sim
             var c = C; var w = TiemCoLinh.WARES[i];
             TakeGoods(TrangBiBo.CO_LINH, w.CoLinh); c.Money -= TrangBiBo.Money(w.Money / 10000);
             var it = TtGive(w.T, c.Epoch + w.Hours * 3600e3, false);
-            Log("Tiệm Cổ Linh Thạch: đổi " + Items.ItemName(it) + " (hạn " + Js.Num(w.Hours / 24) + " ngày), hết " + Js.Num(w.CoLinh) + " Cổ Linh Thạch.", "good");
+            Log("Tiệm Cổ Linh Thạch: đổi " + Items.ItemName(it) + " (hạn " + Js.Grp(w.Hours / 24) + " ngày), hết " + Js.Grp(w.CoLinh) + " Cổ Linh Thạch.", "good");
             Rev++; return it;
         }
     }

@@ -1343,7 +1343,7 @@ namespace LacKiem.Sim
             {
                 var s = Qstep(id); if (s == null || s.Mob != d.Id) continue;
                 if (s.Kind == "kill") Progress(id);
-                else if (s.Kind == "collect" && qrng.Chance(s.Rate ?? 1)) { Log("Nhặt được " + s.Item + " (" + Js.Num(c.Quests[id].N + 1) + "/" + Js.Num(s.Need) + ").", "quest"); Progress(id); }
+                else if (s.Kind == "collect" && qrng.Chance(s.Rate ?? 1)) { Log("Nhặt được " + s.Item + " (" + Js.Grp(c.Quests[id].N + 1) + "/" + Js.Grp(s.Need) + ").", "quest"); Progress(id); }
             }
             // Chuỗi Hỏa Phụng (Sim/Game.HoaPhung.cs): đếm quái, rơi vật nhiệm vụ, Đông Trấn mộ Tướng quân, boss Vạn Linh Đài
             HpKill(m);
@@ -1361,7 +1361,7 @@ namespace LacKiem.Sim
             while (c.Lvl < World.LEVEL_MAX && c.Xp >= World.XpNeed(c.Lvl, c.Rebirth))
             {
                 c.Xp -= World.XpNeed(c.Lvl, c.Rebirth); c.Lvl++; c.AttrPts += Attrs.PotAt(c.Lvl, c.Rebirth); c.SkillPts++; Refresh(); Player.Hp = Player.St.HpMax; Player.Mp = Player.St.MpMax;
-                Emit(new LevelEvent { Lvl = c.Lvl }); Log("Thăng cấp " + Js.Num(c.Lvl) + ".", "good");
+                Emit(new LevelEvent { Lvl = c.Lvl }); Log("Thăng cấp " + Js.Grp(c.Lvl) + ".", "good");
                 if (GhOn) GhReact("lvl", null, c.Lvl);
                 foreach (var s in MySkills) if (s.Unlock == c.Lvl) Log("Có thể học " + s.Name + ".", "good");
                 GrantMounts(true);
@@ -1504,10 +1504,10 @@ namespace LacKiem.Sim
                 c.Bag.Add(d.Item); Emit(new LootEvent { Kind = "item", Text = Items.ItemName(d.Item), Q = d.Item.Q });
             }
             if (Tr(d.Money)) { c.Money += d.Money.Value; Emit(new LootEvent { Kind = "money", Text = "", N = d.Money, Q = 0 }); }
-            if (Tr(d.LsK)) { c.LsK += d.LsK.Value; Emit(new LootEvent { Kind = "stone", Text = Js.Num(d.LsK.Value) + " linh thạch khóa", N = d.LsK, Q = 3 }); }
-            if (Tr(d.LsT)) { c.LsT += d.LsT.Value; Emit(new LootEvent { Kind = "stone", Text = Js.Num(d.LsT.Value) + " linh thạch", N = d.LsT, Q = 4 }); }
+            if (Tr(d.LsK)) { c.LsK += d.LsK.Value; Emit(new LootEvent { Kind = "stone", Text = Js.Grp(d.LsK.Value) + " linh thạch khóa", N = d.LsK, Q = 3 }); }
+            if (Tr(d.LsT)) { c.LsT += d.LsT.Value; Emit(new LootEvent { Kind = "stone", Text = Js.Grp(d.LsT.Value) + " linh thạch", N = d.LsT, Q = 4 }); }
             if (!string.IsNullOrEmpty(d.Mat)) { c.Mats[d.Mat] = c.Mats[d.Mat] + 1; Emit(new LootEvent { Kind = "mat", Text = Economy.MATS[d.Mat]?.Name ?? d.Mat, Q = 4 }); }
-            if (Tr(d.Iron)) { c.Iron += d.Iron.Value; Emit(new LootEvent { Kind = "iron", Text = Js.Num(d.Iron.Value) + " tinh thiết", Q = 0 }); }
+            if (Tr(d.Iron)) { c.Iron += d.Iron.Value; Emit(new LootEvent { Kind = "iron", Text = Js.Grp(d.Iron.Value) + " tinh thiết", Q = 0 }); }
             foreach (var k in POT_KINDS)
             {
                 double? n = k == "hp" ? d.HpPot : d.MpPot; int t = (int)(d.PotT ?? 0); if (!Tr(n)) continue;

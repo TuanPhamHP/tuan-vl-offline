@@ -24,7 +24,7 @@ namespace LacKiem.Bot
         void WbDied()
         {
             wbRevive = true;
-            if (++wbDeaths >= WB_DEATHS) { wbQuit = wbKey; G.Log("Chết " + Js.Num(WB_DEATHS) + " lần ở boss thế giới, auto thôi đánh đợt này.", "bot"); }
+            if (++wbDeaths >= WB_DEATHS) { wbQuit = wbKey; G.Log("Chết " + Js.Grp(WB_DEATHS) + " lần ở boss thế giới, auto thôi đánh đợt này.", "bot"); }
         }
 
         /// <summary>Mỗi lần nghĩ: có việc với boss thế giới thì làm và trả true; không thì quay lại chỗ cũ nếu cần</summary>

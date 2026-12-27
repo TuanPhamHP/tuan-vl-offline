@@ -68,7 +68,7 @@ namespace LacKiem.Sim
             if (Dead) return "Đang trọng thương.";
             if (Testing != null || Duel != null || Bf != null) return "Đang bận việc khác.";
             if (!NearNpc(TntNpcId(Map.Def.Id, mode))) return mode == ThaiNhatThap.HERO ? "Phải đứng gần Tiên Phong Mộc Quế Anh." : "Phải đứng gần Tiên Phong Dương Tôn Bảo.";
-            if (C.Lvl < ThaiNhatThap.ENTER_LVL || Allies.Exists(a => a.Lvl < ThaiNhatThap.ENTER_LVL)) return $"Mọi người trong đội phải từ cấp {Js.Num(ThaiNhatThap.ENTER_LVL)}.";
+            if (C.Lvl < ThaiNhatThap.ENTER_LVL || Allies.Exists(a => a.Lvl < ThaiNhatThap.ENTER_LVL)) return $"Mọi người trong đội phải từ cấp {Js.Grp(ThaiNhatThap.ENTER_LVL)}.";
             if (string.IsNullOrEmpty(C.Sect) || C.Sect == "tanthu") return "Phải gia nhập môn phái mới vào được.";
             if (mode == ThaiNhatThap.HERO)
             {
@@ -76,8 +76,8 @@ namespace LacKiem.Sim
                 if (YvRoutes() < ThaiNhatThap.HERO_ROUTES) return $"Bản Anh Hùng cần từ {ThaiNhatThap.HERO_ROUTES} lưu phái khác nhau, đội có {YvRoutes()}.";
                 if (!ThaiNhatThap.HeroDay(Economy.DayOf(C.Epoch))) return "Bản Anh Hùng chỉ mở thứ Tư, thứ Bảy, Chủ nhật.";
             }
-            if (TntToday >= ThaiNhatThap.DAY_MAX) return $"Hôm nay đã vào đủ {Js.Num(ThaiNhatThap.DAY_MAX)} lượt.";
-            if (tkl) return TklHave() < ThaiNhatThap.TKL ? $"Thiên Kiêu Lệnh mang theo trên người không đủ {Js.Num(ThaiNhatThap.TKL)}!" : null;
+            if (TntToday >= ThaiNhatThap.DAY_MAX) return $"Hôm nay đã vào đủ {Js.Grp(ThaiNhatThap.DAY_MAX)} lượt.";
+            if (tkl) return TklHave() < ThaiNhatThap.TKL ? $"Thiên Kiêu Lệnh mang theo trên người không đủ {Js.Grp(ThaiNhatThap.TKL)}!" : null;
             return TinhLucWhy(ThaiNhatThap.ENERGY);
         }
 
@@ -95,7 +95,7 @@ namespace LacKiem.Sim
             Dungeon = null; Enter(ThaiNhatThapGen.MAP, new Pt(ThaiNhatThapGen.ENTRY[0], ThaiNhatThapGen.ENTRY[1])); Dungeon = d;
             foreach (var a in Allies) { a.Hp = a.St.HpMax; a.Mp = a.St.MpMax; if (a.State == "dead") { a.State = "idle"; a.StateT = 0; } }
             d.Tnt.JjgId = TntProp(d, ThaiNhatThap.M_JJG, ThaiNhatThap.N_JJG, ThaiNhatThapGen.JJG).Id;
-            Log($"Vào {ThaiNhatThap.NAME} bản {ThaiNhatThap.ModeName(mode)} (lượt {Js.Num(C.Mats[ThaiNhatThap.K_N])}/{Js.Num(ThaiNhatThap.DAY_MAX)} hôm nay). Đội có {d.Tnt.Routes} lưu phái; cả phó bản tối đa {Js.Num(ThaiNhatThap.MISSION / 60)} phút.", "quest");
+            Log($"Vào {ThaiNhatThap.NAME} bản {ThaiNhatThap.ModeName(mode)} (lượt {Js.Grp(C.Mats[ThaiNhatThap.K_N])}/{Js.Grp(ThaiNhatThap.DAY_MAX)} hôm nay). Đội có {d.Tnt.Routes} lưu phái; cả phó bản tối đa {Js.Grp(ThaiNhatThap.MISSION / 60)} phút.", "quest");
             TntPrep(d, 0);
             return true;
         }
@@ -197,8 +197,8 @@ namespace LacKiem.Sim
                 v.Guide2Id = TntProp(d, st3 ? ThaiNhatThap.M_GUIDE_YZB : ThaiNhatThap.M_ALLY_YZB, ThaiNhatThap.N_YZB, ThaiNhatThapGen.ALLY_YZB[st]).Id;
             }
             TntMoveTeam(TntStart(st));
-            if (st == 0) Log($"{ThaiNhatThap.NAME}: đội trưởng nói với Mộc Quế Anh để vào Phạn Thiên Lâm (tối đa {Js.Num(ThaiNhatThap.PREP0 / 60)} phút).", "quest");
-            else Log($"Ải {st} {ThaiNhatThap.STAGE_NAME[st]}: {ThaiNhatThap.SAY_OPEN} (tối đa {Js.Num(ThaiNhatThap.PREP / 60)} phút).", "quest");
+            if (st == 0) Log($"{ThaiNhatThap.NAME}: đội trưởng nói với Mộc Quế Anh để vào Phạn Thiên Lâm (tối đa {Js.Grp(ThaiNhatThap.PREP0 / 60)} phút).", "quest");
+            else Log($"Ải {st} {ThaiNhatThap.STAGE_NAME[st]}: {ThaiNhatThap.SAY_OPEN} (tối đa {Js.Grp(ThaiNhatThap.PREP / 60)} phút).", "quest");
             Emit(new QuestEvent()); Rev++;
         }
 
@@ -219,7 +219,7 @@ namespace LacKiem.Sim
             if (d.Stage == 0) { TntPrep(d, 1); return true; }
             v.Phase = "fight"; v.PhaseLeft = ThaiNhatThap.FIGHT; v.T = 0;
             Log($"Bạn: Mở ải.", "chat-me");
-            Log($"Ải {d.Stage} {ThaiNhatThap.STAGE_NAME[d.Stage]} bắt đầu, {Js.Num(ThaiNhatThap.FIGHT / 60)} phút để vượt ải.", "quest");
+            Log($"Ải {d.Stage} {ThaiNhatThap.STAGE_NAME[d.Stage]} bắt đầu, {Js.Grp(ThaiNhatThap.FIGHT / 60)} phút để vượt ải.", "quest");
             TntStageStart(d);
             Emit(new QuestEvent()); Rev++; return true;
         }
@@ -292,7 +292,7 @@ namespace LacKiem.Sim
             bool hero = v.Mode == ThaiNhatThap.HERO;
             double jx2 = (hero ? ThaiNhatThapCardsGen.XP_HERO : ThaiNhatThapCardsGen.XP_NORMAL)[st] * (1 + VanKiemTrungCards.ROUTE_XP_ADD[Math.Max(0, Math.Min(7, v.Routes - 1))]);
             double xp = WorldBoss.Xp(jx2, C.Lvl, C.Rebirth); GainXp(xp);
-            Log($"Vượt ải {st} {ThaiNhatThap.STAGE_NAME[st]} thành công! Nhận {Js.Num(xp)} kinh nghiệm ({v.Routes} lưu phái).", "good");
+            Log($"Vượt ải {st} {ThaiNhatThap.STAGE_NAME[st]} thành công! Nhận {Js.Grp(xp)} kinh nghiệm ({v.Routes} lưu phái).", "good");
             if (st == 5)
             {
                 v.Nbq = 0;
@@ -371,7 +371,7 @@ namespace LacKiem.Sim
             var d = Dungeon; var v = d.Tnt;
             if (v.Phase != "fight") { TntPlace(Player, v.Phase == "end" && d.Stage != 4 ? ThaiNhatThapGen.END[d.Stage] : TntStart(d.Stage), true); Rev++; return; }
             TntPlace(Player, ThaiNhatThapGen.DEATH, true); v.InDeath = true;
-            Log($"Hồi sinh ở khu chết. Muốn quay lại trận thì nói với Thanh Thanh Cô Nương ({Js.Num(ThaiNhatThap.BACK_TKL)} Thiên Kiêu Lệnh).", "info");
+            Log($"Hồi sinh ở khu chết. Muốn quay lại trận thì nói với Thanh Thanh Cô Nương ({Js.Grp(ThaiNhatThap.BACK_TKL)} Thiên Kiêu Lệnh).", "info");
             Rev++;
         }
         /// <summary>Vì sao chưa quay lại trận được; null là được: ải đang đánh, đứng gần Thanh Thanh Cô Nương, đủ 1 Thiên Kiêu Lệnh</summary>
@@ -390,7 +390,7 @@ namespace LacKiem.Sim
             var why = TntBackWhy(); if (why != null) { Log(why, "bad"); return false; }
             TklPay(ThaiNhatThap.BACK_TKL);
             var d = Dungeon; TntPlace(Player, ThaiNhatThapGen.START[d.Stage], true); Player.Hp = Player.St.HpMax; Player.Mp = Player.St.MpMax; d.Tnt.InDeath = false;
-            Log($"Đã trả {Js.Num(ThaiNhatThap.BACK_TKL)} Thiên Kiêu Lệnh, quay lại trận.", "info");
+            Log($"Đã trả {Js.Grp(ThaiNhatThap.BACK_TKL)} Thiên Kiêu Lệnh, quay lại trận.", "info");
             Rev++; return true;
         }
         /// <summary>Vì sao chưa rời ải ở Thanh Thanh Cô Nương được; null là được: đứng gần nàng</summary>
@@ -484,7 +484,7 @@ namespace LacKiem.Sim
             if (!InTnt || Dungeon.Stage != 5 || Dungeon.Tnt.Phase != "fight") return "Chỉ dùng được ở ải Nghiệp Nhẫn của Thái Nhất Tháp.";
             var v = Dungeon.Tnt; if (v.Nbq <= 0) return "Không có Ngưng Băng Quyết.";
             if (Dead) return "Đang trọng thương.";
-            return v.NbqCd > 0 ? $"Còn {Js.Num(Math.Ceiling(v.NbqCd))} giây mới dùng lại được." : null;
+            return v.NbqCd > 0 ? $"Còn {Js.Grp(Math.Ceiling(v.NbqCd))} giây mới dùng lại được." : null;
         }
         /// <summary>Dùng Ngưng Băng Quyết (ningbingjue_item.lua): vô địch 4 giây, hồi 8 giây</summary>
         public bool TntNbq()

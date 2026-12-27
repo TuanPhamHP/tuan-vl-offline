@@ -26,7 +26,7 @@ namespace LacKiem.Sim
             for (int i = 0; i < TrangBiBo.CL_W.Length; i++) { acc += TrangBiBo.CL_W[i]; if (r < acc) { n = TrangBiBo.CL_N[i]; break; } }
             n = System.Math.Min(n, left); c.Mats[TrangBiBo.K_CL_N] = c.Mats[TrangBiBo.K_CL_N] + n;
             var k = Shops.MatKey(TrangBiBo.CO_LINH, true); c.Mats[k] = System.Math.Max(0, c.Mats[k]) + n;
-            Log("Lật bài: thêm " + Js.Num(n) + " Cổ Linh Thạch.", "good"); Rev++; return n;
+            Log("Lật bài: thêm " + Js.Grp(n) + " Cổ Linh Thạch.", "good"); Rev++; return n;
         }
 
         /// <summary>Rương Vàng Boss thế giới (mỗi người một rương mỗi ngày): một lần rút theo bảng Boss Năm Mới, ra Thiên Cang Lệnh hoặc Thiên Môn Kim Lệnh</summary>
@@ -53,7 +53,7 @@ namespace LacKiem.Sim
             if (HplWhy(npcId) != null) return false;
             var c = C; double n = TrangBiBo.HplOf(Chars.RankOf(c)); var k = Shops.MatKey(TrangBiBo.HPL, true);
             c.Mats[k] = System.Math.Max(0, c.Mats[k]) + n; c.Mats[TrangBiBo.K_HPL_WEEK] = NangDong.WeekOf(Economy.DayOf(c.Epoch));
-            Log("Nhận " + Js.Num(n) + " Hỏa Phụng Linh tuần này (quân hàm " + Points.RANKS[Chars.RankOf(c) - 1] + ").", "good"); Rev++; return true;
+            Log("Nhận " + Js.Grp(n) + " Hỏa Phụng Linh tuần này (quân hàm " + Points.RANKS[Chars.RankOf(c) - 1] + ").", "good"); Rev++; return true;
         }
 
         /// <summary>Vì sao chưa nâng được món it lên sư môn bộ 4; null là nâng được</summary>
@@ -64,10 +64,10 @@ namespace LacKiem.Sim
             if (!c.Bag.Contains(it)) return "Món phải nằm trong hành trang.";
             if (!NearNpc(TrangBiBo.UP_NPC)) return "Phải đứng gần " + (World.Npc(TrangBiBo.UP_NPC)?.Name ?? "Học trò Thợ rèn Lưu") + ".";
             if (c.Sect == "tanthu" || string.IsNullOrEmpty(c.Branch)) return "Phải gia nhập hệ phái mới nâng được.";
-            if (TrangBiBo.UpNeedPlus(tp) && it.Plus < TrangBiBo.UP_PLUS) return "Món phải cường hóa +" + Js.Num(TrangBiBo.UP_PLUS) + " trở lên.";
-            if (c.Money < TrangBiBo.Money(TrangBiBo.UP_VANG)) return "Cần " + Js.Num(TrangBiBo.UP_VANG) + " vàng (" + Economy.Money(TrangBiBo.Money(TrangBiBo.UP_VANG)) + ").";
-            if (GoodsAll(TrangBiBo.HB_DAY) < TrangBiBo.UpHongBao(tp)) return "Cần " + Js.Num(TrangBiBo.UpHongBao(tp)) + " Hoàng Kim Đại Hồng Bao (đã nạp vàng).";
-            if (NuOaHave() < TrangBiBo.UpNuOa(tp)) return "Cần " + Js.Num(TrangBiBo.UpNuOa(tp)) + " Nữ Oa Tinh Thạch.";
+            if (TrangBiBo.UpNeedPlus(tp) && it.Plus < TrangBiBo.UP_PLUS) return "Món phải cường hóa +" + Js.Grp(TrangBiBo.UP_PLUS) + " trở lên.";
+            if (c.Money < TrangBiBo.Money(TrangBiBo.UP_VANG)) return "Cần " + Js.Grp(TrangBiBo.UP_VANG) + " vàng (" + Economy.Money(TrangBiBo.Money(TrangBiBo.UP_VANG)) + ").";
+            if (GoodsAll(TrangBiBo.HB_DAY) < TrangBiBo.UpHongBao(tp)) return "Cần " + Js.Grp(TrangBiBo.UpHongBao(tp)) + " Hoàng Kim Đại Hồng Bao (đã nạp vàng).";
+            if (NuOaHave() < TrangBiBo.UpNuOa(tp)) return "Cần " + Js.Grp(TrangBiBo.UpNuOa(tp)) + " Nữ Oa Tinh Thạch.";
             return null;
         }
         /// <summary>Nâng món it lên sư môn bộ 4 (cùng hệ phái, ô, dáng theo TrangBiBo.Up34); trả món mới hoặc null</summary>

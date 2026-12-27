@@ -35,8 +35,8 @@ namespace LacKiem.Data
         public static string TrigText(Affix a)
         {
             var t = TrigOf(a?.J); if (t == null) return "";
-            return (t.On == "hurt" ? "Bị đánh trúng" : "Đánh trúng") + " có " + Js.Num(t.Prob) + "% tăng " + (t.Atk ? "công" : "thủ") + " ngũ hành +" + Grp(Js.Round(a.V))
-                + " trong " + Js.Num(Js.Round(t.Dur * 10) / 10) + " giây, giãn cách " + Js.Num(Js.Round(t.CdS * 10) / 10) + " giây";
+            return (t.On == "hurt" ? "Bị đánh trúng" : "Đánh trúng") + " có " + Js.Grp(t.Prob) + "% tăng " + (t.Atk ? "công" : "thủ") + " ngũ hành +" + Grp(Js.Round(a.V))
+                + " trong " + Js.Grp(Js.Round(t.Dur * 10) / 10) + " giây, giãn cách " + Js.Grp(Js.Round(t.CdS * 10) / 10) + " giây";
         }
 
         /// <summary>

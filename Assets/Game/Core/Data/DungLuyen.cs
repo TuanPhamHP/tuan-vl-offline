@@ -122,7 +122,7 @@ namespace LacKiem.Data
                 int n = int.Parse(kv.Key.Substring(3)); if (n > 278 && n != 279 && n != 367) continue;
                 int p = FeedPart(kv.Key, out var xp);
                 string name = kv.Value ?? "Đá Tăng Bậc " + n, desc = p >= 0
-                    ? $"Nguyên liệu dung luyện vị trí {PARTS[p].Name}, mỗi cái {Js.Num(xp)} kinh nghiệm."
+                    ? $"Nguyên liệu dung luyện vị trí {PARTS[p].Name}, mỗi cái {Js.Grp(xp)} kinh nghiệm."
                     : "Vật liệu tăng bậc dung luyện.";
                 d[kv.Key] = new GoodsLook { Name = name, Kind = "Vật liệu", Desc = desc, Art = "jx2goods:" + cell++, Quality = p >= 0 ? (xp >= 10 ? 3 : xp >= 5 ? 2 : 1) : 3 };
             }
@@ -136,7 +136,7 @@ namespace LacKiem.Data
             if (!IsGoods(id)) return null;
             if (id == DUNG_LUYEN_THACH) return "Học trò Thợ rèn Lưu, Tương Dương: 25 viên cùng Vẩy Kỳ Lân, Thiên Môn Kim Lệnh, Thiên Cang Lệnh đổi vũ khí Chiến Cuồng lên Hào Hiệp.";
             int p = FeedPart(id, out var xp);
-            if (p >= 0) return $"Dung luyện vị trí {PARTS[p].Name} (bảng Nhân vật, nút Dung Luyện): mỗi cái {Js.Num(xp)} kinh nghiệm, dùng tới bậc {Js.Num(MAX_RANK)}.";
+            if (p >= 0) return $"Dung luyện vị trí {PARTS[p].Name} (bảng Nhân vật, nút Dung Luyện): mỗi cái {Js.Grp(xp)} kinh nghiệm, dùng tới bậc {Js.Grp(MAX_RANK)}.";
             return "Tăng bậc dung luyện ở bảng Dung Luyện.";
         }
     }

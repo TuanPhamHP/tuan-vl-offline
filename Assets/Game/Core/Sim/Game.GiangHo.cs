@@ -590,10 +590,10 @@ namespace LacKiem.Sim
                         if (a != null && GhNext() < 0.35 + pcs[a.Id].G.Def.Fun * 0.4) GhSay(pcs[a.Id].G, "ln", "cuoi_chet", 1 + GhNext() * 2, null, true);
                         return;
                     }
-                case "lvl": if (n < 20 || n % 10 != 0) return; text = $"Chúc mừng {C.Name} đạt cấp {Js.Num(n)}!"; topic = "caycap"; break;
+                case "lvl": if (n < 20 || n % 10 != 0) return; text = $"Chúc mừng {C.Name} đạt cấp {Js.Grp(n)}!"; topic = "caycap"; break;
                 case "boss": text = $"{C.Name} đã hạ {what}!"; topic = "bossmap"; break;
-                case "enh_ok": if (n < 12) return; text = $"{C.Name} cường hóa {what} lên +{Js.Num(n)} thành công!"; topic = "cuonghoa"; break;
-                case "enh_fail": if (n + 1 < 12) return; text = $"{C.Name} cường hóa {what} thất bại, món đồ còn +{Js.Num(n)}."; tag = "ht_me_fail"; topic = "cuonghoa"; break;
+                case "enh_ok": if (n < 12) return; text = $"{C.Name} cường hóa {what} lên +{Js.Grp(n)} thành công!"; topic = "cuonghoa"; break;
+                case "enh_fail": if (n + 1 < 12) return; text = $"{C.Name} cường hóa {what} thất bại, món đồ còn +{Js.Grp(n)}."; tag = "ht_me_fail"; topic = "cuonghoa"; break;
                 default: return;
             }
             // Hội thoại có mạch: bot đáp bằng câu ai_* của chủ đề, rồi mạch kênh Thế giới sang chủ đề đó
@@ -617,7 +617,7 @@ namespace LacKiem.Sim
             {
                 var g = on[i]; var map = World.MAP.Has(g.S.Map ?? "") ? World.MAP[g.S.Map].Name : "";
                 string act = g.Act == "thanh" ? "dạo thành" : g.Act == "phoban" ? "đi phó bản" : "luyện công";
-                Log($"  {g.Def.Name}: {Skills.SECTS[g.Def.Sect].Name}, cấp {Js.Num(Math.Floor(g.S.Lvl))}, {act}{(g.Act == "phoban" || map == "" ? "" : " ở " + map)}", "info");
+                Log($"  {g.Def.Name}: {Skills.SECTS[g.Def.Sect].Name}, cấp {Js.Grp(Math.Floor(g.S.Lvl))}, {act}{(g.Act == "phoban" || map == "" ? "" : " ở " + map)}", "info");
             }
         }
     }

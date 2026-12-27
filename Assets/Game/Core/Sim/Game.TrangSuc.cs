@@ -18,7 +18,7 @@ namespace LacKiem.Sim
             if (x == null || mode < 0 || mode > 2) return "Ngăn trang sức không có món này.";
             double p = x.Sell[mode]; if (!(p > 0)) return "Món này không bán ở hạn " + ThoiTrang.SELL_NAME[mode] + ".";
             if (mode == 2 && TsOwned(idx)) return "Đã có món này trong ngăn trang sức.";
-            if (TsPoints < p) return "Không đủ điểm Phong Hoa (cần " + Js.Num(p) + ").";
+            if (TsPoints < p) return "Không đủ điểm Phong Hoa (cần " + Js.Grp(p) + ").";
             if (Chars.BagFull(c)) return "Hành trang đã đầy.";
             return null;
         }
@@ -31,7 +31,7 @@ namespace LacKiem.Sim
             double days = mode == 2 ? ThoiTrang.POP_DAYS : ThoiTrang.SELL_DAYS[mode];
             var it = TtGive(x.T, c.Epoch + days * ThoiTrang.DAY_MS, false);
             if (mode == 2) c.Mats[TrangSuc.KeyOrn(idx)] = 1;
-            Log("Mua trang sức: " + Items.ItemName(it) + " (" + ThoiTrang.SELL_NAME[mode] + (mode == 2 ? ", đã lưu vào ngăn trang sức" : "") + "), hết " + Js.Num(p) + " điểm Phong Hoa.", "good");
+            Log("Mua trang sức: " + Items.ItemName(it) + " (" + ThoiTrang.SELL_NAME[mode] + (mode == 2 ? ", đã lưu vào ngăn trang sức" : "") + "), hết " + Js.Grp(p) + " điểm Phong Hoa.", "good");
             Rev++; return it;
         }
         public double TsPopCost(int idx) { var x = TrangSuc.Orn(idx, ThoiTrang.BodyOf(C)); return x == null ? 0 : TrangBiBo.Money(x.Pop); }
@@ -49,7 +49,7 @@ namespace LacKiem.Sim
             var c = C; var x = TrangSuc.Orn(idx, ThoiTrang.BodyOf(c)); double k = TsPopCost(idx);
             c.Money -= k;
             var it = TtGive(x.T, c.Epoch + ThoiTrang.POP_DAYS * ThoiTrang.DAY_MS, false);
-            Log("Lấy trang sức ra khỏi tủ: " + Items.ItemName(it) + " (hạn " + Js.Num(ThoiTrang.POP_DAYS) + " ngày), hết " + Economy.Money(k) + ".", "good");
+            Log("Lấy trang sức ra khỏi tủ: " + Items.ItemName(it) + " (hạn " + Js.Grp(ThoiTrang.POP_DAYS) + " ngày), hết " + Economy.Money(k) + ".", "good");
             return it;
         }
         public string TsStoreWhy(Item it)
@@ -72,7 +72,7 @@ namespace LacKiem.Sim
         {
             var c = C; if (c.Mats[TrangSuc.K_QUA] >= 1) return;
             c.Mats[TrangSuc.K_QUA] = 1; c.Mats[TrangSuc.K_PTS] = TsPoints + TrangSuc.QUA_TAN_THU;
-            Log("Quà tân thủ: " + Js.Num(TrangSuc.QUA_TAN_THU) + " điểm Phong Hoa, dùng ở ngăn Trang sức của Tủ áo.", "good");
+            Log("Quà tân thủ: " + Js.Grp(TrangSuc.QUA_TAN_THU) + " điểm Phong Hoa, dùng ở ngăn Trang sức của Tủ áo.", "good");
         }
     }
 }

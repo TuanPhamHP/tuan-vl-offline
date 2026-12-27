@@ -519,6 +519,11 @@ namespace LacKiem.Runtime
         Renderer[] bodyRs; bool bodyHidden;
         /// <summary>Trang sức đeo hông đang gắn (null khi người chưa từng mặc trang sức)</summary>
         TrangSucView orn;
+        /// <summary>
+        /// Người vẽ vào ảnh có nền trong suốt (chân dung bảng Nhân vật, Tủ áo): hiệu ứng trang sức đeo hông ghi thêm kênh alpha (shader Jx2Fx
+        /// _AddA), để nền máy quay giữ trong suốt mà cánh, quầng ngoài thân vẫn hiện khi UI ghép ảnh
+        /// </summary>
+        public bool AlphaFx;
         /// <summary>Cả người đang bị ẩn (HideBody); trang sức gắn xương cũng ẩn theo</summary>
         public bool BodyHidden => bodyHidden;
         /// <summary>Ẩn, hiện cả người (thú cưỡi có HideNpc: Diều Bay); con thú cưỡi nằm ngoài lưới người nên vẫn hiện</summary>

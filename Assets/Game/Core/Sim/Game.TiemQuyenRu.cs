@@ -21,8 +21,8 @@ namespace LacKiem.Sim
             string k = TiemQuyenRu.Kind(w.Jx);
             if (k == TiemQuyenRu.K_BAG) return "Túi trang sức chưa mở được (máy chủ chưa có cách mở túi).";
             if (k == TiemQuyenRu.K_ORN && Jx2Items.Get(TiemQuyenRu.OrnOf(w.Jx)) == null) return "Trang sức này chưa có trong game.";
-            if (ThoiTrang.Charm(c) < w.Limit) return "Tổng Mị lực cần từ " + Js.Num(w.Limit) + ".";
-            if (TqrUsable < w.Cost) return "Cần " + Js.Num(w.Cost) + " điểm quyến rũ (có " + Js.Num(Math.Floor(TqrUsable)) + ").";
+            if (ThoiTrang.Charm(c) < w.Limit) return "Tổng Mị lực cần từ " + Js.Grp(w.Limit) + ".";
+            if (TqrUsable < w.Cost) return "Cần " + Js.Grp(w.Cost) + " điểm quyến rũ (có " + Js.Grp(Math.Floor(TqrUsable)) + ").";
             if (k == TiemQuyenRu.K_MOUNT)
             {
                 var id = TiemQuyenRu.MountOf(w.Jx);
@@ -33,7 +33,7 @@ namespace LacKiem.Sim
             if (k == TiemQuyenRu.K_BOX)
             {
                 int n = 0, body = ThoiTrang.BodyOf(c); foreach (var b in TiemQuyenRu.BOXES) if (b.Box == w.Jx && b.Body == body) n++;
-                if (Chars.BagFree(c) < n) return "Hành trang cần " + Js.Num(n) + " ô trống.";
+                if (Chars.BagFree(c) < n) return "Hành trang cần " + Js.Grp(n) + " ô trống.";
             }
             return null;
         }
@@ -65,7 +65,7 @@ namespace LacKiem.Sim
                 int body = ThoiTrang.BodyOf(c);
                 foreach (var b in TiemQuyenRu.BOXES) if (b.Box == w.Jx && b.Body == body) { var it = TtGive(b.T, null, false); if (it != null) got.Add(Items.ItemName(it)); }
             }
-            Log("Tiệm quyến rũ: đổi " + w.Name + " (" + Js.Num(w.Cost) + " điểm quyến rũ), nhận " + string.Join(", ", got) + ".", "good");
+            Log("Tiệm quyến rũ: đổi " + w.Name + " (" + Js.Grp(w.Cost) + " điểm quyến rũ), nhận " + string.Join(", ", got) + ".", "good");
             Rev++; return true;
         }
     }

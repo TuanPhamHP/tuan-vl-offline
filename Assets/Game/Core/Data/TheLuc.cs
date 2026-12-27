@@ -811,7 +811,7 @@ namespace LacKiem.Data
                 case "mp": return $"Dùng: hồi {Math.Round(MpRestore(q) * 100)}% nội lực tối đa, chung hồi chiêu với bình nội lực.";
                 case "stat": return $"Dùng: {PillStatName(rd.Stat)} +{Pct(STAT_PCT[q])} mãi mãi; đan cộng mỗi chỉ số tối đa {Pct(PILL_CAP)}.";
                 case "xp": return $"Dùng: +{Pct(XP_PCT[q])} kinh nghiệm của cấp đang đứng; mỗi ngày tối đa {TUVI_DAY} viên.";
-                case "pts": return $"Dùng: +{LacKiem.Core.Js.Num(rd.Pts)} điểm tiềm năng mãi mãi; Ngộ Đạo Đan cho tối đa {LacKiem.Core.Js.Num(NGO_MAX)} điểm.";
+                case "pts": return $"Dùng: +{LacKiem.Core.Js.Grp(rd.Pts)} điểm tiềm năng mãi mãi; Ngộ Đạo Đan cho tối đa {LacKiem.Core.Js.Grp(NGO_MAX)} điểm.";
                 default: return "Chưa có công dụng với nhân vật.";
             }
         }
@@ -824,7 +824,7 @@ namespace LacKiem.Data
                 case "mp": return $"Dùng cho nhân vật: hồi {Math.Round(MpRestore(0) * 100)}% tới {Math.Round(MpRestore(top) * 100)}% nội lực tối đa theo phẩm.";
                 case "stat": return $"Dùng cho nhân vật: {PillStatName(rd.Stat)} +{Pct(STAT_PCT[0])} tới +{Pct(STAT_PCT[top])} mãi mãi theo phẩm, đan cộng tối đa {Pct(PILL_CAP)}.";
                 case "xp": return $"Dùng cho nhân vật: +{Pct(XP_PCT[0])} tới +{Pct(XP_PCT[top])} kinh nghiệm của cấp đang đứng theo phẩm, mỗi ngày tối đa {TUVI_DAY} viên.";
-                case "pts": return $"Dùng cho nhân vật: +{LacKiem.Core.Js.Num(rd.Pts)} điểm tiềm năng mãi mãi; Ngộ Đạo Đan cho tối đa {LacKiem.Core.Js.Num(NGO_MAX)} điểm.";
+                case "pts": return $"Dùng cho nhân vật: +{LacKiem.Core.Js.Grp(rd.Pts)} điểm tiềm năng mãi mãi; Ngộ Đạo Đan cho tối đa {LacKiem.Core.Js.Grp(NGO_MAX)} điểm.";
                 default: return null;
             }
         }

@@ -34,7 +34,7 @@ namespace LacKiem.Sim
             if (!(n > 0) || KmRealm < 1 || Testing != null) return 0;
             double add = Math.Min(n, KmRoom); if (add <= 0) return 0;
             C.Mats[KinhMach.K_QI] = KmQi + add;
-            if (from != null) Log($"{from}: nhận {Js.Num(add)} chân khí" + (add < n ? $" (đã đầy, mất {Js.Num(n - add)})." : "."), "good");
+            if (from != null) Log($"{from}: nhận {Js.Grp(add)} chân khí" + (add < n ? $" (đã đầy, mất {Js.Grp(n - add)})." : "."), "good");
             Rev++; return add;
         }
 
@@ -47,8 +47,8 @@ namespace LacKiem.Sim
             if (KinhMach.QiOf(id) <= 0) return "Mang tới Nhạc Bất Quần ở Hoa Sơn để đột phá cảnh giới, đả thông huyệt.";
             if (GoodsAll(id) < 1) return $"Không có {nm} trong hành trang.";
             if (KmRealm < 1) return "Chưa có cảnh giới Kinh mạch, gặp Nhạc Bất Quần ở Hoa Sơn để đột phá.";
-            if (KmRoom <= 0) return $"Chân khí đã đầy trần {Js.Num(KmCap)} của cảnh giới {KinhMach.REALM[KmRealm]}.";
-            if (id == KinhMach.TAY_TRAN && KmQi + KmDanTian() >= KinhMach.TAY_TRAN_LIMIT) return $"{nm} chỉ dùng được khi Khí Hải cộng Đan Điền dưới {Js.Num(KinhMach.TAY_TRAN_LIMIT)}.";
+            if (KmRoom <= 0) return $"Chân khí đã đầy trần {Js.Grp(KmCap)} của cảnh giới {KinhMach.REALM[KmRealm]}.";
+            if (id == KinhMach.TAY_TRAN && KmQi + KmDanTian() >= KinhMach.TAY_TRAN_LIMIT) return $"{nm} chỉ dùng được khi Khí Hải cộng Đan Điền dưới {Js.Grp(KinhMach.TAY_TRAN_LIMIT)}.";
             return null;
         }
         /// <summary>Dùng một đan dược kinh mạch: trừ một viên, cộng chân khí</summary>
@@ -59,7 +59,7 @@ namespace LacKiem.Sim
             if (id == KinhMach.TU_LINH_HOAN)
             {
                 C.Mats[KinhMach.K_TU_LINH_S] = Math.Max(0, C.Mats[KinhMach.K_TU_LINH_S]) + KinhMach.TU_LINH_MIN * 60;
-                Log($"Dùng {ItemLooks.Goods(id)?.Name}: còn {Js.Num(Math.Floor(KmTuLinhMin))} phút Tụ Linh, ủy thác rời mạng mỗi phút được {Js.Num(KinhMach.TU_LINH_QI_MIN)} chân khí.", "good");
+                Log($"Dùng {ItemLooks.Goods(id)?.Name}: còn {Js.Grp(Math.Floor(KmTuLinhMin))} phút Tụ Linh, ủy thác rời mạng mỗi phút được {Js.Grp(KinhMach.TU_LINH_QI_MIN)} chân khí.", "good");
                 Rev++; return true;
             }
             KmGainQi(KinhMach.QiOf(id), "Dùng " + ItemLooks.Goods(id)?.Name); return true;
@@ -101,11 +101,11 @@ namespace LacKiem.Sim
             if (!Near(KinhMach.ROLE)) return "Phải đứng gần Nhạc Bất Quần ở Hoa Sơn.";
             int r = KmRealm + 1;
             if (r > KinhMach.UpMax) return r > KinhMach.REALM.Length - 1 ? "Đã ở cảnh giới cao nhất." : $"Cảnh giới {KinhMach.REALM[r]} chưa mở.";
-            if (!KmLvlOk(r)) return KinhMach.UP_REBIRTH[r] > 0 ? $"Cần trùng sinh {Js.Num(KinhMach.UP_REBIRTH[r])} lần và cấp {Js.Num(KinhMach.UP_LVL[r])} mới lên được {KinhMach.REALM[r]}." : $"Cần cấp {Js.Num(KinhMach.UP_LVL[r])} mới lên được {KinhMach.REALM[r]}.";
+            if (!KmLvlOk(r)) return KinhMach.UP_REBIRTH[r] > 0 ? $"Cần trùng sinh {Js.Grp(KinhMach.UP_REBIRTH[r])} lần và cấp {Js.Grp(KinhMach.UP_LVL[r])} mới lên được {KinhMach.REALM[r]}." : $"Cần cấp {Js.Grp(KinhMach.UP_LVL[r])} mới lên được {KinhMach.REALM[r]}.";
             if (r == KinhMach.REALM.Length - 1)
                 foreach (var last in KinhMach.LAST) if (KmLevel(last) < KinhMach.SAINT_LAST) return $"Cần {KinhMach.Node(last).Name} đạt tầng {KinhMach.SAINT_LAST} (đủ bốn huyệt cuối mạch) mới lên được {KinhMach.REALM[r]}.";
-            double xp = KinhMach.UpXp(r, C.Lvl); if (C.Xp < xp) return $"Cần {Js.Num(xp)} kinh nghiệm (đang có {Js.Num(C.Xp)}).";
-            foreach (var (id, n) in KinhMach.UP_ITEMS[r]) if (GoodsAll(id) < n) return $"Cần {Js.Num(n)} {ItemLooks.Goods(id)?.Name ?? id}.";
+            double xp = KinhMach.UpXp(r, C.Lvl); if (C.Xp < xp) return $"Cần {Js.Grp(xp)} kinh nghiệm (đang có {Js.Grp(C.Xp)}).";
+            foreach (var (id, n) in KinhMach.UP_ITEMS[r]) if (GoodsAll(id) < n) return $"Cần {Js.Grp(n)} {ItemLooks.Goods(id)?.Name ?? id}.";
             return null;
         }
         /// <summary>
@@ -138,7 +138,7 @@ namespace LacKiem.Sim
             int r = KmRealm + 1; C.Xp -= KinhMach.UpXp(r, C.Lvl);
             foreach (var (id, n) in KinhMach.UP_ITEMS[r]) TakeGoods(id, n);
             C.Mats[KinhMach.K_REALM] = r; Refresh(); KmLastText = string.Format(KinhMachTalk.SAY_UP, KinhMach.REALM[r]); KmLastMiss = false;
-            Log($"Kinh mạch đột phá, lên cảnh giới {KinhMach.REALM[r]}: trần chân khí {Js.Num(KinhMach.MAX_QI[r])}, trần mỗi tiềm năng {Js.Num(KinhMach.ATTR_CAP[r])}, mở huyệt tầng {r}.", "good");
+            Log($"Kinh mạch đột phá, lên cảnh giới {KinhMach.REALM[r]}: trần chân khí {Js.Grp(KinhMach.MAX_QI[r])}, trần mỗi tiềm năng {Js.Grp(KinhMach.ATTR_CAP[r])}, mở huyệt tầng {r}.", "good");
             if (KinhMach.UpNews(r)) Log(string.Format(r >= KinhMach.REALM.Length - 1 ? KinhMachTalk.NEWS_THANH : KinhMachTalk.NEWS_HOANG, C.Name), "ht");
             Rev++; return true;
         }
@@ -230,7 +230,7 @@ namespace LacKiem.Sim
         {
             if (!Near(KinhMach.ROLE)) return "Phải đứng gần Nhạc Bất Quần ở Hoa Sơn.";
             if (!(n >= 1)) return "Số lượng không hợp lệ.";
-            if (GoodsAll(KinhMach.DONG_NHAN) < KinhMach.CRAFT_DONG * n) return $"Cần {Js.Num(KinhMach.CRAFT_DONG * n)} {ItemLooks.Goods(KinhMach.DONG_NHAN)?.Name}.";
+            if (GoodsAll(KinhMach.DONG_NHAN) < KinhMach.CRAFT_DONG * n) return $"Cần {Js.Grp(KinhMach.CRAFT_DONG * n)} {ItemLooks.Goods(KinhMach.DONG_NHAN)?.Name}.";
             if (C.Money < TrangBiBo.Money(KinhMach.CRAFT_VANG * n)) return $"Cần {Economy.Money(TrangBiBo.Money(KinhMach.CRAFT_VANG * n))}.";
             return null;
         }
@@ -242,7 +242,7 @@ namespace LacKiem.Sim
             var why = KmCraftWhy(n); if (why != null) { Log(why, "bad"); return false; }
             TakeGoods(KinhMach.DONG_NHAN, KinhMach.CRAFT_DONG * n); C.Money -= TrangBiBo.Money(KinhMach.CRAFT_VANG * n);
             var k = Shops.MatKey(KinhMach.NGAN_NHAN, false); C.Mats[k] = Math.Max(0, C.Mats[k]) + n;
-            Log($"Ghép được {Js.Num(n)} {ItemLooks.Goods(KinhMach.NGAN_NHAN)?.Name}.", "good"); KmLastText = KinhMachTalk.SAY_CRAFT; KmLastMiss = false; Rev++; return true;
+            Log($"Ghép được {Js.Grp(n)} {ItemLooks.Goods(KinhMach.NGAN_NHAN)?.Name}.", "good"); KmLastText = KinhMachTalk.SAY_CRAFT; KmLastMiss = false; Rev++; return true;
         }
 
         /// <summary>Vì sao chưa tẩy được mạch mach; null là được: có Dịch Cân Đan, mạch đang có chân khí trong huyệt</summary>

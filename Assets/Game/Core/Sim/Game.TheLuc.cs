@@ -48,8 +48,8 @@ namespace LacKiem.Sim
             TlFitPlots(); TlGrantPts(); StoreAdd(SeedKey(START_SEED), START_SEEDS);
             TlNewCandidates(); t.Refresh = t.Day + CANDIDATE_DAYS;
             TlNewOrder(); t.OrderNext = t.Day + ORDER_GAP; t.Weather = WEATHERS[0].Id; t.MerchantNext = t.Day + MERCHANT_FIRST;
-            TlLog("the_luc", $"Lập Tiểu Thế Giới: {Js.Num(START_LT)} nguyên khí, {START_SEEDS} hạt {Crop(START_SEED).Name}, lò cấp 1.");
-            Log($"Đã mở Tiểu Thế Giới (Linh Điền, Luyện Đan, linh thú): nhận {Js.Num(START_LT)} nguyên khí và {START_SEEDS} hạt {Crop(START_SEED).Name}.", "good");
+            TlLog("the_luc", $"Lập Tiểu Thế Giới: {Js.Grp(START_LT)} nguyên khí, {START_SEEDS} hạt {Crop(START_SEED).Name}, lò cấp 1.");
+            Log($"Đã mở Tiểu Thế Giới (Linh Điền, Luyện Đan, linh thú): nhận {Js.Grp(START_LT)} nguyên khí và {START_SEEDS} hạt {Crop(START_SEED).Name}.", "good");
             TlTouch();
         }
 
@@ -196,8 +196,8 @@ namespace LacKiem.Sim
             {
                 double before = d.Loyal;
                 if (t.Lt >= WAGE) { t.Lt -= WAGE; d.Paid++; if (d.Paid >= WAGE_STREAK) { d.Loyal = Math.Min(LOYAL_MAX, d.Loyal + WAGE_UP); d.Paid = 0; } }
-                else { d.Loyal = Math.Max(0, d.Loyal - WAGE_MISS); d.Paid = 0; TlLog("detu", $"Không đủ nguyên khí trả lương cho {d.Name}, chăm chỉ còn {Js.Num(d.Loyal)}."); }
-                if (before >= LOYAL_WARN && d.Loyal < LOYAL_WARN && d.Loyal > 0) TlLog("detu", $"{d.Name} bắt đầu ngáp, chăm chỉ còn {Js.Num(d.Loyal)}.");
+                else { d.Loyal = Math.Max(0, d.Loyal - WAGE_MISS); d.Paid = 0; TlLog("detu", $"Không đủ nguyên khí trả lương cho {d.Name}, chăm chỉ còn {Js.Grp(d.Loyal)}."); }
+                if (before >= LOYAL_WARN && d.Loyal < LOYAL_WARN && d.Loyal > 0) TlLog("detu", $"{d.Name} bắt đầu ngáp, chăm chỉ còn {Js.Grp(d.Loyal)}.");
             }
             // Tự cho ăn: con nào dưới AUTO_FEED_AT thì ăn một món rẻ nhất trong kho
             if (t.AutoFeed) foreach (var d in t.Disciples) if (d.Loyal < AUTO_FEED_AT) TlEat(d, TlCheapFood());
@@ -271,7 +271,7 @@ namespace LacKiem.Sim
             {
                 if (d.Wish != null && t.Day > d.WishDue)
                 {
-                    d.Loyal = Math.Max(0, d.Loyal - WISH_EXPIRE); TlLog("detu", $"{d.Name} thất vọng vì tâm nguyện không ai đoái hoài, chăm chỉ −{Js.Num(WISH_EXPIRE)}.");
+                    d.Loyal = Math.Max(0, d.Loyal - WISH_EXPIRE); TlLog("detu", $"{d.Name} thất vọng vì tâm nguyện không ai đoái hoài, chăm chỉ −{Js.Grp(WISH_EXPIRE)}.");
                     d.Wish = null; d.WishItem = null; d.WishLast = t.Day;
                 }
                 else if (d.Wish == null && t.Day - d.WishLast >= WISH_GAP && TlNext() < WISH_P) TlNewWish(d);
@@ -317,7 +317,7 @@ namespace LacKiem.Sim
                 {
                     var c = Crop(p.OrderCrop);
                     if (TlSowAt(p, c, t.AutoBuy)) TlLog("dien", $"Ô {i + 1}: {d.Name} gieo {c.Name}.");
-                    else TlLog("dien", $"Ô {i + 1}: hết hạt {c.Name}" + (t.AutoBuy ? $" và không đủ {Js.Num(c.Seed)} nguyên khí mua hạt" : ", tự mua hạt đang tắt") + ", để trống.");
+                    else TlLog("dien", $"Ô {i + 1}: hết hạt {c.Name}" + (t.AutoBuy ? $" và không đủ {Js.Grp(c.Seed)} nguyên khí mua hạt" : ", tự mua hạt đang tắt") + ", để trống.");
                 }
                 if (p.OrderFert && p.State == "grow" && p.Fert <= 0 && StoreTake(GoodKey(FERT), 1)) { p.Fert = FERT_DAYS; TlLog("dien", $"Ô {i + 1}: {d.Name} bón Linh Phì."); }
             }
@@ -341,7 +341,7 @@ namespace LacKiem.Sim
         {
             var t = TL; if (t.Beasts.Count == 0) return;
             double fed = TlFill(), got = TlGather(d.Body * HERD_BONUS_K / 100 + TlOut(d) + (TlPerk(d, "nuoi10") ? PERK_GATHER_P : 0));
-            if (fed > 0 || got > 0) TlLog("nuoi", $"{d.Name}" + (fed > 0 ? $" đổ {Js.Num(fed)} khẩu phần vào máng" : "") + (fed > 0 && got > 0 ? "," : "") + (got > 0 ? $" nhặt {Js.Num(got)} sản vật" : "") + ".");
+            if (fed > 0 || got > 0) TlLog("nuoi", $"{d.Name}" + (fed > 0 ? $" đổ {Js.Grp(fed)} khẩu phần vào máng" : "") + (fed > 0 && got > 0 ? "," : "") + (got > 0 ? $" nhặt {Js.Grp(got)} sản vật" : "") + ".");
             if (t.Trough < TlEatPerDay()) TlLog("nuoi", $"Kho hết {Crop(FOOD).Name}, máng ăn sắp cạn.");
         }
 
@@ -409,7 +409,7 @@ namespace LacKiem.Sim
             double v = TlStat(d, st); if (v >= d.Pot) return;
             if (++d.Exp < PracticeNeed(v)) return;
             d.Exp = 0; TlSetStat(d, st, v + 1);
-            TlLog("detu", $"{d.Name} lên tay nghề: {StatName(st)} {Js.Num(v + 1)}" + (v + 1 >= d.Pot ? " (đã chạm tiềm năng)." : "."));
+            TlLog("detu", $"{d.Name} lên tay nghề: {StatName(st)} {Js.Grp(v + 1)}" + (v + 1 >= d.Pot ? " (đã chạm tiềm năng)." : "."));
         }
         public static double TlStat(TlDisciple d, string st) => st == "root" ? d.Root : st == "wit" ? d.Wit : st == "body" ? d.Body : 0;
         static void TlSetStat(TlDisciple d, string st, double v) { v = Math.Min(100, v); if (st == "root") d.Root = v; else if (st == "wit") d.Wit = v; else if (st == "body") d.Body = v; }
@@ -424,8 +424,8 @@ namespace LacKiem.Sim
             // Làm việc hợp loài: kinh nghiệm nhân FIT_EXP; phần dư giữ sang cấp sau
             d.LvExp += TlFit(d) ? FIT_EXP : 1; if (d.LvExp < LvNeed(d.Lvl)) return;
             d.LvExp -= LvNeed(d.Lvl); d.Lvl++; if (d.Lvl >= LV_MAX) d.LvExp = 0;
-            TlLog("detu", $"{d.Name} lên cấp {Js.Num(d.Lvl)}" + (d.Lvl >= LV_MAX ? " (tối đa)." : "."));
-            Log($"Tiểu Thế Giới: linh thú {d.Name} lên cấp {Js.Num(d.Lvl)}.", "good");
+            TlLog("detu", $"{d.Name} lên cấp {Js.Grp(d.Lvl)}" + (d.Lvl >= LV_MAX ? " (tối đa)." : "."));
+            Log($"Tiểu Thế Giới: linh thú {d.Name} lên cấp {Js.Grp(d.Lvl)}.", "good");
             // Mốc 5, 10, 15, 20: kỹ năng vừa mở của việc đang làm
             foreach (var p in PERKS) if (p.Job == d.Job && p.Lvl == d.Lvl) { string m = $"{d.Name} học được {p.Name}: {p.Desc.ToLowerInvariant()}."; TlLog("detu", m); Log("Tiểu Thế Giới: " + m, "good"); }
         }
@@ -492,7 +492,7 @@ namespace LacKiem.Sim
         public static string TlWishText(TlDisciple d) => d.Wish switch
         {
             "dan" => $"muốn được thưởng một viên {Recipe(d.WishItem)?.Name}",
-            "tien" => $"xin {Js.Num(d.WishN)} nguyên khí tiêu vặt",
+            "tien" => $"xin {Js.Grp(d.WishN)} nguyên khí tiêu vặt",
             "nghi" => $"xin nghỉ phép {WISH_REST} ngày",
             "viec" => $"muốn được làm {Job(d.WishItem)?.Name.ToLowerInvariant()}",
             _ => "",
@@ -604,8 +604,8 @@ namespace LacKiem.Sim
                 if (TlAnyPerk("phu20") && TlNext() < PERK_PILL_P) b.Out++;
                 int q = (int)b.Qual; StoreAdd(PillKey(r.Id, q), b.Out);
                 double uy = UY_BREW + (q == 2 ? UY_THUONG : q >= 3 ? UY_CUC : 0); t.Uy += uy; t.CraftExp += EXP_PER_TIER * r.Tier;
-                TlLog("dan", $"Mẻ {r.Name} thành: {Js.Num(b.Out)} viên {QUALS[q].Name}, bản nguyên +{Js.Num(uy)}.");
-                Log($"Lò đan: mẻ {r.Name} đã thành, {Js.Num(b.Out)} viên {QUALS[q].Name}.", "good");
+                TlLog("dan", $"Mẻ {r.Name} thành: {Js.Grp(b.Out)} viên {QUALS[q].Name}, bản nguyên +{Js.Grp(uy)}.");
+                Log($"Lò đan: mẻ {r.Name} đã thành, {Js.Grp(b.Out)} viên {QUALS[q].Name}.", "good");
             }
             else
             {
@@ -613,7 +613,7 @@ namespace LacKiem.Sim
                 TlLog("dan", $"Mẻ {r.Name} thất bại, mất nguyên liệu.");
                 Log($"Lò đan: mẻ {r.Name} thất bại.", "bad");
             }
-            while (t.Craft < CRAFT_MAX && t.CraftExp >= EXP_NEED * t.Craft) { t.CraftExp -= EXP_NEED * t.Craft; t.Craft++; TlLog("dan", $"Nghề luyện đan lên cấp {Js.Num(t.Craft)}."); }
+            while (t.Craft < CRAFT_MAX && t.CraftExp >= EXP_NEED * t.Craft) { t.CraftExp -= EXP_NEED * t.Craft; t.Craft++; TlLog("dan", $"Nghề luyện đan lên cấp {Js.Grp(t.Craft)}."); }
         }
 
         /// <summary>Khai khoáng: mỗi MINE_DAYS ngày một chuyến; có lúc bị thương như hái thuốc; loại khoáng thấp hơn một bậc dễ ra gấp đôi</summary>
@@ -642,8 +642,8 @@ namespace LacKiem.Sim
             var it = NewItem(new Rng(Math.Floor(TlNext() * 1e9)), C.NextId++, C.Sect, f.Lvl, f.Q, f.Slot);
             double uy = FORGE_UY * (f.Q + 1); t.Uy += uy;
             string nm = Items.ItemName(it) + " (" + Items.Q_NAME[(int)it.Q] + ")";
-            if (Chars.BagFree(C) > 0) { C.Bag.Add(it); TlLog("khi", $"Chế thành {nm}, đã vào túi, bản nguyên +{Js.Num(uy)}."); }
-            else { t.Made.Add(it); TlLog("khi", $"Chế thành {nm}, túi đầy nên để ở Khí Phường, bản nguyên +{Js.Num(uy)}."); }
+            if (Chars.BagFree(C) > 0) { C.Bag.Add(it); TlLog("khi", $"Chế thành {nm}, đã vào túi, bản nguyên +{Js.Grp(uy)}."); }
+            else { t.Made.Add(it); TlLog("khi", $"Chế thành {nm}, túi đầy nên để ở Khí Phường, bản nguyên +{Js.Grp(uy)}."); }
             Log($"Khí Phường: chế thành {nm}. {FORGE_OK}", "good"); Rev++;
         }
 
@@ -728,7 +728,7 @@ namespace LacKiem.Sim
         /* ---------------- Lệnh Linh Điền ---------------- */
 
         /// <summary>Lý do chung không dùng được Tiểu Thế Giới; null là dùng được</summary>
-        public string TlWhy() => TL != null ? null : $"Tiểu Thế Giới mở từ cấp {Js.Num(OPEN_LVL)}.";
+        public string TlWhy() => TL != null ? null : $"Tiểu Thế Giới mở từ cấp {Js.Grp(OPEN_LVL)}.";
         /// <summary>Lý do cây, đan phương chưa mở: cần Lõi tới cấp minLvl (tên cảnh, tầng)</summary>
         static string TlLockWhy(string name, double minLvl) => $"{name} mở khi Lõi tới {CoreName(minLvl)}.";
 
@@ -739,7 +739,7 @@ namespace LacKiem.Sim
             var p = TlPlotOf(plot); var c = Crop(crop); if (p == null || c == null) return "Không có ô đất hay loại cây này.";
             if (p.State != "empty") return "Ô đất này đang có cây.";
             if (c.MinLvl > TL.Lvl) return TlLockWhy(c.Name, c.MinLvl);
-            if (TL.Store[SeedKey(c.Id)] < 1 && TL.Lt < c.Seed) return $"Hết hạt {c.Name}, mua cần {Js.Num(c.Seed)} nguyên khí.";
+            if (TL.Store[SeedKey(c.Id)] < 1 && TL.Lt < c.Seed) return $"Hết hạt {c.Name}, mua cần {Js.Grp(c.Seed)} nguyên khí.";
             TlSowAt(p, c, true); p.OrderCrop ??= c.Id; TlTouch(); return null;
         }
 
@@ -790,7 +790,7 @@ namespace LacKiem.Sim
             var w = TlWhy(); if (w != null) return w;
             var p = TlPlotOf(plot); if (p == null || p.State == "empty") return "Ô trống, gieo hạt rồi mới bón.";
             if (p.State == "sick") return "Cây đang sâu bệnh, chữa trước đã.";
-            if (p.Fert > 0) return $"Ô này còn phì {Js.Num(p.Fert)} ngày.";
+            if (p.Fert > 0) return $"Ô này còn phì {Js.Grp(p.Fert)} ngày.";
             if (!StoreTake(GoodKey(FERT), 1)) return "Kho hết Linh Phì: nuôi linh súc rồi nhặt ở Linh súc viên.";
             p.Fert = FERT_DAYS; TlTouch(); return null;
         }
@@ -809,7 +809,7 @@ namespace LacKiem.Sim
             var w = TlWhy(); if (w != null) return w;
             var c = Crop(crop); if (c == null || n < 1) return "Không có loại hạt này.";
             if (c.MinLvl > TL.Lvl) return TlLockWhy(c.Name, c.MinLvl);
-            if (TL.Lt < c.Seed * n) return $"Cần {Js.Num(c.Seed * n)} nguyên khí.";
+            if (TL.Lt < c.Seed * n) return $"Cần {Js.Grp(c.Seed * n)} nguyên khí.";
             TL.Lt -= c.Seed * n; StoreAdd(SeedKey(c.Id), n); TlTouch(); return null;
         }
 
@@ -903,7 +903,7 @@ namespace LacKiem.Sim
             var r = Recipe(recipe); if (r == null) return "Không có đan phương này.";
             if (TL.Recipes.Contains(r.Id)) return "Đã học đan phương này.";
             if (r.MinLvl > TL.Lvl) return TlLockWhy(r.Name, r.MinLvl);
-            if (TL.Lt < r.Buy) return $"Cần {Js.Num(r.Buy)} nguyên khí.";
+            if (TL.Lt < r.Buy) return $"Cần {Js.Grp(r.Buy)} nguyên khí.";
             TL.Lt -= r.Buy; TL.Recipes.Add(r.Id); TlLog("dan", $"Học đan phương {r.Name}."); TlTouch(); return null;
         }
 
@@ -913,7 +913,7 @@ namespace LacKiem.Sim
             var w = TlWhy(); if (w != null) return w;
             if (TL.Furnace >= FURNACES.Length) return "Lò đã cấp cao nhất.";
             var f = FURNACES[(int)TL.Furnace]; if (f.Locked) return $"Lò cấp {f.Lvl} chưa mở.";
-            if (TL.Lt < f.Price) return $"Cần {Js.Num(f.Price)} nguyên khí.";
+            if (TL.Lt < f.Price) return $"Cần {Js.Grp(f.Price)} nguyên khí.";
             TL.Lt -= f.Price; TL.Furnace = f.Lvl; TlLog("dan", $"Nâng lò lên cấp {f.Lvl}."); TlTouch(); return null;
         }
 
@@ -941,10 +941,10 @@ namespace LacKiem.Sim
         /// <summary>Tên một dòng vật phẩm mốc: "3.000 tinh thiết", "1 Nữ Oa Tinh Thạch", "1 trang bị Hiếm cấp từ 30"</summary>
         public static string TlMileName(TlMile m) => m.Kind switch
         {
-            "iron" => $"{Js.Num(m.N)} tinh thiết",
-            "lsk" => $"{Js.Num(m.N)} linh thạch khóa",
+            "iron" => $"{Js.Grp(m.N)} tinh thiết",
+            "lsk" => $"{Js.Grp(m.N)} linh thạch khóa",
             "mat" => $"{Js.Num(m.N)} {ItemLooks.Goods(m.Id)?.Name ?? m.Id}",
-            "gear" => $"{Js.Num(m.N)} trang bị {Items.Q_NAME[Math.Min(Items.Q_NAME.Length - 1, m.Q)]}" + (m.MinLvl > 0 ? $" cấp từ {Js.Num(m.MinLvl)}" : ""),
+            "gear" => $"{Js.Grp(m.N)} trang bị {Items.Q_NAME[Math.Min(Items.Q_NAME.Length - 1, m.Q)]}" + (m.MinLvl > 0 ? $" cấp từ {Js.Grp(m.MinLvl)}" : ""),
             _ => "",
         };
 
@@ -957,9 +957,9 @@ namespace LacKiem.Sim
             var w = TlWhy(); if (w != null) return w;
             if (gear != null) foreach (var id in gear) if (C.Bag.Find(x => x != null && x.Id == id) == null) return "Món chọn làm vật phẩm mốc không còn trong túi.";
             double n = TL.Lvl; if (n >= CORE_MAX) return "Lõi thế giới đã tới cấp cao nhất.";
-            if (TL.Uy < CoreBn(n)) return $"Cần {Js.Num(CoreBn(n))} bản nguyên (đang có {Js.Num(Math.Floor(TL.Uy))}).";
-            if (TL.Lt < CoreNk(n)) return $"Cần {Js.Num(CoreNk(n))} nguyên khí.";
-            foreach (var m in TlCoreMile()) if (TlMileHave(m) < m.N) return $"Lên {REALMS[RealmIdx(n + 1)].Name} cần {TlMileName(m)} (đang có {Js.Num(TlMileHave(m))}).";
+            if (TL.Uy < CoreBn(n)) return $"Cần {Js.Grp(CoreBn(n))} bản nguyên (đang có {Js.Grp(Math.Floor(TL.Uy))}).";
+            if (TL.Lt < CoreNk(n)) return $"Cần {Js.Grp(CoreNk(n))} nguyên khí.";
+            foreach (var m in TlCoreMile()) if (TlMileHave(m) < m.N) return $"Lên {REALMS[RealmIdx(n + 1)].Name} cần {TlMileName(m)} (đang có {Js.Grp(TlMileHave(m))}).";
             return null;
         }
 
@@ -1009,7 +1009,7 @@ namespace LacKiem.Sim
         {
             var why = TlRefineWhy(itemId); if (why != null) return why;
             var it = C.Bag.Find(x => x != null && x.Id == itemId); double bn = RefineValue(it);
-            C.Bag.Remove(it); TL.Uy += bn; TlLog("kho", $"Luyện hóa {Items.ItemName(it)}, bản nguyên +{Js.Num(bn)}.");
+            C.Bag.Remove(it); TL.Uy += bn; TlLog("kho", $"Luyện hóa {Items.ItemName(it)}, bản nguyên +{Js.Grp(bn)}.");
             if (it.Q >= 4) { TL.Rolls++; TlLog("the_luc", "Luyện hóa Thần binh: +1 lượt Khai ngộ."); }
             Rev++; TlTouch(); return null;
         }
@@ -1024,7 +1024,7 @@ namespace LacKiem.Sim
                 var it = C.Bag[i]; if (it == null || it.Q > maxQ) continue;
                 bn += RefineValue(it); C.Bag.RemoveAt(i); n++;
             }
-            if (n > 0) { TL.Uy += bn; TlLog("kho", $"Luyện hóa {n} trang bị, bản nguyên +{Js.Num(bn)}."); Rev++; TlTouch(); }
+            if (n > 0) { TL.Uy += bn; TlLog("kho", $"Luyện hóa {n} trang bị, bản nguyên +{Js.Grp(bn)}."); Rev++; TlTouch(); }
             return (n, bn);
         }
 
@@ -1037,7 +1037,7 @@ namespace LacKiem.Sim
             var w = TlWhy(); if (w != null) return w;
             double v = TlRefineStoreValue(key); if (v <= 0) return "Món này không luyện hóa được.";
             if (!(n >= 1) || TL.Store[key] < n) return "Kho không đủ số lượng.";
-            StoreTake(key, n); TL.Uy += v * n; TlLog("kho", $"Luyện hóa {Js.Num(n)} {ItemName(key)}, bản nguyên +{Js.Num(v * n)}."); TlTouch(); return null;
+            StoreTake(key, n); TL.Uy += v * n; TlLog("kho", $"Luyện hóa {Js.Grp(n)} {ItemName(key)}, bản nguyên +{Js.Grp(v * n)}."); TlTouch(); return null;
         }
 
         /// <summary>Hóa sinh một linh dân đang chờ ở Linh dân cư (làm ở đâu cũng được): trả phí nguyên khí, +bản nguyên, vào làm việc mặc định</summary>
@@ -1046,16 +1046,16 @@ namespace LacKiem.Sim
             var w = TlWhy(); if (w != null) return w;
             var d = TL.Candidates.Find(x => x.Id == candidate); if (d == null) return "Luồng linh khí này đã tan về thức hải.";
             var lv = Realm(TL.Lvl); if (TL.Disciples.Count >= lv.Disciples) return $"Tổ ở cảnh {lv.Name} chỉ đủ chỗ nằm cho {lv.Disciples} linh thú.";
-            double fee = RecruitFee(d.Root, d.Wit, d.Body); if (TL.Lt < fee) return $"Cần {Js.Num(fee)} nguyên khí.";
+            double fee = RecruitFee(d.Root, d.Wit, d.Body); if (TL.Lt < fee) return $"Cần {Js.Grp(fee)} nguyên khí.";
             TL.Lt -= fee; TL.Candidates.Remove(d); TL.Disciples.Add(d); TL.Uy += UY_RECRUIT;
-            TlLog("detu", $"Hóa sinh {d.Name}, bản nguyên +{Js.Num(UY_RECRUIT)}."); TlTouch(); return null;
+            TlLog("detu", $"Hóa sinh {d.Name}, bản nguyên +{Js.Grp(UY_RECRUIT)}."); TlTouch(); return null;
         }
 
         /// <summary>Lý do chưa hóa sinh lượt mới được (null là được): ra ba linh dân chờ mới, tốn RerollFee nguyên khí</summary>
         public string TlRerollWhy()
         {
             var w = TlWhy(); if (w != null) return w;
-            double fee = RerollFee(TL.Lvl); return TL.Lt < fee ? $"Cần {Js.Num(fee)} nguyên khí." : null;
+            double fee = RerollFee(TL.Lvl); return TL.Lt < fee ? $"Cần {Js.Grp(fee)} nguyên khí." : null;
         }
 
         /// <summary>Hóa sinh lượt mới: bỏ những người đang chờ, ra CANDIDATES người khác; ngày tự ra lượt mới giữ nguyên</summary>
@@ -1063,7 +1063,7 @@ namespace LacKiem.Sim
         {
             var w = TlRerollWhy(); if (w != null) return w;
             double fee = RerollFee(TL.Lvl); TL.Lt -= fee; TlNewCandidates();
-            TlLog("detu", $"Hóa sinh lượt mới, tốn {Js.Num(fee)} nguyên khí."); TlTouch(); return null;
+            TlLog("detu", $"Hóa sinh lượt mới, tốn {Js.Grp(fee)} nguyên khí."); TlTouch(); return null;
         }
 
         /// <summary>Cho linh dân rời đi (không mất gì; ô đất giữ nguyên)</summary>
@@ -1089,7 +1089,7 @@ namespace LacKiem.Sim
             var w = TlWhy(); if (w != null) return w;
             var d = TlDisc(id); if (d == null) return "Không có linh thú này."; if (d.Wish == null) return $"{d.Name} không có tâm nguyện nào.";
             if (d.Wish == "dan") { for (int q = 0; q < QUALS.Length; q++) if (TL.Store[PillKey(d.WishItem, q)] >= 1) return null; return $"Kho không có {Recipe(d.WishItem).Name}."; }
-            if (d.Wish == "tien" && TL.Lt < d.WishN) return $"Cần {Js.Num(d.WishN)} nguyên khí.";
+            if (d.Wish == "tien" && TL.Lt < d.WishN) return $"Cần {Js.Grp(d.WishN)} nguyên khí.";
             return null;
         }
 
@@ -1103,7 +1103,7 @@ namespace LacKiem.Sim
             else if (d.Wish == "nghi") d.Rest = WISH_REST;
             else if (d.Wish == "viec") d.NextJob = d.WishItem == d.Job ? null : d.WishItem;
             d.Loyal = Math.Min(LOYAL_MAX, d.Loyal + WISH_LOYAL); d.Wish = null; d.WishItem = null; d.WishLast = TL.Day;
-            TlLog("detu", $"Toại nguyện {d.Name} ({text}), chăm chỉ +{Js.Num(WISH_LOYAL)}."); TlTouch(); return null;
+            TlLog("detu", $"Toại nguyện {d.Name} ({text}), chăm chỉ +{Js.Grp(WISH_LOYAL)}."); TlTouch(); return null;
         }
 
         /// <summary>Từ chối tâm nguyện: chăm chỉ −WISH_DECLINE</summary>
@@ -1112,7 +1112,7 @@ namespace LacKiem.Sim
             var w = TlWhy(); if (w != null) return w;
             var d = TlDisc(id); if (d == null || d.Wish == null) return "Không có tâm nguyện nào.";
             d.Loyal = Math.Max(0, d.Loyal - WISH_DECLINE); d.Wish = null; d.WishItem = null; d.WishLast = TL.Day;
-            TlLog("detu", $"Từ chối tâm nguyện của {d.Name}, chăm chỉ −{Js.Num(WISH_DECLINE)}."); TlTouch(); return null;
+            TlLog("detu", $"Từ chối tâm nguyện của {d.Name}, chăm chỉ −{Js.Grp(WISH_DECLINE)}."); TlTouch(); return null;
         }
 
         /// <summary>Lý do chưa cho linh dân này ăn món key trong kho được; null là được</summary>
@@ -1131,7 +1131,7 @@ namespace LacKiem.Sim
         {
             var why = TlFeedWhy(id, key); if (why != null) return why;
             var d = TlDisc(id); bool lazy = d.Loyal <= 0; TlEat(d, key);
-            TlLog("detu", $"Cho {d.Name} ăn {ItemName(key)}, chăm chỉ +{Js.Num(FeedVal(key))}" + (lazy ? ", hết lười rồi." : ".")); TlTouch(); return null;
+            TlLog("detu", $"Cho {d.Name} ăn {ItemName(key)}, chăm chỉ +{Js.Grp(FeedVal(key))}" + (lazy ? ", hết lười rồi." : ".")); TlTouch(); return null;
         }
 
         /// <summary>Lý do chưa thưởng đan cho linh dân này được; null là được</summary>
@@ -1141,7 +1141,7 @@ namespace LacKiem.Sim
             var d = TlDisc(id); if (d == null) return "Không có linh thú này.";
             var (rid, q) = Split(key); var r = Recipe(rid); if (r == null || q < 0) return "Chỉ thưởng được đan.";
             if (TL.Store[key] < 1) return "Kho không còn đan này.";
-            if (d.GiftDay >= 0 && TL.Day - d.GiftDay < GIFT_DAYS) return $"{d.Name} vừa được thưởng, {Js.Num(GIFT_DAYS - (TL.Day - d.GiftDay))} ngày nữa mới thưởng tiếp.";
+            if (d.GiftDay >= 0 && TL.Day - d.GiftDay < GIFT_DAYS) return $"{d.Name} vừa được thưởng, {Js.Grp(GIFT_DAYS - (TL.Day - d.GiftDay))} ngày nữa mới thưởng tiếp.";
             return null;
         }
 
@@ -1152,7 +1152,7 @@ namespace LacKiem.Sim
             var d = TlDisc(id); var (rid, q) = Split(key); var r = Recipe(rid);
             StoreTake(key, 1); d.Loyal = Math.Min(LOYAL_MAX, d.Loyal + r.Gift); d.GiftDay = TL.Day;
             string more = TlGiftMore(d, rid, q, true);
-            TlLog("detu", $"Thưởng {d.Name} một viên {r.Name}, chăm chỉ +{Js.Num(r.Gift)}{more}."); TlTouch(); return null;
+            TlLog("detu", $"Thưởng {d.Name} một viên {r.Name}, chăm chỉ +{Js.Grp(r.Gift)}{more}."); TlTouch(); return null;
         }
 
         /// <summary>
@@ -1165,12 +1165,12 @@ namespace LacKiem.Sim
             {
                 var st = JobStat(d.Job) ?? "body"; double v = TlStat(d, st), add = Math.Max(0, Math.Min(GIFT_STAT * (q >= 2 ? 2 : 1), d.Pot - v));
                 if (apply && add > 0) TlSetStat(d, st, v + add);
-                return add > 0 ? $", {StatName(st)} +{Js.Num(add)}" : $", {StatName(st)} đã chạm tiềm năng";
+                return add > 0 ? $", {StatName(st)} +{Js.Grp(add)}" : $", {StatName(st)} đã chạm tiềm năng";
             }
             if (recipe == "truc_co_dan")
             {
                 double add = Math.Max(0, Math.Min(GIFT_POT, 100 - d.Pot)); if (apply) d.Pot += add;
-                return add > 0 ? $", tiềm năng +{Js.Num(add)}" : ", tiềm năng đã tối đa";
+                return add > 0 ? $", tiềm năng +{Js.Grp(add)}" : ", tiềm năng đã tối đa";
             }
             return "";
         }
@@ -1183,7 +1183,7 @@ namespace LacKiem.Sim
             var w = TlWhy(); if (w != null) return w;
             var b = Beast(kind); if (b == null) return "Không có loại linh súc này.";
             var lv = Realm(TL.Lvl); if (TL.Beasts.Count >= lv.Beasts) return $"Cảnh {lv.Name} chỉ nuôi được {lv.Beasts} con.";
-            if (TL.Lt < b.Price) return $"Cần {Js.Num(b.Price)} nguyên khí.";
+            if (TL.Lt < b.Price) return $"Cần {Js.Grp(b.Price)} nguyên khí.";
             return null;
         }
 
@@ -1221,7 +1221,7 @@ namespace LacKiem.Sim
             var w = TlWhy(); if (w != null) return w;
             var b = TL.Beasts.Find(x => x.Id == id); if (b == null) return "Không có con này.";
             double price = TlBeastPrice(b); TL.Beasts.Remove(b); TL.Lt += price;
-            TlLog("nuoi", price > 0 ? $"Bán một con {Beast(b.Kind).Name}, được {Js.Num(price)} nguyên khí." : $"Thả một con {Beast(b.Kind).Name} non đi."); TlTouch(); return null;
+            TlLog("nuoi", price > 0 ? $"Bán một con {Beast(b.Kind).Name}, được {Js.Grp(price)} nguyên khí." : $"Thả một con {Beast(b.Kind).Name} non đi."); TlTouch(); return null;
         }
 
         /* ---------------- Ủy thác ---------------- */
@@ -1231,7 +1231,7 @@ namespace LacKiem.Sim
         {
             var w = TlWhy(); if (w != null) return w;
             var o = TL.Orders.Find(x => x.Id == id); if (o == null) return "Đơn này không còn.";
-            foreach (var l in o.Lines) if (TlLineHave(l) < l.N) return $"Thiếu {OrderItemName(l.Kind, l.Item, (int)l.Min)}: có {Js.Num(TlLineHave(l))}/{Js.Num(l.N)}.";
+            foreach (var l in o.Lines) if (TlLineHave(l) < l.N) return $"Thiếu {OrderItemName(l.Kind, l.Item, (int)l.Min)}: có {Js.Grp(TlLineHave(l))}/{Js.Grp(l.N)}.";
             return null;
         }
 
@@ -1247,7 +1247,7 @@ namespace LacKiem.Sim
             }
             TL.Orders.Remove(o); TL.Lt += o.Lt; TL.Uy += o.Uy;
             TL.OrderNext = Math.Max(TL.OrderNext, TL.Day + ORDER_GAP);
-            TlLog("the_luc", $"Giao xong đơn của {o.From}: {Js.Num(o.Lt)} nguyên khí, bản nguyên +{Js.Num(o.Uy)}."); TlTouch(); return null;
+            TlLog("the_luc", $"Giao xong đơn của {o.From}: {Js.Grp(o.Lt)} nguyên khí, bản nguyên +{Js.Grp(o.Uy)}."); TlTouch(); return null;
         }
 
         /// <summary>Từ chối một đơn: bỏ đơn, đơn mới vẫn chờ đủ ORDER_GAP ngày</summary>
@@ -1267,11 +1267,11 @@ namespace LacKiem.Sim
             var w = TlWhy(); if (w != null) return w;
             var m = TL.Merchant; if (m == null) return "Khách hư không không có ở đây.";
             if (i < 0 || i >= m.Offers.Count) return "Không có món này.";
-            var o = m.Offers[i]; if (!(n >= 1) || o.N < n) return o.N <= 0 ? "Món này đã hết." : $"Chỉ còn {Js.Num(o.N)}.";
-            if (o.Kind == "buy") { double have = TlLineHave(TlOfferLine(o)); return have >= n ? null : $"Kho chỉ có {Js.Num(have)} món đủ tiêu chuẩn."; }
+            var o = m.Offers[i]; if (!(n >= 1) || o.N < n) return o.N <= 0 ? "Món này đã hết." : $"Chỉ còn {Js.Grp(o.N)}.";
+            if (o.Kind == "buy") { double have = TlLineHave(TlOfferLine(o)); return have >= n ? null : $"Kho chỉ có {Js.Grp(have)} món đủ tiêu chuẩn."; }
             if (o.Kind == "recipe" && TL.Recipes.Contains(o.Item)) return "Đã học đan phương này.";
             if (o.Kind == "beast") { var lv = Realm(TL.Lvl); if (TL.Beasts.Count + n > lv.Beasts) return $"Cảnh {lv.Name} chỉ nuôi được {lv.Beasts} con."; }
-            if (TL.Lt < o.Price * n) return $"Cần {Js.Num(o.Price * n)} nguyên khí.";
+            if (TL.Lt < o.Price * n) return $"Cần {Js.Grp(o.Price * n)} nguyên khí.";
             return null;
         }
 
@@ -1284,7 +1284,7 @@ namespace LacKiem.Sim
             {
                 var l = TlOfferLine(o); double left = n; int top = l.Kind == "herb" ? GRADES.Length : QUALS.Length;
                 for (int q = (int)l.Min; q < top && left > 0; q++) { var k = OrderKey(l.Kind, l.Item, q); double take = Math.Min(left, TL.Store[k]); if (take > 0) { StoreTake(k, take); left -= take; } }
-                TL.Lt += o.Price * n; TlLog("kho", $"Bán cho khách hư không {Js.Num(n)} {OrderItemName(l.Kind, l.Item, (int)l.Min)}, được {Js.Num(o.Price * n)} nguyên khí.");
+                TL.Lt += o.Price * n; TlLog("kho", $"Bán cho khách hư không {Js.Grp(n)} {OrderItemName(l.Kind, l.Item, (int)l.Min)}, được {Js.Grp(o.Price * n)} nguyên khí.");
             }
             else
             {
@@ -1292,7 +1292,7 @@ namespace LacKiem.Sim
                 if (o.Kind == "seed") StoreAdd(SeedKey(o.Item), n);
                 else if (o.Kind == "beast") for (int k = 0; k < n; k++) TL.Beasts.Add(new TlBeast { Id = TL.NextId++, Kind = o.Item });
                 else if (o.Kind == "recipe") TL.Recipes.Add(o.Item);
-                TlLog("kho", $"Mua của khách hư không {Js.Num(n)} {TlOfferName(o)}, hết {Js.Num(o.Price * n)} nguyên khí.");
+                TlLog("kho", $"Mua của khách hư không {Js.Grp(n)} {TlOfferName(o)}, hết {Js.Grp(o.Price * n)} nguyên khí.");
             }
             TlTouch(); return null;
         }
@@ -1305,7 +1305,7 @@ namespace LacKiem.Sim
             var w = TlWhy(); if (w != null) return w;
             double price = SellPrice(key); if (price <= 0) return "Món này không bán được.";
             if (!(n >= 1) || TL.Store[key] < n) return "Kho không đủ số lượng.";
-            StoreTake(key, n); TL.Lt += price * n; TlLog("kho", $"Bán {Js.Num(n)} {ItemName(key)}, được {Js.Num(price * n)} nguyên khí."); TlTouch(); return null;
+            StoreTake(key, n); TL.Lt += price * n; TlLog("kho", $"Bán {Js.Grp(n)} {ItemName(key)}, được {Js.Grp(price * n)} nguyên khí."); TlTouch(); return null;
         }
 
         /* ---------------- Khai ngộ, thần thông ---------------- */
@@ -1322,14 +1322,14 @@ namespace LacKiem.Sim
             return ROLL_PRICE * Math.Pow(2, TL.RollDay == day ? TL.RollBuy : 0);
         }
 
-        public string TlBuyRollWhy() { var w = TlWhy(); if (w != null) return w; double p = TlRollPrice(); return TL.Uy < p ? $"Cần {Js.Num(p)} bản nguyên." : null; }
+        public string TlBuyRollWhy() { var w = TlWhy(); if (w != null) return w; double p = TlRollPrice(); return TL.Uy < p ? $"Cần {Js.Grp(p)} bản nguyên." : null; }
 
         /// <summary>Mua một lượt Khai ngộ bằng bản nguyên (giá gấp đôi mỗi lượt trong cùng ngày thật)</summary>
         public string TlBuyRoll()
         {
             var w = TlBuyRollWhy(); if (w != null) return w;
             double day = Economy.DayOf(C.Epoch), p = TlRollPrice(); if (TL.RollDay != day) { TL.RollDay = day; TL.RollBuy = 0; }
-            TL.Uy -= p; TL.RollBuy++; TL.Rolls++; TlLog("the_luc", $"Mua 1 lượt Khai ngộ, tốn {Js.Num(p)} bản nguyên."); TlTouch(); return null;
+            TL.Uy -= p; TL.RollBuy++; TL.Rolls++; TlLog("the_luc", $"Mua 1 lượt Khai ngộ, tốn {Js.Grp(p)} bản nguyên."); TlTouch(); return null;
         }
 
         public string TlKhaiNgoWhy() { var w = TlWhy(); if (w != null) return w; return TL.Rolls < 1 ? "Hết lượt Khai ngộ. Lên cảnh mới, mua bằng bản nguyên hay luyện hóa Thần binh để có thêm." : null; }
@@ -1366,7 +1366,7 @@ namespace LacKiem.Sim
         {
             var w = TlThanUpWhy(id); if (w != null) return w;
             double lv = TL.Than[id]; int cost = ThanCost(lv); TL.Manh[id] = TL.Manh[id] - cost; if (TL.Manh[id] <= 0) TL.Manh.Delete(id);
-            TL.Than[id] = lv + 1; TlLog("the_luc", $"{Than(id).Name} lên cấp {Js.Num(lv + 1)}."); Refresh(); TlTouch(); return null;
+            TL.Than[id] = lv + 1; TlLog("the_luc", $"{Than(id).Name} lên cấp {Js.Grp(lv + 1)}."); Refresh(); TlTouch(); return null;
         }
 
         /// <summary>Vận hay thôi vận một thần thông đã học (tối đa THAN_SLOTS cùng lúc)</summary>
@@ -1413,8 +1413,8 @@ namespace LacKiem.Sim
             double lv = C.Lvl; var od = Ore(f.Ore);
             if (TL.Store[OreKey(od.Id)] < ForgeOreN(tier, slot)) return $"Thiếu {ForgeOreN(tier, slot)} {od.Name}.";
             int hide = ForgeHideN(tier, slot); if (hide > 0 && TlHideAll() < hide) return $"Thiếu {hide} da lông (Linh Vũ, Lộc Bì).";
-            if (C.Iron < ForgeIron(tier, lv)) return $"Thiếu {Js.Num(ForgeIron(tier, lv))} tinh thiết.";
-            if (TL.Lt < ForgeLt(tier, lv)) return $"Cần {Js.Num(ForgeLt(tier, lv))} nguyên khí.";
+            if (C.Iron < ForgeIron(tier, lv)) return $"Thiếu {Js.Grp(ForgeIron(tier, lv))} tinh thiết.";
+            if (TL.Lt < ForgeLt(tier, lv)) return $"Cần {Js.Grp(ForgeLt(tier, lv))} nguyên khí.";
             if (gifts != null)
             {
                 if (gifts.Count > FORGE_GIFTS) return $"Cống hiến tối đa {FORGE_GIFTS} món.";
@@ -1441,7 +1441,7 @@ namespace LacKiem.Sim
             bool ok = TlNext() * 100 < rate; double roll = TlNext(); int qual = 0;
             for (int i = 0; i < q.Length; i++) { roll -= q[i]; if (roll < 0) { qual = i; break; } qual = i; }
             TL.Forge = new TlForge { Slot = slot, Tier = tier, Lvl = lv, Q = qual, Days = f.Days, Ok = ok };
-            TlLog("khi", $"Chế {ForgeSlotName(slot)} cấp {Js.Num(lv)} ở {f.Name}" + (gifts != null && gifts.Count > 0 ? $", cống hiến {gifts.Count} món ({Js.Num(pts)} điểm)" : "") + $": {f.Days} ngày.");
+            TlLog("khi", $"Chế {ForgeSlotName(slot)} cấp {Js.Grp(lv)} ở {f.Name}" + (gifts != null && gifts.Count > 0 ? $", cống hiến {gifts.Count} món ({Js.Grp(pts)} điểm)" : "") + $": {f.Days} ngày.");
             TlTouch(); Rev++; return null;
         }
 
@@ -1491,7 +1491,7 @@ namespace LacKiem.Sim
             if (rd.Use == "mp")
             {
                 if (Dead) return "Đang trọng thương.";
-                if (MpCd > 0) return $"Thuốc nội lực đang hồi, chờ {Js.Num(Math.Ceiling(MpCd))} giây.";
+                if (MpCd > 0) return $"Thuốc nội lực đang hồi, chờ {Js.Grp(Math.Ceiling(MpCd))} giây.";
                 if (Player.Mp >= Player.St.MpMax) return "Nội lực đang đầy.";
                 return null;
             }
@@ -1503,7 +1503,7 @@ namespace LacKiem.Sim
                 if (C.Lvl >= World.LEVEL_MAX) return "Đã tới cấp cao nhất.";
                 if (TL.TuViDay == Economy.DayOf(C.Epoch) && TL.TuViN >= TUVI_DAY) return $"Hôm nay đã dùng đủ {TUVI_DAY} viên Tu Vi Đan.";
             }
-            if (rd.Use == "pts" && TL.Ngo >= NGO_MAX) return $"Ngộ Đạo Đan đã cho đủ {Js.Num(NGO_MAX)} điểm tiềm năng.";
+            if (rd.Use == "pts" && TL.Ngo >= NGO_MAX) return $"Ngộ Đạo Đan đã cho đủ {Js.Grp(NGO_MAX)} điểm tiềm năng.";
             return null;
         }
 
@@ -1528,12 +1528,12 @@ namespace LacKiem.Sim
                     {
                         double day = Economy.DayOf(C.Epoch); if (TL.TuViDay != day) { TL.TuViDay = day; TL.TuViN = 0; }
                         TL.TuViN++; double xp = Js.Round(World.XpNeed(C.Lvl, C.Rebirth) * XP_PCT[q]);
-                        Log($"Dùng {name}: kinh nghiệm +{Js.Num(xp)} (hôm nay {Js.Num(TL.TuViN)}/{TUVI_DAY} viên).", "good"); GainXp(xp); break;
+                        Log($"Dùng {name}: kinh nghiệm +{Js.Grp(xp)} (hôm nay {Js.Grp(TL.TuViN)}/{TUVI_DAY} viên).", "good"); GainXp(xp); break;
                     }
                 case "pts":
                     {
                         double give = Math.Min(rd.Pts, NGO_MAX - TL.Ngo); TL.Ngo += give; C.AttrPts += give;
-                        Log($"Dùng {name}: điểm tiềm năng +{Js.Num(give)}, Ngộ Đạo Đan đã cho {Js.Num(TL.Ngo)}/{Js.Num(NGO_MAX)} điểm.", "good"); break;
+                        Log($"Dùng {name}: điểm tiềm năng +{Js.Grp(give)}, Ngộ Đạo Đan đã cho {Js.Grp(TL.Ngo)}/{Js.Grp(NGO_MAX)} điểm.", "good"); break;
                     }
             }
             TlTouch(); Rev++; return true;
@@ -1553,7 +1553,7 @@ namespace LacKiem.Sim
             var (rid, q) = Split(key); if (Recipe(rid) == null || q < 0 || Array.IndexOf(BAG_RECIPES, rid) < 0) return "Đan này chưa dùng được trên người, để trong kho.";
             if (!(n >= 1) || TL.Store[key] < n) return "Kho không đủ số lượng.";
             StoreTake(key, n); var id = BagId(rid, q); C.Mats[id] = C.Mats[id] + n;
-            TlLog("kho", $"Lấy {Js.Num(n)} {ItemName(key)} ra túi."); TlTouch(); return null;
+            TlLog("kho", $"Lấy {Js.Grp(n)} {ItemName(key)} ra túi."); TlTouch(); return null;
         }
     }
 }

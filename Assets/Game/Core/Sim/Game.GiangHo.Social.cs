@@ -74,7 +74,7 @@ namespace LacKiem.Sim
         {
             var g = GhById(id); if (g == null) return "Không có ai như vậy trong giang hồ.";
             if (IsPal(g)) return $"{g.Def.Name} đã là hảo hữu.";
-            if (PalCount() >= GiangHo.PAL_MAX) return $"Danh sách hảo hữu đã đủ {Js.Num(GiangHo.PAL_MAX)} người.";
+            if (PalCount() >= GiangHo.PAL_MAX) return $"Danh sách hảo hữu đã đủ {Js.Grp(GiangHo.PAL_MAX)} người.";
             if (!g.On) return $"{g.Def.Name} không online.";
             if (PalAsking(id)) return $"Đang chờ {g.Def.Name} trả lời.";
             if (palNo.TryGetValue(id, out double t) && ghClock < t) return $"{g.Def.Name} vừa từ chối, để lát nữa hẵng mời lại.";

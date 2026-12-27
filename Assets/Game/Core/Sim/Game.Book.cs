@@ -28,7 +28,7 @@ namespace LacKiem.Sim
         {
             var d = b == null ? null : Jx2Books.Book(b.N);
             if (d == null) return "Không có cuốn này.";
-            if (C.Lvl < d.Lvl) return "Cần cấp " + Js.Num(d.Lvl) + " mới mang được " + d.Name + ".";
+            if (C.Lvl < d.Lvl) return "Cần cấp " + Js.Grp(d.Lvl) + " mới mang được " + d.Name + ".";
             if (d.Branch != null && d.Branch != C.Branch) return d.Name + " là mật tịch của hệ phái khác.";
             return null;
         }
@@ -215,7 +215,7 @@ namespace LacKiem.Sim
             if (b.Lvl >= Jx2Books.MAX_LV) return d.Name + " đã luyện tới cấp tối đa.";
             if (C.TuVi < 1) return "Chưa có tu vi. Tu vi tự tích khi đang mở game, hoặc dùng Tu Chân Yếu Quyết.";
             double need = Jx2Books.Need(d, b.Lvl, C.LuyenKy);
-            if (b.Pts == 0 && Jx2Books.Big(b.Lvl + 1) && C.TuVi < need) return "Cấp " + Js.Num(b.Lvl + 1) + " là cấp lớn, cần đủ " + Js.Num(need) + " tu vi một lần.";
+            if (b.Pts == 0 && Jx2Books.Big(b.Lvl + 1) && C.TuVi < need) return "Cấp " + Js.Grp(b.Lvl + 1) + " là cấp lớn, cần đủ " + Js.Grp(need) + " tu vi một lần.";
             return null;
         }
 
@@ -256,7 +256,7 @@ namespace LacKiem.Sim
                 if (b.Pts >= need)
                 {
                     b.Pts = 0; var (page, thanh) = Jx2Books.LevelUp(b, bookRng, c.LuyenKy); Refresh();
-                    Log(d.Name + " lên cấp " + Js.Num(b.Lvl) + (page ? ", thêm một trang phụ lục" : "") + (thanh ? ", lĩnh hội lên " + Js.Num(b.Thanh) + " thành" : "") + ".", page || thanh ? "good" : "info");
+                    Log(d.Name + " lên cấp " + Js.Grp(b.Lvl) + (page ? ", thêm một trang phụ lục" : "") + (thanh ? ", lĩnh hội lên " + Js.Grp(b.Thanh) + " thành" : "") + ".", page || thanh ? "good" : "info");
                     if (b.Lvl >= Jx2Books.MAX_LV) StopMeditate(d.Name + " đã luyện tới cấp tối đa.");
                 }
                 Rev++;
@@ -330,7 +330,7 @@ namespace LacKiem.Sim
 
         static bool BookUsable(string id) => Jx2Books.Usable(id);
 
-        string BookUseWhy(string id) => id == Jx2Books.K_TU_CHAN && C.TuVi >= TuViMax ? "Tu vi đã đầy (" + Js.Num(TuViMax) + ")." : null;
+        string BookUseWhy(string id) => id == Jx2Books.K_TU_CHAN && C.TuVi >= TuViMax ? "Tu vi đã đầy (" + Js.Grp(TuViMax) + ")." : null;
 
         /// <summary>Dùng một món Mật Tịch (gọi từ UseGoods sau khi đã trừ món): Tu Chân cộng tu vi tới trần, nhân sâm cộng giờ tọa thiền có hệ số</summary>
         void BookUse(string id)
@@ -339,13 +339,13 @@ namespace LacKiem.Sim
             if (id == Jx2Books.K_TU_CHAN)
             {
                 double before = c.TuVi; c.TuVi = Math.Min(TuViMax, c.TuVi + Jx2Books.TU_CHAN);
-                Log("Đã dùng Tu Chân Yếu Quyết: tu vi +" + Js.Num(c.TuVi - before) + ".", "good");
+                Log("Đã dùng Tu Chân Yếu Quyết: tu vi +" + Js.Grp(c.TuVi - before) + ".", "good");
             }
             else
             {
                 bool dai = id == Jx2Books.K_SAM_DAI;
                 if (dai) c.SamDai += Jx2Books.SAM_SEC; else c.SamTieu += Jx2Books.SAM_SEC;
-                Log("Đã dùng " + ItemLooks.Goods(id).Name + ": " + Js.Num(Jx2Books.SAM_SEC / 3600) + " giờ tọa thiền nhanh gấp " + (dai ? "4" : "2") + ".", "good");
+                Log("Đã dùng " + ItemLooks.Goods(id).Name + ": " + Js.Grp(Jx2Books.SAM_SEC / 3600) + " giờ tọa thiền nhanh gấp " + (dai ? "4" : "2") + ".", "good");
             }
         }
 
@@ -431,7 +431,7 @@ namespace LacKiem.Sim
         {
             var j = Jx2Books.Jue(id); if (j == null || !(n > 0)) return;
             string k = Jx2Books.JueKey(id); C.Mats[k] = C.Mats[k] + n;
-            if (log) Log("Nhận được " + (n > 1 ? Js.Num(n) + " " : "") + j.Name + ".", "good");
+            if (log) Log("Nhận được " + (n > 1 ? Js.Grp(n) + " " : "") + j.Name + ".", "good");
             Rev++;
         }
 
@@ -462,7 +462,7 @@ namespace LacKiem.Sim
                     m.Delete(k0); n += (int)cnt;
                 }
             }
-            if (n > 0) Log("Đồ Mật Tịch kiểu cũ đã đổi sang Mật Tịch JX2: " + Js.Num(n) + " món.", "good");
+            if (n > 0) Log("Đồ Mật Tịch kiểu cũ đã đổi sang Mật Tịch JX2: " + Js.Grp(n) + " món.", "good");
             return n;
         }
     }

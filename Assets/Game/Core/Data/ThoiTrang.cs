@@ -242,9 +242,9 @@ namespace LacKiem.Data
         public static string UseLine(string id)
         {
             if (id == BOX) return "Mở: xem, mua, lưu ngoại trang bằng Điểm Tiếu Y; món vĩnh viễn lưu trong tủ lấy ra không giới hạn lần (mỗi lần hạn 30 ngày).";
-            if (VePts(id) > 0) return "Dùng: cộng " + Js.Num(VePts(id)) + " Điểm Tiếu Y để mua ngoại trang ở Tủ áo.";
+            if (VePts(id) > 0) return "Dùng: cộng " + Js.Grp(VePts(id)) + " Điểm Tiếu Y để mua ngoại trang ở Tủ áo.";
             if (VipIdx(id) != null) return "Dùng: lưu ba món nón, áo, quần của bộ vào Tủ áo, vĩnh viễn.";
-            if (id == KHIEM_VU) return "Dùng: nhận bộ ngoại trang Khiêm Vũ theo dáng người, hạn " + Js.Num(KHIEM_VU_DAYS) + " ngày.";
+            if (id == KHIEM_VU) return "Dùng: nhận bộ ngoại trang Khiêm Vũ theo dáng người, hạn " + Js.Grp(KHIEM_VU_DAYS) + " ngày.";
             if (id == HL_CH) return "Dùng: nhận lễ phục chủ hôn theo dáng người, vĩnh viễn.";
             if (id == HL_Y || id == HL_TS) return "Dùng (đã vào phái, trừ Côn Lôn, Minh Giáo, Thúy Yên): nhận " + (id == HL_Y ? "lễ phục" : "mão") + " tân hôn của môn phái theo dáng người, vĩnh viễn.";
             if (id == CO_LINH_NGOC) return "Đổi uẩn linh cấp 2 (10 viên), cấp 3 (50 viên) cùng Khắc bản ở thẻ Uẩn Linh của Tủ áo.";
@@ -408,7 +408,7 @@ namespace LacKiem.Data
             if (it?.Exp == null) return "vĩnh viễn";
             double ms = it.Exp.Value - now; if (ms <= 0) return "đã hết hạn";
             double d = Math.Floor(ms / 86400e3);
-            return d >= 1 ? "còn " + Js.Num(d) + " ngày" : "còn " + Js.Num(Math.Max(1, Math.Ceiling(ms / 3600e3))) + " giờ";
+            return d >= 1 ? "còn " + Js.Grp(d) + " ngày" : "còn " + Js.Grp(Math.Max(1, Math.Ceiling(ms / 3600e3))) + " giờ";
         }
 
         /// <summary>

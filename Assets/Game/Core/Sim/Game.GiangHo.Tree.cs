@@ -140,7 +140,7 @@ namespace LacKiem.Sim
             if (m[GiangHo.K_LOOT_DAY] != day) { m[GiangHo.K_LOOT_DAY] = day; m[GiangHo.K_LOOT] = 0; }
             if (m[GiangHo.K_LOOT] >= GiangHo.LOOT_DAY)
             {
-                if (lootWarned.Add(d.Id)) Log($"Hôm nay đã hôi đủ {Js.Num(GiangHo.LOOT_DAY)} trái của người khác, để phần người ta.", "info");
+                if (lootWarned.Add(d.Id)) Log($"Hôm nay đã hôi đủ {Js.Grp(GiangHo.LOOT_DAY)} trái của người khác, để phần người ta.", "info");
                 return false;
             }
             m[GiangHo.K_LOOT] = m[GiangHo.K_LOOT] + 1;

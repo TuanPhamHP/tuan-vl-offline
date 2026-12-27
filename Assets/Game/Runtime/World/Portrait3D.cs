@@ -56,12 +56,6 @@ namespace LacKiem.Runtime
         /// lùi ra cho thấy cả con thú. Chỉ là hình, không đổi ô thú cưỡi
         /// </summary>
         public static string TryMount;
-        /// <summary>
-        /// Nền máy quay: trong suốt cho bảng Nhân vật (quầng, vòng sáng của khung UI nằm sau ảnh), đặc khi đang thử ở Tủ áo hay đang đeo trang
-        /// sức đeo hông: hiệu ứng trang sức vẽ cộng sáng không ghi kênh alpha, trên nền trong suốt thì phần ngoài thân người mất hẳn khi UI ghép
-        /// ảnh (cánh Oanh Trần Vũ chỉ còn vệt mờ trên lưng)
-        /// </summary>
-        Color bgClear, bgSolid;
 
         // Binh khí bay giản lược
         Transform wpn; MeshFilter wpnMf; MeshRenderer wpnR; Material wpnMat; Mesh wpnMesh; string wpnKey;
@@ -89,7 +83,8 @@ namespace LacKiem.Runtime
         {
             // Nền trong suốt để quầng của khung UI hiện ra; mất kênh alpha thì vẫn là màu nền khung
             var bg = UI.Theme.Col(UI.Theme.BG1); bg.a = 0;
-            bgClear = bg; bgSolid = UI.Theme.Col(UI.Theme.BG1);
+            // Nền luôn trong suốt (chủ dự án 27/12/2026: nền đặc màu khi thử trang sức hông); hiệu ứng trang sức cộng sáng tự ghi alpha (AlphaFx)
+            body.AlphaFx = true;
             pc = new PortraitCam(transform, "chan-dung", RT_W, RT_H, bg);
             cam = pc.Cam;
 
@@ -161,8 +156,6 @@ namespace LacKiem.Runtime
             body.Animate(dt, role, 1, false);
             if (ride) { string hn = role.Substring(Humanoid3D.JX.Length); int sl = hn.IndexOf('/'); if (sl >= 0) hn = hn.Substring(sl + 1); horse.Animate(dt, hn, "骑马空手站立", 1, false); }
             var lk = TryLook ?? a.Look;
-            var og = lk?.Gear; bool orn = og != null && (og.OrnDau != null || og.OrnLung != null || og.OrnChan != null);
-            var cbg = TryLook != null || orn ? bgSolid : bgClear; if (cam.backgroundColor != cbg) cam.backgroundColor = cbg;
             body.Hanfu?.Sync(lk, sect);
             body.Gear?.Sync(lk);
             body.SyncOutfit(lk);

@@ -44,8 +44,8 @@ namespace LacKiem.Sim
         /// <summary>Vì sao chưa trừ được n tinh lực của người chơi; null là được</summary>
         public string TinhLucWhy(double n)
         {
-            if (TinhLucMax <= 0) return "Cấp " + Js.Num(TinhLuc.LVL_MIN) + " trở lên mới có Tinh Lực.";
-            if (TinhLucNow < n) return "Cần " + Js.Num(n) + " điểm Tinh Lực (đang có " + Js.Num(TinhLucNow) + "). Mỗi 10 phút hồi phục 1 điểm Tinh Lực.";
+            if (TinhLucMax <= 0) return "Cấp " + Js.Grp(TinhLuc.LVL_MIN) + " trở lên mới có Tinh Lực.";
+            if (TinhLucNow < n) return "Cần " + Js.Grp(n) + " điểm Tinh Lực (đang có " + Js.Grp(TinhLucNow) + "). Mỗi 10 phút hồi phục 1 điểm Tinh Lực.";
             return null;
         }
         /// <summary>Trừ n tinh lực của người chơi (vé phó bản); trả false khi không đủ</summary>
@@ -56,21 +56,21 @@ namespace LacKiem.Sim
             m[TinhLuc.K_POINTS] -= n;
             // Đang đầy thì đồng hồ hồi bắt đầu từ lúc tiêu
             if (full) m[TinhLuc.K_AT] = C.Epoch;
-            Log("Đã tiêu hao " + Js.Num(n) + " điểm Tinh Lực.", "info"); Rev++; return true;
+            Log("Đã tiêu hao " + Js.Grp(n) + " điểm Tinh Lực.", "info"); Rev++; return true;
         }
         /// <summary>Cộng n tinh lực (kẹp trần, phần vượt mất); trả số thật cộng</summary>
         public double TinhLucAdd(double n)
         {
             double cap = TinhLucMax, cur = TinhLucNow; if (cap <= 0 || n <= 0) return 0;
             double add = Math.Min(n, cap - cur); C.Mats[TinhLuc.K_POINTS] = cur + add;
-            if (add > 0) Log("Ngươi nhận được " + Js.Num(add) + " điểm Tinh Lực.", "good");
+            if (add > 0) Log("Ngươi nhận được " + Js.Grp(add) + " điểm Tinh Lực.", "good");
             Rev++; return add;
         }
 
         /// <summary>Vì sao chưa dùng thuốc tinh lực id được (UseGoods); null là được: phải có trần và chưa đầy (vfs_item_drug.lua)</summary>
         string TinhLucPillWhy(string id)
         {
-            if (TinhLucMax <= 0) return "Cấp " + Js.Num(TinhLuc.LVL_MIN) + " trở lên mới có Tinh Lực, chưa dùng được " + ItemLooks.Goods(id).Name + ".";
+            if (TinhLucMax <= 0) return "Cấp " + Js.Grp(TinhLuc.LVL_MIN) + " trở lên mới có Tinh Lực, chưa dùng được " + ItemLooks.Goods(id).Name + ".";
             if (TinhLucNow >= TinhLucMax) return "Tinh Lực đang đầy, sử dụng " + ItemLooks.Goods(id).Name + " thất bại.";
             return null;
         }

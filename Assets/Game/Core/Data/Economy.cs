@@ -75,8 +75,8 @@ namespace LacKiem.Data
         {
             var m = SplitMoney(d);
             string V(double n) => Group(n) + (CoinIcons ? COIN_VANG.ToString() : " vàng");
-            string B(double n) => Js.Num(n) + (CoinIcons ? COIN_BAC.ToString() : " bạc");
-            string D(double n) => Js.Num(n) + (CoinIcons ? COIN_DONG.ToString() : " đồng");
+            string B(double n) => Js.Grp(n) + (CoinIcons ? COIN_BAC.ToString() : " bạc");
+            string D(double n) => Js.Grp(n) + (CoinIcons ? COIN_DONG.ToString() : " đồng");
             if (m.Vang > 0) return m.Bac > 0 ? V(m.Vang) + " " + B(m.Bac) : V(m.Vang);
             if (m.Bac > 0) return m.Dong > 0 ? B(m.Bac) + " " + D(m.Dong) : B(m.Bac);
             return D(m.Dong);

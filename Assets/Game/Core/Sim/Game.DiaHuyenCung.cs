@@ -60,9 +60,9 @@ namespace LacKiem.Sim
             if (Allies.Count + 1 < DiaHuyenCung.PARTY_MIN) return $"Cần tổ đội từ {DiaHuyenCung.PARTY_MIN} người (tính cả đồng đội).";
             if (YvRoutes() < DiaHuyenCung.ROUTES) return $"Đội cần từ {DiaHuyenCung.ROUTES} lưu phái khác nhau, hiện có {YvRoutes()}.";
             bool bad(double l) => l < DiaHuyenCung.LVL_MIN || l > DiaHuyenCung.LVL_MAX;
-            if (bad(C.Lvl) || Allies.Exists(a => bad(a.Lvl))) return $"Mọi người trong đội phải từ cấp {Js.Num(DiaHuyenCung.LVL_MIN)} tới {Js.Num(DiaHuyenCung.LVL_MAX)}.";
+            if (bad(C.Lvl) || Allies.Exists(a => bad(a.Lvl))) return $"Mọi người trong đội phải từ cấp {Js.Grp(DiaHuyenCung.LVL_MIN)} tới {Js.Grp(DiaHuyenCung.LVL_MAX)}.";
             if (string.IsNullOrEmpty(C.Sect) || C.Sect == "tanthu") return "Phải gia nhập môn phái mới vào được.";
-            if (tkl) return TklHave() < DiaHuyenCung.TKL ? $"Thiên Kiêu Lệnh mang theo trên người không đủ {Js.Num(DiaHuyenCung.TKL)}!" : null;
+            if (tkl) return TklHave() < DiaHuyenCung.TKL ? $"Thiên Kiêu Lệnh mang theo trên người không đủ {Js.Grp(DiaHuyenCung.TKL)}!" : null;
             return TinhLucWhy(DiaHuyenCung.ENERGY);
         }
 
@@ -131,7 +131,7 @@ namespace LacKiem.Sim
             var v = d.Dhc; d.Stage = 0; DhcClear(d, false);
             v.Phase = "prep"; v.PhaseLeft = DiaHuyenCung.S0; v.T = 0;
             v.ScoutId = DhcMob(d, "Tuần La Lâu Địa", "Lâu La Thám Tử", DiaHuyenCungGen.ST0_SCOUT, true).Id;
-            Log($"Đội trưởng nói với Lâu La Thám Tử \"{DiaHuyenCung.SAY_S0}\" để vào Tiền Điện (tối đa {Js.Num(DiaHuyenCung.S0)} giây).", "quest");
+            Log($"Đội trưởng nói với Lâu La Thám Tử \"{DiaHuyenCung.SAY_S0}\" để vào Tiền Điện (tối đa {Js.Grp(DiaHuyenCung.S0)} giây).", "quest");
             Emit(new QuestEvent()); Rev++;
         }
         /// <summary>Vì sao đội trưởng chưa nói được với NPC của pha; null là được (Lâu La ở cửa, Liễu Hiên sau ải 1, 2, Cung Chủ ở Hậu Điện, Thám Tử ở hậu trường)</summary>
@@ -147,7 +147,7 @@ namespace LacKiem.Sim
                 if (v.Kills >= DiaHuyenCung.XX_MAX) return "Đã truy đủ bốn kẻ chủ mưu.";
                 // Không lấy Thiên Âm Mật Rương thì không gọi được boss sau (stagexx.lua perStart)
                 foreach (var c in v.Chests) { var cm = MobAlive(c); if (cm != null && v.ChestTable[c].StartsWith("DHC_mat", StringComparison.Ordinal)) return $"Mở {cm.Name} trước đã."; }
-                if (TklHave() < DiaHuyenCung.XX_TKL) return $"Mang theo trên người Thiên Kiêu Lệnh không đủ {Js.Num(DiaHuyenCung.XX_TKL)}!";
+                if (TklHave() < DiaHuyenCung.XX_TKL) return $"Mang theo trên người Thiên Kiêu Lệnh không đủ {Js.Grp(DiaHuyenCung.XX_TKL)}!";
             }
             return null;
         }
@@ -218,7 +218,7 @@ namespace LacKiem.Sim
                 var h = DhcMob(d, "Giam Cầm Nhân Sĩ Địa" + (i % 10 + 1), "Đệ tử bị giam cầm", new[] { DiaHuyenCungGen.ST3_BOSS[0] + DhcRng.Range(-r, r), DiaHuyenCungGen.ST3_BOSS[1] + DhcRng.Range(-r, r) }, true);
                 v.Adds.Add(h.Id); v.Kind[h.Id] = 31;
             }
-            Log($"{DiaHuyenCung.STAGE_NAME[3]}: Cung Chủ Địa Huyền Cung cùng {n} đệ tử bị giam cầm. Đội trưởng nói \"{DiaHuyenCung.SAY_S3}\" để ra tay (hay chờ hết {Js.Num(DiaHuyenCung.S3_TALK)} giây).", "quest");
+            Log($"{DiaHuyenCung.STAGE_NAME[3]}: Cung Chủ Địa Huyền Cung cùng {n} đệ tử bị giam cầm. Đội trưởng nói \"{DiaHuyenCung.SAY_S3}\" để ra tay (hay chờ hết {Js.Grp(DiaHuyenCung.S3_TALK)} giây).", "quest");
         }
         /// <summary>Hậu Điện mở trận: Cung Chủ thành địch, đi tới chỗ tung Cửu Long Hội Tụ; con tin gục thì hóa Cương Thi</summary>
         void DhcFight3(DungeonState d)
@@ -252,7 +252,7 @@ namespace LacKiem.Sim
             var v = d.Dhc; if (first) { d.Stage = DiaHuyenCung.ST_XX; v.Kills = 0; }
             if (v.TtId == 0 || MobAlive(v.TtId) == null) v.TtId = DhcMob(d, "Minh Giáo Thám Tự Địa", "Thám Tử Tuần Tra", DiaHuyenCungGen.SXX_SCOUT, true).Id;
             v.Phase = "wait"; v.PhaseLeft = DiaHuyenCung.XX_WAIT; v.T = 0; d.BossUp = false; d.BossId = 0; v.BossId = 0;
-            Log($"{DiaHuyenCung.STAGE_NAME[5]}: nói với Thám Tử Tuần Tra \"{DiaHuyenCung.SAY_XX}\" ({Js.Num(DiaHuyenCung.XX_TKL)} Thiên Kiêu Lệnh mỗi lần, tối đa {DiaHuyenCung.XX_MAX} kẻ).", "quest");
+            Log($"{DiaHuyenCung.STAGE_NAME[5]}: nói với Thám Tử Tuần Tra \"{DiaHuyenCung.SAY_XX}\" ({Js.Grp(DiaHuyenCung.XX_TKL)} Thiên Kiêu Lệnh mỗi lần, tối đa {DiaHuyenCung.XX_MAX} kẻ).", "quest");
             Emit(new QuestEvent()); Rev++;
         }
         /// <summary>"Truy tìm Kẻ Chủ Mưu": trả 2 Thiên Kiêu Lệnh, bốc boss theo bậc (bossMod dưới 50, bossMod2 từ 50); ra bậc 4 thì bộ đếm về 0</summary>
@@ -376,7 +376,7 @@ namespace LacKiem.Sim
             {
                 // Thưởng thêm: hàng đơn vị của cờ là n, mỗi người cấp² × 30 / 2 × n
                 int n = v.Flag % 10;
-                if (n > 0) { double bx = C.Lvl * C.Lvl * DiaHuyenCung.EV_BONUS_K * n; GainXp(bx); Log($"Thưởng thêm sự kiện: {Js.Num(bx)} kinh nghiệm.", "good"); }
+                if (n > 0) { double bx = C.Lvl * C.Lvl * DiaHuyenCung.EV_BONUS_K * n; GainXp(bx); Log($"Thưởng thêm sự kiện: {Js.Grp(bx)} kinh nghiệm.", "good"); }
                 DhcPass(d, 1);
             }
         }
@@ -535,7 +535,7 @@ namespace LacKiem.Sim
         void DhcXp(double jx2)
         {
             double xp = WorldBoss.Xp(jx2 * (1 + VanKiemTrungCards.ROUTE_XP_ADD[Math.Max(0, Math.Min(7, Dungeon.Dhc.Routes - 1))]), C.Lvl, C.Rebirth); GainXp(xp);
-            Log($"Nhận {Js.Num(xp)} kinh nghiệm ({Dungeon.Dhc.Routes} lưu phái).", "good");
+            Log($"Nhận {Js.Grp(xp)} kinh nghiệm ({Dungeon.Dhc.Routes} lưu phái).", "good");
         }
         /// <summary>Qua ải st (1, 2, 3): hồi sinh cả đội, kinh nghiệm; ải 1, 2: Rương Đồng và 4 Rương Bạc, sang pha sau ải với Liễu Hiên; ải 3: Kim Rương 1 rồi hậu trường</summary>
         void DhcPass(DungeonState d, int st)
@@ -567,7 +567,7 @@ namespace LacKiem.Sim
         void DhcKim(DungeonState d, int n, double x, double y)
         {
             var m = DhcMob(d, "jinbaoxiang", "Kim Rương", new[] { x, y }, true); d.Dhc.KimId = m.Id; d.Dhc.KimN = n; d.Dhc.KimOpened = false;
-            Log($"Xuất hiện Kim Rương: một lá miễn phí, tối đa 8 lá trả phí ({Js.Num(DiaHuyenCung.PAID_TKL)} Thiên Kiêu Lệnh mỗi lá).", "quest");
+            Log($"Xuất hiện Kim Rương: một lá miễn phí, tối đa 8 lá trả phí ({Js.Grp(DiaHuyenCung.PAID_TKL)} Thiên Kiêu Lệnh mỗi lá).", "quest");
         }
         public Actor DhcNearChest()
         {
@@ -582,7 +582,7 @@ namespace LacKiem.Sim
             var m = MobAlive(id); if (m == null) return "Rương đã bị mở.";
             if (Dist(m.X, m.Y, Player.X, Player.Y) > 2.5) return "Đứng gần rương hơn mới mở được.";
             if (Dead) return "Đang trọng thương.";
-            if (m.Name == "Rương Bạc" && TklHave() < DiaHuyenCung.YIN_TKL) return $"Mở Rương Bạc cần {Js.Num(DiaHuyenCung.YIN_TKL)} Thiên Kiêu Lệnh!";
+            if (m.Name == "Rương Bạc" && TklHave() < DiaHuyenCung.YIN_TKL) return $"Mở Rương Bạc cần {Js.Grp(DiaHuyenCung.YIN_TKL)} Thiên Kiêu Lệnh!";
             if (Chars.BagFull(C)) return "Hành trang đã đầy.";
             return null;
         }
@@ -601,7 +601,7 @@ namespace LacKiem.Sim
             var v = Dungeon.Dhc; if (Chars.BagFull(C)) return "Hành trang đã đầy.";
             if (!paid) return v.FreeLeft > 0 ? null : "Đã lật lá miễn phí.";
             if (v.PaidUsed >= DiaHuyenCung.CARDS) return "Đã lật hết 8 lá trả phí.";
-            return TklHave() < DiaHuyenCung.PAID_TKL ? $"Mỗi lá trả phí cần {Js.Num(DiaHuyenCung.PAID_TKL)} Thiên Kiêu Lệnh!" : null;
+            return TklHave() < DiaHuyenCung.PAID_TKL ? $"Mỗi lá trả phí cần {Js.Grp(DiaHuyenCung.PAID_TKL)} Thiên Kiêu Lệnh!" : null;
         }
         public bool DhcFlip(bool paid)
         {
@@ -666,7 +666,7 @@ namespace LacKiem.Sim
             C.Mats[DhcTk(i, "giu")] = 2;
             double xp = WorldBoss.Xp(DiaHuyenCung.TASK_XP[i], C.Lvl, C.Rebirth); GainXp(xp);
             string hc = VanSuc.HUAN_CHUONG; C.Mats[hc] = Math.Max(0, C.Mats[hc]) + 1;
-            Log($"Trả việc {DiaHuyenCung.TASK_NAME[i]}: {Js.Num(xp)} kinh nghiệm, 1 Huân chương anh hùng.", "good");
+            Log($"Trả việc {DiaHuyenCung.TASK_NAME[i]}: {Js.Grp(xp)} kinh nghiệm, 1 Huân chương anh hùng.", "good");
             KmGainQi(KinhMach.QI_DAILY[i + 1], "Việc " + DiaHuyenCung.TASK_NAME[i]);
             // Dung Luyện, nguồn tạm (dung-luyen.md mục 3.5): một lần rút thưởng miễn phí Ly Đảo
             DlDungeonDraw("Việc " + DiaHuyenCung.TASK_NAME[i]);

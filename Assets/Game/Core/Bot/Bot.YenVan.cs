@@ -35,7 +35,7 @@ namespace LacKiem.Bot
             if (y.Phase == "prep")
             {
                 if (g.YvOpenWhy() != null) { dunWait = 0; return false; }
-                Set("Chờ mở ải " + Js.Num(g.Dungeon.Stage));
+                Set("Chờ mở ải " + Js.Grp(g.Dungeon.Stage));
                 if ((dunWait += dt) >= BotConfig.DUNGEON_WAIT) { dunWait = 0; g.YvOpen(); }
                 return true;
             }

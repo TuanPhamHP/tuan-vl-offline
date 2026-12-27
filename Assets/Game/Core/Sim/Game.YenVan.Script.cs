@@ -604,12 +604,12 @@ namespace LacKiem.Sim
                 case "kiem": a.Buffs.RemoveAll(b => b.Id == "yv_baoluan"); if (a == Player) Log("Bát Vân Kiếm gỡ Thiên Vũ Bảo Luân.", "good"); break;
                 case "kimbai":
                     AddBuff(a, new Buff { Id = "yv_kimbai", Name = "Kim Bài", T = YenVanScript.KIMBAI_INV, Dur = YenVanScript.KIMBAI_INV, Inv = true, Good = true, Color = "#ffd75a" });
-                    YvPropRemove(d, id); if (a == Player) Log($"Cầm Kim Bài: vô địch {Js.Num(YenVanScript.KIMBAI_INV)} giây.", "good"); break;
+                    YvPropRemove(d, id); if (a == Player) Log($"Cầm Kim Bài: vô địch {Js.Grp(YenVanScript.KIMBAI_INV)} giây.", "good"); break;
                 default:
                     {
                         double k = pr.Kind == "hoavang" ? (hero ? YenVanScript.HOA_VANG_H : YenVanScript.HOA_VANG_N) : (hero ? YenVanScript.HOA_H : YenVanScript.HOA_N);
                         AddBuff(a, new Buff { Id = "yv_hoa", Name = "Hoa Thánh Chúc Phúc", T = YenVanScript.HOA_T, Dur = YenVanScript.HOA_T, AtkP = k, Good = true, Color = pr.Kind == "hoado" ? "#ff6060" : pr.Kind == "hoalam" ? "#60a0ff" : "#ffe060" });
-                        YvPropRemove(d, id); if (a == Player) Log($"Hoa Thánh Chúc Phúc: tăng {Js.Num(k * 100)}% sát thương trong {Js.Num(YenVanScript.HOA_T)} giây.", "good");
+                        YvPropRemove(d, id); if (a == Player) Log($"Hoa Thánh Chúc Phúc: tăng {Js.Grp(k * 100)}% sát thương trong {Js.Grp(YenVanScript.HOA_T)} giây.", "good");
                     }
                     break;
             }

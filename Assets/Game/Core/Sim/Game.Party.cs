@@ -207,7 +207,7 @@ namespace LacKiem.Sim
                 if (best == null) break;
                 AddAlly(best); have.Add(best.Sect); added++;
             }
-            if (added == 0 && Allies.Count == 0) Log(need > 1 ? $"Không tìm được ai từ cấp {Js.Num(need)} để lập đội." : "Không tìm được ai để lập đội.", "bad");
+            if (added == 0 && Allies.Count == 0) Log(need > 1 ? $"Không tìm được ai từ cấp {Js.Grp(need)} để lập đội." : "Không tìm được ai để lập đội.", "bad");
             else if (added == 0) Log("Đội đã đủ người.", "info");
             else Log($"Đội có {Allies.Count + 1} người, {SectCount()} hệ phái.", "good");
             return added;
@@ -257,7 +257,7 @@ namespace LacKiem.Sim
             foreach (var a in Allies)
             {
                 var d = AllyDef(a); var br = Skills.Branch(d.Sect, d.Branch);
-                Log($"  {d.Name}: {Skills.SECTS[d.Sect].Name} {br?.Name}, cấp {Js.Num(a.Lvl)}, máu {Js.Num(Math.Max(0, a.Hp))}/{Js.Num(a.St.HpMax)}", "info");
+                Log($"  {d.Name}: {Skills.SECTS[d.Sect].Name} {br?.Name}, cấp {Js.Grp(a.Lvl)}, máu {Js.Grp(Math.Max(0, a.Hp))}/{Js.Grp(a.St.HpMax)}", "info");
             }
         }
 

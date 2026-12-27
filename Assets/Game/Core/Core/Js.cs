@@ -37,6 +37,18 @@ namespace LacKiem.Core
         public static int Imul(int a, int b) => unchecked(a * b);
 
         /// <summary>
+        /// Số nguyên hiển thị cho người chơi có dấu chấm ngăn hàng nghìn như Fmt.Num của giao diện (95.000, −1.200); số lẻ, số mũ thì như Num.
+        /// Dùng cho chữ trong lời nhắn, lý do, nhật ký; khóa lưu, id vẫn dùng Num (chủ dự án 27/12/2026: "95000" phải là "95.000")
+        /// </summary>
+        public static string Grp(double x)
+        {
+            string s = Num(x); if (s.IndexOf('.') >= 0 || s.IndexOf('e') >= 0 || s.IndexOf('N') >= 0 || s.IndexOf('I') >= 0) return s;
+            int neg = s.StartsWith("-", StringComparison.Ordinal) ? 1 : 0;
+            for (int i = s.Length - 3; i > neg; i -= 3) s = s.Substring(0, i) + "." + s.Substring(i);
+            return s;
+        }
+
+        /// <summary>
         /// String(x): số sang chuỗi như JS (DoubleToStringView của V8): chữ số ngắn nhất đọc lại ra đúng x,
         /// nhiều cách cùng ngắn thì lấy cách gần x nhất (port GenerateShortestDigits trong bignum-dtoa.cc).
         /// Không dựa vào định dạng số của runtime.

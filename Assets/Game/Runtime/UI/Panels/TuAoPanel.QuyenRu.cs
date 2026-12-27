@@ -29,8 +29,7 @@ namespace LacKiem.Runtime.UI
                 var info = new VisualElement(); info.style.flexGrow = 1; info.style.flexShrink = 1; info.style.minWidth = 0;
                 string why = g.TqrWhy(i);
                 info.Add(Lbl(w.Name, 14, why == null ? "#f0e6d2" : "#b8a88a", true));
-                string kind = k == TiemQuyenRu.K_MOUNT ? "Thú cưỡi" : k == TiemQuyenRu.K_BOX ? "Hộp ngoại trang" : k == TiemQuyenRu.K_BAG ? "Túi trang sức" : "Trang sức đeo hông";
-                info.Add(Lbl(kind + (w.Limit > 0 ? $" · Mị lực từ {Fmt.Num(w.Limit)}" : ""), 12, GearUi.DIM));
+                info.Add(Lbl(QrKind(k) + (w.Limit > 0 ? $" · Mị lực từ {Fmt.Num(w.Limit)}" : ""), 12, GearUi.DIM));
                 if (why != null) { var wl = Lbl(why, 12, GearUi.RED); wl.style.whiteSpace = WhiteSpace.Normal; info.Add(wl); }
                 r.Add(info);
                 int idx = i;
@@ -41,6 +40,28 @@ namespace LacKiem.Runtime.UI
                 r.pickingMode = PickingMode.Position;
                 list.Add(r);
             }
+        }
+
+        static string QrKind(string k) => k == TiemQuyenRu.K_MOUNT ? "Thú cưỡi" : k == TiemQuyenRu.K_BOX ? "Hộp ngoại trang" : k == TiemQuyenRu.K_BAG ? "Túi trang sức" : "Trang sức đeo hông";
+
+        /// <summary>
+        /// Thẻ xem trước của hộp ngoại trang, túi trang sức (hàng i, n món mở ra) khi chưa chạm món nào của bộ: tranh lớn gốc JX2 của món (cột
+        /// "Hiện hình lớn" của other.txt, TuAoArt.Ware), loại, mốc Mị lực, giá điểm, số món, lời dẫn theo client, lý do chưa đổi được
+        /// </summary>
+        VisualElement WareCard(Game g, int i, int n)
+        {
+            var w = TiemQuyenRu.WARES[i]; string k = TiemQuyenRu.Kind(w.Jx);
+            var card = GearUi.PicCard(TuAoArt.Ware(w.Jx), 3, "Xem trước", w.Name, Items.Q_NAME[3], 300, out var box);
+            box.Add(GearUi.Line("Loại", QrKind(k)));
+            if (w.Limit > 0) box.Add(GearUi.Line("Mị lực cần", "từ " + Fmt.Num(w.Limit)));
+            box.Add(GearUi.Line("Giá", Fmt.Num(w.Cost) + " điểm quyến rũ"));
+            box.Add(GearUi.Line("Mở ra", Fmt.Num(n) + " món"));
+            string lore = k == TiemQuyenRu.K_BAG ? $"Mở nhận 1 bộ trang sức đeo hông {w.Name} tương ứng." : "Mở ngay khi đổi, nhận cả bộ ngoại trang đúng dáng.";
+            var l = Lbl(lore, 12, Theme.LORE); l.style.whiteSpace = WhiteSpace.Normal; l.style.marginTop = 6; box.Add(l);
+            string why = g.TqrWhy(i);
+            if (why != null) { var wl = Lbl(why, 12, GearUi.RED); wl.style.whiteSpace = WhiteSpace.Normal; wl.style.marginTop = 4; box.Add(wl); }
+            var hint = Lbl("Chạm một món dưới chân dung để xem thẻ món.", 11, Theme.TX4); hint.style.whiteSpace = WhiteSpace.Normal; hint.style.marginTop = 6; box.Add(hint);
+            return card;
         }
 
         /// <summary>Ô icon của hàng: hộp, túi theo tranh lớn của other.txt; thú cưỡi theo icon ngựa (viền bậc); trang sức theo icon món</summary>

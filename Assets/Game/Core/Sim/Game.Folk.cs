@@ -21,7 +21,7 @@ namespace LacKiem.Sim
         {
             if (Dead) return "Đang trọng thương.";
             if (!Town || Duel != null) return "Chỉ chơi được trong thành.";
-            if (double.IsNaN(bet) || bet < Folk.MIN_BET || bet != Math.Floor(bet)) return $"Cược ít nhất {Js.Num(Folk.MIN_BET)} Linh Thạch, số nguyên.";
+            if (double.IsNaN(bet) || bet < Folk.MIN_BET || bet != Math.Floor(bet)) return $"Cược ít nhất {Js.Grp(Folk.MIN_BET)} Linh Thạch, số nguyên.";
             double have = locked ? C.LsK : C.LsT;
             if (have < bet) return locked ? "Không đủ Linh Thạch khóa." : "Không đủ Linh Thạch.";
             return null;
@@ -40,7 +40,7 @@ namespace LacKiem.Sim
             if (locked) C.LsK += w * bet; else C.LsT += w * bet;
             string kind = locked ? "Linh Thạch khóa" : "Linh Thạch";
             string line = $"Oẳn tù xì: bạn ra {Folk.RPS_NAME[pick]}, lão ra {Folk.RPS_NAME[foe]}. ";
-            if (w > 0) Log(line + $"Thắng {Js.Num(bet)} {kind}.", "good");
+            if (w > 0) Log(line + $"Thắng {Js.Grp(bet)} {kind}.", "good");
             else if (w < 0) Log(line + $"Thua {Js.Num(bet)} {kind}.", "bad");
             else Log(line + "Hòa, ra lại.", "info");
             Rev++;

@@ -70,13 +70,13 @@ namespace LacKiem.Sim
             {
                 var lines = new List<string>();
                 GainMountTimed(c.Mount, c.Hours > 0 ? c.Hours * 3600 : 0, lines);
-                Log($"{from}: nhận được thú cưỡi {Mounts.Get(c.Mount).Name}" + (c.Hours > 0 ? $" ({Js.Num(c.Hours / 24)} ngày)." : "."), "good");
+                Log($"{from}: nhận được thú cưỡi {Mounts.Get(c.Mount).Name}" + (c.Hours > 0 ? $" ({Js.Grp(c.Hours / 24)} ngày)." : "."), "good");
                 foreach (var l in lines) Log(l, "info");
             }
             else if (c.TuVi > 0)
             {
                 double v = Math.Min(c.TuVi, Math.Max(0, TuViMax - C.TuVi)); C.TuVi += v;
-                Log($"{from}: nhận được {Js.Num(v)} điểm tu luyện.", "good");
+                Log($"{from}: nhận được {Js.Grp(v)} điểm tu luyện.", "good");
             }
             else if (c.Pot != null) GivePots(c.Pot, c.N, from);
             else if (c.Money > 0)
@@ -89,9 +89,9 @@ namespace LacKiem.Sim
                 var k = Shops.MatKey(c.Id, c.Bind); C.Mats[k] = Math.Max(0, C.Mats[k]) + c.N;
                 var look = ItemLooks.Goods(c.Id); string nm = look?.Name ?? c.Name;
                 Emit(new LootEvent { Kind = "item", Text = nm, N = c.N, Q = look?.Quality ?? 2 });
-                Log($"{from}: nhận được {Js.Num(c.N)} {nm}{(c.Bind ? " (khóa)" : "")}.", "good");
+                Log($"{from}: nhận được {Js.Grp(c.N)} {nm}{(c.Bind ? " (khóa)" : "")}.", "good");
             }
-            else Log($"{from}: {c.Name} ×{Js.Num(c.N)} (món này game chưa có).", "info");
+            else Log($"{from}: {c.Name} ×{Js.Grp(c.N)} (món này game chưa có).", "info");
             if (c.Global) Log($"Người chơi {C.Name} vượt ải {dun} nhận được {c.Name}!", "ht");
         }
     }

@@ -54,7 +54,7 @@ namespace LacKiem.Sim
             if (Bf != null) return "Đang ở trong chiến trường.";
             if (Testing != null || Duel != null || Dungeon != null || InArena) return "Đang bận việc khác, chưa vào chiến trường được.";
             if (Dead) return "Đang trọng thương.";
-            if (c.Lvl < ChienTruong.LVL) return "Cần đạt cấp " + Js.Num(ChienTruong.LVL) + " mới vào chiến trường.";
+            if (c.Lvl < ChienTruong.LVL) return "Cần đạt cấp " + Js.Grp(ChienTruong.LVL) + " mới vào chiến trường.";
             if (c.Sect == "tanthu") return "Phải bái sư nhập môn mới vào chiến trường.";
             if (string.IsNullOrEmpty(c.Side)) return "Chưa chọn phe Tống hay Liêu.";
             if (BattleTurns() <= 0) return "Hôm nay đã đánh đủ " + ChienTruong.DAILY + " trận chiến trường.";
@@ -97,7 +97,7 @@ namespace LacKiem.Sim
             int k = 0;
             for (int i = 0; i < ChienTruong.ALLY_N && pool.Count > 0; i++, k++) BfSpawn(pool[k % pool.Count], true, i);
             for (int i = 0; i < ChienTruong.FOE_N && pool.Count > 0; i++, k++) BfSpawn(pool[k % pool.Count], false, i);
-            Log("Vào chiến trường Nhạn Môn Quan, phe " + Points.SideName(Bf.Side) + ". Còn " + Js.Num(ChienTruong.READY) + " giây chuẩn bị.", "good");
+            Log("Vào chiến trường Nhạn Môn Quan, phe " + Points.SideName(Bf.Side) + ". Còn " + Js.Grp(ChienTruong.READY) + " giây chuẩn bị.", "good");
             Rev++; return true;
         }
 
@@ -211,7 +211,7 @@ namespace LacKiem.Sim
         void EndBattle()
         {
             var b = Bf; var c = C; int r = b.PubMine > b.PubTheirs ? 1 : b.PubMine < b.PubTheirs ? -1 : 0; string res = r > 0 ? "thắng" : r < 0 ? "thua" : "hòa";
-            Log($"Chiến trường kết thúc: phe {Points.SideName(b.Side)} {res}, {Js.Num(b.PubMine)} điểm so với {Js.Num(b.PubTheirs)}. Bạn hạ {b.MyKills}, gục {b.MyDeaths}, được {Js.Num(b.Pts)} điểm trận.", r < 0 ? "bad" : "good");
+            Log($"Chiến trường kết thúc: phe {Points.SideName(b.Side)} {res}, {Js.Grp(b.PubMine)} điểm so với {Js.Grp(b.PubTheirs)}. Bạn hạ {b.MyKills}, gục {b.MyDeaths}, được {Js.Grp(b.Pts)} điểm trận.", r < 0 ? "bad" : "good");
             var aw = ChienTruong.Award(r, b.Act, b.PubMine, ChienTruong.ALLY_N + 1, ChienTruong.FOE_N, b.Pts, Chars.RankOf(c));
             c.MeritSpend += aw.Pts; c.Merit += aw.Merit;
             double hc = ChienTruong.HuanChuong(r);
@@ -222,7 +222,7 @@ namespace LacKiem.Sim
             KmGainQi(r > 0 ? KinhMach.QI_CT_WIN : KinhMach.QI_CT_LOSE, "Chiến trường Nhạn Môn Quan");
             double day = Economy.DayOf(c.Epoch), xp = 0;
             if (c.Mats[ChienTruong.K_XP] != day) { c.Mats[ChienTruong.K_XP] = day; xp = Js.Round(aw.Xp * World.XpNeed(c.Lvl, c.Rebirth)); }
-            Log($"Thưởng chiến trường: {Js.Num(aw.Pts)} điểm tích lũy, {Js.Num(aw.Merit)} công trạng" + (xp > 0 ? $", {Js.Num(xp)} kinh nghiệm" : "") + (hc > 0 ? $", {Js.Num(hc)} Huân chương anh hùng" : "") + $" (tích cực {Js.Num(Math.Min(ChienTruong.ACT_MAX, b.Act))}%).", "good");
+            Log($"Thưởng chiến trường: {Js.Grp(aw.Pts)} điểm tích lũy, {Js.Grp(aw.Merit)} công trạng" + (xp > 0 ? $", {Js.Grp(xp)} kinh nghiệm" : "") + (hc > 0 ? $", {Js.Grp(hc)} Huân chương anh hùng" : "") + $" (tích cực {Js.Grp(Math.Min(ChienTruong.ACT_MAX, b.Act))}%).", "good");
             BfClear(); Enter(b.BackMap, b.BackAt); if (Dead) { Player.State = "idle"; Player.Hp = Player.St.HpMax; }
             if (xp > 0) GainXp(xp);
             Rev++;

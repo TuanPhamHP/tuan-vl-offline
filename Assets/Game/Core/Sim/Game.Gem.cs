@@ -28,7 +28,7 @@ namespace LacKiem.Sim
             if (!Gem.Holeable(it)) return "Món này không đục lỗ được.";
             int k = Gem.Holes(it) + 1; if (k > Gem.MAX_HOLE) return $"Món đã có đủ {Gem.MAX_HOLE} lỗ.";
             var (n, lv) = Gem.HoleCost(it, k); if (!(n > 0)) return "Món này không đục thêm lỗ được.";
-            for (int t = 1; t <= 4; t++) if (GoodsAll(Gem.Key(t, lv)) < n) return $"Cần {Js.Num(n)} {Gem.Def(Gem.Key(t, lv)).Name} (mỗi lần đục tốn đủ bốn loại đá).";
+            for (int t = 1; t <= 4; t++) if (GoodsAll(Gem.Key(t, lv)) < n) return $"Cần {Js.Grp(n)} {Gem.Def(Gem.Key(t, lv)).Name} (mỗi lần đục tốn đủ bốn loại đá).";
             return null;
         }
         /// <summary>Đục lỗ kế tiếp (common_enhance_gem, Gem_Op 0): trừ đủ 4 loại đá, lỗ thành trống (trị 1)</summary>
@@ -68,7 +68,7 @@ namespace LacKiem.Sim
         {
             var w = GemNearWhy() ?? GemOwnWhy(it); if (w != null) return w;
             var g = Gem.DefP(GemAt(it, k)); if (g == null) return $"Lỗ thứ {k} chưa khảm đá.";
-            return GoodsAll(TrangBiBoCt.XU) < g.Remove ? $"Cần {Js.Num(g.Remove)} {ItemLooks.Goods(TrangBiBoCt.XU)?.Name}." : null;
+            return GoodsAll(TrangBiBoCt.XU) < g.Remove ? $"Cần {Js.Grp(g.Remove)} {ItemLooks.Goods(TrangBiBoCt.XU)?.Name}." : null;
         }
         /// <summary>Tháo (Gem_Op 2, engine _DoRemoveGems; server khóa ở NPC, chủ dự án bật): trừ Xu, lỗ về trống, đá trả về bản khóa [Đ]</summary>
         public bool GemRemove(Item it, int k)
@@ -92,7 +92,7 @@ namespace LacKiem.Sim
             var w = GemNearWhy(); if (w != null) return w;
             if (t < 1 || t > 4 || lv < 2 || lv > Gem.COMPOSE_MAX || n < 1) return $"Chỉ ghép được tới cấp {Gem.COMPOSE_MAX}.";
             var lo = Gem.Def(Gem.Key(t, lv - 1));
-            if (GoodsAll(lo.Key) < Gem.COMPOSE_NEED * n) return $"Cần {Js.Num(Gem.COMPOSE_NEED * n)} {lo.Name}.";
+            if (GoodsAll(lo.Key) < Gem.COMPOSE_NEED * n) return $"Cần {Js.Grp(Gem.COMPOSE_NEED * n)} {lo.Name}.";
             double fee = TrangBiBo.Money(Gem.COMPOSE_GOLD[lv] * n);
             return C.Money < fee ? $"Cần {Economy.Money(fee)} phí ghép." : null;
         }
@@ -102,7 +102,7 @@ namespace LacKiem.Sim
             var why = GemComposeWhy(t, lv, n); if (why != null) { Log(why, "bad"); return false; }
             TakeGoods(Gem.Key(t, lv - 1), Gem.COMPOSE_NEED * n); C.Money -= TrangBiBo.Money(Gem.COMPOSE_GOLD[lv] * n);
             GemGive(Gem.Key(t, lv), n, false);
-            GemLog($"Ghép được {Js.Num(n)} {Gem.Def(Gem.Key(t, lv)).Name}."); Rev++; return true;
+            GemLog($"Ghép được {Js.Grp(n)} {Gem.Def(Gem.Key(t, lv)).Name}."); Rev++; return true;
         }
 
         /// <summary>Số lượt Rương May Mắn đã quay hôm nay (ib: lượt loại hai)</summary>
@@ -111,11 +111,11 @@ namespace LacKiem.Sim
         public string GemLuckyWhy(bool ib, double n = 1)
         {
             var w = GemNearWhy(); if (w != null) return w;
-            if (C.Rebirth * 100 + C.Lvl < Gem.LUCKY_LVL) return $"Cấp {Js.Num(Gem.LUCKY_LVL)} trở lên mới mở được Rương May Mắn Đá Quý.";
+            if (C.Rebirth * 100 + C.Lvl < Gem.LUCKY_LVL) return $"Cấp {Js.Grp(Gem.LUCKY_LVL)} trở lên mới mở được Rương May Mắn Đá Quý.";
             double max = ib ? Gem.LUCKY_IB_MAX : Gem.LUCKY_FREE_MAX, left = max - GemLuckyToday(ib);
-            if (n < 1 || left < n) return left <= 0 ? $"Hôm nay đã dùng hết {Js.Num(max)} lượt." : $"Hôm nay chỉ còn {Js.Num(left)} lượt.";
+            if (n < 1 || left < n) return left <= 0 ? $"Hôm nay đã dùng hết {Js.Grp(max)} lượt." : $"Hôm nay chỉ còn {Js.Grp(left)} lượt.";
             double need = (ib ? Gem.LUCKY_IB_COST : Gem.LUCKY_FREE_COST) * n;
-            return GoodsAll(VanSuc.HUAN_CHUONG) < need ? $"Cần {Js.Num(need)} {ItemLooks.Goods(VanSuc.HUAN_CHUONG)?.Name}." : null;
+            return GoodsAll(VanSuc.HUAN_CHUONG) < need ? $"Cần {Js.Grp(need)} {ItemLooks.Goods(VanSuc.HUAN_CHUONG)?.Name}." : null;
         }
         /// <summary>Quay n lượt (_lb_OnLottery): mỗi lượt trừ Huân chương anh hùng, ra một viên không khóa theo bảng, cấp 4 trở lên báo toàn server. Trả dòng kết quả hay null</summary>
         public string GemLucky(bool ib, double n = 1)
@@ -133,7 +133,7 @@ namespace LacKiem.Sim
                 if (g.Lv >= Gem.LUCKY_NEWS_LV) Log($"Chúc mừng {C.Name} mở Rương May Mắn Đá Quý nhận được {g.Name}!", "ht");
             }
             var parts = new System.Collections.Generic.List<string>(); foreach (var name in order) parts.Add(Js.Num(got[name]) + " " + name);
-            string text = $"Rương May Mắn Đá Quý ({Js.Num(n)} lượt): được {string.Join(", ", parts)}.";
+            string text = $"Rương May Mắn Đá Quý ({Js.Grp(n)} lượt): được {string.Join(", ", parts)}.";
             GemLog(text); Rev++; return text;
         }
 
@@ -170,7 +170,7 @@ namespace LacKiem.Sim
                     Emit(new LootEvent { Kind = "mat", Text = g.Name, Q = ItemLooks.Goods(g.Key)?.Quality ?? 2 });
                 }
             GemLog(k == 1 ? $"Mở {ItemLooks.Goods(id)?.Name}: nhận được 1 {Gem.Def(Gem.Key(Array.FindIndex(got, x => x > 0), lv)).Name} (khóa)."
-                          : $"Mở {Js.Num(k)} {ItemLooks.Goods(id)?.Name}: nhận được {string.Join(", ", parts)} (khóa).");
+                          : $"Mở {Js.Grp(k)} {ItemLooks.Goods(id)?.Name}: nhận được {string.Join(", ", parts)} (khóa).");
             Rev++; return k;
         }
     }

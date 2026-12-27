@@ -37,7 +37,7 @@ namespace LacKiem.Sim
         {
             if (!(n > 0)) return; CxxFameInit(); var m = C.Mats;
             string t0 = YenVan.FameName(m[YenVan.K_FAME]); m[YenVan.K_FAME] = m[YenVan.K_FAME] + n; string t1 = YenVan.FameName(m[YenVan.K_FAME]);
-            Log($"Danh vọng Chiết Xung Xã +{Js.Num(n)} (đang có {Js.Num(Math.Floor(m[YenVan.K_FAME]))}).", "good");
+            Log($"Danh vọng Chiết Xung Xã +{Js.Grp(n)} (đang có {Js.Grp(Math.Floor(m[YenVan.K_FAME]))}).", "good");
             if (t1 != t0) Log($"Danh vọng Chiết Xung Xã lên mức {t1}.", "good");
             Rev++;
         }
@@ -56,7 +56,7 @@ namespace LacKiem.Sim
             var tab = y.Mode == YenVan.HERO ? YenVan.XP_HERO : YenVan.XP_NORMAL;
             double jx2 = tab[d.Stage] * YenVan.RouteK(y.Routes), xp = YenVan.Xp(jx2, C.Lvl, C.Rebirth);
             GainXp(xp);
-            Log($"Vượt ải {d.Stage}: nhận {Js.Num(xp)} kinh nghiệm ({Js.Num(y.Routes)} lưu phái).", "good");
+            Log($"Vượt ải {d.Stage}: nhận {Js.Grp(xp)} kinh nghiệm ({Js.Grp(y.Routes)} lưu phái).", "good");
             YvFameAdd(YenVan.FAME_STAGE);
             if (d.Stage == YenVan.LAST)
                 Log($"Chúc mừng {C.Name} thống lĩnh tinh anh giang hồ thành công vượt qua {YenVan.NAME} bản {YenVan.ModeName(y.Mode)}!", "good");
@@ -81,7 +81,7 @@ namespace LacKiem.Sim
             var y = d.Yv; if (y.Copy) { y.Flip = null; return; }
             bool hero = y.Mode == YenVan.HERO;
             y.Flip = new YvFlip { Stage = d.Stage, Hero = hero, FreeOk = !hero || YvHeroFreeLeft(d.Stage) > 0 };
-            Log(y.Flip.FreeOk ? "Lật bài: chọn một lá miễn phí; lá trả phí tốn " + Js.Num(ThuongHai.TKL_COST) + " Thiên Kiêu Lệnh một lá."
+            Log(y.Flip.FreeOk ? "Lật bài: chọn một lá miễn phí; lá trả phí tốn " + Js.Grp(ThuongHai.TKL_COST) + " Thiên Kiêu Lệnh một lá."
                 : $"Hôm nay đã lật hết {YenVan.HERO_FREE_DAY} lá miễn phí của boss này, còn lá trả phí.", "info");
         }
 

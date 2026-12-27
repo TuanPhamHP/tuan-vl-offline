@@ -146,12 +146,12 @@ namespace LacKiem.Data
         {
             if (d == null) return "Không có thú cưỡi này.";
             if (d.Sect != null && d.Sect != c.Sect) return "Chỉ đệ tử " + (Skills.SECTS[d.Sect]?.Name ?? d.Sect) + " cưỡi được.";
-            if (c.Lvl < d.Lvl) return "Cần đạt cấp " + Js.Num(d.Lvl) + ".";
+            if (c.Lvl < d.Lvl) return "Cần đạt cấp " + Js.Grp(d.Lvl) + ".";
             // silingmount.lua: "Nhân vật đã chuyển sinh mới có thể sử dụng" (trùng sinh của game ứng với chuyển sinh)
             if (d.Need == "rebirth" && !(c.Rebirth >= 1)) return "Nhân vật đã chuyển sinh mới có thể sử dụng.";
             // zhanxiang.lua: quân hàm Nguyên Soái và 250.000 công trạng
             if (d.Need == "nguyensoai" && (Chars.RankOf(c) < NEED_RANK || c.Merit < NEED_MERIT))
-                return "Yêu cầu cần ít nhất " + Js.Num(NEED_MERIT) + " điểm quân công cùng với quân hàm Nguyên Soái mới có thể sử dụng.";
+                return "Yêu cầu cần ít nhất " + Js.Grp(NEED_MERIT) + " điểm quân công cùng với quân hàm Nguyên Soái mới có thể sử dụng.";
             return null;
         }
         /// <summary>Bản cũ theo phái, cấp (giao diện cửa hàng chưa có nhân vật)</summary>

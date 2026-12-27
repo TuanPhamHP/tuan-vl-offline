@@ -83,8 +83,8 @@ namespace LacKiem.Sim
             foreach (var a in Allies) { var b = AllyDef(a); if (b == null || RouteOf(b.Sect, b.Branch) == null) return $"{a.Name} chưa gia nhập lưu phái."; }
             int routes = YvRoutes(); if (routes < YenVan.ROUTE_MIN) return $"Trong đội phải có {YenVan.ROUTE_MIN} lưu phái trở lên (đang có {routes}).";
             double need = YenVan.LvlOf(mode);
-            if (C.Lvl < need) return $"Bản {YenVan.ModeName(mode)} cần cấp {Js.Num(need)} trở lên.";
-            foreach (var a in Allies) if (a.Lvl < need) return $"{a.Name} chưa tới cấp {Js.Num(need)} để vào bản {YenVan.ModeName(mode)}.";
+            if (C.Lvl < need) return $"Bản {YenVan.ModeName(mode)} cần cấp {Js.Grp(need)} trở lên.";
+            foreach (var a in Allies) if (a.Lvl < need) return $"{a.Name} chưa tới cấp {Js.Grp(need)} để vào bản {YenVan.ModeName(mode)}.";
             if (YenVanToday >= YenVan.DAY_MAX) return $"Hôm nay đã vào {YenVan.NAME} {YenVan.DAY_MAX} lần, mai hãy quay lại.";
             return null;
         }
@@ -101,7 +101,7 @@ namespace LacKiem.Sim
             Dungeon = null; Enter(YenVanGen.MAP, new Pt(YenVanGen.ZONE[0][0], YenVanGen.ZONE[0][1])); Dungeon = d;
             foreach (var a in Allies) { a.Hp = a.St.HpMax; a.Mp = a.St.MpMax; if (a.State == "dead") { a.State = "idle"; a.StateT = 0; } }
             d.Yv.JjgId = YvProp(d, "jjg", YenVanGen.NPC["jjg:0"]).Id;
-            Log($"Vào {YenVan.NAME} bản {YenVan.ModeName(mode)}, lượt {Js.Num(C.Mats[YenVan.K_N])}/{YenVan.DAY_MAX} hôm nay. Đội có {d.Yv.Routes} lưu phái; cả phó bản tối đa {Js.Num(YenVan.MISSION / 60)} phút.", "quest");
+            Log($"Vào {YenVan.NAME} bản {YenVan.ModeName(mode)}, lượt {Js.Grp(C.Mats[YenVan.K_N])}/{YenVan.DAY_MAX} hôm nay. Đội có {d.Yv.Routes} lưu phái; cả phó bản tối đa {Js.Grp(YenVan.MISSION / 60)} phút.", "quest");
             YvPrep(d, 1);
             return true;
         }
@@ -179,7 +179,7 @@ namespace LacKiem.Sim
             if (Dead || y.InDeath || Dist(Player.X, Player.Y, z[0], z[1]) > 30) YvPlace(Player, z, true);
             foreach (var a in Allies) { if (a.Hp <= 0 || Dist(a.X, a.Y, z[0], z[1]) > 30) YvPlace(a, z, true); }
             y.InDeath = false;
-            Log($"Ải {st} {YenVan.STAGE_NAME[st]}: đội trưởng nói chuyện với {YenVan.NPC[g]} để mở ải (tối đa {Js.Num(YenVan.PREP / 60)} phút).", "quest");
+            Log($"Ải {st} {YenVan.STAGE_NAME[st]}: đội trưởng nói chuyện với {YenVan.NPC[g]} để mở ải (tối đa {Js.Grp(YenVan.PREP / 60)} phút).", "quest");
             Emit(new QuestEvent()); Rev++;
         }
 
@@ -220,7 +220,7 @@ namespace LacKiem.Sim
             YvNextPhase(d);
             // Sao chép (vòng A15, Game.YenVan.Copy.cs): cả đội mang Chân Thiên Thần hạ phàm 5 phút
             if (y.Copy) YvGodOn(d);
-            Log($"Ải {d.Stage} {YenVan.STAGE_NAME[d.Stage]} bắt đầu, {Js.Num(YenVan.FIGHT / 60)} phút để vượt ải.", "quest");
+            Log($"Ải {d.Stage} {YenVan.STAGE_NAME[d.Stage]} bắt đầu, {Js.Grp(YenVan.FIGHT / 60)} phút để vượt ải.", "quest");
             Emit(new QuestEvent()); Rev++; return true;
         }
 
@@ -234,7 +234,7 @@ namespace LacKiem.Sim
             // Ngoài lúc chiến đấu (chuẩn bị, qua ải) thì đứng dậy ngay ở khu ải
             if (d.Yv.Phase != "fight") { YvPlace(Player, YenVanGen.ZONE[Math.Min(d.Stage, YenVanGen.ZONE.Length) - 1], true); Rev++; return; }
             YvPlace(Player, YenVanGen.DEATH, true); d.Yv.InDeath = true;
-            Log($"Hồi sinh ở khu chết. Muốn quay lại trận thì nói với Thanh Thanh Cô Nương ({Js.Num(YenVan.BACK_COST)} Thiên Kiêu Lệnh).", "info");
+            Log($"Hồi sinh ở khu chết. Muốn quay lại trận thì nói với Thanh Thanh Cô Nương ({Js.Grp(YenVan.BACK_COST)} Thiên Kiêu Lệnh).", "info");
             Rev++;
         }
         /// <summary>Người này đứng ở khu chết</summary>
@@ -258,7 +258,7 @@ namespace LacKiem.Sim
             var m = C.Mats; string lk = Shops.LOCK + ThuongHai.TKL;
             for (int i = 0; i < YenVan.BACK_COST; i++) { if (m[lk] >= 1) m[lk] = m[lk] - 1; else m[ThuongHai.TKL] = m[ThuongHai.TKL] - 1; }
             var d = Dungeon; YvPlace(Player, YenVanGen.TRAP_RESET[d.Stage], true); Player.Hp = Player.St.HpMax; Player.Mp = Player.St.MpMax; d.Yv.InDeath = false;
-            Log($"Đã trả {Js.Num(YenVan.BACK_COST)} Thiên Kiêu Lệnh, quay lại trận.", "info");
+            Log($"Đã trả {Js.Grp(YenVan.BACK_COST)} Thiên Kiêu Lệnh, quay lại trận.", "info");
             Rev++; return true;
         }
 
@@ -270,7 +270,7 @@ namespace LacKiem.Sim
         {
             var y = d.Yv ??= new YvState();
             y.MissionLeft -= dt;
-            if (y.MissionLeft <= 0) { LeaveDungeon($"Hết {Js.Num(YenVan.MISSION / 60)} phút, {YenVan.NAME} đóng lại, cả đội được đưa về thành."); return; }
+            if (y.MissionLeft <= 0) { LeaveDungeon($"Hết {Js.Grp(YenVan.MISSION / 60)} phút, {YenVan.NAME} đóng lại, cả đội được đưa về thành."); return; }
             foreach (var id in d.Props) { var pm = MobAlive(id); if (pm != null) { pm.Hp = pm.St.HpMax; pm.Target = 0; } }
             y.PhaseLeft -= dt;
             if (y.Phase == "prep")
@@ -335,7 +335,7 @@ namespace LacKiem.Sim
             Log($"Vượt ải {d.Stage} {YenVan.STAGE_NAME[d.Stage]} thành công!", "good");
             // Thưởng qua ải (vòng A11) và giao diện lật bài (vòng A12, Game.YenVan.Reward.cs)
             YvReward(d); YvFlipStart(d);
-            Log(d.Stage < DunLast(d) ? $"Sau {Js.Num(y.PhaseLeft)} giây cả đội sang ải {d.Stage + 1} {YenVan.STAGE_NAME[d.Stage + 1]}." : $"Đã qua ải cuối, cả đội về thành sau {Js.Num(y.PhaseLeft / 60)} phút.", "info");
+            Log(d.Stage < DunLast(d) ? $"Sau {Js.Grp(y.PhaseLeft)} giây cả đội sang ải {d.Stage + 1} {YenVan.STAGE_NAME[d.Stage + 1]}." : $"Đã qua ải cuối, cả đội về thành sau {Js.Grp(y.PhaseLeft / 60)} phút.", "info");
             Emit(new QuestEvent()); Rev++;
         }
 

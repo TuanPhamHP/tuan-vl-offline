@@ -41,7 +41,7 @@ namespace LacKiem.Sim
         void EatFood()
         {
             foodT = Jx2Combat.FOOD_T;
-            Log("Ăn Bánh Ngô: hồi " + Js.Num(Jx2Combat.FOOD_STAMINA * Jx2Combat.FOOD_T) + " thể lực trong " + Js.Num(Jx2Combat.FOOD_T) + " giây.", "good");
+            Log("Ăn Bánh Ngô: hồi " + Js.Grp(Jx2Combat.FOOD_STAMINA * Jx2Combat.FOOD_T) + " thể lực trong " + Js.Grp(Jx2Combat.FOOD_T) + " giây.", "good");
         }
     }
 }

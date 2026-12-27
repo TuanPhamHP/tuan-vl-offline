@@ -14,7 +14,7 @@ namespace LacKiem.Sim
         /// <summary>Vì sao chưa mở được rương (null là mở được): cấp, đứng xa Thủ khố</summary>
         public string BoxWhy()
         {
-            if (C.Lvl < BoxRules.LVL) return "Tới cấp " + Js.Num(BoxRules.LVL) + " mới thuê được rương.";
+            if (C.Lvl < BoxRules.LVL) return "Tới cấp " + Js.Grp(BoxRules.LVL) + " mới thuê được rương.";
             if (!Near("box")) return "Phải đứng gần Thủ khố.";
             return null;
         }
@@ -58,9 +58,9 @@ namespace LacKiem.Sim
         public string BoxExpandWhy()
         {
             var w = BoxWhy(); if (w != null) return w;
-            double next = C.BoxPages + 1; if (next > BoxRules.PAGES_MAX) return "Rương đã mở đủ " + Js.Num(BoxRules.PAGES_MAX) + " trang.";
+            double next = C.BoxPages + 1; if (next > BoxRules.PAGES_MAX) return "Rương đã mở đủ " + Js.Grp(BoxRules.PAGES_MAX) + " trang.";
             double need = BoxRules.PageCost(next);
-            return BoxKeys < need ? "Cần " + Js.Num(need) + " " + ItemLooks.Goods(BoxRules.KEY).Name + ", đang có " + Js.Num(BoxKeys) + "." : null;
+            return BoxKeys < need ? "Cần " + Js.Grp(need) + " " + ItemLooks.Goods(BoxRules.KEY).Name + ", đang có " + Js.Grp(BoxKeys) + "." : null;
         }
 
         /// <summary>Mở thêm một trang rương: tiêu lệnh bài, phần khóa trước rồi tới phần tự do</summary>
@@ -70,7 +70,7 @@ namespace LacKiem.Sim
             var c = C; double next = c.BoxPages + 1, need = BoxRules.PageCost(next);
             string lk = Shops.MatKey(BoxRules.KEY, true), fk = Shops.MatKey(BoxRules.KEY, false);
             double a = Math.Min(need, c.Mats[lk]); c.Mats[lk] = c.Mats[lk] - a; c.Mats[fk] = c.Mats[fk] - (need - a);
-            c.BoxPages = next; Log("Rương mở thêm trang " + Js.Num(next) + ", chứa được " + Js.Num(BoxCap) + " món.", "good");
+            c.BoxPages = next; Log("Rương mở thêm trang " + Js.Grp(next) + ", chứa được " + Js.Grp(BoxCap) + " món.", "good");
             Rev++; return true;
         }
     }

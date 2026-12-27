@@ -292,7 +292,7 @@ namespace LacKiem.Sim
         {
             if (GhChatK <= 0) return;
             string text = gear ? $"{g.Def.Name} vừa sắm trọn bộ đồ {Items.Q_NAME[(int)Math.Min(Items.Q_NAME.Length - 1, PC_GEAR_Q + g.S.Gear)]}!"
-                : $"{g.Def.Name} cường hóa trang bị lên +{Js.Num(g.S.Plus)} thành công!";
+                : $"{g.Def.Name} cường hóa trang bị lên +{Js.Grp(g.S.Plus)} thành công!";
             ghQ.Add(new GhMsg { At = ghClock + GhNext() * 60, Who = g, Chan = "ht", Text = text, Tag = "ht_ok" });
         }
     }

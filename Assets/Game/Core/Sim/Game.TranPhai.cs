@@ -51,8 +51,8 @@ namespace LacKiem.Sim
             }
             if (names.Count == 0) return;
             c.Xp += xp; c.Money += money;
-            Log("Chiêu trấn phái từ cấp " + Js.Num(TranPhai.ULT_LEARN + 1) + " trở đi phải lĩnh hội Mật tịch trấn phái: " + string.Join(", ", names) + " về cấp "
-                + Js.Num(TranPhai.ULT_LEARN) + ", trả lại " + Js.Num(xp) + " kinh nghiệm và " + Economy.Money(money) + ".", "info");
+            Log("Chiêu trấn phái từ cấp " + Js.Grp(TranPhai.ULT_LEARN + 1) + " trở đi phải lĩnh hội Mật tịch trấn phái: " + string.Join(", ", names) + " về cấp "
+                + Js.Grp(TranPhai.ULT_LEARN) + ", trả lại " + Js.Grp(xp) + " kinh nghiệm và " + Economy.Money(money) + ".", "info");
         }
 
         /* ---------------- Ghép tàn quyển ở sư phụ lưu phái ---------------- */

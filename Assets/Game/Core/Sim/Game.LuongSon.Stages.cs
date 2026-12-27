@@ -94,7 +94,7 @@ namespace LacKiem.Sim
             if (!InLs || Dungeon.Stage != 2 || Dungeon.Ls.Phase != "fight") return "Chỉ gọi trợ thủ khi đang đánh ở Khoái Hoạt Lâm.";
             var v = Dungeon.Ls; var w = MobAlive(v.WaitId); if (w == null || Dist(Player.X, Player.Y, w.X, w.Y) > 3) return "Đứng gần Lỗ Tuần Nghĩa mới gọi trợ thủ được.";
             if (type < 0 || type > 3) return "Không có trợ thủ này.";
-            return v.HelperCd > 0 ? $"Còn {Js.Num(Math.Ceiling(v.HelperCd))} giây mới gọi lại được." : null;
+            return v.HelperCd > 0 ? $"Còn {Js.Grp(Math.Ceiling(v.HelperCd))} giây mới gọi lại được." : null;
         }
         /// <summary>Lỗ Tuần Nghĩa gọi trợ thủ (stage_2.lua dòng 69 tới 110): đứng ở POS 5 30 giây, hồi 30 giây</summary>
         public bool LsHelper(int type)
@@ -134,7 +134,7 @@ namespace LacKiem.Sim
         {
             var v = d.Ls; v.Phase = "hunt"; v.PhaseLeft = LuongSon.HUNT_T; v.T = 0; v.WaveAt = 0; v.RivalAt = LuongSon.RIVAL_GAP; v.Score = v.Rival = 0;
             Log("Bạn: Thay bằng chúng ta cùng so tài.", "chat-me");
-            Log($"So tài săn bắn {Js.Num(LuongSon.HUNT_T)} giây: mỗi con thú hạ được +1 điểm cho đội.", "quest");
+            Log($"So tài săn bắn {Js.Grp(LuongSon.HUNT_T)} giây: mỗi con thú hạ được +1 điểm cho đội.", "quest");
             Emit(new QuestEvent()); Rev++;
         }
         void LsHunt(DungeonState d, double dt)

@@ -152,6 +152,8 @@ namespace LacKiem.Runtime
             matAlpha = new Material(sh) { name = "trang suc alpha" };
             matAlpha.SetFloat("_Add", 0); matAlpha.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha); matAlpha.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
             foreach (var m in new[] { matAdd, matAlpha }) m.SetFloat("_ZTest", (float)UnityEngine.Rendering.CompareFunction.LessEqual);
+            // Chân dung (nền trong suốt): phần cộng sáng ghi alpha để UI ghép ảnh còn thấy cánh, quầng ngoài thân người
+            if (body != null && body.AlphaFx) matAdd.SetFloat("_AddA", 1);
             mpb = new MaterialPropertyBlock();
             return true;
         }

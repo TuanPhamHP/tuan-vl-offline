@@ -16,7 +16,7 @@ namespace LacKiem.Sim
             var c = C;
             if (c.Sect == "tanthu") return "Cần gia nhập môn phái mới mở được Dung Luyện.";
             if (c.Rebirth < DungLuyen.OPEN_REBIRTH || c.Lvl < DungLuyen.OPEN_LVL)
-                return $"Cần trùng sinh {Js.Num(DungLuyen.OPEN_REBIRTH)} lần và cấp {Js.Num(DungLuyen.OPEN_LVL)} mới mở được Dung Luyện.";
+                return $"Cần trùng sinh {Js.Grp(DungLuyen.OPEN_REBIRTH)} lần và cấp {Js.Grp(DungLuyen.OPEN_LVL)} mới mở được Dung Luyện.";
             return null;
         }
         public bool DlOpen => DlOpenWhy() == null;
@@ -55,7 +55,7 @@ namespace LacKiem.Sim
             double xp = 0; foreach (var (fid, x) in DungLuyen.PARTS[p].Feed[DlRank(p)]) if (fid == id) xp = x;
             int l0 = DlLvl(p);
             TakeGoods(id, n); DlAddXp(p, n * xp);
-            Log($"Dung luyện {DungLuyen.PARTS[p].Name}: dùng {Js.Num(n)} {ItemLooks.Goods(id)?.Name}" + (DlLvl(p) > l0 ? $", lên cấp {Js.Num(DlLvl(p))}." : "."), "good");
+            Log($"Dung luyện {DungLuyen.PARTS[p].Name}: dùng {Js.Grp(n)} {ItemLooks.Goods(id)?.Name}" + (DlLvl(p) > l0 ? $", lên cấp {Js.Grp(DlLvl(p))}." : "."), "good");
             Refresh(); Rev++; return true;
         }
         /// <summary>Cộng kinh nghiệm vào vị trí p: lên cấp mỗi khi đầy thanh, dừng ở cấp tối đa của bậc và bỏ phần dư</summary>
@@ -77,7 +77,7 @@ namespace LacKiem.Sim
             {
                 int l0 = DlLvl(p); double pu = 0;
                 foreach (var (pp, fid, n, x) in plan) { if (pp != p) continue; TakeGoods(fid, n); DlAddXp(p, n * x); pu += n; }
-                if (pu > 0) { used += pu; parts.Add($"{DungLuyen.PARTS[p].Name} {Js.Num(pu)} món" + (DlLvl(p) > l0 ? $" (cấp {Js.Num(DlLvl(p))})" : "")); }
+                if (pu > 0) { used += pu; parts.Add($"{DungLuyen.PARTS[p].Name} {Js.Grp(pu)} món" + (DlLvl(p) > l0 ? $" (cấp {Js.Grp(DlLvl(p))})" : "")); }
             }
             if (used > 0) { Log("Luyện nhanh: " + string.Join(", ", parts) + ".", "good"); Refresh(); Rev++; }
             return used;
@@ -121,9 +121,9 @@ namespace LacKiem.Sim
             var w = DlOpenWhy(); if (w != null) return w;
             if (p < 0 || p >= DungLuyen.PARTS.Length) return "Chưa chọn vị trí.";
             if (DlRank(p) >= DungLuyen.MAX_RANK) return "Vị trí này đã đạt bậc tối đa.";
-            if (DlLvl(p) < DlCap(p)) return $"Cần đạt cấp {Js.Num(DlCap(p))} mới tăng bậc được.";
+            if (DlLvl(p) < DlCap(p)) return $"Cần đạt cấp {Js.Grp(DlCap(p))} mới tăng bậc được.";
             foreach (var (id, n) in DungLuyen.PARTS[p].Up[DlRank(p)])
-                if (DlHave(id) < n) return $"Thiếu {Js.Num(n - DlHave(id))} {ItemLooks.Goods(id)?.Name ?? id}.";
+                if (DlHave(id) < n) return $"Thiếu {Js.Grp(n - DlHave(id))} {ItemLooks.Goods(id)?.Name ?? id}.";
             return null;
         }
         /// <summary>Tăng bậc vị trí p: trừ ba vật liệu (khóa trước), mở 10 cấp tiếp theo; luôn thành công</summary>
@@ -132,7 +132,7 @@ namespace LacKiem.Sim
             if (DlRankUpWhy(p) != null) return false;
             foreach (var (id, n) in DungLuyen.PARTS[p].Up[DlRank(p)]) TakeGoods(id, n);
             C.Mats[DungLuyen.RankKey(p)] = DlRank(p) + 1;
-            Log($"Tăng bậc {DungLuyen.PARTS[p].Name} lên bậc {Js.Num(DlRank(p))}: dung luyện tiếp tới cấp {Js.Num(DlCap(p))}.", "good");
+            Log($"Tăng bậc {DungLuyen.PARTS[p].Name} lên bậc {Js.Grp(DlRank(p))}: dung luyện tiếp tới cấp {Js.Grp(DlCap(p))}.", "good");
             Rev++; return true;
         }
 
@@ -152,7 +152,7 @@ namespace LacKiem.Sim
             {
                 acc += w; if (r >= acc) continue;
                 var k = Shops.MatKey(id, true); C.Mats[k] = Math.Max(0, C.Mats[k]) + n;
-                Log($"{from}: thưởng Ly Đảo {Js.Num(n)} {ItemLooks.Goods(id)?.Name}.", "good"); Rev++;
+                Log($"{from}: thưởng Ly Đảo {Js.Grp(n)} {ItemLooks.Goods(id)?.Name}.", "good"); Rev++;
                 return;
             }
         }

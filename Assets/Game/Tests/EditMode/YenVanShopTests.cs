@@ -110,7 +110,7 @@ namespace LacKiem.Tests
             var g = NewGame(); var c = g.C; Give(c, VanSuc.DONG_QUYEN, 5); Give(c, VanSuc.THIET_QUYEN, 500); GiveSides(c, 500);
             // Danh vọng chung cao không mở hàng; danh vọng Chiết Xung Xã mới mở
             c.Fame = 1e6; c.Mats[YenVan.K_FAME] = 0;
-            StringAssert.Contains("danh vọng Chiết Xung Xã đạt 2000 (Bộc lộ tài năng), đang có 0", g.BuyGoodsWhy(VanSuc.SHOP, Cart(("kb_vo1_ao", 1))));
+            StringAssert.Contains("danh vọng Chiết Xung Xã đạt 2.000 (Bộc lộ tài năng), đang có 0", g.BuyGoodsWhy(VanSuc.SHOP, Cart(("kb_vo1_ao", 1))));
             Assert.IsNull(g.BuyGoodsWhy(VanSuc.SHOP, Cart(("kb_vo1_dau", 1))), "mũ mở từ 0");
             c.Mats[YenVan.K_FAME] = 1999.5; Assert.IsNotNull(g.BuyGoodsWhy(VanSuc.SHOP, Cart(("kb_vo2_ao", 1))));
             c.Mats[YenVan.K_FAME] = 2000; Assert.IsNull(g.BuyGoodsWhy(VanSuc.SHOP, Cart(("kb_vo2_ao", 1))));

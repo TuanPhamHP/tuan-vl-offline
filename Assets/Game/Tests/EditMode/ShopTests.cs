@@ -330,7 +330,7 @@ namespace LacKiem.Tests
             Assert.AreEqual("Dùng: cộng 8 giờ treo máy lúc rời game, kinh nghiệm trong thời gian đó nhân 1,5.", Shops.UseLine(Economy.PILL_DAI, false));
             Assert.AreEqual("Dùng khi trùng sinh.", Shops.UseLine("loi_luan_hoi", true));
             StringAssert.StartsWith("Đổi Chân Quyển ở Nhà Sưu Tầm Mật Tịch", Shops.UseLine("manh_mat_tich", true), "Mảnh Mật Tịch đổi được Chân Quyển từ vòng M3 (Data/MatTichNguon.UseLine)");
-            Assert.AreEqual("Dùng: tu vi +1000 để tọa thiền luyện mật tịch.", Shops.UseLine("tu_chan_yeu_quyet", true));
+            Assert.AreEqual("Dùng: tu vi +1.000 để tọa thiền luyện mật tịch.", Shops.UseLine("tu_chan_yeu_quyet", true));
             Assert.AreEqual("Công dụng sẽ mở ở bản sau.", Shops.UseLine("bua_x2_kn", false));
             Assert.IsTrue(Shops.Usable(Economy.PILL) && Shops.Usable(Economy.PILL_DAI) && !Shops.Usable("loi_luan_hoi") && Shops.Usable("tu_chan_yeu_quyet") && Shops.Usable("dai_nhan_sam") && !Shops.Usable("nu_oa_tinh_thach"));
             // Danh sách món cho Túi đồ: món đang bán trừ ngựa, rồi món của hai quầy cũ (người đã mua vẫn thấy); không lặp, đan ủy thác đứng đầu

@@ -22,7 +22,7 @@ namespace LacKiem.Sim
             if (!Near("rebirth")) return "Phải tới gặp Bách Hiểu Sinh.";
             if (CsRoute == r) return "Đang tu hướng " + ChuyenSinhTrang.RouteName(r) + ".";
             if (CsRoute != 0 && CsTang >= 1 && c.LsT < ChuyenSinhTrang.ChangeLsT(CsTang))
-                return "Đổi hướng cần " + Js.Num(ChuyenSinhTrang.ChangeLsT(CsTang)) + " linh thạch (" + Js.Num(CsTang * ChuyenSinhTrang.CHANGE_XU) + " Xu).";
+                return "Đổi hướng cần " + Js.Grp(ChuyenSinhTrang.ChangeLsT(CsTang)) + " linh thạch (" + Js.Grp(CsTang * ChuyenSinhTrang.CHANGE_XU) + " Xu).";
             return null;
         }
 
@@ -90,7 +90,7 @@ namespace LacKiem.Sim
             }
             if (uls.Count > 0) Log("Nhận uẩn linh chuyển sinh vào ngăn Uẩn Linh của Tủ áo: " + string.Join(", ", uls) + ".", "good");
             Player.Look = Chars.LookOf(c); Refresh(); Rev++;
-            if (got.Count > 0) Log("Nhận ngoại trang chuyển sinh tầng " + Js.Num(tang) + " hướng " + ChuyenSinhTrang.RouteName(route) + ": " + string.Join(", ", got) + ".", "good");
+            if (got.Count > 0) Log("Nhận ngoại trang chuyển sinh tầng " + Js.Grp(tang) + " hướng " + ChuyenSinhTrang.RouteName(route) + ": " + string.Join(", ", got) + ".", "good");
             return got.Count;
         }
 

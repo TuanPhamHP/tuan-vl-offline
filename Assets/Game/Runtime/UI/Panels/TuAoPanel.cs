@@ -30,8 +30,8 @@ namespace LacKiem.Runtime.UI
         int tab, part; string sel; Item preview; string previewT;
         /// <summary>Chọn ở các thẻ không phải món ngoại trang: thú cưỡi (thẻ Thú cưỡi, hàng ngựa của Quyến rũ), bộ món của hộp, túi (Quyến rũ: tên,
         /// mẫu từng món, món đang xem thẻ), uẩn linh (idx), hàng Quyến rũ đang chọn</summary>
-        string selMount, selSetName, selPiece; List<string> selSet; int selUl, qrSel = -1;
-        void ClearSel() { sel = null; selMount = null; selSet = null; selSetName = null; selPiece = null; selUl = 0; qrSel = -1; }
+        string selMount, selSetName, selPiece, selGoods; List<string> selSet; int selUl, qrSel = -1;
+        void ClearSel() { sel = null; selMount = null; selSet = null; selSetName = null; selPiece = null; selGoods = null; selUl = 0; qrSel = -1; }
         /// <summary>Thẻ mở sẵn ở lần mở bảng kế (bảng Nhân vật, DevShot)</summary>
         public static int Want = -1;
         /// <summary>Mục của thẻ Uẩn Linh: ngăn (uẩn linh đang giữ, phối phương), bốn loại tiệm đổi của server, tiệm vật liệu</summary>
@@ -138,19 +138,25 @@ namespace LacKiem.Runtime.UI
                 var tpls = new List<ItemTpl>(); foreach (var t in selSet) { var x = Jx2Items.Get(t); if (x != null) tpls.Add(x); }
                 if (tpls.Count > 0)
                 {
-                    var pick = Jx2Items.Get(selPiece ?? "") ?? tpls[0]; var cur = c.Equip[pick.Slot];
+                    // Chưa chạm món nào của bộ thì thẻ bên phải là chính hộp, túi (tranh gốc JX2), chạm một món thì thẻ món đó
+                    var pick = selPiece != null ? Jx2Items.Get(selPiece) : null;
                     cols.Add(TryOn(g, tpls, null, selSetName, SetList(tpls, pick)));
-                    cols.Add(GearUi.Card(g, ThoiTrang.Preview(pick), "Xem trước", false, cur != null, cur, null, 300));
+                    if (pick != null) { var cur = c.Equip[pick.Slot]; cols.Add(GearUi.Card(g, ThoiTrang.Preview(pick), "Xem trước", false, cur != null, cur, null, 300)); }
+                    else if (qrSel >= 0) cols.Add(WareCard(g, qrSel, tpls.Count));
                     return;
                 }
             }
-            if (tab == T_UL && selUl > 0 && ThoiTrang.Ul(selUl) is UlDef u && UlPreview(g, u) is Item ui)
+            // Uẩn Linh: chân dung mặc ngoại trang phần đó mang uẩn linh, thẻ bên phải là chính uẩn linh (tranh gốc JX2, tác dụng)
+            if (tab == T_UL && selUl > 0 && ThoiTrang.Ul(selUl) is UlDef u)
             {
-                var st0 = Jx2Items.Get(ui.T); var cur = c.Equip[ui.Slot];
-                cols.Add(TryOn(g, new[] { st0 }, null, Items.ItemName(ui) + " · " + ThoiTrang.UlShort(u) + " " + Fmt.Num(u.Lvl)));
-                cols.Add(GearUi.Card(g, ui, "Xem trước", false, cur != null, cur, null, 300));
+                var ui = UlPreview(g, u);
+                if (ui != null) cols.Add(TryOn(g, new[] { Jx2Items.Get(ui.T) }, null, Items.ItemName(ui) + " · " + ThoiTrang.UlShort(u) + " " + Fmt.Num(u.Lvl)));
+                else NoTry();
+                cols.Add(UlCard(g, u, ui));
                 return;
             }
+            // Vật liệu ở mục Vật liệu của thẻ Uẩn Linh: thẻ món hàng như Túi đồ
+            if (tab == T_UL && selGoods != null && ItemLooks.Goods(selGoods) != null) { NoTry(); cols.Add(GearUi.GoodsCard(g, selGoods, 300)); return; }
             var st = sel != null ? Jx2Items.Get(sel) : null;
             if (st == null) { NoTry(); return; }
             if (previewT != sel) { preview = ThoiTrang.Preview(st); previewT = sel; }
@@ -359,7 +365,9 @@ namespace LacKiem.Runtime.UI
                 var cnt = Lbl(Fmt.Num(have), 11, Theme.TX1, true); Abs(cnt, null, null, 2, 0); cell.Add(cnt);
                 if (have < 1) cell.style.opacity = 0.5f;
                 w.Add(cell);
-                var nm = Lbl(d.Name, 10, have > 0 ? Theme.TX2 : Theme.TX4); nm.style.whiteSpace = WhiteSpace.Normal; nm.style.unityTextAlign = TextAnchor.UpperCenter; nm.style.marginTop = 1;
+                // Tên gọn tối đa hai dòng (tên đủ "Thiên Huyễn Khắc Bản cấp 1" từng xuống ba dòng trên điện thoại); tên đủ ở tooltip
+                var nm = Lbl(MatShort(d.Name), 10, have > 0 ? Theme.TX2 : Theme.TX4); nm.style.whiteSpace = WhiteSpace.Normal; nm.style.unityTextAlign = TextAnchor.UpperCenter; nm.style.marginTop = 1;
+                nm.style.maxHeight = 27; nm.style.overflow = Overflow.Hidden;
                 w.Add(nm);
                 r.Add(w);
             }
@@ -367,6 +375,11 @@ namespace LacKiem.Runtime.UI
         }
         /// <summary>Bề rộng một ô của dải vật liệu (ô icon và tên hai dòng dưới)</summary>
         const float MAT_W = 74;
+        /// <summary>
+        /// Tên vật liệu dưới ô của dải: bỏ chữ đã rõ theo ngữ cảnh thẻ Uẩn Linh ("Thiên Huyễn Khắc Bản cấp 1" thành "Thiên Huyễn cấp 1", "Tinh Hoa
+        /// Uẩn Linh Cấp 4" thành "Tinh Hoa cấp 4") để vừa hai dòng
+        /// </summary>
+        static string MatShort(string name) => name.Replace("Khắc Bản ", "").Replace("Uẩn Linh ", "").Replace(" Cấp ", " cấp ");
 
         /// <summary>Danh vọng ba phe đang có (Game.DanhVong.cs): "Thiên Hành Tiêu Cục 2.000, Lục Phiến Môn chưa mở, …"</summary>
         static string DvNow(Game g)
@@ -399,6 +412,9 @@ namespace LacKiem.Runtime.UI
                 var info = new VisualElement(); info.style.flexGrow = 1; info.style.flexShrink = 1; info.style.minWidth = 0;
                 info.Add(Lbl((ItemLooks.Goods(id)?.Name ?? id) + (x.Bind ? " · khóa" : ""), 14, "#f0e6d2", true));
                 r.Add(info);
+                SelBg(r, selGoods == id);
+                r.RegisterCallback<ClickEvent>(e => { if (e.target is Button) return; string k = selGoods == id ? null : id; ClearSel(); selGoods = k; Host.Refresh(); });
+                r.pickingMode = PickingMode.Position;
             }
             var cost = Lbl(CostText(x), 12, GearUi.DIM); cost.style.marginRight = 6; cost.style.flexShrink = 1; cost.style.whiteSpace = WhiteSpace.Normal; cost.style.maxWidth = 220;
             r.Add(cost);
@@ -495,6 +511,24 @@ namespace LacKiem.Runtime.UI
             var el = Lbl(eff.Count > 0 ? string.Join(", ", eff) : "chưa có tác dụng", 12, Theme.AFF); el.style.whiteSpace = WhiteSpace.Normal; info.Add(el);
             r.Add(info);
             return r;
+        }
+        /// <summary>
+        /// Thẻ xem trước của uẩn linh u: tranh lớn gốc JX2 (icon lớn của cixiu.txt, TuAoArt.Ul) viền màu theo cấp, phần, cấp, tác dụng theo thang
+        /// của game, đang giữ, phối phương; ui là ngoại trang đang xem thử trên chân dung (null khi phần đó chưa có món nào)
+        /// </summary>
+        VisualElement UlCard(Game g, UlDef u, Item ui)
+        {
+            double q = UlQ(u);
+            var card = GearUi.PicCard(TuAoArt.Ul(u), q, "Xem trước", ThoiTrang.UlShort(u) + " cấp " + Fmt.Num(u.Lvl), Items.Q_NAME[(int)q], 300, out var box);
+            box.Add(GearUi.Line("Loại", "Uẩn linh · " + ThoiTrang.PartName(u.Slot)));
+            var eff = Jx2Attrs.Lines(ThoiTrang.UlEffect(u));
+            var el = Lbl(eff.Count > 0 ? string.Join(", ", eff) : "Chưa có tác dụng.", 13, Theme.AFF); el.style.whiteSpace = WhiteSpace.Normal; el.style.marginTop = 2; el.style.marginBottom = 4; box.Add(el);
+            double have = g.TtUlHave(u.Idx);
+            box.Add(GearUi.Line("Đang giữ", have >= 1 ? Fmt.Num(have) : "chưa có"));
+            box.Add(GearUi.Line("Phối phương", g.TtUlLearned(u.Idx) ? "đã lưu vào tủ" : "chưa lưu"));
+            var l = Lbl(ui != null ? $"Chân dung mặc {Items.ItemName(ui)} mang uẩn linh này; uẩn linh chỉ thêm dòng thuộc tính, không đổi hình." : "Chưa có ngoại trang phần này để xem thử.", 12, Theme.LORE);
+            l.style.whiteSpace = WhiteSpace.Normal; l.style.marginTop = 6; box.Add(l);
+            return card;
         }
         /// <summary>Màu viền ô uẩn linh theo cấp món: 1–2 thường, 3–4 tốt, 5–6 hiếm, 7 cực phẩm, 8 trở lên thần binh</summary>
         static double UlQ(UlDef u) => u.Lvl >= 8 ? 4 : u.Lvl >= 7 ? 3 : u.Lvl >= 5 ? 2 : u.Lvl >= 3 ? 1 : 0;

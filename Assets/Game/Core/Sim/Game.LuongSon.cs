@@ -70,10 +70,10 @@ namespace LacKiem.Sim
             if (Testing != null || Duel != null || Bf != null) return "Đang bận việc khác.";
             if (!NearNpc(Map.Def.Id + "_ls")) return "Phải đứng gần Thần Hành Thái Bảo Đới Tông.";
             if (Allies.Count + 1 < LuongSon.PARTY_MIN) return $"Cần tổ đội từ {LuongSon.PARTY_MIN} người (tính cả đồng đội).";
-            if (C.Lvl < LuongSon.ENTER_LVL || Allies.Exists(a => a.Lvl < LuongSon.ENTER_LVL)) return $"Mọi người trong đội phải từ cấp {Js.Num(LuongSon.ENTER_LVL)}.";
+            if (C.Lvl < LuongSon.ENTER_LVL || Allies.Exists(a => a.Lvl < LuongSon.ENTER_LVL)) return $"Mọi người trong đội phải từ cấp {Js.Grp(LuongSon.ENTER_LVL)}.";
             if (string.IsNullOrEmpty(C.Sect) || C.Sect == "tanthu") return "Phải gia nhập môn phái mới vào được.";
-            if (LsToday >= LuongSon.DAY_MAX) return $"Hôm nay đã vào đủ {Js.Num(LuongSon.DAY_MAX)} lượt.";
-            if (tkl) return TklHave() < LuongSon.TKL ? $"Thiên Kiêu Lệnh mang theo trên người không đủ {Js.Num(LuongSon.TKL)}!" : null;
+            if (LsToday >= LuongSon.DAY_MAX) return $"Hôm nay đã vào đủ {Js.Grp(LuongSon.DAY_MAX)} lượt.";
+            if (tkl) return TklHave() < LuongSon.TKL ? $"Thiên Kiêu Lệnh mang theo trên người không đủ {Js.Grp(LuongSon.TKL)}!" : null;
             return TinhLucWhy(LuongSon.ENERGY);
         }
 
@@ -90,7 +90,7 @@ namespace LacKiem.Sim
             Stop(); Channel = null;
             Dungeon = null; Enter(LuongSonGen.MAP, new Pt(LuongSonGen.ENTRY[0], LuongSonGen.ENTRY[1])); Dungeon = d;
             foreach (var a in Allies) { a.Hp = a.St.HpMax; a.Mp = a.St.MpMax; if (a.State == "dead") { a.State = "idle"; a.StateT = 0; } }
-            Log($"Vào {LuongSon.NAME} bản {LuongSon.ModeName(mode)} (lượt {Js.Num(C.Mats[LuongSon.K_N])}/{Js.Num(LuongSon.DAY_MAX)} hôm nay). Đội có {d.Ls.Routes} lưu phái.", "quest");
+            Log($"Vào {LuongSon.NAME} bản {LuongSon.ModeName(mode)} (lượt {Js.Grp(C.Mats[LuongSon.K_N])}/{Js.Grp(LuongSon.DAY_MAX)} hôm nay). Đội có {d.Ls.Routes} lưu phái.", "quest");
             LsWait(d, tkl ? 5 : 1);
             return true;
         }
@@ -163,8 +163,8 @@ namespace LacKiem.Sim
                 case LuongSon.HIDE_KNIGHT: v.WaitId = LsMob(d, S["doi_tong"][0], null, LsPos(b, 11)[0], LsPos(b, 11)[1], true).Id; break;
             }
             if (!again) LsMoveTeam(st == 5 ? LuongSonGen.ST5_START : st == 6 ? LuongSonGen.ST6_WAIT : st == 1 ? LuongSonGen.ENTRY : LsPos(b, 13), true);
-            Log(st == 6 ? $"{LuongSon.STAGE_NAME[6]}: nói với Đới Tông để tiếp nhận khiêu chiến ({Js.Num(LuongSon.ST6_TKL)} Thiên Kiêu Lệnh mỗi boss, tối đa {LuongSon.ST6_MAX} boss)."
-                : $"Ải {LuongSon.STAGE_NAME[st]}: đội trưởng nói với {MobAlive(v.WaitId)?.Name} để bắt đầu (tối đa {Js.Num(LuongSon.WAIT_MAX / 60)} phút).", "quest");
+            Log(st == 6 ? $"{LuongSon.STAGE_NAME[6]}: nói với Đới Tông để tiếp nhận khiêu chiến ({Js.Grp(LuongSon.ST6_TKL)} Thiên Kiêu Lệnh mỗi boss, tối đa {LuongSon.ST6_MAX} boss)."
+                : $"Ải {LuongSon.STAGE_NAME[st]}: đội trưởng nói với {MobAlive(v.WaitId)?.Name} để bắt đầu (tối đa {Js.Grp(LuongSon.WAIT_MAX / 60)} phút).", "quest");
             Emit(new QuestEvent()); Rev++;
         }
 
@@ -303,7 +303,7 @@ namespace LacKiem.Sim
             double cx = double.IsNaN(x) ? (st == 6 ? LuongSonGen.ST6_BOSS[0] : LsPos(Math.Max(1, b), 10)[0]) : x, cy = double.IsNaN(y) ? (st == 6 ? LuongSonGen.ST6_BOSS[1] : LsPos(Math.Max(1, b), 10)[1]) : y;
             double jx2 = st == 6 ? (k >= 4 ? LuongSon.XP_TN_LAST : LuongSon.XP_TN) : st == 5 ? LuongSon.XP[Math.Min(4, k)] : LuongSon.XP[Math.Min(4, b)];
             double xp = WorldBoss.Xp(jx2 * (1 + VanKiemTrungCards.ROUTE_XP_ADD[Math.Max(0, Math.Min(7, v.Routes - 1))]), C.Lvl, C.Rebirth); GainXp(xp);
-            Log($"Vượt ải {LuongSon.STAGE_NAME[st]}{(k > 0 ? $" (boss thứ {k})" : "")}! Nhận {Js.Num(xp)} kinh nghiệm ({v.Routes} lưu phái).", "good");
+            Log($"Vượt ải {LuongSon.STAGE_NAME[st]}{(k > 0 ? $" (boss thứ {k})" : "")}! Nhận {Js.Grp(xp)} kinh nghiệm ({v.Routes} lưu phái).", "good");
             // Hộp Quà Sự Kiện (Game.SuKienThang.cs, ksg_system_listener.lua)
             SktGive(SuKienThang.SRC_DUN, "Vượt ải " + LuongSon.STAGE_NAME[st]);
             // Rương: ải 1, 2, 3 (và ải ẩn thay 2, 3): Rương Đồng theo ải, 4 Rương Bạc; ải 4: Kim Rương 1; ải 5 boss 1-3 như ải 1-3, boss 4 Kim Rương 1;
@@ -397,7 +397,7 @@ namespace LacKiem.Sim
             var m = MobAlive(id); if (m == null) return "Rương đã bị mở.";
             if (Dist(m.X, m.Y, Player.X, Player.Y) > 2.5) return "Đứng gần rương hơn mới mở được.";
             if (Dead) return "Đang trọng thương.";
-            if (m.Name == "Rương Bạc" && TklHave() < LuongSon.YIN_TKL) return $"Mở Rương Bạc cần {Js.Num(LuongSon.YIN_TKL)} Thiên Kiêu Lệnh!";
+            if (m.Name == "Rương Bạc" && TklHave() < LuongSon.YIN_TKL) return $"Mở Rương Bạc cần {Js.Grp(LuongSon.YIN_TKL)} Thiên Kiêu Lệnh!";
             if (Chars.BagFull(C)) return "Hành trang đã đầy.";
             return null;
         }
@@ -471,7 +471,7 @@ namespace LacKiem.Sim
             C.Mats[LsTk(i, "giu")] = 2;
             double xp = WorldBoss.Xp(LuongSon.TASK_XP[i], C.Lvl, C.Rebirth); GainXp(xp);
             string hc = VanSuc.HUAN_CHUONG; C.Mats[hc] = Math.Max(0, C.Mats[hc]) + 1;
-            Log($"Trả việc {LuongSon.TASK_NAME[i]}: {Js.Num(xp)} kinh nghiệm, 1 Huân chương anh hùng.", "good");
+            Log($"Trả việc {LuongSon.TASK_NAME[i]}: {Js.Grp(xp)} kinh nghiệm, 1 Huân chương anh hùng.", "good");
             KmGainQi(KinhMach.QI_DAILY[i + 1], "Việc " + LuongSon.TASK_NAME[i]);
             // Dung Luyện, nguồn tạm (dung-luyen.md mục 3.5): một lần rút thưởng miễn phí Ly Đảo
             DlDungeonDraw("Việc " + LuongSon.TASK_NAME[i]);

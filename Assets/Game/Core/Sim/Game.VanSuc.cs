@@ -109,10 +109,10 @@ namespace LacKiem.Sim
         public string VsGuideWhy()
         {
             if (VsGuideTaken) return "Thiếu hiệp đã nhận chỉ dẫn Văn Sức rồi.";
-            if (C.Lvl < VanSuc.REQ_LVL) return "Tới cấp " + Js.Num(VanSuc.REQ_LVL) + " mới nhận được chỉ dẫn Văn Sức.";
+            if (C.Lvl < VanSuc.REQ_LVL) return "Tới cấp " + Js.Grp(VanSuc.REQ_LVL) + " mới nhận được chỉ dẫn Văn Sức.";
             if (!Near(VanSuc.GUIDE_ROLE)) return "Phải đứng gần Võ Lâm Minh trưởng lão Bách Hiểu Sinh.";
             int need = 0; foreach (var g in VsGuideGifts()) if (GoodsHave(g.Key, true) < 1 && GoodsHave(g.Key, false) < 1) need++;
-            if (Chars.BagFree(C) < need) return "Hành trang cần " + Js.Num(need) + " ô trống để nhận chỉ dẫn.";
+            if (Chars.BagFree(C) < need) return "Hành trang cần " + Js.Grp(need) + " ô trống để nhận chỉ dẫn.";
             return null;
         }
 
@@ -207,11 +207,11 @@ namespace LacKiem.Sim
             if (!VanSuc.Is(it)) return "Chỉ cường hóa được Văn Sức.";
             if (!VsOwned(it)) return "Món này không ở trên người hay trong hành trang.";
             if (!Near(VanSuc.ROLE)) return "Phải đứng gần Thiên Công Xảo Thủ Lưu Thi Anh.";
-            var e = VsNextEnhance(it); if (e == null) return Items.ItemName(it) + " đã cường hóa tới +" + Js.Num(VanSuc.PlusMax) + ".";
+            var e = VsNextEnhance(it); if (e == null) return Items.ItemName(it) + " đã cường hóa tới +" + Js.Grp(VanSuc.PlusMax) + ".";
             double lk = VsHave(VanSuc.LUU_KIM);
-            if (lk < e.LuuKim) return "Lên +" + Js.Num(e.Lv) + " cần " + Js.Num(e.LuuKim) + " Lưu Kim, đang có " + Js.Num(lk) + ".";
+            if (lk < e.LuuKim) return "Lên +" + Js.Grp(e.Lv) + " cần " + Js.Grp(e.LuuKim) + " Lưu Kim, đang có " + Js.Grp(lk) + ".";
             double tv = VsHave(VanSuc.THIEN_VAN);
-            if (VsStoneUsed(e, stone) && tv < e.Stone) return "Cần " + Js.Num(e.Stone) + " Thiên Văn Thạch, đang có " + Js.Num(tv) + ".";
+            if (VsStoneUsed(e, stone) && tv < e.Stone) return "Cần " + Js.Grp(e.Stone) + " Thiên Văn Thạch, đang có " + Js.Grp(tv) + ".";
             return null;
         }
 
@@ -235,13 +235,13 @@ namespace LacKiem.Sim
                 // Hỏng không đá ở +11…+15 (Fail_1_Item 0): mất món (LOC_IE2_AL_DESTORY "Văn Sức biến mất"); giao diện đã hỏi lại (VsRisky)
                 C.Bag.Remove(it); foreach (var s in VanSuc.SLOTS) if (C.Equip[s] == it) C.Equip.Delete(s);
                 Emit(new EnhanceEvent { Ok = false, Plus = it.Plus });
-                Log("Cường hóa " + name + " lên +" + Js.Num(e.Lv) + " thất bại khi không đủ Thiên Văn Thạch: Văn Sức biến mất.", "bad");
+                Log("Cường hóa " + name + " lên +" + Js.Grp(e.Lv) + " thất bại khi không đủ Thiên Văn Thạch: Văn Sức biến mất.", "bad");
                 if (worn) Refresh();
                 Rev++; return "fail";
             }
             Emit(new EnhanceEvent { Ok = ok, Plus = it.Plus });
-            Log(ok ? "Cường hóa " + name + " thành công: lên +" + Js.Num(it.Plus) + "."
-                : "Cường hóa " + name + " thất bại" + (useStone ? ", Thiên Văn Thạch giữ được +" : ", còn +") + Js.Num(it.Plus) + ".", ok ? "good" : "bad");
+            Log(ok ? "Cường hóa " + name + " thành công: lên +" + Js.Grp(it.Plus) + "."
+                : "Cường hóa " + name + " thất bại" + (useStone ? ", Thiên Văn Thạch giữ được +" : ", còn +") + Js.Grp(it.Plus) + ".", ok ? "good" : "bad");
             if (worn) Refresh();
             Rev++; return ok ? "ok" : "fail";
         }
@@ -299,7 +299,7 @@ namespace LacKiem.Sim
                 if (bind) main.Bind = true;
             }
             Log(ok ? "Nâng phẩm chất " + from + " thành công: lên " + VanSuc.Q_NAME[(int)main.Q] + "."
-                : "Nâng phẩm chất " + from + " thất bại (" + Js.Num(rate) + "%), mất " + Js.Num(mats.Count) + " món nguyên liệu.", ok ? "good" : "bad");
+                : "Nâng phẩm chất " + from + " thất bại (" + Js.Grp(rate) + "%), mất " + Js.Grp(mats.Count) + " món nguyên liệu.", ok ? "good" : "bad");
             if (ok && VsWorn(main)) Refresh();
             Rev++; return ok ? "ok" : "fail";
         }
@@ -341,7 +341,7 @@ namespace LacKiem.Sim
             var first = four != null && four.Count > 0 ? four[0] : null; var p0 = VanSuc.Piece(first?.T);
             var cut = VanSuc.CutOf(p0?.Detail ?? 0); int need = cut != null ? VanSuc.CutNeed(cut) : VanSuc.CutNeed(VanSuc.CUTS[0]);
             if (!Near(VanSuc.ROLE)) return "Phải đứng gần Thiên Công Xảo Thủ Lưu Thi Anh.";
-            if (four == null || four.Count != need) return "Cần " + Js.Num(need) + " Văn Sức Hoàn Mỹ Cấp 2 cùng vị trí.";
+            if (four == null || four.Count != need) return "Cần " + Js.Grp(need) + " Văn Sức Hoàn Mỹ Cấp 2 cùng vị trí.";
             for (int i = 0; i < four.Count; i++)
             {
                 var x = four[i]; var px = VanSuc.Piece(x?.T);
@@ -370,7 +370,7 @@ namespace LacKiem.Sim
             {
                 // Không xảy ra với bảng hiện có (102%); nếu bảng đổi: mất nguyên liệu, giữ món chính như nâng phẩm chất
                 for (int i = cut.Main; i < four.Count; i++) C.Bag.Remove(four[i]);
-                Log("Chế khắc bản thất bại (" + Js.Num(rate) + "%), mất " + Js.Num(four.Count - cut.Main) + " món nguyên liệu.", "bad");
+                Log("Chế khắc bản thất bại (" + Js.Grp(rate) + "%), mất " + Js.Grp(four.Count - cut.Main) + " món nguyên liệu.", "bad");
                 Rev++; return "fail";
             }
             bool bind = false;
@@ -378,7 +378,7 @@ namespace LacKiem.Sim
             var m = C.Mats ??= new JsMap<double>(); string k = Shops.MatKey(id, bind); m[k] = m[k] + cut.Count;
             var look = ItemLooks.Goods(id); string name = look?.Name ?? id;
             Emit(new LootEvent { Kind = "item", Text = name, Q = look?.Quality ?? 3 });
-            Log("Chế tạo khắc bản từ " + Js.Num(four.Count) + " Văn Sức Hoàn Mỹ Cấp 2: nhận được " + Js.Num(cut.Count) + " " + name + (bind ? " (khóa vì có món khóa)." : "."), "good");
+            Log("Chế tạo khắc bản từ " + Js.Grp(four.Count) + " Văn Sức Hoàn Mỹ Cấp 2: nhận được " + Js.Grp(cut.Count) + " " + name + (bind ? " (khóa vì có món khóa)." : "."), "good");
             Rev++; return "ok";
         }
 
@@ -406,7 +406,7 @@ namespace LacKiem.Sim
             if (!VanSuc.RecycleOk(it)) return Items.ItemName(it) + " không thể bị tách: chỉ tách được Văn Sức cấp 1, cấp 2.";
             if (!Near(VanSuc.RECYCLE_ROLE)) return "Phải đứng gần Chủ tiệm vũ khí.";
             int need = VsRecycleRoom(it);
-            if (Chars.BagFree(C) + 1 < need) return "Tách trang bị nhận vật phẩm cần " + Js.Num(need) + " ô trống, túi không đủ chỗ.";
+            if (Chars.BagFree(C) + 1 < need) return "Tách trang bị nhận vật phẩm cần " + Js.Grp(need) + " ô trống, túi không đủ chỗ.";
             return null;
         }
 
@@ -421,8 +421,8 @@ namespace LacKiem.Sim
             var b = VanSuc.RecycleBack(it.Plus); string name = Items.ItemName(it); var m = C.Mats ??= new JsMap<double>();
             C.Bag.Remove(it);
             string got = "";
-            if (b.LuuKim > 0) { string k = Shops.MatKey(VanSuc.LUU_KIM, true); m[k] = m[k] + b.LuuKim; got += Js.Num(b.LuuKim) + " " + (ItemLooks.Goods(VanSuc.LUU_KIM)?.Name ?? "Lưu Kim"); }
-            if (b.ThienVan > 0) { string k = Shops.MatKey(VanSuc.THIEN_VAN, true); m[k] = m[k] + b.ThienVan; got += (got.Length > 0 ? ", " : "") + Js.Num(b.ThienVan) + " " + (ItemLooks.Goods(VanSuc.THIEN_VAN)?.Name ?? "Thiên Văn Thạch"); }
+            if (b.LuuKim > 0) { string k = Shops.MatKey(VanSuc.LUU_KIM, true); m[k] = m[k] + b.LuuKim; got += Js.Grp(b.LuuKim) + " " + (ItemLooks.Goods(VanSuc.LUU_KIM)?.Name ?? "Lưu Kim"); }
+            if (b.ThienVan > 0) { string k = Shops.MatKey(VanSuc.THIEN_VAN, true); m[k] = m[k] + b.ThienVan; got += (got.Length > 0 ? ", " : "") + Js.Grp(b.ThienVan) + " " + (ItemLooks.Goods(VanSuc.THIEN_VAN)?.Name ?? "Thiên Văn Thạch"); }
             if (got.Length > 0) Emit(new LootEvent { Kind = "item", Text = got, Q = 2 });
             Log(name + " đã bị tách" + (got.Length > 0 ? ": nhận được " + got + " (khóa)." : ", cường hóa +0 nên không nhận được gì."), got.Length > 0 ? "good" : "info");
             Rev++; return true;
@@ -482,7 +482,7 @@ namespace LacKiem.Sim
                 string id = t.BuffId; vsTrigVal[id] = t.V; vsTrigEnd = Math.Max(vsTrigEnd, C.Clock + t.Dur);
                 AddBuff(Player, new Buff
                 {
-                    Id = id, Name = "Văn Sức: " + (t.Atk ? "công" : "thủ") + " ngũ hành +" + Js.Num(t.V), T = t.Dur, Dur = t.Dur, Good = true, Src = Player.Id,
+                    Id = id, Name = "Văn Sức: " + (t.Atk ? "công" : "thủ") + " ngũ hành +" + Js.Grp(t.V), T = t.Dur, Dur = t.Dur, Good = true, Src = Player.Id,
                     Color = t.Atk ? "#ff9a6a" : "#7fc8ff",
                 });
             }

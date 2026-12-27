@@ -117,7 +117,7 @@ namespace LacKiem.Data
         {
             var d = OfSeed(seed); if (d == null) return null;
             return "Trồng trong thành, " + Js.Num(d.Grow / 60).Replace('.', ',') + " phút thì chín. Mỗi ngày trồng được " + Js.Num(d.DayCap) + " cây, mỗi lần một cây."
-                + (d.NeedSect ? " Cần cấp " + Js.Num(d.MinLvl) + " và đã vào phái." : " Cần cấp " + Js.Num(d.MinLvl) + ".");
+                + (d.NeedSect ? " Cần cấp " + Js.Grp(d.MinLvl) + " và đã vào phái." : " Cần cấp " + Js.Grp(d.MinLvl) + ".");
         }
     }
 }

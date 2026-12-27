@@ -62,7 +62,7 @@ namespace LacKiem.Sim
             m[k] = now;
             if (now < t.Need) return;
             m[NangDong.K_DPTS] = Math.Max(0, m[NangDong.K_DPTS]) + t.Pts; m[NangDong.K_WPTS] = Math.Max(0, m[NangDong.K_WPTS]) + t.Pts;
-            Log($"Năng động: xong \"{t.Name}\", +{Js.Num(t.Pts)} điểm (hôm nay {Js.Num(m[NangDong.K_DPTS])}, tuần {Js.Num(m[NangDong.K_WPTS])}).", "good");
+            Log($"Năng động: xong \"{t.Name}\", +{Js.Grp(t.Pts)} điểm (hôm nay {Js.Grp(m[NangDong.K_DPTS])}, tuần {Js.Grp(m[NangDong.K_WPTS])}).", "good");
             Rev++;
         }
 
@@ -110,20 +110,20 @@ namespace LacKiem.Sim
             var c = C; var m = c.Mats; var gift = NdGifts(week)[i]; string kc = week ? NangDong.K_WCLAIM : NangDong.K_DCLAIM;
             m[kc] = (long)m[kc] | (1L << i);
             var got = new List<string>(); double xp = NdXp(gift);
-            if (xp > 0) got.Add(Js.Num(xp) + " kinh nghiệm");
-            if (gift.LsK > 0) { c.LsK += gift.LsK; got.Add(Js.Num(gift.LsK) + " linh thạch khóa"); }
-            if (gift.LsT > 0) { c.LsT += gift.LsT; got.Add(Js.Num(gift.LsT) + " linh thạch"); }
-            if (gift.Nk > 0 && TL != null) { TL.Lt += gift.Nk; got.Add(Js.Num(gift.Nk) + " nguyên khí"); }
-            if (gift.Fame > 0) { GainFame(gift.Fame); got.Add(Js.Num(gift.Fame) + " danh vọng"); }
-            if (gift.Sumon > 0) { GainSumon(gift.Sumon); got.Add(Js.Num(gift.Sumon) + " điểm sư môn"); }
-            if (gift.TuVi > 0) { c.TuVi = Math.Min(TuViMax, c.TuVi + gift.TuVi); got.Add(Js.Num(gift.TuVi) + " điểm luyện"); }
-            if (gift.TieuY > 0) { m[ThoiTrang.K_PTS] = Math.Max(0, m[ThoiTrang.K_PTS]) + gift.TieuY; got.Add(Js.Num(gift.TieuY) + " Điểm Tiếu Y"); }
+            if (xp > 0) got.Add(Js.Grp(xp) + " kinh nghiệm");
+            if (gift.LsK > 0) { c.LsK += gift.LsK; got.Add(Js.Grp(gift.LsK) + " linh thạch khóa"); }
+            if (gift.LsT > 0) { c.LsT += gift.LsT; got.Add(Js.Grp(gift.LsT) + " linh thạch"); }
+            if (gift.Nk > 0 && TL != null) { TL.Lt += gift.Nk; got.Add(Js.Grp(gift.Nk) + " nguyên khí"); }
+            if (gift.Fame > 0) { GainFame(gift.Fame); got.Add(Js.Grp(gift.Fame) + " danh vọng"); }
+            if (gift.Sumon > 0) { GainSumon(gift.Sumon); got.Add(Js.Grp(gift.Sumon) + " điểm sư môn"); }
+            if (gift.TuVi > 0) { c.TuVi = Math.Min(TuViMax, c.TuVi + gift.TuVi); got.Add(Js.Grp(gift.TuVi) + " điểm luyện"); }
+            if (gift.TieuY > 0) { m[ThoiTrang.K_PTS] = Math.Max(0, m[ThoiTrang.K_PTS]) + gift.TieuY; got.Add(Js.Grp(gift.TieuY) + " Điểm Tiếu Y"); }
             if (gift.Boxes > 0 && SktGiveN(gift.Boxes, null) > 0) got.Add(Js.Num(gift.Boxes) + " " + SuKienThang.LOOKS[SuKienThang.HOP].Name);
             void chest(string id, double n) { if (!(n > 0)) return; string k = Shops.MatKey(id, true); m[k] = m[k] + n; got.Add(Js.Num(n) + " " + ItemLooks.Goods(id).Name); }
             chest(NangDong.RUONG_TG, gift.RuongTg); chest(NangDong.RUONG_NC, gift.RuongNc);
             if (gift.Goods != null)
-                foreach (var (id, n, lk) in gift.Goods) { string k = Shops.MatKey(id, lk); m[k] = m[k] + n; got.Add(Js.Num(n) + " " + ItemLooks.Goods(id).Name + (lk ? " (khóa)" : "")); }
-            Log($"Năng động {(week ? "tuần" : "ngày")} mốc {Js.Num(gift.At)} điểm: nhận {string.Join(", ", got)}.", "good");
+                foreach (var (id, n, lk) in gift.Goods) { string k = Shops.MatKey(id, lk); m[k] = m[k] + n; got.Add(Js.Grp(n) + " " + ItemLooks.Goods(id).Name + (lk ? " (khóa)" : "")); }
+            Log($"Năng động {(week ? "tuần" : "ngày")} mốc {Js.Grp(gift.At)} điểm: nhận {string.Join(", ", got)}.", "good");
             if (xp > 0) GainXp(xp);
             Rev++; return true;
         }
@@ -135,7 +135,7 @@ namespace LacKiem.Sim
             double x = NdRng.Next() * sum; var pick = NangDong.NC_LOOT[NangDong.NC_LOOT.Length - 1];
             foreach (var e in NangDong.NC_LOOT) { x -= e.W; if (x < 0) { pick = e; break; } }
             string k = Shops.MatKey(pick.Id, true); C.Mats[k] = C.Mats[k] + pick.N;
-            Log($"Mở {ItemLooks.Goods(NangDong.RUONG_NC).Name}: được {Js.Num(pick.N)} {ItemLooks.Goods(pick.Id).Name}.", "good");
+            Log($"Mở {ItemLooks.Goods(NangDong.RUONG_NC).Name}: được {Js.Grp(pick.N)} {ItemLooks.Goods(pick.Id).Name}.", "good");
         }
 
         /// <summary>Mở Rương Thế Giới (UseGoods gọi sau khi đã trừ một rương): một túi yếu quyết hay mật tịch của nhánh ngẫu nhiên, phẩm chất theo TG_Q</summary>

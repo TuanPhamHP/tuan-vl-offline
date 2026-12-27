@@ -24,7 +24,7 @@ namespace LacKiem.Sim
             if (y.Copy || d.Stage != 1 || y.Phase != "prep") return "Chỉ mở hình thức Sao chép ở bước chuẩn bị ải 1.";
             if (Dead) return "Đang trọng thương.";
             var gd = MobAlive(y.GuideId); if (gd == null || Dist(Player.X, Player.Y, gd.X, gd.Y) > YenVan.NEAR) return $"Đứng gần {YenVan.NPC[YenVan.GUIDE[1]]} mới mở được.";
-            if (TklHave() < YenVan.COPY_COST) return $"Thiên Kiêu Lệnh trên người bạn không đủ {Js.Num(YenVan.COPY_COST)} cái!";
+            if (TklHave() < YenVan.COPY_COST) return $"Thiên Kiêu Lệnh trên người bạn không đủ {Js.Grp(YenVan.COPY_COST)} cái!";
             if (Chars.BagFree(C) < YenVan.COPY_BAG) return $"Phải chừa tối thiểu {YenVan.COPY_BAG} chỗ trống túi.";
             return null;
         }
@@ -36,7 +36,7 @@ namespace LacKiem.Sim
             var m = C.Mats; string lk = Shops.LOCK + ThuongHai.TKL;
             for (int i = 0; i < YenVan.COPY_COST; i++) { if (m[lk] >= 1) m[lk] = m[lk] - 1; else m[ThuongHai.TKL] = m[ThuongHai.TKL] - 1; }
             var d = Dungeon; d.Yv.Copy = true;
-            Log($"Đã trả {Js.Num(YenVan.COPY_COST)} Thiên Kiêu Lệnh, mở hình thức Sao chép.", "info");
+            Log($"Đã trả {Js.Grp(YenVan.COPY_COST)} Thiên Kiêu Lệnh, mở hình thức Sao chép.", "info");
             YvPrep(d, YenVan.COPY_STAGE);
             return true;
         }
@@ -55,7 +55,7 @@ namespace LacKiem.Sim
                 AddBuff(a, new Buff { Id = "yv_than", Name = YenVan.GOD_NAME, T = YenVan.GOD_T, Dur = YenVan.GOD_T, Crit = YenVan.GOD_CRIT, Immune = 1, Good = true, Color = "#ffe08a" });
                 YvGodStats(a); a.Hp = a.St.HpMax;
             }
-            Log($"Nhận được hiệu quả \"{YenVan.GOD_NAME}\": sinh lực tăng tối đa {Js.Num(YenVan.GOD_HP_K)} lần, tăng bạo kích, sát thương bạo kích, phòng thủ bạo kích, giảm thương bạo kích, trạng thái miễn dịch; duy trì {Js.Num(YenVan.GOD_T / 60)} phút.", "good");
+            Log($"Nhận được hiệu quả \"{YenVan.GOD_NAME}\": sinh lực tăng tối đa {Js.Grp(YenVan.GOD_HP_K)} lần, tăng bạo kích, sát thương bạo kích, phòng thủ bạo kích, giảm thương bạo kích, trạng thái miễn dịch; duy trì {Js.Grp(YenVan.GOD_T / 60)} phút.", "good");
         }
         /// <summary>Chỉnh bảng chỉ số của a theo Chân Thiên Thần (sinh lực, sát thương bạo kích, phòng thủ, giảm thương bạo kích; tỉ lệ bạo kích nằm ở Buff.Crit)</summary>
         void YvGodStats(Actor a)
@@ -99,11 +99,11 @@ namespace LacKiem.Sim
         {
             var y = d.Yv;
             double xp = YenVan.Xp(YenVan.XP_COPY * YenVan.RouteK(y.Routes), C.Lvl, C.Rebirth); GainXp(xp);
-            Log($"Vượt hình thức Sao chép: nhận {Js.Num(xp)} kinh nghiệm ({Js.Num(y.Routes)} lưu phái).", "good");
+            Log($"Vượt hình thức Sao chép: nhận {Js.Grp(xp)} kinh nghiệm ({Js.Grp(y.Routes)} lưu phái).", "good");
             YvFameAdd(YenVan.FAME_COPY);
             var m = C.Mats;
             m[YenVan.CHEST_IB] = m[YenVan.CHEST_IB] + YenVan.COPY_CHEST_IB; m[YenVan.CHEST] = m[YenVan.CHEST] + YenVan.COPY_CHEST;
-            Log($"Chúc mừng {C.Name} dẫn dắt đội càn quét phó bản {YenVan.NAME}, nhận {Js.Num(YenVan.COPY_CHEST_IB)} {YvGoodsName(YenVan.CHEST_IB, "Bảo rương IB Kiếm Đãng Thường")} và {Js.Num(YenVan.COPY_CHEST)} {YvGoodsName(YenVan.CHEST, "Bảo rương Kiếm Đãng Thường")}.", "good");
+            Log($"Chúc mừng {C.Name} dẫn dắt đội càn quét phó bản {YenVan.NAME}, nhận {Js.Grp(YenVan.COPY_CHEST_IB)} {YvGoodsName(YenVan.CHEST_IB, "Bảo rương IB Kiếm Đãng Thường")} và {Js.Grp(YenVan.COPY_CHEST)} {YvGoodsName(YenVan.CHEST, "Bảo rương Kiếm Đãng Thường")}.", "good");
             Rev++;
         }
         static string YvGoodsName(string id, string fallback) => ItemLooks.Goods(id)?.Name ?? fallback;

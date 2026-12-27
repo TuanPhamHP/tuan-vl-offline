@@ -325,7 +325,7 @@ namespace LacKiem.Sim
         {
             int r = Economy.StoneRushAt(C.Epoch); if (r == stoneRush) return;
             bool first = stoneRush == -2; stoneRush = r;
-            if (r >= 0) Log($"Giờ vàng linh thạch: tới {Economy.STONE_RUSH[r].To:00}:00, quái rơi linh thạch khóa gấp {Js.Num(Economy.STONE_RUSH_K)}.", "good");
+            if (r >= 0) Log($"Giờ vàng linh thạch: tới {Economy.STONE_RUSH[r].To:00}:00, quái rơi linh thạch khóa gấp {Js.Grp(Economy.STONE_RUSH_K)}.", "good");
             else if (!first) Log("Hết giờ vàng linh thạch.", "info");
         }
 
