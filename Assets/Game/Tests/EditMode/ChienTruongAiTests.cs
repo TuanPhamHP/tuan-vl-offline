@@ -115,6 +115,29 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void DaDuNguoiDonThiChiaLua()
+        {
+            // Mười đồng đội đang nhắm kẻ địch máu thấp (đủ người dồn là 4): bot thứ mười một chọn kẻ địch còn lại đứng cách đều, không dồn thêm.
+            // Chỉ còn một kẻ địch trong tầm thì vẫn dồn kẻ đó
+            var g = Fight(); var al = g.Allies[0]; var mates = g.Allies.Skip(1).Take(10).ToArray(); var fs = Foes(g); var f1 = fs[0]; var f2 = fs[1];
+            Clear(g, mates.Concat(new[] { al, f1, f2 }).ToArray()); PutPair(g, al, f1, f2);
+            for (int i = 0; i < mates.Length; i++)
+            {
+                var m = mates[i]; m.X = m.Px = al.X; m.Y = m.Py = al.Y; m.Path = new List<Pt>();
+                var km = g.PkMindOf(m); km.Target = f1.Id; km.PickAt = 1e9;
+            }
+            var k = g.PkMindOf(al); k.Target = 0; k.PickAt = 0;
+            f1.Hp = f1.St.HpMax * 0.2; g.Tick(DT); g.Events.Clear();
+            Assert.AreEqual(10, mates.Count(m => g.BfAimOf(m) == f1.Id), "mười đồng đội vẫn nhắm kẻ máu thấp");
+            Assert.AreEqual(f2.Id, k.Target, "đã đủ người dồn thì chọn kẻ khác");
+
+            // Kẻ còn lại về hậu doanh của nó: không còn chọn khác, dồn kẻ máu thấp
+            var cp = ChienTruong.CampOf(g.Bf.Foe); f2.X = f2.Px = cp.X; f2.Y = f2.Py = cp.Y; f2.Path = new List<Pt>(); k.PickAt = 0;
+            f1.Hp = f1.St.HpMax * 0.2; g.Tick(DT); g.Events.Clear();
+            Assert.AreEqual(f1.Id, k.Target, "chỉ còn một kẻ trong tầm thì vẫn dồn");
+        }
+
+        [Test]
         public void MauThapThiRutVeHauDoanh()
         {
             var g = Fight(); var al = g.Allies[0]; var f = Foes(g)[0]; Clear(g, al, f); Put(g, al, 0, 0); Put(g, f, 5, 0);

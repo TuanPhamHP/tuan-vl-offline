@@ -124,7 +124,7 @@ namespace LacKiem.Sim
         /// <summary>
         /// Chọn mục tiêu theo đội (BfAi): dồn người yếu, dồn cùng một người với đồng đội, che đồng đội máu thấp (đánh kẻ đang đánh người đó), không
         /// đuổi vào sát hậu doanh địch; đang ra đòn hay chưa tới lượt cân nhắc lại thì giữ mục tiêu cũ. Chỉ chọn người trong tầm thấy, có đường nhìn,
-        /// không đứng trong vùng hòa bình
+        /// không đứng trong vùng hòa bình. Kẻ đã đủ người dồn thì bot chưa nhắm nó chọn kẻ khác (chia lửa, BfAi.SPREAD_*)
         /// </summary>
         Actor BfPick(Actor a, bool mine, PkMind k)
         {
@@ -150,6 +150,8 @@ namespace LacKiem.Sim
                     if (m.Id == aim && m.Hp < m.St.HpMax * BfAi.PEEL_HP && Dist(m.X, m.Y, a.X, a.Y) < BfAi.PEEL_R) peel = true;
                 }
                 double sc = -d * BfAi.DIST_K + (1 - hpF) * BfAi.LOW_K + Math.Min(BfAi.FOCUS_MAX, focus) * BfAi.FOCUS_K + (peel ? BfAi.PEEL_K : 0) + (o == cur ? BfAi.STICK : 0);
+                // Chia lửa: đã đủ người dồn kẻ này (theo máu còn) thì bot chưa nhắm nó trừ điểm theo số người thừa
+                if (o != cur) { double over = focus - (BfAi.SPREAD_MIN + BfAi.SPREAD_HP * hpF); if (over > 0) sc -= over * BfAi.SPREAD_K; }
                 if (sc > bs) { bs = sc; best = o; bestPeel = peel; }
             }
             if (best != null && best != cur) { if (bestPeel) k.Peels++; k.Picks++; }

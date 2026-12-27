@@ -15,6 +15,14 @@ namespace LacKiem.Data
         public const int FOCUS_MAX = 3;
 
         /// <summary>
+        /// Chia lửa (chủ dự án chốt 27/12/2026): mỗi kẻ địch chỉ cần một số người dồn, tính theo máu còn lại, đủ = SPREAD_MIN + SPREAD_HP × phần
+        /// máu còn (đầy máu 8 người, còn 20% máu 4 người). Bot chưa nhắm kẻ đó mà số đồng đội đang nhắm đã vượt mức đủ thì mỗi người thừa trừ
+        /// SPREAD_K điểm, nên bot sau chọn kẻ khác trong tầm; bot đã nhắm thì giữ, để cả nhóm không cùng bỏ đi một lúc. Không còn kẻ nào khác trong
+        /// tầm thì vẫn dồn kẻ đó
+        /// </summary>
+        public const double SPREAD_MIN = 3, SPREAD_HP = 5, SPREAD_K = 0.6;
+
+        /// <summary>
         /// Giữ thôn giữa (mục tiêu trận): không thấy địch thì cả đội tụ quanh thôn giữa (vòng HOLD_RING ô, mỗi người một chỗ theo Slot, lệch về phía
         /// hậu doanh mình HOLD_BACK ô); đếm người còn sống trong HOLD_R ô quanh thôn giữa, phe mình từ HOLD_MIN người và hơn phe địch từ HOLD_PUSH
         /// người thì đẩy lên hậu doanh địch như cũ. Giữ đội hình: đi tới thôn giữa hay đẩy lên mà đã đi trước tâm đội (những người đã ra khỏi

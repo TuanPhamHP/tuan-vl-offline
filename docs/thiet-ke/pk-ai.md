@@ -168,7 +168,7 @@ Còn tự quyết [Đ]:
 2. Thôn giữa là mục tiêu trận để giữ (trận chưa có điểm theo chỗ đứng, chỉ có điểm hạ người); đông hơn rõ mới đẩy lên hậu doanh địch.
 3. Bot chiến trường mang 6 bình mỗi lần sống; trước đó bot hồi 35% máu mỗi 10 giây không giới hạn.
 4. Bot hai phe dựng như người chơi nên mạnh hơn bản cũ (bản cũ: đồ thường phẩm 1, chiêu học dở); phe ta không còn thắng áp đảo.
-5. Chọn mục tiêu chưa có trần dồn người: phe đông hơn có lúc tới hơn 20 người cùng nhắm một kẻ, phần lớn sát thương thừa. Nếu chủ dự án muốn bot chia lửa thì thêm điểm trừ khi số người đang nhắm vượt một ngưỡng.
+5. Chia lửa (chủ dự án chốt 27/12/2026 có giới hạn, cách tính và số là [Đ]): mỗi kẻ địch chỉ cần một số người dồn theo máu còn, đủ = 3 + 5 × phần máu còn (đầy máu 8 người, còn 20% máu 4 người). Bot chưa nhắm kẻ đó mà số đồng đội đang nhắm vượt mức đủ thì mỗi người thừa trừ 0,6 điểm, nên bot sau chọn kẻ khác trong tầm. Bot đã nhắm thì giữ mục tiêu, để cả nhóm không cùng bỏ đi một lúc, và khi không còn kẻ nào khác trong tầm thì bot vẫn dồn kẻ đó. Số ở `BfAi.SPREAD_MIN`, `SPREAD_HP`, `SPREAD_K`, test `DaDuNguoiDonThiChiaLua`.
 6. Người chơi bật auto trong bộ đo đứng ở hậu doanh suốt trận (hạ 0, gục 0) ở cả bản trước lẫn bản sau. Vòng C không đổi auto của người chơi ở chiến trường, việc này chờ chủ dự án quyết.
 
 ### 5.3 Bộ đo (`Tools/Sim/ChienTruongRun.cs`)
@@ -185,3 +185,5 @@ Sáu trận 20 phút, người chơi Võ Đang Đạo Gia cấp 60. Bản trư�
 | Sau | 4 / 2 | 1445 / 1400 | 84 / 105 | 2796 / 3596 | 5,85 / 8,50 | 64% / 73% | 3198 / 4476 | 618 / 1093 |
 
 Bản trước, bot phe địch yếu hẳn nên phe ta thắng áp đảo cả sáu trận. Bản sau, hai phe ngang nhau về số hạ, còn phe địch giữ thôn giữa lâu hơn vì đông hơn (25 bot so với 19 bot, người chơi đứng ở hậu doanh). Diễn biến trận 1 cho thấy hai phe ở hậu doanh hết giai đoạn chuẩn bị rồi cùng tới thôn giữa theo nhóm, ta 16 người, địch 25 người, và trận giáp mặt đầu tiên phe đông hơn thắng. Lôi đài (660 trận), đồ sát (20 lượt × 10 phút) và sim 7 giờ cho kết quả giống từng byte với bản trước.
+
+Đo lại sau khi thêm chia lửa (`ct 6 1`, trên 531654c): thắng / thua 4 / 2 thành 5 / 1, hạ / gục của phe ta 1445 / 1400 thành 1413 / 1393. Dồn mục tiêu trung bình lúc hạ giảm từ 5,85 xuống 4,91 ở phe ta và từ 8,50 xuống 6,06 ở phe địch. Trong diễn biến trận 1, số lượt hạ có hơn 10 người cùng nhắm giảm từ 159 xuống 44. Những lượt còn lại rơi vào lúc chỉ có một kẻ địch trong tầm, như trận giáp mặt đầu tiên hay khi đuổi một kẻ lẻ. Lôi đài, đồ sát và sim 7 giờ vẫn giống từng byte với bản trước.
