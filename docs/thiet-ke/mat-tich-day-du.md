@@ -161,7 +161,7 @@ Theo thứ tự ưu tiên: server trước, rồi tới Shiina (bản offline m�
 | Bậc | Nguồn | Điều kiện, giá, tỉ lệ | Gốc | Trong game |
 |---|---|---|---|---|
 | Phổ thông cao 60–66 | Quái rơi theo cặp quái của server | 0,01–0,08% mỗi con, quái cấp 33–55 (`nguon.md` mục 1) | server | `MOB_DROP` nối 10 quái `jxm_<dòng npcs.txt>`: Dơi hút máu, Âm Hồn (60), Đồng nhân (61), Cá sấu, Thiên Âm Võ Sĩ (62), Cô Lâu đao thủ, Oan Hồn (63), Tà Tăng (64), Kiếm Tà (65), Mãng Khấu (66); gieo ở `KillMob` |
-| Phổ thông cao 60–66 | Boss Lan Hoa | 60–63 mỗi cuốn 1%, 64–66 mỗi cuốn 0,075%; Ngũ Hành 0,01% | server | **Có** (27/12/2026, `docs/thiet-ke/boss-lan-hoa.md`): boss ra 9:30, 14:30 mỗi ngày ở Thiên Môn trận nội, 10 lượt rơi mỗi lần hạ theo `Data/LanHoa.DROP`, gieo bằng `MtRng`; nguồn Ngũ Hành 155 duy nhất |
+| Phổ thông cao 60–66 | Boss Lan Hoa | 60–63 mỗi cuốn 1%, 64–66 mỗi cuốn 0,075%; Ngũ Hành 0,01% | server | **Có** (27/12/2026, `docs/thiet-ke/boss-lan-hoa.md`): Lan Hoa và Anh Tử ra 9:30, 14:30 mỗi ngày ở Thiên Môn trận nội, mỗi con 10 lượt rơi theo cùng bảng `Data/LanHoa.DROP`, gieo bằng `MtRng`; nguồn Ngũ Hành 155 duy nhất |
 | Phổ thông cao, Tứ Linh | Đại sự kiện sư môn khi trượt sách sư môn | Đã có | server | `SumonBookEvent` (có từ trước) |
 | Sơ cấp | Đại sự kiện sư môn 12,5% | Đã có | server | như trên |
 | Sơ cấp | Thưởng ngẫu nhiên của việc sư môn, từ cấp 45 | Mỗi việc gieo 2 lần: Mật tịch 0,6%, Tâm Pháp 0,48% mỗi lần (`task/random/task_head.lua`) | server | `MtSectRoll` lúc trả việc sư môn (`TurnInSectTask`), đúng thứ tự random của `PayAward` |
@@ -187,7 +187,7 @@ Theo thứ tự ưu tiên: server trước, rồi tới Shiina (bản offline m�
 
 ### 5.1 Quyết định [Đ] của vòng M3
 
-1. **Lan Hoa:** ban đầu bỏ vì game chưa có boss này; ngày 27/12/2026 đã làm boss Lan Hoa (`docs/thiet-ke/boss-lan-hoa.md`), bảng rơi đủ 55 dòng của server gồm 59–66 và Ngũ Hành 155.
+1. **Lan Hoa:** ban đầu bỏ vì game chưa có boss này; ngày 27/12/2026 đã làm boss Lan Hoa cùng Anh Tử đi kèm (`docs/thiet-ke/boss-lan-hoa.md`), bảng rơi chung đủ 55 dòng của server gồm 59–66 và Ngũ Hành 155.
 2. **Việc sư môn:** việc sư môn của game coi là nhiệm vụ sư môn ngẫu nhiên của server (`PayAward`, gieo 2 lần, giữ đúng thứ tự random). Mảnh Băng thạch (40% của phần thưởng đặc biệt) và Lệnh bài sư môn 5% không phát: game chưa có Băng thạch, còn lệnh bài đã phát theo điểm cống hiến (`Game.HanhCuoc.cs`). Trúng phổ thông thấp 51–59 thì không nhận gì, vì phạm vi bỏ bậc đó. Server chỉ có bảng `FactionBook` cho 14 hệ phái cũ; game cho mọi hệ phái có cặp sơ cấp.
 3. **Boss sư môn:** server cho cuốn của phái boss (chỉ 7 phái, người chơi đánh boss phái mình). Game cho phép mở túi của mọi boss, nên Túi cao thủ ra cuốn trung cấp **đúng hệ phái người mở**, đủ 22 hệ phái. Túi tùy thân (300‰) giữ cuốn của phái boss như trước.
 4. **Lương Sơn:** bảng `box.lua tClause4` có dòng túi 2,8%, nhưng server không đặt rương `box.lua` ở đâu: các lệnh `dropBox(npc, 0)` đều bị comment, còn `stage_6.lua` dùng `box_ib.lua` mà dòng túi ở đó cũng comment. Game vẫn làm theo thiết kế: boss nhóm 4 (tBoss[4]) ở Tụ Nghĩa gieo riêng, ngoài bảng thẻ lật. **Chủ dự án chốt 27/12/2026: giữ nguồn này và tăng tỉ lệ từ 2,8% lên 10%, lệch server** (`MatTichNguon.LS_BAG_P`). Túi chia đều 17 cuốn của `t_FactionBook`, không theo hệ phái; không có hạn 7 ngày vì món hàng của game chưa có hạn.
@@ -363,7 +363,7 @@ Chủ dự án đã chốt ngày 27/12/2026 các điểm cũ sau: cấp đeo 75 
 1. Nhà Sưu Tầm Mật Tịch đặt ở Phụng Tường phủ, giữ đường đổi 5 sơ cấp ra 1 trung cấp của VNG 2010; chờ duyệt cùng các [Đ] khác ở mục 5.1.
 2. Các **[Đ]** của vòng Chân Võ ở mục 11.6: NeedExp bản pak, trần lịch luyện 5.000 của server, tên Kỷ Yếu 122, 123, Kỷ Yếu không chiếm ô, Hồn Thạch không hạn dùng, gộp tỉ lệ xuất chiêu phụ 1 và 2.
 3. Các **[Đ]** của vòng M1 ở mục 9.1: mã phái "chung" cho chiêu route 0, cách quy `state_max_damage`, `state_ignore_dodge`, `state_cast_technique_rate`, và việc kế thừa chỉnh tay sơ cấp.
-4. Ngũ Hành 155 rơi từ boss Lan Hoa (10/100.000 mỗi lượt, 10 lượt mỗi lần hạ; `docs/thiet-ke/boss-lan-hoa.md`).
+4. Ngũ Hành 155 rơi từ boss Lan Hoa và Anh Tử (10/100.000 mỗi lượt, 10 lượt mỗi con; `docs/thiet-ke/boss-lan-hoa.md`).
 5. Các **[Đ]** của vòng M5 ở mục 9.3: tên "Xác suất lên tầng chiêu", Ngũ Hành, Bách Thảo, Tứ Linh gộp vào bậc Phổ thông.
 6. Các **[Đ]** của vòng M4 ở mục 9.4: giãn cách Bổ Kim, Bổ Thạch 600 giây; y phục là mão, áo, hạ y; phía người nhận, người gây của Thiên Hà, Tử Hà; Tử Ý chỉ đẩy lùi; điểm né thật chỉ ở Tứ Linh; hồi 1% sinh lực mỗi giây của Hồi Phong Trảm Nhật Công.
 7. Các **[Đ]** của vòng M7 ở mục 12.3: nguồn và giá Mảnh Mật Tịch 99, cuốn ghép từ mảnh chưa khóa, tâm pháp [Siêu] không vào bộ dựng sẵn của người chơi ảo.

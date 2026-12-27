@@ -23,7 +23,7 @@ namespace LacKiem.Runtime.UI
         public const int H_BOSS = 0, H_TK = 1, H_CT = 2;
         /// <summary>Boss sư môn (chủ dự án 26/12/2026), đứng sau năm phó bản (QuestsPanel.PhoBan.cs, H_VKT tới H_YV)</summary>
         public const int H_BSM = 8;
-        /// <summary>Boss Lan Hoa (chủ dự án 27/12/2026), đứng sau Boss sư môn</summary>
+        /// <summary>Boss Lan Hoa, Anh Tử (chủ dự án 27/12/2026), đứng sau Boss sư môn</summary>
         public const int H_LH = 9;
         /// <summary>Tranh đầu (Resources/Ui/TheGioi) và chỗ neo dọc khi phủ kín bề ngang (mục 7 của tài liệu), tên hoạt động, lời dẫn</summary>
         static readonly string[] HD_ART = { "boss", "tang_kiem", "chien_truong" };
@@ -116,7 +116,7 @@ namespace LacKiem.Runtime.UI
 
             var sc = ScrollBox(); detSc = sc;
             sc.Add(pb ? Banner(PbName(PbId(i)), PbArt(PbId(i)), PbAnchor(PbId(i)), d.Banner, st) : i == H_BSM ? Banner(BSM_NAME, BSM_ART, HD_ANCHOR[H_BOSS], d.Banner, st)
-                : i == H_LH ? Banner(LanHoa.NAME, LH_ART, HD_ANCHOR[H_BOSS], d.Banner, st)
+                : i == H_LH ? Banner(LanHoa.TITLE, LH_ART, HD_ANCHOR[H_BOSS], d.Banner, st)
                 : Banner(HD_NAME[i], HD_ART[i], HD_ANCHOR[i], d.Banner, st));
             var body = GearUi.El(); body.style.paddingLeft = body.style.paddingRight = tall ? d.Pad : d.Pad + 14; body.style.paddingTop = sheet ? 8 : 14; body.style.paddingBottom = d.Pad;
             var intro = Lbl(pb ? PbIntro(PbId(i)) : i == H_BSM ? BSM_INTRO : i == H_LH ? LH_INTRO : HD_INTRO[i], d.FText + (sheet ? 0 : 1), Theme.TX2); intro.style.marginBottom = sheet ? 4 : 8;
@@ -217,8 +217,8 @@ namespace LacKiem.Runtime.UI
         static bool BossDot(Game g) => (g.Wb != null && g.Wb.Status == "live" && g.WbAutoWhy() == null) || g.WbCanBox || g.WbCanBig;
         /// <summary>Tàng Kiếm có chấm: đủ lượt trong ngày mà chưa nhận quà ở Sứ giả</summary>
         static bool TkDot(Game g) => g.CanClaimSeven;
-        /// <summary>Lan Hoa có chấm: boss đang ra mà người chơi đủ điều kiện auto đi (Game.LhAutoWhy)</summary>
-        static bool LhDot(Game g) => g.Lh != null && g.Lh.Status == "live" && g.LhAutoWhy() == null;
+        /// <summary>Lan Hoa, Anh Tử có chấm: còn con nào đang ra mà người chơi đủ điều kiện auto đi (Game.LhAutoWhy)</summary>
+        static bool LhDot(Game g) => g.Lh != null && g.Lh.Live && g.LhAutoWhy() == null;
         static bool HdDot(Game g) => BossDot(g) || TkDot(g) || LhDot(g);
         static bool HdSubDot(Game g, int i) => i == H_BOSS ? BossDot(g) : i == H_LH ? LhDot(g) : i == H_TK && TkDot(g);
 
@@ -406,28 +406,39 @@ namespace LacKiem.Runtime.UI
             return r;
         }
 
-        /* =================== Boss Lan Hoa =================== */
+        /* =================== Boss Lan Hoa, Anh Tử =================== */
 
-        /// <summary>Tranh đầu (tạm dùng tranh Boss thế giới) và lời dẫn tạm của Lan Hoa; tranh riêng, lời dẫn chờ agent thiết kế (giao-dien/the-gioi.md mục Chưa chốt)</summary>
+        /// <summary>Tranh đầu (tạm dùng tranh Boss thế giới) và lời dẫn tạm của Lan Hoa, Anh Tử; tranh riêng, lời dẫn chờ agent thiết kế (giao-dien/the-gioi.md mục Chưa chốt)</summary>
         const string LH_ART = "boss";
-        const string LH_INTRO = "Nữ cung kỵ Dương Môn, mỗi ngày hai bận cưỡi ngựa ra Thiên Môn trận nội tập bắn, bia tập là bất kỳ ai đi ngang qua. Da dày mười triệu sinh lực, đi một mình thì đánh tới lúc nàng chán bỏ về, rủ thêm người cho nhanh. Ai ra đòn cuối thì được lục túi nàng: mười món, có khi trúng cả Ngũ Hành Mật tịch mà khắp giang hồ chỉ nàng còn giữ.";
+        const string LH_INTRO = "Lan Hoa cưỡi ngựa bắn tên, Anh Tử tay không mà đấm ai cũng ngã, hai người mỗi ngày hai bận rủ nhau ra Thiên Môn trận nội tập võ, bia tập là bất kỳ ai đi ngang qua. Mỗi người mười triệu sinh lực, đi một mình thì đánh tới lúc họ chán bỏ về, rủ thêm người cho nhanh. Hạ ai thì được lục túi người đó: mười món, có khi trúng cả Ngũ Hành Mật tịch mà khắp giang hồ chỉ hai người này còn giữ.";
 
         /// <summary>Phẩm chất món trao theo mẫu t (Items.FromTpl như lúc rơi thật)</summary>
         static double TplQ(Game g, ItemTpl t) => Items.FromTpl(t, 0, g.C.Sect).Q;
         /// <summary>Giờ GMT+7 "h:mm" của một khung trong LanHoa.SLOT_MIN</summary>
         static string LhHm(int min) => $"{min / 60}:{min % 60:00}";
-        /// <summary>Mốc bắt đầu đợt Lan Hoa kế tiếp chưa diễn ra (đợt đang chạy thì lấy đợt sau)</summary>
+        /// <summary>Mốc bắt đầu đợt kế tiếp chưa diễn ra (đợt đang chạy thì lấy đợt sau)</summary>
         static double NextLh(double now)
         {
             double nx = LanHoa.NextStart(now);
             return nx <= now ? LanHoa.NextStart(nx + LanHoa.LIFE * 1000 + 1) : nx;
         }
-        /// <summary>Trạng thái hai khung hôm nay theo đồng hồ nhân vật, gộp thành một chuỗi cho khóa dựng lại</summary>
-        static string LhToday(Game g) { var s = ""; foreach (var t in LanHoa.Today(g.C.Epoch, g.C.Mats[LanHoa.K_DONE])) s += t.State[0]; return s; }
+        /// <summary>Trạng thái hai khung hôm nay và từng boss của đợt đang chạy, gộp thành một chuỗi cho khóa dựng lại</summary>
+        static string LhToday(Game g)
+        {
+            var s = ""; foreach (var t in LanHoa.Today(g.C.Epoch, g.C.Mats)) s += t.State[0];
+            if (g.Lh != null) foreach (var l in g.Lh.Bosses) s += l.Status[0];
+            return s;
+        }
+        /// <summary>Tên các boss của đợt đang ở trạng thái st, nối bằng "và"</summary>
+        static string LhNames(Game g, string st)
+        {
+            var n = new List<string>(); if (g.Lh != null) foreach (var l in g.Lh.Bosses) if (l.Status == st) n.Add(l.Def.Name);
+            return string.Join(" và ", n);
+        }
 
         HdSt LhSt(Game g)
         {
-            var c = g.C; var w = g.Lh; bool live = w != null && w.Status == "live"; var s = new HdSt(); double now = c.Epoch, nx = NextLh(now);
+            var c = g.C; var w = g.Lh; bool live = w != null && w.Live; var s = new HdSt(); double now = c.Epoch, nx = NextLh(now);
             string why = g.LhAutoWhy();
             s.Tag = live ? "Đang ra · còn " + Clock(g.LhLeft) : "Đợt sau " + HourMin(nx);
             s.TagOn = live && why == null;
@@ -435,50 +446,57 @@ namespace LacKiem.Runtime.UI
             {
                 // Server không giới hạn cấp: ai cũng tới được; chưa đủ điều kiện auto thì chỉ nhắc
                 s.CanGo = !g.Dead; s.Tone = why == null ? 1 : 2;
-                s.Status = $"{LanHoa.NAME} đang ở {LanHoa.MapName}, còn {Clock(g.LhLeft)}."
-                    + (c.Lvl < LanHoa.AUTO_LVL ? $" Cấp {Fmt.Num(LanHoa.LVL)} bắn đau, cấp {Fmt.Num(c.Lvl)} nên rủ thêm người." : "");
+                s.Status = $"{LhNames(g, "live")} đang ở {LanHoa.MapName}, còn {Clock(g.LhLeft)}."
+                    + (c.Lvl < LanHoa.AUTO_LVL ? $" Cấp {Fmt.Num(LanHoa.LVL)} đánh đau, cấp {Fmt.Num(c.Lvl)} nên rủ thêm người." : "");
             }
-            else if (w != null && w.Status == "dead") { s.Status = $"{LanHoa.NAME} vừa bị {w.Killer} hạ. Còn {Clock((nx - now) / 1000)} tới đợt sau."; s.Tone = 3; }
-            else { s.Status = $"Còn {Clock((nx - now) / 1000)} nữa {LanHoa.NAME} mới ra."; s.Tone = 3; }
+            else if (w != null && LhNames(g, "dead") != "")
+            {
+                var k = new List<string>(); foreach (var l in w.Bosses) if (l.Status == "dead") k.Add($"{l.Def.Name} bị {l.Killer} hạ");
+                s.Status = string.Join(", ", k) + $". Còn {Clock((nx - now) / 1000)} tới đợt sau."; s.Tone = 3;
+            }
+            else { s.Status = $"Còn {Clock((nx - now) / 1000)} nữa {LanHoa.TITLE} mới ra."; s.Tone = 3; }
             if (s.CanGo) s.Go = () => App.GoLanHoa();
-            s.Key = $"l{(live ? 1 : 0)}{s.Tone}{(s.CanGo ? 1 : 0)}{(s.TagOn ? 1 : 0)}{w?.Status}{LhToday(g)}{c.Lvl}{c.Sect}";
+            s.Key = $"l{(live ? 1 : 0)}{s.Tone}{(s.CanGo ? 1 : 0)}{(s.TagOn ? 1 : 0)}{LhToday(g)}{c.Lvl}{c.Sect}";
             return s;
         }
 
         static List<InfoRow> LhRows(Game g)
         {
             var r = new List<InfoRow>(); double now = g.C.Epoch;
-            r.Add(new InfoRow { Label = "Hôm nay", Value = LhTodayText(g, now), Small = $"Đứng {Fmt.Num(LanHoa.LIFE / 60)} phút, hết giờ là bỏ đi. Hạ rồi thì khung đó không ra lại." });
+            r.Add(new InfoRow { Label = "Hôm nay", Value = LhTodayText(g, now), Small = $"Đứng {Fmt.Num(LanHoa.LIFE / 60)} phút, hết giờ là bỏ đi. Hạ con nào thì con đó không ra lại trong khung, con kia vẫn đứng." });
             var times = new List<string>(); foreach (int m in LanHoa.SLOT_MIN) times.Add(LhHm(m));
-            r.Add(new InfoRow { Label = "Giờ ra", Value = string.Join(" và ", times) + " mỗi ngày", Small = "Theo giờ của đồng hồ game, như boss thế giới." });
-            r.Add(new InfoRow { Label = "Đường đi", Value = $"Thần hành tới {LanHoa.MapName}, chạy tới chỗ nàng đứng", Small = $"Mỗi đợt nàng chọn một trong {Fmt.Num(LanHoa.PosCount)} chỗ quen của map. Nút Tới nơi đưa thẳng tới chỗ đó." });
-            r.Add(new InfoRow { Label = "Lan Hoa", Value = $"Cấp {Fmt.Num(LanHoa.LVL)} · {Fmt.Num(LanHoa.HP)} sinh lực · bắn tên xa {Fmt.Num(LanHoa.RANGE)} ô",
-                Small = $"Còn dưới {Fmt.Num(LanHoa.SPRING_HP * 100)}% sinh lực thì tung {LanHoa.SPRING_NAME} quanh mình." });
+            r.Add(new InfoRow { Label = "Giờ ra", Value = string.Join(" và ", times) + " mỗi ngày, hai người cùng ra", Small = "Theo giờ của đồng hồ game, như boss thế giới." });
+            r.Add(new InfoRow { Label = "Đường đi", Value = $"Thần hành tới {LanHoa.MapName}, chạy tới chỗ hai người đứng", Small = $"Mỗi đợt họ chọn một trong {Fmt.Num(LanHoa.PosCount)} chỗ quen của map. Nút Tới nơi đưa thẳng tới chỗ đó." });
+            foreach (var b in LanHoa.BOSSES)
+                r.Add(new InfoRow { Label = b.Name, Value = $"Cấp {Fmt.Num(LanHoa.LVL)} · {Fmt.Num(LanHoa.HP)} sinh lực · {b.Fight}",
+                    Small = $"Còn dưới {Fmt.Num(LanHoa.SPRING_HP * 100)}% sinh lực thì tung {b.SpringName} quanh mình." });
             r.Add(new InfoRow { Label = "Điều kiện", Value = "Không giới hạn cấp, ai cũng đánh được", Small = $"Auto tự đi từ cấp {Fmt.Num(LanHoa.AUTO_LVL)}, đã vào phái. Chỉ đội ra đòn cuối được lục túi." });
             return r;
         }
 
-        /// <summary>Hai khung hôm nay: đang có, đã xong hay còn bao lâu (đọc LanHoa.Today theo đồng hồ nhân vật)</summary>
+        /// <summary>Hai khung hôm nay: đang có, đã xong hay còn bao lâu (đọc LanHoa.Today theo đồng hồ nhân vật); khung đang chạy ghi từng boss đã gục</summary>
         static string LhTodayText(Game g, double now)
         {
-            var parts = new List<string>(); var t = LanHoa.Today(now, g.C.Mats[LanHoa.K_DONE]);
+            var parts = new List<string>(); var t = LanHoa.Today(now, g.C.Mats);
             for (int i = 0; i < t.Length; i++)
             {
                 string h = LhHm(LanHoa.SLOT_MIN[i]);
-                bool killed = g.Lh != null && g.Lh.Status == "dead" && g.Lh.Start == t[i].Start;
-                parts.Add(t[i].State == "on" ? $"{h} đang có" : t[i].State == "done" ? (killed ? $"{h} đã bị hạ" : $"{h} đã qua") : $"{h} chưa tới");
+                bool cur = g.Lh != null && g.Lh.Start == t[i].Start; string dead = cur ? LhNames(g, "dead") : "";
+                string st = t[i].State == "on" ? "đang có" : t[i].State == "done" ? (cur && dead != "" && !g.Lh.Live ? "đã bị hạ" : "đã qua") : "chưa tới";
+                if (t[i].State == "on" && dead != "") st += $", {dead} đã gục";
+                parts.Add($"{h} {st}");
             }
             return string.Join(" · ", parts);
         }
 
         /// <summary>
-        /// Quà Lan Hoa đọc từ LanHoa.DROP: kinh nghiệm của mẫu cho đội ra đòn cuối; món hàng xếp món quý trước; mật tịch; trang bị hợp giới người
-        /// chơi và trang sức của Túi Hành Trang (LanHoa.BAG)
+        /// Quà Lan Hoa, Anh Tử đọc từ LanHoa.DROP (hai con chung bảng): kinh nghiệm của mẫu cho đội ra đòn cuối; món hàng xếp món quý trước; mật
+        /// tịch; trang bị hợp giới người chơi và trang sức của Túi Hành Trang (LanHoa.BAG)
         /// </summary>
         static List<GiftGroup> LhGifts(Game g)
         {
             var r = new List<GiftGroup>(); int sex = g.C.Gender == "nu" ? 2 : 1;
-            var goods = new GiftGroup { Title = "Lục túi", Note = $"{Fmt.Num(LanHoa.ROLLS)} lượt, mỗi lượt một món" };
+            var goods = new GiftGroup { Title = "Lục túi", Note = $"mỗi người {Fmt.Num(LanHoa.ROLLS)} lượt, mỗi lượt một món" };
             goods.Gifts.Add(XpGift(0));
             var gl = new List<WbAward>(); var seen = new HashSet<string>();
             foreach (var d in LanHoa.DROP) if (d.Goods != null && seen.Add(d.Goods)) gl.Add(new WbAward { Goods = d.Goods, N = 1, W = d.W });
@@ -494,12 +512,12 @@ namespace LacKiem.Runtime.UI
             }
             r.Add(books);
             var gear = new GiftGroup { Title = "Trang bị", Note = "trúng một món" }; var tseen = new HashSet<string>();
-            foreach (var (tid, _) in LanHoa.BAG) { var t = Jx2Items.Get(tid); if (t != null && tseen.Add(tid)) gear.Gifts.Add(GearGift(g, t, TplQ(g, t), "Túi Hành Trang của " + LanHoa.NAME)); }
+            foreach (var (tid, _) in LanHoa.BAG) { var t = Jx2Items.Get(tid); if (t != null && tseen.Add(tid)) gear.Gifts.Add(GearGift(g, t, TplQ(g, t), "Túi Hành Trang của " + LanHoa.TITLE)); }
             foreach (var d in LanHoa.DROP)
             {
                 if (d.Tpl == null || !tseen.Add(d.Tpl)) continue;
                 var t = Jx2Items.Get(d.Tpl); if (t == null || (t.Sex != 0 && t.Sex != sex)) continue;
-                gear.Gifts.Add(GearGift(g, t, TplQ(g, t), LanHoa.NAME + " rơi"));
+                gear.Gifts.Add(GearGift(g, t, TplQ(g, t), LanHoa.TITLE + " rơi"));
             }
             r.Add(gear);
             return r;

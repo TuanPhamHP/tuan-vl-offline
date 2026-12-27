@@ -1,5 +1,6 @@
-// Auto với boss Lan Hoa (docs/thiet-ke/boss-lan-hoa.md mục 5): cùng luật boss thế giới (Bot.WorldBoss.cs). Auto đang bật và người chơi đủ điều
-// kiện (Game.LhAutoWhy) thì tự thần hành tới Thiên Môn trận nội, đi tới chỗ boss, đánh; boss gục hay hết giờ thì quay lại chỗ đang luyện công
+// Auto với boss Lan Hoa, Anh Tử (docs/thiet-ke/boss-lan-hoa.md mục 5): cùng luật boss thế giới (Bot.WorldBoss.cs). Auto đang bật và người chơi đủ
+// điều kiện (Game.LhAutoWhy) thì tự thần hành tới Thiên Môn trận nội, đi tới chỗ boss, đánh con gần nhất rồi tới con kia; cả hai gục hay hết giờ
+// thì quay lại chỗ đang luyện công
 // (chế độ chỉ đánh và nhặt). Chết quá LH_DEATHS lần trong một đợt, hay người chơi tự rời map boss, thì thôi đợt đó. Boss thế giới đang ra thì
 // làm boss thế giới trước (WbHold đứng trước trong Bot.Think). Chỉ gọi lệnh công khai của Game như người chơi. Sim không bật Lan Hoa (Game.LhOn).
 using LacKiem.Core;
@@ -22,10 +23,10 @@ namespace LacKiem.Bot
         void LhDied()
         {
             lhRevive = true;
-            if (++lhDeaths >= LH_DEATHS) { lhQuit = lhKey; G.Log("Chết " + Js.Num(LH_DEATHS) + " lần ở " + LanHoa.NAME + ", auto thôi đánh đợt này.", "bot"); }
+            if (++lhDeaths >= LH_DEATHS) { lhQuit = lhKey; G.Log("Chết " + Js.Num(LH_DEATHS) + " lần ở " + LanHoa.TITLE + ", auto thôi đánh đợt này.", "bot"); }
         }
 
-        /// <summary>Mỗi lần nghĩ: Lan Hoa đang ra và đủ điều kiện thì tới đánh, trả true; không thì quay lại chỗ cũ nếu cần</summary>
+        /// <summary>Mỗi lần nghĩ: còn con nào đang ra và đủ điều kiện thì tới đánh con gần nhất, trả true; không thì quay lại chỗ cũ nếu cần</summary>
         bool LhHold(double dt)
         {
             var g = G; var w = g.Lh;
@@ -34,23 +35,23 @@ namespace LacKiem.Bot
             var p = g.Player; string here = g.Map.Def.Id;
             if (here != LanHoaGen.MAP)
             {
-                if (lhArrived && !lhRevive) { lhQuit = w.Key; g.Log("Rời map " + LanHoa.NAME + ", auto thôi đánh đợt này.", "bot"); return LhBack(); }
+                if (lhArrived && !lhRevive) { lhQuit = w.Key; g.Log("Rời map " + LanHoa.TITLE + ", auto thôi đánh đợt này.", "bot"); return LhBack(); }
                 if (lhReturn == null && Simple) lhReturn = anchorMap ?? here;
-                Set(LanHoa.NAME + ": thần hành tới " + LanHoa.MapName);
+                Set(LanHoa.TITLE + ": thần hành tới " + LanHoa.MapName);
                 if (!g.Travel(LanHoaGen.MAP) && !g.Town) g.Travel(World.HubOf(here) ?? World.HOME);
                 return true;
             }
             lhArrived = true; lhRevive = false;
-            var b = g.LhBody();
+            var b = g.LhNearest();
             if (b == null || b.Hp <= 0)
             {
-                Set(LanHoa.NAME + ": tìm boss");
+                Set(LanHoa.TITLE + ": tìm boss");
                 if (p.Path.Count == 0 && Dist(p.X, p.Y, w.X, w.Y) > 3) g.MoveTo(w.X, w.Y);
                 return true;
             }
             if (CheckStuck(dt)) return true;
             if (Cfg.Dodge && Dodge()) return true;
-            Set(LanHoa.NAME + ": đánh boss");
+            Set(LanHoa.TITLE + ": đánh " + b.Name);
             if (Dist(b.X, b.Y, p.X, p.Y) > WB_WALK) { if (p.Path.Count == 0 || g.Order != null) g.MoveTo(b.X, b.Y); return true; }
             Fight(b, Attackers());
             return true;

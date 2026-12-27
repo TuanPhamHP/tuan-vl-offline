@@ -1,11 +1,12 @@
-// Boss Lan Hoa (Data/LanHoa.cs, docs/thiet-ke/boss-lan-hoa.md; chủ dự án chốt 27/12/2026): mỗi ngày hai đợt 9 giờ 30 và 14 giờ 30 theo giờ
-// GMT+7 của đồng hồ game (c.Epoch), mỗi đợt một giờ ở Thiên Môn trận nội. Chỉ chạy khi LhOn (App bật; sim, test để tắt nên chuỗi ngẫu nhiên,
-// mốc sim không đổi). Không lưu trạng thái đợt: đợt đã xong (bị hạ, hết giờ) ghi khóa đợt ở c.Mats[LanHoa.K_DONE] để mở lại game giữa đợt thì
-// boss không ra lại. Lúc vắng mặt (chạy bù) boss không có thân, không có thưởng; tin hệ thống gom lại báo khi người chơi quay về.
+// Boss Lan Hoa, Anh Tử (Data/LanHoa.cs, docs/thiet-ke/boss-lan-hoa.md; chủ dự án chốt 27/12/2026): mỗi ngày hai đợt 9 giờ 30 và 14 giờ 30 theo
+// giờ GMT+7 của đồng hồ game (c.Epoch), mỗi đợt một giờ, hai boss cùng ra ở một chỗ của Thiên Môn trận nội như create_lanhua_boss_viet. Chỉ
+// chạy khi LhOn (App bật; sim, test để tắt nên chuỗi ngẫu nhiên, mốc sim không đổi). Không lưu trạng thái đợt: boss nào đã xong (bị hạ, hết
+// giờ) ghi khóa đợt ở c.Mats[LhBoss.KDone] để mở lại game giữa đợt thì boss đó không ra lại. Lúc vắng mặt (chạy bù) boss không có thân, không
+// có thưởng; tin hệ thống gom lại báo khi người chơi quay về.
 // Boss chỉ có thân (quái trong Mobs) khi người chơi đứng ở map của boss; rời map thì giữ máu đã mất. Là boss dã ngoại thường: chỉ số tuyệt
-// đối của npcs.txt thay số MkMob tính theo cấp, bộ não quái thường (TickMob: chủ động đánh trong tầm, bắn tên, về chỗ thì không hồi máu),
-// dưới 5% sinh lực tung vùng băng một lần (lanhua_viet.ini). Gục: đội người chơi ra đòn cuối thì nhận kinh nghiệm của mẫu và 10 lượt rơi theo
-// npcdropratelanhua_viet.ini, gieo bằng RNG riêng của nguồn mật tịch (MtRng) nên không đụng chuỗi ngẫu nhiên chiến đấu.
+// đối của npcs.txt thay số MkMob tính theo cấp, bộ não quái thường (TickMob: chủ động đánh trong tầm, về chỗ thì không hồi máu), dưới 5% sinh
+// lực tung chiêu của BossCfg một lần. Hai con độc lập như server (OnDeath chỉ xóa xác). Gục: đội người chơi ra đòn cuối thì nhận kinh nghiệm
+// của mẫu và 10 lượt rơi theo npcdropratelanhua_viet.ini, gieo bằng RNG riêng của nguồn mật tịch (MtRng) nên không đụng chuỗi chiến đấu.
 using System;
 using System.Collections.Generic;
 using LacKiem.Core;
@@ -14,155 +15,202 @@ using LacKiem.Data;
 namespace LacKiem.Sim
 {
     /// <summary>
-    /// Một đợt Lan Hoa (không lưu): khóa đợt, mốc bắt đầu, hết giờ (ms UTC); chỗ ra (chỉ số trong LanHoaGen.POS, ô sim); "live" còn ở map, "dead"
-    /// đã gục, "gone" hết giờ hay đã xong từ trước; sinh lực còn, id quái trên map hiện tại (0 là chưa có thân); người hạ; đã tung vùng băng
+    /// Một boss của đợt: "live" còn ở map, "dead" đã gục, "gone" hết giờ hay đã xong từ trước; sinh lực còn, id quái trên map hiện tại (0 là chưa
+    /// có thân); người hạ; đã tung chiêu dưới 5%
     /// </summary>
+    public sealed class LhLive
+    {
+        public LhBoss Def; public string Status = "live"; public double Hp = LanHoa.HP, ActorId;
+        public string Killer; public bool Sprung;
+    }
+
+    /// <summary>Một đợt Lan Hoa, Anh Tử (không lưu): khóa đợt, mốc bắt đầu, hết giờ (ms UTC); chỗ ra (chỉ số trong LanHoaGen.POS, ô sim); hai boss</summary>
     public sealed class LhState
     {
         public double Key, Start, End; public int Pos; public double X, Y;
-        public string Status = "live"; public double Hp = LanHoa.HP, ActorId;
-        public string Killer; public bool Sprung;
+        public readonly List<LhLive> Bosses = new List<LhLive>();
+        /// <summary>Còn con nào đứng ở map</summary>
+        public bool Live { get { foreach (var b in Bosses) if (b.Status == "live") return true; return false; } }
+        public LhLive Of(string id) { foreach (var b in Bosses) if (b.Def.Id == id) return b; return null; }
     }
 
     public partial class Game
     {
-        /// <summary>Bật boss Lan Hoa (Runtime/App bật; sim, test để tắt)</summary>
+        /// <summary>Bật boss Lan Hoa, Anh Tử (Runtime/App bật; sim, test để tắt)</summary>
         public bool LhOn;
-        /// <summary>Đợt Lan Hoa của khung giờ đang chạy (cả khi boss đã gục hay đã đi, để bảng báo đúng); null khi ngoài khung hay tắt</summary>
+        /// <summary>Đợt của khung giờ đang chạy (cả khi boss đã gục hay đã đi, để bảng báo đúng); null khi ngoài khung hay tắt</summary>
         public LhState Lh;
         /// <summary>Tin xảy ra lúc vắng mặt, báo một lượt khi người chơi quay về</summary>
         readonly List<string> lhAwayNews = new List<string>();
 
-        /// <summary>Giây còn lại của đợt khi boss còn sống (0 khi không có)</summary>
-        public double LhLeft => Lh == null || Lh.Status != "live" ? 0 : Math.Max(0, (Lh.End - C.Epoch) / 1000);
-        /// <summary>Quái này là thân Lan Hoa đang đứng ở map</summary>
-        public bool IsLh(Actor m) => Lh != null && m != null && Lh.ActorId != 0 && m.Id == Lh.ActorId;
-        /// <summary>Thân Lan Hoa ở map hiện tại (kể cả vừa gục); null khi không có</summary>
-        public Actor LhBody() { if (Lh == null || Lh.ActorId == 0) return null; foreach (var m in Mobs) if (m.Id == Lh.ActorId) return m; return null; }
-        /// <summary>Chỗ boss đang đứng (thân nếu có, không thì chỗ ra) cho nút Tới nơi và auto</summary>
-        public Pt LhSpot() { var b = LhBody(); return b != null ? new Pt(b.X, b.Y) : Lh != null ? new Pt(Lh.X, Lh.Y) : null; }
+        /// <summary>Giây còn lại của đợt khi còn con nào sống (0 khi không có)</summary>
+        public double LhLeft => Lh == null || !Lh.Live ? 0 : Math.Max(0, (Lh.End - C.Epoch) / 1000);
+        /// <summary>Boss của đợt có thân là quái id; null khi không phải</summary>
+        public LhLive LhOf(double actorId)
+        {
+            if (Lh == null || actorId == 0) return null;
+            foreach (var l in Lh.Bosses) if (l.ActorId == actorId) return l;
+            return null;
+        }
+        /// <summary>Quái này là thân Lan Hoa hay Anh Tử đang đứng ở map</summary>
+        public bool IsLh(Actor m) => Lh != null && m != null && LhOf(m.Id) != null;
+        /// <summary>Thân của boss l ở map hiện tại (kể cả vừa gục); null khi không có</summary>
+        public Actor LhBody(LhLive l) { if (l == null || l.ActorId == 0) return null; foreach (var m in Mobs) if (m.Id == l.ActorId) return m; return null; }
+        /// <summary>Thân boss id (LanHoa.ID, LanHoa.AT_ID) ở map hiện tại; null khi không có</summary>
+        public Actor LhBody(string id = LanHoa.ID) => LhBody(Lh?.Of(id));
+        /// <summary>Thân còn sống gần người chơi nhất (auto đánh con này trước); null khi không có</summary>
+        public Actor LhNearest()
+        {
+            if (Lh == null) return null; var p = Player; Actor best = null; double bd = double.MaxValue;
+            foreach (var l in Lh.Bosses)
+            {
+                if (l.Status != "live") continue; var b = LhBody(l); if (b == null || b.Hp <= 0) continue;
+                double d = Dist(b.X, b.Y, p.X, p.Y); if (d < bd) { bd = d; best = b; }
+            }
+            return best;
+        }
+        /// <summary>Chỗ boss đang đứng (thân còn sống gần nhất nếu có, không thì chỗ ra) cho nút Tới nơi và auto</summary>
+        public Pt LhSpot() { var b = LhNearest(); return b != null ? new Pt(b.X, b.Y) : Lh != null ? new Pt(Lh.X, Lh.Y) : null; }
 
-        /// <summary>Mỗi nhịp khi LhOn: mở đợt đúng giờ, giữ thân boss theo map người chơi, biến mất khi hết một giờ, tung vùng băng dưới 5% sinh lực</summary>
+        /// <summary>Mỗi nhịp khi LhOn: mở đợt đúng giờ, giữ thân hai boss theo map người chơi, biến mất khi hết một giờ, chiêu dưới 5% sinh lực</summary>
         void TickLh(double dt)
         {
             var c = C;
             if (!Away && lhAwayNews.Count > 0) { foreach (var s in lhAwayNews) Log("Lúc bạn vắng mặt: " + s, "ht"); lhAwayNews.Clear(); }
-            if (Lh != null && Lh.Status == "live" && c.Epoch >= Lh.End) LhTimeUp();
+            if (Lh != null && Lh.Live && c.Epoch >= Lh.End) LhTimeUp();
             int slot = LanHoa.SlotAt(c.Epoch, out double start);
             if (Lh != null && (slot < 0 || start != Lh.Start)) { LhClear(); Lh = null; Rev++; }
             if (slot >= 0 && Lh == null)
             {
                 double key = LanHoa.SlotKey(Economy.DayOf(start), slot); int pi = LanHoa.PosOf(start);
                 Lh = new LhState { Key = key, Start = start, End = start + LanHoa.LIFE * 1000, Pos = pi, X = LanHoaGen.POS[pi * 2], Y = LanHoaGen.POS[pi * 2 + 1] };
-                // Đợt đã xong (mở lại game giữa đợt sau khi boss gục hay đã đi) thì không ra lại
-                if (c.Mats[LanHoa.K_DONE] >= key) Lh.Status = "gone"; else LhNews(LanHoa.SayAppear());
+                var names = new List<string>();
+                foreach (var b in LanHoa.BOSSES)
+                {
+                    // Boss đã xong ở đợt này (mở lại game giữa đợt sau khi gục hay đã đi) thì không ra lại
+                    var l = new LhLive { Def = b }; if (c.Mats[b.KDone] >= key) l.Status = "gone"; else names.Add(b.Name);
+                    Lh.Bosses.Add(l);
+                }
+                if (names.Count > 0) LhNews(LanHoa.SayAppear(names));
                 Rev++;
             }
-            var w = Lh; if (w == null || w.Status != "live") return;
-            var body = LhBody();
-            if (w.ActorId != 0 && body == null) w.ActorId = 0;   // đổi map: Mobs đã dựng lại, thân cũ không còn
-            if (body != null)
+            var w = Lh; if (w == null) return;
+            foreach (var l in w.Bosses)
             {
-                if (body.Hp <= 0) { if (body.State != "dead") LhDie(body, 0); return; }
-                if (!LhCanShow()) { LhHide(body); return; }
-                w.Hp = body.Hp;
-                if (!w.Sprung && body.Hp < body.St.HpMax * LanHoa.SPRING_HP) LhSpring(body);
-                return;
+                if (l.Status != "live") continue;
+                var body = LhBody(l);
+                if (l.ActorId != 0 && body == null) l.ActorId = 0;   // đổi map: Mobs đã dựng lại, thân cũ không còn
+                if (body != null)
+                {
+                    if (body.Hp <= 0) { if (body.State != "dead") LhDie(body, 0); continue; }
+                    if (!LhCanShow()) { LhHide(l, body); continue; }
+                    l.Hp = body.Hp;
+                    if (!l.Sprung && body.Hp < body.St.HpMax * LanHoa.SPRING_HP) LhSpring(l, body);
+                    continue;
+                }
+                if (LhCanShow()) LhSpawn(l);
             }
-            if (LhCanShow()) LhSpawn();
         }
 
         /// <summary>Boss có thân được không: người chơi có mặt ở map boss, không ở lôi đài, phó bản, chiến trường, Thử võ công</summary>
         bool LhCanShow() => !Away && Testing == null && Duel == null && Dungeon == null && Bf == null && Lh != null && Map.Def.Id == LanHoaGen.MAP;
 
-        /// <summary>Dựng thân boss ở chỗ ra với chỉ số tuyệt đối của npcs.txt, máu còn lại của đợt</summary>
-        Actor LhSpawn()
+        /// <summary>Dựng thân boss l ở chỗ ra (Anh Tử lệch LanHoa.AT_OFFSET ô) với chỉ số tuyệt đối của npcs.txt, máu còn lại của đợt</summary>
+        Actor LhSpawn(LhLive l)
         {
-            var w = Lh;
-            var at = PathFind.NearestFree(Map, new Pt(w.X, w.Y)) ?? new Pt(w.X, w.Y);
-            var m = MkMob(LanHoa.MOB, LanHoa.LVL, at.X, at.Y, false, false);
+            var w = Lh; double x = w.X + (l.Def == LanHoa.ANH_TU ? LanHoa.AT_OFFSET : 0);
+            var at = PathFind.NearestFree(Map, new Pt(x, w.Y)) ?? new Pt(w.X, w.Y);
+            var m = MkMob(l.Def.Mob, LanHoa.LVL, at.X, at.Y, false, false);
             var st = m.St;
             st.HpMax = LanHoa.HP; st.PatkMin = st.MatkMin = LanHoa.ATK_MIN; st.PatkMax = st.MatkMax = LanHoa.ATK_MAX; st.Patk = st.Matk = (LanHoa.ATK_MIN + LanHoa.ATK_MAX) / 2;
             st.Pdef = LanHoa.PDEF; st.PdefP = LanHoa.PDEF_P; st.Mdef = LanHoa.MDEF; st.MdefP = LanHoa.MDEF_P; st.DodgeR = LanHoa.DODGE; st.AccR = LanHoa.ACC;
-            m.Hp = Math.Max(1, Math.Min(w.Hp, st.HpMax));
-            w.ActorId = m.Id; Rev++;
+            m.Hp = Math.Max(1, Math.Min(l.Hp, st.HpMax));
+            l.ActorId = m.Id; Rev++;
             return m;
         }
 
         /// <summary>Bỏ thân boss khỏi map (giữ máu ở đợt); lệnh đánh đang nhắm boss thì thôi</summary>
-        void LhHide(Actor body)
+        void LhHide(LhLive l, Actor body)
         {
-            Lh.Hp = Math.Max(1, body.Hp); Mobs.Remove(body); Lh.ActorId = 0;
+            l.Hp = Math.Max(1, body.Hp); Mobs.Remove(body); l.ActorId = 0;
             if (Order != null && Order.Target == body.Id) Order = null;
             Rev++;
         }
 
-        /// <summary>Bỏ thân boss khỏi map khi đợt kết thúc</summary>
+        /// <summary>Bỏ thân hai boss khỏi map khi đợt kết thúc</summary>
         void LhClear()
         {
             if (Lh == null) return;
-            if (Lh.ActorId != 0) { double id = Lh.ActorId; Mobs.RemoveAll(o => o.Id == id); if (Order != null && Order.Target == id) Order = null; }
-            Lh.ActorId = 0;
+            foreach (var l in Lh.Bosses)
+            {
+                if (l.ActorId != 0) { double id = l.ActorId; Mobs.RemoveAll(o => o.Id == id); if (Order != null && Order.Target == id) Order = null; }
+                l.ActorId = 0;
+            }
         }
 
-        /// <summary>Hết một giờ mà boss còn sống: biến mất, không ai có thưởng, ghi đợt đã xong</summary>
+        /// <summary>Hết một giờ: con nào còn sống thì biến mất, không ai có thưởng, ghi đợt đã xong cho con đó</summary>
         void LhTimeUp()
         {
-            var w = Lh; var body = LhBody(); if (body != null) LhHide(body);
-            w.Status = "gone"; C.Mats[LanHoa.K_DONE] = Math.Max(C.Mats[LanHoa.K_DONE], w.Key);
-            LhNews(LanHoa.SayGone());
+            var w = Lh; var names = new List<string>();
+            foreach (var l in w.Bosses)
+            {
+                if (l.Status != "live") continue;
+                var body = LhBody(l); if (body != null) LhHide(l, body);
+                l.Status = "gone"; C.Mats[l.Def.KDone] = Math.Max(C.Mats[l.Def.KDone], w.Key); names.Add(l.Def.Name);
+            }
+            if (names.Count > 0) LhNews(LanHoa.SayGone(names));
             Rev++;
         }
 
-        /// <summary>Sinh lực dưới 5%: tung 664 (vùng băng quanh boss, gây sát thương theo nhịp) một lần mỗi đợt</summary>
-        void LhSpring(Actor m)
+        /// <summary>Sinh lực dưới 5%: tung chiêu của BossCfg (Lan Hoa vùng băng 664, Anh Tử vùng độc 663) quanh boss một lần mỗi đợt</summary>
+        void LhSpring(LhLive l, Actor m)
         {
-            Lh.Sprung = true;
-            Z(m, m.X, m.Y, LanHoa.SPRING_R, LanHoa.SPRING_DELAY, LanHoa.SPRING_K, "frost", "#bfe9ff", LanHoa.SPRING_DUR, LanHoa.SPRING_EVERY);
-            Log(m.Name + " tung " + LanHoa.SPRING_NAME + ".", "bad");
+            l.Sprung = true; var d = l.Def;
+            Z(m, m.X, m.Y, LanHoa.SPRING_R, LanHoa.SPRING_DELAY, LanHoa.SPRING_K, d.SpringFx, d.SpringColor, LanHoa.SPRING_DUR, LanHoa.SPRING_EVERY);
+            Log(m.Name + " tung " + d.SpringName + ".", "bad");
         }
 
         /// <summary>
-        /// Boss gục (ApplyDamage gọi thay KillMob, kể cả khi bot giang hồ ra đòn cuối): ghi đợt đã xong, báo toàn server; đội người chơi ra đòn
-        /// cuối thì người chơi nhận kinh nghiệm của mẫu và 10 lượt rơi
+        /// Boss gục (ApplyDamage gọi thay KillMob, kể cả khi bot giang hồ ra đòn cuối): ghi đợt đã xong cho con đó, báo toàn server; đội người chơi
+        /// ra đòn cuối thì người chơi nhận kinh nghiệm của mẫu và 10 lượt rơi. Con kia vẫn đứng như server
         /// </summary>
         void LhDie(Actor a, double src)
         {
-            var w = Lh; if (w == null || w.Status != "live") return;
+            var l = LhOf(a.Id); if (l == null || l.Status != "live") return; var d = l.Def;
             a.Hp = 0; a.State = "dead"; a.StateT = 0; a.Buffs = new List<Buff>(); a.Path = new List<Pt>(); a.Target = 0;
-            w.Status = "dead"; w.Hp = 0; C.Mats[LanHoa.K_DONE] = Math.Max(C.Mats[LanHoa.K_DONE], w.Key);
+            l.Status = "dead"; l.Hp = 0; C.Mats[d.KDone] = Math.Max(C.Mats[d.KDone], Lh.Key);
             bool ours = BsmOurs(src);
-            w.Killer = ours ? C.Name : Actor(src)?.Name ?? "hào kiệt giang hồ";
+            l.Killer = ours ? C.Name : Actor(src)?.Name ?? "hào kiệt giang hồ";
             C.Stat.Kills++; C.Stat.Bosses++;
             if (ours && !Away)
             {
-                double xp = WorldBoss.Xp(LanHoa.KILL_XP, C.Lvl, C.Rebirth); GainXp(xp);
-                Log("Đánh bại " + LanHoa.NAME + ": được " + Js.Num(xp) + " kinh nghiệm.", "good");
-                LhDrops();
+                double xp = WorldBoss.Xp(d.KillXp, C.Lvl, C.Rebirth); GainXp(xp);
+                Log("Đánh bại " + d.Name + ": được " + Js.Num(xp) + " kinh nghiệm.", "good");
+                LhDrops(d);
             }
             Emit(new KillEvent { Mob = a.Def.Id, Name = a.Name, Boss = true, X = a.X, Y = a.Y, Xp = 0, Lvl = a.Lvl });
-            LhNews(LanHoa.SayKilled(w.Killer));
+            LhNews(LanHoa.SayKilled(d.Name, l.Killer));
             Rev++;
         }
 
         /// <summary>10 lượt rơi (LanHoa.ROLLS), mỗi lượt một số MtRng: dòng theo trọng số cộng dồn của bảng server, vượt tổng thì lượt đó trống</summary>
-        void LhDrops()
+        void LhDrops(LhBoss b)
         {
             var rng = MtRng;
-            for (int i = 0; i < LanHoa.ROLLS; i++) { var d = LanHoa.Roll(rng.Next()); if (d != null) LhGive(d, rng); }
+            for (int i = 0; i < LanHoa.ROLLS; i++) { var d = LanHoa.Roll(rng.Next()); if (d != null) LhGive(b, d, rng); }
         }
 
         /// <summary>Trao một dòng của bảng rơi: mật tịch (MtGain), mẫu đồ items.tsv, món hàng vào kho, Túi Hành Trang mở luôn ra một món trang sức</summary>
-        void LhGive(LhDrop d, Rng rng)
+        void LhGive(LhBoss b, LhDrop d, Rng rng)
         {
-            string from = LanHoa.NAME + " rơi", got = d.Name;
+            string from = b.Name + " rơi", got = d.Name;
             if (d.Book > 0)
             {
                 var bk = Jx2Books.Loaded ? MtGain(d.Book, from) : null;
                 if (bk == null) Log(from + ": " + d.Name + " (chưa nạp bảng mật tịch).", "info");
                 else got = Jx2Books.Book(d.Book)?.Name ?? d.Name;
             }
-            else if (d.Bag) got = LhGiveTpl(LanHoa.BagRoll(rng.Next()), "Túi Hành Trang của " + LanHoa.NAME) ?? d.Name;
+            else if (d.Bag) got = LhGiveTpl(LanHoa.BagRoll(rng.Next()), "Túi Hành Trang của " + b.Name) ?? d.Name;
             else if (d.Tpl != null) got = LhGiveTpl(d.Tpl, from) ?? d.Name;
             else if (d.Goods != null)
             {
@@ -171,7 +219,7 @@ namespace LacKiem.Sim
                 Emit(new LootEvent { Kind = "item", Text = got, N = 1, Q = look?.Quality ?? 2 });
                 Log(from + ": nhận được 1 " + got + ".", "good"); Rev++;
             }
-            if (d.News) Log(LanHoa.SayLucky(C.Name, got), "ht");
+            if (d.News) Log(LanHoa.SayLucky(C.Name, b.Name, got), "ht");
         }
 
         /// <summary>Cho một món theo mẫu items.tsv vào hành trang; trả tên món, null khi chưa nạp bảng đồ (nhật ký ghi tên server)</summary>
@@ -185,7 +233,7 @@ namespace LacKiem.Sim
             return nm;
         }
 
-        /// <summary>Tin hệ thống của Lan Hoa (kênh Hệ thống); lúc vắng mặt thì gom lại</summary>
+        /// <summary>Tin hệ thống của Lan Hoa, Anh Tử (kênh Hệ thống); lúc vắng mặt thì gom lại</summary>
         void LhNews(string text)
         {
             if (Away) { lhAwayNews.Add(text); return; }
@@ -193,16 +241,16 @@ namespace LacKiem.Sim
         }
 
         /// <summary>
-        /// Vì sao auto chưa đi đánh Lan Hoa được; null là đi được (cùng luật với boss thế giới, Game.WbAutoWhy): boss đang ra, không vắng mặt,
-        /// không ở lôi đài, phó bản, chiến trường, Thử võ công, đại lao; cấp từ LanHoa.AUTO_LVL và đã vào phái [Đ: server không đặt điều kiện]
+        /// Vì sao auto chưa đi đánh Lan Hoa, Anh Tử được; null là đi được (cùng luật với boss thế giới, Game.WbAutoWhy): còn con nào đang ra, không
+        /// vắng mặt, không ở lôi đài, phó bản, chiến trường, Thử võ công, đại lao; cấp từ LanHoa.AUTO_LVL và đã vào phái [Đ: server không đặt điều kiện]
         /// </summary>
         public string LhAutoWhy()
         {
-            var w = Lh; if (w == null || w.Status != "live") return "Lan Hoa chưa ra.";
+            var w = Lh; if (w == null || !w.Live) return LanHoa.TITLE + " chưa ra.";
             if (Away) return "Đang vắng mặt.";
             if (Testing != null || Duel != null || Dungeon != null || Bf != null || InArena) return "Đang bận việc khác.";
             if (PkJail > 0) return "Đang ngồi đại lao.";
-            if (C.Lvl < LanHoa.AUTO_LVL || C.Sect == "tanthu") return "Cấp " + Js.Num(LanHoa.AUTO_LVL) + " trở lên đã gia nhập môn phái auto mới đi đánh " + LanHoa.NAME + ".";
+            if (C.Lvl < LanHoa.AUTO_LVL || C.Sect == "tanthu") return "Cấp " + Js.Num(LanHoa.AUTO_LVL) + " trở lên đã gia nhập môn phái auto mới đi đánh " + LanHoa.TITLE + ".";
             if (!CanTravel(LanHoaGen.MAP)) return "Chưa tới được " + LanHoa.MapName + ".";
             return null;
         }

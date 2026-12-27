@@ -511,8 +511,8 @@ namespace LacKiem.Runtime
         }
 
         /// <summary>
-        /// "Tới nơi" của boss Lan Hoa (thẻ ở tab Hoạt động): khác map thì Thần hành tới Thiên Môn trận nội, bấm lần nữa (hay đã ở map) thì chạy tới
-        /// chỗ boss đang đứng (Game.LhSpot)
+        /// "Tới nơi" của boss Lan Hoa, Anh Tử (thẻ ở tab Hoạt động): khác map thì Thần hành tới Thiên Môn trận nội, bấm lần nữa (hay đã ở map) thì
+        /// chạy tới boss còn sống gần nhất (Game.LhSpot)
         /// </summary>
         public void GoLanHoa()
         {

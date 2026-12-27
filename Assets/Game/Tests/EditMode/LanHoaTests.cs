@@ -1,4 +1,4 @@
-// Boss Lan Hoa (Data/LanHoa.cs, Sim/Game.LanHoa.cs, Bot/Bot.LanHoa.cs; docs/thiet-ke/boss-lan-hoa.md; chủ dự án chốt 27/12/2026)
+// Boss Lan Hoa, Anh Tử (Data/LanHoa.cs, Sim/Game.LanHoa.cs, Bot/Bot.LanHoa.cs; docs/thiet-ke/boss-lan-hoa.md; chủ dự án chốt 27/12/2026)
 using System;
 using System.Collections.Generic;
 using LacKiem.Bot;
@@ -58,29 +58,35 @@ namespace LacKiem.Tests
         public void TheDocDungTrangThaiHomNay()
         {
             string S(LanHoa.SlotInfo[] t) => t[0].State + "," + t[1].State;
-            double day = Economy.DayOf(At(2026, 12, 27, 12, 0));
-            Assert.AreEqual("wait,wait", S(LanHoa.Today(At(2026, 12, 27, 9, 0), 0)));
-            Assert.AreEqual("on,wait", S(LanHoa.Today(At(2026, 12, 27, 9, 45), 0)));
-            Assert.AreEqual("done,wait", S(LanHoa.Today(At(2026, 12, 27, 9, 45), LanHoa.SlotKey(day, 0))), "đã hạ trong khung");
-            Assert.AreEqual("done,wait", S(LanHoa.Today(At(2026, 12, 27, 12, 0), 0)));
-            Assert.AreEqual("done,on", S(LanHoa.Today(At(2026, 12, 27, 14, 30), 0)));
-            Assert.AreEqual("done,done", S(LanHoa.Today(At(2026, 12, 27, 16, 0), 0)));
-            Assert.AreEqual(At(2026, 12, 27, 15, 30), LanHoa.Today(At(2026, 12, 27, 8, 0), 0)[1].End);
+            double day = Economy.DayOf(At(2026, 12, 27, 12, 0)); var none = new JsMap<double>();
+            Assert.AreEqual("wait,wait", S(LanHoa.Today(At(2026, 12, 27, 9, 0), none)));
+            Assert.AreEqual("on,wait", S(LanHoa.Today(At(2026, 12, 27, 9, 45), none)));
+            var one = new JsMap<double> { [LanHoa.K_DONE] = LanHoa.SlotKey(day, 0) };
+            Assert.AreEqual("on,wait", S(LanHoa.Today(At(2026, 12, 27, 9, 45), one)), "mới hạ Lan Hoa, Anh Tử còn đứng");
+            var both = new JsMap<double> { [LanHoa.K_DONE] = LanHoa.SlotKey(day, 0), [LanHoa.K_DONE_AT] = LanHoa.SlotKey(day, 0) };
+            Assert.AreEqual("done,wait", S(LanHoa.Today(At(2026, 12, 27, 9, 45), both)), "hạ cả hai trong khung");
+            Assert.AreEqual("done,wait", S(LanHoa.Today(At(2026, 12, 27, 12, 0), none)));
+            Assert.AreEqual("done,on", S(LanHoa.Today(At(2026, 12, 27, 14, 30), both)), "khung sau khóa khác nên vẫn ra");
+            Assert.AreEqual("done,done", S(LanHoa.Today(At(2026, 12, 27, 16, 0), none)));
+            Assert.AreEqual(At(2026, 12, 27, 15, 30), LanHoa.Today(At(2026, 12, 27, 8, 0), none)[1].End);
         }
 
         [Test]
-        public void RaDungGioHetGioThiDi()
+        public void HaiConCungRaHetGioThiDi()
         {
             var off = NewGame(At(2026, 12, 27, 9, 40), false); Step(off); Assert.IsNull(off.Lh, "tắt (sim, test) thì không có");
             var g = NewGame(At(2026, 12, 27, 9, 29, 0)); Step(g); Assert.IsNull(g.Lh, "9:29 chưa có");
             g.C.Epoch = At(2026, 12, 27, 9, 30); var news = Step(g);
-            Assert.IsNotNull(g.Lh); Assert.AreEqual("live", g.Lh.Status); CollectionAssert.Contains(news, LanHoa.SayAppear());
-            Assert.AreEqual(0, g.Lh.ActorId, "người chơi không ở map boss thì boss không có thân");
-            g.C.Epoch = At(2026, 12, 27, 10, 29, 59); Step(g); Assert.AreEqual("live", g.Lh.Status);
+            Assert.IsNotNull(g.Lh); Assert.IsTrue(g.Lh.Live); CollectionAssert.Contains(news, LanHoa.SayAppear());
+            Assert.AreEqual("Có người nhìn thấy Lan Hoa và Anh Tử xuất hiện tại Thiên Môn trận nội.", LanHoa.SayAppear(), "câu Msg2Global của server");
+            Assert.AreEqual(2, g.Lh.Bosses.Count); Assert.AreEqual("live", g.Lh.Of(LanHoa.ID).Status); Assert.AreEqual("live", g.Lh.Of(LanHoa.AT_ID).Status);
+            foreach (var l in g.Lh.Bosses) Assert.AreEqual(0, l.ActorId, "người chơi không ở map boss thì boss không có thân");
+            g.C.Epoch = At(2026, 12, 27, 10, 29, 59); Step(g); Assert.IsTrue(g.Lh.Live);
             g.C.Epoch = At(2026, 12, 27, 10, 30); news = Step(g);
-            Assert.IsNull(g.Lh, "10:30 hết khung"); CollectionAssert.Contains(news, LanHoa.SayGone());
-            Assert.AreEqual(LanHoa.SlotKey(Economy.DayOf(g.C.Epoch), 0), g.C.Mats[LanHoa.K_DONE]);
-            g.C.Epoch = At(2026, 12, 27, 14, 30); Step(g); Assert.AreEqual("live", g.Lh.Status, "14:30 ra lại");
+            Assert.IsNull(g.Lh, "10:30 hết khung"); CollectionAssert.Contains(news, LanHoa.SayGone(new[] { LanHoa.NAME, LanHoa.AT_NAME }));
+            double k0 = LanHoa.SlotKey(Economy.DayOf(g.C.Epoch), 0);
+            Assert.AreEqual(k0, g.C.Mats[LanHoa.K_DONE]); Assert.AreEqual(k0, g.C.Mats[LanHoa.K_DONE_AT]);
+            g.C.Epoch = At(2026, 12, 27, 14, 30); Step(g); Assert.IsTrue(g.Lh.Live, "14:30 ra lại"); Assert.AreEqual(2, g.Lh.Bosses.Count);
         }
 
         /// <summary>Người thử Võ Đang cấp 95 mang vô địch, đứng ở Thiên Môn trận nội lúc 9 giờ 30</summary>
@@ -97,44 +103,73 @@ namespace LacKiem.Tests
         [Test]
         public void ThanTheoChiSoServer()
         {
-            var g = OnMap(At(2026, 12, 27, 9, 30)); var m = g.LhBody();
-            Assert.IsNotNull(m, "đứng ở map boss thì có thân"); Assert.IsTrue(g.IsLh(m));
-            Assert.AreEqual(LanHoa.HP, m.St.HpMax); Assert.AreEqual(LanHoa.HP, m.Hp); Assert.AreEqual(95, m.Lvl);
-            Assert.IsTrue(m.St.PatkMin == 3200 && m.St.PatkMax == 3500 && m.St.MatkMax == 3500 && m.St.AccR == 3200 && m.St.DodgeR == 80);
-            Assert.IsTrue(m.St.PdefP == 0.36 && m.St.Mdef == 99000 && m.St.MdefP == 0.36);
-            Assert.AreEqual(Jx2Npcs.LH_LANHOA, m.Def.Look.Model); Assert.AreEqual("Lan Hoa", m.Name);
+            var g = OnMap(At(2026, 12, 27, 9, 30)); var m = g.LhBody(); var a = g.LhBody(LanHoa.AT_ID);
+            Assert.IsNotNull(m, "đứng ở map boss thì Lan Hoa có thân"); Assert.IsNotNull(a, "Anh Tử cũng có thân"); Assert.IsTrue(g.IsLh(m) && g.IsLh(a));
+            Assert.Less(Math.Abs(a.X - m.X) + Math.Abs(a.Y - m.Y), 4, "hai con đứng cùng chỗ ra");
+            foreach (var b in new[] { m, a })
+            {
+                Assert.AreEqual(LanHoa.HP, b.St.HpMax); Assert.AreEqual(LanHoa.HP, b.Hp); Assert.AreEqual(95, b.Lvl);
+                Assert.IsTrue(b.St.PatkMin == 3200 && b.St.PatkMax == 3500 && b.St.MatkMax == 3500 && b.St.AccR == 3200 && b.St.DodgeR == 80, b.Name);
+                Assert.IsTrue(b.St.PdefP == 0.36 && b.St.Mdef == 99000 && b.St.MdefP == 0.36, b.Name);
+            }
+            Assert.AreEqual(Jx2Npcs.LH_LANHOA, m.Def.Look.Model); Assert.AreEqual("Lan Hoa", m.Name); Assert.AreEqual("arrow", m.Def.Proj);
+            Assert.AreEqual(Jx2Npcs.BSM_DUONGDIENDUC, a.Def.Look.Model, "Anh Tử mang model 杨延德"); Assert.AreEqual("Anh Tử", a.Name);
+            Assert.AreEqual("slam", a.Def.Special); Assert.IsNull(a.Def.Proj);
+            Assert.AreEqual(8000, LanHoa.LAN_HOA.KillXp); Assert.AreEqual(2000, LanHoa.ANH_TU.KillXp);
             // Rời map thì mất thân, giữ máu; quay lại dựng lại
-            m.Hp = 7000000; Step(g); g.Stop(); g.Enter("jx100"); Step(g);
-            Assert.AreEqual(0, g.Lh.ActorId); Assert.AreEqual(7000000, g.Lh.Hp, 1);
-            g.Enter(LanHoaGen.MAP); Step(g); Assert.AreEqual(7000000, g.LhBody().Hp, 1);
-            // Dưới 5% sinh lực thì tung vùng băng một lần
-            var b = g.LhBody(); b.Hp = LanHoa.HP * 0.04; Step(g); Assert.IsTrue(g.Lh.Sprung);
+            m.Hp = 7000000; a.Hp = 6000000; Step(g); g.Stop(); g.Enter("jx100"); Step(g);
+            Assert.AreEqual(0, g.Lh.Of(LanHoa.ID).ActorId); Assert.AreEqual(7000000, g.Lh.Of(LanHoa.ID).Hp, 1); Assert.AreEqual(6000000, g.Lh.Of(LanHoa.AT_ID).Hp, 1);
+            g.Enter(LanHoaGen.MAP); Step(g); Assert.AreEqual(7000000, g.LhBody().Hp, 1); Assert.AreEqual(6000000, g.LhBody(LanHoa.AT_ID).Hp, 1);
+            // Dưới 5% sinh lực thì tung chiêu của BossCfg một lần, mỗi con một chiêu
+            g.LhBody(LanHoa.AT_ID).Hp = LanHoa.HP * 0.04; var log = new List<string>();
+            g.Tick(DT); foreach (var e in g.Events) if (e is LogEvent le) log.Add(le.Text); g.Events.Clear();
+            Assert.IsTrue(g.Lh.Of(LanHoa.AT_ID).Sprung); Assert.IsFalse(g.Lh.Of(LanHoa.ID).Sprung);
+            CollectionAssert.Contains(log, "Anh Tử tung Hậu Phương Thủy.");
+        }
+
+        /// <summary>Đứng sát thân b, để b còn 1 sinh lực rồi đánh tới khi gục; trả số món nhận và tin hệ thống</summary>
+        static int Kill(Game g, Actor b, List<string> news)
+        {
+            var p = g.Player; p.X = p.Px = b.X + 1.2; p.Y = p.Py = b.Y; p.Path.Clear();
+            b.Hp = 1; g.Attack(b.Id); int loot = 0; var l = g.LhOf(b.Id);
+            for (int i = 0; i < 400 && l.Status == "live"; i++)
+            {
+                g.Tick(DT);
+                foreach (var e in g.Events) { if (e is LogEvent le && le.Tone == "ht") news.Add(le.Text); if (e is LootEvent lt && lt.Kind == "item") loot++; }
+                g.Events.Clear();
+            }
+            return loot;
         }
 
         [Test]
         public void HaXongKhongRaLaiTrongKhung()
         {
             if (!Jx2Items.LoadDefault() || !Jx2Books.LoadDefault()) Assert.Ignore("chưa có Jx2Data/items.tsv, books.tsv");
-            var g = OnMap(At(2026, 12, 27, 9, 30)); var c = g.C; var m = g.LhBody(); var p = g.Player;
-            p.X = p.Px = m.X + 1.2; p.Y = p.Py = m.Y; p.Path.Clear();
-            m.Hp = 1; g.Attack(m.Id); var news = new List<string>(); int loot = 0;
-            for (int i = 0; i < 400 && g.Lh.Status == "live"; i++)
-            {
-                g.Tick(DT);
-                foreach (var e in g.Events) { if (e is LogEvent le && le.Tone == "ht") news.Add(le.Text); if (e is LootEvent lt && lt.Kind == "item") loot++; }
-                g.Events.Clear();
-            }
-            Assert.AreEqual("dead", g.Lh.Status); Assert.AreEqual(c.Name, g.Lh.Killer);
-            CollectionAssert.Contains(news, LanHoa.SayKilled(c.Name));
+            var g = OnMap(At(2026, 12, 27, 9, 30)); var c = g.C; var news = new List<string>();
+            var lan = g.Lh.Of(LanHoa.ID); var anh = g.Lh.Of(LanHoa.AT_ID);
+            int loot = Kill(g, g.LhBody(), news);
+            Assert.AreEqual("dead", lan.Status); Assert.AreEqual(c.Name, lan.Killer);
+            CollectionAssert.Contains(news, LanHoa.SayKilled(LanHoa.NAME, c.Name));
             double key = g.Lh.Key; Assert.AreEqual(key, c.Mats[LanHoa.K_DONE]);
-            Assert.That(loot, Is.InRange(LanHoa.ROLLS - 1, LanHoa.ROLLS), "đội ra đòn cuối được lục túi: 10 lượt, mỗi lượt một món");
+            Assert.That(loot, Is.InRange(LanHoa.ROLLS - 1, LanHoa.ROLLS), "đội ra đòn cuối được lục túi Lan Hoa: 10 lượt, mỗi lượt một món");
+            // Hai con độc lập (OnDeath của server chỉ xóa xác): Anh Tử vẫn đứng, chưa ghi đợt xong
+            Assert.AreEqual("live", anh.Status); Assert.IsTrue(g.Lh.Live); Assert.AreNotEqual(key, c.Mats[LanHoa.K_DONE_AT]);
+            Assert.IsNotNull(g.LhBody(LanHoa.AT_ID)); Assert.Greater(g.LhBody(LanHoa.AT_ID).Hp, 0, "hạ Lan Hoa không kéo Anh Tử gục theo");
+            // Bảng rơi của Anh Tử: cùng tệp npcdropratelanhua_viet.ini, 10 lượt
+            int loot2 = Kill(g, g.LhBody(LanHoa.AT_ID), news);
+            Assert.AreEqual("dead", anh.Status); CollectionAssert.Contains(news, LanHoa.SayKilled(LanHoa.AT_NAME, c.Name));
+            Assert.That(loot2, Is.InRange(LanHoa.ROLLS - 1, LanHoa.ROLLS), "lục túi Anh Tử: 10 lượt");
+            Assert.AreEqual(key, c.Mats[LanHoa.K_DONE_AT]); Assert.IsFalse(g.Lh.Live);
             // Cùng khung: không dựng lại thân, mở lại game cũng không ra lại
             for (int i = 0; i < 100; i++) Step(g);
-            Assert.AreEqual("dead", g.Lh.Status); var body = g.LhBody(); Assert.IsTrue(body == null || body.Hp <= 0, "không dựng lại thân");
+            foreach (var l in g.Lh.Bosses) { Assert.AreEqual("dead", l.Status); var body = g.LhBody(l); Assert.IsTrue(body == null || body.Hp <= 0, "không dựng lại thân"); }
             var h = new Game(c, 9) { LhOn = true }; h.Events.Clear(); h.Enter(LanHoaGen.MAP); h.Tick(DT);
-            Assert.AreEqual("gone", h.Lh.Status, "đợt đã xong thì không ra lại"); Assert.IsNull(h.LhBody());
+            foreach (var l in h.Lh.Bosses) { Assert.AreEqual("gone", l.Status, l.Def.Name + ": đợt đã xong thì không ra lại"); Assert.IsNull(h.LhBody(l)); }
             // Khung sau ra bình thường
-            c.Epoch = At(2026, 12, 27, 14, 30); h.Tick(DT); h.Tick(DT); Assert.AreEqual("live", h.Lh.Status); Assert.IsNotNull(h.LhBody());
+            c.Epoch = At(2026, 12, 27, 14, 30); h.Tick(DT); h.Tick(DT); Assert.IsTrue(h.Lh.Live); Assert.IsNotNull(h.LhBody()); Assert.IsNotNull(h.LhBody(LanHoa.AT_ID));
+            // Mở lại game giữa khung sau khi chỉ hạ Lan Hoa: chỉ Anh Tử ra
+            c.Mats[LanHoa.K_DONE] = h.Lh.Key; var k = new Game(c, 9) { LhOn = true }; k.Events.Clear(); k.Tick(DT);
+            Assert.AreEqual("gone", k.Lh.Of(LanHoa.ID).Status); Assert.AreEqual("live", k.Lh.Of(LanHoa.AT_ID).Status);
         }
 
         [Test]
@@ -184,11 +219,17 @@ namespace LacKiem.Tests
             void Tick(double sec) { for (int i = 0; i < sec / DT; i++) { g.Tick(DT); bot.Tick(DT); foreach (var e in g.Events) bot.OnEvent(e); g.Events.Clear(); } }
             for (int i = 0; i < 400 && g.Map.Def.Id != LanHoaGen.MAP; i++) Tick(0.05);
             Assert.AreEqual(LanHoaGen.MAP, g.Map.Def.Id, "auto thần hành tới map boss: " + g.LhAutoWhy() + " / " + bot.Status);
-            for (int i = 0; i < 6000 && (g.LhBody() == null || g.LhBody().Hp >= LanHoa.HP); i++) Tick(0.05);
-            Assert.Less(g.LhBody().Hp, LanHoa.HP, "auto tới đánh boss: " + bot.Status);
-            g.LhBody().Hp = 1;
-            for (int i = 0; i < 600 && g.Lh.Status == "live"; i++) Tick(0.05);
-            Assert.AreEqual("dead", g.Lh.Status);
+            // Auto đánh con gần nhất, gục rồi thì sang con kia; cả hai gục thì quay về
+            for (int n = 0; n < 2; n++)
+            {
+                Actor b = null;
+                for (int i = 0; i < 6000 && ((b = g.LhNearest()) == null || b.Hp >= LanHoa.HP); i++) Tick(0.05);
+                Assert.IsNotNull(b, "auto tìm thấy boss thứ " + (n + 1)); Assert.Less(b.Hp, LanHoa.HP, "auto tới đánh " + b.Name + ": " + bot.Status);
+                b.Hp = 1; var l = g.LhOf(b.Id);
+                for (int i = 0; i < 600 && l.Status == "live"; i++) Tick(0.05);
+                Assert.AreEqual("dead", l.Status, b.Name);
+            }
+            Assert.IsFalse(g.Lh.Live);
             for (int i = 0; i < 400 && g.Map.Def.Id != home; i++) Tick(0.05);
             Assert.AreEqual(home, g.Map.Def.Id, "xong việc thì quay lại chỗ bật auto");
             // Chưa đủ cấp thì auto không đi

@@ -1,8 +1,9 @@
-// Boss Lan Hoa (兰花BOSS) theo server JX2 (docs/thiet-ke/boss-lan-hoa.md; chủ dự án chốt 27/12/2026): boss dã ngoại ra mỗi ngày hai lần
-// 9 giờ 30 và 14 giờ 30 theo giờ GMT+7 của đồng hồ game, mỗi lần một giờ, ở Thiên Môn trận nội (map 606 của server, script/gmscript.lua
-// create_lanhua_boss_viet; tbMapID ghi "Tài nguyên chiến"). Chỉ số giữ đúng npcs.txt dòng lanhua_viet (cấp 95, 10 triệu sinh lực), bảng rơi
-// đủ 55 dòng của droprate/boss/npcdropratelanhua_viet.ini với 10 lượt rơi (cột "Số lượng vật rơi"). Luật chạy ở Sim/Game.LanHoa.cs.
-// Server sinh kèm Anh Tử (yingzi_viet, cùng bảng rơi); game chỉ làm Lan Hoa theo lời giao của chủ dự án [Đ].
+// Boss Lan Hoa, Anh Tử (兰花BOSS、英子BOSS) theo server JX2 (docs/thiet-ke/boss-lan-hoa.md; chủ dự án chốt 27/12/2026): hai boss dã ngoại cùng
+// ra mỗi ngày hai lần 9 giờ 30 và 14 giờ 30 theo giờ GMT+7 của đồng hồ game, mỗi lần một giờ, cùng một chỗ ở Thiên Môn trận nội (map 606 của
+// server, script/gmscript.lua create_lanhua_boss_viet sinh cả hai ở cùng tọa độ; tbMapID ghi "Tài nguyên chiến"). Chỉ số giữ đúng npcs.txt dòng
+// lanhua_viet, yingzi_viet (cùng cấp 95, 10 triệu sinh lực; khác model, chiêu, kinh nghiệm), cả hai dùng chung bảng rơi 55 dòng của
+// droprate/boss/npcdropratelanhua_viet.ini với 10 lượt rơi (cột "Số lượng vật rơi"). Hai con độc lập: OnDeath (lanhua_boss.lua) chỉ xóa xác,
+// hạ con này không ảnh hưởng con kia. Luật chạy ở Sim/Game.LanHoa.cs.
 using System;
 using System.Collections.Generic;
 using LacKiem.Core;
@@ -17,6 +18,15 @@ namespace LacKiem.Data
     {
         public string Name; public int G, D, P; public double W;
         public string Goods, Tpl; public int Book; public bool Bag, News;
+    }
+
+    /// <summary>
+    /// Một trong hai boss: id, tên, khóa c.Mats của đợt đã xong, mẫu quái, kinh nghiệm của mẫu (số JX2), chiêu tung một lần dưới SPRING_HP sinh
+    /// lực (tên, hình vùng, màu), dòng mô tả cách đánh cho thẻ
+    /// </summary>
+    public sealed class LhBoss
+    {
+        public string Id, Name, KDone, SpringName, SpringFx, SpringColor, Fight; public MobDef Mob; public double KillXp;
     }
 
     public static class LanHoa
@@ -57,30 +67,33 @@ namespace LacKiem.Data
         /// </summary>
         public static int PosOf(double startMs) => (int)new Rng(WorldBoss.Seed(startMs)).Int(0, PosCount - 1);
         public static int PosCount => LanHoaGen.POS.Length / 2;
-        /// <summary>Khóa c.Mats: khóa đợt gần nhất đã xong (bị hạ hay hết giờ), mở lại game giữa đợt thì boss không ra lại</summary>
-        public const string K_DONE = "lh_xong";
+        /// <summary>Khóa c.Mats của từng boss: khóa đợt gần nhất boss đó đã xong (bị hạ hay hết giờ), mở lại game giữa đợt thì không ra lại</summary>
+        public const string K_DONE = "lh_xong", K_DONE_AT = "lh_xong_anhtu";
 
         /// <summary>
         /// Một khung giờ trong ngày của đồng hồ game: "on" đang có boss, "done" khung đã qua hay boss đã gục, "wait" chưa tới; Start, End là mốc
         /// (ms UTC). Dùng cho thẻ ở tab Hoạt động
         /// </summary>
         public struct SlotInfo { public string State; public double Start, End; }
-        /// <summary>Hai khung của ngày chứa epochMs; doneKey là c.Mats[K_DONE] (khung có khóa không lớn hơn thì đã xong)</summary>
-        public static SlotInfo[] Today(double epochMs, double doneKey)
+        /// <summary>Hai khung của ngày chứa epochMs; khung xong khi đã qua giờ hay cả hai boss đã xong (c.Mats[KDone] không nhỏ hơn khóa khung)</summary>
+        public static SlotInfo[] Today(double epochMs, JsMap<double> mats)
         {
             double day = Economy.DayOf(epochMs); var r = new SlotInfo[SLOT_MIN.Length];
             for (int i = 0; i < r.Length; i++)
             {
-                double s = SlotStart(day, i), e = s + LIFE * 1000;
-                bool done = epochMs >= e || doneKey >= SlotKey(day, i);
+                double s = SlotStart(day, i), e = s + LIFE * 1000, key = SlotKey(day, i);
+                bool all = true; foreach (var b in BOSSES) if (!(mats != null && mats[b.KDone] >= key)) all = false;
+                bool done = epochMs >= e || all;
                 r[i] = new SlotInfo { Start = s, End = e, State = done ? "done" : epochMs >= s ? "on" : "wait" };
             }
             return r;
         }
 
-        /* ---------- Chỉ số (npcs.txt dòng lanhua_viet) ---------- */
-        public const string ID = "lanhua", NAME = "Lan Hoa";
-        /// <summary>Cấp 95, sinh lực 10.000.000, ngoại công và nội công 3200–3500, chính xác 3200, né 80</summary>
+        /* ---------- Chỉ số (npcs.txt dòng lanhua_viet, yingzi_viet: hai mẫu chung mọi cột trừ model, chiêu, kinh nghiệm, BossCfg) ---------- */
+        public const string ID = "lanhua", NAME = "Lan Hoa", AT_ID = "anhtu", AT_NAME = "Anh Tử";
+        /// <summary>Tên hoạt động trên bảng Thế Giới</summary>
+        public const string TITLE = NAME + ", " + AT_NAME;
+        /// <summary>Cả hai: cấp 95, sinh lực 10.000.000, ngoại công và nội công 3200–3500, chính xác 3200, né 80</summary>
         public const double LVL = 95, HP = 10000000, ATK_MIN = 3200, ATK_MAX = 3500, ACC = 3200, DODGE = 80;
         /// <summary>Phòng thủ ngoại 0 điểm, 36%; phòng thủ nội 99000 điểm, 36% (cột 18 tới 21 của npcs.txt, đọc như boss sư môn)</summary>
         public const double PDEF = 0, PDEF_P = 0.36, MDEF = 99000, MDEF_P = 0.36;
@@ -90,8 +103,8 @@ namespace LacKiem.Data
         /// Server không đặt điều kiện đánh. Auto đi đánh (cùng luật boss thế giới: đủ cấp, đã vào phái) từ cấp AUTO_LVL, kém cấp boss 5 [Đ]
         /// </summary>
         public const double AUTO_LVL = 90;
-        /// <summary>Kinh nghiệm của mẫu (Trị kinh nghiệm 1) cho đội hạ boss, theo số JX2, quy đổi bằng WorldBoss.Xp như boss sư môn</summary>
-        public const double KILL_XP = 8000;
+        /// <summary>Kinh nghiệm của mẫu (Trị kinh nghiệm 1) cho đội hạ boss, theo số JX2, quy đổi bằng WorldBoss.Xp như boss sư môn: Lan Hoa 8000, Anh Tử 2000</summary>
+        public const double KILL_XP = 8000, AT_KILL_XP = 2000;
         /// <summary>
         /// Chiêu của mẫu: 710 "NPC tấn công tiễn 2" cấp 2 và 638 "Đánh nội công (phổ thông)" cấp 1, mỗi chiêu 50%. Game cho đánh thường tầm xa
         /// bằng tên (MobDef.Proj), mỗi lần một mũi như quái thường [Đ]; tầm bắn RANGE ô [Đ]
@@ -102,7 +115,10 @@ namespace LacKiem.Data
         /// phút nên mỗi đợt một lần. Game dựng vùng băng quanh boss: bán kính, trễ, thời gian, nhịp gây sát thương, hệ số mỗi nhịp [Đ]
         /// </summary>
         public const double SPRING_HP = 0.05, SPRING_R = 4, SPRING_DELAY = 1, SPRING_DUR = 8, SPRING_EVERY = 0.5, SPRING_K = 0.5;
-        public const string SPRING_NAME = "Thiên La Đóng Băng";
+        /// <summary>yingzi_viet.ini: cùng SpringDelay, ngưỡng 5%, nhưng tung 663 "BOSS Trúng độc phạm vi lớn" cấp 2 (đạn "Hậu Phương Thủy"): vùng độc</summary>
+        public const string SPRING_NAME = "Thiên La Đóng Băng", AT_SPRING_NAME = "Hậu Phương Thủy";
+        /// <summary>Tầm đánh của Anh Tử: mẫu tay không (cột 武器资源名称 空手), đánh gần như quái người</summary>
+        public const double AT_RANGE = 1.3;
         /// <summary>
         /// Model 师门秘室杨门弓骑守卫9 (cột NpcResType; client image\enemy\206, cao 180, tỉ lệ 60), cung kỵ Dương Môn cưỡi ngựa. Theo quy ước gen_npcs.py:
         /// Scale = 180 / 130 nhân 1,3 của boss, kẹp 1,8; tốc chạy 100 của server đổi 2,2 + 0,08 × 100, kẹp 3,8; khung đòn 27 đổi 1,13 giây
@@ -112,17 +128,43 @@ namespace LacKiem.Data
             Id = ID, Name = NAME, Look = new Look { Body = "human", Model = Jx2Npcs.LH_LANHOA, Scale = 1.8 }, Hp = 1, Atk = 1, Spd = 3.8, Range = RANGE,
             AtkCd = 1.13, Xp = 0, Aggro = AGGRO, Elem = "vo", Boss = true, Proj = "arrow", Recover = 17,
         };
+        /// <summary>
+        /// Anh Tử: model 杨延德 (client image\enemy\205, cao 130, tỉ lệ 60), cùng model Dương Diên Đức của boss sư môn (Jx2Npcs.BSM_DUONGDIENDUC),
+        /// Scale 130 / 130 nhân 1,3. Chiêu 649 "BOSS Đánh ngã phạm vi lớn" cấp 2 (50%) thành chiêu đặc biệt "slam" của boss game (vùng chấn động
+        /// trước mặt mỗi 6–8,5 giây), 638 "Đánh nội công" thành đòn thường đánh gần [Đ]
+        /// </summary>
+        public static readonly MobDef AT_MOB = new MobDef
+        {
+            Id = AT_ID, Name = AT_NAME, Look = new Look { Body = "human", Model = Jx2Npcs.BSM_DUONGDIENDUC, Scale = 1.3 }, Hp = 1, Atk = 1, Spd = 3.8, Range = AT_RANGE,
+            AtkCd = 1.13, Xp = 0, Aggro = AGGRO, Elem = "vo", Boss = true, Special = "slam", Recover = 17,
+        };
+        public static readonly LhBoss LAN_HOA = new LhBoss
+        {
+            Id = ID, Name = NAME, KDone = K_DONE, Mob = MOB, KillXp = KILL_XP, SpringName = SPRING_NAME, SpringFx = "frost", SpringColor = "#bfe9ff",
+            Fight = "bắn tên xa " + RANGE + " ô",
+        };
+        public static readonly LhBoss ANH_TU = new LhBoss
+        {
+            Id = AT_ID, Name = AT_NAME, KDone = K_DONE_AT, Mob = AT_MOB, KillXp = AT_KILL_XP, SpringName = AT_SPRING_NAME, SpringFx = "swamp", SpringColor = "#9acb55",
+            Fight = "đánh gần, chấn động đánh ngã quanh trước mặt",
+        };
+        /// <summary>Hai boss theo thứ tự CreateNpc của server</summary>
+        public static readonly LhBoss[] BOSSES = { LAN_HOA, ANH_TU };
+        public static LhBoss Of(string id) { foreach (var b in BOSSES) if (b.Id == id) return b; return null; }
+        /// <summary>Server sinh hai con cùng tọa độ; game đặt Anh Tử lệch chừng này ô (trục x) để hai thân không chồng lên nhau lúc đứng yên [Đ]</summary>
+        public const double AT_OFFSET = 1.5;
 
         /* ---------- Tin hệ thống (câu của server, sửa cho xuôi) ---------- */
         public static string MapName => World.MAP[LanHoaGen.MAP]?.Name ?? "Thiên Môn trận nội";
-        /// <summary>Msg2Global của create_lanhua_boss_viet ("Có người nhìn thấy Lan Hoa và Anh Tử xuất hiện tại …"), bỏ Anh Tử</summary>
-        public static string SayAppear() => $"Có người nhìn thấy {NAME} xuất hiện tại {MapName}.";
-        public static string SayKilled(string killer) => $"Sau một hồi chiến đấu kịch liệt, cuối cùng {NAME} đã bị {killer} tiêu diệt thành công.";
-        /// <summary>Hết giờ mà chưa bị hạ [Đ]</summary>
-        public static string SayGone() => $"{NAME} ở {MapName} đã bỏ đi, hẹn giang hồ lần sau.";
-        public static string SayLucky(string who, string item) => $"Chúc mừng người chơi {who} hạ {NAME} nhận được {item}!";
+        /// <summary>Msg2Global của create_lanhua_boss_viet: "Có người nhìn thấy Lan Hoa và Anh Tử xuất hiện tại …"; names là các boss còn ra</summary>
+        public static string SayAppear(IList<string> names) => $"Có người nhìn thấy {string.Join(" và ", names)} xuất hiện tại {MapName}.";
+        public static string SayAppear() => SayAppear(new[] { NAME, AT_NAME });
+        public static string SayKilled(string boss, string killer) => $"Sau một hồi chiến đấu kịch liệt, cuối cùng {boss} đã bị {killer} tiêu diệt thành công.";
+        /// <summary>Hết giờ mà chưa bị hạ [Đ]; names là các boss còn sống</summary>
+        public static string SayGone(IList<string> names) => $"{string.Join(" và ", names)} ở {MapName} đã bỏ đi, hẹn giang hồ lần sau.";
+        public static string SayLucky(string who, string boss, string item) => $"Chúc mừng người chơi {who} hạ {boss} nhận được {item}!";
 
-        /* ---------- Bảng rơi (droprate/boss/npcdropratelanhua_viet.ini) ---------- */
+        /* ---------- Bảng rơi (droprate/boss/npcdropratelanhua_viet.ini, chung cho Lan Hoa và Anh Tử) ---------- */
         /// <summary>RandRange của tệp; mỗi lượt gieo một số trong [0, RAND) rồi lấy dòng theo trọng số cộng dồn, vượt tổng (99.995) là không rơi</summary>
         public const double RAND = 100000;
         /// <summary>Cột "Số lượng vật rơi" của npcs.txt</summary>
