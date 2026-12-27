@@ -452,7 +452,7 @@ namespace LacKiem.Data
             },
             ["LS_daily1"] = new[]
             {
-                new DunCard { Name = "Ma Đao Thạch cấp 1", G = 2, D = 1, P = 30428, N = 1, W = 1500, Bind = true },
+                new DunCard { Name = "Ma Đao Thạch cấp 1", G = 2, D = 1, P = 30428, N = 1, W = 1500, Bind = true, Id = "ma_dao_thach_1" },
                 new DunCard { Name = "Thiết Tinh cấp 1", G = 2, D = 1, P = 30533, N = 1, W = 3000, Bind = true, Id = "thiet_tinh_cap_1" },
                 new DunCard { Name = "Bồi Nguyên Đơn", G = 2, D = 1, P = 30351, N = 1, W = 4500, Bind = true, Id = "boi_nguyen_don" },
                 new DunCard { Name = "Thiên Lý Truyền Âm Phù Chỉ", G = 2, D = 1, P = 3508, N = 1, W = 500, Bind = true },
@@ -463,7 +463,7 @@ namespace LacKiem.Data
                 new DunCard { Name = "Tiền", G = 0, D = 0, P = 0, N = 1, W = 4000, Money = 50000 },
                 new DunCard { Name = "Tiền", G = 0, D = 0, P = 0, N = 1, W = 800, Money = 100000 },
                 new DunCard { Name = "Tiền", G = 0, D = 0, P = 0, N = 1, W = 100, Money = 400000 },
-                new DunCard { Name = "Ma Đạo Thạch cấp 2", G = 2, D = 1, P = 30429, N = 1, W = 1000, Bind = true },
+                new DunCard { Name = "Ma Đạo Thạch cấp 2", G = 2, D = 1, P = 30429, N = 1, W = 1000, Bind = true, Id = "ma_dao_thach_2" },
                 new DunCard { Name = "Thiết Tinh cấp 2", G = 2, D = 1, P = 30534, N = 1, W = 2500, Bind = true, Id = "thiet_tinh_cap_2" },
                 new DunCard { Name = "Thiên thạch", G = 2, D = 2, P = 8, N = 1, W = 700, Bind = true, Id = "thien_thach" },
                 new DunCard { Name = "bánh ít Bác Bảo", G = 2, D = 1, P = 1125, N = 1, W = 300, Bind = true },
@@ -474,7 +474,7 @@ namespace LacKiem.Data
                 new DunCard { Name = "MA_GivePopur(1000)", G = 0, D = 0, P = 0, N = 1000, W = 2500, TuVi = 1000 },
                 new DunCard { Name = "MA_GivePopur(2000)", G = 0, D = 0, P = 0, N = 2000, W = 2500, TuVi = 2000 },
                 new DunCard { Name = "MA_GivePopur(4000)", G = 0, D = 0, P = 0, N = 4000, W = 5000, TuVi = 4000 },
-                new DunCard { Name = "Ma Đao Thạch cấp 3", G = 2, D = 1, P = 30430, N = 1, W = 500, Bind = true },
+                new DunCard { Name = "Ma Đao Thạch cấp 3", G = 2, D = 1, P = 30430, N = 1, W = 500, Bind = true, Id = "ma_dao_thach_3" },
                 new DunCard { Name = "Thiết Tinh cấp 3", G = 2, D = 1, P = 30535, N = 1, W = 1500, Bind = true, Id = "thiet_tinh_cap_3" },
                 new DunCard { Name = "Tứ Linh Quy Nguyên Đơn", G = 2, D = 1, P = 30352, N = 1, W = 1000, Bind = true, Id = "tu_linh_quy_nguyen_don" },
                 new DunCard { Name = "Cây Bát Nhã", G = 2, D = 0, P = 398, N = 1, W = 500, Bind = true, Id = "hat_bo_de_vang" },

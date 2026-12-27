@@ -140,3 +140,10 @@ Chưa chốt khi sang Unity (18/12/2026):
 
 1. ~~Công cụ cắt tranh gốc.~~ Đã chốt 18/12/2026: giữ `scripts/item-art.py`, đầu ra PNG trong `Assets/Game/Art/Items/`.
 2. ~~Hình trên nhân vật theo 7 bậc hay 5 bậc.~~ Đã chốt 18/12/2026: 5 bậc ngoại trang (`gearTier`) trên nhân vật; 7 bậc chỉ cho icon túi đồ và dữ liệu trang bị.
+
+Chưa chốt, mài vũ khí bằng Ma Đao Thạch (27/12/2026, `docs/thiet-ke/mon-pho-ban.md` mục 2.1). Chuỗi client đã dùng nguyên văn: "Hãy đặt vũ khí vào để tiến hành mài.", "Lực công kích của vũ khí này có thể đạt đến trị số cao nhất là: ngoại công: a-b, nội công: c-d", "Trong phạm vi nhất định ngẫu nhiên điều chỉnh sức công kích vũ khí.", "Mài trang bị cần tiêu hao nguyên liệu", "Mài trang bị cần tiêu hao vàng"; câu server "Hiện tại không thể sử dụng đạo cụ này." Các câu dưới đây agent code tự viết, chờ agent thiết kế viết lại:
+
+1. Dòng thấp nhất trên thẻ đá: "Thấp nhất: ngoại công: a-b, nội công: c-d".
+2. Thẻ đá khi không có vũ khí hợp: "Không có vũ khí cường hóa +p tới +q để mài bằng Ma Đao Thạch cấp k." (nối sau chuỗi client "Hãy đặt vũ khí vào để tiến hành mài.").
+3. Lý do từ chối: "Chỉ mài được vũ khí có lực công gốc.", "Vũ khí cường hóa từ +16 trở lên không mài được.".
+4. Dòng báo và nhật ký sau khi mài: "Đã mài <tên>: ngoại công a-b thành c-d, nội công … thành …." và "Mài <tên>: ngoại công a-b thành c-d, …"; nút "Mài"; nhãn "(đang mặc)" sau tên vũ khí đang cầm.

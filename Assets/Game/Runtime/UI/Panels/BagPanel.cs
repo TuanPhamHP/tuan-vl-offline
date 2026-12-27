@@ -356,6 +356,8 @@ namespace LacKiem.Runtime.UI
                     if (got == null) { Fail(why ?? g.TqOpenWhy() ?? "Chưa mở được lúc này."); return; }
                     Note = got + $" Hôm nay đã nhận {Fmt.Num(g.TqToday())}/{Fmt.Num(g.TqLimit())} túi từ hoạt động.";
                 }));
+            // Ma Đao Thạch (item_knife_stone.lua): thẻ đá là giao diện mài, liệt kê vũ khí mài được bằng loại đá này, nút Mài gọi Game.Knife
+            if (MonPhoBan.MdtLv(id) > 0) return GearUi.GoodsCard(g, id, w, KnifeBox(g, id));
             if (Shops.Usable(id))
             {
                 // Món dùng một lần là xong (mở trang hành trang, mở cửa hàng đổi, gọi boss, ghép mảnh theo bộ) thì không chọn số
@@ -383,6 +385,52 @@ namespace LacKiem.Runtime.UI
                 return GearUi.GoodsCard(g, id, w, row);
             }
             return GearUi.GoodsCard(g, id, w, use);
+        }
+
+        /// <summary>
+        /// Phần mài vũ khí trên thẻ Ma Đao Thạch id (KnifeStone của engine; docs/thiet-ke/mon-pho-ban.md mục 2): vũ khí đang cầm rồi vũ khí trong
+        /// hành trang có cấp cường hóa hợp loại đá này; mỗi vũ khí ghi lực công hiện có, cao nhất (chuỗi LOC_KNIFE_STONE_WEAPON_ATK của client)
+        /// và thấp nhất có thể ra, số đá và vàng cần (LOC_KNIFE_STONNE_ITEM_COST, LOC_KNIFE_STONE_MONEY_COST), nút Mài
+        /// </summary>
+        VisualElement KnifeBox(Game g, string id)
+        {
+            var c = g.C; var box = new VisualElement(); box.style.flexDirection = FlexDirection.Column;
+            var ws = new List<Item>(); var cur = c.Equip["weapon"]; if (cur != null) ws.Add(cur);
+            foreach (var it in c.Bag) if (it.Slot == "weapon") ws.Add(it);
+            string Sp(double a, double b) => Fmt.Num(a) + "-" + Fmt.Num(b);
+            string Atk(Items.Jx2Stat s, bool noi, string sep) => $"ngoại công{sep} {Sp(s.PMin, s.PMax)}" + (noi ? $", nội công{sep} {Sp(s.MMin, s.MMax)}" : "");
+            Label Small(string t, string col) { var l = Lbl(t, 11, col); l.style.whiteSpace = WhiteSpace.Normal; l.style.marginTop = 2; return l; }
+            double have = g.GoodsHave(id, false) + g.GoodsHave(id, true); string name = ItemLooks.Goods(id).Name; int shown = 0;
+            foreach (var it in ws)
+            {
+                if (!MonPhoBan.KnifeCost(it.Plus, out string stone, out double n, out double vang) || stone != id || !Items.HasJx2Base(it)) continue;
+                var rg = Game.KnifeRange(it); if (rg == null) continue;
+                shown++; var x = it; var now = Items.Jx2Of(it); var lo = rg.Value.Lo; var hi = rg.Value.Hi; bool noi = now.MMax > 0 || hi.MMax > 0;
+                double m = TrangBiBo.Money(vang); string why = g.KnifeWhy(it);
+                var r = new VisualElement(); r.style.marginTop = 7; r.style.paddingTop = 6; r.style.borderTopWidth = 1; r.style.borderTopColor = Theme.Col(Theme.LINE);
+                r.Add(GearUi.Lq(GearUi.NameOf(it) + (it == cur ? " (đang mặc)" : ""), it.Q, 12, true));
+                var cap = Atk(now, noi, ""); r.Add(Small(char.ToUpperInvariant(cap[0]) + cap.Substring(1), GearUi.DIM));
+                r.Add(Small("Lực công kích của vũ khí này có thể đạt đến trị số cao nhất là: " + Atk(hi, noi, ":"), GearUi.GOLD));
+                r.Add(Small("Thấp nhất: " + Atk(lo, noi, ":"), GearUi.DIM));
+                r.Add(Small($"Mài trang bị cần tiêu hao nguyên liệu: {Fmt.Num(n)} {name} (có {Fmt.Num(have)})", have >= n ? GearUi.TX : GearUi.RED));
+                r.Add(Small("Mài trang bị cần tiêu hao vàng: " + Fmt.Money(m), c.Money >= m ? GearUi.TX : GearUi.RED));
+                if (why != null && have >= n && c.Money >= m) r.Add(Small(why, GearUi.WARN));
+                var b = GearUi.Disable(Btn("Mài", Act(() =>
+                {
+                    var b4 = Items.Jx2Of(x); string no = g.KnifeWhy(x);
+                    if (no != null || !g.Knife(x)) { Fail(no ?? "Chưa mài được lúc này."); return; }
+                    var af = Items.Jx2Of(x); bool ni = b4.MMax > 0 || af.MMax > 0;
+                    Note = $"Đã mài {Items.ItemName(x)}: ngoại công {Sp(b4.PMin, b4.PMax)} thành {Sp(af.PMin, af.PMax)}" + (ni ? $", nội công {Sp(b4.MMin, b4.MMax)} thành {Sp(af.MMin, af.MMax)}." : ".");
+                }), "#5a3a18", 13), why == null);
+                b.style.marginTop = 4; r.Add(b);
+                box.Add(r);
+            }
+            if (shown == 0)
+            {
+                int lv = MonPhoBan.MdtLv(id), p0 = System.Array.IndexOf(MonPhoBan.KNIFE_STONE, lv), p1 = System.Array.LastIndexOf(MonPhoBan.KNIFE_STONE, lv);
+                box.Add(Small(Game.KNIFE_PUT + $" Không có vũ khí cường hóa +{Fmt.Num(p0)} tới +{Fmt.Num(p1)} để mài bằng {name}.", Theme.TX3));
+            }
+            return box;
         }
 
         /// <summary>Thẻ của dược phẩm đang chọn, nút Uống dùng đúng phẩm cấp đó (Game.UsePot)</summary>

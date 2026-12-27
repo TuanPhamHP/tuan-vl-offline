@@ -132,6 +132,8 @@ namespace LacKiem.Data
             TrangBiBoCt.TUI_TTTT, TrangBiBoCt.CUU_THIEN, TrangBiBoCt.BKHB_TRONG, TrangBiBoCt.DINH_HON, TrangBiBoCt.NGAN_PHIEU,
             // Kích hoạt vũ khí cấp 76 (docs/thiet-ke/boss-su-mon.md mục 6): Bàn Long Bích như ib.txt, Tẩy Tủy Đơn theo chủ dự án chốt 25/12/2026
             WeaponKf.BAN_LONG, WeaponKf.TAY_TUY,
+            // Ma Đao Thạch cấp 1, 2, 3: mài vũ khí, VNG bán ở Ngự Các từ 24/08/2012 (docs/thiet-ke/mon-pho-ban.md mục 2)
+            MonPhoBan.MDT_1, MonPhoBan.MDT_2, MonPhoBan.MDT_3,
             // Ngoại trang (docs/thiet-ke/thoi-trang.md mục 5): ba gói VIP và Khiêm Vũ Ngoại Trang Bao ở Kỳ Trân Các, hai rương hôn lễ ở Tình Duyên
             ThoiTrang.VIP_AH, ThoiTrang.VIP_TKH, ThoiTrang.VIP_TND, ThoiTrang.KHIEM_VU, ThoiTrang.HL_Y, ThoiTrang.HL_TS, ThoiTrang.HL_CH,
             // Tinh Lực Hoàn, Tiểu Tinh Lực Hoàn: Ngự Các JX2 mục Bảo Đường (Data/TinhLuc.cs)
@@ -165,6 +167,8 @@ namespace LacKiem.Data
             [TrangBiBoCt.TUI_TTTT] = 1800, [TrangBiBoCt.CUU_THIEN] = 3000, [TrangBiBoCt.BKHB_TRONG] = 80, [TrangBiBoCt.DINH_HON] = 2000, [TrangBiBoCt.NGAN_PHIEU] = 1000,
             // Bàn Long Bích 35 xu (ib.txt dòng 25); Tẩy Tủy Đơn server không bán, 140 xu bằng giá 4 Bàn Long Bích (chủ dự án chốt 25/12/2026 [Đ])
             [WeaponKf.BAN_LONG] = 35, [WeaponKf.TAY_TUY] = 140,
+            // Ma Đao Thạch cấp 1, 2, 3: 20, 40, 100 xu (tin VNG "Ngự Các vật phẩm mới ngày 24/08/2012"), tức 40, 80, 200 linh thạch [Đ]
+            [MonPhoBan.MDT_1] = 20, [MonPhoBan.MDT_2] = 40, [MonPhoBan.MDT_3] = 100,
             // Tinh Lực Hoàn 100 xu, Tiểu Tinh Lực Hoàn 20 xu (ib.txt dòng 48, 49)
             [TinhLuc.HOAN] = 100, [TinhLuc.TIEU_HOAN] = 20,
             // Túi Trang Bị Kim Xà: 150 xu (tin VNG 6376, 6/2013)
@@ -396,6 +400,8 @@ namespace LacKiem.Data
             if (id == WeaponKf.TAY_TUY) return "Dùng: trả 5 điểm đã cộng của một tiềm năng gốc để cộng lại. Cũng trả thay Kích hoạt cao cấp vũ khí cấp 76.";
             if (WeaponKf.Box(id) != null) return "Kích hoạt ở Túi đồ: ba mức thường, kỹ, cao cấp; mức kỹ, cao cấp ra nhiều dòng hơn nhưng có thể làm hỏng vũ khí.";
             if (id == WeaponKf.THIEN_THACH || id == WeaponKf.PHU) return "Vật liệu Kích hoạt vũ khí cấp 76 chưa giám định.";
+            // Ma Đao Thạch: chuỗi LOC_KNIFE_STONE_NOTICE2 của client
+            if (MonPhoBan.MdtLv(id) > 0) return "Trong phạm vi nhất định ngẫu nhiên điều chỉnh sức công kích vũ khí.";
             if (id == TrangBiBoCt.TTTT || id == TrangBiBoCt.DINH_HON || id == TrangBiBoCt.XU || id == TrangBiBoCt.THIEN_QUAI) return "Nguyên liệu nâng đồ chiến trường ở Học trò Thợ rèn Lưu (Tương Dương).";
             if (id == TrangBiBoCt.PHI_YEN) return "Chế Thiên Quái Thạch ở Học trò Thợ rèn Lưu, nâng đồ Nguyên Soái. Tách đồ Tàng Kiếm ở Thợ rèn Lưu để có.";
             if (id == TrangBiBoCt.TINH_HOA) return "Đổi vũ khí Hỏa Phụng ở Hỏa Phụng Tử (Tuyền Châu).";

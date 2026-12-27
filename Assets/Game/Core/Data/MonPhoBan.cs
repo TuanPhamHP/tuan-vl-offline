@@ -33,6 +33,39 @@ namespace LacKiem.Data
         public static int LltLv(string id) { for (int k = 1; k <= LLT_MAX; k++) if (id == Llt(k)) return k; return 0; }
         public static int TttLv(string id) { for (int k = 1; k <= TTT_MAX; k++) if (id == Ttt(k)) return k; return 0; }
 
+        /* ---------- Ma Đao Thạch: mài vũ khí (docs/thiet-ke/mon-pho-ban.md mục 2) ---------- */
+        /// <summary>
+        /// Ma Đao Thạch cấp 1, 2, 3 (2/1/30428–30430, other.txt dòng 1788 tới 1790; script item_knife_stone.lua gọi KnifeStone của engine): gieo
+        /// lại lực công gốc của một vũ khí, giữ cường hóa, dòng thuộc tính, khóa. Luật ở Sim/Game.MonPhoBan.cs (KnifeWhy, Knife), gieo ở Items.KnifeRoll
+        /// </summary>
+        public const string MDT_1 = "ma_dao_thach_1", MDT_2 = "ma_dao_thach_2", MDT_3 = "ma_dao_thach_3";
+        public static readonly string[] MDT = { MDT_1, MDT_2, MDT_3 };
+        /// <summary>Cấp của một viên Ma Đao Thạch (0 khi không phải)</summary>
+        public static int MdtLv(string id) { for (int k = 0; k < MDT.Length; k++) if (id == MDT[k]) return k + 1; return 0; }
+        /// <summary>Ô atlas jx2goods của Ma Đao Thạch cấp 1 (gen_goods.py MDT_FIRST_CELL, ô cố định AT); cấp 2, 3 ở hai ô kế tiếp</summary>
+        public const int MDT_CELL = 315;
+        /// <summary>Cấp cường hóa cao nhất mài được: bảng item_knife_stone.txt chỉ có dòng +0 tới +15, vũ khí +16 trở lên không mài được [Đ]</summary>
+        public const double KNIFE_PLUS_MAX = 15;
+        /// <summary>Bảng item_knife_stone.txt dòng 2 tới 17, theo cấp cường hóa +0..+15: loại đá (cấp Ma Đao Thạch), số viên; vàng JX2 là cấp cường hóa + 1</summary>
+        public static readonly int[] KNIFE_STONE = { 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3 };
+        public static readonly double[] KNIFE_N = { 1, 2, 3, 4, 5, 6, 1, 2, 3, 4, 5, 1, 2, 3, 4, 5 };
+        /// <summary>Chi phí mài vũ khí cường hóa +plus: khóa món đá, số viên, vàng JX2 (NeedMoney, quy sang Đồng bằng TrangBiBo.Money); false khi ngoài bảng</summary>
+        public static bool KnifeCost(double plus, out string stone, out double n, out double vang)
+        {
+            stone = null; n = 0; vang = 0;
+            if (!(plus >= 0) || plus > KNIFE_PLUS_MAX || plus != System.Math.Floor(plus)) return false;
+            int p = (int)plus; stone = MDT[KNIFE_STONE[p] - 1]; n = KNIFE_N[p]; vang = p + 1; return true;
+        }
+        /// <summary>
+        /// Năm dải gieo của engine cho vũ khí sinh từ 01/09/2013 (bảng 0x13EDAC0 của SO2GameSvrD, hàm 0x77C6EE): trọng số trên 100, cận dưới, cận trên
+        /// (phần trăm so với bảng). Mài đặt lại mốc sinh món bằng giờ hiện tại nên luôn gieo theo năm dải này
+        /// </summary>
+        public static readonly (double W, double Lo, double Hi)[] KNIFE_BANDS = { (50, -10, 0), (35, 0, 4), (10, 4, 7), (4, 7, 9), (1, 9, 10) };
+        /// <summary>Khóa c.Mats: số lần đã mài của nhân vật, góp vào hạt RNG riêng của lần mài (Game.Knife) để không lệch chuỗi chiến đấu</summary>
+        public const string K_KNIFE_N = "mai_vk_n";
+        /// <summary>Hệ số của bộ đếm lần mài trong hạt RNG: id món × 7919 + 31 (hạt gieo lúc sinh, Items.RollJx2Base) + KNIFE_SEED_K × (số lần đã mài + 1)</summary>
+        public const double KNIFE_SEED_K = 104729;
+
         /* ---------- Công dụng (script dùng của server) ---------- */
         /// <summary>Mảnh Tu Chân Yếu Quyết 2/1/30315: 50 điểm tu luyện mỗi mảnh (item_use_add.ini dòng 24, ModifyPopur), không vượt trần tu vi</summary>
         public const double TU_CHAN_MANH = 50;
@@ -120,6 +153,10 @@ namespace LacKiem.Data
                 LOOKS[Llt(k)] = new GoodsLook { Name = "Luyện Lô Thiết cấp " + k, Kind = "Nguyên liệu", Desc = $"Luyện Lô Thiết cấp {k}, có thể tinh luyện thuộc tính mở khóa trang bị {k} sao.", Art = "jx2goods:" + (142 + k), Quality = StoneQ(k) };
             for (int k = 1; k <= TTT_MAX; k++)
                 LOOKS[Ttt(k)] = new GoodsLook { Name = "Tẩy Tâm Thạch cấp " + k, Kind = "Nguyên liệu", Desc = $"Tẩy Tâm Thạch cấp {k}, có thể trùng luyện thuộc tính dưỡng thành trang bị {k} sao.", Art = "jx2goods:" + (150 + k), Quality = StoneQ(k) };
+            // Ma Đao Thạch: tên, lời dẫn của other.txt (cấp 2 server gõ nhầm "Ma Đạo", sửa theo VNG), loại "Thần bí" như server; phẩm theo cấp [Đ]
+            string[] mdtDesc = { "0-5", "6-10", "11-15" };
+            for (int k = 1; k <= MDT.Length; k++)
+                LOOKS[MDT[k - 1]] = new GoodsLook { Name = "Ma Đao Thạch cấp " + k, Kind = "Thần bí", Desc = "Có thể điều chỉnh sức công kích của vũ khí cường hóa cấp " + mdtDesc[k - 1] + ".", Art = "jx2goods:" + (MDT_CELL + k - 1), Quality = k + 1 };
         }
         static int StoneQ(int k) => k <= 3 ? 2 : k <= 5 ? 3 : 4;
     }

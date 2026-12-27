@@ -89,6 +89,9 @@ namespace LacKiem.Data
             // Túi Đá Quý cấp 1 tới 3: món thật từ Đá quý (Data/Gem.cs), trước nằm ở DROPPED
             new TqItem { Id = "tui_da_quy_1", W = 2, Jx2 = "2/1/30998" }, new TqItem { Id = "tui_da_quy_2", W = 0.5, Jx2 = "2/1/30999" },
             new TqItem { Id = "tui_da_quy_3", W = 0.1, Jx2 = "2/1/31000" },
+            // Ma Đao Thạch cấp 1 tới 3: món thật từ vòng mài vũ khí (MonPhoBan.MDT), trước nằm ở DROPPED; server xếp ngay sau Túi Đá Quý
+            new TqItem { Id = MonPhoBan.MDT_1, W = 1, Jx2 = "2/1/30428" }, new TqItem { Id = MonPhoBan.MDT_2, W = 0.5, Jx2 = "2/1/30429" },
+            new TqItem { Id = MonPhoBan.MDT_3, W = 0.05, Jx2 = "2/1/30430" },
             new TqItem { Book = true, W = 0.05, Jx2 = "0/107/51-66" },
             // Ba dòng VIP (tbVipAward) server ghép vào bảng cho mọi người
             new TqItem { Id = TrangBiBo.KIM, W = 0.01, News = 3, Jx2 = "2/1/30370" },
@@ -96,11 +99,10 @@ namespace LacKiem.Data
             new TqItem { Id = MonPhoBan.MANH_HC7, W = 0.05 / 3, N = 3, News = 2, Jx2 = "2/1/31398" },
         };
 
-        /// <summary>Món của bảng server game chưa có, bị bỏ (tên theo other.txt, nRate của server); tổng 3,0957 (cộng ITEMS ra ITEM_TOTAL)</summary>
+        /// <summary>Món của bảng server game chưa có, bị bỏ (tên theo other.txt, nRate của server); tổng 1,5457 (cộng ITEMS ra ITEM_TOTAL)</summary>
         public static readonly (string Name, double W)[] DROPPED =
         {
             ("Cường hóa quyển 12", 0.1), ("Cường hóa quyển 13", 0.1), ("Cường hóa quyển 14", 0.1), ("Cường hóa quyển 15", 0.1),
-            ("Ma Đao Thạch cấp 1", 1), ("Ma Đạo Thạch cấp 2", 0.5), ("Ma Đao Thạch cấp 3", 0.05),
             ("Mảnh Thú Cưỡi", 1), ("Mảnh Giày Kim Xà Cấp 6", 0.1 / 3), ("Mảnh Phi Phong Kim Xà Cấp 6", 0.1 / 3),
             ("Võ Lâm Bảo Điển", 0.01), ("Hồi Tiên Đơn", 0.02),
             ("Rương Trấn Phái", 0.005),

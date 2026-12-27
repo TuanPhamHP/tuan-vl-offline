@@ -42,6 +42,8 @@ namespace LacKiem.Sim
                 case MonPhoBan.MANH_TT: return "Mang tới Thợ rèn Lưu ở Tương Dương để cường hóa trang bị dưỡng thành lên +1 tới +4.";
                 case MonPhoBan.DAI_DINH_HON: return "Mang tới Thợ rèn Lưu ở Tương Dương để định hồn trang bị dưỡng thành (+10).";
             }
+            // Ma Đao Thạch: nút Dùng không trừ viên nào, mài ở thẻ đá trong Túi đồ (Knife); chuỗi LOC_KNIFE_STONE_NOTICE của client
+            if (MonPhoBan.MdtLv(id) > 0) return KNIFE_PUT;
             if (MonPhoBan.LltLv(id) > 0) return $"Mang tới Ngũ Hành Tôn Giả ở Thành Đô để tinh luyện trang bị dưỡng thành {Js.Grp(MonPhoBan.LltLv(id))} sao.";
             if (MonPhoBan.TttLv(id) > 0) return "Trùng luyện trang bị dưỡng thành tạm đóng (theo server), Tẩy Tâm Thạch chỉ ghép được bằng Băng Tinh Thạch.";
             return null;
@@ -167,6 +169,62 @@ namespace LacKiem.Sim
             var w = C.Equip["weapon"]; TakeGoods(MonPhoBan.TT_LINH_THACH, 1); w.Plus = MonPhoBan.TT_LINH_PLUS; Refresh();
             Log($"Thợ rèn Lưu dùng Thiên Thạch linh thạch nâng {Items.ItemName(w)} lên +{Js.Grp(MonPhoBan.TT_LINH_PLUS)}.", "good");
             Rev++; return true;
+        }
+
+        /* ---------- Ma Đao Thạch: mài vũ khí (docs/thiet-ke/mon-pho-ban.md mục 2) ---------- */
+        /// <summary>Chuỗi client LOC_KNIFE_STONE_NOTICE: chưa đặt vũ khí vào</summary>
+        public const string KNIFE_PUT = "Hãy đặt vũ khí vào để tiến hành mài.";
+        /// <summary>
+        /// Vì sao chưa mài được vũ khí w (KItemKnife của engine, item_knife_stone.lua); null là được. Món phải là vũ khí đang cầm hay nằm trong
+        /// hành trang, có mẫu JX2 và lực công gốc; cường hóa +0 tới +15; không trong trạng thái chiến đấu (GetFightState của server: chưa quá
+        /// Jx2Combat.STAMINA_FIGHT_T giây từ đòn cuối, không bắt buộc ở thành); đủ đá đúng loại, số viên và vàng của bảng item_knife_stone.txt
+        /// </summary>
+        public string KnifeWhy(Item w)
+        {
+            var c = C; if (w == null || (w != c.Equip["weapon"] && !c.Bag.Contains(w))) return KNIFE_PUT;
+            var t = Jx2Items.Get(w.T);
+            if (w.Slot != "weapon" || t == null || !Items.HasJx2Base(w) || !(t.PMax > 0 || t.MMax > 0)) return "Chỉ mài được vũ khí có lực công gốc.";
+            if (!MonPhoBan.KnifeCost(w.Plus, out string stone, out double n, out double vang)) return $"Vũ khí cường hóa từ +{Js.Grp(MonPhoBan.KNIFE_PLUS_MAX + 1)} trở lên không mài được.";
+            if (Testing != null) return "Đang thử võ công.";
+            if (Dead) return "Đang trọng thương.";
+            if (CombatT <= Jx2Combat.STAMINA_FIGHT_T) return "Hiện tại không thể sử dụng đạo cụ này.";
+            double have = GoodsAll(stone); if (have < n) return $"Cần {Js.Grp(n)} {ItemLooks.Goods(stone).Name} (có {Js.Grp(have)}).";
+            double m = TrangBiBo.Money(vang); if (c.Money < m) return "Không đủ tiền (cần " + Economy.Money(m) + ").";
+            return null;
+        }
+        /// <summary>
+        /// Mài vũ khí w: trừ đá (viên khóa trước) và vàng, rồi gieo lại bốn đầu lực công gốc theo năm dải của engine (Items.KnifeReroll) bằng RNG
+        /// riêng theo id món và số lần đã mài (c.Mats[K_KNIFE_N]); giữ cường hóa, dòng thuộc tính, khóa, lỗ đá quý
+        /// </summary>
+        public bool Knife(Item w)
+        {
+            var why = KnifeWhy(w); if (why != null) { Log(why, "bad"); return false; }
+            var c = C; var t = Jx2Items.Get(w.T); MonPhoBan.KnifeCost(w.Plus, out string stone, out double n, out double vang);
+            TakeGoods(stone, n); c.Money -= TrangBiBo.Money(vang);
+            double k = Math.Max(0, c.Mats[MonPhoBan.K_KNIFE_N]); c.Mats[MonPhoBan.K_KNIFE_N] = k + 1;
+            var a = Items.Jx2Of(w);
+            Items.KnifeReroll(w, t, new Rng(w.Id * 7919 + 31 + MonPhoBan.KNIFE_SEED_K * (k + 1)));
+            var b = Items.Jx2Of(w); Refresh();
+            string Span(double lo, double hi) => Js.Grp(lo) + "-" + Js.Grp(hi);
+            Log($"Mài {Items.ItemName(w)}: ngoại công {Span(a.PMin, a.PMax)} thành {Span(b.PMin, b.PMax)}" + (b.MMax > 0 || a.MMax > 0 ? $", nội công {Span(a.MMin, a.MMax)} thành {Span(b.MMin, b.MMax)}." : "."), "good");
+            Rev++; return true;
+        }
+        /// <summary>
+        /// Lực công (đã cường hóa, như Items.Jx2Of) thấp nhất và cao nhất mà lần mài tới có thể ra cho vũ khí w, theo bảng mẫu; null khi không phải
+        /// vũ khí có mẫu JX2. Cao nhất là chuỗi LOC_KNIFE_STONE_WEAPON_ATK của client
+        /// </summary>
+        public static (Items.Jx2Stat Lo, Items.Jx2Stat Hi)? KnifeRange(Item w)
+        {
+            var t = w == null ? null : Jx2Items.Get(w.T); if (t == null || w.Slot != "weapon") return null;
+            Items.Jx2Stat At(bool hi)
+            {
+                double S(double v, double cur) => v > 0 ? (hi ? Items.KnifeSpan(v).Hi : Items.KnifeSpan(v).Lo) : cur;
+                var x = new Item { Slot = "weapon", Plus = w.Plus, PMin = S(t.PMin, w.PMin), PMax = S(t.PMax, w.PMax), MMin = S(t.MMin, w.MMin), MMax = S(t.MMax, w.MMax) };
+                if (x.PMax > 0 && x.PMin > x.PMax) x.PMin = x.PMax;
+                if (x.MMax > 0 && x.MMin > x.MMax) x.MMin = x.MMax;
+                return Items.Jx2Of(x);
+            }
+            return (At(false), At(true));
         }
 
         /// <summary>Bình thuốc của bảng thưởng ("hp:3,mp:3": loại, bậc Economy.POTS) cộng n bình mỗi loại</summary>

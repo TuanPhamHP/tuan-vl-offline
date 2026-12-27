@@ -378,5 +378,15 @@ for _i, _g in enumerate([
 ]):
     AT[LH_FIRST_CELL + _i] = _g
 
+# Ma Đao Thạch cấp 1, 2, 3 (Data/MonPhoBan.cs MDT_CELL, docs/thiet-ke/mon-pho-ban.md mục 2), ô cố định 315 tới 317 (AT, sau khối Chân Võ; GOODS
+# đã chạm ô 290 của Dung Luyện nên không nối tiếp GOODS được): tranh lớn 磨刀石1_A0, 2_A0, 3_A0 theo other.txt dòng 1788 tới 1790 (chữ A viết hoa)
+MDT_FIRST_CELL = 315
+for _i, _g in enumerate([
+    ('ma_dao_thach_1', _O + '磨刀石1_A0.spr', 'Ma Đao Thạch cấp 1'),
+    ('ma_dao_thach_2', _O + '磨刀石2_A0.spr', 'Ma Đao Thạch cấp 2'),
+    ('ma_dao_thach_3', _O + '磨刀石3_A0.spr', 'Ma Đao Thạch cấp 3'),
+]):
+    AT[MDT_FIRST_CELL + _i] = _g
+
 if __name__ == '__main__':
     main()

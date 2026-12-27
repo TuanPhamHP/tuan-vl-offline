@@ -85,6 +85,8 @@ GDP = {
     (1, 0, 6): {'Pot': 'hp:3'}, (1, 0, 16): {'Pot': 'hp:3,mp:3'}, (1, 0, 11): {'Pot': 'mp:3'}, (1, 0, 32): {'Pot': 'hp:5,mp:5'},
     # Kinh mạch (Data/KinhMach.cs): Bồi Nguyên Đơn, Tứ Linh Quy Nguyên Đơn, Kinh Mạch Đồng Nhân
     (2, 1, 30351): {'Id': 'boi_nguyen_don'}, (2, 1, 30352): {'Id': 'tu_linh_quy_nguyen_don'}, (2, 1, 30730): {'Id': 'kinh_mach_dong_nhan'}, (2, 1, 30731): {'Id': 'kinh_mach_ngan_nhan'},
+    # Ma Đao Thạch cấp 1, 2, 3: mài vũ khí (MonPhoBan.MDT, Game.Knife)
+    (2, 1, 30428): {'Id': 'ma_dao_thach_1'}, (2, 1, 30429): {'Id': 'ma_dao_thach_2'}, (2, 1, 30430): {'Id': 'ma_dao_thach_3'},
 }
 
 

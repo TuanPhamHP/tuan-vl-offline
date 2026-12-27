@@ -190,6 +190,44 @@ namespace LacKiem.Sim
             if (t.PMax <= 0) { it.PMin = 0; it.PMax = 0; }
             it.PDef = Jx2Combat.RollBase(r, t.PDef); it.MDef = Jx2Combat.RollBase(r, t.MDef);
         }
+
+        /// <summary>
+        /// Gieo lại một đầu lực công v (số của bảng mẫu) khi mài bằng Ma Đao Thạch, theo hàm 0x77C6EE của engine (nhánh vũ khí sinh từ
+        /// 01/09/2013): t = g_Random(100) + 1 chọn dải i của MonPhoBan.KNIFE_BANDS (t trong khoảng tổng trọng số trước i, tổng tới i), rồi
+        /// d = (lo + hi) / 2, e = (hi − lo) / 2, x = v + v·d/100, n = ⌊2·x·e/100⌋ + 1, kết quả ⌊x − x·e/100 + g_Random(n)⌋. g_Random(n) là
+        /// ⌊Next() × n⌋ của RNG riêng. Không nhỏ hơn 1 như RollBase [Đ]. band trả số thứ tự dải (0..4), −1 khi v không dương (giữ nguyên v)
+        /// </summary>
+        public static double KnifeRoll(Rng r, double v, out int band)
+        {
+            band = -1; if (!(v > 0)) return v;
+            var B = MonPhoBan.KNIFE_BANDS; double t = Math.Floor(r.Next() * 100) + 1, acc = 0; int i = 0;
+            for (; i < B.Length - 1; i++) { acc += B[i].W; if (t <= acc) break; }
+            band = i;
+            double d = (B[i].Lo + B[i].Hi) / 2, e = (B[i].Hi - B[i].Lo) / 2, x = v + v * d / 100, n = Math.Floor(2 * x * e / 100) + 1;
+            return Math.Max(1, Math.Floor(x - x * e / 100 + Math.Floor(r.Next() * n)));
+        }
+        /// <summary>Số thấp nhất (dải đầu, g_Random ra 0) và cao nhất (dải cuối, g_Random ra n − 1) mà KnifeRoll có thể ra cho đầu v</summary>
+        public static (double Lo, double Hi) KnifeSpan(double v)
+        {
+            if (!(v > 0)) return (v, v);
+            var B = MonPhoBan.KNIFE_BANDS; var a = B[0]; var b = B[B.Length - 1];
+            double ea = (a.Hi - a.Lo) / 2, xa = v + v * (a.Lo + a.Hi) / 2 / 100;
+            double eb = (b.Hi - b.Lo) / 2, xb = v + v * (b.Lo + b.Hi) / 2 / 100, nb = Math.Floor(2 * xb * eb / 100) + 1;
+            return (Math.Max(1, Math.Floor(xa - xa * ea / 100)), Math.Max(1, Math.Floor(xb - xb * eb / 100 + nb - 1)));
+        }
+        /// <summary>
+        /// Mài vũ khí: gieo lại bốn đầu lực công gốc PMin, PMax, MMin, MMax từ bảng mẫu t, mỗi đầu độc lập (KnifeRoll); đầu bằng 0 của mẫu giữ
+        /// nguyên số trên món; sau đó min không vượt max như engine. Không đụng cường hóa, dòng thuộc tính, khóa hay trường nào khác
+        /// </summary>
+        public static void KnifeReroll(Item it, ItemTpl t, Rng r)
+        {
+            if (t.PMin > 0) it.PMin = KnifeRoll(r, t.PMin, out _);
+            if (t.PMax > 0) it.PMax = KnifeRoll(r, t.PMax, out _);
+            if (t.MMin > 0) it.MMin = KnifeRoll(r, t.MMin, out _);
+            if (t.MMax > 0) it.MMax = KnifeRoll(r, t.MMax, out _);
+            if (it.PMax > 0 && it.PMin > it.PMax) it.PMin = it.PMax;
+            if (it.MMax > 0 && it.MMin > it.MMax) it.MMin = it.MMax;
+        }
         /// <summary>
         /// Chỉ số JX2 của món đã tính cường hóa (chủ dự án 23/12/2026: vũ khí có Ngoại công, Nội kích dạng min–max; mão, áo, hạ y có Ngoại
         /// phòng, Nội phòng): vũ khí nhân dồn phần trăm từng cấp, làm tròn xuống mỗi cấp (đo: Vạn Nhẫn +14 hệ số 1,61–1,71); giáp cộng thẳng
