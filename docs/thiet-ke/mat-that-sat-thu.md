@@ -30,21 +30,21 @@ Server đã tắt Mật thất (`do return end` ở đầu `backroom_main`), ẩ
 
 - Bộ đầu ở năm thành giao từ thứ Hai tới thứ Năm, 20:01 tới 23:59 GMT+7, cấp 20. Mỗi lần nhận cách nhau 5 phút. Sát thủ mang tên ghép họ, tên ngẫu nhiên, mẫu theo khu cấp (dưới 10 là 10, trên 70 là 70, còn lại hàng chục), đứng ở một điểm của `killer_pos.txt` có khu cấp không quá của người chơi và map có trong game (329 điểm). 30 phút phải hạ.
 - Sát thủ đứng chờ, bị đánh thì đánh lại [Đ: server là NPC trò chuyện, chọn "trừ hại" mới đánh; 10% đầu hàng không làm].
-- Hạ: cấp² × 12 kinh nghiệm JX2, việc chờ trả. 30% có chuyện: 80% gọi 3 tới 5 đồng hành báo thù (sống 600 giây, gục 4% rơi Sát Thủ Lệnh), 20% rơi Sát Thủ Lệnh. Linh thạch vào Tụ Linh Đỉnh (10%) bỏ vì game chưa có [Đ].
+- Hạ: cấp² × 12 kinh nghiệm JX2, việc chờ trả. 30% có chuyện: 80% gọi 3 tới 5 đồng hành báo thù (sống 600 giây, gục 4% rơi Sát Thủ Lệnh), 20% rơi Sát Thủ Lệnh. 10% thêm một lượt Hào Thạch vào Tụ Linh Đỉnh (Linh Thạch Bát Quái, `Game.BatQuai.cs`), cấp theo cấp người chơi.
 - Trả ở Bộ đầu: cấp lúc nhận² × 1,5 kinh nghiệm JX2, √cấp × 400 đồng JX2, 3 tới 5 danh vọng. Bỏ việc hay quá giờ thì thất bại; trừ 2 danh vọng không làm vì danh vọng của game chỉ tăng [Đ].
 
 ## 4. Sát Thủ Lệnh, Tàng Bảo Đồ, Pháo hoa đưa tin
 
 - Trác Thiên Hành (Tương Dương) giải Sát Thủ Lệnh: 67% một Tàng Bảo Đồ chỉ một chỗ chôn ngẫu nhiên (`cangbaotu_pos.txt`, 117 chỗ trên map có trong game, mỗi chỗ một món `tang_bao_do_<mã>`), còn lại Pháo hoa đưa tin.
 - Đào ở trong ±20 ô thế giới quanh chỗ chôn: 15% 5 vàng; 60% 3 tới 5 yêu quái kho báu theo khu cấp (sống 600 giây, mỗi con rơi một món trang bị trong `cangbaotu_equip.txt` mà game có mẫu); 10% độc khí mất nửa sinh lực; 14% đồ thần bí và 1% mũ lễ lao động game chưa có công dụng nên trống [Đ]; vé Tây Bắc (Bích Dao Thanh Tâm Đơn…) game chưa có [Đ].
-- Pháo hoa: ngoài thành, mỗi 15 phút một lần, gọi Sát thủ đầu mục theo khu cấp (từ 40) sống 3600 giây; thưởng của server là linh thạch vào Tụ Linh Đỉnh nên chưa có [Đ].
+- Pháo hoa: ngoài thành, mỗi 15 phút một lần, gọi Sát thủ đầu mục theo khu cấp (từ 40) sống 3600 giây; hạ thì 50% một lượt Hào Thạch vào Tụ Linh Đỉnh.
 
 ## 5. Sát Thủ Đường
 
 - **Giờ**: hai đợt mỗi ngày theo lời Đặc sứ Võ Lâm, 12:30 tới 13:30 và 21:00 tới 22:00 (mission server chỉ ghi 21:00); vào được từ 10 phút trước, sau giờ đánh chờ rời 3 phút.
 - **Vào**: Nam nhân thần bí ở Trúc Ty động 2 (map 318), cấp 79, chiêu cao cấp của hệ phái tới cấp 7 (tRouteInfo; hệ phái không có trong bảng thì bỏ qua [Đ]), 8 vàng mỗi lần; đội đi cùng; 30% vào ở cửa, 70% vào thẳng một phòng. Mặt nạ không cần để vào (script chỉ đòi trước 22/10/2010).
 - **Boss**: Hương chủ ở một trong chín phòng, Phó Đường chủ ở một trong sáu chỗ mỗi 5 phút (sống 270 giây), Lý Đại Chủy mỗi 15 phút (sống 870 giây). Số mỗi đợt tính như có một đội 8 người: mỗi loại một con [Đ: server tính theo người thật trong map]. Hạ boss: rương ở chỗ gục và bầy Kim bài sát thủ (server 10, 20, 40; game chia 4, tối thiểu 3 [Đ]) sống 270 giây, mỗi con 10.000 kinh nghiệm JX2, 0,6% Mảnh mật tịch thất lạc.
-- **Mở rương** (đứng gần, đã luyện chiêu cao cấp; mở ngay [Đ: server chờ 3 giây]): 500.000, 1.000.000, 2.000.000 kinh nghiệm JX2 theo loại, giảm còn 2/3 từ rương thứ 7, 1/2 từ thứ 12, 1/4 từ thứ 18 trong đợt. Rương Lý Đại Chủy 20% một mảnh mật tịch, 1% mười mảnh. Linh thạch phối phương bỏ vì game chưa có Tụ Linh Đỉnh [Đ].
+- **Mở rương** (đứng gần, đã luyện chiêu cao cấp; mở ngay [Đ: server chờ 3 giây]): 500.000, 1.000.000, 2.000.000 kinh nghiệm JX2 theo loại, giảm còn 2/3 từ rương thứ 7, 1/2 từ thứ 12, 1/4 từ thứ 18 trong đợt. Rương Lý Đại Chủy 20% một mảnh mật tịch, 1% mười mảnh. Linh thạch phối phương vào Tụ Linh Đỉnh bỏ vì Linh Thạch Bát Quái của game chưa có phối phương [Đ].
 - **Mảnh mật tịch thất lạc** (2/1/1088, book_frag_item.lua): 10 mảnh ghép một cuốn, 99% một trong Ngũ Quỷ, Thiên Hà, Tử Hà, Tu La, Chiêm Y, Kim Thiền, 1% một trong 28 cuốn sư môn. VNG đổi món rơi thành Thái Dịch Hỗn Nguyên Công Đồ cho hệ game chưa có; game giữ mảnh mật tịch gốc [Đ].
 - **Gục**: về Đường Môn như server (SetTempRevPos 305). Chế độ đồ sát, ẩn tên, cấm kỹ năng phái thứ Ba, Năm, Bảy chưa làm [Đ].
 - **Đường Minh Đức** (trong đường): nhận việc mở rương từ cấp 75; mở một rương rồi trả bằng 1 Mặt nạ (5, 7,5, 10 triệu kinh nghiệm JX2 theo từng loại rương đã mở) hay 3 Mặt nạ cùng 99 Vật phẩm Xu (gấp đôi); 4 lần mỗi đợt. Trái cây, Huân chương dũng sĩ game chưa có công dụng nên bỏ [Đ].

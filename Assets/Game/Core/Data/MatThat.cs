@@ -181,7 +181,7 @@ namespace LacKiem.Data
             for (int f = 0; f < FACTIONS.Length; f++)
                 for (int t = 0; t < 3; t++)
                     r[FACTIONS[f].Totem[t]] = new GoodsLook { Name = FACTIONS[f].TotemName[t], Kind = "Tín vật sư môn", Desc = TOTEM_DESC[t], Art = "jx2goods:" + TotemCell(f * 3 + t), Quality = t + 1 };
-            // Sư môn mật thất lệnh dùng chung tranh lệnh bài sư môn (skius_008 như server)
+            // Sư môn mật thất lệnh dùng chung tranh lệnh bài sư môn (skius_008 như server, tệp lenh_bai_su_mon của HanhCuoc)
             r[LENH] = new GoodsLook { Name = "Sư môn mật thất lệnh", Kind = "Thần bí", Desc = "Gục trong mật thất thì dùng 2 tấm để tiếp ải; 50 tấm đổi thêm một lần nhận bảo rương trong tuần ở Tiếp dẫn sư môn.", Art = "lenh_bai_su_mon", Quality = 2 };
             return r;
         }

@@ -133,7 +133,7 @@ namespace LacKiem.Tests
                 if (n.Look == null) errs.Add(w + "thiếu Look");
                 // Sư phụ lưu phái (ghép sách trấn phái, Data/TranPhai.cs) đứng ở đất môn phái như bảng NPC đặt sẵn của client; NPC chuỗi Hỏa Phụng ở hang,
                 // Vạn Linh Đài như server (Data/HoaPhung.cs); NPC hoạt động thế lực ngoài thành ở ba bản đồ thế lực như server (Data/BaPheHd.cs)
-                if (!World.IsTown(n.Map)) { if (n.Role != TranPhai.ROLE && !HoaPhung.Wild(n.Role) && n.Role != KinhMach.ROLE && !BaPheHd.Wild(n.Role)) errs.Add(w + "Map '" + n.Map + "' không phải thành thị"); continue; }
+                if (!World.IsTown(n.Map)) { if (n.Role != TranPhai.ROLE && !HoaPhung.Wild(n.Role) && n.Role != KinhMach.ROLE && !BaPheHd.Wild(n.Role) && n.Role != MatThat.ROLE && n.Role != SatThu.ROLE_STD && n.Role != SatThu.ROLE_DMD) errs.Add(w + "Map '" + n.Map + "' không phải thành thị"); continue; }
                 var t = Towns.Of(n.Map);
                 if (n.Spot != null && t != null && t.Spot(n.Spot) == null) errs.Add(w + "Spot '" + n.Spot + "' không có trong TownDef " + n.Map);
             }

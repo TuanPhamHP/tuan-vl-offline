@@ -72,7 +72,8 @@ namespace LacKiem.Tests
             Assert.Greater(hiem, items * 0.8, "hầu hết là đồ Hiếm trở lên"); Assert.AreEqual(GiangHo.OFF_RARE_DAY, rare, "mỗi thành mỗi ngày đúng số món Cực phẩm");
             Assert.GreaterOrEqual(goods, g.Offs.Count * GiangHo.OFF_GOODS_MIN, "sạp nào cũng có vài món mua bằng linh thạch");
             Assert.Greater(shops, 0, "thành có tiệm Ngự Các"); Assert.Less(shops, g.Offs.Count / 2);
-            Assert.GreaterOrEqual(kinds.Count, Game.OffGoodsIds().Count - 2, "cả chợ bày gần đủ mọi món Ngự Các");
+            // Chín phần mười trở lên: số món Ngự Các tăng dần theo từng hệ mới (mật thất, ngôi sao…), số trượt tuyệt đối dễ gãy theo hạt giống
+            Assert.GreaterOrEqual(kinds.Count, (int)(Game.OffGoodsIds().Count * 0.9), "cả chợ bày gần đủ mọi món Ngự Các");
             Assert.IsTrue(Game.OffGoodsIds().Exists(id => Mounts.Get(id) != null), "có cả ngựa");
         }
 

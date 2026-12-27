@@ -128,7 +128,7 @@ namespace LacKiem.Sim
                 if (m.Id == stKillerId) { stKillerId = 0; StKillerDown(m); }
                 else if (kind == "par") { if (StRngX.Chance(SatThu.PAR_LENH_P)) StGive(SatThu.LENH, 1, m.Name + " rơi"); }
                 else if (kind == "tbd") StTreasureMobDown(m);
-                else if (kind == "top") Log("Đã hạ " + m.Name + ".", "good");
+                else if (kind == "top") { Log("Đã hạ " + m.Name + ".", "good"); if (StRngX.Chance(SatThu.TOP_STONE_P)) StStone(); }
             }
             if (stLife.Count > 0)
             {
@@ -147,6 +147,7 @@ namespace LacKiem.Sim
             double xp = MatThat.Xp(SatThu.KillXp(c.Lvl), c.Lvl, c.Rebirth); GainXp(xp);
             Log($"Đã hạ {m.Name}, nhận {Js.Grp(xp)} kinh nghiệm. Nhiệm vụ hoàn thành, xin đến gặp Bộ đầu lãnh thưởng.", "quest");
             var r = StRngX;
+            if (r.Chance(SatThu.STONE_P)) StStone();
             if (r.Chance(SatThu.EVENT_P))
             {
                 if (r.Chance(SatThu.PAR_P))
@@ -159,6 +160,13 @@ namespace LacKiem.Sim
                 else { Log(m.Name + ": Ta có làm ma cũng sẽ không tha cho ngươi.", "info"); StGive(SatThu.LENH, 1, "Đánh bại " + m.Name + ", lấy được"); }
             }
             Emit(new QuestEvent()); Rev++;
+        }
+        /// <summary>Một lượt Hào Thạch cấp ngẫu nhiên theo cấp người chơi vào Tụ Linh Đỉnh (Game.BatQuai.cs); trên cấp 100 không có</summary>
+        void StStone()
+        {
+            var (lo, hi) = SatThu.LsRange(C.Lvl); if (lo <= 0) return;
+            int lv = (int)StRngX.Int(lo, hi); BqAddLuot(lv, 1);
+            Log($"Bạn nhận được 1 viên cấp {lv} Hào Thạch, đã cho vào Tụ Linh Đỉnh.", "good"); Rev++;
         }
         Actor StTimed(string key, double x, double y, string name, string kind, double life)
         {

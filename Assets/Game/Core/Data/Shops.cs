@@ -423,6 +423,7 @@ namespace LacKiem.Data
             if (id == BAG_EXT_ITEM) return "Dùng: mở trang hành trang mở rộng thứ hai, thêm " + Js.Grp(30) + " ô.";
             if (id == TangKiem.TICKET) return "Vào Tàng Kiếm Sơn Trang từ lượt thứ hai trong ngày: mỗi lượt nộp một thiếp.";
             if (id == ThuongHai.TKL) return "Lật thêm lá sau mỗi ải Kiếm Đãng Yến Vân: " + Js.Grp(ThuongHai.TKL_COST) + " lệnh một lá, tối đa " + ThuongHai.PAID_MAX + " lá mỗi ải.";
+            if (id == MatThat.LENH) return "Dùng ở mật thất sư môn: 2 tấm để tiếp ải sau khi gục, 50 tấm thêm một lần nhận bảo rương trong tuần.";
             if (id != null && id.StartsWith("lenh_bai_", System.StringComparison.Ordinal)) return "Đổi yếu quyết ở Hành Cước Thương Nhân (Biện Kinh, Tương Dương, Thành Đô, từ " + Js.Grp(HanhCuoc.HOUR) + " giờ): " + Js.Grp(HanhCuoc.CARDS) + " tấm và " + Economy.Money(HanhCuoc.COST) + " một cuốn.";
             if (id == Jx2Books.K_TU_CHAN) return "Dùng: tu vi +" + Js.Grp(Jx2Books.TU_CHAN) + " để tọa thiền luyện mật tịch.";
             if (id == Jx2Books.K_SAM_TIEU) return "Dùng: " + Js.Grp(Jx2Books.SAM_SEC / 3600) + " giờ tọa thiền luyện mật tịch nhanh gấp 2.";

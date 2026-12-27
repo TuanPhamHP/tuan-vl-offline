@@ -188,7 +188,7 @@ namespace LacKiem.Sim
         }
         /// <summary>
         /// Mở bảo rương (KH_Give_Award): kinh nghiệm theo loại giảm theo số lần đã mở trong đợt; nhiệm vụ mở rương của Đường Minh Đức ghi loại rương;
-        /// rương Lý Đại Chủy 20% một Mảnh mật tịch thất lạc, 1% mười mảnh. Linh thạch phối phương (game chưa có Tụ Linh Đỉnh) bỏ qua [Đ]
+        /// rương Lý Đại Chủy 20% một Mảnh mật tịch thất lạc, 1% mười mảnh. Linh thạch phối phương (Linh Thạch Bát Quái của game chưa có phối phương) bỏ qua [Đ]
         /// </summary>
         public bool StdOpen(double id)
         {
