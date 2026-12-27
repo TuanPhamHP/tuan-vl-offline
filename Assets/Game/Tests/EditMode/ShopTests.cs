@@ -218,6 +218,8 @@ namespace LacKiem.Tests
                 (MatThat.LENH, 10),
                 // Bát Quái vòng 3: Xích Thiết Tinh 5 xu [Đ] × 2
                 (BatQuai.XICH_THIET, 10),
+                // Bát Quái vòng 4: Thiên Cơ Toàn 1200 xu (ib.txt dòng 42); Thiên Cơ đồ 600, Túi Bảo Thạch 30, Vạn Bảo đồ 100 xu [Đ] × 2
+                (BatQuai.THIEN_CO_TOAN, 2400), (BatQuai.THIEN_CO_DO, 1200), (BatQuai.TUI_BAO_THACH, 60), (BatQuai.VAN_BAO_DO, 200),
             };
             foreach (var v in BatQuai.VONG) lsT = lsT.Append((v, 20.0)).ToArray();
             foreach (var ph in BatQuai.PHOI) lsT = lsT.Append((ph.Id, 300.0)).ToArray();

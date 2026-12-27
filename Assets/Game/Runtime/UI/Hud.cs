@@ -1008,6 +1008,8 @@ namespace LacKiem.Runtime
                     }
                     Say($"Giám định phù cấp 7 ({each} một tấm) cùng Thiên thạch dùng để Kích hoạt vũ khí cấp 76 chưa giám định. Đang có {Fmt.Num(c.Mats[WeaponKf.PHU] + c.Mats[Shops.MatKey(WeaponKf.PHU, true)])} tấm.");
                 }
+                // Chủ tiệm tạp hóa: Thiên, Địa, Nhân Nguyên Thạch để rút Hào Thạch (HudBatQuai.Rut.cs, cửa hàng 35 của server)
+                if (n.Role == "merchant") BqMerchantBox(g, npcId, Say);
                 // Sư phụ lưu phái (đất môn phái): ghép tàn quyển thượng, trung, hạ thành Mật tịch trấn phái (Game.TranGhep, Data/TranPhai.cs)
                 var tm = TranPhai.Master(npcId);
                 if (tm != null)

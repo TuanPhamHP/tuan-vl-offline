@@ -318,6 +318,130 @@ namespace LacKiem.Tests
             Assert.IsTrue(g.BqBaoDienGive(), g.BqBaoDienWhy()); Assert.IsTrue(g.BqHasBaoDien); StringAssert.Contains("đã có", g.BqBaoDienWhy());
         }
 
+        /* ---------- Vòng 4: rút, Thiên Cơ Toàn, phối phương, nguồn ---------- */
+        static JsMap<double> Full(Game g) { Give(g, BatQuai.XICH_THIET, 14); var a = new JsMap<double>(); a[BatQuai.XICH_THIET] = 14; return a; }
+
+        [Test]
+        public void DuLieuRut()
+        {
+            Need();
+            // ba_gua_suit_raw_stone: Thiên dòng 1, Địa dòng 2, Nhân dòng 3; Hạ, Trung, Thượng tới cấp 4, 6, 7; Thiên Cơ Toàn cuối bảng
+            Assert.AreEqual(1, BatQuai.RawLine("thien_nguyen_thach_thuong")); Assert.AreEqual(7, BatQuai.RawMax("thien_nguyen_thach_thuong"));
+            Assert.AreEqual(2, BatQuai.RawLine("dia_nguyen_thach_trung")); Assert.AreEqual(6, BatQuai.RawMax("dia_nguyen_thach_trung"));
+            Assert.AreEqual(3, BatQuai.RawLine("nhan_nguyen_thach_ha")); Assert.AreEqual(4, BatQuai.RawMax("nhan_nguyen_thach_ha"));
+            Assert.AreEqual(0, BatQuai.RawLine(BatQuai.THIEN_CO_TOAN)); Assert.IsFalse(BatQuai.IsNguyenThach(BatQuai.THIEN_CO_TOAN));
+            Assert.AreEqual(TrangBiBo.Money(0.01), BatQuai.RawFee("thien_nguyen_thach_ha"), 1e-9); Assert.AreEqual(TrangBiBo.Money(10), BatQuai.RawFee(BatQuai.THIEN_CO_TOAN), 1e-9);
+            // ba_gua_suit_take_out_rate: 0 là 60%, 1–500 65%, từ 6501 chắc chắn
+            Assert.AreEqual(60, BatQuai.TakeOutRate(0)); Assert.AreEqual(65, BatQuai.TakeOutRate(300)); Assert.AreEqual(95, BatQuai.TakeOutRate(6000)); Assert.AreEqual(100, BatQuai.TakeOutRate(7000));
+            // lingshipeifang: 686 công thức, 639 tấm; tấm 2012 là 2 viên bất kỳ cấp 3 ra Ngoại công % vũ khí cấp 3
+            Assert.AreEqual(686, BatQuai.PF.Length); Assert.AreEqual(639, BatQuai.PF.Count(f => f.P > 0));
+            var f0 = BatQuai.PF[BatQuai.PfIdx(BatQuai.PfKey(2012))]; Assert.AreEqual((368, 2, 3), (f0.Attr, f0.Pos, f0.Lv)); CollectionAssert.AreEqual(new[] { -1, -1, 3, 2 }, f0.Need);
+            Assert.AreEqual(BatQuai.PfIdx(BatQuai.PfKey(2012)), BatQuai.PfFor(368, 2, 3));
+            Assert.IsTrue(BatQuai.PfOfLevel(5).All(k => BatQuai.PF[k].Lv == 5 && BatQuai.PF[k].P > 0) && BatQuai.PfOfLevel(5).Count > 0);
+            // Đổi chỉ định phối phương: tRandNum từ dòng 22, giá cấp × tỉ trọng
+            Assert.AreEqual(109, BatQuai.PF_PICK.GetLength(0)); Assert.IsTrue(Enumerable.Range(0, 109).Any(k => BatQuai.PfPickCost(k, 6) > 0));
+            Assert.AreEqual("Thiên Nguyên Thạch (Hạ)", ItemLooks.Goods("thien_nguyen_thach_ha").Name); Assert.AreEqual("jx2goods:356", ItemLooks.Goods("thien_nguyen_thach_ha").Art);
+            Assert.AreEqual("jx2goods:358", ItemLooks.Goods(BatQuai.THIEN_CO_TOAN).Art); Assert.AreEqual("jx2goods:434", ItemLooks.Goods(BatQuai.VAN_BAO_DO).Art);
+            StringAssert.StartsWith("Hào Thạch phối phương cấp 3", ItemLooks.Goods(BatQuai.PfKey(2012)).Name); StringAssert.Contains("Công thức", Shops.UseLine(BatQuai.PfKey(2012), false));
+            // Cấp lượt theo cấp nhân vật: sư môn lần 5, chiến trường Nhạn Môn Quan
+            Assert.AreEqual((1, 1), BatQuai.SectPfSpan(20)); Assert.AreEqual((1, 5), BatQuai.SectPfSpan(79)); Assert.AreEqual((2, 5), BatQuai.SectPfSpan(100)); Assert.AreEqual((0, 0), BatQuai.SectPfSpan(101));
+            Assert.AreEqual((1, 4), BatQuai.BattleSpan(70)); Assert.AreEqual((2, 5), BatQuai.BattleSpan(90)); Assert.AreEqual((0, 0), BatQuai.BattleSpan(110));
+        }
+
+        [Test]
+        public void MuaVaRutNguyenThach()
+        {
+            Need();
+            var g = Hero(); var c = g.C; c.Money = TrangBiBo.Money(1000);
+            // Chủ tiệm tạp hóa bán Nguyên Thạch: Hạ 10 lượng, Trung 1 vàng, Thượng 100 vàng
+            Stand(g, "jx350_02"); double m0 = c.Money;
+            Assert.IsTrue(g.BqNtBuy("jx350_02", "thien_nguyen_thach_ha", 1), g.BqNtBuyWhy("jx350_02", "thien_nguyen_thach_ha", 1));
+            Assert.AreEqual(m0 - TrangBiBo.Money(0.1), c.Money, 1e-6); Assert.AreEqual(1, Have(g, "thien_nguyen_thach_ha"));
+            StringAssert.Contains("Chủ tiệm tạp hóa", g.BqNtBuyWhy("jx350_cdb", "thien_nguyen_thach_ha", 1));
+            // Đồ thường: dòng 1 Sinh lực cấp 4 ở mũ rút bằng Thiên Nguyên Thạch (Hạ); giá trị 7000 thì chắc chắn
+            var it = new Item { Id = c.NextId++, Slot = "helm", Lvl = 60, Q = 2, Dur = 100, DurMax = 100, Affix = new List<Affix> { new Affix { K = "hp", V = 200, J = "11", L = 4 }, new Affix { K = "pdef", V = 10, J = "13", L = 5 } } };
+            c.Bag.Add(it); var st = new[] { "thien_nguyen_thach_ha", null, null };
+            Assert.AreEqual(11, Game.BqLineOf(it, 1).Row.Id); Assert.AreEqual(4, Game.BqLineOf(it, 1).Lv);
+            StringAssert.Contains("Công Dã", g.BqRutWhy(it, st));
+            Stand(g, "jx350_cdb");
+            StringAssert.Contains("Dòng 2 cần Địa", g.BqRutWhy(it, new[] { null, "thien_nguyen_thach_ha", null }));
+            var add = Full(g); m0 = c.Money;
+            Assert.IsTrue(g.BqRut(it, st, add), g.BqRutWhy(it, st, add));
+            Assert.IsFalse(c.Bag.Contains(it), "rút được thì món gốc mất"); Assert.AreEqual(0, Have(g, "thien_nguyen_thach_ha")); Assert.AreEqual(0, Have(g, BatQuai.XICH_THIET));
+            Assert.AreEqual(m0 - TrangBiBo.Money(0.01), c.Money, 1e-6);
+            var got = BatQuai.BagOwned(c.Mats).Select(BatQuai.StoneOf).Single(); Assert.AreEqual((11, 0, 4), (got.Id, got.Part, got.Lv));
+            Assert.That(got.Lk, Is.InRange(BatQuai.Row(11, 0).LkMin[3], BatQuai.Row(11, 0).LkMax[3]));
+            // Cấp dòng quá cấp tối đa của viên
+            var it2 = new Item { Id = c.NextId++, Slot = "helm", Lvl = 60, Q = 2, Dur = 100, DurMax = 100, Affix = new List<Affix> { new Affix { K = "hp", V = 300, J = "11", L = 6 } } };
+            c.Bag.Add(it2); Give(g, "thien_nguyen_thach_ha");
+            StringAssert.Contains("tới cấp 4", g.BqRutWhy(it2, new[] { "thien_nguyen_thach_ha", null, null }));
+            // Trang bị Bát Quái chỉ dùng Thiên Cơ Toàn
+            var bq = BqItem(g, "phoi_bq_helm", BatQuai.LI, 5); StringAssert.Contains("Thiên Cơ Toàn", g.BqRutWhy(bq, new[] { "thien_nguyen_thach_ha", null, null }));
+        }
+
+        [Test]
+        public void ThienCoToan()
+        {
+            Need();
+            var g = Hero(); var c = g.C; c.Money = TrangBiBo.Money(1000); Stand(g, "jx350_cdb");
+            var it = BqItem(g, "phoi_bq_helm", BatQuai.LI, 5); bool y1 = BatQuai.Yang(it.Hao[0].Lk);
+            StringAssert.Contains("Cần Thiên Cơ Toàn", g.BqDrillWhy(it, 1, false));
+            Give(g, BatQuai.THIEN_CO_TOAN, 2); StringAssert.Contains("Thiên Cơ đồ", g.BqDrillWhy(it, 1, true));
+            Give(g, BatQuai.THIEN_CO_DO, 1);
+            // Có Thiên Cơ đồ: được viên của hào 1 (giữ Âm, Dương), món trở về chưa khảm
+            Assert.IsTrue(g.BqDrill(it, 1, true, Full(g)), g.BqDrillWhy(it, 1, true));
+            Assert.IsTrue(c.Bag.Contains(it)); Assert.IsNull(it.Hao); Assert.IsNull(it.Kh); Assert.AreEqual(0, it.Affix.Count); Assert.AreEqual(120, it.Lk);
+            var s = BatQuai.BagOwned(c.Mats).Select(BatQuai.StoneOf).Single(); Assert.AreEqual((11, 0, 5), (s.Id, s.Part, s.Lv)); Assert.AreEqual(y1, s.Yang);
+            Assert.AreEqual(1, Have(g, BatQuai.THIEN_CO_TOAN)); Assert.AreEqual(0, Have(g, BatQuai.THIEN_CO_DO));
+            // Không Thiên Cơ đồ: món mất; món đang mặc hay đã hợp bộ thì không lấy được
+            var it2 = BqItem(g, "phoi_bq_helm", BatQuai.KUN, 5);
+            g.Equip(it2); StringAssert.Contains("hành trang", g.BqDrillWhy(it2, 2, false)); g.Unequip("helm");
+            Assert.IsTrue(g.BqDrill(it2, 2, false, Full(g)), g.BqDrillWhy(it2, 2, false)); Assert.IsFalse(c.Bag.Contains(it2));
+        }
+
+        [Test]
+        public void PhoiPhuongHopThanh()
+        {
+            Need();
+            var g = Hero(); var c = g.C; Stand(g, "jx350_cdb"); Assert.IsTrue(g.BqDinhGive());
+            // Lượt phối phương: lấy tấm cấp 3, nâng 3 lượt cấp 1 ra 1 cấp 2, đổi chỉ định cấp 6
+            c.Mats[BatQuai.PfDinhKey(3)] = 2; c.Mats[BatQuai.PfDinhKey(1)] = 3;
+            Assert.IsTrue(g.BqPfTake(3, 1), g.BqPfTakeWhy(3, 1)); Assert.AreEqual(1, g.BqPfLuot(3));
+            Assert.AreEqual(3, BatQuai.PF[BatQuai.PfIdx(BatQuai.PfOwned(c.Mats).Single())].Lv);
+            Assert.IsTrue(g.BqPfUp(1, 1), g.BqPfUpWhy(1, 1)); Assert.AreEqual(0, g.BqPfLuot(1)); Assert.AreEqual(1, g.BqPfLuot(2));
+            int k6 = Enumerable.Range(0, BatQuai.PF_PICK.GetLength(0)).First(k => BatQuai.PfPickCost(k, 6) > 0); double cost = BatQuai.PfPickCost(k6, 6);
+            c.Mats[BatQuai.PfDinhKey(6)] = cost - 1; StringAssert.Contains("không đủ", g.BqPfPickWhy(k6, 6)); c.Mats[BatQuai.PfDinhKey(6)] = cost;
+            Assert.IsTrue(g.BqPfPick(k6, 6), g.BqPfPickWhy(k6, 6)); Assert.AreEqual(0, g.BqPfLuot(6)); Assert.AreEqual(2, BatQuai.PfOwned(c.Mats).Count);
+            // Hợp thành theo tấm 2012: 2 viên bất kỳ cấp 3 ra Ngoại công % vũ khí cấp 3, trừ tấm và viên
+            int k = BatQuai.PfIdx(BatQuai.PfKey(2012));
+            StringAssert.Contains("tấm phối phương", g.BqMakeWhy(k));
+            Give(g, BatQuai.PfKey(2012)); Give(g, St(11, 0, 3, 8), 1); StringAssert.Contains("Chưa đủ", g.BqMakeWhy(k));
+            Give(g, St(11, 0, 3, 8), 2);
+            Assert.IsTrue(g.BqMake(k), g.BqMakeWhy(k)); Assert.AreEqual(0, Have(g, BatQuai.PfKey(2012))); Assert.AreEqual(0, Have(g, St(11, 0, 3, 8)));
+            var made = BatQuai.BagOwned(c.Mats).Select(BatQuai.StoneOf).Single(); Assert.AreEqual((368, 2, 3), (made.Id, made.Part, made.Lv));
+            // Công thức không cần tấm (lingshipeifang dòng 42 tới 48): 2 viên bất kỳ cấp 1 ra 1 viên ngẫu nhiên cấp 1
+            int kr = Enumerable.Range(0, BatQuai.PF.Length).First(i => BatQuai.PF[i].P == 0 && BatQuai.PF[i].Attr < 0 && BatQuai.PF[i].Lv == 1);
+            Give(g, St(11, 0, 1, 2), 2); Assert.IsTrue(g.BqMake(kr), g.BqMakeWhy(kr));
+            Assert.AreEqual(2, BatQuai.BagOwned(c.Mats).Count); Assert.IsTrue(BatQuai.BagOwned(c.Mats).Select(BatQuai.StoneOf).Any(x => x.Lv == 1));
+        }
+
+        [Test]
+        public void NguonLuot()
+        {
+            Need();
+            var g = Hero(); var c = g.C;
+            // Túi Bảo Thạch: 1 lượt Hào Thạch cấp 1 tới 7; Vạn Bảo đồ: 1 lượt phối phương cấp 4 tới 7
+            Give(g, BatQuai.TUI_BAO_THACH, 1); Give(g, BatQuai.VAN_BAO_DO, 1);
+            Assert.IsTrue(g.UseGoods(BatQuai.TUI_BAO_THACH), g.UseGoodsWhy(BatQuai.TUI_BAO_THACH)); Assert.AreEqual(1, Enumerable.Range(1, 7).Sum(l => g.BqLuot(l)));
+            Assert.IsTrue(g.UseGoods(BatQuai.VAN_BAO_DO), g.UseGoodsWhy(BatQuai.VAN_BAO_DO)); Assert.AreEqual(1, Enumerable.Range(4, 4).Sum(l => g.BqPfLuot(l)));
+            // Việc sư môn lần thứ 5 trong ngày: 1 phối phương cấp 2 tới 5 (cấp 90)
+            var e = g.SectEnvoy(); Stand(g, e.Id); var sm = g.Sumon; sm.Day = Economy.DayOf(c.Epoch); sm.Today = 4;
+            sm.Task.On = true; sm.Task.Need = 1; sm.Task.N = 1;
+            double pf0 = Enumerable.Range(1, 7).Sum(l => g.BqPfLuot(l));
+            Assert.IsTrue(g.TurnInSectTask()); Assert.AreEqual(5, sm.Today); Assert.AreEqual(pf0 + 1, Enumerable.Range(2, 4).Sum(l => g.BqPfLuot(l)) + g.BqPfLuot(1) + g.BqPfLuot(6) + g.BqPfLuot(7));
+            sm.Task.On = true; sm.Task.N = 1; Assert.IsTrue(g.TurnInSectTask()); Assert.AreEqual(pf0 + 1, Enumerable.Range(1, 7).Sum(l => g.BqPfLuot(l)), "chỉ lần thứ 5");
+        }
+
         [Test]
         public void SaveCuKhongLoi()
         {

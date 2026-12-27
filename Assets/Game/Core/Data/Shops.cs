@@ -156,6 +156,8 @@ namespace LacKiem.Data
             BatQuai.THAN_MOC, BatQuai.TU_KIM,
             // Bát Quái vòng 3: Xích Thiết Tinh làm vật thêm vào khi hợp bộ, tách bộ (server không bán, nguồn ở Thái Hư Huyễn Cảnh chưa có)
             BatQuai.XICH_THIET,
+            // Bát Quái vòng 4: Thiên Cơ Toàn (ib.txt dòng 42), Thiên Cơ đồ, Túi Bảo Thạch, Vạn Bảo đồ (server không bán, không có nguồn trong game)
+            BatQuai.THIEN_CO_TOAN, BatQuai.THIEN_CO_DO, BatQuai.TUI_BAO_THACH, BatQuai.VAN_BAO_DO,
             BatQuai.PHOI[0].Id, BatQuai.PHOI[1].Id, BatQuai.PHOI[2].Id, BatQuai.PHOI[3].Id, BatQuai.PHOI[4].Id, BatQuai.PHOI[5].Id, BatQuai.PHOI[6].Id, BatQuai.PHOI[7].Id,
             BatQuai.PHOI[8].Id, BatQuai.PHOI[9].Id, BatQuai.PHOI[10].Id, BatQuai.PHOI[11].Id, BatQuai.PHOI[12].Id, BatQuai.PHOI[13].Id, BatQuai.PHOI[14].Id,
             // Ngôi Sao May Mắn, Nữ Oa Bảo Hạp: Ngự Các JX2 mục Lạc Viên (ib.txt; docs/thiet-ke/ngoi-sao-bao-hap.md)
@@ -221,6 +223,8 @@ namespace LacKiem.Data
             [BatQuai.THAN_MOC] = BatQuai.MOC_KIM_XU, [BatQuai.TU_KIM] = BatQuai.MOC_KIM_XU,
             // Xích Thiết Tinh server không bán: 5 xu [Đ]
             [BatQuai.XICH_THIET] = BatQuai.XICH_THIET_XU,
+            // Thiên Cơ Toàn 1200 xu (ib.txt dòng 42); Thiên Cơ đồ 600, Túi Bảo Thạch 30, Vạn Bảo đồ 100 xu [Đ]
+            [BatQuai.THIEN_CO_TOAN] = BatQuai.THIEN_CO_TOAN_XU, [BatQuai.THIEN_CO_DO] = BatQuai.THIEN_CO_DO_XU, [BatQuai.TUI_BAO_THACH] = BatQuai.TUI_BAO_THACH_XU, [BatQuai.VAN_BAO_DO] = BatQuai.VAN_BAO_DO_XU,
             [BatQuai.PHOI[0].Id] = BatQuai.PHOI_XU, [BatQuai.PHOI[1].Id] = BatQuai.PHOI_XU, [BatQuai.PHOI[2].Id] = BatQuai.PHOI_XU, [BatQuai.PHOI[3].Id] = BatQuai.PHOI_XU,
             [BatQuai.PHOI[4].Id] = BatQuai.PHOI_XU, [BatQuai.PHOI[5].Id] = BatQuai.PHOI_XU, [BatQuai.PHOI[6].Id] = BatQuai.PHOI_XU, [BatQuai.PHOI[7].Id] = BatQuai.PHOI_XU,
             [BatQuai.PHOI[8].Id] = BatQuai.PHOI_XU, [BatQuai.PHOI[9].Id] = BatQuai.PHOI_XU, [BatQuai.PHOI[10].Id] = BatQuai.PHOI_XU, [BatQuai.PHOI[11].Id] = BatQuai.PHOI_XU,
@@ -352,7 +356,7 @@ namespace LacKiem.Data
         /// <summary>Món dùng được bằng nút "Dùng" trong Túi đồ (Game.UseGoods): hiện chỉ hai món đan ủy thác</summary>
         public static bool Usable(string id) => ThoiTrang.IsGoods(id) || DanhVong.IsGoods(id) || id == "banh_ngo" || id == Economy.PILL || id == KimXa.BAG || id == Economy.PILL_DAI || id == BAG_EXT_ITEM || id == DuaThu.CHEST || id == GiangHo.PK_PILL || id == NangDong.RUONG_TG || id == NangDong.RUONG_NC || Jx2Books.Usable(id) || TheLuc.Usable(id) || BaPhe.Usable(id)
             // Bát Quái: Linh Thạch bao cấp 7 cộng lượt vào Tụ Linh Đỉnh; Tụ Linh Đỉnh mở phần lượt ở thẻ món (Data/BatQuai.cs)
-            || id == BatQuai.BAO7 || id == BatQuai.DINH || id == BatQuai.BAO_DIEN
+            || id == BatQuai.BAO7 || id == BatQuai.DINH || id == BatQuai.BAO_DIEN || id == BatQuai.TUI_BAO_THACH || id == BatQuai.VAN_BAO_DO
             // Sát thủ: Tàng Bảo Đồ, Pháo hoa đưa tin, Mảnh mật tịch thất lạc (Data/SatThu.cs)
             || SatThu.Usable(id)
             // Khắc bản Văn Sức mở ra món; Lưu Kim, Thiên Văn Thạch dùng ở Lưu Thi Anh nên không có nút Dùng

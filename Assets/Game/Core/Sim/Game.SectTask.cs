@@ -130,6 +130,8 @@ namespace LacKiem.Sim
             MtSectRoll();
             // Hộp Quà Sự Kiện (Game.SuKienThang.cs, ksg_system_listener.lua)
             SktGive(SuKienThang.SRC_SECT, "Trả việc sư môn");
+            // Bát Quái: lần thứ 5 trong ngày được 1 phối phương vào Tụ Linh Đỉnh (factiontasklink_temp.lua; RNG riêng, Game.BatQuai.Rut.cs)
+            BqSectPf();
             Emit(new QuestEvent()); Rev++; return true;
         }
         /// <summary>Bỏ việc sư môn đang làm (ở đâu cũng bỏ được): chuỗi việc của vòng về 0, lượt trong ngày không mất</summary>

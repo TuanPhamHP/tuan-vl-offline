@@ -122,6 +122,8 @@ namespace LacKiem.Sim
         /// <summary>Dùng một món nguồn: trừ một món (khóa trước), cộng 1 lượt cấp đó vào Tụ Linh Đỉnh (lspf_AddLingShiInBottleEx; không cần mang đỉnh như server)</summary>
         bool BqUseSource(string id)
         {
+            // Túi Bảo Thạch, Vạn Bảo đồ (vòng 4, Game.BatQuai.Rut.cs)
+            if (id == BatQuai.TUI_BAO_THACH || id == BatQuai.VAN_BAO_DO) return BqUseBag(id);
             int lv = BqSourceLv(id); if (lv <= 0 || BqSourceWhy(id) != null) return false;
             TakeGoods(id, 1); BqAddLuot(lv, 1);
             BqLog($"Các hạ nhận được 1 viên cấp {lv} Hào Thạch, đã cho vào Tụ Linh Đỉnh."); Rev++; return true;
@@ -130,7 +132,7 @@ namespace LacKiem.Sim
         /// <summary>Vì sao chưa dùng được món Bát Quái id ở Túi đồ (UseGoodsWhy gọi); null là dùng được (chỉ Linh Thạch bao cấp 7)</summary>
         string BqUseGoodsWhy(string id)
         {
-            if (id == BatQuai.BAO7) return BqSourceWhy(id);
+            if (id == BatQuai.BAO7 || id == BatQuai.TUI_BAO_THACH || id == BatQuai.VAN_BAO_DO) return BqSourceWhy(id);
             if (id == BatQuai.DINH) return "Lấy Hào Thạch, đổi, nâng lượt ở thẻ Tụ Linh Đỉnh trong Túi đồ.";
             if (id == BatQuai.BAO_DIEN) return "Bảng tra bộ Bát Quái nằm ngay trên thẻ Bảo Điển trong Túi đồ.";
             if (BatQuai.IsValueItem(id)) return "Vật thêm vào khi hợp bộ, tách bộ, rút Hào Thạch ở Công Dã (Tương Dương, Dương Châu, Đại Lý).";

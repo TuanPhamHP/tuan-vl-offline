@@ -523,8 +523,8 @@ namespace LacKiem.Runtime.UI
             return box;
         }
 
-        /// <summary>Cấp, vị trí đang chọn ở phần đổi chỉ định của thẻ Tụ Linh Đỉnh (trạng thái giao diện, không vào save)</summary>
-        static int bqPickLv = 1, bqPickPart = 0;
+        /// <summary>Cấp, vị trí, loại (Hào Thạch hay phối phương) đang chọn ở phần đổi chỉ định của thẻ Tụ Linh Đỉnh (trạng thái giao diện, không vào save)</summary>
+        static int bqPickLv = 1, bqPickPart = 0; static bool bqPickPf;
         /// <summary>
         /// Phần lượt trên thẻ Tụ Linh Đỉnh (jubaoping.lua): lượt Hào Thạch cấp 1..7 kèm nút Lấy 1, Lấy hết, Nâng (3, 3, 5, 5 lượt ra 1 lượt cấp trên);
         /// đổi chỉ định cấp 1..5 chọn vị trí, mỗi thuộc tính một nút ghi số lượt tốn
@@ -551,14 +551,43 @@ namespace LacKiem.Runtime.UI
                     r.Add(B($"Đổi Nguyệt Hoa ({Fmt.Num(BatQuai.NGUYET_HOA_NEED)} lượt)", () => g.BqMoonWhy(1), () => g.BqMoon(1), "#3a2d5a"));
                 box.Add(r);
             }
-            // Đổi chỉ định: cấp 1..5, vị trí, thuộc tính
-            box.Add(BqSmall("Đổi chỉ định: bỏ nhiều lượt cùng cấp để lấy Hào Thạch chọn thuộc tính và vị trí.", GearUi.DIM));
+            // Phối phương (lượt task 2328–2334, jubaoping.lua): lấy tấm ngẫu nhiên cùng cấp, nâng 3, 3, 5, 5, 5 lượt ra 1 lượt cấp trên
+            bool anyPf = false;
+            for (int lv = 1; lv <= 7; lv++)
+            {
+                double n = g.BqPfLuot(lv); if (n <= 0) continue;
+                if (!anyPf) { box.Add(BqSmall("Lượt phối phương: lấy tấm ngẫu nhiên cùng cấp, hay nâng lên cấp trên.", GearUi.DIM)); anyPf = true; }
+                int l0 = lv; var r = BqRowBox(); r.style.alignItems = Align.Center;
+                var t = Lbl($"Phối phương cấp {lv}: {Fmt.Num(n)}", 12, Theme.TX1); t.style.minWidth = 96; r.Add(t);
+                r.Add(BqBtn(g, "Lấy 1", () => g.BqPfTakeWhy(l0, 1), () => g.BqPfTake(l0, 1), "#2d3a22"));
+                if (lv < BatQuai.PF_UP_NEED.Length && n >= BatQuai.PF_UP_NEED[lv])
+                    r.Add(BqBtn(g, $"Nâng ({Fmt.Num(BatQuai.PF_UP_NEED[lv])} ra 1 cấp {lv + 1})", () => g.BqPfUpWhy(l0, 1), () => g.BqPfUp(l0, 1), "#2d3a5a"));
+                box.Add(r);
+            }
+            // Đổi chỉ định: Hào Thạch cấp 1..5 hay phối phương cấp 1..6, vị trí, thuộc tính
+            box.Add(BqSmall("Đổi chỉ định: bỏ nhiều lượt cùng cấp để lấy Hào Thạch hay phối phương chọn thuộc tính và vị trí.", GearUi.DIM));
+            var mRow = BqRowBox();
+            foreach (var (label, pf) in new[] { ("Hào Thạch", false), ("Phối phương", true) })
+            { bool p0 = pf; var b = Btn(label, () => { bqPickPf = p0; Host.Refresh(); }, bqPickPf == pf ? "#5a3a18" : "#24201a", 12); b.style.marginRight = 3; mRow.Add(b); }
+            box.Add(mRow);
+            int maxLv = bqPickPf ? BatQuai.PF_PICK_MAX : BatQuai.PICK_MAX; if (bqPickLv > maxLv) bqPickLv = maxLv;
             var lvRow = BqRowBox();
-            for (int lv = 1; lv <= BatQuai.PICK_MAX; lv++) { int l0 = lv; var b = Btn("Cấp " + lv, () => { bqPickLv = l0; Host.Refresh(); }, bqPickLv == lv ? "#5a3a18" : "#24201a", 12); b.style.marginRight = 3; lvRow.Add(b); }
+            for (int lv = 1; lv <= maxLv; lv++) { int l0 = lv; var b = Btn("Cấp " + lv, () => { bqPickLv = l0; Host.Refresh(); }, bqPickLv == lv ? "#5a3a18" : "#24201a", 12); b.style.marginRight = 3; lvRow.Add(b); }
             box.Add(lvRow);
             var ptRow = BqRowBox();
             for (int p = 0; p < 4; p++) { int p0 = p; var b = Btn(BatQuai.PART_NAME[p], () => { bqPickPart = p0; Host.Refresh(); }, bqPickPart == p ? "#5a3a18" : "#24201a", 12); b.style.marginRight = 3; ptRow.Add(b); }
             box.Add(ptRow);
+            if (bqPickPf)
+            {
+                for (int k = 0; k < BatQuai.PF_PICK.GetLength(0); k++)
+                {
+                    if (BatQuai.PF_PICK[k, 1] != bqPickPart) continue; double cost = BatQuai.PfPickCost(k, bqPickLv); if (!(cost > 0)) continue;
+                    var ar = Jx2Attrs.Get(Js.Num(BatQuai.PF_PICK[k, 0])); if (ar == null) continue; int k0 = k, l0 = bqPickLv;
+                    var b = BqBtn(g, $"Phối phương: {BatQuai.Text(ar, bqPickLv, null, !BatQuai.Alive(ar, bqPickLv))} · {Fmt.Num(cost)} lượt", () => g.BqPfPickWhy(k0, l0), () => g.BqPfPick(k0, l0), "#2d3a22", 11);
+                    b.style.marginTop = 2; b.style.marginLeft = 0; b.style.whiteSpace = WhiteSpace.Normal; box.Add(b);
+                }
+                return box;
+            }
             foreach (var row in BatQuai.Pickable(bqPickPart, bqPickLv))
             {
                 var rr = row; var ar = Jx2Attrs.Get(Js.Num(row.Id)); if (ar == null) continue;
@@ -573,6 +602,12 @@ namespace LacKiem.Runtime.UI
                 b.style.marginTop = 2; b.style.whiteSpace = WhiteSpace.Normal; box.Add(b);
             }
             return box;
+        }
+        /// <summary>Nút lệnh Bát Quái ở thẻ món: tắt khi có lý do, bấm thì gọi lệnh, kết quả lên dòng báo</summary>
+        Button BqBtn(Game g, string label, System.Func<string> why, System.Func<bool> act, string bg, int size = 12)
+        {
+            var b = GearUi.Disable(Btn(label, Act(() => { string no = why(); if (no != null || !act()) { Fail(no ?? "Chưa làm được lúc này."); return; } Note = g.BqLastText; }), bg, size), why() == null);
+            b.style.marginLeft = 3; return b;
         }
 
         /// <summary>

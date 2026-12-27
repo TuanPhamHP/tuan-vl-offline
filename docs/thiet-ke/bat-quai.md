@@ -2,7 +2,7 @@
 
 Hệ Linh Thạch Bát Quái (灵石·八卦) của JX2, làm theo server offline. Tra cứu đầy đủ (19 mục, số, công thức engine) ở `~/personal/jx2-combat-formula/research/linh-thach-bat-quai/linh-thach-bat-quai.md`, bảng 137 dòng × 7 cấp ở `lingshi_attr_table.tsv` cùng thư mục. Tài liệu này ghi phần game đã làm, chỗ trong code và các chỗ tự quyết ([Đ]).
 
-Trạng thái: vòng 1 (Hào Thạch, Tụ Linh Đỉnh, khảm, quẻ), vòng 2 (kích hoạt, quẻ kép) và vòng 3 (bộ Bát Quái, vật thêm vào, Bảo Điển) làm ngày 27/12/2026. Việc còn lại ở mục 9.
+Trạng thái: vòng 1 (Hào Thạch, Tụ Linh Đỉnh, khảm, quẻ), vòng 2 (kích hoạt, quẻ kép), vòng 3 (bộ Bát Quái, vật thêm vào, Bảo Điển) và vòng 4 (rút Hào Thạch, Thiên Cơ Toàn, phối phương và hợp thành, nguồn lượt, Vòng Thái Hư từ cây Bồ Đề) làm ngày 27/12/2026. Việc còn lại ở mục 9.
 
 **Cần chủ dự án quyết trước khi bộ Bát Quái dùng được trong game:** mọi bộ trong 27 bộ đều cần ít nhất một món quẻ lẻ (Càn, Khảm, Chấn, Cấn), tức món có giới hạn linh khí lẻ, mà trang bị linh khí duy nhất của game là phôi Thiên Địa Huyền Hoàng linh khí 120 (chẵn, chỉ ra Khôn, Ly, Tốn, Đoài). Vì vậy hiện chưa hợp được bộ nào. Code và test chạy đúng với món có giới hạn lẻ (test dựng phôi linh khí 119). Hướng có thể chọn: bán thêm phôi linh khí 119 (bộ Thiên Địa của server cũng đòi linh khí từ 119), hay cho Công Dã "khai linh" phôi theo `equiplingqi.txt` (research mục 19.2 phương án a).
 
@@ -12,6 +12,9 @@ Trạng thái: vòng 1 (Hào Thạch, Tụ Linh Đỉnh, khảm, quẻ), vòng 2
 - Trang bị linh khí chỉ có phôi Thiên Địa Huyền Hoàng linh khí 120, bán như VNG. Đồ khác không khảm được. Không làm kỹ năng sống.
 - Kích hoạt trả theo bảng server. Món chưa kích hoạt không góp quẻ kép.
 - Linh Thạch Nguyên Thạch cấp 1 tới 7 (đã có từ lô lặt vặt nhóm B) là nguồn lượt của Tụ Linh Đỉnh: mỗi viên cộng 1 lượt đúng cấp.
+- Hợp thành Hào Thạch bằng phối phương bật như bản Trung Quốc (639 tấm, 47 công thức không cần tấm), dù server VNG offline đã tắt mục này.
+- Vòng Thái Hư: "rơi phó bản và Ngự Các"; không bảng thưởng phó bản nào của game có Vòng, nên gắn vào cây Bồ Đề (cây Bát Nhã của JX2) theo bảng server (mục 4).
+- Hệ "giá trị" vật thêm vào làm đúng JX2 theo bảng; vật game chưa có thì thêm theo server, thiếu nguồn ghi [Đ].
 - Chỗ server, bản Trung Quốc, VNG lệch nhau mà chưa có quyết định thì làm theo server, ghi [Đ].
 
 ## 2. Luật
@@ -70,11 +73,12 @@ Trạng thái: vòng 1 (Hào Thạch, Tụ Linh Đỉnh, khảm, quẻ), vòng 2
   - Lấy: mỗi viên chọn đều một mã dòng có cấp tối thiểu tới cấp đó, rồi chọn đều một ô của mã (`ls_AddRandomLingShi`).
   - Đổi chỉ định cấp 1 tới 5: tốn cấp × tỉ trọng `tRandNum` lượt cùng cấp, được viên chọn thuộc tính và vị trí. Sinh lực cấp 5 tốn 10, Tốc độ xuất chiêu cấp 5 tốn 20.
   - Nâng lượt: 3 lượt cấp 1 ra 1 cấp 2, 3 cấp 2 ra 1 cấp 3, 5 cấp 3 ra 1 cấp 4, 5 cấp 4 ra 1 cấp 5.
-  - Đổi 5 lượt cấp 5 lấy Nguyệt Hoa: game chưa có Nguyệt Hoa nên chưa làm.
-  - Phối phương trong đỉnh: vòng 4.
+  - Đổi 5 lượt cấp 5 lấy 1 Nguyệt Hoa (vòng 3, nút ở dòng cấp 5).
+  - Phối phương trong đỉnh: mục 2.11.
 - Nguồn lượt:
   - Linh Thạch Nguyên Thạch cấp 1 tới 7 (`source_store.lua`): mỗi viên 1 lượt đúng cấp. Rơi ở Bảo Rương Thiên Âm Tinh Lực và bảng thưởng Địa Huyền Cung.
   - Linh Thạch bao cấp 7 (2/1/30305, `item_use_head.lua`): 1 lượt cấp 7. Ngự Các 888 xu như `ib.txt` dòng 50.
+  - Vòng 4: chiến trường Nhạn Môn Quan, Túi Bảo Thạch (mục 2.12).
 
 ### 2.6 Kích hoạt (vòng 2)
 
@@ -133,6 +137,46 @@ Trạng thái: vòng 1 (Hào Thạch, Tụ Linh Đỉnh, khảm, quẻ), vòng 2
 - **Bộ Thiên Địa và đặc biệt** (81028–81043, 16 bộ): server không có dòng trong `ba_gua_suit.txt`, mục tra cứu trong Bảo Điển bị chú thích, nên không hợp được. Game không làm, chờ chủ dự án quyết.
 - **Bát Quái Bảo Điển** (2/1/2639): Công Dã tặng một quyển khi chưa có (`bagua_baodian`). Thẻ món ở Túi đồ là bảng tra 27 bộ: quẻ mỗi ô kèm chẵn lẻ của giới hạn linh khí, khoảng linh khí, thuộc tính cấp 1 và cấp 7, bộ nào đã đủ món ghi "đủ món".
 
+### 2.10 Rút Hào Thạch (vòng 4)
+
+- **Nguyên Thạch** (2/1/2003–2011, `ba_gua_suit_raw_stone.txt`): Thiên rút dòng 1, Địa dòng 2, Nhân dòng 3; phẩm Hạ, Trung, Thượng rút tới cấp 4, 6, 7. Bán ở Chủ tiệm tạp hóa bảy thành (cửa hàng 35): Hạ 10 lượng, Trung 1 vàng, Thượng 100 vàng. Tên, lời dẫn theo `other.txt`.
+- **Rút ở Công Dã** (`chouqu_lingstone`, `TransformAttr`):
+  - Món phải nằm trong hành trang. Không nhận đồ bộ JX2, Kim Xà, Văn Sức, ngoại trang, Thương Hải Châu, món đã hợp bộ. Trang bị Bát Quái chỉ dùng Thiên Cơ Toàn ("Trang bị Bát Quái thì không thể!").
+  - Dòng k của đồ thường là dòng JX2 thứ k trên món; của trang bị linh khí là hào thứ k. Dòng phải có trong `lingshiattr` ở ô của món, cấp dòng không quá cấp tối đa của Nguyên Thạch.
+  - Đặt được tới ba viên (mỗi dòng một viên) cùng một lần. Hội thoại tự chọn viên phẩm thấp nhất đang có mà đủ cấp.
+  - Mỗi viên thành công theo `ba_gua_suit_take_out_rate.txt` ở dòng giá trị (0 là 60%, từ 6.501 chắc chắn) thì thành Hào Thạch mang đúng dòng, ô của món, cấp của dòng; linh khí gieo lại trong khoảng của cấp, hào của trang bị linh khí giữ Âm, Dương như `get_lingqi_jiou`. Viên trượt thì mất.
+  - Rút được dù một dòng thì món gốc mất. Trượt cả thì món còn nguyên [Đ].
+  - Phí mỗi viên là cột Price của bảng nhân `AttrTransformRate = 1`, tính bằng đồng JX2 (Hạ 1 lượng, Trung 1 vàng, Địa Trung 50 lượng, Thượng 10 vàng) [Đ].
+- **Thiên Cơ Toàn** (2/1/1176, Ngự Các 1200 Xu như `ib.txt` dòng 42): lấy một hào khỏi trang bị Bát Quái trong hành trang (chưa hợp bộ). Thành công theo cùng bảng tỉ lệ [Đ], phí 10 vàng (cột Price 100.000) [Đ]. Viên lấy ra giữ thuộc tính, cấp, Âm, Dương; linh khí gieo lại ("biến tính"). Món mất; thêm **Thiên Cơ đồ** (2/1/1179) thì món trở về chưa khảm (bỏ cả ba hào, chưa kích hoạt, phẩm Thường). Trượt thì món còn nguyên [Đ]. Thiên Cơ đồ server không bán, không có nguồn: Ngự Các 600 xu [Đ].
+- Tháo không mất đồ ở Học trò Thợ rèn Lưu: server tắt menu, game không làm.
+
+### 2.11 Phối phương, hợp thành Hào Thạch (vòng 4)
+
+- Chủ dự án chốt bật hợp thành như bản Trung Quốc (server VNG chú thích `gongyeshijia.lua` dòng 31). Công thức theo `lingshipeifang.txt`: 639 công thức có tấm phối phương 2/21/P, 47 công thức không cần tấm.
+- **Tấm phối phương** là món hàng `pp_<P>`, tên "Hào Thạch phối phương cấp n (vị trí)" do game đặt vì client không có bảng tên món 2/21 [Đ]; dòng công dụng là công thức. Icon dùng tranh 配方技能书 (ô 372) [Đ].
+- **Lượt phối phương trong Tụ Linh Đỉnh** (`tld_pf_1` tới `tld_pf_7`, task 2328–2334): lấy tấm ngẫu nhiên chọn đều trong các tấm tạo ra viên đúng cấp (`lspf_GetRandomPeiFang`); nâng 3, 3, 5, 5, 5 lượt cấp 1 tới 5 ra 1 lượt cấp trên; đổi chỉ định cấp 1 tới 6 theo danh sách tRandNum từ dòng 22, giá cấp × tỉ trọng, được tấm đầu tiên của bảng tạo ra đúng viên (`give_lspf_zhiding`).
+- **Hợp thành ở Công Dã** (`ComposeLingShi`, engine 0x9f479a):
+  - Mã −1 là thuộc tính bất kỳ; ô −1 ("vị trí tương ứng bất kỳ") và 4 ("vị trí tùy ý") đều là vị trí bất kỳ [Đ]; cấp viên phải đúng.
+  - Hội thoại liệt kê công thức đang có tấm (hay không cần tấm) mà đủ viên; viên chọn theo thứ tự trong túi, viên thuộc tính cụ thể chọn trước.
+  - Trừ tấm và các viên, được viên tạo ra với linh khí gieo trong khoảng của cấp. Câu thành công "Hợp thành Linh Thạch hoàn tất." (StringTable).
+  - Bảy công thức "2 viên bất kỳ cấp n ra 1 viên bất kỳ cấp n" ra một viên ngẫu nhiên như Tụ Linh Đỉnh [Đ].
+  - Engine còn đường "tùy ý kết hợp" không khớp công thức nào (0x9f4cb4): gieo theo tỉ trọng, có thể ra một trong các viên đã đặt hay một công thức ẩn. Game chưa làm, công thức không tấm chỉ thành khi khớp đúng [Đ].
+
+### 2.12 Nguồn lượt, phối phương (vòng 4)
+
+| Nguồn | Ra gì | Chỗ trong game |
+|---|---|---|
+| Việc sư môn lần thứ 5 mỗi ngày (`factiontasklink_temp.lua` dòng 386 tới 407) | 1 lượt phối phương, cấp theo cấp nhân vật: dưới 30 cấp 1, dưới 40 cấp 1–2, dưới 50 cấp 1–3, dưới 60 cấp 1–4, dưới 80 cấp 1–5, tới 100 cấp 2–5 | `Game.TurnInSectTask` |
+| Chiến trường Nhạn Môn Quan (`sign_up_primary_npc.lua` dòng 467 tới 478) | 1 lượt Hào Thạch: tới 70 cấp 1–4, tới 80 cấp 1–5, tới 100 cấp 2–5, trên 100 không có | `Game.EndBattle` |
+| Túi Bảo Thạch 2/1/2642 (`lingshibaoguo.lua`) | 1 lượt Hào Thạch: cấp 1 24,9%, cấp 2, 3, 4 mỗi cấp 23%, cấp 5 5%, cấp 6 1%, cấp 7 0,1% | dùng ở Túi đồ; server chỉ phát ở sự kiện, Võ Lâm Tôn Quý Bảo: Ngự Các 30 xu [Đ]. Mảnh Linh Thạch kèm theo chưa làm (Huyễn, Tụ Linh Sa chưa có) [Đ] |
+| Vạn Bảo Các Vạn Bảo đồ 2/1/2643 (`peifangsuiji.lua`) | 1 lượt phối phương: cấp 4 50%, 5 25%, 6 20%, 7 5% | dùng ở Túi đồ; server không có nguồn: Ngự Các 100 xu [Đ]. Mảnh phối phương kèm theo chưa làm [Đ] |
+| Sát Thủ Đường (`killer_hall_head.lua` dòng 335 tới 364) | 1 phối phương, tỉ lệ giảm theo số lần trong ngày | phiên sát thủ đã làm Sát Thủ Đường nhưng bỏ qua phối phương (`Game.StdOpen` trong `Game.SatThuDuong.cs` ghi [Đ]): chỗ gắn là `StdOpen`, gọi `BqGivePf(cấp, 1, "Sát Thủ Đường")` (riêng tư trong `Game`) theo tỉ lệ, cấp của `killer_hall_head.lua` |
+| Sát thủ (`killer_fight.lua`) | 10% 1 lượt Hào Thạch | phiên sát thủ đã làm (`Game.SatThu.StStone`, bản 398e345) |
+| Tiệm đổi Ngân Hổ phù (`equip_shop_exchange.txt` dòng 292, 293) | Linh Thạch Nguyên Thạch cấp 3, 4 | game chưa có Ngân Hổ phù, chưa làm |
+| Thiên Nhãn Phù Chỉ 2/1/2644 | nhân đôi tỉ lệ được linh thạch 2 giờ | gắn với sát thủ, chưa làm |
+
+- Sư môn, chiến trường của auto cũng cộng lượt (như người chơi); gieo cấp bằng RNG riêng của Bát Quái nên chuỗi ngẫu nhiên khác không đổi.
+
 ## 3. NPC
 
 Model lấy từ client theo mẫu của `global/autoexec.lua`; chỗ đứng là ô đi được gần tọa độ server nhất (`jx2link.py`), `Jx2MapTests` kiểm đi tới được từ điểm vào thành. Như NPC danh vọng ba phe, các NPC này không nhận thư sư môn (`Game.SectTask`), để chuỗi ngẫu nhiên của sim giữ như trước.
@@ -147,9 +191,9 @@ Thần Du Chân Nhân ở server còn đưa vào Thái Hư Huyễn Cảnh, đổ
 ## 4. Nguồn Vòng Thái Hư, Thần Mộc, Tử Kim
 
 - Không bảng thưởng phó bản nào đã có trong game (Thái Nhất Tháp, Lương Sơn, Địa Huyền Cung, Vạn Kiếm Trũng, Tàng Kiếm) có mã 2/1/469–476 hay 2/95/550, 551. Tra cả `gen_dun_cards.py`, các bảng `*CardsGen` và bảng trích ở research.
-- Server chỉ phát Vòng ở chỗ game chưa có:
-  - quái Thái Hư Huyễn Cảnh và `RandThaiHuRing` của VNG (Càn 35, Khôn 10, Khảm 10, Đoài 10, Ly 20, Chấn 8, Cấn 6, Tốn 1);
-  - trồng cây Bát Nhã của Thái Hư (`online/plant/tree_npc.lua`: Ly 5%, Chấn 0,5%; cây nhỏ Ly 1%);
+- Server phát Vòng ở:
+  - quái Thái Hư Huyễn Cảnh và `RandThaiHuRing` của VNG (Càn 35, Khôn 10, Khảm 10, Đoài 10, Ly 20, Chấn 8, Cấn 6, Tốn 1): phiên khác làm Thái Hư Huyễn Cảnh, dùng chung khóa `BatQuai.VONG` (đừng đổi tên, thứ tự `VONG`, `VONG_P`);
+  - trồng cây Bát Nhã của Thái Hư (`online/plant/tree_npc.lua`, `small_tree_npc.lua`): **vòng 4 gắn vào cây Bồ Đề** (cây Thái Hư Bát Nhã của JX2, chủ dự án chốt 26/12/2026). Bồ Đề Rụng Vàng (Bát Nhã Đa Mật) 5% một Vòng Ly và 0,5% một Vòng Chấn, hai lần gieo độc lập; Bồ Đề Bình Dân (Bát Nhã nhỏ) 70% vào nhánh A rồi 1% một Vòng Ly (0,7%). Hồ Lô Hên Xui (cây Tứ Linh) không có Vòng. Gieo bằng RNG riêng của Bát Quái trong `Game.Harvest`;
   - ủy thác trồng cây (`task/plant_tuoguan/head.lua`);
   - Võ Lâm Tôn Quý Bảo (`item/wulinzunguibao.lua`: Cấn 2%).
 - Thần Mộc, Tử Kim chỉ có trong bảng món và lệnh GM, server không có nguồn.
@@ -163,17 +207,18 @@ Thần Du Chân Nhân ở server còn đưa vào Thái Hư Huyễn Cảnh, đổ
 | Quẻ, trị số, quy chỉ số, món hàng, giá, bảng kích hoạt | `Assets/Game/Core/Data/BatQuai.cs`, lời NPC ở `BatQuaiTalk.cs` |
 | 27 bộ, tỉ trọng cấp bộ, tỉ lệ mất món, giá trị vật thêm vào, bảng rút, 686 công thức | `BatQuaiData.cs` (cùng bộ sinh) |
 | Bộ, giá trị, rút, phối phương, món hàng vòng 3, 4 | `Assets/Game/Core/Data/BatQuaiBo.cs` |
-| Lệnh | `Assets/Game/Core/Sim/Game.BatQuai.cs`; vòng 3 `Game.BatQuai.Bo.cs` |
+| Lệnh | `Assets/Game/Core/Sim/Game.BatQuai.cs`; vòng 3 `Game.BatQuai.Bo.cs`; vòng 4 `Game.BatQuai.Rut.cs` |
+| Nguồn gắn vào hệ khác | `Game.TurnInSectTask` (`BqSectPf`), `Game.EndBattle` (`BqBattleLuot`), `Game.Harvest` (`BqTreeVong`), `Game.UseGoods` (`BqUseBag`) |
 | Quẻ kép, dòng bộ | `Chars.CalcStats` (`Chars.BqSuitWorn`), `Game.BuildProcs` |
 | Mua phôi | `Game.BuyGoods`, `CartCost` (`Game.Shop.cs`) |
-| Hội thoại | `Assets/Game/Runtime/UI/HudBatQuai.cs` |
+| Hội thoại | `Assets/Game/Runtime/UI/HudBatQuai.cs`; vòng 4 `HudBatQuai.Rut.cs` (rút, Thiên Cơ Toàn, hợp thành, Nguyên Thạch ở Chủ tiệm tạp hóa) |
 | Thẻ Hào Thạch, Tụ Linh Đỉnh, Bảo Điển | `BagPanel.BqStoneBox`, `BqDinhBox`, `BqBookBox` |
 | Khối Bát Quái trên thẻ đồ | `GearUi.BqBlock` |
 | NPC | `gen_hoaphung.py` `NPCS`, `hp_models.tsv`, `jx2link.py` `HINT`, sinh lại `Jx2Maps.cs` |
 | Icon | khối ô 400 tới 432 (`BQ_FIRST_CELL`) và 433 tới 439 (`BQ34_FIRST_CELL`) cuối `gen_goods.py` |
 | Test | `BatQuaiTests` |
 
-Lệnh công khai: `BqDinhGive`, `BqTake`, `BqPick`, `BqUp`, `BqInsert`, `BqAct`; vòng 3 `BqCompose`, `BqDepose`, `BqMoon`, `BqBaoDienGive`; mỗi lệnh có `…Why` trả lý do. Để đọc: `BqLuot`, `BqHasDinh`, `BqWorn`, `BqTwinOf`, `BqHasBaoDien`, `BqSuitCand`, `BqSuitPick`, `BqSuitGroup`, `BqAddWhy`, `Chars.BqSuitWorn`. Vật thêm vào truyền bằng `JsMap<double>` (id món hàng → số món). Linh Thạch Nguyên Thạch, Linh Thạch bao dùng qua `UseGoods`. Auto không gọi các lệnh này; bot không bán, không phân giải trang bị linh khí.
+Lệnh công khai: `BqDinhGive`, `BqTake`, `BqPick`, `BqUp`, `BqInsert`, `BqAct`; vòng 3 `BqCompose`, `BqDepose`, `BqMoon`, `BqBaoDienGive`; vòng 4 `BqNtBuy`, `BqRut`, `BqDrill`, `BqPfTake`, `BqPfUp`, `BqPfPick`, `BqMake`; mỗi lệnh có `…Why` trả lý do. Vòng 4 để đọc: `BqPfLuot`, `BqPfStones`, `Game.BqLineOf`, `Game.BqRutNo`, `Game.BqNtPrice`. Để đọc: `BqLuot`, `BqHasDinh`, `BqWorn`, `BqTwinOf`, `BqHasBaoDien`, `BqSuitCand`, `BqSuitPick`, `BqSuitGroup`, `BqAddWhy`, `Chars.BqSuitWorn`. Vật thêm vào truyền bằng `JsMap<double>` (id món hàng → số món). Linh Thạch Nguyên Thạch, Linh Thạch bao dùng qua `UseGoods`. Auto không gọi các lệnh này; bot không bán, không phân giải trang bị linh khí.
 
 ## 6. Save
 
@@ -182,6 +227,7 @@ Không tăng `SAVE_V`. Trường mới của `Item`, null ở save cũ là món 
 - `lk`: giới hạn linh khí;
 - `hao`: danh sách hào `{ j, p, l, lk, r }` (mã dòng, ô, cấp, linh khí, lần lăn);
 - `kh`: đã kích hoạt;
+- tấm phối phương là món hàng `pp_<P>`, lượt phối phương ở `c.Mats` `tld_pf_1` tới `tld_pf_7`;
 - `bs`: bộ đã hợp `{ s, g, l, a }` (mã bộ, nhóm là Id món đầu lúc hợp, các dòng bộ dạng hào `{ j, l, r }`, hiệu ứng có tác dụng của chúng). Bốn món cùng nhóm mỗi món giữ một bản.
 
 Hiệu ứng có tác dụng của các viên lưu ở `Affix` như dòng đồ thường. Dòng quẻ kép không lưu. Lượt Tụ Linh Đỉnh và viên trong hành trang ở `c.Mats`.
@@ -220,9 +266,16 @@ Hiệu ứng có tác dụng của các viên lưu ở `Affix` như dòng đồ 
 13. Tách bộ: phần trăm mất 1, 2, 3 món là tỉ lệ đúng số món, phần còn lại không mất; món còn lại trở về món Bát Quái đã kích hoạt.
 14. Bốn món giữ bộ riêng từng món, không gộp thành một vật "bộ"; món đã hợp bộ không bán, không cường hóa.
 15. Vật thêm vào chỉ nhận năm món game có (bảng 2.8).
+16. Rút bằng Nguyên Thạch: phí là cột Price của `ba_gua_suit_raw_stone` nhân `AttrTransformRate`; trượt cả thì món còn nguyên, viên trượt mất.
+17. Thiên Cơ Toàn có tỉ lệ thành công như rút, phí 10 vàng, trượt thì món còn; Thiên Cơ đồ bán ở Ngự Các 600 xu.
+18. Hợp thành: ô −1 và 4 là vị trí bất kỳ; bảy công thức đổi ngẫu nhiên ra viên như Tụ Linh Đỉnh; đường "tùy ý kết hợp" của engine chưa làm.
+19. Tên tấm phối phương "Hào Thạch phối phương cấp n (vị trí)", icon 配方技能书.
+20. Túi Bảo Thạch 30 xu, Vạn Bảo đồ 100 xu ở Ngự Các (server không có nguồn); Mảnh Linh Thạch, mảnh phối phương kèm theo chưa làm.
+21. Sư môn lần 5, chiến trường Nhạn Môn Quan của auto cũng cộng lượt.
 
 ## 9. Việc còn lại
 
 - **Bộ Bát Quái:** trang bị linh khí lẻ để hợp được bộ (đầu tài liệu); bộ Thiên Địa, Thiên Thánh, Tam Hoàng (81028–81043) server không hợp được, chờ chủ dự án quyết.
-- **Vòng 4, rút, phối phương, nguồn đầy đủ:** Thiên, Địa, Nhân Nguyên Thạch ở tiệm tạp hóa và rút dòng 1 tới 3; Thiên Cơ Toàn, Thiên Cơ đồ; 639 tấm phối phương và hợp thành (server tắt); lượt phối phương trong đỉnh; đổi Nguyệt Hoa; nguồn sư môn lần 5, truy nã thay sát thủ, chiến trường Nhạn Môn, Túi Bảo Thạch, Mảnh Linh Thạch, Huyễn, Tụ Linh Sa, Vạn Bảo đồ, Thiên Nhãn Phù Chỉ; tháo trả phí ở Học trò Thợ rèn Lưu (server tắt).
-- Cân bằng: dòng Hào Thạch và quẻ kép lấy đúng trị server. Mặc đủ bốn món là 12 dòng quẻ kép; nếu quá mạnh thì thêm hệ số như `SET_K` sau khi chủ dự án thử.
+- **Chưa làm vì game chưa có hệ:** Ngân Hổ phù (Nguyên Thạch cấp 3, 4), Thiên Nhãn Phù Chỉ, Mảnh Linh Thạch với Huyễn Linh Sa, Tụ Linh Sa, mảnh phối phương với Thiên Cơ Bảo Lục, Túi phối phương Vạn Bảo Các. Sát Thủ Đường phiên khác làm, gắn `BqGivePf`. Thái Hư Huyễn Cảnh phiên khác làm.
+- **Server tắt:** tháo không mất đồ ở Học trò Thợ rèn Lưu; chuyển hóa trang bị linh khí lấy Xích Thiết Tinh (không nhận đồ Thiên Địa Huyền Hoàng).
+- Cân bằng: dòng Hào Thạch, quẻ kép và bộ lấy đúng trị server. Mặc đủ bốn món là 12 dòng quẻ kép cộng dòng bộ; nếu quá mạnh thì thêm hệ số như `SET_K` sau khi chủ dự án thử.

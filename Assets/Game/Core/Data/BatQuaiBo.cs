@@ -135,6 +135,19 @@ namespace LacKiem.Data
             return pfByP.TryGetValue(p, out var k) ? k : -1;
         }
         public static bool IsPf(string id) => PfIdx(id) >= 0;
+        /// <summary>Khóa (không tiền tố khóa) các tấm phối phương đang có trong c.Mats, cấp viên tạo ra cao trước rồi theo P</summary>
+        public static List<string> PfOwned(JsMap<double> mats)
+        {
+            var r = new List<string>(); if (mats == null) return r;
+            foreach (var kv in mats)
+            {
+                if (!(kv.Value >= 1)) continue;
+                string k = kv.Key.StartsWith(Shops.LOCK, StringComparison.Ordinal) ? kv.Key.Substring(Shops.LOCK.Length) : kv.Key;
+                if (k.StartsWith(PF_KEY, StringComparison.Ordinal) && PfIdx(k) >= 0 && !r.Contains(k)) r.Add(k);
+            }
+            r.Sort((a, b) => { var x = PF[PfIdx(a)]; var y = PF[PfIdx(b)]; int c = y.Lv.CompareTo(x.Lv); return c != 0 ? c : x.P.CompareTo(y.P); });
+            return r;
+        }
         /// <summary>Lượt phối phương cấp lv trong Tụ Linh Đỉnh (task 2328–2334)</summary>
         public static string PfDinhKey(int lv) => "tld_pf_" + lv;
         /// <summary>Nâng lượt phối phương (jubaoping.lua dòng 589 tới 623): 3, 3, 5, 5, 5 lượt cấp lv ra 1 lượt cấp lv + 1 (cấp 1 tới 5)</summary>

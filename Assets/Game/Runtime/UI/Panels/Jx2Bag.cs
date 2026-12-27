@@ -55,6 +55,8 @@ namespace LacKiem.Runtime.UI
             foreach (var id in LanHoa.BagOwned(c.Mats)) r.Add(new Slot { Goods = id });
             // Hào Thạch (Data/BatQuai.cs): mỗi loại viên (thuộc tính, vị trí, cấp, linh khí) một ô
             foreach (var id in BatQuai.BagOwned(c.Mats)) r.Add(new Slot { Goods = id });
+            // Tấm phối phương Hào Thạch (Data/BatQuaiBo.cs): mỗi tấm một ô
+            foreach (var id in BatQuai.PfOwned(c.Mats)) r.Add(new Slot { Goods = id });
             return r;
         }
 

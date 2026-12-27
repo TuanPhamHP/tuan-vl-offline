@@ -137,6 +137,8 @@ namespace LacKiem.Sim
             int row = x.Roll >= 0 && x.Roll < d.Loot.Length ? (int)x.Roll : Plants.Roll(d.Loot, plantRng); Give(r, d.Loot[row]);
             // Trái đã rơi lúc cây chín (người chơi có mặt) thì không rơi lần nữa
             if (!(plantLive.TryGetValue(x, out int live) && live == 1)) r.Fruits = DropFruits(x, d);
+            // Vòng Thái Hư Bát Quái: cây Bồ Đề là cây Thái Hư Bát Nhã của JX2 (online/plant; RNG riêng của Bát Quái, Game.BatQuai.Rut.cs)
+            string vong = BqTreeVong(d);
             plantLive.Remove(x); robDue.Remove(x);
             // Mốc
             string hk = Plants.KHarvested(x.Kind); m[hk] = m[hk] + 1; m[Plants.K_LIFE] = m[Plants.K_LIFE] + 1;
@@ -148,6 +150,7 @@ namespace LacKiem.Sim
                 + (r.Money > 0 ? ", " + Economy.Money(r.Money) : "") + (r.Iron > 0 ? ", " + Js.Grp(r.Iron) + " tinh thiết" : "") + (r.LsK > 0 ? ", " + Js.Grp(r.LsK) + " linh thạch khóa" : "");
             foreach (var pid in r.Pouches) got += ", " + Pouches.Look(pid).Name;
             Log("Thu " + ItemLooks.GOODS_LOOKS[d.Seed].Name + ": " + got + "." + (r.Fruits > 0 ? " Trái rụng quanh gốc, nhặt kẻo người khác lấy." : ""), "good");
+            if (vong != null) Log("Cây Thái Hư kết linh khí: nhận " + vong + ".", "good");
             LastHarvest = r; if (r.Xp > 0) GainXp(r.Xp);
             NdAdd(NangDong.CAY); Emit(new QuestEvent()); Rev++; return r;
         }
