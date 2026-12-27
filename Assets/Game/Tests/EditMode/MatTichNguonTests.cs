@@ -211,5 +211,29 @@ namespace LacKiem.Tests
             foreach (var t in MatTichNguon.TRADES) Assert.IsTrue(t.OutGrp != null || t.OutGoods != null, t.Id);
             foreach (var id in new[] { MatTichNguon.TUI, MatTichNguon.PHIEU, MatTichNguon.MANH90 }) Assert.IsNotNull(ItemLooks.Goods(id), id);
         }
+
+        /// <summary>
+        /// Chữ của bảng Nhà Sưu Tầm (giao-dien/mat-tich.md mục 1, Data/MatTichTalk.cs): giá rút gọn và tên dòng theo mẫu, lời dẫn mới của bốn món
+        /// không nói công dụng nhưng dòng công dụng (UseLine) vẫn còn, model thầy đồ của Nhà Sưu Tầm
+        /// </summary>
+        [Test]
+        public void ChuBangNhaSuuTam()
+        {
+            string P(string id) => MatTichTalk.Price(MatTichNguon.Trade(id));
+            Assert.AreEqual("2 Kim Lệnh", P("cq_tmkl")); Assert.AreEqual("50 mảnh", P("cq_manh")); Assert.AreEqual("5 cuốn Sư môn sơ cấp", P("trung_5so"));
+            Assert.AreEqual("5 + 5 lệnh", P("bd_lenh5")); Assert.AreEqual("10 + 10 lệnh", P("s99_lenh10")); Assert.AreEqual("200 mảnh", P("bd_manh200"));
+            Assert.AreEqual("5 cuốn + 400 lệnh", P("dv_cao_0")); Assert.AreEqual("5 cuốn + 1.000 lệnh", P("dv_sieu_1")); Assert.AreEqual("10 Hào Hiệp Lệnh", P("manh99_1"));
+            Assert.AreEqual("Mật tịch trung cấp", MatTichTalk.RowName(MatTichNguon.Trade("trung_5so")));
+            Assert.AreEqual("Mảnh Siêu Cấp 90", MatTichTalk.RowName(MatTichNguon.Trade("manh90_10")));
+            Assert.AreEqual("Bí Điển", MatTichTalk.RowName(MatTichNguon.Trade("bd_lenh10")));
+            foreach (var id in new[] { MatTichNguon.TUI, MatTichNguon.PHIEU, MatTichNguon.MANH90, MatTichNguon.MANH99, ChanVoData.TINH_HOA, ChanVoData.QUAN_THONG, ChanVoData.THU_KY, ChanVoData.HON_THACH })
+            {
+                var look = ItemLooks.Goods(id); Assert.IsNotNull(look, id);
+                StringAssert.DoesNotContain("chuột phải", look.Desc, id); StringAssert.DoesNotContain("Nhà Sưu Tầm", look.Desc, id);
+                Assert.IsFalse(string.IsNullOrEmpty(Shops.UseLine(id, true)), id + " vẫn có dòng công dụng");
+            }
+            StringAssert.StartsWith("Thời trẻ lão phu", MatTichNguon.SAY); StringAssert.StartsWith("Chân Quyển luyện tới cấp 99", ChanVoData.SAY);
+            StringAssert.Contains("passby_075_075_075a", World.Npc(MatTichNguon.NPC_ID).Look.Model);
+        }
     }
 }

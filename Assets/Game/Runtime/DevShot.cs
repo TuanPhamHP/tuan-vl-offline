@@ -165,6 +165,59 @@ namespace LacKiem.Runtime
         }
 
         /// <summary>
+        /// Bấm thật các nút của bảng mật tịch như người chơi (prompt-mat-tich-lan-hoa-code.md phần Kiểm tra), ghi kết quả vào log "[LK mt]":
+        /// "mt_act" đổi một cuốn đúng hệ phái (bd_lenh10), một cuốn ngẫu nhiên (bd_lenh5), ghép 100 mảnh (bd_manh100 ngẫu nhiên, s99_manh100 đúng
+        /// hệ phái), mua 1 rồi 10 Mảnh Mật Tịch Siêu Cấp 90; "mt_act-tach" bấm Tách một lần, rời tab rồi quay lại (sách phải còn), bấm lại hai lần
+        /// thì mới tách. Thoát Thử võ công trước (lệnh Chân Võ từ chối khi đang thử)
+        /// </summary>
+        IEnumerator MtAct(App app, LacKiem.Sim.Game g, string tag)
+        {
+            g.EndTest(); var c = g.C; if (c.Sect == "tanthu" || string.IsNullOrEmpty(c.Branch)) g.TestBoost("vodang");
+            if (c.Lvl < 90) c.Lvl = 90; if (c.Pk != null) c.Pk.Pts = 0;
+            if (tag == "mt_act")
+            {
+                yield return NearNpc(app, g, MatTichNguon.NPC_ID);
+                c.Mats[TrangBiBo.CANG] = 15; c.Mats[TrangBiBo.KIM] = 15; c.Mats[MatTichNguon.MANH90] = 100; c.Mats[MatTichNguon.MANH99] = 100; c.Money = TrangBiBo.Money(6700); g.Rev++;
+                LacKiem.Runtime.UI.MatTichPanel.Scope = MatTichNguon.S_NST; LacKiem.Runtime.UI.MatTichPanel.DevScroll = null;
+                app.Hud.Panels?.Open(MatTichNguon.ROLE); yield return null;
+                var p = LacKiem.Runtime.UI.MatTichPanel.Live; if (p == null) { Debug.Log("[LK mt] chưa mở được bảng Nhà Sưu Tầm"); yield break; }
+                foreach (var id in new[] { "bd_lenh10", "bd_lenh5", "bd_manh100", "s99_manh100" })
+                {
+                    p.Select(id); int n0 = c.Books.Count; var b = p.Do(g, id); var bd = b != null ? Jx2Books.Book(b.N) : null;
+                    Debug.Log($"[LK mt] đổi {id}: " + (bd != null ? $"nhận {bd.Name} (nhóm {bd.Grp}, nhánh {bd.Branch}{(bd.Branch == c.Branch ? ", đúng hệ phái" : "")}), sách {n0} thành {c.Books.Count}" : "không được: " + g.MtTradeWhy(id)));
+                    yield return new WaitForSecondsRealtime(0.3f);
+                }
+                p.Select("manh90_1");
+                foreach (var id in new[] { "manh90_1", "manh90_10" })
+                {
+                    double m0 = g.MtGoods(MatTichNguon.MANH90), v0 = c.Money; p.Do(g, id);
+                    Debug.Log($"[LK mt] mua {id}: mảnh {m0} thành {g.MtGoods(MatTichNguon.MANH90)}, tiền {v0} thành {c.Money}"); yield return new WaitForSecondsRealtime(0.3f);
+                }
+                LacKiem.Runtime.UI.MatTichPanel.DevScroll = "manh90_1";
+            }
+            else
+            {
+                if (g.CvTraining > 0) g.CvTrain(0);
+                yield return NearNpc(app, g, ChanVoData.NPC_ID);
+                var cq = MatTichNguon.Of("chan", c.Branch); if (cq == null) { Debug.Log("[LK mt] nhánh không có Chân Quyển"); yield break; }
+                var bk = g.GainBook(cq.Id, false); bk.Lvl = Jx2Books.MAX_LV; g.Rev++;
+                LacKiem.Runtime.UI.ChanVoPanel.DevTab = -1; LacKiem.Runtime.UI.ChanVoPanel.DevSel = -1;
+                app.Hud.Panels?.Open(ChanVoData.ROLE); yield return null;
+                var p = LacKiem.Runtime.UI.ChanVoPanel.Live; if (p == null) { Debug.Log("[LK mt] chưa mở được bảng Chân Võ"); yield break; }
+                double th0 = g.MtGoods(ChanVoData.TINH_HOA);
+                p.SetTab(LacKiem.Runtime.UI.ChanVoPanel.T_TACH); p.TapSplit(g, bk.Id); Debug.Log($"[LK mt] bấm Tách lần đầu: sách còn {c.Books.Contains(bk)}");
+                yield return new WaitForSecondsRealtime(0.3f);
+                p.SetTab(LacKiem.Runtime.UI.ChanVoPanel.T_TANG); yield return new WaitForSecondsRealtime(0.3f); p.SetTab(LacKiem.Runtime.UI.ChanVoPanel.T_TACH);
+                Debug.Log($"[LK mt] rời tab Tách sách rồi quay lại: sách còn {c.Books.Contains(bk)}");
+                p.TapSplit(g, bk.Id); Debug.Log($"[LK mt] bấm Tách sau khi quay lại (lại là lần đầu): sách còn {c.Books.Contains(bk)}");
+                p.TapSplit(g, bk.Id); Debug.Log($"[LK mt] bấm Tách lần hai: sách còn {c.Books.Contains(bk)}, Tinh Hoa {th0} thành {g.MtGoods(ChanVoData.TINH_HOA)}");
+                // Thêm một cuốn cấp 99 để ảnh tab Tách sách có thẻ
+                var b2 = g.GainBook(cq.Id, false); b2.Lvl = Jx2Books.MAX_LV; g.Rev++;
+                LacKiem.Runtime.UI.ChanVoPanel.DevTab = LacKiem.Runtime.UI.ChanVoPanel.T_TACH;
+            }
+        }
+
+        /// <summary>
         /// Chân Võ để chụp (Data/ChanVo.cs): mang Chân Quyển của nhánh (Game.TestBookTiers), đầy cấp 99, thăng hoa bằng một Quán Thông Quyển
         /// như người chơi (Game.CvAscend), bốn tầng đầu đã luyện ở các bậc màu khác nhau, đang luyện tầng 5, có lịch luyện, tu vi, Tinh Hoa
         /// </summary>
@@ -693,6 +746,20 @@ namespace LacKiem.Runtime
                         if (pid == "chanvo") { yield return NearNpc(app, g, ChanVoData.NPC_ID); pid = ChanVoData.ROLE; }
                         else { LacKiem.Runtime.UI.SkillsPanel.DevTab = 1; LacKiem.Runtime.UI.SkillsPanel.DevCv = true; pid = "skills"; }
                     }
+                    // Mật tịch theo mẫu giao-dien/mat-tich.md (ảnh <màn>-<tình huống>.jpg): "mt_nst…", "mt_dv" bảng Nhà Sưu Tầm (MatTichPanel.DevSeed),
+                    // "mt_cv…" bảng Chân Võ (CvSeed rồi ChanVoPanel.DevSeed); "mt_act", "mt_act-tach" bấm thật như người chơi rồi chụp (MtAct)
+                    if (pid.StartsWith("mt_", StringComparison.Ordinal))
+                    {
+                        shotTag = pid;
+                        if (pid == "mt_act" || pid == "mt_act-tach") { yield return MtAct(app, g, pid); pid = pid == "mt_act" ? MatTichNguon.ROLE : ChanVoData.ROLE; }
+                        else if (pid.StartsWith("mt_cv", StringComparison.Ordinal))
+                        {
+                            g.EndTest(); if (g.C.Sect == "tanthu" || string.IsNullOrEmpty(g.C.Branch)) g.TestBoost("vodang");
+                            if (g.CvTraining > 0) g.CvTrain(0);
+                            CvSeed(g); yield return NearNpc(app, g, ChanVoData.NPC_ID); LacKiem.Runtime.UI.ChanVoPanel.DevSeed(g, pid); pid = ChanVoData.ROLE;
+                        }
+                        else { var mtNpc = LacKiem.Runtime.UI.MatTichPanel.DevSeed(g, pid); yield return NearNpc(app, g, mtNpc); pid = MatTichNguon.ROLE; }
+                    }
                     if (pid == "bag" && bulkShot) { g.TestKit(); LacKiem.Runtime.UI.BagPanel.DevBulk = 2; }
                     if (pid == "bag" && pick) { if (hudKit != null) g.TestKitTiers(KitTiers(hudKit)); else g.TestKit(); LacKiem.Runtime.UI.BagPanel.DevPickFirst = true; }
                     // Có -lk-kit: trước khi chụp bảng Nhân vật, mặc mỗi ô món cuối cùng của ô đó trong túi (bậc nêu sau cùng)
@@ -877,6 +944,7 @@ namespace LacKiem.Runtime
                     LacKiem.Runtime.UI.VanSucPanel.DevTab = -1; LacKiem.Runtime.UI.VanSucPanel.DevSel = null; LacKiem.Runtime.UI.VanSucPanel.DevMats = 0;
                     LacKiem.Runtime.UI.VanSucPanel.DevPlate = null; LacKiem.Runtime.UI.VanSucPanel.DevPick = null; LacKiem.Runtime.UI.VanSucPanel.DevStep = -1; LacKiem.Runtime.UI.VanSucPanel.DevPage = 0;
                     LacKiem.Runtime.UI.VanSucPanel.DevShop = null; LacKiem.Runtime.UI.VanSucPanel.DevQty = 0; LacKiem.Runtime.UI.VanSucPanel.DevNoStone = false;
+                    LacKiem.Runtime.UI.MatTichPanel.DevScroll = null; LacKiem.Runtime.UI.ChanVoPanel.DevTab = -1; LacKiem.Runtime.UI.ChanVoPanel.DevSel = -1;
                 }
                 cm.targetTexture = null; app.Hud.RenderTo(null);
 #if UNITY_EDITOR

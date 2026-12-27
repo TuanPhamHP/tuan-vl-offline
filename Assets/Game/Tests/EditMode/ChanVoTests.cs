@@ -113,6 +113,27 @@ namespace LacKiem.Tests
             Assert.AreEqual(ChanVoData.ROLE, World.NpcsOf(ChanVoData.NPC_MAP).Find(n => n.Id == ChanVoData.NPC_ID)?.Role);
         }
 
+        /// <summary>
+        /// Bảng Chân Võ tách sách bằng hai lần bấm (ChanVoPanel.TapSplit): lần đầu chỉ hỏi lý do và danh sách, không đụng tới cuốn; cuốn chỉ mất
+        /// khi lệnh tách chạy. Nhãn ngắn dưới ấn của mọi tầng, mọi hệ phái không rỗng, không kèm trị (tên chiêu có thể có ngoặc, như "(Điêu)")
+        /// </summary>
+        [Test]
+        public void TachHaiLanBamVaNhanTang()
+        {
+            var g = Hero(ChanVoData.NPC_MAP); var b = Give(g, 205);
+            for (int i = 0; i < 3; i++) { Assert.IsNull(g.CvSplitWhy(b.Id)); Assert.IsTrue(g.CvSplitList().Contains(b)); }
+            Assert.IsNotNull(g.BookById(b.Id), "hỏi lại, đổi tab không làm mất sách");
+            Assert.AreEqual(10, g.CvSplit(b.Id)); Assert.IsNull(g.BookById(b.Id));
+            foreach (var a in ChanVoData.APPS)
+                foreach (var ly in a.L)
+                {
+                    var l = ChanVoData.Label(ly); Assert.IsFalse(string.IsNullOrEmpty(l), a.Name);
+                    StringAssert.DoesNotContain("+", l, a.Name); StringAssert.DoesNotContain("state_", l, a.Name);
+                }
+            Assert.AreEqual("Vô Thường côn pháp", ChanVoData.Label(ChanVoData.APPS[0].L[3]));
+            Assert.IsFalse(string.IsNullOrEmpty(ChanVoData.KY_DESC));
+        }
+
         [Test]
         public void ThangHoaDuThieuDieuKien()
         {

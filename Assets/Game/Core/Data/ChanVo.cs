@@ -34,13 +34,13 @@ namespace LacKiem.Data
         public static bool IsGoods(string id) => id == TINH_HOA || id == QUAN_THONG || id == THU_KY || id == HON_THACH;
         /// <summary>Ô đầu của bốn món trong atlas Jx2Goods (Tools/Jx2Gen/gen_goods.py, AT 311–314)</summary>
         public const int FIRST_CELL = 311;
-        /// <summary>Tên, loại, lời dẫn nguyên của other.txt server; tranh lớn client \image\item\zwmj\ (Tinh Hoa 武学真传, Quán Thông 无字天书, Thủ Ký 真武手记) và 4级怒涛石 (Hồn Thạch)</summary>
+        /// <summary>Tên, loại theo other.txt server, lời dẫn của agent thiết kế (giao-dien/mat-tich.md mục 1.2), công dụng ở UseLine; tranh lớn client \image\item\zwmj\ (Tinh Hoa 武学真传, Quán Thông 无字天书, Thủ Ký 真武手记) và 4级怒涛石 (Hồn Thạch)</summary>
         public static readonly Dictionary<string, GoodsLook> LOOKS = new Dictionary<string, GoodsLook>
         {
-            [TINH_HOA] = new GoodsLook { Name = "Chân Quyển Tinh Hoa", Kind = "Thần bí", Desc = "Dùng để đổi Quán Thông Quyển và Chân Võ Thủ Ký, nhấp chuột phải để dùng.", Art = "jx2goods:" + FIRST_CELL, Quality = 3 },
-            [QUAN_THONG] = new GoodsLook { Name = "Quán Thông Quyển", Kind = "Thần bí", Desc = "Nhấp chuột phải dùng có thể giúp Sư Môn Chân Quyển đã đầy cấp đang trang bị trên người thăng hoa thành chân quyển có mang Chân Võ Bảo Điển.", Art = "jx2goods:" + (FIRST_CELL + 1), Quality = 4 },
-            [THU_KY] = new GoodsLook { Name = "Chân Võ Thủ Ký", Kind = "Thần bí", Desc = "Nhấp chuột phải dùng sẽ giúp Chân Võ Bảo Điển của chân quyển đã thăng hoa trên người phát triển thành Kỷ Yếu của lưu phái tương ứng.", Art = "jx2goods:" + (FIRST_CELL + 2), Quality = 4 },
-            [HON_THACH] = new GoodsLook { Name = "Chân Võ Hồn Thạch", Kind = "Thần bí", Desc = "Nhấp chuột phải dùng tiêu hao 1 Chân Võ Hồn Thạch, nhận được 500 điểm lịch luyện.", Art = "jx2goods:" + (FIRST_CELL + 3), Quality = 3 },
+            [TINH_HOA] = new GoodsLook { Name = "Chân Quyển Tinh Hoa", Kind = "Thần bí", Desc = "Tinh hoa của một cuốn sách quý, lấy ra bằng cách hủy luôn cuốn sách quý đó.", Art = "jx2goods:" + FIRST_CELL, Quality = 3 },
+            [QUAN_THONG] = new GoodsLook { Name = "Quán Thông Quyển", Kind = "Thần bí", Desc = "Đọc xong là quán thông tất cả. Trong sách không có chữ nào nên đọc rất nhanh.", Art = "jx2goods:" + (FIRST_CELL + 1), Quality = 4 },
+            [THU_KY] = new GoodsLook { Name = "Chân Võ Thủ Ký", Kind = "Thần bí", Desc = "Chép tay trọn bộ Chân Võ. Chép xong thì bản gốc trắng trơn, người chép thì tê tay.", Art = "jx2goods:" + (FIRST_CELL + 2), Quality = 4 },
+            [HON_THACH] = new GoodsLook { Name = "Chân Võ Hồn Thạch", Kind = "Thần bí", Desc = "Trong đá có hồn một vị cao thủ. Hồn không dạy gì, chỉ giục ngươi luyện tiếp.", Art = "jx2goods:" + (FIRST_CELL + 3), Quality = 3 },
         };
         /// <summary>Dòng công dụng trên thẻ món (Shops.UseLine)</summary>
         public static string UseLine(string id) =>
@@ -73,13 +73,15 @@ namespace LacKiem.Data
             string nm = d.Name.EndsWith(" Chân Quyển", StringComparison.Ordinal) ? d.Name.Substring(0, d.Name.Length - " Chân Quyển".Length) : d.Name;
             return "Chân Võ-" + nm + " Kỷ Yếu";
         }
+        /// <summary>Lời dẫn chung của mọi Kỷ Yếu, hiện dưới tên ở tab Kỷ Yếu (giao-dien/mat-tich.md mục 1.2)</summary>
+        public const string KY_DESC = "Kỷ yếu nào cũng để kỷ niệm. Riêng cuốn này phải giữ kỹ, công tu luyện nằm cả trong đó.";
         /// <summary>Bản sao Chân Võ (Kỷ Yếu chép cả subdata: tầng, bộ đếm trượt, điểm đang nạp)</summary>
         public static ChanVo Clone(ChanVo v) => new ChanVo { App = v.App, Route = v.Route, L = new List<double>(v.L), F = new List<double>(v.F), Layer = v.Layer, Pts = v.Pts };
 
         /* ---------- NPC Trác Thiên Hành (Tương Dương, đã đặt ở Data/Jx2Maps.cs) ---------- */
         public const string ROLE = "tracthienhanh", NPC_ID = "jx350_13", NPC_MAP = "jx350", NPC_NAME = "Trác Thiên Hành";
-        /// <summary>Lời NPC tóm từ BOOK_INTRO_MSG của 卓天行.lua dòng 152–157</summary>
-        public const string SAY = "Sư Môn Chân Quyển luyện tới cấp 99 có thể dùng Quán Thông Quyển thăng hoa thành Chân Võ Mật Tịch. Chân Võ Bảo Điển có tám tầng, dùng lịch luyện tu luyện, mỗi lần tu luyện hiệu quả có cao có thấp, chỉ giữ lần cao hơn. Chân Quyển thừa đem tới đây tách ra Chân Quyển Tinh Hoa.";
+        /// <summary>Lời NPC (giao-dien/mat-tich.md mục 1.1); luật đầy đủ ở BOOK_INTRO_MSG của 卓天行.lua dòng 152–157</summary>
+        public const string SAY = "Chân Quyển luyện tới cấp 99 là hết chỗ luyện, còn người luyện thì chưa hết tham. Mang Quán Thông Quyển tới đây, ta chỉ cho cách luyện thêm tám tầng nữa.";
 
         /* ---------- Số liệu ---------- */
         /// <summary>Tu vi đổi một lịch luyện (POPUR2POPUR2), lịch luyện giữ tối đa (MaxPopur2Count, server 5.000; VNG 6.000) [Đ]</summary>
@@ -214,6 +216,23 @@ namespace LacKiem.Data
                 case "state_skill_adjust_2": return AdjName(ly.Skill) + " +" + V(ly.Low) + "%";
             }
             return ly.Magic;
+        }
+
+        /// <summary>Tên ngắn của tầng (nhãn dưới ấn ở vòng tám tầng, giao-dien/mat-tich.md mục 3.1): tên chỉ số hay tên chiêu, không kèm trị</summary>
+        public static string Label(CvLayer ly)
+        {
+            switch (ly.Magic)
+            {
+                case "state_def_critical_point_increase": return "Phòng thủ bạo kích";
+                case "state_def_critical_damage_increase": return "Giảm sát thương bạo kích";
+                case "state_p_attack_percent_add": return "Ngoại công";
+                case "state_m_attack_percent_add": return "Nội công";
+                case "state_damage_point": return "Sát thương";
+                case "state_destiny_armor_point_add": return "Vô Cụ";
+                case "state_critical_damage_increase": return "Bạo kích cộng thêm";
+                case "state_skill_adjust_2": { var a = AdjName(ly.Skill); int k = a.IndexOf(" (", StringComparison.Ordinal); return k > 0 ? a.Substring(0, k) : a; }
+            }
+            return ly.Skill > 0 ? SkName(ly.Skill, ly.SkName) : ly.Magic;
         }
 
         /* ---------- Bảng tám tầng (book_appendix.txt bản pak, sinh từ book_appendix.tsv) ---------- */

@@ -115,8 +115,8 @@ namespace LacKiem.Runtime.UI
             var groups = pb ? PbGifts(g, i) : i == H_BOSS ? BossGifts(g) : i == H_TK ? TkGifts(g) : i == H_BSM ? BsmGifts(g) : i == H_LH ? LhGifts(g) : i == H_NS ? NsGifts(g) : CtGifts(g);
 
             var sc = ScrollBox(); detSc = sc;
-            sc.Add(pb ? Banner(PbName(PbId(i)), PbArt(PbId(i)), PbAnchor(PbId(i)), d.Banner, st) : i == H_BSM ? Banner(BSM_NAME, BSM_ART, HD_ANCHOR[H_BOSS], d.Banner, st)
-                : i == H_LH ? Banner(LanHoa.TITLE, LH_ART, HD_ANCHOR[H_BOSS], d.Banner, st)
+            sc.Add(pb ? Banner(PbName(PbId(i)), PbArt(PbId(i)), PbAnchor(PbId(i)), d.Banner, st) : i == H_BSM ? Banner(BSM_NAME, BSM_ART, BSM_ANCHOR, d.Banner, st)
+                : i == H_LH ? Banner(LanHoa.TITLE, LH_ART, LH_ANCHOR, d.Banner, st)
                 : i == H_NS ? Banner(NS_NAME, NS_ART, NS_ANCHOR, d.Banner, st)
                 : Banner(HD_NAME[i], HD_ART[i], HD_ANCHOR[i], d.Banner, st));
             var body = GearUi.El(); body.style.paddingLeft = body.style.paddingRight = tall ? d.Pad : d.Pad + 14; body.style.paddingTop = sheet ? 8 : 14; body.style.paddingBottom = d.Pad;
@@ -328,9 +328,10 @@ namespace LacKiem.Runtime.UI
 
         /* =================== Boss sư môn =================== */
 
-        /// <summary>Tên, tranh đầu (tạm dùng tranh Boss thế giới) và lời dẫn tạm của Boss sư môn; tranh riêng, lời dẫn chờ agent thiết kế (giao-dien/the-gioi.md mục 8)</summary>
-        const string BSM_NAME = "Boss sư môn", BSM_ART = "boss";
-        const string BSM_INTRO = "Mỗi ngày hai lần, bảy cao thủ của các đại phái rời sơn môn ra thử tài người trong giang hồ, ai cũng đánh bằng võ công của đúng phái mình. Báo danh với Đặc sứ Võ Lâm ở Dương Châu rồi tới tận môn phái tìm họ: đội hạ được ai thì có Túi tùy thân, quanh xác còn rơi Túi cao thủ cho người đã báo danh.";
+        /// <summary>Tên, tranh đầu, neo dọc và lời dẫn của Boss sư môn (giao-dien/the-gioi.md mục 3, 7)</summary>
+        const string BSM_NAME = "Boss sư môn", BSM_ART = "boss_su_mon";
+        const float BSM_ANCHOR = 42;
+        const string BSM_INTRO = "Bảy cao thủ của bảy phái, sáng một bận, tối một bận, ra đứng trước cổng nhà mình chờ người tới đánh. Đội nào hạ được thì có Túi tùy thân. Ai đã báo danh với Đặc sứ Võ Lâm còn được nhặt Túi cao thủ rơi quanh xác, mỗi ngày mở một túi thôi, kẻo sư môn họ xót.";
 
         /// <summary>Số boss sư môn còn đứng ở đợt đang chạy</summary>
         static int BsmLiveN(Game g) { int n = 0; if (g.Bsm != null) foreach (var b in g.Bsm.Bosses) if (b.Status == "live") n++; return n; }
@@ -409,9 +410,10 @@ namespace LacKiem.Runtime.UI
 
         /* =================== Boss Lan Hoa, Anh Tử =================== */
 
-        /// <summary>Tranh đầu (tạm dùng tranh Boss thế giới) và lời dẫn tạm của Lan Hoa, Anh Tử; tranh riêng, lời dẫn chờ agent thiết kế (giao-dien/the-gioi.md mục Chưa chốt)</summary>
-        const string LH_ART = "boss";
-        const string LH_INTRO = "Lan Hoa cưỡi ngựa bắn tên, Anh Tử tay không mà đấm ai cũng ngã, hai người mỗi ngày hai bận rủ nhau ra Thiên Môn trận nội tập võ, bia tập là bất kỳ ai đi ngang qua. Mỗi người mười triệu sinh lực, đi một mình thì đánh tới lúc họ chán bỏ về, rủ thêm người cho nhanh. Hạ ai thì được lục túi người đó: mười món, có khi trúng cả Ngũ Hành Mật tịch mà khắp giang hồ chỉ hai người này còn giữ.";
+        /// <summary>Tranh đầu, neo dọc và lời dẫn của Lan Hoa, Anh Tử (giao-dien/the-gioi.md mục 3, 7)</summary>
+        const string LH_ART = "lan_hoa";
+        const float LH_ANCHOR = 3;
+        const string LH_INTRO = "Lan Hoa cưỡi ngựa bắn tên, bách phát bách trúng, chỉ là chưa biết sẽ trúng ai. Anh Tử đánh tay không, vì binh khí nào cũng gãy trước người ta. Mỗi ngày hai bận, hai người ra Thiên Môn trận nội tập võ, trong túi giắt sẵn mật tịch Ngũ Hành: muốn đọc thì phải mượn, muốn mượn thì phải đánh.";
 
         /// <summary>Phẩm chất món trao theo mẫu t (Items.FromTpl như lúc rơi thật)</summary>
         static double TplQ(Game g, ItemTpl t) => Items.FromTpl(t, 0, g.C.Sect).Q;

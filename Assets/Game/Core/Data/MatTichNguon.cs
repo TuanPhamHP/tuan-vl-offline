@@ -43,17 +43,17 @@ namespace LacKiem.Data
             id == MANH99 ? "Đổi [Siêu] Mật Tịch Siêu Cấp 99 ở Nhà Sưu Tầm Mật Tịch (Phụng Tường phủ): 100 mảnh một cuốn đúng hệ phái. Mua ở Tiệm Danh Vọng Tụ Bảo Trai (Đại Lý phủ)." :
             id == WorldBoss.MANH_MAT_TICH ? "Đổi Chân Quyển ở Nhà Sưu Tầm Mật Tịch (Phụng Tường phủ): 50 mảnh cộng 10 vàng một cuốn đúng hệ phái." : null;
         /// <summary>
-        /// Tên, lời dẫn theo other.txt của server (túi, phiếu) và theo VNG (mảnh). Icon gốc client (atlas Jx2Goods, Tools/Jx2Gen/gen_goods.py):
-        /// túi dùng secr_001a0.spr như server (ô 6 có sẵn), phiếu 礼品包装纸80.spr, mảnh dùng icon Mảnh Mật Tịch 2/1/30669 散落的秘籍碎片a0.spr.
-        /// Lời dẫn của phiếu sửa "2 quyển" thành "5 quyển" cho khớp bảng tiệm danh vọng (equip_shop_exchange 31803) [Đ]
+        /// Tên theo other.txt của server (túi, phiếu) và theo VNG (mảnh); lời dẫn của agent thiết kế (giao-dien/mat-tich.md mục 1.2), công dụng
+        /// ở UseLine. Icon gốc client (atlas Jx2Goods, Tools/Jx2Gen/gen_goods.py): túi dùng secr_001a0.spr như server (ô 6 có sẵn), phiếu
+        /// 礼品包装纸80.spr, mảnh dùng icon Mảnh Mật Tịch 2/1/30669 散落的秘籍碎片a0.spr
         /// </summary>
         public static readonly Dictionary<string, GoodsLook> LOOKS = new Dictionary<string, GoodsLook>
         {
-            [TUI] = new GoodsLook { Name = "Túi mật tịch sư môn cao cấp", Kind = "Túi", Desc = "Mở ra có thể ngẫu nhiên nhận được một mật tịch sư môn cao cấp lưu phái.", Art = "jx2goods:6", Quality = 3 },
-            [PHIEU] = new GoodsLook { Name = "Phiếu Đổi Mật Tịch Siêu Cấp", Kind = "Thần bí", Desc = "Khi danh vọng thế lực đạt Vạn người ngưỡng mộ, sẽ có thể vào Tiệm Danh Vọng đổi 1 quyển Mật Tịch Siêu Cấp; cần tiêu hao 5 quyển Mật Tịch Cao Cấp tương ứng.", Art = "jx2goods:288", Quality = 4 },
-            [MANH90] = new GoodsLook { Name = "Mảnh Mật Tịch Siêu Cấp 90", Kind = "Mảnh mật tịch", Desc = "Đủ 100 mảnh đổi một cuốn Bí Điển ngẫu nhiên ở Nhà Sưu Tầm Mật Tịch, 200 mảnh đổi cuốn đúng hệ phái.", Art = "jx2goods:289", Quality = 4 },
-            // Tên, loại, lời dẫn theo ảnh VNG mt-5.jpg ("Loại: Thần bí"); icon dùng lại icon Mảnh Mật Tịch Siêu Cấp 90, không vẽ mới
-            [MANH99] = new GoodsLook { Name = "Mảnh Mật Tịch 99", Kind = "Thần bí", Desc = "Thu thập đủ 100 mảnh có thể ghép thành 1 Mật Tịch Siêu Cấp 99 tương ứng với lưu phái ở Nhà Sưu Tầm Mật Tịch.", Art = "jx2goods:289", Quality = 4 },
+            [TUI] = new GoodsLook { Name = "Túi mật tịch sư môn cao cấp", Kind = "Túi", Desc = "Hai chữ cao cấp là nói cái túi. Sách bên trong thế nào là chuyện của cái số.", Art = "jx2goods:6", Quality = 3 },
+            [PHIEU] = new GoodsLook { Name = "Phiếu Đổi Mật Tịch Siêu Cấp", Kind = "Thần bí", Desc = "Phiếu này đổi được sách siêu cấp. Phải nộp kèm năm cuốn sách nữa, gọi là đổi cho đỡ xót.", Art = "jx2goods:288", Quality = 4 },
+            [MANH90] = new GoodsLook { Name = "Mảnh Mật Tịch Siêu Cấp 90", Kind = "Mảnh mật tịch", Desc = "Cuốn sách quý bị xé làm trăm mảnh. Người xé nay rất giàu, vì bán từng mảnh.", Art = "jx2goods:289", Quality = 4 },
+            // Tên, loại theo ảnh VNG mt-5.jpg ("Loại: Thần bí"); icon dùng lại icon Mảnh Mật Tịch Siêu Cấp 90, không vẽ mới
+            [MANH99] = new GoodsLook { Name = "Mảnh Mật Tịch 99", Kind = "Thần bí", Desc = "Đủ một trăm mảnh thì ghép thành sách. Đúng chín mươi chín mảnh thì ghép thành bi kịch.", Art = "jx2goods:289", Quality = 4 },
         };
 
         /* ---------- Nhà Sưu Tầm Mật Tịch (VNG) ---------- */
@@ -61,15 +61,16 @@ namespace LacKiem.Data
         public const string ROLE = "nhasuutam";
         /// <summary>
         /// Phụng Tường phủ (jx500), tọa độ VNG 221/195 quy ra ô sim (221 × 8, 195 × 16 ô 32 đơn vị, jx2world.cell_sim) là (158,7; 153,0), ô đi
-        /// được gần nhất (158,5; 153,5). Model tạm của Hành Cước Thương Nhân (lão thương nhân đi khắp nơi) vì VNG không có mẫu trong server [Đ]
+        /// được gần nhất (158,5; 153,5). VNG không có mẫu trong server: dùng model thầy đồ passby_075 của Triệu Diên Niên, Phù Nghi
+        /// (giao-dien/mat-tich.md, prompt agent thiết kế 27/12/2026) [Đ]
         /// </summary>
         public const string NPC_ID = "jx500_nstmt", NPC_MAP = "jx500", NPC_NAME = "Nhà Sưu Tầm Mật Tịch";
         public static readonly List<NpcDef> NPCS = new List<NpcDef>
         {
-            new NpcDef { Id = NPC_ID, Name = NPC_NAME, Role = ROLE, Map = NPC_MAP, X = 158.5, Y = 153.5, Look = new Look { Body = "human", Model = "jx2:passby_076_076_076a:60", Scale = 1 }, Hint = "Đổi mật tịch" },
+            new NpcDef { Id = NPC_ID, Name = NPC_NAME, Role = ROLE, Map = NPC_MAP, X = 158.5, Y = 153.5, Look = new Look { Body = "human", Model = "jx2:passby_075_075_075a:60", Scale = 1 }, Hint = "Đổi mật tịch" },
         };
-        /// <summary>Lời mở đầu (ảnh hội thoại VNG 2019)</summary>
-        public const string SAY = "Khi còn trẻ lão phu từng tung hoành khắp võ lâm để truy tìm những cuốn mật tịch các môn phái. Lão phu có thể đổi cho ngươi một vài cuốn mật tịch quý mà lão phu đã có.";
+        /// <summary>Lời mở đầu (giao-dien/mat-tich.md mục 1.1)</summary>
+        public const string SAY = "Thời trẻ lão phu đi khắp võ lâm gom mật tịch, gom đủ rồi mới nhớ mình không biết võ. Ngươi có lệnh bài, mảnh sách hay sách cũ thì đưa đây, lão đổi cho cuốn luyện được.";
 
         /* ---------- 1. Quái rơi phổ thông cao (npcdroprate*.ini, RandRate / RandRange 1.000.000, một lần gieo mỗi con) ---------- */
         /// <summary>

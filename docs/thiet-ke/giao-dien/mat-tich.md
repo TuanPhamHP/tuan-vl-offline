@@ -105,3 +105,14 @@ Kích thước từng phần đọc trong CSS của `mat-tich.html`; đơn vị 
 1. Hai câu của NPC và chín lời dẫn món, chờ duyệt cùng PR.
 2. Mẫu dựng theo code, chưa đối chiếu với ảnh chụp trong game (`ui-27-12`) vì lúc làm không mở được máy của chủ dự án.
 3. Icon client của bốn món Chân Võ và Kỷ Yếu chưa xem được trên bố cục mới.
+
+## 6. Khi code (27/12/2026, agent code)
+
+Chủ dự án duyệt kế hoạch ngày 27/12/2026, kèm chỉ thị hình mật tịch lấy theo source offline.
+
+- **Hình**: bìa sách là tranh client có sẵn (atlas `mt-icons`, `mt-big` của `Jx2Books`, `ItemArt.BookIcon`, `BookBig`), mọi món là icon client có sẵn (atlas `goods-icons`). Không chép tranh Pack hay hình giữ chỗ của mẫu vào game, không thêm ô atlas. Kỷ Yếu chưa có icon client riêng nên thẻ Kỷ Yếu dùng icon Chân Võ Thủ Ký. Ấn Hồn Thạch dùng icon `cuong_hoa` như mẫu, vì mục 3.1 không nêu icon.
+- **Chữ**: câu mục 1.3 và nhãn của mẫu nằm ở `Data/MatTichTalk.cs`, lời dẫn Kỷ Yếu ở `ChanVoData.KY_DESC`, tên ngắn dưới ấn tầng ở `ChanVoData.Label`. Nhãn chỉ có trong mẫu cũng theo mẫu: "Lần đầu, chắc chắn thành", "Hệ phái nào tùy vận may, cấp 1", "Mỗi mảnh", giá rút gọn của dòng ("5 + 5 lệnh", "5 cuốn + 400 lệnh").
+- **Lý do ở chân bảng Nhà Sưu Tầm**: thiếu món, thiếu tiền và chưa chọn đủ sách dùng câu mục 1.3 (thiếu tiền theo mẫu là "Thiếu {tiền}."), lý do khác giữ câu của `MtTradeWhy`. Bảng Chân Võ: tầng chưa luyện được thì chân cột chi tiết hiện lý do của `CvTrainWhy` bằng chữ đỏ thay câu nhắc gieo.
+- **Tách sách**: lần bấm thứ nhất chỉ hỏi lại; đổi tab, đóng bảng là bỏ lần bấm đó. Mở bảng từ tab Mật tịch ở nơi khác thì ấn Tách mờ và thẻ hiện lý do phải tới Trác Thiên Hành.
+- **Model Nhà Sưu Tầm**: `jx2:passby_075_075_075a:60` (thầy đồ), đã chụp trong game ở Phụng Tường phủ, hợp vai nên giữ, không cần `passby_065`.
+- **Kiểm**: DevShot `mt_*` (tên theo ảnh của mẫu) ở bốn cỡ màn; `mt_act` đổi thật đúng hệ phái, ngẫu nhiên, ghép 100 mảnh, mua 1 và 10 mảnh; `mt_act-tach` bấm Tách, rời tab rồi quay lại thì sách còn, bấm đủ hai lần mới tách.
