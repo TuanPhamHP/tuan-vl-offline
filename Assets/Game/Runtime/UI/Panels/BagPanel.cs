@@ -264,6 +264,18 @@ namespace LacKiem.Runtime.UI
                     if (why != null || !g.JueInsert(jue)) { Fail(why ?? "Chưa khảm được lúc này."); return; }
                     Note = $"Đã khảm {Jx2Books.Jue(jue).Name}. Xem ở tab Mật tịch của bảng Võ công.";
                 }), "#5a3a18", 14));
+            // Phối Phương Trang Sức Hào Hiệp (Game.HhCraft, docs/thiet-ke/the-luc-ba-phe.md mục 5): ghép Hào Hiệp Giới hay Bội ngay ở Túi đồ như server
+            // (dùng phối phương mở giao diện ghép, không cần NPC)
+            if (id == BaPhe.PHOI_PHUONG)
+            {
+                Button Craft(int k) => Btn("Ghép " + HaoHiep.OUT_NAME[k], Act(() =>
+                {
+                    string why = g.HhCraftWhy(k); var made = why == null ? g.HhCraft(k) : null;
+                    if (made == null) { Fail(why ?? "Chưa ghép được lúc này."); return; }
+                    Note = $"Đã ghép {Items.ItemName(made)}.";
+                }), "#5a3a18", 14);
+                return GearUi.GoodsCard(g, id, w, Craft(0), Craft(1));
+            }
             // Tủ áo Thiên Biến Tiếu (docs/thiet-ke/thoi-trang.md mục 6): "Mở" bảng Tủ áo, không mất tủ
             if (id == ThoiTrang.BOX)
                 return GearUi.GoodsCard(g, id, w, Btn("Mở", () => Host.Open(ThoiTrang.PANEL), "#2d3a22", 14));

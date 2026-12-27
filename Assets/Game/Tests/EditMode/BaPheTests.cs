@@ -221,5 +221,33 @@ namespace LacKiem.Tests
             var p = g.Player; p.X = p.Px = gd.X + 0.8; p.Y = p.Py = gd.Y; p.Path.Clear();
             Assert.IsTrue(g.VktOpen(), g.VktOpenWhy()); v.T = VanKiemTrung.SEAL_T[g.Dungeon.Stage]; Step(g); return v;
         }
+
+        [Test]
+        public void GhepHaoHiepVaDuongThanh()
+        {
+            var g = Hero(7, 99); var c = g.C;
+            StringAssert.Contains("Phối Phương", g.HhCraftWhy(0));
+            Give(g, BaPhe.PHOI_PHUONG, 1, true); StringAssert.Contains("Lưu Li Kim", g.HhCraftWhy(0));
+            Give(g, BaPhe.LUU_LI_KIM, 10); Give(g, BaPhe.LINH_THIET, 20); Give(g, VanSuc.HAO_HIEP, 200);
+            c.Money = TrangBiBo.Money(99); StringAssert.Contains("Vàng không đủ", g.HhCraftWhy(1));
+            c.Money = TrangBiBo.Money(100); Assert.IsNull(g.HhCraftWhy(1));
+            var it = g.HhCraft(1); Assert.IsNotNull(it); Assert.AreEqual("102_31127", it.T); Assert.IsTrue(it.Bind); Assert.IsTrue(c.Bag.Contains(it));
+            Assert.AreEqual(0, c.Money, 1e-6);
+            foreach (var id in new[] { BaPhe.PHOI_PHUONG, BaPhe.LUU_LI_KIM, BaPhe.LINH_THIET, VanSuc.HAO_HIEP }) Assert.AreEqual(0, Have(g, id), 1e-9, id);
+            // Dòng hiện: Sinh lực (nhóm 99, cấp dòng 3/5/7/9) và tăng sát thương bạo kích (nhóm 100); dòng ẩn rút đủ ba nhóm 113–115
+            Assert.AreEqual(2, it.Affix.Count); CollectionAssert.Contains(new[] { 3, 5, 7, 9 }, (int)it.Affix[0].L);
+            Assert.AreEqual(Math.Round((30000 + ((it.Affix[0].L ?? 1) - 1) * 5000) / 10.0), it.Affix[0].V, 1e-6, "sinh lực theo cấp dòng");
+            Assert.AreEqual(3, it.Hide.Count);
+            // Đeo từ trùng sinh 8 cấp 90; bảng kinh nghiệm 12 "Không kinh nghiệm": dừng ở cấp 1, chỉ dòng ẩn đầu mở
+            Assert.AreEqual(KimXa.LvlWhy(890), Chars.EquipWhy(c, it)); c.Rebirth = 8; c.Lvl = 90; Assert.IsNull(Chars.EquipWhy(c, it));
+            g.Equip(it); Assert.AreSame(it, c.Equip["ring"] == it ? c.Equip["ring"] : c.Equip["pendant"]);
+            var kp = KimXa.Piece(it.T); Assert.AreEqual(1, KimXa.MaxLv(kp)); Assert.IsTrue(KimXa.Unlocked(it, 0)); Assert.IsFalse(KimXa.Unlocked(it, 1));
+            Assert.AreEqual(0, KimXa.ItemFoodExp(it), "không làm thức ăn được");
+            // Kim Xà giữ nguyên số cấp dưỡng thành
+            foreach (var p in KimXa.PIECES) Assert.AreEqual(KimXa.EXP[p.Exp].LvUp.Length, KimXa.MaxLv(p), p.Id);
+            // Bộ đôi ghép ra cả Giới
+            Give(g, BaPhe.PHOI_PHUONG, 1); Give(g, BaPhe.LUU_LI_KIM, 10); Give(g, BaPhe.LINH_THIET, 20); Give(g, VanSuc.HAO_HIEP, 200); c.Money = TrangBiBo.Money(100);
+            Assert.AreEqual("102_31126", g.HhCraft(0).T);
+        }
     }
 }
