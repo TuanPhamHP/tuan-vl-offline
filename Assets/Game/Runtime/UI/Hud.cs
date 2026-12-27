@@ -523,6 +523,8 @@ namespace LacKiem.Runtime
             if (dun != null && dun.Id == MatThat.ID) { rows.Add((MtTrackTitle(dun), MtTrackText(g, dun), false, null)); dun = null; }
             if (dun != null && dun.Id == SatThu.STD_ID) { rows.Add((SatThu.STD_NAME, StdTrackText(g, dun), false, null)); dun = null; }
             { var kr = StTrackRow(g); if (kr != null) rows.Add((kr.Value.T, kr.Value.D, kr.Value.Ok, kr.Value.Go)); }
+            if (dun != null && dun.Id == ThongThien.ID) { rows.Add((TtdTrackTitle(dun), TtdTrackText(g, dun), dun.Done, null)); dun = null; }
+            if (dun != null && dun.Id == ThaiHu.ID) { rows.Add((ThuTrackTitle(dun), ThuTrackText(g, dun), dun.Thu?.Done == true, null)); dun = null; }
             // Chuỗi Hỏa Phụng (HudHoaPhung.cs): bước đang làm
             { var ht = HpTrackTitle(g); if (ht != null) rows.Add((ht, HpTrackText(g), g.HpMet(), null)); }
             // Chuỗi Thế Lực Ba Phe 313–317 (HudBaPhe.cs): bước đang làm
@@ -981,7 +983,8 @@ namespace LacKiem.Runtime
                 if (n.Role == Gem.ROLE) GemNpcBox(g, Say, Why);
                 // Bát Quái (HudBatQuai.cs): Công Dã tặng Tụ Linh Đỉnh; Thần Du Chân Nhân kích hoạt món Bát Quái đang mặc
                 if (n.Role == BatQuai.ROLE_CD) BqCongDaBox(g, Say, Why);
-                if (n.Role == BatQuai.ROLE_TD) BqThanDuBox(g, Say, Why);
+                // Thần Du Chân Nhân còn đưa vào Thái Hư Huyễn Cảnh, đổi Bát Quái bài, nhận việc trang sức Thái Hư (HudThaiHu.cs)
+                if (n.Role == BatQuai.ROLE_TD) { ThuNpcRows(g, n, Say); BqThanDuBox(g, Say, Why); }
                 if (n.Role == HoaPhung.R_YH) HpYhBox(g, Say, Why);
                 // Hỏa Long Đỉnh: nâng vũ khí Hỏa Phụng cấp 1 đang mặc lên cấp 2 (công thức 39b, cửa hàng 3052)
                 if (n.Role == HoaPhung.R_HLD) { Say(HoaPhung.SAY_HLD); if (CtUpBox(true) == 0) Say("Chưa mặc vũ khí Hỏa Phụng cấp 1 nào nâng được ở đây."); }
@@ -1129,6 +1132,8 @@ namespace LacKiem.Runtime
                     case LuongSon.ROLE: LsNpcBox(g, n, body, Say); break;
                     // Địa Huyền Cung (docs/thiet-ke/dia-huyen-cung.md, HudDiaHuyenCung.cs): Côn Lôn Phái Vân Hi Hòa ở Phượng Tường
                     case DiaHuyenCung.ROLE: DhcNpcBox(g, n, body, Say); break;
+                    // Hồn Đoạn Thông Thiên Đỉnh (docs/thiet-ke/thong-thien-thai-hu.md, HudThongThien.cs): Thánh Nữ Nhậm Doanh Doanh ở Phượng Tường
+                    case ThongThien.ROLE: TtdNpcBox(g, n, Say); break;
                     // Danh vọng ba phe (docs/thiet-ke/danh-vong.md, HudDanhVong.cs): Thiên Khải, Đạp Vân, Lâm Gia Thành ở Đại Lý phủ
                     case DanhVong.ROLE: DvNpcBox(g, n, Say); break;
                     // Nhiệm vụ hằng ngày Võ Lâm Sứ Giả (docs/thiet-ke/su-gia-thuong-hoi.md, HudSuGia.cs) ở bảy thành
@@ -1264,6 +1269,8 @@ namespace LacKiem.Runtime
                         // Tách trang bị Linh Đồ lấy Linh Thiết (equip_recycle.txt nhóm 1 tới 5; HudBaPheHd.cs)
                         LdSmithBox(g);
                         sh.Svc("Sửa hết đồ đang mặc", () => g.RepairAll());
+                        // Mạc Tam (Tương Dương): nâng trang sức Thái Hư (HudThaiHu.cs)
+                        if (n.Name == ThaiHu.MO_TAM_NAME && n.Map == ThaiHu.MO_TAM_TOWN) ThuMoRows(g, Say);
                         break;
                     case "xaphu":
                         Say("Muốn đi đâu cứ nói. Ngựa nhớ đường, lão chỉ ngồi cho oai.");

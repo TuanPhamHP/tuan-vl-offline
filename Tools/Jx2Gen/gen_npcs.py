@@ -611,6 +611,39 @@ if os.path.exists(DHC_GEN):
         fh.write('# kiểu hiển thị server\tLook.Model\ttỉ lệ dáng\tkiểu hiển thị dùng\tđoán gần nghĩa\n')
         for r in dh_rows: fh.write('\t'.join(r) + '\n')
 
+# Hồn Đoạn Thông Thiên Đỉnh (gen_ttd.py): model các mẫu NPC của phó bản (cột Res của Assets/Game/Core/Data/ThongThienGen.cs), gói của map 6019;
+# ghi Tools/Jx2Gen/ttd_models.tsv như dhc_models.tsv. Thứ tự chạy: gen_ttd.py, gen_npcs.py, gen_ttd.py, rồi jx2world.py link (Nhậm Doanh Doanh ở
+# Phượng Tường lấy model ở đây)
+TTD_GEN = os.path.join(ROOT, 'Assets/Game/Core/Data/ThongThienGen.cs')
+TTD_TSV = os.path.join(ROOT, 'Tools/Jx2Gen/ttd_models.tsv')
+if os.path.exists(TTD_GEN):
+    tt_rows = []
+    for res in sorted(set(re.findall(r'Res = "([^"]+)"', open(TTD_GEN, encoding='utf8').read()))):
+        dn, guess = disp_of(res, npc=True)
+        m, hk = look_model(dn) if dn else (None, 1.0)
+        if m:
+            k = m.split(':')[1]; MODELS[k]['first'] = min(MODELS[k]['first'], 6019); MODELS[k]['kind'] = MODELS[k]['kind'] or 'npc'
+        tt_rows.append((res, m or '', num(hk), dn or '', '1' if guess else '0'))
+    with open(TTD_TSV, 'w', encoding='utf8') as fh:
+        fh.write('# kiểu hiển thị server\tLook.Model\ttỉ lệ dáng\tkiểu hiển thị dùng\tđoán gần nghĩa\n')
+        for r in tt_rows: fh.write('\t'.join(r) + '\n')
+
+# Thái Hư Huyễn Cảnh (gen_thaihu.py): model chín mẫu quái (cột Res của Assets/Game/Core/Data/ThaiHuGen.cs), gói của map 1010; ghi
+# Tools/Jx2Gen/thaihu_models.tsv như dhc_models.tsv. Thứ tự chạy: gen_thaihu.py, gen_npcs.py, gen_thaihu.py
+THU_GEN = os.path.join(ROOT, 'Assets/Game/Core/Data/ThaiHuGen.cs')
+THU_TSV = os.path.join(ROOT, 'Tools/Jx2Gen/thaihu_models.tsv')
+if os.path.exists(THU_GEN):
+    th_rows = []
+    for res in sorted(set(re.findall(r'Res = "([^"]+)"', open(THU_GEN, encoding='utf8').read()))):
+        dn, guess = disp_of(res, npc=True)
+        m, hk = look_model(dn) if dn else (None, 1.0)
+        if m:
+            k = m.split(':')[1]; MODELS[k]['first'] = min(MODELS[k]['first'], 1010); MODELS[k]['kind'] = MODELS[k]['kind'] or 'npc'
+        th_rows.append((res, m or '', num(hk), dn or '', '1' if guess else '0'))
+    with open(THU_TSV, 'w', encoding='utf8') as fh:
+        fh.write('# kiểu hiển thị server\tLook.Model\ttỉ lệ dáng\tkiểu hiển thị dùng\tđoán gần nghĩa\n')
+        for r in th_rows: fh.write('\t'.join(r) + '\n')
+
 # Chuỗi Hỏa Phụng (gen_hoaphung.py): model các mẫu NPC của chuỗi (HoaPhungGen.RES: Đông Trấn mộ Tướng quân, Đệ Tử Côn Lôn, Hỏa Long Đỉnh, Yêu Hồ,
 # thạch trụ); ghi Tools/Jx2Gen/hp_models.tsv như dhc_models.tsv. Thứ tự chạy: gen_hoaphung.py, gen_npcs.py, gen_hoaphung.py, rồi jx2world.py link
 HP_GEN = os.path.join(ROOT, 'Assets/Game/Core/Data/HoaPhungGen.cs')

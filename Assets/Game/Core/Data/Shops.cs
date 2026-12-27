@@ -132,6 +132,8 @@ namespace LacKiem.Data
             VanSuc.LUU_KIM, VanSuc.THIEN_VAN,
             // Thiên Kiêu Lệnh: lật lá trả phí sau mỗi ải (docs/thiet-ke/thuong-hai-chau.md mục 8)
             ThuongHai.TKL,
+            // Thông Thiên Lệnh: gian lận mở ải, lật bài thu phí, quay lại trận ở Hồn Đoạn Thông Thiên Đỉnh (docs/thiet-ke/thong-thien-thai-hu.md)
+            ThongThien.TTL,
             // Hoàng Kim Đại Hồng Bao (trống): Ngự Các JX2 trang Thái Hoa, nạp 999 vàng thành bản đầy (docs/thiet-ke/trang-bi-su-mon-chien-truong.md vòng 5)
             TrangBiBo.HB_TRONG,
             // Nguyên liệu nâng đồ chiến trường bán ở Ngự Các JX2 (docs/thiet-ke/trang-bi-su-mon-chien-truong.md vòng 5 phần 3)
@@ -211,6 +213,8 @@ namespace LacKiem.Data
             [VanSuc.LUU_KIM] = VanSuc.LUU_KIM_XU, [VanSuc.THIEN_VAN] = VanSuc.THIEN_VAN_XU,
             // Thiên Kiêu Lệnh: Ngự Các VN bán Bao Nhỏ 10 lệnh 200 xu, Bao Lớn 50 lệnh 1000 xu (item_billing/packed_ib_item.lua), game bán lẻ từng lệnh
             [ThuongHai.TKL] = ThuongHai.TKL_XU,
+            // Thông Thiên Lệnh: server không ghi giá, cùng giá Thiên Kiêu Lệnh [Đ]
+            [ThongThien.TTL] = ThongThien.TTL_XU,
             // Ngoại trang: gói VIP 600 xu, Khiêm Vũ 200 xu (ib.txt mục Kỳ Trân Các), rương hôn lễ 100 xu (mục Tình Duyên)
             [ThoiTrang.VIP_AH] = ThoiTrang.VIP_XU, [ThoiTrang.VIP_TKH] = ThoiTrang.VIP_XU, [ThoiTrang.VIP_TND] = ThoiTrang.VIP_XU,
             [ThoiTrang.KHIEM_VU] = ThoiTrang.KHIEM_VU_XU, [ThoiTrang.HL_Y] = ThoiTrang.HL_XU, [ThoiTrang.HL_TS] = ThoiTrang.HL_XU, [ThoiTrang.HL_CH] = ThoiTrang.HL_XU,
@@ -243,7 +247,7 @@ namespace LacKiem.Data
         /// bán ở Ngự Các thì vào Thông Thiên cùng các loại thiệp, lệnh thư; món lạ vào Lạc Viên
         /// </summary>
         public static string NguCacTab(string id) => System.Array.IndexOf(NGU_CAC_QUEST, id) >= 0 ? "Nhiệm vụ" : LatVat.QcOf(id) > 0 ? "Quân Cơ" : id == ThoiTrang.HL_Y || id == ThoiTrang.HL_TS || id == ThoiTrang.HL_CH ? "Tình Duyên" : ThoiTrang.Xu(id) > 0 ? "Kỳ Trân Các" : id == KimXa.BAG || id == VanSuc.LUU_KIM || id == VanSuc.THIEN_VAN || MonPhoBan.IsGoods(id) || BatQuai.IsGoods(id) || BatQuai.IsPhoi(id) ? "Kỳ Trân Các" : id.StartsWith("hat_") ? "Lạc Viên" : id == Economy.PILL || id == Economy.PILL_DAI || id == GiangHo.PK_PILL ? "Bảo Đường"
-            : id.Contains("luan_hoi") || IsMatTich(id) ? "Cửu Huyền" : id == "mo_rong_ruong" || id == BAG_EXT_ITEM || id == TangKiem.TICKET ? "Thông Thiên" : Mounts.Get(id) != null ? "Bách Thú" : "Lạc Viên";
+            : id.Contains("luan_hoi") || IsMatTich(id) ? "Cửu Huyền" : id == "mo_rong_ruong" || id == BAG_EXT_ITEM || id == TangKiem.TICKET || id == ThongThien.TTL ? "Thông Thiên" : Mounts.Get(id) != null ? "Bách Thú" : "Lạc Viên";
 
         /// <summary>Giá một món ở Ngự Các tính bằng linh thạch thường (giá xu JX2 × 2, không có thì theo bảng PRICE); 0 nếu không bán</summary>
         public static double LsTOf(string id) => NGU_CAC_XU.TryGet(id, out var xu) ? xu * 2 : PRICE[id]?.LsT ?? 0;
@@ -359,6 +363,8 @@ namespace LacKiem.Data
             || id == BatQuai.BAO7 || id == BatQuai.DINH || id == BatQuai.BAO_DIEN || id == BatQuai.TUI_BAO_THACH || id == BatQuai.VAN_BAO_DO
             // Sát thủ: Tàng Bảo Đồ, Pháo hoa đưa tin, Mảnh mật tịch thất lạc (Data/SatThu.cs)
             || SatThu.Usable(id)
+            // Thiết chùy của Mạc Tam (trang sức Thái Hư, Data/ThaiHu.cs)
+            || id == ThaiHu.CHUY
             // Khắc bản Văn Sức mở ra món; Lưu Kim, Thiên Văn Thạch dùng ở Lưu Thi Anh nên không có nút Dùng
             || VanSuc.PlateOf(id) != null
             // Bảo rương Kiếm Đãng của hình thức Sao chép mở ra một lá (Game.YenVan.Copy.cs)
@@ -416,7 +422,7 @@ namespace LacKiem.Data
         /// </summary>
         public static string UseLine(string id, bool inShop)
         {
-            string pouch = Pouches.UseLine(id) ?? Plants.UseLine(id) ?? TheLuc.UseLine(id) ?? VanSuc.UseLine(id) ?? YenVan.ChestLine(id) ?? ThoiTrang.UseLine(id) ?? DanhVong.UseLine(id) ?? KimXa.UseLine(id) ?? SuKienThang.UseLine(id) ?? Gem.UseLine(id) ?? KinhMach.UseLine(id) ?? MatTichNguon.UseLine(id) ?? DungLuyen.UseLine(id) ?? ChanVoData.UseLine(id) ?? LanHoa.UseLine(id) ?? HoangKim.UseLine(id) ?? SatKhi.UseLine(id) ?? LatVat.UseLine(id) ?? PhongHoa.UseLine(id) ?? BaPhe.UseLine(id) ?? BatQuai.UseLine(id) ?? BaPheHd.UseLine(id) ?? NgoiSao.UseLine(id); if (pouch != null) return pouch;
+            string pouch = Pouches.UseLine(id) ?? Plants.UseLine(id) ?? TheLuc.UseLine(id) ?? VanSuc.UseLine(id) ?? YenVan.ChestLine(id) ?? ThoiTrang.UseLine(id) ?? DanhVong.UseLine(id) ?? KimXa.UseLine(id) ?? SuKienThang.UseLine(id) ?? Gem.UseLine(id) ?? KinhMach.UseLine(id) ?? MatTichNguon.UseLine(id) ?? DungLuyen.UseLine(id) ?? ChanVoData.UseLine(id) ?? LanHoa.UseLine(id) ?? HoangKim.UseLine(id) ?? SatKhi.UseLine(id) ?? LatVat.UseLine(id) ?? PhongHoa.UseLine(id) ?? BaPhe.UseLine(id) ?? BatQuai.UseLine(id) ?? BaPheHd.UseLine(id) ?? NgoiSao.UseLine(id) ?? ThaiHu.UseLine(id); if (pouch != null) return pouch;
             string hours = Js.Num(Economy.OFFLINE_PILL_SECONDS / 3600);
             if (id == Economy.PILL) return "Dùng: cộng " + hours + " giờ treo máy lúc rời game.";
             if (id == Economy.PILL_DAI) return "Dùng: cộng " + hours + " giờ treo máy lúc rời game, kinh nghiệm trong thời gian đó nhân " + Js.Num(Economy.OFFLINE_DAI_XP).Replace('.', ',') + ".";

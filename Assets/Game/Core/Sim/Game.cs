@@ -390,6 +390,8 @@ namespace LacKiem.Sim
             TickLinhDieu(dt); TickVolley(dt);
             TickAllies(dt); TickPcs(dt);
             TickDungeon(dt); TickSatThu(dt); TickBattle(dt); TickHp(dt);
+            // Thợ rèn Lưu ở Linh Bảo Sơn sau khi dùng Thiết chùy của Mạc Tam (Game.ThaiHu.cs)
+            TickThuLuu();
             { var pets = Pets; for (int i = 0; i < pets.Count; i++) TickPet(pets[i], dt); }
             TickProj(dt); TickZones(dt); TickDrops(dt); TickQuest(dt);
             if (Mobs.Exists(m => m.State == "dead" && m.StateT > 1.1)) Mobs = Mobs.FindAll(m => !(m.State == "dead" && m.StateT > 1.1));

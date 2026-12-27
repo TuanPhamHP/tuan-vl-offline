@@ -19,9 +19,11 @@ namespace LacKiem.Runtime.UI
     public sealed partial class QuestsPanel
     {
         public const int H_VKT = 3, H_DHC = 4, H_TNT = 5, H_LS = 6, H_YV = 7;
+        /// <summary>Hồn Đoạn Thông Thiên Đỉnh, Thái Hư Huyễn Cảnh (docs/thiet-ke/thong-thien-thai-hu.md), sau tab Thế Lực (H_TL = 14)</summary>
+        public const int H_TTD = 15, H_THU = 16;
 
         /// <summary>Id phó bản của tab con i (null với Boss, Tàng Kiếm, Chiến trường)</summary>
-        static string PbId(int i) => i == H_VKT ? VanKiemTrung.ID : i == H_DHC ? DiaHuyenCung.ID : i == H_TNT ? ThaiNhatThap.ID : i == H_LS ? LuongSon.ID : i == H_YV ? YenVan.ID : null;
+        static string PbId(int i) => i == H_VKT ? VanKiemTrung.ID : i == H_DHC ? DiaHuyenCung.ID : i == H_TNT ? ThaiNhatThap.ID : i == H_LS ? LuongSon.ID : i == H_YV ? YenVan.ID : i == H_TTD ? ThongThien.ID : i == H_THU ? ThaiHu.ID : null;
         static bool IsPb(int i) => PbId(i) != null;
 
         /// <summary>Lời dẫn (agent thiết kế viết lại, mục 8b của tài liệu)</summary>
@@ -33,14 +35,16 @@ namespace LacKiem.Runtime.UI
                 case DiaHuyenCung.ID: return "Thiên Âm Giáo chiếm Địa Huyền Cung, bắt nhân sĩ võ lâm về quét nhà. Phái Côn Lôn nhờ người tới đòi, qua ba điện là gặp Cung Chủ. Cứu ai thì người ấy quay ra đánh giúp, còn bỏ mặc thì họ hóa Cương Thi và nhớ rất rõ ai đã đi ngang qua.";
                 case ThaiNhatThap.ID: return "Dương Lệnh Công yên nghỉ trong Thái Nhất Tháp cùng thanh Hoang Hỏa Lưu Kim, con cháu nhờ người vào rước cả hai về. Ba ải rừng, ba tầng tháp, tầng nào cũng có kẻ đang ngủ ngon. Bản Anh Hùng do Mộc Quế Anh dẫn đường, đòn đau hơn, quà cũng khác.";
                 case LuongSon.ID: return "Hảo hán Lương Sơn rảnh là mở hội, khách tới được tiếp bằng nắm đấm. Đới Tông ghi danh, đội hai người đã nhận. Đường lên Tụ Nghĩa Đường có hôm rẽ vào ải lạ, phải oẳn tù tì với cả sơn trại, thua thì đừng cãi.";
+                case ThongThien.ID: return "Thông Thiên Lão Tổ luyện Phụ Thể Đại Pháp trên đỉnh Thông Thiên, Nhậm Doanh Doanh gom đồng đạo lên tìm cha. Bảy ải nối nhau, qua ải nào mở rương ải đó, chưa mở thì nàng không đi tiếp. Gục thì xuống ngồi với Ngô Nhân Đạo, muốn lên lại phải nộp Thông Thiên Lệnh.";
+                case ThaiHu.ID: return "Thần Du Chân Nhân đưa người vào Thái Hư Huyễn Cảnh, nơi Cửu Thiên Huyền Nữ thả linh thú ăn quả mật. Đội càng nhiều lưu phái thì ảo giác càng nhiều, ảo giác cuối rơi Vòng Thái Hư Bát Quái. Đủ tám quẻ thì đổi trang sức Thái Hư, rồi nhờ Mạc Tam rèn cho ra hồn.";
                 case YenVan.ID: return "Thiên Âm Giáo bày trận trên Trụy Long Sơn, Hoa Thánh Lạc Phi đi gom người từng đội một. Năm ải, năm trùm, qua ải nào lật bài ải đó, lật ra gì là do tay. Đội càng nhiều lưu phái thì kinh nghiệm càng dày, cãi nhau cũng dày theo.";
             }
             return "";
         }
         /// <summary>Tranh đầu (Resources/Ui/TheGioi/pb_&lt;id&gt;) neo dọc theo phần trăm, mục 7 của tài liệu</summary>
-        static string PbArt(string id) => "pb_" + id;
-        static float PbAnchor(string id) => id == VanKiemTrung.ID ? 16 : id == DiaHuyenCung.ID ? 32 : id == ThaiNhatThap.ID ? 8 : id == LuongSon.ID ? 22 : 13;
-        static string PbName(string id) => id == VanKiemTrung.ID ? VanKiemTrung.NAME : id == DiaHuyenCung.ID ? DiaHuyenCung.NAME : id == ThaiNhatThap.ID ? ThaiNhatThap.NAME : id == LuongSon.ID ? "Lương Sơn Quần Hùng Hội" : YenVan.NAME;
+        static string PbArt(string id) => id == ThongThien.ID ? "pb_" + VanKiemTrung.ID : id == ThaiHu.ID ? "pb_" + ThaiNhatThap.ID : "pb_" + id;
+        static float PbAnchor(string id) => id == ThongThien.ID ? 16 : id == ThaiHu.ID ? 8 : id == VanKiemTrung.ID ? 16 : id == DiaHuyenCung.ID ? 32 : id == ThaiNhatThap.ID ? 8 : id == LuongSon.ID ? 22 : 13;
+        static string PbName(string id) => id == ThongThien.ID ? ThongThien.NAME : id == ThaiHu.ID ? ThaiHu.NAME : id == VanKiemTrung.ID ? VanKiemTrung.NAME : id == DiaHuyenCung.ID ? DiaHuyenCung.NAME : id == ThaiNhatThap.ID ? ThaiNhatThap.NAME : id == LuongSon.ID ? "Lương Sơn Quần Hùng Hội" : YenVan.NAME;
 
         /// <summary>Bản đang xem của Thái Nhất Tháp, Kiếm Đãng (nút bản chỉ đổi điều kiện và quà đang xem; chọn bản thật ở NPC)</summary>
         public static int TntMode = ThaiNhatThap.NORMAL, YvMode = YenVan.NORMAL;
@@ -48,12 +52,12 @@ namespace LacKiem.Runtime.UI
 
         /* =================== Số của phó bản =================== */
 
-        static double PbLvl(string id) => id == VanKiemTrung.ID ? VanKiemTrungCards.ENTER_LVL : id == DiaHuyenCung.ID ? DiaHuyenCung.LVL_MIN : id == ThaiNhatThap.ID ? ThaiNhatThap.ENTER_LVL
+        static double PbLvl(string id) => id == ThongThien.ID ? ThongThien.ENTER_LVL : id == ThaiHu.ID ? ThaiHu.LVL : id == VanKiemTrung.ID ? VanKiemTrungCards.ENTER_LVL : id == DiaHuyenCung.ID ? DiaHuyenCung.LVL_MIN : id == ThaiNhatThap.ID ? ThaiNhatThap.ENTER_LVL
             : id == LuongSon.ID ? LuongSon.ENTER_LVL : YenVan.LvlOf(YvMode);
         static double PbLvlMax(string id) => id == DiaHuyenCung.ID ? DiaHuyenCung.LVL_MAX : double.PositiveInfinity;
         /// <summary>Lượt mỗi ngày (0 là không giới hạn) và số lượt đã vào hôm nay</summary>
-        static double PbDayMax(string id) => id == ThaiNhatThap.ID ? ThaiNhatThap.DAY_MAX : id == LuongSon.ID ? LuongSon.DAY_MAX : id == YenVan.ID ? YenVan.DAY_MAX : 0;
-        static double PbToday(Game g, string id) => id == ThaiNhatThap.ID ? g.TntToday : id == LuongSon.ID ? g.LsToday : id == YenVan.ID ? g.YenVanToday : 0;
+        static double PbDayMax(string id) => id == ThaiHu.ID ? ThaiHu.DAY_MAX : id == ThaiNhatThap.ID ? ThaiNhatThap.DAY_MAX : id == LuongSon.ID ? LuongSon.DAY_MAX : id == YenVan.ID ? YenVan.DAY_MAX : 0;
+        static double PbToday(Game g, string id) => id == ThaiHu.ID ? g.ThuToday : id == ThaiNhatThap.ID ? g.TntToday : id == LuongSon.ID ? g.LsToday : id == YenVan.ID ? g.YenVanToday : 0;
         /// <summary>Vé: tinh lực của người chơi, Thiên Kiêu Lệnh của đội trưởng (0 là không có cách đó)</summary>
         static double PbEnergy(string id) => id == VanKiemTrung.ID ? VanKiemTrungCards.ENTER_ENERGY : id == DiaHuyenCung.ID ? DiaHuyenCung.ENERGY : id == ThaiNhatThap.ID ? ThaiNhatThap.ENERGY : id == LuongSon.ID ? LuongSon.ENERGY : 0;
         static double PbTkl(string id) => id == VanKiemTrung.ID ? VanKiemTrungCards.ENTER_TKL : id == DiaHuyenCung.ID ? DiaHuyenCung.TKL : id == ThaiNhatThap.ID ? ThaiNhatThap.TKL : id == LuongSon.ID ? LuongSon.TKL : 0;
@@ -66,6 +70,8 @@ namespace LacKiem.Runtime.UI
                 case VanKiemTrung.ID: return World.Npc(VanKiemTrung.NPC_ID);
                 case DiaHuyenCung.ID: return World.Npc(DiaHuyenCung.NPC_ID);
                 case YenVan.ID: return World.Npc(YenVan.NPC_ID);
+                case ThongThien.ID: return World.Npc(ThongThien.NPC_ID);
+                case ThaiHu.ID: return World.Npc(ThaiHu.NPC_IN);
                 case ThaiNhatThap.ID:
                     {
                         string town = World.TownWith(g.Map.Def.Id, ThaiNhatThap.ROLE); if (town == null) return null;
@@ -82,6 +88,8 @@ namespace LacKiem.Runtime.UI
             if (id == VanKiemTrung.ID) { for (int i = 0; i < VanKiemTrungCards.TASKS.Length; i++) if (g.VktTaskHeld(i) && g.VktTaskN(i) >= VanKiemTrungCards.TASKS[i].Times) return true; return false; }
             if (id == LuongSon.ID) { for (int i = 0; i < LuongSon.TASK_NAME.Length; i++) if (g.LsTaskMet(i)) return true; return false; }
             if (id == DiaHuyenCung.ID) { for (int i = 0; i < DiaHuyenCung.TASK_NAME.Length; i++) if (g.DhcTaskMet(i)) return true; return false; }
+            if (id == ThongThien.ID) return g.TtdTaskMet();
+            if (id == ThaiHu.ID) return g.ThuMaxReady;
             return false;
         }
 
@@ -169,7 +177,11 @@ namespace LacKiem.Runtime.UI
             r.Add(new InfoRow { Label = "Điều kiện", Value = PbCond(id), Small = "Thiếu người thì tới nơi bấm gọi đội, đồng đạo tự xếp cho đủ lưu phái." });
             // Vé vào
             double en = PbEnergy(id), tkl = PbTkl(id);
-            if (id == YenVan.ID)
+            if (id == ThongThien.ID)
+                r.Add(new InfoRow { Label = "Vé vào", Value = "Không tốn vé, không giới hạn lượt", Small = $"Gian lận mở ải {Fmt.Num(ThongThien.GOD_TTL)} Thông Thiên Lệnh, lá trả phí {Fmt.Num(ThongThien.PAID_TTL)} lệnh, quay lại trận {Fmt.Num(ThongThien.BACK_TTL)} lệnh. Đang có {Fmt.Num(g.TtlHave())} lệnh." });
+            else if (id == ThaiHu.ID)
+                r.Add(new InfoRow { Label = "Vé vào", Value = $"Lượt đầu {Fmt.Num(ThaiHu.FIRST_VANG)} vàng, lượt sau {Fmt.Num(ThaiHu.NEXT_LST)} linh thạch", Small = $"Đang có {Fmt.Money(g.C.Money)} và {Fmt.Num(Math.Floor(g.C.LsT))} linh thạch." });
+            else if (id == YenVan.ID)
                 r.Add(new InfoRow { Label = "Vé vào", Value = "Không tốn vé, chỉ tính lượt", Small = $"{YenVan.ModeName(YenVan.NORMAL, true)} mở bằng {Fmt.Num(YenVan.COPY_COST)} Thiên Kiêu Lệnh ngay ở ải đầu." });
             else
             {
@@ -211,6 +223,14 @@ namespace LacKiem.Runtime.UI
                     for (int k = 1; k < LuongSon.HIDE_RPS; k++) Add(LuongSon.STAGE_NAME[k]);
                     small = $"Có lúc rẽ vào ải ẩn {LuongSon.STAGE_NAME[LuongSon.HIDE_RPS]} hay {LuongSon.STAGE_NAME[LuongSon.HIDE_KNIGHT]}. Mỗi ải đánh tối đa {Fmt.Num(LuongSon.FIGHT_MAX / 60)} phút.";
                     break;
+                case ThongThien.ID:
+                    for (int k = 1; k <= ThongThien.LAST; k++) Add(ThongThien.STAGE_NAME[k]);
+                    small = $"Mỗi ải chuẩn bị {Fmt.Num(ThongThien.PREP / 60)} phút, đánh {Fmt.Num(ThongThien.FIGHT / 60)} phút, thua thì đánh lại; bộ đếm chắc ra đủ {Fmt.Num(ThongThien.SPECIAL_MAX)} thì ải 7 thành cửa ải che giấu. Cả phó bản tối đa {Fmt.Num(ThongThien.MISSION / 60)} phút.";
+                    break;
+                case ThaiHu.ID:
+                    foreach (var z in ThaiHu.ZONE) Add(z);
+                    small = $"Vào một trong bốn cảnh; mỗi ảo giác {Fmt.Num(ThaiHu.PER_RING)} quái, số ảo giác bằng số lưu phái của đội (tối đa {ThaiHu.RINGS_MAX}); Đa Mật quả hết sau khoảng {Fmt.Num(ThaiHu.MAX_STEPS * ThaiHu.STEP / 60)} phút.";
+                    break;
                 case YenVan.ID:
                     for (int k = 1; k <= YenVan.LAST; k++) Add(YenVan.STAGE_NAME[k]);
                     small = $"Mỗi ải chuẩn bị {Fmt.Num(YenVan.PREP / 60)} phút, đánh {Fmt.Num(YenVan.FIGHT / 60)} phút, thua thì đánh lại; cả phó bản tối đa {Fmt.Num(YenVan.MISSION / 60)} phút.";
@@ -231,6 +251,8 @@ namespace LacKiem.Runtime.UI
                         ? $"Đội {Fmt.Num(ThaiNhatThap.HERO_MIN)} tới {Fmt.Num(ThaiNhatThap.PARTY_MAX)} người thuộc {Fmt.Num(ThaiNhatThap.HERO_ROUTES)} lưu phái, ai cũng từ cấp {Fmt.Num(ThaiNhatThap.ENTER_LVL)}"
                         : $"Đội 1 tới {Fmt.Num(ThaiNhatThap.PARTY_MAX)} người, ai cũng từ cấp {Fmt.Num(ThaiNhatThap.ENTER_LVL)} và đã vào lưu phái";
                 case LuongSon.ID: return $"Đội từ {Fmt.Num(LuongSon.PARTY_MIN)} người, ai cũng từ cấp {Fmt.Num(LuongSon.ENTER_LVL)} và đã vào lưu phái";
+                case ThongThien.ID: return $"Đội từ {Fmt.Num(ThongThien.PARTY_MIN)} người thuộc {Fmt.Num(ThongThien.ROUTES)} lưu phái, ai cũng từ cấp {Fmt.Num(ThongThien.ENTER_LVL)} và đã vào lưu phái";
+                case ThaiHu.ID: return $"Ai trong đội cũng từ cấp {Fmt.Num(ThaiHu.LVL)}, vào từ Thần Du Chân Nhân ở Tuyền Châu";
                 case YenVan.ID: return $"Đội {Fmt.Num(YenVan.PARTY_MIN)} tới {Fmt.Num(YenVan.PARTY_MAX)} người thuộc {Fmt.Num(YenVan.ROUTE_MIN)} lưu phái, ai cũng từ cấp {Fmt.Num(YenVan.LvlOf(YvMode))}";
             }
             return "";
@@ -246,6 +268,12 @@ namespace LacKiem.Runtime.UI
                 for (int i = 0; i < VanKiemTrungCards.TASKS.Length; i++) { bool done = g.VktTaskDone(i); if (VanKiemTrungCards.TaskWeekly(i)) { wn++; if (done) wd++; } else { dn++; if (done) dd++; } }
                 return $"Việc ở {who}: hôm nay đã trả {Fmt.Num(dd)}/{Fmt.Num(dn)} việc ngày, tuần này {Fmt.Num(wd)}/{Fmt.Num(wn)} việc tuần.";
             }
+            if (id == ThongThien.ID)
+            {
+                int done = 0; for (int i = 0; i < ThongThien.TASKS.Length; i++) if (g.TtdTaskDone(i)) done++;
+                return $"Việc ở {who}: đã trả {Fmt.Num(done)}/{Fmt.Num(ThongThien.TASKS.Length)} việc ngày, tuần.";
+            }
+            if (id == ThaiHu.ID) return g.ThuToday >= ThaiHu.DAY_MAX ? $"Đủ {ThaiHu.DAY_MAX} lượt: nhận thưởng hoàn thành ở {who}." : null;
             if (id == LuongSon.ID || id == DiaHuyenCung.ID)
             {
                 bool ls = id == LuongSon.ID; int k = ls ? LuongSon.TASK_NAME.Length : DiaHuyenCung.TASK_NAME.Length, done = 0;

@@ -231,6 +231,7 @@ Nguồn: Figma AI (GPT Flare) ngày 25/12/2026, hai ảnh `goc/tranh-dau.png` v�
 | Nhóm quà (tiêu đề · ghi chú) | Trí Đoạt Kinh Thư · không hỏi nhầm · Quân Đoàn · phe thắng nhận · Túi Quân Đoàn · mỗi ngày một túi · Cống hiến tuần · mức {5.000} |
 
 DevShot: `-lk-panel thegioi_tl` (đã vào Đại Lý, cống hiến đủ mức thấp nhất chưa lĩnh), `thegioi_tl0` (chưa vào thế lực), `thegioi_tlqd` (Quân Đoàn đang ra); bấm thử bằng `thegioi_go_tl`, `thegioi_go_tlqd`. Từ tab con thứ mười hai (nay có mười lăm) cột tab con ở máy tính và màn ngang cao quá khung, nên `SubBar` thu cao nút và khoảng cách cùng tỉ lệ cho vừa; agent thiết kế xem lại cách xếp khi số tab con còn tăng.
+- **Thông Thiên Đỉnh, Thái Hư ở tab Hoạt động** (27/12/2026, agent code dựng theo quy tắc 8; `docs/thiet-ke/thong-thien-thai-hu.md`): tab con thứ mười sáu và mười bảy (`QuestsPanel.H_TTD`, `H_THU`), cùng khung phó bản. Chờ agent thiết kế: tranh đầu riêng (đang mượn `pb_vkt` cho Thông Thiên Đỉnh, `pb_tnt` cho Thái Hư), hai lời dẫn tạm (`QuestsPanel.PbIntro`), tên hiện của hai tab con; icon Thông Thiên Lệnh, Tinh luyện Băng Thạch, ba Cường hóa tinh kim, Kỳ kim, Thiết chùy dùng tranh lớn của client (ô 500 tới 506).
 
 ### 8b. Năm phó bản ở tab Hoạt động (agent code dựng, agent thiết kế bổ sung 26/12/2026)
 

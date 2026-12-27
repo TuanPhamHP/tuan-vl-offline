@@ -8,7 +8,7 @@ enemy_066_066_066b	\image\enemy\066\066.mesh	\image\enemy\066\066a.Ani	\image\en
 enemy_076_076_076e	\image\enemy\076\076.mesh	\image\enemy\076\076c.Ani	\image\enemy\076\076e.Mtl	\image\enemy\076\Texture\mon_tex076e.tga	100	pet	大小姐50,人剑叶梦,大小姐30
 enemy_087_087_087b	\image\enemy\087\087.mesh	\image\enemy\087\087b.Ani	\image\enemy\087\087b.Mtl	\image\enemy\087\Texture\mon_tex087b.tga	100	mob	高逑,大庄主50,小旋风柴进
 enemy_091_091_091a	\image\enemy\091\091.mesh	\image\enemy\091\091a.Ani	\image\enemy\091\091a.Mtl	\image\enemy\091\Texture\mon_tex091.tga	100	pet	老女仆50
-enemy_113_113_113a	\image\enemy\113\113.mesh	\image\enemy\113\113a.Ani	\image\enemy\113\113a.Mtl	\image\enemy\113\Texture\map02.tga	100	mob	木箱子,战场宝箱,能打开的箱子
+enemy_113_113_113a	\image\enemy\113\113.mesh	\image\enemy\113\113a.Ani	\image\enemy\113\113a.Mtl	\image\enemy\113\Texture\map02.tga	100	mob	木箱子,战场宝箱,能打开的箱子,资源宝箱
 enemy_114_114_114a	\image\enemy\114\114.mesh	\image\enemy\114\114a.Ani	\image\enemy\114\114a.Mtl	\image\enemy\114\Texture\map01.Tga	100	pet	高手的包裹
 enemy_140_140_140b	\image\enemy\140\140.mesh	\image\enemy\140\140a.Ani	\image\enemy\140\140b.Mtl	\image\enemy\140\Texture\mon_tex140b.tga	100	pet	藏剑阁总管50
 enemy_141_141_141a	\image\enemy\141\141.mesh	\image\enemy\141\141a.Ani	\image\enemy\141\141a.Mtl	\image\enemy\141\Texture\mon_tex141a.Tga	100	pet	山庄内院总管50,天剑叶风,山庄内院总管30
@@ -64,7 +64,7 @@ passby_589_589_589_589	\image\passby\589\589.mesh	\image\passby\589\589.Ani	\ima
 enemy_033_033b_033c	\image\enemy\033\033b.mesh	\image\enemy\033\033c.Ani	\image\enemy\033\033c.Mtl	\image\enemy\033\Texture\mon_tex033c.tga	104	mob	倭寇3
 enemy_033_033b_033d	\image\enemy\033\033b.mesh	\image\enemy\033\033d.Ani	\image\enemy\033\033d.Mtl	\image\enemy\033\Texture\mon_tex033d.tga	104	mob	倭寇4
 enemy_017_017_017c	\image\enemy\017\017.mesh	\image\enemy\017\017c.Ani	\image\enemy\017\017c.Mtl	\image\enemy\017\Texture\mon_tex017c.tga	105	mob	无赖
-enemy_073_073_073a	\image\enemy\073\073.mesh	\image\enemy\073\073a.Ani	\image\enemy\073\073a.Mtl	\image\enemy\073\Texture\mon_tex073a.tga	105	mob	小白兔
+enemy_073_073_073a	\image\enemy\073\073.mesh	\image\enemy\073\073a.Ani	\image\enemy\073\073a.Mtl	\image\enemy\073\Texture\mon_tex073a.tga	105	mob	小白兔,经验兔子
 enemy_073_073_073b	\image\enemy\073\073.mesh	\image\enemy\073\073b.Ani	\image\enemy\073\073b.Mtl	\image\enemy\073\Texture\mon_tex073b.tga	105	mob	小灰兔
 enemy_073_073_073c	\image\enemy\073\073.mesh	\image\enemy\073\073c.Ani	\image\enemy\073\073c.Mtl	\image\enemy\073\Texture\mon_tex073c.tga	105	mob	小黑兔
 enemy_075_075_075a	\image\enemy\075\075.mesh	\image\enemy\075\075a.Ani	\image\enemy\075\075a.Mtl	\image\enemy\075\Texture\mon_tex075a.tga;\image\enemy\075\Texture\mon_tex075a.tga	105	mob	大野猪,小野猪
@@ -86,11 +86,11 @@ enemy_036_036_036a	\image\enemy\036\036.mesh	\image\enemy\036\036a.Ani	\image\en
 enemy_040_040_040c	\image\enemy\040\040.mesh	\image\enemy\040\040c.Ani	\image\enemy\040\040c.Mtl	\image\enemy\040\Texture\mon_tex040c.tga	112	mob	枪狂,持矛护卫
 enemy_077_077_077c	\image\enemy\077\077.mesh	\image\enemy\077\077c.Ani	\image\enemy\077\077c.Mtl	\image\enemy\077\Texture\mon_tex077c.tga;\image\enemy\077\Texture\mon_tex077c.tga	114	mob	女萧仙
 enemy_077_077_077d	\image\enemy\077\077.mesh	\image\enemy\077\077d.Ani	\image\enemy\077\077d.Mtl	\image\enemy\077\Texture\mon_tex077d.tga;\image\enemy\077\Texture\mon_tex077d.tga	114	mob	女琵琶仙
-enemy_077_077_077e	\image\enemy\077\077.mesh	\image\enemy\077\077e.Ani	\image\enemy\077\077e.Mtl	\image\enemy\077\Texture\mon_tex077e.tga;\image\enemy\077\Texture\mon_tex077e.tga	115	mob	女琴仙
+enemy_077_077_077e	\image\enemy\077\077.mesh	\image\enemy\077\077e.Ani	\image\enemy\077\077e.Mtl	\image\enemy\077\Texture\mon_tex077e.tga;\image\enemy\077\Texture\mon_tex077e.tga	115	mob	女琴仙,经验琴仙子
 enemy_077_077_077f	\image\enemy\077\077.mesh	\image\enemy\077\077f.Ani	\image\enemy\077\077f.Mtl	\image\enemy\077\Texture\mon_tex077f.tga;\image\enemy\077\Texture\mon_tex077f.tga	115	mob	女伞仙
 enemy_077_077_077a	\image\enemy\077\077.mesh	\image\enemy\077\077a.Ani	\image\enemy\077\077a.Mtl	\image\enemy\077\Texture\mon_tex077a.tga;\image\enemy\077\Texture\mon_tex077a.tga	116	mob	女剑仙
 enemy_077_077_077b	\image\enemy\077\077.mesh	\image\enemy\077\077b.Ani	\image\enemy\077\077b.Mtl	\image\enemy\077\Texture\mon_tex077b.tga;\image\enemy\077\Texture\mon_tex077b.tga	116	mob	女笛仙
-enemy_328_328_328_328	\image\enemy\328\328.mesh	\image\enemy\328\328.Ani	\image\enemy\328\328.Mtl	\image\enemy\328\Texture\阴怪男.tga	118	mob	男狐妖
+enemy_328_328_328_328	\image\enemy\328\328.mesh	\image\enemy\328\328.Ani	\image\enemy\328\328.Mtl	\image\enemy\328\Texture\阴怪男.tga	118	mob	男狐妖,白长老毕天
 enemy_329_329_329_329	\image\enemy\329\329.mesh	\image\enemy\329\329.Ani	\image\enemy\329\329.Mtl	\image\enemy\329\Texture\18nv-boss .TGA	118	mob	女狐仙
 passby_015_015_015c	\image\passby\015\015.mesh	\image\passby\015\015c.Ani	\image\passby\015\015c.Mtl	\image\passby\015\Texture\npc_tex015c.tga	150	npc	少年女1
 passby_018_018_018a	\image\passby\018\018.mesh	\image\passby\018\018a.Ani	\image\passby\018\018a.Mtl	\image\passby\018\Texture\npc_tex018a.tga	150	npc	童子1
@@ -220,7 +220,7 @@ enemy_051_051_051a	\image\enemy\051\051.mesh	\image\enemy\051\051a.Ani	\image\en
 enemy_058_058_058a	\image\enemy\058\058.mesh	\image\enemy\058\058a.Ani	\image\enemy\058\058a.Mtl	\image\enemy\058\Texture\mon_058a.tga	313	mob	树怪1
 enemy_051_051_051b	\image\enemy\051\051.mesh	\image\enemy\051\051b.Ani	\image\enemy\051\051b.Mtl	\image\enemy\051\Texture\mon_tex051b.tga	314	mob	虫怪2
 enemy_052_052_052a	\image\enemy\052\052.mesh	\image\enemy\052\052a.Ani	\image\enemy\052\052a.Mtl	\image\enemy\052\Texture\mon_tex052a.tga	314	mob	石人1
-enemy_054_054_054a	\image\enemy\054\054.mesh	\image\enemy\054\054a.Ani	\image\enemy\054\054a.Mtl	\image\enemy\054\Texture\mon_tex054a.tga	314	mob	火麒麟1
+enemy_054_054_054a	\image\enemy\054\054.mesh	\image\enemy\054\054a.Ani	\image\enemy\054\054a.Mtl	\image\enemy\054\Texture\mon_tex054a.tga	314	mob	火麒麟1,经验火麒麟
 enemy_093_093_093a	\image\enemy\093\093.mesh	\image\enemy\093\093a.Ani	\image\enemy\093\093a.Mtl	\image\enemy\093\Texture\mon_tex093w.tga;\image\enemy\093\Texture\mon_tex093.tga	314	mob	邪仙人
 enemy_049_049_049b	\image\enemy\049\049.mesh	\image\enemy\049\049a.Ani	\image\enemy\049\049b.Mtl	\image\enemy\049\Texture\mon_tex049b.tga	315	mob	妖狐2
 enemy_050_050_050a	\image\enemy\050\050.mesh	\image\enemy\050\050a.Ani	\image\enemy\050\050a.Mtl	\image\enemy\050\Texture\mon_tex050a.tga	315	mob	雪怪1
@@ -238,7 +238,7 @@ enemy_083_083_083g	\image\enemy\083\083.mesh	\image\enemy\083\083g.Ani	\image\en
 enemy_083_083f_083f	\image\enemy\083\083f.mesh	\image\enemy\083\083f.Ani	\image\enemy\083\083f.Mtl	\image\enemy\083\Texture\mon_tex083b.tga	321	mob	幻武剑者
 enemy_086_086_086b	\image\enemy\086\086.mesh	\image\enemy\086\086b.Ani	\image\enemy\086\086b.Mtl	\image\enemy\086\Texture\mon_tex086b.tga	322	mob	山贼头目
 enemy_009_009_009a	\image\enemy\009\009.mesh	\image\enemy\009\009a.Ani	\image\enemy\009\009a.Mtl	\image\enemy\009\Texture\mon_tex009a.tga	323	mob	灰熊
-enemy_092_092_092a	\image\enemy\092\092.mesh	\image\enemy\092\092a.Ani	\image\enemy\092\092a.Mtl	\image\enemy\092\Texture\mon_tex092a.tga	323	mob	憎恶
+enemy_092_092_092a	\image\enemy\092\092.mesh	\image\enemy\092\092a.Ani	\image\enemy\092\092a.Mtl	\image\enemy\092\Texture\mon_tex092a.tga	323	mob	憎恶,血侯萧炀
 enemy_023_023_023b	\image\enemy\023\023.mesh	\image\enemy\023\023b.Ani	\image\enemy\023\023b.Mtl	\image\enemy\023\Texture\mon_tex023c.tga	324	mob	中级枪客,暮雪枪客,拚命三郎石秀
 enemy_042_042_042b	\image\enemy\042\042.mesh	\image\enemy\042\042b.Ani	\image\enemy\042\042b.Mtl	\image\enemy\042\Texture\mon_tex042a.tga	324	mob	剑煞
 enemy_076_076_076c	\image\enemy\076\076.mesh	\image\enemy\076\076c.Ani	\image\enemy\076\076c.Mtl	\image\enemy\076\Texture\mon_tex076c.tga	324	mob	九尾银狐,女剑豪
@@ -246,7 +246,7 @@ enemy_099_099_099a	\image\enemy\099\099.mesh	\image\enemy\099\099a.Ani	\image\en
 enemy_023_023_023a	\image\enemy\023\023.mesh	\image\enemy\023\023a.Ani	\image\enemy\023\023a.Mtl	\image\enemy\023\Texture\mon_tex023a.tga	326	mob	暮雪剑客
 enemy_034_034_034c	\image\enemy\034\034.mesh	\image\enemy\034\034c.Ani	\image\enemy\034\034c.Mtl	\image\enemy\034\Texture\mon_tex034c.tga	327	mob	番夷镖手
 enemy_104_104_104a	\image\enemy\104\104.mesh	\image\enemy\104\104a.Ani	\image\enemy\104\104a.Mtl	\image\enemy\104\Texture\mon_tex104a.tga	327	mob	苗族小姑娘1
-enemy_068_068_068a	\image\enemy\068\068.mesh	\image\enemy\068\068a.ani	\image\enemy\068\068a.mtl	\image\enemy\068\Texture\mon_tex068.tga;\image\enemy\068\Texture\mon_tex068.tga	329	mob	血骷髅,厉鬼,腐骨毒人
+enemy_068_068_068a	\image\enemy\068\068.mesh	\image\enemy\068\068a.ani	\image\enemy\068\068a.mtl	\image\enemy\068\Texture\mon_tex068.tga;\image\enemy\068\Texture\mon_tex068.tga	329	mob	血骷髅,厉鬼,腐骨毒人,骷髅王
 enemy_212_212_212a	\image\enemy\212\212.mesh	\image\enemy\212\212a.Ani	\image\enemy\212\212a.Mtl	\image\enemy\212\Texture\npc_tex007a.tga;\image\enemy\212\Texture\npc_tex0037aw.tga	350	npc	刘铁匠
 passby_014_014d_014e	\image\passby\014\014d.mesh	\image\passby\014\014e.Ani	\image\passby\014\014e.Mtl	\image\passby\014\Texture\npc_tex014d.tga	350	npc	普通少年男2
 passby_023_023a_023a	\image\passby\023\023a.mesh	\image\passby\023\023a.Ani	\image\passby\023\023a.Mtl	\image\passby\023\Texture\npc_tex023a.tga	350	npc	天王帮主
@@ -267,7 +267,7 @@ enemy_171_171_171c	\image\enemy\171\171.mesh	\image\enemy\171\171c.Ani	\image\en
 enemy_160_160_160a	\image\enemy\160\160.mesh	\image\enemy\160\160a.Ani	\image\enemy\160\160a.Mtl	\image\enemy\160\Texture\mon_tex160a.tga	407	mob	毒蜈蚣
 enemy_161_161_161a	\image\enemy\161\161.mesh	\image\enemy\161\161a.Ani	\image\enemy\161\161a.Mtl	\image\enemy\161\Texture\mon_tex161a.tga	407	mob	毒蚊
 enemy_164_164_164a	\image\enemy\164\164.mesh	\image\enemy\164\164a.Ani	\image\enemy\164\164a.Mtl	\image\enemy\164\Texture\mon_tex164a.tga	408	mob	苗岭巡寨
-enemy_165_165_165a	\image\enemy\165\165.mesh	\image\enemy\165\165a.Ani	\image\enemy\165\165a.Mtl	\image\enemy\165\Texture\mon_tex165a.Tga	408	mob	苗岭野牦牛
+enemy_165_165_165a	\image\enemy\165\165.mesh	\image\enemy\165\165a.Ani	\image\enemy\165\165a.Mtl	\image\enemy\165\Texture\mon_tex165a.Tga	408	mob	苗岭野牦牛,经验牦牛
 enemy_176_176_176a	\image\enemy\176\176.mesh	\image\enemy\176\176a.Ani	\image\enemy\176\176a.Mtl	\image\enemy\176\Texture\mon_tex176a.tga	408	npc	苗岭首领
 enemy_040_040_040a	\image\enemy\040\040.mesh	\image\enemy\040\040a.Ani	\image\enemy\040\040a.Mtl	\image\enemy\040\Texture\mon_tex040a .tga	409	mob	持刀护卫,刀狂
 enemy_028_028_028b	\image\enemy\028\028.mesh	\image\enemy\028\028b.Ani	\image\enemy\028\028b.Mtl	\image\enemy\028\Texture\mon_tex028b.tga	410	mob	千寻法僧
@@ -279,7 +279,7 @@ enemy_174_174_174a	\image\enemy\174\174.mesh	\image\enemy\174\174a.Ani	\image\en
 enemy_008_008_008c	\image\enemy\008\008.mesh	\image\enemy\008\008a.Ani	\image\enemy\008\008c.Mtl	\image\enemy\008\Texture\mon_tex008c.Tga	414	mob	子夜虎
 enemy_016_016_016b	\image\enemy\016\016.mesh	\image\enemy\016\016a.Ani	\image\enemy\016\016b.Mtl	\image\enemy\016\Texture\mon_tex016b.tga	417	mob	啼血鸦
 enemy_172_172_172b	\image\enemy\172\172.mesh	\image\enemy\172\172b.Ani	\image\enemy\172\172b.Mtl	\image\enemy\172\Texture\mon_tex172b.TGA	417	mob	蚩火护法
-enemy_162_162_162a	\image\enemy\162\162.mesh	\image\enemy\162\162a.Ani	\image\enemy\162\162a.Mtl	\image\enemy\162\Texture\mon_tex162a.tga	419	mob	剧毒食人草
+enemy_162_162_162a	\image\enemy\162\162.mesh	\image\enemy\162\162a.Ani	\image\enemy\162\162a.Mtl	\image\enemy\162\Texture\mon_tex162a.tga	419	mob	剧毒食人草,经验食人花
 enemy_163_163_163a	\image\enemy\163\163.mesh	\image\enemy\163\163a.Ani	\image\enemy\163\163a.Mtl	\image\enemy\163\Texture\mon_tex163a.Tga	419	mob	毒蜥
 enemy_166_166b_166a	\image\enemy\166\166b.mesh	\image\enemy\166\166a.Ani	\image\enemy\166\166a.Mtl	\image\enemy\166\Texture\mon_tex166b.TGA	420	mob	苗岭护印
 enemy_177_177_177a	\image\enemy\177\177.mesh	\image\enemy\177\177a.Ani	\image\enemy\177\177a.Mtl	\image\enemy\177\Texture\mon_tex177a.TGA;\image\enemy\177\Texture\mon_tex177aw.TGA	420	mob	苗岭夫人
@@ -388,6 +388,7 @@ passby_506_506_506_506	\image\passby\506\506.mesh	\image\passby\506\506.Ani	\ima
 passby_533_533_533_533	\image\passby\533\533.mesh	\image\passby\533\533.Ani	\image\passby\533\533.Mtl	\image\passby\533\Texture\XS002_533a.tga;\image\passby\533\Texture\XS002_533b.tga	608	npc	完颜宗翰
 enemy_065_065_065a	\image\enemy\065\065.mesh	\image\enemy\065\065a.Ani	\image\enemy\065\065a.Mtl	\image\enemy\065\Texture\mon_tex065.tga;\image\enemy\065\Texture\mon_tex065.tga	889	mob	回风寨统领,青面兽杨志
 enemy_175_175_175a	\image\enemy\175\175.mesh	\image\enemy\175\175a.Ani	\image\enemy\175\175a.Mtl	\image\enemy\175\Texture\mon_tex175a.TGA	889	mob	伐木场守卫,回风寨队长,矿山守卫,粮仓守卫,马厩守卫
+enemy_047_047_047a	\image\enemy\047\047.mesh	\image\enemy\047\047a.Ani	\image\enemy\047\047a.Mtl	\image\enemy\047\Texture\mon_tex047a.tga	1010	npc	经验凤凰
 enemy_326_326_326_326	\image\enemy\326\326.mesh	\image\enemy\326\326.Ani	\image\enemy\326\326.Mtl	\image\enemy\326\Texture\mon_tex098c.tga;\image\enemy\326\Texture\mon_tex098cw.tga	5077	npc	被通缉的袁飞云
 passby_514_514_514_514	\image\passby\514\514.mesh	\image\passby\514\514.Ani	\image\passby\514\514.Mtl	\image\passby\514\Texture\514.tga	5077	npc	李纲
 enemy_215_215_215a	\image\enemy\215\215.mesh	\image\enemy\215\215a.Ani	\image\enemy\215\215a.Mtl	\image\enemy\215\Texture\mon_tex137b.Tga	5079	npc	神仙府宋其情
@@ -420,12 +421,26 @@ enemy_142_142_142a	\image\enemy\142\142.mesh	\image\enemy\142\142a.Ani	\image\en
 enemy_175_175_175b	\image\enemy\175\175.mesh	\image\enemy\175\175b.Ani	\image\enemy\175\175b.Mtl	\image\enemy\175\Texture\mon_tex175b.TGA	6007	npc	九纹龙史进
 enemy_321_321_321_321	\image\enemy\321\321.mesh	\image\enemy\321\321.Ani	\image\enemy\321\321.Mtl	\image\enemy\321\Texture\mon_tex321a.tga;\image\enemy\321\Texture\mon_tex321a.tga	6007	npc	尸王
 enemy_448_448_448_448	\image\enemy\448\448.mesh	\image\enemy\448\448.Ani	\image\enemy\448\448.Mtl	\image\enemy\448\Texture\m2_wz_bd_texxianyu01.tga;\image\enemy\448\Texture\m1_wz_bd_texxianyu01.tga	6007	npc	醉半仙风一帆
+enemy_021_021_021c	\image\enemy\021\021.mesh	\image\enemy\021\021c.Ani	\image\enemy\021\021c.Mtl	\image\enemy\021\Texture\mon_tex021c .tga	6019	npc	浪剑客
+enemy_095_095_095b	\image\enemy\095\095.mesh	\image\enemy\095\095a.Ani	\image\enemy\095\095b.Mtl	\image\enemy\095\Texture\mon_tex095b.tga	6019	npc	沙漠幻象(鬼将军)
+enemy_131_131_131a	\image\enemy\131\131.mesh	\image\enemy\131\131a.Ani	\image\enemy\131\131a.Mtl	\image\enemy\131\Texture\mon_tex131a.tga	6019	npc	黑长老萧冉月
+enemy_173_173b_173b	\image\enemy\173\173b.mesh	\image\enemy\173\173b.Ani	\image\enemy\173\173b.Mtl	\image\enemy\173\Texture\mon_tex173b.tga	6019	npc	毕堰
+enemy_311_311_311b_311	\image\enemy\311\311.mesh	\image\enemy\311\311.Ani	\image\enemy\311\311b.Mtl	\image\enemy\311\Texture\mon_tex311b.tga	6019	npc	沙漠幻象(血魔人)
+enemy_317_317_317b_317	\image\enemy\317\317.mesh	\image\enemy\317\317.Ani	\image\enemy\317\317b.Mtl	\image\enemy\317\Texture\mon_tex317b.tga	6019	npc	沙漠幻象(古阳兽)
+enemy_327_327_327_327	\image\enemy\327\327.mesh	\image\enemy\327\327.Ani	\image\enemy\327\327.Mtl	\image\enemy\327\Texture\mon_tex327 .TGA	6019	npc	李元旭
+enemy_452_452_452_452	\image\enemy\452\452.mesh	\image\enemy\452\452.Ani			6019	npc	隐形人1,隐形人2,隐形人3,隐形人4,隐形人5,隐形人6,隐形人7,隐形人8,隐形人9
+enemy_renyinyin_renyinyin_renyinyin_renyinyin	\image\enemy\renyinyin\renyinyin.mesh	\image\enemy\renyinyin\renyinyin.Ani	\image\enemy\renyinyin\renyinyin.Mtl	\image\enemy\renyinyin\Texture\f2_wz_bd_modyuandan02.tga	6019	npc	任盈盈
+passby_155_155_155c	\image\passby\155\155.mesh	\image\passby\155\155a.Ani	\image\passby\155\155c.Mtl	\image\passby\155\Texture\npc_155c.Tga	6019	npc	玫瑰花粉
+passby_155_155_155f	\image\passby\155\155.mesh	\image\passby\155\155a.Ani	\image\passby\155\155f.Mtl		6019	npc	玫瑰花红
+passby_200_201_201_200	\image\passby\200\201.mesh	\image\passby\200\200.Ani	\image\passby\200\201.Mtl	\image\passby\200\Texture\npc_200a.tga	6019	npc	圣火台
+passby_324_324_324_324	\image\passby\324\324.mesh	\image\passby\324\324.Ani	\image\passby\324\324.Mtl	\image\passby\324\Texture\mon_tex324a.tga	6019	npc	药人草
+passby_389_389_389_389	\image\passby\389\389.mesh	\image\passby\389\389.Ani	\image\passby\389\389.Mtl	\image\passby\389\Texture\m2_mp_tex018a.Tga	6019	npc	五毒首席标准男
+passby_429_429_429_429	\image\passby\429\429.Mesh	\image\passby\429\429.Ani	\image\passby\429\429.Mtl		6019	npc	红印教主,通天老祖
+passby_432_432_432_432	\image\passby\432\432.Mesh	\image\passby\432\432.Ani	\image\passby\432\432.Mtl		6019	npc	伏梦
 enemy_052_052_052c	\image\enemy\052\052.mesh	\image\enemy\052\052c.Ani	\image\enemy\052\052c.Mtl	\image\enemy\052\Texture\mon_tex052c.tga	6020	npc	石人3
 enemy_070_070_070_070	\image\enemy\070\070.mesh	\image\enemy\070\070.Ani	\image\enemy\070\070.Mtl	\image\enemy\070\Texture\mon_tex070.tga	6020	npc	万剑魔剑奴
 enemy_182_182_182_182	\image\enemy\182\182.mesh	\image\enemy\182\182.Ani	\image\enemy\182\182.Mtl		6020	npc	机关盘龙柱
-enemy_renyinyin_renyinyin_renyinyin_renyinyin	\image\enemy\renyinyin\renyinyin.mesh	\image\enemy\renyinyin\renyinyin.Ani	\image\enemy\renyinyin\renyinyin.Mtl	\image\enemy\renyinyin\Texture\f2_wz_bd_modyuandan02.tga	6020	npc	任盈盈
 passby_398_398_398_398	\image\passby\398\398.mesh	\image\passby\398\398.Ani	\image\passby\398\398.Mtl	\image\passby\398\Texture\f2_mp_tex012a.tga	6020	npc	翠烟首席性感女
-passby_429_429_429_429	\image\passby\429\429.Mesh	\image\passby\429\429.Ani	\image\passby\429\429.Mtl		6020	npc	红印教主
 enemy_090_090_090_090a	\image\enemy\090\090.mesh	\image\enemy\090\090a.Ani	\image\enemy\090\090.Mtl	\image\enemy\090\Texture\mon_tex090a.tga;\image\enemy\090\Texture\mon_tex090a.tga	6075	npc	魅魔
 passby_464_464_464_464	\image\passby\464\464.mesh	\image\passby\464\464.Ani	\image\passby\464\464.Mtl	\image\passby\464\Texture\TY_yuxiuluo.tga	6075	npc	玉修罗箫奕
 passby_465_465_465_465	\image\passby\465\465.mesh	\image\passby\465\465.Ani	\image\passby\465\465.Mtl	\image\passby\465\Texture\TY_yuxiuluo.tga	6075	npc	修罗碎影
@@ -448,11 +463,9 @@ passby_481_481_481_481	\image\passby\481\481.mesh	\image\passby\481\481.Ani	\ima
 passby_482_482_482_482	\image\passby\482\482.mesh	\image\passby\482\482.Ani	\image\passby\482\482.Mtl	\image\passby\482\Texture\TY_huanghuoliujin_dao.tga	6075	npc	荒火鎏金刀
 enemy_014_014_014a	\image\enemy\014\014.mesh	\image\enemy\014\014a.Ani	\image\enemy\014\014a.Mtl	\image\enemy\014\Texture\mon_tex014a.tga;\image\enemy\014\Texture\mon_tex014a.tga	6100	mob	突鹰
 enemy_172_172_172c	\image\enemy\172\172.mesh	\image\enemy\172\172c.Ani	\image\enemy\172\172c.Mtl	\image\enemy\172\Texture\mon_tex172c.TGA	6100	mob	蚩火大护法
-enemy_327_327_327_327	\image\enemy\327\327.mesh	\image\enemy\327\327.Ani	\image\enemy\327\327.Mtl	\image\enemy\327\Texture\mon_tex327 .TGA	6200	npc	李元旭
 enemy_131_131_131b	\image\enemy\131\131.mesh	\image\enemy\131\131a.Ani	\image\enemy\131\131b.Mtl	\image\enemy\131\Texture\mon_tex131b.Tga	6300	mob	驭毒阴姬
 item_drop_drop_mod025_drop_mod025_drop	\image\item\drop\drop_mod025.Mesh	\image\item\drop\drop.Ani	\image\item\drop\drop_mod025.Mtl	\image\item\drop\Texture\drop_mod025.Tga	8013	npc	外院总管腰牌
 passby_155_155_155d	\image\passby\155\155.mesh	\image\passby\155\155a.Ani	\image\passby\155\155d.Mtl	\image\passby\155\Texture\npc_155d.tga	8013	npc	玫瑰花蓝
-passby_155_155_155f	\image\passby\155\155.mesh	\image\passby\155\155a.Ani	\image\passby\155\155f.Mtl		8013	npc	玫瑰花红
 passby_155_155_155g	\image\passby\155\155.mesh	\image\passby\155\155a.Ani	\image\passby\155\155g.Mtl		8013	npc	玫瑰花黄
 passby_443_443_443_443	\image\passby\443\443.mesh	\image\passby\443\443.Ani	\image\passby\443\443.Mtl	\image\passby\443\Texture\m1_mp_tex002a.tga	8013	npc	少林武僧首座
 passby_444_444_444_444	\image\passby\444\444.mesh	\image\passby\444\444.Ani	\image\passby\444\444.Mtl	\image\passby\444\Texture\m1_mp_tex002a.tga	8013	npc	少林禅僧首座

@@ -157,9 +157,9 @@ namespace LacKiem.Sim
         {
             if (offGoods != null) return offGoods;
             offGoods = new List<string>();
-            // Đấu hồn là hàng hiếm, sạp ủy thác của người chơi ảo không bày (Data/SatKhi.cs) [Đ]
+            // Đấu hồn là hàng hiếm, sạp ủy thác của người chơi ảo không bày (Data/SatKhi.cs) [Đ]; Thông Thiên Lệnh là món IB của phó bản, cũng không bày [Đ]
             foreach (var id in Shops.NGU_CAC_GOODS) if (Shops.LsTOf(id) > 0 && ItemLooks.Goods(id) != null && Array.IndexOf(Shops.NGU_CAC_QUEST, id) < 0 && id != ChanVoData.HON_THACH && MonPhoBan.MdtLv(id) == 0 && id != SatKhi.DAU_HON && !LatVat.IsGoods(id)
-                && !BatQuai.IsGoods(id) && !BatQuai.IsPhoi(id)) offGoods.Add(id);
+                && !BatQuai.IsGoods(id) && !BatQuai.IsPhoi(id) && id != ThongThien.TTL) offGoods.Add(id);
             return offGoods;
         }
 

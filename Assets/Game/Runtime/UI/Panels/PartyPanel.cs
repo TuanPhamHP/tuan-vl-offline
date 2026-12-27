@@ -153,6 +153,8 @@ namespace LacKiem.Runtime.UI
             new Dest { Name = TangKiem.NAME, Art = "tang_kiem", Anchor = 38, Role = TangKiem.ROLE },
             new Dest { Name = VanKiemTrung.NAME, Art = "pb_" + VanKiemTrung.ID, Anchor = 16, Role = VanKiemTrung.ROLE },
             new Dest { Name = DiaHuyenCung.NAME, Art = "pb_" + DiaHuyenCung.ID, Anchor = 32, Role = DiaHuyenCung.ROLE },
+            // Hồn Đoạn Thông Thiên Đỉnh: mượn tranh thẻ Vạn Kiếm Trũng (cùng khung mission, cùng Phượng Tường) tới khi có tranh riêng
+            new Dest { Name = ThongThien.NAME, Art = "pb_" + VanKiemTrung.ID, Anchor = 16, Role = ThongThien.ROLE },
             new Dest { Name = ThaiNhatThap.NAME, Art = "pb_" + ThaiNhatThap.ID, Anchor = 8, Role = ThaiNhatThap.ROLE },
             new Dest { Name = LuongSon.NAME, Art = "pb_" + LuongSon.ID, Anchor = 22, Role = LuongSon.ROLE },
             new Dest { Name = YenVan.NAME, Art = "pb_" + YenVan.ID, Anchor = 13, Role = YenVan.ROLE },
@@ -167,6 +169,7 @@ namespace LacKiem.Runtime.UI
             if (role == DiaHuyenCung.ROLE) return $"Đội từ {need} người, {DiaHuyenCung.ROUTES} lưu phái, cấp {Fmt.Num(DiaHuyenCung.LVL_MIN)} tới {Fmt.Num(DiaHuyenCung.LVL_MAX)}";
             if (role == ThaiNhatThap.ROLE) return $"Một mình cũng được, Anh Hùng từ {ThaiNhatThap.HERO_MIN}, cấp {Fmt.Num(ThaiNhatThap.ENTER_LVL)}";
             if (role == LuongSon.ROLE) return $"Đội từ {need} người, cấp {Fmt.Num(LuongSon.ENTER_LVL)} trở lên";
+            if (role == ThongThien.ROLE) return $"Đội từ {need} người, {ThongThien.ROUTES} lưu phái, cấp {Fmt.Num(ThongThien.ENTER_LVL)} trở lên";
             if (role == YenVan.ROLE) return $"Đội từ {need} người, {YenVan.ROUTE_MIN} lưu phái, cấp {Fmt.Num(YenVan.NORMAL_LVL)} trở lên";
             return "Đi đâu cũng được, miễn là đông";
         }

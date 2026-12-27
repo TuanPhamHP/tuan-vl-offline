@@ -514,9 +514,11 @@ def keep_court(g, n, pts, margin):
 # 6020 Vạn Kiếm Trũng (gen_vkt.py): mật thất là gian tách rời sân, lưới chung bỏ mất
 # 6075 Thái Nhất Tháp (gen_taiyi.py): khu vào, khu chết và sáu sân là tám mảng tách rời, server dời người bằng SetPos
 # 427 Địa Huyền Cung (gen_dhc.py): lưới chung chỉ giữ mảng lớn nhất, mảng đó không chứa điểm nào của phó bản
+# 6019 Thông Thiên Huyễn Cảnh (gen_ttd.py): khu hồi sinh của Ngô Nhân Đạo tách rời đường lên đỉnh, server dời người bằng SetPos
+# 1010 Thái Hư Huyễn Cảnh (gen_thaihu.py): bốn cảnh là bốn mảng rời, lưới chung chỉ giữ một mảng không chứa cảnh nào
 # 908 Tử Trúc Lâm, 909 Kiếm Chủng (ải 8, 9 Tàng Kiếm, chưa mở trong game): lối trong rừng trúc, các hố quanh lôi đài là mảng tách rời nối nhau bằng
 # trap; trước 26/12/2026 chúng nối qua vùng ngoài (rừng, vùng đen) nên lưới chung còn giữ, sau khi cắt vùng ngoài (clip_reach) thì phải giữ theo điểm server
-SERVER_GRID = {8013, 901, 902, 903, 904, 905, 908, 909, 6020, 6075, 427}
+SERVER_GRID = {8013, 901, 902, 903, 904, 905, 908, 909, 6020, 6075, 427, 6019, 1010}
 # Map dựng lưới với ngưỡng 3 (như SERVER_GRID) nhưng chỉ giữ mảng lớn nhất: Phượng Tường 500 với ngưỡng 2 tách khu đông (có Côn Lôn Phái Vân Hi Hòa,
 # cửa vào Địa Huyền Cung) khỏi thành, với ngưỡng 3 cả thành nối thành một mảng
 NEED3 = {500}
@@ -536,6 +538,12 @@ def server_points(mid):
     if mid == 427:
         import gen_dhc
         return gen_dhc.server_points()
+    if mid == 6019:
+        import gen_ttd
+        return gen_ttd.server_points()
+    if mid == 1010:
+        import gen_thaihu
+        return gen_thaihu.server_points()
     import jx2link
     st = next((k for k, v in jx2link.TK_STAGE_MAP.items() if v == mid), None)
     return jx2link.tk_points(st) if st is not None else []

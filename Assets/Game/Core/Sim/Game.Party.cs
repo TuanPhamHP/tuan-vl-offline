@@ -179,7 +179,7 @@ namespace LacKiem.Sim
         /// </summary>
         public int FormParty(int n, string dest = null, int tier = 0)
         {
-            double need = dest == "tangkiem" ? (tier > 0 ? tier : TangKiem.DefaultTier(C.Lvl)) : dest == YenVan.ROLE ? (tier >= YenVan.HERO_LVL ? YenVan.HERO_LVL : YenVan.NORMAL_LVL) : dest == VanKiemTrung.ROLE ? VanKiemTrungCards.ENTER_LVL : dest == ThaiNhatThap.ROLE ? ThaiNhatThap.ENTER_LVL : dest == LuongSon.ROLE ? LuongSon.ENTER_LVL : dest == DiaHuyenCung.ROLE ? DiaHuyenCung.LVL_MIN : 1; int added = 0;
+            double need = dest == "tangkiem" ? (tier > 0 ? tier : TangKiem.DefaultTier(C.Lvl)) : dest == YenVan.ROLE ? (tier >= YenVan.HERO_LVL ? YenVan.HERO_LVL : YenVan.NORMAL_LVL) : dest == VanKiemTrung.ROLE ? VanKiemTrungCards.ENTER_LVL : dest == ThaiNhatThap.ROLE ? ThaiNhatThap.ENTER_LVL : dest == LuongSon.ROLE ? LuongSon.ENTER_LVL : dest == DiaHuyenCung.ROLE ? DiaHuyenCung.LVL_MIN : dest == ThongThien.ROLE ? ThongThien.ENTER_LVL : 1; int added = 0;
             // Địa Huyền Cung còn trần cấp (80 tới 99)
             double cap = dest == DiaHuyenCung.ROLE ? DiaHuyenCung.LVL_MAX : double.MaxValue;
             var have = new HashSet<string> { C.Sect };
@@ -336,13 +336,13 @@ namespace LacKiem.Sim
         /// </summary>
         public static int PartyNeed(string dest) =>
             dest == TangKiem.ROLE ? TangKiem.MIN_PARTY : dest == VanKiemTrung.ROLE ? VanKiemTrung_PartyMin : dest == DiaHuyenCung.ROLE ? DiaHuyenCung.PARTY_MIN
-            : dest == ThaiNhatThap.ROLE ? ThaiNhatThap.HERO_MIN : dest == LuongSon.ROLE ? LuongSon.PARTY_MIN : dest == YenVan.ROLE ? YenVan.PARTY_MIN : Bots.PARTY_DEFAULT + 1;
+            : dest == ThaiNhatThap.ROLE ? ThaiNhatThap.HERO_MIN : dest == LuongSon.ROLE ? LuongSon.PARTY_MIN : dest == YenVan.ROLE ? YenVan.PARTY_MIN : dest == ThongThien.ROLE ? ThongThien.PARTY_MIN : Bots.PARTY_DEFAULT + 1;
 
         /// <summary>Cấp thấp nhất FormParty(n, dest, tier) nhận vào đội (cùng mốc với biến need trong FormParty)</summary>
         public double PartyLvlNeed(string dest, int tier = 0) =>
             dest == "tangkiem" ? (tier > 0 ? tier : TangKiem.DefaultTier(C.Lvl)) : dest == YenVan.ROLE ? (tier >= YenVan.HERO_LVL ? YenVan.HERO_LVL : YenVan.NORMAL_LVL)
             : dest == VanKiemTrung.ROLE ? VanKiemTrungCards.ENTER_LVL : dest == ThaiNhatThap.ROLE ? ThaiNhatThap.ENTER_LVL : dest == LuongSon.ROLE ? LuongSon.ENTER_LVL
-            : dest == DiaHuyenCung.ROLE ? DiaHuyenCung.LVL_MIN : 1;
+            : dest == DiaHuyenCung.ROLE ? DiaHuyenCung.LVL_MIN : dest == ThongThien.ROLE ? ThongThien.ENTER_LVL : 1;
 
         /// <summary>Cấp cao nhất FormParty nhận vào đội (Địa Huyền Cung tới 99, nơi khác không giới hạn; cùng mốc với biến cap trong FormParty)</summary>
         public static double PartyLvlCap(string dest) => dest == DiaHuyenCung.ROLE ? DiaHuyenCung.LVL_MAX : double.MaxValue;

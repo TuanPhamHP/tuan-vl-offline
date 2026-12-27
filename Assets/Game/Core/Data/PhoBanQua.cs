@@ -85,6 +85,27 @@ namespace LacKiem.Data
                         Add(r, "Việc ngày", "một món kèm theo", Xp(), day);
                         break;
                     }
+                case ThongThien.ID:
+                    {
+                        var T = ThongThienCardsGen.TABLES;
+                        Add(r, "Qua mỗi ải", "kinh nghiệm, Bảo Rương", Xp(), new List<QuaXem>());
+                        Add(r, "Lá miễn phí", "trúng một món", null, Dun(T, "TTD_khac", "TTD_tt", "TTD_hn", "TTD_cc", "TTD_sm5"));
+                        Add(r, "Lá trả phí", ThongThien.PAID_TTL + " Thông Thiên Lệnh, trúng một món", null, Dun(T, "TTD_ib", "TTD_kim"));
+                        var task = new List<QuaXem>();
+                        foreach (var t in ThongThien.TASKS) { if (t.CoLinh > 0) Merge(task, Goods(TrangBiBo.CO_LINH, t.CoLinh, 1)); if (t.Ngoc > 0) Merge(task, Goods(ThoiTrang.CO_LINH_NGOC, t.Ngoc, 1)); }
+                        Add(r, "Nhiệm vụ ngày, tuần", "nhận hết", Xp(), task);
+                        break;
+                    }
+                case ThaiHu.ID:
+                    {
+                        var vong = new List<QuaXem>();
+                        for (int i = 0; i < ThaiHu.VONG_RATE_P.Length; i++) { var id2 = ThaiHu.VongOfP(ThaiHu.VONG_RATE_P[i]); if (id2 != null && ItemLooks.Goods(id2) != null) Merge(vong, Goods(id2, 1, ThaiHu.VONG_RATE[i] / 100)); }
+                        Add(r, "Mỗi ảo giác", "kinh nghiệm, chân khí; ảo giác 8 có tám Vòng Thái Hư", Xp(), vong);
+                        var ts = new List<QuaXem>();
+                        foreach (var t in ThaiHu.JWL) if (Jx2Items.Get(t) != null) ts.Add(new QuaXem { Kind = "tpl", Id = t, N = 1, W = 1, TopW = 1, Q = 3, Alt = new List<string> { t } });
+                        Add(r, "Đủ bộ tám quẻ", "chọn một trang sức Thái Hư", null, ts);
+                        break;
+                    }
                 case YenVan.ID:
                     {
                         bool h = mode == YenVan.HERO;

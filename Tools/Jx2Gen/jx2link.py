@@ -24,8 +24,9 @@ PLACEHOLDER = {(1, 5), (8, 10), (1, 10), (10, 20), (20, 30), (10, 15), (5, 5)}
 # trường (606 là map của newresourcebattle), NpcSort chỉ có thỏ, heo đặt thử; Thế Ngoại Đào Viên 8901 có bốn tên quái không có trong bảng
 # đổi tên lẫn npcs.txt của server. Các map này giữ lưới, cổng nhưng không có bãi, và mang Kind 'phu' như bí cảnh, chiến trường
 NO_MOBS = {605, 606, 607, 8901}
-# Map là phó bản dù không có quái thường (đáng lẽ thành phố yên tĩnh theo luật chung): id → thành gần (chỗ ra). 427 Địa Huyền Cung (gen_dhc.py)
-DUNGEON_MAPS = {427: 500}
+# Map là phó bản dù không có quái thường (đáng lẽ thành phố yên tĩnh theo luật chung): id → thành gần (chỗ ra). 427 Địa Huyền Cung (gen_dhc.py),
+# 6019 Thông Thiên Huyễn Cảnh (gen_ttd.py, Hồn Đoạn Thông Thiên Đỉnh)
+DUNGEON_MAPS = {427: 500, 6019: 500}
 # Map tĩnh của server dùng chung địa hình với một map đã có (catalog gộp đường dẫn nên geo chỉ có map kia): id → (map gốc, tên, thành gần).
 # 8011 Vạn Linh Đài (gen_hoaphung.py) chung địa hình 华山之巅 với 6067 Hoa Sơn Điện; không có cổng, vào qua Yêu Hồ ở Côn Lôn, ra qua Hỏa Phụng Tử
 ALIAS_MAPS = {8011: (6067, 'Vạn Linh Đài', 509)}
@@ -900,6 +901,23 @@ def tangkiem(maps, npcs):
         if p is not None:
             npcs.append({'id': 'jx500_dhc', 'name': 'Côn Lôn Phái Vân Hi Hòa', 'zh': '昆仑派云熙和', 'role': 'dhc', 'map': 500, 'x': p[0], 'y': p[1],
                          'model': dh_model, 'scale': 1.0, 'female': False})
+    # Thánh Nữ Nhậm Doanh Doanh ở Phượng Tường (autoexec.lua new_ttd_npc_create, mẫu 任盈盈): lối vào Hồn Đoạn Thông Thiên Đỉnh (Data/ThongThien.cs).
+    # Model theo kiểu hiển thị của mẫu (ttd_models.tsv)
+    tt_model = None
+    tt_tsv = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ttd_models.tsv')
+    if os.path.exists(tt_tsv):
+        for ln in open(tt_tsv, encoding='utf8'):
+            c = ln.rstrip('\n').split('\t')
+            if c[0] == '任盈盈' and len(c) > 1 and c[1]: tt_model = c[1]
+    m = maps.get(500)
+    if m is not None:
+        import gen_ttd
+        geo = W.Geo(m.d['pw'], m.d['ph'])
+        used = {(int(q['x']), int(q['y'])) for q in npcs if q['map'] == 500}
+        p = free_spot(m, W.cell_sim(geo, m.d['rect'], gen_ttd.NPC_IN[0], gen_ttd.NPC_IN[1]), used)
+        if p is not None:
+            npcs.append({'id': 'jx500_ttd', 'name': 'Thánh Nữ Nhậm Doanh Doanh', 'zh': '任盈盈', 'role': 'ttd', 'map': 500, 'x': p[0], 'y': p[1],
+                         'model': tt_model, 'scale': 1.0, 'female': True})
     import gen_liangshan
     for mid, (at, _) in gen_liangshan.TOWNS.items():
         m = maps.get(mid)

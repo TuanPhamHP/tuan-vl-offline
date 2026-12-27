@@ -16,12 +16,14 @@ namespace LacKiem.Sim
         /// Lá miễn phí Kim Rương Vạn Kiếm Trũng: Cổ Linh Thạch theo nhóm đại tệ của bảng gốc (TrangBiBo.ClChance, CL_N, CL_W), trần CL_DAY_MAX
         /// viên mỗi ngày; viên khóa như món của lá miễn phí. Trả số viên nhận được, 0 thì lá ra món tạp vật như thường
         /// </summary>
-        public double ClCard(double stage)
+        public double ClCard(double stage) => ClCardP(TrangBiBo.ClChance(stage));
+        /// <summary>Lá miễn phí trúng nhóm Cổ Linh Thạch với xác suất p (Thông Thiên Đỉnh: n_daibi_group_rate / 10000), chung trần ngày CL_DAY_MAX</summary>
+        public double ClCardP(double p)
         {
             var c = C; double day = Economy.DayOf(c.Epoch);
             if (c.Mats[TrangBiBo.K_CL_DAY] != day) { c.Mats[TrangBiBo.K_CL_DAY] = day; c.Mats[TrangBiBo.K_CL_N] = 0; }
             double left = TrangBiBo.CL_DAY_MAX - c.Mats[TrangBiBo.K_CL_N];
-            if (left <= 0 || !TbbRng.Chance(TrangBiBo.ClChance(stage))) return 0;
+            if (left <= 0 || !TbbRng.Chance(p)) return 0;
             double r = TbbRng.Next() * 10000, acc = 0, n = TrangBiBo.CL_N[TrangBiBo.CL_N.Length - 1];
             for (int i = 0; i < TrangBiBo.CL_W.Length; i++) { acc += TrangBiBo.CL_W[i]; if (r < acc) { n = TrangBiBo.CL_N[i]; break; } }
             n = System.Math.Min(n, left); c.Mats[TrangBiBo.K_CL_N] = c.Mats[TrangBiBo.K_CL_N] + n;

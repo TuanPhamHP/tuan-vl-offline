@@ -596,6 +596,20 @@ for _i, _g in enumerate([
     ('than_tai_bao_ruong', _O + '月亮兔铁宝箱a0.spr', 'Thần Tài Bảo Rương'),
 ]):
     AT[HK_FIRST_CELL + _i] = _g
+# Hồn Đoạn Thông Thiên Đỉnh, trang sức Thái Hư (Data/ThaiHu.cs CELL, docs/thiet-ke/thong-thien-thai-hu.md), ô cố định 500 tới 506 (AT; dải 500 tới 519
+# của phiên này): Thông Thiên Lệnh 2/1/30409, Tinh luyện Băng Thạch 2/1/533, Cường hóa tinh kim sơ cấp, trung cấp, Cường hóa tinh kim 2/1/560–562,
+# Kỳ kim của Thợ rèn Lưu 2/1/563, Thiết chùy của Mạc Tam 2/1/564; tranh lớn theo cột "Hiện hình lớn trên giao diện" của other.txt
+TTH_FIRST_CELL = 500
+for _i, _g in enumerate([
+    ('thong_thien_lenh', _O + '金令签a0_80.spr', 'Thông Thiên Lệnh'),
+    ('tinh_luyen_bang_thach', _O + '精炼金犀a0.spr', 'Tinh luyện Băng Thạch'),
+    ('cuong_hoa_tinh_kim_so', _O + 'ormeta_007a0.spr', 'Cường hóa tinh kim sơ cấp'),
+    ('cuong_hoa_tinh_kim_trung', _O + 'coll_086a0.spr', 'Cường hóa tinh kim trung cấp'),
+    ('cuong_hoa_tinh_kim', _O + 'coll_022a0.spr', 'Cường hóa tinh kim'),
+    ('ky_kim_tho_ren_luu', _O + '星星礼花a0.spr', 'Kỳ kim của Thợ rèn Lưu'),
+    ('thiet_chuy_mac_tam', _O + '铁锤a0.spr', 'Thiết chùy của Mạc Tam'),
+]):
+    AT[TTH_FIRST_CELL + _i] = _g
 
 if __name__ == '__main__':
     if '--chi-o' in sys.argv:

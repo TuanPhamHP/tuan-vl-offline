@@ -253,6 +253,8 @@ namespace LacKiem.Bot
                 if (backTo != null && g.CanTravel(backTo)) { Set("Quay lại " + World.MAP[backTo].Name); g.Travel(backTo); return; }
                 // Đứng cạnh Lạc Phi ở Thành Đô, đủ điều kiện thì vào Kiếm Đãng Yến Vân (Bot.YenVan.cs)
                 if (YvTownThink(dt)) return;
+                // Đứng cạnh Nhậm Doanh Doanh, Thần Du Chân Nhân (Tuyền Châu): vào Thông Thiên Đỉnh, Thái Hư (Bot.ThongThien.cs)
+                if (TtdTownThink(dt)) return;
                 Set("Auto chỉ đánh quái và nhặt đồ: ra bãi quái rồi bật auto");
                 if (!idleSaid) { idleSaid = true; g.Log("Auto chỉ tự đánh quái và nhặt đồ. Nhiệm vụ, mua thuốc, bán đồ, sửa đồ làm bằng tay; ra bãi quái rồi bật auto.", "bot"); }
                 return;
@@ -269,6 +271,7 @@ namespace LacKiem.Bot
                 // Mật thất sư môn, Sát Thủ Đường: bắt đầu ải, mở rương, rời (Bot.MatThat.cs)
                 if (g.InMatThat && MtThink(dt)) return;
                 if (g.InStd && StdThink(dt)) return;
+                if (g.InTtd && TtdThink(dt)) return;
                 if (g.Dungeon.Ask != null || g.CanNextStage)
                 {
                     if ((dunWait += dt) >= BotConfig.DUNGEON_WAIT) { dunWait = 0; if (g.Dungeon.Ask != null) g.DungeonChoose("search"); else g.NextStage(); }

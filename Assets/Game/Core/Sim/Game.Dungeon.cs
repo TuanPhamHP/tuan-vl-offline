@@ -64,6 +64,10 @@ namespace LacKiem.Sim
         public MtState Mt;
         /// <summary>Phần riêng của Sát Thủ Đường (Id là SatThu.STD_ID; Sim/Game.SatThuDuong.cs); null ở phó bản khác</summary>
         public StdState Std;
+        /// <summary>Phần riêng của Hồn Đoạn Thông Thiên Đỉnh (Id là ThongThien.ID; Sim/Game.ThongThien.cs); null ở phó bản khác</summary>
+        public TtdState Ttd;
+        /// <summary>Phần riêng của Thái Hư Huyễn Cảnh (Id là ThaiHu.ID; Sim/Game.ThaiHu.cs); null ở phó bản khác</summary>
+        public ThuState Thu;
     }
     sealed class DungeonPoint { public TkSpawn S; public double Mob; public double Wait; public int Count; }
 
@@ -209,6 +213,8 @@ namespace LacKiem.Sim
             if (d.Id == DiaHuyenCung.ID) return DhcGoal(d);
             if (d.Id == MatThat.ID) return MtGoal(d);
             if (d.Id == SatThu.STD_ID) return StdGoal(d);
+            if (d.Id == ThongThien.ID) return TtdGoal(d);
+            if (d.Id == ThaiHu.ID) return ThuGoal(d);
             var p = Player; Actor best = null; double bd = double.MaxValue;
             if (d.Stage == 5 && !d.BossUp && d.Guards == 0) { var tp = St5Goal(d); if (tp != null) return tp; }
             // Ải 4: bám một màu (FocusColor) tới khi phá hết, rồi tới màu đang phá dở; chỉ nhắm lư hương còn lại của màu đó (gần nhất)
@@ -267,7 +273,7 @@ namespace LacKiem.Sim
         }
 
         /// <summary>Đang chờ chọn sang ải kế (đã qua ải và còn ải đang mở)</summary>
-        public bool CanNextStage => Dungeon != null && Dungeon.Id != YenVan.ID && Dungeon.Id != VanKiemTrung.ID && Dungeon.Id != ThaiNhatThap.ID && Dungeon.Id != LuongSon.ID && Dungeon.Id != DiaHuyenCung.ID && Dungeon.Id != MatThat.ID && Dungeon.Id != SatThu.STD_ID && Dungeon.Done && Dungeon.Stage < DunLast(Dungeon);
+        public bool CanNextStage => Dungeon != null && Dungeon.Id != YenVan.ID && Dungeon.Id != VanKiemTrung.ID && Dungeon.Id != ThaiNhatThap.ID && Dungeon.Id != LuongSon.ID && Dungeon.Id != DiaHuyenCung.ID && Dungeon.Id != MatThat.ID && Dungeon.Id != SatThu.STD_ID && Dungeon.Id != ThongThien.ID && Dungeon.Id != ThaiHu.ID && Dungeon.Done && Dungeon.Stage < DunLast(Dungeon);
 
         /// <summary>Rời phó bản: cả đội về chỗ cũ ở thành</summary>
         public void LeaveDungeon(string why = null)
@@ -285,7 +291,7 @@ namespace LacKiem.Sim
         {
             var d = Dungeon; if (d == null) return;
             // Đổi map (về thành, hồi sinh ở thành, thần hành) là ra khỏi phó bản
-            if (Map.Def.Id != DunMap(d)) { if (d.Id == YenVan.ID && d.Yv != null) YvRunEnd(d); if (d.Id == SatThu.STD_ID) StdClear(d); Dungeon = null; Log($"Đã rời {(d.Id == MatThat.ID ? MatThat.NAME : d.Id == SatThu.STD_ID ? SatThu.STD_NAME : d.Id == YenVan.ID ? YenVan.NAME : d.Id == VanKiemTrung.ID ? VanKiemTrung.NAME : d.Id == ThaiNhatThap.ID ? ThaiNhatThap.NAME : d.Id == LuongSon.ID ? LuongSon.NAME : d.Id == DiaHuyenCung.ID ? DiaHuyenCung.NAME : TangKiem.NAME)}.", "info"); Emit(new QuestEvent()); Rev++; return; }
+            if (Map.Def.Id != DunMap(d)) { if (d.Id == YenVan.ID && d.Yv != null) YvRunEnd(d); if (d.Id == SatThu.STD_ID) StdClear(d); Dungeon = null; Log($"Đã rời {(d.Id == MatThat.ID ? MatThat.NAME : d.Id == SatThu.STD_ID ? SatThu.STD_NAME : d.Id == YenVan.ID ? YenVan.NAME : d.Id == VanKiemTrung.ID ? VanKiemTrung.NAME : d.Id == ThaiNhatThap.ID ? ThaiNhatThap.NAME : d.Id == LuongSon.ID ? LuongSon.NAME : d.Id == DiaHuyenCung.ID ? DiaHuyenCung.NAME : d.Id == ThongThien.ID ? ThongThien.NAME : d.Id == ThaiHu.ID ? ThaiHu.NAME : TangKiem.NAME)}.", "info"); Emit(new QuestEvent()); Rev++; return; }
             // Kiếm Đãng Yến Vân có nhịp riêng (Game.YenVan.cs)
             if (d.Id == YenVan.ID) { TickYv(d, dt); return; }
             // Vạn Kiếm Trũng có nhịp riêng (Game.VanKiemTrung.cs)
@@ -298,6 +304,8 @@ namespace LacKiem.Sim
             // Mật thất sư môn, Sát Thủ Đường có nhịp riêng (Game.MatThat.cs, Game.SatThuDuong.cs)
             if (d.Id == MatThat.ID) { TickMt(d, dt); return; }
             if (d.Id == SatThu.STD_ID) { TickStd(d, dt); return; }
+            if (d.Id == ThongThien.ID) { TickTtd(d, dt); return; }
+            if (d.Id == ThaiHu.ID) { TickThu(d, dt); return; }
             d.Left -= dt;
             if (d.Done) { if (d.Left <= 0) LeaveDungeon($"Rời {TangKiem.NAME}."); return; }
             if (d.Left <= 0) { LeaveDungeon($"Hết giờ vượt ải {TangKiem.STAGE_NAME[d.Stage]}, cả đội bị đưa về thành."); return; }
@@ -732,7 +740,7 @@ namespace LacKiem.Sim
         }
 
         /// <summary>Quái đứng làm vật trong ải (kiếm, kiếm đài): đồng đội và auto không đánh</summary>
-        public bool IsProp(Actor m) => (Dungeon != null && Dungeon.Props.Contains(m.Id)) || (Wb != null && WbIsBox(m)) || (Bsm != null && BsmIsChest(m)) || (Hk != null && HkIsBox(m)) || VktIsProp(m) || TntIsProp(m) || LsIsProp(m) || DhcIsProp(m) || StdIsProp(m);
+        public bool IsProp(Actor m) => (Dungeon != null && Dungeon.Props.Contains(m.Id)) || (Wb != null && WbIsBox(m)) || (Bsm != null && BsmIsChest(m)) || (Hk != null && HkIsBox(m)) || VktIsProp(m) || TntIsProp(m) || LsIsProp(m) || DhcIsProp(m) || StdIsProp(m) || TtdIsProp(m) || ThuIsProp(m);
 
         /* ---------- Bảo rương ngẫu nhiên ---------- */
         /// <summary>Rương vỡ: quay một hiệu ứng, áp cho người đánh rương đầu tiên (tiền, kinh nghiệm vào người chơi)</summary>

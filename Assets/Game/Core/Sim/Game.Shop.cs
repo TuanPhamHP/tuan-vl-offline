@@ -236,6 +236,8 @@ namespace LacKiem.Sim
             if (LatVat.IsGoods(id)) return LvUse(id);
             if (BaPhe.Usable(id)) return BpUse(id);
             if (SatThu.IsGoods(id)) return StUse(id);
+            // Thiết chùy của Mạc Tam: dùng ở Linh Bảo Sơn dụ Thợ rèn Lưu (Game.ThaiHu.cs), dùng xong mất chùy
+            if (id == ThaiHu.CHUY) { if (!ThuHammer()) return false; TakeGoods(ThaiHu.CHUY, 1); Rev++; return true; }
             if (UseGoodsWhy(id) != null) return false;
             if (ThoiTrang.IsGoods(id)) return TtUse(id);
             if (DanhVong.IsGoods(id)) return DvUse(id);

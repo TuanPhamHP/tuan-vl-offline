@@ -81,7 +81,7 @@ namespace LacKiem.Runtime.UI
         static readonly string[] SelOf = new string[3];
         static readonly string[] NV_SUBS = { "Chính tuyến", "Phụ tuyến", "Hằng ngày" };
         /// <summary>Tab con Hoạt động: ba hoạt động cũ, năm phó bản theo cấp vào, rồi các thẻ thêm sau (thứ tự khớp H_BOSS … H_YV, H_BSM, H_LH, H_NS, H_MT, H_STD, H_HK, H_TL)</summary>
-        static readonly string[] HD_SUBS = { "Boss thế giới", "Tàng Kiếm", "Chiến trường", "Vạn Kiếm Trũng", "Địa Huyền Cung", "Thái Nhất Tháp", "Lương Sơn", "Kiếm Đãng", "Boss sư môn", "Lan Hoa, Anh Tử", "Ngôi Sao, Bảo Hạp", "Mật thất sư môn", "Sát Thủ Đường", "Hoàng Kim", "Thế Lực" };
+        static readonly string[] HD_SUBS = { "Boss thế giới", "Tàng Kiếm", "Chiến trường", "Vạn Kiếm Trũng", "Địa Huyền Cung", "Thái Nhất Tháp", "Lương Sơn", "Kiếm Đãng", "Boss sư môn", "Lan Hoa, Anh Tử", "Ngôi Sao, Bảo Hạp", "Mật thất sư môn", "Sát Thủ Đường", "Hoàng Kim", "Thế Lực", "Thông Thiên Đỉnh", "Thái Hư" };
 
         Dim d; bool sheet, tall; double rev = -1, sig = -1;
         /// <summary>Khung ngoài: thẻ nổi khi chạm ô quà gắn vào đây</summary>
@@ -497,7 +497,7 @@ namespace LacKiem.Runtime.UI
             bool lv20 = k.EndsWith("20", StringComparison.Ordinal) && !k.StartsWith("tk60", StringComparison.Ordinal); if (lv20) k = k.Substring(0, k.Length - 2);
             // Năm phó bản: tnth, yvh là bản Anh Hùng của Thái Nhất Tháp, Kiếm Đãng
             string pbk = k == "tnth" ? "tnt" : k == "yvh" ? "yv" : k;
-            int pbi = pbk == "vkt" ? H_VKT : pbk == "dhc" ? H_DHC : pbk == "tnt" ? H_TNT : pbk == "ls" ? H_LS : pbk == "yv" ? H_YV : -1;
+            int pbi = pbk == "vkt" ? H_VKT : pbk == "dhc" ? H_DHC : pbk == "tnt" ? H_TNT : pbk == "ls" ? H_LS : pbk == "yv" ? H_YV : pbk == "ttd" ? H_TTD : pbk == "thu" ? H_THU : -1;
             bool hd = k.StartsWith("boss", StringComparison.Ordinal) || k.StartsWith("tk", StringComparison.Ordinal) || k == "ct" || k == "bsm" || k == "lh" || k == "ns" || k == "hk" || k == "tl" || k == "tl0" || k == "tlqd" || pbi >= 0;
             if (k.StartsWith("sk", StringComparison.Ordinal)) { SkSeed(g, k); return "quests"; }
             Tab = hd ? T_HD : T_NV;

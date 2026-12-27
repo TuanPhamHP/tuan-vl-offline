@@ -5,6 +5,7 @@
 #   python3 -I Tools/Jx2Gen/gen_dun_cards.py tnt   → Assets/Game/Core/Data/ThaiNhatThapCardsGen.cs (research/thai-nhat-thap/tnt_rewards.tsv)
 #   python3 -I Tools/Jx2Gen/gen_dun_cards.py ls    → Assets/Game/Core/Data/LuongSonCardsGen.cs (research/luong-son/ls_rewards.tsv)
 #   python3 -I Tools/Jx2Gen/gen_dun_cards.py dhc   → Assets/Game/Core/Data/DiaHuyenCungCardsGen.cs (research/dia-huyen-cung/dhc_rewards.tsv)
+#   python3 -I Tools/Jx2Gen/gen_dun_cards.py ttd   → Assets/Game/Core/Data/ThongThienCardsGen.cs (đọc thẳng ttd_award.lua, missionaward_equip_tbl.lua)
 # Cột "game đã có" của bảng là gợi ý của người trích (id, hằng C# như VanSuc.HUAN_CHUONG, "thú cưỡi ma209", "trang bị 153_1"); script giải hằng C#
 # bằng cách đọc Assets/Game/Core/Data/*.cs, hằng không tìm thấy thì dừng.
 import csv
@@ -100,6 +101,8 @@ GDP = {
     **{(2, 1, 30412 + k): {'Id': 'nguyen_thach_%d' % k} for k in range(1, 8)},
     # Phiếu Đổi Ngoại Trang: đổi ở thẻ Phong Hoa của Tủ áo kèm điểm Phong Hoa (Data/PhongHoa.cs, docs/thiet-ke/thoi-trang.md mục 15.8)
     (2, 1, 31233): {'Id': 'phieu_doi_ngoai_trang'},
+    # Thông Thiên Đỉnh (Data/ThongThien.cs): Khắc bản (ThoiTrang.KHAC_BAN), Cổ Linh Thạch (TrangBiBo.CO_LINH), Cổ Linh Ngọc (ThoiTrang.CO_LINH_NGOC)
+    (2, 1, 30373): {'Id': 'khac_ban'}, (2, 1, 30368): {'Id': 'co_linh_thach'}, (2, 1, 30369): {'Id': 'co_linh_ngoc'},
     # Thế Lực Ba Phe, trang sức Hào Hiệp (Data/BaPhe.cs): Lưu Li Kim, Linh Thiết, Linh Ngọc, Lôi Viêm Thạch
     (2, 1, 30684): {'Id': 'luu_li_kim'}, (2, 1, 30681): {'Id': 'linh_thiet'}, (2, 1, 30682): {'Id': 'linh_ngoc'}, (2, 1, 30683): {'Id': 'loi_viem_thach'},
 }
@@ -321,9 +324,101 @@ def parse_dhc_jingli():
             out['DHC_jingli_ao'].append(card(nm[:1].upper() + nm[1:], g, d, p, n, w, bind, 0, glob_, resolve('', g, d, p, nm)))
     return out
 
+SRV_STATIC = os.path.expanduser('~/personal/jx2offline_tuan/extract/server/settings/static_script/missions')
+
+
+def _known_gdp():
+    """Mã server → trường DunCard đã dùng ở các bảng sinh trước (*CardsGen.cs, VanKiemTrungCards.cs): món hàng Id, mẫu Tpl, Pot"""
+    k = {}
+    for f in glob.glob(os.path.join(DATA, '*CardsGen.cs')) + [os.path.join(DATA, 'VanKiemTrungCards.cs')]:
+        for m in re.finditer(r'G = (\d+), D = (\d+), P = (\d+)[^}]*?(?:Id = "([a-z0-9_]+)"|Tpl = "([0-9_]+)"|Pot = "([^"]+)")', open(f, encoding='utf8').read()):
+            g, d, p, i, t, pt = m.groups()
+            key = (int(g), int(d), int(p))
+            if key in k:
+                continue
+            k[key] = {'Id': i} if i else {'Tpl': t} if t else {'Pot': pt}
+    return k
+
+
+def _lua_text(path):
+    sys.path.insert(0, '/home/tuanpham/personal/jx2-assets/tools/rules')
+    from common import smart
+    out = []
+    for ln in open(path, 'rb').read().replace(b'\r\n', b'\n').split(b'\n'):
+        parts = re.split(rb'("[^"]*"|--.*$)', ln)
+        out.append(''.join(smart(x)[0] for x in parts if not x.startswith(b'--')))
+    return '\n'.join(out)
+
+
+def parse_ttd():
+    """
+    Hồn Đoạn Thông Thiên Đỉnh (missions/hunduantongtianding/ttd_award.lua): lá miễn phí nhóm tạp vật (TTD_khac), nhóm đồ theo ải (TTD_eq1 tới 8, nhóm
+    con là bảng đồ của missionaward_equip_tbl.lua: sư môn bộ 5, Thông Thiên, Hạo Nguyệt, Cửu Châu), lá trả phí (TTD_ib, dòng MA_SpecialAward là
+    nhóm con Thiên Môn Kim Lệnh TTD_kim). Nhóm đại tệ (Cổ Linh Thạch) trao bằng Game.ClCard nên không sinh ở đây
+    """
+    aw = _lua_text(os.path.join(SRV_STATIC, 'hunduantongtianding', 'ttd_award.lua'))
+    eq = _lua_text(os.path.join(SRV_STATIC, 'base', 'missionaward_equip_tbl.lua'))
+    known = _known_gdp()
+    items = {ln.split('\t')[0] for ln in open(os.path.join(W.ROOT, 'Jx2Data', 'items.tsv'), encoding='utf8') if not ln.startswith('#')}
+
+    def block(src, name):
+        # Nội dung giữa cặp ngoặc nhọn của "name = {…}" (đếm ngoặc; chữ trong bảng không có ngoặc nhọn)
+        m = re.search(('' if name.startswith('\\[') else r'\b') + name + r'\s*=\s*\{', src)
+        if not m:
+            sys.exit('không thấy bảng %s' % name)
+        i, dep = m.end(), 1
+        while dep:
+            dep += {'{': 1, '}': -1}.get(src[i], 0); i += 1
+        return src[m.end():i - 1]
+
+    def item_rows(txt):
+        # { {"Tên", {g,d,p,n}, hạn ngày, báo toàn server, {ô, sức}}, trọng số}
+        r = []
+        for m in re.finditer(r'\{\s*\{\s*"([^"]*)"\s*,\s*\{(\d+),(\d+),(\d+),(\d+)\}\s*,\s*(nil|\d+)\s*,\s*(nil|\d+)[^}]*\}\s*\}\s*,\s*(\d+)\s*\}', txt):
+            nm, g, d, p, n, days, glob_, w = m.groups()
+            r.append((nm.strip(), int(g), int(d), int(p), float(n), float(w), 0 if days == 'nil' else float(days) * 24, glob_ == '1'))
+        return r
+
+    def fields(g, d, p):
+        if (g, d, p) in GDP:
+            return dict(GDP[(g, d, p)])
+        if (g, d, p) in known:
+            return dict(known[(g, d, p)])
+        if g == 0 and kx_piece('%d_%d' % (d, p)):
+            return {'Kx': '%d_%d' % (d, p)}
+        if g == 0 and '%d_%d' % (d, p) in items:
+            return {'Tpl': '%d_%d' % (d, p)}
+        return {}
+    out = {}
+    out['TTD_khac'] = [card(nm, g, d, p, n, w, False, h, gl, fields(g, d, p)) for nm, g, d, p, n, w, h, gl in item_rows(block(aw, 't_other_group'))]
+    # Nhóm đồ của lá miễn phí theo ải: tỉ lệ từng bảng đồ (MA_Give…Equip)
+    subs = {'MA_GiveFactionEquip5': 'TTD_sm5', 'MA_GiveTongTianEquip': 'TTD_tt', 'MA_GiveHaoYueEquip': 'TTD_hn', 'MA_GiveJiuZhouEquip': 'TTD_cc'}
+    stg = block(aw, '_t_free_award_stage')
+    for k in range(1, 9):
+        rows = re.findall(r'\{\{(MA_\w+)\s*,\s*\{[^}]*\}\}\s*,\s*(\d+)\}', block(stg, r'\[%d\]' % k))
+        out['TTD_eq%d' % k] = [card({'TTD_sm5': 'Trang bị sư môn bộ 5', 'TTD_tt': 'Trang bị Thông Thiên', 'TTD_hn': 'Trang bị Hạo Nguyệt', 'TTD_cc': 'Trang bị Cửu Châu'}[subs[f]],
+                                    0, 0, 0, 1, float(w), False, 0, False, {'Sub': subs[f]}) for f, w in rows if f in subs and float(w) > 0]
+    ib = item_rows(block(aw, 't_ib_award'))
+    sp = re.search(r'\{\{MA_SpecialAward\s*,\s*_t_special_award\}\s*,\s*(\d+)\}', aw)
+    out['TTD_ib'] = [card(nm, g, d, p, n, w, False, h, gl, fields(g, d, p)) for nm, g, d, p, n, w, h, gl in ib]
+    if sp:
+        out['TTD_ib'].append(card('Thiên Môn Kim Lệnh', 2, 1, 30370, 1, float(sp.group(1)), False, 0, True, {'Sub': 'TTD_kim'}))
+    out['TTD_kim'] = [card(nm, g, d, p, n, w, False, h, gl, fields(g, d, p)) for nm, g, d, p, n, w, h, gl in item_rows(block(eq, 't_TianMenJinLing'))]
+    for tb, key in (('t_FactionEquip5', 'TTD_sm5'), ('t_TongTianEquip', 'TTD_tt'), ('t_HaoYueEquip', 'TTD_hn'), ('t_JiuZhouEquip', 'TTD_cc')):
+        rows = re.findall(r'\{\s*\{\s*"([^"]*)"\s*,\s*\{(\d+),(\d+),(\d+)\}.*?\}\s*,\s*(\d+)\s*\}', block(eq, tb))
+        out[key] = [card(nm.strip(), int(g), int(d), int(p), 1, float(w), False, 0, False, fields(int(g), int(d), int(p))) for nm, g, d, p, w in rows]
+    for k, v in out.items():
+        miss = sum(1 for c in v if not re.search(r'(Id|Tpl|Kx|Sub|Pot) = ', c))
+        tot = sum(float(re.search(r'W = ([0-9.]+)', c).group(1)) for c in v)
+        print('  %s: %d dòng, tổng trọng số %s, game chưa có %d' % (k, len(v), num(tot), miss))
+    extra = ['        /// <summary>Lá miễn phí rút trên N_MAX_RAND_RATE = 10000: nhóm đồ (n_equip_group_rate), nhóm đại tệ Cổ Linh Thạch (n_daibi_group_rate, Game.ClCard), còn lại nhóm tạp vật</summary>',
+             '        public const double RATE_MAX = 10000;']
+    return 'ThongThienCardsGen', 'Lật bài Hồn Đoạn Thông Thiên Đỉnh: lá miễn phí (tạp vật, đồ theo ải), lá trả phí, Thiên Môn Kim Lệnh chắc ra; bảng đồ của missionaward_equip_tbl.lua.', 'ttd_award.lua', out, extra
+
+
 def main():
     which = sys.argv[1] if len(sys.argv) > 1 else 'tnt'
-    cls, desc, src, tables, extra = {'tnt': parse_tnt, 'ls': parse_ls, 'dhc': parse_dhc}[which]()
+    cls, desc, src, tables, extra = {'tnt': parse_tnt, 'ls': parse_ls, 'dhc': parse_dhc, 'ttd': parse_ttd}[which]()
     out = ['// TỆP SINH, đừng sửa tay. Sinh bằng: python3 -I Tools/Jx2Gen/gen_dun_cards.py %s (bảng trích %s).' % (which, src),
            '// ' + desc,
            'using System.Collections.Generic;', '',

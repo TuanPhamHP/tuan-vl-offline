@@ -35,6 +35,8 @@ namespace LacKiem.Runtime
             if (d != null && d.Id == DiaHuyenCung.ID) { DhcFrame(g, d); return; }
             if (d != null && d.Id == MatThat.ID) { MtFrame(g, d); return; }
             if (d != null && d.Id == SatThu.STD_ID) { StdFrame(g, d); return; }
+            if (d != null && d.Id == ThongThien.ID) { TtdFrame(g, d); return; }
+            if (d != null && d.Id == ThaiHu.ID) { ThuFrame(g, d); return; }
             if (d != null && d.Ask == "noiquan") key = "ask";
             else if (d != null && d.Done) key = "done" + d.Stage + ":" + (int)d.Left;
             else if (d != null && d.Stage == 5 && (near = g.TkNear(out kind)) >= 0) key = $"s5:{kind}:{near}:{d.Placed}:{d.Rule}:{d.PullOrder.Count}";
