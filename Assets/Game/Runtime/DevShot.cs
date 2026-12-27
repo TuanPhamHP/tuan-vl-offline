@@ -551,7 +551,14 @@ namespace LacKiem.Runtime
             while (app.G == null || app.Hud == null) yield return null;
             var g = app.G;
             if (hudTour != null) { yield return Tour(app); yield break; }
-            if (!string.IsNullOrEmpty(fxMap) && g.Map.Def.Id != fxMap && g.Travel(fxMap)) { while (g.Channel != null || g.Map.Def.Id != fxMap) yield return null; yield return new WaitForSecondsRealtime(1); }
+            // Thần hành tới map -lk-fxmap; chuyến đi bị ngắt (bị đánh, đứng dậy) thì thôi sau 30 giây, chụp ở chỗ đang đứng (từng treo tới hết giờ)
+            if (!string.IsNullOrEmpty(fxMap) && g.Map.Def.Id != fxMap && g.Travel(fxMap))
+            {
+                float tw = Time.realtimeSinceStartup;
+                while ((g.Channel != null || g.Map.Def.Id != fxMap) && Time.realtimeSinceStartup - tw < 30) yield return null;
+                if (g.Map.Def.Id != fxMap) Debug.Log("[LK hud] chưa tới " + fxMap + ", chụp ở " + g.Map.Def.Id);
+                yield return new WaitForSecondsRealtime(1);
+            }
             g.StartTest(fxSect);
 #if !(UNITY_WEBGL && !UNITY_EDITOR)
             Quality.Dpr = hudDpr;
