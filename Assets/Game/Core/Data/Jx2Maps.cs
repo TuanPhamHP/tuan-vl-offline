@@ -555,7 +555,7 @@ namespace LacKiem.Data
             ["jx885"] = new Jx2Map { Id = "jx885", Jx = 885, N = 226, Ppu = 96, OffY = 106.66666666666667, EntryX = 117.5, EntryY = 117.5, Region = "世界地图", Batch = 3,
                 Portals = new Jx2Portal[] {  },
                 CampXY = new double[] {  }, CampSrc = new string[] {  } },
-            ["jx886"] = new Jx2Map { Id = "jx886", Jx = 886, N = 504, Ppu = 96, OffY = 224.0, EntryX = 252.5, EntryY = 245.5, Region = "世界地图", Batch = 3,
+            ["jx886"] = new Jx2Map { Id = "jx886", Jx = 886, N = 504, Ppu = 96, OffY = 224.0, EntryX = 252.5, EntryY = 246.5, Region = "世界地图", Batch = 3,
                 Portals = new Jx2Portal[] {  },
                 CampXY = new double[] {  }, CampSrc = new string[] {  } },
             ["jx889"] = new Jx2Map { Id = "jx889", Jx = 889, N = 344, Ppu = 96, OffY = 96.0, EntryX = 171.5, EntryY = 169.5, Region = "世界地图", Batch = 3,
@@ -1213,7 +1213,7 @@ namespace LacKiem.Data
             new NpcDef { Id = "jx350_10", Name = "Xa phu phía tây", Role = "xaphu", Map = "jx350", X = 91.5, Y = 188.5, Look = new Look { Body = "human", Model = "jx2:passby_006_006_006a:60", Scale = 1 }, Hint = "Thần hành, bản đồ" }, // 车夫西
             new NpcDef { Id = "jx350_11", Name = "Xa phu phía bắc", Role = "xaphu", Map = "jx350", X = 144.5, Y = 110.5, Look = new Look { Body = "human", Model = "jx2:passby_006_006_006a:60", Scale = 1 }, Hint = "Thần hành, bản đồ" }, // 车夫北
             new NpcDef { Id = "jx350_12", Name = "Bộ đầu", Role = "bounty", Map = "jx350", X = 185.5, Y = 162.5, Look = new Look { Body = "human", Model = "jx2:passby_034_040b_040b:60", Scale = 1 }, Hint = "Nhiệm vụ truy nã, lặp lại" }, // 捕头
-            new NpcDef { Id = "jx350_13", Name = "Trác Thiên Hành", Role = ChanVoData.ROLE, Hint = "Chân Võ Mật Tịch", Map = "jx350", X = 167.5, Y = 197.5, Look = new Look { Body = "human", Model = "jx2:passby_037_037_037a:55", Scale = 1 } }, // 卓天行
+            new NpcDef { Id = "jx350_13", Name = "Trác Thiên Hành", Role = ChanVoData.ROLE, Map = "jx350", X = 167.5, Y = 197.5, Look = new Look { Body = "human", Model = "jx2:passby_037_037_037a:55", Scale = 1 }, Hint = "Chân Võ Mật Tịch" }, // 卓天行
             new NpcDef { Id = "jx350_14", Name = "Chủ lôi đài", Role = Arena.ROLE, Map = "jx350", X = 202.5, Y = 117.5, Look = new Look { Body = "human", Model = "jx2:passby_003_003_003a:60", Scale = 1 }, Hint = "Lôi đài tỉ thí" }, // 擂台老板
             new NpcDef { Id = "jx350_15", Name = "Minh Chủ Kim Sơn", Role = null, Map = "jx350", X = 84.5, Y = 110.5, Look = new Look { Body = "human", Model = "jx2:passby_060_060_060a:60", Scale = 1 } }, // 金山掌门人
             new NpcDef { Id = "jx350_16", Name = "Binh mã chỉ huy sứ", Role = null, Map = "jx350", X = 192.5, Y = 171.5, Look = new Look { Body = "human", Model = "jx2:passby_060_060_060a:60", Scale = 1 } }, // 兵马指挥使

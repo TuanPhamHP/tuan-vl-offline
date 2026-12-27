@@ -829,7 +829,8 @@ JOIN_MIN = 30
 # ngắn vào thân tường, và hở đúng chỗ cổng (sprite 墙(fz)/门N không thuộc mẫu). Các map này vẽ đường đó thành ô chặn JX2, nở thêm một ô
 # mỗi bên (dải ba ô, ô game hình thoi phủ chừng ba ô JX2 mỗi chiều nên lấy mẫu ô game không lọt qua). Thành chính khác không dùng loại tường
 # này: Tuyền Châu, Dương Châu đã có ô chặn dọc tường, Phụng Tường có tường 墙体 nhưng vùng ngoài đã bị cắt (clip_reach), Đại Lý không có tường
-WALL_MAPS = {200, 300, 350}
+# 27/12/2026 thêm Phong Đô 307, Kiếm Môn quan 310, Nhạn Môn quan 604, chiến trường Nhạn Môn quan 807, Tuyền Châu Công thành chiến 886
+WALL_MAPS = {200, 300, 350, 307, 310, 604, 807, 886}
 WALL_PAT = re.compile(r'(^墙\(fz\)/(墙\d+|烽火\d+)\.spr$|^皇宫城墙\(fz\)/)')
 
 
