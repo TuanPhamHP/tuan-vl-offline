@@ -95,6 +95,15 @@ namespace LacKiem.Data
         public static readonly double[] XP_XX = { 0, 3500000, 4000000, 4500000, 5000000 };
         /// <summary>Rương Bạc 2 Thiên Kiêu Lệnh; lá trả phí Kim Rương 2 Thiên Kiêu Lệnh (t_cost)</summary>
         public const double YIN_TKL = 2, PAID_TKL = 2; public const int YIN_N = 4, CARDS = 8;
+        /// <summary>
+        /// Bảo Rương Thiên Âm Tinh Lực (npc/box1.lua, npcMod "天阴精力箱" sống 180 giây; server tắt ở mission.lua Box4 và mọi stage, chủ dự án chốt
+        /// 27/12/2026 bật lại): một rương sau ải 1, 2, 3, sau Cung Chủ của bản Thiên Kiêu và sau mỗi kẻ chủ mưu ở hậu trường; mỗi người mở một lần
+        /// (MV_IS_OPENED_BOX đặt lại mỗi ải), tốn 20 tinh lực, cần một ô trống, rút một dòng bảng DHC_jingli. Game không có dáng 箱子钱, mượn dáng
+        /// Rương Kim Cương (IBbaoxiang) [Đ]
+        /// </summary>
+        public const string JINGLI_NAME = "Bảo Rương Thiên Âm Tinh Lực", JINGLI_KEY = "IBbaoxiang", JINGLI_TABLE = "DHC_jingli";
+        public const double JINGLI_ENERGY = 20, JINGLI_LIFE = 180;
+
 
         /* ---------- Nhiệm vụ ngày (daily_task.lua) ---------- */
         public static readonly string[] TASK_NAME = { "Sơ thám", "Đại phá", "Truy hung" };

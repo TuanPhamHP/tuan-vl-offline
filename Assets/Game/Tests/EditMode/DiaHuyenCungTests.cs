@@ -109,7 +109,13 @@ namespace LacKiem.Tests
             Step(g, 2); Assert.AreEqual(2, v.Flag % 10, "hai kẻ địch chết hay Lâm Xung còn sống");
             double xp = g.C.Xp, lv = g.C.Lvl; KillBoss(g);
             Assert.AreEqual("after", v.Phase); Assert.IsTrue(g.C.Lvl > lv || g.C.Xp > xp);
-            Assert.AreEqual(5, v.Chests.Count, "1 Rương Đồng + 4 Rương Bạc");
+            Assert.AreEqual(6, v.Chests.Count, "1 Rương Đồng + 4 Rương Bạc + Bảo Rương Thiên Âm Tinh Lực");
+            // Bảo Rương Thiên Âm Tinh Lực (box1.lua): tốn 20 tinh lực, mở một lần, sống 180 giây
+            var jl = v.Chests.ConvertAll(id => Mob(g, id)).First(m => m.Name == DiaHuyenCung.JINGLI_NAME); Near(g, jl);
+            Assert.AreEqual(DiaHuyenCung.JINGLI_LIFE, v.Life[jl.Id], 0.5);
+            g.C.Mats[TinhLuc.K_POINTS] = 10; g.C.Mats[TinhLuc.K_AT] = g.C.Epoch; StringAssert.Contains("Tinh Lực không đủ", g.DhcChestWhy(jl.Id));
+            g.C.Mats[TinhLuc.K_POINTS] = 30; Assert.IsTrue(g.DhcChestOpen(jl.Id)); Assert.AreEqual(10, g.TinhLucNow, 1e-9); Assert.IsFalse(v.Chests.Contains(jl.Id));
+
             var yin = v.Chests.ConvertAll(id => Mob(g, id)).First(m => m.Name == "Rương Bạc"); Near(g, yin); StringAssert.Contains("2 Thiên Kiêu Lệnh", g.DhcChestWhy(yin.Id));
             g.C.Mats[ThuongHai.TKL] = 2; Assert.IsTrue(g.DhcChestOpen(yin.Id)); Assert.AreEqual(0, g.TklHave()); Assert.AreEqual(2, g.C.Mats[DiaHuyenCung.K_SCORE], 1e-9);
             // Trung Điện: Ngục Tốt, bốn Tuyền Cứ, người chạy
@@ -175,7 +181,8 @@ namespace LacKiem.Tests
             g.Player.Hp = 0; g.Player.State = "dead"; for (int i = 0; i < (int)(DiaHuyenCung.GOD_REVIVE / DT) + 2; i++) g.Tick(DT);
             Assert.IsFalse(g.Dead); Assert.IsTrue(g.Player.Buffs.Exists(x => x.Id == "dhc_vodich"));
             foreach (var id in v.Adds.ToList()) { var m = Mob(g, id); if (m != null) m.Hp = 0; }
-            Step(g); Assert.AreEqual(DiaHuyenCung.ST_XX, d.Stage); Assert.AreEqual(10, v.Chests.Count, "con thứ 3 thêm Rương Đồng + 4 Rương Bạc");
+            Step(g); Assert.AreEqual(DiaHuyenCung.ST_XX, d.Stage); Assert.AreEqual(11, v.Chests.Count, "Cung Chủ thêm Bảo Rương Thiên Âm Tinh Lực, con thứ 3 thêm Rương Đồng + 4 Rương Bạc");
+
         }
 
         [Test]

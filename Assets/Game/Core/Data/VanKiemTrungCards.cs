@@ -70,7 +70,8 @@ namespace LacKiem.Data
             C("Cây Bát Nhã", 2, 0, 398, 1, 600, true, 7, false, "hat_bo_de_vang", null),
             C("Cây Tứ Linh", 2, 1, 30269, 1, 600, true, 7, false, "hat_ho_lo", null),
             C("Tu Chân Yếu Quyết", 2, 0, 554, 1, 600, true, 7, false, Jx2Books.K_TU_CHAN, null),
-            C("Thiên Lý Truyền Âm Phù Chỉ", 2, 1, 3508, 1, 300, true, 0, false, null, null),
+            C("Thiên Lý Truyền Âm Phù Chỉ", 2, 1, 3508, 1, 300, true, 0, false, LatVat.PHU, null),
+
             C("Tứ Linh Quy Nguyên Đơn", 2, 1, 30352, 1, 500, true, 7, false, null, null),
             C("Bồi Nguyên Đơn", 2, 1, 30351, 1, 600, true, 7, false, null, null),
             C("Băng Tinh Thạch", 2, 1, 30554, 1, 500, true, 0, false, MonPhoBan.BANG_TINH, null),

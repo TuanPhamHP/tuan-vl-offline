@@ -72,7 +72,7 @@ namespace LacKiem.Data
             ["TY_free1"] = new[]
             {
                 new DunCard { Name = "Tu Chân Yếu Quyết", G = 2, D = 0, P = 554, N = 1, W = 50000, Hours = 168, Bind = true, Id = "tu_chan_yeu_quyet" },
-                new DunCard { Name = "Thiên Lý Truyền Âm Phù Chỉ", G = 2, D = 1, P = 3508, N = 1, W = 30000, Bind = true },
+                new DunCard { Name = "Thiên Lý Truyền Âm Phù Chỉ", G = 2, D = 1, P = 3508, N = 1, W = 30000, Bind = true, Id = "thien_ly_truyen_am" },
                 new DunCard { Name = "Tứ Linh Quy Nguyên Đơn", G = 2, D = 1, P = 30352, N = 1, W = 40000, Hours = 168, Bind = true, Id = "tu_linh_quy_nguyen_don" },
                 new DunCard { Name = "Bồi Nguyên Đơn", G = 2, D = 1, P = 30351, N = 1, W = 40000, Hours = 168, Bind = true, Id = "boi_nguyen_don" },
                 new DunCard { Name = "Băng Tinh Thạch", G = 2, D = 1, P = 30554, N = 1, W = 40000, Bind = true, Id = "bang_tinh_thach" },
@@ -119,7 +119,7 @@ namespace LacKiem.Data
             ["TY_free2"] = new[]
             {
                 new DunCard { Name = "Tu Chân Yếu Quyết", G = 2, D = 0, P = 554, N = 1, W = 50000, Hours = 168, Bind = true, Id = "tu_chan_yeu_quyet" },
-                new DunCard { Name = "Thiên Lý Truyền Âm Phù Chỉ", G = 2, D = 1, P = 3508, N = 1, W = 30000, Bind = true },
+                new DunCard { Name = "Thiên Lý Truyền Âm Phù Chỉ", G = 2, D = 1, P = 3508, N = 1, W = 30000, Bind = true, Id = "thien_ly_truyen_am" },
                 new DunCard { Name = "Tứ Linh Quy Nguyên Đơn", G = 2, D = 1, P = 30352, N = 1, W = 40000, Hours = 168, Bind = true, Id = "tu_linh_quy_nguyen_don" },
                 new DunCard { Name = "Bồi Nguyên Đơn", G = 2, D = 1, P = 30351, N = 1, W = 40000, Hours = 168, Bind = true, Id = "boi_nguyen_don" },
                 new DunCard { Name = "Băng Tinh Thạch", G = 2, D = 1, P = 30554, N = 1, W = 40000, Bind = true, Id = "bang_tinh_thach" },

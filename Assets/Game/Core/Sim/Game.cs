@@ -347,7 +347,7 @@ namespace LacKiem.Sim
         /* ---------------- Vòng lặp ---------------- */
         public void Tick(double dt)
         {
-            var c = C; var p = Player; c.Clock += dt; c.Stat.Time += dt; CombatT += dt; StaminaTick(dt); KmSkillTick(dt);
+            var c = C; var p = Player; c.Clock += dt; c.Stat.Time += dt; CombatT += dt; StaminaTick(dt); KmSkillTick(dt); LvTick();
             // Sát khí: nhịp online, xóa khi vào phó bản (Sim/Game.SatKhi.cs)
             SkTick(dt);
             c.Epoch += dt * 1000; double day = Economy.DayOf(c.Epoch); if (day != c.Daily.Day) { c.Daily.Day = day; c.Daily.Deaths = 0; c.Daily.Tk = 0; } if (day != Sumon.Day) SumonDay();

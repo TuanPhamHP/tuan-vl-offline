@@ -83,7 +83,9 @@ namespace LacKiem.Runtime
             if (chest != null)
             {
                 var cid = chest.Id; var cw = g.DhcChestWhy(cid);
-                txt += chest.Name == "Rương Bạc" ? $" Rương Bạc: mở tốn {Fmt.Num(DiaHuyenCung.YIN_TKL)} Thiên Kiêu Lệnh." : chest.Name == "Kim Rương" ? $" Kim Rương: một lá miễn phí, tối đa 8 lá trả phí ({Fmt.Num(DiaHuyenCung.PAID_TKL)} Thiên Kiêu Lệnh mỗi lá)." : "";
+                txt += chest.Name == "Rương Bạc" ? $" Rương Bạc: mở tốn {Fmt.Num(DiaHuyenCung.YIN_TKL)} Thiên Kiêu Lệnh." : chest.Name == "Kim Rương" ? $" Kim Rương: một lá miễn phí, tối đa 8 lá trả phí ({Fmt.Num(DiaHuyenCung.PAID_TKL)} Thiên Kiêu Lệnh mỗi lá)."
+                    : chest.Name == DiaHuyenCung.JINGLI_NAME ? $" {DiaHuyenCung.JINGLI_NAME}: mở tốn {Fmt.Num(DiaHuyenCung.JINGLI_ENERGY)} Tinh Lực (đang có {Fmt.Num(g.TinhLucNow)})." : "";
+
                 if (cw == null) row.Add(UiArt.Gold("Mở " + chest.Name, () => g.DhcChestOpen(cid), 32, 14)); else txt += " " + cw;
             }
             if (v.KimOpened)

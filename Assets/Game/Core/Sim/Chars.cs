@@ -490,7 +490,17 @@ namespace LacKiem.Sim
                     else if (nd.Id == KinhMach.SK_PHA_PHU && c.Mats[KinhMach.K_PHA_PHU_END] > c.Clock) foreach (var f in KinhMach.PhaPhuLive(Math.Min(6, kl))) AddAffix(c, a, p, f);
                     else if (nd.Id == KinhMach.SK_CAP_TOC && c.Mats[KinhMach.K_CAP_TOC] > 0) foreach (var f in KinhMach.CapTocLive(Math.Min(6, kl), (int)Math.Max(0, Math.Min(9, c.Mats[KinhMach.K_CAP_TOC_N])))) AddAffix(c, a, p, f);
                 }
+            // Thuốc, bánh có hạn (Data/LatVat.cs, Sim/Game.LatVat.cs): giờ hết ở c.Mats theo c.Clock; Ngũ Hoa, Thất Hoa nhóm 196 một món, Bánh ít
+            // Bát Bảo cả năm tiềm năng, Bánh ít chân gà sinh lực tối đa theo phần trăm. Mảng dòng dựng sẵn, không cấp phát
+            if (c.Mats != null)
+            {
+                int tnt = (int)c.Mats[LatVat.K_TNT];
+                if (tnt >= 1 && tnt <= LatVat.TNT.Length && c.Mats[LatVat.K_TNT_END] > c.Clock) foreach (var f in LatVat.TNT_LIVE[tnt - 1]) AddAffix(c, a, p, f);
+                if (c.Mats[LatVat.K_BB_END] > c.Clock) foreach (var f in LatVat.BB_LIVE) AddAffix(c, a, p, f);
+                if (c.Mats[LatVat.K_GA_END] > c.Clock) foreach (var f in LatVat.GA_LIVE) AddAffix(c, a, p, f);
+            }
             // Dung Luyện (Data/DungLuyen.cs): hai thuộc tính theo cấp mỗi vị trí, chỉ khi ô đó đang mặc món còn hiệu lực
+
             if (c.Mats != null)
                 for (int dp = 0; dp < DungLuyen.SLOT.Length; dp++)
                 {

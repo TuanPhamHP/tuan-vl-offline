@@ -693,7 +693,8 @@ namespace LacKiem.Runtime.UI
 
         /// <summary>
         /// Quà chiến trường: hết trận có điểm tích lũy, công trạng, kinh nghiệm (ChienTruong.Award) và Huân chương anh hùng khi thắng
-        /// (ChienTruong.HC_WIN); đổi ở bàn đổi thưởng các bậc ChienTruong.AWARD (Đô Thống, Tiên Phong, Tướng Quân, Nguyên Soái, Lôi Hổ Dũng Sĩ)
+        /// (LatVat.QC_HC_WIN, KSG_HC); Quân Công Chương chọn trước; đổi ở bàn đổi thưởng các bậc ChienTruong.AWARD (Đô Thống, Tiên Phong, Tướng Quân, Nguyên Soái, Lôi Hổ Dũng Sĩ)
+
         /// theo phe của người chơi, chưa chọn phe thì phe Tống
         /// </summary>
         List<GiftGroup> CtGifts(Game g)
@@ -703,8 +704,15 @@ namespace LacKiem.Runtime.UI
             var dtl = Tinted(GiftOf(ItemArt.DiemTichLuy(true), DTL_NAME, 0, BD_PT)); dtl.NoNum = true; dtl.Note = DTL_DESC; dtl.NoteCol = Theme.LORE; end.Gifts.Add(dtl);
             var ct = Tinted(GiftOf(ItemArt.Get("cong_trang", true), "Công trạng", 0, BD_PT)); ct.NoNum = true; end.Gifts.Add(ct);
             end.Gifts.Add(XpGift(0));
-            if (ChienTruong.HC_WIN > 0) end.Gifts.Add(GoodsGift(VanSuc.HUAN_CHUONG, ChienTruong.HC_WIN));
+            // Huân chương anh hùng khi thắng không dùng Quân Công: phần của NPC báo danh cộng phần thưởng thêm KSG (Game.EndBattle)
+            double hcWin = LatVat.QC_HC_WIN[0] + LatVat.KSG_HC * LatVat.KsgRate(0, true);
+            if (hcWin > 0) end.Gifts.Add(GoodsGift(VanSuc.HUAN_CHUONG, hcWin));
             r.Add(end);
+            // Quân Công Chương chọn trước ở NPC báo danh (Game.QcChoose): hết trận tự trừ một cái
+            var qc = new GiftGroup { Title = "Quân Công Chương", Note = "chọn ở NPC báo danh" };
+            for (int k = 1; k < LatVat.QC.Length; k++) qc.Gifts.Add(GoodsGift(LatVat.QC[k], 1));
+            r.Add(qc);
+
             var shop = new GiftGroup { Title = "Đổi bằng điểm tích lũy", Note = "cần đủ quân hàm" };
             string side = string.IsNullOrEmpty(c.Side) ? Points.SIDE_TONG : c.Side;
             foreach (var a in ChienTruong.AWARD)

@@ -225,7 +225,8 @@ Số động tác theo kiểu (rút từ `kieu.tsv`): nhóm cũ có 25–29 đ�
 
 - **Mã Bài** (2/1/371, `script/item/mapai.lua`): nguồn trong server chỉ là sự kiện VN đã qua (`online_activites/2010_04`, `online/viet_event/200911`), không bảng rơi nào có món này **[S]**. API `GainMountTimed` đã sẵn.
 - **Thái Hư Huyễn Cảnh, Bát Quái bài – Chấn** (2/1/474): đổi 1 bài lấy Xích Thố, Trảo Hoàng Phi Điện, Hốt Lôi Bác khóa, không hạn, tối đa 5 lần mỗi ngày (`太虚幻境/award.lua:411–460`) **[S]**; chờ có phó bản Thái Hư 8 ải.
-- **Nâng bản Đẹp** bằng 1.000 mảnh (`collect/horse_upgrade.txt`, 153 cặp): SO2GameSvrD không có thao tác nâng, không script server nào đọc bảng, không script nào phát món 30100–30275 **[S]**.
+- **Nâng bản Đẹp** bằng 1.000 mảnh (`collect/horse_upgrade.txt`, 153 cặp): SO2GameSvrD không có thao tác nâng, không script server nào đọc bảng, không script nào phát món 30100–30275 **[S]**. Đã làm ngày 27/12/2026 theo chủ dự án chốt (`docs/thiet-ke/mon-pho-ban.md` mục 2.2): 152 cặp 120% lên 140% (`Mounts.UPGRADE`, `Game.MountUpgrade`), chỉ con vĩnh viễn ở ô thú cưỡi.
+
 - **Cưỡi đôi** (`INTERACTIVE_SHARE_RIDE`, cột `DoubleRide`): cần người thứ hai; ứng viên là đồng đội bot hoặc phu thê.
 - **Kinh mạch** (huyệt Thần Quyết, dòng 201 tốc lên ngựa 100–200), **Kim Xà 13252** (dòng ẩn của Giày Kim Xà 3 sao), **roi ngựa** (không có món nào trong server lẫn client).
 

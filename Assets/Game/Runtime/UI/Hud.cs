@@ -892,6 +892,18 @@ namespace LacKiem.Runtime
                         var turns = $"Hôm nay còn {g.BattleTurns()}/{ChienTruong.DAILY} trận. Quân hàm {Points.RANKS[Chars.RankOf(c) - 1]}, điểm tích lũy {Fmt.Num(c.MeritSpend)}.";
                         var why = g.SignUpWhy(npcId);
                         if (why != null) { Say(turns); Why(why); } else sh.Task(turns).Gold("Báo danh vào trận", () => { CloseNpc(); g.SignUp(bid); });
+                        // Quân Công Chương chọn trước (Game.QcChoose, sign_up_npc.lua): hết trận tự trừ một cái, nhân công trạng, kinh nghiệm, Huân chương
+                        int qcCur = g.QcPick;
+                        Say(qcCur == 0 ? "Nhận thưởng trận tới: không dùng Quân Công Chương." : $"Nhận thưởng trận tới: dùng 1 {ItemLooks.Goods(LatVat.QC[qcCur]).Name}, hết trận tự trừ.");
+                        for (int k = 0; k < LatVat.QC.Length; k++)
+                        {
+                            if (k == qcCur) continue;
+                            int qk = k; string qid = LatVat.QC[k];
+                            string qn = k == 0 ? "Không dùng Quân Công Chương" : $"{ItemLooks.Goods(qid).Name} (có {Fmt.Num(g.GoodsHave(qid, false) + g.GoodsHave(qid, true))})";
+                            sh.Choice(qn, () => { g.QcChoose(qk); npcRev = -1; }, sub: k == 0 ? null : $"Công trạng ×{Fmt.Num(LatVat.QC_MERIT[k])}, kinh nghiệm ×{Js.Num(LatVat.QC_XP[k]).Replace('.', ',')}",
+                                why: g.QcPickWhy(k), pic: k == 0 ? null : ItemArt.Goods(qid, true));
+                        }
+
                         // Nâng Thương Ưng +14 đang mặc lên Lôi Hổ (cửa hàng 3038 của server)
                         CtUpBox(true);
                         // Hỏa Phụng Linh mỗi tuần theo quân hàm (Nguyên Soái 3, Tướng Quân 1)

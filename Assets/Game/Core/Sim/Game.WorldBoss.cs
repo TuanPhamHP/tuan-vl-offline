@@ -629,8 +629,9 @@ namespace LacKiem.Sim
         double GoodsAll(string id) => Math.Max(0, GoodsHave(id, false)) + Math.Max(0, GoodsHave(id, true));
         /// <summary>Tiền bán n món id cho tiệm (Đồng)</summary>
         public double SellGoodsValue(string id, double n) => GoodsSellPrice(id) * n;
-        /// <summary>Giá bán một món cho tiệm: món thưởng boss thế giới (WorldBoss.SELL) hay món rơi Lan Hoa (LanHoa.SELL); 0 là không bán</summary>
-        static double GoodsSellPrice(string id) => id == null ? 0 : WorldBoss.GOODS[id] != null ? WorldBoss.SELL[id] : LanHoa.GOODS[id] != null ? LanHoa.SELL[id] : 0;
+        /// <summary>Giá bán một món cho tiệm: món thưởng boss thế giới (WorldBoss.SELL), món rơi Lan Hoa (LanHoa.SELL) hay Thiên Lý Truyền Âm Phù Chỉ (LatVat.SELL); 0 là không bán</summary>
+        static double GoodsSellPrice(string id) => id == null ? 0 : WorldBoss.GOODS[id] != null ? WorldBoss.SELL[id] : LanHoa.GOODS[id] != null ? LanHoa.SELL[id] : LatVat.SELL[id];
+
         /// <summary>
         /// Vì sao chưa bán được n món id; null là bán được. Chỉ món thưởng boss thế giới, món rơi Lan Hoa chưa có công dụng (WorldBoss.GOODS,
         /// LanHoa.GOODS) bán cho tiệm

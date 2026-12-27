@@ -87,6 +87,16 @@ Rương rải ±5 ô thế giới quanh chỗ boss gục:
 - Rương Bạc tốn 2 Thiên Kiêu Lệnh mỗi rương, bảng chung `DHC_yin`.
 - Thiên Âm Mật Rương ở hậu trường, bảng `DHC_mat1` tới `4` theo bậc boss.
 - Kim Rương 1, 2 cho một lá miễn phí (`DHC_jin_free1`, `2`) và tối đa 8 lá trả phí (`DHC_jin_IB1`, `2`), mỗi lá 2 Thiên Kiêu Lệnh.
+- Bảo Rương Thiên Âm Tinh Lực, bảng `DHC_jingli` (thêm ngày 27/12/2026, xem dưới).
+
+**Bảo Rương Thiên Âm Tinh Lực** (`npc/box1.lua`; `DiaHuyenCung.JINGLI_*`, `Game.DhcJingli`). Server đã tắt rương này: `Box4` bị chú thích ở `mission.lua` và ở `giveAward` của cả năm stage. Chủ dự án chốt 27/12/2026 bật lại theo đúng chỗ cũ:
+
+- Một rương sau ải 1, 2, 3, sau Cung Chủ của bản Thiên Kiêu (`stagex.lua` chỉ tạo khi kẻ gục là Cung Chủ) và sau mỗi kẻ chủ mưu ở hậu trường. Rương sống 180 giây (npcMod "天阴精力箱").
+- Mở tốn 20 tinh lực (`ModifyEnergy(-20)`), cần một ô hành trang trống. Mỗi người mở một lần mỗi ải (`MV_IS_OPENED_BOX` đặt lại khi qua ải), nên game bỏ rương khi người chơi đã mở. Thiếu tinh lực thì báo "Tinh Lực không đủ, không thể mở Rương Thiên Âm Tinh Lực."
+- Bảng `DHC_jingli` sinh từ `tJingLiAward` của `box1.lua` (`gen_dun_cards.py parse_dhc_jingli`): Mảnh Thiên Môn, áo choàng Kim Xà ngẫu nhiên (nhóm con `DHC_jingli_ao` từ `rand_start_equip`), Thiết Tinh, Bí Ngân, Băng Tinh Thạch, Thiên thạch, Linh Thạch Nguyên Thạch cấp 4 tới 6, Tẩy Tâm Thạch, Luyện Lô Thiết, năm Ngũ Hoa Tụ Nguyên Tán mỗi loại 200, bốn thuốc. Ba dòng Ngân Quyển của hệ VIP game chưa có nên chỉ ghi nhật ký.
+- Thêm theo bảng rương Thiên Âm của VNG (12/08/2013, không ghi trọng số, chủ dự án chốt nguồn): mười Thất Hoa Tụ Nguyên Tán mỗi loại 100, Nguyên Thạch cấp 1, 2, 3 là 600, 500, 400, cấp 7 là 50. Các trọng số này là [Đ].
+- Game không có dáng 箱子钱 nên rương mượn dáng Rương Kim Cương (`IBbaoxiang`) [Đ]. Thẻ Hoạt động có nhóm quà "Rương Tinh Lực" đọc thẳng bảng `DHC_jingli` (`PhoBanQua`).
+
 
 Món ra theo `DunCard` như Lương Sơn. Món chưa có trong game thì nhật ký ghi tên, và chủ dự án chốt làm các món đó ở một vòng riêng sau chuỗi Hỏa Phụng. Không bảng nào của Địa Huyền Cung có Tẩy Tủy Đơn. Rương cũng lệch như Vạn Kiếm Trũng [Đ]: Rương Đồng không gieo xúc xắc, Rương Bạc và Mật Rương không chia cho đồng đội, và chỉ người chơi lật bài.
 
@@ -111,5 +121,6 @@ Mỗi việc thêm 1 Huân chương anh hùng và một món rút ở bảng t�
 
 ## 7. Kiểm tra
 
-- `Tests/EditMode/DiaHuyenCungTests.cs`: dữ liệu và lưới, điều kiện vào, ba điện bản thường (sự kiện, thưởng thêm, người chạy, bẫy 2, con tin hóa Cương Thi, Kim Rương), hậu trường bốn boss và Mật Rương, bản Thiên Kiêu năm kẻ địch và hồi sinh, bẫy, hết hạn, nhiệm vụ ngày, lưu trong phó bản.
+- `Tests/EditMode/DiaHuyenCungTests.cs`: dữ liệu và lưới, điều kiện vào, ba điện bản thường (sự kiện, thưởng thêm, người chạy, bẫy 2, con tin hóa Cương Thi, Kim Rương, Bảo Rương Thiên Âm Tinh Lực), hậu trường bốn boss và Mật Rương, bản Thiên Kiêu năm kẻ địch và hồi sinh, bẫy, hết hạn, nhiệm vụ ngày, lưu trong phó bản. Bảng rương tinh lực kiểm thêm ở `LatVatTests.RuongThienAmTinhLuc`.
+
 - Auto không tự vào Địa Huyền Cung. NPC Vân Hi Hòa mới và việc dời NPC ở Phượng Tường làm việc sư môn "gặp người" chọn NPC khác đi một chút, như các phó bản trước.

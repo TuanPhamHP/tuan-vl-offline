@@ -1,5 +1,5 @@
-// TỆP SINH, đừng sửa tay. Sinh bằng: python3 -I Tools/Jx2Gen/gen_dun_cards.py dhc (bảng trích research/dia-huyen-cung/dhc_rewards.tsv).
-// Thưởng Địa Huyền Cung: Rương Đồng, Rương Bạc, Kim Rương 1, 2, bốn bậc Thiên Âm Mật Rương, nhiệm vụ ngày.
+// TỆP SINH, đừng sửa tay. Sinh bằng: python3 -I Tools/Jx2Gen/gen_dun_cards.py dhc (bảng trích research/dia-huyen-cung/dhc_rewards.tsv; script/missions/dixuangong/npc/box1.lua).
+// Thưởng Địa Huyền Cung: Rương Đồng, Rương Bạc, Kim Rương 1, 2, bốn bậc Thiên Âm Mật Rương, nhiệm vụ ngày, Bảo Rương Thiên Âm Tinh Lực.
 using System.Collections.Generic;
 
 namespace LacKiem.Data
@@ -96,7 +96,7 @@ namespace LacKiem.Data
                 new DunCard { Name = "Cây Bát Nhã", G = 2, D = 0, P = 398, N = 1, W = 600, Hours = 168, Bind = true, Id = "hat_bo_de_vang" },
                 new DunCard { Name = "Cây Tứ Linh", G = 2, D = 1, P = 30269, N = 1, W = 600, Hours = 168, Bind = true, Id = "hat_ho_lo" },
                 new DunCard { Name = "Tu Chân Yếu Quyết", G = 2, D = 0, P = 554, N = 1, W = 600, Hours = 168, Bind = true, Id = "tu_chan_yeu_quyet" },
-                new DunCard { Name = "Thiên Lý Truyền Âm Phù Chỉ", G = 2, D = 1, P = 3508, N = 1, W = 300, Bind = true },
+                new DunCard { Name = "Thiên Lý Truyền Âm Phù Chỉ", G = 2, D = 1, P = 3508, N = 1, W = 300, Bind = true, Id = "thien_ly_truyen_am" },
                 new DunCard { Name = "Tứ Linh Quy Nguyên Đơn", G = 2, D = 1, P = 30352, N = 1, W = 500, Hours = 168, Bind = true, Id = "tu_linh_quy_nguyen_don" },
                 new DunCard { Name = "Bồi Nguyên Đơn", G = 2, D = 1, P = 30351, N = 1, W = 600, Hours = 168, Bind = true, Id = "boi_nguyen_don" },
                 new DunCard { Name = "Băng Tinh Thạch", G = 2, D = 1, P = 30554, N = 1, W = 500, Bind = true, Id = "bang_tinh_thach" },
@@ -158,7 +158,7 @@ namespace LacKiem.Data
                 new DunCard { Name = "Cây Bát Nhã", G = 2, D = 0, P = 398, N = 1, W = 600, Hours = 168, Bind = true, Id = "hat_bo_de_vang" },
                 new DunCard { Name = "Cây Tứ Linh", G = 2, D = 1, P = 30269, N = 1, W = 600, Hours = 168, Bind = true, Id = "hat_ho_lo" },
                 new DunCard { Name = "Tu Chân Yếu Quyết", G = 2, D = 0, P = 554, N = 1, W = 600, Hours = 168, Bind = true, Id = "tu_chan_yeu_quyet" },
-                new DunCard { Name = "Thiên Lý Truyền Âm Phù Chỉ", G = 2, D = 1, P = 3508, N = 1, W = 300, Bind = true },
+                new DunCard { Name = "Thiên Lý Truyền Âm Phù Chỉ", G = 2, D = 1, P = 3508, N = 1, W = 300, Bind = true, Id = "thien_ly_truyen_am" },
                 new DunCard { Name = "Tứ Linh Quy Nguyên Đơn", G = 2, D = 1, P = 30352, N = 1, W = 500, Hours = 168, Bind = true, Id = "tu_linh_quy_nguyen_don" },
                 new DunCard { Name = "Bồi Nguyên Đơn", G = 2, D = 1, P = 30351, N = 1, W = 600, Hours = 168, Bind = true, Id = "boi_nguyen_don" },
                 new DunCard { Name = "Băng Tinh Thạch", G = 2, D = 1, P = 30554, N = 1, W = 500, Bind = true, Id = "bang_tinh_thach" },
@@ -288,7 +288,7 @@ namespace LacKiem.Data
                 new DunCard { Name = "Ma Đao Thạch cấp 1", G = 2, D = 1, P = 30428, N = 1, W = 1500, Bind = true, Id = "ma_dao_thach_1" },
                 new DunCard { Name = "Thiết Tinh cấp 1", G = 2, D = 1, P = 30533, N = 1, W = 3000, Bind = true, Id = "thiet_tinh_cap_1" },
                 new DunCard { Name = "Bồi Nguyên Đơn", G = 2, D = 1, P = 30351, N = 1, W = 4500, Bind = true, Id = "boi_nguyen_don" },
-                new DunCard { Name = "Thiên Lý Truyền Âm Phù Chỉ", G = 2, D = 1, P = 3508, N = 1, W = 500, Bind = true },
+                new DunCard { Name = "Thiên Lý Truyền Âm Phù Chỉ", G = 2, D = 1, P = 3508, N = 1, W = 500, Bind = true, Id = "thien_ly_truyen_am" },
                 new DunCard { Name = "Thiết Tinh cấp 2", G = 2, D = 1, P = 30534, N = 1, W = 500, Bind = true, Id = "thiet_tinh_cap_2" },
             },
             ["DHC_daily2"] = new[]
@@ -299,7 +299,7 @@ namespace LacKiem.Data
                 new DunCard { Name = "Ma Đạo Thạch cấp 2", G = 2, D = 1, P = 30429, N = 1, W = 1000, Bind = true, Id = "ma_dao_thach_2" },
                 new DunCard { Name = "Thiết Tinh cấp 2", G = 2, D = 1, P = 30534, N = 1, W = 2500, Bind = true, Id = "thiet_tinh_cap_2" },
                 new DunCard { Name = "Thiên thạch", G = 2, D = 2, P = 8, N = 1, W = 700, Bind = true, Id = "thien_thach" },
-                new DunCard { Name = "bánh ít Bác Bảo", G = 2, D = 1, P = 1125, N = 1, W = 300, Bind = true },
+                new DunCard { Name = "bánh ít Bác Bảo", G = 2, D = 1, P = 1125, N = 1, W = 300, Bind = true, Id = "banh_it_bat_bao" },
                 new DunCard { Name = "Cây Bát Nhã nhỏ", G = 2, D = 0, P = 504, N = 1, W = 600, Bind = true, Id = "hat_bo_de_binh_dan" },
             },
             ["DHC_daily3"] = new[]
@@ -312,6 +312,64 @@ namespace LacKiem.Data
                 new DunCard { Name = "Tứ Linh Quy Nguyên Đơn", G = 2, D = 1, P = 30352, N = 1, W = 1000, Bind = true, Id = "tu_linh_quy_nguyen_don" },
                 new DunCard { Name = "Cây Bát Nhã", G = 2, D = 0, P = 398, N = 1, W = 500, Bind = true, Id = "hat_bo_de_vang" },
                 new DunCard { Name = "Băng Tinh Thạch", G = 2, D = 1, P = 30554, N = 1, W = 1000, Bind = true, Id = "bang_tinh_thach" },
+            },
+            ["DHC_jingli"] = new[]
+            {
+                new DunCard { Name = "Mảnh Thiên Môn", G = 2, D = 1, P = 30410, N = 1, W = 600, Bind = true, Id = "manh_thien_mon" },
+                new DunCard { Name = "Áo choàng ngẫu nhiên", G = 0, D = 0, P = 0, N = 1, W = 1000, Sub = "DHC_jingli_ao" },
+                new DunCard { Name = "Thiết Tinh cấp 2", G = 2, D = 1, P = 30534, N = 1, W = 600, Bind = true, Id = "thiet_tinh_cap_2" },
+                new DunCard { Name = "Thiết Tinh cấp 3", G = 2, D = 1, P = 30535, N = 1, W = 200, Bind = true, Id = "thiet_tinh_cap_3" },
+                new DunCard { Name = "Bí Ngân Toản", G = 2, D = 1, P = 30538, N = 1, W = 100, Bind = true, Id = "bi_ngan_toan" },
+                new DunCard { Name = "Bí Ngân Chùy", G = 2, D = 1, P = 30539, N = 1, W = 100, Bind = true, Id = "bi_ngan_chuy" },
+                new DunCard { Name = "Băng Tinh Thạch", G = 2, D = 1, P = 30554, N = 1, W = 500, Bind = true, Id = "bang_tinh_thach" },
+                new DunCard { Name = "Mảnh Thiên thạch", G = 2, D = 2, P = 7, N = 1, W = 250, Bind = true, Id = "manh_thien_thach" },
+                new DunCard { Name = "Thiên thạch", G = 2, D = 2, P = 8, N = 1, W = 525, Bind = true, Id = "thien_thach" },
+                new DunCard { Name = "Thiên Thạch Tinh Thạch", G = 2, D = 1, P = 1009, N = 1, W = 25, Bind = true, Global = true, Id = "thien_thach_tinh_thach" },
+                new DunCard { Name = "Linh Thạch Nguyên Thạch cấp 4", G = 2, D = 1, P = 30416, N = 1, W = 300, Bind = true, Id = "nguyen_thach_4" },
+                new DunCard { Name = "Linh Thạch Nguyên Thạch cấp 5", G = 2, D = 1, P = 30417, N = 1, W = 200, Bind = true, Id = "nguyen_thach_5" },
+                new DunCard { Name = "Linh Thạch Nguyên Thạch cấp 6", G = 2, D = 1, P = 30418, N = 1, W = 100, Bind = true, Global = true, Id = "nguyen_thach_6" },
+                new DunCard { Name = "Ngân Quyển", G = 0, D = 0, P = 0, N = 10, W = 800 },
+                new DunCard { Name = "Ngân Quyển", G = 0, D = 0, P = 0, N = 20, W = 200 },
+                new DunCard { Name = "Ngân Quyển", G = 0, D = 0, P = 0, N = 100, W = 100 },
+                new DunCard { Name = "Cấp 2 Tẩy Tâm Thạch", G = 2, D = 1, P = 30522, N = 1, W = 500, Bind = true, Id = "tay_tam_thach_2" },
+                new DunCard { Name = "Cấp 2 Luyện Lô Thiết", G = 2, D = 1, P = 30528, N = 1, W = 500, Bind = true, Id = "luyen_lo_thiet_2" },
+                new DunCard { Name = "Cấp 3 Tẩy Tâm Thạch", G = 2, D = 1, P = 30523, N = 1, W = 100, Bind = true, Global = true, Id = "tay_tam_thach_3" },
+                new DunCard { Name = "Cấp 3 Luyện Lô Thiết", G = 2, D = 1, P = 30529, N = 1, W = 100, Bind = true, Global = true, Id = "luyen_lo_thiet_3" },
+                new DunCard { Name = "Ngũ Hoa Tụ Nguyên Tán (sức mạnh)", G = 1, D = 0, P = 261, N = 1, W = 200, Id = "ngu_hoa_coluc" },
+                new DunCard { Name = "Ngũ Hoa Tụ Nguyên Tán (nội công)", G = 1, D = 0, P = 262, N = 1, W = 200, Id = "ngu_hoa_noinang" },
+                new DunCard { Name = "Ngũ Hoa Tụ Nguyên Tán (gân cốt)", G = 1, D = 0, P = 263, N = 1, W = 200, Id = "ngu_hoa_thechat" },
+                new DunCard { Name = "Ngũ Hoa Tụ Nguyên Tán (thân pháp)", G = 1, D = 0, P = 264, N = 1, W = 200, Id = "ngu_hoa_phanxa" },
+                new DunCard { Name = "Ngũ Hoa Tụ Nguyên Tán (nhanh nhẹn)", G = 1, D = 0, P = 265, N = 1, W = 200, Id = "ngu_hoa_cambien" },
+                new DunCard { Name = "Hắc Ngọc Đoạn Tục Cao", G = 1, D = 0, P = 6, N = 1, W = 600, Bind = true, Pot = "hp:3" },
+                new DunCard { Name = "Sinh Sinh Hóa Tán", G = 1, D = 0, P = 16, N = 1, W = 600, Bind = true, Pot = "hp:3,mp:3" },
+                new DunCard { Name = "Vạn Vật Quy Nguyên Đơn", G = 1, D = 0, P = 11, N = 1, W = 600, Bind = true, Pot = "mp:3" },
+                new DunCard { Name = "Cửu chuyển hồi hồn đơn", G = 1, D = 0, P = 32, N = 1, W = 400, Bind = true, Pot = "hp:5,mp:5" },
+                new DunCard { Name = "Thất Hoa Tụ Nguyên Tán (lực căn)", G = 1, D = 0, P = 266, N = 1, W = 100, Id = "that_hoa_luc_can" },
+                new DunCard { Name = "Thất Hoa Tụ Nguyên Tán (lực thân)", G = 1, D = 0, P = 267, N = 1, W = 100, Id = "that_hoa_luc_than" },
+                new DunCard { Name = "Thất Hoa Tụ Nguyên Tán (lực đổng)", G = 1, D = 0, P = 268, N = 1, W = 100, Id = "that_hoa_luc_dong" },
+                new DunCard { Name = "Thất Hoa Tụ Nguyên Tán (lực nội)", G = 1, D = 0, P = 269, N = 1, W = 100, Id = "that_hoa_luc_noi" },
+                new DunCard { Name = "Thất Hoa Tụ Nguyên Tán (nội căn)", G = 1, D = 0, P = 270, N = 1, W = 100, Id = "that_hoa_noi_can" },
+                new DunCard { Name = "Thất Hoa Tụ Nguyên Tán (nội thân)", G = 1, D = 0, P = 271, N = 1, W = 100, Id = "that_hoa_noi_than" },
+                new DunCard { Name = "Thất Hoa Tụ Nguyên Tán (nội đổng)", G = 1, D = 0, P = 272, N = 1, W = 100, Id = "that_hoa_noi_dong" },
+                new DunCard { Name = "Thất Hoa Tụ Nguyên Tán (thân căn)", G = 1, D = 0, P = 273, N = 1, W = 100, Id = "that_hoa_than_can" },
+                new DunCard { Name = "Thất Hoa Tụ Nguyên Tán (thân đổng)", G = 1, D = 0, P = 274, N = 1, W = 100, Id = "that_hoa_than_dong" },
+                new DunCard { Name = "Thất Hoa Tụ Nguyên Tán (đổng căn)", G = 1, D = 0, P = 275, N = 1, W = 100, Id = "that_hoa_dong_can" },
+                new DunCard { Name = "Linh Thạch Nguyên Thạch cấp 1", G = 2, D = 1, P = 30413, N = 1, W = 600, Bind = true, Id = "nguyen_thach_1" },
+                new DunCard { Name = "Linh Thạch Nguyên Thạch cấp 2", G = 2, D = 1, P = 30414, N = 1, W = 500, Bind = true, Id = "nguyen_thach_2" },
+                new DunCard { Name = "Linh Thạch Nguyên Thạch cấp 3", G = 2, D = 1, P = 30415, N = 1, W = 400, Bind = true, Id = "nguyen_thach_3" },
+                new DunCard { Name = "Linh Thạch Nguyên Thạch cấp 7", G = 2, D = 1, P = 30419, N = 1, W = 50, Bind = true, Global = true, Id = "nguyen_thach_7" },
+            },
+            ["DHC_jingli_ao"] = new[]
+            {
+                new DunCard { Name = "Áo Choàng Tạo Bố", G = 0, D = 152, P = 1, N = 1, W = 7000, Bind = true, Kx = "152_1" },
+                new DunCard { Name = "Áo Choàng Cẩm Đoạn", G = 0, D = 152, P = 2, N = 1, W = 2500, Bind = true, Kx = "152_2" },
+                new DunCard { Name = "Áo Choàng Hỏa Vân", G = 0, D = 152, P = 3, N = 1, W = 380, Bind = true, Kx = "152_3" },
+                new DunCard { Name = "Áo Choàng Ngũ Hành Kim Chế", G = 0, D = 152, P = 4, N = 1, W = 20, Bind = true, Global = true, Kx = "152_4" },
+                new DunCard { Name = "Áo Choàng Ngũ Hành Mộc Chế", G = 0, D = 152, P = 5, N = 1, W = 20, Bind = true, Global = true, Kx = "152_5" },
+                new DunCard { Name = "Áo Choàng Ngũ Hành Thủy Chế", G = 0, D = 152, P = 6, N = 1, W = 20, Bind = true, Global = true, Kx = "152_6" },
+                new DunCard { Name = "Áo Choàng Ngũ Hành Hỏa Chế", G = 0, D = 152, P = 7, N = 1, W = 20, Bind = true, Global = true, Kx = "152_7" },
+                new DunCard { Name = "Áo Choàng Ngũ Hành Thổ Chế", G = 0, D = 152, P = 8, N = 1, W = 20, Bind = true, Global = true, Kx = "152_8" },
+                new DunCard { Name = "Áo Choàng Ngũ Hành Âm Chế", G = 0, D = 152, P = 9, N = 1, W = 20, Bind = true, Global = true, Kx = "152_9" },
             },
         };
     }

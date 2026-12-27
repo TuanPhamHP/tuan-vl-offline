@@ -84,3 +84,13 @@ Chủ dự án chốt đổi cả tên dược phẩm sang kiểu hài hước n
 
 1. Vật phẩm tiêu hao khác. Hàng của Linh Phường, Thiên Khố (bùa kinh nghiệm, đá cường hóa, vật phẩm mật tịch, ngũ hành thạch, Lõi Luân Hồi, icon linh thạch) đã vẽ ở [vat-pham-linh-thach.md](vat-pham-linh-thach.md) (19/12/2026). Còn vé thần hành và hàng Tạp Hóa Lạc Hà: đề xuất theo cùng hệ thống, mỗi loại một họ vật chứa, phẩm cấp lên thì chất liệu sang dần, tên hài hước kèm lời dẫn.
 2. Bố cục bày bán: lưới ô như túi đồ hay danh sách có giá; cách hiện 40 món và nút làm mới của Thiên Khố.
+3. **Thuốc, bánh ít, Quân Công, Mảnh Thú Cưỡi, phù chỉ** (lô lặt vặt nhóm B, 27/12/2026, [../mon-pho-ban.md](../mon-pho-ban.md) mục 2.2): tên, lời dẫn lấy nguyên của server (chỉ sửa "Bác Bảo" thành "Bát Bảo", viết hoa "Quân Công Chương Vinh Dự", thêm dấu chấm cuối câu). Các câu dưới đây agent code tự viết (`LatVat.UseLine`, `Game.LvWhy`, nhật ký `Game.LvUse`, `Game.VinhDuExchange`, `Game.MountUpgrade`), chờ agent thiết kế viết lại:
+   - "Dùng: một tiềm năng (hai tiềm năng) +50 trong 10 phút. Ngũ Hoa, Thất Hoa cùng một nhóm: dùng món mới thì thay món cũ."
+   - "Dùng: cả năm tiềm năng +60 trong 3 phút, cộng dồn với Ngũ Hoa, Thất Hoa. Không dùng ở lôi đài." và "Dùng: sinh lực tối đa +30% trong 10 phút. Không dùng ở lôi đài."
+   - "Dùng: nhận kinh nghiệm theo cấp, mỗi ngày tối đa 5 cái."
+   - "Chọn ở NPC báo danh chiến trường, hết trận tự trừ một cái: công trạng nhân …, kinh nghiệm trận đầu trong ngày nhân …, thêm Huân chương anh hùng. Dùng: 1 Chương, 1 Đại, 1 Huy Hoàng và 100 vàng đổi 1 Vinh Dự."
+   - "Dùng: 1.000 mảnh nâng con vĩnh viễn ở ô thú cưỡi lên bản Đẹp (tốc chạy 140%)."
+   - "Kênh Thế giới của khung chat hiện không tốn phù chỉ; bán cho tiệm được." và "Nguyên liệu Bát Quái, công dụng sẽ mở ở bản sau."
+   - Lý do: "Vừa dùng thuốc, chờ một chút rồi dùng tiếp.", "Chọn ở NPC báo danh chiến trường trước khi vào trận; hết trận tự trừ một cái.", "Linh Thạch Nguyên Thạch dùng ở hệ Bát Quái, sẽ mở ở bản sau.", "Chỉ nâng được thú cưỡi vĩnh viễn.", "… không nâng được bằng Mảnh Thú Cưỡi.", "Cần 1.000 Mảnh Thú Cưỡi (có …)."
+   - Câu server giữ nguyên: "Lôi đài không thể sử dụng những vật này!", "Bánh ít Ngãi hương mỗi ngày chỉ được ăn 5 cái!", "Chúc mừng bạn nhận được … điểm kinh nghiệm!", "…x1 không đủ, không thể đổi!".
+   - Nút "Nâng lên {bản Đẹp} (1.000 mảnh)" ở thẻ ngựa của ô thú cưỡi (bảng Nhân vật); trạng thái hiển thị trên HUD dùng tranh món và tên món, khung vàng.

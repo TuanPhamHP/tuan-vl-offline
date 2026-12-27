@@ -495,7 +495,7 @@ namespace LacKiem.Sim
                 if (!v.Kind.TryGetValue(id, out var k) || (k != 40 && k != 41) || MobAlive(id) != null) continue;
                 var bm = Mobs.Find(m => m.Id == id); string key = bm?.Def?.Id; double x = bm?.X ?? DiaHuyenCungGen.STX[0], y = bm?.Y ?? DiaHuyenCungGen.STX[1];
                 DhcRemove(d, id); v.Kills++;
-                if (k == 40) { DhcTaskAdd(0, "Địa Huyền Cung Cung Chủ Địa"); DhcKim(d, 1, x, y); }
+                if (k == 40) { DhcTaskAdd(0, "Địa Huyền Cung Cung Chủ Địa"); DhcKim(d, 1, x, y); DhcJingli(d, x, y); }
                 DhcTaskAdd(2, bm?.Def != null ? DhcKeyOf(bm) : null);
                 // Thứ tự chết: thứ 1, 3 cho Rương Đồng và 4 Rương Bạc bảng 1, 2 cùng kinh nghiệm 2,0, 2,5 triệu; thứ 5 cho 3,0 triệu
                 if (v.Kills == 1 || v.Kills == 3 || v.Kills == 5)
@@ -517,7 +517,7 @@ namespace LacKiem.Sim
             DhcChest(d, "IBbaoxiang", DiaHuyenCung.XX_CHEST[v.Tier], "DHC_mat" + v.Tier, x, y);
             if (v.Kills < DiaHuyenCung.XX_MAX) { DhcChest(d, "tongbaoxiang", "Rương Đồng", "DHC_tong" + (3 + v.Kills), x, y); for (int i = 0; i < DiaHuyenCung.YIN_N; i++) DhcChest(d, "yinbaoxiang", "Rương Bạc", "DHC_yin", x, y); }
             else { DhcKim(d, 2, x, y); DhcTaskAdd(1, null); }
-            DhcRemove(d, v.BossId); v.BossId = 0; DhcReviveAll(0);
+            DhcJingli(d, x, y); DhcRemove(d, v.BossId); v.BossId = 0; DhcReviveAll(0);
             if (v.Kills >= DiaHuyenCung.XX_MAX) { v.Phase = "end"; v.PhaseLeft = DiaHuyenCung.XX_END; v.T = 0; d.BossUp = false; Log("Đã truy đủ bốn kẻ chủ mưu! Mở rương rồi rời Địa Huyền Cung.", "quest"); Emit(new QuestEvent()); Rev++; }
             else DhcStageXX(d, false);
         }
@@ -550,6 +550,7 @@ namespace LacKiem.Sim
             d.BossUp = false; d.BossId = 0; v.BossId = 0;
             DhcReviveAll(0);
             Log($"Vượt ải {DiaHuyenCung.STAGE_NAME[st]}!", "good"); DhcXp(DiaHuyenCung.XP[st]);
+            DhcJingli(d, x, y);
             if (st == 3) { DhcKim(d, 1, x, y); DhcStageXX(d, true); return; }
             DhcChest(d, "tongbaoxiang", "Rương Đồng", "DHC_tong" + st, x, y); for (int i = 0; i < DiaHuyenCung.YIN_N; i++) DhcChest(d, "yinbaoxiang", "Rương Bạc", "DHC_yin", x, y);
             v.Phase = "after"; v.PhaseLeft = st == 1 ? DiaHuyenCung.S1_AFTER : DiaHuyenCung.S2_AFTER; v.T = 0;
@@ -569,6 +570,13 @@ namespace LacKiem.Sim
             var m = DhcMob(d, "jinbaoxiang", "Kim Rương", new[] { x, y }, true); d.Dhc.KimId = m.Id; d.Dhc.KimN = n; d.Dhc.KimOpened = false;
             Log($"Xuất hiện Kim Rương: một lá miễn phí, tối đa 8 lá trả phí ({Js.Grp(DiaHuyenCung.PAID_TKL)} Thiên Kiêu Lệnh mỗi lá).", "quest");
         }
+        /// <summary>Bảo Rương Thiên Âm Tinh Lực (stage giveAward, npcMod "天阴精力箱"): một rương cạnh xác boss, sống DiaHuyenCung.JINGLI_LIFE giây</summary>
+        void DhcJingli(DungeonState d, double x, double y)
+        {
+            double r = 5.0 / 3; var m = DhcMob(d, DiaHuyenCung.JINGLI_KEY, DiaHuyenCung.JINGLI_NAME, new[] { x + DhcRng.Range(-r, r), y + DhcRng.Range(-r, r) }, true);
+            d.Dhc.Chests.Add(m.Id); d.Dhc.ChestTable[m.Id] = DiaHuyenCung.JINGLI_TABLE; d.Dhc.Life[m.Id] = DiaHuyenCung.JINGLI_LIFE;
+            Log($"Xuất hiện {DiaHuyenCung.JINGLI_NAME}: mỗi người mở một lần, tốn {Js.Grp(DiaHuyenCung.JINGLI_ENERGY)} điểm Tinh Lực.", "quest");
+        }
         public Actor DhcNearChest()
         {
             if (!InDhc) return null; var v = Dungeon.Dhc; Actor best = null; double bd = 2.5;
@@ -584,6 +592,9 @@ namespace LacKiem.Sim
             if (Dead) return "Đang trọng thương.";
             if (m.Name == "Rương Bạc" && TklHave() < DiaHuyenCung.YIN_TKL) return $"Mở Rương Bạc cần {Js.Grp(DiaHuyenCung.YIN_TKL)} Thiên Kiêu Lệnh!";
             if (Chars.BagFull(C)) return "Hành trang đã đầy.";
+            // box1.lua (ensure_openBox): cần một ô trống rồi mới trừ 20 tinh lực; thiếu thì "Tinh Lực không đủ, không thể mở Rương Thiên Âm Tinh Lực."
+            if (Dungeon.Dhc.ChestTable.TryGetValue(id, out var tb) && tb == DiaHuyenCung.JINGLI_TABLE && TinhLucWhy(DiaHuyenCung.JINGLI_ENERGY) is string tw)
+                return "Tinh Lực không đủ, không thể mở Rương Thiên Âm Tinh Lực. " + tw;
             return null;
         }
         public bool DhcChestOpen(double id)
@@ -592,6 +603,7 @@ namespace LacKiem.Sim
             var d = Dungeon; var v = d.Dhc; var m = MobAlive(id);
             if (id == v.KimId) { v.KimOpened = true; v.FreeLeft = 1; v.PaidUsed = 0; DhcRemove(d, id); v.KimId = id; Log("Đã mở Kim Rương.", "quest"); Rev++; return true; }
             if (m.Name == "Rương Bạc") { TklPay(DiaHuyenCung.YIN_TKL); DhcScore(DiaHuyenCung.YIN_TKL); }
+            if (v.ChestTable[id] == DiaHuyenCung.JINGLI_TABLE) TinhLucUse(DiaHuyenCung.JINGLI_ENERGY);
             var t = v.ChestTable[id]; string nm = m.Name; DhcRemove(d, id); DhcGive(t, nm); Rev++; return true;
         }
         void DhcGive(string table, string from) => DunGive(DunRoll(DiaHuyenCungCardsGen.TABLES[table], DhcRng), from, DiaHuyenCung.NAME, DiaHuyenCungCardsGen.TABLES, DhcRng);

@@ -65,6 +65,8 @@ namespace LacKiem.Data
             new TqItem { Id = WeaponKf.BAN_LONG, W = 0.25, Jx2 = "2/1/1000" },
             new TqItem { Id = VanSuc.HAO_HIEP, W = 0.5, Jx2 = "2/95/2084" },
             new TqItem { Id = "dong_te_chi_nguyen", W = 0.05, Jx2 = "2/1/30913" },
+            // Mảnh Thú Cưỡi: món thật từ lô lặt vặt nhóm B (LatVat.MANH_NGUA), trước nằm ở DROPPED; server xếp ngay sau Đồng Tế Chi Nguyện
+            new TqItem { Id = LatVat.MANH_NGUA, W = 1, Jx2 = "2/1/31386" },
             new TqItem { Id = MonPhoBan.MANH_HC6, W = 0.1 / 3, N = 3, Jx2 = "2/1/31384" },
             new TqItem { Id = TrangBiBoCt.DINH_HON, W = 0.05, Jx2 = "2/1/1067" },
             new TqItem { Id = Jx2Books.K_TU_CHAN, W = 0.5, Jx2 = "2/0/554" },
@@ -99,11 +101,12 @@ namespace LacKiem.Data
             new TqItem { Id = MonPhoBan.MANH_HC7, W = 0.05 / 3, N = 3, News = 2, Jx2 = "2/1/31398" },
         };
 
-        /// <summary>Món của bảng server game chưa có, bị bỏ (tên theo other.txt, nRate của server); tổng 1,5457 (cộng ITEMS ra ITEM_TOTAL)</summary>
+        /// <summary>Món của bảng server game chưa có, bị bỏ (tên theo other.txt, nRate của server); tổng 0,5457 (cộng ITEMS ra ITEM_TOTAL)</summary>
         public static readonly (string Name, double W)[] DROPPED =
         {
             ("Cường hóa quyển 12", 0.1), ("Cường hóa quyển 13", 0.1), ("Cường hóa quyển 14", 0.1), ("Cường hóa quyển 15", 0.1),
-            ("Mảnh Thú Cưỡi", 1), ("Mảnh Giày Kim Xà Cấp 6", 0.1 / 3), ("Mảnh Phi Phong Kim Xà Cấp 6", 0.1 / 3),
+            ("Mảnh Giày Kim Xà Cấp 6", 0.1 / 3),
+ ("Mảnh Phi Phong Kim Xà Cấp 6", 0.1 / 3),
             ("Võ Lâm Bảo Điển", 0.01), ("Hồi Tiên Đơn", 0.02),
             ("Rương Trấn Phái", 0.005),
             ("Mảnh Giày Cấp 7", 0.05 / 3), ("Mảnh Phi Phong Cấp 7", 0.05 / 3), ("Cổ Phổ-Túi Tàn Quyển", 0.001),

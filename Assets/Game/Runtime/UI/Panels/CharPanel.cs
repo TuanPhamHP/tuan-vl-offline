@@ -786,8 +786,21 @@ namespace LacKiem.Runtime.UI
                 : g.Riding ? GearUi.BtnSub("Xuống ngựa", Act(() => { var w = g.DismountWhy(); if (w != null || !g.Dismount()) Fail(w ?? "Không xuống ngựa được."); }))
                 : GearUi.BtnMain("Lên ngựa", Act(() => { var w = g.MountUpWhy(); if (w != null || !g.MountUp()) Fail(w ?? "Không lên ngựa được."); }));
             var shut = GearUi.BtnSub("Đóng thẻ", () => { sel = null; Msg = null; Note = null; Host.Refresh(); });
+            // Mảnh Thú Cưỡi (Game.MountUpgrade): con ở ô có bản Đẹp trong bảng horse_upgrade thì hiện nút nâng, chưa đủ điều kiện thì báo lý do
+            var up = string.IsNullOrEmpty(g.C.Mount) ? null : Mounts.Get(Mounts.UPGRADE[g.C.Mount]);
+
+            if (up != null)
+            {
+                var upBtn = GearUi.BtnSub($"Nâng lên {up.Name} ({Fmt.Num(Mounts.UPGRADE_COST)} mảnh)", Act(() =>
+                {
+                    var w = g.MountUpgradeWhy(g.C.Mount); if (w != null || !g.MountUpgrade(g.C.Mount)) { Fail(w ?? "Chưa nâng được."); return; }
+                    Note = "Đã nâng lên " + up.Name + ".";
+                }));
+                return new[] { toggle, upBtn, shut };
+            }
             return new[] { toggle, shut };
         }
+
 
         /// <summary>Thẻ ngựa của ô thú cưỡi (acts: kèm nút trong thẻ); chạm ngựa khác trong thẻ thì đổi</summary>
         VisualElement MountCard(Game g, float width, bool acts = true)

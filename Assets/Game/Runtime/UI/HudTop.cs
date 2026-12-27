@@ -267,7 +267,10 @@ namespace LacKiem.Runtime
                 if (row != null) for (int i = 0; i < row.Length; i++) if (row[i].Name == b.Name) { t = i; break; }
                 return ItemArt.Pot(k, t, true);
             }
+            // Thuốc, bánh có hạn (Game.LatVat.cs): tranh món
+            if (b.Id.StartsWith(LatVat.BUFF_PREFIX, StringComparison.Ordinal)) return ItemArt.Goods(b.Id.Substring(LatVat.BUFF_PREFIX.Length), true);
             return IconArt.Skill(b.Id);
         }
+
     }
 }

@@ -76,6 +76,9 @@ namespace LacKiem.Data
                         Add(r, "Qua mỗi ải", "kinh nghiệm và một món", Xp(), Dun(T, Keys(T, "DHC_tong")));
                         Add(r, "Rương Bạc", "trúng một món", null, Dun(T, "DHC_yin"));
                         Add(r, "Mộ Hậu Chủ Sứ", "trúng một món", null, Dun(T, Keys(T, "DHC_mat")));
+                        // Bảo Rương Thiên Âm Tinh Lực (box1.lua): sau mỗi ải, mở tốn tinh lực
+                        Add(r, "Rương Tinh Lực", LacKiem.Core.Js.Grp(DiaHuyenCung.JINGLI_ENERGY) + " tinh lực, trúng một món", null, Dun(T, DiaHuyenCung.JINGLI_TABLE));
+
                         Add(r, "Kim Rương", "trúng một món", null, Dun(T, Keys(T, "DHC_jin_free")));
                         Add(r, "Lá trả phí", "trúng một món", null, Dun(T, Keys(T, "DHC_jin_IB")));
                         var day = Dun(T, Keys(T, "DHC_daily")); Merge(day, Goods(VanSuc.HUAN_CHUONG, 1, 1));

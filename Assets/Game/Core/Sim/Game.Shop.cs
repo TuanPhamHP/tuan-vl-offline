@@ -146,6 +146,8 @@ namespace LacKiem.Sim
             // Chân Võ Mật Tịch: Quán Thông Quyển thăng hoa cuốn đang mang, Chân Võ Hồn Thạch cộng lịch luyện (Game.ChanVo.cs)
             if (ChanVoData.IsGoods(id)) return CvUseGoodsWhy(id);
             if (GoodsHave(id, true) < 1 && GoodsHave(id, false) < 1) return "Không có " + look.Name + " trong hành trang.";
+            // Lặt vặt nhóm B (Game.LatVat.cs): thuốc, bánh ít, Quân Công, Mảnh Thú Cưỡi; món chưa dùng được thì lý do riêng
+            if (LatVat.IsGoods(id)) return LvWhy(id);
             if (id == VanSuc.LUU_KIM || id == VanSuc.THIEN_VAN) return look.Name + " dùng khi cường hóa Văn Sức ở Thiên Công Xảo Thủ Lưu Thi Anh.";
             if (VanSuc.IsQuyen(id) || VanSuc.IsSide(id)) return look.Name + " dùng để đổi khắc bản ở tiệm Chiết Xung Xã của Thiên Công Xảo Thủ Lưu Thi Anh.";
             if (!Shops.Usable(id)) return id == "loi_luan_hoi" ? look.Name + " tự dùng khi trùng sinh." : look.Name + " chưa có công dụng, sẽ mở ở bản sau.";
@@ -202,6 +204,7 @@ namespace LacKiem.Sim
             if (ChanVoData.IsGoods(id)) return CvUseGoods(id);
             if (LanHoa.IsXcl(id)) return XclUse(id);
             if (SatKhi.IsGoods(id)) return SkUseGoods(id);
+            if (LatVat.IsGoods(id)) return LvUse(id);
             if (UseGoodsWhy(id) != null) return false;
             if (ThoiTrang.IsGoods(id)) return TtUse(id);
             if (DanhVong.IsGoods(id)) return DvUse(id);

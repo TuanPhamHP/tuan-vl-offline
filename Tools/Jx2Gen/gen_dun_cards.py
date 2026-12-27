@@ -89,6 +89,15 @@ GDP = {
     (2, 1, 30351): {'Id': 'boi_nguyen_don'}, (2, 1, 30352): {'Id': 'tu_linh_quy_nguyen_don'}, (2, 1, 30730): {'Id': 'kinh_mach_dong_nhan'}, (2, 1, 30731): {'Id': 'kinh_mach_ngan_nhan'},
     # Ma Đao Thạch cấp 1, 2, 3: mài vũ khí (MonPhoBan.MDT, Game.Knife)
     (2, 1, 30428): {'Id': 'ma_dao_thach_1'}, (2, 1, 30429): {'Id': 'ma_dao_thach_2'}, (2, 1, 30430): {'Id': 'ma_dao_thach_3'},
+    # Lặt vặt nhóm B (Data/LatVat.cs): Ngũ Hoa, Thất Hoa Tụ Nguyên Tán 1/0/261–275, ba bánh ít, bốn loại Quân Công, Mảnh Thú Cưỡi, Thiên Lý Truyền Âm
+    # Phù Chỉ, Linh Thạch Nguyên Thạch cấp 1 tới 7
+    **{(1, 0, 261 + i): {'Id': t} for i, t in enumerate(('ngu_hoa_coluc', 'ngu_hoa_noinang', 'ngu_hoa_thechat', 'ngu_hoa_phanxa', 'ngu_hoa_cambien',
+                                                       'that_hoa_luc_can', 'that_hoa_luc_than', 'that_hoa_luc_dong', 'that_hoa_luc_noi', 'that_hoa_noi_can',
+                                                       'that_hoa_noi_than', 'that_hoa_noi_dong', 'that_hoa_than_can', 'that_hoa_than_dong', 'that_hoa_dong_can'))},
+    (2, 1, 1123): {'Id': 'banh_it_ngai_huong'}, (2, 1, 1124): {'Id': 'banh_it_chan_ga'}, (2, 1, 1125): {'Id': 'banh_it_bat_bao'},
+    (2, 1, 9999): {'Id': 'quan_cong_chuong'}, (2, 1, 9998): {'Id': 'quan_cong_dai'}, (2, 1, 9977): {'Id': 'quan_cong_huy_hoang'}, (2, 1, 30642): {'Id': 'quan_cong_vinh_du'},
+    (2, 1, 31386): {'Id': 'manh_thu_cuoi'}, (2, 1, 3508): {'Id': 'thien_ly_truyen_am'},
+    **{(2, 1, 30412 + k): {'Id': 'nguyen_thach_%d' % k} for k in range(1, 8)},
 }
 
 
@@ -233,9 +242,80 @@ def parse_dhc():
         h = float(hours.group(1)) if hours else float(days.group(1)) * 24 if days else 0
         tables.setdefault(key, []).append(card(name, g, d, p, float(r['so_luong'] or 1) if not ex.get('Money') else 1, float(r['trong_so'] or 0),
                                                r['khoa'] in ('khóa', 'có'), h, r['bao_toan_server'] in ('có', '1'), ex))
-    return 'DiaHuyenCungCardsGen', 'Thưởng Địa Huyền Cung: Rương Đồng, Rương Bạc, Kim Rương 1, 2, bốn bậc Thiên Âm Mật Rương, nhiệm vụ ngày.', \
-        'research/dia-huyen-cung/dhc_rewards.tsv', tables, []
+    tables.update(parse_dhc_jingli())
+    return 'DiaHuyenCungCardsGen', 'Thưởng Địa Huyền Cung: Rương Đồng, Rương Bạc, Kim Rương 1, 2, bốn bậc Thiên Âm Mật Rương, nhiệm vụ ngày, Bảo Rương Thiên Âm Tinh Lực.', \
+        'research/dia-huyen-cung/dhc_rewards.tsv; script/missions/dixuangong/npc/box1.lua', tables, []
 
+
+SERVER = os.path.expanduser('~/personal/jx2offline_tuan/extract/server')
+# Bảo Rương Thiên Âm Tinh Lực (box1.lua, docs/thiet-ke/dia-huyen-cung.md): chủ dự án chốt 27/12/2026 lấy bảng server, thêm Thất Hoa Tụ Nguyên Tán và Linh
+# Thạch Nguyên Thạch cấp 1, 2, 3, 7 theo bảng thưởng rương Thiên Âm của VNG (12/08/2013, không ghi trọng số): trọng số các dòng thêm là [Đ]. Thất Hoa
+# mỗi loại 100 (cả mười bằng tổng năm Ngũ Hoa của server), Nguyên Thạch cấp 1, 2, 3 nối dãy 300, 200, 100 của cấp 4, 5, 6 lên 600, 500, 400, cấp 7 là 50;
+# khóa như Nguyên Thạch, không khóa như Ngũ Hoa của server
+_THAT_TAG = ['lực căn', 'lực thân', 'lực đổng', 'lực nội', 'nội căn', 'nội thân', 'nội đổng', 'thân căn', 'thân đổng', 'đổng căn']
+JINGLI_EXTRA = [('Thất Hoa Tụ Nguyên Tán (%s)' % t, 1, 0, 266 + i, 100, False, False) for i, t in enumerate(_THAT_TAG)] + \
+    [('Linh Thạch Nguyên Thạch cấp %d' % k, 2, 1, 30412 + k, w, True, k == 7) for k, w in ((1, 600), (2, 500), (3, 400), (7, 50))]
+
+
+def _hints():
+    """Gợi ý "game đã có" theo mã server, gom từ ba bảng đã trích (dòng nào có gợi ý "có" thì lấy)"""
+    h = {}
+    for sub, fn in (('dia-huyen-cung', 'dhc_rewards.tsv'), ('luong-son', 'ls_rewards.tsv'), ('thai-nhat-thap', 'tnt_rewards.tsv')):
+        lines = [ln for ln in open(os.path.join(RES, sub, fn), encoding='utf8') if not ln.startswith('#')]
+        for r in csv.DictReader(lines, delimiter='\t'):
+            try:
+                k = (int(r['g']), int(r['d']), int(r['p']))
+            except (TypeError, ValueError):
+                continue
+            if (r['game_da_co'] or '').startswith('có'):
+                h.setdefault(k, r['game_da_co'])
+    return h
+
+
+def parse_dhc_jingli():
+    """Bảng DHC_jingli (một dòng mỗi lần mở) và nhóm con DHC_jingli_ao (rand_start_equip) đọc từ box1.lua (chữ Việt mã TCVN3); dòng
+    api_daily_limit_award_yinquan là Ngân Quyển của hệ VIP game chưa có. Phần tử thứ năm bằng 4 là khóa, cờ thứ chín bằng 1 là báo toàn server"""
+    sys.path.insert(0, os.path.expanduser('~/personal/jx2-combat-formula/tools'))
+    import tcvn3  # noqa: E402
+    src = tcvn3.decode(open(os.path.join(SERVER, 'script', 'missions', 'dixuangong', 'npc', 'box1.lua'), 'rb').read())
+    hints = _hints()
+
+    def rows(block):
+        out = []
+        for ln in block.split('\n'):
+            ln = ln.strip()
+            m = re.match(r'\{1,\s*(\d+),\s*"([^"]*)",\s*\{(\d+),\s*(\d+),\s*(\d+),\s*(\d+),\s*(\d+)\}((?:,\s*\d+)*)\}', ln)
+            if m:
+                w, g, d, p, n, st = (int(m.group(i)) for i in (1, 3, 4, 5, 6, 7))
+                flags = [int(x) for x in re.findall(r'\d+', m.group(8))]
+                out.append(('item', w, m.group(2).strip(), g, d, p, n, st == 4, len(flags) >= 4 and flags[3] == 1))
+                continue
+            m = re.match(r'\{31,\s*(\d+),\s*"([^"]+)"', ln)
+            if m:
+                out.append(('call', int(m.group(1)), m.group(2)))
+        return out
+
+    main_block = src[src.index('tJingLiAward'):src.index('function ensure_openBox')]
+    ao_block = src[src.index('function rand_start_equip'):]
+    out = {'DHC_jingli': [], 'DHC_jingli_ao': []}
+    for r in rows(main_block):
+        if r[0] == 'call':
+            _, w, call = r
+            if call.startswith('rand_start_equip'):
+                out['DHC_jingli'].append(card('Áo choàng ngẫu nhiên', 0, 0, 0, 1, w, False, 0, False, {'Sub': 'DHC_jingli_ao'}))
+            else:
+                mq = re.match(r'api_daily_limit_award_yinquan\((\d+)', call)
+                out['DHC_jingli'].append(card('Ngân Quyển', 0, 0, 0, float(mq.group(1)) if mq else 1, w, False, 0, False, {}))
+            continue
+        _, w, nm, g, d, p, n, bind, glob_ = r
+        out['DHC_jingli'].append(card(nm, g, d, p, n, w, bind, 0, glob_, resolve(hints.get((g, d, p), ''), g, d, p, nm)))
+    for nm, g, d, p, w, bind, glob_ in JINGLI_EXTRA:
+        out['DHC_jingli'].append(card(nm, g, d, p, 1, w, bind, 0, glob_, resolve('', g, d, p, nm)))
+    for r in rows(ao_block):
+        if r[0] == 'item':
+            _, w, nm, g, d, p, n, bind, glob_ = r
+            out['DHC_jingli_ao'].append(card(nm[:1].upper() + nm[1:], g, d, p, n, w, bind, 0, glob_, resolve('', g, d, p, nm)))
+    return out
 
 def main():
     which = sys.argv[1] if len(sys.argv) > 1 else 'tnt'

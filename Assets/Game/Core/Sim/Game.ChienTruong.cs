@@ -213,16 +213,25 @@ namespace LacKiem.Sim
             var b = Bf; var c = C; int r = b.PubMine > b.PubTheirs ? 1 : b.PubMine < b.PubTheirs ? -1 : 0; string res = r > 0 ? "thắng" : r < 0 ? "thua" : "hòa";
             Log($"Chiến trường kết thúc: phe {Points.SideName(b.Side)} {res}, {Js.Grp(b.PubMine)} điểm so với {Js.Grp(b.PubTheirs)}. Bạn hạ {b.MyKills}, gục {b.MyDeaths}, được {Js.Grp(b.Pts)} điểm trận.", r < 0 ? "bad" : "good");
             var aw = ChienTruong.Award(r, b.Act, b.PubMine, ChienTruong.ALLY_N + 1, ChienTruong.FOE_N, b.Pts, Chars.RankOf(c));
-            c.MeritSpend += aw.Pts; c.Merit += aw.Merit;
-            double hc = ChienTruong.HuanChuong(r);
+            // Quân Công Chương đã chọn trước ở NPC báo danh (Game.LatVat.cs, sign_up_npc.lua get_all_award): trừ một cái, nhân công trạng, kinh nghiệm
+            // trận đầu trong ngày, Huân chương theo loại; điểm tích lũy không nhân
+            int qc = QcSpend(); bool win = r > 0;
+            double merit = aw.Merit * LatVat.QC_MERIT[qc];
+            c.MeritSpend += aw.Pts; c.Merit += merit;
+            double hc = win ? LatVat.QC_HC_WIN[qc] : LatVat.QC_HC_LOSE[qc];
             if (hc > 0) c.Mats[VanSuc.HUAN_CHUONG] = c.Mats[VanSuc.HUAN_CHUONG] + hc;
-            // Hộp Quà Sự Kiện (Game.SuKienThang.cs, ksg_system_listener.lua): 10 nhân (hệ số quân công, game chưa có nên 1, cộng 1 khi thắng)
-            SktGive(SuKienThang.SRC_CT * (1 + (r > 0 ? 1 : 0)), "Thưởng chiến trường");
+            // Thưởng thêm KSG Nhạn Môn Quan (ksg_system_listener.lua): hệ số theo loại Quân Công cộng 1 khi thắng; Huân chương anh hùng khóa
+            // (nStatus 4) và Hộp Quà Sự Kiện (Game.SuKienThang.cs) nhân hệ số
+            double rate = LatVat.KsgRate(qc, win), hcK = LatVat.KSG_HC * rate; var hk = Shops.MatKey(VanSuc.HUAN_CHUONG, true);
+            c.Mats[hk] = Math.Max(0, c.Mats[hk]) + hcK;
+            SktGive(SuKienThang.SRC_CT * rate, "Thưởng chiến trường");
             // Chân khí Kinh mạch: trận chính Nhạn Môn Quan thua (hay hòa) 10, thắng 30 (AwardZhenQi_ZhanChang); chưa có cảnh giới thì không nhận
             KmGainQi(r > 0 ? KinhMach.QI_CT_WIN : KinhMach.QI_CT_LOSE, "Chiến trường Nhạn Môn Quan");
             double day = Economy.DayOf(c.Epoch), xp = 0;
-            if (c.Mats[ChienTruong.K_XP] != day) { c.Mats[ChienTruong.K_XP] = day; xp = Js.Round(aw.Xp * World.XpNeed(c.Lvl, c.Rebirth)); }
-            Log($"Thưởng chiến trường: {Js.Grp(aw.Pts)} điểm tích lũy, {Js.Grp(aw.Merit)} công trạng" + (xp > 0 ? $", {Js.Grp(xp)} kinh nghiệm" : "") + (hc > 0 ? $", {Js.Grp(hc)} Huân chương anh hùng" : "") + $" (tích cực {Js.Grp(Math.Min(ChienTruong.ACT_MAX, b.Act))}%).", "good");
+            if (c.Mats[ChienTruong.K_XP] != day) { c.Mats[ChienTruong.K_XP] = day; xp = Js.Round(aw.Xp * World.XpNeed(c.Lvl, c.Rebirth) * LatVat.QC_XP[qc]); }
+            Log($"Thưởng chiến trường: {Js.Grp(aw.Pts)} điểm tích lũy, {Js.Grp(merit)} công trạng" + (xp > 0 ? $", {Js.Grp(xp)} kinh nghiệm" : "") + $", {Js.Grp(hc + hcK)} Huân chương anh hùng"
+                + (qc > 0 ? $" (dùng {ItemLooks.Goods(LatVat.QC[qc]).Name})" : "") + $" (tích cực {Js.Grp(Math.Min(ChienTruong.ACT_MAX, b.Act))}%).", "good");
+
             BfClear(); Enter(b.BackMap, b.BackAt); if (Dead) { Player.State = "idle"; Player.Hp = Player.St.HpMax; }
             if (xp > 0) GainXp(xp);
             Rev++;

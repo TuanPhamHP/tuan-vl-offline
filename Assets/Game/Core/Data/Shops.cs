@@ -134,6 +134,8 @@ namespace LacKiem.Data
             WeaponKf.BAN_LONG, WeaponKf.TAY_TUY,
             // Ma Đao Thạch cấp 1, 2, 3: mài vũ khí, VNG bán ở Ngự Các từ 24/08/2012 (docs/thiet-ke/mon-pho-ban.md mục 2)
             MonPhoBan.MDT_1, MonPhoBan.MDT_2, MonPhoBan.MDT_3,
+            // Quân Công Chương, Đại, Huy Hoàng: Ngự Các JX2 mục 6 Quân Cơ (ib.txt; docs/thiet-ke/jx2-cua-hang-thu-kho.md dòng 884 tới 886), hạn 30 ngày bỏ
+            LatVat.QC_CHUONG, LatVat.QC_DAI, LatVat.QC_HH,
             // Ngoại trang (docs/thiet-ke/thoi-trang.md mục 5): ba gói VIP và Khiêm Vũ Ngoại Trang Bao ở Kỳ Trân Các, hai rương hôn lễ ở Tình Duyên
             ThoiTrang.VIP_AH, ThoiTrang.VIP_TKH, ThoiTrang.VIP_TND, ThoiTrang.KHIEM_VU, ThoiTrang.HL_Y, ThoiTrang.HL_TS, ThoiTrang.HL_CH,
             // Tinh Lực Hoàn, Tiểu Tinh Lực Hoàn: Ngự Các JX2 mục Bảo Đường (Data/TinhLuc.cs)
@@ -171,6 +173,8 @@ namespace LacKiem.Data
             [WeaponKf.BAN_LONG] = 35, [WeaponKf.TAY_TUY] = 140,
             // Ma Đao Thạch cấp 1, 2, 3: 20, 40, 100 xu (tin VNG "Ngự Các vật phẩm mới ngày 24/08/2012"), tức 40, 80, 200 linh thạch [Đ]
             [MonPhoBan.MDT_1] = 20, [MonPhoBan.MDT_2] = 40, [MonPhoBan.MDT_3] = 100,
+            // Quân Công Chương 10, Đại 40, Huy Hoàng 200 xu (ib.txt), quy 1 xu = 2 linh thạch như mọi món Ngự Các [Đ chủ dự án chốt 27/12/2026]
+            [LatVat.QC_CHUONG] = LatVat.XU_CHUONG, [LatVat.QC_DAI] = LatVat.XU_DAI, [LatVat.QC_HH] = LatVat.XU_HH,
             // Tinh Lực Hoàn 100 xu, Tiểu Tinh Lực Hoàn 20 xu (ib.txt dòng 48, 49)
             [TinhLuc.HOAN] = 100, [TinhLuc.TIEU_HOAN] = 20,
             // Túi Trang Bị Kim Xà: 150 xu (tin VNG 6376, 6/2013)
@@ -207,7 +211,7 @@ namespace LacKiem.Data
         /// Mục của Ngự Các mà món nằm trong (tab ở bảng Ngự Các, dòng "Mục" trên thẻ món): theo mục JX2 bày món đó; Anh Hùng Thiếp JX2 không
         /// bán ở Ngự Các thì vào Thông Thiên cùng các loại thiệp, lệnh thư; món lạ vào Lạc Viên
         /// </summary>
-        public static string NguCacTab(string id) => System.Array.IndexOf(NGU_CAC_QUEST, id) >= 0 ? "Nhiệm vụ" : id == ThoiTrang.HL_Y || id == ThoiTrang.HL_TS || id == ThoiTrang.HL_CH ? "Tình Duyên" : ThoiTrang.Xu(id) > 0 ? "Kỳ Trân Các" : id == KimXa.BAG || id == VanSuc.LUU_KIM || id == VanSuc.THIEN_VAN || MonPhoBan.IsGoods(id) ? "Kỳ Trân Các" : id.StartsWith("hat_") ? "Lạc Viên" : id == Economy.PILL || id == Economy.PILL_DAI || id == GiangHo.PK_PILL ? "Bảo Đường"
+        public static string NguCacTab(string id) => System.Array.IndexOf(NGU_CAC_QUEST, id) >= 0 ? "Nhiệm vụ" : LatVat.QcOf(id) > 0 ? "Quân Cơ" : id == ThoiTrang.HL_Y || id == ThoiTrang.HL_TS || id == ThoiTrang.HL_CH ? "Tình Duyên" : ThoiTrang.Xu(id) > 0 ? "Kỳ Trân Các" : id == KimXa.BAG || id == VanSuc.LUU_KIM || id == VanSuc.THIEN_VAN || MonPhoBan.IsGoods(id) ? "Kỳ Trân Các" : id.StartsWith("hat_") ? "Lạc Viên" : id == Economy.PILL || id == Economy.PILL_DAI || id == GiangHo.PK_PILL ? "Bảo Đường"
             : id.Contains("luan_hoi") || IsMatTich(id) ? "Cửu Huyền" : id == "mo_rong_ruong" || id == BAG_EXT_ITEM || id == TangKiem.TICKET ? "Thông Thiên" : Mounts.Get(id) != null ? "Bách Thú" : "Lạc Viên";
 
         /// <summary>Giá một món ở Ngự Các tính bằng linh thạch thường (giá xu JX2 × 2, không có thì theo bảng PRICE); 0 nếu không bán</summary>
@@ -333,6 +337,8 @@ namespace LacKiem.Data
             || id == ThaiNhatThap.HHLJ
             // Món bảng thưởng phó bản dùng được (Data/MonPhoBan.cs; hạt giống bị tắt như server)
             || MonPhoBan.LOOKS.ContainsKey(id)
+            // Lặt vặt nhóm B (Data/LatVat.cs): thuốc, bánh ít, ba loại Quân Công đổi Vinh Dự, Mảnh Thú Cưỡi
+            || LatVat.Usable(id)
             // Túi tùy thân của bảy boss sư môn mở ra một dòng thưởng
             || BossSuMon.OfBag(id) != null
             // Bàn Long Bích đổi 35 vàng (giới hạn lần mỗi ngày theo cấp); hộp vũ khí chưa giám định, Tẩy Tủy Đơn chọn ở Túi đồ (BagPanel)
@@ -370,7 +376,7 @@ namespace LacKiem.Data
         /// </summary>
         public static string UseLine(string id, bool inShop)
         {
-            string pouch = Pouches.UseLine(id) ?? Plants.UseLine(id) ?? TheLuc.UseLine(id) ?? VanSuc.UseLine(id) ?? YenVan.ChestLine(id) ?? ThoiTrang.UseLine(id) ?? DanhVong.UseLine(id) ?? KimXa.UseLine(id) ?? SuKienThang.UseLine(id) ?? Gem.UseLine(id) ?? KinhMach.UseLine(id) ?? MatTichNguon.UseLine(id) ?? DungLuyen.UseLine(id) ?? ChanVoData.UseLine(id) ?? LanHoa.UseLine(id) ?? SatKhi.UseLine(id); if (pouch != null) return pouch;
+            string pouch = Pouches.UseLine(id) ?? Plants.UseLine(id) ?? TheLuc.UseLine(id) ?? VanSuc.UseLine(id) ?? YenVan.ChestLine(id) ?? ThoiTrang.UseLine(id) ?? DanhVong.UseLine(id) ?? KimXa.UseLine(id) ?? SuKienThang.UseLine(id) ?? Gem.UseLine(id) ?? KinhMach.UseLine(id) ?? MatTichNguon.UseLine(id) ?? DungLuyen.UseLine(id) ?? ChanVoData.UseLine(id) ?? LanHoa.UseLine(id) ?? SatKhi.UseLine(id) ?? LatVat.UseLine(id); if (pouch != null) return pouch;
             string hours = Js.Num(Economy.OFFLINE_PILL_SECONDS / 3600);
             if (id == Economy.PILL) return "Dùng: cộng " + hours + " giờ treo máy lúc rời game.";
             if (id == Economy.PILL_DAI) return "Dùng: cộng " + hours + " giờ treo máy lúc rời game, kinh nghiệm trong thời gian đó nhân " + Js.Num(Economy.OFFLINE_DAI_XP).Replace('.', ',') + ".";

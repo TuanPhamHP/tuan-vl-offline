@@ -274,7 +274,7 @@ namespace LacKiem.Runtime.UI
             if (VanSuc.Choosable(VanSuc.PlateOf(id)))
                 return GearUi.GoodsCard(g, id, w, Btn("Dùng", () => { VanSucPanel.Want(id); Host.Open(VanSuc.PANEL); }, "#2d3a22", 14));
             // Món thưởng boss thế giới, thức ăn Cổ Mẫu rơi từ Lan Hoa chưa có công dụng (Data/WorldBoss.GOODS, LanHoa.SELL): bán cho tiệm một món hay cả chồng (Game.SellGoods)
-            if (WorldBoss.GOODS[id] != null || LanHoa.SELL[id] > 0)
+            if (WorldBoss.GOODS[id] != null || LanHoa.SELL[id] > 0 || LatVat.SELL[id] > 0)
             {
                 double have = g.GoodsHave(id, false) + g.GoodsHave(id, true);
                 Button Sell(double n, string label) => Btn(label, Act(() =>
@@ -361,7 +361,8 @@ namespace LacKiem.Runtime.UI
             if (Shops.Usable(id))
             {
                 // Món dùng một lần là xong (mở trang hành trang, mở cửa hàng đổi, gọi boss, ghép mảnh theo bộ) thì không chọn số
-                bool once = id == Shops.BAG_EXT_ITEM || id == TrangBiBo.CO_LINH || id == ThaiNhatThap.HHLJ || id == MonPhoBan.MANH_THIEN_MON || id == MonPhoBan.MANH_HC6 || id == MonPhoBan.MANH_HC7;
+                bool once = id == Shops.BAG_EXT_ITEM || id == TrangBiBo.CO_LINH || id == ThaiNhatThap.HHLJ || id == MonPhoBan.MANH_THIEN_MON || id == MonPhoBan.MANH_HC6 || id == MonPhoBan.MANH_HC7 || LatVat.Once(id);
+
                 double have = once ? 1 : g.GoodsHave(id, false) + g.GoodsHave(id, true);
                 var row = UseRow(have, "Dùng", n =>
                 {

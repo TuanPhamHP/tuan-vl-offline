@@ -407,6 +407,9 @@ namespace LacKiem.Data
         internal static readonly bool DvLooks = AddLooks(DanhVong.LOOKS);
         /// <summary>Món bảng thưởng phó bản (Data/MonPhoBan.LOOKS) ghép vào GOODS_LOOKS</summary>
         internal static readonly bool MpbLooks = AddLooks(MonPhoBan.LOOKS);
+        /// <summary>Lặt vặt nhóm B: thuốc tăng tiềm năng, bánh ít, Quân Công, Mảnh Thú Cưỡi, phù chỉ, Nguyên Thạch (Data/LatVat.LOOKS)</summary>
+        internal static readonly bool LvLooks = AddLooks(LatVat.LOOKS);
+
         /// <summary>Túi Quà Võ Lâm (Data/TuiQua.LOOKS)</summary>
         internal static readonly bool TqLooks = AddLooks(TuiQua.LOOKS);
         /// <summary>Sự kiện tháng: hộp, Tiêu Dao Ngọc, 72 món của 12 tháng (Data/SuKienThang.LOOKS)</summary>

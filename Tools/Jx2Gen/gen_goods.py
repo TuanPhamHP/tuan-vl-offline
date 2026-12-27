@@ -397,5 +397,40 @@ for _i, _g in enumerate([
 ]):
     AT[SK_FIRST_CELL + _i] = _g
 
+# Lặt vặt nhóm B (Data/LatVat.cs CELL, docs/thiet-ke/mon-pho-ban.md mục 2), ô cố định 334 tới 358 (AT; 318, 319 là Sát khí, 320 tới 329 còn trống, 330 tới
+# 333 là Lan Hoa): tranh lớn theo cột "Hiện hình lớn trên giao diện" của usable.txt (Ngũ Hoa, Thất Hoa Tụ Nguyên Tán 1/0/261–275) và other.txt (ba bánh
+# ít 2/1/1123–1125 chung một tranh như client, Quân Công Chương, Đại, Huy Hoàng, Vinh Dự 2/1/9999, 9998, 9977, 30642, Mảnh Thú Cưỡi 2/1/31386,
+# Thiên Lý Truyền Âm Phù Chỉ 2/1/3508, Linh Thạch Nguyên Thạch cấp 1 tới 7 2/1/30413–30419 chung ba tranh thấp, trung, cao như client)
+LV_FIRST_CELL = 334
+_U = '\\image\\item\\usable\\'
+for _i, _g in enumerate([
+    ('ngu_hoa_coluc', _U + '师门秘药（力量）a0.spr', 'Ngũ Hoa Tụ Nguyên Tán (sức mạnh)'),
+    ('ngu_hoa_noinang', _U + '师门秘药（内功）a0.spr', 'Ngũ Hoa Tụ Nguyên Tán (nội công)'),
+    ('ngu_hoa_thechat', _U + '师门秘药（根骨）a0.spr', 'Ngũ Hoa Tụ Nguyên Tán (gân cốt)'),
+    ('ngu_hoa_phanxa', _U + '师门秘药（身法）a0.spr', 'Ngũ Hoa Tụ Nguyên Tán (thân pháp)'),
+    ('ngu_hoa_cambien', _U + '师门秘药（洞察）a0.spr', 'Ngũ Hoa Tụ Nguyên Tán (nhanh nhẹn)'),
+    ('that_hoa_luc_can', _U + '七华聚元散（力量根骨）a0.spr', 'Thất Hoa Tụ Nguyên Tán (lực căn)'),
+    ('that_hoa_luc_than', _U + '七华聚元散（力量身法）a0.spr', 'Thất Hoa Tụ Nguyên Tán (lực thân)'),
+    ('that_hoa_luc_dong', _U + '七华聚元散（力量洞察）a0.spr', 'Thất Hoa Tụ Nguyên Tán (lực đổng)'),
+    ('that_hoa_luc_noi', _U + '七华聚元散（力量内功）a0.spr', 'Thất Hoa Tụ Nguyên Tán (lực nội)'),
+    ('that_hoa_noi_can', _U + '七华聚元散（内功根骨）a0.spr', 'Thất Hoa Tụ Nguyên Tán (nội căn)'),
+    ('that_hoa_noi_than', _U + '七华聚元散（内功身法）a0.spr', 'Thất Hoa Tụ Nguyên Tán (nội thân)'),
+    ('that_hoa_noi_dong', _U + '七华聚元散（内功洞察）a0.spr', 'Thất Hoa Tụ Nguyên Tán (nội đổng)'),
+    ('that_hoa_than_can', _U + '七华聚元散（身法根骨）a0.spr', 'Thất Hoa Tụ Nguyên Tán (thân căn)'),
+    ('that_hoa_than_dong', _U + '七华聚元散（身法洞察）a0.spr', 'Thất Hoa Tụ Nguyên Tán (thân đổng)'),
+    ('that_hoa_dong_can', _U + '七华聚元散（洞察根骨）a0.spr', 'Thất Hoa Tụ Nguyên Tán (đổng căn)'),
+    ('banh_it_ngai_huong', _O + '高级粽子a0.spr', 'Bánh ít Ngãi hương, Bánh ít chân gà, Bánh ít Bát Bảo'),
+    ('quan_cong_chuong', _O + '军功章(d).spr', 'Quân Công Chương'),
+    ('quan_cong_dai', _O + '大军功章(d).spr', 'Quân Công Đại'),
+    ('quan_cong_huy_hoang', _O + '辉煌军功章(d).spr', 'Quân Công Huy Hoàng'),
+    ('quan_cong_vinh_du', _O + '荣耀军功章a0.spr', 'Quân Công Chương Vinh Dự'),
+    ('manh_thu_cuoi', _O + 'manh_ngua大.spr', 'Mảnh Thú Cưỡi'),
+    ('thien_ly_truyen_am', _O + '千里传音符纸.spr', 'Thiên Lý Truyền Âm Phù Chỉ'),
+    ('nguyen_thach_1', _O + '低级原石a0.spr', 'Linh Thạch Nguyên Thạch cấp 1 tới 3'),
+    ('nguyen_thach_4', _O + '中级原石a0.spr', 'Linh Thạch Nguyên Thạch cấp 4, 5'),
+    ('nguyen_thach_6', _O + '高级原石a0.spr', 'Linh Thạch Nguyên Thạch cấp 6, 7'),
+]):
+    AT[LV_FIRST_CELL + _i] = _g
+
 if __name__ == '__main__':
     main()

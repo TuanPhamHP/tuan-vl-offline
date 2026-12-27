@@ -77,8 +77,10 @@ namespace LacKiem.Data
         /// </summary>
         public const double XP_WIN = 0.35, XP_DRAW = 0.30, XP_LOSE = 0.25;
         /// <summary>
-        /// Huân chương anh hùng (2,1,30499, VanSuc.HUAN_CHUONG) khi nhận thưởng trận: thắng 1, hòa hay thua 0, không khóa (sign_up_npc.lua
-        /// tYinXiongXunZhang[0] = {0, 1}; dùng Quân Công Chương loại k thì thua k, thắng k + 1, game chưa có Quân Công Chương)
+        /// Huân chương anh hùng (2,1,30499, VanSuc.HUAN_CHUONG) khi nhận thưởng trận không dùng Quân Công Chương: thắng 1, hòa hay thua 0, không khóa
+        /// (sign_up_npc.lua tYinXiongXunZhang[0] = {0, 1}); dùng loại k thì thua k, thắng k + 1 (LatVat.QC_HC_LOSE, QC_HC_WIN). Thưởng thêm KSG
+        /// (LatVat.KSG_HC, khóa) trao riêng ở Game.EndBattle
+
         /// </summary>
         public const double HC_WIN = 1, HC_LOSE = 0;
         /// <summary>Số Huân chương anh hùng theo kết quả trận (1 thắng, 0 hòa, −1 thua)</summary>

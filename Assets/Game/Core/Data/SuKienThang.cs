@@ -55,8 +55,11 @@ namespace LacKiem.Data
         public const double BOX_MUL = 3;
         /// <summary>Số hộp mỗi nguồn theo ksg_system_listener.lua (trước khi nhân BOX_MUL)</summary>
         public const double SRC_ONLINE = 5, SRC_DUN = 5, SRC_TNT = 2, SRC_SECT = 5, SRC_WB_KILL = 50, SRC_WB_SMALL = 10, SRC_WB_BIG = 20;
-        /// <summary>Chiến trường: Thôn trang 10, Thảo cốc 10, Thành trì 15, Nhạn Môn Quan 20 nhân (hệ số quân công, game chưa có nên là 1, cộng 1 khi thắng)</summary>
-        public const double SRC_CT = 10;
+        /// <summary>
+        /// Chiến trường: Thôn trang 10, Thảo cốc 10, Thành trì 15, Nhạn Môn Quan 20, nhân hệ số Quân Công (LatVat.KsgRate: 1, 2, 5, 10, 14 theo loại,
+        /// cộng 1 khi thắng); game chỉ có trận chính Nhạn Môn Quan
+        /// </summary>
+        public const double SRC_CT = 20;
         /// <summary>Trồng cây: thu hoạch cây lớn 5, cây nhỏ 2 (Bát Nhã lớn, nhỏ của server; game là cây Bồ Đề)</summary>
         public const double SRC_PLANT_BIG = 5, SRC_PLANT_SMALL = 2;
         /// <summary>Kinh nghiệm JX2 của bánh A, B và bánh C (MONTHLY_EVENT_AWARD_EXP1, 2)</summary>
@@ -87,12 +90,14 @@ namespace LacKiem.Data
             new SktAward { W = 0.5, Id = MonPhoBan.TT_LINH_THACH, News = true, Jx2 = "2/1/1068" }, new SktAward { W = 0.5, Id = TrangBiBoCt.DINH_HON, News = true, Jx2 = "2/1/1067" },
             // Đấu hồn (Data/SatKhi.cs, monthly_head.lua:280; hạn 7 ngày bỏ như các món khác)
             new SktAward { W = 1, Id = SatKhi.DAU_HON, Jx2 = "2/1/1157" },
+            // Quân Công Chương, Đại, Huy Hoàng (Data/LatVat.cs), hạn 7 ngày của server bỏ
+            new SktAward { W = 3, Id = LatVat.QC_CHUONG, Jx2 = "2/1/9999" }, new SktAward { W = 2, Id = LatVat.QC_DAI, Jx2 = "2/1/9998" }, new SktAward { W = 1, Id = LatVat.QC_HH, Jx2 = "2/1/9977" },
         };
         /// <summary>Dòng của bảng 1 game chưa có, bị bỏ (tên, trọng số server); cộng AWARD1 ra 100</summary>
         public static readonly (string Name, double W)[] DROP1 =
         {
             ("Mật tịch siêu cấp lưu phái", 0.1), ("100 chân khí", 1), ("Mảnh Thái Dịch", 2), ("Tam Thanh Hoàn", 4), ("Lục Thần Hoàn", 4), ("Thần Nông Đơn", 3),
-            ("Quân Công Chương", 3), ("Quân Công Đại", 2), ("Quân Công Huy Hoàng", 1), ("50 điểm lịch luyện", 2), ("Tàng Rương", 0.8),
+            ("50 điểm lịch luyện", 2), ("Tàng Rương", 0.8),
             ("Tinh Hồn", 0.7), ("Nguyệt Phách", 0.3), ("Túi Sách Kỹ Năng Thú Nuôi Cấp 6", 0.1),
         };
         /// <summary>
@@ -114,24 +119,31 @@ namespace LacKiem.Data
             new SktAward { W = 1, Id = MonPhoBan.BAT_BAO_TAY_TUY, Jx2 = "2/0/138" },
             // Đấu hồn (Data/SatKhi.cs, monthly_head.lua:296)
             new SktAward { W = 1, Id = SatKhi.DAU_HON, Jx2 = "2/1/1157" },
+            // Lặt vặt nhóm B (Data/LatVat.cs): Thất Hoa Tụ Nguyên Tán 266, 270, 273, 275 (chú thích server ghi nhầm "thất hoa tụ linh tán"), Quân Công
+            // Đại, Huy Hoàng (hạn 7 ngày bỏ), Bánh ít Ngãi hương 2/1/1123 (chú thích server ghi nhầm "Bánh ít bát bảo"), Bánh ít chân gà 2/1/1124
+            new SktAward { W = 1, Id = LatVat.TNT[5], Jx2 = "1/0/266" }, new SktAward { W = 1, Id = LatVat.TNT[9], Jx2 = "1/0/270" },
+            new SktAward { W = 1, Id = LatVat.TNT[12], Jx2 = "1/0/273" }, new SktAward { W = 1, Id = LatVat.TNT[14], Jx2 = "1/0/275" },
+            new SktAward { W = 4, Id = LatVat.QC_DAI, Jx2 = "2/1/9998" }, new SktAward { W = 2, Id = LatVat.QC_HH, Jx2 = "2/1/9977" },
+            new SktAward { W = 4, Id = LatVat.BANH_NGAI, Jx2 = "2/1/1123" }, new SktAward { W = 4, Id = LatVat.BANH_GA, Jx2 = "2/1/1124" },
         };
         /// <summary>Dòng của bảng 2 game chưa có, bị bỏ (tên, trọng số server); cộng AWARD2 ra 101</summary>
         public static readonly (string Name, double W)[] DROP2 =
         {
             ("Linh Chi Tục Mệnh Hoàn", 3), ("Dao Trì Đại Hoàn Đơn", 3), ("Tuyết Sâm Phản Khí Hoàn", 3), ("Vé Đổi Trang Sức Ngoại Trang", 2),
-            ("Tam Thanh Tiên Đơn", 3), ("Lục Thần Tiên Đơn", 2), ("Thất Hoa Tụ Linh Tán", 4), ("Tàng Rương", 1), ("Mảnh Thái Dịch", 3),
-            ("Trứng Linh Thú-Cao", 0.3), ("Quân Công Đại", 4), ("Quân Công Huy Hoàng", 2), ("Thần Tài Bảo Rương", 0.1), ("Bánh ít bát bảo", 4), ("Bánh ít chân gà", 4),
+            ("Tam Thanh Tiên Đơn", 3), ("Lục Thần Tiên Đơn", 2), ("Tàng Rương", 1), ("Mảnh Thái Dịch", 3),
+            ("Trứng Linh Thú-Cao", 0.3), ("Thần Tài Bảo Rương", 0.1),
             ("5 Bánh Bột Vàng", 5), ("5 Minh Nguyệt Dạ", 5), ("5 Tây Bắc Vọng", 4.4), ("Túi Sách Kỹ Năng Thú Nuôi Cấp 6", 0.05), ("Thẻ Tọa Kỵ Truyền Thuyết", 0.05),
         };
         /// <summary>
-        /// Mốc dùng bánh C (_g_monthlyEvent_AwardAccumulate): trao khi số đã dùng bằng đúng mốc. Giữ mốc có món game đã có; mốc 10, 50, 300, 600
-        /// (Quân Công), 100 (Kinh Nghiệm Đơn-Cao), 1.200 (Cổ Phổ), 1.600 (Thần Tài Bảo Rương), 2.500 (Thẻ Ngoại Trang Chí Tôn), 3.000 (Khôi Lỗi Cơ Quan
-        /// Nhân), 5.000 (Nguyệt Phách) bỏ
+        /// Mốc dùng bánh C (_g_monthlyEvent_AwardAccumulate): trao khi số đã dùng bằng đúng mốc. Giữ mốc có món game đã có; mốc 100 (Kinh Nghiệm
+        /// Đơn-Cao), 1.200 (Cổ Phổ), 1.600 (Thần Tài Bảo Rương), 2.500 (Thẻ Ngoại Trang Chí Tôn), 3.000 (Khôi Lỗi Cơ Quan Nhân), 5.000 (Nguyệt Phách)
+        /// bỏ. Mốc 10, 50, 300, 600 mỗi mốc 2 Quân Công Chương, Đại, Huy Hoàng, Vinh Dự (Data/LatVat.cs), hạn 7 ngày bỏ
         /// </summary>
         public static readonly (double At, SktAward A)[] MILESTONES =
         {
-            (200, new SktAward { Ph = 2000 }), (400, new SktAward { Id = "manh_mat_tich", N = 300 }), (500, new SktAward { Id = TrangBiBoCt.TTTT, N = 2 }),
-            (800, new SktAward { Id = MonPhoBan.DAI_DINH_HON }), (1800, new SktAward { Id = TrangBiBo.HPL, N = 2 }),
+            (10, new SktAward { Id = LatVat.QC_CHUONG, N = 2 }), (50, new SktAward { Id = LatVat.QC_DAI, N = 2 }),
+            (200, new SktAward { Ph = 2000 }), (300, new SktAward { Id = LatVat.QC_HH, N = 2 }), (400, new SktAward { Id = "manh_mat_tich", N = 300 }), (500, new SktAward { Id = TrangBiBoCt.TTTT, N = 2 }),
+            (600, new SktAward { Id = LatVat.QC_VD, N = 2 }), (800, new SktAward { Id = MonPhoBan.DAI_DINH_HON }), (1800, new SktAward { Id = TrangBiBo.HPL, N = 2 }),
             (2000, new SktAward { Id = TrangBiBo.KIM, N = 2, News = true }), (2200, new SktAward { Id = TrangBiBo.CANG, N = 2, News = true }),
             (4000, new SktAward { Id = TrangBiBo.HPL, N = 3, News = true }),
         };
