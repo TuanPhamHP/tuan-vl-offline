@@ -1283,7 +1283,8 @@ namespace LacKiem.Sim
             c.Stat.Kills++; if (boss) c.Stat.Bosses++; NdKill(m);
             double over = c.Lvl - m.Lvl, f = over > 5 ? Math.Max(0.08, 1 - (over - 5) * 0.11) : 1;
             bool elite = m.Elite == true;
-            double xp = Js.Round(World.MobXp(m.Lvl) * d.Xp * (elite ? 4 : 1) * f * (1 + Player.St.XpP)); GainXp(xp);
+            // XclK: Bồng Lai Lộ Thủy, Tiên Thủy (Tiên Thảo Lộ, Sim/Game.LanHoa.cs) đang có thì nhân thêm; không có là 1, số giữ nguyên
+            double xp = Js.Round(World.MobXp(m.Lvl) * d.Xp * (elite ? 4 : 1) * f * (1 + Player.St.XpP) * XclK); GainXp(xp);
             // Giết địch hồi sinh lực, nội lực (dòng đồ JX2)
             var pl = Player;
             if (pl.Hp > 0 && pl.St.KillHp > 0) HealPlayer(pl.St.KillHp);

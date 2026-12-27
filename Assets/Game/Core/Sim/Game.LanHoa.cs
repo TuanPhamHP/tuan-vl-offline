@@ -247,6 +247,46 @@ namespace LacKiem.Sim
             Log(text, "ht");
         }
 
+        /* ---------------- Bồng Lai: Tiên Thảo Lộ (xiancao.lua) ---------------- */
+
+        /// <summary>Hệ số kinh nghiệm đánh quái của Tiên Thảo Lộ đang có (KillMob nhân vào); 1 khi không có hay đã hết giờ</summary>
+        public double XclK => C.Mats[LanHoa.K_XCL_END] > C.Epoch ? C.Mats[LanHoa.K_XCL_SPEED] / 100 : 1;
+        /// <summary>Giây hiệu quả còn lại (0 khi không có)</summary>
+        public double XclLeft => Math.Max(0, (C.Mats[LanHoa.K_XCL_END] - C.Epoch) / 1000);
+
+        /// <summary>Vì sao chưa uống được bình id (TestEat): phải có bình; đang có bình mạnh hơn thì không dùng được bình yếu hơn</summary>
+        string XclWhy(string id)
+        {
+            if (GoodsAll(id) < 1) return "Không có " + LanHoa.GOODS[id].Name + " trong hành trang.";
+            double sp = LanHoa.XclSpeed(id), cur = C.Mats[LanHoa.K_XCL_SPEED];
+            if (XclLeft > 0 && cur > sp) return "Bạn đang có hiệu quả " + LanHoa.XclName(cur) + " mạnh hơn, không thể dùng " + LanHoa.GOODS[id].Name + ".";
+            return null;
+        }
+
+        /// <summary>Lệnh dùng bình id (Túi đồ): trừ một bình (khóa trước) rồi uống</summary>
+        bool XclUse(string id)
+        {
+            if (XclWhy(id) != null) return false;
+            TakeGoods(id, 1); XclEat(id); Rev++; return true;
+        }
+
+        /// <summary>
+        /// Uống bình id (ConfirmEat, đã trừ món): cùng tốc thì cộng thêm thời gian [Đ: EatXcl nằm trong engine, theo lệ JX2 cộng dồn]; tốc cao hơn thì
+        /// thay, thời gian cũ về 0 (server hỏi xác nhận, game thay luôn và báo trong nhật ký [Đ])
+        /// </summary>
+        void XclEat(string id)
+        {
+            var m = C.Mats; double sp = LanHoa.XclSpeed(id), sec = LanHoa.XclSec(id), cur = m[LanHoa.K_XCL_SPEED]; bool on = XclLeft > 0;
+            string name = LanHoa.GOODS[id].Name;
+            if (on && cur == sp) m[LanHoa.K_XCL_END] = m[LanHoa.K_XCL_END] + sec * 1000;
+            else
+            {
+                if (on) Log("Hiệu quả " + LanHoa.XclName(cur) + " cũ mất, thời gian tính lại từ đầu.", "info");
+                m[LanHoa.K_XCL_SPEED] = sp; m[LanHoa.K_XCL_END] = C.Epoch + sec * 1000;
+            }
+            Log("Bạn nhận được hiệu quả " + name + ": đánh quái nhận kinh nghiệm nhân " + Js.Num(sp / 100).Replace('.', ',') + ", còn " + Js.Num(Math.Round(XclLeft / 60)) + " phút.", "good");
+        }
+
         /// <summary>
         /// Vì sao auto chưa đi đánh Lan Hoa, Anh Tử được; null là đi được (cùng luật với boss thế giới, Game.WbAutoWhy): còn con nào đang ra, không
         /// vắng mặt, không ở lôi đài, phó bản, chiến trường, Thử võ công, đại lao; cấp từ LanHoa.AUTO_LVL và đã vào phái [Đ: server không đặt điều kiện]

@@ -31,8 +31,8 @@ Tên món theo `other.txt`, `quest.txt`, `cloth.txt`, `cap.txt`, `shoe.txt`, `ri
 
 - Boss dã ngoại thường, không có đám đông ảo như boss thế giới: chỉ số tuyệt đối của npcs.txt thay số theo cấp (như boss sư môn), bộ não quái thường (`TickMob`): chủ động đánh người trong tầm Phạm vi 300/96 ô, về chỗ ra thì không hồi máu.
 - Lan Hoa đánh thường tầm xa bằng tên (`MobDef.Proj = "arrow"`), mỗi lần một mũi thay vì ba mũi như boss khác, tầm 5 ô [Đ]. Hai chiêu 710, 638 của server gộp thành đòn thường này, sát thương ngoại công [Đ].
-- Anh Tử tay không, đánh gần (tầm 1,3 ô). Chiêu 649 "Đánh ngã phạm vi lớn" thành chiêu đặc biệt "slam" của boss game: vùng chấn động trước mặt mỗi 6–8,5 giây; 638 là đòn thường [Đ].
-- Dưới 5% sinh lực mỗi con tung chiêu của BossCfg một lần mỗi đợt: Lan Hoa vùng băng "Thiên La Đóng Băng", Anh Tử vùng độc "Hậu Phương Thủy"; cả hai bán kính 4 ô, trễ 1 giây, 8 giây, mỗi 0,5 giây một nhịp hệ số 0,5 [Đ: server không ghi số trong ini].
+- Anh Tử tay không, đánh gần (tầm 1,3 ô). Chiêu 649 "Đánh ngã phạm vi lớn" thành chiêu đặc biệt "slam" của boss game: vùng chấn động trước mặt mỗi 6–8,5 giây; 638 là đòn thường (chủ dự án chốt 27/12/2026).
+- Dưới 5% sinh lực mỗi con tung chiêu của BossCfg một lần mỗi đợt: Lan Hoa vùng băng "Thiên La Đóng Băng", Anh Tử vùng độc "Hậu Phương Thủy"; cả hai bán kính 4 ô, trễ 1 giây, 8 giây, mỗi 0,5 giây một nhịp hệ số 0,5 (server không ghi số trong ini; chủ dự án chốt giữ vùng độc theo vùng băng 27/12/2026).
 - Tốc chạy 100 của server đổi theo quy ước `gen_npcs.py` (2,2 + 0,08 × tốc, kẹp 3,8); khung đòn 27 đổi 1,13 giây; Scale 1,8 (Lan Hoa, cao 180), 1,3 (Anh Tử, cao 130).
 
 ## 4. Thưởng
@@ -55,24 +55,34 @@ Mỗi con một lần thưởng: đội người chơi ra đòn cuối (người
 | 54 | Ngũ Hành Mật tịch 0/107/155 | 10 | mật tịch, báo toàn server |
 | 55 | Túi Hành Trang 2/1/30072 | 10 | mở luôn ra một trang sức theo `lanhua_bag.lua` [Đ], báo toàn server |
 
-Năm món game chưa có (Mảnh Băng thạch, Băng thạch, Bồng Lai Lộ Thủy, Bồng Lai Tiên Thủy, Chân thỏ) thêm ở `LanHoa.GOODS`: tên, lời dẫn theo cột "Thuyết minh" của `other.txt`, icon gốc client ở atlas Jx2Goods ô 330–333 (`gen_goods.py`, hai Bồng Lai chung một tranh như client). Chưa có công dụng (bùa kinh nghiệm Bồng Lai chưa làm), nhận, cất, bán được cho tiệm như món thưởng boss thế giới; giá [Đ].
+Năm món game chưa có thêm ở `LanHoa.GOODS`: tên, lời dẫn theo cột "Thuyết minh" của `other.txt`, icon gốc client ở atlas Jx2Goods ô 330–333 (`gen_goods.py`, hai Bồng Lai chung một tranh như client). Công dụng tra trên server ngày 27/12/2026 (script `script/`, `settings/goods.txt`, bảng đổi `equip_shop_exchange.txt`, bảng ghép, bảng cường hóa, nâng cấp):
+
+| Món | Công dụng trên server | Trong game |
+|---|---|---|
+| Bồng Lai Lộ Thủy 2/1/1052, Bồng Lai Tiên Thủy 2/1/1012 | Tiên Thảo Lộ (`script/item/xiancao.lua`, `tItemInfo`): uống thì đánh quái nhận kinh nghiệm nhân 1,2 và 1,5 trong 7200 giây; đang có bình mạnh hơn thì không dùng được bình yếu hơn; bình mạnh hơn thì hỏi rồi thay, thời gian cũ về 0; không bán, không vứt được | Làm theo server: nút Dùng ở Túi đồ (`Game.XclUse`), hệ số `Game.XclK` nhân vào kinh nghiệm đánh quái ở `KillMob`, lưu ở `c.Mats["xcl_toc"]`, `c.Mats["xcl_het"]` (mốc hết theo đồng hồ game). Cùng loại thì cộng thêm thời gian [Đ: hàm `EatXcl` nằm trong engine, không có mã script]; thay bình thì báo trong nhật ký, không hỏi xác nhận [Đ]. Không bán cho tiệm |
+| Chân thỏ 2/1/112, Mảnh Băng thạch 2/1/148, Băng thạch 2/1/149 | Chỉ có một chỗ dùng: thức ăn của Cổ Mẫu (`settings/item/gu_matrix_feed.txt`), Cổ Sư Ngũ Độc cho ăn bằng kỹ năng 349 "Nuôi Cổ Mẫu": độ no 2000; tuổi thọ Chân thỏ 200, hai món Băng thạch 100; Chân thỏ cộng 1 hệ Linh, Mảnh Băng thạch đổi ngẫu nhiên −2 tới 2, Băng thạch −2 tới 3 cho cả bốn hệ Độc, Huyết, Linh, Ma. Lời dẫn "Dùng để tăng cấp vũ khí" của hai món Băng thạch không có script hay bảng nào dùng tới; các script khác chỉ phát ra (sự kiện, túi quà) | **[Đ] Chưa nối được**: game chưa có Cổ Mẫu (kỹ năng 349 "Nuôi Cổ Mẫu", 350 "Sinh Cổ" đang là bị động rỗng), chưa có 31 loại Tiểu Cổ của `gu_insect.txt` mà Cổ Mẫu sinh ra theo bốn hệ, nên không có hệ thống gần để nối mà không bịa luật. Số của server giữ ở `LanHoa.GU_FEED`, thẻ món ghi đây là thức ăn Cổ Mẫu; trong lúc chờ thì bán cho tiệm được (giá [Đ]). Cần chủ dự án quyết có làm Cổ Mẫu, Tiểu Cổ cho Cổ Sư hay không |
 
 Lan Hoa và Anh Tử là nguồn rơi Ngũ Hành Mật tịch 155 duy nhất của game (`docs/thiet-ke/mat-tich-day-du.md` mục 5.1).
 
 ## 5. Auto và bot giang hồ
 
 - Cùng luật boss thế giới (`Bot.WorldBoss.cs`): auto bật và đủ điều kiện (`Game.LhAutoWhy`) thì thần hành tới map, chạy tới chỗ boss, đánh con gần nhất rồi sang con kia; cả hai gục hay hết giờ thì quay lại chỗ đang luyện (chế độ chỉ đánh và nhặt); chết 3 lần trong một đợt hay người chơi tự rời map thì thôi đợt đó. Boss thế giới đang ra (14:30) thì auto làm boss thế giới trước.
-- Server không đặt điều kiện đánh. Auto chỉ tự đi từ cấp 90 (kém cấp boss 5) và đã vào phái [Đ]; người chơi cấp nào cũng tự tới đánh được.
+- Server không đặt điều kiện đánh. Auto chỉ tự đi từ cấp 90 (kém cấp boss 5) và đã vào phái (chủ dự án chốt 27/12/2026); người chơi cấp nào cũng tự tới đánh được.
 - Bot giang hồ đứng ở map boss đánh như với boss map thường; không có đám đông ảo.
 
 ## 6. Thẻ ở tab Hoạt động
 
 Tab con thứ mười "Lan Hoa, Anh Tử" (`H_LH`, liên kết DevShot `lh`). Mỗi con một dòng chỉ số (cấp, sinh lực, cách đánh, chiêu dưới 5%); quà chung một bảng, ghi "mỗi người 10 lượt". Nhãn trên tranh "Đang ra · còn mm:ss" hay "Đợt sau h:mm"; câu tình trạng có đồng hồ đếm ngược; dòng Hôm nay đọc `LanHoa.Today` (đang có, con nào đã gục, đã bị hạ, đã qua, chưa tới); quà đọc từ `LanHoa.DROP`, `LanHoa.BAG`. Nút Tới nơi (`App.GoLanHoa`): khác map thì thần hành tới Thiên Môn trận nội, bấm lần nữa thì chạy tới con còn sống gần nhất. Chấm đỏ khi còn con nào đang ra và người chơi đủ điều kiện auto. Tranh đầu, lời dẫn là bản tạm, chờ agent thiết kế (`giao-dien/the-gioi.md` mục 8).
 
-## 7. Các điểm [Đ]
+## 7. Chủ dự án đã chốt (27/12/2026)
+
+- Anh Tử đánh gần, chiêu 649 thành "slam"; vùng độc dưới 5% sinh lực của Anh Tử dùng cùng số với vùng băng của Lan Hoa.
+- Auto tự đi đánh từ cấp 90, đã vào phái.
+- Năm món rơi mới không được chỉ để cất và bán: tra công dụng trên server và làm theo (mục 4).
+
+## 8. Các điểm [Đ]
 
 1. Chỗ ra mỗi đợt rút bằng hạt giống năm-tháng-ngày-giờ (`WorldBoss.Seed`) trong bốn chỗ của server.
-2. Lan Hoa đánh thường một mũi tên, tầm 5 ô, sát thương ngoại công; Anh Tử đánh gần, 649 thành chiêu "slam"; vùng băng, vùng độc dưới 5% theo số tự đặt; Anh Tử đứng lệch 1,5 ô.
+2. Lan Hoa đánh thường một mũi tên, tầm 5 ô, sát thương ngoại công; Anh Tử đứng lệch 1,5 ô; số của vùng băng, vùng độc (bán kính, thời gian, hệ số).
 3. Đồ dáng 2, 4 trao món cùng giới dáng 1, 3; Túi Hành Trang mở luôn; bỏ tiền rơi.
-4. Năm món mới chưa có công dụng, giá bán tự đặt.
-5. Auto từ cấp 90 đã vào phái.
+4. Tiên Thảo Lộ cùng loại cộng dồn thời gian, thay bình không hỏi xác nhận; Chân thỏ, Mảnh Băng thạch, Băng thạch chưa nối được vì game chưa có Cổ Mẫu, tạm bán cho tiệm với giá tự đặt.

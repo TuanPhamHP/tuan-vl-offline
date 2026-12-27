@@ -250,7 +250,8 @@ namespace LacKiem.Data
         /* ---------- Món mới (game chưa có) ---------- */
         /// <summary>
         /// Tên, lời dẫn lấy nguyên cột "Thuyết minh" của other.txt (bỏ mã màu), tranh là icon gốc trong atlas Jx2Goods (ô LH_CELL trở đi,
-        /// Tools/Jx2Gen/gen_goods.py). Chưa có công dụng: nhận, cất, bán được như món thưởng boss thế giới [Đ]
+        /// Tools/Jx2Gen/gen_goods.py). Công dụng theo server: hai bình Bồng Lai là Tiên Thảo Lộ (XCL, dùng được); Mảnh Băng thạch, Băng thạch,
+        /// Chân thỏ chỉ có một chỗ dùng trên server là thức ăn của Cổ Mẫu (GU_FEED), hệ thống game chưa có nên tạm cất, bán được [Đ]
         /// </summary>
         public const int LH_CELL = 330;
         public static readonly JsMap<GoodsLook> GOODS = new JsMap<GoodsLook>
@@ -261,11 +262,50 @@ namespace LacKiem.Data
             [BL_TIEN] = new GoodsLook { Name = "Bồng Lai Tiên Thủy", Kind = "Dược phẩm", Desc = "Dược thủy đến từ Bồng Lai tiên đảo. Đánh quái nhân 1.5 kinh nghiệm trong 2 giờ.", Art = "jx2goods:" + (LH_CELL + 2), Quality = 3 },
             [CHAN_THO] = new GoodsLook { Name = "Chân thỏ", Kind = "Vật phẩm", Desc = "Có thể đem lại điều may mắn.", Art = "jx2goods:" + (LH_CELL + 3), Quality = 1 },
         };
-        /// <summary>Giá bán cho tiệm (Đồng) [Đ: theo cột Giá của other.txt nhân 10, Bồng Lai giá 0 nên lấy như nguyên liệu boss thế giới]</summary>
+        /// <summary>
+        /// Giá bán cho tiệm (Đồng) của ba món thức ăn Cổ Mẫu [Đ: theo cột Giá của other.txt nhân 10]. Hai bình Bồng Lai không bán được như server
+        /// (giá 0, không thể vứt)
+        /// </summary>
         public static readonly JsMap<double> SELL = new JsMap<double>
         {
-            [MANH_BANG] = 20, [BANG] = 60, [BL_LO] = 200, [BL_TIEN] = 400, [CHAN_THO] = 200,
+            [MANH_BANG] = 20, [BANG] = 60, [CHAN_THO] = 200,
         };
+
+        /* ---------- Bồng Lai: Tiên Thảo Lộ (script/item/xiancao.lua, tItemInfo; EatXcl của engine) ---------- */
+        /// <summary>
+        /// Món, thời gian hiệu quả (giây), tốc kinh nghiệm (phần trăm): Bồng Lai Tiên Thủy 2/1/1012 7200 giây 150, Bồng Lai Lộ Thủy 2/1/1052 7200
+        /// giây 120 (Bồng Lai Tiên Lộ 2/0/109 200 và Tiên Đơn 2/1/1013 300 cùng bảng nhưng game chưa có). Đánh quái nhận kinh nghiệm nhân tốc/100
+        /// </summary>
+        public static readonly (string Id, double Sec, double Speed)[] XCL = { (BL_TIEN, 7200, 150), (BL_LO, 7200, 120) };
+        /// <summary>Khóa c.Mats: tốc kinh nghiệm đang có (phần trăm) và mốc hết hiệu quả (ms UTC theo c.Epoch)</summary>
+        public const string K_XCL_SPEED = "xcl_toc", K_XCL_END = "xcl_het";
+        public static bool IsXcl(string id) { foreach (var x in XCL) if (x.Id == id) return true; return false; }
+        public static double XclSpeed(string id) { foreach (var x in XCL) if (x.Id == id) return x.Speed; return 0; }
+        public static double XclSec(string id) { foreach (var x in XCL) if (x.Id == id) return x.Sec; return 0; }
+        /// <summary>Tên bình theo tốc (để báo hiệu quả đang có)</summary>
+        public static string XclName(double speed) { foreach (var x in XCL) if (x.Speed == speed) return GOODS[x.Id]?.Name; return "Tiên Thảo Lộ"; }
+
+        /* ---------- Thức ăn Cổ Mẫu (settings/item/gu_matrix_feed.txt) ---------- */
+        /// <summary>
+        /// Chỗ dùng duy nhất trên server của ba món: Cổ Sư Ngũ Độc cho Cổ Mẫu ăn (kỹ năng 349 "Nuôi Cổ Mẫu"), mỗi món cộng độ no, tuổi thọ và đổi
+        /// bốn hệ Độc, Huyết, Linh, Ma của Cổ Mẫu (khoảng ngẫu nhiên "a,b"), hệ quyết định Tiểu Cổ sinh ra (gu_insect.txt, kỹ năng 350 "Sinh Cổ").
+        /// Game chưa có Cổ Mẫu, Tiểu Cổ (349, 350 là bị động rỗng), nên giữ số ở đây chờ hệ thống đó [Đ]
+        /// </summary>
+        public static readonly (string Id, double Hunger, double Life, string Doc, string Huyet, string Linh, string Ma)[] GU_FEED =
+        {
+            (CHAN_THO, 2000, 200, "0", "0", "1", "0"),
+            (MANH_BANG, 2000, 100, "-2,2", "-2,2", "-2,2", "-2,2"),
+            (BANG, 2000, 100, "-2,3", "-2,3", "-2,3", "-2,3"),
+        };
+        /// <summary>Dòng công dụng trên thẻ món (Shops.UseLine)</summary>
+        public static string UseLine(string id)
+        {
+            foreach (var x in XCL)
+                if (x.Id == id) return $"Dùng: đánh quái nhận kinh nghiệm nhân {Js.Num(x.Speed / 100).Replace('.', ',')} trong {Js.Num(x.Sec / 3600)} giờ. Đang có bình yếu hơn thì thay, thời gian cũ về 0; cùng loại thì cộng thêm thời gian.";
+            foreach (var f in GU_FEED)
+                if (f.Id == id) return "Thức ăn của Cổ Mẫu (Cổ Sư Ngũ Độc, Nuôi Cổ Mẫu): độ no " + Js.Num(f.Hunger) + ", tuổi thọ " + Js.Num(f.Life) + ". Game chưa có Cổ Mẫu, tạm bán cho tiệm được.";
+            return null;
+        }
         public static GoodsLook Look(string id) => id == null ? null : GOODS[id];
         /// <summary>Món mới đang có trong c.Mats (phần tự do hay phần khóa), để Túi đồ hiện ô</summary>
         public static List<string> BagOwned(JsMap<double> mats)

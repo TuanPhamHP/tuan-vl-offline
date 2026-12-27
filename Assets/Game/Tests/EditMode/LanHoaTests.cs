@@ -216,7 +216,15 @@ namespace LacKiem.Tests
                 Assert.AreEqual(1, kinds, d.Name + ": mỗi dòng trao đúng một thứ");
                 if (d.Goods != null) Assert.IsNotNull(ItemLooks.Goods(d.Goods), d.Name + ": món hàng có thẻ");
             }
-            foreach (var kv in LanHoa.GOODS) { Assert.Greater(LanHoa.SELL[kv.Key], 0, kv.Key + " có giá bán"); Assert.GreaterOrEqual(Jx2Goods.Cell(kv.Value.Art), LanHoa.LH_CELL); }
+            foreach (var kv in LanHoa.GOODS)
+            {
+                Assert.GreaterOrEqual(Jx2Goods.Cell(kv.Value.Art), LanHoa.LH_CELL);
+                Assert.IsNotNull(LanHoa.UseLine(kv.Key), kv.Key + ": thẻ món ghi công dụng theo server");
+                // Bồng Lai dùng được, không bán (server giá 0); ba món thức ăn Cổ Mẫu chưa có hệ thống nên bán được
+                if (LanHoa.IsXcl(kv.Key)) { Assert.IsTrue(Shops.Usable(kv.Key)); Assert.AreEqual(0, LanHoa.SELL[kv.Key]); }
+                else { Assert.IsFalse(Shops.Usable(kv.Key)); Assert.Greater(LanHoa.SELL[kv.Key], 0, kv.Key + " có giá bán"); }
+            }
+            Assert.AreEqual(3, LanHoa.GU_FEED.Length, "Chân thỏ, Mảnh Băng thạch, Băng thạch là thức ăn Cổ Mẫu (gu_matrix_feed.txt)");
             // Thống kê: 2 triệu lượt gieo, mỗi dòng ra gần đúng trọng số
             var rng = new Rng(12345); const int N = 2000000; var n = new Dictionary<LhDrop, int>(); int none = 0;
             for (int i = 0; i < N; i++) { var d = LanHoa.Roll(rng.Next()); if (d == null) none++; else n[d] = (n.TryGetValue(d, out int k) ? k : 0) + 1; }
@@ -234,6 +242,47 @@ namespace LacKiem.Tests
             if (Jx2Items.LoadDefault()) foreach (var d in LanHoa.DROP) if (d.Tpl != null) Assert.IsNotNull(Jx2Items.Get(d.Tpl), d.Name + " → " + d.Tpl);
             if (Jx2Items.LoadDefault()) foreach (var (t, _) in LanHoa.BAG) Assert.IsNotNull(Jx2Items.Get(t), t);
             if (Jx2Books.LoadDefault()) foreach (var d in LanHoa.DROP) if (d.Book > 0) Assert.IsNotNull(Jx2Books.Book(d.Book), d.Name);
+        }
+
+        [Test]
+        public void BongLaiNhanKinhNghiemDanhQuai()
+        {
+            // xiancao.lua: Tiên Thủy 150, Lộ Thủy 120, 7200 giây
+            Assert.AreEqual(150, LanHoa.XclSpeed(LanHoa.BL_TIEN)); Assert.AreEqual(120, LanHoa.XclSpeed(LanHoa.BL_LO)); Assert.AreEqual(7200, LanHoa.XclSec(LanHoa.BL_LO));
+            var g = NewGame(At(2026, 12, 27, 8, 0), false); var c = g.C; Assert.AreEqual(1, g.XclK);
+            c.Mats[LanHoa.BL_LO] = 2; c.Mats[LanHoa.BL_TIEN] = 1;
+            Assert.IsNull(g.UseGoodsWhy(LanHoa.BL_LO)); Assert.IsTrue(g.UseGoods(LanHoa.BL_LO));
+            Assert.AreEqual(1.2, g.XclK, 1e-12); Assert.AreEqual(7200, g.XclLeft, 1e-6); Assert.AreEqual(1, c.Mats[LanHoa.BL_LO]);
+            // Cùng loại: cộng thêm thời gian
+            Assert.IsTrue(g.UseGoods(LanHoa.BL_LO)); Assert.AreEqual(14400, g.XclLeft, 1e-6);
+            // Mạnh hơn: thay, thời gian về 0 rồi tính 2 giờ
+            Assert.IsTrue(g.UseGoods(LanHoa.BL_TIEN)); Assert.AreEqual(1.5, g.XclK, 1e-12); Assert.AreEqual(7200, g.XclLeft, 1e-6);
+            // Yếu hơn khi đang có bình mạnh: không dùng được, không mất món
+            c.Mats[LanHoa.BL_LO] = 1; StringAssert.Contains("mạnh hơn", g.UseGoodsWhy(LanHoa.BL_LO)); Assert.IsFalse(g.UseGoods(LanHoa.BL_LO)); Assert.AreEqual(1, c.Mats[LanHoa.BL_LO]);
+            // Hết 2 giờ thì về 1
+            c.Epoch += 7200 * 1000 + 1; Assert.AreEqual(1, g.XclK); Assert.IsNull(g.UseGoodsWhy(LanHoa.BL_LO));
+            // Hạ quái: kinh nghiệm nhân 1,5 so với cùng trận không có bình
+            double Gain(bool on)
+            {
+                var h = NewGame(At(2026, 12, 27, 8, 0), false); Assert.IsTrue(h.TestBoost("vodang")); h.Refresh();
+                h.Player.Buffs.Add(new Buff { Id = "thu_vo_dich", Name = "Thử", T = 1e6, Dur = 1e6, Inv = true, Good = true });
+                if (on) { h.C.Mats[LanHoa.K_XCL_SPEED] = 150; h.C.Mats[LanHoa.K_XCL_END] = h.C.Epoch + 3600e3; }
+                // Map dã ngoại đầu tiên có bãi quái cấp thấp
+                MapDef fm = null; foreach (var md in World.MAPS) if (md.Camps != null && md.Camps.Count > 0 && World.Open(md.Id) && md.Min <= 20) { fm = md; break; }
+                Assert.IsNotNull(fm); h.Enter(fm.Id); for (int i = 0; i < 5; i++) h.Tick(DT); h.Events.Clear();
+                Actor m = null; foreach (var o in h.Mobs) if (o.Kind == "mob" && o.Hp > 0 && o.Def?.Boss != true) { m = o; break; }
+                Assert.IsNotNull(m, fm.Id + " có quái");
+                var p = h.Player; p.X = p.Px = m.X + 1; p.Y = p.Py = m.Y; p.Path.Clear(); m.Hp = 1; h.Attack(m.Id);
+                for (int i = 0; i < 200; i++)
+                {
+                    h.Tick(DT);
+                    foreach (var e in h.Events) if (e is KillEvent k && k.Mob == m.Def.Id) return k.Xp;
+                    h.Events.Clear();
+                }
+                Assert.Fail("không hạ được quái"); return 0;
+            }
+            double a = Gain(false), b = Gain(true);
+            Assert.Greater(a, 0); Assert.AreEqual(Math.Round(a * 1.5), b, 1, "kinh nghiệm đánh quái nhân 1,5");
         }
 
         [Test]
