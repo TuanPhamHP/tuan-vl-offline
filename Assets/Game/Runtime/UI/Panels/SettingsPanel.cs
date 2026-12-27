@@ -60,6 +60,8 @@ namespace LacKiem.Runtime.UI
             s.Add(UiB.Switch("Đánh tinh anh", null, () => f.Elite, v => f.Elite = v));
             s.Add(UiB.Switch("Né vùng đỏ của boss", null, () => f.Dodge, v => f.Dodge = v));
             s.Add(UiB.Switch("Lùi lại khi bị áp sát", "Chỉ có tác dụng với phái tầm xa, lúc máu dưới 60%", () => f.Kite, v => f.Kite = v));
+            // Sát khí (Sim/Game.SatKhi.cs): auto giữ ô cho boss, tinh anh, đông quái; Đấu hồn là hàng hiếm nên mặc định không dùng
+            s.Add(UiB.Switch("Dùng Đấu hồn khi đánh boss", "Sát khí thiếu cho chiêu trấn phái thì dùng một Đấu hồn trong hành trang", () => f.DauHon, v => f.DauHon = v));
 
             s.Add(Head("Chiêu được dùng"));
             var list = g.MySkills; int shown = 0; int cap = Skills.BranchesOf(g.C.Sect).Count > 0 ? list.Count : 5;

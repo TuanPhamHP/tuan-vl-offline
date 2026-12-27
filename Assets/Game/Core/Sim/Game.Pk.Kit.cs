@@ -77,7 +77,8 @@ namespace LacKiem.Sim
         /// <summary>Chiêu nối được: không cần chiêu trước, hay vừa ra một chiêu trong After và cửa sổ còn mở (ChainOpen của người chơi)</summary>
         static bool PkChainOpen(PkMind k, SkillDef sd) => sd.After == null || (k.ChainT > 0 && k.LastLink != null && Array.IndexOf(sd.After, k.LastLink) >= 0);
         /// <summary>Chiêu dùng được về tụ khí: đủ ô, chuỗi mở (bot không có bộ não thì không xét)</summary>
-        static bool PkQiOk(PkMind k, SkillDef sd) => k == null || ((!(sd.Qi > 0) || k.Qi >= sd.Qi) && PkChainOpen(k, sd));
+        // Chiêu trấn phái (SkillDef.Sk) cần đủ sát khí của người chơi ảo (PkMind.Sk); không có bộ não thì không tung (Game.SatKhi.cs)
+        static bool PkQiOk(PkMind k, SkillDef sd) => k == null ? !(sd.Sk > 0) : (!(sd.Qi > 0) || k.Qi >= sd.Qi) && PkChainOpen(k, sd) && (!(sd.Sk > 0) || k.Sk >= sd.Sk);
 
         static readonly string[] DQ_FIST = { "jx35", "jx38", "jx41" }, DQ_KICK = { "jx36", "jx39", "jx42" };
         /// <summary>
@@ -102,6 +103,7 @@ namespace LacKiem.Sim
         {
             if (k == null) return;
             if (sk.Qi > 0) k.Qi = Math.Max(0, k.Qi - sk.Qi.Value);
+            if (sk.Sk > 0) k.Sk = Math.Max(0, k.Sk - sk.Sk.Value);
             if (Tr(sk.Link)) { k.LastLink = sk.Id; k.ChainTier = sk.Chain ?? 0; k.ChainT = sk.Link.Value + castDur; }
         }
 

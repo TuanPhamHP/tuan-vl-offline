@@ -873,6 +873,8 @@ namespace LacKiem.Bot
             var t = PickTarget(go, at);
             if (t != null && t.Id != chaseId) { chaseId = t.Id; chaseT = 0; }
             else if (t != null && t.Target == 0) { chaseT += dt; if (chaseT > 14) { mobBan[t.Id] = g.C.Clock + 30; g.Stop(); return; } }
+            // Đích đang theo, để SkOk biết có đang đi tới boss không (giữ sát khí cho boss)
+            skGoal = go;
             if (t != null) { Set("Đánh " + t.Name + " cấp " + Js.Grp(t.Lvl)); roamCamp = -1; if (!CheckNoDamage(t, dt)) Fight(t, at); return; }
             Roam(go);
         }
@@ -1100,8 +1102,10 @@ namespace LacKiem.Bot
             if (on("jx40") && g.CanCast("jx40") == "ok" && ((!tran && p.Mp > p.St.MpMax * 0.5 && (at.Count > 0 || d < 6)) || (tran && p.Mp < p.St.MpMax * 0.2))) { g.Use("jx40"); return; }
             if (ok("jx37") && g.Qi >= 4 && !p.Buffs.Exists(b => b.Id == "jx37") && (at.Count > 0 || d < 6)) { g.Use("jx37"); return; }
             if (ok("jx43") && !p.Buffs.Exists(b => b.Id == "jx43") && d < 6 && (t.Def.Boss == true || t.Elite == true)) { g.Use("jx43"); return; }
-            if (ok("jx44") && d < 3) { g.Attack(t.Id, "jx44"); return; }
             int near = g.Mobs.FindAll(m => m.Hp > 0 && m.Returning != true && Dist(m.X, m.Y, p.X, p.Y) < 2.5 + m.R).Count;
+            // Như Lai Thần Chưởng là chiêu trấn phái: tung theo luật sát khí (SkOk), Đấu hồn khi đánh boss (DauHon)
+            DauHon(t);
+            if (ok("jx44") && d < 3 && SkOk(Skills.At(Skills.SKILL["jx44"], g.SkillLv("jx44")), near, t.Def.Boss == true || t.Elite == true)) { g.Attack(t.Id, "jx44"); return; }
             var plan = near >= 2 ? QI_KICK : QI_FIST; var alt = near >= 2 ? QI_FIST : QI_KICK;
             // Đang trong cửa sổ nối chiêu: lên tầng kế, ưu tiên đường đang đi, không được thì nối chéo (CanCast xét SkillDef.After)
             if (g.ChainT > 0 && g.ChainTier >= 1 && g.ChainTier < 3)
@@ -1137,12 +1141,16 @@ namespace LacKiem.Bot
             // tính cả số nhát (Beats), vùng nhiều nhịp (Ticks), số quái trúng, thời gian ra đòn; chỉ chọn khi hơn đòn thường.
             // Chiêu niệm lâu (trên 3 giây) chỉ dùng khi đông quái hoặc gặp mục tiêu cứng, để không đứng niệm trước một con quái thường.
             SkillDef best = null; double bestScore = 0;
+            // Đánh boss mà thiếu sát khí cho chiêu trấn phái: dùng Đấu hồn nếu cấu hình cho phép (BotCfg.DauHon)
+            DauHon(t);
             var basic = Skills.At(ss[0], g.SkillLv(ss[0].Id));
             double basicScore = basic.Coef / Math.Max(0.3, basic.Cast);
             for (int i = ss.Count - 1; i >= 1; i--)
             {
                 var s0 = ss[i]; if (s0.Kind == "passive" || (f.Skills.TryGet(s0.Id, out var on) && on == false) || g.CanCast(s0.Id) != "ok") continue;
                 var s = Skills.At(s0, g.SkillLv(s0.Id));
+                // Chiêu trấn phái (SkillDef.Sk): chỉ tung theo luật sát khí (SkOk); quanh thân, tăng sức đếm quái quanh người, chiêu khác quanh mục tiêu
+                if (s.Sk > 0 && !SkOk(s, s.Kind == "nova" || s.Kind == "buff" ? near(p.X, p.Y, Math.Max(1, s.Radius)) : near(t.X, t.Y, Math.Max(1.2, s.Radius)), big)) continue;
                 if (s.Kind == "buff" && s.Dance) continue; // ngưng múa (Đoạn Vân Quyết): auto không tự dừng điệu đang múa
                 // Tăng sức tan khi đi hay đánh (Buff.AtkDel, MoveDel: Độ Nguyên Quyết) chỉ để người chơi tự dùng lúc nghỉ, auto không bật giữa trận
                 if (s.Kind == "buff" && (s.Buff?.AtkDel == true || s.Buff?.MoveDel == true)) continue;
@@ -1178,6 +1186,39 @@ namespace LacKiem.Bot
                 return;
             }
             if (g.Order == null || g.Order.Target != t.Id) g.Attack(t.Id, ss[0].Id);
+        }
+
+        /* ---------- Sát khí (Sim/Game.SatKhi.cs, Data/SatKhi.cs; chủ dự án 27/12/2026) ---------- */
+        /// <summary>Đích DoField đang theo: đang đi tới boss thì giữ sát khí, không tung chiêu trấn phái với quái dọc đường</summary>
+        Goal skGoal;
+        /// <summary>Đích đang dẫn tới boss của map này: boss nhiệm vụ đã ra, hay săn boss tự do khi đủ sức (cùng điều kiện với Roam)</summary>
+        bool ToBoss(Goal go)
+        {
+            var g = G; var b = g.Map.Def.Boss; if (b == null || g.Map.Boss == null || g.BossReadyIn(b.Mob) > 0) return false;
+            return (go != null && go.Boss && go.Mob == b.Mob) || (!Simple && Cfg.Boss && BossOk(b.Mob, b.Lvl));
+        }
+        /// <summary>
+        /// Có nên tung chiêu trấn phái s lúc này không: gặp boss hay tinh anh (big), đông từ SatKhi.CROWD quái trong tầm chiêu (n), sinh lực dưới
+        /// SatKhi.GUARD_HP với chiêu phòng thân, hay sát khí đã đủ 10 sắp tràn. Đang đi tới boss thì giữ ô, trừ ba trường hợp đầu không kể đông quái.
+        /// CanCast đã chặn khi thiếu ô
+        /// </summary>
+        bool SkOk(SkillDef s, int n, bool big)
+        {
+            if (!(s.Sk > 0)) return true;
+            var g = G; var p = g.Player;
+            if (big || g.Sk >= SatKhi.MAX || (SatKhi.IsGuard(s.Id) && p.Hp < p.St.HpMax * SatKhi.GUARD_HP)) return true;
+            return n >= SatKhi.CROWD && !ToBoss(skGoal);
+        }
+        /// <summary>
+        /// Đấu hồn khi đánh boss (BotCfg.DauHon, mặc định tắt vì là hàng hiếm): mục tiêu là boss, sát khí thiếu cho một lần tung chiêu trấn phái
+        /// ở cấp hiện tại, có Đấu hồn trong hành trang và dùng được ở đây thì dùng một viên (lệnh công khai UseGoods)
+        /// </summary>
+        void DauHon(Actor t)
+        {
+            var g = G; if (!Cfg.DauHon || t?.Def?.Boss != true || !g.SkOn) return;
+            var id = g.SkSkill; var s0 = id == null ? null : Skills.SKILL[id]; if (s0 == null || (Cfg.Skills != null && Cfg.Skills.TryGet(id, out var on) && on == false)) return;
+            var s = Skills.At(s0, g.SkillLv(id)); if (!(s.Sk > 0) || g.Sk >= s.Sk) return;
+            if (g.UseGoodsWhy(SatKhi.DAU_HON) == null) g.UseGoods(SatKhi.DAU_HON);
         }
 
         /// <summary>Đánh mãi không mất máu (bị vách che góc) thì áp sát rồi đánh lại</summary>

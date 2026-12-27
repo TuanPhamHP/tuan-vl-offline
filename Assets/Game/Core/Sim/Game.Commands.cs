@@ -419,7 +419,10 @@ namespace LacKiem.Sim
             if (Skills.IsNew(sd))
             {
                 if (LearnWhy(id) != null) return false; var k = LearnCost(id);
-                c.Xp -= k.Xp; c.Money -= k.Money; c.Skills[id] = lv + 1; Refresh(); if (!Tr(lv)) BarFill(); return true;
+                c.Xp -= k.Xp; c.Money -= k.Money; c.Skills[id] = lv + 1; Refresh(); if (!Tr(lv)) BarFill();
+                // Học cấp 1 chiêu trấn phái: sư phụ cho 10 điểm sát khí (Game.SatKhi.cs)
+                if (!Tr(lv) && Tr(sd.Sk)) SkLearnGift(sd);
+                return true;
             }
             if (!Tr(c.SkillPts) || lv >= Skills.SKILL_MAX || c.Lvl < sd.Unlock + lv * 2 - (Tr(lv) ? 1 : 0) || !FameOk(sd)) return false;
             c.Skills[id] = lv + 1; c.SkillPts--; Refresh(); if (!Tr(lv)) BarFill(); return true;
@@ -464,7 +467,7 @@ namespace LacKiem.Sim
             foreach (var kv in sd.Req) { bool ok = C.Skills[kv.Key] >= kv.Value; any |= ok; all &= ok; }
             return sd.ReqAny ? any : all;
         }
-        /// <summary>Vì sao chưa học hoặc lên cấp được chiêu kiểu mới: null là được; 'book' | 'max' | 'branch' | 'lvl' | 'req' | 'fame' | 'xp' | 'money'</summary>
+        /// <summary>Vì sao chưa học hoặc lên cấp được chiêu kiểu mới: null là được; 'book' | 'max' | 'luyen' (trấn phái cấp 6–10 luyện bằng số lần tung) | 'branch' | 'lvl' | 'req' | 'fame' | 'xp' | 'money'</summary>
         public string LearnWhy(string id)
         {
             var c = C; var sd = Skills.SKILL[id]; double lv = c.Skills[id];
@@ -473,6 +476,8 @@ namespace LacKiem.Sim
             // Kỹ năng huyệt Kinh mạch: cấp bằng tầng huyệt, đả thông ở bảng Kinh mạch
             if (sd.Km) return "km";
             if (lv >= Skills.MaxLv(sd)) return "max";
+            // Chiêu trấn phái cấp 6–10 lên bằng số lần tung, không học ở sư phụ (Game.SatKhi.cs, SatKhi.PRACTICE)
+            if (Tr(sd.Sk) && lv >= SatKhi.PRACTICE_FROM && lv < SatKhi.PRACTICE_TO) return "luyen";
             // Chiêu trấn phái: từ cấp TranPhai.ULT_LEARN chỉ lên nhờ thành của sách trấn phái ở ô phụ (Game.TranBonus)
             if (TranPhai.IsTranSkill(id) && lv >= TranPhai.ULT_LEARN) return "tran";
             if (sd.Sect != c.Sect || sd.Branch != c.Branch) return "branch";
@@ -657,6 +662,8 @@ namespace LacKiem.Sim
             if (c.Fame < Points.FAME_ULT) GainFame(Points.FAME_ULT - c.Fame);
             // Mọi chiêu của phái và nhánh hiện tại lên cấp cao nhất, xếp vào bộ chiêu
             foreach (var s in MySkills) c.Skills[s.Id] = Skills.MaxLv(s);
+            // Chiêu trấn phái lên thẳng cấp cao nhất không qua sư phụ: nhận 10 điểm sát khí như quà học cấp 1 (Game.SatKhi.cs)
+            SkInit();
             BarFill();
             Refresh(); Player.Hp = Player.St.HpMax; Player.Mp = Player.St.MpMax;
             Log("Thử: nhân vật ở cấp " + Js.Grp(c.Lvl) + ", danh vọng " + Js.Grp(c.Fame) + ", mọi chiêu ở cấp cao nhất.", "good"); Rev++; return true;

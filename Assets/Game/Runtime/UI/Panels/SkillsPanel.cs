@@ -266,6 +266,13 @@ namespace LacKiem.Runtime.UI
                 acts.Add(UiB.Note($"Chiêu mật tịch{(bk != null ? " của " + bk.Name : "")}: mang cuốn đã lĩnh hội từ 1 thành thì có, cấp chiêu bằng số thành (tối đa {Fmt.Num(max)}).  ", 12, UiB.Dim));
             }
             else if (lv >= max) acts.Add(Lbl("Đã luyện tới cấp cao nhất  ", 14, UiB.Gold, true));
+            // Chiêu trấn phái cấp 6–10: luyện bằng số lần tung, 100 điểm mỗi cấp (Sim/Game.SatKhi.cs)
+            else if (nw && g.SkPracticing(s.Id))
+            {
+                double pr = g.SkPractice(s.Id), nl = Skills.NeedLvl(s, lv + 1);
+                string tail = pr >= SatKhi.PRACTICE && c.Lvl < nl ? $" Đã đủ điểm, lên cấp khi nhân vật đạt cấp {Js.Grp(nl)}." : "";
+                acts.Add(UiB.Note($"Cấp {Js.Grp(SatKhi.PRACTICE_FROM + 1)} tới {Js.Grp(SatKhi.PRACTICE_TO)} luyện bằng số lần tung, mỗi lần tung được 1 điểm luyện. Điểm luyện {Js.Grp(pr)}/{Js.Grp(SatKhi.PRACTICE)}.{tail}  ", 12, UiB.Dim));
+            }
             // Chiêu trấn phái từ cấp 10: lên nhờ thành của sách trấn phái ở ô mật tịch phụ (Data/TranPhai.cs)
             else if (nw && TranPhai.IsTranSkill(s.Id) && lv >= TranPhai.ULT_LEARN)
             {

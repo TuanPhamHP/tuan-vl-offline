@@ -188,6 +188,8 @@ namespace LacKiem.Sim
         void PkKilled(PcState s)
         {
             s.G.S.Fr = Math.Max(-100, s.G.S.Fr - GiangHo.PK_FR_KILL); GhMet(s.G, "bị bạn hạ");
+            // Sát khí: hạ người +1 mỗi 2 người (Game.SatKhi.cs)
+            SkKillPc();
             if (PkMode == "dosat" && Pk.Pts < GiangHo.PK_MAX)
             {
                 Pk.Pts = Math.Min(GiangHo.PK_MAX, Math.Floor(Pk.Pts) + 1); Rev++;

@@ -488,7 +488,7 @@ TICK_LO = 0
 OLD_KX = 1.5
 DMG_POINT_MAX = 200                               # [quy đổi] điểm sát thương tâm pháp lớn hơn mức này là đơn vị khác (Thiếu Lâm đao pháp), bỏ qua
 DPS_ATTR_MAX = 1.5                                 # [quy đổi] trần phần độc cộng theo tiềm năng ở 300 điểm (lần công mỗi giây)
-ULT_CD = 60.0                                      # [quy đổi] hồi chiêu của chiêu sát khí (lõi chưa có thanh sát khí)
+SK_SUB = (1900,)                                   # chiêu con tự phát (Linh Kiếm của Vạn Kiếm Hóa Vũ Trận): script ghi cost_momentum nhưng không thu sát khí
 
 # Chỉnh tay sau khi rà (catalog/rules/ra-soat-chieu.md): chiêu có cơ chế JX2 mà mô hình chung không đọc ra. Khóa là id chiêu JX2,
 # giá trị ghi đè trường của to_game ở cấp cao nhất (và cấp 1 nếu có cùng khóa); 'why' là lý do hiện trong bảng rà soát.
@@ -817,9 +817,12 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False, sub_ba
     if G.get('follow') and G.get('ticks') and not (G.get('cs') or {}).get('Dance'):
         # Vùng quanh thân từ cầm khúc, vũ đạo, chiêu kéo dài: JX2 chỉ giữ một khúc, một điệu mỗi lúc; hồi chiêu ít nhất bằng thời gian vùng
         dur = G['ticks'] * G['every']; cd1, cd2 = max(dur, cd1), max(dur, cd2)
+    sk_on = bool(hi.get('sk')) and s['id'] not in SK_SUB
     if hi.get('sk'):
-        # Chiêu sát khí: JX2 tiêu 10 ô sát khí (tích dần khi giao chiến), không hồi chiêu; lõi chưa có sát khí nên đặt hồi chiêu ULT_CD [quy đổi]
-        cd1, cd2 = max(ULT_CD, cd1), max(ULT_CD, cd2); why.append('chiêu sát khí (tốn %g ô sát khí): hồi chiêu %g giây thay cho sát khí [quy đổi]' % (hi['sk'], ULT_CD))
+        # Chiêu sát khí (trấn phái): JX2 tiêu ô sát khí theo cấp (SkillDef.Sk, Game.SatKhi.cs), không hồi chiêu, không nội lực. Hồi chiêu 0 trong
+        # lõi là đòn thường nên giữ ít nhất CD_MIN (chủ dự án 27/12/2026 bỏ hồi chiêu 60 giây thay cho sát khí)
+        cd1, cd2 = max(CD_MIN, cd1), max(CD_MIN, cd2)
+        if sk_on: why.append('chiêu sát khí: tốn %g tới %g ô sát khí theo cấp, không hồi chiêu' % (lo['sk'], hi['sk']))
     # Nội lực đúng bảng JX2 (chủ dự án 23/12/2026: bỏ nén min(v, 20 + v / 4), không chỉnh lại thanh nội lực)
     mpc = lambda v: round(v)
     mp1, mp2 = mpc(lo['mp'] or 0), mpc(hi['mp'] or 0)
@@ -847,6 +850,8 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False, sub_ba
     both('Radius', round(g1.get('radius', 0), 2), round(G.get('radius', 0), 2))
     both('Cd', round(cd1, 3), round(cd2, 3))
     both('Mp', mp1, mp2)
+    # Sát khí mỗi lần tung (cost_momentum theo cấp; bảng từng cấp đi vào LvTab "Sk")
+    if sk_on: both('Sk', lo['sk'], hi['sk'])
     # Loại chiêu không tự tính thời gian ra chiêu (đổi loại bằng OVR): lấy đúng thời gian ra chiêu JX2 của cấp đó
     for d, m in ((G, hi), (g1, lo)):
         if 'cast' not in d and m.get('action') and m['action'] / FPS <= J.CAST_MAX: d['cast'] = round(max(J.CAST_MIN, m['action'] / FPS), 3)
@@ -1040,7 +1045,7 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False, sub_ba
 # Lõi nội suy thẳng từ cấp 1 tới cấp cao nhất, còn JX2 ghi mốc gãy (Võ Đang Bút pháp lĩnh hội 30, 35, … 70 rồi 80). lv_tab dựng lại dòng
 # SkillDef ở từng cấp (AT) bằng chính các phép quy đổi của skill_cs, rồi ghi mảng cho trường nào lệch đường thẳng; lõi đặt đè sau nội suy.
 LV_NUM = ('Range', 'Radius', 'Cd', 'Mp', 'Cast', 'Coef', 'Flat', 'FlatNpc', 'Ticks', 'Every', 'Count', 'Spread', 'Push', 'Heal', 'HpPct', 'MaxHit', 'MpP',
-          'HpCost', 'DefAdd', 'CoefNpc', 'PushP', 'ThornsIgnore', 'WpnK')
+          'HpCost', 'DefAdd', 'CoefNpc', 'PushP', 'ThornsIgnore', 'WpnK', 'Sk')
 LV_MAP = ('AttrK', 'DpsK', 'BuffK', 'Passive', 'PassiveK', 'DebuffK')
 
 
@@ -1164,6 +1169,11 @@ def with_lv(line, args, s):
         if all(v is not None for v in dr):
             line = re.sub(r', Drain = [\d.]+', ', Drain = %s' % num(dr[0]), line, count=1)
             if len(set(dr)) > 1: tab['Drain'] = dr
+    # Sát khí mỗi lần tung đúng từng cấp (cost_momentum, floor của nội suy giữa các mốc): luôn ghi bảng, cả khi lv_tab không dựng được dòng
+    # của chiêu (chiêu đổi cấu trúc theo cấp), để lõi không nội suy thẳng 5 → 10
+    if re.search(r', Sk = [\d.]+', line):
+        sk = [J.attr(s, 'cost', 'cost_momentum', L) for L in range(1, maxlv + 1)]
+        if all(v is not None for v in sk): tab['Sk'] = [float(int(v)) for v in sk]
     # bảng theo cấp viết tay (OVR 'lvtab') đè lên bảng tự dựng
     for k, v in (OVR.get(s['id'], {}).get('lvtab') or {}).items():
         assert isinstance(v, (list, tuple)) and len(v) == maxlv, 'lvtab %s của chiêu %d phải đủ %d cấp' % (k, s['id'], maxlv)
@@ -1481,7 +1491,7 @@ def main(write=True):
     o.append('// Đọc thẳng: hồi chiêu = skill_cast_interval / 18; thời gian ra đòn = skill_burst_time (BurstTime) / 18 kẹp %g..%g giây; nhịp gây' % (J.CAST_MIN, J.CAST_MAX))
     o.append('//   sát thương theo chiêu con NextSkillID (độ trễ tính từ lúc tung), skill_missle_num, MissleWaitTime, MissleGenerateData; vùng theo')
     o.append('//   nhịp khi đạn đứng yên sống nhiều lần missle_damage_interval; trạng thái từ level_data.state (thời gian skill_effect_persist_time')
-    o.append('//   tính bằng giây, xác suất probability_factor_x); đẩy lùi, kéo về; HorseLimit; chiêu sát khí (cost_momentum) là chiêu cuối.')
+    o.append('//   tính bằng giây, xác suất probability_factor_x); đẩy lùi, kéo về; HorseLimit; chiêu sát khí (cost_momentum) là chiêu cuối, Sk là số ô sát khí mỗi lần tung.')
     o.append('// Cấp học: bảng SKILLS trong script sư phụ phía server (catalog/rules/skill-learn.json, Tools/Jx2Gen/jx2learn.py): Unlock là cấp')
     o.append('//   nhân vật cho cấp chiêu 1, Lv là cấp nhân vật cho từng cấp chiêu (quá mốc cuối sư phụ dạy thì mỗi cấp chiêu thêm tối đa 3 cấp),')
     o.append('//   Req là chiêu phải học trước (ReqAny: một trong số đó). Bộ chiêu chính là đúng các chiêu sư phụ dạy: biến thể Mật Tịch ẩn.')

@@ -57,7 +57,7 @@ Nghiên cứu ở `~/personal/jx2-combat-formula/research/mon-pho-ban/nhom-b-he-
 | Kinh mạch | Tứ Linh Quy Nguyên Đơn, Bồi Nguyên Đơn, Kinh Mạch Đồng Nhân, Ngân Nhân | sáu cảnh giới, huyệt vị, chân khí có trần ngày | 3 tới 4 vòng |
 | Đá quý | Huyết Trích, Nguyệt Bạch, Hổ Phách, Hắc Diệu Thạch cấp 1 tới 5, Túi Đá Quý cấp 1 tới 4 | đã làm ngày 26/12/2026 (`docs/thiet-ke/da-quy.md`): đục lỗ, khảm, tháo, ghép, túi, Rương May Mắn, chép đá khi nâng đồ | xong |
 | Linh Thạch Bát Quái | Linh Thạch Nguyên Thạch cấp 4 tới 6 | Tụ Linh Đỉnh, linh thạch 7 cấp, bộ Bát Quái; phải đặt tên khác vì "linh thạch" là tiền của game | 3 vòng trở lên |
-| Sát khí | Đấu hồn | thanh sát khí, chiêu trấn phái tiêu sát khí; đổi cân bằng | 1 tới 2 vòng |
+| Sát khí | Đấu hồn | đã làm ngày 27/12/2026 (`docs/thiet-ke/sat-khi.md`): sát khí 0 tới 10 thay hồi chiêu 60 giây của 22 chiêu trấn phái, tích theo giờ online và khi hạ quái, boss, người; chiến trường, lôi đài cấm; phó bản xóa hay khóa; luyện cấp 6 tới 10 bằng số lần tung; Đấu hồn (Lương Sơn, Sự kiện tháng, Ngự Các) và Nghịch Lân; ô số trên thanh kỹ năng | xong |
 | Sự kiện tháng | Hộp Quà Sự Kiện | đã làm ngày 26/12/2026 (`docs/thiet-ke/su-kien-thang.md`): 12 tháng, Liên Chi ở Biện Kinh, đổi bánh, thưởng theo mốc | xong |
 | Bang hội | Mảnh Lệnh Bài Bang Hội | chủ dự án đã thay Bang Hội Vinh Danh bằng hạng phe | không làm |
 

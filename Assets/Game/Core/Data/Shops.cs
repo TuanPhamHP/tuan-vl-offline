@@ -140,6 +140,8 @@ namespace LacKiem.Data
             TinhLuc.HOAN, TinhLuc.TIEU_HOAN,
             // Chân Võ Hồn Thạch: Ngự Các JX2 trang 1 (ib.txt), +500 lịch luyện (Data/ChanVo.cs)
             ChanVoData.HON_THACH,
+            // Đấu hồn: trị sát khí thành 10 (Data/SatKhi.cs). Server không bày ở Ngự Các, VNG 2009 nói sát khí mua được ở Ngự Các [Đ]
+            SatKhi.DAU_HON,
         };
         /// <summary>
         /// Vật phẩm nhiệm vụ JX2 làm từ kỹ năng sống (Bánh Ngô, Linh Phù Chỉ, Chu Sa…): game chưa có kỹ năng sống nên bán ở Ngự Các khóa giá
@@ -192,6 +194,8 @@ namespace LacKiem.Data
             [ThoiTrang.KHIEM_VU] = ThoiTrang.KHIEM_VU_XU, [ThoiTrang.HL_Y] = ThoiTrang.HL_XU, [ThoiTrang.HL_TS] = ThoiTrang.HL_XU, [ThoiTrang.HL_CH] = ThoiTrang.HL_XU,
             // Chân Võ Hồn Thạch 900 xu (ib.txt trang 1; cột TimeLimit 30 ngày bỏ vì món hàng của game chưa có hạn [Đ])
             [ChanVoData.HON_THACH] = ChanVoData.HON_XU,
+            // Đấu hồn 35 xu theo giá thương nhân Tài Nguyên Chiến (newres_saleman_npc.lua) [Đ]
+            [SatKhi.DAU_HON] = SatKhi.DAU_HON_XU,
         };
         /// <summary>
         /// Các mục của Ngự Các theo thứ tự số mục của JX2 (catalog/rules/ngu_cac.tsv, cột ten_muc: 1 Lạc Viên … 8 Tình Duyên, 12 Thái Hoa), cộng
@@ -347,6 +351,8 @@ namespace LacKiem.Data
             || id == MatTichNguon.TUI
             // Chân Võ Mật Tịch: Quán Thông Quyển thăng hoa cuốn đang mang, Chân Võ Thủ Ký chép sang Kỷ Yếu, Chân Võ Hồn Thạch cộng lịch luyện (Data/ChanVo.cs)
             || id == ChanVoData.QUAN_THONG || id == ChanVoData.HON_THACH || id == ChanVoData.THU_KY
+            // Đấu hồn, Nghịch Lân nạp sát khí (Data/SatKhi.cs)
+            || SatKhi.IsGoods(id)
             // Bồng Lai Lộ Thủy, Tiên Thủy rơi từ Lan Hoa, Anh Tử: Tiên Thảo Lộ nhân kinh nghiệm đánh quái (Data/LanHoa.cs)
             || LanHoa.IsXcl(id);
         /// <summary>
@@ -364,7 +370,7 @@ namespace LacKiem.Data
         /// </summary>
         public static string UseLine(string id, bool inShop)
         {
-            string pouch = Pouches.UseLine(id) ?? Plants.UseLine(id) ?? TheLuc.UseLine(id) ?? VanSuc.UseLine(id) ?? YenVan.ChestLine(id) ?? ThoiTrang.UseLine(id) ?? DanhVong.UseLine(id) ?? KimXa.UseLine(id) ?? SuKienThang.UseLine(id) ?? Gem.UseLine(id) ?? KinhMach.UseLine(id) ?? MatTichNguon.UseLine(id) ?? DungLuyen.UseLine(id) ?? ChanVoData.UseLine(id) ?? LanHoa.UseLine(id); if (pouch != null) return pouch;
+            string pouch = Pouches.UseLine(id) ?? Plants.UseLine(id) ?? TheLuc.UseLine(id) ?? VanSuc.UseLine(id) ?? YenVan.ChestLine(id) ?? ThoiTrang.UseLine(id) ?? DanhVong.UseLine(id) ?? KimXa.UseLine(id) ?? SuKienThang.UseLine(id) ?? Gem.UseLine(id) ?? KinhMach.UseLine(id) ?? MatTichNguon.UseLine(id) ?? DungLuyen.UseLine(id) ?? ChanVoData.UseLine(id) ?? LanHoa.UseLine(id) ?? SatKhi.UseLine(id); if (pouch != null) return pouch;
             string hours = Js.Num(Economy.OFFLINE_PILL_SECONDS / 3600);
             if (id == Economy.PILL) return "Dùng: cộng " + hours + " giờ treo máy lúc rời game.";
             if (id == Economy.PILL_DAI) return "Dùng: cộng " + hours + " giờ treo máy lúc rời game, kinh nghiệm trong thời gian đó nhân " + Js.Num(Economy.OFFLINE_DAI_XP).Replace('.', ',') + ".";

@@ -56,7 +56,8 @@ namespace LacKiem.Sim
             var basic = PcBasic(s); double top = 0, far = basic != null ? PvpReach(basic) : 0;
             foreach (var sk in s.Kit)
             {
-                if (!Tr(sk.Cd) || s.Cds[sk.Id] > 0 || a.Mp < sk.Mp) continue;
+                // chiêu trấn phái (SkillDef.Sk) chỉ bộ não PK chung dùng, theo sát khí của nó (Game.SatKhi.cs)
+                if (!Tr(sk.Cd) || s.Cds[sk.Id] > 0 || a.Mp < sk.Mp || sk.Sk > 0) continue;
                 if (sk.Kind == "buff") { if (sk.Buff != null && !a.Buffs.Exists(b => b.Id == sk.Id)) return sk; continue; }
                 top = Math.Max(top, PvpDmg(sk));
                 if (sk.Kind != "dash") far = Math.Max(far, PvpReach(sk));
@@ -67,7 +68,7 @@ namespace LacKiem.Sim
             SkillDef best = null; double bs = double.MinValue;
             foreach (var sk in s.Kit)
             {
-                if (!Tr(sk.Cd) || s.Cds[sk.Id] > 0 || a.Mp < sk.Mp || sk.Kind == "buff") continue;
+                if (!Tr(sk.Cd) || s.Cds[sk.Id] > 0 || a.Mp < sk.Mp || sk.Kind == "buff" || sk.Sk > 0) continue;
                 bool dash = sk.Kind == "dash", ctrl = Ctrl(sk.Debuff) && !p.Buffs.Exists(b => b.Id == sk.Id);
                 double dmg = PvpDmg(sk), reach = PvpReach(sk);
                 if (sk.Kind == "nova" && dist > sk.Radius + 1) continue;

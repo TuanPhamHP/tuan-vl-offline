@@ -447,6 +447,7 @@ namespace LacKiem.Data
             r.Buff = LerpBuff(s.Buff, h.Buff, top.Buff, V); r.Debuff = LerpBuff(s.Debuff, h.Debuff, top.Debuff, V); r.Debuff2 = LerpBuff(s.Debuff2, h.Debuff2, top.Debuff2, V);
             r.Drain = N(s.Drain, h.Drain, top.Drain); r.MpP = N(s.MpP, h.MpP, top.MpP);
             r.DefAdd = N(s.DefAdd, h.DefAdd, top.DefAdd); r.CoefNpc = N(s.CoefNpc, h.CoefNpc, top.CoefNpc); r.PushP = N(s.PushP, h.PushP, top.PushP);
+            r.Sk = N(s.Sk, h.Sk, top.Sk);
             r.HpCost = N(s.HpCost, h.HpCost, top.HpCost); r.RayK = N(s.RayK, h.RayK, top.RayK); r.ThornsIgnore = N(s.ThornsIgnore, h.ThornsIgnore, top.ThornsIgnore); r.WpnK = N(s.WpnK, h.WpnK, top.WpnK);
             r.AttrK = LerpMap(s.AttrK, h.AttrK, top.AttrK, V); r.DpsK = LerpMap(s.DpsK, h.DpsK, top.DpsK, V); r.DebuffK = LerpMap(s.DebuffK, h.DebuffK, top.DebuffK, V);
             r.PassiveK = LerpMap(s.PassiveK, h.PassiveK, top.PassiveK, V); r.BuffK = LerpMap(s.BuffK, h.BuffK, top.BuffK, V);
@@ -478,6 +479,8 @@ namespace LacKiem.Data
                     case "Cast": r.Cast = v; break; case "Coef": r.Coef = v; break; case "Flat": r.Flat = v; break; case "FlatNpc": r.FlatNpc = v; break;
                     case "Push": r.Push = v; break; case "Count": r.Count = v; break; case "Spread": r.Spread = v; break; case "Heal": r.Heal = v; break;
                     case "Ticks": r.Ticks = Math.Round(v); break; case "Every": r.Every = v; break;
+                    // ô sát khí mỗi lần tung của chiêu trấn phái theo cấp (SkillDef.Sk)
+                    case "Sk": r.Sk = v; break;
                     case "HpPct": r.HpPct = v; break; case "MaxHit": r.MaxHit = Math.Round(v); break;
                     case "Drain": r.Drain = v; break; case "MpP": r.MpP = v; break;
                     case "DefAdd": r.DefAdd = v; break; case "CoefNpc": r.CoefNpc = v; break; case "PushP": r.PushP = v; break;

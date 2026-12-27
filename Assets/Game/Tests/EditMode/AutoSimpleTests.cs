@@ -87,6 +87,9 @@ namespace LacKiem.Tests
                 g.Tick(0.05); b.Tick(0.05);
                 foreach (var e in g.Events) { b.OnEvent(e); if (e is DmgEvent d && !d.ToPlayer && d.Dot != true) hits++; }
                 g.Events.Clear(); g.Player.Hp = g.Player.St.HpMax;
+                // Chiêu trấn phái tốn sát khí (Sim/Game.SatKhi.cs, 27/12/2026): nạp đầy mỗi phút để auto tung đúng nhịp mỗi phút như hồi chiêu 60 giây
+                // cũ, giữ mật độ đòn trúng của test
+                if (i % 1200 == 0) c.Mats[SatKhi.K_SK] = SatKhi.MAX;
             }
             double lost = 100 - wp.Dur;
             // Đánh dày hơn hai lượt trúng mỗi giây thì luật cũ (0,006 mỗi lượt) mất trên 43 độ bền mỗi giờ

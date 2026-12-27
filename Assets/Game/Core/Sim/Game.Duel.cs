@@ -190,7 +190,8 @@ namespace LacKiem.Sim
         List<SkillDef> FoeSkills(Actor m)
         {
             var d = Duel; if (d.Kit != null) return d.Kit;
-            return d.Kit = PkKit(PkOf(m) ?? dm, d.Char, d.Sect, d.Branch, m.Lvl);
+            // Lôi đài cấm chiêu trấn phái (Game.SatKhi.cs, luật VNG Long Tranh Hổ Đấu)
+            return d.Kit = PkKit(PkOf(m) ?? dm, d.Char, d.Sect, d.Branch, m.Lvl, true);
         }
 
         /// <summary>

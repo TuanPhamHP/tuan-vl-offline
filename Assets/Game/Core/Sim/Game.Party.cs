@@ -384,7 +384,8 @@ namespace LacKiem.Sim
             foreach (var s in Skills.Of(sect, branch))
             {
                 if (s.Unlock > lv) continue; double sl = FoeSkillLv(s, lv); sk[s.Id] = sl;
-                if (s.Kind == "passive" || s.Kind == "summon" || s.Gather || s.Toggle || s.Trap || s.Wall.HasValue || s.Rush) continue;
+                // Đồng đội bot không tung chiêu trấn phái (SkillDef.Sk): không có sát khí riêng, phó bản lại xóa sát khí [Đ] (Game.SatKhi.cs)
+                if (s.Kind == "passive" || s.Kind == "summon" || s.Gather || s.Toggle || s.Trap || s.Wall.HasValue || s.Rush || s.Sk > 0) continue;
                 var sd = Skills.At(s, sl);
                 // Vũ đạo, cầm khúc của bot là vùng có hạn (không trừ nội lực, không dừng điệu của người chơi)
                 if (sd.Dance) { sd = sd.CloneDef(); sd.Dance = false; if (Tr(sd.Ticks)) sd.Ticks = Math.Min(sd.Ticks.Value, 8); }

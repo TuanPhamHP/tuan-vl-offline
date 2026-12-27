@@ -166,7 +166,8 @@ namespace LacKiem.Sim
             foreach (var s in all)
             {
                 double sl = c.Skills[s.Id]; if (!(sl > 0)) continue;
-                if (s.Kind == "passive" || s.Kind == "summon" || s.Kind == "heal" || s.Gather || s.Toggle || s.Trap || s.Wall.HasValue) continue;
+                // Chiêu trấn phái (SkillDef.Sk) không dùng khi đánh quái: người chơi ảo giữ sát khí cho PK [Đ] (Game.SatKhi.cs)
+                if (s.Kind == "passive" || s.Kind == "summon" || s.Kind == "heal" || s.Gather || s.Toggle || s.Trap || s.Wall.HasValue || s.Sk > 0) continue;
                 var sd = Skills.At(s, sl);
                 if (sd.Dance) { sd = sd.CloneDef(); sd.Dance = false; if (Tr(sd.Ticks)) sd.Ticks = Math.Min(sd.Ticks.Value, 8); }
                 if (sd.Stealth.HasValue) continue;
@@ -193,7 +194,7 @@ namespace LacKiem.Sim
             foreach (var s in Skills.Of(sect, branch))
             {
                 if (s.Unlock > lv) continue; double sl = FoeSkillLv(s, lv); sk[s.Id] = sl;
-                if (kit == null || s.Kind == "passive" || s.Kind == "summon" || s.Kind == "heal" || s.Gather || s.Toggle || s.Trap || s.Wall.HasValue) continue;
+                if (kit == null || s.Kind == "passive" || s.Kind == "summon" || s.Kind == "heal" || s.Gather || s.Toggle || s.Trap || s.Wall.HasValue || s.Sk > 0) continue;
                 var sd = Skills.At(s, sl);
                 if (sd.Dance) { sd = sd.CloneDef(); sd.Dance = false; if (Tr(sd.Ticks)) sd.Ticks = Math.Min(sd.Ticks.Value, 8); }
                 kit.Add(sd);
@@ -324,7 +325,8 @@ namespace LacKiem.Sim
             foreach (var sk in s.Kit)
             {
                 if (!Tr(sk.Cd)) { if (basic == null || sk.Range > basic.Range) basic = sk; continue; }
-                if (s.Cds[sk.Id] > 0 || a.Mp < sk.Mp || sk.Kind == "dash") continue;
+                // chiêu trấn phái (SkillDef.Sk) chỉ bộ não PK dùng, theo sát khí của nó (Game.SatKhi.cs)
+                if (s.Cds[sk.Id] > 0 || a.Mp < sk.Mp || sk.Kind == "dash" || sk.Sk > 0) continue;
                 if (sk.Kind == "buff") { if (sk.Buff != null && !a.Buffs.Exists(b => b.Id == sk.Id)) return sk; continue; }
                 bool nova = sk.Kind == "nova"; double reach = nova ? sk.Radius : sk.Range + t.R;
                 int hits = nova ? FoesNear(a.X, a.Y, sk.Radius) : sk.Kind == "blast" || (sk.Kind == "strike" && !sk.Single) || sk.Pierce == true ? FoesNear(t.X, t.Y, Math.Max(1.2, sk.Radius)) : 1;

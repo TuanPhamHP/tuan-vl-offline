@@ -77,6 +77,17 @@ ART = {
     'btn_help': (r'\UImage\第三版\t通用\a按钮\w问号_a.spr', '462a8653'),
     # Nút mở bảng châu trong giao diện F3 (btnLeftPearl của client-pak/shiina/d7f84ff7.ini, tip "Thương Hải Châu")
     'btn_left_pearl': (r'\UImage\第三版\c沧海遗珠\官印按钮.spr', '1a8f5172'),
+    # Ô số sát khí 1 tới 10 (cửa sổ [Momentum] của ui/4023ae09.txt, NumberImageRoot; 23 × 22, một tới ba khung 160 ms; Runtime/UI/HudSatKhi.cs)
+    'sk_1': (r'\UImage\momentum_number\1.spr', 'f6ae46d1'),
+    'sk_2': (r'\UImage\momentum_number\2.spr', 'f04838b8'),
+    'sk_3': (r'\UImage\momentum_number\3.spr', 'f26a9aaf'),
+    'sk_4': (r'\UImage\momentum_number\4.spr', 'cc757c96'),
+    'sk_5': (r'\UImage\momentum_number\5.spr', 'ce17df7d'),
+    'sk_6': (r'\UImage\momentum_number\6.spr', 'c831b164'),
+    'sk_7': (r'\UImage\momentum_number\7.spr', 'c5dc134b'),
+    'sk_8': (r'\UImage\momentum_number\8.spr', 'c7fef532'),
+    'sk_9': (r'\UImage\momentum_number\9.spr', 'c1995719'),
+    'sk_10': (r'\UImage\momentum_number\10.spr', '5624cf25'),
 }
 
 # Khung sáng theo cấp bộ châu: màu → mã băm tệp \UImage\第三版\c沧海遗珠\UI_框（绿/蓝/紫/金）.spr (tệp .frm trong raw/update_c)

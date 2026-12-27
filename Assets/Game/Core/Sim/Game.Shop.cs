@@ -130,6 +130,8 @@ namespace LacKiem.Sim
             if (TheLuc.BagSplit(id).recipe != null) return TlUseWhy(id);
             // Bồng Lai Lộ Thủy, Tiên Thủy rơi từ Lan Hoa, Anh Tử (Tiên Thảo Lộ, Sim/Game.LanHoa.cs): thẻ món ở LanHoa.GOODS
             if (LanHoa.IsXcl(id)) return XclWhy(id);
+            // Đấu hồn, Nghịch Lân nạp sát khí (Game.SatKhi.cs)
+            if (SatKhi.IsGoods(id)) return SkUseGoodsWhy(id);
             var look = id == null ? null : ItemLooks.GOODS_LOOKS[id];
             if (look == null) return "Không có món này.";
             // Túi Quà Võ Lâm (Game.TuiQua.cs): hết hạn khi sang tháng
@@ -199,6 +201,7 @@ namespace LacKiem.Sim
             if (MatTichNguon.IsGoods(id)) return MtUseGoods(id);
             if (ChanVoData.IsGoods(id)) return CvUseGoods(id);
             if (LanHoa.IsXcl(id)) return XclUse(id);
+            if (SatKhi.IsGoods(id)) return SkUseGoods(id);
             if (UseGoodsWhy(id) != null) return false;
             if (ThoiTrang.IsGoods(id)) return TtUse(id);
             if (DanhVong.IsGoods(id)) return DvUse(id);

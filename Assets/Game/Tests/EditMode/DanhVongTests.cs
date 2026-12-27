@@ -173,6 +173,8 @@ namespace LacKiem.Tests
                 g.Events.Clear();
                 // Nhân vật thử không có đồ, chết cả với quái cấp 85: giữ đầy máu để chỉ thử luồng việc của auto (độ khó của thủ lĩnh để nguyên)
                 if (!g.Dead) g.Player.Hp = g.Player.St.HpMax;
+                // Chiêu trấn phái tốn sát khí (Sim/Game.SatKhi.cs, 27/12/2026): nạp đầy mỗi phút để auto tung đúng nhịp như hồi chiêu 60 giây cũ
+                if (i % 1200 == 0) c.Mats[SatKhi.K_SK] = SatKhi.MAX;
             }
             Assert.IsTrue(g.DvOpen(0), "auto chưa mở danh vọng Thiên Hành Tiêu Cục (đang: " + b.Status + ", đã trả: " + string.Join(" ", c.Qdone.Where(x => x.StartsWith("dv"))) + ")");
             Assert.IsTrue(g.DvDoneToday("dv359"), "auto chưa làm việc ngày Báo bình an (đang: " + b.Status + ")");

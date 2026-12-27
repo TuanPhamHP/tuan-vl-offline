@@ -152,6 +152,13 @@ Four separate mobile game HUD menu icons arranged in a 2x2 grid, each object cen
 - Mẫu của chủ dự án có **Hoạt Động, Shop, Quà, Bạn Bè**. Game chưa có hệ thống tương ứng (Bạn Bè cũng không hợp bản chơi đơn), nên chưa vẽ. Khi có tính năng thì vẽ thêm theo câu lệnh mẫu ở mục 5.
 - Cảnh trấn trong mẫu (hoa đào, đèn lồng ấm, màu nắng chiều) là việc tranh map, không thuộc đợt này.
 - Huy hiệu riêng cho từng phái (thay icon chiêu trên thẻ phái): chưa vẽ.
+- **Sát khí** (agent code thêm ngày 27/12/2026, `docs/thiet-ke/sat-khi.md` mục 8; chờ agent thiết kế duyệt hình và chữ): ô số sát khí dùng tranh số của client JX2 (`\UImage\momentum_number`), máy tính đặt trên thanh chiêu canh phải, màn cảm ứng đặt ở góc trên trái nút đánh chính; chưa giải tranh thì vẽ số bằng chữ HUD trên nền tối. Chữ do agent code tự viết, cần viết lại cho khớp giọng game:
+  - lời báo khi bấm chiêu: "Trị sát khí chưa đủ: {chiêu} cần {n} điểm, đang có {m}.", "Ở đây không dùng được chiêu trấn phái.";
+  - nhật ký: "Học {chiêu}: sư phụ truyền cho 10 điểm sát khí. Trị sát khí hiện trên thanh kỹ năng, tung chiêu trấn phái là tiêu.", "Vào phó bản: trị sát khí về 0.", "{chiêu} luyện thành thạo, lên cấp {n}.", "Đã dùng {món}: trị sát khí {n}.";
+  - lý do không dùng Đấu hồn, Nghịch Lân: "Chưa học chiêu trấn phái nên chưa có trị sát khí.", "Ở đây không có sát khí.", "Ở đây trị sát khí không tăng được." (câu đủ 10 điểm lấy nguyên lời server);
+  - dòng công dụng trên thẻ món: "Dùng: trị sát khí thành 10. Chỉ dùng được khi đã học chiêu trấn phái và sát khí dưới 10.", "Dùng: trị sát khí cộng 1. …";
+  - bảng Võ công: "Cấp 6 tới 10 luyện bằng số lần tung, mỗi lần tung được 1 điểm luyện. Điểm luyện {n}/100." và đuôi "Đã đủ điểm, lên cấp khi nhân vật đạt cấp {n}.";
+  - Cài đặt, bảng Auto: công tắc "Dùng Đấu hồn khi đánh boss", dòng phụ "Sát khí thiếu cho chiêu trấn phái thì dùng một Đấu hồn trong hành trang".
 - Điều kiện hiện chấm đỏ (agent code đề xuất, chủ dự án duyệt 20/12/2026, đã code): Phúc Lợi khi có mốc chờ nhận; Lôi Đài khi đủ cấp, đủ danh vọng và còn trận có thưởng trong ngày; Túi Đồ khi còn túi Yếu Quyết hoặc Mật Tịch chưa mở; Chợ (thêm 24/12/2026) khi có tin đấu giá chưa xem (bị vượt giá, phiên đã chốt) hay hòm đấu giá còn món; Linh Phường và Bản Đồ không có chấm.
 
 ## 7. Chỗ bản code lệch mockup (chủ dự án chấp nhận 20/12/2026)

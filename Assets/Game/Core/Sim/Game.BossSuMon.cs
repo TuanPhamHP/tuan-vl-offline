@@ -126,7 +126,7 @@ namespace LacKiem.Sim
                 if (s.Unlock > BossSuMon.KIT_LVL || s.Kind == "passive" || s.Kind == "summon" || s.Kind == "heal" || s.Gather || s.Toggle || s.Trap || s.Wall.HasValue) continue;
                 var sd = Skills.At(s, FoeSkillLv(s, BossSuMon.KIT_LVL));
                 if (sd.Dance || sd.Dmg == null) { sd = sd.CloneDef(); if (sd.Dance) { sd.Dance = false; if (Tr(sd.Ticks)) sd.Ticks = Math.Min(sd.Ticks.Value, 8); } if (sd.Dmg == null) sd.Dmg = Skills.DmgOf(b.Sect, b.Branch); }
-                kit.Add(sd);
+                kit.Add(NpcSk(sd));
             }
             return kit;
         }
@@ -208,6 +208,7 @@ namespace LacKiem.Sim
             bool ours = BsmOurs(src);
             l.Killer = ours ? C.Name : Actor(src)?.Name ?? "hào kiệt giang hồ";
             C.Stat.Kills++; C.Stat.Bosses++;
+            if (ours) SkKill(true);
             if (ours && !Away)
             {
                 double xp = WorldBoss.Xp(BossSuMon.KILL_XP, C.Lvl, C.Rebirth); GainXp(xp);

@@ -32,7 +32,8 @@ namespace LacKiem.Sim
         void BfBrainNew(Actor a, AllyState s, GhDef d, bool mine, int tier)
         {
             var c = s.C; var k = PkNew(a, c); PkJue(k, c, a.St, tier); PkProcsBuild(k, c); a.Hp = a.St.HpMax; a.Mp = a.St.MpMax;
-            var kit = PkKit(k, c, c.Sect, c.Branch, a.Lvl);
+            // Chiến trường cấm chiêu trấn phái (Game.SatKhi.cs, luật VNG chiến trường liên server)
+            var kit = PkKit(k, c, c.Sect, c.Branch, a.Lvl, true);
             if (mine) kit.RemoveAll(x => x.Kind == "summon" || x.Trap);
             double kn = BfKnack(d, a.Lvl);
             var ps = new PcState { Kit = kit, Cds = s.Cds, Knack = kn };

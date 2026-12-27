@@ -214,6 +214,8 @@ namespace LacKiem.Sim
             WbNews(WorldBoss.SayKilled(w.Boss, w.Killer));
             // Thưởng hạ boss cho cả đội người ra đòn cuối (wb_KillAward qua gf_TeamOperateEX): đội người chơi thì người chơi nhận
             if (team == WB_TEAM && !Away) { WbKillAward(); HpWorldBoss(w.Boss.Id); }
+            // Sát khí: đội người chơi hạ boss thì +1 như hạ boss (Game.SatKhi.cs)
+            if (team == WB_TEAM) SkKill(true);
             // Túi Quà Võ Lâm (ksg_system_listener.lua _ksg_onActivityFinish_KillWorldBoss): người ra đòn cuối nhận 50 túi, cả khi là thú gọi ra
             if (team == WB_TEAM && !Away && name == C.Name) { TqGive(TuiQua.WB_KILL_N, "Tiêu diệt BOSS"); SktGive(SuKienThang.SRC_WB_KILL, "Tiêu diệt BOSS"); }
             w.DeadX = a?.X ?? w.X; w.DeadY = a?.Y ?? w.Y; w.BoxEnd = w.Start + (t + WorldBoss.BOX_LIFE) * 1000;
@@ -256,7 +258,7 @@ namespace LacKiem.Sim
                     if (!seen.Add(s.Id) || !WorldBoss.IsAttack(s)) continue;
                     var k = Skills.At(s, FoeSkillLv(s, WorldBoss.LVL));
                     if (k.Dmg == null) { k = k.CloneDef(); k.Dmg = Skills.DmgOf(sect, s.Branch); }
-                    kit.Add(k);
+                    kit.Add(NpcSk(k));
                 }
             return kit;
         }

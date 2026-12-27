@@ -11,7 +11,7 @@ namespace LacKiem.Sim
         /* ---------------- Võ công ---------------- */
         public double SkillLv(string id) => C.Skills[id] + TranBonus(id);
         /// <summary>
-        /// 'ok' | 'cd' | 'mp' | 'lock' | 'qi' (thiếu ô tụ khí) | 'chain' (chưa tới tầng, cửa sổ nối chiêu chưa mở hoặc đã hết) |
+        /// 'ok' | 'cd' | 'mp' | 'lock' | 'qi' (thiếu ô tụ khí) | 'sk' (thiếu sát khí) | 'skban' (chỗ cấm chiêu trấn phái) | 'chain' (chưa tới tầng, cửa sổ nối chiêu chưa mở hoặc đã hết) |
         /// 'horse' | 'warhorse' | 'foot' | 'ride' (luật chiêu theo ngựa, Game.HorseRule: server từ chối, không tự lên, xuống ngựa)
         /// </summary>
         public string CanCast(string id)
@@ -33,6 +33,8 @@ namespace LacKiem.Sim
             // Bước hai của chiêu tàng hình (Tàn Ảnh Thích khi đang tàng hình) không xét hồi chiêu: hồi chiêu đã tính từ lần tàng hình (StealthSecond)
             if (Tr(Cds[id]) && !StealthSecond(Player, sd)) return "cd";
             if (!ChainOpen(sd)) return "chain"; if (Tr(sd.Qi) && Qi < sd.Qi) return "qi";
+            // Chiêu trấn phái (SkillDef.Sk, Game.SatKhi.cs): chiến trường, lôi đài cấm; thiếu sát khí thì không tung. Thử võ công không tốn
+            if (Tr(sd.Sk) && Testing == null) { if (SkBan) return "skban"; if (Sk < sd.Sk) return "sk"; }
             // Thử võ công không tốn nội lực, kể cả chiêu tốn hơn cả thanh nội lực (nội lực JX2, chủ dự án 23/12/2026)
             if (Testing == null && Player.Mp < MpCost(sd)) return "mp";
             // Tốn sinh lực (SkillDef.HpCost): còn chưa tới chừng đó thì không tung được
@@ -121,6 +123,8 @@ namespace LacKiem.Sim
             p.State = "cast"; p.StateT = 0; p.CastDur = CastDur(p, sd); p.Path = new List<Pt>();
             if (!sd.Gather) Gathering = false;
             if (Tr(sd.Qi)) SpendQi(sd.Qi.Value);
+            // Chiêu trấn phái: trừ sát khí, cộng điểm luyện cấp 6–10 (Game.SatKhi.cs)
+            if (Tr(sd.Sk)) SkSpend(id, sd);
             // Cửa sổ nối chiêu tính từ lúc dứt động tác (CHAIN_WIN)
             ChainStart(sd, p.CastDur);
             pend = new Pending { Sd = Skills.SKILL[id], Beats = sd.Beats, Target = target, X = x, Y = y, Fired = false };
@@ -1284,6 +1288,8 @@ namespace LacKiem.Sim
             c.Stat.Kills++; if (boss) c.Stat.Bosses++; NdKill(m);
             double over = c.Lvl - m.Lvl, f = over > 5 ? Math.Max(0.08, 1 - (over - 5) * 0.11) : 1;
             bool elite = m.Elite == true;
+            // Sát khí: boss, tinh anh +1 mỗi con, quái thường +1 mỗi 100 con (Game.SatKhi.cs)
+            SkKill(boss || elite);
             // XclK: Bồng Lai Lộ Thủy, Tiên Thủy (Tiên Thảo Lộ, Sim/Game.LanHoa.cs) đang có thì nhân thêm; không có là 1, số giữ nguyên
             double xp = Js.Round(World.MobXp(m.Lvl) * d.Xp * (elite ? 4 : 1) * f * (1 + Player.St.XpP) * XclK); GainXp(xp);
             // Giết địch hồi sinh lực, nội lực (dòng đồ JX2)
@@ -1364,6 +1370,8 @@ namespace LacKiem.Sim
             {
                 c.Xp -= World.XpNeed(c.Lvl, c.Rebirth); c.Lvl++; c.AttrPts += Attrs.PotAt(c.Lvl, c.Rebirth); c.SkillPts++; Refresh(); Player.Hp = Player.St.HpMax; Player.Mp = Player.St.MpMax;
                 Emit(new LevelEvent { Lvl = c.Lvl }); Log("Thăng cấp " + Js.Grp(c.Lvl) + ".", "good");
+                // Chiêu trấn phái đủ điểm luyện chờ cấp nhân vật thì lên cấp (Game.SatKhi.cs)
+                SkPracticeCheck();
                 if (GhOn) GhReact("lvl", null, c.Lvl);
                 foreach (var s in MySkills) if (s.Unlock == c.Lvl) Log("Có thể học " + s.Name + ".", "good");
                 GrantMounts(true);

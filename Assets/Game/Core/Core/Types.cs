@@ -467,6 +467,8 @@ namespace LacKiem.Core
     {
         public double? Range, Radius, Cd, Mp, Cast, Coef, Flat, FlatNpc, HpPct;
         public double? Count, Spread, Ticks, Every, Heal, Push, Drain, MpP, DefAdd, CoefNpc, PushP, HpCost, RayK, ThornsIgnore, WpnK;
+        /// <summary>Sát khí mỗi lần tung ở mốc này (SkillDef.Sk)</summary>
+        public double? Sk;
         public Buff Buff, Debuff, Debuff2;
         public JsMap<double> Passive, PassiveK;
         public JsMap<double> AttrK, DpsK, BuffK, DebuffK;
@@ -702,6 +704,11 @@ namespace LacKiem.Core
         /* ---------- Võ Tông (docs/thiet-ke/mon-phai/thieu-lam.md mục 6) ---------- */
         /// <summary>Số ô tụ khí chiêu tiêu; null là chiêu không dùng tụ khí</summary>
         public double? Qi;
+        /// <summary>
+        /// Số ô sát khí một lần tung (chiêu trấn phái, JX2 cost_momentum; bảng từng cấp ở LvTab "Sk", Data/SatKhi.cs, Sim/Game.SatKhi.cs); null là
+        /// chiêu không tiêu sát khí. Chiêu có Sk không tốn nội lực và không có hồi chiêu như server (Cd chỉ là mức tối thiểu của lõi)
+        /// </summary>
+        public double? Sk;
         /// <summary>Ràng buộc ngựa của JX2 (HorseLimit): 1 chỉ đánh khi đi bộ, 2 chỉ đánh khi đang cưỡi (Dương Gia); null là sao cũng được</summary>
         public double? Horse;
         /// <summary>

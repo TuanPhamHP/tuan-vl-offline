@@ -182,6 +182,7 @@ namespace LacKiem.Sim
             bool ours = BsmOurs(src);
             l.Killer = ours ? C.Name : Actor(src)?.Name ?? "hào kiệt giang hồ";
             C.Stat.Kills++; C.Stat.Bosses++;
+            if (ours) SkKill(true);
             if (ours && !Away)
             {
                 double xp = WorldBoss.Xp(d.KillXp, C.Lvl, C.Rebirth); GainXp(xp);

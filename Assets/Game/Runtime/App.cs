@@ -145,6 +145,9 @@ namespace LacKiem.Runtime
             G.LhOn = true;
             // Thời trang: phát Tủ áo Thiên Biến Tiếu lần đầu như lúc đăng nhập của server (sim, test không có)
             G.TtLogin();
+            // Sát khí: offline từ lần ghi save trước trừ 1 ô mỗi 360 giây như engine lúc nạp nhân vật; thời gian chạy bù cũng tính như offline
+            // (Sim/Game.SatKhi.cs, chủ dự án 27/12/2026)
+            if (!fresh && c.Seen > 0) G.SkOffline((now - c.Seen) / 1000);
             B = new BotT(G);
             G.Events.Clear();
             c.Epoch = Math.Max(c.Epoch, now);
@@ -303,6 +306,8 @@ namespace LacKiem.Runtime
             if (!Running || catching) return;
             // Trình duyệt ngừng vẽ khi ẩn tab hay khóa máy: khung kế tiếp cách khung trước quá lâu thì chạy bù khoảng đó
             double nowMs = NowMs(), gap = (nowMs - lastFrameMs) / 1000; lastFrameMs = nowMs;
+            // Khoảng game không chạy là offline với sát khí (Sim/Game.SatKhi.cs)
+            if (gap > Economy.OFFLINE_MIN && G.Testing == null) G.SkOffline(gap);
             if (gap > Economy.OFFLINE_MIN && B.On && G.Testing == null) { StartCoroutine(CatchUp(Math.Min(gap, Economy.OFFLINE_MAX))); return; }
             float real = Time.unscaledDeltaTime;
             Manual(real);
@@ -362,6 +367,9 @@ namespace LacKiem.Runtime
             // Võ Tông (vo-tong.md mục 5.1): thiếu ô, lỡ nhịp nối chiêu, hoặc chưa ra chiêu tầng dưới
             if (st == "qi") { Hud.Toast($"Tràng hạt chưa đủ, cần {s.Qi} hạt. Ngồi vận công đi đã."); Hud.QiDeny(s.Id, true); return; }
             if (st == "chain") { Hud.Toast(g.ChainLapsed(s) ? "Lỡ nhịp rồi, đánh lại từ Khởi chiêu." : $"Phải ra {g.ChainNeed(s)} trước đã."); Hud.QiDeny(s.Id, false); return; }
+            // Chiêu trấn phái (Sim/Game.SatKhi.cs): thiếu sát khí, hay đang ở chiến trường, lôi đài
+            if (st == "sk") { var sa = Skills.At(s, g.SkillLv(s.Id)); Hud.Toast($"Trị sát khí chưa đủ: {s.Name} cần {Js.Grp(sa.Sk ?? 0)} điểm, đang có {Js.Grp(g.Sk)}."); Hud.SkDeny(); return; }
+            if (st == "skban") { Hud.Toast("Ở đây không dùng được chiêu trấn phái."); return; }
             B.Yield();
             // Bẫy Đường Môn (chủ dự án 22/12/2026): chỉ đặt trong 1 ô quanh người, nên nhắm quái hay điểm xa hơn thì chạy tới đó rồi đặt.
             // Không có gì để nhắm (chạm nhanh trên màn cảm ứng, bấm nút chiêu trên HUD) thì đặt ngay cạnh người

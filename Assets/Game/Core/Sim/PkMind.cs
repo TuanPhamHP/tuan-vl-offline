@@ -46,6 +46,8 @@ namespace LacKiem.Sim
         public readonly List<string> Jues = new List<string>();
         /// <summary>Tụ khí (Võ Tông): ô khí, giây còn của cửa sổ nối, tầng chuỗi, chiêu vừa mở cửa sổ</summary>
         public double Qi, ChainT, ChainTier; public string LastLink;
+        /// <summary>Sát khí của người chơi ảo (chiêu trấn phái, SkillDef.Sk): bot giang hồ PK ở map thường hiện thân với SatKhi.FOE_START ô [Đ], không tích thêm</summary>
+        public double Sk = SatKhi.FOE_START;
         /// <summary>Cổ trùng đang gọi ra (Actor.Id, nằm trong Mobs)</summary>
         public readonly HashSet<double> Pets = new HashSet<double>();
 

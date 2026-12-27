@@ -737,14 +737,15 @@ namespace LacKiem.Sim
         /// tường kiếm; tụ khí, bẫy, gọi thú, trận bật tắt, khúc đàn ngồi tấu, tàng hình hai bước có bản của bộ não chung; vũ đạo không ngồi
         /// (Thúy Yên) như bot giang hồ: không giữ người, tối đa 8 nhịp
         /// </summary>
-        List<SkillDef> PkKit(PkMind km, Char c, string sect, string branch, double lvl)
+        // noSk: bỏ chiêu trấn phái (SkillDef.Sk) ở chỗ cấm trấn phái (lôi đài, chiến trường; Game.SatKhi.cs)
+        List<SkillDef> PkKit(PkMind km, Char c, string sect, string branch, double lvl, bool noSk = false)
         {
             km?.Lv.Clear(); if (string.IsNullOrEmpty(branch)) { var bs = Skills.BranchesOf(sect); branch = bs.Count > 0 ? bs[0].Id : null; }
             var kit = new List<SkillDef>(); var all = new List<SkillDef>(Skills.Of(sect, branch)); all.AddRange(Skills.BookOf(sect, branch));
             foreach (var s in all)
             {
                 double lv = c != null ? c.Skills[s.Id] : FoeSkillLv(s, lvl); if (!(lv > 0)) continue;
-                if (s.Kind == "passive" || s.Wall.HasValue) continue;
+                if (s.Kind == "passive" || s.Wall.HasValue || (noSk && s.Sk > 0)) continue;
                 var sd = Skills.At(s, lv); if (km != null) km.Lv[s.Id] = lv;
                 // Yếu quyết khảm trên mật tịch sửa số liệu chiêu như SkillAt của người chơi (PkJue)
                 if (km != null && km.JueMods.TryGetValue(s.Id, out var jm)) sd = JueApply(sd, jm);

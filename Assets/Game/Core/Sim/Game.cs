@@ -197,6 +197,8 @@ namespace LacKiem.Sim
             ToJx2PotB();
             // Chiêu trấn phái học quá cấp 10 (trước sách trấn phái) về cấp 10, trả lại kinh nghiệm, tiền (Sim/Game.TranPhai.cs)
             UltCap();
+            // Sát khí: save đã học chiêu trấn phái trước khi có sát khí nhận 10 điểm như quà sư phụ (Sim/Game.SatKhi.cs)
+            SkInit();
             StarterKit();
             SectWeaponFix();
             ToJx2Books();
@@ -346,6 +348,8 @@ namespace LacKiem.Sim
         public void Tick(double dt)
         {
             var c = C; var p = Player; c.Clock += dt; c.Stat.Time += dt; CombatT += dt; StaminaTick(dt); KmSkillTick(dt);
+            // Sát khí: nhịp online, xóa khi vào phó bản (Sim/Game.SatKhi.cs)
+            SkTick(dt);
             c.Epoch += dt * 1000; double day = Economy.DayOf(c.Epoch); if (day != c.Daily.Day) { c.Daily.Day = day; c.Daily.Deaths = 0; c.Daily.Tk = 0; } if (day != Sumon.Day) SumonDay();
             StoneRushTick(); TlTick(dt); TtTick();
             // Giãn cách xuất chiêu tính từ lúc dứt động tác hoặc bị ngắt, hủy (chủ dự án 25/12/2026): chiêu đang ra đòn chưa trừ hồi chiêu

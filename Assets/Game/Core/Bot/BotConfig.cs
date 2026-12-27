@@ -15,6 +15,8 @@ namespace LacKiem.Bot
         public double PickQ; public bool PickGold; public double SellQ; public double BreakQ; public bool AutoEquip; public double EnhanceTo; public double RepairAt;
         /// <summary>Phát triển</summary>
         public bool Attr; public bool SkillUp;
+        /// <summary>Dùng Đấu hồn khi đánh boss mà sát khí thiếu cho chiêu trấn phái (Bot.DauHon); mặc định tắt vì Đấu hồn là hàng hiếm</summary>
+        public bool DauHon;
         /// <summary>Phái tự bái sư khi đủ cấp (SectId); rỗng là để người chơi tự chọn</summary>
         public string AutoSect;
         /// <summary>Nhánh tự chọn khi phái có nhánh (BranchDef.Id); rỗng là nhánh đầu của phái</summary>

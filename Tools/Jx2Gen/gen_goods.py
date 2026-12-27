@@ -388,5 +388,14 @@ for _i, _g in enumerate([
 ]):
     AT[MDT_FIRST_CELL + _i] = _g
 
+# Sát khí (Data/SatKhi.cs CELL, docs/thiet-ke/sat-khi.md), ô cố định 318, 319 (AT, sau khối Ma Đao Thạch 315 tới 317): Đấu hồn 2/1/1157,
+# Nghịch Lân 2/1/1156, tranh lớn theo other.txt dòng 1008, 1007 (coll_051a0.spr, coll_106a0.spr)
+SK_FIRST_CELL = 318
+for _i, _g in enumerate([
+    ('dau_hon', _O + 'coll_051a0.spr', 'Đấu hồn'),
+    ('nghich_lan', _O + 'coll_106a0.spr', 'Nghịch Lân'),
+]):
+    AT[SK_FIRST_CELL + _i] = _g
+
 if __name__ == '__main__':
     main()

@@ -85,12 +85,14 @@ namespace LacKiem.Data
             new SktAward { W = 2, Id = GiangHo.PK_PILL, Jx2 = "2/0/141" }, new SktAward { W = 3, Id = Jx2Books.K_SAM_TIEU, Jx2 = "2/0/552" },
             new SktAward { W = 6, Id = "hat_bo_de_binh_dan", Jx2 = "2/0/504" }, new SktAward { W = 3, Id = "hat_bo_de_vang", Jx2 = "2/0/398" },
             new SktAward { W = 0.5, Id = MonPhoBan.TT_LINH_THACH, News = true, Jx2 = "2/1/1068" }, new SktAward { W = 0.5, Id = TrangBiBoCt.DINH_HON, News = true, Jx2 = "2/1/1067" },
+            // Đấu hồn (Data/SatKhi.cs, monthly_head.lua:280; hạn 7 ngày bỏ như các món khác)
+            new SktAward { W = 1, Id = SatKhi.DAU_HON, Jx2 = "2/1/1157" },
         };
         /// <summary>Dòng của bảng 1 game chưa có, bị bỏ (tên, trọng số server); cộng AWARD1 ra 100</summary>
         public static readonly (string Name, double W)[] DROP1 =
         {
             ("Mật tịch siêu cấp lưu phái", 0.1), ("100 chân khí", 1), ("Mảnh Thái Dịch", 2), ("Tam Thanh Hoàn", 4), ("Lục Thần Hoàn", 4), ("Thần Nông Đơn", 3),
-            ("Quân Công Chương", 3), ("Quân Công Đại", 2), ("Quân Công Huy Hoàng", 1), ("50 điểm lịch luyện", 2), ("Đấu Hồn", 1), ("Tàng Rương", 0.8),
+            ("Quân Công Chương", 3), ("Quân Công Đại", 2), ("Quân Công Huy Hoàng", 1), ("50 điểm lịch luyện", 2), ("Tàng Rương", 0.8),
             ("Tinh Hồn", 0.7), ("Nguyệt Phách", 0.3), ("Túi Sách Kỹ Năng Thú Nuôi Cấp 6", 0.1),
         };
         /// <summary>
@@ -110,11 +112,13 @@ namespace LacKiem.Data
             new SktAward { W = 0.1, Id = TrangBiBo.HPL, News = true, Jx2 = "2/1/50020" }, new SktAward { W = 0.5, Id = TrangBiBo.KIM, News = true, Jx2 = "2/1/30370" },
             new SktAward { W = 0.5, Id = TrangBiBo.CANG, News = true, Jx2 = "2/95/204" },
             new SktAward { W = 1, Id = MonPhoBan.BAT_BAO_TAY_TUY, Jx2 = "2/0/138" },
+            // Đấu hồn (Data/SatKhi.cs, monthly_head.lua:296)
+            new SktAward { W = 1, Id = SatKhi.DAU_HON, Jx2 = "2/1/1157" },
         };
         /// <summary>Dòng của bảng 2 game chưa có, bị bỏ (tên, trọng số server); cộng AWARD2 ra 101</summary>
         public static readonly (string Name, double W)[] DROP2 =
         {
-            ("Đấu Hồn", 1), ("Linh Chi Tục Mệnh Hoàn", 3), ("Dao Trì Đại Hoàn Đơn", 3), ("Tuyết Sâm Phản Khí Hoàn", 3), ("Vé Đổi Trang Sức Ngoại Trang", 2),
+            ("Linh Chi Tục Mệnh Hoàn", 3), ("Dao Trì Đại Hoàn Đơn", 3), ("Tuyết Sâm Phản Khí Hoàn", 3), ("Vé Đổi Trang Sức Ngoại Trang", 2),
             ("Tam Thanh Tiên Đơn", 3), ("Lục Thần Tiên Đơn", 2), ("Thất Hoa Tụ Linh Tán", 4), ("Tàng Rương", 1), ("Mảnh Thái Dịch", 3),
             ("Trứng Linh Thú-Cao", 0.3), ("Quân Công Đại", 4), ("Quân Công Huy Hoàng", 2), ("Thần Tài Bảo Rương", 0.1), ("Bánh ít bát bảo", 4), ("Bánh ít chân gà", 4),
             ("5 Bánh Bột Vàng", 5), ("5 Minh Nguyệt Dạ", 5), ("5 Tây Bắc Vọng", 4.4), ("Túi Sách Kỹ Năng Thú Nuôi Cấp 6", 0.05), ("Thẻ Tọa Kỵ Truyền Thuyết", 0.05),
