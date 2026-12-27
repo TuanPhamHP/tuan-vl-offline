@@ -42,8 +42,14 @@ NPCS = [
     ('jx350_hnhy', 'Hoàn Nhan Hy Y', 'daquy', 350, 1381, 3017, 'Gem_Npc'),
     # Nhạc Bất Quần ở Hoa Sơn: đột phá cảnh giới Kinh mạch (岳不群.lua, research/kinh-mach/kinh-mach.md mục 1.2; Data/KinhMach.cs)
     ('jx502_nbq', 'Nhạc Bất Quần', 'kinhmach', 502, 1682, 3102, 'Nhạc Bất Quần'),
+    # Bát Quái (docs/thiet-ke/bat-quai.md; global/autoexec.lua dòng 1362 tới 1366): Công Dã binh, khí, cụ ở Tương Dương, Dương Châu, Đại Lý (mẫu Chủ
+    # Vũ khí Trung Nguyên) tặng Tụ Linh Đỉnh
+    ('jx350_cdb', 'Công Dã binh', 'congda', 350, 1399, 2997, 'Chủ Vũ khí Trung Nguyên'),
+    ('jx150_cdk', 'Công Dã khí', 'congda', 150, 1647, 3149, 'Chủ Vũ khí Trung Nguyên'),
+    ('jx400_cdc', 'Công Dã cụ', 'congda', 400, 1493, 3053, 'Chủ Vũ khí Trung Nguyên'),
 ]
-NAMES = ['Trấn mộ lãnh quân', 'Côn Luân Nam đệ tử', 'Lò nướng bánh', 'Hồ Yêu', 'tianyuanshizhu', 'Côn Lôn Tân Chưởng Môn', 'Chủ quản Hỏa Khí phòng', 'Gem_Npc', 'Nhạc Bất Quần']
+NAMES = ['Trấn mộ lãnh quân', 'Côn Luân Nam đệ tử', 'Lò nướng bánh', 'Hồ Yêu', 'tianyuanshizhu', 'Côn Lôn Tân Chưởng Môn', 'Chủ quản Hỏa Khí phòng', 'Gem_Npc', 'Nhạc Bất Quần',
+         'Chủ Vũ khí Trung Nguyên']
 
 
 @functools.lru_cache(maxsize=None)

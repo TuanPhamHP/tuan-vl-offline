@@ -22,7 +22,8 @@ namespace LacKiem.Sim
             var c = C;
             if (id == LatVat.QC_VD) return "Chọn ở NPC báo danh chiến trường trước khi vào trận; hết trận tự trừ một cái.";
             if (id == LatVat.PHU) return "Kênh Thế giới của khung chat hiện không tốn Thiên Lý Truyền Âm Phù Chỉ.";
-            if (LatVat.NtLv(id) > 0) return "Linh Thạch Nguyên Thạch dùng ở hệ Bát Quái, sẽ mở ở bản sau.";
+            // Linh Thạch Nguyên Thạch: cộng 1 lượt Hào Thạch đúng cấp vào Tụ Linh Đỉnh (source_store.lua, Game.BatQuai.cs)
+            if (LatVat.NtLv(id) > 0) return BqSourceWhy(id);
             if (!LatVat.Usable(id)) return ItemLooks.Goods(id)?.Name + " chưa có công dụng, sẽ mở ở bản sau.";
             if (Dead) return "Đang trọng thương.";
             if (Testing != null) return "Đang thử võ công.";
@@ -40,6 +41,7 @@ namespace LacKiem.Sim
         bool LvUse(string id)
         {
             if (UseGoodsWhy(id) != null) return false;
+            if (LatVat.NtLv(id) > 0) return BqUseSource(id);
             var c = C; int t = LatVat.TntOf(id);
             if (t >= 0)
             {

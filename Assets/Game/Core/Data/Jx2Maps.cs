@@ -1344,6 +1344,9 @@ namespace LacKiem.Data
             new NpcDef { Id = "jx200_lienchi", Name = "Liên Chi", Role = "lienchi", Map = "jx200", X = 198.5, Y = 232.5, Look = new Look { Body = "human", Model = "jx2:passby_085_085_085a:60", Scale = 1 } }, // 火器房主管
             new NpcDef { Id = "jx350_hnhy", Name = "Hoàn Nhan Hy Y", Role = "daquy", Map = "jx350", X = 150.5, Y = 210.5, Look = new Look { Body = "human", Model = "jx2:passby_489_489_489_489:70", Scale = 1.08 }, Hint = "Đục lỗ, khảm đá, ghép đá" }, // 完颜希尹
             new NpcDef { Id = "jx502_nbq", Name = "Nhạc Bất Quần", Role = "kinhmach", Map = "jx502", X = 145.5, Y = 101.5, Look = new Look { Body = "human", Model = "jx2:passby_001_001_001c:60", Scale = 1 }, Hint = "Đột phá cảnh giới kinh mạch" }, // 吐蕃药店掌柜
+            new NpcDef { Id = "jx350_cdb", Name = "Công Dã binh", Role = "congda", Map = "jx350", X = 149.5, Y = 197.5, Look = new Look { Body = "human", Model = "jx2:passby_003_003_003a:60", Scale = 1 }, Hint = "Tụ Linh Đỉnh, Hào Thạch" }, // 中原武器店老板
+            new NpcDef { Id = "jx150_cdk", Name = "Công Dã khí", Role = "congda", Map = "jx150", X = 117.5, Y = 133.5, Look = new Look { Body = "human", Model = "jx2:passby_003_003_003a:60", Scale = 1 }, Hint = "Tụ Linh Đỉnh, Hào Thạch" }, // 中原武器店老板
+            new NpcDef { Id = "jx400_cdc", Name = "Công Dã cụ", Role = "congda", Map = "jx400", X = 151.5, Y = 153.5, Look = new Look { Body = "human", Model = "jx2:passby_003_003_003a:60", Scale = 1 }, Hint = "Tụ Linh Đỉnh, Hào Thạch" }, // 中原武器店老板
         };
     }
 }

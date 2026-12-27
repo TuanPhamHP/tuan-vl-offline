@@ -79,7 +79,7 @@ namespace LacKiem.Data
         }
         public static void Unload() { BY_ID.Clear(); SUITS.Clear(); Reset(); }
         /// <summary>Bỏ bộ đệm tính từ bảng mẫu (Jx2Items nạp lại hay bỏ bảng thì gọi)</summary>
-        public static void Reset() { pools.Clear(); slotMagic = null; }
+        public static void Reset() { pools.Clear(); slotMagic = null; BatQuai.Reset(); }
         static int[] Ints(string s)
         {
             if (string.IsNullOrEmpty(s)) return new int[0];
@@ -477,7 +477,7 @@ namespace LacKiem.Data
         public static List<string> RangeTexts(Item it)
         {
             var res = new List<string>(); var list = it?.Affix; if (list == null) return res;
-            bool jx2 = Loaded && !KimXa.Is(it) && !ThuongHai.Is(it) && !VanSuc.Is(it) && !ThoiTrang.Is(it);
+            bool jx2 = Loaded && !KimXa.Is(it) && !ThuongHai.Is(it) && !VanSuc.Is(it) && !ThoiTrang.Is(it) && !BatQuai.Is(it);
             var t = jx2 ? Jx2Items.Get(it.T) : null;
             // Cùng cách gộp dòng chữ của Lines: các hiệu ứng liền nhau cùng mã dòng, cùng cấp là một dòng
             for (int i = 0; i < list.Count;)

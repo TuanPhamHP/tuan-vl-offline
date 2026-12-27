@@ -300,6 +300,35 @@ namespace LacKiem.Runtime.UI
                 box.Add(r);
             }
         }
+        /// <summary>
+        /// Khối "Bát Quái" của thẻ trang bị linh khí (Data/BatQuai.cs): linh khí hiện có trên giới hạn; ba hào (Âm, Dương, cấp, linh khí; viên có
+        /// hiệu ứng game chưa có thì in lời gốc kèm "chưa có tác dụng", viên có tác dụng nằm ở dòng thuộc tính phía trên); quẻ, cấp quẻ
+        /// </summary>
+        static void BqBlock(Item it, VisualElement box)
+        {
+            box.Add(Sep());
+            var head = Row(); head.style.marginBottom = 3;
+            var ht = Lbl("Bát Quái", 13, Theme.TX1, true); ht.style.flexGrow = 1; head.Add(ht);
+            head.Add(Lbl($"Linh khí {Fmt.Num(BatQuai.LkSum(it))}/{Fmt.Num(it.Lk ?? 0)}", 12, Theme.TX3));
+            box.Add(head);
+            for (int k = 0; k < BatQuai.HAO; k++)
+            {
+                var h = k < BatQuai.HaoN(it) ? it.Hao[k] : null; string t;
+                if (h == null) t = $"Hào {k + 1}: còn trống";
+                else
+                {
+                    var r = Jx2Attrs.Get(h.J); int n = (int)h.L;
+                    t = $"Hào {k + 1}: {(BatQuai.Yang(h.Lk) ? "Dương" : "Âm")}, cấp {Fmt.Num(h.L)}, linh khí {Fmt.Num(h.Lk)}" + (r != null && !BatQuai.Alive(r, n) ? ". " + BatQuai.Text(r, n, h.R, true) : "");
+                }
+                var l = Lbl(t, 12, h == null ? Theme.TX4 : Theme.TX2); l.style.whiteSpace = WhiteSpace.Normal; box.Add(l);
+            }
+            int gua = BatQuai.Gua(it);
+            if (gua >= 0)
+            {
+                var q = Lbl($"Quẻ {BatQuai.GuaText(gua)} cấp {BatQuai.GuaLv(it)}, chưa kích hoạt", 13, Theme.TX2);
+                q.style.marginTop = 2; box.Add(q);
+            }
+        }
         /// <summary>Vàng của vòng lỗ trống (thẻ đồ, hội thoại Hoàn Nhan Hy Y)</summary>
         public const string GEM_GOLD = "#e2b65a";
         /// <summary>
@@ -510,6 +539,8 @@ namespace LacKiem.Runtime.UI
             // 6b. Đá quý (docs/thiet-ke/giao-dien/da-quy.md mục 3): tiêu đề và số viên, mỗi lỗ một dòng (đá kèm hiệu ứng theo ô màu loại đá, lỗ
             // trống, chưa đục); món đục được mà chưa đục lỗ nào chỉ có tiêu đề; thẻ thu gọn bỏ tên đá
             if (Gem.PartOf(it.Slot) >= 0 && (Gem.Holeable(it) || Gem.Holes(it) > 0)) GemBlock(it, box, compact);
+            // 6c. Bát Quái (docs/thiet-ke/bat-quai.md): trang bị linh khí có linh khí, ba hào, quẻ
+            if (BatQuai.Is(it)) BqBlock(it, box);
 
             // 7. Thưởng bộ đồ (đợt 8): tên bộ, số ô đang mặc trên tổng; dòng đang bật sáng, dòng chưa bật mờ kèm số món cần mặc
             var suit = Jx2Attrs.SuitOf(jx);
@@ -971,7 +1002,7 @@ namespace LacKiem.Runtime.UI
         {
             double now = Chars.CharPower(c); var r = new List<Item>();
             // Kim Xà không tính là đồ thừa: món thừa dùng làm thức ăn dưỡng thành (docs/thiet-ke/kim-xa.md); Văn Sức cũng không (van-suc.md)
-            foreach (var it in c.Bag) if (it.Q <= q && !KimXa.Is(it) && !VanSuc.Is(it) && !ThoiTrang.Is(it) && Chars.PowerWith(c, it) <= now) r.Add(it);
+            foreach (var it in c.Bag) if (it.Q <= q && !KimXa.Is(it) && !VanSuc.Is(it) && !ThoiTrang.Is(it) && !BatQuai.Is(it) && Chars.PowerWith(c, it) <= now) r.Add(it);
             return r;
         }
     }

@@ -202,7 +202,8 @@ namespace LacKiem.Tests
             Assert.IsFalse(Shops.Usable(LatVat.PHU)); StringAssert.Contains("không tốn", g.UseGoodsWhy(LatVat.PHU));
             double m0 = g.C.Money; Assert.IsNull(g.SellGoodsWhy(LatVat.PHU, 3)); Assert.IsTrue(g.SellGoods(LatVat.PHU, 3));
             Assert.AreEqual(m0 + 150, g.C.Money, 1e-6);
-            Give(g, LatVat.Nt(4)); Assert.IsFalse(Shops.Usable(LatVat.Nt(4))); Assert.IsNotNull(g.UseGoodsWhy(LatVat.Nt(4)));
+            // Nguyên Thạch cộng 1 lượt đúng cấp vào Tụ Linh Đỉnh (vòng Bát Quái, BatQuaiTests kiểm kỹ)
+            Give(g, LatVat.Nt(4)); Assert.IsTrue(Shops.Usable(LatVat.Nt(4))); Assert.IsNull(g.UseGoodsWhy(LatVat.Nt(4))); Assert.IsTrue(g.UseGoods(LatVat.Nt(4))); Assert.AreEqual(1, g.BqLuot(4));
             Assert.AreEqual("Linh Thạch Nguyên Thạch cấp 7", ItemLooks.Goods(LatVat.Nt(7)).Name);
         }
 

@@ -101,14 +101,14 @@ namespace LacKiem.Data
 
         /* ---------- Linh Thạch Nguyên Thạch cấp 1 tới 7 2/1/30413–30419 (other.txt dòng 1773 tới 1779) ---------- */
         public const int NT_MAX = 7;
-        /// <summary>Khóa Linh Thạch Nguyên Thạch cấp k (không mở đầu "linh_thach" vì đó là tiền tệ, Shops.HELD bỏ qua; giữ tên server; công dụng làm ở vòng Bát Quái, script task/bagua/source_store.lua)</summary>
+        /// <summary>Khóa Linh Thạch Nguyên Thạch cấp k (không mở đầu "linh_thach" vì đó là tiền tệ, Shops.HELD bỏ qua; giữ tên server); dùng cộng 1 lượt cấp k vào Tụ Linh Đỉnh (task/bagua/source_store.lua, Game.BatQuai.cs)</summary>
         public static string Nt(int k) => "nguyen_thach_" + k;
         public static int NtLv(string id) { for (int k = 1; k <= NT_MAX; k++) if (id == Nt(k)) return k; return 0; }
 
         /* ---------- Thẻ món ---------- */
         public static bool IsGoods(string id) => id != null && LOOKS.ContainsKey(id);
-        /// <summary>Món có nút Dùng: thuốc, bánh, ba loại Quân Công đổi Vinh Dự, Mảnh Thú Cưỡi (nâng ngựa đang dùng)</summary>
-        public static bool Usable(string id) => TntOf(id) >= 0 || id == BANH_NGAI || id == BANH_GA || id == BANH_BB || (QcOf(id) >= 1 && QcOf(id) <= 3) || id == MANH_NGUA;
+        /// <summary>Món có nút Dùng: thuốc, bánh, ba loại Quân Công đổi Vinh Dự, Mảnh Thú Cưỡi (nâng ngựa đang dùng), Linh Thạch Nguyên Thạch (lượt Tụ Linh Đỉnh)</summary>
+        public static bool Usable(string id) => TntOf(id) >= 0 || NtLv(id) > 0 || id == BANH_NGAI || id == BANH_GA || id == BANH_BB || (QcOf(id) >= 1 && QcOf(id) <= 3) || id == MANH_NGUA;
         /// <summary>Dùng một lần là xong (không chọn số ở Túi đồ)</summary>
         public static bool Once(string id) => TntOf(id) >= 0 || id == BANH_GA || id == BANH_BB || (QcOf(id) >= 1 && QcOf(id) <= 3) || id == MANH_NGUA;
 
@@ -161,7 +161,7 @@ namespace LacKiem.Data
                 + (q <= 3 ? $" Dùng: 1 Chương, 1 Đại, 1 Huy Hoàng và {Js.Grp(VD_VANG)} vàng đổi 1 Vinh Dự." : "");
             if (id == MANH_NGUA) return $"Dùng: {Js.Grp(Mounts.UPGRADE_COST)} mảnh nâng con vĩnh viễn ở ô thú cưỡi lên bản Đẹp (tốc chạy 140%).";
             if (id == PHU) return "Kênh Thế giới của khung chat hiện không tốn phù chỉ; bán cho tiệm được.";
-            if (NtLv(id) > 0) return "Nguyên liệu Bát Quái, công dụng sẽ mở ở bản sau.";
+            if (NtLv(id) > 0) return $"Dùng: cộng 1 lượt Hào Thạch cấp {NtLv(id)} vào Tụ Linh Đỉnh (lấy viên ở thẻ Tụ Linh Đỉnh trong Túi đồ).";
             return null;
         }
     }

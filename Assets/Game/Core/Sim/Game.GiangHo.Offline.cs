@@ -149,7 +149,8 @@ namespace LacKiem.Sim
         static List<string> offGoods;
         /// <summary>
         /// Món Ngự Các chợ ủy thác bày được: mọi món Ngự Các đang bán (cả ngựa), trừ vật phẩm nhiệm vụ chỉ có ở Ngự Các khóa, Chân Võ Hồn
-        /// Thạch (Data/ChanVo.cs), Ma Đao Thạch (MonPhoBan.MDT) và Quân Công (Data/LatVat.cs), các nhóm thêm sau; để hàng chợ, đấu giá của save cũ
+        /// Thạch (Data/ChanVo.cs), Ma Đao Thạch (MonPhoBan.MDT), Quân Công (Data/LatVat.cs) và món Bát Quái (Data/BatQuai.cs; phôi là món đồ, không phải
+        /// món hàng), các nhóm thêm sau; để hàng chợ, đấu giá của save cũ
         /// không đổi [Đ]
         /// </summary>
         public static List<string> OffGoodsIds()
@@ -157,7 +158,8 @@ namespace LacKiem.Sim
             if (offGoods != null) return offGoods;
             offGoods = new List<string>();
             // Đấu hồn là hàng hiếm, sạp ủy thác của người chơi ảo không bày (Data/SatKhi.cs) [Đ]
-            foreach (var id in Shops.NGU_CAC_GOODS) if (Shops.LsTOf(id) > 0 && ItemLooks.Goods(id) != null && Array.IndexOf(Shops.NGU_CAC_QUEST, id) < 0 && id != ChanVoData.HON_THACH && MonPhoBan.MdtLv(id) == 0 && id != SatKhi.DAU_HON && !LatVat.IsGoods(id)) offGoods.Add(id);
+            foreach (var id in Shops.NGU_CAC_GOODS) if (Shops.LsTOf(id) > 0 && ItemLooks.Goods(id) != null && Array.IndexOf(Shops.NGU_CAC_QUEST, id) < 0 && id != ChanVoData.HON_THACH && MonPhoBan.MdtLv(id) == 0 && id != SatKhi.DAU_HON && !LatVat.IsGoods(id)
+                && !BatQuai.IsGoods(id) && !BatQuai.IsPhoi(id)) offGoods.Add(id);
             return offGoods;
         }
 

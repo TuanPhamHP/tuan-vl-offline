@@ -311,7 +311,7 @@ namespace LacKiem.Sim
 
         public static double SellPrice(Item i) => Js.Round((4 + i.Lvl * 2.2) * SELL_Q[(int)i.Q]);
         /// <summary>Phân giải được không: Kim Xà không phân giải (JX2 dùng món thừa làm thức ăn dưỡng thành, docs/thiet-ke/kim-xa.md), Văn Sức cũng không (van-suc.md mục 1), ngoại trang cũng không (thoi-trang.md mục 2)</summary>
-        public static bool CanDismantle(Item i) => !KimXa.Is(i) && !VanSuc.Is(i) && !ThoiTrang.Is(i);
+        public static bool CanDismantle(Item i) => !KimXa.Is(i) && !VanSuc.Is(i) && !ThoiTrang.Is(i) && !BatQuai.Is(i);
         public static double IronYield(Item i) => Math.Max(1, Js.Round((1 + i.Lvl / 12) * IRON_Q[(int)i.Q]));
         public static EnhanceCostDef EnhanceCost(Item i) => new EnhanceCostDef
         {

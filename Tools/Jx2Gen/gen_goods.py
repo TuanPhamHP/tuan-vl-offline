@@ -458,5 +458,35 @@ for _i, _g in enumerate([
 ]):
     AT[BP_FIRST_CELL + _i] = _g
 
+# Bát Quái (Data/BatQuai.cs CELL, docs/thiet-ke/bat-quai.md), khối ô cố định 400 tới 432 (AT; 370 tới 399 là việc khác): Hào Thạch Âm cấp 1–3, 4–6, 7
+# (stone_001–003, Âm Linh Thạch 2/18/1, 11, 21 của other.txt dòng 685 tới 687), Dương (stone_004–006, dòng 688 tới 690), Tụ Linh Đỉnh 2/0/1022 (secr_018),
+# tám Vòng Thái Hư Bát Quái 2/1/469–476 theo thứ tự Khảm, Khôn, Chấn, Tốn, Càn, Đoài, Cấn, Ly, Thần Mộc 2/95/550, Tử Kim 2/95/551, Linh Thạch bao cấp 7
+# 2/1/30305 (coll_038), rồi 15 phôi Thiên Địa Huyền Hoàng (tranh lớn mẫu nam 103_85, 100_85, 101_85 và 12 vũ khí theo catalog/rules/items)
+BQ_FIRST_CELL = 400
+_S = '\\image\\item\\stone\\'
+_W = '\\image\\item\\weapon\\'
+for _i, _g in enumerate([
+    ('hao_am_1', _S + 'stone_001a0.spr', 'Âm Hào Thạch cấp 1–3'), ('hao_am_4', _S + 'stone_002a0.spr', 'Âm Hào Thạch cấp 4–6'),
+    ('hao_am_7', _S + 'stone_003a0.spr', 'Âm Hào Thạch cấp 7'), ('hao_duong_1', _S + 'stone_004a0.spr', 'Dương Hào Thạch cấp 1–3'),
+    ('hao_duong_4', _S + 'stone_005a0.spr', 'Dương Hào Thạch cấp 4–6'), ('hao_duong_7', _S + 'stone_006a0.spr', 'Dương Hào Thạch cấp 7'),
+    ('tu_linh_dinh', _O + 'secr_018a0.spr', 'Tụ Linh Đỉnh'),
+    ('thai_hu_kan', _O + '坎a0.spr', 'Vòng Thái Hư Bát Quái - Khảm'), ('thai_hu_kun', _O + '坤a0.spr', 'Vòng Thái Hư Bát Quái - Khôn'),
+    ('thai_hu_zhen', _O + '震a0.spr', 'Vòng Thái Hư Bát Quái - Chấn'), ('thai_hu_xun', _O + '巽a0.spr', 'Vòng Thái Hư Bát Quái - Tốn'),
+    ('thai_hu_qian', _O + 'quest_007a0.spr', 'Vòng Thái Hư Bát Quái - Càn'), ('thai_hu_dui', _O + '兑a0.spr', 'Vòng Thái Hư Bát Quái - Đoài'),
+    ('thai_hu_gen', _O + '艮a0.spr', 'Vòng Thái Hư Bát Quái - Cấn'), ('thai_hu_li', _O + '离a0.spr', 'Vòng Thái Hư Bát Quái - Ly'),
+    ('than_moc_bat_quai', _O + 'baguapan_a0.spr', 'Thần Mộc Bát Quái'), ('tu_kim_bat_quai', _O + 'zijinbaguapan_a0.spr', 'Tử Kim Bát Quái'),
+    ('lt_bao_7', _O + 'coll_038a0.spr', 'Linh Thạch bao cấp 7'),
+    ('phoi_bq_helm', '\\image\\item\\cap\\男黄金盔a0.spr', 'Thiên Địa Huyền Hoàng Khôi'),
+    ('phoi_bq_armor', '\\image\\item\\cloth\\男黄金甲a0.spr', 'Thiên Địa Huyền Hoàng Giáp'),
+    ('phoi_bq_pants', '\\image\\item\\shoe\\男黄金装a0.spr', 'Thiên Địa Huyền Hoàng Trang'),
+    ('phoi_bq_0_17', _W + 'wea_han_016a0.spr', 'Thiên Địa Huyền Hoàng Thủ'), ('phoi_bq_2_39', _W + 'wea_swd_025a0.spr', 'Thiên Địa Huyền Hoàng Kiếm'),
+    ('phoi_bq_5_43', _W + 'wea_sta_016a0.spr', 'Thiên Địa Huyền Hoàng Côn'), ('phoi_bq_1_56', _W + 'wea_dar_016a0.spr', 'Thiên Địa Huyền Hoàng Khí'),
+    ('phoi_bq_3_67', _W + 'wea_bla_016a0.spr', 'Thiên Địa Huyền Hoàng Dao'), ('phoi_bq_10_78', _W + 'wea_qin_016a0.spr', 'Thiên Địa Huyền Hoàng Cầm'),
+    ('phoi_bq_9_89', _W + 'wea_bru_016a0.spr', 'Thiên Địa Huyền Hoàng Bút'), ('phoi_bq_8_100', _W + 'wea_can_016a0.spr', 'Thiên Địa Huyền Hoàng Trượng'),
+    ('phoi_bq_6_111', _W + 'wea_qan_014a0.spr', 'Thiên Địa Huyền Hoàng Thương'), ('phoi_bq_4_122', _W + 'wea_gon_014a0.spr', 'Thiên Địa Huyền Hoàng Cung'),
+    ('phoi_bq_11_15', _W + 'wea_zhua_014a0.spr', 'Thiên Địa Huyền Hoàng Trảo'), ('phoi_bq_7_15', _W + 'wea_ddao_014a0.spr', 'Thiên Địa Huyền Hoàng Nhẫn'),
+]):
+    AT[BQ_FIRST_CELL + _i] = _g
+
 if __name__ == '__main__':
     main()

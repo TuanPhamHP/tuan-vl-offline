@@ -60,7 +60,8 @@ ROLE_KEYS = [(('擂台老板',), 'arena'), (('百晓生',), 'rebirth'), (('药�
 HINT = {'doctor': 'Mua thuốc', 'merchant': 'Bán đồ', 'smith': 'Cường hóa, phân giải', 'xaphu': 'Thần hành, bản đồ', 'sect': 'Bái sư, việc sư môn', 'box': 'Rương chứa đồ',
         'bounty': 'Nhiệm vụ truy nã, lặp lại', 'arena': 'Lôi đài tỉ thí', 'rebirth': 'Trùng sinh', 'dangian': 'Trò chơi dân gian có thưởng',
         'hanhcuoc': 'Đổi yếu quyết (từ 18 giờ)', 'yqshop': 'Bán yếu quyết của môn phái',
-        'daquy': 'Đục lỗ, khảm đá, ghép đá', 'kinhmach': 'Đột phá cảnh giới kinh mạch'}
+        'daquy': 'Đục lỗ, khảm đá, ghép đá', 'kinhmach': 'Đột phá cảnh giới kinh mạch',
+        'congda': 'Tụ Linh Đỉnh, Hào Thạch'}
 # Tên Việt riêng theo tên gốc, thay tên dịch trong bảng NPC (bản Việt JX2 gọi 行脚商人 là Hành Cước Thương Nhân)
 NAME_FIX = {'行脚商人': 'Hành Cước Thương Nhân'}
 # Chủ quầy yếu quyết của bốn hệ phái mới, buysell 48, 112, 116, 120 (map phái JX2, tên gốc, tên Việt, thành đứng thay): đất Đường Môn (305), Thúy Yên (404) trong game là map

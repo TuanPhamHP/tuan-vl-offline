@@ -111,6 +111,20 @@ namespace LacKiem.Core
         public double? Dh;
         /// <summary>Lỗ đá quý (Data/Gem, tối đa 3): 0 chưa đục, 1 đã đục còn trống, loại × 100 + cấp là đá đang khảm; null là món chưa đục lỗ nào</summary>
         public List<double> Gem;
+        /// <summary>Giới hạn linh khí của trang bị linh khí (Data/BatQuai, docs/thiet-ke/bat-quai.md); null là món thường, không khảm Hào Thạch được</summary>
+        public double? Lk;
+        /// <summary>Hào Thạch đã khảm theo thứ tự khảm (hào 1 dưới cùng, tối đa 3); hiệu ứng có tác dụng của các viên nằm ở Affix; null là chưa khảm</summary>
+        public List<HaoSlot> Hao;
+    }
+
+    /// <summary>
+    /// Một Hào Thạch đã khảm (Linh Thạch của JX2, docs/thiet-ke/bat-quai.md): mã dòng item_attribute J, ô P (0 đầu, 1 áo, 2 vũ khí, 3 quần), cấp
+    /// viên L (1..7), linh khí Lk (lẻ là Dương, chẵn là Âm), lần lăn trị số R (0..1, gieo lúc khảm)
+    /// </summary>
+    public class HaoSlot
+    {
+        public string J;
+        public double P, L, Lk, R;
     }
 
     public class Stats

@@ -32,6 +32,7 @@ namespace LacKiem.Sim
             if (lines == null || lines.Count == 0) return "Chưa chọn món nào.";
             // Quầy của NPC (Chiết Xung Xã ở Lưu Thi Anh): phải đứng gần chủ quầy
             if (s.Npc != null && !Near(s.Npc)) return "Phải đứng gần " + (World.NPCS.Find(n => n.Role == s.Npc)?.Name ?? "chủ quầy") + ".";
+            double phoi = 0;
             foreach (var ln in lines)
             {
                 var d = Shops.Good(s, ln.Key); var look = ItemLooks.Goods(ln.Key); double n = ln.Value;
@@ -52,8 +53,15 @@ namespace LacKiem.Sim
                     if (HasMount(ln.Key)) return "Đã có " + md.Name + ".";
                     if (md.Sect != null && md.Sect != C.Sect) return md.Name + " chỉ " + (Skills.SECTS[md.Sect]?.Name ?? md.Sect) + " cưỡi được.";
                 }
+                // Phôi Thiên Địa Huyền Hoàng (Data/BatQuai.cs): mỗi món một ô hành trang, cần bảng mẫu JX2
+                if (BatQuai.IsPhoi(ln.Key))
+                {
+                    if (Jx2Items.Get(BatQuai.PhoiTpl(ln.Key, C.Gender)) == null) return look.Name + " chưa bán được: thiếu bảng mẫu đồ JX2.";
+                    phoi += n;
+                }
                 cost += n * d.Price.Value;
             }
+            if (phoi > Chars.BagFree(C)) return "Hành trang không đủ chỗ: cần " + Js.Grp(phoi) + " ô trống.";
             // Món nộp thêm (ShopGood.Cost: Thái Nhất quyển, phụ liệu, điểm Phong Hoa ở tiệm Chiết Xung Xã): cộng cả giỏ rồi so với số đang có, khóa và thường
             var need = CartItems(s, lines);
             if (need != null)
@@ -109,6 +117,12 @@ namespace LacKiem.Sim
             foreach (var ln in lines)
             {
                 if (Mounts.Get(ln.Key) != null) { GainMount(ln.Key, false); what += (what.Length > 0 ? ", " : "") + "ngựa " + ItemLooks.Goods(ln.Key).Name; continue; }
+                // Phôi Thiên Địa Huyền Hoàng thành món đồ trong hành trang (Game.BatQuai.cs); mua bằng linh thạch khóa thì món khóa
+                if (BatQuai.IsPhoi(ln.Key))
+                {
+                    for (int i = 0; i < ln.Value; i++) { var it = BqPhoi(ln.Key, s.Locks); if (it != null) c.Bag.Add(it); }
+                    what += (what.Length > 0 ? ", " : "") + Js.Num(ln.Value) + " " + ItemLooks.Goods(ln.Key).Name; continue;
+                }
                 string key = Shops.MatKey(ln.Key, s.Locks); c.Mats[key] = c.Mats[key] + ln.Value;
                 what += (what.Length > 0 ? ", " : "") + Js.Num(ln.Value) + " " + ItemLooks.Goods(ln.Key).Name;
             }
@@ -142,6 +156,8 @@ namespace LacKiem.Sim
             if (SuKienThang.IsGoods(id)) return SktUseGoodsWhy(id);
             // Đá quý (Game.Gem.cs): mở túi đá quý; đá khảm ở NPC
             if (Gem.IsGoods(id)) return GemUseGoodsWhy(id);
+            // Bát Quái (Game.BatQuai.cs): Linh Thạch bao cộng lượt; Tụ Linh Đỉnh, Vòng Thái Hư dùng ở thẻ món, Thần Du Chân Nhân
+            if (BatQuai.IsGoods(id)) return BqUseGoodsWhy(id);
             if (KinhMach.IsGoods(id)) return KmUseGoodsWhy(id);
             // Mật tịch vòng M3: Túi mật tịch sư môn cao cấp mở ra cuốn trung cấp; phiếu, mảnh dùng ở NPC (Game.MatTichNguon.cs)
             if (MatTichNguon.IsGoods(id)) return MtUseGoodsWhy(id);
@@ -201,6 +217,7 @@ namespace LacKiem.Sim
             if (id == TuiQua.ID) return TqOpen() != null;
             if (SuKienThang.IsGoods(id)) return SktUseGoods(id);
             if (Gem.IsGoods(id)) return GemUseGoods(id);
+            if (BatQuai.IsGoods(id)) return BqUseSource(id);
             if (KinhMach.IsGoods(id)) return KmUseGoods(id);
             if (MatTichNguon.IsGoods(id)) return MtUseGoods(id);
             if (ChanVoData.IsGoods(id)) return CvUseGoods(id);

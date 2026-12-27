@@ -229,6 +229,9 @@ namespace LacKiem.Runtime.UI
         VisualElement GoodsCard(Game g, float w)
         {
             string id = goodsSel; Button use = null;
+            // Hào Thạch: thẻ viên liệt kê trang bị linh khí khảm được (chuột phải để khảm của JX2); Tụ Linh Đỉnh: lượt theo cấp, lấy, nâng, đổi chỉ định
+            if (BatQuai.IsStone(id)) return GearUi.GoodsCard(g, id, w, BqStoneBox(g, id));
+            if (id == BatQuai.DINH) return GearUi.GoodsCard(g, id, w, BqDinhBox(g));
             // Túi: "Dùng" mở một túi, "Mở hết" khi có từ hai túi cùng loại; kết quả hiện ở màn mở túi (PouchOpen)
             if (Pouches.IsPouch(id))
             {
@@ -445,6 +448,104 @@ namespace LacKiem.Runtime.UI
             {
                 int lv = MonPhoBan.MdtLv(id), p0 = System.Array.IndexOf(MonPhoBan.KNIFE_STONE, lv), p1 = System.Array.LastIndexOf(MonPhoBan.KNIFE_STONE, lv);
                 box.Add(Small(Game.KNIFE_PUT + $" Không có vũ khí cường hóa +{Fmt.Num(p0)} tới +{Fmt.Num(p1)} để mài bằng {name}.", Theme.TX3));
+            }
+            return box;
+        }
+
+        /* ---------- Bát Quái (Data/BatQuai.cs, Sim/Game.BatQuai.cs) ---------- */
+
+        static Label BqSmall(string t, string col) { var l = Lbl(t, 11, col); l.style.whiteSpace = WhiteSpace.Normal; l.style.marginTop = 2; return l; }
+        static VisualElement BqRowBox() { var r = new VisualElement(); r.style.flexDirection = FlexDirection.Row; r.style.flexWrap = Wrap.Wrap; r.style.marginTop = 3; return r; }
+        /// <summary>Quẻ còn có thể thành của món it: ba hào đã khảm khớp Âm, Dương của quẻ, và số hào Dương lẻ khi giới hạn linh khí lẻ (tổng phải bằng giới hạn)</summary>
+        static string BqReach(Item it)
+        {
+            var l = new List<string>(); int n = BatQuai.HaoN(it); bool odd = BatQuai.Yang(it.Lk ?? 0);
+            for (int q = 0; q < 8; q++)
+            {
+                bool ok = true; int yang = 0;
+                for (int k = 0; k < BatQuai.HAO; k++) { bool y = BatQuai.GuaYang(q, k); if (y) yang++; if (k < n && BatQuai.Yang(it.Hao[k].Lk) != y) ok = false; }
+                if (ok && (yang % 2 == 1) == odd) l.Add(BatQuai.GuaText(q));
+            }
+            return string.Join(", ", l);
+        }
+
+        /// <summary>
+        /// Phần khảm trên thẻ Hào Thạch id: trang bị linh khí đang mặc rồi trong hành trang, mỗi món ghi linh khí hiện có, hào đã khảm, quẻ còn có thể
+        /// thành và nút Khảm (Game.BqInsert, lý do đỏ khi sai vị trí, vượt linh khí, trùng thuộc tính)
+        /// </summary>
+        VisualElement BqStoneBox(Game g, string id)
+        {
+            var c = g.C; var box = new VisualElement(); box.style.flexDirection = FlexDirection.Column;
+            var list = new List<Item>(); foreach (var s in BatQuai.PART_SLOT) if (BatQuai.Is(c.Equip[s])) list.Add(c.Equip[s]);
+            foreach (var it in c.Bag) if (BatQuai.Is(it)) list.Add(it);
+            var st = BatQuai.StoneOf(id); int shown = 0;
+            foreach (var it in list)
+            {
+                if (BatQuai.PartOf(it.Slot) != st.Part) continue;
+                shown++; var x = it; string why = g.BqInsertWhy(it, id);
+                var r = new VisualElement(); r.style.marginTop = 7; r.style.paddingTop = 6; r.style.borderTopWidth = 1; r.style.borderTopColor = Theme.Col(Theme.LINE);
+                r.Add(GearUi.Lq(GearUi.NameOf(it) + (c.Equip[it.Slot] == it ? " (đang mặc)" : ""), it.Q, 12, true));
+                var hao = new List<string>(); if (it.Hao != null) foreach (var h in it.Hao) hao.Add((BatQuai.Yang(h.Lk) ? "Dương " : "Âm ") + Fmt.Num(h.Lk));
+                r.Add(BqSmall($"Linh khí {Fmt.Num(BatQuai.LkSum(it))}/{Fmt.Num(it.Lk ?? 0)}; hào đã khảm: {(hao.Count > 0 ? string.Join(", ", hao) : "chưa có")}.", GearUi.DIM));
+                if (BatQuai.HaoN(it) < BatQuai.HAO) r.Add(BqSmall("Quẻ còn có thể thành: " + BqReach(it) + ".", GearUi.DIM));
+                if (why != null) r.Add(BqSmall(why, GearUi.WARN));
+                var b = GearUi.Disable(Btn("Khảm", Act(() =>
+                {
+                    string no = g.BqInsertWhy(x, id);
+                    if (no != null || !g.BqInsert(x, id)) { Fail(no ?? "Chưa khảm được lúc này."); return; }
+                    Note = g.BqLastText;
+                }), "#5a3a18", 13), why == null);
+                b.style.marginTop = 4; r.Add(b); box.Add(r);
+            }
+            if (shown == 0) box.Add(BqSmall($"Chưa có trang bị linh khí ở vị trí {BatQuai.PART_NAME[st.Part]} (phôi Thiên Địa Huyền Hoàng bán ở Ngự Các).", Theme.TX3));
+            return box;
+        }
+
+        /// <summary>Cấp, vị trí đang chọn ở phần đổi chỉ định của thẻ Tụ Linh Đỉnh (trạng thái giao diện, không vào save)</summary>
+        static int bqPickLv = 1, bqPickPart = 0;
+        /// <summary>
+        /// Phần lượt trên thẻ Tụ Linh Đỉnh (jubaoping.lua): lượt Hào Thạch cấp 1..7 kèm nút Lấy 1, Lấy hết, Nâng (3, 3, 5, 5 lượt ra 1 lượt cấp trên);
+        /// đổi chỉ định cấp 1..5 chọn vị trí, mỗi thuộc tính một nút ghi số lượt tốn
+        /// </summary>
+        VisualElement BqDinhBox(Game g)
+        {
+            var box = new VisualElement(); box.style.flexDirection = FlexDirection.Column;
+            for (int lv = 1; lv <= 7; lv++)
+            {
+                double n = g.BqLuot(lv); if (n <= 0 && lv > 1) continue;
+                int l0 = lv; var r = BqRowBox(); r.style.alignItems = Align.Center;
+                var t = Lbl($"Cấp {lv}: {Fmt.Num(n)} lượt", 12, n > 0 ? Theme.TX1 : Theme.TX4); t.style.minWidth = 96; r.Add(t);
+                Button B(string label, System.Func<string> why, System.Func<bool> act, string bg)
+                {
+                    var b = GearUi.Disable(Btn(label, Act(() => { string no = why(); if (no != null || !act()) { Fail(no ?? "Chưa làm được lúc này."); return; } Note = g.BqLastText; }), bg, 12), why() == null);
+                    b.style.marginLeft = 3; return b;
+                }
+                r.Add(B("Lấy 1", () => g.BqTakeWhy(l0, 1), () => g.BqTake(l0, 1) != null, "#2d3a22"));
+                if (n >= 2) r.Add(B("Lấy hết", () => g.BqTakeWhy(l0, System.Math.Floor(g.BqLuot(l0))), () => g.BqTake(l0, System.Math.Floor(g.BqLuot(l0))) != null, "#3a3222"));
+                if (lv < BatQuai.UP_NEED.Length && n >= BatQuai.UP_NEED[lv])
+                    r.Add(B($"Nâng ({Fmt.Num(BatQuai.UP_NEED[lv])} ra 1 cấp {lv + 1})", () => g.BqUpWhy(l0, 1), () => g.BqUp(l0, 1), "#2d3a5a"));
+                box.Add(r);
+            }
+            // Đổi chỉ định: cấp 1..5, vị trí, thuộc tính
+            box.Add(BqSmall("Đổi chỉ định: bỏ nhiều lượt cùng cấp để lấy Hào Thạch chọn thuộc tính và vị trí.", GearUi.DIM));
+            var lvRow = BqRowBox();
+            for (int lv = 1; lv <= BatQuai.PICK_MAX; lv++) { int l0 = lv; var b = Btn("Cấp " + lv, () => { bqPickLv = l0; Host.Refresh(); }, bqPickLv == lv ? "#5a3a18" : "#24201a", 12); b.style.marginRight = 3; lvRow.Add(b); }
+            box.Add(lvRow);
+            var ptRow = BqRowBox();
+            for (int p = 0; p < 4; p++) { int p0 = p; var b = Btn(BatQuai.PART_NAME[p], () => { bqPickPart = p0; Host.Refresh(); }, bqPickPart == p ? "#5a3a18" : "#24201a", 12); b.style.marginRight = 3; ptRow.Add(b); }
+            box.Add(ptRow);
+            foreach (var row in BatQuai.Pickable(bqPickPart, bqPickLv))
+            {
+                var rr = row; var ar = Jx2Attrs.Get(Js.Num(row.Id)); if (ar == null) continue;
+                double cost = BatQuai.PickCost(row, bqPickLv); string why = g.BqPickWhy(bqPickLv, row.Part, row.Id);
+                string label = $"{BatQuai.Text(ar, bqPickLv, null, !BatQuai.Alive(ar, bqPickLv))} · {Fmt.Num(cost)} lượt";
+                var b = GearUi.Disable(Btn(label, Act(() =>
+                {
+                    string no = g.BqPickWhy(bqPickLv, rr.Part, rr.Id);
+                    if (no != null || !g.BqPick(bqPickLv, rr.Part, rr.Id)) { Fail(no ?? "Chưa đổi được lúc này."); return; }
+                    Note = g.BqLastText;
+                }), "#2d3a22", 11), why == null);
+                b.style.marginTop = 2; b.style.whiteSpace = WhiteSpace.Normal; box.Add(b);
             }
             return box;
         }
