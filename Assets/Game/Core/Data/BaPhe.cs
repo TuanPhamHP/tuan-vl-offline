@@ -204,17 +204,17 @@ namespace LacKiem.Data
         /* ---------- NPC ---------- */
         /// <summary>
         /// Sáu NPC ở Đại Lý phủ [Đ], quanh Võ Lâm Minh trưởng lão Bách Hiểu Sinh. Model theo kiểu hiển thị của mẫu server (npcs.json): Cát Khâm Xích Ba
-        /// 陀罗尼僧 (enemy 168b), Lý Kế Tinh 李元旭 (enemy 327), Tán Phổ Kham Bố Quốc Vương 双鞭呼延灼 (enemy 072) đã nhập; Đoạn Hòa Huyền 张择端, Lý Đức
-        /// Dực Quốc Vương 大理二皇子, Lý Nguyên Trân Công Chúa 西洋贵妇 chưa nhập model nên tạm theo bảng NPC hiện có (Jx2Npcs) [Đ: chờ nhập model]
+        /// 陀罗尼僧 (enemy 168b), Lý Kế Tinh 李元旭 (enemy 327), Tán Phổ Kham Bố Quốc Vương 双鞭呼延灼 (enemy 072), Đoạn Hòa Huyền 张择端 (passby 010a),
+        /// Lý Đức Dực Quốc Vương 大理二皇子 (enemy 170a), Lý Nguyên Trân Công Chúa 西洋贵妇 (passby 107); ba model sau nằm trong PETS của gen_npcs.py
         /// </summary>
         public static readonly List<NpcDef> NPCS = new List<NpcDef>
         {
-            new NpcDef { Id = NPC_DHH, Name = "Đoạn Hòa Huyền", Role = ROLE, Map = VanSuc.NPC_MAP, X = 150.5, Y = 94.5, Look = new Look { Body = "human", Model = "jx2:passby_037_037_037a:55", Scale = 1 }, Hint = "Thế lực Đại Lý" }, // 段和玄
+            new NpcDef { Id = NPC_DHH, Name = "Đoạn Hòa Huyền", Role = ROLE, Map = VanSuc.NPC_MAP, X = 150.5, Y = 94.5, Look = new Look { Body = "human", Model = Jx2Npcs.BP_DHH, Scale = 1 }, Hint = "Thế lực Đại Lý" }, // 段和玄
             new NpcDef { Id = NPC_CKXB, Name = "Cát Khâm Xích Ba", Role = ROLE, Map = VanSuc.NPC_MAP, X = 156.5, Y = 94.5, Look = new Look { Body = "human", Model = "jx2:enemy_168_168_168b:60", Scale = 1 }, Hint = "Thế lực Thổ Phồn" }, // 噶钦赤巴
             new NpcDef { Id = NPC_LKT, Name = "Lý Kế Tinh", Role = ROLE, Map = VanSuc.NPC_MAP, X = 162.5, Y = 94.5, Look = new Look { Body = "human", Model = "jx2:enemy_327_327_327_327:60", Scale = 1 }, Hint = "Thế lực Tây Hạ" }, // 李继星
             new NpcDef { Id = NPC_TPKB, Name = "Tán Phổ Kham Bố Quốc Vương", Role = R_TPKB, Map = VanSuc.NPC_MAP, X = 146.5, Y = 114.5, Look = new Look { Body = "human", Model = "jx2:enemy_072_072_072_072:60", Scale = 1 }, Hint = "Quốc Vương Thổ Phồn" }, // 赞普堪布
-            new NpcDef { Id = NPC_LDD, Name = "Lý Đức Dực Quốc Vương", Role = R_LDD, Map = VanSuc.NPC_MAP, X = 152.5, Y = 114.5, Look = new Look { Body = "human", Model = "jx2:passby_037_037_037a:55", Scale = 1 }, Hint = "Quốc Vương Tây Hạ" }, // 李德翊
-            new NpcDef { Id = NPC_LNT, Name = "Lý Nguyên Trân Công Chúa", Role = R_LNT, Map = VanSuc.NPC_MAP, X = 158.5, Y = 114.5, Look = new Look { Body = "human", Model = "jx2:passby_074_074_074a:60", Scale = 1, Female = true }, Hint = "Công Chúa Tây Hạ" }, // 李元珍
+            new NpcDef { Id = NPC_LDD, Name = "Lý Đức Dực Quốc Vương", Role = R_LDD, Map = VanSuc.NPC_MAP, X = 152.5, Y = 114.5, Look = new Look { Body = "human", Model = Jx2Npcs.BP_LDD, Scale = 1 }, Hint = "Quốc Vương Tây Hạ" }, // 李德翊
+            new NpcDef { Id = NPC_LNT, Name = "Lý Nguyên Trân Công Chúa", Role = R_LNT, Map = VanSuc.NPC_MAP, X = 158.5, Y = 114.5, Look = new Look { Body = "human", Model = Jx2Npcs.BP_LNT, Scale = 1, Female = true }, Hint = "Công Chúa Tây Hạ" }, // 李元珍
         };
         /// <summary>NPC của tính năng này (việc sư môn không chọn làm người nhận thư, để chuỗi ngẫu nhiên của sim không đổi)</summary>
         public static bool IsNpc(string id) { foreach (var n in NPCS) if (n.Id == id) return true; return false; }

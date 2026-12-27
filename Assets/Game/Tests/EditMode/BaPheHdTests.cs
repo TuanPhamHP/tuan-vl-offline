@@ -73,6 +73,16 @@ namespace LacKiem.Tests
             var l = ItemLooks.Goods(BaPheHd.KIM_CANG); Assert.IsNotNull(l); Assert.AreEqual("jx2goods:379", l.Art); Assert.AreEqual("Kim Cang Kinh", l.Name);
             Assert.IsNotNull(Shops.UseLine(BaPheHd.KIM_CANG, false));
             Assert.AreEqual(BaPheHd.QdCampOf(20000), BaPheHd.QdCampOf(20000), "cùng ngày cùng bản đồ");
+            // Model theo kiểu hiển thị của mẫu server: phó tướng 蚩火大长老, 恶僧, 野利霸岩 (Look.Scale giữ như cũ), Đại Lý Truyền Đạo 中年男,
+            // Đoạn Khinh Hầu 大理三皇子, Đạt Tây Ông Tắc 藏剑阁总管30, Lý Kế Minh 金骑兵
+            CollectionAssert.AreEqual(new[] { Jx2Npcs.BP_QDPHO_DL, Jx2Npcs.BP_QDPHO_TP, Jx2Npcs.BP_QDPHO_TH }, BaPheHd.QD_AIDE.Select(x => x.Look.Model));
+            CollectionAssert.AreEqual(new[] { 1.3, 1.23, 1.55 }, BaPheHd.QD_AIDE.Select(x => x.Look.Scale));
+            StringAssert.Contains("enemy_173_173b_173b", Jx2Npcs.BP_QDPHO_DL); StringAssert.Contains("enemy_028_028_028b", Jx2Npcs.BP_QDPHO_TP);
+            StringAssert.Contains("enemy_041_041_041b", Jx2Npcs.BP_QDPHO_TH);
+            Assert.AreEqual(Jx2Npcs.BP_TD_DL, World.Npc(BaPheHd.TdId(0, 1)).Look.Model); StringAssert.Contains("passby_010_010_010g", Jx2Npcs.BP_TD_DL);
+            Assert.AreEqual(Jx2Npcs.BP_KT_DL, World.Npc(BaPheHd.KtGiverId(0)).Look.Model); StringAssert.Contains("enemy_170_170_170b", Jx2Npcs.BP_KT_DL);
+            Assert.AreEqual(Jx2Npcs.BP_KT_TP, World.Npc(BaPheHd.KtGiverId(1)).Look.Model); StringAssert.Contains("enemy_140_140_140b", Jx2Npcs.BP_KT_TP);
+            Assert.AreEqual(Jx2Npcs.BP_GX_TH, World.Npc(BaPheHd.GxId(2)).Look.Model); StringAssert.Contains("enemy_064_064b_064b", Jx2Npcs.BP_GX_TH);
         }
 
         [Test]

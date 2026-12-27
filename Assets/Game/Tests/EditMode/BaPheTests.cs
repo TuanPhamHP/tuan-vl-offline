@@ -83,6 +83,10 @@ namespace LacKiem.Tests
                 g.GoNpc(n.Id); for (int i = 0; i < 20 * 120 && !g.NearNpc(n.Id); i++) { g.Tick(DT); g.Events.Clear(); }
                 Assert.IsTrue(g.NearNpc(n.Id), "đi bộ tới " + n.Id);
             }
+            // Model theo kiểu hiển thị của mẫu server: Đoạn Hòa Huyền 张择端, Lý Đức Dực 大理二皇子, Lý Nguyên Trân 西洋贵妇
+            Assert.AreEqual(Jx2Npcs.BP_DHH, World.Npc(BaPhe.NPC_DHH).Look.Model); StringAssert.Contains("passby_010_010_010a", Jx2Npcs.BP_DHH);
+            Assert.AreEqual(Jx2Npcs.BP_LDD, World.Npc(BaPhe.NPC_LDD).Look.Model); StringAssert.Contains("enemy_170_170_170a", Jx2Npcs.BP_LDD);
+            Assert.AreEqual(Jx2Npcs.BP_LNT, World.Npc(BaPhe.NPC_LNT).Look.Model); StringAssert.Contains("passby_107_107_107a", Jx2Npcs.BP_LNT);
             // Chuỗi 313–317: bước liền nhau, kinh nghiệm theo gtask_prize 30486–30490, quái và bãi có thật
             Assert.AreEqual(new[] { 313, 314, 315, 316, 317 }, BaPhe.STEPS.Select(s => s.Id).ToArray());
             Assert.AreEqual(new[] { 2e6, 4.5e6, 7e6, 9.5e6, 12e6 }, BaPhe.STEPS.Select(s => s.Xp).ToArray());

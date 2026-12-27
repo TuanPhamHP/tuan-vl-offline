@@ -514,9 +514,18 @@ PETS = {'PET_LINHDIEU': '七彩貂', 'TK_SUGIA': '王安石', 'TK_CHO': '看门�
         # Trư Tiểu Bạch là 小白公猪 (enemy 222); đưa vào gói của map 400 như các NPC khác của Đại Lý phủ
         'DV_THIENKHAI': '天王副帮主', 'DV_TRUTIEUBACH': '小白公猪',
         # Boss Lan Hoa (Data/LanHoa.cs, docs/thiet-ke/boss-lan-hoa.md): mẫu lanhua_viet mang NpcResType 师门秘室杨门弓骑守卫9 (enemy 206), ra ở map 606
-        'LH_LANHOA': '师门秘室杨门弓骑守卫9'}
+        'LH_LANHOA': '师门秘室杨门弓骑守卫9',
+        # Thế lực ba phe (docs/thiet-ke/the-luc-ba-phe.md mục 7 và 10): kiểu hiển thị (res_type npcs.json) của mẫu server. Ở Đại Lý phủ: Đoạn Hòa
+        # Huyền 张择端 (passby 010a), Lý Đức Dực 大理二皇子 (enemy 170a), Lý Nguyên Trân 西洋贵妇 (passby 107). Phó tướng Quân Đoàn: Chấp Sự Thiên
+        # Long Tự 蚩火大长老 (enemy 173b), Chấp Sự Hóa Sinh Tự 恶僧 (enemy 028b), Tây Hạ Chinh Nam Quân Sĩ 野利霸岩 (enemy 041b). Ở bản đồ thế lực:
+        # Đại Lý Truyền Đạo 中年男 (passby 010g), Đoạn Khinh Hầu 大理三皇子 (enemy 170b), Đạt Tây Ông Tắc 藏剑阁总管30 (enemy 140b), Lý Kế Minh 金骑兵
+        # (enemy 064b). Bốn model 028b, 041b, 140b, 064b đã có trong danh sách nhờ map khác, giữ nguyên map đầu của chúng
+        'BP_DHH': '张择端', 'BP_LDD': '大理二皇子', 'BP_LNT': '西洋贵妇',
+        'BP_QDPHO_DL': '蚩火大长老', 'BP_QDPHO_TP': '恶僧', 'BP_QDPHO_TH': '野利霸岩',
+        'BP_TD_DL': '中年男', 'BP_KT_DL': '大理三皇子', 'BP_KT_TP': '藏剑阁总管30', 'BP_GX_TH': '金骑兵'}
 # Map gốc đặt model vào gói (mặc định 100, Tuyền Châu)
-PET_MAP = {'DV_THIENKHAI': 400, 'DV_TRUTIEUBACH': 400, 'LH_LANHOA': 606}
+PET_MAP = {'DV_THIENKHAI': 400, 'DV_TRUTIEUBACH': 400, 'LH_LANHOA': 606, 'BP_DHH': 400, 'BP_LDD': 400, 'BP_LNT': 400,
+           'BP_QDPHO_DL': 6000, 'BP_QDPHO_TP': 6100, 'BP_QDPHO_TH': 6200, 'BP_TD_DL': 6000, 'BP_KT_DL': 6000, 'BP_KT_TP': 6100, 'BP_GX_TH': 6200}
 PET_LOOK = {}
 for const, dn in PETS.items():
     m, _ = look_model(dn)

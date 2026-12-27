@@ -123,14 +123,28 @@ Sáu NPC đứng ở Đại Lý phủ (`jx400`), quanh Võ Lâm Minh trưởng l
 
 | NPC | Ô | Model (kiểu hiển thị server) |
 |---|---|---|
-| Đoạn Hòa Huyền | 150,5; 94,5 | 张择端 chưa nhập, tạm `passby_037` |
+| Đoạn Hòa Huyền | 150,5; 94,5 | 张择端 `passby_010_010_010a` (`Jx2Npcs.BP_DHH`) |
 | Cát Khâm Xích Ba | 156,5; 94,5 | 陀罗尼僧 `enemy_168_168_168b` |
 | Lý Kế Tinh | 162,5; 94,5 | 李元旭 `enemy_327_327_327_327` |
 | Tán Phổ Kham Bố Quốc Vương | 146,5; 114,5 | 双鞭呼延灼 `enemy_072_072_072_072` |
-| Lý Đức Dực Quốc Vương | 152,5; 114,5 | 大理二皇子 chưa nhập, tạm `passby_037` |
-| Lý Nguyên Trân Công Chúa | 158,5; 114,5 | 西洋贵妇 chưa nhập, tạm `passby_074` (nữ) |
+| Lý Đức Dực Quốc Vương | 152,5; 114,5 | 大理二皇子 `enemy_170_170_170a` (`Jx2Npcs.BP_LDD`) |
+| Lý Nguyên Trân Công Chúa | 158,5; 114,5 | 西洋贵妇 `passby_107_107_107a` (`Jx2Npcs.BP_LNT`) |
 
-Ba model chưa nhập cần thêm vào `PETS` của `gen_npcs.py` rồi nhập bằng `unity-bw.sh … Jx2NpcImport` như vòng D4 của `danh-vong.md` (agent code lượt này không được chạy Unity). Sáu NPC không vào danh sách người nhận thư của việc sư môn để chuỗi ngẫu nhiên của sim giữ nguyên.
+Sáu NPC không vào danh sách người nhận thư của việc sư môn để chuỗi ngẫu nhiên của sim giữ nguyên.
+
+NPC và quái của hoạt động ngoài thành (mục 10) cũng mang model theo kiểu hiển thị của mẫu server:
+
+| NPC | Mẫu server (`yp_head.lua`) | Model (kiểu hiển thị server) |
+|---|---|---|
+| Chấp Sự Thiên Long Tự (phó tướng) | Chấp Sự Thiên Long Tự 1, 2 | 蚩火大长老 `enemy_173_173b_173b` (`BP_QDPHO_DL`) |
+| Chấp Sự Hóa Sinh Tự (phó tướng) | Chấp Sự Hóa Sinh Tự 1, 2 | 恶僧 `enemy_028_028_028b` (`BP_QDPHO_TP`) |
+| Tây Hạ Chinh Nam Quân Sĩ (phó tướng) | Tây Hạ Chinh Nam Quân Sĩ 1, 2 | 野利霸岩 `enemy_041_041_041b` (`BP_QDPHO_TH`) |
+| Đại Lý Truyền Đạo | DaLi_CDZ | 中年男 `passby_010_010_010g` (`BP_TD_DL`) |
+| Đoạn Khinh Hầu | Đoạn Khinh Hầu | 大理三皇子 `enemy_170_170_170b` (`BP_KT_DL`) |
+| Đạt Tây Ông Tắc | Đạt Tây Ông Tắc | 藏剑阁总管30 `enemy_140_140_140b` (`BP_KT_TP`) |
+| Lý Kế Minh | Lý Kế Minh | 金骑兵 `enemy_064_064b_064b` (`BP_GX_TH`) |
+
+Mười kiểu hiển thị mới (ba ở bảng đầu, bảy ở bảng này) nằm trong `PETS` của `Tools/Jx2Gen/gen_npcs.py` (hằng `Jx2Npcs.BP_*`, gói của map 400 cho ba NPC Đại Lý phủ, 6000, 6100, 6200 cho NPC bản đồ thế lực) như vòng D4 của `danh-vong.md`. `Look.Scale` giữ như cũ (phó tướng 1,3, 1,23, 1,55; NPC 1) để sim không đổi. Bốn model 028b, 041b, 140b, 064b đã nhập từ trước nhờ map khác; sáu model mới nhập bằng `Tools/WebBuild/unity-bw.sh 1800 -quit -executeMethod LacKiem.EditorTools.Jx2NpcImport.Import -jx2npc-keys passby_010_010_010a,enemy_170_170_170a,passby_107_107_107a,enemy_173_173b_173b,passby_010_010_010g,enemy_170_170_170b -logFile <log>` rồi chép `LacKiem-b/Assets/Game/Art/Jx2/npc/` về bản chính (thư mục này ngoài git).
 
 ## 8. Các điểm [Đ] chờ hỏi lại
 
@@ -143,7 +157,7 @@ Ba model chưa nhập cần thêm vào `PETS` của `gen_npcs.py` rồi nhập b
 7. Không đòi gtask 294 khi gia nhập; NPC đứng ở Đại Lý phủ; rời thế lực giữ danh vọng cũ; dùng vật phẩm khi chưa vào thế lực bị chặn.
 8. Danh vọng cộng dồn, trần 80.000, thay cho điểm về 0 mỗi mức của VNG.
 9. Mật tịch cao cấp, siêu cấp của tiệm 3064–3066 đang nằm ở tiệm danh vọng Thiên Hành Tiêu Cục, Lục Phiến Môn, Tụ Bảo Trai (mục 3.3).
-10. Ba model NPC chưa nhập (mục 7); auto không làm chuỗi 313–317.
+10. ~~Ba model NPC chưa nhập~~ Đã giải quyết 27/12/2026: mười NPC mang đúng model của mẫu server (mục 7). Auto không làm chuỗi 313–317.
 11. Danh vọng ba phe Thiên Hành Tiêu Cục, Lục Phiến Môn, Tụ Bảo Trai: VNG đòi đã vào một trong ba thế lực, game vẫn chưa đòi (`danh-vong.md` mục 2.1).
 
 ## 9. Code, test

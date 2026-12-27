@@ -124,6 +124,36 @@ namespace LacKiem.Data
         /// <summary>Look.Model của LH_LANHOA (师门秘室杨门弓骑守卫9): thú nuôi, NPC, quái riêng của phó bản</summary>
         public const string LH_LANHOA = "jx2:enemy_206_206_206_206:60";
 
+        /// <summary>Look.Model của BP_DHH (张择端): thú nuôi, NPC, quái riêng của phó bản</summary>
+        public const string BP_DHH = "jx2:passby_010_010_010a:60";
+
+        /// <summary>Look.Model của BP_LDD (大理二皇子): thú nuôi, NPC, quái riêng của phó bản</summary>
+        public const string BP_LDD = "jx2:enemy_170_170_170a:60";
+
+        /// <summary>Look.Model của BP_LNT (西洋贵妇): thú nuôi, NPC, quái riêng của phó bản</summary>
+        public const string BP_LNT = "jx2:passby_107_107_107a:60";
+
+        /// <summary>Look.Model của BP_QDPHO_DL (蚩火大长老): thú nuôi, NPC, quái riêng của phó bản</summary>
+        public const string BP_QDPHO_DL = "jx2:enemy_173_173b_173b:60";
+
+        /// <summary>Look.Model của BP_QDPHO_TP (恶僧): thú nuôi, NPC, quái riêng của phó bản</summary>
+        public const string BP_QDPHO_TP = "jx2:enemy_028_028_028b:60";
+
+        /// <summary>Look.Model của BP_QDPHO_TH (野利霸岩): thú nuôi, NPC, quái riêng của phó bản</summary>
+        public const string BP_QDPHO_TH = "jx2:enemy_041_041_041b:75";
+
+        /// <summary>Look.Model của BP_TD_DL (中年男): thú nuôi, NPC, quái riêng của phó bản</summary>
+        public const string BP_TD_DL = "jx2:passby_010_010_010g:60";
+
+        /// <summary>Look.Model của BP_KT_DL (大理三皇子): thú nuôi, NPC, quái riêng của phó bản</summary>
+        public const string BP_KT_DL = "jx2:enemy_170_170_170b:60";
+
+        /// <summary>Look.Model của BP_KT_TP (藏剑阁总管30): thú nuôi, NPC, quái riêng của phó bản</summary>
+        public const string BP_KT_TP = "jx2:enemy_140_140_140b:75";
+
+        /// <summary>Look.Model của BP_GX_TH (金骑兵): thú nuôi, NPC, quái riêng của phó bản</summary>
+        public const string BP_GX_TH = "jx2:enemy_064_064b_064b:60";
+
         /// <summary>MobDef của mọi quái có trong NpcSort của các map gốc (World.MOBS nối thêm). Id "jxm_&lt;dòng mẫu server&gt;"</summary>
         public static readonly List<MobDef> MOBS = new List<MobDef>
         {

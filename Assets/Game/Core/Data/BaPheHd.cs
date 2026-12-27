@@ -205,8 +205,9 @@ namespace LacKiem.Data
         /// <summary>Chỗ Quân Đoàn ra (tPos.army: 6000 (1380,2516), 6100 (1644,3191), 6200 (1274,3020)) đổi ra ô sim</summary>
         public static readonly double[] QD_POS = { 89.5, 150.5, 93.5, 148.5, 270.5, 300.5 };
         /// <summary>
-        /// Chủ tướng: model 陀罗尼僧 (enemy 168), 千寻衲师 (enemy 169), 西夏将领1 (enemy 038) đã nhập. Phó tướng 蚩火大长老, 恶僧, 野利霸岩 chưa nhập nên tạm
-        /// mang model quân sĩ cùng thế lực [Đ: chờ nhập model]. Server cho Quân Đoàn đi tuần theo tArmyMove; game cho đứng ở chỗ ra như boss dã ngoại [Đ]
+        /// Model theo kiểu hiển thị của mẫu server: chủ tướng 陀罗尼僧 (enemy 168), 千寻衲师 (enemy 169), 西夏将领1 (enemy 038); phó tướng 蚩火大长老 (enemy
+        /// 173b), 恶僧 (enemy 028b), 野利霸岩 (enemy 041b) trong PETS của gen_npcs.py. Look.Scale của phó tướng giữ như cũ (bán kính va chạm của sim).
+        /// Server cho Quân Đoàn đi tuần theo tArmyMove; game cho đứng ở chỗ ra như boss dã ngoại [Đ]
         /// </summary>
         public static readonly MobDef[] QD_LEAD =
         {
@@ -216,9 +217,9 @@ namespace LacKiem.Data
         };
         public static readonly MobDef[] QD_AIDE =
         {
-            new MobDef { Id = "bp_qd_pho0", Name = QD_AIDE_NAME[0], Look = new Look { Body = "human", Model = "jx2:enemy_175_175_175a:60", Scale = 1.3 }, Hp = 1, Atk = 1, Spd = 3.16, Range = 1.3, AtkCd = 1.1, Aggro = 600.0 / 96, Elem = "vo" },
-            new MobDef { Id = "bp_qd_pho1", Name = QD_AIDE_NAME[1], Look = new Look { Body = "human", Model = "jx2:enemy_028_028_028c:60", Scale = 1.23 }, Hp = 1, Atk = 1, Spd = 3.16, Range = 1.3, AtkCd = 1.1, Aggro = 600.0 / 96, Elem = "vo" },
-            new MobDef { Id = "bp_qd_pho2", Name = QD_AIDE_NAME[2], Look = new Look { Body = "human", Model = "jx2:enemy_092_092_092a:60", Scale = 1.55 }, Hp = 1, Atk = 1, Spd = 3.16, Range = 1.3, AtkCd = 1.1, Aggro = 600.0 / 96, Elem = "vo" },
+            new MobDef { Id = "bp_qd_pho0", Name = QD_AIDE_NAME[0], Look = new Look { Body = "human", Model = Jx2Npcs.BP_QDPHO_DL, Scale = 1.3 }, Hp = 1, Atk = 1, Spd = 3.16, Range = 1.3, AtkCd = 1.1, Aggro = 600.0 / 96, Elem = "vo" },
+            new MobDef { Id = "bp_qd_pho1", Name = QD_AIDE_NAME[1], Look = new Look { Body = "human", Model = Jx2Npcs.BP_QDPHO_TP, Scale = 1.23 }, Hp = 1, Atk = 1, Spd = 3.16, Range = 1.3, AtkCd = 1.1, Aggro = 600.0 / 96, Elem = "vo" },
+            new MobDef { Id = "bp_qd_pho2", Name = QD_AIDE_NAME[2], Look = new Look { Body = "human", Model = Jx2Npcs.BP_QDPHO_TH, Scale = 1.55 }, Hp = 1, Atk = 1, Spd = 3.16, Range = 1.3, AtkCd = 1.1, Aggro = 600.0 / 96, Elem = "vo" },
         };
         /// <summary>Phó tướng đứng lệch chủ tướng chừng này ô (server sinh cả ba ở cùng chỗ) để ba thân không chồng nhau [Đ]</summary>
         public const double QD_AIDE_OFF = 1.5;
@@ -264,13 +265,14 @@ namespace LacKiem.Data
         static readonly double[] KT_POS = { 227.5, 158.5, 234.5, 318.5, 188.5, 91.5 }, GX_POS = { 266.5, 165.5, 274.5, 305.5, 195.5, 86.5 };
         /// <summary>
         /// Model theo kiểu hiển thị của mẫu server (npcs.json res_type): Thổ Phồn Truyền Đạo 谪臣 (passby 011), Tây Hạ Truyền Đạo 西夏法王 (enemy 318),
-        /// Lý Đức Khánh 暗器房主管 (passby 084), Đoàn Hòa Phong 邵雍 (passby 010), Đô Tùng Cát Ngõa 玄真 (enemy 193) đã nhập; Đại Lý Truyền Đạo 中年男,
-        /// Đoạn Khinh Hầu 大理三皇子, Đạt Tây Ông Tắc 藏剑阁总管30, Lý Kế Minh 金骑兵 chưa nhập nên tạm theo passby 037 [Đ: chờ nhập model]
+        /// Lý Đức Khánh 暗器房主管 (passby 084), Đoàn Hòa Phong 邵雍 (passby 010b), Đô Tùng Cát Ngõa 玄真 (enemy 193), Đại Lý Truyền Đạo 中年男 (passby
+        /// 010g), Đoạn Khinh Hầu 大理三皇子 (enemy 170b), Đạt Tây Ông Tắc 藏剑阁总管30 (enemy 140b), Lý Kế Minh 金骑兵 (enemy 064b); bốn model sau nằm
+        /// trong PETS của gen_npcs.py
         /// </summary>
-        static readonly string[] TD_MODEL = { "jx2:passby_037_037_037a:55", "jx2:passby_011_011_011a:60", "jx2:enemy_318_318_318_318:70" };
+        static readonly string[] TD_MODEL = { Jx2Npcs.BP_TD_DL, "jx2:passby_011_011_011a:60", "jx2:enemy_318_318_318_318:70" };
         static readonly double[] TD_SCALE = { 1, 0.92, 1.23 };
-        static readonly string[] KT_MODEL = { "jx2:passby_037_037_037a:55", "jx2:passby_037_037_037a:55", "jx2:passby_084_084_084a:60" };
-        static readonly string[] GX_MODEL = { "jx2:passby_010_010_010b:60", Jx2Npcs.BSM_HUYENCHAN, "jx2:passby_037_037_037a:55" };
+        static readonly string[] KT_MODEL = { Jx2Npcs.BP_KT_DL, Jx2Npcs.BP_KT_TP, "jx2:passby_084_084_084a:60" };
+        static readonly string[] GX_MODEL = { "jx2:passby_010_010_010b:60", Jx2Npcs.BSM_HUYENCHAN, Jx2Npcs.BP_GX_TH };
         public static string KtGiverId(int f) => MAPS[f] + "_bp_kt";
         public static string GxId(int f) => MAPS[f] + "_bp_gx";
         public static string TdId(int f, int i) => MAPS[f] + "_bp_td" + i;
