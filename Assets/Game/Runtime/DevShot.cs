@@ -20,6 +20,10 @@ namespace LacKiem.Runtime
     /// Soi tranh trang bị: `-lk-drops` rải một loạt đồ rơi quanh người chơi (Game.TestDrops) và hiện tên mọi món trước khi chụp HUD;
     /// `-lk-walk` chụp lúc nhân vật đang chạy (soi phi ngựa); `-lk-kit 3,7` đổi đồ thử của bảng "bag+" thành một bộ bảy món cho từng bậc tranh nêu ra (Game.TestKitTiers);
     /// tới bảng "char" đứng sau "bag+" thì mặc luôn mỗi ô một món của bậc nêu sau cùng (đủ bảy ô, có quần) để soi bảng Nhân vật.
+    /// Chụp màn chọn nhân vật: `-lk-charsel &lt;tệp.png&gt; [-lk-res 2682x1320] [-lk-charsel-sync chua|co|tat] [-lk-desk]` thì không nạp ô lưu
+    /// nào, không dựng Game: mở màn chọn (CharSelect) với ba nhân vật giả chỉ trong bộ nhớ và hai ô trống, chụp màn ngang
+    /// &lt;tệp bỏ đuôi&gt;_ngang.png và màn dọc _doc.png (đảo hai cạnh của -lk-res) rồi thoát (chạy được bằng FxShotRun). Đồng bộ giả không gọi
+    /// mạng: "chua" (mặc định) là chưa đăng nhập, có ô đăng nhập; "co" là đã đăng nhập, có ô chỉ trên server; "tat" là đồng bộ tắt.
     /// </summary>
     public sealed class DevShot : MonoBehaviour
     {
@@ -92,6 +96,11 @@ namespace LacKiem.Runtime
         /// và in dòng "[LK layout]" kiểm các phần HUD giao nhau (Hud.LayoutCheck)
         /// </summary>
         bool hudLayout;
+        /// <summary>-lk-charsel tệp.png: chụp màn chọn nhân vật (CharSelRun); -lk-charsel-sync chua|co|tat chọn trạng thái đồng bộ giả</summary>
+        string charSelOut, charSelSync = "chua";
+        bool charSelBegun, charSelDone;
+        /// <summary>Đang chụp màn chọn nhân vật: App.Begin không nạp ô lưu nào mà gọi BeginCharSel</summary>
+        public bool CharSel => charSelOut != null;
 
         /// <summary>Đọc tham số dòng lệnh; trả về ô lưu muốn dùng (mặc định giữ nguyên)</summary>
         public static int Setup(App app, int slot)
@@ -123,6 +132,15 @@ namespace LacKiem.Runtime
                 if (a[i] == "-lk-map" && i + 1 < a.Length) map = a[i + 1];
                 if (a[i] == "-lk-secs" && i + 1 < a.Length && float.TryParse(a[i + 1], out var n)) secs = n;
                 if (a[i] == "-lk-auto") auto = true;
+            }
+            // -lk-charsel: chụp màn chọn nhân vật, đi trước mọi chế độ khác (không nạp ô lưu, không dựng Game)
+            string cs = Arg(a, "-lk-charsel");
+            if (cs != null)
+            {
+                var d = app.gameObject.AddComponent<DevShot>(); d.charSelOut = cs; d.charSelSync = Arg(a, "-lk-charsel-sync") ?? "chua"; d.hudDesk = Array.IndexOf(a, "-lk-desk") >= 0;
+                var rs = Arg(a, "-lk-res")?.Split('x');
+                if (rs != null && rs.Length == 2 && int.TryParse(rs[0], out var cw) && int.TryParse(rs[1], out var ch) && cw > 0 && ch > 0) { d.hudW = cw; d.hudH = ch; }
+                return slot;
             }
             string fx = Arg(a, "-lk-fx"), hudShot = Arg(a, "-lk-hud");
             if (shot != null || fx != null || hudShot != null)
@@ -547,6 +565,14 @@ namespace LacKiem.Runtime
 
         IEnumerator Start()
         {
+            if (charSelOut != null)
+            {
+                // App.Begin gọi BeginCharSel (bản build thì sau khi nạp xong gói tranh); quá 180 giây chưa chụp xong thì thoát, không để treo
+                float t0 = Time.realtimeSinceStartup;
+                while (!charSelDone && Time.realtimeSinceStartup - t0 < 180) yield return null;
+                if (!charSelDone) { Debug.Log(charSelBegun ? "[LK charsel] chụp chưa xong sau 180 giây, thoát" : "[LK charsel] App chưa tới bước chọn ô sau 180 giây, thoát"); ExitShot(); }
+                yield break;
+            }
             if (webSect != null) { yield return WebThu(); yield break; }
             if (fxDir != null) { yield return FxRun(); yield break; }
             if (hudOut != null) { yield return HudRun(); yield break; }
@@ -594,6 +620,85 @@ namespace LacKiem.Runtime
                 yield return null;
             }
             Debug.Log($"[LK hud] dauthu {spec}: {(g.Duel == null ? "trận đã xong" : $"chụp ở giây {Arena.TIME - g.Duel.T:0.0}")}");
+        }
+
+        /* ---------- Chụp màn chọn nhân vật ---------- */
+        /// <summary>App.Begin gọi thay cho BeginSlot khi chụp màn chọn nhân vật</summary>
+        public void BeginCharSel() { if (charSelBegun) return; charSelBegun = true; StartCoroutine(CharSelRun()); }
+
+        /// <summary>
+        /// Ô nhân vật giả cho -lk-charsel, chỉ trong bộ nhớ (không đọc, không ghi file lưu thật): ba nhân vật khác tên, cấp, phái, ô 2 và ô 5
+        /// trống. Đã đăng nhập (synced) thì ô 1 có cả trong máy lẫn trên server, ô 3 chỉ trong máy, ô 4 chỉ trên server; không thì cả ba chỉ
+        /// trong máy. Giờ lưu cố định để ảnh chụp lại được giống nhau
+        /// </summary>
+        static SaveStore.Brief?[] CharSelFakes(bool synced, out Newtonsoft.Json.Linq.JArray remote)
+        {
+            double T(int h, int m) => new DateTimeOffset(2026, 12, 27, h, m, 0, TimeSpan.FromHours(7)).ToUnixTimeMilliseconds();
+            var loc = new SaveStore.Brief?[SaveStore.SLOTS];
+            loc[0] = new SaveStore.Brief { Name = "Lạc Phong", Sect = "vodang", Lvl = 87, Seen = T(21, 40) };
+            loc[2] = new SaveStore.Brief { Name = "Mộ Dung Tiểu Mai", Sect = "ngami", Lvl = 54, Seen = T(9, 15) };
+            remote = null;
+            if (!synced) { loc[3] = new SaveStore.Brief { Name = "Thiết Ngưu", Sect = "tanthu", Lvl = 9, Seen = T(7, 5) }; return loc; }
+            remote = new Newtonsoft.Json.Linq.JArray
+            {
+                new Newtonsoft.Json.Linq.JObject { ["slot"] = 0, ["name"] = "Lạc Phong", ["sect"] = "vodang", ["lvl"] = 87, ["savedAt"] = T(21, 38), ["device"] = "Máy tính", ["rev"] = 42 },
+                new Newtonsoft.Json.Linq.JObject { ["slot"] = 3, ["name"] = "Thiết Ngưu", ["sect"] = "caibang", ["lvl"] = 31, ["savedAt"] = T(18, 2), ["device"] = "Máy tính bảng", ["rev"] = 7 },
+            };
+            return loc;
+        }
+
+        /// <summary>
+        /// Chụp màn chọn nhân vật như người chơi vừa mở game (-lk-charsel): mỗi hướng màn (ngang rồi dọc) dựng một màn chọn mới vẽ thẳng vào
+        /// texture cỡ đó, chờ dựng cây giao diện (tối đa 10 giây) và bố cục 2 giây, ghi PNG rồi đóng; xong thì trả các cờ soi về như cũ và thoát
+        /// </summary>
+        IEnumerator CharSelRun()
+        {
+            var app = GetComponent<App>();
+            int mode = charSelSync == "co" ? 2 : charSelSync == "tat" ? 0 : 1;
+            if (charSelSync != "co" && charSelSync != "tat" && charSelSync != "chua") Debug.Log($"[LK charsel] -lk-charsel-sync {charSelSync} không rõ, dùng \"chua\"");
+            var loc = CharSelFakes(mode == 2, out var remote);
+            UI.CharSelect.DevPeek = i => i >= 0 && i < loc.Length ? loc[i] : null;
+            UI.CharSelect.DevSync = mode; UI.CharSelect.DevAccount = "thieuhiep"; UI.CharSelect.DevDevice = hudDesk ? "Máy tính" : "Điện thoại";
+            // Cỡ giao diện theo chế độ cảm ứng như máy thật (Quality.UiScale): đặt trước khi màn chọn dựng PanelSettings
+            Quality.Touch = !hudDesk;
+            string stem = charSelOut.EndsWith(".png") ? charSelOut.Substring(0, charSelOut.Length - 4) : charSelOut;
+            var dir = System.IO.Path.GetDirectoryName(System.IO.Path.GetFullPath(stem));
+            if (!string.IsNullOrEmpty(dir)) System.IO.Directory.CreateDirectory(dir);
+            int lw = Math.Max(hudW, hudH), lh = Math.Min(hudW, hudH);
+            for (int k = 0; k < 2; k++)
+            {
+                int w = k == 0 ? lw : lh, h = k == 0 ? lh : lw; string file = stem + (k == 0 ? "_ngang.png" : "_doc.png");
+                var rt = new RenderTexture(w, h, 24);
+                var sel = UI.CharSelect.Show(app, remote, s => Debug.Log($"[LK charsel] bấm ô {s + 1}: bỏ qua khi chụp"));
+                sel.RenderTo(rt);
+                float t0 = Time.realtimeSinceStartup;
+                while (sel != null && !sel.Ready && Time.realtimeSinceStartup - t0 < 10) yield return null;
+                yield return new WaitForSecondsRealtime(2);
+                if (sel == null || !sel.Ready) Debug.Log($"[LK charsel] màn chọn chưa dựng xong, vẫn chụp {file}");
+                var tx = Read(rt); var px = tx.GetPixels32();
+                // Nền màn chọn đặc phủ kín: chỉ cần ép alpha đặc (texture xóa bằng màu trong suốt)
+                for (int i = 0; i < px.Length; i++) px[i].a = 255;
+                tx.SetPixels32(px); tx.Apply();
+                System.IO.File.WriteAllBytes(file, tx.EncodeToPNG());
+                Debug.Log($"[LK charsel] đã chụp {file} {w}x{h}");
+                Destroy(tx);
+                if (sel != null) { sel.RenderTo(null); Destroy(sel.gameObject); }
+                yield return null;
+                rt.Release(); Destroy(rt);
+            }
+            UI.CharSelect.DevPeek = null; UI.CharSelect.DevSync = 0; UI.CharSelect.DevAccount = UI.CharSelect.DevDevice = null;
+            charSelDone = true;
+            ExitShot();
+        }
+
+        /// <summary>Thoát sau khi chụp: Editor nền thì đóng Editor, bản build thì thoát player</summary>
+        static void ExitShot()
+        {
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.Exit(0);
+#else
+            Application.Quit();
+#endif
         }
 
         /* ---------- Chụp HUD cỡ điện thoại ---------- */

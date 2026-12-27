@@ -89,7 +89,10 @@ namespace LacKiem.Runtime
         /// </summary>
         void Begin()
         {
-            if (GetComponent<DevShot>() != null) { BeginSlot(); return; }
+            var ds = GetComponent<DevShot>();
+            // Chụp màn chọn nhân vật (DevShot -lk-charsel): không nạp ô lưu nào, không dựng Game; DevShot tự mở màn chọn với nhân vật giả
+            if (ds != null && ds.CharSel) { ds.BeginCharSel(); return; }
+            if (ds != null) { BeginSlot(); return; }
             StartCoroutine(ChooseSlot());
         }
 

@@ -22,12 +22,31 @@ namespace LacKiem.Runtime.UI
         int armDel = -1; string msg; bool wait;
         string lName = "", lPw = "", lDev;
 
-        public static void Show(App app, JArray remote, Action<int> pick)
+        /// <summary>
+        /// Soi bằng DevShot (-lk-charsel): DevPeek thay SaveStore.Peek bằng ô nhân vật giả chỉ trong bộ nhớ (null là đọc file lưu thật, có
+        /// DevPeek thì Xóa không đụng file lưu); DevSync giả trạng thái đồng bộ mà không gọi mạng: 0 theo SaveSync thật, 1 chưa đăng nhập
+        /// (có ô đăng nhập), 2 đã đăng nhập tài khoản DevAccount trên máy DevDevice
+        /// </summary>
+        public static Func<int, SaveStore.Brief?> DevPeek;
+        public static int DevSync;
+        public static string DevAccount, DevDevice;
+
+        bool SyncOn => DevSync > 0 || app.Sync.On;
+        bool SyncActive => DevSync > 0 ? DevSync == 2 : app.Sync.Active;
+
+        public static CharSelect Show(App app, JArray remote, Action<int> pick)
         {
             var go = new GameObject("CharSelect"); go.SetActive(false); go.transform.SetParent(app.transform, false);
             var s = go.AddComponent<CharSelect>(); s.app = app; s.remote = remote; s.pick = pick;
             go.SetActive(true);
+            return s;
         }
+
+        /// <summary>Đã dựng cây giao diện (DevShot chờ cái này trước khi chụp)</summary>
+        public bool Ready => root != null;
+
+        /// <summary>Soi bằng DevShot: vẽ màn chọn vào texture rt thay vì màn hình (cỡ panel theo cỡ texture); null là trả về màn hình</summary>
+        public void RenderTo(RenderTexture rt) { ps.targetTexture = rt; ps.clearColor = rt != null; ps.colorClearValue = new Color(0, 0, 0, 0); }
 
         void Awake()
         {
@@ -86,20 +105,21 @@ namespace LacKiem.Runtime.UI
             var title = Lbl("Lạc Hà Kiếm Ký", 36, "#e8c46a", true); title.style.unityTextAlign = TextAnchor.MiddleCenter; card.Add(title);
             var sub = Lbl("Chọn nhân vật", 20, Theme.TX2); sub.style.unityTextAlign = TextAnchor.MiddleCenter; sub.style.marginBottom = 10; card.Add(sub);
 
-            var sy = app.Sync;
-            string acc = !sy.On ? null : sy.Active ? $"Đồng bộ: tài khoản {sy.Account} trên {sy.Device}" + (wait ? ", đang tải danh sách…" : remote == null ? ", chưa lấy được danh sách trên server" : "")
+            var sy = app.Sync; bool on = SyncOn, active = SyncActive;
+            string account = DevSync == 2 ? DevAccount : sy.Account, device = DevSync == 2 ? DevDevice : sy.Device;
+            string acc = !on ? null : active ? $"Đồng bộ: tài khoản {account} trên {device}" + (wait ? ", đang tải danh sách…" : remote == null ? ", chưa lấy được danh sách trên server" : "")
                 : "Chưa đăng nhập đồng bộ: nhân vật chỉ nằm trong máy này.";
-            if (acc != null) { var a = Lbl(acc, 13, sy.Active && remote != null ? "#5fd8c8" : Theme.TX3); a.style.unityTextAlign = TextAnchor.MiddleCenter; a.style.marginBottom = 10; card.Add(a); }
+            if (acc != null) { var a = Lbl(acc, 13, active && remote != null ? "#5fd8c8" : Theme.TX3); a.style.unityTextAlign = TextAnchor.MiddleCenter; a.style.marginBottom = 10; card.Add(a); }
 
             for (int i = 0; i < SaveStore.SLOTS; i++) card.Add(Row(i));
 
             if (!string.IsNullOrEmpty(msg)) { var m = Lbl(msg, 14, "#ff9c86"); m.style.whiteSpace = WhiteSpace.Normal; m.style.marginTop = 6; card.Add(m); }
-            if (sy.On && !sy.Active) card.Add(Login());
+            if (on && !active) card.Add(Login());
         }
 
         VisualElement Row(int i)
         {
-            var loc = SaveStore.Peek(i); var rem = Remote(i);
+            var loc = DevPeek != null ? DevPeek(i) : SaveStore.Peek(i); var rem = Remote(i);
             var r = Ui.Row(); r.style.alignItems = Align.Center; r.style.marginBottom = 8;
             r.style.paddingLeft = r.style.paddingRight = 12; r.style.paddingTop = r.style.paddingBottom = 8;
             r.style.backgroundColor = C(Theme.BG1); Border(r, "#3f6e6a", loc != null || rem != null ? 1 : 0.4f); Radius(r, 4);
@@ -128,7 +148,7 @@ namespace LacKiem.Runtime.UI
 
         void Delete(int i, JObject rem)
         {
-            if (wait) return;
+            if (wait || DevPeek != null) return;
             if (armDel != i) { armDel = i; msg = null; Render(); return; }
             armDel = -1;
             if (rem == null || !app.Sync.Active) { SaveStore.Delete(i); msg = null; Render(); return; }
@@ -160,7 +180,8 @@ namespace LacKiem.Runtime.UI
             F("Tên máy này", lDev, v => lDev = v);
             var b = Btn(wait ? "Đang đăng nhập…" : "Đăng nhập", () =>
             {
-                if (wait) return;
+                // Đang soi bằng DevShot (đồng bộ giả) thì không gọi mạng
+                if (wait || DevPeek != null) return;
                 if (lName.Trim().Length < 2 || lPw.Length == 0) { msg = "Nhập tên tài khoản và mật khẩu."; Render(); return; }
                 wait = true; msg = null; Render();
                 app.Sync.StartLogin(lName.Trim().ToLowerInvariant(), lPw, lDev, e => { lPw = ""; wait = false; msg = e; if (e == null) Reload(); else Render(); }, false);
