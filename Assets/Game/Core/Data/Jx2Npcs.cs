@@ -157,6 +157,12 @@ namespace LacKiem.Data
         /// <summary>Look.Model của KM_CONGTONTHU (程颐): thú nuôi, NPC, quái riêng của phó bản</summary>
         public const string KM_CONGTONTHU = "jx2:passby_010_010_010c:60";
 
+        /// <summary>Look.Model của TMT_DUONGNGHIEP (杨业): thú nuôi, NPC, quái riêng của phó bản</summary>
+        public const string TMT_DUONGNGHIEP = "jx2:passby_150_150_150b:80";
+
+        /// <summary>Look.Model của TMT_HOVE (天王副帮主): thú nuôi, NPC, quái riêng của phó bản</summary>
+        public const string TMT_HOVE = "jx2:passby_023_023a_023b:60";
+
         /// <summary>MobDef của mọi quái có trong NpcSort của các map gốc (World.MOBS nối thêm). Id "jxm_&lt;dòng mẫu server&gt;"</summary>
         public static readonly List<MobDef> MOBS = new List<MobDef>
         {

@@ -529,6 +529,10 @@ PET_MAP = {'DV_THIENKHAI': 400, 'DV_TRUTIEUBACH': 400, 'LH_LANHOA': 606, 'BP_DHH
 # Chuỗi Kiếm Môn quan của Công Tôn Thư (Data/QuestsJx2KiemMon.cs, docs/thiet-ke/nhiem-vu-jx2.md mục 8): Công Tôn Thư 公孙书 không có kiểu hiển thị
 # riêng, bảng đổi tên npc_replace_name của server nối sang mẫu 程颐 (lưới passby 010, ani, mtl 010c); đưa vào gói Tương Dương (350)
 PETS['KM_CONGTONTHU'] = '程颐'; PET_MAP['KM_CONGTONTHU'] = 350
+# Chuỗi cốt truyện Thiên Môn Trận (Data/QuestsJx2ThienMonTran.cs, docs/thiet-ke/nhiem-vu-jx2.md mục 11): mẫu server của Dương Nghiệp (杨业, bảng
+# mẫu nối sang kiểu hiển thị 杨业) và Tống quân trưởng hộ vệ (宋军护卫队长 nối sang 天王副帮主) chưa có model trong game; đưa vào gói Nhạn Môn quan (604)
+PETS['TMT_DUONGNGHIEP'] = '杨业'; PET_MAP['TMT_DUONGNGHIEP'] = 604
+PETS['TMT_HOVE'] = '天王副帮主'; PET_MAP['TMT_HOVE'] = 604
 PET_LOOK = {}
 for const, dn in PETS.items():
     m, _ = look_model(dn)

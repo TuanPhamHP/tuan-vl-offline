@@ -240,6 +240,18 @@ Nguồn: Figma AI (GPT Flare) ngày 25/12/2026, hai ảnh `goc/tranh-dau.png` v�
 | Lời kể khi hiện thủ lĩnh thay vật gọi boss | Mùi Dược Huyết dụ được độc mãng ra. · Tiếng tín tiêu vang lên, Miêu Lĩnh Lực Sĩ xuất hiện. · Phụng Hoàng Linh gọi được Phụng Hoàng. · Xi Hỏa Yêu Nữ gục ngã. |
 | Nút bước chọn ở Cao Thăng Tuyền | Đến chân núi Vũ Lăng · Lên Vũ Lăng sơn |
 
+- **Chuỗi cốt truyện Thiên Môn Trận** (agent code dựng 28/12/2026; `nhiem-vu-jx2.md` mục 11, `Data/QuestsJx2ThienMonTran.cs`): lời NPC lấy từ thoại server (TCVN3), agent code gộp mỗi chuỗi `Talk` thành một đoạn, sửa chính tả. Chỗ agent code tự viết hay tự đặt, chờ agent thiết kế duyệt:
+
+| Chỗ | Câu |
+|---|---|
+| Tên chuỗi (sổ nhiệm vụ) | Thiên Môn Trận |
+| Tên hai mươi việc (server không đặt tên) | Bí mật động trời · Kim Ngưu bang chủ · Cổng quân doanh · Báo danh đầu quân · Xa Lão Thái Quân · Lời nhắn của Thái Quân · Trừng trị Kiêu binh · Tìm Hàn Trí Nhượng · Đại hiệp Trương Vân · Một nhát đao · Đại Thảo Nguyên · Vượt ải Vương Kỳ · Lương thảo Vương Kỳ · Thân phận thật · Mười vạn quân Liêu · Hồi báo Tứ Lang · Về thăm phụ mẫu · Thiên Môn đại trận · Diễn võ Thiên Môn Trận · Bản đồ Sơn Hà Xã Tắc |
+| Dòng phụ của NPC | Dương Nghiệp: Dương lão tướng quân · Trương Vân: Đại hiệp · Mục Nghĩa: Phò mã · Tiêu Thiên Hựu: Đại tướng quân · Quách Quân Bằng: Phiêu Kỵ tướng quân |
+| Tên vật thu (theo lời server) | Đuôi hổ · Quan phục · Mộc bài · Gấm vàng · Mục Lôi Văn Đao · Chỉ Nam Ngư · Liêu Thông lệnh · Tống quân quân phục |
+| Lời kể khi xong bước thu, hạ thủ lĩnh | Đã có 5 cái đuôi hổ, đem về cho Nhân sĩ giang hồ ở Biện Kinh. · Đã thu về 10 Mộc bài, quay về gặp Dương Nghiệp. · Đã có đủ hàng, đem đến Bộ lạc Vương Kỳ giao cho phò mã Mục Nghĩa. · Hạ được Gia Luật Bảo Đồ nhưng lục khắp nơi cũng không thấy bản đồ… (các câu khác cùng khuôn) |
+| Câu hỏi và nút bước chọn phe ở Tiêu Thiên Hựu | Lấy danh nghĩa phe nào để vào Thiên Môn trận đoạt Bản đồ Sơn Hà Xã Tắc? · Tống triều · Liêu quốc |
+| Câu đổi chỗ Mộc Quế Anh | "Chi bằng tìm Mộc Quế Anh ở Biện Kinh thám thính tình hình trước" (server không nêu nơi; game dùng Mộc Quế Anh ở Biện Kinh) |
+
 - **Chỗ báo danh chiến trường** (đã quyết 25/12/2026): chủ dự án chọn thêm NPC báo danh ở Biện Kinh. Phiên chiến trường đã thêm Triệu Diên Niên nhận phe Tống, Tiêu Viễn Lâu nhận phe Liêu (`ChienTruong.SignupOf`), nên nút "Tới nơi" của tab Chiến trường đưa tới NPC phe mình, không cần nút tạm "Vào trận".
 - Tranh riêng từng boss.
 - Việc thế giới JX2 chưa có dữ liệu nên Phụ tuyến đang trống.

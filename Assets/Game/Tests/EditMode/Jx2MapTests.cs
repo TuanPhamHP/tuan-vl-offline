@@ -190,8 +190,8 @@ namespace LacKiem.Tests
             // Chủ dự án chốt 23/12/2026: thư 25% một cấp, việc hạ thủ lĩnh 90%, việc khác 70%; tiền gấp 3 công thức chung
             foreach (var q0 in QuestsJx2.QUESTS)
             {
-                // Chuỗi Kiếm Môn quan lấy kinh nghiệm, tiền đúng số server (QuestsJx2KiemMon, test KiemMonQuanTests)
-                if (q0.Arc == QuestsJx2KiemMon.ARC) continue;
+                // Chuỗi Kiếm Môn quan, Thiên Môn Trận lấy kinh nghiệm, tiền đúng số server (QuestsJx2KiemMon, QuestsJx2ThienMonTran; test KiemMonQuanTests, ThienMonTranTests)
+                if (q0.Arc == QuestsJx2KiemMon.ARC || q0.Arc == QuestsJx2ThienMonTran.ARC) continue;
                 var q = Quests.QUEST[q0.Id]; bool letter = q.Steps.Count == 0 && q.To != null, boss = q.Steps.Exists(s => s.Kind == "elite" || s.Kind == "sect");
                 double k = letter ? 0.25 : boss ? 0.9 : 0.7;
                 Assert.That(q.Xp, Is.EqualTo(Js.Round(World.XpNeed(q.Lvl) * k)), q.Id + ": kinh nghiệm");
