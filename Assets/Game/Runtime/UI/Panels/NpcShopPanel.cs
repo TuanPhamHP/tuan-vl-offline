@@ -136,7 +136,7 @@ namespace LacKiem.Runtime.UI
         }
 
         /// <summary>Món đổi bằng vật phẩm (thưởng chiến trường, Ma Tinh, Cổ Linh Thạch, Hỏa Phụng) thì nút ghi "Đổi"</summary>
-        bool Swap(Game g, ItemTpl t) => award || (sectShop && TrangBiBo.MaTinhOf(t) > 0) || (clShop && TrangBiBo.ClOf(t) > 0) || g.HpCostText(t.Id) != null;
+        bool Swap(Game g, ItemTpl t) => award || (sectShop && TrangBiBo.MaTinhOf(t) > 0) || (clShop && TrangBiBo.ClOf(t) > 0) || g.HpCostText(t.Id) != null || g.MtWareText(NpcId, t.Id) != null;
 
         /// <summary>
         /// Dòng nhỏ của thẻ hàng (cell) hay của thẻ chi tiết: giá (thẻ hàng), lý do chưa mặc được, điểm sư môn cần, điều kiện đổi thưởng chiến
@@ -171,6 +171,9 @@ namespace LacKiem.Runtime.UI
             // Vũ khí Hỏa Phụng ở Hỏa Phụng Tử: Hỏa Phụng Tinh Hoa, Thái Nhất Lệnh
             var hpCost = g.HpCostText(t.Id);
             if (hpCost != null) r.Add(("Đổi cần " + hpCost, OK));
+            // Trang bị sư môn bộ 4, 5 ở Tiếp dẫn sư môn: tín vật mật thất (Game.MatThat.cs)
+            var mtc = g.MtWareText(NpcId, t.Id);
+            if (mtc != null) r.Add(("Đổi cần " + mtc.Value.Text, mtc.Value.Ok ? OK : NG));
             return r;
         }
     }

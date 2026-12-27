@@ -244,6 +244,8 @@ namespace LacKiem.Bot
         void ThinkSimple(double dt)
         {
             var g = G; var p = g.Player; string here = g.Map.Def.Id;
+            // Đứng cạnh Tiếp dẫn sư môn (đất môn phái) hay Nam nhân thần bí (Trúc Ty động 2): vào Mật thất sư môn, Sát Thủ Đường (Bot.MatThat.cs)
+            if (g.Dungeon == null && (MtTownThink(dt) || StdTownThink(dt))) return;
             if (g.Town && g.Duel == null)
             {
                 if (backTo != null && g.CanTravel(backTo)) { Set("Quay lại " + World.MAP[backTo].Name); g.Travel(backTo); return; }
@@ -262,6 +264,9 @@ namespace LacKiem.Bot
             {
                 // Kiếm Đãng Yến Vân: mở ải, khu chết, chờ sang ải (Bot.YenVan.cs)
                 if (g.InYenVan && YvThink(dt)) return;
+                // Mật thất sư môn, Sát Thủ Đường: bắt đầu ải, mở rương, rời (Bot.MatThat.cs)
+                if (g.InMatThat && MtThink(dt)) return;
+                if (g.InStd && StdThink(dt)) return;
                 if (g.Dungeon.Ask != null || g.CanNextStage)
                 {
                     if ((dunWait += dt) >= BotConfig.DUNGEON_WAIT) { dunWait = 0; if (g.Dungeon.Ask != null) g.DungeonChoose("search"); else g.NextStage(); }
@@ -711,7 +716,7 @@ namespace LacKiem.Bot
             var g = G; var c = g.C; var f = Cfg; var q = PotPlan(); string here = g.Map.Def.Id;
             // Điểm PK từ 4: lính canh không cho vào thành, auto ở lại bãi (chết rồi hồi sinh ở thành thì mới làm việc trong thành)
             if (g.PkTownBan && !g.Town) { town = null; return ""; }
-            if (Hunt) { town = World.TownWith(here, "bounty"); return !c.Bounty.On ? "nhận truy nã" : c.Bounty.N >= c.Bounty.Need ? "trả truy nã" : ""; }
+            if (Hunt) { town = World.TownWith(here, "bounty"); var sw = StWhyTown(); if (sw != "") return sw; return g.StState == 1 ? "" : !c.Bounty.On ? "nhận truy nã" : c.Bounty.N >= c.Bounty.Need ? "trả truy nã" : ""; }
             town = World.TownWith(here, "sect"); if (!string.IsNullOrEmpty(f.AutoSect) && g.CanJoin(f.AutoSect)) return "bái sư";
             town = World.TownWith(here, "doctor");
             if (q.HaveH <= f.PotMin && c.Money >= q.PrH * 8) return "hết " + Economy.POTS["hp"][q.Th].Name;
@@ -815,6 +820,8 @@ namespace LacKiem.Bot
         void HuntTown()
         {
             var g = G; var c = g.C; var b = c.Bounty;
+            // Truy nã sát thủ của Bộ đầu (giờ công bố) làm trước truy nã thường (Bot.MatThat.cs)
+            if (StHuntTown()) return;
             if (b.On && b.N >= b.Need) { GoTalk("bounty", "Trả truy nã", () => g.TurnInBounty()); return; }
             if (!b.On) { GoTalk("bounty", "Nhận truy nã", () => { if (!g.AcceptBounty()) StopHunt("Bổ đầu chưa giao được lệnh truy nã nào, dừng truy nã."); }); return; }
             var go = HuntGoal(); if (go.Map == g.Map.Def.Id) { StopHunt("Không thấy bãi quái truy nã, dừng truy nã."); return; }
@@ -824,6 +831,7 @@ namespace LacKiem.Bot
         Goal HuntGoal()
         {
             var g = G; var b = g.C.Bounty;
+            var sk = StHuntGoal(); if (sk != null) return sk;
             if (b.On && b.N < b.Need && World.MAP[b.Map ?? ""] != null && World.MOBS[b.Mob ?? ""] != null)
                 return new Goal { Map = b.Map, Mob = b.Mob, Label = "Truy nã " + World.MOBS[b.Mob].Name };
             return new Goal { Map = g.Map.Def.Id, Label = "Truy nã" };

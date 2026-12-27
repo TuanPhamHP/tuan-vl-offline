@@ -1276,6 +1276,8 @@ namespace LacKiem.Sim
                 if (IsBsm(a)) { BsmDie(a, src); return; }
                 // Boss Lan Hoa: kinh nghiệm của mẫu, 10 lượt rơi theo bảng server (Sim/Game.LanHoa.cs)
                 if (IsLh(a)) { LhDie(a, src); return; }
+                // Quái theo mẫu server của mật thất, Sát Thủ Đường, sát thủ: thưởng theo script ở nhịp sau, không kinh nghiệm, đồ rơi thường (Game.SatThu.cs)
+                if (IsSt(a)) { StMobDie(a); return; }
                 // Quái do bot giang hồ hạ: người chơi không được gì
                 if (Pcs.Count > 0) { KsDone(a, src); if (PcOf(src) != null) { PcKillMob(a); return; } }
                 KillMob(a);

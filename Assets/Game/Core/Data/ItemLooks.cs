@@ -438,6 +438,8 @@ namespace LacKiem.Data
         internal static readonly bool BpHdLooks = AddLooks(BaPheHd.LOOKS);
         /// <summary>Thưởng nhiệm vụ Võ Lâm Sứ Giả: Võ Lâm Hoàng Kim Lệnh, Thần Nông Đơn, Bát Nhã Chứng Thư, Ngự dụng bạch ngọc thạch (Data/SuGia.LOOKS)</summary>
         internal static readonly bool SgLooks = AddLooks(SuGia.LOOKS);
+        /// <summary>Mật thất sư môn: 21 tín vật, Sư môn mật thất lệnh (Data/MatThat.LOOKS); sát thủ: Mặt nạ, Sát Thủ Lệnh, Tàng Bảo Đồ, Pháo hoa, mảnh mật tịch (Data/SatThu.LOOKS)</summary>
+        internal static readonly bool MtsLooks = AddLooks(MatThat.LOOKS), StLooks = AddLooks(SatThu.LOOKS);
         static bool AddLooks(System.Collections.Generic.Dictionary<string, GoodsLook> d) { foreach (var kv in d) GOODS_LOOKS[kv.Key] = kv.Value; return true; }
 
         /// <summary>

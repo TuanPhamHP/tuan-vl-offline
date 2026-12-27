@@ -44,7 +44,7 @@ Phần đã có tập trung ở trang bị dưỡng thành, chuỗi phó bản H
 | Nhiệm vụ Thương Hội, danh vọng Thương Hội | server, CN, VNG | Đã có chuỗi việc (`su-gia-thuong-hoi.md`, 27/12/2026); server không còn danh vọng Thương Hội riêng | vừa | Chủ Thương Hội ở mọi thành giao chuỗi việc, server 60 việc mỗi ngày (VNG ghi 20) (`s/task/tasklink/`, `s/pop/npc_shanghuilianmeng.lua`) |
 | Hoạt động cuối tuần | server | Chưa có | vừa | Giúp Đại Tống tìm quân bị, chuyển hàng, đổi công lao ở Binh Mã Chỉ Huy Sứ, vật gọi boss (`s/task/weekend/`) |
 | Vận tiêu, cướp tiêu | server, CN, VNG | Một phần | vừa | Đã có danh vọng Thiên Hành Tiêu Cục (`Game.DanhVong.cs`). Chưa có việc hộ tống tiêu xa và Thiên Âm cướp tiêu (`s/pop/escort.lua`) |
-| Tàng Bảo Đồ, nhiệm vụ sát thủ | server, CN, VNG | Chưa có | vừa | Đào kho báu theo bản đồ, gặp yêu quái hay độc khí; truy sát mục tiêu có bảng hạng (`s/task/killer/`, `s/pop/treasure.lua`) |
+| Tàng Bảo Đồ, nhiệm vụ sát thủ | server, CN, VNG | Đã có | vừa | Truy nã sát thủ ở Bộ đầu, Sát Thủ Lệnh ở Trác Thiên Hành, đào Tàng Bảo Đồ, Pháo hoa gọi sát thủ đầu mục (`Game.SatThu.cs`, `docs/thiet-ke/mat-that-sat-thu.md`). Chưa có bảng hạng và Tàng Bảo Đồ danh vọng (`s/pop/treasure.lua`) |
 | Thất Lạc Nhai Chiến | server (một phần), VNG | Chưa có | vừa | Từ 19 tới 20 giờ đánh quân Thiên Âm Giáo lấy điểm, đổi danh vọng thế lực ba phe. Map Thất Lạc Nhai đã có |
 | Boss Hoàng Kim | server, CN, VNG | Chưa có | vừa | Thứ Bảy, CN lúc 14 giờ 30 và 20 giờ ra một trong bốn boss, rơi Mật Tịch Tiêu Dao (`s/online/liangshanboss/`, 黄金BOSS) |
 | Thần Tài Bảo Rương, Mộc Rương, Tụ Bảo Trai theo kỳ | server, VNG | Chưa có | vừa | Mộc Rương nhận từ online và chiến trường, 25 cái ghép Tàng Rương, mở ra Kim Rương, Bạch Kim Rương, Thần Tài Bảo Rương. Tụ Bảo Trai là tiệm đổi thưởng tích lũy (`s/online_activites/treasure_box/`, `s/ksgvn/event/tubaotrai/`). Trong game Tụ Bảo Trai mới chỉ là danh vọng |
@@ -68,8 +68,8 @@ Phần đã có tập trung ở trang bị dưỡng thành, chuỗi phó bản H
 
 | Tính năng | Có ở | Trong game | Độ lớn | Ghi chú |
 |---|---|---|---|---|
-| Mật thất sư môn | server, CN | Chưa có | vừa | Nhiều ải theo độ khó, mỗi tuần một lần (`s/task/faction_back_room/`, `s/task/shimenguanka/`) |
-| Sát Thủ Đường | server, CN, VNG | Chưa có | vừa | Từ 12 giờ 30 tới 13 giờ 30, vé 8 vàng, mọi người ở chế độ đồ sát và ẩn tên, rơi mảnh mật tịch, đồ sư môn bộ 4 (`s/task/killer_hall/`). Map đã có |
+| Mật thất sư môn | server, CN | Đã có | vừa | Bảy phái, 9 độ khó × 9 ải, rương tín vật mỗi tuần, đổi bộ 4, 5 và tàn quyển (`Game.MatThat.cs`, `docs/thiet-ke/mat-that-sat-thu.md`). Chưa có cơ quan riêng từng hệ phái |
+| Sát Thủ Đường | server, CN, VNG | Đã có | vừa | 12:30 và 21:00, vé 8 vàng, Hương chủ, Phó Đường chủ, Lý Đại Chủy, rương, mảnh mật tịch, nhiệm vụ Đường Minh Đức (`Game.SatThuDuong.cs`, `docs/thiet-ke/mat-that-sat-thu.md`). Chưa có chế độ đồ sát giữa người chơi |
 | Thái Hư Ảo Cảnh | server, CN, VNG | Chưa có | vừa | 30 ải, mỗi ải diệt 75 quái; Bát Quái bài đổi kinh nghiệm, danh vọng, Thiên Thạch, mỗi loại 20 lần ngày (`s/太虚幻境/`) |
 | Thông Thiên Đỉnh | server, CN, VNG | Chưa có | vừa | Bảy ải liên tiếp rồi mở bảo rương (`s/missions/hunduantongtianding/`, `s/item/item_ttd/`) |
 | Tây Bắc quan ải, Yến Tiệc Long Môn | server, VNG | Chưa có | lớn | Năm ải ở Tây Bắc, trong đó có Yến Tiệc Long Môn đánh Lý Nguyên Khánh (`s/missions/northwest_mission/`, `dragon_door_feast/`) |

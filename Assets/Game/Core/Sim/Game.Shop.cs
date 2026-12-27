@@ -148,6 +148,9 @@ namespace LacKiem.Sim
             if (SatKhi.IsGoods(id)) return SkUseGoodsWhy(id);
             // Võ Lâm Minh Tín Vật, Thư Biểu Dương cộng danh vọng thế lực (Game.BaPhe.cs)
             if (BaPhe.Usable(id)) return BpUseWhy(id);
+            // Sát thủ: Tàng Bảo Đồ, Pháo hoa đưa tin, Mảnh mật tịch thất lạc (Game.SatThu.cs); tín vật mật thất đổi ở Tiếp dẫn sư môn
+            if (SatThu.IsGoods(id)) return StUseWhy(id);
+            if (MatThat.IsGoods(id)) return ItemLooks.Goods(id).Name + (id == MatThat.LENH ? " dùng ở mật thất sư môn: tiếp ải sau khi gục, tăng lần nhận bảo rương." : " đổi phần thưởng ở Tiếp dẫn sư môn của phái.");
             var look = id == null ? null : ItemLooks.GOODS_LOOKS[id];
             if (look == null) return "Không có món này.";
             // Ngôi Sao May Mắn, Nữ Oa Bảo Hạp, chìa khóa Võ Lâm Bảo Hạp (Game.NgoiSao.cs)
@@ -229,6 +232,7 @@ namespace LacKiem.Sim
             if (SatKhi.IsGoods(id)) return SkUseGoods(id);
             if (LatVat.IsGoods(id)) return LvUse(id);
             if (BaPhe.Usable(id)) return BpUse(id);
+            if (SatThu.IsGoods(id)) return StUse(id);
             if (UseGoodsWhy(id) != null) return false;
             if (ThoiTrang.IsGoods(id)) return TtUse(id);
             if (DanhVong.IsGoods(id)) return DvUse(id);
@@ -337,6 +341,8 @@ namespace LacKiem.Sim
             if (npcId == ChienTruong.AWARD_NPC) return BfAwardShop();
             if (npcId == TrangBiBo.CL_SHOP) return ClShop();
             if (npcId == TrangBiBoCt.HPT_NPC) return HpShop();
+            // Tiếp dẫn sư môn của phái mình: đổi trang bị sư môn bộ 4, 5 bằng tín vật mật thất (Game.MatThat.cs)
+            var mtf = MatThat.FactionOfNpc(npcId); if (mtf != null) return mtf.Sect == C.Sect ? MtShop() : null;
             var camp = ChienTruong.CampOfNpc(npcId); if (camp != null) return camp == C.Side ? BfAwardShop() : null;
             // Ngoại trang phái ở NPC phái mới (Data/ThoiTrang.SectWares)
             var tts = TtShopOf(npcId); if (tts != null) return tts;
@@ -369,6 +375,8 @@ namespace LacKiem.Sim
             if (MaTinhHave() < mt) return "Cần " + Js.Grp(mt) + " Ma Tinh.";
             double cl = s.Id.StartsWith("cl:") ? TrangBiBo.ClOf(tp) : 0;
             if (GoodsAll(TrangBiBo.CO_LINH) < cl) return "Cần " + Js.Grp(cl) + " Cổ Linh Thạch.";
+            var (mtk, mtn) = s.Id.StartsWith("mt:") ? MtWareCost(tp) : (null, 0);
+            if (mtk != null && GoodsAll(mtk) < mtn) return "Cần " + Js.Grp(mtn) + " " + ItemLooks.Goods(mtk).Name + ".";
             // Vũ khí Hỏa Phụng ở Hỏa Phụng Tử: Hỏa Phụng Tinh Hoa, Thái Nhất Lệnh theo công thức 8, 9
             var hp = s.Id.StartsWith("hp:") ? HpPair(t) : null;
             if (hp != null) foreach (var (id, n) in TrangBiBoCt.Mats(TrangBiBoCt.CostOf(hp))) if (CtHave(id) < n) return "Cần " + Js.Grp(n) + " " + CtMatName(id) + ".";
@@ -456,6 +464,8 @@ namespace LacKiem.Sim
             if (mt > 0) { TakeGoods(TrangBiBo.MA_TINH, mt); cost.Add(Js.Num(mt) + " Ma Tinh"); }
             double cl = s.Id.StartsWith("cl:") ? TrangBiBo.ClOf(tp) : 0;
             if (cl > 0) { TakeGoods(TrangBiBo.CO_LINH, cl); cost[0] = Js.Grp(cl) + " Cổ Linh Thạch"; }
+            var (mtk, mtn) = s.Id.StartsWith("mt:") ? MtWareCost(tp) : (null, 0);
+            if (mtk != null) { TakeGoods(mtk, mtn); cost[0] = Js.Grp(mtn) + " " + ItemLooks.Goods(mtk).Name; }
             var hp = s.Id.StartsWith("hp:") ? HpPair(t) : null;
             if (hp != null) { cost.Clear(); foreach (var (id, n) in TrangBiBoCt.Mats(TrangBiBoCt.CostOf(hp))) { CtTake(id, n); cost.Add(Js.Num(n) + " " + CtMatName(id)); } }
             // Ngoại trang: món riêng (Data/ThoiTrang.Make), vĩnh viễn, khóa
@@ -464,7 +474,7 @@ namespace LacKiem.Sim
             if (tp.Line == "sm" && tp.LTier >= 4) it.Bind = true;
             // Vũ khí Hỏa Phụng đổi ở cửa hàng equip_shop: món ra khóa
             if (hp != null) it.Bind = true;
-            if (a != null || mt > 0 || cl > 0 || hp != null) Log("Đổi " + it.Name + ": " + string.Join(", ", cost) + ".", "good");
+            if (a != null || mt > 0 || cl > 0 || hp != null || mtk != null) Log("Đổi " + it.Name + ": " + string.Join(", ", cost) + ".", "good");
             else Log("Mua " + it.Name + ", " + Economy.Money(w.Price) + ".", "good");
             Rev++; return it;
         }

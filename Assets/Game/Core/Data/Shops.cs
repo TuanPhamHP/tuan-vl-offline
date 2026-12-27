@@ -77,6 +77,8 @@ namespace LacKiem.Data
             ["banh_ngo"] = new Cost { LsK = 1 }, ["linh_phu_chi"] = new Cost { LsK = 1 }, ["chu_sa"] = new Cost { LsK = 1 },
             // Đấu hồn (chủ dự án chốt 27/12/2026): 15 linh thạch một viên, xếp dồn như món hàng khác; Ngự Các khóa theo LSK_RATE
             [SatKhi.DAU_HON] = P(SatKhi.DAU_HON_LST),
+            // Sư môn mật thất lệnh (2,0,1048, vật phẩm thu phí item_billing của server, không có giá xu): giá đề xuất, chờ duyệt
+            [MatThat.LENH] = P(10, true),
         };
 
         static ShopGood[] Stock(double rate, params string[] ids)
@@ -114,6 +116,8 @@ namespace LacKiem.Data
             "ma30001", "ma30002", "ma30003", "ma30004",
             // Tàng Kiếm Sơn Trang: lượt thứ hai trở đi trong ngày nộp một thiếp (Data/TangKiem.cs)
             TangKiem.TICKET,
+            // Mật thất sư môn: tiếp ải sau khi gục (2 tấm), thêm một lần nhận bảo rương trong tuần (50 tấm) (Data/MatThat.cs)
+            MatThat.LENH,
             // Kim Xà: Túi Trang Bị Kim Xà Cuồng Vũ, VNG bán ở Ngự Các lúc ra mắt (docs/thiet-ke/kim-xa.md mục 4)
             KimXa.BAG,
             // Kim Xà vòng 3: Bí Ngân Toản, Bí Ngân Chùy, Luyện Lô Thiết cấp 3 (tin VNG 6376, Ngự Các 15/06/2013), Băng Tinh Thạch (bingjingshi.lua)
@@ -345,6 +349,8 @@ namespace LacKiem.Data
         public static bool Usable(string id) => ThoiTrang.IsGoods(id) || DanhVong.IsGoods(id) || id == "banh_ngo" || id == Economy.PILL || id == KimXa.BAG || id == Economy.PILL_DAI || id == BAG_EXT_ITEM || id == DuaThu.CHEST || id == GiangHo.PK_PILL || id == NangDong.RUONG_TG || id == NangDong.RUONG_NC || Jx2Books.Usable(id) || TheLuc.Usable(id) || BaPhe.Usable(id)
             // Bát Quái: Linh Thạch bao cấp 7 cộng lượt vào Tụ Linh Đỉnh; Tụ Linh Đỉnh mở phần lượt ở thẻ món (Data/BatQuai.cs)
             || id == BatQuai.BAO7 || id == BatQuai.DINH
+            // Sát thủ: Tàng Bảo Đồ, Pháo hoa đưa tin, Mảnh mật tịch thất lạc (Data/SatThu.cs)
+            || SatThu.Usable(id)
             // Khắc bản Văn Sức mở ra món; Lưu Kim, Thiên Văn Thạch dùng ở Lưu Thi Anh nên không có nút Dùng
             || VanSuc.PlateOf(id) != null
             // Bảo rương Kiếm Đãng của hình thức Sao chép mở ra một lá (Game.YenVan.Copy.cs)

@@ -8,9 +8,9 @@
 import os
 import sys
 
-ROOT = sys.argv[1] if len(sys.argv) > 1 else os.path.expanduser('~/personal/jx2-assets')
+ROOT = sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith('--') else os.path.expanduser('~/personal/jx2-assets')
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-OUT = os.path.join(REPO, 'Jx2Data', 'goods-icons.png')
+OUT = os.environ.get('GOODS_OUT') or os.path.join(REPO, 'Jx2Data', 'goods-icons.png')
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'map'))
 from jxpak import Packs  # noqa: E402
 from spr import Spr  # noqa: E402
@@ -521,5 +521,62 @@ for _i, _g in enumerate([
 ]):
     AT[SG_FIRST_CELL + _i] = _g
 
+# Mật thất sư môn, sát thủ (Data/MatThat.cs TotemCell, Data/SatThu.cs CELL; docs/thiet-ke/mat-that-sat-thu.md), ô cố định 480 tới 499 và 540 tới 544
+# (AT; điều phối giao dải 27/12/2026): 21 tín vật mật thất theo bảy phái của MatThat.FACTIONS, mỗi phái ba cấp (quest.txt 2/0/447 tới 485, tranh
+# lớn a0_80), ô thứ 21 sang 540; rồi Mặt nạ Sát Thủ Đường 2/1/1087, Sát Thủ Lệnh 2/1/195, Tàng Bảo Đồ 2/1/131, Pháo hoa đưa tin 2/1/203 (other.txt).
+# Dán riêng khối này (không sinh lại ô khác): sao atlas ra tệp tạm, GOODS_OUT=<tệp tạm> python3 -I Tools/Jx2Gen/gen_goods.py --chi-o 480-499,540-544,
+# rồi chỉ chép các ô đó từ tệp tạm sang Jx2Data/goods-icons.png và so pixel các ô khác (atlas chung của nhiều phiên)
+MT_FIRST_CELL = 480
+_MT = [
+    ('tv_thieulam_1', '文殊舍利', 'Văn Thù Xá Lợi'), ('tv_thieulam_2', '普贤舍利', 'Phổ Hiền Xá Lợi'), ('tv_thieulam_3', '大明王舍利', 'Đại Minh Vương Xá Lợi'),
+    ('tv_vodang_1', '天璇牌', 'Thiên Toàn Mộc'), ('tv_vodang_2', '天玑牌', 'Thiên Cơ Mộc'), ('tv_vodang_3', '天枢牌', 'Thiên Khu Mộc'),
+    ('tv_ngami_1', '莲花', 'Hoa sen'), ('tv_ngami_2', '金莲花', 'Kim Liên Hoa'), ('tv_ngami_3', '净瓶仙柳', 'Tịnh Bình Tiên Liễu'),
+    ('tv_caibang_1', '龙头袋', 'Long Đầu Đại'), ('tv_caibang_2', '紫金钵', 'Tử Kim Bát'), ('tv_caibang_3', '绿玉杖', 'Lục Ngọc Trượng'),
+    ('tv_duongmon_1', '白火石', 'Bạch Hỏa thạch'), ('tv_duongmon_2', '秘毒方', 'Bí Độc phương'), ('tv_duongmon_3', '机关秘录', 'Cơ quan bí lục'),
+    ('tv_duonggia_1', '马镫', 'Mã Đáng'), ('tv_duonggia_2', '精皮箭袋', 'Tinh Bì Tiễn Đại'), ('tv_duonggia_3', '金刚盾', 'Kim Cang Thuẫn'),
+    ('tv_ngudoc_1', '蜘蛛毒', 'Nhện Độc'), ('tv_ngudoc_2', '蜈蚣毒', 'Rết độc'), ('tv_ngudoc_3', '尸毒', 'Thi độc'),
+]
+for _i, (_id, _zh, _vi) in enumerate(_MT):
+    AT[MT_FIRST_CELL + _i if _i < 20 else 540] = (_id, _O + _zh + 'a0_80.spr', _vi)
+ST_FIRST_CELL = 541
+for _i, _g in enumerate([
+    ('mat_na_sat_thu_duong', _O + '杀手堂面具a0.spr', 'Mặt nạ Sát Thủ Đường'),
+    ('sat_thu_lenh', _O + 'holi_022a0.spr', 'Sát Thủ Lệnh'),
+    ('tang_bao_do_', _O + 'secr_024a0.spr', 'Tàng Bảo Đồ'),
+    ('phao_hoa_dua_tin', _O + 'holi_012a0.spr', 'Pháo hoa đưa tin'),
+]):
+    AT[ST_FIRST_CELL + _i] = _g
+
+
+def paste(cells):
+    """Dán riêng các ô cells (đều phải là ô của GOODS hay AT) vào atlas đang có; ô khác giữ nguyên, atlas thiếu hàng thì nới xuống dưới"""
+    from PIL import Image
+    P = Packs()
+    atlas = Image.open(OUT).convert('RGBA') if os.path.exists(OUT) else Image.new('RGBA', (COLS * ICON, ICON))
+    rows = max(atlas.height // ICON, max(cells) // COLS + 1)
+    if rows * ICON > atlas.height:
+        big = Image.new('RGBA', (COLS * ICON, rows * ICON)); big.paste(atlas, (0, 0)); atlas = big
+    for i in cells:
+        g = GOODS[i] if i < len(GOODS) else AT[i]
+        gid, spr, name = g[:3]
+        f = P.find(spr)
+        if not f:
+            sys.exit('thiếu tranh %s (%s) cho %s' % (spr, name, gid))
+        im = Spr(open(f, 'rb').read()).image(0, full=True).convert('RGBA')
+        if im.size != (ICON, ICON):
+            im.thumbnail((ICON, ICON), Image.LANCZOS)
+        x0, y0 = i % COLS * ICON, i // COLS * ICON
+        atlas.paste(Image.new('RGBA', (ICON, ICON)), (x0, y0))
+        atlas.paste(im, (x0 + (ICON - im.width) // 2, y0 + (ICON - im.height) // 2))
+    atlas.save(OUT, optimize=True)
+    print('đã dán %d ô: %s' % (len(cells), os.path.relpath(OUT, REPO)))
+
+
 if __name__ == '__main__':
-    main()
+    if '--chi-o' in sys.argv:
+        spec = sys.argv[sys.argv.index('--chi-o') + 1]; cells = []
+        for part in spec.split(','):
+            a, _, b = part.partition('-'); cells += list(range(int(a), int(b or a) + 1))
+        paste(cells)
+    else:
+        main()

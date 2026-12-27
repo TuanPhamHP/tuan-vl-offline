@@ -81,7 +81,7 @@ namespace LacKiem.Runtime.UI
         static readonly string[] SelOf = new string[3];
         static readonly string[] NV_SUBS = { "Chính tuyến", "Phụ tuyến", "Hằng ngày" };
         /// <summary>Tab con Hoạt động: ba hoạt động cũ rồi năm phó bản theo cấp vào (thứ tự khớp H_BOSS … H_YV)</summary>
-        static readonly string[] HD_SUBS = { "Boss thế giới", "Tàng Kiếm", "Chiến trường", "Vạn Kiếm Trũng", "Địa Huyền Cung", "Thái Nhất Tháp", "Lương Sơn", "Kiếm Đãng", "Boss sư môn", "Lan Hoa, Anh Tử", "Ngôi Sao, Bảo Hạp" };
+        static readonly string[] HD_SUBS = { "Boss thế giới", "Tàng Kiếm", "Chiến trường", "Vạn Kiếm Trũng", "Địa Huyền Cung", "Thái Nhất Tháp", "Lương Sơn", "Kiếm Đãng", "Boss sư môn", "Lan Hoa, Anh Tử", "Ngôi Sao, Bảo Hạp", "Mật thất sư môn", "Sát Thủ Đường" };
 
         Dim d; bool sheet, tall; double rev = -1, sig = -1;
         /// <summary>Khung ngoài: thẻ nổi khi chạm ô quà gắn vào đây</summary>

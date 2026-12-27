@@ -519,6 +519,10 @@ namespace LacKiem.Runtime
             if (dun != null && dun.Id == ThaiNhatThap.ID) { rows.Add((TntTrackTitle(dun), TntTrackText(g, dun), dun.Done, null)); dun = null; }
             if (dun != null && dun.Id == LuongSon.ID) { rows.Add((LsTrackTitle(dun), LsTrackText(g, dun), dun.Done, null)); dun = null; }
             if (dun != null && dun.Id == DiaHuyenCung.ID) { rows.Add((DhcTrackTitle(dun), DhcTrackText(g, dun), dun.Done, null)); dun = null; }
+            // Mật thất sư môn, Sát Thủ Đường, truy nã sát thủ (HudMatThat.cs)
+            if (dun != null && dun.Id == MatThat.ID) { rows.Add((MtTrackTitle(dun), MtTrackText(g, dun), false, null)); dun = null; }
+            if (dun != null && dun.Id == SatThu.STD_ID) { rows.Add((SatThu.STD_NAME, StdTrackText(g, dun), false, null)); dun = null; }
+            { var kr = StTrackRow(g); if (kr != null) rows.Add((kr.Value.T, kr.Value.D, kr.Value.Ok, kr.Value.Go)); }
             // Chuỗi Hỏa Phụng (HudHoaPhung.cs): bước đang làm
             { var ht = HpTrackTitle(g); if (ht != null) rows.Add((ht, HpTrackText(g), g.HpMet(), null)); }
             // Chuỗi Thế Lực Ba Phe 313–317 (HudBaPhe.cs): bước đang làm
@@ -1043,10 +1047,12 @@ namespace LacKiem.Runtime
                     Say(sb + ".");
                     if (g.Bsm == null) { double nm = BossSuMon.DayMin(BossSuMon.NextStart(c.Epoch)); Say($"Đợt tới: {(int)(nm / 60):00}:{(int)(nm % 60):00}."); }
                     Say(BossSuMon.SAY_PRIZE);
+                    // Mặt nạ Sát Thủ Đường (wulinmeng_teshi.lua, HudMatThat.cs)
+                    StMaskBox(g, Say, Why);
                 }
                 // Cửa hàng trang bị JX2 của NPC (Data/Jx2Shops): vũ khí, y phục, trang sức; Sứ giả môn phái bán đồ sư môn của phái; NPC báo danh đổi thưởng chiến trường
                 var shop = g.ShopOf(npcId);
-                if (shop != null && Jx2Items.Loaded) { var sid = npcId; sh.Svc(shop.Id.StartsWith("sect:") ? "Cửa hàng sư môn" : shop.Id.StartsWith("ct:") ? "Đổi thưởng chiến trường" : shop.Id.StartsWith("hp:") ? "Đổi vũ khí Hỏa Phụng" : "Mua hàng", () => { NpcShopPanel.NpcId = sid; OpenShop("shop-npc"); }); }
+                if (shop != null && Jx2Items.Loaded) { var sid = npcId; sh.Svc(shop.Id.StartsWith("sect:") ? "Cửa hàng sư môn" : shop.Id.StartsWith("mt:") ? "Đổi trang bị sư môn" : shop.Id.StartsWith("ct:") ? "Đổi thưởng chiến trường" : shop.Id.StartsWith("hp:") ? "Đổi vũ khí Hỏa Phụng" : "Mua hàng", () => { NpcShopPanel.NpcId = sid; OpenShop("shop-npc"); }); }
                 switch (n.Role)
                 {
                     case "sect":
@@ -1087,6 +1093,8 @@ namespace LacKiem.Runtime
                     case ChanVoData.ROLE:
                         Say(ChanVoData.SAY);
                         sh.Svc("Chân Võ Mật Tịch", () => { CloseNpc(); Panels?.Open(ChanVoData.ROLE); }, "doi");
+                        // Giải Sát Thủ Lệnh ra Tàng Bảo Đồ hay Pháo hoa đưa tin (卓天行.lua Task_Confirm, HudMatThat.cs)
+                        StLenhBox(g, Say, Why);
                         break;
                     case Folk.ROLE:
                         Say(Folk.NPC_SAY);
@@ -1111,6 +1119,10 @@ namespace LacKiem.Runtime
                         break;
                     // Thái Nhất Tháp (docs/thiet-ke/thai-nhat-thap.md, HudThaiNhatThap.cs): Tiên Phong ở bốn thành
                     case ThaiNhatThap.ROLE: TntNpcBox(g, n, body, Say); break;
+                    // Mật thất sư môn, Sát Thủ Đường (docs/thiet-ke/mat-that-sat-thu.md, HudMatThat.cs): Tiếp dẫn sư môn, Nam nhân thần bí, Đường Minh Đức
+                    case MatThat.ROLE: MtNpcBox(g, n, Say, Why); break;
+                    case SatThu.ROLE_STD: StdNpcBox(g, n, Say, Why); break;
+                    case SatThu.ROLE_DMD: DmdNpcBox(g, n, Say, Why); break;
                     // Lương Sơn (docs/thiet-ke/luong-son.md, HudLuongSon.cs): Thần Hành Thái Bảo Đới Tông ở ba thành
                     case LuongSon.ROLE: LsNpcBox(g, n, body, Say); break;
                     // Địa Huyền Cung (docs/thiet-ke/dia-huyen-cung.md, HudDiaHuyenCung.cs): Côn Lôn Phái Vân Hi Hòa ở Phượng Tường
@@ -1272,6 +1284,8 @@ namespace LacKiem.Runtime
                         }
                         else if (c.Bounty.N >= c.Bounty.Need) sh.Task(today).Gold("Trả truy nã", () => g.TurnInBounty());
                         else { Say(today); Say($"Đang truy nã {World.MOBS[c.Bounty.Mob]?.Name}: {Fmt.Num(c.Bounty.N)}/{Fmt.Num(c.Bounty.Need)}."); }
+                        // Truy nã sát thủ (thứ Hai tới thứ Năm, 20 tới 24 giờ; HudMatThat.cs)
+                        StKillerBox(g, Say, Why);
                         if (c.Bounty.On) { var br = g.BountyReward(); Say($"Thưởng: {Fmt.Num(br.Xp)} kinh nghiệm, {Fmt.Money(br.Money)}, {Fmt.Num(br.Iron)} tinh thiết, {Fmt.Num(br.LsK)} linh thạch khóa" + (br.LsT > 0 ? $", {Fmt.Num(br.LsT)} linh thạch, {Fmt.Num(br.TuVi)} điểm luyện, {Fmt.Num(br.TieuY)} Điểm Tiếu Y, {Fmt.Num(br.Boxes)} {ItemLooks.Goods(SuKienThang.HOP)?.Name}" : "") + "."); }
                         break;
                 }

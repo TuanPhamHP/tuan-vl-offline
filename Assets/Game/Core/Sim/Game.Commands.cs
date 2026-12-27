@@ -173,6 +173,9 @@ namespace LacKiem.Sim
             if (InYenVan) { YvRevive(); return; }
             if (InVkt) { VktRevive(); return; }
             if (InTnt) { TntRevive(); return; }
+            // Mật thất sư môn: đứng dậy ở điểm vào, đang chờ tiếp ải thì tính thua; Sát Thủ Đường: về Đường Môn (Game.MatThat.cs, Game.SatThuDuong.cs)
+            if (InMatThat) { MtRevive(); return; }
+            if (InStd) { StdRevive(); return; }
             if (here && c.Money >= cost) { c.Money -= cost; var p = Player; p.State = "idle"; p.Hp = p.St.HpMax * 0.6; p.Mp = p.St.MpMax * 0.6; Rev++; return; }
             // Về thành gần nhất của map đang đứng (MapDef.Hub); đang ở thành thì hồi sinh ngay tại thành đó
             Player.Hp = 0; Enter(World.HubOf(Map.Def.Id)); Player.Hp = Player.St.HpMax;
