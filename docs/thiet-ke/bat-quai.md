@@ -4,12 +4,13 @@ Hệ Linh Thạch Bát Quái (灵石·八卦) của JX2, làm theo server offlin
 
 Trạng thái: vòng 1 (Hào Thạch, Tụ Linh Đỉnh, khảm, quẻ), vòng 2 (kích hoạt, quẻ kép), vòng 3 (bộ Bát Quái, vật thêm vào, Bảo Điển) và vòng 4 (rút Hào Thạch, Thiên Cơ Toàn, phối phương và hợp thành, nguồn lượt, Vòng Thái Hư từ cây Bồ Đề) làm ngày 27/12/2026. Việc còn lại ở mục 9.
 
-**Cần chủ dự án quyết trước khi bộ Bát Quái dùng được trong game:** mọi bộ trong 27 bộ đều cần ít nhất một món quẻ lẻ (Càn, Khảm, Chấn, Cấn), tức món có giới hạn linh khí lẻ, mà trang bị linh khí duy nhất của game là phôi Thiên Địa Huyền Hoàng linh khí 120 (chẵn, chỉ ra Khôn, Ly, Tốn, Đoài). Vì vậy hiện chưa hợp được bộ nào. Code và test chạy đúng với món có giới hạn lẻ (test dựng phôi linh khí 119). Hướng có thể chọn: bán thêm phôi linh khí 119 (bộ Thiên Địa của server cũng đòi linh khí từ 119), hay cho Công Dã "khai linh" phôi theo `equiplingqi.txt` (research mục 19.2 phương án a).
+**Phôi linh khí 119** [Đ: chủ dự án chốt 27/12/2026, server không bán phôi lẻ]: mọi bộ trong 27 bộ đều cần ít nhất một món quẻ lẻ (Càn, Khảm, Chấn, Cấn), tức món có giới hạn linh khí lẻ, mà phôi Thiên Địa Huyền Hoàng linh khí 120 là số chẵn, chỉ ra Khôn, Ly, Tốn, Đoài. Vì vậy Ngự Các bán thêm phôi linh khí 119 đủ 15 loại, cùng giá (mục 2.2). Bộ Thiên Địa của server cũng đòi linh khí từ 119. Test `PhoiLeNguCac` dựng Tiềm Long bằng phôi 119, 120 mua ở Ngự Các, khảm, kích hoạt rồi hợp bộ.
 
 ## 1. Quyết định của chủ dự án (27/12/2026)
 
 - Viên đá khảm (Âm, Dương Linh Thạch 2/18 của JX2) gọi là **Hào Thạch** vì "linh thạch" là tiền của game. Mọi món khác giữ tên server: Tụ Linh Đỉnh, Linh Thạch Nguyên Thạch, Linh Thạch bao, Vòng Thái Hư Bát Quái, Thần Mộc, Tử Kim Bát Quái, Thần Du Chân Nhân, Công Dã.
 - Trang bị linh khí chỉ có phôi Thiên Địa Huyền Hoàng linh khí 120, bán như VNG. Đồ khác không khảm được. Không làm kỹ năng sống.
+- Bán thêm phôi linh khí 119 đủ 15 loại như phôi 120, cùng giá, để hợp được bộ Bát Quái [Đ: chủ dự án chốt 27/12/2026, server không bán phôi lẻ].
 - Kích hoạt trả theo bảng server. Món chưa kích hoạt không góp quẻ kép.
 - Linh Thạch Nguyên Thạch cấp 1 tới 7 (đã có từ lô lặt vặt nhóm B) là nguồn lượt của Tụ Linh Đỉnh: mỗi viên cộng 1 lượt đúng cấp.
 - Hợp thành Hào Thạch bằng phối phương bật như bản Trung Quốc (639 tấm, 47 công thức không cần tấm), dù server VNG offline đã tắt mục này.
@@ -36,6 +37,7 @@ Trạng thái: vòng 1 (Hào Thạch, Tụ Linh Đỉnh, khảm, quẻ), vòng 2
 - Phôi Thiên Địa Huyền Hoàng theo `script/equip_shop/equip_shop.lua` (`g_tBaguaItem`, `SetItemMaxLingQi(…, 120)`): khôi, giáp, trang (mẫu 85 cho nam, 87 cho nữ; game không có mẫu 86, 88) và 12 vũ khí cấp 70. Món phẩm Thường, không dòng, ba lỗ trống, giới hạn linh khí 120.
 - Server có code bán nhưng bảng `equip_shop_goods` không bày phôi nào. Game bán ở Ngự Các mục Kỳ Trân Các, 150 xu (300 linh thạch, Ngự Các khóa 3.000) mỗi món [Đ]. Khôi, giáp, trang lấy theo giới tính nhân vật lúc mua. Mua bằng linh thạch khóa thì món khóa.
 - Giới hạn 120 là số chẵn nên phôi chỉ ra được Khôn, Ly, Tốn, Đoài (mục 2.4).
+- **Phôi linh khí 119** [Đ: chủ dự án chốt 27/12/2026, server không bán phôi lẻ]: đủ 15 loại như phôi 120, id `phoi_bq_le_<đuôi id phôi 120>` (`BatQuai.PHOI_LE`, ví dụ `phoi_bq_le_helm`, `phoi_bq_le_2_39`), cùng mẫu, lời dẫn, icon và giá 150 xu. Giới hạn linh khí của món lấy theo id lúc mua (`BatQuai.PhoiLk`). Tên ở Ngự Các thêm "(linh khí 119)" sau tên phôi; dòng công dụng ghi "Trang bị linh khí 119 (lẻ)" và bốn quẻ ra được Càn, Khảm, Chấn, Cấn. Món trong hành trang giữ tên mẫu, thẻ đồ ghi "Linh khí x/119".
 - Trang bị linh khí và món có lỗ Đá quý không giao nhau (phôi không có trong bảng đục lỗ).
 
 ### 2.3 Khảm
@@ -210,7 +212,7 @@ Thần Du Chân Nhân ở server còn đưa vào Thái Hư Huyễn Cảnh, đổ
 | Lệnh | `Assets/Game/Core/Sim/Game.BatQuai.cs`; vòng 3 `Game.BatQuai.Bo.cs`; vòng 4 `Game.BatQuai.Rut.cs` |
 | Nguồn gắn vào hệ khác | `Game.TurnInSectTask` (`BqSectPf`), `Game.EndBattle` (`BqBattleLuot`), `Game.Harvest` (`BqTreeVong`), `Game.UseGoods` (`BqUseBag`) |
 | Quẻ kép, dòng bộ | `Chars.CalcStats` (`Chars.BqSuitWorn`), `Game.BuildProcs` |
-| Mua phôi | `Game.BuyGoods`, `CartCost` (`Game.Shop.cs`) |
+| Mua phôi (120 và 119) | `Game.BuyGoods`, `CartCost` (`Game.Shop.cs`), giới hạn linh khí ở `Game.BqPhoi` theo `BatQuai.PhoiLk` |
 | Hội thoại | `Assets/Game/Runtime/UI/HudBatQuai.cs`; vòng 4 `HudBatQuai.Rut.cs` (rút, Thiên Cơ Toàn, hợp thành, Nguyên Thạch ở Chủ tiệm tạp hóa) |
 | Thẻ Hào Thạch, Tụ Linh Đỉnh, Bảo Điển | `BagPanel.BqStoneBox`, `BqDinhBox`, `BqBookBox` |
 | Khối Bát Quái trên thẻ đồ | `GearUi.BqBlock` |
@@ -242,7 +244,7 @@ Hiệu ứng có tác dụng của các viên lưu ở `Affix` như dòng đồ 
 | 407 tới 414 | Vòng Thái Hư Khảm, Khôn, Chấn, Tốn, Càn, Đoài, Cấn, Ly | `坎a0`, `坤a0`, `震a0`, `巽a0`, `quest_007a0`, `兑a0`, `艮a0`, `离a0` |
 | 415, 416 | Thần Mộc, Tử Kim Bát Quái | `baguapan_a0`, `zijinbaguapan_a0` |
 | 417 | Linh Thạch bao cấp 7 | `coll_038a0` |
-| 418 tới 432 | 15 phôi Thiên Địa Huyền Hoàng | tranh lớn mẫu nam 103_85, 100_85, 101_85 và 12 vũ khí |
+| 418 tới 432 | 15 phôi Thiên Địa Huyền Hoàng (phôi 119 dùng chung ô của phôi 120 cùng loại) | tranh lớn mẫu nam 103_85, 100_85, 101_85 và 12 vũ khí |
 | 433 | Bát Quái Bảo Điển | `coll_067a0` |
 | 434 | Thiên Cơ đồ, Vạn Bảo Các Vạn Bảo đồ | `神兵锻图碎片a0` |
 | 435 | Xích Thiết Tinh | `赤铁砂a0` |
@@ -251,7 +253,7 @@ Hiệu ứng có tác dụng của các viên lưu ở `Affix` như dòng đồ 
 
 ## 8. Các chỗ tự quyết [Đ]
 
-1. Giá Ngự Các: phôi 150 xu, Vòng Thái Hư 10 xu, Thần Mộc, Tử Kim 20 xu (server không bán).
+1. Giá Ngự Các: phôi 150 xu (cả phôi 120 và 119), Vòng Thái Hư 10 xu, Thần Mộc, Tử Kim 20 xu (server không bán).
 2. Lần lăn trị số của viên gieo lúc khảm (viên xếp chồng), không phải hạt giống riêng của viên.
 3. Khảm không tốn tiền.
 4. Dòng quẻ kép lấy giữa khoảng (0,5), chỉ món đã kích hoạt góp, dòng dưới cấp tối thiểu không có.
@@ -272,10 +274,11 @@ Hiệu ứng có tác dụng của các viên lưu ở `Affix` như dòng đồ 
 19. Tên tấm phối phương "Hào Thạch phối phương cấp n (vị trí)", icon 配方技能书.
 20. Túi Bảo Thạch 30 xu, Vạn Bảo đồ 100 xu ở Ngự Các (server không có nguồn); Mảnh Linh Thạch, mảnh phối phương kèm theo chưa làm.
 21. Sư môn lần 5, chiến trường Nhạn Môn Quan của auto cũng cộng lượt.
+22. Phôi linh khí 119 đủ 15 loại bán ở Ngự Các cùng giá phôi 120 (chủ dự án chốt 27/12/2026, server không bán phôi lẻ); tên ở Ngự Các thêm "(linh khí 119)" do agent code đặt, ghi ở mục 7 của `giao-dien/trang-bi.md`.
 
 ## 9. Việc còn lại
 
-- **Bộ Bát Quái:** trang bị linh khí lẻ để hợp được bộ (đầu tài liệu); bộ Thiên Địa, Thiên Thánh, Tam Hoàng (81028–81043) server không hợp được, chờ chủ dự án quyết.
+- **Bộ Bát Quái:** bộ Thiên Địa, Thiên Thánh, Tam Hoàng (81028–81043) server không hợp được, chờ chủ dự án quyết.
 - **Chưa làm vì game chưa có hệ:** Ngân Hổ phù (Nguyên Thạch cấp 3, 4), Thiên Nhãn Phù Chỉ, Mảnh Linh Thạch với Huyễn Linh Sa, Tụ Linh Sa, mảnh phối phương với Thiên Cơ Bảo Lục, Túi phối phương Vạn Bảo Các. Sát Thủ Đường phiên khác làm, gắn `BqGivePf`. Thái Hư Huyễn Cảnh phiên khác làm.
 - **Server tắt:** tháo không mất đồ ở Học trò Thợ rèn Lưu; chuyển hóa trang bị linh khí lấy Xích Thiết Tinh (không nhận đồ Thiên Địa Huyền Hoàng).
 - Cân bằng: dòng Hào Thạch, quẻ kép và bộ lấy đúng trị server. Mặc đủ bốn món là 12 dòng quẻ kép cộng dòng bộ; nếu quá mạnh thì thêm hệ số như `SET_K` sau khi chủ dự án thử.

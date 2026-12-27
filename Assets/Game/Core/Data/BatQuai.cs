@@ -1,6 +1,6 @@
 // Linh Thạch Bát Quái (灵石·八卦) của JX2, vòng 1 và 2 (docs/thiet-ke/bat-quai.md; tra cứu research/linh-thach-bat-quai của jx2-combat-formula).
 // Chủ dự án chốt 27/12/2026: viên đá khảm (Linh Thạch 2/18 của JX2) gọi là Hào Thạch vì "linh thạch" là tiền của game; món khác giữ tên server.
-// Trang bị linh khí chỉ có phôi Thiên Địa Huyền Hoàng linh khí 120 bán ở Ngự Các (equip_shop.lua g_tBaguaItem). Khảm đủ ba viên, tổng linh khí
+// Trang bị linh khí là phôi Thiên Địa Huyền Hoàng linh khí 120 (equip_shop.lua g_tBaguaItem) và 119 (chủ dự án chốt 27/12/2026) bán ở Ngự Các. Khảm đủ ba viên, tổng linh khí
 // bằng giới hạn thì thành món Bát Quái; thứ tự Âm (linh khí chẵn), Dương (lẻ) của ba hào ra quẻ; Thần Du Chân Nhân kích hoạt; mỗi cặp món Bát
 // Quái đã kích hoạt đang mặc cho thêm một dòng quẻ kép. Bảng 137 dòng, cấp tối thiểu, 64 quẻ kép ở BatQuaiData.cs (Tools/Jx2Gen/gen_batquai.py);
 // luật chạy ở Sim/Game.BatQuai.cs, dòng quẻ kép cộng ở Chars.CalcStats.
@@ -26,9 +26,12 @@ namespace LacKiem.Data
         public const string ROLE_TD = "thandu", ROLE_CD = "congda";
         /// <summary>NPC của hệ (thêm sau, không nhận thư sư môn để chuỗi ngẫu nhiên của sim giữ như trước)</summary>
         public static bool IsNpc(NpcDef n) => n != null && (n.Role == ROLE_TD || n.Role == ROLE_CD);
-        /// <summary>Số hào của món Bát Quái; linh khí của phôi Thiên Địa Huyền Hoàng (equip_shop.lua: nEquipLingqi = 120); cấp mở mục kích hoạt ở Thần Du Chân Nhân</summary>
+        /// <summary>
+        /// Số hào của món Bát Quái; linh khí của phôi Thiên Địa Huyền Hoàng (equip_shop.lua: nEquipLingqi = 120) và của phôi lẻ 119 (chủ dự án chốt
+        /// 27/12/2026, server không bán phôi lẻ [Đ]); cấp mở mục kích hoạt ở Thần Du Chân Nhân
+        /// </summary>
         public const int HAO = 3;
-        public const double LK_PHOI = 120, ACT_LVL = 70;
+        public const double LK_PHOI = 120, LK_PHOI_LE = 119, ACT_LVL = 70;
         /// <summary>Tên bốn ô theo lời NPC server (Mão, Y phục, Vũ khí, Hạ y); ô của lingshiattr: 0 đầu, 1 áo, 2 vũ khí, 3 quần</summary>
         public static readonly string[] PART_NAME = { "Mão", "Y phục", "Vũ khí", "Hạ y" };
         public static readonly string[] PART_SLOT = { "helm", "armor", "weapon", "pants" };
@@ -296,12 +299,28 @@ namespace LacKiem.Data
             ("phoi_bq_11_15", "11_15", null, "Thiên Địa Huyền Hoàng Trảo", WPN_DESC), ("phoi_bq_7_15", "7_15", null, "Thiên Địa Huyền Hoàng Nhẫn", WPN_DESC),
         };
         const string WPN_DESC = "Trời đất bao la, vạn vật biến hóa không ngừng, vật này có đủ năng lực để thích ứng với sự biến hóa của càn khôn.";
-        public static int PhoiOf(string id) { if (id == null) return -1; for (int i = 0; i < PHOI.Length; i++) if (PHOI[i].Id == id) return i; return -1; }
+        /// <summary>
+        /// Phôi linh khí 119 (chủ dự án chốt 27/12/2026, server không bán phôi lẻ [Đ]): 27 bộ Bát Quái bộ nào cũng cần ít nhất một quẻ lẻ (Càn, Khảm,
+        /// Chấn, Cấn) mà phôi 120 chỉ ra quẻ chẵn. Cùng 15 mẫu, lời dẫn, icon, giá với phôi 120 cùng chỉ số, tên thêm "(linh khí 119)"; id "phoi_bq_le_" + đuôi id phôi 120
+        /// </summary>
+        public static readonly string[] PHOI_LE = PhoiLeIds();
+        const string PHOI_PRE = "phoi_bq_", PHOI_LE_PRE = "phoi_bq_le_";
+        static string[] PhoiLeIds() { var r = new string[PHOI.Length]; for (int i = 0; i < PHOI.Length; i++) r[i] = PHOI_LE_PRE + PHOI[i].Id.Substring(PHOI_PRE.Length); return r; }
+        /// <summary>Chỉ số mẫu (trong PHOI) của phôi 120 hay phôi lẻ 119; −1 khi không phải phôi</summary>
+        public static int PhoiOf(string id)
+        {
+            if (id == null || !id.StartsWith(PHOI_PRE, StringComparison.Ordinal)) return -1;
+            for (int i = 0; i < PHOI.Length; i++) if (PHOI[i].Id == id || PHOI_LE[i] == id) return i;
+            return -1;
+        }
         public static bool IsPhoi(string id) => PhoiOf(id) >= 0;
+        public static bool IsPhoiLe(string id) => id != null && id.StartsWith(PHOI_LE_PRE, StringComparison.Ordinal) && Array.IndexOf(PHOI_LE, id) >= 0;
+        /// <summary>Giới hạn linh khí của món mua từ phôi id (119 hay 120); 0 khi không phải phôi</summary>
+        public static double PhoiLk(string id) => IsPhoiLe(id) ? LK_PHOI_LE : IsPhoi(id) ? LK_PHOI : 0;
         /// <summary>Mẫu của phôi theo giới tính nhân vật ("nu" lấy mẫu nữ khi có)</summary>
         public static string PhoiTpl(string id, string gender) { int i = PhoiOf(id); return i < 0 ? null : gender == "nu" && PHOI[i].Female != null ? PHOI[i].Female : PHOI[i].Male; }
 
-        /// <summary>Ô atlas jx2goods đầu tiên của khối (gen_goods.py BQ_FIRST_CELL, ô cố định 400 tới 432): Hào Thạch Âm 3 tranh, Dương 3 tranh, Tụ Linh Đỉnh, 8 Vòng Thái Hư, Thần Mộc, Tử Kim, Linh Thạch bao, 15 phôi</summary>
+        /// <summary>Ô atlas jx2goods đầu tiên của khối (gen_goods.py BQ_FIRST_CELL, ô cố định 400 tới 432): Hào Thạch Âm 3 tranh, Dương 3 tranh, Tụ Linh Đỉnh, 8 Vòng Thái Hư, Thần Mộc, Tử Kim, Linh Thạch bao, 15 phôi (phôi 119 dùng chung ô của phôi 120)</summary>
         public const int CELL = 400;
         static int StoneCell(bool yang, int lv) => CELL + (yang ? 3 : 0) + (lv <= 3 ? 0 : lv <= 6 ? 1 : 2);
         static int Q(int lv) => lv <= 2 ? 1 : lv <= 4 ? 2 : lv <= 6 ? 3 : 4;
@@ -337,8 +356,17 @@ namespace LacKiem.Data
                 // Server ghi "chí âm" cả ở viên Dương (lỗi của bản Việt), game sửa thành "chí dương"
                 g = new GoodsLook { Name = (s.Yang ? "Dương" : "Âm") + " Hào Thạch cấp " + s.Lv, Kind = "Hào Thạch", Desc = "Bảo thạch tụ tập linh khí chí " + (s.Yang ? "dương" : "âm") + " của tam giới, có thể mang lại năng lực rất lớn.", Art = "jx2goods:" + StoneCell(s.Yang, s.Lv), Quality = Q(s.Lv) };
             else if (pi >= 0)
-                g = new GoodsLook { Name = PHOI[pi].Name, Kind = "Trang bị linh khí", Desc = PHOI[pi].Desc, Art = "jx2goods:" + (CELL + 18 + pi), Quality = 3 };
+                // Phôi 119 thêm "(linh khí 119)" sau tên để phân biệt ở Ngự Các (tên agent code đặt, chờ agent thiết kế: giao-dien/trang-bi.md mục 7)
+                g = new GoodsLook { Name = PHOI[pi].Name + (IsPhoiLe(id) ? $" (linh khí {Js.Grp(LK_PHOI_LE)})" : ""), Kind = "Trang bị linh khí", Desc = PHOI[pi].Desc, Art = "jx2goods:" + (CELL + 18 + pi), Quality = 3 };
             return dyn[id] = g;
+        }
+
+        /// <summary>Bốn quẻ phôi có giới hạn linh khí lẻ (odd) hay chẵn ra được: "Càn, Khảm, Chấn, Cấn" hay "Khôn, Ly, Tốn, Đoài"</summary>
+        static string PhoiGuaText(bool odd)
+        {
+            var r = new List<string>(4);
+            foreach (int g in new[] { QIAN, KUN, KAN, LI, ZHEN, XUN, GEN, DUI }) if (GuaOdd(g) == odd) r.Add(GUA_NAME[g]);
+            return string.Join(", ", r);
         }
 
         /// <summary>Dòng công dụng ở thẻ món (Shops.UseLine); null khi không phải món của hệ này</summary>
@@ -359,7 +387,11 @@ namespace LacKiem.Data
             if (id == VAN_BAO_DO) return "Dùng: cộng 1 lượt phối phương cấp 4 tới 7 vào Tụ Linh Đỉnh (cấp 4 50%, cấp 5 25%, cấp 6 20%, cấp 7 5%).";
             int pk = PfIdx(id);
             if (pk >= 0) return "Công thức: " + PfText(PF[pk]) + ". Hợp thành ở Công Dã.";
-            if (IsPhoi(id)) return $"Trang bị linh khí {Js.Grp(LK_PHOI)}, ba lỗ trống. Khảm đủ ba Hào Thạch đúng vị trí, tổng linh khí bằng {Js.Grp(LK_PHOI)} thì thành trang bị Bát Quái. Mua xong vào hành trang; khôi, giáp, trang theo giới tính nhân vật.";
+            if (IsPhoi(id))
+            {
+                double lk = PhoiLk(id); bool odd = Yang(lk);
+                return $"Trang bị linh khí {Js.Grp(lk)} ({(odd ? "lẻ" : "chẵn")}), ba lỗ trống. Khảm đủ ba Hào Thạch đúng vị trí, tổng linh khí bằng {Js.Grp(lk)} thì thành trang bị Bát Quái quẻ {PhoiGuaText(odd)}. Mua xong vào hành trang; khôi, giáp, trang theo giới tính nhân vật.";
+            }
             var s = StoneOf(id);
             if (s != null) return $"{Text(s.Attr, s.Lv, null, !Alive(s.Attr, s.Lv))}. Vị trí: {PART_NAME[s.Part]}. Cấp {s.Lv}, linh khí {Js.Num(s.Lk)} ({(s.Yang ? "Dương" : "Âm")}). Khảm vào trang bị linh khí ở thẻ món này.";
             return null;

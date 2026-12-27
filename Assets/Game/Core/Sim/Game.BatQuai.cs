@@ -143,13 +143,13 @@ namespace LacKiem.Sim
         /* ---------- Phôi Thiên Địa Huyền Hoàng ---------- */
         /// <summary>
         /// Phôi mua ở Ngự Các (equip_shop.lua: AddItem với dòng trống rồi SetItemMaxLingQi 120): món đúng mẫu theo giới tính, phẩm Thường, không dòng,
-        /// giới hạn linh khí 120; mua bằng linh thạch khóa thì món khóa. Null khi chưa nạp bảng mẫu
+        /// giới hạn linh khí theo id phôi (120, phôi lẻ 119 do chủ dự án chốt 27/12/2026); mua bằng linh thạch khóa thì món khóa. Null khi chưa nạp bảng mẫu
         /// </summary>
         Item BqPhoi(string goodsId, bool locked)
         {
             var t = Jx2Items.Get(BatQuai.PhoiTpl(goodsId, C.Gender)); if (t == null) return null;
             var it = Items.FromTpl(t, C.NextId++, C.Sect);
-            it.Affix = new List<Affix>(); it.Lk = BatQuai.LK_PHOI; it.Hao = null; it.Kh = null;
+            it.Affix = new List<Affix>(); it.Lk = BatQuai.PhoiLk(goodsId); it.Hao = null; it.Kh = null;
             if (locked) it.Bind = true;
             return it;
         }

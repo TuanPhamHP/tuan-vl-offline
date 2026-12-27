@@ -153,7 +153,8 @@ namespace LacKiem.Data
             // Đấu hồn: trị sát khí thành 10 (Data/SatKhi.cs). Server không bày ở Ngự Các; chủ dự án chốt 27/12/2026 bán 15 linh thạch một viên
             SatKhi.DAU_HON,
             // Bát Quái (Data/BatQuai.cs, docs/thiet-ke/bat-quai.md): Linh Thạch bao cấp 7 (ib.txt dòng 50), tám Vòng Thái Hư, Thần Mộc, Tử Kim Bát Quái
-            // để kích hoạt, phôi Thiên Địa Huyền Hoàng linh khí 120 (khôi, giáp, trang theo giới tính, 12 vũ khí); mua phôi xong vào hành trang
+            // để kích hoạt, phôi Thiên Địa Huyền Hoàng linh khí 120 và linh khí 119 (khôi, giáp, trang theo giới tính, 12 vũ khí; phôi 119 chủ dự án
+            // chốt 27/12/2026 để có quẻ lẻ cho bộ Bát Quái); mua phôi xong vào hành trang
             BatQuai.BAO7, BatQuai.VONG[0], BatQuai.VONG[1], BatQuai.VONG[2], BatQuai.VONG[3], BatQuai.VONG[4], BatQuai.VONG[5], BatQuai.VONG[6], BatQuai.VONG[7],
             BatQuai.THAN_MOC, BatQuai.TU_KIM,
             // Bát Quái vòng 3: Xích Thiết Tinh làm vật thêm vào khi hợp bộ, tách bộ (server không bán, nguồn ở Thái Hư Huyễn Cảnh chưa có)
@@ -162,6 +163,8 @@ namespace LacKiem.Data
             BatQuai.THIEN_CO_TOAN, BatQuai.THIEN_CO_DO, BatQuai.TUI_BAO_THACH, BatQuai.VAN_BAO_DO,
             BatQuai.PHOI[0].Id, BatQuai.PHOI[1].Id, BatQuai.PHOI[2].Id, BatQuai.PHOI[3].Id, BatQuai.PHOI[4].Id, BatQuai.PHOI[5].Id, BatQuai.PHOI[6].Id, BatQuai.PHOI[7].Id,
             BatQuai.PHOI[8].Id, BatQuai.PHOI[9].Id, BatQuai.PHOI[10].Id, BatQuai.PHOI[11].Id, BatQuai.PHOI[12].Id, BatQuai.PHOI[13].Id, BatQuai.PHOI[14].Id,
+            BatQuai.PHOI_LE[0], BatQuai.PHOI_LE[1], BatQuai.PHOI_LE[2], BatQuai.PHOI_LE[3], BatQuai.PHOI_LE[4], BatQuai.PHOI_LE[5], BatQuai.PHOI_LE[6], BatQuai.PHOI_LE[7],
+            BatQuai.PHOI_LE[8], BatQuai.PHOI_LE[9], BatQuai.PHOI_LE[10], BatQuai.PHOI_LE[11], BatQuai.PHOI_LE[12], BatQuai.PHOI_LE[13], BatQuai.PHOI_LE[14],
             // Ngôi Sao May Mắn, Nữ Oa Bảo Hạp: Ngự Các JX2 mục Lạc Viên (ib.txt; docs/thiet-ke/ngoi-sao-bao-hap.md)
             NgoiSao.SAO, NgoiSao.NU_OA,
         };
@@ -233,6 +236,11 @@ namespace LacKiem.Data
             [BatQuai.PHOI[4].Id] = BatQuai.PHOI_XU, [BatQuai.PHOI[5].Id] = BatQuai.PHOI_XU, [BatQuai.PHOI[6].Id] = BatQuai.PHOI_XU, [BatQuai.PHOI[7].Id] = BatQuai.PHOI_XU,
             [BatQuai.PHOI[8].Id] = BatQuai.PHOI_XU, [BatQuai.PHOI[9].Id] = BatQuai.PHOI_XU, [BatQuai.PHOI[10].Id] = BatQuai.PHOI_XU, [BatQuai.PHOI[11].Id] = BatQuai.PHOI_XU,
             [BatQuai.PHOI[12].Id] = BatQuai.PHOI_XU, [BatQuai.PHOI[13].Id] = BatQuai.PHOI_XU, [BatQuai.PHOI[14].Id] = BatQuai.PHOI_XU,
+            // Phôi linh khí 119 cùng giá phôi 120 (chủ dự án chốt 27/12/2026, server không bán phôi lẻ [Đ])
+            [BatQuai.PHOI_LE[0]] = BatQuai.PHOI_XU, [BatQuai.PHOI_LE[1]] = BatQuai.PHOI_XU, [BatQuai.PHOI_LE[2]] = BatQuai.PHOI_XU, [BatQuai.PHOI_LE[3]] = BatQuai.PHOI_XU,
+            [BatQuai.PHOI_LE[4]] = BatQuai.PHOI_XU, [BatQuai.PHOI_LE[5]] = BatQuai.PHOI_XU, [BatQuai.PHOI_LE[6]] = BatQuai.PHOI_XU, [BatQuai.PHOI_LE[7]] = BatQuai.PHOI_XU,
+            [BatQuai.PHOI_LE[8]] = BatQuai.PHOI_XU, [BatQuai.PHOI_LE[9]] = BatQuai.PHOI_XU, [BatQuai.PHOI_LE[10]] = BatQuai.PHOI_XU, [BatQuai.PHOI_LE[11]] = BatQuai.PHOI_XU,
+            [BatQuai.PHOI_LE[12]] = BatQuai.PHOI_XU, [BatQuai.PHOI_LE[13]] = BatQuai.PHOI_XU, [BatQuai.PHOI_LE[14]] = BatQuai.PHOI_XU,
             // Ngôi Sao May Mắn 50 xu, Nữ Oa Bảo Hạp 2 xu (ib.txt mục Lạc Viên trang 2 ô 1-3, trang 1 ô 3-1)
             [NgoiSao.SAO] = NgoiSao.SAO_XU, [NgoiSao.NU_OA] = NgoiSao.NU_OA_XU,
         };

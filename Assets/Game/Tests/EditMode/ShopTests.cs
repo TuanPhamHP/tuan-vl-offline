@@ -225,6 +225,8 @@ namespace LacKiem.Tests
             };
             foreach (var v in BatQuai.VONG) lsT = lsT.Append((v, 20.0)).ToArray();
             foreach (var ph in BatQuai.PHOI) lsT = lsT.Append((ph.Id, 300.0)).ToArray();
+            // Phôi linh khí 119 cùng giá phôi 120 (chủ dự án chốt 27/12/2026)
+            foreach (var ph in BatQuai.PHOI_LE) lsT = lsT.Append((ph, 300.0)).ToArray();
 
             foreach (var (id, price) in lsT)
             {

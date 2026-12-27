@@ -204,10 +204,11 @@ namespace LacKiem.Tests
         }
 
         /* ---------- Vòng 3: bộ Bát Quái ---------- */
-        /// <summary>Món Bát Quái đã kích hoạt dựng thẳng (phôi đổi giới hạn linh khí, hào đặt sẵn theo quẻ g, cấp lv): giới hạn lẻ cho quẻ lẻ</summary>
+        /// <summary>Món Bát Quái đã kích hoạt dựng thẳng (phôi mua ở Ngự Các, hào đặt sẵn theo quẻ g, cấp lv): quẻ lẻ mua phôi linh khí 119</summary>
         static Item BqItem(Game g, string phoi, int gua, int lv)
         {
-            var it = Phoi(g, phoi); bool odd = BatQuai.GuaOdd(gua); it.Lk = odd ? 119 : 120;
+            bool odd = BatQuai.GuaOdd(gua);
+            var it = Phoi(g, odd ? BatQuai.PHOI_LE[BatQuai.PhoiOf(phoi)] : phoi); Assert.AreEqual(odd ? 119 : 120, it.Lk, "giới hạn linh khí theo phôi mua");
             var h = new List<HaoSlot>(); double left = it.Lk.Value;
             for (int k = 0; k < 3; k++)
             {
@@ -223,6 +224,71 @@ namespace LacKiem.Tests
             var r = new[] { BqItem(g, "phoi_bq_helm", s.Gua[0], lv), BqItem(g, "phoi_bq_armor", s.Gua[1], lv), BqItem(g, "phoi_bq_2_39", s.Gua[2], lv), BqItem(g, "phoi_bq_pants", s.Gua[3], lv) };
             if (wear) foreach (var it in r) { g.Equip(it); Assert.AreSame(it, g.C.Equip[it.Slot], it.Slot); }
             return r;
+        }
+
+        /// <summary>Khảm ba Hào Thạch thật cấp 7 (ba dòng lingshiattr khác mã ở ô của món, linh khí đúng Âm, Dương từng hào, tổng bằng giới hạn) cho ra quẻ gua</summary>
+        static void KhamQue(Game g, Item it, int gua)
+        {
+            int part = BatQuai.PartOf(it.Slot); double lim = it.Lk.Value;
+            var rows = BatQuai.ROWS.Where(r => r.Part == part && r.Has(7)).ToArray();
+            IEnumerable<double> Lks(HtRow r, int k) { for (double v = System.Math.Ceiling(r.LkMin[6]); v <= r.LkMax[6]; v++) if (BatQuai.Yang(v) == BatQuai.GuaYang(gua, k)) yield return v; }
+            foreach (var a in rows) foreach (var b in rows) foreach (var c in rows)
+                {
+                    if (a.Id == b.Id || a.Id == c.Id || b.Id == c.Id) continue;
+                    foreach (var x in Lks(a, 0)) foreach (var y in Lks(b, 1))
+                        {
+                            double z = lim - x - y;
+                            if (z < c.LkMin[6] || z > c.LkMax[6] || BatQuai.Yang(z) != BatQuai.GuaYang(gua, 2)) continue;
+                            Kham(g, it, (a.Id, 7, x), (b.Id, 7, y), (c.Id, 7, z)); Assert.AreEqual(gua, BatQuai.Gua(it), it.Slot); return;
+                        }
+                }
+            Assert.Fail($"không tìm được ba viên cho quẻ {BatQuai.GUA_NAME[gua]} ở {it.Slot}, linh khí {lim}");
+        }
+
+        [Test]
+        public void PhoiLeNguCac()
+        {
+            Need();
+            // Phôi linh khí 119 (chủ dự án chốt 27/12/2026): đủ 15 loại như phôi 120, cùng giá, cùng icon; tên, công dụng ghi 119 và quẻ lẻ
+            Assert.AreEqual(15, BatQuai.PHOI_LE.Length); Assert.AreEqual("phoi_bq_le_helm", BatQuai.PHOI_LE[0]); Assert.AreEqual("phoi_bq_le_7_15", BatQuai.PHOI_LE[14]);
+            var nc = Shops.Of(Shops.NGU_CAC); var nck = Shops.Of(Shops.NGU_CAC_KHOA);
+            for (int i = 0; i < BatQuai.PHOI.Length; i++)
+            {
+                string a = BatQuai.PHOI[i].Id, b = BatQuai.PHOI_LE[i];
+                Assert.AreEqual(i, BatQuai.PhoiOf(b)); Assert.IsTrue(BatQuai.IsPhoiLe(b)); Assert.IsFalse(BatQuai.IsPhoiLe(a));
+                Assert.AreEqual(120, BatQuai.PhoiLk(a)); Assert.AreEqual(119, BatQuai.PhoiLk(b));
+                Assert.AreEqual(ItemLooks.Goods(a).Art, ItemLooks.Goods(b).Art, "dùng chung ô của phôi 120");
+                Assert.AreEqual(ItemLooks.Goods(a).Name + " (linh khí 119)", ItemLooks.Goods(b).Name);
+                StringAssert.Contains("linh khí 119 (lẻ)", BatQuai.UseLine(b)); StringAssert.Contains("quẻ Càn, Khảm, Chấn, Cấn", BatQuai.UseLine(b));
+                StringAssert.Contains("linh khí 120 (chẵn)", BatQuai.UseLine(a)); StringAssert.Contains("quẻ Khôn, Ly, Tốn, Đoài", BatQuai.UseLine(a));
+                Assert.AreEqual(Shops.Good(nc, a).Price, Shops.Good(nc, b).Price, b); Assert.AreEqual(Shops.Good(nck, a).Price, Shops.Good(nck, b).Price, b);
+                Assert.AreEqual("Kỳ Trân Các", Shops.NguCacTab(b));
+            }
+            // Mua bằng linh thạch khóa: món khóa, giới hạn 119, mẫu theo giới tính
+            var g = Hero(); var c = g.C; c.LsK += 5000; int n0 = c.Bag.Count;
+            Assert.IsTrue(g.BuyGoods(Shops.NGU_CAC_KHOA, BatQuai.PHOI_LE[0], 1));
+            var lk = c.Bag[n0]; Assert.AreEqual(119, lk.Lk); Assert.AreEqual(true, lk.Bind); Assert.AreEqual(BatQuai.PhoiTpl(BatQuai.PHOI[0].Id, c.Gender), lk.T);
+            // 27 bộ: bộ nào có khoảng linh khí chứa 119 và 120 thì đủ bốn quẻ bằng phôi Ngự Các (quẻ lẻ phôi 119, quẻ chẵn phôi 120)
+            var ok = BatQuai.SUITS.Where(s => s.LkMin <= 119 && s.LkMax >= 120).ToArray();
+            Assert.GreaterOrEqual(ok.Length, 1, "ít nhất một bộ dựng được bằng phôi Ngự Các");
+            // Dựng thật Tiềm Long (đầu Càn, áo Khôn, vũ khí Đoài, quần Khảm): mua phôi 119, 120, khảm Hào Thạch, kích hoạt, hợp bộ ở Công Dã
+            var tl = BatQuai.Suit(81001); Assert.Contains(tl, ok);
+            string[] phoi = { "phoi_bq_helm", "phoi_bq_armor", "phoi_bq_2_39", "phoi_bq_pants" };
+            var four = new Item[4];
+            for (int k = 0; k < 4; k++)
+            {
+                bool odd = BatQuai.GuaOdd(tl.Gua[k]);
+                four[k] = Phoi(g, odd ? BatQuai.PHOI_LE[BatQuai.PhoiOf(phoi[k])] : phoi[k]);
+                Assert.AreEqual(odd ? 119 : 120, four[k].Lk); KhamQue(g, four[k], tl.Gua[k]);
+                g.Equip(four[k]); Assert.AreSame(four[k], c.Equip[four[k].Slot], four[k].Slot);
+            }
+            CollectionAssert.AreEquivalent(new double?[] { 119, 120, 120, 119 }, four.Select(it => it.Lk), "dùng cả phôi 119 và 120");
+            Stand(g, "jx200_tdcn");
+            foreach (var v in BatQuai.VONG) Give(g, v, 20); Give(g, BatQuai.THAN_MOC, 10); Give(g, BatQuai.TU_KIM, 10);
+            foreach (var it in four) Assert.IsTrue(g.BqAct(it.Slot), g.BqActWhy(it.Slot));
+            Stand(g, "jx350_cdb");
+            Assert.IsTrue(g.BqCompose(81001), g.BqComposeWhy(81001));
+            Assert.IsTrue(four.All(it => it.Bs != null && it.Bs.S == 81001)); Assert.IsNotNull(Chars.BqSuitWorn(c));
         }
 
         [Test]
