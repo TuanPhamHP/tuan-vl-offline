@@ -124,6 +124,16 @@ Nút mức chỉ đổi điều kiện và tranh đồ đang xem; chọn mức t
 | Hết trận | Hết trận | Hôm nay đánh đủ {3} trận rồi, để hai nước còn thở. |
 | Thiếu cấp | Cần cấp {40} | Cần cấp {40}, đang cấp {20}. |
 
+### Boss sư môn
+
+> Bảy cao thủ của bảy phái, sáng một bận, tối một bận, ra đứng trước cổng nhà mình chờ người tới đánh. Đội nào hạ được thì có Túi tùy thân. Ai đã báo danh với Đặc sứ Võ Lâm còn được nhặt Túi cao thủ rơi quanh xác, mỗi ngày mở một túi thôi, kẻo sư môn họ xót.
+
+### Lan Hoa, Anh Tử
+
+> Lan Hoa cưỡi ngựa bắn tên, bách phát bách trúng, chỉ là chưa biết sẽ trúng ai. Anh Tử đánh tay không, vì binh khí nào cũng gãy trước người ta. Mỗi ngày hai bận, hai người ra Thiên Môn trận nội tập võ, trong túi giắt sẵn mật tịch Ngũ Hành: muốn đọc thì phải mượn, muốn mượn thì phải đánh.
+
+Các dòng của hai thẻ giữ như agent code đã dựng (mục 8).
+
 ## 4. Quà bằng hình
 
 Chủ dự án chốt 25/12/2026: **phần thưởng hiện bằng tranh 2D có sẵn, không liệt kê bằng chữ.**
@@ -185,13 +195,16 @@ Bấm xong thì đóng bảng. Không đi được thì nút xám và câu tình
 | `tranh/pb_ls.png` | 1024 × 336 | tranh đầu Lương Sơn; neo dọc 22% |
 | `tranh/pb_yenvan.png` | 1024 × 335 | tranh đầu Kiếm Đãng Yến Vân; neo dọc 13% |
 | `tranh/pb_yenvan_2.png` | 1024 × 337 | phương án Kiếm Đãng không dùng |
+| `tranh/lan_hoa.png` | 1024 × 337 | tranh đầu Lan Hoa, Anh Tử; neo dọc 3% |
+| `tranh/boss_su_mon.png` | 1024 × 343 | tranh đầu Boss sư môn; neo dọc 42% |
+| `tranh/lan_hoa_2.png` | 1024 × 328 | phương án Lan Hoa không dùng: ở màn điện thoại mất mặt Anh Tử |
 | `icon/the_gioi.png`, `_s` | 512, 128 | icon HUD Thế Giới (hỗn thiên nghi vàng, quả cầu ngọc), thay `nhiem_vu` ở cột trái |
 | `icon/diem_tich_luy.png`, `_s` | 512, 128 | ô quà Điểm tích lũy chiến trường (chồng quân bài đồng) |
 | `icon/the_gioi_2.png`, `_s` | 512, 128 | phương án icon không dùng |
 
 "Neo dọc" là `background-position-y` khi tranh phủ kín bề ngang. So icon với cả hàng HUD: `so-sanh-icon.png`. Tranh boss vẽ Hoàng Long, dùng chung cho cả bốn boss.
 
-Nguồn: Figma AI (GPT Flare) ngày 25/12/2026, hai ảnh `goc/tranh-dau.png` và `goc/luoi-icon.png`, khoảng 18 credit. Năm tranh phó bản vẽ ngày 26/12/2026 cùng model, hai ảnh `goc/tranh-pho-ban-1.png`, `-2.png`, khoảng 18 credit, cắt bằng `cong-cu/cat-pho-ban.py`; thử ba cỡ màn ở `mockup/pho-ban.jpg`. Tên tệp là `pb_` cộng id phó bản trong code. Cắt bằng `cong-cu/cat.py` và `Art/_Example/vat-pham-linh-thach/cong-cu/cat-luoi.py`.
+Nguồn: Figma AI (GPT Flare) ngày 25/12/2026, hai ảnh `goc/tranh-dau.png` và `goc/luoi-icon.png`, khoảng 18 credit. Năm tranh phó bản vẽ ngày 26/12/2026 cùng model, hai ảnh `goc/tranh-pho-ban-1.png`, `-2.png`, khoảng 18 credit, cắt bằng `cong-cu/cat-pho-ban.py`; thử ba cỡ màn ở `mockup/pho-ban.jpg`. Tên tệp là `pb_` cộng id phó bản trong code. Cắt bằng `cong-cu/cat.py` và `Art/_Example/vat-pham-linh-thach/cong-cu/cat-luoi.py`. Hai tranh boss vẽ ngày 27/12/2026 cùng model, một ảnh `goc/tranh-boss-lan-hoa-su-mon.png`, khoảng 9 credit, cắt bằng `cong-cu/cat-boss.py`.
 
 ## 8. Chưa chốt
 
@@ -201,8 +214,8 @@ Nguồn: Figma AI (GPT Flare) ngày 25/12/2026, hai ảnh `goc/tranh-dau.png` v�
 - Trang bị Tướng Quân và Nguyên Soái của JX2 dùng chung một icon, hai ô nhìn giống nhau, chỉ khác viền.
 - **Thẻ Tàng Kiếm theo luật rơi mới** (chủ dự án 27/12/2026: quái và trùm chỉ rơi thần binh, bộ Tàng Kiếm, Tàng Kiếm vàng, linh thạch; ba lượt miễn phí mỗi ngày): agent code đổi tên nhóm "Qua mỗi ải" thành "Trùm mỗi ải", thêm nhóm "Quái trong ải", câu ghi chú, dòng nhỏ "{3} lượt đầu miễn phí, từ lượt thứ {4} nộp 1 Anh Hùng Thiếp." và đầu thẻ món ("Bộ Tàng Kiếm của trùm", "Thần binh của trùm", "Tàng Kiếm vàng của trùm"); lời dẫn đổi "Lượt đầu miễn phí, từ lượt hai" thành "Ba lượt đầu miễn phí, từ lượt bốn" cho khớp luật. Cần agent thiết kế viết lại theo giọng các thẻ khác. Câu ghi chú nhóm dài quá khoảng 24 ký tự thì tên nhóm bị ép thành cột dọc.
 - Tranh tiền (Đồng) và tinh thiết chưa có (cùng mục Chưa chốt của `tranh-trang-bi.md`), nên phần thưởng tiền và tinh thiết của tab Nhiệm vụ đang ghi bằng một dòng chữ dưới hàng ô quà.
-- **Boss sư môn ở tab Hoạt động** (chủ dự án yêu cầu 26/12/2026, agent code dựng): tab con thứ chín, sau Kiếm Đãng (`QuestsPanel.HoatDong.cs`, `H_BSM`). Tranh đầu đang mượn tranh Boss thế giới (`boss`), lời dẫn là bản tạm của agent code (`BSM_INTRO`): cần agent thiết kế vẽ tranh `boss_su_mon` và viết lại lời dẫn theo giọng các thẻ khác. Các dòng: Cao thủ (bảy boss, map), Giờ ra, Báo danh (Đặc sứ Võ Lâm ở Dương Châu, điều kiện), Hôm nay; quà đội hạ boss và Túi cao thủ, Túi tùy thân đọc từ `BossSuMon`; nút Tới nơi đưa tới Đặc sứ khi chưa báo danh, tới map boss cùng phái khi boss đang ra.
-- **Boss Lan Hoa, Anh Tử ở tab Hoạt động** (chủ dự án yêu cầu 27/12/2026, agent code dựng; `docs/thiet-ke/boss-lan-hoa.md`): tab con thứ mười "Lan Hoa, Anh Tử", sau Boss sư môn (`H_LH`). Tranh đầu đang mượn tranh Boss thế giới (`boss`), lời dẫn là bản tạm của agent code (`LH_INTRO`): cần agent thiết kế vẽ tranh `lan_hoa` (nữ cung kỵ Dương Môn cưỡi ngựa, model client enemy 206, cùng Anh Tử tay không, model 杨延德 enemy 205) và viết lại lời dẫn. Các dòng: Hôm nay (9:30, 14:30 đang có, con nào đã gục, đã bị hạ, đã qua, chưa tới), Giờ ra, Đường đi (Thiên Môn trận nội, một trong bốn chỗ), một dòng chỉ số cho mỗi con (cấp, sinh lực, cách đánh, chiêu dưới 5%), Điều kiện (không giới hạn cấp; auto từ cấp 90 đã vào phái); nhãn trên tranh "Đang ra · còn mm:ss" hay "Đợt sau h:mm"; quà ba nhóm Lục túi, Mật tịch, Trang bị đọc từ `LanHoa.DROP` (hai con chung bảng); nút Tới nơi thần hành tới map, bấm lần nữa chạy tới con còn sống gần nhất. Lời dẫn tạm: "Lan Hoa cưỡi ngựa bắn tên, Anh Tử tay không mà đấm ai cũng ngã, hai người mỗi ngày hai bận rủ nhau ra Thiên Môn trận nội tập võ, bia tập là bất kỳ ai đi ngang qua. Mỗi người mười triệu sinh lực, đi một mình thì đánh tới lúc họ chán bỏ về, rủ thêm người cho nhanh. Hạ ai thì được lục túi người đó: mười món, có khi trúng cả Ngũ Hành Mật tịch mà khắp giang hồ chỉ hai người này còn giữ."
+- **Boss sư môn ở tab Hoạt động** (chủ dự án yêu cầu 26/12/2026, agent code dựng): tab con thứ chín, sau Kiếm Đãng (`QuestsPanel.HoatDong.cs`, `H_BSM`). Tranh và lời dẫn đã xong 27/12/2026 (mục 3, mục 7), chờ duyệt. Các dòng: Cao thủ (bảy boss, map), Giờ ra, Báo danh (Đặc sứ Võ Lâm ở Dương Châu, điều kiện), Hôm nay; quà đội hạ boss và Túi cao thủ, Túi tùy thân đọc từ `BossSuMon`; nút Tới nơi đưa tới Đặc sứ khi chưa báo danh, tới map boss cùng phái khi boss đang ra.
+- **Boss Lan Hoa, Anh Tử ở tab Hoạt động** (chủ dự án yêu cầu 27/12/2026, agent code dựng; `docs/thiet-ke/boss-lan-hoa.md`): tab con thứ mười "Lan Hoa, Anh Tử", sau Boss sư môn (`H_LH`). Tranh và lời dẫn đã xong 27/12/2026 (mục 3, mục 7), chờ duyệt. Các dòng: Hôm nay (9:30, 14:30 đang có, con nào đã gục, đã bị hạ, đã qua, chưa tới), Giờ ra, Đường đi (Thiên Môn trận nội, một trong bốn chỗ), một dòng chỉ số cho mỗi con (cấp, sinh lực, cách đánh, chiêu dưới 5%), Điều kiện (không giới hạn cấp; auto từ cấp 90 đã vào phái); nhãn trên tranh "Đang ra · còn mm:ss" hay "Đợt sau h:mm"; quà ba nhóm Lục túi, Mật tịch, Trang bị đọc từ `LanHoa.DROP` (hai con chung bảng); nút Tới nơi thần hành tới map, bấm lần nữa chạy tới con còn sống gần nhất.
 
 ### 8b. Năm phó bản ở tab Hoạt động (agent code dựng, agent thiết kế bổ sung 26/12/2026)
 

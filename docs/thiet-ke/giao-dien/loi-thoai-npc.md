@@ -59,6 +59,8 @@ Câu lý do chính xác ("Mua cần 150 điểm sư môn") vẫn hiện ở th�
 | `BossSuMon.SAY_PRIZE` | Mỗi ngày lúc 10:00 và 22:00, các vị cao thủ ra đứng ngoài môn phái chờ người tới đánh. Báo danh ở chỗ ta trước. Thắng thì nhận túi bảo bối có mật tịch và vật phẩm sư môn, thua thì nhận lời khuyên. |
 | `BossSuMon.WHY_LVL` | Tư chất không tệ, nhưng còn non quá. Đến cấp 75 quay lại, ta vẫn ngồi đây, ghế này ta mua rồi. |
 | `BossSuMon.WHY_SKILL` | Võ học bổn môn chưa tinh thông đã đòi gặp cao thủ. Về luyện đi, múa trước gương cũng tính. |
+| `MatTichNguon.SAY` | Thời trẻ lão phu đi khắp võ lâm gom mật tịch, gom đủ rồi mới nhớ mình không biết võ. Ngươi có lệnh bài, mảnh sách hay sách cũ thì đưa đây, lão đổi cho cuốn luyện được. |
+| `ChanVoData.SAY` | Chân Quyển luyện tới cấp 99 là hết chỗ luyện, còn người luyện thì chưa hết tham. Mang Quán Thông Quyển tới đây, ta chỉ cho cách luyện thêm tám tầng nữa. |
 | `TranPhai.SAY_INTRO` | Luyện thức mà ra được Mật tịch trấn phái, sư phụ ghen tị thật đấy. Để ta đóng lại thành quyển, thành hay không còn xem vận may và hồ dán. |
 | `TranPhai.SAY_FULL` | Đủ 3 tập Thượng, Trung, Hạ thì ta đóng thành một quyển hoàn chỉnh. Thiếu tập nào thì đọc như chuyện mất trang cuối. |
 | `ArenaText.NPC_LORE` | Ký tên làm chứng hòa ước Thiền Uyên, từ đó mặc áo hai màu cho khỏi ai bảo thiên vị. Tên "Bất Thiên" tự đặt để nhắc mình, thợ giặt thì nhắc chuyện khác. |
