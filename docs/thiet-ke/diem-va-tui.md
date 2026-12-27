@@ -22,6 +22,8 @@ Quy tắc chung đã chốt:
 
 ### 2.1. Điều kiện học kỹ năng (đã chốt)
 
+Thế giới JX2 (game đang chạy) theo server từ 28/12/2026: chỉ võ công cấp 55 đòi 3.000, cấp 80 đòi 10.000, chiêu khác không đòi; xem `danh-vong.md` mục 10. Bảng mốc dưới là của thế giới cũ (Lạc Hà Trấn).
+
 - Mọi kỹ năng không phải chiêu cuối đòi danh vọng từ **0 đến 3.000**.
 - Chiêu cuối (trấn phái, mở ở cấp 60) đòi **10.000**.
 - Kỹ năng vẫn đòi cấp nhân vật như cũ; danh vọng là điều kiện thêm.

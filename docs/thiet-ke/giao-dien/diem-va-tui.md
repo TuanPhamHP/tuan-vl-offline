@@ -198,4 +198,5 @@ Gói web còn dưới 1 MB, nên ghi rõ cỡ cần:
 8. **Lời dẫn vui cho Yếu Quyết:** đang giữ tên hệ thống và dòng tác dụng như tiền lệ mật tịch; nếu muốn mỗi Yếu Quyết một lời dẫn thì viết ở đợt sau.
 9. **Id icon Tục Gia:** `tg_*` là đề xuất, đổi theo id thật khi code Tục Gia.
 10. **Quân hiệu trên nhân vật 3D:** chưa yêu cầu; nếu cần thì làm cùng đợt chiến trường.
+11. **Câu thiếu danh vọng ở bảng Võ công** (agent code viết 28/12/2026, cổng võ công cấp 55, 80 của `danh-vong.md` mục 10): cạnh nút Học hiện "Cần {3.000} danh vọng, đang có {455}." (`Game.FameWhy`), ô "D.Vọng {3.000}" ở dòng Yêu cầu giữ như mục 7.2. Server có câu của sư phụ "Ngươi chưa đủ điểm danh vọng để học võ công mới, hãy đi làm nhiệm vụ để tích lũy điểm danh vọng!", chưa dùng. Chờ agent thiết kế chọn câu.
 11. Kẻ đến cướp Bồ Đề Rụng Vàng là nhân vật khác (chủ dự án), thiết kế hình ở đợt riêng.

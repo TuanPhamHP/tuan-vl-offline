@@ -290,6 +290,8 @@ namespace LacKiem.Runtime.UI
                     var parts = new List<string>(); foreach (var kv in s.Req) { var r = Skills.SKILL[kv.Key]; if (r != null) parts.Add($"{r.Name} cấp {Fmt.Num(kv.Value)}"); }
                     acts.Add(UiB.Note($"  Cần {string.Join(s.ReqAny ? " hoặc " : " và ", parts)}  ", 12, UiB.Bad));
                 }
+                // Thiếu danh vọng (võ công cấp 55 cần 3.000, cấp 80 cần 10.000 như server): "Cần 3.000 danh vọng, đang có 455."
+                else if (why == "fame") acts.Add(UiB.Note($"  {g.FameWhy(s)}  ", 12, UiB.Bad));
                 else if (lv > 0) acts.Add(UiB.Note($"  {Fmt.Num(k.Xp)} kinh nghiệm, {Fmt.Money(k.Money)}  ", 12, ok ? "#d8cfbe" : UiB.Bad));
             }
             else

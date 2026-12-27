@@ -27,13 +27,26 @@ namespace LacKiem.Data
         public const double FAME_ULT = 10000, FAME_SKILL_MAX = 3000;
 
         /// <summary>
+        /// Thế giới JX2, cổng danh vọng của server (chủ dự án bật ngày 28/12/2026): mọi cấp của võ công cấp 55 đòi 3.000, của võ công cấp 80
+        /// (trấn phái) đòi 10.000. Server ghi số này ở cột 4 bảng SKILLS của từng sư phụ (script/&lt;khu&gt;/&lt;phái&gt;/npc/*.lua) và
+        /// canlearnskill (script/global/技能树操作.lua dòng 47) so GetReputation() với số của cấp sắp học: xét danh vọng chung (c.Fame), chỉ so,
+        /// không trừ (chỉ trừ kinh nghiệm và tiền). Cả 14 chiêu cấp 55 có cột 4 là 3.000, cả 21 chiêu cấp 80 là 10.000; các chiêu thường
+        /// đòi 30 tới 1.200 ở server nhưng chưa bật (chỉ bật hai mốc chủ dự án chốt)
+        /// </summary>
+        public const double JX2_FAME_55 = 3000, JX2_FAME_80 = 10000;
+        /// <summary>Cấp nhân vật học cấp 1 của võ công cấp 55, cấp 80 (SkillDef.Unlock, đọc từ script sư phụ)</summary>
+        public const double JX2_LV_55 = 55, JX2_LV_80 = 80;
+
+        /// <summary>
         /// Danh vọng một chiêu đòi để học và lên cấp, theo cấp mở của chiêu: dưới 10 là 0, rồi 200, 600, 1.200, 2.000, từ cấp 50 là 3.000;
-        /// chiêu cuối (SkillDef.Ult) 10.000.
+        /// chiêu cuối (SkillDef.Ult) 10.000. Thế giới JX2: chỉ võ công cấp 55 (3.000) và cấp 80 (10.000) như server, chiêu khác 0.
         /// </summary>
         public static double FameNeed(SkillDef s)
         {
-            // Thế giới JX2: chiêu học theo cấp như JX2, không đòi danh vọng (danh vọng cũ đến từ nhiệm vụ chính tuyến, giờ đã tắt)
-            if (s == null || World.QuestsOff) return 0;
+            if (s == null) return 0;
+            // Thế giới JX2: chiêu học theo cấp như JX2; chỉ hai mốc danh vọng của server cho võ công cấp 55 và 80 (JX2_FAME_*)
+            // Chiêu mật tịch (theo sách), kỹ năng huyệt Kinh mạch không học ở sư phụ nên không có cổng này
+            if (World.QuestsOff) return s.Book || s.Km ? 0 : s.Unlock >= JX2_LV_80 ? JX2_FAME_80 : s.Unlock >= JX2_LV_55 ? JX2_FAME_55 : 0;
             if (s.Ult) return FAME_ULT;
             int k = (int)Math.Min(5, Math.Floor(s.Unlock / 10));
             return k <= 0 ? 0 : FAME_TIERS[k].At;

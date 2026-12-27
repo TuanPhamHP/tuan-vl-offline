@@ -434,6 +434,11 @@ namespace LacKiem.Sim
         }
         /// <summary>Đủ danh vọng để học và lên cấp chiêu này chưa (Points.FameNeed); đang Thử võ công thì luôn đủ</summary>
         public bool FameOk(SkillDef sd) => Testing != null || C.Fame >= Points.FameNeed(sd);
+        /// <summary>
+        /// Lý do thiếu danh vọng của một chiêu (LearnWhy trả "fame"): "Cần 3.000 danh vọng, đang có 455."; null khi đủ. Danh vọng chỉ so, không
+        /// trừ khi học (như canlearnskill của server); chiêu đã học trong save cũ giữ nguyên, chỉ lên cấp tiếp mới cần đủ
+        /// </summary>
+        public string FameWhy(SkillDef sd) => sd == null || FameOk(sd) ? null : "Cần " + Js.Grp(Points.FameNeed(sd)) + " danh vọng, đang có " + Js.Grp(Math.Floor(C.Fame)) + ".";
         /// <summary>Cộng danh vọng (chỉ tăng); qua bậc mới thì báo nhật ký</summary>
         void GainFame(double n)
         {
@@ -472,7 +477,11 @@ namespace LacKiem.Sim
             foreach (var kv in sd.Req) { bool ok = C.Skills[kv.Key] >= kv.Value; any |= ok; all &= ok; }
             return sd.ReqAny ? any : all;
         }
-        /// <summary>Vì sao chưa học hoặc lên cấp được chiêu kiểu mới: null là được; 'book' | 'max' | 'luyen' (trấn phái cấp 6–10 luyện bằng số lần tung) | 'branch' | 'lvl' | 'req' | 'fame' | 'xp' | 'money'</summary>
+        /// <summary>
+        /// Vì sao chưa học hoặc lên cấp được chiêu kiểu mới: null là được; 'book' | 'max' | 'luyen' (trấn phái cấp 6–10 luyện bằng số lần tung)
+        /// | 'branch' | 'lvl' | 'req' | 'fame' (thiếu danh vọng: võ công cấp 55 cần 3.000, cấp 80 cần 10.000 ở thế giới JX2; câu đầy đủ ở FameWhy)
+        /// | 'xp' | 'money'
+        /// </summary>
         public string LearnWhy(string id)
         {
             var c = C; var sd = Skills.SKILL[id]; double lv = c.Skills[id];
