@@ -105,6 +105,14 @@ GDP = {
     (2, 1, 30373): {'Id': 'khac_ban'}, (2, 1, 30368): {'Id': 'co_linh_thach'}, (2, 1, 30369): {'Id': 'co_linh_ngoc'},
     # Thế Lực Ba Phe, trang sức Hào Hiệp (Data/BaPhe.cs): Lưu Li Kim, Linh Thiết, Linh Ngọc, Lôi Viêm Thạch
     (2, 1, 30684): {'Id': 'luu_li_kim'}, (2, 1, 30681): {'Id': 'linh_thiet'}, (2, 1, 30682): {'Id': 'linh_ngoc'}, (2, 1, 30683): {'Id': 'loi_viem_thach'},
+    # Món chưa có lô 3, 4, 5 (docs/thiet-ke/mon-chua-co.md): Tam Thanh, Lục Thần (Data/UyThac.cs), thuốc cấp 6, cấp 2 quy về bình (MonPhoBan.POTS),
+    # món ăn cấp 6 (Data/LatVat.cs), mảnh giày, phi phong Kim Xà, Rương Trấn Phái (Data/MonPhoBan.cs), Túi Đá Quý Cấp 7 (Data/Gem.cs)
+    (2, 1, 1097): {'Id': 'tam_thanh_hoan'}, (2, 1, 1098): {'Id': 'cuong_tam_thanh_hoan'}, (2, 1, 1099): {'Id': 'tam_thanh_tien_don'}, (2, 1, 30308): {'Id': 'tieu_tam_thanh_hoan'},
+    (2, 1, 1064): {'Id': 'luc_than_hoan'}, (2, 1, 1065): {'Id': 'cuong_luc_than_hoan'}, (2, 1, 1066): {'Id': 'luc_than_tien_don'}, (2, 1, 30309): {'Id': 'tieu_luc_than_hoan'},
+    (1, 0, 30009): {'Pot': 'hp:5'}, (1, 0, 30010): {'Pot': 'mp:5'}, (1, 0, 30011): {'Pot': 'hp:5,mp:5'}, (1, 0, 30003): {'Pot': 'hp:1'}, (1, 0, 30004): {'Pot': 'mp:1'},
+    (1, 1, 15): {'Id': 'banh_bot_vang'}, (1, 1, 17): {'Id': 'minh_nguyet_da'}, (1, 1, 19): {'Id': 'tay_bac_vong'},
+    (2, 1, 31383): {'Id': 'manh_giay_kx6'}, (2, 1, 31385): {'Id': 'manh_phi_phong_kx6'}, (2, 1, 31397): {'Id': 'manh_giay_kx7'}, (2, 1, 31399): {'Id': 'manh_phi_phong_kx7'},
+    (2, 1, 31505): {'Id': 'tui_da_quy_7'}, (2, 1, 50027): {'Id': 'ruong_tran_phai'},
 }
 
 

@@ -30,6 +30,8 @@ namespace LacKiem.Tests
             Assert.AreEqual(36, Gem.GEMS.Length); Assert.AreEqual(36, Gem.GEMS.Select(x => x.P).Distinct().Count());
             CollectionAssert.AreEqual(Enumerable.Range(240, 36).ToArray(), Gem.GEMS.Select(x => x.Cell).ToArray());
             for (int k = 1; k <= 6; k++) Assert.AreEqual("jx2goods:" + (275 + k), ItemLooks.Goods(Gem.Pouch(k)).Art);
+            // Túi Đá Quý Cấp 7 (món chưa có lô 5): ô 578 của dải 565 tới 584
+            Assert.AreEqual("jx2goods:" + Gem.POUCH7_CELL, ItemLooks.Goods(Gem.Pouch(7)).Art); Assert.AreEqual(7, Gem.PouchLv("tui_da_quy_7"));
             foreach (var kv in Gem.LOOKS) { Assert.AreSame(kv.Value, ItemLooks.Goods(kv.Key), kv.Key); Assert.IsTrue(Shops.Usable(kv.Key), kv.Key); }
             Assert.Greater(Gem.HOLES.Count, 800);
             // Hiệu ứng theo ô (trị bảng chia 10): Hổ Phách cấp 9 ở mũ 22.000 sinh lực; Huyết Trích cấp 1 ở vũ khí 25 sát thương (điểm công ngoại)

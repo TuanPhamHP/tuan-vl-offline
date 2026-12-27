@@ -172,6 +172,8 @@ namespace LacKiem.Sim
             if (MatTichNguon.IsGoods(id)) return MtUseGoodsWhy(id);
             // Chân Võ Mật Tịch: Quán Thông Quyển thăng hoa cuốn đang mang, Chân Võ Hồn Thạch cộng lịch luyện (Game.ChanVo.cs)
             if (ChanVoData.IsGoods(id)) return CvUseGoodsWhy(id);
+            // Tam Thanh Hoàn, Lục Thần Hoàn: nạp phút ủy thác (Game.UyThac.cs)
+            if (UyThac.IsGoods(id)) return UtWhy(id);
             if (GoodsHave(id, true) < 1 && GoodsHave(id, false) < 1) return "Không có " + look.Name + " trong hành trang.";
             // Lặt vặt nhóm B (Game.LatVat.cs): thuốc, bánh ít, Quân Công, Mảnh Thú Cưỡi; món chưa dùng được thì lý do riêng
             if (LatVat.IsGoods(id)) return LvWhy(id);
@@ -233,6 +235,7 @@ namespace LacKiem.Sim
             if (MonThuong.IsGoods(id)) return MtgUse(id);
             if (MatTichNguon.IsGoods(id)) return MtUseGoods(id);
             if (ChanVoData.IsGoods(id)) return CvUseGoods(id);
+            if (UyThac.IsGoods(id)) return UtUse(id);
             if (LanHoa.IsXcl(id)) return XclUse(id);
             if (HoangKim.IsGoods(id)) return HkUse(id);
             if (SatKhi.IsGoods(id)) return SkUseGoods(id);
@@ -249,7 +252,7 @@ namespace LacKiem.Sim
             if (id == TrangBiBo.CO_LINH) { Emit(new NpcEvent { Id = TrangBiBo.CL_SHOP }); return true; }
             // Hoang Hỏa Lưu Kim gọi boss ở Vạn Linh Đài; HpSummon tự trừ món. Mảnh Thiên Môn dùng là ghép theo bộ 200
             if (id == ThaiNhatThap.HHLJ) return HpSummon();
-            if (id == MonPhoBan.MANH_THIEN_MON || id == MonPhoBan.MANH_HC6 || id == MonPhoBan.MANH_HC7) return GhepManh(id);
+            if (id == MonPhoBan.MANH_THIEN_MON || MonPhoBan.KxSet(id) != null) return GhepManh(id);
             var m = C.Mats; string lk = Shops.MatKey(id, true), fk = Shops.MatKey(id, false);
             bool locked = m[lk] >= 1;
             if (locked) m[lk] = m[lk] - 1; else m[fk] = m[fk] - 1;

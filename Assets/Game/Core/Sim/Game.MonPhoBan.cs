@@ -20,7 +20,12 @@ namespace LacKiem.Sim
             {
                 case MonPhoBan.MANH_TU_CHAN: return c.TuVi >= TuViMax ? "Tu vi đã đầy, không nhận thêm điểm tu luyện được." : null;
                 case MonPhoBan.THANH_VAT: return c.Sumon == null ? "Phải gia nhập môn phái mới nhận được điểm sư môn." : null;
-                case MonPhoBan.MANH_HC6: case MonPhoBan.MANH_HC7: return GhepManhWhy(id);
+                case MonPhoBan.MANH_HC6: case MonPhoBan.MANH_HC7: case MonPhoBan.MANH_GIAY6: case MonPhoBan.MANH_GIAY7: case MonPhoBan.MANH_PP6: case MonPhoBan.MANH_PP7: return GhepManhWhy(id);
+                // Rương Trấn Phái (item_ruongtranphai.lua): chừa một ô hành trang, đã gia nhập môn phái
+                case MonPhoBan.RUONG_TRAN_PHAI:
+                    if (c.Sect == "tanthu") return "Chưa gia nhập môn phái, không thể mở rương này!";
+                    if (!Jx2Books.Loaded) return "Chưa nạp bảng mật tịch.";
+                    return Chars.BagFull(c) ? "Hành trang đã đầy." : null;
                 case MonPhoBan.MANH_THIEN_MON: return GoodsAll(id) < MonPhoBan.THIEN_MON_GHEP ? $"Cần {Js.Grp(MonPhoBan.THIEN_MON_GHEP)} Mảnh Thiên Môn để ghép 1 Thiên Môn Kim Lệnh." : null;
                 case MonPhoBan.NHAN_SAM_VN:
                     if (c.Lvl < MonPhoBan.NHAN_SAM_LVL) return $"Cấp {Js.Grp(MonPhoBan.NHAN_SAM_LVL)} trở lên mới dùng được Nhân Sâm Vạn Năm.";
@@ -63,6 +68,15 @@ namespace LacKiem.Sim
             }
             switch (id)
             {
+                // Rương Trấn Phái: một trong 14 sách trấn phái game có, bốc đều không theo phái mình như KsgLib:RandomTableValue(g_tbFactionBook_Master); tám
+                // sách của Côn Lôn, Minh Giáo, Thúy Yên, Đường Môn Nhậm Hiệp game chưa có nên bỏ khỏi bảng [Đ]; mật tịch của game không có cờ khóa
+                case MonPhoBan.RUONG_TRAN_PHAI:
+                {
+                    var ms = TranPhai.MASTERS; var tm = ms[(int)MpbRng.Int(0, ms.Length - 1)];
+                    if (GainBook(tm.Book, false) == null) break;
+                    Emit(new LootEvent { Kind = "item", Text = Jx2Books.Book(tm.Book).Name, Q = 4 });
+                    Log($"Mở Rương Trấn Phái: nhận được mật tịch {Jx2Books.Book(tm.Book).Name}.", "good"); break;
+                }
                 // Bát Bảo Tẩy Tủy Tiên Đơn: cả năm tiềm năng về gốc 1 (babaoxisuixiandan.lua), lần đầu 15 điểm khởi đầu cũng thành điểm tự do
                 case MonPhoBan.BAT_BAO_TAY_TUY:
                 {
@@ -107,10 +121,14 @@ namespace LacKiem.Sim
             }
         }
 
+        Rng mpbRng;
+        /// <summary>RNG riêng của món bảng thưởng mở ra món ngẫu nhiên (Rương Trấn Phái), để không lệch chuỗi ngẫu nhiên của chiến đấu</summary>
+        Rng MpbRng => mpbRng ??= new Rng(Js.ToInt32(C.Clock * 1000) ^ 0x2c1b3c6d);
+
         /// <summary>Ghép Mảnh Thiên Môn (200 thành 1 Thiên Môn Kim Lệnh) hay Mảnh Thiên Cang (999 thành 1 Thiên Cang Lệnh, báo toàn server); null là ghép được</summary>
         public string GhepManhWhy(string id)
         {
-            bool hc = id == MonPhoBan.MANH_HC6 || id == MonPhoBan.MANH_HC7;
+            bool hc = MonPhoBan.KxSet(id) != null;
             double need = id == MonPhoBan.MANH_THIEN_MON ? MonPhoBan.THIEN_MON_GHEP : id == MonPhoBan.MANH_THIEN_CANG ? MonPhoBan.THIEN_CANG_GHEP : hc ? MonPhoBan.HC_GHEP : 0;
             if (need <= 0) return "Món này không ghép được.";
             if (GoodsAll(id) < need) return $"Cần {Js.Grp(need)} {ItemLooks.Goods(id).Name}.";
@@ -119,10 +137,11 @@ namespace LacKiem.Sim
         public bool GhepManh(string id)
         {
             var why = GhepManhWhy(id); if (why != null) { Log(why, "bad"); return false; }
-            if (id == MonPhoBan.MANH_HC6 || id == MonPhoBan.MANH_HC7)
+            var set = MonPhoBan.KxSet(id);
+            if (set != null)
             {
-                // Huy chương Kim Xà 6, 7 sao: bốc đều một trong ba của bậc (KxRng)
-                TakeGoods(id, MonPhoBan.HC_GHEP); var set = id == MonPhoBan.MANH_HC6 ? MonPhoBan.HC6 : MonPhoBan.HC7;
+                // Huy chương, giày, phi phong Kim Xà 6, 7 sao: bốc đều một trong ba của bậc (KxRng)
+                TakeGoods(id, MonPhoBan.HC_GHEP);
                 var it = KimXa.Make(KimXa.Piece(set[(int)KxRng.Int(0, set.Length - 1)]), C.NextId++, KxRng); it.Bind = true; C.Bag.Add(it);
                 Emit(new LootEvent { Kind = "item", Text = Items.ItemName(it), Q = it.Q });
                 Log($"Trùng luyện {Js.Grp(MonPhoBan.HC_GHEP)} {ItemLooks.Goods(id).Name} thành {Items.ItemName(it)}.", "good"); Rev++; return true;

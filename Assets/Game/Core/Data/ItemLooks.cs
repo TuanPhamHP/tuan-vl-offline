@@ -448,6 +448,8 @@ namespace LacKiem.Data
         internal static readonly bool HkLooks = AddLooks(HoangKim.LOOKS);
         /// <summary>Bát Quái vòng 3, 4: Xích Thiết Tinh, Nguyệt Hoa, Nguyên Thạch, Thiên Cơ Toàn, Thiên Cơ đồ, Bảo Điển, Túi Bảo Thạch, Vạn Bảo đồ (Data/BatQuaiBo.cs); tấm phối phương dựng theo khóa</summary>
         internal static readonly bool BqLooks34 = AddLooks(BatQuai.LOOKS34);
+        /// <summary>Tam Thanh Hoàn, Lục Thần Hoàn và bản Cường, Tiên Đơn, Tiểu: đan ủy thác đổi điểm sư môn, danh vọng (Data/UyThac.LOOKS)</summary>
+        internal static readonly bool UtLooks = AddLooks(UyThac.LOOKS);
         static bool AddLooks(System.Collections.Generic.Dictionary<string, GoodsLook> d) { foreach (var kv in d) GOODS_LOOKS[kv.Key] = kv.Value; return true; }
 
         /// <summary>

@@ -13,6 +13,12 @@ namespace LacKiem.Data
             TT_LINH_THACH = "thien_thach_linh_thach", BAO_THIEN_THACH = "bao_thien_thach", HOA_THI_BICH = "hoa_thi_bich", TAY_TUY_LINH = "tay_tuy_linh_don", BAT_BAO_TAY_TUY = "bat_bao_tay_tuy_tien_don",
             MANH_HC6 = "manh_huy_chuong_kx6", MANH_HC7 = "manh_huy_chuong_kx7";
         /// <summary>
+        /// Món chưa có lô 3 (docs/thiet-ke/mon-chua-co.md mục 5, 6): Mảnh Giày Kim Xà cấp 6 2/1/31383, Mảnh Phi Phong Kim Xà cấp 6 31385, Mảnh Giày cấp 7
+        /// 31397, Mảnh Phi Phong cấp 7 31399 (ghép như mảnh huy chương); Rương Trấn Phái 2/1/50027 (ksgvn/item/item_ruongtranphai.lua)
+        /// </summary>
+        public const string MANH_GIAY6 = "manh_giay_kx6", MANH_PP6 = "manh_phi_phong_kx6", MANH_GIAY7 = "manh_giay_kx7", MANH_PP7 = "manh_phi_phong_kx7",
+            RUONG_TRAN_PHAI = "ruong_tran_phai";
+        /// <summary>
         /// Kim Xà vòng 3 (docs/thiet-ke/kim-xa.md mục 10): Luyện Lô Thiết cấp 1 tới 7 (2/1/30527–30532, 31401; tinh luyện), Tẩy Tâm Thạch cấp
         /// 1 tới 6 (30521–30526; trùng luyện, server tắt), hai loại khoáng (30536, 30537), Bí Ngân Toản, Bí Ngân Chùy (30538, 30539), Băng Tinh
         /// Thạch (30554). Luật ở Data/KimXa.cs, Sim/Game.KimXa.cs
@@ -88,6 +94,16 @@ namespace LacKiem.Data
         /// </summary>
         public const double HC_GHEP = 1000;
         public static readonly string[] HC6 = { "153_32", "153_33", "153_34" }, HC7 = { "153_35", "153_36", "153_37" };
+        /// <summary>Giày, phi phong Kim Xà 6, 7 sao (KimXaData 154_32–37, 152_32–37): mảnh giày, phi phong cùng luật 1.000 mảnh, bốc đều một trong ba của bậc [Đ]</summary>
+        public static readonly string[] GIAY6 = { "154_32", "154_33", "154_34" }, GIAY7 = { "154_35", "154_36", "154_37" }, PP6 = { "152_32", "152_33", "152_34" }, PP7 = { "152_35", "152_36", "152_37" };
+        /// <summary>Bộ mẫu Kim Xà mà mảnh id trùng luyện ra (huy chương, giày, phi phong cấp 6, 7); null khi id không phải mảnh Kim Xà</summary>
+        public static string[] KxSet(string id) => id == MANH_HC6 ? HC6 : id == MANH_HC7 ? HC7 : id == MANH_GIAY6 ? GIAY6 : id == MANH_GIAY7 ? GIAY7 : id == MANH_PP6 ? PP6 : id == MANH_PP7 ? PP7 : null;
+        /// <summary>
+        /// Id của lá bài là bình thuốc (ThuongHai.CARD_FREE_GOODS): "pot:" rồi chuỗi bậc bình như POTS ("hp:1"); Thiên Môn Hồng Dược 1/0/30003, Lam Dược
+        /// 30004 là thuốc cấp 2 nên quy về bình bậc 2 của game, bỏ luật chỉ dùng trong phó bản của server (item_tianmen_medicine.lua) [Đ]
+        /// </summary>
+        public const string POT_ID = "pot:";
+        public static string PotSpec(string id) => id != null && id.StartsWith(POT_ID, System.StringComparison.Ordinal) ? id.Substring(POT_ID.Length) : null;
         /// <summary>Thiên Thạch linh thạch 2/1/1068: ở Thợ rèn Lưu nâng thẳng vũ khí lên +7 (lời dẫn; engine)</summary>
         public const double TT_LINH_PLUS = 7;
         /// <summary>Bao Thiên Thạch 2/1/1050: 100 Thiên thạch 2/2/8 (dabaoyuntie.lua dòng 16 tới 33)</summary>
@@ -114,9 +130,17 @@ namespace LacKiem.Data
             ["1,0,16"] = "hp:3,mp:3",  // Sinh Sinh Hóa Tán: hồi cả sinh lực, nội lực theo thời gian
             ["1,0,11"] = "mp:3",       // Vạn Vật Quy Nguyên Đơn: hồi nội lực theo thời gian
             ["1,0,32"] = "hp:5,mp:5",  // Cửu Chuyển Hoàn Hồn Đan: hồi ngay toàn bộ sinh lực, nội lực
+            // Thuốc cấp 6, cấp 2 của Sự kiện tháng, lá Thương Hải (docs/thiet-ke/mon-chua-co.md lô 3; cột Cấp của usable.txt là 6 và 2)
+            ["1,0,30009"] = "hp:5",       // Linh Chi Tục Mệnh Hoàn: hồi sinh lực tức thì
+            ["1,0,30010"] = "mp:5",       // Dao Trì Đại Hoàn Đơn: bổ sung nội lực
+            ["1,0,30011"] = "hp:5,mp:5",  // Tuyết Sâm Phản Khí Hoàn: hồi cả khí huyết, nội lực
+            ["1,0,30003"] = "hp:1",       // Thiên Môn Hồng Dược
+            ["1,0,30004"] = "mp:1",       // Thiên Môn Lam Dược
         };
 
         /// <summary>Món của nhóm này (giữ tên, lời dẫn của server như các món JX2 khác)</summary>
+        /// <summary>Ô atlas jx2goods đầu tiên của bốn mảnh giày, phi phong Kim Xà (gen_goods.py MC2_FIRST_CELL + 6, dải 565 tới 584 của lô món chưa có 3)</summary>
+        public const int MC2_CELL = 571;
         public static bool IsGoods(string id) => id != null && LOOKS.ContainsKey(id);
         /// <summary>Tên, lời dẫn của server và ô atlas món hàng (gen_goods.py)</summary>
         public static readonly Dictionary<string, GoodsLook> LOOKS = new Dictionary<string, GoodsLook>
@@ -136,6 +160,12 @@ namespace LacKiem.Data
             [BAT_BAO_TAY_TUY] = new GoodsLook { Name = "Bát Bảo Tẩy Tủy Tiên Đơn", Kind = "Dược phẩm", Desc = "Thần dược của Thái Thượng lão quân chế luyện. Tẩy lại tất cả điểm tiềm năng.", Art = "jx2goods:310", Quality = 4 },
             [MANH_HC6] = new GoodsLook { Name = "Mảnh Huy Chương Kim Xà Cấp 6", Kind = "Thần bí", Desc = "Đủ 1000 mảnh trùng luyện được 1 Huy Chương Kim Xà Cấp 6.", Art = "jx2goods:141", Quality = 4 },
             [MANH_HC7] = new GoodsLook { Name = "Mảnh Huy Chương Cấp 7", Kind = "Thần bí", Desc = "Đủ 1000 mảnh trùng luyện được 1 Huy Chương Cấp 7.", Art = "jx2goods:142", Quality = 4 },
+            // Món chưa có lô 3: mảnh giày, phi phong Kim Xà (other.txt dòng 2774, 2776, 2788, 2790), Rương Trấn Phái (dòng 3221; tranh secr_001 dùng chung ô 6)
+            [MANH_GIAY6] = new GoodsLook { Name = "Mảnh Giày Kim Xà Cấp 6", Kind = "Thần bí", Desc = "Mảnh Giày Kim Xà Cấp 6, đủ 1000 mảnh trùng luyện được 1 Giày Kim Xà Cấp 6.", Art = "jx2goods:" + MC2_CELL, Quality = 4 },
+            [MANH_PP6] = new GoodsLook { Name = "Mảnh Phi Phong Kim Xà Cấp 6", Kind = "Thần bí", Desc = "Mảnh Phi Phong Kim Xà Cấp 6, đủ 1000 mảnh trùng luyện được 1 Phi Phong Kim Xà Cấp 6.", Art = "jx2goods:" + (MC2_CELL + 1), Quality = 4 },
+            [MANH_GIAY7] = new GoodsLook { Name = "Mảnh Giày Cấp 7", Kind = "Thần bí", Desc = "Mảnh Giày Cấp 7, đủ 1000 mảnh trùng luyện được 1 Giày Cấp 7.", Art = "jx2goods:" + (MC2_CELL + 2), Quality = 4 },
+            [MANH_PP7] = new GoodsLook { Name = "Mảnh Phi Phong Cấp 7", Kind = "Thần bí", Desc = "Mảnh Phi Phong Cấp 7, đủ 1000 mảnh trùng luyện được 1 Phi Phong Cấp 7.", Art = "jx2goods:" + (MC2_CELL + 3), Quality = 4 },
+            [RUONG_TRAN_PHAI] = new GoodsLook { Name = "Rương Trấn Phái", Kind = "Thần bí", Desc = "Rương chứa 1 loại mật tịch đặc biệt của các đại môn phái. Mở ra nhận được 1 mật tịch Trấn Phái ngẫu nhiên.", Art = "jx2goods:6", Quality = 4 },
             [KHOANG_TTT] = new GoodsLook { Name = "Tẩy Tâm Thạch Khoáng", Kind = "Nguyên liệu", Desc = "Tẩy Tâm Thạch Khoáng, có thể nhận được các loại cấp độ Tẩy Tâm Thạch, cần phải dùng Bí Ngân Toản (Ngự Các có bán) để mở.", Art = "jx2goods:157", Quality = 2 },
             [KHOANG_LLT] = new GoodsLook { Name = "Luyện Lô Thiết Khoáng", Kind = "Nguyên liệu", Desc = "Luyện Lô Thiết Khoáng, có thể nhận được các loại cấp độ Luyện Lô Thiết, cần phải dùng Bí Ngân Chùy (Ngự Các có bán) để mở.", Art = "jx2goods:158", Quality = 2 },
             [BI_NGAN_TOAN] = new GoodsLook { Name = "Bí Ngân Toản", Kind = "Nguyên liệu", Desc = "Công cụ dùng để mở Tẩy Tâm Thạch Khoáng, nhận được Tẩy Tâm Thạch.", Art = "jx2goods:159", Quality = 2 },

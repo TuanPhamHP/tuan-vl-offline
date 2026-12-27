@@ -631,6 +631,30 @@ for _i, _g in enumerate([
 ]):
     AT[MON_FIRST_CELL + _i] = _g
 
+# Món chưa có lô 3, 4, 5 (docs/thiet-ke/mon-chua-co.md; dải 565 tới 584 giao cho việc này), ô cố định 565 tới 578 (AT): tranh lớn theo cột "Hiện hình
+# lớn trên giao diện" của other.txt, usable.txt server. Tam Thanh Hoàn, Cường, Tiên Đơn 2/1/1097–1099 (Data/UyThac.cs CELL; Tiểu Tam Thanh dùng chung
+# tranh 行气散 của viên thường như server), Lục Thần Hoàn, Cường, Tiên Đơn 2/1/1064–1066 (Tiểu Lục Thần dùng chung 六神丸); mảnh giày, phi phong Kim Xà
+# cấp 6, 7 2/1/31383, 31385, 31397, 31399 (Data/MonPhoBan.cs MC2_CELL); Bánh Bột Vàng, Minh Nguyệt Dạ, Tây Bắc Vọng 1/1/15, 17, 19 (Data/LatVat.cs
+# FOOD_CELL); Túi Đá Quý Cấp 7 2/1/31505 (Data/Gem.cs POUCH7_CELL). Rương Trấn Phái 2/1/50027 dùng tranh secr_001 đã có ở ô 6
+MC2_FIRST_CELL = 565
+for _i, _g in enumerate([
+    ('tam_thanh_hoan', _U + '行气散a0.spr', 'Tam Thanh Hoàn'),
+    ('cuong_tam_thanh_hoan', _U + '无常散a0.spr', 'Cường Tam Thanh Hoàn'),
+    ('tam_thanh_tien_don', _U + '九转熊蛇丸a0.spr', 'Tam Thanh Tiên Đơn'),
+    ('luc_than_hoan', _O + '六神丸a0.spr', 'Lục Thần Hoàn'),
+    ('cuong_luc_than_hoan', _O + '强效六神丸a0.spr', 'Cường Lục Thần Hoàn'),
+    ('luc_than_tien_don', _O + '六神仙丹a0.spr', 'Lục Thần Tiên Đơn'),
+    ('manh_giay_kx6', _O + '6级金蛇鞋子碎片大.spr', 'Mảnh Giày Kim Xà Cấp 6'),
+    ('manh_phi_phong_kx6', _O + '6级金蛇披风碎片大.spr', 'Mảnh Phi Phong Kim Xà Cấp 6'),
+    ('manh_giay_kx7', _O + '7级靴子碎片a0.spr', 'Mảnh Giày Cấp 7'),
+    ('manh_phi_phong_kx7', _O + '7级披风碎片a0.spr', 'Mảnh Phi Phong Cấp 7'),
+    ('banh_bot_vang', _U + 'food_017a0.spr', 'Bánh Bột Vàng'),
+    ('minh_nguyet_da', _U + 'food_014a0.spr', 'Minh Nguyệt Dạ'),
+    ('tay_bac_vong', _U + 'food_019a0.spr', 'Tây Bắc Vọng'),
+    ('tui_da_quy_7', _O + '紫色高级包裹a0.spr', 'Túi Đá Quý Cấp 7'),
+]):
+    AT[MC2_FIRST_CELL + _i] = _g
+
 if __name__ == '__main__':
     if '--chi-o' in sys.argv:
         spec = sys.argv[sys.argv.index('--chi-o') + 1]; cells = []

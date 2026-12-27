@@ -113,14 +113,20 @@ namespace LacKiem.Data
         }
 
         /* ---------- Túi đá quý ---------- */
-        /// <summary>Túi đá quý cấp 1..6 (other.txt 2,1,30998–31001, 31024, 31123): mở ra một viên cấp đó, loại ngẫu nhiên đều 4 loại, khóa (item_gem_pag.lua)</summary>
+        /// <summary>
+        /// Túi đá quý cấp 1..7 (other.txt 2,1,30998–31001, 31024, 31123, 31505): mở ra một viên cấp đó, loại ngẫu nhiên đều 4 loại, khóa (item_gem_pag.lua).
+        /// Bảng tItem của script thiếu 31505 nên server mở túi cấp 7 bị lỗi; game theo lời dẫn "nhận được 1 Đá Quý Cấp 7 (Khóa) ngẫu nhiên" [Đ]
+        /// </summary>
         public static string Pouch(int lv) => "tui_da_quy_" + lv;
-        public static int PouchLv(string id) { for (int k = 1; k <= 6; k++) if (id == Pouch(k)) return k; return 0; }
+        public const int POUCH_MAX = 7;
+        /// <summary>Ô atlas của Túi Đá Quý Cấp 7 (gen_goods.py MC2_FIRST_CELL + 13, tranh 紫色高级包裹 của other.txt dòng 2912)</summary>
+        public const int POUCH7_CELL = 578;
+        public static int PouchLv(string id) { for (int k = 1; k <= POUCH_MAX; k++) if (id == Pouch(k)) return k; return 0; }
 
         /* ---------- Món hàng ---------- */
         static HashSet<string> all;
         public static bool IsGoods(string id) { if (id == null) return false; if (all == null) all = new HashSet<string>(LOOKS.Keys); return all.Contains(id); }
-        /// <summary>Tên, lời dẫn (theo loại, GemTalk.LORE), ô atlas của 36 viên và 6 túi (dựng lười vì GEMS ở tệp sinh)</summary>
+        /// <summary>Tên, lời dẫn (theo loại, GemTalk.LORE), ô atlas của 36 viên và 7 túi (dựng lười vì GEMS ở tệp sinh)</summary>
         public static Dictionary<string, GoodsLook> LOOKS => looks ??= BuildLooks();
         static Dictionary<string, GoodsLook> looks;
         static Dictionary<string, GoodsLook> BuildLooks()
@@ -128,8 +134,8 @@ namespace LacKiem.Data
             var d = new Dictionary<string, GoodsLook>();
             foreach (var g in GEMS)
                 d[g.Key] = new GoodsLook { Name = g.Name, Kind = "Đá quý", Desc = GemTalk.LORE[g.Type], Art = "jx2goods:" + g.Cell, Quality = g.Lv <= 2 ? 1 : g.Lv <= 4 ? 2 : g.Lv <= 6 ? 3 : 4 };
-            for (int k = 1; k <= 6; k++)
-                d[Pouch(k)] = new GoodsLook { Name = k == 6 ? "Bao Đá Quý Cấp 6" : "Túi Đá Quý Cấp " + k, Kind = "Túi", Desc = $"Túi đựng Đá Quý Cấp {k}, dùng sẽ nhận được 1 Đá Quý Cấp {k} (khóa) ngẫu nhiên.", Art = "jx2goods:" + (GEMS.Length + 240 + k - 1), Quality = k <= 2 ? 2 : k <= 4 ? 3 : 4 };
+            for (int k = 1; k <= POUCH_MAX; k++)
+                d[Pouch(k)] = new GoodsLook { Name = k == 6 ? "Bao Đá Quý Cấp 6" : "Túi Đá Quý Cấp " + k, Kind = "Túi", Desc = $"Túi đựng Đá Quý Cấp {k}, dùng sẽ nhận được 1 Đá Quý Cấp {k} (khóa) ngẫu nhiên.", Art = "jx2goods:" + (k == 7 ? POUCH7_CELL : GEMS.Length + 240 + k - 1), Quality = k <= 2 ? 2 : k <= 4 ? 3 : 4 };
             return d;
         }
         /// <summary>Dòng công dụng ở thẻ món (Shops.UseLine); null khi không phải</summary>

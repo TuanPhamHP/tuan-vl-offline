@@ -27,12 +27,13 @@ namespace LacKiem.Tests
         [Test]
         public void DuLieu()
         {
-            // 15 thuốc, 3 bánh, 4 Quân Công, mảnh, phù, 7 Nguyên Thạch; tranh ở khối ô cố định 334 tới 358
-            Assert.AreEqual(15 + 3 + 4 + 1 + 1 + 7, LatVat.LOOKS.Count);
+            // 15 thuốc, 3 bánh, 4 Quân Công, mảnh, phù, 7 Nguyên Thạch; tranh ở khối ô cố định 334 tới 358; 3 món ăn cấp 6 ở ô 575 tới 577
+            Assert.AreEqual(15 + 3 + 4 + 1 + 1 + 7 + 3, LatVat.LOOKS.Count);
             foreach (var kv in LatVat.LOOKS)
             {
                 Assert.AreSame(kv.Value, ItemLooks.Goods(kv.Key), kv.Key);
-                int cell = Jx2Goods.Cell(kv.Value.Art); Assert.IsTrue(cell >= LatVat.CELL && cell <= LatVat.CELL + 24, kv.Key + ": ô " + cell);
+                int cell = Jx2Goods.Cell(kv.Value.Art);
+                Assert.IsTrue(LatVat.FoodOf(kv.Key) >= 0 ? cell == LatVat.FOOD_CELL + LatVat.FoodOf(kv.Key) : cell >= LatVat.CELL && cell <= LatVat.CELL + 24, kv.Key + ": ô " + cell);
                 StringAssert.EndsWith(".", kv.Value.Desc, kv.Key);
                 Assert.IsNotNull(Shops.UseLine(kv.Key, false), kv.Key);
             }

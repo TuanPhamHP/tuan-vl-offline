@@ -1,5 +1,5 @@
 // Lặt vặt nhóm B (Data/LatVat.cs; docs/thiet-ke/mon-pho-ban.md mục 2): thuốc tăng tiềm năng có hạn (Ngũ Hoa, Thất Hoa Tụ Nguyên Tán, nhóm 196),
-// ba bánh ít, Quân Công Chương chọn trước ở NPC báo danh rồi hết trận tự trừ, đổi Vinh Dự từ hành trang, nâng thú cưỡi bằng Mảnh Thú Cưỡi.
+// ba bánh ít, ba món ăn cấp 6 (docs/thiet-ke/mon-chua-co.md lô 4), Quân Công Chương chọn trước ở NPC báo danh rồi hết trận tự trừ, đổi Vinh Dự từ hành trang, nâng thú cưỡi bằng Mảnh Thú Cưỡi.
 // Hiệu lực tạm thời lưu giờ hết ở c.Mats theo c.Clock (giữ qua đổi map, nạp lại); Chars.CalcStats cộng chỉ số, HUD đọc Buff chỉ để xem dựng
 // lại từ c.Mats mỗi nhịp. Auto không tự dùng các món này.
 using System;
@@ -62,6 +62,16 @@ namespace LacKiem.Sim
                        : $"Dùng Bánh ít chân gà: sinh lực tối đa +{Js.Grp(LatVat.GA_P * 100)}% trong {Js.Grp(LatVat.GA_DUR / 60)} phút.", "good");
                 Rev++; return true;
             }
+            int fo = LatVat.FoodOf(id);
+            if (fo >= 0)
+            {
+                // Món ăn cấp 6: mỗi món một mã dược hiệu, ăn lại món đang có thì tính lại 300 giây
+                TakeGoods(id, 1); c.Mats[LatVat.K_FOOD_END[fo]] = c.Clock + LatVat.FOOD_DUR;
+                LvBuffSync(true); Refresh();
+                Log($"Dùng {ItemLooks.Goods(id).Name}: " + (fo == 0 ? "sức mạnh +90, mỗi 10 giây hồi 600 sinh lực" : fo == 1 ? "nội công +90, mỗi 10 giây hồi 6 nội lực" : "gân cốt +80, sinh lực tối đa +1.000")
+                    + $" trong {Js.Grp(LatVat.FOOD_DUR / 60)} phút.", "good");
+                Rev++; return true;
+            }
             if (id == LatVat.BANH_NGAI)
             {
                 double day = Economy.DayOf(c.Epoch), n = NgaiToday() + 1; TakeGoods(id, 1);
@@ -90,7 +100,7 @@ namespace LacKiem.Sim
         void LvTick()
         {
             var m = C.Mats; if (m == null) return;
-            if (m[LatVat.K_TNT_END] > 0 || m[LatVat.K_BB_END] > 0 || m[LatVat.K_GA_END] > 0) LvBuffSync(false);
+            if (m[LatVat.K_TNT_END] > 0 || m[LatVat.K_BB_END] > 0 || m[LatVat.K_GA_END] > 0 || m[LatVat.K_FOOD_END[0]] > 0 || m[LatVat.K_FOOD_END[1]] > 0 || m[LatVat.K_FOOD_END[2]] > 0) LvBuffSync(false);
         }
         void LvBuffSync(bool force)
         {
@@ -99,6 +109,7 @@ namespace LacKiem.Sim
             ended |= LvOne(t >= 1 && t <= LatVat.TNT.Length ? LatVat.TNT[t - 1] : null, LatVat.K_TNT_END, LatVat.TNT_DUR, LatVat.TNT, force);
             ended |= LvOne(LatVat.BANH_BB, LatVat.K_BB_END, LatVat.BB_DUR, null, force);
             ended |= LvOne(LatVat.BANH_GA, LatVat.K_GA_END, LatVat.GA_DUR, null, force);
+            for (int i = 0; i < LatVat.FOOD.Length; i++) ended |= LvOne(LatVat.FOOD[i], LatVat.K_FOOD_END[i], LatVat.FOOD_DUR, null, force);
             if (ended) { if (m[LatVat.K_TNT_END] <= 0) m[LatVat.K_TNT] = 0; Refresh(); Rev++; }
         }
         /// <summary>Một nhóm hiệu lực: id món đang có (null là không), khóa giờ hết; group: các món cùng nhóm (bỏ Buff của món khác trong nhóm). Trả true khi vừa hết giờ</summary>

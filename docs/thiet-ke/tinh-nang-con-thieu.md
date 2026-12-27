@@ -178,7 +178,7 @@ Phần đã có tập trung ở trang bị dưỡng thành, chuỗi phó bản H
 |---|---|---|---|---|
 | Quà tân thủ, quà theo cấp | server, CN | Chưa có | nhỏ | `s/global/newbie_gift.lua`; `phuc-loi.md` mục 4 để sau |
 | Tái Xuất Giang Hồ | server | Chưa có | nhỏ | Thưởng cho người quay lại (`s/vng/taixuatgiangho.lua`) |
-| Thuốc nhân kinh nghiệm | server, VNG | Một phần | nhỏ | Bạch Câu Hoàn đã dùng được. Tam Thanh Hoàn, Lục Thần Hoàn, Thần Nông Đơn chỉ có tên trong Sự kiện tháng |
+| Thuốc nhân kinh nghiệm | server, VNG | Một phần | nhỏ | Bạch Câu Hoàn đã dùng được. Tam Thanh Hoàn, Lục Thần Hoàn đổi thời gian rời mạng ra điểm sư môn, danh vọng từ 27/12/2026 (`docs/thiet-ke/mon-chua-co.md` mục 14). Thần Nông Đơn chỉ để bán |
 | Thế Thân Phù | server, CN | Chưa có | nhỏ | Chết trong phó bản thì hồi sinh tại chỗ (`s/item/standin_doll.lua`) |
 | Chiêu Yêu Phù, vật gọi boss | server | Chưa có | nhỏ | `s/item/zhaoyaofu.lua`, `s/task/weekend/item_callboss_*.lua` |
 | Hồng bao, lì xì | server | Chưa có | nhỏ | `s/item/dahongbao.lua` |

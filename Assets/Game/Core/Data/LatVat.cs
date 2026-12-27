@@ -12,6 +12,8 @@ namespace LacKiem.Data
     {
         /// <summary>Ô atlas jx2goods đầu tiên của khối (gen_goods.py LV_FIRST_CELL, ô cố định 334 tới 358)</summary>
         public const int CELL = 334;
+        /// <summary>Ô atlas của ba món ăn cấp 6 (gen_goods.py MC2_FIRST_CELL + 10, dải 565 tới 584 của lô món chưa có 3)</summary>
+        public const int FOOD_CELL = 575;
 
         /* ---------- Ngũ Hoa, Thất Hoa Tụ Nguyên Tán (usable.txt dòng 279 tới 293) ---------- */
         /// <summary>Năm tiềm năng theo thứ tự magic server state_add_strength, energy, vitality, dexterity, observe (Jx2Attrs.MAGIC)</summary>
@@ -56,6 +58,26 @@ namespace LacKiem.Data
         public static double NgaiJx2(double lvl) => Math.Floor(NGAI_K * lvl * lvl / NGAI_DIV);
         public static readonly Affix[] BB_LIVE = { new Affix { K = "allPot5", V = BB_V } };
         public static readonly Affix[] GA_LIVE = { new Affix { K = "hpP", V = GA_P } };
+        /* ---------- Món ăn cấp 6 (usable.txt dòng 97, 99, 101; docs/thiet-ke/mon-chua-co.md lô 4) ---------- */
+        public const string BANH_BOT_VANG = "banh_bot_vang", MINH_NGUYET_DA = "minh_nguyet_da", TAY_BAC_VONG = "tay_bac_vong";
+        /// <summary>Ba món ăn theo thứ tự mã 1/1/15, 17, 19; mã dược hiệu 104, 109, 110 khác nhau nên ba món cộng dồn, ăn lại món đang có thì tính lại giờ</summary>
+        public static readonly string[] FOOD = { BANH_BOT_VANG, MINH_NGUYET_DA, TAY_BAC_VONG };
+        /// <summary>Cột "Thời gian duy trì hiệu lực" 300 (giây, như 600 của Ngũ Hoa là 10 phút)</summary>
+        public const double FOOD_DUR = 300;
+        /// <summary>
+        /// Hiệu lực theo cột hồi phục 1, 2 của usable.txt: Bánh Bột Vàng sức mạnh +90 và 600 sinh lực mỗi 10 giây (state_life_per10s_anytime), Minh Nguyệt
+        /// Dạ nội công +90 và 6 nội lực mỗi 10 giây, Tây Bắc Vọng gân cốt +80 và sinh lực tối đa +1.000 (state_life_max_point_add)
+        /// </summary>
+        public static readonly Affix[][] FOOD_LIVE =
+        {
+            new[] { new Affix { K = "coluc", V = 90 }, new Affix { K = "hpRegen", V = 60 } },
+            new[] { new Affix { K = "noinang", V = 90 }, new Affix { K = "mpRegen", V = 0.6 } },
+            new[] { new Affix { K = "thechat", V = 80 }, new Affix { K = "hp", V = 1000 } },
+        };
+        /// <summary>Khóa c.Mats giờ hết (theo c.Clock) của từng món ăn</summary>
+        public static readonly string[] K_FOOD_END = { "mon_an_104_het", "mon_an_109_het", "mon_an_110_het" };
+        public static int FoodOf(string id) => id == null ? -1 : Array.IndexOf(FOOD, id);
+
         /// <summary>Câu của leitai_chk (zong_zi_07.lua dòng 96 tới 104): bánh chân gà, Bát Bảo không dùng ở lôi đài</summary>
         public const string ARENA_SAY = "Lôi đài không thể sử dụng những vật này!";
 
@@ -108,9 +130,9 @@ namespace LacKiem.Data
         /* ---------- Thẻ món ---------- */
         public static bool IsGoods(string id) => id != null && LOOKS.ContainsKey(id);
         /// <summary>Món có nút Dùng: thuốc, bánh, ba loại Quân Công đổi Vinh Dự, Mảnh Thú Cưỡi (nâng ngựa đang dùng), Linh Thạch Nguyên Thạch (lượt Tụ Linh Đỉnh)</summary>
-        public static bool Usable(string id) => TntOf(id) >= 0 || NtLv(id) > 0 || id == BANH_NGAI || id == BANH_GA || id == BANH_BB || (QcOf(id) >= 1 && QcOf(id) <= 3) || id == MANH_NGUA;
+        public static bool Usable(string id) => TntOf(id) >= 0 || FoodOf(id) >= 0 || NtLv(id) > 0 || id == BANH_NGAI || id == BANH_GA || id == BANH_BB || (QcOf(id) >= 1 && QcOf(id) <= 3) || id == MANH_NGUA;
         /// <summary>Dùng một lần là xong (không chọn số ở Túi đồ)</summary>
-        public static bool Once(string id) => TntOf(id) >= 0 || id == BANH_GA || id == BANH_BB || (QcOf(id) >= 1 && QcOf(id) <= 3) || id == MANH_NGUA;
+        public static bool Once(string id) => TntOf(id) >= 0 || FoodOf(id) >= 0 || id == BANH_GA || id == BANH_BB || (QcOf(id) >= 1 && QcOf(id) <= 3) || id == MANH_NGUA;
 
         public static readonly Dictionary<string, GoodsLook> LOOKS = new Dictionary<string, GoodsLook>
         {
@@ -124,6 +146,10 @@ namespace LacKiem.Data
             // Server ghi chữ thường "quân công chương vinh dự", VNG viết hoa
             [QC_VD] = new GoodsLook { Name = "Quân Công Chương Vinh Dự", Kind = "Thần bí", Desc = "Khi nhận thưởng có thể nhận quân công gấp 14 lần, điểm kinh nghiệm gấp 3 lần (chỉ được dùng 1 lần).", Art = "jx2goods:" + (CELL + 19), Quality = 4 },
             [MANH_NGUA] = new GoodsLook { Name = "Mảnh Thú Cưỡi", Kind = "Thần bí", Desc = "Giống ngựa Vương Mẫu Động, giúp tăng năng lực của ngựa (Đủ 1000 mảnh có thể tăng vĩnh viễn tốc độ chạy của ngựa đang dùng từ 120% lên 140%).", Art = "jx2goods:" + (CELL + 20), Quality = 3 },
+            // Món ăn cấp 6: tên, lời dẫn của usable.txt (Bánh Bột vàng viết hoa như VNG; Minh Nguyệt Dạ đổi dấu chấm than cuối câu thành dấu chấm)
+            [BANH_BOT_VANG] = new GoodsLook { Name = "Bánh Bột Vàng", Kind = "Món ăn", Desc = "Sử dụng nhanh chóng phục hồi sức khỏe.", Art = "jx2goods:" + FOOD_CELL, Quality = 3 },
+            [MINH_NGUYET_DA] = new GoodsLook { Name = "Minh Nguyệt Dạ", Kind = "Món ăn", Desc = "Món ăn trong truyền thuyết, cách chế biến vẫn còn là điều bí mật.", Art = "jx2goods:" + (FOOD_CELL + 1), Quality = 3 },
+            [TAY_BAC_VONG] = new GoodsLook { Name = "Tây Bắc Vọng", Kind = "Món ăn", Desc = "Tên của một loại rượu phía bắc Trường Thành.", Art = "jx2goods:" + (FOOD_CELL + 2), Quality = 3 },
             [PHU] = new GoodsLook { Name = "Thiên Lý Truyền Âm Phù Chỉ", Kind = "Thần bí", Desc = "Có Thiên Lý Truyền Âm Phù Chỉ có thể phát ngôn tại kênh thế giới, kênh bang hội, mỗi lần thành công sẽ tiêu hao số lượng tương ứng.", Art = "jx2goods:" + (CELL + 21), Quality = 1 },
         };
 
@@ -156,6 +182,9 @@ namespace LacKiem.Data
             if (id == BANH_BB) return $"Dùng: cả năm tiềm năng +{Js.Grp(BB_V)} trong {Js.Grp(BB_DUR / 60)} phút, cộng dồn với Ngũ Hoa, Thất Hoa. Không dùng ở lôi đài.";
             if (id == BANH_GA) return $"Dùng: sinh lực tối đa +{Js.Grp(GA_P * 100)}% trong {Js.Grp(GA_DUR / 60)} phút. Không dùng ở lôi đài.";
             if (id == BANH_NGAI) return $"Dùng: nhận kinh nghiệm theo cấp, mỗi ngày tối đa {Js.Grp(NGAI_DAY)} cái.";
+            int fo = FoodOf(id);
+            if (fo >= 0) return (fo == 0 ? "Dùng: sức mạnh +90, mỗi 10 giây hồi 600 sinh lực" : fo == 1 ? "Dùng: nội công +90, mỗi 10 giây hồi 6 nội lực" : "Dùng: gân cốt +80, sinh lực tối đa +1.000")
+                + $" trong {Js.Grp(FOOD_DUR / 60)} phút. Ba món ăn cộng dồn với nhau.";
             int q = QcOf(id);
             if (q > 0) return $"Chọn ở NPC báo danh chiến trường, hết trận tự trừ một cái: công trạng nhân {Js.Grp(QC_MERIT[q])}, kinh nghiệm trận đầu trong ngày nhân {Js.Num(QC_XP[q]).Replace('.', ',')}, thêm Huân chương anh hùng."
                 + (q <= 3 ? $" Dùng: 1 Chương, 1 Đại, 1 Huy Hoàng và {Js.Grp(VD_VANG)} vàng đổi 1 Vinh Dự." : "");

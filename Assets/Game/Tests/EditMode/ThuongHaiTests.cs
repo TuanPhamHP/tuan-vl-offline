@@ -286,7 +286,8 @@ namespace LacKiem.Tests
             double tot = 0; foreach (var x in ThuongHai.CARD_PAID) tot += x; foreach (var x in ThuongHai.CARD_PAID_GOODS) tot += x.Pct; Assert.AreEqual(100, tot, 1e-6);
             tot = 0; foreach (var x in ThuongHai.CARD_FREE) tot += x; foreach (var x in ThuongHai.CARD_FREE_GOODS) tot += x.Pct; Assert.AreEqual(100, tot, 1e-6);
             // món game đã có của hai bảng đều có thẻ món (Cổ Kim Thạch, Đồng Tế Chi Nguyện của boss thế giới)
-            foreach (var x in ThuongHai.CARD_FREE_GOODS) if (x.Id != null) Assert.IsNotNull(ItemLooks.Goods(x.Id), x.Name);
+            // Thiên Môn Hồng, Lam Dược là bình thuốc (MonPhoBan.POT_ID), không phải món hàng
+            foreach (var x in ThuongHai.CARD_FREE_GOODS) if (x.Id != null) { if (MonPhoBan.PotSpec(x.Id) != null) Assert.IsNotNull(Economy.POTS[MonPhoBan.PotSpec(x.Id).Split(':')[0]], x.Name); else Assert.IsNotNull(ItemLooks.Goods(x.Id), x.Name); }
             foreach (var x in ThuongHai.CARD_PAID_GOODS) if (x.Id != null) Assert.IsNotNull(ItemLooks.Goods(x.Id), x.Name);
             // đồ thường: Điểm Bạo Kích cũng vào xác suất bạo kích như engine
             Assert.IsTrue(Jx2Attrs.MagicKey("state_critical_point_increase", out var ck, out _)); Assert.AreEqual("crit", ck);

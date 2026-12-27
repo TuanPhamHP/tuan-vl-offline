@@ -153,7 +153,8 @@ namespace LacKiem.Runtime
             G.TtLogin();
             // Sát khí: offline từ lần ghi save trước trừ 1 ô mỗi 360 giây như engine lúc nạp nhân vật; thời gian chạy bù cũng tính như offline
             // (Sim/Game.SatKhi.cs, chủ dự án 27/12/2026)
-            if (!fresh && c.Seen > 0) G.SkOffline((now - c.Seen) / 1000);
+            // Tam Thanh Hoàn, Lục Thần Hoàn: thời gian rời mạng đổi ra điểm sư môn, danh vọng (Sim/Game.UyThac.cs)
+            if (!fresh && c.Seen > 0) { G.SkOffline((now - c.Seen) / 1000); G.UtOffline((now - c.Seen) / 1000); }
             B = new BotT(G);
             G.Events.Clear();
             c.Epoch = Math.Max(c.Epoch, now);
@@ -313,7 +314,7 @@ namespace LacKiem.Runtime
             // Trình duyệt ngừng vẽ khi ẩn tab hay khóa máy: khung kế tiếp cách khung trước quá lâu thì chạy bù khoảng đó
             double nowMs = NowMs(), gap = (nowMs - lastFrameMs) / 1000; lastFrameMs = nowMs;
             // Khoảng game không chạy là offline với sát khí (Sim/Game.SatKhi.cs)
-            if (gap > Economy.OFFLINE_MIN && G.Testing == null) G.SkOffline(gap);
+            if (gap > Economy.OFFLINE_MIN && G.Testing == null) { G.SkOffline(gap); G.UtOffline(gap); }
             if (gap > Economy.OFFLINE_MIN && B.On && G.Testing == null) { StartCoroutine(CatchUp(Math.Min(gap, Economy.OFFLINE_MAX))); return; }
             float real = Time.unscaledDeltaTime;
             Manual(real);

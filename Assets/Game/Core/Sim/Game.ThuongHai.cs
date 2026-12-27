@@ -172,6 +172,9 @@ namespace LacKiem.Sim
         string CardGive(int lv, (string Name, string Id, double N, double Pct) g, bool bind)
         {
             if (lv > 0) { PearlGain("Lật bài", lv, bind); return lastCard = ItemLooks.Goods(ThuongHai.Unid(lv, bind)).Name; }
+            // Bình thuốc (Thiên Môn Hồng, Lam Dược của lá miễn phí): vào ô thuốc theo bậc, như dòng Pot của bảng thưởng phó bản
+            var pot = MonPhoBan.PotSpec(g.Id);
+            if (pot != null) { GivePots(pot, g.N, "Lật bài"); Rev++; return lastCard = (g.N > 1 ? Js.Num(g.N) + " " : "") + g.Name; }
             // Món game chưa có (Id null, hay id đã đặt mà chưa có thẻ món) thì chỉ báo tên
             if (!CardHasGoods(g.Id)) { Log("Lật bài: ra " + g.Name + " (game chưa có món này).", "info"); Rev++; return lastCard = g.Name; }
             var m = C.Mats; string key = Shops.MatKey(g.Id, bind); m[key] = m[key] + g.N;
@@ -183,9 +186,9 @@ namespace LacKiem.Sim
         string lastCard;
         /// <summary>
         /// Món id của một lá có thẻ món trong game không (ItemLooks.Goods: bảng món hàng, món của boss thế giới như Đồng Tế Chi Nguyện, Cổ Kim
-        /// Thạch, bìa mật tịch); không thì lá chỉ báo tên
+        /// Thạch, bìa mật tịch) hay là bình thuốc (MonPhoBan.POT_ID); không thì lá chỉ báo tên
         /// </summary>
-        public static bool CardHasGoods(string id) => id != null && ItemLooks.Goods(id) != null;
+        public static bool CardHasGoods(string id) => id != null && (ItemLooks.Goods(id) != null || MonPhoBan.PotSpec(id) != null);
         /// <summary>Thiên Kiêu Lệnh đang có (thường và khóa)</summary>
         public double TklHave() => C.Mats[ThuongHai.TKL] + C.Mats[Shops.LOCK + ThuongHai.TKL];
         DungeonState paidD; int paidStage, paidN;

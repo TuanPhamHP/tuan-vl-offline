@@ -45,10 +45,10 @@ namespace LacKiem.Data
         /// <summary>Mỗi sao (Use_Award_NgoiSao): 20 chân khí (đã có cảnh giới Kinh mạch), 50 công trạng (đã vào phe); 3 Linh Lực Bạn Đồng Hành bỏ [Đ]</summary>
         public const double SAO_QI = 20, SAO_MERIT = 50;
         /// <summary>
-        /// Sao thứ 16 trong ngày (Use_Award_NgoiSao_16): 6 vàng (Earn 60000), 60 phút Bạch Câu Hoàn vào quỹ ủy thác, 60 phút Tụ Linh; 60 phút Tam
-        /// Thanh Hoàn, Lục Thần Hoàn bỏ vì game chưa có [Đ]
+        /// Sao thứ 16 trong ngày (Use_Award_NgoiSao_16): 6 vàng (Earn 60000), 60 phút Bạch Câu Hoàn vào quỹ ủy thác, 60 phút Tụ Linh, 60 phút Tam
+        /// Thanh Hoàn và 60 phút Lục Thần Hoàn vào quỹ thường (EatSanqin(1, 60), EatLiushen(1, 60); Data/UyThac.cs)
         /// </summary>
-        public const double SAO16_VANG = 6, SAO16_BACH_CAU_MIN = 60, SAO16_TU_LINH_MIN = 60;
+        public const double SAO16_VANG = 6, SAO16_BACH_CAU_MIN = 60, SAO16_TU_LINH_MIN = 60, SAO16_TAM_THANH_MIN = 60, SAO16_LUC_THAN_MIN = 60;
         /// <summary>Mốc dùng sao trong ngày có quà của ksg_system (16 và 32), mỗi mốc 10 Túi Quà Võ Lâm và 50 Hộp Quà Sự Kiện (trước BOX_MUL)</summary>
         public static readonly double[] SAO_MARKS = { 16, 32 };
         public const double MARK_TQ = 10, MARK_SKT = 50;

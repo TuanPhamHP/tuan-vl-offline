@@ -101,12 +101,13 @@ namespace LacKiem.Data
         public static readonly double[] CARD_FREE = { 10, 8, 4 }, CARD_FREE_HERO = { 22, 10, 5, 0.5 }, CARD_PAID = { 15, 15, 31.489, 5, 2.2, 0.2, 0.08 };
         /// <summary>
         /// Phần món khác của lá miễn phí JD_free1 và lá trả phí JD_IB1 (tên JX2, món game, số lượng, phần trăm; cộng với CARD_FREE, CARD_PAID
-        /// đủ 100%): món game chưa có (Id null) thì lá đó chỉ báo tên, không nhận gì. Món của lá miễn phí đều khóa như bảng
+        /// đủ 100%): món game chưa có (Id null) thì lá đó chỉ báo tên, không nhận gì. Món của lá miễn phí đều khóa như bảng. Id mở đầu
+        /// MonPhoBan.POT_ID là bình thuốc (Thiên Môn Hồng, Lam Dược quy về bình bậc 2)
         /// </summary>
         public static readonly (string Name, string Id, double N, double Pct)[] CARD_FREE_GOODS =
         {
             ("Tu Chân Yếu Quyết", Jx2Books.K_TU_CHAN, 1, 2), ("Tứ Linh Quy Nguyên Đơn", KinhMach.TU_LINH, 1, 2), ("Bồi Nguyên Đơn", KinhMach.BOI_NGUYEN, 1, 2),
-            ("Thiên Môn Hồng Dược", null, 5, 8), ("Thiên Môn Lam Dược", null, 5, 8), ("Bạch Câu Hoàn", Economy.PILL, 1, 3),
+            ("Thiên Môn Hồng Dược", MonPhoBan.POT_ID + "hp:1", 5, 8), ("Thiên Môn Lam Dược", MonPhoBan.POT_ID + "mp:1", 5, 8), ("Bạch Câu Hoàn", Economy.PILL, 1, 3),
             ("Tẩy Tâm Thạch Khoáng", MonPhoBan.KHOANG_TTT, 1, 4), ("Luyện Lô Thiết Khoáng", MonPhoBan.KHOANG_LLT, 1, 4), ("Thiết Tinh Cấp 1", VanKiemTrungCards.TT1, 1, 4), ("Thiết Tinh Cấp 2", VanSuc.THIET_TINH_2, 1, 2),
             ("Thiết Tinh Cấp 3", VanKiemTrungCards.TT3, 1, 6), ("Huy chương anh hùng", VanSuc.HUAN_CHUONG, 1, 12), ("Huy chương anh hùng", VanSuc.HUAN_CHUONG, 2, 6), ("Thái Nhất Đồng Quyển", "thai_nhat_dong_quyen", 1, 11),
             ("Đồng Tế Chi Nguyện", "dong_te_chi_nguyen", 1, 4),

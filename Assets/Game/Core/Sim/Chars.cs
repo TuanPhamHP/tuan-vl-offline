@@ -328,6 +328,8 @@ namespace LacKiem.Sim
         sealed class Pct
         {
             public double AtkP, HpP, DefP, Crit, CritD, Haste, Leech, MpRegen, Speed, XpP, GoldP, MpP, MatkP, AccP, DodgeP, NpcP;
+            // Sinh lực hồi mỗi giây theo điểm (món ăn state_life_per10s_anytime chia 10, Data/LatVat.cs)
+            public double HpRegen;
             // Tốc thi triển (state_burst_enhance_rate) từ tâm pháp, đồ; Haste là tốc đánh
             public double Burst;
             // Dòng thuộc tính JX2 (Data/Jx2Attrs, đợt 7a): điểm sinh lực, nội lực, sát thương, phòng thủ; phần trăm tách ngoại, nội;
@@ -414,6 +416,7 @@ namespace LacKiem.Sim
                     case "burst": Burst += v; break;
                     case "leech": Leech += v; break;
                     case "mpRegen": MpRegen += v; break;
+                    case "hpRegen": HpRegen += v; break;
                     case "speed": Speed += v; break;
                     case "xpP": XpP += v; break;
                     case "goldP": GoldP += v; break;
@@ -526,6 +529,8 @@ namespace LacKiem.Sim
                 if (tnt >= 1 && tnt <= LatVat.TNT.Length && c.Mats[LatVat.K_TNT_END] > c.Clock) foreach (var f in LatVat.TNT_LIVE[tnt - 1]) AddAffix(c, a, p, f);
                 if (c.Mats[LatVat.K_BB_END] > c.Clock) foreach (var f in LatVat.BB_LIVE) AddAffix(c, a, p, f);
                 if (c.Mats[LatVat.K_GA_END] > c.Clock) foreach (var f in LatVat.GA_LIVE) AddAffix(c, a, p, f);
+                // Món ăn cấp 6 (Bánh Bột Vàng, Minh Nguyệt Dạ, Tây Bắc Vọng): mỗi món một mã dược hiệu riêng nên cộng dồn với nhau
+                for (int fi = 0; fi < LatVat.FOOD.Length; fi++) if (c.Mats[LatVat.K_FOOD_END[fi]] > c.Clock) foreach (var f in LatVat.FOOD_LIVE[fi]) AddAffix(c, a, p, f);
             }
             // Dung Luyện (Data/DungLuyen.cs): hai thuộc tính theo cấp mỗi vị trí, chỉ khi ô đó đang mặc món còn hiệu lực
 
@@ -690,7 +695,7 @@ namespace LacKiem.Sim
                 Tier2 = Math.Min(CAPS.Tier2, cv(C_TIER2) + p.TierP), Tier3 = Math.Min(CAPS.Tier3, cv(C_TIER3) + p.TierP), Drop = cv(C_DROP) + (tt ? Tt("luck") : 0), LuckGold = cv(C_LUCKGOLD), Stone = cv(C_STONE), Qual = cv(C_QUAL),
                 // Hồi theo % mỗi 10 giây của đồ JX2: một phần mười mỗi giây
                 Leech = p.Leech + (tt ? Tt("leech") : 0),
-                HpRegen = (1 + c.Lvl * 0.25 + hpMax * (hpReg + p.HpRegP / 10)) * PillK("hpReg") + (tt ? hpMax * Tt("hpReg") : 0),
+                HpRegen = (1 + c.Lvl * 0.25 + p.HpRegen + hpMax * (hpReg + p.HpRegP / 10)) * PillK("hpReg") + (tt ? hpMax * Tt("hpReg") : 0),
                 MpRegen = (2.2 + c.Lvl * 0.09 + lin[L_MPREGEN] + p.MpRegen + mpMax * p.MpRegP / 10) * PillK("mpReg") + (tt ? mpMax * Tt("mpReg") : 0),
                 Dr = tt ? Tt("dr") : 0, DotP = dotP, XpP = p.XpP + (tt ? Tt("luck") : 0), GoldP = p.GoldP,
                 // Trần riêng của từng dòng (Attrs.CAPS chưa có các chỉ số này)

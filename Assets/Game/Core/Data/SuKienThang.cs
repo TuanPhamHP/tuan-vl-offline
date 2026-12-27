@@ -98,11 +98,13 @@ namespace LacKiem.Data
             // lịch luyện (:277), Tàng Rương (:281, Data/HoangKim.cs)
             new SktAward { W = 0.1, Book = true }, new SktAward { W = 1, Qi = 100 }, new SktAward { W = 2, Ll = 50 },
             new SktAward { W = 0.8, Id = HoangKim.TANG, Jx2 = "2/1/30341" },
+            // Tam Thanh Hoàn, Lục Thần Hoàn (Data/UyThac.cs; monthly_head.lua:266, 267; hạn 7 ngày bỏ)
+            new SktAward { W = 4, Id = UyThac.TT, Jx2 = "2/1/1097" }, new SktAward { W = 4, Id = UyThac.LT, Jx2 = "2/1/1064" },
         };
         /// <summary>Dòng của bảng 1 game chưa có, bị bỏ (tên, trọng số server); cộng AWARD1 ra 100</summary>
         public static readonly (string Name, double W)[] DROP1 =
         {
-            ("Mảnh Thái Dịch", 2), ("Tam Thanh Hoàn", 4), ("Lục Thần Hoàn", 4), ("Thần Nông Đơn", 3),
+            ("Mảnh Thái Dịch", 2), ("Thần Nông Đơn", 3),
             ("Tinh Hồn", 0.7), ("Nguyệt Phách", 0.3), ("Túi Sách Kỹ Năng Thú Nuôi Cấp 6", 0.1),
         };
         /// <summary>
@@ -132,14 +134,20 @@ namespace LacKiem.Data
             new SktAward { W = 4, Id = LatVat.BANH_NGAI, Jx2 = "2/1/1123" }, new SktAward { W = 4, Id = LatVat.BANH_GA, Jx2 = "2/1/1124" },
             // Mở lại ngày 27/12/2026 (docs/thiet-ke/mon-chua-co.md mục 3): Tàng Rương (monthly_head.lua:314), Thần Tài Bảo Rương (:321, báo toàn server)
             new SktAward { W = 1, Id = HoangKim.TANG, Jx2 = "2/1/30341" }, new SktAward { W = 0.1, Id = HoangKim.THAN_TAI, News = true, Jx2 = "2/1/30344" },
+            // Món chưa có lô 3, 4 (docs/thiet-ke/mon-chua-co.md; monthly_head.lua:298 tới 304, 324 tới 326): ba thuốc cấp 6 quy về bình bậc 6 như
+            // MonPhoBan.POTS, Tam Thanh Tiên Đơn, Lục Thần Tiên Đơn (hạn 7 ngày bỏ), mỗi lần 5 món ăn cấp 6
+            new SktAward { W = 3, Pot = "hp:5", Jx2 = "1/0/30009" }, new SktAward { W = 3, Pot = "mp:5", Jx2 = "1/0/30010" }, new SktAward { W = 3, Pot = "hp:5,mp:5", Jx2 = "1/0/30011" },
+            new SktAward { W = 3, Id = UyThac.TT3, Jx2 = "2/1/1099" }, new SktAward { W = 2, Id = UyThac.LT3, Jx2 = "2/1/1066" },
+            new SktAward { W = 5, N = 5, Id = LatVat.BANH_BOT_VANG, Jx2 = "1/1/15" }, new SktAward { W = 5, N = 5, Id = LatVat.MINH_NGUYET_DA, Jx2 = "1/1/17" },
+            new SktAward { W = 4.4, N = 5, Id = LatVat.TAY_BAC_VONG, Jx2 = "1/1/19" },
         };
         /// <summary>Dòng của bảng 2 game chưa có, bị bỏ (tên, trọng số server); cộng AWARD2 ra 101</summary>
         public static readonly (string Name, double W)[] DROP2 =
         {
-            ("Linh Chi Tục Mệnh Hoàn", 3), ("Dao Trì Đại Hoàn Đơn", 3), ("Tuyết Sâm Phản Khí Hoàn", 3), ("Vé Đổi Trang Sức Ngoại Trang", 2),
-            ("Tam Thanh Tiên Đơn", 3), ("Lục Thần Tiên Đơn", 2), ("Mảnh Thái Dịch", 3),
+            ("Vé Đổi Trang Sức Ngoại Trang", 2),
+            ("Mảnh Thái Dịch", 3),
             ("Trứng Linh Thú-Cao", 0.3),
-            ("5 Bánh Bột Vàng", 5), ("5 Minh Nguyệt Dạ", 5), ("5 Tây Bắc Vọng", 4.4), ("Túi Sách Kỹ Năng Thú Nuôi Cấp 6", 0.05), ("Thẻ Tọa Kỵ Truyền Thuyết", 0.05),
+            ("Túi Sách Kỹ Năng Thú Nuôi Cấp 6", 0.05), ("Thẻ Tọa Kỵ Truyền Thuyết", 0.05),
         };
         /// <summary>
         /// Mốc dùng bánh C (_g_monthlyEvent_AwardAccumulate): trao khi số đã dùng bằng đúng mốc. Giữ mốc có món game đã có; mốc 100 (Kinh Nghiệm

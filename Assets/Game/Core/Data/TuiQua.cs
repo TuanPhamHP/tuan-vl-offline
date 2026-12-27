@@ -54,8 +54,8 @@ namespace LacKiem.Data
         public const int BOOK_MIN = 51, BOOK_MAX = 66;
 
         /// <summary>
-        /// Món giữ lại (game đã có), nRate của server. Mảnh Kim Xà cấp 6, 7 của server là random ba ô (giày, huy chương, phi phong); game chỉ có
-        /// mảnh huy chương nên giữ một phần ba nRate. Cây Tứ Linh là hạt Hồ Lô Hên Xui như bảng thưởng phó bản (MonPhoBan.SEED_OF). Hạn 7 ngày
+        /// Món giữ lại (game đã có), nRate của server. Mảnh Kim Xà cấp 6, 7 của server là random ba ô (giày, huy chương, phi phong) nên mỗi loại mảnh
+        /// một dòng một phần ba nRate. Cây Tứ Linh là hạt Hồ Lô Hên Xui như bảng thưởng phó bản (MonPhoBan.SEED_OF). Hạn 7 ngày
         /// của server (Bàn Long bích, Định Hồn, Tu Chân Yếu Quyết, Cây Tứ Linh, Thiên Thạch linh thạch) không giữ vì game không có món có hạn [Đ]
         /// </summary>
         public static readonly TqItem[] ITEMS =
@@ -67,7 +67,9 @@ namespace LacKiem.Data
             new TqItem { Id = "dong_te_chi_nguyen", W = 0.05, Jx2 = "2/1/30913" },
             // Mảnh Thú Cưỡi: món thật từ lô lặt vặt nhóm B (LatVat.MANH_NGUA), trước nằm ở DROPPED; server xếp ngay sau Đồng Tế Chi Nguyện
             new TqItem { Id = LatVat.MANH_NGUA, W = 1, Jx2 = "2/1/31386" },
+            new TqItem { Id = MonPhoBan.MANH_GIAY6, W = 0.1 / 3, N = 3, Jx2 = "2/1/31383" },
             new TqItem { Id = MonPhoBan.MANH_HC6, W = 0.1 / 3, N = 3, Jx2 = "2/1/31384" },
+            new TqItem { Id = MonPhoBan.MANH_PP6, W = 0.1 / 3, N = 3, Jx2 = "2/1/31385" },
             new TqItem { Id = TrangBiBoCt.DINH_HON, W = 0.05, Jx2 = "2/1/1067" },
             new TqItem { Id = Jx2Books.K_TU_CHAN, W = 0.5, Jx2 = "2/0/554" },
             new TqItem { Id = "hat_ho_lo", W = 0.5, Jx2 = "2/1/30269" },
@@ -95,22 +97,23 @@ namespace LacKiem.Data
             new TqItem { Id = MonPhoBan.MDT_1, W = 1, Jx2 = "2/1/30428" }, new TqItem { Id = MonPhoBan.MDT_2, W = 0.5, Jx2 = "2/1/30429" },
             new TqItem { Id = MonPhoBan.MDT_3, W = 0.05, Jx2 = "2/1/30430" },
             new TqItem { Book = true, W = 0.05, Jx2 = "0/107/51-66" },
+            // Món chưa có lô 5 (docs/thiet-ke/mon-chua-co.md): Rương Trấn Phái (szQuality), Túi Đá Quý Cấp 7 (szHighestQuality)
+            new TqItem { Id = MonPhoBan.RUONG_TRAN_PHAI, W = 0.005, News = 1, Jx2 = "2/1/50027" },
+            new TqItem { Id = "tui_da_quy_7", W = 0.005, News = 3, Jx2 = "2/1/31505" },
             // Ba dòng VIP (tbVipAward) server ghép vào bảng cho mọi người
             new TqItem { Id = TrangBiBo.KIM, W = 0.01, News = 3, Jx2 = "2/1/30370" },
             new TqItem { Id = TrangBiBo.CANG, W = 0.01, News = 3, Jx2 = "2/95/204" },
+            new TqItem { Id = MonPhoBan.MANH_GIAY7, W = 0.05 / 3, N = 3, News = 2, Jx2 = "2/1/31397" },
             new TqItem { Id = MonPhoBan.MANH_HC7, W = 0.05 / 3, N = 3, News = 2, Jx2 = "2/1/31398" },
+            new TqItem { Id = MonPhoBan.MANH_PP7, W = 0.05 / 3, N = 3, News = 2, Jx2 = "2/1/31399" },
         };
 
-        /// <summary>Món của bảng server game chưa có, bị bỏ (tên theo other.txt, nRate của server); tổng 0,5457 (cộng ITEMS ra ITEM_TOTAL)</summary>
+        /// <summary>Món của bảng server game chưa có, bị bỏ (tên theo other.txt, nRate của server); tổng 0,436 (cộng ITEMS ra ITEM_TOTAL)</summary>
         public static readonly (string Name, double W)[] DROPPED =
         {
             ("Cường hóa quyển 12", 0.1), ("Cường hóa quyển 13", 0.1), ("Cường hóa quyển 14", 0.1), ("Cường hóa quyển 15", 0.1),
-            ("Mảnh Giày Kim Xà Cấp 6", 0.1 / 3),
- ("Mảnh Phi Phong Kim Xà Cấp 6", 0.1 / 3),
             ("Võ Lâm Bảo Điển", 0.01), ("Hồi Tiên Đơn", 0.02),
-            ("Rương Trấn Phái", 0.005),
-            ("Mảnh Giày Cấp 7", 0.05 / 3), ("Mảnh Phi Phong Cấp 7", 0.05 / 3), ("Cổ Phổ-Túi Tàn Quyển", 0.001),
-            ("Túi Đá Quý Cấp 7", 0.005), ("Túi Sách Kỹ Năng Thú Nuôi Cấp 6", 0.005),
+            ("Cổ Phổ-Túi Tàn Quyển", 0.001), ("Túi Sách Kỹ Năng Thú Nuôi Cấp 6", 0.005),
         };
 
         /// <summary>

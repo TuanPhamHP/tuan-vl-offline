@@ -399,7 +399,7 @@ namespace LacKiem.Runtime.UI
             if (Shops.Usable(id))
             {
                 // Món dùng một lần là xong (mở trang hành trang, mở cửa hàng đổi, gọi boss, ghép mảnh theo bộ) thì không chọn số
-                bool once = id == Shops.BAG_EXT_ITEM || id == TrangBiBo.CO_LINH || id == ThaiNhatThap.HHLJ || id == MonPhoBan.MANH_THIEN_MON || id == MonPhoBan.MANH_HC6 || id == MonPhoBan.MANH_HC7 || LatVat.Once(id);
+                bool once = id == Shops.BAG_EXT_ITEM || id == TrangBiBo.CO_LINH || id == ThaiNhatThap.HHLJ || id == MonPhoBan.MANH_THIEN_MON || MonPhoBan.KxSet(id) != null || LatVat.Once(id);
 
                 double have = once ? 1 : g.GoodsHave(id, false) + g.GoodsHave(id, true);
                 var row = UseRow(have, "Dùng", n =>
@@ -412,6 +412,8 @@ namespace LacKiem.Runtime.UI
                     if (Gem.PouchLv(id) > 0 && g.GemLastText != null) { Note = g.GemLastText + more; return; }
                     // Ngôi Sao May Mắn, Nữ Oa Bảo Hạp, chìa khóa: câu kết quả gộp của lõi (Game.NgoiSao.cs)
                     if (NgoiSao.IsGoods(id) && g.NsLastText != null) { Note = g.NsLastText + more; return; }
+                    // Tam Thanh Hoàn, Lục Thần Hoàn: phút còn lại của các quỹ (Game.UyThac.cs)
+                    if (UyThac.IsGoods(id)) { Note = g.UtNote(id, done) + more; return; }
                     if (id == Shops.BAG_EXT_ITEM) { Note = $"Đã mở trang hành trang mở rộng thứ hai: hành trang có {Fmt.Num(Chars.BagCap(g.C))} ô."; Jx2Bag.ExtOpen = true; Jx2Bag.ExtPage = 1; return; }
                     if (Jx2Books.Usable(id)) { Note = (id == Jx2Books.K_TU_CHAN ? $"Tu vi {Fmt.Num(g.C.TuVi)} / {Fmt.Num(g.TuViMax)}." : "Tọa thiền ở tab Mật tịch của bảng Võ công để hưởng Nhân sâm.") + more; return; }
                     // Chỉ hai viên đan ủy thác mới báo quỹ thời gian ủy thác (trước đây món nào cũng báo, chủ dự án thấy ở Hộp Hên Xui 26/12/2026)

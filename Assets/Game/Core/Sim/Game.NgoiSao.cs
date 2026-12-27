@@ -68,7 +68,10 @@ namespace LacKiem.Sim
                 double money = TrangBiBo.Money(NgoiSao.SAO16_VANG); c.Money += money;
                 m[Economy.OFFLINE_S] = Math.Max(0, m[Economy.OFFLINE_S]) + NgoiSao.SAO16_BACH_CAU_MIN * 60;
                 m[KinhMach.K_TU_LINH_S] = Math.Max(0, m[KinhMach.K_TU_LINH_S]) + NgoiSao.SAO16_TU_LINH_MIN * 60;
-                Log($"Dùng đủ {Js.Grp(NgoiSao.SAO_MAX)} Ngôi Sao May Mắn: nhận {Economy.Money(money)}, {Js.Grp(NgoiSao.SAO16_BACH_CAU_MIN)} phút ủy thác Bạch Câu Hoàn, {Js.Grp(NgoiSao.SAO16_TU_LINH_MIN)} phút Tụ Linh.", "good");
+                m[UyThac.K_TT[0]] = Math.Max(0, m[UyThac.K_TT[0]]) + NgoiSao.SAO16_TAM_THANH_MIN * 60;
+                m[UyThac.K_LT[0]] = Math.Max(0, m[UyThac.K_LT[0]]) + NgoiSao.SAO16_LUC_THAN_MIN * 60;
+                Log($"Dùng đủ {Js.Grp(NgoiSao.SAO_MAX)} Ngôi Sao May Mắn: nhận {Economy.Money(money)}, {Js.Grp(NgoiSao.SAO16_BACH_CAU_MIN)} phút ủy thác Bạch Câu Hoàn, {Js.Grp(NgoiSao.SAO16_TU_LINH_MIN)} phút Tụ Linh, "
+                    + $"{Js.Grp(NgoiSao.SAO16_TAM_THANH_MIN)} phút Tam Thanh Hoàn, {Js.Grp(NgoiSao.SAO16_LUC_THAN_MIN)} phút Lục Thần Hoàn.", "good");
             }
             foreach (var mk in NgoiSao.SAO_MARKS)
                 if (n == mk) { TqGive(NgoiSao.MARK_TQ, $"Dùng {Js.Grp(mk)} Ngôi Sao May Mắn"); SktGive(NgoiSao.MARK_SKT, $"Dùng {Js.Grp(mk)} Ngôi Sao May Mắn"); }

@@ -22,7 +22,7 @@ Thư mục `~/personal/jx2offline_tuan/extract/server/script/`:
 - **Nguồn**: Ngự Các mục Lạc Viên, 50 xu (100 linh thạch, Ngự Các khóa gấp `LSK_RATE`) theo `ib.txt`.
 - **Dùng** (nút Dùng ở Túi đồ): cấp 10 trở lên (đã trùng sinh thì luôn đủ), đứng ở một trong bảy đại thành (`Jx2Maps.TOWNS`: Tuyền Châu, Dương Châu, Biện Kinh, Thành Đô, Tương Dương, Đại Lý, Phượng Tường), chưa đủ 16 sao hôm nay (ngày GMT+7 theo `c.Epoch`), không có sao khác đang chạy. Chữ lỗi lấy nguyên của server.
 - **Mỗi sao**: 20 chân khí (đã có cảnh giới Kinh mạch, `KmGainQi`), 50 công trạng khi đã vào phe (`GetTask(701) ≠ 0`). Bật bộ đếm 60 giây theo đồng hồ game (`NsTick` trong `Game.Tick`): giây 15, 30, 45, 60 mỗi lần nhận kinh nghiệm của sao thứ n trong ngày: 2, 2, 2, 4, 5, 5, 5, 8, 2, 2, 2, 4, 5, 5, 5, 10 triệu kinh nghiệm JX2 (cả ngày 272 triệu). Rời thành (hay vào Thử võ công) thì bộ đếm tắt, mất các lần còn lại như server. Kinh nghiệm JX2 quy về game bằng `WorldBoss.Xp` (cùng phần trăm một cấp, mốc cấp 90) như các hoạt động JX2 khác **[Đ]**. Bộ đếm lưu ở `c.Mats`, nên thoát game giữa chừng thì lần sau vào vẫn chạy tiếp.
-- **Sao thứ 16**: 6 vàng, 60 phút Bạch Câu Hoàn cộng vào quỹ ủy thác (`Economy.OFFLINE_S`), 60 phút Tụ Linh (`KinhMach.K_TU_LINH_S`). Tam Thanh Hoàn, Lục Thần Hoàn 60 phút bỏ vì game chưa có **[Đ]**.
+- **Sao thứ 16**: 6 vàng, 60 phút Bạch Câu Hoàn cộng vào quỹ ủy thác (`Economy.OFFLINE_S`), 60 phút Tụ Linh (`KinhMach.K_TU_LINH_S`). 60 phút Tam Thanh Hoàn và 60 phút Lục Thần Hoàn vào quỹ thường (`UyThac.K_TT`, `K_LT`; thêm ngày 27/12/2026, `docs/thiet-ke/mon-chua-co.md` mục 14).
 - **Mốc ksg_system**: dùng sao thứ 16 nhận 10 Túi Quà Võ Lâm (`TqGive`, theo trần ngày của túi) và 50 Hộp Quà Sự Kiện (`SktGive`, nhân `BOX_MUL`). Mốc 32 không tới được vì game không có Danh phận Đại Hiệp **[Đ]**. Nối luôn nguồn đang treo ở `thoi-trang.md` mục 15.6.
 - Bỏ **[Đ]**: 3 Linh Lực Bạn Đồng Hành mỗi sao, điểm nâng cấp Bạn Đồng Hành ở lần 60 giây (game chưa có Bạn Đồng Hành); nguyên liệu sự kiện tháng 6, 7/2011 (`VietLuckyStar`), Tiểu Như Ý trước 20/01/2013, chuỗi Chuyển Sinh 6, cdkey; hạn dùng 31/12/2017 của món.
 
@@ -93,5 +93,5 @@ Trần mỗi tuần (thứ Hai GMT+7, `NangDong.WeekOf`): 1,8 tỷ kinh nghiệm
 - Tranh thẻ, lời dẫn thẻ, nhãn, câu tình trạng: chờ agent thiết kế (mục 8 của `giao-dien/the-gioi.md`).
 - Lễ quan ở Tuyền Châu là chỗ tự chọn để đổi hộp; nếu chủ dự án muốn có Tiếu Ngạo Giang Hồ Lục như server thì chuyển sang món đó.
 - Ngôi Sao, Nữ Oa của VNG còn cho Linh Lực, điểm Bạn Đồng Hành: thêm khi game có Bạn Đồng Hành.
-- Tụ Linh Tiên Đơn, Tam Thanh Hoàn, Lục Thần Hoàn: thêm vào bảng đổi và quà mốc khi game có các món này.
+- Tụ Linh Tiên Đơn: thêm vào bảng đổi và quà mốc khi game có món này. Tam Thanh Hoàn, Lục Thần Hoàn đã có từ 27/12/2026, sao thứ 16 trao phút như server.
 - Trị Quốc Bình Thiên Hạ (VNG, nộp Nữ Oa Bảo Hạp, Ngôi Sao May Mắn ở hướng Cúng Tế) chưa làm.
