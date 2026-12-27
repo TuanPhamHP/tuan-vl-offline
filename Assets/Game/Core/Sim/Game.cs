@@ -39,6 +39,8 @@ namespace LacKiem.Sim
     public class BountyReward
     {
         public double Xp, Money, Iron, LsK;
+        /// <summary>Lệnh lớn: hộp nguyên liệu sự kiện, linh thạch, điểm luyện, Điểm Tiếu Y (chủ dự án 27/12/2026)</summary>
+        public double Boxes, LsT, TuVi, TieuY;
     }
 
     public partial class Game

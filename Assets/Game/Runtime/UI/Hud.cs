@@ -1125,7 +1125,7 @@ namespace LacKiem.Runtime
                         break;
                     case TangKiem.ROLE:
                         Say(TangKiem.NPC_SAY);
-                        Say($"Hôm nay đã vượt ải {Fmt.Num(g.TangKiemToday)}/{TangKiem.DAILY_MAX} lượt. Lượt đầu miễn phí, từ lượt thứ hai mỗi lượt nộp một Anh Hùng Thiếp (đang có {Fmt.Num(g.TicketCount())}, bán ở Ngự Các).");
+                        Say($"Hôm nay đã vượt ải {Fmt.Num(g.TangKiemToday)}/{TangKiem.DAILY_MAX} lượt. {TangKiem.FREE_DAILY} lượt đầu miễn phí, từ lượt thứ {TangKiem.FREE_DAILY + 1} mỗi lượt nộp một Anh Hùng Thiếp (đang có {Fmt.Num(g.TicketCount())}, bán ở Ngự Các).");
                         sh.Task(g.Allies.Count == 0 ? "Đi một mình thì cổng sơn trang cười cho. Gõ \"pt\" ở ô chat, hoặc bấm nút dưới để gọi đồng đạo." : null)
                             .Gold(g.Allies.Count == 0 ? "Gọi đội đủ hệ phái" : "Đổi đội đủ hệ phái", () => g.Chat("pt"));
                         if (g.CanClaimSeven) sh.Task(null).Gold("Nhận thưởng vượt ải 7 lượt", () => g.ClaimSeven());
@@ -1235,7 +1235,7 @@ namespace LacKiem.Runtime
                         }
                         else if (c.Bounty.N >= c.Bounty.Need) sh.Task(today).Gold("Trả truy nã", () => g.TurnInBounty());
                         else { Say(today); Say($"Đang truy nã {World.MOBS[c.Bounty.Mob]?.Name}: {Fmt.Num(c.Bounty.N)}/{Fmt.Num(c.Bounty.Need)}."); }
-                        if (c.Bounty.On) { var br = g.BountyReward(); Say($"Thưởng: {Fmt.Num(br.Xp)} kinh nghiệm, {Fmt.Money(br.Money)}, {Fmt.Num(br.Iron)} tinh thiết, {Fmt.Num(br.LsK)} linh thạch khóa."); }
+                        if (c.Bounty.On) { var br = g.BountyReward(); Say($"Thưởng: {Fmt.Num(br.Xp)} kinh nghiệm, {Fmt.Money(br.Money)}, {Fmt.Num(br.Iron)} tinh thiết, {Fmt.Num(br.LsK)} linh thạch khóa" + (br.LsT > 0 ? $", {Fmt.Num(br.LsT)} linh thạch, {Fmt.Num(br.TuVi)} điểm luyện, {Fmt.Num(br.TieuY)} Điểm Tiếu Y, {Fmt.Num(br.Boxes)} {ItemLooks.Goods(SuKienThang.HOP)?.Name}" : "") + "."); }
                         break;
                 }
             }

@@ -62,6 +62,20 @@ namespace LacKiem.Sim
             Log($"{from}: nhận {Js.Num(n)} {look.Name}.", "good");
             Rev++; return n;
         }
+        /// <summary>
+        /// Nhận đúng n Hộp Quà Sự Kiện (hộp nguyên liệu event, không nhân BOX_MUL) từ thưởng Phúc Lợi, Bổ đầu (chủ dự án 27/12/2026); không khóa.
+        /// from null thì không ghi nhật ký riêng (lệnh gọi tự ghi chung). Trả số hộp đã nhận
+        /// </summary>
+        public double SktGiveN(double n, string from)
+        {
+            if (!(n > 0) || Testing != null) return 0;
+            SktExpire();
+            var k = Shops.MatKey(SuKienThang.HOP, false); C.Mats[k] = Math.Max(0, C.Mats[k]) + n;
+            var look = SuKienThang.LOOKS[SuKienThang.HOP];
+            Emit(new LootEvent { Kind = "item", Text = look.Name, N = n, Q = look.Quality });
+            if (from != null) Log($"{from}: nhận {Js.Num(n)} {look.Name}.", "good");
+            Rev++; return n;
+        }
         /// <summary>Chỉ cho test, công cụ chụp: nhận hộp như một hoạt động (n hộp của server)</summary>
         public double SktTestGive(double n) => SktGive(n, "Thử");
 

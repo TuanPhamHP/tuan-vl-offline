@@ -42,7 +42,12 @@ namespace LacKiem.Tests
             CollectionAssert.AreEqual(new double[] { 1, 2, 2, 3, 3 }, NangDong.DAY.Select(d => d.Fame).ToArray(), "danh vọng mốc ngày");
             CollectionAssert.AreEqual(new double[] { 1, 1, 1, 2, 3 }, NangDong.DAY.Select(d => d.Sumon).ToArray(), "sư môn mốc ngày");
             var d200 = NangDong.DAY[4];
-            Assert.IsTrue(d200.XpPerLvl == 0 && d200.LsK == 100 && d200.LsT == 5 && d200.Nk == 180 && d200.TuVi == 300, "mốc 200 điểm (thêm 2 linh thạch 26/12/2026)");
+            Assert.IsTrue(d200.XpPerLvl == 0 && d200.LsK == 100 && d200.LsT == 6 && d200.Nk == 180 && d200.TuVi == 300, "mốc 200 điểm (thêm 2 linh thạch 26/12/2026, thêm 1 ngày 27/12/2026)");
+            // Chủ dự án 27/12/2026: mỗi mốc thêm 1 linh thạch, hộp nguyên liệu sự kiện cả ngày 200, Điểm Tiếu Y cả ngày 30
+            CollectionAssert.AreEqual(new double[] { 1, 1, 2, 3, 6 }, NangDong.DAY.Select(d => d.LsT).ToArray(), "linh thạch mốc ngày");
+            CollectionAssert.AreEqual(new double[] { 20, 30, 40, 50, 60 }, NangDong.DAY.Select(d => d.Boxes).ToArray(), "hộp nguyên liệu mốc ngày");
+            Assert.AreEqual(200, NangDong.DAY.Sum(d => d.Boxes)); Assert.AreEqual(30, NangDong.DAY.Sum(d => d.TieuY), "Điểm Tiếu Y cả ngày");
+            Assert.IsTrue(NangDong.WEEK.All(d => d.Boxes == 0 && d.TieuY == 0), "mốc tuần không đổi");
             // Chủ dự án 26/12/2026: Cổ Linh Thạch (không khóa) và hạt giống bản khóa ở mốc ngày, Cổ Linh Thạch và Thiên Kiêu Lệnh bản khóa ở mốc tuần
             double N(NdGift d, string id, bool lk) => d.Goods.Where(x => x.Id == id && x.Lock == lk).Sum(x => x.N);
             CollectionAssert.AreEqual(new double[] { 3, 3, 4, 5, 5 }, NangDong.DAY.Select(d => N(d, TrangBiBo.CO_LINH, false)).ToArray(), "Cổ Linh Thạch mốc ngày");
@@ -75,8 +80,10 @@ namespace LacKiem.Tests
             // Mốc 20 chờ nhận: nhận được một lần, đúng thưởng
             Assert.AreEqual(NangDong.READY, g.NdState(false, 0)); Assert.AreEqual(1, g.NdReady());
             Assert.AreEqual(50000, g.NdXp(NangDong.DAY[0]), "300 × cấp 20 dưới mức tối thiểu 50.000");
-            double fame = c.Fame; Assert.IsTrue(g.NdClaim(false, 0));
+            double fame = c.Fame, box0 = g.GoodsHave(SuKienThang.HOP, false); Assert.IsTrue(g.NdClaim(false, 0));
             Assert.AreEqual(10, c.LsK); Assert.AreEqual(fame + 1, c.Fame);
+            Assert.AreEqual(1, c.LsT, "mốc 20 thêm 1 linh thạch (27/12/2026)"); Assert.AreEqual(3, c.Mats[ThoiTrang.K_PTS], "3 Điểm Tiếu Y");
+            Assert.AreEqual(box0 + 20, g.GoodsHave(SuKienThang.HOP, false), "20 hộp nguyên liệu sự kiện, không nhân ba");
             Assert.AreEqual(NangDong.CLAIMED, g.NdState(false, 0)); Assert.IsFalse(g.NdClaim(false, 0), "nhận lần hai");
             Assert.IsFalse(g.NdClaim(false, 1), "chưa đủ 40 điểm");
             // Qua ngày: tiến độ, điểm ngày, mốc ngày về 0; điểm tuần giữ

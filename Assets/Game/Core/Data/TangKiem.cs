@@ -30,8 +30,28 @@ namespace LacKiem.Data
         public const double NEXT_WAIT = 90, DONE_WAIT = 45;
         /// <summary>Ải cuối đang làm (Tử Trúc Lâm, Kiếm Chủng chưa mở)</summary>
         public const int LAST_STAGE = 5;
-        /// <summary>Mỗi ngày (GMT+7) vào được chừng này lượt; lượt đầu miễn phí, từ lượt 2 người chơi nộp một Anh Hùng Thiếp (TKH GS_RECORD_CHANCE)</summary>
+        /// <summary>Mỗi ngày (GMT+7) vào được chừng này lượt; FREE_DAILY lượt đầu miễn phí, sau đó mỗi lượt nộp một Anh Hùng Thiếp (TKH GS_RECORD_CHANCE)</summary>
         public const int DAILY_MAX = 7;
+        /// <summary>Lượt miễn phí mỗi ngày, không cần Anh Hùng Thiếp (chủ dự án 27/12/2026 nâng từ 1 lên 3)</summary>
+        public const int FREE_DAILY = 3;
+
+        /* ---------- Rơi đồ (chủ dự án chốt 27/12/2026) ---------- */
+        /// <summary>
+        /// Quái và boss trong Tàng Kiếm không rơi đồ thường, tiền, thuốc, tinh thiết, linh thạch khóa (Game.KillMob bỏ qua). Quái thường MOB_ITEM_P,
+        /// tinh anh ELITE_ITEM_P rơi một món: thần binh (phẩm TB_Q, ô ngẫu nhiên) hay một món bộ Tàng Kiếm theo lưu phái, mỗi bên một nửa khi lưu phái
+        /// có bộ. Boss ải chắc chắn một món như vậy, BOSS_HK_P một món Tàng Kiếm vàng (trùm ải 5 vẫn quay thêm bảng HK_DROP), và linh thạch thường
+        /// theo ải (STAGE_LST) một lần khi hạ
+        /// </summary>
+        public const double MOB_ITEM_P = 0.02, ELITE_ITEM_P = 0.10, BOSS_HK_P = 0.02, TB_Q = 4, TB_SET_P = 0.5;
+        /// <summary>Linh thạch thường khi hạ boss ải 1..5: 1, 3, 5, 7, 7</summary>
+        public static readonly Dictionary<int, double> STAGE_LST = new Dictionary<int, double> { [1] = 1, [2] = 3, [3] = 5, [4] = 7, [5] = 7 };
+        /// <summary>Một món Tàng Kiếm vàng theo trọng số mức 80 của HK_DROP, không xét mức và cấp (r trong [0, 1))</summary>
+        public static string HkAny(double r)
+        {
+            double s = 0; foreach (var d in HK_DROP) s += d.P80;
+            double acc = 0; foreach (var d in HK_DROP) { acc += d.P80 / s; if (r < acc) return d.Tpl; }
+            return HK_DROP[HK_DROP.Length - 1].Tpl;
+        }
         /// <summary>Tàng Kiếm Anh Hùng Thiếp: món ở c.Mats (bán ở Ngự Các, Shops.cs)</summary>
         public const string TICKET = "anh_hung_thiep";
         /// <summary>Tên ải</summary>
@@ -86,10 +106,10 @@ namespace LacKiem.Data
         /// <summary>Lượt này có quay Tàng Kiếm vàng không: trùm ải HK_STAGE, mức cao nhất, người chơi từ cấp HK_LVL</summary>
         public static bool HkOn(int stage, double tier, double lvl) => stage == HK_STAGE && tier >= TIERS[TIERS.Length - 1] && lvl >= HK_LVL;
         /// <summary>
-        /// Rương tinh chế khi hạ boss (GT_Drop): một món trang bị đúng phái của người chơi, phẩm RUONG_Q; thêm món thứ hai với xác suất RUONG_P2
-        /// [bảng cangjian_gears.txt không có trong dữ liệu offline nên tỉ lệ là ước lượng]
+        /// Phẩm của món bộ Tàng Kiếm theo lưu phái rơi ở Tàng Kiếm (trước là Rương tinh chế khi hạ boss, GT_Drop; từ 27/12/2026 là một nửa phần rơi của
+        /// Game.TkLootItem) [bảng cangjian_gears.txt không có trong dữ liệu offline]
         /// </summary>
-        public const double RUONG_Q = 2, RUONG_P2 = 0.5;
+        public const double RUONG_Q = 2;
 
         /* ---------- Đồ Tàng Kiếm đúng mẫu server (research/tang-kiem/do-tang-kiem.md) ---------- */
         /// <summary>

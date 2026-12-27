@@ -91,7 +91,7 @@ namespace LacKiem.Sim
             if (C.Lvl < tier) return $"{TangKiem.TierName(tier)} cần cấp {Js.Num(tier)} trở lên.";
             foreach (var a in Allies) if (a.Lvl < tier) return $"{a.Name} chưa tới cấp {Js.Num(tier)} để vào {TangKiem.TierName(tier)}.";
             if (C.Daily.Tk >= TangKiem.DAILY_MAX) return $"Hôm nay đã vượt ải {TangKiem.DAILY_MAX} lượt, mai hãy quay lại.";
-            if (C.Daily.Tk >= 1 && TicketCount() < 1) return "Lượt thứ hai trở đi trong ngày cần một Tàng Kiếm Anh Hùng Thiếp (bán ở Ngự Các).";
+            if (C.Daily.Tk >= TangKiem.FREE_DAILY && TicketCount() < 1) return $"Từ lượt thứ {TangKiem.FREE_DAILY + 1} trong ngày cần một Tàng Kiếm Anh Hùng Thiếp (bán ở Ngự Các).";
             return null;
         }
 
@@ -100,8 +100,8 @@ namespace LacKiem.Sim
         {
             if (tier <= 0) tier = TangKiem.DefaultTier(C.Lvl);
             var why = TangKiemWhy(tier); if (why != null) { Log(why, "bad"); return false; }
-            // Lượt thứ hai trở đi trong ngày: nộp một thiếp, thiếp khóa trước
-            if (C.Daily.Tk >= 1)
+            // Hết lượt miễn phí trong ngày (TangKiem.FREE_DAILY): nộp một thiếp, thiếp khóa trước
+            if (C.Daily.Tk >= TangKiem.FREE_DAILY)
             {
                 var m = C.Mats; string lk = Shops.MatKey(TangKiem.TICKET, true), fk = Shops.MatKey(TangKiem.TICKET, false);
                 if (m[lk] >= 1) m[lk] = m[lk] - 1; else m[fk] = m[fk] - 1;
@@ -823,21 +823,37 @@ namespace LacKiem.Sim
             if (sc > 0) { C.Mats[TangKiem.K_DIEM] = Math.Max(0, C.Mats[TangKiem.K_DIEM]) + sc; Log($"Điểm tích lũy Tàng Kiếm +{Js.Num(sc)} (đang có {Js.Num(C.Mats[TangKiem.K_DIEM])}).", "info"); }
             // Hộp Quà Sự Kiện (Game.SuKienThang.cs, ksg_system_listener.lua)
             SktGive(SuKienThang.SRC_DUN, "Qua ải " + TangKiem.STAGE_NAME[d.Stage]);
-            // Đồ quý của boss: mức cao nhất và người chơi từ cấp 70 thì đúng mẫu bộ tím của server (TangKiem.GoodTpl), còn lại món ngẫu nhiên phẩm 3
-            // theo ô như trước; rồi Rương tinh chế
+            // Thưởng boss (chủ dự án 27/12/2026): chắc chắn một món thần binh hay bộ Tàng Kiếm theo lưu phái; bộ tím đúng mẫu server vẫn có tỉ lệ ở mức
+            // cao nhất (người chơi từ cấp 70); mọi boss TangKiem.BOSS_HK_P một món Tàng Kiếm vàng, trùm ải 5 quay thêm bảng vàng của server; linh thạch
+            // thường theo ải. Không còn món ngẫu nhiên phẩm thường
             string good = "Đồ quý của " + TangKiem.MOBS[TangKiem.BOSS[d.Stage]].Name;
-            if (TangKiem.GoodOn(d.Lvl, C.Lvl)) { if (DunRng.Chance(TangKiem.BossGoodP(C.Lvl))) GiveTkTpl(Jx2Items.Get(TangKiem.GoodTpl(d.Stage, C.Gender)), TangKiem.GOOD_Q, good); }
-            else if (DunRng.Chance(TangKiem.BossGoodP(d.Lvl))) GiveDunItem(d, 3, TangKiem.BOSS_GOOD_SLOT[d.Stage], good);
-            // Tàng Kiếm vàng của trùm ải 5 (mức cao nhất, người chơi từ cấp 80): quay một lần, trúng tối đa một món; ngoài điều kiện thì không quay
-            // nên chuỗi DunRng không đổi
+            if (TangKiem.GoodOn(d.Lvl, C.Lvl) && DunRng.Chance(TangKiem.BossGoodP(C.Lvl))) GiveTkTpl(Jx2Items.Get(TangKiem.GoodTpl(d.Stage, C.Gender)), TangKiem.GOOD_Q, good);
+            TkLootItem(d, good);
+            if (DunRng.Chance(TangKiem.BOSS_HK_P)) GiveHk(TangKiem.HkTpl(TangKiem.HkAny(DunRng.Next()), C.Gender), d.Stage);
             if (TangKiem.HkOn(d.Stage, d.Lvl, C.Lvl)) { var hk = TangKiem.HkRoll(DunRng.Next(), C.Lvl); if (hk != null) GiveHk(TangKiem.HkTpl(hk, C.Gender)); }
-            GiveRuong(d);
-            if (DunRng.Chance(TangKiem.RUONG_P2)) GiveRuong(d);
+            double lst = TangKiem.STAGE_LST.TryGetValue(d.Stage, out var lv0) ? lv0 : 0;
+            if (lst > 0) { C.LsT += lst; Emit(new LootEvent { Kind = "stone", Text = Js.Num(lst) + " linh thạch", N = lst, Q = 4 }); Log($"{good}: nhận {Js.Num(lst)} linh thạch.", "good"); }
             Log(more ? $"Chọn \"Sang ải {d.Stage + 1}\" (hoặc gõ \"tiếp\") để vào {TangKiem.STAGE_NAME[d.Stage + 1]}; sau {Js.Num(TangKiem.NEXT_WAIT)} giây không chọn thì cả đội về thành."
                      : $"Các ải sau chưa mở. Cả đội sẽ về thành sau {Js.Num(TangKiem.DONE_WAIT)} giây (gõ \"ra\" để về ngay).", "info");
             Emit(new QuestEvent()); Rev++;
         }
 
+        /// <summary>
+        /// Một món rơi của Tàng Kiếm (quái hay boss): bộ Tàng Kiếm theo lưu phái (TangKiem.TB_SET_P khi lưu phái có bộ ở mức này) hay thần binh phẩm
+        /// TangKiem.TB_Q ở ô ngẫu nhiên
+        /// </summary>
+        void TkLootItem(DungeonState d, string from)
+        {
+            var pick = TkPiece(d);
+            if (pick != null && DunRng.Chance(TangKiem.TB_SET_P)) GiveTkTpl(pick, TangKiem.RUONG_Q, from);
+            else GiveDunItem(d, TangKiem.TB_Q, null, from);
+        }
+        /// <summary>Quái trong Tàng Kiếm gục (Game.KillMob thay phần rơi đồ thường): quái thường, tinh anh có tỉ lệ rơi một món của TkLootItem</summary>
+        void TkMobLoot(Actor m)
+        {
+            var d = Dungeon; if (d == null || d.Id != "tangkiem" || m.Def?.Boss == true || IsProp(m)) return;
+            if (DunRng.Chance(m.Elite == true ? TangKiem.ELITE_ITEM_P : TangKiem.MOB_ITEM_P)) TkLootItem(d, m.Name);
+        }
         /// <summary>Thưởng một món trang bị phẩm q vào túi (ô slot, null là ô ngẫu nhiên); túi đầy thì báo mất</summary>
         void GiveDunItem(DungeonState d, double q, string slot, string from)
         {
@@ -849,21 +865,21 @@ namespace LacKiem.Sim
         }
 
         /// <summary>
-        /// Rương tinh chế: từ mức TangKiem.RUONG_5X_TIER một món bộ Tàng Kiếm 5x của lưu phái người chơi (mức cao nhất, từ cấp RUONG_7X_LVL: 7x), ô
-        /// ngẫu nhiên trong các ô của bộ, vũ khí đúng loại của nhánh khi bộ có hai loại (Thiếu Lâm tục gia: Đao, Côn); không có bộ thì món ngẫu nhiên
+        /// Một mẫu bộ Tàng Kiếm 5x theo lưu phái người chơi từ mức TangKiem.RUONG_5X_TIER (mức cao nhất, từ cấp RUONG_7X_LVL: 7x), ô ngẫu nhiên trong các ô
+        /// của bộ, vũ khí đúng loại của nhánh khi bộ có hai loại (Thiếu Lâm tục gia: Đao, Côn); null khi mức thấp hơn hay lưu phái không có bộ
         /// </summary>
-        void GiveRuong(DungeonState d)
+        ItemTpl TkPiece(DungeonState d)
         {
             int route = d.Lvl >= TangKiem.RUONG_5X_TIER ? TangKiem.TkRoute(C.Branch) : 0;
             int bac = d.Lvl >= TangKiem.TIERS[TangKiem.TIERS.Length - 1] && C.Lvl >= TangKiem.RUONG_7X_LVL ? 7 : 5;
             var ps = TangKiem.TkPieces(route, bac, C.Gender);
-            if (ps.Count == 0) { GiveDunItem(d, TangKiem.RUONG_Q, null, "Rương tinh chế"); return; }
+            if (ps.Count == 0) return null;
             var slots = new List<string>(); foreach (var t in ps) if (!slots.Contains(t.Slot)) slots.Add(t.Slot);
             string slot = slots[(int)DunRng.Int(0, slots.Count - 1)];
             var wts = Chars.WeaponTypesOf(C); ItemTpl pick = null;
             bool Fit(ItemTpl t) { for (int i = 0; i < wts.Count; i++) if (wts[i] == t.WType) return true; return false; }
             foreach (var t in ps) if (t.Slot == slot && (pick == null || slot == "weapon" && Fit(t) && !Fit(pick))) pick = t;
-            GiveTkTpl(pick, TangKiem.RUONG_Q, "Rương tinh chế");
+            return pick;
         }
 
         /// <summary>Một món đúng mẫu Tàng Kiếm (đồ quý boss, rương tinh chế) phẩm q vào túi; túi đầy thì báo mất</summary>
@@ -876,10 +892,10 @@ namespace LacKiem.Sim
         }
 
         /// <summary>Một món Tàng Kiếm vàng (mẫu tpl) vào túi, phẩm TangKiem.HK_Q, báo toàn server như món vàng của server; túi đầy thì báo mất</summary>
-        void GiveHk(string tpl)
+        void GiveHk(string tpl, int stage = TangKiem.HK_STAGE)
         {
             var t = Jx2Items.Get(tpl); if (t == null) return;
-            string who = TangKiem.MOBS[TangKiem.BOSS[TangKiem.HK_STAGE]].Name;
+            string who = TangKiem.MOBS[TangKiem.BOSS[stage]].Name;
             if (Chars.BagFull(C)) { Log($"{who} rơi {t.Name} nhưng túi đã đầy, không nhận được.", "bad"); return; }
             var it = Items.FromTpl(t, C.NextId++, C.Sect); it.Q = TangKiem.HK_Q; C.Bag.Add(it);
             Emit(new LootEvent { Kind = "item", Text = Items.ItemName(it), Q = it.Q });

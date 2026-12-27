@@ -335,11 +335,13 @@ namespace LacKiem.Sim
         /// </summary>
         public BountyReward BountyReward()
         {
-            double l = C.Lvl, a = BountyNth();
+            double l = C.Lvl, a = BountyNth(); bool big = BountyBig(a);
+            double money = 40 + l * 26 + (big ? Economy.Bac(Economy.BOUNTY_BIG_BAC * a) : 0);
             return new BountyReward
             {
-                Xp = Js.Round(World.MobXp(l) * C.Bounty.Need), Money = 40 + l * 26 + (BountyBig(a) ? Economy.Bac(Economy.BOUNTY_BIG_BAC * a) : 0),
+                Xp = Js.Round(World.MobXp(l) * C.Bounty.Need), Money = Js.Round(money * (big ? Economy.BOUNTY_BIG_MONEY_K : Economy.BOUNTY_MONEY_K)),
                 Iron = 3 + Math.Floor(l / 5), LsK = Economy.STONE_BOUNTY,
+                Boxes = big ? Economy.BOUNTY_BIG_BOX : 0, LsT = big ? Economy.BOUNTY_BIG_LST : 0, TuVi = big ? Economy.BOUNTY_BIG_TUVI : 0, TieuY = big ? Economy.BOUNTY_BIG_TIEUY : 0,
             };
         }
         /// <summary>
@@ -373,7 +375,13 @@ namespace LacKiem.Sim
             var c = C; if (!c.Bounty.On || c.Bounty.N < c.Bounty.Need || !Near("bounty")) return false;
             var r = BountyReward(); c.Bounty.On = false; c.Bounty.Done = c.Bounty.Done + 1; c.Money += r.Money; c.Iron += r.Iron; c.LsK += r.LsK;
             BountyDay(); c.Mats[Economy.K_BOUNTY_N] = BountyToday() + 1; c.Mats.Delete(Economy.K_BOUNTY_NTH);
-            Log("Nhận thưởng truy nã: " + Js.Num(r.Xp) + " kinh nghiệm, " + Economy.Money(r.Money) + ", " + Js.Num(r.Iron) + " tinh thiết, " + Js.Num(r.LsK) + " linh thạch khóa.", "quest");
+            // Lệnh lớn: linh thạch, điểm luyện, Điểm Tiếu Y, hộp nguyên liệu sự kiện (chủ dự án 27/12/2026)
+            string extra = "";
+            if (r.LsT > 0) { c.LsT += r.LsT; extra += ", " + Js.Num(r.LsT) + " linh thạch"; }
+            if (r.TuVi > 0) { c.TuVi = Math.Min(TuViMax, c.TuVi + r.TuVi); extra += ", " + Js.Num(r.TuVi) + " điểm luyện"; }
+            if (r.TieuY > 0) { c.Mats[ThoiTrang.K_PTS] = Math.Max(0, c.Mats[ThoiTrang.K_PTS]) + r.TieuY; extra += ", " + Js.Num(r.TieuY) + " Điểm Tiếu Y"; }
+            if (r.Boxes > 0 && SktGiveN(r.Boxes, null) > 0) extra += ", " + Js.Num(r.Boxes) + " " + SuKienThang.LOOKS[SuKienThang.HOP].Name;
+            Log("Nhận thưởng truy nã: " + Js.Num(r.Xp) + " kinh nghiệm, " + Economy.Money(r.Money) + ", " + Js.Num(r.Iron) + " tinh thiết, " + Js.Num(r.LsK) + " linh thạch khóa" + extra + ".", "quest");
             GainXp(r.Xp); NdAdd(NangDong.TRUY_NA); Emit(new QuestEvent()); Rev++; return true;
         }
         public string Describe(Item it) => Items.Q_NAME[(int)it.Q] + " " + Items.ItemName(it);

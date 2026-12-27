@@ -117,6 +117,8 @@ namespace LacKiem.Sim
             if (gift.Fame > 0) { GainFame(gift.Fame); got.Add(Js.Num(gift.Fame) + " danh vọng"); }
             if (gift.Sumon > 0) { GainSumon(gift.Sumon); got.Add(Js.Num(gift.Sumon) + " điểm sư môn"); }
             if (gift.TuVi > 0) { c.TuVi = Math.Min(TuViMax, c.TuVi + gift.TuVi); got.Add(Js.Num(gift.TuVi) + " điểm luyện"); }
+            if (gift.TieuY > 0) { m[ThoiTrang.K_PTS] = Math.Max(0, m[ThoiTrang.K_PTS]) + gift.TieuY; got.Add(Js.Num(gift.TieuY) + " Điểm Tiếu Y"); }
+            if (gift.Boxes > 0 && SktGiveN(gift.Boxes, null) > 0) got.Add(Js.Num(gift.Boxes) + " " + SuKienThang.LOOKS[SuKienThang.HOP].Name);
             void chest(string id, double n) { if (!(n > 0)) return; string k = Shops.MatKey(id, true); m[k] = m[k] + n; got.Add(Js.Num(n) + " " + ItemLooks.Goods(id).Name); }
             chest(NangDong.RUONG_TG, gift.RuongTg); chest(NangDong.RUONG_NC, gift.RuongNc);
             if (gift.Goods != null)

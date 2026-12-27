@@ -387,6 +387,11 @@ namespace LacKiem.Runtime.UI
             var r = g.BountyReward();
             t.Gifts.Add(XpGift(on ? r.Xp : 0));
             if (r.LsK > 0) t.Gifts.Add(GiftOf(ItemArt.LinhThachKhoa, "LT khóa", r.LsK, BD_LSK));
+            // Lệnh lớn (bội của Economy.BOUNTY_BIG): linh thạch, điểm luyện, Điểm Tiếu Y, hộp nguyên liệu sự kiện
+            if (r.LsT > 0) t.Gifts.Add(GiftOf(ItemArt.LinhThach, "Linh thạch", r.LsT, BD_LST, GLOW_LST));
+            if (r.TuVi > 0) t.Gifts.Add(GiftOf(ItemArt.DiemLuyen(true), "Điểm luyện", r.TuVi, BD_SUMON));
+            if (r.TieuY > 0) t.Gifts.Add(GiftOf(ItemArt.Goods(ThoiTrang.VE_DONG, true), "Điểm Tiếu Y", r.TieuY, BD_SUMON));
+            if (r.Boxes > 0) t.Gifts.Add(GiftOf(ItemArt.Goods(SuKienThang.HOP, true), ItemLooks.Goods(SuKienThang.HOP)?.Name ?? "Hộp sự kiện", r.Boxes, BD_SUMON));
             t.Extra = Extra(r.Money, r.Iron);
             t.Info = $"Hôm nay bắt hộ {Fmt.Num(g.BountyToday())} lần. Tính cả đời là {Fmt.Num(b.Done)} lần, Bộ đầu vẫn chưa nhớ tên bạn.";
             var f = t.Foot; Action go = () => App.GoBounty();

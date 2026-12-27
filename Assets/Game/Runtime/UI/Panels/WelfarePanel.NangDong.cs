@@ -406,6 +406,9 @@ namespace LacKiem.Runtime.UI
             if (gift.Fame > 0) add(ItemArt.DanhVong(true), gift.Fame, "Danh vọng", BD_FAME, null, null, false);
             if (gift.Sumon > 0) add(ItemArt.SuMon(true), gift.Sumon, "Sư môn", BD_SUMON, null, null, false);
             if (gift.TuVi > 0) add(ItemArt.DiemLuyen(true), gift.TuVi, "Điểm luyện", BD_TUVI, null, null, false);
+            // Hộp nguyên liệu sự kiện, Điểm Tiếu Y (chủ dự án 27/12/2026); ô Tiếu Y mượn tranh Vé Tiếu Y Đồng
+            if (gift.Boxes > 0) add(ItemArt.Goods(SuKienThang.HOP, true), gift.Boxes, ItemLooks.Goods(SuKienThang.HOP)?.Name ?? "Hộp sự kiện", BD_SEED, null, SuKienThang.HOP, false);
+            if (gift.TieuY > 0) add(ItemArt.Goods(ThoiTrang.VE_DONG, true), gift.TieuY, "Điểm Tiếu Y", BD_SEED, null, null, false);
             bx.XpV = -1;
         }
 

@@ -1257,12 +1257,19 @@ namespace LacKiem.Sim
             Emit(new KillEvent { Mob = d.Id, Name = m.Name, Boss = boss, X = m.X, Y = m.Y, Xp = xp, Lvl = m.Lvl });
             if (m.Camp.HasValue) respawn.Add(new RespawnAt { Camp = m.Camp.Value, At = c.Clock + Rng.Range(World.RESPAWN_MIN, World.RESPAWN_MAX) });
             if (boss) { bossId = 0; c.BossAt[d.Id] = c.Clock + (Map.Def.Boss?.Respawn ?? 200); Log("Đã hạ " + m.Name + ".", "good"); if (GhOn) GhReact("boss", m.Name); }
-            // Thương Hải Châu: trùm từ cấp ThuongHai.BOSS_LV có thể cho viên chưa giám định (RNG riêng, chỉ khi người chơi đủ điều kiện)
-            if (boss) PearlBoss(m);
-            // Đầu mục Thục Sơn, Tà Tiên Nhân rơi vật liệu Kích hoạt vũ khí cấp 76 (Sim/Game.WeaponKf.cs, RNG riêng)
-            KfMobDrop(m);
-            // Quái cấp 33–55 rơi mật tịch phổ thông cao theo bảng rơi của server (Sim/Game.MatTichNguon.cs, RNG riêng)
-            MtMobDrop(m);
+            // Tàng Kiếm (chủ dự án 27/12/2026): quái, boss chỉ rơi thần binh, bộ Tàng Kiếm, Tàng Kiếm vàng, linh thạch. Không rơi đồ thường, tiền,
+            // thuốc, tinh thiết, linh thạch khóa, mật tịch, Thương Hải Châu; quái có tỉ lệ rơi một món (Game.TkMobLoot), thưởng boss ở StageClear
+            bool tkNoLoot = Dungeon != null && Dungeon.Id == "tangkiem";
+            if (tkNoLoot) TkMobLoot(m);
+            else
+            {
+                // Thương Hải Châu: trùm từ cấp ThuongHai.BOSS_LV có thể cho viên chưa giám định (RNG riêng, chỉ khi người chơi đủ điều kiện)
+                if (boss) PearlBoss(m);
+                // Đầu mục Thục Sơn, Tà Tiên Nhân rơi vật liệu Kích hoạt vũ khí cấp 76 (Sim/Game.WeaponKf.cs, RNG riêng)
+                KfMobDrop(m);
+                // Quái cấp 33–55 rơi mật tịch phổ thông cao theo bảng rơi của server (Sim/Game.MatTichNguon.cs, RNG riêng)
+                MtMobDrop(m);
+            }
             // Rơi đồ
             void put(Drop x)
             {
@@ -1272,7 +1279,8 @@ namespace LacKiem.Sim
             }
             // Quái cứng hơn thì mỗi con rơi nhiều hơn (lk, MOB_HARD.loot), thu mỗi giờ giữ gần như cũ; boss giữ nguyên
             var ps = Player.St; double gm = 1 + ps.GoldP + ps.LuckGold, lk = boss ? 1 : World.MobLootK(m.Lvl), g = (2.5 + m.Lvl * 1.25) * gm * lk;
-            if (boss)
+            if (tkNoLoot) { }
+            else if (boss)
             {
                 for (int i = 0; i < 5; i++) put(new Drop { Money = Js.Round(g * Rng.Range(3, 5)) });
                 put(new Drop { Iron = Js.Round(5 + m.Lvl * 0.5) }); put(new Drop { HpPot = 3, PotT = Economy.PotDropTier(m.Lvl, true) }); put(new Drop { LsK = Rng.Int(Economy.STONE_DROP.BossMin, Economy.STONE_DROP.BossMax) });
@@ -1285,8 +1293,8 @@ namespace LacKiem.Sim
                 if (Rng.Chance(0.025 * lk)) put(new Drop { MpPot = 1, PotT = Economy.PotDropTier(m.Lvl, false) });
                 if (Rng.Chance(elite ? 0.8 : 0.05 * lk)) put(new Drop { Iron = Rng.Int(1, 2 + Math.Floor(m.Lvl / 12)) });
             }
-            if (boss && m.Lvl >= Economy.CORE_DROP.MinBossLvl && Rng.Chance(Economy.CORE_DROP.Rate * (1 + ps.Stone))) put(new Drop { Mat = "loiLuanHoi" });
-            double n = boss ? 3 : elite ? 1 : Rng.Chance(0.085 * (1 + ps.Drop) * lk) ? 1 : 0, luck = (boss ? 9 : elite ? 3.2 : 1) * (1 + ps.Qual);
+            if (!tkNoLoot && boss && m.Lvl >= Economy.CORE_DROP.MinBossLvl && Rng.Chance(Economy.CORE_DROP.Rate * (1 + ps.Stone))) put(new Drop { Mat = "loiLuanHoi" });
+            double n = tkNoLoot ? 0 : boss ? 3 : elite ? 1 : Rng.Chance(0.085 * (1 + ps.Drop) * lk) ? 1 : 0, luck = (boss ? 9 : elite ? 3.2 : 1) * (1 + ps.Qual);
             for (int i = 0; i < n; i++)
             {
                 double id = c.NextId++, lvl = m.Lvl + Rng.Int(-1, 1), q = boss && i == 0 ? Math.Max(2, Items.RollQuality(Rng, luck)) : Items.RollQuality(Rng, luck);

@@ -40,8 +40,14 @@ namespace LacKiem.Tests
                 else Assert.That(b.Need, Is.InRange(20, 30), "lần " + a);
                 b.N = b.Need; var r = g.BountyReward();
                 Assert.AreEqual(Js.Round(World.MobXp(c.Lvl) * b.Need), r.Xp, "kinh nghiệm lần " + a);
-                Assert.AreEqual(40 + 26 * c.Lvl + (a % 5 == 0 ? Economy.Bac(22 * a) : 0), r.Money, "tiền lần " + a);
-                double m0 = c.Money; Assert.IsTrue(g.TurnInBounty()); Assert.AreEqual(m0 + r.Money, c.Money);
+                // Chủ dự án 27/12/2026: lệnh thường gấp ba tiền, lệnh lớn thêm 30% tiền cùng 5 hộp nguyên liệu, 1 linh thạch, 50 điểm luyện, 3 Điểm Tiếu Y
+                bool big = a % 5 == 0;
+                Assert.AreEqual(Js.Round((40 + 26 * c.Lvl + (big ? Economy.Bac(22 * a) : 0)) * (big ? 1.3 : 3)), r.Money, "tiền lần " + a);
+                Assert.IsTrue(big ? r.Boxes == 5 && r.LsT == 1 && r.TuVi == 50 && r.TieuY == 3 : r.Boxes == 0 && r.LsT == 0 && r.TuVi == 0 && r.TieuY == 0, "quà thêm lần " + a);
+                double m0 = c.Money, lst0 = c.LsT, tv0 = c.TuVi, ty0 = c.Mats[ThoiTrang.K_PTS], bx0 = g.GoodsHave(SuKienThang.HOP, false);
+                Assert.IsTrue(g.TurnInBounty()); Assert.AreEqual(m0 + r.Money, c.Money);
+                Assert.AreEqual(lst0 + r.LsT, c.LsT); Assert.AreEqual(Math.Min(g.TuViMax, tv0 + r.TuVi), c.TuVi); Assert.AreEqual(ty0 + r.TieuY, c.Mats[ThoiTrang.K_PTS]);
+                Assert.AreEqual(bx0 + r.Boxes, g.GoodsHave(SuKienThang.HOP, false), "hộp đúng số, không nhân ba");
                 Assert.AreEqual(a, g.BountyToday()); Assert.AreEqual(0, g.BountyNth(), "trả xong thì xóa thứ tự");
             }
             // Qua 00:00 giờ Việt Nam: đếm lại từ lần 1
@@ -74,7 +80,7 @@ namespace LacKiem.Tests
             AtBounty(g); Assert.IsTrue(g.AcceptBounty());
             // Save cũ: lệnh nhận trước khi có giới hạn ngày không có thứ tự, thưởng như lệnh thường và vẫn tính một lần hôm nay
             c.Mats.Delete(Economy.K_BOUNTY_NTH); c.Bounty.N = c.Bounty.Need;
-            Assert.AreEqual(40 + 26 * c.Lvl, g.BountyReward().Money);
+            Assert.AreEqual(Js.Round((40 + 26 * c.Lvl) * 3), g.BountyReward().Money); Assert.AreEqual(0, g.BountyReward().Boxes);
             Assert.IsTrue(g.TurnInBounty()); Assert.AreEqual(1, g.BountyToday());
         }
 

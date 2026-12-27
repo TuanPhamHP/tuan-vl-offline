@@ -94,6 +94,39 @@ namespace LacKiem.Tests
             Assert.IsNull(g.Dungeon); Assert.AreEqual(town, g.Map.Def.Id, "không chọn sang ải thì về lại thành cũ");
         }
 
+        /// <summary>
+        /// Rơi đồ Tàng Kiếm (chủ dự án 27/12/2026): quái và trùm không rơi tiền, đồ thường, thuốc, linh thạch khóa xuống đất; trùm chắc chắn một món
+        /// thần binh hay bộ Tàng Kiếm vào túi và linh thạch theo ải một lần (ải 1: 1, ải 2: 3, ải 3: 5, ải 4, 5: 7)
+        /// </summary>
+        [Test]
+        public void RoiDoChiThanBinhVaLinhThach()
+        {
+            CollectionAssert.AreEqual(new double[] { 1, 3, 5, 7, 7 }, Enumerable.Range(1, 5).Select(s => TangKiem.STAGE_LST[s]).ToArray());
+            Assert.IsTrue(TangKiem.MOB_ITEM_P == 0.02 && TangKiem.ELITE_ITEM_P == 0.10 && TangKiem.BOSS_HK_P == 0.02 && TangKiem.TB_Q == 4);
+            var g = Hero(); var c = g.C; g.Chat("pt đi tàng kiếm"); var d = g.Dungeon; Assert.IsNotNull(d);
+            double money0 = c.Money, lsk0 = c.LsK, lst0 = c.LsT; int bag0 = c.Bag.Count;
+            for (int k = 0; k < 40 && !d.BossUp; k++)
+            {
+                foreach (var m in g.Mobs) if (m.Hp > 0 && m.Def.Id == "tk_giadinh") m.Hp = 0;
+                Run(g, TangKiem.CYCLE * 2 + 1);
+                Assert.AreEqual(0, g.Drops.Count, "quái Tàng Kiếm không rơi gì xuống đất");
+            }
+            Assert.IsTrue(d.BossUp); Assert.AreEqual(money0, c.Money, "không rơi tiền"); Assert.AreEqual(lsk0, c.LsK, "không rơi linh thạch khóa");
+            Assert.AreEqual(lst0, c.LsT, "quái thường không cho linh thạch");
+            // Đồ rơi chỉ là thần binh, bộ Tàng Kiếm (bộ theo lưu phái, bộ tím của trùm) hay Tàng Kiếm vàng
+            bool Tk(Item it) => it.T != null && TangKiem.IsTkTpl(Jx2Items.Get(it.T));
+            bool Ok(Item it) => it.Q == TangKiem.TB_Q || it.Q == TangKiem.HK_Q || (it.Q == TangKiem.RUONG_Q || it.Q == TangKiem.GOOD_Q) && Tk(it);
+            for (int i = bag0; i < c.Bag.Count; i++) Assert.IsTrue(Ok(c.Bag[i]), "món quái rơi " + Items.ItemName(c.Bag[i]));
+            int bag1 = c.Bag.Count;
+            var boss = g.Mobs.Find(m => m.Id == d.BossId); boss.Hp = 0; g.Tick(DT); g.Events.Clear();
+            Assert.IsTrue(d.Done); Assert.AreEqual(0, g.Drops.Count, "trùm không rơi gì xuống đất");
+            Assert.AreEqual(money0, c.Money); Assert.AreEqual(lsk0, c.LsK);
+            Assert.AreEqual(lst0 + 1, c.LsT, "trùm ải 1 cho 1 linh thạch");
+            Assert.GreaterOrEqual(c.Bag.Count, bag1 + 1, "trùm chắc chắn một món");
+            for (int i = bag1; i < c.Bag.Count; i++) Assert.IsTrue(Ok(c.Bag[i]), "món trùm rơi " + Items.ItemName(c.Bag[i]));
+            Run(g, 1); Assert.AreEqual(lst0 + 1, c.LsT, "linh thạch chỉ một lần mỗi trùm");
+        }
+
         [Test]
         public void AutoQuaAi1KhongBoAi()
         {
@@ -277,7 +310,10 @@ namespace LacKiem.Tests
             var g = Hero(); string town = g.Map.Def.Id;
             g.Chat("pt đi tàng kiếm"); Assert.IsNotNull(g.Dungeon, "lượt đầu miễn phí"); Assert.AreEqual(1, g.TangKiemToday);
             g.Chat("ra"); Assert.IsNull(g.Dungeon);
-            StringAssert.Contains("Anh Hùng Thiếp", g.TangKiemWhy(), "lượt hai cần thiếp");
+            // Chủ dự án 27/12/2026: ba lượt đầu mỗi ngày miễn phí, từ lượt thứ tư mới cần thiếp
+            Assert.AreEqual(3, TangKiem.FREE_DAILY); Assert.IsNull(g.TangKiemWhy(), "lượt hai vẫn miễn phí");
+            g.C.Daily.Tk = TangKiem.FREE_DAILY;
+            StringAssert.Contains("Anh Hùng Thiếp", g.TangKiemWhy(), "lượt bốn cần thiếp");
             g.C.LsT = 1000; Assert.IsTrue(g.BuyGoods(Shops.NGU_CAC, TangKiem.TICKET, 3)); Assert.AreEqual(3, g.TicketCount());
             g.Chat("đi tàng kiếm"); Assert.IsNotNull(g.Dungeon, "có thiếp thì vào"); Assert.AreEqual(2, g.TicketCount(), "nộp một thiếp"); g.Chat("ra");
             g.C.Daily.Tk = TangKiem.DAILY_MAX; StringAssert.Contains("7 lượt", g.TangKiemWhy(), "hết lượt trong ngày");

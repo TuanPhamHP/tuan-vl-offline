@@ -214,6 +214,11 @@ namespace LacKiem.Data
         /// bằng số con phải hạ nhân kinh nghiệm một con quái cùng cấp nhân vật (World.MobXp)
         /// </summary>
         public const double BOUNTY_BIG = 5, BOUNTY_BIG_KILL = 20, BOUNTY_BIG_BAC = 22, BOUNTY_KILL_MIN = 20, BOUNTY_KILL_MAX = 30;
+        /// <summary>
+        /// Chủ dự án 27/12/2026: lệnh thường nhân tiền thưởng BOUNTY_MONEY_K; lệnh lớn (bội của BOUNTY_BIG) nhân BOUNTY_BIG_MONEY_K và thêm
+        /// BOUNTY_BIG_BOX hộp nguyên liệu sự kiện, BOUNTY_BIG_LST linh thạch, BOUNTY_BIG_TUVI điểm luyện, BOUNTY_BIG_TIEUY Điểm Tiếu Y
+        /// </summary>
+        public const double BOUNTY_MONEY_K = 3, BOUNTY_BIG_MONEY_K = 1.3, BOUNTY_BIG_BOX = 5, BOUNTY_BIG_LST = 1, BOUNTY_BIG_TUVI = 50, BOUNTY_BIG_TIEUY = 3;
         /// <summary>Khóa trong c.Mats (không đổi hình dạng save): ngày GMT+7 của bộ đếm, số lần đã trả hôm đó, thứ tự trong ngày của truy nã đang nhận</summary>
         public const string K_BOUNTY_DAY = "truy_na_ngay", K_BOUNTY_N = "truy_na_lan", K_BOUNTY_NTH = "truy_na_thu";
         public static double StoneQuest(double questIdx) => 2 + Math.Floor(questIdx / 3);

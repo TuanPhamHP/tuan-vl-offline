@@ -20,19 +20,19 @@ Người chơi ở trong game đủ số phút trong ngày thì được nhận 
 
 Kinh nghiệm bằng hệ số của mốc nhân với cấp nhân vật lúc bấm nhận, cả ngày là 3.000 × cấp. Các hệ số kinh nghiệm này chủ dự án chốt ngày 19/12/2026. Nhân vật ở cấp tối đa thì không nhận kinh nghiệm.
 
-Số linh thạch khóa và linh thạch là số đề xuất ngày 19/12/2026, chờ chủ dự án duyệt.
+Số linh thạch khóa là số đề xuất ngày 19/12/2026, chờ chủ dự án duyệt. Ngày 27/12/2026 chủ dự án thêm 1 linh thạch mỗi mốc (trước là 0, 1, 1, 3) và hộp nguyên liệu sự kiện, cả ngày 100 hộp; cách chia 10, 20, 30, 40 là của agent code. Hộp là Hộp Quà Sự Kiện của Sự kiện tháng ([su-kien-thang.md](su-kien-thang.md)), nhận đúng số ghi, không nhân 3 như hộp rơi từ hoạt động (`Game.SktGiveN`), không khóa.
 
-| Mốc | Tên bậc trên dải | Kinh nghiệm (đã chốt) | Linh thạch khóa (đề xuất) | Linh thạch (đề xuất) | Hạt giống (chốt 24/12/2026) |
-| --- | --- | --- | --- | --- | --- |
-| 10 phút | Sơ Cấp | 300 × cấp | 10 | 0 | 1 Bồ Đề Bình Dân |
-| 30 phút | Trung Cấp | 600 × cấp | 20 | 1 | 1 Bồ Đề Bình Dân |
-| 45 phút | Cao Cấp | 900 × cấp | 30 | 1 | 1 Hồ Lô Hên Xui |
-| 60 phút | Siêu Cấp | 1.200 × cấp | 50 | 3 | 1 Hồ Lô Hên Xui |
-| Cả ngày | | 3.000 × cấp | 110 | 5 | 2 Bồ Đề Bình Dân, 2 Hồ Lô Hên Xui |
+| Mốc | Tên bậc trên dải | Kinh nghiệm (đã chốt) | Linh thạch khóa (đề xuất) | Linh thạch | Hộp nguyên liệu sự kiện | Hạt giống (chốt 24/12/2026) |
+| --- | --- | --- | --- | --- | --- | --- |
+| 10 phút | Sơ Cấp | 300 × cấp | 10 | 1 | 10 | 1 Bồ Đề Bình Dân |
+| 30 phút | Trung Cấp | 600 × cấp | 20 | 2 | 20 | 1 Bồ Đề Bình Dân |
+| 45 phút | Cao Cấp | 900 × cấp | 30 | 2 | 30 | 1 Hồ Lô Hên Xui |
+| 60 phút | Siêu Cấp | 1.200 × cấp | 50 | 4 | 40 | 1 Hồ Lô Hên Xui |
+| Cả ngày | | 3.000 × cấp | 110 | 9 | 100 | 2 Bồ Đề Bình Dân, 2 Hồ Lô Hên Xui |
 
 Hạt giống (chủ dự án 24/12/2026: "mốc 1, 2 thêm 1 cây bồ đề nhỏ, mốc 3, 4 thêm 1 cây trung") vào hành trang bản khóa, trồng được từ cấp 10. Cây trung hiểu là Hồ Lô Hên Xui, loại giữa trong ba cây (lớn 2,5 phút, giữa Bồ Đề Bình Dân 1,5 phút và Bồ Đề Rụng Vàng 4 phút). Thẻ mốc có thêm ô hạt giống sau ô linh thạch.
 
-Ví dụ nhân vật cấp 20 nhận đủ bốn mốc thì được 60.000 kinh nghiệm, 110 linh thạch khóa và 5 linh thạch.
+Ví dụ nhân vật cấp 20 nhận đủ bốn mốc thì được 60.000 kinh nghiệm, 110 linh thạch khóa, 9 linh thạch và 100 hộp nguyên liệu sự kiện.
 
 ### 1.3. Giao diện
 
@@ -85,15 +85,16 @@ Chủ dự án đề ra khung và duyệt số ở trang "Duyệt Năng động 
 
 Chủ dự án đổi ba việc ngày 25/12/2026: thăm Tiểu Thế Giới thay hạ trùm, chat một lần thay xong bước nhiệm vụ, phân giải trang bị thay cường hóa. Điểm từng việc giữ như cũ nên cả ngày vẫn 200 điểm. Bộ đếm của ba việc cũ trong save bị xóa khi qua ngày (`NangDong.OLD_TASKS`). Auto không chat và không vào đảo, nên chỉ người chơi tự làm hai việc đó.
 
-**Mốc ngày.** Kinh nghiệm nhân với cấp lúc nhận nhưng không dưới 50.000 ở mọi mốc có kinh nghiệm (`NdGift.XpMin`, chủ dự án thêm ngày 25/12/2026); nguyên khí vào ví Tiểu Thế Giới, chưa mở thì bỏ qua; điểm luyện là quỹ tu vi luyện mật tịch.
+**Mốc ngày.** Kinh nghiệm nhân với cấp lúc nhận nhưng không dưới 50.000 ở mọi mốc có kinh nghiệm (`NdGift.XpMin`, chủ dự án thêm ngày 25/12/2026); nguyên khí vào ví Tiểu Thế Giới, chưa mở thì bỏ qua; điểm luyện là quỹ tu vi luyện mật tịch. Ngày 26/12/2026 mốc 200 thêm 2 linh thạch. Ngày 27/12/2026 chủ dự án thêm 1 linh thạch mỗi mốc, hộp nguyên liệu sự kiện cả ngày 200 hộp (nhận đúng số, không nhân 3, không khóa) và Điểm Tiếu Y của tủ áo cả ngày 30 điểm; cách chia hộp và Điểm Tiếu Y theo mốc là của agent code. Mốc tuần không đổi.
 
-| Mốc | Kinh nghiệm | LT khóa | Linh thạch | Nguyên khí | Danh vọng | Sư môn | Điểm luyện |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 20 | 300 × cấp | 10 | 0 | 20 | 1 | 1 | 0 |
-| 40 | 500 × cấp | 15 | 0 | 30 | 2 | 1 | 0 |
-| 70 | 800 × cấp | 20 | 1 | 50 | 2 | 1 | 0 |
-| 100 | 1.200 × cấp | 30 | 2 | 80 | 3 | 2 | 0 |
-| 200 | 0 | 100 | 3 | 180 | 3 | 3 | 300 |
+| Mốc | Kinh nghiệm | LT khóa | Linh thạch | Nguyên khí | Danh vọng | Sư môn | Điểm luyện | Hộp nguyên liệu | Điểm Tiếu Y |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 20 | 300 × cấp | 10 | 1 | 20 | 1 | 1 | 0 | 20 | 3 |
+| 40 | 500 × cấp | 15 | 1 | 30 | 2 | 1 | 0 | 30 | 4 |
+| 70 | 800 × cấp | 20 | 2 | 50 | 2 | 1 | 0 | 40 | 6 |
+| 100 | 1.200 × cấp | 30 | 3 | 80 | 3 | 2 | 0 | 50 | 7 |
+| 200 | 0 | 100 | 6 | 180 | 3 | 3 | 300 | 60 | 10 |
+| Cả ngày | | 175 | 13 | 360 | 11 | 8 | 300 | 200 | 30 |
 
 **Mốc tuần.** Kinh nghiệm cũng nhân với cấp, không dưới 75.000 ở mọi mốc.
 
@@ -118,6 +119,7 @@ Quà theo cấp, quà môn phái, quà đăng nhập hằng ngày và các mục
 
 ## 5. Chưa chốt
 
-- Số linh thạch khóa và linh thạch của bốn mốc Quà Online đang là số đề xuất.
+- Số linh thạch khóa của bốn mốc Quà Online đang là số đề xuất.
+- Cách chia hộp nguyên liệu sự kiện theo mốc (Quà Online 10, 20, 30, 40; năng động ngày 20, 30, 40, 50, 60) và Điểm Tiếu Y theo mốc năng động (3, 4, 6, 7, 10) là của agent code, chủ dự án mới chốt tổng.
 - Năng động, vòng 2: đưa túi khóa nhánh lên Đấu giá theo bảng giá chủ dự án ghi (túi yếu quyết Thường 6 tới 10 vàng tùy phái, Tốt 15 tới 30, Hiếm 40 tới 50, Cực phẩm 200 tới 500; túi mật tịch Thường 1 tới 3 vàng, Tốt 4 tới 10, Hiếm 40 tới 50, Cực phẩm 200 tới 500); nút "Đi tới" ở từng việc.
 - Tên vui, lời dẫn và tranh của hai rương, khung tab Năng động cho đẹp: chờ agent thiết kế (`giao-dien/prompt-ruong-nang-dong.md`). Hiện dùng tên chủ dự án đặt, lời dẫn tạm và icon rương gốc JX2 (ô 5, 6 của atlas `Jx2Goods`).

@@ -89,6 +89,8 @@ namespace LacKiem.Sim
             if (gift.LsT > 0) what += ", " + Js.Num(gift.LsT) + " linh thạch";
             // Hạt giống tặng kèm vào hành trang, bản khóa như linh thạch khóa
             if (gift.Seed != null && gift.SeedN > 0) { string sk = Shops.MatKey(gift.Seed, true); c.Mats[sk] = c.Mats[sk] + gift.SeedN; what += ", " + Js.Num(gift.SeedN) + " hạt " + ItemLooks.Goods(gift.Seed).Name; }
+            // Hộp nguyên liệu sự kiện (chủ dự án 27/12/2026)
+            if (gift.Boxes > 0 && SktGiveN(gift.Boxes, null) > 0) what += ", " + Js.Num(gift.Boxes) + " " + SuKienThang.LOOKS[SuKienThang.HOP].Name;
             Log("Quà Online " + Js.Num(gift.Minutes) + " phút: nhận " + what + ".", "good");
             if (xp > 0) GainXp(xp);
             Rev++; return true;

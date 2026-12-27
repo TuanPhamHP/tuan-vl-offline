@@ -97,7 +97,7 @@ Lời dẫn boss (ba câu sau viết ngày 25/12/2026; game đọc từ `WbBoss.
 | Mức | bốn nút 30, 40, 50, 60; mặc định `DefaultTier` | 30: Chó canh vẫn còn vẫy đuôi. 40: Gia đinh vừa ăn sáng xong, đang sung. 50: Tổng quản hôm nay bực sẵn. 60: Vào thì vào, đừng nói là ta rủ. |
 | Đường đi | Sơn Môn, Đại Viện, Hậu Hoa Viên, Liên Hoàn Sào, Tàng Kiếm Các | Mỗi ải khoảng 30 phút. Đi qua vườn thì đừng giẫm hoa, tiểu thư nhớ dai. |
 | Điều kiện | Đội từ {5} người, đủ {5} hệ phái, ai cũng từ cấp {mức} | |
-| Hôm nay | Đã vào {1}/{7} lượt | Lượt sau nộp 1 Anh Hùng Thiếp, Ngự Các có bán. |
+| Hôm nay | Đã vào {1}/{7} lượt | Từ lượt thứ {4}: Lượt sau nộp 1 Anh Hùng Thiếp, Ngự Các có bán. Trước đó: {3} lượt đầu miễn phí, từ lượt thứ {4} nộp 1 Anh Hùng Thiếp. |
 
 Nút mức chỉ đổi điều kiện và tranh đồ đang xem; chọn mức thật vẫn ở Sứ giả.
 
@@ -138,9 +138,10 @@ Chủ dự án chốt 25/12/2026: **phần thưởng hiện bằng tranh 2D có 
 | Boss | Đội ra đòn cuối | nhận hết | Thiên Văn Thạch, Mảnh Mật Tịch, kinh nghiệm |
 | | Đại Chiến Bảo Hạp | trúng một món | các món của hộp nhỏ |
 | | Rương Vàng | {40} Gói Xôi và một món | Mảnh Mật Tịch đứng đầu, rồi các món của rương |
-| Tàng Kiếm | Qua mỗi ải | nhận hết | kinh nghiệm, một món trang bị phẩm 2 (tranh áo theo mức) |
-| | Đồ quý của trùm | hiếm, theo ải | quần, áo, nhẫn, mũ theo mức, phẩm 3; thẻ ghi trùm của ải nào |
-| | Tàng Kiếm vàng | từ cấp {80}, trúng một món | chỉ hiện ở mức 60: Tử Kim mão, Kim Lũ Thường, Ô kim phục, Bảo Châu, Kỳ Thạch, Kim ấn, phẩm vàng, của Trưởng lão Tàng Kiếm Các (`TangKiem.HK_DROP`) |
+| Tàng Kiếm | Trùm mỗi ải | chắc chắn một món | kinh nghiệm, áo bộ Tàng Kiếm theo lưu phái (phẩm 2, tranh áo theo mức), thần binh (phẩm 4), linh thạch {1}–{7} theo ải |
+| | Quái trong ải | {2}%, tinh anh {10}% | áo bộ Tàng Kiếm theo lưu phái, thần binh |
+| | Đồ quý của trùm | hiếm, theo ải | bộ tím đúng mẫu server ở mức 60 cho người chơi từ cấp 70; mức khác không còn món phẩm 3 ngẫu nhiên |
+| | Tàng Kiếm vàng | mỗi trùm {2}%, ở mức 60 thêm "trùm ải 5 từ cấp {80} thêm lượt" | Tử Kim mão, Kim Lũ Thường, Ô kim phục, Bảo Châu, Kỳ Thạch, Kim ấn, phẩm vàng (`TangKiem.HK_DROP`); hiện ở mọi mức |
 | | Đủ {7} lượt trong ngày | nhận ở Sứ giả | kinh nghiệm, linh thạch khóa, Anh Hùng Thiếp |
 | Chiến trường | Hết trận | thua cũng có, ít hơn | điểm tích lũy, công trạng, kinh nghiệm |
 | | Đổi bằng điểm tích lũy | cần đủ quân hàm | trang bị Đô Thống, Tiên Phong, Tướng Quân, Nguyên Soái theo phe của người chơi |
@@ -198,6 +199,7 @@ Nguồn: Figma AI (GPT Flare) ngày 25/12/2026, hai ảnh `goc/tranh-dau.png` v�
 - Tranh riêng từng boss.
 - Việc thế giới JX2 chưa có dữ liệu nên Phụ tuyến đang trống.
 - Trang bị Tướng Quân và Nguyên Soái của JX2 dùng chung một icon, hai ô nhìn giống nhau, chỉ khác viền.
+- **Thẻ Tàng Kiếm theo luật rơi mới** (chủ dự án 27/12/2026: quái và trùm chỉ rơi thần binh, bộ Tàng Kiếm, Tàng Kiếm vàng, linh thạch; ba lượt miễn phí mỗi ngày): agent code đổi tên nhóm "Qua mỗi ải" thành "Trùm mỗi ải", thêm nhóm "Quái trong ải", câu ghi chú, dòng nhỏ "{3} lượt đầu miễn phí, từ lượt thứ {4} nộp 1 Anh Hùng Thiếp." và đầu thẻ món ("Bộ Tàng Kiếm của trùm", "Thần binh của trùm", "Tàng Kiếm vàng của trùm"). Cần agent thiết kế viết lại theo giọng các thẻ khác.
 - Tranh tiền (Đồng) và tinh thiết chưa có (cùng mục Chưa chốt của `tranh-trang-bi.md`), nên phần thưởng tiền và tinh thiết của tab Nhiệm vụ đang ghi bằng một dòng chữ dưới hàng ô quà.
 - **Boss sư môn ở tab Hoạt động** (chủ dự án yêu cầu 26/12/2026, agent code dựng): tab con thứ chín, sau Kiếm Đãng (`QuestsPanel.HoatDong.cs`, `H_BSM`). Tranh đầu đang mượn tranh Boss thế giới (`boss`), lời dẫn là bản tạm của agent code (`BSM_INTRO`): cần agent thiết kế vẽ tranh `boss_su_mon` và viết lại lời dẫn theo giọng các thẻ khác. Các dòng: Cao thủ (bảy boss, map), Giờ ra, Báo danh (Đặc sứ Võ Lâm ở Dương Châu, điều kiện), Hôm nay; quà đội hạ boss và Túi cao thủ, Túi tùy thân đọc từ `BossSuMon`; nút Tới nơi đưa tới Đặc sứ khi chưa báo danh, tới map boss cùng phái khi boss đang ra.
 

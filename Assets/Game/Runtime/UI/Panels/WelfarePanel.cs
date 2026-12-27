@@ -269,6 +269,8 @@ namespace LacKiem.Runtime.UI
             if (gift.LsK > 0) fit.Add(Cell(ItemArt.LinhThachKhoa, null, Short(gift.LsK), "LT khóa", BD_LSK, false), "LT khóa");
             if (gift.LsT > 0) fit.Add(Cell(ItemArt.LinhThach, null, Short(gift.LsT), "Linh thạch", BD_LST, true), "Linh thạch");
             if (gift.Seed != null && gift.SeedN > 0) { string sn = ItemLooks.Goods(gift.Seed)?.Name ?? "Hạt giống"; fit.Add(Cell(ItemArt.Goods(gift.Seed, true), null, Short(gift.SeedN), sn, BD_SEED, false), sn); }
+            // Hộp nguyên liệu sự kiện (Hộp Quà Sự Kiện của Sự kiện tháng)
+            if (gift.Boxes > 0) { string bn = ItemLooks.Goods(SuKienThang.HOP)?.Name ?? "Hộp sự kiện"; fit.Add(Cell(ItemArt.Goods(SuKienThang.HOP, true), null, Short(gift.Boxes), bn, BD_SEED, false), bn); }
             zone.Add(cd.Cells);
             cd.Seal = SealOf(U(SEAL), F(16));
             zone.Add(cd.Seal);
