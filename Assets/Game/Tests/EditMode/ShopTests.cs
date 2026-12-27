@@ -205,8 +205,8 @@ namespace LacKiem.Tests
                 (ChanVoData.HON_THACH, 1800),
                 // Ma Đao Thạch cấp 1, 2, 3: 20, 40, 100 xu (VNG 24/08/2012) × 2
                 (MonPhoBan.MDT_1, 40), (MonPhoBan.MDT_2, 80), (MonPhoBan.MDT_3, 200),
-                // Đấu hồn 35 xu theo giá thương nhân Tài Nguyên Chiến [Đ] × 2 (Data/SatKhi.cs)
-                (SatKhi.DAU_HON, 70),
+                // Đấu hồn 15 linh thạch một viên (chủ dự án chốt 27/12/2026, Data/SatKhi.cs)
+                (SatKhi.DAU_HON, 15),
                 // Quân Công Chương, Đại, Huy Hoàng: 10, 40, 200 xu (ib.txt mục Quân Cơ) × 2
                 (LatVat.QC_CHUONG, 20), (LatVat.QC_DAI, 80), (LatVat.QC_HH, 400),
                 // Bát Quái: Linh Thạch bao cấp 7 888 xu (ib.txt dòng 50); Vòng Thái Hư 10, Thần Mộc, Tử Kim 20, phôi Thiên Địa Huyền Hoàng 150 xu [Đ] × 2

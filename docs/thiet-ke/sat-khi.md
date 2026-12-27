@@ -53,13 +53,13 @@ Theo script server (`skill_need_practice`, `skill_level_practice`) và 17173 ng�
 | Đấu hồn | 2,1,1157 | sát khí thành 10 (đặt bằng, không cộng) | `jx2goods:318` (`coll_051a0.spr`) |
 | Nghịch Lân | 2,1,1156 | sát khí +1 | `jx2goods:319` (`coll_106a0.spr`) |
 
-Chỉ dùng được khi đã học chiêu trấn phái và sát khí dưới 10; đủ 10 thì báo đúng lời server "Trị sát khí hiện tại của bạn là 10, không thể sử dụng". Tên và lời dẫn lấy nguyên `other.txt`. Hạn dùng 7, 15, 30 ngày của server bỏ, vì món hàng của game chưa có hạn [Đ]; server không cho chồng, game chồng như món hàng khác [Đ].
+Chỉ dùng được khi đã học chiêu trấn phái và sát khí dưới 10; đủ 10 thì báo đúng lời server "Trị sát khí hiện tại của bạn là 10, không thể sử dụng". Tên và lời dẫn lấy nguyên `other.txt`. Hạn dùng 7, 15, 30 ngày của server bỏ, vì món hàng của game chưa có hạn [Đ]; server không cho chồng, game chồng như món hàng khác (chủ dự án chốt 27/12/2026 cho Đấu hồn xếp dồn).
 
 Nguồn trong game:
 
 - Lương Sơn: ba dòng Đấu hồn của bảng thưởng (trọng số 5000, hạn 720 giờ bỏ) đã gắn món (`gen_dun_cards.py`, bảng `GDP`).
 - Sự kiện tháng: dòng Đấu Hồn của bảng 1 và bảng 2 (trọng số 1) chuyển từ danh sách bỏ sang danh sách thưởng.
-- Ngự Các bán Đấu hồn giá 35 xu (70 linh thạch, Ngự Các khóa 700 linh thạch khóa) [Đ]: server không bày món này ở Ngự Các, Vietnamnet 2009 nói sát khí mua được ở Ngự Các mà không ghi giá, nên lấy giá thương nhân Tài Nguyên Chiến 35 Vật phẩm Xu. Sạp ủy thác của người chơi ảo không bày Đấu hồn [Đ].
+- Ngự Các bán Đấu hồn giá 15 linh thạch một viên (Ngự Các khóa 150 linh thạch khóa theo tỉ lệ chung), xếp dồn trong hành trang (chủ dự án chốt 27/12/2026). Giá cũ 35 xu (70 linh thạch) theo thương nhân Tài Nguyên Chiến đã bỏ. Server không bày món này ở Ngự Các. Sạp ủy thác của người chơi ảo không bày Đấu hồn [Đ].
 - Nghịch Lân chưa có nguồn trong game: server chỉ phát qua sự kiện online cũ.
 
 ## 6. Auto

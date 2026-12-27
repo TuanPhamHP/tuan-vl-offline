@@ -75,6 +75,8 @@ namespace LacKiem.Data
             ["hat_bo_de_binh_dan"] = P(3), ["hat_ho_lo"] = P(4), ["hat_bo_de_vang"] = P(8),
             // Vật phẩm nhiệm vụ làm từ kỹ năng sống (chủ dự án 23/12/2026): chỉ bán ở Ngự Các khóa, 1 linh thạch khóa mỗi món
             ["banh_ngo"] = new Cost { LsK = 1 }, ["linh_phu_chi"] = new Cost { LsK = 1 }, ["chu_sa"] = new Cost { LsK = 1 },
+            // Đấu hồn (chủ dự án chốt 27/12/2026): 15 linh thạch một viên, xếp dồn như món hàng khác; Ngự Các khóa theo LSK_RATE
+            [SatKhi.DAU_HON] = P(SatKhi.DAU_HON_LST),
         };
 
         static ShopGood[] Stock(double rate, params string[] ids)
@@ -142,7 +144,7 @@ namespace LacKiem.Data
             TinhLuc.HOAN, TinhLuc.TIEU_HOAN,
             // Chân Võ Hồn Thạch: Ngự Các JX2 trang 1 (ib.txt), +500 lịch luyện (Data/ChanVo.cs)
             ChanVoData.HON_THACH,
-            // Đấu hồn: trị sát khí thành 10 (Data/SatKhi.cs). Server không bày ở Ngự Các, VNG 2009 nói sát khí mua được ở Ngự Các [Đ]
+            // Đấu hồn: trị sát khí thành 10 (Data/SatKhi.cs). Server không bày ở Ngự Các; chủ dự án chốt 27/12/2026 bán 15 linh thạch một viên
             SatKhi.DAU_HON,
             // Bát Quái (Data/BatQuai.cs, docs/thiet-ke/bat-quai.md): Linh Thạch bao cấp 7 (ib.txt dòng 50), tám Vòng Thái Hư, Thần Mộc, Tử Kim Bát Quái
             // để kích hoạt, phôi Thiên Địa Huyền Hoàng linh khí 120 (khôi, giáp, trang theo giới tính, 12 vũ khí); mua phôi xong vào hành trang
@@ -206,8 +208,6 @@ namespace LacKiem.Data
             [ThoiTrang.KHIEM_VU] = ThoiTrang.KHIEM_VU_XU, [ThoiTrang.HL_Y] = ThoiTrang.HL_XU, [ThoiTrang.HL_TS] = ThoiTrang.HL_XU, [ThoiTrang.HL_CH] = ThoiTrang.HL_XU,
             // Chân Võ Hồn Thạch 900 xu (ib.txt trang 1; cột TimeLimit 30 ngày bỏ vì món hàng của game chưa có hạn [Đ])
             [ChanVoData.HON_THACH] = ChanVoData.HON_XU,
-            // Đấu hồn 35 xu theo giá thương nhân Tài Nguyên Chiến (newres_saleman_npc.lua) [Đ]
-            [SatKhi.DAU_HON] = SatKhi.DAU_HON_XU,
             // Linh Thạch bao cấp 7 888 xu (ib.txt dòng 50). Server không bán Vòng Thái Hư, Thần Mộc, Tử Kim, phôi Thiên Địa Huyền Hoàng: 10, 20, 20, 150 xu [Đ]
             [BatQuai.BAO7] = BatQuai.BAO7_XU,
             [BatQuai.VONG[0]] = BatQuai.VONG_XU, [BatQuai.VONG[1]] = BatQuai.VONG_XU, [BatQuai.VONG[2]] = BatQuai.VONG_XU, [BatQuai.VONG[3]] = BatQuai.VONG_XU,

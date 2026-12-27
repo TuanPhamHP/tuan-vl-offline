@@ -228,7 +228,12 @@ namespace LacKiem.Sim
             // Chân khí Kinh mạch: trận chính Nhạn Môn Quan thua (hay hòa) 10, thắng 30 (AwardZhenQi_ZhanChang); chưa có cảnh giới thì không nhận
             KmGainQi(r > 0 ? KinhMach.QI_CT_WIN : KinhMach.QI_CT_LOSE, "Chiến trường Nhạn Môn Quan");
             double day = Economy.DayOf(c.Epoch), xp = 0;
-            if (c.Mats[ChienTruong.K_XP] != day) { c.Mats[ChienTruong.K_XP] = day; xp = Js.Round(aw.Xp * World.XpNeed(c.Lvl, c.Rebirth) * LatVat.QC_XP[qc]); }
+            // Lần nhận thưởng đầu tiên trong ngày: kinh nghiệm trận nhân Quân Công Chương, rồi thêm 5.000.000 kinh nghiệm JX2 không nhân (get_all_award)
+            if (c.Mats[ChienTruong.K_XP] != day)
+            {
+                c.Mats[ChienTruong.K_XP] = day;
+                xp = Js.Round(aw.Xp * World.XpNeed(c.Lvl, c.Rebirth) * LatVat.QC_XP[qc]) + WorldBoss.Xp(ChienTruong.XP_DAY_JX2, c.Lvl, c.Rebirth);
+            }
             Log($"Thưởng chiến trường: {Js.Grp(aw.Pts)} điểm tích lũy, {Js.Grp(merit)} công trạng" + (xp > 0 ? $", {Js.Grp(xp)} kinh nghiệm" : "") + $", {Js.Grp(hc + hcK)} Huân chương anh hùng"
                 + (qc > 0 ? $" (dùng {ItemLooks.Goods(LatVat.QC[qc]).Name})" : "") + $" (tích cực {Js.Grp(Math.Min(ChienTruong.ACT_MAX, b.Act))}%).", "good");
 

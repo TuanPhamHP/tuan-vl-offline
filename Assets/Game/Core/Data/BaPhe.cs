@@ -114,12 +114,11 @@ namespace LacKiem.Data
             {
                 new BpWare { Id = LINH_NGOC, Pop = TIERS[1], Cost = new[] { (VanSuc.HUAN_CHUONG, 20.0) }, Goods = 34002 + k, Ex = 31860 + k },
                 new BpWare { Id = PHOI_PHUONG, Pop = TIERS[4], Cost = new[] { (VanSuc.HUAN_CHUONG, 100.0), (VanSuc.HAO_HIEP, 100.0) }, Bind = true, Goods = 33885 + k, Ex = 31743 + k },
-                new BpWare { Id = LUU_LI_KIM, Pop = TIERS[4], Cost = new[] { (TIEN_AM, 200.0), (LOI_VIEM, 200.0), (LINH_NGOC, 20.0), (TrangBiBo.THAI_NHAT, 15.0) }, Goods = 34017 + k, Ex = 31875 + k },
+                // Lưu Li Kim theo VNG ba nguyên liệu (chủ dự án chốt 27/12/2026): server thêm 200 Tiên Âm Thạch, bỏ
+                new BpWare { Id = LUU_LI_KIM, Pop = TIERS[4], Cost = new[] { (LOI_VIEM, 200.0), (LINH_NGOC, 20.0), (TrangBiBo.THAI_NHAT, 15.0) }, Goods = 34017 + k, Ex = 31875 + k },
                 new BpWare { Mount = c.Mount, Pop = TIERS[4], Cost = new[] { (VanSuc.HAO_HIEP, 100.0) }, Bind = true, Goods = f == 0 ? 33862 : f == 1 ? 33861 : 33860, Ex = f == 0 ? 31715 : f == 1 ? 31716 : 31717 },
             };
         }
-        /// <summary>Tiên Âm Thạch 2/1/30674 (món thưởng boss thế giới, WorldBoss.GOODS)</summary>
-        public const string TIEN_AM = "tien_am_thach";
         /// <summary>Số món đổi tối đa một lần (BatchNum 1000 của món hàng; thú cưỡi một)</summary>
         public const double BATCH = 1000;
 

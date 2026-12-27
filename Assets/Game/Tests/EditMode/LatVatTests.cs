@@ -164,17 +164,33 @@ namespace LacKiem.Tests
             // Thắng, không dùng: công trạng gốc, Huân chương 1 không khóa và KSG 2 × (1 + 1) = 4 khóa
             var g0 = Battle(0, 500, 100); var c0 = g0.C;
             Assert.Greater(c0.Merit, 0); Assert.Greater(c0.Xp, 0);
+            // Lần nhận đầu trong ngày thêm 5.000.000 kinh nghiệm JX2 quy theo cấp, không nhân Quân Công Chương (sign_up_npc.lua get_all_award)
+            double bonus = WorldBoss.Xp(ChienTruong.XP_DAY_JX2, 45, 0); Assert.Greater(bonus, 0);
             Assert.AreEqual(1, c0.Mats[VanSuc.HUAN_CHUONG], 1e-9); Assert.AreEqual(4, g0.GoodsHave(VanSuc.HUAN_CHUONG, true), 1e-9);
             // Thắng, Quân Công Đại: công trạng ×5, kinh nghiệm ×2 (trận đầu trong ngày), điểm tích lũy không đổi, Huân chương 3 và KSG 2 × (5 + 1)
             var g2 = Battle(2, 500, 100); var c2 = g2.C;
             Assert.AreEqual(c0.Merit * 5, c2.Merit, 1e-6); Assert.AreEqual(c0.MeritSpend, c2.MeritSpend, 1e-6);
-            Assert.AreEqual(c0.Xp * 2, c2.Xp, 2); Assert.AreEqual(3, c2.Mats[VanSuc.HUAN_CHUONG], 1e-9); Assert.AreEqual(12, g2.GoodsHave(VanSuc.HUAN_CHUONG, true), 1e-9);
+            Assert.AreEqual((c0.Xp - bonus) * 2 + bonus, c2.Xp, 2); Assert.AreEqual(3, c2.Mats[VanSuc.HUAN_CHUONG], 1e-9); Assert.AreEqual(12, g2.GoodsHave(VanSuc.HUAN_CHUONG, true), 1e-9);
             Assert.AreEqual(1, Have(g2, LatVat.QC_DAI), 1e-9, "trừ đúng một cái"); Assert.AreEqual(2, g2.QcPick, "còn món thì giữ lựa chọn");
             // Thua, Vinh Dự: công trạng ×14, Huân chương 4 và KSG 2 × 14; hết món thì về không dùng
             var gl = Battle(0, 100, 500); var g4 = Battle(4, 100, 500);
             Assert.AreEqual(gl.C.Merit * 14, g4.C.Merit, 1e-6); Assert.AreEqual(0, gl.C.Mats[VanSuc.HUAN_CHUONG], 1e-9); Assert.AreEqual(2, gl.GoodsHave(VanSuc.HUAN_CHUONG, true), 1e-9);
             Assert.AreEqual(4, g4.C.Mats[VanSuc.HUAN_CHUONG], 1e-9); Assert.AreEqual(28, g4.GoodsHave(VanSuc.HUAN_CHUONG, true), 1e-9);
-            Assert.AreEqual(gl.C.Xp * 3, g4.C.Xp, 2);
+            Assert.AreEqual((gl.C.Xp - bonus) * 3 + bonus, g4.C.Xp, 2);
+        }
+
+        [Test]
+        public void ChienTruongKinhNghiemNgay()
+        {
+            // Trận đầu trong ngày: kinh nghiệm trận (thắng, tích cực 100, cân bằng 45/40, Binh sĩ) cộng 5.000.000 kinh nghiệm JX2 quy theo cấp
+            var g = Battle(0, 500, 100); var c = g.C;
+            var aw = ChienTruong.Award(1, 100, 500, ChienTruong.ALLY_N + 1, ChienTruong.FOE_N, 0, 1);
+            double want = Js.Round(aw.Xp * World.XpNeed(45, 0)) + WorldBoss.Xp(ChienTruong.XP_DAY_JX2, 45, 0);
+            Assert.AreEqual(45, c.Lvl); Assert.AreEqual(want, c.Xp, 1);
+            // Trận thứ hai cùng ngày: không còn kinh nghiệm, kể cả phần 5.000.000
+            double xp1 = c.Xp; Assert.IsTrue(g.EnterBattle());
+            g.Bf.Phase = "fight"; g.Bf.T = ChienTruong.FIGHT; g.Bf.PubMine = 500; g.Bf.PubTheirs = 100; g.Bf.Act = 100;
+            g.Tick(DT); Assert.IsNull(g.Bf); Assert.AreEqual(xp1, c.Xp, 1e-6, "mỗi ngày chỉ nhận kinh nghiệm một lần");
         }
 
         [Test]

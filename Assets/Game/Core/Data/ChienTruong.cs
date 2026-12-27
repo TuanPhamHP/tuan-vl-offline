@@ -87,6 +87,12 @@ namespace LacKiem.Data
         public static double HuanChuong(int res) => res > 0 ? HC_WIN : HC_LOSE;
         /// <summary>Khóa c.Mats: ngày (Economy.DayOf) đã nhận kinh nghiệm chiến trường</summary>
         public const string K_XP = "ct_kn";
+        /// <summary>
+        /// Kinh nghiệm JX2 thưởng thêm ở lần nhận thưởng đầu tiên trong ngày của trận chính (sign_up_npc.lua get_all_award: nGetExpAwardCount &lt; 1
+        /// thì ModifyExp(5000000) sau phần kinh nghiệm trận); quy theo cấp bằng WorldBoss.Xp, không nhân Quân Công Chương như server (chủ dự án chốt
+        /// 27/12/2026). Game chỉ có trận chính nên mọi trận đều tính
+        /// </summary>
+        public const double XP_DAY_JX2 = 5000000;
 
         /// <summary>Thưởng cuối trận của một người (BT_EndBattle)</summary>
         public sealed class EndAward { public double Result, Public, Pts, Merit, Xp; }

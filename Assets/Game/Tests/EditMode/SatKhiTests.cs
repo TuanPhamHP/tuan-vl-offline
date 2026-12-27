@@ -197,7 +197,7 @@ namespace LacKiem.Tests
             Assert.AreEqual(3, LuongSonCardsGen.TABLES.Values.Sum(t => t.Count(x => x.Id == SatKhi.DAU_HON)));
             Assert.IsTrue(SuKienThang.AWARD1.Any(a => a.Id == SatKhi.DAU_HON) && SuKienThang.AWARD2.Any(a => a.Id == SatKhi.DAU_HON));
             Assert.IsFalse(SuKienThang.DROP1.Any(d => d.Name == "Đấu Hồn") || SuKienThang.DROP2.Any(d => d.Name == "Đấu Hồn"));
-            Assert.Contains(SatKhi.DAU_HON, Shops.NGU_CAC_GOODS); Assert.AreEqual(SatKhi.DAU_HON_XU * 2, Shops.LsTOf(SatKhi.DAU_HON));
+            Assert.Contains(SatKhi.DAU_HON, Shops.NGU_CAC_GOODS); Assert.AreEqual(15, Shops.LsTOf(SatKhi.DAU_HON), "chủ dự án chốt 27/12/2026: 15 linh thạch một viên");
         }
 
         [Test]

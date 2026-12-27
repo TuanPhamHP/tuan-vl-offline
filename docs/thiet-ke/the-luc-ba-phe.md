@@ -67,10 +67,10 @@ Món game chưa có ghi nhật ký "món này game chưa có" như bảng thư�
 |---|---|---|---|
 | Linh Ngọc 2/1/30682 | 20 Huân chương anh hùng | 2.000 | không |
 | Phối Phương Trang Sức Hào Hiệp 2/1/30878 | 100 Huân chương anh hùng, 100 Hào Hiệp Lệnh | 40.000 | có (món "Đã khóa") |
-| Lưu Li Kim 2/1/30684 | 200 Tiên Âm Thạch, 200 Lôi Viêm Thạch, 20 Linh Ngọc, 15 Thái Nhất Lệnh | 40.000 | không |
+| Lưu Li Kim 2/1/30684 | 200 Lôi Viêm Thạch, 20 Linh Ngọc, 15 Thái Nhất Lệnh (theo VNG) | 40.000 | không |
 | Thiên Lý Truy Phong của phe | 100 Hào Hiệp Lệnh | 40.000 | có |
 
-- **Lưu Li Kim**: server bốn nguyên liệu (có 200 Tiên Âm Thạch), VNG ba nguyên liệu (200 Lôi Viêm Thạch, 20 Linh Ngọc, 15 Thái Nhất Lệnh). Chưa có trong quyết định nên theo server **[Đ]**.
+- **Lưu Li Kim** [V][CDA]: đổi theo VNG ba nguyên liệu (200 Lôi Viêm Thạch, 20 Linh Ngọc, 15 Thái Nhất Lệnh); server thêm 200 Tiên Âm Thạch, đã bỏ.
 - **Lôi Viêm Thạch** có món, icon nhưng chưa có nguồn: server phát ở Tây Vực Truyền Đạo và sự kiện, VNG ghi từ Thái Nhất Tháp và thưởng cống hiến tuần; bảng thưởng Thái Nhất Tháp của server không có món này **[Đ: chờ chọn nguồn]**. Lưu Li Kim vẫn rơi ở rương Thái Nhất Tháp bản Anh Hùng (lá 2%, nay ra món thật).
 - **Linh Thiết** không có ở tiệm nào của server (cả 3064–3066). Nguồn server: 10 cái ở thưởng mốc 40.000 (mục 2.3), tích lũy đổi thưởng VNG (500 điểm ra 50), Olympic, đua top; VNG ghi "nhận được khi tách trang bị Linh Đồ" (game chưa có). Chủ dự án ghi tiệm bán Linh Thiết, nhưng bảng server không có giá nên chưa bày **[Đ: chờ chốt nguồn, giá]**. Một nhẫn cần 20 Linh Thiết.
 
@@ -137,7 +137,7 @@ Ba model chưa nhập cần thêm vào `PETS` của `gen_npcs.py` rồi nhập b
 1. Nguồn danh vọng thế lực: server chỉ có hai vật phẩm từ các hoạt động thế lực ngoài thành mà game chưa có (mục 2.2).
 2. Linh Thiết không có ở tiệm server; nguồn duy nhất trong hệ là 10 cái ở mốc 40.000 (mục 3.2).
 3. Lôi Viêm Thạch chưa có nguồn (mục 3.2), nên Lưu Li Kim ở tiệm chưa đổi được.
-4. Lưu Li Kim ở tiệm theo server bốn nguyên liệu (có 200 Tiên Âm Thạch) hay VNG ba nguyên liệu.
+4. ~~Lưu Li Kim ở tiệm theo server bốn nguyên liệu hay VNG ba nguyên liệu.~~ Đã giải quyết: chủ dự án chốt 27/12/2026 theo VNG ba nguyên liệu (mục 3.2).
 5. Bước 316 Tiên Ngọc Linh Hoàn không có nguồn, chỉ bỏ qua bằng 4 Thiên Môn Kim Lệnh (mục 4).
 6. Bảng kinh nghiệm 12: nhẫn không lên cấp, dòng ẩn 2, 3 không mở (mục 5).
 7. Không đòi gtask 294 khi gia nhập; NPC đứng ở Đại Lý phủ; rời thế lực giữ danh vọng cũ; dùng vật phẩm khi chưa vào thế lực bị chặn.

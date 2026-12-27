@@ -138,7 +138,9 @@ namespace LacKiem.Tests
             c.Mats[BaPhe.Key(1)] = 40000; Give(g, VanSuc.HAO_HIEP, 300);
             Assert.IsTrue(g.BpBuy(1, pp), g.BpBuyWhy(1, pp)); Assert.AreEqual(1, g.GoodsHave(BaPhe.PHOI_PHUONG, true), 1e-9, "phối phương khóa");
             Assert.AreEqual(100, Have(g, VanSuc.HUAN_CHUONG), 1e-9); Assert.AreEqual(200, Have(g, VanSuc.HAO_HIEP), 1e-9);
-            Give(g, BaPhe.TIEN_AM, 200); Give(g, BaPhe.LOI_VIEM, 200); Give(g, TrangBiBo.THAI_NHAT, 15);
+            // Lưu Li Kim theo VNG: 200 Lôi Viêm Thạch, 20 Linh Ngọc, 15 Thái Nhất Lệnh, không cần Tiên Âm Thạch (chủ dự án chốt 27/12/2026)
+            Assert.AreEqual(3, BaPhe.Wares(1)[lk].Cost.Length); Assert.IsFalse(Array.Exists(BaPhe.Wares(1)[lk].Cost, x => x.Id == "tien_am_thach"));
+            Give(g, BaPhe.LOI_VIEM, 200); Give(g, TrangBiBo.THAI_NHAT, 15);
             Assert.IsTrue(g.BpBuy(1, lk), g.BpBuyWhy(1, lk)); Assert.AreEqual(1, g.GoodsHave(BaPhe.LUU_LI_KIM, false), 1e-9);
             Assert.AreEqual(0, Have(g, BaPhe.LOI_VIEM), 1e-9); Assert.AreEqual(0, Have(g, BaPhe.LINH_NGOC), 1e-9, "20 Linh Ngọc");
             Assert.IsTrue(g.BpBuy(1, ng), g.BpBuyWhy(1, ng)); Assert.IsTrue(g.HasMount("ma108")); StringAssert.Contains("Đã có", g.BpBuyWhy(1, ng));

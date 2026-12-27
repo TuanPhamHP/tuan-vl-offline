@@ -80,8 +80,11 @@ namespace LacKiem.Data
         public const string DAU_HON = "dau_hon", NGHICH_LAN = "nghich_lan";
         /// <summary>Ô atlas jx2goods (gen_goods.py SK_FIRST_CELL, ô cố định AT): Đấu hồn coll_051a0.spr, Nghịch Lân coll_106a0.spr</summary>
         public const int CELL = 318;
-        /// <summary>Giá Ngự Các của Đấu hồn tính bằng xu: server không bán, lấy giá thương nhân Tài Nguyên Chiến 35 Vật phẩm Xu [Đ]</summary>
-        public const double DAU_HON_XU = 35;
+        /// <summary>
+        /// Giá Ngự Các của Đấu hồn: 15 linh thạch một viên (chủ dự án chốt 27/12/2026, thay giá cũ 35 xu theo thương nhân Tài Nguyên Chiến);
+        /// Ngự Các khóa theo LSK_RATE. Server không bày món này ở Ngự Các
+        /// </summary>
+        public const double DAU_HON_LST = 15;
         public static bool IsGoods(string id) => id == DAU_HON || id == NGHICH_LAN;
         /// <summary>Tên, lời dẫn của other.txt; món không chồng ở server (chồng tối đa 1), game cho chồng như món hàng khác; hạn 7 tới 30 ngày bỏ [Đ]</summary>
         public static readonly Dictionary<string, GoodsLook> LOOKS = new Dictionary<string, GoodsLook>
