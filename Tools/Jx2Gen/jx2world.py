@@ -711,6 +711,7 @@ def geo_one(C, T, TS, mid):
     blk = bytearray(b'\x01') * (W * H)          # region không có tệp: chặn
     half = bytearray(W * H)                     # ô chặn nửa ô (hình tam giác LT, RT, LB, RB ở bậc thang của đường chéo)
     traps = collections.defaultdict(list)       # id -> [(cx, cy)]
+    walls = []                                  # đường sắp xếp của sprite tường thành (WALL_MAPS), tọa độ thế giới
     nb = 0
     for rx, ry, fpath in regs:
         with open(fpath, 'rb') as fh:
@@ -722,6 +723,10 @@ def geo_one(C, T, TS, mid):
                 v = (ob[cx * 32 + cy] & 0xff) if ob else 0
                 blk[(gy + cy) * W + gx + cx] = 1 if v else 0
                 half[(gy + cy) * W + gx + cx] = 1 if (v >> 4) in (2, 3, 4, 5) else 0
+        if mid in WALL_MAPS:
+            for b in r['bios']:
+                if wall_line(blk, W, H, x0, y0, b):
+                    walls.append((b['sort1'][0], b['sort1'][1], b['sort2'][0], b['sort2'][1]))
         for t in r['traps']:
             for k in range(t['len']):
                 traps[t['id']].append((gx + t['x'] + k, gy + t['y']))
@@ -757,6 +762,8 @@ def geo_one(C, T, TS, mid):
         if st['mode'] != 'cũ' and not st['mode'].startswith('cũ:'):
             sure = [cell_sim(geo, rect, cx + x0 * 16, cy + y0 * 32) for kind, cx, cy in apts if kind in SURE]
             raw, st['joined'] = join_parts(geo, raw, n, pas, W, H, sure)
+        if walls:
+            st['wall'] = wall_cells(geo, raw, n, rect, walls)
         g = largest(raw, n)
     free = n * n - sum(g)
     # trap -> cụm theo tọa độ sim (một script có thể có vài cửa)
@@ -815,6 +822,69 @@ SURE = {'vao', 'trap', 'server'}
 
 
 JOIN_MIN = 30
+
+# Tường thành không có ô chặn trong dữ liệu client (27/12/2026): tường nam Biện Kinh, tường Thành Đô, Tương Dương là sprite 墙(fz)/墙N, 烽火N
+# (lầu canh) và 皇宫城墙 (tường hoàng cung) mà region dưới chân không có ô chặn nào (region không có phần vật cản, hoặc có mà để trống), nên
+# lưới đi xuyên tường ra hào, bãi cỏ ngoài thành. Đường sắp xếp (sort1 → sort2) của các sprite đó chạy liền dọc chân tường ngoài, có ngấn
+# ngắn vào thân tường, và hở đúng chỗ cổng (sprite 墙(fz)/门N không thuộc mẫu). Các map này vẽ đường đó thành ô chặn JX2, nở thêm một ô
+# mỗi bên (dải ba ô, ô game hình thoi phủ chừng ba ô JX2 mỗi chiều nên lấy mẫu ô game không lọt qua). Thành chính khác không dùng loại tường
+# này: Tuyền Châu, Dương Châu đã có ô chặn dọc tường, Phụng Tường có tường 墙体 nhưng vùng ngoài đã bị cắt (clip_reach), Đại Lý không có tường
+WALL_MAPS = {200, 300, 350}
+WALL_PAT = re.compile(r'(^墙\(fz\)/(墙\d+|烽火\d+)\.spr$|^皇宫城墙\(fz\)/)')
+
+
+def wall_line(blk, W, H, x0, y0, b):
+    """Vẽ đường sắp xếp của sprite tường b thành ô chặn (dải ba ô JX2, các ô liền nhau theo bốn hướng) trên lưới blk W × H; trả True nếu b là tường"""
+    if b['cat'] == 0 or tuple(b['sort2']) == (0, 0, 0):
+        return False
+    parts = b['img'].replace('/', '\\').split('\\')
+    if len(parts) < 2 or not WALL_PAT.search(parts[-2] + '/' + parts[-1]):
+        return False
+    (ax, ay, _), (bx, by, _) = b['sort1'], b['sort2']
+    steps = int(max(abs(bx - ax), abs(by - ay)) / 8.0) + 1
+    prev = None
+    cells = []
+    for t in range(steps + 1):
+        x = ax + (bx - ax) * t / steps
+        y = ay + (by - ay) * t / steps
+        c = (int(x // 32) - x0 * 16, int(y // 32) - y0 * 32)
+        if prev is not None and c != prev and c[0] != prev[0] and c[1] != prev[1]:
+            cells.append((c[0], prev[1]))          # bước chéo: thêm ô vuông góc để đường liền theo bốn hướng
+        cells.append(c)
+        prev = c
+    for cx, cy in cells:
+        for dx, dy in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)):
+            i, j = cx + dx, cy + dy
+            if 0 <= i < W and 0 <= j < H:
+                blk[j * W + i] = 1
+    return True
+
+
+def wall_cells(geo, g, n, rect, walls):
+    """
+    Chặn mọi ô game mà đường tường đi qua, nối bốn hướng (làm sau join_parts, trước largest). Dải chặn ba ô JX2 của wall_line có lúc nằm đúng
+    giữa hai hàng ô game nên mỗi hàng chỉ dính một trong năm điểm mẫu và vẫn đi được (Biện Kinh: từ trong thành ra bãi cỏ ngoài tường nam
+    không qua cổng). Trả số ô game chặn thêm
+    """
+    x0, y0 = rect[0] * 512, rect[1] * 1024
+    added = 0
+    for ax, ay, bx, by in walls:
+        steps = int(max(abs(bx - ax), abs(by - ay)) / 8.0) + 1
+        prev = None
+        for t in range(steps + 1):
+            x = ax + (bx - ax) * t / steps
+            y = ay + (by - ay) * t / steps
+            sx, sy = geo.sim(x - x0, (y - y0) / 2.0)
+            c = (int(sx), int(sy))
+            todo = [c]
+            if prev is not None and c[0] != prev[0] and c[1] != prev[1]:
+                todo.append((c[0], prev[1]))
+            for i, j in todo:
+                if 0 <= i < n and 0 <= j < n and not g[j * n + i]:
+                    g[j * n + i] = 1
+                    added += 1
+            prev = c
+    return added
 
 
 def join_parts(geo, g, n, pas, W, H, sure=(), min_size=JOIN_MIN):
