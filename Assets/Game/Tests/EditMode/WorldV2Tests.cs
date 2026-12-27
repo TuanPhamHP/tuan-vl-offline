@@ -13,7 +13,7 @@ namespace LacKiem.Tests
 {
     public class WorldV2Tests
     {
-        static readonly string[] KINDS = { "kill", "collect", "talk", "reach", "interact", "defend", "elite", "sect", "give", "level" };
+        static readonly string[] KINDS = { "kill", "collect", "talk", "reach", "interact", "defend", "elite", "sect", "give", "level", "choose", "battle" };
         static readonly string[] LINES = { "main", "sect", "side", "daily", "arc", "world" };
         static readonly string[] THEMES = { "bamboo", "ridge", "grave", "snow", "blood" };
         static readonly string[] SPECIALS = { "slam", "summon", "poison", "frost", "blood" };
@@ -58,6 +58,9 @@ namespace LacKiem.Tests
         public void NhiemVuToanVen()
         {
             var errs = new List<string>(); var ids = new HashSet<string>();
+            // Id các lựa chọn của bước chọn (vòng A0): duy nhất trong mọi việc, bước có If phải trỏ tới một lựa chọn có thật
+            var opts = new HashSet<string>();
+            foreach (var q in Quests.QUESTS) if (q.Steps != null) foreach (var s in q.Steps) if (s.Opts != null) foreach (var o in s.Opts) if (!opts.Add(o.Id)) errs.Add("nhiệm vụ " + q.Id + ": trùng Id lựa chọn '" + o.Id + "'");
             foreach (var q in Quests.QUESTS)
             {
                 string w = "nhiệm vụ " + q.Id + ": ";
@@ -79,6 +82,9 @@ namespace LacKiem.Tests
                     var s = q.Steps[i]; string ws = w + "bước " + (i + 1) + " (" + s.Kind + "): ";
                     if (!KINDS.Contains(s.Kind)) { errs.Add(ws + "Kind lạ"); continue; }
                     if (!(s.Need >= 1)) errs.Add(ws + "Need phải từ 1");
+                    if (!string.IsNullOrEmpty(s.If) && !opts.Contains(s.If)) errs.Add(ws + "If '" + s.If + "' không phải lựa chọn nào");
+                    if (s.Kind == "choose") { var n = World.Npc(s.Npc); if (n == null) errs.Add(ws + "Npc '" + s.Npc + "' không có"); if (s.Opts == null || s.Opts.Count < 2) errs.Add(ws + "cần ít nhất hai lựa chọn"); continue; }
+                    if (s.Kind == "battle") continue;
                     if (s.Kind == "talk") { var n = World.Npc(s.Npc); if (n == null) errs.Add(ws + "Npc '" + s.Npc + "' không có"); else if (!World.IsTown(n.Map) && !QuestsJx2.IsNpc(n.Id)) errs.Add(ws + "Npc '" + s.Npc + "' không đứng trong thành"); continue; }
                     if (s.Kind == "sect") continue;
                     // Nộp vật phẩm: NPC trong thành, món hàng có thật và mua được ở Ngự Các khóa (món kỹ năng sống, Shops.NGU_CAC_QUEST)

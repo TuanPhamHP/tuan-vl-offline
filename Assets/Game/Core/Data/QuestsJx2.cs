@@ -209,12 +209,13 @@ namespace LacKiem.Data
         public static bool IsNpc(string id) { foreach (var n in NPCS) if (n.Id == id) return true; return false; }
         /// <summary>
         /// Chuỗi dựng ở tệp riêng nối vào cuối QUESTS, NPCS (thứ tự các việc đã có giữ nguyên): Phạm Trọng Yêm (QuestsJx2PhamTrongYem), Kiếm Môn
-        /// quan của Công Tôn Thư (QuestsJx2KiemMon)
+        /// quan của Công Tôn Thư (QuestsJx2KiemMon), Trịnh Quán Chi (QuestsJx2TrinhQuanChi)
         /// </summary>
         static QuestsJx2()
         {
             QUESTS.AddRange(QuestsJx2PhamTrongYem.QUESTS); NPCS.AddRange(QuestsJx2PhamTrongYem.NPCS);
             QUESTS.AddRange(QuestsJx2KiemMon.QUESTS); NPCS.AddRange(QuestsJx2KiemMon.NPCS);
+            QUESTS.AddRange(QuestsJx2TrinhQuanChi.QUESTS); NPCS.AddRange(QuestsJx2TrinhQuanChi.NPCS);   // Trịnh Quán Chi, tuyến Tây Nam (nhiem-vu-jx2.md mục 9)
         }
 
         /// <summary>Đặt NPC nhận trả cho việc của chuỗi Tân thủ (Đưa thư trả ở Triệu Diên Niên)</summary>

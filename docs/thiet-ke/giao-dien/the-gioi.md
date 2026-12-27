@@ -230,6 +230,16 @@ Nguồn: Figma AI (GPT Flare) ngày 25/12/2026, hai ảnh `goc/tranh-dau.png` v�
 | Lời kể khi xong bước (theo `Msg2Player` của server) | Lấy được Bố Trận đồ của quân Tây Hạ. Về bẩm báo Công Tôn Thư. · Đã hạ cả 3 tướng lĩnh Tây Hạ, trên người họ có mấy bức thư. … · Đã phá hủy 5 rương độc dược, trong kho có công văn của Liêu Quốc. … · Đã đốt 2 lầu canh của quân Liêu. Về báo cho Tổng binh Tương Dương. · Lương thảo và quân nhu của quân Liêu đã cháy rụi. … · Đầu lĩnh Sơn tặc gục ngã, trên người hắn có bức mật hàm của Lương Sơn. … |
 | Năm vật phẩm Ngự Các khóa | Tên, lời dẫn của server (Hoàng Liên, Nhiễu Minh Đậu, Bích Huyết Sa, Hắc Khuyển Linh Huyết, Huyền Hạc Linh Huyết), icon client ô 620 tới 624; chưa có tên riêng hài hước, lời dẫn vui như luật đồ của game |
 
+- **Chuỗi Trịnh Quán Chi đoạn 1 tới 6** (vòng A4, agent code dựng 28/12/2026; `nhiem-vu-jx2.md` mục 9, `Data/QuestsJx2TrinhQuanChi.cs`): lời NPC lấy từ thoại server (TCVN3), agent code gộp mỗi chuỗi `TalkEx` thành một hai câu, sửa chính tả, đổi `<sex>` thành "thiếu hiệp". Chỗ agent code tự viết hay tự dịch, chờ agent thiết kế duyệt:
+
+| Chỗ | Câu |
+|---|---|
+| Tên chuỗi (sổ nhiệm vụ) | Trịnh Quán Chi |
+| Tên tám việc (dịch chú thích biến của `task_head.lua`) | Nữ thương nhân · Đại Lý quốc công · Giáo chủ Ngũ Độc · Vũ Lăng sơn · Lục đại gia tộc · Tín sứ Miêu Lĩnh · Mục đích của Xi Hỏa giáo · Phụng Hoàng Linh |
+| Dòng phụ của NPC | Bạch Doanh Doanh: Giáo chủ Ngũ Độc |
+| Lời kể khi hiện thủ lĩnh thay vật gọi boss | Mùi Dược Huyết dụ được độc mãng ra. · Tiếng tín tiêu vang lên, Miêu Lĩnh Lực Sĩ xuất hiện. · Phụng Hoàng Linh gọi được Phụng Hoàng. · Xi Hỏa Yêu Nữ gục ngã. |
+| Nút bước chọn ở Cao Thăng Tuyền | Đến chân núi Vũ Lăng · Lên Vũ Lăng sơn |
+
 - **Chỗ báo danh chiến trường** (đã quyết 25/12/2026): chủ dự án chọn thêm NPC báo danh ở Biện Kinh. Phiên chiến trường đã thêm Triệu Diên Niên nhận phe Tống, Tiêu Viễn Lâu nhận phe Liêu (`ChienTruong.SignupOf`), nên nút "Tới nơi" của tab Chiến trường đưa tới NPC phe mình, không cần nút tạm "Vào trận".
 - Tranh riêng từng boss.
 - Việc thế giới JX2 chưa có dữ liệu nên Phụ tuyến đang trống.
