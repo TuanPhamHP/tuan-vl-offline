@@ -17,8 +17,8 @@ namespace LacKiem.Sim
         public double BqPfLuot(int lv) => lv >= 1 && lv <= 7 && C.Mats != null ? Math.Max(0, C.Mats[BatQuai.PfDinhKey(lv)]) : 0;
         void BqAddPf(int lv, double n) { var k = BatQuai.PfDinhKey(lv); C.Mats[k] = Math.Max(0, C.Mats[k]) + n; }
         /// <summary>
-        /// Cộng n lượt Hào Thạch cấp lv vào Tụ Linh Đỉnh từ nguồn src (lspf_AddLingShiInBottle; không cần mang đỉnh như server). Sát Thủ Đường
-        /// (killer_hall_head.lua, phiên khác làm) gọi BqGivePf cho phối phương
+        /// Cộng n lượt Hào Thạch cấp lv vào Tụ Linh Đỉnh từ nguồn src (lspf_AddLingShiInBottle; không cần mang đỉnh như server). Bảo rương Sát Thủ
+        /// Đường cho phối phương qua BqStdPf
         /// </summary>
         void BqGiveLuot(int lv, double n, string src) { BqAddLuot(lv, n); Log($"{src}: nhận {Js.Grp(n)} Hào Thạch cấp {lv}, đã cho vào Tụ Linh Đỉnh.", "good"); Rev++; }
         /// <summary>Cộng n lượt phối phương cấp lv vào Tụ Linh Đỉnh từ nguồn src (lspf_AddPeiFangInBottle)</summary>
@@ -28,6 +28,15 @@ namespace LacKiem.Sim
         {
             if (Sumon.Today != BatQuai.SECT_PF_AT) return;
             var (lo, hi) = BatQuai.SectPfSpan(C.Lvl); if (lo > 0) BqGivePf((int)BqRng.Int(lo, hi), 1, "Sư môn");
+        }
+        /// <summary>
+        /// Mở bảo rương Sát Thủ Đường (StdOpen gọi; killer_hall_head.lua KH_LingShiPF_Award): rương loại type, opened rương đã mở trong đợt trước
+        /// rương này; được thì 1 phối phương vào Tụ Linh Đỉnh, cấp theo cấp nhân vật. Gieo bằng RNG riêng của Bát Quái, chuỗi của Sát Thủ Đường không đổi
+        /// </summary>
+        void BqStdPf(int type, double opened)
+        {
+            if (BqRng.Int(1, 100) > BatQuai.StdPfP(type, opened)) return;
+            var (lo, hi) = BatQuai.StdPfSpan(C.Lvl); BqGivePf((int)BqRng.Int(lo, hi), 1, "Sát Thủ Đường");
         }
         /// <summary>Hết trận chiến trường Nhạn Môn Quan (EndBattle gọi): 1 Hào Thạch vào Tụ Linh Đỉnh, cấp theo cấp nhân vật, trên cấp 100 không có (sign_up_primary_npc.lua)</summary>
         void BqBattleLuot()

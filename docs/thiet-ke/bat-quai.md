@@ -172,7 +172,7 @@ Trạng thái: vòng 1 (Hào Thạch, Tụ Linh Đỉnh, khảm, quẻ), vòng 2
 | Chiến trường Nhạn Môn Quan (`sign_up_primary_npc.lua` dòng 467 tới 478) | 1 lượt Hào Thạch: tới 70 cấp 1–4, tới 80 cấp 1–5, tới 100 cấp 2–5, trên 100 không có | `Game.EndBattle` |
 | Túi Bảo Thạch 2/1/2642 (`lingshibaoguo.lua`) | 1 lượt Hào Thạch: cấp 1 24,9%, cấp 2, 3, 4 mỗi cấp 23%, cấp 5 5%, cấp 6 1%, cấp 7 0,1% | dùng ở Túi đồ; server chỉ phát ở sự kiện, Võ Lâm Tôn Quý Bảo: Ngự Các 30 xu [Đ]. Mảnh Linh Thạch kèm theo chưa làm (Huyễn, Tụ Linh Sa chưa có) [Đ] |
 | Vạn Bảo Các Vạn Bảo đồ 2/1/2643 (`peifangsuiji.lua`) | 1 lượt phối phương: cấp 4 50%, 5 25%, 6 20%, 7 5% | dùng ở Túi đồ; server không có nguồn: Ngự Các 100 xu [Đ]. Mảnh phối phương kèm theo chưa làm [Đ] |
-| Sát Thủ Đường (`killer_hall_head.lua` dòng 335 tới 364) | 1 phối phương, tỉ lệ giảm theo số lần trong ngày | phiên sát thủ đã làm Sát Thủ Đường nhưng bỏ qua phối phương (`Game.StdOpen` trong `Game.SatThuDuong.cs` ghi [Đ]): chỗ gắn là `StdOpen`, gọi `BqGivePf(cấp, 1, "Sát Thủ Đường")` (riêng tư trong `Game`) theo tỉ lệ, cấp của `killer_hall_head.lua` |
+| Bảo rương Sát Thủ Đường (`killer_hall_head.lua` `KH_LingShiPF_Award`, dòng 324 tới 365) | 1 phối phương mỗi rương: 7 rương đầu của đợt luôn được; rương thứ 8 tới 12 còn ⌊p·2/3⌋%, 13 tới 18 ⌊p/2⌋%, từ rương 19 ⌊p/4⌋%, với p là 30 (Hương chủ), 50 (Phó Đường chủ), 100 (Lý Đại Chủy); cấp 1–5, từ cấp 80 là 2–5 | `Game.StdOpen` gọi `BqStdPf` (`BatQuai.StdPfP`, `StdPfSpan`). Server đọc số rương đã mở trước khi cộng (`KH_TASK_OPEN_BOX_TIME`, xóa khi vào đường), game dùng `std_mo` trước khi cộng |
 | Sát thủ (`killer_fight.lua`) | 10% 1 lượt Hào Thạch | phiên sát thủ đã làm (`Game.SatThu.StStone`, bản 398e345) |
 | Tiệm đổi Ngân Hổ phù (`equip_shop_exchange.txt` dòng 292, 293) | Linh Thạch Nguyên Thạch cấp 3, 4 | game chưa có Ngân Hổ phù, chưa làm |
 | Thiên Nhãn Phù Chỉ 2/1/2644 | nhân đôi tỉ lệ được linh thạch 2 giờ | gắn với sát thủ, chưa làm |
@@ -210,7 +210,7 @@ Thần Du Chân Nhân ở server còn đưa vào Thái Hư Huyễn Cảnh, đổ
 | 27 bộ, tỉ trọng cấp bộ, tỉ lệ mất món, giá trị vật thêm vào, bảng rút, 686 công thức | `BatQuaiData.cs` (cùng bộ sinh) |
 | Bộ, giá trị, rút, phối phương, món hàng vòng 3, 4 | `Assets/Game/Core/Data/BatQuaiBo.cs` |
 | Lệnh | `Assets/Game/Core/Sim/Game.BatQuai.cs`; vòng 3 `Game.BatQuai.Bo.cs`; vòng 4 `Game.BatQuai.Rut.cs` |
-| Nguồn gắn vào hệ khác | `Game.TurnInSectTask` (`BqSectPf`), `Game.EndBattle` (`BqBattleLuot`), `Game.Harvest` (`BqTreeVong`), `Game.UseGoods` (`BqUseBag`) |
+| Nguồn gắn vào hệ khác | `Game.TurnInSectTask` (`BqSectPf`), `Game.EndBattle` (`BqBattleLuot`), `Game.Harvest` (`BqTreeVong`), `Game.UseGoods` (`BqUseBag`), `Game.StdOpen` (`BqStdPf`) |
 | Quẻ kép, dòng bộ | `Chars.CalcStats` (`Chars.BqSuitWorn`), `Game.BuildProcs` |
 | Mua phôi (120 và 119) | `Game.BuyGoods`, `CartCost` (`Game.Shop.cs`), giới hạn linh khí ở `Game.BqPhoi` theo `BatQuai.PhoiLk` |
 | Hội thoại | `Assets/Game/Runtime/UI/HudBatQuai.cs`; vòng 4 `HudBatQuai.Rut.cs` (rút, Thiên Cơ Toàn, hợp thành, Nguyên Thạch ở Chủ tiệm tạp hóa) |
@@ -279,6 +279,6 @@ Hiệu ứng có tác dụng của các viên lưu ở `Affix` như dòng đồ 
 ## 9. Việc còn lại
 
 - **Bộ Bát Quái:** bộ Thiên Địa, Thiên Thánh, Tam Hoàng (81028–81043) server không hợp được, chờ chủ dự án quyết.
-- **Chưa làm vì game chưa có hệ:** Ngân Hổ phù (Nguyên Thạch cấp 3, 4), Thiên Nhãn Phù Chỉ, Mảnh Linh Thạch với Huyễn Linh Sa, Tụ Linh Sa, mảnh phối phương với Thiên Cơ Bảo Lục, Túi phối phương Vạn Bảo Các. Sát Thủ Đường phiên khác làm, gắn `BqGivePf`. Thái Hư Huyễn Cảnh phiên khác làm.
+- **Chưa làm vì game chưa có hệ:** Ngân Hổ phù (Nguyên Thạch cấp 3, 4), Thiên Nhãn Phù Chỉ, Mảnh Linh Thạch với Huyễn Linh Sa, Tụ Linh Sa, mảnh phối phương với Thiên Cơ Bảo Lục, Túi phối phương Vạn Bảo Các. Thái Hư Huyễn Cảnh phiên khác làm.
 - **Server tắt:** tháo không mất đồ ở Học trò Thợ rèn Lưu; chuyển hóa trang bị linh khí lấy Xích Thiết Tinh (không nhận đồ Thiên Địa Huyền Hoàng).
 - Cân bằng: dòng Hào Thạch, quẻ kép và bộ lấy đúng trị server. Mặc đủ bốn món là 12 dòng quẻ kép cộng dòng bộ; nếu quá mạnh thì thêm hệ số như `SET_K` sau khi chủ dự án thử.

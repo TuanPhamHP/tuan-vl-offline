@@ -524,5 +524,39 @@ namespace LacKiem.Tests
             Assert.AreEqual(helm.Hao[0].R, h2.Hao[0].R, 1e-12); Assert.AreEqual(helm.Affix.Count, h2.Affix.Count);
             Assert.AreEqual(SaveFile.Serialize(b2), SaveFile.Serialize(SaveFile.Parse(SaveFile.Serialize(b2), 0)));
         }
+
+        [Test]
+        public void SatThuDuongPhoiPhuong()
+        {
+            // KH_LingShiPF_Award: 7 rương đầu của đợt luôn được; sau đó ⌊p·2/3⌋, ⌊p/2⌋, ⌊p/4⌋ với p = 30, 50, 100 theo loại rương; cấp 1–5, từ cấp 80 là 2–5
+            for (int t = SatThu.HC; t <= SatThu.LDC; t++) for (int o = 0; o < 7; o++) Assert.AreEqual(100, BatQuai.StdPfP(t, o));
+            CollectionAssert.AreEqual(new double[] { 20, 33, 66 }, new[] { SatThu.HC, SatThu.PDC, SatThu.LDC }.Select(t => BatQuai.StdPfP(t, 7)));
+            CollectionAssert.AreEqual(new double[] { 20, 33, 66 }, new[] { SatThu.HC, SatThu.PDC, SatThu.LDC }.Select(t => BatQuai.StdPfP(t, 11)));
+            CollectionAssert.AreEqual(new double[] { 15, 25, 50 }, new[] { SatThu.HC, SatThu.PDC, SatThu.LDC }.Select(t => BatQuai.StdPfP(t, 12)));
+            CollectionAssert.AreEqual(new double[] { 7, 12, 25 }, new[] { SatThu.HC, SatThu.PDC, SatThu.LDC }.Select(t => BatQuai.StdPfP(t, 18)));
+            Assert.AreEqual((1, 5), BatQuai.StdPfSpan(79)); Assert.AreEqual((2, 5), BatQuai.StdPfSpan(80));
+
+            // Vào Sát Thủ Đường, hạ ba boss đầu đợt, mở ba rương (rương 1 tới 3 của đợt): mỗi rương chắc chắn 1 phối phương cấp 2–5 (cấp 85)
+            var c = Chars.SimChar("Thử", BotConfig.DefaultBot()); var g = new Game(c, 5);
+            Assert.IsTrue(g.TestBoost("vodang", "jx15")); c.Lvl = 85; g.Refresh();
+            var (sk, lv) = SatThu.TopSkill(15); c.Skills[sk] = lv; c.Money = 1e9;
+            var n = World.Npc(SatThu.NPC_STD); Assert.IsNotNull(n); g.Enter(n.Map, new Pt(n.X + 1, n.Y)); g.Tick(0.05); g.Events.Clear();
+            c.Epoch = new System.DateTimeOffset(2026, 12, 28, 12, 25, 0, System.TimeSpan.FromHours(7)).ToUnixTimeMilliseconds();
+            Assert.IsTrue(g.EnterStd(), g.StdWhy());
+            c.Epoch += 5 * 60000; g.Tick(0.05); Assert.AreEqual("play", g.Dungeon.Std.Phase);
+            foreach (var kv in g.Dungeon.Std.Kind.ToList()) if (kv.Value != SatThu.KB) g.Mobs.Find(x => x.Id == kv.Key).Hp = 0;
+            g.Tick(0.05); Assert.AreEqual(3, g.Dungeon.Std.Chest.Count);
+            double Pf() { double s = 0; for (int l = 1; l <= 7; l++) s += g.BqPfLuot(l); return s; }
+            Assert.AreEqual(0, Pf()); Assert.IsFalse(g.BqHasDinh, "không cần mang Tụ Linh Đỉnh như server");
+            foreach (var id in g.Dungeon.Std.Chest.Keys.ToList())
+            {
+                var ch = g.Mobs.Find(x => x.Id == id); g.Player.X = g.Player.Px = ch.X + 0.5; g.Player.Y = g.Player.Py = ch.Y; g.Events.Clear();
+                double before = Pf();
+                Assert.IsTrue(g.StdOpen(id), g.StdOpenWhy(id)); Assert.AreEqual(before + 1, Pf(), "rương trong 7 rương đầu luôn có phối phương");
+                Assert.IsTrue(g.Events.Exists(e => e is LogEvent l && l.Text.StartsWith("Sát Thủ Đường: nhận 1 Hào Thạch phối phương cấp")), "thiếu dòng nhật ký");
+            }
+            Assert.AreEqual(3, c.Mats[SatThu.K_STD_OPEN]);
+            Assert.AreEqual(0, g.BqPfLuot(1), "từ cấp 80 không ra phối phương cấp 1"); Assert.AreEqual(0, g.BqPfLuot(6) + g.BqPfLuot(7));
+        }
     }
 }

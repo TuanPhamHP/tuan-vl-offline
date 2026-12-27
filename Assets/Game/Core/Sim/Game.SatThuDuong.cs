@@ -187,8 +187,9 @@ namespace LacKiem.Sim
             return null;
         }
         /// <summary>
-        /// Mở bảo rương (KH_Give_Award): kinh nghiệm theo loại giảm theo số lần đã mở trong đợt; nhiệm vụ mở rương của Đường Minh Đức ghi loại rương;
-        /// rương Lý Đại Chủy 20% một Mảnh mật tịch thất lạc, 1% mười mảnh. Linh thạch phối phương (Linh Thạch Bát Quái của game chưa có phối phương) bỏ qua [Đ]
+        /// Mở bảo rương (KH_Give_Award): kinh nghiệm theo loại giảm theo số lần đã mở trong đợt; linh thạch phối phương vào Tụ Linh Đỉnh (KH_LingShiPF_Award:
+        /// 7 rương đầu của đợt luôn được, sau đó tỉ lệ theo loại rương giảm dần, cấp 1–5 hay từ cấp 80 là 2–5; Game.BatQuai.Rut.cs BqStdPf); nhiệm vụ mở
+        /// rương của Đường Minh Đức ghi loại rương; rương Lý Đại Chủy 20% một Mảnh mật tịch thất lạc, 1% mười mảnh
         /// </summary>
         public bool StdOpen(double id)
         {
@@ -197,6 +198,8 @@ namespace LacKiem.Sim
             double opened = c.Mats[SatThu.K_STD_OPEN]; c.Mats[SatThu.K_STD_OPEN] = opened + 1;
             double xp = MatThat.Xp(SatThu.BOX_XP[t] * SatThu.BoxDecay(opened + 1), c.Lvl, c.Rebirth); GainXp(xp);
             Log($"Mở bảo rương: nhận {Js.Grp(xp)} kinh nghiệm.", "good");
+            // Linh thạch phối phương: server đọc số rương đã mở trước khi cộng (nGotAwardTime), nên truyền opened
+            BqStdPf(t, opened);
             if (c.Mats[SatThu.K_DMD] >= 1) { c.Mats[SatThu.K_DMD] = 2; c.Mats[SatThu.K_DMD_BOX] = (double)((long)c.Mats[SatThu.K_DMD_BOX] | (1L << (t - 1))); Log("Hoàn thành nhiệm vụ mở rương!", "quest"); }
             if (t == SatThu.LDC)
             {

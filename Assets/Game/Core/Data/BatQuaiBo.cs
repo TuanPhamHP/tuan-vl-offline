@@ -211,6 +211,22 @@ namespace LacKiem.Data
         /// <summary>Cấp Hào Thạch thưởng chiến trường Nhạn Môn Quan theo cấp nhân vật (sign_up_primary_npc.lua: tới 70 cấp 1–4; tới 80 1–5; tới 100 2–5)</summary>
         public static (int Lo, int Hi) BattleSpan(double lvl) => lvl <= 70 ? (1, 4) : lvl <= 80 ? (1, 5) : lvl <= 100 ? (2, 5) : (0, 0);
         /// <summary>
+        /// Phối phương ở bảo rương Sát Thủ Đường (killer_hall_head.lua KH_LingShiPF_Award, dòng 324 tới 365): tỉ lệ gốc theo loại rương (Hương chủ 30,
+        /// Phó Đường chủ 50, Lý Đại Chủy 100, chỉ số theo SatThu.HC, PDC, LDC)
+        /// </summary>
+        public static readonly double[] STD_PF_P = { 0, 30, 50, 100 };
+        /// <summary>
+        /// Phần trăm được 1 phối phương khi mở rương loại type, opened là số rương đã mở trong đợt trước rương này (KH_TASK_OPEN_BOX_TIME đọc trước
+        /// khi cộng): dưới 7 luôn được (nhánh else của server không gieo); 7 tới 11 còn ⌊p·2/3⌋, 12 tới 17 ⌊p/2⌋, từ 18 ⌊p/4⌋, so với random(1, 100)
+        /// </summary>
+        public static double StdPfP(int type, double opened)
+        {
+            double p = type >= 1 && type < STD_PF_P.Length ? STD_PF_P[type] : 0;
+            return opened < 7 ? 100 : opened <= 11 ? Math.Floor(p * 2 / 3) : opened <= 17 ? Math.Floor(p / 2) : Math.Floor(p / 4);
+        }
+        /// <summary>Cấp phối phương Sát Thủ Đường theo cấp nhân vật: dưới 80 cấp 1–5, từ 80 cấp 2–5 (KH_LingShiPF_Award)</summary>
+        public static (int Lo, int Hi) StdPfSpan(double lvl) => lvl < 80 ? (1, 5) : (2, 5);
+        /// <summary>
         /// Vòng Thái Hư từ cây Bồ Đề (cây Thái Hư Bát Nhã của JX2, chủ dự án chốt 26/12/2026; online/plant): Bồ Đề Bình Dân (Bát Nhã nhỏ) 70% vào
         /// nhánh A rồi 1% một Vòng Ly; Bồ Đề Rụng Vàng (Bát Nhã Đa Mật) 5% một Vòng Ly, 0,5% một Vòng Chấn, hai lần gieo độc lập
         /// </summary>
