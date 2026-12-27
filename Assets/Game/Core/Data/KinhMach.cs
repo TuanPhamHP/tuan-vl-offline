@@ -65,6 +65,21 @@ namespace LacKiem.Data
         public const double CRAFT_DONG = 3, CRAFT_VANG = 100;
         /// <summary>Tụ Linh Hoàn: mỗi viên 480 phút; khi ủy thác rời mạng mỗi phút được 1 chân khí (item_julingwan.lua)</summary>
         public const double TU_LINH_MIN = 480, TU_LINH_QI_MIN = 1;
+        /// <summary>
+        /// Đại Tụ Linh Hoàn 2,1,30459 và Tụ Linh Tiên Đơn 2,1,30460 (settings/static_script/meridian/item_julingwan.lua t_ItemInfo, t_ZhenQiWanPara):
+        /// mỗi viên cũng 480 phút nhưng ở quỹ riêng, chân khí mỗi phút gấp 2 và gấp 3 Tụ Linh Hoàn. Server cho người chơi chọn quỹ khi đổi ở NPC;
+        /// game tự tiêu quỹ Tiên Đơn trước, rồi Đại, rồi thường, như ba quỹ Bạch Câu [Đ]
+        /// </summary>
+        public const string TU_LINH_DAI = "dai_tu_linh_hoan", TU_LINH_TIEN = "tu_linh_tien_don";
+        public const double TU_LINH_DAI_K = 2, TU_LINH_TIEN_K = 3;
+        /// <summary>Ba loại Tụ Linh theo thứ tự tiêu: món, khóa giây còn lại ở c.Mats, hệ số chân khí</summary>
+        public static readonly (string Id, string Key, double K)[] TU_LINH_POOLS =
+        {
+            (TU_LINH_TIEN, "km_tu_linh_tien_s", TU_LINH_TIEN_K), (TU_LINH_DAI, "km_tu_linh_dai_s", TU_LINH_DAI_K), (TU_LINH_HOAN, K_TU_LINH_S, 1),
+        };
+        /// <summary>Khóa giây còn lại của loại Tụ Linh id; null khi không phải món Tụ Linh</summary>
+        public static string TuLinhKey(string id) { foreach (var p in TU_LINH_POOLS) if (p.Id == id) return p.Key; return null; }
+        public static double TuLinhK(string id) { foreach (var p in TU_LINH_POOLS) if (p.Id == id) return p.K; return 0; }
         /// <summary>Cảnh giới cao nhất lên được ở vòng này</summary>
         public static int UpMax => UP_LVL.Length - 1;
         /// <summary>Kinh nghiệm game phải nộp để lên cảnh giới r ở cấp lvl</summary>
@@ -96,11 +111,14 @@ namespace LacKiem.Data
             [DONG_NHAN] = new GoodsLook { Name = "Kinh Mạch Đồng Nhân", Kind = "Vật liệu", Desc = "Người đồng đầy lỗ châm. Nhìn ngươi đả thông hụt, nó hiểu hết.", Art = "jx2goods:284", Quality = 3 },
             [NGAN_NHAN] = new GoodsLook { Name = "Kinh Mạch Ngân Nhân", Kind = "Vật liệu", Desc = "Người bạc, phận cũng bạc: sinh ra từ ba người đồng, chết vì một cái huyệt.", Art = "jx2goods:285", Quality = 4 },
             [TU_LINH_HOAN] = new GoodsLook { Name = "Tụ Linh Hoàn", Kind = "Đan dược", Desc = "Uống xong cứ nghỉ hoàn toàn, chân khí tự tới. Siêng quá là mất tác dụng.", Art = "jx2goods:286", Quality = 3 },
+            // Đại Tụ Linh Hoàn, Tụ Linh Tiên Đơn: tên, lời dẫn của other.txt dòng 1819, 1820 (bỏ mã màu), icon client ở ô 552, 553 (gen_goods.py MON_FIRST_CELL)
+            [TU_LINH_DAI] = new GoodsLook { Name = "Đại Tụ Linh Hoàn", Kind = "Đan dược", Desc = "Dược viên được tinh chế từ Tụ Linh hoàn, giúp các hạ tích tụ chân khí đạt hiệu quả cao hơn trong lúc nghỉ ngơi. Rời mạng ủy thác 8 giờ và nhận được điểm chân khí nhiều gấp 2 lần Tụ Linh Hoàn.", Art = "jx2goods:552", Quality = 3 },
+            [TU_LINH_TIEN] = new GoodsLook { Name = "Tụ Linh Tiên Đơn", Kind = "Đan dược", Desc = "Đơn dược quy tụ tinh hoa của Tụ Linh Đỉnh, hiệu quả cực mạnh. Rời mạng ủy thác 8 giờ và nhận được điểm chân khí nhiều gấp 3 lần Tụ Linh Hoàn.", Art = "jx2goods:553", Quality = 4 },
             [TAY_TRAN] = new GoodsLook { Name = "Tẩy Trần Đan", Kind = "Đan dược", Desc = "Tẩy Trần Đan bổ sung chân khí, chân khí không đủ 150000 mới có thể sử dụng.", Art = "jx2goods:309", Quality = 3 },
             [DICH_CAN] = new GoodsLook { Name = "Dịch Cân Đan", Kind = "Đan dược", Desc = "Lẽ ra phải cân nhắc trước khi mở huyệt. Thôi, nuốt viên này rồi cân nhắc lại.", Art = "jx2goods:287", Quality = 4 },
         };
         static Dictionary<string, GoodsLook> looks;
-        public static bool IsGoods(string id) => id == BOI_NGUYEN || id == TU_LINH || id == DONG_NHAN || id == NGAN_NHAN || id == TU_LINH_HOAN || id == DICH_CAN || id == TAY_TRAN;
+        public static bool IsGoods(string id) => id == BOI_NGUYEN || id == TU_LINH || id == DONG_NHAN || id == NGAN_NHAN || id == TU_LINH_HOAN || id == DICH_CAN || id == TAY_TRAN || id == TU_LINH_DAI || id == TU_LINH_TIEN;
         /// <summary>Chân khí khi dùng món id (0 là món không dùng được)</summary>
         public static double QiOf(string id) => id == BOI_NGUYEN ? QI_BOI : id == TU_LINH ? QI_TU_LINH : id == TAY_TRAN ? QI_TAY_TRAN : 0;
         /// <summary>Dòng công dụng ở thẻ món (Shops.UseLine); null khi không phải món kinh mạch</summary>
@@ -112,6 +130,7 @@ namespace LacKiem.Data
             if (id == DONG_NHAN) return $"Đột phá Võ Vương, Võ Tôn và đả thông huyệt tầng 4. {Js.Grp(CRAFT_DONG)} cái ghép được 1 {N(NGAN_NHAN)} ở Nhạc Bất Quần, Hoa Sơn.";
             if (id == NGAN_NHAN) return $"Đả thông huyệt tầng 5 ({Js.Grp(MAT[5].N)} cái mỗi lần thử) và tầng 6 ({Js.Grp(MAT[6].N)} cái).";
             if (id == TU_LINH_HOAN) return $"Dùng: thêm {Js.Grp(TU_LINH_MIN)} phút Tụ Linh. Ủy thác rời mạng thì mỗi phút được {Js.Grp(TU_LINH_QI_MIN)} chân khí.";
+            if (id == TU_LINH_DAI || id == TU_LINH_TIEN) return $"Dùng: thêm {Js.Grp(TU_LINH_MIN)} phút {N(id)}. Ủy thác rời mạng thì mỗi phút được {Js.Grp(TU_LINH_QI_MIN * TuLinhK(id))} chân khí, dùng trước quỹ Tụ Linh Hoàn.";
             if (id == DICH_CAN) return "Tẩy một mạch ở bảng Kinh mạch: mọi huyệt về tầng 0, chân khí trả về Khí Hải.";
             return null;
         }

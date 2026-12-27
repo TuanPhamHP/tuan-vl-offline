@@ -97,6 +97,10 @@ namespace LacKiem.Runtime.UI
             if (a.Fame > 0) return Tinted(GiftOf(ItemArt.DanhVong(true), "Danh vọng", a.Fame, BD_FAME));
             if (a.Sumon > 0) return Tinted(GiftOf(ItemArt.SuMon(true), "Điểm sư môn", a.Sumon, BD_SUMON));
             if (a.Merit > 0) return Tinted(GiftOf(ItemArt.Get("cong_trang", true), "Công trạng", a.Merit, BD_PT));
+            // Chân khí, lịch luyện, mật tịch siêu cấp lưu phái (mon-chua-co.md mục 3): mượn icon Tụ Linh Hoàn, Chân Võ Hồn Thạch, bìa mật tịch siêu cấp
+            if (a.Qi > 0) return Tinted(GiftOf(ItemArt.Goods(KinhMach.TU_LINH_HOAN, true), "Chân khí", a.Qi, BD_PT));
+            if (a.Ll > 0) return Tinted(GiftOf(ItemArt.Goods(ChanVoData.HON_THACH, true), "Lịch luyện", a.Ll, BD_PT));
+            if (a.Book) return GiftOf(ItemArt.Get(ItemLooks.MatTichArt(3), true), "Mật tịch siêu cấp lưu phái", 1, Theme.QHex(3));
             return null;
         }
         /// <summary>Nhóm một bảng thưởng: kinh nghiệm gộp một ô không ghi số, món phẩm cao trước, bỏ bình thuốc, tối đa 12 ô (the-gioi.md mục 4)</summary>

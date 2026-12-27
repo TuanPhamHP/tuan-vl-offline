@@ -106,7 +106,7 @@ Boss gục là qua ải, khu kết thúc có Kim Rương.
 Món ra:
 - Món hàng game đã có vào kho (khóa như bảng): Huân chương anh hùng, Thái Nhất Lệnh, Thiết Tinh cấp 1 tới 3, Viêm Linh Ti, Da Ma Lang, Da Địa Long, Huyền Viêm Thiết, Bạch Câu Hoàn, Đại Bạch Câu Hoàn, Đại Nhân Sâm, Tu Chân Yếu Quyết.
 - Món đồ items.tsv vào hành trang: Linh Đồ Giới trái, phải; Nón, Áo, Quần Linh Đồ theo nhóm con. Linh Đồ dáng 2, 4 game chưa dựng nên quy về dáng 1, 3 cùng ô [Đ].
-- Món chưa có thì nhật ký ghi tên và "món này game chưa có": đá quý cấp 1 tới 5, Lưu Li Kim, Mảnh Tu Chân Yếu Quyết, Tứ Linh Quy Nguyên Đơn, Bồi Nguyên Đơn, Bạch Câu Tiên Đơn, Thiên Lý Truyền Âm Phù Chỉ, Băng Tinh Thạch, Tẩy Tâm Thạch Khoáng, Luyện Lô Thiết Khoáng. Chủ dự án chốt làm các món này ở một vòng riêng sau chuỗi Hỏa Phụng.
+- Mọi món của các bảng thưởng Thái Nhất Tháp nay đều có trong game (đá quý, Lưu Li Kim, Mảnh Tu Chân Yếu Quyết, Tứ Linh Quy Nguyên Đơn, Bồi Nguyên Đơn, Bạch Câu Tiên Đơn, Thiên Lý Truyền Âm Phù Chỉ, Băng Tinh Thạch, hai loại khoáng; vòng món phó bản 25 tới 27/12/2026, rà lại ở `docs/thiet-ke/mon-chua-co.md`).
 
 Lệch [Đ] ở rương như Vạn Kiếm Trũng: Rương Đồng không gieo xúc xắc mà trao cho người chơi, Rương Bạc không chia cho đồng đội, chỉ người chơi lật bài, món có hạn dùng vào kho như món thường.
 

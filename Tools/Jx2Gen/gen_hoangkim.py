@@ -35,6 +35,12 @@ EXTRA = {
     (2, 1, 30384): {'Id': 'ls_mat_bao_ruong'}, (2, 1, 30385): {'Id': 'ls_chia_khoa_vang'},
     (2, 1, 30340): {'Id': 'moc_ruong'}, (2, 1, 30341): {'Id': 'tang_ruong'}, (2, 1, 30342): {'Id': 'kim_ruong'},
     (2, 1, 30343): {'Id': 'bach_kim_ruong'}, (2, 1, 30344): {'Id': 'than_tai_bao_ruong'},
+    # Lô Hoàng Kim A (Data/MonThuong.cs, docs/thiet-ke/mon-chua-co.md mục 4, 5): Tiểu Bạch Câu Hoàn, Tiểu Truyền Công Đơn, Truyền Công Đơn, Võ Lâm
+    # Báo Mới, Sư Môn Lệnh Kỳ, Quân Công Bài, Bao Tinh Thạch Thiên Thạch, Mảnh Bạch Kim; Đại Tụ Linh Hoàn, Tụ Linh Tiên Đơn (Data/KinhMach.cs)
+    (2, 1, 30307): {'Id': 'tieu_bach_cau_hoan'}, (2, 1, 30312): {'Id': 'tieu_truyen_cong_don'}, (2, 1, 30313): {'Id': 'truyen_cong_don'},
+    (2, 1, 30314): {'Id': 'vo_lam_bao_moi'}, (2, 1, 1017): {'Id': 'su_mon_lenh_ky'}, (2, 1, 9997): {'Id': 'quan_cong_bai'},
+    (2, 1, 1051): {'Id': 'bao_tinh_thach_thien_thach'}, (2, 1, 30346): {'Id': 'manh_bach_kim'},
+    (2, 1, 30459): {'Id': 'dai_tu_linh_hoan'}, (2, 1, 30460): {'Id': 'tu_linh_tien_don'},
 }
 # Hàm của dòng kiểu 31 → khóa nhóm con (HoangKimGen.SUBS); sách kỹ năng thú nuôi game chưa có hệ thú nuôi nên chỉ còn tên
 SUB = {'LSB_XingKe_Award()': 'xingke', 'LSB_TianYi_Award()': 'tianyi', 'LSB_XuanYuan_Award()': 'xuanyuan'}

@@ -110,11 +110,14 @@ namespace LacKiem.Sim
             if (!RollSectTask(Map.Def.Id)) { Log("Sư môn chưa có việc nào hợp sức ngươi lúc này.", "quest"); return false; }
             Log("Nhận việc sư môn: " + SectTaskLabel() + ".", "quest"); Emit(new QuestEvent()); Rev++; return true;
         }
-        /// <summary>Thưởng nếu trả việc lúc này: theo cấp hiện tại; việc thứ SUMON_ROUND liên tiếp khép vòng thì kinh nghiệm nhân lên, thêm điểm</summary>
+        /// <summary>
+        /// Thưởng nếu trả việc lúc này: theo cấp hiện tại; việc thứ SUMON_ROUND liên tiếp khép vòng thì kinh nghiệm nhân lên, thêm điểm. Đã dùng Sư
+        /// Môn Lệnh Kỳ hôm nay thì điểm sư môn nhân 3 (factiontasklink_temp.lua dòng 587 tới 598, Game.MonThuong.cs)
+        /// </summary>
         public SectTaskReward SectTaskReward()
         {
             var c = C; bool round = Sumon.Streak + 1 >= Economy.SUMON_ROUND;
-            return new SectTaskReward { Xp = Economy.SumonXp(c.Lvl, c.Rebirth, round), Money = Economy.SumonMoney(c.Lvl), Pts = Economy.SumonPts(round), LsT = round ? Economy.SUMON_ROUND_LST : 0, Round = round };
+            return new SectTaskReward { Xp = Economy.SumonXp(c.Lvl, c.Rebirth, round), Money = Economy.SumonMoney(c.Lvl), Pts = Economy.SumonPts(round) * SmLenhKyMul, LsT = round ? Economy.SUMON_ROUND_LST : 0, Round = round };
         }
         /// <summary>Trả việc sư môn đã đủ số ở sứ giả môn phái của bất kỳ thành nào</summary>
         public bool TurnInSectTask()

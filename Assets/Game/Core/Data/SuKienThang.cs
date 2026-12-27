@@ -30,6 +30,8 @@ namespace LacKiem.Data
     public sealed class SktAward
     {
         public double W, N = 1, Xp, Fame, Sumon, Ph, Merit; public string Id, Pot, Jx2; public bool News;
+        /// <summary>Chân khí (nChanKhi, Game.KmGainQi), lịch luyện Chân Võ (nPopur2), một cuốn mật tịch siêu cấp của lưu phái (KsgAward:SuperFactionBook)</summary>
+        public double Qi, Ll; public bool Book;
     }
 
     public static partial class SuKienThang
@@ -92,12 +94,15 @@ namespace LacKiem.Data
             new SktAward { W = 1, Id = SatKhi.DAU_HON, Jx2 = "2/1/1157" },
             // Quân Công Chương, Đại, Huy Hoàng (Data/LatVat.cs), hạn 7 ngày của server bỏ
             new SktAward { W = 3, Id = LatVat.QC_CHUONG, Jx2 = "2/1/9999" }, new SktAward { W = 2, Id = LatVat.QC_DAI, Jx2 = "2/1/9998" }, new SktAward { W = 1, Id = LatVat.QC_HH, Jx2 = "2/1/9977" },
+            // Mở lại ngày 27/12/2026 (docs/thiet-ke/mon-chua-co.md mục 3): mật tịch siêu cấp lưu phái (monthly_head.lua:251), 100 chân khí (:260), 50
+            // lịch luyện (:277), Tàng Rương (:281, Data/HoangKim.cs)
+            new SktAward { W = 0.1, Book = true }, new SktAward { W = 1, Qi = 100 }, new SktAward { W = 2, Ll = 50 },
+            new SktAward { W = 0.8, Id = HoangKim.TANG, Jx2 = "2/1/30341" },
         };
         /// <summary>Dòng của bảng 1 game chưa có, bị bỏ (tên, trọng số server); cộng AWARD1 ra 100</summary>
         public static readonly (string Name, double W)[] DROP1 =
         {
-            ("Mật tịch siêu cấp lưu phái", 0.1), ("100 chân khí", 1), ("Mảnh Thái Dịch", 2), ("Tam Thanh Hoàn", 4), ("Lục Thần Hoàn", 4), ("Thần Nông Đơn", 3),
-            ("50 điểm lịch luyện", 2), ("Tàng Rương", 0.8),
+            ("Mảnh Thái Dịch", 2), ("Tam Thanh Hoàn", 4), ("Lục Thần Hoàn", 4), ("Thần Nông Đơn", 3),
             ("Tinh Hồn", 0.7), ("Nguyệt Phách", 0.3), ("Túi Sách Kỹ Năng Thú Nuôi Cấp 6", 0.1),
         };
         /// <summary>
@@ -125,25 +130,28 @@ namespace LacKiem.Data
             new SktAward { W = 1, Id = LatVat.TNT[12], Jx2 = "1/0/273" }, new SktAward { W = 1, Id = LatVat.TNT[14], Jx2 = "1/0/275" },
             new SktAward { W = 4, Id = LatVat.QC_DAI, Jx2 = "2/1/9998" }, new SktAward { W = 2, Id = LatVat.QC_HH, Jx2 = "2/1/9977" },
             new SktAward { W = 4, Id = LatVat.BANH_NGAI, Jx2 = "2/1/1123" }, new SktAward { W = 4, Id = LatVat.BANH_GA, Jx2 = "2/1/1124" },
+            // Mở lại ngày 27/12/2026 (docs/thiet-ke/mon-chua-co.md mục 3): Tàng Rương (monthly_head.lua:314), Thần Tài Bảo Rương (:321, báo toàn server)
+            new SktAward { W = 1, Id = HoangKim.TANG, Jx2 = "2/1/30341" }, new SktAward { W = 0.1, Id = HoangKim.THAN_TAI, News = true, Jx2 = "2/1/30344" },
         };
         /// <summary>Dòng của bảng 2 game chưa có, bị bỏ (tên, trọng số server); cộng AWARD2 ra 101</summary>
         public static readonly (string Name, double W)[] DROP2 =
         {
             ("Linh Chi Tục Mệnh Hoàn", 3), ("Dao Trì Đại Hoàn Đơn", 3), ("Tuyết Sâm Phản Khí Hoàn", 3), ("Vé Đổi Trang Sức Ngoại Trang", 2),
-            ("Tam Thanh Tiên Đơn", 3), ("Lục Thần Tiên Đơn", 2), ("Tàng Rương", 1), ("Mảnh Thái Dịch", 3),
-            ("Trứng Linh Thú-Cao", 0.3), ("Thần Tài Bảo Rương", 0.1),
+            ("Tam Thanh Tiên Đơn", 3), ("Lục Thần Tiên Đơn", 2), ("Mảnh Thái Dịch", 3),
+            ("Trứng Linh Thú-Cao", 0.3),
             ("5 Bánh Bột Vàng", 5), ("5 Minh Nguyệt Dạ", 5), ("5 Tây Bắc Vọng", 4.4), ("Túi Sách Kỹ Năng Thú Nuôi Cấp 6", 0.05), ("Thẻ Tọa Kỵ Truyền Thuyết", 0.05),
         };
         /// <summary>
         /// Mốc dùng bánh C (_g_monthlyEvent_AwardAccumulate): trao khi số đã dùng bằng đúng mốc. Giữ mốc có món game đã có; mốc 100 (Kinh Nghiệm
-        /// Đơn-Cao), 1.200 (Cổ Phổ), 1.600 (Thần Tài Bảo Rương), 2.500 (Thẻ Ngoại Trang Chí Tôn), 3.000 (Khôi Lỗi Cơ Quan Nhân), 5.000 (Nguyệt Phách)
-        /// bỏ. Mốc 10, 50, 300, 600 mỗi mốc 2 Quân Công Chương, Đại, Huy Hoàng, Vinh Dự (Data/LatVat.cs), hạn 7 ngày bỏ
+        /// Đơn-Cao), 1.200 (Cổ Phổ), 2.500 (Thẻ Ngoại Trang Chí Tôn), 3.000 (Khôi Lỗi Cơ Quan Nhân), 5.000 (Nguyệt Phách) bỏ; mốc 1.600 (3 Thần Tài
+        /// Bảo Rương) mở lại ngày 27/12/2026. Mốc 10, 50, 300, 600 mỗi mốc 2 Quân Công Chương, Đại, Huy Hoàng, Vinh Dự (Data/LatVat.cs), hạn 7 ngày bỏ
         /// </summary>
         public static readonly (double At, SktAward A)[] MILESTONES =
         {
             (10, new SktAward { Id = LatVat.QC_CHUONG, N = 2 }), (50, new SktAward { Id = LatVat.QC_DAI, N = 2 }),
             (200, new SktAward { Ph = 2000 }), (300, new SktAward { Id = LatVat.QC_HH, N = 2 }), (400, new SktAward { Id = "manh_mat_tich", N = 300 }), (500, new SktAward { Id = TrangBiBoCt.TTTT, N = 2 }),
-            (600, new SktAward { Id = LatVat.QC_VD, N = 2 }), (800, new SktAward { Id = MonPhoBan.DAI_DINH_HON }), (1800, new SktAward { Id = TrangBiBo.HPL, N = 2 }),
+            (600, new SktAward { Id = LatVat.QC_VD, N = 2 }), (800, new SktAward { Id = MonPhoBan.DAI_DINH_HON }), (1600, new SktAward { Id = HoangKim.THAN_TAI, N = 3 }),
+            (1800, new SktAward { Id = TrangBiBo.HPL, N = 2 }),
             (2000, new SktAward { Id = TrangBiBo.KIM, N = 2, News = true }), (2200, new SktAward { Id = TrangBiBo.CANG, N = 2, News = true }),
             (4000, new SktAward { Id = TrangBiBo.HPL, N = 3, News = true }),
         };

@@ -110,7 +110,7 @@ Nhận và trả ở Vân Hi Hòa, mỗi việc mỗi ngày một lần (`DX/dai
 | Đại phá | hạ đủ bốn Mộ Hậu Chủ Sứ | 4.000.000 |
 | Truy hung | hạ kẻ địch chỉ định: Thầy Mo 15, Ngục Tốt 15, Cung Chủ 20, năm Kỳ Tinh 10 mỗi con | 6.000.000 |
 
-Mỗi việc thêm 1 Huân chương anh hùng và một món rút ở bảng tự do `DHC_daily1` tới `3`. Chân khí của server game chưa có. Trạng thái lưu ở `c.Mats["dhc_nv<i>_…"]`, không đổi `SAVE_V`.
+Mỗi việc thêm 1 Huân chương anh hùng và một món rút ở bảng tự do `DHC_daily1` tới `3`. Chân khí 100, 200, 300 theo mức việc vào Khí Hải (`KinhMach.QI_DAILY`, cần có cảnh giới Kinh mạch). Trạng thái lưu ở `c.Mats["dhc_nv<i>_…"]`, không đổi `SAVE_V`.
 
 ## 6. Chưa làm
 

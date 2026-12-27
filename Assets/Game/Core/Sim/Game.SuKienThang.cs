@@ -152,7 +152,7 @@ namespace LacKiem.Sim
         /// <summary>Kết quả các lần dùng bánh, cộng dồn để ghi một dòng nhật ký</summary>
         sealed class SktSum
         {
-            public double N, Xp, Fame, Sumon, Ph, Merit;
+            public double N, Xp, Fame, Sumon, Ph, Merit, Qi, Ll;
             public readonly List<string> Order = new List<string>(); public readonly Dictionary<string, double> Goods = new Dictionary<string, double>();
             public void Add(string name, double n) { if (!Goods.ContainsKey(name)) { Goods[name] = 0; Order.Add(name); } Goods[name] += n; }
             public string Text()
@@ -162,6 +162,7 @@ namespace LacKiem.Sim
                 foreach (var name in Order) p.Add(Js.Num(Goods[name]) + " " + name);
                 if (Fame > 0) p.Add(Js.Grp(Fame) + " danh vọng"); if (Sumon > 0) p.Add(Js.Grp(Sumon) + " điểm sư môn");
                 if (Ph > 0) p.Add(Js.Grp(Ph) + " điểm Phong Hoa"); if (Merit > 0) p.Add(Js.Grp(Merit) + " công trạng");
+                if (Qi > 0) p.Add(Js.Grp(Qi) + " chân khí"); if (Ll > 0) p.Add(Js.Grp(Ll) + " lịch luyện");
                 return p.Count == 0 ? "không có gì" : string.Join(", ", p);
             }
         }
@@ -174,6 +175,11 @@ namespace LacKiem.Sim
             if (a.Merit > 0) { GainMerit(a.Merit); s.Merit += a.Merit; }
             if (a.Ph > 0) { C.Mats[TrangSuc.K_PTS] = Math.Max(0, C.Mats[TrangSuc.K_PTS]) + a.Ph; s.Ph += a.Ph; }
             if (a.Pot != null) GivePots(a.Pot, a.N, from);
+            // Chân khí vào Khí Hải (chưa có cảnh giới hay đã đầy thì mất như server), lịch luyện Chân Võ kẹp ở trần LL_MAX [Đ], mật tịch siêu cấp của
+            // lưu phái đang theo (Tân Thủ không có lưu phái thì không nhận, như SuperFactionBook trả về khi không có sách)
+            if (a.Qi > 0) s.Qi += KmGainQi(a.Qi, null);
+            if (a.Ll > 0) { double ll = Math.Min(a.Ll, CvSpace); if (ll > 0) { C.LichLuyen += ll; s.Ll += ll; } }
+            if (a.Book && Jx2Books.Loaded) { var d = MatTichNguon.Of("sieu", C.Branch); if (d != null) MtGain(d.Id, from); }
             if (a.Id != null)
             {
                 var k = Shops.MatKey(a.Id, false); C.Mats[k] = Math.Max(0, C.Mats[k]) + a.N;

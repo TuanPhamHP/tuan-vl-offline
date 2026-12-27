@@ -105,15 +105,15 @@ namespace LacKiem.Data
         /// </summary>
         public static readonly (string Name, string Id, double N, double Pct)[] CARD_FREE_GOODS =
         {
-            ("Tu Chân Yếu Quyết", Jx2Books.K_TU_CHAN, 1, 2), ("Tứ Linh Quy Nguyên Đơn", null, 1, 2), ("Bồi Nguyên Đơn", null, 1, 2),
+            ("Tu Chân Yếu Quyết", Jx2Books.K_TU_CHAN, 1, 2), ("Tứ Linh Quy Nguyên Đơn", KinhMach.TU_LINH, 1, 2), ("Bồi Nguyên Đơn", KinhMach.BOI_NGUYEN, 1, 2),
             ("Thiên Môn Hồng Dược", null, 5, 8), ("Thiên Môn Lam Dược", null, 5, 8), ("Bạch Câu Hoàn", Economy.PILL, 1, 3),
-            ("Tẩy Tâm Thạch Khoáng", MonPhoBan.KHOANG_TTT, 1, 4), ("Luyện Lô Thiết Khoáng", MonPhoBan.KHOANG_LLT, 1, 4), ("Thiết Tinh Cấp 1", null, 1, 4), ("Thiết Tinh Cấp 2", VanSuc.THIET_TINH_2, 1, 2),
-            ("Thiết Tinh Cấp 3", null, 1, 6), ("Huy chương anh hùng", VanSuc.HUAN_CHUONG, 1, 12), ("Huy chương anh hùng", VanSuc.HUAN_CHUONG, 2, 6), ("Thái Nhất Đồng Quyển", "thai_nhat_dong_quyen", 1, 11),
+            ("Tẩy Tâm Thạch Khoáng", MonPhoBan.KHOANG_TTT, 1, 4), ("Luyện Lô Thiết Khoáng", MonPhoBan.KHOANG_LLT, 1, 4), ("Thiết Tinh Cấp 1", VanKiemTrungCards.TT1, 1, 4), ("Thiết Tinh Cấp 2", VanSuc.THIET_TINH_2, 1, 2),
+            ("Thiết Tinh Cấp 3", VanKiemTrungCards.TT3, 1, 6), ("Huy chương anh hùng", VanSuc.HUAN_CHUONG, 1, 12), ("Huy chương anh hùng", VanSuc.HUAN_CHUONG, 2, 6), ("Thái Nhất Đồng Quyển", "thai_nhat_dong_quyen", 1, 11),
             ("Đồng Tế Chi Nguyện", "dong_te_chi_nguyen", 1, 4),
         };
         public static readonly (string Name, string Id, double N, double Pct)[] CARD_PAID_GOODS =
         {
-            ("Đại Bạch Câu hoàn", Economy.PILL_DAI, 1, 6), ("Bạch Câu Tiên đơn", null, 1, 2), ("Đại Nhân sâm", "dai_nhan_sam", 1, 3),
+            ("Đại Bạch Câu hoàn", Economy.PILL_DAI, 1, 6), ("Bạch Câu Tiên đơn", MonPhoBan.BACH_CAU_TIEN, 1, 2), ("Đại Nhân sâm", "dai_nhan_sam", 1, 3),
             ("Huy chương anh hùng", VanSuc.HUAN_CHUONG, 1, 5), ("Huy chương anh hùng", VanSuc.HUAN_CHUONG, 2, 2), ("Thái Nhất Thiết Quyển", "thai_nhat_thiet_quyen", 1, 2), ("Túi Đá Quý Cấp 3", "tui_da_quy_3", 1, 2),
             ("Lưu Kim", VanSuc.LUU_KIM, 1, 5), ("Thiên Văn Thạch", VanSuc.THIEN_VAN, 1, 4), ("Cổ Kim Thạch", "co_kim_thach", 1, 0.03), ("Điểm Tinh Ngọc-Nhỏ", null, 1, 0.001),
         };

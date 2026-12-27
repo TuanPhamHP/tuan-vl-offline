@@ -69,8 +69,8 @@ namespace LacKiem.Data
             C("Tu Chân Yếu Quyết", 2, 0, 554, 1, 600, true, 7, false, Jx2Books.K_TU_CHAN, null),
             C("Thiên Lý Truyền Âm Phù Chỉ", 2, 1, 3508, 1, 300, true, 0, false, LatVat.PHU, null),
 
-            C("Tứ Linh Quy Nguyên Đơn", 2, 1, 30352, 1, 500, true, 7, false, null, null),
-            C("Bồi Nguyên Đơn", 2, 1, 30351, 1, 600, true, 7, false, null, null),
+            C("Tứ Linh Quy Nguyên Đơn", 2, 1, 30352, 1, 500, true, 7, false, KinhMach.TU_LINH, null),
+            C("Bồi Nguyên Đơn", 2, 1, 30351, 1, 600, true, 7, false, KinhMach.BOI_NGUYEN, null),
             C("Băng Tinh Thạch", 2, 1, 30554, 1, 500, true, 0, false, MonPhoBan.BANG_TINH, null),
             C("Bạch Câu Hoàn", 2, 1, 270, 1, 500, true, 7, false, Economy.PILL, null),
             C("Tẩy Tâm Thạch Khoáng", 2, 1, 30536, 1, 300, false, 0, false, MonPhoBan.KHOANG_TTT, null),
@@ -180,8 +180,8 @@ namespace LacKiem.Data
             },
             new[]
             {
-                C("Tứ Linh Quy Nguyên Đơn", 2, 1, 30352, 1, 5, true, 0, false, null, null),
-                C("Bồi Nguyên Đơn", 2, 1, 30351, 1, 10, true, 0, false, null, null),
+                C("Tứ Linh Quy Nguyên Đơn", 2, 1, 30352, 1, 5, true, 0, false, KinhMach.TU_LINH, null),
+                C("Bồi Nguyên Đơn", 2, 1, 30351, 1, 10, true, 0, false, KinhMach.BOI_NGUYEN, null),
                 C("Mảnh Tu Chân Yếu Quyết", 2, 1, 30315, 1, 5, true, 0, false, MonPhoBan.MANH_TU_CHAN, null),
                 C("Thiết Tinh cấp 1", 2, 1, 30533, 1, 20, true, 0, false, TT1, null),
                 C("Thiết Tinh cấp 2", 2, 1, 30534, 1, 20, true, 0, false, VanSuc.THIET_TINH_2, null),
@@ -191,8 +191,8 @@ namespace LacKiem.Data
             },
             new[]
             {
-                C("Tứ Linh Quy Nguyên Đơn", 2, 1, 30352, 1, 5, true, 0, false, null, null),
-                C("Bồi Nguyên Đơn", 2, 1, 30351, 1, 5, true, 0, false, null, null),
+                C("Tứ Linh Quy Nguyên Đơn", 2, 1, 30352, 1, 5, true, 0, false, KinhMach.TU_LINH, null),
+                C("Bồi Nguyên Đơn", 2, 1, 30351, 1, 5, true, 0, false, KinhMach.BOI_NGUYEN, null),
                 C("Mảnh Tu Chân Yếu Quyết", 2, 1, 30315, 1, 5, true, 0, false, MonPhoBan.MANH_TU_CHAN, null),
                 C("Thiết Tinh cấp 1", 2, 1, 30533, 1, 15, true, 0, false, TT1, null),
                 C("Thiết Tinh cấp 2", 2, 1, 30534, 1, 15, true, 0, false, VanSuc.THIET_TINH_2, null),

@@ -333,6 +333,9 @@ namespace LacKiem.Runtime
             if (a.Fame > 0) return $"{Fmt.Num(a.Fame)} danh vọng";
             if (a.Sumon > 0) return $"{Fmt.Num(a.Sumon)} điểm sư môn";
             if (a.Merit > 0) return $"{Fmt.Num(a.Merit)} công trạng";
+            if (a.Qi > 0) return $"{Fmt.Num(a.Qi)} chân khí";
+            if (a.Ll > 0) return $"{Fmt.Num(a.Ll)} lịch luyện";
+            if (a.Book) return "1 mật tịch siêu cấp lưu phái";
             return "";
         }
     }

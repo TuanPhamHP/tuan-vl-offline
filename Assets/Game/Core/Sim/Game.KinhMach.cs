@@ -43,7 +43,7 @@ namespace LacKiem.Sim
         {
             var nm = ItemLooks.Goods(id)?.Name;
             if (id == KinhMach.DICH_CAN) return "Dùng ở bảng Kinh mạch: bấm Tẩy mạch ở mạch muốn tẩy.";
-            if (id == KinhMach.TU_LINH_HOAN) return GoodsAll(id) < 1 ? $"Không có {nm} trong hành trang." : null;
+            if (KinhMach.TuLinhKey(id) != null) return GoodsAll(id) < 1 ? $"Không có {nm} trong hành trang." : null;
             if (KinhMach.QiOf(id) <= 0) return "Mang tới Nhạc Bất Quần ở Hoa Sơn để đột phá cảnh giới, đả thông huyệt.";
             if (GoodsAll(id) < 1) return $"Không có {nm} trong hành trang.";
             if (KmRealm < 1) return "Chưa có cảnh giới Kinh mạch, gặp Nhạc Bất Quần ở Hoa Sơn để đột phá.";
@@ -56,10 +56,12 @@ namespace LacKiem.Sim
         {
             if (KmUseGoodsWhy(id) != null) return false;
             TakeGoods(id, 1);
-            if (id == KinhMach.TU_LINH_HOAN)
+            // Tụ Linh Hoàn, Đại Tụ Linh Hoàn, Tụ Linh Tiên Đơn: mỗi loại một quỹ phút (AddJuLingWanTime của item_julingwan.lua)
+            var tk = KinhMach.TuLinhKey(id);
+            if (tk != null)
             {
-                C.Mats[KinhMach.K_TU_LINH_S] = Math.Max(0, C.Mats[KinhMach.K_TU_LINH_S]) + KinhMach.TU_LINH_MIN * 60;
-                Log($"Dùng {ItemLooks.Goods(id)?.Name}: còn {Js.Grp(Math.Floor(KmTuLinhMin))} phút Tụ Linh, ủy thác rời mạng mỗi phút được {Js.Grp(KinhMach.TU_LINH_QI_MIN)} chân khí.", "good");
+                C.Mats[tk] = Math.Max(0, C.Mats[tk]) + KinhMach.TU_LINH_MIN * 60;
+                Log($"Dùng {ItemLooks.Goods(id)?.Name}: còn {Js.Grp(Math.Floor(Math.Max(0, C.Mats[tk]) / 60))} phút {ItemLooks.Goods(id)?.Name}, ủy thác rời mạng mỗi phút được {Js.Grp(KinhMach.TU_LINH_QI_MIN * KinhMach.TuLinhK(id))} chân khí.", "good");
                 Rev++; return true;
             }
             KmGainQi(KinhMach.QiOf(id), "Dùng " + ItemLooks.Goods(id)?.Name); return true;
@@ -74,17 +76,27 @@ namespace LacKiem.Sim
             var k = Shops.MatKey(KinhMach.TAY_TRAN, true); C.Mats[k] = Math.Max(0, C.Mats[k]) + 1;
             Log($"Rương Lương Sơn: nhận 1 {ItemLooks.Goods(KinhMach.TAY_TRAN)?.Name}.", "good"); Rev++;
         }
-        /// <summary>Phút Tụ Linh còn lại</summary>
-        public double KmTuLinhMin => C.Mats == null ? 0 : Math.Max(0, C.Mats[KinhMach.K_TU_LINH_S]) / 60;
+        /// <summary>Phút Tụ Linh còn lại, cộng cả ba quỹ Tụ Linh Hoàn, Đại Tụ Linh Hoàn, Tụ Linh Tiên Đơn</summary>
+        public double KmTuLinhMin
+        {
+            get { if (C.Mats == null) return 0; double s = 0; foreach (var p in KinhMach.TU_LINH_POOLS) s += Math.Max(0, C.Mats[p.Key]); return s / 60; }
+        }
         /// <summary>
         /// SpendOffline gọi mỗi nhịp ủy thác rời mạng có thật: trừ dt giây Tụ Linh, cộng 1 chân khí mỗi phút (gom phần lẻ, chỉ cộng số tròn).
         /// Không cấp phát
         /// </summary>
         void KmOfflineTick(double dt)
         {
-            var m = C.Mats; double pool = m[KinhMach.K_TU_LINH_S]; if (!(pool > 0)) return;
-            double t = Math.Min(dt, pool); m[KinhMach.K_TU_LINH_S] = pool - t > 1e-6 ? pool - t : 0;
-            double du = Math.Max(0, m[KinhMach.K_TU_LINH_DU]) + t / 60 * KinhMach.TU_LINH_QI_MIN, whole = Math.Floor(du);
+            // Tiêu quỹ Tiên Đơn trước, rồi Đại, rồi Tụ Linh Hoàn; nhịp nào một quỹ hết giữa chừng thì phần còn lại lấy ở quỹ sau [Đ]
+            var m = C.Mats; double left = dt, qi = 0;
+            foreach (var p in KinhMach.TU_LINH_POOLS)
+            {
+                if (!(left > 0)) break;
+                double pool = m[p.Key]; if (!(pool > 0)) continue;
+                double t = Math.Min(left, pool); m[p.Key] = pool - t > 1e-6 ? pool - t : 0; left -= t; qi += t / 60 * KinhMach.TU_LINH_QI_MIN * p.K;
+            }
+            if (!(qi > 0)) return;
+            double du = Math.Max(0, m[KinhMach.K_TU_LINH_DU]) + qi, whole = Math.Floor(du);
             m[KinhMach.K_TU_LINH_DU] = du - whole;
             if (whole > 0) KmGainQi(whole, null);
         }

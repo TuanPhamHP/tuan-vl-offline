@@ -166,6 +166,8 @@ namespace LacKiem.Sim
             // Bát Quái (Game.BatQuai.cs): Linh Thạch bao cộng lượt; Tụ Linh Đỉnh, Vòng Thái Hư dùng ở thẻ món, Thần Du Chân Nhân
             if (BatQuai.IsGoods(id)) return BqUseGoodsWhy(id);
             if (KinhMach.IsGoods(id)) return KmUseGoodsWhy(id);
+            // Món lẻ của bảng thưởng: Tiểu Bạch Câu, Truyền Công Đơn, Võ Lâm Báo Mới, Sư Môn Lệnh Kỳ, Quân Công Bài, Bao Tinh Thạch Thiên Thạch, Mảnh Bạch Kim (Game.MonThuong.cs)
+            if (MonThuong.IsGoods(id)) return MtgWhy(id);
             // Mật tịch vòng M3: Túi mật tịch sư môn cao cấp mở ra cuốn trung cấp; phiếu, mảnh dùng ở NPC (Game.MatTichNguon.cs)
             if (MatTichNguon.IsGoods(id)) return MtUseGoodsWhy(id);
             // Chân Võ Mật Tịch: Quán Thông Quyển thăng hoa cuốn đang mang, Chân Võ Hồn Thạch cộng lịch luyện (Game.ChanVo.cs)
@@ -228,6 +230,7 @@ namespace LacKiem.Sim
             if (Gem.IsGoods(id)) return GemUseGoods(id);
             if (BatQuai.IsGoods(id)) return BqUseSource(id);
             if (KinhMach.IsGoods(id)) return KmUseGoods(id);
+            if (MonThuong.IsGoods(id)) return MtgUse(id);
             if (MatTichNguon.IsGoods(id)) return MtUseGoods(id);
             if (ChanVoData.IsGoods(id)) return CvUseGoods(id);
             if (LanHoa.IsXcl(id)) return XclUse(id);

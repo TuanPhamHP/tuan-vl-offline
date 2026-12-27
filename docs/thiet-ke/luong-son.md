@@ -87,7 +87,7 @@ Món ra theo `DunCard`:
 - Huy chương Đồng Chế là mẫu Kim Xà 153_1.
 - Tiền theo đồng JX2.
 
-Món chưa có thì nhật ký ghi tên: Nhân Sâm Vạn Năm, Túi Đá Quý, Kinh Mạch Đồng Nhân, Ngân Nhân, Mảnh Thú Cưỡi, Mảnh Huy Chương Kim Xà, Quân Công Chương, Mảnh Thiên Cang, Hòa Thị Bích, Tẩy Tủy Linh Đơn, hạt giống, huy chương ngũ hành… Chủ dự án chốt làm các món này ở một vòng riêng sau chuỗi Hỏa Phụng.
+Mọi món của các bảng thưởng Lương Sơn nay đều có trong game (vòng món phó bản 25 tới 27/12/2026, `docs/thiet-ke/mon-pho-ban.md`; rà lại ngày 27/12/2026 ở `docs/thiet-ke/mon-chua-co.md`), nên không còn lá nào chỉ ghi tên.
 
 Lệch ở rương như Vạn Kiếm Trũng [Đ]: Rương Đồng không gieo xúc xắc, Rương Bạc, Hảo Hán không chia cho đồng đội, chỉ người chơi lật bài.
 
@@ -101,7 +101,7 @@ Nhận và trả ở Đới Tông, mỗi việc mỗi ngày một lần (`daily_
 | Khiêu chiến trung dũng | hạ boss 4 Tụ Nghĩa Đường | 4.000.000 |
 | Khiêu chiến đoạt quân | hạ boss chỉ định, bốc đều trong 12 boss nhóm 4, 5 lúc nhận | 6.000.000 |
 
-Mỗi việc thêm 1 Huân chương anh hùng và một món rút ở bảng tự do `LS_daily1` tới `3`. Chân khí của server game chưa có. Trạng thái lưu ở `c.Mats["ls_nv<i>_…"]`, không đổi `SAVE_V`.
+Mỗi việc thêm 1 Huân chương anh hùng và một món rút ở bảng tự do `LS_daily1` tới `3`. Chân khí 100, 200, 300 theo mức việc vào Khí Hải (`KinhMach.QI_DAILY`, cần có cảnh giới Kinh mạch). Trạng thái lưu ở `c.Mats["ls_nv<i>_…"]`, không đổi `SAVE_V`.
 
 ## 6. Chưa làm
 

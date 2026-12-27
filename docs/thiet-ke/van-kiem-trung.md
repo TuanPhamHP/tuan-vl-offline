@@ -87,7 +87,7 @@ Server để đồng hồ 8 phút chạy tiếp trong 25 giây thoại kết, n�
 
 **Cổ Linh Thạch** ra ở lá miễn phí theo nhóm "đại tệ" của bảng gốc (`mission_award.lua` dòng 46 tới 70, server đã chú thích). Chủ dự án chốt ngày 25/12/2026 chuyển nguồn này từ lá miễn phí Kiếm Đãng sang đây. Lá miễn phí ải 4 có 45% (90% × 50%) ra Cổ Linh Thạch khóa, 1 tới 40 viên theo trọng số gốc (trung bình 6,37), tối đa 30 viên mỗi ngày (`n_max_daibi_perday`); trúng thì lá ra Cổ Linh Thạch thay cho món tạp vật, đã đủ 30 viên trong ngày thì lá ra món tạp vật như thường (`Game.ClCard`).
 
-Món ra mang id hàng của game khi game đã có món đó: Tu Chân Yếu Quyết, Bạch Câu Hoàn, Đại Bạch Câu Hoàn, Đại Nhân Sâm, Huân chương anh hùng, ba cấp Thiết Tinh, Lôi Hổ Tinh Phách, Thiên Môn Kim Lệnh, hai Đại Hồng Bao trống, giày Kim Xà 1 sao. Món chưa có thì nhật ký ghi tên và "món này game chưa có", không cho gì; danh sách ở mục 5.
+Món ra mang id hàng của game khi game đã có món đó: Tu Chân Yếu Quyết, Bạch Câu Hoàn, Đại Bạch Câu Hoàn, Đại Nhân Sâm, Huân chương anh hùng, ba cấp Thiết Tinh, Lôi Hổ Tinh Phách, Thiên Môn Kim Lệnh, hai Đại Hồng Bao trống, giày Kim Xà 1 sao. Ngày 27/12/2026 mọi lá đều đã có món trong game (Tứ Linh Quy Nguyên Đơn, Bồi Nguyên Đơn của Kinh mạch là hai dòng cuối được gắn id, `docs/thiet-ke/mon-chua-co.md`).
 
 **Lôi Hổ Tinh Phách** (2,1,30614, `TrangBiBoCt.LHTP`, ô 104 của atlas món hàng, icon `雷虎精魄a0.spr`) là nguồn duy nhất của cách trả thứ hai cho công thức 35, 36 ở NPC báo danh chiến trường. Thương Ưng +14 lên Lôi Hổ Tướng tốn 200 Lôi Hổ Tinh Phách, 10 Thiên Cang Lệnh, 15 Thiên Môn Kim Lệnh; lên Lôi Hổ Soái tốn 300, 15, 20. Hộp nâng đồ hiện một nút cho mỗi cách trả (`Game.CtPairsOf`).
 
@@ -118,7 +118,7 @@ Lệch có chủ đích [Đ]:
 - Món có hạn dùng (cây 7 ngày, hồng bao 15 ngày) vào kho như món thường, vì món hàng của game chưa có hạn dùng.
 - Map 6020 có 2.873 ô đi được theo lưới server; điểm vào lệch 1 ô so với bản cũ để đứng trên ô đi được.
 
-Chưa có trong game, nên lá bài ra món đó chỉ ghi nhật ký: Cây Bát Nhã nhỏ, Cây Bát Nhã, Cây Tứ Linh, Thiên Lý Truyền Âm Phù Chỉ, Tứ Linh Quy Nguyên Đơn, Bồi Nguyên Đơn, Băng Tinh Thạch, Tẩy Tâm Thạch Khoáng, Luyện Lô Thiết Khoáng, Túi tiền, Bạch Câu Tiên Đơn, Mảnh Thiên Môn, Mảnh Tu Chân Yếu Quyết, giày Kim Xà từ 2 sao (Tinh Trí Bố Hài, Bố Chế Cao Đồng Ngoa, sáu Chiến Hài ngũ hành, ba giày báo toàn server). Các món này cũng đang thiếu ở Thương Hải Di Châu và Kiếm Đãng.
+Trước đây các lá Cây Bát Nhã nhỏ, Cây Bát Nhã, Cây Tứ Linh, Thiên Lý Truyền Âm Phù Chỉ, Tứ Linh Quy Nguyên Đơn, Bồi Nguyên Đơn, Băng Tinh Thạch, Tẩy Tâm Thạch Khoáng, Luyện Lô Thiết Khoáng, Túi tiền, Bạch Câu Tiên Đơn, Mảnh Thiên Môn, Mảnh Tu Chân Yếu Quyết và giày Kim Xà từ 2 sao chỉ ghi nhật ký; tới 27/12/2026 mọi món này đều đã có trong game (`docs/thiet-ke/mon-pho-ban.md`, `docs/thiet-ke/mon-chua-co.md`).
 
 Đã làm sau: rơi Bích Ngọc Linh Lung cho gtask 315 ("rơi đặc biệt" 特殊掉落 của `gtask_tsdl.txt` thuộc chuỗi Thế Lực Ba Phe, không phải "Thiên Sư Đạo Lục"): Nhân Kiếm Diệp Mộng rơi 50% khi đang làm bước, xem `the-luc-ba-phe.md` mục 4 (27/12/2026).
 

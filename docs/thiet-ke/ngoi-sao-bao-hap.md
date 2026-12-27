@@ -61,7 +61,7 @@ Server đổi qua Tiếu Ngạo Giang Hồ Lục (vật phẩm tân thủ). Game
 | Quân Công Đại (2/1/9998) | | 399 hộp, 99 xu |
 | Quân Công Chương (2/1/9999) | | 99 hộp, 24 xu |
 
-Tụ Linh Tiên Đơn (449 hộp, 249 xu) bỏ vì game chưa có món này **[Đ]**; Đại Ngân Phiếu server đã tắt. Vàng quy về Đồng bằng `TrangBiBo.Money`; Vật phẩm Xu là món `TrangBiBoCt.XU`.
+Tụ Linh Tiên Đơn (449 hộp, 249 xu) mở lại ngày 27/12/2026 khi game có món này (`docs/thiet-ke/mon-chua-co.md`); Đại Ngân Phiếu server đã tắt. Vàng quy về Đồng bằng `TrangBiBo.Money`; Vật phẩm Xu là món `TrangBiBoCt.XU`.
 
 ### 4.3 Mở chìa khóa
 

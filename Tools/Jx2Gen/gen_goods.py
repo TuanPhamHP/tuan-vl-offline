@@ -611,6 +611,26 @@ for _i, _g in enumerate([
 ]):
     AT[TTH_FIRST_CELL + _i] = _g
 
+# Món lẻ của bảng thưởng, lô Hoàng Kim A (Data/MonThuong.cs CELL, Data/KinhMach.cs; docs/thiet-ke/mon-chua-co.md), ô cố định 545 tới 554 (AT; dải
+# 545 tới 564 giao cho việc này ngày 27/12/2026): tranh lớn theo cột "Hiện hình lớn trên giao diện" của other.txt server (Tiểu Bạch Câu Hoàn 2/1/30307
+# dòng 1667, Tiểu Truyền Công Đơn, Truyền Công Đơn 30312, 30313 chung tranh holi_007, Võ Lâm Báo Mới 30314, Sư Môn Lệnh Kỳ 1017 dòng 849, Quân Công
+# Bài 9997 dòng 945, Bao Tinh Thạch Thiên Thạch 1051 dòng 881, Đại Tụ Linh Hoàn 30459, Tụ Linh Tiên Đơn 30460 dòng 1819, 1820, Mảnh Bạch Kim 30346
+# dòng 1706). Dán riêng như khối mật thất: GOODS_OUT=<tệp tạm> python3 -I Tools/Jx2Gen/gen_goods.py --chi-o 545-554 rồi chỉ chép các ô này
+MON_FIRST_CELL = 545
+for _i, _g in enumerate([
+    ('tieu_bach_cau_hoan', _O + 'baijua0.spr', 'Tiểu Bạch Câu hoàn'),
+    ('tieu_truyen_cong_don', _O + 'holi_007a0.spr', 'Tiểu truyền công đơn'),
+    ('truyen_cong_don', _O + 'holi_007a0.spr', 'Truyền Công Đơn'),
+    ('vo_lam_bao_moi', _O + 'slife_001a0.spr', 'Võ lâm báo mới'),
+    ('su_mon_lenh_ky', _O + 'quest_010a0.spr', 'Sư môn lệnh kỳ'),
+    ('quan_cong_bai', _O + '军绩牌(d).spr', 'Quân Công bài'),
+    ('bao_tinh_thach_thien_thach', _O + '打包的陨铁精石(d).spr', 'Bao tinh thạch Thiên Thạch'),
+    ('dai_tu_linh_hoan', _O + '大聚灵丸80.spr', 'Đại Tụ Linh Hoàn'),
+    ('tu_linh_tien_don', _O + '聚灵仙丹80.spr', 'Tụ Linh Tiên Đơn'),
+    ('manh_bach_kim', _O + '白金碎片a0.spr', 'Mảnh Bạch Kim'),
+]):
+    AT[MON_FIRST_CELL + _i] = _g
+
 if __name__ == '__main__':
     if '--chi-o' in sys.argv:
         spec = sys.argv[sys.argv.index('--chi-o') + 1]; cells = []

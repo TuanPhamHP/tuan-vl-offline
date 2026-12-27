@@ -133,9 +133,9 @@ namespace LacKiem.Data
         /// </summary>
         public static readonly (string Name, string Id, double N, double Pct)[] CARD_FREE_HERO_GOODS =
         {
-            ("Tu Chân Yếu Quyết", Jx2Books.K_TU_CHAN, 1, 4), ("Tứ Linh Quy Nguyên Đơn", null, 1, 4), ("Bồi Nguyên Đơn", null, 1, 4), ("Lưu Kim", VanSuc.LUU_KIM, 1, 0.1),
-            ("Bạch Câu Hoàn", Economy.PILL, 1, 4), ("Thảo Phạt Lệnh", null, 1, 4), ("Huyền Thạch", null, 1, 4), ("Thiết Tinh Cấp 1", null, 1, 5), ("Thiết Tinh Cấp 2", VanSuc.THIET_TINH_2, 1, 2),
-            ("Thiết Tinh Cấp 3", null, 1, 5.4), ("Huy chương anh hùng", VanSuc.HUAN_CHUONG, 1, 11), ("Huy chương anh hùng", VanSuc.HUAN_CHUONG, 2, 5), ("Thái Nhất Đồng Quyển", "thai_nhat_dong_quyen", 1, 8),
+            ("Tu Chân Yếu Quyết", Jx2Books.K_TU_CHAN, 1, 4), ("Tứ Linh Quy Nguyên Đơn", KinhMach.TU_LINH, 1, 4), ("Bồi Nguyên Đơn", KinhMach.BOI_NGUYEN, 1, 4), ("Lưu Kim", VanSuc.LUU_KIM, 1, 0.1),
+            ("Bạch Câu Hoàn", Economy.PILL, 1, 4), ("Thảo Phạt Lệnh", null, 1, 4), ("Huyền Thạch", null, 1, 4), ("Thiết Tinh Cấp 1", VanKiemTrungCards.TT1, 1, 5), ("Thiết Tinh Cấp 2", VanSuc.THIET_TINH_2, 1, 2),
+            ("Thiết Tinh Cấp 3", VanKiemTrungCards.TT3, 1, 5.4), ("Huy chương anh hùng", VanSuc.HUAN_CHUONG, 1, 11), ("Huy chương anh hùng", VanSuc.HUAN_CHUONG, 2, 5), ("Thái Nhất Đồng Quyển", "thai_nhat_dong_quyen", 1, 8),
             ("Đồng Tế Chi Nguyện", "dong_te_chi_nguyen", 2, 2),
         };
         /// <summary>Lá trả phí Anh Hùng YXJD_IB1 giống JD_IB1 (ThuongHai.CARD_PAID_GOODS) trừ Túi Đá Quý cấp 3 thay bằng Đá quý cấp 4 (2,1,31001)</summary>

@@ -27,7 +27,7 @@ Tài liệu này liệt kê các món mà bảng thưởng trong game nhắc t�
 
 ## 3. Bảng còn trỏ trống dù game đã có món hay hệ
 
-Các dòng này chỉ cần sửa dữ liệu, không cần luật mới.
+Các dòng này chỉ cần sửa dữ liệu, không cần luật mới. **Đã làm ngày 27/12/2026** cho mười dòng đầu (mục 13); riêng Thần Nông Đơn giữ nguyên vì món vẫn chưa có công dụng.
 
 | Món | Bảng | Đã có ở | Việc cần làm |
 |---|---|---|---|
@@ -47,18 +47,18 @@ Tài liệu cũ còn ghi "chưa có" cho các món đã làm: `luong-son.md` dò
 
 | Món (mã) | Bảng trong game | Công dụng theo server | Nối vào | Độ khó | Đề xuất |
 |---|---|---|---|---|---|
-| Tiểu Bạch Câu Hoàn 2/1/30307 | Hoàng Kim A 5% | 20 phút ủy thác Bạch Câu (`settings/item/item_use_add.ini` tItemInfo4, `s/item/item_use_head.lua`) | quỹ `Economy.OFFLINE_S` | dễ | làm như Bạch Câu Hoàn, cộng 1.200 giây |
-| Tiểu Truyền Công Đơn 2/1/30312, Truyền Công Đơn 2/1/30313 | Hoàng Kim A 5%, 6% | 100.000 và 300.000 kinh nghiệm JX2 (`item_use_add.ini` tItemInfo9, 7). Tên dễ nhầm: đây chỉ là đan kinh nghiệm, không phải hệ Truyền Công | kinh nghiệm JX2 quy đổi bằng `WorldBoss.Xp` | dễ | món dùng một lần |
+| Tiểu Bạch Câu Hoàn 2/1/30307 | Hoàng Kim A 5% | 20 phút ủy thác Bạch Câu (`settings/item/item_use_add.ini` tItemInfo4, `s/item/item_use_head.lua`) | quỹ `Economy.OFFLINE_S` | dễ | **Đã làm 27/12/2026** (mục 13) |
+| Tiểu Truyền Công Đơn 2/1/30312, Truyền Công Đơn 2/1/30313 | Hoàng Kim A 5%, 6% | 100.000 và 300.000 kinh nghiệm JX2 (`item_use_add.ini` tItemInfo9, 7). Tên dễ nhầm: đây chỉ là đan kinh nghiệm, không phải hệ Truyền Công | kinh nghiệm JX2 quy đổi bằng `WorldBoss.Xp` | dễ | **Đã làm 27/12/2026** (mục 13) |
 | Kinh Nghiệm Đơn-Cao 2/1/50252, Kinh Nghiệm Đơn-Siêu 2/1/50253 | mốc 100 bánh C (1 Cao); quà đủ 2.000 bánh A (10 Siêu), bánh B (5 Siêu) | 1 tỷ và 2 tỷ kinh nghiệm JX2 (`other.txt`, không có script; `s/ksgvn/event/monthly/monthly_head.lua` dòng 339, 358, 365) | `WorldBoss.Xp` | dễ | cần chủ dự án chốt có giữ lượng này không, vì quy đổi thẳng có thể phá nhịp lên cấp |
-| Võ Lâm Báo Mới 2/1/30314 | Hoàng Kim A 5% | 1 danh vọng (`item_use_add.ini` tItemInfo1) | `C.Fame` | dễ | món dùng một lần |
+| Võ Lâm Báo Mới 2/1/30314 | Hoàng Kim A 5% | 1 danh vọng (`item_use_add.ini` tItemInfo1) | `C.Fame` | dễ | **Đã làm 27/12/2026** (mục 13) |
 | Tam Thanh Hoàn 2/1/1097, Cường Tam Thanh Hoàn 1098, Tam Thanh Tiên Đơn 1099, Tiểu Tam Thanh Hoàn 30308 | Hoàng Kim B 5% (Tam Thanh), rương Kim 9% (Cường), 7% (Tiên Đơn), Hoàng Kim A 5% (Tiểu); Sự kiện tháng bảng 1 (4), bảng 2 (3 Tiên Đơn); Ngôi Sao lần 16 (60 phút) | mỗi viên 480 phút ủy thác rời mạng (Tiểu 20 phút); đổi ra điểm cống hiến sư môn, 1 điểm mỗi 20 phút, Cường gấp 2, Tiên Đơn gấp 3, không vượt trần điểm của cấp (`s/item/item_billing/sanqingwan.lua`, `s/global/get_offline_point.lua`) | điểm sư môn `Sumon`; cần quỹ ủy thác mới như ba quỹ Bạch Câu | vừa | thêm ba quỹ phút Tam Thanh, tiêu khi chạy bù thời gian vắng mặt cùng lúc với Bạch Câu, kẹp theo trần điểm sư môn của cấp |
 | Lục Thần Hoàn 2/1/1064, Cường Lục Thần Hoàn 1065, Lục Thần Tiên Đơn 1066, Tiểu Lục Thần Hoàn 30309 | Hoàng Kim B 5%, rương Kim 9%, 7%, Hoàng Kim A 5%; Sự kiện tháng bảng 1 (4), bảng 2 (2 Tiên Đơn); Ngôi Sao lần 16 | 480 phút ủy thác (Tiểu 20 phút), đổi ra danh vọng, 1 điểm mỗi 6 phút, Cường mỗi 3 phút, Tiên Đơn mỗi 2 phút; cần đủ 3.000 danh vọng, không vượt trần danh vọng của cấp (`shengwangwan.lua`, `get_offline_point.lua` dòng 191 tới 315) | `C.Fame`; quỹ ủy thác mới | vừa | làm cùng vòng với Tam Thanh |
-| Đại Tụ Linh Hoàn 2/1/30459, Tụ Linh Tiên Đơn 2/1/30460 | rương Kim 4%, 3%; Ngôi Sao đổi hộp (Tụ Linh Tiên Đơn 449 hộp, 249 Vật phẩm Xu, đang bỏ) | 8 giờ ủy thác chân khí, gấp 2 và gấp 3 Tụ Linh Hoàn (`s/meridian/meridian_item_julingwan.lua`) | `KinhMach.TU_LINH_HOAN`, quỹ `K_TU_LINH_S` | dễ | thêm hệ số cho quỹ Tụ Linh hoặc hai quỹ riêng như Bạch Câu Tiên Đơn, rồi mở lại dòng đổi ở Ngôi Sao |
+| Đại Tụ Linh Hoàn 2/1/30459, Tụ Linh Tiên Đơn 2/1/30460 | rương Kim 4%, 3%; Ngôi Sao đổi hộp (Tụ Linh Tiên Đơn 449 hộp, 249 Vật phẩm Xu, đang bỏ) | 8 giờ ủy thác chân khí, gấp 2 và gấp 3 Tụ Linh Hoàn (`s/meridian/meridian_item_julingwan.lua`) | `KinhMach.TU_LINH_HOAN`, quỹ `K_TU_LINH_S` | dễ | **Đã làm 27/12/2026**, mở lại cả dòng đổi ở Ngôi Sao (mục 13) |
 | Linh Chi Tục Mệnh Hoàn 1/0/30009, Dao Trì Đại Hoàn Đơn 1/0/30010, Tuyết Sâm Phản Khí Hoàn 1/0/30011 | Sự kiện tháng bảng 2 (3 mỗi món) | thuốc cấp 6 hồi sinh lực, nội lực, cả hai (`usable.txt`) | bình thuốc `MonPhoBan.POTS` | dễ | quy về bình bậc 6 như bảng `GDP` đã làm với Cửu Chuyển Hoàn Hồn Đan |
 | Thiên Môn Hồng Dược 1/0/30003, Thiên Môn Lam Dược 1/0/30004 | lá miễn phí Thương Hải 8% mỗi món, 5 bình | thuốc cấp 2 hồi sinh lực, nội lực, chỉ dùng trong Vạn Kiếm Trũng, Lương Sơn, Địa Huyền Cung, Kiếm Đãng Yến Vân, Thái Hư Huyễn Cảnh (`s/missions/mission_item/item_tianmen_medicine.lua`) | bình thuốc | dễ | quy về bình bậc 2 [Đ]; muốn đúng server thì thêm cờ chỉ dùng trong phó bản |
 | Bánh Bột Vàng 1/1/15, Minh Nguyệt Dạ 1/1/17, Tây Bắc Vọng 1/1/19 | Sự kiện tháng bảng 2 (5; 5; 4,4), mỗi lần 5 món | món ăn cấp 6: cộng 90 sức mạnh và hồi 600 sinh lực mỗi 10 giây; cộng 90 nội công và hồi 6 nội lực mỗi 10 giây; cộng 80 gân cốt và 1.000 sinh lực tối đa (`usable.txt`, cột hồi phục 1 tới 4, hiệu lực 300) | thuốc tăng tiềm năng tạm của `LatVat` | dễ (Tây Bắc Vọng vừa) | dùng chung nhóm hiệu lực với Thất Hoa Tụ Nguyên Tán; game chưa có buff sinh lực tối đa nên phần đó của Tây Bắc Vọng cần chủ dự án chốt cách quy |
-| Sư Môn Lệnh Kỳ 2/1/1017 | Hoàng Kim A 5% | dùng mỗi ngày một lần khi đã bái sư, việc sư môn trong ngày được cống hiến gấp 3 (`s/item/item_billing/shimenlingqi.lua`) | việc sư môn (`SectTasks`) | dễ | lưu ngày dùng ở `c.Mats`, nhân điểm sư môn của việc trong ngày |
-| Quân Công Bài 2/1/9997 | Hoàng Kim A 5% | cộng 1.000 điểm tích lũy chiến trường (`s/item/item_billing/junjipai.lua`, task 707) | công trạng `C.Merit` [Đ] | dễ | quy thành 1.000 công trạng; chủ dự án chốt nếu muốn đại lượng khác |
+| Sư Môn Lệnh Kỳ 2/1/1017 | Hoàng Kim A 5% | dùng mỗi ngày một lần khi đã bái sư, việc sư môn trong ngày được cống hiến gấp 3 (`s/item/item_billing/shimenlingqi.lua`) | việc sư môn (`SectTasks`) | dễ | **Đã làm 27/12/2026** (mục 13) |
+| Quân Công Bài 2/1/9997 | Hoàng Kim A 5% | cộng 1.000 điểm tích lũy chiến trường (`s/item/item_billing/junjipai.lua`, task 707) | công trạng `C.Merit` [Đ] | dễ | **Đã làm 27/12/2026**: cộng vào điểm tích lũy chiến trường `c.MeritSpend` (task 707 chính là đại lượng này), không phải công trạng (mục 13) |
 
 ## 5. Nguyên liệu
 
@@ -67,10 +67,10 @@ Tài liệu cũ còn ghi "chưa có" cho các món đã làm: `luong-son.md` dò
 | Mảnh Tinh Ngân 2/1/30299 | Hoàng Kim A 8% | ghép trang bị Tinh Khắc: mũ 300 mảnh, áo 360, quần 180, vũ khí 420 mảnh cùng 420 Ngũ Hành Huyền Thạch, kèm vàng; 2 mảnh cùng vàng ghép 1 Thiên Nghĩa Tinh Thiết để làm hệ Thiên Nghĩa (`s/item/item_synth.lua`, `tEquipSynthInfo`, `tItemSynthInfo`; hệ Hạo Nguyệt, Diệu Dương bị khóa ở `tReleaseForbiddenList`) | mẫu đồ Tinh Khắc, Thiên Nghĩa đã có trong `items.tsv` (bảng Hoàng Kim trao được) | vừa | nút "Ghép trang bị" ở thẻ món như server, chỉ mở Tinh Khắc, Thiên Nghĩa, Cửu Châu; tra nốt số vàng và bảng Thiên Nghĩa trước khi làm |
 | Ngũ Hành Huyền Thạch 2/1/30302 | Hoàng Kim A 10% | vũ khí Tinh Khắc (420 viên), ghép Ngũ Hành Huyền Thiết rồi Ngũ Hành Huyền Kim (`item_synth.lua`) | như trên | vừa | làm cùng Mảnh Tinh Ngân |
 | Mảnh Giày Kim Xà Cấp 6 2/1/31383, Mảnh Phi Phong Kim Xà Cấp 6 2/1/31385, Mảnh Giày Cấp 7 2/1/31397, Mảnh Phi Phong Cấp 7 2/1/31399 | Túi Quà Võ Lâm (bị bỏ: 0,033% mỗi món cấp 6, 0,017% mỗi món cấp 7) | đủ 1.000 mảnh trùng luyện 1 món Kim Xà cùng cấp (`s/item/golden_snake_equip_fragment.lua`) | Kim Xà ô `foot`, `cape`; làm như `MonPhoBan.MANH_HC6`, `MANH_HC7` | dễ | thêm bốn món, mở lại dòng ở `TuiQua.ITEMS` |
-| Bao Tinh Thạch Thiên Thạch 2/1/1051 | Thần Tài Bảo Rương 2,5% | đổi ra 100 Thiên Thạch Tinh Thạch (`s/item/item_billing/dabaoyuntiejingshi.lua`) | `TrangBiBoCt.TTTT` | dễ | làm như Bao Thiên Thạch 2/1/1050 |
+| Bao Tinh Thạch Thiên Thạch 2/1/1051 | Thần Tài Bảo Rương 2,5% | đổi ra 100 Thiên Thạch Tinh Thạch (`s/item/item_billing/dabaoyuntiejingshi.lua`) | `TrangBiBoCt.TTTT` | dễ | **Đã làm 27/12/2026** (mục 13) |
 | Cường Hóa Quyển 12, 13, 14, 15 2/1/30424 tới 30427 | Túi Quà (bị bỏ, 0,1% mỗi loại) | cường hóa an toàn: thất bại khi lên +12, +13, +14, +15 thì giữ nguyên cấp (`s/item/item_safe_enhance.lua`, `EnhanceItem(3)`) | cường hóa Kim Xà (`kim-xa.md` mục 11 ghi "chờ nguồn", nay nguồn là Túi Quà) và cường hóa đồ thường | vừa | thêm lựa chọn dùng quyển khi cường hóa đúng cấp |
 | Điểm Tinh Ngọc-Nhỏ 2/201/16 | lá trả phí Thương Hải 0,001% | nâng thẳng Văn Sức lên cấp 15 (`s/isolate/functions/armory/item/armory_enhance.lua`; `van-suc.md` ghi mục cường hóa cao cấp của Lưu Thi Anh bị chú thích) | Văn Sức | vừa | làm sau, tỉ lệ rất nhỏ |
-| Mảnh Bạch Kim 2/1/30346 | Hoàng Kim C 10% | "mảnh ghép trang bị Bạch Kim"; server không có công thức nào dùng, chỉ được trao (`s/online/viet_event/platinum_card/npc_platinum.lua`, `volambaohap/head.lua`) | không có | chờ quyết | xem mục 9 |
+| Mảnh Bạch Kim 2/1/30346 | Hoàng Kim C 10% | "mảnh ghép trang bị Bạch Kim"; server không có công thức nào dùng, chỉ được trao (`s/online/viet_event/platinum_card/npc_platinum.lua`, `volambaohap/head.lua`) | không có | chờ quyết | **Đã làm 27/12/2026**: có món, rơi được, cất và bán được (mục 13) |
 
 ## 6. Rương, túi mở ra món khác
 
@@ -127,8 +127,8 @@ Tài liệu cũ còn ghi "chưa có" cho các món đã làm: `luong-son.md` dò
 
 Thứ tự theo độ dễ nhân với số bảng và tỉ lệ bị mất lượt hiện nay. Ba lô đầu không đụng save (món vào `c.Mats`, quỹ mới cũng ở `c.Mats`).
 
-1. **Sửa bảng trỏ trống (mục 3), khoảng nửa vòng.** Gắn id cho Tứ Linh Quy Nguyên Đơn, Bồi Nguyên Đơn, Thiết Tinh 1 và 3, Bạch Câu Tiên Đơn ở ba bảng lá bài và Vạn Kiếm Trũng; đưa Tàng Rương, Thần Tài Bảo Rương, 100 chân khí, 50 lịch luyện, mật tịch siêu cấp về Sự kiện tháng. Việc này trả lại 18,4% lá miễn phí Anh Hùng Kiếm Đãng, 14% lá miễn phí và 2% lá trả phí Thương Hải, và đưa gần 7 trên 100 trọng số bảng 1 Sự kiện tháng về đúng tỉ lệ server.
-2. **Lô Hoàng Kim A, một vòng.** Tiểu Bạch Câu Hoàn, Tiểu Truyền Công Đơn, Truyền Công Đơn, Võ Lâm Báo Mới, Sư Môn Lệnh Kỳ, Quân Công Bài, Bao Tinh Thạch Thiên Thạch, Đại Tụ Linh Hoàn, Tụ Linh Tiên Đơn. Chín món đều nối vào hệ có sẵn, trả lại 31% bảng A, 7% rương Kim và 2,5% Thần Tài.
+1. **Sửa bảng trỏ trống (mục 3), khoảng nửa vòng. Đã làm 27/12/2026.** Gắn id cho Tứ Linh Quy Nguyên Đơn, Bồi Nguyên Đơn, Thiết Tinh 1 và 3, Bạch Câu Tiên Đơn ở ba bảng lá bài và Vạn Kiếm Trũng; đưa Tàng Rương, Thần Tài Bảo Rương, 100 chân khí, 50 lịch luyện, mật tịch siêu cấp về Sự kiện tháng. Việc này trả lại 18,4% lá miễn phí Anh Hùng Kiếm Đãng, 14% lá miễn phí và 2% lá trả phí Thương Hải, và đưa gần 7 trên 100 trọng số bảng 1 Sự kiện tháng về đúng tỉ lệ server.
+2. **Lô Hoàng Kim A, một vòng. Đã làm 27/12/2026.** Tiểu Bạch Câu Hoàn, Tiểu Truyền Công Đơn, Truyền Công Đơn, Võ Lâm Báo Mới, Sư Môn Lệnh Kỳ, Quân Công Bài, Bao Tinh Thạch Thiên Thạch, Đại Tụ Linh Hoàn, Tụ Linh Tiên Đơn. Chín món đều nối vào hệ có sẵn, trả lại 31% bảng A, 7% rương Kim và 2,5% Thần Tài.
 3. **Tam Thanh và Lục Thần, một vòng.** Tám món dùng chung một kiểu quỹ ủy thác, có mặt ở Hoàng Kim A, B, rương Kim (32%), Sự kiện tháng và Ngôi Sao lần 16.
 4. **Thuốc và món ăn, nửa vòng.** Ba thuốc cấp 6, hai Thiên Môn dược, Bánh Bột Vàng, Minh Nguyệt Dạ, Tây Bắc Vọng.
 5. **Túi Quà, nửa vòng.** Bốn mảnh giày, phi phong Kim Xà, Túi Đá Quý Cấp 7, Rương Trấn Phái; sau đó Cường Hóa Quyển 12 tới 15.
@@ -136,7 +136,7 @@ Thứ tự theo độ dễ nhân với số bảng và tỉ lệ bị mất lư�
 
 ## 11. Không làm hoặc cần chủ dự án quyết
 
-- **Bảng C hạ Boss Hoàng Kim** mất 50% vào Tử Quang Lệnh, Tử Quang Mật Bảo, Mảnh Bạch Kim. Đề xuất: giữ dòng theo server nhưng đổi món trao [Đ], ví dụ Tử Quang Lệnh, Mật Bảo trao Thiên Môn Kim Lệnh hay Mảnh Thiên Cang theo giá trị, Mảnh Bạch Kim nhập món chỉ để bán. Cách khác là bỏ ba dòng và chia lại trọng số như Túi Quà.
+- **Bảng C hạ Boss Hoàng Kim** mất 50% vào Tử Quang Lệnh, Tử Quang Mật Bảo, Mảnh Bạch Kim (ngày 27/12/2026 Mảnh Bạch Kim đã có món chỉ để cất, bán; chủ dự án chốt chờ hệ Tử Quang Các, hai món Tử Quang giữ nguyên). Đề xuất: giữ dòng theo server nhưng đổi món trao [Đ], ví dụ Tử Quang Lệnh, Mật Bảo trao Thiên Môn Kim Lệnh hay Mảnh Thiên Cang theo giá trị, Mảnh Bạch Kim nhập món chỉ để bán. Cách khác là bỏ ba dòng và chia lại trọng số như Túi Quà.
 - **Sách kỹ năng thú nuôi** chiếm 6% tới 22% ba loại rương. Chừng nào chưa làm Bạn Đồng Hành thì nên chọn giữa để trống như bây giờ, hoặc bỏ dòng rồi chia lại trọng số.
 - **Kinh Nghiệm Đơn-Cao, Siêu**: quy đổi 1 và 2 tỷ kinh nghiệm JX2 có thể cho vượt nhiều cấp. Cần chốt hệ số hoặc trần trước khi làm.
 - **Hạt giống đã đóng trên server** (Túi Hạt Giống, Vô Hoa Tử, Bồ Đề Tử, Thái Hư Hóa Hình Đơn, Hoàng Đàn Tiên Chủng): có thể quy về hạt cây của game như vụ ba hạt Bát Nhã, hoặc để chỉ bán.
@@ -150,3 +150,19 @@ Thứ tự theo độ dễ nhân với số bảng và tỉ lệ bị mất lư�
 ## 12. Phụ lục: có món nhưng chưa có công dụng
 
 Các món sau đã vào túi được và bán được nhưng chưa làm gì, vòng này chưa tra sâu: Thần Nông Đơn, Bát Nhã Chứng Thư, Ngự dụng bạch ngọc thạch (Sứ giả, Thương hội); Huyền Viêm Thiết, Viêm Linh Ti, Da Ma Lang, Da Địa Long, Tiên Âm Thạch, Cổ Kim Thạch, Lăng Ba Vi Bộ, Mật Tịch Tiêu Dao, Mật Tịch Tiêu Dao Tàn Quyển (thưởng boss thế giới, `WorldBoss.GOODS`). Nhóm da và tơ là nguyên liệu Linh Đồ, Lăng Ba Vi Bộ nối với Võ Lâm Bảo Điển ở mục 8.
+
+## 13. Đã làm ngày 27/12/2026
+
+Lô "sửa dữ liệu để trống" và lô Hoàng Kim A, chủ dự án giao ngày 27/12/2026. Món mới ở `Data/MonThuong.cs` (luật `Sim/Game.MonThuong.cs`), hai loại Tụ Linh ở `Data/KinhMach.cs`, test ở `Tests/EditMode/MonThuongTests.cs`. Icon client ở ô atlas 545 tới 554 (`gen_goods.py` MON_FIRST_CELL, chỉ dán ô của mình), còn trống ô 555 tới 564 của dải.
+
+- **Dữ liệu để trống.** Lá miễn phí Anh Hùng Kiếm Đãng, lá miễn phí và lá trả phí Thương Hải, sáu lá Vạn Kiếm Trũng nay trao Tứ Linh Quy Nguyên Đơn, Bồi Nguyên Đơn, Thiết Tinh 1, 3, Bạch Câu Tiên Đơn. Sự kiện tháng mở lại mật tịch siêu cấp lưu phái, 100 chân khí, 50 lịch luyện, Tàng Rương ở bảng 1, Tàng Rương và Thần Tài Bảo Rương ở bảng 2, mốc 1.600 bánh C (3 Thần Tài Bảo Rương), đúng trọng số server. Chân khí chưa có cảnh giới hay đã đầy thì mất như server; lịch luyện kẹp ở trần 5.000 **[Đ]**; Tân Thủ không nhận mật tịch siêu cấp vì chưa có lưu phái, như `SuperFactionBook` của server.
+- **Tiểu Bạch Câu Hoàn** cộng 20 phút vào quỹ Bạch Câu Hoàn. **Tiểu Truyền Công Đơn, Truyền Công Đơn** cho 100.000 và 300.000 kinh nghiệm JX2 quy đổi bằng `WorldBoss.Xp`. **Võ Lâm Báo Mới** cho 1 danh vọng. **Quân Công Bài** cộng 1.000 điểm tích lũy chiến trường. **Bao Tinh Thạch Thiên Thạch** mở ra 100 Thiên Thạch Tinh Thạch khóa, cùng cờ khóa với Bao Thiên Thạch.
+- **Sư Môn Lệnh Kỳ**: đã bái sư, mỗi ngày dùng một lần theo ngày GMT+7 của đồng hồ game; việc sư môn trả trong ngày đó được điểm sư môn gấp 3, cả phần khép vòng (`SectTaskReward`, như `factiontasklink_temp.lua`). Server còn bước đổi từ Sư Môn Lệnh Thư (gấp 2) lên gấp 3, game chưa có Lệnh Thư nên không có bước này.
+- **Đại Tụ Linh Hoàn, Tụ Linh Tiên Đơn**: mỗi viên 480 phút ở quỹ riêng, chân khí mỗi phút gấp 2 và gấp 3 Tụ Linh Hoàn khi ủy thác rời mạng. Server để người chơi chọn quỹ khi đổi ở NPC; game tự tiêu quỹ Tiên Đơn trước, rồi Đại, rồi thường **[Đ]**. Ngôi Sao May Mắn mở lại dòng đổi Tụ Linh Tiên Đơn (449 hộp, 249 Vật phẩm Xu).
+- **Mảnh Bạch Kim**: hai công thức của server (đổi trang bị Hạo Nguyệt, nâng Bạch Kim Viêm Đế ở NPC rương báu, `online_activites/treasure_box/npc_treasuer_chests.lua`) đều bị chú thích khỏi hội thoại, và game chưa có hai loại trang bị đó. Món rơi được ở bảng C hạ Boss Hoàng Kim, cất và bán cho tiệm 200 Đồng **[Đ]**; thẻ món ghi chưa có công dụng.
+- Không cho auto dùng các món này, như Nhân Sâm Vạn Năm **[Đ]**. Không đổi save: mọi quỹ, ngày dùng đều ở `c.Mats`.
+
+Chưa chốt:
+
+- Cửa hàng chìa khóa vàng của Võ Lâm Bảo Hạp (`online/viet_event/volambaohap/head.lua` dòng 593 tới 660) đổi Cường Hóa Quyển 12 tới 15 và rút thưởng ngẫu nhiên có Mảnh Bạch Kim 33%; cần xem chìa khóa 2/1/30133 có phải Chìa Khóa Vàng của game không rồi mới làm.
+- Muốn Mảnh Bạch Kim có công dụng thì phải có trang bị Hạo Nguyệt hoặc Bạch Kim Viêm Đế, và mở lại công thức mà server đã tắt; cần chủ dự án quyết.

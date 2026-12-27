@@ -391,6 +391,8 @@ namespace LacKiem.Data
             || MonPhoBan.LOOKS.ContainsKey(id)
             // Lặt vặt nhóm B (Data/LatVat.cs): thuốc, bánh ít, ba loại Quân Công đổi Vinh Dự, Mảnh Thú Cưỡi
             || LatVat.Usable(id)
+            // Món lẻ của bảng thưởng (Data/MonThuong.cs): Tiểu Bạch Câu, Truyền Công Đơn, Võ Lâm Báo Mới, Sư Môn Lệnh Kỳ, Quân Công Bài, Bao Tinh Thạch Thiên Thạch
+            || MonThuong.Usable(id)
             // Túi tùy thân của bảy boss sư môn mở ra một dòng thưởng
             || BossSuMon.OfBag(id) != null
             // Bàn Long Bích đổi 35 vàng (giới hạn lần mỗi ngày theo cấp); hộp vũ khí chưa giám định, Tẩy Tủy Đơn chọn ở Túi đồ (BagPanel)
@@ -406,7 +408,7 @@ namespace LacKiem.Data
             // Đá quý: mở túi; đá khảm ở Hoàn Nhan Hy Y (Data/Gem.cs)
             || Gem.IsGoods(id)
             // Kinh mạch: đan dược cho chân khí (Data/KinhMach.cs)
-            || KinhMach.QiOf(id) > 0 || id == KinhMach.TU_LINH_HOAN
+            || KinhMach.QiOf(id) > 0 || KinhMach.TuLinhKey(id) != null
             // Túi mật tịch sư môn cao cấp (Data/MatTichNguon.cs)
             || id == MatTichNguon.TUI
             // Chân Võ Mật Tịch: Quán Thông Quyển thăng hoa cuốn đang mang, Chân Võ Thủ Ký chép sang Kỷ Yếu, Chân Võ Hồn Thạch cộng lịch luyện (Data/ChanVo.cs)
@@ -430,7 +432,7 @@ namespace LacKiem.Data
         /// </summary>
         public static string UseLine(string id, bool inShop)
         {
-            string pouch = Pouches.UseLine(id) ?? Plants.UseLine(id) ?? TheLuc.UseLine(id) ?? VanSuc.UseLine(id) ?? YenVan.ChestLine(id) ?? ThoiTrang.UseLine(id) ?? DanhVong.UseLine(id) ?? KimXa.UseLine(id) ?? SuKienThang.UseLine(id) ?? Gem.UseLine(id) ?? KinhMach.UseLine(id) ?? MatTichNguon.UseLine(id) ?? DungLuyen.UseLine(id) ?? ChanVoData.UseLine(id) ?? LanHoa.UseLine(id) ?? HoangKim.UseLine(id) ?? SatKhi.UseLine(id) ?? LatVat.UseLine(id) ?? PhongHoa.UseLine(id) ?? BaPhe.UseLine(id) ?? BatQuai.UseLine(id) ?? BaPheHd.UseLine(id) ?? NgoiSao.UseLine(id) ?? ThaiHu.UseLine(id); if (pouch != null) return pouch;
+            string pouch = Pouches.UseLine(id) ?? Plants.UseLine(id) ?? TheLuc.UseLine(id) ?? VanSuc.UseLine(id) ?? YenVan.ChestLine(id) ?? ThoiTrang.UseLine(id) ?? DanhVong.UseLine(id) ?? KimXa.UseLine(id) ?? SuKienThang.UseLine(id) ?? Gem.UseLine(id) ?? KinhMach.UseLine(id) ?? MonThuong.UseLine(id) ?? MatTichNguon.UseLine(id) ?? DungLuyen.UseLine(id) ?? ChanVoData.UseLine(id) ?? LanHoa.UseLine(id) ?? HoangKim.UseLine(id) ?? SatKhi.UseLine(id) ?? LatVat.UseLine(id) ?? PhongHoa.UseLine(id) ?? BaPhe.UseLine(id) ?? BatQuai.UseLine(id) ?? BaPheHd.UseLine(id) ?? NgoiSao.UseLine(id) ?? ThaiHu.UseLine(id); if (pouch != null) return pouch;
             string hours = Js.Num(Economy.OFFLINE_PILL_SECONDS / 3600);
             if (id == Economy.PILL) return "Dùng: cộng " + hours + " giờ treo máy lúc rời game.";
             if (id == Economy.PILL_DAI) return "Dùng: cộng " + hours + " giờ treo máy lúc rời game, kinh nghiệm trong thời gian đó nhân " + Js.Num(Economy.OFFLINE_DAI_XP).Replace('.', ',') + ".";

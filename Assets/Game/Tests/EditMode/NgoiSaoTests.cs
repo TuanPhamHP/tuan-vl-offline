@@ -44,9 +44,10 @@ namespace LacKiem.Tests
             Assert.AreEqual(16, NgoiSao.SAO_MAX); Assert.AreEqual(100, NgoiSao.NU_OA_MAX); Assert.AreEqual(100, NgoiSao.ON_MAX); Assert.AreEqual(180, NgoiSao.ON_SEC);
             // Đổi hộp: 10, 100, 999 hộp; vàng 11, 123, 1.200; xu 3, 30, 349 (volambaohap/head.lua)
             var ex = NgoiSao.EXCHANGES;
-            Assert.AreEqual(new[] { 10.0, 100, 999, 999, 10, 100, 999, 999, 399, 99 }, ex.Select(e => e.Boxes).ToArray());
+            Assert.AreEqual(new[] { 10.0, 100, 999, 999, 10, 100, 999, 999, 399, 99, 449 }, ex.Select(e => e.Boxes).ToArray());
             Assert.AreEqual(new[] { 11.0, 123, 1200, 869 }, ex.Take(4).Select(e => e.Vang).ToArray());
-            Assert.AreEqual(new[] { 3.0, 30, 349, 249, 99, 24 }, ex.Skip(4).Select(e => e.Xu).ToArray());
+            Assert.AreEqual(new[] { 3.0, 30, 349, 249, 99, 24, 249 }, ex.Skip(4).Select(e => e.Xu).ToArray());
+            Assert.AreEqual(KinhMach.TU_LINH_TIEN, ex[ex.Length - 1].Out, "Tụ Linh Tiên Đơn 449 hộp, 249 xu (vlbh_exchange_TLTDon_xu)");
             Assert.AreEqual(new[] { 1e6, 10e6, 120e6 }, NgoiSao.KEYS.Select(k => k.Xp).ToArray()); Assert.AreEqual(new[] { 0.0, 200, 3500 }, NgoiSao.KEYS.Select(k => k.Merit).ToArray());
             // Thẻ món, ô atlas 440 tới 445, Ngự Các 50 xu và 2 xu (1 xu = 2 linh thạch)
             int cell = NgoiSao.CELL;

@@ -85,13 +85,13 @@ namespace LacKiem.Data
         public const double EX_MAX = 10;
         /// <summary>
         /// Các cách đổi theo thứ tự hội thoại của server: ba chìa khóa và Huy Hiệu Chiến Công Huy Hoàng bằng vàng; ba chìa khóa, Huy Hoàng, Đại, Quân
-        /// Công Chương bằng Vật phẩm Xu. Tụ Linh Tiên Đơn (449 hộp, 249 xu) bỏ vì game chưa có; Đại Ngân Phiếu server đã tắt
+        /// Công Chương, Tụ Linh Tiên Đơn bằng Vật phẩm Xu (Tụ Linh Tiên Đơn mở lại ngày 27/12/2026, docs/thiet-ke/mon-chua-co.md); Đại Ngân Phiếu server đã tắt
         /// </summary>
         public static readonly BhExchange[] EXCHANGES =
         {
             new BhExchange(KEY_DONG, 10, 11, 0), new BhExchange(KEY_BAC, 100, 123, 0), new BhExchange(KEY_VANG, 999, 1200, 0), new BhExchange(LatVat.QC_HH, 999, 869, 0),
             new BhExchange(KEY_DONG, 10, 0, 3), new BhExchange(KEY_BAC, 100, 0, 30), new BhExchange(KEY_VANG, 999, 0, 349), new BhExchange(LatVat.QC_HH, 999, 0, 249),
-            new BhExchange(LatVat.QC_DAI, 399, 0, 99), new BhExchange(LatVat.QC_CHUONG, 99, 0, 24),
+            new BhExchange(LatVat.QC_DAI, 399, 0, 99), new BhExchange(LatVat.QC_CHUONG, 99, 0, 24), new BhExchange(KinhMach.TU_LINH_TIEN, 449, 0, 249),
         };
         /// <summary>Ba chìa khóa: Thanh Đồng 1 triệu kinh nghiệm JX2, Bạch Ngân 10 triệu và 200 quân công, Vàng 120 triệu và 3.500 quân công</summary>
         public static readonly BhKey[] KEYS = { new BhKey(KEY_DONG, 1e6, 0), new BhKey(KEY_BAC, 10e6, 200), new BhKey(KEY_VANG, 120e6, 3500) };
