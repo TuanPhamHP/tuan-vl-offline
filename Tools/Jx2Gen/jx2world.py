@@ -764,7 +764,9 @@ def geo_one(C, T, TS, mid):
             raw, st['joined'] = join_parts(geo, raw, n, pas, W, H, sure)
         if walls:
             st['wall'] = wall_cells(geo, raw, n, rect, walls)
-        g = largest(raw, n)
+            g = anchored(raw, n, sure if st['mode'] == 'cắt' else [])
+        else:
+            g = largest(raw, n)
     free = n * n - sum(g)
     # trap -> cụm theo tọa độ sim (một script có thể có vài cửa)
     tr = []
@@ -830,7 +832,8 @@ JOIN_MIN = 30
 # mỗi bên (dải ba ô, ô game hình thoi phủ chừng ba ô JX2 mỗi chiều nên lấy mẫu ô game không lọt qua). Thành chính khác không dùng loại tường
 # này: Tuyền Châu, Dương Châu đã có ô chặn dọc tường, Phụng Tường có tường 墙体 nhưng vùng ngoài đã bị cắt (clip_reach), Đại Lý không có tường
 # 27/12/2026 thêm Phong Đô 307, Kiếm Môn quan 310, Nhạn Môn quan 604, chiến trường Nhạn Môn quan 807, Tuyền Châu Công thành chiến 886
-WALL_MAPS = {200, 300, 350, 307, 310, 604, 807, 886}
+# 27/12/2026 (chủ dự án chốt) thêm Hổ Duyệt Hiệp 6008, Hoàng Cung Giáo Trường 6068
+WALL_MAPS = {200, 300, 350, 307, 310, 604, 807, 886, 6008, 6068}
 WALL_PAT = re.compile(r'(^墙\(fz\)/(墙\d+|烽火\d+)\.spr$|^皇宫城墙\(fz\)/)')
 
 
@@ -859,6 +862,39 @@ def wall_line(blk, W, H, x0, y0, b):
             if 0 <= i < W and 0 <= j < H:
                 blk[j * W + i] = 1
     return True
+
+
+def anchored(g, n, pts):
+    """
+    Như largest nhưng giữ mảng chứa nhiều điểm của pts nhất (điểm vào, trap; điểm rơi ô chặn thì lấy ô trống gần nhất trong 2 ô), bằng nhau thì
+    mảng lớn hơn. Dùng cho map có tường (WALL_MAPS): sân điện khép kín bốn phía (6068 Hoàng Cung Giáo Trường, không có cổng, ba trap ở trong
+    sân) tách hẳn với bãi cỏ ngoài tường, mảng ngoài rộng hơn nên largest bỏ mất sân
+    """
+    lab = [-1] * (n * n)
+    sizes = []
+    for s0 in range(n * n):
+        if g[s0] or lab[s0] >= 0:
+            continue
+        cid = len(sizes); comp = [s0]; lab[s0] = cid; i = 0
+        while i < len(comp):
+            k = comp[i]; i += 1; x, y = k % n, k // n
+            for kk, ok in ((k + 1, x + 1 < n), (k - 1, x > 0), (k + n, y + 1 < n), (k - n, y > 0)):
+                if ok and not g[kk] and lab[kk] < 0:
+                    lab[kk] = cid; comp.append(kk)
+        sizes.append(len(comp))
+    if not sizes:
+        return largest(g, n)
+    hits = [0] * len(sizes)
+    for x, y in pts:
+        q = nearest_free(g, n, x, y, rmax=2)
+        if q is not None:
+            hits[lab[int(q[1]) * n + int(q[0])]] += 1
+    best = max(range(len(sizes)), key=lambda c: (hits[c], sizes[c]))
+    out = bytearray(b'\x01') * (n * n)
+    for k in range(n * n):
+        if lab[k] == best:
+            out[k] = 0
+    return out
 
 
 def wall_cells(geo, g, n, rect, walls):

@@ -699,7 +699,7 @@ namespace LacKiem.Data
             ["jx6067"] = new Jx2Map { Id = "jx6067", Jx = 6067, N = 98, Ppu = 96, OffY = 42.666666666666664, EntryX = 49.5, EntryY = 49.5, Region = "世界地图", Batch = 3,
                 Portals = new Jx2Portal[] {  },
                 CampXY = new double[] {  }, CampSrc = new string[] {  } },
-            ["jx6068"] = new Jx2Map { Id = "jx6068", Jx = 6068, N = 189, Ppu = 96, OffY = 90.66666666666667, EntryX = 101.5, EntryY = 111.5, Region = "世界地图", Batch = 3,
+            ["jx6068"] = new Jx2Map { Id = "jx6068", Jx = 6068, N = 189, Ppu = 96, OffY = 90.66666666666667, EntryX = 93.5, EntryY = 91.5, Region = "世界地图", Batch = 3,
                 Portals = new Jx2Portal[] {  },
                 CampXY = new double[] {  }, CampSrc = new string[] {  } },
             ["jx6074"] = new Jx2Map { Id = "jx6074", Jx = 6074, N = 424, Ppu = 96, OffY = 144.0, EntryX = 211.5, EntryY = 212.5, Region = "世界地图", Batch = 3,
