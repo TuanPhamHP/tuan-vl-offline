@@ -152,6 +152,32 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void SatThuDuongGiamKinhNghiemTuRuongThu8()
+        {
+            // KH_Exp_Award đọc số rương đã mở trước đó: rương thứ 7 (đã mở 6) đủ kinh nghiệm, rương thứ 8 (đã mở 7) còn 2/3
+            Assert.AreEqual(1, SatThu.BoxDecay(6)); Assert.AreEqual(2.0 / 3, SatThu.BoxDecay(7), 1e-9); Assert.AreEqual(0.5, SatThu.BoxDecay(12)); Assert.AreEqual(0.25, SatThu.BoxDecay(18));
+            var c = Chars.SimChar("Thử", BotConfig.DefaultBot()); var g = new Game(c, 5);
+            Assert.IsTrue(g.TestBoost("vodang", "jx15")); c.Lvl = 85; g.Refresh();
+            var (sk, lv) = SatThu.TopSkill(15); c.Skills[sk] = lv; c.Money = 1e9;
+            var n = World.Npc(SatThu.NPC_STD); g.Enter(n.Map, new Pt(n.X + 1, n.Y)); g.Tick(DT); g.Events.Clear();
+            c.Epoch = At(2026, 12, 28, 12, 25); Assert.IsTrue(g.EnterStd()); c.Epoch = At(2026, 12, 28, 12, 30); Step(g);
+            double Open(double before)
+            {
+                double hc = 0; foreach (var kv in g.Dungeon.Std.Kind) if (kv.Value == SatThu.HC) hc = kv.Key;
+                if (hc == 0) { g.Dungeon.Std.Next[SatThu.HC] = 0; Step(g); foreach (var kv in g.Dungeon.Std.Kind) if (kv.Value == SatThu.HC) hc = kv.Key; }
+                g.Mobs.Find(x => x.Id == hc).Hp = 0; g.Tick(DT);
+                double cid = 0; foreach (var kv in g.Dungeon.Std.Chest) cid = kv.Key; var ch = g.Mobs.Find(x => x.Id == cid);
+                g.Player.X = g.Player.Px = ch.X + 0.5; g.Player.Y = g.Player.Py = ch.Y;
+                c.Mats[SatThu.K_STD_OPEN] = before; double x0 = c.Xp, l0 = c.Lvl;
+                Assert.IsTrue(g.StdOpen(cid), g.StdOpenWhy(cid)); Assert.AreEqual(l0, c.Lvl, "không lên cấp giữa chừng");
+                return c.Xp - x0;
+            }
+            double full = MatThat.Xp(SatThu.BOX_XP[SatThu.HC], c.Lvl, c.Rebirth);
+            Assert.AreEqual(full, Open(6), 1, "rương thứ 7 đủ kinh nghiệm");
+            Assert.AreEqual(MatThat.Xp(SatThu.BOX_XP[SatThu.HC] * 2.0 / 3, c.Lvl, c.Rebirth), Open(7), 1, "rương thứ 8 còn 2/3");
+        }
+
+        [Test]
         public void SatThuDuongVaoMoRuong()
         {
             var c = Chars.SimChar("Thử", BotConfig.DefaultBot()); var g = new Game(c, 5);

@@ -196,7 +196,7 @@ namespace LacKiem.Sim
             if (StdOpenWhy(id) != null) return false;
             var d = Dungeon; var c = C; int t = d.Std.Chest[id]; d.Std.Chest.Remove(id); d.Props.Remove(id); d.Mine.Remove(id); Mobs.RemoveAll(m => m.Id == id);
             double opened = c.Mats[SatThu.K_STD_OPEN]; c.Mats[SatThu.K_STD_OPEN] = opened + 1;
-            double xp = MatThat.Xp(SatThu.BOX_XP[t] * SatThu.BoxDecay(opened + 1), c.Lvl, c.Rebirth); GainXp(xp);
+            double xp = MatThat.Xp(SatThu.BOX_XP[t] * SatThu.BoxDecay(opened), c.Lvl, c.Rebirth); GainXp(xp);
             Log($"Mở bảo rương: nhận {Js.Grp(xp)} kinh nghiệm.", "good");
             // Linh thạch phối phương: server đọc số rương đã mở trước khi cộng (nGotAwardTime), nên truyền opened
             BqStdPf(t, opened);

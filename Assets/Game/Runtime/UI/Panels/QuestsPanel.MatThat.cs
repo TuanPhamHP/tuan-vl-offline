@@ -100,7 +100,7 @@ namespace LacKiem.Runtime.UI
             r.Add(new InfoRow { Label = "Giờ mở", Value = string.Join(" và ", times) + " mỗi ngày", Small = $"Vào được từ {Fmt.Num(SatThu.STD_READY)} phút trước giờ mở. Hương chủ, Phó Đường chủ ra mỗi {Fmt.Num(SatThu.BOSS_GAP[SatThu.HC])} phút, Lý Đại Chủy mỗi {Fmt.Num(SatThu.BOSS_GAP[SatThu.LDC])} phút." });
             r.Add(new InfoRow { Label = "Điều kiện", Value = $"Cấp {Fmt.Num(SatThu.STD_LVL)}, luyện thành võ công cao cấp của hệ phái tới cấp 7", Small = "Đội đi cùng. Gục trong đường thì hồi sinh ở Đường Môn." });
             r.Add(new InfoRow { Label = "Vé vào", Value = $"{Fmt.Num(SatThu.STD_VANG)} vàng mỗi lần vào", Small = $"Mặt nạ Sát Thủ Đường đổi ở Đặc sứ Võ Lâm (Dương Châu) bằng {Fmt.Num(SatThu.MASK_CARDS)} lệnh bài sư môn mỗi ngày, hoặc mua {Fmt.Num(SatThu.MASK_VANG)} vàng; dùng để trả nhiệm vụ của Đường Minh Đức." });
-            r.Add(new InfoRow { Label = "Đợt này", Value = $"Đã mở {Fmt.Num(c.Mats[SatThu.K_STD_OPEN])} rương, trả {Fmt.Num(g.DmdDone)}/{Fmt.Num(SatThu.DMD_MAX)} việc mở rương", Small = "Từ rương thứ 7 kinh nghiệm còn 2/3, từ rương 12 còn 1/2, từ rương 18 còn 1/4." });
+            r.Add(new InfoRow { Label = "Đợt này", Value = $"Đã mở {Fmt.Num(c.Mats[SatThu.K_STD_OPEN])} rương, trả {Fmt.Num(g.DmdDone)}/{Fmt.Num(SatThu.DMD_MAX)} việc mở rương", Small = "Từ rương thứ 8 kinh nghiệm còn 2/3, từ rương thứ 13 còn 1/2, từ rương thứ 19 còn 1/4." });
             return r;
         }
 

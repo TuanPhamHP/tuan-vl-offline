@@ -143,7 +143,10 @@ namespace LacKiem.Data
         /// <summary>Hạ boss gọi bầy Kim bài sát thủ: Hương chủ 10, Phó Đường chủ 20, Lý Đại Chủy 40 [Đ: chia 4 cho một đội nhỏ của game, tối thiểu 3]</summary>
         public static readonly int[] KILLERS = { 0, 10, 20, 40, 0 };
         public static int KillersOf(int type) => Math.Max(3, KILLERS[type] / 4);
-        /// <summary>Kinh nghiệm JX2 của bảo rương theo loại, giảm theo số lần đã mở trong đợt: lần 7 tới 11 còn 2/3, 12 tới 17 còn 1/2, từ 18 còn 1/4</summary>
+        /// <summary>
+        /// Kinh nghiệm JX2 của bảo rương theo loại, giảm theo số rương đã mở trước đó trong đợt (KH_Exp_Award đọc số lần trước khi KH_Normal_Award cộng
+        /// thêm): đã mở 7 tới 11 còn 2/3, 12 tới 17 còn 1/2, từ 18 còn 1/4, tức từ rương thứ 8, 13, 19
+        /// </summary>
         public static readonly double[] BOX_XP = { 0, 500000, 1000000, 2000000 };
         public static double BoxDecay(double opened) => opened >= 18 ? 0.25 : opened >= 12 ? 0.5 : opened >= 7 ? 2.0 / 3 : 1;
         /// <summary>Bảo rương Lý Đại Chủy: 20% một Mảnh mật tịch thất lạc, 1% mười mảnh (KH_Special_Award); Kim bài sát thủ gục: 10.000 kinh nghiệm, 0,6% một mảnh</summary>
