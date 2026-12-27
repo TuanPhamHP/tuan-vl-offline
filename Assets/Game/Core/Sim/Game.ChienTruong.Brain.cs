@@ -129,16 +129,26 @@ namespace LacKiem.Sim
         Actor BfPick(Actor a, bool mine, PkMind k)
         {
             var cur = k.Target != 0 ? Actor(k.Target) : null;
-            bool ok(Actor o) => o != null && o.Hp > 0 && (o != Player || !Dead) && !BfSafe(o) && Dist(a.X, a.Y, o.X, o.Y) < ChienTruong.SEE * 1.3;
+            bool ok(Actor o) => o != null && o.Hp > 0 && (o != Player || !Dead) && !BfSafe(o) && !Hidden(o) && Dist(a.X, a.Y, o.X, o.Y) < ChienTruong.SEE * 1.3;
             if (ok(cur) && (a.State == "cast" || C.Clock < k.PickAt)) return cur;
             k.PickAt = C.Clock + BfAi.PICK;
+            var best = BfBest(a, mine, cur, out bool bestPeel);
+            if (best != null && best != cur) { if (bestPeel) k.Peels++; k.Picks++; }
+            if (best != null) k.Target = best.Id;
+            return best;
+        }
+
+        /// <summary>Chấm điểm mục tiêu theo đội cho người a (BfPick, auto người chơi qua BfTargetFor); chỉ đọc, không đổi gì</summary>
+        Actor BfBest(Actor a, bool mine, Actor cur, out bool bestPeel)
+        {
             var foes = new List<Actor>(); var mates = new List<Actor>();
             if (mine) { foes.AddRange(bfFoes); if (!Dead) mates.Add(Player); mates.AddRange(Allies); }
             else { if (!Dead) foes.Add(Player); foes.AddRange(Allies); mates.AddRange(bfFoes); }
-            Actor best = null; double bs = double.MinValue; bool bestPeel = false;
+            Actor best = null; double bs = double.MinValue; bestPeel = false;
             foreach (var o in foes)
             {
-                if (o.Hp <= 0 || (o == Player && Dead) || BfSafe(o)) continue;
+                // Kẻ đang tàng hình (Tàn Ảnh) thì không thấy, như người chơi không nhắm được
+                if (o.Hp <= 0 || (o == Player && Dead) || BfSafe(o) || Hidden(o)) continue;
                 double d = Dist(a.X, a.Y, o.X, o.Y); if (d >= ChienTruong.SEE || !ClearLine(a.X, a.Y, o.X, o.Y, 0.05)) continue;
                 double hpF = o.Hp / Math.Max(1, o.St.HpMax);
                 var oc = ChienTruong.CampOf(BfSideOf(o)); if (Dist(o.X, o.Y, oc.X, oc.Y) < ChienTruong.PEACE_R + BfAi.CAMP_GAP && hpF >= BfAi.CHASE_HP) continue;
@@ -154,8 +164,6 @@ namespace LacKiem.Sim
                 if (o != cur) { double over = focus - (BfAi.SPREAD_MIN + BfAi.SPREAD_HP * hpF); if (over > 0) sc -= over * BfAi.SPREAD_K; }
                 if (sc > bs) { bs = sc; best = o; bestPeel = peel; }
             }
-            if (best != null && best != cur) { if (bestPeel) k.Peels++; k.Picks++; }
-            if (best != null) k.Target = best.Id;
             return best;
         }
 
@@ -165,7 +173,19 @@ namespace LacKiem.Sim
         /// </summary>
         void BfHold(Actor a, AllyState s, bool mine, double dt)
         {
-            var mid = ChienTruong.MID; int ours = 0, theirs = 0; double cx = 0, cy = 0; int n = 0;
+            int plan = BfHoldPlan(a, s.Slot, mine, out var to);
+            if (plan == HOLD_WAIT) { if (a.State == "move") { a.State = "idle"; a.Path = new List<Pt>(); } return; }
+            if (plan == HOLD_PUSH) { BfAdvance(a, mine, dt); return; }
+            if (Dist(a.X, a.Y, to.X, to.Y) > 0.6) Chase(a, to.X, to.Y, 0.4, dt);
+            else if (a.State == "move") { a.State = "idle"; a.Path = new List<Pt>(); }
+        }
+
+        const int HOLD_WAIT = 0, HOLD_GO = 1, HOLD_PUSH = 2;
+
+        /// <summary>Kế giữ thôn giữa của người a (chỗ thứ slot trên vòng quanh thôn): đứng chờ, đi tới chỗ to, hay đẩy lên hậu doanh địch; chỉ đọc</summary>
+        int BfHoldPlan(Actor a, int slot, bool mine, out Pt to)
+        {
+            to = null; var mid = ChienTruong.MID; int ours = 0, theirs = 0; double cx = 0, cy = 0; int n = 0;
             void count(Actor o, bool ourSide)
             {
                 if (o.Hp <= 0 || (o == Player && Dead)) return;
@@ -177,32 +197,56 @@ namespace LacKiem.Sim
             var own = ChienTruong.CampOf(mine ? Bf.Side : Bf.Foe); var foeCamp = ChienTruong.CampOf(mine ? Bf.Foe : Bf.Side);
             bool push = ours >= BfAi.HOLD_MIN && ours >= theirs + BfAi.HOLD_PUSH;
             if (n > 1) { cx /= n; cy /= n; }
-            void wait() { if (a.State == "move") { a.State = "idle"; a.Path = new List<Pt>(); } }
             if (push)
             {
                 // Giữ đội hình khi đẩy: cách tâm đội quá LEASH ô về phía hậu doanh địch thì đứng chờ
-                if (n > 1 && Dist(a.X, a.Y, foeCamp.X, foeCamp.Y) < Dist(cx, cy, foeCamp.X, foeCamp.Y) && Dist(a.X, a.Y, cx, cy) > BfAi.LEASH) { wait(); return; }
-                BfAdvance(a, mine, dt); return;
+                if (n > 1 && Dist(a.X, a.Y, foeCamp.X, foeCamp.Y) < Dist(cx, cy, foeCamp.X, foeCamp.Y) && Dist(a.X, a.Y, cx, cy) > BfAi.LEASH) return HOLD_WAIT;
+                return HOLD_PUSH;
             }
             // Đi tới thôn giữa theo nhóm: chưa tới thôn mà đã đi trước tâm đội quá LEASH ô thì đứng chờ người sau, không tới thôn một mình
             if (n > 1)
             {
                 double da = Dist(a.X, a.Y, mid.X, mid.Y), dc = Dist(cx, cy, mid.X, mid.Y);
-                if (da > BfAi.HOLD_R && da < dc - BfAi.LEASH) { wait(); return; }
+                if (da > BfAi.HOLD_R && da < dc - BfAi.LEASH) return HOLD_WAIT;
             }
             double bx = own.X - mid.X, by = own.Y - mid.Y, bl = Math.Max(1e-6, JsMath.Hypot(bx, by)); bx /= bl; by /= bl;
             // Chỗ đứng trên vòng quanh thôn giữa, phải nhìn thẳng được từ tâm thôn: thôn có nhà, tường; chỗ sau tường thì đường đi vòng rất xa,
             // nên thử lần lượt các góc kế tiếp, không có chỗ nào thì đứng ở tâm
-            var c0 = PathFind.NearestFree(Map, new Pt(mid.X, mid.Y)) ?? new Pt(mid.X, mid.Y); Pt to = c0;
+            var c0 = PathFind.NearestFree(Map, new Pt(mid.X, mid.Y)) ?? new Pt(mid.X, mid.Y); to = c0;
             for (int j = 0; j < 8; j++)
             {
-                double ang = (s.Slot + j) * 0.83 + (mine ? 0 : Math.PI);
+                double ang = (slot + j) * 0.83 + (mine ? 0 : Math.PI);
                 double px = mid.X + bx * BfAi.HOLD_BACK + JsMath.Cos(ang) * BfAi.HOLD_RING, py = mid.Y + by * BfAi.HOLD_BACK + JsMath.Sin(ang) * BfAi.HOLD_RING;
                 var p = PathFind.NearestFree(Map, new Pt(px, py));
                 if (p != null && PathFind.ClearLine(Map, c0, p)) { to = p; break; }
             }
-            if (Dist(a.X, a.Y, to.X, to.Y) > 0.6) Chase(a, to.X, to.Y, 0.4, dt);
-            else if (a.State == "move") { a.State = "idle"; a.Path = new List<Pt>(); }
+            return HOLD_GO;
+        }
+
+        /// <summary>
+        /// Auto của người chơi ở chiến trường (Bot.ChienTruong.cs) hỏi lớp chiến thuật đội như bot phe ta, chỉ đọc: kẻ nên đánh (dồn người yếu,
+        /// chia lửa, che đồng đội máu thấp; giữ mục tiêu đang đánh nếu vẫn hợp lệ) và chỗ nên đứng khi chưa thấy địch (null là đứng chờ người sau)
+        /// </summary>
+        public Actor BfTargetFor()
+        {
+            if (Bf == null || Dead || Bf.Phase != "fight") return null;
+            var cur = Order != null ? MobAlive(Order.Target) : null;
+            if (cur != null && (cur.Kind != "bf" || BfSafe(cur))) cur = null;
+            return BfBest(Player, true, cur, out _);
+        }
+
+        /// <summary>Chỗ người chơi nên tới khi chưa thấy địch (xem BfTargetFor): quanh thôn giữa theo đội, đẩy lên thì tới ngoài vùng hòa bình địch</summary>
+        public Pt BfHoldFor()
+        {
+            if (Bf == null || Dead || Bf.Phase != "fight") return null;
+            var p = Player; int plan = BfHoldPlan(p, -1, true, out var to);
+            if (plan == HOLD_WAIT) return null;
+            if (plan == HOLD_GO) return to;
+            // Đẩy lên như BfAdvance: chưa qua thôn giữa thì tới thôn, qua rồi thì tới sát ngoài vùng hòa bình của hậu doanh địch
+            var mid = ChienTruong.MID; var foe = ChienTruong.CampOf(Bf.Foe); var own = ChienTruong.CampOf(Bf.Side);
+            if (Dist(p.X, p.Y, own.X, own.Y) <= Dist(mid.X, mid.Y, own.X, own.Y)) return PathFind.NearestFree(Map, new Pt(mid.X, mid.Y)) ?? new Pt(mid.X, mid.Y);
+            double dx = p.X - foe.X, dy = p.Y - foe.Y, d = Math.Max(1e-6, JsMath.Hypot(dx, dy)), r = ChienTruong.PEACE_R + 2;
+            return PathFind.NearestFree(Map, new Pt(foe.X + dx / d * r, foe.Y + dy / d * r)) ?? new Pt(mid.X, mid.Y);
         }
 
         /// <summary>Bỏ bộ não của mọi bot chiến trường (hết trận)</summary>

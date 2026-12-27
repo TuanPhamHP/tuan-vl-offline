@@ -1258,8 +1258,9 @@ namespace LacKiem.Sim
                 DeadBy = Actor(src)?.Name ?? "độc phát"; Emit(new DeathEvent { By = DeadBy }); Log("Bị " + DeadBy + " đánh bại.", "bad"); Rev++;
                 if (Bf != null) { Bf.Down = ChienTruong.REVIVE; Bf.MyDeaths++; BfDown(a, src); }
                 else if (GhOn) { PkDeathLoss(); var by = PcOf(src); if (by != null) PkKilledBy(by); GhReact("chet"); }
-                // Quái đang đánh đồng đội bot thì đánh tiếp
-                foreach (var m in Mobs) if (Tr(m.Target) && (Allies.Count == 0 || m.Target == p.Id)) { m.Target = 0; m.Returning = true; }
+                // Quái đang đánh đồng đội bot thì đánh tiếp. Bot chiến trường trong Mobs không phải quái, không về chỗ: trước 27/12/2026 nó bị gắn
+                // Returning mãi (TickMob bỏ qua bot nên không ai gỡ), từ đó chỉ nhận 20% sát thương tới hết trận, mỗi lần người chơi gục lại thêm vài con
+                foreach (var m in Mobs) if (m.Kind != "bf" && Tr(m.Target) && (Allies.Count == 0 || m.Target == p.Id)) { m.Target = 0; m.Returning = true; }
             }
             else if (Bf != null && (a.Kind == "bf" || a.Kind == "ally")) BfDown(a, src);
             else if (a.Kind == "mob")

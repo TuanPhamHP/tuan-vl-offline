@@ -92,7 +92,7 @@ Chủ dự án duyệt ngày 24/12/2026 trên trang duyệt. Các mục dưới 
 - **Mục tiêu phụ:** giữ cả hòm, nạn dân, thôn giữa (chủ dự án chọn phương án này, bấm Cần sửa nhưng không ghi chú; hỏi lại khi tới vòng 5).
 - **Tuyết hận:** có, nhưng nhẹ hơn JX2: mức thấp nhất công +15%, máu +15%; mức cao nhất công +30%, máu +30%.
 - **Bot nói chuyện:** có, hài hước, khiêu khích cay cú "kiểu siêu trẻ trâu"; bộ câu gửi duyệt.
-- **Auto:** không cho auto trong chiến trường; người chơi tự đánh.
+- **Auto:** chủ dự án đổi ngày 27/12/2026, auto ra trận như bot phe ta, giữ thôn giữa theo đội, dồn mục tiêu, máu thấp thì rút về hồi (`pk-ai.md` mục 5.5). Luật cũ ngày 24/12/2026 không cho auto trong chiến trường.
 - **Hệ số đòn giữa người với người:** ngày 24/12/2026 chủ dự án đổi từ 10% thành 1 (`ChienTruong.PVP_DMG`, tách khỏi hệ số PK giang hồ nhưng cùng mức), vì phòng thủ hai bên đã giảm sát thương; độc cũng theo hệ số này. Chỗ ghi 10% ở mục 5 và ở dòng đầu mục này là số cũ.
 - **Hiệu năng:** vẽ đầy đủ người gần, người xa giản lược; nhân vật có thể không nét lắm nhưng **hiệu ứng chiêu bắt buộc đủ** (không cắt hiệu ứng để giữ khung hình).
 - **Quân hàm, điểm và thưởng theo server (chủ dự án 25/12/2026, thay "công trạng chia 10" và mốc quân hàm 500 … 40.000):** mốc 15.000, 50.000, 80.000, 120.000, 250.000 và tên Binh Sĩ, Hiệu Úy, Đô Thống, Tiên Phong, Tướng Quân, Nguyên Soái; điểm mỗi mạng theo quân hàm người bị hạ cộng liên trảm; thưởng cuối trận theo `BT_EndBattle` không chia; điểm tích lũy chiến trường (`Char.MeritSpend`) chỉ có từ trận và tiêu khi đổi trang bị chiến trường. Làm ở vòng 3 của `docs/thiet-ke/trang-bi-su-mon-chien-truong.md` (mục 3.2 và Tiến độ); kinh nghiệm giữ mức đã duyệt (khoảng 30 phút luyện công, chỉ trận đầu mỗi ngày).

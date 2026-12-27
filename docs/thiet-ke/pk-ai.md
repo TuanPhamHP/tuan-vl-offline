@@ -162,14 +162,16 @@ Còn tự quyết [Đ]:
   - *Rút về hồi máu*: máu dưới 20%, hay dưới 35% mà hết bình, thì về hậu doanh (khinh công về khi được), hồi tới 95% mới ra lại.
 - **Bộ đo** `Tools/Sim/ChienTruongRun.cs` (mục 5.3).
 
-### 5.2 [Đ] Điểm tự quyết vòng C
+### 5.2 Điểm tự quyết vòng C (chủ dự án chốt 27/12/2026)
 
-1. Mọi số của `Data/BfAi.cs` (trọng số chọn mục tiêu, giữ thôn giữa, đội hình, rút).
+Chủ dự án chốt ngày 27/12/2026 giữ nguyên mọi điểm dưới đây, gồm mọi số trong `Data/BfAi.cs`, mức chia lửa và 6 bình mỗi lần sống.
+
+1. Mọi số của `Data/BfAi.cs` (trọng số chọn mục tiêu, giữ thôn giữa, đội hình, rút, chia lửa): chủ dự án chốt 27/12/2026.
 2. Thôn giữa là mục tiêu trận để giữ (trận chưa có điểm theo chỗ đứng, chỉ có điểm hạ người); đông hơn rõ mới đẩy lên hậu doanh địch.
-3. Bot chiến trường mang 6 bình mỗi lần sống; trước đó bot hồi 35% máu mỗi 10 giây không giới hạn.
+3. Bot chiến trường mang 6 bình mỗi lần sống, chủ dự án chốt 27/12/2026; trước đó bot hồi 35% máu mỗi 10 giây không giới hạn.
 4. Bot hai phe dựng như người chơi nên mạnh hơn bản cũ (bản cũ: đồ thường phẩm 1, chiêu học dở); phe ta không còn thắng áp đảo.
-5. Chia lửa (chủ dự án chốt 27/12/2026 có giới hạn, cách tính và số là [Đ]): mỗi kẻ địch chỉ cần một số người dồn theo máu còn, đủ = 3 + 5 × phần máu còn (đầy máu 8 người, còn 20% máu 4 người). Bot chưa nhắm kẻ đó mà số đồng đội đang nhắm vượt mức đủ thì mỗi người thừa trừ 0,6 điểm, nên bot sau chọn kẻ khác trong tầm. Bot đã nhắm thì giữ mục tiêu, để cả nhóm không cùng bỏ đi một lúc, và khi không còn kẻ nào khác trong tầm thì bot vẫn dồn kẻ đó. Số ở `BfAi.SPREAD_MIN`, `SPREAD_HP`, `SPREAD_K`, test `DaDuNguoiDonThiChiaLua`.
-6. Người chơi bật auto trong bộ đo đứng ở hậu doanh suốt trận (hạ 0, gục 0) ở cả bản trước lẫn bản sau. Vòng C không đổi auto của người chơi ở chiến trường, việc này chờ chủ dự án quyết.
+5. Chia lửa (chủ dự án chốt 27/12/2026 cả giới hạn, cách tính và số): mỗi kẻ địch chỉ cần một số người dồn theo máu còn, đủ = 3 + 5 × phần máu còn (đầy máu 8 người, còn 20% máu 4 người). Bot chưa nhắm kẻ đó mà số đồng đội đang nhắm vượt mức đủ thì mỗi người thừa trừ 0,6 điểm, nên bot sau chọn kẻ khác trong tầm. Bot đã nhắm thì giữ mục tiêu, để cả nhóm không cùng bỏ đi một lúc, và khi không còn kẻ nào khác trong tầm thì bot vẫn dồn kẻ đó. Số ở `BfAi.SPREAD_MIN`, `SPREAD_HP`, `SPREAD_K`, test `DaDuNguoiDonThiChiaLua`.
+6. Auto của người chơi ở chiến trường: trước đây đứng ở hậu doanh suốt trận, nay ra trận như bot phe ta theo mục 5.5 (chủ dự án chốt 27/12/2026).
 
 ### 5.3 Bộ đo (`Tools/Sim/ChienTruongRun.cs`)
 
@@ -187,3 +189,20 @@ Sáu trận 20 phút, người chơi Võ Đang Đạo Gia cấp 60. Bản trư�
 Bản trước, bot phe địch yếu hẳn nên phe ta thắng áp đảo cả sáu trận. Bản sau, hai phe ngang nhau về số hạ, còn phe địch giữ thôn giữa lâu hơn vì đông hơn (25 bot so với 19 bot, người chơi đứng ở hậu doanh). Diễn biến trận 1 cho thấy hai phe ở hậu doanh hết giai đoạn chuẩn bị rồi cùng tới thôn giữa theo nhóm, ta 16 người, địch 25 người, và trận giáp mặt đầu tiên phe đông hơn thắng. Lôi đài (660 trận), đồ sát (20 lượt × 10 phút) và sim 7 giờ cho kết quả giống từng byte với bản trước.
 
 Đo lại sau khi thêm chia lửa (`ct 6 1`, trên 531654c): thắng / thua 4 / 2 thành 5 / 1, hạ / gục của phe ta 1445 / 1400 thành 1413 / 1393. Dồn mục tiêu trung bình lúc hạ giảm từ 5,85 xuống 4,91 ở phe ta và từ 8,50 xuống 6,06 ở phe địch. Trong diễn biến trận 1, số lượt hạ có hơn 10 người cùng nhắm giảm từ 159 xuống 44. Những lượt còn lại rơi vào lúc chỉ có một kẻ địch trong tầm, như trận giáp mặt đầu tiên hay khi đuổi một kẻ lẻ. Lôi đài, đồ sát và sim 7 giờ vẫn giống từng byte với bản trước.
+
+### 5.5 Auto của người chơi ở chiến trường (27/12/2026)
+
+Nguyên nhân người chơi hạ 0, gục 0 trong bộ đo là luật cũ ngày 24/12/2026: `Bot.Think` gặp chiến trường thì dừng hẳn với dòng "Chiến trường: tự đánh, auto tạm nghỉ", nên auto không đi đâu, không đánh ai. Lỗi không nằm ở đường đi hay lưới map. Chủ dự án đổi luật ngày 27/12/2026, nay auto ra trận như bot phe ta (`Bot/Bot.ChienTruong.cs`):
+
+- Lúc chuẩn bị thì auto đứng ở hậu doanh, gục thì chờ dậy ở hậu doanh như luật trận.
+- Khai chiến thì auto hỏi `Game.BfTargetFor` để chọn kẻ đánh. Hàm này chỉ đọc và chấm điểm y như `BfPick` của bot, gồm dồn người yếu, chia lửa, che đồng đội máu thấp, rồi auto đánh kẻ đó bằng bộ chiêu thường ngày (`Fight`).
+- Chưa thấy địch thì auto hỏi `Game.BfHoldFor` để biết chỗ đứng quanh thôn giữa theo đội, cùng luật đi theo nhóm và đẩy lên của bot. Khi đẩy lên, auto dừng ngoài vùng hòa bình của hậu doanh địch.
+- Máu dưới 20%, hay dưới 35% mà hết bình sinh lực, thì auto về hậu doanh, hồi tới 95% máu rồi mới ra lại. Uống bình theo ngưỡng trong cấu hình auto như ngoài trận.
+- Auto chỉ gọi lệnh công khai của `Game` (`Attack`, `MoveTo`, `Stop`, `UsePot`), đúng quy tắc 2. Sim không vào chiến trường nên phần này không chạy trong sim.
+
+Khi cho auto ra trận thì lộ thêm hai lỗi, đã sửa cùng đợt:
+
+- **Bot phe địch thành bất tử một phần sau khi người chơi gục.** Lúc người chơi gục, `ApplyDamage` gắn `Returning` cho mọi kẻ trong `Mobs` đang nhắm người chơi, như quái về chỗ. Bot chiến trường cũng nằm trong `Mobs` nhưng `TickMob` bỏ qua nó, nên cờ đó không bao giờ được gỡ và bot chỉ nhận 20% sát thương tới hết trận. Trước đây người chơi đứng ở hậu doanh nên không gặp; khi auto ra trận, mỗi lần người chơi gục lại thêm vài bot địch bị gắn cờ, đồng đội đánh gấp đôi số chiêu mà hạ được ít hơn hẳn, và phe ta thua cả sáu trận đo thử. Nay bot chiến trường (`Kind "bf"`) không bị gắn cờ này, có test `NguoiChoiGucThiBotDichVanNhanDuSatThuong`. Bot giang hồ trong đồ sát (`Kind "pc"`) có lẽ cũng dính cùng chỗ này, nhưng chưa sửa để số đo đồ sát không lệch; việc này chờ chủ dự án quyết.
+- **Bot nhắm kẻ đang tàng hình.** `BfPick` và `BfTargetFor` giờ bỏ qua kẻ đang tàng hình (Tàn Ảnh giữ tàng hình 60 đến 120 giây), vì trước đó có lúc sáu đồng đội cùng đánh một kẻ không thấy được.
+
+Đo `ct 6 1` trên 273ae92, trước là auto đứng ở hậu doanh, sau là auto ra trận cùng hai sửa trên. Người chơi từ hạ 0, gục 0 lên hạ 242, gục 53 trong sáu trận, tức mỗi trận hạ 27 đến 50 và gục 6 đến 11. Phe ta từ 5 thắng 1 thua lên 6 thắng 0 thua, hạ / gục của phe ta từ 1413 / 1393 thành 1588 / 1272. Lôi đài, đồ sát và sim 64 giờ cho kết quả giống từng byte với bản trước.

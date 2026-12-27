@@ -1,0 +1,54 @@
+// Auto của người chơi ở chiến trường (chủ dự án chốt 27/12/2026, thay luật 24/12 "chiến trường không cho auto"): ra trận như bot phe ta, dùng
+// cùng lớp chiến thuật đội (docs/thiet-ke/pk-ai.md mục 5.5). Chọn kẻ đánh và chỗ đứng hỏi Game.BfTargetFor, Game.BfHoldFor (chỉ đọc); máu dưới
+// BfAi.RETREAT_HP, hay dưới RETREAT_DRY mà hết bình sinh lực, thì về hậu doanh hồi tới ChienTruong.BACK_AT máu rồi mới ra lại. Chỉ gọi lệnh công
+// khai của Game như người chơi. Sim không vào chiến trường, nên phần này không chạy trong sim.
+using LacKiem.Core;
+using LacKiem.Data;
+using LacKiem.Sim;
+
+namespace LacKiem.Bot
+{
+    public partial class Bot
+    {
+        /// <summary>Đang rút về hậu doanh hồi máu; nhịp đặt lại đường đi tới chỗ đứng</summary>
+        bool bfBack; double bfRepath;
+
+        /// <summary>Một nhịp nghĩ của auto ở chiến trường</summary>
+        void BfThink(double dt)
+        {
+            var g = G; var c = g.C; var p = g.Player; var f = Cfg;
+            if (g.Dead) { bfBack = false; Set("Chiến trường: chờ dậy ở hậu doanh"); return; }
+            if (g.Bf.Phase != "fight") { Set("Chiến trường: chờ khai chiến"); return; }
+            double hp = p.Hp / p.St.HpMax; bool dry = Chars.PotTotal(c, "hp") == 0;
+            if (hp < f.HpAt) g.UsePot("hp");
+            if (p.Mp / p.St.MpMax < f.MpAt) g.UsePot("mp");
+            var cp = ChienTruong.CampOf(g.Bf.Side); bool safe = Dist(p.X, p.Y, cp.X, cp.Y) < ChienTruong.PEACE_R;
+            // Rút về hồi máu: đang ra đòn thì ra nốt đòn
+            if (!bfBack && p.State != "cast" && (hp < BfAi.RETREAT_HP || (hp < BfAi.RETREAT_DRY && dry))) { bfBack = true; g.Log("Máu thấp, rút về hậu doanh hồi phục.", "bot"); }
+            if (bfBack)
+            {
+                if (safe && p.Hp >= p.St.HpMax * ChienTruong.BACK_AT) bfBack = false;
+                else
+                {
+                    Set("Chiến trường: về hậu doanh hồi phục");
+                    if (safe) { if (p.Path.Count > 0 || g.Order != null) g.Stop(); return; }
+                    bfRepath -= dt; if (g.Order != null || p.Path.Count == 0 || bfRepath <= 0) { g.MoveTo(cp.X, cp.Y); bfRepath = 1; }
+                    return;
+                }
+            }
+            if (g.Queued != null || (p.State == "cast" && p.StateT < p.CastDur * 0.5)) return;
+            var t = g.BfTargetFor();
+            if (t != null)
+            {
+                Set("Chiến trường: đánh " + t.Name);
+                var at = g.Mobs.FindAll(m => m.Kind == "bf" && m.Hp > 0 && m.Target == p.Id);
+                Fight(t, at); return;
+            }
+            var to = g.BfHoldFor();
+            if (to == null) { Set("Chiến trường: chờ đồng đội"); if (p.Path.Count > 0) g.Stop(); return; }
+            Set("Chiến trường: giữ thôn giữa");
+            if (Dist(p.X, p.Y, to.X, to.Y) <= 0.8) { if (p.Path.Count > 0) g.Stop(); return; }
+            bfRepath -= dt; if (g.Order != null || p.Path.Count == 0 || bfRepath <= 0) { g.MoveTo(to.X, to.Y); bfRepath = 1; }
+        }
+    }
+}

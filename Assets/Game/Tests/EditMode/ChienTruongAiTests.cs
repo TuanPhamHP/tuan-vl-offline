@@ -138,6 +138,44 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void AutoNguoiChoiRaTranNhuBotPheTa()
+        {
+            // Auto của người chơi (chủ dự án chốt 27/12/2026): khai chiến thì rời hậu doanh tới thôn giữa, thấy địch thì đánh, máu thấp hết bình
+            // thì rút về hậu doanh
+            var g = Fight(); var p = g.Player; var bot = new Bot.Bot(g); bot.Start();
+            var mid = ChienTruong.MID; var cp = ChienTruong.CampOf(g.Bf.Side);
+            var keep = new List<Actor> { p }; keep.AddRange(g.Allies);
+            double d0 = Dist(p, mid.X, mid.Y);
+            for (int i = 0; i < 6 / DT; i++) { Clear(g, keep.ToArray()); bot.Tick(DT); g.Tick(DT); g.Events.Clear(); }
+            Assert.Less(Dist(p, mid.X, mid.Y), d0 - 10, "rời hậu doanh đi tới thôn giữa");
+
+            var f = Foes(g)[0]; Clear(g, p, f); PutPair(g, p, f, Foes(g)[1]); var f2 = Foes(g)[1]; var fc = ChienTruong.CampOf(g.Bf.Foe); f2.X = f2.Px = fc.X; f2.Y = f2.Py = fc.Y;
+            bool hit = false;
+            for (int i = 0; i < 40 && !hit; i++) { bot.Tick(DT); g.Tick(DT); g.Events.Clear(); hit = g.Order?.Target == f.Id || f.Hp < f.St.HpMax; }
+            Assert.IsTrue(hit, "thấy địch thì đánh");
+
+            Clear(g, p); Put(g, p, 0, 0);
+            for (int t = 0; t < g.C.Pots["hp"].Count; t++) g.C.Pots["hp"][t] = 0;
+            p.Hp = p.St.HpMax * 0.15; double dc = Dist(p, cp.X, cp.Y);
+            for (int i = 0; i < 4 / DT; i++) { Clear(g, p); bot.Tick(DT); g.Tick(DT); g.Events.Clear(); }
+            Assert.Less(Dist(p, cp.X, cp.Y), dc - 3, "máu thấp hết bình thì rút về hậu doanh");
+        }
+
+        [Test]
+        public void NguoiChoiGucThiBotDichVanNhanDuSatThuong()
+        {
+            // Người chơi gục khi bot phe địch đang nhắm mình: bot không bị gắn Returning như quái về chỗ (trước 27/12/2026 nó chỉ nhận 20% sát thương
+            // tới hết trận, nên người chơi ra trận là phe ta thua)
+            var g = Fight(); var p = g.Player; var f = Foes(g)[0]; Clear(g, p, f); Put(g, p, 0, 0); Put(g, f, 2, 0);
+            g.PkMindOf(f).Target = p.Id; f.Target = p.Id; p.Hp = 1;
+            var sd = Skills.At(Skills.SKILL[Skills.Basic(g.PkMindOf(f).Char.Sect, g.PkMindOf(f).Char.Branch).Id], 1);
+            g.Zones.Add(new Zone { Id = 9e8, X = p.X, Y = p.Y, R = 2, T = 0, Dur = 1.5, Every = 0.25, Next = 0, Owner = f.Id, Skill = sd, Coef = 1, Friendly = false });
+            for (int i = 0; i < 20 && !g.Dead; i++) { g.Tick(DT); g.Events.Clear(); }
+            Assert.IsTrue(g.Dead, "người chơi gục");
+            Assert.AreNotEqual(true, f.Returning, "bot chiến trường không bị gắn về chỗ");
+        }
+
+        [Test]
         public void MauThapThiRutVeHauDoanh()
         {
             var g = Fight(); var al = g.Allies[0]; var f = Foes(g)[0]; Clear(g, al, f); Put(g, al, 0, 0); Put(g, f, 5, 0);
