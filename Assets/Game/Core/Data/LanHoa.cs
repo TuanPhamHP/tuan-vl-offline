@@ -303,7 +303,7 @@ namespace LacKiem.Data
             foreach (var x in XCL)
                 if (x.Id == id) return $"Dùng: đánh quái nhận kinh nghiệm nhân {Js.Num(x.Speed / 100).Replace('.', ',')} trong {Js.Num(x.Sec / 3600)} giờ. Đang có bình yếu hơn thì thay, thời gian cũ về 0; cùng loại thì cộng thêm thời gian.";
             foreach (var f in GU_FEED)
-                if (f.Id == id) return "Thức ăn của Cổ Mẫu (Cổ Sư Ngũ Độc, Nuôi Cổ Mẫu): độ no " + Js.Num(f.Hunger) + ", tuổi thọ " + Js.Num(f.Life) + ". Game chưa có Cổ Mẫu, tạm bán cho tiệm được.";
+                if (f.Id == id) return "Thức ăn của Cổ Mẫu (Cổ Sư Ngũ Độc, Nuôi Cổ Mẫu): độ no " + Js.Grp(f.Hunger) + ", tuổi thọ " + Js.Grp(f.Life) + ". Game chưa có Cổ Mẫu, tạm bán cho tiệm được.";
             return null;
         }
         public static GoodsLook Look(string id) => id == null ? null : GOODS[id];
