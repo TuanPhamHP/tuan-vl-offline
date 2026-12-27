@@ -512,9 +512,11 @@ PETS = {'PET_LINHDIEU': '七彩貂', 'TK_SUGIA': '王安石', 'TK_CHO': '看门�
         'SP_DUONGMON': '唐门副门主', 'SP_VODANG': '武当护法', 'SP_NGUDOC': '五毒护法',
         # NPC danh vọng ở Đại Lý phủ (docs/thiet-ke/danh-vong.md vòng D4): Thiên Khải là mẫu 天王副帮主 (lưới passby 023a, texture 023b),
         # Trư Tiểu Bạch là 小白公猪 (enemy 222); đưa vào gói của map 400 như các NPC khác của Đại Lý phủ
-        'DV_THIENKHAI': '天王副帮主', 'DV_TRUTIEUBACH': '小白公猪'}
+        'DV_THIENKHAI': '天王副帮主', 'DV_TRUTIEUBACH': '小白公猪',
+        # Boss Lan Hoa (Data/LanHoa.cs, docs/thiet-ke/boss-lan-hoa.md): mẫu lanhua_viet mang NpcResType 师门秘室杨门弓骑守卫9 (enemy 206), ra ở map 606
+        'LH_LANHOA': '师门秘室杨门弓骑守卫9'}
 # Map gốc đặt model vào gói (mặc định 100, Tuyền Châu)
-PET_MAP = {'DV_THIENKHAI': 400, 'DV_TRUTIEUBACH': 400}
+PET_MAP = {'DV_THIENKHAI': 400, 'DV_TRUTIEUBACH': 400, 'LH_LANHOA': 606}
 PET_LOOK = {}
 for const, dn in PETS.items():
     m, _ = look_model(dn)

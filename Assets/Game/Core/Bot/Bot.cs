@@ -111,9 +111,10 @@ namespace LacKiem.Bot
             if (e.T == "kill") s.Kills++;
             if (e is DeathEvent de)
             {
-                // Chết ở boss thế giới tính riêng (Bot.WorldBoss.cs), không đẩy auto sang bãi dễ hay tự tắt
-                s.Deaths++; if (WbFighting) WbDied(); else deathsAt.Add(G.C.Clock); var ban = new BanT { Pow = Chars.CharPower(G.C) * 1.1, At = G.C.Clock + 1500 };
-                if (!WbFighting && Caution >= 6)
+                // Chết ở boss thế giới, Lan Hoa tính riêng (Bot.WorldBoss.cs, Bot.LanHoa.cs), không đẩy auto sang bãi dễ hay tự tắt
+                bool bossFight = WbFighting || LhFighting;
+                s.Deaths++; if (WbFighting) WbDied(); else if (LhFighting) LhDied(); else deathsAt.Add(G.C.Clock); var ban = new BanT { Pow = Chars.CharPower(G.C) * 1.1, At = G.C.Clock + 1500 };
+                if (!bossFight && Caution >= 6)
                 {
                     string here = G.Map.Def.Id; double now = G.C.Clock; farmDeaths.Add((here, now)); farmDeaths.RemoveAll(x => x.At < now - FARM_WIN);
                     int nHere = 0; foreach (var x in farmDeaths) if (x.Map == here) nHere++;
@@ -157,6 +158,8 @@ namespace LacKiem.Bot
             if (SongHold(dt) || StayHold() || DanceHold(dt)) return;
             // Boss thế giới (Bot.WorldBoss.cs): đủ điều kiện thì tới đánh, mở hộp, xong thì quay lại
             if (WbHold(dt)) return;
+            // Boss Lan Hoa (Bot.LanHoa.cs): cùng luật boss thế giới, sau boss thế giới
+            if (LhHold(dt)) return;
             if (Simple) { ThinkSimple(dt); return; }
             if (Hunt) { ThinkHunt(dt); return; }
             WatchSide(dt); WatchSect(dt);

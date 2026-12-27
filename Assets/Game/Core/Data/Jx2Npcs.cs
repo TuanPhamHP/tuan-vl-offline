@@ -121,6 +121,9 @@ namespace LacKiem.Data
         /// <summary>Look.Model của DV_TRUTIEUBACH (小白公猪): thú nuôi, NPC, quái riêng của phó bản</summary>
         public const string DV_TRUTIEUBACH = "jx2:enemy_222_222_222a:80";
 
+        /// <summary>Look.Model của LH_LANHOA (师门秘室杨门弓骑守卫9): thú nuôi, NPC, quái riêng của phó bản</summary>
+        public const string LH_LANHOA = "jx2:enemy_206_206_206_206:60";
+
         /// <summary>MobDef của mọi quái có trong NpcSort của các map gốc (World.MOBS nối thêm). Id "jxm_&lt;dòng mẫu server&gt;"</summary>
         public static readonly List<MobDef> MOBS = new List<MobDef>
         {

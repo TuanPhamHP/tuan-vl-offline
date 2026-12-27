@@ -367,5 +367,16 @@ for _i, _g in enumerate([
 ]):
     AT[CV_FIRST_CELL + _i] = _g
 
+# Boss Lan Hoa (Data/LanHoa.cs LH_CELL, docs/thiet-ke/boss-lan-hoa.md), ô cố định 330 tới 333 (AT): Mảnh Băng thạch 2/1/148, Băng thạch 2/1/149,
+# Bồng Lai Lộ Thủy 2/1/1052 và Bồng Lai Tiên Thủy 2/1/1012 dùng chung một tranh như client, Chân thỏ 2/1/112 (tranh lớn theo other.txt)
+LH_FIRST_CELL = 330
+for _i, _g in enumerate([
+    ('manh_bang_thach', _O + 'spec_005a0.spr', 'Mảnh Băng thạch'),
+    ('bang_thach', _O + 'spec_006a0.spr', 'Băng thạch'),
+    ('bong_lai_thuy', _O + '蓬莱仙水a0.spr', 'Bồng Lai Lộ Thủy, Bồng Lai Tiên Thủy'),
+    ('chan_tho', _O + 'secr_005a0.spr', 'Chân thỏ'),
+]):
+    AT[LH_FIRST_CELL + _i] = _g
+
 if __name__ == '__main__':
     main()

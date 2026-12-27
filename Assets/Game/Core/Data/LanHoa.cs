@@ -1,0 +1,226 @@
+// Boss Lan Hoa (兰花BOSS) theo server JX2 (docs/thiet-ke/boss-lan-hoa.md; chủ dự án chốt 27/12/2026): boss dã ngoại ra mỗi ngày hai lần
+// 9 giờ 30 và 14 giờ 30 theo giờ GMT+7 của đồng hồ game, mỗi lần một giờ, ở Thiên Môn trận nội (map 606 của server, script/gmscript.lua
+// create_lanhua_boss_viet; tbMapID ghi "Tài nguyên chiến"). Chỉ số giữ đúng npcs.txt dòng lanhua_viet (cấp 95, 10 triệu sinh lực), bảng rơi
+// đủ 55 dòng của droprate/boss/npcdropratelanhua_viet.ini với 10 lượt rơi (cột "Số lượng vật rơi"). Luật chạy ở Sim/Game.LanHoa.cs.
+// Server sinh kèm Anh Tử (yingzi_viet, cùng bảng rơi); game chỉ làm Lan Hoa theo lời giao của chủ dự án [Đ].
+using System;
+using System.Collections.Generic;
+using LacKiem.Core;
+
+namespace LacKiem.Data
+{
+    /// <summary>
+    /// Một dòng bảng rơi Lan Hoa: tên server, vật phẩm g, d, p, trọng số RandRate (trên RandRange 100.000); trao: món hàng của game (Goods), mẫu
+    /// đồ items.tsv (Tpl), mật tịch (Book), Túi Hành Trang (Bag, mở luôn theo lanhua_bag.lua); News là báo toàn server khi trúng
+    /// </summary>
+    public sealed class LhDrop
+    {
+        public string Name; public int G, D, P; public double W;
+        public string Goods, Tpl; public int Book; public bool Bag, News;
+    }
+
+    public static class LanHoa
+    {
+        /* ---------- Lịch (chủ dự án chốt 27/12/2026; server chạy create_boss.lua lúc 10:15, 18:15, 22:15 nhưng main() rỗng) ---------- */
+        /// <summary>Giờ ra mỗi ngày (phút tính từ 0 giờ GMT+7): 9 giờ 30 và 14 giờ 30</summary>
+        public static readonly int[] SLOT_MIN = { 9 * 60 + 30, 14 * 60 + 30 };
+        /// <summary>Boss đứng một giờ rồi biến mất (chủ dự án chốt; server SetNpcLifeTime 3 giờ)</summary>
+        public const double LIFE = 3600;
+
+        const double DAY_MS = 86400e3, TZ_MS = Economy.TZ_OFFSET_H * 3600e3;
+        /// <summary>Mốc bắt đầu (ms UTC) của đợt i trong ngày day (Economy.DayOf)</summary>
+        public static double SlotStart(double day, int i) => day * DAY_MS - TZ_MS + SLOT_MIN[i] * 60e3;
+        /// <summary>Đợt đang chạy lúc epochMs (0, 1), −1 khi ngoài cả hai khung; start là mốc bắt đầu</summary>
+        public static int SlotAt(double epochMs, out double start)
+        {
+            double day = Economy.DayOf(epochMs);
+            for (int i = 0; i < SLOT_MIN.Length; i++)
+            {
+                double s = SlotStart(day, i);
+                if (epochMs >= s && epochMs < s + LIFE * 1000) { start = s; return i; }
+            }
+            start = double.NaN; return -1;
+        }
+        /// <summary>Khóa duy nhất của một đợt (ngày × 2 + đợt), lưu ở c.Mats[K_DONE] khi boss đã gục hay đã đi</summary>
+        public static double SlotKey(double day, int i) => day * SLOT_MIN.Length + i;
+        /// <summary>Mốc bắt đầu đợt kế tiếp chưa hết giờ tính từ epochMs (kể cả đợt đang chạy)</summary>
+        public static double NextStart(double epochMs)
+        {
+            double day = Economy.DayOf(epochMs);
+            for (int k = 0; k < 2; k++)
+                for (int i = 0; i < SLOT_MIN.Length; i++) { double s = SlotStart(day + k, i); if (epochMs < s + LIFE * 1000) return s; }
+            return SlotStart(day + 2, 0);
+        }
+        /// <summary>
+        /// Chỗ ra (0..3 trong LanHoaGen.POS) của đợt bắt đầu lúc startMs: server truyền nIndex khi gọi, game rút bằng hạt giống năm-tháng-ngày-giờ
+        /// như boss thế giới (WorldBoss.Seed) [Đ]
+        /// </summary>
+        public static int PosOf(double startMs) => (int)new Rng(WorldBoss.Seed(startMs)).Int(0, PosCount - 1);
+        public static int PosCount => LanHoaGen.POS.Length / 2;
+        /// <summary>Khóa c.Mats: khóa đợt gần nhất đã xong (bị hạ hay hết giờ), mở lại game giữa đợt thì boss không ra lại</summary>
+        public const string K_DONE = "lh_xong";
+
+        /// <summary>
+        /// Một khung giờ trong ngày của đồng hồ game: "on" đang có boss, "done" khung đã qua hay boss đã gục, "wait" chưa tới; Start, End là mốc
+        /// (ms UTC). Dùng cho thẻ ở tab Hoạt động
+        /// </summary>
+        public struct SlotInfo { public string State; public double Start, End; }
+        /// <summary>Hai khung của ngày chứa epochMs; doneKey là c.Mats[K_DONE] (khung có khóa không lớn hơn thì đã xong)</summary>
+        public static SlotInfo[] Today(double epochMs, double doneKey)
+        {
+            double day = Economy.DayOf(epochMs); var r = new SlotInfo[SLOT_MIN.Length];
+            for (int i = 0; i < r.Length; i++)
+            {
+                double s = SlotStart(day, i), e = s + LIFE * 1000;
+                bool done = epochMs >= e || doneKey >= SlotKey(day, i);
+                r[i] = new SlotInfo { Start = s, End = e, State = done ? "done" : epochMs >= s ? "on" : "wait" };
+            }
+            return r;
+        }
+
+        /* ---------- Chỉ số (npcs.txt dòng lanhua_viet) ---------- */
+        public const string ID = "lanhua", NAME = "Lan Hoa";
+        /// <summary>Cấp 95, sinh lực 10.000.000, ngoại công và nội công 3200–3500, chính xác 3200, né 80</summary>
+        public const double LVL = 95, HP = 10000000, ATK_MIN = 3200, ATK_MAX = 3500, ACC = 3200, DODGE = 80;
+        /// <summary>Phòng thủ ngoại 0 điểm, 36%; phòng thủ nội 99000 điểm, 36% (cột 18 tới 21 của npcs.txt, đọc như boss sư môn)</summary>
+        public const double PDEF = 0, PDEF_P = 0.36, MDEF = 99000, MDEF_P = 0.36;
+        /// <summary>Cột Phạm vi 300 đơn vị thế giới (một ô sim 96 đơn vị); AI 5 nên chủ động đánh người trong tầm</summary>
+        public const double AGGRO = 300.0 / 96;
+        /// <summary>
+        /// Server không đặt điều kiện đánh. Auto đi đánh (cùng luật boss thế giới: đủ cấp, đã vào phái) từ cấp AUTO_LVL, kém cấp boss 5 [Đ]
+        /// </summary>
+        public const double AUTO_LVL = 90;
+        /// <summary>Kinh nghiệm của mẫu (Trị kinh nghiệm 1) cho đội hạ boss, theo số JX2, quy đổi bằng WorldBoss.Xp như boss sư môn</summary>
+        public const double KILL_XP = 8000;
+        /// <summary>
+        /// Chiêu của mẫu: 710 "NPC tấn công tiễn 2" cấp 2 và 638 "Đánh nội công (phổ thông)" cấp 1, mỗi chiêu 50%. Game cho đánh thường tầm xa
+        /// bằng tên (MobDef.Proj), mỗi lần một mũi như quái thường [Đ]; tầm bắn RANGE ô [Đ]
+        /// </summary>
+        public const double RANGE = 5;
+        /// <summary>
+        /// lanhua_viet.ini: sinh lực dưới 5% thì tung 664 "BOSS Duy trì sát thương phạm vi lớn" cấp 2 (đạn "Thiên La Đóng Băng"), SpringDelay 120
+        /// phút nên mỗi đợt một lần. Game dựng vùng băng quanh boss: bán kính, trễ, thời gian, nhịp gây sát thương, hệ số mỗi nhịp [Đ]
+        /// </summary>
+        public const double SPRING_HP = 0.05, SPRING_R = 4, SPRING_DELAY = 1, SPRING_DUR = 8, SPRING_EVERY = 0.5, SPRING_K = 0.5;
+        public const string SPRING_NAME = "Thiên La Đóng Băng";
+        /// <summary>
+        /// Model 师门秘室杨门弓骑守卫9 (cột NpcResType; client image\enemy\206, cao 180, tỉ lệ 60), cung kỵ Dương Môn cưỡi ngựa. Theo quy ước gen_npcs.py:
+        /// Scale = 180 / 130 nhân 1,3 của boss, kẹp 1,8; tốc chạy 100 của server đổi 2,2 + 0,08 × 100, kẹp 3,8; khung đòn 27 đổi 1,13 giây
+        /// </summary>
+        public static readonly MobDef MOB = new MobDef
+        {
+            Id = ID, Name = NAME, Look = new Look { Body = "human", Model = Jx2Npcs.LH_LANHOA, Scale = 1.8 }, Hp = 1, Atk = 1, Spd = 3.8, Range = RANGE,
+            AtkCd = 1.13, Xp = 0, Aggro = AGGRO, Elem = "vo", Boss = true, Proj = "arrow", Recover = 17,
+        };
+
+        /* ---------- Tin hệ thống (câu của server, sửa cho xuôi) ---------- */
+        public static string MapName => World.MAP[LanHoaGen.MAP]?.Name ?? "Thiên Môn trận nội";
+        /// <summary>Msg2Global của create_lanhua_boss_viet ("Có người nhìn thấy Lan Hoa và Anh Tử xuất hiện tại …"), bỏ Anh Tử</summary>
+        public static string SayAppear() => $"Có người nhìn thấy {NAME} xuất hiện tại {MapName}.";
+        public static string SayKilled(string killer) => $"Sau một hồi chiến đấu kịch liệt, cuối cùng {NAME} đã bị {killer} tiêu diệt thành công.";
+        /// <summary>Hết giờ mà chưa bị hạ [Đ]</summary>
+        public static string SayGone() => $"{NAME} ở {MapName} đã bỏ đi, hẹn giang hồ lần sau.";
+        public static string SayLucky(string who, string item) => $"Chúc mừng người chơi {who} hạ {NAME} nhận được {item}!";
+
+        /* ---------- Bảng rơi (droprate/boss/npcdropratelanhua_viet.ini) ---------- */
+        /// <summary>RandRange của tệp; mỗi lượt gieo một số trong [0, RAND) rồi lấy dòng theo trọng số cộng dồn, vượt tổng (99.995) là không rơi</summary>
+        public const double RAND = 100000;
+        /// <summary>Cột "Số lượng vật rơi" của npcs.txt</summary>
+        public const int ROLLS = 10;
+        /// <summary>Túi Hành Trang 2/1/30072 (lanhua_bag.lua): Đông Phương Long Châu 0/102/24 50%, Như ý 0/102/23 25%, Cát Tường 0/102/22 25%</summary>
+        public static readonly (string Tpl, double W)[] BAG = { ("102_24", 50), ("102_23", 25), ("102_22", 25) };
+
+        /// <summary>Món mới (khóa c.Mats, không đổi cấu trúc save)</summary>
+        public const string MANH_BANG = "manh_bang_thach", BANG = "bang_thach", BL_LO = "bong_lai_lo_thuy", BL_TIEN = "bong_lai_tien_thuy", CHAN_THO = "chan_tho";
+
+        static LhDrop G(string name, int d, int p, double w, string goods) => new LhDrop { Name = name, G = 2, D = d, P = p, W = w, Goods = goods };
+        static LhDrop E(string name, int d, int p, double w, string tpl) => new LhDrop { Name = name, G = 0, D = d, P = p, W = w, Tpl = tpl };
+        static LhDrop B(string name, int p, double w, bool news = false) => new LhDrop { Name = name, G = 0, D = 107, P = p, W = w, Book = p, News = news };
+
+        /// <summary>
+        /// 55 dòng theo đúng thứ tự tệp. Đồ dáng người 2 và 4 của JX2 (35, 36, 71, 72) game chưa dựng nên trao món cùng giới dáng 1, 3 (17, 18, 53,
+        /// 54), cùng chỉ số [Đ]. Năm món game chưa có (Mảnh Băng thạch, Băng thạch, Bồng Lai Lộ Thủy, Bồng Lai Tiên Thủy, Chân thỏ) thêm vào GOODS
+        /// </summary>
+        public static readonly LhDrop[] DROP =
+        {
+            G("Nhân Sâm Vạn Năm", 1, 30071, 11000, MonPhoBan.NHAN_SAM_VN),
+            G("Mảnh Thiên thạch", 2, 7, 8000, MonPhoBan.MANH_TT),
+            G("Thiên thạch", 2, 8, 10000, WeaponKf.THIEN_THACH),
+            G("Mảnh Băng thạch", 1, 148, 3990, MANH_BANG),
+            G("Băng thạch", 1, 149, 2660, BANG),
+            G("Bồng Lai Lộ Thủy", 1, 1052, 4000, BL_LO),
+            G("Bồng Lai Tiên Thủy", 1, 1012, 4000, BL_TIEN),
+            G("Chân thỏ", 1, 112, 15000, CHAN_THO),
+            G("Vạn Nhẫn chưa giám định", 1, 375, 1000, "hop_vk76_375"), G("Hỏa Tinh chưa giám định", 1, 376, 1000, "hop_vk76_376"),
+            G("Liệt Diệm chưa giám định", 1, 377, 1000, "hop_vk76_377"), G("Mãn Thiên Hoa Vũ chưa giám định", 1, 378, 1000, "hop_vk76_378"),
+            G("Cổ Đính chưa giám định", 1, 379, 1000, "hop_vk76_379"), G("Hi Nhân Cầm chưa giám định", 1, 380, 1000, "hop_vk76_380"),
+            G("Thần Hành chưa giám định", 1, 381, 1000, "hop_vk76_381"), G("A La Hán Trượng chưa giám định", 1, 382, 1000, "hop_vk76_382"),
+            G("Đại Hào Lôi Thương chưa giám định", 1, 383, 1000, "hop_vk76_383"), G("Thần Cung chưa giám định", 1, 384, 1000, "hop_vk76_384"),
+            G("Mãnh Hổ chưa giám định", 1, 385, 1000, "hop_vk76_385"), G("Lăng Phong chưa giám định", 1, 386, 1000, "hop_vk76_386"),
+            E("Sơn Quỷ Diện", 103, 17, 1000, "103_17"), E("Mật Thần quán", 103, 18, 1000, "103_18"),
+            E("Sơn Quỷ huyết y", 100, 17, 1000, "100_17"), E("Thiên Giáng bào", 100, 18, 1000, "100_18"),
+            E("Sát Kiếp trang", 101, 17, 1000, "101_17"), E("Ô Tàm trang", 101, 18, 1000, "101_18"),
+            E("Chung Quỳ diện", 103, 35, 1000, "103_17"), E("Dị Thần cân", 103, 36, 1000, "103_18"),
+            E("Huyết Hà Quỷ Vương giáp", 100, 35, 1000, "100_17"), E("Long Bá Ô kim y", 100, 36, 1000, "100_18"),
+            E("Huyết Hà trang", 101, 35, 1000, "101_17"), E("Thiên Cương Trang", 101, 36, 1000, "101_18"),
+            E("Tu La", 103, 53, 1000, "103_53"), E("Chu Tước", 103, 54, 1000, "103_54"),
+            E("Thiên y", 100, 53, 1000, "100_53"), E("Phi Thiên Thái Thường", 100, 54, 1000, "100_54"),
+            E("Hổ Tiếu", 101, 53, 1000, "101_53"), E("Thái Thanh", 101, 54, 1000, "101_54"),
+            E("Vu Hàm", 103, 71, 1000, "103_53"), E("Trường sinh", 103, 72, 1000, "103_54"),
+            E("Vô Song Đấu y", 100, 71, 1000, "100_53"), E("Ngũ Sắc Nghê Thường", 100, 72, 1000, "100_54"),
+            E("Hồng Ngọc", 101, 71, 1000, "101_53"), E("Xuất Vân", 101, 72, 1000, "101_54"),
+            B("Chiêm Y Phổ", 66, 75), B("Thiên Hà Mật tịch", 64, 75), B("Tử Hà Mật tịch", 65, 75),
+            B("Ngũ Quỷ Mật tịch", 63, 1000), B("Bổ Kim Mật tịch", 61, 1000), B("Bổ Thạch Mật tịch", 62, 1000), B("Tu La Mật tịch", 60, 1000),
+            B("Kim Thiền Phổ", 59, 1000),
+            new LhDrop { Name = "Sổ tay chế tạo vũ khí", G = 2, D = 0, P = 397, W = 100, Goods = BossSuMon.SO_TAY },
+            B("Ngũ Hành Mật tịch", 155, 10, true),
+            new LhDrop { Name = "Túi Hành Trang", G = 2, D = 1, P = 30072, W = 10, Bag = true, News = true },
+        };
+        /// <summary>Tổng trọng số của bảng (99.995)</summary>
+        public static double SumW() { double s = 0; foreach (var d in DROP) s += d.W; return s; }
+        /// <summary>Dòng ứng số ngẫu nhiên r trong [0, 1): r × RAND rơi vào khoảng cộng dồn của dòng nào; vượt tổng thì null (không rơi)</summary>
+        public static LhDrop Roll(double r)
+        {
+            double x = r * RAND;
+            foreach (var d in DROP) { if (x < d.W) return d; x -= d.W; }
+            return null;
+        }
+        /// <summary>Mẫu đồ của Túi Hành Trang theo số ngẫu nhiên r trong [0, 1) (random(1, 100) của lanhua_bag.lua)</summary>
+        public static string BagRoll(double r)
+        {
+            double x = r * 100;
+            foreach (var (t, w) in BAG) { if (x < w) return t; x -= w; }
+            return BAG[BAG.Length - 1].Tpl;
+        }
+        /// <summary>Tỉ lệ một lượt rơi ra cuốn n (0 khi bảng không có)</summary>
+        public static double BookP(int n) { double s = 0; foreach (var d in DROP) if (d.Book == n) s += d.W; return s / RAND; }
+
+        /* ---------- Món mới (game chưa có) ---------- */
+        /// <summary>
+        /// Tên, lời dẫn lấy nguyên cột "Thuyết minh" của other.txt (bỏ mã màu), tranh là icon gốc trong atlas Jx2Goods (ô LH_CELL trở đi,
+        /// Tools/Jx2Gen/gen_goods.py). Chưa có công dụng: nhận, cất, bán được như món thưởng boss thế giới [Đ]
+        /// </summary>
+        public const int LH_CELL = 330;
+        public static readonly JsMap<GoodsLook> GOODS = new JsMap<GoodsLook>
+        {
+            [MANH_BANG] = new GoodsLook { Name = "Mảnh Băng thạch", Kind = "Nguyên liệu", Desc = "Dùng để tăng cấp vũ khí.", Art = "jx2goods:" + LH_CELL, Quality = 1 },
+            [BANG] = new GoodsLook { Name = "Băng thạch", Kind = "Nguyên liệu", Desc = "Dùng để tăng cấp vũ khí.", Art = "jx2goods:" + (LH_CELL + 1), Quality = 2 },
+            [BL_LO] = new GoodsLook { Name = "Bồng Lai Lộ Thủy", Kind = "Dược phẩm", Desc = "Lộ thủy đến từ Bồng Lai tiên đảo. Đánh quái nhân 1.2 kinh nghiệm trong 2 giờ.", Art = "jx2goods:" + (LH_CELL + 2), Quality = 2 },
+            [BL_TIEN] = new GoodsLook { Name = "Bồng Lai Tiên Thủy", Kind = "Dược phẩm", Desc = "Dược thủy đến từ Bồng Lai tiên đảo. Đánh quái nhân 1.5 kinh nghiệm trong 2 giờ.", Art = "jx2goods:" + (LH_CELL + 2), Quality = 3 },
+            [CHAN_THO] = new GoodsLook { Name = "Chân thỏ", Kind = "Vật phẩm", Desc = "Có thể đem lại điều may mắn.", Art = "jx2goods:" + (LH_CELL + 3), Quality = 1 },
+        };
+        /// <summary>Giá bán cho tiệm (Đồng) [Đ: theo cột Giá của other.txt nhân 10, Bồng Lai giá 0 nên lấy như nguyên liệu boss thế giới]</summary>
+        public static readonly JsMap<double> SELL = new JsMap<double>
+        {
+            [MANH_BANG] = 20, [BANG] = 60, [BL_LO] = 200, [BL_TIEN] = 400, [CHAN_THO] = 200,
+        };
+        public static GoodsLook Look(string id) => id == null ? null : GOODS[id];
+        /// <summary>Món mới đang có trong c.Mats (phần tự do hay phần khóa), để Túi đồ hiện ô</summary>
+        public static List<string> BagOwned(JsMap<double> mats)
+        {
+            var r = new List<string>(); if (mats == null) return r;
+            foreach (var kv in GOODS) if (mats[Shops.MatKey(kv.Key, false)] >= 1 || mats[Shops.MatKey(kv.Key, true)] >= 1) r.Add(kv.Key);
+            return r;
+        }
+    }
+}

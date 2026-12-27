@@ -81,7 +81,7 @@ namespace LacKiem.Runtime.UI
         static readonly string[] SelOf = new string[3];
         static readonly string[] NV_SUBS = { "Chính tuyến", "Phụ tuyến", "Hằng ngày" };
         /// <summary>Tab con Hoạt động: ba hoạt động cũ rồi năm phó bản theo cấp vào (thứ tự khớp H_BOSS … H_YV)</summary>
-        static readonly string[] HD_SUBS = { "Boss thế giới", "Tàng Kiếm", "Chiến trường", "Vạn Kiếm Trũng", "Địa Huyền Cung", "Thái Nhất Tháp", "Lương Sơn", "Kiếm Đãng", "Boss sư môn" };
+        static readonly string[] HD_SUBS = { "Boss thế giới", "Tàng Kiếm", "Chiến trường", "Vạn Kiếm Trũng", "Địa Huyền Cung", "Thái Nhất Tháp", "Lương Sơn", "Kiếm Đãng", "Boss sư môn", "Lan Hoa" };
 
         Dim d; bool sheet, tall; double rev = -1, sig = -1;
         /// <summary>Khung ngoài: thẻ nổi khi chạm ô quà gắn vào đây</summary>
@@ -490,11 +490,11 @@ namespace LacKiem.Runtime.UI
             // Năm phó bản: tnth, yvh là bản Anh Hùng của Thái Nhất Tháp, Kiếm Đãng
             string pbk = k == "tnth" ? "tnt" : k == "yvh" ? "yv" : k;
             int pbi = pbk == "vkt" ? H_VKT : pbk == "dhc" ? H_DHC : pbk == "tnt" ? H_TNT : pbk == "ls" ? H_LS : pbk == "yv" ? H_YV : -1;
-            bool hd = k.StartsWith("boss", StringComparison.Ordinal) || k.StartsWith("tk", StringComparison.Ordinal) || k == "ct" || k == "bsm" || pbi >= 0;
+            bool hd = k.StartsWith("boss", StringComparison.Ordinal) || k.StartsWith("tk", StringComparison.Ordinal) || k == "ct" || k == "bsm" || k == "lh" || pbi >= 0;
             if (k.StartsWith("sk", StringComparison.Ordinal)) { SkSeed(g, k); return "quests"; }
             Tab = hd ? T_HD : T_NV;
             SubOf[T_NV] = k == "phu" ? S_PHU : k == "ngay" ? S_NGAY : S_CHINH;
-            SubOf[T_HD] = pbi >= 0 ? pbi : k.StartsWith("tk", StringComparison.Ordinal) ? H_TK : k == "ct" ? H_CT : k == "bsm" ? H_BSM : H_BOSS;
+            SubOf[T_HD] = pbi >= 0 ? pbi : k.StartsWith("tk", StringComparison.Ordinal) ? H_TK : k == "ct" ? H_CT : k == "bsm" ? H_BSM : k == "lh" ? H_LH : H_BOSS;
             if (go == null) SelOf[S_CHINH] = SelOf[S_PHU] = SelOf[S_NGAY] = null;
             if (hd)
             {

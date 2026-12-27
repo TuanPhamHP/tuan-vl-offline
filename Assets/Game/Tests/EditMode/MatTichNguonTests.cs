@@ -48,7 +48,9 @@ namespace LacKiem.Tests
             Assert.AreEqual(0.0001, MatTichNguon.MOB_DROP["jxm_57"].P, 1e-12, "Mãng Khấu rơi Chiêm Y Phổ 100/1.000.000");
             Assert.AreEqual(66, MatTichNguon.MobDrop("jxm_57", 0.00009)); Assert.AreEqual(0, MatTichNguon.MobDrop("jxm_57", 0.0001));
             Assert.AreEqual(0, MatTichNguon.MobDrop("jxm_187", 0), "quái khác không rơi");
-            Assert.IsFalse(MatTichNguon.MOB_DROP.Values.Any(v => v.Book == 155), "Lan Hoa chưa có nên Ngũ Hành không rơi [Đ]");
+            // Ngũ Hành 155 chỉ rơi từ boss Lan Hoa (Data/LanHoa.DROP, 10/100.000 mỗi lượt), quái thường không rơi
+            Assert.IsFalse(MatTichNguon.MOB_DROP.Values.Any(v => v.Book == 155), "quái thường không rơi Ngũ Hành");
+            Assert.AreEqual(0.0001, LanHoa.BookP(155), 1e-12, "Lan Hoa rơi Ngũ Hành");
         }
 
         [Test]

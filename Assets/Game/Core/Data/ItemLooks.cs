@@ -461,6 +461,8 @@ namespace LacKiem.Data
             var lp = ThuongHai.Look(id); if (lp != null) return lp;
             // Món thưởng boss thế giới game chưa có (Data/WorldBoss): tên, lời dẫn, icon gốc JX2
             var wb = WorldBoss.Look(id); if (wb != null) return wb;
+            // Món rơi của boss Lan Hoa game chưa có (Data/LanHoa)
+            var lh = LanHoa.Look(id); if (lh != null) return lh;
             // Ngựa bán ở Ngự Các (Data/Mounts): thẻ dựng từ bảng ngựa; Art "ngua:<id>" để ItemArt lấy icon ở Resources/Icons/Mounts
             var md = Mounts.Get(id);
             if (md != null)

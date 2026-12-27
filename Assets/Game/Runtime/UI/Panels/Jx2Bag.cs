@@ -51,6 +51,8 @@ namespace LacKiem.Runtime.UI
             foreach (var id in ThuongHai.BagOwned(c.Mats)) r.Add(new Slot { Goods = id });
             // Món thưởng boss thế giới game chưa có công dụng (Data/WorldBoss.GOODS)
             foreach (var id in WorldBoss.BagOwned(c.Mats)) r.Add(new Slot { Goods = id });
+            // Món rơi của boss Lan Hoa game chưa có công dụng (Data/LanHoa.GOODS)
+            foreach (var id in LanHoa.BagOwned(c.Mats)) r.Add(new Slot { Goods = id });
             return r;
         }
 

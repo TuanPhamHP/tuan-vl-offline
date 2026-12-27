@@ -1236,6 +1236,8 @@ namespace LacKiem.Sim
                 if (IsWb(a)) { WbDie(a, src); return; }
                 // Boss sư môn: kinh nghiệm của mẫu, Túi tùy thân, Túi cao thủ quanh xác (Sim/Game.BossSuMon.cs)
                 if (IsBsm(a)) { BsmDie(a, src); return; }
+                // Boss Lan Hoa: kinh nghiệm của mẫu, 10 lượt rơi theo bảng server (Sim/Game.LanHoa.cs)
+                if (IsLh(a)) { LhDie(a, src); return; }
                 // Quái do bot giang hồ hạ: người chơi không được gì
                 if (Pcs.Count > 0) { KsDone(a, src); if (PcOf(src) != null) { PcKillMob(a); return; } }
                 KillMob(a);
@@ -1577,7 +1579,8 @@ namespace LacKiem.Sim
             var d = m.Def; var t = Actor(m.Target); if (t == null || t.Hp <= 0) return;
             if (!string.IsNullOrEmpty(d.Proj))
             {
-                int n = d.Boss == true ? 3 : 1; double b = JsMath.Atan2(t.Y - m.Y, t.X - m.X);
+                // Boss bắn ba mũi; Lan Hoa bắn một mũi như chiêu tên của mẫu server (Data/LanHoa.RANGE)
+                int n = d.Boss == true && !IsLh(m) ? 3 : 1; double b = JsMath.Atan2(t.Y - m.Y, t.X - m.X);
                 for (int i = 0; i < n; i++) { double a = b + (n > 1 ? (i - 1) * 0.28 : 0); Projs.Add(new Projectile { Id = nid++, X = m.X, Y = m.Y, Vx = JsMath.Cos(a) * 7.5, Vy = JsMath.Sin(a) * 7.5, Left = d.Range + 2.5, Owner = m.Id, Coef = 1, Pierce = false, Hit = new List<double>(), Fx = d.Proj, Color = d.Look.C3, Friendly = false, R = 0.4 }); }
             }
             else if (Dist(m.X, m.Y, t.X, t.Y) < d.Range + 0.9) { Emit(new FxEvent { Fx = "claw", X = t.X, Y = t.Y, Dir = m.Dir, R = 0.6, Color = "#f3e6d0" }); Hit(m, t, 1); }

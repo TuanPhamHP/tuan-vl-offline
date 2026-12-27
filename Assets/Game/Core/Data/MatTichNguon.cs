@@ -75,7 +75,7 @@ namespace LacKiem.Data
         /// <summary>
         /// Quái game jxm_&lt;dòng npcs.txt&gt; → cuốn và xác suất mỗi con: Dơi hút máu 60 (017), Âm Hồn 60 (115), Đồng nhân 61 (204), Cá sấu 62 (020),
         /// Thiên Âm Võ Sĩ 62 (402), Cô Lâu đao thủ 63 (089), Oan Hồn 63 (162), Tà Tăng 64 (052), Kiếm Tà 65 (077), Mãng Khấu 66 (033).
-        /// Boss Lan Hoa (npcdropratelanhua_viet.ini) chưa có trong game nên bỏ, kéo theo Ngũ Hành 155 không có quái rơi [Đ]
+        /// Boss Lan Hoa (npcdropratelanhua_viet.ini: 59–63, 64–66, Ngũ Hành 155) có bảng rơi riêng ở Data/LanHoa.DROP, gieo bằng cùng MtRng
         /// </summary>
         public static readonly Dictionary<string, (int Book, double P)> MOB_DROP = new Dictionary<string, (int, double)>
         {

@@ -626,11 +626,16 @@ namespace LacKiem.Sim
         /// <summary>Số món id đang có (phần tự do cộng phần khóa)</summary>
         double GoodsAll(string id) => Math.Max(0, GoodsHave(id, false)) + Math.Max(0, GoodsHave(id, true));
         /// <summary>Tiền bán n món id cho tiệm (Đồng)</summary>
-        public double SellGoodsValue(string id, double n) => WorldBoss.SELL[id] * n;
-        /// <summary>Vì sao chưa bán được n món id; null là bán được. Chỉ món thưởng boss thế giới chưa có công dụng (WorldBoss.GOODS) bán cho tiệm</summary>
+        public double SellGoodsValue(string id, double n) => GoodsSellPrice(id) * n;
+        /// <summary>Giá bán một món cho tiệm: món thưởng boss thế giới (WorldBoss.SELL) hay món rơi Lan Hoa (LanHoa.SELL); 0 là không bán</summary>
+        static double GoodsSellPrice(string id) => id == null ? 0 : WorldBoss.GOODS[id] != null ? WorldBoss.SELL[id] : LanHoa.GOODS[id] != null ? LanHoa.SELL[id] : 0;
+        /// <summary>
+        /// Vì sao chưa bán được n món id; null là bán được. Chỉ món thưởng boss thế giới, món rơi Lan Hoa chưa có công dụng (WorldBoss.GOODS,
+        /// LanHoa.GOODS) bán cho tiệm
+        /// </summary>
         public string SellGoodsWhy(string id, double n)
         {
-            if (id == null || WorldBoss.GOODS[id] == null || !(WorldBoss.SELL[id] > 0)) return "Món này không bán cho tiệm.";
+            if (!(GoodsSellPrice(id) > 0)) return "Món này không bán cho tiệm.";
             if (n < 1 || n != Math.Floor(n)) return "Số lượng không hợp lệ.";
             if (GoodsAll(id) < n) return "Không đủ " + ItemLooks.Goods(id).Name + " để bán.";
             return null;

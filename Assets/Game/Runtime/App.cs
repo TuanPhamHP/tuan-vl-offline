@@ -142,6 +142,7 @@ namespace LacKiem.Runtime
             // hồ, chỉ bật trong game
             G.WbOn = true;
             G.BsmOn = true;
+            G.LhOn = true;
             // Thời trang: phát Tủ áo Thiên Biến Tiếu lần đầu như lúc đăng nhập của server (sim, test không có)
             G.TtLogin();
             B = new BotT(G);
@@ -507,6 +508,17 @@ namespace LacKiem.Runtime
             var g = G; var n = World.Npc(npc); if (n == null || g.Dead) return; B.Moved(6);
             if (g.Map.Def.Id != n.Map) { g.Travel(n.Map); return; }
             if (g.NearNpc(npc)) Talk(npc); else g.GoNpc(npc);
+        }
+
+        /// <summary>
+        /// "Tới nơi" của boss Lan Hoa (thẻ ở tab Hoạt động): khác map thì Thần hành tới Thiên Môn trận nội, bấm lần nữa (hay đã ở map) thì chạy tới
+        /// chỗ boss đang đứng (Game.LhSpot)
+        /// </summary>
+        public void GoLanHoa()
+        {
+            var g = G; if (g.Dead || g.Lh == null) return; B.Moved(6);
+            if (g.Map.Def.Id != LanHoaGen.MAP) { g.Travel(LanHoaGen.MAP); return; }
+            var at = g.LhSpot(); if (at != null) g.MoveTo(at.X, at.Y);
         }
 
         /// <summary>
