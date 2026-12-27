@@ -151,14 +151,14 @@ namespace LacKiem.Tests
             Assert.AreEqual("dead", lan.Status); Assert.AreEqual(c.Name, lan.Killer);
             CollectionAssert.Contains(news, LanHoa.SayKilled(LanHoa.NAME, c.Name));
             double key = g.Lh.Key; Assert.AreEqual(key, c.Mats[LanHoa.K_DONE]);
-            Assert.That(loot, Is.InRange(LanHoa.ROLLS - 1, LanHoa.ROLLS), "đội ra đòn cuối được lục túi Lan Hoa: 10 lượt, mỗi lượt một món");
+            Assert.That(loot, Is.InRange(1, LanHoa.ROLLS), "đội ra đòn cuối được lục túi Lan Hoa: 10 lượt, mỗi lượt tối đa một món (có lượt trống)");
             // Hai con độc lập (OnDeath của server chỉ xóa xác): Anh Tử vẫn đứng, chưa ghi đợt xong
             Assert.AreEqual("live", anh.Status); Assert.IsTrue(g.Lh.Live); Assert.AreNotEqual(key, c.Mats[LanHoa.K_DONE_AT]);
             Assert.IsNotNull(g.LhBody(LanHoa.AT_ID)); Assert.Greater(g.LhBody(LanHoa.AT_ID).Hp, 0, "hạ Lan Hoa không kéo Anh Tử gục theo");
             // Bảng rơi của Anh Tử: cùng tệp npcdropratelanhua_viet.ini, 10 lượt
             int loot2 = Kill(g, g.LhBody(LanHoa.AT_ID), news);
             Assert.AreEqual("dead", anh.Status); CollectionAssert.Contains(news, LanHoa.SayKilled(LanHoa.AT_NAME, c.Name));
-            Assert.That(loot2, Is.InRange(LanHoa.ROLLS - 1, LanHoa.ROLLS), "lục túi Anh Tử: 10 lượt");
+            Assert.That(loot2, Is.InRange(1, LanHoa.ROLLS), "lục túi Anh Tử: 10 lượt");
             Assert.AreEqual(key, c.Mats[LanHoa.K_DONE_AT]); Assert.IsFalse(g.Lh.Live);
             // Cùng khung: không dựng lại thân, mở lại game cũng không ra lại
             for (int i = 0; i < 100; i++) Step(g);
@@ -204,8 +204,11 @@ namespace LacKiem.Tests
         [Test]
         public void BangRoiDungServer()
         {
-            Assert.AreEqual(55, LanHoa.DROP.Length, "55 dòng của npcdropratelanhua_viet.ini");
-            Assert.AreEqual(99995, LanHoa.SumW(), 1e-9);
+            // 55 dòng của npcdropratelanhua_viet.ini bỏ ba dòng thức ăn Cổ Mẫu (chủ dự án chốt 27/12/2026); trọng số còn lại không chia lại
+            Assert.AreEqual(52, LanHoa.DROP.Length, "52 trong 55 dòng của npcdropratelanhua_viet.ini");
+            Assert.AreEqual(99995 - 3990 - 2660 - 15000, LanHoa.SumW(), 1e-9);
+            foreach (var f in LanHoa.GU_FEED) Assert.IsFalse(Array.Exists(LanHoa.DROP, d => d.Goods == f.Id), f.Id + ": chưa có Cổ Mẫu nên không rơi");
+            Assert.AreEqual(11000, Array.Find(LanHoa.DROP, d => d.Goods == MonPhoBan.NHAN_SAM_VN).W, "dòng khác giữ trọng số server");
             Assert.AreEqual(10, LanHoa.ROLLS);
             Assert.AreEqual(0.01, LanHoa.BookP(60), 1e-12); Assert.AreEqual(0.01, LanHoa.BookP(59), 1e-12);
             Assert.AreEqual(0.00075, LanHoa.BookP(66), 1e-12); Assert.AreEqual(0.0001, LanHoa.BookP(155), 1e-12, "Ngũ Hành 10/100.000");
@@ -234,7 +237,9 @@ namespace LacKiem.Tests
                 n.TryGetValue(d, out int got);
                 Assert.That(got, Is.InRange(want - 5 * sd - 1, want + 5 * sd + 1), d.Name + $": {got} lần, mong {want:0}");
             }
-            Assert.Less(none, 0.0002 * N);
+            // Lượt trống: 100.000 trừ tổng trọng số còn lại (21.655%)
+            double pn = 1 - LanHoa.SumW() / LanHoa.RAND, wn = pn * N, sn = Math.Sqrt(wn * (1 - pn));
+            Assert.That(none, Is.InRange(wn - 5 * sn, wn + 5 * sn), $"lượt trống {none}, mong {wn:0}");
             // Túi Hành Trang: Đông Phương Long Châu 50%, Như ý 25%, Cát Tường 25%
             var bag = new Dictionary<string, int>(); for (int i = 0; i < 100000; i++) { var t = LanHoa.BagRoll(rng.Next()); bag[t] = (bag.TryGetValue(t, out int k) ? k : 0) + 1; }
             Assert.AreEqual(50000, bag["102_24"], 800); Assert.AreEqual(25000, bag["102_23"], 700); Assert.AreEqual(25000, bag["102_22"], 700);

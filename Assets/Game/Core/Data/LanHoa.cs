@@ -1,7 +1,7 @@
 // Boss Lan Hoa, Anh Tử (兰花BOSS、英子BOSS) theo server JX2 (docs/thiet-ke/boss-lan-hoa.md; chủ dự án chốt 27/12/2026): hai boss dã ngoại cùng
 // ra mỗi ngày hai lần 9 giờ 30 và 14 giờ 30 theo giờ GMT+7 của đồng hồ game, mỗi lần một giờ, cùng một chỗ ở Thiên Môn trận nội (map 606 của
 // server, script/gmscript.lua create_lanhua_boss_viet sinh cả hai ở cùng tọa độ; tbMapID ghi "Tài nguyên chiến"). Chỉ số giữ đúng npcs.txt dòng
-// lanhua_viet, yingzi_viet (cùng cấp 95, 10 triệu sinh lực; khác model, chiêu, kinh nghiệm), cả hai dùng chung bảng rơi 55 dòng của
+// lanhua_viet, yingzi_viet (cùng cấp 95, 10 triệu sinh lực; khác model, chiêu, kinh nghiệm), cả hai dùng chung bảng rơi (52 trong 55 dòng) của
 // droprate/boss/npcdropratelanhua_viet.ini với 10 lượt rơi (cột "Số lượng vật rơi"). Hai con độc lập: OnDeath (lanhua_boss.lua) chỉ xóa xác,
 // hạ con này không ảnh hưởng con kia. Luật chạy ở Sim/Game.LanHoa.cs.
 using System;
@@ -165,7 +165,7 @@ namespace LacKiem.Data
         public static string SayLucky(string who, string boss, string item) => $"Chúc mừng người chơi {who} hạ {boss} nhận được {item}!";
 
         /* ---------- Bảng rơi (droprate/boss/npcdropratelanhua_viet.ini, chung cho Lan Hoa và Anh Tử) ---------- */
-        /// <summary>RandRange của tệp; mỗi lượt gieo một số trong [0, RAND) rồi lấy dòng theo trọng số cộng dồn, vượt tổng (99.995) là không rơi</summary>
+        /// <summary>RandRange của tệp; mỗi lượt gieo một số trong [0, RAND) rồi lấy dòng theo trọng số cộng dồn, vượt tổng (78.345 sau khi bỏ ba món thức ăn Cổ Mẫu) là không rơi</summary>
         public const double RAND = 100000;
         /// <summary>Cột "Số lượng vật rơi" của npcs.txt</summary>
         public const int ROLLS = 10;
@@ -190,19 +190,18 @@ namespace LacKiem.Data
         static LhDrop B(string name, int p, double w, bool news = false) => new LhDrop { Name = name, G = 0, D = 107, P = p, W = w, Book = p, News = news };
 
         /// <summary>
-        /// 55 dòng theo đúng thứ tự tệp. Đồ dáng người 2 và 4 của JX2 (35, 36, 71, 72) game chưa dựng nên trao món cùng giới dáng 1, 3 (17, 18, 53,
-        /// 54), cùng chỉ số [Đ]. Năm món game chưa có (Mảnh Băng thạch, Băng thạch, Bồng Lai Lộ Thủy, Bồng Lai Tiên Thủy, Chân thỏ) thêm vào GOODS
+        /// 52 trong 55 dòng của tệp, đúng thứ tự, trọng số giữ nguyên. Chủ dự án chốt 27/12/2026 bỏ ba dòng thức ăn Cổ Mẫu (Mảnh Băng thạch 2/1/148
+        /// 3.990, Băng thạch 2/1/149 2.660, Chân thỏ 2/1/112 15.000) tới khi game có hệ Cổ Mẫu: phần trọng số đó không chia lại cho dòng khác mà
+        /// thành lượt trống, vì bảng server vốn cho phép tổng dưới RandRange (lượt vượt tổng là không rơi). Đồ dáng người 2 và 4 của JX2 (35, 36,
+        /// 71, 72) game chưa dựng nên trao món cùng giới dáng 1, 3 (17, 18, 53, 54), cùng chỉ số [Đ]
         /// </summary>
         public static readonly LhDrop[] DROP =
         {
             G("Nhân Sâm Vạn Năm", 1, 30071, 11000, MonPhoBan.NHAN_SAM_VN),
             G("Mảnh Thiên thạch", 2, 7, 8000, MonPhoBan.MANH_TT),
             G("Thiên thạch", 2, 8, 10000, WeaponKf.THIEN_THACH),
-            G("Mảnh Băng thạch", 1, 148, 3990, MANH_BANG),
-            G("Băng thạch", 1, 149, 2660, BANG),
             G("Bồng Lai Lộ Thủy", 1, 1052, 4000, BL_LO),
             G("Bồng Lai Tiên Thủy", 1, 1012, 4000, BL_TIEN),
-            G("Chân thỏ", 1, 112, 15000, CHAN_THO),
             G("Vạn Nhẫn chưa giám định", 1, 375, 1000, "hop_vk76_375"), G("Hỏa Tinh chưa giám định", 1, 376, 1000, "hop_vk76_376"),
             G("Liệt Diệm chưa giám định", 1, 377, 1000, "hop_vk76_377"), G("Mãn Thiên Hoa Vũ chưa giám định", 1, 378, 1000, "hop_vk76_378"),
             G("Cổ Đính chưa giám định", 1, 379, 1000, "hop_vk76_379"), G("Hi Nhân Cầm chưa giám định", 1, 380, 1000, "hop_vk76_380"),
@@ -228,7 +227,7 @@ namespace LacKiem.Data
             B("Ngũ Hành Mật tịch", 155, 10, true),
             new LhDrop { Name = "Túi Hành Trang", G = 2, D = 1, P = 30072, W = 10, Bag = true, News = true },
         };
-        /// <summary>Tổng trọng số của bảng (99.995)</summary>
+        /// <summary>Tổng trọng số của bảng: 78.345 (server 99.995, bỏ 21.650 của ba món thức ăn Cổ Mẫu)</summary>
         public static double SumW() { double s = 0; foreach (var d in DROP) s += d.W; return s; }
         /// <summary>Dòng ứng số ngẫu nhiên r trong [0, 1): r × RAND rơi vào khoảng cộng dồn của dòng nào; vượt tổng thì null (không rơi)</summary>
         public static LhDrop Roll(double r)
@@ -251,7 +250,8 @@ namespace LacKiem.Data
         /// <summary>
         /// Tên, lời dẫn lấy nguyên cột "Thuyết minh" của other.txt (bỏ mã màu), tranh là icon gốc trong atlas Jx2Goods (ô LH_CELL trở đi,
         /// Tools/Jx2Gen/gen_goods.py). Công dụng theo server: hai bình Bồng Lai là Tiên Thảo Lộ (XCL, dùng được); Mảnh Băng thạch, Băng thạch,
-        /// Chân thỏ chỉ có một chỗ dùng trên server là thức ăn của Cổ Mẫu (GU_FEED), hệ thống game chưa có nên tạm cất, bán được [Đ]
+        /// Chân thỏ chỉ có một chỗ dùng trên server là thức ăn của Cổ Mẫu (GU_FEED); chủ dự án chốt 27/12/2026 bỏ ba món này khỏi bảng rơi tới khi
+        /// có hệ Cổ Mẫu, nên game không còn nguồn nào; giữ định nghĩa, icon, số để làm Cổ Mẫu sau
         /// </summary>
         public const int LH_CELL = 330;
         public static readonly JsMap<GoodsLook> GOODS = new JsMap<GoodsLook>
@@ -303,7 +303,7 @@ namespace LacKiem.Data
             foreach (var x in XCL)
                 if (x.Id == id) return $"Dùng: đánh quái nhận kinh nghiệm nhân {Js.Num(x.Speed / 100).Replace('.', ',')} trong {Js.Num(x.Sec / 3600)} giờ. Đang có bình yếu hơn thì thay, thời gian cũ về 0; cùng loại thì cộng thêm thời gian.";
             foreach (var f in GU_FEED)
-                if (f.Id == id) return "Thức ăn của Cổ Mẫu (Cổ Sư Ngũ Độc, Nuôi Cổ Mẫu): độ no " + Js.Grp(f.Hunger) + ", tuổi thọ " + Js.Grp(f.Life) + ". Game chưa có Cổ Mẫu, tạm bán cho tiệm được.";
+                if (f.Id == id) return "Thức ăn của Cổ Mẫu (Cổ Sư Ngũ Độc, Nuôi Cổ Mẫu): độ no " + Js.Grp(f.Hunger) + ", tuổi thọ " + Js.Grp(f.Life) + ". Game chưa có Cổ Mẫu nên món này tạm không rơi ở đâu; ai đã có thì bán cho tiệm được.";
             return null;
         }
         public static GoodsLook Look(string id) => id == null ? null : GOODS[id];

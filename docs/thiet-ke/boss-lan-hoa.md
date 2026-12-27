@@ -37,16 +37,16 @@ Tên món theo `other.txt`, `quest.txt`, `cloth.txt`, `cap.txt`, `shoe.txt`, `ri
 
 ## 4. Thưởng
 
-Mỗi con một lần thưởng: đội người chơi ra đòn cuối (người chơi, thú gọi ra, đồng đội bot) nhận kinh nghiệm của mẫu (Lan Hoa 8000, Anh Tử 2000 JX2, quy đổi bằng `WorldBoss.Xp` như boss sư môn) và 10 lượt rơi theo cùng một bảng. Bot giang hồ ra đòn cuối thì người chơi không được gì, như boss sư môn. Mỗi lượt gieo một số của `MtRng` (RNG riêng của nguồn mật tịch), lấy dòng theo trọng số cộng dồn trên 100.000, vượt 99.995 là lượt trống. Món trao thẳng vào hành trang, không rơi xuống đất. Tiền rơi của tệp (MoneyRate 20) bỏ, như boss sư môn [Đ].
+Mỗi con một lần thưởng: đội người chơi ra đòn cuối (người chơi, thú gọi ra, đồng đội bot) nhận kinh nghiệm của mẫu (Lan Hoa 8000, Anh Tử 2000 JX2, quy đổi bằng `WorldBoss.Xp` như boss sư môn) và 10 lượt rơi theo cùng một bảng. Bot giang hồ ra đòn cuối thì người chơi không được gì, như boss sư môn. Mỗi lượt gieo một số của `MtRng` (RNG riêng của nguồn mật tịch), lấy dòng theo trọng số cộng dồn trên 100.000, vượt 99.995 là lượt trống. Món trao thẳng vào hành trang, không rơi xuống đất. Tiền rơi của tệp (MoneyRate 20) bỏ, như boss sư môn [Đ]. Sau khi bỏ ba dòng thức ăn Cổ Mẫu, bảng còn 52 dòng, tổng trọng số 78.345: phần 21.650 đã bỏ không chia lại cho dòng khác mà thành lượt trống (bảng server vốn cho tổng dưới RandRange, lượt vượt tổng là không rơi), nên mỗi lượt có 21,655% không ra gì và tỉ lệ từng món còn lại giữ đúng server.
 
 | Dòng | Món | Trọng số | Game trao |
 |---|---|---|---|
 | 1 | Nhân Sâm Vạn Năm 2/1/30071 | 11.000 | `nhan_sam_van_nam` |
 | 2 | Mảnh Thiên thạch 2/2/7 | 8.000 | `manh_thien_thach` |
 | 3 | Thiên thạch 2/2/8 | 10.000 | `thien_thach` |
-| 4, 5 | Mảnh Băng thạch 2/1/148, Băng thạch 2/1/149 | 3.990, 2.660 | món mới |
+| 4, 5 | Mảnh Băng thạch 2/1/148, Băng thạch 2/1/149 | 3.990, 2.660 | **bỏ** (chủ dự án chốt 27/12/2026, chờ hệ Cổ Mẫu): thành lượt trống |
 | 6, 7 | Bồng Lai Lộ Thủy 2/1/1052, Bồng Lai Tiên Thủy 2/1/1012 | 4.000 mỗi món | món mới |
-| 8 | Chân thỏ 2/1/112 | 15.000 | món mới |
+| 8 | Chân thỏ 2/1/112 | 15.000 | **bỏ** (chủ dự án chốt 27/12/2026, chờ hệ Cổ Mẫu): thành lượt trống |
 | 9–20 | 12 hộp vũ khí cấp 76 chưa giám định 2/1/375–386 | 1.000 mỗi hộp | `hop_vk76_375` … `386` |
 | 21–44 | 24 món mão, áo, hạ y 0/103, 0/100, 0/101 số 17, 18, 35, 36, 53, 54, 71, 72 | 1.000 mỗi món | mẫu `items.tsv`; dáng 2, 4 (35, 36, 71, 72) game chưa dựng nên trao món cùng giới dáng 1, 3 (17, 18, 53, 54) cùng chỉ số [Đ] |
 | 45–47 | Chiêm Y Phổ 66, Thiên Hà 64, Tử Hà 65 | 75 mỗi cuốn | mật tịch (`MtGain`) |
@@ -60,7 +60,7 @@ Năm món game chưa có thêm ở `LanHoa.GOODS`: tên, lời dẫn theo cột 
 | Món | Công dụng trên server | Trong game |
 |---|---|---|
 | Bồng Lai Lộ Thủy 2/1/1052, Bồng Lai Tiên Thủy 2/1/1012 | Tiên Thảo Lộ (`script/item/xiancao.lua`, `tItemInfo`): uống thì đánh quái nhận kinh nghiệm nhân 1,2 và 1,5 trong 7200 giây; đang có bình mạnh hơn thì không dùng được bình yếu hơn; bình mạnh hơn thì hỏi rồi thay, thời gian cũ về 0; không bán, không vứt được | Làm theo server: nút Dùng ở Túi đồ (`Game.XclUse`), hệ số `Game.XclK` nhân vào kinh nghiệm đánh quái ở `KillMob`, lưu ở `c.Mats["xcl_toc"]`, `c.Mats["xcl_het"]` (mốc hết theo đồng hồ game). Cùng loại thì cộng thêm thời gian [Đ: hàm `EatXcl` nằm trong engine, không có mã script]; thay bình thì báo trong nhật ký, không hỏi xác nhận [Đ]. Không bán cho tiệm |
-| Chân thỏ 2/1/112, Mảnh Băng thạch 2/1/148, Băng thạch 2/1/149 | Chỉ có một chỗ dùng: thức ăn của Cổ Mẫu (`settings/item/gu_matrix_feed.txt`), Cổ Sư Ngũ Độc cho ăn bằng kỹ năng 349 "Nuôi Cổ Mẫu": độ no 2000; tuổi thọ Chân thỏ 200, hai món Băng thạch 100; Chân thỏ cộng 1 hệ Linh, Mảnh Băng thạch đổi ngẫu nhiên −2 tới 2, Băng thạch −2 tới 3 cho cả bốn hệ Độc, Huyết, Linh, Ma. Lời dẫn "Dùng để tăng cấp vũ khí" của hai món Băng thạch không có script hay bảng nào dùng tới; các script khác chỉ phát ra (sự kiện, túi quà) | **[Đ] Chưa nối được**: game chưa có Cổ Mẫu (kỹ năng 349 "Nuôi Cổ Mẫu", 350 "Sinh Cổ" đang là bị động rỗng), chưa có 31 loại Tiểu Cổ của `gu_insect.txt` mà Cổ Mẫu sinh ra theo bốn hệ, nên không có hệ thống gần để nối mà không bịa luật. Số của server giữ ở `LanHoa.GU_FEED`, thẻ món ghi đây là thức ăn Cổ Mẫu; trong lúc chờ thì bán cho tiệm được (giá [Đ]). Cần chủ dự án quyết có làm Cổ Mẫu, Tiểu Cổ cho Cổ Sư hay không |
+| Chân thỏ 2/1/112, Mảnh Băng thạch 2/1/148, Băng thạch 2/1/149 | Chỉ có một chỗ dùng: thức ăn của Cổ Mẫu (`settings/item/gu_matrix_feed.txt`), Cổ Sư Ngũ Độc cho ăn bằng kỹ năng 349 "Nuôi Cổ Mẫu": độ no 2000; tuổi thọ Chân thỏ 200, hai món Băng thạch 100; Chân thỏ cộng 1 hệ Linh, Mảnh Băng thạch đổi ngẫu nhiên −2 tới 2, Băng thạch −2 tới 3 cho cả bốn hệ Độc, Huyết, Linh, Ma. Lời dẫn "Dùng để tăng cấp vũ khí" của hai món Băng thạch không có script hay bảng nào dùng tới; các script khác chỉ phát ra (sự kiện, túi quà) | **Bỏ khỏi bảng rơi** (chủ dự án chốt 27/12/2026): chưa nối được vì game chưa có Cổ Mẫu (kỹ năng 349 "Nuôi Cổ Mẫu", 350 "Sinh Cổ" đang là bị động rỗng), chưa có 31 loại Tiểu Cổ của `gu_insect.txt` mà Cổ Mẫu sinh ra theo bốn hệ, nên không có hệ thống gần để nối mà không bịa luật. Giữ định nghĩa món, icon và số của server ở `LanHoa.GU_FEED` để làm Cổ Mẫu sau, nhưng game không còn nguồn nào; ai đã nhận từ bản trước thì bán cho tiệm được (giá [Đ]) |
 
 Lan Hoa và Anh Tử là nguồn rơi Ngũ Hành Mật tịch 155 duy nhất của game (`docs/thiet-ke/mat-tich-day-du.md` mục 5.1).
 
@@ -78,11 +78,13 @@ Tab con thứ mười "Lan Hoa, Anh Tử" (`H_LH`, liên kết DevShot `lh`). M�
 
 - Anh Tử đánh gần, chiêu 649 thành "slam"; vùng độc dưới 5% sinh lực của Anh Tử dùng cùng số với vùng băng của Lan Hoa.
 - Auto tự đi đánh từ cấp 90, đã vào phái.
-- Năm món rơi mới không được chỉ để cất và bán: tra công dụng trên server và làm theo (mục 4).
+- Năm món rơi mới không được chỉ để cất và bán: tra công dụng trên server và làm theo (mục 4). Bồng Lai Lộ Thủy, Tiên Thủy làm theo Tiên Thảo Lộ của server.
+- Bỏ Chân thỏ, Mảnh Băng thạch, Băng thạch khỏi bảng rơi tới khi game có hệ Cổ Mẫu; tỉ lệ các dòng còn lại giữ nguyên, phần đã bỏ thành lượt trống. Ba món vẫn giữ định nghĩa, icon, `GU_FEED`.
+- **Chưa làm:** hệ Cổ Mẫu, Tiểu Cổ (kỹ năng 349 "Nuôi Cổ Mẫu", 350 "Sinh Cổ", 31 loại Tiểu Cổ của `gu_insect.txt`, bảng thức ăn `gu_matrix_feed.txt`).
 
 ## 8. Các điểm [Đ]
 
 1. Chỗ ra mỗi đợt rút bằng hạt giống năm-tháng-ngày-giờ (`WorldBoss.Seed`) trong bốn chỗ của server.
 2. Lan Hoa đánh thường một mũi tên, tầm 5 ô, sát thương ngoại công; Anh Tử đứng lệch 1,5 ô; số của vùng băng, vùng độc (bán kính, thời gian, hệ số).
 3. Đồ dáng 2, 4 trao món cùng giới dáng 1, 3; Túi Hành Trang mở luôn; bỏ tiền rơi.
-4. Tiên Thảo Lộ cùng loại cộng dồn thời gian, thay bình không hỏi xác nhận; Chân thỏ, Mảnh Băng thạch, Băng thạch chưa nối được vì game chưa có Cổ Mẫu, tạm bán cho tiệm với giá tự đặt.
+4. Tiên Thảo Lộ cùng loại cộng dồn thời gian, thay bình không hỏi xác nhận; giá bán tự đặt của ba món thức ăn Cổ Mẫu (chỉ còn trong hành trang người đã nhận từ bản trước).
