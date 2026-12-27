@@ -48,7 +48,15 @@ TU_HA = (tab('OutExt', OUT_EXT), tab('AssistK', ASSIST_UP))
 KNOCK_T = tab('KnockHurt', KNOCK)
 DODGE_T = tab('DodgePt', DODGE_PT)
 
+# Tu La Công (修罗功.lua): công nội, ngoại +20 → +50%, tốc chạy theo bảng, và state_physical_parmor_poi_dec, state_magic_parmor_poi_dec
+# 100 → 60 (thành 9) → 50. Engine ghi đơn vị là phần trăm giảm sát thương trực tiếp ("Phòng ngự nội ngoại công giảm x%"), tức tỉ lệ phòng
+# (Buff.PdefR, MdefR), không phải điểm phòng; lõi không hạ tỉ lệ phòng xuống dưới 0 (Game.RateDown)
+TU_LA_DEF = [-1.0, -0.95, -0.9, -0.85, -0.8, -0.75, -0.7, -0.65, -0.6, -0.5]
+
 OVR = {
+    459: {'kind': 'buff', 'buff': {'AtkP': 0.5, 'Speed': 0.2, 'PdefR': -0.5, 'MdefR': -0.5}, 'buff_dur': 10, 'cd': 180,
+          'lo': {'buff': {'AtkP': 0.2, 'Speed': 0.1, 'PdefR': -1.0, 'MdefR': -1.0}},
+          'lvtab': {'Buff.PdefR': TU_LA_DEF, 'Buff.MdefR': TU_LA_DEF}, 'why': 'thêm tỉ lệ phòng nội, ngoại −100% → −50% (state_*_parmor_poi_dec)'},
     460: entry([tab('RepairT', REPAIR_T)], 1200, 600, 'ngồi vận công 20 phút, mỗi 60 → 18 giây hồi 1 độ bền vũ khí, tốn 1 Tinh Thiết; đi, đánh, bị đánh là dừng',
                dict(SIT, RepairSlot='weapon')),
     461: entry([tab('RepairT', REPAIR_T)], 1200, 600, 'ngồi vận công 20 phút, mỗi 60 → 18 giây hồi 1 độ bền món y phục thấp nhất, tốn 1 Tinh Thiết; đi, đánh, bị đánh là dừng',

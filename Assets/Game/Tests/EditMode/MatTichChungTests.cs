@@ -233,6 +233,22 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void TuLaCongGiamTiLePhong()
+        {
+            // 修罗功.lua: state_*_parmor_poi_dec 100 → 60 (thành 9) → 50, engine ghi là phần trăm giảm sát thương trực tiếp (tỉ lệ phòng)
+            var s = Skills.SKILL["jx459"];
+            Assert.AreEqual(-1.0, Skills.At(s, 1).Buff.PdefR.Value, 1e-9); Assert.AreEqual(-1.0, Skills.At(s, 1).Buff.MdefR.Value, 1e-9);
+            Assert.AreEqual(-0.6, Skills.At(s, 9).Buff.PdefR.Value, 1e-9); Assert.AreEqual(-0.5, Skills.At(s, 10).Buff.MdefR.Value, 1e-9);
+            Assert.AreEqual(0.5, Skills.At(s, 10).Buff.AtkP.Value, 1e-9, "công giữ nguyên");
+            var g = Real(); Wear(g, 60, 10); var b = CastBuff(g, "jx459");
+            Assert.AreEqual(-0.5, b.PdefR.Value, 1e-9); Assert.AreEqual(-0.5, b.MdefR.Value, 1e-9); Assert.AreEqual(10, b.T.Value, 1e-6);
+            // phần âm chỉ hạ tỉ lệ phòng tới 0, không làm nhận thêm sát thương; phần dương cộng như cũ
+            var rd = typeof(Game).GetMethod("RateDown", BindingFlags.NonPublic | BindingFlags.Static);
+            double R(double r, double m) => (double)rd.Invoke(null, new object[] { r, m });
+            Assert.AreEqual(0, R(0.3, -1), 1e-9); Assert.AreEqual(0.3, R(0.8, -0.5), 1e-9); Assert.AreEqual(-0.2, R(-0.2, -1), 1e-9); Assert.AreEqual(0.4, R(0.3, 0.1), 1e-9);
+        }
+
+        [Test]
         public void NguQuyChuaCoTacDung()
         {
             var s = Skills.SKILL["jx462"]; Assert.AreEqual("passive", s.Kind); Assert.AreEqual(0, s.Passive.Count);

@@ -78,8 +78,8 @@ namespace LacKiem.Data
             if (T(b.Pdef)) r.Add($"ngoại phòng {Sign(b.Pdef.Value)}{Num(Math.Abs(b.Pdef.Value))} điểm");
             if (T(b.Mdef)) r.Add($"nội phòng {Sign(b.Mdef.Value)}{Num(Math.Abs(b.Mdef.Value))} điểm");
             if (T(b.MdefP)) r.Add($"phòng thủ nội công {Sign(b.MdefP.Value)}{Pct(b.MdefP.Value)}");
-            if (T(b.PdefR)) r.Add($"tỉ lệ phòng ngoại công +{Pct(b.PdefR.Value)}");
-            if (T(b.MdefR)) r.Add($"tỉ lệ phòng nội công +{Pct(b.MdefR.Value)}");
+            if (T(b.PdefR)) r.Add($"tỉ lệ phòng ngoại công {Sign(b.PdefR.Value)}{Pct(b.PdefR.Value)}");
+            if (T(b.MdefR)) r.Add($"tỉ lệ phòng nội công {Sign(b.MdefR.Value)}{Pct(b.MdefR.Value)}");
             if (T(b.ChargeP)) r.Add($"đòn xung kích kế tiếp mạnh thêm {Pct(b.ChargeP.Value)}");
             if (T(b.Dr)) r.Add(b.Dr.Value > 0 ? $"giảm {Pct(b.Dr.Value)} sát thương nhận vào" : $"nhận thêm {Pct(b.Dr.Value)} sát thương");
             if (T(b.Haste)) r.Add($"tốc đánh (đòn thường) {Sign(b.Haste.Value)}{Pct(b.Haste.Value)}");

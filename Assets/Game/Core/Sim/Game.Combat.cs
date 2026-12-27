@@ -885,8 +885,9 @@ namespace LacKiem.Sim
             // Miễn dịch phá phòng (state_ignore_ignore_defence): người bị đánh gieo riêng, trúng thì đòn này không bỏ qua phòng ngự
             if (pen > 0 && dst.St.IgnIgnDef > 0 && attrRng.Chance(Math.Min(1, dst.St.IgnIgnDef))) pen = 0;
             if (pen > 0) def *= 1 - Math.Min(0.8, pen);
-            // tỉ lệ phòng của tăng sức (Buff.PdefR, MdefR: Xảo Chiến Quyết tầng 2 +100%) cộng vào tỉ lệ phòng của nhân vật, chung trần 95%
-            double pR = dst.St.PdefP + Mod(dst, ModK.PdefR), mR = dst.St.MdefP + Mod(dst, ModK.MdefR);
+            // tỉ lệ phòng của tăng sức (Buff.PdefR, MdefR: Xảo Chiến Quyết tầng 2 +100%) cộng vào tỉ lệ phòng của nhân vật, chung trần 95%.
+            // Phần âm (Tu La Công −100% → −50%) chỉ hạ tỉ lệ phòng tới 0, không làm người mang nhận thêm sát thương (RateDown)
+            double pR = RateDown(dst.St.PdefP, Mod(dst, ModK.PdefR)), mR = RateDown(dst.St.MdefP, Mod(dst, ModK.MdefR));
             double dp = Math.Min(0.95, t == "noi" ? mR : trans > 0 ? pR * (1 - trans) + mR * trans : pR);
             // Phá phòng (SkillDef.DefAdd): sát thương nhân thêm theo số phần trăm tỷ lệ phòng của mục tiêu
             if (Tr(sd?.DefAdd)) d *= 1 + sd.DefAdd.Value * dp * 100;
@@ -979,6 +980,11 @@ namespace LacKiem.Sim
             }
             if (src == Player && src.St.Spatter > 0 && !spattering && sd != null && ThuongHai.Spatters(sd.Id)) Spatter(src, dst, coef, sd);
         }
+        /// <summary>
+        /// Tỉ lệ phòng gốc r cộng phần của tăng sức m: phần âm (JX2 state_*_parmor_poi_dec của tăng sức, Tu La Công) không hạ tỉ lệ xuống dưới 0
+        /// (gốc đã âm thì giữ gốc), vì engine ghi là "% giảm sát thương trực tiếp"
+        /// </summary>
+        static double RateDown(double r, double m) => m >= 0 ? r + m : Math.Max(Math.Min(r, 0), r + m);
         /// <summary>Đối thủ của người chơi mà hiệu ứng kích hoạt gieo lên được: quái (cả đấu thủ lôi đài), bot giang hồ, người ở chiến trường</summary>
         static bool ProcFoe(Actor a) => a.Kind == "mob" || a.Kind == "pc" || a.Kind == "bf";
         /// <summary>Id tăng sức xấu của thọ thương (chặn hành động như choáng, không qua kháng khống chế)</summary>
