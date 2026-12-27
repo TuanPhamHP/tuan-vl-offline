@@ -717,7 +717,7 @@ namespace LacKiem.Runtime
                     // Thời trang (TtSeed): "char_tt", "char_tt+" mặc ba ngoại trang; "bag_tt" Túi đồ có ngoại trang hạn 7 ngày ở ô đầu
                     if (pid == "char_tt" || pid == "bag_tt") { shotTag = pid; pid = TtSeed(g, shotTag, pick); }
                     // "tuao": bảng Tủ áo có 3.000 Điểm Tiếu Y, sáu món đã lưu, vài uẩn linh; "+" mở thẻ Uẩn Linh. "tuao_<thẻ>" (ban, co, thu, ngua,
-                    // ul, ul2, qr, qr2, qr3, qr4, ts, cl) mở sẵn đúng thẻ và chọn sẵn một hàng (TuAoSeed), soi ô icon và chân dung xem thử
+                    // ul, ul2, qr, qr2, qr3, qr4, ts, cl, ph) mở sẵn đúng thẻ và chọn sẵn một hàng (TuAoSeed), soi ô icon và chân dung xem thử
                     string tuaoTab = pid.StartsWith("tuao_", StringComparison.Ordinal) ? pid.Substring(5) : null;
                     if (tuaoTab != null) { shotTag = pid; pid = "tuao"; }
                     if (pid == "tuao")
@@ -1381,7 +1381,7 @@ namespace LacKiem.Runtime
             string first = null, pick = null;
             int T(string k) => k == "ban" ? LacKiem.Runtime.UI.TuAoPanel.T_BAN : k == "co" ? LacKiem.Runtime.UI.TuAoPanel.T_CO : k == "thu" ? LacKiem.Runtime.UI.TuAoPanel.T_THU
                 : k == "ngua" ? LacKiem.Runtime.UI.TuAoPanel.T_NGUA : k.StartsWith("ul") ? LacKiem.Runtime.UI.TuAoPanel.T_UL : k.StartsWith("qr") ? LacKiem.Runtime.UI.TuAoPanel.T_QR
-                : k == "ts" ? LacKiem.Runtime.UI.TuAoPanel.T_TS : LacKiem.Runtime.UI.TuAoPanel.T_CL;
+                : k == "ts" ? LacKiem.Runtime.UI.TuAoPanel.T_TS : k == "ph" ? LacKiem.Runtime.UI.TuAoPanel.T_PH : LacKiem.Runtime.UI.TuAoPanel.T_CL;
             switch (tab)
             {
                 case "ban": foreach (var x in ThoiTrang.COATS) if (x.Body == body && x.ForSale && Jx2Items.Get(x.T)?.Slot == ThoiTrang.AO) { pick = x.T; break; } break;
@@ -1396,6 +1396,11 @@ namespace LacKiem.Runtime
                 case "qr4": foreach (var w in TiemQuyenRu.WARES) if (TiemQuyenRu.Kind(w.Jx) == TiemQuyenRu.K_ORN && w.Jx.StartsWith("0,120,", StringComparison.Ordinal) && TiemQuyenRu.Fits(w, c)) { pick = w.Jx; break; } break;
                 case "ts": foreach (var x in TrangSuc.ORNS) if (x.Body == body && x.T.StartsWith("120_", StringComparison.Ordinal)) { pick = x.T; break; } break;
                 case "cl": foreach (var w in TiemCoLinh.WARES) if (w.Body == body) { pick = w.T; break; } break;
+                // Thẻ Phong Hoa: 500 Phiếu Đổi Ngoại Trang và 20.000 điểm Phong Hoa, chọn sẵn hàng đầu hợp dáng (PhongHoa.WARES)
+                case "ph":
+                    c.Mats[Shops.MatKey(PhongHoa.PHIEU, false)] = 500; c.Mats[TrangSuc.K_PTS] = 20000;
+                    foreach (var w in PhongHoa.WARES) if (PhongHoa.Fits(w, c)) { pick = w.Jx; break; }
+                    break;
             }
             // Hiệu ứng trang sức đeo hông giữ ở mốc 1 giây như ảnh -lk-ts (cánh Oanh Trần Vũ có đoạn tắt hẳn trong vòng lặp)
             TrangSucView.FreezeMs = 1000;
