@@ -1152,9 +1152,35 @@ namespace LacKiem.Sim
         {
             if (sd.Gather || sd.NoHaste) return sd.Cast;
             bool basic = sd.BasicSub || !(sd.Cd > 0);
-            double k = basic ? a.St.Haste + Mod(a, ModK.Haste) : a.St.Burst + Mod(a, ModK.Burst);
-            return sd.Cast / (1 + Math.Min(Attrs.CAPS.Haste, Math.Max(0, k)));
+            return sd.Cast / (1 + HasteNow(a, basic));
         }
+        /// <summary>Tốc đánh (basic) hoặc tốc xuất chiêu đang có: chỉ số cộng buff đang chạy (Liên Hoa…), kẹp trần như CastDur; bảng Nhân vật đọc số này</summary>
+        public double HasteNow(Actor a, bool basic) =>
+            Math.Min(Attrs.CAPS.Haste, Math.Max(0, basic ? a.St.Haste + Mod(a, ModK.Haste) : a.St.Burst + Mod(a, ModK.Burst)));
+        /// <summary>
+        /// Chỉ số đang có của actor cho bảng Nhân vật: bản sao St cộng buff đang chạy theo đúng công thức combat (Atk, Hit, CastDur, tốc chạy):
+        /// công cộng điểm rồi nhân phần trăm, phòng, chí mạng, chính xác, điểm né tạm thời, tốc đánh, tốc xuất chiêu, tốc chạy, giảm sát thương,
+        /// hồi nội lực. Tỉ lệ né tạm thời (bùa né) cộng riêng vào tỉ lệ trượt, xem MissBuff
+        /// </summary>
+        public Stats StNow(Actor a)
+        {
+            var s = a.St.Clone();
+            double dmg = Mod(a, ModK.Dmg), atk = 1 + Mod(a, ModK.AtkP), defP = 1 + Mod(a, ModK.DefP);
+            double A(double v) => Math.Floor((v + dmg) * atk);
+            s.PatkMin = A(s.PatkMin); s.PatkMax = A(s.PatkMax); s.MatkMin = A(s.MatkMin); s.MatkMax = A(s.MatkMax);
+            s.Patk = (s.Patk + dmg) * atk; s.Matk = (s.Matk + dmg) * atk;
+            s.Pdef = (s.Pdef + Mod(a, ModK.Pdef)) * defP; s.Mdef = (s.Mdef + Mod(a, ModK.Mdef)) * (1 + Mod(a, ModK.MdefP)) * defP;
+            s.Crit = Math.Min(Jx2Combat.CRIT_CAP, s.Crit + Mod(a, ModK.Crit));
+            s.AccR = (s.AccR + Mod(a, ModK.Acc)) * Math.Max(0, 1 + Mod(a, ModK.AccP));
+            s.DodgeR += DodgePts(a);
+            s.Haste = HasteNow(a, true); s.Burst = HasteNow(a, false);
+            s.Speed *= 1 + Mod(a, ModK.Speed);
+            s.Dr = Math.Min(0.7, s.Dr + Mod(a, ModK.Dr));
+            s.MpRegen += s.MpMax * Mod(a, ModK.MpRegenP);
+            return s;
+        }
+        /// <summary>Tỉ lệ trượt cộng thêm từ bùa né tạm thời đang chạy (Buff.Dodge), cộng thẳng vào tỉ lệ trượt như Hit</summary>
+        public double MissBuff(Actor a) => Mod(a, ModK.Dodge);
         void ApplyDamage(Actor a, double v, bool crit, double src, bool dot)
         {
             if (a.Hp <= 0) return; var p = Player;

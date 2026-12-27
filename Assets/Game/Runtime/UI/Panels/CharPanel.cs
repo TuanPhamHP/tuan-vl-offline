@@ -243,13 +243,14 @@ namespace LacKiem.Runtime.UI
         /// <summary>Các dòng chỉ số; pct là bề rộng mỗi dòng (49 cho hai cột, 100 cho một cột)</summary>
         static void StatList(Game g, VisualElement sg, float pct)
         {
-            var c = g.C; var s = g.Player.St;
+            // Chỉ số đang có, gồm cả buff đang chạy (Liên Hoa, Tu La…), tính như lúc đánh
+            var c = g.C; var s = g.StNow(g.Player);
             void KV2(string k, string v) { var r = Pair(k, v); r.style.width = Length.Percent(pct); sg.Add(r); }
             KV2("Ngoại công", Range(s.PatkMin, s.PatkMax)); KV2("Nội công", Range(s.MatkMin, s.MatkMax));
             KV2("Ngoại phòng", Fmt.Num(s.Pdef)); KV2("Nội phòng", Fmt.Num(s.Mdef));
             KV2("Sinh lực", Fmt.Num(s.HpMax)); KV2("Nội lực", Fmt.Num(s.MpMax));
             KV2("Chí mạng", GearUi.Pct(s.Crit)); KV2("Sát thương chí mạng", GearUi.Pct(s.CritD));
-            KV2("Né quái cùng cấp", GearUi.Pct(MobMiss(c.Lvl, s))); KV2("Chính xác", Fmt.Num(s.AccR));
+            KV2("Né quái cùng cấp", GearUi.Pct(System.Math.Min(Attrs.CAPS.Dodge, MobMiss(c.Lvl, s) + g.MissBuff(g.Player)))); KV2("Chính xác", Fmt.Num(s.AccR));
             // Tốc đánh chỉ rút ngắn đòn thường, tốc xuất chiêu rút ngắn chiêu có hồi chiêu (Game.CastDur)
             KV2("Tốc đánh", "+" + GearUi.Pct(s.Haste)); KV2("Tốc xuất chiêu", "+" + GearUi.Pct(s.Burst));
             KV2("Tốc chạy", "+" + GearUi.Pct(s.Speed / 4.3 - 1));

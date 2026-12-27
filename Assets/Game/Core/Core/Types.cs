@@ -115,6 +115,8 @@ namespace LacKiem.Core
 
     public class Stats
     {
+        /// <summary>Bản sao nông (mảng, bảng dùng chung với bản gốc, chỉ để đọc)</summary>
+        public Stats Clone() => (Stats)MemberwiseClone();
         /// <summary>Tiềm năng cuối theo Attrs.ATTR_IDS: điểm tự phân cộng dòng đồ, bộ đồ (bảng Nhân vật hiện phần cộng thêm); chưa tính điểm khởi đầu theo hệ phái</summary>
         public double[] Pot;
         /// <summary>Ngoại công, nội công (trung bình của khoảng min–max), ngoại phòng, nội phòng (điểm phòng JX2)</summary>
