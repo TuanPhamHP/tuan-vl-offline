@@ -434,6 +434,8 @@ namespace LacKiem.Data
         internal static readonly bool BqLooks = AddLooks(BatQuai.LOOKS);
         /// <summary>Ngôi Sao May Mắn, Nữ Oa Bảo Hạp, Võ Lâm Bảo Hạp và ba chìa khóa (Data/NgoiSao.LOOKS)</summary>
         internal static readonly bool NsLooks = AddLooks(NgoiSao.LOOKS);
+        /// <summary>Hoạt động thế lực ngoài thành: Kim Cang Kinh của Trí Đoạt Kinh Thư (Data/BaPheHd.LOOKS)</summary>
+        internal static readonly bool BpHdLooks = AddLooks(BaPheHd.LOOKS);
         static bool AddLooks(System.Collections.Generic.Dictionary<string, GoodsLook> d) { foreach (var kv in d) GOODS_LOOKS[kv.Key] = kv.Value; return true; }
 
         /// <summary>

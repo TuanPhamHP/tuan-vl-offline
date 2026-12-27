@@ -488,6 +488,14 @@ for _i, _g in enumerate([
 ]):
     AT[BQ_FIRST_CELL + _i] = _g
 
+# Hoạt động thế lực ngoài thành của Thế Lực Ba Phe (Data/BaPheHd.cs FIRST_CELL, docs/thiet-ke/the-luc-ba-phe.md mục 10), ô cố định 379 tới 399 (AT;
+# 370 tới 378 là Ba Phe, từ 400 là Bát Quái): Kim Cang Kinh 2/95/825 của Trí Đoạt Kinh Thư, tranh lớn theo cột "Hiện hình lớn trên giao diện" của
+# other.txt dòng 1282 (book_048a0.spr). Ô 380 tới 399 để trống cho món sau của khối
+BPHD_FIRST_CELL = 379
+for _i, _g in enumerate([
+    ('kim_cang_kinh', '\\image\\item\\book\\book_048a0.spr', 'Kim Cang Kinh'),
+]):
+    AT[BPHD_FIRST_CELL + _i] = _g
 # Ngôi Sao May Mắn, Nữ Oa Bảo Hạp, Võ Lâm Bảo Hạp (Data/NgoiSao.cs CELL, docs/thiet-ke/ngoi-sao-bao-hap.md), ô cố định 440 tới 445 trong dải 440 tới 459
 # (AT): tranh lớn theo cột "Hiện hình lớn trên giao diện" của other.txt (2/1/30191, 30154, 30132, 30135, 30134, 30133). Ô 446 tới 459 để trống cho món
 # sau của khối

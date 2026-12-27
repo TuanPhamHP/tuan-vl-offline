@@ -37,8 +37,8 @@ Trang VNG (đọc lại 27/12/2026): `volam2.vnggames.com/cam-nang/cac-muc-khac/
 ### 2.2 Danh vọng thế lực
 
 - **Mốc** [S]: 2.000 Bộc lộ tài năng, 8.000 Danh tiếng thước khởi, 20.000 Công danh lớn lao, 40.000 Cựu phụ thịnh danh, 80.000 Vạn người ngưỡng mộ (LimitTaskValue và LimitDesc của tiệm, trùng `shengwang_award.lua`). Bảng `pop_level.txt` ghi từng bậc 2.000, 6.000, 12.000, 20.000, 40.000, cộng dồn ra đúng các mốc trên; VNG ghi điểm về 0 khi lên mức. Game giữ số cộng dồn, trần 80.000 **[Đ]**. Khác danh vọng ba phe Thiên Hành Tiêu Cục, Lục Phiến Môn, Tụ Bảo Trai (mốc 2.000, 6.000, 13.000, 24.000, 40.000, `danh-vong.md`).
-- **Nguồn** [S]: chỉ cộng vào thế lực đang ở, qua hai vật phẩm Võ Lâm Minh Tín Vật (+5) và Võ Lâm Minh Thư Biểu Dương (+10), dùng ở Túi đồ. Chưa vào thế lực thì không dùng được **[Đ]** (server vẫn xóa món mà không cộng).
-- **Nguồn vật phẩm**: server chỉ phát hai món này ở các hoạt động thế lực ngoài thành (Tây Vực Truyền Đạo: túi quân đoàn, túi boss quân đoàn mỗi lần 10 Tín Vật; thưởng Tâm Kinh Tàng Kiếm cấp 99 20%/1% một Tín Vật; Bách Hiểu Sinh Bí Pháp cấp 99 20%/1% một Thư Biểu Dương; Hư Không Ngọc Phách 50% một Thư Biểu Dương). VNG ghi danh vọng từ vận tiêu, cướp tiêu, trộm kinh thư, đào kho báu, trồng cây, thợ săn tiền thưởng. Game chưa có các hoạt động này nên **hiện chưa có nguồn danh vọng thế lực [Đ: chờ chủ dự án chọn nguồn]**.
+- **Nguồn** [S]: chỉ cộng vào thế lực đang ở, qua hai vật phẩm Võ Lâm Minh Tín Vật (+5) và Võ Lâm Minh Thư Biểu Dương (+10) dùng ở Túi đồ, và qua phần thưởng danh vọng thế lực của các hoạt động ngoài thành (mục 10). Chưa vào thế lực thì không dùng được **[Đ]** (server vẫn xóa món mà không cộng).
+- **Nguồn vật phẩm**: server chỉ phát hai món này ở các hoạt động thế lực ngoài thành (Tây Vực Truyền Đạo: túi quân đoàn, túi boss quân đoàn mỗi lần 10 Tín Vật; thưởng Tâm Kinh Tàng Kiếm cấp 99 20%/1% một Tín Vật; Bách Hiểu Sinh Bí Pháp cấp 99 20%/1% một Thư Biểu Dương; Hư Không Ngọc Phách 50% một Thư Biểu Dương). VNG ghi danh vọng từ vận tiêu, cướp tiêu, trộm kinh thư, đào kho báu, trồng cây, thợ săn tiền thưởng. Ngoài hai món này, bảng thưởng của các hoạt động còn cộng thẳng danh vọng thế lực (loại thưởng 14 của custom award: Trí Đoạt Kinh Thư 10 tới 20, vận tiêu, cướp tiêu 20 tới 60, bảo hiểm tiêu 5 tới 25, việc kho báu 10). Chủ dự án chốt 27/12/2026 dựng hoạt động như server: game có Trí Đoạt Kinh Thư (danh vọng thẳng) và Quân Đoàn (túi 10 Tín Vật mỗi ngày), mục 10.
 
 ### 2.3 Thưởng mốc danh vọng (`Game.BpAward`)
 
@@ -71,8 +71,8 @@ Món game chưa có ghi nhật ký "món này game chưa có" như bảng thư�
 | Thiên Lý Truy Phong của phe | 100 Hào Hiệp Lệnh | 40.000 | có |
 
 - **Lưu Li Kim** [V][CDA]: đổi theo VNG ba nguyên liệu (200 Lôi Viêm Thạch, 20 Linh Ngọc, 15 Thái Nhất Lệnh); server thêm 200 Tiên Âm Thạch, đã bỏ.
-- **Lôi Viêm Thạch** có món, icon nhưng chưa có nguồn: server phát ở Tây Vực Truyền Đạo và sự kiện, VNG ghi từ Thái Nhất Tháp và thưởng cống hiến tuần; bảng thưởng Thái Nhất Tháp của server không có món này **[Đ: chờ chọn nguồn]**. Lưu Li Kim vẫn rơi ở rương Thái Nhất Tháp bản Anh Hùng (lá 2%, nay ra món thật).
-- **Linh Thiết** không có ở tiệm nào của server (cả 3064–3066). Nguồn server: 10 cái ở thưởng mốc 40.000 (mục 2.3), tích lũy đổi thưởng VNG (500 điểm ra 50), Olympic, đua top; VNG ghi "nhận được khi tách trang bị Linh Đồ" (game chưa có). Chủ dự án ghi tiệm bán Linh Thiết, nhưng bảng server không có giá nên chưa bày **[Đ: chờ chốt nguồn, giá]**. Một nhẫn cần 20 Linh Thiết.
+- **Lôi Viêm Thạch** [S]: thưởng của Trí Đoạt Kinh Thư (1 tới 4 mỗi lần) và thưởng độ cống hiến tuần (10, 20, 50), mục 10. Server còn phát ở vận tiêu, cướp tiêu, kho báu, Thánh vật truyền đạo mà game chưa dựng; bảng thưởng Thái Nhất Tháp của server không có món này. Lưu Li Kim vẫn rơi ở rương Thái Nhất Tháp bản Anh Hùng (lá 2%, nay ra món thật).
+- **Linh Thiết** không có ở tiệm nào của server (cả 3064–3066). Nguồn server: 10 cái ở thưởng mốc 40.000 (mục 2.3), tích lũy đổi thưởng VNG (500 điểm ra 50), Olympic, đua top; Nguồn lặp lại của server là tách trang bị Linh Đồ (`equip_recycle.txt` nhóm 1 tới 5, mỗi món 1 Linh Thiết không khóa); game đã có Linh Đồ rơi ở Rương Bạc, Kim Rương Thái Nhất Tháp nên mở việc tách ở Chủ tiệm vũ khí (mục 10.4). Tiệm vẫn không bán vì bảng server không có giá. Một nhẫn cần 20 Linh Thiết.
 
 ### 3.3 Hàng chưa bày
 
@@ -91,7 +91,7 @@ Khuôn bước như chuỗi Hỏa Phụng (`HpStep`, `Data/BaPhe.cs STEPS`, `Sim
 | 317 | Hồi báo Tán Phổ Kham Bố Quốc Vương | Lý Nguyên Trân → Tán Phổ Kham Bố | Gặp người | 12.000.000 | không |
 
 - Rơi Bích Ngọc Linh Lung dùng RNG riêng (`BpRng`), món khóa, xếp chồng ở `c.Mats`. Server lọc theo tên quái (lọc map bị lỗi biến), game lọc theo id mẫu `vkt_2351` [S].
-- **316**: server phát Tiên Ngọc Linh Hoàn khi trồng Thái Hư Cổ Thụ của Thế Lực Ba Phe (`Reborn3PlantTree`: 25/50/75/100% ra 1/1/2/3 viên theo loại cây). Game chưa có cây này (khác cây Bồ Đề của `trong-cay.md`), nên bước 316 hiện chỉ xong bằng 4 Thiên Môn Kim Lệnh (Skip_Task của server) **[Đ: chờ chốt nguồn]**.
+- **316**: server phát Tiên Ngọc Linh Hoàn khi trồng Thái Hư Cổ Thụ của Thế Lực Ba Phe (`Reborn3PlantTree`: 25/50/75/100% ra 1/1/2/3 viên theo loại cây). Trên server này cả Thái Hư Cổ Thụ (`tls/hss/mm tree_npc.lua`, `plant_npc.lua`) lẫn hạt giống (`item/treeseed.lua`) đều mở đầu bằng "Tính năng tạm đóng nhé !!!!", nên không có nguồn Tiên Ngọc Linh Hoàn nào chạy được [S]; bước 316 vẫn chỉ xong bằng 4 Thiên Môn Kim Lệnh (Skip_Task) như server.
 - Bỏ qua (Skip_Task `2;1;30370;n`) trả bằng Thiên Môn Kim Lệnh, không thu vật đang có.
 - Chuỗi làm một lần, không đòi đang ở thế lực [S]. Ô lưu `bp_nv`, `bp_xong`, `bp_n`.
 - Auto không làm chuỗi này (khuôn Hỏa Phụng không có auto) **[Đ]**.
@@ -134,11 +134,11 @@ Ba model chưa nhập cần thêm vào `PETS` của `gen_npcs.py` rồi nhập b
 
 ## 8. Các điểm [Đ] chờ hỏi lại
 
-1. Nguồn danh vọng thế lực: server chỉ có hai vật phẩm từ các hoạt động thế lực ngoài thành mà game chưa có (mục 2.2).
-2. Linh Thiết không có ở tiệm server; nguồn duy nhất trong hệ là 10 cái ở mốc 40.000 (mục 3.2).
-3. Lôi Viêm Thạch chưa có nguồn (mục 3.2), nên Lưu Li Kim ở tiệm chưa đổi được.
+1. ~~Nguồn danh vọng thế lực~~ Đã giải quyết 27/12/2026: Trí Đoạt Kinh Thư cộng thẳng danh vọng, Quân Đoàn cho 10 Tín Vật mỗi ngày (mục 10).
+2. ~~Linh Thiết~~ Đã giải quyết 27/12/2026: tách trang bị Linh Đồ ở Chủ tiệm vũ khí như server (mục 10.4), cộng 10 cái ở mốc 40.000.
+3. ~~Lôi Viêm Thạch chưa có nguồn~~ Đã giải quyết 27/12/2026: Trí Đoạt Kinh Thư và thưởng độ cống hiến tuần (mục 10).
 4. ~~Lưu Li Kim ở tiệm theo server bốn nguyên liệu hay VNG ba nguyên liệu.~~ Đã giải quyết: chủ dự án chốt 27/12/2026 theo VNG ba nguyên liệu (mục 3.2).
-5. Bước 316 Tiên Ngọc Linh Hoàn không có nguồn, chỉ bỏ qua bằng 4 Thiên Môn Kim Lệnh (mục 4).
+5. Bước 316 Tiên Ngọc Linh Hoàn: server đóng Thái Hư Cổ Thụ nên không có nguồn, giữ bỏ qua bằng 4 Thiên Môn Kim Lệnh như server (mục 4). Có mở cây đó không là việc chủ dự án quyết.
 6. Bảng kinh nghiệm 12: nhẫn không lên cấp, dòng ẩn 2, 3 không mở (mục 5).
 7. Không đòi gtask 294 khi gia nhập; NPC đứng ở Đại Lý phủ; rời thế lực giữ danh vọng cũ; dùng vật phẩm khi chưa vào thế lực bị chặn.
 8. Danh vọng cộng dồn, trần 80.000, thay cho điểm về 0 mỗi mức của VNG.
@@ -152,5 +152,61 @@ Ba model chưa nhập cần thêm vào `PETS` của `gen_npcs.py` rồi nhập b
 - Luật: `Core/Sim/Game.BaPhe.cs`, `Core/Sim/Game.HaoHiep.cs`; móc ở `Game.Combat.KillMob` (`BpKill`), `Game.Shop.UseGoods`, `Shops.Usable`, `World.NPCS`, `ItemLooks`.
 - Lệnh công khai: `BpJoinWhy/BpJoin(f)`, `BpLeaveWhy/BpLeave()`, `BpPoints(f)`, `BpCamp`, `BpBuyWhy/BpBuy(f, i, n)`, `BpAwardWhy/BpAward(i)`, `BpTakeWhy/BpTake(role)`, `BpClaimWhy/BpClaim(role)`, `BpSkipWhy/BpSkip()`, `BpMet()`, `BpProgress()`, `BpGoalNpc()`, `HhCraftWhy/HhCraft(pick)`.
 - Icon client ở ô 370 tới 378 của atlas goods-icons (`gen_goods.py` khối `BP_FIRST_CELL`); sau khi gộp phải chạy lại `python3 -I Tools/Jx2Gen/gen_goods.py`.
-- Test: `Tests/EditMode/BaPheTests.cs`.
+- Test: `Tests/EditMode/BaPheTests.cs`, `Tests/EditMode/BaPheHdTests.cs` (hoạt động ngoài thành, mục 10).
+- Hoạt động ngoài thành: `Core/Data/BaPheHd.cs`, `Core/Sim/Game.BaPheHd.cs`, `Runtime/UI/HudBaPheHd.cs`; lệnh công khai `KtTakeWhy/KtTake`, `KtClaimWhy/KtClaim`, `KtCancelWhy/KtCancel`, `KtSkipWhy/KtSkip`, `KtTdSay`, `KtStealWhy/KtSteal(npc)`, `KtProgress`, `BpGxd`, `BpGxdAwardWhy/BpGxdAward`, `QdSpot`, `QdLeft`, `LdRecycleWhy/LdRecycle(item)`; Kim Cang Kinh ở ô 379 của atlas goods-icons (`gen_goods.py` khối `BPHD_FIRST_CELL`, ô 379 tới 399).
 - Sim 64 giờ: không phái nào tới trùng sinh 5 nên hệ này không chạy trong sim.
+
+## 10. Hoạt động thế lực ngoài thành (chủ dự án chốt 27/12/2026 làm như server)
+
+Đọc `script/missions/yp/*` của server: mỗi thế lực có bản đồ riêng Thiên Long Tự (6000), Quỳnh Kết (6100), Hưng Khánh (6200), cộng Thất Lạc Nhai (6300) và Thiên Âm Thánh Địa (6400). Ba bản đồ thế lực của game là `jx6000`, `jx6100`, `jx6200` (bãi quái cấp 85 đã có). NPC đặt theo `yp_head.lua tPos`, đổi ra ô sim bằng `jx2world.cell_sim` rồi kéo về ô đi được, đi tới được từ điểm vào (test `ChoDungDiDuocTuDiemVao`).
+
+### 10.1 Trí Đoạt Kinh Thư [S] (`dqh_npc.lua`, `cdz_npc.lua`, `award.lua yp_aw_giveAward_6`)
+
+- Nhận ở người giao việc của thế lực mình, đứng ở bản đồ thế lực của mình: Đoạn Khinh Hầu (Thiên Long Tự), Đạt Tây Ông Tắc (Quỳnh Kết), Lý Đức Khánh (Hưng Khánh). Tốn 5 tinh lực. Người phe khác chỉ được chào "Ta giúp được gì cho đại hiệp?".
+- Bản đồ đích rút ngẫu nhiên một trong hai bản đồ của hai phe kia. Ở đó có chín Người Truyền Đạo xếp lưới 3 × 3, ba người giữ Kim Cang Kinh (chín chọn ba).
+- Hỏi đúng người: nhận 1 Kim Cang Kinh (khóa, chồng 3), 1% thêm Kim Lăng Tửu (game chưa có, nhật ký báo). Hỏi nhầm: người chơi mất nửa sinh lực đang có, hai quân sĩ của thế lực đó (Đại Lý Hoàng Tộc Quân Sĩ, Thổ Phồn Phiên Tăng, Tây Hạ Quân Sĩ: cấp 85, 60.000 sinh lực, công 1500–2000) hiện ra đánh 5 phút rồi biến mất; NPC kể tên những người kề bên (trên, dưới, phải, trái theo `find_neighbor`) và số sách họ giữ. Hạ quân sĩ được 200.000 kinh nghiệm JX2 quy theo cấp. Hỏi lại người đã hỏi thì "Chỗ của ta đã hết kinh thư để ngươi trộm rồi!".
+- Đủ 3 quyển về trả: thu hết sách, thưởng theo số lần hỏi nhầm (StealingBooks_a…g, custom award 110 tới 116):
+
+| Hỏi nhầm | Kinh nghiệm JX2 | Danh vọng thế lực | Lôi Viêm Thạch | Hào Hiệp Lệnh | Độ cống hiến |
+|---|---|---|---|---|---|
+| 0 | 10.000.000 | 20 | 4 | 4 | 40 |
+| 1 | 5.000.000 | 20 | 4 | 3 | 40 |
+| 2 | 4.000.000 | 20 | 3 | 2 | 30 |
+| 3 | 3.000.000 | 20 | 3 | 1 | 30 |
+| 4 | 2.000.000 | 10 | 2 | 0 | 20 |
+| 5 | 1.000.000 | 10 | 2 | 0 | 0 |
+| từ 6 | 500.000 | 10 | 1 | 0 | 0 |
+
+- Không giới hạn lượt mỗi ngày: bộ đếm ngày của server có nhưng dòng tăng đã bị chú thích, nên chỉ tinh lực giới hạn [S].
+- Hủy việc: xóa việc, thu Kim Cang Kinh, không trả tinh lực. Bỏ qua (khi chưa nhận việc): 3 Thiên Kiêu Lệnh và 5 tinh lực, thưởng mức hỏi nhầm 2 lần; server còn đòi thẻ tháng mà game không có **[Đ]**.
+- Rời thế lực thì xóa việc đang làm và độ cống hiến như `dhx_talk_2_confirm`; Kim Cang Kinh đang có giữ nguyên.
+
+### 10.2 Độ cống hiến thế lực và thưởng tuần [S] (`dhf_npc.lua`, `yp_head.lua yp_setValue(1)`, `yp_aw_giveAward_18`)
+
+- Độ cống hiến cộng từ Trí Đoạt Kinh Thư và Quân Đoàn, về 0 khi sang tuần mới (tuần tính từ thứ Hai như `tf_GetWeekSequence(1, 0)`).
+- Nhận thưởng mỗi tuần một lần ở người phát thưởng của thế lực mình: Đoàn Hòa Phong (Thiên Long Tự), Đô Tùng Cát Ngõa (Quỳnh Kết), Lý Kế Minh (Hưng Khánh). Thưởng theo mức cao nhất đạt được: 5.000 (80.000.000 kinh nghiệm JX2, 10 Hào Hiệp Lệnh, 50 Lôi Viêm Thạch), 2.100 (50.000.000, 5, 20), 1.500 (30.000.000, Hoàng Đàn Tiên Chủng, Kim Lăng Tửu chưa có), 1.200 (20.000.000, 10 Lôi Viêm Thạch), 900 (10.000.000, 10 Đổi Tiêu Lệnh chưa có).
+- Server còn cho dùng Tơ Lụa Đại Lý, Da Lông Thổ Phồn, Châu Báu Tây Hạ (+10 cống hiến mỗi món, chỉ món của phe mình); ba món này chỉ ra từ Thánh vật truyền đạo, sách truyền đạo và trồng cây nên game chưa có.
+
+### 10.3 Quân Đoàn [S] (`tls/hss/mm mission.lua callArmy, onNpcDeath, onNpcRemove, onTalk`)
+
+- Mỗi ngày lúc 21:15 (đồng hồ game GMT+7) Quân Đoàn ra ở một bản đồ thế lực rút ngẫu nhiên, đứng 15 phút. Game rút bản đồ bằng hạt giống của ngày **[Đ]** (server `yp_ChooseArmy`). Chủ tướng: Trụ Trì Thiên Long Tự, Trụ Trì Hóa Sinh Tự, Tây Hạ Chinh Nam Tướng Quân (cấp 85, 20.000.000 sinh lực, công 3000–3500, chính xác 4000, né 1000, phòng ngoại 150 và 30%, nội 150 và 50%); hai phó tướng 1.000.000 sinh lực. Hạ chủ tướng được 200.000 kinh nghiệm JX2, phó tướng 50.000.
+- Chủ tướng bị hạ: người chơi thuộc hai thế lực kia nhận 8.000.000 kinh nghiệm JX2, 1 Hào Hiệp Lệnh, 20 độ cống hiến; túi của chủ tướng cho 3 Thiên Kiêu Lệnh, 5 Hào Hiệp Lệnh, 10 Võ Lâm Minh Tín Vật (người thuộc thế lực của bản đồ không nhặt được).
+- Hết 15 phút mà chủ tướng còn sống: người chơi thuộc thế lực của bản đồ đang có mặt ở bản đồ nhận cùng phần thưởng và túi quà tặng.
+- Mỗi người một túi mỗi ngày. Server rải mười túi nằm 5 phút để nhặt; game cho túi vào thẳng hành trang người có mặt **[Đ]**.
+- Thân Quân Đoàn chỉ có khi người chơi đứng ở bản đồ đó (rời bản đồ giữ máu đã mất); server cho đi tuần theo `tArmyMove`, game cho đứng ở chỗ ra **[Đ]**. Chỉ chạy trong game (App bật `QdOn`), sim và test tắt như boss Lan Hoa. Mở lại game sau khi Quân Đoàn đã xong thì không ra lại trong ngày.
+- Bảng theo dõi hiện dòng Quân Đoàn khi đang đứng và người chơi đã vào thế lực, bấm thì Thần hành tới bản đồ rồi chạy tới chủ tướng.
+
+### 10.4 Tách Linh Đồ ra Linh Thiết [S] (`settings/item/equip_recycle.txt` nhóm 1 tới 5)
+
+- Ở Chủ tiệm vũ khí (vai thợ rèn, như tách Văn Sức), mỗi món Linh Đồ trong hành trang có nút tách: vũ khí Linh Đồ (20 mẫu của nhóm 1), Linh Đồ Mão 103/30235–30238, Y 100/30235–30238, Khố 101/30235–30246, Giới 102/30221–30222. Mỗi món ra 1 Linh Thiết không khóa (`gBind1` 0), không tốn tiền, không hỏi lại (`NeedCfm` 0).
+- Linh Đồ trong game rơi từ Rương Bạc và Kim Rương Thái Nhất Tháp (nhóm `lingtu_tou`, `lingtu_yi`, `lingtu_ku`, Linh Đồ Giới; khoảng 3–4% mỗi lá).
+
+### 10.5 Hoạt động server chưa dựng
+
+Truyền đạo thụ nghiệp ở Điểm Củi Lửa (11:00, 17:00, 21:00: kinh nghiệm, Thánh vật, đọc Tàng Kiếm Bí Truyền Tâm Kinh và Bách Hiểu Sinh Bí Pháp cấp 99, nguồn Thư Biểu Dương 20% và 1%), vận tiêu, cướp tiêu, bảo hiểm tiêu, Tầm Bảo và Đoạt thư ở Thất Lạc Nhai, Tàng Bảo Đồ, Thiên Âm Thám Bí, diễn võ (`ywz`), tập kích (`slymg`). Thái Hư Cổ Thụ, Thần Du Chân Nhân và Ngọc Phách bị server đóng. Vì vậy **Võ Lâm Minh Thư Biểu Dương chưa có nguồn** trong game **[Đ: chờ chủ dự án chọn có dựng Truyền đạo không]**.
+
+### 10.6 Giao diện, bảng Thế Giới
+
+- Hộp thoại ba vai NPC mới ở `HudBaPheHd.cs`; nút tách Linh Đồ trong hộp thoại Chủ tiệm vũ khí; dòng theo dõi Trí Đoạt Kinh Thư (bấm thì tới Người Truyền Đạo chưa hỏi, đủ sách thì tới người giao việc) và Quân Đoàn.
+- Đây không phải phó bản nên quy tắc 8 (thẻ ở tab Hoạt động) không bắt buộc. Đề xuất thêm thẻ cho Quân Đoàn (có giờ như boss Lan Hoa) nếu chủ dự án muốn; câu dẫn cần agent thiết kế viết.
+- Câu chữ agent code tự viết ghi ở `giao-dien/npc.md` mục 4 (Chưa chốt).

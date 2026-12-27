@@ -72,6 +72,8 @@ namespace LacKiem.Sim
         {
             var why = BpLeaveWhy(); if (why != null) { Log(why, "bad"); return false; }
             var c = BaPhe.CAMPS[BpCamp - 1]; C.Mats[BaPhe.K_CAMP] = 0; C.Mats[BaPhe.K_JOIN] = 0;
+            // Server xóa độ cống hiến và việc Trí Đoạt Kinh Thư đang làm (TASK_FIELD_PVP_GXD, STEAL_*) khi rời; Kim Cang Kinh đang có giữ nguyên
+            C.Mats[BaPheHd.K_GXD] = 0; KtReset();
             Log($"Đã rời thế lực {c.Land}.", "info"); Emit(new QuestEvent()); Rev++; return true;
         }
 
@@ -236,6 +238,8 @@ namespace LacKiem.Sim
         /// <summary>Hạ một quái (KillMob): đếm Bộ tộc phản loạn (trigger 1387); rơi Bích Ngọc Linh Lung 50% khi đang làm bước 315 và chưa đủ (DoTSDLTask, RNG riêng)</summary>
         void BpKill(Actor m)
         {
+            // Quân sĩ hiện ra khi hỏi nhầm Người Truyền Đạo, chủ tướng và phó tướng Quân Đoàn (Game.BaPheHd.cs)
+            KtKill(m); QdKill(m);
             var id = m.Def?.Id; var s = BaPhe.Step(BpHeld); if (id == null || s == null) return;
             if (s.Kind == "kill" && id == s.Mob && BpN < s.Need)
             {

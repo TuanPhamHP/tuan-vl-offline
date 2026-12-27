@@ -143,6 +143,8 @@ namespace LacKiem.Runtime
             G.WbOn = true;
             G.BsmOn = true;
             G.LhOn = true;
+            // Quân Đoàn của Thế Lực Ba Phe (Sim/Game.BaPheHd.cs): sim, test để tắt
+            G.QdOn = true;
             // Thời trang: phát Tủ áo Thiên Biến Tiếu lần đầu như lúc đăng nhập của server (sim, test không có)
             G.TtLogin();
             // Sát khí: offline từ lần ghi save trước trừ 1 ô mỗi 360 giây như engine lúc nạp nhân vật; thời gian chạy bù cũng tính như offline
@@ -516,6 +518,15 @@ namespace LacKiem.Runtime
             var g = G; var n = World.Npc(npc); if (n == null || g.Dead) return; B.Moved(6);
             if (g.Map.Def.Id != n.Map) { g.Travel(n.Map); return; }
             if (g.NearNpc(npc)) Talk(npc); else g.GoNpc(npc);
+        }
+
+        /// <summary>"Tới nơi" của Quân Đoàn Thế Lực Ba Phe (bảng theo dõi): khác map thì Thần hành tới bản đồ thế lực có Quân Đoàn, đã ở map thì chạy tới chủ tướng</summary>
+        public void GoQuanDoan()
+        {
+            var g = G; if (g.Dead || g.Qd == null) return; B.Moved(6);
+            var map = BaPheHd.MAPS[g.Qd.F];
+            if (g.Map.Def.Id != map) { g.Travel(map); return; }
+            var at = g.QdSpot(); if (at != null) g.MoveTo(at.X, at.Y);
         }
 
         /// <summary>

@@ -364,6 +364,10 @@ namespace LacKiem.Sim
             if (BsmOn) TickBsm(dt);
             // Boss Lan Hoa (Sim/Game.LanHoa.cs): chỉ khi App bật
             if (LhOn) TickLh(dt);
+            // Quân sĩ Trí Đoạt Kinh Thư đứng 5 phút (Sim/Game.BaPheHd.cs)
+            if (ktGuards.Count > 0) TickKt();
+            // Quân Đoàn 21:15 ở một bản đồ thế lực (Sim/Game.BaPheHd.cs): chỉ khi App bật
+            if (QdOn) TickQd();
             // Tinh lực hồi theo giờ thật, lần đầu có trần thì nạp đầy (Sim/Game.TinhLuc.cs)
             TlSync();
             // Thử võ công: đầy nội lực, không hồi chiêu, hình nhân tụt dưới 40% máu thì hồi đầy

@@ -523,6 +523,10 @@ namespace LacKiem.Runtime
             { var ht = HpTrackTitle(g); if (ht != null) rows.Add((ht, HpTrackText(g), g.HpMet(), null)); }
             // Chuỗi Thế Lực Ba Phe 313–317 (HudBaPhe.cs): bước đang làm
             { var bt = BpTrackTitle(g); if (bt != null) rows.Add((bt, BpTrackText(g), g.BpMet(), null)); }
+            // Trí Đoạt Kinh Thư (HudBaPheHd.cs): việc đang làm
+            { var kt = KtTrackTitle(g); if (kt != null) { var go = KtTrackNpc(g); rows.Add((kt, KtTrackText(g), g.KtBooks >= BaPheHd.KT_BOOKS, go == null ? (Action)null : () => app.GoNpcAt(go))); } }
+            // Quân Đoàn 21:15 (HudBaPheHd.cs): khi đang đứng và người chơi đã vào thế lực
+            { var qt = QdTrackTitle(g); if (qt != null) rows.Add((qt, QdTrackText(g), false, () => app.GoQuanDoan())); }
             if (dun != null)
             {
                 var left = $"{(int)dun.Left / 60}:{(int)dun.Left % 60:00}"; string dt;
@@ -1113,6 +1117,10 @@ namespace LacKiem.Runtime
                     case DanhVong.ROLE: DvNpcBox(g, n, Say); break;
                     // Thế Lực Ba Phe (docs/thiet-ke/the-luc-ba-phe.md, HudBaPhe.cs): Đoạn Hòa Huyền, Cát Khâm Xích Ba, Lý Kế Tinh ở Đại Lý phủ
                     case BaPhe.ROLE: BpNpcBox(g, n, Say, Why); break;
+                    // Hoạt động thế lực ngoài thành (HudBaPheHd.cs): người giao Trí Đoạt Kinh Thư, Người Truyền Đạo, người phát thưởng độ cống hiến ở ba bản đồ thế lực
+                    case BaPheHd.R_KT: BpKtBox(g, n, Say, Why); break;
+                    case BaPheHd.R_TD: BpTdBox(g, n, Say, Why); break;
+                    case BaPheHd.R_GX: BpGxBox(g, n, Say, Why); break;
                     // Vạn Kiếm Trũng (docs/thiet-ke/van-kiem-trung.md): Hắc Tổng Quản Nhật Nguyệt Thần Giáo ở Phượng Tường
                     case VanKiemTrung.ROLE:
                         Say(VanKiemTrung.SAY_HTQ);
@@ -1235,6 +1243,8 @@ namespace LacKiem.Runtime
                         sh.Svc("Sửa, cường hóa, phân giải", () => { CloseNpc(); Panels?.Open("shop-smith"); });
                         // Tách Văn Sức cấp 1, 2 (vòng F2; server: mục "Trang bị tách" của Chủ tiệm vũ khí), hiện khi hành trang có Văn Sức
                         if (c.Bag.Exists(VanSuc.Is)) sh.Svc("Tách Văn Sức", () => { CloseNpc(); VanSucPanel.WantTab(VanSucPanel.T_TACH); Panels?.Open(VanSuc.PANEL); });
+                        // Tách trang bị Linh Đồ lấy Linh Thiết (equip_recycle.txt nhóm 1 tới 5; HudBaPheHd.cs)
+                        LdSmithBox(g);
                         sh.Svc("Sửa hết đồ đang mặc", () => g.RepairAll());
                         break;
                     case "xaphu":
