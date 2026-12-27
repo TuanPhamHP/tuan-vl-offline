@@ -367,7 +367,7 @@ namespace LacKiem.Runtime.UI
                 w.Add(cell);
                 // Tên gọn tối đa hai dòng (tên đủ "Thiên Huyễn Khắc Bản cấp 1" từng xuống ba dòng trên điện thoại); tên đủ ở tooltip
                 var nm = Lbl(MatShort(d.Name), 10, have > 0 ? Theme.TX2 : Theme.TX4); nm.style.whiteSpace = WhiteSpace.Normal; nm.style.unityTextAlign = TextAnchor.UpperCenter; nm.style.marginTop = 1;
-                nm.style.maxHeight = 27; nm.style.overflow = Overflow.Hidden;
+                nm.style.maxHeight = 32; nm.style.overflow = Overflow.Hidden;
                 w.Add(nm);
                 r.Add(w);
             }
@@ -377,9 +377,9 @@ namespace LacKiem.Runtime.UI
         const float MAT_W = 74;
         /// <summary>
         /// Tên vật liệu dưới ô của dải: bỏ chữ đã rõ theo ngữ cảnh thẻ Uẩn Linh ("Thiên Huyễn Khắc Bản cấp 1" thành "Thiên Huyễn cấp 1", "Tinh Hoa
-        /// Uẩn Linh Cấp 4" thành "Tinh Hoa cấp 4") để vừa hai dòng
+        /// Uẩn Linh Cấp 4" thành "Tinh Hoa cấp 4") để vừa hai dòng; "cấp" dính số bằng dấu cách không ngắt để số không rơi xuống dòng riêng
         /// </summary>
-        static string MatShort(string name) => name.Replace("Khắc Bản ", "").Replace("Uẩn Linh ", "").Replace(" Cấp ", " cấp ");
+        static string MatShort(string name) => name.Replace("Khắc Bản ", "").Replace("Uẩn Linh ", "").Replace(" Cấp ", " cấp ").Replace(" cấp ", " cấp\u00A0");
 
         /// <summary>Danh vọng ba phe đang có (Game.DanhVong.cs): "Thiên Hành Tiêu Cục 2.000, Lục Phiến Môn chưa mở, …"</summary>
         static string DvNow(Game g)

@@ -175,6 +175,8 @@ namespace LacKiem.Runtime
             if (wb == null) { Debug.Log("[LK hud] không có Chân Quyển để thăng hoa"); return; }
             wb.Lvl = Jx2Books.MAX_LV;
             if (wb.Cv == null) { g.C.Mats[ChanVoData.QUAN_THONG] = 1; if (!g.CvAscend()) Debug.Log("[LK hud] không thăng hoa được: " + g.CvAscendWhy()); }
+            // Đang Thử võ công thì lệnh thăng hoa bị từ chối: gắn Chân Võ thẳng theo hệ phái như CvAscend
+            if (wb.Cv == null && ChanVoData.AppOfRoute(ChanVoData.RouteOf(g.C.Branch)) is CvApp ap) wb.Cv = ChanVoData.New(ap);
             var a = wb.Cv != null ? ChanVoData.App((int)wb.Cv.App) : null;
             if (a != null)
             {
@@ -653,7 +655,7 @@ namespace LacKiem.Runtime
                     }
                     if (duelShot) { g.EndTest(); g.C.Lvl = 30; g.C.Fame = 300; if (g.C.Side == "") g.C.Side = "tong"; if (g.StartDuel(duelTier)) LacKiem.Runtime.UI.DuelHud.Show(app, g); else Debug.Log("[LK hud] không vào được trận: " + g.DuelWhy()); }
                     if ((bags && pid == "bag") || pouchShot != null) { g.TestPouches(6); LacKiem.Runtime.UI.BagPanel.DevGoods = "tui_yq_daogia_3"; }
-                    string shotTag = null;
+                    string shotTag = null; LacKiem.Runtime.UI.SkillsPanel.DevCv = false;
                     // "mattich": tab Mật tịch của bảng Võ công với một cuốn sư môn đã luyện vài cấp, yếu quyết, Tu Chân, Nhân sâm (Game.TestBooks)
                     if (pid == "mattich") { g.TestBooks(); LacKiem.Runtime.UI.SkillsPanel.DevTab = 1; pid = "skills"; }
                     // "nhasuutam+": bảng đổi của Nhà Sưu Tầm Mật Tịch có sẵn sáu cuốn sơ cấp của nhánh (một cuốn đã khảm yếu quyết), Thiên Môn
@@ -677,9 +679,10 @@ namespace LacKiem.Runtime
                     // tịch có khối Chân Võ; cả hai mang Chân Quyển đầy cấp đã thăng hoa, bốn tầng đã luyện, lịch luyện, tu vi, Tinh Hoa (CvSeed)
                     if (pid == "chanvo" || pid == "chanvo_mt")
                     {
-                        shotTag = pid; CvSeed(g);
+                        // Ra khỏi Thử võ công (lệnh Chân Võ từ chối khi đang thử) rồi mới dựng sách
+                        shotTag = pid; g.EndTest(); CvSeed(g);
                         if (pid == "chanvo") { yield return NearNpc(app, g, ChanVoData.NPC_ID); pid = ChanVoData.ROLE; }
-                        else { LacKiem.Runtime.UI.SkillsPanel.DevTab = 1; pid = "skills"; }
+                        else { LacKiem.Runtime.UI.SkillsPanel.DevTab = 1; LacKiem.Runtime.UI.SkillsPanel.DevCv = true; pid = "skills"; }
                     }
                     if (pid == "bag" && bulkShot) { g.TestKit(); LacKiem.Runtime.UI.BagPanel.DevBulk = 2; }
                     if (pid == "bag" && pick) { if (hudKit != null) g.TestKitTiers(KitTiers(hudKit)); else g.TestKit(); LacKiem.Runtime.UI.BagPanel.DevPickFirst = true; }

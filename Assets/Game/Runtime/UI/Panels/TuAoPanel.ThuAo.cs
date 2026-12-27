@@ -32,6 +32,17 @@ namespace LacKiem.Runtime.UI
             var col = new VisualElement(); col.style.width = TRY_W; col.style.flexShrink = 0; col.style.marginRight = 10;
             var f = new VisualElement(); f.style.width = TRY_W; f.style.height = TRY_H; f.style.flexShrink = 0;
             GearUi.Bg(f, Theme.BG1, 0.9f); GearUi.Bd(f, Theme.Col(Theme.LINE)); Radius(f, 3); f.style.overflow = Overflow.Hidden;
+            // Nền như chân dung bảng Nhân vật: quầng màu phái và vòng sáng dưới chân nằm sau ảnh trong suốt (bản T14 tô đặc nền máy quay khi thử
+            // trang sức đeo hông nên che mất hai lớp này; chủ dự án 27/12/2026)
+            var tone = Theme.Cur;
+            var glow = new Image { image = ItemArt.Glow, scaleMode = ScaleMode.StretchToFill, tintColor = Theme.Col(tone.Ac2, 0.12f + tone.Aura * 0.45f), pickingMode = PickingMode.Ignore };
+            Abs(glow); glow.style.left = glow.style.right = Length.Percent(8); glow.style.top = Length.Percent(12); glow.style.bottom = Length.Percent(6);
+            f.Add(glow);
+            var fig = GearUi.El(); Abs(fig, 0, 0, 0, 0); fig.pickingMode = PickingMode.Ignore;
+            var ground = Theme.Col(tone.Ac, 0.3f);
+            fig.generateVisualContent += ctx => CharPanel.DrawGround(ctx.painter2D, fig.contentRect, ground);
+            fig.RegisterCallback<GeometryChangedEvent>(_ => fig.MarkDirtyRepaint());
+            f.Add(fig);
             col.Add(f);
             if (under != null) col.Add(under);
             if (pv == null) { NoTry(); f.Add(GearUi.Dim("Chưa có chân dung 3D để thử.", 12)); return col; }

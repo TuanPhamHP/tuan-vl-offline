@@ -678,7 +678,7 @@ namespace LacKiem.Runtime.UI
         }
 
         /// <summary>Vòng sáng dưới chân nhân vật 3D (chân ở khoảng 94% chiều cao khung của Portrait3D)</summary>
-        static void DrawGround(Painter2D p, Rect r, Color ground)
+        internal static void DrawGround(Painter2D p, Rect r, Color ground)
         {
             float w = r.width, h = r.height; if (w < 10 || h < 10) return;
             p.strokeColor = ground; p.lineWidth = 1.5f;

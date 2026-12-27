@@ -20,6 +20,8 @@ namespace LacKiem.Runtime.UI
         Label tuViLbl, ptsLbl, medLbl; VisualElement ptsFill; Button medBtn;
         /// <summary>Công cụ chụp (DevShot "mattich_list"): tab Mật tịch mở ra thì cuộn tới danh sách sách trong hành trang</summary>
         public static bool DevList;
+        /// <summary>Công cụ chụp (DevShot "chanvo_mt"): tab Mật tịch mở ra thì cuộn tới khối Chân Võ</summary>
+        public static bool DevCv;
         /// <summary>Nút Tháo, Xóa đang chờ bấm lần hai (hỏi lại một lần): "tháo:0", "xóa:1"…</summary>
         static string armed; static float armedT;
 
@@ -104,7 +106,9 @@ namespace LacKiem.Runtime.UI
                 var off = Btn("Cất sách", () => { g.BookOff(); Host.Refresh(); }, "#3a2a1a", 13); off.style.marginTop = 8; off.style.alignSelf = Align.FlexStart; box.Add(off);
             }
             // Chân Võ Mật Tịch (SkillsPanel.ChanVo.cs): tám tầng của cuốn đang mang đã thăng hoa, hay lời nhắc thăng hoa khi cuốn đủ điều kiện
-            ChanVoBlock(g, b, left);
+            int cv0 = left.childCount; ChanVoBlock(g, b, left);
+            // Công cụ chụp ("chanvo_mt"): cuộn tới khối Chân Võ
+            if (DevCv && left.childCount > cv0) { var cvb = left[cv0]; var sv0 = scroll; sv0.schedule.Execute(() => sv0.ScrollTo(cvb)).StartingIn(100); }
 
             /* ----- Ô mật tịch phụ: sách trấn phái 0,112 (Data/TranPhai.cs) ----- */
             var pb = g.BookPhuWorn; var pd = pb == null ? null : Jx2Books.Book(pb.N);
