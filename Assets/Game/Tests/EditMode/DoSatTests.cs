@@ -139,6 +139,27 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void NguoiChoiGucThiBotDangPkKhongBiGanVeCho()
+        {
+            // Chủ dự án chốt 27/12/2026: người chơi gục thì bot giang hồ đang PK không bị gắn Returning như quái về chỗ (cờ đó làm nó chỉ nhận 20% sát
+            // thương). Bot đang bị choáng lúc người chơi gục là ca từng giữ cờ, vì DsTick không chạy nên PkStop chưa gỡ
+            var g = Field(11); var a = Bring(g, "dosat", 1)[0]; bool hostile = false;
+            for (int i = 0; i < 20 * 40 && !hostile; i++)
+            {
+                var at = PathFind.NearestFree(g.Map, new Pt(g.Player.X + 3, g.Player.Y)); if (at != null) { a.X = at.X; a.Y = at.Y; }
+                g.Tick(DT); g.Events.Clear(); g.Player.Hp = g.Player.St.HpMax; hostile = g.PcHostile(a);
+            }
+            Assert.IsTrue(hostile && g.Mobs.Contains(a), "bot Đồ sát đang giao chiến");
+            a.Target = g.Player.Id; a.Buffs.Add(new Buff { Id = "thu-choang", Name = "Choáng", Dur = 3, T = 3, Good = false, Stun = true });
+            var sd = Skills.At(Skills.SKILL[Skills.Basic(g.PkMindOf(a).Char.Sect, g.PkMindOf(a).Char.Branch).Id], 1);
+            g.Zones.Add(new Zone { Id = 9e8, X = g.Player.X, Y = g.Player.Y, R = 2, T = 0, Dur = 1.5, Every = 0.25, Next = 0, Owner = a.Id, Skill = sd, Coef = 1, Friendly = false });
+            g.Player.Hp = 1;
+            for (int i = 0; i < 20 && !g.Dead; i++) { if (g.Player.Hp > 0) g.Player.Hp = 1; g.Tick(DT); g.Events.Clear(); }
+            Assert.IsTrue(g.Dead, "người chơi gục");
+            Assert.AreNotEqual(true, a.Returning, "bot đang PK không bị gắn về chỗ");
+        }
+
+        [Test]
         public void GayHoiDongKhongQuaBaNguoi()
         {
             // Bốn bot Đồ sát quanh người chơi: bot gây sự gọi đồng bọn tới (đánh hội đồng), nhưng cùng lúc không quá DoSat.GANG người
