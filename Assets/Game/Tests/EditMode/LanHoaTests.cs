@@ -172,6 +172,35 @@ namespace LacKiem.Tests
             Assert.AreEqual("gone", k.Lh.Of(LanHoa.ID).Status); Assert.AreEqual("live", k.Lh.Of(LanHoa.AT_ID).Status);
         }
 
+        /// <summary>
+        /// Màu, dòng thuộc tính đồ rơi (chủ dự án 27/12/2026 báo sai): đồ mặc có phẩm từ Tốt trở lên và dòng ma pháp theo phẩm; ba nhẫn Túi Hành
+        /// Trang theo màu bộ của client (Đông Phương Long Châu vàng, Như ý, Cát Tường tím), giữ dòng cố định của mẫu
+        /// </summary>
+        [Test]
+        public void MauDoRoiTheoServer()
+        {
+            if (!Jx2Items.LoadDefault()) Assert.Ignore("chưa có Jx2Data/items.tsv");
+            var g = NewGame(At(2026, 12, 27, 9, 30)); var c = g.C;
+            var give = typeof(Game).GetMethod("LhGive", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            var rng = new Rng(3);
+            foreach (var d in LanHoa.DROP)
+            {
+                if (d.Tpl == null) continue;
+                int n0 = c.Bag.Count; give.Invoke(g, new object[] { LanHoa.LAN_HOA, d, rng });
+                var it = c.Bag[c.Bag.Count - 1]; Assert.AreEqual(n0 + 1, c.Bag.Count);
+                Assert.GreaterOrEqual(it.Q, 1, d.Name + ": đồ rơi có dòng ma pháp, phẩm từ Tốt");
+                if (Jx2Attrs.Loaded) Assert.Greater(it.Affix?.Count ?? 0, 0, d.Name + ": có dòng thuộc tính");
+            }
+            foreach (var (t, _) in LanHoa.BAG)
+            {
+                var it = Items.FromTpl(Jx2Items.Get(t), 999, c.Sect); Assert.AreEqual(0, it.Q, "mẫu gốc là món Thường");
+                Assert.AreEqual(t == "102_24" ? 4 : 3, LanHoa.BAG_Q[t], t);
+            }
+            var bagRow = Array.Find(LanHoa.DROP, x => x.Bag);
+            for (int i = 0; i < 20; i++) give.Invoke(g, new object[] { LanHoa.LAN_HOA, bagRow, rng });
+            foreach (var it in c.Bag) if (LanHoa.BAG_Q.ContainsKey(it.T ?? "")) Assert.AreEqual(LanHoa.BAG_Q[it.T], it.Q, it.Name + ": màu theo bộ của client");
+        }
+
         [Test]
         public void BangRoiDungServer()
         {

@@ -140,9 +140,14 @@ namespace LacKiem.Sim
         /// Món đúng mẫu t (mua ở cửa hàng NPC): đồ trắng phẩm Thường, cấp bằng cấp yêu cầu của mẫu, chỉ số theo đường cong của game nhân
         /// K. Gieo bằng RNG riêng theo id món nên không đụng chuỗi ngẫu nhiên chiến đấu
         /// </summary>
-        public static Item FromTpl(ItemTpl t, double id, string sect)
+        public static Item FromTpl(ItemTpl t, double id, string sect) => FromTpl(t, id, sect, 0);
+        /// <summary>
+        /// Món đúng mẫu t ở phẩm q: chỉ số và dòng thuộc tính JX2 gieo theo phẩm q như đồ rơi ngẫu nhiên (bảng rơi server có MagicRate, như boss
+        /// Lan Hoa); q 0 là món cửa hàng như trên
+        /// </summary>
+        public static Item FromTpl(ItemTpl t, double id, string sect, double q)
         {
-            var it = MakeItem(new Rng(id + 7919), id, sect, t.Lvl, 0, t.Slot, null, t.WType ?? (t.Slot == "weapon" ? "sword" : null));
+            var it = MakeItem(new Rng(id + 7919), id, sect, t.Lvl, q, t.Slot, null, t.WType ?? (t.Slot == "weapon" ? "sword" : null));
             Fit(it, t, true);
             // Món theo bộ mang màu của bộ (TrangBiBo.SetQ); gán sau khi gieo nên chỉ số, độ bền, dòng thuộc tính vẫn như món phẩm Thường
             if (t.Line != null) it.Q = TrangBiBo.SetQ(t);

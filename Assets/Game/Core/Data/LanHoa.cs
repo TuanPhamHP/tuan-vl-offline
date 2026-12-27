@@ -171,6 +171,16 @@ namespace LacKiem.Data
         public const int ROLLS = 10;
         /// <summary>Túi Hành Trang 2/1/30072 (lanhua_bag.lua): Đông Phương Long Châu 0/102/24 50%, Như ý 0/102/23 25%, Cát Tường 0/102/22 25%</summary>
         public static readonly (string Tpl, double W)[] BAG = { ("102_24", 50), ("102_23", 25), ("102_22", 25) };
+        /// <summary>
+        /// Màu ba nhẫn của Túi Hành Trang theo "Màu sắc trang bị" của bộ trong suit_attribute của client: Đông Phương Long Châu (bộ 500102) vàng,
+        /// Như ý, Cát Tường (bộ 500101 "Như ý Cát Tường") tím. Chỉ đổi màu, chỉ số và dòng cố định vẫn của mẫu như món theo bộ (Items.FromTpl)
+        /// </summary>
+        public static readonly Dictionary<string, double> BAG_Q = new Dictionary<string, double> { ["102_24"] = 4, ["102_23"] = 3, ["102_22"] = 3 };
+        /// <summary>
+        /// Đồ mặc rơi từ bảng (MagicRate=1, cấp dòng 1 tới 10 của npcdropratelanhua_viet.ini: món nào cũng có dòng ma pháp): phẩm gieo như đồ boss
+        /// thường của game (Items.RollQuality, may mắn 9 nhân phẩm chất của người chơi, Game.KillMob), dòng thuộc tính theo phẩm [Đ]
+        /// </summary>
+        public const double LUCK = 9;
 
         /// <summary>Món mới (khóa c.Mats, không đổi cấu trúc save)</summary>
         public const string MANH_BANG = "manh_bang_thach", BANG = "bang_thach", BL_LO = "bong_lai_lo_thuy", BL_TIEN = "bong_lai_tien_thuy", CHAN_THO = "chan_tho";

@@ -210,8 +210,8 @@ namespace LacKiem.Sim
                 if (bk == null) Log(from + ": " + d.Name + " (chưa nạp bảng mật tịch).", "info");
                 else got = Jx2Books.Book(d.Book)?.Name ?? d.Name;
             }
-            else if (d.Bag) got = LhGiveTpl(LanHoa.BagRoll(rng.Next()), "Túi Hành Trang của " + b.Name) ?? d.Name;
-            else if (d.Tpl != null) got = LhGiveTpl(d.Tpl, from) ?? d.Name;
+            else if (d.Bag) { var bt = LanHoa.BagRoll(rng.Next()); got = LhGiveTpl(bt, "Túi Hành Trang của " + b.Name, LanHoa.BAG_Q.TryGetValue(bt, out var bq) ? bq : 0, true) ?? d.Name; }
+            else if (d.Tpl != null) got = LhGiveTpl(d.Tpl, from, -1, false) ?? d.Name;
             else if (d.Goods != null)
             {
                 var k = Shops.MatKey(d.Goods, false); C.Mats[k] = Math.Max(0, C.Mats[k]) + 1;
@@ -222,11 +222,18 @@ namespace LacKiem.Sim
             if (d.News) Log(LanHoa.SayLucky(C.Name, b.Name, got), "ht");
         }
 
-        /// <summary>Cho một món theo mẫu items.tsv vào hành trang; trả tên món, null khi chưa nạp bảng đồ (nhật ký ghi tên server)</summary>
-        string LhGiveTpl(string tid, string from)
+        /// <summary>
+        /// Cho một món theo mẫu items.tsv vào hành trang; trả tên món, null khi chưa nạp bảng đồ (nhật ký ghi tên server). q âm: đồ rơi có dòng ma
+        /// pháp, phẩm gieo bằng RNG riêng theo id món (LanHoa.LUCK) nên không lệch chuỗi MtRng; colorOnly: món theo bộ, chỉ đổi màu thành q
+        /// </summary>
+        string LhGiveTpl(string tid, string from, double q, bool colorOnly)
         {
             var tp = Jx2Items.Get(tid); if (tp == null) { Log(from + ": " + tid + " (chưa nạp bảng đồ).", "info"); return null; }
-            var c = C; var it = Items.FromTpl(tp, c.NextId++, c.Sect); c.Bag.Add(it);
+            var c = C; double id = c.NextId++;
+            if (q < 0) q = Items.RollQuality(new Rng(id * 7907 + 211), LanHoa.LUCK * (1 + Player.St.Qual));
+            var it = colorOnly ? Items.FromTpl(tp, id, c.Sect) : Items.FromTpl(tp, id, c.Sect, q);
+            if (colorOnly && q > 0) it.Q = q;
+            c.Bag.Add(it);
             string nm = Items.ItemName(it);
             Emit(new LootEvent { Kind = "item", Text = nm, Q = it.Q });
             Log(from + ": nhận được " + nm + ".", "good"); Rev++;
