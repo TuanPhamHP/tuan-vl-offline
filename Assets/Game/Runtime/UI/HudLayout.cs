@@ -1032,7 +1032,7 @@ namespace LacKiem.Runtime
             Add("Auto", qAuto, true); Add("Khóa", lockBtn, true); Add("nói chuyện", talkBtn, true);
             Add("bình máu", qHp, true); Add("bình nội lực", qMp, true);
             for (int i = 0; i < setPills.Count; i++) Add("bộ " + (i + 1), setPills[i], true);
-            Add("hộp boss thế giới", wbBox); Add("hộp boss sư môn", bsmBox); Add("hộp phó bản", dunBox);
+            Add("hộp boss thế giới", wbBox); Add("hộp boss sư môn", bsmBox); Add("hộp Boss Hoàng Kim", hkBox); Add("hộp phó bản", dunBox);
             bool Visible(VisualElement e)
             {
                 if (e.worldBound.width <= 0.5f || e.worldBound.height <= 0.5f || float.IsNaN(e.worldBound.width)) return false;
@@ -1072,8 +1072,8 @@ namespace LacKiem.Runtime
                 + (laidTall ? $", phần trên cao {topMax / k:0.#} điểm" : "");
         }
 
-        readonly VisualElement[] boxes = new VisualElement[3];
-        VisualElement[] boxOrder() { boxes[0] = wbBox; boxes[1] = bsmBox; boxes[2] = dunBox; return boxes; }
+        readonly VisualElement[] boxes = new VisualElement[4];
+        VisualElement[] boxOrder() { boxes[0] = wbBox; boxes[1] = bsmBox; boxes[2] = hkBox; boxes[3] = dunBox; return boxes; }
 
         static readonly System.Text.RegularExpressions.Regex PROG =new System.Text.RegularExpressions.Regex(@"\d[\d\.]*/\d[\d\.]*");
 

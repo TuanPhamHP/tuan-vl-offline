@@ -370,6 +370,8 @@ namespace LacKiem.Sim
             if (ktGuards.Count > 0) TickKt();
             // Quân Đoàn 21:15 ở một bản đồ thế lực (Sim/Game.BaPheHd.cs): chỉ khi App bật
             if (QdOn) TickQd();
+            // Boss Hoàng Kim (Sim/Game.HoangKim.cs): chỉ khi App bật
+            if (HkOn) TickHk(dt);
             // Tinh lực hồi theo giờ thật, lần đầu có trần thì nạp đầy (Sim/Game.TinhLuc.cs)
             TlSync();
             // Thử võ công: đầy nội lực, không hồi chiêu, hình nhân tụt dưới 40% máu thì hồi đầy

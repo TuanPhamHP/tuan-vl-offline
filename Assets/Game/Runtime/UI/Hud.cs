@@ -398,7 +398,7 @@ namespace LacKiem.Runtime
             if (toastT > 0 && (toastT -= dt) <= 0) toast.style.display = DisplayStyle.None;
             Overlay(g, dt, al);
             NpcFrame(g);
-            ChatFrame(g); DungeonFrame(g); PartyFrame(g); WorldBossFrame(g); BossSuMonFrame(g); PlaceBoxes(); MenuOutside(); PlaceBotTxt(); ChatIcoFrame();
+            ChatFrame(g); DungeonFrame(g); PartyFrame(g); WorldBossFrame(g); BossSuMonFrame(g); HoangKimFrame(g); PlaceBoxes(); MenuOutside(); PlaceBotTxt(); ChatIcoFrame();
             CastFrame(g, dt, al);
             FrameFast(g, dt);
             hudT += dt; if (hudT < 0.1f) return; hudT = 0;
@@ -1467,7 +1467,7 @@ namespace LacKiem.Runtime
             if (a == g.Player || a.Kind == "ally") return 2;
             if (a.Kind == "pet") return 0;
             if (a.Kind == "pc") return g.PcHostile(a) || a.Hp < a.St.HpMax || PkBar(g.PcPkMode(a), g.PcNewbie(a), g.PcPkPts(a)) != null ? 2 : 1;
-            return g.WbIsBox(a) || g.BsmIsChest(a) || g.YvIsNpc(a) ? 1 : 2;
+            return g.WbIsBox(a) || g.BsmIsChest(a) || g.HkIsBox(a) || g.YvIsNpc(a) ? 1 : 2;
         }
 
         /// <summary>
@@ -1662,6 +1662,7 @@ namespace LacKiem.Runtime
                 // Hộp, rương quanh xác boss thế giới là vật: chỉ tên, không cấp, không thanh máu
                 if (g.WbIsBox(m)) { PutTag(w, m.Name, m.Def == WorldBoss.BIG_MOB ? "#ffd75a" : "#f4efe2", 1, 1, false); continue; }
                 if (g.BsmIsChest(m)) { PutTag(w, m.Name, "#9fd8ff", 1, 1, false); continue; }
+                if (g.HkIsBox(m)) { PutTag(w, m.Name, m.Def == HoangKim.BIG_MOB ? "#ffd75a" : "#f4efe2", 1, 1, false); continue; }
                 // NPC phe ta, vật trong Kiếm Đãng Yến Vân: chỉ tên
                 if (g.YvIsNpc(m)) { PutTag(w, m.Name, "#9ff0c4", 1, 1, false); continue; }
                 // Đấu thủ lôi đài: tên, thanh máu như người chơi ảo đang đánh mình (màu Đồ sát), bong bóng câu nói trên đầu

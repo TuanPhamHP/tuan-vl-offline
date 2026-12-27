@@ -476,6 +476,8 @@ namespace LacKiem.Sim
             // Dung Luyện, nguồn tạm (dung-luyen.md mục 3.5): một lần rút thưởng miễn phí Ly Đảo
             DlDungeonDraw("Việc " + LuongSon.TASK_NAME[i]);
             LsGive("LS_daily" + (i + 1), "Thưởng việc " + LuongSon.TASK_NAME[i]);
+            // Thần Tài Bảo Rương: trả việc ngày Lương Sơn được 1 Mộc Rương (award.lua vaf_liangshan_daily_task, get_award_woodenbox)
+            TtbGive(1, "Việc " + LuongSon.TASK_NAME[i]);
             Rev++; return true;
         }
 

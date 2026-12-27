@@ -1192,6 +1192,8 @@ namespace LacKiem.Sim
             if (Wb != null && WbIsBox(a)) return;
             // Túi cao thủ quanh xác boss sư môn cũng là vật
             if (Bsm != null && BsmIsChest(a)) return;
+            // Bảo rương quanh Boss Hoàng Kim cũng là vật
+            if (Hk != null && HkIsBox(a)) return;
             // Linh Điêu không bị đánh (chủ dự án 24/12/2026 theo bản 2009); đang vô địch (Buff.Inv) thì không nhận sát thương
             if (a.Kind == "pet" && a.Name == Skills.PET_NAME) return;
             if (a.Buffs.Count > 0 && a.Buffs.Exists(b => b.Inv == true)) return;
@@ -1278,6 +1280,8 @@ namespace LacKiem.Sim
                 if (IsLh(a)) { LhDie(a, src); return; }
                 // Quái theo mẫu server của mật thất, Sát Thủ Đường, sát thủ: thưởng theo script ở nhịp sau, không kinh nghiệm, đồ rơi thường (Game.SatThu.cs)
                 if (IsSt(a)) { StMobDie(a); return; }
+                // Boss Hoàng Kim: thưởng C cho đội ra đòn cuối, 40 Đại Bảo Rương (Sim/Game.HoangKim.cs)
+                if (IsHk(a)) { HkDie(a, src); return; }
                 // Quái do bot giang hồ hạ: người chơi không được gì
                 if (Pcs.Count > 0) { KsDone(a, src); if (PcOf(src) != null) { PcKillMob(a); return; } }
                 KillMob(a);

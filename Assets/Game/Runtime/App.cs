@@ -145,6 +145,7 @@ namespace LacKiem.Runtime
             G.LhOn = true;
             // Quân Đoàn của Thế Lực Ba Phe (Sim/Game.BaPheHd.cs): sim, test để tắt
             G.QdOn = true;
+            G.HkOn = true;
             // Thời trang: phát Tủ áo Thiên Biến Tiếu lần đầu như lúc đăng nhập của server (sim, test không có)
             G.TtLogin();
             // Sát khí: offline từ lần ghi save trước trừ 1 ô mỗi 360 giây như engine lúc nạp nhân vật; thời gian chạy bù cũng tính như offline
@@ -538,6 +539,18 @@ namespace LacKiem.Runtime
             var g = G; if (g.Dead || g.Lh == null) return; B.Moved(6);
             if (g.Map.Def.Id != LanHoaGen.MAP) { g.Travel(LanHoaGen.MAP); return; }
             var at = g.LhSpot(); if (at != null) g.MoveTo(at.X, at.Y);
+        }
+
+        /// <summary>
+        /// "Tới nơi" của Boss Hoàng Kim (thẻ ở tab Hoạt động): khác map thì Thần hành tới map của đợt, bấm lần nữa (hay đã ở map) thì chạy tới chỗ
+        /// boss đứng (Game.HkSpot), boss đã gục thì tới rương gần nhất còn mở được
+        /// </summary>
+        public void GoHoangKim()
+        {
+            var g = G; if (g.Dead || g.Hk == null) return; B.Moved(6);
+            if (g.Map.Def.Id != g.Hk.Map) { g.Travel(g.Hk.Map); return; }
+            var want = g.Hk.Live ? null : g.HkWant();
+            var at = want != null ? new Pt(want.X, want.Y) : g.HkSpot(); if (at != null) g.MoveTo(at.X, at.Y);
         }
 
         /// <summary>

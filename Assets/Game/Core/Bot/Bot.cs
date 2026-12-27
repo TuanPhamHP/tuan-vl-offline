@@ -111,9 +111,9 @@ namespace LacKiem.Bot
             if (e.T == "kill") s.Kills++;
             if (e is DeathEvent de)
             {
-                // Chết ở boss thế giới, Lan Hoa tính riêng (Bot.WorldBoss.cs, Bot.LanHoa.cs), không đẩy auto sang bãi dễ hay tự tắt
-                bool bossFight = WbFighting || LhFighting;
-                s.Deaths++; if (WbFighting) WbDied(); else if (LhFighting) LhDied(); else deathsAt.Add(G.C.Clock); var ban = new BanT { Pow = Chars.CharPower(G.C) * 1.1, At = G.C.Clock + 1500 };
+                // Chết ở boss thế giới, Lan Hoa, Hoàng Kim tính riêng (Bot.WorldBoss.cs, Bot.LanHoa.cs, Bot.HoangKim.cs), không đẩy auto sang bãi dễ hay tự tắt
+                bool bossFight = WbFighting || LhFighting || HkFighting;
+                s.Deaths++; if (WbFighting) WbDied(); else if (LhFighting) LhDied(); else if (HkFighting) HkDied(); else deathsAt.Add(G.C.Clock); var ban = new BanT { Pow = Chars.CharPower(G.C) * 1.1, At = G.C.Clock + 1500 };
                 if (!bossFight && Caution >= 6)
                 {
                     string here = G.Map.Def.Id; double now = G.C.Clock; farmDeaths.Add((here, now)); farmDeaths.RemoveAll(x => x.At < now - FARM_WIN);
@@ -162,6 +162,8 @@ namespace LacKiem.Bot
             if (LhHold(dt)) return;
             // Ngôi Sao May Mắn, Nữ Oa Bảo Hạp (Bot.NgoiSao.cs): dùng khi được, đứng trong thành chờ sao cháy hết
             if (NsHold()) return;
+            // Boss Hoàng Kim (Bot.HoangKim.cs): cùng luật, đánh boss rồi mở Bảo rương quanh chỗ ra
+            if (HkHold(dt)) return;
             if (Simple) { ThinkSimple(dt); return; }
             if (Hunt) { ThinkHunt(dt); return; }
             WatchSide(dt); WatchSect(dt); WatchDaily(dt);

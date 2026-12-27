@@ -144,6 +144,8 @@ namespace LacKiem.Sim
             if (TheLuc.BagSplit(id).recipe != null) return TlUseWhy(id);
             // Bồng Lai Lộ Thủy, Tiên Thủy rơi từ Lan Hoa, Anh Tử (Tiên Thảo Lộ, Sim/Game.LanHoa.cs): thẻ món ở LanHoa.GOODS
             if (LanHoa.IsXcl(id)) return XclWhy(id);
+            // Lương Sơn Mật Bảo Rương, rương Thần Tài (Sim/Game.HoangKim.cs, Game.ThanTai.cs)
+            if (HoangKim.IsGoods(id)) return HkUseWhy(id);
             // Đấu hồn, Nghịch Lân nạp sát khí (Game.SatKhi.cs)
             if (SatKhi.IsGoods(id)) return SkUseGoodsWhy(id);
             // Võ Lâm Minh Tín Vật, Thư Biểu Dương cộng danh vọng thế lực (Game.BaPhe.cs)
@@ -229,6 +231,7 @@ namespace LacKiem.Sim
             if (MatTichNguon.IsGoods(id)) return MtUseGoods(id);
             if (ChanVoData.IsGoods(id)) return CvUseGoods(id);
             if (LanHoa.IsXcl(id)) return XclUse(id);
+            if (HoangKim.IsGoods(id)) return HkUse(id);
             if (SatKhi.IsGoods(id)) return SkUseGoods(id);
             if (LatVat.IsGoods(id)) return LvUse(id);
             if (BaPhe.Usable(id)) return BpUse(id);

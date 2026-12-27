@@ -377,6 +377,8 @@ namespace LacKiem.Data
             || id == TinhLuc.HOAN || id == TinhLuc.TIEU_HOAN
             // Túi Quà Võ Lâm mở ra điểm Phong Hoa hay một món (Data/TuiQua.cs)
             || id == TuiQua.ID
+            // Lương Sơn Mật Bảo Rương mở bằng chìa khóa, Mộc Rương ghép Tàng Rương, rương Thần Tài mở ra một dòng (Data/HoangKim.cs)
+            || HoangKim.IsGoods(id)
             // Sự kiện tháng: mở hộp, dùng bánh; nguyên liệu, Tiêu Dao Ngọc đổi ở Liên Chi (Data/SuKienThang.cs)
             || SuKienThang.IsGoods(id)
             // Đá quý: mở túi; đá khảm ở Hoàn Nhan Hy Y (Data/Gem.cs)
@@ -406,7 +408,7 @@ namespace LacKiem.Data
         /// </summary>
         public static string UseLine(string id, bool inShop)
         {
-            string pouch = Pouches.UseLine(id) ?? Plants.UseLine(id) ?? TheLuc.UseLine(id) ?? VanSuc.UseLine(id) ?? YenVan.ChestLine(id) ?? ThoiTrang.UseLine(id) ?? DanhVong.UseLine(id) ?? KimXa.UseLine(id) ?? SuKienThang.UseLine(id) ?? Gem.UseLine(id) ?? KinhMach.UseLine(id) ?? MatTichNguon.UseLine(id) ?? DungLuyen.UseLine(id) ?? ChanVoData.UseLine(id) ?? LanHoa.UseLine(id) ?? SatKhi.UseLine(id) ?? LatVat.UseLine(id) ?? PhongHoa.UseLine(id) ?? BaPhe.UseLine(id) ?? BatQuai.UseLine(id) ?? BaPheHd.UseLine(id) ?? NgoiSao.UseLine(id); if (pouch != null) return pouch;
+            string pouch = Pouches.UseLine(id) ?? Plants.UseLine(id) ?? TheLuc.UseLine(id) ?? VanSuc.UseLine(id) ?? YenVan.ChestLine(id) ?? ThoiTrang.UseLine(id) ?? DanhVong.UseLine(id) ?? KimXa.UseLine(id) ?? SuKienThang.UseLine(id) ?? Gem.UseLine(id) ?? KinhMach.UseLine(id) ?? MatTichNguon.UseLine(id) ?? DungLuyen.UseLine(id) ?? ChanVoData.UseLine(id) ?? LanHoa.UseLine(id) ?? HoangKim.UseLine(id) ?? SatKhi.UseLine(id) ?? LatVat.UseLine(id) ?? PhongHoa.UseLine(id) ?? BaPhe.UseLine(id) ?? BatQuai.UseLine(id) ?? BaPheHd.UseLine(id) ?? NgoiSao.UseLine(id); if (pouch != null) return pouch;
             string hours = Js.Num(Economy.OFFLINE_PILL_SECONDS / 3600);
             if (id == Economy.PILL) return "Dùng: cộng " + hours + " giờ treo máy lúc rời game.";
             if (id == Economy.PILL_DAI) return "Dùng: cộng " + hours + " giờ treo máy lúc rời game, kinh nghiệm trong thời gian đó nhân " + Js.Num(Economy.OFFLINE_DAI_XP).Replace('.', ',') + ".";

@@ -366,6 +366,25 @@ namespace LacKiem.Runtime.UI
                 bx.style.width = Length.Percent(48); bg.style.width = Length.Percent(48); bx.style.marginTop = bg.style.marginTop = 3; row.Add(bx); row.Add(bg);
                 return GearUi.GoodsCard(g, id, w, row);
             }
+            // Lương Sơn Mật Bảo Rương (Game.HoangKim.cs, lsmibox.lua): "Mở N" mỗi rương tốn một Chìa khóa vàng Lương Sơn; "Đổi chìa khóa" lấy 100 rương
+            // cộng 50 vàng đổi một chìa như Đại Sứ hoạt động của server (game chưa có NPC này)
+            if (id == HoangKim.MBR)
+            {
+                double keys = g.GoodsHave(HoangKim.KEY, false) + g.GoodsHave(HoangKim.KEY, true), have = g.GoodsHave(id, false) + g.GoodsHave(id, true);
+                var box = UseRow(System.Math.Max(1, System.Math.Min(have, keys)), "Mở", n =>
+                {
+                    int done = (int)g.UseGoodsN(id, n); string why = done < n ? g.UseGoodsWhy(id) : null;
+                    if (done == 0) { Fail(why ?? "Chưa mở được lúc này."); return; }
+                    Note = $"Đã mở {Fmt.Num(done)} {ItemLooks.Goods(id).Name}; vật phẩm nhận được ghi ở nhật ký." + (why != null ? " " + why : "");
+                });
+                var bk = Btn($"Đổi chìa khóa ({Fmt.Num(HoangKim.KEY_MBR)} rương, {Fmt.Num(HoangKim.KEY_VANG)} vàng)", Act(() =>
+                {
+                    string why = g.HkKeyWhy(); if (why != null || !g.HkKeyBuy()) { Fail(why ?? "Chưa đổi được lúc này."); return; }
+                    Note = "Đã đổi 1 Chìa khóa vàng Lương Sơn.";
+                }), "#5a3a18", 13);
+                bk.style.marginTop = 3; box.Add(bk);
+                return GearUi.GoodsCard(g, id, w, box);
+            }
             // Túi Quà Võ Lâm (Game.TuiQua.cs): chọn số túi (tới TuiQua.OPEN_ALL mỗi lần) rồi mở; kết quả ghi ở dòng báo và nhật ký
             if (id == TuiQua.ID)
                 return GearUi.GoodsCard(g, id, w, UseRow(System.Math.Min(g.TqHave(), TuiQua.OPEN_ALL), "Mở", n =>

@@ -572,6 +572,21 @@ def paste(cells):
     print('đã dán %d ô: %s' % (len(cells), os.path.relpath(OUT, REPO)))
 
 
+# Boss Hoàng Kim, Thần Tài Bảo Rương (Data/HoangKim.cs CELL, docs/thiet-ke/boss-hoang-kim.md), ô cố định 520 tới 526 (AT; dải 520 tới 539 giao cho
+# việc này): tranh lớn theo cột "Hiện hình lớn trên giao diện" của other.txt server (Lương Sơn Mật Bảo Rương 2/1/30384 dòng 1744, Chìa khóa vàng
+# Lương Sơn 2/1/30385 dòng 1745, Mộc Rương, Tàng Rương, Kim Rương, Bạch Kim Rương, Thần Tài Bảo Rương 2/1/30340 tới 30344 dòng 1700 tới 1704)
+HK_FIRST_CELL = 520
+for _i, _g in enumerate([
+    ('ls_mat_bao_ruong', _O + '荣耀之银牌盒a0.spr', 'Lương Sơn Mật Bảo Rương'),
+    ('ls_chia_khoa_vang', _O + '江山金钥匙a0.spr', 'Chìa khóa vàng Lương Sơn'),
+    ('moc_ruong', _O + '盛世铜宝箱a0.spr', 'Mộc Rương'),
+    ('tang_ruong', _O + '盛世铁宝箱a0.spr', 'Tàng Rương'),
+    ('kim_ruong', _O + '江山金宝箱a0.spr', 'Kim Rương'),
+    ('bach_kim_ruong', _O + '江山银宝箱a0.spr', 'Bạch Kim Rương'),
+    ('than_tai_bao_ruong', _O + '月亮兔铁宝箱a0.spr', 'Thần Tài Bảo Rương'),
+]):
+    AT[HK_FIRST_CELL + _i] = _g
+
 if __name__ == '__main__':
     if '--chi-o' in sys.argv:
         spec = sys.argv[sys.argv.index('--chi-o') + 1]; cells = []
