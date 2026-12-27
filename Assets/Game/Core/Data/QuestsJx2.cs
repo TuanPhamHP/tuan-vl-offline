@@ -4,8 +4,9 @@
 // luyện, rồi bước "luyện tới cấp N" như JX2. Tiếp theo là Arc 1 (Ba bức thư của Triệu Diên Niên): Đưa thư cấp 10 mang Bánh Ngô (Ngự Các
 // khóa, 1 linh thạch khóa) tới Biện Kinh, thư cho Vương Nghiệp Vĩ và Khấu Chuẩn, nhánh 1C của Vương Nghiệp Vĩ ở Tuyền Châu (cấp 10–20).
 // Nhánh 1B của Khấu Chuẩn (Biện Kinh → Trường Ca Môn ở Dương Châu, cấp 12–30). JX2 có NPC ngoài thành (Diêu Lập Thành, Chương Vĩ Cương,
-// Tiêu Hàn, Cửu Vĩ Ngân Hồ…) thì ở đây là thủ lĩnh hiện ra ở bãi; NPC thành mà dữ liệu chưa có (Tử Hạc Chân Nhân, Công Tôn Thư) thì Hạ Hầu
-// Cầm giao thay; thư cho Phạm Trọng Yêm (Thành Đô) và chuỗi của ông ở QuestsJx2PhamTrongYem.cs.
+// Tiêu Hàn, Cửu Vĩ Ngân Hồ…) thì ở đây là thủ lĩnh hiện ra ở bãi. k6 tới k9 là việc của Công Tôn Thư (Tương Dương) và Tử Hạc Chân Nhân (Võ
+// Đang) như server (lizhi_襄阳 bước 1 tới 24), hai NPC dựng ở QuestsJx2KiemMon.cs; thư cho Phạm Trọng Yêm (Thành Đô) và chuỗi của ông ở
+// QuestsJx2PhamTrongYem.cs; chuỗi của Hạ Hầu Cầm ở Dương Châu ở QuestsJx2HaHauCam.cs.
 using System.Collections.Generic;
 using LacKiem.Core;
 
@@ -24,6 +25,12 @@ namespace LacKiem.Data
         const string TRIEU = "jx200_27", VUONG = "jx100_33", HA_KIET = "jx100_37", CHU_BAN = "jx100_41", CHUNG = "jx100_38", KHAU = "jx200_36";
         /// <summary>Hạ Hầu Cầm ở Dương Châu: người của Trường Ca Môn</summary>
         const string HA_HAU = "jx150_22";
+        /// <summary>
+        /// Người giao k6 tới k9 theo server (lizhi_襄阳/task_main.lua bước 1 tới 24 của biến 140, chủ dự án giao 28/12/2026): Công Tôn Thư ở Tương
+        /// Dương giao bước 1 (hổ cốt), 9 (Mộ Tuyết sơn trang), 22 (Cửu Đầu Kim Phụng); Tử Hạc Chân Nhân ở Võ Đang giao bước 19 (Cửu Vĩ Ngân Hồ).
+        /// Trước đây Hạ Hầu Cầm giao thay; save đang làm dở thì về trả ở người giao mới (Id, bước không đổi)
+        /// </summary>
+        const string CTT = QuestsJx2KiemMon.CTT, THCN = QuestsJx2KiemMon.THCN;
 
         static QuestStep Kill(string map, string mob, double need, string say = null) => new QuestStep { Kind = "kill", Map = map, Mob = mob, Need = need, Say = say };
         static QuestStep Talk(string npc, string say) => new QuestStep { Kind = "talk", Npc = npc, Need = 1, Say = say };
@@ -171,26 +178,26 @@ namespace LacKiem.Data
             {
                 Kill("jx106", "jxm_17", 20, "Long Tuyền Thôn yên ắng, không còn tiếng hồ ly kêu đêm. Mấy ông trong thôn có vẻ hơi tiếc."),
             }, 1),
-            Thu("k6", "k5", HA_HAU, null, "Hổ cốt cho Võ Đang", 21,
+            Thu("k6", "k5", CTT, null, "Hổ cốt cho Võ Đang", 21,
                 "Tử Hạc Chân Nhân ở Võ Đang cần hổ cốt luyện thuốc cho đệ tử bị thương. Hổ ở chân núi Thiếu Lâm nhiều, lấy giúp 10 bộ. Hổ thì không tự nguyện đâu.",
                 "Hổ cốt đã gửi lên Võ Đang. Chân Nhân khen đủ xương, rồi nhắn: Thiên Âm Giáo có người ở Mộ Tuyết sơn trang.", new List<QuestStep>
             {
                 Collect("jx204", "jxm_28", "Hổ cốt", 10, 0.4, "Đủ 10 bộ hổ cốt. Gùi nặng quá, giờ đến lượt lưng thiếu hiệp cần thuốc."),
             }),
-            Thu("k7", "k6", HA_HAU, null, "Mộ Tuyết sơn trang", 25,
+            Thu("k7", "k6", CTT, null, "Mộ Tuyết sơn trang", 25,
                 "Mộ Tuyết sơn trang không tiếp người lạ, kiếm khách gác cổng giữ lệnh bài. Đoạt lấy lệnh bài, dọn bọn thương khách canh trong trang. Gõ cửa lịch sự ta thử rồi, sưng tay.",
                 "Có lệnh bài rồi, đường vào sơn trang đã mở. Gia đinh khai chủ nhân thường lui tới Thất Tinh động, còn khai luôn cả giờ ngủ trưa.", new List<QuestStep>
             {
                 Collect("jx326", "jxm_513", "Lệnh bài Mộ Tuyết", 1, 0.1, "Lấy được lệnh bài của Mộ Tuyết sơn trang, mặt sau khắc: \"Mất không cấp lại\"."),
                 Kill("jx326", "jxm_514", 15, "Bọn thương khách canh trang đã dọn xong, sạch hơn cả quét sân."),
             }),
-            Thu("k8", "k7", HA_HAU, null, "Cửu Vĩ Ngân Hồ", 28,
+            Thu("k8", "k7", THCN, null, "Cửu Vĩ Ngân Hồ", 28,
                 "Ở Thất Tinh động có ả Cửu Vĩ Ngân Hồ của Thiên Âm Giáo, chuyên dụ người vào động. Hạ ả, xem ả giấu gì. Chín cái đuôi thì giấu được nhiều lắm.",
                 "Cửu Vĩ Ngân Hồ chết rồi, nhưng thư của ả gửi Cửu Đầu Kim Phụng ở Mộ Tuyết sơn trang. Một bên chín đuôi, một bên chín đầu, hợp nhau thật.", new List<QuestStep>
             {
                 Boss("jx324", "jxm_135", "Cửu Vĩ Ngân Hồ", "Cửu Vĩ Ngân Hồ ngã xuống, để lại một phong thư niêm sáp đỏ, thơm hơn mức cần thiết."),
             }, 1),
-            Thu("k9", "k8", HA_HAU, null, "Cửu Đầu Kim Phụng", 30,
+            Thu("k9", "k8", CTT, null, "Cửu Đầu Kim Phụng", 30,
                 "Cửu Đầu Kim Phụng cầm đầu ở Mộ Tuyết sơn trang. Hạ hắn thì mạng lưới của Thiên Âm Giáo ở Giang Nam tan nát. Yên tâm, ta hỏi kỹ rồi, hắn chỉ có một cái đầu.",
                 "Thư trong người Kim Phụng gửi Thác Bạt Kỳ ở Kiếm Môn quan, Tây Hạ cũng nhúng tay. Bọn này viết thư nhiều hơn đánh nhau. Nghỉ ngơi, luyện thêm rồi lên đường.", new List<QuestStep>
             {
@@ -209,7 +216,8 @@ namespace LacKiem.Data
         public static bool IsNpc(string id) { foreach (var n in NPCS) if (n.Id == id) return true; return false; }
         /// <summary>
         /// Chuỗi dựng ở tệp riêng nối vào cuối QUESTS, NPCS (thứ tự các việc đã có giữ nguyên): Phạm Trọng Yêm (QuestsJx2PhamTrongYem), Kiếm Môn
-        /// quan của Công Tôn Thư (QuestsJx2KiemMon), Trịnh Quán Chi (QuestsJx2TrinhQuanChi), Thiên Môn Trận (QuestsJx2ThienMonTran)
+        /// quan của Công Tôn Thư (QuestsJx2KiemMon), Trịnh Quán Chi (QuestsJx2TrinhQuanChi), Thiên Môn Trận (QuestsJx2ThienMonTran), Hạ Hầu Cầm
+        /// (QuestsJx2HaHauCam)
         /// </summary>
         static QuestsJx2()
         {
@@ -217,6 +225,7 @@ namespace LacKiem.Data
             QUESTS.AddRange(QuestsJx2KiemMon.QUESTS); NPCS.AddRange(QuestsJx2KiemMon.NPCS);
             QUESTS.AddRange(QuestsJx2TrinhQuanChi.QUESTS); NPCS.AddRange(QuestsJx2TrinhQuanChi.NPCS);   // Trịnh Quán Chi, tuyến Tây Nam (nhiem-vu-jx2.md mục 9)
             QUESTS.AddRange(QuestsJx2ThienMonTran.QUESTS); NPCS.AddRange(QuestsJx2ThienMonTran.NPCS);   // Thiên Môn Trận cốt truyện (nhiem-vu-jx2.md mục 11)
+            QUESTS.AddRange(QuestsJx2HaHauCam.QUESTS); NPCS.AddRange(QuestsJx2HaHauCam.NPCS);   // Hạ Hầu Cầm ở Dương Châu (nhiem-vu-jx2.md mục 10)
         }
 
         /// <summary>Đặt NPC nhận trả cho việc của chuỗi Tân thủ (Đưa thư trả ở Triệu Diên Niên)</summary>

@@ -25,12 +25,13 @@ Chủ dự án giao ngày 23/12/2026: người mới vào game không thấy nhi
 | | k3 Mật thư Thiên Âm | 17 | Khấu Chuẩn → Triệu Diên Niên | Đưa thư, không có bước |
 | | k4 Thư khẩn tới Dương Châu | 17 | Triệu Diên Niên → Hạ Hầu Cầm (Dương Châu) | Đưa thư, không có bước |
 | | k5 Thử thách Trường Ca Môn | 18 | Hạ Hầu Cầm | 20 Hồ Ly ở Long Tuyền Thôn |
-| | k6 Hổ cốt cho Võ Đang | 21 | Hạ Hầu Cầm | 10 Hổ cốt từ Hổ ở Thiếu Lâm |
-| | k7 Mộ Tuyết sơn trang | 25 | Hạ Hầu Cầm | Lệnh bài Mộ Tuyết từ Mộ Tuyết Kiếm Khách, 15 Mộ Tuyết Thương Khách |
-| | k8 Cửu Vĩ Ngân Hồ | 28 | Hạ Hầu Cầm | Hạ thủ lĩnh ở Thất Tinh động 1 |
-| | k9 Cửu Đầu Kim Phụng | 30 | Hạ Hầu Cầm | Hạ thủ lĩnh ở Mộ Tuyết sơn trang; thư gửi Thác Bạt Kỳ mở đoạn Kiếm Môn quan |
+| | k6 Hổ cốt cho Võ Đang | 21 | Công Tôn Thư (Tương Dương) | 10 Hổ cốt từ Hổ ở Thiếu Lâm |
+| | k7 Mộ Tuyết sơn trang | 25 | Công Tôn Thư | Lệnh bài Mộ Tuyết từ Mộ Tuyết Kiếm Khách, 15 Mộ Tuyết Thương Khách |
+| | k8 Cửu Vĩ Ngân Hồ | 28 | Tử Hạc Chân Nhân (Võ Đang) | Hạ thủ lĩnh ở Thất Tinh động 1 |
+| | k9 Cửu Đầu Kim Phụng | 30 | Công Tôn Thư | Hạ thủ lĩnh ở Mộ Tuyết sơn trang; thư gửi Thác Bạt Kỳ mở đoạn Kiếm Môn quan. Người giao k6 tới k9 theo server từ 28/12/2026 (mục 10.1) |
 | | b3 tới p15 (chuỗi Phạm Trọng Yêm, nhánh 1A) | 10–40 | Triệu Diên Niên → Phạm Trọng Yêm (Nam Thành Đô) → Gia Cát Kỳ → … | 16 việc, 516 danh vọng đúng số server; bảng ở mục 7 |
-| Công Tôn Thư: Kiếm Môn quan | km1 tới km22 | 30–40 | Hạ Hầu Cầm → Thác Bạt Kỳ, Công Tôn Thư (Tương Dương), Độc Si, Lạc Phách Sơn tặc, Tử Hạc Chân Nhân, Tổng binh | Theo server (mục 8): 22 lần trả, 272 danh vọng cố định, 843.789 kinh nghiệm |
+| Công Tôn Thư: Kiếm Môn quan | km1 tới km22 | 30–40 | Công Tôn Thư (Tương Dương) → Thác Bạt Kỳ, Độc Si, Lạc Phách Sơn tặc, Tử Hạc Chân Nhân, Tổng binh | Theo server (mục 8): 22 lần trả, 272 danh vọng cố định, 843.789 kinh nghiệm |
+| Hạ Hầu Cầm | v6, hh1 tới hh39 | 18–50 | Chung Phóng, Hạ Hầu Cầm (Dương Châu) → Trần Mẫn, Hạ Hầu Liên, Mãnh Nham, Hướng Ty Thanh, Đường Ninh, Phùng Đồng Nhi, Đường Xuân, Trương Bá Hán, Lý Tiến Dũng, Lưu Huyền Thanh, Thu Dung, Tưởng Duy, Viễn Tinh | Theo server (mục 10): 40 lần trả, 620 danh vọng cố định (630 khi nói thật với Viễn Tinh), 2.400.913 kinh nghiệm |
 
 Thưởng tính theo cấp của việc (chủ dự án chốt 23/12/2026): kinh nghiệm 70% một cấp; việc hạ thủ lĩnh hay bái sư 90%; việc đưa thư không có bước (b1, b2, k3, k4) 25%; tiền gấp 3 công thức chung (3 × (80 + 60 × cấp) đồng); 1 linh thạch khóa, tinh thiết, 10 bình thuốc hợp cấp, danh vọng chia theo cấp (`Points.SplitQuestFame`, cả 23 việc cộng 450; chủ dự án chốt 28/12/2026 giữ nguyên số này, việc mới lấy số server, mục 6.1); vài việc tặng vũ khí hay áo phẩm Tốt, Hiếm. Hằng số ở `QuestsJx2.LETTER_XP`, `GOLD_K`. Sim 40 giờ (23/12/2026, sau khi chỉnh thưởng): Võ Đang trả hết 23 việc, xong k9 lúc 23,8 giờ, không kẹt, không chết. Khoảng trống còn lại theo sim: từ k1 (khoảng 3 giờ, cấp 11) tới k2 (khoảng 11,4 giờ, cấp 17) và từ k6 (11,6 giờ) tới k7 (22 giờ, cấp 25) chỉ có truy nã, sư môn, luyện công.
 
@@ -40,7 +41,7 @@ Thưởng tính theo cấp của việc (chủ dự án chốt 23/12/2026): kinh
 - **Luyện tới cấp** (bước `level`: Need là cấp, Map là nơi gợi ý): qua bước ngay khi lên đủ cấp, nhận việc lúc đã đủ cấp thì bỏ qua luôn. Auto luyện ở bãi hợp cấp như thường.
 - **Người nhận trả khác người giao** (`QuestDef.To`): việc đưa thư nhận ở người giao, trả ở người nhận thư; bảng theo dõi, sổ nhiệm vụ, dấu "?" trên đầu NPC, auto đều theo người nhận trả.
 - **Vật phẩm làm từ kỹ năng sống** (game chưa có kỹ năng sống): bán ở Ngự Các khóa, 1 linh thạch khóa mỗi món, Ngự Các thường không bán (`Shops.NGU_CAC_QUEST`: Bánh Ngô, Linh Phù Chỉ, Chu Sa). Nhiệm vụ mới đòi món kỹ năng sống thì thêm món vào danh sách đó cùng lúc.
-- NPC ngoài thành của JX2 (Diêu Lập Thành, Chương Vĩ Cương, Tiêu Hàn, Cửu Vĩ Ngân Hồ, Cửu Đầu Kim Phụng) chưa có trong dữ liệu map, nên là thủ lĩnh hiện ra ở bãi (bước `elite`, khuôn là quái thường của bãi; quái boss của map không làm khuôn được). NPC thành của JX2 mà dữ liệu chưa có (Xa Thái Quân, Bách Thúy Bình, Tử Hạc Chân Nhân, Công Tôn Thư) thì việc do Khấu Chuẩn, Hạ Hầu Cầm giao thay.
+- NPC ngoài thành của JX2 (Diêu Lập Thành, Chương Vĩ Cương, Tiêu Hàn, Cửu Vĩ Ngân Hồ, Cửu Đầu Kim Phụng) chưa có trong dữ liệu map, nên là thủ lĩnh hiện ra ở bãi (bước `elite`, khuôn là quái thường của bãi; quái boss của map không làm khuôn được). NPC thành của JX2 mà dữ liệu chưa có (Xa Thái Quân, Bách Thúy Bình) thì việc do Khấu Chuẩn giao thay. Công Tôn Thư, Tử Hạc Chân Nhân đã dựng ở vòng A1 (mục 8), nên từ 28/12/2026 k6 tới k9 về đúng người giao của server (mục 10.1).
 
 ## 3. Đưa thư hằng ngày
 
@@ -65,6 +66,7 @@ Chủ dự án chốt ngày 23/12/2026. Dữ liệu ở `Core/Data/DuaThu.cs`, l
 - Khoảng trống cấp theo sim ở mục 1; sau k9 (cấp 30) có chuỗi Kiếm Môn quan (mục 8), nhưng bãi của chuỗi là cấp 37 tới 46 và auto chưa làm chuỗi này.
 - Chuỗi Phạm Trọng Yêm (mục 7): lời thoại lấy theo server, chữ agent code nối thêm ghi ở mục "Chưa chốt" của `giao-dien/loi-thoai-npc.md`; các chỗ lệch server ghi [Đ] ở mục 7.
 - Chuỗi Kiếm Môn quan (mục 8): lời giao, lời trả, lời từng bước lấy từ thoại server (`lizhi_襄阳/task_main.lua`, sửa chính tả, `<sex>` đổi thành "thiếu hiệp"); chữ agent code tự viết ghi ở mục 8.4 và ở mục "Chưa chốt" của `giao-dien/the-gioi.md`.
+- Chuỗi Hạ Hầu Cầm (mục 10): lời giao, lời trả lấy từ thoại server (`lizhi_扬州`, `lizhi_长歌门/talk_夏侯琴.lua`, NPC ở `江南区/扬州/npc/`), chữ agent code nối thêm ghi ở mục 10.4 và mục "Chưa chốt" của `giao-dien/the-gioi.md`.
 - Chữ hiển thị của vòng A0 là chữ agent code viết, ghi ở mục "Chưa chốt" của `giao-dien/the-gioi.md` (nhãn bước chọn, bước chiến trường, câu lý do không chọn được, dòng nhật ký danh vọng của bước).
 
 ## 5. Làm tiếp
@@ -73,8 +75,9 @@ Thứ tự các chuỗi còn thiếu, số danh vọng server từng bước và
 
 1. ~~Đoạn Kiếm Môn quan của nhánh 1B~~: đã dựng 28/12/2026 (vòng A1, mục 8). Auto chưa làm vì việc đầu trả ở Thác Bạt Kỳ đứng ngoài thành (cùng lý do với chuỗi Phạm Trọng Yêm).
 2. Nhánh 1A Phạm Trọng Yêm: đã dựng (mục 7). Còn thiếu khung cho auto gặp NPC đứng ngoài thành, nên auto chưa làm chuỗi này.
-3. Arc 2 Phong Đô, Arc 3 Thiên Môn Trận; rồi dựng lại N2 (hằng ngày ở cáo thị, phụ tuyến, truy nã tinh anh), N3 (nhiệm vụ phái) của `nhiem-vu.md` theo NPC JX2.
-4. Đo nhịp lên cấp từng việc bằng sim. Bảng theo dõi đã báo "Cần cấp N" khi việc kế của chuỗi còn chờ cấp (`Hud`, dòng "Việc mới").
+3. Chuỗi Hạ Hầu Cầm (vòng A5): đã dựng 28/12/2026 (mục 10). Auto chưa làm (hh1 phải gặp Gia Cát Kỳ ở Nam Thành Đô), và từ khi k8 về Tử Hạc Chân Nhân ở Võ Đang thì auto cũng dừng ở k7 cho tới khi có khung gặp NPC ngoài thành.
+4. Arc 2 Phong Đô, Arc 3 Thiên Môn Trận; rồi dựng lại N2 (hằng ngày ở cáo thị, phụ tuyến, truy nã tinh anh), N3 (nhiệm vụ phái) của `nhiem-vu.md` theo NPC JX2.
+5. Đo nhịp lên cấp từng việc bằng sim. Bảng theo dõi đã báo "Cần cấp N" khi việc kế của chuỗi còn chờ cấp (`Hud`, dòng "Việc mới").
 
 ## 6. Nền vòng A0 (chủ dự án chốt 28/12/2026)
 
@@ -204,7 +207,7 @@ Cộng 272 danh vọng (tài liệu nghiên cứu ước ≈236 vì bỏ lần t
 
 ### 8.4 Lệch server [Đ]
 
-- km1 do Hạ Hầu Cầm giao: server không có người giao (mật thư rơi từ Kim Phụng, k9 của game trả ở Hạ Hầu Cầm). k5 tới k9 vẫn do Hạ Hầu Cầm giao như cũ, chưa chuyển về Công Tôn Thư, Tử Hạc Chân Nhân (điểm 4 mục 10 của tài liệu nghiên cứu, chờ chủ dự án).
+- km1 do Công Tôn Thư giao: server không có người giao (mật thư rơi từ Kim Phụng). Lúc dựng vòng A1 km1 do Hạ Hầu Cầm giao vì k9 trả ở đó; từ 28/12/2026 k6 tới k9 về đúng người giao của server (mục 10.1), k9 trả ở Công Tôn Thư nên km1 cũng chuyển sang ông.
 - Tiền: 0, vì `GivePlayerAward` của server tắt `Earn`. Mỗi lần trả vẫn có 1 linh thạch khóa như mọi việc JX2 của game. Dòng nhật ký trả việc bỏ phần tiền, tinh thiết, thuốc bằng 0.
 - Đồ thưởng (trang sức cấp 30, 35, 40, quần cấp 33, 41, áo cấp 45 của `GivePlayerEquipment`): một món giáp ngẫu nhiên phẩm Tốt (`ItemQ` 1) như các việc k cũ; km20 server tặng hai món, ở đây một.
 - Vật rơi lấy từ một loại quái: server cho mọi quái của map rơi (Bố Trận đồ ở Kiếm Môn quan, Nhất Phẩm bài và thuốc giải ở Kiếm Các Thục đạo); bước thu vật của game chỉ đếm một loại, chọn Tống đao binh, Đao Tuyệt, Kiếm Cuồng.
@@ -243,6 +246,93 @@ Tuyến Tây Nam ở Đại Lý theo server JX2 gốc: `script/task/world/大理
 - **Auto**: làm tqc1, tqc2 như việc JX2 khác (test `AutoLamHaiViecDau`; tqc1 chờ tới khi hạ nổi thủ lĩnh cấp 18, tqc2 chờ tới khi bãi Rết độc cấp 50 vừa sức). Từ tqc3 người cần gặp đứng ngoài thành nên auto bỏ qua (`Bot.DataOk`) tới khi có phần gặp NPC ngoài thành đang dựng ở vòng khác; người chơi tay đi hết được (test `DiHetChuoi`, cả hai nhánh Vũ Lăng sơn). Test dữ liệu chung (`WorldV2Tests.NhiemVuToanVen`) nay nhận bước `choose`, `battle`, kiểm Id lựa chọn không trùng và `If` trỏ tới lựa chọn có thật.
 - **Sim 64 giờ** (28/12/2026, so với origin/main c263c99): cả 10 phái trả tqc1 lúc 3,2–3,6 giờ (ngay sau v2), Ngũ Độc và Thúy Yên trả thêm tqc2 quanh cấp 50 (Thúy Yên 50,8 giờ, Ngũ Độc 57,0 giờ) rồi auto bỏ qua tqc3 vì Bạch Doanh Doanh đứng ngoài thành; kẹt 0, hỏng 0 ở mọi phái. Bản kiểm chứng có đủ dữ liệu và hai NPC nhưng tqc1 không nhận được thì trùng từng dòng với origin/main (đo trên 46ca313), nên mọi khác biệt là do auto làm thêm việc: dòng thời gian lệch từ 3,3 giờ, cấp lúc 64 giờ đổi từ −4 (Thiếu Lâm 37 → 33, không kịp k8, k9) tới +4 (Thúy Yên 55 → 59), số lần chết Võ Đang 4 → 19, Cái Bang 5 → 15, Thúy Yên 27 → 18; nghỉ lâu nhất 524 giây (Cái Bang, trước 246).
 - **Lệch server** [Đ]: không thu 15 Kim lúc nhận tqc1 (game không có phí nhận việc, thang tiền khác JX2); Phụng Hoàng Linh không tính 30 phút, Dược Huyết không chờ 1 giờ giữa hai lần gọi; Rết độc của game là quái cấp 50 (npcs.txt ghi cấp 50 nhưng sinh lực chỉ 211), nên bước đầu của tqc2 thực tế làm được quanh cấp 48–50 dù nhận ở cấp 20, auto chỉ nhận khi vừa sức; vũ khí cấp 34 server trao ở bước giữa tqc3 thì ở đây trao lúc trả; đệ tử Ngũ Độc có lời riêng ở server, ở đây dùng lời chung; nhánh phụ "Bất tường nhân" (A Châu, biến 1320, không có danh vọng) chưa làm.
+
+## 10. Chuỗi Hạ Hầu Cầm (vòng A5, 28/12/2026)
+
+Chủ dự án giao 28/12/2026, làm theo server JX2 gốc, chỗ phải quyết thì chọn theo server và ghi [Đ]. Nguồn: `script/task/world/lizhi_扬州/task_main.lua` (bước 6 tới 29 của biến 119 `TASK_FIVE`), `task_two_main.lua`, `task_three_main.lua`, `task_four_main.lua` (ba nhánh 147 `TASK_YZ_TWO`, 148 `TASK_YZ_THREE`, 149 `TASK_YZ_FOUR`), `task_trigger.lua`, các script vật phẩm `task_yqs.lua` (Dữ thê thư, nhánh một 146), `task_fpjz.lua` (Phi Bộc kim châm), `task_smdt.lua` (bản đồ thần bí), `task_kpz.lua` (bình không); `lizhi_长歌门/talk_夏侯琴.lua` và `江南区/扬州/npc/夏侯琴.lua` (mật hàm Chương Vĩ Cương, báo tin Trường Ca Môn); NPC ở `script/江南区/{扬州,龙泉村,清溪洞,武夷山,泉州府北,两水洞二层,东海海滨一}/npc/`, `script/中原二区/唐门/npc/唐春.lua`; quái của bước ở `settings/trigger/kill.txt` dòng 533 tới 545; chỗ đứng NPC theo `settings/task/task_info.txt` dòng 206 tới 253, `settings/abluemoon_npcpos_sect.txt`, `CreateNpc` của `script/global/autoexec.lua` (`AddNpcYz`). Dữ liệu ở `Core/Data/QuestsJx2HaHauCam.cs` (tệp riêng; một dòng trong hàm khởi tạo tĩnh của `QuestsJx2` nối việc và NPC vào cuối `QUESTS`, `NPCS`), test ở `Tests/EditMode/HaHauCamTests.cs`.
+
+### 10.1 Người giao k5 tới k9
+
+Theo server: k5 (thử thách hồ ly, `TASK_FOUR` 118) là việc của Hạ Hầu Cầm; k6 tới k9 là đoạn "Tương Dương thám doanh" (`lizhi_襄阳` bước 1 tới 24 của biến 140) mà server mở từ lúc hạ Tiêu Hàn (k2): Công Tôn Thư giao bước 1 (hổ cốt), 9 (Mộ Tuyết sơn trang), 22 (Cửu Đầu Kim Phụng), Tử Hạc Chân Nhân giao bước 19 (Cửu Vĩ Ngân Hồ). Từ 28/12/2026: k5 ở Hạ Hầu Cầm như cũ; k6, k7, k9 ở Công Tôn Thư (Tương Dương), k8 ở Tử Hạc Chân Nhân (Võ Đang); mỗi việc trả ở người giao. km1 (mật hàm cho Thác Bạt Kỳ) nối sau k9 nên cũng chuyển từ Hạ Hầu Cầm sang Công Tôn Thư. Id, bước, thưởng, After không đổi, nên save cũ không đổi gì: việc đang làm dở vẫn làm tiếp, xong thì về trả ở người giao mới (sổ nhiệm vụ, nút Tới nơi, dấu "?" đều theo người giao mới); Hạ Hầu Cầm không nhận trả k6 tới k9 nữa. Lời giao, lời trả của k6 tới k9 giữ như cũ (vẫn hợp miệng người giao mới). Test `K5DenK9TheoServerSaveCuVanTraDuoc` lưu rồi nạp lại save đang làm dở từng việc và trả ở người giao mới.
+
+### 10.2 Các việc
+
+Mỗi lần server gọi `GivePlayerAward` là một lần trả việc. Kinh nghiệm = `Exp_Award_List[cấp][độ khó] × 2` cộng `world_task_exp.ini` mục `[yangzhou_xiahouqin]` (v6, hh1 không có khóa riêng: phần `GivePlayerExp` chỉ có ở bản `lizhi_长歌门/talk_夏侯琴.lua` mà NPC không gọi); danh vọng = `Reputation_Award_List × 4`, đặt ở `QuestDef.FameFix` (mục 6.1). Cấp nhận việc là cấp bảng thưởng của lần trả đó. Tiền 0, mỗi lần trả 1 linh thạch khóa như các việc JX2 khác; việc có đồ thì một món giáp ngẫu nhiên phẩm Tốt (như mục 8.4).
+
+| Việc | Bước server | Giao → trả | Làm gì | Cấp | Kinh nghiệm | Danh vọng |
+|---|---|---|---|---|---|---|
+| v6 Mật hàm của Chương Vĩ Cương | 117 (sau v5) | Chung Phóng → Hạ Hầu Cầm | Đưa mật hàm | 18 | 1.666 | 20 |
+| hh1 Liên lạc Trường Ca Môn | 119 bước 1–5 (sau k5) | Hạ Hầu Cầm | Gặp Công Tôn Thư, Triệu Diên Niên, Gia Cát Kỳ | 18 | 1.666 | 20 + đồ |
+| hh2 Bệnh lạ của Hạ Hầu Liên | 6–7 | Hạ Hầu Cầm → Trần Mẫn | Gặp | 20 | 10.802 | 4 |
+| hh3 Hoàng hổ linh cốt | 8–9 | Trần Mẫn | 1 Hoàng hổ linh cốt rơi 5% từ Hổ ở Thiếu Lâm | 20 | 10.802 | 4 |
+| hh4 Hổ cốt linh phấn | 10 | Trần Mẫn → Hạ Hầu Liên | Gặp | 20 | 10.802 | 4 |
+| hh5 Về gặp Hạ Hầu Cầm | 11 | Hạ Hầu Liên → Hạ Hầu Cầm | Gặp | 20 | 12.576 | 20 |
+| hh6 Giá binh khí tăng vọt | 12–13 | Hạ Hầu Cầm → Mãnh Nham | Gặp | 25 | 17.999 | 4 |
+| hh7 Sinh Thiết ở Long Tuyền Thôn | 14 | Mãnh Nham | 20 Sinh Thiết rơi 33,3% từ Thảo Khấu | 25 | 21.199 | 20 + đồ |
+| hh8 Hướng Ty Thanh | 15 | Mãnh Nham → Hướng Ty Thanh (Long Tuyền Thôn) | Gặp | 30 | 26.029 | 4 |
+| hh9 Ba chén Thiềm Tô | 16 | Hướng Ty Thanh | 3 Thiềm Tô rơi 10% từ Cóc ở Vân Mộng Trạch | 30 | 31.797 | 20 |
+| hh10 Thiên Thiềm Hóa Độc cao | 17 | Hướng Ty Thanh → Trần Mẫn | Gặp | 30 | 26.029 | 4 |
+| hh11 Hỏi ý Hạ Hầu Cầm | 18 | Trần Mẫn → Hạ Hầu Cầm | Gặp | 30 | 26.029 | 4 |
+| hh12 Thuốc cho Liên Nhi | 19 | Hạ Hầu Cầm → Hạ Hầu Liên | Gặp | 30 | 31.797 | 20 + đồ |
+| hh13 Tin của Lôi Thắng | 20 | Hạ Hầu Liên → Hạ Hầu Cầm | Gặp | 34 | 30.614 | 4 |
+| hh14 Giải vây Lôi Thắng | 21–22 | Hạ Hầu Cầm | Tìm thi thể Lôi Thắng ở Thanh Khê động (điều tra) | 34 | 30.614 | 4 |
+| hh15 Lục soát thi thể | 23 | Hạ Hầu Cầm | Lục thi thể lấy nửa tấm bản đồ (điều tra) | 34 | 30.614 | 4 |
+| hh16 Nửa tấm bản đồ còn lại | 24 | Hạ Hầu Cầm | Nửa tấm bản đồ rơi 5% từ Thiên Âm Võ Sĩ | 34 | 40.223 | 20 |
+| hh17 Bảo vật trên Vũ Di sơn | 25–26 | Hạ Hầu Cầm | Đào dưới tấm bia ở Vũ Di sơn (điều tra) | 34 | 30.614 | 4 |
+| hh18 Gửi bảo vật cho Đường Ninh | 27 | Hạ Hầu Cầm → Đường Ninh (Vũ Di sơn) | Gặp | 34 | 30.614 | 4 |
+| hh19 Chuyển lời Đường Ninh | 28 | Đường Ninh → Hạ Hầu Cầm | Gặp | 34 | 40.218 | 20 + đồ |
+| hh20 Thư gửi vợ của Lôi Thắng | 146 (sau hh14) | Hạ Hầu Cầm → Phùng Đồng Nhi | Đưa Dữ thê thư | 31 | 35.227 | 4 + đồ |
+| hh21 Phi Bộc kim châm | 147 bước 1 (sau hh14) | Hạ Hầu Cầm → Đường Xuân (Đường Môn) | Gặp | 36 | 40.221 | 8 |
+| hh22 Bò cạp vĩ châm | 147 bước 2 | Đường Xuân | 20 đuôi rơi 33,3% từ Bò cạp ở Vân Mộng Trạch | 36 | 52.373 | 24 + đồ |
+| hh23 Tay nải của Trương Bá Hán | 148 bước 1–2 (sau hh22) | Trương Bá Hán | Lấy tay nải ở Vũ Di sơn (điều tra) | 45 | 96.473 | 24 |
+| hh24 Dị thú ở Vũ Di sơn | 148 bước 3 | Trương Bá Hán → Lý Tiến Dũng | Gặp | 45 | 61.384 | 8 |
+| hh25 Da Thương Viên | 148 bước 4 | Lý Tiến Dũng | Da rơi 5% từ Thương Viên | 45 | 61.384 | 8 |
+| hh26 Lông Ngân Hồ | 148 bước 5 | Lý Tiến Dũng | Lông rơi 5% từ Ngân Hồ | 45 | 96.473 | 24 |
+| hh27 Lưu Huyền Thanh | 148 bước 6 | Lý Tiến Dũng → Lưu Huyền Thanh | Gặp | 45 | 61.384 | 8 |
+| hh28 Thương thần ở Lưỡng Thủy động | 148 bước 7–8 | Lưu Huyền Thanh | 30 Thương Cuồng (server Thương Thần) ở Lưỡng Thủy động 1 | 45 | 96.473 | 24 |
+| hh29 Cát Lưỡng Thủy động | 148 bước 9 | Lưu Huyền Thanh | Lấy cát ở Lưỡng Thủy động 1 (điều tra) | 45 | 96.473 | 24 + đồ |
+| hh30 Thiên Hương phấn | 148 bước 10–12 | Lưu Huyền Thanh → Tưởng Duy | Gặp Thu Dung, Tưởng Duy; Ám yên (Âm Hồn, Giang Tân Thôn), Tổ ong vàng (Ong vàng, Hạnh Hoa thôn), Hộp trang điểm (Nữ kiếm hào, Thất Tinh động 2) mỗi thứ 1, rơi 20%; nộp 1 Chu Sa | 40 | 66.440 | 24 |
+| hh31 Phấn cho Thu Dung | 148 bước 13 | Tưởng Duy → Thu Dung | Gặp | 45 | 96.473 | 24 |
+| hh32 Tử Phụng kim thoa | 148 bước 14 | Thu Dung | Kim thoa rơi 5% từ Xi Hỏa giáo đồ ở Lưỡng Thủy động 2 | 45 | 96.473 | 24 |
+| hh33 Thượng Cổ Hỏa Kỳ Lân | 148 bước 15–16 | Thu Dung | Thủ lĩnh Thượng Cổ Hỏa Kỳ Lân ở Lưỡng Thủy động 2 | 50 | 174.902 | 36 + đồ |
+| hh34 Kết quả giám định ám khí | 147 bước 4 (sau hh33) | Thu Dung → Đường Xuân | Gặp | 50 | 87.359 | 12 |
+| hh35 Sát thủ Đường Ninh | 147 bước 5 | Đường Xuân → Đường Ninh | Gặp | 50 | 87.359 | 12 |
+| hh36 Chân tướng | 147 bước 6–7 | Đường Ninh → Hạ Hầu Cầm | Gặp (trao Hỏa Kỳ Lân huyết) | 50 | 150.583 | 28 |
+| hh37 Ngư quái ăn thịt người | 149 bước 0–2 (không có việc trước) | Viễn Tinh (Bắc Tuyền Châu) | Thủ lĩnh Ngư Quái Đầu Mục ở Đông Hải Hải Tân 1 | 50 | 203.902 | 40 |
+| hh38 Đông Hải hải tộc | 149 bước 3 | Viễn Tinh → Lý Tiến Dũng | Gặp | 50 | 101.951 | 20 |
+| hh39 Sự thật về thủy tộc | 149 bước 4–5 | Lý Tiến Dũng → Viễn Tinh | 5 thượng y (Ngư Quái 40), 5 hạ y (Ngư Quái 42) rơi 10%; gặp Lý Tiến Dũng; chọn nói thật (cộng 10 danh vọng, `QuestOpt.Fame`) hay gạt Viễn Tinh | 50 | 174.902 | 36 (+10) |
+
+Cộng 620 danh vọng (630 khi nói thật), 2.400.913 kinh nghiệm. Tài liệu nghiên cứu ước ≈706 = 622 (`lizhi_扬州`) + 80 (Hạ Hầu Cầm) + 4 (Phùng Đồng Nhi): 622 tính cả hai lựa chọn cuối (thật và gạt mỗi lựa chọn 36) nên thật ra là 586; 80 của Hạ Hầu Cầm gồm k4, k5 đã có ở game (danh vọng chia như cũ), v6 và hh1 (mỗi việc 20). 23 việc JX2 cũ giữ số danh vọng chia như trước (cộng 450).
+
+### 10.3 NPC, quái, vật phẩm
+
+- **NPC mới** (`QuestsJx2HaHauCam.NPCS`, nối vào `QuestsJx2.NPCS` nên không nhận thư sư môn): ở Dương Châu Trần Mẫn `jx150_tranman` (214,201), Mãnh Nham `jx150_manhnham` (196,195), Phùng Đồng Nhi `jx150_phungdongnhi` (208,199), Tưởng Duy `jx150_tuongduy` (209,202); ngoài thành Hướng Ty Thanh `jx106_huongtythanh` (Long Tuyền Thôn, ô client 1348,2966), Đường Ninh `jx107_duongninh` (Vũ Di sơn, `CreateNpc` 1417,2946), Đường Xuân `jx305_duongxuan` (Đường Môn, ô client 1663,2796; task_info gọi là Đường Môn Lão Lão), Viễn Tinh `jx108_vientinh` (Bắc Tuyền Châu, `CreateNpc` 1585,3195; tên hiển thị của server là "Viễn Tinh"). Chỗ đứng đổi bằng `Tools/Jx2Gen/npc_spot.py`. Hạ Hầu Liên, Lý Tiến Dũng, Trương Bá Hán, Thu Dung, Lưu Huyền Thanh có sẵn ở Dương Châu.
+- **Model**: theo mẫu server (cột `res_type` của `npcs.json`, bảng đổi tên `npc_replace_name`): Trần Mẫn 中原药店掌柜, Mãnh Nham 中原武器店老板, Phùng Đồng Nhi 少年女3 (cùng lưới `passby_015_015_015d` với 少年女2), Tưởng Duy mẫu Thiếu niên nam1 (普通少年男1), Hướng Ty Thanh 普通贵妇, Đường Ninh mẫu Hiệp nữ (侠女), Đường Xuân 唐门副门主, Viễn Tinh mẫu Tố Hoàn Chân (素还真). Cả tám model đã có trong `npc_models.tsv`, **không cần nhập thêm**.
+- **Quái**: dùng quái có sẵn (Hổ `jxm_28`, Thảo Khấu `jxm_56`, Cóc `jxm_32`, Bò cạp `jxm_24`, Thiên Âm Võ Sĩ `jxm_707`, Thương Viên `jxm_346`, Ngân Hồ `jxm_18`, Thương Cuồng `jxm_130`, Xi Hỏa giáo đồ `jxm_711`, Âm Hồn `jxm_180`, Ong vàng `jxm_15`, Nữ kiếm hào `jxm_338`, Ngư Quái `jxm_173`, `jxm_174`); Thượng Cổ Hỏa Kỳ Lân dùng khuôn Hỏa kỳ lân `jxm_170`, không thêm MobDef.
+- **Vật phẩm**: không có món hàng mới, không cần icon. Chu Sa của Thiên Hương phấn là món Ngự Các khóa đã có (v4).
+
+### 10.4 Lệch server [Đ]
+
+- Một lần trả mỗi lần `GivePlayerAward`, trừ hh37: hai lần thưởng ở Viễn Tinh (nhận việc four_00_01 và trả Lang Nha ngọc bội four_02_01) gộp một lần trả, vì lần đầu không có người giao trước đó (như km20 ở mục 8.4).
+- Nhánh một, hai của server mở khi dùng vật phẩm (Dữ thê thư, Phi Bộc kim châm lục được ở thi thể Lôi Thắng); ở đây Hạ Hầu Cầm giao hai việc đó (hh20, hh21) sau hh14. Nhánh ba (Trương Bá Hán) mở sau hh22 như server (`SetTask(TASK_YZ_THREE, 1)` ở Đường Xuân), nhánh hai tiếp (hh34) sau hh33 như server.
+- Thi thể Lôi Thắng (server là NPC ở Thanh Khê động), tấm bia đào bảo vật (dùng Bản đồ thần bí và Cuốc mua ở Tạp hóa), tay nải của Trương Bá Hán (server là vật "Túi tầm thường" đánh được), cát ở Lưỡng Thủy động (dùng bình không) là bước điều tra quanh một bãi quái của map: đứng sát là xong, không bắt mua Cuốc.
+- Thượng Cổ Hỏa Kỳ Lân, Ngư Quái Đầu Mục (server là NPC đặt sẵn ở Lưỡng Thủy động 2, Đông Hải Hải Tân 1) là thủ lĩnh hiện ra: Hỏa Kỳ Lân dùng khuôn Hỏa kỳ lân, không có bãi ở Lưỡng Thủy động 2 nên hiện quanh bãi Xi Hỏa giáo đồ, cấp nhân vật + 2; Ngư Quái Đầu Mục hiện ở bãi Ngư Quái, cấp bãi + 2.
+- Ám yên, tổ ong, hộp trang điểm là vật rơi thường của quái ở server (không có tỉ lệ riêng cho nhiệm vụ), ở đây 20%. Chu Sa: lời Tưởng Duy nói "chu sa trên mình Heo rừng", task_info nói "làm 1 phần Chu sa"; dùng món Chu Sa của Ngự Các khóa như v4.
+- Lựa chọn cuối của nhánh bốn: nói thật cộng 10 danh vọng như server; gạt Viễn Tinh ở server được thêm một áo cấp 52, ở đây không có (thưởng đồ của việc không theo lựa chọn được). Lời trả hh39 là câu kể trung tính vì hai lựa chọn có lời đáp riêng (`QuestOpt.Say`).
+- Hỏa Kỳ Lân huyết: server cho chọn giữ lại hay giao Hạ Hầu Cầm (have_one không có thưởng); ở đây luôn giao, ghi trong lời trả hh36.
+- Server khóa cửa Thanh Khê động (biến 119 từ 21), Lưỡng Thủy động 1 (148 từ 7), tầng 2 (148 từ 14), Đông Hải Hải Tân 1 (149 từ 1); game không khóa map theo nhiệm vụ.
+- Thông báo ba người của Trường Ca Môn không giới hạn thời gian như server; thứ tự gặp trong hh1 cố định Công Tôn Thư, Triệu Diên Niên, Gia Cát Kỳ (server gặp theo thứ tự nào cũng được).
+- Đồ thưởng (mũ cấp 21, 31, 39, trang sức cấp 25, vũ khí cấp 28, 34, áo cấp 36, 44): một món giáp ngẫu nhiên phẩm Tốt.
+- Tên quái theo dữ liệu game: Cóc (server Cóc độc), Thương Cuồng (server Thương Thần), Ngư Quái (server Đông Hải thủy tộc, thủy tộc binh sĩ); lời thoại giữ tên server.
+
+### 10.5 Auto
+
+Auto chưa làm chuỗi: hh1 phải gặp Gia Cát Kỳ ở Nam Thành Đô (ngoài thành), `Bot.DataOk` bỏ việc có NPC ngoài thành nên sim in "auto bỏ qua hh1"; nhánh bốn ở Viễn Tinh (Bắc Tuyền Châu) cũng vậy. k8 giờ ở Tử Hạc Chân Nhân (Võ Đang) nên auto dừng ở k7 ("auto bỏ qua k8"), k9 và Kiếm Môn quan chờ khung cho auto gặp NPC ngoài thành (agent khác đang dựng, không sửa Bot ở vòng này). v6 (Chung Phóng → Hạ Hầu Cầm, cả hai trong thành) thì auto làm.
+
+### 10.6 Kiểm
+
+- `Tests/EditMode/HaHauCamTests.cs`: dữ liệu đúng bảng mục 10.2 (danh vọng, kinh nghiệm từng lần trả, tiền 0, việc đứng trước, NPC, bãi, chỗ đặt vật); đi hết 40 việc bằng lệnh công khai (nhận, gặp, nộp Chu Sa, chọn nói thật, trả), mỗi lần trả cộng đúng danh vọng, kinh nghiệm server, cả chuỗi 630; NPC mới đứng ô đi được, đi tới được, không nhận thư sư môn; hạ Thương thần đếm cho hh28, đào tấm bia ở Vũ Di sơn, Hỏa Kỳ Lân hiện quanh bãi Xi Hỏa giáo đồ cấp nhân vật + 2, Ngư Quái Đầu Mục cấp bãi + 2; k5 tới k9 đúng người giao server, save đang làm dở lưu rồi nạp lại vẫn trả được ở người giao mới; auto không nhận hh1. 23 việc JX2 cũ giữ số danh vọng (cộng 450).
+- Sim 64 giờ trước và sau (28/12/2026, trên origin/main 68f500d, trước khi có chuỗi Thiên Môn Trận; chưa chạy lại trên 21699d5): cả 10 phái nhận và trả v6 ngay sau v5 (4,0 tới 5,0 giờ), dòng "auto bỏ qua" thêm hh1, k8 (Ngũ Độc, Thúy Yên thêm cả hh37); không phái nào còn trả k8, k9 (trước có 7 phái xong k9 lúc 23 tới 51 giờ), nên danh vọng cuối 398 thay vì 518 (Ngũ Độc, Thúy Yên 418 thay vì 538). k6 trả ở Tương Dương, chậm hay nhanh hơn trước 0 tới 2,4 giờ. Cấp cuối: Thiếu Lâm 33 như cũ, Võ Đang 37 thành 36, Nga Mi 34 thành 29 (chưa tới cấp 30, chết 0 thành 14, nghỉ lâu nhất 335 thành 972 giây, cạn tiền), Đường Môn 40 thành 39, Ngũ Độc 52 thành 54, Cái Bang 39 thành 40, Dương Gia 44, Côn Lôn 42 thành 41, Minh Giáo 47, Thúy Yên 59 như cũ. Kẹt 0, hỏng 0 ở mọi phái; chết Thiếu Lâm 0 thành 11, Võ Đang 19 thành 2, Cái Bang 15 thành 1, Thúy Yên 18 thành 28. Phần lùi chủ yếu vì auto mất k8, k9 (hai việc 90% một cấp, 140 danh vọng chia) cho tới khi có khung gặp NPC ngoài thành; muốn giữ auto như cũ thì đổi người giao k8 về Công Tôn Thư (một dòng trong `QuestsJx2.cs`), lệch server [Đ].
 
 ## 11. Chuỗi cốt truyện Thiên Môn Trận (28/12/2026)
 

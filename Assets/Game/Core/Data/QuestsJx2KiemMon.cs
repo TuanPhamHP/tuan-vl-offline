@@ -21,8 +21,8 @@ namespace LacKiem.Data
         /// ở Võ Đang (229,207), Độc Si ở Đường Môn (198,174), Lạc Phách Sơn tặc ở Phục Ngưu sơn (169,166). Tổng binh Tương Dương (襄阳郡守) có sẵn
         /// </summary>
         public const string CTT = "jx350_ctt", TBK = "jx310_tbk", THCN = "jx312_thcn", DOC_SI = "jx305_docsi", LPST = "jx311_lpst";
-        /// <summary>Tổng binh Tương Dương (bảng tìm đường), Hạ Hầu Cầm ở Dương Châu (người trả k9, giao thư cho Thác Bạt Kỳ thay Kim Phụng)</summary>
-        const string TONG_BINH = "jx350_26", HA_HAU = "jx150_22";
+        /// <summary>Tổng binh Tương Dương (bảng tìm đường)</summary>
+        const string TONG_BINH = "jx350_26";
         /// <summary>Vật phẩm kỹ năng sống của chuỗi (server: Sinh hoạt), bán ở Ngự Các khóa như Bánh Ngô (Shops.NGU_CAC_QUEST)</summary>
         public const string HOANG_LIEN = "hoang_lien", NHIEU_MINH_DAU = "nhieu_minh_dau", HAC_KHUYEN = "hac_khuyen_linh_huyet", HUYEN_HAC = "huyen_hac_linh_huyet", BICH_HUYET_SA = "bich_huyet_sa";
 
@@ -48,8 +48,9 @@ namespace LacKiem.Data
 
         public static readonly List<QuestDef> QUESTS = new List<QuestDef>
         {
-            // Bước 25: mật hàm của Cửu Đầu Kim Phụng tới tay Thác Bạt Kỳ (task_25_01: Level_26 normal)
-            Q("km1", AFTER, HA_HAU, TBK, "Mật hàm gửi Thác Bạt Kỳ", 30, 23138, 12,
+            // Bước 25: mật hàm của Cửu Đầu Kim Phụng tới tay Thác Bạt Kỳ (task_25_01: Level_26 normal). Server không có người giao (mật hàm rơi từ Kim
+            // Phụng); k9 trả ở Công Tôn Thư nên ông giao tiếp (trước đây là Hạ Hầu Cầm, người trả k9 cũ)
+            Q("km1", AFTER, CTT, TBK, "Mật hàm gửi Thác Bạt Kỳ", 30, 23138, 12,
                 "Mật hàm trong người Cửu Đầu Kim Phụng gửi Thác Bạt Kỳ ở Kiếm Môn Quan. Thiếu hiệp đã có mật thư, sao vẫn chưa đến Kiếm Môn Quan đưa cho Thác Bạt Kỳ?",
                 "Ngươi là người Mộ Tuyết sơn trang ư? Sao không thấy Cửu Đầu Kim Phụng? [Thác Bạt Kỳ nhận mật hàm] Quân đội đã chuẩn bị sẵn sàng ở Kiếm Môn Quan chờ hiệu lệnh tập kích thành Tương Dương, ngươi mau về bẩm báo với trang chủ chuẩn bị phối hợp tác chiến.",
                 new List<QuestStep>()),
