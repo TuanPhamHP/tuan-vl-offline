@@ -208,5 +208,5 @@ Truyền đạo thụ nghiệp ở Điểm Củi Lửa (11:00, 17:00, 21:00: kin
 ### 10.6 Giao diện, bảng Thế Giới
 
 - Hộp thoại ba vai NPC mới ở `HudBaPheHd.cs`; nút tách Linh Đồ trong hộp thoại Chủ tiệm vũ khí; dòng theo dõi Trí Đoạt Kinh Thư (bấm thì tới Người Truyền Đạo chưa hỏi, đủ sách thì tới người giao việc) và Quân Đoàn.
-- Đây không phải phó bản nên quy tắc 8 (thẻ ở tab Hoạt động) không bắt buộc. Đề xuất thêm thẻ cho Quân Đoàn (có giờ như boss Lan Hoa) nếu chủ dự án muốn; câu dẫn cần agent thiết kế viết.
+- Thẻ "Thế Lực" ở tab Hoạt động của bảng Thế Giới (chủ dự án yêu cầu 27/12/2026; `QuestsPanel.TheLuc.cs`): thế lực đang ở và điều kiện gia nhập, Quân Đoàn (giờ, đường đi, nút Tới nơi tới chủ tướng qua `App.GoQuanDoan`, `Game.QdSpot`), Trí Đoạt Kinh Thư, tinh lực và túi Quân Đoàn hôm nay, độ cống hiến tuần; quà đọc từ `BaPheHd.KT_AWARD`, `QD_AWARD`, `QD_PACK`, `GX_AWARD`. Tranh đầu mượn tranh Chiến trường, lời dẫn và câu chữ tự viết ghi ở `giao-dien/the-gioi.md` mục 8 (Chưa chốt) cho agent thiết kế.
 - Câu chữ agent code tự viết ghi ở `giao-dien/npc.md` mục 4 (Chưa chốt).

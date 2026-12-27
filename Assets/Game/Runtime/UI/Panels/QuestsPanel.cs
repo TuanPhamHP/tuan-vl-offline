@@ -80,8 +80,8 @@ namespace LacKiem.Runtime.UI
         public static readonly int[] SubOf = new int[3];
         static readonly string[] SelOf = new string[3];
         static readonly string[] NV_SUBS = { "Chính tuyến", "Phụ tuyến", "Hằng ngày" };
-        /// <summary>Tab con Hoạt động: ba hoạt động cũ rồi năm phó bản theo cấp vào (thứ tự khớp H_BOSS … H_YV)</summary>
-        static readonly string[] HD_SUBS = { "Boss thế giới", "Tàng Kiếm", "Chiến trường", "Vạn Kiếm Trũng", "Địa Huyền Cung", "Thái Nhất Tháp", "Lương Sơn", "Kiếm Đãng", "Boss sư môn", "Lan Hoa, Anh Tử", "Ngôi Sao, Bảo Hạp", "Mật thất sư môn", "Sát Thủ Đường", "Hoàng Kim" };
+        /// <summary>Tab con Hoạt động: ba hoạt động cũ, năm phó bản theo cấp vào, rồi các thẻ thêm sau (thứ tự khớp H_BOSS … H_YV, H_BSM, H_LH, H_NS, H_MT, H_STD, H_HK, H_TL)</summary>
+        static readonly string[] HD_SUBS = { "Boss thế giới", "Tàng Kiếm", "Chiến trường", "Vạn Kiếm Trũng", "Địa Huyền Cung", "Thái Nhất Tháp", "Lương Sơn", "Kiếm Đãng", "Boss sư môn", "Lan Hoa, Anh Tử", "Ngôi Sao, Bảo Hạp", "Mật thất sư môn", "Sát Thủ Đường", "Hoàng Kim", "Thế Lực" };
 
         Dim d; bool sheet, tall; double rev = -1, sig = -1;
         /// <summary>Khung ngoài: thẻ nổi khi chạm ô quà gắn vào đây</summary>
@@ -210,6 +210,12 @@ namespace LacKiem.Runtime.UI
             bool many = names.Length > 3; int per = tall && many ? 4 : names.Length;
             float sh = d.SubH, gap = d.SubGap;
             if (many && sheet) { sh = tall ? d.SubH - 4 : 34; gap = tall ? d.SubGap : 5; }
+            if (many && !tall)
+            {
+                // Cột tab con (máy tính, màn ngang): từ khoảng mười hai tab cột cao quá khung, nên thu cao nút và khoảng cách theo cùng tỉ lệ cho vừa
+                float avail = d.H - d.Head - (sheet ? d.Pad - 2 : d.Pad + 2) - d.Pad, need = names.Length * sh + (names.Length - 1) * gap;
+                if (need > avail) { float k = avail / need; sh = Mathf.Floor(sh * k); gap = Mathf.Max(2, Mathf.Floor(gap * k)); }
+            }
             var box = GearUi.El(); box.style.flexShrink = 0;
             if (tall)
             {
@@ -394,7 +400,9 @@ namespace LacKiem.Runtime.UI
         /// đang săn truy nã con quái có tên dài nhất, soi dòng phụ cắt bằng dấu ba chấm). Các cảnh này để cuối danh sách. Năm phó bản: vkt, dhc,
         /// tnt, tnth (bản Anh Hùng), ls, yv, yvh (bản Anh Hùng), nhân vật tạm lên cấp 99 (yvh: 100) để thấy được cả năm, trả lại cấp cũ ở cảnh
         /// sau như cảnh cấp 20. Cảnh bấm thử Tới nơi: go_bounty (truy nã đang săn), go_bountyok (đủ số), go_sect, go_letter, go_boss, go_tk, go_ct,
-        /// go_vkt, go_dhc, go_tnt, go_ls, go_yv (DevShot bấm bằng DevPress). Chỉ để chụp.
+        /// go_vkt, go_dhc, go_tnt, go_ls, go_yv (DevShot bấm bằng DevPress). Thế Lực (QuestsPanel.TheLuc.cs, TlSeed): tl (đã vào Đại Lý, độ cống
+        /// hiến tuần đủ mức thấp mà chưa lĩnh), tl0 (chưa vào thế lực), tlqd (như tl, đồng hồ nhân vật đặt 5 phút sau giờ Quân Đoàn ra); bấm thử
+        /// bằng go_tl, go_tlqd. Chỉ để chụp.
         /// </summary>
         static double devLvl;
         static LacKiem.Sim.Char devTesting;
@@ -490,11 +498,11 @@ namespace LacKiem.Runtime.UI
             // Năm phó bản: tnth, yvh là bản Anh Hùng của Thái Nhất Tháp, Kiếm Đãng
             string pbk = k == "tnth" ? "tnt" : k == "yvh" ? "yv" : k;
             int pbi = pbk == "vkt" ? H_VKT : pbk == "dhc" ? H_DHC : pbk == "tnt" ? H_TNT : pbk == "ls" ? H_LS : pbk == "yv" ? H_YV : -1;
-            bool hd = k.StartsWith("boss", StringComparison.Ordinal) || k.StartsWith("tk", StringComparison.Ordinal) || k == "ct" || k == "bsm" || k == "lh" || k == "ns" || k == "hk" || pbi >= 0;
+            bool hd = k.StartsWith("boss", StringComparison.Ordinal) || k.StartsWith("tk", StringComparison.Ordinal) || k == "ct" || k == "bsm" || k == "lh" || k == "ns" || k == "hk" || k == "tl" || k == "tl0" || k == "tlqd" || pbi >= 0;
             if (k.StartsWith("sk", StringComparison.Ordinal)) { SkSeed(g, k); return "quests"; }
             Tab = hd ? T_HD : T_NV;
             SubOf[T_NV] = k == "phu" ? S_PHU : k == "ngay" ? S_NGAY : S_CHINH;
-            SubOf[T_HD] = pbi >= 0 ? pbi : k.StartsWith("tk", StringComparison.Ordinal) ? H_TK : k == "ct" ? H_CT : k == "bsm" ? H_BSM : k == "lh" ? H_LH : k == "ns" ? H_NS : k == "hk" ? H_HK : H_BOSS;
+            SubOf[T_HD] = pbi >= 0 ? pbi : k.StartsWith("tk", StringComparison.Ordinal) ? H_TK : k == "ct" ? H_CT : k == "bsm" ? H_BSM : k == "lh" ? H_LH : k == "ns" ? H_NS : k == "hk" ? H_HK : k.StartsWith("tl", StringComparison.Ordinal) ? H_TL : H_BOSS;
             if (go == null) SelOf[S_CHINH] = SelOf[S_PHU] = SelOf[S_NGAY] = null;
             if (hd)
             {
@@ -510,6 +518,7 @@ namespace LacKiem.Runtime.UI
                 // Phó bản: tạm lên cấp 99 (Địa Huyền Cung nhận tới 99), bản Anh Hùng Kiếm Đãng cấp 100; nút bản đặt theo cảnh
                 if (pbi >= 0) { if (devLvl <= 0) devLvl = c.Lvl; c.Lvl = k == "yvh" ? YenVan.HERO_LVL : DiaHuyenCung.LVL_MAX; }
                 TntMode = k == "tnth" ? ThaiNhatThap.HERO : ThaiNhatThap.NORMAL; YvMode = k == "yvh" ? YenVan.HERO : YenVan.NORMAL;
+                if (k.StartsWith("tl", StringComparison.Ordinal)) TlSeed(g, k);
                 DevTip = tipOn ? (k.StartsWith("boss", StringComparison.Ordinal) || pbi >= 0 ? "goods" : "gear") : null;
             }
             g.Rev++;
