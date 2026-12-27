@@ -29,7 +29,7 @@ namespace LacKiem.Tests
         [Test]
         public void DuLieuMatTichYeuQuyet()
         {
-            Assert.AreEqual(194, Jx2Books.BOOKS.Count, "180 cuốn có dòng hỗ trợ và 14 sách trấn phái 0,112 (Data/TranPhai.cs)");
+            Assert.AreEqual(216, Jx2Books.BOOKS.Count, "180 cuốn có dòng hỗ trợ, 14 sách trấn phái 0,112 (Data/TranPhai.cs) và 22 cuốn [Siêu] Mật Tịch Siêu Cấp 99 của VNG (Data/MatTich99.cs)");
             Assert.AreEqual(14, Jx2Books.BOOKS.Count(b => b.Grp == TranPhai.GRP));
             Assert.AreEqual(394, Jx2Books.JUES.Count);
             Assert.AreEqual(44, Jx2Books.BOOKS.Count(b => b.Grp == "so"));

@@ -224,7 +224,7 @@ namespace LacKiem.Runtime.UI
             }
             foreach (var line in MetaParts(s, lv, pf, df)) eff.Add(Lbl(Num(Cap(line)), 13, D_TEXT));
             scroll.Add(eff);
-            Forever(s, lv, pf);
+            Forever(g, s, lv, pf);
             UpBlocks(g, s, Math.Max(1, lv));
             if (lv > 0 && lv < max)
             {
@@ -262,7 +262,7 @@ namespace LacKiem.Runtime.UI
             }
             else if (s.Book)
             {
-                var bk = Game.BookOfSkill(s.Id);
+                var bk = g.BookOfSkillWorn(s.Id);
                 acts.Add(UiB.Note($"Chiêu mật tịch{(bk != null ? " của " + bk.Name : "")}: mang cuốn đã lĩnh hội từ 1 thành thì có, cấp chiêu bằng số thành (tối đa {Fmt.Num(max)}).  ", 12, UiB.Dim));
             }
             else if (lv >= max) acts.Add(Lbl("Đã luyện tới cấp cao nhất  ", 14, UiB.Gold, true));
@@ -343,12 +343,13 @@ namespace LacKiem.Runtime.UI
 
         /// <summary>
         /// Tâm pháp đi cùng chiêu chủ động mật tịch act trong một cuốn (BookDef.Skills; Chân Quyển, cao cấp, siêu cấp dùng chung một cặp chiêu
-        /// nên cuốn nào cũng ra cùng tâm pháp). null khi act là tâm pháp, không phải chiêu mật tịch, hay cuốn không có tâm pháp
+        /// nên cuốn nào cũng ra cùng tâm pháp). Bí Điển và [Siêu] Mật Tịch Siêu Cấp 99 chung chiêu chủ động mà khác tâm pháp: có g thì lấy
+        /// theo cuốn đang mang (Game.BookOfSkillWorn). null khi act là tâm pháp, không phải chiêu mật tịch, hay cuốn không có tâm pháp
         /// </summary>
-        static SkillDef TamPhapOf(SkillDef act)
+        static SkillDef TamPhapOf(SkillDef act, Game g = null)
         {
             if (act == null || !act.Book || act.Kind == "passive") return null;
-            var d = Game.BookOfSkill(act.Id); if (d == null) return null;
+            var d = g != null ? g.BookOfSkillWorn(act.Id) : Game.BookOfSkill(act.Id); if (d == null) return null;
             foreach (var n in d.Skills) { var sk = Skills.SKILL["jx" + n]; if (sk != null && sk.Book && sk.Kind == "passive") return sk; }
             return null;
         }
@@ -382,9 +383,9 @@ namespace LacKiem.Runtime.UI
         /// dụng ở đây, một cột theo thành hiện tại (cấp chiêu bằng số thành của cuốn đang mang) và một cột ở thành 10. Số đọc từ Passive của
         /// tâm pháp, đúng số lõi cộng ở CalcStats; dòng client mà lõi chưa có chỉ số thì ghi chưa có tác dụng
         /// </summary>
-        void Forever(SkillDef s, double lv, Func<string, double> pf)
+        void Forever(Game g, SkillDef s, double lv, Func<string, double> pf)
         {
-            var tp = TamPhapOf(s); if (tp == null) return;
+            var tp = TamPhapOf(s, g); if (tp == null) return;
             double mx = Skills.MaxLv(tp), cur = Math.Max(1, Math.Min(mx, lv)); bool top = cur >= mx;
             var a = Skills.At(tp, cur).Passive; var z = Skills.At(tp, mx).Passive;
             var box = new VisualElement { pickingMode = PickingMode.Ignore }; box.style.marginTop = 8; box.style.paddingTop = 6;
@@ -411,6 +412,15 @@ namespace LacKiem.Runtime.UI
                 {
                     double v1 = a != null ? a[kv.Key] : 0;
                     Line(TpKey(kv.Key).name, TpVal(kv.Key, v1), TpVal(kv.Key, kv.Value), D_TEXT, D_NUM, false); rows++;
+                }
+            // Dòng tâm pháp lõi chưa có chỉ số, ghi ở SkillDef.Lines với LineOn false (tâm pháp [Siêu] Mật Tịch Siêu Cấp 99: Đỡ đòn, Bỏ qua đỡ đòn)
+            if (tp.Lines != null && tp.LineVals != null)
+                for (int i = 0; i < tp.Lines.Length; i++)
+                {
+                    if (tp.LineOn == null || (i < tp.LineOn.Length && tp.LineOn[i])) continue;
+                    var lt = i < tp.LineVals.Length ? tp.LineVals[i] : null;
+                    string LV(double k) => lt == null || lt.Length == 0 ? "" : "+" + Fmt.Num(lt[Math.Max(1, Math.Min(lt.Length, (int)k)) - 1]);
+                    Line(Cap(tp.Lines[i]) + " (chưa có tác dụng trong bản này)", LV(cur), LV(mx), UiB.Dim, UiB.Dim, false); rows++;
                 }
             // Dòng client mà lõi chưa có chỉ số: lấy chữ và số của client ở hai cấp
             var jd = SkillText.Jx2Desc(s.Id);

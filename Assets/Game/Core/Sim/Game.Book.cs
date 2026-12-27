@@ -127,6 +127,17 @@ namespace LacKiem.Sim
             return null;
         }
 
+        /// <summary>
+        /// Như BookOfSkill nhưng ưu tiên cuốn đang mang ở ô Mật tịch: Bí Điển và [Siêu] Mật Tịch Siêu Cấp 99 (cũng như Chân Quyển ba bậc) dùng
+        /// chung chiêu chủ động, nên thẻ chiêu phải đọc tâm pháp của đúng cuốn đang mang
+        /// </summary>
+        public BookDef BookOfSkillWorn(string id)
+        {
+            var b = BookWorn; var d = b == null ? null : Jx2Books.Book(b.N); int n = ParseJx(id);
+            if (d != null && n >= 0 && Array.IndexOf(d.Skills, n) >= 0) return d;
+            return BookOfSkill(id);
+        }
+
         /// <summary>Phần phòng thủ cộng thêm khi máu thấp: mỗi buff có LowHp mà sinh lực đang dưới ngưỡng thì cộng LowDefP (ngoại) hoặc LowMdefP (nội)</summary>
         static double LowHpDef(Actor a, string t)
         {

@@ -34,11 +34,11 @@ namespace LacKiem.Runtime.UI
 
         /// <summary>
         /// Màu bậc sách theo token phẩm chất (Theme.Q): phổ thông nhạt, sơ cấp lục, trung cấp lam, Chân Quyển tím, cao cấp cam, siêu cấp vàng,
-        /// Bí Điển đỏ, trấn phái vàng nhạt
+        /// Bí Điển đỏ, [Siêu] Mật Tịch Siêu Cấp 99 hồng, trấn phái vàng nhạt
         /// </summary>
         internal static string TierColor(string grp) => grp switch
         {
-            "so" => Theme.Q[1], "trung" => Theme.Q[2], "chan" => Theme.Q[3], "cao" => Theme.Q[5], "sieu" => Theme.Q[4], "bidien" => Theme.NG, "tran" => Theme.BON, _ => Theme.Q[0],
+            "so" => Theme.Q[1], "trung" => Theme.Q[2], "chan" => Theme.Q[3], "cao" => Theme.Q[5], "sieu" => Theme.Q[4], "bidien" => Theme.NG, MatTich99.GRP => Theme.GEM[1], "tran" => Theme.BON, _ => Theme.Q[0],
         };
         /// <summary>Nhãn bậc sách (Jx2Books.TierName): chữ màu bậc trên nền cùng màu, vạch màu bên trái; bảng đổi mật tịch dùng chung</summary>
         internal static Label TierTag(string grp)

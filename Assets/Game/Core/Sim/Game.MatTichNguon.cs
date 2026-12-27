@@ -83,6 +83,7 @@ namespace LacKiem.Sim
             if (GoodsAll(id) < 1) return "Không có " + look.Name + " trong hành trang.";
             if (id == MatTichNguon.PHIEU) return look.Name + " dùng ở Tiệm Danh Vọng khi nâng Chân Quyển cao cấp lên siêu cấp.";
             if (id == MatTichNguon.MANH90) return look.Name + " dùng để đổi Bí Điển ở Nhà Sưu Tầm Mật Tịch, Phụng Tường phủ.";
+            if (id == MatTichNguon.MANH99) return look.Name + " dùng để ghép Mật Tịch Siêu Cấp 99 ở Nhà Sưu Tầm Mật Tịch, Phụng Tường phủ.";
             if (!Jx2Books.Loaded) return "Chưa nạp bảng mật tịch.";
             return null;
         }

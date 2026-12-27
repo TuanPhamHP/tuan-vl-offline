@@ -93,7 +93,8 @@ namespace LacKiem.Sim
             if (t.SideSkill < 1)
                 foreach (var d in list) if (sk[d.Id] > 1 && !core.Contains(d.Id) && Skills.Basic(c.Sect, c.Branch)?.Id != d.Id) sk[d.Id] = Math.Max(1, Math.Floor(sk[d.Id] * t.SideSkill));
             // Mật tịch sư môn của nhánh: cấp chiêu theo thành của cuốn (Game.SyncBookSkills), chỉ khi tới cấp mở của chiêu
-            if (t.Thanh > 0) foreach (var d in Skills.BookOf(c.Sect, c.Branch)) if (s.Lvl >= d.Unlock) sk[d.Id] = Math.Min(Skills.MaxLv(d), t.Thanh);
+            // (tâm pháp [Siêu] Mật Tịch Siêu Cấp 99 của VNG thêm ở vòng M7 không vào bộ dựng sẵn, để lực chiến người chơi ảo cấp 99 giữ như cũ)
+            if (t.Thanh > 0) foreach (var d in Skills.BookOf(c.Sect, c.Branch)) if (s.Lvl >= d.Unlock && !MatTich99.IsTamPhap(d.Id)) sk[d.Id] = Math.Min(Skills.MaxLv(d), t.Thanh);
             c.Skills = sk;
 
             /* ---- Đồ ---- */

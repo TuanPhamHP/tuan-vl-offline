@@ -178,7 +178,7 @@ namespace LacKiem.Tests
         {
             Assert.AreEqual("Sư môn trung cấp (Mật tịch 70)", Jx2Books.TierName("trung"));
             Assert.AreEqual("Phổ thông", Jx2Books.TierName("khac"), "Ngũ Hành, Bách Thảo, Tứ Linh gộp vào bậc phổ thông");
-            var order = new[] { "pho", "khac", "so", "trung", "chan", "cao", "sieu", "bidien" };
+            var order = new[] { "pho", "khac", "so", "trung", "chan", "cao", "sieu", "bidien", MatTich99.GRP };
             for (int i = 1; i < order.Length; i++) Assert.Greater(Jx2Books.GrpRank(order[i]), Jx2Books.GrpRank(order[i - 1]), order[i]);
             Assert.Less(Jx2Books.GrpRank("tran"), 0, "sách trấn phái ở ô phụ, không xếp bậc");
         }

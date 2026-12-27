@@ -96,7 +96,7 @@ namespace LacKiem.Tests
         [Test]
         public void LuongSonTuiMatTich()
         {
-            Assert.IsTrue(MatTichNguon.LsBag(4, 0.0279)); Assert.IsFalse(MatTichNguon.LsBag(4, 0.028)); Assert.IsFalse(MatTichNguon.LsBag(5, 0));
+            Assert.IsTrue(MatTichNguon.LsBag(4, 0.0999)); Assert.IsFalse(MatTichNguon.LsBag(4, 0.10)); Assert.IsFalse(MatTichNguon.LsBag(5, 0));
             Assert.AreEqual(17, MatTichNguon.LS_BOOKS.Length);
             Assert.IsTrue(MatTichNguon.LS_BOOKS.All(n => Jx2Books.Book(n)?.Grp == "trung"));
             var g = Hero(); var c = g.C; int n0 = c.Books.Count;

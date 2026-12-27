@@ -4,7 +4,8 @@
 //  - việc sư môn: task/random/task_head.lua PayAward (mục 2, 3);
 //  - Lương Sơn: missions/liangshan/npc/box.lua tClause4 và item/shimen_book_bag.lua, bảng t_FactionBook (mục 4);
 //  - tiệm Chân Quyển 3003, 3039 và tiệm danh vọng 3064–3066: settings/item/equip_shop/*.txt (mục 5, 6, 7);
-//  - Nhà Sưu Tầm Mật Tịch và Mật Tịch Siêu Cấp 90 (Bí Điển) theo VNG (web.md phụ lục).
+//  - Nhà Sưu Tầm Mật Tịch và Mật Tịch Siêu Cấp 90 (Bí Điển) theo VNG (web.md phụ lục);
+//  - [Siêu] Mật Tịch Siêu Cấp 99 và Mảnh Mật Tịch 99 theo VNG 07/2026 (vòng M7, Data/MatTich99.cs).
 using System;
 using System.Collections.Generic;
 using LacKiem.Core;
@@ -31,12 +32,15 @@ namespace LacKiem.Data
         /* ---------- Món mới (khóa c.Mats, không đổi cấu trúc save) ---------- */
         /// <summary>Túi mật tịch sư môn cao cấp 2/1/30627, Phiếu Đổi Mật Tịch Siêu Cấp 2/1/30879, Mảnh Mật Tịch Siêu Cấp 90 (VNG, không có id server)</summary>
         public const string TUI = "tui_mat_tich_su_mon_cao_cap", PHIEU = "phieu_doi_mat_tich_sieu_cap", MANH90 = "manh_mat_tich_sc90";
-        public static bool IsGoods(string id) => id == TUI || id == PHIEU || id == MANH90;
+        /// <summary>Mảnh Mật Tịch 99 (VNG 07/2026, không có id server), ghép [Siêu] Mật Tịch Siêu Cấp 99 đúng hệ phái</summary>
+        public const string MANH99 = "manh_mat_tich_99";
+        public static bool IsGoods(string id) => id == TUI || id == PHIEU || id == MANH90 || id == MANH99;
         /// <summary>Dòng công dụng trên thẻ món (Shops.UseLine); cả Mảnh Mật Tịch của boss thế giới, nay đổi được Chân Quyển</summary>
         public static string UseLine(string id) =>
             id == TUI ? "Dùng: mở ra một trong " + LS_BOOKS.Length + " cuốn mật tịch sư môn trung cấp, chia đều." :
             id == PHIEU ? "Nâng 5 Chân Quyển cao cấp cùng hệ phái lên siêu cấp ở Tiệm Danh Vọng (Đại Lý phủ), cần thêm 1.000 Hào Hiệp Lệnh và danh vọng Vạn người ngưỡng mộ." :
             id == MANH90 ? "Đổi Bí Điển ở Nhà Sưu Tầm Mật Tịch (Phụng Tường phủ): 100 mảnh một cuốn hệ phái ngẫu nhiên, 200 mảnh một cuốn đúng hệ phái." :
+            id == MANH99 ? "Đổi [Siêu] Mật Tịch Siêu Cấp 99 ở Nhà Sưu Tầm Mật Tịch (Phụng Tường phủ): 100 mảnh một cuốn đúng hệ phái. Mua ở Tiệm Danh Vọng Tụ Bảo Trai (Đại Lý phủ)." :
             id == WorldBoss.MANH_MAT_TICH ? "Đổi Chân Quyển ở Nhà Sưu Tầm Mật Tịch (Phụng Tường phủ): 50 mảnh cộng 10 vàng một cuốn đúng hệ phái." : null;
         /// <summary>
         /// Tên, lời dẫn theo other.txt của server (túi, phiếu) và theo VNG (mảnh). Icon gốc client (atlas Jx2Goods, Tools/Jx2Gen/gen_goods.py):
@@ -48,6 +52,8 @@ namespace LacKiem.Data
             [TUI] = new GoodsLook { Name = "Túi mật tịch sư môn cao cấp", Kind = "Túi", Desc = "Mở ra có thể ngẫu nhiên nhận được một mật tịch sư môn cao cấp lưu phái.", Art = "jx2goods:6", Quality = 3 },
             [PHIEU] = new GoodsLook { Name = "Phiếu Đổi Mật Tịch Siêu Cấp", Kind = "Thần bí", Desc = "Khi danh vọng thế lực đạt Vạn người ngưỡng mộ, sẽ có thể vào Tiệm Danh Vọng đổi 1 quyển Mật Tịch Siêu Cấp; cần tiêu hao 5 quyển Mật Tịch Cao Cấp tương ứng.", Art = "jx2goods:288", Quality = 4 },
             [MANH90] = new GoodsLook { Name = "Mảnh Mật Tịch Siêu Cấp 90", Kind = "Mảnh mật tịch", Desc = "Đủ 100 mảnh đổi một cuốn Bí Điển ngẫu nhiên ở Nhà Sưu Tầm Mật Tịch, 200 mảnh đổi cuốn đúng hệ phái.", Art = "jx2goods:289", Quality = 4 },
+            // Tên, loại, lời dẫn theo ảnh VNG mt-5.jpg ("Loại: Thần bí"); icon dùng lại icon Mảnh Mật Tịch Siêu Cấp 90, không vẽ mới
+            [MANH99] = new GoodsLook { Name = "Mảnh Mật Tịch 99", Kind = "Thần bí", Desc = "Thu thập đủ 100 mảnh có thể ghép thành 1 Mật Tịch Siêu Cấp 99 tương ứng với lưu phái ở Nhà Sưu Tầm Mật Tịch.", Art = "jx2goods:289", Quality = 4 },
         };
 
         /* ---------- Nhà Sưu Tầm Mật Tịch (VNG) ---------- */
@@ -120,12 +126,13 @@ namespace LacKiem.Data
 
         /* ---------- 4. Lương Sơn ---------- */
         /// <summary>
-        /// Boss nhóm LS_GROUP (tBoss[4] của tmission.lua, LuongSonGen.BOSS_GROUP) ở Tụ Nghĩa: LS_BAG_P ra Túi mật tịch sư môn cao cấp (box.lua
-        /// tClause4, 280/10.000). Server chỉ đặt rương box.lua qua dropBox(npc, 0) đã bị comment, stage_6.lua dùng box_ib.lua mà dòng túi ở đó
-        /// cũng comment; game vẫn gieo riêng khi hạ boss nhóm 4, không chen vào bảng thẻ, theo thiết kế mục 5 [Đ]
+        /// Boss nhóm LS_GROUP (tBoss[4] của tmission.lua, LuongSonGen.BOSS_GROUP) ở Tụ Nghĩa: LS_BAG_P ra Túi mật tịch sư môn cao cấp. Server
+        /// ghi 280/10.000 (box.lua tClause4) nhưng chỉ đặt rương box.lua qua dropBox(npc, 0) đã bị comment, stage_6.lua dùng box_ib.lua mà dòng
+        /// túi ở đó cũng comment. Chủ dự án chốt 27/12/2026: giữ nguồn này, gieo riêng khi hạ boss nhóm 4 (không chen vào bảng thẻ) với tỉ lệ
+        /// 10%, lệch server
         /// </summary>
         public const int LS_GROUP = 4;
-        public const double LS_BAG_P = 0.028;
+        public const double LS_BAG_P = 0.10;
         /// <summary>17 cuốn trung cấp của t_FactionBook (missionaward_equip_tbl.lua dòng 1192–1211), trọng số đều, không theo hệ phái người mở</summary>
         public static readonly int[] LS_BOOKS = { 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 198, 202, 203 };
         public static bool LsBag(int group, double r) => group == LS_GROUP && r < LS_BAG_P;
@@ -166,6 +173,12 @@ namespace LacKiem.Data
                     Mats = new[] { (MANH90, 100.0) }, OutGrp = "bidien" },
                 new MtTrade { Id = "bd_manh200", Scope = S_NST, Name = "Ghép mảnh lấy Mật Tịch Siêu Cấp 90 theo hệ phái", Src = "VNG 2021",
                     Mats = new[] { (MANH90, 200.0) }, OutGrp = "bidien", Own = true },
+                // [Siêu] Mật Tịch Siêu Cấp 99 (VNG 07/2026): 10 + 10 lệnh ra cuốn hệ phái ngẫu nhiên, không khóa; 100 Mảnh Mật Tịch 99 ra cuốn đúng
+                // hệ phái (VNG ghép bằng chuột phải và phát cuốn khóa; game đặt ở Nhà Sưu Tầm, sách chưa có cờ khóa) [Đ]
+                new MtTrade { Id = "s99_lenh10", Scope = S_NST, Name = "Đổi Mật Tịch Siêu Cấp 99 ngẫu nhiên", Src = "VNG 2026",
+                    Mats = new[] { (TrangBiBo.CANG, 10.0), (TrangBiBo.KIM, 10.0) }, OutGrp = MatTich99.GRP },
+                new MtTrade { Id = "s99_manh100", Scope = S_NST, Name = "Ghép mảnh lấy Mật Tịch Siêu Cấp 99 theo hệ phái", Src = "VNG 2026",
+                    Mats = new[] { (MANH99, 100.0) }, OutGrp = MatTich99.GRP, Own = true },
                 new MtTrade { Id = "manh90_1", Scope = S_NST, Name = "Mua 1 Mảnh Mật Tịch Siêu Cấp 90", Src = "VNG 2021", Vang = 600, OutGoods = MANH90, OutN = 1 },
                 new MtTrade { Id = "manh90_10", Scope = S_NST, Name = "Mua 10 Mảnh Mật Tịch Siêu Cấp 90", Src = "VNG 2021", Vang = 6000, OutGoods = MANH90, OutN = 10 },
             };
@@ -177,8 +190,18 @@ namespace LacKiem.Data
                 l.Add(new MtTrade { Id = "dv_sieu_" + f, Scope = ScopeDv(f), Name = "Nâng 5 Chân Quyển cao cấp lên siêu cấp", Src = "Tiệm danh vọng (3064–3066)",
                     Mats = new[] { (VanSuc.HAO_HIEP, 1000.0), (PHIEU, 1.0) }, InGrp = "cao", InN = 5, InSame = true, OutGrp = "sieu", Own = true, Faction = f, PopMin = PopSieu });
             }
+            // Mảnh Mật Tịch 99: VNG lấy từ tính năng Tụ Bảo Trai và quà Đua Top, game chưa có hai nguồn đó; game bán ở Tiệm Danh Vọng Tụ Bảo Trai
+            // (phe 2, tiệm 3076) bằng Hào Hiệp Lệnh, cần danh vọng Vạn người ngưỡng mộ như đường lên siêu cấp; 100 mảnh tốn 1.000 Hào Hiệp Lệnh,
+            // bằng phần Hào Hiệp Lệnh của đường lên Chân Quyển siêu cấp [Đ]
+            l.Add(new MtTrade { Id = "manh99_1", Scope = ScopeDv(MANH99_DV), Name = "Mua 1 Mảnh Mật Tịch 99", Src = "Tụ Bảo Trai (VNG 2026)",
+                Mats = new[] { (VanSuc.HAO_HIEP, MANH99_HHL) }, OutGoods = MANH99, OutN = 1, Faction = MANH99_DV, PopMin = PopSieu });
+            l.Add(new MtTrade { Id = "manh99_10", Scope = ScopeDv(MANH99_DV), Name = "Mua 10 Mảnh Mật Tịch 99", Src = "Tụ Bảo Trai (VNG 2026)",
+                Mats = new[] { (VanSuc.HAO_HIEP, MANH99_HHL * 10) }, OutGoods = MANH99, OutN = 10, Faction = MANH99_DV, PopMin = PopSieu });
             return l;
         }
+        /// <summary>Phe bán Mảnh Mật Tịch 99 (Tụ Bảo Trai) và giá mỗi mảnh bằng Hào Hiệp Lệnh [Đ]</summary>
+        public const int MANH99_DV = 2;
+        public const double MANH99_HHL = 10;
         public static MtTrade Trade(string id) => TRADES.Find(t => t.Id == id);
         public static List<MtTrade> TradesOf(string scope) => TRADES.FindAll(t => t.Scope == scope);
 

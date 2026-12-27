@@ -15,7 +15,7 @@ namespace LacKiem.Data
     {
         public int Id;
         public string Name;
-        /// <summary>Nhóm: so (sư môn sơ cấp), trung, chan (Chân Quyển), cao, sieu, bidien, pho (phổ thông), khac (Ngũ Hành, Tứ Linh)</summary>
+        /// <summary>Nhóm: so (sư môn sơ cấp), trung, chan (Chân Quyển), cao, sieu, bidien, sieu99 ([Siêu] Mật Tịch Siêu Cấp 99 của VNG, MatTich99), pho (phổ thông), khac (Ngũ Hành, Tứ Linh)</summary>
         public string Grp;
         /// <summary>Hệ phái JX2 (route), nhánh game theo Jx2Books.BranchOf. 0 là cuốn không thuộc hệ phái nào</summary>
         public int Route;
@@ -160,6 +160,8 @@ namespace LacKiem.Data
                 if (T_OVER.TryGetValue(d.Grp, out var o)) for (int i = 0; i < 4; i++) if (d.T[i] == o.from) d.T[i] = o.to;
                 BOOKS.Add(d); BOOK[d.Id] = d;
             }
+            // [Siêu] Mật Tịch Siêu Cấp 99 (VNG, không có trong server): dựng từ cuốn Bí Điển cùng hệ phái, không thêm dòng vào books.tsv
+            MatTich99.AddBooks(BOOKS, BOOK);
             foreach (var f in Rows(jues, 9))
             {
                 var d = new JueDef { Id = I(f[0]), Name = f[1], Route = I(f[2]), Cls = f[3], Type = I(f[4]), Excl = I(f[5]), Icon = I(f[6]), Text = f[7] == "-" ? "" : f[7] };
@@ -278,7 +280,7 @@ namespace LacKiem.Data
         public static string GrpName(string g) => g switch
         {
             "so" => "Sư môn sơ cấp", "trung" => "Sư môn trung cấp", "chan" => "Chân Quyển", "cao" => "Chân Quyển cao cấp", "sieu" => "Chân Quyển siêu cấp",
-            "bidien" => "Bí Điển", "pho" => "Phổ thông", "khac" => "Phổ thông", "tran" => "Trấn phái", _ => "Mật tịch",
+            "bidien" => "Bí Điển", MatTich99.GRP => "Mật Tịch Siêu Cấp 99", "pho" => "Phổ thông", "khac" => "Phổ thông", "tran" => "Trấn phái", _ => "Mật tịch",
         };
         /// <summary>
         /// Tên bậc hiện trên tab Mật tịch: như GrpName, riêng trung cấp kèm tên thường gọi của bản Việt "Mật tịch 70" (mat-tich-day-du.md
@@ -287,11 +289,11 @@ namespace LacKiem.Data
         public static string TierName(string g) => g == "trung" ? GrpName(g) + " (Mật tịch 70)" : GrpName(g);
         /// <summary>
         /// Thứ bậc của nhóm sách từ thấp lên cao (auto chọn cuốn để mang, tab Mật tịch xếp sách): phổ thông, rồi Ngũ Hành, Bách Thảo, Tứ
-        /// Linh, sư môn sơ cấp, trung cấp, Chân Quyển, cao cấp, siêu cấp, Bí Điển. Sách trấn phái (ô phụ) và nhóm lạ là −1
+        /// Linh, sư môn sơ cấp, trung cấp, Chân Quyển, cao cấp, siêu cấp, Bí Điển, [Siêu] Mật Tịch Siêu Cấp 99. Sách trấn phái (ô phụ) và nhóm lạ là −1
         /// </summary>
         public static int GrpRank(string g) => g switch
         {
-            "pho" => 0, "khac" => 1, "so" => 2, "trung" => 3, "chan" => 4, "cao" => 5, "sieu" => 6, "bidien" => 7, _ => -1,
+            "pho" => 0, "khac" => 1, "so" => 2, "trung" => 3, "chan" => 4, "cao" => 5, "sieu" => 6, "bidien" => 7, MatTich99.GRP => 8, _ => -1,
         };
 
         /// <summary>

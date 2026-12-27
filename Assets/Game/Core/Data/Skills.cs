@@ -214,6 +214,8 @@ namespace LacKiem.Data
             SKILLS.AddRange(SkillsJx2.SKILLS);
             // Bốn kỹ năng huyệt cuối mạch Kinh mạch (không thuộc phái, cấp theo tầng huyệt)
             SKILLS.AddRange(KinhMach.SKILL_DEFS);
+            // Tâm pháp [Siêu] Mật Tịch Siêu Cấp 99 (VNG, Data/MatTich99.cs): bản sao tâm pháp Bí Điển cùng hệ phái, dải jx39201–jx39222
+            SKILLS.AddRange(MatTich99.TamPhap(SkillsJx2.SKILLS));
             // for (const s of SKILLS) if (s.kind !== 'passive' && !s.cd) { s.cast = +(s.cast / ATK_SPEED).toFixed(3); s.coef = +(s.coef / ATK_SPEED).toFixed(3); }
             // +chuỗi của toFixed là số thập phân thường, ParseFloat đọc ra cùng giá trị như toán tử +
             foreach (var s in SKILLS)
