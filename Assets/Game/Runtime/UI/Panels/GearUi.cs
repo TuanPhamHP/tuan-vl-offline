@@ -398,12 +398,14 @@ namespace LacKiem.Runtime.UI
             var c = g.C; var tone = Theme.Cur; string why = Chars.InactiveWhy(c, it); var look = Items.ItemLook(it);
             var jx = Jx2Items.Get(it.T); var vs = VanSuc.Piece(it.T);
             // 3, 4. Loại, chỉ số gốc
-            box.Add(Line("Loại", jx != null ? $"{TypeName(it)} · cần {(jx.Lvl >= 100 ? $"trùng sinh {Fmt.Num(Math.Floor(jx.Lvl / 100))} cấp {Fmt.Num(jx.Lvl % 100)}" : "cấp " + Fmt.Num(jx.Lvl))}" : $"{TypeName(it)} · cấp {Fmt.Num(it.Lvl)}"));
-            // Kim Xà: số sao, cấp dưỡng thành và kinh nghiệm (docs/thiet-ke/kim-xa.md vòng 2)
-            var kx = KimXa.Piece(it.T);
+            // Món dưỡng thành xét cấp theo bảng riêng (KimXa.Piece: trang sức Hào Hiệp 890 thay 590 của mẫu client), như Chars.EquipWhy
+            var kx = KimXa.Piece(it.T); double jl = kx?.Lvl ?? jx?.Lvl ?? 0;
+            box.Add(Line("Loại", jx != null ? $"{TypeName(it)} · cần {(jl >= 100 ? $"trùng sinh {Fmt.Num(Math.Floor(jl / 100))} cấp {Fmt.Num(jl % 100)}" : "cấp " + Fmt.Num(jl))}" : $"{TypeName(it)} · cấp {Fmt.Num(it.Lvl)}"));
+            // Kim Xà: số sao, cấp dưỡng thành và kinh nghiệm (docs/thiet-ke/kim-xa.md vòng 2); trang sức Hào Hiệp không có sao
             if (kx != null)
             {
-                double fl = KimXa.FeedLv(it), fm = KimXa.MaxLv(kx); box.Add(Line("Kim Xà", $"{Fmt.Num(kx.Star)} sao · dưỡng thành cấp {Fmt.Num(fl)}/{Fmt.Num(fm)}" + (fl < fm ? $" · {Fmt.Num(it.Fx ?? 0)}/{Fmt.Num(KimXa.NeedExp(kx, fl))} kinh nghiệm" : "")));
+                double fl = KimXa.FeedLv(it), fm = KimXa.MaxLv(kx); bool hh = KimXa.IsHaoHiep(kx);
+                box.Add(Line(hh ? "Hào Hiệp" : "Kim Xà", (hh ? "" : $"{Fmt.Num(kx.Star)} sao · ") + $"dưỡng thành cấp {Fmt.Num(fl)}/{Fmt.Num(fm)}" + (fl < fm ? $" · {Fmt.Num(it.Fx ?? 0)}/{Fmt.Num(KimXa.NeedExp(kx, fl))} kinh nghiệm" : "")));
                 // Định hồn (vòng 4): cường hóa thất bại từ +7, +10 giữ lại cấp đó
                 if (it.Dh != null) box.Add(Line("Định hồn", (KimXa.HasDh(it, KimXa.DH10) ? "giữ +10" : "") + (KimXa.HasDh(it, KimXa.DH10) && KimXa.HasDh(it, KimXa.DH7) ? ", " : "") + (KimXa.HasDh(it, KimXa.DH7) ? "giữ +7" : "") + " khi cường hóa thất bại"));
             }

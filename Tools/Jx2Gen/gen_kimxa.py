@@ -74,6 +74,17 @@ for det, (t, slot, h) in sorted(PIECES.items()):
         pieces.append(dict(id='%d_%d' % (det, r['particular']), slot=slot, name=cap(r['name']), desc=cap(r.get('desc')), pdef=pi, mdef=mi,
                            dur=r.get('durability') or 100, star=star, lvl=lvl, grow=r['grow_id'], unlock=r['unlock_id'], exp=r['exp_id']))
 
+# Trang sức Hào Hiệp (docs/thiet-ke/the-luc-ba-phe.md mục 5): Hào Hiệp Giới 0/102/31126, Hào Hiệp Bội 0/102/31127 dưỡng thành như Kim Xà theo
+# ring.json (grow 41, unlock 39, exp 12), không có phòng thủ, không có sao; cấp yêu cầu 890 (trùng sinh 8 cấp 90 theo VNG, chủ dự án chốt
+# 27/12/2026; client ghi 590, server ghi 99). Ghi vào mảng riêng HAO_HIEP để bảng Kim Xà (PIECES) giữ nguyên
+HAO_HIEP = {31126: 890, 31127: 890}
+haohiep = []
+for r in json.load(open(os.path.join(RULES, 'items', 'ring.json'), encoding='utf-8'))['items']:
+    if r['detail'] != 102 or r['particular'] not in HAO_HIEP: continue
+    haohiep.append(dict(id='102_%d' % r['particular'], slot='ring', name=cap(r['name']), desc=cap(r.get('desc')), pdef=0, mdef=0,
+                        dur=r.get('durability') or 100, star=0, lvl=HAO_HIEP[r['particular']], grow=r['grow_id'], unlock=r['unlock_id'], exp=r['exp_id']))
+assert len(haohiep) == len(HAO_HIEP), 'thiếu mẫu Hào Hiệp trong ring.json'
+
 # Dòng hiện: nhóm của từng dòng (equip_feed_grow AttrGroup1..3, GrowStep, GrowLvUp); dòng ẩn: cấp mở và nhóm (equip_feed_unlock)
 gh, grows = srv(GROW); uh, unlocks = srv(UNLOCK)
 grow = {}; unlock = {}
@@ -90,7 +101,7 @@ for c in unlocks:
         if lv and g: lines.append((int(lv), int(g)))
     unlock[int(c[0])] = lines
 need = set()
-for p in pieces:
+for p in pieces + haohiep:
     need |= {g for g, _, _ in grow[p['grow']]} | {g for _, g in unlock[p['unlock']]}
 
 # Dòng của các nhóm: hàng không có mã thuộc tính là tiêu đề nhóm con, chữ cuối của tiêu đề là hạng (D, C, B…)
@@ -140,14 +151,20 @@ with open(OUT, 'w', encoding='utf-8') as fh:
         w('            new KxPiece(%s, %s, %s, %s, %d, %d, %d, %d, %d, %d, %d, %d),\n' % (q(p['id']), q(p['slot']), q(p['name']), q(p['desc']), p['pdef'], p['mdef'],
                                                                                     p['dur'], p['star'], p['lvl'], p['grow'], p['unlock'], p['exp']))
     w('        };\n')
+    w('        /// <summary>Trang sức Hào Hiệp (dưỡng thành như Kim Xà, ngoài bảng PIECES): mã mẫu, ô, tên, lời dẫn, phòng thủ, độ bền, số sao 0, cấp yêu cầu, mã bảng</summary>\n')
+    w('        public static readonly KxPiece[] HAO_HIEP =\n        {\n')
+    for p in haohiep:
+        w('            new KxPiece(%s, %s, %s, %s, %d, %d, %d, %d, %d, %d, %d, %d),\n' % (q(p['id']), q(p['slot']), q(p['name']), q(p['desc']), p['pdef'], p['mdef'],
+                                                                                    p['dur'], p['star'], p['lvl'], p['grow'], p['unlock'], p['exp']))
+    w('        };\n')
     w('        /// <summary>Bảng phát triển (equip_feed_grow): mỗi dòng hiện một bộ nhóm, bước tăng cấp dòng, số cấp dưỡng thành mỗi bước</summary>\n')
     w('        public static readonly System.Collections.Generic.Dictionary<int, KxGrow[]> GROW = new System.Collections.Generic.Dictionary<int, KxGrow[]>\n        {\n')
-    for k in sorted({p['grow'] for p in pieces}):
+    for k in sorted({p['grow'] for p in pieces + haohiep}):
         w('            [%d] = new[] { %s },\n' % (k, ', '.join('new KxGrow(%d, %d, %d)' % x for x in grow[k])))
     w('        };\n')
     w('        /// <summary>Bảng mở khóa (equip_feed_unlock): mỗi dòng ẩn một cấp dưỡng thành mở và nhóm</summary>\n')
     w('        public static readonly System.Collections.Generic.Dictionary<int, KxUnlock[]> UNLOCK = new System.Collections.Generic.Dictionary<int, KxUnlock[]>\n        {\n')
-    for k in sorted({p['unlock'] for p in pieces}):
+    for k in sorted({p['unlock'] for p in pieces + haohiep}):
         w('            [%d] = new[] { %s },\n' % (k, ', '.join('new KxUnlock(%d, %d)' % x for x in unlock[k])))
     w('        };\n')
     w('        /// <summary>Dòng của các nhóm (equip_feed_attr_group): nhóm, mã dòng JX2, loại hiệu ứng, trị a, b (item_attribute), trọng số, nhóm xung đột, hạng, cấp dòng</summary>\n')
@@ -170,4 +187,4 @@ with open(OUT, 'w', encoding='utf-8') as fh:
         w('            new KxEvo(%s, %s, %s, %g, %g),\n' % (q(x[0]), q(x[1]), q(x[2]), x[3], x[4]))
     w('        };\n')
     w('    }\n}\n')
-print('Kim Xà: %d món, %d dòng thuộc tính trong %d nhóm (%s) -> %s' % (len(pieces), len(out), len(need), sorted(need), os.path.relpath(OUT, REPO)))
+print('Kim Xà: %d món, Hào Hiệp: %d món, %d dòng thuộc tính trong %d nhóm (%s) -> %s' % (len(pieces), len(haohiep), len(out), len(need), sorted(need), os.path.relpath(OUT, REPO)))

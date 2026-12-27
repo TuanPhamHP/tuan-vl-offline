@@ -79,9 +79,11 @@ namespace LacKiem.Data
         public static KxPiece Piece(string t)
         {
             if (t == null) return null;
-            if (byId == null) { var d = new Dictionary<string, KxPiece>(); foreach (var p in PIECES) d[p.Id] = p; byId = d; }
+            if (byId == null) { var d = new Dictionary<string, KxPiece>(); foreach (var p in PIECES) d[p.Id] = p; foreach (var p in HAO_HIEP) d[p.Id] = p; byId = d; }
             return byId.TryGetValue(t, out var x) ? x : null;
         }
+        /// <summary>Món dưỡng thành là trang sức Hào Hiệp (Hào Hiệp Giới, Bội; docs/thiet-ke/the-luc-ba-phe.md mục 5), không phải Kim Xà</summary>
+        public static bool IsHaoHiep(KxPiece p) => p != null && Array.IndexOf(HAO_HIEP, p) >= 0;
         /// <summary>Món là Kim Xà (theo mã mẫu)</summary>
         public static bool Is(Item it) => it != null && Piece(it.T) != null;
         public static bool IsSlot(string s) => Array.IndexOf(SLOTS, s) >= 0;
@@ -89,11 +91,13 @@ namespace LacKiem.Data
         /// <summary>
         /// Loại hiệu ứng riêng của Kim Xà quy sang khóa chỉ số của game, xét trước Jx2Attrs.MAGIC (chủ dự án 25/12/2026: điểm tổng lực công
         /// kích ngoại công, nội công tính vào Sát thương). Chỉ áp cho Kim Xà để dòng cùng loại trên đồ thường không đổi. Kéo dài hỗ trợ tấn
-        /// công, phòng thủ, tấn công phạm vi theo công thức engine (docs/thiet-ke/thuong-hai-chau.md mục 7); thể lực đi qua Jx2Attrs.MAGIC chung
+        /// công, phòng thủ, tấn công phạm vi theo công thức engine (docs/thiet-ke/thuong-hai-chau.md mục 7); thể lực đi qua Jx2Attrs.MAGIC chung. Tăng
+        /// sát thương bạo kích (dòng hiện của trang sức Hào Hiệp) là Sát thương chí mạng phần trăm như ThuongHai.MAGIC
         /// </summary>
         static readonly Dictionary<string, (string K, double M)> ALIAS = new Dictionary<string, (string, double)>
         {
             ["state_p_attack_point_add"] = ("dmg", 1), ["state_m_attack_point_add"] = ("dmg", 1),
+            ["state_critical_damage_increase"] = ("critD", 1),
             ["state_attack_buff_time"] = ("atkBuffT", 1), ["state_defence_buff_time"] = ("defBuffT", 1), ["state_spatter"] = ("spatter", 1),
         };
         static bool KeyOf(string magic, out string key, out double m)
@@ -104,6 +108,11 @@ namespace LacKiem.Data
 
         /// <summary>Cấp dòng của dòng hiện thứ i ở cấp dưỡng thành feed: tăng Step mỗi LvUp cấp (equip_feed_grow)</summary>
         public static int GrowLv(KxGrow g, double feed) => 1 + (int)Math.Floor(Math.Max(0, feed - 1) / Math.Max(1, g.LvUp)) * g.Step;
+        /// <summary>
+        /// Cấp dòng hiện của dòng l: cấp dòng trong nhóm (AttrLv) cộng phần tăng theo dưỡng thành. Dòng hiện Kim Xà đều có AttrLv 1 nên bằng
+        /// GrowLv; dòng hiện trang sức Hào Hiệp có AttrLv 3 tới 11 theo trọng số và GrowStep 0 (equip_feed_grow 41, attr_group 99, 100)
+        /// </summary>
+        public static int GrowLv(KxLine l, KxGrow g, double feed) => (l?.Lv ?? 1) - 1 + GrowLv(g, feed);
 
         /// <summary>
         /// Hiệu ứng của dòng l ở cấp dòng n theo khóa chỉ số của game (ALIAS rồi Jx2Attrs.MagicKey): trị (a + (n − 1)·b) / 10 nhân hệ số của loại
@@ -156,7 +165,7 @@ namespace LacKiem.Data
             };
             var taken = new HashSet<int>();
             if (GROW.TryGetValue(p.Grow, out var gs))
-                foreach (var g in gs) { var a = Effect(Roll(g.Group, rng, taken), GrowLv(g, 1)); if (a != null) it.Affix.Add(a); }
+                foreach (var g in gs) { var l = Roll(g.Group, rng, taken); var a = Effect(l, GrowLv(l, g, 1)); if (a != null) it.Affix.Add(a); }
             if (UNLOCK.TryGetValue(p.Unlock, out var us))
                 foreach (var u in us) { var l = Roll(u.Group, rng, taken); var a = Effect(l, l?.Lv ?? 1); if (a != null) it.Hide.Add(a); }
             return it;
@@ -171,7 +180,16 @@ namespace LacKiem.Data
         public static double FoodExp(string goods) { foreach (var f in FOODS) if (f.Id == goods && EXP.TryGetValue(f.Exp, out var e) && e.Feed.Length > 0) return e.Feed[0]; return 0; }
         /// <summary>Cấp dưỡng thành của món (1 khi chưa nuôi) và cấp tối đa theo bảng kinh nghiệm của bậc</summary>
         public static double FeedLv(Item it) => it?.Fl ?? 1;
-        public static double MaxLv(KxPiece p) => p != null && EXP.TryGetValue(p.Exp, out var e) ? e.LvUp.Length : 1;
+        /// <summary>
+        /// Cấp tối đa: 1 cộng số cấp kế có kinh nghiệm lên cấp dương liền nhau. Ô trống sau cấp cuối của bảng Kim Xà và ô 0 của bảng "Không kinh
+        /// nghiệm" (equip_feed_exp 12, trang sức Hào Hiệp) đều đọc ra 0 như engine, nên món đó dừng ở cấp 1 [Đ, docs/thiet-ke/the-luc-ba-phe.md mục 5]
+        /// </summary>
+        public static double MaxLv(KxPiece p)
+        {
+            if (p == null || !EXP.TryGetValue(p.Exp, out var e)) return 1;
+            int n = 1; while (n < e.LvUp.Length && e.LvUp[n] > 0) n++;
+            return n;
+        }
         /// <summary>Kinh nghiệm cần để lên cấp kế từ cấp lv; 0 khi đã tối đa</summary>
         public static double NeedExp(KxPiece p, double lv) => p != null && EXP.TryGetValue(p.Exp, out var e) && lv < e.LvUp.Length ? e.LvUp[(int)lv] : 0;
         /// <summary>Kinh nghiệm món it cho khi làm thức ăn: theo cấp dưỡng thành của nó, cộng theo cường hóa (equip_feed_exp FeedExpLv, FeedExpEnhance)</summary>
@@ -192,6 +210,8 @@ namespace LacKiem.Data
             var p = Piece(it?.T); if (p == null || it.Affix == null || !GROW.TryGetValue(p.Grow, out var gs)) return;
             for (int i = 0; i < it.Affix.Count && i < gs.Length; i++)
             {
+                // Dòng không tăng theo dưỡng thành (GrowStep 0, trang sức Hào Hiệp) giữ nguyên cấp đã rút
+                if (gs[i].Step <= 0) continue;
                 var a = Effect(LineOf(it.Affix[i].J), GrowLv(gs[i], FeedLv(it))); if (a != null) it.Affix[i] = a;
             }
         }
