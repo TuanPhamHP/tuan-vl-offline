@@ -20,8 +20,8 @@ namespace LacKiem.Runtime
 
         public static string PathOf(int slot) => Path.Combine(Application.persistentDataPath, $"save{slot}.json");
 
-        /// <summary>Tóm tắt một ô cho màn chọn nhân vật: tên, cấp, phái, giờ lưu (ms); null nếu ô trống hoặc đọc không được</summary>
-        public struct Brief { public string Name, Sect; public double Lvl, Seen, Fmt; }
+        /// <summary>Tóm tắt một ô cho màn chọn nhân vật: tên, cấp, phái, giới tính, giờ lưu (ms); null nếu ô trống hoặc đọc không được</summary>
+        public struct Brief { public string Name, Sect, Gender; public double Lvl, Seen, Fmt; }
 
         public static Brief? Peek(int slot)
         {
@@ -31,7 +31,7 @@ namespace LacKiem.Runtime
                 using (var r = new JsonTextReader(new StringReader(raw)) { DateParseHandling = DateParseHandling.None })
                 {
                     if (!(JToken.ReadFrom(r) is JObject j)) return null;
-                    return new Brief { Name = j.Value<string>("name"), Sect = j.Value<string>("sect"), Lvl = j.Value<double?>("lvl") ?? 1, Seen = j.Value<double?>("seen") ?? 0, Fmt = j.Value<double?>("v") ?? 0 };
+                    return new Brief { Name = j.Value<string>("name"), Sect = j.Value<string>("sect"), Gender = j["gender"]?.Type == JTokenType.String ? (string)j["gender"] : null, Lvl = j.Value<double?>("lvl") ?? 1, Seen = j.Value<double?>("seen") ?? 0, Fmt = j.Value<double?>("v") ?? 0 };
                 }
             }
             catch (Exception) { return null; }

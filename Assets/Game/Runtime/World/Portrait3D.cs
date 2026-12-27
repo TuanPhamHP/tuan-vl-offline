@@ -11,7 +11,8 @@ namespace LacKiem.Runtime
     /// Chân dung 3D trong bảng Nhân vật: một bản dựng <see cref="Humanoid3D"/> riêng (cùng HeroKit, cùng Look với người chơi) đứng thẳng
     /// ở chỗ khuất ngoài map, trên layer <see cref="LAYER"/>, có máy quay riêng vẽ vào RenderTexture <see cref="Rt"/> cho UI hiện.
     /// Áo hanfu, nón giày ngọc nhẫn theo Look như Hero3D; binh khí bay đứng yên cạnh vai (bản giản lược của FlyingWeapon).
-    /// Chỉ bật (máy quay và người) khi bảng đang mở. Chỉ đọc state (quy tắc 3).
+    /// Chỉ bật (máy quay và người) khi bảng đang mở. Chỉ đọc state (quy tắc 3). Màn chọn nhân vật (CharSelect) dựng bản riêng, khung đứng
+    /// cao hơn, vẽ theo nhân vật đọc từ ô lưu khi App chưa dựng Game (Draw(Char, Look, dt)).
     /// </summary>
     public sealed class Portrait3D : MonoBehaviour
     {
@@ -20,6 +21,8 @@ namespace LacKiem.Runtime
         /// <summary>Chỗ đặt, xa map (map chỉ trong khoảng ±130 đơn vị) mà float vẫn đủ mịn</summary>
         static readonly Vector3 ORIGIN = new Vector3(2000, 2000, 0);
         const int RT_W = 512, RT_H = 640;
+        /// <summary>Cỡ RenderTexture của bản này (bảng Nhân vật RT_W × RT_H; màn chọn nhân vật khung đứng cao hơn)</summary>
+        int rtW = RT_W, rtH = RT_H;
 
         /// <summary>Thông số khung hình, chỉnh được trong Inspector lúc Play</summary>
         [Range(10, 40)] public float Fov = 22;
@@ -61,8 +64,11 @@ namespace LacKiem.Runtime
         Transform wpn; MeshFilter wpnMf; MeshRenderer wpnR; Material wpnMat; Mesh wpnMesh; string wpnKey;
         float now;
 
-        /// <summary>Dựng chân dung; thiếu HeroKit hay shader thì trả null (bảng giữ bóng người vẽ tay)</summary>
-        public static Portrait3D Create(Transform parent, string gender = null)
+        /// <summary>
+        /// Dựng chân dung; thiếu HeroKit hay shader thì trả null (bảng giữ bóng người vẽ tay). rtW, rtH: cỡ RenderTexture khác cỡ mặc định
+        /// (0 là mặc định)
+        /// </summary>
+        public static Portrait3D Create(Transform parent, string gender = null, int rtW = 0, int rtH = 0)
         {
             var (kit, hair) = Hero3D.KitFor(gender);
             if (kit == null || kit.Body == null) return null;
@@ -74,6 +80,7 @@ namespace LacKiem.Runtime
             if (b == null) { Destroy(go); return null; }
             var p = go.AddComponent<Portrait3D>();
             p.body = b;
+            if (rtW > 0 && rtH > 0) { p.rtW = rtW; p.rtH = rtH; }
             p.Init();
             go.SetActive(false);
             return p;
@@ -85,7 +92,7 @@ namespace LacKiem.Runtime
             var bg = UI.Theme.Col(UI.Theme.BG1); bg.a = 0;
             // Nền luôn trong suốt (chủ dự án 27/12/2026: nền đặc màu khi thử trang sức hông); hiệu ứng trang sức cộng sáng tự ghi alpha (AlphaFx)
             body.AlphaFx = true;
-            pc = new PortraitCam(transform, "chan-dung", RT_W, RT_H, bg);
+            pc = new PortraitCam(transform, "chan-dung", rtW, rtH, bg);
             cam = pc.Cam;
 
             var sh = Resources.Load<Shader>("LacKiemGlow") ?? Shader.Find("LacKiem/Glow");
@@ -126,6 +133,22 @@ namespace LacKiem.Runtime
         public void Draw(Game g, float dt)
         {
             if (!shown || g == null) return;
+            var md = TryMount != null ? Mounts.Get(TryMount) : null;
+            DrawAs(g.C, TryLook ?? g.Player.Look, md, dt);
+        }
+
+        /// <summary>
+        /// Màn chọn nhân vật: App chưa dựng Game, vẽ theo nhân vật c đọc từ ô lưu và Look tính từ nó (Chars.LookOf); không mặc thử, không
+        /// cưỡi thử (bỏ qua TryLook, TryMount)
+        /// </summary>
+        public void Draw(Char c, Look lk, float dt)
+        {
+            if (!shown || c == null || lk == null) return;
+            DrawAs(c, lk, null, dt);
+        }
+
+        void DrawAs(Char c, Look lk, MountDef md, float dt)
+        {
             now += dt;
             if (dragging)
             {
@@ -139,23 +162,20 @@ namespace LacKiem.Runtime
             }
             body.transform.localRotation = Quaternion.AngleAxis(yaw, Vector3.up);
 
-            if (g.C.Sect != sect)
+            if (c.Sect != sect)
             {
-                sect = g.C.Sect; var tone = UI.Theme.Of(sect);
+                sect = c.Sect; var tone = UI.Theme.Of(sect);
                 body.SetRim(Iso.Hex(tone.Ac2), 0.25f + 0.6f * tone.Aura);
                 wpnKey = null;
             }
-            var a = g.Player;
             // Thân JX2 đứng theo tư thế của loại vũ khí đang cầm, để vũ khí cầm tay nằm đúng chỗ như ngoài thế giới (đổi vũ khí mới tra lại)
-            string wt = g.C.Equip?["weapon"]?.WeaponType;
+            string wt = c.Equip?["weapon"]?.WeaponType;
             if (standRole == null || wt != standWt) { standWt = wt; standRole = HeroMotion.StandRole(wt, body); }
-            var md = TryMount != null ? Mounts.Get(TryMount) : null;
             bool built = SyncHorse(md);
             bool ride = md != null && horse != null;
             string role = ride ? RideRole(wt) : standRole;
             body.Animate(dt, role, 1, false);
             if (ride) { string hn = role.Substring(Humanoid3D.JX.Length); int sl = hn.IndexOf('/'); if (sl >= 0) hn = hn.Substring(sl + 1); horse.Animate(dt, hn, "骑马空手站立", 1, false); }
-            var lk = TryLook ?? a.Look;
             body.Hanfu?.Sync(lk, sect);
             body.Gear?.Sync(lk);
             body.SyncOutfit(lk);
@@ -163,7 +183,7 @@ namespace LacKiem.Runtime
             body.HideArms(ride && (md.HideWeapon || md.HideNpc));
             body.HideBody(ride && md.HideNpc && rideDir != null);
             if (!ReferenceEquals(lk, look) || built) { look = lk; SetLayer(); }
-            Weapon(g, ride && (md.HideWeapon || md.HideNpc));
+            Weapon(c, ride && (md.HideWeapon || md.HideNpc));
             Frame(ride);
         }
 
@@ -178,7 +198,7 @@ namespace LacKiem.Runtime
             // kể từ lúc đổi con nên khung không rung theo động tác thở
             Measure();
             float top = Mathf.Max(rideTop, body.Height3 * (1 + Hero3D.RIDE_HEAD_STD + rideLift));
-            float v = Mathf.Max(top * RIDE_MARGIN, 2 * rideR * RIDE_MARGIN / ((float)RT_W / RT_H));
+            float v = Mathf.Max(top * RIDE_MARGIN, 2 * rideR * RIDE_MARGIN / ((float)rtW / rtH));
             pc.Frame(transform.position, v, 1, top * 0.5f / v, Fov, RIDE_PITCH);
         }
         /// <summary>Khung khi cưỡi thử: lề quanh con thú và người cưỡi, góc nhìn xuống, góc xoay mặc định (nghiêng hơn khung đứng để thấy thân thú)</summary>
@@ -274,17 +294,17 @@ namespace LacKiem.Runtime
         string standWt, standRole;
 
         /// <summary>Binh khí bay cạnh vai phải như tư thế nghỉ của FlyingWeapon (không đòn, không vệt sáng); tay không thì ẩn</summary>
-        void Weapon(Game g, bool hide = false)
+        void Weapon(Char c, bool hide = false)
         {
             if (wpn == null) return;
-            var weapon = g.C.Equip?["weapon"];
+            var weapon = c.Equip?["weapon"];
             // Bao Tay đeo trên tay (GearVisual), không bay; thân JX2 cầm vũ khí thật trên tay thì cũng không bay; thú cưỡi thử ẩn vũ khí thì ẩn
             bool show = weapon != null && weapon.WeaponType != "gauntlet" && !body.HoldsWeapon && !hide;
             if (wpnR.enabled != show) wpnR.enabled = show;
             if (!show) return;
             float H = body.Height3;
             string wt = weapon.WeaponType;
-            if (string.IsNullOrEmpty(wt)) { var es = Skills.SECTS[g.C.Sect]?.EntryWeaponTypes; wt = es != null && es.Count > 0 ? es[0] : "sword"; }
+            if (string.IsNullOrEmpty(wt)) { var es = Skills.SECTS[c.Sect]?.EntryWeaponTypes; wt = es != null && es.Count > 0 ? es[0] : "sword"; }
             string shape = wt == "saber" || wt == "short_staff" || wt == "bow" ? wt : "sword";
             int tier = (int)Items.GearTier(weapon.Lvl), q = (int)weapon.Q;
             string key = shape + tier + "|" + q + "|" + sect;

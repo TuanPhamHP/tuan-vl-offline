@@ -22,8 +22,9 @@ namespace LacKiem.Runtime
     /// tới bảng "char" đứng sau "bag+" thì mặc luôn mỗi ô một món của bậc nêu sau cùng (đủ bảy ô, có quần) để soi bảng Nhân vật.
     /// Chụp màn chọn nhân vật: `-lk-charsel &lt;tệp.png&gt; [-lk-res 2682x1320] [-lk-charsel-sync chua|co|tat] [-lk-desk]` thì không nạp ô lưu
     /// nào, không dựng Game: mở màn chọn (CharSelect) với ba nhân vật giả chỉ trong bộ nhớ và hai ô trống, chụp màn ngang
-    /// &lt;tệp bỏ đuôi&gt;_ngang.png và màn dọc _doc.png (đảo hai cạnh của -lk-res) rồi thoát (chạy được bằng FxShotRun). Đồng bộ giả không gọi
-    /// mạng: "chua" (mặc định) là chưa đăng nhập, có ô đăng nhập; "co" là đã đăng nhập, có ô chỉ trên server; "tat" là đồng bộ tắt.
+    /// &lt;tệp bỏ đuôi&gt;_ngang.png, màn dọc _doc.png (đảo hai cạnh của -lk-res) và màn ngang mở sẵn hộp Đồng bộ _dongbo.png rồi thoát (chạy
+    /// được bằng FxShotRun). Đồng bộ giả không gọi mạng: "chua" (mặc định) là chưa đăng nhập, hộp Đồng bộ có ô đăng nhập; "co" là đã đăng
+    /// nhập, có ô chỉ trên server; "tat" là đồng bộ tắt (không có nút Đồng bộ, không chụp được hộp).
     /// </summary>
     public sealed class DevShot : MonoBehaviour
     {
@@ -642,7 +643,7 @@ namespace LacKiem.Runtime
             double T(int h, int m) => new DateTimeOffset(2026, 12, 27, h, m, 0, TimeSpan.FromHours(7)).ToUnixTimeMilliseconds();
             var loc = new SaveStore.Brief?[SaveStore.SLOTS];
             loc[0] = new SaveStore.Brief { Name = "Lạc Phong", Sect = "vodang", Lvl = 87, Seen = T(21, 40) };
-            loc[2] = new SaveStore.Brief { Name = "Mộ Dung Tiểu Mai", Sect = "ngami", Lvl = 54, Seen = T(9, 15) };
+            loc[2] = new SaveStore.Brief { Name = "Mộ Dung Tiểu Mai", Sect = "ngami", Gender = "nu", Lvl = 54, Seen = T(9, 15) };
             remote = null;
             if (!synced) { loc[3] = new SaveStore.Brief { Name = "Thiết Ngưu", Sect = "tanthu", Lvl = 9, Seen = T(7, 5) }; return loc; }
             remote = new Newtonsoft.Json.Linq.JArray
@@ -654,8 +655,9 @@ namespace LacKiem.Runtime
         }
 
         /// <summary>
-        /// Chụp màn chọn nhân vật như người chơi vừa mở game (-lk-charsel): mỗi hướng màn (ngang rồi dọc) dựng một màn chọn mới vẽ thẳng vào
-        /// texture cỡ đó, chờ dựng cây giao diện (tối đa 10 giây) và bố cục 2 giây, ghi PNG rồi đóng; xong thì trả các cờ soi về như cũ và thoát
+        /// Chụp màn chọn nhân vật như người chơi vừa mở game (-lk-charsel): mỗi hướng màn (ngang rồi dọc, rồi ngang lần nữa với hộp Đồng bộ mở
+        /// sẵn, tệp _dongbo) dựng một màn chọn mới vẽ thẳng vào texture cỡ đó, chờ dựng cây giao diện (tối đa 10 giây) và bố cục, nhân vật 3D
+        /// 2 giây, ghi PNG rồi đóng; xong thì trả các cờ soi về như cũ và thoát
         /// </summary>
         IEnumerator CharSelRun()
         {
@@ -671,9 +673,10 @@ namespace LacKiem.Runtime
             var dir = System.IO.Path.GetDirectoryName(System.IO.Path.GetFullPath(stem));
             if (!string.IsNullOrEmpty(dir)) System.IO.Directory.CreateDirectory(dir);
             int lw = Math.Max(hudW, hudH), lh = Math.Min(hudW, hudH);
-            for (int k = 0; k < 2; k++)
+            for (int k = 0; k < 3; k++)
             {
-                int w = k == 0 ? lw : lh, h = k == 0 ? lh : lw; string file = stem + (k == 0 ? "_ngang.png" : "_doc.png");
+                int w = k != 1 ? lw : lh, h = k != 1 ? lh : lw; string file = stem + (k == 0 ? "_ngang.png" : k == 1 ? "_doc.png" : "_dongbo.png");
+                UI.CharSelect.DevSyncOpen = k == 2;
                 var rt = new RenderTexture(w, h, 24);
                 var sel = UI.CharSelect.Show(app, remote, s => Debug.Log($"[LK charsel] bấm ô {s + 1}: bỏ qua khi chụp"));
                 sel.RenderTo(rt);
@@ -692,7 +695,7 @@ namespace LacKiem.Runtime
                 yield return null;
                 rt.Release(); Destroy(rt);
             }
-            UI.CharSelect.DevPeek = null; UI.CharSelect.DevSync = 0; UI.CharSelect.DevAccount = UI.CharSelect.DevDevice = null;
+            UI.CharSelect.DevPeek = null; UI.CharSelect.DevSync = 0; UI.CharSelect.DevAccount = UI.CharSelect.DevDevice = null; UI.CharSelect.DevSyncOpen = false;
             charSelDone = true;
             ExitShot();
         }

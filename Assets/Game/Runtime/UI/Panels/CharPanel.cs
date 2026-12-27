@@ -686,7 +686,7 @@ namespace LacKiem.Runtime.UI
         }
 
         /// <summary>Bóng dáng người đứng: đầu tròn, vai, tay, hai chân; vòng sáng dưới chân</summary>
-        static void DrawFigure(Painter2D p, Rect r, Color fill, Color line, Color ground)
+        internal static void DrawFigure(Painter2D p, Rect r, Color fill, Color line, Color ground)
         {
             float w = r.width, h = r.height; if (w < 10 || h < 10) return;
             float u = h / 100f, cx = w / 2;

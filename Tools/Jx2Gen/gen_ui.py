@@ -2,7 +2,7 @@
 """
 Tranh giao diện JX2 cho Rương chứa đồ, Hành trang, khung chat, sạp hàng và cửa sổ Chợ (chủ dự án 23/12/2026: "Rương đồ và ô đồ làm đúng thiết kế source offline, bao gồm
 hình ảnh cũng như số lượng"). Giải các tệp .spr mà ini giao diện gốc trỏ tới (ui/d869935d rương, update_c/4b7593bb hành trang,
-update_c/0fd2045a mở rộng hành trang) ra PNG trong Assets/Game/Art/Ui/Resources/Ui/Jx2/ (gitignore như mọi tài nguyên JX2), kèm .meta
+update_c/0fd2045a mở rộng hành trang; màn chọn nhân vật ui/fb1b47c4, hàm cs_art) ra PNG trong Assets/Game/Art/Ui/Resources/Ui/Jx2/ (gitignore như mọi tài nguyên JX2), kèm .meta
 sprite một ảnh, không mipmap. Nút có ba khung: <tên>.png thường, <tên>_1.png nhấn, <tên>_2.png rê chuột. Tọa độ đặt tranh lấy từ ini,
 ghi ở Runtime/UI/Jx2Win.cs.
 
@@ -88,7 +88,80 @@ ART = {
     'sk_8': (r'\UImage\momentum_number\8.spr', 'c7fef532'),
     'sk_9': (r'\UImage\momentum_number\9.spr', 'c1995719'),
     'sk_10': (r'\UImage\momentum_number\10.spr', '5624cf25'),
+    # Màn chọn nhân vật (cửa sổ [SelRole] của ui/fb1b47c4.txt; chủ dự án 27/12/2026 chọn làm theo màn chọn nhân vật JX2; Runtime/UI/CharSelect.cs):
+    # nút Bắt đầu [Ok] 170 × 29, Tạo mới nhân vật [New], Xóa nhân vật [Del], Trở lại [Cancel] 124 × 24 (chữ Việt vẽ sẵn trong tranh của
+    # client), khung sáng ô nhân vật đang chọn 123 × 74 (ui/d26affd8)
+    'cs_ok': (r'\UImage\第三版\d登陆界面\k开始游戏\k开始游戏_a.spr', '81db7016'),
+    'cs_new': (r'\UImage\第三版\d登陆界面\y以有角色\x新建人物_a.spr', '4a6104a8'),
+    'cs_del': (r'\UImage\第三版\d登陆界面\y以有角色\s删除人物_a.spr', '2732fe88'),
+    'cs_back': (r'\UImage\第三版\d登陆界面\x新建角色\h后退_a.spr', 'c1a62d89'),
+    'cs_ring': (r'\UImage\第三版\JOJO1\登陆界面\选中光圈.spr', 'f75ed1ba'),
 }
+
+# Tranh màn chọn nhân vật phải cắt, ghép lại (cs_*): tên → (đường dẫn engine, mã băm tệp trong raw/uimage)
+CS_SRC = {
+    # Khung [SelRole] 794 × 435: chỉ có tấm "Chọn nhân vật" ba ô ở góc phải trên (646..794, 1..281), phần còn lại trong suốt
+    'frame': (r'\UImage\第三版\d登陆界面\y以有角色\y以有角色底框.spr', '6accd327'),
+    # Cửa sổ báo tin của màn đăng nhập (ui/83a1ad7d [Init]): khung tối viền mây 354 × 169 giữa tranh 800 × 600
+    'tip': (r'\UImage\第三版\JOJO1\登陆界面\登陆信息提示窗.spr', 'ae6b9ddd'),
+    # Khung chọn máy chủ (ui/7676fac8): dưới khung là hai thanh ô gõ Tài khoản, Mật khẩu (y 363..389, 389..415)
+    'srv': (r'\UImage\第三版\d登陆界面\d登陆服务器\d登陆服务器_底框.spr', 'f1dad3d1'),
+}
+# Tranh nền của [SelRole] (LoginBg=Login3 trong ui/46ef3b3b.txt: x新建角色_背景图1024.jpg, mọi độ phân giải từ 1024 dùng chung tranh này)
+CS_BG = (r'\UImage\第三版\d登陆界面\x新建角色\x新建角色_背景图1024.jpg', 'd0f28996')
+
+
+def cs_art(Spr, meta):
+    """
+    Tranh màn chọn nhân vật cắt từ tranh client, để CharSelect giãn được theo màn ngang và màn dọc (cắt 9 mảnh):
+    cs_panel tấm "Chọn nhân vật" đã xóa chữ tiêu đề và ba ô (nền trơn ở giữa, hoa văn ở bốn góc), cs_title chữ tiêu đề kèm dải nền,
+    cs_slot một ô nhân vật trống, cs_tip khung báo tin, cs_input thanh ô gõ không kèm chữ (hai đầu kim cương cộng thân thanh), cs_bg
+    tranh nền chép nguyên tệp jpg. Meta của nhóm này cho bản web tới 1024 điểm ảnh (meta mẫu chỉ 256), để tranh nền phủ cả màn hình và
+    số cắt 9 mảnh khớp cỡ tranh
+    """
+    from PIL import Image
+    big = meta.replace('    maxTextureSize: 256', '    maxTextureSize: 1024')
+    n = 0
+
+    def save(img, name):
+        nonlocal n
+        dst = os.path.join(OUT, name + '.png')
+        img.save(dst, optimize=True)
+        if not os.path.exists(dst + '.meta'):
+            open(dst + '.meta', 'w', encoding='utf-8').write(big.replace('guid: GUID', 'guid: ' + uuid.uuid4().hex))
+        n += 1
+
+    def spr(key):
+        return Spr(open(os.path.join(RAW, CS_SRC[key][1] + '.spr'), 'rb').read()).image(0, full=True).convert('RGBA')
+
+    panel = spr('frame').crop((646, 1, 794, 281))      # 148 × 280
+    save(panel.crop((18, 4, 130, 28)), 'cs_title')      # chữ "Chọn nhân vật" (cả dấu nặng) trên dải nền tiêu đề
+    save(panel.crop((15, 41, 132, 106)), 'cs_slot')     # ô đầu tiên, 117 × 65
+    px = panel.load()
+    # Dải tiêu đề đồng màu theo hàng: chép cột 128 (ngoài chữ) đè lên phần có chữ và bóng chữ
+    for y in range(4, 28):
+        for x in range(19, 128):
+            px[x, y] = px[128, y]
+    # Ba ô: lấp bằng màu nền trơn của tấm
+    flat = px[10, 120]
+    for y in range(41, 254):
+        for x in range(15, 132):
+            px[x, y] = flat
+    save(panel, 'cs_panel')
+    tip = spr('tip')
+    save(tip.crop(tip.getbbox()), 'cs_tip')             # 354 × 169
+    srv = spr('srv')
+    bar = Image.new('RGBA', (17 + 140 + 14, 26))
+    bar.paste(srv.crop((272, 363, 289, 389)), (0, 0))
+    bar.paste(srv.crop((352, 363, 492, 389)), (17, 0))
+    bar.paste(srv.crop((492, 363, 506, 389)), (157, 0))
+    save(bar, 'cs_input')
+    dst = os.path.join(OUT, 'cs_bg.jpg')
+    with open(os.path.join(RAW, CS_BG[1] + '.jpg'), 'rb') as f, open(dst, 'wb') as o:
+        o.write(f.read())
+    if not os.path.exists(dst + '.meta'):
+        open(dst + '.meta', 'w', encoding='utf-8').write(big.replace('guid: GUID', 'guid: ' + uuid.uuid4().hex))
+    return n + 1
 
 # Khung sáng theo cấp bộ châu: màu → mã băm tệp \UImage\第三版\c沧海遗珠\UI_框（绿/蓝/紫/金）.spr (tệp .frm trong raw/update_c)
 RAW_UC = os.path.expanduser('~/personal/jx2-assets/raw/update_c')
@@ -127,6 +200,7 @@ def main():
     if not os.path.exists(dst + '.meta'):
         open(dst + '.meta', 'w', encoding='utf-8').write(meta.replace('guid: GUID', 'guid: ' + uuid.uuid4().hex))
     n += 1
+    n += cs_art(Spr, meta)
     print('đã ghi %d tranh vào %s' % (n, OUT))
 
 
