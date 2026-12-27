@@ -160,6 +160,8 @@ namespace LacKiem.Bot
             if (WbHold(dt)) return;
             // Boss Lan Hoa (Bot.LanHoa.cs): cùng luật boss thế giới, sau boss thế giới
             if (LhHold(dt)) return;
+            // Ngôi Sao May Mắn, Nữ Oa Bảo Hạp (Bot.NgoiSao.cs): dùng khi được, đứng trong thành chờ sao cháy hết
+            if (NsHold()) return;
             if (Simple) { ThinkSimple(dt); return; }
             if (Hunt) { ThinkHunt(dt); return; }
             WatchSide(dt); WatchSect(dt);

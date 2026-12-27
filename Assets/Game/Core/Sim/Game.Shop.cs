@@ -150,6 +150,8 @@ namespace LacKiem.Sim
             if (BaPhe.Usable(id)) return BpUseWhy(id);
             var look = id == null ? null : ItemLooks.GOODS_LOOKS[id];
             if (look == null) return "Không có món này.";
+            // Ngôi Sao May Mắn, Nữ Oa Bảo Hạp, chìa khóa Võ Lâm Bảo Hạp (Game.NgoiSao.cs)
+            if (NgoiSao.IsGoods(id)) return NsUseGoodsWhy(id);
             // Túi Quà Võ Lâm (Game.TuiQua.cs): hết hạn khi sang tháng
             if (id == TuiQua.ID) return TqOpenWhy();
             // Sự kiện tháng (Game.SuKienThang.cs): mở hộp, dùng bánh của tháng đang chạy
@@ -202,6 +204,7 @@ namespace LacKiem.Sim
             if (id == SuKienThang.HOP) { SktOpen(n); return h0 - GoodsAll(id); }
             if (SuKienThang.IsGoods(id) && SktCakeKind(id) >= 0) { SktUse(SktCakeKind(id), n); return h0 - GoodsAll(id); }
             if (Gem.PouchLv(id) > 0) return GemOpenPouch(id, n);
+            if (NgoiSao.IsGoods(id)) { double ns = NsUseGoodsN(id, n); if (ns >= 0) return ns; }
             double k = 0; while (k < n && UseGoodsWhy(id) == null && UseGoods(id)) k++;
             return k;
         }
@@ -215,6 +218,7 @@ namespace LacKiem.Sim
         {
             // Túi Quà Võ Lâm tự thu hồi túi tháng trước rồi mới xét (Game.TqOpen)
             if (id == TuiQua.ID) return TqOpen() != null;
+            if (NgoiSao.IsGoods(id)) return NsUseGoods(id);
             if (SuKienThang.IsGoods(id)) return SktUseGoods(id);
             if (Gem.IsGoods(id)) return GemUseGoods(id);
             if (BatQuai.IsGoods(id)) return BqUseSource(id);

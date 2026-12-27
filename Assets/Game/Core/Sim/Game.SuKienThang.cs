@@ -212,6 +212,8 @@ namespace LacKiem.Sim
                         }
             }
             string text = $"Dùng {Js.Grp(s.N)} {mo.Items[3 + kind].Name}: được {s.Text()}.";
+            // Đốt pháo hoa thứ Năm tới Chủ nhật của server tính theo bánh dùng trong ngày: Võ Lâm Bảo Hạp (Game.NgoiSao.cs)
+            BhFirework(s.N);
             Log(text, "good"); SktLastText = text; Rev++; return text;
         }
         /// <summary>Mốc bánh C kế tiếp (số lần, phần thưởng), null khi đã qua hết</summary>

@@ -307,8 +307,8 @@ Nguồn server **[S]**: `ksgvn/item/item_tuiqua_volam.lua` (mở túi), `ksgvn/l
 | Hạ boss thế giới (`killboss`, người ra đòn cuối) | 50 | Đã gắn: `Game.WbFinish` khi người chơi (hay thú gọi ra) ra đòn cuối; đồng đội ra đòn cuối thì không có túi như server |
 | Mở Đại Chiến Bảo Hạp (hộp nhỏ boss thế giới) | 10 | Đã gắn: `Game.WbSmallAward` |
 | Mở Rương Vàng Đại Chiến | 20 | Đã gắn: `Game.WbBigAward` |
-| Dùng 16 và 32 Ngôi Sao May Mắn (Phúc Tinh) | 10 mỗi mốc | Chưa có nguồn: game chưa có Ngôi Sao May Mắn |
-| Dùng 100 và 200 Nữ Oa Bảo Hạp | 10 mỗi mốc | Chưa có nguồn: game có Nữ Oa Tinh Thạch nhưng chưa có Nữ Oa Bảo Hạp |
+| Dùng 16 và 32 Ngôi Sao May Mắn (Phúc Tinh) | 10 mỗi mốc | Đã gắn 27/12/2026: `Game.NsSaoUse` khi dùng sao thứ 16 trong ngày, kèm 50 Hộp Quà Sự Kiện như ksg_system (`docs/thiet-ke/ngoi-sao-bao-hap.md`). Mốc 32 không tới được vì game không có Danh phận Đại Hiệp (trần 16 sao mỗi ngày) |
+| Dùng 100 và 200 Nữ Oa Bảo Hạp | 10 mỗi mốc | Đã gắn 27/12/2026: `Game.NsNuOaUse` khi dùng hộp thứ 100 trong ngày, kèm 50 Hộp Quà Sự Kiện. Mốc 200 không tới được vì trần 100 hộp mỗi ngày (VBonus 200 không có) |
 | Hoàn thành vận tiêu, cướp tiêu | 5 mỗi lần | Chưa có nguồn: game chưa có vận tiêu |
 
 Ngoài trần ngày, server còn phát túi ở quà tân thủ hằng ngày (10, VIP 20), Thẻ Tân Thủ (15 tới 210 theo mốc), Túi Quà Tân Thủ (10), gộp máy chủ (200), đền bù đóng Hóa Cảnh: game chưa có các hệ này, chưa có nguồn. Boss thế giới chỉ chạy khi `WbOn` (App bật, sim và test tắt) nên ba nguồn boss và nguồn online không đụng sim.

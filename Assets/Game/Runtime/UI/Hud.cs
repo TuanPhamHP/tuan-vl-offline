@@ -965,6 +965,8 @@ namespace LacKiem.Runtime
                 if (n.Role == BaPhe.R_BHS || n.Role == BaPhe.R_TPKB || n.Role == BaPhe.R_LDD || n.Role == BaPhe.R_LNT) BpChainBox(g, n.Role, Say, Why);
                 // Liên Chi (Biện Kinh): Sự kiện tháng (HudSuKien.cs)
                 if (n.Role == SuKienThang.ROLE) SktNpcBox(g, Say, Why);
+                // Lễ quan (Tuyền Châu): đổi Võ Lâm Bảo Hạp, mở chìa khóa (HudNgoiSao.cs)
+                if (n.Role == NgoiSao.ROLE) NsNpcBox(g, Say, Why);
                 // Hoàn Nhan Hy Y (Tương Dương): đục lỗ, khảm, tháo, ghép đá quý (HudGem.cs)
                 if (n.Role == Gem.ROLE) GemNpcBox(g, Say, Why);
                 // Bát Quái (HudBatQuai.cs): Công Dã tặng Tụ Linh Đỉnh; Thần Du Chân Nhân kích hoạt món Bát Quái đang mặc

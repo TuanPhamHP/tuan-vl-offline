@@ -390,6 +390,8 @@ namespace LacKiem.Runtime.UI
                     string name = ItemLooks.Goods(id).Name, more = done < n ? $" Dừng ở {Fmt.Num(done)}/{Fmt.Num(n)}: {why ?? "không dùng được nữa."}" : "";
                     if (SuKienThang.IsGoods(id) && g.SktLastText != null) { Note = g.SktLastText + more; return; }
                     if (Gem.PouchLv(id) > 0 && g.GemLastText != null) { Note = g.GemLastText + more; return; }
+                    // Ngôi Sao May Mắn, Nữ Oa Bảo Hạp, chìa khóa: câu kết quả gộp của lõi (Game.NgoiSao.cs)
+                    if (NgoiSao.IsGoods(id) && g.NsLastText != null) { Note = g.NsLastText + more; return; }
                     if (id == Shops.BAG_EXT_ITEM) { Note = $"Đã mở trang hành trang mở rộng thứ hai: hành trang có {Fmt.Num(Chars.BagCap(g.C))} ô."; Jx2Bag.ExtOpen = true; Jx2Bag.ExtPage = 1; return; }
                     if (Jx2Books.Usable(id)) { Note = (id == Jx2Books.K_TU_CHAN ? $"Tu vi {Fmt.Num(g.C.TuVi)} / {Fmt.Num(g.TuViMax)}." : "Tọa thiền ở tab Mật tịch của bảng Võ công để hưởng Nhân sâm.") + more; return; }
                     // Chỉ hai viên đan ủy thác mới báo quỹ thời gian ủy thác (trước đây món nào cũng báo, chủ dự án thấy ở Hộp Hên Xui 26/12/2026)

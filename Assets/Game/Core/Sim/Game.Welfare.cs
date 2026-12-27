@@ -39,6 +39,8 @@ namespace LacKiem.Sim
             if (a < TuiQua.ONLINE_MIN * 60 && b >= TuiQua.ONLINE_MIN * 60) TqGive(TuiQua.ONLINE_N, "Online " + Js.Grp(TuiQua.ONLINE_MIN) + " phút");
             // Sự kiện tháng (Game.SuKienThang.cs): xét sang tháng như Túi Quà; online 60 phút trong ngày nhận Hộp Quà Sự Kiện
             SktTick();
+            // Võ Lâm Bảo Hạp (Game.NgoiSao.cs): online đủ 3 phút nhận 1 hộp, tối đa 100 hộp mỗi ngày
+            BhOnline(dt);
             if (a < TuiQua.ONLINE_MIN * 60 && b >= TuiQua.ONLINE_MIN * 60) SktGive(SuKienThang.SRC_ONLINE, "Online " + Js.Grp(TuiQua.ONLINE_MIN) + " phút");
             bool opened = false;
             foreach (var gift in Welfare.ONLINE) { double need = gift.Minutes * 60; if (a < need && b >= need) opened = true; }

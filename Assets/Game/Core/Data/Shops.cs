@@ -150,6 +150,8 @@ namespace LacKiem.Data
             BatQuai.THAN_MOC, BatQuai.TU_KIM,
             BatQuai.PHOI[0].Id, BatQuai.PHOI[1].Id, BatQuai.PHOI[2].Id, BatQuai.PHOI[3].Id, BatQuai.PHOI[4].Id, BatQuai.PHOI[5].Id, BatQuai.PHOI[6].Id, BatQuai.PHOI[7].Id,
             BatQuai.PHOI[8].Id, BatQuai.PHOI[9].Id, BatQuai.PHOI[10].Id, BatQuai.PHOI[11].Id, BatQuai.PHOI[12].Id, BatQuai.PHOI[13].Id, BatQuai.PHOI[14].Id,
+            // Ngôi Sao May Mắn, Nữ Oa Bảo Hạp: Ngự Các JX2 mục Lạc Viên (ib.txt; docs/thiet-ke/ngoi-sao-bao-hap.md)
+            NgoiSao.SAO, NgoiSao.NU_OA,
         };
         /// <summary>
         /// Vật phẩm nhiệm vụ JX2 làm từ kỹ năng sống (Bánh Ngô, Linh Phù Chỉ, Chu Sa…): game chưa có kỹ năng sống nên bán ở Ngự Các khóa giá
@@ -215,6 +217,8 @@ namespace LacKiem.Data
             [BatQuai.PHOI[4].Id] = BatQuai.PHOI_XU, [BatQuai.PHOI[5].Id] = BatQuai.PHOI_XU, [BatQuai.PHOI[6].Id] = BatQuai.PHOI_XU, [BatQuai.PHOI[7].Id] = BatQuai.PHOI_XU,
             [BatQuai.PHOI[8].Id] = BatQuai.PHOI_XU, [BatQuai.PHOI[9].Id] = BatQuai.PHOI_XU, [BatQuai.PHOI[10].Id] = BatQuai.PHOI_XU, [BatQuai.PHOI[11].Id] = BatQuai.PHOI_XU,
             [BatQuai.PHOI[12].Id] = BatQuai.PHOI_XU, [BatQuai.PHOI[13].Id] = BatQuai.PHOI_XU, [BatQuai.PHOI[14].Id] = BatQuai.PHOI_XU,
+            // Ngôi Sao May Mắn 50 xu, Nữ Oa Bảo Hạp 2 xu (ib.txt mục Lạc Viên trang 2 ô 1-3, trang 1 ô 3-1)
+            [NgoiSao.SAO] = NgoiSao.SAO_XU, [NgoiSao.NU_OA] = NgoiSao.NU_OA_XU,
         };
         /// <summary>
         /// Các mục của Ngự Các theo thứ tự số mục của JX2 (catalog/rules/ngu_cac.tsv, cột ten_muc: 1 Lạc Viên … 8 Tình Duyên, 12 Thái Hoa), cộng
@@ -349,6 +353,8 @@ namespace LacKiem.Data
             || id == TrangBiBo.HB_TRONG || id == TrangBiBo.HB_DAY
             // Cổ Linh Thạch: dùng là mở cửa hàng đổi sư môn bộ 4, 5
             || id == TrangBiBo.CO_LINH
+            // Ngôi Sao May Mắn, Nữ Oa Bảo Hạp, chìa khóa Võ Lâm Bảo Hạp (Game.NgoiSao.cs)
+            || NgoiSao.Usable(id)
             // Nguyên liệu chiến trường dùng được: túi Thiên Thạch Tinh Thạch, Bạch Kim Hồng Bao, Hoàng Kim Đại Ngân Phiếu
             || id == TrangBiBoCt.TUI_TTTT || id == TrangBiBoCt.BKHB_TRONG || id == TrangBiBoCt.BKHB || id == TrangBiBoCt.NGAN_PHIEU || id == TrangBiBoCt.CUU_THIEN
             // Hoang Hỏa Lưu Kim: ở Vạn Linh Đài gọi boss Hoang Hỏa Lưu Kim (Chân thân) (Game.HpSummon)
@@ -394,7 +400,7 @@ namespace LacKiem.Data
         /// </summary>
         public static string UseLine(string id, bool inShop)
         {
-            string pouch = Pouches.UseLine(id) ?? Plants.UseLine(id) ?? TheLuc.UseLine(id) ?? VanSuc.UseLine(id) ?? YenVan.ChestLine(id) ?? ThoiTrang.UseLine(id) ?? DanhVong.UseLine(id) ?? KimXa.UseLine(id) ?? SuKienThang.UseLine(id) ?? Gem.UseLine(id) ?? KinhMach.UseLine(id) ?? MatTichNguon.UseLine(id) ?? DungLuyen.UseLine(id) ?? ChanVoData.UseLine(id) ?? LanHoa.UseLine(id) ?? SatKhi.UseLine(id) ?? LatVat.UseLine(id) ?? PhongHoa.UseLine(id) ?? BaPhe.UseLine(id) ?? BatQuai.UseLine(id); if (pouch != null) return pouch;
+            string pouch = Pouches.UseLine(id) ?? Plants.UseLine(id) ?? TheLuc.UseLine(id) ?? VanSuc.UseLine(id) ?? YenVan.ChestLine(id) ?? ThoiTrang.UseLine(id) ?? DanhVong.UseLine(id) ?? KimXa.UseLine(id) ?? SuKienThang.UseLine(id) ?? Gem.UseLine(id) ?? KinhMach.UseLine(id) ?? MatTichNguon.UseLine(id) ?? DungLuyen.UseLine(id) ?? ChanVoData.UseLine(id) ?? LanHoa.UseLine(id) ?? SatKhi.UseLine(id) ?? LatVat.UseLine(id) ?? PhongHoa.UseLine(id) ?? BaPhe.UseLine(id) ?? BatQuai.UseLine(id) ?? NgoiSao.UseLine(id); if (pouch != null) return pouch;
             string hours = Js.Num(Economy.OFFLINE_PILL_SECONDS / 3600);
             if (id == Economy.PILL) return "Dùng: cộng " + hours + " giờ treo máy lúc rời game.";
             if (id == Economy.PILL_DAI) return "Dùng: cộng " + hours + " giờ treo máy lúc rời game, kinh nghiệm trong thời gian đó nhân " + Js.Num(Economy.OFFLINE_DAI_XP).Replace('.', ',') + ".";

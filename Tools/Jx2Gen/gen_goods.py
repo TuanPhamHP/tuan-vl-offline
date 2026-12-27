@@ -488,5 +488,19 @@ for _i, _g in enumerate([
 ]):
     AT[BQ_FIRST_CELL + _i] = _g
 
+# Ngôi Sao May Mắn, Nữ Oa Bảo Hạp, Võ Lâm Bảo Hạp (Data/NgoiSao.cs CELL, docs/thiet-ke/ngoi-sao-bao-hap.md), ô cố định 440 tới 445 trong dải 440 tới 459
+# (AT): tranh lớn theo cột "Hiện hình lớn trên giao diện" của other.txt (2/1/30191, 30154, 30132, 30135, 30134, 30133). Ô 446 tới 459 để trống cho món
+# sau của khối
+NS_FIRST_CELL = 440
+for _i, _g in enumerate([
+    ('ngoi_sao_may_man', _O + '幸运星_80.spr', 'Ngôi Sao May Mắn'),
+    ('nu_oa_bao_hap', _O + '女娲宝盒_80.spr', 'Nữ Oa Bảo Hạp'),
+    ('vo_lam_bao_hap', _O + '武林宝盒_80.spr', 'Võ Lâm Bảo Hạp'),
+    ('chia_khoa_thanh_dong', _O + '青铜钥匙_80.spr', 'Chìa Khóa Thanh Đồng'),
+    ('chia_khoa_bach_ngan', _O + '白银钥匙_80.spr', 'Chìa Khóa Bạch Ngân'),
+    ('chia_khoa_vang', _O + '黄金钥匙_80.spr', 'Chìa Khóa Vàng'),
+]):
+    AT[NS_FIRST_CELL + _i] = _g
+
 if __name__ == '__main__':
     main()

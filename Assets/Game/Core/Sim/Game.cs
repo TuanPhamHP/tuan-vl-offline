@@ -351,7 +351,7 @@ namespace LacKiem.Sim
             // Sát khí: nhịp online, xóa khi vào phó bản (Sim/Game.SatKhi.cs)
             SkTick(dt);
             c.Epoch += dt * 1000; double day = Economy.DayOf(c.Epoch); if (day != c.Daily.Day) { c.Daily.Day = day; c.Daily.Deaths = 0; c.Daily.Tk = 0; } if (day != Sumon.Day) SumonDay();
-            StoneRushTick(); TlTick(dt); TtTick();
+            StoneRushTick(); TlTick(dt); TtTick(); NsTick(dt);
             // Giãn cách xuất chiêu tính từ lúc dứt động tác hoặc bị ngắt, hủy (chủ dự án 25/12/2026): chiêu đang ra đòn chưa trừ hồi chiêu
             CdTick(Cds, p.State == "cast" && pend != null ? pend.Sd.Id : null, dt);
             HpCd = Math.Max(0, HpCd - dt); MpCd = Math.Max(0, MpCd - dt); TickQi(dt);

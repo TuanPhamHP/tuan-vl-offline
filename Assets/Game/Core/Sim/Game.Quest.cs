@@ -373,6 +373,8 @@ namespace LacKiem.Sim
         public bool TurnInBounty()
         {
             var c = C; if (!c.Bounty.On || c.Bounty.N < c.Bounty.Need || !Near("bounty")) return false;
+            // Lệnh lớn đầu tiên trong ngày thì nhận Võ Lâm Bảo Hạp (Game.NgoiSao.cs BhBounty), xét trước khi xóa thứ tự lệnh
+            bool bhBig = BountyNth() == Economy.BOUNTY_BIG;
             var r = BountyReward(); c.Bounty.On = false; c.Bounty.Done = c.Bounty.Done + 1; c.Money += r.Money; c.Iron += r.Iron; c.LsK += r.LsK;
             BountyDay(); c.Mats[Economy.K_BOUNTY_N] = BountyToday() + 1; c.Mats.Delete(Economy.K_BOUNTY_NTH);
             // Lệnh lớn: linh thạch, điểm luyện, Điểm Tiếu Y, hộp nguyên liệu sự kiện (chủ dự án 27/12/2026)
@@ -382,7 +384,7 @@ namespace LacKiem.Sim
             if (r.TieuY > 0) { c.Mats[ThoiTrang.K_PTS] = Math.Max(0, c.Mats[ThoiTrang.K_PTS]) + r.TieuY; extra += ", " + Js.Grp(r.TieuY) + " Điểm Tiếu Y"; }
             if (r.Boxes > 0 && SktGiveN(r.Boxes, null) > 0) extra += ", " + Js.Num(r.Boxes) + " " + SuKienThang.LOOKS[SuKienThang.HOP].Name;
             Log("Nhận thưởng truy nã: " + Js.Grp(r.Xp) + " kinh nghiệm, " + Economy.Money(r.Money) + ", " + Js.Grp(r.Iron) + " tinh thiết, " + Js.Grp(r.LsK) + " linh thạch khóa" + extra + ".", "quest");
-            GainXp(r.Xp); NdAdd(NangDong.TRUY_NA); Emit(new QuestEvent()); Rev++; return true;
+            GainXp(r.Xp); NdAdd(NangDong.TRUY_NA); if (bhBig) BhBounty(); Emit(new QuestEvent()); Rev++; return true;
         }
         public string Describe(Item it) => Items.Q_NAME[(int)it.Q] + " " + Items.ItemName(it);
         public double Power() => Chars.CharPower(C);

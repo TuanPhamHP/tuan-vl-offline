@@ -84,7 +84,9 @@ ROLE_MODEL = {'dangian': ('jx2:passby_071_071_071a:60', 1.0)}
 # NPC thành mà vai, lời gợi ý là hằng số C# của tính năng khác (không phải chuỗi vai của bộ sinh): (map, tên Trung của bảng NPC) →
 # (biểu thức Role, Hint). Trác Thiên Hành ở Tương Dương mở Chân Võ Mật Tịch (commit 4ab2808, docs/thiet-ke/mat-tich-day-du.md mục 11);
 # trước 27/12/2026 dòng này sửa tay trong Jx2Maps.cs nên mỗi lần chạy link lại mất
-NPC_ROLE_CS = {(350, '卓天行'): ('ChanVoData.ROLE', 'Chân Võ Mật Tịch')}
+NPC_ROLE_CS = {(350, '卓天行'): ('ChanVoData.ROLE', 'Chân Võ Mật Tịch'),
+               # Lễ quan Tuyền Châu đổi Võ Lâm Bảo Hạp (docs/thiet-ke/ngoi-sao-bao-hap.md)
+               (100, '礼官'): ('NgoiSao.ROLE', 'Võ Lâm Bảo Hạp')}
 ROLE_NAME = {'doctor': 'Chủ tiệm thuốc', 'merchant': 'Chủ tiệm tạp hóa', 'smith': 'Thợ rèn', 'xaphu': 'Xa phu', 'sect': 'Sứ giả môn phái',
              'bounty': 'Bộ đầu', 'arena': 'Chủ lôi đài', 'rebirth': 'Bách Hiểu Sinh'}
 CITY_ZH = ('泉州', '汴京', '成都', '扬州', '襄阳', '大理', '凤翔')
