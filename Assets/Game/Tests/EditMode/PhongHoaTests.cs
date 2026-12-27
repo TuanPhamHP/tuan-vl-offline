@@ -1,7 +1,7 @@
 // Thẻ Phong Hoa của Tủ áo (docs/thiet-ke/thoi-trang.md mục 15.8, chủ dự án chốt 27/12/2026): Phiếu Đổi Ngoại Trang 2/1/31233 là món hàng,
 // bảng hàng trả phiếu của equip_shop 3071, 3128 theo server (giá phiếu kèm điểm Phong Hoa), thiếu phiếu hay điểm thì từ chối, phiếu khóa nộp
-// trước, nhận đúng món vĩnh viễn và khóa, túi ngoại trang mở ngay ra cả bộ đúng dáng, túi máy chủ không mở được thì khóa, Xe Tuần Lộc vĩnh
-// viễn; bảng thưởng Lương Sơn trỏ đúng món.
+// trước, nhận đúng món vĩnh viễn và khóa, túi ngoại trang mở ngay ra cả bộ đúng dáng, bốn túi máy chủ không mở được mở ra bộ cùng tên của tủ
+// áo đúng dáng [Đ: lệch server, chủ dự án chốt 27/12/2026], Xe Tuần Lộc vĩnh viễn; bảng thưởng Lương Sơn trỏ đúng món.
 using System.Linq;
 using LacKiem.Bot;
 using LacKiem.Core;
@@ -39,14 +39,17 @@ namespace LacKiem.Tests
             Assert.AreEqual((500.0, 0.0), (W(37795).Phieu, W(37795).Diem), "Xúc Xắc Ma Thần nhỏ: chỉ phiếu");
             Assert.AreEqual((1000.0, 0.0), (W(37799).Phieu, W(37799).Diem), "Xúc Xắc Ma Thần lớn: chỉ phiếu");
             Assert.AreEqual("119_307", PhongHoa.TOf("0,119,307")); Assert.AreEqual("108_668", PhongHoa.TOf("0,108,668")); Assert.IsNull(PhongHoa.TOf("2,1,31299"));
-            // Túi: 11 túi mở được theo tBoxes, 4 túi máy chủ không mở được
+            // Túi: 11 túi mở được theo tBoxes, 4 túi máy chủ không mở được thì mở ra bộ cùng tên của tủ áo [Đ: lệch server, chủ dự án chốt 27/12/2026]
             var bags = PhongHoa.WARES.Where(w => w.Jx.StartsWith("2,1,")).ToList();
             Assert.AreEqual(15, bags.Count);
-            CollectionAssert.AreEquivalent(new[] { "2,1,31379", "2,1,31362", "2,1,31537", "2,1,31538" }, bags.Where(w => PhongHoa.Kind(w.Jx) == PhongHoa.K_LOCK).Select(w => w.Jx));
+            Assert.IsEmpty(bags.Where(w => PhongHoa.Kind(w.Jx) == PhongHoa.K_LOCK).Select(w => w.Name), "cả bốn túi đều tìm được bộ cùng tên");
+            Assert.IsTrue(bags.All(w => PhongHoa.Kind(w.Jx) == PhongHoa.K_BOX));
+            Assert.AreEqual(PhongHoa.K_LOCK, PhongHoa.Kind("2,1,99999"), "túi không có dòng tBoxes, không có bộ cùng tên thì vẫn khóa");
+            Assert.IsEmpty(PhongHoa.Contents("2,1,99999", 1));
+            CollectionAssert.AreEquivalent(new[] { "2,1,31379", "2,1,31362", "2,1,31537", "2,1,31538" }, PhongHoa.SAME_NAME.Select(x => x.Box));
             Assert.AreEqual(66, PhongHoa.BOXES.Length, "11 túi × 2 dáng × 3 món");
             CollectionAssert.AreEqual(new[] { "108_1053", "109_1053", "110_1053" }, PhongHoa.Contents("2,1,31299", 1));
             CollectionAssert.AreEqual(new[] { "108_1055", "109_1055", "110_1055" }, PhongHoa.Contents("2,1,31299", 3));
-            Assert.IsEmpty(PhongHoa.Contents("2,1,31379", 1));
             foreach (var b in bags) Assert.IsNotNull(PhongHoa.LoreOf(b.Jx), b.Name + ": lời dẫn other.txt");
             // Mọi hàng hợp dáng 1, 3 có mẫu trong game: ngoại trang ở tủ áo, trang sức ở ngăn trang sức
             foreach (var w in PhongHoa.WARES)
@@ -58,6 +61,32 @@ namespace LacKiem.Tests
                 if (k == PhongHoa.K_MOUNT) Assert.IsNotNull(Mounts.Get(PhongHoa.MountOf(w.Jx)), w.Name);
             }
             foreach (var b in PhongHoa.BOXES) Assert.IsNotNull(ThoiTrang.CoatOfT(b.T), b.Box + " " + b.T);
+        }
+
+        /// <summary>Bốn túi máy chủ không mở được mở ra bộ cùng tên: tên bộ theo lời dẫn other.txt, mũ, áo, quần của tủ áo đúng dáng</summary>
+        [TestCase("2,1,31379", "Thủ Tuế Trang", "Thủ Tuế", 905, 907)]
+        [TestCase("2,1,31362", "Vũ Châu", "Vũ Châu", 1033, 1035)]
+        [TestCase("2,1,31537", "Sương Khinh", "Sương Khinh", 1109, 1111)]
+        [TestCase("2,1,31538", "Yên Minh", "Yên Minh", 1113, 1115)]
+        public void TuiCungTen(string jx, string group, string name, int p1, int p3)
+        {
+            StringAssert.Contains("1 bộ " + group + " ", PhongHoa.LoreOf(jx), "tên bộ lấy theo lời dẫn của túi");
+            StringAssert.EndsWith(name, PhongHoa.WARES.Single(w => w.Jx == jx).Name, "tên hàng của túi");
+            CollectionAssert.AreEqual(new[] { "108_" + p1, "109_" + p1, "110_" + p1 }, PhongHoa.Contents(jx, 1), "dáng 1");
+            CollectionAssert.AreEqual(new[] { "108_" + p3, "109_" + p3, "110_" + p3 }, PhongHoa.Contents(jx, 3), "dáng 3");
+            Assert.IsEmpty(PhongHoa.Contents(jx, 2), "dáng người chơi chỉ có 1, 3");
+            foreach (var body in new[] { 1, 3 })
+                foreach (var t in PhongHoa.Contents(jx, body))
+                {
+                    var x = ThoiTrang.CoatOfT(t); Assert.IsNotNull(x, t); Assert.AreEqual(group, x.Group, t); Assert.AreEqual(body, x.Body, t);
+                }
+            if (!Jx2Items.LoadDefault() || Jx2Items.Get("108_" + p1) == null) Assert.Ignore("chưa có Jx2Data");
+            foreach (var (body, sex) in new[] { (1, 1), (3, 2) })
+            {
+                var tpl = PhongHoa.Contents(jx, body).Select(t => Jx2Items.Get(t)).ToList();
+                CollectionAssert.AreEqual(new[] { "tt_mu", "tt_ao", "tt_quan" }, tpl.Select(t => t.Slot), "mũ, áo, quần");
+                foreach (var t in tpl) { Assert.AreEqual((double)body, t.Body, t.Name); Assert.AreEqual((double)sex, t.Sex, t.Name); StringAssert.StartsWith(name, t.Name); }
+            }
         }
 
         [Test]
@@ -131,10 +160,13 @@ namespace LacKiem.Tests
             Assert.AreEqual(n0 + 3, c.Bag.Count(ThoiTrang.Is));
             CollectionAssert.AreEqual(new[] { "108_1055", "109_1055", "110_1055" }, c.Bag.Skip(c.Bag.Count - 3).Select(it => it.T));
             Assert.IsTrue(c.Bag.Skip(c.Bag.Count - 3).All(it => it.Exp == null && it.Bind == true));
-            // Túi máy chủ không mở được: từ chối dù đủ phiếu, điểm
-            int lk = PhongHoa.IndexOf(PhongHoa.WARES.First(w => w.Jx == "2,1,31379").Id);
-            Phieu(c, 999, 0); c.Mats[TrangSuc.K_PTS] = 9999;
-            StringAssert.Contains("chưa mở được", g.PhWhy(lk)); Assert.IsFalse(g.PhBuy(lk)); Assert.AreEqual(999, g.PhPhieu);
+            // Túi máy chủ không mở được (Vũ Châu 31362): mở ra bộ Vũ Châu dáng nữ, vĩnh viễn, khóa [Đ: lệch server, chủ dự án chốt 27/12/2026]
+            int vc = PhongHoa.IndexOf(PhongHoa.WARES.First(w => w.Jx == "2,1,31362").Id);
+            Phieu(c, 408, 0); c.Mats[TrangSuc.K_PTS] = 816;
+            Assert.IsNull(g.PhWhy(vc)); Assert.IsTrue(g.PhBuy(vc));
+            CollectionAssert.AreEqual(new[] { "108_1035", "109_1035", "110_1035" }, c.Bag.Skip(c.Bag.Count - 3).Select(it => it.T));
+            Assert.IsTrue(c.Bag.Skip(c.Bag.Count - 3).All(it => it.Exp == null && it.Bind == true));
+            Assert.AreEqual(0, g.PhPhieu); Assert.AreEqual(0, g.TsPoints, 1e-9);
             // Xe Tuần Lộc: thú cưỡi vĩnh viễn, có rồi thì không đổi nữa
             int xe = PhongHoa.IndexOf(37647);
             Phieu(c, 4000, 0); c.Mats[TrangSuc.K_PTS] = 30000;
