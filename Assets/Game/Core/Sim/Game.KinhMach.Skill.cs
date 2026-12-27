@@ -93,7 +93,8 @@ namespace LacKiem.Sim
         /// </summary>
         void KmSyncSkills()
         {
-            var c = C; if (Testing != null || c.Skills == null || c.Mats == null) return;
+            // Cả lúc Thử võ công (khác chiêu mật tịch): kết thúc thử thì nhân vật về bản chụp nên cấp ghi lúc thử không còn
+            var c = C; if (c.Skills == null || c.Mats == null) return;
             foreach (var sd in KinhMach.SKILL_DEFS)
             {
                 int l = KmSkillLv(KinhMach.SkillNodeOf(sd.Id));
