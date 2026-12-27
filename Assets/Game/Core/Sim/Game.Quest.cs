@@ -122,7 +122,8 @@ namespace LacKiem.Sim
             if (DanhVong.Is(q)) return DvTurnIn(q);
             int mi = Quests.MAIN.IndexOf(q); double st0 = mi >= 0 ? Economy.StoneQuest(mi) : 1;
             int pt = Economy.PotDropTier(q.Lvl, false); c.Quests.Delete(id); c.Qdone.Add(id); c.Money += q.Gold; c.LsK += st0; c.Iron += q.Iron ?? 0; c.Pots["hp"][pt] += q.Pots ?? 0;
-            Log("Hoàn thành \"" + q.Name + "\": " + Js.Grp(q.Xp) + " kinh nghiệm, " + Economy.Money(q.Gold) + ", " + Js.Grp(st0) + " linh thạch khóa, " + Js.Grp(q.Iron ?? 0) + " tinh thiết, " + Js.Grp(q.Pots ?? 0) + " " + Economy.POTS["hp"][pt].Name + ", " + Js.Grp(q.Fame) + " danh vọng.", "quest");
+            // Việc theo số server (chuỗi Kiếm Môn quan) không có tiền, tinh thiết, thuốc: bỏ các phần bằng 0 khỏi dòng nhật ký
+            Log("Hoàn thành \"" + q.Name + "\": " + Js.Grp(q.Xp) + " kinh nghiệm, " + (q.Gold > 0 ? Economy.Money(q.Gold) + ", " : "") + Js.Grp(st0) + " linh thạch khóa, " + ((q.Iron ?? 0) > 0 ? Js.Grp(q.Iron ?? 0) + " tinh thiết, " : "") + ((q.Pots ?? 0) > 0 ? Js.Grp(q.Pots ?? 0) + " " + Economy.POTS["hp"][pt].Name + ", " : "") + Js.Grp(q.Fame) + " danh vọng.", "quest");
             GainFame(q.Fame);
             if (q.ItemQ.HasValue && !Chars.BagFull(c)) { var it = NewItem(Rng, c.NextId++, c.Sect, c.Lvl, q.ItemQ.Value, (mi + 1) % 2 != 0 ? "weapon" : "armor", wpnRng, BranchWeapon); c.Bag.Add(it); Emit(new LootEvent { Kind = "item", Text = Items.ItemName(it), Q = it.Q }); }
             GainXp(q.Xp); Emit(new QuestEvent()); Rev++; return true;

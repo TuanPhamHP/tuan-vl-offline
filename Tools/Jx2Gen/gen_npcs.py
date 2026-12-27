@@ -526,6 +526,9 @@ PETS = {'PET_LINHDIEU': '七彩貂', 'TK_SUGIA': '王安石', 'TK_CHO': '看门�
 # Map gốc đặt model vào gói (mặc định 100, Tuyền Châu)
 PET_MAP = {'DV_THIENKHAI': 400, 'DV_TRUTIEUBACH': 400, 'LH_LANHOA': 606, 'BP_DHH': 400, 'BP_LDD': 400, 'BP_LNT': 400,
            'BP_QDPHO_DL': 6000, 'BP_QDPHO_TP': 6100, 'BP_QDPHO_TH': 6200, 'BP_TD_DL': 6000, 'BP_KT_DL': 6000, 'BP_KT_TP': 6100, 'BP_GX_TH': 6200}
+# Chuỗi Kiếm Môn quan của Công Tôn Thư (Data/QuestsJx2KiemMon.cs, docs/thiet-ke/nhiem-vu-jx2.md mục 8): Công Tôn Thư 公孙书 không có kiểu hiển thị
+# riêng, bảng đổi tên npc_replace_name của server nối sang mẫu 程颐 (lưới passby 010, ani, mtl 010c); đưa vào gói Tương Dương (350)
+PETS['KM_CONGTONTHU'] = '程颐'; PET_MAP['KM_CONGTONTHU'] = 350
 PET_LOOK = {}
 for const, dn in PETS.items():
     m, _ = look_model(dn)

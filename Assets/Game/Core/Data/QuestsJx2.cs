@@ -207,8 +207,15 @@ namespace LacKiem.Data
         public static readonly List<NpcDef> NPCS = new List<NpcDef>();
         /// <summary>NPC do danh sách NPCS dựng thêm</summary>
         public static bool IsNpc(string id) { foreach (var n in NPCS) if (n.Id == id) return true; return false; }
-        /// <summary>Chuỗi dựng ở tệp riêng nối vào cuối QUESTS, NPCS (thứ tự các việc đã có giữ nguyên): Phạm Trọng Yêm (QuestsJx2PhamTrongYem)</summary>
-        static QuestsJx2() { QUESTS.AddRange(QuestsJx2PhamTrongYem.QUESTS); NPCS.AddRange(QuestsJx2PhamTrongYem.NPCS); }
+        /// <summary>
+        /// Chuỗi dựng ở tệp riêng nối vào cuối QUESTS, NPCS (thứ tự các việc đã có giữ nguyên): Phạm Trọng Yêm (QuestsJx2PhamTrongYem), Kiếm Môn
+        /// quan của Công Tôn Thư (QuestsJx2KiemMon)
+        /// </summary>
+        static QuestsJx2()
+        {
+            QUESTS.AddRange(QuestsJx2PhamTrongYem.QUESTS); NPCS.AddRange(QuestsJx2PhamTrongYem.NPCS);
+            QUESTS.AddRange(QuestsJx2KiemMon.QUESTS); NPCS.AddRange(QuestsJx2KiemMon.NPCS);
+        }
 
         /// <summary>Đặt NPC nhận trả cho việc của chuỗi Tân thủ (Đưa thư trả ở Triệu Diên Niên)</summary>
         static QuestDef With(this QuestDef q, string to) { q.To = to; return q; }

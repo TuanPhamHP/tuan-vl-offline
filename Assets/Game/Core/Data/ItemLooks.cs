@@ -220,6 +220,12 @@ namespace LacKiem.Data
             // (other.txt, usable); tranh lớn của client ở ô 630, 631 (gen_goods.py khối PTY)
             ["thieu_tuu"] = new GoodsLook { Name = "Thiêu tửu", Kind = "Vật phẩm nhiệm vụ", Desc = "Loại rượu bình dân, rất dễ mua.", Art = "jx2goods:630", Quality = 0 },
             ["mang_xao"] = new GoodsLook { Name = "Măng xào", Kind = "Vật phẩm nhiệm vụ", Desc = "Nếu nấu kỹ, mùi vị sẽ rất ngon.", Art = "jx2goods:631", Quality = 0 },
+            // Chuỗi Kiếm Môn quan (Data/QuestsJx2KiemMon.cs): tên, lời dẫn, tranh lấy nguyên của server (usable.txt, other.txt; ô 620 tới 624)
+            [QuestsJx2KiemMon.HOANG_LIEN] = new GoodsLook { Name = "Hoàng Liên", Kind = "Vật phẩm nhiệm vụ", Desc = "Thảo dược thường gặp có tính hàn, vị đắng, có tác dụng thanh nhiệt giải độc.", Art = "jx2goods:620", Quality = 0 },
+            [QuestsJx2KiemMon.NHIEU_MINH_DAU] = new GoodsLook { Name = "Nhiễu Minh Đậu", Kind = "Vật phẩm nhiệm vụ", Desc = "Sử dụng nhanh chóng phục hồi sức khỏe.", Art = "jx2goods:621", Quality = 0 },
+            [QuestsJx2KiemMon.BICH_HUYET_SA] = new GoodsLook { Name = "Bích Huyết Sa", Kind = "Vật phẩm nhiệm vụ", Desc = "Được tạo nên từ Linh Huyết của các tiên nhân mang linh lực vô song, dùng chế tạo các loại đạo phù.", Art = "jx2goods:622", Quality = 0 },
+            [QuestsJx2KiemMon.HAC_KHUYEN] = new GoodsLook { Name = "Hắc Khuyển Linh Huyết", Kind = "Vật phẩm nhiệm vụ", Desc = "Linh huyết của hắc cẩu mới sinh, có thể trừ tà đuổi yêu, dùng chế tạo đạo phù.", Art = "jx2goods:623", Quality = 0 },
+            [QuestsJx2KiemMon.HUYEN_HAC] = new GoodsLook { Name = "Huyền Hạc Linh Huyết", Kind = "Vật phẩm nhiệm vụ", Desc = "Lấy từ máu tươi của bạch hạc ngàn năm biến hóa thành hắc hạc, dùng chế tạo các loại đạo phù thần kỳ.", Art = "jx2goods:624", Quality = 0 },
             // Thưởng đủ 10 lần đưa thư trong ngày (Data/DuaThu.cs); tên của chủ dự án, lời dẫn tạm, tranh là icon Bảo rương Thần bí của JX2
             // Tên, lời dẫn, tranh lấy nguyên của JX2 (vật phẩm 2/0/141 "Tiêu Kiếp tán", tranh rich_006a0.spr)
             // Hai rương Năng động tuần (Phúc Lợi): tên, lời dẫn, tranh của agent thiết kế ở giao-dien/phuc-loi.md mục 6b; tên ruong_ngu_cac chủ

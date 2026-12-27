@@ -694,6 +694,21 @@ for _i, _g in enumerate([
 ]):
     AT[PTY_FIRST_CELL + _i] = _g
 
+# Chuỗi Kiếm Môn quan của Công Tôn Thư (Data/QuestsJx2KiemMon.cs, docs/thiet-ke/nhiem-vu-jx2.md mục 8; dải 620 tới 629 giao cho việc này ngày
+# 28/12/2026), ô cố định 620 tới 624 (AT): vật phẩm kỹ năng sống bán ở Ngự Các khóa (Shops.NGU_CAC_QUEST), tranh lớn theo cột "Hiện hình lớn trên giao
+# diện" của server: Hoàng liên 1/2/3 (usable.txt dòng 4), Nhiễu minh đậu 1/3/11 (usable.txt dòng 24), Bích Huyết Sa 2/2/32, Hắc Khuyển Linh Huyết
+# 2/2/33, Huyền Hạc Linh Huyết 2/2/35 (other.txt dòng 112, 114, 116). Dán riêng như các khối trên: GOODS_OUT=<tệp tạm> ... --chi-o 620-624 rồi chỉ
+# chép các ô này
+KM_FIRST_CELL = 620
+for _i, _g in enumerate([
+    ('hoang_lien', _U + 'medi_003a0.spr', 'Hoàng liên'),
+    ('nhieu_minh_dau', _U + 'edib_011a0.spr', 'Nhiễu minh đậu'),
+    ('bich_huyet_sa', _O + 'fulife_003a0.spr', 'Bích Huyết Sa'),
+    ('hac_khuyen_linh_huyet', _O + 'fulife_004a0.spr', 'Hắc Khuyển Linh Huyết'),
+    ('huyen_hac_linh_huyet', _O + 'fulife_006a0.spr', 'Huyền Hạc Linh Huyết'),
+]):
+    AT[KM_FIRST_CELL + _i] = _g
+
 if __name__ == '__main__':
     if '--chi-o' in sys.argv:
         spec = sys.argv[sys.argv.index('--chi-o') + 1]; cells = []

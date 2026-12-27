@@ -248,6 +248,7 @@ enemy_034_034_034c	\image\enemy\034\034.mesh	\image\enemy\034\034c.Ani	\image\en
 enemy_104_104_104a	\image\enemy\104\104.mesh	\image\enemy\104\104a.Ani	\image\enemy\104\104a.Mtl	\image\enemy\104\Texture\mon_tex104a.tga	327	mob	苗族小姑娘1
 enemy_068_068_068a	\image\enemy\068\068.mesh	\image\enemy\068\068a.ani	\image\enemy\068\068a.mtl	\image\enemy\068\Texture\mon_tex068.tga;\image\enemy\068\Texture\mon_tex068.tga	329	mob	血骷髅,厉鬼,腐骨毒人,骷髅王
 enemy_212_212_212a	\image\enemy\212\212.mesh	\image\enemy\212\212a.Ani	\image\enemy\212\212a.Mtl	\image\enemy\212\Texture\npc_tex007a.tga;\image\enemy\212\Texture\npc_tex0037aw.tga	350	npc	刘铁匠
+passby_010_010_010c	\image\passby\010\010.mesh	\image\passby\010\010c.Ani	\image\passby\010\010c.Mtl	\image\passby\010\Texture\npc_tex010c.tga	350	pet	程颐
 passby_014_014d_014e	\image\passby\014\014d.mesh	\image\passby\014\014e.Ani	\image\passby\014\014e.Mtl	\image\passby\014\Texture\npc_tex014d.tga	350	npc	普通少年男2
 passby_023_023a_023a	\image\passby\023\023a.mesh	\image\passby\023\023a.Ani	\image\passby\023\023a.Mtl	\image\passby\023\Texture\npc_tex023a.tga	350	npc	天王帮主
 passby_110_110_110_110	\image\passby\110\110.mesh	\image\passby\110\110.Ani	\image\passby\110\110.Mtl	\image\passby\110\Texture\mon_tex020d.tga	350	npc	时迁,五行阵使

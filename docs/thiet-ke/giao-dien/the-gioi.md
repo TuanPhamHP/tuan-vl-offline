@@ -219,6 +219,17 @@ Nguồn: Figma AI (GPT Flare) ngày 25/12/2026, hai ảnh `goc/tranh-dau.png` v�
 | Nhật ký khi xong bước, chọn lựa chọn có danh vọng | Nhận {25} danh vọng. |
 | Trạng thái auto | Báo danh chiến trường |
 
+- **Chuỗi Kiếm Môn quan của Công Tôn Thư** (vòng A1, agent code dựng 28/12/2026; `nhiem-vu-jx2.md` mục 8, `Core/Data/QuestsJx2KiemMon.cs`): lời giao, lời trả, lời từng bước lấy thoại server (sửa chính tả, `<sex>` thành "thiếu hiệp"). Chữ agent code tự viết, cần agent thiết kế duyệt hay viết lại:
+
+| Chỗ | Câu |
+|---|---|
+| Tên chuỗi (sổ nhiệm vụ) | Công Tôn Thư: Kiếm Môn quan |
+| Tên việc | Mật hàm gửi Thác Bạt Kỳ · Tiên phong Tây Hạ · Bố Trận đồ Tây Hạ · Ba tướng lĩnh Tây Hạ · Nhất Phẩm bài · Thử Thác Bạt Kỳ · Gia Luật Bá Nham · Bình sứ bí ẩn · Thuốc giải của Độc Si · Thuốc giải Bi Tô Thanh Phong · Rương độc dược · Lạc Phách Sơn tặc · Báo thù cho sơn trại · Tà tăng Tây Hạ · Hắc sắc Thiên Nhãn Châu · Thiên Linh Phá Tà Châu · Binh phân lưỡng lộ · Dã hỏa liệu nguyên · Phá Chú thủy · Phục Ngưu sơn đấu pháp · Mảnh Sơn Hà Xã Tắc · Long Hổ thôn sơn hà |
+| Câu đầu lời giao km1 (Hạ Hầu Cầm giao thay Kim Phụng) | Mật hàm trong người Cửu Đầu Kim Phụng gửi Thác Bạt Kỳ ở Kiếm Môn Quan. |
+| Tên vật thu, vật điều tra | Bố Trận đồ Tây Hạ · Nhất Phẩm bài · Mê hồn hương · Thuốc giải Bi Tô Thanh Phong · Hắc sắc Thiên Nhãn Châu · Rương độc dược · Lầu canh quân Liêu · Lương thảo quân Liêu · Đầu lĩnh Sơn tặc · Tây Hạ Tướng Lĩnh |
+| Lời kể khi xong bước (theo `Msg2Player` của server) | Lấy được Bố Trận đồ của quân Tây Hạ. Về bẩm báo Công Tôn Thư. · Đã hạ cả 3 tướng lĩnh Tây Hạ, trên người họ có mấy bức thư. … · Đã phá hủy 5 rương độc dược, trong kho có công văn của Liêu Quốc. … · Đã đốt 2 lầu canh của quân Liêu. Về báo cho Tổng binh Tương Dương. · Lương thảo và quân nhu của quân Liêu đã cháy rụi. … · Đầu lĩnh Sơn tặc gục ngã, trên người hắn có bức mật hàm của Lương Sơn. … |
+| Năm vật phẩm Ngự Các khóa | Tên, lời dẫn của server (Hoàng Liên, Nhiễu Minh Đậu, Bích Huyết Sa, Hắc Khuyển Linh Huyết, Huyền Hạc Linh Huyết), icon client ô 620 tới 624; chưa có tên riêng hài hước, lời dẫn vui như luật đồ của game |
+
 - **Chỗ báo danh chiến trường** (đã quyết 25/12/2026): chủ dự án chọn thêm NPC báo danh ở Biện Kinh. Phiên chiến trường đã thêm Triệu Diên Niên nhận phe Tống, Tiêu Viễn Lâu nhận phe Liêu (`ChienTruong.SignupOf`), nên nút "Tới nơi" của tab Chiến trường đưa tới NPC phe mình, không cần nút tạm "Vào trận".
 - Tranh riêng từng boss.
 - Việc thế giới JX2 chưa có dữ liệu nên Phụ tuyến đang trống.

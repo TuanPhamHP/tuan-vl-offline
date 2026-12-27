@@ -103,7 +103,8 @@ namespace LacKiem.Tests
                     var md = string.IsNullOrEmpty(s.Mob) ? null : World.MOBS[s.Mob];
                     if (md == null) { errs.Add(ws + "Mob '" + s.Mob + "' không có"); continue; }
                     bool boss = md.Boss == true;
-                    if (boss ? m.Boss?.Mob != s.Mob : !m.Camps.Exists(c => c.Mob == s.Mob)) errs.Add(ws + "Mob '" + s.Mob + "' không có trên map " + m.Id);
+                    // Thủ lĩnh mà khuôn không có bãi trên map thì hiện ở cửa map theo cấp nhân vật (Game.CallElite), khuôn chỉ cần có thật
+                    if (boss ? m.Boss?.Mob != s.Mob : !m.Camps.Exists(c => c.Mob == s.Mob) && s.Kind != "elite") errs.Add(ws + "Mob '" + s.Mob + "' không có trên map " + m.Id);
                     if (boss && s.Kind != "kill") errs.Add(ws + "boss chỉ dùng cho bước kill");
                     if (s.Kind == "collect" && (string.IsNullOrEmpty(s.Item) || !(s.Rate > 0))) errs.Add(ws + "thiếu Item hoặc Rate");
                     if ((s.Kind == "defend" || s.Kind == "elite") && string.IsNullOrEmpty(s.Obj)) errs.Add(ws + "thiếu Obj");

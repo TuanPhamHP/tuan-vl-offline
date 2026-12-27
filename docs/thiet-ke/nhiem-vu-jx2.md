@@ -28,8 +28,9 @@ Chủ dự án giao ngày 23/12/2026: người mới vào game không thấy nhi
 | | k6 Hổ cốt cho Võ Đang | 21 | Hạ Hầu Cầm | 10 Hổ cốt từ Hổ ở Thiếu Lâm |
 | | k7 Mộ Tuyết sơn trang | 25 | Hạ Hầu Cầm | Lệnh bài Mộ Tuyết từ Mộ Tuyết Kiếm Khách, 15 Mộ Tuyết Thương Khách |
 | | k8 Cửu Vĩ Ngân Hồ | 28 | Hạ Hầu Cầm | Hạ thủ lĩnh ở Thất Tinh động 1 |
-| | k9 Cửu Đầu Kim Phụng | 30 | Hạ Hầu Cầm | Hạ thủ lĩnh ở Mộ Tuyết sơn trang; thư gửi Thác Bạt Kỳ mở đoạn Kiếm Môn quan (chưa làm) |
+| | k9 Cửu Đầu Kim Phụng | 30 | Hạ Hầu Cầm | Hạ thủ lĩnh ở Mộ Tuyết sơn trang; thư gửi Thác Bạt Kỳ mở đoạn Kiếm Môn quan |
 | | b3 tới p15 (chuỗi Phạm Trọng Yêm, nhánh 1A) | 10–40 | Triệu Diên Niên → Phạm Trọng Yêm (Nam Thành Đô) → Gia Cát Kỳ → … | 16 việc, 516 danh vọng đúng số server; bảng ở mục 7 |
+| Công Tôn Thư: Kiếm Môn quan | km1 tới km22 | 30–40 | Hạ Hầu Cầm → Thác Bạt Kỳ, Công Tôn Thư (Tương Dương), Độc Si, Lạc Phách Sơn tặc, Tử Hạc Chân Nhân, Tổng binh | Theo server (mục 8): 22 lần trả, 272 danh vọng cố định, 843.789 kinh nghiệm |
 
 Thưởng tính theo cấp của việc (chủ dự án chốt 23/12/2026): kinh nghiệm 70% một cấp; việc hạ thủ lĩnh hay bái sư 90%; việc đưa thư không có bước (b1, b2, k3, k4) 25%; tiền gấp 3 công thức chung (3 × (80 + 60 × cấp) đồng); 1 linh thạch khóa, tinh thiết, 10 bình thuốc hợp cấp, danh vọng chia theo cấp (`Points.SplitQuestFame`, cả 23 việc cộng 450; chủ dự án chốt 28/12/2026 giữ nguyên số này, việc mới lấy số server, mục 6.1); vài việc tặng vũ khí hay áo phẩm Tốt, Hiếm. Hằng số ở `QuestsJx2.LETTER_XP`, `GOLD_K`. Sim 40 giờ (23/12/2026, sau khi chỉnh thưởng): Võ Đang trả hết 23 việc, xong k9 lúc 23,8 giờ, không kẹt, không chết. Khoảng trống còn lại theo sim: từ k1 (khoảng 3 giờ, cấp 11) tới k2 (khoảng 11,4 giờ, cấp 17) và từ k6 (11,6 giờ) tới k7 (22 giờ, cấp 25) chỉ có truy nã, sư môn, luyện công.
 
@@ -61,15 +62,16 @@ Chủ dự án chốt ngày 23/12/2026. Dữ liệu ở `Core/Data/DuaThu.cs`, l
 - Đưa thư hằng ngày trên cấp 60: chủ dự án ghi "1% cấp và 1 Linh Thạch", agent code hiểu là linh thạch thay cho tiền; lời của người nhận thư là chữ tạm.
 - Lệch JX2 ở nhánh 1B: JX2 bắt đưa thư khẩn trong 15 phút tới ba người (Hạ Hầu Cầm, Công Tôn Thư, Gia Cát Kỳ), ở đây chỉ tới Hạ Hầu Cầm, không tính giờ; bước Mịch Tung Kim Giáp dò tọa độ thành thủ lĩnh hiện ở bãi.
 - Lệch JX2: tt1 của JX2 thưởng 10 kinh nghiệm mỗi NPC, đồ cấp 1, 20 bình, 2 Giám Định Phù, ở đây dùng thưởng chung; Dã Tẩu của JX2 có ở cả Biện Kinh, Thành Đô nhưng chuỗi Tân thủ chỉ đặt ở Tuyền Châu; tt7 của JX2 bắt tự làm Bánh Ngô bằng kỹ năng sống; v5 của JX2 phải đưa Chung phu nhân về trong 90 giây.
-- Khoảng trống cấp theo sim ở mục 1; sau k9 (cấp 30) chưa có việc.
+- Khoảng trống cấp theo sim ở mục 1; sau k9 (cấp 30) có chuỗi Kiếm Môn quan (mục 8), nhưng bãi của chuỗi là cấp 37 tới 46 và auto chưa làm chuỗi này.
 - Chuỗi Phạm Trọng Yêm (mục 7): lời thoại lấy theo server, chữ agent code nối thêm ghi ở mục "Chưa chốt" của `giao-dien/loi-thoai-npc.md`; các chỗ lệch server ghi [Đ] ở mục 7.
+- Chuỗi Kiếm Môn quan (mục 8): lời giao, lời trả, lời từng bước lấy từ thoại server (`lizhi_襄阳/task_main.lua`, sửa chính tả, `<sex>` đổi thành "thiếu hiệp"); chữ agent code tự viết ghi ở mục 8.4 và ở mục "Chưa chốt" của `giao-dien/the-gioi.md`.
 - Chữ hiển thị của vòng A0 là chữ agent code viết, ghi ở mục "Chưa chốt" của `giao-dien/the-gioi.md` (nhãn bước chọn, bước chiến trường, câu lý do không chọn được, dòng nhật ký danh vọng của bước).
 
 ## 5. Làm tiếp
 
 Thứ tự các chuỗi còn thiếu, số danh vọng server từng bước và điểm chờ quyết ở `~/personal/jx2-combat-formula/research/nhiem-vu-danh-vong/nhiem-vu-danh-vong.md` (mục 9: vòng A1 tới A11). Nền chung (vòng A0) đã có ở mục 6.
 
-1. Đoạn Kiếm Môn quan của nhánh 1B (Thác Bạt Kỳ, Tống binh, Tây Hạ Thủ Lĩnh, Nhất Phẩm Đường), cấp 30 tới 40.
+1. ~~Đoạn Kiếm Môn quan của nhánh 1B~~: đã dựng 28/12/2026 (vòng A1, mục 8). Auto chưa làm vì việc đầu trả ở Thác Bạt Kỳ đứng ngoài thành (cùng lý do với chuỗi Phạm Trọng Yêm).
 2. Nhánh 1A Phạm Trọng Yêm: đã dựng (mục 7). Còn thiếu khung cho auto gặp NPC đứng ngoài thành, nên auto chưa làm chuỗi này.
 3. Arc 2 Phong Đô, Arc 3 Thiên Môn Trận; rồi dựng lại N2 (hằng ngày ở cáo thị, phụ tuyến, truy nã tinh anh), N3 (nhiệm vụ phái) của `nhiem-vu.md` theo NPC JX2.
 4. Đo nhịp lên cấp từng việc bằng sim. Bảng theo dõi đã báo "Cần cấp N" khi việc kế của chuỗi còn chờ cấp (`Hud`, dòng "Việc mới").
@@ -152,3 +154,69 @@ Chỗ quyết theo server khi game thiếu khung [Đ]:
 - Cấp mỗi việc lấy theo cấp thưởng của server (Level_10 tới Level_40), lùi một hai cấp ở việc đầu nhóm để chuỗi nối liền; Kiếm Các Thục đạo của game là bãi cấp 37–40, nên p6 (cấp 22) phải đi qua bãi cao cấp để gặp Trần Phi Dương như server.
 - Không làm: Hồng Thất đưa về Thành Đô (`NewWorld`), chờ "khoảng 1 giờ" siêu độ, cameo Thanh Phong (Trần Phi Dương sau bước 32 nói là vân du tăng Thanh Phong, không có thưởng).
 - Phần "Gia Cát Kỳ 20" trong nghiên cứu là lời báo của nhánh 1B (`talk_one`, biến 126, Triệu Diên Niên nhờ báo tin), không thuộc chuỗi này.
+
+## 8. Chuỗi Kiếm Môn quan của Công Tôn Thư (vòng A1, 28/12/2026)
+
+Chủ dự án giao 28/12/2026, làm theo server JX2 gốc, chỗ phải quyết thì chọn theo server và ghi [Đ]. Nguồn: `script/task/world/lizhi_襄阳/task_main.lua` (bước 25 tới 61 của biến 140 `TASK_XYTY`, nhánh 141 `TASK_XY_ONE` ở Tổng binh Tương Dương, nhánh 144 `TASK_XY_TWO` ở Tử Hạc Chân Nhân), `task_trigger.lua`, NPC ở `script/中原二区/{襄阳,剑门关,剑阁蜀道,伏牛山,武当,唐门,龙虎洞一层}/npc/`, quái của bước ở `settings/trigger/kill.txt` dòng 518 tới 532, chỗ đứng NPC và nguồn vật phẩm ở `settings/task/task_info.txt` dòng 127 tới 167. Dữ liệu ở `Core/Data/QuestsJx2KiemMon.cs` (tệp riêng; hàm khởi tạo tĩnh của `QuestsJx2` nối việc và NPC vào cuối `QUESTS`, `NPCS`), test ở `Tests/EditMode/KiemMonQuanTests.cs`.
+
+### 8.1 Các việc
+
+Mỗi lần server gọi `GivePlayerAward` là một lần trả việc. Kinh nghiệm = `Exp_Award_List[cấp][độ khó] × 2` cộng số của `world_task_exp.ini` mục `[bianjing_kouzhun_xiangyang]`; danh vọng = `Reputation_Award_List × 4`, đặt ở `QuestDef.FameFix` (mục 6.1). Cấp nhận việc là cấp bảng thưởng của lần trả đó, thấp nhất 30 vì chuỗi nối sau k9 [Đ].
+
+| Việc | Bước server | Giao → trả | Làm gì | Cấp | Kinh nghiệm | Danh vọng |
+|---|---|---|---|---|---|---|
+| km1 Mật hàm gửi Thác Bạt Kỳ | 25 | Hạ Hầu Cầm → Thác Bạt Kỳ (Kiếm Môn quan) | Đưa thư | 30 | 23.138 | 12 |
+| km2 Tiên phong Tây Hạ | 26–28 | Thác Bạt Kỳ → Công Tôn Thư (Tương Dương) | 20 Tống đao binh, 20 Tống thương quân (server: Tống quân tử sĩ) ở Kiếm Môn quan | 30 | 25.299 | 20 |
+| km3 Bố Trận đồ Tây Hạ | 29–30 | Công Tôn Thư | Bố Trận đồ rơi 5% từ Tống đao binh | 30 | 30.859 | 4 |
+| km4 Ba tướng lĩnh Tây Hạ | 31–32 | Công Tôn Thư | Ba thủ lĩnh Tây Hạ Tướng Lĩnh ở bãi Đao Khách, Kiếm Môn quan | 30 | 43.033 | 28 + đồ |
+| km5 Nhất Phẩm bài | 33–34 | Công Tôn Thư | 10 Nhất Phẩm bài rơi 25% từ Đao Tuyệt, Kiếm Các Thục đạo | 30 | 26.029 | 4 |
+| km6 Thử Thác Bạt Kỳ | 35 | Công Tôn Thư → Thác Bạt Kỳ | Gặp | 30 | 26.029 | 4 |
+| km7 Gia Luật Bá Nham | 36–37 | Thác Bạt Kỳ → Công Tôn Thư | Thủ lĩnh Gia Luật Bá Nham ở bãi Đao Tuyệt | 30 | 42.170 | 28 |
+| km8 Bình sứ bí ẩn | 38 | Công Tôn Thư → Độc Si (Đường Môn) | Gặp | 30 | 26.029 | 4 |
+| km9 Thuốc giải của Độc Si | 39–40 | Độc Si | 10 Mê hồn hương rơi 25% từ Nữ kiếm khách ở Trúc Ty động 1; nộp 10 Hoàng Liên, 5 Nhiễu Minh Đậu | 30 | 26.029 | 4 |
+| km10 Thuốc giải Bi Tô Thanh Phong | 41–42 | Độc Si → Công Tôn Thư | 5 thuốc giải rơi 20% từ Kiếm Cuồng | 30 | 26.029 | 4 |
+| km11 Rương độc dược | 43–44 | Công Tôn Thư | Phá 5 Rương độc dược (điều tra) quanh bãi Đao Tuyệt | 30 | 26.029 | 4 + đồ |
+| km12 Lạc Phách Sơn tặc | 45 | Công Tôn Thư → Lạc Phách Sơn tặc (Phục Ngưu sơn) | Gặp | 32 | 36.002 | 4 |
+| km13 Báo thù cho sơn trại | 46–49 | Lạc Phách Sơn tặc | 15 Kim đao binh, 15 Kim thương quân, 15 Kim tiễn binh (server: Liêu đao binh, Liêu thương quân, Liêu tiễn binh) | 32 | 36.002 | 4 |
+| km14 Tà tăng Tây Hạ | 50 | Lạc Phách Sơn tặc → Tử Hạc Chân Nhân (Võ Đang) | Gặp | 32 | 36.002 | 4 |
+| km15 Hắc sắc Thiên Nhãn Châu | 51–52 | Tử Hạc Chân Nhân | 10 Thiên Nhãn Châu rơi 20% từ Tà Tăng; nộp 5 Hắc Khuyển Linh Huyết | 32 | 36.002 | 4 |
+| km16 Thiên Linh Phá Tà Châu | 53 | Tử Hạc Chân Nhân → Lạc Phách Sơn tặc | Gặp | 32 | 43.592 | 20 + đồ |
+| km17 Binh phân lưỡng lộ | 54, nhánh một 1 | Lạc Phách Sơn tặc → Tổng binh (Tương Dương) | Gặp Công Tôn Thư (bước 54 không có thưởng) | 34 | 30.614 | 4 |
+| km18 Dã hỏa liệu nguyên | nhánh một 2–4, nhánh hai 1 | Tổng binh → Tử Hạc Chân Nhân | Đốt 2 lầu canh, gặp Tổng binh, đốt lương thảo (điều tra) ở Phục Ngưu sơn | 36 | 40.221 | 8 |
+| km19 Phá Chú thủy | nhánh hai 2 | Tử Hạc Chân Nhân | Nộp 10 Huyền Hạc Linh Huyết, 10 Bích Huyết Sa | 36 | 40.221 | 8 |
+| km20 Phục Ngưu sơn đấu pháp | nhánh hai 3, bước 56 | Tử Hạc Chân Nhân → Công Tôn Thư | 3 Pháp Sư Tây Hạ ở Phục Ngưu sơn | 36 | 103.559 | 60 + đồ |
+| km21 Mảnh Sơn Hà Xã Tắc | 57 | Công Tôn Thư → Lạc Phách Sơn tặc | Gặp | 40 | 46.973 | 8 |
+| km22 Long Hổ thôn sơn hà | 58–59 | Lạc Phách Sơn tặc → Công Tôn Thư | Thủ lĩnh Đầu lĩnh Sơn tặc ở cửa Long Hổ động 1 | 40 | 73.928 | 32 + đồ |
+
+Cộng 272 danh vọng (tài liệu nghiên cứu ước ≈236 vì bỏ lần trả cuối 32 điểm và 4 điểm ở Tổng binh), 843.789 kinh nghiệm. Kinh nghiệm theo số server nên nhỏ so với đường cong của game: mỗi lần trả chừng 4 tới 18% một cấp ở cấp 30 tới 40, cả chuỗi chưa tới một cấp rưỡi (như chuỗi Hỏa Phụng cũng lấy số server). 23 việc JX2 đã có giữ số danh vọng chia như trước (cộng 450).
+
+### 8.2 NPC, quái, vật phẩm
+
+- **NPC mới** (`QuestsJx2KiemMon.NPCS`, nối vào `QuestsJx2.NPCS` nên không nhận thư sư môn): Công Tôn Thư `jx350_ctt` (Tương Dương 191,182 theo `task_info`, ô 168,5 127,5; bảng tìm đường của client không có, đặt cạnh Chủ tửu lâu), Thác Bạt Kỳ `jx310_tbk` (Kiếm Môn quan 164,187), Tử Hạc Chân Nhân `jx312_thcn` (Võ Đang 229,207), Độc Si `jx305_docsi` (Đường Môn 198,174), Lạc Phách Sơn tặc `jx311_lpst` (Phục Ngưu sơn 169,166). Chỗ đứng đổi bằng `Tools/Jx2Gen/npc_spot.py`. Tổng binh `jx350_26` (襄阳郡守) có sẵn.
+- **Model**: theo bảng đổi tên `npc_replace_name` của server: Thác Bạt Kỳ 北方男性1, Tử Hạc Chân Nhân 武当掌门, Độc Si 司马光, Lạc Phách Sơn tặc 西夏将领2 (bốn model đã nhập); Công Tôn Thư 程颐, hằng `Jx2Npcs.KM_CONGTONTHU` (khối cuối `PETS` của `gen_npcs.py`, gói Tương Dương). **Cần nhập trong Unity: khóa `passby_010_010_010c`**; chưa nhập thì Công Tôn Thư hiện hình dự phòng.
+- **Quái**: dùng quái có sẵn (Tống đao binh `jxm_116`, Tống thương quân `jxm_115`, Đao Khách `jxm_67`, Đao Tuyệt `jxm_131`, Kiếm Cuồng `jxm_129`, Nữ kiếm khách `jxm_336`, Kim đao binh `jxm_121`, Kim thương quân `jxm_120`, Kim tiễn binh `jxm_122`, Tà Tăng `jxm_85`, Pháp Sư Tây Hạ `jxm_728`, khuôn Sơn tặc `jxm_50`), không thêm MobDef.
+- **Vật phẩm kỹ năng sống** (server ghi "Sinh hoạt", bảng rơi của server không có): Hoàng Liên, Nhiễu Minh Đậu, Bích Huyết Sa, Hắc Khuyển Linh Huyết, Huyền Hạc Linh Huyết bán ở Ngự Các khóa 1 linh thạch khóa (`Shops.NGU_CAC_QUEST`, như Bánh Ngô). Tên, lời dẫn lấy nguyên `usable.txt`, `other.txt`; icon client ở atlas Jx2Goods ô 620 tới 624 (khối cuối `gen_goods.py`). Atlas nằm ngoài git: chỗ dựng chạy `GOODS_OUT=<tệp tạm> python3 -I Tools/Jx2Gen/gen_goods.py --chi-o 620-624` trên bản sao atlas rồi chép năm ô này.
+
+### 8.3 Auto
+
+- Auto chưa làm chuỗi này: `Bot.DataOk` (thêm cùng chuỗi Phạm Trọng Yêm) bỏ việc có người nhận trả đứng ngoài thành, mà km1 trả ở Thác Bạt Kỳ (Kiếm Môn quan), nên auto bỏ qua cả chuỗi (sim in "auto bỏ qua km1"). Người chơi tự làm được; khung cho auto gặp NPC ngoài thành đang do agent khác dựng.
+- Ghi lại cho khung đó (vòng này đã thử cho auto gặp NPC ngoài thành rồi bỏ, không đưa vào code): (1) đường vào phải tránh bãi quá sức chứ không chỉ quanh chỗ NPC đứng: Thác Bạt Kỳ cách bãi Tống đao binh cấp 44 khoảng 30 ô nhưng đường từ cửa Kiếm Môn quan đi sát bãi đó, Lạc Phách Sơn tặc đứng cách bãi Kim thương quân cấp 46 chín ô; (2) dò việc của người giao đứng ngoài thành bị nhịp dò `SIDE_SCAN` chặn khi còn việc ngoài bãi, auto về thành, thành lại chọn việc đó, chạy qua lại mãi (sim Thúy Yên chạy qua lại Thành Đô, Đường Môn, nghỉ lâu nhất 26 giờ), và thần hành giữa hai bãi tốn phí làm cạn tiền (sim Côn Lôn còn 2 đồng, chết 132 lần); (3) thủ lĩnh cuối ở Long Hổ động 1 dùng khuôn không có bãi trên map (hiện ở cửa động theo cấp nhân vật, `Game.CallElite`), nên `DataOk`, `FitsNow`, `QuestGoal` phải coi như thủ lĩnh ở map không có bãi; bước điều tra đặt quanh một bãi (`QuestStep.Near`: Rương độc dược, lầu canh, lương thảo) chỉ nên làm khi bãi đó vừa sức.
+
+### 8.4 Lệch server [Đ]
+
+- km1 do Hạ Hầu Cầm giao: server không có người giao (mật thư rơi từ Kim Phụng, k9 của game trả ở Hạ Hầu Cầm). k5 tới k9 vẫn do Hạ Hầu Cầm giao như cũ, chưa chuyển về Công Tôn Thư, Tử Hạc Chân Nhân (điểm 4 mục 10 của tài liệu nghiên cứu, chờ chủ dự án).
+- Tiền: 0, vì `GivePlayerAward` của server tắt `Earn`. Mỗi lần trả vẫn có 1 linh thạch khóa như mọi việc JX2 của game. Dòng nhật ký trả việc bỏ phần tiền, tinh thiết, thuốc bằng 0.
+- Đồ thưởng (trang sức cấp 30, 35, 40, quần cấp 33, 41, áo cấp 45 của `GivePlayerEquipment`): một món giáp ngẫu nhiên phẩm Tốt (`ItemQ` 1) như các việc k cũ; km20 server tặng hai món, ở đây một.
+- Vật rơi lấy từ một loại quái: server cho mọi quái của map rơi (Bố Trận đồ ở Kiếm Môn quan, Nhất Phẩm bài và thuốc giải ở Kiếm Các Thục đạo); bước thu vật của game chỉ đếm một loại, chọn Tống đao binh, Đao Tuyệt, Kiếm Cuồng.
+- Thủ lĩnh hiện ra ở bãi thay NPC server: Tây Hạ Tướng Lĩnh (mẫu server cấp 40) ở bãi Đao Khách cấp 39 thành cấp 41, Gia Luật Bá Nham (cấp 32) ở bãi Đao Tuyệt cấp 37 thành cấp 39, Đầu lĩnh Sơn tặc (cấp 32) ở cửa Long Hổ động 1 theo cấp nhân vật vì bãi Lưu Khấu ở đó cấp 59.
+- Rương độc dược (server là NPC đánh được), hai lầu canh và lương thảo (server dùng thuốc nổ `Item_hy.lua` trong 10 ô) là bước điều tra: đứng sát là xong. Pháp Sư Tây Hạ hạ là xong, không cần Phá Chú thủy.
+- Hai nhánh song song của server (Tổng binh, Tử Hạc Chân Nhân) làm nối tiếp: nhánh Tổng binh trước.
+- Cấp nhận việc lấy theo cấp bảng thưởng (server không chặn cấp; cột Level của `task_info` ghi 10). Bãi của chuỗi ở game là cấp 37 tới 46 (cấp mẫu server), nên người chơi cấp 30 nhận được việc nhưng nên đợi mạnh hơn; auto tự đợi.
+- Tên quái theo dữ liệu game (bảng đổi tên của client): Kim đao binh, Kim thương quân, Kim tiễn binh, Tống thương quân, Nữ kiếm khách; lời thoại server gọi Liêu binh, Tống quân tử sĩ, Nữ Hiệp Khách.
+- Chữ agent code viết thêm (ngoài thoại server): tên chuỗi "Công Tôn Thư: Kiếm Môn quan", tên việc km1 tới km22 (một phần theo khóa kinh nghiệm server: Binh phân lưỡng lộ, Dã hỏa liệu nguyên, Long Hổ thôn sơn hà), câu đầu lời giao km1, các câu kể trong ngoặc vuông và lời kể khi xong bước (dựa trên `Msg2Player`, `TaskTip` của server). Ghi ở mục "Chưa chốt" của `giao-dien/the-gioi.md`.
+
+### 8.5 Kiểm
+
+- `Tests/EditMode/KiemMonQuanTests.cs`: dữ liệu đúng bảng mục 8.1 (danh vọng, kinh nghiệm từng lần trả, tiền 0, nối liền sau k9, NPC, bãi, món Ngự Các khóa); đi hết 22 việc bằng lệnh công khai (nhận, nộp món, gặp, trả), mỗi lần trả cộng đúng danh vọng, kinh nghiệm của server, cả chuỗi 272; NPC mới đứng ô đi được, đi tới được từ cửa map, không nhận thư sư môn; hạ Tống đao binh đếm cho km2, phá năm Rương độc dược, Đầu lĩnh Sơn tặc hiện ở cửa Long Hổ động 1 cấp nhân vật + 2; auto không nhận km1. 23 việc JX2 cũ giữ số danh vọng (cộng 450).
+- Sim 64 giờ trên origin/main trước và sau: trùng từng dòng, chỉ thêm "km1" vào dòng "auto bỏ qua" ở chín phái đã xong k9 (Nga Mi chưa tới k9).
+
