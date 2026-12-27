@@ -27,7 +27,7 @@ namespace LacKiem.Bot
         bool HkHold(double dt)
         {
             var g = G; var w = g.Hk;
-            if (w == null || Hunt || w.Key == hkQuit || g.HkAutoWhy() != null) return HkBack();
+            if (w == null || Errand || w.Key == hkQuit || g.HkAutoWhy() != null) return HkBack();
             if (w.Key != hkKey) { hkKey = w.Key; hkDeaths = 0; hkArrived = false; hkRevive = false; }
             var p = g.Player; string here = g.Map.Def.Id;
             if (here != w.Map)

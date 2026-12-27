@@ -61,7 +61,7 @@ namespace LacKiem.Bot
         /// <summary>Giây đã chờ trong phó bản trước khi auto tự chọn (lời đáp ải 2, sang ải kế)</summary>
         double dunWait;
         /// <summary>Auto chỉ đánh, nhặt quanh chỗ bật; trong phó bản (Tàng Kiếm) cũng vậy, không bỏ ải đi làm nhiệm vụ</summary>
-        bool Simple => (!Cfg.AutoQuest && !Hunt) || G.Dungeon != null;
+        bool Simple => (!Cfg.AutoQuest && !Errand) || G.Dungeon != null;
         /// <summary>
         /// Tự làm truy nã (nút Bắt đầu ở tab Truy nã của bảng theo dõi, chủ dự án 25/12/2026): về thành gặp Bổ đầu nhận và trả lệnh, đi tới
         /// bãi quái truy nã, chỉ đánh quái đó (không giới hạn số lần mỗi ngày); người chơi tự di chuyển, hay chết liên tiếp thì dừng
@@ -84,11 +84,14 @@ namespace LacKiem.Bot
             anchor = null; anchorMap = null; backTo = null; reanchor = true; idleSaid = false;
             Set("Bắt đầu"); G.Log("Bật auto.", "bot");
         }
-        public void Stop() { On = false; Hunt = false; G.C.BotOn = false; G.PickQ = 0; G.Stop(); Set("Đang tắt"); G.Log("Tắt auto.", "bot"); }
+        public void Stop() { On = false; Hunt = false; SectRun = false; G.C.BotOn = false; G.PickQ = 0; G.Stop(); Set("Đang tắt"); G.Log("Tắt auto.", "bot"); }
         /// <summary>Người chơi vừa điều khiển tay: nhường quyền vài giây rồi làm tiếp</summary>
         public void Yield(double sec = 4) { if (On) { Paused = sec; Set("Nhường tay lái"); reanchor = true; backTo = null; } }
-        /// <summary>Người chơi tự di chuyển (phím, joystick, bấm đất, nút Tới nơi): đang tự làm truy nã thì dừng hẳn, không thì nhường như Yield</summary>
-        public void Moved(double sec = 4) { if (Hunt) StopHunt("Tự di chuyển nên dừng truy nã."); else Yield(sec); }
+        /// <summary>
+        /// Người chơi tự di chuyển (phím, joystick, bấm đất, nút Tới nơi): đang tự làm truy nã hay việc sư môn (Bot.SuMon.cs) thì dừng hẳn,
+        /// không thì nhường như Yield
+        /// </summary>
+        public void Moved(double sec = 4) { if (Hunt) StopHunt("Tự di chuyển nên dừng truy nã."); else if (SectRun) StopSect(SECT_MOVED); else Yield(sec); }
         /// <summary>Bắt đầu tự làm truy nã (bật auto nếu đang tắt); trả lý do không bắt đầu được, null là đã bắt đầu</summary>
         public string StartHunt()
         {
@@ -96,7 +99,8 @@ namespace LacKiem.Bot
             if (g.C.Lvl < BOUNTY_LVL) return $"Truy nã mở từ cấp {Js.Grp(BOUNTY_LVL)}.";
             if (!g.C.Bounty.On && g.BountyWhy() != null) return g.BountyWhy();
             if (!On) Start();
-            Hunt = true; Paused = 0; deathsAt = new List<double>(); Set("Truy nã"); g.Log("Bắt đầu tự làm truy nã.", "bot"); return null;
+            // Không chạy cùng tự làm việc sư môn: bật truy nã thì tắt việc sư môn
+            SectRun = false; Hunt = true; Paused = 0; deathsAt = new List<double>(); Set("Truy nã"); g.Log("Bắt đầu tự làm truy nã.", "bot"); return null;
         }
         /// <summary>Dừng tự làm truy nã và tắt auto; why là dòng nhật ký nói lý do</summary>
         public void StopHunt(string why = null) { if (!Hunt) return; if (why != null) G.Log(why, "bot"); Stop(); }
@@ -166,6 +170,7 @@ namespace LacKiem.Bot
             if (HkHold(dt)) return;
             if (Simple) { ThinkSimple(dt); return; }
             if (Hunt) { ThinkHunt(dt); return; }
+            if (SectRun) { ThinkSect(dt); return; }
             WatchSide(dt); WatchSect(dt); WatchDaily(dt);
             if (c.Sect == "tanthu" && c.Lvl >= Skills.SECT_JOIN_LVL && string.IsNullOrEmpty(f.AutoSect) && !sectHint) { sectHint = true; g.Log("Đủ cấp bái sư. Gặp Sứ giả Tịch Phong trong trấn để chọn môn phái, hoặc chọn phái tự nhập trong Chỉnh auto.", "bot"); }
             // Trong trận lôi đài (map lôi đài tính là thành) auto vẫn đánh như ở bãi
@@ -299,12 +304,14 @@ namespace LacKiem.Bot
                 if (!hereOk && anchorMap != null) backTo = anchorMap;
                 g.Revive(Cfg.ReviveHere); deadT = 0; resting = false; return;
             }
-            if (Hunt && deathsAt.Count >= BotConfig.ANCHOR_DEATHS)
+            if (Errand && deathsAt.Count >= BotConfig.ANCHOR_DEATHS)
             {
                 deathsAt = new List<double>(); g.Revive(false); deadT = 0;
-                StopHunt("Chết " + Js.Grp(BotConfig.ANCHOR_DEATHS) + " lần liên tiếp ở bãi truy nã, dừng truy nã."); return;
+                if (Hunt) StopHunt("Chết " + Js.Grp(BotConfig.ANCHOR_DEATHS) + " lần liên tiếp ở bãi truy nã, dừng truy nã.");
+                else StopSect(SectDeathsMsg());
+                return;
             }
-            if (!Hunt && deathsAt.Count >= 2 && Caution < 6) { Caution += 2; deathsAt = new List<double>(); g.Log("Chết liên tiếp, auto chuyển sang bãi dễ hơn.", "bot"); }
+            if (!Errand && deathsAt.Count >= 2 && Caution < 6) { Caution += 2; deathsAt = new List<double>(); g.Log("Chết liên tiếp, auto chuyển sang bãi dễ hơn.", "bot"); }
             g.Revive(Cfg.ReviveHere); deadT = 0; resting = false;
         }
 
@@ -354,12 +361,12 @@ namespace LacKiem.Bot
             }
             // Auto trong game không đụng tới đồ: không mặc, không phân giải (chủ dự án chốt ở trang "Duyệt bộ đồ JX2" 22/12/2026); chỉ sim
             // (AutoQuest bật) còn tự thay đồ để đo nhịp lên cấp như người chơi có thay đồ
-            if (f.AutoEquip && !Simple && !Hunt && g.Rev != pearlRev) { pearlRev = g.Rev; if (g.PearlWhy() == null) PearlUp(); }
+            if (f.AutoEquip && !Simple && !Errand && g.Rev != pearlRev) { pearlRev = g.Rev; if (g.PearlWhy() == null) PearlUp(); }
             // Vật phẩm danh vọng ba phe: dùng khi phe đã mở (Game.DvUseWhy)
-            if (DvOn() && !Simple && !Hunt && g.Rev != dvRev) { dvRev = g.Rev; foreach (var id in DanhVong.GOODS) for (int k = 0; k < 1000 && g.UseGoodsWhy(id) == null; k++) g.UseGoods(id); }
+            if (DvOn() && !Simple && !Errand && g.Rev != dvRev) { dvRev = g.Rev; foreach (var id in DanhVong.GOODS) for (int k = 0; k < 1000 && g.UseGoodsWhy(id) == null; k++) g.UseGoods(id); }
             // Mật tịch là đồ ở ô 11 của JX2 nên theo cùng luật thay đồ: chỉ sim tự mang cuốn tốt hơn (mat-tich-day-du.md mục 8)
-            if (f.AutoEquip && !Simple && !Hunt && g.Rev != bookRev) { bookRev = g.Rev; BookUp(); }
-            if (c.Bag.Count == 0 || Simple || Hunt) return;
+            if (f.AutoEquip && !Simple && !Errand && g.Rev != bookRev) { bookRev = g.Rev; BookUp(); }
+            if (c.Bag.Count == 0 || Simple || Errand) return;
             // Chỉ so đồ lại khi túi hoặc chỉ số đổi (g.rev tăng), không làm mỗi nhịp
             if (f.AutoEquip && g.Rev != equipRev)
             {
@@ -540,6 +547,7 @@ namespace LacKiem.Bot
         Goal GoalOf()
         {
             if (Hunt) return HuntGoal();
+            if (SectRun) return SectRunGoal();
             var g = G; var c = g.C; var f = Cfg; var q = QuestGoal(); if (q != null) return q;
             var sg = SectGoal(); if (sg != null) return sg;
             // Việc hằng ngày của Võ Lâm Sứ Giả, Thương Hội (Bot.SuGia.cs)
@@ -655,7 +663,8 @@ namespace LacKiem.Bot
         double sectN = -1, sectT = 0; int sectDrop = 0; bool sectOff = false;
         /// <summary>Số việc sư môn auto đã bỏ trong phiên này (sim in ra để soi)</summary>
         public int SectDropped => sectDrop;
-        bool SectOn() => Cfg.SectJobs && !sectOff && G.SectTaskOpen;
+        /// <summary>Auto được làm việc sư môn: công tắc trong Chỉnh auto (chưa thôi nhận trong phiên), hoặc đang tự làm việc sư môn</summary>
+        bool SectOn() => (SectRun || (Cfg.SectJobs && !sectOff)) && G.SectTaskOpen;
         /// <summary>Sứ giả môn phái auto tới: người của thành gần nhất; người đó không tới được thì sứ giả đầu tiên còn tới được ở thành khác</summary>
         NpcDef Envoy()
         {
@@ -694,13 +703,17 @@ namespace LacKiem.Bot
         {
             var g = G; var t = SectOn() ? g.SectTaskNow : null;
             if (t == null || g.SectTaskReady) { sectN = -1; sectT = 0; return; }
-            if (QuestGoal() != null) return;
+            // Tự làm việc sư môn thì không có nhiệm vụ nào chen vào: mọi lúc đều tính là đang làm việc sư môn
+            if (!SectRun && QuestGoal() != null) return;
             if (t.N != sectN) { sectN = t.N; sectT = 0; return; }
             if ((sectT += dt) > SECT_PATIENCE) DropSect("làm mãi không nhích");
         }
         void DropSect(string why)
         {
-            sectN = -1; sectT = 0; if (!G.AbandonSectTask()) return; sectDrop++;
+            sectN = -1; sectT = 0;
+            // Tự làm việc sư môn: không bỏ việc (bỏ là chuỗi của vòng về 0), dừng hẳn và báo lý do để người chơi tự xem
+            if (SectRun) { StopSect(SectStuckMsg(why)); return; }
+            if (!G.AbandonSectTask()) return; sectDrop++;
             if (sectDrop >= SECT_GIVEUP) { sectOff = true; G.Log("Auto thôi nhận việc sư môn trong phiên này: đã bỏ " + sectDrop + " việc, lần cuối vì " + why + ".", "bot"); }
             else G.Log("Auto bỏ việc sư môn đang làm: " + why + ".", "bot");
         }
@@ -722,6 +735,7 @@ namespace LacKiem.Bot
             // Điểm PK từ 4: lính canh không cho vào thành, auto ở lại bãi (chết rồi hồi sinh ở thành thì mới làm việc trong thành)
             if (g.PkTownBan && !g.Town) { town = null; return ""; }
             if (Hunt) { town = World.TownWith(here, "bounty"); var sw = StWhyTown(); if (sw != "") return sw; return g.StState == 1 ? "" : !c.Bounty.On ? "nhận truy nã" : c.Bounty.N >= c.Bounty.Need ? "trả truy nã" : ""; }
+            if (SectRun) return SectWhyTown(out town);
             town = World.TownWith(here, "sect"); if (!string.IsNullOrEmpty(f.AutoSect) && g.CanJoin(f.AutoSect)) return "bái sư";
             town = World.TownWith(here, "doctor");
             if (q.HaveH <= f.PotMin && c.Money >= q.PrH * 8) return "hết " + Economy.POTS["hp"][q.Th].Name;
@@ -870,7 +884,10 @@ namespace LacKiem.Bot
             // Trong trận lôi đài không về thành, không đổi bãi: rời đài là thua
             if (!Simple && g.Duel == null && (at.Count == 0 || push || (Chars.PotTotal(c, "hp") == 0 && p.Hp < p.St.HpMax * 0.35)))
             {
-                var why = WhyTown(out var town); if (why != "") { if (why != townWhy) g.Log("Về trấn: " + why + ".", "bot"); townWhy = why; Set("Về trấn: " + why); g.Travel(town ?? World.HubOf(g.Map.Def.Id)); return; }
+                var why = WhyTown(out var town);
+                // Tự làm việc sư môn có thể dừng ngay trong WhyTown (không tới được người nhận thư): không ra lệnh gì nữa
+                if (!On) return;
+                if (why != "") { if (why != townWhy) g.Log("Về trấn: " + why + ".", "bot"); townWhy = why; Set("Về trấn: " + why); g.Travel(town ?? World.HubOf(g.Map.Def.Id)); return; }
                 townWhy = "";
                 // Không đủ tiền thần hành thẳng giữa hai bãi thì vòng qua trấn (về trấn và từ trấn đi đều miễn phí); không thì auto
                 // đứng yên mãi ở bãi cũ (từng gặp: Võ Đang chết nhiều, hết tiền, đứng 3,7 giờ trong sim 7 giờ)
@@ -994,8 +1011,8 @@ namespace LacKiem.Bot
             if (m.Elite == true && !f.Elite) return false;
             // Chỉ đánh và nhặt: quái nào trong vòng quanh chỗ bật auto cũng đánh, không xét cấp (người chơi tự chọn bãi)
             if (Simple) return anchor != null && Dist(m.X, m.Y, anchor.X, anchor.Y) <= BotConfig.ANCHOR_R;
-            // Truy nã: quái của lệnh thì đánh, không xét cấp (Bổ đầu đã chọn bãi hợp cấp, thiếu bãi thì có lúc cao hơn)
-            if (Hunt && !string.IsNullOrEmpty(go.Mob) && m.Def.Id == go.Mob) return true;
+            // Truy nã, tự làm việc sư môn: quái của lệnh, của việc thì đánh, không xét cấp (Bổ đầu, sứ giả đã chọn bãi hợp cấp, thiếu bãi thì có lúc cao hơn)
+            if (Errand && !string.IsNullOrEmpty(go.Mob) && m.Def.Id == go.Mob) return true;
             if (m.Elite == true && m.Lvl > G.C.Lvl + 1 - Caution) return false;
             if (!string.IsNullOrEmpty(go.Mob) && !go.Boss && m.Def.Id != go.Mob) return false;
             // Quái thấp hơn quá GREY_LVL cấp (cùng ngưỡng quái thôi phát hiện xa ở Game.TickMob) không tự đi đánh, trừ quái nhiệm vụ:
@@ -1272,7 +1289,7 @@ namespace LacKiem.Bot
             for (int i = 0; i < m.Camps.Count; i++)
             {
                 var cp = m.Camps[i];
-                if (!string.IsNullOrEmpty(go.Mob) && !go.Boss && cp.Mob != go.Mob) continue; if (cp.Lvl > mx && !Hunt) continue;
+                if (!string.IsNullOrEmpty(go.Mob) && !go.Boss && cp.Mob != go.Mob) continue; if (cp.Lvl > mx && !Errand) continue;
                 if (danger && Dist(cp.X, cp.Y, m.Boss.X, m.Boss.Y) < 7) continue;
                 double vis = visited.TryGetValue(i, out var vt) ? vt : -999;
                 int ci = i;

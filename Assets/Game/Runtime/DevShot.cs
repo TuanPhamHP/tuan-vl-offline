@@ -101,6 +101,11 @@ namespace LacKiem.Runtime
         bool charSelBegun, charSelDone;
         /// <summary>Đang chụp màn chọn nhân vật: App.Begin không nạp ô lưu nào mà gọi BeginCharSel</summary>
         public bool CharSel => charSelOut != null;
+        /// <summary>
+        /// -lk-sumon cùng -lk-hud: soi dòng sư môn của bảng theo dõi và nút Bắt đầu, Dừng cỡ mới (SuMonShots): ảnh &lt;tệp -lk-hud bỏ đuôi&gt;_su-mon.png,
+        /// _su-mon-chay.png, _truy-na.png, in dòng "[LK layout]" như -lk-layout
+        /// </summary>
+        bool hudSuMon;
 
         /// <summary>Đọc tham số dòng lệnh; trả về ô lưu muốn dùng (mặc định giữ nguyên)</summary>
         public static int Setup(App app, int slot)
@@ -158,6 +163,7 @@ namespace LacKiem.Runtime
                 d.hudOrn = Arg(a, "-lk-ts");
                 d.hudDmg = Array.IndexOf(a, "-lk-dmg") >= 0;
                 d.hudLayout = Array.IndexOf(a, "-lk-layout") >= 0;
+                d.hudSuMon = Array.IndexOf(a, "-lk-sumon") >= 0;
                 d.fxDir = fx; d.fxSect = Arg(a, "-lk-fxsect") ?? "vodang"; d.fxOnly = Arg(a, "-lk-fxonly"); d.fxMap = Arg(a, "-lk-fxmap") ?? "truclam";
                 if (int.TryParse(Arg(a, "-lk-fxlv"), out var lv)) d.fxLv = lv;
             }
@@ -726,6 +732,7 @@ namespace LacKiem.Runtime
             if (hudOrn != null) { yield return OrnShots(app); yield break; }
             if (hudDmg) { yield return DmgShots(app); yield break; }
             if (hudLayout) { yield return LayoutShots(app); yield break; }
+            if (hudSuMon) { yield return SuMonShots(app); yield break; }
             // Soi hình đồ rơi (-lk-drops): rải đồ thử quanh người chơi, hiện tên mọi món
             if (hudDrops) { g.TestDrops(); DropView.DevNames = true; }
             // Soi hàng icon trạng thái (-lk-buffs): bật Vô Ngã Tâm Pháp, uống một bình sinh lực và một bình nội lực
@@ -1946,6 +1953,48 @@ namespace LacKiem.Runtime
                 for (int i = 0; i < 60; i++) { g.Player.Hp = g.Player.St.HpMax; yield return null; }
             }
             yield return Shot("pho-ban");
+            cam.targetTexture = null; hud.RenderTo(null);
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.Exit(0);
+#else
+            Application.Quit();
+#endif
+        }
+
+        /// <summary>
+        /// Cảnh soi dòng sư môn (-lk-sumon): rời thử võ công, nâng nhân vật như cảnh Tàng Kiếm của -lk-layout, đứng cạnh sứ giả môn phái và nhận
+        /// một việc; chụp tab Nhiệm vụ đang mở có việc sư môn, nút Bắt đầu (su-mon); bấm Bắt đầu, nút thành Dừng (su-mon-chay), tắt lại; rồi tab
+        /// Truy nã với nút cùng cỡ (truy-na). Mỗi ảnh in kết quả Hud.LayoutCheck như -lk-layout
+        /// </summary>
+        IEnumerator SuMonShots(App app)
+        {
+            var g = app.G; var cam = app.View.Cam; var hud = app.Hud;
+            var rw = new RenderTexture(hudW, hudH, 24); var ru = new RenderTexture(hudW, hudH, 24);
+            cam.targetTexture = rw; hud.RenderTo(ru);
+            string stem = hudOut.EndsWith(".png") ? hudOut.Substring(0, hudOut.Length - 4) : hudOut;
+            IEnumerator Shot(string name, float wait = 1.5f)
+            {
+                yield return new WaitForSecondsRealtime(wait);
+                var w = Read(rw); var u = Read(ru); var pw = w.GetPixels32(); var pu = u.GetPixels32();
+                for (int i = 0; i < pw.Length; i++) { float k = 1 - pu[i].a / 255f; pw[i] = new Color32((byte)Mathf.Min(255, pu[i].r + pw[i].r * k), (byte)Mathf.Min(255, pu[i].g + pw[i].g * k), (byte)Mathf.Min(255, pu[i].b + pw[i].b * k), 255); }
+                w.SetPixels32(pw); w.Apply(); System.IO.File.WriteAllBytes(stem + "_" + name + ".png", w.EncodeToPNG()); Destroy(w); Destroy(u);
+                var sum = hud.LayoutCheck(out var pairs);
+                Debug.Log("[LK layout] " + name + ": " + sum);
+                foreach (var pr in pairs) Debug.Log("[LK layout] " + name + "   " + pr);
+            }
+            g.EndTest(); g.C.Stat.Time = Math.Max(g.C.Stat.Time, 3600 * 40);
+            if (g.C.Sect == "tanthu") g.TestBoost("vodang"); else g.TestBoost(g.C.Sect, string.IsNullOrEmpty(g.C.Branch) ? null : g.C.Branch);
+            g.Player.Buffs.Add(new LacKiem.Core.Buff { Id = "shot_vo_dich", Name = "Chụp", T = 1e6, Dur = 1e6, Inv = true, Good = true });
+            var en = g.SectEnvoy();
+            if (en != null) yield return NearNpc(app, g, en.Id); else Debug.Log("[LK layout] không thấy sứ giả môn phái");
+            if (g.SectTaskNow == null && !g.AcceptSectTask()) Debug.Log("[LK layout] không nhận được việc sư môn");
+            hud.DevTracker(0, true); yield return Shot("su-mon", 2);
+            // Bấm Bắt đầu như người chơi (App.ToggleSect); chụp ngay, trước khi auto kịp thần hành đi
+            app.ToggleSect(); yield return Shot("su-mon-chay", 0.4f);
+            if (app.B.SectRun) app.ToggleSect();
+            g.Stop();
+            hud.DevTracker(1, true); yield return Shot("truy-na", 0.8f);
+            hud.DevTracker(0, false);
             cam.targetTexture = null; hud.RenderTo(null);
 #if UNITY_EDITOR
             UnityEditor.EditorApplication.Exit(0);

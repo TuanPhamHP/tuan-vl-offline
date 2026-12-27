@@ -30,7 +30,7 @@ namespace LacKiem.Bot
         bool LhHold(double dt)
         {
             var g = G; var w = g.Lh;
-            if (w == null || Hunt || w.Key == lhQuit || g.LhAutoWhy() != null) return LhBack();
+            if (w == null || Errand || w.Key == lhQuit || g.LhAutoWhy() != null) return LhBack();
             if (w.Key != lhKey) { lhKey = w.Key; lhDeaths = 0; lhArrived = false; lhRevive = false; }
             var p = g.Player; string here = g.Map.Def.Id;
             if (here != LanHoaGen.MAP)

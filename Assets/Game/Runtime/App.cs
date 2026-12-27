@@ -340,6 +340,8 @@ namespace LacKiem.Runtime
         public void ToggleBot() { if (B.On) B.Stop(); else B.Start(); }
         /// <summary>Nút Bắt đầu, Dừng ở tab Truy nã của bảng theo dõi: tự làm truy nã (Bot.StartHunt); không bắt đầu được thì báo lý do</summary>
         public void ToggleHunt() { if (B.Hunt) B.StopHunt("Dừng truy nã."); else { var why = B.StartHunt(); if (why != null) Hud.Toast(why); } }
+        /// <summary>Nút Bắt đầu, Dừng ở dòng sư môn (tab Nhiệm vụ) của bảng theo dõi: tự làm việc sư môn (Bot.StartSect); không bắt đầu được thì báo lý do</summary>
+        public void ToggleSect() { if (B.SectRun) B.StopSect("Dừng việc sư môn."); else { var why = B.StartSect(); if (why != null) Hud.Toast(why); } }
 
         public void Pot(string k)
         {

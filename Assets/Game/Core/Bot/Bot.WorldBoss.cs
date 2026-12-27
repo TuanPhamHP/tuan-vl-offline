@@ -31,7 +31,7 @@ namespace LacKiem.Bot
         bool WbHold(double dt)
         {
             var g = G; var w = g.Wb;
-            if (w == null || Hunt || w.Key == wbQuit || g.WbAutoWhy() != null) return WbBack();
+            if (w == null || Errand || w.Key == wbQuit || g.WbAutoWhy() != null) return WbBack();
             if (w.Key != wbKey) { wbKey = w.Key; wbDeaths = 0; wbArrived = false; wbRevive = false; }
             var p = g.Player; string here = g.Map.Def.Id;
             if (w.Status == "live")

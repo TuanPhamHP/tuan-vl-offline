@@ -1,5 +1,6 @@
 // Nhiệm vụ sư môn (docs/thiet-ke/nhiem-vu-v2.md mục 6): nhận, tiến độ, trả cho ba loại việc; thưởng vòng; trần mỗi ngày; bỏ việc;
-// chỉ dành cho người đã nhập môn; gieo việc tất định; save đi về và migrate bản 11 lên 12.
+// chỉ dành cho người đã nhập môn; gieo việc tất định; save đi về và migrate bản 11 lên 12; auto chung làm xen việc sư môn và nút tự làm
+// việc sư môn (Bot.SectRun).
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -311,6 +312,48 @@ namespace LacKiem.Tests
             var g2 = Joined(42, "duongmon", 10); g2.C.Bot.SectJobs = false; var b2 = new LacKiem.Bot.Bot(g2); b2.Start();
             for (int i = 0; i < 72000 / 2; i++) { g2.Tick(0.05); b2.Tick(0.05); foreach (var e in g2.Events) b2.OnEvent(e); g2.Events.Clear(); }
             Assert.IsTrue(g2.SectTaskNow == null && g2.Sumon.Done == 0, "tắt công tắc mà auto vẫn nhận việc sư môn");
+        }
+
+        [Test]
+        public void AutoRiengSuMonLamMotVongRoiDung()
+        {
+            // Nút Bắt đầu ở dòng sư môn của bảng theo dõi (Bot.SectRun, chủ dự án 27/12/2026): Tân Thủ không bắt đầu được; bật việc sư môn thì
+            // tắt truy nã và ngược lại; tự di chuyển thì dừng; còn đúng một vòng (10 việc) trong ngày thì auto nhận, làm, trả đủ 10 việc liên
+            // tiếp (khép vòng) rồi tự dừng vì hết lượt. Nhân vật thử nhanh Dương Gia như test tự làm truy nã
+            var c0 = Chars.SimChar("Tân Thủ", BotConfig.DefaultBot(), "tho"); c0.Bot.AutoQuest = false; var g0 = new Game(c0, 5); c0.Lvl = 30;
+            var b0 = new LacKiem.Bot.Bot(g0);
+            Assert.IsNotNull(b0.StartSect(), "Tân Thủ bắt đầu được tự làm việc sư môn"); Assert.IsFalse(b0.On || b0.SectRun);
+
+            var c = Chars.SimChar("Đệ tử", BotConfig.DefaultBot(), "tho"); c.Bot.AutoQuest = false; var g = new Game(c, 7);
+            c.Lvl = 20; Assert.IsTrue(g.TestBoost("duonggia")); c.Lvl = 20; g.Refresh();
+            var b = new LacKiem.Bot.Bot(g);
+            Assert.IsNull(b.StartHunt()); Assert.IsTrue(b.Hunt);
+            Assert.IsNull(b.StartSect()); Assert.IsTrue(b.On && b.SectRun && !b.Hunt, "bật việc sư môn mà truy nã chưa tắt");
+            Assert.IsNull(b.StartHunt()); Assert.IsTrue(b.On && b.Hunt && !b.SectRun, "bật truy nã mà việc sư môn chưa tắt");
+            Assert.IsNull(b.StartSect()); b.Moved(); Assert.IsFalse(b.SectRun || b.On || b.Hunt, "tự di chuyển mà chưa dừng việc sư môn");
+            var s = g.Sumon; s.Day = Economy.DayOf(c.Epoch); s.Today = Economy.SUMON_DAILY - Economy.SUMON_ROUND; double r0 = s.Rounds, d0 = s.Done;
+            g.Events.Clear();
+            Assert.IsNull(b.StartSect()); Assert.IsTrue(b.On && b.SectRun);
+            int stuck = 0; string stop = null;
+            for (int i = 0; i < 72000 * 3 && b.SectRun; i++)
+            {
+                g.Tick(0.05); b.Tick(0.05);
+                foreach (var e in g.Events)
+                {
+                    b.OnEvent(e);
+                    if (!(e is LogEvent l)) continue;
+                    if (l.Text.StartsWith("Bị kẹt", StringComparison.Ordinal)) stuck++;
+                    if (l.Text.IndexOf("dừng việc sư môn", StringComparison.OrdinalIgnoreCase) >= 0) stop = l.Text;
+                }
+                g.Events.Clear();
+            }
+            Assert.IsFalse(b.SectRun || b.On, "chạy 3 giờ mà auto chưa tự dừng (đang: " + b.Status + ", hôm nay " + s.Today + " việc)");
+            Assert.AreEqual(Economy.SUMON_DAILY, s.Today, "dừng trước khi hết lượt: " + stop);
+            Assert.AreEqual(d0 + Economy.SUMON_ROUND, s.Done, "số việc đã trả");
+            Assert.AreEqual(r0 + 1, s.Rounds, "trả 10 việc liên tiếp mà không khép vòng");
+            Assert.AreEqual("Hôm nay đã trả đủ " + Js.Grp(Economy.SUMON_DAILY) + " việc sư môn. Dừng việc sư môn.", stop);
+            Assert.LessOrEqual(stuck, 1, "auto bị kẹt khi tự làm việc sư môn");
+            Assert.IsNotNull(b.StartSect(), "hết lượt mà vẫn bắt đầu được"); Assert.IsFalse(b.On);
         }
     }
 }

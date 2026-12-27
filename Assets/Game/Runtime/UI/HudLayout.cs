@@ -32,7 +32,9 @@ namespace LacKiem.Runtime
         Label lvlTxt, mmName, mmXY, questTitle, bountyTxt, infoTxt, qHpN, qMpN, qAutoN, bountyDay;
         /// <summary>Tab Truy nã: hàng số lần hôm nay và nút Bắt đầu, Dừng tự làm truy nã (Bot.Hunt)</summary>
         VisualElement bountyRow; Button bountyBtn;
-        /// <summary>Nút Bắt đầu, Dừng của truy nã: gấp 1,5 nút cũ (cao 24, chữ 12; chủ dự án 27/12/2026); rộng tối thiểu vừa chữ "Bắt đầu" để đổi sang "Dừng" không xô hàng</summary>
+        /// <summary>Tab Nhiệm vụ, dưới các việc đang theo dõi: hàng số việc sư môn hôm nay và nút Bắt đầu, Dừng tự làm việc sư môn (Bot.SectRun); chỉ hiện khi đã nhập môn</summary>
+        VisualElement sectRow; Button sectBtn; Label sectDay; bool sectShown;
+        /// <summary>Nút Bắt đầu, Dừng của truy nã và sư môn: gấp 1,5 nút cũ (cao 24, chữ 12; chủ dự án 27/12/2026); rộng tối thiểu vừa chữ "Bắt đầu" để đổi sang "Dừng" không xô hàng</summary>
         const float RUN_BTN_H = 36, RUN_BTN_W = 86; const int RUN_BTN_FS = 18;
         readonly List<Label> keyLabels = new List<Label>();
         readonly List<VisualElement> questTabs = new List<VisualElement>(), logTabs = new List<VisualElement>();
@@ -229,6 +231,7 @@ namespace LacKiem.Runtime
             questBox.Add(questLine);
             questBody = El(); questBody.style.overflow = Overflow.Hidden;
             track = El(); questBody.Add(track);
+            sectRow = RunRow(out sectDay, out sectBtn, () => app?.ToggleSect()); sectRow.style.display = DisplayStyle.None; questBody.Add(sectRow);
             bountyTxt = Ui.UseBold(Lbl("", 14, "#fff3d6")); questBody.Add(bountyTxt);
             bountyRow = RunRow(out bountyDay, out bountyBtn, () => app?.ToggleHunt());
             questBody.Add(bountyRow);
@@ -944,7 +947,7 @@ namespace LacKiem.Runtime
         }
 
         /// <summary>
-        /// Hàng chữ số lần hôm nay và nút Bắt đầu, Dừng (truy nã): chữ co lại, cắt bằng dấu ba chấm khi hàng hẹp, nút không co, nên hàng
+        /// Hàng chữ số lần hôm nay và nút Bắt đầu, Dừng (truy nã, sư môn): chữ co lại, cắt bằng dấu ba chấm khi hàng hẹp, nút không co, nên hàng
         /// không xuống dòng hay tràn ở màn dọc (bảng rộng 212 điểm) lẫn màn ngang
         /// </summary>
         VisualElement RunRow(out Label day, out Button btn, Action fn)
@@ -966,6 +969,7 @@ namespace LacKiem.Runtime
             questBody.style.display = open ? DisplayStyle.Flex : DisplayStyle.None;
             questFoldArt.Kind = "up";
             track.style.display = questTab == 0 ? DisplayStyle.Flex : DisplayStyle.None;
+            sectRow.style.display = questTab == 0 && sectShown ? DisplayStyle.Flex : DisplayStyle.None;
             bountyTxt.style.display = bountyRow.style.display = questTab == 1 ? DisplayStyle.Flex : DisplayStyle.None;
             partyBody.style.display = questTab == 2 ? DisplayStyle.Flex : DisplayStyle.None;
             partyStrip.style.display = partyCount > 0 && (!open || questTab != 2) ? DisplayStyle.Flex : DisplayStyle.None;
@@ -1224,6 +1228,13 @@ namespace LacKiem.Runtime
                     : bo.N >= bo.Need ? $"Đủ số truy nã {World.MOBS[bo.Mob]?.Name}, về trấn trả." : $"{World.MOBS[bo.Mob]?.Name}: {Fmt.Num(bo.N)}/{Fmt.Num(bo.Need)}");
                 SetText(bountyDay, $"Hôm nay đã trả {Fmt.Num(g.BountyToday())} lần");
                 string hl = bot.Hunt ? "Dừng" : "Bắt đầu"; if (bountyBtn.text != hl) bountyBtn.text = hl;
+            }
+            // Dòng sư môn (tab Nhiệm vụ): chỉ hiện khi đã nhập môn
+            bool so = g.SectTaskOpen; if (so != sectShown) { sectShown = so; QuestShow(); }
+            if (questTab == 0 && so)
+            {
+                SetText(sectDay, $"Việc sư môn hôm nay {Fmt.Num(Economy.SUMON_DAILY - g.SectTaskLeft)}/{Fmt.Num(Economy.SUMON_DAILY)}");
+                string sl = bot.SectRun ? "Dừng" : "Bắt đầu"; if (sectBtn.text != sl) sectBtn.text = sl;
             }
         }
 
