@@ -184,6 +184,8 @@ namespace LacKiem.Runtime
                 for (int i = 0; i < k.Length && i < ChanVoData.LAYERS; i++) wb.Cv.L[i] = Math.Round(a.L[i].Lo + (a.L[i].Hi - a.L[i].Lo) * k[i]);
                 wb.Cv.Layer = 5; wb.Cv.Pts = Math.Round(a.L[4].Need * 0.4);
             }
+            // Ô lưu thử mang điểm PK thì nút Tu luyện báo lý do PK: xóa để ảnh thấy trạng thái thường
+            if (g.C.Pk != null) g.C.Pk.Pts = 0;
             g.C.LichLuyen = 1200; g.C.TuVi = Math.Max(g.C.TuVi, 90000); g.C.Mats[ChanVoData.TINH_HOA] = 12; g.C.Mats[ChanVoData.THU_KY] = 2;
             g.Refresh(); g.Rev++;
         }

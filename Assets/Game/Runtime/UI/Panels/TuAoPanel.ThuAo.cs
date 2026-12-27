@@ -38,7 +38,8 @@ namespace LacKiem.Runtime.UI
             var glow = new Image { image = ItemArt.Glow, scaleMode = ScaleMode.StretchToFill, tintColor = Theme.Col(tone.Ac2, 0.12f + tone.Aura * 0.45f), pickingMode = PickingMode.Ignore };
             Abs(glow); glow.style.left = glow.style.right = Length.Percent(8); glow.style.top = Length.Percent(12); glow.style.bottom = Length.Percent(6);
             f.Add(glow);
-            var fig = GearUi.El(); Abs(fig, 0, 0, 0, 0); fig.pickingMode = PickingMode.Ignore;
+            // Vòng sáng nhích lên dưới chân người (khung thử thấp hơn khung bảng Nhân vật), không đè dòng "Kéo ngang để xoay"
+            var fig = GearUi.El(); Abs(fig, 0, 0, 0, 0); fig.style.bottom = 16; fig.pickingMode = PickingMode.Ignore;
             var ground = Theme.Col(tone.Ac, 0.3f);
             fig.generateVisualContent += ctx => CharPanel.DrawGround(ctx.painter2D, fig.contentRect, ground);
             fig.RegisterCallback<GeometryChangedEvent>(_ => fig.MarkDirtyRepaint());
