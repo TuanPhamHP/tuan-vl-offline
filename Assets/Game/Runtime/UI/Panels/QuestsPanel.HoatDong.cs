@@ -32,7 +32,7 @@ namespace LacKiem.Runtime.UI
         static readonly string[] HD_INTRO =
         {
             "Mỗi ngày hai bận, một vị cao thủ rảnh việc ra đứng giữa map cho cả giang hồ đánh hội đồng hai mươi phút. Hắn hiền lắm, không ai đụng thì không đụng ai, khổ nỗi lần nào cũng có người đụng. Nhớ chém ít nhất một nhát: không góp công thì chỉ được đứng xem người khác mở hộp.",
-            "Trang chủ mất kiếm báu, nhìn ai cũng ra kẻ trộm, nên khách tới nhà được đón bằng chó canh. Rủ đủ năm người năm phái, đánh từ chó giữ cổng lên tới trưởng lão trong gác. Lượt đầu miễn phí, từ lượt hai phải nộp thiếp: đến ăn đòn mà vẫn phải mua vé.",
+            "Trang chủ mất kiếm báu, nhìn ai cũng ra kẻ trộm, nên khách tới nhà được đón bằng chó canh. Rủ đủ năm người năm phái, đánh từ chó giữ cổng lên tới trưởng lão trong gác. Ba lượt đầu miễn phí, từ lượt bốn phải nộp thiếp: đến ăn đòn mà vẫn phải mua vé.",
             "Bên mình hai mươi người, bên kia hai mươi lăm. Quân sư gọi đó là lấy ít địch nhiều, phòng tuyển quân gọi đó là hết người. Gục thì nằm mười giây rồi dậy đánh tiếp, không mất gì ngoài sĩ diện. Bỏ về giữa trận bị tính thua, và mười chín người kia sẽ nhớ mặt.",
         };
         /// <summary>Dòng nhỏ dưới bốn nút mức Tàng Kiếm, theo thứ tự TangKiem.TIERS</summary>
@@ -628,7 +628,7 @@ namespace LacKiem.Runtime.UI
             // Tàng Kiếm vàng (Game.GiveHk): mọi trùm ở mọi mức có TangKiem.BOSS_HK_P; trùm ải 5 ở mức cao nhất, người chơi từ cấp TangKiem.HK_LVL quay thêm
             {
                 bool top = tier >= TangKiem.TIERS[TangKiem.TIERS.Length - 1];
-                var hk = new GiftGroup { Title = "Tàng Kiếm vàng", Note = top ? $"mỗi trùm {Fmt.Num(TangKiem.BOSS_HK_P * 100)}%, trùm ải 5 từ cấp {Fmt.Num(TangKiem.HK_LVL)} thêm lượt" : $"mỗi trùm {Fmt.Num(TangKiem.BOSS_HK_P * 100)}%" };
+                var hk = new GiftGroup { Title = "Tàng Kiếm vàng", Note = top ? $"{Fmt.Num(TangKiem.BOSS_HK_P * 100)}%, trùm ải 5 thêm lượt" : $"mỗi trùm {Fmt.Num(TangKiem.BOSS_HK_P * 100)}%" };
                 foreach (var d in TangKiem.HK_DROP) hk.Gifts.Add(GearGift(g, Jx2Items.Get(TangKiem.HkTpl(d.Tpl, g.C.Gender)), TangKiem.HK_Q, "Tàng Kiếm vàng của trùm"));
                 r.Add(hk);
             }

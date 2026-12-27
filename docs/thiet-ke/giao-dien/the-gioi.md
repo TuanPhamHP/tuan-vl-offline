@@ -90,7 +90,7 @@ Lời dẫn boss (ba câu sau viết ngày 25/12/2026; game đọc từ `WbBoss.
 
 ### Tàng Kiếm Sơn Trang
 
-> Trang chủ mất kiếm báu, nhìn ai cũng ra kẻ trộm, nên khách tới nhà được đón bằng chó canh. Rủ đủ năm người năm phái, đánh từ chó giữ cổng lên tới trưởng lão trong gác. Lượt đầu miễn phí, từ lượt hai phải nộp thiếp: đến ăn đòn mà vẫn phải mua vé.
+> Trang chủ mất kiếm báu, nhìn ai cũng ra kẻ trộm, nên khách tới nhà được đón bằng chó canh. Rủ đủ năm người năm phái, đánh từ chó giữ cổng lên tới trưởng lão trong gác. Ba lượt đầu miễn phí, từ lượt bốn phải nộp thiếp: đến ăn đòn mà vẫn phải mua vé.
 
 | Dòng | Chữ | Dòng nhỏ |
 |---|---|---|
@@ -141,7 +141,7 @@ Chủ dự án chốt 25/12/2026: **phần thưởng hiện bằng tranh 2D có 
 | Tàng Kiếm | Trùm mỗi ải | chắc chắn một món | kinh nghiệm, áo bộ Tàng Kiếm theo lưu phái (phẩm 2, tranh áo theo mức), thần binh (phẩm 4), linh thạch {1}–{7} theo ải |
 | | Quái trong ải | {2}%, tinh anh {10}% | áo bộ Tàng Kiếm theo lưu phái, thần binh |
 | | Đồ quý của trùm | hiếm, theo ải | bộ tím đúng mẫu server ở mức 60 cho người chơi từ cấp 70; mức khác không còn món phẩm 3 ngẫu nhiên |
-| | Tàng Kiếm vàng | mỗi trùm {2}%, ở mức 60 thêm "trùm ải 5 từ cấp {80} thêm lượt" | Tử Kim mão, Kim Lũ Thường, Ô kim phục, Bảo Châu, Kỳ Thạch, Kim ấn, phẩm vàng (`TangKiem.HK_DROP`); hiện ở mọi mức |
+| | Tàng Kiếm vàng | mỗi trùm {2}%; mức 60: {2}%, trùm ải 5 thêm lượt | Tử Kim mão, Kim Lũ Thường, Ô kim phục, Bảo Châu, Kỳ Thạch, Kim ấn, phẩm vàng (`TangKiem.HK_DROP`); hiện ở mọi mức |
 | | Đủ {7} lượt trong ngày | nhận ở Sứ giả | kinh nghiệm, linh thạch khóa, Anh Hùng Thiếp |
 | Chiến trường | Hết trận | thua cũng có, ít hơn | điểm tích lũy, công trạng, kinh nghiệm |
 | | Đổi bằng điểm tích lũy | cần đủ quân hàm | trang bị Đô Thống, Tiên Phong, Tướng Quân, Nguyên Soái theo phe của người chơi |
@@ -199,7 +199,7 @@ Nguồn: Figma AI (GPT Flare) ngày 25/12/2026, hai ảnh `goc/tranh-dau.png` v�
 - Tranh riêng từng boss.
 - Việc thế giới JX2 chưa có dữ liệu nên Phụ tuyến đang trống.
 - Trang bị Tướng Quân và Nguyên Soái của JX2 dùng chung một icon, hai ô nhìn giống nhau, chỉ khác viền.
-- **Thẻ Tàng Kiếm theo luật rơi mới** (chủ dự án 27/12/2026: quái và trùm chỉ rơi thần binh, bộ Tàng Kiếm, Tàng Kiếm vàng, linh thạch; ba lượt miễn phí mỗi ngày): agent code đổi tên nhóm "Qua mỗi ải" thành "Trùm mỗi ải", thêm nhóm "Quái trong ải", câu ghi chú, dòng nhỏ "{3} lượt đầu miễn phí, từ lượt thứ {4} nộp 1 Anh Hùng Thiếp." và đầu thẻ món ("Bộ Tàng Kiếm của trùm", "Thần binh của trùm", "Tàng Kiếm vàng của trùm"). Cần agent thiết kế viết lại theo giọng các thẻ khác.
+- **Thẻ Tàng Kiếm theo luật rơi mới** (chủ dự án 27/12/2026: quái và trùm chỉ rơi thần binh, bộ Tàng Kiếm, Tàng Kiếm vàng, linh thạch; ba lượt miễn phí mỗi ngày): agent code đổi tên nhóm "Qua mỗi ải" thành "Trùm mỗi ải", thêm nhóm "Quái trong ải", câu ghi chú, dòng nhỏ "{3} lượt đầu miễn phí, từ lượt thứ {4} nộp 1 Anh Hùng Thiếp." và đầu thẻ món ("Bộ Tàng Kiếm của trùm", "Thần binh của trùm", "Tàng Kiếm vàng của trùm"); lời dẫn đổi "Lượt đầu miễn phí, từ lượt hai" thành "Ba lượt đầu miễn phí, từ lượt bốn" cho khớp luật. Cần agent thiết kế viết lại theo giọng các thẻ khác. Câu ghi chú nhóm dài quá khoảng 24 ký tự thì tên nhóm bị ép thành cột dọc.
 - Tranh tiền (Đồng) và tinh thiết chưa có (cùng mục Chưa chốt của `tranh-trang-bi.md`), nên phần thưởng tiền và tinh thiết của tab Nhiệm vụ đang ghi bằng một dòng chữ dưới hàng ô quà.
 - **Boss sư môn ở tab Hoạt động** (chủ dự án yêu cầu 26/12/2026, agent code dựng): tab con thứ chín, sau Kiếm Đãng (`QuestsPanel.HoatDong.cs`, `H_BSM`). Tranh đầu đang mượn tranh Boss thế giới (`boss`), lời dẫn là bản tạm của agent code (`BSM_INTRO`): cần agent thiết kế vẽ tranh `boss_su_mon` và viết lại lời dẫn theo giọng các thẻ khác. Các dòng: Cao thủ (bảy boss, map), Giờ ra, Báo danh (Đặc sứ Võ Lâm ở Dương Châu, điều kiện), Hôm nay; quà đội hạ boss và Túi cao thủ, Túi tùy thân đọc từ `BossSuMon`; nút Tới nơi đưa tới Đặc sứ khi chưa báo danh, tới map boss cùng phái khi boss đang ra.
 - **Boss Lan Hoa, Anh Tử ở tab Hoạt động** (chủ dự án yêu cầu 27/12/2026, agent code dựng; `docs/thiet-ke/boss-lan-hoa.md`): tab con thứ mười "Lan Hoa, Anh Tử", sau Boss sư môn (`H_LH`). Tranh đầu đang mượn tranh Boss thế giới (`boss`), lời dẫn là bản tạm của agent code (`LH_INTRO`): cần agent thiết kế vẽ tranh `lan_hoa` (nữ cung kỵ Dương Môn cưỡi ngựa, model client enemy 206, cùng Anh Tử tay không, model 杨延德 enemy 205) và viết lại lời dẫn. Các dòng: Hôm nay (9:30, 14:30 đang có, con nào đã gục, đã bị hạ, đã qua, chưa tới), Giờ ra, Đường đi (Thiên Môn trận nội, một trong bốn chỗ), một dòng chỉ số cho mỗi con (cấp, sinh lực, cách đánh, chiêu dưới 5%), Điều kiện (không giới hạn cấp; auto từ cấp 90 đã vào phái); nhãn trên tranh "Đang ra · còn mm:ss" hay "Đợt sau h:mm"; quà ba nhóm Lục túi, Mật tịch, Trang bị đọc từ `LanHoa.DROP` (hai con chung bảng); nút Tới nơi thần hành tới map, bấm lần nữa chạy tới con còn sống gần nhất. Lời dẫn tạm: "Lan Hoa cưỡi ngựa bắn tên, Anh Tử tay không mà đấm ai cũng ngã, hai người mỗi ngày hai bận rủ nhau ra Thiên Môn trận nội tập võ, bia tập là bất kỳ ai đi ngang qua. Mỗi người mười triệu sinh lực, đi một mình thì đánh tới lúc họ chán bỏ về, rủ thêm người cho nhanh. Hạ ai thì được lục túi người đó: mười món, có khi trúng cả Ngũ Hành Mật tịch mà khắp giang hồ chỉ hai người này còn giữ."
