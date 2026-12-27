@@ -1,0 +1,205 @@
+// Nhiệm vụ hằng ngày Võ Lâm Sứ Giả và chuỗi việc Thương Hội (Data/SuGia.cs, Data/ThuongHoi.cs, Sim/Game.SuGia.cs, Sim/Game.ThuongHoi.cs;
+// docs/thiet-ke/su-gia-thuong-hoi.md)
+using System;
+using System.Linq;
+using System.Reflection;
+using LacKiem.Bot;
+using LacKiem.Core;
+using LacKiem.Data;
+using LacKiem.Sim;
+using NUnit.Framework;
+
+namespace LacKiem.Tests
+{
+    public class SuGiaTests
+    {
+        bool jx2Was;
+        [SetUp] public void Jx2() { jx2Was = World.JX2_ONLY; World.JX2_ONLY = true; }
+        [TearDown] public void Restore() => World.JX2_ONLY = jx2Was;
+
+        const double DT = 0.05;
+        static Game NewGame(double lvl = 80)
+        {
+            var c = Chars.SimChar("Thử", BotConfig.DefaultBot());
+            var g = new Game(c, 1); Assert.IsTrue(g.TestBoost("vodang")); c.Lvl = lvl; g.Refresh(); return g;
+        }
+        static void Stand(Game g, string id)
+        {
+            var n = World.Npc(id); Assert.IsNotNull(n, id);
+            if (g.Map.Def.Id != n.Map) g.Enter(n.Map, new Pt(n.X, n.Y));
+            g.Player.X = g.Player.Px = n.X; g.Player.Y = g.Player.Py = n.Y + 1; g.Player.Path.Clear(); g.Events.Clear();
+            Assert.IsTrue(g.NearNpc(id), "đứng cạnh " + id);
+        }
+        /// <summary>Tới bãi `mob` ở map rồi hạ quái đúng loại (máu quái ép còn 1) tới khi done() đúng</summary>
+        static void Hunt(Game g, string map, string mob, Func<bool> done, int max = 60000)
+        {
+            var rt = Game.GetMap(map); var cp = rt.Camps.Find(x => x.Mob == mob); Assert.IsNotNull(cp, "map " + map + " không có bãi " + mob);
+            g.Enter(map, new Pt(cp.X, cp.Y));
+            for (int i = 0; i < max && !done(); i++)
+            {
+                if (g.Order == null)
+                {
+                    Actor best = null; double bd = 1e9;
+                    foreach (var m in g.Mobs) { if (m.Hp <= 0 || m.Def?.Id != mob) continue; double d = Math.Abs(m.X - g.Player.X) + Math.Abs(m.Y - g.Player.Y); if (d < bd) { bd = d; best = m; } }
+                    if (best != null) g.Attack(best.Id);
+                }
+                foreach (var m in g.Mobs) if (m.Hp > 1 && m.Def?.Id == mob) m.Hp = 1;
+                g.Player.St.HpMax = 1e9; g.Player.Hp = 1e9; g.Tick(DT); g.Events.Clear();
+            }
+            Assert.IsTrue(done(), "hạ quái mãi chưa xong việc");
+        }
+        static void NextDay(Game g) { g.C.Epoch += 86400e3; }
+
+        [Test]
+        public void DuLieu()
+        {
+            // Bảy Võ Lâm Sứ Giả: mỗi thành một người, đứng ô đi được, không chung ô, đi bộ tới được
+            Assert.AreEqual(7, SuGia.NPCS.Count); Assert.AreEqual(7, SuGia.NPCS.Select(n => n.Map).Distinct().Count());
+            var g = NewGame();
+            foreach (var n in SuGia.NPCS)
+            {
+                Assert.AreSame(n, World.Npc(n.Id)); Assert.IsTrue(SuGia.IsNpc(n.Id)); Assert.AreEqual(SuGia.ROLE, n.Role);
+                var m = Jx2Maps.ALL[n.Map]; var blk = m.Block();
+                Assert.AreEqual(0, blk[(int)n.Y * m.N + (int)n.X], n.Id + " đứng trên ô chặn");
+                Assert.AreEqual(1, World.NpcsOf(n.Map).Count(o => (int)o.X == (int)n.X && (int)o.Y == (int)n.Y), n.Id + " chung ô");
+                g.Enter(n.Map); g.Events.Clear(); g.GoNpc(n.Id);
+                for (int i = 0; i < 20 * 180 && !g.NearNpc(n.Id); i++) { g.Tick(DT); g.Events.Clear(); }
+                Assert.IsTrue(g.NearNpc(n.Id), "đi bộ tới " + n.Id);
+            }
+            // Bảy Chủ thương hội có thật trong bảng NPC client
+            foreach (var id in ThuongHoi.NPCS) Assert.AreEqual("Chủ thương hội", World.Npc(id)?.Name, id);
+            // Việc cá nhân: mọi việc trừ Phượng Hoàng có bãi ngoài; việc của ngày không bao giờ là Phượng Hoàng, đủ năm việc kia trong một năm
+            for (int i = 0; i < SuGia.PERSONAL.Length; i++) Assert.AreEqual(i != 0, Game.CampsNamed(SuGia.PERSONAL[i].Mobs).Count > 0, SuGia.PERSONAL[i].Name);
+            var days = Enumerable.Range(20000, 365).Select(d => SuGia.PersonalOf(d, p => Game.CampsNamed(p.Mobs).Count > 0)).ToList();
+            CollectionAssert.DoesNotContain(days, 0); CollectionAssert.DoesNotContain(days, -1); Assert.AreEqual(5, days.Distinct().Count());
+            var teams = Enumerable.Range(20000, 365).Select(d => SuGia.TeamOf(d)).ToList();
+            Assert.IsTrue(teams.All(t => t >= 3 && SuGia.TEAM[t].Boss != null && TangKiem.MOBS.ContainsKey(SuGia.TEAM[t].Boss)), "việc tổ đội phải có trùm Tàng Kiếm");
+            Assert.AreEqual(5, teams.Distinct().Count());
+            // Thưởng: tỉ trọng 1.000 như server, món hàng có thật
+            Assert.AreEqual(1000, SuGia.AWARDS.Sum(a => a.W));
+            foreach (var a in SuGia.AWARDS) if (a.Id != null) Assert.IsNotNull(ItemLooks.Goods(a.Id), a.Id);
+            foreach (var id in SuGia.LOOKS.Keys) StringAssert.StartsWith("jx2goods:", ItemLooks.Goods(id).Art);
+            // Thương Hội: bảng sinh từ server, độ khó theo cấp, tiền theo cấp
+            Assert.AreEqual(15, ThuongHoi.Diff(73)); Assert.AreEqual(17, ThuongHoi.Diff(80)); Assert.AreEqual(20, ThuongHoi.Diff(120)); Assert.AreEqual(0, ThuongHoi.Col(73)); Assert.AreEqual(5, ThuongHoi.Col(99));
+            Assert.AreEqual(7155 + 15000, ThuongHoi.MoneyJx2(80)); Assert.AreEqual(6928 + 10000, ThuongHoi.MoneyJx2(75)); Assert.AreEqual(7959 + 20000, ThuongHoi.MoneyJx2(110));
+            // Mỗi độ khó có đủ việc game giao được: hạ quái có bãi đúng tên, báo tin có người trong thành
+            for (int col = 0; col < 6; col++)
+            {
+                int k = Enumerable.Range(0, ThuongHoiGen.KILLS.Length).Count(i => ThuongHoiGen.KILLS[i].W[col] > 0 && Game.ThCampOf(i) != null);
+                int t = Enumerable.Range(0, ThuongHoiGen.TALKS.Length).Count(i => ThuongHoiGen.TALKS[i].W[col] > 0 && Game.ThNpcOf(i) != null);
+                Assert.GreaterOrEqual(k, 4, "độ khó " + (15 + col) + " ít việc hạ quái"); Assert.GreaterOrEqual(t, 100, "độ khó " + (15 + col) + " ít việc báo tin");
+            }
+            for (int i = 0; i < ThuongHoiGen.TALKS.Length; i++) { var id = Game.ThNpcOf(i); if (id != null) Assert.IsTrue(World.IsTown(World.Npc(id).Map) && !ThuongHoi.IsNpc(id) && !SuGia.IsNpc(id), ThuongHoiGen.TALKS[i].Id); }
+        }
+
+        [Test]
+        public void SuGiaCaNhan()
+        {
+            var g = NewGame(69); var c = g.C; var sg = SuGia.NPCS[0]; Stand(g, sg.Id);
+            StringAssert.Contains("Cấp 70", g.SgAcceptWhy(false)); Assert.IsFalse(g.SgAccept(false));
+            c.Lvl = 70; g.Refresh(); Assert.IsNull(g.SgAcceptWhy(false)); Assert.AreEqual("!", g.NpcMark(sg.Id));
+            Assert.IsTrue(g.SgAccept(false)); Assert.AreEqual(1, g.SgState(false)); Assert.AreEqual(1, g.SgCount(false));
+            StringAssert.Contains("đã nhận", g.SgAcceptWhy(false)); StringAssert.Contains("chưa hoàn thành", g.SgTurnInWhy(false, false));
+            // Hạ đúng loài tới khi xong (cơ hội 17/1000 mỗi con)
+            var (m, cp) = g.SgCamp(); Assert.IsNotNull(m); Assert.IsNotNull(g.SgWhere(false)?.Map);
+            Hunt(g, m.Id, cp.Mob, () => g.SgState(false) == 2);
+            Stand(g, sg.Id); Assert.AreEqual("?", g.NpcMark(sg.Id));
+            double hk0 = g.GoodsHave(SuGia.HKL, true), lv0 = c.Lvl, x0 = c.Xp;
+            Assert.IsTrue(g.SgTurnIn(false)); Assert.AreEqual(0, g.SgState(false)); Assert.AreEqual(hk0 + 1, g.GoodsHave(SuGia.HKL, true));
+            Assert.IsTrue(c.Lvl > lv0 || c.Xp > x0, "không có kinh nghiệm");
+            // Trả bằng 2 Xu: thiếu Xu thì không trả được; đủ thì Hoàng Kim Lệnh gấp đôi, kinh nghiệm nhân 1,3
+            Assert.AreEqual(Math.Round(g.SgXp(false) * 1.3), g.SgXp(true), 1);
+            Assert.IsTrue(g.SgAccept(false)); c.Mats[SuGia.K_P] = 2;
+            StringAssert.Contains("Xu không đủ", g.SgTurnInWhy(false, true)); Assert.IsFalse(g.SgTurnIn(false, true));
+            c.Mats[Shops.MatKey(TrangBiBoCt.XU, false)] = 2; hk0 = g.GoodsHave(SuGia.HKL, true);
+            Assert.IsTrue(g.SgTurnIn(false, true)); Assert.AreEqual(hk0 + 2, g.GoodsHave(SuGia.HKL, true)); Assert.AreEqual(0, g.GoodsHave(TrangBiBoCt.XU, false));
+            // Hủy không trả lượt; đủ 5 lượt thì hết; qua ngày thì tính lại
+            Assert.IsTrue(g.SgAccept(false)); Assert.IsTrue(g.SgCancel(false)); Assert.AreEqual(3, g.SgCount(false));
+            Assert.IsTrue(g.SgAccept(false)); Assert.IsTrue(g.SgCancel(false)); Assert.IsTrue(g.SgAccept(false)); Assert.IsTrue(g.SgCancel(false));
+            Assert.AreEqual(5, g.SgCount(false)); StringAssert.Contains("giới hạn", g.SgAcceptWhy(false));
+            NextDay(g); Assert.AreEqual(0, g.SgCount(false)); Assert.IsNull(g.SgAcceptWhy(false));
+            // Đang làm dở mà qua ngày thì mất việc
+            Assert.IsTrue(g.SgAccept(false)); NextDay(g); Assert.AreEqual(0, g.SgState(false));
+        }
+
+        [Test]
+        public void SuGiaToDoiVaTanThu()
+        {
+            var c0 = Chars.SimChar("Tân Thủ", BotConfig.DefaultBot()); var g0 = new Game(c0, 3); c0.Lvl = 80; g0.Refresh(); Stand(g0, SuGia.NPCS[1].Id);
+            StringAssert.Contains("Gia nhập môn phái", g0.SgAcceptWhy(true));
+            var g = NewGame(); Stand(g, SuGia.NPCS[1].Id);
+            Assert.IsTrue(g.SgAccept(true)); Assert.AreEqual(1, g.SgState(true)); Assert.AreEqual(TangKiem.ROLE, World.Npc(g.SgWhere(true).Npc)?.Role);
+            var boss = SuGia.TEAM[g.SgTeamNow()].Boss; var kill = typeof(Game).GetMethod("SgKill", BindingFlags.NonPublic | BindingFlags.Instance);
+            // Trùm khác không tính; đúng trùm thì xong
+            var other = SuGia.TEAM.First(t => t.Boss != null && t.Boss != boss).Boss;
+            kill.Invoke(g, new object[] { TangKiem.MOBS[other] }); Assert.AreEqual(1, g.SgState(true));
+            kill.Invoke(g, new object[] { TangKiem.MOBS[boss] }); Assert.AreEqual(2, g.SgState(true));
+            double f0 = g.C.Fame; Assert.IsTrue(g.SgTurnIn(true)); Assert.AreEqual(1, g.SgCount(true)); Assert.GreaterOrEqual(g.C.Fame, f0);
+        }
+
+        [Test]
+        public void ThuongHoiLamViec()
+        {
+            var g = NewGame(80); var c = g.C; var th = ThuongHoi.NPCS[2]; Stand(g, th);
+            c.Fame = 2999; g.Sumon.Pts = 4000; Assert.AreEqual(ThuongHoi.SAY_WEAK, g.ThAcceptWhy());
+            c.Fame = 3000; g.Sumon.Pts = 3999; Assert.AreEqual(ThuongHoi.SAY_WEAK, g.ThAcceptWhy());
+            g.Sumon.Pts = 4000; Assert.AreEqual(ThuongHoi.SAY_BAOHAP, g.ThAcceptWhy());
+            // Lần nhận đầu mỗi ngày nộp 8 Nữ Oa Bảo Hạp (cấp 77–95), lần sau không nộp
+            c.Mats[Shops.MatKey(NgoiSao.NU_OA, true)] = 10; Assert.IsNull(g.ThAcceptWhy()); Assert.AreEqual("!", g.NpcMark(th));
+            Assert.IsTrue(g.ThAccept()); Assert.AreEqual(2, g.GoodsHave(NgoiSao.NU_OA, true)); Assert.IsTrue(g.ThBaoHapPaid()); c.Fame = 100000; Assert.IsTrue(g.ThCancel());
+            // Gieo nhiều lần (hủy rồi nhận lại, mỗi lần mất 5 danh vọng và một lượt): đủ hai loại việc, việc nào cũng có nơi tới
+            c.Fame = 100000; int kills = 0, talks = 0;
+            for (int i = 0; i < 40; i++)
+            {
+                Assert.IsTrue(g.ThAccept(), "lần " + i + ": " + g.ThAcceptWhy()); Assert.IsNotNull(g.ThWhere()); Assert.IsFalse(string.IsNullOrEmpty(g.ThTaskLabel()));
+                if (g.ThKind() == ThuongHoi.KILL) { kills++; Assert.IsNotNull(g.ThMob()); } else talks++;
+                double f0 = c.Fame; Assert.IsTrue(g.ThCancel()); Assert.AreEqual(f0 - 5, c.Fame);
+            }
+            Assert.AreEqual(41, g.ThDone()); Assert.AreEqual(2, g.GoodsHave(NgoiSao.NU_OA, true)); Assert.Greater(kills, 5); Assert.Greater(talks, 5);
+            NextDay(g); Assert.AreEqual(0, g.ThDone()); Assert.IsFalse(g.ThBaoHapPaid()); c.Mats[Shops.MatKey(NgoiSao.NU_OA, true)] = 100;
+            // Việc báo tin: tới người nhận, nói chuyện là xong, về Chủ thương hội trả
+            for (int i = 0; i < 100 && !(g.ThKind() == ThuongHoi.TALK); i++) { if (g.ThKind() != 0) g.ThCancel(); Stand(g, th); g.ThAccept(); }
+            Assert.AreEqual(ThuongHoi.TALK, g.ThKind()); var w = g.ThWhere(); Assert.IsNotNull(w.Npc); Assert.AreEqual("?", g.NpcMark(w.Npc));
+            Stand(g, w.Npc); Assert.IsTrue(g.TalkWaiting(w.Npc)); Assert.AreNotEqual("", g.Talk(w.Npc)); Assert.IsTrue(g.ThReady());
+            Stand(g, ThuongHoi.NPCS[4]); double money0 = c.Money, fame0 = c.Fame, done0 = g.ThDone();
+            var (mo, fa) = g.ThReward(); Assert.AreEqual(Math.Round((7155 + 15000) * HanhCuoc.JX), mo); Assert.AreEqual(-1, fa);
+            Assert.IsTrue(g.ThTurnIn()); Assert.AreEqual(money0 + mo, c.Money); Assert.AreEqual(fame0 - 1, c.Fame); Assert.AreEqual(done0 + 1, g.ThDone());
+            // Từ lần thứ 41 trong ngày trừ 5, cộng 2 của cột Honor
+            c.Mats[ThuongHoi.K_N] = 40; Assert.AreEqual(-3, g.ThReward().fame);
+            // Việc hạ quái: hạ đủ số con của đúng bãi
+            c.Mats[ThuongHoi.K_N] = 0;
+            for (int i = 0; i < 100 && !(g.ThKind() == ThuongHoi.KILL); i++) { if (g.ThKind() != 0) g.ThCancel(); Stand(g, th); g.ThAccept(); }
+            Assert.AreEqual(ThuongHoi.KILL, g.ThKind()); var kw = g.ThWhere(); string mob = g.ThMob();
+            Hunt(g, kw.Map, mob, () => g.ThReady());
+            Assert.AreEqual(g.ThNeed(), g.ThProg()); Stand(g, th); Assert.AreEqual("?", g.NpcMark(th)); Assert.IsTrue(g.ThTurnIn());
+            // Danh vọng dưới 5 thì không hủy được; 60 lần trong ngày là hết
+            Assert.IsTrue(g.ThAccept()); c.Fame = 4; Assert.AreEqual(ThuongHoi.SAY_LOWFAME, g.ThCancelWhy()); Assert.IsFalse(g.ThCancel());
+            c.Fame = 100000; Assert.IsTrue(g.ThCancel()); c.Mats[ThuongHoi.K_N] = ThuongHoi.PER_DAY; Assert.AreEqual(ThuongHoi.SAY_FULL, g.ThAcceptWhy());
+        }
+
+        /// <summary>Auto (AutoQuest như sim) với DailyJobs: tự nhận, làm, trả việc Thương Hội và việc cá nhân Võ Lâm Sứ Giả; tắt công tắc thì không đụng tới</summary>
+        [Test]
+        public void AutoLamViecHangNgay()
+        {
+            var g = NewGame(80); var c = g.C; c.Bot.SideQuests = false; c.Bot.SectJobs = false; c.Bot.DvJobs = false; c.Bot.DailyJobs = true;
+            c.Fame = 100000; g.Sumon.Pts = 5000; c.Mats[Shops.MatKey(NgoiSao.NU_OA, true)] = 100;
+            Stand(g, ThuongHoi.NPCS[2]); var b = new LacKiem.Bot.Bot(g); b.Start(); int stuck = 0;
+            for (int i = 0; i < 72000 * 2 && !(g.ThDone() >= 2 && g.SgCount(false) >= 1 && g.SgState(false) == 0); i++)
+            {
+                g.Tick(DT); b.Tick(DT);
+                foreach (var e in g.Events) { b.OnEvent(e); if (e is LogEvent l && l.Text.StartsWith("Bị kẹt", StringComparison.Ordinal)) stuck++; }
+                g.Events.Clear();
+                if (!g.Dead) g.Player.Hp = g.Player.St.HpMax;
+                if (i % 1200 == 0) c.Mats[SatKhi.K_SK] = SatKhi.MAX;
+            }
+            Assert.GreaterOrEqual(g.ThDone(), 2, "auto chưa làm đủ việc Thương Hội (đang: " + b.Status + ")");
+            Assert.IsTrue(g.SgCount(false) >= 1 && g.SgState(false) == 0, "auto chưa làm xong việc cá nhân Võ Lâm Sứ Giả (đang: " + b.Status + ", trạng thái " + g.SgState(false) + ")");
+            Assert.AreEqual(0, g.SgCount(true), "auto không nhận việc tổ đội");
+            Assert.AreEqual(0, stuck, "auto bị kẹt");
+            var g2 = NewGame(80); g2.C.Bot.SideQuests = false; g2.C.Bot.SectJobs = false; g2.C.Bot.DvJobs = false; g2.C.Bot.DailyJobs = false; g2.C.Fame = 100000; g2.Sumon.Pts = 5000;
+            Stand(g2, ThuongHoi.NPCS[2]); var b2 = new LacKiem.Bot.Bot(g2); b2.Start();
+            for (int i = 0; i < 72000 / 6; i++) { g2.Tick(DT); b2.Tick(DT); foreach (var e in g2.Events) b2.OnEvent(e); g2.Events.Clear(); }
+            Assert.AreEqual(0, g2.ThKind()); Assert.AreEqual(0, g2.ThDone()); Assert.AreEqual(0, g2.SgCount(false), "tắt công tắc mà auto vẫn làm việc hằng ngày");
+        }
+    }
+}

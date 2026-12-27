@@ -31,6 +31,11 @@ namespace LacKiem.Bot
         /// </summary>
         public bool DvJobs;
         /// <summary>
+        /// Tự làm việc hằng ngày của Võ Lâm Sứ Giả (việc cá nhân, từ cấp 70) và chuỗi việc Thương Hội (từ cấp 73, đủ danh vọng, điểm sư môn) như
+        /// việc sư môn (docs/thiet-ke/su-gia-thuong-hoi.md mục 5). Tắt thì auto không đụng tới hai việc này
+        /// </summary>
+        public bool DailyJobs;
+        /// <summary>
         /// Auto tự làm việc ngoài đánh quái: nhiệm vụ mọi dòng, truy nã, bái sư, về thành mua thuốc, bán đồ, sửa đồ, đổi bãi theo cấp.
         /// Chủ dự án chốt 19/12/2026: trong game auto CHỈ tự đánh quái quanh chỗ bật và nhặt đồ, nhiệm vụ làm bằng tay, nên mặc định tắt
         /// và không có công tắc trong Cài đặt. Sim bật lên (Chars.SimChar) để đo nhịp độ cả chương như trước.
@@ -48,7 +53,7 @@ namespace LacKiem.Bot
             Map = "", Boss = true, Elite = true, Dodge = true, Kite = true, LvlOver = 1, Pull = 2, Skills = new JsMap<bool>(),
             HpAt = 0.6, MpAt = 0.25, PotMin = 2, PotBuy = 30, ReviveHere = false,
             PickQ = 0, PickGold = true, SellQ = 0, BreakQ = 2, AutoEquip = true, EnhanceTo = 7, RepairAt = 0.2,
-            Attr = true, SkillUp = true, AutoSect = "", AutoBranch = "", SideQuests = true, SectJobs = true, DvJobs = true, AutoQuest = false,
+            Attr = true, SkillUp = true, AutoSect = "", AutoBranch = "", SideQuests = true, SectJobs = true, DvJobs = true, DailyJobs = true, AutoQuest = false,
         };
 
         /// <summary>Bán kính (ô) quanh chỗ bật auto mà auto tìm quái khi chỉ đánh và nhặt (AutoQuest tắt)</summary>

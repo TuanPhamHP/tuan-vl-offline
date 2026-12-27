@@ -571,6 +571,17 @@ namespace LacKiem.Runtime
             foreach (var cp in g.Map.Camps) if (cp.Mob == t.Mob) { g.MoveTo(cp.X, cp.Y); return; }
         }
 
+        /// <summary>
+        /// "Tới nơi" một bãi quái (việc cá nhân Võ Lâm Sứ Giả, việc hạ quái Thương Hội: QuestsPanel.SuGia.cs): khác map thì Thần hành trước, bấm
+        /// lần nữa thì tới bãi của quái `mob` (không có thì chỉ tới map)
+        /// </summary>
+        public void GoMob(string map, string mob)
+        {
+            var g = G; if (g.Dead || map == null) return; B.Moved(6);
+            if (g.Map.Def.Id != map) { g.Travel(map); return; }
+            foreach (var cp in g.Map.Camps) if (cp.Mob == mob) { g.MoveTo(cp.X, cp.Y); return; }
+        }
+
         /// <summary>Bàn phím, chuột (chỉ Input System)</summary>
         void Manual(float dt)
         {

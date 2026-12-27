@@ -1360,6 +1360,8 @@ namespace LacKiem.Sim
             BpKill(m);
             if (c.Bounty.On && c.Bounty.Mob == d.Id && c.Bounty.N < c.Bounty.Need) { c.Bounty.N++; Emit(new QuestEvent()); if (c.Bounty.N >= c.Bounty.Need) Log("Đủ số truy nã, về gặp Bổ đầu nhận thưởng.", "quest"); }
             SectKill(d);
+            // Việc cá nhân, tổ đội của Võ Lâm Sứ Giả (Game.SuGia.cs), việc hạ quái của Thương Hội (Game.ThuongHoi.cs)
+            SgKill(d); ThKill(d);
         }
         public void GainXp(double v)
         {

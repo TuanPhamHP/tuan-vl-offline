@@ -868,6 +868,8 @@ namespace LacKiem.Runtime
                     if (dtWhy == null) sh.Task(null).Gold($"Nhận thư hằng ngày ({Fmt.Num(g.DuaThuDone() + 1)}/{Fmt.Num(DuaThu.PER_DAY)})", () => { g.DuaThuTake(dtId); npcRev = -1; });
                     else Why(dtWhy);
                 }
+                // Chuỗi việc Thương Hội ở Chủ thương hội bảy thành (Data/ThuongHoi.cs, HudSuGia.cs)
+                if (ThuongHoi.IsNpc(npcId)) ThNpcBox(g, Say, Why);
                 // Việc của mọi dòng (chính tuyến, cốt truyện, thế giới) mà NPC này giao: trả trước, rồi việc mới, rồi việc đang dở (mẫu
                 // ngang-nhieuviec). Lời giao đi cùng hàng với nút của nó; vùng cuộn nên mọi việc mới đều có lời (hộp cũ chỉ đọc ba việc đầu)
                 var given = g.Given(npcId);
@@ -1115,6 +1117,8 @@ namespace LacKiem.Runtime
                     case DiaHuyenCung.ROLE: DhcNpcBox(g, n, body, Say); break;
                     // Danh vọng ba phe (docs/thiet-ke/danh-vong.md, HudDanhVong.cs): Thiên Khải, Đạp Vân, Lâm Gia Thành ở Đại Lý phủ
                     case DanhVong.ROLE: DvNpcBox(g, n, Say); break;
+                    // Nhiệm vụ hằng ngày Võ Lâm Sứ Giả (docs/thiet-ke/su-gia-thuong-hoi.md, HudSuGia.cs) ở bảy thành
+                    case SuGia.ROLE: SgNpcBox(g, Say, Why); break;
                     // Thế Lực Ba Phe (docs/thiet-ke/the-luc-ba-phe.md, HudBaPhe.cs): Đoạn Hòa Huyền, Cát Khâm Xích Ba, Lý Kế Tinh ở Đại Lý phủ
                     case BaPhe.ROLE: BpNpcBox(g, n, Say, Why); break;
                     // Hoạt động thế lực ngoài thành (HudBaPheHd.cs): người giao Trí Đoạt Kinh Thư, Người Truyền Đạo, người phát thưởng độ cống hiến ở ba bản đồ thế lực

@@ -19,7 +19,9 @@ namespace LacKiem.Bot
             if (g.Rev != nsRev)
             {
                 nsRev = g.Rev;
-                if (Has(NgoiSao.NU_OA) && g.UseGoodsWhy(NgoiSao.NU_OA) == null) g.UseGoodsN(NgoiSao.NU_OA, NgoiSao.NU_OA_MAX);
+                // Chừa hộp cho lần nhận việc Thương Hội đầu ngày (Bot.SuGia.cs NuOaKeep)
+                double nuOa = System.Math.Min(NgoiSao.NU_OA_MAX, G.GoodsHave(NgoiSao.NU_OA, false) + G.GoodsHave(NgoiSao.NU_OA, true) - NuOaKeep());
+                if (nuOa >= 1 && g.UseGoodsWhy(NgoiSao.NU_OA) == null) g.UseGoodsN(NgoiSao.NU_OA, nuOa);
             }
             if (!g.NsCityOk) return false;
             if (!g.NsSaoRunning && Has(NgoiSao.SAO) && g.UseGoodsWhy(NgoiSao.SAO) == null) g.UseGoods(NgoiSao.SAO);

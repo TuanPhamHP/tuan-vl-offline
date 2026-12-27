@@ -210,7 +210,7 @@ namespace LacKiem.Runtime.UI
         /// <summary>Dòng phụ của việc hằng ngày đã làm đủ số lần hôm nay</summary>
         const string DONE_DAY = "Đủ rồi, mai tiếp";
 
-        /// <summary>Hằng ngày: Truy nã, Việc sư môn, Đưa thư cho Dã Tẩu; bên phải là số lần hôm nay trên số lần tối đa</summary>
+        /// <summary>Hằng ngày: Truy nã, Việc sư môn, Đưa thư cho Dã Tẩu, Võ Lâm Sứ Giả, Thương Hội; bên phải là số lần hôm nay trên số lần tối đa</summary>
         static List<Entry> Ngay(Game g)
         {
             var c = g.C; var b = c.Bounty; var r = new List<Entry>();
@@ -234,6 +234,8 @@ namespace LacKiem.Runtime.UI
             else if (g.DuaThuTo() != null) { e.Sub = "Thư còn trong ngực áo"; e.Doing = true; }
             else e.Sub = g.DuaThuDone() >= DuaThu.PER_DAY ? DONE_DAY : "Chưa nhận";
             r.Add(e);
+            // Võ Lâm Sứ Giả, Thương Hội (QuestsPanel.SuGia.cs)
+            NgayDaily(g, r);
             return r;
         }
 
@@ -293,6 +295,8 @@ namespace LacKiem.Runtime.UI
             if (key == "bounty") return BountyDet(g);
             if (key == "sect") return SectDet(g);
             if (key == "letter") return LetterDet(g);
+            if (key == "sugia") return SgDet(g);
+            if (key == "thuonghoi") return ThDet(g);
             var q = Quests.QUEST[key.Substring(2)]; if (q == null) return null;
             return key.StartsWith("d:", StringComparison.Ordinal) ? DoneDet(g, q) : QuestDet(g, q);
         }

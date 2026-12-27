@@ -164,7 +164,7 @@ namespace LacKiem.Bot
             if (NsHold()) return;
             if (Simple) { ThinkSimple(dt); return; }
             if (Hunt) { ThinkHunt(dt); return; }
-            WatchSide(dt); WatchSect(dt);
+            WatchSide(dt); WatchSect(dt); WatchDaily(dt);
             if (c.Sect == "tanthu" && c.Lvl >= Skills.SECT_JOIN_LVL && string.IsNullOrEmpty(f.AutoSect) && !sectHint) { sectHint = true; g.Log("Đủ cấp bái sư. Gặp Sứ giả Tịch Phong trong trấn để chọn môn phái, hoặc chọn phái tự nhập trong Chỉnh auto.", "bot"); }
             // Trong trận lôi đài (map lôi đài tính là thành) auto vẫn đánh như ở bãi
             if (g.Town && g.Duel == null) { DoTown(); return; }
@@ -532,6 +532,8 @@ namespace LacKiem.Bot
             if (Hunt) return HuntGoal();
             var g = G; var c = g.C; var f = Cfg; var q = QuestGoal(); if (q != null) return q;
             var sg = SectGoal(); if (sg != null) return sg;
+            // Việc hằng ngày của Võ Lâm Sứ Giả, Thương Hội (Bot.SuGia.cs)
+            var dg = DailyGoal(); if (dg != null) return dg;
             var bm = c.Bounty.On && !string.IsNullOrEmpty(c.Bounty.Map) ? World.MAP[c.Bounty.Map] : null;
             if (bm != null && c.Bounty.N < c.Bounty.Need && World.MOBS[c.Bounty.Mob] != null && bm.Camps.Exists(x => x.Mob == c.Bounty.Mob && x.Lvl <= MaxLvl() + 1)) return new Goal { Map = c.Bounty.Map, Mob = c.Bounty.Mob, Label = "Truy nã " + World.MOBS[c.Bounty.Mob].Name };
             if (!string.IsNullOrEmpty(f.Map) && g.CanTravel(f.Map) && !World.IsTown(f.Map)) return new Goal { Map = f.Map, Label = "Luyện công ở " + World.MAP[f.Map].Name };
@@ -721,6 +723,7 @@ namespace LacKiem.Bot
             var tq = TownQuest(); if (tq != null) { town = tq.Map; return tq.Label.Substring(0, 1).ToLowerInvariant() + tq.Label.Substring(1); }
             // Việc sư môn: đủ số thì về trả ngay; đưa thư và nhận việc mới thì chờ lúc không còn bước nhiệm vụ nào làm được ngoài bãi
             var sj = SectJob(QuestGoal() == null); if (sj != null) { town = sj.Map; return sj.Label.Substring(0, 1).ToLowerInvariant() + sj.Label.Substring(1); }
+            var dj = DailyJob(QuestGoal() == null); if (dj != null) { town = dj.Map; return dj.Label.Substring(0, 1).ToLowerInvariant() + dj.Label.Substring(1); }
             town = World.TownWith(here, "bounty");
             if (c.Bounty.On && c.Bounty.N >= c.Bounty.Need) return "trả truy nã";
             if (!c.Bounty.On && c.Lvl >= BOUNTY_LVL && g.BountyWhy() == null && QuestGoal() == null) return "nhận truy nã";
@@ -737,6 +740,7 @@ namespace LacKiem.Bot
             var tq = TownQuest(); if (tq != null) { at(tq.Npc, tq.Label, tq.Act); return; }
             // Việc sư môn (sau nhiệm vụ, trước truy nã): đã ở trong thành thì trả, đưa thư, nhận việc mới luôn
             var sj = SectJob(true); if (sj != null) { at(sj.Npc, sj.Label, sj.Act); return; }
+            var dj = DailyJob(true); if (dj != null) { at(dj.Npc, dj.Label, dj.Act); return; }
             if (c.Lvl >= 5)
             {
                 if (c.Bounty.On && c.Bounty.N >= c.Bounty.Need) { at("bounty", "Trả truy nã", () => g.TurnInBounty()); return; }

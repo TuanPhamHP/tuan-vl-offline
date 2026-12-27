@@ -162,6 +162,8 @@ namespace LacKiem.Sim
             C = c;
             int s = Js.ToInt32(seed);
             Rng = new Rng(seed); wearRng = new Rng(s ^ 0x5bd1e995); attrRng = new Rng(s ^ 0x2545f491); wpnRng = new Rng(s ^ 0x6a09e667); procRng = new Rng(s ^ 0x1f83d9ab); qiRng = new Rng(s ^ 0x5be0cd19); qrng = new Rng(s ^ 0x2f6b1c3d); smRng = new Rng(s ^ 0x3c6ef372); smDropRng = new Rng(s ^ 0x1f83d9ab); pouchRng = new Rng(s ^ 0x510e527f); duelRng = new Rng(s ^ 0x1b873593); plantRng = new Rng(s ^ 0x4cf5ad43); bookRng = new Rng(s ^ 0x7137449a); letterRng = new Rng(s ^ 0x2b8e3f1d); ccRng = new Rng(s ^ 0x9b05688c); songRng = new Rng(s ^ 0x5d6a3e1f); curseRng = new Rng(s ^ 0x7a3b9c51); elemRng = new Rng(s ^ 0x3f84d5b5); lvRng = new Rng(s ^ 0x6c8e9cf5); wobRng = new Rng(s ^ 0x1b0c3e7d); horseRng = new Rng(s ^ 0x4a7c15e3);
+            // RNG riêng của nhiệm vụ Võ Lâm Sứ Giả (Game.SuGia.cs) và Thương Hội (Game.ThuongHoi.cs)
+            sgRng = new Rng(s ^ 0x6d2b79f5); thRng = new Rng(s ^ 0x2c1b3c6d);
             // Ba hạt riêng của bảng thưởng phó bản (bản f687d8d) là hạt cây Bồ Đề (Data/MonPhoBan.SEED_RENAME): gộp vào hạt Bồ Đề, giữ khóa
             if (c.Mats != null)
                 foreach (var (o, nw) in MonPhoBan.SEED_RENAME)

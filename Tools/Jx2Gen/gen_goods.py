@@ -510,5 +510,16 @@ for _i, _g in enumerate([
 ]):
     AT[NS_FIRST_CELL + _i] = _g
 
+# Nhiệm vụ Võ Lâm Sứ Giả (Data/SuGia.cs FIRST_CELL, docs/thiet-ke/su-gia-thuong-hoi.md), ô cố định 460 tới 463 (AT; dải 460 tới 479 của việc này): tranh
+# lớn a0 theo other.txt của server (Võ Lâm Hoàng Kim Lệnh 2/1/30284, Thần Nông Đơn 2/1/343, Bát Nhã Chứng Thư 2/1/30114, Ngự dụng bạch ngọc thạch 2/1/1024)
+SG_FIRST_CELL = 460
+for _i, _g in enumerate([
+    ('vl_hoang_kim_lenh', _O + '武林黄金令a0.spr', 'Võ Lâm Hoàng Kim Lệnh'),
+    ('than_nong_don', _O + 'shennong_a0.spr', 'Thần Nông Đơn'),
+    ('bat_nha_chung_thu', _O + 'secr_022a0.spr', 'Bát Nhã Chứng Thư'),
+    ('ngu_dung_bach_ngoc', _O + '御用白玉石a0.spr', 'Ngự dụng bạch ngọc thạch'),
+]):
+    AT[SG_FIRST_CELL + _i] = _g
+
 if __name__ == '__main__':
     main()
