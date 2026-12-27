@@ -432,12 +432,27 @@ namespace LacKiem.Runtime.UI
             ["150_155"] = "ud3a8e06a",
             ["150_156"] = "ud3a8e06a",
         };
-        /// <summary>Mã hàng JX2 của Tiệm quyến rũ (hộp ngoại trang, túi trang sức) → tên icon lớn trong Resources/Icons/TuAo</summary>
+        /// <summary>Mã hàng JX2 của Tiệm quyến rũ (hộp ngoại trang, túi trang sức) và thẻ Phong Hoa (túi ngoại trang) → tên icon lớn trong Resources/Icons/TuAo</summary>
         static readonly Dictionary<string, string> WARE = new Dictionary<string, string>
         {
             ["2,1,31127"] = "u6a241fa7",
             ["2,1,31128"] = "u6a241fa7",
             ["2,1,31129"] = "u6a241fa7",
+            ["2,1,31162"] = "u6a241fa7",
+            ["2,1,31166"] = "u6a241fa7",
+            ["2,1,31199"] = "u9c1d82df",
+            ["2,1,31299"] = "u9c1d82df",
+            ["2,1,31359"] = "u9c1d82df",
+            ["2,1,31362"] = "u9c1d82df",
+            ["2,1,31377"] = "u9c1d82df",
+            ["2,1,31379"] = "u9c1d82df",
+            ["2,1,31380"] = "u9c1d82df",
+            ["2,1,31387"] = "u9c1d82df",
+            ["2,1,31388"] = "u9c1d82df",
+            ["2,1,31389"] = "u9c1d82df",
+            ["2,1,31390"] = "u9c1d82df",
+            ["2,1,31537"] = "u9c1d82df",
+            ["2,1,31538"] = "u9c1d82df",
             ["2,1,31544"] = "u4739c51f",
             ["2,1,31545"] = "u4739c51f",
             ["2,1,31552"] = "u4739c51f",

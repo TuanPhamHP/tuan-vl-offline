@@ -432,5 +432,14 @@ for _i, _g in enumerate([
 ]):
     AT[LV_FIRST_CELL + _i] = _g
 
+# Thẻ Phong Hoa của Tủ áo (Data/PhongHoa.cs CELL, docs/thiet-ke/thoi-trang.md mục 15.8), khối ô cố định 360 tới 369 (AT; 359 còn trống, 370 tới 399
+# dành cho việc khác): Phiếu Đổi Ngoại Trang 2/1/31233, tranh lớn theo cột "Hiện hình lớn trên giao diện" của other.txt dòng 2624. Ô 361 tới 369 để
+# trống cho món sau của khối
+PH_FIRST_CELL = 360
+for _i, _g in enumerate([
+    ('phieu_doi_ngoai_trang', _O + '普通外装兑换券a0.spr', 'Phiếu Đổi Ngoại Trang'),
+]):
+    AT[PH_FIRST_CELL + _i] = _g
+
 if __name__ == '__main__':
     main()

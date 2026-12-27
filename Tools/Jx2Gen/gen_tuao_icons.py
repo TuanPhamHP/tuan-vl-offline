@@ -1,6 +1,7 @@
 # Sinh icon cho các thẻ của Tủ áo Thiên Biến Tiếu còn chỉ có chữ (docs/thiet-ke/thoi-trang.md mục 10, 15.7):
 #   - icon từng uẩn linh (món 0/148, 149, 150 của settings/item/cixiu.txt, cột icon lớn \image\item\wenshi\emb_cap|cloth|shoe<n>a0.spr)
 #   - icon hộp ngoại trang và túi trang sức của Tiệm quyến rũ (món 2/1/31127–31129, 2/1/315xx; cột "Hiện hình lớn" của other.txt)
+#   - icon túi ngoại trang của thẻ Phong Hoa (món 2/1/x của PhongHoaGen.cs, mục 15.8; cũng cột "Hiện hình lớn" của other.txt)
 # Tranh lấy đúng tranh lớn của client JX2 (catalog/rules/items/*.json của jx2-assets, bung từ pak bằng tools/map), không vẽ mới. Mỗi tranh
 # một tệp Assets/Game/Art/Icons/Resources/Icons/TuAo/u<mã băm đường dẫn>.png như icon thú cưỡi (gen_horses.py), meta chép mẫu icon ngựa.
 # Bảng khóa ở Assets/Game/Runtime/UI/Panels/TuAoArtGen.cs (mã uẩn linh UlDef.T → icon, mã hàng JX2 của Tiệm quyến rũ → icon).
@@ -20,6 +21,7 @@ MOUNT_META = os.path.join(REPO, 'Assets/Game/Art/Icons/Resources/Icons/Mounts/ho
 OUT = os.path.join(REPO, 'Assets/Game/Runtime/UI/Panels/TuAoArtGen.cs')
 ULS = os.path.join(REPO, 'Assets/Game/Core/Data/ThoiTrangData.cs')
 TQR = os.path.join(REPO, 'Assets/Game/Core/Data/TiemQuyenRuGen.cs')
+PH = os.path.join(REPO, 'Assets/Game/Core/Data/PhongHoaGen.cs')
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'map'))
 from jxpak import Packs, jxhash  # noqa: E402
 from spr import Spr  # noqa: E402
@@ -84,8 +86,8 @@ def main():
         else:
             miss.append(t)
 
-    # Hàng hộp, túi của Tiệm quyến rũ (món 2/1/x), tra tranh lớn của other.txt
-    wares = sorted(set(j for j in re.findall(r'"(2,1,\d+)"', open(TQR, encoding='utf-8').read())))
+    # Hàng hộp, túi của Tiệm quyến rũ và thẻ Phong Hoa (món 2/1/x), tra tranh lớn của other.txt
+    wares = sorted(set(j for f in (TQR, PH) for j in re.findall(r'"(2,1,\d+)"', open(f, encoding='utf-8').read())))
     oth = {}
     for r in load('other.json'):
         try:
@@ -110,7 +112,7 @@ def main():
         assert KEY.match(t)
         o.append('            ["%s"] = "%s",' % (t, ul[t]))
     o += ['        };',
-          '        /// <summary>Mã hàng JX2 của Tiệm quyến rũ (hộp ngoại trang, túi trang sức) → tên icon lớn trong Resources/Icons/TuAo</summary>',
+          '        /// <summary>Mã hàng JX2 của Tiệm quyến rũ (hộp ngoại trang, túi trang sức) và thẻ Phong Hoa (túi ngoại trang) → tên icon lớn trong Resources/Icons/TuAo</summary>',
           '        static readonly Dictionary<string, string> WARE = new Dictionary<string, string>', '        {']
     for j in wares:
         if j in ware:
@@ -118,7 +120,7 @@ def main():
             o.append('            ["%s"] = "%s",' % (j, ware[j]))
     o += ['        };', '    }', '}', '']
     open(OUT, 'w', encoding='utf-8').write('\n'.join(o))
-    print('uẩn linh có icon %d/%d, hàng Tiệm quyến rũ %d/%d, %d tranh' % (len(ul), len(want), len(ware), len(wares), sum(1 for v in done.values() if v)))
+    print('uẩn linh có icon %d/%d, hàng Tiệm quyến rũ và thẻ Phong Hoa %d/%d, %d tranh' % (len(ul), len(want), len(ware), len(wares), sum(1 for v in done.values() if v)))
     if miss:
         print('không có tranh:', ' '.join(miss))
 

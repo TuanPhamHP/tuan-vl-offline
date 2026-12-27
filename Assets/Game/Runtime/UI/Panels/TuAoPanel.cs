@@ -11,8 +11,9 @@ namespace LacKiem.Runtime.UI
     /// <summary>
     /// Tủ áo Thiên Biến Tiếu (docs/thiet-ke/thoi-trang.md mục 6, 11; giao diện Collection của client JX2): các thẻ Bán (mua bằng Điểm Tiếu Y ba
     /// hạn), Đã có (món đã lưu, lấy ra hạn 30 ngày), Thu thập (thu ngoại trang vĩnh viễn trong túi vào tủ), Thú cưỡi (ngựa đang có, mị lực),
-    /// Uẩn Linh, Quyến rũ, Trang sức, Cổ Linh. Trên cùng là Điểm Tiếu Y và Mị lực. Mỗi hàng có ô icon gốc JX2; chọn một hàng thì bên phải là
-    /// chân dung mặc thử (ngoại trang, trang sức, cả bộ của hộp, túi, cưỡi thử thú; mục 15.7) và thẻ xem trước. Mở từ món tủ áo trong Túi đồ
+    /// Uẩn Linh, Quyến rũ, Trang sức, Cổ Linh, Phong Hoa (đổi Phiếu Đổi Ngoại Trang kèm điểm Phong Hoa, mục 15.8). Trên cùng là Điểm Tiếu Y
+    /// và Mị lực. Mỗi hàng có ô icon gốc JX2; chọn một hàng thì bên phải là chân dung mặc thử (ngoại trang, trang sức, cả bộ của hộp, túi,
+    /// cưỡi thử thú; mục 15.7) và thẻ xem trước. Mở từ món tủ áo trong Túi đồ
     /// </summary>
     public sealed partial class TuAoPanel : GearPanelBase
     {
@@ -22,14 +23,14 @@ namespace LacKiem.Runtime.UI
         /// <summary>Danh sách, chân dung xem thử (220) và thẻ xem trước (300) cạnh nhau: danh sách còn khoảng 450 cho tên và hai nút giá</summary>
         public override float Width => 1000;
 
-        public const int T_BAN = 0, T_CO = 1, T_THU = 2, T_NGUA = 3, T_UL = 4, T_QR = 5, T_TS = 6, T_CL = 7;
-        static readonly string[] TABS = { "Bán", "Đã có", "Thu thập", "Thú cưỡi", "Uẩn Linh", "Quyến rũ", "Trang sức", "Cổ Linh" };
+        public const int T_BAN = 0, T_CO = 1, T_THU = 2, T_NGUA = 3, T_UL = 4, T_QR = 5, T_TS = 6, T_CL = 7, T_PH = 8;
+        static readonly string[] TABS = { "Bán", "Đã có", "Thu thập", "Thú cưỡi", "Uẩn Linh", "Quyến rũ", "Trang sức", "Cổ Linh", "Phong Hoa" };
         /// <summary>Phối phương đã lưu chọn đính kèm khi lấy ra, theo ô ngoại trang (thẻ Đã có); 0 là không đính kèm</summary>
         readonly Dictionary<string, int> ulPick = new Dictionary<string, int>();
         static readonly string[] PARTS = { "Tất cả", "Nón", "Áo", "Quần" };
         int tab, part; string sel; Item preview; string previewT;
         /// <summary>Chọn ở các thẻ không phải món ngoại trang: thú cưỡi (thẻ Thú cưỡi, hàng ngựa của Quyến rũ), bộ món của hộp, túi (Quyến rũ: tên,
-        /// mẫu từng món, món đang xem thẻ), uẩn linh (idx), hàng Quyến rũ đang chọn</summary>
+        /// mẫu từng món, món đang xem thẻ), uẩn linh (idx), hàng Quyến rũ hay Phong Hoa đang chọn (qrSel, đổi thẻ là xóa)</summary>
         string selMount, selSetName, selPiece, selGoods; List<string> selSet; int selUl, qrSel = -1;
         void ClearSel() { sel = null; selMount = null; selSet = null; selSetName = null; selPiece = null; selGoods = null; selUl = 0; qrSel = -1; }
         /// <summary>Thẻ mở sẵn ở lần mở bảng kế (bảng Nhân vật, DevShot)</summary>
@@ -69,7 +70,7 @@ namespace LacKiem.Runtime.UI
             var tabs = Row(); tabs.style.marginBottom = 4;
             for (int i = 0; i < TABS.Length; i++) { int k = i; tabs.Add(GearUi.Tab(TABS[i], tab == i, () => { tab = k; ClearSel(); Msg = null; Note = null; Host.Refresh(); })); }
             Body.Add(tabs);
-            if (tab != T_NGUA && tab != T_QR && tab != T_TS && tab != T_CL)
+            if (tab != T_NGUA && tab != T_QR && tab != T_TS && tab != T_CL && tab != T_PH)
             {
                 var pr = Row(); pr.style.marginBottom = 4;
                 for (int i = 0; i < PARTS.Length; i++) { int k = i; pr.Add(GearUi.Tab(PARTS[i], part == i, () => { part = k; Host.Refresh(); })); }
@@ -90,6 +91,7 @@ namespace LacKiem.Runtime.UI
             else if (tab == T_QR) QrTab(g, list);
             else if (tab == T_TS) TsTab(g, list);
             else if (tab == T_CL) ClTab(g, list);
+            else if (tab == T_PH) PhTab(g, list);
             else if (tab == T_BAN || tab == T_CO)
             {
                 string grp = null;
@@ -127,13 +129,13 @@ namespace LacKiem.Runtime.UI
         void Preview(Game g, VisualElement cols)
         {
             var c = g.C;
-            if ((tab == T_NGUA || tab == T_QR) && selMount != null && Mounts.Get(selMount) is MountDef md)
+            if ((tab == T_NGUA || tab == T_QR || tab == T_PH) && selMount != null && Mounts.Get(selMount) is MountDef md)
             {
                 cols.Add(TryOn(g, null, md.Id, md.Name));
                 cols.Add(MountUi.Card(g, md, 300, null));
                 return;
             }
-            if (tab == T_QR && selSet != null)
+            if ((tab == T_QR || tab == T_PH) && selSet != null)
             {
                 var tpls = new List<ItemTpl>(); foreach (var t in selSet) { var x = Jx2Items.Get(t); if (x != null) tpls.Add(x); }
                 if (tpls.Count > 0)
@@ -142,10 +144,12 @@ namespace LacKiem.Runtime.UI
                     var pick = selPiece != null ? Jx2Items.Get(selPiece) : null;
                     cols.Add(TryOn(g, tpls, null, selSetName, SetList(tpls, pick)));
                     if (pick != null) { var cur = c.Equip[pick.Slot]; cols.Add(GearUi.Card(g, ThoiTrang.Preview(pick), "Xem trước", false, cur != null, cur, null, 300)); }
-                    else if (qrSel >= 0) cols.Add(WareCard(g, qrSel, tpls.Count));
+                    else if (qrSel >= 0) cols.Add(tab == T_PH ? PhCard(g, qrSel, tpls.Count) : WareCard(g, qrSel, tpls.Count));
                     return;
                 }
             }
+            // Túi ngoại trang máy chủ không mở được ở thẻ Phong Hoa: không có bộ để thử, thẻ bên phải là chính túi
+            if (tab == T_PH && qrSel >= 0 && sel == null && selMount == null && selSet == null) { NoTry(); cols.Add(PhCard(g, qrSel, 0)); return; }
             // Uẩn Linh: chân dung mặc ngoại trang phần đó mang uẩn linh, thẻ bên phải là chính uẩn linh (tranh gốc JX2, tác dụng)
             if (tab == T_UL && selUl > 0 && ThoiTrang.Ul(selUl) is UlDef u)
             {
@@ -181,13 +185,14 @@ namespace LacKiem.Runtime.UI
             return it;
         }
 
-        /// <summary>DevShot chọn sẵn: mã thú cưỡi ở thẻ Thú cưỡi, mã hàng JX2 ở Quyến rũ, mã uẩn linh ở Uẩn Linh, mã món ở thẻ khác</summary>
+        /// <summary>DevShot chọn sẵn: mã thú cưỡi ở thẻ Thú cưỡi, mã hàng JX2 ở Quyến rũ, Phong Hoa, mã uẩn linh ở Uẩn Linh, mã món ở thẻ khác</summary>
         void DevPick(Game g, string id)
         {
             ClearSel();
             if (tab == T_NGUA) { selMount = id; return; }
             if (tab == T_UL) { selUl = ThoiTrang.UlOfT(id)?.Idx ?? 0; return; }
             if (tab == T_QR) { for (int i = 0; i < TiemQuyenRu.WARES.Length; i++) if (TiemQuyenRu.WARES[i].Jx == id && TiemQuyenRu.Fits(TiemQuyenRu.WARES[i], g.C)) { QrPick(g, i); return; } return; }
+            if (tab == T_PH) { for (int i = 0; i < PhongHoa.WARES.Length; i++) if (PhongHoa.WARES[i].Jx == id && PhongHoa.Fits(PhongHoa.WARES[i], g.C)) { PhPick(g, i); return; } return; }
             sel = id;
         }
 

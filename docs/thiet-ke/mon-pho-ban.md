@@ -34,7 +34,7 @@ Mười một món mới có tên, lời dẫn của server và icon client ở 
 - **Kim Xà trùng luyện, tinh luyện**: đã làm ngày 26/12/2026 (`docs/thiet-ke/kim-xa.md` mục 10): Luyện Lô Thiết tinh luyện dòng ẩn ở Ngũ Hành Tôn Giả, Tẩy Tâm Thạch có món nhưng trùng luyện tắt như server, hai loại khoáng mở bằng Bí Ngân Toản, Bí Ngân Chùy (ra đá cấp 1 tới 4 theo 50, 30, 15, 5%), Băng Tinh Thạch ghép 4 viên cấp thấp thành 1 viên cấp cao.
 - **Cường hóa kiểu JX2**: đã làm cho Kim Xà ngày 26/12/2026 (`docs/thiet-ke/kim-xa.md` mục 11): Mảnh Thiên Thạch (cường hóa +1 tới +4), Hộp Mảnh Thiên Thạch nhỏ (10 mảnh), Bao mảnh Thiên Thạch (100 mảnh), Đại Định Hồn (giữ món ở +10 khi thất bại).
 - **Lặt vặt**: đã làm ngày 27/12/2026 (mục 2.2): Ngũ Hoa, Thất Hoa Tụ Nguyên Tán, ba bánh ít, Bảo Rương Thiên Âm Tinh Lực của Địa Huyền Cung, Linh Thạch Nguyên Thạch cấp 1 tới 7 (chỉ có món), bốn loại Quân Công Chương, Mảnh Thú Cưỡi, Thiên Lý Truyền Âm Phù Chỉ.
-- **Đi theo hệ khác**: Ma Đao Thạch cấp 1 tới 3 (đã làm ngày 27/12/2026, mục 2.1), Phiếu Đổi Ngoại Trang (Tiệm Phong Hoa, trang sức đeo hông), Lưu Li Kim (chế Nhẫn Hào Hiệp), Bích Ngọc Linh Lung (gtask 315).
+- **Đi theo hệ khác**: Ma Đao Thạch cấp 1 tới 3 (đã làm ngày 27/12/2026, mục 2.1), Phiếu Đổi Ngoại Trang (đã làm ngày 27/12/2026, mục 2.3: thẻ Phong Hoa của Tủ áo, ngoại trang và trang sức đeo hông), Lưu Li Kim (chế Nhẫn Hào Hiệp), Bích Ngọc Linh Lung (gtask 315).
 
 ### 2.1 Ma Đao Thạch: mài vũ khí (đã làm 27/12/2026)
 
@@ -64,6 +64,15 @@ Nghiên cứu ở `~/personal/jx2-combat-formula/research/mon-pho-ban/nhom-b-lat
 - **Mảnh Thú Cưỡi** 2/1/31386: 1.000 mảnh nâng con ở ô thú cưỡi ("ngựa đang dùng" của lời dẫn) từ 120% lên bản Đẹp 140% theo 152 cặp của `collect/horse_upgrade.txt` (`Mounts.UPGRADE`, sinh bằng `Tools/Jx2Gen/gen_horse_upgrade.py`; bỏ cặp Tuần Lộc vì con gốc không có dòng tốc chạy). Chỉ con vĩnh viễn, chưa có bản Đẹp; đổi id trong danh sách và ô thú cưỡi, chuyển độ bền, dòng thêm sang con mới; không tăng `SAVE_V`. Lệnh `Game.MountUpgradeWhy`, `Game.MountUpgrade`; nút "Nâng lên …" ở thẻ ngựa của ô thú cưỡi (bảng Nhân vật), nút Dùng của mảnh ở Túi đồ cũng nâng. Túi Quà Võ Lâm trả dòng Mảnh Thú Cưỡi về `ITEMS` (nRate 1, ngay sau Đồng Tế Chi Nguyện như server).
 - **Thiên Lý Truyền Âm Phù Chỉ** 2/1/3508: kênh Thế giới không tốn gì (chủ dự án chốt), nên phù chỉ chỉ có tên, tranh, lời dẫn server và bán cho tiệm 50 Đồng [Đ: cột Giá server là 0]. Khung chat hiện có chỉ có kênh Chung và Mật, câu nói không đòi gì (`Game.Chat`).
 - **Nguồn đã gắn Id**: bảng thưởng Lương Sơn, Địa Huyền Cung, Thái Nhất Tháp (`GDP` của `gen_dun_cards.py`, sinh lại), Vạn Kiếm Trũng (phù chỉ), Sự kiện tháng (bảng 1: Chương 3, Đại 2, Huy Hoàng 1; bảng 2: Thất Hoa 266, 270, 273, 275 mỗi loại 1, Đại 4, Huy Hoàng 2, Ngãi hương 4, chân gà 4; mốc 10, 50, 300, 600 mỗi mốc 2 Chương, Đại, Huy Hoàng, Vinh Dự). Chú thích server ghi nhầm hai dòng bảng 2: "Bánh ít bát bảo" là 2/1/1123 Ngãi hương, "thất hoa tụ linh tán" là Thất Hoa Tụ Nguyên Tán.
+
+### 2.3 Phiếu Đổi Ngoại Trang: thẻ Phong Hoa của Tủ áo (đã làm 27/12/2026)
+
+Nghiên cứu ở `~/personal/jx2-combat-formula/research/mon-pho-ban/nhom-b-he-khac.md` mục 2. Chủ dự án chốt ngày 27/12/2026: không thêm NPC Đại Sứ Phong Hoa, thêm thẻ Phong Hoa trong Tủ áo, mua bằng phiếu kèm điểm Phong Hoa theo bảng server của tiệm 3071 và 3128; ngăn Trang sức bán bằng điểm giữ nguyên, hai đường mua song song. Luật và giao diện ở `docs/thiet-ke/thoi-trang.md` mục 15.8. Ký hiệu [Đ] là quyết định của agent code.
+
+- **Món**: `PhongHoa.PHIEU` (`phieu_doi_ngoai_trang`, mã 2/1/31233), món hàng trong `c.Mats` như mọi món hàng khác, bản khóa có tiền tố `k_`. Tên, lời dẫn, loại "Thần bí" theo `other.txt` dòng 2624 (lời dẫn còn nhắc Đại Sứ Phong Hoa như server); phẩm 3 [Đ]. Icon client `普通外装兑换券a0` ở ô atlas cố định 360 (`PhongHoa.CELL`, khối `PH_FIRST_CELL` cuối `gen_goods.py`, ô 361 tới 369 để trống cho món sau của khối).
+- **Nguồn đã gắn Id**: bảy dòng của bảng thưởng Lương Sơn (Rương Bạc, Rương Hảo Hán B tới E, lá trả phí Kim Rương 1, 2; `GDP` của `gen_dun_cards.py`, sinh lại `LuongSonCardsGen.cs`), trước đây nhật ký báo "game chưa có". Dòng "Vé Đổi Trang Sức Ngoại Trang" của Sự kiện tháng là món khác (2/1/31320, `monthly_head.lua` dòng 301), vẫn nằm ở `SuKienThang.DROP2`.
+- **Dùng**: nút Mở ở Túi đồ mở thẳng thẻ Phong Hoa của Tủ áo. Auto không dùng.
+- **Test**: `Tests/EditMode/PhongHoaTests.cs`.
 
 ## 3. Nhóm C: cần cả một hệ lớn (chưa làm)
 

@@ -98,6 +98,8 @@ GDP = {
     (2, 1, 9999): {'Id': 'quan_cong_chuong'}, (2, 1, 9998): {'Id': 'quan_cong_dai'}, (2, 1, 9977): {'Id': 'quan_cong_huy_hoang'}, (2, 1, 30642): {'Id': 'quan_cong_vinh_du'},
     (2, 1, 31386): {'Id': 'manh_thu_cuoi'}, (2, 1, 3508): {'Id': 'thien_ly_truyen_am'},
     **{(2, 1, 30412 + k): {'Id': 'nguyen_thach_%d' % k} for k in range(1, 8)},
+    # Phiếu Đổi Ngoại Trang: đổi ở thẻ Phong Hoa của Tủ áo kèm điểm Phong Hoa (Data/PhongHoa.cs, docs/thiet-ke/thoi-trang.md mục 15.8)
+    (2, 1, 31233): {'Id': 'phieu_doi_ngoai_trang'},
 }
 
 

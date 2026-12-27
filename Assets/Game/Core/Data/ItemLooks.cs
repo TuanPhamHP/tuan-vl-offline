@@ -426,6 +426,8 @@ namespace LacKiem.Data
         internal static readonly bool CvLooks = AddLooks(ChanVoData.LOOKS);
         /// <summary>Sát khí: Đấu hồn, Nghịch Lân (Data/SatKhi.LOOKS)</summary>
         internal static readonly bool SkLooks = AddLooks(SatKhi.LOOKS);
+        /// <summary>Phiếu Đổi Ngoại Trang của thẻ Phong Hoa trong Tủ áo (Data/PhongHoa.LOOKS)</summary>
+        internal static readonly bool PhLooks = AddLooks(PhongHoa.LOOKS);
         static bool AddLooks(System.Collections.Generic.Dictionary<string, GoodsLook> d) { foreach (var kv in d) GOODS_LOOKS[kv.Key] = kv.Value; return true; }
 
         /// <summary>

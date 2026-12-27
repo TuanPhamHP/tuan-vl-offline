@@ -87,7 +87,7 @@ Món ra theo `DunCard`:
 - Huy chương Đồng Chế là mẫu Kim Xà 153_1.
 - Tiền theo đồng JX2.
 
-Món chưa có thì nhật ký ghi tên: Nhân Sâm Vạn Năm, Túi Đá Quý, Kinh Mạch Đồng Nhân, Ngân Nhân, Mảnh Thú Cưỡi, Mảnh Huy Chương Kim Xà, Quân Công Chương, Phiếu Đổi Ngoại Trang, Mảnh Thiên Cang, Hòa Thị Bích, Tẩy Tủy Linh Đơn, hạt giống, huy chương ngũ hành… Chủ dự án chốt làm các món này ở một vòng riêng sau chuỗi Hỏa Phụng.
+Món chưa có thì nhật ký ghi tên: Nhân Sâm Vạn Năm, Túi Đá Quý, Kinh Mạch Đồng Nhân, Ngân Nhân, Mảnh Thú Cưỡi, Mảnh Huy Chương Kim Xà, Quân Công Chương, Mảnh Thiên Cang, Hòa Thị Bích, Tẩy Tủy Linh Đơn, hạt giống, huy chương ngũ hành… Chủ dự án chốt làm các món này ở một vòng riêng sau chuỗi Hỏa Phụng.
 
 Lệch ở rương như Vạn Kiếm Trũng [Đ]: Rương Đồng không gieo xúc xắc, Rương Bạc, Hảo Hán không chia cho đồng đội, chỉ người chơi lật bài.
 
