@@ -141,6 +141,21 @@ namespace LacKiem.Data
         public const double PHA_PHU_DUR = 10, PHA_PHU_CD = 300;
         /// <summary>Nội Hỏa: Nội công (state_add_energy), đánh chí mạng % (state_critical_hit_rate; chữ client ghi nhầm "chính xác") tầng 1..6</summary>
         public static readonly double[] NOI_HOA_ENE = { 25, 30, 35, 40, 45, 50 }, NOI_HOA_CRIT = { 5, 8, 11, 14, 17, 20 };
+        /// <summary>
+        /// Bốn kỹ năng dạng chiêu để hiện ở bảng Võ công và đặt lên thanh phím (id theo skills.txt 30122–30125, icon client 疾风-大, 灵动-大, 王霸-大,
+        /// 慧眼-大 qua gen_skill_icons.py). Không thuộc phái nào (Branch null), cấp đồng bộ từ tầng huyệt (Game.KmSyncSkills); CanCast, Use chuyển sang
+        /// KmSkillWhy, KmSkillUse nên các trường đánh của chiêu không dùng tới
+        /// </summary>
+        public static readonly SkillDef[] SKILL_DEFS =
+        {
+            new SkillDef { Id = "jx30122", Max = 6, Elem = "vo", Name = "Cấp Tốc", Kind = "buff", Km = true, Toggle = true, Cd = 0, Mp = 0, Cast = 0, Coef = 0, Color = "#8fe39b", Icon = "vonga", Desc = "Kỹ năng kinh mạch chủ động ở huyệt Bách Li: bật tắt, tốn thể lực, di chuyển càng lâu càng nhanh, tăng né tránh." },
+            new SkillDef { Id = "jx30123", Max = 6, Elem = "vo", Name = "Thiểm Hiển", Kind = "buff", Km = true, Cd = 30, Mp = 0, Cast = 0, Coef = 0, Color = "#f0d264", Icon = "vonga", Desc = "Kỹ năng kinh mạch chủ động ở huyệt Tinh Minh: pháp công thần bí, chớp mắt chuyển đến địa điểm chỉ định." },
+            new SkillDef { Id = "jx30124", Max = 6, Elem = "vo", Name = "Phá Phủ", Kind = "buff", Km = true, Cd = 300, Mp = 0, Cast = 0, Coef = 0, Color = "#ff8f86", Icon = "vonga", Desc = "Kỹ năng kinh mạch chủ động ở huyệt Thiếu Xung: pháp công thần bí, nâng cao điểm sinh lực." },
+            new SkillDef { Id = "jx30125", Max = 6, Elem = "vo", Name = "Nội Hỏa", Kind = "passive", Km = true, Cd = 0, Mp = 0, Cast = 0, Coef = 0, Color = "#7db8ff", Icon = "vonga", Desc = "Kỹ năng kinh mạch bị động ở huyệt Khí Xung: tăng Nội công và đánh chí mạng." },
+        };
+        /// <summary>Huyệt của kỹ năng id (0 khi không phải kỹ năng huyệt)</summary>
+        public static int SkillNodeOf(string id) => id == "jx30122" ? SK_CAP_TOC : id == "jx30123" ? SK_THIEM_HIEN : id == "jx30124" ? SK_PHA_PHU : id == "jx30125" ? SK_NOI_HOA : 0;
+        public static string SkillIdOf(int node) => node == SK_CAP_TOC ? "jx30122" : node == SK_THIEM_HIEN ? "jx30123" : node == SK_PHA_PHU ? "jx30124" : node == SK_NOI_HOA ? "jx30125" : null;
         /// <summary>Chiêu mượn hiệu ứng (skill_res.txt 1159, 1160): Thiểm Hiển dùng Ngự Kiếm Quyết của Võ Đang, Phá Phủ dùng Kim Cang Bất Hoại của Thiếu Lâm</summary>
         public const string FX_THIEM_HIEN = "jx138", FX_PHA_PHU = "jx50";
         public static double SkillCd(int node, int l) => node == SK_THIEM_HIEN ? THIEM_CD[System.Math.Max(0, System.Math.Min(5, l - 1))] : node == SK_PHA_PHU ? PHA_PHU_CD : 0;

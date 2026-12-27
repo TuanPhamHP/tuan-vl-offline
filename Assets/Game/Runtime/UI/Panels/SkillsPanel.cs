@@ -96,6 +96,8 @@ namespace LacKiem.Runtime.UI
             // Tâm pháp của cuốn có chiêu chủ động không thành ô riêng: gộp vào thẻ chiêu chủ động ở khối "Hiệu quả vĩnh viễn" như client JX2
             var all = g.MySkills; var bks = g.BookSkills; bool bact = bks.Exists(x => x.Kind != "passive");
             foreach (var bs in bks) if (!(bact && bs.Kind == "passive")) all.Add(bs);
+            // Kỹ năng huyệt cuối mạch Kinh mạch đã thông (Data/KinhMach.SKILL_DEFS)
+            all.AddRange(g.KmSkills);
             if (Skills.NeedBranch(c.Sect, c.Branch) || all.Count == 0) { Body.Add(UiB.Note("Chưa chọn nhánh. Chọn nhánh ở bảng giữa màn hình để học võ công.")); scroll = null; return; }
             if (sel == null || !all.Exists(x => x.Id == sel)) sel = all[0].Id;
 
@@ -253,7 +255,12 @@ namespace LacKiem.Runtime.UI
 
             var acts = Row(true); acts.style.marginTop = 10; acts.style.alignItems = Align.Center;
             // Chiêu mật tịch (đợt MT3): không học ở đây, cấp chiêu theo số thành của cuốn đang mang
-            if (s.Book)
+            if (s.Km)
+            {
+                int kmNode = KinhMach.SkillNodeOf(s.Id);
+                acts.Add(UiB.Note(KinhMach.SkillText(kmNode, (int)Math.Max(1, lv)) + $" Cấp kỹ năng bằng tầng huyệt {KinhMach.Node(kmNode)?.Name}, đả thông ở bảng Kinh mạch.  ", 12, UiB.Dim));
+            }
+            else if (s.Book)
             {
                 var bk = Game.BookOfSkill(s.Id);
                 acts.Add(UiB.Note($"Chiêu mật tịch{(bk != null ? " của " + bk.Name : "")}: mang cuốn đã lĩnh hội từ 1 thành thì có, cấp chiêu bằng số thành (tối đa {Fmt.Num(max)}).  ", 12, UiB.Dim));

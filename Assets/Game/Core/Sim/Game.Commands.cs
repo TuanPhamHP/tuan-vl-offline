@@ -28,6 +28,8 @@ namespace LacKiem.Sim
         /** Tung chiêu quanh thân (nova, buff, hồi máu, triệu hồi). Đang dở đòn thì xếp hàng. */
         public void Use(string id)
         {
+            // Kỹ năng huyệt Kinh mạch đặt trên thanh phím: dùng thẳng, không qua hàng chờ ra chiêu
+            int kn = KinhMach.SkillNodeOf(id); if (kn > 0) { if (!Dead) KmSkillUse(kn); return; }
             if (Dead || CanCast(id) != "ok") return;
             // Chiêu vận tụ khí đi qua Gather (đứng yên vận tới đầy)
             if (Skills.SKILL[id]?.Gather == true) { Gather(); return; }
@@ -468,6 +470,8 @@ namespace LacKiem.Sim
             var c = C; var sd = Skills.SKILL[id]; double lv = c.Skills[id];
             // Chiêu mật tịch: có theo số thành của cuốn đang mang, không học ở sư phụ (Game.SyncBookSkills)
             if (sd.Book) return "book";
+            // Kỹ năng huyệt Kinh mạch: cấp bằng tầng huyệt, đả thông ở bảng Kinh mạch
+            if (sd.Km) return "km";
             if (lv >= Skills.MaxLv(sd)) return "max";
             // Chiêu trấn phái: từ cấp TranPhai.ULT_LEARN chỉ lên nhờ thành của sách trấn phái ở ô phụ (Game.TranBonus)
             if (TranPhai.IsTranSkill(id) && lv >= TranPhai.ULT_LEARN) return "tran";

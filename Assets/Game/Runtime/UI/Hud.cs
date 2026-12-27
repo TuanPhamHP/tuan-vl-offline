@@ -474,7 +474,7 @@ namespace LacKiem.Runtime
             nameLbl.text = Title(curDef);
             float cell = Quality.Touch ? 76 : 64;
             // Chiêu sư phụ dạy rồi chiêu mật tịch của cuốn đang mang (Game.BookSkills)
-            var have = g.MySkills; have.AddRange(g.BookSkills);
+            var have = g.MySkills; have.AddRange(g.BookSkills); have.AddRange(g.KmSkills);
             foreach (var s in have)
             {
                 if (!g.Slottable(s.Id)) continue; var id = s.Id; var def = s; n++;

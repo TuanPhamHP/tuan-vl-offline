@@ -342,6 +342,13 @@ namespace LacKiem.Runtime
         public void UseSkillId(string id, Actor t = null)
         {
             var g = G; var s = Skills.SKILL[id]; if (s == null || g.Dead) return;
+            // Kỹ năng huyệt Kinh mạch: lý do riêng (cưỡi ngựa, hết thể lực, hồi chiêu); Thiểm Hiển dịch chuyển về điểm đang trỏ nếu có
+            if (s.Km)
+            {
+                int kn = KinhMach.SkillNodeOf(s.Id); var why = g.KmSkillWhy(kn); if (why != null) { Hud.Toast(why); return; }
+                if (kn == KinhMach.SK_THIEM_HIEN) { var tp = TrapPoint(t); if (tp.HasValue) { CastAtPoint(s.Id, tp.Value); return; } }
+                g.Use(s.Id); return;
+            }
             if (s.Kind == "passive") { Hud.Toast($"{s.Name} là tâm pháp, học rồi thì tự có tác dụng."); return; }
             var st = g.CanCast(s.Id);
             if (st == "lock") { Hud.Toast(g.C.Lvl >= s.Unlock ? $"Chưa học {s.Name}. Mở bảng Võ công để học." : $"{s.Name} học được từ cấp {s.Unlock}."); return; }

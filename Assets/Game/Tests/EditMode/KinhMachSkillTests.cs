@@ -117,5 +117,33 @@ namespace LacKiem.Tests
             double k0 = Chars.CalcStats(c).CcKnock; c.Mats[KinhMach.NodeKey(ms)] = 6;
             Assert.AreEqual(0.10, Chars.CalcStats(c).CcKnock - k0, 1e-9, "Mục Song tầng 6: tránh đẩy lùi +10%");
         }
+
+        [Test]
+        public void KyNangHuyetTrenThanhPhim()
+        {
+            var g = NewGame(); var c = g.C;
+            Assert.IsFalse(g.Slottable("jx30124"), "chưa thông Thiếu Xung thì không có Phá Phủ");
+            c.Mats[KinhMach.NodeKey(KinhMach.SK_PHA_PHU)] = 2; g.Refresh();
+            Assert.AreEqual(2, c.Skills["jx30124"], "cấp kỹ năng đồng bộ theo tầng huyệt");
+            Assert.IsTrue(g.Slottable("jx30124")); Assert.AreEqual("ok", g.CanCast("jx30124"));
+            Assert.IsTrue(g.KmSkills.Exists(x => x.Id == "jx30124")); Assert.AreEqual("km", g.LearnWhy("jx30124"), "không học ở sư phụ");
+            g.BindKey("Q", "jx30124", "R"); Assert.AreEqual("jx30124", g.HotKeyOf("Q")?.S);
+            double hp0 = g.Player.St.HpMax; g.Use("jx30124");
+            Assert.Greater(g.Player.St.HpMax, hp0, "bấm phím là dùng Phá Phủ");
+            Assert.AreEqual("cd", g.CanCast("jx30124")); Assert.Greater(g.Cds["jx30124"], 0, "ô thanh phím hiện hồi chiêu");
+            c.Mats[KinhMach.NodeKey(KinhMach.SK_PHA_PHU)] = 0; g.Refresh();
+            Assert.IsFalse(c.Skills.Has("jx30124"), "tẩy mạch thì mất kỹ năng"); Assert.IsFalse(g.Slottable("jx30124"));
+        }
+
+        [Test]
+        public void ThiemHienNhamDiem()
+        {
+            var g = NewGame(); var c = g.C; c.Mats[KinhMach.NodeKey(KinhMach.SK_THIEM_HIEN)] = 6; g.Refresh(); var p = g.Player;
+            double x0 = p.X, y0 = p.Y;
+            // Nhắm một điểm gần trong tầm: tới đúng điểm hay ô đi được cuối cùng trước điểm, không vượt quá điểm
+            Assert.AreEqual("ok", g.CastAt("jx30123", x0 + 2, y0));
+            double d = System.Math.Sqrt((p.X - x0) * (p.X - x0) + (p.Y - y0) * (p.Y - y0));
+            Assert.LessOrEqual(d, 2 + 1e-6); Assert.IsFalse(PathFind.Blocked(g.Map, p.X, p.Y));
+        }
     }
 }

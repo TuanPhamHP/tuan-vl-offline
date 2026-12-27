@@ -17,10 +17,16 @@ from jxpak import Packs  # noqa: E402
 from spr import Spr  # noqa: E402
 
 
+# Kỹ năng huyệt cuối mạch Kinh mạch: id game theo skills.txt 30122–30125, icon theo cột Icon của skill_res.txt
+KM_ICONS = {'jx30122': '疾风-大.spr', 'jx30123': '灵动-大.spr', 'jx30124': '王霸-大.spr', 'jx30125': '慧眼-大.spr'}
+
+
 def main():
     src = open(os.path.join(REPO, 'Assets', 'Game', 'Core', 'Data', 'SkillsJx2.cs'), encoding='utf-8').read()
     i = src.index('JX2_ICON = new')
     icons = dict(re.findall(r'\["(jx\d+)"\] = "([^"]+)"', src[i:src.index('};', i)]))
+    # Bốn kỹ năng huyệt cuối mạch Kinh mạch (Data/KinhMach.SKILL_DEFS; skill_res.txt dòng 1158–1161)
+    icons.update(KM_ICONS)
     P = Packs()
     os.makedirs(OUT, exist_ok=True)
     done, miss = 0, []

@@ -16,6 +16,8 @@ namespace LacKiem.Sim
         /// </summary>
         public string CanCast(string id)
         {
+            // Kỹ năng huyệt Kinh mạch: điều kiện riêng (Game.KinhMach.Skill.cs)
+            int kn = KinhMach.SkillNodeOf(id); if (kn > 0) return KmSkillLv(kn) < 1 ? "lock" : KmSkillWhy(kn) == null ? "ok" : KmSkillCd(kn) > 0 ? "cd" : "lock";
             var s0 = Skills.SKILL[id]; double lv = SkillLv(id); if (!Tr(lv) || !Skills.InUse(s0, C.Sect, C.Branch)) return "lock";
             var sd = Skills.At(s0, lv); if (sd.Kind == "passive") return "lock";
             // Đang trong vùng bám người của chiêu giữ tay (SkillDef.Hold, Bích Nguyệt bão kích): không tung chiêu nào khác tới khi vùng hết
@@ -186,7 +188,10 @@ namespace LacKiem.Sim
         public string CastAt(string id, double x, double y)
         {
             var p = Player; if (p.State == "cast" || p.State == "leap" || p.State == "dead" || Channel != null) return "busy";
-            var r = CanCast(id); if (r != "ok") return r; var sd = SkillAt(id);
+            var r = CanCast(id); if (r != "ok") return r;
+            // Kỹ năng huyệt Kinh mạch nhắm điểm (Thiểm Hiển): dịch chuyển về điểm đó
+            int kn = KinhMach.SkillNodeOf(id); if (kn > 0) return KmSkillUse(kn, x, y) ? "ok" : "busy";
+            var sd = SkillAt(id);
             if (sd.Trap) return TrapAt(id, sd, x, y);
             if (Skills.SelfCast(sd)) return Cast(id);
             // Đòn đơn (Phá Phong Thương, chủ dự án 23/12/2026): tự nhắm kẻ địch ở điểm nhắm, không có thì kẻ địch gần nhất trong tầm chiêu
@@ -1325,7 +1330,7 @@ namespace LacKiem.Sim
         }
         public void Refresh()
         {
-            SyncBookSkills();
+            SyncBookSkills(); KmSyncSkills();
             var p = Player; double k = p.Hp / p.St.HpMax; var st = Chars.CalcStats(C); bool up = st.HpMax > p.St.HpMax; p.St = st; p.Lvl = C.Lvl;
             p.Hp = p.State == "dead" ? 0 : Math.Min(st.HpMax, up ? Math.Max(p.Hp, st.HpMax * k) : p.Hp); p.Mp = Math.Min(p.Mp, st.MpMax); Rev++;
             BuildProcs();

@@ -40,7 +40,7 @@ namespace LacKiem.Runtime.UI
             grid.style.paddingLeft = grid.style.paddingTop = 8; grid.style.paddingRight = grid.style.paddingBottom = 8;
             int n = 0; var basic = g.BasicId;
             // Chiêu sư phụ dạy rồi chiêu mật tịch của cuốn đang mang (sơ cấp tới Bí Điển, chiêu chung như Tu La Công)
-            var have = g.MySkills; have.AddRange(g.BookSkills);
+            var have = g.MySkills; have.AddRange(g.BookSkills); have.AddRange(g.KmSkills);
             foreach (var s in have)
             {
                 if (s.Kind == "passive" || s.Id == basic || !g.Slottable(s.Id)) continue;

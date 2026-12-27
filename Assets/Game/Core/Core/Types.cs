@@ -765,6 +765,8 @@ namespace LacKiem.Core
         public bool BasicSub;
         /// <summary>Tăng sức bật tắt (La Hán Trận): tung lần nữa lúc đang bật thì tắt; Drain là nội lực trừ mỗi giây khi đang bật</summary>
         public bool Toggle;
+        /// <summary>Kỹ năng huyệt cuối mạch Kinh mạch (Data/KinhMach.SKILL_DEFS): cấp bằng tầng huyệt, không học ở sư phụ, dùng qua Game.KmSkillUse</summary>
+        public bool Km;
         /// <summary>
         /// Vũ đạo JX2 (Thúy Yên Vũ Tiên, rà soát 22/12/2026): chiêu nova có vùng theo nhịp là điệu múa bám người, mỗi lúc một điệu (múa điệu
         /// mới thì điệu cũ dừng), trừ Drain nội lực mỗi giây, hết nội lực thì dừng. Đặt trên chiêu buff (Đoạn Vân Quyết) thì là ngưng mọi điệu

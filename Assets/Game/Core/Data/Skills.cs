@@ -212,6 +212,8 @@ namespace LacKiem.Data
             JOINABLE = join.ToArray();
             BRANCHES.AddRange(SkillsJx2.BRANCHES);
             SKILLS.AddRange(SkillsJx2.SKILLS);
+            // Bốn kỹ năng huyệt cuối mạch Kinh mạch (không thuộc phái, cấp theo tầng huyệt)
+            SKILLS.AddRange(KinhMach.SKILL_DEFS);
             // for (const s of SKILLS) if (s.kind !== 'passive' && !s.cd) { s.cast = +(s.cast / ATK_SPEED).toFixed(3); s.coef = +(s.coef / ATK_SPEED).toFixed(3); }
             // +chuỗi của toFixed là số thập phân thường, ParseFloat đọc ra cùng giá trị như toán tử +
             foreach (var s in SKILLS)
