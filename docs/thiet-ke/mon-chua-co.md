@@ -27,7 +27,7 @@ Tài liệu này liệt kê các món mà bảng thưởng trong game nhắc t�
 
 ## 3. Bảng còn trỏ trống dù game đã có món hay hệ
 
-Các dòng này chỉ cần sửa dữ liệu, không cần luật mới. **Đã làm ngày 27/12/2026** cho mười dòng đầu (mục 13); riêng Thần Nông Đơn giữ nguyên vì món vẫn chưa có công dụng.
+Các dòng này chỉ cần sửa dữ liệu, không cần luật mới. **Đã làm ngày 27/12/2026** cho mười dòng đầu (mục 13); Thần Nông Đơn làm sau cùng ngày ở mục 15, món vẫn chỉ để cất và bán.
 
 | Món | Bảng | Đã có ở | Việc cần làm |
 |---|---|---|---|
@@ -39,7 +39,7 @@ Các dòng này chỉ cần sửa dữ liệu, không cần luật mới. **Đã
 | 100 chân khí (`nChanKhi`) | Sự kiện tháng bảng 1 (1) | `Game.KmGainQi` | thêm loại thưởng chân khí cho `SktAward` |
 | 50 lịch luyện (`nPopur2`) | Sự kiện tháng bảng 1 (2) | lịch luyện Chân Võ (`ChanVo.LL_MAX`) | thêm loại thưởng lịch luyện |
 | Mật tịch siêu cấp lưu phái (`KsgAward:SuperFactionBook()`) | Sự kiện tháng bảng 1 (0,1) | sách siêu cấp của `MatTichNguon` | trao một cuốn siêu cấp của hệ phái mình |
-| Thần Nông Đơn 2/1/343 | Sự kiện tháng bảng 1 (3) | `than_nong_don` có món nhưng chưa có công dụng (ủy thác thu thập của kỹ năng sống) | gắn id được, nhưng món vẫn chỉ để bán |
+| Thần Nông Đơn 2/1/343 | Sự kiện tháng bảng 1 (3) | `than_nong_don` có món nhưng chưa có công dụng (ủy thác thu thập của kỹ năng sống) | gắn id được, nhưng món vẫn chỉ để bán. **Đã làm 27/12/2026** (mục 15) |
 
 Tài liệu cũ còn ghi "chưa có" cho các món đã làm: `luong-son.md` dòng 90 và 104, `thai-nhat-thap.md` dòng 109, `dia-huyen-cung.md` dòng 113 (chân khí việc ngày đã trao bằng `KmGainQi`). Nên sửa cùng đợt.
 
@@ -69,7 +69,7 @@ Tài liệu cũ còn ghi "chưa có" cho các món đã làm: `luong-son.md` dò
 | Mảnh Giày Kim Xà Cấp 6 2/1/31383, Mảnh Phi Phong Kim Xà Cấp 6 2/1/31385, Mảnh Giày Cấp 7 2/1/31397, Mảnh Phi Phong Cấp 7 2/1/31399 | Túi Quà Võ Lâm (bị bỏ: 0,033% mỗi món cấp 6, 0,017% mỗi món cấp 7) | đủ 1.000 mảnh trùng luyện 1 món Kim Xà cùng cấp (`s/item/golden_snake_equip_fragment.lua`) | Kim Xà ô `foot`, `cape`; làm như `MonPhoBan.MANH_HC6`, `MANH_HC7` | dễ | thêm bốn món, mở lại dòng ở `TuiQua.ITEMS`. **Đã làm 27/12/2026** (mục 14) |
 | Bao Tinh Thạch Thiên Thạch 2/1/1051 | Thần Tài Bảo Rương 2,5% | đổi ra 100 Thiên Thạch Tinh Thạch (`s/item/item_billing/dabaoyuntiejingshi.lua`) | `TrangBiBoCt.TTTT` | dễ | **Đã làm 27/12/2026** (mục 13) |
 | Cường Hóa Quyển 12, 13, 14, 15 2/1/30424 tới 30427 | Túi Quà (bị bỏ, 0,1% mỗi loại) | cường hóa an toàn: thất bại khi lên +12, +13, +14, +15 thì giữ nguyên cấp (`s/item/item_safe_enhance.lua`, `EnhanceItem(3)`) | cường hóa Kim Xà (`kim-xa.md` mục 11 ghi "chờ nguồn", nay nguồn là Túi Quà) và cường hóa đồ thường | vừa | thêm lựa chọn dùng quyển khi cường hóa đúng cấp |
-| Điểm Tinh Ngọc-Nhỏ 2/201/16 | lá trả phí Thương Hải 0,001% | nâng thẳng Văn Sức lên cấp 15 (`s/isolate/functions/armory/item/armory_enhance.lua`; `van-suc.md` ghi mục cường hóa cao cấp của Lưu Thi Anh bị chú thích) | Văn Sức | vừa | làm sau, tỉ lệ rất nhỏ |
+| Điểm Tinh Ngọc-Nhỏ 2/201/16 | lá trả phí Thương Hải 0,001% | nâng thẳng Văn Sức lên cấp 15 (`s/isolate/functions/armory/item/armory_enhance.lua`; `van-suc.md` ghi mục cường hóa cao cấp của Lưu Thi Anh bị chú thích) | Văn Sức | vừa | làm sau, tỉ lệ rất nhỏ. **Đã làm 27/12/2026** cùng Cổ Kim Thạch (mục 15) |
 | Mảnh Bạch Kim 2/1/30346 | Hoàng Kim C 10% | "mảnh ghép trang bị Bạch Kim"; server không có công thức nào dùng, chỉ được trao (`s/online/viet_event/platinum_card/npc_platinum.lua`, `volambaohap/head.lua`) | không có | chờ quyết | **Đã làm 27/12/2026**: có món, rơi được, cất và bán được (mục 13) |
 
 ## 6. Rương, túi mở ra món khác
@@ -99,7 +99,7 @@ Tài liệu cũ còn ghi "chưa có" cho các món đã làm: `luong-son.md` dò
 
 | Món (mã) | Bảng trong game | Công dụng theo server | Nối vào | Độ khó | Đề xuất |
 |---|---|---|---|---|---|
-| Võ Lâm Bảo Điển 2/1/3206 | Túi Quà (bị bỏ, 0,01%) | 5 Ngũ Hành Mật Tịch cùng 1 Bảo Điển đổi 1 Ngũ Hành Mật Tịch toàn tập 0/107/157 (luyện tới tầng 10); hoặc 1 Lăng Ba Vi Bộ cùng 1 Bảo Điển đổi Lăng Ba Vi Bộ toàn tập (`s/item/wulinbaodian.lua`) | Ngũ Hành Mật tịch 155 đã có (Lan Hoa), Lăng Ba Vi Bộ có món chưa có công dụng | vừa | thêm cuốn 157 vào `Jx2Books` rồi làm lựa chọn đổi |
+| Võ Lâm Bảo Điển 2/1/3206 | Túi Quà (bị bỏ, 0,01%) | 5 Ngũ Hành Mật Tịch cùng 1 Bảo Điển đổi 1 Ngũ Hành Mật Tịch toàn tập 0/107/157 (luyện tới tầng 10); hoặc 1 Lăng Ba Vi Bộ cùng 1 Bảo Điển đổi Lăng Ba Vi Bộ toàn tập (`s/item/wulinbaodian.lua`) | Ngũ Hành Mật tịch 155 đã có (Lan Hoa), Lăng Ba Vi Bộ có món chưa có công dụng | vừa | thêm cuốn 157 vào `Jx2Books` rồi làm lựa chọn đổi. **Đã làm 27/12/2026** hai lựa chọn mật tịch, bỏ lựa chọn Lăng Ba Vi Bộ (mục 15) |
 | Thần Hành Bí Phổ 0/200/39 | Hoàng Kim B 5% | vật mang theo, chọn đích để tới các bản đồ luyện cấp, mỗi lần mất 3 độ bền (`s/item/shenxingbaodian.lua`) | game đã có bảng Thần hành | chờ quyết | xem mục 9 |
 | Xẻng Kho Báu 2/95/927 | thưởng danh vọng thế lực mốc 20.000 (3 cái) | đào ở Thất Lạc Nhai: 30% Kho Báu Minh Môn, 30% Kho Báu Thiên Long Tự, 30% Kho Báu Quỳnh Kết, 10% Kho Báu Kinh Thế (`s/missions/yp/item/tieqiao.lua`, `yp_head.lua` tPVPItemInfo 25 tới 29) | Thất Lạc Nhai chưa có; game có đào Tàng Bảo Đồ (`Game.MatThat.cs`) | chờ quyết | xem mục 9 |
 | Vô Hoa Tử 2/95/908, Bồ Đề Tử 2/95/909, Thái Hư Hóa Hình Đơn 2/95/914, Hoàng Đàn Tiên Chủng 2/95/905 | thưởng danh vọng thế lực mốc 20.000, 40.000 (2 viên); thưởng cống hiến tuần mốc 1.500 | cành và hạt trồng quanh Thái Hư Cổ Thụ; script hạt 914 báo tạm đóng (`s/missions/yp/item/treeseed.lua`) | trồng cây của game | chờ quyết | xem mục 9 |
@@ -149,7 +149,7 @@ Thứ tự theo độ dễ nhân với số bảng và tỉ lệ bị mất lư�
 
 ## 12. Phụ lục: có món nhưng chưa có công dụng
 
-Các món sau đã vào túi được và bán được nhưng chưa làm gì, vòng này chưa tra sâu: Thần Nông Đơn, Bát Nhã Chứng Thư, Ngự dụng bạch ngọc thạch (Sứ giả, Thương hội); Huyền Viêm Thiết, Viêm Linh Ti, Da Ma Lang, Da Địa Long, Tiên Âm Thạch, Cổ Kim Thạch, Lăng Ba Vi Bộ, Mật Tịch Tiêu Dao, Mật Tịch Tiêu Dao Tàn Quyển (thưởng boss thế giới, `WorldBoss.GOODS`). Nhóm da và tơ là nguyên liệu Linh Đồ, Lăng Ba Vi Bộ nối với Võ Lâm Bảo Điển ở mục 8.
+Các món sau đã vào túi được và bán được nhưng chưa làm gì, vòng này chưa tra sâu: Thần Nông Đơn, Bát Nhã Chứng Thư, Ngự dụng bạch ngọc thạch (Sứ giả, Thương hội); Huyền Viêm Thiết, Viêm Linh Ti, Da Ma Lang, Da Địa Long, Tiên Âm Thạch, Lăng Ba Vi Bộ, Mật Tịch Tiêu Dao, Mật Tịch Tiêu Dao Tàn Quyển (thưởng boss thế giới, `WorldBoss.GOODS`). Nhóm da và tơ là nguyên liệu Linh Đồ, Lăng Ba Vi Bộ nối với Võ Lâm Bảo Điển ở mục 8. Cổ Kim Thạch đã có công dụng từ mục 15.
 
 ## 13. Đã làm ngày 27/12/2026
 
@@ -193,3 +193,27 @@ Kiểm: `MonChuaCo3Tests`, sim 64 giờ trước và sau giống hệt từng d�
 **Chưa chốt**
 - Thời gian rời mạng đổi điểm luôn, không qua NPC ủy thác; chủ dự án muốn giữ bước ra NPC như server thì thêm hội thoại đổi ở một NPC trong thành.
 - Cường Hóa Quyển 12 tới 15 (phần sau của lô 5) chưa làm.
+
+## 15. Đã làm: lô món dễ còn lại (27/12/2026)
+
+Chủ dự án giao ngày 27/12/2026: làm mọi món xếp "dễ" hay "vừa" mà mục 13, 14 chưa làm, trừ chuỗi Tinh Khắc, món cần hệ mới, Sư Môn Lệnh Thư, công dụng của Thần Nông Đơn, Bát Nhã Chứng Thư, Ngự dụng bạch ngọc thạch, Cường Hóa Quyển 12 tới 15 cùng cửa hàng Chìa Khóa Vàng (việc của agent khác) và các món ở mục 11.
+
+**Danh sách sau khi đọc lại cả tài liệu.** Ba món còn lại thuộc diện làm:
+
+1. Thần Nông Đơn ở bảng 1 Sự kiện tháng (mục 3, dễ): chỉ gắn id, món vẫn chưa có công dụng.
+2. Điểm Tinh Ngọc-Nhỏ (mục 5, vừa), làm kèm Cổ Kim Thạch (mục 12) vì hai đá dùng chung một script và một bảng.
+3. Võ Lâm Bảo Điển (mục 8, vừa).
+
+Các món "dễ", "vừa" khác đều bỏ qua theo lời giao: Kinh Nghiệm Đơn-Cao, Siêu (mục 11, chờ chốt hệ số), Mảnh Tinh Ngân, Ngũ Hành Huyền Thạch, Ngũ Hành Bảo Rương, Thiên Ngoại Lưu Tinh (chuỗi Tinh Khắc), Cường Hóa Quyển 12 tới 15 (agent khác), Vé Đổi Trang Sức Ngoại Trang, Thẻ Ngoại Trang Chí Tôn (mục 11, phải tự đặt giá đổi).
+
+Món mới ở `Data/MonDe.cs`, luật ở `Sim/Game.MonDe.cs`, giao diện ở thẻ món của Túi đồ (`BagPanel.VsAdvanceBox`, `BaoDienBox`), test ở `Tests/EditMode/MonDeTests.cs`. Icon client ở ô atlas 600, 601 (`gen_goods.py` `MD_FIRST_CELL`; Võ Lâm Bảo Điển dùng tranh 会试资格证, Điểm Tinh Ngọc-Nhỏ dùng tranh 点睛玉 chung với Điểm Tinh Ngọc như server), còn trống ô 602 tới 619 của dải. Không đổi save, không cho auto dùng **[Đ]**.
+
+- **Thần Nông Đơn** chuyển từ `SuKienThang.DROP1` sang `AWARD1` với trọng số 3 như `monthly_head.lua` dòng 271; tổng bảng vẫn 100, bảng 1 còn bỏ 3,1%. Món của Võ Lâm Sứ Giả nên trao vào hành trang, cất và bán như cũ.
+- **Cổ Kim Thạch, Điểm Tinh Ngọc-Nhỏ** (`isolate/functions/armory/item/armory_enhance.lua`, `settings/item/enhance/armory_advance.txt`). Dùng đá ở bất cứ đâu, vì OnUse của server tự mở giao diện cường hóa loại 203 dù mục 203 của Lưu Thi Anh bị chú thích. Theo dòng 2 và dòng 4 của bảng, Cổ Kim Thạch nâng thẳng một Văn Sức lên +10, Điểm Tinh Ngọc-Nhỏ lên +15, tỉ lệ 100%, phẩm chất và cờ khóa giữ nguyên. Thẻ đá trong Túi đồ liệt kê Văn Sức đang mặc rồi trong hành trang, mỗi món một nút Dùng. **[Đ]** Văn Sức đã ở cấp đích hay cao hơn thì không cho dùng, để đá không kéo món xuống; đá khóa dùng trước và món không khóa thêm, như cường hóa thường. Điểm Tinh Ngọc thường 2/201/15 (dòng 3, lên +15 và Hoàn Mỹ) không có trong bảng thưởng nào nên chưa làm. Lá trả phí Thương Hải nay trao Điểm Tinh Ngọc-Nhỏ.
+- **Võ Lâm Bảo Điển** (`item/wulinbaodian.lua`). Túi Quà mở lại dòng 0,01 (dòng 61 của `item_tuiqua_volam.lua`, hạn 30 ngày bỏ), tổng phần món vẫn 21,222. Dùng ở bất cứ đâu, mỗi lần đổi mất một Bảo Điển (bản khóa trước). Lựa chọn 1: năm Ngũ Hành Mật tịch 155 đổi một Mật tịch ngũ hành toàn tập 157, cuốn có phẩm chất chiêu 40 nên lần lên thành nào cũng chắc chắn tới thành 10. Lựa chọn 3: một cuốn sư môn sơ cấp của hệ phái mình, cuốn Mật tịch hay Tâm Pháp, đổi cuốn trung cấp cùng hệ phái; chưa vào lưu phái thì báo đúng lời server. Cuốn mới ở cấp 1, sinh bằng `MtRng` như các nguồn mật tịch khác. **[Đ]** Bảng `tGaojiMiji` của server chỉ có 14 hệ phái cũ, game áp cùng luật cho mọi hệ phái có cuốn trung cấp (`MatTichNguon.Of("trung", hệ phái)`). **[Đ]** Server để người chơi đặt cuốn vào ô; game tự chọn cuốn chưa khảm yếu quyết, cấp thấp trước, rồi ít thành, như đường đổi của Nhà Sưu Tầm, và không lấy cuốn đang mang ở hai ô. Lựa chọn 2 (Lăng Ba Vi Bộ đổi Lăng Ba Vi Bộ toàn tập 0/112/158) bỏ, vì game chưa có tuyệt kỹ Lăng Ba Vi Bộ nên cả hai cuốn đều chưa có công dụng.
+
+Kiểm: `MonDeTests`, cùng các test bảng thưởng (`ShopTests`, `SuKienThangTests`, `TuiQuaTests`, `ThuongHaiTests`, `YenVanRewardTests`, `MonChuaCo3Tests`).
+
+**Chưa chốt**
+- Lăng Ba Vi Bộ và bản toàn tập cần hệ tuyệt kỹ 0/112 (kỹ năng di chuyển của phái Tiêu Dao) mới có công dụng.
+- Muốn Thần Nông Đơn có công dụng thì cần ủy thác thu thập của kỹ năng sống, game chưa có.

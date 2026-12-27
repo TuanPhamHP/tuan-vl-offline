@@ -100,11 +100,13 @@ namespace LacKiem.Data
             new SktAward { W = 0.8, Id = HoangKim.TANG, Jx2 = "2/1/30341" },
             // Tam Thanh Hoàn, Lục Thần Hoàn (Data/UyThac.cs; monthly_head.lua:266, 267; hạn 7 ngày bỏ)
             new SktAward { W = 4, Id = UyThac.TT, Jx2 = "2/1/1097" }, new SktAward { W = 4, Id = UyThac.LT, Jx2 = "2/1/1064" },
+            // Thần Nông Đơn (monthly_head.lua:271, khóa, hạn 7 ngày bỏ): món của Võ Lâm Sứ Giả, chưa có công dụng nên chỉ cất và bán (mon-chua-co.md mục 15)
+            new SktAward { W = 3, Id = SuGia.THAN_NONG, Jx2 = "2/1/343" },
         };
         /// <summary>Dòng của bảng 1 game chưa có, bị bỏ (tên, trọng số server); cộng AWARD1 ra 100</summary>
         public static readonly (string Name, double W)[] DROP1 =
         {
-            ("Mảnh Thái Dịch", 2), ("Thần Nông Đơn", 3),
+            ("Mảnh Thái Dịch", 2),
             ("Tinh Hồn", 0.7), ("Nguyệt Phách", 0.3), ("Túi Sách Kỹ Năng Thú Nuôi Cấp 6", 0.1),
         };
         /// <summary>

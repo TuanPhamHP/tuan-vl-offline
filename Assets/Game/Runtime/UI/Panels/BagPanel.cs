@@ -396,6 +396,10 @@ namespace LacKiem.Runtime.UI
                 }));
             // Ma Đao Thạch (item_knife_stone.lua): thẻ đá là giao diện mài, liệt kê vũ khí mài được bằng loại đá này, nút Mài gọi Game.Knife
             if (MonPhoBan.MdtLv(id) > 0) return GearUi.GoodsCard(g, id, w, KnifeBox(g, id));
+            // Cổ Kim Thạch, Điểm Tinh Ngọc-Nhỏ (Game.MonDe.cs): thẻ đá liệt kê Văn Sức nâng thẳng được, nút Dùng gọi Game.VsAdvance
+            if (MonDe.AdvanceTo(id) > 0) return GearUi.GoodsCard(g, id, w, VsAdvanceBox(g, id));
+            // Võ Lâm Bảo Điển (Game.MonDe.cs): hai lựa chọn đổi mật tịch của wulinbaodian.lua, nút Đổi gọi Game.BdTrade
+            if (id == MonDe.BAO_DIEN) return GearUi.GoodsCard(g, id, w, BaoDienBox(g));
             if (Shops.Usable(id))
             {
                 // Món dùng một lần là xong (mở trang hành trang, mở cửa hàng đổi, gọi boss, ghép mảnh theo bộ) thì không chọn số
@@ -472,6 +476,69 @@ namespace LacKiem.Runtime.UI
             {
                 int lv = MonPhoBan.MdtLv(id), p0 = System.Array.IndexOf(MonPhoBan.KNIFE_STONE, lv), p1 = System.Array.LastIndexOf(MonPhoBan.KNIFE_STONE, lv);
                 box.Add(Small(Game.KNIFE_PUT + $" Không có vũ khí cường hóa +{Fmt.Num(p0)} tới +{Fmt.Num(p1)} để mài bằng {name}.", Theme.TX3));
+            }
+            return box;
+        }
+
+        /// <summary>
+        /// Thẻ Cổ Kim Thạch, Điểm Tinh Ngọc-Nhỏ (giao diện cường hóa loại 203 mà armory_enhance.lua mở khi dùng đá): mọi Văn Sức đang mặc rồi trong
+        /// hành trang còn dưới cấp đích, mỗi món một nút Dùng gọi Game.VsAdvance
+        /// </summary>
+        VisualElement VsAdvanceBox(Game g, string id)
+        {
+            var c = g.C; var box = new VisualElement(); box.style.flexDirection = FlexDirection.Column;
+            int to = System.Math.Min(MonDe.AdvanceTo(id), VanSuc.PlusMax); string name = ItemLooks.Goods(id).Name;
+            Label Small(string t, string col) { var l = Lbl(t, 11, col); l.style.whiteSpace = WhiteSpace.Normal; l.style.marginTop = 2; return l; }
+            var vs = new List<Item>(); var worn = new HashSet<Item>();
+            foreach (var s in VanSuc.SLOTS) { var it = c.Equip[s]; if (it != null && VanSuc.Is(it)) { vs.Add(it); worn.Add(it); } }
+            foreach (var it in c.Bag) if (VanSuc.Is(it)) vs.Add(it);
+            int shown = 0;
+            foreach (var it in vs)
+            {
+                if (it.Plus >= to) continue;
+                shown++; var x = it; string why = g.VsAdvanceWhy(it, id);
+                var r = new VisualElement(); r.style.marginTop = 7; r.style.paddingTop = 6; r.style.borderTopWidth = 1; r.style.borderTopColor = Theme.Col(Theme.LINE);
+                r.Add(GearUi.Lq(GearUi.NameOf(it) + (worn.Contains(it) ? " (đang mặc)" : ""), it.Q, 12, true));
+                r.Add(Small($"Cường hóa +{Fmt.Num(it.Plus)} lên thẳng +{Fmt.Num(to)}, chắc chắn thành công.", GearUi.GOLD));
+                if (why != null) r.Add(Small(why, GearUi.WARN));
+                var b = GearUi.Disable(Btn("Dùng", Act(() =>
+                {
+                    double was = x.Plus; string no = g.VsAdvanceWhy(x, id);
+                    if (no != null || !g.VsAdvance(x, id)) { Fail(no ?? "Chưa dùng được lúc này."); return; }
+                    Note = $"Đã dùng {name}: {Items.ItemName(x)} từ +{Fmt.Num(was)} lên +{Fmt.Num(x.Plus)}.";
+                }), "#5a3a18", 13), why == null);
+                b.style.marginTop = 4; r.Add(b);
+                box.Add(r);
+            }
+            if (shown == 0) box.Add(Small($"Không có Văn Sức dưới +{Fmt.Num(to)} trên người hay trong hành trang để dùng {name}.", Theme.TX3));
+            return box;
+        }
+
+        /// <summary>
+        /// Thẻ Võ Lâm Bảo Điển: hai lựa chọn đổi của wulinbaodian.lua (5 Ngũ Hành Mật tịch lấy bản toàn tập, 1 cuốn sư môn sơ cấp của hệ phái lấy
+        /// cuốn trung cấp), mỗi lựa chọn kèm cuốn sẽ nộp, cuốn sẽ nhận, lý do của Game.BdWhy và nút Đổi
+        /// </summary>
+        VisualElement BaoDienBox(Game g)
+        {
+            var box = new VisualElement(); box.style.flexDirection = FlexDirection.Column;
+            Label Small(string t, string col) { var l = Lbl(t, 11, col); l.style.whiteSpace = WhiteSpace.Normal; l.style.marginTop = 2; return l; }
+            foreach (int kind in new[] { MonDe.BD_NGU_HANH, MonDe.BD_SU_MON })
+            {
+                int k = kind; var outD = g.BdOut(k); string why = g.BdWhy(k);
+                var r = new VisualElement(); r.style.marginTop = 7; r.style.paddingTop = 6; r.style.borderTopWidth = 1; r.style.borderTopColor = Theme.Col(Theme.LINE);
+                string title = k == MonDe.BD_NGU_HANH ? $"{Fmt.Num(MonDe.NGU_HANH_N)} Ngũ Hành Mật tịch đổi 1 Mật tịch ngũ hành toàn tập" : "Mật tịch sư môn sơ cấp đổi cuốn trung cấp";
+                r.Add(GearUi.Lq(title, 3, 12, true));
+                if (outD != null) r.Add(Small($"Nhận: {outD.Name}" + (k == MonDe.BD_NGU_HANH ? ", luyện chắc chắn tới tầng 10." : " của hệ phái mình."), GearUi.GOLD));
+                if (k == MonDe.BD_SU_MON) r.Add(Small("Nộp một cuốn sơ cấp của hệ phái mình, cuốn Mật tịch hay Tâm Pháp đều được.", GearUi.DIM));
+                if (why != null) r.Add(Small(why, GearUi.WARN));
+                var b = GearUi.Disable(Btn("Đổi", Act(() =>
+                {
+                    string no = g.BdWhy(k); var got = no == null ? g.BdTrade(k) : null;
+                    if (got == null) { Fail(no ?? "Chưa đổi được lúc này."); return; }
+                    Note = $"Võ Lâm Bảo Điển: đã soạn thành {Jx2Books.Book(got.N)?.Name}, cuốn mới ở tab Mật tịch của bảng Võ công.";
+                }), "#5a3a18", 13), why == null);
+                b.style.marginTop = 4; r.Add(b);
+                box.Add(r);
             }
             return box;
         }

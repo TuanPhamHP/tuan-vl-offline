@@ -655,6 +655,16 @@ for _i, _g in enumerate([
 ]):
     AT[MC2_FIRST_CELL + _i] = _g
 
+# Món dễ còn lại (docs/thiet-ke/mon-chua-co.md mục 15; dải 600 tới 619 giao cho việc này), ô cố định 600, 601 (AT, Data/MonDe.cs CELL): tranh lớn theo
+# cột "Hiện hình lớn trên giao diện" của server. Võ Lâm Bảo Điển 2/1/3206 (other.txt, 会试资格证), Điểm Tinh Ngọc-Nhỏ 2/201/16 (plate_item.txt, dùng
+# chung tranh 点睛玉 với Điểm Tinh Ngọc như server). Dán riêng như các khối trên: GOODS_OUT=<tệp tạm> ... --chi-o 600-601 rồi chỉ chép hai ô này
+MD_FIRST_CELL = 600
+for _i, _g in enumerate([
+    ('vo_lam_bao_dien', _O + '会试资格证a0.spr', 'Võ Lâm Bảo Điển'),
+    ('diem_tinh_ngoc_nho', r'\image\item\wenshi\点睛玉a0.spr', 'Điểm Tinh Ngọc-Nhỏ'),
+]):
+    AT[MD_FIRST_CELL + _i] = _g
+
 if __name__ == '__main__':
     if '--chi-o' in sys.argv:
         spec = sys.argv[sys.argv.index('--chi-o') + 1]; cells = []

@@ -116,7 +116,7 @@ namespace LacKiem.Data
         {
             ("Đại Bạch Câu hoàn", Economy.PILL_DAI, 1, 6), ("Bạch Câu Tiên đơn", MonPhoBan.BACH_CAU_TIEN, 1, 2), ("Đại Nhân sâm", "dai_nhan_sam", 1, 3),
             ("Huy chương anh hùng", VanSuc.HUAN_CHUONG, 1, 5), ("Huy chương anh hùng", VanSuc.HUAN_CHUONG, 2, 2), ("Thái Nhất Thiết Quyển", "thai_nhat_thiet_quyen", 1, 2), ("Túi Đá Quý Cấp 3", "tui_da_quy_3", 1, 2),
-            ("Lưu Kim", VanSuc.LUU_KIM, 1, 5), ("Thiên Văn Thạch", VanSuc.THIEN_VAN, 1, 4), ("Cổ Kim Thạch", "co_kim_thach", 1, 0.03), ("Điểm Tinh Ngọc-Nhỏ", null, 1, 0.001),
+            ("Lưu Kim", VanSuc.LUU_KIM, 1, 5), ("Thiên Văn Thạch", VanSuc.THIEN_VAN, 1, 4), ("Cổ Kim Thạch", "co_kim_thach", 1, 0.03), ("Điểm Tinh Ngọc-Nhỏ", MonDe.DIEM_TINH_NGOC, 1, 0.001),
         };
         /// <summary>
         /// Thiên Kiêu Lệnh (2,97,236, món ở Char.Mats; khóa có tiền tố Shops.LOCK): lật lá trả phí tốn TKL_COST lệnh một lá, mỗi lần lật có

@@ -76,6 +76,8 @@ namespace LacKiem.Data
             new TqItem { Id = MonPhoBan.TUI_TIEN, W = 1, Jx2 = "2/1/30367" },
             new TqItem { Id = TrangBiBoCt.TTTT, W = 0.5, Jx2 = "2/1/1009" },
             new TqItem { Id = MonPhoBan.TT_LINH_THACH, W = 0.1, Jx2 = "2/1/1068" },
+            // Võ Lâm Bảo Điển (Data/MonDe.cs, mon-chua-co.md mục 15; hạn 30 ngày của server bỏ), trước nằm ở DROPPED
+            new TqItem { Id = MonDe.BAO_DIEN, W = 0.01, Jx2 = "2/1/3206" },
             new TqItem { Id = VanSuc.DH_HUYEN_THIET, W = 1, Jx2 = "2/1/31118" },
             new TqItem { Id = VanSuc.DH_HO_PHACH, W = 1, Jx2 = "2/1/31119" },
             new TqItem { Id = VanSuc.DH_HUYEN_TINH, W = 1, Jx2 = "2/1/31120" },
@@ -108,11 +110,11 @@ namespace LacKiem.Data
             new TqItem { Id = MonPhoBan.MANH_PP7, W = 0.05 / 3, N = 3, News = 2, Jx2 = "2/1/31399" },
         };
 
-        /// <summary>Món của bảng server game chưa có, bị bỏ (tên theo other.txt, nRate của server); tổng 0,436 (cộng ITEMS ra ITEM_TOTAL)</summary>
+        /// <summary>Món của bảng server game chưa có, bị bỏ (tên theo other.txt, nRate của server); tổng 0,426 (cộng ITEMS ra ITEM_TOTAL)</summary>
         public static readonly (string Name, double W)[] DROPPED =
         {
             ("Cường hóa quyển 12", 0.1), ("Cường hóa quyển 13", 0.1), ("Cường hóa quyển 14", 0.1), ("Cường hóa quyển 15", 0.1),
-            ("Võ Lâm Bảo Điển", 0.01), ("Hồi Tiên Đơn", 0.02),
+            ("Hồi Tiên Đơn", 0.02),
             ("Cổ Phổ-Túi Tàn Quyển", 0.001), ("Túi Sách Kỹ Năng Thú Nuôi Cấp 6", 0.005),
         };
 
