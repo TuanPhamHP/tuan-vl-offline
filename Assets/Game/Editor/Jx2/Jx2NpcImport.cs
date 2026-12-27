@@ -21,7 +21,8 @@ namespace LacKiem.EditorTools
     /// Vai động tác theo bảng hành động NPC của client (settings b531ab8c): đứng 站立01, đi 行走01, chạy 行走02, đánh 攻击00/攻击01,
     /// trúng đòn 被击01, chết 被击03; thiếu thì lấy động tác gần nhất. Menu LacKiem/JX2/Nhập NPC và quái; dòng lệnh
     /// -executeMethod LacKiem.EditorTools.Jx2NpcImport.Import [-jx2npc-keys k1,k2] [-jx2npc-maps 100,105] [-jx2npc-force].
-    /// Model đã có prefab thì bỏ qua (trừ khi -jx2npc-force). Kết quả không lên git (Assets/Game/Art/Jx2/ đã gitignore).
+    /// Model đã có prefab thì bỏ qua (trừ khi -jx2npc-force). Kết quả không lên git (Assets/Game/Art/Jx2/ đã gitignore). Lưới tĩnh không có xương
+    /// (vật dựng) dựng với một xương gốc giả và clip đứng hằng số (BuildStatic).
     /// </summary>
     public static class Jx2NpcImport
     {
@@ -141,9 +142,10 @@ namespace LacKiem.EditorTools
         static bool Build(Jx2Store store, Row r)
         {
             byte[] md = store.Read(r.Mesh) ?? throw new FileNotFoundException(r.Mesh);
-            byte[] ad = store.Read(r.Ani) ?? throw new FileNotFoundException(r.Ani);
             var m = Jx2.Jx2.Mesh(md);
-            if (m.Bones.Length == 0) throw new InvalidDataException("lưới không có xương");
+            // Lưới tĩnh không có xương (vật dựng: 圣火台 lò của Thông Thiên Đỉnh, 盛世火炬台 Hỏa Long Đỉnh, 天元法阵石柱 thạch trụ): dựng như model một xương
+            if (m.Bones.Length == 0) return BuildStatic(r, m);
+            byte[] ad = store.Read(r.Ani) ?? throw new FileNotFoundException(r.Ani);
             var anis = Jx2.Jx2.AniAll(ad);
             if (anis.Count == 0) throw new InvalidDataException("tệp ani không có động tác");
 
@@ -236,6 +238,53 @@ namespace LacKiem.EditorTools
                 data.Tex = texs;
                 AssetDatabase.SaveAssets();
                 PrefabUtility.SaveAsPrefabAsset(go, Jx2NpcKit.PrefabPath(r.Key));
+                return true;
+            }
+            finally { UnityEngine.Object.DestroyImmediate(go); }
+        }
+
+        /// <summary>
+        /// Lưới tĩnh không có xương: một xương gốc giả ("goc", tư thế bản cứng đơn vị nên quay nửa vòng như mọi xương) giữ mọi đỉnh với trọng số 1
+        /// (BuildMesh cho đỉnh không trọng số về xương 0), một clip đứng hằng số; prefab cùng dạng model có xương nên renderer, gói web dùng như cũ
+        /// </summary>
+        static bool BuildStatic(Row r, KMesh m)
+        {
+            var go = new GameObject(r.Key);
+            try
+            {
+                var bone = new GameObject("goc").transform; bone.SetParent(go.transform, false);
+                bone.SetPositionAndRotation(Vector3.zero, Q(N.Quaternion.Identity));
+                var order = new List<string> { "goc" };
+                string dir = Jx2NpcKit.DIR + r.Key + "/";
+                Directory.CreateDirectory(dir);
+                var mesh = BuildMesh(r.Key, m, order, new Dictionary<string, N.Matrix4x4> { ["goc"] = N.Matrix4x4.Identity });
+                Save(mesh, dir + r.Key + ".asset");
+                var child = new GameObject("mesh"); child.transform.SetParent(go.transform, false);
+                var smr = child.AddComponent<SkinnedMeshRenderer>();
+                smr.sharedMesh = mesh; smr.bones = new[] { bone }; smr.rootBone = bone; smr.sharedMaterials = new Material[mesh.subMeshCount];
+                go.AddComponent<Animator>().applyRootMotion = false;
+                // Clip đứng hằng số: xương gốc giữ nguyên tư thế
+                var clip = new AnimationClip { name = "dung tĩnh", frameRate = 18 };
+                string[] props = { "m_LocalPosition.x", "m_LocalPosition.y", "m_LocalPosition.z", "m_LocalRotation.x", "m_LocalRotation.y", "m_LocalRotation.z", "m_LocalRotation.w" };
+                var lp = bone.localPosition; var lq = bone.localRotation;
+                float[] val = { lp.x, lp.y, lp.z, lq.x, lq.y, lq.z, lq.w };
+                for (int j = 0; j < 7; j++) AnimationUtility.SetEditorCurve(clip, EditorCurveBinding.FloatCurve("goc", typeof(Transform), props[j]), AnimationCurve.Constant(0, 1, val[j]));
+                var st = AnimationUtility.GetAnimationClipSettings(clip); st.loopTime = true; st.stopTime = 1; AnimationUtility.SetAnimationClipSettings(clip, st);
+                AssetDatabase.AddObjectToAsset(clip, mesh);
+                var tmp = new Mesh(); smr.BakeMesh(tmp, true); var bb = tmp.bounds; UnityEngine.Object.DestroyImmediate(tmp);
+                var data = go.AddComponent<Jx2ActorData>();
+                data.Roles = new[] { "dung" }; data.Clips = new[] { clip };
+                data.Height = Mathf.Max(0.05f, bb.max.y); data.Length = Mathf.Max(0.05f, Mathf.Max(bb.size.z, bb.size.x * 0.6f));
+                var texs = new Texture2D[mesh.subMeshCount];
+                for (int k = 0; k < texs.Length; k++)
+                {
+                    string src = k < r.Tex.Length && r.Tex[k].Length > 0 ? r.Tex[k] : r.Tex.Length > 0 ? r.Tex[0] : "";
+                    texs[k] = src.Length > 0 ? AssetDatabase.LoadAssetAtPath<Texture2D>(TexPath(src)) : null;
+                }
+                data.Tex = texs;
+                AssetDatabase.SaveAssets();
+                PrefabUtility.SaveAsPrefabAsset(go, Jx2NpcKit.PrefabPath(r.Key));
+                Debug.Log($"[JX2] {r.Key} ({r.Names}): lưới tĩnh, dựng một xương gốc, cao {data.Height:0.00}");
                 return true;
             }
             finally { UnityEngine.Object.DestroyImmediate(go); }

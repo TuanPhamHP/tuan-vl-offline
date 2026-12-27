@@ -127,6 +127,8 @@ Nguồn ở `中原二区/襄阳/npc/莫三.lua`, `task/taixu_jwl_up/` và `gmsc
 3. Nhận Thiết chùy. Dùng chùy ở Linh Bảo Sơn trước 21 giờ, mỗi ngày một lần. Từ 21 giờ Thợ rèn Lưu tới chỗ dùng chùy và sống 7.200 giây [suy luận đơn vị giây]. Hôm trước lão bị giết thì hôm nay không tới. Hạ lão thì nhận Kỳ kim.
 4. Mạc Tam dùng Cường hóa tinh kim và Kỳ kim để nâng trang sức thành bản Cửu Thiên Huyền (0/102/129 tới 135).
 
+Model NPC của hai nơi đã nhập bằng Unity (27/12/2026, phiên e7). Lò luyện Tàng Kiếm (mẫu 圣火台) là lưới tĩnh không có xương; bộ nhập `Jx2NpcImport` nay dựng lưới tĩnh thành model một xương gốc giả với clip đứng hằng số (`BuildStatic`), cùng đường đó cho 盛世火炬台 (Hỏa Long Đỉnh) và 天元法阵石柱 (thạch trụ) của chuỗi Hỏa Phụng.
+
 Icon các món mới (Thông Thiên Lệnh, Tinh luyện Băng Thạch, ba tinh kim, Kỳ kim, Thiết chùy) lấy tranh lớn của client, đặt ở ô 500 tới 506 của `goods-icons.png`.
 
 ## 4. Auto
@@ -143,7 +145,6 @@ Sim bật AutoQuest nên không vào hai nơi này.
 ## 5. Chưa chốt
 
 - Chiêu riêng của boss ngoài những gì kịch bản script gọi (đòn thường theo AI quái chung). NPC phe ta, Thần Giáo Tinh Anh đánh cùng đội thay cho vật.
-- Model 45 mẫu Thông Thiên Đỉnh, chín mẫu Thái Hư và Thợ rèn Lưu nhập bằng Unity (`npc_models.tsv`); trước khi nhập, NPC dùng hình thay.
 - Tranh đầu, lời dẫn của hai thẻ Hoạt động (mục Chưa chốt của `docs/thiet-ke/giao-dien/the-gioi.md`).
 - Món game chưa có: tạp vật của lá bài (Ngũ Hành Huyền Thạch, Võ lâm báo mới, Tiểu Bạch Câu hoàn…), nguyên liệu cấp 76, món ăn.
 - Thái Hư bản Trung có Thái Hư Đa Mật Quả làm vé, và bản VNG sau có 30 ải với Thái Hư Thần Du Đơn. Game theo code VNG có trong server.
