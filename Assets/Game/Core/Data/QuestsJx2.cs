@@ -5,7 +5,7 @@
 // khóa, 1 linh thạch khóa) tới Biện Kinh, thư cho Vương Nghiệp Vĩ và Khấu Chuẩn, nhánh 1C của Vương Nghiệp Vĩ ở Tuyền Châu (cấp 10–20).
 // Nhánh 1B của Khấu Chuẩn (Biện Kinh → Trường Ca Môn ở Dương Châu, cấp 12–30). JX2 có NPC ngoài thành (Diêu Lập Thành, Chương Vĩ Cương,
 // Tiêu Hàn, Cửu Vĩ Ngân Hồ…) thì ở đây là thủ lĩnh hiện ra ở bãi; NPC thành mà dữ liệu chưa có (Tử Hạc Chân Nhân, Công Tôn Thư) thì Hạ Hầu
-// Cầm giao thay; thư cho Phạm Trọng Yêm (Thành Đô) chờ có NPC.
+// Cầm giao thay; thư cho Phạm Trọng Yêm (Thành Đô) và chuỗi của ông ở QuestsJx2PhamTrongYem.cs.
 using System.Collections.Generic;
 using LacKiem.Core;
 
@@ -207,6 +207,8 @@ namespace LacKiem.Data
         public static readonly List<NpcDef> NPCS = new List<NpcDef>();
         /// <summary>NPC do danh sách NPCS dựng thêm</summary>
         public static bool IsNpc(string id) { foreach (var n in NPCS) if (n.Id == id) return true; return false; }
+        /// <summary>Chuỗi dựng ở tệp riêng nối vào cuối QUESTS, NPCS (thứ tự các việc đã có giữ nguyên): Phạm Trọng Yêm (QuestsJx2PhamTrongYem)</summary>
+        static QuestsJx2() { QUESTS.AddRange(QuestsJx2PhamTrongYem.QUESTS); NPCS.AddRange(QuestsJx2PhamTrongYem.NPCS); }
 
         /// <summary>Đặt NPC nhận trả cho việc của chuỗi Tân thủ (Đưa thư trả ở Triệu Diên Niên)</summary>
         static QuestDef With(this QuestDef q, string to) { q.To = to; return q; }

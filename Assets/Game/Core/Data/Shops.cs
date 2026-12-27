@@ -74,7 +74,7 @@ namespace LacKiem.Data
             // Hạt giống (chủ dự án chốt 20/12/2026): 3, 4, 8 linh thạch một hạt, Ngự Các khóa theo LSK_RATE
             ["hat_bo_de_binh_dan"] = P(3), ["hat_ho_lo"] = P(4), ["hat_bo_de_vang"] = P(8),
             // Vật phẩm nhiệm vụ làm từ kỹ năng sống (chủ dự án 23/12/2026): chỉ bán ở Ngự Các khóa, 1 linh thạch khóa mỗi món
-            ["banh_ngo"] = new Cost { LsK = 1 }, ["linh_phu_chi"] = new Cost { LsK = 1 }, ["chu_sa"] = new Cost { LsK = 1 },
+            ["banh_ngo"] = new Cost { LsK = 1 }, ["linh_phu_chi"] = new Cost { LsK = 1 }, ["chu_sa"] = new Cost { LsK = 1 }, ["thieu_tuu"] = new Cost { LsK = 1 }, ["mang_xao"] = new Cost { LsK = 1 },
             // Đấu hồn (chủ dự án chốt 27/12/2026): 15 linh thạch một viên, xếp dồn như món hàng khác; Ngự Các khóa theo LSK_RATE
             [SatKhi.DAU_HON] = P(SatKhi.DAU_HON_LST),
             // Sư môn mật thất lệnh (2,0,1048, vật phẩm thu phí item_billing của server, không có giá xu): giá đề xuất, chờ duyệt
@@ -176,7 +176,7 @@ namespace LacKiem.Data
         /// Vật phẩm nhiệm vụ JX2 làm từ kỹ năng sống (Bánh Ngô, Linh Phù Chỉ, Chu Sa…): game chưa có kỹ năng sống nên bán ở Ngự Các khóa giá
         /// 1 linh thạch khóa (chủ dự án 23/12/2026), Ngự Các thường không bán. Nhiệm vụ mới đòi món kỹ năng sống thì thêm vào đây
         /// </summary>
-        public static readonly string[] NGU_CAC_QUEST = { "banh_ngo", "linh_phu_chi", "chu_sa" };
+        public static readonly string[] NGU_CAC_QUEST = { "banh_ngo", "linh_phu_chi", "chu_sa", "thieu_tuu", "mang_xao" };
         /// <summary>
         /// Món chỉ bán ở Ngự Các thường (linh thạch), không bày ở Ngự Các khóa: Tiêu Dao Ngọc của Sự kiện tháng (ib.txt 1 xu, chủ dự án chốt 26/12/2026
         /// không bán bằng linh thạch khóa)

@@ -44,7 +44,7 @@ namespace LacKiem.Tests
             var old = Quests.QUESTS.Where(q => !Points.FixedFame(q)).ToList();
             Assert.AreEqual(FAME_A0.Count, old.Count, "số việc chia danh vọng theo cấp đổi: " + string.Join(" ", old.Select(q => q.Id)));
             foreach (var q in old) Assert.AreEqual(FAME_A0[q.Id], q.Fame, q.Id + ": danh vọng đổi");
-            Assert.AreEqual(450, QuestsJx2.QUESTS.Sum(q => Quests.QUEST[q.Id].Fame), "23 việc thế giới JX2 cộng 450 danh vọng như trước");
+            Assert.AreEqual(450, QuestsJx2.QUESTS.Where(q => !Points.FixedFame(q)).Sum(q => Quests.QUEST[q.Id].Fame), "23 việc thế giới JX2 cộng 450 danh vọng như trước (việc mới có danh vọng cố định không tính)");
         }
 
         [Test]

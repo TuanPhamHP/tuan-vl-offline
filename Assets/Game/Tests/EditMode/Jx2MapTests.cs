@@ -163,7 +163,7 @@ namespace LacKiem.Tests
             g.Talk(trieu); Assert.That(g.QuestReady("tt7")); Assert.That(g.GoodsHave("banh_ngo", true) + g.GoodsHave("banh_ngo", false), Is.EqualTo(0), "bánh đã nộp");
             Assert.That(g.Given(trieu).Exists(q => q.Id == "tt7"), "Triệu Diên Niên nhận trả");
             Assert.That(g.TurnIn("tt7"));
-            Assert.That(g.Offers(trieu).Select(q => q.Id).ToArray(), Is.EqualTo(new[] { "b1", "b2" }), "trao hai bức thư");
+            Assert.That(g.Offers(trieu).Select(q => q.Id).ToArray(), Is.EqualTo(new[] { "b1", "b2", "b3" }), "trao ba bức thư (b3 cho Phạm Trọng Yêm, QuestsJx2PhamTrongYem)");
 
             // Thư cho Vương Nghiệp Vĩ: nhận là xong, về Tuyền Châu trả ở người nhận thư, rồi người đó có việc của nhánh 1C
             Assert.That(g.AcceptQuest("b1")); Assert.That(g.QuestReady("b1"));

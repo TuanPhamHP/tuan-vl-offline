@@ -17,13 +17,15 @@ namespace LacKiem.Tests
         [Test]
         public void DanhVongNhiemVuTongVaTheoCap()
         {
-            Assert.AreEqual(Points.QUEST_FAME, Quests.QUESTS.Sum(q => q.Fame), "tổng danh vọng của chính tuyến và cốt truyện: " + string.Join(" ", Quests.QUESTS.OrderBy(q => q.Lvl).Select(q => q.Id + "@" + q.Lvl + "=" + q.Fame)));
-            foreach (var q in Quests.QUESTS) Assert.IsTrue(q.Fame >= 5 && q.Fame % 5 == 0, $"{q.Id}: danh vọng {q.Fame} phải tròn 5 và ít nhất 5");
+            // Việc có danh vọng cố định theo server (Points.FixedFame, vòng A0 của nhiem-vu-jx2.md) đứng ngoài lượt chia QUEST_FAME
+            var qs = Quests.QUESTS.Where(q => !Points.FixedFame(q)).ToList();
+            Assert.AreEqual(Points.QUEST_FAME, qs.Sum(q => q.Fame), "tổng danh vọng của chính tuyến và cốt truyện: " + string.Join(" ", qs.OrderBy(q => q.Lvl).Select(q => q.Id + "@" + q.Lvl + "=" + q.Fame)));
+            foreach (var q in qs) Assert.IsTrue(q.Fame >= 5 && q.Fame % 5 == 0, $"{q.Id}: danh vọng {q.Fame} phải tròn 5 và ít nhất 5");
             // Làm hết nhiệm vụ dưới cấp mở của một nấc kỹ năng thì đủ danh vọng của nấc đó
             foreach (var (lvl, need) in new[] { (10.0, 200.0), (20, 600), (30, 1200), (40, 2000), (50, 3000) })
-                Assert.IsTrue(Quests.QUESTS.Where(q => q.Lvl < lvl).Sum(q => q.Fame) >= need, $"nhiệm vụ dưới cấp {lvl} chưa đủ {need} danh vọng");
+                Assert.IsTrue(qs.Where(q => q.Lvl < lvl).Sum(q => q.Fame) >= need, $"nhiệm vụ dưới cấp {lvl} chưa đủ {need} danh vọng");
             // Nhiệm vụ về sau cho nhiều hơn: trung bình mỗi nhiệm vụ cấp 40 trở lên cao hơn dưới cấp 20
-            Assert.IsTrue(Quests.QUESTS.Where(q => q.Lvl >= 40).Average(q => q.Fame) > Quests.QUESTS.Where(q => q.Lvl < 20).Average(q => q.Fame));
+            Assert.IsTrue(qs.Where(q => q.Lvl >= 40).Average(q => q.Fame) > qs.Where(q => q.Lvl < 20).Average(q => q.Fame));
         }
 
         [Test]

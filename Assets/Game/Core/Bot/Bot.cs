@@ -585,6 +585,9 @@ namespace LacKiem.Bot
             if (questOk.Contains(q.Id)) return true;
             string bad = null; var gv = World.Npc(q.Giver);
             if (gv == null || !World.IsTown(gv.Map)) bad = "không thấy người giao " + q.Giver;
+            // Người nhận trả cũng phải đứng trong thành (auto chỉ gặp NPC trong thành): việc đưa thư tới NPC ngoài thành của chuỗi JX2 (b3 tới Phạm
+            // Trọng Yêm ở Nam Thành Đô) thì không nhận, khỏi nhận rồi bỏ
+            if (bad == null && !string.IsNullOrEmpty(q.To)) { var to = World.Npc(q.To); if (to == null || !World.IsTown(to.Map)) bad = "không thấy người nhận trả " + q.To; }
             if (bad == null && q.Steps != null) foreach (var s in q.Steps)
             {
                 var m = !string.IsNullOrEmpty(s.Map) ? World.MAP[s.Map] : null; var md = !string.IsNullOrEmpty(s.Mob) ? World.MOBS[s.Mob] : null;

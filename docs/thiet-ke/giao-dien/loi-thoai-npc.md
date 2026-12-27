@@ -117,3 +117,8 @@ Câu lý do chính xác ("Mua cần 150 điểm sư môn") vẫn hiện ở th�
 ## 6. Cho agent code
 
 Prompt chung ở [npc.md](npc.md) mục 3.9. Riêng phần chữ: thay đúng chỗ ghi ở cột đầu, giữ `{ }`, giữ số và điều kiện lấy từ dữ liệu. Lời rao cửa hàng để ở một tệp dữ liệu mới `Core/Data/NpcTalk.cs`. Test nào đang so nguyên câu cũ thì cập nhật theo.
+
+## 7. Chưa chốt
+
+- **Chuỗi Phạm Trọng Yêm** (`Core/Data/QuestsJx2PhamTrongYem.cs`, b3 và p1 tới p15, agent code dựng 28/12/2026; bảng việc ở [../nhiem-vu-jx2.md](../nhiem-vu-jx2.md) mục 7). Lời giao, lời trả, lời gặp lấy theo lời thoại của server JX2 bản Việt (`script/task/world/lizhi_成都`, `lizhi_江津村`), chỉ sửa chính tả và ghép câu cho gọn, nên chưa theo luật viết ở mục 1 (chưa đùa, có câu dài quá 180 ký tự). Chữ agent code tự viết để nối các việc mà server không có lời: lời giao của p6 ("Trần đà chủ ở Kiếm Các Thục đạo…"), p9 ("Thí chủ quay về gặp Gia Cát Kỳ đi"), p13 ("Thí chủ mang mảnh đồng về tìm Gia Cát Kỳ"), lời kể khi xong bước thu vật phẩm, hái hoa, hạ thủ lĩnh (ví dụ "Đủ 10 Thổ Lang cốt…", "Trần Phi Dương buông kiếm, máu thấm vạt áo"), lời Gia Cát Kỳ khi nhận Măng xào. Agent thiết kế viết lại cho khớp giọng, giữ nguyên việc cần làm.
+- Tên và lời dẫn của Thiêu tửu, Măng xào (`ItemLooks`) là nguyên văn server ("Loại rượu bình dân, rất dễ mua.", "Nếu nấu kỹ, mùi vị sẽ rất ngon."); tranh là icon client ở ô 630, 631 (`jx2goods`). Cần lời dẫn vui theo `trang-bi.md` mục 5 nếu muốn đồng bộ với Bánh Ngô, Linh Phù Chỉ, Chu Sa.

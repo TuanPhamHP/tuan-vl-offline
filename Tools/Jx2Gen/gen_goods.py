@@ -684,6 +684,16 @@ for _i, _g in enumerate([
 ]):
     AT[CKV_FIRST_CELL + _i] = _g
 
+# Chuỗi Phạm Trọng Yêm (Data/QuestsJx2PhamTrongYem.cs, docs/thiet-ke/nhiem-vu-jx2.md mục 6; dải 630 tới 639 giao cho việc này ngày 28/12/2026),
+# ô cố định 630, 631 (AT): tranh lớn theo cột "Hiện hình lớn trên giao diện" của server, Thiêu tửu 2/1/12 (other.txt, coll_012) và Măng xào 1/1/6
+# (usable, food_006). Dán riêng như khối mật thất: GOODS_OUT=<tệp tạm> python3 -I Tools/Jx2Gen/gen_goods.py --chi-o 630-631 rồi chỉ chép hai ô này
+PTY_FIRST_CELL = 630
+for _i, _g in enumerate([
+    ('thieu_tuu', _O + 'coll_012a0.spr', 'Thiêu tửu'),
+    ('mang_xao', _U + 'food_006a0.spr', 'Măng xào'),
+]):
+    AT[PTY_FIRST_CELL + _i] = _g
+
 if __name__ == '__main__':
     if '--chi-o' in sys.argv:
         spec = sys.argv[sys.argv.index('--chi-o') + 1]; cells = []

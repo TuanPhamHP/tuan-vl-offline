@@ -216,6 +216,10 @@ namespace LacKiem.Data
             ["banh_ngo"] = new GoodsLook { Name = "Bánh Ngô", Kind = "Vật phẩm nhiệm vụ", Desc = "Bánh ngô nướng than của tửu lâu Tuyền Châu. Đem làm quà thì quan lớn cũng gật gù.", Art = "jx2goods:0", Quality = 0 },
             ["linh_phu_chi"] = new GoodsLook { Name = "Linh Phù Chỉ", Kind = "Vật phẩm nhiệm vụ", Desc = "Giấy vàng để vẽ bùa. Thầy bùa bảo giấy tốt thì bùa linh, giấy dỏm thì ma cười.", Art = "jx2goods:1", Quality = 0 },
             ["chu_sa"] = new GoodsLook { Name = "Chu Sa", Kind = "Vật phẩm nhiệm vụ", Desc = "Bột đỏ mài từ đá thần sa, pha mực vẽ bùa. Dính tay thì ba ngày chưa rửa sạch.", Art = "jx2goods:2", Quality = 0 },
+            // Chuỗi Phạm Trọng Yêm (Data/QuestsJx2PhamTrongYem.cs): Thiêu tửu 2/1/12 và Măng xào 1/1/6 của JX2, tên và lời dẫn nguyên văn server
+            // (other.txt, usable); tranh lớn của client ở ô 630, 631 (gen_goods.py khối PTY)
+            ["thieu_tuu"] = new GoodsLook { Name = "Thiêu tửu", Kind = "Vật phẩm nhiệm vụ", Desc = "Loại rượu bình dân, rất dễ mua.", Art = "jx2goods:630", Quality = 0 },
+            ["mang_xao"] = new GoodsLook { Name = "Măng xào", Kind = "Vật phẩm nhiệm vụ", Desc = "Nếu nấu kỹ, mùi vị sẽ rất ngon.", Art = "jx2goods:631", Quality = 0 },
             // Thưởng đủ 10 lần đưa thư trong ngày (Data/DuaThu.cs); tên của chủ dự án, lời dẫn tạm, tranh là icon Bảo rương Thần bí của JX2
             // Tên, lời dẫn, tranh lấy nguyên của JX2 (vật phẩm 2/0/141 "Tiêu Kiếp tán", tranh rich_006a0.spr)
             // Hai rương Năng động tuần (Phúc Lợi): tên, lời dẫn, tranh của agent thiết kế ở giao-dien/phuc-loi.md mục 6b; tên ruong_ngu_cac chủ
