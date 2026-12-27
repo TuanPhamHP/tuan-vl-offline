@@ -32,6 +32,8 @@ namespace LacKiem.Runtime
         Label lvlTxt, mmName, mmXY, questTitle, bountyTxt, infoTxt, qHpN, qMpN, qAutoN, bountyDay;
         /// <summary>Tab Truy nã: hàng số lần hôm nay và nút Bắt đầu, Dừng tự làm truy nã (Bot.Hunt)</summary>
         VisualElement bountyRow; Button bountyBtn;
+        /// <summary>Nút Bắt đầu, Dừng của truy nã: gấp 1,5 nút cũ (cao 24, chữ 12; chủ dự án 27/12/2026); rộng tối thiểu vừa chữ "Bắt đầu" để đổi sang "Dừng" không xô hàng</summary>
+        const float RUN_BTN_H = 36, RUN_BTN_W = 86; const int RUN_BTN_FS = 18;
         readonly List<Label> keyLabels = new List<Label>();
         readonly List<VisualElement> questTabs = new List<VisualElement>(), logTabs = new List<VisualElement>();
 
@@ -228,9 +230,7 @@ namespace LacKiem.Runtime
             questBody = El(); questBody.style.overflow = Overflow.Hidden;
             track = El(); questBody.Add(track);
             bountyTxt = Ui.UseBold(Lbl("", 14, "#fff3d6")); questBody.Add(bountyTxt);
-            bountyRow = El(); bountyRow.style.flexDirection = FlexDirection.Row; bountyRow.style.alignItems = Align.Center; bountyRow.style.marginTop = 4;
-            bountyDay = Lbl("", 12, "#b8a98a"); bountyDay.style.flexGrow = 1; bountyDay.style.whiteSpace = WhiteSpace.NoWrap; bountyRow.Add(bountyDay);
-            bountyBtn = UiArt.Gold("Bắt đầu", () => app?.ToggleHunt(), 24, 12); bountyRow.Add(bountyBtn);
+            bountyRow = RunRow(out bountyDay, out bountyBtn, () => app?.ToggleHunt());
             questBody.Add(bountyRow);
             BuildParty();
             questBox.Add(questBody); questBox.Add(partyStrip); hud.Add(questBox);
@@ -941,6 +941,19 @@ namespace LacKiem.Runtime
         void MenuDot(string id, bool on)
         {
             foreach (var it in menuItems) if (it.Id == id && it.Red != on) { it.Red = on; it.Dot.style.display = on ? DisplayStyle.Flex : DisplayStyle.None; MenuDots(); }
+        }
+
+        /// <summary>
+        /// Hàng chữ số lần hôm nay và nút Bắt đầu, Dừng (truy nã): chữ co lại, cắt bằng dấu ba chấm khi hàng hẹp, nút không co, nên hàng
+        /// không xuống dòng hay tràn ở màn dọc (bảng rộng 212 điểm) lẫn màn ngang
+        /// </summary>
+        VisualElement RunRow(out Label day, out Button btn, Action fn)
+        {
+            var row = El(); row.style.flexDirection = FlexDirection.Row; row.style.alignItems = Align.Center; row.style.marginTop = 4;
+            day = Lbl("", 12, "#b8a98a"); day.style.flexGrow = 1; day.style.flexShrink = 1; day.style.minWidth = 0;
+            day.style.whiteSpace = WhiteSpace.NoWrap; day.style.overflow = Overflow.Hidden; day.style.textOverflow = TextOverflow.Ellipsis; row.Add(day);
+            btn = UiArt.Gold("Bắt đầu", fn, RUN_BTN_H, RUN_BTN_FS); btn.style.minWidth = RUN_BTN_W; btn.style.flexShrink = 0; row.Add(btn);
+            return row;
         }
 
         void QuestShow()
