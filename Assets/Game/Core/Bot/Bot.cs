@@ -22,6 +22,9 @@ namespace LacKiem.Bot
         public string Label;
         /// <summary>Nhiệm vụ sinh ra đích này (null là truy nã, luyện công)</summary>
         public string Quest;
+        /// <summary>NPC đứng ngoài thành cần gặp ở map này (Pt là chỗ NPC đứng); đứng sát thì làm Act (Bot.NgoaiThanh.cs)</summary>
+        public string Npc;
+        public Action Act;
     }
 
     public class Session
@@ -43,8 +46,29 @@ namespace LacKiem.Bot
         readonly Dictionary<string, double> farmBan = new Dictionary<string, double>();
         readonly List<(string Map, double At)> farmDeaths = new List<(string, double)>();
         const int FARM_DEATHS = 2; const double FARM_WIN = 1800, FARM_BAN = 7200;
-        /// <summary>Việc cần gặp NPC: Map là thành NPC đứng, Quest là nhiệm vụ của việc này</summary>
-        sealed class TownTask { public string Npc; public string Label; public Action Act; public string Map; public string Quest; }
+        /// <summary>
+        /// Chưa thận trọng tối đa mà đã chết chừng này lần trong FARM_WIN giây ở cùng một map (như ANCHOR_DEATHS của truy nã) thì cũng tránh map
+        /// đó FARM_BAN giây. Map bị tránh không làm bãi luyện công, bãi nhiệm vụ, bãi truy nã, bãi sư môn, cũng không đi gặp NPC đứng ở đó; hồi
+        /// sinh ở thành thì mua thuốc rồi sang bãi khác (sim 28/12/2026: auto làm thêm các chuỗi JX2 thì Thiếu Lâm chết 29 lần ở bãi Hủ thi
+        /// của việc nhiệm vụ, Thúy Yên chết khắp Thiếu Lâm mật thất vì bãi nhiệm vụ không xét luật tránh map của bãi luyện công)
+        /// </summary>
+        const int MAP_DEATHS = 3;
+        /// <summary>
+        /// Trần của độ thận trọng (Caution: auto đánh bãi thấp hơn cấp mình chừng ấy cấp, mỗi lần lên cấp bớt 1). Trước là 6: nhân vật đã vượt
+        /// sức đồ (lên cấp nhanh nhờ chuỗi nhiệm vụ, hết tiền thuốc) vẫn đánh bãi thấp hơn 5 cấp và chết khắp nơi (sim 28/12/2026: Côn Lôn chết
+        /// 216 lần quanh cấp 40 trên origin/main, 123 lần quanh cấp 53 khi auto làm thêm chuỗi). Giờ chết liên tiếp thì lùi tiếp xuống bãi dễ hơn
+        /// tới khi sống được rồi mới nhích dần lên; ngưỡng "thận trọng tối đa" của luật tránh map vẫn là 6
+        /// </summary>
+        const double CAUTION_MAX = 16;
+        /// <summary>Map đang bị tránh vì chết liên tiếp ở đó (farmBan)</summary>
+        bool MapBanned(string id) => id != null && farmBan.TryGetValue(id, out var t) && t > G.C.Clock;
+        /// <summary>Dòng nhật ký báo tránh map, ghi ở đầu nhịp nghĩ kế tiếp</summary>
+        string banSay;
+        /// <summary>
+        /// Việc cần gặp NPC: Map là map NPC đứng (thành, hay map ngoài thành với NPC của chuỗi JX2), Quest là nhiệm vụ của việc này; Kind của
+        /// TownQuest: 0 trả, 1 gặp người, 2 nhận, 3 báo danh chiến trường (-1 là việc khác: sư môn, hằng ngày)
+        /// </summary>
+        sealed class TownTask { public string Npc; public string Label; public Action Act; public string Map; public string Quest; public int Kind = -1; }
         sealed class PotPlanR { public int Th, Tm; public double PrH, PrM, HaveH, HaveM; }
 
         static double TotalXp(Game g) { double s = g.C.Xp; for (double l = 1; l < g.C.Lvl; l++) s += World.XpNeed(l, g.C.Rebirth); return s; }
@@ -117,12 +141,19 @@ namespace LacKiem.Bot
             {
                 // Chết ở boss thế giới, Lan Hoa, Hoàng Kim tính riêng (Bot.WorldBoss.cs, Bot.LanHoa.cs, Bot.HoangKim.cs), không đẩy auto sang bãi dễ hay tự tắt
                 bool bossFight = WbFighting || LhFighting || HkFighting;
-                s.Deaths++; if (WbFighting) WbDied(); else if (LhFighting) LhDied(); else if (HkFighting) HkDied(); else deathsAt.Add(G.C.Clock); var ban = new BanT { Pow = Chars.CharPower(G.C) * 1.1, At = G.C.Clock + 1500 };
-                if (!bossFight && Caution >= 6)
+                // Chết ở chiến trường (Game.Bf) là đấu người, không phạt, tự dậy ở hậu doanh: không tính vào chết liên tiếp ở bãi
+                s.Deaths++; if (WbFighting) WbDied(); else if (LhFighting) LhDied(); else if (HkFighting) HkDied(); else if (G.Bf == null) deathsAt.Add(G.C.Clock); var ban = new BanT { Pow = Chars.CharPower(G.C) * 1.1, At = G.C.Clock + 1500 };
+                // Chết liên tiếp ở một map: đã thận trọng tối đa thì FARM_DEATHS lần, chưa thì MAP_DEATHS lần trong FARM_WIN giây là tránh map đó
+                if (!bossFight && !Errand && !G.Town && G.Bf == null)
                 {
                     string here = G.Map.Def.Id; double now = G.C.Clock; farmDeaths.Add((here, now)); farmDeaths.RemoveAll(x => x.At < now - FARM_WIN);
                     int nHere = 0; foreach (var x in farmDeaths) if (x.Map == here) nHere++;
-                    if (nHere >= FARM_DEATHS) { farmBan[here] = now + FARM_BAN; farmDeaths.RemoveAll(x => x.Map == here); }
+                    if (nHere >= (Caution >= 6 ? FARM_DEATHS : MAP_DEATHS))
+                    {
+                        farmBan[here] = now + FARM_BAN; farmDeaths.RemoveAll(x => x.Map == here); qgAt = -1; npcGoalAt = -1;
+                        // Ghi nhật ký ở nhịp nghĩ sau: OnEvent chạy trong lúc người gọi duyệt g.Events, Log thêm sự kiện vào đó
+                        banSay = "Chết " + Js.Grp(nHere) + " lần ở " + G.Map.Def.Name + " trong nửa giờ, auto tránh nơi này " + Js.Grp(FARM_BAN / 3600) + " giờ.";
+                    }
                 }
                 if (G.Map.Def.Boss != null && de.By == World.MOBS[G.Map.Def.Boss.Mob]?.Name) bossBan[G.Map.Def.Boss.Mob] = ban;
                 if (G.Qobjs.Exists(o => o.Kind == "elite" && o.Name == de.By)) bossBan[de.By] = ban;
@@ -149,6 +180,7 @@ namespace LacKiem.Bot
         void Think(double dt)
         {
             var g = G; var c = g.C; var p = g.Player; var f = Cfg; g.PickQ = f.PickQ;
+            if (banSay != null) { g.Log(banSay, "bot"); banSay = null; }
             // Chiến trường: auto ra trận như bot phe ta (Bot.ChienTruong.cs, chủ dự án chốt 27/12/2026; trước đó 24/12 auto nghỉ ở chiến trường)
             if (g.Bf != null) { BfThink(dt); return; }
             if (g.Dead) { OnDead(dt); return; }
@@ -311,7 +343,7 @@ namespace LacKiem.Bot
                 else StopSect(SectDeathsMsg());
                 return;
             }
-            if (!Errand && deathsAt.Count >= 2 && Caution < 6) { Caution += 2; deathsAt = new List<double>(); g.Log("Chết liên tiếp, auto chuyển sang bãi dễ hơn.", "bot"); }
+            if (!Errand && deathsAt.Count >= 2 && Caution < CAUTION_MAX) { Caution += 2; deathsAt = new List<double>(); g.Log("Chết liên tiếp, auto chuyển sang bãi dễ hơn.", "bot"); }
             g.Revive(Cfg.ReviveHere); deadT = 0; resting = false;
         }
 
@@ -463,7 +495,7 @@ namespace LacKiem.Bot
         public IEnumerable<string> Skipped => questSkip;
         void SkipQuest(string id, string why)
         {
-            if (id == null || !questSkip.Add(id)) return; qgAt = -1;
+            if (id == null || !questSkip.Add(id)) return; qgAt = -1; npcGoalAt = -1;
             G.Log("Auto bỏ qua nhiệm vụ \"" + (Quests.QUEST[id]?.Name ?? id) + "\" trong phiên này: " + why + ".", "bot");
         }
         /// <summary>Auto có làm nhiệm vụ này không: dòng cốt truyện, thế giới theo công tắc SideQuests; nhiệm vụ đã bỏ qua thì thôi</summary>
@@ -495,6 +527,8 @@ namespace LacKiem.Bot
                 // Luyện tới cấp: không có đích riêng, luyện ở bãi hợp cấp như thường (GoalOf); nộp vật phẩm, chọn đường, báo danh chiến trường
                 // làm ở thành (TownQuest)
                 var s = g.Qstep(id); if (s == null || string.IsNullOrEmpty(s.Map) || s.Kind == "level" || s.Kind == "give" || s.Kind == "choose" || s.Kind == "battle") continue; var m = World.MAP[s.Map];
+                // Vừa chết liên tiếp ở map của bước: để sau, không quay lại chỗ chết (không bỏ việc)
+                if (MapBanned(s.Map)) continue;
                 if (m == null) { SkipQuest(id, "không có map " + s.Map); continue; }
                 string label = Quests.QUEST[id].Name + ": " + Quests.StepLabel(s);
                 Func<string, bool> camps = mob => m.Camps.Exists(x => x.Mob == mob && x.Lvl <= MaxLvl() + 1);
@@ -511,8 +545,11 @@ namespace LacKiem.Bot
                     if (!m.Camps.Exists(x => x.Mob == s.Mob)) { SkipQuest(id, md.Name + " không ở " + m.Name); continue; }
                     if (camps(s.Mob)) return new Goal { Map = s.Map, Mob = s.Mob, Label = label, Quest = id }; continue;
                 }
-                // Thủ lĩnh ở map không có bãi quái (Thiên Âm Thánh Địa của việc danh vọng): hiện ra theo cấp nhân vật, không cần bãi của khuôn
-                if ((s.Kind == "defend" || s.Kind == "elite") && !(s.Kind == "elite" && m.Camps.Count == 0) && !camps(s.Mob)) continue;
+                // Thủ lĩnh mà map không có bãi của khuôn (Thiên Âm Thánh Địa của việc danh vọng, Long Hổ động 1 của chuỗi Kiếm Môn quan): hiện ra
+                // ở cửa map theo cấp nhân vật (Game.CallElite), không cần bãi của khuôn; chỉ cần cửa map không nằm trong tầm bãi quá sức
+                bool ownCamp = m.Camps.Exists(x => x.Mob == s.Mob);
+                if ((s.Kind == "defend" || s.Kind == "elite") && !(s.Kind == "elite" && !ownCamp) && !camps(s.Mob)) continue;
+                if (s.Kind == "elite" && !ownCamp && !EntrySafe(s.Map)) continue;
                 // Thủ lĩnh: thua rồi thì đợi mạnh hơn hoặc 25 phút sau mới thử lại, như boss
                 if (s.Kind == "elite" && !BossOk(s.Obj, (m.Camps.Find(x => x.Mob == s.Mob)?.Lvl ?? 0) + 1)) continue;
                 if (s.Near == "boss" && m.Boss != null && !BossOk(m.Boss.Mob, m.Boss.Lvl)) continue;
@@ -566,53 +603,64 @@ namespace LacKiem.Bot
         {
             if (Hunt) return HuntGoal();
             if (SectRun) return SectRunGoal();
+            // NPC ngoài thành của việc gặp người đứng ngay map này: đi tới đó trước (việc gặp NPC đứng trước bước ngoài bãi như WhyTown)
+            var ng = NpcGoalHere(); if (ng != null) return ng;
             var g = G; var c = g.C; var f = Cfg; var q = QuestGoal(); if (q != null) return q;
             var sg = SectGoal(); if (sg != null) return sg;
             // Việc hằng ngày của Võ Lâm Sứ Giả, Thương Hội (Bot.SuGia.cs)
             var dg = DailyGoal(); if (dg != null) return dg;
             var bm = c.Bounty.On && !string.IsNullOrEmpty(c.Bounty.Map) ? World.MAP[c.Bounty.Map] : null;
-            if (bm != null && c.Bounty.N < c.Bounty.Need && World.MOBS[c.Bounty.Mob] != null && bm.Camps.Exists(x => x.Mob == c.Bounty.Mob && x.Lvl <= MaxLvl() + 1)) return new Goal { Map = c.Bounty.Map, Mob = c.Bounty.Mob, Label = "Truy nã " + World.MOBS[c.Bounty.Mob].Name };
+            if (bm != null && c.Bounty.N < c.Bounty.Need && World.MOBS[c.Bounty.Mob] != null && !MapBanned(bm.Id) && bm.Camps.Exists(x => x.Mob == c.Bounty.Mob && x.Lvl <= MaxLvl() + 1)) return new Goal { Map = c.Bounty.Map, Mob = c.Bounty.Mob, Label = "Truy nã " + World.MOBS[c.Bounty.Mob].Name };
             if (!string.IsNullOrEmpty(f.Map) && g.CanTravel(f.Map) && !World.IsTown(f.Map)) return new Goal { Map = f.Map, Label = "Luyện công ở " + World.MAP[f.Map].Name };
             var m = FarmMap();
             return new Goal { Map = m.Id, Label = "Luyện công ở " + m.Name };
         }
         /// <summary>
-        /// Dữ liệu của một nhiệm vụ cốt truyện, thế giới có làm được không (người giao và NPC cần gặp đứng trong thành, map và quái có thật,
-        /// quái có bãi trên map đó). Sai thì bỏ qua cả phiên và ghi nhật ký một lần.
+        /// Dữ liệu của một nhiệm vụ cốt truyện, thế giới có làm được không (người giao, người nhận trả và NPC cần gặp có thật và đi tới được,
+        /// trong thành hay ngoài thành; map và quái có thật, quái có bãi trên map đó). Sai thì bỏ qua cả phiên và ghi nhật ký một lần.
         /// </summary>
         bool DataOk(QuestDef q)
         {
             if (questOk.Contains(q.Id)) return true;
             string bad = null; var gv = World.Npc(q.Giver);
-            if (gv == null || !World.IsTown(gv.Map)) bad = "không thấy người giao " + q.Giver;
-            // Người nhận trả cũng phải đứng trong thành (auto chỉ gặp NPC trong thành): việc đưa thư tới NPC ngoài thành của chuỗi JX2 (b3 tới Phạm
-            // Trọng Yêm ở Nam Thành Đô) thì không nhận, khỏi nhận rồi bỏ
-            if (bad == null && !string.IsNullOrEmpty(q.To)) { var to = World.Npc(q.To); if (to == null || !World.IsTown(to.Map)) bad = "không thấy người nhận trả " + q.To; }
+            // NPC ngoài thành (chuỗi JX2): auto thần hành tới map rồi đi bộ tới (Bot.NgoaiThanh.cs), nên chỉ cần map mở và có đường từ điểm vào
+            if (gv == null) bad = "không thấy người giao " + q.Giver; else if (!NpcReach(gv)) bad = "không tới được người giao " + gv.Name;
+            if (bad == null && !string.IsNullOrEmpty(q.To)) { var to = World.Npc(q.To); if (to == null) bad = "không thấy người nhận trả " + q.To; else if (!NpcReach(to)) bad = "không tới được người nhận trả " + to.Name; }
             if (bad == null && q.Steps != null) foreach (var s in q.Steps)
             {
                 var m = !string.IsNullOrEmpty(s.Map) ? World.MAP[s.Map] : null; var md = !string.IsNullOrEmpty(s.Mob) ? World.MOBS[s.Mob] : null;
-                if (s.Kind == "talk" || s.Kind == "give" || s.Kind == "choose") { var n = World.Npc(s.Npc); if (n == null || !World.IsTown(n.Map)) bad = "không thấy người cần gặp " + s.Npc; }
+                if (s.Kind == "talk" || s.Kind == "give" || s.Kind == "choose") { var n = World.Npc(s.Npc); if (n == null) bad = "không thấy người cần gặp " + s.Npc; else if (!NpcReach(n)) bad = "không tới được người cần gặp " + n.Name; }
                 else if (s.Kind == "sect" || s.Kind == "level" || s.Kind == "battle") continue;
                 else if (m == null) bad = "không có map " + s.Map;
                 else if (s.Kind == "reach" || s.Kind == "interact") continue;
                 else if (md == null) bad = "không có quái " + s.Mob;
-                else if (s.Kind == "elite" && m.Camps.Count == 0) continue;
+                else if (s.Kind == "elite" && !m.Camps.Exists(x => x.Mob == s.Mob)) continue;
                 else if (md.Boss == true ? m.Boss?.Mob != s.Mob : !m.Camps.Exists(x => x.Mob == s.Mob)) bad = md.Name + " không ở " + m.Name;
                 if (bad != null) break;
             }
             if (bad != null) { SkipQuest(q.Id, bad); return false; }
             questOk.Add(q.Id); return true;
         }
-        /// <summary>Mọi bước đánh quái của nhiệm vụ đều vừa sức lúc này (bãi không quá cấp, boss không cao hơn nhân vật quá 1 cấp)</summary>
+        /// <summary>
+        /// Mọi bước đánh quái của nhiệm vụ đều vừa sức lúc này (bãi không quá cấp, boss không cao hơn nhân vật quá 1 cấp), và đường tới mọi NPC
+        /// ngoài thành của việc không đi ngang bãi quá cấp (NpcsFit)
+        /// </summary>
         bool FitsNow(QuestDef q)
         {
+            if (!NpcsFit(q)) return false;
             double mx = MaxLvl() + 1;
             foreach (var s in q.Steps)
             {
+                if (MapBanned(s.Map)) return false;
+                // Điều tra, tới nơi quanh một bãi quái (QuestStep.Near: Rương độc dược quanh bãi Đao Tuyệt…): bãi đó phải vừa sức như bãi của bước hạ quái
+                if ((s.Kind == "reach" || s.Kind == "interact") && !string.IsNullOrEmpty(s.Near) && !string.IsNullOrEmpty(s.Map))
+                {
+                    var cp = World.MAP[s.Map]?.Camps?.Find(x => x.Mob == s.Near); if (cp != null && cp.Lvl > mx) return false; continue;
+                }
                 if (string.IsNullOrEmpty(s.Mob) || string.IsNullOrEmpty(s.Map)) continue; var m = World.MAP[s.Map]; var md = World.MOBS[s.Mob];
                 if (m == null || md == null || s.Kind == "reach" || s.Kind == "interact") continue;
                 if (md.Boss == true) { if (m.Boss == null || m.Boss.Lvl > G.C.Lvl + 1) return false; continue; }
-                if (s.Kind == "elite" && m.Camps.Count == 0) continue;
+                if (s.Kind == "elite" && !m.Camps.Exists(x => x.Mob == s.Mob)) { if (!EntrySafe(s.Map)) return false; continue; }
                 if (!m.Camps.Exists(x => x.Mob == s.Mob && x.Lvl <= mx)) return false;
             }
             return true;
@@ -635,14 +683,26 @@ namespace LacKiem.Bot
         /// </summary>
         TownTask TownQuest()
         {
-            var g = G; string here = World.HubOf(g.Map.Def.Id); int kind = -1; string bid = null, bnpc = null;
-            // Trả về true khi việc này ở ngay thành đang đứng: chọn luôn
+            var g = G; var t = TownQuestNow();
+            // Đã tới map ngoài thành của NPC mà lượt dò ngoài bãi không thấy việc (dò việc mới ngoài bãi có nhịp SIDE_SCAN, chỉ khi hết bước
+            // ngoài bãi): giữ việc đã chọn lúc ở thành tới khi xong, không thì auto quay về thành nhận truy nã rồi lại ra, chạy qua lại mãi
+            if (t == null && !g.Town && tqLast != null && tqLast.Map == g.Map.Def.Id && TaskValid(tqLast) && NpcSafe(World.Npc(tqLast.Npc))) t = tqLast;
+            tqLast = t; npcGoalAt = -1; return t;
+        }
+        TownTask TownQuestNow()
+        {
+            var g = G; string cur = g.Map.Def.Id, here = World.HubOf(cur); int kind = -1; string bid = null, bnpc = null;
+            // Trả về true khi việc này ở ngay map đang đứng (NPC ngoài thành đứng ở map này) hay thành gần nhất của nó: chọn luôn
             bool pick(int k, string id, string npc)
             {
                 var n = World.Npc(npc);
-                if (n == null || !World.IsTown(n.Map)) { SkipQuest(id, "không thấy " + (npc ?? "người cần gặp")); return false; }
+                // NPC ngoài thành đi tới được thì auto thần hành tới map rồi đi bộ tới (Bot.NgoaiThanh.cs); map đóng hay không có đường thì bỏ
+                if (n == null) { SkipQuest(id, "không thấy " + (npc ?? "người cần gặp")); return false; }
+                if (!NpcReach(n)) { SkipQuest(id, "không tới được " + n.Name); return false; }
                 if (npcBan.Contains(npc)) { SkipQuest(id, "không tới được " + n.Name); return false; }
-                if (n.Map == here) { kind = k; bid = id; bnpc = npc; return true; }
+                // Đường tới NPC đi ngang bãi quá cấp: để sau, đủ sức rồi mới đi (không bỏ việc)
+                if (!NpcSafe(n) || MapBanned(n.Map)) return false;
+                if (n.Map == cur || n.Map == here) { kind = k; bid = id; bnpc = npc; return true; }
                 if (kind < 0) { kind = k; bid = id; bnpc = npc; }
                 return false;
             }
@@ -654,6 +714,10 @@ namespace LacKiem.Bot
             if (!hit) foreach (var q in Quests.QUESTS) if (!Quests.IsSide(q) && !questSkip.Contains(q.Id) && g.CanAccept(q.Id) && pick(2, q.Id, q.Giver)) { hit = true; break; }
             // Việc danh vọng ba phe (không nằm trong Quests.QUESTS): nhận khi đang ở thành hay hết việc ngoài bãi, như việc thế giới
             if (!hit && DvOn() && g.C.Lvl >= DanhVong.LVL && (g.Town || QuestGoal() == null)) foreach (var q in DanhVong.QUESTS) if (DvWanted(q) && pick(2, q.Id, q.Giver)) { hit = true; break; }
+            // Đang ở map ngoài thành có người giao việc (NPC ngoài thành của chuỗi JX2, vừa trả việc trước ở đó): nhận luôn việc kế như ở
+            // thành, không bỏ đi làm việc khác rồi mới quay lại
+            if (!hit && !g.Town && Cfg.SideQuests && SideCount() < SIDE_MAX)
+                foreach (var n in World.NpcsOf(cur)) { foreach (var q in Quests.ByGiver(n.Id)) if (Quests.IsSide(q) && SideWanted(q) && pick(2, q.Id, q.Giver)) { hit = true; break; } if (hit) break; }
             // Ngoài bãi, lần dò trước không thấy việc nào để nhận thì SIDE_SCAN giây sau mới dò lại (dò cả trăm nhiệm vụ mỗi 0,1 giây là phí)
             if (!hit && Cfg.SideQuests && (g.Town || (g.C.Clock >= sideScanAt && QuestGoal() == null)) && SideCount() < SIDE_MAX)
             {
@@ -663,10 +727,10 @@ namespace LacKiem.Bot
             }
             if (kind < 0) return null;
             string tid = bid, tnpc = bnpc, name = Quests.QUEST[tid].Name, map = World.Npc(tnpc).Map;
-            if (kind == 0) return new TownTask { Npc = tnpc, Map = map, Quest = tid, Label = "Trả nhiệm vụ " + name, Act = () => g.TurnIn(tid) };
-            if (kind == 1) return new TownTask { Npc = tnpc, Map = map, Quest = tid, Label = "Gặp " + Quests.NpcName(tnpc), Act = () => { BuyFor(tid); if (g.Qstep(tid)?.Kind == "choose") ChooseFor(tid); else g.Talk(tnpc); } };
-            if (kind == 3) return new TownTask { Npc = tnpc, Map = map, Quest = tid, Label = "Báo danh chiến trường", Act = () => g.SignUp(tnpc) };
-            return new TownTask { Npc = tnpc, Map = map, Quest = tid, Label = "Nhận nhiệm vụ " + name, Act = () => g.AcceptQuest(tid) };
+            if (kind == 0) return new TownTask { Npc = tnpc, Map = map, Quest = tid, Kind = 0, Label = "Trả nhiệm vụ " + name, Act = () => g.TurnIn(tid) };
+            if (kind == 1) return new TownTask { Npc = tnpc, Map = map, Quest = tid, Kind = 1, Label = "Gặp " + Quests.NpcName(tnpc), Act = () => { BuyFor(tid); if (g.Qstep(tid)?.Kind == "choose") ChooseFor(tid); else g.Talk(tnpc); } };
+            if (kind == 3) return new TownTask { Npc = tnpc, Map = map, Quest = tid, Kind = 3, Label = "Báo danh chiến trường", Act = () => g.SignUp(tnpc) };
+            return new TownTask { Npc = tnpc, Map = map, Quest = tid, Kind = 2, Label = "Nhận nhiệm vụ " + name, Act = () => g.AcceptQuest(tid) };
         }
         const double SIDE_SCAN = 5; double sideScanAt = -1;
         // Nhiệm vụ cốt truyện, thế giới đang là đích mà mãi không nhích thì bỏ qua trong phiên, để auto không dậm chân một chỗ
@@ -700,7 +764,7 @@ namespace LacKiem.Bot
         Goal SectGoal()
         {
             if (!SectOn()) return null; var t = G.SectTaskNow; if (t == null || t.Kind == "talk" || t.N >= t.Need) return null;
-            var m = World.MAP[t.Map]; if (m == null || m.Camps == null || World.MOBS[t.Mob] == null) return null;
+            var m = World.MAP[t.Map]; if (m == null || m.Camps == null || World.MOBS[t.Mob] == null || MapBanned(t.Map)) return null;
             double mx = MaxLvl() + 1; bool fit = false; foreach (var x in m.Camps) if (x.Mob == t.Mob && x.Lvl <= mx) { fit = true; break; }
             return fit ? new Goal { Map = t.Map, Mob = t.Mob, Label = "Sư môn: " + G.SectTaskLabel() } : null;
         }
@@ -785,7 +849,9 @@ namespace LacKiem.Bot
             Action<string, string, Action> at = GoTalk;
             // Đủ cấp và đã chọn phái tự nhập thì đi bái sư trước mọi việc khác
             if (!string.IsNullOrEmpty(f.AutoSect) && g.CanJoin(f.AutoSect)) { at("sect", "Bái sư nhập môn", () => g.JoinSect(f.AutoSect, Skills.BranchesOf(f.AutoSect).Count > 0 ? PickBranch(f.AutoSect) : null)); return; }
-            var tq = TownQuest(); if (tq != null) { at(tq.Npc, tq.Label, tq.Act); return; }
+            // NPC nhiệm vụ đứng ngoài thành (Bot.NgoaiThanh.cs) thì lo xong việc trong thành (bán, sửa, mua thuốc…) rồi mới thần hành ra, như
+            // lên đường tới bãi: ra ngoài thiếu thuốc thì WhyTown lại gọi về, chạy qua lại mãi giữa thành và map của NPC
+            var tq = TownQuest(); if (tq != null && World.IsTown(tq.Map)) { at(tq.Npc, tq.Label, tq.Act); return; }
             // Việc sư môn (sau nhiệm vụ, trước truy nã): đã ở trong thành thì trả, đưa thư, nhận việc mới luôn
             var sj = SectJob(true); if (sj != null) { at(sj.Npc, sj.Label, sj.Act); return; }
             var dj = DailyJob(true); if (dj != null) { at(dj.Npc, dj.Label, dj.Act); return; }
@@ -819,6 +885,7 @@ namespace LacKiem.Bot
                 var it = list.Find(i => { var e = Items.EnhanceCost(i); return c.Iron >= e.Iron && c.Money - e.Money > pr * 25; });
                 if (it != null) { at("smith", "Cường hóa " + Items.ItemName(it), () => g.Enhance(it)); return; }
             }
+            if (tq != null) { at(tq.Npc, tq.Label, tq.Act); return; }
             var go = GoalOf();
             // Việc nhiệm vụ nằm ngay trong thành (tới nơi, điều tra): chạy tới vật nhiệm vụ
             if (go.Map == here)
@@ -842,6 +909,7 @@ namespace LacKiem.Bot
             var n = World.NpcOfRole(here, who) ?? World.Npc(who);
             if (n != null && npcBan.Contains(n.Id)) n = null;
             if (n == null) { var t = here != World.HOME && World.NpcOfRole(World.HOME, who) != null ? World.HOME : null; if (t != null) g.Travel(t); return; }
+            // NPC ở map khác: thần hành tới (từ thành tới map ngoài thành cũng miễn phí); NPC ngoài thành thì tới nơi DoField đi bộ tới NPC (Bot.NgoaiThanh.cs)
             if (n.Map != here) { g.Travel(n.Map); return; }
             if (g.NearNpc(n.Id)) { npcTry = null; act(); return; }
             // Đi mãi không tới (NPC đứng chỗ không vào được): ngoài Lạc Hà Trấn thì coi như thành này không có người đó
@@ -911,12 +979,25 @@ namespace LacKiem.Bot
                 var why = WhyTown(out var town);
                 // Tự làm việc sư môn có thể dừng ngay trong WhyTown (không tới được người nhận thư): không ra lệnh gì nữa
                 if (!On) return;
-                if (why != "") { if (why != townWhy) g.Log("Về trấn: " + why + ".", "bot"); townWhy = why; Set("Về trấn: " + why); g.Travel(town ?? World.HubOf(g.Map.Def.Id)); return; }
+                // Việc gặp NPC đứng ngay map ngoài thành này (Bot.NgoaiThanh.cs): không thần hành, đi bộ tới NPC theo đích của GoalOf
+                if (why != "" && town == g.Map.Def.Id) { go = GoalOf(); why = ""; }
+                if (why != "")
+                {
+                    // NPC ngoài thành ở map khác: về thành gần nhất trước (về thành và từ thành đi đều miễn phí, nhảy thẳng giữa hai bãi mất phí
+                    // thần hành), lo việc trong thành (thuốc, bán, sửa) rồi DoTown mới thần hành tới map của NPC; giữ tiền cho thuốc
+                    bool field = town != null && !World.IsTown(town); string say = (field ? "Lên đường: " : "Về trấn: ") + why;
+                    if (why != townWhy) g.Log(say + ".", "bot");
+                    townWhy = why; Set(say);
+                    g.Travel(field ? World.HubOf(g.Map.Def.Id) : town ?? World.HubOf(g.Map.Def.Id));
+                    return;
+                }
                 townWhy = "";
                 // Không đủ tiền thần hành thẳng giữa hai bãi thì vòng qua trấn (về trấn và từ trấn đi đều miễn phí); không thì auto
                 // đứng yên mãi ở bãi cũ (từng gặp: Võ Đang chết nhiều, hết tiền, đứng 3,7 giờ trong sim 7 giờ)
                 if (g.Map.Def.Id != go.Map) { Set("Đổi bãi: " + go.Label); if (!g.Travel(go.Map) && !g.Town) g.Travel(World.HubOf(g.Map.Def.Id)); return; }
             }
+            // NPC ngoài thành ở map này: đứng sát thì nói chuyện, nhận, trả (cả khi quái đang đánh: lệnh nói chuyện không tốn nhịp nào)
+            if (!Simple && FieldNpcAct(go, dt)) return;
             if (Loot(dt, at.Count)) return;
             if (at.Count == 0)
             {

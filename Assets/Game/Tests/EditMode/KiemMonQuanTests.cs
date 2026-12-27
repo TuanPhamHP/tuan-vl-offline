@@ -10,7 +10,7 @@ namespace LacKiem.Tests
 {
     /// <summary>
     /// Chuỗi Kiếm Môn quan của Công Tôn Thư (Data/QuestsJx2KiemMon.cs, docs/thiet-ke/nhiem-vu-jx2.md mục 8): dữ liệu theo server (kinh nghiệm,
-    /// danh vọng từng lần trả), đi hết chuỗi bằng lệnh công khai, NPC đứng ô đi tới được, bước hạ quái và thủ lĩnh, auto chưa nhận chuỗi
+    /// danh vọng từng lần trả), đi hết chuỗi bằng lệnh công khai, NPC đứng ô đi tới được, bước hạ quái và thủ lĩnh, auto chờ đủ sức rồi nhận chuỗi
     /// </summary>
     public class KiemMonQuanTests
     {
@@ -173,18 +173,23 @@ namespace LacKiem.Tests
         }
 
         /// <summary>
-        /// Auto chưa gặp được NPC đứng ngoài thành (Bot.DataOk bỏ việc có người nhận trả ngoài thành): km1 trả ở Thác Bạt Kỳ (Kiếm Môn quan) nên auto
-        /// không nhận, chuỗi là việc chơi tay cho tới khi có khung cho auto (nhiem-vu-jx2.md mục 8.3)
+        /// Auto gặp NPC đứng ngoài thành (Bot/Bot.NgoaiThanh.cs, nhiem-vu-jx2.md mục 12): km1 trả ở Thác Bạt Kỳ (Kiếm Môn quan), đường từ cửa map đi
+        /// ngang tầm bãi Đao Khách cấp 39, nên cấp 30 auto để sau (không nhận, không bỏ việc); cấp 50 thì nhận rồi thần hành tới đưa thư
         /// </summary>
         [Test]
-        public void AutoChuaNhanChuoi()
+        public void AutoChoDuSucRoiNhanChuoi()
         {
-            var g = NewGame(50); var c = g.C; c.Bot.SectJobs = false; c.Bot.DvJobs = false; c.Bot.DailyJobs = false;
+            var g = NewGame(30); var c = g.C; c.Bot.SectJobs = false; c.Bot.DvJobs = false; c.Bot.DailyJobs = false;
             foreach (var q in QuestsJx2.QUESTS) if (!q.Id.StartsWith("km", StringComparison.Ordinal)) c.Qdone.Add(q.Id);
             Stand(g, Quests.QUEST[QuestsJx2KiemMon.FIRST].Giver); Assert.IsTrue(g.CanAccept(QuestsJx2KiemMon.FIRST));
             var b = new LacKiem.Bot.Bot(g); b.Start();
-            for (int i = 0; i < 20 * 60 * 3; i++) { g.Tick(DT); b.Tick(DT); foreach (var e in g.Events) b.OnEvent(e); g.Events.Clear(); if (!g.Dead) g.Player.Hp = g.Player.St.HpMax; }
-            Assert.IsFalse(c.Quests.Has(QuestsJx2KiemMon.FIRST) || g.IsDone(QuestsJx2KiemMon.FIRST), "auto không nhận km1 (đang: " + b.Status + ")");
+            void Run(int ticks, Func<bool> done) { for (int i = 0; i < ticks && !done(); i++) { g.Tick(DT); b.Tick(DT); foreach (var e in g.Events) b.OnEvent(e); g.Events.Clear(); if (!g.Dead) g.Player.Hp = g.Player.St.HpMax; } }
+            Run(20 * 60 * 3, () => c.Quests.Has(QuestsJx2KiemMon.FIRST));
+            Assert.IsFalse(c.Quests.Has(QuestsJx2KiemMon.FIRST) || g.IsDone(QuestsJx2KiemMon.FIRST), "cấp 30 chưa nhận km1 (đang: " + b.Status + ")");
+            Assert.IsFalse(b.Skipped.Contains(QuestsJx2KiemMon.FIRST), "chưa đủ sức thì để sau, không bỏ việc");
+            c.Lvl = 50; g.Refresh();
+            Run(20 * 60 * 30, () => g.IsDone(QuestsJx2KiemMon.FIRST));
+            Assert.IsTrue(g.IsDone(QuestsJx2KiemMon.FIRST), "cấp 50 auto nhận km1 rồi đưa thư tới Thác Bạt Kỳ (đang: " + b.Status + "; bỏ: " + string.Join(" ", b.Skipped) + ")");
         }
     }
 }

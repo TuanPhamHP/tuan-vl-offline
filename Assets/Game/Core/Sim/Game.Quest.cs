@@ -301,7 +301,21 @@ namespace LacKiem.Sim
             double n = s.Kind == "interact" ? s.Need : 1, a = (i / n) * Math.PI * 2 + step * 1.3 + 0.7;
             var p = PathFind.NearestFree(m, new Pt(bse.X + JsMath.Cos(a) * r, bse.Y + JsMath.Sin(a) * r)) ?? bse;
             if (Dist(p.X, p.Y, bse.X, bse.Y) > 1 && PathFind.FindPath(m, bse, p).Count == 0) p = PathFind.NearestFree(m, bse) ?? bse;
+            // Không đặt trong vùng cổng chuyển map: bước tới vật (hay đuổi thủ lĩnh hiện ở đó) là sang map bên kia rồi quay lại mãi (Đầu lĩnh
+            // Sơn tặc ở cửa Long Hổ động 1 rơi đúng cổng sang Phục Ngưu sơn). Chỗ nằm ngoài mọi cổng thì giữ nguyên như trước
+            for (int k = 1; k < 8 && InPortal(m, p); k++)
+            {
+                double b = a + k * Math.PI / 4; var q = PathFind.NearestFree(m, new Pt(bse.X + JsMath.Cos(b) * r, bse.Y + JsMath.Sin(b) * r));
+                if (q != null && !InPortal(m, q) && (Dist(q.X, q.Y, bse.X, bse.Y) <= 1 || PathFind.FindPath(m, bse, q).Count > 0)) p = q;
+            }
             return new QObj { Id = nid++, Quest = id, Step = step, Kind = s.Kind, Name = s.Obj ?? "", X = p.X, Y = p.Y, T = 0 };
+        }
+        /// <summary>Điểm nằm trong vùng cổng chuyển map (cộng 1,5 ô cho người đứng sát vật, thủ lĩnh đi lại quanh chỗ hiện)</summary>
+        static bool InPortal(MapRt m, Pt p)
+        {
+            if (m.Portals == null) return false;
+            foreach (var o in m.Portals) if (JsMath.Hypot(p.X - o.X, p.Y - o.Y) < o.R + 1.5) return true;
+            return false;
         }
         /** Tới nơi, điều tra: đứng sát vật một lúc là xong. Canh giữ: đứng trong vòng thì quái kéo tới từng đợt. Thủ lĩnh: tới gần thì hiện ra */
         void TickQuest(double dt)

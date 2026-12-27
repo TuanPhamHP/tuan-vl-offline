@@ -13,7 +13,7 @@ namespace LacKiem.Tests
     /// <summary>
     /// Chuỗi Hạ Hầu Cầm ở Dương Châu (Data/QuestsJx2HaHauCam.cs, docs/thiet-ke/nhiem-vu-jx2.md mục 10): dữ liệu theo server (kinh nghiệm, danh vọng
     /// từng lần trả), đi hết chuỗi bằng lệnh công khai, NPC đứng ô đi tới được, bước hạ quái, điều tra, thủ lĩnh; k5 tới k9 theo người giao của
-    /// server mà save đang làm dở vẫn trả được; auto chưa nhận chuỗi
+    /// server mà save đang làm dở vẫn trả được; auto làm việc đầu qua khung gặp NPC ngoài thành
     /// </summary>
     public class HaHauCamTests
     {
@@ -238,18 +238,18 @@ namespace LacKiem.Tests
         }
 
         /// <summary>
-        /// Auto chưa gặp được NPC đứng ngoài thành (Bot.DataOk bỏ việc có NPC ngoài thành): hh1 phải gặp Gia Cát Kỳ ở Nam Thành Đô nên auto không nhận,
-        /// chuỗi là việc chơi tay cho tới khi có khung cho auto
+        /// Auto gặp NPC đứng ngoài thành (Bot/Bot.NgoaiThanh.cs, nhiem-vu-jx2.md mục 12): hh1 báo tin cho Công Tôn Thư (Tương Dương), Triệu Diên
+        /// Niên (Biện Kinh) và Gia Cát Kỳ (Nam Thành Đô, ngoài thành, đường vào chỉ qua bãi cấp 12) rồi về trả Hạ Hầu Cầm: auto nhận và làm hết
         /// </summary>
         [Test]
-        public void AutoChuaNhanChuoi()
+        public void AutoLamViecDau()
         {
             var g = NewGame(40); var c = g.C; c.Bot.SectJobs = false; c.Bot.DvJobs = false; c.Bot.DailyJobs = false;
             foreach (var q in QuestsJx2.QUESTS) if (q.Id != QuestsJx2HaHauCam.FIRST) c.Qdone.Add(q.Id);
             Stand(g, Quests.QUEST[QuestsJx2HaHauCam.FIRST].Giver); Assert.IsTrue(g.CanAccept(QuestsJx2HaHauCam.FIRST));
             var b = new LacKiem.Bot.Bot(g); b.Start();
-            for (int i = 0; i < 20 * 60 * 3; i++) { g.Tick(DT); b.Tick(DT); foreach (var e in g.Events) b.OnEvent(e); g.Events.Clear(); if (!g.Dead) g.Player.Hp = g.Player.St.HpMax; }
-            Assert.IsFalse(c.Quests.Has(QuestsJx2HaHauCam.FIRST) || g.IsDone(QuestsJx2HaHauCam.FIRST), "auto không nhận hh1 (đang: " + b.Status + ")");
+            for (int i = 0; i < 72000 && !g.IsDone(QuestsJx2HaHauCam.FIRST); i++) { g.Tick(DT); b.Tick(DT); foreach (var e in g.Events) b.OnEvent(e); g.Events.Clear(); if (!g.Dead) g.Player.Hp = g.Player.St.HpMax; }
+            Assert.IsTrue(g.IsDone(QuestsJx2HaHauCam.FIRST), "auto phải làm xong hh1 trong một giờ game (đang: " + b.Status + "; bỏ: " + string.Join(" ", b.Skipped) + ")");
         }
     }
 }
