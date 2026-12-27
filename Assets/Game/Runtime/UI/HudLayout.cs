@@ -734,8 +734,8 @@ namespace LacKiem.Runtime
             float qiH = qiShown ? QiBarH(f) + 0.1f * f : 0;
             float span = cr + R + 0.55f * f + (t ? 4 : 1.2f * f), rl = R + 1.12f * f + qiH;
             if (qiShown) LayoutQi(f, 4, cb + R + d0 * 0.5f + 0.1f * f, Mathf.Max(1, qiMaxLaid));
-            // Ô số sát khí (HudSatKhi.cs): góc trên trái của nút đánh chính
-            { float ss = 0.5f * f; LayoutSk(ss, cr + ub * 0.36f - ss / 2, cb + ub * 0.36f - ss / 2); }
+            // Ô số sát khí (HudSatKhi.cs): góc trên trái của nút đánh chính, tâm ô ngay ngoài vòng nút ở hướng 135° (đặt trong vòng thì nút che mất)
+            { float ss = 0.5f * f, o = lr * 0.74f - ss / 2; LayoutSk(ss, cr + o, cb + o); }
             Size(cluster, span, cb + rl + 2.2f * f);
             Size(cloudR, 520 * k, 520 * k * 387f / 455f); cloudR.style.right = -20 * k; cloudR.style.bottom = -30 * k;
             Size(cloudL, 300 * k, 300 * k * 387f / 455f); cloudL.style.left = -40 * k; cloudL.style.bottom = -40 * k;

@@ -53,6 +53,8 @@ namespace LacKiem.Runtime
         {
             if (skBox == null) BuildSk();
             Abs(skBox, null, null, right, bottom); Size(skBox, size, size * 22f / 23f);
+            // Dựng trước các nút chiêu nên phải đưa lên trên cùng của cụm, không thì nút đánh chính đè lên
+            skBox.BringToFront();
             skNum.style.fontSize = Mathf.Round(size * 0.62f);
         }
 
