@@ -896,8 +896,8 @@ namespace LacKiem.EditorTools
 
         /// <summary>
         /// Mục bị loại khỏi bản web và lý do. Bản web chỉ có thế giới JX2 (World.JX2_ONLY): map JX2, thành JX2 và lôi đài đều dựng "bare"
-        /// (WorldView.Build), không có cây cỏ 3D, cây cỏ 2D hay nền ve_*. Town2D giữ lại vì Tiểu Thế Giới (TtgIsland.BuildDeco) dựng nhà,
-        /// cây cảnh bằng TownView; nền thanh_* giữ cho lôi đài và Tiểu Thế Giới.
+        /// (WorldView.Build), không có cây cỏ 3D, cây cỏ 2D hay nền ve_*. Town2D giữ lại vì WorldView vẫn tham chiếu TownView (Tiểu Thế
+        /// Giới bản 2 vẽ bằng UI Toolkit từ gói tranh riêng, không dùng Town2D nữa; chưa đo bỏ hẳn được không); nền thanh_* giữ cho lôi đài.
         /// </summary>
         static List<string> Items()
         {

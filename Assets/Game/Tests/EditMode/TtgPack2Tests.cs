@@ -141,7 +141,7 @@ namespace LacKiem.Tests
             Need();
             var miss = TtgKeys.All().Where(k => !Has(k)).Distinct().ToList();
             CollectionAssert.IsEmpty(miss, "thiếu tranh: " + string.Join(", ", miss));
-            // Chuỗi trọn vẹn truyền thẳng vào hàm lấy tranh trong giao diện Tiểu Thế Giới (trừ đảo cũ TtgIsland, đọc tranh bản 1)
+            // Chuỗi trọn vẹn truyền thẳng vào hàm lấy tranh trong giao diện Tiểu Thế Giới
             var ui = Path.Combine(TestUtil.RepoRoot(), "Assets", "Game", "Runtime", "UI");
             var re = new Regex(@"(?:TtgArt\.Tex|TtgArt\.Sprite|\bPic|\bIconBtn|\bArtBtn|\bTtgPic)\(\s*""([a-z0-9_]+)""\s*[,)]");
             var files = Directory.GetFiles(ui, "TheLucView*.cs").Concat(Directory.GetFiles(ui, "TtgUi*.cs"));

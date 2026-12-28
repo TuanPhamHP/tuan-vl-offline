@@ -316,10 +316,11 @@ namespace LacKiem.Tests
         public void TranhLinhThuCoDuTrongPack()
         {
             string root; try { root = TestUtil.RepoRoot(); } catch (System.IO.DirectoryNotFoundException) { Assert.Ignore("không tìm thấy gốc repo"); return; }
-            var dir = System.IO.Path.Combine(root, "Assets", "Game", "Art", "TieuTheGioi", "Pack");
+            var dir = System.IO.Path.Combine(root, "Assets", "Game", "Art", "TieuTheGioi", "Pack2");
             if (!System.IO.Directory.Exists(dir)) { Assert.Ignore("không có thư mục tranh đảo"); return; }
-            var keys = new List<string> { "huy_hieu_cap", "an_luoi", "nut_cho_an", "nut_tu_cho_an", "zzz", "may_len_cap", "toa_to_linh_thu", "trong_to_linh_thu" };
-            foreach (var k in KINDS) foreach (var s in new[] { "", "_dung", "_di_0", "_lam", "_tay", "_luoi" }) keys.Add("linhthu_" + k.Id + s);
+            var keys = new List<string> { "huy_hieu_cap", "an_luoi", "nut_cho_an", "nut_tu_cho_an", "zzz", "may_len_cap", "toa_to_linh_thu_1", "trong_to_linh_thu" };
+            // Bản 2 (giao-dien/tieu-the-gioi-2.md mục 6): tay liền trong khung lam, không còn tranh _tay
+            foreach (var k in KINDS) foreach (var s in new[] { "", "_dung", "_di_0", "_di_1", "_lam", "_luoi" }) keys.Add("linhthu_" + k.Id + s);
             foreach (var j in JOBS) if (j.Id != "nghi") keys.Add("do_" + j.Id);
             foreach (var p in PERKS) keys.Add($"kn_{p.Job}_{p.Lvl}");
             foreach (var k in keys) Assert.IsTrue(System.IO.File.Exists(System.IO.Path.Combine(dir, k + ".png")), "thiếu tranh " + k);

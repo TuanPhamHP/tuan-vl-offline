@@ -17,9 +17,8 @@ namespace LacKiem.Runtime.UI
     /// Release(nhóm) bỏ đệm và hủy cả texture (AssetBundle.Unload(true)): lớp giao diện phải gỡ phần tử đang trỏ tới texture trước khi gọi.
     /// Trong Editor đọc thẳng AssetDatabase, nhóm nào cũng Ready ngay; Release gọi Resources.UnloadAsset từng texture để đo gần đúng.
     ///
-    /// Thời gian chuyển tiếp (tới khi bỏ TtgIsland ở Phần 6 của kế hoạch): nhóm CU là tranh bản 1 (DIR_CU, gói tranh-ttg-cu). Sprite() đọc
-    /// CU trước vì đảo cũ dựng bằng SpriteRenderer theo điểm neo, PPU của tranh cũ; Tex() đọc Pack2 trước rồi mới tới CU. Fetch(), Ready,
-    /// Status, Progress, Error không đối số là trạng thái gộp CHUNG cộng CU cho code cũ. Bỏ đảo cũ thì đặt CO_CU = false, xóa DIR_CU.
+    /// Nhóm CU (tranh bản 1, DIR_CU) chỉ dùng cho đảo cũ TtgIsland trong thời gian chuyển tiếp; Phần 6 của kế hoạch đã bỏ đảo cũ và thư mục
+    /// Pack/, CO_CU = false nên nhóm này không đóng gói, không tải. Fetch(), Ready, Status, Progress, Error không đối số giờ chỉ là CHUNG.
     /// </summary>
     public static class TtgArt
     {
@@ -27,8 +26,8 @@ namespace LacKiem.Runtime.UI
         public const string DIR = "Assets/Game/Art/TieuTheGioi/Pack2/", PACK = "tranh-ttg";
         /// <summary>Tên nhóm: gói chung, tranh bản 1</summary>
         public const string CHUNG = "chung", CU = "cu";
-        /// <summary>Còn tranh bản 1 cho TtgIsland: đóng gói, tải kèm khi gọi Fetch() không đối số, Sprite() đọc trước</summary>
-        public static readonly bool CO_CU = true;
+        /// <summary>Còn tranh bản 1 (đảo cũ TtgIsland): đã bỏ ở Phần 6 của kế hoạch, tranh bản 1 không đóng gói, không tải nữa</summary>
+        public static readonly bool CO_CU = false;
         /// <summary>Thư mục tranh bản 1 và tranh dự trữ của nó (không đóng gói)</summary>
         public const string DIR_CU = "Assets/Game/Art/TieuTheGioi/Pack/";
         public static readonly string[] SPARE_CU = { "sen_thuc_khuya", "nam_nghi_nhieu", "thu_cuu_may_0", "thu_cuu_may_1", "thu_trau_li_0", "thu_trau_li_1", "sv_len_may", "sv_da_trau" };

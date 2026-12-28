@@ -84,7 +84,7 @@ namespace LacKiem.Runtime.UI
         void TopBar(Game g, TlState t)
         {
             var bar = Row(); bar.pickingMode = PickingMode.Ignore; Ui.Abs(bar, 18, 14, 18); bar.style.height = 58;
-            string title = wide ? TtgIsland.ToaOf(room)?.Name ?? "Tiểu Thế Giới" : TL.Realm(t.Lvl).Name;
+            string title = wide ? (KhuOfRoom(room).khu is string kr ? KhuTen(kr) : "Tiểu Thế Giới") : TL.Realm(t.Lvl).Name;
             var tl = Title(title, 30); tl.style.marginRight = 20; tl.style.unityTextOutlineColor = Color.black; tl.style.unityTextOutlineWidth = 0.25f; bar.Add(tl);
             var day = new VisualElement { pickingMode = PickingMode.Ignore }; day.style.flexDirection = FlexDirection.Row; day.style.alignItems = Align.Center;
             day.style.backgroundColor = C(BLOCK, 0.92f); Ui.Border(day, BLOCK_EDGE, 1, 1.5f); Ui.Radius(day, 20); day.style.paddingLeft = day.style.paddingRight = 14; day.style.height = 44; day.style.marginRight = 10;
