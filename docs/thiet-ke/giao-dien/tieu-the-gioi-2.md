@@ -94,7 +94,7 @@ Tay liền trong khung `lam`, không còn tranh `_tay`. Thứ tự vẽ: bóng, 
 
 ## 7. Ruộng 60 ô
 
-10 luống, mỗi luống 6 ô rời. `o_ruong` là ô đã mở, `o_ruong_khoa` là ô khóa; chỉ hiện luống khóa kế tiếp, các luống xa hơn để đất trống. Màn Linh điền: `mockup/7-linh-dien-60-o.jpg`. Luật hiện tối đa 24 ô, mốc mở tới 60 chưa có.
+10 luống, mỗi luống 6 ô rời. `o_ruong` là ô đã mở, `o_ruong_khoa` là ô khóa; chỉ hiện luống khóa kế tiếp, các luống xa hơn để đất trống. Màn Linh điền: `mockup/7-linh-dien-60-o.jpg`. Mốc mở theo cảnh: 4, 8, 12, 16, 20, 24, rồi từ Trung Thiên mỗi cảnh thêm một luống tới 60 (chủ dự án duyệt 28/12/2026, [../tieu-the-gioi.md](../tieu-the-gioi.md) mục 11).
 
 ## 8. Khuôn màn tính năng
 
@@ -170,8 +170,27 @@ Bảng tên trên năm tòa mới để trống, không viết chữ.
 
 ## 11. Chưa chốt
 
-1. **Luật nâng cấp từng tòa** và dáng đổi ở cấp nào: đề bài ở `style-moi/de-bai-nang-cap-toa.md`, agent code đề xuất, chủ dự án duyệt.
-2. **Mốc mở ruộng** từ 24 tới 60 ô.
-3. **Cỡ đảo theo cảnh** ở mục 3 là đề xuất.
+1. ~~Luật nâng cấp từng tòa~~: đã chốt 28/12/2026, 12 cấp không vượt cảnh, nâng cấp n mất n ngày, dáng 1 ở cấp 1 tới 4, dáng 2 ở 5 tới 8, dáng 3 ở 9 tới 12; luật và số ở [../tieu-the-gioi.md](../tieu-the-gioi.md) mục 11.
+2. ~~Mốc mở ruộng~~: đã chốt, theo cảnh tới 60 ô (cùng chỗ).
+3. ~~Cỡ đảo theo cảnh~~: đã chốt như mục 3 (cùng chỗ).
 4. Icon riêng cho thẻ Thần thông.
 5. Hai cảnh Bến Hư Không, Tiềm năng hơi ngả xanh tím so với các cảnh khác.
+
+**Điểm lệch, chỗ còn thiếu khi agent code làm bản 2** (kế hoạch ttg2 mục 4, 28/12/2026). Chủ dự án duyệt làm theo cột "Đang làm tạm"; dòng có đề xuất thì chọn đề xuất. Agent thiết kế chốt lại, đổi ý dòng nào thì ghi vào đây cho agent code sửa.
+
+| # | Điểm | Đang làm tạm |
+|---|---|---|
+| 1 | Nút vàng: mục 2 ghi góc phải dưới, bản bấm thử `man-khu/index.html` đặt góc phải trên | Theo tài liệu, góc phải dưới |
+| 2 | Tầng map không có nút ra game, không có tiền, ngày (bản bấm thử chỉ có tên "Tiểu Thế Giới" và nút Tên khu) | Thêm nút "‹ Về" góc trái trên kiểu nút "‹ Map", Esc cũng ra game |
+| 3 | Thông báo của HUD đảo cũ (ô chín, sản vật chờ nhặt, lò xong, ô sâu) và nút Thu hết, Tự chạy không còn chỗ trên map | Bỏ; Linh điền, Linh súc viên có nút Thu hết riêng. Cần chốt: có thêm chấm báo cạnh nhãn khu không |
+| 4 | Báo thân ngoài (máu cạn, gục) chưa có chỗ trong ba tầng mới | Giữ chữ đỏ khi máu dưới 30% và hộp "Thân ngoài đã trọng thương", đổi sang màu của khuôn mới |
+| 5 | Thoại có 14 đoạn `dem` nhưng tiểu thế giới không có ngày đêm, tranh luôn ban ngày | Đêm là 19:00 tới 05:00 giờ GMT+7 theo đồng hồ game (`TtgThoai.LaDem`); tranh vẫn ban ngày |
+| 6 | 193 trên 400 đoạn cần linh thú, mà linh thú chỉ đứng ở khu của việc và Tổ, nên khu sinh hoạt mất 50 tới 65% số đoạn | 1 tới 2 linh thú không lười ghé khu sinh hoạt một lúc để diễn rồi về; chỉ là phần nhìn, không đổi việc |
+| 7 | Vai cây trong đoạn mà khu không có tranh cây đó (ví dụ Vườn dạo không có `cay_tron` cho vai Cổ Thụ): mất 2 tới 15 đoạn mỗi khu | Bỏ qua đoạn đó |
+| 8 | Mục 5 không nói hái thuốc, canh gác đứng ở khu nào | Canh gác đứng ở Linh điền vì trộm chỉ hái ruộng; hái thuốc tạm đứng ở Bến Hư Không như code cũ đặt ở cổng |
+| 9 | Số cư dân mỗi khu chưa có (luật cũ `Crowd` 6 tới 48 người cho cả đảo) | Chia `Crowd` theo số điểm đứng của các khu đã mở, mỗi khu 2 tới 14 người |
+| 10 | Đan phòng: bảng mục 8 ghi thẻ "Luyện, kho đan, nâng cấp", mockup 1 và 4 có thẻ Tu vi, Sinh lực, Thể chất, Ngộ đạo, Nâng cấp; Hồi Khí Đan, Trúc Cơ Đan không thuộc thẻ nào | Theo mockup; Hồi Khí Đan, Trúc Cơ Đan đặt ở thẻ Tu vi; kho đan vẫn ở màn Kho |
+| 11 | Mockup Bến Hư Không vẽ người giao đơn là cư dân đảo có chân dung, còn người giao trong game là 10 tên ngoài đời (`ORDER_FROM`: "Tiêu cục Biện Kinh"…) | Giữ tên trong game, không chân dung, dùng icon hàng |
+| 12 | Mockup Nâng cấp có icon gỗ, game không có gỗ | Vật liệu nâng cấp chỉ dùng thứ đã có: nguyên khí, tinh thiết, khoáng, một vật của chính đảo ([../tieu-the-gioi.md](../tieu-the-gioi.md) mục 11). Linh thạch khóa của Bến Hư Không không có tranh trong `Pack2`, tạm dùng icon JX2 |
+| 13 | `Pack2` không có tranh mây cho lúc chuyển tầng | Lớp phủ màu `#e2f0f6` có chữ như bản bấm thử |
+| 14 | Map cỡ 2 chỉ có 36 vị trí ruộng | Ràng buộc mốc ruộng: tới hết cảnh 8 không quá 36 ô (đã giữ trong luật) |

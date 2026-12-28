@@ -40,6 +40,18 @@ namespace LacKiem.Data
     /// <summary>Cấp lò: thưởng tỷ lệ, giá nâng lên cấp này, khóa (mở sau bản đầu)</summary>
     public sealed class TlFurnaceDef { public int Lvl; public double Bonus, Price; public bool Locked; }
 
+    /// <summary>
+    /// Một tòa có cấp (tieu-the-gioi.md mục 11): id là id khu trong bo-tri.json (ruong, suc, to, dan, khi, mo, kho, ben), tên khu, tranh gốc
+    /// của tòa (cộng _1, _2, _3 theo dáng), cấp Lõi mở tòa; vật của chính đảo tốn khi nâng: loại (TlCost.Kind), mã, số mỗi cấp (null là không có)
+    /// </summary>
+    public sealed class TlToaDef { public string Id, Name, Tranh, OwnKind, OwnId; public double MinLvl, OwnN; }
+
+    /// <summary>
+    /// Một dòng chi phí nâng tòa: loại (lt nguyên khí, iron tinh thiết, lsk linh thạch khóa, ore khoáng trong kho, herb dược liệu trong kho
+    /// mọi bậc, sv sản vật trong kho), mã (khoáng, cây, sản vật), số lượng
+    /// </summary>
+    public sealed class TlCost { public string Kind, Id; public double N; }
+
     /// <summary>Một cảnh của Lõi thế giới (5 cấp): tên, số ô ruộng, chỗ trong Linh thú viên, linh dân tối đa; vật phẩm mốc để lên cảnh này</summary>
     public sealed class TlRealmDef { public string Name; public int Plots, Beasts, Disciples; public TlMile[] Mile; }
 
@@ -107,9 +119,10 @@ namespace LacKiem.Data
         /// <summary>
         /// Phiên bản khối dữ liệu trong save (the_luc.phien_ban); 2 thêm Linh thú viên, Linh Phì, ủy thác, tay nghề linh dân; 3 đổi thành Tiểu Thế
         /// Giới (cấp Thế Lực 1, 2, 3 thành Lõi cấp 1, 3, 5; thưởng đơn ủy thác thành bản nguyên); 4 thêm phần đan đã dùng (Pill, Ngo, TuViDay, TuViN); 5 thêm Khí Phường (Forge, Made); 6 thêm Khai ngộ (Than, Manh, Slots, Rolls,
-        /// RollDay, RollBuy) và cờ đã xem màn mở đầu (Seen); 7 chăm chỉ, cấp linh dân, tự cho ăn; 8 linh dân thành linh thú (loài Kind, tên theo loài)
+        /// RollDay, RollBuy) và cờ đã xem màn mở đầu (Seen); 7 chăm chỉ, cấp linh dân, tự cho ăn; 8 linh dân thành linh thú (loài Kind, tên theo loài);
+        /// 9 cấp từng tòa (Toa) và tòa đang nâng (Build), lò Đan phòng gộp vào cấp Đan phòng (Furnace chỉ còn để đọc save cũ)
         /// </summary>
-        public const double STATE_V = 8;
+        public const double STATE_V = 9;
         /// <summary>Số ngày nhật ký giữ lại</summary>
         public const int LOG_DAYS = 30;
 
@@ -234,7 +247,10 @@ namespace LacKiem.Data
         static TlMile Lsk(double n) => new TlMile { Kind = "lsk", N = n };
         static TlMile Mat(string id, double n) => new TlMile { Kind = "mat", Id = id, N = n };
         static TlMile Gear(int q, double n, double minLvl = 0) => new TlMile { Kind = "gear", Q = q, MinLvl = minLvl, N = n };
-        /// <summary>12 cảnh (tên tạm chờ agent thiết kế) theo thứ tự; Mile là vật phẩm mốc để lên cảnh đó (cảnh đầu không có)</summary>
+        /// <summary>
+        /// 12 cảnh (tên tạm chờ agent thiết kế) theo thứ tự; Mile là vật phẩm mốc để lên cảnh đó (cảnh đầu không có). Ô ruộng 4, 8, 12, 16, 20,
+        /// 24 ở sáu cảnh đầu, rồi từ Trung Thiên mỗi cảnh thêm một luống 6 ô tới 60 (chủ dự án duyệt 28/12/2026, tieu-the-gioi.md mục 11)
+        /// </summary>
         public static readonly TlRealmDef[] REALMS =
         {
             new TlRealmDef { Name = "Hỗn Độn", Plots = 4, Beasts = 2, Disciples = 2, Mile = new TlMile[0] },
@@ -243,17 +259,21 @@ namespace LacKiem.Data
             new TlRealmDef { Name = "Động Thiên", Plots = 16, Beasts = 6, Disciples = 5, Mile = new[] { Iron(30000), Mat("vo_ngan_thuy", 2), Gear(3, 1) } },
             new TlRealmDef { Name = "Phúc Địa", Plots = 20, Beasts = 8, Disciples = 6, Mile = new[] { Mat("nu_oa_tinh_thach", 1), Gear(3, 3) } },
             new TlRealmDef { Name = "Tiểu Thiên", Plots = 24, Beasts = 8, Disciples = 7, Mile = new[] { Mat("nu_oa_tinh_thach", 3), Mat("loi_luan_hoi", 1) } },
-            new TlRealmDef { Name = "Trung Thiên", Plots = 24, Beasts = 10, Disciples = 8, Mile = new[] { Mat("nu_oa_tinh_thach", 5), Mat("loi_luan_hoi", 2), Gear(4, 1) } },
-            new TlRealmDef { Name = "Đại Thiên", Plots = 24, Beasts = 10, Disciples = 9, Mile = new[] { Mat("nu_oa_tinh_thach", 8), Mat("loi_luan_hoi", 3), Gear(4, 2) } },
-            new TlRealmDef { Name = "Huyền Hoàng", Plots = 24, Beasts = 12, Disciples = 10, Mile = new[] { Mat("nu_oa_tinh_thach", 12), Mat("loi_luan_hoi", 5), Gear(4, 3) } },
-            new TlRealmDef { Name = "Thái Hư", Plots = 24, Beasts = 12, Disciples = 10, Mile = new[] { Mat("nu_oa_tinh_thach", 20), Mat("loi_luan_hoi", 8), Gear(4, 5) } },
-            new TlRealmDef { Name = "Hồng Mông", Plots = 24, Beasts = 12, Disciples = 11, Mile = new[] { Mat("nu_oa_tinh_thach", 30), Mat("loi_luan_hoi", 12), Gear(4, 8) } },
-            new TlRealmDef { Name = "Vô Cực", Plots = 24, Beasts = 12, Disciples = 12, Mile = new[] { Mat("nu_oa_tinh_thach", 50), Mat("loi_luan_hoi", 20), Gear(4, 12) } },
+            new TlRealmDef { Name = "Trung Thiên", Plots = 30, Beasts = 10, Disciples = 8, Mile = new[] { Mat("nu_oa_tinh_thach", 5), Mat("loi_luan_hoi", 2), Gear(4, 1) } },
+            new TlRealmDef { Name = "Đại Thiên", Plots = 36, Beasts = 10, Disciples = 9, Mile = new[] { Mat("nu_oa_tinh_thach", 8), Mat("loi_luan_hoi", 3), Gear(4, 2) } },
+            new TlRealmDef { Name = "Huyền Hoàng", Plots = 42, Beasts = 12, Disciples = 10, Mile = new[] { Mat("nu_oa_tinh_thach", 12), Mat("loi_luan_hoi", 5), Gear(4, 3) } },
+            new TlRealmDef { Name = "Thái Hư", Plots = 48, Beasts = 12, Disciples = 10, Mile = new[] { Mat("nu_oa_tinh_thach", 20), Mat("loi_luan_hoi", 8), Gear(4, 5) } },
+            new TlRealmDef { Name = "Hồng Mông", Plots = 54, Beasts = 12, Disciples = 11, Mile = new[] { Mat("nu_oa_tinh_thach", 30), Mat("loi_luan_hoi", 12), Gear(4, 8) } },
+            new TlRealmDef { Name = "Vô Cực", Plots = 60, Beasts = 12, Disciples = 12, Mile = new[] { Mat("nu_oa_tinh_thach", 50), Mat("loi_luan_hoi", 20), Gear(4, 12) } },
         };
         /// <summary>Số thứ tự cảnh (0..11) của cấp Lõi lvl</summary>
         public static int RealmIdx(double lvl) => Math.Max(0, Math.Min(REALMS.Length - 1, ((int)lvl - 1) / REALM_SIZE));
         /// <summary>Cảnh của cấp Lõi lvl (số ô ruộng, chỗ nuôi, linh dân tối đa theo cảnh)</summary>
         public static TlRealmDef Realm(double lvl) => REALMS[RealmIdx(lvl)];
+        /// <summary>Số thứ tự cảnh (1..12) của cấp Lõi lvl</summary>
+        public static int Canh(double lvl) => RealmIdx(lvl) + 1;
+        /// <summary>Cỡ đảo trên map Tiểu Thế Giới bản 2 (chủ dự án duyệt 28/12/2026): cỡ 1 ở cảnh 1, cỡ 2 ở cảnh 2 tới 8, cỡ 3 ở cảnh 9 tới 12</summary>
+        public static int IsleSize(double lvl) { int c = Canh(lvl); return c <= 1 ? 1 : c <= 8 ? 2 : 3; }
         /// <summary>Bản nguyên, nguyên khí để Lõi lên từ cấp n lên n + 1: 50 × n², 100 × n^1,5 (làm tròn lên)</summary>
         public static double CoreBn(double n) => 50 * n * n;
         public static double CoreNk(double n) => Math.Ceiling(100 * Math.Pow(n, 1.5));
@@ -675,15 +695,109 @@ namespace LacKiem.Data
         public const double FORGE_PTS = 100, FORGE_SHIFT_MAX = 50;
         /// <summary>Bản nguyên khi chế thành một món phẩm q: FORGE_UY × (q + 1)</summary>
         public const double FORGE_UY = 5;
-        /// <summary>Tỷ lệ thành (%) và xác suất từng phẩm chất (phần) khi chế ở lò t với pts điểm cống hiến</summary>
-        public static (double rate, double[] quals) ForgeOdds(int t, double pts)
+        /// <summary>
+        /// Tỷ lệ thành (%) và xác suất từng phẩm chất (phần) khi chế ở lò t với pts điểm cống hiến; plus là phần cộng tỷ lệ thành gốc (cấp Khí
+        /// Phường, Game.TlForgeOdds), điểm cống hiến lấp tới 100% rồi mới dời phẩm chất
+        /// </summary>
+        public static (double rate, double[] quals) ForgeOdds(int t, double pts, double plus = 0)
         {
-            var f = FORGES[t]; double bonus = Math.Floor(Math.Max(0, pts) / FORGE_PTS);
-            double rate = Math.Min(100, FORGE_RATE + bonus), shift = Math.Min(FORGE_SHIFT_MAX, bonus - (rate - FORGE_RATE));
+            var f = FORGES[t]; double bonus = Math.Floor(Math.Max(0, pts) / FORGE_PTS), bas = Math.Min(100, FORGE_RATE + Math.Max(0, plus));
+            double rate = Math.Min(100, bas + bonus), shift = Math.Min(FORGE_SHIFT_MAX, bonus - (rate - bas));
             var q = (double[])f.Q.Clone(); int top = q.Length - 1 - (q.Length > 4 ? 1 : 0);
             for (int i = 0; i < top && shift > 0; i++) { double m = Math.Min(shift, q[i]); q[i] -= m; q[i + 1] += m; shift -= m; }
             for (int i = 0; i < q.Length; i++) q[i] /= 100;
             return (rate, q);
+        }
+
+        /* ---------- Nâng cấp từng tòa (tieu-the-gioi.md mục 11, chủ dự án duyệt phương án 5a(a) ngày 28/12/2026) ---------- */
+        /// <summary>
+        /// Tám tòa có cấp, theo thứ tự khu trên đảo. Mỏ, Khí Phường mở cùng mỏ linh khoáng (MINE_LVL). Vật của chính đảo: Linh điền Thanh Linh
+        /// Thảo, Linh súc viên Linh Kê Noãn, Tổ Linh Thú Linh Vũ, Đan phòng Tụ Linh Hoa, Khí Phường Lộc Bì, Kho Linh Phì, Bến Hư Không linh thạch
+        /// khóa; Mỏ không có vật riêng mà tốn khoáng gấp đôi
+        /// </summary>
+        public static readonly TlToaDef[] TOA =
+        {
+            new TlToaDef { Id = "ruong", Name = "Linh điền", Tranh = "toa_choi_ruong", MinLvl = 1, OwnKind = "herb", OwnId = "thanh_linh_thao", OwnN = 10 },
+            new TlToaDef { Id = "suc", Name = "Linh súc viên", Tranh = "toa_chuong", MinLvl = 1, OwnKind = "sv", OwnId = "ke_noan", OwnN = 3 },
+            new TlToaDef { Id = "to", Name = "Tổ Linh Thú", Tranh = "toa_to_linh_thu", MinLvl = 1, OwnKind = "sv", OwnId = "linh_vu", OwnN = 2 },
+            new TlToaDef { Id = "dan", Name = "Đan phòng", Tranh = "toa_dan_phong", MinLvl = 1, OwnKind = "herb", OwnId = "tu_linh_hoa", OwnN = 3 },
+            new TlToaDef { Id = "khi", Name = "Khí Phường", Tranh = "toa_khi_phuong", MinLvl = MINE_LVL, OwnKind = "sv", OwnId = "loc_bi", OwnN = 2 },
+            new TlToaDef { Id = "mo", Name = "Mỏ", Tranh = "toa_mo", MinLvl = MINE_LVL },
+            new TlToaDef { Id = "kho", Name = "Kho", Tranh = "toa_kho", MinLvl = 1, OwnKind = "sv", OwnId = "linh_phi", OwnN = 3 },
+            new TlToaDef { Id = "ben", Name = "Bến Hư Không", Tranh = "toa_cong", MinLvl = 1, OwnKind = "lsk", OwnN = 20 },
+        };
+        public static TlToaDef Toa(string id) { if (id == null) return null; foreach (var d in TOA) if (d.Id == id) return d; return null; }
+        /// <summary>Tòa vẽ bằng tranh gốc này (vật có trường toa trong bo-tri.json); null là không phải tòa có cấp</summary>
+        public static TlToaDef ToaOfTranh(string tranh) { if (tranh == null) return null; foreach (var d in TOA) if (d.Tranh == tranh) return d; return null; }
+
+        /// <summary>Cấp tối đa của tòa; cấp tòa không vượt số thứ tự cảnh của Lõi (Canh)</summary>
+        public const int TOA_MAX = 12;
+        /// <summary>Dáng tranh của tòa theo cấp: dáng 1 ở cấp 1 tới 4, dáng 2 ở cấp 5 tới 8, dáng 3 ở cấp 9 tới 12</summary>
+        public static int ToaDang(double lvl) => lvl <= 4 ? 1 : lvl <= 8 ? 2 : 3;
+        /// <summary>Lò Đan phòng cũ 1, 2, 3 thành Đan phòng cấp 1, 4, 6 khi nạp save bản 8 trở về trước</summary>
+        public static readonly int[] FURNACE_TO_DAN = { 1, 1, 4, 6 };
+
+        /// <summary>
+        /// Chi phí nâng tòa từ cấp n lên n + 1: nguyên khí TOA_LT × (5n + 1)^1,5 làm tròn lên hàng chục (bằng nửa nguyên khí nâng Lõi ở cấp Lõi
+        /// mở cấp tòa đó), tinh thiết TOA_IRON × n, khoáng TOA_ORE × n (Mỏ gấp đôi) của lò cao nhất đã mở ở cảnh đích, vật của chính đảo OwnN × n
+        /// </summary>
+        public const double TOA_LT = 50, TOA_IRON = 200, TOA_ORE = 4;
+        /// <summary>Số ngày nâng tòa từ cấp n lên n + 1: n ngày tiểu thế giới; mỗi lúc một tòa, khu vẫn chạy trong lúc nâng</summary>
+        public static double ToaDays(int n) => n;
+        /// <summary>Khoáng tốn khi nâng lên cấp đích to: khoáng của lò cao nhất mở ở cảnh số to (Thanh Đồng cấp 2, Huyền Thiết 3 tới 4, Tử Kim 5 tới 7, Thiên Thần 8 tới 12)</summary>
+        public static string ToaOre(int to)
+        {
+            double lv = (Math.Max(2, to) - 1) * REALM_SIZE + 1; string ore = FORGES[0].Ore;
+            foreach (var f in FORGES) if (f.MinLvl <= lv) ore = f.Ore;
+            return ore;
+        }
+        public static TlCost[] ToaCost(string id, int n)
+        {
+            var d = Toa(id); if (d == null || n < 1) return new TlCost[0];
+            var l = new List<TlCost>
+            {
+                new TlCost { Kind = "lt", N = Math.Ceiling(TOA_LT * Math.Pow(5 * n + 1, 1.5) / 10) * 10 },
+                new TlCost { Kind = "iron", N = TOA_IRON * n },
+                new TlCost { Kind = "ore", Id = ToaOre(n + 1), N = TOA_ORE * n * (d.OwnKind == null ? 2 : 1) },
+            };
+            if (d.OwnKind != null) l.Add(new TlCost { Kind = d.OwnKind, Id = d.OwnId, N = d.OwnN * n });
+            return l.ToArray();
+        }
+
+        /// <summary>
+        /// Hiệu quả mỗi cấp trên 1 (k = cấp − 1), cộng thẳng vào xác suất, hệ số đang có: Linh điền cơ hội thu thêm 1 +TOA_FARM_OUT, sâu bệnh
+        /// ×(1 − TOA_PEST × k); Linh súc viên cơ hội nhặt thêm 1 +TOA_GATHER, da lông HIDE_P + TOA_HIDE × k; Tổ Linh Thú kinh nghiệm linh thú
+        /// ×(1 + TOA_EXP × k), chăm chỉ mất mỗi ngày DILIGENT_WORK − TOA_DILIGENT × k; Đan phòng tỷ lệ thành +TOA_BREW điểm (thay nâng lò);
+        /// Khí Phường tỷ lệ thành +TOA_FORGE điểm; Mỏ cơ hội thêm 1 khoáng +TOA_MINE_OUT, bị thương ×(1 − TOA_MINE_HURT × k); Kho giá bán và bản
+        /// nguyên luyện hóa ×(1 + TOA_SELL × k), ×(1 + TOA_REFINE × k); Bến Hư Không đơn treo ORDER_SLOTS + cấp ÷ TOA_ORDER_EVERY, bản nguyên
+        /// giao đơn ×(1 + TOA_ORDER_UY × k)
+        /// </summary>
+        public const double TOA_FARM_OUT = 0.02, TOA_PEST = 0.04, TOA_GATHER = 0.02, TOA_HIDE = 0.02, TOA_EXP = 0.05, TOA_DILIGENT = 0.1,
+            TOA_BREW = 2, TOA_FORGE = 1, TOA_MINE_OUT = 0.02, TOA_MINE_HURT = 0.04, TOA_SELL = 0.02, TOA_REFINE = 0.02, TOA_ORDER_UY = 0.03;
+        public const int TOA_ORDER_EVERY = 4;
+        /// <summary>Số đơn ủy thác treo cùng lúc theo cấp Bến Hư Không: 3, thêm 1 ở cấp 4, 8, 12</summary>
+        public static int OrderSlots(double benLvl) => ORDER_SLOTS + (int)Math.Floor(Math.Max(1, benLvl) / TOA_ORDER_EVERY);
+
+        /// <summary>
+        /// Các dòng hiệu quả của tòa ở cấp lvl, mỗi dòng (tên, giá trị) để màn Nâng cấp hiện "trước › sau" bằng hai lần gọi (cấp, cấp + 1)
+        /// </summary>
+        public static (string name, string value)[] ToaLines(string id, double lvl)
+        {
+            double k = Math.Max(0, Math.Floor(lvl) - 1);
+            string P(double v) => Pct(v);
+            string Pts(double v) => (v >= 0 ? "+" : "") + LacKiem.Core.Js.Num(Math.Round(v * 10) / 10).Replace('.', ',');
+            switch (id)
+            {
+                case "ruong": return new[] { ("Cơ hội thu thêm 1", "+" + P(TOA_FARM_OUT * k)), ("Sâu bệnh", "−" + P(TOA_PEST * k)) };
+                case "suc": return new[] { ("Cơ hội nhặt thêm 1 sản vật", "+" + P(TOA_GATHER * k)), ("Da lông", P(HIDE_P + TOA_HIDE * k)) };
+                case "to": return new[] { ("Kinh nghiệm linh thú", "+" + P(TOA_EXP * k)), ("Chăm chỉ mất mỗi ngày làm", LacKiem.Core.Js.Num(Math.Round((DILIGENT_WORK - TOA_DILIGENT * k) * 10) / 10).Replace('.', ',')) };
+                case "dan": return new[] { ("Tỷ lệ thành khai lò", Pts(TOA_BREW * k) + " điểm") };
+                case "khi": return new[] { ("Tỷ lệ thành chế đồ", LacKiem.Core.Js.Num(FORGE_RATE + TOA_FORGE * k) + "%") };
+                case "mo": return new[] { ("Cơ hội thêm 1 khoáng", "+" + P(TOA_MINE_OUT * k)), ("Bị thương", "−" + P(TOA_MINE_HURT * k)) };
+                case "kho": return new[] { ("Giá bán ở Kho", "+" + P(TOA_SELL * k)), ("Bản nguyên khi luyện hóa ở Kho", "+" + P(TOA_REFINE * k)) };
+                case "ben": return new[] { ("Đơn ủy thác treo cùng lúc", LacKiem.Core.Js.Num(OrderSlots(k + 1))), ("Bản nguyên khi giao đơn", "+" + P(TOA_ORDER_UY * k)) };
+            }
+            return new (string, string)[0];
         }
 
         /* ---------- Chữ hiển thị của agent thiết kế (giao-dien/tieu-the-gioi.md mục 6) ---------- */

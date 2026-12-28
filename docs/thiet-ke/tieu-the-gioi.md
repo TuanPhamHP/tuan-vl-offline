@@ -38,14 +38,14 @@ Mỗi cảnh 5 cấp. Lên cảnh mới thì mở thêm chỗ trên đảo, tòa
 | Động Thiên | 16–20 | 16 ô, 5 linh dân, đan Thể chất |
 | Phúc Địa | 21–25 | 20 ô, 8 chỗ nuôi, 6 linh dân, đồ Cực phẩm |
 | Tiểu Thiên | 26–30 | 24 ô, 7 linh dân, Tu Vi Đan Cực phẩm |
-| Trung Thiên | 31–35 | 10 chỗ nuôi, 8 linh dân |
-| Đại Thiên | 36–40 | 9 linh dân, Thần binh tỉ lệ nhỏ |
-| Huyền Hoàng | 41–45 | 12 chỗ nuôi, 10 linh dân |
-| Thái Hư | 46–50 | Tiểu Ngộ Đạo Đan |
-| Hồng Mông | 51–55 | Đại Ngộ Đạo Đan |
-| Vô Cực | 56–60 | Thiên Ngộ Đạo Đan, 12 linh dân |
+| Trung Thiên | 31–35 | 30 ô, 10 chỗ nuôi, 8 linh dân |
+| Đại Thiên | 36–40 | 36 ô, 9 linh dân, Thần binh tỉ lệ nhỏ |
+| Huyền Hoàng | 41–45 | 42 ô, 12 chỗ nuôi, 10 linh dân |
+| Thái Hư | 46–50 | 48 ô, Tiểu Ngộ Đạo Đan |
+| Hồng Mông | 51–55 | 54 ô, Đại Ngộ Đạo Đan |
+| Vô Cực | 56–60 | 60 ô, Thiên Ngộ Đạo Đan, 12 linh dân |
 
-Số linh dân làm việc có thể tăng thêm cho đông vui (mục 1).
+Số linh dân làm việc có thể tăng thêm cho đông vui (mục 1). Ô ruộng từ Trung Thiên trở đi, cấp từng tòa và cỡ đảo trên map ở mục 11 (chủ dự án duyệt 28/12/2026).
 
 ## 3. Nâng Lõi
 
@@ -295,3 +295,49 @@ Gói dữ liệu bản web (`.data.unityweb`) đang 24,68 MiB, trần Cloudflare
 - tranh người, thú, công trình tối đa 512;
 - icon 128;
 - tắt mipmap. Tranh tạm cũ và hai script vẽ tạm đã xóa khi thay bằng tranh của agent thiết kế (24/12/2026).
+
+## 11. Nâng cấp từng tòa, ruộng 60 ô, cỡ đảo (chủ dự án duyệt 28/12/2026)
+
+Đề bài ở `Art/_Example/tieu-the-gioi/style-moi/de-bai-nang-cap-toa.md`; kế hoạch Tiểu Thế Giới bản 2 mục 5, chủ dự án duyệt phương án 5a(a), 5b(a), 5c(a). Phần nhìn ở `giao-dien/tieu-the-gioi-2.md`. Không chạy sim theo yêu cầu chủ dự án 28/12/2026; luật mới làm đổi thu hoạch và chủ dự án đã duyệt điều đó.
+
+**Tám tòa có cấp** (`TheLuc.TOA`, id trùng id khu của `bo-tri.json`): Linh điền (`ruong`), Linh súc viên (`suc`), Tổ Linh Thú (`to`), Đan phòng (`dan`), Khí Phường (`khi`), Mỏ (`mo`), Kho (`kho`), Bến Hư Không (`ben`). Điện Lõi giữ cấp Lõi như cũ. Năm khu sinh hoạt và quán ăn không có cấp.
+
+- **Cấp:** mỗi tòa từ 1 tới 12 (`TOA_MAX`), không vượt số thứ tự cảnh của Lõi (Hỗn Độn 1 tới Vô Cực 12; `TheLuc.Canh`, `Game.TlToaCap`). Mỏ, Khí Phường mở ở Sơ Khai cùng mỏ linh khoáng thì bắt đầu cấp 1.
+- **Mất ngày:** nâng từ cấp n lên n + 1 mất n ngày tiểu thế giới (1 tới 11 phút chơi). Mỗi lúc chỉ một tòa đang nâng, khu vẫn chạy ở cấp cũ trong lúc nâng, không có nút hủy (`Game.TlToaUp`, `TlToaUpWhy`, `TlState.Build`).
+- **Dáng:** dáng 1 ở cấp 1 tới 4, dáng 2 ở cấp 5 tới 8, dáng 3 ở cấp 9 tới 12 (`TheLuc.ToaDang`, `Game.TlToaDang`). Vì trần theo cảnh nên dáng 2 sớm nhất ở Phúc Địa, dáng 3 sớm nhất ở Huyền Hoàng, cùng lúc đảo lên cỡ 3.
+- **Tốn** khi nâng từ cấp n (`TheLuc.ToaCost`, `Game.TlToaCost`), nguyên khí cộng ba vật liệu đều là thứ game đã có:
+  - nguyên khí 50 × (5n + 1)^1,5 làm tròn lên hàng chục, bằng nửa nguyên khí nâng Lõi ở cấp Lõi mở cấp tòa đó: 740 (lên cấp 2), 6.630 (lên cấp 6), 20.960 (lên cấp 12); cả 8 tòa lên cấp 12 khoảng 836.000;
+  - tinh thiết 200 × n;
+  - khoáng 4 × n của lò cao nhất đã mở ở cảnh đích: Thanh Đồng cho cấp 2, Huyền Thiết cấp 3 tới 4, Tử Kim cấp 5 tới 7, Thiên Thần cấp 8 tới 12 (`ToaOre`);
+  - một vật của chính đảo: Linh điền Thanh Linh Thảo 10 × n (mọi bậc, bậc thấp trước), Linh súc viên Linh Kê Noãn 3 × n, Tổ Linh Thú Linh Vũ 2 × n, Đan phòng Tụ Linh Hoa 3 × n, Khí Phường Lộc Bì 2 × n, Kho Linh Phì 3 × n, Bến Hư Không linh thạch khóa 20 × n; Mỏ không có vật riêng mà tốn khoáng gấp đôi (8 × n).
+- **Hiệu quả** mỗi cấp trên 1, cộng thẳng vào xác suất, hệ số đang có (`TheLuc.TOA_*`, dòng "trước › sau" ở `TheLuc.ToaLines`):
+
+| Tòa | Dòng 1 | Dòng 2 | Ở cấp 12 |
+|---|---|---|---|
+| Linh điền | Cơ hội thu thêm 1: +2% mỗi cấp, cả lúc linh thú thu lẫn lúc người chơi thu | Sâu bệnh: −4% mỗi cấp | +22%, −44% |
+| Linh súc viên | Cơ hội nhặt thêm 1 sản vật: +2%, cả lúc linh thú nhặt lẫn lúc người chơi nhặt | Da lông: 35% cộng 2 điểm mỗi cấp | +22%, 57% |
+| Tổ Linh Thú | Kinh nghiệm linh thú: +5% | Chăm chỉ mất mỗi ngày làm: 2, bớt 0,1 mỗi cấp | +55%, 0,9 |
+| Đan phòng | Tỷ lệ thành khai lò: +2 điểm mỗi cấp, thay nâng lò | | +22 điểm |
+| Khí Phường | Tỷ lệ thành chế đồ: +1 điểm mỗi cấp; điểm cống hiến lấp tới 100% rồi mới dời phẩm chất | | 71% |
+| Mỏ | Cơ hội thêm 1 khoáng: +2% | Bị thương: −4% | +22%, −44% |
+| Kho | Giá bán ở Kho: +2% | Bản nguyên khi luyện hóa ở Kho: +2% | +22%, +22% |
+| Bến Hư Không | Đơn ủy thác treo cùng lúc: 3, thêm 1 ở cấp 4, 8, 12 | Bản nguyên khi giao đơn: +3% | 6 đơn, +33% |
+
+  Giá bán, bản nguyên ở Kho và bản nguyên giao đơn làm tròn xuống trên tổng; ở cấp 1 mọi số như trước. Thu tay, nhặt tay có thêm một lượt rút số của đảo khi tòa từ cấp 2, chỉ đổi chuỗi của bộ sinh số riêng của đảo, không chạm chiến đấu.
+- **Lò Đan phòng** gộp vào cấp Đan phòng: lò cấp 2 cũ (+5) ứng với Đan phòng cấp 4 (+6), lò cấp 3 cũ (+10) ứng với cấp 6 (+10). `Game.TlUpgradeFurnace` giờ bắt đầu nâng Đan phòng như `TlToaUp("dan")`; bảng `FURNACES` và trường `Furnace` chỉ còn để đọc save cũ. Khí Phường giữ 4 lò mở theo cảnh, vì lò là loại khoáng và trần phẩm chất chứ không phải một kiểu nâng.
+- **Ruộng, chỗ nuôi, số linh thú** giữ theo cảnh như cũ, không chuyển sang cấp khu.
+- **Save:** khối `theLuc` lên bản 9, thêm `toa` (cấp từng tòa) và `build` (tòa đang nâng, cấp đích, số ngày còn). Save cũ: mọi tòa cấp 1, Đan phòng lấy theo lò (lò 1, 2, 3 thành cấp 1, 4, 6), được phép cao hơn trần cảnh, trần chỉ chặn nâng tiếp. Không ai mất thứ đang có vì ruộng, chỗ nuôi, linh thú không đổi và tỷ lệ thành khai lò không thấp đi. Phần `toa`, `build` dị dạng thì chỉ bỏ phần đó (`SaveFile.FixTheLuc`), cấp kẹp về 1 tới 12 (`TlFix`). `SAVE_V` của `Char` không đổi.
+
+**Ruộng tới 60 ô** (5b, phương án A): theo cảnh như cũ, từ Trung Thiên mỗi cảnh thêm một luống 6 ô.
+
+| Cảnh | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Ô ruộng | 4 | 8 | 12 | 16 | 20 | 24 | 30 | 36 | 42 | 48 | 54 | 60 |
+
+- Tới hết cảnh 8 không quá 36 ô, vì map cỡ 2 chỉ có 36 vị trí ruộng; cỡ 3 có đủ 60.
+- Save không đổi cấu trúc: `TlFix` gọi `TlFitPlots` lúc nạp nên save ở cảnh 7 trở lên có thêm ô ngay khi mở game.
+- Thu hoạch đổi: ở Vô Cực sức chứa ruộng gấp 2,5 lần. Chăm đủ 60 ô cần 15 linh thú trồng trọt chưa có kỹ năng hay 10 con đủ hai kỹ năng Thêm ô, trong khi Vô Cực có tối đa 12 con; dồn linh thú sang trồng trọt hay tự thu, tự gieo là lựa chọn của người chơi.
+
+**Cỡ đảo theo cảnh** (5c, phương án A, `TheLuc.IsleSize`, `Game.TlCoDao`): cảnh = `RealmIdx(cấp Lõi) + 1`. Cỡ 1 ở cảnh 1 (Lõi 1 tới 5), cỡ 2 ở cảnh 2 tới 8 (Lõi 6 tới 40), cỡ 3 ở cảnh 9 tới 12 (Lõi 41 tới 60). Mỏ, Khí Phường mở cùng lúc cỡ 2 nên khu vừa mở luật là thấy và bấm được ngay. Cỡ đảo chỉ là phần nhìn: không đổi save, không đổi thu hoạch.
+
+**Test:** `TheLucTests` (`NangToaTheoCanhMatNgayMoiLucMotToa`, `DangToaRuongVaCoDaoTheoCanh`, `SaveCuLoQuyDoiCapDanPhong`, `HieuQuaCapToa`, `SaveCapToaDiDangChiBoPhanDo`, `DongHieuQuaToaTruocSau`).

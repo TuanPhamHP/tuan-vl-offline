@@ -344,10 +344,12 @@ namespace LacKiem.Save
             }
             foreach (var k in new[] { "ngo", "tuViDay", "tuViN", "rolls", "rollDay", "rollBuy" }) if (!Nullish(o[k]) && !IsNum(o[k])) o.Remove(k);
             // Khai ngộ (bản 6): cấp, mảnh dị dạng thì bỏ dòng sai; danh sách ô không phải mảng chữ thì bỏ
-            foreach (var k in new[] { "than", "manh" })
+            // Cấp tòa (bản 9) cũng vậy; tòa đang nâng dị dạng thì bỏ riêng nó
+            foreach (var k in new[] { "than", "manh", "toa" })
                 if (!Nullish(o[k])) { if (!(o[k] is JObject jo)) o.Remove(k); else foreach (var pr in new List<JProperty>(jo.Properties())) if (!IsNum(pr.Value)) pr.Remove(); }
             if (!Nullish(o["slots"]) && (!(o["slots"] is JArray sa) || sa.Any(x => x.Type != JTokenType.String))) o.Remove("slots");
             if (!Nullish(o["seen"]) && o["seen"].Type != JTokenType.Boolean) o.Remove("seen");
+            if (!Nullish(o["build"])) { if (!(o["build"] is JObject bo)) o.Remove("build"); else try { Json.FromTree<TlBuild>(bo); } catch (Exception) { o.Remove("build"); } }
             // Khí Phường (bản 5): lượt chế hay danh sách đồ chờ lấy dị dạng thì bỏ riêng phần đó; món đồ đọc không ra thì bỏ món đó
             if (!Nullish(o["forge"]))
             {

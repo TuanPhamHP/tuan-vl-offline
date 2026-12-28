@@ -25,7 +25,7 @@ namespace LacKiem.Sim
         /// <summary>Trạng thái bộ sinh số riêng của ba hệ thống (mulberry32)</summary>
         public double Rng;
         public List<TlPlot> Plots;
-        /// <summary>Cấp nghề luyện đan, kinh nghiệm nghề, cấp lò, đan phương đã học</summary>
+        /// <summary>Cấp nghề luyện đan, kinh nghiệm nghề, cấp lò (bản 8 trở về trước; từ bản 9 lò gộp vào cấp Đan phòng, trường chỉ để đọc save cũ), đan phương đã học</summary>
         public double Craft, CraftExp, Furnace;
         public List<string> Recipes;
         /// <summary>Mẻ đang luyện; null là lò trống</summary>
@@ -66,6 +66,19 @@ namespace LacKiem.Sim
         public List<string> Slots;
         public double Rolls, RollDay, RollBuy;
         public bool Seen;
+        /// <summary>
+        /// Cấp từng tòa (bản 9, tieu-the-gioi.md mục 11): id tòa (TheLuc.TOA, cũng là id khu) → cấp 1..TheLuc.TOA_MAX; thiếu khóa là cấp 1.
+        /// Tòa đang nâng (null là không tòa nào), mỗi lúc một tòa
+        /// </summary>
+        public JsMap<double> Toa;
+        public TlBuild Build;
+    }
+
+    /// <summary>Một lượt nâng tòa: id tòa, cấp đích, số ngày còn lại (tới 0 thì tòa lên cấp đích)</summary>
+    public class TlBuild
+    {
+        public string Toa;
+        public double To, Days;
     }
 
     /// <summary>Một lượt chế ở Khí Phường: ô đồ, lò (TheLuc.FORGES), cấp món, phẩm chất, số ngày còn lại, thành hay hỏng (định lúc bắt đầu)</summary>

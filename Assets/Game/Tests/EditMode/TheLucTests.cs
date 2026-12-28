@@ -1015,5 +1015,134 @@ namespace LacKiem.Tests
             var c = SaveFile.Parse(js, NOW); c.Lvl = 30; var h = new Game(c, 3); h.Tick(0.05);
             Assert.IsNotNull(h.TL, "save cũ từ cấp 10 trở lên nhận khởi đầu ngay khi nạp");
         }
+
+        /* ---------- Nâng cấp từng tòa, ruộng 60 ô, cỡ đảo (tieu-the-gioi.md mục 11, chủ dự án duyệt 28/12/2026) ---------- */
+
+        [Test]
+        public void NangToaTheoCanhMatNgayMoiLucMotToa()
+        {
+            var g = NewG(40); var t = g.TL; t.AutoFeed = false;
+            CollectionAssert.AreEqual(new[] { "ruong", "suc", "to", "dan", "khi", "mo", "kho", "ben" }, Array.ConvertAll(TOA, d => d.Id));
+            foreach (var d in TOA) Assert.AreEqual(1, g.TlToaLvl(d.Id), "khởi đầu mọi tòa cấp 1");
+            Assert.AreEqual(1, g.TlToaCap()); StringAssert.Contains("cảnh", g.TlToaUpWhy("ruong"), "Hỗn Độn: tòa chưa lên quá cấp 1");
+            StringAssert.Contains("mở khi", g.TlToaUpWhy("mo"), "Mỏ mở cùng mỏ linh khoáng");
+            t.Lvl = 6; Assert.AreEqual(2, g.TlToaCap());
+            var cost = g.TlToaCost("ruong");
+            Assert.AreEqual("lt", cost[0].Kind); Assert.AreEqual(740, cost[0].N, "nguyên khí 50 × 6^1,5 làm tròn lên hàng chục");
+            Assert.AreEqual("iron", cost[1].Kind); Assert.AreEqual(200, cost[1].N);
+            Assert.AreEqual("ore", cost[2].Kind); Assert.AreEqual("thanh_dong", cost[2].Id); Assert.AreEqual(4, cost[2].N);
+            Assert.AreEqual("herb", cost[3].Kind); Assert.AreEqual("thanh_linh_thao", cost[3].Id); Assert.AreEqual(10, cost[3].N);
+            StringAssert.Contains("nguyên khí", g.TlToaUpWhy("ruong"));
+            t.Lt = 1e6; g.C.Iron = 1e5; t.Store[OreKey("thanh_dong")] = 100; t.Store[HerbKey("thanh_linh_thao", 0)] = 4; t.Store[HerbKey("thanh_linh_thao", 2)] = 10;
+            Assert.IsNull(g.TlToaUp("ruong"));
+            Assert.AreEqual(1e6 - 740, t.Lt); Assert.AreEqual(1e5 - 200, g.C.Iron); Assert.AreEqual(96, g.TlCount(OreKey("thanh_dong")));
+            Assert.AreEqual(0, g.TlCount(HerbKey("thanh_linh_thao", 0)), "dược liệu bậc thấp trước"); Assert.AreEqual(4, g.TlCount(HerbKey("thanh_linh_thao", 2)));
+            Assert.AreEqual(1, g.TlToaLvl("ruong"), "đang nâng thì khu chạy ở cấp cũ"); Assert.AreEqual(1, g.TlToaDaysLeft("ruong"));
+            StringAssert.Contains("một tòa", g.TlToaUpWhy("kho")); Assert.IsNotNull(g.TlToaUp("ruong"), "đang nâng thì bấm lại không tính");
+            Days(g, 1, SECONDS_PER_DAY);
+            Assert.AreEqual(2, g.TlToaLvl("ruong"), "nâng cấp 1 mất 1 ngày"); Assert.IsNull(t.Build);
+            Assert.IsTrue(t.Log.Exists(l => l.Text.Contains("Linh điền lên cấp 2")));
+            StringAssert.Contains("cảnh", g.TlToaUpWhy("ruong"), "cấp 2 chạm trần Sơ Khai");
+            // Cấp 2 lên 3 mất 2 ngày, tốn Huyền Thiết
+            t.Lvl = 11; var c2 = g.TlToaCost("ruong"); Assert.AreEqual("huyen_thiet", c2[2].Id); Assert.AreEqual(8, c2[2].N); Assert.AreEqual(2, g.TlToaDaysNeed("ruong"));
+            t.Store[OreKey("huyen_thiet")] = 8; t.Store[HerbKey("thanh_linh_thao", 0)] = 20; Assert.IsNull(g.TlToaUp("ruong"));
+            Days(g, 1, SECONDS_PER_DAY); Assert.AreEqual(2, g.TlToaLvl("ruong")); Days(g, 1, SECONDS_PER_DAY); Assert.AreEqual(3, g.TlToaLvl("ruong"));
+            // Mỏ không có vật riêng mà tốn khoáng gấp đôi; Bến tốn linh thạch khóa; khoáng theo lò cao nhất mở ở cảnh đích
+            var cm = ToaCost("mo", 1); Assert.AreEqual(3, cm.Length); Assert.AreEqual(8, cm[2].N);
+            var cb = ToaCost("ben", 2); Assert.AreEqual("lsk", cb[3].Kind); Assert.AreEqual(40, cb[3].N);
+            Assert.AreEqual(6630, ToaCost("kho", 5)[0].N); Assert.AreEqual(20960, ToaCost("kho", 11)[0].N);
+            Assert.AreEqual("tu_kim", ToaCost("kho", 4)[2].Id); Assert.AreEqual("tu_kim", ToaCost("kho", 6)[2].Id); Assert.AreEqual("thien_than", ToaCost("kho", 7)[2].Id);
+            t.Lvl = 60; t.Toa["kho"] = TOA_MAX; StringAssert.Contains("cao nhất", g.TlToaUpWhy("kho")); Assert.AreEqual(0, g.TlToaCost("kho").Length);
+        }
+
+        [Test]
+        public void DangToaRuongVaCoDaoTheoCanh()
+        {
+            var dang = new[] { 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3 };
+            for (int i = 1; i <= TOA_MAX; i++) Assert.AreEqual(dang[i - 1], ToaDang(i), "dáng ở cấp " + i);
+            for (int lv = 1; lv <= CORE_MAX; lv++) Assert.AreEqual(lv <= 5 ? 1 : lv <= 40 ? 2 : 3, IsleSize(lv), "cỡ đảo ở Lõi " + lv);
+            CollectionAssert.AreEqual(new[] { 4, 8, 12, 16, 20, 24, 30, 36, 42, 48, 54, 60 }, Array.ConvertAll(REALMS, r => r.Plots));
+            Assert.AreEqual(36, Realm(40).Plots, "hết cảnh 8 không quá 36 ô (map cỡ 2 có 36 vị trí)");
+            foreach (var d in TOA) Assert.AreEqual(d.Id, ToaOfTranh(d.Tranh).Id);
+            var g = NewG(); g.TL.Lvl = 31; Assert.AreEqual(2, g.TlCoDao());
+            var h = new Game(SaveFile.Parse(SaveFile.Serialize(g.C), NOW), 3); h.Tick(0.05);
+            Assert.AreEqual(30, h.TL.Plots.Count, "save ở Trung Thiên có thêm luống ngay khi nạp");
+            h.TL.Toa["dan"] = 9; Assert.AreEqual(3, h.TlToaDang("dan")); Assert.AreEqual(1, h.TlToaDang("kho"));
+        }
+
+        [Test]
+        public void SaveCuLoQuyDoiCapDanPhong()
+        {
+            double r1 = NewG().TlOdds("hoi_khi_dan", 0, "van").rate;
+            foreach (var (lo, cap, plus) in new[] { (1, 1, 0.0), (2, 4, 6.0), (3, 6, 10.0) })
+            {
+                var g = NewG(); var o = Newtonsoft.Json.Linq.JObject.Parse(SaveFile.Serialize(g.C)); var tl = (Newtonsoft.Json.Linq.JObject)o["theLuc"];
+                tl["v"] = 8; tl.Remove("toa"); tl.Remove("build"); tl["furnace"] = lo;
+                var h = new Game(SaveFile.Parse(o.ToString(), NOW), 3); h.Tick(0.05);
+                Assert.AreEqual(STATE_V, h.TL.V); Assert.AreEqual(cap, h.TlToaLvl("dan"), "lò " + lo);
+                foreach (var d in TOA) if (d.Id != "dan") Assert.AreEqual(1, h.TlToaLvl(d.Id));
+                Assert.AreEqual(r1 + plus, h.TlOdds("hoi_khi_dan", 0, "van").rate, 1e-9, "tỷ lệ thành không kém lò cũ");
+                Assert.GreaterOrEqual(plus, FURNACES[lo - 1].Bonus);
+                Assert.IsFalse(h.TL.Log.Exists(l => l.Text.Contains("không hợp lệ")), "thiếu trường của bản mới không phải dữ liệu sai");
+                // Cao hơn trần cảnh thì giữ, chỉ chặn nâng tiếp; nút nâng lò cũ nay nâng Đan phòng
+                if (lo == 3) { StringAssert.Contains("cảnh", h.TlToaUpWhy("dan")); Assert.AreEqual(h.TlToaUpWhy("dan"), h.TlUpgradeFurnace()); }
+            }
+        }
+
+        [Test]
+        public void HieuQuaCapToa()
+        {
+            var g = NewG(40); var t = g.TL; t.Lvl = 60; t.Lt = 1e6; t.AutoFeed = false;
+            // Đan phòng +2 điểm mỗi cấp, Khí Phường +1 điểm
+            double r1 = g.TlOdds("hoi_khi_dan", 0, "van").rate; t.Toa["dan"] = 4; Assert.AreEqual(r1 + 6, g.TlOdds("hoi_khi_dan", 0, "van").rate, 1e-9);
+            var (f1, q1) = g.TlForgeOdds(2, 4000); Assert.AreEqual(FORGE_RATE, g.TlForgeOdds(2, 0).rate);
+            t.Toa["khi"] = 12; Assert.AreEqual(FORGE_RATE + 11, g.TlForgeOdds(2, 0).rate);
+            var (f12, q12) = g.TlForgeOdds(2, 4000); Assert.AreEqual(100, f1); Assert.AreEqual(100, f12); Assert.Less(q12[0], q1[0], "cấp cao thì cống hiến dư sang dời phẩm chất");
+            // Bến: 3 đơn, thêm 1 ở cấp 4, 8, 12; bản nguyên giao đơn +3% mỗi cấp
+            Assert.AreEqual(ORDER_SLOTS, g.TlOrderSlots());
+            foreach (var (lv, n) in new[] { (4, 4), (7, 4), (8, 5), (12, 6) }) { t.Toa["ben"] = lv; Assert.AreEqual(n, g.TlOrderSlots(), "Bến cấp " + lv); }
+            Assert.AreEqual(133, g.TlOrderUy(new TlOrder { Uy = 100 })); t.Toa["ben"] = 1; Assert.AreEqual(105, g.TlOrderUy(new TlOrder { Uy = 105 }));
+            // Kho: giá bán, bản nguyên luyện hóa +2% mỗi cấp, làm tròn trên tổng
+            var k = PillKey("hoi_khi_dan", 2); double p = SellPrice(k), v = Game.TlRefineStoreValue(k);
+            Assert.AreEqual(p * 10, g.TlSellGain(k, 10)); Assert.AreEqual(v * 10, g.TlRefineStoreGain(k, 10));
+            t.Toa["kho"] = 12; Assert.AreEqual(Math.Floor(p * 10 * 1.22), g.TlSellGain(k, 10)); Assert.AreEqual(Math.Floor(v * 10 * 1.22), g.TlRefineStoreGain(k, 10));
+            t.Store[k] = 20; double lt0 = t.Lt, uy0 = t.Uy;
+            Assert.IsNull(g.TlSell(k, 10)); Assert.AreEqual(lt0 + Math.Floor(p * 10 * 1.22), t.Lt);
+            Assert.IsNull(g.TlRefineStore(k, 10)); Assert.AreEqual(uy0 + Math.Floor(v * 10 * 1.22), t.Uy);
+            // Tổ Linh Thú cấp 12: chăm chỉ mất 0,9 mỗi ngày làm, kinh nghiệm ×1,55
+            g.TlRecruit(t.Candidates[0].Id); var d = t.Disciples[0];
+            d.Kind = "gau"; d.Job = "hai"; d.NextJob = null; d.Loyal = 50; d.Lvl = 1; d.LvExp = 0; d.Hurt = 0; d.Rest = 0; d.Trip = 0; d.Wish = null;
+            t.Toa["to"] = 12; Days(g, 1, SECONDS_PER_DAY);
+            Assert.AreEqual(50 - (DILIGENT_WORK - 1.1), d.Loyal, 1e-9); Assert.AreEqual(1.55, d.LvExp, 1e-9);
+        }
+
+        [Test]
+        public void SaveCapToaDiDangChiBoPhanDo()
+        {
+            var g = NewG(); var t = g.TL; t.Toa["kho"] = 3; t.Build = new TlBuild { Toa = "suc", To = 2, Days = 1 };
+            var o = Newtonsoft.Json.Linq.JObject.Parse(SaveFile.Serialize(g.C)); var tl = (Newtonsoft.Json.Linq.JObject)o["theLuc"];
+            var h = new Game(SaveFile.Parse(o.ToString(), NOW), 3); h.Tick(0.05);
+            Assert.AreEqual(3, h.TlToaLvl("kho")); Assert.AreEqual("suc", h.TL.Build.Toa); Assert.AreEqual(1, h.TL.Build.Days);
+            Days(h, 1, SECONDS_PER_DAY); Assert.AreEqual(2, h.TlToaLvl("suc"), "lượt nâng lưu giữa chừng vẫn xong");
+            tl["toa"]["kho"] = "x"; tl["toa"]["la"] = 5; tl["build"] = "hỏng";
+            h = new Game(SaveFile.Parse(o.ToString(), NOW), 3); h.Tick(0.05);
+            Assert.IsNotNull(h.TL, "phần mới dị dạng không làm mất cả khối"); Assert.AreEqual(t.Lt, h.TL.Lt);
+            Assert.AreEqual(1, h.TlToaLvl("kho")); Assert.IsNull(h.TL.Build); Assert.IsFalse(h.TL.Toa.Has("la"));
+            tl["toa"] = "hỏng"; tl["build"] = new Newtonsoft.Json.Linq.JObject { ["toa"] = "kho", ["to"] = 99, ["days"] = -5 };
+            h = new Game(SaveFile.Parse(o.ToString(), NOW), 3); h.Tick(0.05);
+            Assert.IsNotNull(h.TL); foreach (var d in TOA) Assert.AreEqual(1, h.TlToaLvl(d.Id));
+            Assert.AreEqual(2, h.TL.Build.To, "cấp đích luôn là cấp kế"); Assert.AreEqual(0, h.TL.Build.Days);
+        }
+
+        [Test]
+        public void DongHieuQuaToaTruocSau()
+        {
+            foreach (var d in TOA) { Assert.Greater(ToaLines(d.Id, 1).Length, 0, d.Id); Assert.AreEqual(ToaLines(d.Id, 1).Length, ToaLines(d.Id, 12).Length); }
+            Assert.AreEqual("+22%", ToaLines("ruong", 12)[0].value); Assert.AreEqual("−44%", ToaLines("ruong", 12)[1].value);
+            Assert.AreEqual("57%", ToaLines("suc", 12)[1].value); Assert.AreEqual("35%", ToaLines("suc", 1)[1].value);
+            Assert.AreEqual("+55%", ToaLines("to", 12)[0].value); Assert.AreEqual("0,9", ToaLines("to", 12)[1].value); Assert.AreEqual("2", ToaLines("to", 1)[1].value);
+            Assert.AreEqual("+22 điểm", ToaLines("dan", 12)[0].value); Assert.AreEqual("71%", ToaLines("khi", 12)[0].value);
+            Assert.AreEqual("6", ToaLines("ben", 12)[0].value); Assert.AreEqual("3", ToaLines("ben", 1)[0].value); Assert.AreEqual("+33%", ToaLines("ben", 12)[1].value);
+        }
     }
 }
