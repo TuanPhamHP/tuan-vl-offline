@@ -52,6 +52,41 @@ namespace LacKiem.Runtime.UI
         }
         static string Sec(double s) => s.ToString("0.#").Replace('.', ',');
 
+        /// <summary>Màu bốn dòng hỗ trợ của mật tịch: lam ngọc chuyển dần sang tím (chủ dự án 28/12/2026)</summary>
+        const string LINE_A = "#5fd8ff", LINE_B = "#b98cff";
+        /// <summary>
+        /// Lấp lánh nhẹ cho một dòng hỗ trợ: màu đổi qua lại giữa lam ngọc và tím theo sóng chậm (chu kỳ khoảng 3 giây), mỗi dòng lệch pha nên thành
+        /// gợn sáng chạy dọc bốn dòng, kèm quầng mờ cùng màu. Lịch chạy gắn vào nhãn nên tự dừng khi bảng đóng
+        /// </summary>
+        static void Shimmer(Label a, Label b, int i)
+        {
+            Color ca = C(LINE_A), cb = C(LINE_B);
+            a.schedule.Execute(() =>
+            {
+                float k = 0.5f + 0.5f * Mathf.Sin(Time.realtimeSinceStartup * 2.1f - i * 0.9f), glow = 0.25f + 0.35f * k;
+                var col = Color.Lerp(ca, cb, k); var sh = new TextShadow { offset = Vector2.zero, blurRadius = 4, color = new Color(col.r, col.g, col.b, glow) };
+                a.style.color = b.style.color = col; a.style.textShadow = b.style.textShadow = sh;
+            }).Every(60);
+        }
+
+        /// <summary>Ô chiêu của cuốn mật tịch: hình chiêu (thiếu tranh thì ô màu), tên, cấp đang có hay "chưa lĩnh hội"; bấm là mở chiêu ở tab Võ công</summary>
+        VisualElement BookSkillChip(Game g, SkillDef s)
+        {
+            double lv = g.C.Skills[s.Id]; bool tp = s.Kind == "passive";
+            var e = Row(); e.pickingMode = PickingMode.Position; e.style.alignItems = Align.Center; e.style.marginRight = 14; e.style.marginBottom = 6;
+            e.style.paddingLeft = e.style.paddingRight = 6; e.style.paddingTop = e.style.paddingBottom = 4; e.style.backgroundColor = C("#0b0806", 0.55f); Radius(e, 6); Border(e, lv > 0 ? (s.Color ?? "#c9a24a") : "#6a5a48", 0.8f);
+            var ic = new VisualElement { pickingMode = PickingMode.Ignore }; float sz = Sheet ? 44 : 52; ic.style.width = ic.style.height = sz; ic.style.flexShrink = 0; ic.style.marginRight = 8; Radius(ic, 6);
+            var tex = IconArt.Skill(s.Id);
+            if (tex != null) { ic.style.backgroundImage = new StyleBackground(tex); ic.style.unityBackgroundScaleMode = ScaleMode.ScaleAndCrop; } else ic.style.backgroundColor = C(s.Color ?? "#3a2a1a", 0.45f);
+            if (lv <= 0) ic.style.unityBackgroundImageTintColor = new Color(0.5f, 0.5f, 0.5f, 1);
+            Border(ic, s.Color ?? "#c9a24a", 0.9f, 1.5f); e.Add(ic);
+            var col = new VisualElement { pickingMode = PickingMode.Ignore }; col.style.flexShrink = 1; e.Add(col);
+            col.Add(Lbl(s.Name, 13, "#f6ead0", true));
+            col.Add(UiB.Note((tp ? "Tâm pháp" : "Chiêu chủ động") + " · " + (lv > 0 ? "cấp " + Fmt.Num(lv) : "chưa lĩnh hội"), 11, lv > 0 ? UiB.Good : UiB.Dim));
+            var id = s.Id; e.RegisterCallback<PointerUpEvent>(ev => { sel = id; tab = 0; scroll = null; Host.Refresh(); });
+            return e;
+        }
+
         void RenderBook(Game g, Vector2 keep)
         {
             var c = g.C; tuViLbl = ptsLbl = medLbl = null; ptsFill = null; medBtn = null;
@@ -90,14 +125,18 @@ namespace LacKiem.Runtime.UI
                 for (int i = 0; i < 4; i++)
                 {
                     var r = Row(); r.style.justifyContent = Justify.SpaceBetween;
-                    r.Add(Lbl(Jx2Books.LINE[i], 13, "#d8cfbe")); r.Add(Lbl(F(b.S[i]) + "%", 14, b.S[i] >= 60 ? "#ffe15a" : "#f6ead0", true));
-                    lines.Add(r);
+                    var ln = Lbl(Jx2Books.LINE[i], 13, LINE_A); var lv = Lbl(F(b.S[i]) + "%", 14, LINE_A, true);
+                    r.Add(ln); r.Add(lv); lines.Add(r); Shimmer(ln, lv, i);
                 }
                 if (d.SkillName != null)
                 {
                     // Chiêu mật tịch có khi cuốn đã lĩnh hội từ 1 thành, cấp chiêu bằng số thành (đợt MT3); tâm pháp cùng cuốn hiện ở khối
                     // "Hiệu quả vĩnh viễn" trên thẻ chiêu chủ động (vòng M5)
                     var sk = d.Skills.Length > 0 ? Skills.SKILL["jx" + d.Skills[0]] : null; bool tpm = TamPhapOf(sk) != null;
+                    // Hình các chiêu của cuốn (chủ động rồi tâm pháp): bấm là mở chiêu đó ở tab Võ công
+                    var sks = new VisualElement { pickingMode = PickingMode.Ignore }; sks.style.flexDirection = FlexDirection.Row; sks.style.flexWrap = Wrap.Wrap; sks.style.marginTop = 8;
+                    foreach (var n in d.Skills) { var s1 = Skills.SKILL["jx" + n]; if (s1 != null) sks.Add(BookSkillChip(g, s1)); }
+                    if (sks.childCount > 0) box.Add(sks);
                     string t = sk == null ? $"Chiêu mật tịch: {d.SkillName}, cuốn bậc này chưa có chiêu trong bản này."
                         : b.Thanh >= 1 ? $"Chiêu mật tịch: {d.SkillName} cấp {Fmt.Num(Math.Min(Skills.MaxLv(sk), b.Thanh))}" + (tpm ? ", tâm pháp ghi ở khối Hiệu quả vĩnh viễn của thẻ chiêu" : "") + ", xem ở tab Võ công."
                         : $"Chiêu mật tịch: {d.SkillName}" + (tpm ? " và tâm pháp" : "") + ", có khi lĩnh hội được 1 thành (gieo ở các cấp 10, 20, …).";
