@@ -6,7 +6,7 @@ Bạn Đồng Hành của JX2 (`s/pet/` trong script server) là hệ thú đồ
 
 ## 1. Đã chốt
 
-Các lựa chọn dưới đây chủ dự án chốt qua câu hỏi nhiều lựa chọn ngày 28/12/2026.
+Các lựa chọn dưới đây chủ dự án chốt ngày 28/12/2026, phần lớn qua câu hỏi nhiều lựa chọn.
 
 | Mục | Quyết định |
 | --- | --- |
@@ -18,6 +18,9 @@ Các lựa chọn dưới đây chủ dự án chốt qua câu hỏi nhiều l�
 | Việc hằng ngày | Mỗi nhân vật phụ có lượt riêng. Kinh nghiệm và đồ thuộc về chính nó, nhận đủ như người chơi. Tiền và linh thạch nó kiếm được chỉ về kho chung khoảng 30%. |
 | Việc chạy nền | Chạy cả khi người chơi tắt game, mỗi nhân vật có trần số giờ mỗi ngày, kết quả theo xác suất từ lực chiến. |
 | Đồ khóa | Đồ và tài nguyên bản khóa chuyển qua lại trong đội nuôi được, đã chuyển vẫn là bản khóa. |
+| Giá ô | Ô 8 tới 15 mua bằng linh thạch thường (không dùng linh thạch khóa): 100, 150, 200, 300, 400, 500, 700, 1.000. |
+| Chiến trường | Chỉ mang vào trận một nhân vật phụ là Nga Mi buff, như tổ đội chiến trường hiện nay. |
+| Trần việc nền | Mỗi nhân vật phụ làm việc nền tối đa 8 giờ mỗi ngày. |
 | Điều khiển | Nhân vật phụ là một người chơi ảo do bộ não bot điều khiển ở mọi nơi (đánh quái, PK, chiến trường, phó bản), như mọi người chơi ảo khác. Người chơi không điều khiển trực tiếp. |
 
 Luật chung của dự án vẫn áp dụng: cơ chế chiêu, Yếu Quyết, ngựa, chết, mòn đồ chạy như nhau cho người chơi và nhân vật phụ.
@@ -37,7 +40,7 @@ Bot thuê hiện có (dàn `Bots.ALL` và người chơi ảo giang hồ) vẫn 
 3. Chọn tên (không trùng tên nhân vật chính và các nhân vật phụ khác), giới tính, nhánh của phái đó, ngoại hình như màn tạo nhân vật.
 4. Nhân vật phụ ra đời ở cấp 10 với đúng phần người chơi nhận khi bái sư: chiêu phái mở ở cấp 10, đồ nhập môn, tiềm năng cộng theo build mặc định của nhánh; nhân vật Dương Gia có chiến mã sơ cấp [Đ].
 5. Chiêu mộ không mất phí [Đ]; giới hạn là số ô.
-6. Mua ô 8 tới 15 ở bảng Đội nuôi bằng linh thạch, giá tăng dần (đề xuất 100, 150, 200, 300, 400, 500, 700, 1.000 linh thạch, chờ chốt).
+6. Mua ô 8 tới 15 ở bảng Đội nuôi bằng linh thạch thường, không dùng linh thạch khóa: 100, 150, 200, 300, 400, 500, 700, 1.000 linh thạch (chủ dự án chốt 28/12/2026).
 7. Giải tán nhân vật phụ thì mất nhân vật đó vĩnh viễn, phải xác nhận hai lần; đồ đang mặc và hành trang của nó chuyển về hành trang người chơi, đầy thì không cho giải tán [Đ].
 
 ## 4. Luồng nuôi
@@ -66,7 +69,7 @@ Bot thuê hiện có (dàn `Bots.ALL` và người chơi ảo giang hồ) vẫn 
 
 **Tàng Kiếm và phó bản đi đội.** Nhân vật phụ tính là người trong đội, mỗi người phải đủ cấp của mức như luật hiện có. Thưởng phó bản của nhân vật phụ (kinh nghiệm, đồ) vào chính nó theo luật chia của phó bản, tiền và linh thạch về ví người chơi 30% [Đ].
 
-**Chiến trường.** Nga Mi đi theo buff (tổ đội chiến trường của chủ dự án 27/12/2026) lấy từ đội nuôi nếu có Nga Mi nhánh buff đang nghỉ, không thì lấy bot như hiện nay. Số nhân vật phụ được mang vào trận chờ chốt (mục 11).
+**Chiến trường.** Nga Mi đi theo buff (tổ đội chiến trường của chủ dự án 27/12/2026) lấy từ đội nuôi nếu có Nga Mi nhánh buff đang nghỉ, không thì lấy bot như hiện nay. Mỗi trận chỉ mang vào một nhân vật phụ là Nga Mi buff (chủ dự án chốt 28/12/2026).
 
 **PK.** Nhân vật phụ đi cùng là người chơi ảo trong PK: bộ não PK chung (`PkMind`) điều khiển, có thể bị người chơi ảo Đồ sát tấn công và hạ như mọi người chơi ảo. Chế độ PK của nhân vật phụ theo chế độ của người chơi [Đ]. Trong thành, map phụ, phó bản không đánh nhau như luật hiện có.
 
@@ -80,7 +83,7 @@ Bot thuê hiện có (dàn `Bots.ALL` và người chơi ảo giang hồ) vẫn 
 
 Ba việc đầu dùng lượt ngày riêng của từng nhân vật phụ, nằm trong `Mats` của chính nó với đúng khóa của nhân vật chính (`Economy.K_BOUNTY_*`, khóa của Đưa thư, sư môn).
 
-**Trần giờ.** Mỗi nhân vật phụ làm việc nền tối đa 4 giờ mỗi ngày theo GMT+7 [Đ]. Giờ được tính cả khi người chơi tắt game: lúc mở game, game tính bù khoảng vắng mặt theo đồng hồ thật như tầng thế giới giang hồ (`GhCatch`), có trần bù như phần chạy bù hiện có.
+**Trần giờ.** Mỗi nhân vật phụ làm việc nền tối đa 8 giờ mỗi ngày theo GMT+7 (chủ dự án chốt 28/12/2026). Giờ được tính cả khi người chơi tắt game: lúc mở game, game tính bù khoảng vắng mặt theo đồng hồ thật như tầng thế giới giang hồ (`GhCatch`), có trần bù như phần chạy bù hiện có.
 
 **Kết quả.** Mỗi lượt việc thành công hay thất bại theo xác suất từ lực chiến của nhân vật phụ so với độ khó của việc (cấp quái, cấp mục tiêu truy nã). Thành công thì nhận thưởng đúng bảng thưởng của việc đó tính theo cấp nhân vật phụ. Thất bại thì mất thời gian của lượt, có lúc gục và mất kinh nghiệm theo luật chết [Đ].
 
@@ -127,16 +130,14 @@ Mỗi vòng ra bản chạy được, test qua là push; không chạy sim 64.
 
 ## 10. Ảnh hưởng tới hệ có sẵn
 
-- **Kinh tế.** 15 nhân vật nhận đủ thưởng hằng ngày gấp 15 lần thu nhập. Luật 30% tiền và linh thạch cùng trần 4 giờ mỗi ngày là hai van giữ nhịp. Kinh nghiệm và đồ của nhân vật phụ không về nhân vật chính nên không làm nhanh tiến độ của nhân vật chính.
+- **Kinh tế.** 15 nhân vật nhận đủ thưởng hằng ngày gấp 15 lần thu nhập. Luật 30% tiền và linh thạch cùng trần 8 giờ mỗi ngày là hai van giữ nhịp. Kinh nghiệm và đồ của nhân vật phụ không về nhân vật chính nên không làm nhanh tiến độ của nhân vật chính.
 - **Tổ đội hiện có.** Đồng đội bot thuê không lưu và người chơi không bị chia kinh nghiệm, giữ nguyên.
 - **Tổ đội chiến trường.** Lỗi không tìm được Nga Mi buff (28/12/2026) đã có bản sửa tạm (c282a57b); Nuôi đội thay hẳn ở vòng N3.
 
 ## 11. Chưa chốt và các chỗ [Đ]
 
 Chờ chủ dự án chốt:
-- giá mua ô 8 tới 15 (đề xuất 100, 150, 200, 300, 400, 500, 700, 1.000 linh thạch), có cho dùng linh thạch khóa không;
-- số nhân vật phụ được mang vào chiến trường (đề xuất chỉ một Nga Mi buff như hiện nay);
-- trần giờ việc nền mỗi ngày (đề xuất 4 giờ) và danh sách việc giao được;
+- danh sách việc giao chạy nền (đề xuất truy nã, đưa thư, sư môn, luyện công);
 - tên hiển thị của tính năng và bảng (tạm gọi "Đội nuôi"), icon HUD, câu dẫn ở Sứ giả: chờ agent thiết kế.
 
 Agent code tự quyết [Đ], chủ dự án xem khi tiện:
