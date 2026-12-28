@@ -138,7 +138,7 @@ namespace LacKiem.Runtime
             {
                 var d = app.gameObject.AddComponent<DevShot>();
                 var kv = thu.Split(':'); d.webSect = kv[0]; d.webBranch = kv.Length > 1 ? kv[1] : null;
-                d.webMap = Query(url, "lkmap"); d.webAuto = Query(url, "lkauto") == "1";
+                d.webMap = Query(url, "lkmap"); d.webAuto = Query(url, "lkauto") == "1"; d.webTtg = Query(url, "lkttg") != null;
                 return 9;
             }
             var a = Environment.GetCommandLineArgs();
@@ -495,6 +495,8 @@ namespace LacKiem.Runtime
         }
 
         string webSect, webBranch, webMap; bool webAuto;
+        /// <summary>Bản web ?lkthu=-&amp;lkttg=1: đo Tiểu Thế Giới bản 2 (TtgWeb)</summary>
+        bool webTtg;
 
         static string Query(string url, string key)
         {
@@ -542,6 +544,7 @@ namespace LacKiem.Runtime
             foreach (var mf in FindObjectsByType<MeshFilter>(FindObjectsSortMode.None))
                 if (mf.gameObject.name.EndsWith("_tinh", StringComparison.Ordinal)) { frozen++; if (mf.sharedMesh == null || mf.sharedMesh.vertexCount == 0) empty++; }
             Debug.Log($"[LK web] lưới tĩnh {frozen}, rỗng {empty}");
+            if (webTtg) { yield return TtgWeb(app, g); yield break; }
             yield return new WaitForSecondsRealtime(2);
             if (webAuto && app.B != null && !app.B.On) app.ToggleBot();
             var hero = FindFirstObjectByType<Hero3D>();
@@ -1326,6 +1329,16 @@ namespace LacKiem.Runtime
                         // nghiệm, số đồ, số quái hạ của thân ngoài trước và sau ("[LK ttg] auto"); số texture cuối phải về mức lúc đầu ở map
                         double vExp = g.C.Xp, vLvl = g.C.Lvl; int vBag = g.C.Bag.Count; double vKill = g.C.Stat.Kills;
                         if (vong && !app.B.On) app.B.Start();
+                        // "sm:khu-<id>:auto": bật auto thân thật, chờ 40 giây cho nó tới bãi, rồi đứng trong màn khu 60 giây; ghi kinh nghiệm, số đồ,
+                        // số quái hạ của thân ngoài trước và sau lúc ở màn khu (auto ngoài phải vẫn đánh, vẫn nhặt đồ)
+                        bool autoT = khu && smp.Length > 1 && smp[1] == "auto";
+                        if (autoT)
+                        {
+                            if (!app.B.On) app.B.Start();
+                            yield return new WaitForSecondsRealtime(40);
+                            vExp = g.C.Xp; vLvl = g.C.Lvl; vBag = g.C.Bag.Count; vKill = g.C.Stat.Kills;
+                            Debug.Log($"[LK ttg] auto trước khi vào: ở {g.Map.Def.Id}, {app.B.Status}");
+                        }
                         son.Show(map ? "son_mon" : smp[0], smp.Length > 1 && smp[1] == "hoasinh");
                         { float w0 = Time.realtimeSinceStartup; while (!son.DevIdle && Time.realtimeSinceStartup - w0 < 8) yield return null; }
                         if (vong && LacKiem.Runtime.UI.TtgArt.BoTri != null)
@@ -1346,6 +1359,11 @@ namespace LacKiem.Runtime
                         {
                             son.DevKhu(smp[0].Substring(4));
                             yield return null; float w0 = Time.realtimeSinceStartup; while (!son.DevIdle && Time.realtimeSinceStartup - w0 < 8) yield return null;
+                            if (autoT)
+                            {
+                                yield return new WaitForSecondsRealtime(60);
+                                Debug.Log($"[LK ttg] auto 60 giây trong màn khu: kinh nghiệm {vExp} → {g.C.Xp} (cấp {vLvl} → {g.C.Lvl}), túi {vBag} → {g.C.Bag.Count} món, quái hạ {vKill} → {g.C.Stat.Kills}, ở {g.Map.Def.Id}, {app.B.Status}, chết {g.Dead}");
+                            }
                         }
                         if (tl != null && smp.Length > 1 && !map)
                         {
@@ -1547,7 +1565,39 @@ namespace LacKiem.Runtime
             Debug.Log($"[LK bf] khai chiến, ta {g.Bf.Mine} địch {g.Bf.Theirs}, chỗ đông nhất {bn} địch quanh đồng đội");
         }
 
-        static void TheLucSeed(LacKiem.Sim.Game g)
+        /// <summary>
+        /// Bản web ?lkthu=-&amp;lkttg=1 (kế hoạch ttg2 Phần 6): dựng Tiểu Thế Giới Vô Cực đủ linh thú, mở map (ghi thời gian tải gói chung), vào ra
+        /// mọi khu hai lượt ghi số texture sau mỗi bước, rồi đứng ở Khu dân cư đo khung hình 10 giây ("[LK ttg] fps")
+        /// </summary>
+        IEnumerator TtgWeb(App app, LacKiem.Sim.Game g)
+        {
+            TheLucSeed(g, true); g.TlSeen(); yield return new WaitForSecondsRealtime(0.5f);
+            var son = app.Hud.SonMon; LacKiem.Runtime.UI.TheLucView.DevLog = true;
+            float t0 = Time.realtimeSinceStartup; son.Show();
+            while (!son.DevIdle && Time.realtimeSinceStartup - t0 < 90) yield return null;
+            Debug.Log($"[LK ttg] mở map sau {Time.realtimeSinceStartup - t0:0.0} giây, đứng yên {son.DevIdle}");
+            yield return new WaitForSecondsRealtime(1); TexLog("map đầu");
+            var bt = LacKiem.Runtime.UI.TtgArt.BoTri;
+            for (int lv = 0; lv < 2 && bt != null; lv++)
+                foreach (var kd in bt.Khu)
+                {
+                    if (kd.MoTuCo > g.TlCoDao()) continue;
+                    float t1 = Time.realtimeSinceStartup; son.DevKhu(kd.Id); yield return null;
+                    while (!son.DevIdle && Time.realtimeSinceStartup - t1 < 30) yield return null;
+                    float tk = Time.realtimeSinceStartup - t1; yield return new WaitForSecondsRealtime(0.5f); TexLog($"lượt {lv + 1} khu {kd.Id} (vào {tk:0.0} giây)");
+                    son.DevMap(); yield return null; t1 = Time.realtimeSinceStartup; while (!son.DevIdle && Time.realtimeSinceStartup - t1 < 30) yield return null;
+                    Resources.UnloadUnusedAssets(); yield return null; TexLog($"lượt {lv + 1} về map");
+                }
+            son.DevKhu("cu"); yield return null; { float t1 = Time.realtimeSinceStartup; while (!son.DevIdle && Time.realtimeSinceStartup - t1 < 30) yield return null; }
+            yield return new WaitForSecondsRealtime(3);
+            int n = 0; float sumT = 0, worst = 0;
+            while (sumT < 10) { yield return null; float dt = Time.unscaledDeltaTime; sumT += dt; n++; if (dt > worst) worst = dt; }
+            Debug.Log($"[LK ttg] fps Khu dân cư: trung bình {n / sumT:0.0}, khung lâu nhất {worst * 1000:0} ms, {n} khung trong {sumT:0.0} giây");
+            TexLog("đứng ở Khu dân cư");
+            Debug.Log("[LK ttg] xong");
+        }
+
+        static void TheLucSeed(LacKiem.Sim.Game g, bool? linhThu = null)
         {
             // Dựng lại từ đầu mỗi lần chụp (ô lưu 9 giữ Thế Lực của lần chụp trước)
             if (g.C.Lvl < 12) g.C.Lvl = 12;
@@ -1574,7 +1624,7 @@ namespace LacKiem.Runtime
             t.Weather = Arg(Environment.GetCommandLineArgs(), "-lk-tlweather") ?? "mua";
             // -lk-linhthu: đàn 12 linh thú đủ 10 loài (giao-dien/linh-thu.md) ở Lõi Vô Cực, mỗi con làm việc hợp loài, cấp khác nhau; rùa (trồng trọt)
             // lười, chuột sắp lười, trâu (trồng trọt) vừa lên cấp (mây lành giữ yên cho ảnh chụp, TheLucView.DevLevel), để ruộng giữa đảo có đủ cảnh; ba luồng Hóa sinh mới
-            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-lk-linhthu") >= 0)
+            if (linhThu ?? Array.IndexOf(Environment.GetCommandLineArgs(), "-lk-linhthu") >= 0)
             {
                 t.Lvl = 56; t.Disciples.Clear(); var taken = new System.Collections.Generic.HashSet<string>();
                 for (int i = 0; i < 12; i++)
@@ -2055,12 +2105,24 @@ namespace LacKiem.Runtime
         static void TexLog(string buoc)
         {
             var all = Resources.FindObjectsOfTypeAll<Texture2D>(); long sum = 0, ttg = 0; int nT = 0;
+            var bt = LacKiem.Runtime.UI.TtgArt.BoTri;
             foreach (var t in all)
             {
-                long b = UnityEngine.Profiling.Profiler.GetRuntimeMemorySizeLong(t); sum += b;
-                if (LacKiem.Runtime.UI.TtgArt.GroupOf(t.name) != null && System.IO.File.Exists(LacKiem.Runtime.UI.TtgArt.DIR + t.name + ".png")) { ttg += b; nT++; }
+                // Cỡ theo định dạng và kích thước (chạy cả trên bản web, Profiler chỉ có ở bản phát triển)
+                long b = (long)UnityEngine.Experimental.Rendering.GraphicsFormatUtility.ComputeMipmapSize(t.width, t.height, t.graphicsFormat) * (t.mipmapCount > 1 ? 4 : 3) / 3; sum += b;
+                if (TtgTen(t.name, bt)) { ttg += b; nT++; }
             }
             Debug.Log($"[LK ttg] tex {buoc}: {all.Length} texture, {sum / 1048576.0:0.0} MiB; tranh Tiểu Thế Giới {nT} texture, {ttg / 1048576.0:0.00} MiB");
+        }
+
+        /// <summary>Tên texture là tranh Tiểu Thế Giới bản 2 (nền khu, nền map, hay tên có trong bo-tri, thoại, khóa cố định)</summary>
+        static bool TtgTen(string n, LacKiem.Present.TtgBoTri bt)
+        {
+            if (string.IsNullOrEmpty(n)) return false;
+            if (n.StartsWith("nen_") || n.StartsWith("map_") || n.StartsWith("cudan_") || n.StartsWith("linhthu_") || n.StartsWith("toa_") || n.StartsWith("bien_") || n.StartsWith("cay_") || n.StartsWith("o_ruong") || n.StartsWith("loi_") || n.StartsWith("thu_") || n.StartsWith("khach_")) return true;
+            if (bt == null) return false;
+            foreach (var k in bt.Khu) foreach (var v in k.Vat) if (v.T == n) return true;
+            return false;
         }
 
         static Texture2D Read(RenderTexture rt)
