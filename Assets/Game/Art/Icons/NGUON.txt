@@ -23,3 +23,6 @@ Hud/ (10 tệp, nền trong suốt):
 
 Ảnh gốc độ phân giải đủ và công cụ cắt: Art/_Example/icon/ (không nhúng vào game).
 Soi ở cỡ nút: python3 -I Art/_Example/icon/cong-cu/soi.py ra.png <các icon>.
+
+Hud/ thêm 28/12/2026 (muc_tieu, noi_chuyen, thu_gon, mo_rong, da_nhan): chủ dự án vẽ bằng GPT, cắt bằng Art/_Example/icon-code/cong-cu/xuat.py;
+  chan_dung cắt từ nhan_vat. Tài liệu docs/thiet-ke/giao-dien/icon-code.md.
