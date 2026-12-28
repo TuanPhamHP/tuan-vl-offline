@@ -1324,7 +1324,7 @@ namespace LacKiem.Runtime
                             else if (smp[1] == "beast" && tl.Beasts.Count > 0) app.Hud.SonMon.Select(beast: tl.Beasts[0].Id);
                             else if (smp[1] == "mine") app.Hud.SonMon.Select(zone: "mine");
                             else if (smp[1] == "center") app.Hud.SonMon.DevGo(36, 45.5f);
-                            else if (System.Array.IndexOf(new[] { "than", "luyen", "tiem", "sinh", "the", "ngo", "ds", "hat" }, smp[1]) >= 0)
+                            else if (System.Array.IndexOf(new[] { "than", "luyen", "tiem", "sinh", "the", "ngo", "ds", "hat", "nang", "tuvi", "hoa", "khach", "ca", "mot", "chuong", "mang", "ham", "uythac", "che", "lay" }, smp[1]) >= 0)
                             {
                                 // Thần thông: khai ngộ sẵn vài lượt để có thẻ đã học, có mảnh
                                 if (smp[1] == "than") { tl.Rolls += 24; for (int k = 0; k < 24; k++) g.TlKhaiNgo(out _, out _); }
