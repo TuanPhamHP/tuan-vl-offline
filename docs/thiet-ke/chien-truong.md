@@ -116,15 +116,15 @@ Chủ dự án duyệt ngày 24/12/2026 trên trang duyệt. Các mục dưới 
 - Đo: hai trận thử (người chơi đứng ở hậu doanh) mỗi phe hạ khoảng 30 tới 50 mạng, một trận phe địch thắng 34 so với 31, một trận phe ta thắng 47 so với 21; sim một trận 20 phút mất khoảng 25 giây (khoảng 1 ms mỗi nhịp cho 44 bot). Sim 15 giờ của 10 phái giống hệt từng số với trước khi có chiến trường.
 - Chưa làm ở vòng này: màu tên theo phe, bảng điểm trên HUD, đồng hồ (vòng 4); hiệu năng vẽ 45 người trên điện thoại (vòng 6).
 
-**Kênh chiến trường (28/12/2026), xong, câu chờ duyệt:** bot chỉ huy mỗi phe hô lệnh theo diễn biến thật của trận, bot hai phe cà khịa, thông báo và lời NPC chép đúng server, trên hai kênh như server (kênh chung `ct`, kênh phe `phe`), có trần tần suất, chỉ đọc state, ngẫu nhiên riêng (`chien-truong-bot.md` mục 8, test `ChienTruongTalkTests`). Đề xuất làm bot thực hơn (vai trò, mục tiêu trận theo server, nhịp trận, bot ở xa tính giản lược) chờ duyệt ở `chien-truong-bot.md`.
+**Kênh chiến trường (28/12/2026), xong, câu đã duyệt:** bot chỉ huy mỗi phe hô lệnh theo diễn biến thật của trận, bot hai phe cà khịa, thông báo và lời NPC chép đúng server, trên hai kênh như server (kênh chung `ct`, kênh phe `phe`), có trần tần suất, chỉ đọc state, ngẫu nhiên riêng (`chien-truong-bot.md` mục 8, test `ChienTruongTalkTests`). Đề xuất làm bot thực hơn (vai trò, mục tiêu trận theo server, nhịp trận, bot ở xa tính giản lược) chờ duyệt ở `chien-truong-bot.md`.
 
 **Mục tiêu trận, vai bot, lệnh chỉ huy, bot ở xa (28/12/2026), xong:** theo `chien-truong-bot.md` mục 10 (code `Game.ChienTruong.Npc.cs`, `Game.ChienTruong.Lenh.cs`, số `Data/ChienTruongMuc.cs`, `Data/BfAi.cs`; test `ChienTruongMucTests`). Còn vòng 5 (hòm, nạn dân, thổ dân, Tuyết hận), vòng 6 (hiệu năng trên điện thoại, Quân nhu quan).
 
 ## 11. Chưa chốt
 
-### 11.1 Câu của kênh chiến trường (C4, agent code viết 28/12/2026, chờ duyệt)
+### 11.1 Câu của kênh chiến trường (C4, agent code viết 28/12/2026, chủ dự án duyệt cùng ngày)
 
-Kênh chiến trường làm ngày 28/12/2026 theo `chien-truong-bot.md` mục 8, code ở `Core/Sim/Game.ChienTruong.Talk.cs`, câu ở `Core/Data/ChienTruongTalk.cs`. Câu dưới đây do agent code viết theo giọng "siêu trẻ trâu" đã chốt ở mục 9, chờ chủ dự án duyệt hay sửa. Trong câu, [a|b] là chọn một nhánh, {ten} là tên người được nói tới, {n} là số, {phe} là phe người nói, {phe2} là phe kia. Kiểu gõ đổi theo hồ sơ giang hồ của người nói (không dấu, viết tắt), bot cay cú có thể thêm chửi thề viết tắt đầu câu cà khịa (“đm”, “vãi”, “ối dồi ôi”, “đậu xanh”, “trời ơi” của `GiangHoTalk.SWEAR_PRE`), bot hài hước thêm đuôi cười.
+Kênh chiến trường làm ngày 28/12/2026 theo `chien-truong-bot.md` mục 8, code ở `Core/Sim/Game.ChienTruong.Talk.cs`, câu ở `Core/Data/ChienTruongTalk.cs`. Câu dưới đây do agent code viết theo giọng "siêu trẻ trâu" đã chốt ở mục 9; chủ dự án duyệt ngày 28/12/2026. Trong câu, [a|b] là chọn một nhánh, {ten} là tên người được nói tới, {n} là số, {phe} là phe người nói, {phe2} là phe kia. Kiểu gõ đổi theo hồ sơ giang hồ của người nói (không dấu, viết tắt), bot cay cú có thể thêm chửi thề viết tắt đầu câu cà khịa (“đm”, “vãi”, “ối dồi ôi”, “đậu xanh”, “trời ơi” của `GiangHoTalk.SWEAR_PRE`), bot hài hước thêm đuôi cười.
 
 **Lệnh của chỉ huy phe ta trên kênh phe** (`ORDER`):
 
@@ -178,7 +178,7 @@ Kênh chiến trường làm ngày 28/12/2026 theo `chien-truong-bot.md` mục 8
 
 Trần 8 câu của bot mỗi 60 giây trên hai kênh, cà khịa tối đa 4; hai câu cách nhau ít nhất 3 giây; lệnh của một chỉ huy cách nhau 30 giây, cùng loại lệnh 120 giây; chỉ huy gục thì phe kia cà khịa mỗi 240 giây; thôn giữa giữ trạng thái mới 3 giây mới hô; rút khi phe mình gục từ 4 người trong 15 giây; mốc liên trảm 3, 5, 8, 12; kêu cứu khi phe kia đông hơn từ 3 người. Mọi số ở `Data/ChienTruongTalk.cs`.
 
-### 11.3 Câu kênh chiến trường cho mục tiêu trận (agent code viết 28/12/2026, chờ duyệt)
+### 11.3 Câu kênh chiến trường cho mục tiêu trận (agent code viết 28/12/2026, chủ dự án duyệt cùng ngày)
 
 Lệnh mới của chỉ huy phe ta trên kênh phe ({ten} là tên tướng hay tên pháo):
 

@@ -320,6 +320,8 @@ namespace LacKiem.Runtime
             var o = new VisualElement { pickingMode = PickingMode.Ignore }; o.style.width = o.style.height = size; o.style.flexShrink = 0;
             o.style.backgroundColor = C("#0b0807"); Border(o, border ?? "#5a4326", 1); Radius(o, 4);
             if (a.Ph > 0) { var t = ItemArt.Get("diem_phong_hoa", size <= 64); if (t != null) { o.style.backgroundImage = new StyleBackground(t); o.style.unityBackgroundScaleMode = ScaleMode.ScaleToFit; } SktCorner(o, Short(a.Ph)); }
+            else if (a.Exp > 0) { var t = ItemArt.KinhNghiem(size <= 64); if (t != null) { o.style.backgroundImage = new StyleBackground(t); o.style.unityBackgroundScaleMode = ScaleMode.ScaleToFit; } SktCorner(o, a.Exp >= 1e6 ? Fmt.Num(a.Exp / 1e6) + "tr" : Short(a.Exp)); }
+            else if (a.Money > 0) { var s = UiIcons.Seal("qua", size - 10); s.pickingMode = PickingMode.Ignore; o.Add(s); SktCorner(o, Short(a.Money / Economy.DONG_PER_VANG) + "v"); }
             else { var s = UiIcons.Seal("qua", size - 10); s.pickingMode = PickingMode.Ignore; o.Add(s); SktCorner(o, Short(a.Fame + a.Sumon + a.Merit)); }
             if (dim) o.style.opacity = 0.5f;
             return o;
@@ -330,6 +332,8 @@ namespace LacKiem.Runtime
         {
             if (a.Id != null) return $"{Fmt.Num(a.N)} {ItemLooks.Goods(a.Id)?.Name}";
             if (a.Ph > 0) return $"{Fmt.Num(a.Ph)} điểm Phong Hoa";
+            if (a.Exp > 0) return $"{Fmt.Num(a.Exp)} kinh nghiệm";
+            if (a.Money > 0) return Economy.Money(a.Money);
             if (a.Fame > 0) return $"{Fmt.Num(a.Fame)} danh vọng";
             if (a.Sumon > 0) return $"{Fmt.Num(a.Sumon)} điểm sư môn";
             if (a.Merit > 0) return $"{Fmt.Num(a.Merit)} công trạng";

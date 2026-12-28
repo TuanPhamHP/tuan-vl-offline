@@ -39,6 +39,8 @@ namespace LacKiem.Tests
             foreach (var kv in SuKienThang.LOOKS) { Assert.AreSame(kv.Value, ItemLooks.Goods(kv.Key), kv.Key); Assert.IsTrue(Shops.Usable(kv.Key), kv.Key); StringAssert.EndsWith(".", kv.Value.Desc, kv.Key); }
             // Phần giữ cộng phần bỏ ra đúng tổng nRate server: bảng 1 là 100, bảng 2 là 101
             Assert.AreEqual(100, SuKienThang.AWARD1.Sum(a => a.W) + SuKienThang.DROP1.Sum(d => d.W), 1e-9);
+            // Bảng 1 (chủ dự án 28/12/2026): không còn bình bậc 4, danh vọng và điểm sư môn mỗi lần 6
+            Assert.IsTrue(SuKienThang.AWARD1.All(a => a.Pot == null)); Assert.IsTrue(SuKienThang.AWARD1.Where(a => a.Fame > 0 || a.Sumon > 0).All(a => a.Fame + a.Sumon == 6));
             Assert.AreEqual(101, SuKienThang.AWARD2.Sum(a => a.W) + SuKienThang.DROP2.Sum(d => d.W), 1e-9);
             foreach (var a in SuKienThang.AWARD1.Concat(SuKienThang.AWARD2).Concat(SuKienThang.MILESTONES.Select(m => m.A)).Concat(SuKienThang.GIFTS.SelectMany(x => x)))
             {
@@ -77,7 +79,13 @@ namespace LacKiem.Tests
             double ph = Math.Max(0, c.Mats[TrangSuc.K_PTS]); Assert.IsNotNull(g.SktUse(2, 1)); Assert.AreEqual(200, g.SktUsed(2), 1e-9);
             Assert.GreaterOrEqual(c.Mats[TrangSuc.K_PTS], ph + 2000, "mốc 200: 2.000 điểm Phong Hoa");
             // Quà dùng đủ 2.000 bánh A: mỗi tháng một lần
-            double fame = c.Fame; Assert.IsTrue(g.SktGift(0), g.SktGiftWhy(0)); Assert.AreEqual(fame + 10000, c.Fame, 1e-6); StringAssert.Contains("đã nhận", g.SktGiftWhy(0));
+            // (chủ dự án đặt lại 28/12/2026): 500 danh vọng, 500 sư môn, 500 vàng, 3.000 Phong Hoa, 100 triệu kinh nghiệm, 10 Quân Công Huy Hoàng
+            double fame = c.Fame, money = c.Money, hh = Have(g, LatVat.QC_HH), lvA = c.Lvl, xpA = c.Xp;
+            Assert.IsTrue(g.SktGift(0), g.SktGiftWhy(0)); Assert.AreEqual(fame + 500, c.Fame, 1e-6); StringAssert.Contains("đã nhận", g.SktGiftWhy(0));
+            Assert.AreEqual(money + Economy.Vang(500), c.Money, 1e-6); Assert.AreEqual(hh + 10, Have(g, LatVat.QC_HH), 1e-9); Assert.IsTrue(c.Lvl > lvA || c.Xp > xpA + 1e6);
+            // Quà 2.000 bánh B: 1 Thiên Môn Kim Lệnh, 1 Thiên Cang Lệnh, 100 triệu kinh nghiệm
+            double kim = Have(g, TrangBiBo.KIM), cang = Have(g, TrangBiBo.CANG);
+            Assert.IsTrue(g.SktGift(1), g.SktGiftWhy(1)); Assert.AreEqual(kim + 1, Have(g, TrangBiBo.KIM), 1e-9); Assert.AreEqual(cang + 1, Have(g, TrangBiBo.CANG), 1e-9);
             // Trần tháng 5.000 mỗi loại
             c.Mats[SuKienThang.K_B] = SuKienThang.MAX_USE; StringAssert.Contains("5.000", g.SktUseWhy(1) ?? "");
             // Sang tháng 1: thu hồi món tháng 12 và hộp, đặt lại số đã dùng; tháng 1 là Vui Tết Đoàn Viên

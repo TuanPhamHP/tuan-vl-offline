@@ -32,6 +32,8 @@ namespace LacKiem.Data
         public double W, N = 1, Xp, Fame, Sumon, Ph, Merit; public string Id, Pot, Jx2; public bool News;
         /// <summary>Chân khí (nChanKhi, Game.KmGainQi), lịch luyện Chân Võ (nPopur2), một cuốn mật tịch siêu cấp của lưu phái (KsgAward:SuperFactionBook)</summary>
         public double Qi, Ll; public bool Book;
+        /// <summary>Kinh nghiệm của game cộng thẳng, không quy đổi theo cấp như Xp; tiền tính bằng Đồng (quà tháng, chủ dự án 28/12/2026)</summary>
+        public double Exp, Money;
     }
 
     public static partial class SuKienThang
@@ -87,24 +89,25 @@ namespace LacKiem.Data
         {
             new SktAward { W = 10, Xp = 5.9e6 }, new SktAward { W = 8, Xp = 6.8e6 }, new SktAward { W = 6, Xp = 7.9e6 },
             new SktAward { W = 5, Xp = 8.6e6 }, new SktAward { W = 4, Xp = 9.9e6 }, new SktAward { W = 3, Xp = 12e6 },
-            new SktAward { W = 2, Fame = 50 }, new SktAward { W = 2.5, Sumon = 50 },
-            new SktAward { W = 5, Pot = "hp:3", Jx2 = "1/0/6" }, new SktAward { W = 5, Pot = "mp:3", Jx2 = "1/0/11" }, new SktAward { W = 5, Pot = "hp:3,mp:3", Jx2 = "1/0/16" },
-            new SktAward { W = 4, Id = Economy.PILL, Jx2 = "2/1/270" }, new SktAward { W = 0.5, Id = MonPhoBan.TAY_TUY_LINH, Jx2 = "2/0/137" },
-            new SktAward { W = 2, Id = GiangHo.PK_PILL, Jx2 = "2/0/141" }, new SktAward { W = 3, Id = Jx2Books.K_SAM_TIEU, Jx2 = "2/0/552" },
+            // Chủ dự án 28/12/2026: danh vọng, điểm sư môn mỗi lần 6 (server 50); bỏ ba dòng bình bậc 4 (1/0/6, 11, 16; tổng trọng số 15), phần trọng
+            // số đó chia cho Quân Công (+4,5) và nhóm vật phẩm Bạch Câu Hoàn, Tiểu Nhân Sâm, Thần Nông Đơn, Tiêu Kiếp Tán, Đấu hồn, Tàng Rương (+10,5)
+            new SktAward { W = 2, Fame = 6 }, new SktAward { W = 2.5, Sumon = 6 },
+            new SktAward { W = 7, Id = Economy.PILL, Jx2 = "2/1/270" }, new SktAward { W = 0.5, Id = MonPhoBan.TAY_TUY_LINH, Jx2 = "2/0/137" },
+            new SktAward { W = 3.5, Id = GiangHo.PK_PILL, Jx2 = "2/0/141" }, new SktAward { W = 5.5, Id = Jx2Books.K_SAM_TIEU, Jx2 = "2/0/552" },
             new SktAward { W = 6, Id = "hat_bo_de_binh_dan", Jx2 = "2/0/504" }, new SktAward { W = 3, Id = "hat_bo_de_vang", Jx2 = "2/0/398" },
             new SktAward { W = 0.5, Id = MonPhoBan.TT_LINH_THACH, News = true, Jx2 = "2/1/1068" }, new SktAward { W = 0.5, Id = TrangBiBoCt.DINH_HON, News = true, Jx2 = "2/1/1067" },
             // Đấu hồn (Data/SatKhi.cs, monthly_head.lua:280; hạn 7 ngày bỏ như các món khác)
-            new SktAward { W = 1, Id = SatKhi.DAU_HON, Jx2 = "2/1/1157" },
-            // Quân Công Chương, Đại, Huy Hoàng (Data/LatVat.cs), hạn 7 ngày của server bỏ
-            new SktAward { W = 3, Id = LatVat.QC_CHUONG, Jx2 = "2/1/9999" }, new SktAward { W = 2, Id = LatVat.QC_DAI, Jx2 = "2/1/9998" }, new SktAward { W = 1, Id = LatVat.QC_HH, Jx2 = "2/1/9977" },
+            new SktAward { W = 2, Id = SatKhi.DAU_HON, Jx2 = "2/1/1157" },
+            // Quân Công Chương, Đại, Huy Hoàng (Data/LatVat.cs), hạn 7 ngày của server bỏ; trọng số server 3, 2, 1 tăng lên 5, 3,5, 2 (28/12/2026)
+            new SktAward { W = 5, Id = LatVat.QC_CHUONG, Jx2 = "2/1/9999" }, new SktAward { W = 3.5, Id = LatVat.QC_DAI, Jx2 = "2/1/9998" }, new SktAward { W = 2, Id = LatVat.QC_HH, Jx2 = "2/1/9977" },
             // Mở lại ngày 27/12/2026 (docs/thiet-ke/mon-chua-co.md mục 3): mật tịch siêu cấp lưu phái (monthly_head.lua:251), 100 chân khí (:260), 50
             // lịch luyện (:277), Tàng Rương (:281, Data/HoangKim.cs)
             new SktAward { W = 0.1, Book = true }, new SktAward { W = 1, Qi = 100 }, new SktAward { W = 2, Ll = 50 },
-            new SktAward { W = 0.8, Id = HoangKim.TANG, Jx2 = "2/1/30341" },
+            new SktAward { W = 1.3, Id = HoangKim.TANG, Jx2 = "2/1/30341" },
             // Tam Thanh Hoàn, Lục Thần Hoàn (Data/UyThac.cs; monthly_head.lua:266, 267; hạn 7 ngày bỏ)
             new SktAward { W = 4, Id = UyThac.TT, Jx2 = "2/1/1097" }, new SktAward { W = 4, Id = UyThac.LT, Jx2 = "2/1/1064" },
             // Thần Nông Đơn (monthly_head.lua:271, khóa, hạn 7 ngày bỏ): món của Võ Lâm Sứ Giả, chưa có công dụng nên chỉ cất và bán (mon-chua-co.md mục 15)
-            new SktAward { W = 3, Id = SuGia.THAN_NONG, Jx2 = "2/1/343" },
+            new SktAward { W = 5, Id = SuGia.THAN_NONG, Jx2 = "2/1/343" },
         };
         /// <summary>Dòng của bảng 1 game chưa có, bị bỏ (tên, trọng số server); cộng AWARD1 ra 100</summary>
         public static readonly (string Name, double W)[] DROP1 =
@@ -169,13 +172,15 @@ namespace LacKiem.Data
             (4000, new SktAward { Id = TrangBiBo.HPL, N = 3, News = true }),
         };
         /// <summary>
-        /// Quà khi đã dùng GIFT_REQ bánh A (Gift1) hay bánh B (Gift2), mỗi tháng nhận một lần ở Liên Chi. Kinh Nghiệm Đơn-Siêu, Mảnh Cơ Quan Mặc Gia
-        /// game chưa có nên bỏ
+        /// Quà khi đã dùng GIFT_REQ bánh A (Gift1) hay bánh B (Gift2), mỗi tháng nhận một lần ở Liên Chi. Chủ dự án đặt lại ngày 28/12/2026 (thay quà
+        /// server): bánh A cho 500 danh vọng, 500 điểm sư môn, 500 vàng, 3.000 điểm Phong Hoa, 100 triệu kinh nghiệm, 10 Quân Công Huy Hoàng; bánh B
+        /// cho 1 Thiên Môn Kim Lệnh, 1 Thiên Cang Lệnh, 100 triệu kinh nghiệm
         /// </summary>
         public static readonly SktAward[][] GIFTS =
         {
-            new[] { new SktAward { Fame = 10000 }, new SktAward { Sumon = 10000 }, new SktAward { Ph = 3000 } },
-            new[] { new SktAward { Id = ThuongHai.DUST, N = 100 } },
+            new[] { new SktAward { Fame = 500 }, new SktAward { Sumon = 500 }, new SktAward { Money = Economy.Vang(500) }, new SktAward { Ph = 3000 },
+                new SktAward { Exp = 100e6 }, new SktAward { Id = LatVat.QC_HH, N = 10 } },
+            new[] { new SktAward { Id = TrangBiBo.KIM }, new SktAward { Id = TrangBiBo.CANG }, new SktAward { Exp = 100e6 } },
         };
 
         /* ---------- Lưu ở c.Mats ---------- */

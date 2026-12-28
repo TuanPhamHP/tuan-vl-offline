@@ -152,13 +152,14 @@ namespace LacKiem.Sim
         /// <summary>Kết quả các lần dùng bánh, cộng dồn để ghi một dòng nhật ký</summary>
         sealed class SktSum
         {
-            public double N, Xp, Fame, Sumon, Ph, Merit, Qi, Ll;
+            public double N, Xp, Fame, Sumon, Ph, Merit, Qi, Ll, Money;
             public readonly List<string> Order = new List<string>(); public readonly Dictionary<string, double> Goods = new Dictionary<string, double>();
             public void Add(string name, double n) { if (!Goods.ContainsKey(name)) { Goods[name] = 0; Order.Add(name); } Goods[name] += n; }
             public string Text()
             {
                 var p = new List<string>();
                 if (Xp > 0) p.Add(Js.Grp(Xp) + " kinh nghiệm");
+                if (Money > 0) p.Add(Economy.Money(Money));
                 foreach (var name in Order) p.Add(Js.Num(Goods[name]) + " " + name);
                 if (Fame > 0) p.Add(Js.Grp(Fame) + " danh vọng"); if (Sumon > 0) p.Add(Js.Grp(Sumon) + " điểm sư môn");
                 if (Ph > 0) p.Add(Js.Grp(Ph) + " điểm Phong Hoa"); if (Merit > 0) p.Add(Js.Grp(Merit) + " công trạng");
@@ -170,6 +171,9 @@ namespace LacKiem.Sim
         void SktGiveAward(SktAward a, SktSum s, string from)
         {
             if (a.Xp > 0) { double x = SuKienThang.Xp(a.Xp, C.Lvl); if (x > 0) { GainXp(x); s.Xp += x; } }
+            // Kinh nghiệm cộng thẳng của quà tháng; cấp tối đa thì không có như kinh nghiệm quy đổi
+            if (a.Exp > 0 && C.Lvl < World.LEVEL_MAX) { GainXp(a.Exp); s.Xp += a.Exp; }
+            if (a.Money > 0) { C.Money += a.Money; s.Money += a.Money; }
             if (a.Fame > 0) { GainFame(a.Fame); s.Fame += a.Fame; }
             if (a.Sumon > 0) { GainSumon(a.Sumon); s.Sumon += a.Sumon; }
             if (a.Merit > 0) { GainMerit(a.Merit); s.Merit += a.Merit; }
