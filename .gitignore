@@ -79,6 +79,9 @@ test-results.xml
 # Icon chiêu gốc JX2 (xuất từ client bằng tools/map/spr.py)
 /Assets/Game/Art/Icons/Resources/Icons/Skills/jx*.png
 /Assets/Game/Art/Icons/Resources/Icons/Skills/jx*.png.meta
+# Ấn mười phái dựng từ huy hiệu client (Art/_Example/icon-code/cong-cu/ghep-client.py)
+/Assets/Game/Art/Ui/Resources/Ui/Icons/phai_*.png
+/Assets/Game/Art/Ui/Resources/Ui/Icons/phai_*.png.meta
 /Assets/Game/Art/Characters/Resources/Characters/Jx2FxTable.asset
 /Assets/Game/Art/Characters/Resources/Characters/Jx2FxTable.asset.meta
 
