@@ -40,6 +40,8 @@ namespace LacKiem.Data
 
         /// <summary>Chạy: tối đa FLEE_T giây, ra xa SAFE ô thì thoát; thoát rồi BACK giây sau (đã hồi máu) mới quay lại báo thù được</summary>
         public const double FLEE_T = 10, SAFE = 17, BACK = 25;
+        /// <summary>Chạy mà STUCK_S giây không ra xa thêm (kẹt vách) và đã cách từ 0,7 SAFE thì coi như đã thoát [Đ, 28/12/2026]</summary>
+        public const double STUCK_S = 3;
 
         /// <summary>Câu nói trong lúc đánh (ArenaTalk.SAY: combo, ne, binh_toi, khinh; câu gọi đồng bọn, bỏ chạy, quay lại ở DoSatTalk): mỗi bot tối đa một câu mỗi TALK_GAP giây, xác suất TALK_P + TALK_FUN × hài hước</summary>
         public const double TALK_GAP = 10, TALK_P = 0.25, TALK_FUN = 0.3;

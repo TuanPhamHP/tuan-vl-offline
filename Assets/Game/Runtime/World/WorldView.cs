@@ -863,6 +863,16 @@ namespace LacKiem.Runtime
                         plk = d2 > 1e-6 ? Mathf.Clamp01((float)(((pos.x - pl.X0) * dx + (pos.y - pl.Y0) * dy) / d2)) : 1;
                         pleap = pl.T >= pl.Land - 1e-9 ? 2 : 1;
                     }
+                    if (a.Kind == "pc")
+                    {
+                        // Người chơi ảo giang hồ (giang-ho.md mục 14): ngồi thiền, nói chuyện với NPC, động tác JX2 (chăm cây, vẫy tay), cưỡi ngựa
+                        // khi đi đường dài; trong thành không giữ thế thủ. Ngồi thì không cầm binh khí như chủ sạp ủy thác
+                        var g = app.G; string mid = g.PcRide(a); bool sit = g.PcSitting(a);
+                        var md = mid != null ? LacKiem.Data.Mounts.Get(mid) : null;
+                        var wpn = sit || md?.HideWeapon == true ? null : ac.Equip?["weapon"];
+                        h.DrawAs(a, pos, Time.unscaledDeltaTime, g.PcTalking(a), ac.Sect, wpn, md != null, mid, !g.Town, sit ? OFF_SIT : null, g.DancingOf(a) ?? g.PcClip(a), pleap, plk, pl);
+                        return;
+                    }
                     h.DrawAs(a, pos, Time.unscaledDeltaTime, false, ac.Sect, ac.Equip?["weapon"], false, null, true, null, app.G.DancingOf(a), pleap, plk, pl);
                     return;
                 }

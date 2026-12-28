@@ -258,7 +258,8 @@ namespace LacKiem.Tests
             var g2 = NewGame(AT21, 7); Run(g2, 5);
             int n0 = g2.GhTrace.Count; g2.Chat("đập đồ tạch hoài, chán quá"); Run(g2, 15);
             Assert.IsTrue(g2.GhTrace.Skip(n0).Any(r => r.Bot != null && r.Topic == "cuonghoa"), "đáp chuyện cường hóa");
-            n0 = g2.GhTrace.Count; g2.Chat("minh giáo là mạnh nhất"); Run(g2, 15);
+            // Lời đáp tính cả thời gian gõ theo tốc độ gõ của bot (câu dài, bot gõ chậm có thể quá 15 giây), nên chờ 25 giây
+            n0 = g2.GhTrace.Count; g2.Chat("minh giáo là mạnh nhất"); Run(g2, 25);
             Assert.IsTrue(g2.GhTrace.Skip(n0).Any(r => r.Bot != null && r.Topic == "phai" && r.Kind == "phai"), "nhắc tên phái thì có người phái đó tự hào hay người phái khác chọc");
         }
 

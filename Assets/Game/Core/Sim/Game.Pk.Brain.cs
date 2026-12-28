@@ -236,7 +236,7 @@ namespace LacKiem.Sim
         }
 
         /// <summary>Cú khinh công đang bay của người chơi ảo a (renderer phát bật nhảy, bay, đáp đất); null là không nhảy</summary>
-        public LeapRun PkLeapOf(Actor a) => PkOf(a)?.Body?.Leap;
+        public LeapRun PkLeapOf(Actor a) => PkOf(a)?.Body?.Leap ?? (a != null && pcs.TryGetValue(a.Id, out var ps) ? ps.Leap : null);
 
         /* ---------------- Vùng chiêu của phía đối thủ ---------------- */
 

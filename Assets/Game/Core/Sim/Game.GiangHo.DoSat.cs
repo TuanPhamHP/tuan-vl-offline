@@ -211,7 +211,7 @@ namespace LacKiem.Sim
             if (s.FleeUntil > C.Clock) { DsFlee(a, k, s, dt); return; }
             if (DsShouldFlee(a, k, s))
             {
-                s.FleeUntil = C.Clock + DoSat.FLEE_T; s.FleeTo = null; k.Flees++;
+                s.FleeUntil = C.Clock + DoSat.FLEE_T; s.FleeTo = null; k.Flees++; s.FleeFar = 0; s.FleeFarAt = C.Clock;
                 // Câu bỏ chạy: câu riêng của phái hay câu chung, mỗi lần chạy một câu (không theo hồi câu nói trong lúc đánh)
                 if (GhChatK > 0 && GhNext() < 0.6)
                     GhSay(s.G, "ln", "ds_chay", 0.1, DoSatTalk.CHAY_PHAI.TryGetValue(s.G.Def.Sect, out var cp) && GhNext() < 0.5 ? cp : DoSatTalk.CHAY);
@@ -245,7 +245,10 @@ namespace LacKiem.Sim
         {
             var p = Player; if (k.Body.Leap != null) return;
             double dist = Dist(a.X, a.Y, p.X, p.Y);
-            if (dist >= DoSat.SAFE || C.Clock >= s.FleeUntil)
+            // Kẹt vách (chạy mãi không ra xa thêm, 28/12/2026): đã xa từ 0,7 SAFE mà STUCK_S giây không xa thêm thì coi như đã thoát
+            if (dist > s.FleeFar + 0.3) { s.FleeFar = dist; s.FleeFarAt = C.Clock; }
+            bool stuck = C.Clock - s.FleeFarAt >= DoSat.STUCK_S && dist >= DoSat.SAFE * 0.7;
+            if (dist >= DoSat.SAFE || C.Clock >= s.FleeUntil || stuck)
             {
                 bool safe = dist >= DoSat.SAFE * 0.7;
                 if (safe) { k.Fled++; var mm = DsMemOf(s); mm.Grudge = true; mm.BackAt = C.Clock + DoSat.BACK; }

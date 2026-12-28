@@ -169,7 +169,7 @@ namespace LacKiem.Sim
             foreach (var a in Pcs)
             {
                 var s = pcs[a.Id];
-                if (a.Hp <= 0 || s.Hostile || s.Engaged || s.Rob != null || s.Tree != null || s.G.Stall || Dist(a.X, a.Y, x.X, x.Y) > 30) continue;
+                if (a.Hp <= 0 || s.Hostile || s.Engaged || s.Rob != null || s.Tree != null || s.G.Stall || s.Leave || s.Leap != null || Dist(a.X, a.Y, x.X, x.Y) > 30) continue;
                 double w = RobW(s.G); sum += w; if (GhNext() * sum < w) pick = a;
             }
             Pt from;
@@ -179,11 +179,14 @@ namespace LacKiem.Sim
                 if (Pcs.Count >= GhViewCap) return false;
                 var g = GhPick(b => !b.Stall && b.Act != "phoban" && b.S.Lvl >= 10 && !GhInParty(b) && GhPartyOf(b) == null && PcOfBot(b) == null ? RobW(b) : 0);
                 if (g == null) return false;
-                g.S.Map = Map.Def.Id; g.Act = "thanh";
+                GhActEnd(g); g.S.Map = Map.Def.Id; g.Act = "thanh";
                 int before = Pcs.Count; PcSpawn(g, at); if (Pcs.Count == before) return false;
                 pick = Pcs[Pcs.Count - 1]; from = at;
             }
             var ps = pcs[pick.Id]; ps.G.ActT = Math.Max(ps.G.ActT, 180);
+            // Bỏ việc đang làm (nhiệm vụ, tụ tập…) để đi hôi, xong thì ở lại thành như người đi dạo (mục 14)
+            if (ps.G.Act != "thanh") { GhActEnd(ps.G); ps.G.Act = "thanh"; ps.G.Stall = false; }
+            ps.G.S.Map = Map.Def.Id; PcPoseOff(ps); ps.Job = null; ps.Ride = null;
             ps.Rob = new Robber { Id = pick.Id, X = from.X, Y = from.Y, Px = from.X, Py = from.Y, HomeX = from.X, HomeY = from.Y, TreeX = x.X, TreeY = x.Y, Dir = Math.Atan2(x.Y - from.Y, x.X - from.X), Target = -1 };
             pick.Path = new List<Pt>(); ps.Pend = null; if (pick.State == "cast") { pick.State = "idle"; pick.StateT = 0; }
             who.Add(ps.G.Def.Name); GhMet(ps.G, "hôi trái của bạn");

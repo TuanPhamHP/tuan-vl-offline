@@ -209,6 +209,8 @@ Chủ dự án duyệt hai vòng ở trang "Duyệt Đấu giá giang hồ" (htt
 - Vòng 8: trần 15 trái hôi mỗi ngày, tỉ lệ bot trồng cây (8%), ngưỡng nhận kết bạn (thân thiện 25) chờ chủ dự án thử. Hình riêng của kẻ hôi trái vô danh (khi không có bot online) vẫn chờ agent thiết kế.
 - Đấu giá (mục 11c): món Ngự Các trên sàn đắt hơn ví mọi bot nên luôn đứng ở giá khởi điểm; chờ chủ dự án thử rồi chọn giữ, hạ giá khởi điểm, hay cho bot giàu hơn.
 - Sạp ủy thác offline đã làm (mục 11b). Chờ chủ dự án thử: tên chủ sạp, bảng hiệu, câu tự trả lời (agent viết, chưa duyệt); số sạp, giá, phần bị người khác mua, giá nâng đồ của quỹ; có nên giảm sạp bot online (mục 6) khi đã có chợ ủy thác không.
+- Bot ảo thực hơn (mục 14): câu nói mới do agent code viết, chờ chủ dự án duyệt. Tụ tập (`tutap`): "đông đủ chưa ae, đi thôi", "đợi {ten} tí, nó bảo đang chạy tới", "tối nay boss {boss} ra mấy giờ ae", "vừa đập đồ tạch, cay [vl|thật]", "đứa nào vừa pk tôi ở {map} thế", "ai cho xin hạt giống cái", "nghe nói Tàng Kiếm ải 5 rớt đồ ngon lắm", "đứng đây chém gió tí rồi đi cày", "ae cho hỏi {map} quái cấp mấy", "đợi tôi đi sửa đồ đã", "đông vui thế, như hội chợ", "hôm qua treo máy bị pk tụt cấp, nản", "ai đi {map} cùng không, đi một mình chán", "{ten} lại out rồi à", "sắp lên {lvl} rồi, cố tí nữa", "tháng này nạp ít thôi, nghèo rồi". Đang làm nhiệm vụ (`nv_lam`): "nhiệm vụ gì mà bắt chạy xa thế", "{quest} khó [vl|ghê], ai làm rồi chỉ với", "giết mãi chưa đủ số, quái đâu hết rồi", "đồ nhiệm vụ rớt ít thế", "đi gặp {npc} xong lại phải quay về, mỏi chân", "xong {quest} là lên cấp rồi", "ai làm {quest} không, đi chung cho nhanh", "hỏi {npc} mãi mà không chịu nói", "lại nhiệm vụ đưa thư, chán", "thưởng {quest} có ngon không ae". Đi ngang qua map (`di_ngang`): "nhờ đường tí", "đi ngang qua thôi", "đường tắt qua đây nhanh hơn", "map này đông thế", "chạy qua đây suýt bị quái cắn", "ai đi {map} không, tôi đang qua đấy", "tránh ra cho tôi qua với", "đi xa phu tốn tiền, chạy bộ cho rẻ". Chăm cây (`cay_cham`): "tưới cây tí", "cây ơi lớn nhanh lên", "ai đi qua đừng hôi trái của tôi nhé", "trồng cây cũng mệt phết", "cây này sắp chín rồi", "đứng canh cây, không ai được động vào", "hạt này mua đắt, phải chăm kỹ". Treo máy (`treo`): "treo tí đi ăn cơm", "đang treo máy, gọi không trả lời đâu", "afk tí", "treo qua đêm, đứa nào pk là biết tay". Chỗ trống mới là `{quest}` (tên việc bot đang làm) và `{npc}` (NPC của bước).
+- Bot ảo thực hơn (mục 14): các số đánh dấu [Đ] chờ chủ dự án thử rồi chỉnh, nhất là tỉ lệ việc mới (bãi luyện công vắng hơn trước một chút vì bot chia sang việc khác) và thời gian đứng nghỉ của bot dạo thành.
 
 ## 13. Chỗ trong code
 
@@ -235,4 +237,94 @@ Chủ dự án duyệt hai vòng ở trang "Duyệt Đấu giá giang hồ" (htt
 | Nhật ký | `HudLayout`: tab Tổng hợp, Thế giới (gồm Lân cận), Rao bán, Chiến đấu, Hệ thống; tone `tg`, `ln`, `rb`, `ht` (màu ở `Hud.TONE`) |
 | Sạp ủy thác offline, quỹ giang hồ | `Core/Sim/Game.GiangHo.Offline.cs` (`Offs`, `OffCount`, `OffDef`, `OffSpots`, `OffSync`, `OffMake`, `OffSoldToOthers`, `OffNewDay`, `FundSpend`); hằng số `GiangHo.OFF_*`, `FUND_*`; tên, bảng hiệu ở `GiangHoTalk.OFF_*`; lưu `GhWorld.Off`, `Fund`, `FundDay`, `GhBot.Gear`, `Plus` (đọc ở `PcChar`); bảng Sạp hàng dùng chung qua id `uy_<thành>_<số>` (`GhById`, `StallGet`, `StallBuy`); vẽ ở `WorldView.OffDraw` (trần `Game.OffViewCap`), tên và bảng hiệu ở `Hud.Overlay` |
 | Thu mua, đấu giá (bảng Chợ) | Bảng `Runtime/UI/Panels/MarketPanel.cs` (id "market", icon Chợ ở `HudLayout.MENU`, hình tạm `HudIcon` kiểu `market`; `MarketPanel.Tab`, `Focus`); đi tới sạp rồi mở lại bảng ở `App.GoStall(botId, then)`; lõi đấu giá `Core/Sim/Game.GiangHo.Auction.cs` (`AucLots`, `AucMin`, `AucBidWhy`, `AucBid`, `AucBuyWhy`, `AucBuy`, `AucMine`, `AucLotOf`, `AucBoxList`, `AucTake`; `AucTick` gọi trong `GhTick`; `AucMake`, `AucPlan`, `AucRun`, `AucSettle`); câu nói `AucSay` (chỗ trống `{mon}`, `{gio}`, `{gia}` ở `GhVal`), kho câu `GiangHoTalk` (`dg_rao` trong `SAY`, `dg_vuot`, `dg_cay` trong `REPLY`); chấm đỏ `AucAttention`, `AucSeen` (`HudLayout`, `MenuDot("market")`); hằng số `GiangHo.AUC_*`; lưu `GhWorld.Auc`, `AucBoxes` (lớp `AucBid`, `AucBox` ở `Sim/Char.cs`), kiểm ở `FixGh` |
-| Test | `Assets/Game/Tests/EditMode/GiangHoTests.cs`, `UyThacTests.cs`, `AucTests.cs` |
+| Bot ảo thực hơn (mục 14) | Tầng thế giới `Core/Sim/Game.GiangHo.Act.cs` (`GhPickNew`, `GhStartNew`, `GhQuestStart`, `GhQuestEnter`, `GhQuestTick`, `GhTripStart`, `GhTripDone`, `GhMeetJoin`, `GhMeetStep`, `GhSendAway`, `GhActName`, `GhSetAct`; lớp `GhQuest`, `GhMeet`); hiện thân `Core/Sim/Game.GiangHo.Script.cs` (`PcScript`, `PcJobBuild`, `PcQuestJob`, `PcAtNpc`, `PcLook`, `PcTend`, `PcSitDown`, `PcMeetTick`, `PcCross`; lối ra vào `Gates`, `PcGateIn`, `PcLeaveStart`; đi lại `PcMove`, `PcMaybeRide`, `PcTryLeap`, `PcLeapStep`; dáng `PcSitting`, `PcTalking`, `PcClip`, `PcRide`); ưu tiên và vào qua cổng ở `PcSync0`, `PcPrio`, `PcEvict`, `PcSpawn` (`Game.GiangHo.Pc.cs`); khinh công của bot qua `PkLeapOf`; hằng số `GiangHo.ACT_*`, `NV_*`, `TUTAP_*`, `PC_THINK_*`, `RIDE_*`, `LEAP_*`, `PRIO_*`; vẽ ở `WorldView` (nhánh Kind "pc"), động tác theo tên clip ở `HeroMotion.DanceRole` (`HeroMotion.CLIP`); bench `Tests/EditMode/BotAoBench.cs` (`GhProfOn`, `GhProf`) |
+| Test | `Assets/Game/Tests/EditMode/GiangHoTests.cs`, `GiangHoBotAoTests.cs`, `UyThacTests.cs`, `AucTests.cs` |
+
+## 14. Bot ảo thực hơn (28/12/2026)
+
+Chủ dự án chê 100 người chơi ảo "khá cùi bắp": ít gặp người làm nhiệm vụ, không chạy loăng quăng, không trồng cây, trông không giống server đông người. Chủ dự án chốt các điều sau và không đổi: giữ trần hiện thân (`GhViewCap`: điện thoại 10, máy tính 24), không thêm người đứng yên bằng model đóng băng; bot làm cùng nhiệm vụ với người chơi được giành vật nhiệm vụ và thủ lĩnh như tranh quái (vòng 2); cơ chế như nhau với người chơi thật và người chơi ảo; sim tắt giang hồ nên mốc sim không đổi, không chạy sim cho việc này. Chỗ agent tự quyết đánh dấu [Đ], số chờ chủ dự án thử rồi chỉnh.
+
+### 14.1. Kế hoạch
+
+Vòng 1 làm G1, G3, G4, phần ưu tiên hiện thân và phần nhẹ máy; vòng 2 làm G2 và G5.
+
+| Mã | Việc | Vòng |
+| --- | --- | --- |
+| G1 | Việc mới ở tầng thế giới: làm nhiệm vụ theo chuỗi thật, đi đường xuyên map, trồng cây, treo máy, tụ tập | 1 |
+| G2 | Làm cùng bước với người chơi, có lúc nhặt trước vật nhiệm vụ hay hạ trước thủ lĩnh kèm câu cà khịa; vật và thủ lĩnh hiện lại sau vài chục giây | 2 |
+| G3 | Kịch bản hiện thân rẻ: đứng ở NPC quay mặt, khinh công, cưỡi ngựa, ngồi, đứng nhóm, động tác | 1 |
+| G4 | Vào, rời map qua cổng hay xa phu thay vì hiện ra giữa đường, biến tại chỗ | 1 |
+| G5 | Cây của bot không mất khi người chơi rời map, chủ cây có lúc ra chăm, thu | 2 |
+
+### 14.2. Việc mới ở tầng thế giới (G1)
+
+- Cách chọn: lượt chọn việc cũ (dạo thành, bày sạp, phó bản, luyện công) giữ nguyên từng lượt rút ngẫu nhiên; phần ra luyện công thì rút thêm bằng một RNG riêng (`GhNextA`) để chia sang việc mới, nên thêm việc mới không làm lệch lịch online, sạp, đội phó bản [Đ]. Trọng số nền là làm nhiệm vụ 0,25, treo máy 0,06 cộng 0,08 × chăm cày, đi đường 0,16, trồng cây 0,06 (từ cấp 10), tụ tập 0,03 cộng 0,04 × hài hước; phần còn lại vẫn luyện công. Trọng số nhân theo kiểu lịch ở `GiangHo.ACT_KIND`, nên cú đêm và học sinh hay tụ tập, công sở hay làm nhiệm vụ, cày cuốc hay treo máy [Đ]. Bot kiểu lịch treo máy (Kind 3) làm treo máy 80% số lần.
+- Làm nhiệm vụ: bot chọn trong `Quests.QUESTS` những việc mà người giao, người nhận và mọi bước đều ở map đang mở (thế giới JX2 là các chuỗi của `QuestsJx2`), hợp phái, cấp việc từ cấp bot − 20 tới cấp bot + 3. Người chơi đang làm việc nào bot đủ cấp thì 35% bot chọn đúng việc đó và bắt đầu ở bước người chơi đang làm; không thì 50% chọn việc có bước ở map người chơi đang đứng và bắt đầu ở bước đó; còn lại chọn ngẫu nhiên, bắt đầu từ lúc đi nhận [Đ]. Bot đi qua từng giai đoạn là đi nhận ở người giao, từng bước, đi trả ở người nhận, và `S.Map` đổi theo giai đoạn: thành của NPC với bước gặp người, nộp, chọn; map ghi trong bước với bước hạ quái, thu vật, tới nơi, điều tra, thủ lĩnh, canh giữ. Bước bái sư, chiến trường và bước có điều kiện chọn thì bỏ qua. Mỗi giai đoạn kéo dài ngẫu nhiên trong khoảng: nhận, trả, gặp người 35 tới 90 giây; hạ quái, thu vật, canh giữ 150 tới 330 giây; tới nơi, điều tra 60 tới 150 giây; thủ lĩnh 90 tới 210 giây; luyện cấp 180 tới 420 giây [Đ]. Xong việc thì 60% làm tiếp việc sau của chuỗi (việc có `After` là việc vừa xong), không thì chọn việc khác.
+- Đi đường: bot đi xuyên qua một map trong 60 tới 150 giây rồi sang việc khác. Map người chơi đang đứng có từ hai lối ra (cổng chuyển map, xa phu) thì 70% bot đi xuyên qua đúng map đó [Đ]. Lối ra được chọn trong tầm nhìn quanh người chơi trước để người chơi thấy bot đi qua hết; không có thì bot đi về lối xa nhất, đi khuất quá 40 ô thì coi như đã qua map.
+- Trồng cây: một lượt khoảng 15 phút ở một thành [Đ], 45% đúng thành người chơi đang đứng như dạo thành.
+- Treo máy: một lượt khoảng 60 phút; 12% ngồi trong thành, còn lại ở map luyện công hợp cấp, và map người chơi đang đứng hợp cấp thì 50% treo ngay đó [Đ].
+- Tụ tập: bot chọn tụ tập thì vào hội đang có ở thành đã chọn; không có thì lập hội mới quanh một mốc chưa có hội (điểm vào thành, thợ rèn, tiền trang, xa phu, thủ khố) rồi rủ thêm bot rảnh cho đủ 3 tới 6 người. Bot rảnh là bot đang dạo thành, luyện công hay treo máy, không bày sạp, không trong đội và không đang bận. Hội tan sau khoảng 6 phút [Đ].
+- Bảng Giang hồ và lệnh `online` hiện đúng tên việc (`GhActName`).
+
+### 14.3. Kịch bản hiện thân (G3)
+
+Mỗi việc là một kịch bản ngắn thay cho AI. Kịch bản chạy sau phần đánh nhau với người chơi, hôi trái và thu cây, nên những phần này vẫn được ưu tiên như cũ; việc, bước hay hội ở tầng thế giới đổi thì kịch bản dựng lại.
+
+- Làm nhiệm vụ: bước ở NPC thì bot đi tới đứng cạnh đúng NPC đó (1,5 tới 2,2 ô), quay mặt vào NPC, đứng nói chuyện 8 tới 22 giây và có lúc than trên kênh Lân cận. Nói xong thì giai đoạn ở tầng thế giới rút còn vài giây, nên bot đi tiếp sang NPC kế hay ra cổng như người thật [Đ]. Bước tới nơi, điều tra thì bot tới chỗ của bước, tức chỗ đặt vật nhiệm vụ như với người chơi (chỗ có tên trong thành, hang boss, cạnh NPC, bãi `near`, cổng vào), làm động tác tìm kiếm 5 tới 12 giây rồi sang chỗ khác quanh đó; điều tra đủ ba chỗ thì sang bước sau. Bước hạ quái, thu vật, thủ lĩnh, canh giữ thì mốc là bãi của quái bước đó gần người chơi nhất; bãi còn xa thì bot đi tới bãi trước rồi đánh như luyện công. Ở map ngoài, bot đang bị quái đánh thì đánh trả rồi làm tiếp.
+- Trồng cây: bot tới một chỗ trong 9 ô quanh mốc thì trồng (`PcPlant`, vẫn giữ trần 3 cây của bot mỗi thành, mỗi bot một cây). Không trồng được thì bot chăm cây cũ của mình, không có cây nào thì dạo thành như cũ. Bot đứng cạnh cây quay mặt vào cây, mỗi 12 tới 30 giây làm động tác chăm cây 3 tới 6 giây và có lúc nói câu `cay_cham`. Cây chín thì chủ cây ra nhặt trái, thu cây như vòng 8.
+- Treo máy: trong thành bot tới một chỗ gần điểm vào thành rồi ngồi yên suốt lượt; ở map ngoài bot chỉ đánh quái trong 5 ô quanh mốc, không kéo đi đánh boss và không cướp quái [Đ].
+- Tụ tập: mỗi người một ô trên vòng bán kính 1,6 ô quanh tâm (điểm vào thành, hay trước mặt NPC mốc 2,6 ô về phía điểm vào thành), tới nơi thì quay vào giữa, có lúc chắp tay hay vẫy tay. Cả hội nói một câu Lân cận (`tutap`) mỗi 14 tới 40 giây khi đã có từ hai người đứng vào vòng và người chơi ở gần.
+- Đi đường: bot vào từ một lối, đi tới một lối khác cách ít nhất 10 ô, tới nơi thì sang map phía bên kia (cổng chuyển map) hay một thành khác (xa phu); lúc mới vào bot có lúc nói câu `di_ngang`.
+- Dạo thành: bot đứng nghỉ ngắn hơn trước (3 tới 12 giây thay cho 6 tới 26 giây, vẫn nhân 1 + máu buôn bán) để thành phố có người qua lại hơn [Đ]. Ghé NPC thì tới nơi quay mặt vào NPC, 60% đứng nói chuyện; đứng nghỉ có 6% ngồi xuống và ngồi lâu gấp rưỡi; tới gần người chơi lần đầu có 30% vẫy tay chào.
+- Đi đường dài: đường từ 16 ô thì bot từ cấp 20 có 50% lên ngựa, tốc chạy nhân 1,4, tới nơi thì xuống ngựa. Ngựa là Xích Ký, Hoàng Ký, Hắc Ký, Bạch Ký dưới cấp 50 và bốn con Tông mã từ cấp 50, con nào cố định theo bot; tối đa 3 bot cưỡi cùng lúc cho nhẹ máy [Đ]. Đi bộ mà đoạn đường còn lại từ 8 ô thì mỗi lượt nghĩ có 30% khinh công tới điểm xa nhất của đường trong tầm khinh công mà đường thẳng thoáng, số liệu như người chơi (`Skills.QG_*`), giãn cách 4 giây [Đ].
+
+Động tác đã nối (lõi chỉ giữ dữ liệu, WorldView vẽ):
+
+| Dáng | Nối thế nào |
+| --- | --- |
+| Đứng nói chuyện với NPC | Tham số `talking` của `Hero3D.DrawAs` (clip `Idle_Talking_Loop` có sẵn), quay mặt bằng `Actor.Dir` |
+| Ngồi thiền, ngồi nghỉ, ngồi treo máy | Như chủ sạp ủy thác: id giả `OFF_SIT` qua tham số cầm khúc, ngồi 打坐 giữ khung cuối, không cầm binh khí; dáng nữ có động tác đứng dậy 停琴1 |
+| Chăm cây, điều tra | Clip JX2 采药 (hái thuốc) phát lặp khi đứng yên; tên clip đi qua tham số điệu múa với tiền tố mới `clip:` (`HeroMotion.CLIP`), thân thiếu clip thì thôi |
+| Vẫy tay, chắp tay chào | Clip JX2 招手, 作揖 cùng cách trên, khoảng 2 giây |
+| Cưỡi ngựa | Tham số `ride`, `mountId` của `Hero3D.DrawAs` như người chơi (người cưỡi và ngựa phát cùng động tác) |
+| Khinh công | `LeapRun` riêng của bot đọc qua `Game.PkLeapOf` như bot PK (bật nhảy, bay, đáp đất) |
+| Đứng nhóm | Chỉ là chỗ đứng và hướng mặt, không cần động tác riêng |
+
+Bốn clip JX2 này (打坐, 采药, 招手, 作揖) có ở cả hai dáng người đã nhập (`nam_std`, `nu_sex`). Chưa nối: động tác tưới nước vì JX2 không có, nên chăm cây dùng hái thuốc thay; đốn củi 伐木, đào khoáng 采矿, quỳ lạy 拜, 跪下 có sẵn nhưng chưa có việc nào dùng; mỗi người cưỡi là thêm một model ngựa nên giới hạn 3 người. Phần vẽ chưa soi bằng DevShot.
+
+### 14.4. Vào, rời map qua cổng hay xa phu (G4)
+
+- Lối ra vào của map là tâm các cổng chuyển map (`MapRt.Portals`, lấy ô trống gần nhất) và chỗ đứng cạnh Xa phu (NPC có `Role == "xaphu"`).
+- Ở lần đồng bộ đầu sau khi người chơi vào map, bot đã ở sẵn thì đứng sẵn ở chỗ làm việc (cạnh NPC, trong vòng tụ tập, ở bãi), nên không có cảnh cả đám đi từ cổng vào cùng lúc [Đ]. Về sau, bot mới tới hiện ra ở lối cách người chơi từ 2 tới 36 ô (lối gần người chơi nhất, có lúc lối gần thứ hai; người chơi đứng cạnh Xa phu thì người mới tới hiện ra ngay đó như JX2) [Đ] rồi đi vào chỗ làm việc hay chỗ dạo, bãi đã chọn; không có lối nào trong tầm thì bot xuất hiện ngoài khung nhìn như cũ. Bot đi đường luôn vào từ một lối.
+- Bot đổi việc hay thoát game thì đi tới lối gần nhất rồi mới biến; quá 30 giây hay đường dài quá 160 bước thì biến tại chỗ như cũ. Bot gục, đi xa người chơi quá 40 ô, vào đội, đang đánh nhau với người chơi hay đang hôi trái thì vẫn biến như cũ. Việc của bot quay lại map này giữa đường thì bot đứng lại.
+
+### 14.5. Ưu tiên hiện thân
+
+Mỗi lần đồng bộ (5 giây), bot chờ hiện thân xếp theo bốn mức [Đ]. Mức 3 là bot đang hỏi mua đồ người chơi, đánh nhau với người chơi, hôi trái, làm cùng việc nhiệm vụ với người chơi hay đánh quái ở bãi người chơi đang đứng. Mức 2 là bot làm nhiệm vụ, trồng cây, đi đường hay bày sạp. Mức 1 là bot tụ tập (cả hội đứng yên nên xếp sau người đi việc, để thành phố vẫn có người qua lại), luyện công, treo máy ở map ngoài. Mức 0 là bot dạo thành, bot đi phó bản còn đứng trong thành và bot ngồi treo máy trong thành. Cùng mức thì sạp đứng trước (vẫn tối đa 70% trần), rồi theo thứ tự dàn. Đủ trần mà còn bot mức cao hơn người ở mức 0 hay 1 thì mỗi lần đồng bộ mời một người như vậy (mức thấp nhất, xa người chơi nhất) sang chỗ khác và đi ra cổng (`GhSendAway`, `PcEvict`).
+
+### 14.6. Nhẹ máy
+
+- Kịch bản thay cho AI. Đường đi tìm một lần khi đặt mốc (đi tới NPC, cổng, vòng tụ tập); đường mất giữa chừng thì tới lượt nghĩ mới tìm lại.
+- Mỗi bot nghĩ lại mỗi 0,5 tới 2 giây, lệch nhau giữa các bot. Bot đánh quái mà chưa có mục tiêu thì quét quái theo nhịp đó, đang đánh thì 0,25 giây, vừa trúng đòn thì quét ngay.
+- Bot cách người chơi quá 24 ô đang đứng hay đang đi mà không giao chiến thì cứ 3 nhịp mới xử lý một lần, gộp thời gian.
+- Bot đang hôi trái cây người chơi không biến vì người chơi đứng xa quá 40 ô (trước đây có biến, nên trái không bị hôi khi người chơi chạy xa).
+- Bot đồ sát đang chạy trốn mà 3 giây không ra xa thêm (kẹt vách) và đã cách từ 0,7 khoảng an toàn thì coi như đã thoát (`DoSat.STUCK_S`) [Đ]; trước đây có lúc bot chạy mãi vào vách ở 16,8 ô trong khi khoảng an toàn là 17.
+- Bench `BotAoBench` (Tools/Tests, `[Explicit]`) ghim mọi bot online về map người chơi cho luôn đủ 24 bot hiện thân, chạy 300 giây sau 30 giây khởi động và đo thời gian trung bình mỗi nhịp 0,05 giây bằng `Stopwatch` (`Game.GhProfOn`). Lệnh chạy là `nice -n 19 dotnet test Tools/Tests --filter "FullyQualifiedName~BotAoBench" --logger "console;verbosity=detailed"`.
+
+Số đo ngày 28/12/2026 trên máy 12 lõi đang chạy việc khác (tải khoảng 4), bản trước là HEAD `2fb9113f` cùng cách đo, cả hai có dữ liệu JX2 (`Jx2Data`). Số dao động khoảng 20% giữa hai lần chạy; GhStep có lúc vọt lên vì lần đầu nạp bảng câu, nên bench nạp sẵn các bảng câu trước khi đo.
+
+| Cảnh, 24 bot hiện thân | Trước: GhStep, PcSync, TickPcs (µs mỗi nhịp) | Sau |
+| --- | --- | --- |
+| Map ngoài cấp 40, mọi bot luyện công | 1,5; 0,7; 487,5 (cộng 489,6; cả Game.Tick 511,5) | 0,3; 1,4; 54,3 (cộng 56,0; cả Game.Tick 80,6) |
+| Thành, mọi bot dạo thành | 0,1; 0,2; 5,1 (cộng 5,4; cả Game.Tick 7,4) | 1,5; 1,4; 7,5 (cộng 10,3; cả Game.Tick 12,9) |
+| Thành, bot làm việc tự nhiên | 0,2; 0,6; 3,9 (cộng 4,8; cả Game.Tick 5,9) | 0,4; 3,4; 5,0 (cộng 8,8; cả Game.Tick 10,8) |
+
+Ở map ngoài, phần bot nhẹ đi khoảng chín lần, chủ yếu nhờ quét quái lệch nhịp (trước đây mỗi bot quét cả danh sách quái mỗi nhịp) và bot ở xa xử lý thưa. Trong thành nặng hơn chừng 4 µs mỗi nhịp vì có thêm kịch bản, tìm đường tới NPC, cổng; con số tuyệt đối vẫn rất nhỏ (dưới 0,3 ms mỗi giây chơi).
+
+Đếm thử người quanh người chơi lúc 21 giờ (trần 24, ba lần, mỗi lần 15 phút, thế giới chương 1 của test, người chơi đứng ở cổng vào): trong thành vẫn khoảng 22 tới 24 người hiện thân, số người đang đi trung bình từ khoảng 1,9 còn khoảng 1,4 vì nhiều người đứng nói chuyện ở NPC, tụ tập, chăm cây; ở map ngoài cấp 40 tổng số người hiện thân gần như cũ (khoảng 7 tới 12) nhưng người trong 20 ô quanh chỗ người chơi đứng ít hơn (khoảng 4,3 còn 2) vì một phần bot luyện công chuyển sang làm nhiệm vụ ở bãi khác. Hai số này là chỗ chủ dự án nên thử tay rồi chỉnh tỉ lệ việc mới [Đ].
+
+### 14.7. Kiểm thử
+
+- `GiangHoBotAoTests`: đủ năm việc mới và kiểu lịch treo máy chủ yếu treo máy; bot làm nhiệm vụ đi đúng map của từng bước trong dữ liệu; bước ở NPC thì đứng cạnh NPC, quay mặt, nói chuyện; tụ tập đứng vòng quay vào giữa; trồng cây rồi đứng chăm (giữ trần số cây); treo máy ngồi trong thành, đánh quanh một bãi ở map ngoài; đủ trần thì bot làm việc được hiện thân, một bot dạo vu vơ nhường chỗ.
+- `GiangHoCongTests` (thế giới JX2, Tuyền Châu có cổng và xa phu): bot mới tới hiện ra ở lối vào, đổi việc thì đi ra lối rồi mới biến; bot đi đường vào một lối, ra lối khác rồi sang map khác; đi đường dài có lúc cưỡi ngựa, có lúc khinh công.
+- `GiangHoThoaiTests.SuKienNguoiChoiDungChuDe` chờ lời đáp chuyện phái 25 giây thay cho 15 giây: lời đáp tính cả thời gian gõ theo tốc độ gõ của bot, và câu dài của bot gõ chậm có thể quá 15 giây (bot ảo thực hơn làm thay đổi người đáp).

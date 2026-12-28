@@ -99,6 +99,34 @@ namespace LacKiem.Data
                 "có ai đi {map} không, đi chung", "ăn gì chưa mọi người", "nhìn đồ đẹp thế, mua ở đâu đấy", "đứng chắn đường thế", "chạy nhanh lên xem nào",
                 "vừa đi phó bản về, mệt", "tí nữa đi boss không", "ai đổi linh thạch không", "con ngựa kia đẹp nhỉ",
             },
+            // Bot ảo thực hơn (mục 14 của giang-ho.md, câu chờ chủ dự án duyệt): tụ tập, đang làm nhiệm vụ, đi ngang qua map, chăm cây, treo máy
+            ["tutap"] = new[]
+            {
+                "đông đủ chưa ae, đi thôi", "đợi {ten} tí, nó bảo đang chạy tới", "tối nay boss {boss} ra mấy giờ ae", "vừa đập đồ tạch, cay [vl|thật]",
+                "đứa nào vừa pk tôi ở {map} thế", "ai cho xin hạt giống cái", "nghe nói Tàng Kiếm ải 5 rớt đồ ngon lắm", "đứng đây chém gió tí rồi đi cày",
+                "ae cho hỏi {map} quái cấp mấy", "đợi tôi đi sửa đồ đã", "đông vui thế, như hội chợ", "hôm qua treo máy bị pk tụt cấp, nản",
+                "ai đi {map} cùng không, đi một mình chán", "{ten} lại out rồi à", "sắp lên {lvl} rồi, cố tí nữa", "tháng này nạp ít thôi, nghèo rồi",
+            },
+            ["nv_lam"] = new[]
+            {
+                "nhiệm vụ gì mà bắt chạy xa thế", "{quest} khó [vl|ghê], ai làm rồi chỉ với", "giết mãi chưa đủ số, quái đâu hết rồi",
+                "đồ nhiệm vụ rớt ít thế", "đi gặp {npc} xong lại phải quay về, mỏi chân", "xong {quest} là lên cấp rồi", "ai làm {quest} không, đi chung cho nhanh",
+                "hỏi {npc} mãi mà không chịu nói", "lại nhiệm vụ đưa thư, chán", "thưởng {quest} có ngon không ae",
+            },
+            ["di_ngang"] = new[]
+            {
+                "nhờ đường tí", "đi ngang qua thôi", "đường tắt qua đây nhanh hơn", "map này đông thế", "chạy qua đây suýt bị quái cắn",
+                "ai đi {map} không, tôi đang qua đấy", "tránh ra cho tôi qua với", "đi xa phu tốn tiền, chạy bộ cho rẻ",
+            },
+            ["cay_cham"] = new[]
+            {
+                "tưới cây tí", "cây ơi lớn nhanh lên", "ai đi qua đừng hôi trái của tôi nhé", "trồng cây cũng mệt phết", "cây này sắp chín rồi",
+                "đứng canh cây, không ai được động vào", "hạt này mua đắt, phải chăm kỹ",
+            },
+            ["treo"] = new[]
+            {
+                "treo tí đi ăn cơm", "đang treo máy, gọi không trả lời đâu", "afk tí", "treo qua đêm, đứa nào pk là biết tay",
+            },
         };
 
         /// <summary>
@@ -129,6 +157,8 @@ namespace LacKiem.Data
             ["pal_chao"] = new[] { ":)", "^0^", "(ws)" }, ["pal_hoi"] = new[] { ":)", "(wh)", ":P", "^^" }, ["cay_trong"] = new[] { ":)", "(ws)", ":P" },
             ["cay_thu"] = new[] { ":D", "(jz)", "(sl)" }, ["hoi_bi"] = new[] { ":@", ":F", ":T", "(qt)", ":<" }, ["hoi_ban"] = new[] { ":P", ":)", "^^" },
             ["hoi_den"] = new[] { ":P", ":E", "^^" }, ["hoi_chay"] = new[] { "@@", ":S", "^^" }, ["hoi_duoc"] = new[] { ":P", ":E", ":B", "(sl)" },
+            ["tutap"] = new[] { ":)", ":D", ":P", "^^", "(dm)", ":Z" }, ["nv_lam"] = new[] { ":S", "^^", ":L", "(wh)", ":Z" }, ["di_ngang"] = new[] { ":)", "^^", "(bye)" },
+            ["cay_cham"] = new[] { ":)", "(ws)", ":P" }, ["treo"] = new[] { ":Z", "(bye)" },
         };
 
         /// <summary>Lời đáp theo tình huống của câu trước: khóa câu trước → các tình huống đáp được</summary>

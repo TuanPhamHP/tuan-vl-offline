@@ -287,6 +287,89 @@ namespace LacKiem.Data
         /// </summary>
         public const double AUC_EMO_P = 0.9, AUC_EMO2_P = 0.35, AUC_RAO_PRE_P = 0.5;
 
+        /*
+         * Bot ảo thực hơn (chủ dự án chốt 28/12/2026, docs/thiet-ke/giang-ho.md mục 14). Số đánh dấu [Đ] trong tài liệu là agent tự đặt, chờ
+         * chủ dự án thử rồi chỉnh.
+         */
+        /// <summary>
+        /// Việc mới ở tầng thế giới (GhPickAct): phần việc không phải dạo thành, phó bản (trước đây toàn là luyện công) chia theo trọng số nền
+        /// ACT_NV (làm nhiệm vụ), ACT_TREO (treo máy, cộng ACT_TREO_GRIND × chăm cày), ACT_DIDUNG (đi đường), ACT_CAY (trồng cây, từ cấp 10),
+        /// ACT_TUTAP (tụ tập, cộng ACT_TUTAP_FUN × hài hước); phần còn lại là luyện công. Nhân theo kiểu lịch ở ACT_KIND (cột: nhiệm vụ, treo,
+        /// đi đường, cây, tụ tập; hàng theo GiangHo.KINDS). Kiểu treo máy (Kind 3) làm treo máy với xác suất TREO_KIND3
+        /// </summary>
+        public const double ACT_NV = 0.25, ACT_TREO = 0.06, ACT_TREO_GRIND = 0.08, ACT_DIDUNG = 0.16, ACT_CAY = 0.06, ACT_TUTAP = 0.03, ACT_TUTAP_FUN = 0.04;
+        public static readonly double[][] ACT_KIND =
+        {
+            new[] { 0.9, 1.0, 1.0, 0.8, 1.6 }, new[] { 1.3, 0.8, 1.0, 1.0, 0.8 }, new[] { 1.0, 0.6, 1.3, 1.0, 1.8 },
+            new[] { 1.0, 1.0, 1.0, 1.0, 1.0 }, new[] { 1.1, 1.6, 0.8, 0.8, 0.5 }, new[] { 1.0, 1.0, 1.2, 1.3, 1.2 },
+        };
+        public const double TREO_KIND3 = 0.8;
+        /// <summary>Treo máy ở map ngoài: map người chơi đang đứng hợp cấp thì TREO_HERE phần treo ngay map đó (cao hơn PICK_HERE để bãi người chơi đông hơn)</summary>
+        public const double TREO_HERE = 0.5;
+        /// <summary>
+        /// Làm nhiệm vụ: chọn chuỗi thật trong QuestsJx2 hợp cấp (cấp việc từ cấp bot − NV_LVL_UNDER tới cấp bot + NV_LVL_OVER). Người chơi
+        /// đang làm việc nào bot đủ cấp thì NV_SAME_P phần bot chọn đúng việc đó, bắt đầu ở đúng bước người chơi đang làm. Thời gian mỗi bước
+        /// (giây, ngẫu nhiên trong khoảng): nhận và trả việc, gặp người NV_TALK_MIN..MAX; hạ quái, thu vật, canh giữ NV_KILL_MIN..MAX; tới
+        /// nơi, điều tra NV_LOOK_MIN..MAX; thủ lĩnh NV_BOSS_MIN..MAX; luyện cấp NV_LVL_MIN..MAX. Xong việc thì NV_NEXT_P phần làm tiếp việc
+        /// sau của chuỗi
+        /// </summary>
+        public const double NV_LVL_UNDER = 20, NV_LVL_OVER = 3, NV_SAME_P = 0.35, NV_NEXT_P = 0.6;
+        /// <summary>Không làm cùng việc với người chơi thì NV_HERE_P phần chọn việc có bước ở map người chơi đang đứng, bắt đầu ở bước đó</summary>
+        public const double NV_HERE_P = 0.5;
+        public const double NV_TALK_MIN = 35, NV_TALK_MAX = 90, NV_KILL_MIN = 150, NV_KILL_MAX = 330, NV_LOOK_MIN = 60, NV_LOOK_MAX = 150;
+        public const double NV_BOSS_MIN = 90, NV_BOSS_MAX = 210, NV_LVL_MIN = 180, NV_LVL_MAX = 420;
+        /// <summary>
+        /// Đi đường: bot đang chuyển map đi xuyên qua một map trong NV_DIDUNG_MIN..MAX giây; map người chơi đang đứng có từ hai lối ra (cổng,
+        /// xa phu) thì DIDUNG_HERE phần đi xuyên qua đúng map đó (vào một cổng, ra cổng khác)
+        /// </summary>
+        public const double DIDUNG_MIN = 60, DIDUNG_MAX = 150, DIDUNG_HERE = 0.7;
+        /// <summary>Trồng cây, treo máy, tụ tập ở tầng thế giới: thời gian một lượt (phút, nhân 0,5..1,5 như ACT_MIN)</summary>
+        public const double CAY_MIN = 15, TREO_MIN = 60, TUTAP_MIN = 6;
+        /// <summary>
+        /// Tụ tập: mỗi hội TUTAP_N_MIN..TUTAP_N_MAX người quanh một mốc trong thành (điểm vào thành, thợ rèn, tiền trang, xa phu, thủ khố),
+        /// đứng vòng bán kính TUTAP_R ô quay vào giữa; cả hội nói một câu Lân cận mỗi TUTAP_TALK_MIN..MAX giây
+        /// </summary>
+        public const int TUTAP_N_MIN = 3, TUTAP_N_MAX = 6;
+        public const double TUTAP_R = 1.6, TUTAP_TALK_MIN = 14, TUTAP_TALK_MAX = 40;
+        /// <summary>
+        /// Treo máy hiện thân: ở map ngoài chỉ đánh quái trong TREO_ENGAGE ô quanh mốc (không đuổi xa, không cướp quái); trong thành ngồi yên.
+        /// Trồng cây: tìm chỗ trong CAY_R ô quanh mốc, đứng cạnh cây chăm, mỗi CAY_CARE_MIN..MAX giây làm động tác chăm một lúc
+        /// </summary>
+        public const double TREO_ENGAGE = 5, CAY_R = 9, CAY_CARE_MIN = 12, CAY_CARE_MAX = 30;
+        /// <summary>
+        /// Kịch bản hiện thân: bot nghĩ lại mỗi PC_THINK_MIN..PC_THINK_MAX giây (lệch nhau giữa các bot); bot đánh quái mà chưa có mục tiêu quét
+        /// quái mỗi chừng đó giây, đang đánh thì PC_SCAN_HOT giây; bot cách người chơi quá PC_SPAWN ô mà đang rảnh thì cứ PC_FAR_EVERY nhịp mới
+        /// xử lý một lần (gộp thời gian). Đứng ở NPC NPC_STAY_MIN..MAX giây, điều tra LOOK_STAY_MIN..MAX giây mỗi chỗ
+        /// </summary>
+        public const double PC_THINK_MIN = 0.5, PC_THINK_MAX = 2, PC_SCAN_HOT = 0.25, NPC_STAY_MIN = 8, NPC_STAY_MAX = 22, LOOK_STAY_MIN = 5, LOOK_STAY_MAX = 12;
+        public const int PC_FAR_EVERY = 3;
+        /// <summary>
+        /// Vào, rời map qua cổng hay xa phu (G4): bot mới hiện thân ra ở lối vào cách người chơi GATE_NEAR..PC_FAR − 4 ô (gần người chơi
+        /// trước; người chơi đứng ngay cạnh xa phu thì người mới tới hiện ra ngay đó như JX2), không có lối nào trong tầm thì xuất hiện như cũ; đổi việc, thoát game thì đi tới lối ra gần nhất, quá PC_LEAVE_S giây hay
+        /// đường dài quá PC_LEAVE_PATH bước thì biến tại chỗ như cũ. Ngay lúc người chơi vào map, bot đã ở sẵn thì đứng sẵn ở chỗ làm việc
+        /// </summary>
+        public const double GATE_NEAR = 2, PC_LEAVE_S = 30;
+        public const int PC_LEAVE_PATH = 160;
+        /// <summary>
+        /// Đi đường dài: đường từ RIDE_D ô trở lên thì bot từ cấp RIDE_LVL có RIDE_P phần lên ngựa (tốc chạy nhân 1 + RIDE_SPEED, tối đa RIDE_MAX
+        /// bot cưỡi cùng lúc cho nhẹ máy); đi bộ đường từ LEAP_D ô mà đoạn trước mặt thoáng thì LEAP_P phần mỗi lần nghĩ dùng khinh công
+        /// (bot từ cấp 10, giãn cách LEAP_CD giây)
+        /// </summary>
+        public const double RIDE_D = 16, RIDE_LVL = 20, RIDE_P = 0.5, RIDE_SPEED = 0.4, LEAP_D = 8, LEAP_P = 0.3, LEAP_CD = 4;
+        public const int RIDE_MAX = 3;
+        /// <summary>Ngồi nghỉ, chào: bot dạo thành đứng nghỉ có SIT_P phần ngồi xuống (ngồi lâu gấp rưỡi); tới gần người chơi (CHAO_R ô) lần đầu có CHAO_P phần vẫy tay</summary>
+        public const double SIT_P = 0.06, CHAO_R = 5, CHAO_P = 0.3;
+        /// <summary>Bot dạo thành đứng nghỉ TOWN_IDLE_MIN..MAX giây (nhân 1 + máu buôn bán) giữa hai lần đi (trước 28/12/2026: 6..26 giây)</summary>
+        public const double TOWN_IDLE_MIN = 3, TOWN_IDLE_MAX = 12;
+        /// <summary>Treo máy: TREO_TOWN phần ngồi yên trong thành, còn lại ở map luyện công</summary>
+        public const double TREO_TOWN = 0.12;
+        /// <summary>
+        /// Ưu tiên hiện thân (giữ trần GhViewCap): 3 đang tương tác với người chơi (giao dịch, PK) hay làm cùng việc, cùng bãi; 2 làm việc
+        /// có mục đích (nhiệm vụ, trồng cây, đi đường, bày sạp); 1 tụ tập, luyện công, treo máy ở map ngoài; 0 dạo thành, ngồi treo máy trong thành. Đủ trần mà có bot ưu tiên cao
+        /// hơn thì mỗi lần đồng bộ cho một bot ưu tiên 0, 1 rời map qua cổng
+        /// </summary>
+        public const int PRIO_TALK = 3, PRIO_JOB = 2, PRIO_GRIND = 1, PRIO_IDLE = 0;
+
         /// <summary>Cấp tăng mỗi giờ online theo cấp hiện tại (trước khi nhân Rate và độ chăm cày)</summary>
         public static double LvlPerHour(double lvl) => lvl < 20 ? 1.6 : lvl < 40 ? 0.9 : lvl < 60 ? 0.5 : lvl < 80 ? 0.2 : lvl < 100 ? 0.08 : 0.03;
 

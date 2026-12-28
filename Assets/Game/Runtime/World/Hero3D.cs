@@ -473,6 +473,9 @@ namespace LacKiem.Runtime
             Play(role, 1, again);
         }
 
+        /// <summary>Tiền tố "điệu" là tên clip JX2 trần (DanceRole phát lặp clip đó khi đứng yên), khớp Game.CLIP_*</summary>
+        public const string CLIP = "clip:";
+
         /// <summary>Chiêu là điệu múa duy trì (vũ đạo Vũ Tiên: Dance, không ngồi tấu)</summary>
         static bool Dances(string id) { var d = id != null ? Skills.SKILL[id] : null; return d != null && d.Dance && !d.Sit && d.Kind == "nova"; }
 
@@ -482,6 +485,8 @@ namespace LacKiem.Runtime
             if (id == null) return null;
             if (id == danceId) return danceRole;
             danceId = id; danceRole = null;
+            // Động tác JX2 gọi thẳng theo tên clip (người chơi ảo chăm cây, điều tra, vẫy tay: Game.CLIP_*, "clip:采药"); thân thiếu clip thì thôi
+            if (id.StartsWith(CLIP, StringComparison.Ordinal)) { var n = P + id.Substring(CLIP.Length); if (Has(n)) danceRole = n; return danceRole; }
             var jn = JxAni?.Invoke(id);
             if (jn != null) foreach (var n in jn) if (Has(P + n)) { danceRole = P + n; break; }
             return danceRole;

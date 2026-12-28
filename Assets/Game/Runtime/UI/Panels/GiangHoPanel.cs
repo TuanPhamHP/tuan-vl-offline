@@ -52,7 +52,7 @@ namespace LacKiem.Runtime.UI
             var sl = Lbl($"{Skills.SECTS[x.Def.Sect]?.Name}, cấp {Fmt.Num(System.Math.Floor(x.S.Lvl))}", 12, GearUi.DIM); sl.style.marginLeft = 8; left.Add(sl);
             r.Add(left);
             string where = World.MAP.Has(x.S.Map ?? "") ? World.MAP[x.S.Map].Name : "";
-            string act = x.Stall ? "bày sạp" : x.Act == "thanh" ? "dạo thành" : x.Act == "phoban" ? "đi phó bản" : "luyện công";
+            string act = Game.GhActName(x);
             r.Add(Lbl(x.Act == "phoban" || where == "" ? act : $"{act}, {where}", 12, here ? "#9ff0c4" : GearUi.DIM));
             // Sạp ở map này: xem hàng (đứng xa thì bảng Sạp hàng có nút đi tới)
             if (x.Stall && here) { var id = x.Def.Id; r.Add(Btn("Xem sạp", () => { StallPanel.BotId = id; host.Open("stall"); }, "#3a2a1a", 12)); }

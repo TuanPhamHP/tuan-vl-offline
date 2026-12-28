@@ -61,10 +61,32 @@ namespace LacKiem.Sim
             /// Đồ sát: lúc cân nhắc gây sự lần sau; đang chạy trốn tới lúc nào, chạy về đâu; bot gọi mình tới đánh hội đồng; lúc vào giao chiến;
             /// lúc được nói câu kế. Lúc được gây sự lại, nuôi thù nằm ở DsMem theo bot (giữ qua lần hiện thân sau)
             /// </summary>
-            public double DsAt, FleeUntil; public Pt FleeTo; public GhLive CalledBy; public double FightAt, TalkAt;
+            public double DsAt, FleeUntil, FleeFar, FleeFarAt; public Pt FleeTo; public GhLive CalledBy; public double FightAt, TalkAt;
             /// <summary>Trí nhớ đồ sát của bot này (Game.DsMemOf)</summary>
             public DsMem Mem;
+            /// <summary>
+            /// Kịch bản hiện thân (Game.GiangHo.Script.cs, mục 14 của giang-ho.md): việc đang diễn ("vao" đi vào chỗ làm việc, "npc" đứng ở NPC,
+            /// "dieutra", "cay", "treo", "tutap", "didung"; null là đi dạo, đánh quái như cũ); việc, nhiệm vụ, bước, hội ở tầng thế giới lúc dựng
+            /// kịch bản (khác đi là dựng lại); điểm đích, điểm quay mặt về; giây còn lại của lượt đứng; lần nghĩ kế, lần quét quái kế (đồng hồ
+            /// giang hồ); thời gian dồn khi ở xa và số nhịp đã bỏ; đã tới chỗ, có quay mặt
+            /// </summary>
+            public string Job, KAct; public GhQuest KQ; public int KStep; public GhMeet KMeet;
+            public double Gx, Gy, Fx, Fy, JobT, NextAt, ScanAt, Lag; public int Far; public bool Arrive, Face;
+            /// <summary>
+            /// Dáng (WorldView đọc khi đứng yên): ngồi thiền, nói chuyện với NPC, động tác JX2 đang làm ("clip:采药"…) và giây còn làm; thú cưỡi
+            /// đang cưỡi; cú khinh công đang bay và lúc được nhảy lại; đã vẫy chào người chơi
+            /// </summary>
+            public bool Sit, Talk, Waved; public string Emote, Ride; public double EmoteT, LeapAt; public LeapRun Leap;
+            /// <summary>
+            /// Đang đi ra cổng, xa phu để rời map (G4), bị mời đi nhường chỗ (không hủy lượt đi), giây còn được đi; cây đang chăm (việc trồng cây);
+            /// đang bị quái đánh (lần nghĩ trước)
+            /// </summary>
+            public bool Leave, Evict, Hunted; public double LeaveT; public GhTree Care;
+            /// <summary>Số chỗ đã điều tra ở bước nhiệm vụ đang làm</summary>
+            public int Looks;
         }
+        /// <summary>Map của lần đồng bộ hiện thân trước: khác map đang đứng là vừa vào map, bot đã ở sẵn thì đứng sẵn ở chỗ làm việc</summary>
+        string pcSyncMap;
         readonly Dictionary<double, PcState> pcs = new Dictionary<double, PcState>();
         /// <summary>Sát thương người chơi và bot gây lên từng con quái (để biết ai cướp quái của ai); chỉ ghi khi có bot hiện thân</summary>
         sealed class KsTally { public double Pl, Pc; public double PcId; }
@@ -86,37 +108,113 @@ namespace LacKiem.Sim
         /// </summary>
         void PcSync()
         {
+            long t0 = GhProfOn ? System.Diagnostics.Stopwatch.GetTimestamp() : 0;
+            PcSync0();
+            if (GhProfOn) { GhProf[1] += System.Diagnostics.Stopwatch.GetTimestamp() - t0; GhProfN[1]++; }
+        }
+
+        void PcSync0()
+        {
             if (Duel != null || Dungeon != null || Testing != null || InArena || Bf != null) { if (Pcs.Count > 0) PcClear(); return; }
             var p = Player; string here = Map.Def.Id;
+            // Lần đồng bộ đầu sau khi vào map: bot đã ở sẵn thì đứng sẵn ở chỗ làm việc; về sau bot mới tới vào qua cổng, xa phu (G4)
+            bool fresh = pcSyncMap != here; pcSyncMap = here;
             for (int i = Pcs.Count - 1; i >= 0; i--)
             {
                 var a = Pcs[i]; var s = pcs[a.Id];
-                bool keep = s.G.On && s.G.S.Map == here && (a.Hp > 0 || s.Down > 0) && Dist(a.X, a.Y, p.X, p.Y) < GiangHo.PC_FAR && i < GhViewCap && !GhInParty(s.G);
-                if (!keep) { if (s.Rob?.Carry != null) Log($"{s.G.Def.Name} đã ôm mất một trái.", "bad"); PkForget(a); PkDrop(a); Pcs.RemoveAt(i); pcs.Remove(a.Id); }
+                // Bot đang hôi trái cây người chơi không biến vì người chơi đứng xa (đang làm việc với cây của người chơi)
+                bool stay = s.G.On && s.G.S.Map == here && !GhInParty(s.G), near = Dist(a.X, a.Y, p.X, p.Y) < GiangHo.PC_FAR || s.Rob != null;
+                if (stay && near && (a.Hp > 0 || s.Down > 0) && i < GhViewCap) { if (s.Leave && !s.Evict) PcLeaveCancel(a, s); continue; }
+                // Đổi việc, thoát game: đi tới cổng hay xa phu gần nhất rồi mới biến (G4); gục, đi xa, vào đội, quá trần thì biến tại chỗ như cũ
+                if (!stay && near && a.Hp > 0 && !s.Hostile && !s.Engaged && s.Rob == null && !GhInParty(s.G) && i < GhViewCap && (s.Leave || PcLeaveStart(a, s))) continue;
+                // Bot đi đường đã đi khuất (quá PC_FAR ô): coi như đã qua map, sang map phía bên kia
+                if (stay && !near && s.Job == "didung" && s.G.Act == "didung") GhTripDone(s.G, s.G.To);
+                PcRemove(a, s);
             }
-            if (Pcs.Count >= GhViewCap) return;
-            // Sạp đang bày ở map này hiện trước (người chơi tới mua được), tối đa STALL_VIEW phần trần để còn chỗ cho người đi lại, rồi tới người khác
-            int stalls = 0, stallCap = (int)Math.Ceiling(GhViewCap * GiangHo.STALL_VIEW);
+            // Ưu tiên (mục 14): bot tương tác với người chơi hay làm cùng việc, cùng bãi; rồi bot làm việc có mục đích (sạp đứng trước trong cùng
+            // mức, tối đa STALL_VIEW phần trần để còn chỗ cho người đi lại); rồi luyện công, treo máy; dạo thành sau cùng
+            var cand = pcCand; cand.Clear();
+            for (int i = 0; i < Gh.Count; i++)
+            {
+                var g = Gh[i];
+                // Người của đám đông boss thế giới do WbCrowdSync dựng quanh boss (Game.WorldBoss.Crowd.cs)
+                if (!g.On || g.S.Map != here || GhInParty(g) || WbHolds(g) || PcOfBot(g) != null) continue;
+                cand.Add((g, PcPrio(g, null) * 2 + (g.Stall ? 1 : 0), i));
+            }
+            if (cand.Count == 0) return;
+            cand.Sort((x, y) => x.k != y.k ? y.k.CompareTo(x.k) : x.i.CompareTo(y.i));
+            int stalls = 0, stallCap = (int)Math.Ceiling(GhViewCap * GiangHo.STALL_VIEW), next = 0;
             foreach (var s in pcs.Values) if (s.G.Stall) stalls++;
-            for (int pass = 0; pass < 2; pass++)
-                foreach (var g in Gh)
-                {
-                    if (Pcs.Count >= GhViewCap) return;
-                    if (pass == 0 && stalls >= stallCap) break;
-                    // Người của đám đông boss thế giới do WbCrowdSync dựng quanh boss (Game.WorldBoss.Crowd.cs)
-                    if (!g.On || g.S.Map != here || g.Stall != (pass == 0) || GhInParty(g) || WbHolds(g)) continue;
-                    bool has = false; foreach (var s in pcs.Values) if (s.G == g) { has = true; break; }
-                    if (!has) { PcSpawn(g); if (pass == 0) stalls++; }
-                }
+            for (; next < cand.Count && Pcs.Count < GhViewCap; next++)
+            {
+                var g = cand[next].g;
+                if (g.Stall && stalls >= stallCap) continue;
+                int n0 = Pcs.Count; PcSpawn(g, null, fresh); if (Pcs.Count > n0 && g.Stall) stalls++;
+            }
+            // Đủ trần mà còn bot ưu tiên cao hơn người đang dạo vu vơ, luyện công: mời một người như vậy rời map qua cổng (mỗi lần đồng bộ một người)
+            while (next < cand.Count && cand[next].g.Stall && stalls >= stallCap) next++;
+            if (next < cand.Count && Pcs.Count >= GhViewCap) PcEvict(cand[next].k / 2);
         }
 
-        /// <summary>Dựng nhân vật thật cho bot (như đồng đội: tiềm năng dồn vào tiềm năng chính, chiêu theo cấp, đồ JX2 hợp giới tính, nhánh) rồi đặt lên map</summary>
-        void PcSpawn(GhLive g, Pt fixedAt = null)
+        /// <summary>Danh sách bot chờ hiện thân (dùng lại giữa các lần đồng bộ): bot, mức ưu tiên × 2 (+1 nếu bày sạp), thứ tự trong dàn</summary>
+        readonly List<(GhLive g, int k, int i)> pcCand = new List<(GhLive, int, int)>();
+
+        /// <summary>
+        /// Mức ưu tiên hiện thân của bot (s: trạng thái hiện thân, null khi chưa hiện thân): PRIO_TALK khi đang hỏi mua đồ người chơi, đánh nhau
+        /// với người chơi, hôi trái, làm cùng việc nhiệm vụ với người chơi, hay đánh quái ở bãi người chơi đang đứng; PRIO_JOB khi làm nhiệm vụ,
+        /// trồng cây, đi đường hay bày sạp; PRIO_GRIND khi tụ tập, luyện công, treo máy ở map ngoài; PRIO_IDLE khi dạo thành, treo máy trong thành
+        /// </summary>
+        int PcPrio(GhLive g, PcState s)
+        {
+            if (s != null && (s.Hostile || s.Engaged || s.Rob != null)) return GiangHo.PRIO_TALK;
+            if (Offer != null && Offer.Bot == g.Def.Id) return GiangHo.PRIO_TALK;
+            if (g.Act == "nhiemvu" && g.Q != null && C.Quests != null && C.Quests.Has(g.Q.Def.Id)) return GiangHo.PRIO_TALK;
+            bool town = Map.Def.Town == true;
+            if (s != null && !town && (g.Act == "luyen" || g.Act == "treomay" || g.Act == "nhiemvu") && Dist(s.Ax, s.Ay, Player.X, Player.Y) < GiangHo.PC_ENGAGE + 4) return GiangHo.PRIO_TALK;
+            if (g.Stall || g.Act == "nhiemvu" || g.Act == "trongcay" || g.Act == "didung") return GiangHo.PRIO_JOB;
+            // Tụ tập đứng yên cả hội nên xếp sau người đi việc, trước người dạo vu vơ [Đ]; treo máy trong thành chỉ ngồi yên nên xếp cùng người
+            // dạo thành (người đi lại làm thành phố sống động hơn)
+            if (g.Act == "tutap") return GiangHo.PRIO_GRIND;
+            return !town ? GiangHo.PRIO_GRIND : GiangHo.PRIO_IDLE;
+        }
+
+        /// <summary>Mời một bot ưu tiên thấp hơn than (chỉ người dạo thành, luyện công, treo máy, đang rảnh) rời map qua cổng; người ưu tiên thấp nhất, xa người chơi nhất đi trước</summary>
+        void PcEvict(int than)
+        {
+            Actor pick = null; PcState ps = null; int pp = int.MaxValue; double pd = -1;
+            foreach (var a in Pcs)
+            {
+                var s = pcs[a.Id]; if (s.Leave || a.Hp <= 0 || s.Tree != null || s.G.Stall || WbHolds(s.G)) continue;
+                int pr = PcPrio(s.G, s); if (pr > GiangHo.PRIO_GRIND || pr >= than) continue;
+                double d = Dist(a.X, a.Y, Player.X, Player.Y);
+                if (pr < pp || pr == pp && d > pd) { pick = a; ps = s; pp = pr; pd = d; }
+            }
+            if (pick == null) return;
+            GhSendAway(ps.G);
+            if (PcLeaveStart(pick, ps)) ps.Evict = true; else PcRemove(pick, ps);
+        }
+
+        /// <summary>Bỏ một bot hiện thân khỏi map (đang ôm trái thì báo)</summary>
+        void PcRemove(Actor a, PcState s)
+        {
+            if (s.Rob?.Carry != null) Log($"{s.G.Def.Name} đã ôm mất một trái.", "bad");
+            PkForget(a); PkDrop(a); Pcs.Remove(a); pcs.Remove(a.Id);
+        }
+
+        /// <summary>
+        /// Dựng nhân vật thật cho bot (như đồng đội: tiềm năng dồn vào tiềm năng chính, chiêu theo cấp, đồ JX2 hợp giới tính, nhánh) rồi đặt lên
+        /// map. fresh: bot đã ở sẵn lúc người chơi vào map (đứng sẵn ở chỗ làm việc); không thì bot mới tới, hiện ra ở cổng hay xa phu gần người
+        /// chơi rồi đi vào (G4; không có lối nào trong tầm thì xuất hiện ngoài khung nhìn như cũ). Bot đi đường luôn vào từ một lối
+        /// </summary>
+        void PcSpawn(GhLive g, Pt fixedAt = null, bool fresh = true)
         {
             var d = g.Def; double lv = Math.Max(1, Math.Floor(g.S.Lvl));
             // Người của đám đông boss thế giới hiện thân quanh boss (Game.WorldBoss.Crowd.cs)
-            var at = fixedAt ?? WbSpotFor(g) ?? (g.Stall ? StallSpot(d) : PcSpot(lv, out _, out _)); if (at == null) return;
-            double ax = at.X, ay = at.Y; if (!g.Stall) PcSpot(lv, out ax, out ay, at);
+            var at = fixedAt ?? WbSpotFor(g); Pt home = null; bool own = at == null && !g.Stall;
+            if (at == null) at = g.Stall ? StallSpot(d) : PcSpot(lv, out _, out _);
+            if (at == null) return;
+            if (own && (!fresh || g.Act == "didung")) { var gt = PcGateIn(); if (gt != null) { home = at; at = new Pt(gt.X, gt.Y); } }
+            double ax = (home ?? at).X, ay = (home ?? at).Y; if (!g.Stall) PcSpot(lv, out ax, out ay, home ?? at);
             // Bot đã bái sư là nhân vật đầy đủ như người chơi cùng cấp (đồ bộ sư môn, tiềm năng theo build, chiêu chủ lực luyện trước, mật tịch theo
             // hạng; Chars.BuildFighter như đấu thủ lôi đài, chủ dự án 26/12/2026); Tân Thủ giữ cách dựng cũ
             var kit = new List<SkillDef>(); int tier = GhTier(g); bool fighter = lv >= Skills.SECT_JOIN_LVL && !string.IsNullOrEmpty(d.Branch);
@@ -130,6 +228,8 @@ namespace LacKiem.Sim
             };
             if (g.Stall) a.Dir = 1.57;
             var ps = new PcState { G = g, C = c, Kit = kit, FarmKit = kit, Tier = tier, Ax = ax, Ay = ay, Idle = GhNext() * 6 };
+            // Dàn nhịp nghĩ của các bot lệch nhau (nhẹ máy)
+            ps.NextAt = ghClock + GhNextA() * GiangHo.PC_THINK_MAX; ps.ScanAt = ghClock + GhNextA() * GiangHo.PC_THINK_MIN;
             if (fighter)
             {
                 // Bộ não PK chung gắn từ lúc hiện thân: yếu quyết của mật tịch theo hạng sửa chiêu, chỉ số; dòng kích hoạt của đồ đang mặc
@@ -137,6 +237,12 @@ namespace LacKiem.Sim
                 ps.PkKit = PkKit(k, c, c.Sect, c.Branch, lv); ps.Pow = Chars.Power(st, lv, Skills.DmgOf(c.Sect, c.Branch));
             }
             Pcs.Add(a); pcs[a.Id] = ps;
+            if (!own) return;
+            // Kịch bản theo việc ở tầng thế giới: đã ở sẵn thì đứng luôn ở chỗ làm việc; vào từ cổng thì đi tới chỗ đó (việc không có chỗ riêng
+            // thì đi tới chỗ dạo, bãi đã chọn)
+            PcJobBuild(a, ps);
+            if (home == null) { if (ps.Job != null && ps.Job != "didung") PcPlace(a, ps); }
+            else if (ps.Job == null) PcGoJob(a, ps, "vao", home);
         }
 
         /// <summary>
@@ -294,19 +400,21 @@ namespace LacKiem.Sim
             // Người của đám đông boss thế giới chỉ đánh boss thế giới
             var wbt = WbPcTarget(s); if (wbt != null) { a.Target = wbt.Id; return wbt; }
             // Boss map ra mà đủ cấp, trong tầm thì kéo tới đánh (tranh boss với người chơi như người thật)
-            var boss = PcBoss(a); if (boss != null) { a.Target = boss.Id; return boss; }
+            // Treo máy (mục 14): chỉ đánh quái quanh mốc, không kéo đi đánh boss, không cướp quái
+            bool treo = s.Job == "treo"; double eng = treo ? GiangHo.TREO_ENGAGE : GiangHo.PC_ENGAGE;
+            var boss = treo ? null : PcBoss(a); if (boss != null) { a.Target = boss.Id; return boss; }
             Actor cur = Tr(a.Target) ? MobAlive(a.Target) : null;
-            if (cur != null && AllyFoe(cur) && Dist(cur.X, cur.Y, s.Ax, s.Ay) < GiangHo.PC_ENGAGE + 6) return cur;
+            if (cur != null && AllyFoe(cur) && Dist(cur.X, cur.Y, s.Ax, s.Ay) < eng + 6) return cur;
             Actor best = null; double bd = double.MaxValue; var d = s.G.Def;
             // Cướp quái: bot rảnh chỉ cân nhắc KS_EVERY giây một lần, và cướp xong phải chờ KS_CD giây
             bool ks = false;
-            if (ghClock >= s.KsAt) { s.KsAt = ghClock + GiangHo.KS_EVERY; ks = ghClock >= s.KsCdUntil && GhNext() < (d.War + d.Salty) * GiangHo.KS_P; }
+            if (!treo && ghClock >= s.KsAt) { s.KsAt = ghClock + GiangHo.KS_EVERY; ks = ghClock >= s.KsCdUntil && GhNext() < (d.War + d.Salty) * GiangHo.KS_P; }
             foreach (var m in Mobs)
             {
                 if (m.Kind == "pc" || !AllyFoe(m) || m.Def.Boss == true && m.Lvl > a.Lvl + 5) continue;
                 double dm = Dist(m.X, m.Y, a.X, a.Y), home = Dist(m.X, m.Y, s.Ax, s.Ay);
                 if (m.Target == a.Id) { if (dm < bd - 100) { bd = dm - 100; best = m; } continue; }
-                if (home > GiangHo.PC_ENGAGE) continue;
+                if (home > eng) continue;
                 if (Tr(m.Target))
                 {
                     // Quái người chơi hay bot khác đang đánh: chỉ bot hiếu chiến, cay cú mới nhảy vào (cướp quái)
@@ -341,10 +449,37 @@ namespace LacKiem.Sim
         void TickPcs(double dt)
         {
             if (Pcs.Count == 0) return;
+            long t0 = GhProfOn ? System.Diagnostics.Stopwatch.GetTimestamp() : 0;
+            TickPcs0(dt);
+            if (GhProfOn) { GhProf[2] += System.Diagnostics.Stopwatch.GetTimestamp() - t0; GhProfN[2]++; }
+        }
+
+        void TickPcs0(double dt)
+        {
             PkSync();
-            foreach (var a in Pcs.ToArray())
+            pcTick.Clear(); pcTick.AddRange(Pcs);
+            foreach (var a in pcTick)
             {
-                var s = pcs[a.Id];
+                if (!pcs.TryGetValue(a.Id, out var s)) continue;
+                // Nhẹ máy (mục 14): bot cách người chơi quá PC_SPAWN ô đang đứng, đi mà không giao chiến thì cứ PC_FAR_EVERY nhịp mới xử lý một lần,
+                // gộp thời gian của các nhịp đã bỏ
+                double d = dt;
+                if (!s.Hostile && !s.Engaged && s.Leap == null && s.Rob == null && a.Hp > 0 && (a.State == "idle" || a.State == "move") && Dist(a.X, a.Y, Player.X, Player.Y) > GiangHo.PC_SPAWN)
+                {
+                    s.Lag += dt; if (++s.Far < GiangHo.PC_FAR_EVERY) continue;
+                    d = s.Lag;
+                }
+                s.Far = 0; s.Lag = 0;
+                PcTick1(a, s, d);
+            }
+        }
+
+        /// <summary>Danh sách chụp bot hiện thân cho vòng TickPcs (bot có thể biến giữa vòng), dùng lại mỗi nhịp</summary>
+        readonly List<Actor> pcTick = new List<Actor>();
+
+        /// <summary>Một nhịp của một bot hiện thân</summary>
+        void PcTick1(Actor a, PcState s, double dt)
+        {
                 // Bot có bộ não PK chung đang giao chiến (Game.GiangHo.DoSat.cs): hồi chiêu, nghĩ, bình, khinh công do PkAlways lo như đấu thủ lôi đài
                 var km = DsBrain(a, s);
                 if (km == null) { CdTick(s.Cds, CastHold(a), dt); s.Think -= dt; s.PotCd -= dt; }
@@ -355,21 +490,26 @@ namespace LacKiem.Sim
                     if (a.State != "dead")
                     {
                         a.State = "dead"; a.StateT = 0; a.Path = new List<Pt>(); a.Buffs = new List<Buff>(); s.Down = GiangHo.PC_DOWN; s.Pend = null;
+                        s.Leap = null; s.Leave = false; PcPoseOff(s); s.Ride = null;
                         if (s.ByPlayer && (s.Hostile || s.Engaged)) PkKilled(s);
                         else if (GhNext() < 0.3 + s.G.Def.Salty * 0.4) GhSay(s.G, "tg", "cay");
                         PkStop(a, s);
                     }
                     s.Down -= dt;
-                    if (s.Down <= 0) { s.G.S.Map = World.HubOf(Map.Def.Id) ?? World.HOME; s.G.Act = "thanh"; s.G.Stall = false; PkForget(a); PkDrop(a); Pcs.Remove(a); pcs.Remove(a.Id); }
-                    continue;
+                    if (s.Down <= 0) { GhActEnd(s.G); s.G.S.Map = World.HubOf(Map.Def.Id) ?? World.HOME; s.G.Act = "thanh"; s.G.Stall = false; PcRemove(a, s); }
+                    return;
                 }
-                TickBuffs(a, dt); if (a.Hp <= 0) continue;
+                TickBuffs(a, dt); if (a.Hp <= 0) return;
                 // Việc không tốn lượt của bộ não (kể cả lúc bị choáng): hồi chiêu, máu, nội lực, bình, quan sát người chơi, thú, khúc đàn, trận
-                if (km != null) { PkAlways(a, km, s, Player, dt); PkPetsTick(km, Player, dt); PkSongTick(a, km, Player, dt); PkToggleTick(a, dt); if (a.Hp <= 0) continue; }
-                if (HasStun(a)) { if (a.State == "cast") { a.State = "idle"; s.Pend = null; } continue; }
+                if (km != null) { PkAlways(a, km, s, Player, dt); PkPetsTick(km, Player, dt); PkSongTick(a, km, Player, dt); PkToggleTick(a, dt); if (a.Hp <= 0) return; }
+                // Khinh công trên đường đi (kịch bản hiện thân): bay hết cú nhảy kể cả khi dính khống chế, như người chơi
+                if (s.Leap != null) { PcLeapStep(a, s, dt); return; }
+                if (HasStun(a)) { if (a.State == "cast") { a.State = "idle"; s.Pend = null; } return; }
                 // Đang hôi trái cây người chơi: chỉ chạy theo luật kẻ hôi trái
-                if (s.Rob != null) { PcRob(a, s, dt); continue; }
-                if (km != null) { DsTick(a, km, s, dt); continue; }
+                if (s.Rob != null) { PcRob(a, s, dt); return; }
+                if (km != null) { PcPoseOff(s); s.Ride = null; DsTick(a, km, s, dt); return; }
+                // Đang đi ra cổng, xa phu để rời map (G4)
+                if (s.Leave) { PcLeaveTick(a, s, dt); return; }
                 if (s.Quiet > 5) { a.Hp = Math.Min(a.St.HpMax, a.Hp + a.St.HpMax * Bots.OUT_REGEN * dt); a.Mp = Math.Min(a.St.MpMax, a.Mp + a.St.MpMax * Bots.OUT_REGEN * dt); }
                 else a.Mp = Math.Min(a.St.MpMax, a.Mp + a.St.MpRegen * dt);
                 bool pvp = s.Hostile || s.Engaged;
@@ -386,31 +526,36 @@ namespace LacKiem.Sim
                         if (s.PendVs) { s.PendVs = false; if (Player.Hp > 0) FoeResolve(a, q, s.PendX, s.PendY, true); } else AllyResolve(a, q, MobAlive(s.PendT), s.PendX, s.PendY);
                     }
                     // Đang đánh người chơi mà người chơi còn dính khống chế: nối chiêu nhanh (combo), không ngập ngừng như lúc thường
-                    if (a.StateT < a.CastDur) continue; a.State = "idle"; a.StateT = 0;
+                    if (a.StateT < a.CastDur) return; a.State = "idle"; a.StateT = 0;
                     s.Think = s.Hostile && HeldLeft(Player) > 0.3 ? Bots.THINK * 0.3 : Bots.THINK * (0.8 + GhNext() * 0.8);
                 }
                 // PK: bot mà chế độ cho phép đánh người chơi (PkWants) thì lao vào; đang giao chiến thì đánh người chơi thay vì đánh quái. Bot dựng
                 // như người chơi (có bộ não chung) chọn lúc gây sự, gọi đồng bọn (DsEngage); bot cũ đánh bằng PcFight như trước
                 if (!s.Hostile && PkWants(a, s)) PkEngage(a, s);
-                if (s.Hostile) { if (DsBrain(a, s) is PkMind k2) DsTick(a, k2, s, dt); else PcFight(a, s, dt); continue; }
+                if (s.Hostile) { PcPoseOff(s); s.Ride = null; if (DsBrain(a, s) is PkMind k2) DsTick(a, k2, s, dt); else PcFight(a, s, dt); return; }
                 // Boss thế giới đã gục: người của đám đông chạy tới hộp, dạo quanh xác
-                if (WbPcTick(a, s, dt)) continue;
-                if (s.Tree != null && Map.Def.Town == true) { PcHarvest(a, s, dt); continue; }
-                var t = Map.Def.Town == true ? null : PcTarget(a, s);
-                if (t == null) { a.Target = 0; PcWander(a, s, dt); continue; }
-                s.Quiet = 0;
-                if (s.Think > 0) continue;
+                if (WbPcTick(a, s, dt)) return;
+                if (s.Tree != null && Map.Def.Town == true) { PcPoseOff(s); PcHarvest(a, s, dt); return; }
+                // Kịch bản theo việc ở tầng thế giới (Game.GiangHo.Script.cs): đứng ở NPC, điều tra, chăm cây, treo máy, tụ tập, đi đường
+                if (PcScript(a, s, dt)) return;
+                // Quét quái lệch nhịp giữa các bot (nhẹ máy): giữa hai lần quét giữ mục tiêu đang đánh, chưa có mục tiêu thì đi dạo
+                Actor t;
+                if (Map.Def.Town == true) t = null;
+                else if (ghClock < s.ScanAt && !Tr(a.Flash)) t = Tr(a.Target) ? MobAlive(a.Target) : null;
+                else { t = PcTarget(a, s); s.ScanAt = ghClock + (t != null ? GiangHo.PC_SCAN_HOT : GiangHo.PC_THINK_MIN + GhNextA() * (GiangHo.PC_THINK_MAX - GiangHo.PC_THINK_MIN)); }
+                if (t == null) { a.Target = 0; PcWander(a, s, dt); return; }
+                s.Quiet = 0; PcPoseOff(s);
+                if (s.Think > 0) return;
                 double dist = Dist(a.X, a.Y, t.X, t.Y);
-                var sk = PcPick(a, s, t, dist); if (sk == null) { a.Target = 0; PcWander(a, s, dt); continue; }
+                var sk = PcPick(a, s, t, dist); if (sk == null) { a.Target = 0; PcWander(a, s, dt); return; }
                 bool nova = sk.Kind == "nova"; bool self = Skills.SelfCast(sk) && !nova;
                 double reach = self ? 1e9 : nova ? sk.Radius * 0.8 : sk.Range + t.R * 0.6;
-                if (!self && (dist > reach || !ClearLine(a.X, a.Y, t.X, t.Y, 0.05))) { PcChase(a, s, t, Math.Max(1, (nova ? sk.Radius * 0.8 : sk.Range) * 0.85), dt); continue; }
+                if (!self && (dist > reach || !ClearLine(a.X, a.Y, t.X, t.Y, 0.05))) { PcChase(a, s, t, Math.Max(1, (nova ? sk.Radius * 0.8 : sk.Range) * 0.85), dt); return; }
                 s.SideTo = null; a.Path = new List<Pt>(); a.Dir = JsMath.Atan2(t.Y - a.Y, t.X - a.X);
                 if (Tr(sk.Cd)) s.Cds[sk.Id] = sk.Cd * (1 - a.St.Cdr);
                 a.Mp = Math.Max(0, a.Mp - sk.Mp);
                 a.State = "cast"; a.StateT = 0; a.CastDur = CastDur(a, sk); a.CastId = sk.Id;
                 s.Pend = sk; s.PendT = t.Id; s.PendX = t.X; s.PendY = t.Y; s.CastN++; s.CastId = sk.Id;
-            }
         }
 
         /// <summary>
@@ -432,13 +577,25 @@ namespace LacKiem.Sim
         void PcWander(Actor a, PcState s, double dt)
         {
             if (s.G.Stall) { if (a.State == "move") { a.State = "idle"; a.StateT = 0; } a.Path = new List<Pt>(); return; }
-            if (a.Path.Count > 0) { Follow(a, dt); if (a.Path.Count == 0) { a.State = "idle"; a.StateT = 0; } else a.State = "move"; return; }
+            if (a.Path.Count > 0)
+            {
+                Follow(a, dt);
+                if (a.Path.Count > 0) { a.State = "move"; return; }
+                a.State = "idle"; a.StateT = 0;
+                // Tới NPC vừa ghé: quay mặt vào NPC, có lúc đứng nói chuyện (mục 14, G3)
+                if (s.Face) { a.Dir = JsMath.Atan2(s.Fy - a.Y, s.Fx - a.X); s.Talk = GhNextA() < 0.6; s.Face = false; }
+                return;
+            }
             if (a.State == "move") { a.State = "idle"; a.StateT = 0; }
             if (s.Idle > 0) return;
             bool town = Map.Def.Town == true; var d = s.G.Def;
+            PcPoseOff(s); s.Face = false;
             // Dạo thành có lúc trồng cây ở chỗ đang đứng rồi đứng cạnh một lúc (vòng 8)
             if (town && GhNext() < GiangHo.TREE_P && PcPlant(a, s)) { s.Idle = 5 + GhNext() * 8; return; }
-            s.Idle = (town ? 6 + GhNext() * 20 : 3 + GhNext() * 8) * (1 + d.Trade);
+            // Đứng nghỉ ngắn hơn trước (6..26 giây) để thành phố có người qua lại hơn (mục 14: chủ dự án chê bot không chạy loăng quăng) [Đ]
+            s.Idle = (town ? GiangHo.TOWN_IDLE_MIN + GhNext() * (GiangHo.TOWN_IDLE_MAX - GiangHo.TOWN_IDLE_MIN) : 3 + GhNext() * 8) * (1 + d.Trade);
+            // Đứng nghỉ trong thành: có lúc ngồi xuống (ngồi lâu hơn đứng)
+            if (town && GhNextA() < GiangHo.SIT_P) { s.Sit = true; s.Idle *= 1.5; return; }
             double tx = s.Ax, ty = s.Ay;
             // Trong thành: có lúc ghé một NPC gần người chơi, có lúc đi về phía người chơi (khu đông người), còn lại dạo quanh mốc
             var npcs = town ? World.NpcsOf(Map.Def.Id) : null; double r0 = GhNext();
@@ -446,7 +603,7 @@ namespace LacKiem.Sim
             {
                 NpcDef n = null; double nd = double.MaxValue;
                 for (int i = 0; i < 4; i++) { var c = npcs[(int)(GhNext() * npcs.Count)]; double cd = Dist(c.X, c.Y, Player.X, Player.Y); if (cd < nd) { nd = cd; n = c; } }
-                tx = n.X + GhNext() * 2 - 1; ty = n.Y + GhNext() * 2 - 1;
+                tx = n.X + GhNext() * 2 - 1; ty = n.Y + GhNext() * 2 - 1; s.Face = true; s.Fx = n.X; s.Fy = n.Y;
             }
             else if (town && r0 < 0.6) { double an = GhNext() * 6.28, r = 3 + GhNext() * GiangHo.PC_ROAM; tx = Player.X + JsMath.Cos(an) * r; ty = Player.Y + JsMath.Sin(an) * r; }
             else { double an = GhNext() * 6.28, r = GhNext() * (town ? GiangHo.PC_ROAM : 4); tx += JsMath.Cos(an) * r; ty += JsMath.Sin(an) * r; }

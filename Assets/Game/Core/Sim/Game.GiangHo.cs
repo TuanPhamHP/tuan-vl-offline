@@ -14,6 +14,11 @@ namespace LacKiem.Sim
         public bool GhOn;
         /// <summary>Hệ số tần suất chat của bot (cài đặt người chơi): 1 là mặc định, 0 là tắt chat (bot vẫn online, lên cấp)</summary>
         public double GhChatK = 1;
+        /// <summary>
+        /// Đo thời gian xử lý bot (bench BotAoBench trong Tools/Tests, mục 14 của giang-ho.md): bật thì cộng dồn số tick Stopwatch của GhStep
+        /// (gồm cả PcSync) ở ô 0, PcSync ở ô 1, TickPcs ở ô 2; số lần gọi ở GhProfN. Tắt (mặc định) thì không đo
+        /// </summary>
+        public bool GhProfOn; public readonly long[] GhProf = new long[3]; public readonly long[] GhProfN = new long[3];
 
         /// <summary>Một bot trong phiên: hồ sơ lưu (S), đang online, việc đang làm và giờ đổi việc, vừa quay lại sau khi bỏ game</summary>
         public sealed class GhLive
@@ -25,6 +30,8 @@ namespace LacKiem.Sim
             public readonly List<string> Used = new List<string>();
             /// <summary>Lần cuối bot tự nói mở chuyện, lần cuối bot nói bất kỳ câu nào (đồng hồ giang hồ; hội thoại có mạch, Game.GiangHo.Talk.cs)</summary>
             public double LastSelf = -1e9, LastSay = -1e9;
+            /// <summary>Bot ảo thực hơn (Game.GiangHo.Act.cs): việc nhiệm vụ đang làm; hội tụ tập đang đứng; đi đường thì map sẽ tới</summary>
+            public GhQuest Q; public GhMeet Meet; public string To;
         }
         /// <summary>Cả dàn bot theo thứ tự GiangHo.ALL; rỗng khi chưa bật giang hồ</summary>
         public readonly List<GhLive> Gh = new List<GhLive>();
@@ -60,6 +67,16 @@ namespace LacKiem.Sim
         Rng ghTalkRng; int ghTalking;
         Rng GhTR => ghTalkRng ??= new Rng(0x7a1c + Math.Floor(C.Epoch / 1000) % 1e7);
         double GhNext() => ghTalking > 0 ? GhTR.Next() : GhR.Next();
+        /// <summary>
+        /// Ngẫu nhiên của bot ảo thực hơn (mục 14: việc mới, kịch bản hiện thân, dáng): RNG riêng nữa, nên thêm việc mới không làm lệch chuỗi
+        /// ngẫu nhiên của lịch online, sạp, PK đã có (trong lúc ghép câu vẫn lấy từ ghTalkRng như GhNext)
+        /// </summary>
+        Rng ghActRng;
+        Rng GhAR => ghActRng ??= new Rng(0x5c3d + Math.Floor(C.Epoch / 1000) % 1e7);
+        double GhNextA() => ghTalking > 0 ? GhTR.Next() : GhAR.Next();
+
+        /// <summary>Đồng hồ giang hồ (giây chơi từ lúc mở game; giờ tan hội tụ tập, lần nghĩ của bot tính theo đồng hồ này)</summary>
+        public double GhClockNow => ghClock;
 
         /// <summary>Số bot đang online</summary>
         public int GhOnline() { int n = 0; foreach (var g in Gh) if (g.On) n++; return n; }
@@ -74,7 +91,12 @@ namespace LacKiem.Sim
             ghClock += dt; ghStepT += dt; if (meSayT > 0) meSayT -= dt;
             // Ngồi đại lao: chạy mỗi nhịp, trước TickPlayer, để lệnh đi, đánh ra giữa hai nhịp không kịp chạy
             PkJailTick(dt);
-            if (ghStepT >= GiangHo.TICK) { GhStep(ghStepT); ghStepT = 0; }
+            if (ghStepT >= GiangHo.TICK)
+            {
+                long t0 = GhProfOn ? System.Diagnostics.Stopwatch.GetTimestamp() : 0;
+                GhStep(ghStepT); ghStepT = 0;
+                if (GhProfOn) { GhProf[0] += System.Diagnostics.Stopwatch.GetTimestamp() - t0; GhProfN[0]++; }
+            }
             ghTalking++; try { GhChatTick(dt); } finally { ghTalking--; }
             PalTick(dt); GhTreeTick(); OffSync(); AucTick(dt);
             ghTalking++;
@@ -164,11 +186,16 @@ namespace LacKiem.Sim
                     if (!WbHolds(g) && GhNext() < 1 - Math.Exp(-dt / len)) { GhLogout(g, true); continue; }
                     double before = g.S.Lvl; GhGrow(g, dt / 3600);
                     if (Math.Floor(g.S.Lvl / 10) > Math.Floor(before / 10) && g.S.Lvl >= 20) GhSys(g, "lvl");
+                    // Làm nhiệm vụ: qua từng bước theo thời gian, map đổi theo bước (Game.GiangHo.Act.cs)
+                    if (g.Q != null) { if (g.Act == "nhiemvu") GhQuestTick(g, dt); else g.Q = null; }
+                    // Việc đã bị đổi từ chỗ khác (đội bot, hôi trái, test): rời hội tụ tập cũ
+                    if (g.Meet != null && g.Act != "tutap") { g.Meet.Who.Remove(g); g.Meet = null; }
                     g.ActT -= dt; if (g.ActT <= 0) GhPickAct(g);
                 }
                 else if (p > 0 && GhNext() < 1 - Math.Exp(-dt * p / ((1 - p) * len))) GhLogin(g);
             }
             w.T = now;
+            GhMeetStep();
             GhPartyStep(dt); PcSync(); MyStallTick(dt); GhOfferTick(dt); GhBossTick();
         }
 
@@ -182,7 +209,7 @@ namespace LacKiem.Sim
         void GhLogout(GhLive g, bool say)
         {
             if (say && g.Def.Kind != 3 && GhNext() < 0.08 + g.Def.Fun * 0.15) GhSay(g, "tg", "off");
-            g.On = false; g.Act = null; g.Stall = false;
+            GhActEnd(g); g.On = false; g.Act = null; g.Stall = false;
         }
 
         /// <summary>Map luyện công (có bãi quái) và thành của thế giới đang mở, theo thứ tự cấp</summary>
@@ -215,6 +242,7 @@ namespace LacKiem.Sim
         {
             var d = g.Def; double lv = g.S.Lvl, r = GhNext();
             GhMaps(); var here = Map?.Def;
+            GhActEnd(g);
             string act = d.Kind == 3 ? "luyen" : r < 0.15 + d.Trade * 0.3 ? "thanh" : lv >= 30 && r < GiangHo.PHOBAN_P + d.Trade * 0.3 ? "phoban" : "luyen";
             bool fieldHere = here != null && here.Town != true && World.Open(here.Id) && here.Min <= lv + 3 && lv <= here.Max + 8;
             // Bot máu buôn bán đi dạo thành thì có lúc ngồi bày sạp, ngồi lâu gấp STALL_STAY lần, và hay chọn thành người chơi đang đứng hơn
@@ -226,6 +254,12 @@ namespace LacKiem.Sim
             g.Act = act; g.ActT = GiangHo.ACT_MIN * 60 * (0.5 + GhNext());
             g.Stall = stall;
             if (g.Stall) { g.ActT *= GiangHo.STALL_STAY; g.Sign = GiangHoTalk.SIGN[(int)(GiangHo.DayRoll(d, Economy.DayOf(C.Epoch), 43) * GiangHoTalk.SIGN.Length)]; }
+            // Bot ảo thực hơn (mục 14): phần trước đây là luyện công chia thêm làm nhiệm vụ, treo máy, đi đường, trồng cây, tụ tập (GhPickNew);
+            // kiểu lịch treo máy chủ yếu treo máy. Chọn bằng RNG riêng (GhNextA) sau các lượt rút cũ, nên chuỗi ngẫu nhiên của lịch online, sạp,
+            // phó bản không đổi; không bắt đầu được việc mới thì giữ luyện công như trên
+            if (act != "luyen") return;
+            string nw = d.Kind == 3 ? (GhNextA() < GiangHo.TREO_KIND3 ? "treomay" : "luyen") : GhPickNew(g);
+            if (nw != "luyen") GhStartNew(g, nw);
         }
 
         /* ---------------- Chat ---------------- */
@@ -384,6 +418,9 @@ namespace LacKiem.Sim
                 case "cho": return g.Stall && World.MAP.Has(g.S.Map ?? "") ? World.MAP[g.S.Map].Name : null;
                 case "ten": { var o = ghTarget != null && ghTarget != g ? ghTarget : GhPick(b => 1, g); return o?.Def.Name; }
                 case "name": return d.Name;
+                // Việc nhiệm vụ bot đang làm, NPC của bước (câu nv_lam)
+                case "quest": return g.Q?.Def.Name;
+                case "npc": { var id = GhQuestNpc(g); return id != null ? World.Npc(id)?.Name : null; }
                 case "me": return C.Name;
                 case "sect": return Skills.SECTS[d.Sect]?.Name;
                 case "sect2":
@@ -618,7 +655,7 @@ namespace LacKiem.Sim
             for (int i = 0; i < on.Count && i < 12; i++)
             {
                 var g = on[i]; var map = World.MAP.Has(g.S.Map ?? "") ? World.MAP[g.S.Map].Name : "";
-                string act = g.Act == "thanh" ? "dạo thành" : g.Act == "phoban" ? "đi phó bản" : "luyện công";
+                string act = GhActName(g);
                 Log($"  {g.Def.Name}: {Skills.SECTS[g.Def.Sect].Name}, cấp {Js.Grp(Math.Floor(g.S.Lvl))}, {act}{(g.Act == "phoban" || map == "" ? "" : " ở " + map)}", "info");
             }
         }
