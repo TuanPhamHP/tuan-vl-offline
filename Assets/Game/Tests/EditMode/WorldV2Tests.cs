@@ -70,10 +70,11 @@ namespace LacKiem.Tests
                 if (string.IsNullOrEmpty(q.Name)) errs.Add(w + "thiếu Name");
                 var gv = World.Npc(q.Giver);
                 if (gv == null) errs.Add(w + "Giver '" + q.Giver + "' không có trong NPCS");
-                else if (!World.IsTown(gv.Map) && !QuestsJx2.IsNpc(gv.Id)) errs.Add(w + "Giver '" + q.Giver + "' không đứng trong thành (Map '" + gv.Map + "')");
+                else if (!World.IsTown(gv.Map) && !QuestsJx2.IsNpc(gv.Id) && gv.Role != "suphu") errs.Add(w + "Giver '" + q.Giver + "' không đứng trong thành (Map '" + gv.Map + "')");
                 if (q.After != null && Quests.QUEST[q.After] == null) errs.Add(w + "After '" + q.After + "' không có");
+                // Sư phụ các phái (Role "suphu", TranPhai) đứng ở map phái, auto tới được như NPC ngoài thành (chuỗi nhập môn QuestsJx2NhapMon)
                 // NPC nhận trả (đưa thư): đứng trong thành (NPC chuỗi JX2 dựng thêm thì đứng đúng map của server, QuestsJx2.NPCS); việc đưa thư có thể không có bước nào (nhận là xong, tới người nhận trả)
-                if (!string.IsNullOrEmpty(q.To)) { var to = World.Npc(q.To); if (to == null || !World.IsTown(to.Map) && !QuestsJx2.IsNpc(to.Id)) errs.Add(w + "To '" + q.To + "' không có trong thành"); }
+                if (!string.IsNullOrEmpty(q.To)) { var to = World.Npc(q.To); if (to == null || !World.IsTown(to.Map) && !QuestsJx2.IsNpc(to.Id) && to.Role != "suphu") errs.Add(w + "To '" + q.To + "' không có trong thành"); }
                 if (q.Steps == null || q.Steps.Count == 0 && string.IsNullOrEmpty(q.To)) { errs.Add(w + "không có bước nào"); continue; }
                 if (Quests.IsSide(q) && !(q.Xp > 0)) errs.Add(w + "dòng " + q.Line + " phải tự đặt Xp > 0");
                 if (!(q.Lvl >= 1)) errs.Add(w + "Lvl phải từ 1");
@@ -85,12 +86,12 @@ namespace LacKiem.Tests
                     if (!string.IsNullOrEmpty(s.If) && !opts.Contains(s.If)) errs.Add(ws + "If '" + s.If + "' không phải lựa chọn nào");
                     if (s.Kind == "choose") { var n = World.Npc(s.Npc); if (n == null) errs.Add(ws + "Npc '" + s.Npc + "' không có"); if (s.Opts == null || s.Opts.Count < 2) errs.Add(ws + "cần ít nhất hai lựa chọn"); continue; }
                     if (s.Kind == "battle") continue;
-                    if (s.Kind == "talk") { var n = World.Npc(s.Npc); if (n == null) errs.Add(ws + "Npc '" + s.Npc + "' không có"); else if (!World.IsTown(n.Map) && !QuestsJx2.IsNpc(n.Id)) errs.Add(ws + "Npc '" + s.Npc + "' không đứng trong thành"); continue; }
+                    if (s.Kind == "talk") { var n = World.Npc(s.Npc); if (n == null) errs.Add(ws + "Npc '" + s.Npc + "' không có"); else if (!World.IsTown(n.Map) && !QuestsJx2.IsNpc(n.Id) && n.Role != "suphu") errs.Add(ws + "Npc '" + s.Npc + "' không đứng trong thành"); continue; }
                     if (s.Kind == "sect") continue;
                     // Nộp vật phẩm: NPC trong thành, món hàng có thật và mua được ở Ngự Các khóa (món kỹ năng sống, Shops.NGU_CAC_QUEST)
                     if (s.Kind == "give")
                     {
-                        var n = World.Npc(s.Npc); if (n == null || !World.IsTown(n.Map) && !QuestsJx2.IsNpc(n.Id)) errs.Add(ws + "Npc '" + s.Npc + "' không có trong thành");
+                        var n = World.Npc(s.Npc); if (n == null || !World.IsTown(n.Map) && !QuestsJx2.IsNpc(n.Id) && n.Role != "suphu") errs.Add(ws + "Npc '" + s.Npc + "' không có trong thành");
                         if (ItemLooks.Goods(s.Item) == null) errs.Add(ws + "Item '" + s.Item + "' không phải món hàng");
                         else if (Shops.Good(Shops.Of(Shops.NGU_CAC_KHOA), s.Item) == null) errs.Add(ws + "Item '" + s.Item + "' không bán ở Ngự Các khóa");
                         continue;
@@ -141,7 +142,7 @@ namespace LacKiem.Tests
                 // Sư phụ lưu phái (ghép sách trấn phái, Data/TranPhai.cs) đứng ở đất môn phái như bảng NPC đặt sẵn của client; NPC chuỗi Hỏa Phụng ở hang,
                 // Vạn Linh Đài như server (Data/HoaPhung.cs); NPC hoạt động thế lực ngoài thành ở ba bản đồ thế lực như server (Data/BaPheHd.cs); NPC chuỗi nhiệm vụ JX2 ở đúng map
                 // ngoài thành của server (QuestsJx2.NPCS, ví dụ Phạm Trọng Yêm ở Nam Thành Đô)
-                if (!World.IsTown(n.Map)) { if (n.Role != TranPhai.ROLE && !HoaPhung.Wild(n.Role) && n.Role != KinhMach.ROLE && !BaPheHd.Wild(n.Role) && n.Role != MatThat.ROLE && n.Role != SatThu.ROLE_STD && n.Role != SatThu.ROLE_DMD && !QuestsJx2.IsNpc(n.Id)) errs.Add(w + "Map '" + n.Map + "' không phải thành thị"); continue; }
+                if (!World.IsTown(n.Map)) { if (n.Role != TranPhai.ROLE && !HoaPhung.Wild(n.Role) && n.Role != KinhMach.ROLE && !BaPheHd.Wild(n.Role) && n.Role != MatThat.ROLE && n.Role != SatThu.ROLE_STD && n.Role != SatThu.ROLE_DMD && !QuestsJx2.IsNpc(n.Id) && n.Role != "suphu") errs.Add(w + "Map '" + n.Map + "' không phải thành thị"); continue; }
                 var t = Towns.Of(n.Map);
                 if (n.Spot != null && t != null && t.Spot(n.Spot) == null) errs.Add(w + "Spot '" + n.Spot + "' không có trong TownDef " + n.Map);
             }

@@ -1082,6 +1082,8 @@ namespace LacKiem.Core
         public double? Iron, Pots;
         /// <summary>Nhiệm vụ phải trả xong trước mới nhận được (chuỗi cốt truyện, nhiem-vu-v2.md); bỏ trống là không cần</summary>
         public string After;
+        /// <summary>Chỉ nhận được khi đang ở phái này (id SECTS), như chuỗi nhập môn của từng phái (QuestsJx2NhapMon); null là mọi phái</summary>
+        public string Sect;
         /// <summary>Tên chuỗi để gom trong sổ nhiệm vụ (ví dụ "Ba phong thư"); bỏ trống là không thuộc chuỗi</summary>
         public string Arc;
     }

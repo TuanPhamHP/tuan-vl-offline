@@ -40,6 +40,7 @@ namespace LacKiem.Sim
             // Nhiệm vụ danh vọng ba phe: việc lặp ngày, tuần, cần mở danh vọng (Game.DanhVong.cs)
             if (DanhVong.Is(q)) return DvCanAccept(q);
             if (!string.IsNullOrEmpty(q.After) && !IsDone(q.After)) return false;
+            if (q.Sect != null && c.Sect != q.Sect) return false;
             return q.Line != "main" || NextMain() == q;
         }
         /// <summary>Nhiệm vụ nhận được lúc này theo thứ tự khai; line là dòng (QuestLine), null là mọi dòng</summary>
