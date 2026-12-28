@@ -64,15 +64,25 @@ namespace LacKiem.Tests
                     {
                         seen.Add(a.K);
                         Assert.IsTrue(a.V != 0 && a.L >= 1 && a.L <= Jx2Attrs.CapLevel(t.Lvl), a.K + " cấp " + a.L);
-                        // Choáng, định thân, làm chậm lấy số từ bảng gốc (giây, phần), không theo đường cong; khóa Raw (thể lực, thọ thương) cũng vậy
-                        if (!a.K.StartsWith("proc_") && !Jx2Attrs.CURVE[a.K].Raw) Assert.LessOrEqual(System.Math.Abs(a.V), Jx2Attrs.CURVE[a.K].Max(t.Lvl) * 1.0001, a.K + " vượt trần của game");
+                        // Từ 28/12/2026 trị đúng bảng server chia 10 (dòng kích hoạt khi đánh trúng giữ cách quy riêng); dòng riêng của game còn giữ
+                        // (Hút máu, Tốc chạy) theo trần của game
+                        if (a.J == null) Assert.LessOrEqual(System.Math.Abs(a.V), Jx2Attrs.CURVE[a.K].Max(t.Lvl) * 1.0001, a.K + " vượt trần của game");
+                        else if (!a.K.StartsWith("proc_"))
+                        {
+                            var r = Jx2Attrs.Get(a.J); int ix = (int)(a.I ?? 0); Assert.IsTrue(Jx2Attrs.MagicKey(r.Magics[ix], out _, out double mk));
+                            double top = Jx2Attrs.RawMax(r, Jx2Attrs.CapLevel(t.Lvl), ix) / Jx2Attrs.RAW_DIV / (Jx2Attrs.CURVE[a.K].Pct ? 100 : 1) * System.Math.Abs(mk);
+                            Assert.LessOrEqual(System.Math.Abs(a.V), System.Math.Max(1, top) * 1.0001, a.K + " vượt trị bảng ở cấp trần");
+                            Assert.IsTrue(r.Match, a.J + " phải có trong item_attr_match");
+                        }
                         Assert.AreNotEqual("goldP", a.K, "Tiền rơi đã bỏ");
-                        if (a.K == "allPot8") Assert.GreaterOrEqual(q, 3, "(Cao) Tất cả thuộc tính chỉ từ Cực phẩm");
+                        Assert.IsFalse(a.K == "khihai" || a.K == "ychi" || a.K == "mayman" || a.K == "allPot8", a.K + ": server không có dòng này (bỏ 28/12/2026)");
                     }
                 }
             }
-            // Tiềm năng ghép JX2 và dòng riêng của game đều rơi được trên áo
-            foreach (var k in new[] { "coluc", "thechat", "khihai", "ychi", "mayman", "hpP" }) Assert.IsTrue(seen.Contains(k), "không thấy dòng " + k);
+            // Bể dòng của áo theo item_attr_match: có Sinh lực điểm, Sinh lực phần trăm; dòng tiềm năng (Sức mạnh, Gân cốt…) bảng ghi không xuất
+            // hiện trên mọi món ("0;127", chỉ có ở dạng cố định) nên không gieo
+            foreach (var k in new[] { "hp", "hpP" }) Assert.IsTrue(seen.Contains(k), "không thấy dòng " + k);
+            foreach (var k in new[] { "coluc", "thechat", "noinang", "phanxa", "cambien" }) Assert.IsFalse(seen.Contains(k), k + " không gieo ngẫu nhiên");
             Assert.IsFalse(seen.Contains("leech"), "Hút máu chỉ trên vũ khí, trang sức");
             // Cùng seed thì cùng dòng (RNG riêng của món, không đụng RNG chiến đấu)
             var a1 = Jx2Attrs.Roll(t, t.Lvl, 4, new Rng(7)); var a2 = Jx2Attrs.Roll(t, t.Lvl, 4, new Rng(7));
@@ -254,13 +264,15 @@ namespace LacKiem.Tests
                 }
             Assert.Greater(hit.Count, 10);
             Assert.Greater(hit.Values.Count(h => h.Min && h.Max), hit.Count / 2, "phần lớn dòng chạm cả hai đầu khoảng");
-            // Dòng riêng May Mắn trên vũ khí cấp 10–19: đầu trên là trần của game ở cấp đó, chữ khoảng "(a - b)"
+            // Dòng riêng Hút máu trên vũ khí cấp 10–19: đầu trên là trần của game ở cấp đó, chữ khoảng phần trăm "(a% - b%)"; May Mắn đã bỏ nên
+            // không còn khoảng
             var w = Jx2Items.ALL.First(x => x.Slot == "weapon" && x.Lvl >= 10 && x.Lvl < 20);
-            var mm = new Affix { K = "mayman", V = 3, L = 1 };
+            Assert.IsFalse(Jx2Attrs.RangeOf(new Affix { K = "mayman", V = 3, L = 1 }, w, w.Lvl, out _, out _), "May Mắn không còn gieo");
+            var mm = new Affix { K = "leech", V = 0.01, L = 1 };
             Assert.IsTrue(Jx2Attrs.RangeOf(mm, w, w.Lvl, out double mlo, out double mhi));
-            Assert.AreEqual(System.Math.Max(1, Js.Round(Jx2Attrs.CURVE["mayman"].Max(w.Lvl))), mhi, 1e-9); Assert.GreaterOrEqual(mlo, 1);
+            Assert.AreEqual(System.Math.Round(Jx2Attrs.CURVE["leech"].Max(w.Lvl), 4), mhi, 1e-9); Assert.Greater(mlo, 0);
             var one = new Item { Id = 1, Slot = w.Slot, T = w.Id, Lvl = w.Lvl, Q = 1, Affix = new List<Affix> { mm } };
-            Assert.AreEqual("(" + Js.Num(mlo) + " - " + Js.Num(mhi) + ")", Jx2Attrs.RangeTexts(one)[0]);
+            StringAssert.StartsWith("(", Jx2Attrs.RangeTexts(one)[0]); StringAssert.Contains("%", Jx2Attrs.RangeTexts(one)[0]);
             // Dòng phần trăm ghi phần trăm một chữ số lẻ như trị số của dòng
             var pr = Jx2Attrs.Roll(w, w.Lvl, 4, new Rng(11)).Concat(Enumerable.Range(0, 200).SelectMany(k => Jx2Attrs.Roll(w, w.Lvl, 4, new Rng(k))))
                 .First(a => a.J != null && Jx2Attrs.CURVE[a.K].Pct && Jx2Attrs.RangeOf(a, w, w.Lvl, out _, out _));

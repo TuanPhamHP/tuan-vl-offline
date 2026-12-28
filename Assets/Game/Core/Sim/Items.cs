@@ -130,7 +130,9 @@ namespace LacKiem.Sim
             if (fresh || !HasJx2Base(it)) RollJx2Base(it, t);
             // Dòng thuộc tính kiểu JX2 (Data/Jx2Attrs, đợt 7a): thay dòng của đồ lớp nền bằng dòng ngẫu nhiên JX2 theo phẩm chất, gieo bằng
             // RNG riêng của món nên không lệch chuỗi ngẫu nhiên chiến đấu; dòng cố định của mẫu không lưu trên món
-            if (fresh && Jx2Attrs.Loaded) it.Affix = Jx2Attrs.Roll(t, it.Lvl, it.Q, new Rng(it.Id * 7907 + 101));
+            // Món có mã bộ (đồ vàng có dòng cố định item_inhesion_attr: sư môn, chiến trường, Cửu Châu, Thái Hư, Tàng Kiếm, món theo bộ khác) chỉ có
+            // dòng cố định, không thêm dòng ngẫu nhiên theo phẩm chất (trang-bi-su-mon-chien-truong.md mục 8)
+            if (fresh && Jx2Attrs.Loaded) it.Affix = t.Set != 0 ? new List<Affix>() : Jx2Attrs.Roll(t, it.Lvl, it.Q, new Rng(it.Id * 7907 + 101));
             double m = 1 + 0.13 * it.Q;
             if (it.Slot == "weapon") { if (fresh) it.Atk = Js.Round(it.Atk * t.K); if (t.WType != null && Equipment.WEAPON_TYPES[t.WType] != null) it.WeaponType = t.WType; }
             else if (it.Slot == "ring") { if (!Tr(it.Atk)) it.Atk = Js.Round((2 + 0.8 * it.Lvl) * m); if (!Tr(it.Hp)) it.Hp = Js.Round((9 + 3.75 * it.Lvl) * m); }
@@ -156,6 +158,15 @@ namespace LacKiem.Sim
             return it;
         }
         static bool Tr(double v) => v != 0 && !double.IsNaN(v);
+        /// <summary>
+        /// Món đồ mặc JX2 (vũ khí, mão, áo, hạ y, trang sức) không thuộc hệ riêng ghi dòng vào Affix (Bát Quái, Thương Hải Châu, Kim Xà, Văn Sức,
+        /// ngoại trang): dòng trong Affix là dòng ngẫu nhiên hay dòng khai phong của Khí Phường
+        /// </summary>
+        public static bool JxGear(Item it)
+        {
+            if (it?.T == null || BatQuai.Is(it) || ThuongHai.Is(it) || KimXa.Is(it) || VanSuc.Is(it) || ThoiTrang.Is(it)) return false;
+            return it.Slot == "weapon" || it.Slot == "helm" || it.Slot == "armor" || it.Slot == "pants" || it.Slot == "ring";
+        }
 
         /// <summary>
         /// Hệ số chỉ số gốc ở cấp cường hóa p theo bảng JX2 (enhance_weapon, enhance_cloth/cap/shoe của server; trang duyệt "Duyệt đồ

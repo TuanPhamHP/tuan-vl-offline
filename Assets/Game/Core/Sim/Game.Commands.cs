@@ -72,6 +72,8 @@ namespace LacKiem.Sim
         void ToJx2Base()
         {
             if (!Jx2Items.Loaded) return; var c = C;
+            // Đổi dòng ngẫu nhiên cũ (đường cong của game) sang trị bảng server một lần cho mỗi save (trang-bi-su-mon-chien-truong.md mục 8)
+            bool toRaw = Jx2Attrs.Loaded && c.Mats[K_DONG_RAW] != 1;
             void Fix(Item it)
             {
                 if (it?.T == null) return; var t = Jx2Items.Get(it.T); if (t == null) return;
@@ -79,16 +81,22 @@ namespace LacKiem.Sim
                 it.Atk = 0; it.Def = 0; it.Hp = 0;
                 // Món theo bộ sinh trước 26/12/2026 ra phẩm Thường: đổi sang màu của bộ
                 if (t.Line != null) it.Q = TrangBiBo.SetQ(t);
-                // Bộ Cửu Châu, trang sức Thái Hư mua ở sạp, đấu giá hay rơi ngẫu nhiên trước 28/12/2026 mang dòng ngẫu nhiên theo phẩm Tốt, Hiếm,
-                // Cực phẩm: server không có dòng đó, bỏ đi, giữ dòng cố định của mẫu, cường hóa, khóa (docs/thiet-ke/trang-bi-su-mon-chien-truong.md mục 6)
-                if (TrangBiBo.FixedOnly(t) && it.Affix != null && it.Affix.Count > 0) it.Affix.Clear();
+                // Món có mã bộ (đồ vàng: Cửu Châu, Thái Hư, Tàng Kiếm, món theo bộ khác) mua ở sạp, đấu giá hay rơi ngẫu nhiên trước 28/12/2026 mang
+                // dòng ngẫu nhiên theo phẩm: server không có dòng đó, bỏ đi, giữ dòng cố định của mẫu, cường hóa, khóa (mục 6 tới 8 của tài liệu
+                // trang-bi-su-mon-chien-truong.md). Món của hệ riêng ghi dòng vào Affix (Bát Quái, Thương Hải Châu, Kim Xà, Văn Sức, ngoại trang) thì để nguyên
+                bool gear = Items.JxGear(it);
+                if (gear && t.Set != 0 && it.Affix != null && it.Affix.Count > 0) it.Affix.Clear();
+                else if (gear && toRaw && it.Affix != null) Jx2Attrs.ToServerLines(it.Affix, it.Lvl);
                 // Món theo bộ mà server khóa giao dịch (TrangBiBo.Locked): món đã có trong save cũng khóa, như nhận về từ server
                 if (TrangBiBo.Locked(t)) it.Bind = true;
             }
             foreach (var it in c.Bag) Fix(it);
             foreach (var k in c.Equip.Keys()) Fix(c.Equip[k]);
             if (c.Box != null) foreach (var it in c.Box) Fix(it);
+            if (Jx2Attrs.Loaded) c.Mats[K_DONG_RAW] = 1;
         }
+        /// <summary>Khóa c.Mats: save đã đổi dòng ngẫu nhiên sang trị bảng server (ToJx2Base, 28/12/2026)</summary>
+        public const string K_DONG_RAW = "dong_raw";
         /// <summary>
         /// Bộ đồ khởi đầu JX2 cho nhân vật mới (nền chiến đấu JX2: lực đánh là sát thương vũ khí cộng thuộc tính, tay không gần như không
         /// đánh được): vũ khí, mão, áo, hạ y cấp 1 phẩm thường, mặc luôn. Chỉ nhân vật cấp 1 chưa chơi giây nào, chưa có món nào; RNG riêng

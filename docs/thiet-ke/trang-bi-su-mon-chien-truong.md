@@ -252,3 +252,53 @@ Chủ dự án nói lúc 16:25 ngày 28/12/2026 rằng còn nhiều bộ khác c
 - Đồ Tàng Kiếm theo bảng đồ phần lớn có cột giao dịch 2 (232 trên 333 món), tức không giao dịch được ở bản offline. Lô đấu giá đồ Tàng Kiếm do chủ dự án duyệt sáng 28/12 nên chưa bỏ, chờ chủ dự án chọn.
 - Món khóa vẫn bán được cho thương nhân như cột 2 cho phép. Game chưa tách riêng cột 1 (không bán) và cột 3 (không bán thương nhân).
 - Không chạy sim theo yêu cầu chủ dự án 28/12. Bể đồ rơi ngẫu nhiên từ cấp 50 nay chỉ còn món thường của bảng (không mã bộ), nên chỉ số gốc của đồ rơi đổi theo mẫu thường cùng cấp.
+- Lô hiếm ở đấu giá (đợt sau cùng ngày): món theo bộ giao dịch được (dòng `cc`, `th`, `bo`, cột giao dịch 0, 3, 4, 5, cấp dưới 100, cấp không quá cấp người chơi cộng 10, đúng giới tính, lưu phái) vào lô đồ quý với trọng số `GiangHo.AUC_W_BO` 0,15, lấy từ phần Kim Xà (0,3 xuống 0,15) [Đ]. Món ra đúng màu của bộ, không khóa, giá thị trường theo `GiaCho.VangOf` của việc giá Chợ (`TrangBiBo.MarketPool`, `Game.AucSpecial`). Món khóa không vào lô nào.
+
+## 8. Dòng thuộc tính (option) của mọi loại đồ (28/12/2026)
+
+Chủ dự án nói lúc 17:05 và 17:25 ngày 28/12/2026 rằng option đồ vẫn sai, và mỗi món phải đúng số dòng, danh sách dòng được ra, khoảng trị từ A tới B và món nào chỉ có dòng cố định.
+
+**Nguồn [S].** `settings/item/item_attribute.txt` (trị a;b, tỉ lệ cấp 1 tới 7, cột "Thiết lập ngẫu nhiên"), `item_attr_match.txt` (chỗ được xuất hiện của dòng ma pháp, mã 1 tới 395), `item_inhesion_attr.txt`, `suit_attribute.txt`. Engine chia trị bảng cho 10 trên đồ (`jx2-combat-formula/tools/so2gamesvrd/README.md`). Cột "Thiết lập ngẫu nhiên" cho khoảng của cấp dòng: cấp 1 từ a/2 tới a, cấp n từ a + (n − 2)·b tới a + (n − 1)·b; dòng cờ 1 là đúng a + (n − 1)·b.
+
+**Lỗi tìm thấy và cách sửa.**
+
+| Loại đồ | Phần | Game cũ | Server | Đã sửa |
+|---|---|---|---|---|
+| Mọi loại món | Giới hạn chỗ xuất hiện "a;b" | Đọc thành hai số a và b. "0;127" chỉ chặn găng, nên 150 dòng chỉ có ở dạng cố định (Sức mạnh, Gân cốt, Tất cả thuộc tính…) gieo được trên mọi món khác; "0;11" chỉ cho găng và trảo | Khoảng a tới b: "0;127" là mọi món, "0;11" là mọi vũ khí; dòng 133 ghi chỉ "3;6", không "4;5", tức đao và thương | `Jx2Attrs.Ints` đọc khoảng |
+| Mọi loại món | Bể dòng ngẫu nhiên | Mọi dòng có tỉ lệ, lọc thêm theo loại dòng từng thấy cố định trên cùng ô (`MagicOfSlot`, luật của game) | Dòng của `item_attr_match` theo loại món | Bể theo `item_attr_match` (cột `match` mới của `attrs.tsv`). Dòng mã 396 trở lên (đồ vàng, bộ, hệ khác) có tỉ lệ nhưng không có trong bảng này thì không gieo [Đ] |
+| Dòng ngẫu nhiên | Trị số | Đường cong của game (tiềm năng trần 2 + 0,5 × cấp, Sinh lực 6 + 2 × cấp…), cấp trần bằng trần của game | Trị bảng chia 10 | `Jx2Attrs.Roll`, `RangeOf` lấy trị bảng; khoảng "(A – B)" trên thẻ là khoảng server ở các cấp dòng rút được tới cấp trần |
+| Dòng ngẫu nhiên | Dòng riêng của game | Khí Hải, Ý Chí, May Mắn, (Cao) Tất cả thuộc tính gieo trên mọi món | Không có | Bỏ. Hút máu, Tốc chạy giữ theo lời chủ dự án trước đây [Đ] |
+| Món thường có dòng cố định, đồ Tàng Kiếm | Dòng cố định | Nhân `FIXED_K` 0,6 trên đường cong của game | Trị bảng chia 10 | Mọi mẫu lấy trị bảng (`Jx2Attrs.FixedOf`) |
+| Bộ không có dòng (trước đợt 7) | Dòng thưởng bộ | Nhân `SET_K` 0,6 | Trị bảng chia 10 | Mọi bộ lấy trị bảng (`SuitLive`), bỏ `SET_K` |
+| Món có mã bộ (đồ vàng: Tàng Kiếm, Cửu Châu, Thái Hư, món theo bộ khác) | Dòng ngẫu nhiên | Gieo theo phẩm (Tàng Kiếm ở đấu giá phẩm Thần binh có 4 dòng) | Chỉ dòng cố định của `item_inhesion_attr` (không bảng rơi nào có các món này) [Đ: engine chưa đọc] | `Items.Fit` không gieo dòng ngẫu nhiên cho mẫu có mã bộ |
+| Vũ khí | Chữ dòng công nhỏ nhất, lớn nhất | In nửa số server (game tính mỗi dòng nửa dòng sát thương) | Số server | Chữ và khoảng chia lại hệ số (`ShowK`), làm tròn số server trước khi nhân |
+| Vũ khí Khí Phường | Dòng khai phong | Đường cong của game | Trị bảng chia 10 | `Game.Kf` lấy trị bảng |
+
+**Bể dòng ngẫu nhiên theo server** (dòng game có tác dụng): áo 17 loại dòng (Sinh lực, Sinh lực %, Nội lực, Nội lực %, điểm phòng ngự ngoại, nội, Phản đòn sát thương, kháng độc, giảm độc sát, hồi sinh lực, nội lực mỗi 10 giây, Thể lực, thời gian thọ thương…); mão 12 (thêm Tốc độ xuất chiêu, Hiệu quả thương dược, Nội lực tiêu hao); hạ y 11 (thêm Né tránh); trang sức 14 (thêm Tất cả thuộc tính, kinh nghiệm, Xác suất giảm nửa thọ thương); vũ khí 19 (công nhỏ nhất, lớn nhất, Ngoại công % hay Nội công % theo loại, Chính xác, chí mạng, tốc đánh, bỏ qua phòng ngự, giảm phòng thủ đối phương, độc sát, choáng, làm chậm, hồi khi hạ địch). Năm tiềm năng không gieo ngẫu nhiên trên món nào vì bảng ghi "0;127".
+
+**Món tiêu biểu, trước và sau** (món sinh từ mẫu ở phẩm nguồn của game: đồ Tàng Kiếm và đồ ngẫu nhiên phẩm Thần binh như lô đấu giá, đồ theo bộ ở phẩm của bộ; "bể" là số loại dòng ngẫu nhiên loại món đó có thể ra):
+
+| Món | Trước | Sau |
+|---|---|---|
+| Dương Định Trang, Tàng Kiếm 5x cấp 50 | 3 cố định (Né tránh +25, Hiệu quả thương dược +2,4%, Sinh lực +2,1%) và 4 ngẫu nhiên (Cơ Lực +22 (2 – 27), Sát thương, Tốc độ chạy, Nội công %) | 3 cố định: Né tránh +28, Hiệu quả thương dược +17,5%, Sinh lực +4%; không dòng ngẫu nhiên |
+| Tàng Kiếm Tử Kim mão, Hoàng Kim cấp 80 | 3 cố định (Tốc độ xuất chiêu +2,8%, Sinh lực +2,7%, Tất cả thuộc tính +8) và 4 ngẫu nhiên (Cơ Lực (2 – 42), Sinh lực (8 – 166), May Mắn (2 – 42), Tất cả thuộc tính (3 – 21)) | 3 cố định: Tốc độ xuất chiêu +20%, Sinh lực +8%, Tất cả thuộc tính +18; không dòng ngẫu nhiên |
+| Bát Bộ Thiên Long Đầu Khôi, sư môn bộ 4 | 3 cố định (đã đúng bảng), không khóa | Như cũ, khóa (cột giao dịch 2) |
+| Tống Thương Ưng Tướng Quân bào, chiến trường | 3 cố định (đã đúng bảng), không khóa | Như cũ, khóa (cột giao dịch 1) |
+| Cửu Châu-Truy Mệnh Cung | phẩm Thường, Phản Xạ +22, Sát thương +17, Tất cả thuộc tính +7 | Thần binh, Phản Xạ +35, Sát thương +140, Tất cả thuộc tính +20; khóa |
+| Thái Hư Huyễn Đái | phẩm Thường, Phản Xạ +14, Sinh lực +1,2% | Cực phẩm, Phản Xạ +25, Sinh lực +4%; giao dịch được |
+| Hạo Nguyệt-Tuyệt Trần Y | phẩm Thường, Ngoại công +8%, Sinh lực +9,8%, Sinh lực +38, Cảm Biến +26 | Thần binh, Ngoại công +12%, Sinh lực +12%, Sinh lực +1.500, Cảm Biến +45; khóa |
+| Hàng Vân Thúc đái, mão ngẫu nhiên cấp 48, Thần binh | 4 dòng trong bể 20: Cơ Lực (2 – 26), Sinh lực (7 – 102), May Mắn (2 – 26), Tất cả thuộc tính (3 – 13) | 4 dòng trong bể 12, ví dụ hồi sinh lực mỗi 10 giây (0,5% – 4%), Thể lực (5 – 70), Giảm độc sát (5% – 30%), Nội lực tiêu hao (3,5% – 19%) |
+| Thiên Giáng bào, áo ngẫu nhiên cấp 70, Thần binh | 4 dòng trong bể 24: Nội lực % (1,5% – 14,5%), Sát thương (6 – 44), May Mắn (2 – 37), thời gian thọ thương | 4 dòng trong bể 17, ví dụ Phản đòn sát thương (1,5% – 15%), Thể lực (5 – 100), thời gian thọ thương (10% – 40%), điểm phòng ngự nội công (3 – 30) |
+| Bách Chiến, mão ngẫu nhiên cấp 86, Thần binh | 4 dòng trong bể 20: Cơ Lực (2 – 45), Sinh lực (9 – 178), May Mắn (2 – 45), Tất cả thuộc tính (3 – 23) | 4 dòng trong bể 12, ví dụ Nội lực (3 – 30), Thể lực (5 – 100), Giảm độc sát (5% – 40%), Hiệu quả thương dược (5% – 40%) |
+| Thiên Địa Huyền Hoàng Dao, đao ngẫu nhiên cấp 70, Thần binh | 4 dòng trong bể 28: Cơ Lực (2 – 37), Sát thương (6 – 44), Hút máu, Chính xác (7 – 73) | 4 dòng trong bể 19, ví dụ Ngoại công nhỏ nhất trên vũ khí (3 – 30), độ tập trung (1% – 8%), Hút máu, giảm ngoại phòng đối phương (1% – 10%) |
+
+**Save cũ.** Lúc nạp, món có mã bộ bỏ dòng ngẫu nhiên. Món thường đổi dòng ngẫu nhiên sang trị bảng một lần cho mỗi save (`ToServerLines`, cờ `c.Mats["dong_raw"]`): trị gốc của bảng lấy lại từ trị cũ, rồi tính như dòng mới cùng cấp dòng. Dòng Khí Hải, Ý Chí, May Mắn, (Cao) Tất cả thuộc tính bị xóa. Không đổi `SAVE_V`.
+
+**[Đ] và chờ chốt (chưa đọc được hàm sinh đồ của engine, bung `SO2GameSvrD` lần này không thành).**
+
+- Số dòng ngẫu nhiên theo phẩm giữ của game: Tốt 1, Hiếm 2, Cực phẩm 3, Thần binh 4, không vượt bể. Server có 6 ô ma pháp trong `AddItem` và `item_setting.ini` có trọng số Green, Purple, nhưng luật trong engine.
+- Cấp dòng trần theo cấp đồ giữ `Jx2Attrs.CapLevel` (cấp 1–9 tối đa 2 … từ 65 cấp 7).
+- Dòng game chưa có tác dụng không gieo. Dòng kích hoạt khi đánh trúng (độc sát, giảm phòng thủ…) giữ cách quy riêng của game.
+- Tên năm tiềm năng giữ tên game (Cơ Lực, Nội Năng, Thể Chất, Phản Xạ, Cảm Biến cho Sức mạnh, Nội công, Gân cốt, Thân pháp, Linh hoạt của client), vì bảng tiềm năng của game dùng các tên này.
+- Ngoại trang (uẩn linh, chuyển sinh) vẫn nhân 0,6 theo `thoi-trang.md` mục 9.
+- Đồ rơi mạnh hơn nhiều chỗ (ví dụ Sinh lực điểm tới 400, Sinh lực % tới 15% ở cấp dòng 7) nhưng không còn tiềm năng ngẫu nhiên. Đây là đổi cân bằng chung, cần phiên chính cho chạy sim nếu muốn đo.

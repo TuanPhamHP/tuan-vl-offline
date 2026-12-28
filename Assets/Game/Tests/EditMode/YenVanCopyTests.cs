@@ -118,8 +118,10 @@ namespace LacKiem.Tests
         public void SaoChepAutoVaDongDoiDanhXong()
         {
             // Người chơi tự trả lệnh mở Sao chép; auto đi tới Lạc Phi mở ải 6, cả đội (auto và bot đồng đội) đánh boss gần nhất tới hết năm boss.
-            // Máu server (22 triệu cho năm boss) đội cấp 95 chưa hạ kịp trong 5 phút (mục 9 tài liệu), nên test hạ hệ số máu như khi soi kịch bản
-            double hk = YenVan.HP_K; YenVan.HP_K = 0.3;
+            // Máu server (22 triệu cho năm boss) đội cấp 95 chưa hạ kịp trong 5 phút (mục 9 tài liệu), nên test hạ hệ số máu như khi soi kịch bản.
+            // Từ 28/12/2026 dòng đồ theo server (trang-bi-su-mon-chien-truong.md mục 8: đồ ngẫu nhiên không còn dòng tiềm năng, đồ vàng không có
+            // dòng ngẫu nhiên) nên đội đánh chậm hơn: với 0,3 đội cần khoảng 557 giây, hạ xuống 0,15 để test vẫn soi kịch bản trong một lượt
+            double hk = YenVan.HP_K; YenVan.HP_K = 0.15;
             try
             {
                 var g = AtCopyPrep(); g.C.Bot.AutoQuest = false; Assert.IsTrue(g.YvCopy()); var y = g.Dungeon.Yv;

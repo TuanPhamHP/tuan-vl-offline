@@ -50,10 +50,9 @@ namespace LacKiem.Tests
                 Assert.AreEqual(tr, t.Trade, 1e-9, id + " cột giao dịch");
                 Assert.AreEqual(tr == 1 || tr == 2, TrangBiBo.Locked(t), id);
             }
-            // Dòng cố định của mọi món theo bộ lấy đúng trị bảng chia 10 (như sư môn): Viêm Đế giáp 389:7 là sinh lực tối đa
+            // Dòng cố định của mọi mẫu (cả đồ Tàng Kiếm, món thường) lấy đúng trị bảng chia 10 như engine, không nhân FIXED_K
             foreach (var t in Jx2Items.ALL)
             {
-                if (!TrangBiBo.FixedOnly(t)) continue;
                 foreach (var f in Jx2Attrs.FixedOf(t))
                 {
                     var raw = Jx2Attrs.Line(f.Row, f.Lv, 0.5, t.Lvl, 1, true);
@@ -61,6 +60,51 @@ namespace LacKiem.Tests
                     for (int i = 0; i < raw.Count; i++) Assert.AreEqual(raw[i].V, f.Live[i].V, 1e-9, t.Id + " dòng " + f.Row.Id);
                 }
             }
+        }
+
+        /// <summary>Bể dòng ngẫu nhiên của loại món detail theo item_attr_match của server (khoảng "a;b"), như Jx2Attrs.Pool</summary>
+        static bool InServerPool(AttrRow r, int detail) =>
+            r.Match && r.RateSum > 0 && r.Src != 1 && (r.Only.Length == 0 || System.Array.IndexOf(r.Only, detail) >= 0) && System.Array.IndexOf(r.Not, detail) < 0;
+
+        [Test]
+        public void DongNgauNhienTheoServer()
+        {
+            // Bảng server ghi "a;b" là khoảng: "0;127" là mọi món (dòng chỉ có ở dạng cố định), "0;11" mọi vũ khí; dòng 133 chỉ đao, thương
+            var r133 = Jx2Attrs.Get("133"); Assert.IsTrue(System.Array.IndexOf(r133.Only, 3) >= 0 && System.Array.IndexOf(r133.Only, 6) >= 0 && System.Array.IndexOf(r133.Not, 4) >= 0);
+            Assert.AreEqual(128, Jx2Attrs.Get("246").Not.Length, "Sức mạnh 246 không xuất hiện trên mọi món 0..127");
+            // Nhiều mẫu thường ở mọi ô, cấp 10 tới 99, phẩm 1 tới 4: số dòng bằng bậc phẩm (không vượt bể), dòng nằm trong bể server của loại món,
+            // trị trong khoảng của cấp dòng (cấp 1 từ a/2, cấp n từ a + (n − 2)·b tới a + (n − 1)·b, chia 10), cấp dòng không quá cấp trần
+            int n = 0;
+            foreach (var slot in new[] { "weapon", "helm", "armor", "pants", "ring" })
+                for (int lv = 10; lv <= 95; lv += 15)
+                    foreach (var t in Jx2Items.Candidates(slot, lv, null, "nam", "daogia").Take(3))
+                    {
+                        int detail = int.Parse(t.Id.Split('_')[0]);
+                        for (int q = 1; q <= 4; q++)
+                            for (int s = 0; s < 6; s++)
+                            {
+                                var l = Jx2Attrs.Roll(t, t.Lvl, q, new Rng(s * 101 + q * 7 + lv));
+                                Assert.LessOrEqual(Jx2Attrs.Lines(l).Count, q, t.Id);
+                                foreach (var a in l)
+                                {
+                                    n++;
+                                    if (a.J == null) { Assert.That(a.K == "leech" || a.K == "speed", a.K); continue; }
+                                    var r = Jx2Attrs.Get(a.J); Assert.IsTrue(InServerPool(r, detail), t.Id + " dòng " + a.J + " ngoài bể server");
+                                    Assert.LessOrEqual(a.L, Jx2Attrs.CapLevel(t.Lvl), t.Id);
+                                    if (a.K.StartsWith("proc_")) continue;
+                                    int ix = (int)(a.I ?? 0), lvl = (int)a.L; Assert.IsTrue(Jx2Attrs.MagicKey(r.Magics[ix], out _, out double mk));
+                                    double div = Jx2Attrs.RAW_DIV * (Jx2Attrs.CURVE[a.K].Pct ? 100 : 1);
+                                    double lo = Jx2Attrs.RawMin(r, lvl, ix) / div * System.Math.Abs(mk), hi = Jx2Attrs.RawMax(r, lvl, ix) / div * System.Math.Abs(mk);
+                                    double v = System.Math.Abs(a.V), tol = Jx2Attrs.CURVE[a.K].Pct ? 1e-4 : 1;
+                                    Assert.That(v, Is.InRange(System.Math.Min(lo, 1) - tol, hi + tol), t.Id + " " + a.K + " cấp " + lvl);
+                                }
+                            }
+                    }
+            Assert.Greater(n, 500);
+            // Món có mã bộ ở phẩm cao (như đồ Tàng Kiếm ở đấu giá phẩm Thần binh) cũng không có dòng ngẫu nhiên: chỉ dòng cố định của mẫu
+            foreach (var t in Jx2Items.ALL)
+                if (t.Set != 0 && (t.Slot == "helm" || t.Slot == "weapon") && t.Lvl < 100)
+                    Assert.AreEqual(0, Items.FromTpl(t, 77, "vodang", 4).Affix.Count, t.Id + " " + t.Name);
         }
 
         [Test]
@@ -80,6 +124,28 @@ namespace LacKiem.Tests
                 Assert.IsNotNull(Jx2Items.Get(it.T), "món " + i + " cấp " + it.Lvl + " ô " + it.Slot);
                 Assert.AreEqual(0, Jx2Items.Get(it.T).Set, it.T);
             }
+        }
+
+        [Test]
+        public void LoHiemODauGia()
+        {
+            // Chủ dự án 16:40: món theo bộ giao dịch được thì có trên Chợ (lô đồ quý ở đấu giá, như đồ Tàng Kiếm), món khóa thì không
+            var c = Chars.NewChar("Thiếu hiệp", new NewLook { Gender = "nam" }, BotConfig.DefaultBot(), Economy.SIM_EPOCH + 13 * 3600e3);
+            c.Lvl = 85; c.Money = 1e10; var g = new Game(c, 3) { GhOn = true }; g.Enter(World.HOME);
+            for (int k = 0; k < 20; k++) { g.Tick(0.05); g.Events.Clear(); }
+            int bo = 0; double s0 = Game.AucSlotOf(c.Epoch);
+            for (int s = 0; s < 12; s++)
+            {
+                c.Epoch = Game.AucStartMs(s0 + 1 + s) + 10000; for (int k = 0; k < 22; k++) { g.Tick(0.05); g.Events.Clear(); }
+                foreach (var lot in g.AucLots())
+                {
+                    var t = lot.It?.T != null ? Jx2Items.Get(lot.It.T) : null; if (t == null || t.Set == 0) continue;
+                    Assert.IsFalse(TrangBiBo.Locked(t), t.Id + " " + t.Name + " khóa mà lên Chợ");
+                    if (!TrangBiBo.FixedOnly(t)) continue;
+                    bo++; Assert.IsFalse(lot.It.Bind == true, t.Id); Assert.AreEqual(TrangBiBo.SetQ(t), lot.It.Q, 1e-9, t.Id); Assert.Greater(lot.Market, 0);
+                }
+            }
+            Assert.Greater(bo, 0, "có lô món theo bộ giao dịch được");
         }
 
         [Test]

@@ -420,7 +420,9 @@ for _r in json.load(open(os.path.join(IT, 'suit_attribute.json'), encoding='utf-
         if ('Số hiệu' in _k or 'Mã số' in _k) and _v: used.add(str(_v))
 # Một dòng có tới 3 hiệu ứng (magic): hiệu ứng 1 ở cột magic, a, b; hiệu ứng 2, 3 ở cuối (miêu tả ghi /1, /2, /3 cho từng hiệu ứng)
 ATTR_COLS = ['id', 'magic', 'a', 'b', 'flag', 'trig', 'desc', 'r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7', 'only', 'not', 'src', 'group', 'magic2', 'a2', 'b2', 'magic3', 'a3', 'b3',
-             'prob', 'd1', 'd2', 'd3', 'd4', 'd5', 'd6', 'd7']
+             'prob', 'd1', 'd2', 'd3', 'd4', 'd5', 'd6', 'd7', 'match']
+# match: 1 khi dòng có trong item_attr_match.txt của server (bảng giới hạn chỗ xuất hiện của dòng ma pháp, mã 1..395), tức dòng được gieo
+# ngẫu nhiên; dòng sau này (đồ vàng, bộ, hệ khác) không có ở đó thì chỉ ở dạng cố định (Jx2Attrs.Pool; trang-bi-su-mon-chien-truong.md mục 8)
 n_attr = 0
 with open(os.path.join(OUT, 'attrs.tsv'), 'w', encoding='utf-8') as fh:
     fh.write('# Sinh bởi Tools/Jx2Gen/gen_items.py, đừng sửa tay. Cột: ' + ' '.join(ATTR_COLS) + '\n')
@@ -434,7 +436,7 @@ with open(os.path.join(OUT, 'attrs.tsv'), 'w', encoding='utf-8') as fh:
         lm = limits.get(aid, {})
         fh.write('\t'.join(str(c) for c in [aid, r[A_MAGIC], a, b, r.get(A_FLAG) or 0, r.get(A_TRIG) or 0, clean(str(r.get(A_DESC) or '')).replace('<enter>', ' ')]
                             + rates + [lm.get(L_ONLY, ''), lm.get(L_NOT, ''), lm.get(L_SRC, ''), lm.get(L_GRP, '')] + more
-                            + [r.get(A_PROB) or 0] + [r.get(c) or 0 for c in A_DUR]) + '\n')
+                            + [r.get(A_PROB) or 0] + [r.get(c) or 0 for c in A_DUR] + [1 if aid in limits else 0]) + '\n')
         n_attr += 1
 
 # Trang bị theo bộ (docs/thiet-ke/trang-bi-su-mon-chien-truong.md): dòng sư môn (bộ 1–5) và dòng chiến trường (bậc theo thứ tự nâng của

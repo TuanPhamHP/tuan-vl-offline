@@ -65,7 +65,8 @@ namespace LacKiem.Sim
             if (lines == null) { Log("Vì kỹ xảo khai phong đã dùng không phù hợp dẫn đến vũ khí bị tổn hại.", "bad"); return null; }
             var it = Items.FromTpl(tp, c.NextId++, c.Sect);
             it.Affix = new List<Affix>();
-            foreach (var l in lines) it.Affix.AddRange(Jx2Attrs.Line(Jx2Attrs.Get(l.Attr.ToString()), l.Lv, rng.Next(), tp.Lvl));
+            // Trị đúng bảng chia 10 như engine (28/12/2026, như dòng ngẫu nhiên của đồ rơi)
+            foreach (var l in lines) it.Affix.AddRange(Jx2Attrs.Line(Jx2Attrs.Get(l.Attr.ToString()), l.Lv, rng.Next(), tp.Lvl, 1, true));
             it.Q = lines.Count;
             c.Bag.Add(it);
             Emit(new LootEvent { Kind = "item", Text = Items.ItemName(it), Q = it.Q });

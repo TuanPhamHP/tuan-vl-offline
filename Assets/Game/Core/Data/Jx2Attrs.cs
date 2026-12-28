@@ -1,9 +1,10 @@
 // Dòng thuộc tính của đồ JX2 (đợt 7a, chủ dự án duyệt ở trang "Duyệt thuộc tính đồ JX2" 22/12/2026). Nguồn: bảng item_attribute của
 // server (Jx2Data/attrs.tsv, Tools/Jx2Gen/gen_items.py sinh), dòng cố định của từng mẫu ở cột "fixed" của bảng mẫu (item_inhesion_attr).
-// JX2 quyết định dòng nào, cấp mấy (1..7), ngẫu nhiên trong khoảng nào; độ lớn theo đường cong của game (CURVE), dòng mạnh nhất có thể ở
-// cấp đồ đó (cấp trần CapLevel) bằng trần của game, nên nhịp lên cấp giữ như đã đo bằng sim. Năm thuộc tính gốc JX2 vào tiềm năng cùng
-// nghĩa; Khí Hải, Ý Chí, May Mắn, Hút máu, Tốc chạy và (Cao) Tất cả thuộc tính là dòng riêng của game. Dòng lõi chưa tính được (theo
-// chiêu, kích hoạt khi đánh trúng, hệ thống chưa có) vẫn hiện trên thẻ đồ nhưng không có tác dụng và không rơi ngẫu nhiên.
+// JX2 quyết định dòng nào (bể theo item_attr_match của server), cấp mấy (1..7), ngẫu nhiên trong khoảng nào; từ 28/12/2026 trị số đúng bảng
+// chia 10 như engine (dòng cố định, dòng bộ, dòng ngẫu nhiên; trước dòng ngẫu nhiên theo đường cong CURVE của game, dòng cố định của món
+// thường nhân FIXED_K). Món có mã bộ chỉ có dòng cố định (Items.Fit). Năm thuộc tính gốc JX2 vào tiềm năng cùng nghĩa; Hút máu, Tốc chạy
+// là dòng riêng của game còn giữ. Dòng kích hoạt khi đánh trúng giữ cách quy riêng của game. Dòng lõi chưa tính được (theo chiêu, hệ thống
+// chưa có) vẫn hiện trên thẻ đồ nhưng không có tác dụng và không rơi ngẫu nhiên. Tài liệu: trang-bi-su-mon-chien-truong.md mục 8.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -26,7 +27,11 @@ namespace LacKiem.Data
         public int Trig;
         /// <summary>Tỉ lệ xuất hiện của cấp 1..7 (thang 1.000.000); tổng 0 là dòng chỉ có ở dạng cố định</summary>
         public double[] Rate = new double[7];
-        /// <summary>Loại món (detail của JX2) chỉ được có, không được có dòng này; rỗng là không giới hạn</summary>
+        /// <summary>
+        /// Loại món (detail của JX2) chỉ được có, không được có dòng này; rỗng là không giới hạn. Bảng server ghi "a;b" là khoảng a tới b
+        /// (item_attr_match.txt: "0;11" mọi vũ khí, "0;127" mọi món tức dòng chỉ có ở dạng cố định; dòng 133 ghi chỉ "3;6", không "4;5" là đao,
+        /// thương), không phải danh sách hai số
+        /// </summary>
         public int[] Only = new int[0], Not = new int[0];
         /// <summary>Nguồn: 1 chỉ từ kỹ năng sống (không rơi từ quái), 2 quái rơi, 0 không ghi</summary>
         public int Src;
@@ -34,6 +39,8 @@ namespace LacKiem.Data
         /// <summary>Dòng kích hoạt khi đánh trúng (đợt 7c): xác suất mỗi lần trúng (0..1) và thời gian hiệu quả theo cấp 1..7 (giây; 0 là bảng gốc bỏ trống)</summary>
         public double Prob;
         public double[] Dur = new double[7];
+        /// <summary>Dòng có trong item_attr_match.txt của server (bảng giới hạn chỗ xuất hiện của dòng ma pháp): chỉ các dòng này gieo ngẫu nhiên</summary>
+        public bool Match;
     }
 
 
@@ -74,16 +81,22 @@ namespace LacKiem.Data
                 r.Magics[0] = r.Magic; r.As[0] = r.A; r.Bs[0] = r.B;
                 for (int i = 1; i < 3; i++) if (f.Length > 15 + 3 * i + 2 && f[15 + 3 * i].Length > 0) { r.Magics[i] = f[15 + 3 * i]; r.As[i] = N(16 + 3 * i); r.Bs[i] = N(17 + 3 * i); }
                 if (f.Length > 31) { r.Prob = N(24) / 1000; for (int i = 0; i < 7; i++) r.Dur[i] = N(25 + i) / 18; }
+                if (f.Length > 32) { r.Match = f[32] == "1"; hasMatch = true; }
                 BY_ID[r.Id] = r;
             }
         }
-        public static void Unload() { BY_ID.Clear(); SUITS.Clear(); Reset(); }
+        public static void Unload() { BY_ID.Clear(); SUITS.Clear(); hasMatch = false; Reset(); }
+        /// <summary>Bảng có cột match (attrs.tsv sinh từ 28/12/2026); bảng cũ không có thì không lọc theo cột này</summary>
+        static bool hasMatch;
         /// <summary>Bỏ bộ đệm tính từ bảng mẫu (Jx2Items nạp lại hay bỏ bảng thì gọi)</summary>
-        public static void Reset() { pools.Clear(); slotMagic = null; BatQuai.Reset(); }
+        public static void Reset() { pools.Clear(); BatQuai.Reset(); }
+        /// <summary>Ô loại món của item_attr_match: một số, hay "a;b" là mọi số từ a tới b (trước 28/12/2026 đọc nhầm thành hai số a, b)</summary>
         static int[] Ints(string s)
         {
             if (string.IsNullOrEmpty(s)) return new int[0];
-            var l = new List<int>(); foreach (var x in s.Split(';')) if (int.TryParse(x, out var v)) l.Add(v);
+            var p = s.Split(';'); var l = new List<int>();
+            if (p.Length == 2 && int.TryParse(p[0], out var a) && int.TryParse(p[1], out var b) && b >= a) { for (int v = a; v <= b; v++) l.Add(v); return l.ToArray(); }
+            foreach (var x in p) if (int.TryParse(x, out var v)) l.Add(v);
             return l.ToArray();
         }
         public static AttrRow Get(string id) => id != null && BY_ID.TryGetValue(id, out var r) ? r : null;
@@ -99,8 +112,6 @@ namespace LacKiem.Data
 
         public const string SUITS_TSV = "jx2-suits.tsv", SRC_SUITS = "suits.tsv";
         public static readonly Dictionary<string, SuitDef> SUITS = new Dictionary<string, SuitDef>();
-        /// <summary>Hệ số chung của dòng thưởng bộ, như dòng cố định (chỉnh theo sim 64 giờ)</summary>
-        public const double SET_K = 0.6;
 
         /// <summary>Nạp bảng bộ đồ (Jx2Data/suits.tsv: set, tên, số ô, mã:cấp,...); cần nạp bảng dòng thuộc tính trước</summary>
         public static void LoadSuits(string tsv)
@@ -135,18 +146,19 @@ namespace LacKiem.Data
         public static int SuitNeed(SuitDef d, int k) { for (int n = 2; n <= d.Slots; n++) if (SuitOn(d, n) >= k) return n; return d.Slots; }
 
         /// <summary>
-        /// Hiệu ứng có tác dụng của dòng thưởng thứ i của bộ (quy đổi ở cấp đồ thấp nhất của bộ, nhân SET_K). Bộ của trang bị theo bộ (sư
-        /// môn, chiến trường: món có ItemTpl.Line) lấy đúng trị bảng server, không nhân SET_K (docs/thiet-ke/trang-bi-su-mon-chien-truong.md mục 1)
+        /// Hiệu ứng có tác dụng của dòng thưởng thứ i của bộ (quy đổi ở cấp đồ thấp nhất của bộ), đúng trị bảng server chia 10
+        /// (docs/thiet-ke/trang-bi-su-mon-chien-truong.md mục 1, mục 8)
         /// </summary>
         public static Affix[] SuitLive(SuitDef d, int i)
         {
             if (d.Live == null)
             {
-                double lvl = double.MaxValue; bool raw = false;
-                foreach (var t in Jx2Items.ALL) if (t.Set != 0 && Js.Num(t.Set) == d.Id) { if (t.Lvl < lvl) lvl = t.Lvl; raw |= t.Line != null; }
+                double lvl = double.MaxValue;
+                foreach (var t in Jx2Items.ALL) if (t.Set != 0 && Js.Num(t.Set) == d.Id && t.Lvl < lvl) lvl = t.Lvl;
                 if (lvl == double.MaxValue) lvl = 1;
                 d.Live = new Affix[d.Lines.Count][];
-                for (int k = 0; k < d.Lines.Count; k++) d.Live[k] = Line(d.Lines[k].Row, d.Lines[k].Lv, 0.5, lvl, raw ? 1 : SET_K, raw).ToArray();
+                // Mọi bộ lấy đúng trị bảng chia 10 như engine (28/12/2026; trước chỉ bộ có ItemTpl.Line, bộ khác nhân SET_K 0,6)
+                for (int k = 0; k < d.Lines.Count; k++) d.Live[k] = Line(d.Lines[k].Row, d.Lines[k].Lv, 0.5, lvl, 1, true).ToArray();
             }
             return d.Live[i];
         }
@@ -304,10 +316,13 @@ namespace LacKiem.Data
         public static readonly string[] POT5 = { "coluc", "noinang", "thechat", "phanxa", "cambien" };
 
         /// <summary>Dòng riêng của game rơi ngẫu nhiên cùng dòng JX2: khóa và ô được có (null là mọi ô); bản Cao chỉ từ phẩm Cực phẩm</summary>
+        /// <remarks>
+        /// 28/12/2026 bỏ Khí Hải, Ý Chí, May Mắn, (Cao) Tất cả thuộc tính: server không có các dòng này (chủ dự án: "các option đồ vẫn sai").
+        /// Giữ Hút máu, Tốc chạy theo lời chủ dự án trước đó ("bỏ Tiền rơi, giữ Hút máu, Tốc chạy") [Đ]
+        /// </remarks>
         static readonly (string K, string[] Slots, double MinQ)[] OWN =
         {
-            ("khihai", null, 0), ("ychi", null, 0), ("mayman", null, 0),
-            ("leech", new[] { "weapon", "ring" }, 0), ("speed", new[] { "pants" }, 0), ("allPot8", null, 3),
+            ("leech", new[] { "weapon", "ring" }, 0), ("speed", new[] { "pants" }, 0),
         };
 
         /// <summary>Cấp dòng cao nhất có thể ở cấp đồ lvl (trang duyệt: cấp 1–9 tối đa 2, 10–19 cấp 3, 20–34 cấp 4, 35–49 cấp 5, 50–64 cấp 6, từ 65 cấp 7)</summary>
@@ -316,7 +331,10 @@ namespace LacKiem.Data
         public static double RawMin(AttrRow r, int n, int i = 0) => r.Flag == 1 ? RawMax(r, n, i) : n <= 1 ? r.As[i] / 2 : r.As[i] + (n - 2) * r.Bs[i];
         public static double RawMax(AttrRow r, int n, int i = 0) => n <= 1 ? r.As[i] : r.As[i] + (n - 1) * r.Bs[i];
 
-        /// <summary>Hệ số chung của dòng cố định so với dòng ngẫu nhiên cùng cấp (chỉnh theo sim 64 giờ nếu đồ quá mạnh)</summary>
+        /// <summary>
+        /// Hệ số dòng của ngoại trang (ThoiTrang.UlEffect, ChuyenSinhTrang: thoi-trang.md mục 9 chọn nhân 0,6 vì bản gốc quá mạnh). Từ 28/12/2026
+        /// đồ mặc (dòng cố định, dòng bộ, dòng ngẫu nhiên) không nhân hệ số này nữa
+        /// </summary>
         public const double FIXED_K = 0.6;
 
         /// <summary>
@@ -340,7 +358,13 @@ namespace LacKiem.Data
                 // Kích hoạt khi trúng: làm chậm lấy phần từ bảng gốc (500 là 50%), choáng, định thân lấy số giây của cấp
                 if (key == "proc_slow" || key == "proc_atkslow") v = Math.Max(0.1, Math.Min(0.6, RawMax(r, n, i) / 1000));
                 else if (key == "proc_stun" || key == "proc_root") v = DurAt(r, n);
-                v = d.Pct ? Math.Round(v, 4) : key.StartsWith("proc_", StringComparison.Ordinal) ? Math.Round(v, 2) : Math.Sign(v) * Math.Max(1, Js.Round(Math.Abs(v)));
+                // Điểm theo trị bảng (hệ số k = 1): làm tròn số server rồi mới nhân hệ số của MAGIC, để chữ in đúng số server (dòng công nhỏ nhất,
+                // lớn nhất trên vũ khí tính nửa dòng sát thương: số server 15 vào chỉ số 7,5 chứ không làm tròn thành 8 rồi in 16)
+                if (asRaw && !d.Pct && k == 1 && !key.StartsWith("proc_", StringComparison.Ordinal) && mk != 0)
+                {
+                    double sv = v / mk; v = Math.Sign(sv) * Math.Max(1, Js.Round(Math.Abs(sv))) * mk;
+                }
+                else v = d.Pct ? Math.Round(v, 4) : key.StartsWith("proc_", StringComparison.Ordinal) ? Math.Round(v, 2) : Math.Sign(v) * Math.Max(1, Js.Round(Math.Abs(v)));
                 res.Add(new Affix { K = key, V = v, J = r.Id, L = n, I = i > 0 ? i : (double?)null });
             }
             return res;
@@ -357,8 +381,9 @@ namespace LacKiem.Data
                 {
                     var kv = pair.Split(':'); var r = Get(kv[0]); if (r == null) continue;
                     int n = kv.Length > 1 && int.TryParse(kv[1], out var x) ? Math.Max(1, Math.Min(7, x)) : 1;
-                    // Trang bị theo bộ (ItemTpl.Line) lấy đúng trị bảng server, không nhân FIXED_K
-                    l.Add(new FixedLine { Row = r, Lv = n, Live = Line(r, n, 0.5, t.Lvl, t.Line != null ? 1 : FIXED_K, t.Line != null).ToArray() });
+                    // Mọi mẫu lấy đúng trị bảng server chia 10 như engine (28/12/2026; trước chỉ món theo bộ có ItemTpl.Line, món khác nhân FIXED_K
+                    // 0,6 trên đường cong của game, như đồ Tàng Kiếm)
+                    l.Add(new FixedLine { Row = r, Lv = n, Live = Line(r, n, 0.5, t.Lvl, 1, true).ToArray() });
                 }
             var live = new List<Affix>(); foreach (var f in l) live.AddRange(f.Live);
             t.FixedLive = live.ToArray();
@@ -371,36 +396,23 @@ namespace LacKiem.Data
 
         /* ---------- Dòng ngẫu nhiên ---------- */
 
-        /// <summary>Loại dòng có tác dụng mà JX2 từng gắn cố định trên món của từng ô: dòng ngẫu nhiên của ô chỉ rút trong các loại này</summary>
-        static Dictionary<string, HashSet<string>> slotMagic;
         static readonly Dictionary<string, List<AttrRow>> pools = new Dictionary<string, List<AttrRow>>();
 
-        static HashSet<string> MagicOfSlot(string slot)
-        {
-            if (slotMagic == null)
-            {
-                slotMagic = new Dictionary<string, HashSet<string>>();
-                foreach (var t in Jx2Items.ALL)
-                {
-                    if (!slotMagic.TryGetValue(t.Slot, out var set)) slotMagic[t.Slot] = set = new HashSet<string>();
-                    foreach (var f in FixedOf(t)) if (f.Live.Length > 0 && KeyOf(f.Row) != null) set.Add(f.Row.Magic);
-                }
-            }
-            return slotMagic.TryGetValue(slot, out var s) ? s : new HashSet<string>();
-        }
-
         /// <summary>
-        /// Dòng JX2 rơi được trên món ô slot, loại detail: dòng có tỉ lệ, phát sinh khi mặc, có tác dụng, loại có trên ô này, đúng giới hạn
-        /// xuất hiện, không phải dòng chỉ từ kỹ năng sống; mỗi loại lấy một dòng đại diện (tổng tỉ lệ lớn nhất)
+        /// Dòng JX2 rơi được trên món ô slot, loại detail: dòng có tỉ lệ, phát sinh khi mặc, có tác dụng, đúng giới hạn loại món của server,
+        /// không phải dòng chỉ từ kỹ năng sống; mỗi loại lấy một dòng đại diện (tổng tỉ lệ lớn nhất)
         /// </summary>
         static List<AttrRow> Pool(string slot, int detail)
         {
             string key = slot + "|" + detail;
             if (pools.TryGetValue(key, out var l)) return l;
-            var allow = MagicOfSlot(slot); var best = new Dictionary<string, AttrRow>();
+            var best = new Dictionary<string, AttrRow>();
             foreach (var r in BY_ID.Values)
             {
-                if (r.RateSum <= 0 || KeyOf(r) == null || !allow.Contains(r.Magic) || r.Src == 1) continue;
+                // Bể dòng theo server (item_attr_match.txt): dòng có tỉ lệ, không chỉ từ kỹ năng sống, đúng giới hạn loại món. Trước 28/12/2026 còn
+                // lọc theo loại dòng từng thấy cố định trên ô (MagicOfSlot), không phải luật server. Dòng game chưa có tác dụng thì bỏ [Đ]
+                // Chỉ dòng của item_attr_match gieo ngẫu nhiên (mã 1..395 cổ điển); dòng thêm sau cho đồ vàng, bộ, hệ khác chỉ ở dạng cố định [Đ: engine chưa đọc]
+                if (r.RateSum <= 0 || KeyOf(r) == null || r.Src == 1 || (hasMatch && !r.Match)) continue;
                 if (r.Only.Length > 0 && Array.IndexOf(r.Only, detail) < 0) continue;
                 if (Array.IndexOf(r.Not, detail) >= 0) continue;
                 if (!best.TryGetValue(r.Magic, out var o) || r.RateSum > o.RateSum || (r.RateSum == o.RateSum && string.CompareOrdinal(r.Id, o.Id) < 0)) best[r.Magic] = r;
@@ -448,7 +460,8 @@ namespace LacKiem.Data
                 cand.RemoveAll(c => (c.Own ?? KeyOf(c.R)) == key || (pick.Own == null && c.Own == null && !string.IsNullOrEmpty(pick.R.Group) && c.R.Group == pick.R.Group));
                 if (!usedKey.Add(key)) { i--; continue; }
                 int n = PickLevel(pick.R, cap, rng); double roll = rng.Next();
-                if (pick.Own == null) res.AddRange(Line(pick.R, n, roll, lvl));
+                // Trị đúng bảng chia 10 như engine (28/12/2026; trước theo đường cong của game CURVE, trần ở cấp trần bằng trần của game)
+                if (pick.Own == null) res.AddRange(Line(pick.R, n, roll, lvl, 1, true));
                 else res.Add(new Affix { K = pick.Own, V = OwnV(CURVE[pick.Own], proto, n, roll, lvl), L = n });
             }
             return res;
@@ -461,6 +474,30 @@ namespace LacKiem.Data
             double top = RawMax(proto, CapLevel(lvl));
             double raw = RawMin(proto, n) + (RawMax(proto, n) - RawMin(proto, n)) * roll, v = d.Max(lvl) * raw / top;
             return d.Pct ? Math.Round(v, 4) : Math.Max(1, Js.Round(v));
+        }
+
+        /// <summary>Khóa dòng riêng của game đã bỏ khỏi dòng ngẫu nhiên ngày 28/12/2026 (server không có): bỏ khỏi đồ cũ lúc đổi (ToServerLines)</summary>
+        static readonly string[] OWN_GONE = { "khihai", "ychi", "mayman", "allPot8" };
+        /// <summary>
+        /// Đổi dòng ngẫu nhiên của đồ cũ (gieo theo đường cong CURVE trước 28/12/2026, món cấp lvl) sang trị bảng chia 10 như engine: lấy lại
+        /// trị gốc rv của bảng từ trị cũ (v = trần CURVE ở cấp lvl × hệ số × rv ÷ trị bảng ở cấp trần), rồi tính lại như Line với useRaw. Dòng
+        /// đã là trị bảng (khóa Raw), dòng kích hoạt khi đánh trúng giữ nguyên; dòng riêng của game đã bỏ (OWN_GONE) thì xóa
+        /// </summary>
+        public static void ToServerLines(List<Affix> list, double lvl)
+        {
+            if (list == null) return;
+            for (int i = list.Count - 1; i >= 0; i--)
+            {
+                var a = list[i];
+                if (a.J == null) { if (a.L != null && Array.IndexOf(OWN_GONE, a.K) >= 0) list.RemoveAt(i); continue; }
+                var r = Get(a.J); if (r == null || a.K == null || !CURVE.TryGetValue(a.K, out var d) || d.Raw || a.K.StartsWith("proc_", StringComparison.Ordinal)) continue;
+                int ix = (int)(a.I ?? 0); if (ix < 0 || ix > 2 || r.Magics[ix] == null) continue;
+                double top = RawMax(r, CapLevel(lvl), ix), cur = d.Max(lvl), mk = MAGIC.TryGetValue(r.Magics[ix], out var mm) ? mm.M : 1;
+                if (!(top > 0) || !(cur > 0) || mk == 0) continue;
+                double rv = Math.Abs(a.V) * top / (cur * Math.Abs(mk)), sv = rv / RAW_DIV / (d.Pct ? 100 : 1);
+                double v = d.Pct ? Math.Round(sv * Math.Abs(mk), 4) : Math.Max(1, Js.Round(sv)) * Math.Abs(mk);
+                a.V = Math.Sign(a.V) * v;
+            }
         }
 
         /* ---------- Khoảng gieo của dòng ngẫu nhiên ---------- */
@@ -487,7 +524,12 @@ namespace LacKiem.Data
                 var parts = new List<string>();
                 if (jx2)
                     foreach (var x in Shown(r, list, i, j))
-                        if (RangeOf(x, t, it.Lvl, out double lo, out double hi)) parts.Add(RangeText(x.K, lo, hi));
+                        if (RangeOf(x, t, it.Lvl, out double lo, out double hi))
+                        {
+                            // Khoảng in theo số của server như chữ của dòng (RowText)
+                            double k = r != null ? ShowK(r, (int)(x.I ?? 0)) : 1;
+                            parts.Add(RangeText(x.K, lo / k, hi / k));
+                        }
                 res.Add(parts.Count > 0 ? "(" + string.Join(", ", parts) + ")" : null);
                 i = j;
             }
@@ -525,7 +567,7 @@ namespace LacKiem.Data
                 var r = Get(a.J); if (r == null) return false; int ix = (int)(a.I ?? 0);
                 foreach (int n in Levels(r, cap))
                     foreach (double roll in ROLLS)
-                        foreach (var x in Line(r, n, roll, lvl)) if ((int)(x.I ?? 0) == ix) { double v = Math.Abs(x.V); lo = Math.Min(lo, v); hi = Math.Max(hi, v); }
+                        foreach (var x in Line(r, n, roll, lvl, 1, true)) if ((int)(x.I ?? 0) == ix) { double v = Math.Abs(x.V); lo = Math.Min(lo, v); hi = Math.Max(hi, v); }
             }
             else
             {
@@ -554,6 +596,13 @@ namespace LacKiem.Data
         }
 
         /* ---------- Chữ hiển thị ---------- */
+
+        /// <summary>Hệ số đã nhân vào trị hiệu ứng i của dòng r khi tính chỉ số game (MAGIC, dòng công trên vũ khí 0,5); chữ chia lại để in số server</summary>
+        static double ShowK(AttrRow r, int i)
+        {
+            if (r == null || i < 0 || i > 2 || r.Magics[i] == null || !MAGIC.TryGetValue(r.Magics[i], out var m) || m.M == 0) return 1;
+            return Math.Abs(m.M);
+        }
 
         static string Num(double v, bool pct) => pct ? Js.Fixed(Math.Abs(v) * 100, 1).Replace('.', ',') : Js.Num(Js.Round(Math.Abs(v)));
 
@@ -587,8 +636,9 @@ namespace LacKiem.Data
                 var a = At(i); string v; bool pctAfter = at + ph.Length < s.Length && s[at + ph.Length] == '%';
                 if (a != null)
                 {
+                    // Số in ra là số của server: bỏ hệ số tính vào chỉ số game (dòng công nhỏ nhất, lớn nhất trên vũ khí tính nửa dòng sát thương)
                     CURVE.TryGetValue(a.K, out var d); bool pct = d?.Pct ?? false;
-                    v = Num(a.V, pct) + (pct && !pctAfter ? "%" : "");
+                    v = Num(a.V / ShowK(r, i), pct) + (pct && !pctAfter ? "%" : "");
                 }
                 // Hiệu ứng chưa có tác dụng: số gốc JX2; dòng phần trăm của bảng gốc tính theo phần nghìn (1 là 0,1%)
                 else v = pctAfter ? Js.Fixed(RawMax(r, n, i) / 10, 1).Replace('.', ',').Replace(",0", "") : Js.Num(RawMax(r, n, i));
