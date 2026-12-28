@@ -9,18 +9,39 @@ namespace LacKiem.Sim
 {
     public partial class Game
     {
-        /// <summary>Lập tổ đội chiến trường: một Nga Mi (Bots.BUFFER) cấp gần người chơi nhất đứng cạnh người chơi ở hậu doanh</summary>
+        /// <summary>
+        /// Lập tổ đội chiến trường: một Nga Mi (Bots.BUFFER) cấp gần người chơi nhất đứng cạnh người chơi ở hậu doanh. Thứ tự tìm (chủ dự án báo lỗi
+        /// 28/12/2026 "không tìm được Nga Mi để buff", [Đ] cách sửa): Nga Mi đang online rảnh như rủ đội (PartyPool); giang hồ bật mà không ai rảnh
+        /// thì một Nga Mi đang offline (không bỏ game, không trong đội bot) vào game như thường (GhLogin) rồi theo vào trận; vẫn không có thì Nga Mi
+        /// của dàn tổ đội (Bots.ALL) chưa ở đội
+        /// </summary>
         void BfAddBuffer()
         {
-            BotDef best = null; double bs = double.MaxValue;
-            foreach (var b in PartyPool())
-            {
-                if (b.Branch != Bots.BUFFER || InParty(b)) continue;
-                double sc = Math.Abs(BotLvl(b) - C.Lvl); if (sc < bs) { bs = sc; best = b; }
-            }
+            var best = BfBufferPick();
             if (best == null) { Log("Không tìm được Nga Mi nào rảnh để theo vào trận.", "bad"); return; }
             AddAlly(best); var a = Allies[Allies.Count - 1]; ally[a.Id].BfBuff = true;
             Log(best.Name + " theo bạn vào trận, chỉ lo buff.", "good"); Rev++;
+        }
+
+        /// <summary>Nga Mi theo vào trận (BfAddBuffer); null khi cả ba nguồn đều không có ai</summary>
+        BotDef BfBufferPick()
+        {
+            BotDef best = null; double bs = double.MaxValue;
+            void consider(BotDef b) { if (b == null || b.Branch != Bots.BUFFER || InParty(b)) return; double sc = Math.Abs(BotLvl(b) - C.Lvl); if (sc < bs) { bs = sc; best = b; } }
+            foreach (var b in PartyPool()) consider(b);
+            if (best != null) return best;
+            if (GhOn && Gh.Count > 0)
+            {
+                GhLive pick = null; double ps = double.MaxValue;
+                foreach (var g in Gh)
+                {
+                    if (g.On || g.Def.Branch != Bots.BUFFER || GhAway(g, C.Epoch) || GhPartyOf(g) != null || InParty(BotDefOf(g.Def))) continue;
+                    double sc = Math.Abs(g.S.Lvl - C.Lvl); if (sc < ps) { ps = sc; pick = g; }
+                }
+                if (pick != null) { GhLogin(pick); return BotDefOf(pick.Def); }
+            }
+            foreach (var b in Bots.ALL) consider(b);
+            return best;
         }
 
         /// <summary>Một nhịp của Nga Mi đi theo buff: dịch chuyển khi bị bỏ quá xa, buff khi có người cần (BufferPick), còn lại đứng cạnh người chơi</summary>

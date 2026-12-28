@@ -35,6 +35,8 @@ namespace LacKiem.Sim
             public readonly Dictionary<double, double> BotPts = new Dictionary<double, double>();
             /// <summary>Map và chỗ đứng trước khi vào trận, hết trận trả về đó</summary>
             public string BackMap; public Pt BackAt;
+            /// <summary>Giây mỗi phe đã yên ắng (không ai nhắm kẻ địch, Game.BfQuietTick): đủ lâu thì phe đó đẩy lên tìm địch</summary>
+            public double QuietMine, QuietFoe;
             /// <summary>Phần riêng của trận Thiên Môn Trận (Game.ThienMonTran.cs); null là trận Nhạn Môn Quan</summary>
             public TmtState Tmt;
             /// <summary>Phần riêng của trận lôi đài nhiều người Quần hùng chiến, Đội chiến (Game.QuanHung.cs); null là trận chiến trường</summary>
@@ -236,6 +238,7 @@ namespace LacKiem.Sim
             if (Dead) { Bf.Down -= dt; if (Bf.Down <= 0) { BfRevive(p); Rev++; } }
             else if (BfSafe(p)) { p.Hp = Math.Min(p.St.HpMax, p.Hp + p.St.HpMax * ChienTruong.CAMP_REGEN * dt); p.Mp = Math.Min(p.St.MpMax, p.Mp + p.St.MpMax * ChienTruong.CAMP_REGEN * dt); }
             if (Bf.Tmt != null && TickTmt(dt)) return;
+            BfQuietTick(dt);
             TickBfFoes(dt);
             BfTalkTick(dt);
         }

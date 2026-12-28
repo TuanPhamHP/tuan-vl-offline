@@ -16,11 +16,52 @@ namespace LacKiem.Runtime
     {
         VisualElement ctBox; string ctKey;
 
+        /// <summary>
+        /// Bảng chiến trường mở đủ hay thu về một dòng (chủ dự án báo 28/12/2026: trên điện thoại bảng che phần lớn khung nhìn). Chạm tiêu đề có
+        /// mũi tên như bảng theo dõi nhiệm vụ để thu, mở; nhớ lựa chọn trong PlayerPrefs; màn cảm ứng mặc định thu gọn [Đ]. Mọi bảng dùng ctBox
+        /// (Nhạn Môn Quan, Thiên Môn Trận, lôi đài nhiều người) theo cùng nút này
+        /// </summary>
+        bool? ctOpen;
+        const string PREF_CT = "lk_ct_open";
+        bool CtOpen
+        {
+            get
+            {
+                if (ctOpen == null) { try { ctOpen = UnityEngine.PlayerPrefs.GetInt(PREF_CT, Quality.Touch ? 0 : 1) != 0; } catch (Exception) { ctOpen = !Quality.Touch; } }
+                return ctOpen.Value;
+            }
+        }
+        void CtToggle()
+        {
+            ctOpen = !CtOpen; ctKey = null;
+            try { UnityEngine.PlayerPrefs.SetInt(PREF_CT, ctOpen.Value ? 1 : 0); UnityEngine.PlayerPrefs.Save(); } catch (Exception) { }
+        }
+
+        /// <summary>
+        /// Dựng lại bảng: tiêu đề chạm được (mở: tên trận đủ, mũi tên lên; thu: dòng ngắn, mũi tên xuống). Trả true khi bảng đang mở, người gọi
+        /// thêm các dòng chi tiết
+        /// </summary>
+        bool CtHead(string title, string shortLine)
+        {
+            bool open = CtOpen;
+            ctBox.style.display = DisplayStyle.Flex; ctBox.Clear();
+            ctBox.style.width = open ? new StyleLength(360) : new StyleLength(StyleKeyword.Auto);
+            var head = El(true); head.style.flexDirection = FlexDirection.Row; head.style.alignItems = Align.Center;
+            var t = Lbl(open ? title : shortLine, open ? 16 : 14, "#ffe6a8", true); t.style.flexGrow = 1; t.style.flexShrink = 1; t.style.whiteSpace = WhiteSpace.NoWrap;
+            head.Add(t);
+            var arrow = new HudIcon(open ? "up" : "down"); arrow.style.width = 14; arrow.style.height = 14; arrow.style.flexShrink = 0; arrow.style.marginLeft = 6;
+            arrow.Paint(C("#ffd75a"), C("#ffd75a")); head.Add(arrow);
+            head.AddManipulator(new Clickable(CtToggle));
+            ctBox.Add(head);
+            return open;
+        }
+
         void BattleFrame(Game g)
         {
             if (ctBox == null)
             {
                 ctBox = Box(12, "#140f0c", 0.92f); Abs(ctBox, null, null);
+                // Thân bảng không nhận chạm (khung chơi vẫn chạm xuyên được), chỉ tiêu đề (CtHead) nhận chạm để thu, mở
                 ctBox.style.width = 360; ctBox.style.display = DisplayStyle.None; ctBox.pickingMode = PickingMode.Ignore;
                 HudAdd(ctBox);
             }
@@ -29,11 +70,10 @@ namespace LacKiem.Runtime
             if (b.Tmt != null) { TmtFrame(g, b); return; }
             if (b.Qhc != null) { QhcFrame(g, b); return; }
             int left = (int)Math.Ceiling(g.BfLeft()), rank = g.BfRank(out int n), mid = g.BfMidState(out int ours, out int theirs);
-            string key = $"{b.Phase}:{left}:{b.PubMine}:{b.PubTheirs}:{b.MyKills}:{b.MyDeaths}:{b.Pts}:{rank}/{n}:{mid}:{ours}:{theirs}";
+            string key = $"{(CtOpen ? 1 : 0)}:{b.Phase}:{left}:{b.PubMine}:{b.PubTheirs}:{b.MyKills}:{b.MyDeaths}:{b.Pts}:{rank}/{n}:{mid}:{ours}:{theirs}";
             if (key == ctKey) return; ctKey = key;
-            ctBox.style.display = DisplayStyle.Flex; ctBox.Clear();
             string clock = $"{left / 60}:{left % 60:00}";
-            ctBox.Add(Lbl($"Nhạn Môn Quan · {(b.Phase == "ready" ? "Chuẩn bị" : "Giao chiến")} {clock}", 16, "#ffe6a8", true));
+            if (!CtHead($"Nhạn Môn Quan · {(b.Phase == "ready" ? "Chuẩn bị" : "Giao chiến")} {clock}", $"Nhạn Môn {clock} · {Fmt.Num(b.PubMine)}:{Fmt.Num(b.PubTheirs)}")) return;
             Row($"Phe {Points.SideName(b.Side)} {Fmt.Num(b.PubMine)} : {Fmt.Num(b.PubTheirs)} phe {Points.SideName(b.Foe)}",
                 b.PubMine > b.PubTheirs ? "#9ff0a8" : b.PubMine < b.PubTheirs ? "#ff9a7a" : "#efe6d4");
             Row($"Hạ {Fmt.Num(b.MyKills)} · Chết {Fmt.Num(b.MyDeaths)} · Điểm {Fmt.Num(b.Pts)} · Hạng {rank}/{n}", "#efe6d4");
@@ -51,10 +91,11 @@ namespace LacKiem.Runtime
         void QhcFrame(Game g, Game.BattleState b)
         {
             var q = b.Qhc; int left = (int)Math.Ceiling(g.BfLeft()), alive = g.QhcLeft(out int sides); string top = g.QhcTop(out int topK);
-            string key = $"qhc:{b.Phase}:{left}:{alive}:{sides}:{b.MyKills}:{g.QhcTeamKills}:{top}:{topK}:{(g.Dead ? 1 : 0)}";
+            string key = $"qhc:{(CtOpen ? 1 : 0)}:{b.Phase}:{left}:{alive}:{sides}:{b.MyKills}:{g.QhcTeamKills}:{top}:{topK}:{(g.Dead ? 1 : 0)}";
             if (key == ctKey) return; ctKey = key;
-            ctBox.style.display = DisplayStyle.Flex; ctBox.Clear();
-            ctBox.Add(Lbl($"{QuanHung.Name(q.Team)} trận {q.Round} · {(b.Phase == "ready" ? "Chuẩn bị" : "Giao chiến")} {left / 60}:{left % 60:00}", 16, "#ffe6a8", true));
+            string qclock = $"{left / 60}:{left % 60:00}";
+            if (!CtHead($"{QuanHung.Name(q.Team)} trận {q.Round} · {(b.Phase == "ready" ? "Chuẩn bị" : "Giao chiến")} {qclock}",
+                q.Team ? $"{QuanHung.Name(q.Team)} {qclock} · còn {sides} đội" : $"{QuanHung.Name(q.Team)} {qclock} · còn {alive} người")) return;
             Row(q.Team ? $"Còn {sides}/{q.Teams} đội, {alive} người đứng trên đài" : $"Còn {alive}/{q.Total} đấu thủ đứng trên đài", "#efe6d4");
             Row(q.Team ? $"Bạn hạ {Fmt.Num(b.MyKills)} · đội hạ {Fmt.Num(g.QhcTeamKills)}" + (g.Dead ? " · bạn đã gục" : "") : $"Bạn hạ {Fmt.Num(b.MyKills)} người", "#9ff0a8");
             if (top != null && topK > 0) Row($"Hạ nhiều nhất: {top} ({Fmt.Num(topK)} người)", "#ffd27a");
@@ -71,10 +112,10 @@ namespace LacKiem.Runtime
         {
             var t = b.Tmt; int left = (int)Math.Ceiling(g.BfLeft());
             string eyes = ""; for (int i = 0; i < 4; i++) eyes += (t.Eye[i] == null ? "0" : t.Eye[i] == b.Side ? "1" : "2") + (t.EyeBy[i] == null ? "" : Math.Floor(t.EyeT[i]).ToString());
-            string key = $"tmt:{b.Phase}:{left}:{b.PubMine}:{b.PubTheirs}:{b.MyKills}:{b.MyDeaths}:{t.MyEyes}:{eyes}:{t.Flags}:{t.FlagDown[0]}{t.FlagDown[1]}";
+            string key = $"tmt:{(CtOpen ? 1 : 0)}:{b.Phase}:{left}:{b.PubMine}:{b.PubTheirs}:{b.MyKills}:{b.MyDeaths}:{t.MyEyes}:{eyes}:{t.Flags}:{t.FlagDown[0]}{t.FlagDown[1]}";
             if (key == ctKey) return; ctKey = key;
-            ctBox.style.display = DisplayStyle.Flex; ctBox.Clear();
-            ctBox.Add(Lbl($"Thiên Môn Trận · {(b.Phase == "ready" ? "Chuẩn bị" : "Giao chiến")} {left / 60}:{left % 60:00}", 16, "#ffe6a8", true));
+            string tclock = $"{left / 60}:{left % 60:00}";
+            if (!CtHead($"Thiên Môn Trận · {(b.Phase == "ready" ? "Chuẩn bị" : "Giao chiến")} {tclock}", $"Thiên Môn {tclock} · {Fmt.Num(b.PubMine)}:{Fmt.Num(b.PubTheirs)}")) return;
             Row($"Quân {Points.SideName(b.Side)} {Fmt.Num(b.PubMine)} : {Fmt.Num(b.PubTheirs)} Quân {Points.SideName(b.Foe)} · đủ {Fmt.Num(ThienMonTran.WIN_PT)} thì thắng",
                 b.PubMine > b.PubTheirs ? "#9ff0a8" : b.PubMine < b.PubTheirs ? "#ff9a7a" : "#efe6d4");
             var sb = new System.Text.StringBuilder("Trận nhãn: ");

@@ -268,5 +268,58 @@ namespace LacKiem.Tests
             Assert.Less(Dist(al, mid.X, mid.Y), BfAi.HOLD_R, "giữ quanh thôn giữa");
             Assert.Greater(Dist(al, foeCamp.X, foeCamp.Y), d0 - 6, "không kéo lên hậu doanh địch");
         }
+
+        /// <summary>Người chơi cấp 60 phe Tống ở Biện Kinh, giang hồ bật và đã dựng dàn 100 bot</summary>
+        static Game GhReady()
+        {
+            var c = Chars.SimChar("Thử", BotConfig.DefaultBot()); c.Lvl = 60; c.Sect = "vodang"; c.Branch = "daogia"; c.Side = Points.SIDE_TONG;
+            c.Skills = new JsMap<double> { [Skills.Basic("vodang", "daogia").Id] = 1 };
+            var g = new Game(c, 13) { GhOn = true }; g.Enter(World.HubOf(ChienTruong.MAP)); g.Refresh();
+            g.Tick(DT); g.Events.Clear(); Assert.Greater(g.Gh.Count, 0, "giang hồ chưa dựng");
+            return g;
+        }
+
+        [Test]
+        public void NgaMiTheoVaoTranKhiKhongAiOnline()
+        {
+            // Chủ dự án báo 28/12/2026 "không tìm được Nga Mi để buff": giang hồ bật mà không Nga Mi nào online thì một Nga Mi đang offline vào game
+            // rồi theo vào trận
+            var g = GhReady();
+            var nms = g.Gh.Where(x => x.Def.Branch == Bots.BUFFER).ToList(); Assert.Greater(nms.Count, 0, "dàn bot không có Nga Mi buff");
+            foreach (var x in nms) { x.On = false; x.S.Quit = 0; }
+            Assert.IsTrue(g.EnterBattle(true), g.BattleWhy());
+            var party = g.BfParty(); Assert.AreEqual(1, party.Count, "phải có một Nga Mi theo vào trận");
+            Assert.AreEqual(Bots.BUFFER, g.AllyDef(party[0]).Branch);
+            Assert.IsTrue(nms.Any(x => x.On && x.Def.Name == party[0].Name), "Nga Mi theo vào trận phải đã vào game");
+            // Mọi Nga Mi của giang hồ đều đang bỏ game: lấy Nga Mi của dàn tổ đội, vẫn có người theo vào trận
+            var h = GhReady();
+            foreach (var x in h.Gh.Where(x => x.Def.Branch == Bots.BUFFER)) { x.On = false; x.S.Quit = h.C.Epoch + 864e5; }
+            Assert.IsTrue(h.EnterBattle(true), h.BattleWhy());
+            Assert.AreEqual(1, h.BfParty().Count, "bỏ game hết vẫn phải có Nga Mi của dàn tổ đội");
+        }
+
+        [Test]
+        public void KhongThayDichThiKhongDungChet()
+        {
+            // Chủ dự án báo 28/12/2026 bot hai phe đứng AFK giữa bản đồ khi không thấy địch: bot ngoài hậu doanh không có mục tiêu thì không đứng
+            // yên quá khoảng 10 giây (đi tuần quanh chỗ, phe yên lâu thì đẩy lên tìm địch)
+            var g = Fight();
+            var bots = g.Allies.Concat(Foes(g)).Where(a => g.PkMindOf(a) != null).ToList();
+            var anchor = new Dictionary<double, (double x, double y, double t)>(); double worst = 0; string who = null;
+            for (int i = 0; i < 240 / DT; i++)
+            {
+                g.Tick(DT); g.Events.Clear(); double t = i * DT;
+                if (i % 10 != 0) continue;
+                foreach (var a in bots)
+                {
+                    var cp = ChienTruong.CampOf(a.Kind == "bf" ? g.Bf.Foe : g.Bf.Side);
+                    bool idle = a.Hp > 0 && Dist(a, cp.X, cp.Y) >= ChienTruong.PEACE_R && g.BfAimOf(a) == 0 && a.State != "cast";
+                    if (!idle || !anchor.TryGetValue(a.Id, out var an) || Dist(a, an.x, an.y) > 0.3) { anchor[a.Id] = (a.X, a.Y, t); continue; }
+                    if (t - an.t > worst) { worst = t - an.t; who = a.Name; }
+                }
+            }
+            TestContext.WriteLine($"đứng yên lâu nhất khi không có địch: {worst:0.0} giây ({who})");
+            Assert.Less(worst, 12, $"{who} đứng yên {worst:0.0} giây khi không có địch");
+        }
     }
 }
