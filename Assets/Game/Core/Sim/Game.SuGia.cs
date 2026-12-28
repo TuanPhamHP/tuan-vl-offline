@@ -1,7 +1,7 @@
 // Nhiệm vụ hằng ngày Võ Lâm Sứ Giả (Data/SuGia.cs, docs/thiet-ke/su-gia-thuong-hoi.md mục 2): mỗi ngày một việc cá nhân và một việc tổ đội
-// chung cho mọi người (theo ngày GMT+7), nhận ở Võ Lâm Sứ Giả của bảy thành từ cấp 70 khi đã vào phái. Cá nhân: hạ quái đúng loài, mỗi con
-// có PERSONAL_P cơ hội xong; tổ đội: hạ trùm ải Tàng Kiếm rơi vật cần tìm (đi một mình cũng được như server khi không có đội). Trả việc
-// ở Võ Lâm Sứ Giả nào cũng được. Tiến độ ở c.Mats (SuGia.K_*); gieo thưởng và cơ hội xong bằng sgRng riêng.
+// chung cho mọi người (theo ngày GMT+7), nhận ở Võ Lâm Sứ Giả của bảy thành từ cấp 70 khi đã vào phái. Cá nhân: hạ đủ PERSONAL_N con đúng
+// loài ở bãi ngoài (chủ dự án chốt 28/12/2026 thay cơ hội 17/1000 mỗi con của server); tổ đội: hạ trùm ải Tàng Kiếm rơi vật cần tìm (đi một
+// mình cũng được như server khi không có đội). Trả việc ở Võ Lâm Sứ Giả nào cũng được. Tiến độ ở c.Mats (SuGia.K_*); gieo thưởng bằng sgRng riêng.
 using System;
 using System.Collections.Generic;
 using LacKiem.Core;
@@ -43,7 +43,7 @@ namespace LacKiem.Sim
         {
             var m = C.Mats; double day = Economy.DayOf(C.Epoch); if (m[SuGia.K_DAY] == day) return;
             // Qua ngày: việc đang dở và số lần của hôm trước bỏ hết (DaliyTask0912About)
-            m[SuGia.K_DAY] = day; m[SuGia.K_PN] = 0; m[SuGia.K_TN] = 0; m[SuGia.K_P] = 0; m[SuGia.K_T] = 0;
+            m[SuGia.K_DAY] = day; m[SuGia.K_PN] = 0; m[SuGia.K_TN] = 0; m[SuGia.K_P] = 0; m[SuGia.K_T] = 0; m[SuGia.K_PK] = 0;
         }
         bool SgToday => C.Mats[SuGia.K_DAY] == Economy.DayOf(C.Epoch);
         /// <summary>Trạng thái việc cá nhân (team: tổ đội) hôm nay: 0 chưa nhận, 1 đang làm, 2 xong chờ trả</summary>
@@ -55,13 +55,38 @@ namespace LacKiem.Sim
         public int SgPersonalNow() => SuGia.PersonalOf(Economy.DayOf(C.Epoch), p => CampsNamed(p.Mobs).Count > 0);
         /// <summary>Chỉ số việc tổ đội hôm nay trong SuGia.TEAM</summary>
         public int SgTeamNow() => SuGia.TeamOf(Economy.DayOf(C.Epoch));
-        /// <summary>Tên việc hôm nay (cá nhân hay tổ đội)</summary>
+        /// <summary>
+        /// Tên việc hôm nay (cá nhân hay tổ đội). Việc cá nhân ghi map của bãi thật, ví dụ "Thu phục Hỏa Kỳ Lân ở Thiên Sư động 2", không ghi
+        /// "tại Thái Hư ảo cảnh" như server vì game đếm quái ở bãi ngoài (chủ dự án chốt 28/12/2026)
+        /// </summary>
         public string SgTaskName(bool team)
         {
             if (team) { int t = SgTeamNow(); return t < 0 ? "" : SuGia.TEAM[t].Name; }
-            int p = SgPersonalNow(); return p < 0 ? "" : SuGia.PERSONAL[p].Name;
+            int p = SgPersonalNow(); return p < 0 ? "" : $"{SuGia.PERSONAL[p].Name} ở {SgMaps()}";
         }
-        /// <summary>Mô tả việc đang làm theo cách của game: loài phải hạ và nơi có bãi, hay trùm Tàng Kiếm phải hạ</summary>
+        /// <summary>Tên các map có bãi của việc cá nhân hôm nay, nối bằng dấu phẩy ("" khi không có việc)</summary>
+        public string SgMaps()
+        {
+            int p = SgPersonalNow(); if (p < 0) return "";
+            var maps = new List<string>(); foreach (var x in CampsNamed(SuGia.PERSONAL[p].Mobs)) if (!maps.Contains(x.m.Name)) maps.Add(x.m.Name);
+            return string.Join(", ", maps);
+        }
+        /// <summary>Tên quái phải hạ của việc cá nhân hôm nay theo các bãi thật, nhiều tên thì nối "A, B hay C" ("" khi không có việc)</summary>
+        public string SgMobName()
+        {
+            int p = SgPersonalNow(); if (p < 0) return "";
+            var ns = new List<string>(); foreach (var x in CampsNamed(SuGia.PERSONAL[p].Mobs)) { var n = World.MOBS[x.cp.Mob]?.Name; if (n != null && !ns.Contains(n)) ns.Add(n); }
+            return ns.Count <= 1 ? (ns.Count == 1 ? ns[0] : SuGia.PERSONAL[p].Beast) : string.Join(", ", ns.GetRange(0, ns.Count - 1)) + " hay " + ns[ns.Count - 1];
+        }
+        /// <summary>Số con đúng loài đã hạ của việc cá nhân hôm nay: đang làm thì theo bộ đếm, xong chờ nộp thì đủ số, chưa nhận thì 0</summary>
+        public double SgProg()
+        {
+            int s = SgState(false); if (s == 2) return SuGia.PERSONAL_N; if (s != 1) return 0;
+            double n = C.Mats[SuGia.K_PK]; return n > 0 ? Math.Min(n, SuGia.PERSONAL_N) : 0;
+        }
+        /// <summary>Số con phải hạ để xong việc cá nhân</summary>
+        public double SgNeed() => SuGia.PERSONAL_N;
+        /// <summary>Mô tả việc theo cách của game: số con phải hạ của loài và nơi có bãi, hay trùm Tàng Kiếm phải hạ</summary>
         public string SgTaskLabel(bool team)
         {
             if (team)
@@ -69,9 +94,8 @@ namespace LacKiem.Sim
                 int t = SgTeamNow(); if (t < 0) return ""; TangKiem.MOBS.TryGetValue(SuGia.TEAM[t].Boss, out var b);
                 return $"Tìm {SuGia.TEAM[t].Item}: hạ {b?.Name ?? SuGia.TEAM[t].Boss} ở {TangKiem.NAME}";
             }
-            int p = SgPersonalNow(); if (p < 0) return ""; var cs = CampsNamed(SuGia.PERSONAL[p].Mobs);
-            var maps = new List<string>(); foreach (var x in cs) if (!maps.Contains(x.m.Name)) maps.Add(x.m.Name);
-            return $"Thu phục {SuGia.PERSONAL[p].Beast}: hạ {World.MOBS[cs[0].cp.Mob]?.Name} ở {string.Join(", ", maps)}";
+            int p = SgPersonalNow(); if (p < 0) return "";
+            return $"Thu phục {SuGia.PERSONAL[p].Beast}: hạ {Js.Grp(SuGia.PERSONAL_N)} {SgMobName()} ở {SgMaps()}";
         }
         /// <summary>Bãi gần sức nhất của việc cá nhân hôm nay (cấp bãi không quá cấp nhân vật thì lấy bãi cao nhất, không có thì bãi thấp nhất)</summary>
         public (MapDef m, CampDef cp) SgCamp()
@@ -113,14 +137,14 @@ namespace LacKiem.Sim
         {
             if (Dead || SgAcceptWhy(team) != null) return false;
             SgDay(); var m = C.Mats; string ks = team ? SuGia.K_T : SuGia.K_P, kn = team ? SuGia.K_TN : SuGia.K_PN;
-            m[ks] = 1; m[kn] = m[kn] + 1;
-            Log($"Nhận nhiệm vụ thường nhật {(team ? "tổ đội" : "cá nhân")} của hôm nay: {SgTaskName(team)} (lần {Js.Grp(m[kn])}/{Js.Grp(SgMax(team))}). Phải hoàn thành trong ngày mới có thể nhận thưởng.", "quest");
+            m[ks] = 1; m[kn] = m[kn] + 1; if (!team) m[SuGia.K_PK] = 0;
+            Log($"Nhận nhiệm vụ thường nhật {(team ? "tổ đội" : "cá nhân")} của hôm nay: {SgTaskName(team)} (lần {Js.Grp(m[kn])}/{Js.Grp(SgMax(team))})." + (team ? "" : $" Hạ đủ {Js.Grp(SuGia.PERSONAL_N)} {SgMobName()} là xong việc.") + " Phải hoàn thành trong ngày mới có thể nhận thưởng.", "quest");
             Emit(new QuestEvent()); Rev++; return true;
         }
         /// <summary>Bỏ việc đang làm (lần đã nhận không được trả lại)</summary>
         public bool SgCancel(bool team)
         {
-            if (SgState(team) == 0) return false; C.Mats[team ? SuGia.K_T : SuGia.K_P] = 0;
+            if (SgState(team) == 0) return false; C.Mats[team ? SuGia.K_T : SuGia.K_P] = 0; if (!team) C.Mats[SuGia.K_PK] = 0;
             Log($"Đã hủy bỏ nhiệm vụ thường nhật {(team ? "tổ đội" : "cá nhân")} của hôm nay.", "quest"); Emit(new QuestEvent()); Rev++; return true;
         }
         /// <summary>Kinh nghiệm khi trả lúc này (bonus: trả bằng 2 Xu)</summary>
@@ -143,7 +167,7 @@ namespace LacKiem.Sim
         {
             if (Dead || SgTurnInWhy(team, bonus) != null) return false;
             var c = C; var m = c.Mats; if (bonus) TakeGoods(TrangBiBoCt.XU, SuGia.BONUS_XU);
-            m[team ? SuGia.K_T : SuGia.K_P] = 0;
+            m[team ? SuGia.K_T : SuGia.K_P] = 0; if (!team) m[SuGia.K_PK] = 0;
             double xp = SgXp(bonus); var a = SuGia.RollAward(sgRng); string got;
             if (a.Fame > 0) { GainFame(a.Fame); got = Js.Grp(a.Fame) + " danh vọng"; }
             else { string k = Shops.MatKey(a.Id, true); m[k] = Math.Max(0, m[k]) + a.N; got = Js.Grp(a.N) + " " + (ItemLooks.Goods(a.Id)?.Name ?? a.Name); Emit(new LootEvent { Kind = "item", Text = ItemLooks.Goods(a.Id)?.Name ?? a.Name, N = a.N, Q = ItemLooks.Goods(a.Id)?.Quality ?? 2 }); }
@@ -153,15 +177,19 @@ namespace LacKiem.Sim
             Emit(new QuestEvent()); Rev++; return true;
         }
 
-        /// <summary>Hạ một con quái: việc cá nhân đúng loài thì tung cơ hội xong; việc tổ đội thì hạ đúng trùm Tàng Kiếm là xong</summary>
+        /// <summary>Hạ một con quái: việc cá nhân đúng loài thì đếm thêm một con, đủ PERSONAL_N con là xong; việc tổ đội thì hạ đúng trùm Tàng Kiếm là xong</summary>
         void SgKill(MobDef d)
         {
             var m = C.Mats; if (d == null || m == null || !SgToday) return;
             if (m[SuGia.K_P] == 1)
             {
                 int p = SgPersonalNow();
-                if (p >= 0 && Array.Exists(SuGia.PERSONAL[p].Mobs, x => string.Equals(x, d.Name, StringComparison.OrdinalIgnoreCase)) && sgRng.Chance(SuGia.PERSONAL_P))
-                { m[SuGia.K_P] = 2; Log("Đại hiệp đã hoàn thành nhiệm vụ thường nhật cá nhân của hôm nay! Về gặp Võ Lâm Sứ Giả nhận thưởng.", "quest"); Emit(new QuestEvent()); Rev++; }
+                if (p >= 0 && Array.Exists(SuGia.PERSONAL[p].Mobs, x => string.Equals(x, d.Name, StringComparison.OrdinalIgnoreCase)))
+                {
+                    double n = Math.Max(0, m[SuGia.K_PK]) + 1; m[SuGia.K_PK] = n;
+                    if (n >= SuGia.PERSONAL_N) { m[SuGia.K_P] = 2; Log($"Đã hạ đủ {Js.Grp(SuGia.PERSONAL_N)} {d.Name}. Đại hiệp đã hoàn thành nhiệm vụ thường nhật cá nhân của hôm nay! Về gặp Võ Lâm Sứ Giả nhận thưởng.", "quest"); }
+                    Emit(new QuestEvent()); Rev++;
+                }
             }
             if (m[SuGia.K_T] == 1)
             {

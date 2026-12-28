@@ -593,6 +593,8 @@ namespace LacKiem.Runtime
                 bool ok = g.SectTaskReady; var w = g.SectTaskWhere();
                 rows.Add(("Sư môn · " + g.SectTaskLabel(), ok ? $"Về gặp {Quests.NpcName(w?.Npc)}{TownOf(g, w?.Npc)} để trả" : smt.Need > 1 ? $"Tiến độ: {Fmt.Num(smt.N)}/{Fmt.Num(smt.Need)}" : "Đưa tận tay rồi về báo sứ giả", ok, () => app.GoSectTask()));
             }
+            // Việc cá nhân Võ Lâm Sứ Giả đang làm (HudSuGia.cs): số con đã hạ, bấm là tới bãi hay về Sứ Giả nộp
+            { var sr = SgTrackRow(g); if (sr != null) rows.Add((sr.Value.T, sr.Value.D, sr.Value.Ok, () => SgGo(g))); }
             var key = new StringBuilder();
             foreach (var r in rows) key.Append(r.a).Append('|').Append(r.t).Append('|').Append(r.ok).Append(';');
             var k = key.ToString(); if (k == lastTrack) return; lastTrack = k;

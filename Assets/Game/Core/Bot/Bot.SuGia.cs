@@ -1,6 +1,6 @@
 // Auto làm việc hằng ngày của Võ Lâm Sứ Giả và Chủ thương hội (docs/thiet-ke/su-gia-thuong-hoi.md mục 5), theo cách làm việc sư môn: nhận khi
 // rảnh tay (đang ở thành, hay ngoài bãi mà không còn bước nhiệm vụ nào làm được), trả ngay khi xong. Việc cá nhân của Sứ Giả chỉ nhận khi bãi
-// của loài hôm nay vừa sức; việc tổ đội cần vào Tàng Kiếm Sơn Trang mà auto không tự vào phó bản, nên auto không nhận [Đ]. Việc Thương Hội hạ
+// của loài hôm nay vừa sức, rồi hạ đủ SuGia.PERSONAL_N con ở bãi đó; việc tổ đội cần vào Tàng Kiếm Sơn Trang mà auto không tự vào phó bản, nên auto không nhận [Đ]. Việc Thương Hội hạ
 // quái quá sức thì hủy (mất danh vọng như người chơi). Mãi không xong thì bỏ, bỏ đủ DAILY_GIVEUP lần thì thôi nhận trong phiên. Chỉ gọi lệnh
 // công khai của Game (Game.SuGia.cs, Game.ThuongHoi.cs).
 using LacKiem.Core;
@@ -11,9 +11,9 @@ namespace LacKiem.Bot
 {
     public partial class Bot
     {
-        /// <summary>Giây không nhích thì bỏ việc: Thương Hội tính theo tiến độ, Sứ Giả tính từ lúc nhận (xong theo cơ hội mỗi con)</summary>
-        const double TH_PATIENCE = 900, SG_PATIENCE = 3600; const int DAILY_GIVEUP = 3;
-        double thN = -1, thT = 0, sgT = 0; int thDrop = 0, sgDrop = 0;
+        /// <summary>Giây không nhích thì bỏ việc: Thương Hội và việc cá nhân Sứ Giả đều tính theo số con đã hạ</summary>
+        const double TH_PATIENCE = 900, SG_PATIENCE = 900; const int DAILY_GIVEUP = 3;
+        double thN = -1, thT = 0, sgN = -1, sgT = 0; int thDrop = 0, sgDrop = 0;
         bool DailyOn() => Cfg.DailyJobs;
         bool ThOn() => DailyOn() && thDrop < DAILY_GIVEUP;
         bool SgOn() => DailyOn() && sgDrop < DAILY_GIVEUP;
@@ -34,7 +34,7 @@ namespace LacKiem.Bot
         Goal DailyGoal()
         {
             var g = G;
-            if (SgOn() && g.SgState(false) == 1 && SgFit()) { var (m, cp) = g.SgCamp(); return new Goal { Map = m.Id, Mob = cp.Mob, Label = "Võ Lâm Sứ Giả: " + g.SgTaskLabel(false) }; }
+            if (SgOn() && g.SgState(false) == 1 && SgFit()) { var (m, cp) = g.SgCamp(); return new Goal { Map = m.Id, Mob = cp.Mob, Label = $"Võ Lâm Sứ Giả: {g.SgTaskName(false)} ({Js.Grp(g.SgProg())}/{Js.Grp(g.SgNeed())})" }; }
             return ThGoal();
         }
         /// <summary>Việc cần gặp người: trả việc đã xong (luôn làm), báo tin và nhận việc mới (chỉ khi `free`). Không có thì null</summary>
@@ -69,8 +69,12 @@ namespace LacKiem.Bot
             var g = G;
             if (!ThOn() || g.ThKind() == 0 || g.ThReady()) { thN = -1; thT = 0; }
             else if (QuestGoal() == null) { double n = g.ThProg(); if (n != thN) { thN = n; thT = 0; } else if ((thT += dt) > TH_PATIENCE) DropTh("làm mãi không nhích"); }
-            if (!SgOn() || g.SgState(false) != 1) sgT = 0;
-            else if (QuestGoal() == null && (sgT += dt) > SG_PATIENCE) { sgT = 0; if (g.SgCancel(false)) { sgDrop++; g.Log("Auto bỏ việc cá nhân của Võ Lâm Sứ Giả: hạ mãi chưa xong.", "bot"); } }
+            if (!SgOn() || g.SgState(false) != 1) { sgN = -1; sgT = 0; }
+            else if (QuestGoal() == null)
+            {
+                double n = g.SgProg(); if (n != sgN) { sgN = n; sgT = 0; }
+                else if ((sgT += dt) > SG_PATIENCE) { sgN = -1; sgT = 0; if (g.SgCancel(false)) { sgDrop++; g.Log("Auto bỏ việc cá nhân của Võ Lâm Sứ Giả: lâu rồi không hạ thêm được con nào.", "bot"); } }
+            }
         }
         void DropTh(string why)
         {

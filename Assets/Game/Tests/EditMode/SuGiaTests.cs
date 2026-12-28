@@ -100,9 +100,10 @@ namespace LacKiem.Tests
             c.Lvl = 70; g.Refresh(); Assert.IsNull(g.SgAcceptWhy(false)); Assert.AreEqual("!", g.NpcMark(sg.Id));
             Assert.IsTrue(g.SgAccept(false)); Assert.AreEqual(1, g.SgState(false)); Assert.AreEqual(1, g.SgCount(false));
             StringAssert.Contains("đã nhận", g.SgAcceptWhy(false)); StringAssert.Contains("chưa hoàn thành", g.SgTurnInWhy(false, false));
-            // Hạ đúng loài tới khi xong (cơ hội 17/1000 mỗi con)
-            var (m, cp) = g.SgCamp(); Assert.IsNotNull(m); Assert.IsNotNull(g.SgWhere(false)?.Map);
+            // Hạ đúng loài tới khi xong (đủ 60 con)
+            var (m, cp) = g.SgCamp(); Assert.IsNotNull(m); Assert.IsNotNull(g.SgWhere(false)?.Map); Assert.AreEqual(0, g.SgProg());
             Hunt(g, m.Id, cp.Mob, () => g.SgState(false) == 2);
+            Assert.AreEqual(SuGia.PERSONAL_N, g.SgProg());
             Stand(g, sg.Id); Assert.AreEqual("?", g.NpcMark(sg.Id));
             double hk0 = g.GoodsHave(SuGia.HKL, true), lv0 = c.Lvl, x0 = c.Xp;
             Assert.IsTrue(g.SgTurnIn(false)); Assert.AreEqual(0, g.SgState(false)); Assert.AreEqual(hk0 + 1, g.GoodsHave(SuGia.HKL, true));
@@ -120,6 +121,50 @@ namespace LacKiem.Tests
             NextDay(g); Assert.AreEqual(0, g.SgCount(false)); Assert.IsNull(g.SgAcceptWhy(false));
             // Đang làm dở mà qua ngày thì mất việc
             Assert.IsTrue(g.SgAccept(false)); NextDay(g); Assert.AreEqual(0, g.SgState(false));
+        }
+
+        /// <summary>
+        /// Việc cá nhân hạ đủ số con cố định (chủ dự án chốt 28/12/2026): con thứ 59 chưa xong, con thứ 60 xong; quái khác loài không tính; nhận lại
+        /// việc, hủy, qua ngày thì đếm từ 0; save cũ đang làm dở không có khóa đếm thì đếm từ 0; tên việc ghi map thật của bãi
+        /// </summary>
+        [Test]
+        public void SuGiaCaNhanDemCon()
+        {
+            var g = NewGame(80); var c = g.C; var sg = SuGia.NPCS[0]; Stand(g, sg.Id);
+            var kill = typeof(Game).GetMethod("SgKill", BindingFlags.NonPublic | BindingFlags.Instance);
+            int p = g.SgPersonalNow(); Assert.GreaterOrEqual(p, 1);
+            var (m, cp) = g.SgCamp(); Assert.IsNotNull(m); var mob = World.MOBS[cp.Mob]; Assert.IsNotNull(mob);
+            // Tên việc và câu mở đầu ghi map thật của bãi, không ghi Thái Hư
+            string name = g.SgTaskName(false);
+            StringAssert.StartsWith(SuGia.PERSONAL[p].Name + " ở ", name); StringAssert.Contains(m.Name, name); StringAssert.DoesNotContain("Thái Hư", name);
+            StringAssert.Contains(m.Name, g.SgMaps()); StringAssert.Contains(m.Name, g.SgTaskLabel(false)); StringAssert.Contains(mob.Name, g.SgMobName());
+            foreach (var x in SuGia.PERSONAL) StringAssert.DoesNotContain("Thái Hư", x.Name);
+            Assert.AreEqual(60, SuGia.PERSONAL_N); Assert.AreEqual(SuGia.PERSONAL_N, g.SgNeed()); Assert.AreEqual(0, g.SgProg());
+            // Chưa nhận việc thì hạ quái không đếm
+            kill.Invoke(g, new object[] { mob }); Assert.AreEqual(0, g.SgProg()); Assert.AreEqual(0, c.Mats[SuGia.K_PK]);
+            Assert.IsTrue(g.SgAccept(false));
+            // Quái khác loài (loài của việc cá nhân khác) không tính
+            var other = World.MOBS[Game.CampsNamed(SuGia.PERSONAL[p == 1 ? 2 : 1].Mobs)[0].cp.Mob];
+            for (int i = 0; i < 70; i++) kill.Invoke(g, new object[] { other });
+            Assert.AreEqual(0, g.SgProg()); Assert.AreEqual(1, g.SgState(false));
+            // Con thứ 59 chưa xong, con thứ 60 xong
+            for (int i = 0; i < 59; i++) kill.Invoke(g, new object[] { mob });
+            Assert.AreEqual(59, g.SgProg()); Assert.AreEqual(1, g.SgState(false));
+            kill.Invoke(g, new object[] { mob }); Assert.AreEqual(2, g.SgState(false)); Assert.AreEqual(60, g.SgProg());
+            kill.Invoke(g, new object[] { mob }); Assert.AreEqual(60, g.SgProg());
+            // Nộp xong nhận lại thì đếm từ 0
+            Assert.IsTrue(g.SgTurnIn(false)); Assert.AreEqual(0, g.SgProg());
+            Assert.IsTrue(g.SgAccept(false)); Assert.AreEqual(0, g.SgProg());
+            for (int i = 0; i < 12; i++) kill.Invoke(g, new object[] { mob });
+            Assert.AreEqual(12, g.SgProg());
+            // Hủy rồi nhận lại thì đếm từ 0
+            Assert.IsTrue(g.SgCancel(false)); Assert.AreEqual(0, g.SgProg()); Assert.IsTrue(g.SgAccept(false)); Assert.AreEqual(0, g.SgProg());
+            // Save cũ đang làm dở (chưa có khóa đếm): đếm từ 0, không lỗi
+            c.Mats.Delete(SuGia.K_PK); Assert.AreEqual(0, g.SgProg()); kill.Invoke(g, new object[] { mob }); Assert.AreEqual(1, g.SgProg());
+            // Qua ngày thì mất việc dở, nhận việc của ngày mới đếm từ 0
+            for (int i = 0; i < 5; i++) kill.Invoke(g, new object[] { mob });
+            Assert.AreEqual(6, g.SgProg()); NextDay(g); Assert.AreEqual(0, g.SgState(false)); Assert.AreEqual(0, g.SgProg());
+            Stand(g, sg.Id); Assert.IsTrue(g.SgAccept(false)); Assert.AreEqual(0, g.SgProg()); Assert.AreEqual(0, c.Mats[SuGia.K_PK]);
         }
 
         [Test]

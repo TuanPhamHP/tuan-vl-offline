@@ -6,7 +6,10 @@ using LacKiem.Core;
 
 namespace LacKiem.Data
 {
-    /// <summary>Việc cá nhân của một ngày: tên việc của server, tỉ trọng, tên quái ngoài bãi của game được tính (khớp không phân biệt hoa thường)</summary>
+    /// <summary>
+    /// Việc cá nhân của một ngày: tên việc (server ghi thêm "tại Thái Hư ảo cảnh", game ghi map của bãi thật qua Game.SgTaskName), tỉ trọng, tên
+    /// quái ngoài bãi của game được tính (khớp không phân biệt hoa thường)
+    /// </summary>
     public sealed class SgPersonal { public string Name, Beast; public double W; public string[] Mobs; }
     /// <summary>Việc tổ đội của một ngày: tên việc, tỉ trọng, vật phải tìm, MobDef của trùm Tàng Kiếm rơi vật đó (null là game chưa có trùm này)</summary>
     public sealed class SgTeam { public string Name, Item, Boss; public double W; }
@@ -37,8 +40,11 @@ namespace LacKiem.Data
         public const double LVL = 70;
         /// <summary>Mỗi ngày 5 lần việc cá nhân, 3 lần việc tổ đội (DAILY_CONST_0912_*_MAX_COUNT); lần đếm lúc nhận, bỏ việc không trả lại lần</summary>
         public const double PERSONAL_MAX = 5, TEAM_MAX = 3;
-        /// <summary>Mỗi con đúng loại hạ được có 17/1000 cơ hội xong việc cá nhân (is_he_finish_the_personal_task)</summary>
-        public const double PERSONAL_P = 0.017;
+        /// <summary>
+        /// Số con đúng loài phải hạ để xong việc cá nhân. Server cho mỗi con 17/1000 cơ hội xong (is_he_finish_the_personal_task) mà không có tiến
+        /// độ nào hiện ra; chủ dự án chốt 28/12/2026 đổi thành hạ đủ số con cố định bằng trung bình của server [Đ: 1 / 0,017 ≈ 59, làm tròn 60]
+        /// </summary>
+        public const double PERSONAL_N = 60;
         /// <summary>Kinh nghiệm JX2 mỗi lần trả (DALIY_TASK_0912_*_AWARD_EXP), quy theo cấp như Boss thế giới (WorldBoss.Xp)</summary>
         public const double XP_JX2 = 1000000;
         /// <summary>Trả bằng 2 Xu (finish_daliy_*_task(1)): kinh nghiệm nhân 1,3, Võ Lâm Hoàng Kim Lệnh nhân 2</summary>
@@ -49,17 +55,18 @@ namespace LacKiem.Data
 
         /// <summary>
         /// Sáu việc cá nhân của DALIY_TASK_0912_PERSONAL_TASK_LIST, tỉ trọng 10, 20, 20, 10, 20, 20 (gf_GetRandItemByTable trên 100). Server đếm quái
-        /// của Thái Hư Huyễn Cảnh (Kinh nghiệm, Luyện, Trang bị Phụng Hoàng…); Thái Hư Huyễn Cảnh của game chưa có quái, nên game đếm quái cùng loài
-        /// ngoài bãi [Đ]. Phượng Hoàng không có bãi ngoài nào nên Mobs rỗng, ngày rơi vào việc đó thì lấy việc kế tiếp có bãi [Đ]
+        /// của Thái Hư Huyễn Cảnh (Kinh nghiệm, Luyện, Trang bị Phụng Hoàng…) và ghi tên việc "Thu phục X tại Thái Hư ảo cảnh"; game đếm quái cùng loài
+        /// ở bãi ngoài và ghi tên việc theo map của bãi đó (chủ dự án chốt 28/12/2026) [Đ]. Phượng Hoàng không có bãi ngoài nào nên Mobs rỗng, ngày
+        /// rơi vào việc đó thì lấy việc kế tiếp có bãi [Đ]
         /// </summary>
         public static readonly SgPersonal[] PERSONAL =
         {
-            new SgPersonal { Name = "Thu phục Phượng Hoàng tại Thái Hư ảo cảnh", Beast = "Phượng Hoàng", W = 10, Mobs = new string[0] },
-            new SgPersonal { Name = "Thu phục Thực Nhân Thảo tại Thái Hư ảo cảnh", Beast = "Thực Nhân Thảo", W = 20, Mobs = new[] { "Thực Nhân Thảo" } },
-            new SgPersonal { Name = "Thu phục Thỏ tại Thái Hư ảo cảnh", Beast = "Thỏ", W = 20, Mobs = new[] { "Thỏ đen", "Thỏ xám", "Thỏ trắng", "Thỏ" } },
-            new SgPersonal { Name = "Thu phục Hỏa Kỳ Lân tại Thái Hư ảo cảnh", Beast = "Hỏa Kỳ Lân", W = 10, Mobs = new[] { "Hỏa kỳ lân" } },
-            new SgPersonal { Name = "Thu phục Bò Tây Tạng tại Thái Hư ảo cảnh", Beast = "Bò Tây Tạng", W = 20, Mobs = new[] { "Mao Ngưu", "Mao ngưu cao nguyên" } },
-            new SgPersonal { Name = "Thu phục Cầm Tiên Tử tại Thái Hư ảo cảnh", Beast = "Cầm Tiên Tử", W = 20, Mobs = new[] { "Nữ cầm tiên" } },
+            new SgPersonal { Name = "Thu phục Phượng Hoàng", Beast = "Phượng Hoàng", W = 10, Mobs = new string[0] },
+            new SgPersonal { Name = "Thu phục Thực Nhân Thảo", Beast = "Thực Nhân Thảo", W = 20, Mobs = new[] { "Thực Nhân Thảo" } },
+            new SgPersonal { Name = "Thu phục Thỏ", Beast = "Thỏ", W = 20, Mobs = new[] { "Thỏ đen", "Thỏ xám", "Thỏ trắng", "Thỏ" } },
+            new SgPersonal { Name = "Thu phục Hỏa Kỳ Lân", Beast = "Hỏa Kỳ Lân", W = 10, Mobs = new[] { "Hỏa kỳ lân" } },
+            new SgPersonal { Name = "Thu phục Bò Tây Tạng", Beast = "Bò Tây Tạng", W = 20, Mobs = new[] { "Mao Ngưu", "Mao ngưu cao nguyên" } },
+            new SgPersonal { Name = "Thu phục Cầm Tiên Tử", Beast = "Cầm Tiên Tử", W = 20, Mobs = new[] { "Nữ cầm tiên" } },
         };
         /// <summary>
         /// Tám việc tổ đội của DALIY_TASK_0912_TEAM_TASK_LIST, tỉ trọng trên 100. Vật rơi khi trùm chết (taskitem.lua, boss_ondeath.lua,
@@ -93,8 +100,11 @@ namespace LacKiem.Data
             new SgAward { W = 40, Fame = 5, Name = "5 điểm danh vọng" },
         };
 
-        /// <summary>Khóa c.Mats: ngày của bộ đếm; số lần đã nhận hôm nay; trạng thái việc (0 chưa nhận, 1 đang làm, 2 xong chờ trả) của cá nhân, tổ đội</summary>
-        public const string K_DAY = "sg_ngay", K_PN = "sg_cn_lan", K_TN = "sg_td_lan", K_P = "sg_cn", K_T = "sg_td";
+        /// <summary>
+        /// Khóa c.Mats: ngày của bộ đếm; số lần đã nhận hôm nay; trạng thái việc (0 chưa nhận, 1 đang làm, 2 xong chờ trả) của cá nhân, tổ đội; số con
+        /// đúng loài đã hạ của việc cá nhân đang làm (save cũ không có khóa này thì đếm từ 0)
+        /// </summary>
+        public const string K_DAY = "sg_ngay", K_PN = "sg_cn_lan", K_TN = "sg_td_lan", K_P = "sg_cn", K_T = "sg_td", K_PK = "sg_cn_ha";
 
         /// <summary>Số ngẫu nhiên trong [0, 1) cố định theo ngày và muối: việc của ngày là biến toàn server (SetGlbValue lúc 0 giờ), game tính lại từ ngày</summary>
         static double DayRoll(double day, uint salt)

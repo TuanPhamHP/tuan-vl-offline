@@ -25,7 +25,8 @@ Chủ dự án giao ngày 27/12/2026: làm theo server JX2 hai việc lặp mỗ
 - Bảy Võ Lâm Sứ Giả đứng ở Biện Kinh, Thành Đô, Tương Dương, Dương Châu, Tuyền Châu, Phượng Tường, Đại Lý theo tọa độ của `autoexec.lua`, model 职能武林盟主1 (`Jx2Npcs.BSM_DACSU`) **[S]**.
 - Nhận việc từ cấp 70 và phải đã vào phái **[S]**. Mỗi ngày 5 lần việc cá nhân và 3 lần việc tổ đội; lần đếm lúc nhận, hủy việc không trả lại lần **[S]**. Qua ngày (GMT+7) thì việc đang dở và số lần đều về 0 **[S]**.
 - Mỗi ngày có một việc cá nhân và một việc tổ đội chung cho mọi người, gieo theo tỉ trọng của `init_task.lua` **[S]**. Server lưu trong biến toàn server; game tính lại từ số ngày nên ai cũng thấy cùng một việc **[Đ]**.
-- **Việc cá nhân** "Thu phục X tại Thái Hư ảo cảnh": mỗi con đúng loài hạ được có 17/1000 cơ hội xong việc **[S]**. Thái Hư Huyễn Cảnh của game chưa có quái, nên game đếm quái cùng loài ngoài bãi: Thực Nhân Thảo, Thỏ (trắng, xám, đen), Hỏa kỳ lân, Mao Ngưu, Nữ cầm tiên **[Đ]**. Phượng Hoàng không có bãi ngoài nên ngày gieo trúng việc đó thì lấy việc kế tiếp **[Đ]**.
+- **Việc cá nhân**: server ghi "Thu phục X tại Thái Hư ảo cảnh", đếm quái của Thái Hư Huyễn Cảnh và cho mỗi con đúng loài 17/1000 cơ hội xong việc mà không hiện tiến độ nào **[S]** (`is_he_finish_the_personal_task`). Game đếm quái cùng loài ở bãi ngoài: Thực Nhân Thảo, Thỏ (trắng, xám, đen), Hỏa kỳ lân, Mao Ngưu, Nữ cầm tiên **[Đ]**. Phượng Hoàng không có bãi ngoài nên ngày gieo trúng việc đó thì lấy việc kế tiếp **[Đ]**.
+- **Hạ đủ số con, hiện tiến độ** (chủ dự án chốt 28/12/2026, sau khi báo "lên Thiên Sư động 2 đánh rồi vẫn không xong" vì câu mở đầu ghi Thái Hư còn dòng việc ghi bãi ngoài, và cơ hội 1,7% không có tiến độ): việc cá nhân xong khi hạ đủ `SuGia.PERSONAL_N` = 60 con đúng loài **[Đ: 1 / 0,017 ≈ 59, làm tròn 60]**, bỏ phép tung cơ hội. Bộ đếm nằm ở `c.Mats` khóa `sg_cn_ha`, không đổi cấu trúc save; nhận việc, hủy, nộp hay qua ngày thì về 0; save cũ đang làm dở chưa có khóa này thì đếm từ 0. Tên việc ghi map của bãi thật thay cho Thái Hư, ví dụ "Thu phục Hỏa Kỳ Lân ở Thiên Sư động 2" (`Game.SgTaskName`, lấy map qua `CampsNamed`), cả ở câu mở đầu "Hôm nay nhiệm vụ thường nhật cá nhân là …" **[Đ]**.
 - **Việc tổ đội** "Truy tìm X": vật rơi khi trùm chết **[S]**. Ba vật đầu (Bắc Lục Lâm Lệnh, Trục Ảnh Thương, Tuyệt Tình Thạch) của boss thế giới cũ mà game không có, nên ngày gieo trúng thì lấy việc kế tiếp **[Đ]**. Năm vật còn lại của trùm ải Tàng Kiếm Sơn Trang: Tổng quản ngoại viện, Tổng quản nội viện, Đại tiểu thư, Đại trang chủ, Trưởng lão Tàng Kiếm Các. Hạ đúng trùm là xong việc, không phải nhặt vật **[Đ]**. Đi một mình thì việc tổ đội nhận cho riêng mình như server khi không có đội **[S]**.
 - **Thưởng mỗi lần nộp** (hai loại như nhau) **[S]**: 1.000.000 kinh nghiệm JX2 quy theo cấp như Boss thế giới (`WorldBoss.Xp`) **[Đ]**; một dòng ngẫu nhiên trên 1.000 gồm Đấu hồn 250, Tiêu Kiếp tán 500, Thần Nông Đơn 90, Bát Nhã Chứng Thư 115, Ngự dụng bạch ngọc thạch 5, 5 danh vọng 40; một Võ Lâm Hoàng Kim Lệnh. Món của server có hạn 15 ngày, game không tính hạn và giao món khóa **[Đ]**.
 - Nộp bằng 2 Xu: kinh nghiệm nhân 1,3, Hoàng Kim Lệnh nhân 2 **[S]**.
@@ -36,6 +37,7 @@ Chủ dự án giao ngày 27/12/2026: làm theo server JX2 hai việc lặp mỗ
 - Dữ liệu `Assets/Game/Core/Data/SuGia.cs`, luật `Sim/Game.SuGia.cs`, tiến độ trong `c.Mats` (khóa `sg_*`), RNG riêng `sgRng`.
 - Bốn món mới (Võ Lâm Hoàng Kim Lệnh, Thần Nông Đơn, Bát Nhã Chứng Thư, Ngự dụng bạch ngọc thạch) dùng icon client ở ô atlas 460–463 (`gen_goods.py` `SG_FIRST_CELL`).
 - Hộp thoại ở `Runtime/UI/HudSuGia.cs`; dòng "Võ Lâm Sứ Giả" ở tab Nhiệm vụ, mục Hằng ngày của bảng Thế Giới (`QuestsPanel.SuGia.cs`), nút Tới nơi tới Sứ Giả gần nhất, bãi của loài hôm nay hay Sứ giả Tàng Kiếm.
+- Tiến độ "đã hạ X/60" của việc cá nhân hiện ở ba chỗ: hàng việc trong hộp thoại Sứ Giả (kèm nút "Tới bãi …"), dòng "Võ Lâm Sứ Giả · Thu phục …" ở bảng theo dõi HUD (`SgTrackRow`, bấm là tới bãi, xong thì về Sứ Giả gần nhất), dòng và chi tiết ở bảng Thế Giới.
 - Sứ Giả không nhận thư của việc sư môn, để chuỗi ngẫu nhiên của sim giữ như trước.
 
 ## 3. Thương Hội
@@ -76,7 +78,7 @@ Vì vậy chuỗi việc Thương Hội của game chỉ đổi danh vọng chun
 
 ## 4. Giao diện
 
-- Võ Lâm Sứ Giả: hai hàng việc (cá nhân, tổ đội) với nút Nhận, Nộp, Dùng 2 Xu đổi phần thưởng, Hủy (bấm hai lần), dòng việc của hôm nay và thưởng.
+- Võ Lâm Sứ Giả: hai hàng việc (cá nhân, tổ đội) với nút Nhận, Nộp, Dùng 2 Xu đổi phần thưởng, Hủy (bấm hai lần), dòng việc của hôm nay và thưởng. Việc cá nhân đang làm ghi số con đã hạ trên 60 và có nút "Tới bãi …".
 - Chủ thương hội: nút Nhận việc (lần thứ n/60), Trả việc, Hủy bỏ nhiệm vụ (bấm hai lần, trừ 5 danh vọng), Giới thiệu, dòng thưởng và số lần hôm nay.
 - Hai việc đặt ở tab Nhiệm vụ, mục Hằng ngày của bảng Thế Giới, cạnh Việc sư môn và Đưa thư vì cùng là việc lặp mỗi ngày ở NPC thành, không phải phó bản hay hoạt động theo giờ.
 
@@ -84,7 +86,7 @@ Vì vậy chuỗi việc Thương Hội của game chỉ đổi danh vọng chun
 
 Theo cách làm việc sư môn (công tắc `BotCfg.DailyJobs`, mặc định bật; chỉ chạy khi auto làm nhiệm vụ như sim):
 
-- Việc cá nhân của Sứ Giả: nhận khi rảnh tay và bãi của loài hôm nay vừa sức, hạ quái ở bãi đó, xong thì nộp; một giờ chưa xong thì hủy.
+- Việc cá nhân của Sứ Giả: nhận khi rảnh tay và bãi của loài hôm nay vừa sức, hạ đủ 60 con ở bãi đó rồi nộp; 15 phút rảnh tay mà không hạ thêm được con nào thì hủy.
 - Việc tổ đội cần vào Tàng Kiếm Sơn Trang mà auto không tự vào phó bản, nên auto không nhận **[Đ]**.
 - Thương Hội: nhận khi đủ điều kiện (cả Nữ Oa Bảo Hạp cho lần đầu trong ngày), báo tin hay hạ quái, xong thì trả. Bãi quá sức, không tới được người nhận tin hay 15 phút không nhích thì hủy (mất danh vọng như người chơi); hủy đủ 3 lần thì thôi nhận trong phiên.
 - Sim 64 giờ không chạm hai việc này (cấp cao nhất khoảng 61).
@@ -94,5 +96,6 @@ Theo cách làm việc sư môn (công tắc `BotCfg.DailyJobs`, mặc định b
 - Võ Lâm Hoàng Kim Lệnh đổi trang bị Sư Môn Hoàng Kim bộ 4 ở Thần Binh Các trưởng lão (Tương Dương): đã làm 27/12/2026, `docs/thiet-ke/chia-khoa-vang.md` mục 3.
 - Thần Nông Đơn (ủy thác thu thập), Bát Nhã Chứng Thư (nộp 16 ở Võ Lâm Sứ Giả của việc trồng cây ủy thác), Ngự dụng bạch ngọc thạch (gọi Bộ Phi Yên) chưa có công dụng trong game.
 - Icon client của Bát Nhã Chứng Thư có chữ Hán; cần agent thiết kế xem có thay không.
-- Thái Hư Huyễn Cảnh có quái thì đổi việc cá nhân về đếm quái Thái Hư như server.
+- Thái Hư Huyễn Cảnh nay đã có quái (`ThaiHuGen.cs`, tên "Kinh nghiệm Hỏa Kỳ Lân"…), nhưng chủ dự án chốt 28/12/2026 giữ việc cá nhân ở bãi ngoài với tên map thật. Có nên đếm thêm quái cùng loài trong Thái Hư hay không thì chờ chủ dự án.
+- Không chạy sim cho lần sửa 28/12/2026 theo yêu cầu chủ dự án (việc nhiệm vụ).
 - Cột Honor của `prize_form_11.txt` có thật là danh vọng không: cần tra engine `FinishTaskStep`.
