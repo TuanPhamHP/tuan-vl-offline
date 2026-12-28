@@ -208,14 +208,12 @@ namespace LacKiem.Runtime.UI
         {
             var names = Tab == T_HD ? HD_SUBS : NV_SUBS;
             bool many = names.Length > 3; int per = tall && many ? 4 : names.Length;
-            float sh = d.SubH, gap = d.SubGap;
+            float sh = d.SubH, gap = d.SubGap; int fs = many && sheet ? d.FSub - (tall ? 1 : 2) : d.FSub;
             if (many && sheet) { sh = tall ? d.SubH - 4 : 34; gap = tall ? d.SubGap : 5; }
-            if (many && !tall)
-            {
-                // Cột tab con (máy tính, màn ngang): từ khoảng mười hai tab cột cao quá khung, nên thu cao nút và khoảng cách theo cùng tỉ lệ cho vừa
-                float avail = d.H - d.Head - (sheet ? d.Pad - 2 : d.Pad + 2) - d.Pad, need = names.Length * sh + (names.Length - 1) * gap;
-                if (need > avail) { float k = avail / need; sh = Mathf.Floor(sh * k); gap = Mathf.Max(2, Mathf.Floor(gap * k)); }
-            }
+            // Cột tab con nhiều mục (máy tính, màn ngang): cuộn dọc thay vì thu nhỏ cho vừa khung; chữ và nút to gấp SUB_BIG lần cỡ cũ cho dễ bấm
+            // (chủ dự án 28/12/2026), cột rộng theo cùng tỉ lệ để tên dài như "Ngôi Sao, Bảo Hạp" vẫn một dòng. Giữ vị trí cuộn khi bảng dựng lại
+            bool scroll = many && !tall;
+            if (scroll) { fs = Mathf.RoundToInt(fs * SUB_BIG); sh = Mathf.Round(fs * 2.1f); gap = sheet ? 6 : 8; if (subSc != null) subKeep[subScTab] = subSc.scrollOffset; }
             var box = GearUi.El(); box.style.flexShrink = 0;
             if (tall)
             {
@@ -225,8 +223,14 @@ namespace LacKiem.Runtime.UI
             else
             {
                 // Màn ngang nhiều tab: lề cột hẹp lại để tên dài (Vạn Kiếm Trũng, Địa Huyền Cung) vừa nút
-                box.style.width = d.SubW; box.style.paddingLeft = box.style.paddingRight = sheet && many ? 6 : d.Pad; box.style.paddingTop = sheet && many ? d.Pad - 2 : d.Pad + 2;
+                box.style.width = scroll ? Mathf.Round(d.SubW * SUB_BIG) : d.SubW; box.style.paddingLeft = box.style.paddingRight = sheet && many ? 6 : d.Pad; box.style.paddingTop = sheet && many ? d.Pad - 2 : d.Pad + 2;
                 box.style.borderRightWidth = 1; box.style.borderRightColor = Theme.Col(LINE);
+            }
+            VisualElement into = box, selB = null;
+            if (scroll)
+            {
+                subSc = Ui.Scroll(); subScTab = Tab; subSc.style.minHeight = 0; box.style.paddingRight = 2; box.Add(subSc); into = subSc.contentContainer;
+                into.style.paddingRight = sheet ? 6 : 10; into.style.paddingBottom = d.Pad;
             }
             for (int i = 0; i < names.Length; i++)
             {
@@ -245,13 +249,24 @@ namespace LacKiem.Runtime.UI
                     var bar = GearUi.El(); Abs(bar, 0, 6, null, 6); bar.style.width = 3; bar.style.backgroundColor = Theme.Col(GOLD); b.Add(bar);
                 }
                 else { b.style.backgroundColor = Theme.Col(ROW_BG); GearUi.Bd(b, Theme.Col(SUB_BD)); }
-                var l = Lbl(names[i], many && sheet ? d.FSub - (tall ? 1 : 2) : d.FSub, on ? "#fff6d8" : Theme.TX2, true); l.style.whiteSpace = WhiteSpace.NoWrap; b.Add(l);
-                if (Tab == T_NV ? SubDot(g, i) : HdSubDot(g, i)) b.Add(Dot(-4, -4));
+                var l = Lbl(names[i], fs, on ? "#fff6d8" : Theme.TX2, true); l.style.whiteSpace = WhiteSpace.NoWrap; b.Add(l);
+                if (Tab == T_NV ? SubDot(g, i) : HdSubDot(g, i)) b.Add(Dot(scroll ? 2 : -4, scroll ? 2 : -4));
                 int k = i; b.AddManipulator(new Clickable(() => { if (SubOf[Tab] == k) return; SubOf[Tab] = k; Host.Refresh(); }));
-                box.Add(b);
+                into.Add(b); if (on) selB = b;
+            }
+            if (scroll)
+            {
+                // Dựng lại thì về đúng chỗ đang cuộn; lần đầu mở mà tab đang chọn nằm dưới khung thì cuộn tới nó
+                var sc = subSc; var keep = subKeep[Tab]; var sel = selB;
+                sc.schedule.Execute(() => { if (keep != Vector2.zero) sc.scrollOffset = keep; else if (sel != null) sc.ScrollTo(sel); });
             }
             return box;
         }
+
+        /// <summary>Cỡ chữ, cao nút và bề rộng cột tab con nhiều mục khi cuộn, so với cỡ cũ (chủ dự án 28/12/2026: "khoảng 1,5 lần")</summary>
+        const float SUB_BIG = 1.5f;
+        /// <summary>Cột tab con đang cuộn và vị trí cuộn của từng tab lớn, giữ qua các lần bảng dựng lại</summary>
+        ScrollView subSc; int subScTab; readonly Vector2[] subKeep = new Vector2[4];
 
         /* =================== Chân bảng =================== */
 
