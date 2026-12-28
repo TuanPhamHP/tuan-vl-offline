@@ -54,15 +54,17 @@ namespace LacKiem.Runtime.UI
                 if (big)
                 {
                     box = B(Hop(sel), 28 + i * 284, 22, 270, 236);
-                    box.Add(At(Hinh(art, 150, 130), 57, 14));
-                    var n = Chu(o.From, 25); n.style.unityTextAlign = TextAnchor.MiddleCenter; box.Add(At(n, 0, 152, 264));
-                    var d = X($"còn {Fmt.Num(left)} ngày", left <= 1 ? DO : CHU_X); d.style.unityTextAlign = TextAnchor.MiddleCenter; box.Add(At(d, 0, 188, 264));
+                    box.Add(At(Hinh(art, 136, 116), 64, 10));
+                    var cl = At(new VisualElement { pickingMode = PickingMode.Ignore }, 8, 130, 248); cl.style.alignItems = Align.Center; box.Add(cl);
+                    var n = Chu(o.From, 23, CHU, true); n.style.unityTextAlign = TextAnchor.MiddleCenter; cl.Add(n);
+                    var d = X($"còn {Fmt.Num(left)} ngày", left <= 1 ? DO : CHU_X); d.style.unityTextAlign = TextAnchor.MiddleCenter; cl.Add(d);
                 }
                 else
                 {
                     box = B(Hop(sel), 28 + (i % 2) * 426, 22 + (i / 2) * 112, 414, 102);
                     box.Add(At(Hinh(art, 80, 80), 10, 8));
-                    box.Add(At(Chu(o.From, 24), 102, 10, 300)); box.Add(At(X($"còn {Fmt.Num(left)} ngày", left <= 1 ? DO : CHU_X), 102, 50));
+                    var cl = At(new VisualElement { pickingMode = PickingMode.Ignore }, 102, 6, 300); box.Add(cl);
+                    cl.Add(Chu(o.From, 21, CHU, true)); cl.Add(Chu($"còn {Fmt.Num(left)} ngày", 20, left <= 1 ? DO : CHU_X));
                 }
                 box.pickingMode = PickingMode.Position; box.RegisterCallback<ClickEvent>(_ => { if (selOrder != oid) MPick(() => { selOrder = oid; mConfirm = null; }); });
             }

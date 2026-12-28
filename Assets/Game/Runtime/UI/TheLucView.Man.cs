@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using LacKiem.Core;
+using LacKiem.Data;
 using LacKiem.Sim;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -17,25 +18,54 @@ namespace LacKiem.Runtime.UI
     /// - ManClose(): gọi trước khi TheLucView xóa manHost (rời màn, đổi sang màn khác, rời Tiểu Thế Giới).
     /// Khuôn chung: khung thiết kế 1710 × 842 phóng vừa màn (chiều dư dồn cho cảnh trong và bảng), thanh trên cao 76 có nút "‹ Khu", tên
     /// màn, nguyên khí, bản nguyên, ngày; cột thẻ rộng 148; cảnh trong 660 × 766; bảng 901 × 766 (đặt giữa phần còn lại). Mỗi màn một tệp
-    /// TheLucView.Man&lt;Khu&gt;.cs, dựng bằng thành phần của TtgUi. Khu chưa có màn mới thì vẫn dựng bảng cũ (Panels.cs, Rooms.cs).
+    /// TheLucView.Man&lt;Khu&gt;.cs, dựng bằng thành phần của TtgUi (bảng tối màu cũ Panels.cs, Rooms.cs đã bỏ).
     /// </summary>
     public sealed partial class TheLucView
     {
-        /// <summary>Khu đã có màn khuôn mới; khu khác vẫn dựng bảng cũ</summary>
-        static bool ManMoi(string khu) => khu == "loi" || khu == "dan" || khu == "ruong" || khu == "to" || khu == "suc" || khu == "mo" || khu == "kho" || khu == "ben" || khu == "khi";
+        /* ---------------- Lựa chọn của các màn (giữ qua các lần dựng lại) ---------------- */
 
-        /// <summary>Bảng cũ ứng với khu (cho khu chưa có màn mới)</summary>
-        static string OldRoom(string khu, string the) => khu switch
+        /// <summary>Ô ruộng, linh thú, con nuôi đang chọn (−2 là chỗ trống để mua con non), món trong kho đang chọn</summary>
+        double selPlot = -1, selDisc = -1, selBeast = -1; string selKey;
+        /// <summary>Đan phương, hỏa hầu, dẫn dược, bậc chủ dược đang chọn ở Đan phòng</summary>
+        string recipe = "hoi_khi_dan", fire = "van", extra; int grade;
+        /// <summary>Ô, lò đang chọn và các món cống hiến ở Khí Phường; trang bị chọn làm vật phẩm mốc khi nâng Lõi</summary>
+        string forgeSlot = "armor"; int forgeTier; readonly List<double> gifts = new List<double>(), mileGear = new List<double>();
+        /// <summary>Luồng linh khí đang chọn ở Hóa sinh</summary>
+        double candSel = -1;
+        /// <summary>Hạt đang chọn ở thẻ Một ô (chạm chỉ chọn để đọc, nút Gieo hạt mới gieo) và ô của lựa chọn đó</summary>
+        string sowSel; double sowPlot = -1;
+        /// <summary>Bậc chờ đang chọn ở thẻ Một ô (chạm chỉ chọn, nút Hẹn thu mới đặt lệnh) và ô của lựa chọn đó</summary>
+        int gradeSel = -1; double gradePlot = -1;
+        /// <summary>Câu thoại ngay sau khi cho ăn (con, câu); dựng lại màn vẫn giữ tới khi chọn con khác</summary>
+        double talkDisc = -1; string talkLine;
+
+        /// <summary>Nhóm đan của một đan phương ở Đan phòng: tuvi (hồi nội lực, kinh nghiệm, chưa có công dụng), sinh, the, ngo</summary>
+        static string GroupOf(TlRecipeDef r) => r.Use == "xp" || r.Use == "mp" || r.Use == null ? "tuvi" : r.Use == "pts" ? "ngo" : r.Stat == "hp" || r.Stat == "mp" || r.Stat == "hpReg" || r.Stat == "mpReg" ? "sinh" : "the";
+        /// <summary>Tranh của một khóa kho: dược liệu, đan, hạt, sản vật, khoáng</summary>
+        static Texture2D ArtOf(string key)
         {
-            "loi" => "dien", "dan" => "dan", "kho" => "kho", "to" => "detu", "khi" => "khi", "ruong" => "plot", "suc" => "pen", "mo" => "mine",
-            "ben" => the == "khach" ? "merchant" : "board", _ => null,
-        };
+            if (key == null) return null;
+            if (key.StartsWith("hat_") || key.StartsWith("sv_") || key.StartsWith("kh_")) return TtgArt.Tex(key);
+            var (id, _) = TL.Split(key);
+            return TL.Crop(id) != null ? TtgArt.Tex("duoc_" + id) : TtgArt.Tex("dan_" + id);
+        }
+        /// <summary>Cả đàn theo chăm chỉ tăng dần (con lười, sắp lười đứng trước), cùng chăm chỉ thì theo thứ tự vào tổ</summary>
+        static List<TlDisciple> Herd(TlState t)
+        {
+            var r = new List<TlDisciple>(t.Disciples); var at = new Dictionary<double, int>();
+            for (int i = 0; i < r.Count; i++) at[r[i].Id] = i;
+            r.Sort((a, b) => a.Loyal != b.Loyal ? a.Loyal.CompareTo(b.Loyal) : at[a.Id].CompareTo(at[b.Id]));
+            return r;
+        }
+        static TlDisciple TlDiscOf(TlState t, double id) => t.Disciples.Find(x => x.Id == id);
+        static string KindName(TlDisciple d) => TL.Kind(d.Kind)?.Name ?? "";
+
+        /// <summary>Bảng cũ đã bỏ: TheLucView.cs vẫn gọi Close() lúc rời Tiểu Thế Giới, giữ hàm rỗng tới khi agent A bỏ lời gọi</summary>
+        void Close() { room = null; }
 
         /// <summary>Khung thiết kế (đã phóng), cột thẻ, cảnh trong (660 × 766, phóng theo chiều cao), bảng (901 × 766)</summary>
         VisualElement mFrame, mCol, mPic, mBody;
         Label mNk, mBn, mDay;
-        /// <summary>Màn đang dùng bảng cũ</summary>
-        bool mOld;
         int mRev = -1; bool mGeo; float mK = 1, mW = MAN_W, mH = MAN_H, mUiT;
         /// <summary>Thẻ đang mở, tên màn, khóa nút đang chờ bấm lần hai</summary>
         string mTab, mTitle, mConfirm;
@@ -47,26 +77,12 @@ namespace LacKiem.Runtime.UI
         void ManOpen(Game g)
         {
             mConfirm = null; mTab = manThe; mRev = -1; mToastT = 0;
-            mOld = !ManMoi(manKhu);
-            if (mOld)
-            {
-                var r = OldRoom(manKhu, manThe); if (r == null) { ManBack(); return; }
-                Open(r); if (manThe != null && manThe != "khach") tab = manThe;
-                return;
-            }
-            if (!mGeo) { mGeo = true; hud.RegisterCallback<GeometryChangedEvent>(_ => { if (manKhu != null && !mOld) mRev = -1; }); }
+            if (!mGeo) { mGeo = true; hud.RegisterCallback<GeometryChangedEvent>(_ => { if (manKhu != null) mRev = -1; }); }
             ManBuild(g);
         }
 
         void ManFrame(Game g, float dt)
         {
-            if (mOld)
-            {
-                // Bảng cũ có nút Đóng riêng: đóng rồi thì về màn khu
-                if (room == null) { ManBack(); return; }
-                if (g.TlRev != shownRev || room != shownRoom) BuildPanel(g);
-                return;
-            }
             if (mToastT > 0 && (mToastT -= dt) <= 0 && mToast != null) mToast.style.display = DisplayStyle.None;
             if (g.TlRev != mRev) { ManBuild(g); return; }
             if ((mUiT += dt) > 0.25f) { mUiT = 0; ManTopFrame(g.TL); }
@@ -74,21 +90,20 @@ namespace LacKiem.Runtime.UI
 
         void ManClose()
         {
-            if (mOld) { Close(); return; }
             mFrame = mCol = mPic = mBody = mToast = null; mNk = mBn = mDay = null; mConfirm = null;
         }
 
         /// <summary>Mở sẵn một thẻ của màn đang mở (công cụ chụp DevShot): than, luyen, tiem, sinh, the, ngo, ds, hat…</summary>
-        public void SetTab(string t) { tab = t; mTab = t; shownRev = -1; mRev = -1; }
+        public void SetTab(string t) { mTab = t; mRev = -1; }
 
         /// <summary>Chọn sẵn một ô ruộng, linh thú, con nuôi, món trong kho hay một khu (công cụ chụp DevShot)</summary>
         public void Select(double plot = -1, double disc = -1, string key = null, double beast = -1, string zone = null)
         {
-            selPlot = plot; selDisc = disc; selKey = key; selBeast = beast; confirm = null; mConfirm = null;
+            selPlot = plot; selDisc = disc; selKey = key; selBeast = beast; mConfirm = null;
             if (plot >= 0) OpenRoom("plot"); else if (beast >= 0) OpenRoom("pen"); else if (zone != null) OpenRoom(zone); else if (disc >= 0 && manKhu != "to") OpenRoom("detu");
             // Màn mới: chọn sẵn thì mở thẻ chứa món đó (ô ruộng ở Một ô, linh thú ở Một con)
             if (plot >= 0) mTab = "mot"; else if (disc >= 0) mTab = "the";
-            shownRev = -1; mRev = -1;
+            mRev = -1;
         }
 
         /* ---------------- Lệnh, lời báo ---------------- */
