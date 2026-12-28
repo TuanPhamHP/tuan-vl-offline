@@ -1324,16 +1324,17 @@ namespace LacKiem.Runtime
         /// <summary>
         /// Bốn kênh trên một hàng (to-doi.md mục 3d, chủ dự án chốt 26/12/2026). Tổng hợp: mọi tin. Thế giới: kênh Thế giới (tg), Lân cận (ln),
         /// lời của tổ đội và người chơi (chat, chat-me), thông báo hệ thống của giang hồ (ht), thêm Rao bán (rb) và Chiến đấu (thua trận, boss, đồ
-        /// hỏng, nhặt đồ). Mật: tin nhắn riêng gửi và nhận (mat). Hệ thống: phần còn lại (cả ht)
+        /// hỏng, nhặt đồ). Mật: tin nhắn riêng gửi và nhận (mat). Hệ thống: phần còn lại (cả ht). Hai kênh chiến trường (ct kênh chung của
+        /// trận, phe kênh phe; Game.ChienTruong.Talk.cs) là trò chuyện, nằm ở tab Thế giới như kênh Thế giới, Lân cận
         /// </summary>
         static bool Combat(string tone) => tone == "bad" || tone == "loot";
-        static bool Talk(string tone) => tone == "tg" || tone == "rb" || tone == "ln" || tone == "mat" || tone == "chat" || tone == "chat-me";
+        static bool Talk(string tone) => tone == "tg" || tone == "rb" || tone == "ln" || tone == "mat" || tone == "chat" || tone == "chat-me" || tone == "ct" || tone == "phe";
         bool LogPass(string tone) => Pass(logTab, tone);
         public const int TAB_ALL = 0, TAB_WORLD = 1, TAB_MAT = 2, TAB_SYS = 3;
         static bool Pass(int tab, string tone) => tab switch
         {
             TAB_ALL => true,
-            TAB_WORLD => tone == "tg" || tone == "ln" || tone == "chat" || tone == "chat-me" || tone == "ht" || tone == "rb" || Combat(tone),
+            TAB_WORLD => tone == "tg" || tone == "ln" || tone == "chat" || tone == "chat-me" || tone == "ht" || tone == "rb" || tone == "ct" || tone == "phe" || Combat(tone),
             TAB_MAT => tone == "mat",
             _ => !Combat(tone) && !Talk(tone),
         };
@@ -1342,13 +1343,15 @@ namespace LacKiem.Runtime
         /// <summary>Nhãn kênh của một dòng trên thanh một dòng</summary>
         static string Chan(string tone) => tone switch
         {
-            "tg" => "Thế giới", "rb" => "Rao bán", "ln" => "Lân cận", "mat" => "Mật", "chat" => "Tổ đội", "chat-me" => "Chat", _ => Combat(tone) ? "Chiến đấu" : "Hệ thống",
+            "tg" => "Thế giới", "rb" => "Rao bán", "ln" => "Lân cận", "mat" => "Mật", "chat" => "Tổ đội", "chat-me" => "Chat", "ct" => "Chiến trường", "phe" => "Phe",
+            _ => Combat(tone) ? "Chiến đấu" : "Hệ thống",
         };
 
         /// <summary>Màu nhãn kênh ở bảng Trò Chuyện toàn màn hình (to-doi.md mục 3c, theo mockup hud-doc)</summary>
         static string ChanHex(string tone) => tone switch
         {
-            "tg" => "#5fb8ff", "rb" => "#ffb060", "ln" => "#9fe0a0", "mat" => "#ff7ad0", "chat" => "#7ff0c8", "chat-me" => "#7ff0c8", _ => Combat(tone) ? "#ffb060" : "#7fd8ff",
+            "tg" => "#5fb8ff", "rb" => "#ffb060", "ln" => "#9fe0a0", "mat" => "#ff7ad0", "chat" => "#7ff0c8", "chat-me" => "#7ff0c8", "ct" => "#ff9a6b", "phe" => "#b4a8ff",
+            _ => Combat(tone) ? "#ffb060" : "#7fd8ff",
         };
         /// <summary>Tên người đứng đầu tin trò chuyện ("Tên: lời") tô vàng nhạt; tin khác giữ nguyên</summary>
         static string NameTint(string body, string tone)

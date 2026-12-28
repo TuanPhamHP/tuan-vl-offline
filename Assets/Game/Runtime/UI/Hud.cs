@@ -1435,7 +1435,9 @@ namespace LacKiem.Runtime
         static readonly Dictionary<string, string> TONE = new Dictionary<string, string>
         { ["good"] = "#8fe89a", ["bad"] = "#ff8a7a", ["info"] = "#e8dcc8", ["bot"] = "#9fd0ff", ["quest"] = "#ffd977", ["chat"] = "#9ff0c4", ["chat-me"] = "#ffffff",
           // Kênh giang hồ 100 bot: Thế giới vàng, Rao bán lam, thông báo hệ thống cam
-          ["tg"] = "#f3d27a", ["rb"] = "#8fd3ff", ["ht"] = "#ffa86b", ["ln"] = "#eee8dc", ["mat"] = "#f0a8f5" };
+          ["tg"] = "#f3d27a", ["rb"] = "#8fd3ff", ["ht"] = "#ffa86b", ["ln"] = "#eee8dc", ["mat"] = "#f0a8f5",
+          // Kênh chiến trường (Game.ChienTruong.Talk.cs): kênh chung của trận cam nhạt, kênh phe tím nhạt
+          ["ct"] = "#ffc49a", ["phe"] = "#cdc4ff" };
 
         /* ---------- Lớp phủ chữ trên thế giới ---------- */
         // Tên trên đầu kiểu game kiếm hiệp trên điện thoại (chủ dự án so với VL2 ngày 18/12/2026): chữ đậm viền tối, thanh máu xanh ngay dưới
@@ -1686,8 +1688,10 @@ namespace LacKiem.Runtime
             if (g.MeBubble is string mb) PutBubble(Iso.W(pp.x, pp.y, headZ), mb, g.MyStallOn ? SIGN_H : 0);
             foreach (var a in g.Allies)
             {
-                var ap = WorldView.PosOf(a, al);
-                PutTag(Iso.W(ap.x, ap.y, HeadZ(g, a)), a.Hp > 0 ? Game.WithBad($"{a.Name} {Fmt.Num(a.Lvl)}", a) : $"{a.Name} (gục)", "#9ff0c4", Math.Max(0, a.Hp), a.St.HpMax, true);
+                var ap = WorldView.PosOf(a, al); var aw = Iso.W(ap.x, ap.y, HeadZ(g, a));
+                PutTag(aw, a.Hp > 0 ? Game.WithBad($"{a.Name} {Fmt.Num(a.Lvl)}", a) : $"{a.Name} (gục)", "#9ff0c4", Math.Max(0, a.Hp), a.St.HpMax, true);
+                // Đồng đội chiến trường vừa nói trên kênh chiến trường: bong bóng trên đầu
+                if (g.BfBubble(a) is string ab) PutBubble(aw, ab);
             }
             var cam = app.View.Cam; float half = cam.orthographicSize * cam.aspect + 1, halfH = cam.orthographicSize + 1; var cp = cam.transform.position;
             // Bot giang hồ hiện thân: tên theo màu chế độ PK như người chơi, nền tối; thanh máu hiện khi đã mất máu, đang đánh người chơi hay
@@ -1728,6 +1732,8 @@ namespace LacKiem.Runtime
                 // Đấu thủ lôi đài: tên, thanh máu như người chơi ảo đang đánh mình (màu Đồ sát), bong bóng câu nói trên đầu
                 if (g.IsDuelFoe(m)) { PutTag(w, Game.WithBad(m.Name, m), PkPanel.Col("dosat", false), m.Hp, m.St.HpMax, true); if (g.DuelBubble(m) is string db) PutBubble(w, db); continue; }
                 PutTag(w, Game.WithBad($"{m.Name} {Fmt.Num(m.Lvl)}", m), boss ? "#ffcf3d" : m.Elite == true ? "#ffb070" : focus ? "#fff2c0" : "#f4efe2", m.Hp, m.St.HpMax, true);
+                // Bot phe địch chiến trường vừa nói trên kênh chung: bong bóng trên đầu
+                if (m.Kind == "bf" && g.BfBubble(m) is string fb) PutBubble(w, fb);
             }
             // NPC của map đang đứng; dấu ?, ! chỉ tính lại khi state đổi (g.Rev) hoặc sang map khác
             var here = World.NpcsOf(g.Map.Def.Id);

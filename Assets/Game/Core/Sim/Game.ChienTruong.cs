@@ -185,6 +185,8 @@ namespace LacKiem.Sim
             if (b.Tmt != null) { if (byMe) { b.MyKills++; Emit(new KillEvent { Mob = "bf", Name = a.Name, X = a.X, Y = a.Y, Xp = 0, Lvl = a.Lvl }); } Rev++; return; }
             int n = b.Series.TryGetValue(sid, out var s0) ? s0 + 1 : 1; b.Series[sid] = n;
             double pt = kp + Math.Floor(n / 2.0);
+            // Kênh chiến trường (Game.ChienTruong.Talk.cs): chỉ đọc, đếm người gục, liên trảm, chỉ huy gục để hô và cà khịa
+            BfTalkDown(a, sid, n);
             if (foe) b.PubMine += pt; else b.PubTheirs += pt;
             // Điểm của bot để xếp hạng điểm cá nhân (bảng theo dõi chiến trường): người hạ được cộng, bot bị hạ mất một phần ba điểm của một mạng
             if (!byMe) b.BotPts[sid] = (b.BotPts.TryGetValue(sid, out var bp) ? bp : 0) + pt;
@@ -235,6 +237,7 @@ namespace LacKiem.Sim
             else if (BfSafe(p)) { p.Hp = Math.Min(p.St.HpMax, p.Hp + p.St.HpMax * ChienTruong.CAMP_REGEN * dt); p.Mp = Math.Min(p.St.MpMax, p.Mp + p.St.MpMax * ChienTruong.CAMP_REGEN * dt); }
             if (Bf.Tmt != null && TickTmt(dt)) return;
             TickBfFoes(dt);
+            BfTalkTick(dt);
         }
 
         /// <summary>
@@ -244,6 +247,7 @@ namespace LacKiem.Sim
         void EndBattle()
         {
             var b = Bf; var c = C; int r = b.PubMine > b.PubTheirs ? 1 : b.PubMine < b.PubTheirs ? -1 : 0; string res = r > 0 ? "thắng" : r < 0 ? "thua" : "hòa";
+            BfTalkEnd(r);
             Log($"Chiến trường kết thúc: phe {Points.SideName(b.Side)} {res}, {Js.Grp(b.PubMine)} điểm so với {Js.Grp(b.PubTheirs)}. Bạn hạ {b.MyKills}, gục {b.MyDeaths}, được {Js.Grp(b.Pts)} điểm trận.", r < 0 ? "bad" : "good");
             var aw = ChienTruong.Award(r, b.Act, b.PubMine, ChienTruong.ALLY_N + 1, ChienTruong.FOE_N, b.Pts, Chars.RankOf(c));
             // Quân Công Chương đã chọn trước ở NPC báo danh (Game.LatVat.cs, sign_up_npc.lua get_all_award): trừ một cái, nhân công trạng, kinh nghiệm
@@ -298,7 +302,7 @@ namespace LacKiem.Sim
             BfBrainClear();
             foreach (var a in Allies) ally.Remove(a.Id); Allies.Clear();
             foreach (var a in bfFoes) { ally.Remove(a.Id); Mobs.Remove(a); }
-            bfFoes.Clear(); Bf = null; Rev++;
+            bfFoes.Clear(); Bf = null; bft = null; Rev++;
             if (keep != null) QhcRestore(keep);
         }
 

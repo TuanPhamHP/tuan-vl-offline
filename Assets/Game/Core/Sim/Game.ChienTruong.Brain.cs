@@ -183,16 +183,15 @@ namespace LacKiem.Sim
 
         const int HOLD_WAIT = 0, HOLD_GO = 1, HOLD_PUSH = 2;
 
-        /// <summary>Kế giữ thôn giữa của người a (chỗ thứ slot trên vòng quanh thôn): đứng chờ, đi tới chỗ to, hay đẩy lên hậu doanh địch; chỉ đọc</summary>
-        int BfHoldPlan(Actor a, int slot, bool mine, out Pt to)
+        /// <summary>
+        /// Thế trận ở tiền tuyến của một phe trận Nhạn Môn Quan (mine: phe người chơi), chỉ đọc: trả true khi phe đó đông hơn rõ thì đẩy lên hậu
+        /// doanh phe kia (BfHoldPlan, kênh chiến trường dùng chung); cx, cy là tâm những người phe đó đã ra khỏi hậu doanh (chia trung bình khi từ
+        /// hai người), n là số người đó
+        /// </summary>
+        bool BfFront(bool mine, out double cx, out double cy, out int n)
         {
-            to = null;
-            // Thiên Môn Trận: mục tiêu là trận nhãn, Đại trận kỳ theo chỗ trong đội (Game.ThienMonTran.cs TmtGoal), không đẩy lên hậu doanh địch
-            if (Bf.Tmt != null) { to = TmtGoal(a, mine, slot); return HOLD_GO; }
-            // Lôi đài nhiều người: chưa thấy ai thì ra giữa đài
-            if (Bf.Qhc != null) { double mc = Arena.RIM + Arena.DECK / 2; to = PathFind.NearestFree(Map, new Pt(mc, mc)) ?? new Pt(mc, mc); return Dist(a.X, a.Y, to.X, to.Y) < 4 ? HOLD_WAIT : HOLD_GO; }
-            var mid = ChienTruong.MID; int ours = 0, theirs = 0; double cx = 0, cy = 0; int n = 0;
-            var own = ChienTruong.CampOf(mine ? Bf.Side : Bf.Foe); var foeCamp = ChienTruong.CampOf(mine ? Bf.Foe : Bf.Side);
+            var mid = ChienTruong.MID; int ours = 0, theirs = 0; double sx = 0, sy = 0; int k = 0;
+            var own = ChienTruong.CampOf(mine ? Bf.Side : Bf.Foe);
             double midD = Dist(mid.X, mid.Y, own.X, own.Y);
             // Đếm thế trận ở tiền tuyến: phe mình đã tới thôn giữa hay qua thôn (cách hậu doanh mình từ midD − HOLD_R ô), phe kia ở thôn giữa hay
             // đã sang nửa bên này; trước 27/12/2026 chỉ đếm trong HOLD_R ô quanh thôn nên vừa đẩy lên khỏi thôn là thôi đẩy, chạy qua chạy lại
@@ -201,12 +200,26 @@ namespace LacKiem.Sim
                 if (o.Hp <= 0 || (o == Player && Dead)) return;
                 double d = Dist(o.X, o.Y, own.X, own.Y);
                 if (ourSide ? d > midD - BfAi.HOLD_R && !BfSafe(o) : d < midD + BfAi.HOLD_R && !BfSafe(o)) { if (ourSide) ours++; else theirs++; }
-                if (ourSide && !BfSafe(o)) { cx += o.X; cy += o.Y; n++; }
+                if (ourSide && !BfSafe(o)) { sx += o.X; sy += o.Y; k++; }
             }
             if (mine) { count(Player, true); foreach (var o in Allies) count(o, true); foreach (var o in bfFoes) count(o, false); }
             else { foreach (var o in bfFoes) count(o, true); count(Player, false); foreach (var o in Allies) count(o, false); }
-            bool push = ours >= BfAi.HOLD_MIN && ours >= theirs + BfAi.HOLD_PUSH;
-            if (n > 1) { cx /= n; cy /= n; }
+            if (k > 1) { sx /= k; sy /= k; }
+            cx = sx; cy = sy; n = k;
+            return ours >= BfAi.HOLD_MIN && ours >= theirs + BfAi.HOLD_PUSH;
+        }
+
+        /// <summary>Kế giữ thôn giữa của người a (chỗ thứ slot trên vòng quanh thôn): đứng chờ, đi tới chỗ to, hay đẩy lên hậu doanh địch; chỉ đọc</summary>
+        int BfHoldPlan(Actor a, int slot, bool mine, out Pt to)
+        {
+            to = null;
+            // Thiên Môn Trận: mục tiêu là trận nhãn, Đại trận kỳ theo chỗ trong đội (Game.ThienMonTran.cs TmtGoal), không đẩy lên hậu doanh địch
+            if (Bf.Tmt != null) { to = TmtGoal(a, mine, slot); return HOLD_GO; }
+            // Lôi đài nhiều người: chưa thấy ai thì ra giữa đài
+            if (Bf.Qhc != null) { double mc = Arena.RIM + Arena.DECK / 2; to = PathFind.NearestFree(Map, new Pt(mc, mc)) ?? new Pt(mc, mc); return Dist(a.X, a.Y, to.X, to.Y) < 4 ? HOLD_WAIT : HOLD_GO; }
+            var mid = ChienTruong.MID;
+            var own = ChienTruong.CampOf(mine ? Bf.Side : Bf.Foe); var foeCamp = ChienTruong.CampOf(mine ? Bf.Foe : Bf.Side);
+            bool push = BfFront(mine, out double cx, out double cy, out int n);
             if (push)
             {
                 // Giữ đội hình khi đẩy: cách tâm đội quá LEASH ô về phía hậu doanh địch thì đứng chờ

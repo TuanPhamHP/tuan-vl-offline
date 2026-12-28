@@ -114,3 +114,63 @@ Chủ dự án duyệt ngày 24/12/2026 trên trang duyệt. Các mục dưới 
 - Điểm phe tạm là số mạng hạ được; hết giờ phe nhiều mạng hơn thắng, về lại chỗ cũ. Nạp save đang ở chiến trường thì đứng ở Biện Kinh, lượt đã mất.
 - Đo: hai trận thử (người chơi đứng ở hậu doanh) mỗi phe hạ khoảng 30 tới 50 mạng, một trận phe địch thắng 34 so với 31, một trận phe ta thắng 47 so với 21; sim một trận 20 phút mất khoảng 25 giây (khoảng 1 ms mỗi nhịp cho 44 bot). Sim 15 giờ của 10 phái giống hệt từng số với trước khi có chiến trường.
 - Chưa làm ở vòng này: màu tên theo phe, bảng điểm trên HUD, đồng hồ (vòng 4); hiệu năng vẽ 45 người trên điện thoại (vòng 6).
+
+**Kênh chiến trường (28/12/2026), xong, câu chờ duyệt:** bot chỉ huy mỗi phe hô lệnh theo diễn biến thật của trận, bot hai phe cà khịa, thông báo và lời NPC chép đúng server, trên hai kênh như server (kênh chung `ct`, kênh phe `phe`), có trần tần suất, chỉ đọc state, ngẫu nhiên riêng (`chien-truong-bot.md` mục 8, test `ChienTruongTalkTests`). Đề xuất làm bot thực hơn (vai trò, mục tiêu trận theo server, nhịp trận, bot ở xa tính giản lược) chờ duyệt ở `chien-truong-bot.md`.
+
+## 11. Chưa chốt
+
+### 11.1 Câu của kênh chiến trường (C4, agent code viết 28/12/2026, chờ duyệt)
+
+Kênh chiến trường làm ngày 28/12/2026 theo `chien-truong-bot.md` mục 8, code ở `Core/Sim/Game.ChienTruong.Talk.cs`, câu ở `Core/Data/ChienTruongTalk.cs`. Câu dưới đây do agent code viết theo giọng "siêu trẻ trâu" đã chốt ở mục 9, chờ chủ dự án duyệt hay sửa. Trong câu, [a|b] là chọn một nhánh, {ten} là tên người được nói tới, {n} là số, {phe} là phe người nói, {phe2} là phe kia. Kiểu gõ đổi theo hồ sơ giang hồ của người nói (không dấu, viết tắt), bot cay cú có thể thêm chửi thề viết tắt đầu câu cà khịa (“đm”, “vãi”, “ối dồi ôi”, “đậu xanh”, “trời ơi” của `GiangHoTalk.SWEAR_PRE`), bot hài hước thêm đuôi cười.
+
+**Lệnh của chỉ huy phe ta trên kênh phe** (`ORDER`):
+
+- Dặn dò lúc chuẩn bị (`chuan_bi`): “Ae đứng gọn trong hậu doanh, buff đầy đi, khai chiến là cùng ra thôn giữa”; “Chuẩn bị nha [mọi người|ae], khai chiến là [kéo|dồn] hết ra thôn giữa, đừng ai chạy lẻ”; “Ai thiếu bình thì [mua lẹ|mua ngay] đi, [lát|tí nữa] vào trận không có thời gian đâu”.
+- Khai chiến (`khai`): “Khai chiến rồi! Theo t ra thôn giữa, [đi cụm|đi theo nhóm] nha”; “[Xuất phát|Lên đường] ae ơi, chiếm thôn giữa trước rồi tính”; “Phe {phe} đâu, ra thôn giữa [cắm chốt|chiếm chỗ] trước bọn {phe2}”.
+- Phe mình vừa giữ thôn giữa (`giu`): “Thôn giữa là của mình rồi, giữ chặt, đừng đuổi sâu vào hậu doanh nó”; “Đứng quanh thôn giữa thôi, ai lẻ thì gom lại”; “Giữ thôn giữa nha ae, máu thấp thì lùi về sau uống bình”.
+- Phe kia vừa chiếm thôn giữa (`lay_lai`): “Mất thôn giữa rồi, gom đủ người rồi lên lấy lại một lượt”; “Đừng lên lẻ tẻ, đợi đông rồi [ập vào|úp] thôn giữa”; “Bọn {phe2} chiếm thôn giữa rồi, ai hồi máu xong ra cửa hậu doanh tập trung”.
+- Phe mình đông hơn rõ, đẩy lên (`day`): “Bên mình đông hơn rồi, đẩy lên sát hậu doanh nó!”; “Dồn lên ae, [ép|đè] bọn {phe2} sát nhà nó, đừng vào vùng hòa bình”; “Lên lên lên, ngoài kia nó còn {n} người thôi”.
+- Phe kia đè tới sát hậu doanh mình (`bi_de`): “Bọn nó đè sát nhà rồi, hồi máu xong ra cùng lúc, đừng ra lẻ”; “Đợi đủ người rồi hẵng ra, ra từng đứa là [bị bế|ăn hành] hết”; “Bọn {phe2} lên sát cửa rồi, [gom|tụ] lại trong hậu doanh đã”.
+- Phe mình gục nhiều trong một lúc (`rut`): “Rút! Rút về hậu doanh hồi máu rồi ra lại cùng lúc”; “Đừng lao vào nữa, lùi lại gom quân đã”; “Gục {n} người rồi, ai còn sống lùi về sau thôn giữa”.
+- Một người phe kia đang liên trảm (`don`): “Tập trung đánh {ten}, nó liên trảm {n} mạng rồi”; “Dồn {ten} trước, [hạ nó là bọn kia vỡ|nó đang gánh team nó]”; “{ten} kìa, ai gần thì [quây|bế] nó lại”.
+- Còn 3 phút, đang thua (`cuoi_thua`): “Còn 3 phút, thua {n} điểm, dồn hết lên hạ người lấy điểm!”; “Sắp hết giờ rồi, đang thua {n} điểm, gỡ được bao nhiêu thì gỡ ae”.
+- Còn 3 phút, đang thắng (`cuoi_thang`): “Còn 3 phút, đang hơn {n} điểm, đừng chết lãng nhách nha”; “Giữ điểm thôi ae, đứng cụm, đừng đuổi sâu”.
+- Còn 3 phút, đang hòa (`cuoi_hoa`): “Còn 3 phút mà đang hòa, [cố|ráng] hạ thêm vài mạng là thắng”.
+
+**Kêu cứu trên kênh phe** (`CALL`):
+
+- Bot phe ta ở thôn giữa bị đông hơn (`cuu`): “Cứu thôn giữa với, bên này còn {n} người”; “Ai rảnh ra thôn giữa giúp cái, bọn {phe2} úp đông quá”; “[Cứu|Help] với ae ơi, kẹt ở thôn giữa rồi”.
+
+**Chỉ huy phe địch hô to trên kênh chung** (`SHOUT`, mỗi lần nó ra lệnh có 35% hô to):
+
+- Khai chiến (`khai`): “Phe {phe} ra thôn giữa! Bọn {phe2} về nhà ăn cơm đi”; “{phe2} đâu ra đây, hôm nay cho về hậu doanh nằm hết”.
+- Phe nó vừa giữ thôn giữa (`giu`): “Thôn giữa là của phe {phe} rồi nha, {phe2} đứng xa ra”.
+- Phe nó vừa mất thôn giữa (`lay_lai`): “Thôn giữa cho bọn {phe2} giữ hộ tí thôi, lát lấy lại”.
+- Phe nó đẩy lên (`day`): “Phe {phe} đè lên đây! {phe2} chạy về nhà đi”; “Ép sát hậu doanh bọn {phe2}, đứa nào ló ra là bế”.
+- Phe nó bị đè (`bi_de`): “Đè được mấy phút đâu mà gáy {phe2} ơi”.
+- Phe nó gục nhiều (`rut`): “Rút tí lấy đà thôi, đừng tưởng bở nha {phe2}”.
+- Người phe ta, kể cả người chơi, đang liên trảm (`don`): “Phe {phe} dồn thằng {ten} cho t, nó gáy quá rồi”; “{ten} liên trảm {n} mạng thì sao, lát nằm thôi”.
+- Còn 3 phút, phe nó đang thắng (`cuoi_thang`): “Còn 3 phút, {phe2} thua chắc rồi =))”.
+- Còn 3 phút, phe nó đang thua (`cuoi_thua`): “Còn 3 phút thôi, lật kèo cho bọn {phe2} xem”.
+- Còn 3 phút, đang hòa (`cuoi_hoa`): “Hòa à, 3 phút đủ để bế hết bọn {phe2}”.
+
+**Cà khịa trên kênh chung** (`KHIA`):
+
+- Người nói đang liên trảm (`lien_tram`): “Liên trảm {n} rồi, bên {phe2} còn ai không”; “{n} mạng không chết, gánh team mệt ghê”; “Ai cản được t không {phe2} ơi”; “{n} mạng rồi nha, [xếp hàng|đứng thành hàng] vào đi”.
+- Phe kia cay người đang liên trảm (`lien_tram_cay`): “{ten} [hack|bật hack] à, sao lì thế”; “Ae {phe} đâu quây {ten} lại coi”; “{ten} gáy ít thôi, lát t bế”; “Để t xử {ten}, gáy quá rồi”.
+- Bot phe địch vừa hạ người chơi (`chet_me`): “{ten} về hậu doanh nằm nghỉ đi”; “Ơ {ten} [giấy|mỏng] à, một combo là bay”; “{ten} ơi lần sau mang thêm bình nha”; “Ra đây làm gì {ten}, về luyện thêm đi”.
+- Người chơi đang liên trảm, phe địch cay (`me_lien_tram`): “{ten} mạnh thế, bên t đâu quây nó lại”; “{ten} đừng gáy, để t ra”; “Ê {ten} [chơi thuốc|uống nhầm thuốc] à”.
+- Phe người nói vừa chiếm thôn giữa (`chiem_thon`): “Thôn giữa là nhà phe {phe} rồi nha”; “Bọn {phe2} chạy đâu hết rồi, thôn giữa trống trơn =))”; “Cắm chốt thôn giữa, {phe2} khóc đi”.
+- Phe người nói vừa mất thôn giữa (`mat_thon`): “Cho mượn thôn giữa tí thôi, lát lấy lại”; “Bên t đi hồi máu thôi, đừng vội mừng”; “Được mấy phút đâu mà gáy”.
+- Chỉ huy phe kia vừa gục (`ha_chi_huy`): “Chỉ huy bên {phe2} nằm rồi ae ơi =))”; “{ten} chỉ huy kiểu gì nằm sớm thế”; “Bế được chỉ huy {ten} rồi, bọn kia [rã đám|loạn hết] luôn”.
+- Còn 1 phút, phe đang thắng (`het_gio_thang`): “Còn 1 phút, {phe2} chuẩn bị nhận thua đi”; “Hơn {n} điểm rồi, {phe2} gỡ kiểu gì đây”; “GG {phe2}, về ngủ sớm”.
+- Còn 1 phút, phe đang thua (`het_gio_thua`): “Còn 1 phút thôi, cố lên ae”; “Thắng cũng nhờ hên thôi, có gì đâu mà gáy”; “Trận sau biết tay”.
+- Hết trận, bên thắng (`ket_thang`): “GG ez”; “Phe {phe} thắng rồi nha, {phe2} về luyện thêm”; “Hơn {n} điểm, [quá đã|đã ghê]”.
+- Hết trận, bên thua (`ket_thua`): “Thua vì team t treo máy hết”; “Trận sau gặp lại, đừng chạy”; “Lag quá nên thua thôi”.
+- Hết trận, hòa (`ket_hoa`): “Hòa thôi, chưa phân thắng bại”; “Trận sau phân xử tiếp”.
+
+**Chép đúng server, không cần duyệt câu** (chỉ duyệt việc có hiện hay không): số người lúc chuẩn bị (`timer.lua` 43), câu khai chiến (`mission.lua` 47), điểm công cộng mỗi 3 phút (`timer.lua` 88), bảng điểm cá nhân 3 người ở phút thứ 10 (`functions.lua` 956–973, server báo 10 người và in nhầm chữ “Phút” thay cho “điểm”), hết trận và câu báo thắng thua (`timer.lua` 62, `mission.lua` 93–97), Binh sĩ gác cổng lúc chuẩn bị (`soldier_npc.lua` 27) và Chủ soái Dương Nghiệp, Gia Luật Hưu Cách lúc khai chiến (`maingeneral_npc.lua` 25).
+
+### 11.2 Số của kênh chiến trường [Đ]
+
+Trần 8 câu của bot mỗi 60 giây trên hai kênh, cà khịa tối đa 4; hai câu cách nhau ít nhất 3 giây; lệnh của một chỉ huy cách nhau 30 giây, cùng loại lệnh 120 giây; chỉ huy gục thì phe kia cà khịa mỗi 240 giây; thôn giữa giữ trạng thái mới 3 giây mới hô; rút khi phe mình gục từ 4 người trong 15 giây; mốc liên trảm 3, 5, 8, 12; kêu cứu khi phe kia đông hơn từ 3 người. Mọi số ở `Data/ChienTruongTalk.cs`.
