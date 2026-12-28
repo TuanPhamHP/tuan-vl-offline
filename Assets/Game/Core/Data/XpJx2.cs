@@ -47,5 +47,18 @@ namespace LacKiem.Data
         /// </summary>
         public static double MobOf(string id, bool boss, double l) =>
             !boss && id != null && XpJx2Mob.MOB.TryGetValue(id, out var v) && Math.Abs(v[0] - l) <= MOB_LV_GAP && v[1] > 0 ? v[1] : MobAt(l);
+
+        /* ---------- Giảm kinh nghiệm khi người chơi cao cấp hơn quái (chủ dự án 28/12/2026; tài liệu mục 7) ---------- */
+        /// <summary>
+        /// Người chơi cao hơn quái quá GAP_FREE cấp thì mỗi cấp vượt mất GAP_STEP, không dưới GAP_MIN. Quái từ FROM dùng ngưỡng GAP_FREE_70 vì
+        /// kinh nghiệm quái server ở dải này gần như phẳng theo cấp. Công thức của engine chưa đọc được nên đây là luật của game [Đ]
+        /// </summary>
+        public const double GAP_FREE = 5, GAP_FREE_70 = 10, GAP_STEP = 0.11, GAP_MIN = 0.08;
+        /// <summary>Hệ số kinh nghiệm khi người chơi cấp pl hạ quái cấp ml; quái cao hơn người chơi không được cộng thêm</summary>
+        public static double GapK(double pl, double ml)
+        {
+            double free = ml >= FROM ? GAP_FREE_70 : GAP_FREE, over = pl - ml;
+            return over > free ? Math.Max(GAP_MIN, 1 - (over - free) * GAP_STEP) : 1;
+        }
     }
 }

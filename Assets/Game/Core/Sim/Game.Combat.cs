@@ -1296,7 +1296,8 @@ namespace LacKiem.Sim
         {
             var c = C; var d = m.Def; bool boss = d.Boss == true; m.State = "dead"; m.StateT = 0; m.Buffs = new List<Buff>(); m.Path = new List<Pt>();
             c.Stat.Kills++; if (boss) c.Stat.Bosses++; NdKill(m);
-            double over = c.Lvl - m.Lvl, f = over > 5 ? Math.Max(0.08, 1 - (over - 5) * 0.11) : 1;
+            // Người chơi cao hơn quái quá ngưỡng thì giảm kinh nghiệm (Data/XpJx2.cs GapK: ngưỡng 5 cấp, quái từ 70 ngưỡng 10)
+            double f = XpJx2.GapK(c.Lvl, m.Lvl);
             bool elite = m.Elite == true;
             // Sát khí: boss, tinh anh +1 mỗi con, quái thường +1 mỗi 100 con (Game.SatKhi.cs)
             SkKill(boss || elite);

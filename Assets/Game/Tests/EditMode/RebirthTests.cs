@@ -99,6 +99,17 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void ChenhCapKhiHaQuai()
+        {
+            // Quái dưới 70 giữ ngưỡng 5 cấp như luật cũ; quái từ 70 ngưỡng 10 cấp (docs/thiet-ke/kinh-nghiem-cap-jx2.md mục 7, chủ dự án 28/12/2026)
+            Assert.AreEqual(1, XpJx2.GapK(55, 50)); Assert.AreEqual(0.89, XpJx2.GapK(56, 50), 1e-9); Assert.AreEqual(0.08, XpJx2.GapK(69, 50));
+            Assert.AreEqual(1, XpJx2.GapK(90, 80)); Assert.AreEqual(0.78, XpJx2.GapK(92, 80), 1e-9); Assert.AreEqual(0.45, XpJx2.GapK(95, 80), 1e-9);
+            Assert.AreEqual(0.08, XpJx2.GapK(99, 80));
+            // Quái cao hơn người chơi không được cộng thêm
+            Assert.AreEqual(1, XpJx2.GapK(70, 80));
+        }
+
+        [Test]
         public void TongTiemNang()
         {
             // TotalPotential theo bảng uplevel.txt của JX2 (25/12/2026): cấp 30 có 120 điểm; trùng sinh về cấp 10 có 28 ở mọi cột; cột chuyển sinh
