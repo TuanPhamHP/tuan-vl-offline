@@ -406,7 +406,6 @@ namespace LacKiem.Tests
         {
             Assert.AreEqual(6, Crowd(1)); Assert.AreEqual(19, Crowd(16), "giữa game khoảng 20 người"); Assert.AreEqual(48, Crowd(60));
             for (double l = 1; l < 60; l++) Assert.LessOrEqual(Crowd(l), Crowd(l + 1), "cảnh cao không vắng hơn");
-            Assert.Greater(AMBIENT_TALK.Length, 5); Assert.Greater(AMBIENT_REPLY.Length, 2); Assert.Greater(AMBIENT_KID_TALK.Length, 2);
         }
 
         [Test]

@@ -161,6 +161,8 @@ namespace LacKiem.Runtime.UI
 
         /// <summary>Công cụ chụp DevShot: vào thẳng màn khu id</summary>
         public void DevKhu(string id) => OpenKhu(id);
+        /// <summary>Công cụ chụp DevShot: về map</summary>
+        public void DevMap() => GoMap();
         /// <summary>Công cụ chụp DevShot: đang đứng yên ở một tầng (mây đã tản)</summary>
         public bool DevIdle => On && mayPha == 0 && tang != Tang.None;
 

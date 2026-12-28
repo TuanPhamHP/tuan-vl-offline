@@ -523,16 +523,6 @@ namespace LacKiem.Data
         /// </summary>
         public static readonly int[] CROWD = { 6, 9, 14, 19, 22, 25, 28, 33, 38, 41, 45, 48 };
         public static int Crowd(double lvl) => CROWD[RealmIdx(lvl)];
-        /// <summary>Cư dân trò chuyện: người rủ nói một câu AMBIENT_TALK, người kia đáp AMBIENT_REPLY, thay phiên; trẻ con đùa (chữ của agent thiết kế)</summary>
-        public static readonly string[] AMBIENT_TALK =
-        {
-            "Lão câu được ba vì sao rồi!", "Con gà nhà bác lại dạy con gà nhà tôi trốn việc.", "Hôm nay Lõi sáng quá, tôi khỏi thắp đèn.",
-            "Ai vẽ cái mép đảo cong thế, tôi suýt đi thẳng.", "Khách hư không trả giá bằng một cái gật đầu, tôi lỡ bán rồi.", "Đan phòng lại nổ, cơm nhà tôi chín luôn.",
-            "Chủ nhân đi giang hồ, dặn ở nhà đừng có đông vui quá.", "Tôi đếm được bốn mươi tám người, tính cả cái bóng.", "Mây hôm nay ngồi được, hôm qua thì thủng.",
-            "Cây bồ đề trả lời tôi rồi, mà tôi quên mất câu hỏi.",
-        };
-        public static readonly string[] AMBIENT_REPLY = { "Bác nói nhỏ thôi, gà nó nghe.", "Thế à, tôi tưởng mỗi nhà tôi.", "Để mai tính, mai lại để mốt.", "Chuẩn, mà chuẩn cái gì ấy nhỉ?", "Tôi biết từ hôm qua rồi, chưa dám nói.", "Thôi về, linh thảo nó tự nhổ mình bây giờ." };
-        public static readonly string[] AMBIENT_KID_TALK = { "Đuổi kịp tớ, tớ cho kẹo!", "Tớ trốn sau Kho, đừng mách nhé.", "Con nai nó thè lưỡi với tớ!", "Tớ là chủ nhân, cậu làm cục đá phát sáng.", "Rơi khỏi đảo thì có rơi xuống cơm trưa không?" };
 
         /* ---------- Linh thú viên, Linh Phì, dẫn dược (agent thêm 24/12/2026, chủ dự án bảo nuôi con vật như game nông trại) ---------- */
         public static readonly TlBeastDef[] BEASTS =

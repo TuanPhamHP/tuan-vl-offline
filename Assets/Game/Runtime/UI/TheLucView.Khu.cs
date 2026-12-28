@@ -26,6 +26,8 @@ namespace LacKiem.Runtime.UI
         /// <summary>Biển quảng cáo của khu: phần tử, chữ, câu, cỡ ô chữ</summary>
         readonly List<(VisualElement e, Label l, TtgQuangCao qc, float w, float h)> khuBien = new List<(VisualElement, Label, TtgQuangCao, float, float)>();
         bool khuChuXong;
+        /// <summary>Công cụ chụp DevShot: ghi cách chia dòng, cỡ chữ của từng biển vào log</summary>
+        public static bool DevLog;
 
         void KhuUp(Game g)
         {
@@ -148,6 +150,7 @@ namespace LacKiem.Runtime.UI
                 string text = string.Join("\n", dong); var sz = Do(text);
                 double vua = 100 * Math.Min(w * TtgBoTri.CHU_RONG / Math.Max(1, sz.x), h * TtgBoTri.CHU_CAO / Math.Max(1, sz.y));
                 l.text = text; l.style.fontSize = (int)Math.Max(8, Math.Floor(Math.Min(co, vua)));
+                if (DevLog) Debug.Log($"[LK ttg] biển {qc.So} ở {khuId}: cỡ {l.style.fontSize.value.value}, ô {w:0}×{h:0}, chữ {sz.x * l.style.fontSize.value.value / 100:0}×{sz.y * l.style.fontSize.value.value / 100:0}, dòng: {string.Join(" | ", dong)}");
             }
             khuChuXong = true;
         }

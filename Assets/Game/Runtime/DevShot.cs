@@ -1316,14 +1316,32 @@ namespace LacKiem.Runtime
                         // "*": Lõi đặt thẳng lên Vô Cực (đảo cỡ 3) để soi cảnh và đo khung hình; "~N": cấp Lõi N
                         if (sm.Contains("*") && g.TL != null) g.TL.Lvl = 56;
                         if (smLv > 0 && g.TL != null) g.TL.Lvl = smLv;
-                        var smp = smn.Split(':'); var tl = g.TL; var son = app.Hud.SonMon;
+                        var smp = smn.Split(':'); var tl = g.TL; var son = app.Hud.SonMon; LacKiem.Runtime.UI.TheLucView.DevLog = true;
                         // Màn mở đầu chỉ chụp khi gọi sm:mocanh
                         if (smp[0] != "mocanh") g.TlSeen();
                         int nhan0 = PlayerPrefs.GetInt("lk_ttg_nhan", 1);
                         if (smp[0] == "map") PlayerPrefs.SetInt("lk_ttg_nhan", smp.Length > 1 && smp[1] == "tat" ? 0 : 1);
-                        bool khu = smp[0].StartsWith("khu-"), map = khu || smp[0] == "map" || smp[0] == "mocanh" || smp[0] == "son_mon";
+                        bool khu = smp[0].StartsWith("khu-"), vong = smp[0] == "vong", map = khu || vong || smp[0] == "map" || smp[0] == "mocanh" || smp[0] == "son_mon";
+                        // "sm:vong": bật auto của thân thật, vào ra 17 khu hai lượt, ghi số texture đang sống sau mỗi bước ("[LK ttg] tex") và kinh
+                        // nghiệm, số đồ, số quái hạ của thân ngoài trước và sau ("[LK ttg] auto"); số texture cuối phải về mức lúc đầu ở map
+                        double vExp = g.C.Xp, vLvl = g.C.Lvl; int vBag = g.C.Bag.Count; double vKill = g.C.Stat.Kills;
+                        if (vong && !app.B.On) app.B.Start();
                         son.Show(map ? "son_mon" : smp[0], smp.Length > 1 && smp[1] == "hoasinh");
                         { float w0 = Time.realtimeSinceStartup; while (!son.DevIdle && Time.realtimeSinceStartup - w0 < 8) yield return null; }
+                        if (vong && LacKiem.Runtime.UI.TtgArt.BoTri != null)
+                        {
+                            TexLog("map đầu");
+                            for (int lv = 0; lv < 2; lv++)
+                                foreach (var kd in LacKiem.Runtime.UI.TtgArt.BoTri.Khu)
+                                {
+                                    if (kd.MoTuCo > g.TlCoDao()) continue;
+                                    son.DevKhu(kd.Id); yield return null; float w1 = Time.realtimeSinceStartup; while (!son.DevIdle && Time.realtimeSinceStartup - w1 < 8) yield return null;
+                                    yield return new WaitForSecondsRealtime(0.5f); TexLog($"lượt {lv + 1} khu {kd.Id}");
+                                    son.DevMap(); yield return null; w1 = Time.realtimeSinceStartup; while (!son.DevIdle && Time.realtimeSinceStartup - w1 < 8) yield return null;
+                                    Resources.UnloadUnusedAssets(); yield return null; TexLog($"lượt {lv + 1} về map");
+                                }
+                            Debug.Log($"[LK ttg] auto: kinh nghiệm {vExp} → {g.C.Xp} (cấp {vLvl} → {g.C.Lvl}), túi {vBag} → {g.C.Bag.Count} món, quái hạ {vKill} → {g.C.Stat.Kills}, auto {(app.B.On ? "bật" : "tắt")}, {app.B.Status}");
+                        }
                         if (khu)
                         {
                             son.DevKhu(smp[0].Substring(4));
@@ -2031,6 +2049,18 @@ namespace LacKiem.Runtime
 #else
             Application.Quit();
 #endif
+        }
+
+        /// <summary>Ghi số Texture2D đang sống và tổng bộ nhớ của chúng (Profiler), cùng riêng phần tranh Tiểu Thế Giới (tên tranh có trong Pack2)</summary>
+        static void TexLog(string buoc)
+        {
+            var all = Resources.FindObjectsOfTypeAll<Texture2D>(); long sum = 0, ttg = 0; int nT = 0;
+            foreach (var t in all)
+            {
+                long b = UnityEngine.Profiling.Profiler.GetRuntimeMemorySizeLong(t); sum += b;
+                if (LacKiem.Runtime.UI.TtgArt.GroupOf(t.name) != null && System.IO.File.Exists(LacKiem.Runtime.UI.TtgArt.DIR + t.name + ".png")) { ttg += b; nT++; }
+            }
+            Debug.Log($"[LK ttg] tex {buoc}: {all.Length} texture, {sum / 1048576.0:0.0} MiB; tranh Tiểu Thế Giới {nT} texture, {ttg / 1048576.0:0.00} MiB");
         }
 
         static Texture2D Read(RenderTexture rt)
