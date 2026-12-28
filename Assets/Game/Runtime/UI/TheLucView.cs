@@ -20,16 +20,14 @@ namespace LacKiem.Runtime.UI
     public sealed partial class TheLucView
     {
         readonly App app;
-        readonly VisualElement hud, layer, mapHost, khuHost, manHost, panelHost, picHost, loadBox, sayBox, warnBox, deadBox, retryRow;
-        readonly Label sayLbl, loadLbl;
-        float sayT;
+        readonly VisualElement hud, layer, mapHost, khuHost, manHost, loadBox, warnBox, deadBox, retryRow;
+        readonly Label loadLbl;
         /// <summary>Đang ở trong Tiểu Thế Giới (lớp phủ đang hiện); App chặn phím, chạm của map ngoài</summary>
         public bool On { get; private set; }
         public bool IsOpen => On || loading;
         bool loading;
-        /// <summary>Cảnh của bảng cũ đang mở (Panels.cs, Rooms.cs, bản tạm của màn tính năng): dien, dan, kho, detu, khi, plot, mine, pen, board, merchant</summary>
+        /// <summary>Bảng cũ đã bỏ ở mốc B4; chỉ còn hàm Close() rỗng của TheLucView.Man.cs dùng, agent B xóa cùng hàm đó</summary>
         string room;
-        int shownRev = -1; string shownRoom;
 
         enum Tang { None, Map, Khu, Man }
         Tang tang;
@@ -42,11 +40,8 @@ namespace LacKiem.Runtime.UI
             layer = new VisualElement { pickingMode = PickingMode.Position }; Ui.Abs(layer, 0, 0, 0, 0); layer.style.display = DisplayStyle.None;
             layer.style.backgroundColor = C(NEN_TROI); layer.style.overflow = Overflow.Hidden;
             mapHost = TangHost(); khuHost = TangHost();
-            // Tầng 3, màn tính năng (TheLucView.Man.cs): phủ kín màn, nằm dưới bảng cũ để bản tạm vẫn hiện bảng cũ lên trên
+            // Tầng 3, màn tính năng (TheLucView.Man.cs): phủ kín màn
             manHost = TangHost(); manHost.style.backgroundColor = C(GIAY);
-            // Bảng cũ (Panels.cs, Rooms.cs): tranh cảnh trong và bảng bên phải; agent B bỏ khi đủ màn mới
-            picHost = new VisualElement { pickingMode = PickingMode.Position }; Ui.Abs(picHost, 0, 0, TtgUi.WIDE, 0); picHost.style.display = DisplayStyle.None; picHost.style.overflow = Overflow.Hidden; layer.Add(picHost);
-            panelHost = new VisualElement { pickingMode = PickingMode.Ignore }; Ui.Abs(panelHost, 0, 0, 0, 0); layer.Add(panelHost);
             // Báo từ thân thật (mục 4 điểm 4 của kế hoạch): máu dưới 30% hiện chữ đỏ, gục thì hiện hộp
             warnBox = Giay(3, 16); warnBox.pickingMode = PickingMode.Ignore; warnBox.style.position = Position.Absolute; warnBox.style.top = 100;
             warnBox.style.left = Length.Percent(50); warnBox.style.translate = new Translate(Length.Percent(-50), 0); warnBox.style.display = DisplayStyle.None;
@@ -66,9 +61,6 @@ namespace LacKiem.Runtime.UI
             loadBox.style.paddingLeft = loadBox.style.paddingRight = 28; loadBox.style.paddingTop = loadBox.style.paddingBottom = 22;
             loadLbl = ChuDai("", 24); loadBox.Add(loadLbl); retryRow = Ui.Row(); retryRow.style.marginTop = 14; retryRow.style.justifyContent = Justify.FlexEnd; loadBox.Add(retryRow);
             hud.Add(layer); hud.Add(loadBox);
-            sayBox = Giay(3, 16); sayBox.pickingMode = PickingMode.Ignore; sayBox.style.position = Position.Absolute; sayBox.style.top = 100; sayBox.style.left = Length.Percent(50);
-            sayBox.style.translate = new Translate(Length.Percent(-50), 0); sayBox.style.maxWidth = 1100; sayBox.style.display = DisplayStyle.None;
-            sayLbl = ChuDai("", 23); sayBox.Add(sayLbl); hud.Add(sayBox);
         }
         bool deadMuted;
 
@@ -77,12 +69,6 @@ namespace LacKiem.Runtime.UI
             var e = new VisualElement { pickingMode = PickingMode.Position }; Ui.Abs(e, 0, 0, 0, 0); e.style.display = DisplayStyle.None; e.style.overflow = Overflow.Hidden;
             layer.Add(e); return e;
         }
-
-        void Say(string t) { sayLbl.text = t; sayBox.style.display = DisplayStyle.Flex; sayT = 2.6f; sayBox.BringToFront(); }
-
-        /// <summary>Chạy lệnh Tl*: không làm được thì báo lý do, làm được thì báo ok (nếu có); dựng lại bảng</summary>
-        void Do(Func<string> fn, string ok = null) { var why = fn(); if (why != null) Say(why); else if (ok != null) Say(ok); shownRev = -1; }
-        void Pick(Action fn) { fn(); shownRev = -1; }
 
         /* ---------------- Khuôn giấy, gỗ (thành phần ở TtgUi) ---------------- */
 
@@ -155,8 +141,8 @@ namespace LacKiem.Runtime.UI
             // Ba tầng phủ kín màn bằng nền đục: tắt máy quay thế giới để GPU khỏi vẽ map ngoài phía sau
             if (app.View.Cam != null) app.View.Cam.enabled = false;
             g.TlVisit();
-            if (pending != null) { OpenRoom(pending); pending = null; }
-            else Chuyen("Tiểu Thế Giới", Tang.Map, null, null);
+            if (pending == null || !OpenRoom(pending)) Chuyen("Tiểu Thế Giới", Tang.Map, null, null);
+            pending = null;
             if (!g.TL.Seen) { g.TlSeen(); ShowIntro(g); }
         }
 
@@ -164,7 +150,7 @@ namespace LacKiem.Runtime.UI
         {
             loading = false; loadBox.style.display = DisplayStyle.None;
             if (!On) return;
-            On = false; CloseIntro(); MayReset(); TangDown(); Close();
+            On = false; CloseIntro(); MayReset(); TangDown();
             layer.style.display = DisplayStyle.None; warnBox.style.display = deadBox.style.display = DisplayStyle.None;
             if (app.View.Cam != null) app.View.Cam.enabled = true;
             app.Hud.IslandMode(false);
@@ -180,7 +166,7 @@ namespace LacKiem.Runtime.UI
         /// <summary>Hủy lớp phủ (Hud dựng lại bảng khi đổi nhân vật)</summary>
         public void Dispose()
         {
-            Exit(); layer.RemoveFromHierarchy(); loadBox.RemoveFromHierarchy(); sayBox.RemoveFromHierarchy();
+            Exit(); layer.RemoveFromHierarchy(); loadBox.RemoveFromHierarchy();
         }
 
         void LoadFrame(Game g)
@@ -339,22 +325,17 @@ namespace LacKiem.Runtime.UI
             "dien" => ("loi", null), "dan" => ("dan", null), "kho" => ("kho", null), "detu" => ("to", null), "khi" => ("khi", null),
             "plot" => ("ruong", null), "pen" => ("suc", null), "mine" => ("mo", null), "board" => ("ben", null), "merchant" => ("ben", "khach"), _ => (null, null),
         };
-        void OpenRoom(string r)
+        /// <summary>Mở màn tính năng theo tên cảnh cũ hay id khu có màn tính năng; không có màn nào như vậy thì false</summary>
+        bool OpenRoom(string r)
         {
             var (k, th) = KhuOfRoom(r);
-            if (k == null) return;
+            if (k == null && BoTri?.KhuOf(r)?.Nut != null) k = r;
+            if (k == null) return false;
             if (pendingThe != null) { th = pendingThe; pendingThe = null; }
             // Đang ở đúng màn đó (chọn sẵn của DevShot, nút chuyển trong màn): giữ màn, chỉ đổi thẻ khi có
-            if (tang == Tang.Man && manKhu == k && !Busy && (th == null || th == manThe)) return;
-            OpenMan(k, th);
+            if (tang == Tang.Man && manKhu == k && !Busy && (th == null || th == manThe)) return true;
+            OpenMan(k, th); return true;
         }
-
-        // Chỗ móc cho bảng cũ (Panels.cs, Rooms.cs) tới khi agent B bỏ hẳn: Panels.Open xóa đường đi của hóa thân cũ, Panels.Close bật lại
-        // các phần HUD đảo cũ, MinePanel gọi GoRoom. Các phần tử này không gắn vào cây nên bật tắt không có tác dụng.
-        readonly List<Vector2> path = new List<Vector2>(); string goal;
-        readonly VisualElement money = new VisualElement(), notices = new VisualElement(), mini = new VisualElement(), dayLbl = new VisualElement(),
-            topBtns = new VisualElement(), botBtns = new VisualElement(), actBtn = new VisualElement();
-        void GoRoom(string r) => OpenRoom(r);
 
         /* ---------------- Màn mở đầu ---------------- */
 
@@ -379,7 +360,6 @@ namespace LacKiem.Runtime.UI
         float uiT;
         public void Frame(Game g, float dt)
         {
-            if (sayT > 0 && (sayT -= dt) <= 0) sayBox.style.display = DisplayStyle.None;
             if (loading) { LoadFrame(g); return; }
             if (!On) return;
             if (g.TL == null) { Exit(); return; }

@@ -61,8 +61,6 @@ namespace LacKiem.Runtime.UI
         float dienCho, xepT;
         /// <summary>Đoạn đã rút trước lúc dựng khu (đã gọi đủ vai), diễn trước các đoạn khác</summary>
         readonly List<(TtgChuDe c, TtgDoan d)> dienHang = new List<(TtgChuDe, TtgDoan)>();
-        /// <summary>Chỗ của cây cảnh, cây ruộng chín trên màn khu (vai cây nói ở đây): tranh ra điểm đỉnh</summary>
-        readonly Dictionary<string, Vector2> cayO = new Dictionary<string, Vector2>();
 
         float Z => (float)(khuDef?.Z ?? 1);
 
@@ -139,7 +137,7 @@ namespace LacKiem.Runtime.UI
         void NguoiDown()
         {
             foreach (var d in dien) { d.Bub?.RemoveFromHierarchy(); d.BubCu?.RemoveFromHierarchy(); }
-            nguoi.Clear(); dien.Clear(); dienHang.Clear(); nguoiXep.Clear(); cayO.Clear(); diemGiu = null;
+            nguoi.Clear(); dien.Clear(); dienHang.Clear(); nguoiXep.Clear(); diemGiu = null;
         }
 
         static string Loai(TlDisciple d) => d.Kind ?? TL.KindOf(d.Id);
