@@ -113,30 +113,55 @@ namespace LacKiem.EditorTools
         }
 
         /// <summary>
-        /// Gói tranh Tiểu Thế Giới (TtgArt.DIR, bỏ tranh dự trữ TtgArt.SPARE) thành AssetBundle riêng như gói tranh vật phẩm; TtgArt.Fetch tải
-        /// khi người chơi vào đảo lần đầu. Ghi đè WebGL (trần cỡ, ASTC) đặt sẵn trong .meta của agent thiết kế
+        /// Gói tranh Tiểu Thế Giới bản 2 (TtgArt.DIR: mọi *.png và *.json) thành nhiều AssetBundle theo nhóm TtgArt.GroupOf, tên tệp
+        /// TtgArt.PackOf: gói chung (tranh, bo-tri.json, thoai.json), mỗi cỡ map một gói nền, mỗi khu một gói nền; TtgArt tải nhóm nào
+        /// lúc cần và giải phóng khi rời tầng. Còn TtgArt.CO_CU thì gói thêm tranh bản 1 (TtgArt.DIR_CU, bỏ TtgArt.SPARE_CU) cho đảo cũ.
+        /// Xóa gói tranh-ttg* cũ trong StreamingAssets trước khi chép. Ghi đè WebGL (trần cỡ, ASTC) đặt sẵn trong .meta của agent thiết kế.
+        /// Gói nào quá 25 MiB thì dừng build. Chỉ đóng gói (đo cỡ): -executeMethod LacKiem.EditorTools.BuildWeb.PackTtgOnly
         /// </summary>
+        public static void PackTtgOnly() { PackTtg(); }
+
         static bool PackTtg()
         {
-            string dir = LacKiem.Runtime.UI.TtgArt.DIR.TrimEnd('/'), name = LacKiem.Runtime.UI.TtgArt.PACK;
-            var spare = new HashSet<string>(LacKiem.Runtime.UI.TtgArt.SPARE);
-            var files = Directory.GetFiles(dir, "*.png").Select(f => f.Replace('\\', '/')).Where(f => !spare.Contains(Path.GetFileNameWithoutExtension(f)))
-                .OrderBy(f => f, StringComparer.Ordinal).ToArray();
-            if (files.Length == 0) { Debug.LogError("[LacKiem] Không có tranh nào trong " + dir); return false; }
+            const string SA = "Assets/StreamingAssets";
+            string dir = LacKiem.Runtime.UI.TtgArt.DIR.TrimEnd('/'), pre = LacKiem.Runtime.UI.TtgArt.PACK;
+            if (Directory.Exists(SA)) foreach (var f in Directory.GetFiles(SA, pre + "*")) File.Delete(f);
+            var groups = new SortedDictionary<string, List<string>>(StringComparer.Ordinal);
+            foreach (var f in Directory.GetFiles(dir).Select(f => f.Replace('\\', '/')).Where(f => f.EndsWith(".png", StringComparison.Ordinal) || f.EndsWith(".json", StringComparison.Ordinal))
+                .OrderBy(f => f, StringComparer.Ordinal))
+            {
+                string g = LacKiem.Runtime.UI.TtgArt.GroupOf(Path.GetFileNameWithoutExtension(f));
+                if (!groups.TryGetValue(g, out var l)) groups[g] = l = new List<string>();
+                l.Add(f);
+            }
+            if (!groups.ContainsKey(LacKiem.Runtime.UI.TtgArt.CHUNG)) { Debug.LogError("[LacKiem] Không có tranh nào trong " + dir); return false; }
+            string cu = LacKiem.Runtime.UI.TtgArt.DIR_CU.TrimEnd('/');
+            if (LacKiem.Runtime.UI.TtgArt.CO_CU && Directory.Exists(cu))
+            {
+                var spare = new HashSet<string>(LacKiem.Runtime.UI.TtgArt.SPARE_CU);
+                groups[LacKiem.Runtime.UI.TtgArt.CU] = Directory.GetFiles(cu, "*.png").Select(f => f.Replace('\\', '/'))
+                    .Where(f => !spare.Contains(Path.GetFileNameWithoutExtension(f))).OrderBy(f => f, StringComparer.Ordinal).ToList();
+            }
+            var builds = groups.Select(kv => new AssetBundleBuild { assetBundleName = LacKiem.Runtime.UI.TtgArt.PackOf(kv.Key), assetNames = kv.Value.ToArray() }).ToArray();
             const string TMP = "Temp/goi-ttg";
             if (Directory.Exists(TMP)) Directory.Delete(TMP, true);
             Directory.CreateDirectory(TMP);
-            var man = BuildPipeline.BuildAssetBundles(TMP, new[] { new AssetBundleBuild { assetBundleName = name, assetNames = files } },
-                BuildAssetBundleOptions.ChunkBasedCompression, BuildTarget.WebGL);
-            string built = Path.Combine(TMP, name);
-            if (man == null || !File.Exists(built)) { Debug.LogError("[LacKiem] Gói tranh Tiểu Thế Giới thất bại."); return false; }
-            const string SA = "Assets/StreamingAssets";
+            var man = BuildPipeline.BuildAssetBundles(TMP, builds, BuildAssetBundleOptions.ChunkBasedCompression, BuildTarget.WebGL);
+            if (man == null) { Debug.LogError("[LacKiem] Gói tranh Tiểu Thế Giới thất bại."); return false; }
             Directory.CreateDirectory(SA);
-            File.Copy(built, Path.Combine(SA, name), true);
+            long total = 0, max = 0; string big = null; var sizes = new List<(long n, string line)>();
+            foreach (var b in builds)
+            {
+                string built = Path.Combine(TMP, b.assetBundleName);
+                if (!File.Exists(built)) { Debug.LogError("[LacKiem] Thiếu gói " + b.assetBundleName); return false; }
+                File.Copy(built, Path.Combine(SA, b.assetBundleName), true);
+                long n = new FileInfo(built).Length; total += n; if (n > max) { max = n; big = b.assetBundleName; }
+                sizes.Add((n, $"\n  {n / 1048576.0,6:0.00} MiB  {b.assetBundleName} ({b.assetNames.Length} tệp)"));
+            }
             AssetDatabase.Refresh();
-            long n = new FileInfo(built).Length;
-            Debug.Log($"[LacKiem] Gói tranh Tiểu Thế Giới: {files.Length} tranh, {n / 1048576.0:0.00} MiB → {SA}/{name}");
-            if (n > LIMIT) { Debug.LogError("[LacKiem] Gói tranh Tiểu Thế Giới quá 25 MiB."); return false; }
+            Debug.Log($"[LacKiem] Gói tranh Tiểu Thế Giới: {builds.Length} gói, tổng {total / 1048576.0:0.00} MiB, gói lớn nhất {max / 1048576.0:0.00} MiB ({big}) → {SA}"
+                + string.Concat(sizes.OrderByDescending(x => x.n).Select(x => x.line)));
+            if (max > LIMIT) { Debug.LogError("[LacKiem] Gói tranh Tiểu Thế Giới quá 25 MiB (" + big + ")."); return false; }
             return true;
         }
 
@@ -587,6 +612,8 @@ namespace LacKiem.EditorTools
             sb.Append("/Build/*\n  Cache-Control: public, max-age=31536000, immutable\n");
             // gói map JX2: tên cố định qua các bản build (nội dung chỉ đổi khi sinh lại dữ liệu map), lưu đệm một ngày
             sb.Append("/StreamingAssets/jxm/*\n  Cache-Control: public, max-age=86400\n");
+            // gói tranh Tiểu Thế Giới: URL có ?v=buildGUID nên bản mới không lấy nhầm đệm; vào lại khu lấy nền từ đệm trình duyệt
+            sb.Append("/StreamingAssets/tranh-ttg*\n  Cache-Control: public, max-age=86400\n");
             var dir = Path.Combine(OUT, "Build");
             if (Directory.Exists(dir))
                 foreach (var f in Directory.GetFiles(dir).OrderBy(x => x, StringComparer.Ordinal))

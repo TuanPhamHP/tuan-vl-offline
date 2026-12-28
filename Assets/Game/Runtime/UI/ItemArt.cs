@@ -265,8 +265,8 @@ namespace LacKiem.Runtime.UI
             if (d != null && Jx2Goods.Is(d.Art)) return goodsIcons.Get(Jx2Goods.Cell(d.Art));
             // Thương Hải Châu chưa giám định, Bột Trân Châu: icon trong atlas châu
             if (d != null && ThuongHai.ArtCell(d.Art) >= 0) return PearlCell(ThuongHai.ArtCell(d.Art));
-            // Đan Tiểu Thế Giới lấy ra túi: icon dan_* trong gói tranh-ttg (tải lần đầu khi cần)
-            if (d != null && d.Art != null && d.Art.StartsWith("tlart:")) { TtgArt.Fetch(); return TtgArt.Ready ? TtgArt.Tex("dan_" + d.Art.Substring(6)) : null; }
+            // Đan Tiểu Thế Giới lấy ra túi: icon dan_* trong gói chung tranh-ttg (tải lần đầu khi cần, không kéo gói nền hay tranh bản 1)
+            if (d != null && d.Art != null && d.Art.StartsWith("tlart:")) { TtgArt.Fetch(TtgArt.CHUNG); return TtgArt.IsReady(TtgArt.CHUNG) ? TtgArt.Tex("dan_" + d.Art.Substring(6)) : null; }
             return d != null ? Get(d.Art, small) : null;
         }
 
