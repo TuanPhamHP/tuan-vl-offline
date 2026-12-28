@@ -268,6 +268,9 @@ namespace LacKiem.Data
         /// </summary>
         public static readonly double[] REFINE_Q = { 1, 3, 10, 40, 200 };
         public const double REFINE_PLUS = 0.1, REFINE_STORE_K = 0.5, ORDER_BN_K = 10;
+        /// <summary>Chủ dự án 28/12/2026: luyện hóa (phân giải) trang bị trong Tiểu Thế Giới còn được nguyên khí theo phẩm chất: Cực phẩm (tím) 5, Thần binh (vàng) 15 mỗi món</summary>
+        public static readonly double[] REFINE_NK = { 0, 0, 0, 5, 15 };
+        public static double RefineNk(LacKiem.Core.Item it) => it == null ? 0 : REFINE_NK[(int)Math.Max(0, Math.Min(REFINE_NK.Length - 1, it.Q))];
         public static double RefineValue(LacKiem.Core.Item it) => it == null ? 0 : Math.Floor(Math.Max(1, it.Lvl) * REFINE_Q[(int)Math.Max(0, Math.Min(REFINE_Q.Length - 1, it.Q))] * (1 + REFINE_PLUS * Math.Max(0, it.Plus)));
 
         /// <summary>Bản nguyên (trước là uy vọng): luyện thành 1 mẻ, cộng thêm khi ra Thượng phẩm, Cực phẩm; hóa sinh một linh dân</summary>

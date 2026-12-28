@@ -716,6 +716,11 @@ namespace LacKiem.Core
         /// trước ô chặn; boss không bị đẩy
         /// </summary>
         public double? Push;
+        /// <summary>
+        /// Đạn nổ khi chạm (Dương Gia Toái Kim Tiễn, chủ dự án 28/12/2026): chạm kẻ địch hay vật cản thì nổ, mọi kẻ địch trong chừng này ô quanh
+        /// chỗ nổ (tâm là mục tiêu trúng) ăn đòn và bị đẩy lùi Push ô ra xa tâm (mục tiêu ở tâm lùi theo hướng bay); null là đạn đánh một mục tiêu
+        /// </summary>
+        public double? Blast;
         /// <summary>Đẩy lùi theo từng nhịp của đòn nhiều nhịp (Cà Sa Phục Ma: nhịp đầu 1 ô, nhịp sau 1,5 ô); có thì thay cho Push</summary>
         public double[] PushBeats;
         /// <summary>

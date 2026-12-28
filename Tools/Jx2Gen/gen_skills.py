@@ -532,7 +532,9 @@ OVR = {
     744: {'beats': [(round(0.2 + i * 0.06, 2), 1) for i in range(12)], 'impact': 0.2, 'count': 5, 'spread': 0.5, 'coef': 0.85, 'lo': {'coef': 0.75},
           'why': '12 hàng tiễn, mỗi hàng 5 mũi tỏa hẹp: trúng 3 tới 5 nhịp mỗi hàng'},
     # Toái Kim Tiễn: đẩy lùi 2,5 ô (thêm 1,5 ô so với dữ liệu JX2) và choáng ngắn làm khựng, ngắt chiêu đang ra
-    741: {'push': 2.5, 'debuff': {'Stun': True}, 'debuff_dur': 0.5, 'why': 'đẩy lùi 2,5 ô, choáng 0,5 giây làm khựng và ngắt chiêu đang ra'},
+    741: {'push': 2.5, 'debuff': {'Stun': True}, 'debuff_dur': 0.5, 'blast': 2, 'cd': 0.05,
+          'why': 'đẩy lùi 2,5 ô, choáng 0,5 giây làm khựng và ngắt chiêu đang ra; chủ dự án 28/12/2026: bỏ hồi chiêu (một nhịp 0,05 giây, hồi chiêu 0 '
+                 'trong lõi là đòn thường), chạm mục tiêu hay vật cản thì nổ, đánh và đẩy lùi mọi kẻ địch trong 2 ô quanh mục tiêu'},
     # Kỳ Môn Thuẫn: không niệm, bấm là phát; 10 mũi tên tỏa vòng cung 150 độ (đứng sát dính cả 10), kèm thế đứng 10 giây vẫn đi được
     # với tốc chạy 20% và tăng phòng thủ cho bản thân. Suốt thế đứng: khiên chặn mọi đòn bay của địch (mô tả JX2 "bức tường chắn"), mỗi
     # giây bắn thêm một loạt 10 mũi như lúc bấm, hệ số giữ nguyên (chủ dự án chốt 22/12/2026, chiều)
@@ -657,7 +659,7 @@ def tags_of(G):
     k = G['kind']; d = G.get('debuff') or {}
     t = []
     if k == 'strike': t.append('single' if G.get('radius', 1) <= 0.5 else 'aoe')
-    elif k == 'bolt': t.append('aoe' if G.get('count') or G.get('pierce') else 'single')
+    elif k == 'bolt': t.append('aoe' if G.get('count') or G.get('pierce') or G.get('blast') else 'single')
     elif k in ('nova', 'blast'): t.append(('single' if k == 'blast' and G.get('radius', 1) <= 0.5 else 'aoe') if G.get('coef', 0) > 0 else 'control')
     elif k == 'dash': t.append('mobility')
     if G.get('trap'): t.append('trap')
@@ -903,6 +905,8 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False, sub_ba
         if G.get('count'): f += ['Count = %s' % num(G['count']), 'Spread = %s' % num(round(G['spread'], 3))]
         if G.get('pierce'): f.append('Pierce = true')
         if G.get('fly'): f.append('Fly = %s' % num(G['fly']))
+        # Đạn nổ khi chạm (SkillDef.Blast): bán kính vùng nổ quanh mục tiêu hay chỗ chạm vật cản
+        if G.get('blast'): f.append('Blast = %s' % num(G['blast']))
         if G.get('speed'): f.append('Speed = %s' % num(G['speed']))
     if kind == 'summon': f.append('Count = 1')
     if G.get('trap'):

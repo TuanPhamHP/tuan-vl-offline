@@ -522,7 +522,8 @@ namespace LacKiem.Runtime.UI
                 parts.Add($"bám người {(s.Ticks.Value * s.Every.Value).ToString("0.#").Replace('.', ',')} giây, mỗi {s.Every.Value.ToString("0.#").Replace('.', ',')} giây đánh quanh thân {UiB.Pct(s.Coef)} công lực; hết thì ném thương vào kẻ địch gần nhất {UiB.Pct(s.Coef * s.Throw.Value)} công lực");
             // Tầng 2, tầng 3 vẽ thành khối riêng dưới các dòng này (UpBlocks trong Detail)
             if (s.Rays.HasValue) parts.Add($"{Fmt.Num(s.Rays.Value)} luồng kiếm xuyên thấu, mỗi luồng bay {(s.RayLen ?? 7).ToString("0.#").Replace('.', ',')} ô từ tâm nổ");
-            if (s.Cd > 0) parts.Add($"hồi chiêu {s.Cd.ToString("0.#").Replace('.', ',')} giây");
+            // Hồi chiêu một nhịp (0,05 giây: chiêu không hồi chiêu mà không thành đòn thường, như Toái Kim Tiễn) thì không ghi
+            if (s.Cd >= 0.1) parts.Add($"hồi chiêu {s.Cd.ToString("0.#").Replace('.', ',')} giây");
             if (s.Mp > 0) parts.Add($"{Fmt.Num(s.Mp)} nội lực");
             if (s.Range > 0) parts.Add($"tầm {s.Range.ToString("0.#").Replace('.', ',')} ô" + (s.Fly.HasValue ? $", kiếm bay xa {(s.Range * s.Fly.Value).ToString("0.#").Replace('.', ',')} ô" : ""));
             if (s.Radius > 0 && s.Kind != "bolt" && s.Kind != "dash") parts.Add($"bán kính {s.Radius.ToString("0.#").Replace('.', ',')} ô");

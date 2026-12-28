@@ -241,6 +241,27 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void ToaiKimNoKhiChamVaKhongHoiChieu()
+        {
+            // Chủ dự án 28/12/2026: bỏ hồi chiêu (một nhịp, không thành đòn thường nên thời gian ra đòn giữ nguyên), chạm mục tiêu thì nổ, mọi kẻ
+            // địch trong 2 ô quanh mục tiêu ăn đòn và bị đẩy lùi ra xa tâm
+            var sd = Skills.SKILL["jx741"];
+            Assert.That(sd.Cd, Is.GreaterThan(0).And.LessThan(0.1), "không hồi chiêu nhưng không phải đòn thường");
+            Assert.AreEqual(2.667, sd.Cast, 1e-6, "không bị chia tốc đánh như đòn thường"); Assert.AreEqual(2, sd.Blast.Value, 1e-9);
+            var g = Test("duonggia", "jx18"); var p = g.Player;
+            var all = g.Mobs.FindAll(m => m.Def.Id == "honhan"); var t = Lone(g, 4); var t2 = all.Find(m => m != t); Assert.IsNotNull(t2);
+            bool Free(double x, double y) { int n = (int)g.Map.N, i = (int)Math.Floor(x), j = (int)Math.Floor(y); return i >= 0 && j >= 0 && i < n && j < n && g.Map.Block[j * n + i] == 0; }
+            double side = p.Dir + Math.PI / 2, ox = t.X, oy = t.Y;
+            if (!Free(ox + Math.Cos(side) * 1.2, oy + Math.Sin(side) * 1.2)) side = p.Dir - Math.PI / 2;
+            t2.X = ox + Math.Cos(side) * 1.2; t2.Y = oy + Math.Sin(side) * 1.2; t2.Path.Clear(); t2.Hp = t2.St.HpMax; g.Mobs.Add(t2);
+            Assert.AreEqual("ok", g.Cast("jx741", t));
+            bool hit = false, hit2 = false;
+            for (int i = 0; i < 200 && !(hit && hit2); i++) { g.Tick(DT); foreach (var e in g.Events) if (e is DmgEvent d) { hit |= d.Id == t.Id; hit2 |= d.Id == t2.Id; } g.Events.Clear(); }
+            Assert.IsTrue(hit, "tên trúng mục tiêu"); Assert.IsTrue(hit2, "kẻ địch đứng 1,2 ô cạnh mục tiêu ăn đòn nổ");
+            Assert.Greater(Dist(t2.X, t2.Y, ox, oy), 2.0, "bị đẩy lùi ra xa tâm nổ");
+        }
+
+        [Test]
         public void KyMonBamLaPhatMuoiMuiTenVaTheDung()
         {
             var g = Test("duonggia", "jx18"); var p = g.Player; g.Mobs.Clear(); p.Dir = 0.3;

@@ -421,6 +421,9 @@ namespace LacKiem.Tests
             StringAssert.Contains("không còn", g.TlRefine(it.Id), "luyện hóa hai lần chỉ tính một");
             c.Bag.Add(Items.MakeItem(new Rng(5), 952, "thieulam", 20, 0)); c.Bag.Add(Items.MakeItem(new Rng(6), 953, "thieulam", 20, 1)); c.Bag.Add(Items.MakeItem(new Rng(7), 954, "thieulam", 20, 3));
             var (n, got) = g.TlRefineBag(1); Assert.AreEqual(2, n, "luyện hóa hết đồ Thường, Tốt"); Assert.AreEqual(20 + 60, got); Assert.AreEqual(1, c.Bag.Count, "đồ Cực phẩm giữ lại");
+            // Chủ dự án 28/12/2026: Cực phẩm (tím) thêm 5 nguyên khí, Thần binh (vàng) thêm 15; đồ phẩm thấp hơn không có
+            double lt = t.Lt; Assert.IsNull(g.TlRefine(954)); Assert.AreEqual(lt + 5, t.Lt, "Cực phẩm +5 nguyên khí");
+            c.Bag.Add(Items.MakeItem(new Rng(8), 955, "thieulam", 20, 4)); Assert.IsNull(g.TlRefine(955)); Assert.AreEqual(lt + 20, t.Lt, "Thần binh +15 nguyên khí");
             var k = PillKey("hoi_khi_dan", 2); t.Store[k] = 4; double v = Game.TlRefineStoreValue(k);
             Assert.AreEqual(Math.Floor(SellPrice(k) * 0.5), v); Assert.IsNull(g.TlRefineStore(k, 3)); Assert.AreEqual(1, g.TlCount(k));
             StringAssert.Contains("không luyện hóa", g.TlRefineStore(SeedKey("thanh_linh_thao"), 1));

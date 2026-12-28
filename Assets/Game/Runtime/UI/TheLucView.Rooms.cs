@@ -101,13 +101,13 @@ namespace LacKiem.Runtime.UI
             var grid = Row(true);
             for (int i = 0; i < bag.Count && i < 30; i++)
             {
-                var it = bag[i]; double id = it.Id, v = TL.RefineValue(it);
+                var it = bag[i]; double id = it.Id, v = TL.RefineValue(it), nk = TL.RefineNk(it);
                 var col = new VisualElement(); col.style.alignItems = Align.Center; col.style.width = 104;
                 var cell = Cell(ItemArt.Of(it, true), it.Q, "+" + Fmt.Num(v), 92, confirm == "lh_" + id); col.Add(cell);
                 cell.RegisterCallback<ClickEvent>(_ =>
                 {
-                    if (it.Q >= 3 && confirm != "lh_" + id) { confirm = "lh_" + id; Say($"Chạm lần nữa để luyện hóa {Items.ItemName(it)} ({Items.Q_NAME[(int)it.Q]})."); shownRev = -1; return; }
-                    confirm = null; Do(() => g.TlRefine(id), $"Bản nguyên +{Fmt.Num(v)}.");
+                    if (it.Q >= 3 && confirm != "lh_" + id) { confirm = "lh_" + id; Say($"Chạm lần nữa để luyện hóa {Items.ItemName(it)} ({Items.Q_NAME[(int)it.Q]}), được thêm {Fmt.Num(nk)} nguyên khí."); shownRev = -1; return; }
+                    confirm = null; Do(() => g.TlRefine(id), $"Bản nguyên +{Fmt.Num(v)}" + (nk > 0 ? $", nguyên khí +{Fmt.Num(nk)}." : "."));
                 });
                 grid.Add(col);
             }
@@ -120,7 +120,7 @@ namespace LacKiem.Runtime.UI
                 r.Add(Confirm("lh_q" + q, "nut_luyen", "Tới " + Items.Q_NAME[q], $"Bấm lần nữa: luyện hóa {Fmt.Num(cnt)} món (+{Fmt.Num(sum)} bản nguyên)", () => { var (n2, bn) = g.TlRefineBag(qq); return n2 > 0 ? null : "Không có món nào."; }, q == 2));
             }
             body.Add(r);
-            body.Add(Txt("Bản nguyên một món = cấp × hệ số bậc (Thường 1, Tốt 3, Hiếm 10, Cực phẩm 40, Thần binh 200) × (1 + 0,1 × cường hóa). Từ Cực phẩm hỏi lại một lần; luyện hóa Thần binh được thêm 1 lượt Khai ngộ.", 17, DIM));
+            body.Add(Txt("Bản nguyên một món = cấp × hệ số bậc (Thường 1, Tốt 3, Hiếm 10, Cực phẩm 40, Thần binh 200) × (1 + 0,1 × cường hóa). Từ Cực phẩm hỏi lại một lần; Cực phẩm thêm {Fmt.Num(TL.REFINE_NK[3])} nguyên khí, Thần binh thêm {Fmt.Num(TL.REFINE_NK[4])} nguyên khí và 1 lượt Khai ngộ.", 17, DIM));
         }
 
         readonly Dictionary<string, double> tiemAdd = new Dictionary<string, double>();

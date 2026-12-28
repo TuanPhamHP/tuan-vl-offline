@@ -1004,12 +1004,13 @@ namespace LacKiem.Sim
             return null;
         }
 
-        /// <summary>Luyện hóa một trang bị trong túi vào Lõi: mất món, nhận bản nguyên theo cấp, phẩm chất, cường hóa</summary>
+        /// <summary>Luyện hóa một trang bị trong túi vào Lõi: mất món, nhận bản nguyên theo cấp, phẩm chất, cường hóa; Cực phẩm, Thần binh thêm nguyên khí (RefineNk)</summary>
         public string TlRefine(double itemId)
         {
             var why = TlRefineWhy(itemId); if (why != null) return why;
-            var it = C.Bag.Find(x => x != null && x.Id == itemId); double bn = RefineValue(it);
-            C.Bag.Remove(it); TL.Uy += bn; TlLog("kho", $"Luyện hóa {Items.ItemName(it)}, bản nguyên +{Js.Grp(bn)}.");
+            var it = C.Bag.Find(x => x != null && x.Id == itemId); double bn = RefineValue(it), nk = RefineNk(it);
+            C.Bag.Remove(it); TL.Uy += bn; TL.Lt += nk;
+            TlLog("kho", $"Luyện hóa {Items.ItemName(it)}, bản nguyên +{Js.Grp(bn)}" + (nk > 0 ? $", nguyên khí +{Js.Grp(nk)}." : "."));
             if (it.Q >= 4) { TL.Rolls++; TlLog("the_luc", "Luyện hóa Thần binh: +1 lượt Khai ngộ."); }
             Rev++; TlTouch(); return null;
         }
@@ -1018,13 +1019,13 @@ namespace LacKiem.Sim
         public (int n, double bn) TlRefineBag(int maxQ)
         {
             if (TL == null) return (0, 0);
-            int n = 0; double bn = 0;
+            int n = 0; double bn = 0, nk = 0;
             for (int i = C.Bag.Count - 1; i >= 0; i--)
             {
                 var it = C.Bag[i]; if (it == null || it.Q > maxQ) continue;
-                bn += RefineValue(it); C.Bag.RemoveAt(i); n++;
+                bn += RefineValue(it); nk += RefineNk(it); C.Bag.RemoveAt(i); n++;
             }
-            if (n > 0) { TL.Uy += bn; TlLog("kho", $"Luyện hóa {n} trang bị, bản nguyên +{Js.Grp(bn)}."); Rev++; TlTouch(); }
+            if (n > 0) { TL.Uy += bn; TL.Lt += nk; TlLog("kho", $"Luyện hóa {n} trang bị, bản nguyên +{Js.Grp(bn)}" + (nk > 0 ? $", nguyên khí +{Js.Grp(nk)}." : ".")); Rev++; TlTouch(); }
             return (n, bn);
         }
 
