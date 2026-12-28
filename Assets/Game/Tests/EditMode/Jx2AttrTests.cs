@@ -79,10 +79,9 @@ namespace LacKiem.Tests
                     }
                 }
             }
-            // Bể dòng của áo theo item_attr_match: có Sinh lực điểm, Sinh lực phần trăm; dòng tiềm năng (Sức mạnh, Gân cốt…) bảng ghi không xuất
-            // hiện trên mọi món ("0;127", chỉ có ở dạng cố định) nên không gieo
-            foreach (var k in new[] { "hp", "hpP" }) Assert.IsTrue(seen.Contains(k), "không thấy dòng " + k);
-            foreach (var k in new[] { "coluc", "thechat", "noinang", "phanxa", "cambien" }) Assert.IsFalse(seen.Contains(k), k + " không gieo ngẫu nhiên");
+            // Bể dòng của áo theo item_attr_match: có Sinh lực điểm, Sinh lực phần trăm, và tiềm năng nhỏ của dòng 94 tới 98 (20;30, gieo được trên
+            // mọi món); dòng tiềm năng lớn (245…, 13014…) chỉ có ở dạng cố định
+            foreach (var k in new[] { "hp", "hpP", "thechat" }) Assert.IsTrue(seen.Contains(k), "không thấy dòng " + k);
             Assert.IsFalse(seen.Contains("leech"), "Hút máu chỉ trên vũ khí, trang sức");
             // Cùng seed thì cùng dòng (RNG riêng của món, không đụng RNG chiến đấu)
             var a1 = Jx2Attrs.Roll(t, t.Lvl, 4, new Rng(7)); var a2 = Jx2Attrs.Roll(t, t.Lvl, 4, new Rng(7));

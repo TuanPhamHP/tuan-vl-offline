@@ -237,7 +237,9 @@ namespace LacKiem.Tests
             Actor b = null;
             for (int i = 0; i < 6000 && ((b = g.HkBody()) == null || b.Hp >= HoangKim.HP); i++) Tick(0.05);
             Assert.IsNotNull(b); Assert.Less(b.Hp, HoangKim.HP, "auto tới đánh: " + bot.Status);
-            // Tụt qua 80% thì auto ghé mở Bảo rương
+            // Tụt qua 80% thì auto ghé mở Bảo rương. Auto chỉ ghé rương cách mình dưới 6 ô, rương rải quanh chỗ ra của boss; trận đánh kéo boss và
+            // người chơi đi xa chỗ ra tùy sức đánh (dòng đồ đổi theo server 28/12/2026 làm lệch chỗ đứng), nên đặt người chơi cạnh chỗ ra trước khi tụt máu
+            g.Player.X = g.Player.Px = g.Hk.X + 1; g.Player.Y = g.Player.Py = g.Hk.Y; g.Player.Path.Clear();
             b.Hp = HoangKim.HP * 0.79; double mbr0 = g.GoodsHave(HoangKim.MBR, false);
             for (int i = 0; i < 1200 && g.GoodsHave(HoangKim.MBR, false) == mbr0; i++) Tick(0.05);
             Assert.Greater(g.GoodsHave(HoangKim.MBR, false), mbr0, "auto mở Bảo rương: " + bot.Status);

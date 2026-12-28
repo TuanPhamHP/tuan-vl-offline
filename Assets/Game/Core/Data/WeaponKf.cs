@@ -37,6 +37,8 @@ namespace LacKiem.Data
             new KfBox { Id = "hop_vk76_386", Name = "Lăng Phong chưa giám định", Weapon = "7_12", Type = 1 },
         };
         public static KfBox Box(string id) => id == null ? null : Array.Find(BOXES, b => b.Id == id);
+        /// <summary>Mẫu vũ khí của hộp khai phong (dòng của món ra theo bảng khai phong, không theo bể dòng rơi)</summary>
+        public static bool IsKfTpl(string tpl) => tpl != null && Array.Exists(BOXES, b => b.Weapon == tpl);
         /// <summary>Hộp của vũ khí cấp 76 mã game t (BossSuMon.Weapon76); null khi không có</summary>
         public static KfBox BoxOf(string weapon) => weapon == null ? null : Array.Find(BOXES, b => b.Weapon == weapon);
 

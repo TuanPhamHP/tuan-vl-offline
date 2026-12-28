@@ -274,7 +274,7 @@ Chủ dự án nói lúc 17:05 và 17:25 ngày 28/12/2026 rằng option đồ v�
 | Vũ khí | Chữ dòng công nhỏ nhất, lớn nhất | In nửa số server (game tính mỗi dòng nửa dòng sát thương) | Số server | Chữ và khoảng chia lại hệ số (`ShowK`), làm tròn số server trước khi nhân |
 | Vũ khí Khí Phường | Dòng khai phong | Đường cong của game | Trị bảng chia 10 | `Game.Kf` lấy trị bảng |
 
-**Bể dòng ngẫu nhiên theo server** (dòng game có tác dụng): áo 17 loại dòng (Sinh lực, Sinh lực %, Nội lực, Nội lực %, điểm phòng ngự ngoại, nội, Phản đòn sát thương, kháng độc, giảm độc sát, hồi sinh lực, nội lực mỗi 10 giây, Thể lực, thời gian thọ thương…); mão 12 (thêm Tốc độ xuất chiêu, Hiệu quả thương dược, Nội lực tiêu hao); hạ y 11 (thêm Né tránh); trang sức 14 (thêm Tất cả thuộc tính, kinh nghiệm, Xác suất giảm nửa thọ thương); vũ khí 19 (công nhỏ nhất, lớn nhất, Ngoại công % hay Nội công % theo loại, Chính xác, chí mạng, tốc đánh, bỏ qua phòng ngự, giảm phòng thủ đối phương, độc sát, choáng, làm chậm, hồi khi hạ địch). Năm tiềm năng không gieo ngẫu nhiên trên món nào vì bảng ghi "0;127".
+**Bể dòng ngẫu nhiên theo server** (dòng game có tác dụng): áo 17 loại dòng (Sinh lực, Sinh lực %, Nội lực, Nội lực %, điểm phòng ngự ngoại, nội, Phản đòn sát thương, kháng độc, giảm độc sát, hồi sinh lực, nội lực mỗi 10 giây, Thể lực, thời gian thọ thương…); mão 12 (thêm Tốc độ xuất chiêu, Hiệu quả thương dược, Nội lực tiêu hao); hạ y 11 (thêm Né tránh); trang sức 14 (thêm Tất cả thuộc tính, kinh nghiệm, Xác suất giảm nửa thọ thương); vũ khí 19 (công nhỏ nhất, lớn nhất, Ngoại công % hay Nội công % theo loại, Chính xác, chí mạng, tốc đánh, bỏ qua phòng ngự, giảm phòng thủ đối phương, độc sát, choáng, làm chậm, hồi khi hạ địch). Dòng tiềm năng lớn (245 tới 249, 263 tới 267…) không gieo ngẫu nhiên vì bảng ghi "0;127"; tiềm năng nhỏ 94 tới 98 vẫn gieo trên mọi món (sửa ở mục 9).
 
 **Món tiêu biểu, trước và sau** (món sinh từ mẫu ở phẩm nguồn của game: đồ Tàng Kiếm và đồ ngẫu nhiên phẩm Thần binh như lô đấu giá, đồ theo bộ ở phẩm của bộ; "bể" là số loại dòng ngẫu nhiên loại món đó có thể ra):
 
@@ -301,4 +301,32 @@ Chủ dự án nói lúc 17:05 và 17:25 ngày 28/12/2026 rằng option đồ v�
 - Dòng game chưa có tác dụng không gieo. Dòng kích hoạt khi đánh trúng (độc sát, giảm phòng thủ…) giữ cách quy riêng của game.
 - Tên năm tiềm năng giữ tên game (Cơ Lực, Nội Năng, Thể Chất, Phản Xạ, Cảm Biến cho Sức mạnh, Nội công, Gân cốt, Thân pháp, Linh hoạt của client), vì bảng tiềm năng của game dùng các tên này.
 - Ngoại trang (uẩn linh, chuyển sinh) vẫn nhân 0,6 theo `thoi-trang.md` mục 9.
-- Đồ rơi mạnh hơn nhiều chỗ (ví dụ Sinh lực điểm tới 400, Sinh lực % tới 15% ở cấp dòng 7) nhưng không còn tiềm năng ngẫu nhiên. Đây là đổi cân bằng chung, cần phiên chính cho chạy sim nếu muốn đo.
+- Đồ rơi mạnh hơn nhiều chỗ (ví dụ Sinh lực điểm tới 400, Sinh lực % tới 15% ở cấp dòng 7) và tiềm năng ngẫu nhiên chỉ còn dòng nhỏ 94 tới 98 (mục 9). Đây là đổi cân bằng chung, cần phiên chính cho chạy sim nếu muốn đo.
+
+## 9. Sửa lần hai: tiềm năng lớn trên đồ lẻ, đơn vị điểm, đổi save (28/12/2026 tối)
+
+Chủ dự án báo trên bản web 20:40 (đã có mục 8): "Làm gì có chuyện đồ lẻ mà tăng điểm tiềm năng lớn thế được, có vẻ do lệch tên à?". Hai món: Khinh Giáp trang (hạ y cấp 24, Cực phẩm) có Phản Xạ +9 (1–11), Thể Chất +50 (13–55), Kháng ngũ hành +8,3% (5%–40%); Xích Đồng trụ (áo cấp 36, Thần binh) có Kèm theo độc sát 3,5%, Cơ Lực +1 (1–14), Cảm Biến +53 (13–65), Xác suất giảm nửa thọ thương +56% (0,5%–77%).
+
+**Nguyên nhân gốc.**
+
+- Không lệch tên hay lệch mã. Cơ Lực, Nội Năng, Thể Chất, Phản Xạ, Cảm Biến là tên game của Sức mạnh, Nội công, Gân cốt, Thân pháp, Linh hoạt (`Attrs.ATTR`, cột Old), và `Jx2Attrs.MAGIC` ánh xạ đúng `state_add_strength`, `energy`, `vitality`, `dexterity`, `observe`.
+- Hai món là đồ cũ trong save. Bể dòng cũ (trước mục 8) có mọi dòng có tỉ lệ, kể cả dòng sau dải 395 dành cho đồ vàng và hệ khác. Các dòng trên thẻ là 13014 tới 13018 (Gân cốt, Sức mạnh, Nội công, Thân pháp, Linh hoạt 250;100), 1510 (giảm nửa thọ thương 10;190), 14895 (Kháng ngũ hành điểm 100;100) và 69 (độc sát, chỉ vũ khí). Trước kia trị của chúng bị ép theo đường cong của game nên nhỏ; lần đổi thứ nhất (`ToServerLines`) quy chúng ra trị bảng nên thành +50, +53, 56%.
+- Mục 8 lọc bể đúng cho đồ mới, nhưng hiểu sai `item_attr_match`: bảng này chỉ liệt kê dòng có giới hạn (mọi hàng đều có ít nhất một ô giới hạn). Dòng trong dải 1 tới 395 mà vắng mặt là dòng gieo được trên mọi món, cụ thể là tiềm năng nhỏ 94 tới 98 (20;30, cờ 0). Mục 8 đã bỏ nhầm các dòng này.
+- Đơn vị: vài dòng server ghi điểm (chỗ số không có % theo sau) mà game tính bằng phần, mỗi điểm 1%. Đó là Giảm độc sát (82), kháng ngũ hành từng hệ và Kháng ngũ hành (784 tới 788, 799, 14895), Bạo kích (797…). Thẻ in thêm % và số lẻ.
+
+**Sửa.**
+
+- Cột `match` của `attrs.tsv` nay là 1 cho mọi mã từ 1 tới mã lớn nhất của `item_attr_match` (395). Bể gieo gồm tiềm năng 94 tới 98, không gồm dòng sau dải. Bể của mỗi loại món ở mục 8 thêm năm loại dòng tiềm năng nhỏ này. Tiềm năng ngẫu nhiên tối đa 11 ở cấp đồ 24, 14 ở cấp 36, 17 ở cấp 50 và 20 từ cấp 65, cận dưới 1.
+- Dòng ghi điểm: làm tròn số điểm server rồi quy ra phần, thẻ và khoảng in số điểm, không thêm % (`Jx2Attrs.PtDesc`).
+- Đổi save lần hai (`Jx2Attrs.FixPoolLines`, cờ `c.Mats["dong_raw2"]`). Mỗi dòng ngẫu nhiên không gieo được trên loại món theo luật server (`Jx2Attrs.Eligible`) được thay bằng một dòng của bể. Dòng thay rút theo tỉ lệ như lúc gieo, bằng RNG riêng theo id món. Nó giữ cấp dòng cũ (hạ về cấp có tỉ lệ gần nhất, không quá cấp trần) và giữ chỗ trong khoảng của cấp. Dòng hợp lệ, số dòng (phẩm), cường hóa, khóa giữ nguyên. Vũ khí khai phong Khí Phường không đổi. Save chưa qua lần một thì chạy lần một rồi lần hai.
+
+**Hai món trong ảnh, trước và sau** (cùng dòng và trị như thẻ, nạp bằng bản mới):
+
+| Món | Trước | Sau |
+|---|---|---|
+| Khinh Giáp trang, hạ y cấp 24 | Phản Xạ +9 (1–11); Thể Chất +50 (13–55); Kháng ngũ hành +8,3% (5%–40%) | Phản Xạ +9 (1–11) giữ, vì dòng 96 hợp lệ; Thể lực +48 (5–55); Sinh lực +33 (20–220) |
+| Xích Đồng trụ, áo cấp 36 | Cơ Lực +1 (1–14); Cảm Biến +53 (13–65); giảm nửa thọ thương +56% (0,5%–77%) (thêm độc sát chỉ của vũ khí) | Cơ Lực +1 (1–14) giữ; Nội lực +18 (3–22); Cảm Biến +11 (1–14) của dòng 97 (độc sát cũng được thay như vậy) |
+
+Dòng thay rút ngẫu nhiên trong bể, nên món thật của chủ dự án có thể ra dòng khác với bảng này nhưng luôn nằm trong bể và khoảng server.
+
+**[Đ].** Như mục 8: số dòng theo phẩm, cấp dòng trần theo cấp đồ, dòng game chưa có tác dụng không gieo. Dòng ghi điểm giữ cách tính của game, mỗi điểm 1%.

@@ -39,7 +39,10 @@ namespace LacKiem.Data
         /// <summary>Dòng kích hoạt khi đánh trúng (đợt 7c): xác suất mỗi lần trúng (0..1) và thời gian hiệu quả theo cấp 1..7 (giây; 0 là bảng gốc bỏ trống)</summary>
         public double Prob;
         public double[] Dur = new double[7];
-        /// <summary>Dòng có trong item_attr_match.txt của server (bảng giới hạn chỗ xuất hiện của dòng ma pháp): chỉ các dòng này gieo ngẫu nhiên</summary>
+        /// <summary>
+        /// Dòng thuộc dải dòng ma pháp cổ điển (mã 1 tới 395, dải của item_attr_match.txt): chỉ các dòng này gieo ngẫu nhiên. Bảng server chỉ liệt kê
+        /// dòng có giới hạn, nên dòng trong dải mà vắng mặt (tiềm năng 94 tới 98) gieo được trên mọi món; dòng sau dải chỉ ở dạng cố định
+        /// </summary>
         public bool Match;
     }
 
@@ -364,6 +367,12 @@ namespace LacKiem.Data
                 {
                     double sv = v / mk; v = Math.Sign(sv) * Math.Max(1, Js.Round(Math.Abs(sv))) * mk;
                 }
+                // Dòng server ghi điểm (lời không có % sau chỗ số: "Giảm độc sát /1", "+/1 điểm kháng thuộc tính hỏa", "Bạo kích +/1") mà game tính
+                // bằng phần (mỗi điểm 1%): làm tròn số điểm của server rồi mới quy ra phần, chữ in số điểm (PtDesc)
+                else if (asRaw && d.Pct && k == 1 && !key.StartsWith("proc_", StringComparison.Ordinal) && mk != 0 && PtDesc(r, i))
+                {
+                    double sv = v / mk * 100; v = Math.Sign(sv) * Math.Max(1, Js.Round(Math.Abs(sv))) / 100 * mk;
+                }
                 else v = d.Pct ? Math.Round(v, 4) : key.StartsWith("proc_", StringComparison.Ordinal) ? Math.Round(v, 2) : Math.Sign(v) * Math.Max(1, Js.Round(Math.Abs(v)));
                 res.Add(new Affix { K = key, V = v, J = r.Id, L = n, I = i > 0 ? i : (double?)null });
             }
@@ -411,7 +420,8 @@ namespace LacKiem.Data
             {
                 // Bể dòng theo server (item_attr_match.txt): dòng có tỉ lệ, không chỉ từ kỹ năng sống, đúng giới hạn loại món. Trước 28/12/2026 còn
                 // lọc theo loại dòng từng thấy cố định trên ô (MagicOfSlot), không phải luật server. Dòng game chưa có tác dụng thì bỏ [Đ]
-                // Chỉ dòng của item_attr_match gieo ngẫu nhiên (mã 1..395 cổ điển); dòng thêm sau cho đồ vàng, bộ, hệ khác chỉ ở dạng cố định [Đ: engine chưa đọc]
+                // Chỉ dòng trong dải của item_attr_match gieo ngẫu nhiên (mã 1..395); dòng thêm sau cho đồ vàng, bộ, hệ khác (13014 Gân cốt 250;100…) chỉ ở
+                // dạng cố định [Đ: engine chưa đọc]
                 if (r.RateSum <= 0 || KeyOf(r) == null || r.Src == 1 || (hasMatch && !r.Match)) continue;
                 if (r.Only.Length > 0 && Array.IndexOf(r.Only, detail) < 0) continue;
                 if (Array.IndexOf(r.Not, detail) >= 0) continue;
@@ -500,6 +510,71 @@ namespace LacKiem.Data
             }
         }
 
+        /// <summary>Dòng r gieo ngẫu nhiên được trên loại món detail theo luật server (như lọc của Pool, không cần là dòng đại diện của loại)</summary>
+        public static bool Eligible(AttrRow r, int detail)
+        {
+            if (r == null || r.RateSum <= 0 || KeyOf(r) == null || r.Src == 1 || (hasMatch && !r.Match)) return false;
+            if (r.Only.Length > 0 && Array.IndexOf(r.Only, detail) < 0) return false;
+            return Array.IndexOf(r.Not, detail) < 0;
+        }
+        /// <summary>
+        /// Đổi lần hai của đồ cũ (28/12/2026 tối, chủ dự án: "đồ lẻ mà tăng điểm tiềm năng lớn thế"): bể dòng cũ lỡ gieo dòng chỉ có ở dạng cố định
+        /// hay dòng sau dải 395 (13014 tới 13018 Gân cốt, Linh hoạt… 250;100, 1510 giảm nửa thọ thương 10;190, 14895 kháng ngũ hành), và lần đổi
+        /// thứ nhất (ToServerLines) đã quy chúng ra trị bảng nên rất lớn. Dòng không gieo được trên loại món (Eligible) thay bằng một dòng của bể
+        /// server, rút theo tỉ lệ như Roll bằng RNG riêng theo id món, cùng cấp dòng (hạ về cấp có tỉ lệ gần nhất, không quá cấp trần) và cùng chỗ
+        /// trong khoảng của cấp; dòng hợp lệ giữ nguyên. Số dòng (phẩm), cường hóa, khóa không đổi. Món khai phong của Khí Phường không đổi
+        /// </summary>
+        public static void FixPoolLines(Item it, ItemTpl t)
+        {
+            if (!Loaded || it?.Affix == null || it.Affix.Count == 0 || t == null || WeaponKf.IsKfTpl(t.Id)) return;
+            int detail = int.TryParse(t.Id.Split('_')[0], out var dv) ? dv : -1, cap = CapLevel(it.Lvl);
+            var keep = new List<Affix>(); var bad = new List<(int N, double Frac)>();
+            var list = it.Affix;
+            for (int i = 0; i < list.Count;)
+            {
+                var a = list[i]; int j = i + 1;
+                if (a.J == null || a.L == null) { keep.Add(a); i = j; continue; }
+                while (j < list.Count && list[j].J == a.J && list[j].L == a.L) j++;
+                var r = Get(a.J);
+                if (r != null && Eligible(r, detail)) { for (int k = i; k < j; k++) keep.Add(list[k]); }
+                else
+                {
+                    // Chỗ trong khoảng của cấp dòng: lấy từ hiệu ứng chính đã ở trị bảng (sau lần đổi thứ nhất); không suy được thì giữa khoảng
+                    double frac = 0.5; int n = (int)a.L;
+                    if (r != null && a.K != null && CURVE.TryGetValue(a.K, out var d) && !a.K.StartsWith("proc_", StringComparison.Ordinal))
+                    {
+                        int ix = (int)(a.I ?? 0); double mk = ix >= 0 && ix < 3 && r.Magics[ix] != null && MAGIC.TryGetValue(r.Magics[ix], out var mm) && mm.M != 0 ? Math.Abs(mm.M) : 1;
+                        double rv = Math.Abs(a.V) / mk * RAW_DIV * (d.Pct ? 100 : 1), lo = RawMin(r, n, ix), hi = RawMax(r, n, ix);
+                        if (hi > lo) frac = Math.Max(0, Math.Min(1, (rv - lo) / (hi - lo)));
+                    }
+                    bad.Add((n, frac));
+                }
+                i = j;
+            }
+            if (bad.Count == 0) return;
+            var usedKey = new HashSet<string>(); var usedGroup = new HashSet<string>();
+            foreach (var a in keep)
+            {
+                usedKey.Add(a.J != null && Get(a.J) != null ? KeyOf(Get(a.J)) ?? a.K : a.K);
+                var g = a.J != null ? Get(a.J)?.Group : null; if (!string.IsNullOrEmpty(g)) usedGroup.Add(g);
+            }
+            var pool = Pool(t.Slot, detail); var rng = new Rng(it.Id * 7907 + 977);
+            foreach (var (n0, frac) in bad)
+            {
+                var cand = pool.FindAll(r => !usedKey.Contains(KeyOf(r)) && (string.IsNullOrEmpty(r.Group) || !usedGroup.Contains(r.Group)) && Weight(r, cap) > 0);
+                if (cand.Count == 0) continue;
+                double sum = 0; foreach (var c in cand) sum += Weight(c, cap);
+                double x = rng.Next() * sum; var pick = cand[cand.Count - 1];
+                foreach (var c in cand) { x -= Weight(c, cap); if (x < 0) { pick = c; break; } }
+                // Cấp dòng: cấp cũ nếu dòng mới có tỉ lệ ở cấp đó, không thì cấp có tỉ lệ gần nhất, không quá cấp trần
+                int n = 1, best = int.MaxValue;
+                foreach (int lv in Levels(pick, cap)) { int dd = Math.Abs(lv - Math.Min(n0, cap)); if (dd < best) { best = dd; n = lv; } }
+                keep.AddRange(Line(pick, n, frac, it.Lvl, 1, true));
+                usedKey.Add(KeyOf(pick)); if (!string.IsNullOrEmpty(pick.Group)) usedGroup.Add(pick.Group);
+            }
+            it.Affix = keep;
+        }
+
         /* ---------- Khoảng gieo của dòng ngẫu nhiên ---------- */
 
         /// <summary>Kích hoạt khi trúng mà trị số theo cấp dòng chứ không theo lần lăn (giây choáng, định thân; phần làm chậm): không ghi khoảng</summary>
@@ -528,7 +603,7 @@ namespace LacKiem.Data
                         {
                             // Khoảng in theo số của server như chữ của dòng (RowText)
                             double k = r != null ? ShowK(r, (int)(x.I ?? 0)) : 1;
-                            parts.Add(RangeText(x.K, lo / k, hi / k));
+                            parts.Add(RangeText(x.K, lo / k, hi / k, r != null && PtDesc(r, (int)(x.I ?? 0))));
                         }
                 res.Add(parts.Count > 0 ? "(" + string.Join(", ", parts) + ")" : null);
                 i = j;
@@ -588,11 +663,22 @@ namespace LacKiem.Data
             if (l.Count == 0) l.Add(1);
             return l;
         }
-        /// <summary>Chữ một khoảng theo cách ghi trị số của dòng: "1 - 12", phần trăm "1,0% - 5,2%"</summary>
-        static string RangeText(string key, double lo, double hi)
+        /// <summary>Chữ một khoảng theo cách ghi trị số của dòng: "1 - 12", phần trăm "1,0% - 5,2%"; pt: dòng server ghi điểm mà game tính bằng phần</summary>
+        static string RangeText(string key, double lo, double hi, bool pt = false)
         {
+            if (pt) return Num(lo * 100, false) + " - " + Num(hi * 100, false);
             bool pct = CURVE.TryGetValue(key, out var d) && d.Pct; string p = pct ? "%" : "";
             return Num(lo, pct) + p + " - " + Num(hi, pct) + p;
+        }
+        /// <summary>
+        /// Lời server của hiệu ứng i ghi điểm (chỗ số "/1", "/2", "/3" không có % liền sau) mà khóa game là phần: kháng ngũ hành từng hệ, Giảm độc
+        /// sát, Bạo kích. Engine tính mỗi điểm 1%, game giữ phần nhưng chữ in số điểm như client
+        /// </summary>
+        static bool PtDesc(AttrRow r, int i)
+        {
+            if (r?.Desc == null || i < 0 || i > 2 || r.Magics[i] == null || !MAGIC.TryGetValue(r.Magics[i], out var m) || !CURVE.TryGetValue(m.K, out var d) || !d.Pct) return false;
+            string ph = "/" + (i + 1); int at = r.Desc.IndexOf(ph, StringComparison.Ordinal);
+            return at >= 0 && !(at + ph.Length < r.Desc.Length && r.Desc[at + ph.Length] == '%');
         }
 
         /* ---------- Chữ hiển thị ---------- */
@@ -638,7 +724,7 @@ namespace LacKiem.Data
                 {
                     // Số in ra là số của server: bỏ hệ số tính vào chỉ số game (dòng công nhỏ nhất, lớn nhất trên vũ khí tính nửa dòng sát thương)
                     CURVE.TryGetValue(a.K, out var d); bool pct = d?.Pct ?? false;
-                    v = Num(a.V / ShowK(r, i), pct) + (pct && !pctAfter ? "%" : "");
+                    v = pct && PtDesc(r, i) ? Num(a.V / ShowK(r, i) * 100, false) : Num(a.V / ShowK(r, i), pct) + (pct && !pctAfter ? "%" : "");
                 }
                 // Hiệu ứng chưa có tác dụng: số gốc JX2; dòng phần trăm của bảng gốc tính theo phần nghìn (1 là 0,1%)
                 else v = pctAfter ? Js.Fixed(RawMax(r, n, i) / 10, 1).Replace('.', ',').Replace(",0", "") : Js.Num(RawMax(r, n, i));

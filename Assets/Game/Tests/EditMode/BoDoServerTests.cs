@@ -108,6 +108,63 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void TiemNangNgauNhienChiDongNho()
+        {
+            // Chủ dự án 28/12/2026 tối: "đồ lẻ mà tăng điểm tiềm năng lớn thế". Dòng tiềm năng gieo ngẫu nhiên chỉ từ 94 tới 98 (Gân cốt, Sức mạnh,
+            // Thân pháp, Linh hoạt, Nội công 20;30, cờ 0): ở cấp đồ 24 tối đa 11, 36 tối đa 14, 50 tối đa 17, từ 65 tối đa 20; dòng 245…, 13014…
+            // (250;100) không gieo
+            foreach (var id in new[] { "94", "95", "96", "97", "98" }) Assert.IsTrue(Jx2Attrs.Get(id).Match, id);
+            foreach (var id in new[] { "13014", "13015", "13016", "13017", "13018", "1510", "14895", "245" })
+                foreach (var d in new[] { 0, 2, 4, 100, 101, 102, 103 }) Assert.IsFalse(Jx2Attrs.Eligible(Jx2Attrs.Get(id), d), id + " trên loại " + d);
+            var pot = new[] { "coluc", "noinang", "thechat", "phanxa", "cambien" };
+            var want = new Dictionary<int, double> { [24] = 11, [36] = 14, [50] = 17, [70] = 20, [90] = 20 };
+            foreach (var kv in want)
+                foreach (var slot in new[] { "weapon", "helm", "armor", "pants", "ring" })
+                    foreach (var t in Jx2Items.Candidates(slot, kv.Key, null, "nam", "daogia").Take(2))
+                        for (int s = 0; s < 60; s++)
+                            foreach (var a in Jx2Attrs.Roll(t, kv.Key, 4, new Rng(s * 13 + kv.Key)))
+                            {
+                                if (System.Array.IndexOf(pot, a.K) < 0) continue;
+                                Assert.That(int.Parse(a.J), Is.InRange(94, 98), t.Id + " " + a.K + " dòng " + a.J);
+                                Assert.LessOrEqual(a.V, kv.Value, t.Id + " cấp " + kv.Key);
+                                var it = new Item { Id = 1, Slot = t.Slot, T = t.Id, Lvl = kv.Key, Q = 1, Affix = new List<Affix> { a } };
+                                Assert.IsTrue(Jx2Attrs.RangeOf(a, t, kv.Key, out double lo, out double hi)); Assert.AreEqual(1, lo, 1e-9); Assert.AreEqual(kv.Value, hi, 1e-9);
+                            }
+            // Đơn vị: dòng server ghi điểm (Giảm độc sát /1) in số điểm, không thêm %
+            var g82 = Jx2Attrs.Line(Jx2Attrs.Get("82"), 3, 1, 50, 1, true);
+            StringAssert.DoesNotContain("%", Jx2Attrs.RowText(Jx2Attrs.Get("82"), 3, g82));
+        }
+
+        [Test]
+        public void DoCuDoiLanHai()
+        {
+            // Hai món trong ảnh của chủ dự án (save đã qua lần đổi thứ nhất): Khinh Giáp trang cấp 24 Cực phẩm có Phản Xạ +9 (dòng 96), Thể Chất +50
+            // (dòng 13014), Kháng ngũ hành (dòng 14895); Xích Đồng trụ cấp 36 Thần binh có độc sát, Cơ Lực +1 (dòng 95), Cảm Biến +53 (dòng 13018), giảm
+            // nửa thọ thương 56% (dòng 1510). Nạp lại: dòng hợp lệ giữ, dòng ngoài bể thay bằng dòng của bể cùng cấp dòng; số dòng, cường hóa, khóa giữ
+            var c = Chars.SimChar("Thử", BotConfig.DefaultBot()); c.Mats[Game.K_DONG_RAW] = 1;
+            var quan = new Item { Id = 501, Slot = "pants", T = "101_6", Lvl = 24, Q = 3, Plus = 11, Bind = true, Dur = 100, DurMax = 100, PDef = 20, MDef = 20,
+                Affix = new List<Affix> { new Affix { K = "phanxa", V = 9, J = "96", L = 4 }, new Affix { K = "thechat", V = 50, J = "13014", L = 4 }, new Affix { K = "res", V = 0.083, J = "14895", L = 1 } } };
+            var ao = new Item { Id = 502, Slot = "armor", T = "100_10", Lvl = 36, Q = 4, Plus = 11, Dur = 100, DurMax = 100, PDef = 20, MDef = 20,
+                Affix = new List<Affix> { new Affix { K = "coluc", V = 1, J = "95", L = 1 }, new Affix { K = "cambien", V = 53, J = "13018", L = 5 }, new Affix { K = "halfDmg", V = 0.56, J = "1510", L = 5 } } };
+            c.Equip["pants"] = quan; c.Equip["armor"] = ao;
+            new Game(c, 7);
+            Assert.AreEqual(1, c.Mats[Game.K_DONG_RAW2], 1e-9);
+            foreach (var (it, n) in new[] { (quan, 3), (ao, 3) })
+            {
+                Assert.AreEqual(n, Jx2Attrs.Lines(it.Affix).Count, it.T + " giữ số dòng");
+                int detail = int.Parse(it.T.Split('_')[0]);
+                foreach (var a in it.Affix) Assert.IsTrue(Jx2Attrs.Eligible(Jx2Attrs.Get(a.J), detail), it.T + " dòng " + a.J + " phải trong bể server");
+                Assert.AreEqual(11, it.Plus, 1e-9);
+            }
+            Assert.IsTrue(quan.Affix.Exists(a => a.J == "96" && a.V == 9), "Phản Xạ +9 của dòng 96 giữ nguyên");
+            Assert.IsTrue(ao.Affix.Exists(a => a.J == "95" && a.V == 1), "Cơ Lực +1 của dòng 95 giữ nguyên");
+            Assert.IsTrue(quan.Bind == true && ao.Bind != true, "khóa giữ như cũ");
+            foreach (var a in quan.Affix.Concat(ao.Affix)) Assert.IsFalse((a.K == "thechat" || a.K == "cambien") && a.V > 14, a.K + " +" + a.V);
+            TestContext.WriteLine("Khinh Giáp trang: " + string.Join("; ", Jx2Attrs.Lines(quan.Affix)) + " | " + string.Join("; ", Jx2Attrs.RangeTexts(quan)));
+            TestContext.WriteLine("Xích Đồng trụ: " + string.Join("; ", Jx2Attrs.Lines(ao.Affix)) + " | " + string.Join("; ", Jx2Attrs.RangeTexts(ao)));
+        }
+
+        [Test]
         public void KhongRoiNgauNhien()
         {
             // Không món có mã bộ nào vào danh sách đồ rơi, chợ, sạp, đấu giá của bot, Khí Phường (server không có bảng rơi nào cho chúng)
