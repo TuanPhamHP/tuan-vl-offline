@@ -1,4 +1,4 @@
-# Vòng A11: Lôi đài Quần hùng chiến, việc thế giới nhỏ, cổng danh vọng học chiêu thường
+# Vòng A11: Lôi đài Quần hùng chiến, Đội chiến, việc thế giới nhỏ, cổng danh vọng học chiêu thường
 
 Chủ dự án giao ngày 28/12/2026, không hỏi, quyết theo server JX2 gốc; chỗ tự quyết ghi [Đ]. Nghiên cứu nền: `~/personal/jx2-combat-formula/research/nhiem-vu-danh-vong/nhiem-vu-danh-vong.md` mục 4.2, 7, 9 (vòng A11), 10 (điểm 1).
 
@@ -15,11 +15,55 @@ Luật server:
 
 Chỗ cắm vào game: lôi đài của game (`Data/Arena.cs`, `Sim/Game.Duel.cs`, `docs/thiet-ke/loi-dai-ai.md`) chỉ có trận 1 chọi 1 với đấu thủ ảo (đủ 10 trận được 5 danh vọng, thua mất 2). Quần hùng chiến không phải thể thức đó mà là một trận nhiều người trên cùng bản đồ, nên nối đúng chỗ nghĩa là thêm một thể thức mới ở Đài chủ lôi đài (`Arena.NPC`), dùng lại bộ não PK (`Game.Pk.*`, `PkMind`) cho nhiều đấu thủ ảo cùng lúc và đếm số người hạ. [Đ] Đấu thủ là người chơi ảo của Giang hồ 100 bot cùng tầm cấp; danh vọng và thưởng đặt đúng `PayAward`, đếm ngày theo GMT+7 bằng `Economy.DayOf(c.Epoch)` trong `c.Mats` (không đổi save); thẻ ở tab Hoạt động bảng Thế Giới (quy tắc 8 không bắt vì đây không phải phó bản, nhưng theo khuôn Tàng Kiếm cho dễ tìm).
 
-## 2. Việc thế giới nhỏ (chưa dựng, xem mục 5)
+## 2. Mười sáu việc thế giới nhỏ (đã dựng 28/12/2026)
 
-Theo nghiên cứu mục 4.1: các việc 15xx (Chiếu thư, Côn đồ, Tú Hoa hài, Tần Ức…), phụ tuyến bảng `settings/task/task_award.txt` (Cổ Mặc, Thời Thiên, Võ Tòng, Tống Giang…), việc Tương Dương của Trương Ảnh, Vu Dần, Mạc Hữu Vi; cấp 2–40, chừng 250 danh vọng một lần (bảng 155, Tương Dương 64, Biện Kinh, Thành Đô, Tuyền Châu chừng 30). Dựng theo quy ước chuỗi JX2 (mỗi nhóm một tệp `Data/QuestsJx2<Tên>.cs`, `FameFix` đúng số server).
+### 2.1 Nguồn server
 
-Phần bảng `settings/task/task_award.txt` (cột ReputeNum, giải TCVN3) cộng 155: Cổ Mặc ở Tương Dương việc 1 (20), việc 2 (10); Tương Dương, Chủ tiệm Nữ phục, báo tin (15); Tương Dương, Đao của Tiêu sư, báo tin (20); Biện Kinh Đông trưởng thôn 1, Biện Kinh Đông Thư sinh 4, Biện Kinh Dược Dẫn 3 (mỗi việc 5); Thời Thiên ở Tương Dương ba việc (mỗi việc 5); Võ Tòng ở Nhị Long sơn (10); Tống Giang ở Thủy Bạc bốn việc (mỗi việc 10); Sơn trại Long Tại Thiên (10). Lời thoại, bước của từng việc tra theo tên ở `task_info.txt`, `task_talk.txt` và script NPC cùng tên (`hg.py`). Bước khó mô phỏng theo quy ước các đợt trước: thủ lĩnh hiện ra khi tới gần, vật phẩm bán ở Ngự Các khóa, bỏ thời gian chờ.
+Đây là các việc của hệ CTask cũ (`script/lib/task_main.lua`), không đi qua `GivePlayerAward`: bảng thưởng `settings/task/task_award.txt` (cột MoneyNum, ExpNum, ReputeNum, giải TCVN3), điều kiện `task_condition.txt` ("Đẳng cấp lớn N" là cấp từ N trở lên, `CheckCanStart` dòng 372), vật cần `task_entity.txt`, lời `task_talk.txt` và script NPC: `script/中原二区/襄阳/npc/古默.lua`, `韩义.lua`, `时迁.lua`; `script/中原一区/汴京府东/npc/汴京府东村长.lua`, `小虎.lua`, `冷大夫.lua`, `何秀姑.lua`, `二混.lua`, `何硕举.lua`; `野猪林/npc/官差.lua`, `王伦.lua`; `二龙山/npc/shanzhai_wusong_ljy.lua`; `梁山泊/npc/shanzhai_songjiang_ljy.lua`; `丐帮/npc/丐帮帮主.lua`. Mười sáu dòng có ReputeNum cộng đúng 155 danh vọng. Vì bảng cho thẳng số, mỗi việc của game cộng đúng các dòng của nó: kinh nghiệm là tổng ExpNum (không có hệ số × 2 hay `world_task_exp.ini` như các chuỗi `GivePlayerAward`), tiền là tổng MoneyNum (đồng, như `Gold` của các chuỗi JX2 khác), danh vọng là ReputeNum (`FameFix`). Thưởng không có điểm tiềm năng, điểm kỹ năng hay điểm khác. Vật phẩm thưởng của server (ba phong thư 2/0/18, 2/0/22, 2/0/23) chỉ để mở việc của Thời Thiên, game thay bằng việc đứng trước.
+
+Ở server các việc này gần như không làm được: Cổ Mặc 1 đòi cấp 100, ba việc ở Đông Biện Kinh và Tống Giang (3) đòi cấp 99, việc Hàn tổng quản 1 không có trigger kết thúc, NPC Võ Tòng, Tống Giang sơn trại không được dựng ở đâu, hai việc Nữ phục, Tiêu sư chỉ có lời trong `task_talk.txt` không có script. Game dựng lại theo lời thoại và bảng thưởng; cấp đặt theo bãi quái của bước [Đ].
+
+### 2.2 Các việc (`Data/QuestsJx2ViecNho.cs`, dòng "arc")
+
+| Id | Việc server | Tên trong game | Người giao → trả | Cấp | Bước | Kinh nghiệm | Tiền | Danh vọng |
+|---|---|---|---|---|---|---|---|---|
+| vn_comac1 | Nhiệm vụ 1 Cổ Mặc | Thảo dược cho phụ thân | Cổ Mặc (Tương Dương) | 20 [Đ, server 100] | nộp Cát Cánh, Hoàng liên, Xạ hương (mỗi thứ 1) | 200 | 200 | 20 |
+| vn_comac2 | Nhiệm vụ 2 Cổ Mặc, Hàn tổng quản 1, 2 | Việc làm cho Cổ Mặc | Cổ Mặc | 40 [Đ] | gặp Hàn Nghĩa, hạ Thủ lĩnh thổ phỉ ở Phục Ngưu sơn (Thanh Hoa Từ Khí), gặp Hàn Nghĩa | thưởng chung [Đ] | thưởng chung | 10 |
+| vn_nuphuc | Tương Dương, Chủ Tiệm Nữ phục (5 việc) | Hàng hóa tiệm Nữ phục | Chủ tiệm y phục nữ (Tương Dương) | 8 | gặp Xa phu phía nam, Thái thú, Xa phu | 400 | 800 | 15 |
+| vn_tieusu | Tương Dương, Đao của Tiêu sư (3 việc) | Bảo đao của Tiêu sư | Tiêu sư (Tương Dương) | 10 | gặp Chủ tiệm vũ khí, 10 Nanh heo rừng ở Hạnh Hoa thôn, gặp Chủ tiệm vũ khí | 450 | 800 | 20 |
+| vn_bk1 | Biện Kinh Đông trưởng thôn 1 | Sói xám ruộng dưa | Thôn trưởng (Đông Biện Kinh) | 10 [Đ, server 99] | 5 Răng sói xám từ Sói xám | 300 | 193 | 5 |
+| vn_bk2 | Biện Kinh Dược Dẫn 1–3 | Thuốc cho mẫu thân Hổ con | Hổ con | 10 [Đ, server 99] | gặp Lãnh đại phu, 3 Xạ hương từ Lưu Manh, gặp Lãnh đại phu | 300 | 195 | 5 |
+| vn_bk3 | Biện Kinh Đông Thư sinh 1–4 | Huynh trưởng của Hà Tú Cô | Hà Tú Cô | 10 [Đ, server 99] | hạ Nhị Hỗn, gặp Hà Thạc Cử, 5 Tú Hoa hài từ Côn đồ, gặp Hà Thạc Cử | 850 | 543 | 5 |
+| vn_tt1 | Thời Thiên Tương Dương (1) | Thư của dân làng | Thiên Túc Minh (Thời Thiên, Tương Dương) | 20 [Đ] | 3 Hổ bì từ Hổ ở Nhị Long sơn | 500 | 300 | 5 |
+| vn_tt2 | Thời Thiên Tương Dương (2) | Mật thư của Quan sai | Thiên Túc Minh | 25 | 3 Mật thư từ Quan sai ở Dã Trư lâm (rơi 30%) | 700 | 450 | 5 |
+| vn_tt3 | Thời Thiên Tương Dương (3) | Không Không Diệu Thủ | Thiên Túc Minh | 30 | Không Không Diệu Thủ từ Vương Luân ở Dã Trư lâm (rơi 50%) | 1.000 | 600 | 5 |
+| vn_votong | Võ Tòng_Nhị Long sơn | Trung Thư Lệnh | Võ Tòng (Nhị Long sơn) | 30 [Đ] | hạ Lương Trung Thư | 500 | 300 | 10 |
+| vn_tg1 | Tống Giang_Thủy Bạc (1) | Lễ ra mắt Lương Sơn | Tống Giang (Lương Sơn Bạc) | 30 | đầu quan sai ở Dã Trư lâm | 500 | 300 | 10 |
+| vn_tg2 | Tống Giang_Thủy Bạc (2) | Kẻ mạo danh Tống Giang | Tống Giang | 30 | hạ Giặc cỏ mạo danh ở bãi Sơn tặc | 500 | 300 | 10 |
+| vn_tg3 | Tống Giang_Thủy Bạc (3) | Viện binh Cái Bang | Tống Giang → Long Tại Thiên | 35 [Đ, server 99] | đưa tin, không có bước | 500 | 300 | 10 |
+| vn_sontrai | Sơn trại Long Tại Thiên | Hiên Viên đại hội | Long Tại Thiên → Tống Giang | 35 | nộp 10 Túy Mộng Tửu | 500 | 300 | 10 |
+| vn_tg4 | Tống Giang_Thủy Bạc (4) | Cờ lệnh của Cao Cầu | Tống Giang | 35 | Cờ lệnh từ Cao Cầu ở Lương Sơn Bạc | 500 | 300 | 10 |
+
+Cộng 155 danh vọng. Việc nối nhau (`QuestDef.After`): vn_comac1 → vn_comac2; vn_bk1 → vn_bk2 → vn_bk3 → vn_tt1 → vn_tt2 → vn_tt3 → vn_votong → vn_tg1 → vn_tg2 → vn_tg3 → vn_sontrai → vn_tg4. Nữ phục, Tiêu sư đứng riêng. Tống Giang (5) gặp Lý Sư Sư không có danh vọng, không làm.
+
+### 2.3 NPC, vật phẩm
+
+- NPC có sẵn (bảng tìm đường): Cổ Mặc `jx350_32`, Hàn Nghĩa `jx350_31`, Chủ tiệm y phục nữ `jx350_04`, Xa phu phía nam `jx350_09`, Thái thú `jx350_22`, Tiêu sư `jx350_29`, Chủ tiệm vũ khí `jx350_00`, Thiên Túc Minh `jx350_33`; Tống Giang `jx208_tonggiang` (chuỗi Phạm Trọng Yêm), Long Tại Thiên `jx209_longtaithien`.
+- NPC dựng thêm (`QuestsJx2ViecNho.NPCS`, không nhận thư sư môn): Thôn trưởng, Hổ con, Hà Tú Cô, Lãnh đại phu, Hà Thạc Cử ở Đông Biện Kinh (`jx205`), chỗ đứng theo `npc_pos_info.txt` đổi bằng `npc_spot.py`; Võ Tòng ở Nhị Long sơn cạnh lối vào (150,5; 55,5). Model chép của NPC có sẵn cùng dáng (Dã Tẩu, Đứa trẻ, Chủ tiệm y phục nữ, Du Phương đại phu, Gia Cát Kỳ, quái Võ Tòng), không cần nhập model mới.
+- Vật phẩm mới bán ở Ngự Các khóa giá 1 linh thạch khóa (`Shops.NGU_CAC_QUEST`, `PRICE`): Cát Cánh 1/2/2, Xạ hương 1/2/4, Túy Mộng Tửu 1/1/13; tên, lời dẫn, tranh lấy nguyên của server (`usable.txt`), ô atlas 710 tới 712 (`gen_goods.py` khối VN, dán riêng theo luật ATLAS, ô của người khác giữ nguyên từng điểm ảnh). Hoàng liên dùng món của chuỗi Kiếm Môn quan.
+
+### 2.4 Lệch server [Đ]
+
+- Cấp: server khóa bằng cấp 99, 100 nên game hạ về cấp của bãi quái (Đông Biện Kinh cấp 10, Cổ Mặc 1 cấp 20 ở thành Tương Dương, Cổ Mặc 2 cấp 40 theo Phục Ngưu sơn, Thời Thiên (1) cấp 20 theo Hổ cấp 24, Tống Giang (3) cấp 35 theo lời Tống Giang "đến cấp 35 quay lại tìm ta"). Cấp server đặt thấp (Nữ phục 8, Tiêu sư 10, Thời Thiên (2) 25, (3) 30) giữ nguyên.
+- Ba việc ở Đông Biện Kinh của server độc lập, Thời Thiên (1) đòi đủ ba phong thư; game chỉ có một việc đứng trước nên nối ba việc thành chuỗi và Thời Thiên (1) nối sau việc thứ ba.
+- Cổ Mặc 2: server không cho kinh nghiệm và không có trigger kết thúc Hàn tổng quản 1; game thêm bước hạ Thủ lĩnh thổ phỉ ở Phục Ngưu sơn theo lời Hàn tổng quản, và vì game không có việc 0 kinh nghiệm (`Quests` đặt thưởng chung khi `Xp = 0`) nên việc này nhận thưởng chung như chuỗi nhập môn.
+- Nữ phục: bỏ bước nộp 5 lượng cho Thái Thú như các bước nộp tiền của chuỗi nhập môn. Tiêu sư: Nam Biện Kinh của game không có heo rừng nên tìm nanh ở Hạnh Hoa thôn.
+- Tống Giang (3): server trả ở Tống Giang sau việc của Long Tại Thiên; game thành việc đưa tin trả ở Long Tại Thiên, rồi Hiên Viên đại hội trả ở Tống Giang (cùng tổng danh vọng, đổi thứ tự trả).
+- Thủ lĩnh server bắt đánh (Nhị Hỗn, Lương Trung Thư, Giặc cỏ mạo danh, Thủ lĩnh thổ phỉ) là bước `elite`, hiện ra ở bãi quái cùng map như các chuỗi trước.
+
+### 2.5 Auto
+
+Theo khung có sẵn (`Bot.NgoaiThanh.cs`): NPC đều ở ô đi tới được từ cửa map; không làm thêm gì riêng cho auto. Không chạy sim theo yêu cầu chủ dự án 28/12/2026.
 
 ## 3. Cổng danh vọng học chiêu thường (đã dựng, cờ bật từ 28/12/2026)
 
@@ -69,7 +113,7 @@ Chưa có kết quả. Ngày 28/12/2026 lúc 08:15 đã chạy sim trước (`60
 - `SkillFameJx2.ON` đã bật 28/12/2026; khi phiên chính cho chạy sim thì so trước và sau để xem auto có kẹt chiêu ở dải 30 tới 40 không (mục 3.2).
 
 - Dựng Quần hùng chiến và Đội chiến theo mục 1 (thể thức nhiều đấu thủ ảo trên bản đồ lôi đài, đếm số người hạ, thưởng `PayAward`, thẻ Hoạt động).
-- Dựng các việc thế giới nhỏ theo mục 2.
+- ~~Dựng các việc thế giới nhỏ theo mục 2~~: đã dựng 28/12/2026, test `Tests/EditMode/ViecNhoTests.cs`.
 
 ## 6. Chưa chốt
 

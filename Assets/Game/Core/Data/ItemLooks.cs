@@ -243,6 +243,11 @@ namespace LacKiem.Data
             // Chuỗi nhập môn Dương Môn (Data/QuestsJx2NhapMon.cs): Băng 1/0/1 của kỹ năng sống (usable.txt), lời dẫn, tranh của server (ô 722); Mộc Quế
             // Anh đòi 5 cuộn, game bán ở Ngự Các khóa
             [QuestsJx2NhapMon.CUON_BANG] = new GoodsLook { Name = "Cuộn Băng", Kind = "Vật phẩm nhiệm vụ", Desc = "Làm từ vải thô, dùng băng bó vết thương cầm máu.", Art = "jx2goods:722", Quality = 0 },
+            // Việc thế giới nhỏ (Data/QuestsJx2ViecNho.cs): Cát Cánh 1/2/2, Xạ hương 1/2/4, Túy Mộng Tửu 1/1/13 của JX2, tên, lời dẫn, tranh lấy nguyên
+            // của server (usable.txt; ô 710 tới 712). Server bán ở tiệm thuốc, tửu lâu; game bán ở Ngự Các khóa
+            [QuestsJx2ViecNho.CAT_CANH] = new GoodsLook { Name = "Cát Cánh", Kind = "Vật phẩm nhiệm vụ", Desc = "Thảo dược thường gặp, có tác dụng thông phổi, tan hàn, kháng viêm.", Art = "jx2goods:710", Quality = 0 },
+            [QuestsJx2ViecNho.XA_HUONG] = new GoodsLook { Name = "Xạ hương", Kind = "Vật phẩm nhiệm vụ", Desc = "Túi hương của Hùng xạ, rất hiệu nghiệm khi giải độc, khai thông kinh mạch, kháng viêm, sát trùng, cầm máu, giảm đau.", Art = "jx2goods:711", Quality = 0 },
+            [QuestsJx2ViecNho.TUY_MONG] = new GoodsLook { Name = "Túy Mộng Tửu", Kind = "Vật phẩm nhiệm vụ", Desc = "Giang Nam danh tửu, say đắm lòng người.", Art = "jx2goods:712", Quality = 0 },
             // Hoạt động cuối tuần An Bang Định Quốc (Data/CuoiTuan.cs): bảy nguyên liệu quân dụng 2/0/307 tới 313, tên, lời dẫn, tranh của server
             // (quest.txt dòng 289 tới 295; ô 689 tới 695); rơi khi đánh quái tối thứ 6, thứ 7, nộp cho Đại sứ hoạt động cuối tuần đổi điểm công lao
             [CuoiTuan.QD[0]] = new GoodsLook { Name = "Khoáng thạch quân dụng", Kind = "Nguyên liệu quân dụng", Desc = "Nguyên liệu đang cần để chế tạo binh khí.", Art = "jx2goods:689", Quality = 0 },

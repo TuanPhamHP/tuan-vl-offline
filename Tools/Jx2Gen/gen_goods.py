@@ -745,6 +745,17 @@ for _i, _g in enumerate([
     ('da_su_tu', _O + 'orskin_008a0.spr', 'Da Sư tử'),
 ]):
     AT[TB2_FIRST_CELL + _i] = _g
+# Việc thế giới nhỏ (Data/QuestsJx2ViecNho.cs, docs/thiet-ke/nhiem-vu-quan-hung-viec-nho.md mục 2; dải 710 tới 719 giao cho vòng này ngày 28/12/2026), ô
+# cố định 710 tới 712 (AT): vật phẩm server bán ở tiệm thuốc, tửu lâu, game bán ở Ngự Các khóa (Shops.NGU_CAC_QUEST); tranh lớn theo cột "Hiện hình lớn
+# trên giao diện" của usable.txt: Cát Cánh 1/2/2, Xạ hương 1/2/4, Túy Mộng Tửu 1/1/13. Dán riêng như các khối trên: GOODS_OUT=<tệp tạm> ... --chi-o 710-712
+# rồi chỉ chép các ô này
+VN_FIRST_CELL = 710
+for _i, _g in enumerate([
+    ('cat_canh', _U + 'medi_002a0.spr', 'Cát Cánh'),
+    ('xa_huong', _U + 'medi_004a0.spr', 'Xạ hương'),
+    ('tuy_mong_tuu', _U + 'food_013a0.spr', 'Túy Mộng Tửu'),
+]):
+    AT[VN_FIRST_CELL + _i] = _g
 
 # Chuỗi Tiếu Ngạo việc 1 tới 13 và quà chuỗi nhập môn (Data/QuestsJx2TieuNgao.cs, QuestsJx2NhapMon.cs, docs/thiet-ke/nhiem-vu-tieu-ngao.md; dải 720 tới
 # 744 giao cho việc này ngày 28/12/2026), ô cố định 720, 721 (AT): Ngọc Linh tán 1/0/14 (usable.txt dòng 62, heal_014), Lộ thủy 2/0/351 (quest.txt dòng

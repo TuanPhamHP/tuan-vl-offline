@@ -87,6 +87,8 @@ namespace LacKiem.Data
             [QuestsJx2TieuNgao.NGOC_LINH] = new Cost { LsK = 1 }, [QuestsJx2TieuNgao.LO_THUY] = new Cost { LsK = 1 },
             // Chuỗi nhập môn Dương Môn (Data/QuestsJx2NhapMon.cs): Cuộn Băng làm bằng kỹ năng sống
             [QuestsJx2NhapMon.CUON_BANG] = new Cost { LsK = 1 },
+            // Việc thế giới nhỏ (Data/QuestsJx2ViecNho.cs): server bán ở tiệm thuốc (Cát Cánh, Xạ hương) và tửu lâu (Túy Mộng Tửu)
+            [QuestsJx2ViecNho.CAT_CANH] = new Cost { LsK = 1 }, [QuestsJx2ViecNho.XA_HUONG] = new Cost { LsK = 1 }, [QuestsJx2ViecNho.TUY_MONG] = new Cost { LsK = 1 },
             // Đấu hồn (chủ dự án chốt 27/12/2026): 15 linh thạch một viên, xếp dồn như món hàng khác; Ngự Các khóa theo LSK_RATE
             [SatKhi.DAU_HON] = P(SatKhi.DAU_HON_LST),
             // Sư môn mật thất lệnh (2,0,1048, vật phẩm thu phí item_billing của server, không có giá xu): giá đề xuất, chờ duyệt
@@ -198,7 +200,9 @@ namespace LacKiem.Data
             // Chuỗi Tiếu Ngạo (Data/QuestsJx2TieuNgao.cs)
             QuestsJx2TieuNgao.NGOC_LINH, QuestsJx2TieuNgao.LO_THUY,
             // Chuỗi nhập môn Dương Môn (Data/QuestsJx2NhapMon.cs)
-            QuestsJx2NhapMon.CUON_BANG };
+            QuestsJx2NhapMon.CUON_BANG,
+            // Việc thế giới nhỏ (Data/QuestsJx2ViecNho.cs)
+            QuestsJx2ViecNho.CAT_CANH, QuestsJx2ViecNho.XA_HUONG, QuestsJx2ViecNho.TUY_MONG };
         /// <summary>
         /// Món chỉ bán ở Ngự Các thường (linh thạch), không bày ở Ngự Các khóa: Tiêu Dao Ngọc của Sự kiện tháng (ib.txt 1 xu, chủ dự án chốt 26/12/2026
         /// không bán bằng linh thạch khóa)

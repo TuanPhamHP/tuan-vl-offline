@@ -231,6 +231,7 @@ namespace LacKiem.Data
             QUESTS.AddRange(QuestsJx2TayBac.QUESTS); NPCS.AddRange(QuestsJx2TayBac.NPCS);   // Tây Bắc (nhiem-vu-tay-bac-phai.md mục 2)
             QUESTS.AddRange(QuestsJx2NhapMon.QUESTS); NPCS.AddRange(QuestsJx2NhapMon.NPCS);   // Nhập môn bảy phái (nhiem-vu-tay-bac-phai.md mục 3)
             QUESTS.AddRange(QuestsJx2TieuNgao.QUESTS); NPCS.AddRange(QuestsJx2TieuNgao.NPCS);   // Tiếu Ngạo việc 1 tới 13 (nhiem-vu-tieu-ngao.md)
+            QUESTS.AddRange(QuestsJx2ViecNho.QUESTS); NPCS.AddRange(QuestsJx2ViecNho.NPCS);   // Mười sáu việc thế giới nhỏ (nhiem-vu-quan-hung-viec-nho.md mục 2)
         }
 
         /// <summary>Đặt NPC nhận trả cho việc của chuỗi Tân thủ (Đưa thư trả ở Triệu Diên Niên)</summary>
