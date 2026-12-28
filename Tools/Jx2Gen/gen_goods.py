@@ -709,6 +709,19 @@ for _i, _g in enumerate([
 ]):
     AT[KM_FIRST_CELL + _i] = _g
 
+# Chuỗi Phong Đô Quỷ Thành (Data/QuestsJx2PhongDo.cs, docs/thiet-ke/nhiem-vu-phong-do-cuoi-tuan.md phần A; dải 685 tới 699 giao cho việc này và
+# hoạt động cuối tuần ngày 28/12/2026), ô cố định 685 tới 688 (AT): vật phẩm server bán ở tiệm phái, tiệm vũ khí, game bán ở Ngự Các khóa
+# (Shops.NGU_CAC_QUEST); tranh lớn theo cột "Hiện hình lớn trên giao diện": Phá Ma Chú 2/3/12, Xá Lợi Kim Đơn 2/3/7, Thiên Phật Châu 2/3/4 (other.txt
+# dòng 13, 8, 5), Chiết Xung Bút 0/9/76 (weapon.txt dòng 125). Dán riêng như các khối trên: GOODS_OUT=<tệp tạm> ... --chi-o 685-688 rồi chỉ chép các ô này
+PD_FIRST_CELL = 685
+for _i, _g in enumerate([
+    ('pha_ma_chu', _O + '破魔咒a0.spr', 'Phá Ma Chú'),
+    ('xa_loi_kim_don', _O + 'skius_007a0.spr', 'Xá Lợi Kim Đơn'),
+    ('thien_phat_chau', _O + 'skius_004a0.spr', 'Thiên Phật Châu'),
+    ('chiet_xung_but', _W + 'wea_bru_004a0.spr', 'Chiết Xung Bút'),
+]):
+    AT[PD_FIRST_CELL + _i] = _g
+
 if __name__ == '__main__':
     if '--chi-o' in sys.argv:
         spec = sys.argv[sys.argv.index('--chi-o') + 1]; cells = []

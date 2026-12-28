@@ -226,6 +226,7 @@ namespace LacKiem.Data
             QUESTS.AddRange(QuestsJx2TrinhQuanChi.QUESTS); NPCS.AddRange(QuestsJx2TrinhQuanChi.NPCS);   // Trịnh Quán Chi, tuyến Tây Nam (nhiem-vu-jx2.md mục 9)
             QUESTS.AddRange(QuestsJx2ThienMonTran.QUESTS); NPCS.AddRange(QuestsJx2ThienMonTran.NPCS);   // Thiên Môn Trận cốt truyện (nhiem-vu-jx2.md mục 11)
             QUESTS.AddRange(QuestsJx2HaHauCam.QUESTS); NPCS.AddRange(QuestsJx2HaHauCam.NPCS);   // Hạ Hầu Cầm ở Dương Châu (nhiem-vu-jx2.md mục 10)
+            QUESTS.AddRange(QuestsJx2PhongDo.QUESTS); NPCS.AddRange(QuestsJx2PhongDo.NPCS);   // Phong Đô Quỷ Thành (nhiem-vu-phong-do-cuoi-tuan.md phần A)
         }
 
         /// <summary>Đặt NPC nhận trả cho việc của chuỗi Tân thủ (Đưa thư trả ở Triệu Diên Niên)</summary>

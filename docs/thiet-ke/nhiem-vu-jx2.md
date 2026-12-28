@@ -77,6 +77,7 @@ Thứ tự các chuỗi còn thiếu, số danh vọng server từng bước và
 2. Nhánh 1A Phạm Trọng Yêm: đã dựng (mục 7); auto gặp được NPC đứng ngoài thành từ 28/12/2026 (mục 12).
 3. Chuỗi Hạ Hầu Cầm (vòng A5): đã dựng 28/12/2026 (mục 10). Lúc dựng auto chưa làm (hh1 phải gặp Gia Cát Kỳ ở Nam Thành Đô, k8 về Tử Hạc Chân Nhân ở Võ Đang); khung gặp NPC ngoài thành ở mục 12 mở đường cho auto, chưa đo sim trên chuỗi này.
 4. Arc 2 Phong Đô, Arc 3 Thiên Môn Trận; rồi dựng lại N2 (hằng ngày ở cáo thị, phụ tuyến, truy nã tinh anh), N3 (nhiệm vụ phái) của `nhiem-vu.md` theo NPC JX2.
+- Chuỗi Phong Đô Quỷ Thành (pd1–pd10, 136 danh vọng, vòng A9) và Hoạt động cuối tuần An Bang Định Quốc (vòng A7): đã dựng 28/12/2026, xem [nhiem-vu-phong-do-cuoi-tuan.md](nhiem-vu-phong-do-cuoi-tuan.md).
 5. Đo nhịp lên cấp từng việc bằng sim. Bảng theo dõi đã báo "Cần cấp N" khi việc kế của chuỗi còn chờ cấp (`Hud`, dòng "Việc mới").
 
 ## 6. Nền vòng A0 (chủ dự án chốt 28/12/2026)

@@ -192,7 +192,7 @@ namespace LacKiem.Tests
             {
                 // Chuỗi Kiếm Môn quan, Thiên Môn Trận, Hạ Hầu Cầm lấy kinh nghiệm, tiền đúng số server (QuestsJx2KiemMon, QuestsJx2ThienMonTran,
                 // QuestsJx2HaHauCam; test KiemMonQuanTests, ThienMonTranTests, HaHauCamTests)
-                if (q0.Arc == QuestsJx2KiemMon.ARC || q0.Arc == QuestsJx2ThienMonTran.ARC || QuestsJx2HaHauCam.QUESTS.Contains(q0)) continue;
+                if (q0.Arc == QuestsJx2KiemMon.ARC || q0.Arc == QuestsJx2ThienMonTran.ARC || QuestsJx2HaHauCam.QUESTS.Contains(q0) || QuestsJx2PhongDo.QUESTS.Contains(q0)) continue;
                 var q = Quests.QUEST[q0.Id]; bool letter = q.Steps.Count == 0 && q.To != null, boss = q.Steps.Exists(s => s.Kind == "elite" || s.Kind == "sect");
                 double k = letter ? 0.25 : boss ? 0.9 : 0.7;
                 Assert.That(q.Xp, Is.EqualTo(Js.Round(World.XpNeed(q.Lvl) * k)), q.Id + ": kinh nghiệm");

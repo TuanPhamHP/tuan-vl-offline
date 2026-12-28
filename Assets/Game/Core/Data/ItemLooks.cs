@@ -226,6 +226,12 @@ namespace LacKiem.Data
             [QuestsJx2KiemMon.BICH_HUYET_SA] = new GoodsLook { Name = "Bích Huyết Sa", Kind = "Vật phẩm nhiệm vụ", Desc = "Được tạo nên từ Linh Huyết của các tiên nhân mang linh lực vô song, dùng chế tạo các loại đạo phù.", Art = "jx2goods:622", Quality = 0 },
             [QuestsJx2KiemMon.HAC_KHUYEN] = new GoodsLook { Name = "Hắc Khuyển Linh Huyết", Kind = "Vật phẩm nhiệm vụ", Desc = "Linh huyết của hắc cẩu mới sinh, có thể trừ tà đuổi yêu, dùng chế tạo đạo phù.", Art = "jx2goods:623", Quality = 0 },
             [QuestsJx2KiemMon.HUYEN_HAC] = new GoodsLook { Name = "Huyền Hạc Linh Huyết", Kind = "Vật phẩm nhiệm vụ", Desc = "Lấy từ máu tươi của bạch hạc ngàn năm biến hóa thành hắc hạc, dùng chế tạo các loại đạo phù thần kỳ.", Art = "jx2goods:624", Quality = 0 },
+            // Chuỗi Phong Đô Quỷ Thành (Data/QuestsJx2PhongDo.cs): tên, lời dẫn, tranh lấy nguyên của server (other.txt dòng 13, 8, 5; weapon.txt dòng 125; ô 685
+            // tới 688). Server bán ở tiệm phái, tiệm vũ khí; game bán ở Ngự Các khóa
+            [QuestsJx2PhongDo.PHA_MA_CHU] = new GoodsLook { Name = "Phá Ma Chú", Kind = "Vật phẩm nhiệm vụ", Desc = "Có thể qua lại giữa 2 thế giới Âm Dương.", Art = "jx2goods:685", Quality = 0 },
+            [QuestsJx2PhongDo.XA_LOI] = new GoodsLook { Name = "Xá Lợi Kim Đơn", Kind = "Vật phẩm nhiệm vụ", Desc = "Được làm từ cốt phật, có thể hồi sinh bất tử.", Art = "jx2goods:686", Quality = 0 },
+            [QuestsJx2PhongDo.THIEN_PHAT] = new GoodsLook { Name = "Thiên Phật Châu", Kind = "Vật phẩm nhiệm vụ", Desc = "Có thể làm thay đổi thuộc tính ngũ hành.", Art = "jx2goods:687", Quality = 0 },
+            [QuestsJx2PhongDo.CHIET_XUNG] = new GoodsLook { Name = "Chiết Xung Bút", Kind = "Vật phẩm nhiệm vụ", Desc = "Các thích khách thường sử dụng.", Art = "jx2goods:688", Quality = 0 },
             // Thưởng đủ 10 lần đưa thư trong ngày (Data/DuaThu.cs); tên của chủ dự án, lời dẫn tạm, tranh là icon Bảo rương Thần bí của JX2
             // Tên, lời dẫn, tranh lấy nguyên của JX2 (vật phẩm 2/0/141 "Tiêu Kiếp tán", tranh rich_006a0.spr)
             // Hai rương Năng động tuần (Phúc Lợi): tên, lời dẫn, tranh của agent thiết kế ở giao-dien/phuc-loi.md mục 6b; tên ruong_ngu_cac chủ

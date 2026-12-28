@@ -208,6 +208,7 @@ Nguồn: Figma AI (GPT Flare) ngày 25/12/2026, hai ảnh `goc/tranh-dau.png` v�
 
 ## 8. Chưa chốt
 
+- **Chuỗi Phong Đô Quỷ Thành và thẻ Hoạt động cuối tuần** (agent code 28/12/2026, `nhiem-vu-phong-do-cuoi-tuan.md`): lời trả pd10 của Vương Cẩn ("Ngươi đã đánh bại được Ngô Việt Lão Tổ? …"), câu sau các bước nộp vật, tên vật "Quỷ Thành Phong Đô" là chữ agent code viết; thẻ "Cuối tuần" (lời dẫn `CuoiTuan.INTRO`, các dòng, câu tình trạng, nhóm quà "Đổi 240 điểm", "Nguyên liệu quân dụng") viết theo `introduce_detail` của server, tranh đầu mượn tranh Chiến trường. Chờ agent thiết kế viết lại và vẽ tranh thẻ.
 - **Bước chọn đường, bước thắng chiến trường của nhiệm vụ JX2** (vòng A0, agent code viết 28/12/2026; `nhiem-vu-jx2.md` mục 6): chưa có việc nào dùng, chữ dưới là khung để các chuỗi sau (Thiên Môn Trận) điền lời server. Cần agent thiết kế duyệt hay viết lại:
 
 | Chỗ | Câu |
