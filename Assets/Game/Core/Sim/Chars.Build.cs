@@ -153,7 +153,27 @@ namespace LacKiem.Sim
                     var it = VanSuc.Make(best, t.VsQ, c.NextId++, rng); it.Plus = Math.Min(VanSuc.PlusMax, t.VsPlus); c.Equip[Items.EquipSlot(c.Equip, it)] = it;
                 }
             }
+            BotWarHorse(c, s.Tier);
             return c;
+        }
+
+        /// <summary>
+        /// Người chơi ảo Dương Gia đã bái sư (cấp từ Skills.SECT_JOIN_LVL) có chiến mã Dương Môn hợp hạng và đang cưỡi, như người chơi Dương Gia
+        /// (ngựa phái tặng lúc bái sư, auto giữ trên ngựa): chiêu Horse 2 của Dương Gia chỉ ra được trên chiến mã, chỉ số ngựa (tốc chạy, Ngự Mã
+        /// Thuật) vào CalcStats như người chơi. Gọi từ mọi đường dựng nhân vật bot (BuildFighter, Game.BotChar, Game.PcChar). tier: hạng đồ
+        /// (FighterBuild.TIERS, 0..2)
+        /// </summary>
+        public static void BotWarHorse(Char c, int tier)
+        {
+            if (c == null || c.Sect != "duonggia" || c.Lvl < Skills.SECT_JOIN_LVL) return;
+            int k = Math.Max(0, Math.Min(2, tier)); if (k == 2 && c.Lvl >= 80) k = 3;
+            for (; k >= 0; k--)
+            {
+                var d = Mounts.Get(Mounts.BOT_WARHORSE[k]);
+                if (d == null || !d.War || Mounts.UseWhy(d, c) != null) continue;
+                c.Mounts = new List<string> { d.Id }; c.Mount = d.Id; c.Riding = true;
+                return;
+            }
         }
 
         static bool Contains(IReadOnlyList<string> l, string v) { for (int i = 0; i < l.Count; i++) if (l[i] == v) return true; return false; }

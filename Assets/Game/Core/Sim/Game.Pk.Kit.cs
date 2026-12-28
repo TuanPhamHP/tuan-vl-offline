@@ -78,7 +78,9 @@ namespace LacKiem.Sim
         static bool PkChainOpen(PkMind k, SkillDef sd) => sd.After == null || (k.ChainT > 0 && k.LastLink != null && Array.IndexOf(sd.After, k.LastLink) >= 0);
         /// <summary>Chiêu dùng được về tụ khí: đủ ô, chuỗi mở (bot không có bộ não thì không xét)</summary>
         // Chiêu trấn phái (SkillDef.Sk) cần đủ sát khí của người chơi ảo (PkMind.Sk); không có bộ não thì không tung (Game.SatKhi.cs)
-        static bool PkQiOk(PkMind k, SkillDef sd) => k == null ? !(sd.Sk > 0) : (!(sd.Qi > 0) || k.Qi >= sd.Qi) && PkChainOpen(k, sd) && (!(sd.Sk > 0) || k.Sk >= sd.Sk);
+        static bool PkQiOk(PkMind k, SkillDef sd) => k == null ? !(sd.Sk > 0) : (!(sd.Qi > 0) || k.Qi >= sd.Qi) && PkChainOpen(k, sd) && (!(sd.Sk > 0) || k.Sk >= sd.Sk)
+            // Luật chiêu theo ngựa như người chơi (Mounts.HorseRule): Dương Gia cưỡi chiến mã mới ra chiêu Horse 2, chiêu Horse 1 không ra khi cưỡi
+            && (sd.Horse == null || Mounts.HorseRule(Mounts.RideOf(k.Char), sd) == null);
 
         static readonly string[] DQ_FIST = { "jx35", "jx38", "jx41" }, DQ_KICK = { "jx36", "jx39", "jx42" };
         /// <summary>

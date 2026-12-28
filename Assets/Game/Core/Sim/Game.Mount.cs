@@ -193,14 +193,7 @@ namespace LacKiem.Sim
         /// Luật chiêu theo ngựa (CanCast): 'ride' đang cưỡi ngự kiếm (không ra chiêu), 'foot' chiêu Horse 1 mà đang cưỡi, 'horse' chiêu Horse
         /// 2 mà đang đi bộ, 'warhorse' chiêu Horse 2 mà ngựa không phải chiến mã Dương Môn; null là được
         /// </summary>
-        string HorseRule(SkillDef sd)
-        {
-            bool ride = Riding;
-            if (ride && RideMount().NoSkill) return "ride";
-            if (sd.Horse == 1 && ride) return "foot";
-            if (sd.Horse == 2) { if (!ride) return "horse"; if (!RideMount().War) return "warhorse"; }
-            return null;
-        }
+        string HorseRule(SkillDef sd) => Mounts.HorseRule(Riding ? RideMount() : null, sd);
         /// <summary>Chữ báo của luật chiêu theo ngựa (chuỗi engine LOC_G_Skills_42, 43, LOC_G_SkillList_3)</summary>
         public static string HorseMsg(string why) => why == "foot" ? "Đang cưỡi ngựa không thể thi triển."
             : why == "horse" ? "Cần phải tấn công trên ngựa." : why == "warhorse" ? "Bạn cần phải cưỡi chiến mã đặc thù để sử dụng võ công này!"

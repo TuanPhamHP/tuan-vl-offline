@@ -20,13 +20,13 @@ namespace LacKiem.Sim
         /* ---------------- Dáng cho WorldView ---------------- */
 
         /// <summary>Bot hiện thân đang ngồi (treo máy trong thành, ngồi nghỉ); chỉ khi đứng yên</summary>
-        public bool PcSitting(Actor a) => pcs.TryGetValue(a.Id, out var s) && s.Sit && a.State == "idle";
+        public bool PcSitting(Actor a) => pcs.TryGetValue(a.Id, out var s) && s.Sit && a.State == "idle" && Mounts.RideOf(s.C) == null;
         /// <summary>Bot hiện thân đang đứng nói chuyện với NPC; chỉ khi đứng yên</summary>
         public bool PcTalking(Actor a) => pcs.TryGetValue(a.Id, out var s) && s.Talk && a.State == "idle";
         /// <summary>Động tác JX2 bot đang làm khi đứng yên (CLIP_*); null là không</summary>
         public string PcClip(Actor a) => pcs.TryGetValue(a.Id, out var s) && s.Emote != null && a.State == "idle" ? s.Emote : null;
         /// <summary>Thú cưỡi bot đang cưỡi (id Mounts); null là đi bộ</summary>
-        public string PcRide(Actor a) => pcs.TryGetValue(a.Id, out var s) ? s.Ride : null;
+        public string PcRide(Actor a) => pcs.TryGetValue(a.Id, out var s) ? s.Ride ?? Mounts.RideOf(s.C)?.Id : null;
         /// <summary>Kịch bản bot đang diễn ("vao", "npc", "dieutra", "cay", "treo", "tutap", "didung"; null là đi dạo, đánh quái) để test, soi</summary>
         public string PcJob(Actor a) => pcs.TryGetValue(a.Id, out var s) ? s.Job : null;
         /// <summary>Bot đang đi ra cổng, xa phu để rời map</summary>
@@ -167,7 +167,8 @@ namespace LacKiem.Sim
         void PcMaybeRide(Actor a, PcState s, List<Pt> path)
         {
             s.Ride = null;
-            if (s.G.S.Lvl < GiangHo.RIDE_LVL || path.Count < 2 || PathLen(a, path) < GiangHo.RIDE_D) return;
+            // Đang cưỡi ngựa của nhân vật (chiến mã Dương Gia) thì không đổi sang ngựa đi đường
+            if (s.G.S.Lvl < GiangHo.RIDE_LVL || path.Count < 2 || PathLen(a, path) < GiangHo.RIDE_D || Mounts.RideOf(s.C) != null) return;
             int n = 0; foreach (var x in pcs.Values) if (x.Ride != null) n++;
             if (n >= GiangHo.RIDE_MAX || GhNextA() >= GiangHo.RIDE_P) return;
             var ids = s.G.S.Lvl >= 50 ? MOUNT_HI : MOUNT_LO;
@@ -180,7 +181,7 @@ namespace LacKiem.Sim
         /// </summary>
         void PcTryLeap(Actor a, PcState s)
         {
-            if (s.Ride != null || s.G.S.Lvl < 10 || ghClock < s.LeapAt || a.Path.Count < 2 || GhNextA() >= GiangHo.LEAP_P || PathLen(a, a.Path) < GiangHo.LEAP_D) return;
+            if (s.Ride != null || Mounts.RideOf(s.C) != null || s.G.S.Lvl < 10 || ghClock < s.LeapAt || a.Path.Count < 2 || GhNextA() >= GiangHo.LEAP_P || PathLen(a, a.Path) < GiangHo.LEAP_D) return;
             int k = -1;
             for (int i = 0; i < a.Path.Count; i++)
             {

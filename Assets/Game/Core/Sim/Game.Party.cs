@@ -405,6 +405,8 @@ namespace LacKiem.Sim
                 var it = Items.MakeItem(rng, c.NextId++, sect, lv, Bots.GEAR_Q, sl, null, sl == "weapon" && wts.Count > 0 ? wts[0] : null);
                 Items.ApplyJx2(it, c.Gender, branch, true); c.Equip[sl] = it;
             }
+            // Dương Gia đã bái sư cưỡi chiến mã như người chơi (chiêu Horse 2 cần chiến mã)
+            Chars.BotWarHorse(c, 0);
             return c;
         }
 
@@ -509,16 +511,19 @@ namespace LacKiem.Sim
         /// </summary>
         SkillDef AllyPick(Actor a, AllyState s, Actor t, double dist)
         {
-            SkillDef best = null, basic = null; double bestScore = 0;
+            SkillDef best = null, basic = null; double bestScore = 0; var ride = Mounts.RideOf(s.C);
             bool support = s.Def.Branch != null && Bots.SUPPORT.Contains(s.Def.Branch);
             var low = LowestNear(a, Bots.HEAL_R);
             foreach (var sk in s.Kit)
             {
                 if (!Tr(sk.Cd)) { if (basic == null || sk.Range > basic.Range) basic = sk; continue; }
                 if (s.Cds[sk.Id] > 0 || a.Mp < sk.Mp) continue;
+                if ((sk.Kind == "heal" || sk.Kind == "buff") && Mounts.HorseRule(ride, sk) != null) continue;
                 if (sk.Kind == "heal") { if (low != null && low.Hp < low.St.HpMax * Bots.HEAL_AT) return sk; continue; }
                 if (sk.Kind == "buff") { if (sk.Buff != null && NeedBuff(a, sk, support)) return sk; continue; }
                 if (sk.Kind == "dash") continue;
+                // Luật chiêu theo ngựa như người chơi (Mounts.HorseRule)
+                if (Mounts.HorseRule(ride, sk) != null) continue;
                 bool nova = sk.Kind == "nova";
                 double reach = nova ? sk.Radius : sk.Range + t.R;
                 int hits = nova ? FoesNear(a.X, a.Y, sk.Radius) : sk.Kind == "blast" || (sk.Kind == "strike" && !sk.Single) || sk.Pierce == true ? FoesNear(t.X, t.Y, Math.Max(1.2, sk.Radius)) : 1;

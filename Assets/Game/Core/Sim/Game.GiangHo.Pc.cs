@@ -317,6 +317,8 @@ namespace LacKiem.Sim
                 var it = Items.MakeItem(rng, c.NextId++, sect, lv, q, sl, null, sl == "weapon" && wts.Count > 0 ? wts[0] : null);
                 Items.ApplyJx2(it, gender, branch, true); it.Plus = plus; c.Equip[sl] = it;
             }
+            // Dương Gia đã bái sư cưỡi chiến mã như người chơi (chiêu Horse 2 cần chiến mã)
+            Chars.BotWarHorse(c, GhById(d.Id) is GhLive gl ? GhTier(gl) : 0);
             return c;
         }
 
@@ -433,12 +435,12 @@ namespace LacKiem.Sim
         /// <summary>Chọn chiêu như đồng đội nhưng gọn hơn: buff bản thân khi chưa có, còn lại chiêu đánh có điểm cao nhất theo hệ số × số quái trúng; hết thì đòn thường xa nhất</summary>
         SkillDef PcPick(Actor a, PcState s, Actor t, double dist)
         {
-            SkillDef best = null, basic = null; double bestScore = 0;
+            SkillDef best = null, basic = null; double bestScore = 0; var ride = Mounts.RideOf(s.C);
             foreach (var sk in s.Kit)
             {
                 if (!Tr(sk.Cd)) { if (basic == null || sk.Range > basic.Range) basic = sk; continue; }
-                // chiêu trấn phái (SkillDef.Sk) chỉ bộ não PK dùng, theo sát khí của nó (Game.SatKhi.cs)
-                if (s.Cds[sk.Id] > 0 || a.Mp < sk.Mp || sk.Kind == "dash" || sk.Sk > 0) continue;
+                // chiêu trấn phái (SkillDef.Sk) chỉ bộ não PK dùng, theo sát khí của nó (Game.SatKhi.cs); luật chiêu theo ngựa như người chơi
+                if (s.Cds[sk.Id] > 0 || a.Mp < sk.Mp || sk.Kind == "dash" || sk.Sk > 0 || Mounts.HorseRule(ride, sk) != null) continue;
                 if (sk.Kind == "buff") { if (sk.Buff != null && !a.Buffs.Exists(b => b.Id == sk.Id)) return sk; continue; }
                 bool nova = sk.Kind == "nova"; double reach = nova ? sk.Radius : sk.Range + t.R;
                 int hits = nova ? FoesNear(a.X, a.Y, sk.Radius) : sk.Kind == "blast" || (sk.Kind == "strike" && !sk.Single) || sk.Pierce == true ? FoesNear(t.X, t.Y, Math.Max(1.2, sk.Radius)) : 1;
@@ -548,7 +550,8 @@ namespace LacKiem.Sim
                 else if (ghClock < s.ScanAt && !Tr(a.Flash)) t = Tr(a.Target) ? MobAlive(a.Target) : null;
                 else { t = PcTarget(a, s); s.ScanAt = ghClock + (t != null ? GiangHo.PC_SCAN_HOT : GiangHo.PC_THINK_MIN + GhNextA() * (GiangHo.PC_THINK_MAX - GiangHo.PC_THINK_MIN)); }
                 if (t == null) { a.Target = 0; PcWander(a, s, dt); return; }
-                s.Quiet = 0; PcPoseOff(s);
+                // Đánh nhau thì xuống ngựa đi đường (ngựa thường, chiêu Horse 1 không ra được khi cưỡi); chiến mã Dương Gia là ngựa của nhân vật, vẫn cưỡi
+                s.Quiet = 0; PcPoseOff(s); s.Ride = null;
                 if (s.Think > 0) return;
                 double dist = Dist(a.X, a.Y, t.X, t.Y);
                 var sk = PcPick(a, s, t, dist); if (sk == null) { a.Target = 0; PcWander(a, s, dt); return; }

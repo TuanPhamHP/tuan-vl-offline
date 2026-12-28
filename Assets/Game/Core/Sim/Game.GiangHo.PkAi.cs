@@ -53,11 +53,11 @@ namespace LacKiem.Sim
             // Bot giang hồ (có hồ sơ) nối combo như đấu thủ lôi đài (Game.Duel.Brain.cs): khống chế sắp tan thì nối khống chế, còn lâu thì dồn
             // chiêu sát thương kịp trúng; boss sư môn (không hồ sơ) giữ cách chọn cũ
             bool pro = s.G != null; double heldLeft = pro ? HeldLeft(p) : 0;
-            var basic = PcBasic(s); double top = 0, far = basic != null ? PvpReach(basic) : 0;
+            var basic = PcBasic(s); double top = 0, far = basic != null ? PvpReach(basic) : 0; var ride = Mounts.RideOf(s.C);
             foreach (var sk in s.Kit)
             {
-                // chiêu trấn phái (SkillDef.Sk) chỉ bộ não PK chung dùng, theo sát khí của nó (Game.SatKhi.cs)
-                if (!Tr(sk.Cd) || s.Cds[sk.Id] > 0 || a.Mp < sk.Mp || sk.Sk > 0) continue;
+                // chiêu trấn phái (SkillDef.Sk) chỉ bộ não PK chung dùng, theo sát khí của nó (Game.SatKhi.cs); luật chiêu theo ngựa như người chơi
+                if (!Tr(sk.Cd) || s.Cds[sk.Id] > 0 || a.Mp < sk.Mp || sk.Sk > 0 || Mounts.HorseRule(ride, sk) != null) continue;
                 if (sk.Kind == "buff") { if (sk.Buff != null && !a.Buffs.Exists(b => b.Id == sk.Id)) return sk; continue; }
                 top = Math.Max(top, PvpDmg(sk));
                 if (sk.Kind != "dash") far = Math.Max(far, PvpReach(sk));

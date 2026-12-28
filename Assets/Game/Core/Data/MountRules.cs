@@ -167,6 +167,26 @@ namespace LacKiem.Data
             return MountRules.Tired(System.Math.Min(cur, d.Dur), d.Dur) ? null : d;
         }
 
+        /// <summary>
+        /// Luật chiêu theo ngựa dùng chung cho người chơi và mọi người chơi ảo (Game.HorseRule, bộ chọn chiêu của bot): ride là con đang cưỡi
+        /// (RideOf, null là đi bộ). 'ride' cưỡi ngự kiếm (không ra chiêu), 'foot' chiêu Horse 1 mà đang cưỡi, 'horse' chiêu Horse 2 mà đang đi
+        /// bộ, 'warhorse' chiêu Horse 2 mà ngựa không phải chiến mã Dương Môn; null là được
+        /// </summary>
+        public static string HorseRule(MountDef ride, SkillDef sd)
+        {
+            if (ride != null && ride.NoSkill) return "ride";
+            if (sd.Horse == 1 && ride != null) return "foot";
+            if (sd.Horse == 2) { if (ride == null) return "horse"; if (!ride.War) return "warhorse"; }
+            return null;
+        }
+
+        /// <summary>
+        /// Chiến mã Dương Môn phát cho nhân vật người chơi ảo Dương Gia đã bái sư theo hạng đồ (FighterBuild.TIERS) [Đ, chủ dự án báo 28/12/2026
+        /// bot Dương Gia không cưỡi ngựa nên không ra được chiêu]: hạng thấp Chiến mã sơ cấp, hạng giữa Chiến mã cao cấp, hạng cao Tướng quân chiến
+        /// mã, hạng cao từ cấp 80 Nguyên soái chiến mã (đều là ngựa phái tặng có sẵn trong Mounts)
+        /// </summary>
+        public static readonly string[] BOT_WARHORSE = { "ma10", "ma22", "ma23", "ma24" };
+
         /// <summary>Tốc chạy cộng thêm khi cưỡi con d theo dòng gốc (phần); giao diện thẻ ngựa, cửa hàng đọc</summary>
         public static double SpeedOf(MountDef d) => d?.SpeedP ?? 0;
 

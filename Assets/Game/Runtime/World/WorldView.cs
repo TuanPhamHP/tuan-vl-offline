@@ -873,7 +873,9 @@ namespace LacKiem.Runtime
                         h.DrawAs(a, pos, Time.unscaledDeltaTime, g.PcTalking(a), ac.Sect, wpn, md != null, mid, !g.Town, sit ? OFF_SIT : null, g.DancingOf(a) ?? g.PcClip(a), pleap, plk, pl);
                         return;
                     }
-                    h.DrawAs(a, pos, Time.unscaledDeltaTime, false, ac.Sect, ac.Equip?["weapon"], false, null, true, null, app.G.DancingOf(a), pleap, plk, pl);
+                    // Đồng đội, bot chiến trường: cưỡi ngựa theo nhân vật (Dương Gia cưỡi chiến mã như người chơi), ẩn binh khí khi thú cưỡi ẩn
+                    var rm = LacKiem.Data.Mounts.RideOf(ac);
+                    h.DrawAs(a, pos, Time.unscaledDeltaTime, false, ac.Sect, rm?.HideWeapon == true ? null : ac.Equip?["weapon"], rm != null, rm?.Id, true, null, app.G.DancingOf(a), pleap, plk, pl);
                     return;
                 }
             }
@@ -904,7 +906,9 @@ namespace LacKiem.Runtime
                 lk = d2 > 1e-6 ? Mathf.Clamp01((float)(((pos.x - l.X0) * dx + (pos.y - l.Y0) * dy) / d2)) : 1;
                 leap = l.T >= l.Land - 1e-9 ? 2 : 1;
             }
-            h.DrawAs(a, pos, Time.unscaledDeltaTime, false, ac.Sect, ac.Equip?["weapon"], false, null, true, null, app.G.DancingOf(a), leap, lk, l);
+            // Đấu thủ Dương Gia cưỡi chiến mã như người chơi (nhân vật dựng bằng Chars.BuildFighter có ngựa)
+            var rm = LacKiem.Data.Mounts.RideOf(ac);
+            h.DrawAs(a, pos, Time.unscaledDeltaTime, false, ac.Sect, rm?.HideWeapon == true ? null : ac.Equip?["weapon"], rm != null, rm?.Id, true, null, app.G.DancingOf(a), leap, lk, l);
         }
 
         /// <summary>Id giả của "cầm khúc" cho chủ sạp ủy thác: không có chuỗi động tác nên Hero3D ngồi thiền giữ khung cuối</summary>
