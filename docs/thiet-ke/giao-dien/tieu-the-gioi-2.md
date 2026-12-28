@@ -2,7 +2,7 @@
 
 Thay phần nhìn của [tieu-the-gioi.md](tieu-the-gioi.md) và phần tranh, bố cục của [linh-thu.md](linh-thu.md). Hai tài liệu cũ vẫn đúng ở phần tên, lời dẫn, luật hiển thị; chỗ nào khác nhau thì theo tài liệu này. Luật và số ở [../tieu-the-gioi.md](../tieu-the-gioi.md), tài liệu này không đổi.
 
-**Trạng thái (28/12/2026):** chủ dự án đã duyệt style, cấu trúc và nhịp thoại. Tranh, bố trí, thoại, biển quảng cáo đã đủ trong `Assets/Game/Art/TieuTheGioi/Pack2/`. Chưa thử trong Unity: chưa đo dung lượng gói sau nén, RAM, FPS.
+**Trạng thái (28/12/2026):** đã có trong game. Ba tầng vẽ bằng UI Toolkit (`Runtime/UI/TheLucView.cs` chuyển tầng có mây che, `.Map.cs` map kéo zoom có nhãn, `.Khu.cs` và `.People.cs` màn khu có biển chữ, người, thú, thoại, mưa, `.Man*.cs` 11 màn tính năng); đảo cũ `TtgIsland` và tranh bản 1 `Pack/` đã bỏ. Đã soi trong Editor bằng DevShot (`sm:map`, `sm:map:tat`, `sm:khu-<id>`, `sm:<id khu hay cảnh cũ>[:thẻ]`, hậu tố `~N` đặt cấp Lõi): map ba cỡ, đủ 17 khu, 30 biển chữ vừa ô; vào ra 17 khu hai lượt (`sm:vong`) thì tranh Tiểu Thế Giới về đúng mức ở map. Chưa đo trên bản web: cỡ từng gói, tệp data chính, FPS ở Khu dân cư sẽ đo ở lần build và deploy cuối bằng `?lkthu=-&lkttg=1` (DevShot ghi `[LK ttg]` ra console).
 
 ## 1. Quyết định của chủ dự án
 
