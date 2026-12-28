@@ -562,6 +562,9 @@ namespace LacKiem.Bot
         void BuyFor(string id)
         {
             var g = G; var s = g.Qstep(id); if (s?.Kind != "give") return;
+            // Nộp tiền: thiếu tiền thì bỏ việc trong phiên; nộp món trong túi theo mẫu JX2 (Hiệp Thiếu Kiếm): auto không đi mua ở tiệm, chưa có thì bỏ việc [Đ]
+            if (s.Item == Quests.GIVE_MONEY) { if (g.C.Money < s.Need) SkipQuest(id, "không đủ " + Economy.Money(s.Need)); return; }
+            if (Quests.GiveTpl(s.Item)) { if (g.BagTpl(s.Item).Count < s.Need) SkipQuest(id, "chưa có " + Quests.GiveName(s.Item)); return; }
             double lack = s.Need - g.GoodsHave(s.Item, true) - g.GoodsHave(s.Item, false); if (lack <= 0) return;
             if (!g.BuyGoods(Shops.NGU_CAC_KHOA, s.Item, lack) && !g.BuyGoods(Shops.NGU_CAC, s.Item, lack)) SkipQuest(id, "không mua được " + (ItemLooks.Goods(s.Item)?.Name ?? s.Item));
         }

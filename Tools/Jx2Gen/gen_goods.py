@@ -748,11 +748,13 @@ for _i, _g in enumerate([
 
 # Chuỗi Tiếu Ngạo việc 1 tới 13 và quà chuỗi nhập môn (Data/QuestsJx2TieuNgao.cs, QuestsJx2NhapMon.cs, docs/thiet-ke/nhiem-vu-tieu-ngao.md; dải 720 tới
 # 744 giao cho việc này ngày 28/12/2026), ô cố định 720, 721 (AT): Ngọc Linh tán 1/0/14 (usable.txt dòng 62, heal_014), Lộ thủy 2/0/351 (quest.txt dòng
-# 333, secr_020), server bán ở tiệm thuốc, game bán ở Ngự Các khóa. Dán riêng: GOODS_OUT=<tệp tạm> ... --chi-o 720-721 rồi chỉ chép các ô này
+# 333, secr_020), server bán ở tiệm thuốc, game bán ở Ngự Các khóa. Dán riêng: GOODS_OUT=<tệp tạm> ... --chi-o 720-722 rồi chỉ chép các ô này
 TNG_FIRST_CELL = 720
 for _i, _g in enumerate([
     ('ngoc_linh_tan', _U + 'heal_014a0.spr', 'Ngọc Linh Tán'),
     ('lo_thuy', _O + 'secr_020a0.spr', 'Lộ Thủy'),
+    # Ô 722: Băng 1/0/1 (usable.txt, heal_001) cho bước 5 cuộn băng của chuỗi nhập môn Dương Môn, bán ở Ngự Các khóa
+    ('cuon_bang', _U + 'heal_001a0.spr', 'Cuộn Băng'),
 ]):
     AT[TNG_FIRST_CELL + _i] = _g
 

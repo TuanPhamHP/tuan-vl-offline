@@ -82,7 +82,8 @@ namespace LacKiem.Tests
                 // NPC nhận trả (đưa thư): đứng trong thành (NPC chuỗi JX2 dựng thêm thì đứng đúng map của server, QuestsJx2.NPCS); việc đưa thư có thể không có bước nào (nhận là xong, tới người nhận trả)
                 if (!string.IsNullOrEmpty(q.To)) { var to = World.Npc(q.To); if (to == null || !World.IsTown(to.Map) && !QuestsJx2.IsNpc(to.Id) && to.Role != "suphu" && !HoaPhung.Wild(to.Role) && !NoMobs(to.Map)) errs.Add(w + "To '" + q.To + "' không có trong thành"); }
                 if (q.Steps == null || q.Steps.Count == 0 && string.IsNullOrEmpty(q.To)) { errs.Add(w + "không có bước nào"); continue; }
-                if (Quests.IsSide(q) && !(q.Xp > 0)) errs.Add(w + "dòng " + q.Line + " phải tự đặt Xp > 0");
+                // Việc chỉ tặng món như server (QuestDef.Gift: áo, mũ phái của chuỗi nhập môn) không có kinh nghiệm
+                if (Quests.IsSide(q) && !(q.Xp > 0) && q.Gift == null) errs.Add(w + "dòng " + q.Line + " phải tự đặt Xp > 0");
                 if (!(q.Lvl >= 1)) errs.Add(w + "Lvl phải từ 1");
                 for (int i = 0; i < q.Steps.Count; i++)
                 {
@@ -98,6 +99,8 @@ namespace LacKiem.Tests
                     if (s.Kind == "give")
                     {
                         var n = World.Npc(s.Npc); if (n == null || !World.IsTown(n.Map) && !QuestsJx2.IsNpc(n.Id) && n.Role != "suphu" && !HoaPhung.Wild(n.Role)) errs.Add(ws + "Npc '" + s.Npc + "' không có trong thành");
+                        // Nộp tiền (Quests.GIVE_MONEY) hay món trong túi theo mẫu JX2 (Quests.GiveTpl, Hiệp Thiếu Kiếm của chuỗi nhập môn Võ Đang)
+                        if (s.Item == Quests.GIVE_MONEY || Quests.GiveTpl(s.Item)) continue;
                         if (ItemLooks.Goods(s.Item) == null) errs.Add(ws + "Item '" + s.Item + "' không phải món hàng");
                         else if (Shops.Good(Shops.Of(Shops.NGU_CAC_KHOA), s.Item) == null) errs.Add(ws + "Item '" + s.Item + "' không bán ở Ngự Các khóa");
                         continue;

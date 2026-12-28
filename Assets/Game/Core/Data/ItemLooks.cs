@@ -240,6 +240,9 @@ namespace LacKiem.Data
             // lời dẫn, tranh của server (ô 720, 721). Server bán ở tiệm thuốc; game bán ở Ngự Các khóa
             [QuestsJx2TieuNgao.NGOC_LINH] = new GoodsLook { Name = "Ngọc Linh Tán", Kind = "Vật phẩm nhiệm vụ", Desc = "Thuốc hay do Bách Thảo đường chế, có thể trị thương phục hồi nội lực.", Art = "jx2goods:720", Quality = 0 },
             [QuestsJx2TieuNgao.LO_THUY] = new GoodsLook { Name = "Lộ Thủy", Kind = "Vật phẩm nhiệm vụ", Desc = "Thu thập từ giọt sương đọng lại trên lá cây vào sáng sớm.", Art = "jx2goods:721", Quality = 0 },
+            // Chuỗi nhập môn Dương Môn (Data/QuestsJx2NhapMon.cs): Băng 1/0/1 của kỹ năng sống (usable.txt), lời dẫn, tranh của server (ô 722); Mộc Quế
+            // Anh đòi 5 cuộn, game bán ở Ngự Các khóa
+            [QuestsJx2NhapMon.CUON_BANG] = new GoodsLook { Name = "Cuộn Băng", Kind = "Vật phẩm nhiệm vụ", Desc = "Làm từ vải thô, dùng băng bó vết thương cầm máu.", Art = "jx2goods:722", Quality = 0 },
             // Hoạt động cuối tuần An Bang Định Quốc (Data/CuoiTuan.cs): bảy nguyên liệu quân dụng 2/0/307 tới 313, tên, lời dẫn, tranh của server
             // (quest.txt dòng 289 tới 295; ô 689 tới 695); rơi khi đánh quái tối thứ 6, thứ 7, nộp cho Đại sứ hoạt động cuối tuần đổi điểm công lao
             [CuoiTuan.QD[0]] = new GoodsLook { Name = "Khoáng thạch quân dụng", Kind = "Nguyên liệu quân dụng", Desc = "Nguyên liệu đang cần để chế tạo binh khí.", Art = "jx2goods:689", Quality = 0 },

@@ -1085,6 +1085,13 @@ namespace LacKiem.Core
         public double? ItemQ;
         /// <summary>tinh thiết, số bình thuốc sinh lực (phẩm cấp hợp cấp hồi) khi trả</summary>
         public double? Iron, Pots;
+        /// <summary>
+        /// Các món JX2 cùng tặng khi trả (mã mẫu Jx2Items, mỗi lệnh AddItem của server một phần tử): mỗi phần tử là "mẫu nam|mẫu nữ" hay một mẫu
+        /// chung, nhận đủ mọi phần tử (khác Tpl chỉ chọn một món); ngoại trang vào túi bằng ThoiTrang.Make, món khác bằng Items.FromTpl, đều khóa
+        /// (Game.QuestGiftTpls, GiveQuestGifts). Việc có Gift mà Xp để 0 thì không nhận thưởng chung (Quests không tự đặt kinh nghiệm, tiền, tinh
+        /// thiết, thuốc), như chuỗi nhập môn chỉ tặng áo, mũ phái
+        /// </summary>
+        public string[] Gift;
         /// <summary>Nhiệm vụ phải trả xong trước mới nhận được (chuỗi cốt truyện, nhiem-vu-v2.md); bỏ trống là không cần</summary>
         public string After;
         /// <summary>

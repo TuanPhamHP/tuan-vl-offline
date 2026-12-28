@@ -1,4 +1,4 @@
-# Chuỗi phụ tuyến Tiếu Ngạo (việc 1 tới 13)
+# Chuỗi phụ tuyến Tiếu Ngạo (việc 1 tới 13) và quà chuỗi nhập môn
 
 Chủ dự án giao ngày 28/12/2026 (agent wt-tieungao): làm chuỗi "Tiếu Ngạo" của bảng việc thế giới mới JX2, việc 1 tới 13, theo kết luận nghiên cứu ở `nhiem-vu-tay-bac-phai.md` mục 4. Không hỏi chủ dự án; chỗ server bỏ trống hay game chưa có thì tự quyết và ghi [Đ]. Quy ước dữ liệu theo `nhiem-vu-jx2.md` mục 6. Không chạy sim theo yêu cầu chủ dự án ngày 28/12, chỉ chạy `dotnet test Tools/Tests`.
 
@@ -66,3 +66,40 @@ Không viết thêm cho auto. Auto nhận việc như mọi chuỗi JX2 và tớ
 - Việc 14 trở đi: cần map 6009 tới 6018 (Đào Hoa đảo, Thiếu Lâm nghị sự sảnh, Mai Trang, Hắc Mộc Nhai) mà game chưa có. Việc 14 "Bẩm báo tình hình" của Nhạc Bất Quần tặng Hoa Sơn Lệnh Kỳ và gửi tới Vô Danh Tăng ở map 6012; chờ dựng map.
 - Lời giao, lời trả lấy từ thoại server, câu ghép từ `TaskTip` và lời kể bước do agent code viết, chờ agent thiết kế duyệt.
 - Model mẫu 辽难民 cho Lý Hoa (mục 2).
+
+## 6. Chuỗi nhập môn: áo, mũ phái, nộp tiền, Hiệp Thiếu Kiếm, Cuộn Băng (28/12/2026)
+
+Phần thứ hai của lời giao: trả đúng quà của chuỗi nhập môn bảy phái (`QuestsJx2NhapMon.cs`, `nhiem-vu-tay-bac-phai.md` mục 3) và dựng lại các bước agent trước đã bỏ. Nguồn: `script/task/faction/faction_main_{sl,wd,em,gb,tm,wp,ym}.lua` (bước cuối gọi `AddItem(0,109,…)`, `AddItem(0,108,…)` theo `GetBody()` rồi `ModifyReputation(10, 0)`; `Pay(50)`, `Pay(100)`; `GetItemCount(0,2,14)`, `GetItemCount(1,0,1)`).
+
+Quà: server tặng một áo ngoại trang (0/109) và một mũ ngoại trang (0/108) theo dáng người, không cho kinh nghiệm. Game chỉ có hai dáng (nam là body 1, nữ là body 3 của server), nên tặng mẫu body 1 cho nam, body 3 cho nữ. Các mẫu đã có sẵn trong bảng đồ JX2 của game (`Jx2Data/items.tsv`, ô `tt_ao`, `tt_mu`, icon client có sẵn trong atlas đồ), không phải thêm món hay icon.
+
+| Phái | Nam (áo, mũ) | Nữ (áo, mũ) |
+| --- | --- | --- |
+| Thiếu Lâm | Tăng Ca Gia 109_73, Thần định quán 108_73 | (server chỉ có dáng nam) |
+| Võ Đang | Bát Quái Đạo y 109_74, Thanh phong quán 108_74 | Tĩnh Tính Đạo y 109_82, Bạch Hồng quán 108_82 |
+| Nga Mi | (server chỉ có dáng nữ) | Thanh Trúc Truy y 109_81, Thúc Kim hoàn 108_81 |
+| Cái Bang | Tịnh Nạp y 109_75, Kỳ huyết đai 108_75 | Bách Kết Cái y 109_83, Hồng Lan cân 108_83 |
+| Đường Môn | Vô Sắc y 109_76, Bách hộ diện 108_76 | Bách Hoa y 109_84, Phi Hồng cân 108_84 |
+| Ngũ Độc | Miêu Trại Trưởng y 109_125, Miêu Thanh quán 108_123 | Miêu Nữ La Quần 109_127, Miêu Nữ cân 108_125 |
+| Dương Môn | Tinh Cang giáp 109_105, Dũng Sĩ quán 108_105 | Cân Quắc Phi giáp 109_107, Cân Quốc Phát Đái 108_107 |
+
+Cách làm: trường mới `QuestDef.Gift` (mỗi phần tử "mẫu nam|mẫu nữ"); `Game.TurnIn` gọi `GiveQuestGifts`: ngoại trang tạo bằng `ThoiTrang.Make`, khóa; hành trang không đủ ô trống cho mọi món thì chưa trả được, như `QuestDef.Tpl` của chuỗi Tây Bắc (khác `Tpl` chọn một món, `Gift` tặng đủ mọi món); sổ nhiệm vụ hiện ô quà bằng icon client, chạm mở thẻ món (`QuestsPanel.QuestGifts`). Việc có `Gift` mà `Xp` để 0 thì `Quests` không tự đặt thưởng chung, nên chuỗi nhập môn không còn kinh nghiệm, tiền, tinh thiết, thuốc như trước mà đúng như server (vẫn có 1 linh thạch khóa như mọi việc ngoài chính tuyến và 10 danh vọng). Không đổi save.
+
+Bước dựng lại:
+
+- Thiếu Lâm: Hỏa Công Đầu đòi 50 đồng tiền nhang đèn (`Pay(50)`); bước gặp Hỏa Công Đầu thành bước nộp tiền, cùng chỗ trong chuỗi.
+- Võ Đang: Trương Ngọ Dương đòi 1 bình Thiêu tửu rồi 1 thanh Hiệp Thiếu Kiếm (mẫu `2_14`, bán ở Chủ tiệm vũ khí cửa hàng 33, 82 đồng); kiếm nộp từ túi.
+- Đường Môn: dựng Đường Môn Lão Lão (`jx305_laolao`, 唐楚红, chỗ đứng 199, 176 của bảng NPC server, ô 125.5, 117.5), người giao và nhận trả như server; bước đầu là gặp Đường Thiên Tiếu.
+- Ngũ Độc: dựng Vưu Dung Quỷ Sư (`jx407_vuudung`, `CreateNpc("Ngũ Độc giáo chủ", "Vưu Dung", 407, 1643, 3233)`, chỗ đứng 205, 201 của `npc_pos_info.txt`, ô 168.5, 143.5); sau Phương Viên là nộp 1 lượng bạc (`Pay(100)`) ở Vưu Dung rồi mới tới Tây Đồ.
+- Dương Môn: sau khi về Mộc Quế Anh là nộp 5 Cuộn Băng (Băng 1/0/1 của kỹ năng sống); món mới `cuon_bang` bán ở Ngự Các khóa 1 linh thạch khóa như các món kỹ năng sống khác, icon client `heal_001` ở ô 722.
+
+Hai kiểu nộp mới của bước `give`: `Item = Quests.GIVE_MONEY` là nộp tiền (Need là số Đồng, thiếu thì NPC nhắc "Hãy tìm đủ … rồi quay lại!"); `Item` là mã mẫu JX2 (`Quests.GiveTpl`) là nộp món trong túi, món không khóa trước. Sổ nhiệm vụ ghi "Nộp 50 đồng cho Hỏa Công Đầu", "Mang 1 Hiệp Thiếu kiếm tới Trương Ngọ Dương".
+
+Lệch server [Đ]:
+
+- Hai dáng của game thay bốn dáng của server: nam nhận mẫu body 1, nữ nhận mẫu body 3; mẫu body 2, 4 (77 tới 80, 85 tới 88, 106, 108, 124, 126, 128) không có trong bảng đồ của game.
+- Game không giới hạn giới tính khi bái sư, server thì Thiếu Lâm chỉ nhận nam, Nga Mi chỉ nhận nữ: nhân vật nữ ở Thiếu Lâm, nam ở Nga Mi không nhận áo, mũ (mẫu chỉ có dáng kia, mặc không được), vẫn nhận 10 danh vọng.
+- Model mượn: Vưu Dung dùng model Quỷ Sư như Câu Sách (mẫu server 五毒教主 chưa nhập), Đường Môn Lão Lão dùng model 媒婆 (mẫu 唐门掌门新 chưa nhập). Khóa cần nhập khi mở Unity: 五毒教主, 唐门掌门新.
+- Auto không đi mua Hiệp Thiếu Kiếm ở tiệm vũ khí: chưa có kiếm trong túi thì bỏ việc Võ Đang trong phiên (`Bot.BuyFor`); nộp tiền thì auto dùng tiền đang có. Chủ dự án ít để auto làm nhiệm vụ nên không làm thêm cho auto.
+- Bỏ các câu đố (Đạo Đức Kinh của Võ Đang, thường thức võ lâm của Phương Viên, ba lời thề của Thiếu Lâm) vì game chưa có hội thoại hỏi đáp; nội dung gộp vào lời NPC.
+- Save đang làm dở chuỗi Võ Đang, Đường Môn, Ngũ Độc, Dương Môn có thể lệch một bước vì chèn bước mới (Id, chỉ số bước giữ kiểu số; chuỗi mới có từ sáng 28/12/2026).

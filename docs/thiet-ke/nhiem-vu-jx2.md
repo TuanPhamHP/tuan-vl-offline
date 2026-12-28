@@ -89,7 +89,7 @@ Thứ tự các chuỗi còn thiếu, số danh vọng server từng bước và
 5. Đo nhịp lên cấp từng việc bằng sim. Bảng theo dõi đã báo "Cần cấp N" khi việc kế của chuỗi còn chờ cấp (`Hud`, dòng "Việc mới").
 6. ~~Trịnh Quán Chi đoạn 7 tới 13 (vòng A8)~~: đã dựng 28/12/2026, việc tqc9 tới tqc19, 454 danh vọng, ở [nhiem-vu-trinh-quan-chi-2.md](nhiem-vu-trinh-quan-chi-2.md).
 7. Vòng A11 (Lôi đài Quần hùng chiến, việc thế giới nhỏ, cổng danh vọng học chiêu thường): `docs/thiet-ke/nhiem-vu-quan-hung-viec-nho.md`.
-- Phụ tuyến Tiếu Ngạo của bảng việc thế giới mới, việc 1 tới 13 (tng1 tới tng13, cấp 80, 52,5 triệu kinh nghiệm, không danh vọng): [nhiem-vu-tieu-ngao.md](nhiem-vu-tieu-ngao.md) (28/12/2026).
+- Phụ tuyến Tiếu Ngạo của bảng việc thế giới mới, việc 1 tới 13 (tng1 tới tng13, cấp 80, 52,5 triệu kinh nghiệm, không danh vọng) và quà áo, mũ phái, bước nộp tiền, Hiệp Thiếu Kiếm, Cuộn Băng của chuỗi nhập môn: [nhiem-vu-tieu-ngao.md](nhiem-vu-tieu-ngao.md) (28/12/2026).
 
 ## 6. Nền vòng A0 (chủ dự án chốt 28/12/2026)
 

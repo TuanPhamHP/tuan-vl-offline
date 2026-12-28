@@ -335,6 +335,8 @@ namespace LacKiem.Runtime.UI
             if ((q.Pots ?? 0) > 0) t.Gifts.Add(GiftOf(ItemArt.Pot("hp", pt, true), Economy.POTS["hp"][pt].Name, q.Pots.Value, BD_POT));
             // Danh vọng khi trả cộng phần cố định của các bước, lựa chọn (Game.QuestFame); việc cũ chỉ có phần khi trả
             double qf = g.QuestFame(q); if (qf > 0) t.Gifts.Add(GiftOf(ItemArt.DanhVong(true), "Danh vọng", qf, BD_FAME));
+            // Món JX2 tặng khi trả (QuestDef.Gift, theo giới tính): ô hiện icon client, chạm mở thẻ món mẫu
+            foreach (var gt in g.QuestGiftTpls(q)) t.Gifts.Add(GearGift(g, gt, Items.FromTpl(gt, 0, g.C.Sect).Q, q.Name));
             if (q.ItemQ.HasValue)
             {
                 // Món trang bị sinh lúc trả (vũ khí hay áo theo thứ tự hồi, cấp nhân vật, phái); ô hiện tranh lớp nền cùng ô, bậc tranh, viền màu phẩm chất

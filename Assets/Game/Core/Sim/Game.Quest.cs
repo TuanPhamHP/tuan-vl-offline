@@ -150,16 +150,49 @@ namespace LacKiem.Sim
             if (DanhVong.Is(q)) return DvTurnIn(q);
             // Việc tặng món JX2 cố định: hành trang đầy thì chưa trả được, như give_zb_award kiểm chỗ trống trước khi phát (xibei_task_award.lua)
             var tp = QuestTpl(q); if (tp != null && Chars.BagFull(c)) { Log("Hành trang đã đầy, dọn bớt rồi hãy trả việc \"" + q.Name + "\".", "bad"); return false; }
+            // Việc tặng nhiều món (QuestDef.Gift: áo và mũ phái của chuỗi nhập môn): cần đủ ô trống cho mọi món, như trên
+            int gn = QuestGiftTpls(q).Count; if (gn > 0 && Chars.BagFree(c) < gn) { Log("Hành trang cần " + gn + " ô trống, dọn bớt rồi hãy trả việc \"" + q.Name + "\".", "bad"); return false; }
             int mi = Quests.MAIN.IndexOf(q); double st0 = mi >= 0 ? Economy.StoneQuest(mi) : 1;
             int pt = Economy.PotDropTier(q.Lvl, false); c.Quests.Delete(id); c.Qdone.Add(id); c.Money += q.Gold; c.LsK += st0; c.Iron += q.Iron ?? 0; c.Pots["hp"][pt] += q.Pots ?? 0;
             // Việc theo số server (chuỗi Kiếm Môn quan) không có tiền, tinh thiết, thuốc: bỏ các phần bằng 0 khỏi dòng nhật ký
-            Log("Hoàn thành \"" + q.Name + "\": " + Js.Grp(q.Xp) + " kinh nghiệm, " + (q.Gold > 0 ? Economy.Money(q.Gold) + ", " : "") + Js.Grp(st0) + " linh thạch khóa, " + ((q.Iron ?? 0) > 0 ? Js.Grp(q.Iron ?? 0) + " tinh thiết, " : "") + ((q.Pots ?? 0) > 0 ? Js.Grp(q.Pots ?? 0) + " " + Economy.POTS["hp"][pt].Name + ", " : "") + Js.Grp(q.Fame) + " danh vọng.", "quest");
-            GainFame(q.Fame);
+            Log("Hoàn thành \"" + q.Name + "\": " + (q.Xp > 0 ? Js.Grp(q.Xp) + " kinh nghiệm, " : "") + (q.Gold > 0 ? Economy.Money(q.Gold) + ", " : "") + Js.Grp(st0) + " linh thạch khóa, " + ((q.Iron ?? 0) > 0 ? Js.Grp(q.Iron ?? 0) + " tinh thiết, " : "") + ((q.Pots ?? 0) > 0 ? Js.Grp(q.Pots ?? 0) + " " + Economy.POTS["hp"][pt].Name + ", " : "") + Js.Grp(q.Fame) + " danh vọng.", "quest");
+            GainFame(q.Fame); GiveQuestGifts(q);
             if (q.ItemQ.HasValue && !Chars.BagFull(c)) { var it = NewItem(Rng, c.NextId++, c.Sect, c.Lvl, q.ItemQ.Value, (mi + 1) % 2 != 0 ? "weapon" : "armor", wpnRng, BranchWeapon); c.Bag.Add(it); Emit(new LootEvent { Kind = "item", Text = Items.ItemName(it), Q = it.Q }); }
             // Món JX2 cố định (khóa như AddItem của server) và mật tịch của việc
             if (tp != null) { var it = Items.FromTpl(tp, c.NextId++, c.Sect); it.Bind = true; c.Bag.Add(it); Log("Nhận được " + Items.ItemName(it) + ".", "good"); Emit(new LootEvent { Kind = "item", Text = Items.ItemName(it), Q = it.Q }); }
             if (q.Book.HasValue) GainBook(q.Book.Value);
             GainXp(q.Xp); Emit(new QuestEvent()); Rev++; return true;
+        }
+        /// <summary>Món trong túi (không tính đồ đang mặc) có mã mẫu JX2 tpl, món không khóa trước: thứ tự bước nộp ('give' theo mẫu) lấy đi</summary>
+        public List<Item> BagTpl(string tpl)
+        {
+            var r = new List<Item>(); if (tpl == null) return r;
+            foreach (var it in C.Bag) if (it.T == tpl && it.Bind != true) r.Add(it);
+            foreach (var it in C.Bag) if (it.T == tpl && it.Bind == true) r.Add(it);
+            return r;
+        }
+        /// <summary>
+        /// Mẫu JX2 của các món việc q tặng khi trả (QuestDef.Gift) theo giới tính nhân vật; mẫu chưa nạp bảng, hay mẫu chỉ cho giới kia (áo Thiếu
+        /// Lâm cho nhân vật nữ, áo Nga Mi cho nhân vật nam: server không có dáng đó) thì bỏ qua
+        /// </summary>
+        public List<ItemTpl> QuestGiftTpls(QuestDef q)
+        {
+            var r = new List<ItemTpl>(); if (q?.Gift == null) return r; int sex = C.Gender == "nu" ? 2 : 1;
+            foreach (var g in q.Gift)
+            {
+                if (string.IsNullOrEmpty(g)) continue; var two = g.Split('|');
+                var t = Jx2Items.Get(two.Length > 1 && sex == 2 ? two[1] : two[0]); if (t != null && (t.Sex == 0 || t.Sex == sex)) r.Add(t);
+            }
+            return r;
+        }
+        /// <summary>Tặng mọi món của việc q (AddItem của server): ngoại trang theo ThoiTrang.Make, món khác bằng Items.FromTpl, đều khóa; TurnIn đã kiểm đủ ô trống</summary>
+        void GiveQuestGifts(QuestDef q)
+        {
+            foreach (var t in QuestGiftTpls(q))
+            {
+                var it = ThoiTrang.IsSlot(t.Slot) ? ThoiTrang.Make(C, t) : Items.FromTpl(t, C.NextId++, C.Sect); it.Bind = true; C.Bag.Add(it);
+                Log("Nhận " + Items.ItemName(it) + ".", "good"); Emit(new LootEvent { Kind = "item", Text = Items.ItemName(it), Q = it.Q });
+            }
         }
         /** Gặp NPC cho các bước "gặp người" đang chờ NPC đó (và thư của việc sư môn); trả về lời NPC nói, rỗng khi không có gì */
         public string Talk(string npc)
@@ -168,6 +201,22 @@ namespace LacKiem.Sim
             foreach (var id in C.Quests.Keys())
             {
                 var s = Qstep(id); if (s == null || s.Npc != npc) continue;
+                if (s.Kind == "give" && s.Item == Quests.GIVE_MONEY)
+                {
+                    // Nộp tiền (Pay của server): đủ thì trừ rồi qua bước, thiếu thì NPC nhắc
+                    if (C.Money < s.Need) { say = "Hãy tìm đủ " + Economy.Money(s.Need) + " rồi quay lại!"; Log(Quests.NpcName(npc) + ": \"" + say + "\"", "quest"); continue; }
+                    C.Money -= s.Need; Log($"Đã nộp {Economy.Money(s.Need)} cho {Quests.NpcName(npc)}.", "quest");
+                    say = s.Say ?? ""; if (say != "") Log(Quests.NpcName(npc) + ": \"" + say + "\"", "quest"); Advance(id); continue;
+                }
+                if (s.Kind == "give" && Quests.GiveTpl(s.Item))
+                {
+                    // Nộp món trong túi theo mã mẫu JX2 (DelItem của server): món không khóa trước, đủ thì bỏ khỏi túi rồi qua bước
+                    string tn = Quests.GiveName(s.Item); var pick = BagTpl(s.Item);
+                    if (pick.Count < s.Need) { say = $"Còn thiếu {Js.Grp(s.Need - pick.Count)} {tn}."; Log(Quests.NpcName(npc) + ": \"" + say + "\"", "quest"); continue; }
+                    for (int i = 0; i < s.Need; i++) C.Bag.Remove(pick[i]);
+                    Log($"Đã nộp {Js.Grp(s.Need)} {tn} cho {Quests.NpcName(npc)}.", "quest");
+                    say = s.Say ?? ""; if (say != "") Log(Quests.NpcName(npc) + ": \"" + say + "\"", "quest"); Advance(id); continue;
+                }
                 if (s.Kind == "give")
                 {
                     // Nộp vật phẩm: đủ món thì trừ (món khóa trước) rồi qua bước, thiếu thì NPC nhắc còn thiếu bao nhiêu

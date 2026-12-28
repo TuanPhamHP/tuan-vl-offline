@@ -206,8 +206,8 @@ namespace LacKiem.Data
             Points.SplitQuestFame(QUESTS);
             foreach (var q in QUESTS)
             {
-                // Nhiệm vụ của thế giới mở rộng tự đặt thưởng (Xp > 0) thì giữ nguyên
-                if (q.Xp > 0) continue;
+                // Nhiệm vụ của thế giới mở rộng tự đặt thưởng (Xp > 0) thì giữ nguyên; việc chỉ tặng món như server (QuestDef.Gift) không nhận thưởng chung
+                if (q.Xp > 0 || q.Gift != null) continue;
                 bool big = q.Steps.Exists(s => s.Kind == "sect" || (s.Kind == "kill" && !string.IsNullOrEmpty(s.Mob) && World.MOBS[s.Mob]?.Boss == true));
                 // Nhiệm vụ thế giới JX2 (chủ dự án chốt 23/12/2026): việc đưa thư (không có bước, trả ở người nhận) LETTER_XP một cấp, việc hạ
                 // thủ lĩnh như việc diệt boss, tiền gấp GOLD_K
@@ -270,6 +270,12 @@ namespace LacKiem.Data
         public static string ArcOf(QuestDef q) => string.IsNullOrEmpty(q?.Arc) ? "Chuyện giang hồ" : q.Arc;
 
         public static string NpcName(string id) => World.Npc(id)?.Name ?? id;
+        /// <summary>Món của bước nộp ('give') là tiền: Need là số Đồng trừ thẳng vào c.Money (Pay của server, chuỗi nhập môn Thiếu Lâm, Ngũ Độc)</summary>
+        public const string GIVE_MONEY = "dong";
+        /// <summary>Bước nộp đòi món trong túi theo mã mẫu JX2 (Jx2Items, ví dụ Hiệp Thiếu Kiếm 2_14) thay vì món hàng ở c.Mats</summary>
+        public static bool GiveTpl(string item) => item != null && item != GIVE_MONEY && ItemLooks.Goods(item) == null && Jx2Items.Get(item) != null;
+        /// <summary>Tên món của bước nộp: món hàng (ItemLooks), mẫu JX2, hay chính mã khi không tra được</summary>
+        public static string GiveName(string item) => ItemLooks.Goods(item)?.Name ?? Jx2Items.Get(item)?.Name ?? item;
         /// <summary>NPC nhận trả của một nhiệm vụ: QuestDef.To, trống thì người giao</summary>
         public static string ToOf(QuestDef q) => string.IsNullOrEmpty(q?.To) ? q?.Giver : q.To;
         /// <summary>Tên thành NPC đứng, để chỉ đường ("ở Biện Kinh"); NPC của Lạc Hà Trấn hoặc không rõ thì rỗng</summary>
@@ -291,7 +297,9 @@ namespace LacKiem.Data
                 case "interact": return s.Need == 1 ? "Điều tra " + Str(s.Obj) + where : "Điều tra " + Js.Grp(s.Need) + " " + Str(s.Obj) + where;
                 case "defend": return "Canh " + Str(s.Obj) + " qua " + Js.Grp(s.Need) + " đợt " + mob;
                 case "elite": return "Hạ " + Str(s.Obj) + where;
-                case "give": return "Mang " + Js.Grp(s.Need) + " " + Str(ItemLooks.Goods(s.Item)?.Name ?? s.Item) + " tới " + Str(NpcName(s.Npc)) + NpcWhere(s.Npc);
+                // Nộp tiền (GIVE_MONEY, như Pay của server) hay món trong túi theo mã mẫu JX2 (Hiệp Thiếu Kiếm 2_14), còn lại là món hàng ở c.Mats
+                case "give": return s.Item == GIVE_MONEY ? "Nộp " + Economy.Money(s.Need) + " cho " + Str(NpcName(s.Npc)) + NpcWhere(s.Npc)
+                    : "Mang " + Js.Grp(s.Need) + " " + Str(GiveName(s.Item)) + " tới " + Str(NpcName(s.Npc)) + NpcWhere(s.Npc);
                 case "level": return "Luyện tới cấp " + Js.Grp(s.Need) + where;
                 case "sect": return World.JX2_ONLY ? "Bái sư ở Sứ giả môn phái, từ cấp " + Js.Grp(Skills.SECT_JOIN_LVL) : "Bái sư ở Sứ giả Tịch Phong";
                 // Vòng A0 (nhiem-vu-jx2.md): chọn một trong hai đường ở NPC, thắng trận chiến trường Nhạn Môn Quan

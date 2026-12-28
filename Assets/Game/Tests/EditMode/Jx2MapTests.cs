@@ -199,6 +199,8 @@ namespace LacKiem.Tests
                 if (q0.Arc == QuestsJx2TayBac.ARC) continue;
                 // Tiếu Ngạo theo số Exp của gtask_prize (QuestsJx2TieuNgao, test TieuNgaoTests)
                 if (q0.Arc == QuestsJx2TieuNgao.ARC) continue;
+                // Chuỗi nhập môn chỉ tặng áo, mũ phái như server, không có thưởng chung (QuestDef.Gift, test NhapMonTests)
+                if (q0.Gift != null) continue;
                 var q = Quests.QUEST[q0.Id]; bool letter = q.Steps.Count == 0 && q.To != null, boss = q.Steps.Exists(s => s.Kind == "elite" || s.Kind == "sect");
                 double k = letter ? 0.25 : boss ? 0.9 : 0.7;
                 Assert.That(q.Xp, Is.EqualTo(Js.Round(World.XpNeed(q.Lvl) * k)), q.Id + ": kinh nghiệm");
