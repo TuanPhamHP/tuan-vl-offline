@@ -21,6 +21,7 @@ Các lựa chọn dưới đây chủ dự án chốt ngày 28/12/2026, phần l
 | Giá ô | Ô 8 tới 15 mua bằng linh thạch thường (không dùng linh thạch khóa): 100, 150, 200, 300, 400, 500, 700, 1.000. |
 | Chiến trường | Chỉ mang vào trận một nhân vật phụ là Nga Mi buff, như tổ đội chiến trường hiện nay. |
 | Trần việc nền | Mỗi nhân vật phụ làm việc nền tối đa 8 giờ mỗi ngày. |
+| Việc nền | Truy nã, đưa thư cho Dã Tẩu, việc sư môn, luyện công ở bãi hợp cấp. |
 | Điều khiển | Nhân vật phụ là một người chơi ảo do bộ não bot điều khiển ở mọi nơi (đánh quái, PK, chiến trường, phó bản), như mọi người chơi ảo khác. Người chơi không điều khiển trực tiếp. |
 
 Luật chung của dự án vẫn áp dụng: cơ chế chiêu, Yếu Quyết, ngựa, chết, mòn đồ chạy như nhau cho người chơi và nhân vật phụ.
@@ -75,7 +76,7 @@ Bot thuê hiện có (dàn `Bots.ALL` và người chơi ảo giang hồ) vẫn 
 
 ## 6. Luồng giao việc chạy nền
 
-**Việc giao được ở vòng N2.** Đề xuất bốn việc [Đ]:
+**Việc giao được ở vòng N2.** Bốn việc (chủ dự án chốt 28/12/2026):
 - truy nã;
 - đưa thư cho Dã Tẩu;
 - việc sư môn;
@@ -137,7 +138,6 @@ Mỗi vòng ra bản chạy được, test qua là push; không chạy sim 64.
 ## 11. Chưa chốt và các chỗ [Đ]
 
 Chờ chủ dự án chốt:
-- danh sách việc giao chạy nền (đề xuất truy nã, đưa thư, sư môn, luyện công);
 - tên hiển thị của tính năng và bảng (tạm gọi "Đội nuôi"), icon HUD, câu dẫn ở Sứ giả: chờ agent thiết kế.
 
 Agent code tự quyết [Đ], chủ dự án xem khi tiện:
