@@ -51,3 +51,4 @@ Theo thứ tự người chơi gặp: Thanh Trúc Lâm trước (heo, rắn, sơ
 1. Duyệt danh sách và thứ tự làm.
 2. Nguồn model cho gấu tuyết, bạch hổ, bọ cạp.
 3. Hình nhân gỗ thành khúc gỗ có tay (dựng bằng code) hay giữ người thở.
+4. Chiến trường Nhạn Môn Quan (chủ dự án chốt mục tiêu trận 28/12/2026, `chien-truong-bot.md` mục 10.1): hỏa pháo (Hỏa pháo trung quân) và tiễn tháp chưa có model, tạm dùng hình lính nỏ Tống (`jxm_118`), lính tiễn Liêu (`jxm_122`) phóng to; Tiên phong, Tướng quân, Nguyên soái hai phe tạm dùng lính Tống (037), lính Liêu (038) phóng to 1,5 tới 1,8 lần. Server có model riêng (Tống tiên phong, Tướng quân (Tống), Tống nguyên soái, Hỏa pháo trung quân trong bảng mẫu NPC), cần tra client JX2 trước khi vẽ mới. Chấm hỏa pháo, tướng trên bản đồ nhỏ đang là chấm tròn màu, chưa có icon.

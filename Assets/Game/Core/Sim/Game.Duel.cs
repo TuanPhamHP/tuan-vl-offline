@@ -269,6 +269,8 @@ namespace LacKiem.Sim
                 if (Bf == null) { if (near(x, y, r)) { Hit(m, p, k, sd); if (pk) FoeShove(m, sd); } return; }
                 var pl = Player; if (pl.Hp > 0 && JsMath.Hypot(pl.X - x, pl.Y - y) < r + pl.R) { Hit(m, pl, k, sd); if (pk) FoeShove(m, sd); }
                 foreach (var o in Allies.ToArray()) if (o.Hp > 0 && JsMath.Hypot(o.X - x, o.Y - y) < r + o.R) Hit(m, o, k, sd);
+                // NPC phe người chơi, hỏa pháo chưa ai chiếm (Game.ChienTruong.Npc.cs)
+                if (bfFoeHit.Count > 0) foreach (var o in bfFoeHit.ToArray()) if (o.Hp > 0 && JsMath.Hypot(o.X - x, o.Y - y) < r + o.R) Hit(m, o, k, sd);
             }
             Zone zone(double x, double y, double r, double delay, double dur, double every) =>
                 new Zone { Id = nid++, X = x, Y = y, R = r, T = -delay, Dur = dur, Every = every, Next = delay > 0 ? 0 : 0.1, Owner = m.Id, Skill = sd, Coef = co, Fx = sd.Fx, Color = sd.Color, Friendly = false };

@@ -1698,6 +1698,13 @@ namespace LacKiem.Runtime
                 // Đồng đội chiến trường vừa nói trên kênh chiến trường: bong bóng trên đầu
                 if (g.BfBubble(a) is string ab) PutBubble(aw, ab);
             }
+            // NPC phe người chơi ở chiến trường (lính, tướng, hỏa pháo): tên xanh như đồng đội, kèm cấp, thanh máu
+            foreach (var a in g.BfNpcMine)
+            {
+                if (a.Hp <= 0) continue;
+                var ap = WorldView.PosOf(a, al);
+                PutTag(Iso.W(ap.x, ap.y, HeadZ(g, a)), $"{a.Name} {Fmt.Num(a.Lvl)}", "#9ff0c4", a.Hp, a.St.HpMax, true);
+            }
             var cam = app.View.Cam; float half = cam.orthographicSize * cam.aspect + 1, halfH = cam.orthographicSize + 1; var cp = cam.transform.position;
             // Bot giang hồ hiện thân: tên theo màu chế độ PK như người chơi, nền tối; thanh máu hiện khi đã mất máu, đang đánh người chơi hay
             // không Luyện công

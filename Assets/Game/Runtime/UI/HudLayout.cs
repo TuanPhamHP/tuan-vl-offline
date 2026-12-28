@@ -1273,12 +1273,24 @@ namespace LacKiem.Runtime
                 var ov = app?.View?.Overview() as RenderTexture;
                 if (ov != null) { mmOv = true; mmInner.style.backgroundImage = new StyleBackground(Background.FromRenderTexture(ov)); }
             }
-            if (g.Qobjs.Count != mmObjs)
+            // Chiến trường (Game.ChienTruong.Npc.cs): hỏa pháo theo phe giữ, tướng đang đứng của hai phe; khóa đổi khi pháo đổi chủ, tướng ra, gục
+            // hay đi xa quá 4 ô thì dựng lại các chấm
+            string bfk = MmBfKey(g);
+            if (g.Qobjs.Count != mmObjs || bfk != mmBf)
             {
-                mmObjs = g.Qobjs.Count; mmMarks.Clear();
+                mmObjs = g.Qobjs.Count; mmBf = bfk; mmMarks.Clear();
                 foreach (var q in World.NpcsOf(m.Def.Id)) MmDot(q.X, q.Y, n, "#ffe3a1", 6);
                 if (m.Boss != null) MmDot(m.Boss.X, m.Boss.Y, n, "#ff5a5a", 8);
                 foreach (var o in g.Qobjs) MmDot(o.X, o.Y, n, "#ffcf3d", 7);
+                if (g.Bf != null)
+                    foreach (var q in g.BfNpcs)
+                    {
+                        if (q.A.Hp <= 0) continue;
+                        bool can = q.K.Type == ChienTruongMuc.CANNON, gen = q.K.Type >= ChienTruongMuc.PIONEER && q.K.Type <= ChienTruongMuc.MARSHAL;
+                        if (!can && !gen) continue;
+                        string col = q.Side == null ? "#c8c8c8" : q.Side == g.Bf.Side ? "#6fe07a" : "#ff6a5a";
+                        MmDot(q.A.X, q.A.Y, n, col, gen ? 9 : 7);
+                    }
             }
             var pp = MmP(g.Player.X, g.Player.Y, n);
             if ((pp - mmLast).sqrMagnitude > 0.09f)
@@ -1288,6 +1300,21 @@ namespace LacKiem.Runtime
             }
             int x = (int)Math.Floor(g.Player.X), y = (int)Math.Floor(g.Player.Y);
             if (x != mmX || y != mmY) { mmX = x; mmY = y; mmXY.text = $"({x}, {y})"; }
+        }
+
+        string mmBf;
+        /// <summary>Khóa các chấm chiến trường trên bản đồ nhỏ: phe giữ hỏa pháo, tướng còn đứng và chỗ đứng làm tròn 4 ô; null khi không ở trận</summary>
+        static string MmBfKey(Game g)
+        {
+            if (g.Bf == null || g.BfNpcs.Count == 0) return null;
+            var sb = new System.Text.StringBuilder();
+            foreach (var q in g.BfNpcs)
+            {
+                if (q.A.Hp <= 0) continue;
+                if (q.K.Type == ChienTruongMuc.CANNON) sb.Append('c').Append(q.Slot).Append(q.Side ?? "-");
+                else if (q.K.Type >= ChienTruongMuc.PIONEER && q.K.Type <= ChienTruongMuc.MARSHAL) sb.Append('g').Append(q.A.Id).Append(':').Append((int)(q.A.X / 4)).Append(',').Append((int)(q.A.Y / 4));
+            }
+            return sb.ToString();
         }
 
         /// <summary>Ô sim ra điểm trên ảnh minimap (hình thoi 2:1, như MapPanel)</summary>

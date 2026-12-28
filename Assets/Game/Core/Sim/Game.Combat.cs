@@ -1205,6 +1205,8 @@ namespace LacKiem.Sim
             if (Duel != null && Duel.Wait > 0 && (a == p || a.Id == Duel.MobId)) return;
             // Chiến trường: lúc chuẩn bị chưa ai đánh được ai, đứng trong vùng hòa bình (hậu doanh) thì không bị đánh
             if (Bf != null && BfPerson(a) && (Bf.Phase != "fight" || BfSafe(a))) return;
+            // NPC của trận (lính, tướng, hỏa pháo, Game.ChienTruong.Npc.cs) chỉ bị đánh lúc giao chiến
+            if (Bf != null && a.Kind == "bfn" && Bf.Phase != "fight") return;
             if (Bf?.Tmt != null) TmtDmg(a, src, v);
             if (a.Returning == true) v *= 0.2;
             if (dot && (a == p || IsDuelFoe(a))) v *= 1 - a.St.DotRed;
@@ -1271,6 +1273,7 @@ namespace LacKiem.Sim
                 foreach (var m in Mobs) if (m.Kind != "bf" && m.Kind != "pc" && Tr(m.Target) && (Allies.Count == 0 || m.Target == p.Id)) { m.Target = 0; m.Returning = true; }
             }
             else if (Bf != null && (a.Kind == "bf" || a.Kind == "ally")) BfDown(a, src);
+            else if (Bf != null && a.Kind == "bfn") BfNpcDown(a, src);
             else if (a.Kind == "mob")
             {
                 // Boss thế giới: không kinh nghiệm, không rơi đồ, kết đợt ở Sim/Game.WorldBoss.cs (kể cả khi bot giang hồ ra đòn cuối)
@@ -1551,7 +1554,7 @@ namespace LacKiem.Sim
         void TickMob(Actor m, double dt)
         {
             // Bot giang hồ đang giao chiến nằm tạm trong Mobs (Game.GiangHo.Pk.cs) nhưng do TickPcs điều khiển
-            if (m.Kind == "pc" || m.Kind == "bf") return;
+            if (m.Kind == "pc" || m.Kind == "bf" || m.Kind == "bfn") return;
             if (Duel != null && Duel.Wait > 0 && m.Id == Duel.MobId) return;
             if (m.State == "dead") return;
             var p = Player; var d = m.Def; double dp = Dist(m.X, m.Y, p.X, p.Y);
@@ -1841,7 +1844,12 @@ namespace LacKiem.Sim
                         var pets = Pets; bool hit = ProjTry(q, p);
                         for (int i = 0; !hit && i < pets.Count; i++) hit = ProjTry(q, pets[i]);
                         // Chiến trường: đạn của bot phe địch trúng cả đồng đội của người chơi
-                        if (Bf != null) { var al = Allies; for (int i = 0; !hit && i < al.Count; i++) hit = ProjTry(q, al[i]); }
+                        if (Bf != null)
+                        {
+                            var al = Allies; for (int i = 0; !hit && i < al.Count; i++) hit = ProjTry(q, al[i]);
+                            // NPC phe người chơi, hỏa pháo chưa ai chiếm (Game.ChienTruong.Npc.cs)
+                            var nm = bfFoeHit; for (int i = 0; !hit && i < nm.Count; i++) hit = ProjTry(q, nm[i]);
+                        }
                         // Đạn của boss thế giới trúng cả đồng đội và người chơi ảo giang hồ
                         else if (Wb != null && WbOwns(q.Owner)) { var al = Allies; for (int i = 0; !hit && i < al.Count; i++) hit = ProjTry(q, al[i]); var pc = Pcs; for (int i = 0; !hit && i < pc.Count; i++) hit = ProjTry(q, pc[i]); }
                     }
@@ -1888,7 +1896,7 @@ namespace LacKiem.Sim
                 else
                 {
                     var pets = Pets; ZoneTry(z, o, p); for (int i = 0; i < pets.Count; i++) ZoneTry(z, o, pets[i]);
-                    if (Bf != null) { var al = Allies; for (int i = 0; i < al.Count; i++) ZoneTry(z, o, al[i]); }
+                    if (Bf != null) { var al = Allies; for (int i = 0; i < al.Count; i++) ZoneTry(z, o, al[i]); var nm = bfFoeHit; for (int i = 0; i < nm.Count; i++) ZoneTry(z, o, nm[i]); }
                     // Vùng chiêu của boss thế giới trúng cả đồng đội và người chơi ảo giang hồ
                     else if (Wb != null && WbOwns(z.Owner)) { var al = Allies; for (int i = 0; i < al.Count; i++) ZoneTry(z, o, al[i]); var pc = Pcs; for (int i = 0; i < pc.Count; i++) ZoneTry(z, o, pc[i]); }
                     // Vùng chiêu boss Kiếm Đãng Yến Vân trúng cả đồng đội (Game.YenVan.Script.cs)

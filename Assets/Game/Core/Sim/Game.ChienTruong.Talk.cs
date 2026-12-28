@@ -49,9 +49,12 @@ namespace LacKiem.Sim
             public double CmdDownMine = -1e9, CmdDownFoe = -1e9;
             public readonly List<BfLine> Q = new List<BfLine>();
             public readonly Queue<string> Recent = new Queue<string>();
-            public readonly List<double> DownMine = new List<double>(), DownFoe = new List<double>();
+            /// <summary>Số thứ tự lệnh chỉ huy đã hô của phe ta [0], phe địch [1]; bậc tướng, chủ hỏa pháo, tướng còn sống đã thấy (cà khịa mục tiêu trận)</summary>
+            public readonly int[] Seq = new int[2], StageSeen = new int[2];
+            public readonly string[] CannonSeen = new string[3]; public bool CannonInit;
+            public readonly Dictionary<double, bool> GenAlive = new Dictionary<double, bool>();
             public int Mid, MidNew;
-            public bool PushMine, PushFoe, Guard, Half, Started, Late, Last, Ranked;
+            public bool Guard, Half, Started, Last, Ranked;
             public readonly Dictionary<double, string> Bub = new Dictionary<double, string>();
             public readonly Dictionary<double, double> BubT = new Dictionary<double, double>();
         }
@@ -155,7 +158,7 @@ namespace LacKiem.Sim
             s.ScoreT += ChienTruongTalk.TICK;
             if (s.ScoreT >= ChienTruongTalk.SCORE_EVERY) { s.ScoreT = 0; BfSys(s, "he", BfScoreText(ChienTruongTalk.SYS_SCORE)); }
             if (!s.Ranked && Bf.T >= ChienTruongTalk.RANK_AT) { s.Ranked = true; BfTalkRank(s); }
-            BfTalkMid(s); BfTalkPush(s); BfTalkRout(s); BfTalkClock(s);
+            BfTalkMid(s); BfTalkCmd(s); BfTalkObj(s); BfTalkClock(s);
         }
 
         /// <summary>Thay {a} {b} bằng điểm công cộng phe Tống, phe Liêu</summary>
@@ -211,13 +214,60 @@ namespace LacKiem.Sim
             }
         }
 
-        /// <summary>Một phe bắt đầu đẩy lên hậu doanh phe kia (đúng luật đẩy lên của bộ não, BfFront): chỉ huy phe đẩy hô dồn, phe bị đè hô gom quân</summary>
-        void BfTalkPush(BfTalkState s)
+        /// <summary>
+        /// Chỉ huy hô lệnh của sim (Game.ChienTruong.Lenh.cs, chủ dự án chốt 28/12/2026: lệnh của chỉ huy là tín hiệu cho cả phe): mỗi lệnh mới của
+        /// phe ta hô trên kênh phe, của phe địch có lúc hô to trên kênh chung. Sim đã giãn cách lệnh nên hô ngay, không chờ ORDER_GAP
+        /// </summary>
+        void BfTalkCmd(BfTalkState s)
         {
-            bool pm = BfFront(true, out _, out _, out _), pf = BfFront(false, out _, out _, out _);
-            if (pm && !s.PushMine) { BfOrder(s, true, "day", null, BfOutN(false), 1, false); BfOrder(s, false, "bi_de", null, 0, 3, false); }
-            if (pf && !s.PushFoe) { BfOrder(s, true, "bi_de", null, 0, 1, false); BfOrder(s, false, "day", null, BfOutN(true), 3, false); }
-            s.PushMine = pm; s.PushFoe = pf;
+            for (int i = 0; i < 2; i++)
+            {
+                bool mine = i == 0; var c = BfCmdOf(mine); if (c == null || c.Seq == s.Seq[i]) continue;
+                s.Seq[i] = c.Seq;
+                string key = c.Kind, ten = null; int n = 0; var t = c.Target != 0 ? Actor(c.Target) : null;
+                switch (key)
+                {
+                    case "danh_tuong": ten = t?.Name; break;
+                    case "giu_tuong": ten = Actor(c.GuardT)?.Name; break;
+                    case "phao": ten = Actor(c.ObjT)?.Name; break;
+                    case "don": ten = t?.Name; n = Bf.Series.TryGetValue(c.Target, out var sn) ? sn : 0; break;
+                    case "rut": n = c.Down.Count; break;
+                    case "day": n = BfOutN(!mine); break;
+                    case "cuoi_thua": case "cuoi_thang": case "cuoi_hoa": n = (int)Math.Abs(Math.Round(Bf.PubMine - Bf.PubTheirs)); break;
+                }
+                BfOrder(s, mine, key, ten, n, 1.5, true);
+            }
+        }
+
+        /// <summary>Cà khịa mục tiêu trận: tướng một phe ra thì phe kia chọc, tướng gục thì phe kia khoe, hỏa pháo đổi chủ thì phe chiếm khoe</summary>
+        void BfTalkObj(BfTalkState s)
+        {
+            var b = Bf;
+            for (int si = 0; si < 2; si++)
+            {
+                if (b.Stage[si] <= s.StageSeen[si]) continue;
+                s.StageSeen[si] = b.Stage[si]; string side = si == 0 ? Points.SIDE_TONG : Points.SIDE_LIEU;
+                var w = BfTalkWho(s, side != b.Side); if (w != null && BfP(s, ChienTruongTalk.P_MID)) BfKhia(s, w, "tuong_ra", null, 0, 2);
+            }
+            for (int i = 0; i < 3; i++)
+            {
+                string cs = BfCannonSide(i);
+                if (!s.CannonInit) { s.CannonSeen[i] = cs; continue; }
+                if (cs == s.CannonSeen[i]) continue; s.CannonSeen[i] = cs;
+                if (cs == null) continue;
+                var w = BfTalkWho(s, cs == b.Side); if (w != null && BfP(s, ChienTruongTalk.P_MID)) BfKhia(s, w, "chiem_phao", null, 0, 1.5);
+            }
+            s.CannonInit = true;
+            foreach (var n in BfNpcs)
+            {
+                if (n.K.Type < ChienTruongMuc.PIONEER || n.K.Type > ChienTruongMuc.MARSHAL) continue;
+                bool alive = n.A.Hp > 0;
+                if (s.GenAlive.TryGetValue(n.A.Id, out var was) && was && !alive)
+                {
+                    var w = BfTalkWho(s, n.Side != b.Side); if (w != null && BfP(s, ChienTruongTalk.P_CMD_DOWN)) BfKhia(s, w, "ha_tuong", n.A.Name, 0, 1.5);
+                }
+                s.GenAlive[n.A.Id] = alive;
+            }
         }
         /// <summary>Số người còn sống của phe đang đứng ngoài vùng hòa bình (mine: phe người chơi)</summary>
         int BfOutN(bool mine)
@@ -228,26 +278,10 @@ namespace LacKiem.Sim
             return n;
         }
 
-        /// <summary>Một phe gục nhiều trong RECENT giây (nhiều hơn gấp đôi phe kia): chỉ huy phe đó hô rút</summary>
-        void BfTalkRout(BfTalkState s)
-        {
-            double from = s.T - ChienTruongTalk.RECENT;
-            s.DownMine.RemoveAll(t => t < from); s.DownFoe.RemoveAll(t => t < from);
-            int dm = s.DownMine.Count, df = s.DownFoe.Count;
-            if (dm >= ChienTruongTalk.RUT_N && dm > 2 * df) BfOrder(s, true, "rut", null, dm, 1, false);
-            if (df >= ChienTruongTalk.RUT_N && df > 2 * dm) BfOrder(s, false, "rut", null, df, 1, false);
-        }
-
-        /// <summary>Cuối trận: còn LATE giây thì chỉ huy hô theo điểm, còn LAST giây thì phe đang thắng chọc, phe đang thua chống chế</summary>
+        /// <summary>Cuối trận: còn LAST giây thì phe đang thắng chọc, phe đang thua chống chế (lệnh ba phút cuối là lệnh của sim, BfTalkCmd)</summary>
         void BfTalkClock(BfTalkState s)
         {
             double left = BattleLeft; int diff = (int)Math.Round(Bf.PubMine - Bf.PubTheirs), ad = Math.Abs(diff);
-            if (!s.Late && left <= ChienTruongTalk.LATE)
-            {
-                s.Late = true;
-                BfOrder(s, true, diff > 0 ? "cuoi_thang" : diff < 0 ? "cuoi_thua" : "cuoi_hoa", null, ad, 1, true);
-                BfOrder(s, false, diff > 0 ? "cuoi_thua" : diff < 0 ? "cuoi_thang" : "cuoi_hoa", null, ad, 3, true);
-            }
             if (!s.Last && left <= ChienTruongTalk.LAST)
             {
                 s.Last = true; if (diff == 0) return;
@@ -260,14 +294,13 @@ namespace LacKiem.Sim
         }
 
         /// <summary>
-        /// Một người vừa gục dưới tay người phe kia (Game.ChienTruong.cs BfDown, sau khi tính liên trảm n của người hạ): đếm người gục gần đây;
-        /// người hạ chạm mốc liên trảm thì khoe, phe kia cay, chỉ huy phe kia hô dồn; bot phe địch hạ người chơi thì chọc; chỉ huy gục thì phe kia
-        /// cà khịa. Chỉ đọc
+        /// Một người vừa gục dưới tay người phe kia (Game.ChienTruong.cs BfDown, sau khi tính liên trảm n của người hạ): người hạ chạm mốc liên
+        /// trảm thì khoe, phe kia cay (lệnh dồn kẻ liên trảm là lệnh của sim, BfTalkCmd); bot phe địch hạ người chơi thì chọc; chỉ huy gục thì phe
+        /// kia cà khịa. Chỉ đọc
         /// </summary>
         void BfTalkDown(Actor v, double kid, int n)
         {
             var s = bft; if (s == null || !BfTalkLive) return;
-            (v.Kind == "bf" ? s.DownFoe : s.DownMine).Add(s.T);
             bool byMe = kid == Player.Id; var killer = byMe ? null : BfSpk(s, kid);
             if (Array.IndexOf(ChienTruongTalk.STREAKS, n) >= 0)
             {
@@ -275,7 +308,6 @@ namespace LacKiem.Sim
                 {
                     var w = BfTalkWho(s, false);
                     if (w != null && BfP(s, ChienTruongTalk.P_BOAST)) BfKhia(s, w, "me_lien_tram", Player.Name, n, 1.5);
-                    BfOrder(s, false, "don", Player.Name, n, 3, false);
                 }
                 else if (killer != null)
                 {
@@ -286,7 +318,6 @@ namespace LacKiem.Sim
                         var r = BfTalkWho(s, !killer.Mine, killer);
                         if (r != null && BfP(s, ChienTruongTalk.P_REPLY)) BfKhia(s, r, "lien_tram_cay", killer.A.Name, n, 4);
                     }
-                    BfOrder(s, !killer.Mine, "don", killer.A.Name, n, 2, false);
                 }
             }
             if (v == Player && killer != null && !killer.Mine && BfP(s, ChienTruongTalk.P_TAUNT_ME)) BfKhia(s, killer, "chet_me", Player.Name, 0, 1.2);

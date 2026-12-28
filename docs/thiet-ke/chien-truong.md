@@ -99,6 +99,7 @@ Chủ dự án duyệt ngày 24/12/2026 trên trang duyệt. Các mục dưới 
 - **NPC báo danh (25/12/2026, chủ dự án chốt khi làm bảng Thế Giới):** hai NPC của server ở Biện Kinh đã có trong bản đồ, Triệu Diên Niên nhận phe Tống (`ChienTruong.SIGNUP_TONG` = `jx200_27`, script server gọi là Tiểu Phương) và Tiêu Viễn Lâu nhận phe Liêu (`SIGNUP_LIEU` = `jx200_28`, Tiểu Ngọc). Hộp thoại: chưa có phe thì gia nhập phe của NPC (một lần, `Game.JoinSideAt`); đúng phe thì báo danh vào trận (`Game.SignUp`, `SignUpWhy`) và đổi thưởng chiến trường; sai phe thì chỉ sang NPC phe mình. `ChienTruong.SignupOf(phe)` cho NPC của phe (chưa có phe thì NPC phe Tống). Lệnh chat "chiến trường" vẫn là lối tắt.
 - **Quân Công Chương và thưởng thêm KSG (chủ dự án chốt 27/12/2026, `docs/thiet-ke/mon-pho-ban.md` mục 2.2):** chọn trước ở NPC báo danh Chương, Đại, Huy Hoàng hay Vinh Dự (`Game.QcChoose`), hết trận `EndBattle` tự trừ một cái. Công trạng nhân 2, 5, 10, 14; kinh nghiệm trận đầu trong ngày nhân 1,5, 2, 2,5, 3 như server và công báo CN 2007 (VNG hiện nay nhân 2 tới 5 và nhân cả điểm tích lũy, không theo); điểm tích lũy không nhân; Huân chương anh hùng thua (hay hòa) 1, 2, 3, 4, thắng 2, 3, 4, 5. Thưởng thêm của KSG cho Nhạn Môn Quan: hệ số 1, 2, 5, 10, 14 theo loại cộng 1 khi thắng, thêm `2 × hệ số` Huân chương anh hùng khóa và `20 × hệ số` Hộp Quà Sự Kiện (trước là 10 × (1 + thắng)). Phần +5.000.000 kinh nghiệm JX2 của lần nhận đầu trong ngày lúc này bỏ, nay đã thêm (mục dưới); không làm Mộc Rương, công trạng võ lâm, mặt nạ Gián Điệp.
 - **Thêm 5.000.000 kinh nghiệm JX2 ở lần nhận thưởng đầu tiên trong ngày (chủ dự án chốt 27/12/2026):** theo `sign_up_npc.lua` `get_all_award`, trận chính khi bộ đếm nhận kinh nghiệm trong ngày còn 0 thì cộng kinh nghiệm trận (nhân Quân Công Chương) rồi `ModifyExp(5000000)` không nhân. Game chỉ có trận chính và thưởng ngay khi hết trận, nên phần này đi cùng kinh nghiệm trận đầu mỗi ngày (`ChienTruong.K_XP`), quy theo cấp bằng `WorldBoss.Xp` (`ChienTruong.XP_DAY_JX2`); trận thứ hai trở đi trong ngày không có. Rời trận giữa chừng không thưởng nên cũng không tính lượt nhận.
+- **Mục tiêu trận, vai bot, lệnh chỉ huy, bot ở xa (chủ dự án chốt 28/12/2026, `chien-truong-bot.md` mục 10):** làm lính, Hiệu úy, Đô thống, chuỗi tướng theo ngưỡng điểm (hạ Nguyên soái là thắng ngay), ngự đạo và ba hỏa pháo đổi chủ trong một vòng, theo số của server (máu chia 10 như đã duyệt); năm vai bot (tiên phong, thủ, hỗ trợ, du kích, nhặt điểm), bỏ treo máy; gom quân khi hồi sinh, đợt dồn theo sự kiện, lúc lặng sau đợt, bot làm theo lệnh chỉ huy; bot ở xa người chơi tính giản lược. Người chơi Nguyên soái làm chỉ huy để sau. Thay phần vòng 3 (lính, sĩ quan, chuỗi tướng, tiễn tháp, ngự đạo) và phần hỏa pháo của vòng 5 trong lộ trình mục 8; hòm, nạn dân, thôn giữa (thổ dân) vẫn là vòng 5. Khai chiến báo thêm "Hạ Nguyên soái phe địch là thắng ngay".
 - **Tối thiểu 5.000.000 kinh nghiệm ở lần nhận đầu trong ngày (chủ dự án 28/12/2026):** cả phần kinh nghiệm của lần nhận đầu (kinh nghiệm trận nhân Quân Công Chương cộng 5.000.000 JX2 quy đổi) không dưới 5.000.000 (`ChienTruong.XP_DAY_MIN`); cấp tối đa thì vẫn 0.
 
 ## 10. Tiến độ
@@ -116,6 +117,8 @@ Chủ dự án duyệt ngày 24/12/2026 trên trang duyệt. Các mục dưới 
 - Chưa làm ở vòng này: màu tên theo phe, bảng điểm trên HUD, đồng hồ (vòng 4); hiệu năng vẽ 45 người trên điện thoại (vòng 6).
 
 **Kênh chiến trường (28/12/2026), xong, câu chờ duyệt:** bot chỉ huy mỗi phe hô lệnh theo diễn biến thật của trận, bot hai phe cà khịa, thông báo và lời NPC chép đúng server, trên hai kênh như server (kênh chung `ct`, kênh phe `phe`), có trần tần suất, chỉ đọc state, ngẫu nhiên riêng (`chien-truong-bot.md` mục 8, test `ChienTruongTalkTests`). Đề xuất làm bot thực hơn (vai trò, mục tiêu trận theo server, nhịp trận, bot ở xa tính giản lược) chờ duyệt ở `chien-truong-bot.md`.
+
+**Mục tiêu trận, vai bot, lệnh chỉ huy, bot ở xa (28/12/2026), xong:** theo `chien-truong-bot.md` mục 10 (code `Game.ChienTruong.Npc.cs`, `Game.ChienTruong.Lenh.cs`, số `Data/ChienTruongMuc.cs`, `Data/BfAi.cs`; test `ChienTruongMucTests`). Còn vòng 5 (hòm, nạn dân, thổ dân, Tuyết hận), vòng 6 (hiệu năng trên điện thoại, Quân nhu quan).
 
 ## 11. Chưa chốt
 
@@ -174,3 +177,27 @@ Kênh chiến trường làm ngày 28/12/2026 theo `chien-truong-bot.md` mục 8
 ### 11.2 Số của kênh chiến trường [Đ]
 
 Trần 8 câu của bot mỗi 60 giây trên hai kênh, cà khịa tối đa 4; hai câu cách nhau ít nhất 3 giây; lệnh của một chỉ huy cách nhau 30 giây, cùng loại lệnh 120 giây; chỉ huy gục thì phe kia cà khịa mỗi 240 giây; thôn giữa giữ trạng thái mới 3 giây mới hô; rút khi phe mình gục từ 4 người trong 15 giây; mốc liên trảm 3, 5, 8, 12; kêu cứu khi phe kia đông hơn từ 3 người. Mọi số ở `Data/ChienTruongTalk.cs`.
+
+### 11.3 Câu kênh chiến trường cho mục tiêu trận (agent code viết 28/12/2026, chờ duyệt)
+
+Lệnh mới của chỉ huy phe ta trên kênh phe ({ten} là tên tướng hay tên pháo):
+
+- Tướng phe kia vừa ra (`danh_tuong`): “{ten} ra rồi, dồn hết vào nó ae!”; “Bỏ hết, tập trung đánh {ten}, hạ nó là ăn to”; “Tướng bên nó ra rồi kìa, [quây|úp] {ten} lại”.
+- Tướng phe mình bị áp sát (`giu_tuong`): “{ten} của mình bị úp rồi, ai gần về đỡ tướng!”; “Về giữ {ten} đi ae, tướng nằm là [toang|xong phim]”.
+- Pháo giữa chưa phải của mình (`phao`): “Ra chiếm pháo giữa đi ae, pháo bắn đau lắm”; “Ai rảnh ra cướp {ten} giùm cái”.
+
+Chỉ huy phe địch hô to trên kênh chung: “Phe {phe} dồn {ten} cho t, hạ tướng là thắng!” (`danh_tuong`); “Đụng vào {ten} là nằm nha bọn {phe2}” (`giu_tuong`); “Pháo giữa là của phe {phe}, đứa nào lại gần là ăn đạn” (`phao`).
+
+Cà khịa trên kênh chung:
+
+- Tướng phe kia vừa ra (`tuong_ra`): “Tướng {phe2} ra rồi kìa, sắp thua tới nơi =))”; “Bên {phe2} phải gọi tướng ra đỡ rồi, yếu thế”.
+- Tướng phe kia vừa gục (`ha_tuong`): “Hạ được {ten} rồi, dễ ợt”; “{ten} nằm rồi ae, tướng gì mà mỏng thế”.
+- Phe người nói vừa chiếm một hỏa pháo (`chiem_phao`): “Pháo về tay phe {phe} rồi nha”; “Ăn đạn pháo đi bọn {phe2} ơi”.
+
+Thông báo chép đúng server (không cần duyệt câu): tướng xuất hiện, bị bức xuất hiện (`npc_death.lua` 147–214, `mainbattle_head.lua` 343–438), hạ Nguyên soái (`npc_death.lua` 224–232), trúng hỏa pháo (`injure_timer.lua` 20). Câu báo phe chiếm hỏa pháo (“Phe {phe} đã chiếm hỏa pháo giữa.”) do agent code viết vì server không báo.
+
+Lệnh chỉ huy cũ (dồn, bị đè, rút, dồn kẻ liên trảm, ba phút cuối) nay do sim ra theo thế trận và bot làm theo (`chien-truong-bot.md` mục 10.3); câu giữ như mục 11.1. Số của lệnh ở `Data/BfAi.cs`, thay các số lệnh ở mục 11.2.
+
+### 11.4 Người chơi làm chỉ huy
+
+Người chơi có quân hàm Nguyên soái làm chỉ huy phe ta (`chien-truong-bot.md` mục 9 điểm 6): chủ dự án để sau, chỉ huy vẫn là bot.

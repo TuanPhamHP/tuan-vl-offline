@@ -48,7 +48,7 @@ namespace LacKiem.Tests
             return full = new FullRun { Rows = new List<BfTalkRow>(g.BfTalkTrace), Logs = logs, BubbleTicks = bub, Dropped = g.BfTalkDropped };
         }
 
-        static readonly HashSet<string> EVENT_ORDERS = new HashSet<string> { "giu", "lay_lai", "day", "bi_de", "rut", "don", "cuoi_thang", "cuoi_thua", "cuoi_hoa" };
+        static readonly HashSet<string> EVENT_ORDERS = new HashSet<string> { "giu", "lay_lai", "day", "bi_de", "rut", "don", "cuoi_thang", "cuoi_thua", "cuoi_hoa", "danh_tuong", "giu_tuong", "phao" };
 
         [Test]
         public void HoKhiCoSuKien()

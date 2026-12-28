@@ -1,6 +1,6 @@
 # Bot ảo chiến trường Tống Liêu thực hơn
 
-Bản đề xuất ngày 28/12/2026 của agent code, **chờ chủ dự án duyệt**. Riêng C4 (chỉ huy hô lệnh, bot cà khịa trên kênh chiến trường) đã làm vì rẻ, câu mới chờ duyệt ở mục 11 của `chien-truong.md`. Các mục C1, C2, C3, C5 chưa code, chưa đổi luật trận nào. Luật trận hiện có nằm ở `chien-truong.md`, bộ não bot ở `pk-ai.md` mục 5.
+Bản đề xuất ngày 28/12/2026 của agent code. C4 (chỉ huy hô lệnh, bot cà khịa trên kênh chiến trường) làm trước vì rẻ. Chủ dự án chốt C1, C2, C3, C5 cùng ngày (mục 10) và đã làm; câu mới chờ duyệt ở mục 11 của `chien-truong.md`. Luật trận ở `chien-truong.md`, bộ não bot ở `pk-ai.md` mục 5.
 
 ## 1. Yêu cầu của chủ dự án (28/12/2026)
 
@@ -148,7 +148,7 @@ Code ở `Core/Sim/Game.ChienTruong.Talk.cs`, câu và số ở `Core/Data/Chien
 
 ## 9. Các điểm cần chủ dự án chốt
 
-Mỗi điểm có phương án đề xuất trước, sau đó là các phương án khác.
+Mỗi điểm có phương án đề xuất trước, sau đó là các phương án khác. Chủ dự án đã chốt ngày 28/12/2026 (mục 10): điểm 1, 3, 4, 5 theo đề xuất; điểm 2 năm vai, bỏ treo máy; điểm 6 để sau.
 
 1. **Mục tiêu trận làm trước (C2).** Đề xuất: lính, sĩ quan, chuỗi tướng, ngự đạo cộng ba hỏa pháo trong một vòng. Khác: chỉ chuỗi tướng cùng lính, sĩ quan; làm đủ mọi mục tiêu đã duyệt (thêm thổ dân, nạn dân, hòm); chỉ thêm điểm giữ thôn giữa, không theo server.
 2. **Vai trò bot (C1).** Đề xuất: sáu vai theo hồ sơ giang hồ, tỉ lệ ở mục 4, có 10% treo máy. Khác: năm vai, bỏ treo máy; giữ ba nhóm chỗ đứng hiện có, chỉ thêm tính cách rút sớm, đuổi sâu.
@@ -157,3 +157,69 @@ Mỗi điểm có phương án đề xuất trước, sau đó là các phương
 5. **Bot nghe lệnh chỉ huy (nối C4 với C3).** Đề xuất: có, lệnh dồn, rút, gom quân của chỉ huy thành tín hiệu cho cả phe. Khác: lệnh chỉ là chat, bot vẫn tự quyết như bây giờ.
 6. **Người chơi làm chỉ huy.** Đề xuất: người chơi có quân hàm Nguyên soái thì bot chỉ huy phe ta nhường, người chơi ra lệnh bằng nút hay lệnh chat (tổng tấn công lúc chuẩn bị, dồn, rút) như quyền của Nguyên soái trong server. Khác: chỉ huy luôn là bot; để sau.
 7. **Câu của kênh chiến trường (C4).** Duyệt bộ câu ở mục 11 của `chien-truong.md`, mức trần (8 câu mỗi phút, cà khịa 4) và việc chỉ huy phe địch thỉnh thoảng hô to trên kênh chung.
+
+## 10. Quyết định của chủ dự án (28/12/2026) và phần đã làm
+
+Chủ dự án chốt ngày 28/12/2026 theo mục 9: điểm 1, 3, 4, 5 theo phương án đề xuất; điểm 2 chọn năm vai, bỏ treo máy; điểm 6 (người chơi Nguyên soái làm chỉ huy) để sau, chỉ huy vẫn là bot (mục 11). Cơ chế như nhau cho người chơi và bot: người chơi hạ được lính, tướng, chiếm được pháo, được điểm như bot. Các số dưới đây là [Đ] trừ chỗ ghi nguồn server.
+
+### 10.1 C2: mục tiêu trận theo server
+
+Code ở `Core/Sim/Game.ChienTruong.Npc.cs`, số và chỗ đứng ở `Core/Data/ChienTruongMuc.cs` (mỗi số ghi tệp, dòng nguồn).
+
+- **NPC mỗi phe lúc khai chiến** (`RunMission`, `mission.lua` 46–86): 10 lính (xen kẽ cận chiến và cung nỏ như `tNpcInfo` có hai mẫu, chọn 10 trong 35 chỗ của `position.lua` rải đều), 3 Hiệu úy, 2 Đô thống, 2 tiễn tháp. Cấp, máu, lực tay, phòng thủ lấy từ bảng mẫu NPC của server (`pak_settings_s/38ebcb17.txt`), máu chia 10 như đã duyệt ngày 24/12: lính 5.000 máu, đánh 1.000 tới 1.200 (cung nỏ 800 tới 1.000), cấp 60; Hiệu úy 20.000, 2.500, phòng 20%, cấp 65; Đô thống 200.000, 1.500, cấp 65; Tiên phong 2.000.000, 5.000 tới 6.000, phòng 20%, cấp 80; Tướng quân 5.000.000, 8.000 tới 10.000, phòng 20%, cấp 85; Nguyên soái 150.000.000, 12.000 tới 15.000, phòng 70%, cấp 90. Lực tay không chia (đã duyệt chỉ chia máu), nên lính, tướng đánh rất đau với nhân vật cấp 40 tới 60; nếu chủ dự án muốn nhẹ hơn thì cần chốt thêm.
+- **NPC đánh**: tìm kẻ địch gần nhất (người phe kia, NPC, pháo không cùng phe) trong 7 tới 10 ô quanh mình, đuổi trong dây buộc 10 tới 14 ô tính từ chỗ đứng, đánh mỗi giây (cột thời gian mỗi đòn 18 khung), hết địch thì về chỗ. Lính gục sinh lại ở mốc mỗi 3 phút giao chiến (`timer.lua` 95–99).
+- **Điểm** (`npc_death.lua` 54–113): người phe kia hạ NPC được điểm cá nhân và phe được điểm công cộng: lính 1, Hiệu úy 2, Đô thống 3, Tiên phong 15, Tướng quân 20, Nguyên soái 30, pháo 8; điểm cá nhân từ lính tối đa 200 mỗi trận (điểm công cộng vẫn cộng). Độ tích cực của người chơi cộng 20 khi hạ lính, sĩ quan, 80 khi hạ tướng, pháo. NPC hạ NPC chỉ đếm cho chuỗi tướng, không ai được điểm.
+- **Chuỗi tướng** (`npc_death.lua` 140–242, `mainbattle_head.lua` 334–444): hết Hiệu úy và Đô thống thì Tiên phong ra; hết Đô thống và Tiên phong thì Tướng quân ra; hết Tướng quân và Tiên phong thì Nguyên soái ra; hoặc điểm công cộng của phe kia (xét mỗi khi người hạ NPC, như server) đạt 100, 200, 400 nhân số người phe này (20 hay 25). Tướng ra thì các lớp dưới đã gục sống lại. Hạ Nguyên soái là phe kia thắng ngay. Câu báo chép đúng server.
+- **Ngự đạo** (`mission.lua` 26–34, `trap_royal_road.lua`, `mainbattle_head.lua` 354–376): dải trap của server đổi thành ô chặn trên bản sao riêng của bản đồ trận (bản đồ lưu chung không bị đụng); Tướng quân của phe nào ra thì tiễn tháp phe đó mất, ngự đạo phe đó mở. Tiễn tháp của server có 100 triệu máu và đánh 1 nên ở đây bất tử và không đánh.
+- **Ba hỏa pháo** (`position.lua` 256–260, `injure_timer.lua`, `mainbattle_head.lua` 105–144, 189–210): khẩu giữa chưa ai chiếm (game không có trận Pháo đài), khẩu bên phe nào của phe đó; 120.000 máu (1.200.000 chia 10); ai hạ thì pháo đổi sang phe người hạ và sinh lại đầy máu; mỗi 10 giây bắn mọi người không cùng phe trong tầm (khẩu giữa 37,6 ô, khẩu bên 28,2 ô, tức 80 và 60 đơn vị của server), trúng theo tỉ lệ của hệ phái và mất thẳng 600 tới 1.000 máu (`tRouteHurt`). Khẩu chưa ai chiếm bắn mọi người. Nhánh kiểu cũ không mang số hệ phái thì tính như hệ phái thường.
+- **Hình**: NPC dùng model quái sẵn có (lính Tống 037, lính Liêu 038, phóng to cho sĩ quan, tướng); hỏa pháo, tiễn tháp tạm dùng hình lính nỏ, chưa có model riêng (ghi ở `giao-dien/quai-3d.md` mục 4).
+- **Giao diện**: bảng chiến trường thêm dòng tướng địch, tướng ta (tên, phần trăm máu, hay sĩ quan còn lại khi chưa ra), chủ ba hỏa pháo, ngự đạo đã mở; bản đồ nhỏ có chấm hỏa pháo (xanh ta, đỏ địch, xám trống) và chấm tướng; NPC phe ta có tên xanh trên đầu. Bảng thu gọn theo nút đã có.
+
+### 10.2 C1: năm vai
+
+Code ở `Core/Sim/Game.ChienTruong.Lenh.cs` (chia vai) và `Game.ChienTruong.Brain.cs` (chấm mục tiêu, chỗ đứng, ngưỡng rút), số ở `Data/BfAi.cs`.
+
+- Tỉ lệ: tiên phong 28%, thủ 28%, hỗ trợ 10%, du kích 17%, nhặt điểm 17% (10% của treo máy chia cho tiên phong, thủ mỗi vai 3, du kích, nhặt điểm mỗi vai 2). Hỗ trợ là người nhánh hỗ trợ (Nga Mi Phật gia, Thúy Yên Hoa tiên, Dương Gia Cung kỵ, Minh Giáo Trận) tới đủ phần; tiên phong là người hiếu chiến nhất; du kích vừa hiếu chiến vừa hài hước; nhặt điểm chăm cày nhất; còn lại thủ. Một trận 19 bot ra 5, 6, 2, 3, 3.
+- Chỗ đứng khi chưa thấy địch: tiên phong ở hàng chặn phía trước thôn giữa, du kích ở hai cánh, thủ quanh thôn giữa, hỗ trợ sau tâm đội 2 ô, nhặt điểm tới gần lính, sĩ quan, pháo không cùng phe gần nhất.
+- Chấm mục tiêu: tiên phong cộng khi nhắm người, trừ khi nhắm NPC; nhặt điểm cộng mạnh khi nhắm NPC; du kích cộng theo máu đã mất và khi kẻ địch đứng lẻ; tướng phe kia, pháo cộng thêm cho mọi vai; NPC mà 8 người cùng đánh vẫn cần quá 120 giây thì không nhắm (Nguyên soái) trừ khi có lệnh.
+- Ngưỡng rút: tiên phong 12% máu, hỗ trợ 30%, còn lại 20%.
+
+### 10.3 C3: lệnh chỉ huy và nhịp trận
+
+Code ở `Game.ChienTruong.Lenh.cs`. Mỗi giây chỉ huy mỗi phe xem thế trận và ra lệnh theo thứ tự ưu tiên, mỗi loại lệnh cách nhau 120 giây, hai lệnh cách nhau 30 giây trừ lệnh gấp. Lệnh là tín hiệu cho cả phe trong một khoảng thời gian; kênh chiến trường đọc lệnh này để chỉ huy hô (không còn tự xét thế trận như bản C4 đầu).
+
+- Ba phút cuối: thua thì dồn tới hết giờ, hòa thì dồn, thắng thì cả phe lùi giữ (lệnh gấp).
+- Dồn đánh tướng: tướng phe kia ra mà cả phe dồn kịp (nửa lực đánh của phe hạ trong 120 giây) thì mọi vai trừ hỗ trợ kéo tới tướng 75 giây (lệnh gấp).
+- Giữ tướng: tướng phe mình có từ 2 kẻ địch trong 12 ô thì thủ, hỗ trợ về quanh tướng 30 giây.
+- Rút: phe mình gục từ 4 người trong 15 giây, nhiều hơn gấp đôi phe kia, thì 20 giây cả phe lùi về chỗ cách thôn giữa 8 ô phía hậu doanh mình, ai dưới 50% máu thì về hậu doanh, kèm gom quân 30 giây.
+- Dồn lên: phe mình đông hơn rõ ở tiền tuyến, hay yên ắng 10 giây ngoài lúc lặng, thì đợt dồn 75 giây; hết đợt là lúc lặng 40 giây (đứng giữ chỗ, đi tuần, không đi tìm địch).
+- Bị đè: phe kia đẩy tới sát hậu doanh thì gom quân 30 giây.
+- Chiếm pháo: pháo giữa chưa phải của phe mình mà ở tiền tuyến có từ 5 người thì thủ, nhặt điểm tới pháo 60 giây.
+- Dồn kẻ liên trảm: kẻ địch liên trảm từ 3 mạng thì 30 giây mọi bot cộng điểm khi nhắm nó.
+- Gom quân khi hồi sinh: bot dậy ở hậu doanh chờ tới khi có 4 người cùng phe đã hồi đầy trong hậu doanh (kể cả người chơi), hay chờ quá 20 giây (30 giây khi có lệnh gom quân), rồi ra cùng lúc.
+
+### 10.4 C5: bot ở xa
+
+Code ở `Game.ChienTruong.Lenh.cs` và `Game.ChienTruong.Brain.cs`. Cách người chơi tới 22 ô là gần (bộ não đủ); 22 tới 40 ô là tầm trung (chọn lại mục tiêu mỗi giây thay vì nửa giây); xa hơn thì giản lược: không chạy bộ não đánh, mỗi giây tìm kẻ địch gần nhất trong tầm thấy, đuổi tới 6 ô rồi gây sát thương bằng lực tay nhân hệ số đòn trung bình của bộ chiêu, trừ phòng như công thức đòn thật, 1,2 đòn mỗi giây, gieo 0,6 tới 1,4 (Rng của trận); kẻ địch gục thì tính điểm, liên trảm như đòn thật. Việc mỗi nhịp của bộ não (hồi chiêu, máu, bình) của bot ở xa gộp mỗi 0,25 giây. Trần hiện thân không đổi. Thêm hai chỗ nhẹ máy cho mọi bot: kế giữ chỗ tính lại mỗi 0,5 giây thay vì mỗi nhịp; đi tới chỗ xa hơn 12 ô thì theo đường đã tìm, tìm lại mỗi 2 giây hay khi chỗ tới dời xa, không thử đường thẳng dài mỗi nhịp.
+
+**Đo** (`ChienTruongMucTests.DoThoiGianMoiNhip`, [Explicit]; người chơi Võ Đang cấp 60 đứng ở hậu doanh, 3 phút giao chiến, 3.600 nhịp, cùng hạt giống, mỗi bản chạy hai lần, máy đang chạy việc khác):
+
+| Bản | Thời gian xử lý trận mỗi nhịp | Hạ ta : địch trong 3 phút |
+|---|---|---|
+| origin/main trước C1–C5 (cùng cách đo, `TmpBench` tạm) | 1,89 và 1,77 ms | 39 : 36 |
+| C1–C3, C2 có NPC, chưa nhớ kế giữ chỗ, giản lược tắt | 2,77 và 2,71 ms | 38 : 21 |
+| Bản cuối, giản lược tắt | 1,34 và 1,26 ms | 27 : 27 |
+| Bản cuối, giản lược bật | 1,33 và 1,34 ms | 45 : 20 |
+
+Phần tốn nhất hóa ra là kế giữ chỗ và tìm đường đường thẳng dài mỗi nhịp, không phải bộ não đánh; nhớ kế giữ chỗ và đi theo đường đã tìm làm thời gian mỗi nhịp còn khoảng một nửa. Giản lược cho bot ở xa ngang thời gian với bộ não đủ ở lần đo này (người chơi đứng ở hậu doanh nên phần lớn giao tranh ở xa), số mạng mỗi phút vẫn cùng cỡ. Chưa đo trên điện thoại.
+
+### 10.5 Bộ đo, test
+
+Test ở `Tests/EditMode/ChienTruongMucTests.cs`: khai chiến có đủ lính, sĩ quan, tiễn tháp, ba pháo, ngự đạo chặn; người chơi hạ NPC được điểm như bot, lính sinh lại ở mốc 3 phút; hết sĩ quan thì Tiên phong ra và sĩ quan sống lại; ngưỡng điểm bức tướng tới Nguyên soái, ngự đạo mở khi Tướng quân ra, hạ Nguyên soái thắng ngay; người chơi chiếm pháo giữa, pháo bắn bot phe kia; vai theo hồ sơ, không treo máy; tướng địch ra thì chỉ huy ra lệnh dồn đánh tướng và bot kéo tới; gom quân khi hồi sinh; bot ở xa đánh giản lược vẫn ra mạng; bot Dương Gia Thương Kỵ tung Bôn Lang Thương. Các test chấm mục tiêu cũ dùng bot vai thủ và tắt giản lược để xét đúng lớp chiến thuật. Kết quả bộ đo chiến trường (`Tools/Sim` `ct`) đổi theo luật mới; sim 64 giờ không vào chiến trường nên mốc sim không đổi, không chạy.
+
+## 11. Chưa chốt
+
+- Người chơi có quân hàm Nguyên soái làm chỉ huy phe ta (mục 9 điểm 6): chủ dự án để sau; chỉ huy vẫn là bot.
+- Lực tay của NPC giữ đúng bảng mẫu server (không chia), lính đánh 1.000 mỗi giây, Nguyên soái 12.000 tới 15.000: với nhân vật cấp 40 tới 60 là rất đau. Có thể chia lực tay theo cùng tỉ lệ với máu nếu chủ dự án muốn.
+- Câu mới của lệnh dồn đánh tướng, giữ tướng, chiếm pháo và cà khịa tướng ra, hạ tướng, chiếm pháo ghi ở mục 11 của `chien-truong.md`.
+- Model riêng cho hỏa pháo, tiễn tháp, tướng hai phe (`giao-dien/quai-3d.md` mục 4).

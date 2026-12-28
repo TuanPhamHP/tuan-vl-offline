@@ -32,6 +32,11 @@ namespace LacKiem.Tests
         }
 
         static List<Actor> Foes(Game g) => g.Mobs.Where(m => m.Kind == "bf").ToList();
+        /// <summary>
+        /// Đồng đội vai thủ (Data/BfAi.cs R_GUARD, chủ dự án chốt vai 28/12/2026): vai này không cộng điểm khi nhắm người, giữ thôn giữa khi chưa
+        /// thấy địch, nên các test chấm mục tiêu, giữ thôn giữa của lớp chiến thuật đội dùng vai này cho khỏi lẫn phần theo vai
+        /// </summary>
+        static Actor Guard(Game g, int skip = 0) => g.Allies.Where(a => g.BfRoleOf(a) == BfAi.R_GUARD).Skip(skip).First();
 
         /// <summary>Dồn mọi người khác về hậu doanh của phe mình (vùng hòa bình), để dựng thế trận nhỏ ở thôn giữa</summary>
         static void Clear(Game g, params Actor[] keep)
@@ -112,14 +117,15 @@ namespace LacKiem.Tests
         public void DonNguoiYeuVaCheDongDoiMauThap()
         {
             // Một đồng đội ở thôn giữa, hai bot địch cách đều: dồn kẻ máu thấp. Rồi một đồng đội khác máu thấp bị kẻ thứ ba đánh: quay sang che
-            var g = Fight(); var al = g.Allies[0]; var fs = Foes(g); var f1 = fs[0]; var f2 = fs[1];
+            // Thế trận dựng ở thôn giữa, xa người chơi đứng ở hậu doanh: tắt tính giản lược của bot ở xa (C5) để xét đúng lớp chọn mục tiêu
+            var g = Fight(); g.BfFarOn = false; var al = Guard(g); var fs = Foes(g); var f1 = fs[0]; var f2 = fs[1];
             Clear(g, al, f1, f2); PutPair(g, al, f1, f2); f1.Hp = f1.St.HpMax * 0.2;
             // Mục tiêu chọn trước khi dựng thế (lúc còn ở hậu doanh) bỏ đi, cân nhắc lại ngay
             var k = g.PkMindOf(al); k.Target = 0; k.PickAt = 0;
             for (int i = 0; i < 3; i++) { f1.Hp = f1.St.HpMax * 0.2; g.Tick(DT); g.Events.Clear(); }
             Assert.AreEqual(f1.Id, k.Target, "dồn kẻ địch máu thấp");
 
-            var g2 = Fight(); var a1 = g2.Allies[0]; var a2 = g2.Allies[1]; var fs2 = Foes(g2); var near = fs2[0]; var hunter = fs2[1];
+            var g2 = Fight(); g2.BfFarOn = false; var a1 = Guard(g2); var a2 = g2.Allies.First(x => x != a1); var fs2 = Foes(g2); var near = fs2[0]; var hunter = fs2[1];
             Clear(g2, a1, a2, near, hunter); Put(g2, a1, 0, 0); Put(g2, near, 3, 0); Put(g2, a2, -5, 3); Put(g2, hunter, -6, 4);
             a2.Hp = a2.St.HpMax * 0.25; var kh = g2.PkMindOf(hunter); var k1 = g2.PkMindOf(a1); k1.Target = 0; k1.PickAt = 0;
             bool peel = false;
@@ -137,7 +143,7 @@ namespace LacKiem.Tests
         {
             // Mười đồng đội đang nhắm kẻ địch máu thấp (đủ người dồn là 4): bot thứ mười một chọn kẻ địch còn lại đứng cách đều, không dồn thêm.
             // Chỉ còn một kẻ địch trong tầm thì vẫn dồn kẻ đó
-            var g = Fight(); var al = g.Allies[0]; var mates = g.Allies.Skip(1).Take(10).ToArray(); var fs = Foes(g); var f1 = fs[0]; var f2 = fs[1];
+            var g = Fight(); g.BfFarOn = false; var al = Guard(g); var mates = g.Allies.Where(x => x != al).Take(10).ToArray(); var fs = Foes(g); var f1 = fs[0]; var f2 = fs[1];
             Clear(g, mates.Concat(new[] { al, f1, f2 }).ToArray()); PutPair(g, al, f1, f2);
             for (int i = 0; i < mates.Length; i++)
             {
@@ -260,7 +266,7 @@ namespace LacKiem.Tests
         public void ChuaThayDichThiGiuThonGiua()
         {
             // Chưa thấy địch, phe mình không đông hơn rõ ở thôn giữa: đồng đội đứng giữ quanh thôn giữa, không kéo một mình lên hậu doanh địch
-            var g = Fight(); var al = g.Allies[0]; Clear(g, al); Put(g, al, 0, 0);
+            var g = Fight(); var al = Guard(g); Clear(g, al); Put(g, al, 0, 0);
             var foeCamp = ChienTruong.CampOf(g.Bf.Foe); double d0 = Dist(al, foeCamp.X, foeCamp.Y);
             // Giữ mọi người khác ở hậu doanh suốt lúc đo, để đồng đội này thật sự không thấy địch
             for (int i = 0; i < 8 / DT; i++) { Clear(g, al); g.Tick(DT); g.Events.Clear(); }
@@ -303,9 +309,11 @@ namespace LacKiem.Tests
         {
             // Chủ dự án báo 28/12/2026 bot hai phe đứng AFK giữa bản đồ khi không thấy địch: bot ngoài hậu doanh không có mục tiêu thì không đứng
             // yên quá khoảng 10 giây (đi tuần quanh chỗ, phe yên lâu thì đẩy lên tìm địch)
+            // Nạp bảng đồ JX2 như game thật (bot mặc đồ theo bảng); thứ tự test khác nhau thì bảng có hay chưa nạp làm trận khác đi
+            Jx2Items.LoadDefault();
             var g = Fight();
             var bots = g.Allies.Concat(Foes(g)).Where(a => g.PkMindOf(a) != null).ToList();
-            var anchor = new Dictionary<double, (double x, double y, double t)>(); double worst = 0; string who = null;
+            var anchor = new Dictionary<double, (double x, double y, double t)>(); double worst = 0; string who = null, how = null;
             for (int i = 0; i < 240 / DT; i++)
             {
                 g.Tick(DT); g.Events.Clear(); double t = i * DT;
@@ -315,10 +323,10 @@ namespace LacKiem.Tests
                     var cp = ChienTruong.CampOf(a.Kind == "bf" ? g.Bf.Foe : g.Bf.Side);
                     bool idle = a.Hp > 0 && Dist(a, cp.X, cp.Y) >= ChienTruong.PEACE_R && g.BfAimOf(a) == 0 && a.State != "cast";
                     if (!idle || !anchor.TryGetValue(a.Id, out var an) || Dist(a, an.x, an.y) > 0.3) { anchor[a.Id] = (a.X, a.Y, t); continue; }
-                    if (t - an.t > worst) { worst = t - an.t; who = a.Name; }
+                    if (t - an.t > worst) { worst = t - an.t; who = a.Name; how = $"vai {g.BfRoleOf(a)}, {a.State}, đường {a.Path.Count} bước, ({a.X:0.0}, {a.Y:0.0}), lệnh {g.BfCmdOf(a.Kind == "ally")?.Kind}"; }
                 }
             }
-            TestContext.WriteLine($"đứng yên lâu nhất khi không có địch: {worst:0.0} giây ({who})");
+            TestContext.WriteLine($"đứng yên lâu nhất khi không có địch: {worst:0.0} giây ({who}: {how})");
             Assert.Less(worst, 12, $"{who} đứng yên {worst:0.0} giây khi không có địch");
         }
     }

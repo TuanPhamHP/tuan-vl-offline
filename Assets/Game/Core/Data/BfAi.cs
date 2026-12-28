@@ -70,5 +70,57 @@ namespace LacKiem.Data
         /// </summary>
         public const double RETREAT_HP = 0.2, RETREAT_DRY = 0.35;
         public const int POTS = 6;
+
+        /* ---------------- Vai, lệnh chỉ huy, nhịp trận, bot ở xa (docs/thiet-ke/chien-truong-bot.md, chủ dự án chốt 28/12/2026) ---------------- */
+
+        /// <summary>
+        /// Vai của bot (C1, chủ dự án chốt 5 vai, bỏ treo máy): tiên phong, thủ, hỗ trợ, du kích, nhặt điểm. ROLE_SHARE là phần mỗi vai trong phe; 10%
+        /// của treo máy (bản đề xuất 25, 25, 10, 15, 15, 10) chia lại cho tiên phong, thủ mỗi vai 3, du kích, nhặt điểm mỗi vai 2 [Đ]
+        /// </summary>
+        public const int R_VANGUARD = 0, R_GUARD = 1, R_SUPPORT = 2, R_ROGUE = 3, R_FARM = 4;
+        public static readonly double[] ROLE_SHARE = { 0.28, 0.28, 0.10, 0.17, 0.17 };
+        public static readonly string[] ROLE_NAME = { "Tiên phong", "Thủ", "Hỗ trợ", "Du kích", "Nhặt điểm" };
+        /// <summary>Ngưỡng máu rút về hậu doanh theo vai (thay RETREAT_HP): tiên phong liều, hỗ trợ cẩn thận [Đ]</summary>
+        public static readonly double[] ROLE_RETREAT = { 0.12, 0.2, 0.3, 0.2, 0.2 };
+        /// <summary>
+        /// Chấm mục tiêu theo vai [Đ]: ROLE_PERSON cộng khi mục tiêu là người phe kia, ROLE_NPC khi là NPC, hỏa pháo; du kích cộng ROGUE_LOW × phần
+        /// máu đã mất và ROGUE_LONE khi kẻ đó không có đồng bọn trong LONE_R ô; tướng phe kia cộng GEN_K, pháo cộng CANNON_K; mục tiêu của lệnh
+        /// chỉ huy (đánh tướng, dồn kẻ liên trảm, chiếm pháo) cộng ORDER_K. NPC mà cả TTK_TEAM người cùng đánh vẫn cần quá TTK_MAX giây thì không
+        /// nhắm (Nguyên soái 150 triệu máu, phòng 70%), trừ khi chỉ huy ra lệnh; chỉ huy chỉ ra lệnh dồn đánh tướng khi TTK_SHARE phần lực đánh
+        /// của cả phe hạ được trong TTK_MAX giây
+        /// </summary>
+        public static readonly double[] ROLE_PERSON = { 0.6, 0, -0.2, 0.3, -0.4 }, ROLE_NPC = { -0.5, 0.3, -0.3, -0.3, 1.2 };
+        public const double ROGUE_LOW = 1.0, ROGUE_LONE = 0.6, LONE_R = 5, GEN_K = 1.0, CANNON_K = 0.4, ORDER_K = 2.0, TTK_TEAM = 8, TTK_MAX = 120, TTK_SHARE = 0.5;
+        /// <summary>Hỗ trợ đứng sau tâm đội SUPPORT_BACK ô; nhặt điểm tìm NPC trong FARM_R ô, đứng cách nó FARM_GAP ô về phía phe mình [Đ]</summary>
+        public const double SUPPORT_BACK = 2, FARM_R = 70, FARM_GAP = 2.5;
+
+        /// <summary>
+        /// Lệnh chỉ huy (C3) [Đ]: mỗi loại lệnh cách nhau O_CD giây, hai lệnh cách nhau O_GAP giây (dồn đánh tướng, cuối trận là lệnh gấp); rút khi
+        /// phe mình gục từ O_RUT_N người trong O_RECENT giây và nhiều hơn gấp đôi phe kia; ba phút cuối (O_LATE giây) thua thì dồn, thắng thì giữ
+        /// </summary>
+        public const double O_CD = 120, O_GAP = 30, O_RECENT = 15, O_LATE = 180; public const int O_RUT_N = 4;
+        /// <summary>
+        /// Hiệu lực của lệnh [Đ]: đợt dồn (dồn lên, dồn đánh tướng) WAVE_T giây, dồn kẻ liên trảm FOCUS_T giây, xong đợt là lúc lặng LULL giây (không
+        /// đi tìm địch, đứng giữ chỗ, đi tuần); rút FALL_T giây về chỗ cách thôn giữa FALL_BACK ô phía hậu doanh mình, ai dưới FALL_HP máu thì về
+        /// hậu doanh; giữ tướng GUARD_T giây khi có từ 2 kẻ địch trong GUARD_R ô quanh tướng; chiếm pháo OBJ_T giây
+        /// </summary>
+        public const double WAVE_T = 75, FOCUS_T = 30, LULL = 40, FALL_T = 20, FALL_BACK = 8, FALL_HP = 0.5, GUARD_T = 30, GUARD_R = 12, OBJ_T = 60;
+        /// <summary>
+        /// Gom quân khi hồi sinh (C3) [Đ]: bot vừa dậy ở hậu doanh chờ tới khi có GATHER_N người cùng phe đã hồi đầy trong hậu doanh, hay chờ quá
+        /// GATHER_MAX giây (lệnh gom quân của chỉ huy kéo tới GATHER_RALLY giây trong RALLY_T giây)
+        /// </summary>
+        public const int GATHER_N = 4; public const double GATHER_MAX = 20, GATHER_RALLY = 30, RALLY_T = 30;
+
+        /// <summary>
+        /// Bot ở xa (C5) [Đ]: cách người chơi tới NEAR_R ô là gần (bộ não đủ), tới FAR_R ô là tầm trung (chọn lại mục tiêu mỗi PICK_MID giây), xa hơn
+        /// thì giản lược: mỗi FAR_STEP giây đánh kẻ địch gần nhất trong FAR_ENGAGE ô bằng lực tay × hệ số đòn trung bình của bộ chiêu trừ phòng,
+        /// nhân FAR_DPS đòn mỗi giây, gieo trong FAR_ROLL. Số chỉnh theo bộ đo cho số mạng mỗi phút ở xa gần bằng ở gần
+        /// </summary>
+        public const double NEAR_R = 22, FAR_R = 40, PICK_MID = 1, FAR_STEP = 1, FAR_ENGAGE = 6, FAR_DPS = 1.2;
+        /// <summary>Kế giữ chỗ tính lại mỗi HOLD_RECALC giây; đi tới chỗ cách hơn GO_NEAR ô thì theo đường đã tìm, tìm lại mỗi GO_REPATH giây [Đ]</summary>
+        public const double HOLD_RECALC = 0.5, GO_NEAR = 12, GO_REPATH = 2;
+        /// <summary>Bot ở xa chạy việc mỗi nhịp của bộ não (hồi chiêu, máu, bình, khinh công) gộp mỗi FAR_UPKEEP giây [Đ]</summary>
+        public const double FAR_UPKEEP = 0.25;
+        public static readonly double[] FAR_ROLL = { 0.6, 1.4 };
     }
 }

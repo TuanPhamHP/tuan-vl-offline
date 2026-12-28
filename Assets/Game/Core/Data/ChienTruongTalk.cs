@@ -31,16 +31,17 @@ namespace LacKiem.Data
         public const double CMD_DOWN_CD = 240;
         /// <summary>Thôn giữa phải giữ một trạng thái mới HOLD_STABLE giây liền thì mới hô (tránh hô theo từng bước chân ra vào)</summary>
         public const double HOLD_STABLE = 3;
-        /// <summary>Phe mình gục từ RUT_N người trong RECENT giây, nhiều hơn gấp đôi số phe kia gục, thì chỉ huy hô rút</summary>
-        public const double RECENT = 15; public const int RUT_N = 4;
         /// <summary>Mốc liên trảm để khoe, để chỉ huy phe kia hô dồn (số mạng hạ liên tục chưa gục)</summary>
         public static readonly int[] STREAKS = { 3, 5, 8, 12 };
         /// <summary>Kêu cứu khi ở thôn giữa phe kia đông hơn phe mình từ CALL_DIFF người</summary>
         public const int CALL_DIFF = 3;
         /// <summary>Kêu cứu chỉ nói số người phe mình còn ở thôn giữa khi số đó từ CALL_FEW trở xuống</summary>
         public const int CALL_FEW = 5;
-        /// <summary>Giây còn lại của trận: LATE thì chỉ huy hô lệnh cuối trận, LAST thì hai phe cà khịa hết giờ</summary>
-        public const double LATE = 180, LAST = 60;
+        /// <summary>
+        /// Còn LAST giây thì hai phe cà khịa hết giờ. Lệnh của chỉ huy (dồn, rút, gom quân, dồn đánh tướng, giữ tướng, chiếm pháo, ba phút cuối) do
+        /// sim ra theo thế trận (Game.ChienTruong.Lenh.cs, số ở Data/BfAi.cs), kênh chỉ hô lại
+        /// </summary>
+        public const double LAST = 60;
         /// <summary>Thông báo điểm công cộng mỗi SCORE_EVERY giây giao chiến (timer.lua 86–88: mỗi 9 lượt 20 giây)</summary>
         public const double SCORE_EVERY = 180;
         /// <summary>Bảng điểm cá nhân sau RANK_AT giây giao chiến (timer.lua 90–93 BT_ShowBattleRank(10) mỗi 10 phút), chỉ RANK_N người đầu cho vừa điện thoại</summary>
@@ -156,6 +157,25 @@ namespace LacKiem.Data
             {
                 "Còn 3 phút mà đang hòa, [cố|ráng] hạ thêm vài mạng là thắng",
             },
+            // Tướng phe kia vừa ra: dồn đánh tướng ({ten} tên tướng)
+            ["danh_tuong"] = new[]
+            {
+                "{ten} ra rồi, dồn hết vào nó ae!",
+                "Bỏ hết, tập trung đánh {ten}, hạ nó là ăn to",
+                "Tướng bên nó ra rồi kìa, [quây|úp] {ten} lại",
+            },
+            // Tướng phe mình đang bị áp sát: về giữ tướng
+            ["giu_tuong"] = new[]
+            {
+                "{ten} của mình bị úp rồi, ai gần về đỡ tướng!",
+                "Về giữ {ten} đi ae, tướng nằm là [toang|xong phim]",
+            },
+            // Pháo giữa chưa phải của mình: đi chiếm pháo ({ten} tên pháo)
+            ["phao"] = new[]
+            {
+                "Ra chiếm pháo giữa đi ae, pháo bắn đau lắm",
+                "Ai rảnh ra cướp {ten} giùm cái",
+            },
         };
 
         /// <summary>Kêu cứu trên kênh phe (một bot phe mình đang ở thôn giữa, không phải chỉ huy): {n} số người phe mình còn ở đó</summary>
@@ -183,6 +203,9 @@ namespace LacKiem.Data
             ["cuoi_thang"] = new[] { "Còn 3 phút, {phe2} thua chắc rồi =))" },
             ["cuoi_thua"] = new[] { "Còn 3 phút thôi, lật kèo cho bọn {phe2} xem" },
             ["cuoi_hoa"] = new[] { "Hòa à, 3 phút đủ để bế hết bọn {phe2}" },
+            ["danh_tuong"] = new[] { "Phe {phe} dồn {ten} cho t, hạ tướng là thắng!" },
+            ["giu_tuong"] = new[] { "Đụng vào {ten} là nằm nha bọn {phe2}" },
+            ["phao"] = new[] { "Pháo giữa là của phe {phe}, đứa nào lại gần là ăn đạn" },
         };
 
         /// <summary>Cà khịa trên kênh chung, theo chuyện vừa xảy ra</summary>
@@ -270,6 +293,24 @@ namespace LacKiem.Data
             {
                 "Hòa thôi, chưa phân thắng bại",
                 "Trận sau phân xử tiếp",
+            },
+            // Tướng phe kia vừa ra (phe đó đang bị dồn): phe người nói chọc
+            ["tuong_ra"] = new[]
+            {
+                "Tướng {phe2} ra rồi kìa, sắp thua tới nơi =))",
+                "Bên {phe2} phải gọi tướng ra đỡ rồi, yếu thế",
+            },
+            // Người nói vừa thấy tướng phe kia ({ten}) gục
+            ["ha_tuong"] = new[]
+            {
+                "Hạ được {ten} rồi, dễ ợt",
+                "{ten} nằm rồi ae, tướng gì mà mỏng thế",
+            },
+            // Phe người nói vừa chiếm một hỏa pháo
+            ["chiem_phao"] = new[]
+            {
+                "Pháo về tay phe {phe} rồi nha",
+                "Ăn đạn pháo đi bọn {phe2} ơi",
             },
         };
     }

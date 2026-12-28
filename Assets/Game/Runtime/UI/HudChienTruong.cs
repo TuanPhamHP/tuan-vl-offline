@@ -70,7 +70,14 @@ namespace LacKiem.Runtime
             if (b.Tmt != null) { TmtFrame(g, b); return; }
             if (b.Qhc != null) { QhcFrame(g, b); return; }
             int left = (int)Math.Ceiling(g.BfLeft()), rank = g.BfRank(out int n), mid = g.BfMidState(out int ours, out int theirs);
-            string key = $"{(CtOpen ? 1 : 0)}:{b.Phase}:{left}:{b.PubMine}:{b.PubTheirs}:{b.MyKills}:{b.MyDeaths}:{b.Pts}:{rank}/{n}:{mid}:{ours}:{theirs}";
+            // Mục tiêu trận (Game.ChienTruong.Npc.cs): tướng hai phe (máu theo phần trăm), sĩ quan còn đứng, chủ ba hỏa pháo, ngự đạo
+            var mg = g.BfGeneralOf(b.Side); var fg = g.BfGeneralOf(b.Foe);
+            string Gen(LacKiem.Core.Actor x, string side) => x != null ? $"{x.Name} {Math.Ceiling(x.Hp / Math.Max(1, x.St.HpMax) * 100)}%"
+                : $"chưa ra, còn {g.BfNpcCount(side, ChienTruongMuc.LOOEY)} Hiệu úy, {g.BfNpcCount(side, ChienTruongMuc.CAPTAIN)} Đô thống";
+            string Can(int i) { var s0 = g.BfCannonSide(i); return s0 == null ? "trống" : s0 == b.Side ? "ta" : "địch"; }
+            string gm = Gen(mg, b.Side), gf = Gen(fg, b.Foe), cans = $"giữa {Can(0)} · Tống {Can(1)} · Liêu {Can(2)}";
+            string roads = $"{(g.BfRoadOpen(b.Side) ? "mở" : "chặn")}:{(g.BfRoadOpen(b.Foe) ? "mở" : "chặn")}";
+            string key = $"{(CtOpen ? 1 : 0)}:{b.Phase}:{left}:{b.PubMine}:{b.PubTheirs}:{b.MyKills}:{b.MyDeaths}:{b.Pts}:{rank}/{n}:{mid}:{ours}:{theirs}:{gm}:{gf}:{cans}:{roads}";
             if (key == ctKey) return; ctKey = key;
             string clock = $"{left / 60}:{left % 60:00}";
             if (!CtHead($"Nhạn Môn Quan · {(b.Phase == "ready" ? "Chuẩn bị" : "Giao chiến")} {clock}", $"Nhạn Môn {clock} · {Fmt.Num(b.PubMine)}:{Fmt.Num(b.PubTheirs)}")) return;
@@ -81,6 +88,14 @@ namespace LacKiem.Runtime
                 Row(mid == 1 ? $"Thôn giữa: phe ta giữ ({ours} người)" : mid == 2 ? $"Thôn giữa: phe địch giữ ({theirs} người)"
                     : mid == 3 ? $"Thôn giữa: đang tranh, ta {ours} : {theirs} địch" : "Thôn giữa: bỏ trống",
                     mid == 1 ? "#9ff0a8" : mid == 2 ? "#ff9a7a" : "#c8bda8");
+            if (b.Phase == "fight")
+            {
+                Row($"Tướng địch: {gf}", fg != null ? "#ffd27a" : "#c8bda8");
+                Row($"Tướng ta: {gm}", mg != null ? "#9ff0a8" : "#c8bda8");
+                Row($"Hỏa pháo: {cans}", "#efe6d4");
+                if (g.BfRoadOpen(b.Side) || g.BfRoadOpen(b.Foe))
+                    Row($"Ngự đạo: phe ta {(g.BfRoadOpen(b.Side) ? "đã mở" : "còn chặn")}, phe địch {(g.BfRoadOpen(b.Foe) ? "đã mở" : "còn chặn")}", "#ffd27a");
+            }
             void Row(string s, string color) { var l = Lbl(s, 13, color); l.style.whiteSpace = WhiteSpace.Normal; l.style.marginTop = 3; ctBox.Add(l); }
         }
 

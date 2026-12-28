@@ -223,6 +223,8 @@ namespace LacKiem.Sim
             foreach (var m in Pets) if (m.Id == id) return m;
             foreach (var m in Allies) if (m.Id == id) return m;
             foreach (var m in Pcs) if (m.Id == id) return m;
+            // NPC phe người chơi ở chiến trường (Game.ChienTruong.Npc.cs) không nằm trong Mobs
+            foreach (var m in BfNpcMine) if (m.Id == id) return m;
             return null;
         }
         public bool Dead => Player.State == "dead";

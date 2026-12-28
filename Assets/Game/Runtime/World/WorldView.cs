@@ -748,6 +748,8 @@ namespace LacKiem.Runtime
             foreach (var m in g.Pets) Actor(m, al, PET, Color.white);
             // Đồng đội bot (tổ đội người chơi ảo): hình người theo màu phái, như đấu thủ lôi đài
             foreach (var m in g.Allies) Actor(m, al, PET, Color.white);
+            // NPC phe người chơi ở chiến trường (lính, tướng, hỏa pháo; Game.ChienTruong.Npc.cs): model quái như NPC phe địch trong g.Mobs
+            foreach (var m in g.BfNpcMine) Actor(m, al, PET, Color.white);
             // Bot giang hồ hiện thân (người chơi ảo lạ, Sim/Game.GiangHo.Pc.cs): cùng model người chơi như đồng đội
             // Bot đang giao chiến (PK) nằm tạm trong g.Mobs và đã vẽ ở vòng quái phía trên (có khuôn quái Def), không vẽ lần nữa
             foreach (var m in g.Pcs) if (m.Def == null) Actor(m, al, PET, Color.white);
@@ -880,7 +882,7 @@ namespace LacKiem.Runtime
                 }
             }
             // Quái và thú cưng (cổ trùng) có model 3D: giữ bóng tròn, ẩn thân và đầu chấm tròn
-            if (crowd != null && Mob3D && (a.Kind == "mob" || a.Kind == "pet") && crowd.Mob(a, pos)) { av.Body.enabled = false; av.Head.enabled = false; return; }
+            if (crowd != null && Mob3D && (a.Kind == "mob" || a.Kind == "pet" || a.Kind == "bfn") && crowd.Mob(a, pos)) { av.Body.enabled = false; av.Head.enabled = false; return; }
             if (!av.Body.enabled) av.Body.enabled = true;
             bool flash = (a.Flash ?? 0) > 0;
             var bc = flash ? Color.Lerp(body, Color.white, 0.7f) : body; if (dead) bc.a = 0.45f;
