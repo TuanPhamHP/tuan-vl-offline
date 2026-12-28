@@ -43,25 +43,26 @@ Giá thị trường `Game.MarketPrice` = giá gốc `MarketBase` nhân hệ s�
 | --- | --- | --- | --- |
 | Tàng Kiếm 5x theo lưu phái (Dương Định…) | vũ khí 5.000, quần 4.500, nón 4.000, áo 3.500, ngọc bội, nhẫn 3.000 | 500, 450, 400, 350, 300 | Chủ dự án 3.000–5.000 [V]; thứ tự theo cửa hàng VNG 2021 [Đ chia lại] |
 | Tàng Kiếm 7x | 1,5 lần 5x cùng ô | 1,5 lần 5x cùng ô | [Đ] |
-| Tàng Kiếm vàng cấp 80 (Tử Kim mão, Kim Lũ Thường, Ô kim phục, Kim ấn, Kỳ Thạch, Bảo Châu) | 1,2 lần 5x cùng ô (Tử Kim mão 4.800) | Tử Kim mão 480 | [Đ] |
+| Tàng Kiếm Hoàng Kim, tức Tàng Kiếm vàng cấp 80 (Tử Kim mão, Kim Lũ Thường, Ô kim phục, Kim ấn, Kỳ Thạch, Bảo Châu) | | quần 5.500, nón 4.500, áo 4.000, trang sức 2.500 (vũ khí 6.000 nếu có) | Chủ dự án đặt 17:05 ngày 28/12/2026: 2.000 tới 6.000 vàng, vũ khí và quần ở đầu cao [Đ số từng ô] |
 | Đồ quý boss Tàng Kiếm (bộ tím cấp 70) | 0,5 lần 5x cùng ô | 150 tới 250 | [Đ] |
-| Bộ Lương Sơn: Cửu Châu (mã bộ 178..197), Long Đằng Tứ Hải và Phụng Vũ Cửu Thiên (mã bộ 198, 200) | vũ khí 3.000, nón 2.000, áo 1.500, trang sức 1.500, quần 1.000 | 300, 200, 150, 150, 100 | Chủ dự án bổ sung 15:50: vài trăm tới vài nghìn vàng VNG một món; thứ tự theo phần vàng của công thức nâng cấp Cửu Châu VNG [V], nhân 10 [Đ] |
-| Trang sức Thái Hư (Thái Hư Huyễn Đái, Huyễn Ngọc…, mã bộ 500107..500113) | 500 | 50 | Đổi mỗi ngày một món bằng 8 mảnh Bát Quái [V]; số [Đ] |
+| Bộ Lương Sơn: Cửu Châu (mã bộ 178..197), Long Đằng Tứ Hải và Phụng Vũ Cửu Thiên (mã bộ 198, 200) | | vũ khí 3.000, nón 2.600, áo 2.300, trang sức 2.200, quần 2.000 | Chủ dự án đặt 17:05: 2.000 tới 3.000 vàng một món [Đ số từng ô, thứ tự theo phần vàng của công thức nâng cấp Cửu Châu VNG] |
+| Trang sức Thái Hư Huyễn màu tím (Huyễn Đái, Huyễn Ngọc…, mã bộ 500107..500113) | | 600 | Chủ dự án đặt 17:05 |
+| Cửu Thiên Huyền, bản nâng của Thái Hư Huyễn (mã bộ 500117..500123) | | 1.200 | Chủ dự án đặt 17:05: 1.000 tới 1.500 vàng [Đ 1.200] |
 | Thần binh sinh ngẫu nhiên (phẩm 4) | 0,4 lần 5x cùng ô, nhân cấp/50 (kẹp 0,4..2,4) | như cột trái chia 10 | [Đ] cùng phẩm với đồ Tàng Kiếm |
 | Kim Xà | | 300, bằng giá Túi Trang Bị Kim Xà ở Ngự Các (150 xu) | Như trước; không chia 10 [Đ] |
 | Đồ ngẫu nhiên phẩm 0..3 | | Công thức cũ: giá thương nhân × 150 × 1,2, Cực phẩm × 1,8 | Bậc riêng của game, VNG không có; giữ để không đổi nhịp tiến độ [Đ] |
 | Món Ngự Các | | Giá linh thạch × 1 vàng | Như trước (chủ dự án 24/12/2026) |
 
-Giá bộ Lương Sơn và trang sức Thái Hư tính theo mã bộ, không theo phẩm cấp. Phẩm cấp, chỉ số của ba bộ này (đang hiện Hiếm) được sửa riêng cùng ngày; đổi xong giá vẫn đúng khoảng trên. Trước đây sạp bot coi chúng là đồ ngẫu nhiên phẩm Hiếm nên chỉ bày khoảng 60 tới 130 bạc.
+Bốn dòng Tàng Kiếm Hoàng Kim, bộ Lương Sơn, Thái Hư Huyễn, Cửu Thiên Huyền do chủ dự án đặt giá thẳng bằng vàng của game ngày 28/12/2026 (`GiaCho.GameVangOf`, không chia 10); các dòng khác giữ giá VNG chia 10. Lịch sử cùng ngày: bản đầu đặt giá VNG nguyên (Tử Kim mão 4.800, Cửu Châu vũ khí 3.000, Thái Hư 500), lúc 16:20 chia 10, lúc 17:05 chủ dự án đặt lại bốn dòng này. Giá bộ Lương Sơn và trang sức Thái Hư tính theo mã bộ, không theo phẩm cấp. Phẩm cấp, chỉ số của ba bộ này (đang hiện Hiếm) được sửa riêng cùng ngày; đổi xong giá vẫn đúng khoảng trên. Trước đây sạp bot coi chúng là đồ ngẫu nhiên phẩm Hiếm nên chỉ bày khoảng 60 tới 130 bạc.
 
 Hệ số cường hóa `GiaCho.PLUS_K` [Đ]: +1..+6 là 1,02 tới 1,16; +7 là 1,4 (Thiên Thạch linh thạch 800 xu, tức 1.600 vàng VNG, lên thẳng +7 trên món 4.000 vàng VNG); +8 là 1,6; +9 là 1,85; +10 là 2,5; +11..+15 là 3,2, 4,2, 5,5, 7,5, 10; +16..+20 là 12, 14, 17, 20, 25. Trước đây mỗi cấp chỉ cộng 8%.
 
-Sức mua của bot ở đấu giá (`GiaCho.Purse`): cấp² × (0,5 + máu buôn bán) vàng VNG chia 10, không nhỏ hơn ví thật [Đ]. Bot cấp 80 chịu tới khoảng 320 tới 960 vàng. Trước đây bot chỉ ra giá trong ví thật (bot cấp 80 khoảng 2 vàng), nên món vài vàng trở lên không bot nào tranh; nay đồ Tàng Kiếm, bộ Lương Sơn có bot tranh, món Ngự Các trên khoảng 1.000 vàng thì vẫn ít bot đủ sức. Bot thắng lô không trừ ví (lô giữa các bot là ảo, như trước).
+Sức mua của bot ở đấu giá: lấy mức lớn nhất trong ví thật, mức theo cấp (`GiaCho.Purse`: cấp² × (0,5 + máu buôn bán) vàng VNG chia 10, bot cấp 80 khoảng 320 tới 960 vàng) và mức theo giá lô (`GiaCho.PurseLot`: giá thị trường của lô × (0,6 + 0,8 × máu buôn bán), tức 0,6 tới 1,4 lần) [Đ]. Mức theo giá lô thêm ngày 28/12/2026 lúc 17:05 để lô vài nghìn vàng như Tàng Kiếm Hoàng Kim vẫn có bot trả giá; bot máu buôn bán thấp không với tới khởi điểm, bot buôn bán tranh tới giá cao. Test kiểm phần lớn lô từ 1.000 vàng có bot trả giá. Trước đây bot chỉ ra giá trong ví thật (bot cấp 80 khoảng 2 vàng), nên món vài vàng trở lên không bot nào tranh. Bot thắng lô không trừ ví (lô giữa các bot là ảo, như trước).
 
 ## 4. Không có lãi vô hạn
 
-- Bán cho thương nhân (`Items.SellPrice`) vẫn theo công thức cũ, vài bạc tới vài chục bạc một món; giá Chợ của món giá VNG sau khi chia 10 vẫn từ vài chục vàng trở lên (thấp nhất là trang sức Thái Hư 50 vàng, Thần binh ngẫu nhiên cấp thấp khoảng 48 vàng). Test `GiaChoTests` kiểm mọi lô đồ đấu giá khởi điểm lớn hơn 10 lần giá thương nhân, đồ Tàng Kiếm lớn hơn 1.000 lần.
-- Bot mua của người chơi (sạp người chơi, bot hỏi mua) vẫn giới hạn bằng ví thật của bot, nhỏ, nên người chơi không bán được đồ Tàng Kiếm cho bot với giá VNG. Bot bán lô cho người chơi thì tiền vào ví bot bán (sau phí, thuế), nên tiền chỉ chạy qua lại, không sinh thêm.
+- Bán cho thương nhân (`Items.SellPrice`) vẫn theo công thức cũ, vài bạc tới vài chục bạc một món; giá Chợ của món giá VNG sau khi chia 10 vẫn từ vài chục vàng trở lên (thấp nhất là Thần binh ngẫu nhiên cấp thấp khoảng 48 vàng). Test `GiaChoTests` kiểm mọi lô đồ đấu giá khởi điểm lớn hơn 10 lần giá thương nhân, đồ Tàng Kiếm lớn hơn 1.000 lần.
+- Bot mua của người chơi (sạp người chơi, bot hỏi mua) vẫn giới hạn bằng ví thật của bot, nhỏ (sức mua theo cấp, theo giá lô chỉ dùng ở đấu giá), nên người chơi không bán được đồ Tàng Kiếm cho bot với giá VNG. Bot bán lô cho người chơi thì tiền vào ví bot bán (sau phí, thuế), nên tiền chỉ chạy qua lại, không sinh thêm.
 - Quỹ giang hồ chỉ nhận phí, thuế khi người chơi thắng lô, và tiền sạp ủy thác. Không đổi công thức quỹ.
 - Chỗ lãi nhỏ có từ trước, không đổi: mua đồ phẩm 0..3 ở sạp bot máu buôn bán thấp (0,8 phần) rồi bày sạp mình tới 1,5 lần giá thị trường; bị chặn bởi ví bot và nhịp bot ghé mua.
 
@@ -129,10 +130,11 @@ Tức +7 trở lên 5%, +10 trở lên 0,5% [Đ: VNG không công bố; theo lu�
 - `Core/Sim/Game.GiangHo.Trade.cs`: `MarketPrice`, `MarketBase`. `Game.GiangHo.Stall.cs`: `StallPrice` theo `MarketBase`, mức cường hóa sạp bot. `Game.GiangHo.Offline.cs`: mức cường hóa sạp ủy thác. `Game.GiangHo.Auction.cs`: mức cường hóa lô, Kim Xà theo `MarketPrice`, sức mua bot. `Game.GiangHo.cs`: món bot khoe, thông báo cường hóa, câu người chơi thất bại. `Data/GiangHo.cs`: bỏ `AUC_PLUS_*`. `Data/GiangHoTalk.cs`: câu `SYS_ENH_FAIL`.
 - `Core/Sim/Items.cs`: `ENH_RATE` +11..+15, `PLUS_HI`, `HI_SLOTS`, `PlusMaxOf`, `ENH_PITY`, `PityMax`, `FailTo`; bỏ `PLUS_DROP`. `Core/Sim/Game.Commands.cs`: `Enhance` theo luật mới. `Core/Sim/Game.CuongHoa.cs` (mới): `Soul`, `SoulWhy` (định hồn đồ thường ở Thợ rèn), điểm cường hóa +16..+20 lưu ở `c.Mats["chd_<mã món>"]`, không đổi cấu trúc save. `Data/KimXa.cs`: lời dùng Định Hồn, Đại Định Hồn.
 - `Runtime/UI/Panels/SmithPanel.cs`: lời Thợ rèn, dòng "hỏng thì về +n" hay "giữ cấp, điểm a/b", nút Định hồn +7, +10 khi đang mang viên.
+- Đợt 17:05: `Data/GiaCho.cs` (`HK_GAME`, `LS_GAME`, `THAI_HU_GAME`, `CTH_GAME`, `GameVangOf`, `PurseLot`), `Game.GiangHo.Trade.cs` (`MarketBase` xét giá chủ dự án đặt trước), `Game.GiangHo.Auction.cs` (sức mua theo giá lô).
 - Đợt chốt 16:20: `Data/GiaCho.cs` (`CHO_K`, `FromVng`, `KxVang`), `Game.GiangHo.Trade.cs` (`MarketBase` chia 10, Kim Xà theo giá túi); `Core/Bot/Bot.cs`, `BotConfig.cs` (bỏ auto cường hóa); `Data/MonPhoBan.cs` (`TT_LINH_SLOTS`), `Game.MonPhoBan.cs` (`TtLinhWhy`, `TtLinh` nhận món), `Runtime/UI/Hud.cs` (Thợ rèn Lưu hiện một dòng mỗi món).
-- Test: `GiaChoTests` (mới: phân bố mức cường hóa, đấu giá hiếm đồ + cao, bot vẫn ra giá, không lãi khi bán thương nhân, giá Tàng Kiếm và bộ Lương Sơn chia 10, Kim Xà theo giá túi, auto không cường hóa, Thiên Thạch linh thạch cho nón, thất bại về +0, định hồn, +16..+20 giữ cấp và bảo hiểm), `Jx2RuleTests`, `ChiaVangTests`.
+- Test: `GiaChoTests` (mới: phân bố mức cường hóa, đấu giá hiếm đồ + cao, bot vẫn ra giá, không lãi khi bán thương nhân, giá Tàng Kiếm chia 10, giá Tàng Kiếm Hoàng Kim, bộ Lương Sơn, Thái Hư Huyễn, Cửu Thiên Huyền theo chủ dự án đặt, lô đắt có bot trả giá, Kim Xà theo giá túi, auto không cường hóa, Thiên Thạch linh thạch cho nón, thất bại về +0, định hồn, +16..+20 giữ cấp và bảo hiểm), `Jx2RuleTests`, `ChiaVangTests`.
 
 ## 8. Chưa chốt
 
-- Giá Tàng Kiếm 7x, Tàng Kiếm vàng, đồ quý boss, Thần binh ngẫu nhiên, mức nhân 10 của bộ Lương Sơn, 500 vàng VNG của trang sức Thái Hư và việc Kim Xà không chia 10 là [Đ]; chưa có giá VNG của Thiên Chi, Lăng Ba, Thương Hải Châu, huy chương, mật tịch, đá quý tính bằng vàng.
+- Giá Tàng Kiếm 7x, đồ quý boss, Thần binh ngẫu nhiên, số từng ô trong khoảng chủ dự án đặt (Tàng Kiếm Hoàng Kim, bộ Lương Sơn), 1.200 của Cửu Thiên Huyền, sức mua theo giá lô và việc Kim Xà không chia 10 là [Đ]; chưa có giá VNG của Thiên Chi, Lăng Ba, Thương Hải Châu, huy chương, mật tịch, đá quý tính bằng vàng.
 - Bảng phân bố mức cường hóa của đồ bot bày bán là [Đ].

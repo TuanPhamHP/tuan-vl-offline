@@ -250,8 +250,8 @@ namespace LacKiem.Sim
                 if (d.Id == lot.Seller || !used.Add(d.Id)) continue;
                 var live = GhById(d.Id); if (live == null) continue;
                 if (gear && Math.Abs(live.S.Lvl - lot.It.Lvl) > AUC_LVL_GAP) continue;
-                // Sức mua ở đấu giá theo cấp và máu buôn bán (GiaCho.Purse), không nhỏ hơn ví thật; bot thắng lô không trừ ví
-                double purse = Math.Max(live.S.Money, GiaCho.Purse(live.S.Lvl, d.Trade));
+                // Sức mua ở đấu giá theo cấp và máu buôn bán (GiaCho.Purse) hay theo giá lô (GiaCho.PurseLot), không nhỏ hơn ví thật; bot thắng lô không trừ ví
+                double purse = Math.Max(live.S.Money, Math.Max(GiaCho.Purse(live.S.Lvl, d.Trade), GiaCho.PurseLot(lot.Market, d.Trade)));
                 double max = Math.Min(purse, lot.Market * (AUC_WANT_MIN + (AUC_WANT_MAX - AUC_WANT_MIN) * (0.5 * d.Trade + 0.5 * u) + AUC_SALTY_K * d.Salty));
                 max = Math.Floor(max / Economy.DONG_PER_BAC) * Economy.DONG_PER_BAC;
                 if (max < lot.Start) continue;

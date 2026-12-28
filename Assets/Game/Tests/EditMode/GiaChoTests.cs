@@ -47,8 +47,9 @@ namespace LacKiem.Tests
         public void DauGiaHiemDoCongCaoKhongLaiKhiBanThuongNhan()
         {
             var c = Chars.NewChar("Thiếu hiệp", new NewLook { Gender = "nam" }, BotConfig.DefaultBot(), AT21);
-            c.Lvl = 60; c.Money = 1e10; var g = new Game(c, 3) { GhOn = true }; g.Enter(World.HOME); Run(g, 1);
-            double day = Economy.DayOf(AT21), first = day * GiangHo.AUC_PER_DAY; int gear = 0, hi7 = 0, hi10 = 0, bids = 0;
+            bool jx2 = Jx2Items.LoadDefault();
+            c.Lvl = 75; c.Money = 1e10; var g = new Game(c, 3) { GhOn = true }; g.Enter(World.HOME); Run(g, 1);
+            double day = Economy.DayOf(AT21), first = day * GiangHo.AUC_PER_DAY; int gear = 0, hi7 = 0, hi10 = 0, bids = 0, dear = 0, dearBid = 0;
             for (double s = first; s < first + GiangHo.AUC_PER_DAY; s++)
             {
                 g.C.Epoch = Game.AucStartMs(s) + (GiangHo.AUC_SLOT_S - 2) * 1000;
@@ -57,6 +58,8 @@ namespace LacKiem.Tests
                     if (l.Lead != null) bids++;
                     if (l.It == null) continue;
                     gear++; if (l.It.Plus >= 7) hi7++; if (l.It.Plus >= 10) hi10++;
+                    // Lô đắt (từ 1.000 vàng, như Tàng Kiếm Hoàng Kim) cũng có bot trả giá nhờ sức mua theo giá lô
+                    if (l.Market >= 1000 * Economy.DONG_PER_VANG) { dear++; if (l.Lead != null) dearBid++; }
                     Assert.LessOrEqual(l.It.Plus, 13);
                     // Bán lại cho thương nhân rẻ hơn hẳn giá mua ở chợ
                     Assert.Less(Items.SellPrice(l.It) * 10, l.Start, "giá thương nhân thu mua " + Game.AucName(l));
@@ -66,6 +69,8 @@ namespace LacKiem.Tests
             Assert.Less(hi7 / (double)gear, 0.1, "đồ từ +7 hiếm (trước là một nửa số lô ở +7..+10)");
             Assert.Less(hi10 / (double)gear, 0.02, "đồ từ +10 rất hiếm");
             Assert.Greater(bids, 0, "bot vẫn ra giá được với giá VNG (sức mua đấu giá)");
+            if (jx2) { Assert.Greater(dear, 0, "có lô từ 1.000 vàng"); Assert.Greater(dearBid / (double)dear, 0.5, "phần lớn lô đắt có bot trả giá"); }
+            Assert.GreaterOrEqual(GiaCho.PurseLot(GiaCho.Vang(4500), 1), GiaCho.Vang(4500) * 1.4 - 1, "bot buôn bán chịu tới 1,4 lần giá lô");
         }
 
         [Test]
@@ -78,12 +83,18 @@ namespace LacKiem.Tests
             Assert.AreEqual(5, GiaCho.TkBac(dd.Set)); Assert.IsTrue(GiaCho.IsHk("103_95")); Assert.IsTrue(GiaCho.IsHk("103_97"));
             var a = Items.FromTpl(dd, 1, "vodang", TangKiem.TB_Q); var b = Items.FromTpl(hk, 2, "vodang", TangKiem.HK_Q);
             Assert.That(Vang(Game.MarketPrice(a)), Is.InRange(300, 500), "đồ Tàng Kiếm 3.000 tới 5.000 vàng VNG, chia 10");
-            Assert.AreEqual(400, Vang(Game.MarketPrice(a)), 1e-6); Assert.AreEqual(480, Vang(Game.MarketPrice(b)), 1e-6, "Tử Kim mão 4.800 vàng VNG");
+            Assert.AreEqual(400, Vang(Game.MarketPrice(a)), 1e-6);
+            // Tàng Kiếm Hoàng Kim: chủ dự án đặt 2.000 tới 6.000 vàng, vũ khí và quần ở đầu cao
+            Assert.AreEqual(4500, Vang(Game.MarketPrice(b)), 1e-6, "Tử Kim mão");
+            foreach (var hkt in new[] { "103_95", "100_95", "101_95", "102_38", "102_39", "102_40", "101_97" })
+                Assert.That(Vang(Game.MarketPrice(Items.FromTpl(Jx2Items.Get(hkt), 8, "vodang", TangKiem.HK_Q))), Is.InRange(2000, 6000), hkt);
+            Assert.AreEqual(5500, Vang(Game.MarketPrice(Items.FromTpl(Jx2Items.Get("101_95"), 8, "vodang", TangKiem.HK_Q))), 1e-6, "Ô kim phục ở đầu cao");
             double p0 = Game.MarketPrice(a); a.Plus = 7; Assert.AreEqual(p0 * 1.4, Game.MarketPrice(a), Economy.DONG_PER_VANG, "+7 đắt hơn 40%");
             a.Plus = 10; Assert.AreEqual(p0 * 2.5, Game.MarketPrice(a), Economy.DONG_PER_VANG);
             Assert.Less(Items.SellPrice(a) * 1000, Game.MarketPrice(a), "thương nhân thu mua rẻ hơn hẳn");
-            // Bộ Lương Sơn (Cửu Châu, Long Đằng, Phụng Vũ) và trang sức Thái Hư: giá VNG chia 10, không phụ thuộc phẩm cấp
-            foreach (var (tpl, vang) in new[] { ("3_8932", 300.0), ("4_8943", 300.0), ("103_3060", 200.0), ("100_3056", 150.0), ("102_30", 50.0) })
+            // Chủ dự án đặt 17:05: bộ Lương Sơn (Cửu Châu, Long Đằng, Phụng Vũ) 2.000 tới 3.000, Thái Hư Huyễn 600, Cửu Thiên Huyền 1.000 tới 1.500;
+            // không phụ thuộc phẩm cấp
+            foreach (var (tpl, vang) in new[] { ("3_8932", 3000.0), ("4_8943", 3000.0), ("103_3060", 2600.0), ("100_3056", 2300.0), ("101_3060", 2000.0), ("102_3135", 2200.0), ("102_30", 600.0), ("102_130", 1200.0) })
                 foreach (double q in new[] { 2.0, 4.0 })
                 {
                     var t = Jx2Items.Get(tpl); Assert.IsNotNull(t, tpl);

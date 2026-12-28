@@ -32,14 +32,16 @@ namespace LacKiem.Sim
         /// </summary>
         public static double MarketPrice(Item it) => NicePrice(MarketBase(it) * GiaCho.PlusK(it.Plus));
         /// <summary>
-        /// Giá thị trường chưa tính cường hóa (đồng): đồ Tàng Kiếm, Tàng Kiếm vàng, đồ quý boss Tàng Kiếm, bộ Lương Sơn, trang sức Thái Hư, Thần
-        /// binh theo giá chợ VNG chia 10 (GiaCho.VangOf, FromVng); Kim Xà theo giá túi Ngự Các (GiaCho.KxVang); đồ ngẫu nhiên phẩm 3 trở xuống giữ
-        /// công thức cũ: giá thương nhân × PRICE_K × 1,2, Cực phẩm × RARE_K
+        /// Giá thị trường chưa tính cường hóa (đồng): Tàng Kiếm Hoàng Kim, bộ Lương Sơn, Thái Hư Huyễn, Cửu Thiên Huyền theo giá chủ dự án đặt
+        /// (GiaCho.GameVangOf); đồ Tàng Kiếm 5x, 7x, đồ quý boss Tàng Kiếm, Thần binh theo giá chợ VNG chia 10 (GiaCho.VangOf, FromVng); Kim Xà theo
+        /// giá túi Ngự Các (GiaCho.KxVang); đồ ngẫu nhiên phẩm 3 trở xuống giữ công thức cũ: giá thương nhân × PRICE_K × 1,2, Cực phẩm × RARE_K
         /// </summary>
         public static double MarketBase(Item it)
         {
             if (KimXa.Is(it)) return GiaCho.Vang(GiaCho.KxVang());
-            double v = GiaCho.VangOf(it, it?.T != null ? Jx2Items.Get(it.T) : null);
+            var t = it?.T != null ? Jx2Items.Get(it.T) : null;
+            double gv = GiaCho.GameVangOf(it, t); if (gv > 0) return GiaCho.Vang(gv);
+            double v = GiaCho.VangOf(it, t);
             return v > 0 ? GiaCho.FromVng(v) : Items.SellPrice(it) * GiangHo.PRICE_K * 1.2 * (it.Q >= 3 ? GiangHo.RARE_K : 1);
         }
 

@@ -31,8 +31,6 @@ namespace LacKiem.Data
         public const double TK5_OTHER = 3000;
         /// <summary>Bộ Tàng Kiếm 7x đắt hơn bộ 5x chừng này lần [Đ: VNG không có giá]</summary>
         public const double TK7_K = 1.5;
-        /// <summary>Tàng Kiếm vàng (bộ Hoàng Kim cấp 80: Tử Kim mão, Kim Lũ Thường, Ô kim phục, Kim ấn, Kỳ Thạch, Bảo Châu) gấp chừng này lần món bộ 5x cùng ô [Đ]</summary>
-        public const double HK_K = 1.2;
         /// <summary>Đồ quý của boss Tàng Kiếm (bộ tím cấp 70: Tổng Quản khố, Trang Chủ mão…) bằng chừng này phần món bộ 5x cùng ô [Đ]</summary>
         public const double GOOD_K = 0.5;
         /// <summary>
@@ -42,26 +40,53 @@ namespace LacKiem.Data
         /// </summary>
         public const double RAND_Q4_K = 0.4, RAND_LVL = 50, RAND_LVL_MIN = 0.4, RAND_LVL_MAX = 2.4;
 
+        /* ---------- Giá chủ dự án đặt ngày 28/12/2026 lúc 17:05, tính thẳng bằng vàng của game (không chia CHO_K) ---------- */
+        /// <summary>
+        /// Tàng Kiếm Hoàng Kim (Tàng Kiếm vàng cấp 80: Tử Kim mão, Kim Lũ Thường, Ô kim phục, Kim ấn, Kỳ Thạch, Bảo Châu; TangKiem.HK_DROP): chủ
+        /// dự án đặt 2.000 tới 6.000 vàng một món, chia theo ô, vũ khí và quần ở đầu cao [Đ: số từng ô]
+        /// </summary>
+        public static readonly Dictionary<string, double> HK_GAME = new Dictionary<string, double>
+        {
+            ["weapon"] = 6000, ["pants"] = 5500, ["helm"] = 4500, ["armor"] = 4000, ["ring"] = 2500, ["pendant"] = 2500,
+        };
+        public const double HK_GAME_OTHER = 2500;
         /// <summary>
         /// Bộ Lương Sơn (VNG: nhận ở Vượt Ải Lương Sơn Bạc, tin 18/02/2012): Cửu Châu (mã bộ 178..197, vũ khí và hai trang sức theo lưu phái),
-        /// Long Đằng Tứ Hải và Phụng Vũ Cửu Thiên (mã bộ 198, 200, nón, áo, quần). Chủ dự án 28/12/2026: mỗi món vài trăm tới vài nghìn vàng.
-        /// Thứ tự đắt rẻ theo phần vàng của công thức nâng cấp Cửu Châu ở VNG (vũ khí 300, nón 200, áo và trang sức 150, quần 100 vàng, kèm Thiên
-        /// Cang Lệnh và Bạch Kim Hồng Bao) [V], nhân 10 [Đ], tức giá VNG; trên Chợ chia CHO_K nên vũ khí 300 vàng. Giá theo mã bộ, không theo phẩm cấp, nên đổi phẩm cấp của bộ không làm đổi giá
+        /// Long Đằng Tứ Hải và Phụng Vũ Cửu Thiên (mã bộ 198, 200, nón, áo, quần). Chủ dự án đặt 2.000 tới 3.000 vàng một món, chia theo ô [Đ: số
+        /// từng ô, thứ tự theo phần vàng của công thức nâng cấp Cửu Châu VNG: vũ khí, nón, áo và trang sức, quần]. Giá theo mã bộ, không theo
+        /// phẩm cấp
         /// </summary>
         public const double LS_SET_MIN = 178, LS_SET_MAX = 200;
-        public static readonly Dictionary<string, double> LS_VANG = new Dictionary<string, double>
+        public static readonly Dictionary<string, double> LS_GAME = new Dictionary<string, double>
         {
-            ["weapon"] = 3000, ["helm"] = 2000, ["armor"] = 1500, ["pants"] = 1000, ["ring"] = 1500, ["pendant"] = 1500,
+            ["weapon"] = 3000, ["helm"] = 2600, ["armor"] = 2300, ["ring"] = 2200, ["pendant"] = 2200, ["pants"] = 2000,
         };
-        public const double LS_OTHER = 1500;
+        public const double LS_GAME_OTHER = 2200;
         /// <summary>
-        /// Trang sức Thái Hư (Thái Hư Huyễn Ngọc, Huyễn Đái, Huyễn Hoàn, Huyễn Bội, Huyễn Giới, Huyễn Đại, Huyễn Thạch; mã bộ 500107..500113): VNG
-        /// đổi bằng 8 mảnh Thái Hư Bát Quái, mỗi nhân vật một món mỗi ngày [V]; giá THAI_HU_VANG [Đ: phần thấp của khoảng chủ dự án nêu]
+        /// Trang sức Thái Hư Huyễn màu tím (Huyễn Ngọc, Huyễn Đái, Huyễn Hoàn, Huyễn Bội, Huyễn Giới, Huyễn Đại, Huyễn Thạch; mã bộ 500107..500113;
+        /// VNG đổi bằng 8 mảnh Thái Hư Bát Quái, mỗi ngày một món): chủ dự án đặt 600 vàng
         /// </summary>
-        public const double THAI_HU_MIN = 500107, THAI_HU_MAX = 500113, THAI_HU_VANG = 500;
+        public const double THAI_HU_MIN = 500107, THAI_HU_MAX = 500113, THAI_HU_GAME = 600;
+        /// <summary>Cửu Thiên Huyền (bản nâng của Thái Hư Huyễn, mã bộ 500117..500123): chủ dự án đặt 1.000 tới 1.500 vàng [Đ: 1.200]</summary>
+        public const double CTH_MIN = 500117, CTH_MAX = 500123, CTH_GAME = 1200;
         /// <summary>Món thuộc bộ Lương Sơn (Cửu Châu, Long Đằng, Phụng Vũ) theo mã bộ</summary>
         public static bool IsLs(double set) => set >= LS_SET_MIN && set <= LS_SET_MAX;
         public static bool IsThaiHu(double set) => set >= THAI_HU_MIN && set <= THAI_HU_MAX;
+        public static bool IsCth(double set) => set >= CTH_MIN && set <= CTH_MAX;
+        static double BySlot(Dictionary<string, double> tbl, string slot, double other) => slot != null && tbl.TryGetValue(slot, out var v) ? v : other;
+        /// <summary>
+        /// Giá Chợ (vàng của game, chưa tính cường hóa) của món chủ dự án đặt giá thẳng: Tàng Kiếm Hoàng Kim, bộ Lương Sơn, Thái Hư Huyễn, Cửu
+        /// Thiên Huyền; 0 là món khác
+        /// </summary>
+        public static double GameVangOf(Item it, ItemTpl t)
+        {
+            if (it == null || t == null) return 0;
+            if (IsHk(t.Id)) return BySlot(HK_GAME, it.Slot, HK_GAME_OTHER);
+            if (IsLs(t.Set)) return BySlot(LS_GAME, it.Slot, LS_GAME_OTHER);
+            if (IsThaiHu(t.Set)) return THAI_HU_GAME;
+            if (IsCth(t.Set)) return CTH_GAME;
+            return 0;
+        }
 
         /// <summary>Giá món bộ 5x theo ô (vàng)</summary>
         public static double Tk5(string slot) => slot != null && TK5_VANG.TryGetValue(slot, out var v) ? v : TK5_OTHER;
@@ -93,24 +118,21 @@ namespace LacKiem.Data
         }
 
         /// <summary>
-        /// Giá VNG (vàng, chưa tính cường hóa) của món có giá theo VNG (đồ Tàng Kiếm, bộ Lương Sơn, trang sức Thái Hư, Thần binh); 0 là món
-        /// không có giá VNG (đồ ngẫu nhiên phẩm 3 trở xuống, Kim Xà), để MarketPrice dùng công thức cũ hay giá túi Kim Xà (KxVang)
-        /// </summary>
-        /// <summary>
         /// Giá Chợ của món Kim Xà (vàng của game): bằng giá Túi Trang Bị Kim Xà ở Ngự Các (150 xu như VNG, tức 300 linh thạch) theo 1 linh thạch =
         /// 1 vàng, như món Ngự Các bày cùng chợ, nên không chia CHO_K (túi và món ra từ túi cùng giá) [Đ]
         /// </summary>
         public static double KxVang() => Shops.LsTOf(KimXa.BAG) * GiangHo.LT_BAC / Economy.BAC_PER_VANG;
+        /// <summary>
+        /// Giá VNG (vàng, chưa tính cường hóa; trên Chợ chia CHO_K) của đồ Tàng Kiếm 5x, 7x, đồ quý boss Tàng Kiếm, Thần binh ngẫu nhiên; 0 là món
+        /// không có giá VNG (đồ ngẫu nhiên phẩm 3 trở xuống, Kim Xà) hay có giá chủ dự án đặt thẳng (GameVangOf, xét trước)
+        /// </summary>
         public static double VangOf(Item it, ItemTpl t)
         {
             if (it == null || KimXa.Is(it)) return 0;
             if (t != null)
             {
-                if (IsHk(t.Id)) return Tk5(it.Slot) * HK_K;
                 int bac = TkBac(t.Set); if (bac > 0) return Tk5(it.Slot) * (bac == 7 ? TK7_K : 1);
                 if (IsGood(t.Id)) return Tk5(it.Slot) * GOOD_K;
-                if (IsLs(t.Set)) return it.Slot != null && LS_VANG.TryGetValue(it.Slot, out var ls) ? ls : LS_OTHER;
-                if (IsThaiHu(t.Set)) return THAI_HU_VANG;
             }
             if (it.Q >= 4) return Tk5(it.Slot) * RAND_Q4_K * Math.Max(RAND_LVL_MIN, Math.Min(RAND_LVL_MAX, it.Lvl / RAND_LVL));
             return 0;
@@ -158,6 +180,12 @@ namespace LacKiem.Data
         /// </summary>
         public const double PURSE_K = 1;
         public static double Purse(double lvl, double trade) => FromVng(Math.Floor(Math.Max(1, lvl) * Math.Max(1, lvl) * PURSE_K * (0.5 + trade)));
+        /// <summary>
+        /// Sức mua theo giá lô (chủ dự án 28/12/2026 17:05: lô đắt cũng phải có bot trả giá): giá thị trường của lô × (PURSE_LOT_MIN + PURSE_LOT_K
+        /// × máu buôn bán), tức 0,6 tới 1,4 lần [Đ]; bot máu buôn bán thấp không với tới khởi điểm (từ 0,7 lần), bot buôn bán tranh tới giá cao
+        /// </summary>
+        public const double PURSE_LOT_MIN = 0.6, PURSE_LOT_K = 0.8;
+        public static double PurseLot(double market, double trade) => Math.Floor(Math.Max(0, market) * (PURSE_LOT_MIN + PURSE_LOT_K * trade));
 
         /// <summary>
         /// Thông báo hệ thống bot cường hóa (Game.GhSys): thành công ở mức 10..15 theo trọng số ENH_OK_W (engine chỉ báo toàn server từ +10;
