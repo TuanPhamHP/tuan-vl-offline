@@ -1,6 +1,6 @@
-// Chuỗi nhiệm vụ JX2 "Tây Bắc" (西北区), đoạn 01 tới 07 (docs/thiet-ke/nhiem-vu-tay-bac-phai.md, chủ dự án giao 28/12/2026). Theo server JX2
-// offline: script/task/world/xibei/task_main.lua (biến TASK_XB_ID 2030, bước 0 tới 36: 01 Tây Hạ ám dũng, 02 Tình khốn khách sạn, 03 Xuân Thập
-// Tam Nương, 04 Chiêu binh mãi mã, 05 Trần Thương ám độ, 06 Bất tử kim đơn, 07 Nam nhi tranh cốt), NPC ở script/中原一区/汴京/npc/寇准.lua (nhận khi cấp từ 70), script/西北区/{凤翔府,龙门镇,昆仑,光明顶}/npc/, chỗ đứng
+// Chuỗi nhiệm vụ JX2 "Tây Bắc" (西北区), đoạn 01 tới 08 (docs/thiet-ke/nhiem-vu-tay-bac-phai.md, chủ dự án giao 28/12/2026). Theo server JX2
+// offline: script/task/world/xibei/task_main.lua (biến TASK_XB_ID 2030, bước 0 tới 39: 01 Tây Hạ ám dũng, 02 Tình khốn khách sạn, 03 Xuân Thập
+// Tam Nương, 04 Chiêu binh mãi mã, 05 Trần Thương ám độ, 06 Bất tử kim đơn, 07 Nam nhi tranh cốt, 08 Kỳ phùng địch thủ), NPC ở script/中原一区/汴京/npc/寇准.lua (nhận khi cấp từ 70), script/西北区/{凤翔府,龙门镇,昆仑,光明顶}/npc/, chỗ đứng
 // trong script/global/autoexec.lua dòng 1265 tới 1320; quái của bước ở settings/trigger/kill.txt dòng 1220 tới 1223, 1241, tỉ lệ rơi ở
 // xibei/task_trigger.lua (5%, thuốc tỉnh rượu 15%).
 // Mỗi lần server gọi GivePlayerAward("Award_XB_nn", "Easy") là một lần trả việc ở đây: kinh nghiệm = Exp_Award_List × 2 cộng world_task_exp.ini
@@ -15,7 +15,7 @@ namespace LacKiem.Data
     public static class QuestsJx2TayBac
     {
         public const string ARC = "Tây Bắc";
-        public const string FIRST = "xb1", LAST = "xb16";
+        public const string FIRST = "xb1", LAST = "xb17";
         /// <summary>Cấp nhận việc đầu (寇准.lua: nXbValue == 0 and nLevel >= 70)</summary>
         public const double LVL = 70;
         /// <summary>
@@ -28,6 +28,8 @@ namespace LacKiem.Data
         public const string XLBV = "jx507_xlbv", DIEP_LAO = "jx500_diep", DTT = "jx509_dtt";
         /// <summary>Triệu Tử Bình ở Côn Lôn (509, 1432, 3305, mẫu 昆仑男弟子)</summary>
         public const string TTB = "jx509_ttb";
+        /// <summary>Thác Bạt Hoằng (500, 1808, 2994, mẫu 北方男性3), Tư Mã Minh Phong (500, 1600, 3157, mẫu 明教教主 司马鸣风) ở Phụng Tường phủ</summary>
+        public const string TBH = "jx500_tbh", TMMP = "jx500_tmmp";
         /// <summary>Bộ đầu Phụng Tường (捕头, bảng tìm đường)</summary>
         const string BO_DAU = "jx500_16";
         /// <summary>Khấu Chuẩn, Bách Hiểu Sinh ở Biện Kinh (bảng tìm đường)</summary>
@@ -180,6 +182,15 @@ namespace LacKiem.Data
                 Talk(BO_DAU, "Bộ đầu: Viên bộ khoái bị thương vẫn chưa về nha môn. Đây là thuốc của Lục Phiến Môn, phiền thiếu hiệp mang đến Bắc Phụng Tường cho hắn."),
                 Look(BPT, "Thuốc của Lục Phiến Môn", 1, "jxm_86", "Viên Phi Vân nhận thuốc: đa tạ thiếu hiệp. Ngươi đến chỗ Xa Luân Bá Vương, bắt đầu hành động gián điệp của mình tại Nhất Phẩm Đường!"),
             }),
+            // Bước 36 tới 39 (đoạn 08): Xa Luân Bá Vương sai hỏi Thác Bạt Hoằng việc điều tra Quang Minh đỉnh, Thác Bạt Hoằng nhờ đem Mật dược Nhất Phẩm
+            // Đường cho Tư Mã Minh Phong; Award_XB_17 (50.000 × 2, 2,5 × 4) cộng xixiayongshi, dishou (mỗi khóa 685.440). Bước 39 rẽ sang hai nhánh
+            // (TASK_XB_ID_01, 02) chưa làm
+            Q("xb17", "xb16", XLBV, TMMP, "Kỳ phùng địch thủ", 1470880, 10,
+                "Đến Phụng Tường, hỏi Thác Bạt Hoằng về tiến triển nhiệm vụ điều tra ở Quang Minh đỉnh.",
+                "Mật dược của Nhất Phẩm Đường? Thác Bạt Hoằng có lòng rồi. Thiếu hiệp chuyển lời đến Thác Bạt Hoằng giúp ta, đồng thời có thể tìm Âu Dương Họa tiền bối hỏi thăm về ta.", new List<QuestStep>
+            {
+                Talk(TBH, "Thác Bạt Hoằng: ngươi giúp ta đem Mật dược Nhất Phẩm Đường đến cho Tư Mã Minh Phong, đồng thời chiêm ngưỡng phong thái của vị đại hiệp này."),
+            }),
         };
 
         /// <summary>
@@ -194,6 +205,8 @@ namespace LacKiem.Data
             new NpcDef { Id = DIEP_LAO, Name = "Diệp Lão", Role = null, Map = "jx500", X = 173.5, Y = 141.5, Look = new Look { Body = "human", Model = "jx2:passby_011_011_011a:60", Scale = 0.92 }, Hint = "Thương nhân" }, // 叶老 → 北方老人2 (mượn 谪臣 như Dã Tẩu)
             new NpcDef { Id = DTT, Name = "Diệp Tử Thu", Role = null, Map = "jx509", X = 133.5, Y = 102.5, Look = new Look { Body = "human", Model = "jx2:passby_037_037_037a:55", Scale = 1 } }, // 叶子秋 → 昆仑男弟子 (như 昆仑弟子)
             new NpcDef { Id = TTB, Name = "Triệu Tử Bình", Role = null, Map = "jx509", X = 136.5, Y = 175.5, Look = new Look { Body = "human", Model = "jx2:passby_037_037_037a:55", Scale = 1 } }, // 赵子平 → 昆仑男弟子 (như 昆仑弟子)
+            new NpcDef { Id = TBH, Name = "Thác Bạt Hoằng", Role = null, Map = "jx500", X = 130.5, Y = 97.5, Look = new Look { Body = "human", Model = "jx2:passby_095_095_095a:60", Scale = 1 } }, // 拓拔弘 → 北方男性3
+            new NpcDef { Id = TMMP, Name = "Tư Mã Minh Phong", Role = null, Map = "jx500", X = 115.5, Y = 221.5, Look = new Look { Body = "human", Model = "jx2:passby_491_491_491_491:70", Scale = 1.08 } }, // 司马鸣风
             new NpcDef { Id = TNL, Name = "Tôn Nhị Liên", Role = null, Map = LMT, X = 123.5, Y = 170.5, Look = new Look { Body = "human", Model = "jx2:passby_014_014d_014d:60", Scale = 1 } }, // 孙二琏 → 普通少年男1
         };
     }
