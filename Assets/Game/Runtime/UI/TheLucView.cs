@@ -18,7 +18,7 @@ namespace LacKiem.Runtime.UI
     public sealed partial class TheLucView
     {
         readonly App app;
-        readonly VisualElement hud, layer, labels, panelHost, picHost, loadBox, sayBox, notices, mini, miniMe, actBtn, warnBox, deadBox, money;
+        readonly VisualElement hud, layer, labels, panelHost, picHost, manHost, loadBox, sayBox, notices, mini, miniMe, actBtn, warnBox, deadBox, money;
         readonly Label sayLbl, loadLbl, dayLbl, actLbl, nkLbl, bnLbl;
         readonly VisualElement actIcon;
         float sayT;
@@ -70,6 +70,9 @@ namespace LacKiem.Runtime.UI
             dr.Add(IconBtn("nut_cong", "Về ngay", () => { deadBox.style.display = DisplayStyle.None; Exit(); }, Say, main: true));
             dr.Add(IconBtn("nut_nho", "Kệ nó", () => { deadBox.style.display = DisplayStyle.None; deadMuted = true; }, Say));
             deadBox.Add(dr); layer.Add(deadBox);
+            // Tầng 3, màn tính năng (TheLucView.Man.cs): phủ kín màn, nằm dưới bảng cũ để bản tạm vẫn hiện bảng cũ lên trên
+            manHost = new VisualElement { pickingMode = PickingMode.Position }; Ui.Abs(manHost, 0, 0, 0, 0); manHost.style.display = DisplayStyle.None;
+            manHost.style.backgroundColor = C("#fbf1d9"); layer.Add(manHost);
             // Tranh cảnh trong (bảng rộng) và bảng bên phải
             picHost = new VisualElement { pickingMode = PickingMode.Position }; Ui.Abs(picHost, 0, 0, WIDE, 0); picHost.style.display = DisplayStyle.None; picHost.style.overflow = Overflow.Hidden; layer.Add(picHost);
             panelHost = new VisualElement { pickingMode = PickingMode.Ignore }; Ui.Abs(panelHost, 0, 0, 0, 0); layer.Add(panelHost);
@@ -98,15 +101,39 @@ namespace LacKiem.Runtime.UI
         {
             var g = app.G; if (g == null) return;
             if (g.TL == null) { app.Hud.Toast(g.TlWhy()); return; }
-            pending = r == "son_mon" ? null : r; showCandidates = recruit;
+            pending = r == "son_mon" ? null : r; pendingThe = recruit ? "hoa" : null;
             if (!On) Enter(g);
-            else if (pending != null) { Open(pending); pending = null; }
+            else if (pending != null) { OpenRoom(pending); pending = null; }
         }
-        string pending;
+        string pending, pendingThe;
         public void Hide() => Exit();
         public void Toggle() { if (On || loading) Exit(); else Show(); }
-        /// <summary>Phím Esc: đóng bảng trước, rồi mới rời đảo</summary>
-        public void Back() { if (room != null) Close(); else Exit(); }
+        /// <summary>Phím Esc: màn tính năng về khu, đóng bảng cũ, rồi mới rời đảo</summary>
+        public void Back() { if (manKhu != null) ManBack(); else if (room != null) Close(); else Exit(); }
+
+        /* ---------------- Tầng 3: màn tính năng (dựng ở TheLucView.Man.cs) ---------------- */
+
+        /// <summary>Khu của màn tính năng đang mở (id khu trong bo-tri.json: loi, dan, ruong, to, suc, mo, kho, ben, khi), null là chưa mở</summary>
+        string manKhu;
+        /// <summary>Thẻ mở sẵn khi vào màn (null là thẻ đầu); màn tự giữ thẻ đang chọn sau đó</summary>
+        string manThe;
+        public bool ManOn => manKhu != null;
+
+        /// <summary>Mở màn tính năng của khu, thẻ the; đang mở màn khác thì đóng màn đó trước. Màn dựng trong manHost (ManOpen, ManFrame, ManClose)</summary>
+        public void OpenMan(string khu, string the = null)
+        {
+            var g = app.G; if (g?.TL == null || khu == null) return;
+            if (manKhu != null) { ManClose(); manHost.Clear(); }
+            manKhu = khu; manThe = the; manHost.style.display = DisplayStyle.Flex;
+            ManOpen(g);
+        }
+
+        /// <summary>Rời màn tính năng về màn khu của nó (nút "‹ Tên khu" ở thanh trên, phím Esc)</summary>
+        public void ManBack()
+        {
+            if (manKhu == null) return;
+            ManClose(); manHost.Clear(); manHost.style.display = DisplayStyle.None; manKhu = null; manThe = null;
+        }
 
         void Enter(Game g)
         {
@@ -121,14 +148,28 @@ namespace LacKiem.Runtime.UI
             BuildButtons();
             g.TlVisit();
             if (!g.TL.Seen) { g.TlSeen(); Open("mocanh"); }
-            if (pending != null) { Open(pending); pending = null; }
+            if (pending != null) { OpenRoom(pending); pending = null; }
+        }
+
+        /// <summary>Tên cảnh cũ (dien, dan, kho, detu, khi, plot, pen, mine, board, merchant) ra khu và thẻ của màn tính năng; mocanh vẫn là bảng cũ</summary>
+        static (string khu, string the) KhuOfRoom(string r) => r switch
+        {
+            "dien" => ("loi", null), "dan" => ("dan", null), "kho" => ("kho", null), "detu" => ("to", null), "khi" => ("khi", null),
+            "plot" => ("ruong", null), "pen" => ("suc", null), "mine" => ("mo", null), "board" => ("ben", null), "merchant" => ("ben", "khach"), _ => (null, null),
+        };
+        void OpenRoom(string r)
+        {
+            var (k, th) = KhuOfRoom(r);
+            if (k == null) { Open(r); return; }
+            if (pendingThe != null) { th = pendingThe; pendingThe = null; }
+            OpenMan(k, th);
         }
 
         void Exit()
         {
             loading = false; loadBox.style.display = DisplayStyle.None;
             if (!On) return;
-            On = false; Close(); layer.style.display = DisplayStyle.None;
+            On = false; ManBack(); Close(); layer.style.display = DisplayStyle.None;
             island?.SetVisible(false); HideHero(); HidePeople();
             app.View.Focus = null; app.View.SnapCam();
             app.Hud.IslandMode(false);
@@ -144,17 +185,6 @@ namespace LacKiem.Runtime.UI
         /// <summary>Đặt hóa thân ở ô (a, b) của đảo (công cụ chụp DevShot)</summary>
         public void DevGo(float a, float b) { if (island?.Grid == null) return; me = island.FreeNear(a, b); path.Clear(); app.View.Focus = TtgIsland.S(me.x, me.y); app.View.SnapCam(); }
 
-        /// <summary>Mở sẵn một thẻ của bảng đang mở (công cụ chụp DevShot): than, luyen, tiem, sinh, the, ngo, ds, hat</summary>
-        public void SetTab(string t) { tab = t; shownRev = -1; }
-
-        /// <summary>Chọn sẵn một ô ruộng, linh dân, linh thú, món trong kho hay một khu (công cụ chụp DevShot)</summary>
-        public void Select(double plot = -1, double disc = -1, string key = null, double beast = -1, string zone = null)
-        {
-            selPlot = plot; selDisc = disc; selKey = key; selBeast = beast; confirm = null;
-            if (plot >= 0) Open("plot"); else if (beast >= 0) Open("pen"); else if (zone != null) Open(zone); else if (disc >= 0 && room != "detu") Open("detu");
-            shownRev = -1;
-        }
-
         /* ---------------- Mỗi khung ---------------- */
 
         float uiT;
@@ -168,10 +198,11 @@ namespace LacKiem.Runtime.UI
             HeroFrame(g, dt);
             PeopleFrame(g, dt);
             island.Frame(app.View.Cam, dt);
-            labels.style.display = room != null && wide ? DisplayStyle.None : DisplayStyle.Flex;
+            labels.style.display = room != null && wide || manKhu != null ? DisplayStyle.None : DisplayStyle.Flex;
             if (labels.style.display == DisplayStyle.Flex) Labels(g);
             if ((uiT += dt) > 0.25f) { uiT = 0; HudFrame(g); }
-            if (room != null && (g.TlRev != shownRev || room != shownRoom)) BuildPanel(g);
+            if (manKhu != null) ManFrame(g, dt);
+            else if (room != null && (g.TlRev != shownRev || room != shownRoom)) BuildPanel(g);
             PanelFrame(g, dt);
         }
 
