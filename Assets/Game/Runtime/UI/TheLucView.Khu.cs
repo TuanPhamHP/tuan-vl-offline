@@ -17,7 +17,7 @@ namespace LacKiem.Runtime.UI
     /// </summary>
     public sealed partial class TheLucView
     {
-        VisualElement khuCam, khuVat, khuBub, khuRain; Label khuDo;
+        VisualElement khuCam, khuVat, khuBub, khuRain, khuTop, khuMo; Label khuDo;
         TtgKhu khuDef; int khuCo; string khuSig;
         float khuK = 1; Vector2 khuV;
         /// <summary>Vật tĩnh của khu theo thứ tự vẽ, kèm chân y (người chen vào giữa)</summary>
@@ -47,13 +47,13 @@ namespace LacKiem.Runtime.UI
             khuDo = Chu("", 100); khuDo.style.position = Position.Absolute; khuDo.style.visibility = Visibility.Hidden; khuDo.style.left = -5000; khuHost.Add(khuDo);
             khuSig = null; KhuVat(g);
             // Góc trái trên: về map, tên khu; góc phải dưới: nút vàng mở màn tính năng (mục 4 điểm 1 của kế hoạch: theo tài liệu)
-            var top = Ui.Row(); Ui.Abs(top, 28, 24); top.pickingMode = PickingMode.Ignore; top.style.alignItems = Align.Center;
+            var top = khuTop = Ui.Row(); Ui.Abs(top, 28, 24); top.pickingMode = PickingMode.Ignore; top.style.alignItems = Align.Center;
             top.Add(NutA("‹ Map", GoMap));
             var ten = Giay(4, 20); ten.pickingMode = PickingMode.Position; ten.AddToClassList(CTL); ten.style.marginLeft = 16; ten.style.paddingLeft = ten.style.paddingRight = 22; ten.style.paddingTop = 3; ten.style.paddingBottom = 5;
             ten.Add(Chu(khuDef?.Ten ?? khuId, 34)); top.Add(ten); khuHost.Add(top);
             if (khuDef?.Nut != null)
             {
-                var mo = NutA(khuDef.Nut, () => OpenMan(khuId), vang: true); Ui.Abs(mo, null, null, 28, 28); khuHost.Add(mo);
+                var mo = khuMo = NutA(khuDef.Nut, () => OpenMan(khuId), vang: true); Ui.Abs(mo, null, null, 28, 28); khuHost.Add(mo);
             }
             khuHost.RegisterCallback<GeometryChangedEvent>(KhuGeo);
             KhuFit();
@@ -64,7 +64,7 @@ namespace LacKiem.Runtime.UI
         {
             khuHost.UnregisterCallback<GeometryChangedEvent>(KhuGeo);
             NguoiDown();
-            khuCam = khuVat = khuBub = khuRain = khuDo = null; khuDef = null; khuTinh.Clear(); khuTinhY.Clear(); khuBien.Clear(); bienBong = null; bienBongCua = null;
+            khuCam = khuVat = khuBub = khuRain = khuTop = khuMo = null; khuDo = null; khuDef = null; khuTinh.Clear(); khuTinhY.Clear(); khuBien.Clear(); bienBong = null; bienBongCua = null;
             ArtRelease(TtgArt.NenGroup(khuId));
         }
 
@@ -78,6 +78,7 @@ namespace LacKiem.Runtime.UI
             khuK = (float)bt.PhuMan(w, h);
             khuV = new Vector2((w - (float)bt.KhungW * khuK) / 2, (h - (float)bt.KhungH * khuK) / 2);
             khuCam.style.translate = new Translate(khuV.x, khuV.y); khuCam.style.scale = new Scale(new Vector3(khuK, khuK, 1));
+            float k = CtlK; Phong(khuTop, k, 0, 0); Phong(khuMo, k, 100, 100);
             BienHit();
         }
 
@@ -161,7 +162,7 @@ namespace LacKiem.Runtime.UI
         {
             bienBong?.RemoveFromHierarchy();
             bienBong = Bong(qc.Nho, 24); bienBong.style.position = Position.Absolute; bienBong.style.maxWidth = 460;
-            bienBong.style.translate = new Translate(Length.Percent(-50), Length.Percent(-100)); khuBub.Add(bienBong);
+            bienBong.style.translate = new Translate(Length.Percent(-50), Length.Percent(-100)); Phong(bienBong, CtlK, 50, 100); khuBub.Add(bienBong);
             bienBongCua = e; bienBongT = (float)TtgThoai.ThoiGianCau(qc.Nho, true);
             var p = KhuMan(e.style.left.value.value + e.style.width.value.value / 2, e.style.top.value.value);
             bienBong.style.left = p.x; bienBong.style.top = p.y - 16;

@@ -20,7 +20,7 @@ namespace LacKiem.Runtime.UI
         const float ZOOM_MAX = 2.4f, TAP_SLOP = 8, WHEEL_K = 1.15f, LBL_UP = 24;
         const string PREF_NHAN = "lk_ttg_nhan";
 
-        VisualElement mapCam, mapVat, mapZones, mapLbls, nhanBtn, nhanKnob;
+        VisualElement mapCam, mapVat, mapZones, mapLbls, nhanBtn, nhanKnob, mapTop;
         int mapCo; TtgMap mapDef;
         /// <summary>Mức zoom (1 tới 2,4) và tâm nhìn trên khung, giữ qua các lần vào lại map trong phiên</summary>
         float mapZ = 1; Vector2 mapC = new Vector2(-1, -1);
@@ -67,7 +67,7 @@ namespace LacKiem.Runtime.UI
             mapSig = null; MapVat(g);
             MapLabels(g);
             // Góc trái trên: nút ra game, tên; góc phải dưới: nút Tên khu
-            var top = Ui.Row(); Ui.Abs(top, 28, 24); top.pickingMode = PickingMode.Ignore; top.style.alignItems = Align.Center;
+            var top = mapTop = Ui.Row(); Ui.Abs(top, 28, 24); top.pickingMode = PickingMode.Ignore; top.style.alignItems = Align.Center;
             top.Add(NutA("‹ Về", Exit));
             var ten = Giay(4, 20); ten.pickingMode = PickingMode.Position; ten.AddToClassList(CTL); ten.style.marginLeft = 16; ten.style.paddingLeft = ten.style.paddingRight = 24; ten.style.paddingTop = 2; ten.style.paddingBottom = 6;
             ten.Add(Chu("Tiểu Thế Giới", 40)); top.Add(ten); mapHost.Add(top);
@@ -87,7 +87,7 @@ namespace LacKiem.Runtime.UI
         {
             mapHost.UnregisterCallback<GeometryChangedEvent>(MapGeo);
             mapPtr.Clear(); mapLabels.Clear(); hoverKhu = null;
-            mapCam = mapVat = mapZones = mapLbls = nhanBtn = nhanKnob = null;
+            mapCam = mapVat = mapZones = mapLbls = nhanBtn = nhanKnob = mapTop = null;
             ArtRelease(TtgArt.MapGroup(mapCo));
         }
 
@@ -339,10 +339,10 @@ namespace LacKiem.Runtime.UI
             if (float.IsNaN(w) || float.IsNaN(h) || w < 2 || h < 2 || bt == null) return;
             float kw = (float)bt.KhungW, kh = (float)bt.KhungH;
             Vector2 c = mapC.x >= 0 ? mapC : new Vector2(kw / 2, kh / 2);
-            mapK0 = (float)bt.PhuMan(w, h); w0 = w; h0 = h;
+            mapK0 = (float)bt.PhuMan(w, h); w0 = w; h0 = h; ctlK = CtlK; Phong(mapTop, ctlK, 0, 0); Phong(nhanBtn, ctlK, 100, 100);
             mapV = new Vector2(w / 2, h / 2) - c * (mapK0 * mapZ); MapApply();
         }
-        float w0, h0;
+        float w0, h0, ctlK = 1;
 
         void MapApply()
         {
@@ -354,7 +354,8 @@ namespace LacKiem.Runtime.UI
             // Nhãn giữ nguyên cỡ: đặt theo tọa độ màn của điểm nhãn; khu có màn tính năng nhích lên 24
             foreach (var (l, kd) in mapLabels)
             {
-                l.style.left = mapV.x + (float)kd.Nhan.X * k; l.style.top = mapV.y + (float)kd.Nhan.Y * k - (kd.Nut != null ? LBL_UP : 0);
+                l.style.left = mapV.x + (float)kd.Nhan.X * k; l.style.top = mapV.y + (float)kd.Nhan.Y * k - (kd.Nut != null ? LBL_UP * ctlK : 0);
+                l.style.scale = new Scale(new Vector3(ctlK, ctlK, 1));
             }
         }
 

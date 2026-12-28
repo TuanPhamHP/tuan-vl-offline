@@ -511,7 +511,7 @@ namespace LacKiem.Runtime.UI
             var (vai, cau) = d.D.Loi[d.Cau];
             if (d.Bub != null) { d.BubCu?.RemoveFromHierarchy(); d.BubCu = d.Bub; d.BubCuAt = d.BubAt; d.BubCuT = (float)TtgThoai.MO_CU; }
             d.Bub = Bong(cau, 24); d.Bub.style.position = Position.Absolute; d.Bub.style.maxWidth = 420;
-            d.Bub.style.translate = new Translate(Length.Percent(-50), Length.Percent(-100)); khuBub.Add(d.Bub);
+            d.Bub.style.translate = new Translate(Length.Percent(-50), Length.Percent(-100)); Phong(d.Bub, CtlK, 50, 100); khuBub.Add(d.Bub);
             d.BubAt = DauVai(d, vai); DatBong(d.Bub, d.BubAt);
             if (d.Ai.TryGetValue(vai, out var n)) n.Nhun = 0.5f;
         }

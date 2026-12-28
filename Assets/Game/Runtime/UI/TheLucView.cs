@@ -110,6 +110,17 @@ namespace LacKiem.Runtime.UI
         /// <summary>Lớp đánh dấu phần tử điều khiển trên tầng: bấm vào thì map không tính là bấm khu</summary>
         const string CTL = "ttg-ctl";
 
+        /// <summary>
+        /// Hệ số phóng nút, nhãn, bong bóng của map và màn khu theo khung thiết kế 1710 × 842 như màn tính năng (TtgUi.MAN_W, MAN_H): màn điện
+        /// thoại ngang là 1, máy tính (cỡ giao diện 0,8) to lên cho khớp thanh trên của màn tính năng
+        /// </summary>
+        float CtlK { get { float w = layer.resolvedStyle.width, h = layer.resolvedStyle.height; return float.IsNaN(w) || float.IsNaN(h) || w < 10 || h < 10 ? 1 : Mathf.Min(w / MAN_W, h / MAN_H); } }
+        /// <summary>Phóng phần tử k lần quanh điểm (ox %, oy %) của nó</summary>
+        static void Phong(VisualElement e, float k, float ox, float oy)
+        {
+            if (e == null) return; e.style.transformOrigin = new TransformOrigin(Length.Percent(ox), Length.Percent(oy), 0); e.style.scale = new Scale(new Vector3(k, k, 1));
+        }
+
         /* ---------------- Vào, rời Tiểu Thế Giới ---------------- */
 
         /// <summary>Mở Tiểu Thế Giới ở map; r khác son_mon là cảnh cũ (dien, dan, kho, detu, khi, plot, pen, mine, board, merchant) thì mở thẳng màn tính năng của nó; recruit là thẻ Hóa sinh của Tổ Linh Thú</summary>
