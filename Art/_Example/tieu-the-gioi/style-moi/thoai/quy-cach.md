@@ -31,5 +31,4 @@ Nguồn: `kho/*.txt`. Chạy `python3 -I kiem.py` để kiểm và sinh `thoai.j
 
 ## Chưa chốt
 
-- Chủ đề Bệnh xá, Bãi luyện công, Khu văn phòng, Trường làng, Bãi Trẻ Trâu cần khu đó dựng xong mới diễn.
 - Ruộng 60 ô mở dần theo mốc nào: chủ dự án và agent code định.

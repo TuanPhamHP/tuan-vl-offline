@@ -25,7 +25,8 @@ def icon(pre,note=''):
         if n in H and n.startswith(pre):H.discard(n);ic(n,n,note)
 KH=dict(kh_1='kh_thanh_dong',kh_2='kh_huyen_thiet',kh_3='kh_tu_kim',kh_4='kh_thien_than')
 for a,b in KH.items():H.discard(a);ic(b,a)
-H.discard('toa_dien_loi');H.discard('toa_dien_loi_tam');out('toa_dien_loi',fit(L('toa_dien_loi'),512),'Tòa',note='Điện Lõi trên map, chưa có Lõi');out('toa_dien_loi_lon',fit(L('toa_dien_loi_tam'),512),'Tòa',note='Điện Lõi trong màn khu, tạm, thay khi có tờ C1')
+[H.discard(n) for n in('toa_dien_loi','toa_dien_loi_tam','toa_dien_loi_lon')];out('toa_dien_loi',fit(L('toa_dien_loi_lon'),512),'Tòa',note='bệ Điện Lõi, chưa có Lõi')
+for n in('toa_truong','toa_benh_xa','toa_van_phong','toa_vo_duong','toa_quan_an'):H.discard(n);out(n,fit(L(n),512),'Tòa',note='một dáng, không nâng cấp')
 nhom('toa_uy_thac','Tòa',384);nhom('toa_','Tòa',512,'số cuối là dáng 1–3');nhom('loi_','Lõi',320,'số là cảnh')
 for n in F:
     if n.startswith('trong_'):H.discard(n);out(n,fit(Image.open(S+n+'.png').convert('RGB'),720),'Cảnh trong',(.5,.5))
@@ -69,9 +70,6 @@ for i,c in((1,1),(2,6),(3,12)):j=json.load(open(X+f'map{c}.json'));J['map'][str(
 for r in D:
     k,ten,a,b,c,d,mau,na,nb,cua,co_,cho=r;a,b,c,d,na,nb=map(float,(a,b,c,d,na,nb));j=json.load(open(X+k+'.json'));q=Image.open(S+f'../ghep-thu/_x_{k}.png').convert('RGB').resize((1792,888),1)
     for x in(0,1):out(f'nen_{k}_{x}',q.crop((x*896,0,x*896+896,888)),'Nền khu',(0,1),note=ten)
-    for v in j['vat']:
-        if k=='loi' and v['t']=='toa_dien_loi':v['t']='toa_dien_loi_lon'
-        if v['t']=='toa_dien_loi' :v.pop('toa',None)
     o=dict(id=k,ten=ten,mau=mau,vung=[G(a,b),G(c,b),G(c,d),G(a,d)],nhan=G(na,nb),mo_tu_co=int(co_),z=j['z'],vat=j['vat'],cho_dung=j['cho_dung'])
     if cua:o['nut']=cua
     if cho:o['cho_tranh']=cho
@@ -82,6 +80,12 @@ for l in open(E+'cong-cu/vai.tsv').read().strip().split('\n'):v,t,h=l.split('\t'
 sys.path.insert(0,E+'cong-cu')
 import importlib.util as iu;sp=iu.spec_from_file_location('nam',E+'cong-cu/nam-do-nghe.py');nm=iu.module_from_spec(sp);sp.loader.exec_module(nm)
 J['nam_tay']={k:list(v) for k,v in nm.T.items()};J['do_nghe']={k:dict(nam=[v[0],v[1]],lat=v[2],cao=v[3],xoay=v[4]) for k,v in nm.D.items()}
+# biển quảng cáo: ô chữ (tỉ lệ x0, y0, x1, y1 từ góc trái trên của tranh) và câu
+J['o_chu']=dict(bien_rong=[.175,.35,.81,.685],bien_chao=[.41,.31,.845,.715],bien_bua=[.48,.305,.838,.71],bien_dan=[.47,.31,.835,.72],bien_ho=[.48,.31,.84,.72],bien_meo=[.485,.31,.845,.72],bien_sam=[.475,.31,.838,.72],bien_gap=[.235,.23,.64,.75],bien_phuon=[.345,.19,.69,.66],bien_tron=[.13,.35,.6,.66],bien_mui_ten=[.12,.23,.75,.465],bien_den=[.42,.31,.94,.65])
+J['quang_cao']={r[0]:dict(to=r[2],nho=r[3]) for r in(list(map(str.strip,l.strip('| \n').split('|'))) for l in open(S+'../thoai/bien-quang-cao.md',encoding='utf8')) if r[0].isdigit()}
+qc=sorted(v['qc'] for s in J['khu'] for v in s['vat'] if 'qc' in v);assert qc==list(range(1,31)) and len(J['quang_cao'])==30,qc
+for s in[*J['map'].values(),*J['khu']]:
+    for v in s['vat']:v['t']=v['t'].replace('toa_dien_loi_lon','toa_dien_loi')
 thieu={v['t'] for s in[*J['map'].values(),*J['khu']] for v in s['vat'] if not v.get('toa') and v['t']!='loi'}-co;assert not thieu,thieu
 thieu=[f"{v['t']}_{i}" for s in[*J['map'].values(),*J['khu']] for v in s['vat'] if v.get('toa') for i in(1,2,3) if f"{v['t']}_{i}" not in co];assert not thieu,thieu
 def txt(n,s):

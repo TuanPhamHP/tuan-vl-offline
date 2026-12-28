@@ -2,7 +2,7 @@
 
 Thay phần nhìn của [tieu-the-gioi.md](tieu-the-gioi.md) và phần tranh, bố cục của [linh-thu.md](linh-thu.md). Hai tài liệu cũ vẫn đúng ở phần tên, lời dẫn, luật hiển thị; chỗ nào khác nhau thì theo tài liệu này. Luật và số ở [../tieu-the-gioi.md](../tieu-the-gioi.md), tài liệu này không đổi.
 
-**Trạng thái (28/12/2026):** chủ dự án đã duyệt style, cấu trúc và nhịp thoại. Tranh, bố trí, thoại đã xuất vào `Assets/Game/Art/TieuTheGioi/Pack2/`. Chưa thử trong Unity: chưa đo dung lượng gói sau nén, RAM, FPS.
+**Trạng thái (28/12/2026):** chủ dự án đã duyệt style, cấu trúc và nhịp thoại. Tranh, bố trí, thoại, biển quảng cáo đã đủ trong `Assets/Game/Art/TieuTheGioi/Pack2/`. Chưa thử trong Unity: chưa đo dung lượng gói sau nén, RAM, FPS.
 
 ## 1. Quyết định của chủ dự án
 
@@ -56,7 +56,7 @@ Sơ đồ: `mockup/0-so-do-quy-hoach.jpg`.
 | 2 | 2 tới 8 | Mỏ, Khí Phường và các khu còn lại |
 | 3 | 9 tới 12 | Thêm nhà, cây, đảo vệ tinh |
 
-**Năm khu chờ tranh** (Bệnh xá, Bãi luyện công, Khu văn phòng, Trường làng, Bãi Trẻ Trâu; `cho_tranh` trong dữ liệu): dựng màn bình thường theo dữ liệu, hiện chữ "Đang xây, xin đi đường vòng" ở giữa khung. Phố ẩm thực chạy được, chỉ thiếu quán ăn. Khi có tranh, agent thiết kế gửi `bo-tri.json` mới, code không phải sửa.
+Cả 17 khu đã có tranh. Năm khu Bệnh xá, Bãi luyện công, Khu văn phòng, Trường làng, Bãi Trẻ Trâu và quán ăn ở Phố ẩm thực chỉ để ngắm và nghe thoại: không có nút vàng, không nâng cấp, tòa chỉ một dáng.
 
 ## 4. `bo-tri.json`
 
@@ -65,10 +65,13 @@ Mọi tọa độ tính bằng điểm trên khung 2688 × 1328, gốc trái tr�
 | Trường | Nghĩa |
 |---|---|
 | `map.<1..3>` | Vật rời và ô ruộng của map theo cỡ đảo. Nền là `map_<cỡ>_<cột><hàng>`, 6 mảnh 896 × 664 |
-| `khu[]` | `id`, `ten`, `mau`; `vung` 4 điểm và `nhan` là tọa độ trên map; `mo_tu_co`; `nut` chữ trên nút vàng (không có thì khu không có tính năng); `cho_tranh` |
+| `khu[]` | `id`, `ten`, `mau`; `vung` 4 điểm và `nhan` là tọa độ trên map; `mo_tu_co`; `nut` chữ trên nút vàng (không có thì khu không có tính năng) |
 | Nền khu | `nen_<id>_0`, `nen_<id>_1`, vẽ rộng 1344 mỗi mảnh, cao 1328 |
 | `vat[]` | `t` tên tranh, `w` rộng, `lat` lật ngang, `co` chỉ hiện từ cỡ đảo đó, `toa` là tòa có dáng. **Đã xếp sẵn từ sau ra trước, giữ thứ tự mảng** |
-| Tòa | Tên tệp là `t` cộng `_1`, `_2`, `_3` theo dáng. Bề rộng nhân 0,82, 0,92, 1 |
+| Tòa có `toa` | Tên tệp là `t` cộng `_1`, `_2`, `_3` theo dáng. Bề rộng nhân 0,82, 0,92, 1 |
+| `qc` | Vật là biển quảng cáo, số là khóa trong `quang_cao`, mục 9 |
+| `o_chu` | Ô viết chữ của từng loại biển: trái, trên, phải, dưới, tính theo tỉ lệ rộng và cao từ góc trái trên của tranh |
+| `quang_cao` | 30 câu: `to` viết trên biển, `nho` hiện khi bấm |
 | `t: "loi"` | Lõi, tranh `loi_01..12` theo cảnh, cao `h` |
 | `cho_dung[]` | Điểm được phép đứng, đã chừa vật và mép. Người chỉ đứng, đi giữa các điểm này |
 | `ruong[]` | Số ô, x, y, rộng, x cây, y cây |
@@ -130,23 +133,29 @@ Thẻ chưa có mẫu riêng (Luyện hóa, Thần thông, Khai ngộ, Hóa sinh
 - `o` của mỗi chủ đề là danh sách `id` khu được diễn, rỗng là mọi khu; `khu` chỉ là chữ cho người đọc. `khi` là `dem` hoặc `mua`. `loi` là các cặp [vai, câu].
 - Không lặp đoạn cho tới khi hết ít nhất nửa kho của chủ đề.
 
-Biển quảng cáo: 30 cặp câu ở `thoai/bien-quang-cao.md`, chờ tranh tờ C3 rồi mới gắn.
+**Biển quảng cáo** (`mockup/13-bien-quang-cao.jpg`): 30 biển, mỗi câu treo đúng một chỗ, danh sách ở `thoai/bien-quang-cao.md`.
+
+- Trên biển chỉ viết câu `to`, nằm giữa ô `o_chu`: Oswald, màu `#4a2c17`, giãn dòng 1,22. Lấy cỡ chữ lớn nhất còn vừa 94% bề rộng và 96% chiều cao ô, chia dòng đều, không ngắt giữa một chữ.
+- Bấm vào biển thì câu `nho` hiện trong bong bóng thoại phía trên biển, giữ theo nhịp câu chốt. Đây là nửa sau của câu đùa nên không viết sẵn lên biển.
+- Chữ là một phần của biển: vật đứng trước biển che cả chữ.
+- Trên map tổng biển để trống chữ, không bấm riêng được.
 
 ## 10. Tranh
 
-387 PNG, danh sách đủ cỡ, neo, ASTC ở `style-moi/bang-tranh.tsv`. Sprite neo đáy giữa, icon và cảnh trong neo giữa, nền neo góc trái trên. Đã đặt sẵn trong `.meta`: PPU 100, tắt mipmap, ASTC 8×8, icon 6×6.
+423 PNG, danh sách đủ cỡ, neo, ASTC ở `style-moi/bang-tranh.tsv`. Sprite neo đáy giữa, icon và cảnh trong neo giữa, nền neo góc trái trên. Đã đặt sẵn trong `.meta`: PPU 100, tắt mipmap, ASTC 8×8, icon 6×6.
 
 | Nhóm | Số tệp | MB trên GPU (tính từ cỡ ảnh) |
 |---|---|---|
 | Nền khu | 34 | 6,6 |
 | Nền map | 18 | 2,6 |
-| Tòa | 27 | 1,07 |
+| Tòa | 31 | 1,3 |
 | Cảnh trong | 10 | 0,96 |
 | Icon | 102 | 0,78 |
 | Linh thú | 60 | 0,63 |
-| Còn lại | 136 | khoảng 1,6 |
+| Cảnh vật, đồ trong khu, biển | 82 | 0,76 |
+| Còn lại | 86 | khoảng 0,9 |
 
-Tổng khoảng 14,2 MB, gói cũ sau nén là 2,80 MiB. Đề xuất tách gói: một gói chung, một gói nền map, mỗi khu một gói nền, tải khi vào. Agent code đo rồi chọn.
+Tổng khoảng 14,5 MB, gói cũ sau nén là 2,80 MiB. Đề xuất tách gói: một gói chung, một gói nền map, mỗi khu một gói nền, tải khi vào. Agent code đo rồi chọn.
 
 **Khóa cũ không còn trong `Pack2`:**
 
@@ -157,11 +166,12 @@ Tổng khoảng 14,2 MB, gói cũ sau nén là 2,80 MiB. Đề xuất tách gói
 | `troi`, `may`, `vach_*`, `ve_tinh` | Bỏ, nằm sẵn trong nền |
 | `sv_da_trau`, `thu_cuu_may_*`, `thu_trau_li_*`, bộ sen thức khuya, nấm nghĩ nhiều | Đồ dự trữ, chưa vẽ kiểu mới, code chưa dùng |
 
+Bảng tên trên năm tòa mới để trống, không viết chữ.
+
 ## 11. Chưa chốt
 
 1. **Luật nâng cấp từng tòa** và dáng đổi ở cấp nào: đề bài ở `style-moi/de-bai-nang-cap-toa.md`, agent code đề xuất, chủ dự án duyệt.
 2. **Mốc mở ruộng** từ 24 tới 60 ô.
 3. **Cỡ đảo theo cảnh** ở mục 3 là đề xuất.
-4. Ba tờ tranh C1, C2, C3 (`style-moi/prompt-tranh.md`): năm khu, quán ăn, bệ Điện Lõi lớn, biển quảng cáo. `toa_dien_loi_lon` đang là bản phóng tạm.
-5. Icon riêng cho thẻ Thần thông.
-6. Hai cảnh Bến Hư Không, Tiềm năng hơi ngả xanh tím so với các cảnh khác.
+4. Icon riêng cho thẻ Thần thông.
+5. Hai cảnh Bến Hư Không, Tiềm năng hơi ngả xanh tím so với các cảnh khác.

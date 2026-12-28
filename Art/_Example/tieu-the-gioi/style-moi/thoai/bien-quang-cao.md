@@ -1,6 +1,6 @@
 # 30 câu biển quảng cáo
 
-Tranh biển để trống chữ, game viết chữ Oswald lên. Dòng to tối đa 24 ký tự, dòng nhỏ tối đa 52.
+Tranh biển để trống chữ, game viết dòng to lên biển; bấm vào biển thì dòng nhỏ hiện trong bong bóng. Dòng to tối đa 24 ký tự, dòng nhỏ tối đa 52.
 
 | Số | Khu | Dòng to | Dòng nhỏ |
 |---|---|---|---|
