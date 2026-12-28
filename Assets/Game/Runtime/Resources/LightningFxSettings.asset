@@ -1,0 +1,91 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3bbf5aeff9a4417fb674bb3e3f5c3eb0, type: 3}
+  m_Name: LightningFxSettings
+  m_EditorClassIdentifier: LacKiem.Runtime::LacKiem.Runtime.LightningFxSettings
+  coreColor: {r: 1, g: 1, b: 1, a: 1}
+  coreTipColor: {r: 1, g: 0.76, b: 0.26, a: 1}
+  glowColor: {r: 0.42, g: 0.34, b: 1, a: 1}
+  flashColor: {r: 1, g: 0.93, b: 0.66, a: 1}
+  sparkColor: {r: 1, g: 0.82, b: 0.4, a: 1}
+  ringInnerColor: {r: 1, g: 0.88, b: 0.55, a: 1}
+  ringOuterColor: {r: 0.46, g: 0.34, b: 1, a: 1}
+  groundLightColor: {r: 0.66, g: 0.52, b: 1, a: 1}
+  scorchColor: {r: 0.07, g: 0.05, b: 0.05, a: 1}
+  emberColor: {r: 1, g: 0.56, b: 0.16, a: 1}
+  coreBoost: 1.9
+  glowBoost: 1.2
+  glowDarken: 0.4
+  boltRefresh: 0.04
+  boltDepth: 5
+  boltRoughness: 0.58
+  arrowStrands: 2
+  arrowFront: 200
+  arrowTail: 300
+  arrowJitter: 0.17
+  arrowCoreWidth: 7
+  arrowGlowWidth: 34
+  arrowHeadGlow: 120
+  arrowGroundLight: 1.1
+  arrowGroundAlpha: 0.32
+  flashHeight: 100
+  flashSize: 170
+  haloSize: 320
+  flashLife: 0.16
+  haloLife: 0.4
+  streakCount: 4
+  streakLength: 300
+  streakLife: 0.13
+  strikeBolts: 2
+  strikeLife: 0.16
+  sparkCount: 40
+  sparkSpeed: 7
+  sparkLife: 0.45
+  sparkGravity: 0.5
+  sparkSize: 11
+  sparkStretch: 0.13
+  shake: 1
+  shakeAmplitude: 0.035
+  shakeTime: 0.12
+  shakeFreq: 34
+  aoeScale: 1
+  ringLife: 0.55
+  ringGrow: 0.3
+  ringStart: 0.15
+  ringWidth: 0.05
+  ringNoise: 0.1
+  ringNoiseFreq: 3
+  ringCrackle: 1
+  ringFill: 0.2
+  ringDrift: 3
+  ringBoost: 1.15
+  ringDarken: 0.45
+  groundBoltsMin: 3
+  groundBoltsMax: 5
+  groundBoltLife: 0.5
+  groundBoltGrow: 0.07
+  groundBoltJitter: 0.22
+  groundForkChance: 0.6
+  groundCoreWidth: 7
+  groundGlowWidth: 26
+  groundLightLife: 0.7
+  groundLightAlpha: 0.6
+  groundLightScale: 1.35
+  scorchLife: 1.5
+  scorchHold: 0.45
+  scorchAlpha: 0.95
+  scorchScale: 0.7
+  emberLife: 0.8
+  maxBlasts: 6
+  maxArrows: 6
+  maxLights: 4
+  keepJx2Vanish: 0

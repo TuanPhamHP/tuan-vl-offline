@@ -2156,6 +2156,8 @@ namespace LacKiem.Runtime
             }
             if (g.C.Gender != "nu") { g.C.Gender = "nu"; app.View.RebuildHero(); yield return new WaitForSecondsRealtime(1.5f); }
             g.StartTest("duonggia", "jx18");
+            // Ô lưu soi có thể còn cờ bật auto (lượt chụp khác bật rồi lưu): auto ra lệnh đánh thường, Kỳ Môn Thuẫn chen mất lệnh Toái Kim Tiễn
+            if (app.B != null && app.B.On) app.B.Stop();
             yield return new WaitForSecondsRealtime(2.5f);
             app.View.ZoomIndex = 0;
             string stem = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(bowOut) ?? "", System.IO.Path.GetFileNameWithoutExtension(bowOut));
@@ -2292,10 +2294,11 @@ namespace LacKiem.Runtime
                 at => Debug.Log($"[LK bow] quai {at:0.00}s {mm.State} t={mm.StateT:0.00}/{mm.CastDur:0.00}"));
         }
 
-        /// <summary>Toái Kim Tiễn (chỉ tung được khi cưỡi) trúng hình nhân gần nhất: khung dày quanh hình nhân từ lúc tên rời cung, soi vòng nổ và mũi tên nhỏ</summary>
+        /// <summary>Toái Kim Tiễn (chỉ tung được khi cưỡi) trúng hình nhân gần nhất: khung dày quanh hình nhân từ lúc tên rời cung, soi sét bám mũi tên (LightningFx), chớp, vòng xung kích, sét đất, vết cháy</summary>
         IEnumerator BowBlast(App app, LacKiem.Sim.Game g, string stem)
         {
-            // Chờ máy quay theo kịp chỗ đứng mới rồi mới bắn
+            // Chờ máy quay theo kịp chỗ đứng mới rồi mới bắn; cảnh này soi ở nấc zoom mặc định trên máy tính (nấc 2) để thấy trọn vùng nổ
+            int zoom0 = app.View.ZoomIndex; app.View.ZoomIndex = 2;
             g.Stop(); yield return BowSpot(g, 4.2); yield return new WaitForSecondsRealtime(1.2f);
             var t = Nearest(g); if (t == null) yield break;
             double? hx = null, hy = null;
@@ -2324,7 +2327,7 @@ namespace LacKiem.Runtime
             // khung cách nhau 0,07 giây: tên đứng yên giữa đường, hình sét quanh thân tên vẫn đổi theo nhịp. Chạy lại lõi rồi chờ tên nổ
             double bx = pj.X, by = pj.Y; var shots = new System.Collections.Generic.List<Texture2D>();
             var run = typeof(App).GetProperty("Running");
-            for (int k = 0; k < 2 && g.Projs.Contains(pj); k++) yield return null; // cho tên rời người bắn một đoạn
+            for (int k = 0; k < 1 && g.Projs.Contains(pj); k++) yield return null; // cho tên rời người bắn một đoạn (tên bay 45 ô mỗi giây, chờ lâu là đã nổ)
             if (g.Projs.Contains(pj))
             {
                 run?.SetValue(app, false);
@@ -2340,9 +2343,10 @@ namespace LacKiem.Runtime
             // Tên nổ ở hình nhân đầu tiên trên đường bay (ghi chỗ đứng trước khi bắn, hình nhân bị đẩy lùi sau nổ): khung các lúc sau nổ đặt ở đó
             if (hx != null) { bx = hx.Value; by = hy.Value; }
             float tb = Time.realtimeSinceStartup;
-            foreach (var at in new[] { 0.02f, 0.06f, 0.1f, 0.15f, 0.22f, 0.3f, 0.4f, 0.5f })
+            // Khung sau nổ trải tới lúc vết cháy xém của LightningFx mờ hẳn (1,5 giây): chớp, tia lửa, vòng xung kích, sét đất, vết cháy
+            foreach (var at in new[] { 0.01f, 0.04f, 0.08f, 0.13f, 0.2f, 0.3f, 0.45f, 0.7f, 1.0f, 1.35f })
             {
-                if (shots.Count >= 8) break;
+                if (shots.Count >= 14) break;
                 while (Time.realtimeSinceStartup - tb < at) yield return null;
                 yield return null;
                 shots.Add(BowGrabAt(app, Iso.W(bx, by, 0.4f))); Debug.Log($"[LK bow] no sau nổ {at:0.00}s ở {bx:0.0},{by:0.0}");
@@ -2351,6 +2355,7 @@ namespace LacKiem.Runtime
             System.IO.File.WriteAllBytes(stem + "_no.png", sheet.EncodeToPNG());
             foreach (var x in shots) Destroy(x); Destroy(sheet);
             Debug.Log("[LK bow] đã chụp " + System.IO.Path.GetFileName(stem + "_no.png"));
+            app.View.ZoomIndex = zoom0;
             g.Stop(); yield return new WaitForSecondsRealtime(1f);
         }
 

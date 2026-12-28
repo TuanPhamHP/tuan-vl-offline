@@ -711,6 +711,8 @@ namespace LacKiem.Runtime
         public Vector2? Focus;
         /// <summary>Khung sau máy quay nhảy thẳng tới đích, không trôi</summary>
         public void SnapCam() => camSnap = true;
+        /// <summary>Phần rung đang cộng vào máy quay (LightningFx.ShakeOffset)</summary>
+        Vector3 camShake;
 
         /* ---------- Vẽ mỗi khung ---------- */
         public void Draw(Game g, float dt, float al)
@@ -720,7 +722,9 @@ namespace LacKiem.Runtime
             // Máy quay bám người chơi, mượt theo thời gian
             var target = Iso.W(pp.x, pp.y, hero != null ? 0.55f : 0.35f); target.z = -10;
             float k = camSnap ? 1 : 1 - Mathf.Pow(0.0008f, dt); camSnap = false;
-            Cam.transform.position = Vector3.Lerp(Cam.transform.position, target, k);
+            // Rung nhẹ khi nổ (LightningFx): bỏ phần rung của khung trước rồi mới bám, cộng phần rung của khung này
+            Cam.transform.position = Vector3.Lerp(Cam.transform.position - camShake, target, k);
+            camShake = LightningFx.ShakeOffset(dt); Cam.transform.position += camShake;
             Cam.orthographicSize = Mathf.Lerp(Cam.orthographicSize, ZOOMS[zoomI], 1 - Mathf.Pow(0.001f, dt));
             arena.Draw(g, Cam);
             // Map JX2: nạp, giải mã, nhả nền và vật thể theo khung nhìn
