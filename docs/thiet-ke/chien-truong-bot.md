@@ -220,6 +220,6 @@ Test ở `Tests/EditMode/ChienTruongMucTests.cs`: khai chiến có đủ lính, 
 ## 11. Chưa chốt
 
 - Người chơi có quân hàm Nguyên soái làm chỉ huy phe ta (mục 9 điểm 6): chủ dự án để sau; chỉ huy vẫn là bot.
-- Lực tay của NPC giữ đúng bảng mẫu server (không chia), lính đánh 1.000 mỗi giây, Nguyên soái 12.000 tới 15.000: với nhân vật cấp 40 tới 60 là rất đau. Có thể chia lực tay theo cùng tỉ lệ với máu nếu chủ dự án muốn.
+- Lực tay của NPC giữ đúng bảng mẫu server (không chia), lính đánh 1.000 mỗi giây, Nguyên soái 12.000 tới 15.000. Chủ dự án chốt giữ nguyên ngày 28/12/2026 dù với nhân vật cấp 40 tới 60 là rất đau; đừng chia theo tỉ lệ máu.
 - Câu mới của lệnh dồn đánh tướng, giữ tướng, chiếm pháo và cà khịa tướng ra, hạ tướng, chiếm pháo ghi ở mục 11 của `chien-truong.md`.
 - Model riêng cho hỏa pháo, tiễn tháp, tướng hai phe (`giao-dien/quai-3d.md` mục 4).
