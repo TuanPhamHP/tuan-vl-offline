@@ -151,6 +151,8 @@ namespace LacKiem.Sim
             Fit(it, t, true);
             // Món theo bộ mang màu của bộ (TrangBiBo.SetQ); gán sau khi gieo nên chỉ số, độ bền, dòng thuộc tính vẫn như món phẩm Thường
             if (t.Line != null) it.Q = TrangBiBo.SetQ(t);
+            // Món theo bộ mà server khóa giao dịch thì nhận về là đồ khóa (TrangBiBo.Locked)
+            if (TrangBiBo.Locked(t)) it.Bind = true;
             return it;
         }
         static bool Tr(double v) => v != 0 && !double.IsNaN(v);

@@ -228,7 +228,9 @@ namespace LacKiem.Sim
             var why = i < 0 || i >= ThaiHu.JWL.Length ? "Không có món này." : ThuSetWhy(true); if (why != null) { Log(why, "bad"); return false; }
             var tpl = Jx2Items.Get(ThaiHu.JWL[i]); if (tpl == null) { Log("Game chưa có mẫu trang sức này.", "bad"); return false; }
             ThuTakeSet(); C.Mats[ThaiHu.K_SET_TS] = ThuDay;
-            var it = Items.FromTpl(tpl, C.NextId++, C.Sect); it.Bind = true; C.Bag.Add(it);
+            // Không khóa: server phát bằng AddItem(0, 102, i, 1, 1, …) (tham số thứ 5 là 1, thường; 4 mới là khóa) và bảng đồ ghi giao dịch được
+            // (cột giao dịch 0; trang-bi-su-mon-chien-truong.md mục 7)
+            var it = Items.FromTpl(tpl, C.NextId++, C.Sect); C.Bag.Add(it);
             Emit(new LootEvent { Kind = "item", Text = Items.ItemName(it), Q = it.Q }); Log($"Thần Du Chân Nhân: đổi một bộ Thái Hư Bát Quái bài lấy {Items.ItemName(it)}.", "good");
             Rev++; return true;
         }
@@ -427,7 +429,8 @@ namespace LacKiem.Sim
             var tpl = Jx2Items.Get(ThaiHu.JWL_UP[i]); if (tpl == null) { Log("Game chưa có mẫu trang sức này.", "bad"); return false; }
             var old = ThuJwlItem(i); string oldName = Items.ItemName(old);
             TakeGoods(ThaiHu.KY_KIM, 1); TakeGoods(ThaiHu.TK3, 1); C.Bag.Remove(old);
-            var it = Items.FromTpl(tpl, C.NextId++, C.Sect); it.Bind = true; C.Bag.Add(it); C.Mats[ThaiHu.K_TSK] = 0;
+            // Không khóa: Mạc Tam phát bằng AddItem(0, 102, …, 1, 1, …) như món thường, bảng đồ ghi giao dịch được (mục 7 của tài liệu trang bị bộ)
+            var it = Items.FromTpl(tpl, C.NextId++, C.Sect); C.Bag.Add(it); C.Mats[ThaiHu.K_TSK] = 0;
             Emit(new LootEvent { Kind = "item", Text = Items.ItemName(it), Q = it.Q });
             Log($"Chúc mừng {C.Name} hoàn thành nhiệm vụ Trang sức Thái Hư, {oldName} tăng cấp thành {Items.ItemName(it)}!", "ht");
             Rev++; return true;

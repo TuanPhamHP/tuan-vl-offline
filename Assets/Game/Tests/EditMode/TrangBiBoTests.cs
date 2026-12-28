@@ -65,7 +65,7 @@ namespace LacKiem.Tests
                 if (t.Line == "sm") { Assert.AreEqual(sm[(int)t.LTier], TrangBiBo.SetQ(t), 1e-9, t.Id); n++; }
                 else if (t.Line == "ct") { Assert.AreEqual(t.LBranch == "ĐôThống" ? 3 : 4, TrangBiBo.SetQ(t), 1e-9, t.Id); n++; }
                 // Bộ Cửu Châu, trang sức Thái Hư: màu theo bảng bộ server (CuuChauThaiHuTests)
-                else if (TrangBiBo.FixedOnly(t)) Assert.Greater(TrangBiBo.SetQ(t), 2, t.Id);
+                else if (TrangBiBo.FixedOnly(t)) Assert.GreaterOrEqual(TrangBiBo.SetQ(t), 2, t.Id);
                 else Assert.AreEqual(0, TrangBiBo.SetQ(t), 1e-9, t.Id);
             }
             Assert.Greater(n, 3000);
@@ -238,7 +238,9 @@ namespace LacKiem.Tests
             c.Mats[TrangBiBo.CANG] = 13; c.Mats[TrangBiBo.KIM] = 13; c.Mats[Jx2Books.K_NU_OA] = 3; c.Mats[TrangBiBoCt.TTTT] = 59; c.Money = TrangBiBo.Money(6000);
             StringAssert.Contains("Thiên Thạch Tinh Thạch", g.CtUpWhy(tq, TrangBiBo.UP_NPC)); c.Mats[TrangBiBoCt.TTTT] = 60;
             var tu = g.CtUp(tq, TrangBiBo.UP_NPC); Assert.IsNotNull(tu, g.CtUpWhy(tq, TrangBiBo.UP_NPC));
-            Assert.AreEqual("100_30033", tu.T); Assert.AreEqual(0, tu.Plus, 1e-9); Assert.AreNotEqual(true, tu.Bind); Assert.IsTrue(c.Bag.Contains(tu)); Assert.AreEqual(0, c.Money, 1e-6);
+            Assert.AreEqual("100_30033", tu.T); Assert.AreEqual(0, tu.Plus, 1e-9); Assert.IsTrue(c.Bag.Contains(tu));
+            // Script không khóa món ra, nhưng bảng đồ ghi Thương Ưng không giao dịch được (cột giao dịch 1) nên món là đồ khóa (TrangBiBo.Locked, chủ dự án 28/12/2026)
+            Assert.AreEqual(1, Jx2Items.Get("100_30033").Trade, 1e-9); Assert.AreEqual(true, tu.Bind); Assert.AreEqual(0, c.Money, 1e-6);
             // 25: tỉ lệ nón 2% cộng thưởng cường hóa +12 (3) và công trạng 900 nghìn (7)
             var ns = Items.FromTpl(Jx2Items.Get("103_2251"), c.NextId++, c.Sect); ns.Plus = 12; c.Bag.Add(ns); c.Merit = 900000;
             var p25 = g.CtPairOf(ns, TrangBiBo.UP_NPC); Assert.AreEqual("25", p25.Recipe); Assert.AreEqual(12, g.CtRate(p25, ns), 1e-9);

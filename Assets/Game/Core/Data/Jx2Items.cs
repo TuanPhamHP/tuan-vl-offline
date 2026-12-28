@@ -38,15 +38,21 @@ namespace LacKiem.Data
         /// <summary>Dòng cố định đã quy đổi và phần có tác dụng (Jx2Attrs tính lần đầu cần, giữ lại)</summary>
         internal List<FixedLine> FixedLines; internal Affix[] FixedLive;
         /// <summary>
-        /// Trang bị theo bộ (docs/thiet-ke/trang-bi-su-mon-chien-truong.md): dòng "sm" sư môn hay "ct" chiến trường (null là món thường), bậc
-        /// (sư môn bộ 1–5, chiến trường theo thứ tự nâng của server), nhánh chiến trường (Tướng, Soái, Đô Thống…), phe (tong, lieu), yêu
-        /// cầu mặc của script: điểm sư môn tích lũy, quân hàm (số của server: 3 Đô thống … 6 Nguyên soái, 7 Nguyên soái vĩnh viễn),
-        /// công trạng (có cả hai thì một trong hai). Đồ hai dòng không rơi ngẫu nhiên, dòng lấy trị đúng bảng server
+        /// Trang bị theo bộ (docs/thiet-ke/trang-bi-su-mon-chien-truong.md): dòng "sm" sư môn, "ct" chiến trường, "cc" Cửu Châu, "th" Thái
+        /// Hư, "bo" món theo bộ khác (null là món thường), bậc (sư môn bộ 1–5, chiến trường theo thứ tự nâng của server, Thái Hư 1, 2, món
+        /// theo bộ khác là phẩm chất theo màu tên server), nhánh chiến trường (Tướng, Soái, Đô Thống…), phe (tong, lieu), yêu cầu mặc của
+        /// script: điểm sư môn tích lũy, quân hàm (số của server: 3 Đô thống … 6 Nguyên soái, 7 Nguyên soái vĩnh viễn), công trạng (có cả
+        /// hai thì một trong hai). Đồ theo bộ không rơi ngẫu nhiên, dòng lấy trị đúng bảng server
         /// </summary>
         public string Line, LBranch, Side;
         public double LTier, ReqSumon, ReqRank, ReqMerit;
         /// <summary>Ngoại trang (docs/thiet-ke/thoi-trang.md mục 2): id phái game yêu cầu, ThoiTrang.NOT_TANTHU là "Tân thủ không thể dùng"; null là không yêu cầu</summary>
         public string RSect;
+        /// <summary>
+        /// Cột giao dịch của bảng đồ server: 0 giao dịch được, 1 không, 2 bán thương nhân được nhưng không giao dịch, 3 giao dịch được nhưng
+        /// không bán thương nhân, 4, 5 khóa khi mặc; −1 là bảng không ghi (TrangBiBo.Locked, BindOnEquip)
+        /// </summary>
+        public double Trade = -1;
     }
 
     public static class Jx2Items
@@ -101,6 +107,7 @@ namespace LacKiem.Data
                     t.ReqSumon = N(30); t.ReqRank = N(31); t.ReqMerit = N(32);
                 }
                 if (f.Length > 33 && f[33].Length > 0) t.RSect = f[33];
+                if (f.Length > 34 && f[34].Length > 0) t.Trade = N(34);
                 ALL.Add(t); BY_ID[t.Id] = t;
                 if (!bySlot.TryGetValue(t.Slot, out var l)) bySlot[t.Slot] = l = new List<ItemTpl>();
                 l.Add(t);

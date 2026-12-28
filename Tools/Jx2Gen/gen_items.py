@@ -482,12 +482,43 @@ for x in rows:
         SETGEAR[x['id']] = (ln, lt, '', '', 0, 0, 0); n_gold += 1
 print('bộ Cửu Châu, trang sức Thái Hư: %d mẫu đánh dấu dòng' % n_gold)
 
+# Mọi món theo bộ còn lại (chủ dự án 28/12/2026: "còn nhiều bộ khác nữa cũng bị tương tự"; trang-bi-su-mon-chien-truong.md mục 7): món vũ khí,
+# mão, áo, hạ y, trang sức có mã bộ (cột "Số trang bị") mà chưa thuộc dòng nào. Không món nào trong số này có trong bảng rơi của quái
+# (settings/droprate quét đủ 437 tệp: 402 mẫu đồ, không mẫu nào có mã bộ), nên đều chỉ có qua nguồn riêng. Gắn dòng bo, bậc là phẩm chất
+# theo màu tên của bảng bộ server (suit_attribute; không có dòng bộ thì màu của item_inhesion_attr): Gold, Fire là Thần binh (4; game không
+# có bậc trên Thần binh), Purple là Cực phẩm (3), Green2, Blue2 là Hiếm (2, như sư môn bộ 1, 2 màu Green2 chủ dự án chốt xanh dương 26/12),
+# không có màu thì Cực phẩm [Đ]. Bỏ qua đồ Tàng Kiếm (TangKiem.IsTkTpl: màu, nguồn, lô đấu giá riêng đã duyệt 26/12)
+COLQ = {'Gold': 4, 'Fire': 4, 'Purple': 3, 'Green2': 2, 'Blue2': 2}
+TK_ROUTES = (2, 3, 4, 6, 8, 9, 11, 12, 14, 15, 17, 18, 20, 21)
+
+
+def is_tk(x):
+    """Bản sao TangKiem.IsTkTpl (Assets/Game/Core/Data/TangKiem.cs)"""
+    s = int(x['r'].get('set_id') or 0); d, p = (int(v) for v in x['id'].split('_'))
+    if 300089 <= s <= 300112 or 30031 <= s <= 30034: return True
+    if 200000 <= s < 2200000 and s // 10000 % 10 in (5, 7) and s % 100 == 1 and 1 <= s // 100 % 10 <= 4 and s // 100000 in TK_ROUTES: return True
+    if d in (100, 101, 103) and 91 <= p <= 98: return True
+    return d == 102 and (36 <= p <= 40 or 30001 <= p <= 30012)
+
+
+_icol = {}
+for c in srv_rows(os.path.join(VS_SRV, 'settings', 'item', 'item_inhesion_attr.txt'))[1:]:
+    if len(c) > 9 and c[1].strip().isdigit() and c[2].strip().isdigit(): _icol['%s_%s' % (c[1].strip(), c[2].strip())] = clean(c[9])
+n_bo = {}
+for x in rows:
+    sid = int(x['r'].get('set_id') or 0)
+    if not sid or x['id'] in SETGEAR or x['slot'] not in ('weapon', 'helm', 'armor', 'pants', 'ring') or is_tk(x): continue
+    col = (_scol.get(str(sid)) or _icol.get(x['id']) or '').replace('<color=', '').replace('>', '')
+    q = COLQ.get(col, 3)
+    SETGEAR[x['id']] = ('bo', q, '', '', 0, 0, 0); n_bo[q] = n_bo.get(q, 0) + 1
+print('món theo bộ khác: %s mẫu (phẩm: số mẫu) đánh dấu dòng bo' % dict(sorted(n_bo.items())))
+
 # pmin pmax mmin mmax: sát thương ngoại công, nội công gốc của vũ khí (phys_damage, magic_damage); pdef mdef: ngoại phòng, nội phòng
 # gốc của mão, áo, hạ y (defence_phys_magic); chủ dự án 23/12/2026: đồ mang đúng chỉ số JX2. line ltier lbranch side rsumon rrank rmerit:
-# dòng trang bị theo bộ (sm sư môn, ct chiến trường, cc Cửu Châu, th Thái Hư), bậc, nhánh (Tướng, Soái…), phe (tong, lieu), điểm sư môn, quân hàm (server 3–7),
-# công trạng để mặc; món khác để trống
+# dòng trang bị theo bộ (sm sư môn, ct chiến trường, cc Cửu Châu, th Thái Hư, bo món theo bộ khác: bậc là phẩm chất), bậc, nhánh (Tướng, Soái…), phe (tong, lieu), điểm sư môn, quân hàm (server 3–7),
+# công trạng để mặc; món khác để trống. rsect: môn phái yêu cầu của ngoại trang; trade: cột giao dịch của bảng đồ server
 COLS = ['id', 'slot', 'wtype', 'name', 'lvl', 'sex', 'body', 'branch', 'tier', 'dur', 'price', 'k', 'icon', 'show', 'set', 'drop', 'desc',
-        'look', 'hand', 'fixed', 'pmin', 'pmax', 'mmin', 'mmax', 'pdef', 'mdef', 'line', 'ltier', 'lbranch', 'side', 'rsumon', 'rrank', 'rmerit', 'rsect']
+        'look', 'hand', 'fixed', 'pmin', 'pmax', 'mmin', 'mmax', 'pdef', 'mdef', 'line', 'ltier', 'lbranch', 'side', 'rsumon', 'rrank', 'rmerit', 'rsect', 'trade']
 # Văn Sức rồi ngoại trang xếp cuối bảng (thứ tự các mẫu cũ giữ nguyên)
 rows.sort(key=lambda x: (x['slot'].startswith('ts_'), x['slot'].startswith('tt_'), x['slot'].startswith('vs_'), x['slot'], x['r']['req_level'], x['id']))
 with open(os.path.join(OUT, 'items.tsv'), 'w', encoding='utf-8') as fh:
@@ -503,6 +534,9 @@ with open(os.path.join(OUT, 'items.tsv'), 'w', encoding='utf-8') as fh:
         sg = SETGEAR.get(x['id'])
         v += list(sg) if sg and not x['slot'].startswith(('vs_', 'tt_')) and x['slot'] not in ('cape', 'badge', 'foot') else ['', 0, '', '', 0, 0, 0]
         v.append(x.get('rsect', ''))
+        # trade: cột giao dịch của bảng đồ server (0 giao dịch được, 1 không, 2 bán thương nhân được nhưng không giao dịch, 3 giao dịch được
+        # nhưng không bán thương nhân, 4, 5 khóa khi mặc; trang-bi-su-mon-chien-truong.md mục 7); món không đọc từ bảng đồ thì để trống
+        v.append(r.get('trade_flag', '') if r.get('trade_flag') is not None else '')
         fh.write('\t'.join(str(a) for a in v) + '\n')
 # Bộ đồ (đợt 8, trang duyệt "Duyệt bộ đồ JX2"): số trang bị của mẫu → tên bộ, dòng thưởng (mã:cấp, suit_attribute) và số ô khác nhau
 # mà các mẫu của bộ chiếm (vũ khí, mão, áo, hạ y; trang sức tính tối đa 2 ô). Chỉ bộ có từ 2 ô và có dòng thưởng

@@ -82,6 +82,8 @@ namespace LacKiem.Sim
                 // Bộ Cửu Châu, trang sức Thái Hư mua ở sạp, đấu giá hay rơi ngẫu nhiên trước 28/12/2026 mang dòng ngẫu nhiên theo phẩm Tốt, Hiếm,
                 // Cực phẩm: server không có dòng đó, bỏ đi, giữ dòng cố định của mẫu, cường hóa, khóa (docs/thiet-ke/trang-bi-su-mon-chien-truong.md mục 6)
                 if (TrangBiBo.FixedOnly(t) && it.Affix != null && it.Affix.Count > 0) it.Affix.Clear();
+                // Món theo bộ mà server khóa giao dịch (TrangBiBo.Locked): món đã có trong save cũng khóa, như nhận về từ server
+                if (TrangBiBo.Locked(t)) it.Bind = true;
             }
             foreach (var it in c.Bag) Fix(it);
             foreach (var k in c.Equip.Keys()) Fix(c.Equip[k]);
@@ -512,8 +514,9 @@ namespace LacKiem.Sim
             // Trang sức vào một trong hai ô trang sức (Items.EquipSlot)
             string s = Items.EquipSlot(c.Equip, it);
             c.Bag.RemoveAt(i); var old = c.Equip[s]; if (old != null) c.Bag.Add(old); c.Equip[s] = it;
-            // Kim Xà khóa khi mặc (JX2); ngoại trang luôn khóa (docs/thiet-ke/thoi-trang.md mục 2)
-            if (KimXa.Is(it) || ThoiTrang.Is(it)) it.Bind = true;
+            // Kim Xà khóa khi mặc (JX2); ngoại trang luôn khóa (docs/thiet-ke/thoi-trang.md mục 2); món mà bảng đồ server ghi khóa khi mặc (cột
+            // giao dịch 4, 5: TrangBiBo.BindOnEquip)
+            if (KimXa.Is(it) || ThoiTrang.Is(it) || TrangBiBo.BindOnEquip(Jx2Items.Get(it.T))) it.Bind = true;
             Refresh(); Player.Look = Chars.LookOf(c);
         }
         /// <summary>s: Slot</summary>

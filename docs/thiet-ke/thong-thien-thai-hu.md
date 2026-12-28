@@ -111,7 +111,7 @@ Nguồn ở `script/太虚幻境/` (`head.lua`, `trigger.lua`, `award.lua`, `空
   | Cấn | một bài khác | 10 |
   | Tốn | 500 vạn kinh nghiệm | 5 |
 
-- **Đủ bộ tám bài.** Đổi được một trong bảy trang sức Thái Hư (0/102/29 tới 35, khóa), mỗi ngày một lần. Hoặc đổi lấy thưởng, mỗi ngày một lần: 10 triệu kinh nghiệm, 200 chân khí, 20 sư môn, 20 danh vọng, 200 công trạng và 2 Tàng Rương.
+- **Đủ bộ tám bài.** Đổi được một trong bảy trang sức Thái Hư (0/102/29 tới 35), mỗi ngày một lần. Từ 28/12/2026 món ra không khóa, vì server phát bằng `AddItem(0, 102, i, 1, 1, …)` (tham số thứ 5 là 1, thường; 4 mới là khóa) và bảng đồ ghi giao dịch được; Mạc Tam nâng cũng vậy (`trang-bi-su-mon-chien-truong.md` mục 7). Hoặc đổi lấy thưởng, mỗi ngày một lần: 10 triệu kinh nghiệm, 200 chân khí, 20 sư môn, 20 danh vọng, 200 công trạng và 2 Tàng Rương.
 - **Đủ 6 lượt trong ngày.** Nhận một lần: 24 triệu kinh nghiệm, 60 danh vọng, 60 sư môn và một món ăn ngẫu nhiên (game chưa có), hiếm khi 2 Tàng Rương.
 
 ## 3. Nâng trang sức Thái Hư

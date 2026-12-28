@@ -205,5 +205,50 @@ Chủ dự án giao lúc 15:50 ngày 28/12/2026. Ba bộ Cửu Châu, Phụng V�
 
 **[Đ].**
 
-- Thái Hư Huyễn theo màu server là tím (Cực phẩm), chỉ bản nâng Cửu Thiên Huyền mới là vàng.
+- Thái Hư Huyễn theo màu server là tím (Cực phẩm), chỉ bản nâng Cửu Thiên Huyền mới là vàng. Chủ dự án giữ như vậy (16:40 ngày 28/12/2026).
 - Chưa mở cửa hàng Thiên Cang Lệnh ở Lương Sơn (server tắt) và chưa cho bot bày bán ba họ này. Nếu muốn chúng có trên chợ với giá VNG thì thêm một loại lô đặc biệt ở đấu giá như đồ Tàng Kiếm.
+
+## 7. Mọi món theo bộ, giao dịch và khóa (28/12/2026)
+
+Chủ dự án nói lúc 16:25 ngày 28/12/2026 rằng còn nhiều bộ khác cũng sai như ba bộ ở mục 6, và lúc 16:40 chốt thêm hai điều. Món giao dịch được ở bản offline thì có trên Chợ, còn món bị khóa thì không lên Chợ và nhận về cũng là đồ khóa như server. Thái Hư Huyễn giữ Cực phẩm, Cửu Thiên Huyền giữ Thần binh.
+
+**Soát [S].** Quét mọi món vũ khí, mão, áo, hạ y, trang sức có mã bộ trong `Jx2Data/items.tsv` (5.200 món) với `suit_attribute.txt`, `item_inhesion_attr.txt` và cả 437 tệp `settings/droprate`. Bảng rơi có 402 mẫu đồ, không mẫu nào có mã bộ, nên mọi món theo bộ chỉ ra ở nguồn riêng (phó bản, cửa hàng, nhiệm vụ, sự kiện). Trước đợt này có 1.411 món theo bộ chưa thuộc dòng nào (ngoài sư môn, chiến trường, Cửu Châu, Thái Hư và Tàng Kiếm). Các món đó đều sai như ba bộ ở mục 6: vào bể đồ rơi và chợ bot với phẩm ngẫu nhiên kèm dòng ngẫu nhiên, còn dòng cố định và dòng bộ bị nhân 0,6.
+
+**Sửa ở gốc.**
+
+- `gen_items.py` gắn dòng `bo` cho mọi món đó, bậc của dòng là phẩm chất theo màu tên của bảng bộ (không có dòng bộ thì lấy màu của `item_inhesion_attr`). Gold và Fire là Thần binh, Purple là Cực phẩm, còn Green2 và Blue2 là Hiếm [Đ: Green2 theo cách chủ dự án chốt cho sư môn bộ 1, 2; Fire là màu trên Gold nhưng game không có bậc cao hơn Thần binh; món không có màu thì Cực phẩm]. Kết quả có 1.053 món Thần binh, 264 món Cực phẩm và 94 món Hiếm. Đồ Tàng Kiếm để nguyên vì màu, nguồn và lô đấu giá đã được duyệt riêng ngày 26/12.
+- Dòng `bo` theo luật mục 1 và mục 6. Món không rơi ngẫu nhiên, không có dòng ngẫu nhiên, dòng cố định và dòng bộ lấy đúng trị bảng chia 10, auto không bán, không phân giải. Món đã có trong save đổi sang màu của bộ và bỏ dòng ngẫu nhiên lúc nạp.
+- `items.tsv` có thêm cột `trade`, lấy từ cột giao dịch của bảng đồ server. Số 0 là giao dịch được, 1 là không, 2 là bán thương nhân được nhưng không giao dịch (`research/trang-bi-bo/res-nguyenlieu2.md`: Càn Khôn Phù tạm gỡ hạn chế này cho sư môn bộ 4), 3 là giao dịch được nhưng không bán thương nhân, 4 và 5 là khóa khi mặc.
+- Món theo bộ có cột giao dịch 1 hay 2 nhận về là đồ khóa (`TrangBiBo.Locked`, gán trong `Items.FromTpl`), món cùng loại trong save cũng khóa lúc nạp. Luật này áp cho mọi dòng, cả sư môn và chiến trường. Món có cột 4 hay 5 khóa khi mặc như Kim Xà (`TrangBiBo.BindOnEquip`).
+- Tham số thứ 5 của `AddItem` trong script là 1 cho món thường, 4 cho món khóa (`script/item/jiebangfu.lua`: `AddItem(…, 4) --绑定的`). Lá bài Thông Thiên Đỉnh, đổi Thái Hư và Mạc Tam đều dùng 1, nên khóa hay không chỉ theo cột giao dịch. Vì vậy Cửu Châu (cột 2, nón cột 1) khóa, còn Thái Hư và Cửu Thiên Huyền (cột 0) giao dịch được. Trước đây game khóa hai họ Thái Hư, nay bỏ khóa.
+
+**Kết quả theo họ** (dòng `bo`, số món dáng 1 và 3 mà game có):
+
+| Họ | Số món | Cấp | Phẩm | Giao dịch |
+|---|---|---|---|---|
+| Diệu Dương | 142 | 80–90 | Thần binh | khóa |
+| Hào Hiệp | 137 | trùng sinh 5–6 | Thần binh | giao dịch được (cột 4, khóa khi mặc) |
+| Hạo Nguyệt | 132 | 82–90 | Thần binh | khóa |
+| Tử Quang | 104 | 70–90 | Thần binh 91, Cực phẩm 5, Hiếm 8 | khóa |
+| Hiên Viên | 58 | 70 | Thần binh 52, Cực phẩm 6 | giao dịch được 40, khóa 18 |
+| Tinh Khắc | 37 | 80 | Cực phẩm | khóa |
+| Thiên Nghĩa | 37 | 85 | Thần binh | khóa |
+| Linh Đồ | 32 | trùng sinh 5 | Thần binh | giao dịch được (khóa khi mặc) |
+| Phụng Minh, Chân Ma, Liệt Vũ, Quang Chiêu | 82 | 1–92 | Thần binh (Fire) | khóa |
+| Thông Thiên | 24 | 80 | Thần binh | khóa |
+| Vũ khí Yên cấp 80, Việt Yên, Đại Việt Yên | 45 | 80–90 | Thần binh | giao dịch được |
+| Viêm Đế, Thiên Chi và Bạch Kim Viêm Đế | 24 | 70–85 | Thần binh | giao dịch được 16, khóa 8 |
+| Tàm Ân, Cán Kiếm, Thiên Hạ Vô Song, Vô Song Chiến Thần | 30 | 70–80 | Thần binh | giao dịch được |
+| Cửu Dương | 12 | 75 | Cực phẩm | khóa |
+| Thanh Độc, Sư Ân, Vô Danh | 34 | 1–73 | Hiếm | khóa |
+| Các họ nhỏ khác (Chiến ý, Bí Độc, Hắc và Bạch Vô Thường, Phấn Uy, Tứ Hải, nhẫn, ngọc bội lẻ…) | 451 | 1–trùng sinh 5 | Thần binh 195, Cực phẩm 204, Hiếm 52 | khóa 441, giao dịch được 10 |
+| Cửu Châu, Long Đằng, Phụng Vũ (dòng `cc`) | 72 | 70 | Thần binh | khóa |
+| Thái Hư Huyễn, Cửu Thiên Huyền (dòng `th`) | 14 | 70 | Cực phẩm, Thần binh | giao dịch được |
+| Sư môn (dòng `sm`) | 950 | 10–80 | theo bộ (mục 2) | khóa 728, giao dịch được 222 |
+| Chiến trường (dòng `ct`) | 2.420 | 70–90 | theo nhánh (mục 3) | khóa |
+
+**[Đ] và chờ chốt.**
+
+- Đồ Tàng Kiếm theo bảng đồ phần lớn có cột giao dịch 2 (232 trên 333 món), tức không giao dịch được ở bản offline. Lô đấu giá đồ Tàng Kiếm do chủ dự án duyệt sáng 28/12 nên chưa bỏ, chờ chủ dự án chọn.
+- Món khóa vẫn bán được cho thương nhân như cột 2 cho phép. Game chưa tách riêng cột 1 (không bán) và cột 3 (không bán thương nhân).
+- Không chạy sim theo yêu cầu chủ dự án 28/12. Bể đồ rơi ngẫu nhiên từ cấp 50 nay chỉ còn món thường của bảng (không mã bộ), nên chỉ số gốc của đồ rơi đổi theo mẫu thường cùng cấp.

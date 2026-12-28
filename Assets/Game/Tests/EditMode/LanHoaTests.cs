@@ -193,7 +193,8 @@ namespace LacKiem.Tests
             }
             foreach (var (t, _) in LanHoa.BAG)
             {
-                var it = Items.FromTpl(Jx2Items.Get(t), 999, c.Sect); Assert.AreEqual(0, it.Q, "mẫu gốc là món Thường");
+                // Từ 28/12/2026 mẫu theo bộ mang sẵn màu của bảng bộ server (TrangBiBo.SetQ, dòng bo), trùng màu Túi Hành Trang đặt
+                var it = Items.FromTpl(Jx2Items.Get(t), 999, c.Sect); Assert.AreEqual(LanHoa.BAG_Q[t], it.Q, 1e-9, t + " màu theo bảng bộ");
                 Assert.AreEqual(t == "102_24" ? 4 : 3, LanHoa.BAG_Q[t], t);
             }
             var bagRow = Array.Find(LanHoa.DROP, x => x.Bag);

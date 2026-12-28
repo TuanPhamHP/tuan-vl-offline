@@ -28,18 +28,37 @@ namespace LacKiem.Data
         /// save (trước đây mọi món theo bộ ra phẩm Thường, màu xám)
         /// </summary>
         public static int SetQ(ItemTpl t) => t?.Line == "sm" ? (t.LTier <= 2 ? 2 : t.LTier == 3 ? 3 : 4) : t?.Line == "ct" ? (t.LBranch == "ĐôThống" ? 3 : 4)
-            : t?.Line == LINE_CC ? 4 : t?.Line == LINE_TH ? (t.LTier >= 2 ? 4 : 3) : 0;
+            : t?.Line == LINE_CC ? 4 : t?.Line == LINE_TH ? (t.LTier >= 2 ? 4 : 3) : t?.Line == LINE_BO ? (int)System.Math.Max(2, System.Math.Min(4, t.LTier)) : 0;
         /// <summary>
         /// Dòng của bộ Cửu Châu (vũ khí, trang sức Cửu Châu, Long Đằng Tứ Hải, Phụng Vũ Cửu Thiên) và của trang sức Thái Hư (bậc 1 Thái Hư Huyễn,
         /// bậc 2 Cửu Thiên Huyền), cột line của Jx2Data/items.tsv (Tools/Jx2Gen/gen_items.py GOLD_LINE)
         /// </summary>
         public const string LINE_CC = "cc", LINE_TH = "th";
-        /// <summary>Món của bộ Cửu Châu hay trang sức Thái Hư: chỉ có dòng cố định của mẫu và dòng bộ, không có dòng ngẫu nhiên theo phẩm chất</summary>
-        public static bool FixedOnly(ItemTpl t) => t?.Line == LINE_CC || t?.Line == LINE_TH;
-        /// <summary>Tên dòng của món theo bộ cho thẻ đồ: "sư môn, bộ 3", "chiến trường", "Cửu Châu", "Thái Hư", "Cửu Thiên Huyền"; null nếu không theo bộ</summary>
+        /// <summary>
+        /// Dòng của mọi món theo bộ khác (mục 7 của tài liệu): món vũ khí, mão, áo, hạ y, trang sức có mã bộ mà không thuộc sư môn, chiến trường,
+        /// Cửu Châu, Thái Hư, Tàng Kiếm; bậc (LTier) là phẩm chất theo màu tên của bảng bộ server (Gold, Fire 4; Purple 3; Green2, Blue2 2)
+        /// </summary>
+        public const string LINE_BO = "bo";
+        /// <summary>
+        /// Món của bộ Cửu Châu, trang sức Thái Hư hay món theo bộ khác: chỉ có dòng cố định của mẫu và dòng bộ, không có dòng ngẫu nhiên theo
+        /// phẩm chất (server không có bảng rơi nào cho các món này)
+        /// </summary>
+        public static bool FixedOnly(ItemTpl t) => t?.Line == LINE_CC || t?.Line == LINE_TH || t?.Line == LINE_BO;
+        /// <summary>
+        /// Tên dòng của món theo bộ cho thẻ đồ: "sư môn, bộ 3", "chiến trường", "Cửu Châu", "Thái Hư", "Cửu Thiên Huyền", tên bộ của món theo
+        /// bộ khác; null nếu không theo bộ
+        /// </summary>
         public static string LineName(ItemTpl t) => t?.Line == null ? null : t.Line == "ct" ? "chiến trường" : t.Line == LINE_CC ? "Cửu Châu"
-            : t.Line == LINE_TH ? (t.LTier >= 2 ? "Cửu Thiên Huyền" : "Thái Hư") : "sư môn, bộ " + LacKiem.Core.Js.Grp(t.LTier);
-        /// <summary>Món thuộc dòng Sư môn, Chiến trường, bộ Cửu Châu hay trang sức Thái Hư (auto không bán, không phân giải)</summary>
+            : t.Line == LINE_TH ? (t.LTier >= 2 ? "Cửu Thiên Huyền" : "Thái Hư") : t.Line == LINE_BO ? "bộ " + (Jx2Attrs.SuitOf(t)?.Name ?? t.Name)
+            : "sư môn, bộ " + LacKiem.Core.Js.Grp(t.LTier);
+        /// <summary>
+        /// Món theo bộ mà server khóa giao dịch (cột giao dịch của bảng đồ là 1 hay 2; chủ dự án 28/12/2026: "đồ nào giao dịch được ở bản offline
+        /// thì có"): nhận về là đồ khóa (Items.FromTpl, Game.ToJx2Base), không lên Chợ. Món thường không xét ở đây
+        /// </summary>
+        public static bool Locked(ItemTpl t) => t?.Line != null && (t.Trade == 1 || t.Trade == 2);
+        /// <summary>Món khóa khi mặc theo cột giao dịch của bảng đồ server (4, 5), như Kim Xà</summary>
+        public static bool BindOnEquip(ItemTpl t) => t != null && (t.Trade == 4 || t.Trade == 5);
+        /// <summary>Món thuộc dòng Sư môn, Chiến trường, bộ Cửu Châu, trang sức Thái Hư hay món theo bộ khác (auto không bán, không phân giải)</summary>
         public static bool IsSet(LacKiem.Core.Item it) => it?.T != null && Jx2Items.Get(it.T)?.Line != null;
 
         /* ---------- Cổ Linh Thạch (vòng 5) ---------- */

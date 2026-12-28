@@ -26,7 +26,7 @@ namespace LacKiem.Tests
                 if (cuuChau) { Assert.AreEqual(TrangBiBo.LINE_CC, t.Line, t.Id); Assert.AreEqual(4, TrangBiBo.SetQ(t), t.Id + " Cửu Châu màu vàng"); cc++; }
                 else if (thaiHu) { Assert.AreEqual(TrangBiBo.LINE_TH, t.Line, t.Id); Assert.AreEqual(3, TrangBiBo.SetQ(t), t.Id + " Thái Hư màu tím"); th1++; }
                 else if (cuuThien) { Assert.AreEqual(TrangBiBo.LINE_TH, t.Line, t.Id); Assert.AreEqual(4, TrangBiBo.SetQ(t), t.Id + " Cửu Thiên Huyền màu vàng"); th2++; }
-                else Assert.IsFalse(TrangBiBo.FixedOnly(t), t.Id);
+                else Assert.AreNotEqual(TrangBiBo.LINE_CC, t.Line, t.Id);
             }
             // 20 vũ khí, 40 trang sức Cửu Châu, nón áo quần Long Đằng và Phụng Vũ của hai dáng game có (6 + 6); bảy trang sức mỗi bậc Thái Hư
             Assert.AreEqual(72, cc); Assert.AreEqual(7, th1); Assert.AreEqual(7, th2);
@@ -67,6 +67,10 @@ namespace LacKiem.Tests
             var dai = Items.FromTpl(Jx2Items.Get("102_30"), 2, "duonggia");
             Assert.AreEqual("Cực phẩm", Items.Q_NAME[(int)dai.Q]); Assert.AreEqual(0, dai.Affix.Count);
             Assert.IsTrue(TrangBiBo.IsSet(cung), "auto không bán, không phân giải");
+            // Giao dịch theo bảng đồ server: Cửu Châu cột giao dịch 2 (bán thương nhân được, không giao dịch) nên nhận về là đồ khóa; Thái Hư cột 0
+            // và server phát AddItem(…, 1, 1, …) không khóa
+            Assert.AreEqual(2, Jx2Items.Get("4_8943").Trade); Assert.IsTrue(cung.Bind == true, "Cửu Châu khóa");
+            Assert.AreEqual(0, Jx2Items.Get("102_30").Trade); Assert.IsFalse(dai.Bind == true, "Thái Hư giao dịch được");
         }
 
         [Test]
@@ -101,6 +105,7 @@ namespace LacKiem.Tests
             new Game(c, 7);
             Assert.AreEqual(4, old.Q, 1e-9); Assert.AreEqual(0, old.Affix.Count); Assert.AreEqual(3, old.Plus, 1e-9);
             Assert.AreEqual(3, dai.Q, 1e-9); Assert.AreEqual(0, dai.Affix.Count);
+            Assert.IsTrue(old.Bind == true, "Cửu Châu trong save cũ khóa lúc nạp"); Assert.IsFalse(dai.Bind == true);
         }
     }
 }
