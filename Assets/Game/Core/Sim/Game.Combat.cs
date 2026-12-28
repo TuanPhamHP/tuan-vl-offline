@@ -1729,7 +1729,7 @@ namespace LacKiem.Sim
         void ProjBlast(Projectile q, double x, double y, Actor center)
         {
             var o = Actor(q.Owner); double r = q.Skill.Blast.Value;
-            Emit(new FxEvent { Fx = "spark", X = x, Y = y, Dir = JsMath.Atan2(q.Vy, q.Vx), R = r, Color = q.Color });
+            Emit(new FxEvent { Fx = "toaikim_no", X = x, Y = y, Dir = JsMath.Atan2(q.Vy, q.Vx), R = r, Color = q.Color });
             if (o == null) return;
             if (q.Friendly) { var list = Mobs; for (int i = 0; i < list.Count; i++) BlastHit(q, o, list[i], x, y, r, center); return; }
             BlastHit(q, o, Player, x, y, r, center);

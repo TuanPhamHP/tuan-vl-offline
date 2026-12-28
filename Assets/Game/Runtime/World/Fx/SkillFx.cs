@@ -129,6 +129,9 @@ namespace LacKiem.Runtime
                     break;
                 case "release": if (c.Actor == p.Id) Burst(c.Actor, c); break;
                 case "impact":
+                    // Đạn nổ khi chạm (Toái Kim Tiễn) của bất kỳ ai: vòng sáng vàng nhẹ, mũi tên nhỏ tỏa ra (Jx2FxView); ghi như chỗ trúng để cue sát
+                    // thương của những kẻ trong vùng nổ tra ra chiêu theo màu như trước
+                    if (c.Fx == Jx2FxView.TOAIKIM_NO) { sparks.Add((c.X, c.Y, c.SimT, c.Color)); ToaiKimNo(c); break; }
                     if (c.Actor == p.Id) { Burst(c.Actor, c); Impact(c, g); }
                     // Chiêu JX2 của đấu thủ, bot PK đã có hiệu ứng trúng gốc (Jx2FxView): không chồng thêm vụ nổ dựng bằng code
                     else if (!JxOwn(c.Skill)) Boom(c);
@@ -355,6 +358,33 @@ namespace LacKiem.Runtime
             var smoke = A(Color.Lerp(st.Body, Color.white, 0.2f), 0.32f);
             for (int i = 0; i < N(4 * k); i++) parts.Emit("_puff", 1, 0, true, -0.05f, ground + new Vector3(Rs(w * 0.6f), Rs(w * 0.25f) + 0.1f * U, 0), new Vector3(Rs(0.2f), 0.35f + R01() * 0.3f, 0), (0.5f + R01() * 0.3f) * U * k, smoke, 1.1f + R01() * 0.4f, R01() * 360);
             for (int i = 0; i < N(6 * k); i++) parts.Emit("_soft", 1, 0, true, -0.1f, ground + new Vector3(Rs(w * 0.7f), Rs(w * 0.3f), 0), new Vector3(Rs(0.25f), 0.5f + R01() * 0.6f, 0), 0.05f + R01() * 0.04f, A(st.Glow, 1), 1.0f + R01() * 0.5f);
+        }
+
+        /// <summary>Vàng pha vào màu chiêu cho vòng nổ khi SkillFx vẽ thay</summary>
+        static readonly Color NO_GOLD = Iso.Hex("#ffae2a");
+        /// <summary>
+        /// Nổ của đạn nổ khi chạm (SkillDef.Blast, Toái Kim Tiễn; chủ dự án 28/12/2026): vòng sáng vàng nhẹ và mũi tên nhỏ tỏa ra do Jx2FxView
+        /// dựng (vẽ được trên nền map JX2). Ở đây chỉ vẽ thay khi Jx2FxView tắt (vòng trên đất kiểu cũ) hay chưa có hình mũi tên JX2 (gói chưa
+        /// tải): đốm sáng bay tỏa tới mép vùng nổ
+        /// </summary>
+        void ToaiKimNo(CombatCue c)
+        {
+            var col = Color.Lerp(c.Color != null ? Iso.Hex(c.Color) : Iso.Hex("#ffd27a"), NO_GOLD, 0.5f);
+            var ground = Iso.W(c.X, c.Y); float r = (float)(c.R ?? 2), d = 2 * r * FxKit.G;
+            if (!Jx2FxView.On)
+            {
+                var glow = Spawn("_soft", FxKit.Soft, ground, 0.45f, d * 0.25f, d * 0.85f, A(col, 0.22f), GROUND + 6, 0.3f); glow.Ground = true;
+                var rim = Spawn("_ring", FxKit.Soft, ground, 0.5f, d * 0.2f, d, A(col, 0.85f), GROUND + 8, 0.3f); rim.Ground = true;
+            }
+            if (Jx2FxView.HasBlastArrows) return;
+            int n = Lv == FxLevel.THAP ? 6 : 12; float life = 0.33f;
+            var at = Iso.W(c.X, c.Y, 0.45f * U);
+            for (int i = 0; i < n; i++)
+            {
+                double a = c.Dir + Math.PI * 2 * i / n;
+                var v = (Iso.W(c.X + Math.Cos(a) * r, c.Y + Math.Sin(a) * r) - ground) / life;
+                parts.Emit("_soft", 1, 0, true, 0, at, v, 0.08f, Hot(col, 0.3f, 1), life, 0, true);
+            }
         }
 
         /// <summary>Vùng của địch nổ (boss đặt vùng): nổ đỏ trên đất</summary>

@@ -44,6 +44,8 @@ namespace LacKiem.Runtime
         MeshFilter headMf, rMf, lMf;
         MeshRenderer headMr, rMr, lMr;
         Transform rT, lT;
+        /// <summary>Xương bàn tay phải (tay kéo dây khi giương cung)</summary>
+        Transform rHandB;
         Quaternion rSwing, rPole, lPole, lBow, rClaw, lClaw;
         string headKey, wpnKey;
 
@@ -87,6 +89,7 @@ namespace LacKiem.Runtime
             // Tay: neo ở lòng bàn tay; hướng cầm tính ở tư thế gốc (tay dang hay chếch), buông tay xuống thì lưỡi chĩa ra trước
             Hand(model, an, true, fwd, out rT, out rSwing, out rPole, out _, out rClaw);
             Hand(model, an, false, fwd, out lT, out _, out lPole, out lBow, out lClaw);
+            rHandB = an.GetBoneTransform(HumanBodyBones.RightHand);
             if (rT != null) { rMf = rT.gameObject.AddComponent<MeshFilter>(); rMr = Rend(rT.gameObject); }
             if (lT != null) { lMf = lT.gameObject.AddComponent<MeshFilter>(); lMr = Rend(lT.gameObject); }
         }
@@ -236,6 +239,36 @@ namespace LacKiem.Runtime
                 if (rMf != null) { rMf.sharedMesh = r; rMr.enabled = r != null; if (r != null) rT.localRotation = rq; }
                 if (lMf != null) { lMf.sharedMesh = l; lMr.enabled = l != null; if (l != null) lT.localRotation = lq; }
             }
+        }
+
+        /* ---------- Giương cung ---------- */
+
+        /// <summary>
+        /// Mức giương cung (0 cung theo bàn tay trái như lúc dựng, 1 cung dựng đứng hướng theo mũi tên): giương lên trong 0,12 giây, hạ xuống
+        /// trong 0,3 giây vì động tác bắn còn vươn tay một lúc sau khi đòn xong (ảnh soi 28/12/2026) [Đ]
+        /// </summary>
+        float bowAim;
+
+        /// <summary>
+        /// Giương cung lúc bắn như người chơi (Humanoid3D.AimBow; chủ dự án 28/12/2026: người chơi thật, người chơi ảo, NPC cầm cung đều như
+        /// nhau). Cung dựng bằng code nằm dọc cẳng tay theo tư thế gốc, nên lúc tung đòn bắn (tay vươn ra trước) cung nằm ngang dọc theo tay.
+        /// Lúc on xoay neo tay trái cho thân cung (trục Y của lưới) dựng theo chiều đứng của người, lưng cung (+X) chĩa theo hướng từ tay phải
+        /// sang tay trái (hai tay sát nhau hay xếp theo chiều đứng thì theo hướng mặt), dây về phía người bắn. Gọi mỗi khung sau Animate [Đ]
+        /// </summary>
+        public void AimBow(bool on, float dt)
+        {
+            if (lT == null || lMf == null || lMf.sharedMesh == null || wpnKey == null || !wpnKey.StartsWith("bow", StringComparison.Ordinal)) { bowAim = 0; return; }
+            bowAim = Mathf.MoveTowards(bowAim, on ? 1 : 0, dt / (on ? 0.12f : 0.3f));
+            if (bowAim <= 0) { if (lT.localRotation != lBow) lT.localRotation = lBow; return; }
+            var up = transform.up;
+            Vector3 d = rHandB != null ? lT.position - rHandB.position : Vector3.zero;
+            float min = 0.1f * hm * transform.lossyScale.y;
+            if (d.sqrMagnitude < min * min || Mathf.Abs(Vector3.Dot(d.normalized, up)) > 0.7f) d = transform.forward;
+            d.Normalize();
+            var r = up - d * Vector3.Dot(up, d); if (r.sqrMagnitude < 1e-6f) r = transform.right;
+            r.Normalize();
+            var aim = Quaternion.LookRotation(Vector3.Cross(d, r), r);
+            lT.rotation = Quaternion.Slerp(lT.parent.rotation * lBow, aim, bowAim);
         }
 
         /* ---------- Lưới mũ, râu ---------- */

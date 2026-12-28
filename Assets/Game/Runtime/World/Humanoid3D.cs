@@ -434,8 +434,8 @@ namespace LacKiem.Runtime
 
         /* ---------- Giương cung ---------- */
 
-        /// <summary>Thời gian chuyển giữa cung theo khe tay và cung giương (giây)</summary>
-        const float BOW_FADE = 0.12f;
+        /// <summary>Thời gian giương cung lên và hạ cung về theo khe tay (giây); hạ chậm hơn vì động tác còn vươn tay một lúc sau khi đòn xong [Đ]</summary>
+        const float BOW_FADE = 0.12f, BOW_FADE_OUT = 0.2f;
         /// <summary>Mức giương cung hiện tại (0 cung theo khe tay trái như JX2, 1 cung dựng đứng hướng theo mũi tên)</summary>
         float bowAim;
         /// <summary>Khe tay phải (tay kéo dây), tìm một lần khi cần</summary>
@@ -452,7 +452,8 @@ namespace LacKiem.Runtime
         {
             if (armL == null) return;
             var t = armL.transform;
-            bowAim = Mathf.MoveTowards(bowAim, on && armL.gameObject.activeSelf ? 1 : 0, dt / BOW_FADE);
+            bool want = on && armL.gameObject.activeSelf;
+            bowAim = Mathf.MoveTowards(bowAim, want ? 1 : 0, dt / (want ? BOW_FADE : BOW_FADE_OUT));
             if (bowAim <= 0) { if (t.localRotation != Quaternion.identity) t.localRotation = Quaternion.identity; return; }
             if (!sockRTried)
             {

@@ -31,10 +31,11 @@ namespace LacKiem.Runtime
         static bool tableTried;
         static readonly Dictionary<string, List<Jx2FxTable.Entry>> bySkill = new Dictionary<string, List<Jx2FxTable.Entry>>();
         /// <summary>
-        /// Chiêu đổi cơ chế thành bắn tên mà JX2 không có hình đạn bay (Kỳ Môn Thuẫn thành 10 mũi tên tỏa, chủ dự án 22/12/2026): mượn
-        /// hình tên bay (vai "fly") của chiêu khác cùng hệ phái
+        /// Chiêu đổi cơ chế thành bắn tên mà JX2 không có hình đạn bay (Kỳ Môn Thuẫn thành 10 mũi tên tỏa, chủ dự án 22/12/2026), và đánh
+        /// thường của nhánh Cung (jxb18, chủ dự án 28/12/2026: trước đó là luồng sáng trăng khuyết dựng bằng code): mượn hình tên bay (vai
+        /// "fly") của chiêu khác cùng hệ phái. Theo id chiêu nên người chơi ảo đánh thường bằng cung cũng bắn ra mũi tên này
         /// </summary>
-        static readonly Dictionary<string, string> FLY_FROM = new Dictionary<string, string> { ["jx739"] = "jx735" };
+        static readonly Dictionary<string, string> FLY_FROM = new Dictionary<string, string> { ["jx739"] = "jx735", ["jxb18"] = "jx735" };
         /// <summary>
         /// Hình mũi tên bay của Dương Gia Cung (nhánh jx18, vai "fly") phóng thêm so với SIZE theo trục của hình gốc (chủ dự án 28/12/2026):
         /// dài gấp 1,5 (trục +Y của hình đạn bay), dày gấp 1,2 (hai trục ngang). Chỉ đổi hình; vùng trúng của đạn vẫn theo Skills.PROJ_HIT_K
@@ -77,6 +78,21 @@ namespace LacKiem.Runtime
         const float STAND_GAIN = 2;
         /// <summary>Độ cao gốc khiên đứng khi không có xương ngực để gắn (người khác người chơi), mét theo đơn vị gốc của Live.Up [Đ]</summary>
         const float STAND_UP = 1.2f;
+        /// <summary>
+        /// Tên sự kiện nổ của đạn nổ khi chạm (Game.ProjBlast, SkillDef.Blast: Dương Gia Toái Kim Tiễn): FxEvent mang X, Y, Dir, R (bán kính
+        /// nổ, ô sim), Color. Hình nổ (chủ dự án 28/12/2026): vòng sáng vàng nhẹ trên đất (SkillFx) kèm mũi tên nhỏ bắn tỏa tới mép vùng nổ (ở
+        /// đây). Đạn của ai nổ cũng vậy (người chơi, đồng đội, người chơi ảo, bot chiến trường)
+        /// </summary>
+        public const string TOAIKIM_NO = "toaikim_no";
+        /// <summary>Chiêu cho mượn hình mũi tên nhỏ của vụ nổ (mũi tên Liên Xạ, như đánh thường của nhánh Cung)</summary>
+        const string NO_ARROW_FROM = "jx735";
+        /// <summary>Số mũi tên tỏa đều quanh chỗ nổ, tốc độ bay (ô sim mỗi giây) và cỡ so với SIZE theo trục hình gốc (nhỏ, ngắn) [Đ]</summary>
+        const int NO_ARROWS = 12; const float NO_SPEED = 6f;
+        static readonly Vector3 NO_ARROW_K = new Vector3(0.45f, 0.22f, 0.45f);
+        /// <summary>Độ cao bay của mũi tên nổ (mét theo Live.Up) [Đ]</summary>
+        const float NO_UP = 0.45f;
+        /// <summary>Hình mũi tên nhỏ của vụ nổ đã sẵn (SkillFx vẽ gai sáng thay khi chưa có, ví dụ gói hiệu ứng chưa tải)</summary>
+        public static bool HasBlastArrows => Has(NO_ARROW_FROM, "fly");
         static readonly Dictionary<string, Jx2Fx> cache = new Dictionary<string, Jx2Fx>();
         static readonly Dictionary<int, AssetBundle> packs = new Dictionary<int, AssetBundle>();
         static readonly HashSet<int> loading = new HashSet<int>();
@@ -243,6 +259,8 @@ namespace LacKiem.Runtime
                 case FxEvent f:
                 {
                     // Đạn của lõi chạm kẻ địch (sự kiện "spark" không mang id chiêu): hiệu ứng va chạm gốc ở chỗ trúng
+                    // Đạn nổ khi chạm (Game.ProjBlast): chỗ nổ như chỗ trúng (hiệu ứng tan đặt đúng chỗ) cộng mũi tên nhỏ tỏa ra
+                    if (f.Skill == null && f.Fx == TOAIKIM_NO) { var nv = I; nv.game = g; nv.ProjHit(g, f); nv.BlastRing(f); nv.BlastArrows(f); break; }
                     if (f.Skill == null) { if (f.Fx == "spark" && inst != null) inst.ProjHit(g, f); break; }
                     var l = Of(f.Skill);
                     if (l == null) break;
@@ -372,6 +390,78 @@ namespace LacKiem.Runtime
             best.Hit = true; best.Hx = f.X; best.Hy = f.Y;
             var en = First(Of(best.Skill), "hit"); var fx = en != null ? Get(en) : null;
             if (fx != null) Spawn(fx, f.X, f.Y, Iso.Yaw(f.Dir), false, 0, null);
+        }
+
+        /// <summary>Mũi tên nhỏ của vụ nổ: NO_ARROWS mũi tỏa đều từ chỗ nổ (mũi đầu theo hướng bay của đạn), bay tới mép vùng nổ bán kính f.R rồi tan</summary>
+        void BlastArrows(FxEvent f)
+        {
+            var en = First(Of(NO_ARROW_FROM), "fly"); var fx = en != null ? Get(en) : null;
+            if (fx == null) return;
+            double r = Math.Max(0.5, f.R); float life = (float)(r / NO_SPEED);
+            for (int k = 0; k < NO_ARROWS; k++)
+            {
+                double a = f.Dir + Math.PI * 2 * k / NO_ARROWS;
+                var nl = Spawn(fx, f.X, f.Y, Iso.Yaw(a), true, life, null);
+                if (nl == null) continue;
+                nl.Fly = true; nl.Up = NO_UP; nl.K = NO_ARROW_K; nl.Vx = Math.Cos(a) * NO_SPEED; nl.Vy = Math.Sin(a) * NO_SPEED;
+            }
+        }
+
+        /* ---------- Vòng sáng vàng của vụ nổ ---------- */
+
+        /// <summary>
+        /// Vòng sáng vàng nhẹ nằm trên đất ở chỗ nổ (TOAIKIM_NO): tứ giác phẳng texture vòng mềm của FxKit, trộn alpha, thử Z nên người đứng
+        /// trước che đúng chỗ; loang từ 0,2 tới đủ bán kính nổ trong NO_RING_LIFE giây, mờ dần ở 0,3 giây cuối. Vẽ ở đây chứ không ở SkillFx vì
+        /// lớp đất của SkillFx (thứ tự GROUND) nằm dưới nền map JX2, không thấy (ảnh soi 28/12/2026)
+        /// </summary>
+        sealed class Ring { public Transform T; public MeshRenderer R; public float Age; public double X, Y, Rad; public Color C; }
+        readonly List<Ring> rings = new List<Ring>();
+        readonly Stack<Ring> ringFree = new Stack<Ring>();
+        const float NO_RING_LIFE = 0.5f, NO_RING_OUT = 0.3f, NO_RING_A = 0.85f;
+        /// <summary>Vàng pha vào màu chiêu cho vòng nổ khỏi nhạt thành trắng trên nền sáng [Đ]</summary>
+        static readonly Color NO_GOLD = new Color(1f, 0.68f, 0.16f);
+
+        void BlastRing(FxEvent f)
+        {
+            if (!Mats()) return;
+            Ring rg;
+            if (ringFree.Count > 0) { rg = ringFree.Pop(); rg.T.gameObject.SetActive(true); }
+            else
+            {
+                var go = new GameObject("toaikim-vong") { layer = gameObject.layer }; go.transform.SetParent(transform, false);
+                rg = new Ring { T = go.transform, R = go.AddComponent<MeshRenderer>() };
+                go.AddComponent<MeshFilter>().sharedMesh = Quad();
+                rg.R.sharedMaterial = matAlphaZ;
+                rg.R.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; rg.R.receiveShadows = false;
+                rg.R.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off; rg.R.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
+            }
+            rg.Age = 0; rg.X = f.X; rg.Y = f.Y; rg.Rad = Math.Max(0.5, f.R);
+            rg.C = Color.Lerp(Iso.Hex(f.Color ?? "#ffd27a"), NO_GOLD, 0.6f);
+            rings.Add(rg); PoseRing(rg);
+        }
+
+        void PoseRing(Ring rg)
+        {
+            float k = Mathf.Clamp01(rg.Age / NO_RING_LIFE), grow = 1 - (1 - k) * (1 - k);
+            float a = Mathf.Min(1, rg.Age / 0.04f) * Mathf.Clamp01((NO_RING_LIFE - rg.Age) / NO_RING_OUT);
+            var w = Iso.W(rg.X, rg.Y); w.z = Iso.Depth(rg.X, rg.Y);
+            rg.T.SetPositionAndRotation(w + Iso.Tilt * (Vector3.up * 0.01f), Iso.Tilt * Quaternion.AngleAxis(90, Vector3.right));
+            // Vành của texture "_ring" nằm ở khoảng 0,84 bán kính tấm: phóng để vành trùng mép vùng nổ (một ô sim dài Iso.GROUND trong không gian nghiêng)
+            float sc = (float)rg.Rad * Iso.GROUND / 0.84f * Mathf.Lerp(0.2f, 1f, grow);
+            rg.T.localScale = new Vector3(sc, sc, 1);
+            mpb.SetTexture(MAIN, FxKit.Tex("_ring")); mpb.SetVector(ST, new Vector4(1, 1, 0, 0));
+            mpb.SetColor(COLOR, new Color(rg.C.r, rg.C.g, rg.C.b, NO_RING_A * a));
+            rg.R.SetPropertyBlock(mpb); rg.R.sortingOrder = Iso.Order(rg.X, rg.Y, 9);
+        }
+
+        void Rings(float dt)
+        {
+            for (int i = rings.Count - 1; i >= 0; i--)
+            {
+                var rg = rings[i]; rg.Age += dt;
+                if (rg.Age >= NO_RING_LIFE) { rg.T.gameObject.SetActive(false); rings.RemoveAt(i); ringFree.Push(rg); continue; }
+                PoseRing(rg);
+            }
         }
 
         Shot Track(Projectile pr)
@@ -546,6 +636,8 @@ namespace LacKiem.Runtime
         {
             for (int i = lives.Count - 1; i >= 0; i--) Kill(i);
             queue.Clear(); actorQ.Clear(); pend.Clear(); shots.Clear(); hero = null; bones.Clear(); boneHero = null; zoneNext.Clear(); zoneTurn.Clear(); castSkill = null; byState.Clear();
+            foreach (var rg in rings) { rg.T.gameObject.SetActive(false); ringFree.Push(rg); }
+            rings.Clear();
         }
 
         void OnDestroy()
@@ -722,6 +814,7 @@ namespace LacKiem.Runtime
             else if (zoneNext.Count > 0) { zoneNext.Clear(); zoneTurn.Clear(); }
 
             States(g);
+            if (rings.Count > 0) Rings(dt);
 
             float tdt = dt;
             for (int i = lives.Count - 1; i >= 0; i--)
