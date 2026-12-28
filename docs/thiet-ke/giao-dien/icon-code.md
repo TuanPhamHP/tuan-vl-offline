@@ -2,7 +2,7 @@
 
 Trả lời đề bài [prompt-icon-code.md](prompt-icon-code.md) (28/12/2026). Tranh gốc, bảng xem chung và công cụ ở `Art/_Example/icon-code/`.
 
-**Trạng thái (28/12/2026):** chủ dự án tự vẽ năm tờ bằng GPT theo prompt, agent thiết kế cắt và ghép. Tranh đã đặt vào `Assets/`. Chưa mở Unity để soi trong game.
+**Trạng thái (28/12/2026):** chủ dự án tự vẽ năm tờ bằng GPT theo prompt, agent thiết kế cắt và ghép. Tranh đã đặt vào `Assets/`. Agent code đã nối vào game cùng ngày: luật `RULES`, tên ấn truyền thẳng, bảy kiểu HUD mới, ấn phái lùi về `bai_su` khi máy chưa dựng, test `UiIconsTests`. Chưa soi trong game, chủ dự án xem trên bản web.
 
 ## 1. Quyết định
 
@@ -83,10 +83,16 @@ Giữ code vẽ: `menu` (☰), `close`, `padlock`, `hp`, `mp`, vòng quét `cd`;
 
 - `python3 Art/_Example/icon-code/cong-cu/xuat.py` cắt `goc/`, chỉnh màu, ghép và ghi thẳng vào `Assets/`. Thêm ấn: thêm một dòng vào bảng `AN`.
 - Vẽ tờ mới: dùng prompt và ảnh dẫn `Art/_Example/icon-code/prompt-ve-tranh.md`, `mau-style-icon.png` (tờ 6, 7 cho dấu nhỏ và bản đồ đã soạn sẵn, chưa vẽ).
-- `Tools/UiIcons/ui_icons.py` chạy lại sẽ ghi đè tranh vẽ. Không chạy cho tới khi agent code khóa phần ghi tệp.
+- `Tools/UiIcons/ui_icons.py` đã khóa (28/12/2026): mã vẽ SVG đã bỏ, tệp chỉ còn `clean_meta` cho `gen_ui.py`, `gen_emo.py`, chạy trực tiếp thì thoát kèm lời nhắc dùng `xuat.py`.
+- Tranh ngoài git (mục 4) dựng bằng `python3 -I -B Art/_Example/icon-code/cong-cu/ghep-client.py`, chạy một lần ở cây chung `~/personal/LacKiem`, rồi kiểm `git status` không có tệp mới. Bản web và DevShot tự có vì `unity-bw.sh` chép cả Assets của cây chung.
 
 ## 7. Chưa chốt
 
 - Ở 26 px, `loi_dai`, `ngu_cac` hơi rối vì giữ nguyên tranh HUD cho người chơi nhận ra.
 - Icon riêng cho jx1900.
-- `FALLBACK` của `UiIcons` là `dau`, trùng ấn phần Đầu của Tủ áo: nút chưa có luật sẽ hiện nón lá.
+- `FALLBACK` của `UiIcons` là `dau`, trùng ấn phần Đầu của Tủ áo: nút chưa có luật sẽ hiện nón lá. Ví dụ đang gặp là nút "Bắt đầu khiêu chiến" của Mật Thất.
+- Nút nói chuyện nhanh trên HUD còn làm nút Thu hoạch cây và nút mở sạp của người chơi ảo. Chủ dự án chốt 28/12/2026 cả ba tạm dùng `noi_chuyen` (ông lão), xin agent thiết kế vẽ thêm tranh Thu hoạch và tranh Sạp cho `Icons/Hud/`.
+- Chân dung HUD `chan_dung` là tượng hiệp khách nam, đang dùng cho mọi nhân vật theo chốt 28/12/2026. Xin agent thiết kế vẽ thêm bản nữ.
+- Lựa chọn nhận nhiệm vụ Trí đoạt kinh thư (Thế Lực Ba Phe) vẫn dùng `vao`, vì đó là nhận việc chứ không phải vào phó bản. Agent thiết kế chọn giữa `nhan` và một ấn riêng.
+- Ở 26 px, ấn Côn Lôn và ấn Dương Gia cùng tông lam nên khá giống nhau.
+- Luật `bản` (ra `pho_ban`) rất rộng: nút nào có chữ bắt đầu bằng "Bảng…" cũng ra ấn phó bản, nên nút như vậy phải truyền ấn thẳng.
