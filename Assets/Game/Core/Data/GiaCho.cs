@@ -39,6 +39,27 @@ namespace LacKiem.Data
         /// </summary>
         public const double RAND_Q4_K = 0.4, RAND_LVL = 50, RAND_LVL_MIN = 0.4, RAND_LVL_MAX = 2.4;
 
+        /// <summary>
+        /// Bộ Lương Sơn (VNG: nhận ở Vượt Ải Lương Sơn Bạc, tin 18/02/2012): Cửu Châu (mã bộ 178..197, vũ khí và hai trang sức theo lưu phái),
+        /// Long Đằng Tứ Hải và Phụng Vũ Cửu Thiên (mã bộ 198, 200, nón, áo, quần). Chủ dự án 28/12/2026: mỗi món vài trăm tới vài nghìn vàng.
+        /// Thứ tự đắt rẻ theo phần vàng của công thức nâng cấp Cửu Châu ở VNG (vũ khí 300, nón 200, áo và trang sức 150, quần 100 vàng, kèm Thiên
+        /// Cang Lệnh và Bạch Kim Hồng Bao) [V], nhân 10 [Đ]. Giá theo mã bộ, không theo phẩm cấp, nên đổi phẩm cấp của bộ không làm đổi giá
+        /// </summary>
+        public const double LS_SET_MIN = 178, LS_SET_MAX = 200;
+        public static readonly Dictionary<string, double> LS_VANG = new Dictionary<string, double>
+        {
+            ["weapon"] = 3000, ["helm"] = 2000, ["armor"] = 1500, ["pants"] = 1000, ["ring"] = 1500, ["pendant"] = 1500,
+        };
+        public const double LS_OTHER = 1500;
+        /// <summary>
+        /// Trang sức Thái Hư (Thái Hư Huyễn Ngọc, Huyễn Đái, Huyễn Hoàn, Huyễn Bội, Huyễn Giới, Huyễn Đại, Huyễn Thạch; mã bộ 500107..500113): VNG
+        /// đổi bằng 8 mảnh Thái Hư Bát Quái, mỗi nhân vật một món mỗi ngày [V]; giá THAI_HU_VANG [Đ: phần thấp của khoảng chủ dự án nêu]
+        /// </summary>
+        public const double THAI_HU_MIN = 500107, THAI_HU_MAX = 500113, THAI_HU_VANG = 500;
+        /// <summary>Món thuộc bộ Lương Sơn (Cửu Châu, Long Đằng, Phụng Vũ) theo mã bộ</summary>
+        public static bool IsLs(double set) => set >= LS_SET_MIN && set <= LS_SET_MAX;
+        public static bool IsThaiHu(double set) => set >= THAI_HU_MIN && set <= THAI_HU_MAX;
+
         /// <summary>Giá món bộ 5x theo ô (vàng)</summary>
         public static double Tk5(string slot) => slot != null && TK5_VANG.TryGetValue(slot, out var v) ? v : TK5_OTHER;
 
@@ -69,7 +90,8 @@ namespace LacKiem.Data
         }
 
         /// <summary>
-        /// Giá chợ (vàng, chưa tính cường hóa) của món có giá theo VNG; 0 là món không có giá VNG (đồ ngẫu nhiên phẩm 3 trở xuống), để
+        /// Giá chợ (vàng, chưa tính cường hóa) của món có giá theo VNG (đồ Tàng Kiếm, bộ Lương Sơn, trang sức Thái Hư, Kim Xà, Thần binh); 0 là
+        /// món không có giá VNG (đồ ngẫu nhiên phẩm 3 trở xuống), để
         /// MarketPrice dùng công thức cũ. Kim Xà theo giá Túi Trang Bị Kim Xà ở Ngự Các (150 xu như VNG, quy theo 1 linh thạch = 1 vàng)
         /// </summary>
         public static double VangOf(Item it, ItemTpl t)
@@ -81,6 +103,8 @@ namespace LacKiem.Data
                 if (IsHk(t.Id)) return Tk5(it.Slot) * HK_K;
                 int bac = TkBac(t.Set); if (bac > 0) return Tk5(it.Slot) * (bac == 7 ? TK7_K : 1);
                 if (IsGood(t.Id)) return Tk5(it.Slot) * GOOD_K;
+                if (IsLs(t.Set)) return it.Slot != null && LS_VANG.TryGetValue(it.Slot, out var ls) ? ls : LS_OTHER;
+                if (IsThaiHu(t.Set)) return THAI_HU_VANG;
             }
             if (it.Q >= 4) return Tk5(it.Slot) * RAND_Q4_K * Math.Max(RAND_LVL_MIN, Math.Min(RAND_LVL_MAX, it.Lvl / RAND_LVL));
             return 0;

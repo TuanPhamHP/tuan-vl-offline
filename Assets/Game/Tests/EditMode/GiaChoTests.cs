@@ -81,6 +81,14 @@ namespace LacKiem.Tests
             double p0 = Game.MarketPrice(a); a.Plus = 7; Assert.AreEqual(p0 * 1.4, Game.MarketPrice(a), Economy.DONG_PER_VANG, "+7 đắt hơn 40%");
             a.Plus = 10; Assert.AreEqual(p0 * 2.5, Game.MarketPrice(a), Economy.DONG_PER_VANG);
             Assert.Less(Items.SellPrice(a) * 1000, Game.MarketPrice(a), "thương nhân thu mua rẻ hơn hẳn");
+            // Bộ Lương Sơn (Cửu Châu, Long Đằng, Phụng Vũ) và trang sức Thái Hư: vài trăm tới vài nghìn vàng, không phụ thuộc phẩm cấp
+            foreach (var (tpl, vang) in new[] { ("3_8932", 3000.0), ("4_8943", 3000.0), ("103_3060", 2000.0), ("100_3056", 1500.0), ("102_30", 500.0) })
+                foreach (double q in new[] { 2.0, 4.0 })
+                {
+                    var t = Jx2Items.Get(tpl); Assert.IsNotNull(t, tpl);
+                    var x = Items.FromTpl(t, 9, "vodang", q);
+                    Assert.AreEqual(vang, Vang(Game.MarketPrice(x)), 1e-6, t.Name + " phẩm " + q);
+                }
             // Đồ ngẫu nhiên phẩm 3 trở xuống giữ công thức cũ (VNG không có bậc này)
             var r = Items.MakeItem(new Rng(3), 3, "vodang", 60, 2, "helm");
             Assert.AreEqual(Items.SellPrice(r) * GiangHo.PRICE_K * 1.2, Game.MarketBase(r), 1e-6);

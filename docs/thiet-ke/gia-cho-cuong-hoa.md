@@ -19,6 +19,9 @@ Ghi chú: "Dương Định" (Cung, Trang, Quán…) và "Bộ Dương Uy" trong 
 | [VNG 2013, Ngự Các với cập nhật mới đón Thiên Sư Xuất Trận](https://volam2.vnggames.com/tin-tuc/can-biet/ngu-cac-voi-cap-nhat-moi-don-thien-su-xuat-tran.html) | Túi Trang Bị Kim Xà 150 xu, ra 1 tới 3 sao |
 | [VNG, Đá Quý cấp 10](https://volam2.vnggames.com/cam-nang/tinh-nang-noi-bat/da-quy-cap-10.html) | Từ 05/03/2025 nâng Đá Quý 9 hết 4.000 vàng (trước 5.000) |
 | [VNG 27/06/2013, Điều chỉnh công thức nâng cấp các trang bị](https://volam2.vnggames.com/tin-tuc/can-biet/dieu-chinh-cong-thuc-nang-cap-cac-trang-bi.html) | Nâng Tướng Quân lên Thiên Chi, Ngự Long: 5.000 vàng mỗi bước kèm Thiên Thạch Linh Thạch, Định Hồn Thiên Thạch Thần Thạch, Đại Định Hồn |
+| [VNG 18/02/2012, Lựa chọn trang bị nào là phù hợp nhất](https://volam2.vnggames.com/tin-tuc/cong-dong/lua-chon-trang-bi-nao-la-phu-hop-nhat.html) | Cửu Châu, Phụng Vũ, Long Đằng nhận nhờ may mắn ở Vượt Ải Lương Sơn Bạc |
+| [VLTK2.NET, Hé lộ thông tin mới nhất trang bị Cửu Châu](https://vltk2.net/tin-tuc/cap-nhat-nang-cap-trang-bi-cuu-chau/) (nay trả 404, số lấy từ trích đoạn tìm kiếm) | Nâng cấp Cửu Châu tốn Thiên Cang Lệnh, Bạch Kim Hồng Bao và vàng: vũ khí 300, nón 200, áo 150, trang sức 150, quần 100 |
+| [VLTK2.NET, Thái hư ảo cảnh](https://vltk2.net/tinh-nang/thai-hu-ao-canh/), [VNG cẩm nang Thái Hư Ảo Cảnh](https://volam2.vnggames.com/cam-nang/nhiem-vu/thai-hu-ao-canh.html) | Trang sức Thái Hư (Huyễn Đái…) đổi bằng 8 mảnh Thái Hư Bát Quái, mỗi nhân vật một món mỗi ngày; phí vào 39 vàng mỗi người |
 | [hotrovolam2jx2vn 2018](https://hotrovolam2jx2vn.blogspot.com/2018/), [volam2f](https://volam2f.blogspot.com/p/huong-dan-cay-sever-moi.html) | Chợ người chơi: 1 xu khoảng 2 vàng ở máy chủ mới, lên 3, 4 vàng; máy chủ cũ trung bình 5 vàng. Thương Hải Châu 7 chưa giám định bán được 300 tới 400 Thiên Kiêu Lệnh |
 | [kiemtienvolam2 2017](http://kiemtienvolam2.blogspot.com/2017/09/cach-kiem-tien-nho-game-vo-lam-2-bai-1.html) | Mỗi ải Tàng Kiếm ra 120 tới 1.000 vàng cho người chơi VNG |
 | Server: `settings/item/enhance/*_enhance.txt`, engine `SO2GameSvrD` (đã đọc ở `~/personal/jx2-combat-formula/research/kim-xa/vong-4.md`) | Tỉ lệ từng cấp, vật liệu, thất bại về +0 hay +7, +10 khi định hồn, Cường hóa quyển 12–15 giữ cấp; engine chỉ đọc 15 dòng |
@@ -41,10 +44,14 @@ Giá thị trường `Game.MarketPrice` = giá gốc `MarketBase` nhân hệ s�
 | Tàng Kiếm 7x | 1,5 lần 5x cùng ô | [Đ] |
 | Tàng Kiếm vàng cấp 80 (Tử Kim mão, Kim Lũ Thường, Ô kim phục, Kim ấn, Kỳ Thạch, Bảo Châu) | 1,2 lần 5x cùng ô (Tử Kim mão 4.800) | [Đ] |
 | Đồ quý boss Tàng Kiếm (bộ tím cấp 70) | 0,5 lần 5x cùng ô | [Đ] |
+| Bộ Lương Sơn: Cửu Châu (mã bộ 178..197), Long Đằng Tứ Hải và Phụng Vũ Cửu Thiên (mã bộ 198, 200) | vũ khí 3.000, nón 2.000, áo 1.500, trang sức 1.500, quần 1.000 | Chủ dự án bổ sung 15:50: vài trăm tới vài nghìn vàng một món; thứ tự theo phần vàng của công thức nâng cấp Cửu Châu VNG [V], nhân 10 [Đ] |
+| Trang sức Thái Hư (Thái Hư Huyễn Đái, Huyễn Ngọc…, mã bộ 500107..500113) | 500 | Đổi mỗi ngày một món bằng 8 mảnh Bát Quái [V]; số [Đ] |
 | Kim Xà | Giá Túi Trang Bị Kim Xà ở Ngự Các, 150 xu, tức 300 vàng | [V] giá túi VNG; như trước |
 | Thần binh sinh ngẫu nhiên (phẩm 4) | 0,4 lần 5x cùng ô, nhân cấp/50 (kẹp 0,4..2,4) | [Đ] cùng phẩm với đồ Tàng Kiếm |
 | Đồ ngẫu nhiên phẩm 0..3 | Công thức cũ: giá thương nhân × 150 × 1,2, Cực phẩm × 1,8 | Bậc riêng của game, VNG không có; giữ để không đổi nhịp tiến độ [Đ] |
 | Món Ngự Các | Giá linh thạch × 1 vàng | Như trước, khớp 1 xu = 2 vàng [V] |
+
+Giá bộ Lương Sơn và trang sức Thái Hư tính theo mã bộ, không theo phẩm cấp. Phẩm cấp, chỉ số của ba bộ này (đang hiện Hiếm) được sửa riêng cùng ngày; đổi xong giá vẫn đúng khoảng trên. Trước đây sạp bot coi chúng là đồ ngẫu nhiên phẩm Hiếm nên chỉ bày khoảng 60 tới 130 bạc.
 
 Hệ số cường hóa `GiaCho.PLUS_K` [Đ]: +1..+6 là 1,02 tới 1,16; +7 là 1,4 (Thiên Thạch linh thạch 800 xu, tức 1.600 vàng, lên thẳng +7 trên món 4.000 vàng); +8 là 1,6; +9 là 1,85; +10 là 2,5; +11..+15 là 3,2, 4,2, 5,5, 7,5, 10; +16..+20 là 12, 14, 17, 20, 25. Trước đây mỗi cấp chỉ cộng 8%.
 
@@ -124,5 +131,5 @@ Tức +7 trở lên 5%, +10 trở lên 0,5% [Đ: VNG không công bố; theo lu�
 - Vật liệu cường hóa đồ thường vẫn là tiền, tinh thiết. VNG dùng Mảnh Thiên thạch, Thiên thạch, Thiên Thạch Tinh Thạch (+1..+15) và Kim Cang Thạch, Hắc Diệu Thạch, Băng Phách Hàn Tinh (+16..+20). Đổi sang thì cần nguồn rơi Mảnh Thiên thạch cho đồ thường.
 - Thiên Thạch linh thạch (lên thẳng +7) của game chỉ áp cho vũ khí; server cho mọi món có bảng cường hóa. Mở cho nón, áo, quần thì đường lên +7 bớt 455 lần thử.
 - Auto mặc định cường hóa tới +7: có nên hạ hay cho auto dùng Định Hồn không.
-- Giá Tàng Kiếm 7x, Tàng Kiếm vàng, đồ quý boss, Thần binh ngẫu nhiên là [Đ]; chưa có giá VNG của Thiên Chi, Lăng Ba, Thương Hải Châu, huy chương, mật tịch, đá quý tính bằng vàng.
+- Giá Tàng Kiếm 7x, Tàng Kiếm vàng, đồ quý boss, Thần binh ngẫu nhiên, mức nhân 10 của bộ Lương Sơn và 500 vàng của trang sức Thái Hư là [Đ]; chưa có giá VNG của Thiên Chi, Lăng Ba, Thương Hải Châu, huy chương, mật tịch, đá quý tính bằng vàng.
 - Bảng phân bố mức cường hóa của đồ bot bày bán là [Đ].
