@@ -21,7 +21,7 @@ Theo nghiên cứu mục 4.1: các việc 15xx (Chiếu thư, Côn đồ, Tú Ho
 
 Phần bảng `settings/task/task_award.txt` (cột ReputeNum, giải TCVN3) cộng 155: Cổ Mặc ở Tương Dương việc 1 (20), việc 2 (10); Tương Dương, Chủ tiệm Nữ phục, báo tin (15); Tương Dương, Đao của Tiêu sư, báo tin (20); Biện Kinh Đông trưởng thôn 1, Biện Kinh Đông Thư sinh 4, Biện Kinh Dược Dẫn 3 (mỗi việc 5); Thời Thiên ở Tương Dương ba việc (mỗi việc 5); Võ Tòng ở Nhị Long sơn (10); Tống Giang ở Thủy Bạc bốn việc (mỗi việc 10); Sơn trại Long Tại Thiên (10). Lời thoại, bước của từng việc tra theo tên ở `task_info.txt`, `task_talk.txt` và script NPC cùng tên (`hg.py`). Bước khó mô phỏng theo quy ước các đợt trước: thủ lĩnh hiện ra khi tới gần, vật phẩm bán ở Ngự Các khóa, bỏ thời gian chờ.
 
-## 3. Cổng danh vọng học chiêu thường (đã dựng, cờ đang tắt)
+## 3. Cổng danh vọng học chiêu thường (đã dựng, cờ bật từ 28/12/2026)
 
 Nguồn server: hàm `canlearnskill` ở `script/global/技能树操作.lua` dòng 39–67 so `GetReputation()` với cột thứ tư của bảng `SKILLS` trong script sư phụ (ví dụ `script/中原二区/武当/npc/武当道家.lua`), mỗi lần học hay lên cấp chiêu; thiếu thì sư phụ nói "chưa đủ điểm danh vọng để học võ công mới, hãy đi làm nhiệm vụ tích lũy điểm danh vọng" (`showlimit(4)`). Chú thích trong bảng ghi cột đó là "cống hiến sư môn" nhưng mã kiểm danh vọng. Số không đổi theo cấp chiêu, chỉ so không trừ.
 
@@ -54,17 +54,19 @@ Mọi dải cấp đều dư, thấp nhất gấp 1,8 lần ở cấp 50, nên k
 
 Chưa có kết quả. Ngày 28/12/2026 lúc 08:15 đã chạy sim trước (`60c8aba`) và sau (bật cổng) song song, nhưng máy đang chạy sim của nhiều agent khác (tải trung bình khoảng 126, mỗi tiến trình sim chỉ được khoảng 16% CPU), nên sau 30 phút mới đi được chừng một phần tư và không kịp hạn 09:15; đã dừng cả hai. Vì vậy cờ `SkillFameJx2.ON` để tắt, game và sim chạy y như `60c8aba`.
 
+**Đã bật ngày 28/12/2026** theo quyết định của chủ dự án lúc 11:20 (`SkillFameJx2.ON = true`), không chạy sim theo yêu cầu chủ dự án 28/12. Bảng võ công hiện dòng "Yêu cầu" có ô D.Vọng đỏ khi thiếu và câu "Cần N danh vọng, đang có M."; auto bỏ qua chiêu mà `LearnWhy` trả `"fame"` (`Bot.SkillUpNew`, `CanLearn` có `FameOk`) nên không thử học lặp mãi, chỉ chưa lên chiêu đó cho tới khi đủ danh vọng. Điều đáng lo ở đoạn dưới vẫn đúng với auto.
+
 Điều đáng lo: sim 64 giờ trên `fc928acd` (trước khung auto gặp NPC ngoài thành) cho auto chỉ khoảng 427 danh vọng ở cấp 36 tới 41, trong khi chiêu cấp 30 tới 38 đòi 300 tới 700. Bảng ở mục 3.1 tính cho người chơi làm hết việc; auto còn bỏ qua nhiều việc đứng ngoài thành, nên có thể kẹt chiêu ở dải 30 tới 40. Cách bật: đặt `ON = true`, chạy `dotnet run -c Release --project Tools/Sim -- 64` trước và sau trên cùng gốc, so cấp đạt được, `c30`, `c40` và dòng "số lần tung chiêu" của từng phái; chiêu nào tụt về 0 lần tung hay mất hẳn là auto kẹt danh vọng.
 
 ## 4. [Đ] Điểm tự quyết
 
-- Bảng ở mục 3.1 dư ở mọi dải nên không hạ cổng dải nào; cờ bật chung cho mọi dải. Cờ để tắt cho tới khi sim 64 giờ xác nhận auto không kẹt chiêu (mục 3.2). Nếu sim cho thấy auto kẹt ở dải 30 tới 40 thì đề xuất chờ auto làm được các chuỗi ngoài thành (khung mục 12 của `nhiem-vu-jx2.md`) chứ không hạ số server.
+- Bảng ở mục 3.1 dư ở mọi dải nên không hạ cổng dải nào; cờ bật chung cho mọi dải. Cờ đã bật ngày 28/12/2026 theo chủ dự án mà không chờ sim (mục 3.2). Nếu sim cho thấy auto kẹt ở dải 30 tới 40 thì đề xuất chờ auto làm được các chuỗi ngoài thành (khung mục 12 của `nhiem-vu-jx2.md`) chứ không hạ số server.
 - Danh vọng tính cho bước chọn lấy nhánh cho ít nhất, bước chỉ làm trong một nhánh tính vào nhánh đó, để bảng là mức chắc chắn có.
 - Quần hùng chiến là thể thức nhiều người, không gộp vào trận 1 chọi 1 sẵn có (mục 1).
 
 ## 5. Còn lại
 
-- Chạy sim 64 giờ trước và sau khi bật `SkillFameJx2.ON` (mục 3.2), bật cờ nếu auto không kẹt chiêu.
+- `SkillFameJx2.ON` đã bật 28/12/2026; khi phiên chính cho chạy sim thì so trước và sau để xem auto có kẹt chiêu ở dải 30 tới 40 không (mục 3.2).
 
 - Dựng Quần hùng chiến và Đội chiến theo mục 1 (thể thức nhiều đấu thủ ảo trên bản đồ lôi đài, đếm số người hạ, thưởng `PayAward`, thẻ Hoạt động).
 - Dựng các việc thế giới nhỏ theo mục 2.

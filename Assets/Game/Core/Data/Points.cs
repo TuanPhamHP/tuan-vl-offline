@@ -45,7 +45,7 @@ namespace LacKiem.Data
         {
             if (s == null) return 0;
             // Thế giới JX2: chiêu học theo cấp như JX2; võ công cấp 55 và 80 theo hai mốc của server (JX2_FAME_*), chiêu thường theo cột danh
-            // vọng của bảng sư phụ server (SkillFameJx2, 30 tới 1.200; vòng A11, cờ SkillFameJx2.ON đang tắt). Chiêu mật tịch (theo sách), kỹ năng huyệt Kinh mạch không
+            // vọng của bảng sư phụ server (SkillFameJx2, 30 tới 1.200; vòng A11, cờ SkillFameJx2.ON bật từ 28/12/2026). Chiêu mật tịch (theo sách), kỹ năng huyệt Kinh mạch không
             // học ở sư phụ nên không có cổng này
             if (World.QuestsOff)
             {

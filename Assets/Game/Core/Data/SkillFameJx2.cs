@@ -32,10 +32,11 @@ namespace LacKiem.Data
         };
 
         /// <summary>
-        /// Bật cổng chiêu thường. [Đ] Đang tắt: bảng danh vọng nhiệm vụ đủ ở mọi dải cấp (DanhVongNhiemVuTheoCapTests) nhưng sim 64 giờ kiểm
-        /// auto không kẹt chiêu chưa chạy xong ngày 28/12/2026 (máy quá tải); bật sau khi sim trước, sau trùng mốc (nhiem-vu-quan-hung-viec-nho.md mục 3.2)
+        /// Bật cổng chiêu thường. Chủ dự án bật ngày 28/12/2026 (không chạy sim theo yêu cầu chủ dự án): bảng danh vọng nhiệm vụ đủ ở mọi dải
+        /// cấp (DanhVongNhiemVuTheoCapTests); auto bỏ qua chiêu thiếu danh vọng (Game.LearnWhy trả "fame") nên không thử học lặp
+        /// (nhiem-vu-quan-hung-viec-nho.md mục 3.2)
         /// </summary>
-        public static bool ON = false;
+        public static bool ON = true;
 
         /// <summary>Id chiêu ("jx" + id server), danh vọng cần</summary>
         public static readonly Dictionary<string, double> FAME = Build();
