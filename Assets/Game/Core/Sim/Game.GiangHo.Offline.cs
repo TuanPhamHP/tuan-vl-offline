@@ -194,7 +194,7 @@ namespace LacKiem.Sim
                 string gender = fit ? (C.Gender ?? "nam") : rng.Next() < 0.5 ? "nam" : "nu";
                 var it = Items.MakeItem(rng, 7.5e6 + i, br.Sect, il, q);
                 Items.ApplyJx2(it, gender, br.Id, true);
-                if (rng.Next() < 0.4) it.Plus = 1 + Math.Floor(rng.Next() * 8);
+                it.Plus = GiaCho.RollPlus(rng.Next());
                 sc.Wares.Add(new StallWare { It = it, N = 1, Price = NicePrice(StallPrice(it, d) * OFF_PRICE_K) });
             }
             // Món Ngự Các khác nhau: bốc không lặp trong danh sách, giá theo linh thạch Ngự Các

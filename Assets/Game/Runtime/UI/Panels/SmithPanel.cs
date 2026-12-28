@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using LacKiem.Core;
+using LacKiem.Data;
 using LacKiem.Sim;
 using UnityEngine.UIElements;
 using static LacKiem.Runtime.UI.Ui;
@@ -19,7 +20,7 @@ namespace LacKiem.Runtime.UI
         public override void Render(Game g)
         {
             var c = g.C;
-            Body.Add(GearUi.Say("Từ +2 trở đi có thể hỏng, chỉ mất tiền và tinh thiết. Từ +12 hỏng là tụt một bậc. Búa của ta không có lỗi, ta hỏi nó rồi."));
+            Body.Add(GearUi.Say("Từ +2 trở đi có thể hỏng, hỏng là món về +0. Định Hồn giữ được +7, Đại Định Hồn giữ +10. Từ +16 hỏng thì giữ cấp, đập đủ số lần là ăn. Búa của ta không có lỗi, ta hỏi nó rồi."));
             NearOr(g, "smith", "thoren", "Thợ rèn");
             Body.Add(GearUi.Purse(g, false, true));
             var scroll = GearUi.ScrollMax(540);
@@ -53,9 +54,9 @@ namespace LacKiem.Runtime.UI
             foreach (var k in Items.SLOTS)
             {
                 var it = c.Equip[k]; if (it == null) continue; any = true;
-                bool max = it.Plus >= Items.PLUS_MAX; var e = Items.EnhanceCost(it);
+                double top = Items.PlusMaxOf(it); bool max = it.Plus >= top; var e = Items.EnhanceCost(it);
                 bool money = c.Money >= e.Money, iron = c.Iron >= e.Iron;
-                var r = Line(it, max ? "Đã đạt mức tối đa" : $"Lên +{Fmt.Num(it.Plus + 1)}: tỉ lệ {GearUi.Pct(e.Rate)}" + (it.Plus + 1 >= Items.PLUS_DROP ? ", hỏng thì tụt một bậc" : ""), max ? GearUi.GOLD : e.Rate < 1 ? GearUi.WARN : GearUi.DIM);
+                var r = Line(it, max ? $"Đã đạt mức tối đa +{Fmt.Num(top)}" : $"Lên +{Fmt.Num(it.Plus + 1)}: tỉ lệ {GearUi.Pct(e.Rate)}" + EnhRisk(g, it), max ? GearUi.GOLD : e.Rate < 1 ? GearUi.WARN : GearUi.DIM);
                 if (!max)
                 {
                     var cost = Row(); cost.Add(Lbl(Fmt.Money(e.Money), 13, money ? "#ffe6a8" : GearUi.RED)); cost.Add(Lbl($", {Fmt.Num(e.Iron)} tinh thiết  ", 13, iron ? "#d8d2c6" : GearUi.RED));
@@ -63,10 +64,10 @@ namespace LacKiem.Runtime.UI
                     var x = it;
                     r.Add(GearUi.Disable(Btn("Cường hóa", Act(() =>
                     {
-                        var res = g.Enhance(x);
-                        if (res == "no") Fail(!g.Near("smith") ? "Phải đứng gần Thợ rèn." : x.Plus >= Items.PLUS_MAX ? "Đã đạt mức tối đa." : "Không đủ tiền hoặc tinh thiết.");
+                        double was = x.Plus; var res = g.Enhance(x);
+                        if (res == "no") Fail(!g.Near("smith") ? "Phải đứng gần Thợ rèn." : x.Plus >= Items.PlusMaxOf(x) ? "Đã đạt mức tối đa." : "Không đủ tiền hoặc tinh thiết.");
                         else if (res == "ok") Note = $"{Items.ItemName(x)} lên +{Fmt.Num(x.Plus)}.";
-                        else Msg = $"Cường hóa thất bại, còn +{Fmt.Num(x.Plus)}.";
+                        else Msg = x.Plus == was ? $"Cường hóa thất bại, vẫn giữ +{Fmt.Num(x.Plus)}." : $"Cường hóa thất bại, món rớt về +{Fmt.Num(x.Plus)}.";
                     }), "#3a2a3a", 12), money && iron));
                     // Cường hóa an toàn bằng Cường Hóa Quyển của cấp đích +12..+15 (Game.ChiaVang.cs): chỉ hiện khi đang mang quyển
                     var sq = g.SafeQuyen(it);
@@ -78,6 +79,17 @@ namespace LacKiem.Runtime.UI
                             else if (res == "ok") Note = $"{Items.ItemName(x)} lên +{Fmt.Num(x.Plus)}.";
                             else Msg = $"Cường hóa an toàn thất bại, vẫn giữ +{Fmt.Num(x.Plus)}.";
                         }), "#2a3a3a", 12), money && iron));
+                    // Định hồn (Định Hồn Thiên Thạch Thần Thạch giữ +7, Đại Định Hồn giữ +10): chỉ hiện khi đang mang viên và món chưa có cờ đó
+                    foreach (bool big in new[] { false, true })
+                    {
+                        bool b = big; string gid = big ? MonPhoBan.DAI_DINH_HON : TrangBiBoCt.DINH_HON;
+                        if (KimXa.Is(it) || VanSuc.Is(it) || ThoiTrang.Is(it) || BatQuai.InSuit(it)) break;
+                        if (KimXa.HasDh(it, big ? KimXa.DH10 : KimXa.DH7) || g.GoodsHave(gid, true) + g.GoodsHave(gid, false) <= 0) continue;
+                        r.Add(Btn(big ? "Định hồn +10" : "Định hồn +7", Act(() =>
+                        {
+                            if (g.Soul(x, b)) Note = $"{Items.ItemName(x)} đã định hồn, hỏng từ +{(b ? 10 : 7)} trở lên chỉ về +{(b ? 10 : 7)}."; else Fail(g.SoulWhy(x, b) ?? "Không định hồn được.");
+                        }), "#2a2a3a", 12));
+                    }
                 }
                 scroll.Add(r);
             }
@@ -107,6 +119,15 @@ namespace LacKiem.Runtime.UI
             }
             Body.Add(scroll);
             AddMsg();
+        }
+
+        /// <summary>Hỏng thì sao (luật VNG, Items.FailTo): rớt về +0, +7, +10 theo định hồn; từ +15 giữ cấp, kèm điểm cường hóa</summary>
+        static string EnhRisk(Game g, Item it)
+        {
+            if (it.Plus >= Items.PLUS_HI) return $", hỏng thì giữ cấp, điểm {Fmt.Num(g.EnhPts(it))}/{Fmt.Num(Items.PityMax(it.Plus))}";
+            var e = Items.EnhanceCost(it); if (e.Rate >= 1) return "";
+            double to = Items.FailTo(it, it.Plus);
+            return to >= it.Plus ? ", hỏng thì giữ cấp" : $", hỏng thì về +{Fmt.Num(to)}";
         }
 
         /// <summary>Dòng một món: tên màu phẩm chất, dòng phụ bên dưới; nút, giá thêm vào cuối</summary>

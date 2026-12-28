@@ -770,7 +770,7 @@ namespace LacKiem.Data
                     LY("tile", "tỉ lệ thấp, đừng đập lúc đang cay", "laolang"),
                     LY("tile", "tỉ lệ năm mươi năm mươi, ăn hoặc không ăn", "tauhai"),
                     LY("tile", "càng lên cao càng khó, đập +10 trở lên là cầu trời"),
-                    LY("mat", "tạch thì tụt xuống một cấp, đập lại thôi"),
+                    LY("mat", "tạch là về +0, nhớ định hồn trước rồi hẵng đập"),
                 },
                 ["hua"] = new[]
                 {

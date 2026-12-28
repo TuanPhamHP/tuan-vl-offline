@@ -87,8 +87,11 @@ namespace LacKiem.Tests
                 if (r == "fail") { fails++; Assert.AreEqual(11, it.Plus, "thất bại giữ nguyên cấp"); } else { oks++; Assert.AreEqual(12, it.Plus); }
             }
             Assert.AreEqual(5, fails);
-            // Cường hóa thường lên +12 thất bại vẫn tụt một bậc
+            // Cường hóa thường lên +12 thất bại thì về +0 (luật VNG), đã Đại Định Hồn thì về +10
             Give(g, ChiaVang.Q12, 0); bool dropped = false;
+            for (int i = 0; i < 150 && !dropped; i++) { it.Plus = 11; if (g.Enhance(it) == "fail") { dropped = true; Assert.AreEqual(0, it.Plus); } }
+            Assert.IsTrue(dropped);
+            it.Dh = KimXa.DH10; dropped = false;
             for (int i = 0; i < 150 && !dropped; i++) { it.Plus = 11; if (g.Enhance(it) == "fail") { dropped = true; Assert.AreEqual(10, it.Plus); } }
             Assert.IsTrue(dropped);
         }

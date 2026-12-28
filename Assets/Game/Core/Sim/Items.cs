@@ -304,10 +304,31 @@ namespace LacKiem.Sim
 
         static readonly double[] SELL_Q = { 1, 1.8, 3.5, 8, 20 };
         static readonly double[] IRON_Q = { 1, 1.6, 3, 7, 18 };
-        /// <summary>Tỉ lệ thành công khi cường hóa từ +p lên +(p+1) (SucessOdd của JX2, cấp đích 1..20)</summary>
-        static readonly double[] ENH_RATE = { 1, 0.7, 0.6, 0.5, 0.4, 0.3, 0.3, 0.3, 0.7, 0.2, 0.2, 0.2, 0.1, 0.05, 0.01, 0.1, 0.07, 0.05, 0.04, 0.01 };
-        /// <summary>Cấp đích từ mức này trở lên mà thất bại thì rớt một cấp (JX2 có bùa giữ cấp từ cấp đích 12); dưới mức này thất bại chỉ mất tiền, tinh thiết</summary>
-        public const double PLUS_DROP = 12;
+        /// <summary>
+        /// Tỉ lệ thành công khi cường hóa từ +p lên +(p+1), cấp đích 1..20 (docs/thiet-ke/gia-cho-cuong-hoa.md): +1..+10 theo SucessOdd của
+        /// server JX2 (enhance/weapon_enhance.txt, cloth, cap…); +11..+15 theo VNG sau bảo trì 29/11/2024 (25, 20, 15, 6, 3%; server 20, 20, 10,
+        /// 5, 1%); +16..+20 theo server (10, 7, 5, 4, 1%) vì VNG không công bố, kèm bảo hiểm số lần thất bại ENH_PITY của VNG
+        /// </summary>
+        static readonly double[] ENH_RATE = { 1, 0.7, 0.6, 0.5, 0.4, 0.3, 0.3, 0.3, 0.7, 0.2, 0.25, 0.2, 0.15, 0.06, 0.03, 0.1, 0.07, 0.05, 0.04, 0.01 };
+        /// <summary>
+        /// Trần cường hóa chung +15 (engine JX2 chỉ đọc 15 dòng, VNG "cấp 15 là cấp cuối" tới 2024). Từ 29/11/2024 VNG mở +16..+20 cho riêng nón,
+        /// áo, quần, vũ khí (HI_SLOTS); món khác dừng ở +15
+        /// </summary>
+        public const double PLUS_HI = 15;
+        public static readonly string[] HI_SLOTS = { "weapon", "helm", "armor", "pants" };
+        /// <summary>Mức cường hóa tối đa của món: +20 với nón, áo, quần, vũ khí; +15 với món khác</summary>
+        public static double PlusMaxOf(Item it) => it != null && Array.IndexOf(HI_SLOTS, it.Slot) >= 0 ? PLUS_MAX : PLUS_HI;
+        /// <summary>
+        /// Cường hóa +16..+20 của VNG: thất bại giữ nguyên cấp và cộng 1 điểm; đủ số lần thất bại ENH_PITY[cấp đích − 16] (15, 17, 20, 24, 30) thì
+        /// lần kế chắc chắn thành công
+        /// </summary>
+        public static readonly double[] ENH_PITY = { 15, 17, 20, 24, 30 };
+        public static double PityMax(double plus) => plus >= PLUS_HI && plus < PLUS_MAX ? ENH_PITY[(int)(plus - PLUS_HI)] : 0;
+        /// <summary>
+        /// Cấp của món sau một lần cường hóa thường thất bại từ cấp plus (engine JX2 0x8510d9, VNG "cấp 7 tới 15 thất bại rớt xuống 0"): về +10
+        /// nếu đã Đại Định Hồn và đang từ +10, về +7 nếu đã Định Hồn và đang từ +7, còn lại về +0; từ +15 trở lên giữ nguyên (VNG +16..+20)
+        /// </summary>
+        public static double FailTo(Item it, double plus) => plus >= PLUS_HI ? plus : KimXa.EnhFailTo(it, plus);
 
         public static double SellPrice(Item i) => Js.Round((4 + i.Lvl * 2.2) * SELL_Q[(int)i.Q]);
         /// <summary>Phân giải được không: Kim Xà không phân giải (JX2 dùng món thừa làm thức ăn dưỡng thành, docs/thiet-ke/kim-xa.md), Văn Sức cũng không (van-suc.md mục 1), ngoại trang cũng không (thoi-trang.md mục 2)</summary>
@@ -321,6 +342,7 @@ namespace LacKiem.Sim
             // [..][i.plus] ?? 0: ngoài mảng (hoặc chỉ số lẻ) là undefined
             Rate = i.Plus >= 0 && i.Plus < ENH_RATE.Length && i.Plus == Math.Floor(i.Plus) ? ENH_RATE[(int)i.Plus] : 0,
         };
+        /// <summary>Mức cường hóa cao nhất của mọi món (nón, áo, quần, vũ khí; PlusMaxOf cho từng món)</summary>
         public const double PLUS_MAX = 20;
         /// <summary>Giá sửa đầy độ bền (nhóm B): theo cấp, phẩm chất, cường hóa; tăng theo bình phương phần đã hỏng</summary>
         public static double RepairCost(Item i)

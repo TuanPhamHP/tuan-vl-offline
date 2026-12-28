@@ -527,19 +527,28 @@ namespace LacKiem.Sim
         /** Phân giải làm được ở mọi nơi để bot không phải chạy về quá nhiều */
         public bool Dismantle(Item it) { int i = C.Bag.IndexOf(it); if (i < 0 || !Items.CanDismantle(it)) return false; C.Bag.RemoveAt(i); C.Iron += Items.IronYield(it); NdAdd(NangDong.PHAN_GIAI); Rev++; return true; }
         /// <summary>
-        /// 'ok' | 'fail' | 'no'. safe: cường hóa an toàn bằng Cường Hóa Quyển của cấp đích +12..+15 (Game.ChiaVang.cs): mỗi lần thử tốn 1 quyển,
-        /// thất bại thì giữ nguyên cấp thay vì tụt một bậc (EnhanceItem(3) của JX2)
+        /// 'ok' | 'fail' | 'no'. Luật VNG (docs/thiet-ke/gia-cho-cuong-hoa.md): thất bại từ +1 tới +15 thì món về +0, hay về +7, +10 nếu đã định
+        /// hồn (Items.FailTo, lệnh Soul); safe: cường hóa an toàn bằng Cường Hóa Quyển của cấp đích +12..+15 (Game.ChiaVang.cs), mỗi lần thử tốn
+        /// 1 quyển, thất bại giữ nguyên cấp (EnhanceItem(3) của JX2). +16..+20 chỉ nón, áo, quần, vũ khí: thất bại giữ cấp và cộng 1 điểm, đủ
+        /// điểm (Items.ENH_PITY) thì lần kế chắc chắn thành công
         /// </summary>
         public string Enhance(Item it, bool safe = false)
         {
             // Kim Xà cường hóa bằng bảng riêng ở vòng sau (docs/thiet-ke/kim-xa.md mục 5); Văn Sức cường hóa ở Lưu Thi Anh (van-suc.md mục 4); món đã
             // hợp bộ Bát Quái không cường hóa được tới khi tách (LOC_G_UI_DEPOSE_PUTIN_BAGUA_ERR2)
-            var c = C; if (!Near("smith") || it.Plus >= Items.PLUS_MAX || KimXa.Is(it) || VanSuc.Is(it) || ThoiTrang.Is(it) || BatQuai.InSuit(it)) return "no"; var e = Items.EnhanceCost(it); if (c.Money < e.Money || c.Iron < e.Iron) return "no";
+            var c = C; if (!Near("smith") || it.Plus >= Items.PlusMaxOf(it) || KimXa.Is(it) || VanSuc.Is(it) || ThoiTrang.Is(it) || BatQuai.InSuit(it)) return "no"; var e = Items.EnhanceCost(it); if (c.Money < e.Money || c.Iron < e.Iron) return "no";
             if (safe && SafeWhy(it) != null) return "no";
             c.Money -= e.Money; c.Iron -= e.Iron; if (safe) TakeGoods(SafeQuyen(it), 1);
-            bool ok = Rng.Chance(e.Rate); if (ok) it.Plus++; else if (!safe && it.Plus + 1 >= Items.PLUS_DROP) it.Plus--;
-            Emit(new EnhanceEvent { Ok = ok, Plus = it.Plus }); Log(ok ? Items.ItemName(it) + " lên +" + Js.Grp(it.Plus) + "." : (safe ? "Cường hóa an toàn " : "Cường hóa ") + Items.ItemName(it) + " thất bại, " + (safe ? "vẫn giữ +" : "còn +") + Js.Grp(it.Plus) + ".", ok ? "good" : "bad");
-            if (GhOn) GhReact(ok ? "enh_ok" : "enh_fail", Items.ItemName(it), it.Plus);
+            double from = it.Plus, target = it.Plus + 1; bool hi = from >= Items.PLUS_HI;
+            // +16..+20: đủ điểm thất bại thì chắc chắn thành công, không gieo
+            bool ok = hi && EnhPts(it) >= Items.PityMax(from) || Rng.Chance(e.Rate);
+            if (ok) { it.Plus++; EnhPtsSet(it, 0); }
+            else if (hi) EnhPtsSet(it, EnhPts(it) + 1);
+            else if (!safe) it.Plus = Items.FailTo(it, from);
+            Emit(new EnhanceEvent { Ok = ok, Plus = it.Plus });
+            string tail = it.Plus == from ? "vẫn giữ +" + Js.Grp(it.Plus) + (hi ? $", điểm cường hóa {Js.Grp(EnhPts(it))}/{Js.Grp(Items.PityMax(from))}" : "") : "rớt về +" + Js.Grp(it.Plus);
+            Log(ok ? Items.ItemName(it) + " lên +" + Js.Grp(it.Plus) + "." : (safe ? "Cường hóa an toàn " : "Cường hóa ") + Items.ItemName(it) + " lên +" + Js.Grp(target) + " thất bại, " + tail + ".", ok ? "good" : "bad");
+            if (GhOn) GhReact(ok ? "enh_ok" : "enh_fail", Items.ItemName(it), ok ? it.Plus : target, it.Plus);
             Refresh(); return ok ? "ok" : "fail";
         }
         /** Mua n bình phẩm cấp t ở Dược sư; trả về số bình mua được */

@@ -183,7 +183,7 @@ namespace LacKiem.Sim
             string gender = fit ? (C.Gender ?? "nam") : rng.Next() < 0.5 ? "nam" : "nu";
             var it = Items.MakeItem(rng, AucItemId(s, i), br.Sect, il, q);
             Items.ApplyJx2(it, gender, br.Id, true);
-            if (rng.Next() < AUC_PLUS_P) it.Plus = AUC_PLUS_MIN + Math.Floor(rng.Next() * (AUC_PLUS_MAX - AUC_PLUS_MIN + 1));
+            it.Plus = GiaCho.RollPlus(rng.Next());
             return AucItemLot(rng, s, i, it, MarketPrice(it));
         }
 
@@ -206,20 +206,20 @@ namespace LacKiem.Sim
                 if (tk.Count > 0)
                 {
                     var it = Items.FromTpl(tk[(int)(rng.Next() * tk.Count)], id, br.Sect, TangKiem.TB_Q);
-                    if (rng.Next() < AUC_PLUS_P) it.Plus = AUC_PLUS_MIN + Math.Floor(rng.Next() * (AUC_PLUS_MAX - AUC_PLUS_MIN + 1));
+                    it.Plus = GiaCho.RollPlus(rng.Next());
                     return AucItemLot(rng, s, i, it, MarketPrice(it));
                 }
             }
             else if (r < AUC_W_SET + AUC_W_HK)
             {
                 var t = Jx2Items.Get(TangKiem.HkTpl(TangKiem.HkAny(rng.Next()), gender));
-                if (t != null) { var it = Items.FromTpl(t, id, br.Sect, TangKiem.HK_Q); return AucItemLot(rng, s, i, it, MarketPrice(it)); }
+                if (t != null) { var it = Items.FromTpl(t, id, br.Sect, TangKiem.HK_Q); it.Plus = GiaCho.RollPlus(rng.Next()); return AucItemLot(rng, s, i, it, MarketPrice(it)); }
             }
             else if (KimXa.PIECES.Length > 0)
             {
+                // Giá thị trường của Kim Xà theo giá Túi Trang Bị Kim Xà ở Ngự Các (GiaCho.VangOf)
                 var it = KimXa.Make(KimXa.PIECES[(int)(rng.Next() * KimXa.PIECES.Length)], id, rng);
-                double bag = Shops.LsTOf(KimXa.BAG) * LT_BAC * Economy.DONG_PER_BAC;
-                return AucItemLot(rng, s, i, it, bag > 0 ? bag : MarketPrice(it));
+                return AucItemLot(rng, s, i, it, MarketPrice(it));
             }
             return AucGear(rng, s, i, 4, lvl);
         }
@@ -235,7 +235,7 @@ namespace LacKiem.Sim
             return AucGoodsLot(rng, s, i, id, n, AUC_YQ_LST[q] * n * LT_BAC * Economy.DONG_PER_BAC);
         }
 
-        /// <summary>Người để ý lô và giờ ra giá của họ (sắp theo giờ): giá tối đa theo máu buôn bán, cay cú, không quá ví lúc sinh</summary>
+        /// <summary>Người để ý lô và giờ ra giá của họ (sắp theo giờ): giá tối đa theo máu buôn bán, cay cú, không quá sức mua đấu giá lúc sinh</summary>
         List<AucTry> AucPlan(AucLot lot)
         {
             var rng = new Rng(Mix(Mix(Hash("dau_gia_bot"), (uint)(long)lot.S), (uint)lot.I));
@@ -250,7 +250,9 @@ namespace LacKiem.Sim
                 if (d.Id == lot.Seller || !used.Add(d.Id)) continue;
                 var live = GhById(d.Id); if (live == null) continue;
                 if (gear && Math.Abs(live.S.Lvl - lot.It.Lvl) > AUC_LVL_GAP) continue;
-                double max = Math.Min(live.S.Money, lot.Market * (AUC_WANT_MIN + (AUC_WANT_MAX - AUC_WANT_MIN) * (0.5 * d.Trade + 0.5 * u) + AUC_SALTY_K * d.Salty));
+                // Sức mua ở đấu giá theo cấp và máu buôn bán (GiaCho.Purse), không nhỏ hơn ví thật; bot thắng lô không trừ ví
+                double purse = Math.Max(live.S.Money, GiaCho.Purse(live.S.Lvl, d.Trade));
+                double max = Math.Min(purse, lot.Market * (AUC_WANT_MIN + (AUC_WANT_MAX - AUC_WANT_MIN) * (0.5 * d.Trade + 0.5 * u) + AUC_SALTY_K * d.Salty));
                 max = Math.Floor(max / Economy.DONG_PER_BAC) * Economy.DONG_PER_BAC;
                 if (max < lot.Start) continue;
                 got++;

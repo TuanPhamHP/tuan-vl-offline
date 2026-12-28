@@ -192,7 +192,10 @@ namespace LacKiem.Data
 
         /// <summary>Lời hỏi mua: sau OFFER_CD giây nghỉ, trung bình OFFER_EVERY giây có một lời; lời mời chờ trả lời OFFER_S giây</summary>
         public const double OFFER_CD = 420, OFFER_EVERY = 240, OFFER_S = 90;
-        /// <summary>Giá rao bán của bot: giá thương nhân thu mua (Items.SellPrice) nhân PRICE_K, rồi nhân theo máu buôn bán (tạm, vòng 4 làm giá thị trường)</summary>
+        /// <summary>
+        /// Giá rao bán của bot với đồ không có giá VNG (đồ ngẫu nhiên phẩm 3 trở xuống): giá thương nhân thu mua (Items.SellPrice) nhân PRICE_K,
+        /// rồi nhân theo máu buôn bán. Đồ Tàng Kiếm, Kim Xà, Thần binh theo giá chợ VNG ở GiaCho (docs/thiet-ke/gia-cho-cuong-hoa.md)
+        /// </summary>
         public const double PRICE_K = 150;
 
         /// <summary>
@@ -229,7 +232,7 @@ namespace LacKiem.Data
         /// Đấu giá (chủ dự án duyệt 24/12/2026, docs/thiet-ke/giang-ho.md mục 11c): cả ngày, mỗi AUC_SLOT_S giây theo giờ thật GMT+7 một
         /// phiên mới (mốc 00, 15, 30, 45 phút), mỗi phiên AUC_LOTS lô đấu cùng lúc, hết đúng mốc, không gia hạn. Chỉ bot treo, người chơi
         /// mua. Đồ chỉ Cực phẩm, Thần binh: mỗi ngày AUC_RARE_DAY món Cực phẩm, mỗi tuần AUC_GOD_WEEK món Thần binh, cấp người chơi +
-        /// AUC_LVL_MIN..AUC_LVL_MAX, AUC_PLUS_P phần có cường hóa AUC_PLUS_MIN..AUC_PLUS_MAX; các ô còn lại là món Ngự Các (không có ngựa),
+        /// AUC_LVL_MIN..AUC_LVL_MAX, mức cường hóa theo GiaCho.RollPlus; các ô còn lại là món Ngự Các (không có ngựa),
         /// món từ OFF_PRICY linh thạch 1 cái, món khác 1..AUC_GOODS_N cái.
         /// Chủ dự án 28/12/2026: mỗi phiên AUC_LOTS (70) lô. Đồ quý AUC_GEAR_MIN..AUC_GEAR_MAX lô (tối đa 15, gồm cả Cực phẩm, Thần binh tới lượt):
         /// món bộ Tàng Kiếm phẩm Thần binh, Tàng Kiếm vàng (bộ Hoàng Kim cấp 80), món Kim Xà đã mở, theo trọng số AUC_W_SET, AUC_W_HK, AUC_W_KX;
@@ -246,7 +249,8 @@ namespace LacKiem.Data
         /// </summary>
         public static readonly double[] AUC_YQ_LST = { 5, 10, 25, 60, 150 };
         public const double AUC_BK_LST = 20;
-        public const double AUC_LVL_MIN = 0, AUC_LVL_MAX = 10, AUC_PLUS_P = 0.5, AUC_PLUS_MIN = 7, AUC_PLUS_MAX = 10;
+        /// <summary>Cấp đồ của lô theo cấp người chơi + AUC_LVL_MIN..AUC_LVL_MAX; mức cường hóa theo GiaCho.RollPlus (28/12/2026, trước là 50% ở +7..+10)</summary>
+        public const double AUC_LVL_MIN = 0, AUC_LVL_MAX = 10;
         /// <summary>
         /// Giá (đồng): đồ khởi điểm AUC_START_GEAR, mua đứt AUC_BUYOUT_GEAR lần giá thị trường (MarketPrice); món Ngự Các khởi điểm
         /// AUC_START_GOODS..+0,1 lần giá linh thạch × LT_BAC bạc, mua đứt AUC_BUYOUT_GOODS lần khởi điểm. Bước giá AUC_STEP giá đang có,

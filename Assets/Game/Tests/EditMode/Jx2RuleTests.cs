@@ -2,6 +2,7 @@ using System.Collections.Generic;
 // Luật chiêu JX2 chủ dự án chỉnh ngày 22/12/2026: bẫy Đường Môn đặt quanh người (SkillDef.Trap), xung kích Dương Gia thương lao
 // tới rồi ra đòn theo sau (SkillDef.Rush, Shot: đầu sói của Bôn Lang Thương), tên Dương Gia Cung không tự xuyên và bay xa gấp đôi.
 using System;
+using System.Linq;
 using LacKiem.Bot;
 using LacKiem.Core;
 using LacKiem.Data;
@@ -34,7 +35,10 @@ namespace LacKiem.Tests
             Assert.AreEqual(1, Items.EnhanceCost(W(0)).Rate); Assert.AreEqual(0.7, Items.EnhanceCost(W(1)).Rate);
             Assert.AreEqual(0.7, Items.EnhanceCost(W(8)).Rate, "cấp đích +9 dễ hơn (70%) như bảng JX2"); Assert.AreEqual(0.01, Items.EnhanceCost(W(19)).Rate);
             Assert.AreEqual(0, Items.EnhanceCost(W(20)).Rate);
-            Assert.AreEqual(12, Items.PLUS_DROP);
+            // +11..+15 theo VNG 29/11/2024: 25, 20, 15, 6, 3%
+            Assert.AreEqual(new[] { 0.25, 0.2, 0.15, 0.06, 0.03 }, Enumerable.Range(10, 5).Select(p => Items.EnhanceCost(W(p)).Rate).ToArray());
+            // +16..+20 chỉ nón, áo, quần, vũ khí; món khác dừng ở +15
+            Assert.AreEqual(20, Items.PlusMaxOf(W(0))); Assert.AreEqual(15, Items.PlusMaxOf(new Item { Slot = "ring" }));
         }
 
         [Test]

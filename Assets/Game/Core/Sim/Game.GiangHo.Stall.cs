@@ -98,7 +98,7 @@ namespace LacKiem.Sim
                 string gender = fit ? (C.Gender ?? "nam") : rng.Next() < 0.5 ? "nam" : "nu";
                 var it = Items.MakeItem(rng, 7e6 + i, br.Sect, il, q);
                 Items.ApplyJx2(it, gender, br.Id, true);
-                if (rng.Next() < 0.3) it.Plus = 1 + Math.Floor(rng.Next() * 6);
+                it.Plus = GiaCho.RollPlus(rng.Next());
                 sc.Wares.Add(new StallWare { It = it, N = 1, Price = StallPrice(it, d) });
             }
             int goods = (int)(rng.Next() * (GiangHo.STALL_GOODS + 1));
@@ -119,9 +119,12 @@ namespace LacKiem.Sim
             return sc;
         }
 
-        /// <summary>Giá đồ trên sạp: giá thương nhân thu mua nhân PRICE_K, theo máu buôn bán, Cực phẩm nhân RARE_K, mỗi cấp cường hóa thêm 8%</summary>
+        /// <summary>
+        /// Giá đồ trên sạp: giá thị trường chưa tính cường hóa (MarketBase, bằng 1,2 phần giá bot buôn bán trung bình) theo máu buôn bán 0,8 tới
+        /// 1,6 phần, nhân hệ số cường hóa GiaCho.PlusK
+        /// </summary>
         static double StallPrice(Item it, GhDef d)
-            => NicePrice(Items.SellPrice(it) * GiangHo.PRICE_K * (0.8 + d.Trade * 0.8) * (it.Q >= 3 ? GiangHo.RARE_K : 1) * (1 + it.Plus * 0.08));
+            => NicePrice(MarketBase(it) / 1.2 * (0.8 + d.Trade * 0.8) * GiaCho.PlusK(it.Plus));
 
         /// <summary>
         /// Làm tròn giá kiểu người bán: từ 10 vàng thì tròn vàng, từ 1 vàng tròn 100 bạc (món Ngự Các giá theo 1 linh thạch = 1 vàng), từ 100

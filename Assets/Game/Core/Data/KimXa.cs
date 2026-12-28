@@ -320,8 +320,8 @@ namespace LacKiem.Data
             if (id == MonPhoBan.MANH_TT) return "Cường hóa trang bị dưỡng thành lên +1 tới +4 ở Thợ rèn Lưu (Tương Dương), mỗi lần 1 mảnh.";
             if (id == MonPhoBan.HOP_MANH_TT) return $"Dùng: nhận {Js.Grp(MonPhoBan.HOP_MANH_N)} Mảnh Thiên thạch.";
             if (id == MonPhoBan.BAO_MANH_TT) return $"Dùng: nhận {Js.Grp(MonPhoBan.BAO_MANH_N)} Mảnh Thiên thạch.";
-            if (id == MonPhoBan.DAI_DINH_HON) return "Định hồn trang bị dưỡng thành ở Thợ rèn Lưu: cường hóa từ +10 trở lên thất bại thì về +10 thay vì về +0.";
-            if (id == TrangBiBoCt.DINH_HON) return "Định hồn trang bị dưỡng thành ở Thợ rèn Lưu: cường hóa từ +7 trở lên thất bại thì về +7 thay vì về +0.";
+            if (id == MonPhoBan.DAI_DINH_HON) return "Định hồn trang bị ở Thợ rèn, trang bị dưỡng thành thì ở Thợ rèn Lưu: cường hóa từ +10 trở lên thất bại thì về +10 thay vì về +0.";
+            if (id == TrangBiBoCt.DINH_HON) return "Định hồn trang bị ở Thợ rèn, trang bị dưỡng thành thì ở Thợ rèn Lưu: cường hóa từ +7 trở lên thất bại thì về +7 thay vì về +0.";
             return null;
         }
     }

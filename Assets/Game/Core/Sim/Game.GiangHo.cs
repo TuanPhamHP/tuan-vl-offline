@@ -417,7 +417,7 @@ namespace LacKiem.Sim
             double q = r < 0.03 ? 4 : r < 0.25 ? 3 : r < 0.7 ? 2 : 1;
             var it = Items.MakeItem(ghTalking > 0 ? GhTR : GhR, ghItemId++, d.Sect, lv, q);
             Items.ApplyJx2(it, d.Female ? "nu" : "nam", d.Branch, true);
-            if (GhNext() < 0.4) it.Plus = Math.Floor(GhNext() * 9);
+            it.Plus = GiaCho.RollPlus(GhNext());
             return it;
         }
 
@@ -445,14 +445,16 @@ namespace LacKiem.Sim
                 case "enh_ok": pool = GiangHoTalk.SYS_ENH_OK; break;
                 default: pool = GiangHoTalk.SYS_ENH_FAIL; tag = "ht_fail"; break;
             }
-            int n = 10 + (int)(GhNext() * 6);
-            // Tên món không kèm số cường hóa cũ (câu đã nói +n lên +m)
-            var text = GiangHoTalk.Fill(pool[(int)(GhNext() * pool.Length)], k => k == "n" ? Js.Num(kind == "enh_fail" ? n - 1 : n)
+            // Cấp đích +10..+15 (engine chỉ báo toàn server từ +10), cấp cao hiếm hơn; thất bại thì món rớt về +0, hay +7, +10 khi đã định hồn
+            // (GiaCho.SysOk, SysFail; về +10 chỉ khi cấp đích từ +11)
+            double n = GiaCho.SysOk(GhNext()), m = GiaCho.SysFail(GhNext()); if (m >= n) m = 7;
+            // Tên món không kèm số cường hóa cũ (câu đã nói +n, rớt về +m)
+            var text = GiangHoTalk.Fill(pool[(int)(GhNext() * pool.Length)], k => k == "n" ? Js.Num(n) : k == "m" ? Js.Num(m)
                 : k == "item" ? Items.ItemName(GhMakeItem(g)) : GhVal(g, k));
             if (text == null) return;
             // Hội thoại có mạch: thông báo gắn chủ đề, bot khác đáp bằng câu ai_* của chủ đề (người của sự kiện là bot g)
             string topic = kind == "lvl" ? "caycap" : kind == "tk" ? "phoban" : "cuonghoa";
-            double nn = kind == "lvl" ? Math.Floor(g.S.Lvl) : kind == "enh_fail" ? n - 1 : kind == "tk" ? 5 : n;
+            double nn = kind == "lvl" ? Math.Floor(g.S.Lvl) : kind == "tk" ? 5 : n;
             GhSysTopic(text, topic, tag == "ht_fail" ? "ai_fail" : "ai_ok", nn, g);
         }
 
@@ -574,11 +576,11 @@ namespace LacKiem.Sim
 
         /// <summary>
         /// Sự kiện của người chơi: chết (bot đứng gần có lúc cười trên kênh Lân cận), lên cấp mốc 10, hạ trùm, cường hóa từ +12 (thông báo hệ
-        /// thống, bot chúc hay cà khịa)
+        /// thống, bot chúc hay cà khịa). Cường hóa: n là cấp mới khi thành công, cấp đích khi thất bại; m là cấp của món sau khi thất bại
         /// </summary>
-        void GhReact(string kind, string what = null, double n = 0) { ghTalking++; try { GhReact0(kind, what, n); } finally { ghTalking--; } }
+        void GhReact(string kind, string what = null, double n = 0, double m = 0) { ghTalking++; try { GhReact0(kind, what, n, m); } finally { ghTalking--; } }
 
-        void GhReact0(string kind, string what, double n)
+        void GhReact0(string kind, string what, double n, double m)
         {
             if (Gh.Count == 0 || GhChatK <= 0) return;
             string text = null, tag = "ht_me_ok", topic = null;
@@ -593,7 +595,7 @@ namespace LacKiem.Sim
                 case "lvl": if (n < 20 || n % 10 != 0) return; text = $"Chúc mừng {C.Name} đạt cấp {Js.Grp(n)}!"; topic = "caycap"; break;
                 case "boss": text = $"{C.Name} đã hạ {what}!"; topic = "bossmap"; break;
                 case "enh_ok": if (n < 12) return; text = $"{C.Name} cường hóa {what} lên +{Js.Grp(n)} thành công!"; topic = "cuonghoa"; break;
-                case "enh_fail": if (n + 1 < 12) return; text = $"{C.Name} cường hóa {what} thất bại, món đồ còn +{Js.Grp(n)}."; tag = "ht_me_fail"; topic = "cuonghoa"; break;
+                case "enh_fail": if (n < 12) return; text = m < n - 1 ? $"{C.Name} cường hóa {what} lên +{Js.Grp(n)} thất bại, món đồ rớt về +{Js.Grp(m)}." : $"{C.Name} cường hóa {what} lên +{Js.Grp(n)} thất bại, món đồ vẫn giữ +{Js.Grp(m)}."; tag = "ht_me_fail"; topic = "cuonghoa"; break;
                 default: return;
             }
             // Hội thoại có mạch: bot đáp bằng câu ai_* của chủ đề, rồi mạch kênh Thế giới sang chủ đề đó

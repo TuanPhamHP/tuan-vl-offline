@@ -730,7 +730,7 @@ Cách viết (bộ sinh `Tools/GiangHo/gen_thoai.py` đọc phần giữa hai d�
 - dap #tile @laolang: tỉ lệ thấp, đừng đập lúc đang cay
 - dap #tile @tauhai: tỉ lệ năm mươi năm mươi, ăn hoặc không ăn
 - dap #tile: càng lên cao càng khó, đập +10 trở lên là cầu trời
-- dap #mat: tạch thì tụt xuống một cấp, đập lại thôi
+- dap #mat: tạch là về +0, nhớ định hồn trước rồi hẵng đập
 - hua #tach: {toi} cũng vừa tạch, đứng chung hội nhé
 - hua #tach @caycu: tạch [5|6] lần rồi, tôi hiểu cảm giác
 - hua #tach @thayboi: tạch là do sai giờ, lần sau hỏi thầy

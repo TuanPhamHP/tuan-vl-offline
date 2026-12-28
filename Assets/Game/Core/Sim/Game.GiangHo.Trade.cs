@@ -26,8 +26,20 @@ namespace LacKiem.Sim
         public TradeOffer Offer;
         double offerCd;
 
-        /// <summary>Giá thị trường của một món (bot định giá khi mua, gợi ý giá khi bày): như giá sạp của bot buôn bán trung bình</summary>
-        public static double MarketPrice(Item it) => NicePrice(Items.SellPrice(it) * GiangHo.PRICE_K * 1.2 * (it.Q >= 3 ? GiangHo.RARE_K : 1) * (1 + it.Plus * 0.08));
+        /// <summary>
+        /// Giá thị trường của một món (bot định giá khi mua, gợi ý giá khi bày, giá lô đấu giá): như giá sạp của bot buôn bán trung bình, nhân
+        /// hệ số cường hóa GiaCho.PlusK (docs/thiet-ke/gia-cho-cuong-hoa.md)
+        /// </summary>
+        public static double MarketPrice(Item it) => NicePrice(MarketBase(it) * GiaCho.PlusK(it.Plus));
+        /// <summary>
+        /// Giá thị trường chưa tính cường hóa (đồng): đồ Tàng Kiếm, Tàng Kiếm vàng, đồ quý boss Tàng Kiếm, Kim Xà, Thần binh theo giá chợ VNG
+        /// (GiaCho.VangOf, 1 vàng VNG = 1 vàng); đồ ngẫu nhiên phẩm 3 trở xuống giữ công thức cũ: giá thương nhân × PRICE_K × 1,2, Cực phẩm × RARE_K
+        /// </summary>
+        public static double MarketBase(Item it)
+        {
+            double v = GiaCho.VangOf(it, it?.T != null ? Jx2Items.Get(it.T) : null);
+            return v > 0 ? GiaCho.Vang(v) : Items.SellPrice(it) * GiangHo.PRICE_K * 1.2 * (it.Q >= 3 ? GiangHo.RARE_K : 1);
+        }
 
         /// <summary>Món trong túi có id này; null nếu không có (đã bán, đã mặc…)</summary>
         Item BagItem(double id) { foreach (var it in C.Bag) if (it.Id == id) return it; return null; }

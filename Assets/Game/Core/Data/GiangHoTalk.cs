@@ -279,7 +279,7 @@ namespace LacKiem.Data
         /// <summary>Thông báo hệ thống do bot gây ra: {name}, {lvl}, {item}, {n}</summary>
         public static readonly string[] SYS_LVL = { "Chúc mừng {name} đạt cấp {lvl}!" };
         public static readonly string[] SYS_ENH_OK = { "{name} cường hóa {item} lên +{n} thành công!" };
-        public static readonly string[] SYS_ENH_FAIL = { "{name} cường hóa {item} thất bại, món đồ tụt xuống +{n}." };
+        public static readonly string[] SYS_ENH_FAIL = { "{name} cường hóa {item} lên +{n} thất bại, món đồ rớt về +{m}." };
         public static readonly string[] SYS_TK = { "Đội của {name} đã vượt qua ải 5 Tàng Kiếm Sơn Trang!" };
 
         /// <summary>Món hàng bot hay thu mua (tên như trong game)</summary>
