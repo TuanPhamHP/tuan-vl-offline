@@ -22,7 +22,7 @@ namespace LacKiem.Runtime.UI
     public sealed partial class TheLucView
     {
         /// <summary>Khu đã có màn khuôn mới; khu khác vẫn dựng bảng cũ</summary>
-        static bool ManMoi(string khu) => khu == "loi" || khu == "dan" || khu == "ruong" || khu == "to" || khu == "suc" || khu == "mo" || khu == "kho";
+        static bool ManMoi(string khu) => khu == "loi" || khu == "dan" || khu == "ruong" || khu == "to" || khu == "suc" || khu == "mo" || khu == "kho" || khu == "ben" || khu == "khi";
 
         /// <summary>Bảng cũ ứng với khu (cho khu chưa có màn mới)</summary>
         static string OldRoom(string khu, string the) => khu switch
@@ -170,6 +170,8 @@ namespace LacKiem.Runtime.UI
                 case "suc": ManSuc(g, t); break;
                 case "mo": ManMo(g, t); break;
                 case "kho": ManKho(g, t); break;
+                case "ben": ManBen(g, t); break;
+                case "khi": ManKhi(g, t); break;
             }
             ManTop(t);
             ManToast();
@@ -201,11 +203,13 @@ namespace LacKiem.Runtime.UI
         string ManTabs(params (string id, string icon, string label, string khoa)[] ts)
         {
             ts = Array.FindAll(ts, x => x.id != null);
-            if (Array.FindIndex(ts, x => x.id == mTab && x.khoa == null) < 0) mTab = ts[0].id;
+            if (Array.FindIndex(ts, x => x.id == mTab && x.khoa == null && x.id != "ve") < 0) mTab = ts[0].id;
             for (int i = 0; i < ts.Length; i++)
             {
                 var (id, icon, label, khoa) = ts[i]; var k = id;
-                mCol.Add(At(The(icon, label, id == mTab, () => { if (mTab != k) MPick(() => { mTab = k; mConfirm = null; }); }, MSay, khoa), 14, 18 + i * 130));
+                // Thẻ "ve" (Về ở Bến Hư Không) không phải thẻ nội dung: chạm là rời Tiểu Thế Giới
+                Action fn = k == "ve" ? Hide : () => { if (mTab != k) MPick(() => { mTab = k; mConfirm = null; }); };
+                mCol.Add(At(The(icon, label, id == mTab, fn, MSay, khoa), 14, 18 + i * 130));
             }
             return mTab;
         }
