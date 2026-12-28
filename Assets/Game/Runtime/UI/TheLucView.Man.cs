@@ -86,6 +86,8 @@ namespace LacKiem.Runtime.UI
         {
             selPlot = plot; selDisc = disc; selKey = key; selBeast = beast; confirm = null; mConfirm = null;
             if (plot >= 0) OpenRoom("plot"); else if (beast >= 0) OpenRoom("pen"); else if (zone != null) OpenRoom(zone); else if (disc >= 0 && manKhu != "to") OpenRoom("detu");
+            // Màn mới: chọn sẵn thì mở thẻ chứa món đó (ô ruộng ở Một ô, linh thú ở Một con)
+            if (plot >= 0) mTab = "mot"; else if (disc >= 0) mTab = "the";
             shownRev = -1; mRev = -1;
         }
 
