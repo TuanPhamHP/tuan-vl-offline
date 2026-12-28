@@ -334,6 +334,8 @@ namespace LacKiem.Sim
             var spot = m.Def.Town == true && !string.IsNullOrEmpty(s.Near) ? Towns.Of(m.Def.Id)?.Spot(s.Near) : null;
             if (spot != null) { bse = spot; r = 2; }
             else if (s.Near == "boss" && m.Boss != null) { bse = m.Boss; r = s.Kind == "reach" ? 6 : 2.5; }
+            // `near` là id một NPC đứng ở map này (NPC ngoài thành như Bao trưởng lão ở Hắc Phong động): vật, thủ lĩnh hiện ngay cạnh NPC đó
+            else if (!string.IsNullOrEmpty(s.Near) && World.Npc(s.Near) is NpcDef nn && nn.Map == m.Def.Id) { bse = new Pt(nn.X, nn.Y); r = 2.5; }
             else if (!string.IsNullOrEmpty(s.Near)) { var cp = m.Camps.Find(x => x.Mob == s.Near); if (cp != null) { bse = new Pt(cp.X, cp.Y); r = cp.R + 2; } }
             double n = s.Kind == "interact" ? s.Need : 1, a = (i / n) * Math.PI * 2 + step * 1.3 + 0.7;
             var p = PathFind.NearestFree(m, new Pt(bse.X + JsMath.Cos(a) * r, bse.Y + JsMath.Sin(a) * r)) ?? bse;

@@ -54,6 +54,9 @@ namespace LacKiem.Tests
             var tt = World.Npc("truongtran"); Assert.IsTrue(tt.X == 36 && tt.Y == 26 && tt.Map == "lacha");
         }
 
+        /// <summary>Map không có bãi quái (Hoa Sơn của Nhạc Bất Quần): NPC đứng đó đi tới an toàn như trong thành</summary>
+        static bool NoMobs(string map) { var m = World.MAP[map]; return m != null && (m.Camps == null || m.Camps.Count == 0) && m.Boss == null; }
+
         [Test]
         public void NhiemVuToanVen()
         {
@@ -70,14 +73,14 @@ namespace LacKiem.Tests
                 if (string.IsNullOrEmpty(q.Name)) errs.Add(w + "thiếu Name");
                 var gv = World.Npc(q.Giver);
                 if (gv == null) errs.Add(w + "Giver '" + q.Giver + "' không có trong NPCS");
-                else if (!World.IsTown(gv.Map) && !QuestsJx2.IsNpc(gv.Id) && gv.Role != "suphu" && !HoaPhung.Wild(gv.Role)) errs.Add(w + "Giver '" + q.Giver + "' không đứng trong thành (Map '" + gv.Map + "')");
+                else if (!World.IsTown(gv.Map) && !QuestsJx2.IsNpc(gv.Id) && gv.Role != "suphu" && !HoaPhung.Wild(gv.Role) && !NoMobs(gv.Map)) errs.Add(w + "Giver '" + q.Giver + "' không đứng trong thành (Map '" + gv.Map + "')");
                 if (q.After != null && Quests.QUEST[q.After] == null) errs.Add(w + "After '" + q.After + "' không có");
                 if (q.After2 != null && Quests.QUEST[q.After2] == null) errs.Add(w + "After2 '" + q.After2 + "' không có");
                 if (q.Tpl != null && q.Tpl.Length == 0) errs.Add(w + "Tpl rỗng");
                 // Sư phụ các phái (Role "suphu", TranPhai) đứng ở map phái, auto tới được như NPC ngoài thành (chuỗi nhập môn QuestsJx2NhapMon)
                 // Đệ Tử Côn Lôn ở Quỷ Môn Hồi Lang, Thiên sư bí cảnh, Cổ Dương động 2 (HoaPhung.Wild) đứng đúng map server, chuỗi Tây Bắc nhánh 2 dùng chung
                 // NPC nhận trả (đưa thư): đứng trong thành (NPC chuỗi JX2 dựng thêm thì đứng đúng map của server, QuestsJx2.NPCS); việc đưa thư có thể không có bước nào (nhận là xong, tới người nhận trả)
-                if (!string.IsNullOrEmpty(q.To)) { var to = World.Npc(q.To); if (to == null || !World.IsTown(to.Map) && !QuestsJx2.IsNpc(to.Id) && to.Role != "suphu" && !HoaPhung.Wild(to.Role)) errs.Add(w + "To '" + q.To + "' không có trong thành"); }
+                if (!string.IsNullOrEmpty(q.To)) { var to = World.Npc(q.To); if (to == null || !World.IsTown(to.Map) && !QuestsJx2.IsNpc(to.Id) && to.Role != "suphu" && !HoaPhung.Wild(to.Role) && !NoMobs(to.Map)) errs.Add(w + "To '" + q.To + "' không có trong thành"); }
                 if (q.Steps == null || q.Steps.Count == 0 && string.IsNullOrEmpty(q.To)) { errs.Add(w + "không có bước nào"); continue; }
                 if (Quests.IsSide(q) && !(q.Xp > 0)) errs.Add(w + "dòng " + q.Line + " phải tự đặt Xp > 0");
                 if (!(q.Lvl >= 1)) errs.Add(w + "Lvl phải từ 1");
@@ -106,7 +109,8 @@ namespace LacKiem.Tests
                     if (s.Kind == "reach" || s.Kind == "interact")
                     {
                         if (string.IsNullOrEmpty(s.Obj)) errs.Add(ws + "thiếu Obj");
-                        if (!string.IsNullOrEmpty(s.Near) && s.Near != "boss" && m.Town != true && !m.Camps.Exists(c => c.Mob == s.Near)) errs.Add(ws + "Near '" + s.Near + "' không phải bãi quái của " + m.Id);
+                        // Near: bãi quái của map, hay NPC đứng ở map đó (vật đặt cạnh NPC, Game.PlaceObj; chuỗi Tiếu Ngạo)
+                        if (!string.IsNullOrEmpty(s.Near) && s.Near != "boss" && m.Town != true && !m.Camps.Exists(c => c.Mob == s.Near) && World.Npc(s.Near)?.Map != m.Id) errs.Add(ws + "Near '" + s.Near + "' không phải bãi quái hay NPC của " + m.Id);
                         if (s.Near == "boss" && m.Boss == null) errs.Add(ws + "Near 'boss' nhưng " + m.Id + " không có boss");
                         continue;
                     }

@@ -236,6 +236,10 @@ namespace LacKiem.Data
             // lời dẫn, tranh lấy nguyên của server (other.txt, orsilk_004, orskin_008; ô 700, 701). Đồ kỹ năng sống, game bán ở Ngự Các khóa
             [QuestsJx2TayBac.LANH_TRUNG_TO] = new GoodsLook { Name = "Lãnh trùng tơ", Kind = "Vật phẩm nhiệm vụ", Desc = "Có thể dệt thành trang phục.", Art = "jx2goods:700", Quality = 0 },
             [QuestsJx2TayBac.DA_SU_TU] = new GoodsLook { Name = "Da Sư tử", Kind = "Vật phẩm nhiệm vụ", Desc = "Một trong 4 tứ linh, dùng làm nguyên liệu phòng hộ cực kỳ quý hiếm.", Art = "jx2goods:701", Quality = 0 },
+            // Chuỗi Tiếu Ngạo việc 10 (Data/QuestsJx2TieuNgao.cs): Ngọc Linh tán 1/0/14 (usable.txt dòng 62), Lộ thủy 2/0/351 (quest.txt dòng 333), tên,
+            // lời dẫn, tranh của server (ô 720, 721). Server bán ở tiệm thuốc; game bán ở Ngự Các khóa
+            [QuestsJx2TieuNgao.NGOC_LINH] = new GoodsLook { Name = "Ngọc Linh Tán", Kind = "Vật phẩm nhiệm vụ", Desc = "Thuốc hay do Bách Thảo đường chế, có thể trị thương phục hồi nội lực.", Art = "jx2goods:720", Quality = 0 },
+            [QuestsJx2TieuNgao.LO_THUY] = new GoodsLook { Name = "Lộ Thủy", Kind = "Vật phẩm nhiệm vụ", Desc = "Thu thập từ giọt sương đọng lại trên lá cây vào sáng sớm.", Art = "jx2goods:721", Quality = 0 },
             // Hoạt động cuối tuần An Bang Định Quốc (Data/CuoiTuan.cs): bảy nguyên liệu quân dụng 2/0/307 tới 313, tên, lời dẫn, tranh của server
             // (quest.txt dòng 289 tới 295; ô 689 tới 695); rơi khi đánh quái tối thứ 6, thứ 7, nộp cho Đại sứ hoạt động cuối tuần đổi điểm công lao
             [CuoiTuan.QD[0]] = new GoodsLook { Name = "Khoáng thạch quân dụng", Kind = "Nguyên liệu quân dụng", Desc = "Nguyên liệu đang cần để chế tạo binh khí.", Art = "jx2goods:689", Quality = 0 },

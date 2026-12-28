@@ -83,6 +83,8 @@ namespace LacKiem.Data
             [QuestsJx2PhongDo.CHIET_XUNG] = new Cost { LsK = 1 },
             // Chuỗi Tây Bắc (Data/QuestsJx2TayBac.cs, việc xb39): 100 Lãnh trùng tơ, 100 Da Sư tử
             [QuestsJx2TayBac.LANH_TRUNG_TO] = new Cost { LsK = 1 }, [QuestsJx2TayBac.DA_SU_TU] = new Cost { LsK = 1 },
+            // Chuỗi Tiếu Ngạo việc 10 (Data/QuestsJx2TieuNgao.cs): Ngọc Linh Tán, Lộ Thủy server bán ở tiệm thuốc
+            [QuestsJx2TieuNgao.NGOC_LINH] = new Cost { LsK = 1 }, [QuestsJx2TieuNgao.LO_THUY] = new Cost { LsK = 1 },
             // Đấu hồn (chủ dự án chốt 27/12/2026): 15 linh thạch một viên, xếp dồn như món hàng khác; Ngự Các khóa theo LSK_RATE
             [SatKhi.DAU_HON] = P(SatKhi.DAU_HON_LST),
             // Sư môn mật thất lệnh (2,0,1048, vật phẩm thu phí item_billing của server, không có giá xu): giá đề xuất, chờ duyệt
@@ -190,7 +192,9 @@ namespace LacKiem.Data
             // Chuỗi Phong Đô Quỷ Thành (Data/QuestsJx2PhongDo.cs)
             QuestsJx2PhongDo.PHA_MA_CHU, QuestsJx2PhongDo.XA_LOI, QuestsJx2PhongDo.THIEN_PHAT, QuestsJx2PhongDo.CHIET_XUNG,
             // Chuỗi Tây Bắc (Data/QuestsJx2TayBac.cs)
-            QuestsJx2TayBac.LANH_TRUNG_TO, QuestsJx2TayBac.DA_SU_TU };
+            QuestsJx2TayBac.LANH_TRUNG_TO, QuestsJx2TayBac.DA_SU_TU,
+            // Chuỗi Tiếu Ngạo (Data/QuestsJx2TieuNgao.cs)
+            QuestsJx2TieuNgao.NGOC_LINH, QuestsJx2TieuNgao.LO_THUY };
         /// <summary>
         /// Món chỉ bán ở Ngự Các thường (linh thạch), không bày ở Ngự Các khóa: Tiêu Dao Ngọc của Sự kiện tháng (ib.txt 1 xu, chủ dự án chốt 26/12/2026
         /// không bán bằng linh thạch khóa)
