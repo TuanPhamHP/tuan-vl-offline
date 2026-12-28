@@ -58,7 +58,8 @@ Nối tiếp đoạn 1 tới 6 (`nhiem-vu-jx2.md` mục 9, việc tqc1 tới tqc
 | Minh Giáo | 68 → 72 | 42,66 → 40,60 | 2.536 → 2.836 | 24 → 64 | 571 → 368 |
 | Thúy Yên | 70 → 69 | 29,66 → 27,04 | 2.516 → 2.608 | 994 → 1.193 | 643 → 474 |
 
-  Số lần chết tăng chủ yếu do đấu người (người chơi ảo giang hồ, chiến trường của bước 137 Thiên Môn Trận): kinh nghiệm thêm của chuỗi làm dòng thời gian sớm hơn khoảng 2 giờ, nên các phái tới chiến trường và bãi luyện công cấp 65–68 (Oa Khấu, Nhất Phẩm Đường, Ong độc) sớm hơn. Chết do quái: Ngũ Độc 25 → 28, Dương Gia 6 → 19, Minh Giáo 6 → 8, Thúy Yên 199 → 189. Côn Lôn nghỉ lâu nhất 15.605 giây và Thúy Yên chết gần 1.000 lần đã có ở bản gốc, không do chuỗi này.
+  Chết do quái, đếm theo tên quái có trong dữ liệu (trước → sau): Ngũ Độc 28 → 30, Dương Gia 8 → 23, Minh Giáo 10 → 8, Thúy Yên 49 → 50; Dương Gia chết thêm ở bãi luyện công cấp 65–68 (Oa Khấu, Nhất Phẩm Đường, Ong độc) vì kinh nghiệm thêm của chuỗi làm dòng thời gian sớm hơn khoảng 2 giờ. Phần còn lại là chết do người: Thúy Yên 945 → 1.143, Minh Giáo 14 → 56, Dương Gia 17 → 19, Ngũ Độc 9 → 8. Đó là bot giang hồ trong chiến trường Nhạn Môn Quan ở bước battle 137 của Thiên Môn Trận: mọi lần chết do người dồn vào vài cấp cố định của nhân vật (Thúy Yên cấp 64, 67, 68; Minh Giáo cấp 64), và Thúy Yên tới tmt18 lúc 27,4 giờ thay vì 38,7 giờ rồi không xong tmt19, nên ở chiến trường lâu hơn. Chuyện auto lặp mãi ở bước này đã chuyển cho agent chiến trường Thiên Môn Trận sửa.
+  Côn Lôn nghỉ lâu nhất 15.605 giây (trùng bản gốc, không do chuỗi này): việc trả cuối là pd9 lúc 54,12 giờ, trạng thái cuối "Về trấn: nhận việc sư môn", còn 4 đồng; nghi kẹt trong thành vì hết tiền, chưa kiểm.
 
 ## 5. Còn lại, chưa chốt
 
