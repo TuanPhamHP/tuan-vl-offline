@@ -235,14 +235,19 @@ namespace LacKiem.Data
         /// AUC_LVL_MIN..AUC_LVL_MAX, mức cường hóa theo GiaCho.RollPlus; các ô còn lại là món Ngự Các (không có ngựa),
         /// món từ OFF_PRICY linh thạch 1 cái, món khác 1..AUC_GOODS_N cái.
         /// Chủ dự án 28/12/2026: mỗi phiên AUC_LOTS (70) lô. Đồ quý AUC_GEAR_MIN..AUC_GEAR_MAX lô (tối đa 15, gồm cả Cực phẩm, Thần binh tới lượt):
-        /// món bộ Tàng Kiếm phẩm Thần binh, Tàng Kiếm vàng (bộ Hoàng Kim cấp 80), món Kim Xà đã mở, theo trọng số AUC_W_SET, AUC_W_HK, AUC_W_KX;
+        /// món bộ Tàng Kiếm phẩm Thần binh, Tàng Kiếm vàng (bộ Hoàng Kim cấp 80), món theo bộ giao dịch được (TrangBiBo.MarketPool), món Kim Xà
+        /// đã mở, theo trọng số AUC_W_SET, AUC_W_HK, AUC_W_BO, AUC_W_KX;
         /// AUC_YQ_MIN..AUC_YQ_MAX lô Túi Yếu Quyết (phẩm 2..4, một nửa đúng nhánh người chơi, 1..AUC_YQ_N túi); AUC_BK_MIN..AUC_BK_MAX lô Mảnh
         /// Bạch Kim (1..AUC_BK_N mảnh); còn lại là món Ngự Các, hết món khác nhau thì lặp lại với số lượng khác
         /// </summary>
         public const double AUC_SLOT_S = 900, AUC_PER_DAY = 96;
         public const int AUC_LOTS = 70, AUC_RARE_DAY = 2, AUC_GOD_WEEK = 1, AUC_GOODS_N = 5;
         public const int AUC_GEAR_MIN = 12, AUC_GEAR_MAX = 15, AUC_YQ_MIN = 5, AUC_YQ_MAX = 7, AUC_YQ_N = 3, AUC_BK_MIN = 1, AUC_BK_MAX = 2, AUC_BK_N = 5;
-        public const double AUC_W_SET = 0.4, AUC_W_HK = 0.3, AUC_W_KX = 0.3;
+        /// <summary>
+        /// Trọng số lô đồ quý. AUC_W_BO: món theo bộ mà bảng đồ server ghi giao dịch được (chủ dự án 16:40 28/12/2026: "đồ nào giao dịch được ở bản
+        /// offline thì có" trên Chợ, như đồ Tàng Kiếm); phần này lấy từ phần Kim Xà (trước 0,3) [Đ]
+        /// </summary>
+        public const double AUC_W_SET = 0.4, AUC_W_HK = 0.3, AUC_W_BO = 0.15, AUC_W_KX = 0.15;
         /// <summary>
         /// Giá thị trường đặt riêng cho món không bán ở Ngự Các, tính bằng linh thạch mỗi cái (× LT_BAC bạc) [Đ: server không có giá]: Túi Yếu
         /// Quyết theo phẩm 0..4, Mảnh Bạch Kim

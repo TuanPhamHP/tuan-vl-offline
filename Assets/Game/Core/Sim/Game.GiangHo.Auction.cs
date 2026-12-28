@@ -215,7 +215,18 @@ namespace LacKiem.Sim
                 var t = Jx2Items.Get(TangKiem.HkTpl(TangKiem.HkAny(rng.Next()), gender));
                 if (t != null) { var it = Items.FromTpl(t, id, br.Sect, TangKiem.HK_Q); it.Plus = GiaCho.RollPlus(rng.Next()); return AucItemLot(rng, s, i, it, MarketPrice(it)); }
             }
-            else if (KimXa.PIECES.Length > 0)
+            else if (r < AUC_W_SET + AUC_W_HK + AUC_W_BO)
+            {
+                // Món theo bộ giao dịch được (TrangBiBo.MarketPool): đúng màu của bộ, không khóa, giá theo GiaCho.VangOf (MarketPrice)
+                var pool = TrangBiBo.MarketPool(lvl + AUC_LVL_MAX, gender == "nu" ? 2 : 1, br.Id);
+                if (pool.Count > 0)
+                {
+                    var it = Items.FromTpl(pool[(int)(rng.Next() * pool.Count)], id, br.Sect);
+                    it.Plus = GiaCho.RollPlus(rng.Next());
+                    return AucItemLot(rng, s, i, it, MarketPrice(it));
+                }
+            }
+            if (r >= AUC_W_SET + AUC_W_HK && KimXa.PIECES.Length > 0)
             {
                 // Giá thị trường của Kim Xà theo giá Túi Trang Bị Kim Xà ở Ngự Các (GiaCho.KxVang)
                 var it = KimXa.Make(KimXa.PIECES[(int)(rng.Next() * KimXa.PIECES.Length)], id, rng);

@@ -1,6 +1,8 @@
 // Trang bị theo bộ dòng Sư môn: nguồn bộ 4, bộ 5 còn chạy trên server JX2 (docs/thiet-ke/trang-bi-su-mon-chien-truong.md mục 2.3, vòng 4).
 // Cổ Linh Thạch (đổi ở Tụ Bảo Thương Nhân) chỉ GM cho được, nâng bộ 3 lên 4 và chế tạo bộ 4 Hoàng Kim bị chú thích trong menu, Sư Môn Mật
 // Thất tắt; đường còn lại là Ma Tinh (item_mojing.lua mở cửa hàng đổi equip_shop 3, 6), lấy từ thưởng 7 lượt Tàng Kiếm.
+using System.Collections.Generic;
+
 namespace LacKiem.Data
 {
     public static class TrangBiBo
@@ -56,6 +58,19 @@ namespace LacKiem.Data
         /// thì có"): nhận về là đồ khóa (Items.FromTpl, Game.ToJx2Base), không lên Chợ. Món thường không xét ở đây
         /// </summary>
         public static bool Locked(ItemTpl t) => t?.Line != null && (t.Trade == 1 || t.Trade == 2);
+        /// <summary>
+        /// Mẫu theo bộ lên Chợ được làm lô hiếm ở đấu giá (chủ dự án 16:40 28/12/2026, Game.AucSpecial): dòng Cửu Châu, Thái Hư hay món theo bộ khác,
+        /// bảng đồ ghi giao dịch được (cột 0, 3, 4, 5), cấp yêu cầu dưới 100 (bỏ món cần trùng sinh) [Đ], cấp không quá maxLvl, đúng giới tính
+        /// (sex 1 nam, 2 nữ), đúng lưu phái nếu món đòi. Sư môn, chiến trường, Tàng Kiếm có nguồn và lô riêng nên không vào đây
+        /// </summary>
+        public static List<ItemTpl> MarketPool(double maxLvl, int sex, string branch)
+        {
+            var r = new List<ItemTpl>();
+            foreach (var t in Jx2Items.ALL)
+                if (FixedOnly(t) && t.Trade >= 0 && !Locked(t) && t.Lvl < 100 && t.Lvl <= maxLvl && (t.Sex == 0 || t.Sex == sex) && (t.Branch == null || t.Branch == branch))
+                    r.Add(t);
+            return r;
+        }
         /// <summary>Món khóa khi mặc theo cột giao dịch của bảng đồ server (4, 5), như Kim Xà</summary>
         public static bool BindOnEquip(ItemTpl t) => t != null && (t.Trade == 4 || t.Trade == 5);
         /// <summary>Món thuộc dòng Sư môn, Chiến trường, bộ Cửu Châu, trang sức Thái Hư hay món theo bộ khác (auto không bán, không phân giải)</summary>
