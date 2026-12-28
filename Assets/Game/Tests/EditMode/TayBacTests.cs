@@ -8,7 +8,7 @@ using NUnit.Framework;
 namespace LacKiem.Tests
 {
     /// <summary>
-    /// Chuỗi Tây Bắc đoạn 01 tới 05 (Data/QuestsJx2TayBac.cs, docs/thiet-ke/nhiem-vu-tay-bac-phai.md): dữ liệu theo server (kinh nghiệm, danh vọng
+    /// Chuỗi Tây Bắc đoạn 01 tới 07 (Data/QuestsJx2TayBac.cs, docs/thiet-ke/nhiem-vu-tay-bac-phai.md): dữ liệu theo server (kinh nghiệm, danh vọng
     /// từng lần trả, cấp nhận 70), NPC dựng thêm đứng ô đi tới được, đi hết chuỗi bằng lệnh công khai
     /// </summary>
     public class TayBacTests
@@ -17,9 +17,9 @@ namespace LacKiem.Tests
         [TearDown] public void Legacy() => World.JX2_ONLY = false;
 
         /// <summary>Danh vọng server từng lần trả: Reputation_Award_List["Award_XB_01" … "Award_XB_08"].Easy × 4 của task_award.lua</summary>
-        static readonly double[] FAME = { 10, 20, 24, 30, 10, 100, 24, 10, 10, 10, 100 };
+        static readonly double[] FAME = { 10, 20, 24, 30, 10, 100, 24, 10, 10, 10, 100, 40, 40, 10, 100, 10 };
         /// <summary>Kinh nghiệm server từng lần trả: Exp_Award_List × 2 cộng world_task_exp.ini [xibei]</summary>
-        static readonly double[] XP = { 866000, 2548000, 1757000, 3798000, 779600, 3688000, 797000, 722000, 2738000, 722000, 3516000 };
+        static readonly double[] XP = { 866000, 2548000, 1757000, 3798000, 779600, 3688000, 797000, 722000, 2738000, 722000, 3516000, 3879680, 2408000, 785840, 2971680, 785840 };
 
         static Game NewGame(double lvl)
         {
@@ -38,7 +38,7 @@ namespace LacKiem.Tests
         public void DuLieuTheoServer()
         {
             var qs = QuestsJx2TayBac.QUESTS;
-            Assert.AreEqual(11, qs.Count); Assert.AreEqual(348, FAME.Sum(), "đoạn 01 tới 05: 348 danh vọng"); Assert.AreEqual(21931600, XP.Sum());
+            Assert.AreEqual(16, qs.Count); Assert.AreEqual(548, FAME.Sum(), "đoạn 01 tới 07: 548 danh vọng"); Assert.AreEqual(32762640, XP.Sum());
             string prev = null;
             for (int i = 0; i < qs.Count; i++)
             {
@@ -90,7 +90,7 @@ namespace LacKiem.Tests
             var g = NewGame(69); var c = g.C; g.Refresh();
             Stand(g, "jx200_36"); Assert.IsFalse(g.CanAccept(QuestsJx2TayBac.FIRST), "dưới cấp 70 Khấu Chuẩn chưa giao");
             c.Lvl = 90; c.Xp = 0; g.Refresh();
-            // Cả năm đoạn (21.931.600) hơn một cấp 90 của game, nên trước mỗi lần trả đặt kinh nghiệm về 0: một lần trả lớn nhất vẫn chưa đủ lên cấp
+            // Cả bảy đoạn (32.762.640) hơn nhiều cấp 90 của game, nên trước mỗi lần trả đặt kinh nghiệm về 0: một lần trả lớn nhất vẫn chưa đủ lên cấp
             Assert.That(World.XpNeed(90), Is.GreaterThan(XP.Max()));
             double fame0 = c.Fame;
             for (int i = 0; i < QuestsJx2TayBac.QUESTS.Count; i++)
@@ -112,7 +112,7 @@ namespace LacKiem.Tests
                 Assert.AreEqual(FAME[i], c.Fame - f0, id + ": danh vọng"); Assert.AreEqual(l0, c.Lvl); Assert.AreEqual(XP[i], c.Xp - x0, id + ": kinh nghiệm");
                 Assert.AreEqual(m0, c.Money, id + ": không có tiền");
             }
-            Assert.AreEqual(348, c.Fame - fame0, "cả năm đoạn");
+            Assert.AreEqual(548, c.Fame - fame0, "cả bảy đoạn");
             Assert.IsFalse(g.Available().Exists(q => q.Arc == QuestsJx2TayBac.ARC), "hết việc của đoạn");
         }
     }

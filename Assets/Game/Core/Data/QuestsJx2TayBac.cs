@@ -1,6 +1,6 @@
-// Chuỗi nhiệm vụ JX2 "Tây Bắc" (西北区), đoạn 01 tới 05 (docs/thiet-ke/nhiem-vu-tay-bac-phai.md, chủ dự án giao 28/12/2026). Theo server JX2
-// offline: script/task/world/xibei/task_main.lua (biến TASK_XB_ID 2030, bước 0 tới 25: 01 Tây Hạ ám dũng, 02 Tình khốn khách sạn, 03 Xuân Thập
-// Tam Nương, 04 Chiêu binh mãi mã, 05 Trần Thương ám độ), NPC ở script/中原一区/汴京/npc/寇准.lua (nhận khi cấp từ 70), script/西北区/{凤翔府,龙门镇,昆仑}/npc/, chỗ đứng
+// Chuỗi nhiệm vụ JX2 "Tây Bắc" (西北区), đoạn 01 tới 07 (docs/thiet-ke/nhiem-vu-tay-bac-phai.md, chủ dự án giao 28/12/2026). Theo server JX2
+// offline: script/task/world/xibei/task_main.lua (biến TASK_XB_ID 2030, bước 0 tới 36: 01 Tây Hạ ám dũng, 02 Tình khốn khách sạn, 03 Xuân Thập
+// Tam Nương, 04 Chiêu binh mãi mã, 05 Trần Thương ám độ, 06 Bất tử kim đơn, 07 Nam nhi tranh cốt), NPC ở script/中原一区/汴京/npc/寇准.lua (nhận khi cấp từ 70), script/西北区/{凤翔府,龙门镇,昆仑,光明顶}/npc/, chỗ đứng
 // trong script/global/autoexec.lua dòng 1265 tới 1320; quái của bước ở settings/trigger/kill.txt dòng 1220 tới 1223, 1241, tỉ lệ rơi ở
 // xibei/task_trigger.lua (5%, thuốc tỉnh rượu 15%).
 // Mỗi lần server gọi GivePlayerAward("Award_XB_nn", "Easy") là một lần trả việc ở đây: kinh nghiệm = Exp_Award_List × 2 cộng world_task_exp.ini
@@ -15,7 +15,7 @@ namespace LacKiem.Data
     public static class QuestsJx2TayBac
     {
         public const string ARC = "Tây Bắc";
-        public const string FIRST = "xb1", LAST = "xb11";
+        public const string FIRST = "xb1", LAST = "xb16";
         /// <summary>Cấp nhận việc đầu (寇准.lua: nXbValue == 0 and nLevel >= 70)</summary>
         public const double LVL = 70;
         /// <summary>
@@ -26,12 +26,18 @@ namespace LacKiem.Data
         /// <summary>Xa Luân Bá Vương ở Long Môn trấn (507, 1791, 3173), Diệp Lão ở Phụng Tường phủ (500, 1808, 3125, mẫu 北方老人2), Diệp Tử Thu ở Côn
         /// Lôn (509, 1551, 3214, mẫu 昆仑男弟子)</summary>
         public const string XLBV = "jx507_xlbv", DIEP_LAO = "jx500_diep", DTT = "jx509_dtt";
+        /// <summary>Triệu Tử Bình ở Côn Lôn (509, 1432, 3305, mẫu 昆仑男弟子)</summary>
+        public const string TTB = "jx509_ttb";
+        /// <summary>Bộ đầu Phụng Tường (捕头, bảng tìm đường)</summary>
+        const string BO_DAU = "jx500_16";
         /// <summary>Khấu Chuẩn, Bách Hiểu Sinh ở Biện Kinh (bảng tìm đường)</summary>
         const string KHAU = "jx200_36", BHS = "jx200_50";
         // Quái của bước (Jx2Npcs): Bắc Phụng Tường jx504 Yêu cơ Ba Tư dựng bằng mẫu Tả hộ pháp jxm_86, Tây Vực Hàn Phụ bằng mẫu Hồng bào sứ giả jxm_89
         // (npc_replace_name); Long Môn trấn jx507 Nhất Phẩm Đường Mật Sứ jxm_1421, Cao thủ quan ngoại jxm_1422; Nam Phụng Tường jx501 Tây Bắc Tráng
         // Hán jxm_1419
-        const string BPT = "jx504", LMT = "jx507", NPT = "jx501";
+        // Cổ Dương động 1 jx511: Âm Nhật Sứ, Minh Nguyệt Sứ (kill.txt 1224, 1225) dựng bằng mẫu Hữu hộ pháp jxm_90, Hắc bào sứ giả jxm_91 như cặp
+        // Tả hộ pháp, Hồng bào sứ giả ở Bắc Phụng Tường [Đ]; Quang Minh đỉnh jx508 Nam đệ tử jxm_94
+        const string BPT = "jx504", LMT = "jx507", NPT = "jx501", CDD = "jx511", QMD = "jx508";
 
         static QuestStep Talk(string npc, string say) => new QuestStep { Kind = "talk", Npc = npc, Need = 1, Say = say };
         static QuestStep Collect(string map, string mob, string item, double need, double rate, string say = null) => new QuestStep { Kind = "collect", Map = map, Mob = mob, Item = item, Need = need, Rate = rate, Say = say };
@@ -134,6 +140,46 @@ namespace LacKiem.Data
                 Talk(DIEP_LAO, "Diệp Lão: đa tạ khách quan báo tin. Đây là Yên Mạc Đạn, theo bản đồ mà Viên Bộ Đầu giao cho đi cướp ngục."),
                 Boss(BPT, "jxm_89", "Viên Bộ Đầu", "A?! Là đạn khói! Có người cướp ngục! Đã cứu Sát Thủ Oa Oa, tìm Xa Luân Bá Vương phục mệnh."),
             }),
+            // Bước 25 tới 29 (đoạn 06): Xa Luân Bá Vương muốn biết chuyện Trường Sinh Bất Lão đơn, Diệp Tử Thu chỉ sang sư huynh Triệu Tử Bình, Triệu Tử
+            // Bình cần 10 lưu huỳnh của Âm Nhật Sứ ở Cổ Dương động 1 (kill.txt 1224, rơi 15%); Award_XB_12 (100.000 × 2, 10 × 4) cộng diergekaoyan
+            // 735.840, jiazhuangrumen 735.840, anrishi 2.208.000
+            Q("xb12", "xb11", XLBV, TTB, "Trường sinh bất lão đơn", 3879680, 40,
+                "Nghe nói Côn Lôn phái đang luyện Trường Sinh Bất Lão đơn, Nhất Phẩm Đường rất muốn có thứ này. Ngươi tìm Diệp Tử Thu thám thính tình hình Trường Sinh Bất Lão đơn.",
+                "Đủ 10 lưu huỳnh rồi. Lò đơn còn thiếu tiêu thạch, phải có cả hai mới luyện được.", new List<QuestStep>
+            {
+                Talk(DTT, "Diệp Tử Thu: việc luyện đơn do sư huynh Triệu Tử Bình trông coi. Tìm Triệu Tử Bình hỏi về việc gia nhập Côn Lôn phái và việc chế luyện đơn dược."),
+                Talk(TTB, "Triệu Tử Bình: muốn giúp luyện đơn thì đến Tầng 1 Cổ Dương động, lấy 10 lưu huỳnh từ tay Âm Nhật Sứ."),
+                Collect(CDD, "jxm_90", "Lưu huỳnh", 10, 0.15, "Đã có 10 lưu huỳnh. Mang về Côn Lôn cho Triệu Tử Bình."),
+            }),
+            // Bước 29, 30: 10 tiêu thạch của Minh Nguyệt Sứ (kill.txt 1225, rơi 15%); Award_XB_13 (100.000 × 2, 10 × 4) cộng mingyueshi 2.208.000
+            Q("xb13", "xb12", TTB, null, "Tiêu thạch Cổ Dương", 2408000, 40,
+                "Đến tầng 1 Cổ Dương động, lấy 10 Tiêu thạch từ tay Minh Nguyệt Sứ.",
+                "Lưu huỳnh, tiêu thạch đủ cả. Đan dược này thực ra chẳng phải trường sinh bất tử gì, chỉ là thứ thuốc kích thích sức lực trong chốc lát. Ngươi đến báo với Xa Luân Bá Vương về Trường sinh bất tử đơn.", new List<QuestStep>
+            {
+                Collect(CDD, "jxm_91", "Tiêu thạch", 10, 0.15, "Đã có 10 tiêu thạch. Mang về Côn Lôn cho Triệu Tử Bình."),
+            }),
+            // Bước 30, 31: báo Xa Luân Bá Vương; Award_XB_14 (25.000 × 2, 2,5 × 4) cộng busidan 735.840
+            Q("xb14", "xb13", TTB, XLBV, "Bất tử kim đơn", 785840, 10,
+                "Đến báo với Xa Luân Bá Vương về Trường sinh bất tử đơn.",
+                "Hóa ra chỉ là thuốc lừa người! Khá lắm, ngươi làm việc chu đáo. Nghỉ ngơi đi, ta sẽ giao thử thách cuối cùng để ngươi được nhận vào Nhất Phẩm Đường.",
+                new List<QuestStep>()),
+            // Bước 31 tới 34 (đoạn 07): đánh bại Di Tu Đại Hán ở Quang Minh đỉnh (虬须大汉.lua, bước 32 sang 33), về Xa Luân Bá Vương; Award_XB_15
+            // (750.000 × 2, 25 × 4) cộng disanjianshi 1.471.680
+            Q("xb15", "xb14", XLBV, null, "Di Tu Đại Hán", 2971680, 100,
+                "Di Tu Đại Hán đang ở Quang Minh đỉnh, hãy đến đó đánh bại hắn để có cách gia nhập Nhất Phẩm Đường.",
+                "Đánh bại được Di Tu Đại Hán, ngươi đủ tư cách vào Nhất Phẩm Đường rồi. Nghe nói Viên bộ khoái lần trước bị thương nặng, ngươi đến nha môn phủ Phụng Tường hỏi thăm xem sao.", new List<QuestStep>
+            {
+                Boss(QMD, "jxm_94", "Di Tu Đại Hán", "Đã đánh bại Di Tu Đại Hán. Về Long Môn trấn báo cho Xa Luân Bá Vương."),
+            }),
+            // Bước 34 tới 36: Bộ đầu nha môn Phụng Tường đưa thuốc của Lục Phiến Môn, đem cho Viên Phi Vân ở Bắc Phụng Tường (Map_Data, như xb9);
+            // Award_XB_16 (25.000 × 2, 2,5 × 4) cộng tiexueernv 735.840; trả ở Xa Luân Bá Vương, người kế tiếp của server [Đ]
+            Q("xb16", "xb15", XLBV, XLBV, "Thiết huyết nhi nữ", 785840, 10,
+                "Đến nha môn phủ Phụng Tường hỏi thăm thương tích của Viên Bộ khoái.",
+                "Ngươi về rồi à. Từ nay ngươi là người của Nhất Phẩm Đường, bắt đầu hành động đi!", new List<QuestStep>
+            {
+                Talk(BO_DAU, "Bộ đầu: Viên bộ khoái bị thương vẫn chưa về nha môn. Đây là thuốc của Lục Phiến Môn, phiền thiếu hiệp mang đến Bắc Phụng Tường cho hắn."),
+                Look(BPT, "Thuốc của Lục Phiến Môn", 1, "jxm_86", "Viên Phi Vân nhận thuốc: đa tạ thiếu hiệp. Ngươi đến chỗ Xa Luân Bá Vương, bắt đầu hành động gián điệp của mình tại Nhất Phẩm Đường!"),
+            }),
         };
 
         /// <summary>
@@ -147,6 +193,7 @@ namespace LacKiem.Data
             new NpcDef { Id = XLBV, Name = "Xa Luân Bá Vương", Role = null, Map = LMT, X = 130.5, Y = 83.5, Look = new Look { Body = "human", Model = "jx2:enemy_102_102_102a:60", Scale = 1.08 } }, // 车轮霸王
             new NpcDef { Id = DIEP_LAO, Name = "Diệp Lão", Role = null, Map = "jx500", X = 173.5, Y = 141.5, Look = new Look { Body = "human", Model = "jx2:passby_011_011_011a:60", Scale = 0.92 }, Hint = "Thương nhân" }, // 叶老 → 北方老人2 (mượn 谪臣 như Dã Tẩu)
             new NpcDef { Id = DTT, Name = "Diệp Tử Thu", Role = null, Map = "jx509", X = 133.5, Y = 102.5, Look = new Look { Body = "human", Model = "jx2:passby_037_037_037a:55", Scale = 1 } }, // 叶子秋 → 昆仑男弟子 (như 昆仑弟子)
+            new NpcDef { Id = TTB, Name = "Triệu Tử Bình", Role = null, Map = "jx509", X = 136.5, Y = 175.5, Look = new Look { Body = "human", Model = "jx2:passby_037_037_037a:55", Scale = 1 } }, // 赵子平 → 昆仑男弟子 (như 昆仑弟子)
             new NpcDef { Id = TNL, Name = "Tôn Nhị Liên", Role = null, Map = LMT, X = 123.5, Y = 170.5, Look = new Look { Body = "human", Model = "jx2:passby_014_014d_014d:60", Scale = 1 } }, // 孙二琏 → 普通少年男1
         };
     }
