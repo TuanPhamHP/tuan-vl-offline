@@ -1048,6 +1048,8 @@ namespace LacKiem.Core
         public string Side;
         /// <summary>Danh vọng cộng ngay khi chọn, số cố định theo server</summary>
         public double Fame;
+        /// <summary>Tiền (Đồng) nhận ngay khi chọn, số Earn của server (Trịnh Quán Chi đoạn 7: nhận 25 vàng của Đổng Già La hay từ chối lấy danh vọng)</summary>
+        public double Gold;
     }
 
     public class QuestDef

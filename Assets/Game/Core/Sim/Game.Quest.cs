@@ -234,7 +234,7 @@ namespace LacKiem.Sim
         }
         /// <summary>
         /// Chọn opt ở bước chọn của việc id (đứng gần NPC của bước): lựa chọn gắn phe mà chưa có phe thì gia nhập phe đó luôn; ghi lựa chọn,
-        /// cộng danh vọng cố định của lựa chọn (QuestOpt.Fame), qua bước (các bước của nhánh kia tự bỏ qua). Trả false khi ChooseWhy có lý do
+        /// cộng danh vọng, tiền cố định của lựa chọn (QuestOpt.Fame, QuestOpt.Gold), qua bước (các bước của nhánh kia tự bỏ qua). Trả false khi ChooseWhy có lý do
         /// </summary>
         public bool Choose(string id, string opt)
         {
@@ -245,6 +245,7 @@ namespace LacKiem.Sim
             C.Mats[K_PICK + o.Id] = 1;
             if (!string.IsNullOrEmpty(o.Say)) Log(Quests.NpcName(s.Npc) + ": \"" + o.Say + "\"", "quest");
             if (o.Fame > 0) { Log("Nhận " + Js.Grp(o.Fame) + " danh vọng.", "quest"); GainFame(o.Fame); }
+            if (o.Gold > 0) { C.Money += o.Gold; Log("Nhận " + Economy.Money(o.Gold) + ".", "quest"); }
             Advance(id); return true;
         }
         /// <summary>
