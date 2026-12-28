@@ -292,8 +292,8 @@ namespace LacKiem.Runtime.UI
         /// <summary>Vào màn khu (bấm khu hay nhãn trên map)</summary>
         void OpenKhu(string id) => Chuyen("Đang vào " + KhuTen(id), Tang.Khu, id, null);
 
-        /// <summary>Cỡ đảo theo cảnh (kế hoạch mục 5c, phương án A): cỡ 1 ở cảnh 1, cỡ 2 ở cảnh 2 tới 8, cỡ 3 ở cảnh 9 tới 12</summary>
-        static int CoDao(TlState t) { int canh = TL.RealmIdx(t.Lvl) + 1; return canh <= 1 ? 1 : canh <= 8 ? 2 : 3; }
+        /// <summary>Cỡ đảo theo cảnh (TheLuc.IsleSize: cỡ 1 ở cảnh 1, cỡ 2 ở cảnh 2 tới 8, cỡ 3 ở cảnh 9 tới 12)</summary>
+        static int CoDao(TlState t) => TL.IsleSize(t.Lvl);
 
         /* ---------------- Tầng 3: màn tính năng (dựng ở TheLucView.Man.cs) ---------------- */
 

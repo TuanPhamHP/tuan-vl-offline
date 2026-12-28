@@ -34,11 +34,15 @@ namespace LacKiem.Runtime.UI
         /// <summary>Tên khu theo id (bo-tri.json); chưa đọc được dữ liệu thì trả id</summary>
         static string KhuTen(string id) => BoTri?.KhuOf(id)?.Ten ?? id;
 
-        /// <summary>Cảnh của Lõi (1 tới 12)</summary>
-        static int Canh(TlState t) => TL.RealmIdx(t.Lvl) + 1;
+        /// <summary>Cảnh của Lõi (1 tới 12), chọn tranh Lõi</summary>
+        static int Canh(TlState t) => TL.Canh(t.Lvl);
 
-        /// <summary>Dáng của tòa (1 ở cấp 1–4, 2 ở cấp 5–8, 3 ở cấp 9–12). Chưa có luật cấp tòa nên mọi tòa dáng 1</summary>
-        static int DangOf(TlState t, TtgVat v) => 1;
+        /// <summary>Dáng của tòa theo cấp tòa (Game.TlToaDang: 1 ở cấp 1–4, 2 ở cấp 5–8, 3 ở cấp 9–12); vật không phải tòa có cấp thì 1</summary>
+        static int DangOf(Game g, TtgVat v)
+        {
+            if (!v.Toa) return 1; var d = TL.ToaOfTranh(v.T);
+            return d != null ? g.TlToaDang(d.Id) : 1;
+        }
 
         /* ---------------- Dựng, gỡ ---------------- */
 
@@ -104,10 +108,12 @@ namespace LacKiem.Runtime.UI
             host.Add(e); return e;
         }
 
-        /// <summary>Chữ ký trạng thái cần vẽ lại vật: cỡ, cảnh, ô ruộng (số ô, trạng thái, cây, bậc lớn)</summary>
-        static string PlotSig(TlState t)
+        /// <summary>Chữ ký trạng thái cần vẽ lại vật: cỡ, cảnh, dáng từng tòa, ô ruộng (số ô, trạng thái, cây, bậc lớn)</summary>
+        static string PlotSig(Game g)
         {
-            var sb = new System.Text.StringBuilder(); sb.Append(CoDao(t)).Append('|').Append(Canh(t)).Append('|');
+            var t = g.TL; var sb = new System.Text.StringBuilder(); sb.Append(CoDao(t)).Append('|').Append(Canh(t)).Append('|');
+            foreach (var d in TL.TOA) sb.Append(g.TlToaDang(d.Id));
+            sb.Append('|');
             foreach (var p in t.Plots) sb.Append(p.State?[0] ?? '-').Append(CropStage(p)).Append(p.Crop ?? "").Append(',');
             return sb.ToString();
         }
@@ -122,12 +128,12 @@ namespace LacKiem.Runtime.UI
         /// <summary>Vật rời của map: ô ruộng nằm sát nền, rồi tòa, Lõi, cây cảnh theo thứ tự mảng, cây ruộng chen theo chân</summary>
         void MapVat(Game g)
         {
-            var t = g.TL; mapSig = PlotSig(t); mapVat.Clear();
+            var t = g.TL; mapSig = PlotSig(g); mapVat.Clear();
             if (mapDef == null) return;
             int canh = Canh(t);
             var lop = PlotLayer(t, mapDef.Ruong, mapDef.Z, mapVat);
             var vat = TtgBoTri.VatTheoCo(mapDef.Vat, mapCo);
-            DrawVat(mapVat, vat, lop, t, canh);
+            DrawVat(mapVat, vat, lop, g, canh);
         }
 
         /// <summary>
@@ -152,8 +158,12 @@ namespace LacKiem.Runtime.UI
             return lop;
         }
 
-        /// <summary>Vẽ vật theo thứ tự mảng, chen cây ruộng (và người ở màn khu) vào theo chân y</summary>
-        static void DrawVat(VisualElement host, List<TtgVat> vat, List<(string t, double x, double y, double w, double h)> chen, TlState t, int canh)
+        /// <summary>
+        /// Vẽ vật theo thứ tự mảng, chen cây ruộng vào theo chân y. tinh (nếu có) nhận mọi phần tử đã vẽ kèm chân y theo đúng thứ tự vẽ, để
+        /// màn khu chen người vào sau; moi (nếu có) được gọi với từng vật và phần tử của nó (màn khu gắn chữ biển)
+        /// </summary>
+        static void DrawVat(VisualElement host, List<TtgVat> vat, List<(string t, double x, double y, double w, double h)> chen, Game g, int canh,
+            List<(VisualElement e, double y)> tinh = null, Action<TtgVat, VisualElement> moi = null)
         {
             chen.Sort((a, b) => a.y.CompareTo(b.y));
             int ci = 0;
@@ -162,12 +172,13 @@ namespace LacKiem.Runtime.UI
                 // Cây đứng trước vật i khi chân cây không thấp hơn mọi vật còn lại tính từ i (ChoChen từ cuối như xem-bo-tri.html)
                 while (ci < chen.Count && (i == vat.Count || ChenTruoc(vat, i, chen[ci].y)))
                 {
-                    var c = chen[ci++]; DatTranhVua(host, c.t, c.x, c.y, c.w, c.h);
+                    var c = chen[ci++]; var ce = DatTranhVua(host, c.t, c.x, c.y, c.w, c.h); if (ce != null) tinh?.Add((ce, c.y));
                 }
                 if (i == vat.Count) break;
-                var v = vat[i]; int dang = DangOf(t, v);
-                if (v.LaLoi) DatTranh(host, TtgBoTri.TenLoi(canh), v.X, v.Y, 0, v.H);
-                else DatTranh(host, TtgBoTri.TenTep(v, dang, canh), v.X, v.Y, TtgBoTri.Rong(v, dang), 0, v.Lat);
+                var v = vat[i]; int dang = DangOf(g, v);
+                var e = v.LaLoi ? DatTranh(host, TtgBoTri.TenLoi(canh), v.X, v.Y, 0, v.H) : DatTranh(host, TtgBoTri.TenTep(v, dang, canh), v.X, v.Y, TtgBoTri.Rong(v, dang), 0, v.Lat);
+                if (e == null) continue;
+                tinh?.Add((e, v.Y)); moi?.Invoke(v, e);
             }
         }
 
@@ -355,7 +366,7 @@ namespace LacKiem.Runtime.UI
             if ((mapT += dt) < 0.5f) return; mapT = 0;
             var t = g.TL;
             if (CoDao(t) != mapCo) { Chuyen("Tiểu Thế Giới", Tang.Map, null, null); return; }
-            if (PlotSig(t) != mapSig) MapVat(g);
+            if (PlotSig(g) != mapSig) MapVat(g);
         }
     }
 }
