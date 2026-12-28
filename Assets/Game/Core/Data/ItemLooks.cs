@@ -232,6 +232,15 @@ namespace LacKiem.Data
             [QuestsJx2PhongDo.XA_LOI] = new GoodsLook { Name = "Xá Lợi Kim Đơn", Kind = "Vật phẩm nhiệm vụ", Desc = "Được làm từ cốt phật, có thể hồi sinh bất tử.", Art = "jx2goods:686", Quality = 0 },
             [QuestsJx2PhongDo.THIEN_PHAT] = new GoodsLook { Name = "Thiên Phật Châu", Kind = "Vật phẩm nhiệm vụ", Desc = "Có thể làm thay đổi thuộc tính ngũ hành.", Art = "jx2goods:687", Quality = 0 },
             [QuestsJx2PhongDo.CHIET_XUNG] = new GoodsLook { Name = "Chiết Xung Bút", Kind = "Vật phẩm nhiệm vụ", Desc = "Các thích khách thường sử dụng.", Art = "jx2goods:688", Quality = 0 },
+            // Hoạt động cuối tuần An Bang Định Quốc (Data/CuoiTuan.cs): bảy nguyên liệu quân dụng 2/0/307 tới 313, tên, lời dẫn, tranh của server
+            // (quest.txt dòng 289 tới 295; ô 689 tới 695); rơi khi đánh quái tối thứ 6, thứ 7, nộp cho Đại sứ hoạt động cuối tuần đổi điểm công lao
+            [CuoiTuan.QD[0]] = new GoodsLook { Name = "Khoáng thạch quân dụng", Kind = "Nguyên liệu quân dụng", Desc = "Nguyên liệu đang cần để chế tạo binh khí.", Art = "jx2goods:689", Quality = 0 },
+            [CuoiTuan.QD[1]] = new GoodsLook { Name = "Gỗ quân dụng", Kind = "Nguyên liệu quân dụng", Desc = "Nguyên liệu đang cần để chế tạo binh khí.", Art = "jx2goods:690", Quality = 0 },
+            [CuoiTuan.QD[2]] = new GoodsLook { Name = "Lúa mạch quân dụng", Kind = "Nguyên liệu quân dụng", Desc = "Nguyên liệu đang cần để chế tạo binh khí.", Art = "jx2goods:691", Quality = 0 },
+            [CuoiTuan.QD[3]] = new GoodsLook { Name = "Thuộc da quân dụng", Kind = "Nguyên liệu quân dụng", Desc = "Nguyên liệu đang cần để chế tạo binh khí.", Art = "jx2goods:692", Quality = 0 },
+            [CuoiTuan.QD[4]] = new GoodsLook { Name = "Tơ tằm quân dụng", Kind = "Nguyên liệu quân dụng", Desc = "Nguyên liệu đang cần để chế tạo binh khí.", Art = "jx2goods:693", Quality = 0 },
+            [CuoiTuan.QD[5]] = new GoodsLook { Name = "Dược thảo quân dụng", Kind = "Nguyên liệu quân dụng", Desc = "Nguyên liệu đang cần để chế tạo binh khí.", Art = "jx2goods:694", Quality = 0 },
+            [CuoiTuan.QD[6]] = new GoodsLook { Name = "Linh huyết quân dụng", Kind = "Nguyên liệu quân dụng", Desc = "Nguyên liệu đang cần để chế tạo binh khí.", Art = "jx2goods:695", Quality = 0 },
             // Thưởng đủ 10 lần đưa thư trong ngày (Data/DuaThu.cs); tên của chủ dự án, lời dẫn tạm, tranh là icon Bảo rương Thần bí của JX2
             // Tên, lời dẫn, tranh lấy nguyên của JX2 (vật phẩm 2/0/141 "Tiêu Kiếp tán", tranh rich_006a0.spr)
             // Hai rương Năng động tuần (Phúc Lợi): tên, lời dẫn, tranh của agent thiết kế ở giao-dien/phuc-loi.md mục 6b; tên ruong_ngu_cac chủ

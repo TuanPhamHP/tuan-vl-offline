@@ -991,6 +991,9 @@ namespace LacKiem.Runtime
                 if (n.Role == SuKienThang.ROLE) SktNpcBox(g, Say, Why);
                 // Lễ quan (Tuyền Châu): đổi Võ Lâm Bảo Hạp, mở chìa khóa (HudNgoiSao.cs)
                 if (n.Role == NgoiSao.ROLE) NsNpcBox(g, Say, Why);
+                // Hoạt động cuối tuần An Bang Định Quốc (HudCuoiTuan.cs): Đại sứ nhận nguyên liệu quân dụng, Lễ quan đổi điểm công lao
+                if (n.Role == CuoiTuan.ROLE) CtNpcBox(g, Say, Why);
+                if (CuoiTuan.IsLeQuan(npcId)) CtLeQuanBox(g, Say, Why);
                 // Thần Binh Các trưởng lão (Tương Dương): đổi Võ Lâm Hoàng Kim Lệnh lấy Sư Môn Hoàng Kim bộ 4 ở nút cửa hàng (Game.ChiaVang.cs)
                 if (n.Role == ThanBinhCac.ROLE)
                 {

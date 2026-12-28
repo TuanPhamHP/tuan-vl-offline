@@ -722,6 +722,20 @@ for _i, _g in enumerate([
 ]):
     AT[PD_FIRST_CELL + _i] = _g
 
+# Hoạt động cuối tuần An Bang Định Quốc (Data/CuoiTuan.cs, docs/thiet-ke/nhiem-vu-phong-do-cuoi-tuan.md phần B), ô cố định 689 tới 695 (AT): bảy
+# nguyên liệu quân dụng 2/0/307 tới 313 (quest.txt dòng 289 tới 295). Dán riêng: GOODS_OUT=<tệp tạm> ... --chi-o 689-695 rồi chỉ chép các ô này
+CT_FIRST_CELL = 689
+for _i, _g in enumerate([
+    ('qd_khoang_thach', _O + 'ormeta_004a0.spr', 'Khoáng thạch quân dụng'),
+    ('qd_go', _O + 'orwood_001a0.spr', 'Gỗ quân dụng'),
+    ('qd_lua_mach', _U + 'edib_006a0.spr', 'Lúa mạch quân dụng'),
+    ('qd_thuoc_da', _O + 'skin_003a0.spr', 'Thuộc da quân dụng'),
+    ('qd_to_tam', _O + 'orsilk_003a0.spr', 'Tơ tằm quân dụng'),
+    ('qd_duoc_thao', _U + 'medi_003a0.spr', 'Dược thảo quân dụng'),
+    ('qd_linh_huyet', _O + 'fulife_006a0.spr', 'Linh huyết quân dụng'),
+]):
+    AT[CT_FIRST_CELL + _i] = _g
+
 if __name__ == '__main__':
     if '--chi-o' in sys.argv:
         spec = sys.argv[sys.argv.index('--chi-o') + 1]; cells = []
