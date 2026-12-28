@@ -39,9 +39,36 @@ namespace LacKiem.Sim
             var q = id != null ? Quests.QUEST[id] : null; var c = C; if (q == null || !World.QuestOpen(q) || c.Quests[id] != null || IsDone(id) || c.Lvl < q.Lvl) return false;
             // Nhiệm vụ danh vọng ba phe: việc lặp ngày, tuần, cần mở danh vọng (Game.DanhVong.cs)
             if (DanhVong.Is(q)) return DvCanAccept(q);
-            if (!string.IsNullOrEmpty(q.After) && !IsDone(q.After)) return false;
+            if (AfterWait(q) != null) return false;
             if (q.Sect != null && c.Sect != q.Sect) return false;
             return q.Line != "main" || NextMain() == q;
+        }
+        /// <summary>Việc đứng trước còn chưa trả (QuestDef.After, rồi QuestDef.After2 khi hai nhánh hợp lại); null là đã đủ</summary>
+        public string AfterWait(QuestDef q)
+        {
+            if (q == null) return null;
+            if (!string.IsNullOrEmpty(q.After) && !IsDone(q.After)) return q.After;
+            return !string.IsNullOrEmpty(q.After2) && !IsDone(q.After2) ? q.After2 : null;
+        }
+        /// <summary>
+        /// Món JX2 việc tặng khi trả (QuestDef.Tpl): món đúng giới tính; vũ khí thì loại vũ khí của nhánh đang theo, không có thì loại nhập môn của
+        /// phái, rồi món đầu bảng (server tặng nhân vật chưa chọn đường một vũ khí ngẫu nhiên, ở đây lấy món đầu cho tất định [Đ]). Bảng mẫu chưa nạp
+        /// hay không có món hợp thì null
+        /// </summary>
+        public ItemTpl QuestTpl(QuestDef q)
+        {
+            if (q?.Tpl == null) return null; double sex = C.Gender == "nu" ? 2 : 1;
+            var wts = new List<string>(); string bw = BranchWeapon; if (bw != null) wts.Add(bw);
+            var es = Skills.SECTS[C.Sect]?.EntryWeaponTypes; if (es != null) wts.AddRange(es);
+            ItemTpl first = null; ItemTpl[] byType = new ItemTpl[wts.Count];
+            foreach (var id in q.Tpl)
+            {
+                var t = Jx2Items.Get(id); if (t == null || t.Sex != 0 && t.Sex != sex) continue;
+                if (t.Slot != "weapon") return t;
+                first ??= t; int k = wts.IndexOf(t.WType); if (k >= 0 && byType[k] == null) byType[k] = t;
+            }
+            foreach (var t in byType) if (t != null) return t;
+            return first;
         }
         /// <summary>Nhiệm vụ nhận được lúc này theo thứ tự khai; line là dòng (QuestLine), null là mọi dòng</summary>
         public List<QuestDef> Available(string line = null)
@@ -121,12 +148,17 @@ namespace LacKiem.Sim
         {
             var q = Quests.QUEST[id]; var c = C; if (q == null || !QuestReady(id) || !NearNpc(Quests.ToOf(q))) return false;
             if (DanhVong.Is(q)) return DvTurnIn(q);
+            // Việc tặng món JX2 cố định: hành trang đầy thì chưa trả được, như give_zb_award kiểm chỗ trống trước khi phát (xibei_task_award.lua)
+            var tp = QuestTpl(q); if (tp != null && Chars.BagFull(c)) { Log("Hành trang đã đầy, dọn bớt rồi hãy trả việc \"" + q.Name + "\".", "bad"); return false; }
             int mi = Quests.MAIN.IndexOf(q); double st0 = mi >= 0 ? Economy.StoneQuest(mi) : 1;
             int pt = Economy.PotDropTier(q.Lvl, false); c.Quests.Delete(id); c.Qdone.Add(id); c.Money += q.Gold; c.LsK += st0; c.Iron += q.Iron ?? 0; c.Pots["hp"][pt] += q.Pots ?? 0;
             // Việc theo số server (chuỗi Kiếm Môn quan) không có tiền, tinh thiết, thuốc: bỏ các phần bằng 0 khỏi dòng nhật ký
             Log("Hoàn thành \"" + q.Name + "\": " + Js.Grp(q.Xp) + " kinh nghiệm, " + (q.Gold > 0 ? Economy.Money(q.Gold) + ", " : "") + Js.Grp(st0) + " linh thạch khóa, " + ((q.Iron ?? 0) > 0 ? Js.Grp(q.Iron ?? 0) + " tinh thiết, " : "") + ((q.Pots ?? 0) > 0 ? Js.Grp(q.Pots ?? 0) + " " + Economy.POTS["hp"][pt].Name + ", " : "") + Js.Grp(q.Fame) + " danh vọng.", "quest");
             GainFame(q.Fame);
             if (q.ItemQ.HasValue && !Chars.BagFull(c)) { var it = NewItem(Rng, c.NextId++, c.Sect, c.Lvl, q.ItemQ.Value, (mi + 1) % 2 != 0 ? "weapon" : "armor", wpnRng, BranchWeapon); c.Bag.Add(it); Emit(new LootEvent { Kind = "item", Text = Items.ItemName(it), Q = it.Q }); }
+            // Món JX2 cố định (khóa như AddItem của server) và mật tịch của việc
+            if (tp != null) { var it = Items.FromTpl(tp, c.NextId++, c.Sect); it.Bind = true; c.Bag.Add(it); Log("Nhận được " + Items.ItemName(it) + ".", "good"); Emit(new LootEvent { Kind = "item", Text = Items.ItemName(it), Q = it.Q }); }
+            if (q.Book.HasValue) GainBook(q.Book.Value);
             GainXp(q.Xp); Emit(new QuestEvent()); Rev++; return true;
         }
         /** Gặp NPC cho các bước "gặp người" đang chờ NPC đó (và thư của việc sư môn); trả về lời NPC nói, rỗng khi không có gì */

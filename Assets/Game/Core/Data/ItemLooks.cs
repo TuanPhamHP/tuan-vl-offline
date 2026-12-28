@@ -232,6 +232,10 @@ namespace LacKiem.Data
             [QuestsJx2PhongDo.XA_LOI] = new GoodsLook { Name = "Xá Lợi Kim Đơn", Kind = "Vật phẩm nhiệm vụ", Desc = "Được làm từ cốt phật, có thể hồi sinh bất tử.", Art = "jx2goods:686", Quality = 0 },
             [QuestsJx2PhongDo.THIEN_PHAT] = new GoodsLook { Name = "Thiên Phật Châu", Kind = "Vật phẩm nhiệm vụ", Desc = "Có thể làm thay đổi thuộc tính ngũ hành.", Art = "jx2goods:687", Quality = 0 },
             [QuestsJx2PhongDo.CHIET_XUNG] = new GoodsLook { Name = "Chiết Xung Bút", Kind = "Vật phẩm nhiệm vụ", Desc = "Các thích khách thường sử dụng.", Art = "jx2goods:688", Quality = 0 },
+            // Chuỗi Tây Bắc (Data/QuestsJx2TayBac.cs, việc xb39): Lãnh trùng tơ 2/9/4, Da Sư tử 2/2/47 Đường Thiên Thiên đòi để làm đồ cải trang Dược Vương; tên,
+            // lời dẫn, tranh lấy nguyên của server (other.txt, orsilk_004, orskin_008; ô 700, 701). Đồ kỹ năng sống, game bán ở Ngự Các khóa
+            [QuestsJx2TayBac.LANH_TRUNG_TO] = new GoodsLook { Name = "Lãnh trùng tơ", Kind = "Vật phẩm nhiệm vụ", Desc = "Có thể dệt thành trang phục.", Art = "jx2goods:700", Quality = 0 },
+            [QuestsJx2TayBac.DA_SU_TU] = new GoodsLook { Name = "Da Sư tử", Kind = "Vật phẩm nhiệm vụ", Desc = "Một trong 4 tứ linh, dùng làm nguyên liệu phòng hộ cực kỳ quý hiếm.", Art = "jx2goods:701", Quality = 0 },
             // Hoạt động cuối tuần An Bang Định Quốc (Data/CuoiTuan.cs): bảy nguyên liệu quân dụng 2/0/307 tới 313, tên, lời dẫn, tranh của server
             // (quest.txt dòng 289 tới 295; ô 689 tới 695); rơi khi đánh quái tối thứ 6, thứ 7, nộp cho Đại sứ hoạt động cuối tuần đổi điểm công lao
             [CuoiTuan.QD[0]] = new GoodsLook { Name = "Khoáng thạch quân dụng", Kind = "Nguyên liệu quân dụng", Desc = "Nguyên liệu đang cần để chế tạo binh khí.", Art = "jx2goods:689", Quality = 0 },

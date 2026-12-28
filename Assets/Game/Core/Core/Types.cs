@@ -1082,6 +1082,18 @@ namespace LacKiem.Core
         public double? Iron, Pots;
         /// <summary>Nhiệm vụ phải trả xong trước mới nhận được (chuỗi cốt truyện, nhiem-vu-v2.md); bỏ trống là không cần</summary>
         public string After;
+        /// <summary>
+        /// Việc thứ hai phải trả xong trước (hai nhánh chạy song song rồi hợp lại: chuỗi Tây Bắc, Tôn Phương Nhân chỉ đưa phương thuốc giả khi
+        /// nhánh Côn Lôn đã xong, TASK_XB_ID_02 = 21); bỏ trống là không cần. Game.AfterWait xét cả After lẫn After2
+        /// </summary>
+        public string After2;
+        /// <summary>
+        /// Món JX2 tặng khi trả (khóa mẫu Jx2Items, như give_zb_award của server): Game.QuestTpl chọn món hợp giới tính, vũ khí thì hợp loại vũ khí
+        /// của nhánh; bỏ trống là không có
+        /// </summary>
+        public string[] Tpl;
+        /// <summary>Mật tịch tặng khi trả (số mật tịch Jx2Books, như AddItem(0,107,n) của server); bỏ trống là không có</summary>
+        public double? Book;
         /// <summary>Chỉ nhận được khi đang ở phái này (id SECTS), như chuỗi nhập môn của từng phái (QuestsJx2NhapMon); null là mọi phái</summary>
         public string Sect;
         /// <summary>Tên chuỗi để gom trong sổ nhiệm vụ (ví dụ "Ba phong thư"); bỏ trống là không thuộc chuỗi</summary>

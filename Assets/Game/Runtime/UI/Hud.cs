@@ -569,7 +569,7 @@ namespace LacKiem.Runtime
                 // Việc kế của chuỗi còn chờ cấp: ghi cấp cần, để người chơi biết phải luyện thêm chứ không phải hết việc
                 if (offer == 0 && ids.Count == 0)
                     foreach (var q in Quests.QUESTS)
-                        if (c.Lvl < q.Lvl && !g.IsDone(q.Id) && (string.IsNullOrEmpty(q.After) || g.IsDone(q.After)) && q.Line != "main" && World.QuestOpen(q))
+                        if (c.Lvl < q.Lvl && !g.IsDone(q.Id) && g.AfterWait(q) == null && q.Line != "main" && World.QuestOpen(q))
                         { offer++; var id = q.Id; rows.Add(("Việc mới · " + q.Name, $"Cần cấp {Fmt.Num(q.Lvl)}: bấm Space cho auto luyện ở bãi quái gần thành", false, () => app.GoQuest(id))); break; }
                 if (offer == 0 && ids.Count == 0) rows.Add(("Giang hồ", "Truy nã nhận ở Bộ đầu, việc sư môn ở Sứ giả môn phái", true, null));
             }

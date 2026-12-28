@@ -736,6 +736,16 @@ for _i, _g in enumerate([
 ]):
     AT[CT_FIRST_CELL + _i] = _g
 
+# Chuỗi Tây Bắc đoạn 09 tới 28 (Data/QuestsJx2TayBac.cs, docs/thiet-ke/nhiem-vu-tay-bac-phai.md; dải 700 tới 709 giao cho việc này ngày 28/12/2026),
+# ô cố định 700, 701 (AT): đồ kỹ năng sống bán ở Ngự Các khóa (Shops.NGU_CAC_QUEST), tranh lớn theo cột "Hiện hình lớn trên giao diện" của other.txt:
+# Lãnh trùng tơ 2/9/4 (orsilk_004), Da Sư tử 2/2/47 (orskin_008). Dán riêng như các khối trên: GOODS_OUT=<tệp tạm> ... --chi-o 700-701 rồi chỉ chép hai ô này
+TB2_FIRST_CELL = 700
+for _i, _g in enumerate([
+    ('lanh_trung_to', _O + 'orsilk_004a0.spr', 'Lãnh trùng tơ'),
+    ('da_su_tu', _O + 'orskin_008a0.spr', 'Da Sư tử'),
+]):
+    AT[TB2_FIRST_CELL + _i] = _g
+
 if __name__ == '__main__':
     if '--chi-o' in sys.argv:
         spec = sys.argv[sys.argv.index('--chi-o') + 1]; cells = []

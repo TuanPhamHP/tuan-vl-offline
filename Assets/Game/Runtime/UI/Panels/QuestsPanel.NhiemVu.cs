@@ -95,8 +95,8 @@ namespace LacKiem.Runtime.UI
             new Entry { Head = true, Name = name, SubCol = done == total ? Theme.SETC : "#e8c46a", Right = $"{Fmt.Num(done)}/{Fmt.Num(total)} hồi" };
 
         /// <summary>Lý do việc chưa nhận được: việc đứng trước chưa trả, hay chưa đủ cấp</summary>
-        static bool AfterLock(Game g, QuestDef q) => !string.IsNullOrEmpty(q.After) && !g.IsDone(q.After);
-        static string AfterName(QuestDef q) => Quests.QUEST[q.After]?.Name ?? q.After;
+        static bool AfterLock(Game g, QuestDef q) => g.AfterWait(q) != null;
+        static string AfterName(Game g, QuestDef q) { var w = g.AfterWait(q); return Quests.QUEST[w]?.Name ?? w; }
 
         /// <summary>Một việc trong danh sách: đang làm (tiến độ bước, hay xong chờ trả), nhận được ("Mới"), chưa mở (mờ, "Khóa")</summary>
         static Entry QE(Game g, QuestDef q)
@@ -109,7 +109,7 @@ namespace LacKiem.Runtime.UI
                 else { e.Sub = "Đang làm · " + Quests.NpcName(q.Giver); var s = g.Qstep(q.Id); e.Right = s != null ? $"{Fmt.Num(st.N)}/{Fmt.Num(s.Need)}" : ""; e.RightCol = GOLD; }
             }
             else if (g.CanAccept(q.Id)) { e.Sub = "Nhận được · cấp " + Fmt.Num(q.Lvl); e.Right = "Mới"; e.RightCol = GOLD; }
-            else { e.Dim = true; e.Sub = AfterLock(g, q) ? "Mở sau " + AfterName(q) : "Cấp " + Fmt.Num(q.Lvl) + " hẵng tới"; e.Right = "Khóa"; e.RightCol = LOCK; }
+            else { e.Dim = true; e.Sub = AfterLock(g, q) ? "Mở sau " + AfterName(g, q) : "Cấp " + Fmt.Num(q.Lvl) + " hẵng tới"; e.Right = "Khóa"; e.RightCol = LOCK; }
             return e;
         }
 
@@ -344,6 +344,9 @@ namespace LacKiem.Runtime.UI
                 var gf = GiftOf(ItemArt.Get(look?.Art, true), "Trang bị", 1, Theme.QHex(iq)); gf.NoNum = true; gf.Bw = iq >= 3 ? 2 : 1;
                 gf.Note = Items.Q_NAME[Mathf.Clamp((int)iq, 0, Items.Q_NAME.Length - 1)]; t.Gifts.Add(gf);
             }
+            // Món JX2 cố định của việc (QuestDef.Tpl, chọn theo nhân vật ở Game.QuestTpl) và mật tịch (QuestDef.Book)
+            var tp = g.QuestTpl(q); if (tp != null) t.Gifts.Add(GearGift(g, tp, Items.FromTpl(tp, 0, g.C.Sect).Q, q.Name));
+            if (q.Book.HasValue) { var bd = Jx2Books.Book(q.Book.Value); if (bd != null) { var gf = GiftOf(ItemArt.BookIcon(bd), bd.Name, 1, Theme.QHex(3)); gf.NoNum = true; t.Gifts.Add(gf); } }
             t.Extra = Extra(q.Gold, q.Iron ?? 0);
         }
 
@@ -364,7 +367,7 @@ namespace LacKiem.Runtime.UI
             if (ready) { f.Status = $"Xong rồi, {Quests.NpcName(to)} đang ngóng{Where(to)}. Về trả thôi."; f.Tone = 1; }
             else if (on) f.Status = $"Đang làm bước {Fmt.Num(st.Step + 1)}/{Fmt.Num(q.Steps.Count)}.";
             else if (can) f.Status = $"{Quests.NpcName(q.Giver)}{Where(q.Giver)} đang tìm người nhờ việc.";
-            else { f.Status = AfterLock(g, q) ? $"Phải xong việc {AfterName(q)} trước đã." : $"Cần cấp {Fmt.Num(q.Lvl)}. Việc vẫn đợi, cứ luyện thong thả."; f.Tone = 2; }
+            else { f.Status = AfterLock(g, q) ? $"Phải xong việc {AfterName(g, q)} trước đã." : $"Cần cấp {Fmt.Num(q.Lvl)}. Việc vẫn đợi, cứ luyện thong thả."; f.Tone = 2; }
             f.CanGo = (on || can) && !g.Dead; var id = q.Id; f.Go = () => App.GoQuest(id);
             return t;
         }
