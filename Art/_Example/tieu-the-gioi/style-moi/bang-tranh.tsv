@@ -1,0 +1,388 @@
+nhóm	tệp	rộng	cao	điểm neo x, y (gốc dưới trái)	ASTC	KB	ghi chú
+Icon	kh_thanh_dong	128	128	0.5, 0.5	6×6	7.6	
+Icon	kh_huyen_thiet	128	128	0.5, 0.5	6×6	7.6	
+Icon	kh_tu_kim	128	128	0.5, 0.5	6×6	7.6	
+Icon	kh_thien_than	128	128	0.5, 0.5	6×6	7.6	
+Tòa	toa_dien_loi	225	155	0.5, 0	8×8	9.1	Điện Lõi trên map, chưa có Lõi
+Tòa	toa_dien_loi_lon	512	349	0.5, 0	8×8	44.0	Điện Lõi trong màn khu, tạm, thay khi có tờ C1
+Tòa	toa_uy_thac	308	384	0.5, 0	8×8	29.2	
+Tòa	toa_choi_ruong_1	311	365	0.5, 0	8×8	28.0	số cuối là dáng 1–3
+Tòa	toa_choi_ruong_2	431	493	0.5, 0	8×8	52.3	số cuối là dáng 1–3
+Tòa	toa_choi_ruong_3	463	512	0.5, 0	8×8	58.0	số cuối là dáng 1–3
+Tòa	toa_chuong_1	296	326	0.5, 0	8×8	23.7	số cuối là dáng 1–3
+Tòa	toa_chuong_2	430	474	0.5, 0	8×8	50.6	số cuối là dáng 1–3
+Tòa	toa_chuong_3	408	512	0.5, 0	8×8	51.0	số cuối là dáng 1–3
+Tòa	toa_cong_1	329	201	0.5, 0	8×8	17.1	số cuối là dáng 1–3
+Tòa	toa_cong_2	416	365	0.5, 0	8×8	37.4	số cuối là dáng 1–3
+Tòa	toa_cong_3	464	512	0.5, 0	8×8	58.0	số cuối là dáng 1–3
+Tòa	toa_dan_phong_1	362	341	0.5, 0	8×8	30.9	số cuối là dáng 1–3
+Tòa	toa_dan_phong_2	413	413	0.5, 0	8×8	42.2	số cuối là dáng 1–3
+Tòa	toa_dan_phong_3	454	512	0.5, 0	8×8	57.0	số cuối là dáng 1–3
+Tòa	toa_khi_phuong_1	329	321	0.5, 0	8×8	26.9	số cuối là dáng 1–3
+Tòa	toa_khi_phuong_2	416	396	0.5, 0	8×8	40.6	số cuối là dáng 1–3
+Tòa	toa_khi_phuong_3	479	512	0.5, 0	8×8	60.0	số cuối là dáng 1–3
+Tòa	toa_kho_1	301	290	0.5, 0	8×8	22.0	số cuối là dáng 1–3
+Tòa	toa_kho_2	434	396	0.5, 0	8×8	43.0	số cuối là dáng 1–3
+Tòa	toa_kho_3	477	496	0.5, 0	8×8	58.1	số cuối là dáng 1–3
+Tòa	toa_mo_1	345	244	0.5, 0	8×8	21.3	số cuối là dáng 1–3
+Tòa	toa_mo_2	417	331	0.5, 0	8×8	34.8	số cuối là dáng 1–3
+Tòa	toa_mo_3	494	432	0.5, 0	8×8	52.3	số cuối là dáng 1–3
+Tòa	toa_to_linh_thu_1	363	299	0.5, 0	8×8	27.3	số cuối là dáng 1–3
+Tòa	toa_to_linh_thu_2	415	425	0.5, 0	8×8	43.9	số cuối là dáng 1–3
+Tòa	toa_to_linh_thu_3	446	468	0.5, 0	8×8	51.6	số cuối là dáng 1–3
+Lõi	loi_01	223	300	0.5, 0	8×8	16.6	số là cảnh
+Lõi	loi_02	298	318	0.5, 0	8×8	23.8	số là cảnh
+Lõi	loi_03	266	320	0.5, 0	8×8	21.2	số là cảnh
+Lõi	loi_04	309	315	0.5, 0	8×8	24.4	số là cảnh
+Lõi	loi_05	274	294	0.5, 0	8×8	20.2	số là cảnh
+Lõi	loi_06	320	295	0.5, 0	8×8	23.1	số là cảnh
+Lõi	loi_07	320	288	0.5, 0	8×8	22.5	số là cảnh
+Lõi	loi_08	275	295	0.5, 0	8×8	20.2	số là cảnh
+Lõi	loi_09	319	295	0.5, 0	8×8	23.1	số là cảnh
+Lõi	loi_10	299	291	0.5, 0	8×8	22.0	số là cảnh
+Lõi	loi_11	279	301	0.5, 0	8×8	20.8	số là cảnh
+Lõi	loi_12	320	301	0.5, 0	8×8	23.8	số là cảnh
+Cảnh trong	trong_ben	720	717	0.5, 0.5	8×8	126.6	
+Cảnh trong	trong_dan_phong	593	596	0.5, 0.5	8×8	87.9	
+Cảnh trong	trong_dien_loi	593	596	0.5, 0.5	8×8	87.9	
+Cảnh trong	trong_khi_phuong	593	593	0.5, 0.5	8×8	87.9	
+Cảnh trong	trong_kho	593	594	0.5, 0.5	8×8	87.9	
+Cảnh trong	trong_linh_dien	599	600	0.5, 0.5	8×8	87.9	
+Cảnh trong	trong_linh_suc_vien	599	599	0.5, 0.5	8×8	87.9	
+Cảnh trong	trong_mo	599	599	0.5, 0.5	8×8	87.9	
+Cảnh trong	trong_tiem_nang	720	719	0.5, 0.5	8×8	126.6	
+Cảnh trong	trong_to_linh_thu	599	600	0.5, 0.5	8×8	87.9	
+Linh thú	linhthu_cao	207	240	0.5, 0	8×8	12.2	
+Linh thú	linhthu_cao_di_0	187	241	0.5, 0	8×8	11.6	
+Linh thú	linhthu_cao_di_1	186	248	0.5, 0	8×8	11.6	
+Linh thú	linhthu_cao_dung	177	240	0.5, 0	8×8	10.8	
+Linh thú	linhthu_cao_lam	194	234	0.5, 0	8×8	11.7	
+Linh thú	linhthu_cao_luoi	212	175	0.5, 0	8×8	9.3	
+Linh thú	linhthu_chuot	174	232	0.5, 0	8×8	10.0	
+Linh thú	linhthu_chuot_di_0	190	232	0.5, 0	8×8	10.9	
+Linh thú	linhthu_chuot_di_1	182	240	0.5, 0	8×8	10.8	
+Linh thú	linhthu_chuot_dung	176	232	0.5, 0	8×8	10.0	
+Linh thú	linhthu_chuot_lam	184	227	0.5, 0	8×8	10.4	
+Linh thú	linhthu_chuot_luoi	213	154	0.5, 0	8×8	8.4	
+Linh thú	linhthu_coc	177	170	0.5, 0	8×8	7.9	
+Linh thú	linhthu_coc_di_0	172	146	0.5, 0	8×8	6.5	
+Linh thú	linhthu_coc_di_1	211	167	0.5, 0	8×8	8.9	
+Linh thú	linhthu_coc_dung	143	188	0.5, 0	8×8	6.8	
+Linh thú	linhthu_coc_lam	176	186	0.5, 0	8×8	8.2	
+Linh thú	linhthu_coc_luoi	189	150	0.5, 0	8×8	7.1	
+Linh thú	linhthu_gau	183	253	0.5, 0	8×8	11.5	
+Linh thú	linhthu_gau_di_0	203	251	0.5, 0	8×8	13.0	
+Linh thú	linhthu_gau_di_1	186	256	0.5, 0	8×8	12.0	
+Linh thú	linhthu_gau_dung	164	253	0.5, 0	8×8	10.5	
+Linh thú	linhthu_gau_lam	197	247	0.5, 0	8×8	12.1	
+Linh thú	linhthu_gau_luoi	238	163	0.5, 0	8×8	9.8	
+Linh thú	linhthu_ho	207	249	0.5, 0	8×8	13.0	
+Linh thú	linhthu_ho_di_0	203	249	0.5, 0	8×8	13.0	
+Linh thú	linhthu_ho_di_1	189	254	0.5, 0	8×8	12.0	
+Linh thú	linhthu_ho_dung	179	252	0.5, 0	8×8	11.5	
+Linh thú	linhthu_ho_lam	213	245	0.5, 0	8×8	13.1	
+Linh thú	linhthu_ho_luoi	241	173	0.5, 0	8×8	10.7	
+Linh thú	linhthu_meo	197	252	0.5, 0	8×8	12.5	
+Linh thú	linhthu_meo_di_0	203	253	0.5, 0	8×8	13.0	
+Linh thú	linhthu_meo_di_1	205	254	0.5, 0	8×8	13.0	
+Linh thú	linhthu_meo_dung	199	253	0.5, 0	8×8	12.5	
+Linh thú	linhthu_meo_lam	209	249	0.5, 0	8×8	13.5	
+Linh thú	linhthu_meo_luoi	214	128	0.5, 0	8×8	6.8	
+Linh thú	linhthu_rong	183	223	0.5, 0	8×8	10.1	
+Linh thú	linhthu_rong_di_0	185	215	0.5, 0	8×8	10.1	
+Linh thú	linhthu_rong_di_1	227	178	0.5, 0	8×8	10.4	
+Linh thú	linhthu_rong_dung	176	228	0.5, 0	8×8	10.0	
+Linh thú	linhthu_rong_lam	177	226	0.5, 0	8×8	10.4	
+Linh thú	linhthu_rong_luoi	206	160	0.5, 0	8×8	8.1	
+Linh thú	linhthu_rua	159	209	0.5, 0	8×8	8.4	
+Linh thú	linhthu_rua_di_0	207	202	0.5, 0	8×8	10.6	
+Linh thú	linhthu_rua_di_1	195	205	0.5, 0	8×8	10.2	
+Linh thú	linhthu_rua_dung	206	198	0.5, 0	8×8	10.2	
+Linh thú	linhthu_rua_lam	184	216	0.5, 0	8×8	9.7	
+Linh thú	linhthu_rua_luoi	191	171	0.5, 0	8×8	8.2	
+Linh thú	linhthu_soi	159	239	0.5, 0	8×8	9.4	
+Linh thú	linhthu_soi_di_0	183	238	0.5, 0	8×8	10.8	
+Linh thú	linhthu_soi_di_1	182	244	0.5, 0	8×8	11.1	
+Linh thú	linhthu_soi_dung	164	238	0.5, 0	8×8	9.8	
+Linh thú	linhthu_soi_lam	181	232	0.5, 0	8×8	10.4	
+Linh thú	linhthu_soi_luoi	218	143	0.5, 0	8×8	7.9	
+Linh thú	linhthu_trau	182	256	0.5, 0	8×8	11.5	
+Linh thú	linhthu_trau_di_0	170	256	0.5, 0	8×8	11.0	
+Linh thú	linhthu_trau_di_1	172	256	0.5, 0	8×8	11.0	
+Linh thú	linhthu_trau_dung	169	256	0.5, 0	8×8	11.0	
+Linh thú	linhthu_trau_lam	192	256	0.5, 0	8×8	12.0	
+Linh thú	linhthu_trau_luoi	234	172	0.5, 0	8×8	10.3	
+Cư dân	cudan_ba_chu_0	170	199	0.5, 0	8×8	8.6	khung 1
+Cư dân	cudan_ba_chu_1	164	198	0.5, 0	8×8	8.2	khung 2
+Cư dân	cudan_be_gai_0	180	197	0.5, 0	8×8	9.0	khung 1
+Cư dân	cudan_be_gai_1	177	197	0.5, 0	8×8	9.0	khung 2
+Cư dân	cudan_be_trai_0	184	185	0.5, 0	8×8	8.6	khung 1
+Cư dân	cudan_be_trai_1	181	183	0.5, 0	8×8	8.3	khung 2
+Cư dân	cudan_dau_bep_0	200	208	0.5, 0	8×8	10.2	khung 1
+Cư dân	cudan_dau_bep_1	196	207	0.5, 0	8×8	10.2	khung 2
+Cư dân	cudan_ganh_0	212	212	0.5, 0	8×8	11.4	khung 1
+Cư dân	cudan_ganh_1	211	208	0.5, 0	8×8	11.0	khung 2
+Cư dân	cudan_lang_y_0	159	206	0.5, 0	8×8	8.1	khung 1
+Cư dân	cudan_lang_y_1	162	208	0.5, 0	8×8	8.5	khung 2
+Cư dân	cudan_o_0	172	203	0.5, 0	8×8	8.9	khung 1
+Cư dân	cudan_o_1	173	203	0.5, 0	8×8	8.9	khung 2
+Cư dân	cudan_ong_lao_0	199	208	0.5, 0	8×8	10.2	khung 1
+Cư dân	cudan_ong_lao_1	203	204	0.5, 0	8×8	10.6	khung 2
+Cư dân	cudan_thieu_nu_0	154	200	0.5, 0	8×8	7.8	khung 1
+Cư dân	cudan_thieu_nu_1	159	207	0.5, 0	8×8	8.1	khung 2
+Cư dân	cudan_tho_ren_0	192	211	0.5, 0	8×8	10.1	khung 1
+Cư dân	cudan_tho_ren_1	183	210	0.5, 0	8×8	9.7	khung 2
+Cư dân	cudan_thu_sinh_0	136	215	0.5, 0	8×8	7.2	khung 1
+Cư dân	cudan_thu_sinh_1	143	215	0.5, 0	8×8	7.6	khung 2
+Cư dân	khach_0	190	206	0.5, 0	8×8	9.8	Khách Hư Không
+Cư dân	khach_1	192	202	0.5, 0	8×8	9.8	Khách Hư Không
+Linh súc, thú nhỏ	thu_bach_loc_0	144	192	0.5, 0	8×8	6.8	
+Linh súc, thú nhỏ	thu_bach_loc_1	156	192	0.5, 0	8×8	7.5	
+Linh súc, thú nhỏ	thu_cho_0	185	192	0.5, 0	8×8	9.0	
+Linh súc, thú nhỏ	thu_cho_1	189	192	0.5, 0	8×8	9.0	
+Linh súc, thú nhỏ	thu_hac_0	155	192	0.5, 0	8×8	7.5	
+Linh súc, thú nhỏ	thu_hac_1	170	192	0.5, 0	8×8	8.2	
+Linh súc, thú nhỏ	thu_linh_ke_0	169	192	0.5, 0	8×8	8.2	
+Linh súc, thú nhỏ	thu_linh_ke_1	172	192	0.5, 0	8×8	8.2	
+Linh súc, thú nhỏ	thu_meo_0	189	192	0.5, 0	8×8	9.0	
+Linh súc, thú nhỏ	thu_meo_1	192	190	0.5, 0	8×8	9.0	
+Linh súc, thú nhỏ	thu_tho_0	143	192	0.5, 0	8×8	6.8	
+Linh súc, thú nhỏ	thu_tho_1	142	192	0.5, 0	8×8	6.8	
+Linh súc, thú nhỏ	mang_0	142	91	0.5, 0	8×8	3.4	
+Linh súc, thú nhỏ	mang_1	147	92	0.5, 0	8×8	3.6	
+Icon	the_tiem_nang	128	128	0.5, 0.5	6×6	7.6	hình người ở màn Tiềm năng, cũng là icon thẻ
+Icon	may_len_cap	128	128	0.5, 0.5	6×6	7.6	
+Icon	zzz	128	128	0.5, 0.5	6×6	7.6	
+Icon	an_luoi	128	128	0.5, 0.5	6×6	7.6	
+Icon	sau_benh	128	128	0.5, 0.5	6×6	7.6	
+Icon	tinh_thiet	128	128	0.5, 0.5	6×6	7.6	
+Icon	huy_hieu_cap	128	128	0.5, 0.5	6×6	7.6	
+Icon	dan_dai_ngo_dao_dan	128	128	0.5, 0.5	6×6	7.6	
+Icon	dan_duong_huyet_dan	128	128	0.5, 0.5	6×6	7.6	
+Icon	dan_ho_tam_dan	128	128	0.5, 0.5	6×6	7.6	
+Icon	dan_hoi_khi_dan	128	128	0.5, 0.5	6×6	7.6	
+Icon	dan_huyet_khi_dan	128	128	0.5, 0.5	6×6	7.6	
+Icon	dan_kim_cot_dan	128	128	0.5, 0.5	6×6	7.6	
+Icon	dan_long_luc_dan	128	128	0.5, 0.5	6×6	7.6	
+Icon	dan_nguyen_khi_dan	128	128	0.5, 0.5	6×6	7.6	
+Icon	dan_than_niem_dan	128	128	0.5, 0.5	6×6	7.6	
+Icon	dan_thien_ngo_dao_dan	128	128	0.5, 0.5	6×6	7.6	
+Icon	dan_tieu_ngo_dao_dan	128	128	0.5, 0.5	6×6	7.6	
+Icon	dan_truc_co_dan	128	128	0.5, 0.5	6×6	7.6	
+Icon	dan_tu_linh_dan	128	128	0.5, 0.5	6×6	7.6	
+Icon	dan_tu_vi_dan	128	128	0.5, 0.5	6×6	7.6	
+Icon	duoc_huyet_sam	128	128	0.5, 0.5	6×6	7.6	
+Icon	duoc_kim_cot_thao	128	128	0.5, 0.5	6×6	7.6	
+Icon	duoc_long_nha_qua	128	128	0.5, 0.5	6×6	7.6	
+Icon	duoc_ngo_dao_qua	128	128	0.5, 0.5	6×6	7.6	
+Icon	duoc_thanh_linh_thao	128	128	0.5, 0.5	6×6	7.6	
+Icon	duoc_truc_co_qua	128	128	0.5, 0.5	6×6	7.6	
+Icon	duoc_tu_linh_hoa	128	128	0.5, 0.5	6×6	7.6	
+Icon	sv_ke_noan	128	128	0.5, 0.5	6×6	7.6	
+Icon	sv_len_may	128	128	0.5, 0.5	6×6	7.6	
+Icon	sv_linh_phi	128	128	0.5, 0.5	6×6	7.6	
+Icon	sv_linh_vu	128	128	0.5, 0.5	6×6	7.6	
+Icon	sv_loc_bi	128	128	0.5, 0.5	6×6	7.6	
+Icon	sv_loc_nhung	128	128	0.5, 0.5	6×6	7.6	
+Icon	tien_ban_nguyen	128	128	0.5, 0.5	6×6	7.6	
+Icon	tien_nguyen_khi	128	128	0.5, 0.5	6×6	7.6	
+Icon	canh_01	128	128	0.5, 0.5	6×6	7.6	
+Icon	canh_02	128	128	0.5, 0.5	6×6	7.6	
+Icon	canh_03	128	128	0.5, 0.5	6×6	7.6	
+Icon	canh_04	128	128	0.5, 0.5	6×6	7.6	
+Icon	canh_05	128	128	0.5, 0.5	6×6	7.6	
+Icon	canh_06	128	128	0.5, 0.5	6×6	7.6	
+Icon	canh_07	128	128	0.5, 0.5	6×6	7.6	
+Icon	canh_08	128	128	0.5, 0.5	6×6	7.6	
+Icon	canh_09	128	128	0.5, 0.5	6×6	7.6	
+Icon	canh_10	128	128	0.5, 0.5	6×6	7.6	
+Icon	canh_11	128	128	0.5, 0.5	6×6	7.6	
+Icon	canh_12	128	128	0.5, 0.5	6×6	7.6	
+Icon	kn_gac_10	128	128	0.5, 0.5	6×6	7.6	
+Icon	kn_gac_15	128	128	0.5, 0.5	6×6	7.6	
+Icon	kn_gac_20	128	128	0.5, 0.5	6×6	7.6	
+Icon	kn_gac_5	128	128	0.5, 0.5	6×6	7.6	
+Icon	kn_hai_10	128	128	0.5, 0.5	6×6	7.6	
+Icon	kn_hai_15	128	128	0.5, 0.5	6×6	7.6	
+Icon	kn_hai_20	128	128	0.5, 0.5	6×6	7.6	
+Icon	kn_hai_5	128	128	0.5, 0.5	6×6	7.6	
+Icon	kn_khai_10	128	128	0.5, 0.5	6×6	7.6	
+Icon	kn_khai_15	128	128	0.5, 0.5	6×6	7.6	
+Icon	kn_khai_20	128	128	0.5, 0.5	6×6	7.6	
+Icon	kn_khai_5	128	128	0.5, 0.5	6×6	7.6	
+Icon	kn_nuoi_10	128	128	0.5, 0.5	6×6	7.6	
+Icon	kn_nuoi_15	128	128	0.5, 0.5	6×6	7.6	
+Icon	kn_nuoi_20	128	128	0.5, 0.5	6×6	7.6	
+Icon	kn_nuoi_5	128	128	0.5, 0.5	6×6	7.6	
+Icon	kn_phu_10	128	128	0.5, 0.5	6×6	7.6	
+Icon	kn_phu_15	128	128	0.5, 0.5	6×6	7.6	
+Icon	kn_phu_20	128	128	0.5, 0.5	6×6	7.6	
+Icon	kn_phu_5	128	128	0.5, 0.5	6×6	7.6	
+Icon	kn_trong_10	128	128	0.5, 0.5	6×6	7.6	
+Icon	kn_trong_15	128	128	0.5, 0.5	6×6	7.6	
+Icon	kn_trong_20	128	128	0.5, 0.5	6×6	7.6	
+Icon	kn_trong_5	128	128	0.5, 0.5	6×6	7.6	
+Icon	nut_ban	128	128	0.5, 0.5	6×6	7.6	
+Icon	nut_cho_an	128	128	0.5, 0.5	6×6	7.6	
+Icon	nut_dao	128	128	0.5, 0.5	6×6	7.6	
+Icon	nut_hoa	128	128	0.5, 0.5	6×6	7.6	
+Icon	nut_lo	128	128	0.5, 0.5	6×6	7.6	
+Icon	nut_luyen	128	128	0.5, 0.5	6×6	7.6	
+Icon	nut_nang	128	128	0.5, 0.5	6×6	7.6	
+Icon	nut_ngo	128	128	0.5, 0.5	6×6	7.6	
+Icon	nut_ren	128	128	0.5, 0.5	6×6	7.6	
+Icon	nut_tu_cho_an	128	128	0.5, 0.5	6×6	7.6	
+Icon	nut_tui	128	128	0.5, 0.5	6×6	7.6	
+Icon	nut_uong	128	128	0.5, 0.5	6×6	7.6	
+Đồ nghề	do_gac	153	192	0.5, 0	8×8	7.5	lắp vào tay linh thú, xem bảng nắm tay
+Đồ nghề	do_hai	165	192	0.5, 0	8×8	7.9	lắp vào tay linh thú, xem bảng nắm tay
+Đồ nghề	do_khai	192	190	0.5, 0	8×8	9.0	lắp vào tay linh thú, xem bảng nắm tay
+Đồ nghề	do_nuoi	191	189	0.5, 0	8×8	9.0	lắp vào tay linh thú, xem bảng nắm tay
+Đồ nghề	do_phu	171	192	0.5, 0	8×8	8.2	lắp vào tay linh thú, xem bảng nắm tay
+Đồ nghề	do_trong	177	192	0.5, 0	8×8	8.6	lắp vào tay linh thú, xem bảng nắm tay
+Icon	hat_huyet_sam	128	128	0.5, 0.5	6×6	7.6	
+Icon	hat_kim_cot_thao	128	128	0.5, 0.5	6×6	7.6	
+Icon	hat_long_nha_qua	128	128	0.5, 0.5	6×6	7.6	
+Icon	hat_ngo_dao_qua	128	128	0.5, 0.5	6×6	7.6	
+Icon	hat_thanh_linh_thao	128	128	0.5, 0.5	6×6	7.6	
+Icon	hat_truc_co_qua	128	128	0.5, 0.5	6×6	7.6	
+Icon	hat_tu_linh_hoa	128	128	0.5, 0.5	6×6	7.6	
+Icon	nut_kho	128	128	0.5, 0.5	6×6	7.6	dùng lại hình toa_kho_3
+Icon	nut_cong	128	128	0.5, 0.5	6×6	7.6	dùng lại hình toa_cong_3
+Icon	nut_gieo	128	128	0.5, 0.5	6×6	7.6	dùng lại hình tui_hat
+Icon	nut_thu	128	128	0.5, 0.5	6×6	7.6	dùng lại hình do_hai
+Icon	nut_bon	128	128	0.5, 0.5	6×6	7.6	dùng lại hình sv_linh_phi
+Icon	nut_nho	128	128	0.5, 0.5	6×6	7.6	dùng lại hình do_trong
+Icon	nut_ten_khu	128	128	0.5, 0.5	6×6	7.6	dùng lại hình cq_bien_ten
+Khung	khung_nut	256	237	0.5, 0.5	6×6	26.9	nền nút hình 116 × 116 đơn vị
+Khung	khung_nut_chinh	256	228	0.5, 0.5	6×6	25.5	nền nút hình 116 × 116 đơn vị
+Cảnh vật	cay_tron	151	137	0.5, 0	8×8	5.3	
+Cây ruộng	cay_huyet_sam_1	210	188	0.5, 0	8×8	10.1	
+Cây ruộng	cay_huyet_sam_2	177	215	0.5, 0	8×8	9.7	
+Cây ruộng	cay_kim_cot_thao_1	144	191	0.5, 0	8×8	6.8	
+Cây ruộng	cay_kim_cot_thao_2	185	206	0.5, 0	8×8	9.8	
+Cây ruộng	cay_long_nha_qua_1	203	201	0.5, 0	8×8	10.6	
+Cây ruộng	cay_long_nha_qua_2	208	201	0.5, 0	8×8	10.6	
+Cây ruộng	cay_mam	155	106	0.5, 0	8×8	4.4	
+Cây ruộng	cay_ngo_dao_qua_1	184	184	0.5, 0	8×8	8.3	
+Cây ruộng	cay_ngo_dao_qua_2	189	199	0.5, 0	8×8	9.4	
+Cây ruộng	cay_thanh_linh_thao_1	207	161	0.5, 0	8×8	8.5	
+Cây ruộng	cay_thanh_linh_thao_2	224	208	0.5, 0	8×8	11.4	
+Cây ruộng	cay_truc_co_qua_1	211	189	0.5, 0	8×8	10.1	
+Cây ruộng	cay_truc_co_qua_2	222	197	0.5, 0	8×8	10.9	
+Cây ruộng	cay_tu_linh_hoa_1	150	184	0.5, 0	8×8	6.8	
+Cây ruộng	cay_tu_linh_hoa_2	206	181	0.5, 0	8×8	9.3	
+Cảnh vật	o_ruong_khoa	246	148	0.5, 0	8×8	9.2	ô chưa mở
+Cảnh vật	khu_ben_1	235	181	0.5, 0	8×8	10.8	
+Cảnh vật	khu_ben_2	218	180	0.5, 0	8×8	10.1	
+Cảnh vật	khu_dan_1	230	215	0.5, 0	8×8	12.2	
+Cảnh vật	khu_dan_2	214	174	0.5, 0	8×8	9.3	
+Cảnh vật	khu_dan_3	185	191	0.5, 0	8×8	9.0	
+Cảnh vật	khu_khi_1	227	165	0.5, 0	8×8	9.5	
+Cảnh vật	khu_khi_2	228	206	0.5, 0	8×8	11.8	
+Cảnh vật	khu_khi_3	169	204	0.5, 0	8×8	8.9	
+Cảnh vật	khu_kho_1	205	174	0.5, 0	8×8	8.9	
+Cảnh vật	khu_kho_2	229	141	0.5, 0	8×8	8.2	
+Cảnh vật	khu_kho_3	200	165	0.5, 0	8×8	8.2	
+Cảnh vật	khu_mo_1	211	156	0.5, 0	8×8	8.4	
+Cảnh vật	khu_mo_2	236	195	0.5, 0	8×8	11.7	
+Cảnh vật	khu_mo_3	207	183	0.5, 0	8×8	9.3	
+Cảnh vật	khu_suc_1	219	158	0.5, 0	8×8	8.8	
+Cảnh vật	khu_suc_2	147	123	0.5, 0	8×8	4.8	
+Cảnh vật	bon_hoa	157	111	0.5, 0	8×8	4.4	
+Cảnh vật	bui	160	111	0.5, 0	8×8	4.4	
+Cảnh vật	cq_ao_nho	163	97	0.5, 0	8×8	4.3	
+Cảnh vật	cq_ao_sen	209	92	0.5, 0	8×8	5.1	
+Cảnh vật	cq_bien_ten	155	120	0.5, 0	8×8	4.7	
+Cảnh vật	cq_cau_da	174	98	0.5, 0	8×8	4.5	
+Cảnh vật	cq_cau_go	155	102	0.5, 0	8×8	4.1	
+Cảnh vật	cq_co_cao	196	115	0.5, 0	8×8	5.9	
+Cảnh vật	cq_da_lon	158	96	0.5, 0	8×8	3.8	
+Cảnh vật	cq_da_nho	132	79	0.5, 0	8×8	2.7	
+Cảnh vật	cq_ghe_da	170	111	0.5, 0	8×8	4.8	
+Cảnh vật	cq_goc_cay	146	93	0.5, 0	8×8	3.6	
+Cảnh vật	cq_vuon_hoa	212	83	0.5, 0	8×8	4.6	
+Cảnh vật	day_a	256	140	0.5, 0	8×8	9.0	
+Cảnh vật	day_b	256	140	0.5, 0	8×8	9.0	
+Cảnh vật	den	84	133	0.5, 0	8×8	2.9	
+Cảnh vật	den_da	62	102	0.5, 0	8×8	1.6	
+Cảnh vật	dinh	200	177	0.5, 0	8×8	9.0	
+Cảnh vật	gieng	186	169	0.5, 0	8×8	8.2	
+Cảnh vật	hang_rao_a	148	100	0.5, 0	8×8	3.9	
+Cảnh vật	hang_rao_b	148	100	0.5, 0	8×8	3.9	
+Cảnh vật	hoa_dao	148	129	0.5, 0	8×8	5.0	
+Cảnh vật	nha_a	220	183	0.5, 0	8×8	10.1	
+Cảnh vật	nha_b	230	180	0.5, 0	8×8	10.4	
+Cảnh vật	nha_c	256	180	0.5, 0	8×8	11.5	
+Cảnh vật	o_ruong	246	148	0.5, 0	8×8	9.2	
+Cảnh vật	sap_a	199	166	0.5, 0	8×8	8.2	
+Cảnh vật	sap_b	192	172	0.5, 0	8×8	8.2	
+Cảnh vật	thap	119	197	0.5, 0	8×8	5.9	
+Cảnh vật	thuyen	156	132	0.5, 0	8×8	5.3	
+Cảnh vật	truc	147	139	0.5, 0	8×8	5.3	
+Cảnh vật	tuulau	244	192	0.5, 0	8×8	11.6	
+Giữ từ gói cũ	tt_bat_diet	256	256	0.5, 0.5	6×6	28.9	
+Giữ từ gói cũ	tt_co_duyen	256	256	0.5, 0.5	6×6	28.9	
+Giữ từ gói cũ	tt_hap_huyet	256	256	0.5, 0.5	6×6	28.9	
+Giữ từ gói cũ	tt_hoi_tam	256	256	0.5, 0.5	6×6	28.9	
+Giữ từ gói cũ	tt_hoi_xuan	256	256	0.5, 0.5	6×6	28.9	
+Giữ từ gói cũ	tt_kim_cuong	256	256	0.5, 0.5	6×6	28.9	
+Giữ từ gói cũ	tt_linh_tuyen	256	256	0.5, 0.5	6×6	28.9	
+Giữ từ gói cũ	tt_luu_van	256	256	0.5, 0.5	6×6	28.9	
+Giữ từ gói cũ	tt_pha_quan	256	256	0.5, 0.5	6×6	28.9	
+Giữ từ gói cũ	tt_phan_chan	256	256	0.5, 0.5	6×6	28.9	
+Giữ từ gói cũ	tt_thien_nhan	256	256	0.5, 0.5	6×6	28.9	
+Giữ từ gói cũ	tt_truy_phong	256	256	0.5, 0.5	6×6	28.9	
+Giữ từ gói cũ	mua	256	256	0.5, 0.5	8×8	16.0	
+Nền map	map_1_00	896	664	0, 1	8×8	145.2	cỡ đảo 1, cột 1 hàng 1
+Nền map	map_1_10	896	664	0, 1	8×8	145.2	cỡ đảo 1, cột 2 hàng 1
+Nền map	map_1_20	896	664	0, 1	8×8	145.2	cỡ đảo 1, cột 3 hàng 1
+Nền map	map_1_01	896	664	0, 1	8×8	145.2	cỡ đảo 1, cột 1 hàng 2
+Nền map	map_1_11	896	664	0, 1	8×8	145.2	cỡ đảo 1, cột 2 hàng 2
+Nền map	map_1_21	896	664	0, 1	8×8	145.2	cỡ đảo 1, cột 3 hàng 2
+Nền map	map_2_00	896	664	0, 1	8×8	145.2	cỡ đảo 2, cột 1 hàng 1
+Nền map	map_2_10	896	664	0, 1	8×8	145.2	cỡ đảo 2, cột 2 hàng 1
+Nền map	map_2_20	896	664	0, 1	8×8	145.2	cỡ đảo 2, cột 3 hàng 1
+Nền map	map_2_01	896	664	0, 1	8×8	145.2	cỡ đảo 2, cột 1 hàng 2
+Nền map	map_2_11	896	664	0, 1	8×8	145.2	cỡ đảo 2, cột 2 hàng 2
+Nền map	map_2_21	896	664	0, 1	8×8	145.2	cỡ đảo 2, cột 3 hàng 2
+Nền map	map_3_00	896	664	0, 1	8×8	145.2	cỡ đảo 3, cột 1 hàng 1
+Nền map	map_3_10	896	664	0, 1	8×8	145.2	cỡ đảo 3, cột 2 hàng 1
+Nền map	map_3_20	896	664	0, 1	8×8	145.2	cỡ đảo 3, cột 3 hàng 1
+Nền map	map_3_01	896	664	0, 1	8×8	145.2	cỡ đảo 3, cột 1 hàng 2
+Nền map	map_3_11	896	664	0, 1	8×8	145.2	cỡ đảo 3, cột 2 hàng 2
+Nền map	map_3_21	896	664	0, 1	8×8	145.2	cỡ đảo 3, cột 3 hàng 2
+Nền khu	nen_cu_0	896	888	0, 1	8×8	194.2	Khu dân cư
+Nền khu	nen_cu_1	896	888	0, 1	8×8	194.2	Khu dân cư
+Nền khu	nen_an_0	896	888	0, 1	8×8	194.2	Phố ẩm thực
+Nền khu	nen_an_1	896	888	0, 1	8×8	194.2	Phố ẩm thực
+Nền khu	nen_benh_0	896	888	0, 1	8×8	194.2	Bệnh xá
+Nền khu	nen_benh_1	896	888	0, 1	8×8	194.2	Bệnh xá
+Nền khu	nen_vo_0	896	888	0, 1	8×8	194.2	Bãi luyện công
+Nền khu	nen_vo_1	896	888	0, 1	8×8	194.2	Bãi luyện công
+Nền khu	nen_phong_0	896	888	0, 1	8×8	194.2	Khu văn phòng
+Nền khu	nen_phong_1	896	888	0, 1	8×8	194.2	Khu văn phòng
+Nền khu	nen_vuon_0	896	888	0, 1	8×8	194.2	Vườn dạo
+Nền khu	nen_vuon_1	896	888	0, 1	8×8	194.2	Vườn dạo
+Nền khu	nen_truong_0	896	888	0, 1	8×8	194.2	Trường làng
+Nền khu	nen_truong_1	896	888	0, 1	8×8	194.2	Trường làng
+Nền khu	nen_trau_0	896	888	0, 1	8×8	194.2	Bãi Trẻ Trâu
+Nền khu	nen_trau_1	896	888	0, 1	8×8	194.2	Bãi Trẻ Trâu
+Nền khu	nen_ruong_0	896	888	0, 1	8×8	194.2	Linh điền
+Nền khu	nen_ruong_1	896	888	0, 1	8×8	194.2	Linh điền
+Nền khu	nen_mo_0	896	888	0, 1	8×8	194.2	Mỏ
+Nền khu	nen_mo_1	896	888	0, 1	8×8	194.2	Mỏ
+Nền khu	nen_khi_0	896	888	0, 1	8×8	194.2	Khí Phường
+Nền khu	nen_khi_1	896	888	0, 1	8×8	194.2	Khí Phường
+Nền khu	nen_kho_0	896	888	0, 1	8×8	194.2	Kho
+Nền khu	nen_kho_1	896	888	0, 1	8×8	194.2	Kho
+Nền khu	nen_dan_0	896	888	0, 1	8×8	194.2	Đan phòng
+Nền khu	nen_dan_1	896	888	0, 1	8×8	194.2	Đan phòng
+Nền khu	nen_loi_0	896	888	0, 1	8×8	194.2	Điện Lõi
+Nền khu	nen_loi_1	896	888	0, 1	8×8	194.2	Điện Lõi
+Nền khu	nen_suc_0	896	888	0, 1	8×8	194.2	Linh súc viên
+Nền khu	nen_suc_1	896	888	0, 1	8×8	194.2	Linh súc viên
+Nền khu	nen_ben_0	896	888	0, 1	8×8	194.2	Bến Hư Không
+Nền khu	nen_ben_1	896	888	0, 1	8×8	194.2	Bến Hư Không
+Nền khu	nen_to_0	896	888	0, 1	8×8	194.2	Tổ Linh Thú
+Nền khu	nen_to_1	896	888	0, 1	8×8	194.2	Tổ Linh Thú

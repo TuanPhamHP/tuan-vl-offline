@@ -1,0 +1,20 @@
+<!doctype html><meta charset=utf8><title>Dựng lại map và khu từ Pack2</title>
+<!-- Mẫu dựng cảnh chỉ từ Pack2 và bo-tri.json. Chạy ở gốc repo: python3 -m http.server 8080
+     rồi mở /Art/_Example/tieu-the-gioi/style-moi/cong-cu/xem-bo-tri.html?canh=map3 (map1..3 hoặc id khu), thêm &dang=1..3&mo=60&nguoi=8&loi=12 -->
+<style>body{margin:0;background:#e2f0f6}#s{position:relative;width:2688px;height:1328px;overflow:hidden}#s img{position:absolute;display:block}</style><div id=s></div><script>
+const q=new URLSearchParams(location.search),c=q.get('canh')||'map3',dang=q.get('dang')||3,mo=+(q.get('mo')||60),D='/Assets/Game/Art/TieuTheGioi/Pack2/',S=document.getElementById('s');
+const CAY=['huyet_sam','thanh_linh_thao','tu_linh_hoa','truc_co_qua','kim_cot_thao','ngo_dao_qua'];
+(async()=>{const J=await(await fetch(D+'bo-tri.json')).json(),map=c.startsWith('map'),co=map?+c[3]:3,k=map?J.map[co]:J.khu.find(x=>x.id==c),P=[];
+const im=(t,x,y,o={})=>{const i=new Image();i.src=D+t+'.png';P.push(i.decode().then(()=>{const w=o.w||o.h*i.naturalWidth/i.naturalHeight,h=w*i.naturalHeight/i.naturalWidth;i.style.cssText=`left:${x-(o.goc?0:w/2)}px;top:${y-(o.goc?0:h)}px;width:${w}px;z-index:${o.z??Math.round(y)};${o.lat?'transform:scaleX(-1)':''}`}));S.append(i)};
+if(map)for(let y=0;y<2;y++)for(let x=0;x<3;x++)im(`map_${co}_${x}${y}`,x*896,y*664,{w:896,goc:1,z:0});else for(let x=0;x<2;x++)im(`nen_${c}_${x}`,x*1344,0,{w:1344,goc:1,z:0});
+// vật đã xếp sẵn từ sau ra trước: giữ thứ tự trong mảng, người chen vào theo y
+let z=2;const lop=[...k.vat.filter(v=>(v.co||1)<=co).map(v=>({...v,yy:v.y}))];
+if(k.ruong)for(const[n,x,y,w,cx,cy]of k.ruong){if(n>mo&&n>Math.ceil(mo/6)*6+6)continue;im(n<=mo?'o_ruong':'o_ruong_khoa',x,y,{w,z:1});if(n<=mo){const t='cay_'+CAY[Math.floor((n-1)/6)%6]+'_2';lop.push({t,x:cx,y:cy,cayw:2.1*64*k.z,cayh:2.5*64*k.z,yy:cy})}}
+const N=+(q.get('nguoi')||0),V=Object.values(J.vai).filter(v=>v.cao);if(!map)for(let i=0;i<N&&k.cho_dung.length;i++){const p=k.cho_dung[Math.floor((i+.5)*k.cho_dung.length/N)],v=V[(i*7+3)%V.length];lop.push({t:/^(cudan|khach|thu)_/.test(v.tranh)?v.tranh+'_0':v.tranh+'_dung',x:p[0],y:p[1],h:v.cao*k.z,yy:p[1],bong:1})}
+// người chen: đứng trước mọi vật có chân cao hơn mình
+const nen=lop.filter(v=>!v.bong&&!v.cayw),them=lop.filter(v=>v.bong||v.cayw);for(const t of them.sort((a,b)=>a.yy-b.yy)){let i=nen.length;while(i>0&&nen[i-1].yy>t.yy)i--;nen.splice(i,0,t)}
+for(const v of nen){z++;if(v.bong){const e=document.createElement('div'),w=44*k.z;e.style.cssText=`position:absolute;left:${v.x-w/2}px;top:${v.y-w*.18}px;width:${w}px;height:${w*.33}px;border-radius:50%;background:#3c462855;z-index:${z}`;S.append(e)}
+ if(v.t=='loi')im('loi_'+String(q.get('loi')||12).padStart(2,'0'),v.x,v.y,{h:v.h,z});else if(v.cayw){const i=new Image();i.src=D+v.t+'.png';const zz=z;P.push(i.decode().then(()=>{const s=Math.min(v.cayw/i.naturalWidth,v.cayh/i.naturalHeight);i.style.cssText=`left:${v.x-i.naturalWidth*s/2}px;top:${v.y-i.naturalHeight*s}px;width:${i.naturalWidth*s}px;z-index:${zz}`}));S.append(i)}
+ else im(v.toa?v.t+'_'+dang:v.t,v.x,v.y,{w:v.w&&v.w*(v.toa?[.82,.92,1][dang-1]:1),h:v.h,z,lat:v.lat})}
+await Promise.all(P);document.title='xong '+P.length})()
+</script>

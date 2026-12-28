@@ -4,6 +4,8 @@ Linh thú thay Linh dân ở Tiểu Thế Giới. Đọc [tieu-the-gioi.md](tieu
 
 **Trạng thái (25/12/2026):** chủ dự án đã duyệt loài, tên loài, dáng, cách gọi Linh súc, Tổ Linh Thú, 24 icon riêng. Tranh vẽ xong, đã vào `Pack/`. Tên riêng, tên kỹ năng, câu bong bóng và mockup là phần mới, duyệt cùng PR. Chưa thử trong Unity.
 
+**Bản 2 (28/12/2026):** tranh, cách ghép đồ nghề và bố cục (mục 7, 8) thay bằng [tieu-the-gioi-2.md](tieu-the-gioi-2.md). Câu bong bóng (mục 5) dùng chung với kho thoại mới. Loài, tên, kỹ năng, bảng chữ giữ nguyên.
+
 ## 1. Quyết định của chủ dự án
 
 | Việc | Chốt |

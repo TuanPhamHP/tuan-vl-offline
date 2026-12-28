@@ -1,0 +1,269 @@
+== tre | Trẻ con nghịch
+# Trốn tìm
+bt: Tớ đếm tới mười nhé!
+be: Cậu biết đếm tới mười đâu.
+bt: Một, hai, ba, nhiều! Tớ đi tìm đây!
+be: Khoan, tớ còn đứng đây mà!
+# Trốn sau gấu
+bt: Cậu ra đi, tớ thấy cậu sau tảng đá rồi!
+gau: Tớ không phải tảng đá.
+bt: Tảng đá biết nói!
+be: Ơ kìa, thế là lộ hết cả hai bọn tớ!
+# Làm chủ nhân
+be: Tớ làm chủ nhân, cậu làm linh thú.
+bt: Tớ làm việc gì?
+be: Cậu nằm ngủ.
+bt: Giống thật ghê!
+# Cưỡi trâu
+bt: Chú trâu ơi cho cháu cưỡi!
+trau: Đi đâu?
+bt: Đi thật nhanh ạ!
+trau: Thế thì cháu xuống chạy đi.
+# Kẹo
+be: Cậu cho tớ kẹo, tớ kể bí mật cho.
+bt: Đây. Bí mật gì?
+be: Tớ thích kẹo.
+bt: Cái đó cả đảo biết!
+# Đuổi gà
+bt: Đuổi con gà kia đi!
+ga: Ai đuổi ai?
+bt: Dạ... cháu đang tập chạy ạ.
+ga: Để ta tập cùng.
+# Hỏi tuổi
+be: Cụ rùa ơi, cụ bao nhiêu tuổi?
+rua: Để... lão... đếm...
+be: Cháu đi ăn cơm rồi quay lại nhé.
+rua: Ăn... hai... bát... đi... cháu.
+# Răng sún
+bt: Răng tớ rụng rồi, ném lên mái cho mau mọc.
+chuot: Ai ném răng vào nhà em?
+bt: Ơ, chuột ở trên mái à?
+chuot: Em vừa dọn lên hôm qua cho yên tĩnh.
+# Hai cái đuôi
+be: Sao mèo có hai cái đuôi ạ?
+meo: Một cái để vẫy, một cái để khinh.
+be: Cái nào đang vẫy cháu đấy?
+meo: Đố ngươi biết.
+# Thả diều
+bt: Diều của tớ cao nhất đảo!
+hac: Ta không phải diều.
+bt: Thế sao có dây?
+hac: Dây ở chân ta từ sáng. Gỡ giúp, ta bay nhầm ba vòng rồi.
+# Bẻ măng
+be: Tớ đo chiều cao với cây măng này.
+truc: Hôm nay bằng nhau.
+be: Mai tớ ăn nhiều cơm!
+truc: Mai ta cao hơn cái nhà. Xin lỗi trước.
+# Giấu đồ
+bt: Tớ giấu giày của ông lão rồi!
+be: Giấu ở đâu?
+bt: Ném xuống mép đảo.
+be: Bảo sao hôm nay ông câu được giày!
+# Dọa ma
+bt: Ú òa!
+ho: Á!
+bt: Chú là hổ mà cũng sợ à?
+ho: Anh đây hét để cháu vui.
+bt: Chú xuống khỏi cây đi ạ.
+# Đòi bế
+be: Gấu ơi bế cháu.
+gau: Bế rồi tớ ngủ quên thì sao?
+be: Thì cháu có cái giường.
+gau: Hợp lý. Lên đây.
+# Hỏi vặn
+bt: Sao trời lại xanh ạ?
+ts: Vì cao.
+bt: Sao cao thì xanh?
+ts: Vì xa.
+bt: Sao xa lại cao?
+ts: Vì đến giờ cháu đi ngủ rồi.
+# Trồng kẹo
+be: Tớ trồng cái kẹo ở đây, mai ra cây kẹo.
+bui: Kiến đang ăn đấy.
+be: Kiến tưới cây giúp tớ!
+bui: Ừ thì... tưới bằng miệng.
+# Bắt chước
+bt: Ộp!
+coc: Ộp.
+bt: Ộp ộp!
+coc: Cháu vừa hứa trả ta hai đồng đấy.
+bt: Cháu không biết tiếng cóc!
+coc: Muộn rồi.
+
+== thu | Linh thú với nhau
+# Đếm đuôi
+cao: Một, hai, ba... tám. Lại thiếu một!
+meo: Ngươi ngồi lên nó rồi.
+cao: Chín! Đủ rồi!
+meo: Cái thứ chín là đuôi ta.
+# Học bay
+ho: Hôm nay anh đây bay được rồi!
+soi: Bao xa?
+ho: Từ nóc nhà xuống đất.
+soi: Cái đó gọi là rơi.
+ho: Rơi có vỗ cánh!
+# Ai to hơn
+gau: Tớ to nhất tổ.
+trau: Tôi nặng hơn.
+gau: Tớ cao hơn.
+chuot: Em ăn nhiều nhất.
+gau: Cái đó thì bọn tớ chịu.
+# Mượn mây
+rong: Cho ta mượn đám mây trên cổ ngươi.
+trau: Đây là khăn mặt.
+rong: Mây của ta bị thủng, ngồi lọt mông.
+trau: Thôi được. Giặt rồi trả nhé.
+# Cóc đoán lộc
+chuot: Anh cóc, hôm nay em có lộc không?
+coc: Há miệng ra ta xem.
+chuot: A...
+coc: Có. Hạt thóc hôm qua ngươi giấu ta ở răng hàm.
+# Ngủ trưa
+meo: Chỗ nắng này của ta.
+cao: Ta nằm trước.
+meo: Nắng dời sang đây rồi.
+cao: Thế thì chỗ ngươi mới là chỗ cũ của ta.
+rua: Lão... nằm... từ... hôm... qua.
+# Sói hú
+soi: Hú u u...
+ho: Nhớ nhà à?
+soi: Không, giẫm phải gai.
+ho: Thế mà ta vừa rơi nước mắt.
+# Hổ và mèo
+meo: Xét vai vế, ngươi phải gọi ta là thầy.
+ho: Dựa vào đâu?
+meo: Ngày xưa ta dạy hổ mọi thứ, trừ trèo cây.
+ho: Bảo sao hôm qua anh đây kẹt trên đó.
+# Rồng nóng tính
+rong: Ta không nóng tính!
+gau: Bụi cây sau lưng ngươi đang cháy.
+rong: Đấy là nó nóng tính.
+bui: Ta vô can!
+# Cá cược
+coc: Cược một đồng, rùa tới sân trước trưa.
+cao: Trưa hôm nào?
+coc: Ngươi khôn đấy.
+rua: Lão... đang... chạy... mà.
+# Khoe lông
+soi: Dạo này lông ta mượt nhỉ?
+cao: Dùng gì đấy?
+soi: Lũ gà rỉa cho.
+cao: Sói để gà chải đầu. Tổ tiên ngươi biết chưa?
+# Chuột sợ mèo
+chuot: Anh mèo ơi, anh có định bắt em không?
+meo: Mấy giờ rồi?
+chuot: Dạ quá trưa.
+meo: Hết giờ làm. Ngươi đi đi.
+# Tổ chật
+gau: Đêm qua ai gác chân lên bụng tớ?
+trau: Tôi tưởng gối.
+gau: Tớ tưởng chăn.
+rong: Ta là chăn. Các ngươi kéo ta cả đêm.
+# Bí quyết trường thọ
+ho: Cụ rùa sống lâu nhờ gì?
+rua: Nhờ... không... vội.
+ho: Thế lúc nguy hiểm thì sao?
+rua: Vào... nhà. Đóng... cửa.
+# Quà sinh nhật
+cao: Hôm nay sinh nhật ta.
+trau: Hôm qua cũng sinh nhật cô.
+cao: Mỗi cái đuôi một ngày.
+trau: Vậy là còn bảy hôm nữa. Để tôi để dành cỏ.
+# Vai diễn
+soi: Lại có người hỏi ta có ăn thịt cừu không.
+trau: Anh đáp sao?
+soi: Ta bảo ta ăn cháo.
+trau: Họ tin không?
+soi: Họ hỏi cháo gì.
+# Nói xấu
+cao: Ta nghe nói có kẻ bảo ta kiêu.
+meo: Ai mà to gan thế?
+cao: Ngươi.
+meo: Ta khen. Ta chỉ kính trọng kẻ kiêu.
+
+== nha | Gà, nai, mèo nhà, chó
+# Trứng mất
+ga: Quả trứng của ta đâu?
+cho: Em không biết ạ!
+ga: Sao mép ngươi vàng?
+cho: Em... em cười tươi quá ạ.
+# Mèo làm vua
+mn: Trẫm cho phép ngươi gãi cằm trẫm.
+tn: Đa tạ bệ hạ.
+mn: Đủ rồi. Lui ra.
+tn: Người vẫn đang gừ gừ mà?
+mn: Đó là trẫm đang phê tấu chương.
+# Chó đuổi đuôi
+cho: Có kẻ theo sau em!
+tho: Đuôi cậu đấy.
+cho: Em chạy nhanh nó cũng chạy nhanh!
+tho: Cậu thử dừng lại đi.
+cho: Nó cũng dừng! Nó khôn lắm!
+# Sừng nai
+nai: Sừng tớ dài thêm rồi này.
+hac: Đẹp. Có quả gì kìa.
+nai: Đấy là áo của cô hàng trà, tớ đi qua dây phơi.
+hac: Rất hợp mùa.
+# Gà gáy
+bc: Sao hôm nay không nghe gà gáy?
+ga: Ta đình công.
+bc: Thế ai gọi cả đảo dậy?
+ga: Thì ngươi đang dậy đấy thôi.
+# Thỏ thi chạy
+tho: Cụ rùa, thi lại không? Tổ tiên tớ thua một lần rồi.
+rua: Thi...
+tho: Tớ về đích rồi nhé!
+rua: ...thì... thi. Đích... ở... đằng... này... mà.
+# Chó giữ nhà
+cho: Gâu! Có người lạ!
+gh: Tôi nuôi chú mà!
+cho: Hôm nay ông đội nón mới!
+gh: Thế tối nay đổi nón mới cho ăn à?
+cho: Dạ, chào ông chủ ạ!
+# Hạc đứng một chân
+tho: Sao anh đứng một chân?
+hac: Chân kia để dành.
+tho: Để dành làm gì?
+hac: Lúc mỏi thì đổi. Ngươi đứng hai chân thì đổi bằng gì?
+# Lông gà
+ga: Ai lấy lông của ta?
+ts: Tại hạ làm bút.
+ga: Viết được gì hay chưa?
+ts: Chưa.
+ga: Trả lông đây.
+# Mèo nhà gặp mèo linh
+mn: Ngươi có hai đuôi à? Phàm ăn quá.
+meo: Ngươi có một đuôi, đủ dùng không?
+mn: Trẫm có người vẫy hộ.
+meo: ...Còn tuyển người không?
+# Thỏ và cà rốt
+sam: Đừng nhìn tớ như thế. Tớ không phải cà rốt!
+tho: Màu giống mà.
+sam: Tớ là sâm! Đắng lắm!
+tho: Tớ nếm thử tí thôi.
+# Khen chó
+be: Cún ngoan quá!
+cho: Em á? Em ngoan á?
+be: Ừ, ngoan nhất đảo.
+cho: Em phải đi báo cho mọi người!
+# Nai lạc
+nai: Tớ đang tìm bạn nai trong hồ.
+hac: Đó là bóng ngươi.
+nai: Thảo nào tớ mời ăn cỏ mà bạn ấy cứ mời lại.
+hac: Hai đứa lịch sự quá.
+# Chuồng mới
+ga: Chuồng này hướng nào?
+soi: Hướng nam.
+ga: Ta muốn hướng có thóc.
+soi: Thế thì xoay chị chứ không xoay chuồng.
+# Mèo rửa mặt
+gh: Mèo rửa mặt là sắp có khách.
+mn: Trẫm rửa mặt vì mặt bẩn.
+gh: Thế có khách không?
+mn: Có. Con cá đang ở trong bếp.
+# Bầu trưởng đàn
+ga: Ai đồng ý ta làm trưởng đàn thì gật đầu.
+soi: Gà đi đường lúc nào chẳng gật đầu.
+ga: Vậy là cả đàn đồng ý!
+soi: Tôi không gật mà?
+ga: Ngươi không có quyền bầu.

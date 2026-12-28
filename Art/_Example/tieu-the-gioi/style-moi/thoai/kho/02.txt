@@ -1,0 +1,272 @@
+== ruong | Chuyện ngoài ruộng
+# Sâm sợ nhổ
+sam: Hôm nay thứ mấy ấy nhỉ?
+thao: Hôm thu hoạch.
+sam: Tớ hỏi thứ mấy cơ mà!
+thao: Thứ mấy thì cũng nhổ thôi.
+# Chín hay chưa
+trau: Củ này chín chưa nhỉ?
+sam: Chưa! Chưa đâu!
+trau: Củ nào biết nói là chín rồi.
+sam: ...
+trau: Giờ im cũng muộn rồi.
+# Sen soi gương
+sen: Hôm nay cánh ta có cong đẹp không?
+kim: Không biết.
+sen: Ngươi nhìn đi chứ.
+kim: Ông đây không cong cổ được. Xương sắt.
+# Tưới nhiều
+chuot: Em tưới rồi, anh khỏi tưới.
+trau: Tôi cũng tưới rồi.
+coc: Tôi tưới từ sáng.
+thao: Ai kéo ta lên bờ với!
+# Chua
+qua: Sao ai ăn tớ cũng nhăn mặt?
+ngo: Vì họ chưa ngộ.
+qua: Ngộ cái gì?
+ngo: Ngộ ra là chưa chín.
+# Ngộ đạo giữa trưa
+ngo: Ta là quả, hay quả là ta?
+sam: Cả hai đều bị hái.
+ngo: Câu này... ta chưa nghĩ tới.
+sam: Tớ nghĩ tới mỗi đêm.
+# Bón phân
+trau: Hôm nay bón Linh Phì nhé.
+sen: Có loại nào thơm không?
+trau: Có loại đỡ thối.
+sen: Vậy bón cho bên kia, gió thổi sang là đủ rồi.
+# Mầm mới
+sam: Có em mầm mới kìa. Chào em!
+thao: Đừng dọa nó.
+sam: Ở đây vui lắm, chỉ có cái ngày cuối thôi.
+thao: Ta bảo đừng dọa nó mà!
+# Đọ chiều cao
+truc: Hôm nay ta cao thêm một đốt.
+thao: Ta cũng cao thêm.
+truc: Bao nhiêu?
+thao: Đủ để che nắng cho con sâu.
+# Sâu bệnh
+meo: Con sâu kia, theo ta về đồn.
+thao: Khoan, nó gãi lưng cho ta.
+meo: Nó đang ăn lưng ngươi.
+thao: Bảo sao mát thế.
+# Hát cho cây
+trau: Lớn nhanh nào em ơi, ò ó o...
+kim: Ông đây lớn rồi, thôi hát.
+trau: Thấy chưa, hát có tác dụng!
+kim: Có. Ông đây lớn vì tức.
+# Nhổ nhầm
+chuot: Em nhổ được củ cải to lắm!
+sam: Tớ mà là củ cải à?
+chuot: Củ cải biết nói! Quý hơn em tưởng!
+sam: Trồng tớ lại. Nhẹ tay. Đầu lên trên!
+# Bù nhìn
+hac: Sao ruộng này không có bù nhìn?
+trau: Có. Gấu đứng ngủ kia kìa.
+hac: Nó có dọa được chim không?
+trau: Chim đậu lên đầu nó ba ngày rồi.
+# Hàng xóm
+sam: Cây bên cạnh ngáy to quá.
+qua: Đấy là gió.
+sam: Gió mà nói mê đòi thêm phân à?
+qua: Thôi được, là tớ.
+# Rùa tưới
+rua: Nước... tới... đây...
+thao: Cụ đi từ hôm nào thế?
+rua: Hôm... nắng.
+thao: Hôm nay mưa rồi cụ ạ.
+rua: Thế... lão... mang... về.
+# Cho sen đi dạo
+sen: Ta muốn đi chơi.
+trau: Cô có rễ mà.
+sen: Thì bê cả ao theo.
+trau: Để tôi hỏi cái ao có rảnh không.
+# Xem ai quý
+sen: Ta quý vì ta đẹp.
+qua: Tớ quý vì tớ bổ.
+kim: Ông đây quý vì ông cứng.
+sam: Tớ không quý đâu. Đừng ai nhìn tớ.
+# Ô mới khai
+trau: Hôm nay có ô đất mới!
+coc: Đào xem có tiền không.
+trau: Đất để trồng, không để đào.
+coc: Thế trồng một đồng, mai xem lên mấy.
+# Cuốc mòn
+trau: Bác xem hộ cái cuốc, sao nó ngắn dần?
+tr: Đất ăn.
+trau: Đất cũng biết ăn à?
+tr: Biết. Còn không trả tiền.
+
+== cau | Câu cá, câu mây
+# Được cá chưa
+bt: Ông câu được gì chưa ạ?
+ol: Được yên tĩnh.
+bt: Thế giờ ông câu gì nữa?
+ol: Câu lại. Cháu vừa làm nó chạy mất.
+# Câu mây
+gh: Dưới mép đảo có cá đâu mà bác câu?
+ol: Lão câu mây.
+gh: Mây ăn mồi gì?
+ol: Ăn thời gian. Ngồi đây lão cho ăn cả buổi rồi.
+# Cắn câu
+ol: Cắn rồi! To lắm!
+kh: Bỏ cái móc ra khỏi áo ta.
+ol: Cá này biết nói!
+kh: Ta là khách, vừa xuống thuyền.
+ol: Thôi, thả cho lớn thêm.
+# Mồi câu
+mn: Ông lão, hôm nay có phần của trẫm không?
+ol: Chưa được con nào.
+mn: Còn hộp mồi?
+ol: Giun đấy.
+mn: Trẫm rút lại lòng thương.
+# Con cá năm xưa
+ol: Năm xưa lão câu được con cá dài thế này.
+be: Hôm qua ông bảo dài thế kia mà?
+ol: Nó còn lớn mà cháu.
+be: Lớn trong bụng ông ạ?
+# Rồng ngồi nhờ
+rong: Ngồi câu một mình buồn không?
+ol: Không buồn.
+rong: Để ta gọi mưa cho cá nổi.
+ol: Đừng! Lão... Thôi, ướt rồi.
+# Cần câu mới
+tr: Cần sắt. Bền.
+ol: Nặng thế này sao lão nhấc?
+tr: Không cần nhấc.
+ol: Thế cá cắn thì sao?
+tr: Cá nhấc.
+# Cáo hỏi vay
+cao: Ông lão, bán cho ta con cá.
+ol: Lão chưa câu được.
+cao: Thì ta trả trước, ngươi câu sau.
+ol: Lão nhận từ hồi còn trẻ, giờ vẫn nợ ba đời khách.
+# Trà nguội
+bc: Bác ơi trà nguội rồi, để tôi thay ấm khác.
+ol: Đừng, con cá đang nhìn.
+bc: Con nào?
+ol: Con trong ấm. Lão thả vào để tập.
+# Câu được giày
+ol: Hôm nay được thật rồi!
+be: Cái giày ạ?
+ol: Hôm qua được chiếc trái. Hôm nay chiếc phải.
+be: Mai chắc được cái chân!
+ol: Thôi, mai lão nghỉ.
+# Hạc xem câu
+hac: Người câu kiểu này đến bao giờ?
+ol: Thế ngươi câu thế nào?
+hac: Đứng một chân, chờ.
+ol: Được con nào chưa?
+hac: Được cái mỏi chân.
+# Câu được vì sao
+ol: Đêm qua lão câu được một vì sao!
+ts: Đâu, cho tại hạ xem!
+ol: Lão thả lại rồi.
+ts: Sao bác thả?
+ol: Nó còn bé, chưa biết sáng.
+# Đổi nghề
+coc: Bác câu cả đời được mấy đồng?
+ol: Không đồng nào.
+coc: Sao không đổi nghề?
+ol: Nghề này lão chưa làm được, bỏ sao cam tâm.
+# Dây rối
+cho: Ông ơi em gỡ dây câu giúp ông!
+ol: Đừng, dây đang thẳng.
+cho: Em gỡ xong rồi ạ!
+ol: Đẹp lắm. Giờ gỡ ngươi ra khỏi dây.
+# Thi câu
+gau: Tớ câu bằng tay, được luôn này!
+ol: Cá đấy à?
+gau: Không, tay ông Gánh Hàng.
+gh: Tôi đang rửa mặt!
+
+== hoc | Học hành, thơ phú
+# Bài thơ mới
+ts: Tại hạ vừa làm bài thơ tặng mây.
+dao: Đọc đi!
+ts: Mây ơi mây à, mây trắng như... mây.
+dao: Ta rụng đây.
+# Thi lần thứ chín
+bc: Năm nay cậu thi nữa không?
+ts: Thi chứ. Tám lần trước là để làm quen.
+bc: Quen gì?
+ts: Quen đường đi. Giờ tại hạ nhắm mắt cũng tới trường thi.
+bc: Bảo sao trượt.
+# Dạy hổ đọc
+ts: Chữ này đọc là "phi", nghĩa là bay.
+ho: Phi!
+ts: Giỏi! Hiểu chưa?
+ho: Hiểu rồi. Sao vẫn chưa bay?
+# Trẻ học bài
+ts: Một cộng một bằng mấy?
+bt: Bằng hai cái kẹo ạ.
+ts: Ta không hỏi kẹo.
+bt: Thế thì cháu không tính.
+# Sách ăn được
+nai: Sách của anh ngon quá.
+ts: Trả đây! Tập thơ của tại hạ!
+nai: Tớ ăn hết trang có vần rồi.
+ts: Có trang nào có vần à?
+# Câu đối
+ts: Tại hạ ra vế: "Trâu trắng trông trăng trên trời".
+trau: Tôi màu xanh.
+ts: Đối đi.
+trau: Tôi không nhìn trời, tôi nhìn cỏ.
+ts: Đối chỉnh quá!
+# Ngộ đạo bằng quả
+ts: Ăn quả này là ngộ đạo thật sao?
+ngo: Ngươi ngộ ra điều gì?
+ts: Răng tại hạ yếu.
+ngo: Biết mình là bước đầu.
+# Chữ xấu
+ly: Đơn thuốc này tôi viết rõ lắm mà.
+ts: Tại hạ đọc là "luộc ông thợ rèn".
+ly: "Uống trước giờ ngủ"!
+ts: May, bác ấy vừa chạy thoát.
+# Nghiên mực
+bt: Thầy ơi, sao mặt thầy đen thế?
+ts: Tại hạ ngủ quên trên nghiên mực.
+bt: Trông như viết được chữ ấy ạ.
+ts: Chữ gì?
+bt: Chữ "lười".
+# Học thuộc
+be: Nhân chi sơ, tính bản... bản...
+ts: Bản gì nào?
+be: Bán chè!
+bc: Con bé này học được đấy.
+# Rùa giảng
+rua: Ngày... xưa...
+bt: Dạ!
+rua: Có... một...
+bt: Dạ!
+rua: Hết... giờ. Mai... kể... tiếp.
+# Tập viết
+gau: Tớ viết tên tớ này.
+ts: Đây là một vòng tròn.
+gau: Tên tớ là Ú mà.
+ts: Còn cái dấu?
+gau: Ở nhà trông em.
+# Thư tình hộ
+gh: Cậu viết hộ tôi lá thư cho cô bên phố chợ.
+ts: Viết thế nào?
+gh: Viết là tôi mến cô ấy.
+ts: Xong. Hết hai trang.
+gh: Sao dài thế?
+ts: Trang rưỡi khen tại hạ viết hay.
+# Đọc sách đêm
+ts: Đêm qua tại hạ đọc sách tới sáng.
+tn: Đọc sách gì hay thế?
+ts: Không biết, đèn tắt từ đầu hôm.
+tn: Sao anh không đi ngủ?
+ts: Sách mở rồi, gập lại phí.
+# Triết lý bên hồ
+ngo: Lá rơi vì gió, hay gió đến vì lá rơi?
+bui: Lá rơi vì con nai vừa húc.
+nai: Tớ xin lỗi.
+ngo: Nai húc vì duyên, hay...
+nai: Vì ngứa đầu.
+# Bình thơ
+ts: Hoa cười, liễu khóc, tại hạ... tại hạ...
+cd: Tại hạ sao?
+ts: Tại hạ bí.
+cd: Câu này hay nhất bài đấy.
