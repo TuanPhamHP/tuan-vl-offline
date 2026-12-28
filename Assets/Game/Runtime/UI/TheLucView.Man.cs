@@ -22,7 +22,7 @@ namespace LacKiem.Runtime.UI
     public sealed partial class TheLucView
     {
         /// <summary>Khu đã có màn khuôn mới; khu khác vẫn dựng bảng cũ</summary>
-        static bool ManMoi(string khu) => khu == "loi" || khu == "dan" || khu == "ruong" || khu == "to";
+        static bool ManMoi(string khu) => khu == "loi" || khu == "dan" || khu == "ruong" || khu == "to" || khu == "suc" || khu == "mo" || khu == "kho";
 
         /// <summary>Bảng cũ ứng với khu (cho khu chưa có màn mới)</summary>
         static string OldRoom(string khu, string the) => khu switch
@@ -156,10 +156,10 @@ namespace LacKiem.Runtime.UI
             mPic = At(new VisualElement { pickingMode = PickingMode.Ignore }, (PIC_W - PIC_W * s) / 2, 0, PIC_W, PIC_H);
             mPic.style.transformOrigin = new TransformOrigin(0, 0); mPic.style.scale = new Scale(new Vector2(s, s)); pic.Add(mPic);
             var div = At(new VisualElement { pickingMode = PickingMode.Ignore }, TAB_W + PIC_W - 5, TOP_H, 6, bh); div.style.backgroundColor = C(VIEN); mFrame.Add(div);
-            // Bảng: phần còn lại, nội dung 901 × 766 đặt giữa
+            // Bảng: phần còn lại, nội dung 901 × 766 giữa theo chiều ngang, theo chiều dọc lệnh lên trên (màn cao hơn mẫu thì phần dư dồn xuống đáy)
             float px = TAB_W + PIC_W + 1, pw = mW - px;
             var panel = At(new VisualElement { pickingMode = PickingMode.Position }, px, TOP_H, pw, bh); mFrame.Add(panel);
-            mBody = At(new VisualElement { pickingMode = PickingMode.Ignore }, (pw - 901) / 2, (bh - PIC_H) / 2, 901, PIC_H); panel.Add(mBody);
+            mBody = At(new VisualElement { pickingMode = PickingMode.Ignore }, (pw - 901) / 2, (bh - PIC_H) * 0.3f, 901, PIC_H); panel.Add(mBody);
             mTitle = null;
             switch (manKhu)
             {
@@ -167,6 +167,9 @@ namespace LacKiem.Runtime.UI
                 case "dan": ManDan(g, t); break;
                 case "ruong": ManRuong(g, t); break;
                 case "to": ManTo(g, t); break;
+                case "suc": ManSuc(g, t); break;
+                case "mo": ManMo(g, t); break;
+                case "kho": ManKho(g, t); break;
             }
             ManTop(t);
             ManToast();
@@ -207,13 +210,9 @@ namespace LacKiem.Runtime.UI
             return mTab;
         }
 
-        /// <summary>
-        /// Luật cấp tòa (kế hoạch mục 5a, agent C mốc C2) đã có chưa. Chưa có thì thẻ Nâng cấp của các màn không hiện (Đan phòng vẫn có thẻ
-        /// nâng lò theo luật hiện tại)
-        /// </summary>
-        const bool NANG_CO = false;
-        /// <summary>Thẻ Nâng cấp của một màn; luật cấp tòa chưa có thì trả thẻ rỗng để ManTabs bỏ qua</summary>
-        static (string id, string icon, string label, string khoa) TheNang => NANG_CO ? ("nang", "nut_nang", "Nâng cấp", null) : (null, null, null, null);
+        /// <summary>Thẻ Nâng cấp của màn khu (khuôn ManNangCap, luật cấp tòa ở docs/thiet-ke/tieu-the-gioi.md mục 11); tòa chưa mở thì khóa</summary>
+        (string id, string icon, string label, string khoa) TheNang(Game g, string toa) =>
+            ("nang", "nut_nang", "Nâng cấp", g.TlToaOpen(toa) ? null : $"{TL.Toa(toa)?.Name} chưa mở.");
 
         /// <summary>Tranh cảnh trong: cao 776 (lố 5 trên dưới), giữa theo chiều ngang khung 660, giữ tỷ lệ tranh</summary>
         void ManCanh(string name)

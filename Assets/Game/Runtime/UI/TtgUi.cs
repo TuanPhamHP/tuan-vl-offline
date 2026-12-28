@@ -68,13 +68,13 @@ namespace LacKiem.Runtime.UI
 
         /// <summary>
         /// Nút hình 116 × 116 (class nut): nền khung_nut, nút chính khung_nut_chinh; hình 68 × 52 ở (24, 15), chữ 20 cách đáy 21. khoa khác null
-        /// thì nút mờ (class mo), chạm chỉ báo lý do qua say. icon null thì vẽ glyph to giữa nút (ô chọn thêm)
+        /// thì nút mờ (class mo), chạm chỉ báo lý do qua say. tex thay cho tranh theo tên icon; nho là nút 90 × 112 (class n4, bốn nút ở Kho)
         /// </summary>
-        public static VisualElement Nut(string icon, string label, Action fn, Action<string> say = null, bool chinh = false, string khoa = null, Texture2D tex = null)
+        public static VisualElement Nut(string icon, string label, Action fn, Action<string> say = null, bool chinh = false, string khoa = null, Texture2D tex = null, bool nho = false)
         {
-            var b = new VisualElement { pickingMode = PickingMode.Position }; b.style.width = NUT; b.style.height = NUT; b.style.flexShrink = 0;
+            var b = new VisualElement { pickingMode = PickingMode.Position }; b.style.width = nho ? 90 : NUT; b.style.height = nho ? 112 : NUT; b.style.flexShrink = 0;
             b.style.backgroundImage = new StyleBackground(TtgArt.Tex(chinh && khoa == null ? "khung_nut_chinh" : "khung_nut")); b.style.unityBackgroundScaleMode = ScaleMode.StretchToFill;
-            var ic = Pic(tex ?? TtgArt.Tex(icon), 68, 52); At(ic, 24, 15); b.Add(ic);
+            var ic = Pic(tex ?? TtgArt.Tex(icon), nho ? 58 : 68, 52); At(ic, nho ? 16 : 24, 15); b.Add(ic);
             var l = Chu(label, 20); l.style.position = Position.Absolute; l.style.left = 0; l.style.right = 0; l.style.bottom = 19; l.style.unityTextAlign = TextAnchor.MiddleCenter; b.Add(l);
             if (khoa != null) { b.style.opacity = 0.6f; ic.style.unityBackgroundImageTintColor = new Color(0.7f, 0.7f, 0.7f); }
             b.RegisterCallback<ClickEvent>(_ => { if (khoa != null) say?.Invoke(khoa); else fn?.Invoke(); });

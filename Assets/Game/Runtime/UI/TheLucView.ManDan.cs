@@ -13,8 +13,8 @@ namespace LacKiem.Runtime.UI
     /// <summary>
     /// Màn Đan phòng (tieu-the-gioi-2.md mục 8, mẫu 1; điểm lệch 10 của kế hoạch: theo mẫu): bốn thẻ nhóm đan Tu vi, Sinh lực, Thể chất,
     /// Ngộ đạo và thẻ Nâng cấp. Hồi Khí Đan, Trúc Cơ Đan ở thẻ Tu vi; kho đan vẫn ở màn Kho. Chọn đan, bậc chủ dược, dẫn dược, hỏa hầu,
-    /// học đan phương, khai lò, hủy mẻ giữ lệnh và điều kiện như bảng cũ. Thẻ Nâng cấp tạm là nâng lò (luật lò hiện tại) đặt trong khuôn
-    /// Nâng cấp, chờ luật cấp tòa.
+    /// học đan phương, khai lò, hủy mẻ giữ lệnh và điều kiện như bảng cũ. Thẻ Nâng cấp là khuôn chung ManNangCap (lò cũ đã gộp vào cấp
+    /// Đan phòng).
     /// </summary>
     public sealed partial class TheLucView
     {
@@ -25,11 +25,12 @@ namespace LacKiem.Runtime.UI
         {
             mTitle = "Đan phòng";
             var tb = ManTabs(("tuvi", "dan_tu_vi_dan", "Tu vi", null), ("sinh", "dan_huyet_khi_dan", "Sinh lực", null), ("the", "dan_kim_cot_dan", "Thể chất", null),
-                ("ngo", "dan_tieu_ngo_dao_dan", "Ngộ đạo", null), ("nang", "nut_nang", "Nâng cấp", null));
+                ("ngo", "dan_tieu_ngo_dao_dan", "Ngộ đạo", null), TheNang(g, "dan"));
             ManCanh("trong_dan_phong");
-            if (t.Brew != null) ManNhanCanh("dan_" + t.Brew.Recipe, $"Lò {Fmt.Num(t.Furnace)} · còn {Fmt.Num(t.Brew.Days)} ngày");
-            else ManNhanCanh("nut_lo", $"Lò {Fmt.Num(t.Furnace)} · đang trống");
-            if (tb == "nang") { DanNang(g, t); return; }
+            int lv = g.TlToaLvl("dan");
+            if (t.Brew != null) ManNhanCanh("dan_" + t.Brew.Recipe, $"Đan phòng cấp {lv} · còn {Fmt.Num(t.Brew.Days)} ngày");
+            else ManNhanCanh("nut_lo", $"Đan phòng cấp {lv} · lò đang trống");
+            if (tb == "nang") { ManNangCap(g, t, "dan"); return; }
             DanLuyen(g, t, tb);
         }
 
@@ -69,7 +70,7 @@ namespace LacKiem.Runtime.UI
             var ing = B(Hang(12), x0, 398);
             double mh = g.TlCount(TL.HerbKey(mc.Id, grade));
             var mcell = O(TtgArt.Tex("duoc_" + mc.Id), $"{Fmt.Num(mh)}/{rd.Main.N}", false, false, mh < rd.Main.N);
-            var gtag = Chu(new[] { "I", "II", "III", "IV" }[grade], 18, "#ffffff"); Ui.Abs(gtag, 4, 2); gtag.style.backgroundColor = C(GO_DAM); Ui.Radius(gtag, 8);
+            var gtag = Chu("bậc " + new[] { "I", "II", "III", "IV" }[grade], 17, "#ffffff"); Ui.Abs(gtag, 4, 2); gtag.style.backgroundColor = C(GO_DAM); Ui.Radius(gtag, 8);
             gtag.style.paddingLeft = gtag.style.paddingRight = 6; mcell.Add(gtag);
             mcell.RegisterCallback<ClickEvent>(_ => MPick(() =>
             {
@@ -145,38 +146,5 @@ namespace LacKiem.Runtime.UI
 
         /// <summary>Số viên một đan phương trong kho, mọi phẩm</summary>
         static double DanCount(Game g, string rid) { double n = 0; for (int q = 0; q < TL.QUALS.Length; q++) n += g.TlCount(TL.PillKey(rid, q)); return n; }
-
-        /* ---------------- Nâng cấp (khuôn mẫu 4; tạm là nâng lò theo luật hiện tại) ---------------- */
-
-        void DanNang(Game g, TlState t)
-        {
-            int cur = (int)t.Furnace; bool max = cur >= TL.FURNACES.Length; var nf = max ? null : TL.FURNACES[cur]; var cf = TL.FURNACES[Math.Max(0, cur - 1)];
-            B(Ten("Nâng cấp Đan phòng"), 30, 20);
-            B(Ld($"Lò đang ở cấp {cur}, tỷ lệ thành khai lò +{Fmt.Num(cf.Bonus)}%. Lò cấp cao hơn cho tỷ lệ thành cao hơn."), 30, 68, 842);
-            for (int i = 0; i < TL.FURNACES.Length && i < 3; i++)
-            {
-                var f = TL.FURNACES[i]; bool here = f.Lvl == cur, next = f.Lvl == cur + 1;
-                var box = B(Hop(next), 30 + i * 284, 116, 268, 226);
-                var ic = At(Hinh("nut_lo", 150, 130), 59, 14); if (f.Lvl > cur + 1 || f.Locked) ic.style.opacity = 0.35f; box.Add(ic);
-                var l1 = Chu($"Lò cấp {f.Lvl} · +{Fmt.Num(f.Bonus)}%", 24); l1.style.unityTextAlign = TextAnchor.MiddleCenter; box.Add(At(l1, 0, 146, 262));
-                var l2 = X(here ? "Đang dùng" : next ? "Cấp kế" : f.Lvl < cur ? "Đã qua" : "Chưa mở"); l2.style.unityTextAlign = TextAnchor.MiddleCenter; box.Add(At(l2, 0, 182, 262));
-            }
-            B(H("Được gì"), 30, 362);
-            var gb = B(Hop(), 28, 400, 842, 112);
-            if (max) gb.Add(At(X("Lò đã cấp cao nhất."), 24, 38));
-            else
-            {
-                var row = Hang(10); row.Add(X($"Tỷ lệ thành khai lò   +{Fmt.Num(cf.Bonus)}%")); row.Add(X($"›  +{Fmt.Num(nf.Bonus)}%", XANH)); gb.Add(At(row, 24, 38));
-            }
-            string why = max ? "Lò đã cấp cao nhất." : nf.Locked ? $"Lò cấp {nf.Lvl} chưa mở." : t.Lt < nf.Price ? $"Cần {Fmt.Num(nf.Price)} nguyên khí." : null;
-            if (!max)
-            {
-                B(H("Cần"), 30, 532);
-                bool ok = t.Lt >= nf.Price;
-                B(O(TtgArt.Tex("tien_nguyen_khi"), ok ? "đủ" : "thiếu", false, false, !ok), 30, 570);
-                B(X($"{Fmt.Num(nf.Price)} nguyên khí"), 134, 600);
-            }
-            B(Nut("nut_nang", "Nâng cấp", () => MDo(() => g.TlUpgradeFurnace(), "Đã nâng lò."), MSay, true, why), 740, 600);
-        }
     }
 }

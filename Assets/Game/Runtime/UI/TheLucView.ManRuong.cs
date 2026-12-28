@@ -26,11 +26,12 @@ namespace LacKiem.Runtime.UI
         void ManRuong(Game g, TlState t)
         {
             mTitle = "Linh điền";
-            var tb = ManTabs(("ca", "o_ruong", "Cả ruộng", null), ("mot", "cay_huyet_sam_2", "Một ô", t.Plots.Count == 0 ? "Chưa có ô ruộng." : null), TheNang);
+            var tb = ManTabs(("ca", "o_ruong", "Cả ruộng", null), ("mot", "cay_huyet_sam_2", "Một ô", t.Plots.Count == 0 ? "Chưa có ô ruộng." : null), TheNang(g, "ruong"));
             ManCanh("trong_linh_dien");
             int ri = TL.RealmIdx(t.Lvl); var nx = ri + 1 < TL.REALMS.Length ? TL.REALMS[ri + 1] : null;
             ManNhanCanh(null, $"{t.Plots.Count} ô đã mở" + (nx != null && nx.Plots > t.Plots.Count ? $", cảnh {nx.Name} thêm {nx.Plots - t.Plots.Count} ô" : ""));
             if (tb == "mot") { RuongMot(g, t); return; }
+            if (tb == "nang") { ManNangCap(g, t, "ruong"); return; }
             RuongCa(g, t);
         }
 
@@ -177,9 +178,10 @@ namespace LacKiem.Runtime.UI
             var sc = TL.Crop(sowSel); bool sOpen = sc.MinLvl <= t.Lvl; double sN = g.TlCount(TL.SeedKey(sc.Id));
             string sLock = sOpen ? null : $"{sc.Name} mở khi Lõi tới {TL.CoreName(sc.MinLvl)}.";
             var sh = B(Hang(10), 30, 272); sh.style.alignItems = Align.FlexEnd; HangAdd(sh, Chu(sc.Name, 24), 10); if (sc.Alt != null) sh.Add(X(sc.Alt));
-            B(Chu($"Chín sau {Fmt.Num(sc.Ripe)} ngày, mỗi lần thu được {Fmt.Num(sc.Yield)} cây. " +
-                (sLock ?? (sN >= 1 ? $"Còn {Fmt.Num(sN)} hạt trong kho." : $"Hết hạt, gieo thì mua một hạt giá {Fmt.Num(sc.Seed)} nguyên khí.")), 20, sLock != null ? DO : CHU_X, true), 30, 306, 640);
-            if (p.State != "empty" && TL.Crop(p.OrderCrop) is TlCropDef oc) B(Chu($"Linh thú đang hẹn gieo lại {oc.Name}.", 19, CHU_LD), 30, 340);
+            var si = B(new VisualElement { pickingMode = PickingMode.Ignore }, 30, 306, 640);
+            si.Add(Chu($"Chín sau {Fmt.Num(sc.Ripe)} ngày, mỗi lần thu được {Fmt.Num(sc.Yield)} cây. " +
+                (sLock ?? (sN >= 1 ? $"Còn {Fmt.Num(sN)} hạt trong kho." : $"Hết hạt, gieo thì mua một hạt giá {Fmt.Num(sc.Seed)} nguyên khí.")), 20, sLock != null ? DO : CHU_X, true));
+            if (p.State != "empty" && TL.Crop(p.OrderCrop) is TlCropDef oc) si.Add(Chu($"Linh thú đang hẹn gieo lại {oc.Name}.", 19, CHU_LD));
             if (p.State == "empty")
                 B(Loc("nut_gieo", "Gieo hạt", true, () => { if (sLock != null) MSay(sLock); else MDo(() => g.TlSow(id, sc.Id), $"Đã gieo {sc.Name}."); }), 700, 284);
             else
@@ -189,32 +191,33 @@ namespace LacKiem.Runtime.UI
             }
             // Bậc chờ: chạm ô chỉ chọn để đọc, bấm Hẹn thu mới đặt lệnh (chủ dự án 25/12/2026)
             if (gradePlot != id || gradeSel < 0 || gradeSel >= TL.GRADES.Length) { gradePlot = id; gradeSel = (int)p.OrderGrade; }
-            B(H("Đợi tới bậc"), 30, 380);
-            var gr2 = B(Hang(10), 30, 416); string ord = p.OrderCrop ?? p.Crop ?? "thanh_linh_thao";
+            B(H("Đợi tới bậc"), 30, 392);
+            var gr2 = B(Hang(10), 30, 428); string ord = p.OrderCrop ?? p.Crop ?? "thanh_linh_thao";
             for (int k = 0; k < TL.GRADES.Length; k++)
             {
                 int kk = k; var cell = O(TtgArt.Tex("duoc_" + ord), new[] { "I", "II", "III", "IV" }[k], gradeSel == k, false, false, 80, 80, 58);
                 cell.RegisterCallback<ClickEvent>(_ => MPick(() => gradeSel = kk)); HangAdd(gr2, cell, 14);
             }
             var gd = TL.GRADES[gradeSel]; var oc2 = TL.Crop(ord);
-            B(Chu(gd.Name, 24), 420, 410);
+            B(Chu(gd.Name, 24), 420, 422);
             if (oc2 != null) B(Chu(gradeSel == 0 ? $"Thu ngay khi {oc2.Name} chín, sau {Fmt.Num(oc2.Ripe)} ngày, bán giá gốc."
-                : $"Thu khi {oc2.Name} đủ {Fmt.Num(Math.Ceiling(gd.From * oc2.Ripe))} ngày tuổi, bán giá gấp {gd.PriceK.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture).Replace('.', ',')} lần bậc Thường.", 20, CHU_X, true), 420, 444, 260);
-            B(Chu($"Đang hẹn thu ở bậc {TL.GRADES[(int)p.OrderGrade].Name}.", 19, CHU_LD), 30, 506);
+                : $"Thu khi {oc2.Name} đủ {Fmt.Num(Math.Ceiling(gd.From * oc2.Ripe))} ngày tuổi, bán giá gấp {gd.PriceK.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture).Replace('.', ',')} lần bậc Thường.", 20, CHU_X, true), 420, 456, 260);
+            B(Chu($"Đang hẹn thu ở bậc {TL.GRADES[(int)p.OrderGrade].Name}.", 19, CHU_LD), 30, 518);
             string gw = gradeSel == (int)p.OrderGrade ? $"Đã hẹn thu ở bậc {gd.Name}." : null;
-            B(Loc("nut_thu", "Hẹn thu", gw == null, () => { if (gw != null) MSay(gw); else MDo(() => g.TlSetOrder(id, p.OrderCrop, gradeSel), $"Thu khi đạt {gd.Name}."); }), 700, 420);
+            B(Loc("nut_thu", "Hẹn thu", gw == null, () => { if (gw != null) MSay(gw); else MDo(() => g.TlSetOrder(id, p.OrderCrop, gradeSel), $"Thu khi đạt {gd.Name}."); }), 700, 432);
             // Người trồng ô này, tự bón
             var farmer = g.TlFarmerOf(idx);
-            B(Hop(), 28, 548, 580, 86);
-            B(Hinh(farmer != null ? $"linhthu_{farmer.Kind ?? TL.KindOf(farmer.Id)}" : "do_trong", 56, 72), 40, 554);
-            B(X(farmer != null ? $"{farmer.Name} trồng ô này" : "Chưa có linh thú trồng ô này"), 110, 556);
-            B(Chu(p.OrderFert ? "Linh thú tự bón Linh Phì cho ô này" : "Linh thú không tự bón ô này", 19, CHU_LD), 110, 592);
-            B(Loc("nut_bon", p.OrderFert ? "Tự bón: bật" : "Tự bón: tắt", p.OrderFert, () => MDo(() => g.TlSetOrderFert(id, !p.OrderFert))), 626, 566);
+            B(Hop(), 28, 556, 580, 80);
+            B(Hinh(farmer != null ? $"linhthu_{farmer.Kind ?? TL.KindOf(farmer.Id)}" : "do_trong", 56, 68), 40, 562);
+            B(X(farmer != null ? $"{farmer.Name} trồng ô này" : "Chưa có linh thú trồng ô này"), 110, 562);
+            B(Chu(p.OrderFert ? "Linh thú tự bón Linh Phì cho ô này" : "Linh thú không tự bón ô này", 19, CHU_LD), 110, 596);
+            B(Loc("nut_bon", p.OrderFert ? "Tự bón: bật" : "Tự bón: tắt", p.OrderFert, () => MDo(() => g.TlSetOrderFert(id, !p.OrderFert))), 626, 572);
             // Nút ô: Nhổ, Chữa, Bón, Thu
             int ripeN = 0; foreach (var x in t.Plots) if (x.State == "ripe") ripeN++;
             double fert = g.TlCount(TL.GoodKey(TL.FERT));
-            if (p.State == "grow" || p.State == "sick") B(MConfirm("nho" + id, "nut_nho", "Nhổ", "Bấm lần nữa: nhổ cây, không nhận gì", () => g.TlHarvest(id, true)), 374, 646);
-            if (p.State == "sick") B(Nut("nut_hoa", "Chữa", () => MDo(() => g.TlCure(id)), MSay, true), 500, 646);
+            float bx = 500;
+            if (p.State == "sick") { B(Nut("nut_hoa", "Chữa", () => MDo(() => g.TlCure(id)), MSay, true), bx, 646); bx -= 126; }
+            if (p.State == "grow" || p.State == "sick") B(MConfirm("nho" + id, "nut_nho", "Nhổ", "Bấm lần nữa: nhổ cây, không nhận gì", () => g.TlHarvest(id, true)), bx, 646);
             B(Nut("nut_bon", $"Bón ({Fmt.Num(fert)})", () => MDo(() => g.TlFertilize(id), $"Đã bón: {TL.FERT_DAYS} ngày tới cây lớn gấp đôi."), MSay, false,
                 (p.State == "grow" || p.State == "ripe") && p.Fert <= 0 ? null : "Ô này chưa bón được."), 626, 646);
             B(Nut("nut_thu", "Thu", () => MDo(() => g.TlHarvest(id)), MSay, p.State == "ripe", p.State == "ripe" ? null : "Chưa chín."), 752, 646);

@@ -33,9 +33,10 @@ namespace LacKiem.Runtime.UI
             mTitle = "Tổ Linh Thú";
             var sd = TlDiscOf(t, selDisc); if (sd == null && t.Disciples.Count > 0) { sd = Herd(t)[0]; }
             var tb = ManTabs(("ds", "linhthu_meo", "Cả đàn", null), ("the", sd != null ? $"linhthu_{KindOf(sd)}" : "linhthu_trau", "Một con", sd == null ? "Tổ còn trống. Sang thẻ Hóa sinh để giữ lại một con." : null),
-                ("hoa", "do_nuoi", "Hóa sinh", null), TheNang);
+                ("hoa", "do_nuoi", "Hóa sinh", null), TheNang(g, "to"));
             ManCanh("trong_to_linh_thu");
             var lv = TL.Realm(t.Lvl);
+            if (tb == "nang") { ManNangCap(g, t, "to"); return; }
             if (tb == "the") { selDisc = sd.Id; ToMot(g, t, sd); return; }
             if (tb == "hoa") { ManNhanCanh(null, $"Lượt mới sau {Fmt.Num(Math.Max(0, t.Refresh - t.Day))} ngày"); ToHoa(g, t, lv); return; }
             ToDan(g, t, lv);
@@ -210,22 +211,21 @@ namespace LacKiem.Runtime.UI
                 Label Mid(string s, int size, string col, float y) { var l = Chu(s, size, col, true); l.style.unityTextAlign = TextAnchor.UpperCenter; card.Add(At(l, 10, y, 246)); return l; }
                 Mid(d.Name, 26, CHU, 180);
                 if (kd != null) { Mid(kd.Name, 21, XANH, 216); Mid("hợp " + (TL.Job(kd.Job)?.Name ?? kd.Job).ToLowerInvariant(), 19, CHU_X, 246); Mid(kd.Lore, 18, CHU_LD, 274); }
-                float y = 386;
+                float y = 362;
                 foreach (var (nm, v) in new[] { ("Linh căn", d.Root), ("Ngộ tính", d.Wit), ("Thể lực", d.Body) })
                 {
-                    card.Add(At(Chu(nm, 19, CHU_X), 14, y)); card.Add(At(Thanh(v / 100, "#8cc460", null, 18), 100, y + 5, 112)); card.Add(At(Chu(Fmt.Num(v), 19), 222, y)); y += 32;
+                    card.Add(At(Chu(nm, 19, CHU_X), 14, y)); card.Add(At(Thanh(v / 100, "#8cc460", null, 18), 100, y + 5, 112)); card.Add(At(Chu(Fmt.Num(v), 19), 222, y)); y += 30;
                 }
-                card.Add(At(Chu($"Tiềm năng {Fmt.Num(d.Pot)}", 22), 14, y + 4));
-                card.Add(At(Chu($"phí {Fmt.Num(TL.RecruitFee(d.Root, d.Wit, d.Body))} nguyên khí", 19, CHU_LD), 14, y + 38));
+                card.Add(At(Chu($"Tiềm năng {Fmt.Num(d.Pot)}", 22), 14, y + 2));
+                card.Add(At(Chu($"phí {Fmt.Num(TL.RecruitFee(d.Root, d.Wit, d.Body))} nguyên khí", 19, CHU_LD), 14, y + 36));
                 card.RegisterCallback<ClickEvent>(_ => MPick(() => candSel = id));
             }
             if (t.Candidates.Count == 0) B(X("Lượt này không còn luồng linh khí nào chờ."), 30, 90);
-            B(X($"Hai luồng không chọn tan về thức hải, lần sau lại mọc tai khác. Lượt mới tự ra sau {Fmt.Num(Math.Max(0, t.Refresh - t.Day))} ngày.", CHU_X, true), 30, 630, 560);
+            B(X($"Hai luồng không chọn tan về thức hải, lần sau lại mọc tai khác. Lượt mới tự ra sau {Fmt.Num(Math.Max(0, t.Refresh - t.Day))} ngày; hóa sinh lại ngay tốn {Fmt.Num(TL.RerollFee(t.Lvl))} nguyên khí.", CHU_X, true), 30, 630, 560);
             B(Nut("do_nuoi", "Lại", () => MDo(() => g.TlReroll(), "Ba luồng linh khí mới đang mọc tai."), MSay, false, g.TlRerollWhy()), 626, 628);
             bool full = t.Disciples.Count >= lv.Disciples; string pick = t.Candidates.Find(x => x.Id == candSel)?.Name;
             B(Nut("nut_hoa", "Giữ", () => MDo(() => g.TlRecruit(candSel), $"{pick} đã vào tổ, đang chọn chỗ nằm."), MSay, true,
                 full ? $"Tổ ở cảnh {lv.Name} chỉ đủ chỗ nằm cho {lv.Disciples} linh thú." : candSel < 0 ? "Chọn một con." : null), 752, 628);
-            B(X($"Lại: {Fmt.Num(TL.RerollFee(t.Lvl))} nguyên khí", CHU_LD), 626, 600);
         }
     }
 }
