@@ -30,8 +30,13 @@ namespace LacKiem.Runtime
         const double TALK_R = 3.5;
         HudIcon portraitArt, tgtArt, questFoldArt, autoArt;
         Label lvlTxt, mmName, mmXY, questTitle, bountyTxt, infoTxt, qHpN, qMpN, qAutoN, bountyDay;
-        /// <summary>Tab Truy nã: hàng số lần hôm nay và nút Bắt đầu, Dừng tự làm truy nã (Bot.Hunt)</summary>
+        /// <summary>Tab Truy nã: hàng số lần truy nã quái hôm nay và nút Bắt đầu, Dừng tự làm truy nã quái (Bot.Hunt)</summary>
         VisualElement bountyRow; Button bountyBtn;
+        /// <summary>
+        /// Tab Truy nã, dưới truy nã quái: dòng truy nã sát thủ và hàng nút Bắt đầu, Dừng một lượt sát thủ của auto (Bot.KillerRun, chủ dự án
+        /// 28/12/2026); chỉ hiện lúc Bộ đầu công bố, đang truy hay auto đang đi lượt sát thủ
+        /// </summary>
+        VisualElement stRow; Button stBtn; Label stTxt, stDay; bool stShown;
         /// <summary>Tab Nhiệm vụ, dưới các việc đang theo dõi: hàng số việc sư môn hôm nay và nút Bắt đầu, Dừng tự làm việc sư môn (Bot.SectRun); chỉ hiện khi đã nhập môn</summary>
         VisualElement sectRow; Button sectBtn; Label sectDay; bool sectShown;
         /// <summary>Nút Bắt đầu, Dừng của truy nã và sư môn: gấp 1,5 nút cũ (cao 24, chữ 12; chủ dự án 27/12/2026); rộng tối thiểu vừa chữ "Bắt đầu" để đổi sang "Dừng" không xô hàng</summary>
@@ -235,6 +240,8 @@ namespace LacKiem.Runtime
             bountyTxt = Ui.UseBold(Lbl("", 14, "#fff3d6")); questBody.Add(bountyTxt);
             bountyRow = RunRow(out bountyDay, out bountyBtn, () => app?.ToggleHunt());
             questBody.Add(bountyRow);
+            stTxt = Ui.UseBold(Lbl("", 14, "#fff3d6")); stTxt.style.marginTop = 8; questBody.Add(stTxt);
+            stRow = RunRow(out stDay, out stBtn, () => app?.ToggleKiller()); questBody.Add(stRow);
             BuildParty();
             questBox.Add(questBody); questBox.Add(partyStrip); hud.Add(questBox);
             QuestShow();
@@ -970,6 +977,7 @@ namespace LacKiem.Runtime
             track.style.display = questTab == 0 ? DisplayStyle.Flex : DisplayStyle.None;
             sectRow.style.display = questTab == 0 && sectShown ? DisplayStyle.Flex : DisplayStyle.None;
             bountyTxt.style.display = bountyRow.style.display = questTab == 1 ? DisplayStyle.Flex : DisplayStyle.None;
+            stTxt.style.display = stRow.style.display = questTab == 1 && stShown ? DisplayStyle.Flex : DisplayStyle.None;
             partyBody.style.display = questTab == 2 ? DisplayStyle.Flex : DisplayStyle.None;
             partyStrip.style.display = partyCount > 0 && (!open || questTab != 2) ? DisplayStyle.Flex : DisplayStyle.None;
             for (int i = 0; i < questTabs.Count; i++)
@@ -1221,14 +1229,23 @@ namespace LacKiem.Runtime
             }
             else lastTgt = -1;
 
-            // Truy nã (tab thứ hai của bảng nhiệm vụ)
+            // Truy nã (tab thứ hai của bảng nhiệm vụ): truy nã quái, dưới là truy nã sát thủ. Nhãn tab giữ "Truy nã" vì tab chứa cả hai loại [Đ]
+            bool ks = bot.KillerRun || g.StState >= 1 || (c.Lvl >= SatThu.LVL_MIN && SatThu.KillerOpen(c.Epoch));
+            if (ks != stShown) { stShown = ks; QuestShow(); }
             if (questTab == 1)
             {
                 var bo = c.Bounty;
-                SetText(bountyTxt, !bo.On ? "Chưa nhận truy nã."
-                    : bo.N >= bo.Need ? $"Đủ số truy nã {World.MOBS[bo.Mob]?.Name}, về trấn trả." : $"{World.MOBS[bo.Mob]?.Name}: {Fmt.Num(bo.N)}/{Fmt.Num(bo.Need)}");
+                SetText(bountyTxt, !bo.On ? "Chưa nhận truy nã quái."
+                    : bo.N >= bo.Need ? $"Đủ số truy nã quái {World.MOBS[bo.Mob]?.Name}, về trấn trả." : $"Truy nã quái {World.MOBS[bo.Mob]?.Name}: {Fmt.Num(bo.N)}/{Fmt.Num(bo.Need)}");
                 SetText(bountyDay, $"Hôm nay đã trả {Fmt.Num(g.BountyToday())} lần");
                 string hl = bot.Hunt ? "Dừng" : "Bắt đầu"; if (bountyBtn.text != hl) bountyBtn.text = hl;
+                if (ks)
+                {
+                    double st = g.StState; var sp = g.StPosNow;
+                    SetText(stTxt, st == 2 ? $"Truy nã sát thủ: đã hạ {g.StKillerName}, về Bộ đầu trả." : st == 1 ? $"Truy nã sát thủ: {g.StKillerName} ở {sp?.MapName}, còn {Mmss(g.StLeft)}." : "Truy nã sát thủ: Bộ đầu đang công bố.");
+                    SetText(stDay, "Auto đi một lượt");
+                    string kl = bot.KillerRun ? "Dừng" : "Bắt đầu"; if (stBtn.text != kl) stBtn.text = kl;
+                }
             }
             // Dòng sư môn (tab Nhiệm vụ): chỉ hiện khi đã nhập môn
             bool so = g.SectTaskOpen; if (so != sectShown) { sectShown = so; QuestShow(); }

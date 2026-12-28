@@ -43,10 +43,11 @@ namespace LacKiem.Sim
         public string StKillerMob => stKillerId != 0 ? MobAlive(stKillerId)?.Def.Id : null;
         public string StKillerName => SatThu.KillerName((int)C.Mats[SatThu.K_SUR], (int)C.Mats[SatThu.K_FIR]);
         /// <summary>Lý do Bộ đầu chưa giao việc truy nã sát thủ; null là giao được: đứng gần Bộ đầu, cấp 20, thứ Hai tới thứ Năm 20 tới 24 giờ, chưa có việc, đã qua 5 phút kể từ lần nhận trước</summary>
-        public string StWhy()
+        public string StWhy() => !Near("bounty") ? "Phải đứng gần Bộ đầu." : StOfferWhy();
+        /// <summary>Như StWhy nhưng không xét chỗ đứng: nút tự làm truy nã sát thủ của auto (Bot.MatThat.cs) hỏi trước khi về Bộ đầu; null là tới Bộ đầu thì nhận được</summary>
+        public string StOfferWhy()
         {
             var c = C;
-            if (!Near("bounty")) return "Phải đứng gần Bộ đầu.";
             if (StState >= 1) return "Các hạ đang truy nã " + StKillerName + ", hạ xong hãy quay lại.";
             if (c.Lvl < SatThu.LVL_MIN) return $"Kinh nghiệm các hạ còn kém, đạt cấp {Js.Grp(SatThu.LVL_MIN)} hãy đến tìm ta.";
             if (!SatThu.KillerOpen(c.Epoch)) return SatThu.SAY_CLOSED;

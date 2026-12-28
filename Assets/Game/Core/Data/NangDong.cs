@@ -55,7 +55,7 @@ namespace LacKiem.Data
             new NdTask { Id = KILL, Name = "Hạ quái hợp cấp", Need = 300, Pts = 15 },
             new NdTask { Id = SUMON, Name = "Làm xong việc sư môn", Need = 5, Pts = 15, NeedSect = true },
             new NdTask { Id = THU, Name = "Đưa thư cho Dã Tẩu", Need = 5, Pts = 15 },
-            new NdTask { Id = TRUY_NA, Name = "Trả truy nã ở Bộ đầu", Need = 1, Pts = 15 },
+            new NdTask { Id = TRUY_NA, Name = "Trả truy nã quái ở Bộ đầu", Need = 1, Pts = 15 },
             new NdTask { Id = CAY, Name = "Thu hoạch cây trồng", Need = 4, Pts = 15 },
             new NdTask { Id = TANG_KIEM, Name = "Vào Tàng Kiếm Sơn Trang", Need = 1, Pts = 15 },
             new NdTask { Id = TTG, Name = "Thăm Tiểu Thế Giới", Need = 1, Pts = 15 },

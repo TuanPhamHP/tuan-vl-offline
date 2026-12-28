@@ -1,6 +1,7 @@
-// Truy nã (chủ dự án 25/12/2026, Economy.BOUNTY_*): không giới hạn số lần mỗi ngày (26/12/2026), bộ đếm về 0 lúc 00:00 và lệnh dở qua
+// Truy nã quái (chủ dự án 25/12/2026, Economy.BOUNTY_*): không giới hạn số lần mỗi ngày (26/12/2026), bộ đếm về 0 lúc 00:00 và lệnh dở qua
 // nửa đêm tính cho ngày mới; lần bội của 5 phải hạ 20 × số lần con và thêm 22 bạc × số lần, kinh nghiệm bằng số con phải hạ nhân kinh
-// nghiệm một con quái cùng cấp; auto tự làm truy nã (Bot.Hunt), dừng khi người chơi tự đi.
+// nghiệm một con quái cùng cấp; auto tự làm truy nã quái (Bot.Hunt), dừng khi người chơi tự đi. Chủ dự án 28/12/2026: tự làm truy nã quái
+// không xen truy nã sát thủ; sát thủ là nút riêng (Bot.KillerRun) đi đúng một lượt rồi làm tiếp việc cũ.
 using System;
 using LacKiem.Bot;
 using LacKiem.Core;
@@ -25,7 +26,6 @@ namespace LacKiem.Tests
             g.Player.X = n.X; g.Player.Y = n.Y + 1;
         }
         static double NextMidnight(Game g) => (Economy.DayOf(g.C.Epoch) + 1) * 86400e3 - Economy.TZ_OFFSET_H * 3600e3;
-
         [Test]
         public void KhongGioiHanLanMoiNgayVaLenhLon()
         {
@@ -110,6 +110,87 @@ namespace LacKiem.Tests
             // Không giới hạn số lần mỗi ngày (26/12/2026): đã trả 60 lần hôm nay vẫn bắt đầu được
             c.Bounty.On = false; c.Mats[Economy.K_BOUNTY_DAY] = Economy.DayOf(c.Epoch); c.Mats[Economy.K_BOUNTY_N] = 60;
             Assert.IsNull(b.StartHunt()); Assert.IsTrue(b.On && b.Hunt);
+        }
+    }
+
+    /// <summary>
+    /// Tự làm truy nã quái và nút một lượt truy nã sát thủ trên thế giới JX2 (Bộ đầu ở năm thành, điểm sát thủ theo killer_pos.txt; chủ dự án
+    /// 28/12/2026): Bot.Hunt không xen sát thủ, Bot.KillerRun đi đúng một lượt rồi làm tiếp việc cũ
+    /// </summary>
+    public class TruyNaAutoJx2Tests
+    {
+        bool jx2Was;
+        [SetUp] public void Jx2() { jx2Was = World.JX2_ONLY; World.JX2_ONLY = true; }
+        [TearDown] public void Restore() => World.JX2_ONLY = jx2Was;
+        static double At(int y, int mo, int d, int h, int mi) => new DateTimeOffset(y, mo, d, h, mi, 0, TimeSpan.FromHours(7)).ToUnixTimeMilliseconds();
+        /// <summary>Nhân vật thử nhanh Dương Gia cấp 20, auto chỉ đánh và nhặt (như AutoTuLamTruyNaRoiDungKhiTuDi), đồng hồ game đặt ở epoch</summary>
+        static (Game G, LacKiem.Bot.Bot B) HuntChar(double epoch)
+        {
+            var c = Chars.SimChar("Bổ khoái", BotConfig.DefaultBot(), "tho"); c.Bot.AutoQuest = false; var g = new Game(c, 7);
+            c.Lvl = 20; Assert.IsTrue(g.TestBoost("duonggia")); c.Lvl = 20; c.Epoch = epoch; g.Refresh();
+            return (g, new LacKiem.Bot.Bot(g));
+        }
+        /// <summary>Chạy game và auto từng nhịp 0,05 giây tới khi until đúng hay hết max nhịp; each chạy sau mỗi nhịp</summary>
+        static void Run(Game g, LacKiem.Bot.Bot b, Func<bool> until, int max, Action each = null)
+        {
+            for (int i = 0; i < max && !until(); i++) { g.Tick(0.05); b.Tick(0.05); foreach (var e in g.Events) b.OnEvent(e); g.Events.Clear(); each?.Invoke(); }
+        }
+
+        [Test]
+        public void TruyNaQuaiKhongXenTruyNaSatThu()
+        {
+            // Chủ dự án 28/12/2026 ("tôi dùng auto truy nã nó cứ làm lộn xộn"): tự làm truy nã quái lúc Bộ đầu đang công bố sát thủ (thứ Hai
+            // 20:30) không tự nhận sát thủ, vẫn nhận, hạ đủ và trả lệnh quái; cả lượt chỉ ghé thành của bãi, không chạy sang thành khác
+            var (g, b) = HuntChar(At(2026, 12, 28, 20, 30)); var c = g.C;
+            Assert.IsTrue(SatThu.KillerOpen(c.Epoch)); Assert.GreaterOrEqual(c.Lvl, SatThu.LVL_MIN);
+            Assert.IsNull(b.StartHunt());
+            bool took = false; var towns = new System.Collections.Generic.HashSet<string>();
+            Run(g, b, () => g.BountyToday() >= 2, 72000 * 2, () => { took |= g.StState != 0; if (g.Town) towns.Add(g.Map.Def.Id); });
+            Assert.GreaterOrEqual(g.BountyToday(), 2, "chưa trả đủ 2 lệnh truy nã quái (đang: " + b.Status + ")");
+            Assert.IsFalse(took, "tự làm truy nã quái mà auto tự nhận truy nã sát thủ");
+            Assert.IsTrue(SatThu.KillerOpen(c.Epoch), "hết giờ công bố trước khi trả xong, thử lại với giờ sớm hơn");
+            Assert.IsTrue(b.Hunt && !b.KillerRun);
+            Assert.LessOrEqual(towns.Count, 2, "truy nã quái chạy qua nhiều thành: " + string.Join(", ", towns));
+        }
+
+        [Test]
+        public void NutSatThuLamMotLuotRoiQuayLaiTruyNaQuai()
+        {
+            // Nút sát thủ riêng (chủ dự án 28/12/2026): đang tự làm truy nã quái mà bấm thì auto nhận, đi hạ, về trả đúng một lượt sát thủ, rồi
+            // tự tắt cờ và làm tiếp truy nã quái; sau đó không nhận sát thủ mới dù vẫn trong giờ công bố và đã qua 5 phút
+            var (g, b) = HuntChar(At(2026, 12, 28, 20, 30)); var c = g.C;
+            Assert.IsNull(b.StartHunt()); Assert.IsNull(b.StartKiller()); Assert.IsTrue(b.On && b.Hunt && b.KillerRun);
+            // Sát thủ dựng theo mẫu server nên có thể mạnh hơn nhân vật thử: hắn đã đứng trên map thì hạ máu hắn, test luồng của auto chứ không
+            // test sức đánh
+            Run(g, b, () => !b.KillerRun, 72000, () =>
+            {
+                var k = g.Mobs.Find(m => m.Hp > 0 && m.Name == g.StKillerName);
+                if (k != null && k.Hp > k.St.HpMax * 0.05) k.Hp = k.St.HpMax * 0.05;
+            });
+            Assert.IsFalse(b.KillerRun, "chưa xong lượt sát thủ (đang: " + b.Status + ")");
+            Assert.AreEqual(1, c.Mats[SatThu.K_DONE], "trả đúng một lần sát thủ");
+            Assert.AreEqual(0, g.StState); Assert.IsTrue(b.On && b.Hunt, "xong lượt sát thủ mà không quay lại truy nã quái");
+            double at0 = c.Mats[SatThu.K_AT]; bool again = false;
+            // Chạy tới khi đã trả lệnh quái và đã qua 5 phút cách nhau giữa hai lần nhận sát thủ thêm một phút
+            Run(g, b, () => g.BountyToday() >= 1 && c.Epoch - at0 >= (SatThu.COOLDOWN + 60) * 1000, 72000, () => again |= g.StState != 0);
+            Assert.GreaterOrEqual(g.BountyToday(), 1, "quay lại truy nã quái mà chưa trả được lệnh quái (đang: " + b.Status + ")");
+            Assert.IsFalse(again, "xong lượt mà auto lại nhận sát thủ"); Assert.AreEqual(at0, c.Mats[SatThu.K_AT]); Assert.AreEqual(1, c.Mats[SatThu.K_DONE]);
+            Assert.IsTrue(SatThu.KillerOpen(c.Epoch), "hết giờ công bố trước khi trả xong, thử lại với giờ sớm hơn");
+            Assert.IsTrue(c.Epoch - at0 >= SatThu.COOLDOWN * 1000, "chưa qua 5 phút nên không thử được việc không nhận lại");
+        }
+
+        [Test]
+        public void NutSatThuKhiAutoTatVaNgoaiGioCongBo()
+        {
+            // Ngoài giờ công bố (thứ Sáu): nút báo lý do của Bộ đầu, không bật auto
+            var (g, b) = HuntChar(At(2027, 1, 1, 21, 0));
+            Assert.AreEqual(SatThu.SAY_CLOSED, b.StartKiller()); Assert.IsFalse(b.On || b.KillerRun);
+            // Bấm lúc auto đang tắt: auto bật để đi lượt sát thủ, không bật truy nã quái; người chơi tự di chuyển thì thôi lượt và tắt auto
+            var (g2, b2) = HuntChar(At(2026, 12, 28, 20, 30));
+            Assert.IsNull(b2.StartKiller()); Assert.IsTrue(b2.On && b2.KillerRun && !b2.Hunt);
+            b2.Moved(); Assert.IsFalse(b2.On || b2.KillerRun);
+            // Đang tự làm truy nã quái: tự di chuyển thì dừng cả lượt sát thủ lẫn truy nã quái như trước
+            Assert.IsNull(b2.StartHunt()); Assert.IsNull(b2.StartKiller()); b2.Moved(); Assert.IsFalse(b2.On || b2.KillerRun || b2.Hunt);
         }
     }
 }

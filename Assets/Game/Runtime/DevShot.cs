@@ -1022,7 +1022,7 @@ namespace LacKiem.Runtime
                             if (pick) { tsSect = g.C.Sect; tsBranch = g.C.Branch; tsLvl = g.C.Lvl; g.C.Sect = "tanthu"; g.C.Branch = ""; g.C.Lvl = 10; g.Refresh(); g.Rev++; }
                             app.Talk(nid); shotTag = "talk_" + nid + (pick ? "_tanthu" : ""); pid = "talk";
                             // "talk:<id NPC>#": kèm một lời nhắc (soi toast nổi trên tấm)
-                            if (goods) app.Hud.Toast("Chưa có lệnh truy nã nào hợp sức ngươi.");
+                            if (goods) app.Hud.Toast("Chưa có lệnh truy nã quái nào hợp sức ngươi.");
                         }
                         else { LacKiem.Runtime.UI.NpcShopPanel.NpcId = nid; LacKiem.Runtime.UI.NpcShopPanel.DevPickFirst = pick; pid = "shop-npc"; }
                     }

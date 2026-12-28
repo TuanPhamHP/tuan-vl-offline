@@ -196,7 +196,7 @@ namespace LacKiem.Sim
         void BhBounty()
         {
             var m = C.Mats; if (m == null || m[NgoiSao.K_BT_DAY] == NsDay) return;
-            m[NgoiSao.K_BT_DAY] = NsDay; BhGive(NgoiSao.BOUNTY_N, "Lệnh truy nã lớn đầu tiên trong ngày");
+            m[NgoiSao.K_BT_DAY] = NsDay; BhGive(NgoiSao.BOUNTY_N, "Lệnh truy nã quái lớn đầu tiên trong ngày");
         }
         /// <summary>
         /// SktUse gọi sau khi dùng n bánh Sự kiện tháng: thứ Năm tới Chủ nhật, cấp 73 trở lên, đếm tối đa 60 lần mỗi ngày như đốt pháo hoa, lần thứ

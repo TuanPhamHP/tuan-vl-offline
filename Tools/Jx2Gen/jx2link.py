@@ -59,7 +59,7 @@ FALLBACK_DEFAULT = 'sontac'
 ROLE_KEYS = [(('擂台老板',), 'arena'), (('百晓生',), 'rebirth'), (('药店', '药师', '大夫', '郎中', '药铺'), 'doctor'), (('武器店', '铁匠'), 'smith'),
              (('行脚商人',), 'hanhcuoc'), (('杂货', '货郎'), 'merchant'), (('车夫', '船夫', '驿站'), 'xaphu'), (('门派传送人', '门派接引人'), 'sect'), (('捕头',), 'bounty')]
 HINT = {'doctor': 'Mua thuốc', 'merchant': 'Bán đồ', 'smith': 'Cường hóa, phân giải', 'xaphu': 'Thần hành, bản đồ', 'sect': 'Bái sư, việc sư môn', 'box': 'Rương chứa đồ',
-        'bounty': 'Nhiệm vụ truy nã, lặp lại', 'arena': 'Lôi đài tỉ thí', 'rebirth': 'Trùng sinh', 'dangian': 'Trò chơi dân gian có thưởng',
+        'bounty': 'Truy nã quái, truy nã sát thủ', 'arena': 'Lôi đài tỉ thí', 'rebirth': 'Trùng sinh', 'dangian': 'Trò chơi dân gian có thưởng',
         'hanhcuoc': 'Đổi yếu quyết (từ 18 giờ)', 'yqshop': 'Bán yếu quyết của môn phái',
         'daquy': 'Đục lỗ, khảm đá, ghép đá', 'kinhmach': 'Đột phá cảnh giới kinh mạch',
         'thandu': 'Kích hoạt trang bị Bát Quái', 'congda': 'Tụ Linh Đỉnh, Hào Thạch'}

@@ -338,8 +338,13 @@ namespace LacKiem.Runtime
 
         /* ---------- Điều khiển ---------- */
         public void ToggleBot() { if (B.On) B.Stop(); else B.Start(); }
-        /// <summary>Nút Bắt đầu, Dừng ở tab Truy nã của bảng theo dõi: tự làm truy nã (Bot.StartHunt); không bắt đầu được thì báo lý do</summary>
-        public void ToggleHunt() { if (B.Hunt) B.StopHunt("Dừng truy nã."); else { var why = B.StartHunt(); if (why != null) Hud.Toast(why); } }
+        /// <summary>Nút Bắt đầu, Dừng ở hàng truy nã quái (tab Truy nã) của bảng theo dõi: tự làm truy nã quái (Bot.StartHunt); không bắt đầu được thì báo lý do</summary>
+        public void ToggleHunt() { if (B.Hunt) B.StopHunt("Dừng truy nã quái."); else { var why = B.StartHunt(); if (why != null) Hud.Toast(why); } }
+        /// <summary>
+        /// Nút Bắt đầu, Dừng ở hàng truy nã sát thủ (tab Truy nã) và lựa chọn ở hội thoại Bộ đầu: auto đi một lượt truy nã sát thủ rồi làm tiếp việc
+        /// cũ (Bot.StartKiller, chủ dự án 28/12/2026); không bắt đầu được thì báo lý do
+        /// </summary>
+        public void ToggleKiller() { if (B.KillerRun) B.StopKiller("Dừng truy nã sát thủ."); else { var why = B.StartKiller(); if (why != null) Hud.Toast(why); } }
         /// <summary>Nút Bắt đầu, Dừng ở dòng sư môn (tab Nhiệm vụ) của bảng theo dõi: tự làm việc sư môn (Bot.StartSect); không bắt đầu được thì báo lý do</summary>
         public void ToggleSect() { if (B.SectRun) B.StopSect("Dừng việc sư môn."); else { var why = B.StartSect(); if (why != null) Hud.Toast(why); } }
 

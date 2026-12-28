@@ -462,10 +462,10 @@ namespace LacKiem.Sim
             }
             Log("Đợt " + Js.Grp(st.N + 1) + "/" + Js.Grp(s.Need) + ": " + def.Name + " kéo tới.", "quest");
         }
-        /// <summary>Số lần truy nã đã trả hôm nay (ngày GMT+7 theo đồng hồ nhân vật; đã qua ngày mà chưa đếm thì 0)</summary>
+        /// <summary>Số lần truy nã quái đã trả hôm nay (ngày GMT+7 theo đồng hồ nhân vật; đã qua ngày mà chưa đếm thì 0)</summary>
         public double BountyToday() { var m = C.Mats; return m == null || m[Economy.K_BOUNTY_DAY] != Economy.DayOf(C.Epoch) ? 0 : Math.Max(0, m[Economy.K_BOUNTY_N]); }
-        /// <summary>Lý do chưa nhận được truy nã mới (đang có lệnh); null là nhận được khi đứng cạnh Bổ đầu. Không giới hạn số lần mỗi ngày (26/12/2026)</summary>
-        public string BountyWhy() => C.Bounty.On ? "Đang có một lệnh truy nã chưa trả." : null;
+        /// <summary>Lý do chưa nhận được truy nã quái mới (đang có lệnh); null là nhận được khi đứng cạnh Bổ đầu. Không giới hạn số lần mỗi ngày (26/12/2026)</summary>
+        public string BountyWhy() => C.Bounty.On ? "Đang có một lệnh truy nã quái chưa trả." : null;
         /// <summary>Thứ tự trong ngày của lệnh truy nã đang nhận (1 là lần đầu); lệnh nhận trước khi có giới hạn ngày thì 0</summary>
         public double BountyNth() => C.Mats == null ? 0 : Math.Max(0, C.Mats[Economy.K_BOUNTY_NTH]);
         /// <summary>Lần thứ a trong ngày là lần lớn: bội của Economy.BOUNTY_BIG</summary>
@@ -508,7 +508,7 @@ namespace LacKiem.Sim
             BountyDay(); double a = BountyToday() + 1; c.Mats[Economy.K_BOUNTY_NTH] = a;
             c.Bounty.On = true; c.Bounty.Map = m.Id; c.Bounty.Mob = cp.Mob; c.Bounty.N = 0;
             c.Bounty.Need = BountyBig(a) ? Economy.BOUNTY_BIG_KILL * a : Rng.Int(Economy.BOUNTY_KILL_MIN, Economy.BOUNTY_KILL_MAX);
-            Log($"Nhận truy nã lần {Js.Grp(a)} hôm nay: {Js.Grp(c.Bounty.Need)} {World.MOBS[cp.Mob].Name}.", "quest"); Rev++; return true;
+            Log($"Nhận truy nã quái lần {Js.Grp(a)} hôm nay: {Js.Grp(c.Bounty.Need)} {World.MOBS[cp.Mob].Name}.", "quest"); Rev++; return true;
         }
         /// <summary>
         /// Thưởng nếu trả lệnh đang nhận lúc này: kinh nghiệm bằng số con phải hạ nhân kinh nghiệm một con quái cùng cấp nhân vật, nhân
@@ -537,7 +537,7 @@ namespace LacKiem.Sim
             if (c.Bounty != null && c.Bounty.On && !MobCampAt(c.Bounty.Map, c.Bounty.Mob))
             {
                 c.Bounty.On = false; c.Bounty.N = 0;
-                Log("Quái truy nã cũ không còn ở bãi nào, lệnh truy nã đã hủy. Gặp Bổ đầu nhận lệnh mới.", "quest");
+                Log("Quái của lệnh truy nã quái cũ không còn ở bãi nào, lệnh đã hủy. Gặp Bộ đầu nhận lệnh mới.", "quest");
             }
             var t = c.Sumon?.Task;
             if (t != null && t.On && (t.Kind == "kill" || t.Kind == "collect") && !MobCampAt(t.Map, t.Mob))
@@ -564,7 +564,7 @@ namespace LacKiem.Sim
             if (r.TuVi > 0) { c.TuVi = Math.Min(TuViMax, c.TuVi + r.TuVi); extra += ", " + Js.Grp(r.TuVi) + " điểm luyện"; }
             if (r.TieuY > 0) { c.Mats[ThoiTrang.K_PTS] = Math.Max(0, c.Mats[ThoiTrang.K_PTS]) + r.TieuY; extra += ", " + Js.Grp(r.TieuY) + " Điểm Tiếu Y"; }
             if (r.Boxes > 0 && SktGiveN(r.Boxes, null) > 0) extra += ", " + Js.Num(r.Boxes) + " " + SuKienThang.LOOKS[SuKienThang.HOP].Name;
-            Log("Nhận thưởng truy nã: " + Js.Grp(r.Xp) + " kinh nghiệm, " + Economy.Money(r.Money) + ", " + Js.Grp(r.Iron) + " tinh thiết, " + Js.Grp(r.LsK) + " linh thạch khóa" + extra + ".", "quest");
+            Log("Nhận thưởng truy nã quái: " + Js.Grp(r.Xp) + " kinh nghiệm, " + Economy.Money(r.Money) + ", " + Js.Grp(r.Iron) + " tinh thiết, " + Js.Grp(r.LsK) + " linh thạch khóa" + extra + ".", "quest");
             GainXp(r.Xp); NdAdd(NangDong.TRUY_NA); if (bhBig) BhBounty(); Emit(new QuestEvent()); Rev++; return true;
         }
         public string Describe(Item it) => Items.Q_NAME[(int)it.Q] + " " + Items.ItemName(it);

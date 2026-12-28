@@ -21,7 +21,7 @@ namespace LacKiem.Bot
         public string AutoSect;
         /// <summary>Nhánh tự chọn khi phái có nhánh (BranchDef.Id); rỗng là nhánh đầu của phái</summary>
         public string AutoBranch;
-        /// <summary>Tự nhận và làm nhiệm vụ cốt truyện, thế giới (the-gioi-v2.md mục 4); tắt thì auto chỉ làm chính tuyến, truy nã, luyện công</summary>
+        /// <summary>Tự nhận và làm nhiệm vụ cốt truyện, thế giới (the-gioi-v2.md mục 4); tắt thì auto chỉ làm chính tuyến, truy nã quái, luyện công</summary>
         public bool SideQuests;
         /// <summary>Tự nhận và làm nhiệm vụ sư môn ở sứ giả môn phái (nhiem-vu-v2.md mục 6) khi đã nhập môn; tắt thì auto không đụng tới việc sư môn</summary>
         public bool SectJobs;
@@ -36,7 +36,7 @@ namespace LacKiem.Bot
         /// </summary>
         public bool DailyJobs;
         /// <summary>
-        /// Auto tự làm việc ngoài đánh quái: nhiệm vụ mọi dòng, truy nã, bái sư, về thành mua thuốc, bán đồ, sửa đồ, đổi bãi theo cấp.
+        /// Auto tự làm việc ngoài đánh quái: nhiệm vụ mọi dòng, truy nã quái, bái sư, về thành mua thuốc, bán đồ, sửa đồ, đổi bãi theo cấp.
         /// Chủ dự án chốt 19/12/2026: trong game auto CHỈ tự đánh quái quanh chỗ bật và nhặt đồ, nhiệm vụ làm bằng tay, nên mặc định tắt
         /// và không có công tắc trong Cài đặt. Sim bật lên (Chars.SimChar) để đo nhịp độ cả chương như trước.
         /// </summary>

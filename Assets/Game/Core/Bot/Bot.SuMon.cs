@@ -1,7 +1,7 @@
-// Tự làm việc sư môn (nút Bắt đầu, Dừng ở dòng sư môn của bảng theo dõi, chủ dự án 27/12/2026), theo đúng kiểu tự làm truy nã (Bot.Hunt):
+// Tự làm việc sư môn (nút Bắt đầu, Dừng ở dòng sư môn của bảng theo dõi, chủ dự án 27/12/2026), theo đúng kiểu tự làm truy nã quái (Bot.Hunt):
 // về sứ giả môn phái nhận việc, đi làm (hạ quái, thu vật phẩm, đưa thư), trả việc rồi nhận việc tiếp, lặp tới khi hết lượt trong ngày hay
 // gặp việc không làm được thì dừng hẳn auto kèm một dòng nhật ký nói lý do. Người chơi tự di chuyển, hay chết liên tiếp thì cũng dừng. Không
-// chạy cùng truy nã (bật cái này thì tắt cái kia), không làm nhiệm vụ khác, không mặc, bán, phân giải đồ. Dùng lại luồng sư môn của auto chung
+// chạy cùng truy nã quái (bật cái này thì tắt cái kia), không làm nhiệm vụ khác, không mặc, bán, phân giải đồ. Dùng lại luồng sư môn của auto chung
 // (SectJob, Envoy, WatchSect); không lưu, tải lại game là tắt. Chỉ gọi lệnh công khai của Game (Game.SectTask.cs).
 using System.Collections.Generic;
 using LacKiem.Core;
@@ -13,8 +13,8 @@ namespace LacKiem.Bot
     {
         /// <summary>Đang tự làm việc sư môn (Bot.SuMon.cs); không bật cùng lúc với Hunt</summary>
         public bool SectRun { get; private set; }
-        /// <summary>Đang ở chế độ một việc (tự làm truy nã hay việc sư môn): chỉ làm việc đó, không đi boss thế giới, không đụng tới đồ</summary>
-        bool Errand => Hunt || SectRun;
+        /// <summary>Đang ở chế độ một việc (tự làm truy nã quái, việc sư môn, một lượt truy nã sát thủ): chỉ làm việc đó, không đi boss thế giới, không đụng tới đồ</summary>
+        bool Errand => Hunt || SectRun || KillerRun;
 
         const string SECT_MOVED = "Tự di chuyển nên dừng việc sư môn.";
         const string SECT_NO_SECT = "Chưa nhập môn nên chưa có việc sư môn.";
@@ -23,14 +23,14 @@ namespace LacKiem.Bot
         /// <summary>Lý do của DropSect ("không tới được người nhận thư", "làm mãi không nhích") thành câu dừng</summary>
         static string SectStuckMsg(string why) => "Dừng việc sư môn: " + why + ".";
 
-        /// <summary>Bắt đầu tự làm việc sư môn (bật auto nếu đang tắt, tắt tự làm truy nã); trả lý do không bắt đầu được, null là đã bắt đầu</summary>
+        /// <summary>Bắt đầu tự làm việc sư môn (bật auto nếu đang tắt, tắt tự làm truy nã quái); trả lý do không bắt đầu được, null là đã bắt đầu</summary>
         public string StartSect()
         {
             var g = G; if (g.Testing != null) return "Đang thử võ công.";
             if (!g.SectTaskOpen) return SECT_NO_SECT;
             if (g.SectTaskNow == null && g.SectTaskLeft <= 0) return SectDoneMsg();
             if (!On) Start();
-            Hunt = false; SectRun = true; Paused = 0; deathsAt = new List<double>(); sectN = -1; sectT = 0;
+            Hunt = false; SectRun = true; stWasOff = false; Paused = 0; deathsAt = new List<double>(); sectN = -1; sectT = 0;
             Set("Việc sư môn"); g.Log("Bắt đầu tự làm việc sư môn.", "bot"); return null;
         }
         /// <summary>Dừng tự làm việc sư môn và tắt auto; why là dòng nhật ký nói lý do</summary>
@@ -62,7 +62,7 @@ namespace LacKiem.Bot
             var go = SectRunGoal(); if (go.Map == g.Map.Def.Id) { StopSect("Không thấy bãi quái của việc sư môn, dừng việc sư môn."); return; }
             Set("Lên đường: " + go.Label); if (!g.Travel(go.Map)) StopSect("Không thần hành được tới " + World.MAP[go.Map].Name + ", dừng việc sư môn.");
         }
-        /// <summary>Bãi quái của việc đang làm (hạ quái, thu vật phẩm, không xét cấp như truy nã); việc khác thì ở lại map này (SectWhyTown đưa về thành)</summary>
+        /// <summary>Bãi quái của việc đang làm (hạ quái, thu vật phẩm, không xét cấp như truy nã quái); việc khác thì ở lại map này (SectWhyTown đưa về thành)</summary>
         Goal SectRunGoal()
         {
             var g = G; var t = g.SectTaskNow;

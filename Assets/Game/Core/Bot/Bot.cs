@@ -2,7 +2,7 @@
 /**
  * Auto: đọc trạng thái Game và gọi đúng các lệnh mà người chơi có.
  * Mỗi 0,1 giây chạy think(): đi từ việc gấp nhất xuống việc ít gấp nhất, việc nào cần làm thì làm rồi thoát.
- * Bật auto là tự làm mọi nhiệm vụ: nhận, làm từng bước, trả; hết việc làm được thì truy nã, rồi luyện công.
+ * Bật auto là tự làm mọi nhiệm vụ: nhận, làm từng bước, trả; hết việc làm được thì truy nã quái, rồi luyện công.
  */
 using System;
 using System.Collections.Generic;
@@ -20,7 +20,7 @@ namespace LacKiem.Bot
         public bool Boss;
         public Pt Pt;
         public string Label;
-        /// <summary>Nhiệm vụ sinh ra đích này (null là truy nã, luyện công)</summary>
+        /// <summary>Nhiệm vụ sinh ra đích này (null là truy nã quái, truy nã sát thủ, luyện công)</summary>
         public string Quest;
         /// <summary>NPC đứng ngoài thành cần gặp ở map này (Pt là chỗ NPC đứng); đứng sát thì làm Act (Bot.NgoaiThanh.cs)</summary>
         public string Npc;
@@ -87,9 +87,10 @@ namespace LacKiem.Bot
         /// <summary>Auto chỉ đánh, nhặt quanh chỗ bật; trong phó bản (Tàng Kiếm) cũng vậy, không bỏ ải đi làm nhiệm vụ</summary>
         bool Simple => (!Cfg.AutoQuest && !Errand) || G.Dungeon != null;
         /// <summary>
-        /// Tự làm truy nã (nút Bắt đầu ở tab Truy nã của bảng theo dõi, chủ dự án 25/12/2026): về thành gặp Bổ đầu nhận và trả lệnh, đi tới
-        /// bãi quái truy nã, chỉ đánh quái đó (không giới hạn số lần mỗi ngày); người chơi tự di chuyển, hay chết liên tiếp thì dừng
-        /// hẳn auto. Không lưu: tải lại game là tắt. Không mặc, bán, phân giải đồ, không làm nhiệm vụ khác
+        /// Tự làm truy nã quái (nút Bắt đầu ở hàng truy nã quái của tab Truy nã trên bảng theo dõi, chủ dự án 25/12/2026): về thành gặp Bộ đầu
+        /// nhận và trả lệnh, đi tới bãi quái của lệnh, chỉ đánh quái đó (không giới hạn số lần mỗi ngày); người chơi tự di chuyển, hay chết liên
+        /// tiếp thì dừng hẳn auto. Không lưu: tải lại game là tắt. Không mặc, bán, phân giải đồ, không làm nhiệm vụ khác, không tự nhận truy nã
+        /// sát thủ (chủ dự án 28/12/2026; sát thủ là nút riêng KillerRun, Bot.MatThat.cs)
         /// </summary>
         public bool Hunt { get; private set; }
         double stuckT = 0; Pt lastPos = new Pt(0, 0); Dictionary<double, double> visited = new Dictionary<double, double>(); double kiteT = 0; bool resting = false;
@@ -108,27 +109,31 @@ namespace LacKiem.Bot
             anchor = null; anchorMap = null; backTo = null; reanchor = true; idleSaid = false;
             Set("Bắt đầu"); G.Log("Bật auto.", "bot");
         }
-        public void Stop() { On = false; Hunt = false; SectRun = false; G.C.BotOn = false; G.PickQ = 0; G.Stop(); Set("Đang tắt"); G.Log("Tắt auto.", "bot"); }
+        public void Stop() { On = false; Hunt = false; SectRun = false; KillerRun = false; G.C.BotOn = false; G.PickQ = 0; G.Stop(); Set("Đang tắt"); G.Log("Tắt auto.", "bot"); }
         /// <summary>Người chơi vừa điều khiển tay: nhường quyền vài giây rồi làm tiếp</summary>
         public void Yield(double sec = 4) { if (On) { Paused = sec; Set("Nhường tay lái"); reanchor = true; backTo = null; } }
         /// <summary>
-        /// Người chơi tự di chuyển (phím, joystick, bấm đất, nút Tới nơi): đang tự làm truy nã hay việc sư môn (Bot.SuMon.cs) thì dừng hẳn,
-        /// không thì nhường như Yield
+        /// Người chơi tự di chuyển (phím, joystick, bấm đất, nút Tới nơi): đang tự làm truy nã quái hay việc sư môn (Bot.SuMon.cs) thì dừng hẳn,
+        /// không thì nhường như Yield. Đang đi một lượt truy nã sát thủ thì thôi lượt đó; bấm lúc auto đang tắt thì tắt luôn auto
         /// </summary>
-        public void Moved(double sec = 4) { if (Hunt) StopHunt("Tự di chuyển nên dừng truy nã."); else if (SectRun) StopSect(SECT_MOVED); else Yield(sec); }
-        /// <summary>Bắt đầu tự làm truy nã (bật auto nếu đang tắt); trả lý do không bắt đầu được, null là đã bắt đầu</summary>
+        public void Moved(double sec = 4)
+        {
+            if (KillerRun) { KillerRun = false; G.Log("Tự di chuyển nên thôi truy nã sát thủ.", "bot"); if (stWasOff) { Stop(); return; } }
+            if (Hunt) StopHunt("Tự di chuyển nên dừng truy nã quái."); else if (SectRun) StopSect(SECT_MOVED); else Yield(sec);
+        }
+        /// <summary>Bắt đầu tự làm truy nã quái (bật auto nếu đang tắt); trả lý do không bắt đầu được, null là đã bắt đầu</summary>
         public string StartHunt()
         {
             var g = G; if (g.Testing != null) return "Đang thử võ công.";
-            if (g.C.Lvl < BOUNTY_LVL) return $"Truy nã mở từ cấp {Js.Grp(BOUNTY_LVL)}.";
+            if (g.C.Lvl < BOUNTY_LVL) return $"Truy nã quái mở từ cấp {Js.Grp(BOUNTY_LVL)}.";
             if (!g.C.Bounty.On && g.BountyWhy() != null) return g.BountyWhy();
             if (!On) Start();
-            // Không chạy cùng tự làm việc sư môn: bật truy nã thì tắt việc sư môn
-            SectRun = false; Hunt = true; Paused = 0; deathsAt = new List<double>(); Set("Truy nã"); g.Log("Bắt đầu tự làm truy nã.", "bot"); return null;
+            // Không chạy cùng tự làm việc sư môn: bật truy nã quái thì tắt việc sư môn. Đang đi lượt sát thủ thì xong lượt làm tiếp truy nã quái
+            SectRun = false; Hunt = true; stWasOff = false; Paused = 0; deathsAt = new List<double>(); Set("Truy nã quái"); g.Log("Bắt đầu tự làm truy nã quái.", "bot"); return null;
         }
-        /// <summary>Dừng tự làm truy nã và tắt auto; why là dòng nhật ký nói lý do</summary>
+        /// <summary>Dừng tự làm truy nã quái và tắt auto; why là dòng nhật ký nói lý do</summary>
         public void StopHunt(string why = null) { if (!Hunt) return; if (why != null) G.Log(why, "bot"); Stop(); }
-        /// <summary>Cấp nhận truy nã của auto (như dấu chấm than trên đầu Bổ đầu)</summary>
+        /// <summary>Cấp nhận truy nã quái của auto (như dấu chấm than trên đầu Bộ đầu)</summary>
         const double BOUNTY_LVL = 5;
         public void ResetSession() { Sess = Fresh(); xp0 = TotalXp(G); }
         public PerHourR PerHour() { double h = Math.Max(Sess.T, 1) / 3600; return new PerHourR { Xp = Sess.Xp / h, Money = Sess.Money / h, Kills = Sess.Kills / h }; }
@@ -200,6 +205,8 @@ namespace LacKiem.Bot
             if (NsHold()) return;
             // Boss Hoàng Kim (Bot.HoangKim.cs): cùng luật, đánh boss rồi mở Bảo rương quanh chỗ ra
             if (HkHold(dt)) return;
+            // Một lượt truy nã sát thủ (nút riêng, Bot.MatThat.cs): làm trước truy nã quái, việc sư môn, auto thường; trong phó bản thì chờ ra
+            if (KillerRun && g.Dungeon == null) { ThinkKiller(dt); return; }
             if (Simple) { ThinkSimple(dt); return; }
             if (Hunt) { ThinkHunt(dt); return; }
             if (SectRun) { ThinkSect(dt); return; }
@@ -339,7 +346,8 @@ namespace LacKiem.Bot
             if (Errand && deathsAt.Count >= BotConfig.ANCHOR_DEATHS)
             {
                 deathsAt = new List<double>(); g.Revive(false); deadT = 0;
-                if (Hunt) StopHunt("Chết " + Js.Grp(BotConfig.ANCHOR_DEATHS) + " lần liên tiếp ở bãi truy nã, dừng truy nã.");
+                if (KillerRun) StopKiller("Chết " + Js.Grp(BotConfig.ANCHOR_DEATHS) + " lần liên tiếp khi truy nã sát thủ, thôi lượt này.");
+                else if (Hunt) StopHunt("Chết " + Js.Grp(BotConfig.ANCHOR_DEATHS) + " lần liên tiếp ở bãi truy nã quái, dừng truy nã quái.");
                 else StopSect(SectDeathsMsg());
                 return;
             }
@@ -606,6 +614,7 @@ namespace LacKiem.Bot
         }
         Goal GoalOf()
         {
+            if (KillerRun) return KillerGoal();
             if (Hunt) return HuntGoal();
             if (SectRun) return SectRunGoal();
             // NPC ngoài thành của việc gặp người đứng ngay map này: đi tới đó trước (việc gặp NPC đứng trước bước ngoài bãi như WhyTown)
@@ -615,7 +624,7 @@ namespace LacKiem.Bot
             // Việc hằng ngày của Võ Lâm Sứ Giả, Thương Hội (Bot.SuGia.cs)
             var dg = DailyGoal(); if (dg != null) return dg;
             var bm = c.Bounty.On && !string.IsNullOrEmpty(c.Bounty.Map) ? World.MAP[c.Bounty.Map] : null;
-            if (bm != null && c.Bounty.N < c.Bounty.Need && World.MOBS[c.Bounty.Mob] != null && !MapBanned(bm.Id) && bm.Camps.Exists(x => x.Mob == c.Bounty.Mob && x.Lvl <= MaxLvl() + 1)) return new Goal { Map = c.Bounty.Map, Mob = c.Bounty.Mob, Label = "Truy nã " + World.MOBS[c.Bounty.Mob].Name };
+            if (bm != null && c.Bounty.N < c.Bounty.Need && World.MOBS[c.Bounty.Mob] != null && !MapBanned(bm.Id) && bm.Camps.Exists(x => x.Mob == c.Bounty.Mob && x.Lvl <= MaxLvl() + 1)) return new Goal { Map = c.Bounty.Map, Mob = c.Bounty.Mob, Label = "Truy nã quái " + World.MOBS[c.Bounty.Mob].Name };
             if (!string.IsNullOrEmpty(f.Map) && g.CanTravel(f.Map) && !World.IsTown(f.Map)) return new Goal { Map = f.Map, Label = "Luyện công ở " + World.MAP[f.Map].Name };
             var m = FarmMap();
             return new Goal { Map = m.Id, Label = "Luyện công ở " + m.Name };
@@ -690,7 +699,7 @@ namespace LacKiem.Bot
         {
             var g = G; var t = TownQuestNow();
             // Đã tới map ngoài thành của NPC mà lượt dò ngoài bãi không thấy việc (dò việc mới ngoài bãi có nhịp SIDE_SCAN, chỉ khi hết bước
-            // ngoài bãi): giữ việc đã chọn lúc ở thành tới khi xong, không thì auto quay về thành nhận truy nã rồi lại ra, chạy qua lại mãi
+            // ngoài bãi): giữ việc đã chọn lúc ở thành tới khi xong, không thì auto quay về thành nhận truy nã quái rồi lại ra, chạy qua lại mãi
             if (t == null && !g.Town && tqLast != null && tqLast.Map == g.Map.Def.Id && TaskValid(tqLast) && NpcSafe(World.Npc(tqLast.Npc))) t = tqLast;
             tqLast = t; npcGoalAt = -1; return t;
         }
@@ -839,7 +848,11 @@ namespace LacKiem.Bot
             var g = G; var c = g.C; var f = Cfg; var q = PotPlan(); string here = g.Map.Def.Id;
             // Điểm PK từ 4: lính canh không cho vào thành, auto ở lại bãi (chết rồi hồi sinh ở thành thì mới làm việc trong thành)
             if (g.PkTownBan && !g.Town) { town = null; return ""; }
-            if (Hunt) { town = World.TownWith(here, "bounty"); var sw = StWhyTown(); if (sw != "") return sw; return g.StState == 1 ? "" : !c.Bounty.On ? "nhận truy nã" : c.Bounty.N >= c.Bounty.Need ? "trả truy nã" : ""; }
+            // Lượt truy nã sát thủ: Bộ đầu ở thành gần map đang đứng nhất (trả ở Bộ đầu nào cũng được)
+            if (KillerRun) { town = World.TownWith(here, "bounty"); return KillerWhyTown(); }
+            // Truy nã quái: về Bộ đầu ở thành của bãi đang đứng, nhận lệnh quanh thành đó (Game.AcceptBounty), nên vòng lặp ở yên một thành gần
+            // bãi. Không xen truy nã sát thủ (chủ dự án 28/12/2026: sát thủ đứng khắp nơi, auto chạy sang thành khác rồi nhận lệnh quái ở đó)
+            if (Hunt) { town = World.TownWith(here, "bounty"); return !c.Bounty.On ? "nhận truy nã quái" : c.Bounty.N >= c.Bounty.Need ? "trả truy nã quái" : ""; }
             if (SectRun) return SectWhyTown(out town);
             town = World.TownWith(here, "sect"); if (!string.IsNullOrEmpty(f.AutoSect) && g.CanJoin(f.AutoSect)) return "bái sư";
             town = World.TownWith(here, "doctor");
@@ -854,8 +867,8 @@ namespace LacKiem.Bot
             var sj = SectJob(QuestGoal() == null); if (sj != null) { town = sj.Map; return sj.Label.Substring(0, 1).ToLowerInvariant() + sj.Label.Substring(1); }
             var dj = DailyJob(QuestGoal() == null); if (dj != null) { town = dj.Map; return dj.Label.Substring(0, 1).ToLowerInvariant() + dj.Label.Substring(1); }
             town = World.TownWith(here, "bounty");
-            if (c.Bounty.On && c.Bounty.N >= c.Bounty.Need) return "trả truy nã";
-            if (!c.Bounty.On && c.Lvl >= BOUNTY_LVL && g.BountyWhy() == null && QuestGoal() == null) return "nhận truy nã";
+            if (c.Bounty.On && c.Bounty.N >= c.Bounty.Need) return "trả truy nã quái";
+            if (!c.Bounty.On && c.Lvl >= BOUNTY_LVL && g.BountyWhy() == null && QuestGoal() == null) return "nhận truy nã quái";
             town = null; return "";
         }
 
@@ -869,13 +882,13 @@ namespace LacKiem.Bot
             // NPC nhiệm vụ đứng ngoài thành (Bot.NgoaiThanh.cs) thì lo xong việc trong thành (bán, sửa, mua thuốc…) rồi mới thần hành ra, như
             // lên đường tới bãi: ra ngoài thiếu thuốc thì WhyTown lại gọi về, chạy qua lại mãi giữa thành và map của NPC
             var tq = TownQuest(); if (tq != null && World.IsTown(tq.Map)) { at(tq.Npc, tq.Label, tq.Act); return; }
-            // Việc sư môn (sau nhiệm vụ, trước truy nã): đã ở trong thành thì trả, đưa thư, nhận việc mới luôn
+            // Việc sư môn (sau nhiệm vụ, trước truy nã quái): đã ở trong thành thì trả, đưa thư, nhận việc mới luôn
             var sj = SectJob(true); if (sj != null) { at(sj.Npc, sj.Label, sj.Act); return; }
             var dj = DailyJob(true); if (dj != null) { at(dj.Npc, dj.Label, dj.Act); return; }
             if (c.Lvl >= 5)
             {
-                if (c.Bounty.On && c.Bounty.N >= c.Bounty.Need) { at("bounty", "Trả truy nã", () => g.TurnInBounty()); return; }
-                if (!c.Bounty.On && g.BountyWhy() == null && QuestGoal() == null) { at("bounty", "Nhận truy nã", () => g.AcceptBounty()); return; }
+                if (c.Bounty.On && c.Bounty.N >= c.Bounty.Need) { at("bounty", "Trả truy nã quái", () => g.TurnInBounty()); return; }
+                if (!c.Bounty.On && g.BountyWhy() == null && QuestGoal() == null) { at("bounty", "Nhận truy nã quái", () => g.AcceptBounty()); return; }
             }
             // Kim Xà không bán theo phẩm chất: món thừa là thức ăn dưỡng thành (docs/thiet-ke/kim-xa.md); đồ sư môn, chiến trường cũng giữ lại
             var junk = c.Bag.FindAll(i => i.Q <= f.SellQ && !KimXa.Is(i) && !VanSuc.Is(i) && !ThoiTrang.Is(i) && !TrangBiBo.IsSet(i) && !BatQuai.Is(i));
@@ -929,33 +942,31 @@ namespace LacKiem.Bot
             if (g.NpcGoal == null) g.GoNpc(n.Id);
         }
 
-        /* ---------- Tự làm truy nã (Hunt) ---------- */
-        /// <summary>Hết lượt trong ngày thì dừng; trong thành thì gặp Bổ đầu, lên đường; ngoài bãi thì đánh quái truy nã (DoField theo HuntGoal)</summary>
+        /* ---------- Tự làm truy nã quái (Hunt) ---------- */
+        /// <summary>Không nhận được lệnh thì dừng; trong thành thì gặp Bộ đầu, lên đường; ngoài bãi thì đánh quái của lệnh (DoField theo HuntGoal)</summary>
         void ThinkHunt(double dt)
         {
             var g = G; var c = g.C;
-            if (!c.Bounty.On && g.BountyWhy() != null) { StopHunt(g.BountyWhy() + " Dừng truy nã."); return; }
+            if (!c.Bounty.On && g.BountyWhy() != null) { StopHunt(g.BountyWhy() + " Dừng truy nã quái."); return; }
             if (g.Town && g.Duel == null) { HuntTown(); return; }
             DoField(dt);
         }
         void HuntTown()
         {
-            var g = G; var c = g.C; var b = c.Bounty;
-            // Truy nã sát thủ của Bộ đầu (giờ công bố) làm trước truy nã thường (Bot.MatThat.cs)
-            if (StHuntTown()) return;
-            if (b.On && b.N >= b.Need) { GoTalk("bounty", "Trả truy nã", () => g.TurnInBounty()); return; }
-            if (!b.On) { GoTalk("bounty", "Nhận truy nã", () => { if (!g.AcceptBounty()) StopHunt("Bổ đầu chưa giao được lệnh truy nã nào, dừng truy nã."); }); return; }
-            var go = HuntGoal(); if (go.Map == g.Map.Def.Id) { StopHunt("Không thấy bãi quái truy nã, dừng truy nã."); return; }
-            Set("Lên đường: " + go.Label); if (!g.Travel(go.Map)) StopHunt("Không thần hành được tới " + World.MAP[go.Map].Name + ", dừng truy nã.");
+            var g = G; var b = g.C.Bounty;
+            // Chỉ truy nã quái: truy nã sát thủ là nút riêng (KillerRun, Bot.MatThat.cs), không tự nhận ở đây (chủ dự án 28/12/2026)
+            if (b.On && b.N >= b.Need) { GoTalk("bounty", "Trả truy nã quái", () => g.TurnInBounty()); return; }
+            if (!b.On) { GoTalk("bounty", "Nhận truy nã quái", () => { if (!g.AcceptBounty()) StopHunt("Bộ đầu chưa giao được lệnh truy nã quái nào, dừng truy nã quái."); }); return; }
+            var go = HuntGoal(); if (go.Map == g.Map.Def.Id) { StopHunt("Không thấy bãi của lệnh truy nã quái, dừng truy nã quái."); return; }
+            Set("Lên đường: " + go.Label); if (!g.Travel(go.Map)) StopHunt("Không thần hành được tới " + World.MAP[go.Map].Name + ", dừng truy nã quái.");
         }
         /// <summary>Bãi quái của lệnh đang làm; đã đủ số hay chưa nhận thì ở lại map này (WhyTown đưa về thành)</summary>
         Goal HuntGoal()
         {
             var g = G; var b = g.C.Bounty;
-            var sk = StHuntGoal(); if (sk != null) return sk;
             if (b.On && b.N < b.Need && World.MAP[b.Map ?? ""] != null && World.MOBS[b.Mob ?? ""] != null)
-                return new Goal { Map = b.Map, Mob = b.Mob, Label = "Truy nã " + World.MOBS[b.Mob].Name };
-            return new Goal { Map = g.Map.Def.Id, Label = "Truy nã" };
+                return new Goal { Map = b.Map, Mob = b.Mob, Label = "Truy nã quái " + World.MOBS[b.Mob].Name };
+            return new Goal { Map = g.Map.Def.Id, Label = "Truy nã quái" };
         }
 
         /* ---------- Ngoài bãi ---------- */
@@ -970,7 +981,7 @@ namespace LacKiem.Bot
         const double BUSY_LEAVE = 12, BUSY_HP = 0.5; double busyT = 0;
         /// <summary>
         /// Đang đi tới bãi, vật nhiệm vụ ở map này mà máu còn trên PASS_HP: quái dọc đường đánh thì không đứng lại đánh trả, đi tiếp (chủ dự
-        /// án 26/12/2026: auto làm truy nã đi ngang bãi khác, quái gây hấn làm cả đội đứng lại đánh, mãi không tới bãi nhiệm vụ). Chỉ với quái:
+        /// án 26/12/2026: auto làm truy nã quái đi ngang bãi khác, quái gây hấn làm cả đội đứng lại đánh, mãi không tới bãi nhiệm vụ). Chỉ với quái:
         /// người khác (bot giang hồ, Kind "pc") đánh thì vẫn đánh trả như cũ
         /// </summary>
         const double PASS_HP = 0.3;
@@ -1122,11 +1133,13 @@ namespace LacKiem.Bot
             if (m.Returning == true || m.Hp <= 0 || G.IsProp(m)) return false;
             // Auto không tự đi giết người: bot giang hồ chỉ nhắm khi đang giao chiến với người chơi
             if (!G.PkAutoOk(m)) return false;
+            // Lượt truy nã sát thủ: sát thủ của lượt thì đánh, kể cả khi mẫu của hắn là boss (Bot.MatThat.cs)
+            if (KillerRun && !string.IsNullOrEmpty(go.Mob) && m.Def.Id == go.Mob) return true;
             if (m.Def.Boss == true) return G.Dungeon != null || (go.Boss && go.Mob == m.Def.Id) || (f.Boss && BossOk(m.Def.Id, m.Lvl));
             if (m.Elite == true && !f.Elite) return false;
             // Chỉ đánh và nhặt: quái nào trong vòng quanh chỗ bật auto cũng đánh, không xét cấp (người chơi tự chọn bãi)
             if (Simple) return anchor != null && Dist(m.X, m.Y, anchor.X, anchor.Y) <= BotConfig.ANCHOR_R;
-            // Truy nã, tự làm việc sư môn: quái của lệnh, của việc thì đánh, không xét cấp (Bổ đầu, sứ giả đã chọn bãi hợp cấp, thiếu bãi thì có lúc cao hơn)
+            // Truy nã quái, tự làm việc sư môn: quái của lệnh, của việc thì đánh, không xét cấp (Bộ đầu, sứ giả đã chọn bãi hợp cấp, thiếu bãi thì có lúc cao hơn)
             if (Errand && !string.IsNullOrEmpty(go.Mob) && m.Def.Id == go.Mob) return true;
             if (m.Elite == true && m.Lvl > G.C.Lvl + 1 - Caution) return false;
             if (!string.IsNullOrEmpty(go.Mob) && !go.Boss && m.Def.Id != go.Mob) return false;
@@ -1154,6 +1167,8 @@ namespace LacKiem.Bot
             }
             if (cur != null && cur.Target != 0) return cur;
             if (at.Count > 0) { Js.Sort(at, (a, b) => d(a) - d(b)); return at[0]; }
+            // Lượt truy nã sát thủ: sát thủ đứng yên không tự đánh trước, tới gần thì đánh hắn (Bot.MatThat.cs)
+            var kn = KillerNear(go); if (kn != null) return kn;
             // Đang đi tới vật nhiệm vụ: chỉ đánh quái đang đánh mình, không rẽ đi tìm quái khác
             if (go.Pt != null) return null;
             // Bước hạ boss của nhiệm vụ cốt truyện, thế giới: boss đã ra thì đi thẳng tới hang, chỉ đánh quái đang đánh mình và chính boss.

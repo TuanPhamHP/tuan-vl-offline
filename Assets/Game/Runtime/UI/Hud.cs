@@ -571,7 +571,7 @@ namespace LacKiem.Runtime
                     foreach (var q in Quests.QUESTS)
                         if (c.Lvl < q.Lvl && !g.IsDone(q.Id) && g.AfterWait(q) == null && q.Line != "main" && World.QuestOpen(q))
                         { offer++; var id = q.Id; rows.Add(("Việc mới · " + q.Name, $"Cần cấp {Fmt.Num(q.Lvl)}: bấm Space cho auto luyện ở bãi quái gần thành", false, () => app.GoQuest(id))); break; }
-                if (offer == 0 && ids.Count == 0) rows.Add(("Giang hồ", "Truy nã nhận ở Bộ đầu, việc sư môn ở Sứ giả môn phái", true, null));
+                if (offer == 0 && ids.Count == 0) rows.Add(("Giang hồ", "Truy nã quái nhận ở Bộ đầu, việc sư môn ở Sứ giả môn phái", true, null));
             }
             else if (nx == null) rows.Add(("Sen tàn", "Đã xong cốt truyện chính", true, null));
             else if (!c.Quests.Has(nx.Id)) { var id = nx.Id; rows.Add((nx.Name, c.Lvl >= nx.Lvl ? $"Gặp {Quests.NpcName(nx.Giver)}{TownOf(g, nx.Giver)} để nhận" : $"Cần cấp {Fmt.Num(nx.Lvl)}", false, () => app.GoQuest(id))); }
@@ -1340,17 +1340,17 @@ namespace LacKiem.Runtime
                                 .Gold("Đầu thú, vào đại lao", () => { if (!g.PkSurrender()) Toast(g.PkSurrenderWhy() ?? "Chưa đầu thú được."); npcRev = -1; });
                         }
                         // Không giới hạn số lần mỗi ngày (26/12/2026); lần bội của BOUNTY_BIG phải hạ nhiều quái hơn, thưởng thêm bạc
-                        var today = $"Hôm nay đã trả {Fmt.Num(g.BountyToday())} lần truy nã. Cứ {Fmt.Num(Economy.BOUNTY_BIG)} lần thì có một lệnh lớn, hạ nhiều quái hơn và thưởng thêm bạc.";
+                        var today = $"Hôm nay đã trả {Fmt.Num(g.BountyToday())} lần truy nã quái. Cứ {Fmt.Num(Economy.BOUNTY_BIG)} lần thì có một lệnh lớn, hạ nhiều quái hơn và thưởng thêm bạc.";
                         if (!c.Bounty.On)
                         {
                             if (g.BountyWhy() != null) { Say(today); Why(g.BountyWhy()); }
-                            else sh.Task(today).Gold("Nhận truy nã", () => { if (!g.AcceptBounty()) Toast("Chưa có lệnh truy nã nào hợp sức ngươi."); });
+                            else sh.Task(today).Gold("Nhận truy nã quái", () => { if (!g.AcceptBounty()) Toast("Chưa có lệnh truy nã quái nào hợp sức ngươi."); });
                         }
-                        else if (c.Bounty.N >= c.Bounty.Need) sh.Task(today).Gold("Trả truy nã", () => g.TurnInBounty());
-                        else { Say(today); Say($"Đang truy nã {World.MOBS[c.Bounty.Mob]?.Name}: {Fmt.Num(c.Bounty.N)}/{Fmt.Num(c.Bounty.Need)}."); }
+                        else if (c.Bounty.N >= c.Bounty.Need) sh.Task(today).Gold("Trả truy nã quái", () => g.TurnInBounty());
+                        else { Say(today); Say($"Đang truy nã quái {World.MOBS[c.Bounty.Mob]?.Name}: {Fmt.Num(c.Bounty.N)}/{Fmt.Num(c.Bounty.Need)}."); }
                         // Truy nã sát thủ (thứ Hai tới thứ Năm, 20 tới 24 giờ; HudMatThat.cs)
                         StKillerBox(g, Say, Why);
-                        if (c.Bounty.On) { var br = g.BountyReward(); Say($"Thưởng: {Fmt.Num(br.Xp)} kinh nghiệm, {Fmt.Money(br.Money)}, {Fmt.Num(br.Iron)} tinh thiết, {Fmt.Num(br.LsK)} linh thạch khóa" + (br.LsT > 0 ? $", {Fmt.Num(br.LsT)} linh thạch" : "") + (br.TuVi > 0 ? $", {Fmt.Num(br.TuVi)} điểm luyện, {Fmt.Num(br.TieuY)} Điểm Tiếu Y, {Fmt.Num(br.Boxes)} {ItemLooks.Goods(SuKienThang.HOP)?.Name}" : "") + "."); }
+                        if (c.Bounty.On) { var br = g.BountyReward(); Say($"Thưởng truy nã quái: {Fmt.Num(br.Xp)} kinh nghiệm, {Fmt.Money(br.Money)}, {Fmt.Num(br.Iron)} tinh thiết, {Fmt.Num(br.LsK)} linh thạch khóa" + (br.LsT > 0 ? $", {Fmt.Num(br.LsT)} linh thạch" : "") + (br.TuVi > 0 ? $", {Fmt.Num(br.TuVi)} điểm luyện, {Fmt.Num(br.TieuY)} Điểm Tiếu Y, {Fmt.Num(br.Boxes)} {ItemLooks.Goods(SuKienThang.HOP)?.Name}" : "") + "."); }
                         break;
                 }
             }

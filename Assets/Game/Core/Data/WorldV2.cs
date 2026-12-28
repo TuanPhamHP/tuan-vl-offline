@@ -172,7 +172,7 @@ namespace LacKiem.Data
             N("bk_thuongnhan", "Thương nhân Tiền Vạn Quán", "merchant", "bienkinh", "tap_hoa", H("#9a3a2c", "#431c17", "#e8c46a", "official", null, 1.05, beard: true), "Bán đồ"),
             N("bk_xaphu", "Xa phu Lão Mã", "xaphu", "bienkinh", "xa_phu", H("#6a5a44", "#2f271d", "#c9a24a", "straw", null, beard: true), "Thần hành"),
             // Bảng truy nã: thành nào cũng có (chủ dự án chốt 19/12/2026); bãi truy nã lấy quanh thành đang nhận (Game.AcceptBounty)
-            N("bk_bodau", "Bổ đầu Thiết Diện", "bounty", "bienkinh", "quang_truong_4", H("#2e3640", "#7c2a22", "#c9a24a", "helmet", "blade", beard: true), "Nhiệm vụ truy nã, lặp lại"),
+            N("bk_bodau", "Bổ đầu Thiết Diện", "bounty", "bienkinh", "quang_truong_4", H("#2e3640", "#7c2a22", "#c9a24a", "helmet", "blade", beard: true), "Truy nã quái, lặp lại"),
             // Sứ giả môn phái: thành nào cũng có một người ở chỗ đứng su_gia, giao nhiệm vụ sư môn (nhiem-vu-v2.md mục 6); bái sư vẫn ở Lạc Hà Trấn
             N("bk_sugia", "Sứ giả Mạc Thính Phong", "sumon", "bienkinh", "su_gia", H("#3a3f4a", "#a8323a", "#e8c46a", "official", "sword", hair: "#2a2420", beard: true), "Nhiệm vụ sư môn, lặp lại"),
             N("khauchuan", "Tể tướng Khấu Chuẩn", "quest", "bienkinh", "nha_mon", H("#7a2a36", "#2a1218", "#e8c46a", "official", null, hair: "#cfc8bc", beard: true), "Chuỗi Ba phong thư: Biện Kinh"),
@@ -194,7 +194,7 @@ namespace LacKiem.Data
             N("td_thoren", "Thợ rèn Mạnh Hỏa Lô", "smith", "thanhdo", "binh_khi", H("#6a4030", "#2a1a14", "#c8b8a0", "band", "hammer", 1.1), "Cường hóa, phân giải"),
             N("td_thuongnhan", "Thương nhân Cẩm Tứ Nương", "merchant", "thanhdo", "tap_hoa", H("#b8487a", "#4a1c34", "#f0d890", "long", null, female: true, hair: "#2a1f1c"), "Bán đồ"),
             N("td_xaphu", "Xa phu Thục Lão Tam", "xaphu", "thanhdo", "xa_phu", H("#5a6a4a", "#283020", "#c9a24a", "straw", null), "Thần hành"),
-            N("td_bodau", "Bổ đầu Lôi Chấn Sơn", "bounty", "thanhdo", "bang_cao_thi", H("#34402e", "#7c2a22", "#c9a24a", "helmet", "blade"), "Nhiệm vụ truy nã, lặp lại"),
+            N("td_bodau", "Bổ đầu Lôi Chấn Sơn", "bounty", "thanhdo", "bang_cao_thi", H("#34402e", "#7c2a22", "#c9a24a", "helmet", "blade"), "Truy nã quái, lặp lại"),
             N("td_sugia", "Sứ giả Liễu Tàng Thư", "sumon", "thanhdo", "su_gia", H("#34463e", "#8a3040", "#e8c46a", "topknot", "fan", female: true, hair: "#1f1a18"), "Nhiệm vụ sư môn, lặp lại"),
             N("phamtrongyem", "Tri phủ Phạm Trọng Yêm", "quest", "thanhdo", "nha_mon", H("#2f5a52", "#142a26", "#e8c46a", "official", null, hair: "#3a3430", beard: true), "Chuỗi Ba phong thư: Thành Đô"),
             N("catvongon", "Thầy bói Cát Vô Ngôn", "quest", "thanhdo", "quang_truong_1", H("#4a4a5a", "#20202a", "#d8c070", "topknot", "staff", hair: "#b8b8c0", beard: true), "Liên lạc viên Tịch Phong"),
@@ -211,7 +211,7 @@ namespace LacKiem.Data
             N("tc_thoren", "Thợ rèn Âu Thiết Mao", "smith", "tuyenchau", "binh_khi", H("#4a5a6a", "#1f2830", "#b9b2a4", "band", "hammer", 1.1, skin: "#b88860"), "Cường hóa, phân giải"),
             N("tc_thuongnhan", "Thương nhân Bồ La Tân", "merchant", "tuyenchau", "tap_hoa", H("#e8e0d0", "#2f3a6a", "#e8c46a", "turban", null, skin: "#b8845a", beard: true), "Bán đồ"),
             N("tc_xaphu", "Xa phu Trần Thuận Phong", "xaphu", "tuyenchau", "xa_phu", H("#4a6a7a", "#1f3038", "#c9a24a", "straw", null), "Thần hành"),
-            N("tc_bodau", "Bổ đầu Hải Thanh Phong", "bounty", "tuyenchau", "bang_cao_thi", H("#2a3c4e", "#7c2a22", "#c9a24a", "helmet", "blade"), "Nhiệm vụ truy nã, lặp lại"),
+            N("tc_bodau", "Bổ đầu Hải Thanh Phong", "bounty", "tuyenchau", "bang_cao_thi", H("#2a3c4e", "#7c2a22", "#c9a24a", "helmet", "blade"), "Truy nã quái, lặp lại"),
             N("tc_sugia", "Sứ giả Hàn Quy Phàm", "sumon", "tuyenchau", "su_gia", H("#2f3f58", "#a8323a", "#e8c46a", "hood", "staff", hair: "#cfc8bc", beard: true, skin: "#d0a880"), "Nhiệm vụ sư môn, lặp lại"),
             N("thachvonghai", "Đề cử Thạch Vọng Hải", "quest", "tuyenchau", "nha_mon", H("#2f3a6a", "#141a33", "#e8c46a", "official", null, hair: "#4a4440", beard: true), "Chuỗi Ba phong thư: Tuyền Châu"),
             N("lamthatnuong", "Thuyền nương Lam Thất Nương", "quest", "tuyenchau", "quang_truong_1", H("#3a6a8a", "#1a3040", "#f0e0b0", "straw", null, female: true, hair: "#1f1a18", skin: "#d0a880"), "Liên lạc viên Tịch Phong"),

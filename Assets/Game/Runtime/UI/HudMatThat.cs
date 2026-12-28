@@ -115,12 +115,22 @@ namespace LacKiem.Runtime
             {
                 var p = g.StPosNow;
                 Say($"Đang truy nã {g.StKillerName} quanh {p?.MapName} ({p?.Mx}/{p?.My}), còn {Mmss(g.StLeft)}.");
+                StAutoChoice();
                 npcSheet.Choice("Ta không muốn giết", () => Act(g.StCancel, () => "Không có việc để bỏ."), sub: "5 phút sau mới nhận lại được.", icon: "bo");
                 return;
             }
             var w = g.StWhy();
-            if (w == null) npcSheet.Task(SatThu.SAY_OFFER).Gold("Nhận truy nã sát thủ", () => Act(g.StAccept, g.StWhy));
+            if (w == null) { npcSheet.Task(SatThu.SAY_OFFER).Gold("Nhận truy nã sát thủ", () => Act(g.StAccept, g.StWhy)); StAutoChoice(); }
             else if (c.Lvl >= SatThu.LVL_MIN) Say(w);
+        }
+        /// <summary>
+        /// Lựa chọn cho auto đi một lượt truy nã sát thủ (nhận nếu chưa nhận, hạ, về trả, rồi làm tiếp việc cũ; Bot.StartKiller). Cùng nút với hàng
+        /// sát thủ ở tab Truy nã của bảng theo dõi; auto đang đi lượt thì không hiện
+        /// </summary>
+        void StAutoChoice()
+        {
+            if (app.B.KillerRun) return;
+            npcSheet.Choice("Để auto đi một lượt", () => { CloseNpc(); app.ToggleKiller(); }, sub: "Auto nhận, đi hạ sát thủ, về trả rồi làm tiếp việc cũ.", icon: "auto");
         }
         void StLenhBox(Game g, Action<string> Say, Action<string> Why)
         {
