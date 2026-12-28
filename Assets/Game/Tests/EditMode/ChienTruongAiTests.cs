@@ -91,6 +91,24 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void ToaiKimCuaDichNoTrungCaDongDoi()
+        {
+            // Chủ dự án 28/12/2026: cơ chế chiêu không phân biệt người chơi thật hay ảo. Toái Kim Tiễn của bot phe địch trúng người chơi thì nổ,
+            // đồng đội đứng 1,2 ô cạnh người chơi cũng ăn đòn (SkillDef.Blast, Game.ProjBlast)
+            var g = Fight(); var p = g.Player; var al = g.Allies[0]; var f = Foes(g)[0]; Clear(g, p, al, f); Put(g, p, 0, 0); Put(g, f, 10, 0);
+            al.X = al.Px = p.X; al.Y = al.Py = p.Y + 1.2; al.Path = new List<Pt>();
+            var sd = Skills.At(Skills.SKILL["jx741"], 8); Assert.AreEqual(2, sd.Blast.Value, 1e-9);
+            double x0 = al.X, y0 = al.Y;
+            var q = new Projectile { Id = 9e8, X = p.X + 1.5, Y = p.Y, Vx = -Skills.ProjV(sd), Vy = 0, Left = 4, Owner = f.Id, Skill = sd, Coef = sd.Coef, R = 0.6,
+                Push = sd.Push ?? 0, Hit = new List<double>(), Friendly = false, Color = sd.Color };
+            g.Projs.Add(q);
+            // Giữ đồng đội đứng yên tới lúc nổ (bộ não chiến trường có lúc né đạn), chỉ xét vụ nổ có trúng hay không
+            for (int i = 0; i < 10 && g.Projs.Contains(q); i++) { al.X = al.Px = x0; al.Y = al.Py = y0; al.Path = new List<Pt>(); g.Tick(DT); g.Events.Clear(); }
+            Assert.IsTrue(q.Hit.Contains(p.Id), "đạn của địch trúng người chơi"); Assert.IsTrue(q.Hit.Contains(al.Id), "đồng đội trong 2 ô quanh chỗ nổ cũng ăn đòn");
+            Assert.Greater(Dist(al, x0, y0), 0.5, "đồng đội bị đẩy lùi ra xa tâm nổ");
+        }
+
+        [Test]
         public void DonNguoiYeuVaCheDongDoiMauThap()
         {
             // Một đồng đội ở thôn giữa, hai bot địch cách đều: dồn kẻ máu thấp. Rồi một đồng đội khác máu thấp bị kẻ thứ ba đánh: quay sang che

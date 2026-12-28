@@ -1709,8 +1709,8 @@ namespace LacKiem.Sim
             if (m.Hp <= 0 || q.Hit.Contains(m.Id) || JsMath.Hypot(m.X - q.X, m.Y - q.Y) > q.R + m.R) return false;
             // Đạn trúng đủ số kẻ địch tối đa (đầu sói của Bôn Lang Thương) thì thôi gây sát thương nhưng vẫn bay hết quãng cho thấy hình
             if (q.Max > 0 && q.Hit.Count >= q.Max) return false;
-            // Đạn nổ khi chạm (SkillDef.Blast): nổ ngay tại mục tiêu, đánh và đẩy lùi cả vùng
-            if (q.Friendly && q.Skill?.Blast > 0) { ProjBlast(q, m.X, m.Y, m); q.Left = 0; return true; }
+            // Đạn nổ khi chạm (SkillDef.Blast): nổ ngay tại mục tiêu, đánh và đẩy lùi cả vùng; đạn của người chơi hay người chơi ảo đều vậy
+            if (q.Skill?.Blast > 0) { ProjBlast(q, m.X, m.Y, m); q.Left = 0; return true; }
             q.Hit.Add(m.Id); var o = Actor(q.Owner);
             if (o != null)
             {
@@ -1721,24 +1721,34 @@ namespace LacKiem.Sim
             return false;
         }
         /// <summary>
-        /// Đạn nổ (SkillDef.Blast, Toái Kim Tiễn): mọi kẻ địch còn sống trong Blast ô quanh (x, y) ăn đòn với hệ số của đạn và bị đẩy lùi q.Push ô ra
-        /// xa tâm; mục tiêu ở tâm (center, hay đứng gần như trùng tâm) lùi theo hướng bay. Boss không bị đẩy. Chỉ đạn phe người chơi
+        /// Đạn nổ (SkillDef.Blast, Toái Kim Tiễn): mọi đối tượng còn sống của phe bị đạn đánh, trong Blast ô quanh (x, y), ăn đòn với hệ số của đạn và
+        /// bị đẩy lùi q.Push ô ra xa tâm; mục tiêu ở tâm (center, hay đứng gần như trùng tâm) lùi theo hướng bay. Boss không bị đẩy. Chủ dự án
+        /// 28/12/2026: cơ chế chiêu không phân biệt người chơi thật hay ảo, nên đạn phe người chơi (người chơi, đồng đội, người chơi ảo đánh quái)
+        /// nổ vào Mobs, đạn phe địch (người chơi ảo PK, đấu thủ lôi đài, bot chiến trường phe địch) nổ vào đúng tập đối tượng TickProj xét cho nó
         /// </summary>
         void ProjBlast(Projectile q, double x, double y, Actor center)
         {
             var o = Actor(q.Owner); double r = q.Skill.Blast.Value;
             Emit(new FxEvent { Fx = "spark", X = x, Y = y, Dir = JsMath.Atan2(q.Vy, q.Vx), R = r, Color = q.Color });
             if (o == null) return;
-            var list = Mobs;
-            for (int i = 0; i < list.Count; i++)
+            if (q.Friendly) { var list = Mobs; for (int i = 0; i < list.Count; i++) BlastHit(q, o, list[i], x, y, r, center); return; }
+            BlastHit(q, o, Player, x, y, r, center);
+            var pets = Pets; for (int i = 0; i < pets.Count; i++) BlastHit(q, o, pets[i], x, y, r, center);
+            if (Bf != null) { var al = Allies; for (int i = 0; i < al.Count; i++) BlastHit(q, o, al[i], x, y, r, center); }
+            else if (Wb != null && WbOwns(q.Owner))
             {
-                var m = list[i]; if (m.Hp <= 0 || q.Hit.Contains(m.Id) || JsMath.Hypot(m.X - x, m.Y - y) > r + m.R) continue;
-                q.Hit.Add(m.Id); Hit(o, m, q.Coef, q.Skill);
-                if (q.Push > 0 && m.Hp > 0 && m.Def?.Boss != true)
-                {
-                    double dx = m.X - x, dy = m.Y - y; bool mid = m == center || JsMath.Hypot(dx, dy) < 0.05;
-                    Knock(m, mid ? q.Vx : dx, mid ? q.Vy : dy, q.Push);
-                }
+                var al = Allies; for (int i = 0; i < al.Count; i++) BlastHit(q, o, al[i], x, y, r, center);
+                var pc = Pcs; for (int i = 0; i < pc.Count; i++) BlastHit(q, o, pc[i], x, y, r, center);
+            }
+        }
+        void BlastHit(Projectile q, Actor o, Actor m, double x, double y, double r, Actor center)
+        {
+            if (m == null || m.Hp <= 0 || q.Hit.Contains(m.Id) || JsMath.Hypot(m.X - x, m.Y - y) > r + m.R) return;
+            q.Hit.Add(m.Id); Hit(o, m, q.Coef, q.Skill);
+            if (q.Push > 0 && m.Hp > 0 && m.Def?.Boss != true)
+            {
+                double dx = m.X - x, dy = m.Y - y; bool mid = m == center || JsMath.Hypot(dx, dy) < 0.05;
+                Knock(m, mid ? q.Vx : dx, mid ? q.Vy : dy, q.Push);
             }
         }
         /// <summary>
@@ -1838,8 +1848,8 @@ namespace LacKiem.Sim
                     // Xét trúng trước rồi mới bay tiếp, để quái đứng sát vách vẫn ăn đòn
                     q.X += q.Vx * dt / sub; q.Y += q.Vy * dt / sub; q.Left -= JsMath.Hypot(q.Vx, q.Vy) * dt / sub;
                     double fi = Math.Floor(q.X), fj = Math.Floor(q.Y); int n = (int)Map.N;
-                    // Đạn nổ khi chạm (SkillDef.Blast): chạm vật cản hay mép map cũng nổ tại chỗ
-                    bool boom = q.Friendly && q.Skill?.Blast > 0;
+                    // Đạn nổ khi chạm (SkillDef.Blast): chạm vật cản hay mép map cũng nổ tại chỗ, đạn phe nào cũng vậy
+                    bool boom = q.Skill?.Blast > 0;
                     if (fi < 0 || fj < 0 || fi >= n || fj >= n) { if (boom) ProjBlast(q, q.X, q.Y, null); q.Left = 0; break; }
                     int k = (int)fj * n + (int)fi;
                     if (Map.Block[k] != 0 && Map.Water[k] == 0 && (q.Wall = (q.Wall ?? 0) + 1) > 1) { if (boom) ProjBlast(q, q.X, q.Y, null); q.Left = 0; break; }
