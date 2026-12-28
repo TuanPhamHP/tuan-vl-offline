@@ -288,7 +288,7 @@ namespace LacKiem.Runtime.UI
             s.Add(KV("Máy này", sy.Device));
             Stat(s, "Trạng thái", () => sy.Status);
             var r2 = Row();
-            var now = Btn("Đồng bộ ngay", () => { App.Save(); sy.PushNow(); UpdateStats(); }, "#2d3a22", 14); UiIcons.Dress(now, "doi"); r2.Add(UiB.On(now, App.G?.Testing == null));
+            var now = Btn("Đồng bộ ngay", () => { App.Save(); sy.PushNow(); UpdateStats(); }, "#2d3a22", 14); UiIcons.Dress(now, "dong_bo"); r2.Add(UiB.On(now, App.G?.Testing == null));
             var outB = Btn("Đăng xuất", () => { sy.Logout(); syncMsg = null; Host.Refresh(); }, "#4a2a1a", 14); UiIcons.Dress(outB, "thoat"); r2.Add(outB);
             s.Add(r2);
         }

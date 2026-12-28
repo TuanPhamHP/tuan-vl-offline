@@ -56,7 +56,7 @@ namespace LacKiem.Runtime
                 var why = g.VldWhy();
                 if (why != null) { Toast(why); return; }
                 CloseNpc(); g.EnterVld();
-            }, icon: "vao", enabled: g.VldWhy() == null);
+            }, icon: "pho_ban", enabled: g.VldWhy() == null);
         }
 
         /// <summary>Dòng bảng theo dõi của bước đang làm; null khi không làm bước nào</summary>

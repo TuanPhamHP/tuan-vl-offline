@@ -25,7 +25,7 @@ namespace LacKiem.Runtime
             if (camp == 0)
             {
                 var jw = g.BpJoinWhy(f);
-                sh.Choice("Ta muốn gia nhập " + ca.Land, () => { if (!g.BpJoin(ff)) { npcSay = g.BpJoinWhy(ff); npcBad = true; npcRev = -1; } }, why: jw, icon: "vao");
+                sh.Choice("Ta muốn gia nhập " + ca.Land, () => { if (!g.BpJoin(ff)) { npcSay = g.BpJoinWhy(ff); npcBad = true; npcRev = -1; } }, why: jw, icon: "theo");
             }
             else
             {
@@ -39,7 +39,7 @@ namespace LacKiem.Runtime
                 }
                 double wait = g.BpLeaveWait;
                 sh.Choice("Ta muốn rời khỏi " + ca.Land, () => { if (!g.BpLeave()) { npcSay = g.BpLeaveWhy(); npcBad = true; npcRev = -1; } },
-                    sub: BaPhe.SAY_LEAVE, why: g.BpLeaveWhy(), icon: "vao");
+                    sub: BaPhe.SAY_LEAVE, why: g.BpLeaveWhy(), icon: "thoat");
             }
             // Tiệm Danh Vọng của thế lực này: đổi được khi đủ danh vọng thế lực đó (LimitTaskValue), không cần đang ở thế lực
             Say(ca.ShopName + ":");

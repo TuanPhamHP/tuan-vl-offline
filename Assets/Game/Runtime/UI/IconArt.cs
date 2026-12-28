@@ -17,6 +17,8 @@ namespace LacKiem.Runtime.UI
         {
             ["bag"] = "tui_do", ["char"] = "nhan_vat", ["skills"] = "vo_cong", ["quests"] = "the_gioi",
             ["map"] = "ban_do", ["settings"] = "cai_dat", ["lock"] = "khoa", ["auto"] = "auto", ["gift"] = "phuc_loi", ["arena"] = "loi_dai", ["shop"] = "linh_phuong", ["market"] = "cho", ["theluc"] = "tieu_the_gioi", ["pk_luyen"] = "pk_luyen", ["pk_chien1"] = "pk_chien1", ["pk_chien2"] = "pk_chien2", ["pk_chien3"] = "pk_chien3", ["pk_dosat"] = "pk_dosat", ["attack"] = "danh_thuong",
+            // Bộ icon thay hình code tự vẽ (docs/thiet-ke/giao-dien/icon-code.md mục 5): npc là nút nói với NPC, talk là nút mở chat
+            ["mob"] = "muc_tieu", ["up"] = "thu_gon", ["down"] = "mo_rong", ["person"] = "chan_dung", ["check"] = "da_nhan", ["talk"] = "tro_chuyen", ["npc"] = "noi_chuyen",
         };
 
         public static Texture2D Hud(string kind) => kind != null && HUD.TryGetValue(kind, out var f) ? Load("Icons/Hud/" + f) : null;

@@ -32,7 +32,7 @@ namespace LacKiem.Runtime
                     var why = g.DhcWhy(tkl);
                     if (why != null) { Toast(why); return; }
                     CloseNpc(); g.EnterDhc(tkl);
-                }, icon: "vao", enabled: lvOk);
+                }, icon: "pho_ban", enabled: lvOk);
             }
             // Nhiệm vụ ngày: nhận, trả
             for (int ti = 0; ti < 3; ti++)

@@ -304,7 +304,6 @@ namespace LacKiem.Runtime
             // Icon chat của màn dọc (to-doi.md mục 3b): tranh tro_chuyen trên đế, mép trái ngay trên joystick, số đỏ là tin Mật chưa đọc
             chatIco = El(true); chatIco.Add(FillPic("de_icon"));
             var chatArt = new HudIcon("talk"); Fill(chatArt, 6); chatArt.Paint(C("#fff3d6"), C("#2a1608"));
-            var chatTex = Resources.Load<Texture2D>("Icons/Hud/tro_chuyen"); if (chatTex != null) chatArt.Picture = chatTex;
             chatIco.Add(chatArt);
             chatBadge = El(); chatBadge.style.position = Position.Absolute; chatBadge.style.backgroundColor = C("#e0201a"); Ring(chatBadge, C("#fff0d0"), 1.5f);
             chatBadge.style.alignItems = Align.Center; chatBadge.style.justifyContent = Justify.Center; chatBadge.style.display = DisplayStyle.None;
@@ -330,7 +329,7 @@ namespace LacKiem.Runtime
             cluster.Add(qAuto);
             // Nút nói chuyện nhanh: chỉ hiện khi có NPC đứng gần, chạm là mở bảng của NPC đó
             talkBtn = El(true); talkBtn.style.backgroundColor = T(Theme.BG1, 0.88f); talkBtn.style.display = DisplayStyle.None;
-            var ta = new HudIcon("talk"); Fill(ta, 18); talkBtn.Add(ta);
+            var ta = new HudIcon("npc"); Fill(ta, 18); talkBtn.Add(ta);
             talkName = Lbl("", 11, "#86ff5c", true); Abs(talkName, null, null, null, null); talkName.style.top = Length.Percent(100); talkName.style.left = Length.Percent(50);
             talkName.style.translate = new Translate(Length.Percent(-50), 0); talkName.style.whiteSpace = WhiteSpace.NoWrap; talkName.style.marginTop = 1; talkBtn.Add(talkName);
             talkBtn.RegisterCallback<PointerDownEvent>(e =>
@@ -1215,6 +1214,8 @@ namespace LacKiem.Runtime
                     string col = boss ? "#ffcf3d" : elite ? "#ffb070" : "#ffcfb8";
                     tgtName.text = $"{tg.Name}, cấp {Fmt.Num(tg.Lvl)}"; tgtName.style.color = T(col);
                     tgtArt.Paint(T(col, 0.9f), T(Theme.BG0));
+                    // Tranh muc_tieu không nhận màu, nên viền khung mặt mang nghĩa boss (vàng), tinh anh (cam) thay cho màu hình vẽ cũ
+                    Ring(tgtFace, T(boss || elite ? col : "#c8443a", 0.8f), 1.5f);
                 }
                 tgtBar.Set(tg.Hp, tg.St.HpMax);
             }

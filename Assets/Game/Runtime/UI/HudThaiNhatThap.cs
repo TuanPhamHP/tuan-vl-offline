@@ -34,7 +34,7 @@ namespace LacKiem.Runtime
                     var why = g.TntWhy(mode, tkl);
                     if (why != null) { Toast(why); return; }
                     CloseNpc(); g.EnterTnt(mode, tkl);
-                }, icon: "vao", enabled: c.Lvl >= ThaiNhatThap.ENTER_LVL);
+                }, icon: "pho_ban", enabled: c.Lvl >= ThaiNhatThap.ENTER_LVL);
             }
         }
 

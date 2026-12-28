@@ -24,7 +24,7 @@ namespace LacKiem.Runtime.UI
                 var tip = UiB.Card(); parent.Add(tip);
                 tip.Add(Lbl("Chân Võ", 15, "#e8c46a", true));
                 tip.Add(UiB.Note("Chân Quyển đã đầy cấp 99: dùng Quán Thông Quyển để thăng hoa thành Chân Võ Mật Tịch (Trác Thiên Hành, Tương Dương).", 12));
-                var open = UiIcons.Tile("cuong_hoa", "Chân Võ Mật Tịch", () => Host.Open(ChanVoData.ROLE), 40); open.style.marginTop = 6; open.style.alignSelf = Align.FlexStart; tip.Add(open);
+                var open = UiIcons.Tile("chan_vo", "Chân Võ Mật Tịch", () => Host.Open(ChanVoData.ROLE), 40); open.style.marginTop = 6; open.style.alignSelf = Align.FlexStart; tip.Add(open);
                 return;
             }
             var a = ChanVoData.App((int)cv.App); if (a == null) return;

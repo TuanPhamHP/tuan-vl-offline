@@ -28,7 +28,7 @@ namespace LacKiem.Runtime
                 var why = g.TtdWhy();
                 if (why != null) { Toast(why); return; }
                 CloseNpc(); g.EnterTtd();
-            }, icon: "vao", enabled: c.Lvl >= ThongThien.ENTER_LVL);
+            }, icon: "pho_ban", enabled: c.Lvl >= ThongThien.ENTER_LVL);
             // Nhiệm vụ ngày, tuần (gtask 83, 84); hai việc lật bài thu phí nhận ở Hắc Tổng Quản, đếm cả lá trả phí ở đây
             for (int ti = 0; ti < ThongThien.TASKS.Length; ti++)
             {

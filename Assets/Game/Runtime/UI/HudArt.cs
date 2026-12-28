@@ -42,7 +42,7 @@ namespace LacKiem.Runtime.UI
             }
         }
 
-        /// <summary>Kiểu hình: bag, char, skills, quests, map, settings, shop, market, pk_luyen, pk_chien1, pk_chien2, pk_chien3, pk_dosat, gift, xp, check, lock, padlock, talk, hp, mp, auto, person, mob, up, down, left, right, cd</summary>
+        /// <summary>Kiểu hình: bag, char, skills, quests, map, settings, shop, market, pk_luyen, pk_chien1, pk_chien2, pk_chien3, pk_dosat, gift, xp, check, lock, padlock, talk (mở chat), npc (nói với NPC), hp, mp, auto, person, mob, up, down, left, right, cd</summary>
         public string Kind { get => kind; set { if (kind == value) return; kind = value; UseArt(); MarkDirtyRepaint(); } }
 
         /// <summary>Màu chính và màu nhấn; chỉ vẽ lại khi đổi</summary>
@@ -202,7 +202,8 @@ namespace LacKiem.Runtime.UI
                     p.fillColor = ink2; Disc(p, P(.5f, .5f), s * .1f);
                     return;
                 case "talk":
-                    // Bong bóng lời thoại có đuôi, ba chấm
+                case "npc":
+                    // Bong bóng lời thoại có đuôi, ba chấm (hình dự phòng khi chưa có tranh tro_chuyen, noi_chuyen)
                     p.BeginPath(); p.MoveTo(P(.2f, .22f)); p.LineTo(P(.8f, .22f)); p.BezierCurveTo(P(.92f, .22f), P(.92f, .64f), P(.8f, .64f));
                     p.LineTo(P(.46f, .64f)); p.LineTo(P(.28f, .84f)); p.LineTo(P(.32f, .64f)); p.LineTo(P(.2f, .64f)); p.BezierCurveTo(P(.08f, .64f), P(.08f, .22f), P(.2f, .22f));
                     p.ClosePath(); p.Fill();

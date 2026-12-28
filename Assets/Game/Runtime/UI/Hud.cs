@@ -1046,7 +1046,7 @@ namespace LacKiem.Runtime
                     Say(HoaPhung.SAY_VLD);
                     if (!g.HpFinished) Say("Hoàn thành chuỗi nhiệm vụ Hỏa Phụng mới thăng cấp vũ khí ở đây được.");
                     else if (CtUpBox(true) == 0) Say("Mặc vũ khí Hỏa Phụng cấp 1 hay cấp 2 từ +7 trở lên để thăng cấp.");
-                    sh.Choice("Rời khỏi Vạn Linh Đài", () => { CloseNpc(); g.LeaveVld(); }, icon: "vao");
+                    sh.Choice("Rời khỏi Vạn Linh Đài", () => { CloseNpc(); g.LeaveVld(); }, icon: "thoat");
                 }
                 // Thợ rèn: Giám định phù cấp 7 cho Kích hoạt vũ khí cấp 76 (cửa hàng 11 của server, 0,85 vàng một tấm; Game.PhuBuy)
                 if (n.Role == "smith")
@@ -1114,18 +1114,18 @@ namespace LacKiem.Runtime
                         if (c.Sect != "tanthu") Say($"Đã là đệ tử {Skills.SECTS[c.Sect]?.Name}. Trốn học cũng vẫn là đệ tử {Skills.SECTS[c.Sect]?.Name}.");
                         else if (c.Lvl < Skills.SECT_JOIN_LVL) Say($"Tới cấp {Fmt.Num(Skills.SECT_JOIN_LVL)} mới bái sư được. Sư phụ nào cũng ngại dạy lại từ đầu.");
                         // Danh sách hệ phái chia trang SECT_PAGE mục (lưới hai cột ba hàng), nút trang trước, trang sau bằng icon JX2 (chủ dự án
-                        // 24/12/2026: hơn 20 nhánh nhét một lúc thì không đọc được gì)
-                        var opts = new List<(string label, Action act)>();
+                        // 24/12/2026: hơn 20 nhánh nhét một lúc thì không đọc được gì). Mỗi mục mang ấn phai_<id phái> (UiIcons.Get lùi về bai_su)
+                        var opts = new List<(string label, Action act, string icon)>();
                         foreach (var s in Skills.JOINABLE)
                         {
                             var sid = s; if (!g.CanJoin(sid)) continue; var bs = Skills.BranchesOf(sid);
-                            if (bs.Count == 0) { opts.Add(($"Bái sư {Skills.SECTS[sid].Name}", () => g.JoinSect(sid))); continue; }
-                            foreach (var b in bs) { var bid = b.Id; opts.Add(($"Bái sư {Skills.SECTS[sid].Name}, nhánh {b.Name} ({b.Weapon}, {b.Role.ToLowerInvariant()})", () => g.JoinSect(sid, bid))); }
+                            if (bs.Count == 0) { opts.Add(($"Bái sư {Skills.SECTS[sid].Name}", () => g.JoinSect(sid), "phai_" + sid)); continue; }
+                            foreach (var b in bs) { var bid = b.Id; opts.Add(($"Bái sư {Skills.SECTS[sid].Name}, nhánh {b.Name} ({b.Weapon}, {b.Role.ToLowerInvariant()})", () => g.JoinSect(sid, bid), "phai_" + sid)); }
                         }
                         if (opts.Count > 0)
                         {
                             int pages = (opts.Count + SECT_PAGE - 1) / SECT_PAGE; sectPage = Mathf.Clamp(sectPage, 0, pages - 1);
-                            for (int i = sectPage * SECT_PAGE; i < Math.Min(opts.Count, (sectPage + 1) * SECT_PAGE); i++) { var o = opts[i]; sh.Choice(o.label, o.act, icon: "bai_su"); }
+                            for (int i = sectPage * SECT_PAGE; i < Math.Min(opts.Count, (sectPage + 1) * SECT_PAGE); i++) { var o = opts[i]; sh.Choice(o.label, o.act, icon: o.icon); }
                             if (pages > 1) sh.Add(SectPager(pages));
                         }
                         break;
@@ -1147,7 +1147,7 @@ namespace LacKiem.Runtime
                     // Chân Võ Mật Tịch: Trác Thiên Hành ở Tương Dương tách Chân Quyển, đổi Tinh Hoa, thăng hoa, luyện tầng (Data/ChanVo.cs)
                     case ChanVoData.ROLE:
                         Say(ChanVoData.SAY);
-                        sh.Svc("Chân Võ Mật Tịch", () => { CloseNpc(); Panels?.Open(ChanVoData.ROLE); }, "doi");
+                        sh.Svc("Chân Võ Mật Tịch", () => { CloseNpc(); Panels?.Open(ChanVoData.ROLE); }, "chan_vo");
                         // Giải Sát Thủ Lệnh ra Tàng Bảo Đồ hay Pháo hoa đưa tin (卓天行.lua Task_Confirm, HudMatThat.cs)
                         StLenhBox(g, Say, Why);
                         break;
@@ -1168,7 +1168,7 @@ namespace LacKiem.Runtime
                                 var why = g.YenVanWhy(mode);
                                 if (why != null) { Toast(why); return; }
                                 CloseNpc(); g.EnterYenVan(mode);
-                            }, icon: "vao", enabled: c.Lvl >= YenVan.LvlOf(mode));
+                            }, icon: "pho_ban", enabled: c.Lvl >= YenVan.LvlOf(mode));
                         }
                         Say(YenVan.COND_SAY);
                         break;
@@ -1211,7 +1211,7 @@ namespace LacKiem.Runtime
                                 var why = g.VktWhy(mode);
                                 if (why != null) { Toast(why); return; }
                                 CloseNpc(); g.EnterVkt(mode);
-                            }, icon: "vao", enabled: c.Lvl >= VanKiemTrungCards.ENTER_LVL);
+                            }, icon: "pho_ban", enabled: c.Lvl >= VanKiemTrungCards.ENTER_LVL);
                         }
                         // Nhiệm vụ ngày, tuần (gtask 85-88): nhận rồi mới đếm; đủ số lần thì trả ở đây
                         for (int ti = 0; ti < VanKiemTrungCards.TASKS.Length; ti++)
@@ -1255,7 +1255,7 @@ namespace LacKiem.Runtime
                                 var why = g.TangKiemWhy(t);
                                 if (why != null) { Toast(why); return; }
                                 CloseNpc(); g.EnterTangKiem(t);
-                            }, icon: "vao", enabled: c.Lvl >= t);
+                            }, icon: "pho_ban", enabled: c.Lvl >= t);
                         }
                         break;
                     case Arena.ROLE:

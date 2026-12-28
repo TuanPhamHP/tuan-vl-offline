@@ -39,7 +39,7 @@ namespace LacKiem.Runtime
                 npcSheet.Task($"Tiến độ lần trước lưu ở {MatThat.DIFF_NAME[sv.Diff]} ải {sv.Stage}. Đọc tiến độ để vào ải đó, không tốn lệnh bài.")
                     .Gold("Bắt đầu khiêu chiến từ lần tạm dừng trước", () => { if (g.MtLoad()) CloseNpc(); else { npcSay = g.MtWhy(0, true); npcBad = true; npcRev = -1; } }, lw == null);
                 if (lw != null) Why(lw);
-                npcSheet.Choice("Ta muốn xóa tiến độ", () => Act(g.MtClear, () => "Không có tiến độ để xóa."), sub: "Tính một lần xóa trong tuần.", icon: "huy");
+                npcSheet.Choice("Ta muốn xóa tiến độ", () => Act(g.MtClear, () => "Không có tiến độ để xóa."), sub: "Tính một lần xóa trong tuần.", icon: "xoa");
             }
             else
             {
@@ -49,7 +49,7 @@ namespace LacKiem.Runtime
                 {
                     int dd = d; var w = g.MtWhy(dd);
                     npcSheet.Choice($"[{dd}] {MatThat.DIFF_NAME[dd]}", () => { if (g.EnterMatThat(dd)) CloseNpc(); else { npcSay = g.MtWhy(dd); npcBad = true; npcRev = -1; } },
-                        sub: "Tốn một lệnh bài sư môn" + (g.MtStageWhy(dd) is string sw ? ". " + sw : "."), why: w, icon: "vao", enabled: dd <= max);
+                        sub: "Tốn một lệnh bài sư môn" + (g.MtStageWhy(dd) is string sw ? ". " + sw : "."), why: w, icon: "pho_ban", enabled: dd <= max);
                 }
             }
             if (g.MtFails >= MatThat.FAIL_MAX)
@@ -115,7 +115,7 @@ namespace LacKiem.Runtime
             {
                 var p = g.StPosNow;
                 Say($"Đang truy nã {g.StKillerName} quanh {p?.MapName} ({p?.Mx}/{p?.My}), còn {Mmss(g.StLeft)}.");
-                npcSheet.Choice("Ta không muốn giết", () => Act(g.StCancel, () => "Không có việc để bỏ."), sub: "5 phút sau mới nhận lại được.", icon: "huy");
+                npcSheet.Choice("Ta không muốn giết", () => Act(g.StCancel, () => "Không có việc để bỏ."), sub: "5 phút sau mới nhận lại được.", icon: "bo");
                 return;
             }
             var w = g.StWhy();

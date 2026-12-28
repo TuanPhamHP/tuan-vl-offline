@@ -6,8 +6,9 @@ using UnityEngine.UIElements;
 namespace LacKiem.Runtime.UI
 {
     /// <summary>
-    /// Icon nút kiểu tiên hiệp (chủ dự án 22/12/2026: thay nút chữ bằng icon cộng chữ nhỏ, hoặc chỉ icon). Tranh là ấn tròn nền ngọc,
-    /// vòng vàng mây cuộn, dựng từ SVG bởi Tools/UiIcons/ui_icons.py vào Resources/Ui/Icons/&lt;tên&gt;.png.
+    /// Icon nút kiểu tiên hiệp (chủ dự án 22/12/2026: thay nút chữ bằng icon cộng chữ nhỏ, hoặc chỉ icon). Tranh là ấn tròn 128 px vẽ tay
+    /// (docs/thiet-ke/giao-dien/icon-code.md), cắt và ghép bằng Art/_Example/icon-code/cong-cu/xuat.py vào Resources/Ui/Icons/&lt;tên&gt;.png.
+    /// Ấn phai_&lt;id phái&gt; dựng từ client bằng ghep-client.py cùng thư mục, nằm ngoài git; thiếu thì Get lùi về bai_su.
     /// Hai kiểu: Dress gắn ấn vào nút chữ có sẵn (ấn tròn chồng đầu trái một dải lụa bo tròn, chữ nhỏ), dùng trong Ui.Btn, nút của Hud,
     /// GearUi.BtnMain/Sub/Danger; Tile là nút chỉ có ấn và chữ nhỏ bên dưới, cho hàng nút cần gọn (Thủ khố, bán nhanh ở Túi đồ).
     /// Icon chọn theo chữ trên nút (For): luật theo thứ tự, khớp phần đầu chữ thường; luật bắt đầu bằng "=" là khớp cả chữ.
@@ -29,18 +30,22 @@ namespace LacKiem.Runtime.UI
             ("hồi sinh", "hoi_sinh"), ("lưu", "luu"), ("chơi", "choi"), ("trò khác", "doi"), ("dừng", "dung_lai"), ("thoát", "thoat"),
             ("nộp", "nop"), ("đổi", "doi"), ("bái sư", "bai_su"), ("theo", "theo"), ("lên ngựa", "len_ngua"), ("xuống ngựa", "len_ngua"),
             ("luyện kỹ", "luyen_ky"), ("tọa thiền", "luyen_ky"), ("xếp", "xep_chieu"), ("gọi", "goi"), ("kể lại", "ke_lai"), ("đếm lại", "dem_lai"),
-            ("tất cả", "tat_ca"), ("chọn hết", "chon_het"), ("chọn", "chon"), ("tạo", "tao_moi"), ("xóa", "dong"), ("=nam", "nam"), ("=nữ", "nu"),
+            ("tất cả", "tat_ca"), ("chọn hết", "chon_het"), ("chọn", "chon"), ("tạo", "tao_moi"), ("xóa", "xoa"), ("=nam", "nam"), ("=nữ", "nu"),
             ("ngẫu nhiên", "ngau_nhien"), ("đóng", "dong"), ("thôi", "dong"), ("xác nhận", "xac_nhan"), ("đồng ý", "xac_nhan"),
-            ("bật", "xac_nhan"), ("tắt", "dung_lai"), ("đồng bộ", "doi"), ("đăng nhập", "vao"), ("đăng xuất", "thoat"),
-            ("bản đồ", "than_hanh"), ("cài đặt", "cai_dat"), ("nhân vật", "nhan_vat"), ("nhiệm vụ", "nhiem_vu"), ("túi đồ", "tui"),
-            ("võ công", "theo"), ("ngự các", "mua"), ("phúc lợi", "qua"), ("lôi đài", "loi_dai"), ("=auto", "auto"), ("hiển thị", "hien_thi"),
-            ("dữ liệu", "luu"), ("mật tịch", "mang"), ("thiếu lâm", "bai_su"), ("võ đang", "bai_su"), ("nga mi", "bai_su"), ("cái bang", "bai_su"),
-            ("đường môn", "bai_su"), ("ngũ độc", "bai_su"), ("dương gia", "bai_su"), ("côn lôn", "bai_su"), ("minh giáo", "bai_su"),
-            ("thúy yên", "bai_su"), ("‹", "truoc"), ("›", "sau"), ("×2", "x2"), ("×", "dong"), ("+", "them"), ("−", "bot"),
+            ("bật", "xac_nhan"), ("tắt", "dung_lai"), ("đồng bộ", "dong_bo"), ("đăng nhập", "vao"), ("đăng xuất", "thoat"),
+            ("bản đồ", "ban_do"), ("cài đặt", "cai_dat"), ("nhân vật", "nhan_vat"), ("nhiệm vụ", "nhiem_vu"), ("túi đồ", "tui"),
+            ("võ công", "vo_cong"), ("ngự các", "ngu_cac"), ("phúc lợi", "phuc_loi"), ("lôi đài", "loi_dai"), ("=auto", "auto"), ("hiển thị", "hien_thi"),
+            ("dữ liệu", "luu"), ("mật tịch", "mang"), ("tiềm năng", "tiem_nang"), ("thuộc tính", "chi_so"), ("chỉ số", "chi_so"),
+            ("danh vọng", "danh_vong"), ("văn sức", "van_suc"), ("ngoại trang", "ngoai_trang"), ("chân võ", "chan_vo"),
+            // Ấn mười phái dựng từ client, nằm ngoài git (ghep-client.py); máy chưa dựng thì Get lùi về bai_su
+            ("thiếu lâm", "phai_thieulam"), ("võ đang", "phai_vodang"), ("nga mi", "phai_ngami"), ("cái bang", "phai_caibang"),
+            ("đường môn", "phai_duongmon"), ("ngũ độc", "phai_ngudoc"), ("dương gia", "phai_duonggia"), ("côn lôn", "phai_conlon"),
+            ("minh giáo", "phai_minhgiao"), ("thúy yên", "phai_thuyyen"), ("‹", "truoc"), ("›", "sau"), ("×2", "x2"), ("×", "dong"), ("+", "them"), ("−", "bot"),
             ("trở lại", "truoc"), ("rời khỏi", "thoat"), ("chế tạo", "ren"),
             // Nút của tấm hội thoại NPC chưa có luật (docs/thiet-ke/giao-dien/npc.md mục 3.6)
             ("nâng", "cuong_hoa"), ("tách", "phan_giai"), ("thử chế", "ren"), ("chế", "ren"), ("đưa", "nop"),
-            ("ta muốn báo danh", "vao"), ("báo danh", "vao"), ("bản", "vao"), ("đầu thú", "vao"), ("tàng kiếm", "vao"),
+            // Luật "bản" rất rộng: nhãn nút nào bắt đầu bằng "Bảng…" cũng ra pho_ban, nên nút như vậy phải truyền ấn thẳng
+            ("ta muốn báo danh", "bao_danh"), ("báo danh", "bao_danh"), ("bản", "pho_ban"), ("đầu thú", "pho_ban"), ("tàng kiếm", "pho_ban"),
             ("cửa hàng", "mua"), ("chiết xung xã", "mua"), ("chiến mã", "len_ngua"), ("gia nhập", "theo"), ("bổ sung đội", "goi"),
         };
 
@@ -65,8 +70,30 @@ namespace LacKiem.Runtime.UI
             return r;
         }
 
-        /// <summary>Tranh icon theo tên (null nếu chưa dựng)</summary>
-        public static Texture2D Get(string name) => string.IsNullOrEmpty(name) ? null : ItemArt.UiPiece("Icons/" + name);
+#if UNITY_EDITOR
+        static readonly HashSet<string> missLogged = new HashSet<string>();
+#endif
+
+        /// <summary>
+        /// Tranh icon theo tên (null nếu chưa có tệp). Ấn mười phái dựng từ client nằm ngoài git (ghep-client.py): máy chưa dựng thì dùng
+        /// ấn bái sư chung. Trong Editor, tên không có tệp được ghi log một lần, để bắt tên sai mà luật theo chữ (For) không bắt được.
+        /// </summary>
+        public static Texture2D Get(string name)
+        {
+            if (string.IsNullOrEmpty(name)) return null;
+            var t = ItemArt.UiPiece("Icons/" + name);
+            if (t == null && name.StartsWith("phai_", StringComparison.Ordinal))
+            {
+#if UNITY_EDITOR
+                if (missLogged.Add(name)) Debug.Log("[UiIcons] chưa dựng ấn phái \"" + name + "\", dùng bai_su (chạy Art/_Example/icon-code/cong-cu/ghep-client.py)");
+#endif
+                return ItemArt.UiPiece("Icons/bai_su");
+            }
+#if UNITY_EDITOR
+            if (t == null && missLogged.Add(name)) Debug.Log("[UiIcons] chưa có tệp icon \"" + name + "\"");
+#endif
+            return t;
+        }
 
         /// <summary>Ấn tròn cỡ size, không bắt chuột</summary>
         public static VisualElement Seal(string icon, float size)

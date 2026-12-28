@@ -77,6 +77,8 @@ namespace LacKiem.Runtime
             portraitRing = El(true); portraitRing.style.position = Position.Absolute; portraitRing.style.backgroundColor = C("#1b1410");
             portraitRing.AddManipulator(new Clickable(() => Panels?.Toggle("char")));
             portraitArt = new HudIcon("person"); Fill(portraitArt, 14); portraitRing.Add(portraitArt);
+            // Tranh chan_dung là tượng bán thân vuông: hai góc dưới lòi khỏi vòng tròn, nên cắt theo vòng
+            portraitRing.style.overflow = Overflow.Hidden;
             portraitFrame = Pic("khung_chan_dung"); portraitFrame.style.position = Position.Absolute;
             lvlBadge = Pic("huy_hieu_cap"); lvlBadge.style.position = Position.Absolute;
             lvlBadge.style.alignItems = Align.Center; lvlBadge.style.justifyContent = Justify.Center;

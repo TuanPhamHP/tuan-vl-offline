@@ -114,8 +114,8 @@ namespace LacKiem.Runtime.UI
             var pf = Portrait(c, sd, tone);
             // Hai nút bật bảng bên cạnh ở góc trên phải khung chân dung (như nút Thuộc tính của bảng nhân vật JX2)
             var fb = GearUi.El(); Abs(fb, null, 48, 4, null); fb.style.alignItems = Align.Center;
-            fb.Add(FlyBtn("hien_thi", "Thuộc tính", "stat"));
-            fb.Add(FlyBtn("them", c.AttrPts > 0 ? $"Tiềm năng ({Fmt.Num(c.AttrPts)})" : "Tiềm năng", "attr"));
+            fb.Add(FlyBtn("chi_so", "Thuộc tính", "stat"));
+            fb.Add(FlyBtn("tiem_nang", c.AttrPts > 0 ? $"Tiềm năng ({Fmt.Num(c.AttrPts)})" : "Tiềm năng", "attr"));
             pf.Add(fb);
             mid.Add(pf);
             mid.Add(SlotCol(g, RIGHT));
@@ -334,7 +334,7 @@ namespace LacKiem.Runtime.UI
         /// <summary>Năm tab của khu còn lại: ấn icon kèm chữ nhỏ (nut-kiem-hiep), tab đang mở sáng nền viền màu nhấn; Tiềm năng ghi số điểm chưa cộng</summary>
         static readonly (string Id, string Icon, string Name)[] S_TABS =
         {
-            ("attr", "them", "Tiềm năng"), ("stat", "hien_thi", "Chỉ số"), ("pts", "bai_su", "Danh vọng"), ("vs", "kham", "Văn Sức"), ("tt", "mac", "Ngoại trang"),
+            ("attr", "tiem_nang", "Tiềm năng"), ("stat", "chi_so", "Chỉ số"), ("pts", "danh_vong", "Danh vọng"), ("vs", "van_suc", "Văn Sức"), ("tt", "ngoai_trang", "Ngoại trang"),
         };
 
         VisualElement TabBar(Game g)

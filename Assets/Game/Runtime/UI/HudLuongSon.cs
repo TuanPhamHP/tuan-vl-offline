@@ -31,7 +31,7 @@ namespace LacKiem.Runtime
                     var why = g.LsWhy(tkl);
                     if (why != null) { Toast(why); return; }
                     CloseNpc(); g.EnterLs(tkl);
-                }, icon: "vao", enabled: c.Lvl >= LuongSon.ENTER_LVL);
+                }, icon: "pho_ban", enabled: c.Lvl >= LuongSon.ENTER_LVL);
             }
             // Nhiệm vụ ngày: nhận, trả
             for (int ti = 0; ti < 3; ti++)

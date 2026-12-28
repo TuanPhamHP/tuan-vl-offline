@@ -29,7 +29,7 @@ namespace LacKiem.Runtime
                     var why = g.ThuWhy();
                     if (why != null) { Toast(why); return; }
                     CloseNpc(); g.EnterThu();
-                }, icon: "vao", enabled: c.Lvl >= ThaiHu.LVL);
+                }, icon: "pho_ban", enabled: c.Lvl >= ThaiHu.LVL);
             }
             else Say("Các hạ chỉ có thể vào Thái Hư Huyễn Cảnh từ Tuyền Châu.");
             if (g.ThuMaxWhy() == null) npcSheet.Task(null).Gold($"Nhận thưởng hoàn thành {ThaiHu.DAY_MAX} lần Thái Hư Huyễn Cảnh", () => { g.ThuMax(); npcRev = -1; });
