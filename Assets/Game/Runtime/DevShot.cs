@@ -1292,50 +1292,64 @@ namespace LacKiem.Runtime
                         g.Offer = new LacKiem.Sim.Game.TradeOffer { Bot = ob.Def.Id, ItemId = g.C.Bag[0].Id, Price = LacKiem.Sim.Game.MarketPrice(g.C.Bag[0]), Until = 1e12 };
                         g.Offer.Until = 1e12 - g.OfferLeft() + GiangHo.OFFER_S;
                     }
-                    // "sm:<cảnh>[:plot|:detu|:kho|:pen|:board|:beast]": khu sơn môn Thế Lực (son_mon, dan, kho, detu, dien), có thể chọn sẵn ô 1, đệ tử đầu,
-                    // món đầu trong kho, Linh thú viên, bảng ủy thác, thương nhân, linh thú đầu; thời tiết theo -lk-tlweather
-                    // ":hoasinh" mở bảng hóa sinh ở Linh dân cư. Cuối có "!" thì hủy mẻ đang luyện trước (chụp phần chọn đan phương, hỏa hầu), "+" thì Lõi lên Động Thiên trước
+                    // Tiểu Thế Giới bản 2 (TheLucView): "sm:map" là map tổng, "sm:map:tat" tắt nhãn khu; "sm:khu-<id>" là màn khu (id trong bo-tri.json);
+                    // "sm:<cảnh cũ>[:plot|:plotN|:detu|:kho|:pen|:board|:merchant|:beast|:mine|:hoasinh|:<thẻ>]" là màn tính năng của cảnh cũ (dan, kho,
+                    // detu, dien, khi, plot, pen, mine, board, merchant), có thể chọn sẵn ô ruộng, linh thú đầu, món đầu trong kho, con nuôi đầu, mở sẵn
+                    // một thẻ; "sm:mocanh" là màn mở đầu trên map. Thời tiết theo -lk-tlweather. Hậu tố: "!" hủy mẻ đang luyện trước, "+" Lõi lên Động
+                    // Thiên kèm của cải, "*" Lõi Vô Cực, "~N" đặt thẳng cấp Lõi N (soi cỡ đảo: 1–5 cỡ 1, 6–40 cỡ 2, 41–60 cỡ 3)
                     // Phúc Lợi, tab Năng động: welfare_nd (Ngày), welfare_ndw (Tuần); dựng sẵn ít tiến độ để thấy mốc chờ nhận
                     if (pn != null && pn.StartsWith("welfare_nd")) NdSeed(g, pn == "welfare_ndw");
                     string pid = pn == "stall_uy" ? "stall" : pn == "market_dg" ? "market" : pn != null && pn.StartsWith("welfare_nd") ? "welfare" : pn, sm = pid != null && pid.StartsWith("sm:") ? pid.Substring(3) : null;
                     if (sm != null)
                     {
-                        string smn = sm.TrimEnd('!', '+', '*');
+                        string smn = sm; int smLv = -1;
+                        int tl0 = smn.IndexOf('~'); if (tl0 >= 0) { int.TryParse(smn.Substring(tl0 + 1).TrimEnd('!', '+', '*'), out smLv); smn = smn.Substring(0, tl0) + new string(System.Array.FindAll(smn.Substring(tl0).ToCharArray(), ch => ch == '!' || ch == '+' || ch == '*')); }
+                        smn = smn.TrimEnd('!', '+', '*');
                         if (sm.Contains("!")) g.TlBrewCancel();
-                        // "+": Lõi lên tới cảnh Động Thiên (16 ô ruộng, xếp gọn 6 ô mỗi hàng), đủ bản nguyên, nguyên khí, vật phẩm mốc
+                        // "+": Lõi lên tới cảnh Động Thiên (16 ô ruộng), đủ bản nguyên, nguyên khí, vật phẩm mốc
                         if (sm.Contains("+") && g.TL != null)
                         {
                             g.TL.Uy += 1e7; g.TL.Lt += 1e6; g.C.Iron += 1e5; g.C.LsK += 1000; g.C.Mats["vo_ngan_thuy"] = g.C.Mats["vo_ngan_thuy"] + 5;
                             for (int gi = 0; gi < 3; gi++) { g.C.Bag.Add(LacKiem.Sim.Items.MakeItem(new LacKiem.Core.Rng(40 + gi), 8e6 + gi, g.C.Sect, 40, 2)); g.C.Bag.Add(LacKiem.Sim.Items.MakeItem(new LacKiem.Core.Rng(50 + gi), 8.1e6 + gi, g.C.Sect, 40, 3)); }
                             while (g.TL.Lvl < 16 && g.TlCoreUp() == null) { }
                         }
-                        // "*": Lõi đặt thẳng lên Vô Cực (đảo cỡ 4, 48 người) để soi cảnh và đo khung hình
+                        // "*": Lõi đặt thẳng lên Vô Cực (đảo cỡ 3) để soi cảnh và đo khung hình; "~N": cấp Lõi N
                         if (sm.Contains("*") && g.TL != null) g.TL.Lvl = 56;
-                        var smp = smn.Split(':'); var tl = g.TL;
+                        if (smLv > 0 && g.TL != null) g.TL.Lvl = smLv;
+                        var smp = smn.Split(':'); var tl = g.TL; var son = app.Hud.SonMon;
                         // Màn mở đầu chỉ chụp khi gọi sm:mocanh
                         if (smp[0] != "mocanh") g.TlSeen();
-                        app.Hud.SonMon.Show(smp[0] == "mocanh" ? "son_mon" : smp[0], smp.Length > 1 && smp[1] == "hoasinh");
-                        if (tl != null && smp.Length > 1)
+                        int nhan0 = PlayerPrefs.GetInt("lk_ttg_nhan", 1);
+                        if (smp[0] == "map") PlayerPrefs.SetInt("lk_ttg_nhan", smp.Length > 1 && smp[1] == "tat" ? 0 : 1);
+                        bool khu = smp[0].StartsWith("khu-"), map = khu || smp[0] == "map" || smp[0] == "mocanh" || smp[0] == "son_mon";
+                        son.Show(map ? "son_mon" : smp[0], smp.Length > 1 && smp[1] == "hoasinh");
+                        { float w0 = Time.realtimeSinceStartup; while (!son.DevIdle && Time.realtimeSinceStartup - w0 < 8) yield return null; }
+                        if (khu)
+                        {
+                            son.DevKhu(smp[0].Substring(4));
+                            yield return null; float w0 = Time.realtimeSinceStartup; while (!son.DevIdle && Time.realtimeSinceStartup - w0 < 8) yield return null;
+                        }
+                        if (tl != null && smp.Length > 1 && !map)
                         {
                             // "plot" là ô 1, "plotN" là ô N (ô trống thấy nút Gieo hạt)
-                            if (smp[1].StartsWith("plot") && tl.Plots.Count > 0) app.Hud.SonMon.Select(plot: tl.Plots[Math.Min(tl.Plots.Count, int.TryParse(smp[1].Substring(4), out var pn1) ? Math.Max(1, pn1) : 1) - 1].Id);
-                            else if (smp[1] == "detu" && tl.Disciples.Count > 0) app.Hud.SonMon.Select(disc: tl.Disciples[0].Id);
-                            else if (smp[1] == "pen" || smp[1] == "board" || smp[1] == "merchant") app.Hud.SonMon.Select(zone: smp[1]);
-                            else if (smp[1] == "beast" && tl.Beasts.Count > 0) app.Hud.SonMon.Select(beast: tl.Beasts[0].Id);
-                            else if (smp[1] == "mine") app.Hud.SonMon.Select(zone: "mine");
-                            else if (smp[1] == "center") app.Hud.SonMon.DevGo(36, 45.5f);
-                            else if (System.Array.IndexOf(new[] { "than", "luyen", "tiem", "sinh", "the", "ngo", "ds", "hat", "nang", "tuvi", "hoa", "khach", "ca", "mot", "chuong", "mang", "ham", "uythac", "che", "lay" }, smp[1]) >= 0)
+                            if (smp[1].StartsWith("plot") && tl.Plots.Count > 0) son.Select(plot: tl.Plots[Math.Min(tl.Plots.Count, int.TryParse(smp[1].Substring(4), out var pn1) ? Math.Max(1, pn1) : 1) - 1].Id);
+                            else if (smp[1] == "detu" && tl.Disciples.Count > 0) son.Select(disc: tl.Disciples[0].Id);
+                            else if (smp[1] == "pen" || smp[1] == "board" || smp[1] == "merchant") son.Select(zone: smp[1]);
+                            else if (smp[1] == "beast" && tl.Beasts.Count > 0) son.Select(beast: tl.Beasts[0].Id);
+                            else if (smp[1] == "mine") son.Select(zone: "mine");
+                            else if (smp[1] == "kho") { var ks = tl.Store.Keys(); ks.RemoveAll(k => k.StartsWith("hat_")); ks.Sort(string.CompareOrdinal); if (ks.Count > 0) son.Select(key: ks[0]); }
+                            else if (smp[1] != "hoasinh")
                             {
                                 // Thần thông: khai ngộ sẵn vài lượt để có thẻ đã học, có mảnh
                                 if (smp[1] == "than") { tl.Rolls += 24; for (int k = 0; k < 24; k++) g.TlKhaiNgo(out _, out _); }
-                                app.Hud.SonMon.SetTab(smp[1]);
+                                son.SetTab(smp[1]);
                             }
-                            else if (smp[1] == "kho") { var ks = tl.Store.Keys(); ks.RemoveAll(k => k.StartsWith("hat_")); ks.Sort(string.CompareOrdinal); if (ks.Count > 0) app.Hud.SonMon.Select(key: ks[0]); }
+                            yield return null; float w0 = Time.realtimeSinceStartup; while (!son.DevIdle && Time.realtimeSinceStartup - w0 < 8) yield return null;
                         }
-                        // Sân chính chờ lâu hơn cho cư dân kịp rủ nhau tán gẫu
-                        yield return new WaitForSecondsRealtime(smp[0] == "son_mon" ? 8f : 2.5f);
-                        var smw = Read(rw); var smu = Read(ru); app.Hud.SonMon.Hide();
-                        Compose(smw, smu, stem + "_" + id + tag + "_sm-" + sm.Replace(':', '-').Replace("!", "-huy").Replace("+", "-len").Replace("*", "-vocuc") + ".png"); continue;
+                        // Màn khu chờ lâu hơn cho người kịp đi tới chỗ, bắt đầu thoại
+                        yield return new WaitForSecondsRealtime(khu ? 4f : 1.5f);
+                        var smw = Read(rw); var smu = Read(ru); son.Hide(); PlayerPrefs.SetInt("lk_ttg_nhan", nhan0);
+                        Compose(smw, smu, stem + "_" + id + tag + "_sm-" + sm.Replace(':', '-').Replace("~", "-lv").Replace("!", "-huy").Replace("+", "-len").Replace("*", "-vocuc") + ".png"); continue;
                     }
                     // "npc:<id>": đứng cạnh NPC đó rồi mở hộp thoại (soát nút của NPC)
                     string npc = pid != null && pid.StartsWith("npc:") ? pid.Substring(4) : null;

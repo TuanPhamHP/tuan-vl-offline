@@ -32,22 +32,22 @@ namespace LacKiem.Runtime
             foreach (var e in new[] { questBox, logWrap, iconGrid, mmFrame, colBox, menuTall, menuLand, menuGrid }) if (e != null) e.style.visibility = v;
         }
         /// <summary>
-        /// Hóa thân vào đảo Tiểu Thế Giới (TheLucView): ẩn cụm chiêu, thuốc nhanh, minimap, bảng nhiệm vụ, nhật ký, hàng icon; nhãn thế giới
-        /// ngoài và hộp trọng thương mặc định không hiện (đảo có báo riêng). Giữ khung người chơi và joystick
+        /// Mở Tiểu Thế Giới (TheLucView, lớp phủ kín màn): ẩn cụm chiêu, thuốc nhanh, minimap, bảng nhiệm vụ, nhật ký, hàng icon, khung người
+        /// chơi và joystick (nhả ngón đang giữ); nhãn thế giới ngoài và hộp trọng thương mặc định không hiện (Tiểu Thế Giới có báo riêng)
         /// </summary>
         public void IslandMode(bool on)
         {
             Island = on; var v = on ? Visibility.Hidden : Visibility.Visible;
-            foreach (var e in new[] { questBox, logWrap, iconGrid, mmFrame, colBox, cluster, quick, trBox, menuTall, menuGrid }) if (e != null) e.style.visibility = v;
+            foreach (var e in new[] { questBox, logWrap, iconGrid, mmFrame, colBox, cluster, quick, trBox, menuTall, menuGrid, meBox, stickBase }) if (e != null) e.style.visibility = v;
+            if (on) StickUp();
             if (leapBtn?.El != null) leapBtn.El.style.visibility = v;
             if (!on) IslandPanel(false);
             deathShown = !g0Dead; // để Death dựng lại hộp theo trạng thái mới
         }
-        /// <summary>Đang mở bảng trong đảo: ẩn thêm khung người chơi (thanh trên của bảng thay chỗ)</summary>
+        /// <summary>Bảng cũ của Tiểu Thế Giới gọi khi mở, đóng: khung người chơi ẩn suốt lúc Tiểu Thế Giới mở, hiện lại khi rời</summary>
         public void IslandPanel(bool on)
         {
-            var v = on && Island ? Visibility.Hidden : Visibility.Visible;
-            if (meBox != null) meBox.style.visibility = v;
+            if (meBox != null) meBox.style.visibility = Island ? Visibility.Hidden : Visibility.Visible;
         }
         public bool Island { get; private set; }
         bool g0Dead;

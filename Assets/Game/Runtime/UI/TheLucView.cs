@@ -11,82 +11,72 @@ using static LacKiem.Runtime.UI.TtgUi;
 namespace LacKiem.Runtime.UI
 {
     /// <summary>
-    /// Tiểu Thế Giới (docs/thiet-ke/giao-dien/tieu-the-gioi.md): hóa thân vào đảo nổi chạy được (World/TtgIsland), thân thật ở lại map
-    /// ngoài, auto vẫn đánh. Lớp này điều khiển vào, rời đảo, màn chờ tải gói tranh, HUD trong đảo, hóa thân và người trên đảo
-    /// (TheLucView.People.cs), các bảng bên phải (TheLucView.Panels.cs). Giữ tên lớp cũ để HUD, App, DevShot gọi như trước.
+    /// Tiểu Thế Giới bản 2 (docs/thiet-ke/giao-dien/tieu-the-gioi-2.md): ba tầng vẽ bằng UI Toolkit phủ kín màn, mỗi lúc chỉ một tầng
+    /// nằm trong bộ nhớ. Tầng 1 là map kéo, zoom (TheLucView.Map.cs), tầng 2 là màn khu có người, thú, thoại (TheLucView.Khu.cs,
+    /// TheLucView.People.cs), tầng 3 là màn tính năng (TheLucView.Man.cs). Chuyển tầng thì mây che kín, gỡ tầng cũ, nạp tầng mới,
+    /// mây tản (mục 2). Nhân vật chính không vào đảo: thân thật ở lại map ngoài, auto vẫn đánh; máy quay thế giới tắt khi đảo mở.
+    /// Giữ tên lớp cũ để HUD, App, DevShot gọi như trước.
     /// </summary>
     public sealed partial class TheLucView
     {
         readonly App app;
-        readonly VisualElement hud, layer, labels, panelHost, picHost, manHost, loadBox, sayBox, notices, mini, miniMe, actBtn, warnBox, deadBox, money;
-        readonly Label sayLbl, loadLbl, dayLbl, actLbl, nkLbl, bnLbl;
-        readonly VisualElement actIcon;
+        readonly VisualElement hud, layer, mapHost, khuHost, manHost, panelHost, picHost, loadBox, sayBox, warnBox, deadBox, retryRow;
+        readonly Label sayLbl, loadLbl;
         float sayT;
-        TtgIsland island;
-        /// <summary>Đang ở trên đảo (hóa thân); App chuyển phím, joystick, chạm sang đảo</summary>
+        /// <summary>Đang ở trong Tiểu Thế Giới (lớp phủ đang hiện); App chặn phím, chạm của map ngoài</summary>
         public bool On { get; private set; }
         public bool IsOpen => On || loading;
         bool loading;
-        /// <summary>Cảnh của bảng đang mở (null là chỉ có đảo): dien, dan, kho, detu, khi, plot, mine, pen, board, merchant, mocanh</summary>
+        /// <summary>Cảnh của bảng cũ đang mở (Panels.cs, Rooms.cs, bản tạm của màn tính năng): dien, dan, kho, detu, khi, plot, mine, pen, board, merchant</summary>
         string room;
         int shownRev = -1; string shownRoom;
+
+        enum Tang { None, Map, Khu, Man }
+        Tang tang;
+        /// <summary>Khu đang xem ở tầng 2 (id khu trong bo-tri.json)</summary>
+        string khuId;
 
         public TheLucView(App app, VisualElement hud)
         {
             this.app = app; this.hud = hud;
-            layer = new VisualElement { pickingMode = PickingMode.Ignore }; Ui.Abs(layer, 0, 0, 0, 0); layer.style.display = DisplayStyle.None;
-            labels = new VisualElement { pickingMode = PickingMode.Ignore }; Ui.Abs(labels, 0, 0, 0, 0); layer.Add(labels);
-            // Tiền của tiểu thế giới dưới khung người chơi
-            money = Row(); money.pickingMode = PickingMode.Ignore; Ui.Abs(money, 24, 150);
-            money.Add(Pic("tien_nguyen_khi", 44, 44)); nkLbl = Txt("", 24, TEXT, true); nkLbl.style.marginRight = 18; money.Add(nkLbl);
-            money.Add(Pic("tien_ban_nguyen", 44, 44)); bnLbl = Txt("", 24, TEXT, true); money.Add(bnLbl);
-            layer.Add(money);
-            notices = new VisualElement { pickingMode = PickingMode.Ignore }; Ui.Abs(notices, 24, 210); layer.Add(notices);
-            // Góc phải trên: bản đồ nhỏ, ngày, thiên tượng, ba nút Kho, Linh dân, Về
-            mini = new VisualElement { pickingMode = PickingMode.Position }; Ui.Abs(mini, null, 14, 14); mini.style.width = 270; mini.style.height = 180;
-            mini.style.backgroundColor = C("#0d0b24", 0.92f); Ui.Border(mini, EDGE, 1, 2); Ui.Radius(mini, 12); mini.style.overflow = Overflow.Hidden;
-            mini.generateVisualContent += DrawMini; mini.RegisterCallback<ClickEvent>(e => MiniTap(e.localPosition));
-            miniMe = new VisualElement { pickingMode = PickingMode.Ignore }; miniMe.style.position = Position.Absolute; miniMe.style.width = 12; miniMe.style.height = 12;
-            miniMe.style.backgroundColor = C("#ffffff"); Ui.Radius(miniMe, 6); Ui.Border(miniMe, "#1f6fff", 1, 2); mini.Add(miniMe);
-            layer.Add(mini);
-            dayLbl = Txt("", 20, TEXT, true); Ui.Abs(dayLbl, null, 198, 20); dayLbl.style.unityTextOutlineColor = Color.black; dayLbl.style.unityTextOutlineWidth = 0.25f; layer.Add(dayLbl);
-            topBtns = Row(); Ui.Abs(topBtns, null, 14, 300); topBtns.pickingMode = PickingMode.Ignore; layer.Add(topBtns);
-            // Góc phải dưới: Thu hết, Tự chạy, nút việc
-            botBtns = Row(); Ui.Abs(botBtns, null, null, 200, 26); botBtns.pickingMode = PickingMode.Ignore; botBtns.style.alignItems = Align.FlexEnd; layer.Add(botBtns);
-            actBtn = new VisualElement { pickingMode = PickingMode.Position }; Ui.Abs(actBtn, null, null, 22, 34); actBtn.style.width = 164; actBtn.style.height = 164;
-            actBtn.style.backgroundColor = C("#3a2a10", 0.95f); Ui.Border(actBtn, MAIN_EDGE, 1, 4); Ui.Radius(actBtn, 82); actBtn.style.alignItems = Align.Center; actBtn.style.justifyContent = Justify.Center;
-            actIcon = Pic((Texture2D)null, 110, 110); actBtn.Add(actIcon);
-            actLbl = Txt("", 22, TEXT, true); Ui.Abs(actLbl, null, null, null, -30); actLbl.style.unityTextAlign = TextAnchor.MiddleCenter; actLbl.style.whiteSpace = WhiteSpace.NoWrap;
-            actLbl.style.unityTextOutlineColor = Color.black; actLbl.style.unityTextOutlineWidth = 0.3f; actBtn.Add(actLbl);
-            actBtn.RegisterCallback<ClickEvent>(_ => Act());
-            layer.Add(actBtn);
-            // Báo từ thân thật
-            warnBox = Txt("Thân ngoài sắp gục", 22, BAD, true); Ui.Abs(warnBox, 24, 116); warnBox.style.display = DisplayStyle.None;
-            warnBox.style.unityTextOutlineColor = Color.black; warnBox.style.unityTextOutlineWidth = 0.3f; layer.Add(warnBox);
-            deadBox = Block(22); deadBox.pickingMode = PickingMode.Position; deadBox.style.position = Position.Absolute; deadBox.style.left = Length.Percent(50); deadBox.style.top = Length.Percent(38);
-            deadBox.style.translate = new Translate(Length.Percent(-50), 0); deadBox.style.width = 520; deadBox.style.display = DisplayStyle.None; deadBox.style.backgroundColor = C(BG, 0.97f);
-            deadBox.Add(Title("Thân ngoài đã trọng thương")); deadBox.Add(Txt("Hóa thân vẫn ở trên đảo. Về ngay để hồi sinh, hay kệ nó cho auto lo.", 19));
-            var dr = Row(); dr.style.marginTop = 12;
-            dr.Add(IconBtn("nut_cong", "Về ngay", () => { deadBox.style.display = DisplayStyle.None; Exit(); }, Say, main: true));
-            dr.Add(IconBtn("nut_nho", "Kệ nó", () => { deadBox.style.display = DisplayStyle.None; deadMuted = true; }, Say));
-            deadBox.Add(dr); layer.Add(deadBox);
+            layer = new VisualElement { pickingMode = PickingMode.Position }; Ui.Abs(layer, 0, 0, 0, 0); layer.style.display = DisplayStyle.None;
+            layer.style.backgroundColor = C(NEN_TROI); layer.style.overflow = Overflow.Hidden;
+            mapHost = TangHost(); khuHost = TangHost();
             // Tầng 3, màn tính năng (TheLucView.Man.cs): phủ kín màn, nằm dưới bảng cũ để bản tạm vẫn hiện bảng cũ lên trên
-            manHost = new VisualElement { pickingMode = PickingMode.Position }; Ui.Abs(manHost, 0, 0, 0, 0); manHost.style.display = DisplayStyle.None;
-            manHost.style.backgroundColor = C("#fbf1d9"); layer.Add(manHost);
-            // Tranh cảnh trong (bảng rộng) và bảng bên phải
-            picHost = new VisualElement { pickingMode = PickingMode.Position }; Ui.Abs(picHost, 0, 0, WIDE, 0); picHost.style.display = DisplayStyle.None; picHost.style.overflow = Overflow.Hidden; layer.Add(picHost);
+            manHost = TangHost(); manHost.style.backgroundColor = C(GIAY);
+            // Bảng cũ (Panels.cs, Rooms.cs): tranh cảnh trong và bảng bên phải; agent B bỏ khi đủ màn mới
+            picHost = new VisualElement { pickingMode = PickingMode.Position }; Ui.Abs(picHost, 0, 0, TtgUi.WIDE, 0); picHost.style.display = DisplayStyle.None; picHost.style.overflow = Overflow.Hidden; layer.Add(picHost);
             panelHost = new VisualElement { pickingMode = PickingMode.Ignore }; Ui.Abs(panelHost, 0, 0, 0, 0); layer.Add(panelHost);
-            // Màn chờ tải gói tranh
-            loadBox = Block(28); loadBox.pickingMode = PickingMode.Position; loadBox.style.position = Position.Absolute; loadBox.style.left = Length.Percent(50); loadBox.style.top = Length.Percent(40);
-            loadBox.style.translate = new Translate(Length.Percent(-50), 0); loadBox.style.width = 560; loadBox.style.backgroundColor = C(BG, 0.97f); loadBox.style.display = DisplayStyle.None;
-            loadLbl = Txt("", 21, TEXT, true); loadBox.Add(loadLbl); retryRow = Row(); retryRow.style.marginTop = 12; loadBox.Add(retryRow);
+            // Báo từ thân thật (mục 4 điểm 4 của kế hoạch): máu dưới 30% hiện chữ đỏ, gục thì hiện hộp
+            warnBox = Giay(3, 16); warnBox.pickingMode = PickingMode.Ignore; warnBox.style.position = Position.Absolute; warnBox.style.top = 100;
+            warnBox.style.left = Length.Percent(50); warnBox.style.translate = new Translate(Length.Percent(-50), 0); warnBox.style.display = DisplayStyle.None;
+            warnBox.Add(ChuDai("Thân ngoài sắp gục", 23, BAO)); layer.Add(warnBox);
+            deadBox = Giay(4, 22); deadBox.pickingMode = PickingMode.Position; deadBox.style.position = Position.Absolute; deadBox.style.left = Length.Percent(50); deadBox.style.top = Length.Percent(30);
+            deadBox.style.translate = new Translate(Length.Percent(-50), 0); deadBox.style.width = 600; deadBox.style.display = DisplayStyle.None;
+            deadBox.style.paddingLeft = deadBox.style.paddingRight = 28; deadBox.style.paddingTop = deadBox.style.paddingBottom = 22;
+            deadBox.Add(ChuDai("Thân ngoài đã trọng thương", 32, BAO)); var dt0 = ChuDai("Ngươi vẫn đang ngắm Tiểu Thế Giới. Về ngay để hồi sinh, hay kệ nó cho auto lo.", 23); dt0.style.marginTop = 8; deadBox.Add(dt0);
+            var dr = Ui.Row(); dr.style.marginTop = 18; dr.style.justifyContent = Justify.FlexEnd;
+            var dk = NutA("Kệ nó", () => { deadBox.style.display = DisplayStyle.None; deadMuted = true; }); dk.style.marginRight = 16; dr.Add(dk);
+            dr.Add(NutA("Về ngay", () => { deadBox.style.display = DisplayStyle.None; Exit(); }, vang: true));
+            deadBox.Add(dr); layer.Add(deadBox);
+            MayInit();
+            // Màn chờ tải gói tranh chung (lần đầu mở trong phiên)
+            loadBox = Giay(4, 22); loadBox.pickingMode = PickingMode.Position; loadBox.style.position = Position.Absolute; loadBox.style.left = Length.Percent(50); loadBox.style.top = Length.Percent(38);
+            loadBox.style.translate = new Translate(Length.Percent(-50), 0); loadBox.style.width = 620; loadBox.style.display = DisplayStyle.None;
+            loadBox.style.paddingLeft = loadBox.style.paddingRight = 28; loadBox.style.paddingTop = loadBox.style.paddingBottom = 22;
+            loadLbl = ChuDai("", 24); loadBox.Add(loadLbl); retryRow = Ui.Row(); retryRow.style.marginTop = 14; retryRow.style.justifyContent = Justify.FlexEnd; loadBox.Add(retryRow);
             hud.Add(layer); hud.Add(loadBox);
-            sayBox = new VisualElement { pickingMode = PickingMode.Ignore }; sayBox.style.position = Position.Absolute; sayBox.style.top = 90; sayBox.style.left = Length.Percent(50); sayBox.style.translate = new Translate(Length.Percent(-50), 0);
-            sayBox.style.backgroundColor = C("#0d0b24", 0.92f); Ui.Border(sayBox, EDGE, 0.8f, 1.5f); Ui.Radius(sayBox, 10); sayBox.style.paddingLeft = sayBox.style.paddingRight = 18; sayBox.style.paddingTop = sayBox.style.paddingBottom = 8;
-            sayBox.style.display = DisplayStyle.None; sayLbl = Txt("", 21, TITLE, true); sayBox.Add(sayLbl); hud.Add(sayBox);
+            sayBox = Giay(3, 16); sayBox.pickingMode = PickingMode.Ignore; sayBox.style.position = Position.Absolute; sayBox.style.top = 100; sayBox.style.left = Length.Percent(50);
+            sayBox.style.translate = new Translate(Length.Percent(-50), 0); sayBox.style.maxWidth = 1100; sayBox.style.display = DisplayStyle.None;
+            sayLbl = ChuDai("", 23); sayBox.Add(sayLbl); hud.Add(sayBox);
         }
-        readonly VisualElement topBtns, botBtns, retryRow;
         bool deadMuted;
+
+        VisualElement TangHost()
+        {
+            var e = new VisualElement { pickingMode = PickingMode.Position }; Ui.Abs(e, 0, 0, 0, 0); e.style.display = DisplayStyle.None; e.style.overflow = Overflow.Hidden;
+            layer.Add(e); return e;
+        }
 
         void Say(string t) { sayLbl.text = t; sayBox.style.display = DisplayStyle.Flex; sayT = 2.6f; sayBox.BringToFront(); }
 
@@ -94,9 +84,35 @@ namespace LacKiem.Runtime.UI
         void Do(Func<string> fn, string ok = null) { var why = fn(); if (why != null) Say(why); else if (ok != null) Say(ok); shownRev = -1; }
         void Pick(Action fn) { fn(); shownRev = -1; }
 
-        /* ---------------- Vào, rời đảo ---------------- */
+        /* ---------------- Khuôn giấy, gỗ (thành phần ở TtgUi) ---------------- */
 
-        /// <summary>Vào đảo (rồi mở thẳng bảng của cảnh r nếu khác son_mon); recruit là mở bảng hóa sinh ở Linh dân cư</summary>
+        // Tên riêng của tệp này tránh trùng tên thành phần TtgUi: các tệp Man*.cs cùng lớp dùng "using static TtgUi", tên thành viên của lớp
+        // sẽ che tên của TtgUi
+        const string NEN_TROI = "#96cdee", NEN_MAY = "#e2f0f6";
+
+        /// <summary>Chữ xuống dòng (TtgUi.Chu cho xuống dòng)</summary>
+        static Label ChuDai(string t, int size = 23, string col = CHU) => Chu(t, size, col, true);
+
+        /// <summary>Hộp giấy viền nâu</summary>
+        static VisualElement Giay(float edge = 3, float radius = 16)
+        {
+            var b = new VisualElement { pickingMode = PickingMode.Ignore };
+            b.style.backgroundColor = C(GIAY); Ui.Border(b, VIEN, 1, edge); Ui.Radius(b, radius);
+            b.style.paddingLeft = b.style.paddingRight = 20; b.style.paddingTop = 6; b.style.paddingBottom = 8;
+            return b;
+        }
+
+        /// <summary>Nút chữ (TtgUi.NutChu) không để cú bấm lọt xuống map, màn khu phía dưới</summary>
+        static VisualElement NutA(string text, Action fn, bool vang = false, string icon = null)
+        {
+            var b = NutChu(icon, text, fn, vang); b.AddToClassList(CTL); return b;
+        }
+        /// <summary>Lớp đánh dấu phần tử điều khiển trên tầng: bấm vào thì map không tính là bấm khu</summary>
+        const string CTL = "ttg-ctl";
+
+        /* ---------------- Vào, rời Tiểu Thế Giới ---------------- */
+
+        /// <summary>Mở Tiểu Thế Giới ở map; r khác son_mon là cảnh cũ (dien, dan, kho, detu, khi, plot, pen, mine, board, merchant) thì mở thẳng màn tính năng của nó; recruit là thẻ Hóa sinh của Tổ Linh Thú</summary>
         public void Show(string r = "son_mon", bool recruit = false)
         {
             var g = app.G; if (g == null) return;
@@ -108,8 +124,176 @@ namespace LacKiem.Runtime.UI
         string pending, pendingThe;
         public void Hide() => Exit();
         public void Toggle() { if (On || loading) Exit(); else Show(); }
-        /// <summary>Phím Esc: màn tính năng về khu, đóng bảng cũ, rồi mới rời đảo</summary>
-        public void Back() { if (manKhu != null) ManBack(); else if (room != null) Close(); else Exit(); }
+
+        /// <summary>Phím Esc: màn tính năng về khu, khu về map, map ra game; đang chuyển tầng thì thôi</summary>
+        public void Back()
+        {
+            if (!On) { Exit(); return; }
+            if (intro != null) { CloseIntro(); return; }
+            if (Busy) return;
+            if (tang == Tang.Man) ManBack(); else if (tang == Tang.Khu) GoMap(); else Exit();
+        }
+
+        void Enter(Game g)
+        {
+            ArtFetch(null);
+            if (!ArtReady(null)) { loading = true; loadBox.style.display = DisplayStyle.Flex; layer.style.display = DisplayStyle.None; return; }
+            loading = false; loadBox.style.display = DisplayStyle.None;
+            On = true; layer.style.display = DisplayStyle.Flex; deadMuted = false; tang = Tang.None;
+            app.Hud.IslandMode(true);
+            // Ba tầng phủ kín màn bằng nền đục: tắt máy quay thế giới để GPU khỏi vẽ map ngoài phía sau
+            if (app.View.Cam != null) app.View.Cam.enabled = false;
+            g.TlVisit();
+            if (pending != null) { OpenRoom(pending); pending = null; }
+            else Chuyen("Tiểu Thế Giới", Tang.Map, null, null);
+            if (!g.TL.Seen) { g.TlSeen(); ShowIntro(g); }
+        }
+
+        void Exit()
+        {
+            loading = false; loadBox.style.display = DisplayStyle.None;
+            if (!On) return;
+            On = false; CloseIntro(); MayReset(); TangDown(); Close();
+            layer.style.display = DisplayStyle.None; warnBox.style.display = deadBox.style.display = DisplayStyle.None;
+            if (app.View.Cam != null) app.View.Cam.enabled = true;
+            app.Hud.IslandMode(false);
+        }
+
+        /// <summary>Công cụ chụp DevShot: vào thẳng màn khu id</summary>
+        public void DevKhu(string id) => OpenKhu(id);
+        /// <summary>Công cụ chụp DevShot: đang đứng yên ở một tầng (mây đã tản)</summary>
+        public bool DevIdle => On && mayPha == 0 && tang != Tang.None;
+
+        /// <summary>Hủy lớp phủ (Hud dựng lại bảng khi đổi nhân vật)</summary>
+        public void Dispose()
+        {
+            Exit(); layer.RemoveFromHierarchy(); loadBox.RemoveFromHierarchy(); sayBox.RemoveFromHierarchy();
+        }
+
+        void LoadFrame(Game g)
+        {
+            if (ArtReady(null)) { Enter(g); return; }
+            var err = ArtError(null);
+            if (err != null)
+            {
+                string s = "Không tải được tranh Tiểu Thế Giới (" + err + "). Kiểm tra mạng rồi thử lại.";
+                if (loadLbl.text != s)
+                {
+                    loadLbl.text = s; retryRow.Clear();
+                    var cl = NutA("Đóng", Exit); cl.style.marginRight = 16; retryRow.Add(cl);
+                    retryRow.Add(NutA("Thử lại", () => { ArtFetch(null); retryRow.Clear(); }, vang: true));
+                }
+            }
+            else { loadLbl.text = $"Đang mở lối vào Tiểu Thế Giới… {Mathf.RoundToInt(ArtProgress(null) * 100)}%"; if (retryRow.childCount > 0) retryRow.Clear(); }
+        }
+
+        /* ---------------- Gói tranh theo nhóm ---------------- */
+
+        // Nhóm tranh của mỗi tầng (Phần 1 của kế hoạch, TtgArt): null là gói chung giữ suốt phiên, MapGroup(cỡ) là 6 mảnh nền map,
+        // NenGroup(khu) là nền một khu; nhóm nền nhả ngay khi rời tầng của nó
+        static void ArtFetch(string nhom) => TtgArt.Fetch(nhom ?? TtgArt.CHUNG);
+        static bool ArtReady(string nhom) => TtgArt.IsReady(nhom ?? TtgArt.CHUNG);
+        static float ArtProgress(string nhom) => TtgArt.ProgressOf(nhom ?? TtgArt.CHUNG);
+        static string ArtError(string nhom) => TtgArt.StateOf(nhom ?? TtgArt.CHUNG) == TtgArt.State.Failed ? TtgArt.ErrorOf(nhom ?? TtgArt.CHUNG) ?? "mất mạng" : null;
+        static void ArtRelease(string nhom) { if (nhom != null) TtgArt.Release(nhom); }
+
+        /* ---------------- Chuyển tầng ---------------- */
+
+        // Mây che (mục 2, bản bấm thử man-khu/index.html; Pack2 không có tranh mây nên là lớp phủ màu): đục dần 0,22 giây, gỡ tầng cũ và
+        // nhả tranh của nó, nạp tranh tầng mới, đợi ít nhất 0,26 giây từ lúc bắt đầu và đợi gói xong, dựng tầng mới, tản 0,22 giây
+        const float MAY_IN = 0.22f, MAY_MIN = 0.26f;
+        VisualElement may, mayBtns; Label mayLbl;
+        /// <summary>0 không chuyển, 1 đang che, 2 chờ gói, 3 đang tản</summary>
+        int mayPha; float mayT, mayA;
+        Tang mayDen; string mayKhu, mayThe, mayNhom, mayErr;
+        bool Busy => mayPha == 1 || mayPha == 2;
+
+        void MayInit()
+        {
+            may = new VisualElement { pickingMode = PickingMode.Position }; Ui.Abs(may, 0, 0, 0, 0); may.style.backgroundColor = C(NEN_MAY);
+            may.style.alignItems = Align.Center; may.style.justifyContent = Justify.Center; may.style.display = DisplayStyle.None;
+            mayLbl = ChuDai("", 38); mayLbl.style.unityTextAlign = TextAnchor.MiddleCenter; may.Add(mayLbl);
+            mayBtns = Ui.Row(); mayBtns.style.marginTop = 20; may.Add(mayBtns);
+            layer.Add(may);
+        }
+
+        void Chuyen(string chu, Tang den, string khu, string the)
+        {
+            if (Busy || !On) return;
+            mayPha = 1; mayT = 0; mayDen = den; mayKhu = khu; mayThe = the; mayErr = null; mayNhom = null;
+            mayLbl.text = chu; mayBtns.Clear(); may.style.display = DisplayStyle.Flex; may.BringToFront(); may.style.opacity = mayA;
+        }
+
+        void MayReset() { mayPha = 0; mayA = 0; may.style.display = DisplayStyle.None; mayBtns.Clear(); }
+
+        void MayFrame(Game g, float dt)
+        {
+            if (mayPha == 0) return;
+            mayT += dt;
+            if (mayPha == 1)
+            {
+                mayA = Mathf.Min(1, mayA + dt / MAY_IN); may.style.opacity = mayA;
+                if (mayA < 1) return;
+                // Che kín: gỡ tầng cũ, nhả tranh của nó rồi mới nạp tranh tầng mới (mỗi lúc một tầng trong bộ nhớ)
+                TangDown();
+                mayNhom = mayDen == Tang.Map ? TtgArt.MapGroup(CoDao(g.TL)) : mayDen == Tang.Khu ? TtgArt.NenGroup(mayKhu) : null;
+                if (mayNhom != null) ArtFetch(mayNhom);
+                mayPha = 2;
+            }
+            if (mayPha == 2)
+            {
+                if (mayNhom != null && !ArtReady(mayNhom))
+                {
+                    var err = ArtError(mayNhom);
+                    if (err != null && mayErr != err)
+                    {
+                        mayErr = err; mayLbl.text = "Chưa tải được tranh (" + err + "), thử lại nhé";
+                        mayBtns.Clear(); var cl = NutA("Rời Tiểu Thế Giới", Exit); cl.style.marginRight = 16; mayBtns.Add(cl);
+                        mayBtns.Add(NutA("Thử lại", () => { mayErr = null; mayBtns.Clear(); ArtFetch(mayNhom); }, vang: true));
+                    }
+                    return;
+                }
+                if (mayT < MAY_MIN) return;
+                mayBtns.Clear(); TangUp(g); mayPha = 3;
+            }
+            if (mayPha == 3)
+            {
+                mayA = Mathf.Max(0, mayA - dt / MAY_IN); may.style.opacity = mayA;
+                if (mayA <= 0) { mayPha = 0; may.style.display = DisplayStyle.None; }
+            }
+        }
+
+        /// <summary>Gỡ tầng đang hiện, nhả tranh riêng của nó</summary>
+        void TangDown()
+        {
+            switch (tang)
+            {
+                case Tang.Map: MapDown(); mapHost.Clear(); mapHost.style.display = DisplayStyle.None; break;
+                case Tang.Khu: KhuDown(); khuHost.Clear(); khuHost.style.display = DisplayStyle.None; break;
+                case Tang.Man: ManClose(); manHost.Clear(); manHost.style.display = DisplayStyle.None; manKhu = null; manThe = null; break;
+            }
+            tang = Tang.None;
+        }
+
+        void TangUp(Game g)
+        {
+            tang = mayDen;
+            switch (tang)
+            {
+                case Tang.Map: mapHost.style.display = DisplayStyle.Flex; MapUp(g); break;
+                case Tang.Khu: khuId = mayKhu; khuHost.style.display = DisplayStyle.Flex; KhuUp(g); break;
+                case Tang.Man: manKhu = mayKhu; manThe = mayThe; khuId = mayKhu; manHost.style.display = DisplayStyle.Flex; ManOpen(g); break;
+            }
+        }
+
+        /// <summary>Về map (nút "‹ Map" của màn khu)</summary>
+        void GoMap() => Chuyen("Đang về map", Tang.Map, null, null);
+
+        /// <summary>Vào màn khu (bấm khu hay nhãn trên map)</summary>
+        void OpenKhu(string id) => Chuyen("Đang vào " + KhuTen(id), Tang.Khu, id, null);
+
+        /// <summary>Cỡ đảo theo cảnh (kế hoạch mục 5c, phương án A): cỡ 1 ở cảnh 1, cỡ 2 ở cảnh 2 tới 8, cỡ 3 ở cảnh 9 tới 12</summary>
+        static int CoDao(TlState t) { int canh = TL.RealmIdx(t.Lvl) + 1; return canh <= 1 ? 1 : canh <= 8 ? 2 : 3; }
 
         /* ---------------- Tầng 3: màn tính năng (dựng ở TheLucView.Man.cs) ---------------- */
 
@@ -119,39 +303,24 @@ namespace LacKiem.Runtime.UI
         string manThe;
         public bool ManOn => manKhu != null;
 
-        /// <summary>Mở màn tính năng của khu, thẻ the; đang mở màn khác thì đóng màn đó trước. Màn dựng trong manHost (ManOpen, ManFrame, ManClose)</summary>
+        /// <summary>
+        /// Mở màn tính năng của khu, thẻ the (mây che rồi mới dựng). Màn dựng trong manHost qua ManOpen, ManFrame, ManClose (TheLucView.Man.cs);
+        /// đang mở màn khác thì đổi sang màn này
+        /// </summary>
         public void OpenMan(string khu, string the = null)
         {
-            var g = app.G; if (g?.TL == null || khu == null) return;
-            if (manKhu != null) { ManClose(); manHost.Clear(); }
-            manKhu = khu; manThe = the; manHost.style.display = DisplayStyle.Flex;
-            ManOpen(g);
+            var g = app.G; if (g?.TL == null || khu == null || !On) return;
+            Chuyen(KhuTen(khu), Tang.Man, khu, the);
         }
 
         /// <summary>Rời màn tính năng về màn khu của nó (nút "‹ Tên khu" ở thanh trên, phím Esc)</summary>
         public void ManBack()
         {
-            if (manKhu == null) return;
-            ManClose(); manHost.Clear(); manHost.style.display = DisplayStyle.None; manKhu = null; manThe = null;
+            if (tang != Tang.Man || manKhu == null) return;
+            Chuyen("Đang về " + KhuTen(manKhu), Tang.Khu, manKhu, null);
         }
 
-        void Enter(Game g)
-        {
-            TtgArt.Fetch();
-            if (!TtgArt.Ready) { loading = true; loadBox.style.display = DisplayStyle.Flex; layer.style.display = DisplayStyle.None; return; }
-            loading = false; loadBox.style.display = DisplayStyle.None;
-            island ??= new TtgIsland(app.transform);
-            island.Ensure(g.TL); island.SetVisible(true); island.Sync(g);
-            On = true; layer.style.display = DisplayStyle.Flex; deadMuted = false;
-            app.Hud.IslandMode(true);
-            SpawnHero(g);
-            BuildButtons();
-            g.TlVisit();
-            if (!g.TL.Seen) { g.TlSeen(); Open("mocanh"); }
-            if (pending != null) { OpenRoom(pending); pending = null; }
-        }
-
-        /// <summary>Tên cảnh cũ (dien, dan, kho, detu, khi, plot, pen, mine, board, merchant) ra khu và thẻ của màn tính năng; mocanh vẫn là bảng cũ</summary>
+        /// <summary>Tên cảnh cũ (dien, dan, kho, detu, khi, plot, pen, mine, board, merchant) ra khu và thẻ của màn tính năng</summary>
         static (string khu, string the) KhuOfRoom(string r) => r switch
         {
             "dien" => ("loi", null), "dan" => ("dan", null), "kho" => ("kho", null), "detu" => ("to", null), "khi" => ("khi", null),
@@ -160,30 +329,37 @@ namespace LacKiem.Runtime.UI
         void OpenRoom(string r)
         {
             var (k, th) = KhuOfRoom(r);
-            if (k == null) { Open(r); return; }
+            if (k == null) return;
             if (pendingThe != null) { th = pendingThe; pendingThe = null; }
+            // Đang ở đúng màn đó (chọn sẵn của DevShot, nút chuyển trong màn): giữ màn, chỉ đổi thẻ khi có
+            if (tang == Tang.Man && manKhu == k && !Busy && (th == null || th == manThe)) return;
             OpenMan(k, th);
         }
 
-        void Exit()
-        {
-            loading = false; loadBox.style.display = DisplayStyle.None;
-            if (!On) return;
-            On = false; ManBack(); Close(); layer.style.display = DisplayStyle.None;
-            island?.SetVisible(false); HideHero(); HidePeople();
-            app.View.Focus = null; app.View.SnapCam();
-            app.Hud.IslandMode(false);
-        }
+        // Chỗ móc cho bảng cũ (Panels.cs, Rooms.cs) tới khi agent B bỏ hẳn: Panels.Open xóa đường đi của hóa thân cũ, Panels.Close bật lại
+        // các phần HUD đảo cũ, MinePanel gọi GoRoom. Các phần tử này không gắn vào cây nên bật tắt không có tác dụng.
+        readonly List<Vector2> path = new List<Vector2>(); string goal;
+        readonly VisualElement money = new VisualElement(), notices = new VisualElement(), mini = new VisualElement(), dayLbl = new VisualElement(),
+            topBtns = new VisualElement(), botBtns = new VisualElement(), actBtn = new VisualElement();
+        void GoRoom(string r) => OpenRoom(r);
 
-        /// <summary>Hủy cảnh đảo (Hud dựng lại bảng khi đổi nhân vật)</summary>
-        public void Dispose()
-        {
-            Exit(); DisposeHero(); DisposePeople(); island?.Destroy();
-            layer.RemoveFromHierarchy(); loadBox.RemoveFromHierarchy(); sayBox.RemoveFromHierarchy();
-        }
+        /* ---------------- Màn mở đầu ---------------- */
 
-        /// <summary>Đặt hóa thân ở ô (a, b) của đảo (công cụ chụp DevShot)</summary>
-        public void DevGo(float a, float b) { if (island?.Grid == null) return; me = island.FreeNear(a, b); path.Clear(); app.View.Focus = TtgIsland.S(me.x, me.y); app.View.SnapCam(); }
+        VisualElement intro;
+        void ShowIntro(Game g)
+        {
+            CloseIntro();
+            intro = new VisualElement { pickingMode = PickingMode.Position }; Ui.Abs(intro, 0, 0, 0, 0); intro.style.backgroundColor = C("#3a2414", 0.55f);
+            intro.style.alignItems = Align.Center; intro.style.justifyContent = Justify.Center;
+            var box = Giay(4, 22); box.style.width = 900; box.style.paddingLeft = box.style.paddingRight = 40; box.style.paddingTop = 30; box.style.paddingBottom = 30;
+            box.Add(ChuDai("Thức hải khai mở", 52));
+            var p1 = ChuDai("Vừa nhắm mắt định ngủ trưa, ngươi bỗng thấy cả một bầu trời sao trong đầu mình. Giữa biển mây có một hòn đảo nhỏ, một cục đá biết phát sáng, và hai người đang cãi nhau xem ai tưới cây.", 25); p1.style.marginTop = 14; box.Add(p1);
+            var p2 = ChuDai("Từ nay ngươi có một thế giới của riêng mình. Nó hơi bừa.", 25, GO_DAM); p2.style.marginTop = 12; box.Add(p2);
+            if (g.TL.Disciples.Count > 0 || g.TL.Day > 2) { var p3 = ChuDai(TL.OPEN_OLD, 23); p3.style.marginTop = 10; box.Add(p3); }
+            var go = NutA("Bước vào Tiểu Thế Giới", CloseIntro, vang: true); go.style.marginTop = 24; go.style.alignSelf = Align.FlexEnd; box.Add(go);
+            intro.Add(box); layer.Add(intro);
+        }
+        void CloseIntro() { intro?.RemoveFromHierarchy(); intro = null; }
 
         /* ---------------- Mỗi khung ---------------- */
 
@@ -194,208 +370,25 @@ namespace LacKiem.Runtime.UI
             if (loading) { LoadFrame(g); return; }
             if (!On) return;
             if (g.TL == null) { Exit(); return; }
-            island.Ensure(g.TL); island.Sync(g);
-            HeroFrame(g, dt);
-            PeopleFrame(g, dt);
-            island.Frame(app.View.Cam, dt);
-            labels.style.display = room != null && wide || manKhu != null ? DisplayStyle.None : DisplayStyle.Flex;
-            if (labels.style.display == DisplayStyle.Flex) Labels(g);
-            if ((uiT += dt) > 0.25f) { uiT = 0; HudFrame(g); }
-            if (manKhu != null) ManFrame(g, dt);
-            else if (room != null && (g.TlRev != shownRev || room != shownRoom)) BuildPanel(g);
-            PanelFrame(g, dt);
-        }
-
-        void LoadFrame(Game g)
-        {
-            if (TtgArt.Ready) { Enter(g); return; }
-            if (TtgArt.Status == TtgArt.State.Failed)
+            MayFrame(g, dt);
+            if (!On) return;
+            switch (tang)
             {
-                string s = "Không tải được tranh Tiểu Thế Giới (" + (TtgArt.Error ?? "mất mạng") + "). Kiểm tra mạng rồi thử lại.";
-                if (loadLbl.text != s)
-                {
-                    loadLbl.text = s; retryRow.Clear();
-                    retryRow.Add(IconBtn("nut_cong", "Thử lại", () => { TtgArt.Fetch(); retryRow.Clear(); }, Say, main: true));
-                    retryRow.Add(IconBtn("nut_nho", "Đóng", Exit, Say));
-                }
+                case Tang.Map: MapFrame(g, dt); break;
+                case Tang.Khu: KhuFrame(g, dt); break;
+                case Tang.Man: ManFrame(g, dt); break;
             }
-            else { loadLbl.text = $"Đang mở lối vào Tiểu Thế Giới… {Mathf.RoundToInt(TtgArt.Progress * 100)}%"; if (retryRow.childCount > 0) retryRow.Clear(); }
+            if ((uiT += dt) > 0.25f) { uiT = 0; WarnFrame(g); }
         }
 
-        /* ---------------- HUD trong đảo ---------------- */
-
-        void BuildButtons()
+        /// <summary>Báo từ thân thật: dưới 30% máu hiện chữ, gục thì hiện hộp (tới khi hồi sinh, trừ khi chọn Kệ nó)</summary>
+        void WarnFrame(Game g)
         {
-            topBtns.Clear(); botBtns.Clear();
-            topBtns.Add(IconBtn("nut_kho", "Kho", () => GoRoom("kho"), Say));
-            topBtns.Add(IconBtn("linhthu_cao", "Linh thú", () => Open("detu"), Say));
-            topBtns.Add(IconBtn("nut_cong", "Về", Exit, Say, full: "Về thân ngoài"));
-            harvestBtn = IconBtn("nut_thu", "Thu hết", HarvestAll, Say); botBtns.Add(harvestBtn); harvestN = -1;
-            botBtns.Add(IconBtn("nut_nho", "Tự chạy", AutoRun, Say, full: "Tự chạy tới việc kế tiếp"));
-        }
-        VisualElement harvestBtn; int harvestN = -1;
-
-        void HarvestAll()
-        {
-            var g = app.G; int n = g.TlHarvestAll(); bool got = g.TlCollect() == null;
-            Say(n > 0 || got ? $"Đã thu {n} ô" + (got ? ", nhặt sản vật linh súc." : ".") : "Chưa có ô nào chín, linh súc chưa có gì để nhặt.");
-            shownRev = -1;
-        }
-
-        /// <summary>Thông báo có hình bên trái (tối đa ba), chạm để tự chạy tới: ô chín, sản vật chờ nhặt, lò đan, Khí Phường, ô sâu</summary>
-        readonly List<(string icon, string text, Action go)> notes = new List<(string, string, Action)>();
-        void HudFrame(Game g)
-        {
-            var t = g.TL;
-            nkLbl.text = Fmt.Num(t.Lt); bnLbl.text = Fmt.Num(t.Uy);
-            var wd = TL.Weather(t.Weather);
-            dayLbl.text = $"Ngày {Fmt.Num(t.Day)} · {(wd.Id == "nang" ? "Trời quang" : wd.Name)}";
-            var mr = app.Hud.MeRect;
-            if (mr.height > 0) { money.style.top = mr.yMax + 8; notices.style.top = mr.yMax + 64; warnBox.style.top = mr.yMax - 30; }
-            notes.Clear();
-            int ripe = 0, firstRipe = -1; string ripeArt = null;
-            for (int i = 0; i < t.Plots.Count; i++) if (t.Plots[i].State == "ripe") { ripe++; if (firstRipe < 0) { firstRipe = i; ripeArt = $"cay_{t.Plots[i].Crop}_2"; } }
-            if (ripe > 0) { int fi = firstRipe; notes.Add((ripeArt, $"{ripe} ô chín", () => GoPlot(fi))); }
-            double goods = t.Dung; foreach (var b in t.Beasts) goods += b.Ready;
-            if (goods > 0) notes.Add(("sv_ke_noan", "+" + Fmt.Num(goods), () => GoZone("pen")));
-            if (t.Brew != null) notes.Add(("nut_lo", $"{Fmt.Num(t.Brew.Days)} ngày", () => GoRoom("dan")));
-            else if (t.Forge != null) notes.Add(("nut_ren", $"{Fmt.Num(t.Forge.Days)} ngày", () => GoRoom("khi")));
-            int sick = 0; foreach (var p in t.Plots) if (p.State == "sick") sick++;
-            if (sick > 0) { int si = t.Plots.FindIndex(p => p.State == "sick"); notes.Insert(0, ("sau_benh", $"{sick} ô sâu", () => GoPlot(si))); }
-            notices.Clear();
-            for (int i = 0; i < notes.Count && i < 3; i++)
-            {
-                var (ic, tx, go) = notes[i];
-                var n = Row(); n.pickingMode = PickingMode.Position; n.style.backgroundColor = C("#0d0b24", 0.82f); Ui.Radius(n, 28); n.style.paddingRight = 18; n.style.marginBottom = 10; n.style.alignSelf = Align.FlexStart;
-                n.Add(Pic(ic, 56, 56)); var l = Txt(tx, 22, TEXT, true); l.style.marginLeft = 6; n.Add(l);
-                n.RegisterCallback<ClickEvent>(_ => go()); notices.Add(n);
-            }
-            int hn = ripe + (int)goods;
-            if (hn != harvestN && harvestBtn != null && harvestBtn.parent == botBtns)
-            {
-                harvestN = hn; var old = harvestBtn; harvestBtn = IconBtn("nut_thu", "Thu hết", HarvestAll, Say, badge: hn);
-                botBtns.Insert(botBtns.IndexOf(old), harvestBtn); old.RemoveFromHierarchy();
-            }
-            // Báo từ thân thật: dưới 30% máu hiện chữ, gục thì hiện hộp (tới khi hồi sinh, trừ khi chọn Kệ nó)
             var pl = g.Player;
             warnBox.style.display = !g.Dead && pl.Hp < pl.St.HpMax * 0.3 ? DisplayStyle.Flex : DisplayStyle.None;
-            if (g.Dead && !deadMuted) deadBox.style.display = DisplayStyle.Flex;
+            if (g.Dead && !deadMuted && deadBox.style.display == DisplayStyle.None) { deadBox.style.display = DisplayStyle.Flex; deadBox.BringToFront(); }
             if (!g.Dead) { deadMuted = false; deadBox.style.display = DisplayStyle.None; }
-            ActFrame(g);
-            mini.MarkDirtyRepaint();
-        }
-
-        /* ---------------- Bản đồ nhỏ ---------------- */
-
-        const float MK = 1.65f;
-        static Vector2 MiniPos(float a, float b) => new Vector2(135 + (a - b) * MK * 0.9f, 8 + (a + b) * MK * 0.5f);
-        void DrawMini(MeshGenerationContext mgc)
-        {
-            var t = app.G?.TL; if (t == null || island == null) return;
-            var p = mgc.painter2D; int r = TtgIsland.RingOf(t.Lvl); float lo = new[] { 0, 13, 11, 7, 1 }[r], hi = new[] { 0, 58, 61, 66, 71 }[r];
-            p.fillColor = C("#2f6a3a"); p.BeginPath(); p.MoveTo(MiniPos(lo, lo)); p.LineTo(MiniPos(hi, lo)); p.LineTo(MiniPos(hi, hi)); p.LineTo(MiniPos(lo, hi)); p.ClosePath(); p.Fill();
-            p.fillColor = C("#8a8478"); p.BeginPath(); p.Arc(MiniPos(36, 36), 9, 0, 360); p.Fill();
-            for (int i = 0; i < t.Plots.Count && i < 24; i++) { var q = TtgIsland.PlotAt(i); p.fillColor = C(t.Plots[i].State == "ripe" ? "#e8c46a" : "#6b4a2a"); p.BeginPath(); p.Arc(MiniPos(q.x, q.y), 2.6f, 0, 360); p.Fill(); }
-            foreach (var z in TtgIsland.TOA)
-            {
-                if (t.Lvl < z.Lvl) continue;
-                p.fillColor = C(z.Room == "dien" ? HOT : "#c99a3e"); p.BeginPath(); p.Arc(MiniPos(z.A, z.B), z.Room == "dien" ? 5 : 4, 0, 360); p.Fill();
-            }
-        }
-        void MiniTap(Vector2 lp)
-        {
-            var t = app.G?.TL; if (t == null) return;
-            TtgIsland.Toa best = null; float bd = 18;
-            foreach (var z in TtgIsland.TOA) { if (t.Lvl < z.Lvl) continue; float d = (MiniPos(z.A, z.B) - lp).magnitude; if (d < bd) { bd = d; best = z; } }
-            if (best != null) GoRoom(best.Room);
-        }
-
-        /* ---------------- Nhãn trên cảnh ---------------- */
-
-        readonly List<Label> tagPool = new List<Label>(); int tagN;
-        Label Tag(string text, Vector3 world, int size, string col, string bg)
-        {
-            var cam = app.View.Cam; if (cam == null || layer.panel == null) return null;
-            var vp = cam.WorldToViewportPoint(world); if (vp.x < -0.1f || vp.x > 1.1f || vp.y < -0.1f || vp.y > 1.1f) return null;
-            var pt = RuntimePanelUtils.CameraTransformWorldToPanel(layer.panel, world, cam);
-            Label l;
-            if (tagN < tagPool.Count) l = tagPool[tagN];
-            else
-            {
-                l = Ui.Lbl("", FS_MIN, TEXT, true); l.style.position = Position.Absolute; l.style.translate = new Translate(Length.Percent(-50), Length.Percent(-100)); l.style.whiteSpace = WhiteSpace.NoWrap;
-                Ui.Radius(l, 10); l.style.paddingLeft = l.style.paddingRight = 10; l.style.paddingTop = l.style.paddingBottom = 2; tagPool.Add(l); labels.Add(l);
-            }
-            tagN++; l.style.display = DisplayStyle.Flex; l.text = text; l.style.fontSize = size; l.style.color = C(col);
-            l.style.backgroundImage = StyleKeyword.None; l.style.width = StyleKeyword.Auto; l.style.height = StyleKeyword.Auto;
-            l.style.backgroundColor = bg == null ? new StyleColor(Color.clear) : C(bg, 0.86f); l.style.left = pt.x; l.style.top = pt.y;
-            l.style.unityTextOutlineColor = Color.black; l.style.unityTextOutlineWidth = bg == null ? 0.3f : 0;
-            return l;
-        }
-
-        void Labels(Game g)
-        {
-            tagN = 0; var t = g.TL;
-            foreach (var z in TtgIsland.TOA)
-            {
-                if (t.Lvl < z.Lvl) continue;
-                Tag(z.Name, TtgIsland.W(z.A + z.F * 0.5f, z.B + z.F * 0.5f) + new Vector3(0, 0.15f, 0), 19, TITLE, "#0d0b24");
-            }
-            // Linh súc viên là khu rào gỗ, không phải tòa: nhãn giữa khu rào như tên các tòa (chủ dự án 25/12/2026)
-            var pen = TtgIsland.Pen(TtgIsland.RingOf(t.Lvl));
-            Tag("Linh súc viên", TtgIsland.W(pen.center.x, pen.center.y) + new Vector3(0, 0.15f, 0), 19, TITLE, "#0d0b24");
-            for (int i = 0; i < t.Plots.Count && i < 24; i++)
-            {
-                var p = t.Plots[i]; if (p.State != "ripe" && p.State != "sick") continue; var at = TtgIsland.PlotAt(i);
-                Tag(p.State == "ripe" ? "Chín" : "Sâu bệnh!", TtgIsland.W(at.x, at.y) + new Vector3(0, 0.9f, 0), 18, p.State == "ripe" ? "#ffe3a0" : BAD, "#0d0b24");
-            }
-            PeopleLabels(g);
-            for (int i = tagN; i < tagPool.Count; i++) tagPool[i].style.display = DisplayStyle.None;
-        }
-
-        /* ---------------- Nút việc ---------------- */
-
-        TtgIsland.Toa near; int nearPlot = -1; bool nearPen;
-        void ActFrame(Game g)
-        {
-            var t = g.TL; near = null; nearPlot = -1; nearPen = false; float bd = 3.2f;
-            foreach (var z in TtgIsland.TOA)
-            {
-                if (t.Lvl < z.Lvl) continue; float d = (island.Door(z) - me).magnitude; if (d < bd) { bd = d; near = z; }
-            }
-            if (near == null)
-                for (int i = 0; i < t.Plots.Count && i < 24; i++) { var p = TtgIsland.PlotAt(i); if (Mathf.Max(Mathf.Abs(me.x - p.x), Mathf.Abs(me.y - p.y)) < 2.6f) { nearPlot = i; break; } }
-            if (near == null && nearPlot < 0) { var pen = TtgIsland.Pen(island.Ring); nearPen = me.x > pen.xMin - 1.5f && me.x < pen.xMax + 1.5f && me.y > pen.yMin - 1.5f && me.y < pen.yMax + 1.5f; }
-            string icon, text;
-            if (near != null) { icon = near.Icon; text = near.Room == "cong" ? "Về thân ngoài" : near.Room == "board" || near.Room == "mine" ? near.Name : "Vào " + near.Name; }
-            else if (nearPlot >= 0) { icon = "nut_gieo"; text = "Ô ruộng " + (nearPlot + 1); }
-            else if (nearPen) { icon = "nut_thu"; text = "Linh súc viên"; }
-            else { icon = "nut_nang"; text = "Vào Điện Lõi"; }
-            actIcon.style.backgroundImage = new StyleBackground(TtgArt.Tex(icon)); actLbl.text = text;
-        }
-
-        void Act()
-        {
-            if (near != null) { if (near.Room == "cong") Exit(); else Open(near.Room); }
-            else if (nearPlot >= 0) { selPlot = app.G.TL.Plots[nearPlot].Id; Open("plot"); }
-            else if (nearPen) Open("pen");
-            else GoRoom("dien");
-        }
-
-        /// <summary>Tự chạy tới việc kế tiếp: thông báo đầu tiên, không có thì về Điện Lõi</summary>
-        void AutoRun() { if (notes.Count > 0) notes[0].go(); else GoRoom("dien"); }
-
-        /// <summary>Chạy tới cửa tòa của cảnh r rồi mở bảng (tòa chưa hiện thì mở thẳng)</summary>
-        void GoRoom(string r)
-        {
-            var z = TtgIsland.ToaOf(r);
-            if (z == null || app.G.TL.Lvl < z.Lvl) { Open(r); return; }
-            WalkTo(island.Door(z), r);
-        }
-        void GoZone(string zone) { var pen = TtgIsland.Pen(island.Ring); WalkTo(island.FreeNear(pen.center.x, pen.yMax + 1.2f), zone); }
-        void GoPlot(int i)
-        {
-            if (i < 0 || i >= app.G.TL.Plots.Count) return; var p = TtgIsland.PlotAt(i);
-            selPlot = app.G.TL.Plots[i].Id; WalkTo(island.FreeNear(p.x + 2.2f, p.y + 2.2f), "plot");
+            if (warnBox.style.display == DisplayStyle.Flex) warnBox.BringToFront();
         }
     }
 }
