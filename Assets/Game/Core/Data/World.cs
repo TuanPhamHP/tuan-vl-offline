@@ -129,7 +129,8 @@ namespace LacKiem.Data
         /// Nhịp lên cấp (docs/thiet-ke/nhip-do.md, chốt 15/12/2026 với 8 giờ auto mỗi ngày): cấp 60 khoảng 56 giờ, cấp 100 khoảng
         /// 170 giờ (hết nhiệm vụ), cấp 125 lần đầu khoảng 480 giờ. Tới cấp 60 nhân đường cong gốc theo XP_MUL (nội suy theo cấp, đo bằng sim);
         /// sau 60 mỗi cấp tốn thêm XP_SLOPE[0] tới cấp XP_KNEE rồi XP_SLOPE[1], và tăng theo kinh nghiệm quái cùng cấp.
-        /// Phần sau cấp 60 là ước tính, chỉnh khi có map chương 2. Sau trùng sinh nhân REBIRTH_XP.
+        /// Phần sau cấp 60 là ước tính, chỉnh khi có map chương 2. Sau trùng sinh nhân REBIRTH_XP. Từ 28/12/2026 cấp 70 tới 99 thay bằng số
+        /// server JX2 (XpJx2), các hệ số ở đây chỉ còn quyết định cấp dưới 70 và dáng của cấp trên 99.
         /// </summary>
         public static readonly double[][] XP_MUL = { new double[] { 1, 9 }, new double[] { 5, 10.5 }, new double[] { 15, 24.5 }, new double[] { 25, 19 }, new double[] { 35, 19 }, new double[] { 45, 13.5 }, new double[] { 55, 9.5 }, new double[] { 60, 8.4 } };
         public static readonly double[] XP_SLOPE = { 0.024, 0.072 };
@@ -144,8 +145,14 @@ namespace LacKiem.Data
             return XP_MUL[XP_MUL.Length - 1][1];
         }
         static double XpLow(double l) => XpBase(l) * XpMul(l);
-        public static double XpNeed(double l, double rebirth = 0) =>
-            Js.Round((l <= 60 ? XpLow(l) : XpLow(60) * (MobXp(l) / MobXp(60)) * JsMath.Exp(XP_SLOPE[0] * (Math.Min(l, XP_KNEE) - 60) + XP_SLOPE[1] * Math.Max(0, l - XP_KNEE))) * (rebirth > 0 ? REBIRTH_XP : 1));
+        /// <summary>Đường cong của game trước bản server: còn dùng cho cấp dưới 70 và làm dáng cho cấp trên 99 (XpJx2.Apply)</summary>
+        static double XpOld(double l) =>
+            l <= 60 ? XpLow(l) : XpLow(60) * (MobXp(l) / MobXp(60)) * JsMath.Exp(XP_SLOPE[0] * (Math.Min(l, XP_KNEE) - 60) + XP_SLOPE[1] * Math.Max(0, l - XP_KNEE));
+        /// <summary>
+        /// Kinh nghiệm để qua cấp l. Cấp 70 tới 99 theo uplevel.txt của server JX2 (XpJx2, chủ dự án 28/12/2026), dưới 70 giữ đường cong cũ,
+        /// trên 99 giữ dáng cũ neo ở số server của cấp 99 (docs/thiet-ke/kinh-nghiem-cap-jx2.md). Sau trùng sinh nhân REBIRTH_XP như cũ [Đ]
+        /// </summary>
+        public static double XpNeed(double l, double rebirth = 0) => Js.Round(XpJx2.Apply(l, x => XpOld(x)) * (rebirth > 0 ? REBIRTH_XP : 1));
         /// <summary>
         /// Độ cứng của quái (tăng 15/12/2026 vì quái cũ chết sau 2 giây, người chơi gần như không phải uống thuốc).
         /// Máu và công nhân thêm, giữ như cũ tới cấp `from`, tăng dần tới đủ ở cấp `full`, để Tân Thủ không bị đuối.
@@ -156,7 +163,18 @@ namespace LacKiem.Data
         static double HardRamp(double l) => Math.Max(0, Math.Min(1, (l - MOB_HARD.From) / (MOB_HARD.Full - MOB_HARD.From)));
         static double HardK(double top, double l, bool boss = false) => 1 + (top - 1) * HardRamp(l) * (boss ? MOB_HARD.Boss : 1);
         public static double MobLootK(double l) => HardK(MOB_HARD.Loot, l);
+        /// <summary>Kinh nghiệm quái cùng cấp theo đường cong cũ của game; còn làm dáng đường cong lên cấp (XpOld) nên không đổi</summary>
         public static double MobXp(double l) => (7 + 3.2 * l + 0.05 * l * l) * MobLootK(l);
+        /// <summary>
+        /// Kinh nghiệm một con quái thường cùng cấp l cho các khoản quy theo quái (truy nã, Tàng Kiếm): dưới 70 như MobXp, từ 70 theo đường
+        /// thẳng của mẫu quái server (XpJx2.MobAt; docs/thiet-ke/kinh-nghiem-cap-jx2.md mục 7)
+        /// </summary>
+        public static double MobXpAt(double l) => l < XpJx2.FROM ? MobXp(l) : XpJx2.MobAt(l);
+        /// <summary>
+        /// Kinh nghiệm gốc khi hạ quái mẫu d cấp l, đã nhân d.Xp (chưa nhân tinh anh, chênh cấp, XpP, XclK): dưới 70 như cũ MobXp(l) × d.Xp;
+        /// từ 70 theo server (XpJx2.MobOf: đúng "Trị kinh nghiệm 1" của mẫu npcs.txt khi khớp cấp, không thì đường thẳng) × d.Xp
+        /// </summary>
+        public static double MobXpKill(MobDef d, double l) => (l < XpJx2.FROM ? MobXp(l) : XpJx2.MobOf(d.Id, d.Boss == true, l)) * d.Xp;
         public static double MobHp(double l, bool boss = false) => (34 + 17 * l + 1.15 * l * l) * HardK(MOB_HARD.Hp, l, boss);
         public static double MobAtk(double l, bool boss = false) => (7 + 3.3 * l + 0.045 * l * l) * HardK(MOB_HARD.Atk, l, boss);
         /// <summary>mobDef của bản web (phòng thủ quái theo cấp); trùng tên với kiểu MobDef nhưng C# phân biệt theo ngữ cảnh</summary>

@@ -433,7 +433,7 @@ namespace LacKiem.Sim
             double money = 40 + l * 26 + (big ? Economy.Bac(Economy.BOUNTY_BIG_BAC * a) : 0);
             return new BountyReward
             {
-                Xp = Js.Round(World.MobXp(l) * C.Bounty.Need * Economy.BOUNTY_XP_K), Money = Js.Round(money * (big ? Economy.BOUNTY_BIG_MONEY_K : Economy.BOUNTY_MONEY_K)),
+                Xp = Js.Round(World.MobXpAt(l) * C.Bounty.Need * Economy.BOUNTY_XP_K), Money = Js.Round(money * (big ? Economy.BOUNTY_BIG_MONEY_K : Economy.BOUNTY_MONEY_K)),
                 Iron = 3 + Math.Floor(l / 5), LsK = Economy.STONE_BOUNTY,
                 Boxes = big ? Economy.BOUNTY_BIG_BOX : 0, LsT = Economy.BountyLsT(a, big), TuVi = big ? Economy.BOUNTY_BIG_TUVI : 0, TieuY = big ? Economy.BOUNTY_BIG_TIEUY : 0,
             };

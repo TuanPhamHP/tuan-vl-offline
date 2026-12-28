@@ -34,7 +34,9 @@ namespace LacKiem.Data
                 return Js.Round(45 + 34 * x + 7 * JsMath.Pow(x, 2.45)) * k;
             };
             Func<double, double> mobXp = x => 7 + 3.2 * x + 0.05 * x * x;
-            return Js.Round(l <= 60 ? low(l) : low(60) * (mobXp(l) / mobXp(60)) * JsMath.Exp(0.024 * (Math.Min(l, 100) - 60) + 0.072 * Math.Max(0, l - 100)));
+            Func<double, double> old = x => x <= 60 ? low(x) : low(60) * (mobXp(x) / mobXp(60)) * JsMath.Exp(0.024 * (Math.Min(x, 100) - 60) + 0.072 * Math.Max(0, x - 100));
+            // Cấp 70 tới 99 theo server JX2 như World.XpNeed (XpJx2 chỉ là dữ liệu, không kéo World vào vòng khởi tạo)
+            return Js.Round(XpJx2.Apply(l, old));
         }
         /// <summary>Phần kinh nghiệm một cấp: việc chỉ gặp người, việc thường, việc nhiều bước, khâu có boss</summary>
         const double K_TALK = 0.25, K_ARC = 0.3, K_HARD = 0.4, K_BOSS = 0.6, K_WORLD = 0.1;

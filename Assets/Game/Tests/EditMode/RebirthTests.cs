@@ -49,8 +49,50 @@ namespace LacKiem.Tests
             // Đường cong kinh nghiệm liền mạch ở cấp 60, tăng dần tới 125
             double r = World.XpNeed(61) / World.XpNeed(60);
             Assert.IsTrue(r > 1 && r < 1.2, $"xpNeed(61) / xpNeed(60) = {Js.Fixed(r, 2)}");
-            for (int l = 2; l <= 124; l++) Assert.IsTrue(World.XpNeed(l) > World.XpNeed(l - 1), $"xpNeed không tăng ở cấp {l}");
+            // Tăng ngặt ở mọi cấp, trừ cấp 97, 98 bằng cấp 96 như uplevel.txt (dòng 97, 98, 99 cùng 1.950.000.000)
+            for (int l = 2; l <= 124; l++)
+            {
+                if (l == 97 || l == 98) Assert.AreEqual(World.XpNeed(96), World.XpNeed(l), $"cấp {l} bằng cấp 96 như server");
+                else Assert.IsTrue(World.XpNeed(l) > World.XpNeed(l - 1), $"xpNeed không tăng ở cấp {l}");
+            }
             Assert.IsTrue(World.XpNeed(80, 1) < World.XpNeed(80, 0), "sau trùng sinh không cần ít kinh nghiệm hơn");
+        }
+
+        [Test]
+        public void DuongCongJx2Cap70Toi99()
+        {
+            // Chủ dự án 28/12/2026: cấp 70 tới 99 theo settings/uplevel.txt của server; MatThatGen.JX2_NEED là cột đó (chỉ số 0 là dòng cấp 1),
+            // kinh nghiệm để qua cấp L là dòng cấp L + 1 (docs/thiet-ke/kinh-nghiem-cap-jx2.md mục 1)
+            Assert.AreEqual(XpJx2.TO - XpJx2.FROM + 1, XpJx2.NEED.Length);
+            for (int l = XpJx2.FROM; l <= XpJx2.TO; l++)
+            {
+                Assert.AreEqual(MatThatGen.JX2_NEED[l], XpJx2.NEED[l - XpJx2.FROM], $"bảng XpJx2 lệch uplevel.txt ở cấp {l}");
+                Assert.AreEqual(MatThatGen.JX2_NEED[l], World.XpNeed(l), $"cấp {l}");
+                Assert.AreEqual(Js.Round(MatThatGen.JX2_NEED[l] * World.REBIRTH_XP), World.XpNeed(l, 1), $"cấp {l} sau trùng sinh");
+            }
+            Assert.AreEqual(12710867, World.XpNeed(70)); Assert.AreEqual(169047146, World.XpNeed(79)); Assert.AreEqual(857601585, World.XpNeed(90));
+            Assert.AreEqual(2000000000, World.XpNeed(99));
+            // Dưới 70 giữ đường cong cũ từng số
+            Assert.AreEqual(1353643, World.XpNeed(60)); Assert.AreEqual(2064994, World.XpNeed(69)); Assert.AreEqual(41265, World.XpNeed(10));
+            // Trên 99 giữ dáng cũ, neo ở cấp 99: cấp 100 hơn cấp 99 chừng 4%, cấp 124 gấp khoảng 8,3 lần cấp 99
+            Assert.That(World.XpNeed(100) / World.XpNeed(99), Is.EqualTo(1.0408).Within(1e-3));
+            Assert.That(World.XpNeed(124) / World.XpNeed(99), Is.EqualTo(8.308).Within(1e-2));
+        }
+
+        [Test]
+        public void KinhNghiemQuaiJx2TuCap70()
+        {
+            // Từ cấp 70 kinh nghiệm hạ quái theo "Trị kinh nghiệm 1" của npcs.txt (docs/thiet-ke/kinh-nghiem-cap-jx2.md mục 7); dưới 70 như cũ
+            var d = World.MOBS["jxm_39"]; Assert.IsNotNull(d, "Cá sấu2 (mẫu cấp 92)");
+            Assert.AreEqual(World.MobXp(69) * d.Xp, World.MobXpKill(d, 69), "cấp 69 giữ công thức cũ");
+            Assert.AreEqual(1830 * d.Xp, World.MobXpKill(d, 92), "quái khớp mẫu lấy đúng số server");
+            Assert.AreEqual(1830 * d.Xp, World.MobXpKill(d, 94), "lệch mẫu 2 cấp vẫn lấy số mẫu");
+            Assert.AreEqual(XpJx2.MobAt(80) * d.Xp, World.MobXpKill(d, 80), "lệch mẫu nhiều cấp thì theo đường thẳng");
+            Assert.AreEqual(XpJx2.MobAt(85), World.MobXpAt(85)); Assert.AreEqual(World.MobXp(50), World.MobXpAt(50));
+            Assert.That(XpJx2.MobAt(70), Is.EqualTo(964).Within(1)); Assert.That(XpJx2.MobAt(99), Is.EqualTo(1533).Within(1));
+            // Trùm không lấy số mẫu thường
+            foreach (var kv in World.MOBS) if (kv.Value.Boss == true) { Assert.AreEqual(XpJx2.MobAt(90) * kv.Value.Xp, World.MobXpKill(kv.Value, 90), kv.Key); break; }
+            for (int l = 71; l <= 125; l++) Assert.Greater(XpJx2.MobAt(l), XpJx2.MobAt(l - 1));
         }
 
         [Test]

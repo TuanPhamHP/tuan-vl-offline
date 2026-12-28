@@ -1303,7 +1303,7 @@ namespace LacKiem.Sim
             // Lương Sơn tín vật rơi từ quái quanh Phượng Tường (Game.HoangKimGoi.cs)
             HgDrop(m);
             // XclK: Bồng Lai Lộ Thủy, Tiên Thủy (Tiên Thảo Lộ, Sim/Game.LanHoa.cs) đang có thì nhân thêm; không có là 1, số giữ nguyên
-            double xp = Js.Round(World.MobXp(m.Lvl) * d.Xp * (elite ? 4 : 1) * f * (1 + Player.St.XpP) * XclK); GainXp(xp);
+            double xp = Js.Round(World.MobXpKill(d, m.Lvl) * (elite ? 4 : 1) * f * (1 + Player.St.XpP) * XclK); GainXp(xp);
             // Giết địch hồi sinh lực, nội lực (dòng đồ JX2)
             var pl = Player;
             if (pl.Hp > 0 && pl.St.KillHp > 0) HealPlayer(pl.St.KillHp);

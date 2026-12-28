@@ -40,7 +40,7 @@ namespace LacKiem.Tests
                 else Assert.That(b.Need, Is.InRange(20, 30), "lần " + a);
                 b.N = b.Need; var r = g.BountyReward();
                 // Chủ dự án 28/12/2026: kinh nghiệm nhân 1,15
-                Assert.AreEqual(Js.Round(World.MobXp(c.Lvl) * b.Need * 1.15), r.Xp, "kinh nghiệm lần " + a);
+                Assert.AreEqual(Js.Round(World.MobXpAt(c.Lvl) * b.Need * 1.15), r.Xp, "kinh nghiệm lần " + a);
                 // Chủ dự án 27/12/2026: lệnh thường gấp ba tiền, lệnh lớn thêm 30% tiền cùng 5 hộp nguyên liệu, 50 điểm luyện, 3 Điểm Tiếu Y. Chủ dự án
                 // 28/12/2026: mỗi lệnh 2 linh thạch, lệnh lớn thứ a được max(floor(1 + a / 20), 4)
                 bool big = a % 5 == 0;

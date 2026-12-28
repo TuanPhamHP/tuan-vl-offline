@@ -748,7 +748,7 @@ namespace LacKiem.Sim
         {
             var who = Tr(chest.Target) ? Actor(chest.Target) : null; if (who == null || who.Hp <= 0 || (who != Player && who.Kind != "ally")) who = Player;
             string fx = TangKiem.CHEST[(int)DunRng.Int(0, TangKiem.CHEST.Length - 1)];
-            double xp = World.MobXp(d.Lvl) * TangKiem.CHEST_XP, dur = TangKiem.CHEST_BUFF;
+            double xp = World.MobXpAt(d.Lvl) * TangKiem.CHEST_XP, dur = TangKiem.CHEST_BUFF;
             Buff B(string name, bool good, double t) => new Buff { Id = "tk_chest_" + fx, Name = name, T = t, Dur = t, Good = good, Color = good ? "#ffd27a" : "#a080e0", Src = chest.Id };
             string what; bool bad = false;
             switch (fx)
@@ -815,7 +815,7 @@ namespace LacKiem.Sim
         {
             if (!CanClaimSeven) { Log(C.Daily.Tk >= TangKiem.SEVEN_DONE ? "Hôm nay đã nhận thưởng 7 lượt." : $"Vào đủ {TangKiem.DAILY_MAX} lượt trong ngày mới nhận được thưởng.", "bad"); return false; }
             C.Daily.Tk = TangKiem.SEVEN_DONE;
-            double xp = Js.Round(World.MobXp(TangKiem.DefaultTier(C.Lvl)) * TangKiem.SEVEN_XP); GainXp(xp);
+            double xp = Js.Round(World.MobXpAt(TangKiem.DefaultTier(C.Lvl)) * TangKiem.SEVEN_XP); GainXp(xp);
             C.LsK += TangKiem.SEVEN_LSK; var k = Shops.MatKey(TangKiem.TICKET, true); C.Mats[k] = Math.Max(0, C.Mats[k]) + TangKiem.SEVEN_TICKET;
             // 10 Ma Tinh không khóa như server (TrangBiBo.SEVEN_MA_TINH), đổi sư môn bộ 4, 5 ở Sứ giả môn phái
             C.Mats[TrangBiBo.MA_TINH] = Math.Max(0, C.Mats[TrangBiBo.MA_TINH]) + TrangBiBo.SEVEN_MA_TINH;
@@ -832,7 +832,7 @@ namespace LacKiem.Sim
             bool more = d.Stage < TangKiem.LAST_STAGE; d.Left = more ? TangKiem.NEXT_WAIT : TangKiem.DONE_WAIT;
             // Dọn quái còn lại của ải
             foreach (var m in Mobs) if (m.Hp > 0 && d.Mine.Contains(m.Id)) { m.Hp = 0; m.State = "dead"; m.StateT = 0; d.Counted.Add(m.Id); }
-            double xp = Js.Round(World.MobXp(d.Lvl) * (TangKiem.STAGE_XP.TryGetValue(d.Stage, out var k) ? k : 40));
+            double xp = Js.Round(World.MobXpAt(d.Lvl) * (TangKiem.STAGE_XP.TryGetValue(d.Stage, out var k) ? k : 40));
             GainXp(xp);
             Log($"Qua ải {d.Stage} {TangKiem.STAGE_NAME[d.Stage]}! Được {Js.Grp(xp)} kinh nghiệm.", "good");
             // Điểm tích lũy Tàng Kiếm (TB_StoreScore), đổi Bội ở Sứ giả
