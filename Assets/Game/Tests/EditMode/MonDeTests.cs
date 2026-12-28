@@ -40,8 +40,8 @@ namespace LacKiem.Tests
             StringAssert.Contains("lên +10", Shops.UseLine(MonDe.CO_KIM, false), "Cổ Kim Thạch thôi báo công dụng sẽ mở ở bản sau");
             Assert.AreEqual(10, MonDe.AdvanceTo(MonDe.CO_KIM)); Assert.AreEqual(15, MonDe.AdvanceTo(MonDe.DIEM_TINH_NGOC)); Assert.AreEqual(0, MonDe.AdvanceTo(VanSuc.LUU_KIM));
 
-            // Sự kiện tháng bảng 1: Thần Nông Đơn trọng số 3 như monthly_head.lua:271, tổng vẫn 100
-            Assert.IsTrue(SuKienThang.AWARD1.Any(a => a.Id == SuGia.THAN_NONG && a.W == 3));
+            // Sự kiện tháng bảng 1: Thần Nông Đơn trọng số 5 (monthly_head.lua:271 là 3, chủ dự án tăng vật phẩm 28/12/2026), tổng vẫn 100
+            Assert.IsTrue(SuKienThang.AWARD1.Any(a => a.Id == SuGia.THAN_NONG && a.W == 5));
             Assert.IsFalse(SuKienThang.DROP1.Any(d => d.Name == "Thần Nông Đơn"));
             Assert.AreEqual(100, SuKienThang.AWARD1.Sum(a => a.W) + SuKienThang.DROP1.Sum(d => d.W), 1e-9);
             // Túi Quà: Võ Lâm Bảo Điển nRate 0,01 như item_tuiqua_volam.lua:61, tổng món vẫn 21,222
