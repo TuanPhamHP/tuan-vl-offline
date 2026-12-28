@@ -1,5 +1,11 @@
+using System;
+using System.Collections.Generic;
+using LacKiem.Core;
 using LacKiem.Sim;
+using UnityEngine;
 using UnityEngine.UIElements;
+using TL = LacKiem.Data.TheLuc;
+using static LacKiem.Runtime.UI.TtgUi;
 
 namespace LacKiem.Runtime.UI
 {
@@ -7,44 +13,229 @@ namespace LacKiem.Runtime.UI
     /// Tầng 3 của Tiểu Thế Giới bản 2, màn tính năng (docs/thiet-ke/giao-dien/tieu-the-gioi-2.md mục 8). TheLucView.cs mở màn bằng
     /// OpenMan(khu, thẻ), về màn khu bằng ManBack(); tệp này dựng nội dung trong manHost qua ba hàm:
     /// - ManOpen(g): gọi một lần khi màn mở, lúc manKhu, manThe đã đặt, manHost rỗng và đang hiện;
-    /// - ManFrame(g, dt): gọi mỗi khung khi màn đang mở (tự dựng lại khi g.TlRev đổi);
+    /// - ManFrame(g, dt): gọi mỗi khung khi màn đang mở (tự dựng lại khi g.TlRev đổi hay sau một lệnh);
     /// - ManClose(): gọi trước khi TheLucView xóa manHost (rời màn, đổi sang màn khác, rời Tiểu Thế Giới).
-    /// Bản tạm của agent A: gọi bảng cũ (TheLucView.Panels.cs, Rooms.cs) dựng vào picHost, panelHost nằm trên manHost. Agent B thay
-    /// bằng khuôn mới và sở hữu tệp này từ đây.
+    /// Khuôn chung: khung thiết kế 1710 × 842 phóng vừa màn (chiều dư dồn cho cảnh trong và bảng), thanh trên cao 76 có nút "‹ Khu", tên
+    /// màn, nguyên khí, bản nguyên, ngày; cột thẻ rộng 148; cảnh trong 660 × 766; bảng 901 × 766 (đặt giữa phần còn lại). Mỗi màn một tệp
+    /// TheLucView.Man&lt;Khu&gt;.cs, dựng bằng thành phần của TtgUi. Khu chưa có màn mới thì vẫn dựng bảng cũ (Panels.cs, Rooms.cs).
     /// </summary>
     public sealed partial class TheLucView
     {
-        /// <summary>Bảng cũ ứng với khu (bản tạm)</summary>
+        /// <summary>Khu đã có màn khuôn mới; khu khác vẫn dựng bảng cũ</summary>
+        static bool ManMoi(string khu) => khu == "loi" || khu == "dan";
+
+        /// <summary>Bảng cũ ứng với khu (cho khu chưa có màn mới)</summary>
         static string OldRoom(string khu, string the) => khu switch
         {
             "loi" => "dien", "dan" => "dan", "kho" => "kho", "to" => "detu", "khi" => "khi", "ruong" => "plot", "suc" => "pen", "mo" => "mine",
             "ben" => the == "khach" ? "merchant" : "board", _ => null,
         };
 
+        /// <summary>Khung thiết kế (đã phóng), cột thẻ, cảnh trong (660 × 766, phóng theo chiều cao), bảng (901 × 766)</summary>
+        VisualElement mFrame, mCol, mPic, mBody;
+        Label mNk, mBn, mDay;
+        /// <summary>Màn đang dùng bảng cũ</summary>
+        bool mOld;
+        int mRev = -1; bool mGeo; float mK = 1, mW = MAN_W, mH = MAN_H, mUiT;
+        /// <summary>Thẻ đang mở, tên màn, khóa nút đang chờ bấm lần hai</summary>
+        string mTab, mTitle, mConfirm;
+        /// <summary>Lời báo ngắn trên đầu màn và thời gian còn hiện</summary>
+        string mToastText; float mToastT; VisualElement mToast;
+        /// <summary>Vị trí cuộn của từng vùng cuộn, giữ qua các lần dựng lại</summary>
+        readonly Dictionary<string, float> mScroll = new Dictionary<string, float>();
+
         void ManOpen(Game g)
         {
-            var r = OldRoom(manKhu, manThe); if (r == null) { ManBack(); return; }
-            Open(r); if (manThe != null && manThe != "khach") tab = manThe;
+            mConfirm = null; mTab = manThe; mRev = -1; mToastT = 0;
+            mOld = !ManMoi(manKhu);
+            if (mOld)
+            {
+                var r = OldRoom(manKhu, manThe); if (r == null) { ManBack(); return; }
+                Open(r); if (manThe != null && manThe != "khach") tab = manThe;
+                return;
+            }
+            if (!mGeo) { mGeo = true; hud.RegisterCallback<GeometryChangedEvent>(_ => { if (manKhu != null && !mOld) mRev = -1; }); }
+            ManBuild(g);
         }
 
         void ManFrame(Game g, float dt)
         {
-            // Bảng cũ có nút Đóng riêng: đóng rồi thì về màn khu
-            if (room == null) { ManBack(); return; }
-            if (g.TlRev != shownRev || room != shownRoom) BuildPanel(g);
+            if (mOld)
+            {
+                // Bảng cũ có nút Đóng riêng: đóng rồi thì về màn khu
+                if (room == null) { ManBack(); return; }
+                if (g.TlRev != shownRev || room != shownRoom) BuildPanel(g);
+                return;
+            }
+            if (mToastT > 0 && (mToastT -= dt) <= 0 && mToast != null) mToast.style.display = DisplayStyle.None;
+            if (g.TlRev != mRev) { ManBuild(g); return; }
+            if ((mUiT += dt) > 0.25f) { mUiT = 0; ManTopFrame(g.TL); }
         }
 
-        void ManClose() => Close();
+        void ManClose()
+        {
+            if (mOld) { Close(); return; }
+            mFrame = mCol = mPic = mBody = mToast = null; mNk = mBn = mDay = null; mConfirm = null;
+        }
 
-        /// <summary>Mở sẵn một thẻ của màn đang mở (công cụ chụp DevShot): than, luyen, tiem, sinh, the, ngo, ds, hat</summary>
-        public void SetTab(string t) { tab = t; shownRev = -1; }
+        /// <summary>Mở sẵn một thẻ của màn đang mở (công cụ chụp DevShot): than, luyen, tiem, sinh, the, ngo, ds, hat…</summary>
+        public void SetTab(string t) { tab = t; mTab = t; shownRev = -1; mRev = -1; }
 
         /// <summary>Chọn sẵn một ô ruộng, linh thú, con nuôi, món trong kho hay một khu (công cụ chụp DevShot)</summary>
         public void Select(double plot = -1, double disc = -1, string key = null, double beast = -1, string zone = null)
         {
-            selPlot = plot; selDisc = disc; selKey = key; selBeast = beast; confirm = null;
+            selPlot = plot; selDisc = disc; selKey = key; selBeast = beast; confirm = null; mConfirm = null;
             if (plot >= 0) OpenRoom("plot"); else if (beast >= 0) OpenRoom("pen"); else if (zone != null) OpenRoom(zone); else if (disc >= 0 && manKhu != "to") OpenRoom("detu");
-            shownRev = -1;
+            shownRev = -1; mRev = -1;
+        }
+
+        /* ---------------- Lệnh, lời báo ---------------- */
+
+        /// <summary>Chạy một lệnh Tl*: không làm được thì báo lý do, làm được thì báo ok (nếu có); dựng lại màn</summary>
+        void MDo(Func<string> fn, string ok = null) { var why = fn(); if (why != null) MSay(why); else if (ok != null) MSay(ok); mConfirm = null; mRev = -1; }
+        /// <summary>Đổi lựa chọn trên màn rồi dựng lại</summary>
+        void MPick(Action fn) { fn(); mRev = -1; }
+
+        /// <summary>Lời báo ngắn giữa đầu màn, dưới thanh trên, hiện 2,6 giây</summary>
+        void MSay(string text)
+        {
+            if (string.IsNullOrEmpty(text)) return;
+            mToastText = text; mToastT = 2.6f; ManToast();
+        }
+        void ManToast()
+        {
+            if (mFrame == null) return;
+            mToast?.RemoveFromHierarchy();
+            if (mToastT <= 0 || mToastText == null) { mToast = null; return; }
+            var b = new VisualElement { pickingMode = PickingMode.Ignore }; b.style.position = Position.Absolute; b.style.top = TOP_H + 14; b.style.left = Length.Percent(50);
+            b.style.translate = new Translate(Length.Percent(-50), 0); b.style.maxWidth = 1100;
+            b.style.backgroundColor = C(NEN_BONG); Ui.Border(b, VIEN, 1, 4); Ui.Radius(b, 22); b.style.paddingLeft = b.style.paddingRight = 24; b.style.paddingTop = 8; b.style.paddingBottom = 10;
+            var l = Chu(mToastText, 24, CHU, true); l.style.unityTextAlign = TextAnchor.MiddleCenter; b.Add(l);
+            mToast = b; mFrame.Add(b);
+        }
+
+        /// <summary>Nút hỏi lại một lần (hủy mẻ, bán hết, luyện hóa cả túi): lần đầu đổi chữ thành "Chắc chứ?" và báo again, lần hai mới làm</summary>
+        VisualElement MConfirm(string key, string icon, string label, string again, Func<string> fn, bool chinh = false, string khoa = null)
+        {
+            bool armed = mConfirm == key;
+            return Nut(icon, armed ? "Chắc chứ?" : label, () =>
+            {
+                if (mConfirm != key) { mConfirm = key; MSay(again); mRev = -1; }
+                else { mConfirm = null; MDo(fn); }
+            }, MSay, chinh || armed, khoa);
+        }
+
+        /* ---------------- Khuôn ---------------- */
+
+        /// <summary>Tính hệ số phóng và cỡ khung thiết kế từ cỡ HUD: phóng vừa 1710 × 842, phần dư của màn thành chiều rộng, cao thêm của khung</summary>
+        void ManFit()
+        {
+            float w = hud.resolvedStyle.width, h = hud.resolvedStyle.height;
+            if (float.IsNaN(w) || float.IsNaN(h) || w < 10 || h < 10) { w = MAN_W; h = MAN_H; }
+            mK = Mathf.Min(w / MAN_W, h / MAN_H); mW = w / mK; mH = h / mK;
+        }
+
+        /// <summary>Dựng lại cả màn: khung, thanh trên, cột thẻ, cảnh trong, bảng; nội dung do hàm của từng màn đặt vào</summary>
+        void ManBuild(Game g)
+        {
+            var t = g.TL; mRev = g.TlRev; mUiT = 0;
+            if (t == null) return;
+            manHost.Clear(); ManFit();
+            mFrame = new VisualElement { pickingMode = PickingMode.Ignore }; At(mFrame, 0, 0, mW, mH);
+            mFrame.style.transformOrigin = new TransformOrigin(0, 0); mFrame.style.scale = new Scale(new Vector2(mK, mK));
+            mFrame.style.backgroundColor = C(GIAY); manHost.Add(mFrame);
+            float bh = mH - TOP_H;
+            // Cột thẻ: nền #ecd3a4, viền phải 5
+            mCol = At(new VisualElement { pickingMode = PickingMode.Position }, 0, TOP_H, TAB_W, bh); mCol.style.backgroundColor = C(COT);
+            mCol.style.borderRightWidth = 5; mCol.style.borderRightColor = C(VIEN); mFrame.Add(mCol);
+            // Cảnh trong: khung 660 × 766 phóng theo chiều cao vùng cảnh, giữa theo chiều ngang, cắt phần thừa
+            var pic = At(new VisualElement { pickingMode = PickingMode.Position }, TAB_W, TOP_H, PIC_W, bh); pic.style.overflow = Overflow.Hidden; pic.style.backgroundColor = C(NEN_CANH); mFrame.Add(pic);
+            float s = bh / PIC_H;
+            mPic = At(new VisualElement { pickingMode = PickingMode.Ignore }, (PIC_W - PIC_W * s) / 2, 0, PIC_W, PIC_H);
+            mPic.style.transformOrigin = new TransformOrigin(0, 0); mPic.style.scale = new Scale(new Vector2(s, s)); pic.Add(mPic);
+            var div = At(new VisualElement { pickingMode = PickingMode.Ignore }, TAB_W + PIC_W - 5, TOP_H, 6, bh); div.style.backgroundColor = C(VIEN); mFrame.Add(div);
+            // Bảng: phần còn lại, nội dung 901 × 766 đặt giữa
+            float px = TAB_W + PIC_W + 1, pw = mW - px;
+            var panel = At(new VisualElement { pickingMode = PickingMode.Position }, px, TOP_H, pw, bh); mFrame.Add(panel);
+            mBody = At(new VisualElement { pickingMode = PickingMode.Ignore }, (pw - 901) / 2, (bh - PIC_H) / 2, 901, PIC_H); panel.Add(mBody);
+            mTitle = null;
+            switch (manKhu)
+            {
+                case "loi": ManLoi(g, t); break;
+                case "dan": ManDan(g, t); break;
+            }
+            ManTop(t);
+            ManToast();
+        }
+
+        /// <summary>Thanh trên: nền gỗ, viền dưới nâu 5; nút "‹ Khu" về màn khu, tên màn chữ trắng 34; tiền và ngày ở góc phải</summary>
+        void ManTop(TlState t)
+        {
+            var top = At(new VisualElement { pickingMode = PickingMode.Position }, 0, 0, mW, TOP_H); top.style.backgroundColor = C(GO);
+            top.style.borderBottomWidth = 5; top.style.borderBottomColor = C(VIEN); mFrame.Add(top);
+            top.Add(At(Pill(null, "‹ Khu", ManBack), 16, 14));
+            var tl = At(Chu(mTitle ?? "", 34, "#ffffff"), 150, 12); top.Add(tl);
+            var r = new VisualElement { pickingMode = PickingMode.Ignore }; r.style.flexDirection = FlexDirection.Row; Ui.Abs(r, null, 14, 22); top.Add(r);
+            var nk = Pill("tien_nguyen_khi", ""); nk.style.marginRight = 30; r.Add(nk); mNk = nk.Q<Label>();
+            var bn = Pill("tien_ban_nguyen", ""); bn.style.marginRight = 30; r.Add(bn); mBn = bn.Q<Label>();
+            var dy = Pill(null, ""); r.Add(dy); mDay = dy.Q<Label>();
+            ManTopFrame(t);
+        }
+        void ManTopFrame(TlState t)
+        {
+            if (t == null || mNk == null) return;
+            mNk.text = Fmt.Num(Math.Floor(t.Lt)); mBn.text = Fmt.Num(Math.Floor(t.Uy)); mDay.text = $"Ngày {Fmt.Num(t.Day)}";
+        }
+
+        /// <summary>
+        /// Cột thẻ của màn: (mã, hình, chữ, lý do khóa). Trả mã thẻ đang mở (thẻ đang chọn không có trong danh sách hay đang khóa thì lấy
+        /// thẻ đầu). Chạm thẻ khác thì đổi thẻ, bỏ nút đang chờ bấm lần hai
+        /// </summary>
+        string ManTabs(params (string id, string icon, string label, string khoa)[] ts)
+        {
+            if (Array.FindIndex(ts, x => x.id == mTab && x.khoa == null) < 0) mTab = ts[0].id;
+            for (int i = 0; i < ts.Length; i++)
+            {
+                var (id, icon, label, khoa) = ts[i]; var k = id;
+                mCol.Add(At(The(icon, label, id == mTab, () => { if (mTab != k) MPick(() => { mTab = k; mConfirm = null; }); }, MSay, khoa), 14, 18 + i * 130));
+            }
+            return mTab;
+        }
+
+        /// <summary>Tranh cảnh trong: cao 776 (lố 5 trên dưới), giữa theo chiều ngang khung 660, giữ tỷ lệ tranh</summary>
+        void ManCanh(string name)
+        {
+            var tex = TtgArt.Tex(name); if (tex == null) return;
+            float w = 776f * tex.width / Mathf.Max(1, tex.height);
+            var e = Pic(tex, w, 776, ScaleMode.StretchToFill); At(e, (PIC_W - w) / 2, -5); mPic.Add(e);
+        }
+
+        /// <summary>Nhãn trạng thái ở đáy cảnh trong (giữa, cách đáy 20)</summary>
+        void ManNhanCanh(string icon, string text)
+        {
+            var p = Pill(icon, text); p.style.position = Position.Absolute; p.style.top = 700; p.style.left = Length.Percent(50); p.style.translate = new Translate(Length.Percent(-50), 0);
+            mPic.Add(p);
+        }
+
+        /// <summary>Đặt một phần tử vào bảng ở (x, y)</summary>
+        T B<T>(T e, float x, float y, float w = -1, float h = -1) where T : VisualElement { mBody.Add(At(e, x, y, w, h)); return e; }
+        /// <summary>Đặt một phần tử vào cảnh trong ở (x, y)</summary>
+        T P<T>(T e, float x, float y, float w = -1, float h = -1) where T : VisualElement { mPic.Add(At(e, x, y, w, h)); return e; }
+
+        /// <summary>Vùng cuộn dọc trong bảng ở (x, y, w, h), giữ vị trí cuộn theo key qua các lần dựng lại; trả phần chứa nội dung</summary>
+        VisualElement MScroll(string key, float x, float y, float w, float h)
+        {
+            var sc = Ui.Scroll(); At(sc, x, y, w, h); sc.style.flexGrow = 0; mBody.Add(sc);
+            var k = manKhu + ":" + key;
+            if (mScroll.TryGetValue(k, out float off)) sc.schedule.Execute(() => sc.scrollOffset = new Vector2(0, off));
+            sc.verticalScroller.valueChanged += v => mScroll[k] = v;
+            return sc.contentContainer;
+        }
+
+        /// <summary>Hàng ô bọc dòng trong bề rộng w, khoảng cách gap</summary>
+        static VisualElement Luoi(float w, float gap = 12)
+        {
+            var r = Hang(gap, true); r.style.width = w; r.style.alignItems = Align.FlexStart; return r;
         }
     }
 }
