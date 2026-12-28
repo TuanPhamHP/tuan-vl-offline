@@ -2070,6 +2070,8 @@ namespace LacKiem.Runtime
             System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(System.IO.Path.GetFullPath(bowOut)));
             var passes = new System.Collections.Generic.HashSet<string>(bowPass.Split(','));
             if (passes.Contains("no")) yield return BowBlast(app, g, stem);
+            // notat: như no nhưng tắt tạm hiệu ứng JX2 (Jx2FxView.DevOff) để soi bản vẽ thay của SkillFx; ảnh _no-tat.png
+            if (passes.Contains("notat")) { Jx2FxView.DevOff = true; yield return BowBlast(app, g, stem + "_tat"); Jx2FxView.DevOff = false; }
             if (passes.Contains("dongdoi")) yield return BowAlly(app, g, stem);
             for (int pass = 0; pass < 2; pass++)
             {
@@ -2201,23 +2203,62 @@ namespace LacKiem.Runtime
         /// <summary>Toái Kim Tiễn (chỉ tung được khi cưỡi) trúng hình nhân gần nhất: khung dày quanh hình nhân từ lúc tên rời cung, soi vòng nổ và mũi tên nhỏ</summary>
         IEnumerator BowBlast(App app, LacKiem.Sim.Game g, string stem)
         {
-            g.Stop(); yield return BowSpot(g);
+            // Chờ máy quay theo kịp chỗ đứng mới rồi mới bắn
+            g.Stop(); yield return BowSpot(g, 4.2); yield return new WaitForSecondsRealtime(1.2f);
             var t = Nearest(g); if (t == null) yield break;
+            double? hx = null, hy = null;
+            {
+                var pl = g.Player; double ux = t.X - pl.X, uy = t.Y - pl.Y, ul = Math.Sqrt(ux * ux + uy * uy), best = 1e9;
+                if (ul > 0.1)
+                    foreach (var m in g.Mobs)
+                    {
+                        if (m.Def?.Id != "honhan" || m.Hp <= 0) continue;
+                        double along = ((m.X - pl.X) * ux + (m.Y - pl.Y) * uy) / ul, side = Math.Abs(((m.X - pl.X) * uy - (m.Y - pl.Y) * ux) / ul);
+                        if (along > 0.5 && side < 0.9 && along < best) { best = along; hx = m.X; hy = m.Y; }
+                    }
+            }
             g.Attack(t.Id, "jx741", false);
-            // Tên nổ ở hình nhân đầu tiên trên đường bay (hình nhân xếp vòng quanh t): khung đặt ở đó
-            var pl = g.Player; double ux = t.X - pl.X, uy = t.Y - pl.Y, ul = Math.Sqrt(ux * ux + uy * uy); var tt = t; double best = 1e9;
-            if (ul > 0.1)
-                foreach (var m in g.Mobs)
+            float t0 = Time.realtimeSinceStartup, tl = t0; LacKiem.Core.Projectile pj = null;
+            Debug.Log($"[LK bow] no: ra lệnh bắn, cưỡi {g.Riding}, lệnh {(g.Order != null ? g.Order.Skill : "-")}, cách {Math.Sqrt((t.X - g.Player.X) * (t.X - g.Player.X) + (t.Y - g.Player.Y) * (t.Y - g.Player.Y)):0.0} ô");
+            while (pj == null && Time.realtimeSinceStartup - t0 < 15)
+            {
+                pj = g.Projs.Find(q => q.Skill?.Id == "jx741");
+                if (pj != null) break;
+                if (Time.realtimeSinceStartup - tl > 1) { tl = Time.realtimeSinceStartup; Debug.Log($"[LK bow] no: chờ tên, {g.Player.State}, lệnh {(g.Order != null ? g.Order.Skill : "-")}, đạn {g.Projs.Count}"); if (g.Order == null && g.Player.State != "cast") g.Attack(t.Id, "jx741", false); }
+                yield return null;
+            }
+            if (pj == null) { Debug.Log($"[LK bow] no: không thấy tên Toái Kim Tiễn (người chơi {g.Player.State}, cách hình nhân {Math.Sqrt((t.X - g.Player.X) * (t.X - g.Player.X) + (t.Y - g.Player.Y) * (t.Y - g.Player.Y)):0.0} ô)"); yield break; }
+            // Tên bay rất nhanh mà mỗi lần chụp làm khung chậm (lõi chạy bù tới 5 nhịp), nên dừng lõi (App.Running) lúc vừa thấy tên rồi chụp bốn
+            // khung cách nhau 0,07 giây: tên đứng yên giữa đường, hình sét quanh thân tên vẫn đổi theo nhịp. Chạy lại lõi rồi chờ tên nổ
+            double bx = pj.X, by = pj.Y; var shots = new System.Collections.Generic.List<Texture2D>();
+            var run = typeof(App).GetProperty("Running");
+            for (int k = 0; k < 2 && g.Projs.Contains(pj); k++) yield return null; // cho tên rời người bắn một đoạn
+            if (g.Projs.Contains(pj))
+            {
+                run?.SetValue(app, false);
+                for (int k = 0; k < 4; k++)
                 {
-                    if (m.Def?.Id != "honhan" || m.Hp <= 0) continue;
-                    double along = ((m.X - pl.X) * ux + (m.Y - pl.Y) * uy) / ul, side = Math.Abs(((m.X - pl.X) * uy - (m.Y - pl.Y) * ux) / ul);
-                    if (along > 0.5 && side < 0.9 && along < best) { best = along; tt = m; }
+                    float w0 = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - w0 < 0.07f) yield return null;
+                    bx = pj.X; by = pj.Y; shots.Add(BowGrabAt(app, Iso.W(bx, by, 0.6f)));
+                    Debug.Log($"[LK bow] no tên đang bay (lõi dừng) ở {bx:0.0},{by:0.0}, còn {pj.Left:0.0} ô");
                 }
-            // Khung bám theo mũi tên đang bay, tên mất (đã nổ) thì giữ ở chỗ cuối cùng thấy tên
-            double bx = tt.X, by = tt.Y; bool seen = false;
-            Vector3 Where() { foreach (var pr in g.Projs) if (pr.Skill?.Id == "jx741") { bx = pr.X; by = pr.Y; seen = true; } return Iso.W(bx, by, 0.4f); }
-            var times = new[] { 1.75f, 1.85f, 1.92f, 1.98f, 2.04f, 2.1f, 2.2f, 2.35f };
-            yield return BowSheet(app, g, stem + "_no.png", times, Where, at => Debug.Log($"[LK bow] no {at:0.00}s {g.Player.State} tên {(g.Projs.Exists(q => q.Skill?.Id == "jx741") ? "đang bay" : seen ? "đã nổ" : "chưa bắn")} ở {bx:0.0},{by:0.0}"));
+                run?.SetValue(app, true);
+            }
+            while (g.Projs.Contains(pj)) { bx = pj.X; by = pj.Y; yield return null; }
+            // Tên nổ ở hình nhân đầu tiên trên đường bay (ghi chỗ đứng trước khi bắn, hình nhân bị đẩy lùi sau nổ): khung các lúc sau nổ đặt ở đó
+            if (hx != null) { bx = hx.Value; by = hy.Value; }
+            float tb = Time.realtimeSinceStartup;
+            foreach (var at in new[] { 0.02f, 0.06f, 0.1f, 0.15f, 0.22f, 0.3f, 0.4f, 0.5f })
+            {
+                if (shots.Count >= 8) break;
+                while (Time.realtimeSinceStartup - tb < at) yield return null;
+                yield return null;
+                shots.Add(BowGrabAt(app, Iso.W(bx, by, 0.4f))); Debug.Log($"[LK bow] no sau nổ {at:0.00}s ở {bx:0.0},{by:0.0}");
+            }
+            var sheet = Sheet(shots);
+            System.IO.File.WriteAllBytes(stem + "_no.png", sheet.EncodeToPNG());
+            foreach (var x in shots) Destroy(x); Destroy(sheet);
+            Debug.Log("[LK bow] đã chụp " + System.IO.Path.GetFileName(stem + "_no.png"));
             g.Stop(); yield return new WaitForSecondsRealtime(1f);
         }
 
@@ -2259,10 +2300,10 @@ namespace LacKiem.Runtime
         }
 
         /// <summary>Đứng cách hình nhân gần nhất khoảng 5 ô về phía trái màn hình (hình nhân ở bên phải màn hình: sim +x, -y)</summary>
-        IEnumerator BowSpot(LacKiem.Sim.Game g)
+        IEnumerator BowSpot(LacKiem.Sim.Game g, double off = 3.5)
         {
             var t = Nearest(g); if (t == null) yield break;
-            double tx = t.X - 3.5, ty = t.Y + 3.5;
+            double tx = t.X - off, ty = t.Y + off;
             var q = LacKiem.Sim.PathFind.NearestFree(g.Map, new LacKiem.Core.Pt(tx, ty));
             if (q == null) yield break;
             if (Math.Abs(g.Player.X - q.X) + Math.Abs(g.Player.Y - q.Y) < 0.3) yield break;

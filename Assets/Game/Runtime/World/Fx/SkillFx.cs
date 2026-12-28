@@ -363,27 +363,37 @@ namespace LacKiem.Runtime
         /// <summary>Vàng pha vào màu chiêu cho vòng nổ khi SkillFx vẽ thay</summary>
         static readonly Color NO_GOLD = Iso.Hex("#ffae2a");
         /// <summary>
-        /// Nổ của đạn nổ khi chạm (SkillDef.Blast, Toái Kim Tiễn; chủ dự án 28/12/2026): vòng sáng vàng nhẹ và mũi tên nhỏ tỏa ra do Jx2FxView
-        /// dựng (vẽ được trên nền map JX2). Ở đây chỉ vẽ thay khi Jx2FxView tắt (vòng trên đất kiểu cũ) hay chưa có hình mũi tên JX2 (gói chưa
-        /// tải): đốm sáng bay tỏa tới mép vùng nổ
+        /// Nổ của đạn nổ khi chạm (SkillDef.Blast, Toái Kim Tiễn; chủ dự án 28/12/2026): vòng sáng vàng nhẹ và tia sét vàng tỏa tới mép vùng nổ
+        /// do Jx2FxView dựng (vẽ được trên nền map JX2). Ở đây chỉ vẽ thay khi tắt hiệu ứng JX2 (Jx2FxView.On): vòng trên đất kiểu cũ và 6 tia
+        /// sét gấp khúc (texture "_bolt" 9 đốt) màu vàng từ tâm nổ chĩa ra mép vùng, chớp hai nhịp
         /// </summary>
         void ToaiKimNo(CombatCue c)
         {
+            if (Jx2FxView.On) return;
             var col = Color.Lerp(c.Color != null ? Iso.Hex(c.Color) : Iso.Hex("#ffd27a"), NO_GOLD, 0.5f);
             var ground = Iso.W(c.X, c.Y); float r = (float)(c.R ?? 2), d = 2 * r * FxKit.G;
-            if (!Jx2FxView.On)
+            var glow = Spawn("_soft", FxKit.Soft, ground, 0.45f, d * 0.25f, d * 0.85f, A(col, 0.22f), GROUND + 6, 0.3f); glow.Ground = true;
+            var rim = Spawn("_ring", FxKit.Soft, ground, 0.5f, d * 0.2f, d, A(col, 0.85f), GROUND + 8, 0.3f); rim.Ground = true;
+            var at = Iso.W(c.X, c.Y, 0.35f * U); int o = Iso.Order(c.X, c.Y, 30);
+            for (int i = 0; i < 6; i++)
             {
-                var glow = Spawn("_soft", FxKit.Soft, ground, 0.45f, d * 0.25f, d * 0.85f, A(col, 0.22f), GROUND + 6, 0.3f); glow.Ground = true;
-                var rim = Spawn("_ring", FxKit.Soft, ground, 0.5f, d * 0.2f, d, A(col, 0.85f), GROUND + 8, 0.3f); rim.Ground = true;
+                double a = c.Dir + Math.PI * 2 * i / 6;
+                // Tia dựng đứng gốc ở đáy: quay cho ngọn chĩa theo hướng tia trên màn hình, dài bằng hình chiếu của bán kính nổ
+                var v = Iso.W(c.X + Math.Cos(a) * r, c.Y + Math.Sin(a) * r) - ground; float len = v.magnitude, ang = Mathf.Atan2(v.y, v.x) * Mathf.Rad2Deg - 90;
+                var bo = pool.Spawn(FxKit.SprBase("_bolt"), FxKit.Hot, at, 0.36f); bo.Delay = i % 2 == 0 ? 0 : 0.06f;
+                bo.Ang = ang; bo.S0 = bo.S1 = len / 4; bo.Ax = (i % 2 == 0 ? -1 : 1) * 2.2f; bo.C = Hot(col, 0.6f, 1); bo.In = 0.01f; bo.Out = 0.14f; bo.Order = o + i;
+                var g2 = pool.Spawn(FxKit.SprBase("_bolt"), FxKit.Glow, at, 0.4f); g2.Delay = bo.Delay; g2.Ang = ang; g2.S0 = g2.S1 = len / 4; g2.Ax = bo.Ax * 1.8f; g2.C = A(col, 0.45f); g2.In = 0.01f; g2.Out = 0.18f; g2.Order = o - 1;
             }
-            if (Jx2FxView.HasBlastArrows) return;
-            int n = Lv == FxLevel.THAP ? 6 : 12; float life = 0.33f;
-            var at = Iso.W(c.X, c.Y, 0.45f * U);
-            for (int i = 0; i < n; i++)
+        }
+
+        /// <summary>Sét vàng dọc thân đạn nổ khi chạm (bản vẽ thay khi tắt hiệu ứng JX2): hai tia "_bolt" từ sau đuôi tới mũi, lật trái phải theo nhịp</summary>
+        void Crackle(Projectile pr, Vector3 pos, Vector3 dir, float ang, float perL, int order)
+        {
+            var col = Color.Lerp(Iso.Hex(pr.Color ?? "#ffd27a"), NO_GOLD, 0.5f); float len = 1.6f * PROJ_K * perL; int tick = (int)(now / 0.06f);
+            for (int i = 0; i < 2; i++)
             {
-                double a = c.Dir + Math.PI * 2 * i / n;
-                var v = (Iso.W(c.X + Math.Cos(a) * r, c.Y + Math.Sin(a) * r) - ground) / life;
-                parts.Emit("_soft", 1, 0, true, 0, at, v, 0.08f, Hot(col, 0.3f, 1), life, 0, true);
+                float flip = ((tick + i) & 1) == 0 ? 1 : -1;
+                Frame(FxKit.SprBase("_bolt"), FxKit.Hot, pos - dir * (len * 0.8f), len / 4, Hot(col, 0.5f, 1), order + 3 + i, false, ang - 90, flip * (1.4f + 0.4f * i), 1);
             }
         }
 
@@ -490,6 +500,8 @@ namespace LacKiem.Runtime
                 if (sd?.Id == THIENTHANH) { Fin(pr, x, y, dir, ang, perL, st, order); continue; }
                 if (sd?.Id == TICHDUONG) { FireSword(pr, x, y, pos, dir, ang, perL, order); continue; }
                 if (sd?.Id == THAITHANH) { Crescent(pr, x, y, st, order); continue; }
+                // Đạn nổ khi chạm (Toái Kim Tiễn) lúc tắt hiệu ứng JX2: sét vàng chạy dọc thân đạn (Jx2FxView vẽ khi bật), đổi hình theo nhịp 0,06 giây
+                if (sd != null && sd.Blast > 0 && !Jx2FxView.On) Crackle(pr, pos, dir, ang, perL, order);
                 float F = (sd != null && FLAME.TryGetValue(sd.Id, out var fl) ? fl : 2f) * PROJ_K * perL;
                 // Mũi luồng ở ngay trước điểm đạn, thân luồng kéo về sau
                 var center = pos - dir * (F * 0.32f);

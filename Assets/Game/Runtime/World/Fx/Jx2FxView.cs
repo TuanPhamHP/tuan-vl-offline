@@ -24,7 +24,9 @@ namespace LacKiem.Runtime
         /// <summary>Số hiệu ứng phát cùng lúc tối đa; quá thì bỏ cái cũ nhất</summary>
         const int CAP = 40;
         /// <summary>Công tắc (PlayerPrefs "lk-fx-jx2", mặc định bật)</summary>
-        public static bool On { get => PlayerPrefs.GetInt("lk-fx-jx2", 1) != 0; set => PlayerPrefs.SetInt("lk-fx-jx2", value ? 1 : 0); }
+        public static bool On { get => !DevOff && PlayerPrefs.GetInt("lk-fx-jx2", 1) != 0; set => PlayerPrefs.SetInt("lk-fx-jx2", value ? 1 : 0); }
+        /// <summary>DevShot tắt tạm hiệu ứng JX2 trong lúc chụp (soi bản vẽ thay của SkillFx) mà không ghi PlayerPrefs</summary>
+        public static bool DevOff;
 
         static Jx2FxView inst;
         static Jx2FxTable table;
@@ -80,19 +82,10 @@ namespace LacKiem.Runtime
         const float STAND_UP = 1.2f;
         /// <summary>
         /// Tên sự kiện nổ của đạn nổ khi chạm (Game.ProjBlast, SkillDef.Blast: Dương Gia Toái Kim Tiễn): FxEvent mang X, Y, Dir, R (bán kính
-        /// nổ, ô sim), Color. Hình nổ (chủ dự án 28/12/2026): vòng sáng vàng nhẹ trên đất (SkillFx) kèm mũi tên nhỏ bắn tỏa tới mép vùng nổ (ở
-        /// đây). Đạn của ai nổ cũng vậy (người chơi, đồng đội, người chơi ảo, bot chiến trường)
+        /// nổ, ô sim), Color. Hình nổ (chủ dự án 28/12/2026): vòng sáng vàng nhẹ trên đất kèm tia sét vàng kiểu Côn Lôn Thiên Sư nổ tỏa tới
+        /// mép vùng nổ (BoltFx, ở dưới). Đạn của ai nổ cũng vậy (người chơi, đồng đội, người chơi ảo, bot chiến trường)
         /// </summary>
         public const string TOAIKIM_NO = "toaikim_no";
-        /// <summary>Chiêu cho mượn hình mũi tên nhỏ của vụ nổ (mũi tên Liên Xạ, như đánh thường của nhánh Cung)</summary>
-        const string NO_ARROW_FROM = "jx735";
-        /// <summary>Số mũi tên tỏa đều quanh chỗ nổ, tốc độ bay (ô sim mỗi giây) và cỡ so với SIZE theo trục hình gốc (nhỏ, ngắn) [Đ]</summary>
-        const int NO_ARROWS = 12; const float NO_SPEED = 6f;
-        static readonly Vector3 NO_ARROW_K = new Vector3(0.45f, 0.22f, 0.45f);
-        /// <summary>Độ cao bay của mũi tên nổ (mét theo Live.Up) [Đ]</summary>
-        const float NO_UP = 0.45f;
-        /// <summary>Hình mũi tên nhỏ của vụ nổ đã sẵn (SkillFx vẽ gai sáng thay khi chưa có, ví dụ gói hiệu ứng chưa tải)</summary>
-        public static bool HasBlastArrows => Has(NO_ARROW_FROM, "fly");
         static readonly Dictionary<string, Jx2Fx> cache = new Dictionary<string, Jx2Fx>();
         static readonly Dictionary<int, AssetBundle> packs = new Dictionary<int, AssetBundle>();
         static readonly HashSet<int> loading = new HashSet<int>();
@@ -260,7 +253,7 @@ namespace LacKiem.Runtime
                 {
                     // Đạn của lõi chạm kẻ địch (sự kiện "spark" không mang id chiêu): hiệu ứng va chạm gốc ở chỗ trúng
                     // Đạn nổ khi chạm (Game.ProjBlast): chỗ nổ như chỗ trúng (hiệu ứng tan đặt đúng chỗ) cộng mũi tên nhỏ tỏa ra
-                    if (f.Skill == null && f.Fx == TOAIKIM_NO) { var nv = I; nv.game = g; nv.ProjHit(g, f); nv.BlastRing(f); nv.BlastArrows(f); break; }
+                    if (f.Skill == null && f.Fx == TOAIKIM_NO) { var nv = I; nv.game = g; nv.ProjHit(g, f); nv.BlastRing(f); nv.BlastBolts(f); break; }
                     if (f.Skill == null) { if (f.Fx == "spark" && inst != null) inst.ProjHit(g, f); break; }
                     var l = Of(f.Skill);
                     if (l == null) break;
@@ -392,19 +385,207 @@ namespace LacKiem.Runtime
             if (fx != null) Spawn(fx, f.X, f.Y, Iso.Yaw(f.Dir), false, 0, null);
         }
 
-        /// <summary>Mũi tên nhỏ của vụ nổ: NO_ARROWS mũi tỏa đều từ chỗ nổ (mũi đầu theo hướng bay của đạn), bay tới mép vùng nổ bán kính f.R rồi tan</summary>
-        void BlastArrows(FxEvent f)
+        /* ---------- Sét vàng của Toái Kim Tiễn (chủ dự án 28/12/2026) ---------- */
+
+        /// <summary>
+        /// Tia sét kiểu Côn Lôn Thiên Sư (lõi trắng chói, quầng màu, thân gấp khúc như hình sét của Thiên Lôi Phù, Bạo Lôi Phù) đổi sang vàng:
+        /// mỗi tia là một đường gấp khúc 5 tới 7 đoạn, mỗi đoạn một tấm dải sáng quay về máy quay (texture dải sáng dựng bằng code: lõi trắng,
+        /// quầng vàng, BoltTex), cộng sáng, thử Z. Một vụ nổ hay một mũi tên là một lưới chung cho mọi tia; hình gấp khúc đổi theo nhịp
+        /// BOLT_TICK giây (dựng lại đỉnh của lưới), giữa hai nhịp chỉ dời gốc. Hai cách dùng: tia nổ tỏa từ tâm nổ ra mép vùng (BlastBolts), và
+        /// sét chạy quanh thân mũi tên của đạn nổ khi chạm suốt lúc bay (Crackle)
+        /// </summary>
+        sealed class BoltFx
         {
-            var en = First(Of(NO_ARROW_FROM), "fly"); var fx = en != null ? Get(en) : null;
-            if (fx == null) return;
-            double r = Math.Max(0.5, f.R); float life = (float)(r / NO_SPEED);
-            for (int k = 0; k < NO_ARROWS; k++)
+            public Transform T; public MeshFilter F; public MeshRenderer R; public Mesh M;
+            public float Age, Tick; public int Seed;
+            /// <summary>Vụ nổ: tâm (ô sim), bán kính, hướng bay của đạn; mũi tên: id đạn đang bám</summary>
+            public double X, Y, Rad, Dir, Proj; public bool Seen;
+        }
+        readonly List<BoltFx> blasts = new List<BoltFx>();
+        readonly Dictionary<double, BoltFx> crackles = new Dictionary<double, BoltFx>();
+        readonly Stack<BoltFx> boltFree = new Stack<BoltFx>();
+        readonly List<double> crackleGone = new List<double>();
+        /// <summary>Nhịp đổi hình gấp khúc (giây)</summary>
+        const float BOLT_TICK = 0.06f;
+        /// <summary>Vụ nổ: số tia, số đoạn mỗi tia (ngẫu nhiên trong khoảng), thời gian sống, thời gian tia vươn tới mép, lúc bắt đầu mờ (giây) [Đ]</summary>
+        const int NO_BOLTS = 6, NO_SEG_MIN = 5, NO_SEG_MAX = 7;
+        const float NO_BOLT_LIFE = 0.45f, NO_BOLT_GROW = 0.1f, NO_BOLT_FADE = 0.22f;
+        /// <summary>Vụ nổ: bề rộng dải sáng, độ cao gốc ở tâm, ở mép, độ lệch ngang của khúc gấp theo bán kính, độ lệch dọc (cm) [Đ]</summary>
+        const float NO_BOLT_W = 28, NO_BOLT_H0 = 45, NO_BOLT_H1 = 8, NO_BOLT_JIT = 0.09f, NO_BOLT_JITY = 18;
+        /// <summary>
+        /// Mũi tên: số tia quanh thân, số đoạn, quãng phủ trước và sau gốc hình bay (cm; hình mũi tên Toái Kim Tiễn dài tới khoảng 2,5 m trước gốc
+        /// sau khi phóng SIZE, ARROW_K), bán kính quanh thân, bề rộng (cm) [Đ]
+        /// </summary>
+        const int CR_BOLTS = 2, CR_SEGS = 5;
+        const float CR_FRONT = 220, CR_BACK = 60, CR_RAD = 13, CR_W = 15;
+        static Texture2D boltTex;
+        static readonly List<Vector3> bv = new List<Vector3>(); static readonly List<Vector2> buv = new List<Vector2>(); static readonly List<int> bt = new List<int>();
+        static readonly Vector3[] bp = new Vector3[16];
+
+        /// <summary>Texture dải sáng: u dọc đoạn, v ngang; lõi trắng mảnh ở giữa, quầng vàng mờ dần ra hai mép, mờ nhẹ ở hai đầu đoạn</summary>
+        static Texture2D BoltTex()
+        {
+            if (boltTex != null) return boltTex;
+            const int W = 64, H = 32; var gold = new Color(1f, 0.74f, 0.2f);
+            boltTex = new Texture2D(W, H, TextureFormat.RGBA32, false) { name = "set-vang", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+            var px = new Color[W * H];
+            for (int y = 0; y < H; y++)
+                for (int x = 0; x < W; x++)
+                {
+                    float v = Mathf.Abs((y + 0.5f) / H - 0.5f) * 2, u = (x + 0.5f) / W;
+                    float core = Mathf.Exp(-(v / 0.16f) * (v / 0.16f)), glow = 0.55f * Mathf.Exp(-(v / 0.55f) * (v / 0.55f));
+                    float end = Mathf.SmoothStep(0, 1, Mathf.Clamp01(u / 0.12f)) * Mathf.SmoothStep(0, 1, Mathf.Clamp01((1 - u) / 0.12f));
+                    var c = Color.Lerp(gold, Color.white, core); c.a = Mathf.Clamp01(core + glow) * end;
+                    px[y * W + x] = c;
+                }
+            boltTex.SetPixels(px); boltTex.Apply(false, true);
+            return boltTex;
+        }
+
+        BoltFx TakeBolt()
+        {
+            if (boltFree.Count > 0) { var o = boltFree.Pop(); o.T.gameObject.SetActive(true); return o; }
+            var go = new GameObject("set") { layer = gameObject.layer }; go.transform.SetParent(transform, false);
+            var b = new BoltFx { T = go.transform, F = go.AddComponent<MeshFilter>(), R = go.AddComponent<MeshRenderer>(), M = new Mesh { name = "set" } };
+            b.M.MarkDynamic(); b.F.sharedMesh = b.M; b.R.sharedMaterial = matAddZ;
+            b.R.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; b.R.receiveShadows = false;
+            b.R.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off; b.R.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
+            return b;
+        }
+        void FreeBolt(BoltFx b) { b.T.gameObject.SetActive(false); b.M.Clear(); boltFree.Push(b); }
+
+        /// <summary>Hướng nhìn của máy quay trong không gian nghiêng của cảnh (dải sáng quay mặt theo hướng này)</summary>
+        static readonly Vector3 CAM_LOCAL = Quaternion.Inverse(Iso.Tilt) * Vector3.forward;
+
+        /// <summary>
+        /// Thêm một tia gấp khúc từ a tới b (không gian nghiêng, đơn vị thế giới) vào lưới đang dựng: segs đoạn, các điểm giữa lệch ngẫu nhiên
+        /// jit theo phương ngang vuông góc tia và jitY theo phương đứng (pB), chỉ hiện phần đầu reveal (0..1); mỗi đoạn kéo dài thêm nửa bề rộng
+        /// hai đầu để chỗ nối liền mạch
+        /// </summary>
+        static void AddBolt(Vector3 a, Vector3 b, int segs, float jit, float jitY, Vector3 pA, Vector3 pB, float w, System.Random r, float reveal)
+        {
+            segs = Mathf.Clamp(segs, 1, bp.Length - 1);
+            bp[0] = a; bp[segs] = b;
+            // Khúc gấp không đều: điểm chia lệch dọc tia, độ lệch ngang đi theo kiểu bước ngẫu nhiên (giữ một phần lệch của khúc trước) để thân
+            // tia vẫn đọc được một hướng mà gấp khúc sắc như sét, không thành răng cưa đều
+            float oA = 0, oB = 0;
+            for (int i = 1; i < segs; i++)
             {
-                double a = f.Dir + Math.PI * 2 * k / NO_ARROWS;
-                var nl = Spawn(fx, f.X, f.Y, Iso.Yaw(a), true, life, null);
-                if (nl == null) continue;
-                nl.Fly = true; nl.Up = NO_UP; nl.K = NO_ARROW_K; nl.Vx = Math.Cos(a) * NO_SPEED; nl.Vy = Math.Sin(a) * NO_SPEED;
+                float t = (i + ((float)r.NextDouble() - 0.5f) * 0.6f) / segs;
+                oA = oA * 0.35f + ((float)r.NextDouble() * 2 - 1) * jit; oB = oB * 0.35f + ((float)r.NextDouble() * 2 - 1) * jitY;
+                bp[i] = Vector3.Lerp(a, b, t) + pA * oA + pB * oB;
             }
+            float shown = Mathf.Clamp01(reveal) * segs;
+            for (int i = 0; i < segs && i < shown; i++)
+            {
+                Vector3 p = bp[i], q = i + 1 <= shown ? bp[i + 1] : Vector3.Lerp(bp[i], bp[i + 1], shown - i);
+                var d = q - p; float len = d.magnitude; if (len < 1e-5f) continue;
+                var dn = d / len; var ext = dn * (w * 0.5f);
+                var n = Vector3.Cross(dn, CAM_LOCAL); if (n.sqrMagnitude < 1e-8f) n = pA; n = n.normalized * (w * 0.5f);
+                int k = bv.Count; Vector3 p0 = p - ext, q0 = q + ext;
+                bv.Add(p0 - n); bv.Add(p0 + n); bv.Add(q0 - n); bv.Add(q0 + n);
+                buv.Add(new Vector2(0, 0)); buv.Add(new Vector2(0, 1)); buv.Add(new Vector2(1, 0)); buv.Add(new Vector2(1, 1));
+                bt.Add(k); bt.Add(k + 1); bt.Add(k + 2); bt.Add(k + 2); bt.Add(k + 1); bt.Add(k + 3);
+            }
+        }
+
+        static void Commit(BoltFx b)
+        {
+            b.M.Clear(); b.M.SetVertices(bv); b.M.SetUVs(0, buv); b.M.SetTriangles(bt, 0);
+            b.M.bounds = new Bounds(Vector3.zero, Vector3.one * 20);
+        }
+
+        void BoltColor(BoltFx b, float a, int order)
+        {
+            mpb.SetTexture(MAIN, BoltTex()); mpb.SetVector(ST, new Vector4(1, 1, 0, 0)); mpb.SetColor(COLOR, new Color(1, 1, 1, a));
+            b.R.SetPropertyBlock(mpb); b.R.sortingOrder = order;
+        }
+
+        /// <summary>Tia sét vàng của vụ nổ: NO_BOLTS tia tỏa đều (tia đầu theo hướng bay của đạn) từ tâm nổ tới mép vùng nổ bán kính f.R</summary>
+        void BlastBolts(FxEvent f)
+        {
+            if (!Mats()) return;
+            var b = TakeBolt(); b.Age = 0; b.Tick = 0; b.Seed = emuRng.Next(); b.X = f.X; b.Y = f.Y; b.Rad = Math.Max(0.5, f.R); b.Dir = f.Dir;
+            blasts.Add(b); PoseBlast(b, true);
+        }
+
+        void PoseBlast(BoltFx b, bool rebuild)
+        {
+            float unit = Unit();
+            var w = Iso.W(b.X, b.Y); w.z = Iso.Depth(b.X, b.Y);
+            b.T.SetPositionAndRotation(w, Iso.Tilt); b.T.localScale = Vector3.one;
+            float reveal = Mathf.Clamp01(b.Age / NO_BOLT_GROW);
+            if (rebuild)
+            {
+                bv.Clear(); buv.Clear(); bt.Clear();
+                var r = new System.Random(b.Seed);
+                float rad = (float)b.Rad * Iso.GROUND;
+                for (int i = 0; i < NO_BOLTS; i++)
+                {
+                    double a = b.Dir + Math.PI * 2 * i / NO_BOLTS + (r.NextDouble() - 0.5) * 0.35;
+                    // Không gian nghiêng: x theo +x của sim, z theo −y của sim
+                    var dir = new Vector3((float)Math.Cos(a), 0, -(float)Math.Sin(a));
+                    var pA = Vector3.Cross(dir, Vector3.up).normalized;
+                    var from = Vector3.up * (NO_BOLT_H0 * unit); var to = dir * rad + Vector3.up * (NO_BOLT_H1 * unit);
+                    AddBolt(from, to, r.Next(NO_SEG_MIN, NO_SEG_MAX + 1), rad * NO_BOLT_JIT, NO_BOLT_JITY * unit, pA, Vector3.up, NO_BOLT_W * unit, r, reveal);
+                }
+                Commit(b);
+            }
+            float fade = b.Age < NO_BOLT_FADE ? 1 : Mathf.Clamp01((NO_BOLT_LIFE - b.Age) / (NO_BOLT_LIFE - NO_BOLT_FADE));
+            BoltColor(b, fade, Iso.Order(b.X, b.Y, 12));
+        }
+
+        /// <summary>
+        /// Mỗi khung: tia nổ vươn ra trong NO_BOLT_GROW giây, đổi hình theo nhịp BOLT_TICK, mờ dần rồi trả về kho; sét quanh mũi tên của đạn nổ
+        /// khi chạm (SkillDef.Blast) bám theo đúng viên đạn (gốc hình bay JX2 nếu có, không thì chỗ đạn của lõi), đạn mất (đã nổ, hết quãng) thì tắt
+        /// </summary>
+        void Bolts(Game g, float dt)
+        {
+            for (int i = blasts.Count - 1; i >= 0; i--)
+            {
+                var b = blasts[i]; b.Age += dt; b.Tick += dt;
+                if (b.Age >= NO_BOLT_LIFE) { blasts.RemoveAt(i); FreeBolt(b); continue; }
+                bool grow = b.Age - dt < NO_BOLT_GROW, tick = b.Tick >= BOLT_TICK;
+                if (tick) { b.Tick = 0; b.Seed = emuRng.Next(); }
+                PoseBlast(b, grow || tick);
+            }
+            foreach (var c in crackles.Values) c.Seen = false;
+            foreach (var pr in g.Projs)
+            {
+                if (pr.Skill == null || pr.Delay > 0 || !(pr.Skill.Blast > 0)) continue;
+                if (!crackles.TryGetValue(pr.Id, out var c))
+                {
+                    if (!Mats()) break;
+                    c = TakeBolt(); c.Age = 0; c.Tick = BOLT_TICK; c.Proj = pr.Id; crackles[pr.Id] = c;
+                }
+                c.Seen = true; c.Age += dt; c.Tick += dt;
+                double x = pr.X, y = pr.Y; float up = 0.8f;
+                if (byProj.TryGetValue(pr.Id, out var lv)) { x = lv.X; y = lv.Y; up = lv.Up; }
+                float unit = Unit();
+                var w = Iso.W(x, y); w.z = Iso.Depth(x, y);
+                c.T.SetPositionAndRotation(w + Iso.Tilt * (Vector3.up * (up * 100 * unit)), Iso.Tilt); c.T.localScale = Vector3.one;
+                if (c.Tick >= BOLT_TICK)
+                {
+                    c.Tick = 0; bv.Clear(); buv.Clear(); bt.Clear();
+                    var r = new System.Random(emuRng.Next());
+                    var dir = new Vector3((float)pr.Vx, 0, -(float)pr.Vy); dir = dir.sqrMagnitude > 1e-8f ? dir.normalized : Vector3.right;
+                    var pA = Vector3.Cross(dir, Vector3.up).normalized; var pB = Vector3.Cross(pA, dir).normalized;
+                    float rad = CR_RAD * unit;
+                    for (int k = 0; k < CR_BOLTS; k++)
+                    {
+                        // Hai đầu tia lệch quanh thân mũi tên theo một góc ngẫu nhiên, các khúc giữa lệch quanh thân trong bán kính CR_RAD
+                        double t0 = r.NextDouble() * Math.PI * 2, t1 = r.NextDouble() * Math.PI * 2;
+                        var a0 = dir * (CR_FRONT * unit) + (pA * (float)Math.Cos(t0) + pB * (float)Math.Sin(t0)) * rad;
+                        var a1 = -dir * (CR_BACK * unit) + (pA * (float)Math.Cos(t1) + pB * (float)Math.Sin(t1)) * rad;
+                        AddBolt(a0, a1, CR_SEGS, rad * 1.2f, rad * 1.2f, pA, pB, CR_W * unit, r, 1);
+                    }
+                    Commit(c);
+                }
+                BoltColor(c, 1, Iso.Order(x, y, 11));
+            }
+            crackleGone.Clear();
+            foreach (var kv in crackles) if (!kv.Value.Seen) crackleGone.Add(kv.Key);
+            foreach (var id in crackleGone) { FreeBolt(crackles[id]); crackles.Remove(id); }
         }
 
         /* ---------- Vòng sáng vàng của vụ nổ ---------- */
@@ -638,6 +819,10 @@ namespace LacKiem.Runtime
             queue.Clear(); actorQ.Clear(); pend.Clear(); shots.Clear(); hero = null; bones.Clear(); boneHero = null; zoneNext.Clear(); zoneTurn.Clear(); castSkill = null; byState.Clear();
             foreach (var rg in rings) { rg.T.gameObject.SetActive(false); ringFree.Push(rg); }
             rings.Clear();
+            foreach (var b in blasts) FreeBolt(b);
+            blasts.Clear();
+            foreach (var c in crackles.Values) FreeBolt(c);
+            crackles.Clear();
         }
 
         void OnDestroy()
@@ -815,6 +1000,7 @@ namespace LacKiem.Runtime
 
             States(g);
             if (rings.Count > 0) Rings(dt);
+            if (blasts.Count > 0 || crackles.Count > 0 || g.Projs.Count > 0) Bolts(g, dt);
 
             float tdt = dt;
             for (int i = lives.Count - 1; i >= 0; i--)
