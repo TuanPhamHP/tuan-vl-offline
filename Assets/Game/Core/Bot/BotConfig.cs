@@ -11,7 +11,7 @@ namespace LacKiem.Bot
         public double LvlOver; public double Pull; public JsMap<bool> Skills;
         /// <summary>Hồi phục</summary>
         public double HpAt; public double MpAt; public double PotMin; public double PotBuy; public bool ReviveHere;
-        /// <summary>Đồ đạc</summary>
+        /// <summary>Đồ đạc. EnhanceTo không còn dùng: auto không tự cường hóa từ 28/12/2026 (docs/thiet-ke/gia-cho-cuong-hoa.md), giữ để đọc save cũ</summary>
         public double PickQ; public bool PickGold; public double SellQ; public double BreakQ; public bool AutoEquip; public double EnhanceTo; public double RepairAt;
         /// <summary>Phát triển</summary>
         public bool Attr; public bool SkillUp;
@@ -52,7 +52,7 @@ namespace LacKiem.Bot
         {
             Map = "", Boss = true, Elite = true, Dodge = true, Kite = true, LvlOver = 1, Pull = 2, Skills = new JsMap<bool>(),
             HpAt = 0.6, MpAt = 0.25, PotMin = 2, PotBuy = 30, ReviveHere = false,
-            PickQ = 0, PickGold = true, SellQ = 0, BreakQ = 2, AutoEquip = true, EnhanceTo = 7, RepairAt = 0.2,
+            PickQ = 0, PickGold = true, SellQ = 0, BreakQ = 2, AutoEquip = true, EnhanceTo = 0, RepairAt = 0.2,
             Attr = true, SkillUp = true, AutoSect = "", AutoBranch = "", SideQuests = true, SectJobs = true, DvJobs = true, DailyJobs = true, AutoQuest = false,
         };
 

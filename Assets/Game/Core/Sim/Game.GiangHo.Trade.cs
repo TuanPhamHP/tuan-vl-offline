@@ -32,13 +32,15 @@ namespace LacKiem.Sim
         /// </summary>
         public static double MarketPrice(Item it) => NicePrice(MarketBase(it) * GiaCho.PlusK(it.Plus));
         /// <summary>
-        /// Giá thị trường chưa tính cường hóa (đồng): đồ Tàng Kiếm, Tàng Kiếm vàng, đồ quý boss Tàng Kiếm, Kim Xà, Thần binh theo giá chợ VNG
-        /// (GiaCho.VangOf, 1 vàng VNG = 1 vàng); đồ ngẫu nhiên phẩm 3 trở xuống giữ công thức cũ: giá thương nhân × PRICE_K × 1,2, Cực phẩm × RARE_K
+        /// Giá thị trường chưa tính cường hóa (đồng): đồ Tàng Kiếm, Tàng Kiếm vàng, đồ quý boss Tàng Kiếm, bộ Lương Sơn, trang sức Thái Hư, Thần
+        /// binh theo giá chợ VNG chia 10 (GiaCho.VangOf, FromVng); Kim Xà theo giá túi Ngự Các (GiaCho.KxVang); đồ ngẫu nhiên phẩm 3 trở xuống giữ
+        /// công thức cũ: giá thương nhân × PRICE_K × 1,2, Cực phẩm × RARE_K
         /// </summary>
         public static double MarketBase(Item it)
         {
+            if (KimXa.Is(it)) return GiaCho.Vang(GiaCho.KxVang());
             double v = GiaCho.VangOf(it, it?.T != null ? Jx2Items.Get(it.T) : null);
-            return v > 0 ? GiaCho.Vang(v) : Items.SellPrice(it) * GiangHo.PRICE_K * 1.2 * (it.Q >= 3 ? GiangHo.RARE_K : 1);
+            return v > 0 ? GiaCho.FromVng(v) : Items.SellPrice(it) * GiangHo.PRICE_K * 1.2 * (it.Q >= 3 ? GiangHo.RARE_K : 1);
         }
 
         /// <summary>Món trong túi có id này; null nếu không có (đã bán, đã mặc…)</summary>

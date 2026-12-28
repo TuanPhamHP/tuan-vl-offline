@@ -33,7 +33,7 @@ namespace LacKiem.Sim
                 case MonPhoBan.HOA_THI_BICH:
                     if (c.Lvl < MonPhoBan.HTB_LVL_MIN) return $"Cấp {Js.Grp(MonPhoBan.HTB_LVL_MIN)} trở lên mới dùng được Hòa Thị Bích.";
                     return c.Lvl < MonPhoBan.HTB_LVL_FREE && c.Mats[MonPhoBan.K_HTB_DAY] == Economy.DayOf(c.Epoch) ? "Dưới cấp 76 mỗi ngày chỉ dùng được một Hòa Thị Bích." : null;
-                case MonPhoBan.TT_LINH_THACH: return "Mang tới Thợ rèn Lưu ở Tương Dương để nâng vũ khí lên +7.";
+                case MonPhoBan.TT_LINH_THACH: return "Mang tới Thợ rèn Lưu ở Tương Dương để nâng vũ khí, nón, áo, hạ y hay Kim Xà lên thẳng +7.";
                 case MonPhoBan.TAY_TUY_LINH: return "Chọn tiềm năng muốn khôi phục ở Túi đồ.";
                 case MonPhoBan.BAT_BAO_TAY_TUY:
                     if (Testing != null) return "Đang thử võ công.";
@@ -173,20 +173,25 @@ namespace LacKiem.Sim
             Rev++; return true;
         }
 
-        /// <summary>Vì sao chưa dùng Thiên Thạch linh thạch được: đứng gần Thợ rèn Lưu, đang cầm vũ khí dưới +7; null là được</summary>
-        public string TtLinhWhy()
+        /// <summary>
+        /// Vì sao chưa dùng Thiên Thạch linh thạch cho món it được (it null là vũ khí đang cầm); null là được: đứng gần Thợ rèn Lưu, món đang mặc
+        /// hay trong túi, thuộc ô có bảng cường hóa (MonPhoBan.TT_LINH_SLOTS), không phải Văn Sức, ngoại trang, món trong bộ Bát Quái, dưới +7
+        /// </summary>
+        public string TtLinhWhy(Item it = null)
         {
             if (GoodsAll(MonPhoBan.TT_LINH_THACH) < 1) return "Không có Thiên Thạch linh thạch.";
             if (!NearNpc(SMITH_LUU)) return "Phải đứng gần Thợ rèn Lưu.";
-            var w = C.Equip["weapon"]; if (w == null) return "Phải đang cầm vũ khí.";
-            return w.Plus >= MonPhoBan.TT_LINH_PLUS ? $"Vũ khí đã +{Js.Grp(MonPhoBan.TT_LINH_PLUS)} trở lên." : null;
+            it ??= C.Equip["weapon"]; if (it == null) return "Phải đang cầm vũ khí.";
+            if (!IsWorn(it) && !C.Bag.Contains(it)) return "Món phải đang mặc hay nằm trong túi.";
+            if (Array.IndexOf(MonPhoBan.TT_LINH_SLOTS, it.Slot) < 0 || VanSuc.Is(it) || ThoiTrang.Is(it) || BatQuai.InSuit(it)) return "Món này không dùng Thiên Thạch linh thạch được.";
+            return it.Plus >= MonPhoBan.TT_LINH_PLUS ? $"{Items.ItemName(it)} đã +{Js.Grp(MonPhoBan.TT_LINH_PLUS)} trở lên." : null;
         }
-        /// <summary>Dùng Thiên Thạch linh thạch: vũ khí đang cầm lên thẳng +7</summary>
-        public bool TtLinh()
+        /// <summary>Dùng Thiên Thạch linh thạch: món it (null là vũ khí đang cầm) lên thẳng +7</summary>
+        public bool TtLinh(Item it = null)
         {
-            var why = TtLinhWhy(); if (why != null) { Log(why, "bad"); return false; }
-            var w = C.Equip["weapon"]; TakeGoods(MonPhoBan.TT_LINH_THACH, 1); w.Plus = MonPhoBan.TT_LINH_PLUS; Refresh();
-            Log($"Thợ rèn Lưu dùng Thiên Thạch linh thạch nâng {Items.ItemName(w)} lên +{Js.Grp(MonPhoBan.TT_LINH_PLUS)}.", "good");
+            var why = TtLinhWhy(it); if (why != null) { Log(why, "bad"); return false; }
+            it ??= C.Equip["weapon"]; TakeGoods(MonPhoBan.TT_LINH_THACH, 1); it.Plus = MonPhoBan.TT_LINH_PLUS; Refresh();
+            Log($"Thợ rèn Lưu dùng Thiên Thạch linh thạch nâng {Items.ItemName(it)} lên +{Js.Grp(MonPhoBan.TT_LINH_PLUS)}.", "good");
             Rev++; return true;
         }
 

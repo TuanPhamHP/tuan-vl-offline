@@ -217,7 +217,7 @@ namespace LacKiem.Sim
             }
             else if (KimXa.PIECES.Length > 0)
             {
-                // Giá thị trường của Kim Xà theo giá Túi Trang Bị Kim Xà ở Ngự Các (GiaCho.VangOf)
+                // Giá thị trường của Kim Xà theo giá Túi Trang Bị Kim Xà ở Ngự Các (GiaCho.KxVang)
                 var it = KimXa.Make(KimXa.PIECES[(int)(rng.Next() * KimXa.PIECES.Length)], id, rng);
                 return AucItemLot(rng, s, i, it, MarketPrice(it));
             }

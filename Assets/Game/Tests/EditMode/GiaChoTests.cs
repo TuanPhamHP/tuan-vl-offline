@@ -1,4 +1,5 @@
-// Giá Chợ và cường hóa theo VNG (docs/thiet-ke/gia-cho-cuong-hoa.md, chủ dự án giao 28/12/2026): đồ Tàng Kiếm 3.000 tới 5.000 vàng, đồ bot
+// Giá Chợ và cường hóa theo VNG (docs/thiet-ke/gia-cho-cuong-hoa.md, chủ dự án giao 28/12/2026): giá Chợ bằng giá VNG chia 10 (đồ Tàng Kiếm
+// 300 tới 500 vàng), Thiên Thạch linh thạch cho mọi món có bảng cường hóa, auto không tự cường hóa, đồ bot
 // bày bán hiếm khi từ +7, rất hiếm khi từ +10, không mua của bot rồi bán thương nhân có lãi; cường hóa thất bại về +0, định hồn giữ +7, +10,
 // +16..+20 giữ cấp và có bảo hiểm số lần thất bại.
 using System;
@@ -76,13 +77,13 @@ namespace LacKiem.Tests
             Assert.IsNotNull(dd); Assert.IsNotNull(hk);
             Assert.AreEqual(5, GiaCho.TkBac(dd.Set)); Assert.IsTrue(GiaCho.IsHk("103_95")); Assert.IsTrue(GiaCho.IsHk("103_97"));
             var a = Items.FromTpl(dd, 1, "vodang", TangKiem.TB_Q); var b = Items.FromTpl(hk, 2, "vodang", TangKiem.HK_Q);
-            Assert.That(Vang(Game.MarketPrice(a)), Is.InRange(3000, 5000), "đồ Tàng Kiếm 3.000 tới 5.000 vàng như chợ VNG");
-            Assert.That(Vang(Game.MarketPrice(b)), Is.InRange(4000, 6000), "Tàng Kiếm vàng đắt hơn món bộ cùng ô");
+            Assert.That(Vang(Game.MarketPrice(a)), Is.InRange(300, 500), "đồ Tàng Kiếm 3.000 tới 5.000 vàng VNG, chia 10");
+            Assert.AreEqual(400, Vang(Game.MarketPrice(a)), 1e-6); Assert.AreEqual(480, Vang(Game.MarketPrice(b)), 1e-6, "Tử Kim mão 4.800 vàng VNG");
             double p0 = Game.MarketPrice(a); a.Plus = 7; Assert.AreEqual(p0 * 1.4, Game.MarketPrice(a), Economy.DONG_PER_VANG, "+7 đắt hơn 40%");
             a.Plus = 10; Assert.AreEqual(p0 * 2.5, Game.MarketPrice(a), Economy.DONG_PER_VANG);
             Assert.Less(Items.SellPrice(a) * 1000, Game.MarketPrice(a), "thương nhân thu mua rẻ hơn hẳn");
-            // Bộ Lương Sơn (Cửu Châu, Long Đằng, Phụng Vũ) và trang sức Thái Hư: vài trăm tới vài nghìn vàng, không phụ thuộc phẩm cấp
-            foreach (var (tpl, vang) in new[] { ("3_8932", 3000.0), ("4_8943", 3000.0), ("103_3060", 2000.0), ("100_3056", 1500.0), ("102_30", 500.0) })
+            // Bộ Lương Sơn (Cửu Châu, Long Đằng, Phụng Vũ) và trang sức Thái Hư: giá VNG chia 10, không phụ thuộc phẩm cấp
+            foreach (var (tpl, vang) in new[] { ("3_8932", 300.0), ("4_8943", 300.0), ("103_3060", 200.0), ("100_3056", 150.0), ("102_30", 50.0) })
                 foreach (double q in new[] { 2.0, 4.0 })
                 {
                     var t = Jx2Items.Get(tpl); Assert.IsNotNull(t, tpl);
@@ -92,6 +93,34 @@ namespace LacKiem.Tests
             // Đồ ngẫu nhiên phẩm 3 trở xuống giữ công thức cũ (VNG không có bậc này)
             var r = Items.MakeItem(new Rng(3), 3, "vodang", 60, 2, "helm");
             Assert.AreEqual(Items.SellPrice(r) * GiangHo.PRICE_K * 1.2, Game.MarketBase(r), 1e-6);
+        }
+
+        [Test]
+        public void KimXaTheoGiaTuiAutoKhongCuongHoa()
+        {
+            // Kim Xà theo giá Túi Trang Bị Kim Xà ở Ngự Các (150 xu = 300 linh thạch = 300 vàng), không chia 10
+            if (KimXa.PIECES.Length > 0)
+            {
+                var kx = KimXa.Make(KimXa.PIECES[0], 1, new Rng(1));
+                Assert.AreEqual(Shops.LsTOf(KimXa.BAG), Vang(Game.MarketPrice(kx)), 1e-6);
+            }
+            Assert.AreEqual(0, BotConfig.DefaultBot().EnhanceTo, "auto không tự cường hóa");
+        }
+
+        [Test]
+        public void ThienThachLinhThachMoiMon()
+        {
+            var c = Chars.SimChar("Thử", BotConfig.DefaultBot()); var g = new Game(c, 3);
+            Assert.IsTrue(g.TestBoost("vodang", "daogia")); c.Lvl = 90; g.Refresh();
+            var n = World.Npc(Game.SMITH_LUU); Assert.IsNotNull(n);
+            g.Enter(n.Map, new Pt(n.X + 1, n.Y)); g.Player.X = g.Player.Px = n.X + 1; g.Player.Y = g.Player.Py = n.Y;
+            c.Mats[Shops.MatKey(MonPhoBan.TT_LINH_THACH, false)] = 3;
+            var helm = Items.MakeItem(new Rng(2), c.NextId++, c.Sect, 80, 2, "helm"); c.Bag.Add(helm);
+            var ring = Items.MakeItem(new Rng(3), c.NextId++, c.Sect, 80, 2, "ring"); c.Bag.Add(ring);
+            Assert.IsNull(g.TtLinhWhy(helm)); Assert.IsTrue(g.TtLinh(helm)); Assert.AreEqual(7, helm.Plus, "nón lên thẳng +7");
+            Assert.IsNotNull(g.TtLinhWhy(helm), "đã +7");
+            Assert.IsNotNull(g.TtLinhWhy(ring), "trang sức không có bảng cường hóa");
+            Assert.AreEqual(2, c.Mats[Shops.MatKey(MonPhoBan.TT_LINH_THACH, false)], "tốn một viên");
         }
 
         [Test]

@@ -14,7 +14,7 @@ Game chơi một mình, không giao dịch giữa người chơi. Vì vậy "kh�
 
 Tỉ giá ở sạp (chủ dự án chốt 24/12/2026): 1 linh thạch = 1 vàng. Món Ngự Các bày ở sạp bot online và chợ ủy thác giá bằng giá linh thạch ở Ngự Các × 1 vàng (`GiangHo.LT_BAC`).
 
-Giá đồ trên Chợ theo VLTK2 VNG (1 vàng VNG = 1 vàng của game, đồ Tàng Kiếm 3.000 tới 5.000 vàng) và luật cường hóa VNG (thất bại về +0, định hồn giữ +7, +10): xem [gia-cho-cuong-hoa.md](gia-cho-cuong-hoa.md) (28/12/2026).
+Giá đồ trên Chợ bằng giá VLTK2 VNG chia 10 (đồ Tàng Kiếm 300 tới 500 vàng) và luật cường hóa VNG (thất bại về +0, định hồn giữ +7, +10): xem [gia-cho-cuong-hoa.md](gia-cho-cuong-hoa.md) (28/12/2026).
 
 Đổi tiền: không có cách nào đổi tiền thường lấy linh thạch khóa hay linh thạch thường (chủ dự án 24/12/2026 bỏ quầy đổi 2 vàng một viên linh thạch khóa ở Thương nhân). Mọi tỉ giá, giá dịch vụ, tỉ lệ rơi nằm chung một file dữ liệu `Assets/Game/Core/Data/Economy.cs` để đổi nhanh.
 

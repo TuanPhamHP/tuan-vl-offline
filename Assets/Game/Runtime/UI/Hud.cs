@@ -994,13 +994,18 @@ namespace LacKiem.Runtime
                     sh.Choice("Chế Thiên Quái Thạch (3 Phi Yên)", () => { if (!g.TqMake(true)) { npcSay = g.TqWhy(true); npcBad = true; npcRev = -1; } }, why: g.TqWhy(true), pic: tq);
                     sh.Choice("Thử chế (1 Phi Yên, 30%)", () => { if (g.TqWhy(false) != null) { npcSay = g.TqWhy(false); npcBad = true; npcRev = -1; } else g.TqMake(false); }, why: g.TqWhy(false), pic: tq);
                 }
-                // Thợ rèn Lưu: tách đồ Tàng Kiếm, vũ khí Bộ Phi Yên lấy Phi Yên Thạch (Game.PhiYen); Thiên Thạch linh thạch nâng vũ khí lên +7
+                // Thợ rèn Lưu: tách đồ Tàng Kiếm, vũ khí Bộ Phi Yên lấy Phi Yên Thạch (Game.PhiYen); Thiên Thạch linh thạch nâng món đang mặc lên +7
                 if (npcId == Game.SMITH_LUU)
                 {
                     // Cường hóa, định hồn Kim Xà (HudKimXa.cs, kim-xa.md mục 11)
                     KxEnhBox(g);
+                    // Mọi món đang mặc có bảng cường hóa (vũ khí, nón, áo, hạ y, Kim Xà) dưới +7, mỗi món một dòng (chủ dự án 28/12/2026)
                     if (g.GoodsHave(MonPhoBan.TT_LINH_THACH, true) + g.GoodsHave(MonPhoBan.TT_LINH_THACH, false) > 0)
-                        sh.Choice("Dùng Thiên Thạch linh thạch nâng vũ khí đang cầm lên +7", () => { if (!g.TtLinh()) { npcSay = g.TtLinhWhy(); npcBad = true; npcRev = -1; } }, why: g.TtLinhWhy(), pic: ItemArt.Goods(MonPhoBan.TT_LINH_THACH, true));
+                        foreach (var sl in MonPhoBan.TT_LINH_SLOTS)
+                        {
+                            var w = c.Equip[sl]; if (w == null || w.Plus >= MonPhoBan.TT_LINH_PLUS) continue; var wi = w;
+                            sh.Choice($"Dùng Thiên Thạch linh thạch nâng {Items.ItemName(w)} lên +{Fmt.Num(MonPhoBan.TT_LINH_PLUS)}", () => { if (!g.TtLinh(wi)) { npcSay = g.TtLinhWhy(wi); npcBad = true; npcRev = -1; } }, why: g.TtLinhWhy(w), pic: ItemArt.Of(w, true), q: w.Q);
+                        }
                     foreach (var it in new List<Item>(c.Bag))
                     {
                         double py = TrangBiBoCt.PhiYenOf(it.T); if (py <= 0) continue; var item = it; var why = g.PhiYenWhy(it);

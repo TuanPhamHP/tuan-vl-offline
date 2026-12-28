@@ -8,15 +8,18 @@ namespace LacKiem.Data
 {
     public static class GiaCho
     {
-        /// <summary>
-        /// Quy đổi trên Chợ: 1 vàng VNG bằng 1 vàng của game (Economy.DONG_PER_VANG đồng). Cùng tỉ giá chủ dự án chốt 24/12/2026 cho món Ngự
-        /// Các ở sạp (GiangHo.LT_BAC, 1 linh thạch = 1 vàng, 1 xu = 2 linh thạch), khớp giá chợ VNG 1 xu khoảng 2 vàng ở máy chủ mới. Khác quy
-        /// đổi tiền NPC và phí (HanhCuoc.JX: 1 vàng JX2 bằng 100 bạc của game), nên giá chợ gấp khoảng 10 lần giá NPC so với VNG
-        /// </summary>
+        /// <summary>Vàng của game ra đồng</summary>
         public static double Vang(double v) => v * Economy.DONG_PER_VANG;
+        /// <summary>
+        /// Giá Chợ = giá VNG ÷ 10 (CHO_K), chủ dự án chốt 16:20 ngày 28/12/2026: thu nhập của game (tiền NPC, quái, nhiệm vụ theo quy đổi
+        /// HanhCuoc.JX, 1 vàng JX2 bằng 100 bạc) thấp hơn VNG khoảng 10 lần. Các bảng dưới ghi giá VNG (vàng); FromVng ra đồng của game. Sức
+        /// mua đấu giá của bot cũng chia CHO_K. Món Ngự Các vẫn theo 1 linh thạch = 1 vàng (GiangHo.LT_BAC, chủ dự án chốt 24/12/2026)
+        /// </summary>
+        public const double CHO_K = 0.1;
+        public static double FromVng(double vangVng) => vangVng * CHO_K * Economy.DONG_PER_VANG;
 
         /// <summary>
-        /// Món bộ Tàng Kiếm 5x theo lưu phái (Dương Định, bộ Dương Uy…) theo ô, tính bằng vàng: chủ dự án nêu đồ Tàng Kiếm ở chợ VNG 3.000 tới
+        /// Món bộ Tàng Kiếm 5x theo lưu phái (Dương Định, bộ Dương Uy…) theo ô, tính bằng vàng VNG (trên Chợ chia CHO_K, vũ khí 500 vàng): chủ dự án nêu đồ Tàng Kiếm ở chợ VNG 3.000 tới
         /// 5.000 vàng; thứ tự đắt rẻ theo cửa hàng Tàng Kiếm 5x của VNG ngày 25/10/2021 (nón, vũ khí 5.000 vàng và 1.000 xu; quần 8.000 vàng và
         /// 1.000 xu; áo, ngọc bội 2.500 vàng và 500 xu, món khóa) [Đ: chia lại vào khoảng 3.000 tới 5.000]
         /// </summary>
@@ -43,7 +46,7 @@ namespace LacKiem.Data
         /// Bộ Lương Sơn (VNG: nhận ở Vượt Ải Lương Sơn Bạc, tin 18/02/2012): Cửu Châu (mã bộ 178..197, vũ khí và hai trang sức theo lưu phái),
         /// Long Đằng Tứ Hải và Phụng Vũ Cửu Thiên (mã bộ 198, 200, nón, áo, quần). Chủ dự án 28/12/2026: mỗi món vài trăm tới vài nghìn vàng.
         /// Thứ tự đắt rẻ theo phần vàng của công thức nâng cấp Cửu Châu ở VNG (vũ khí 300, nón 200, áo và trang sức 150, quần 100 vàng, kèm Thiên
-        /// Cang Lệnh và Bạch Kim Hồng Bao) [V], nhân 10 [Đ]. Giá theo mã bộ, không theo phẩm cấp, nên đổi phẩm cấp của bộ không làm đổi giá
+        /// Cang Lệnh và Bạch Kim Hồng Bao) [V], nhân 10 [Đ], tức giá VNG; trên Chợ chia CHO_K nên vũ khí 300 vàng. Giá theo mã bộ, không theo phẩm cấp, nên đổi phẩm cấp của bộ không làm đổi giá
         /// </summary>
         public const double LS_SET_MIN = 178, LS_SET_MAX = 200;
         public static readonly Dictionary<string, double> LS_VANG = new Dictionary<string, double>
@@ -90,14 +93,17 @@ namespace LacKiem.Data
         }
 
         /// <summary>
-        /// Giá chợ (vàng, chưa tính cường hóa) của món có giá theo VNG (đồ Tàng Kiếm, bộ Lương Sơn, trang sức Thái Hư, Kim Xà, Thần binh); 0 là
-        /// món không có giá VNG (đồ ngẫu nhiên phẩm 3 trở xuống), để
-        /// MarketPrice dùng công thức cũ. Kim Xà theo giá Túi Trang Bị Kim Xà ở Ngự Các (150 xu như VNG, quy theo 1 linh thạch = 1 vàng)
+        /// Giá VNG (vàng, chưa tính cường hóa) của món có giá theo VNG (đồ Tàng Kiếm, bộ Lương Sơn, trang sức Thái Hư, Thần binh); 0 là món
+        /// không có giá VNG (đồ ngẫu nhiên phẩm 3 trở xuống, Kim Xà), để MarketPrice dùng công thức cũ hay giá túi Kim Xà (KxVang)
         /// </summary>
+        /// <summary>
+        /// Giá Chợ của món Kim Xà (vàng của game): bằng giá Túi Trang Bị Kim Xà ở Ngự Các (150 xu như VNG, tức 300 linh thạch) theo 1 linh thạch =
+        /// 1 vàng, như món Ngự Các bày cùng chợ, nên không chia CHO_K (túi và món ra từ túi cùng giá) [Đ]
+        /// </summary>
+        public static double KxVang() => Shops.LsTOf(KimXa.BAG) * GiangHo.LT_BAC / Economy.BAC_PER_VANG;
         public static double VangOf(Item it, ItemTpl t)
         {
-            if (it == null) return 0;
-            if (KimXa.Is(it)) return Shops.LsTOf(KimXa.BAG) * GiangHo.LT_BAC / Economy.BAC_PER_VANG;
+            if (it == null || KimXa.Is(it)) return 0;
             if (t != null)
             {
                 if (IsHk(t.Id)) return Tk5(it.Slot) * HK_K;
@@ -146,12 +152,12 @@ namespace LacKiem.Data
         }
 
         /// <summary>
-        /// Sức mua của bot ở đấu giá (vàng): cấp² × PURSE_K × (0,5 + máu buôn bán) [Đ: người chơi VNG cấp 80 có vài nghìn vàng, một lượt
+        /// Sức mua của bot ở đấu giá (vàng VNG, chia CHO_K khi ra tiền game): cấp² × PURSE_K × (0,5 + máu buôn bán) [Đ: người chơi VNG cấp 80 có vài nghìn vàng, một lượt
         /// Tàng Kiếm ra 120 tới 1.000 vàng mỗi ải]. Chỉ để bot ra giá lô đồ, món Ngự Các; bot thắng lô không trừ ví (lô bot với bot là ảo), ví
         /// thật (GhBot.Money) vẫn là giới hạn khi bot mua của người chơi, nên người chơi không bán được đồ Tàng Kiếm cho bot với giá VNG
         /// </summary>
         public const double PURSE_K = 1;
-        public static double Purse(double lvl, double trade) => Vang(Math.Floor(Math.Max(1, lvl) * Math.Max(1, lvl) * PURSE_K * (0.5 + trade)));
+        public static double Purse(double lvl, double trade) => FromVng(Math.Floor(Math.Max(1, lvl) * Math.Max(1, lvl) * PURSE_K * (0.5 + trade)));
 
         /// <summary>
         /// Thông báo hệ thống bot cường hóa (Game.GhSys): thành công ở mức 10..15 theo trọng số ENH_OK_W (engine chỉ báo toàn server từ +10;

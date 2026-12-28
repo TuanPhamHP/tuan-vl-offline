@@ -104,8 +104,13 @@ namespace LacKiem.Data
         /// </summary>
         public const string POT_ID = "pot:";
         public static string PotSpec(string id) => id != null && id.StartsWith(POT_ID, System.StringComparison.Ordinal) ? id.Substring(POT_ID.Length) : null;
-        /// <summary>Thiên Thạch linh thạch 2/1/1068: ở Thợ rèn Lưu nâng thẳng vũ khí lên +7 (lời dẫn; engine)</summary>
+        /// <summary>
+        /// Thiên Thạch linh thạch 2/1/1068: ở Thợ rèn Lưu nâng thẳng một món dưới +7 lên +7 (cường hóa cao cấp, kiểu 1 của engine 0x850b47). Chủ dự
+        /// án chốt 28/12/2026 mở cho mọi món như server: món có bảng cường hóa của engine là vũ khí, mão, áo, hạ y và Kim Xà (áo choàng, huy
+        /// chương, giày; VNG 10/07/2013); trang sức không có bảng (docs/thiet-ke/gia-cho-cuong-hoa.md)
+        /// </summary>
         public const double TT_LINH_PLUS = 7;
+        public static readonly string[] TT_LINH_SLOTS = { "weapon", "helm", "armor", "pants", "cape", "badge", "foot" };
         /// <summary>Bao Thiên Thạch 2/1/1050: 100 Thiên thạch 2/2/8 (dabaoyuntie.lua dòng 16 tới 33)</summary>
         public const double BAO_THIEN_THACH_N = 100;
         /// <summary>Hòa Thị Bích 2/1/1001: đổi 2.000 vàng; cấp 50 trở xuống không dùng được, cấp 51 tới 75 mỗi ngày một viên, trên 75 không giới hạn (heshibi.lua dòng 17 tới 70)</summary>
