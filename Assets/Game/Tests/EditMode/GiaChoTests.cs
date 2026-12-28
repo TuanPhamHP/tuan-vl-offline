@@ -141,8 +141,9 @@ namespace LacKiem.Tests
             {
                 if (t.Line == null || TrangBiBo.NoTrade(t) || GiaCho.IsLs(t.Set)) continue;
                 n++; double p = P(t);
-                Assert.GreaterOrEqual(p, GiaCho.TkFloor(t.Slot, t.Lvl) - 1e-6, t.Id + " " + t.Name);
-                if (t.Lvl >= 70) Assert.GreaterOrEqual(p, GiaCho.TkFloor(t.Slot, 70) - 1e-6, t.Id + " " + t.Name);
+                // Đồ sư môn tính riêng theo bộ, không áp luật sàn (chủ dự án duyệt 22:35)
+                if (t.Line != "sm") Assert.GreaterOrEqual(p, GiaCho.TkFloor(t.Slot, t.Lvl) - 1e-6, t.Id + " " + t.Name);
+                if (t.Line != "sm" && t.Lvl >= 70) Assert.GreaterOrEqual(p, GiaCho.TkFloor(t.Slot, 70) - 1e-6, t.Id + " " + t.Name);
                 if (TrangBiBo.SetQ(t) >= 3 && t.Lvl >= 70) Assert.GreaterOrEqual(p, GiaCho.THAI_HU_GAME, t.Id + " " + t.Name);
                 Assert.AreEqual(p, P(t, 2), 1e-6, "giá không theo phẩm của món " + t.Id);
                 var it = Items.FromTpl(t, 9, "vodang"); Assert.Less(Items.SellPrice(it) * 1000, Game.MarketPrice(it), t.Id);
@@ -153,6 +154,20 @@ namespace LacKiem.Tests
                 foreach (int sex in new[] { 1, 2 })
                     foreach (var t in TrangBiBo.MarketPool(100, sex, br))
                         if (t.Lvl >= 70) Assert.GreaterOrEqual(P(t), GiaCho.TkFloor(t.Slot, 70) - 1e-6, t.Name);
+            // Đồ sư môn (chủ dự án duyệt 22:35 ngày 28/12/2026): bộ 2 rẻ hơn Tàng Kiếm 5x cùng ô, giá tăng dần theo bộ 1..5 ở mọi ô
+            foreach (var t in Jx2Items.ALL)
+                if (t.Line == "sm" && t.LTier == 2) Assert.Less(P(t), GiaCho.TkFloor(t.Slot, 50), "sư môn bộ 2 rẻ hơn Tàng Kiếm 5x: " + t.Name);
+            foreach (var slot in new[] { "weapon", "helm", "armor", "pants", "ring" })
+            {
+                double prev = 0;
+                for (int b = 1; b <= 5; b++)
+                {
+                    var t = Jx2Items.ALL.Find(x => x.Line == "sm" && x.LTier == b && x.Slot == slot); if (t == null) continue;
+                    double p = P(t); Assert.Greater(p, prev, "sư môn bộ " + b + " " + slot + " đắt hơn bộ trước"); prev = p;
+                    foreach (var u in Jx2Items.ALL) if (u.Line == "sm" && u.LTier == b && u.Slot == slot) Assert.AreEqual(p, P(u), 1e-6, "cùng bộ cùng ô cùng giá: " + u.Name);
+                }
+            }
+            Assert.AreEqual(3000, P(Jx2Items.ALL.Find(x => x.Line == "sm" && x.LTier == 4 && x.Slot == "weapon")), 1e-6, "sư môn bộ 4 vũ khí ngang Thần binh theo bộ cấp 70");
             // Mảnh Bạch Kim ở đấu giá: chủ dự án đặt 199 tới 599 vàng mỗi mảnh (1 linh thạch = 1 vàng)
             Assert.That(GiangHo.AUC_BK_LST * GiangHo.LT_BAC / Economy.BAC_PER_VANG, Is.InRange(199, 599));
         }

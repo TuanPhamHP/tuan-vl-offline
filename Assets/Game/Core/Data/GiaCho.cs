@@ -140,13 +140,22 @@ namespace LacKiem.Data
         public static double RoundVang(double v) => v >= 1000 ? Math.Round(v / 100) * 100 : v >= 100 ? Math.Round(v / 10) * 10 : Math.Max(1, Math.Round(v));
         static bool In(double[] a, double v) => Array.IndexOf(a, v) >= 0;
         /// <summary>
+        /// Đồ sư môn theo bộ 1..5 (TrangBiBo, cột ltier): giá Tàng Kiếm Hoàng Kim cùng ô × SM_K[bộ], tăng dần theo bộ, không xét cấp và không áp
+        /// luật sàn Tàng Kiếm thường (chủ dự án duyệt 22:35 ngày 28/12/2026: bộ 2 rẻ hơn Tàng Kiếm 5x, bộ 3, bộ 4 tăng dần) [Đ: bộ 2 khoảng 0,5
+        /// tới 0,7 lần Tàng Kiếm 5x cùng ô; bộ 4 ngang Thần binh theo bộ cấp 70 (vũ khí 3.000); bộ 3 nửa bộ 4; bộ 5 gấp 1,5 bộ 4]
+        /// </summary>
+        public static readonly double[] SM_K = { 0, 0.005, 0.06, 0.25, 0.5, 0.75 };
+        public static double SmGameOf(ItemTpl t, string slot)
+            => RoundVang(BySlot(HK_GAME, slot, HK_GAME_OTHER) * SM_K[(int)Math.Max(1, Math.Min(SM_K.Length - 1, t.LTier))]);
+        /// <summary>
         /// Giá Chợ (vàng của game, chưa tính cường hóa) của món theo bộ (cột line của bảng đồ: sư môn, chiến trường, Cửu Châu, Thái Hư, món theo bộ
-        /// khác) chưa có giá ở trên: chuỗi Viêm Đế, Đại Việt Yên theo công thức VNG, còn lại theo bậc. Giá theo mã bộ và phẩm của bộ, không theo
-        /// phẩm của món (món cũ trong save giữ giá đúng). 0 là món không theo bộ
+        /// khác) chưa có giá ở trên: đồ sư môn theo bộ (SmGameOf), chuỗi Viêm Đế, Đại Việt Yên theo công thức VNG, còn lại theo bậc. Giá theo mã bộ
+        /// và phẩm của bộ, không theo phẩm của món (món cũ trong save giữ giá đúng). 0 là món không theo bộ
         /// </summary>
         public static double SetGameOf(ItemTpl t, string slot)
         {
             if (t?.Line == null) return 0;
+            if (t.Line == "sm") return SmGameOf(t, slot);
             double v;
             if (In(VD_SETS, t.Set)) v = BySlot(VD_GAME, slot, VD_GAME_OTHER);
             else if (In(TC_SETS, t.Set)) v = BySlot(VD_GAME, slot, VD_GAME_OTHER) + TC_ADD;

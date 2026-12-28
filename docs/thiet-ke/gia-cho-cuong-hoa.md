@@ -141,18 +141,20 @@ Tức +7 trở lên 5%, +10 trở lên 0,5% [Đ: VNG không công bố; theo lu�
 - `Runtime/UI/Panels/SmithPanel.cs`: lời Thợ rèn, dòng "hỏng thì về +n" hay "giữ cấp, điểm a/b", nút Định hồn +7, +10 khi đang mang viên.
 - Đợt 17:05: `Data/GiaCho.cs` (`HK_GAME`, `LS_GAME`, `THAI_HU_GAME`, `CTH_GAME`, `GameVangOf`, `PurseLot`), `Game.GiangHo.Trade.cs` (`MarketBase` xét giá chủ dự án đặt trước), `Game.GiangHo.Auction.cs` (sức mua theo giá lô).
 - Đợt chốt 16:20: `Data/GiaCho.cs` (`CHO_K`, `FromVng`, `KxVang`), `Game.GiangHo.Trade.cs` (`MarketBase` chia 10, Kim Xà theo giá túi); `Core/Bot/Bot.cs`, `BotConfig.cs` (bỏ auto cường hóa); `Data/MonPhoBan.cs` (`TT_LINH_SLOTS`), `Game.MonPhoBan.cs` (`TtLinhWhy`, `TtLinh` nhận món), `Runtime/UI/Hud.cs` (Thợ rèn Lưu hiện một dòng mỗi món).
-- Đợt 21:05 (mục 9): `Data/GiaCho.cs` (`VD_GAME`, `TC_ADD`, `BK_ADD`, `DVY_GAME`, `SET_Q_K`, `SetLvlK`, `SET_UP`, `TkFloor`, `SetGameOf`, `MANH_BK_GAME`; `GameVangOf` gọi `SetGameOf`), `Data/GiangHo.cs` (`AUC_BK_LST` theo `GiaCho.MANH_BK_GAME`), `Game.GiangHo.Trade.cs` (Hào Hiệp Giới, Bội không theo giá túi Kim Xà). Test `GiaChoTests.GiaMonTheoBo`.
+- Đợt 21:05 (mục 9): `Data/GiaCho.cs` (`VD_GAME`, `TC_ADD`, `BK_ADD`, `DVY_GAME`, `SET_Q_K`, `SetLvlK`, `SET_UP`, `TkFloor`, `SetGameOf`, `MANH_BK_GAME`; đợt duyệt 22:35 thêm `SM_K`, `SmGameOf` cho đồ sư môn; `GameVangOf` gọi `SetGameOf`), `Data/GiangHo.cs` (`AUC_BK_LST` theo `GiaCho.MANH_BK_GAME`), `Game.GiangHo.Trade.cs` (Hào Hiệp Giới, Bội không theo giá túi Kim Xà). Test `GiaChoTests.GiaMonTheoBo`.
 - Test: `GiaChoTests` (mới: phân bố mức cường hóa, đấu giá hiếm đồ + cao, bot vẫn ra giá, không lãi khi bán thương nhân, giá Tàng Kiếm chia 10, giá Tàng Kiếm Hoàng Kim, bộ Lương Sơn, Thái Hư Huyễn, Cửu Thiên Huyền theo chủ dự án đặt, lô đắt có bot trả giá, Kim Xà theo giá túi, auto không cường hóa, Thiên Thạch linh thạch cho nón, thất bại về +0, định hồn, +16..+20 giữ cấp và bảo hiểm), `Jx2RuleTests`, `ChiaVangTests`.
 
 ## 8. Chưa chốt
 
 - Giá Tàng Kiếm 7x, đồ quý boss, Thần binh ngẫu nhiên, số từng ô trong khoảng chủ dự án đặt (Tàng Kiếm Hoàng Kim, bộ Lương Sơn), 1.200 của Cửu Thiên Huyền, sức mua theo giá lô và việc Kim Xà không chia 10 là [Đ]; chưa có giá VNG của Thiên Chi, Lăng Ba, Thương Hải Châu, huy chương, mật tịch, đá quý tính bằng vàng.
 - Bảng phân bố mức cường hóa của đồ bot bày bán là [Đ].
-- Giá món theo bộ ở mục 9 là [Đ] trừ chuỗi Viêm Đế và Đại Việt Yên (theo công thức NPC của VNG, không phải giá chợ người chơi). Các điểm cần chủ dự án xem ở mục 9.4.
+- Giá món theo bộ ở mục 9 là [Đ] trừ chuỗi Viêm Đế và Đại Việt Yên (theo công thức NPC của VNG, không phải giá chợ người chơi). Chủ dự án duyệt bảng giá lúc 22:35 ngày 28/12/2026 (mục 9.4).
 
 ## 9. Giá món theo bộ (chủ dự án 21:05 ngày 28/12/2026)
 
 Chủ dự án thấy trên Chợ đồ Bạch Kim Viêm Đế còn rẻ hơn đồ Tàng Kiếm, và chốt phương án "tra web, thiếu thì theo bậc". Lúc 21:30 chủ dự án gửi thêm khung giá Bạch Kim Viêm Đế 2.000 tới 12.000 vàng một món (tóm tắt AI của Google, đã đối chiếu ở mục 9.1) và dặn tra cộng đồng, nguồn Trung vì VNG thường không có.
+
+**Chủ dự án duyệt bảng giá lúc 22:35 ngày 28/12/2026**, với các lựa chọn sau. Chuỗi Viêm Đế giữ theo công thức VNG, kể cả việc Viêm Đế thường và Thiên Chi đắt hơn Tàng Kiếm Hoàng Kim. Đại Việt Yên giữ 12.000. Thần binh ngẫu nhiên không theo bộ giữ như cũ, không áp sàn. Đồ sư môn được miễn luật sàn và tính giá riêng theo bộ sư môn (mục 9.2), nên bộ 2 rẻ hơn Tàng Kiếm 5x. Luật sàn chỉ áp cho các bộ còn lại.
 
 **Nguyên nhân.** `GiaCho.cs` chỉ có giá riêng cho đồ Tàng Kiếm, bộ Lương Sơn, Thái Hư Huyễn, Cửu Thiên Huyền và Kim Xà. Từ commit 3a5dd0fd, 1.411 món theo bộ mang đúng màu server (1.053 Thần binh, 264 Cực phẩm, 94 Hiếm). Món Thần binh theo bộ rơi vào công thức Thần binh ngẫu nhiên (0,4 lần Tàng Kiếm 5x cùng ô nhân cấp/50, chia 10), nên Bạch Kim Viêm Đế Giáp cấp 70 chỉ khoảng 196 vàng, rẻ hơn áo Tàng Kiếm 5x (350). Món Cực phẩm, Hiếm theo bộ theo giá thương nhân, chưa tới 1 vàng. Không chạy sim theo yêu cầu chủ dự án 28/12.
 
@@ -167,7 +169,8 @@ Chủ dự án thấy trên Chợ đồ Bạch Kim Viêm Đế còn rẻ hơn đ
 - Mọi giá ở mục này đặt thẳng bằng vàng của game (`GiaCho.GameVangOf`, không chia 10), như các dòng chủ dự án đặt ngày 28/12 (Tàng Kiếm Hoàng Kim, bộ Lương Sơn, Thái Hư, Cửu Thiên Huyền). Các dòng đó cũng ở khoảng giá VNG, nên giá công thức VNG lấy nguyên số [Đ]; Tàng Kiếm 5x, 7x vẫn giá VNG chia 10.
 - **Chuỗi Viêm Đế [V công thức]**: Viêm Đế bằng giá công thức từ Tử Quang (600 vàng cộng 6 bao 999 vàng, khoảng 6.600 vàng); Thiên Chi cộng 1.200 (1.000 vàng và 100 xu, xu tính 2 vàng như mục 2); Bạch Kim cộng tiếp 2.400 (2.000 vàng và 200 xu), theo công thức 2014 là công thức mới nhất. Chia theo ô như Tàng Kiếm Hoàng Kim: quần cao nhất, áo thấp nhất [Đ]. Bạch Kim ra 9.700 tới 11.200 vàng, nằm trong khung 2.000 tới 12.000 của chủ dự án và đắt hơn Tàng Kiếm Hoàng Kim cùng ô.
 - **Đại Việt Yên [V công thức, Đ]**: ghép từ Việt Yên +7 tốn 200 vàng và 3 Bạch Kim Hồng Bao, tức đắt hơn Việt Yên 12.200 vàng; kẹp ở 12.000, trần khung chủ dự án gửi.
-- **Theo bậc [Đ]** cho mọi món theo bộ còn lại (dòng `sm`, `ct`, `bo` của bảng đồ): giá Tàng Kiếm Hoàng Kim cùng ô (vũ khí 6.000, quần 5.500, nón 4.500, áo 4.000, trang sức 2.500) × hệ số cấp × hệ số phẩm của bộ, làm tròn, và không thấp hơn Tàng Kiếm thường cùng cấp, cùng ô (cấp 50 tới 69 như Tàng Kiếm 5x, từ 70 như Tàng Kiếm 7x).
+- **Đồ sư môn [Đ]** (dòng `sm`, chủ dự án duyệt 22:35): giá Tàng Kiếm Hoàng Kim cùng ô × hệ số theo bộ sư môn (`GiaCho.SM_K`): bộ 1 là 0,005, bộ 2 là 0,06, bộ 3 là 0,25, bộ 4 là 0,5, bộ 5 là 0,75. Không xét cấp và không áp luật sàn, nên giá tăng dần theo bộ ở mọi ô và bộ 2 rẻ hơn Tàng Kiếm 5x cùng ô (khoảng 0,5 tới 0,7 lần). Bộ 4 ngang Thần binh theo bộ cấp 70 (vũ khí 3.000), bộ 3 bằng nửa bộ 4, bộ 5 gấp 1,5 lần bộ 4. Bộ 4, bộ 5 đều khóa nên không lên Chợ; giá chỉ để thứ tự đúng.
+- **Theo bậc [Đ]** cho mọi món theo bộ còn lại (dòng `ct`, `bo` của bảng đồ): giá Tàng Kiếm Hoàng Kim cùng ô (vũ khí 6.000, quần 5.500, nón 4.500, áo 4.000, trang sức 2.500) × hệ số cấp × hệ số phẩm của bộ, làm tròn, và không thấp hơn Tàng Kiếm thường cùng cấp, cùng ô (cấp 50 tới 69 như Tàng Kiếm 5x, từ 70 như Tàng Kiếm 7x).
   - Hệ số cấp 0,5 × (cấp/70)², không dưới 0,02; cấp 70 là 0,5, cấp 80 là 0,65, cấp 85 là 0,74, cấp 90 là 0,83. Đồ trùng sinh (cấp yêu cầu từ 100) lấy 2, nên vũ khí trùng sinh 12.000 vàng, ngang trần khung chủ dự án.
   - Hệ số phẩm theo màu của bộ (`TrangBiBo.SetQ`, không theo phẩm của món nên món cũ trong save cùng giá): Thần binh 1, Cực phẩm 0,48, Hiếm 0,2, thấp hơn 0,1.
   - Hai hệ số này khớp các giá chủ dự án đã đặt: Thần binh cấp 70 ra vũ khí 3.000 như vũ khí Cửu Châu, trang sức 1.200 như Cửu Thiên Huyền; Cực phẩm trang sức cấp 70 ra 600 như Thái Hư.
@@ -202,23 +205,24 @@ Cột "Chợ" ghi đường lên Chợ: "lô hiếm" là lô đồ quý ở đ�
 | Hào Hiệp (vũ khí, nón, áo, quần, trang sức; cả Hào Hiệp Giới, Bội dưỡng thành) | trùng sinh 5, 6 | Thần binh | sạp người chơi (khóa khi mặc) | vũ khí 12.000, quần 11.000, nón 9.000, áo 8.000, trang sức 5.000 | 288 tới 480 (Giới, Bội 300) | [Đ] theo bậc; khớp giá bán ngoài game chia 10 (khoảng 12.500) |
 | Linh Đồ | trùng sinh 5 | Thần binh | sạp người chơi (khóa khi mặc) | như Hào Hiệp | 288 tới 480 | [Đ] theo bậc |
 | Ẩm Huyết, Sát Tinh, Nhẫn Phá…, Chiến Khí | trùng sinh 5 tới 10 | Thần binh | sạp người chơi (khóa khi mặc) | trang sức 5.000; Chiến Khí quần 11.000, nón 9.000, áo 8.000 | 288 tới 432 | [Đ] theo bậc |
-| Sư môn bộ 3 (giao dịch được: áo, nón, vũ khí, trang sức) | 70 tới 78 | Cực phẩm | sạp người chơi | vũ khí 1.700, nón 1.300, áo 1.100, trang sức 730 (Thu Nguyệt Sứ cấp 70: 600) | dưới 1 | [Đ] theo bậc |
-| Sư môn bộ 2 (áo, quần) | 50 | Hiếm | sạp người chơi | quần 450, áo 350 (bằng Tàng Kiếm 5x) | dưới 1 | [Đ] sàn Tàng Kiếm thường |
-| Sư môn bộ 1 (áo) | 10 | Hiếm | sạp người chơi | 16 | dưới 1 | [Đ] theo bậc |
+| Sư môn bộ 5 | 80 | Thần binh | khóa, không lên Chợ | vũ khí 4.500, quần 4.100, nón 3.400, áo 3.000, trang sức 1.900 | | [Đ] theo bộ sư môn |
+| Sư môn bộ 4 | 70 tới 80 | Thần binh | khóa, không lên Chợ | vũ khí 3.000, quần 2.800, nón 2.200, áo 2.000, trang sức 1.200 | | [Đ] theo bộ sư môn |
+| Sư môn bộ 3 (giao dịch được: áo, nón, vũ khí, trang sức) | 70 tới 80 | Cực phẩm | sạp người chơi | vũ khí 1.500, quần 1.400, nón 1.100, áo 1.000, trang sức 620 | dưới 1 | [Đ] theo bộ sư môn |
+| Sư môn bộ 2 (giao dịch được: áo, quần) | 50 | Hiếm | sạp người chơi | vũ khí 360, quần 330, nón 270, áo 240, trang sức 150, rẻ hơn Tàng Kiếm 5x | dưới 1 | [Đ] theo bộ sư môn, miễn sàn |
+| Sư môn bộ 1 (giao dịch được: áo) | 1, 10 | Hiếm | sạp người chơi | vũ khí 30, quần 28, nón 22, áo 20 | dưới 1 | [Đ] theo bộ sư môn |
 | Cửu Châu, Long Đằng, Phụng Vũ | 70 | Thần binh | khóa, không lên Chợ | 2.000 tới 3.000 như cũ | | chủ dự án đặt 17:05 |
-| Món khóa của mọi họ khác (Diệu Dương, Hạo Nguyệt, Tử Quang, Thiên Nghĩa, chiến trường, sư môn bộ 4, 5…) | | | không lên Chợ | theo bậc nếu có | | [Đ] |
+| Món khóa của mọi họ khác (Diệu Dương, Hạo Nguyệt, Tử Quang, Thiên Nghĩa, chiến trường…) | | | không lên Chợ | theo bậc nếu có | | [Đ] |
 | Thần binh ngẫu nhiên, không theo bộ | theo cấp | Thần binh | lô Thần binh, sạp bot | như cũ: cấp 80 vũ khí 320, áo 224 | | [Đ] mục 3 |
 | Cực phẩm, Hiếm ngẫu nhiên, không theo bộ | theo cấp | | sạp bot, lô Cực phẩm | như cũ: dưới 1 vàng | | [Đ] mục 3 |
 | Mảnh Bạch Kim | | | lô đấu giá | 400 mỗi mảnh | 20 | chủ dự án 21:30 (199 tới 599) [Đ 400] |
 
 Mọi giá trên nhân thêm hệ số cường hóa `GiaCho.PLUS_K` như mục 3. Sức mua của bot theo giá lô (`PurseLot`, 0,6 tới 1,4 lần) nên lô vài nghìn vàng vẫn có bot trả giá; bot mua của người chơi vẫn giới hạn bằng ví thật; bán thương nhân vẫn rẻ hơn hơn 1.000 lần giá Chợ (test kiểm mọi món theo bộ giao dịch được).
 
-**Test** (`GiaChoTests.GiaMonTheoBo`): giá Tàng Kiếm thường đúng mức sàn; Bạch Kim > Thiên Chi > Viêm Đế > 5 lần Tàng Kiếm 7x cùng ô; Bạch Kim trong 2.000 tới 12.000 và đắt hơn Tàng Kiếm Hoàng Kim cùng ô; Đại Việt Yên > Việt Yên; Vô Song Chiến Thần > Thiên Hạ Vô Song; mọi món theo bộ giao dịch được không rẻ hơn Tàng Kiếm thường cùng cấp, cùng ô, món Cực phẩm từ cấp 70 không rẻ hơn Thái Hư, giá không đổi theo phẩm của món, bán thương nhân rẻ hơn 1.000 lần; mọi món của bể lô hiếm từ cấp 70 không rẻ hơn Tàng Kiếm 7x; Mảnh Bạch Kim trong 199 tới 599. Test cũ giữ các giá chủ dự án đặt (Tàng Kiếm Hoàng Kim, Lương Sơn, Thái Hư, Cửu Thiên Huyền, Kim Xà).
+**Test** (`GiaChoTests.GiaMonTheoBo`): giá Tàng Kiếm thường đúng mức sàn; đồ sư môn bộ 2 rẻ hơn Tàng Kiếm 5x cùng ô, giá sư môn tăng dần theo bộ 1 tới 5 ở mọi ô và cùng bộ cùng ô cùng giá; Bạch Kim > Thiên Chi > Viêm Đế > 5 lần Tàng Kiếm 7x cùng ô; Bạch Kim trong 2.000 tới 12.000 và đắt hơn Tàng Kiếm Hoàng Kim cùng ô; Đại Việt Yên > Việt Yên; Vô Song Chiến Thần > Thiên Hạ Vô Song; mọi món theo bộ giao dịch được ngoài đồ sư môn không rẻ hơn Tàng Kiếm thường cùng cấp, cùng ô, món Cực phẩm từ cấp 70 không rẻ hơn Thái Hư, giá không đổi theo phẩm của món, bán thương nhân rẻ hơn 1.000 lần; mọi món của bể lô hiếm từ cấp 70 không rẻ hơn Tàng Kiếm 7x; Mảnh Bạch Kim trong 199 tới 599. Test cũ giữ các giá chủ dự án đặt (Tàng Kiếm Hoàng Kim, Lương Sơn, Thái Hư, Cửu Thiên Huyền, Kim Xà).
 
-### 9.4. Cần chủ dự án xem
+### 9.4. Chủ dự án đã chốt (22:35 ngày 28/12/2026)
 
-- Viêm Đế thường (6.100 tới 7.600) và Thiên Chi (7.300 tới 7.800) đắt hơn Tàng Kiếm Hoàng Kim cùng ô vì theo công thức VNG. Nếu muốn chỉ Bạch Kim đắt hơn Hoàng Kim thì hạ cả chuỗi, ví dụ Viêm Đế 3.900 tới 5.400, Thiên Chi 5.100 tới 6.600, Bạch Kim 7.500 tới 9.000 (giữ các bước 1.200 và 2.400).
-- Bạch Kim theo công thức 2014 (rẻ nhất). Theo công thức 2012 (3 bao 4.000 vàng cộng 100 mảnh) thì Bạch Kim sẽ trên 19.000, vượt khung.
-- Đại Việt Yên bị kẹp ở 12.000; theo công thức thì khoảng 16.600.
-- Thần binh ngẫu nhiên không theo bộ vẫn rẻ hơn Tàng Kiếm 7x cùng ô (vũ khí cấp 80: 320 so với 750). Chưa đổi vì không phải món theo bộ.
-- Sư môn bộ 2 (Hiếm, cấp 50) lên bằng Tàng Kiếm 5x do luật sàn "không bộ nào rẻ hơn Tàng Kiếm thường cùng cấp".
+- Viêm Đế thường (6.100 tới 7.600) và Thiên Chi (7.300 tới 7.800) giữ theo công thức VNG dù đắt hơn Tàng Kiếm Hoàng Kim cùng ô. Bạch Kim theo công thức 2014; theo công thức 2012 thì sẽ trên 19.000, vượt khung.
+- Đại Việt Yên giữ 12.000 (theo công thức thì khoảng 16.600).
+- Thần binh ngẫu nhiên không theo bộ giữ như cũ, không áp sàn (vũ khí cấp 80: 320 so với Tàng Kiếm 7x 750).
+- Đồ sư môn miễn luật sàn, tính theo bộ sư môn (mục 9.2). Bản trước đặt sư môn bộ 2 bằng Tàng Kiếm 5x vì luật sàn, chủ dự án không đồng ý.
