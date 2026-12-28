@@ -34,11 +34,12 @@ namespace LacKiem.Sim
         /// <summary>
         /// Giá thị trường chưa tính cường hóa (đồng): Tàng Kiếm Hoàng Kim, bộ Lương Sơn, Thái Hư Huyễn, Cửu Thiên Huyền theo giá chủ dự án đặt
         /// (GiaCho.GameVangOf); đồ Tàng Kiếm 5x, 7x, đồ quý boss Tàng Kiếm, Thần binh theo giá chợ VNG chia 10 (GiaCho.VangOf, FromVng); Kim Xà theo
-        /// giá túi Ngự Các (GiaCho.KxVang); đồ ngẫu nhiên phẩm 3 trở xuống giữ công thức cũ: giá thương nhân × PRICE_K × 1,2, Cực phẩm × RARE_K
+        /// giá túi Ngự Các (GiaCho.KxVang); mọi món theo bộ khác theo GiaCho.SetGameOf (trang sức dưỡng thành Hào Hiệp Giới, Bội cũng vậy, không
+        /// theo giá túi Kim Xà); đồ ngẫu nhiên phẩm 3 trở xuống giữ công thức cũ: giá thương nhân × PRICE_K × 1,2, Cực phẩm × RARE_K
         /// </summary>
         public static double MarketBase(Item it)
         {
-            if (KimXa.Is(it)) return GiaCho.Vang(GiaCho.KxVang());
+            if (KimXa.Is(it) && !KimXa.IsHaoHiep(KimXa.Piece(it.T))) return GiaCho.Vang(GiaCho.KxVang());
             var t = it?.T != null ? Jx2Items.Get(it.T) : null;
             double gv = GiaCho.GameVangOf(it, t); if (gv > 0) return GiaCho.Vang(gv);
             double v = GiaCho.VangOf(it, t);

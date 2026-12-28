@@ -107,6 +107,57 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void GiaMonTheoBo()
+        {
+            // Chủ dự án 21:05 ngày 28/12/2026: Bạch Kim Viêm Đế rẻ hơn đồ Tàng Kiếm; tra web, thiếu thì theo bậc (gia-cho-cuong-hoa.md mục 9)
+            if (!Jx2Items.LoadDefault()) Assert.Ignore("chưa có Jx2Data/items.tsv");
+            ItemTpl Of(double set, string slot) { var t = Jx2Items.ALL.Find(x => x.Set == set && x.Slot == slot); Assert.IsNotNull(t, set + " " + slot); return t; }
+            double P(ItemTpl t, double q = 0) { var it = Items.FromTpl(t, 9, "vodang"); if (q > 0) it.Q = q; return Vang(Game.MarketPrice(it)); }
+            double Hk(string slot) => P(Jx2Items.Get(slot == "helm" ? "103_95" : slot == "armor" ? "100_95" : "101_95"));
+            // Tàng Kiếm thường theo đúng TkFloor: món thật của bộ Dương Uy (5x) và bộ 7x cùng lưu phái
+            foreach (int bac in new[] { 5, 7 })
+                foreach (var tk in TangKiem.TkPieces(18, bac, "nam"))
+                    Assert.AreEqual(GiaCho.TkFloor(tk.Slot, tk.Lvl), Vang(Game.MarketPrice(Items.FromTpl(tk, 3, "vodang", TangKiem.TB_Q))), 1e-6, tk.Name);
+            // Chuỗi Viêm Đế theo công thức VNG: Bạch Kim > Thiên Chi > Viêm Đế > Tàng Kiếm 7x; Bạch Kim đắt hơn Tàng Kiếm Hoàng Kim cùng ô, trong
+            // khung 2.000 tới 12.000 vàng chủ dự án gửi
+            foreach (var slot in new[] { "helm", "armor", "pants" })
+            {
+                double bk = P(Of(30035, slot)), vd = P(Of(80001, slot));
+                Assert.That(bk, Is.InRange(2000, 12000), "Bạch Kim Viêm Đế " + slot);
+                Assert.Greater(bk, Hk(slot), "Bạch Kim đắt hơn Tàng Kiếm Hoàng Kim " + slot);
+                Assert.AreEqual(bk, P(Of(30037, slot)), 1e-6, "hai dáng cùng giá");
+                if (slot != "pants") { double tc = P(Of(80065, slot)); Assert.Greater(bk, tc); Assert.Greater(tc, vd, "Thiên Chi đắt hơn Viêm Đế"); }
+                Assert.Greater(vd, GiaCho.TkFloor(slot, 70) * 5, "Viêm Đế đắt hơn hẳn Tàng Kiếm 7x");
+            }
+            Assert.AreEqual(9700, P(Of(30035, "armor")), 1e-6, "Bạch Kim Viêm Đế Giáp (trước khoảng 196 vàng)");
+            Assert.AreEqual(12000, P(Of(30016, "weapon")), 1e-6, "Đại Việt Yên");
+            Assert.Greater(P(Of(30016, "weapon")), P(Of(30001, "weapon")), "Đại Việt Yên đắt hơn Việt Yên");
+            Assert.Greater(P(Of(32062, "armor")), P(Of(31230, "armor")), "Vô Song Chiến Thần là bản nâng của Thiên Hạ Vô Song");
+            Assert.AreEqual(1200, P(Of(88001, "ring")), 1e-6, "Hiên Viên Thần binh ngang Cửu Thiên Huyền");
+            // Mọi món theo bộ giao dịch được: không rẻ hơn Tàng Kiếm thường cùng cấp, cùng ô; Cực phẩm cấp 70 trở lên không rẻ hơn Thái Hư; giá theo
+            // bộ, không theo phẩm của món (món cũ trong save); bán thương nhân rẻ hơn hẳn
+            int n = 0;
+            foreach (var t in Jx2Items.ALL)
+            {
+                if (t.Line == null || TrangBiBo.NoTrade(t) || GiaCho.IsLs(t.Set)) continue;
+                n++; double p = P(t);
+                Assert.GreaterOrEqual(p, GiaCho.TkFloor(t.Slot, t.Lvl) - 1e-6, t.Id + " " + t.Name);
+                if (t.Lvl >= 70) Assert.GreaterOrEqual(p, GiaCho.TkFloor(t.Slot, 70) - 1e-6, t.Id + " " + t.Name);
+                if (TrangBiBo.SetQ(t) >= 3 && t.Lvl >= 70) Assert.GreaterOrEqual(p, GiaCho.THAI_HU_GAME, t.Id + " " + t.Name);
+                Assert.AreEqual(p, P(t, 2), 1e-6, "giá không theo phẩm của món " + t.Id);
+                var it = Items.FromTpl(t, 9, "vodang"); Assert.Less(Items.SellPrice(it) * 1000, Game.MarketPrice(it), t.Id);
+            }
+            Assert.Greater(n, 300, "món theo bộ giao dịch được");
+            // Bể lô hiếm ở đấu giá: mọi món từ Tàng Kiếm 7x trở lên khi cấp từ 70
+            foreach (var br in new[] { "daogia", "votong" })
+                foreach (int sex in new[] { 1, 2 })
+                    foreach (var t in TrangBiBo.MarketPool(100, sex, br))
+                        if (t.Lvl >= 70) Assert.GreaterOrEqual(P(t), GiaCho.TkFloor(t.Slot, 70) - 1e-6, t.Name);
+            // Mảnh Bạch Kim ở đấu giá: chủ dự án đặt 199 tới 599 vàng mỗi mảnh (1 linh thạch = 1 vàng)
+            Assert.That(GiangHo.AUC_BK_LST * GiangHo.LT_BAC / Economy.BAC_PER_VANG, Is.InRange(199, 599));
+        }
+
+        [Test]
         public void KimXaTheoGiaTuiAutoKhongCuongHoa()
         {
             // Kim Xà theo giá Túi Trang Bị Kim Xà ở Ngự Các (150 xu = 300 linh thạch = 300 vàng), không chia 10

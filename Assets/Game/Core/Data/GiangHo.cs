@@ -250,10 +250,10 @@ namespace LacKiem.Data
         public const double AUC_W_SET = 0.4, AUC_W_HK = 0.3, AUC_W_BO = 0.15, AUC_W_KX = 0.15;
         /// <summary>
         /// Giá thị trường đặt riêng cho món không bán ở Ngự Các, tính bằng linh thạch mỗi cái (× LT_BAC bạc) [Đ: server không có giá]: Túi Yếu
-        /// Quyết theo phẩm 0..4, Mảnh Bạch Kim
+        /// Quyết theo phẩm 0..4, Mảnh Bạch Kim (GiaCho.MANH_BK_GAME, chủ dự án 21:30 ngày 28/12/2026: 199 tới 599 vàng; trước là 20)
         /// </summary>
         public static readonly double[] AUC_YQ_LST = { 5, 10, 25, 60, 150 };
-        public const double AUC_BK_LST = 20;
+        public const double AUC_BK_LST = GiaCho.MANH_BK_GAME;
         /// <summary>Cấp đồ của lô theo cấp người chơi + AUC_LVL_MIN..AUC_LVL_MAX; mức cường hóa theo GiaCho.RollPlus (28/12/2026, trước là 50% ở +7..+10)</summary>
         public const double AUC_LVL_MIN = 0, AUC_LVL_MAX = 10;
         /// <summary>

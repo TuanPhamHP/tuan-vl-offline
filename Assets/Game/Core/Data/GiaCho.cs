@@ -76,7 +76,7 @@ namespace LacKiem.Data
         static double BySlot(Dictionary<string, double> tbl, string slot, double other) => slot != null && tbl.TryGetValue(slot, out var v) ? v : other;
         /// <summary>
         /// Giá Chợ (vàng của game, chưa tính cường hóa) của món chủ dự án đặt giá thẳng: Tàng Kiếm Hoàng Kim, bộ Lương Sơn, Thái Hư Huyễn, Cửu
-        /// Thiên Huyền; 0 là món khác
+        /// Thiên Huyền; rồi mọi món theo bộ khác (SetGameOf); 0 là món khác
         /// </summary>
         public static double GameVangOf(Item it, ItemTpl t)
         {
@@ -85,8 +85,87 @@ namespace LacKiem.Data
             if (IsLs(t.Set)) return BySlot(LS_GAME, it.Slot, LS_GAME_OTHER);
             if (IsThaiHu(t.Set)) return THAI_HU_GAME;
             if (IsCth(t.Set)) return CTH_GAME;
-            return 0;
+            return SetGameOf(t, it.Slot ?? t.Slot);
         }
+
+        /* ---------- Món theo bộ (chủ dự án 21:05 ngày 28/12/2026: "tra web, thiếu thì theo bậc"), tính thẳng bằng vàng của game ---------- */
+        // Trước đây món theo bộ phẩm Thần binh rơi vào công thức Thần binh ngẫu nhiên (0,4 lần Tàng Kiếm 5x cùng ô, chia 10), nên Bạch Kim Viêm Đế
+        // Giáp cấp 70 chỉ khoảng 196 vàng, rẻ hơn áo Tàng Kiếm 5x (350); món Cực phẩm, Hiếm theo bộ theo giá thương nhân, chưa tới 1 vàng.
+        // Không tìm được giá chợ người chơi của bộ nào (VNG, cộng đồng, nguồn Trung; docs/thiet-ke/gia-cho-cuong-hoa.md mục 9), chỉ có giá công
+        // thức nâng cấp ở NPC của VNG, nên chuỗi Viêm Đế và Đại Việt Yên theo công thức đó, các bộ khác theo bậc.
+        /// <summary>
+        /// Viêm Đế (mã bộ 80001, 80003) theo ô, vàng của game: công thức VNG 17/05/2012 nâng Tử Quang Viêm Đế +7 lên Viêm Đế tốn 600 vàng và 6
+        /// Hoàng Kim Đại Hồng Bao (999 vàng mỗi bao), tức khoảng 6.600 vàng mỗi món [V]; chia theo ô như Tàng Kiếm Hoàng Kim, quần cao nhất, áo
+        /// thấp nhất [Đ]
+        /// </summary>
+        public static readonly Dictionary<string, double> VD_GAME = new Dictionary<string, double> { ["helm"] = 6600, ["armor"] = 6100, ["pants"] = 7600 };
+        public const double VD_GAME_OTHER = 6600;
+        /// <summary>
+        /// Thiên Chi Viêm Đế (mã bộ 80065, 80067) đắt hơn Viêm Đế cùng ô TC_ADD vàng, Bạch Kim Viêm Đế (mã bộ 30035, 30037) đắt hơn Thiên Chi
+        /// BK_ADD vàng: công thức VNG 18/06/2014 ở Chủ Tửu Lầu Đại Lý (đồ +7, thành công 100%) tốn 1.000 vàng và 100 xu, 2.000 vàng và 200 xu,
+        /// xu tính 2 vàng [V]. Bạch Kim ra 9.700 tới 11.200 vàng, trong khung 2.000 tới 12.000 vàng chủ dự án gửi (21:30) và đắt hơn Tàng Kiếm
+        /// Hoàng Kim cùng ô
+        /// </summary>
+        public const double TC_ADD = 1200, BK_ADD = 2400;
+        public static readonly double[] VD_SETS = { 80001, 80003 }, TC_SETS = { 80065, 80067 }, BK_SETS = { 30035, 30037 };
+        /// <summary>
+        /// Đại Việt Yên (vũ khí cấp 90, mã bộ 30016..30030): công thức VNG 19/06/2012 ghép từ Việt Yên +7 tốn 200 vàng và 3 Bạch Kim Hồng Bao
+        /// (4.000 vàng mỗi bao), tức Việt Yên cộng 12.200 vàng [V]; kẹp ở 12.000 vàng, trần khung chủ dự án gửi [Đ]. Việt Yên cấp 85 theo bậc
+        /// </summary>
+        public const double DVY_MIN = 30016, DVY_MAX = 30030, DVY_GAME = 12000;
+        /// <summary>
+        /// Giá theo bậc của món theo bộ chưa có giá riêng [Đ]: giá Tàng Kiếm Hoàng Kim cùng ô (HK_GAME) × hệ số cấp (SetLvlK) × hệ số phẩm của bộ
+        /// (SET_Q_K theo TrangBiBo.SetQ), không thấp hơn Tàng Kiếm thường cùng cấp, cùng ô (TkFloor). Hệ số cấp 0,5 ở cấp 70 khớp vũ khí bộ
+        /// Lương Sơn (3.000) và trang sức Cửu Thiên Huyền (1.250 so với 1.200) chủ dự án đặt; phẩm Cực phẩm 0,48 khớp trang sức Thái Hư (600)
+        /// </summary>
+        public static readonly double[] SET_Q_K = { 0.1, 0.1, 0.2, 0.48, 1 };
+        /// <summary>
+        /// Hệ số cấp: SET_LVL_K × (cấp / SET_LVL_REF)², không dưới SET_LVL_MIN (món cấp thấp ngang Thần binh ngẫu nhiên cấp thấp); đồ trùng sinh
+        /// (cấp yêu cầu từ 100: Hào Hiệp, Linh Đồ…) lấy SET_RS_K, nên vũ khí trùng sinh 12.000 vàng, ngang trần khung chủ dự án
+        /// </summary>
+        public const double SET_LVL_K = 0.5, SET_LVL_REF = 70, SET_LVL_MIN = 0.02, SET_RS_K = 2;
+        /// <summary>
+        /// Bộ là bản nâng của bộ cùng cấp, giá theo bậc nhân thêm [Đ]: Vô Song Chiến Thần (mã bộ 32062, 32064) nâng từ Thiên Hạ Vô Song, lại nâng
+        /// tiếp được lên Chiến Khí Sát Thần (VNG: 110 Thiên Cang Lệnh), nên 1,5 lần Thiên Hạ Vô Song
+        /// </summary>
+        public static readonly (double Set, double K)[] SET_UP = { (32062, 1.5), (32064, 1.5) };
+        static double UpK(double set) { foreach (var u in SET_UP) if (u.Set == set) return u.K; return 1; }
+        public static double SetLvlK(double lvl) => lvl >= 100 ? SET_RS_K : Math.Max(SET_LVL_MIN, SET_LVL_K * (lvl / SET_LVL_REF) * (lvl / SET_LVL_REF));
+        /// <summary>
+        /// Giá Chợ (vàng của game) của Tàng Kiếm thường cùng cấp, cùng ô: cấp từ 70 (kể cả trùng sinh) như Tàng Kiếm 7x, cấp 50..69 như Tàng Kiếm
+        /// 5x, dưới 50 không có Tàng Kiếm nên 0
+        /// </summary>
+        public static double TkFloor(string slot, double lvl) => lvl >= TangKiem.RUONG_7X_LVL ? Tk5(slot) * TK7_K * CHO_K : lvl >= TangKiem.RUONG_5X_TIER ? Tk5(slot) * CHO_K : 0;
+        /// <summary>Làm tròn giá theo bậc: từ 1.000 vàng tròn trăm, từ 100 tròn chục, dưới đó tròn vàng (ít nhất 1)</summary>
+        public static double RoundVang(double v) => v >= 1000 ? Math.Round(v / 100) * 100 : v >= 100 ? Math.Round(v / 10) * 10 : Math.Max(1, Math.Round(v));
+        static bool In(double[] a, double v) => Array.IndexOf(a, v) >= 0;
+        /// <summary>
+        /// Giá Chợ (vàng của game, chưa tính cường hóa) của món theo bộ (cột line của bảng đồ: sư môn, chiến trường, Cửu Châu, Thái Hư, món theo bộ
+        /// khác) chưa có giá ở trên: chuỗi Viêm Đế, Đại Việt Yên theo công thức VNG, còn lại theo bậc. Giá theo mã bộ và phẩm của bộ, không theo
+        /// phẩm của món (món cũ trong save giữ giá đúng). 0 là món không theo bộ
+        /// </summary>
+        public static double SetGameOf(ItemTpl t, string slot)
+        {
+            if (t?.Line == null) return 0;
+            double v;
+            if (In(VD_SETS, t.Set)) v = BySlot(VD_GAME, slot, VD_GAME_OTHER);
+            else if (In(TC_SETS, t.Set)) v = BySlot(VD_GAME, slot, VD_GAME_OTHER) + TC_ADD;
+            else if (In(BK_SETS, t.Set)) v = BySlot(VD_GAME, slot, VD_GAME_OTHER) + TC_ADD + BK_ADD;
+            else if (t.Set >= DVY_MIN && t.Set <= DVY_MAX) v = DVY_GAME;
+            else
+            {
+                int q = Math.Max(0, Math.Min(SET_Q_K.Length - 1, TrangBiBo.SetQ(t)));
+                v = RoundVang(BySlot(HK_GAME, slot, HK_GAME_OTHER) * SetLvlK(t.Lvl) * SET_Q_K[q] * UpK(t.Set));
+            }
+            return Math.Max(v, TkFloor(slot, t.Lvl));
+        }
+
+        /// <summary>
+        /// Mảnh Bạch Kim trên Chợ (lô đấu giá, GiangHo.AUC_BK_LST), vàng của game mỗi mảnh: chủ dự án 21:30 ngày 28/12/2026 đặt 199 tới 599 vàng
+        /// [Đ: 400, giữa khoảng]. VNG đổi 1 mảnh bằng 599 vàng và 1 Chìa Khóa Vàng, hay 4 mảnh bằng 199 vàng và 1 Thần Tài Bảo Rương (tin
+        /// 19/07/2012). Trước là 20 vàng
+        /// </summary>
+        public const double MANH_BK_GAME = 400;
 
         /// <summary>Giá món bộ 5x theo ô (vàng)</summary>
         public static double Tk5(string slot) => slot != null && TK5_VANG.TryGetValue(slot, out var v) ? v : TK5_OTHER;
@@ -124,7 +203,8 @@ namespace LacKiem.Data
         public static double KxVang() => Shops.LsTOf(KimXa.BAG) * GiangHo.LT_BAC / Economy.BAC_PER_VANG;
         /// <summary>
         /// Giá VNG (vàng, chưa tính cường hóa; trên Chợ chia CHO_K) của đồ Tàng Kiếm 5x, 7x, đồ quý boss Tàng Kiếm, Thần binh ngẫu nhiên; 0 là món
-        /// không có giá VNG (đồ ngẫu nhiên phẩm 3 trở xuống, Kim Xà) hay có giá chủ dự án đặt thẳng (GameVangOf, xét trước)
+        /// không có giá VNG (đồ ngẫu nhiên phẩm 3 trở xuống, Kim Xà) hay có giá đặt thẳng bằng vàng của game (GameVangOf, xét trước, gồm mọi món
+        /// theo bộ, nên công thức Thần binh ngẫu nhiên chỉ còn cho món không theo bộ)
         /// </summary>
         public static double VangOf(Item it, ItemTpl t)
         {
