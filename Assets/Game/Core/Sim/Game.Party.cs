@@ -398,7 +398,13 @@ namespace LacKiem.Sim
             int hid = 0; foreach (var ch in b.Id) hid = hid * 31 + ch;
             var rng = new Rng(0xb07 + lv * 131 + (hid & 0xffff));
             var wts = Chars.WeaponTypesOf(c);
-            foreach (var sl in Items.SLOTS) c.Equip[sl] = NewItem(rng, c.NextId++, sect, lv, Bots.GEAR_Q, sl, null, sl == "weapon" && wts.Count > 0 ? wts[0] : null);
+            // Đồ JX2 theo giới tính, hệ phái của chính bot (như PcChar của bot giang hồ), không theo người chơi: món lệch giới tính, hệ phái
+            // mất hiệu lực (Chars.InactiveWhy). MakeItem gọi RNG như NewItem trước đây nên chuỗi ngẫu nhiên không đổi
+            foreach (var sl in Items.SLOTS)
+            {
+                var it = Items.MakeItem(rng, c.NextId++, sect, lv, Bots.GEAR_Q, sl, null, sl == "weapon" && wts.Count > 0 ? wts[0] : null);
+                Items.ApplyJx2(it, c.Gender, branch, true); c.Equip[sl] = it;
+            }
             return c;
         }
 

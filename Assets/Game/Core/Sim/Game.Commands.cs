@@ -105,7 +105,8 @@ namespace LacKiem.Sim
         void SectWeaponFix()
         {
             var c = C; if (c.Sect == "tanthu" || !Jx2Items.Loaded) return;
-            var cur = c.Equip["weapon"]; if (cur != null && Chars.WeaponFits(c, cur)) return;
+            // Vũ khí hợp loại mà mẫu lệch giới tính, hệ phái (Chars.InactiveWhy) cũng không thi triển được chiêu, nên đổi như vũ khí không hợp phái
+            var cur = c.Equip["weapon"]; if (cur != null && Chars.WeaponFits(c, cur) && Chars.TplWhy(c, cur) == null) return;
             var fit = c.Bag.Find(x => x.Slot == "weapon" && !string.IsNullOrEmpty(x.WeaponType) && Chars.WeaponFits(c, x) && Chars.CanEquip(c, x));
             // Chưa vào map (Player chưa dựng) nên đổi thẳng trong Char, không qua lệnh Equip
             if (fit != null) { c.Bag.Remove(fit); if (cur != null) c.Bag.Add(cur); c.Equip["weapon"] = fit; Log("Vũ khí đang cầm không hợp phái, đã cầm " + Items.ItemName(fit) + " trong hành trang.", "info"); return; }
@@ -238,7 +239,7 @@ namespace LacKiem.Sim
         /// </summary>
         void GiveSectWeapon(Rng rng, Rng wrng)
         {
-            var c = C; var cur = c.Equip["weapon"]; bool wear = cur == null || !Chars.WeaponFits(c, cur);
+            var c = C; var cur = c.Equip["weapon"]; bool wear = cur == null || !Chars.WeaponFits(c, cur) || Chars.TplWhy(c, cur) != null;
             if (!wear && Chars.BagFull(c)) return;
             var it = NewItem(rng, c.NextId++, c.Sect, c.Lvl, 1, "weapon", wrng, BranchWeapon);
             if (wear)
@@ -708,6 +709,8 @@ namespace LacKiem.Sim
             // cùng cấp; món cũ nằm trong bản chụp, thoát thử là trả lại. RNG riêng để không làm lệch chuỗi ngẫu nhiên của chiến đấu
             var wts = Chars.WeaponTypesOf(c); var cur = c.Equip["weapon"]; bool fit = false;
             if (cur != null) for (int i = 0; i < wts.Count; i++) if (wts[i] == cur.WeaponType) { fit = true; break; }
+            // Vũ khí đúng loại nhưng của hệ phái khác (hay lệch giới tính) mất hiệu lực khi thử nhánh này (Chars.InactiveWhy): cũng cầm tạm món mới
+            if (fit && !Chars.IsActive(c, cur)) fit = false;
             if (wts.Count > 0 && !fit) c.Equip["weapon"] = NewItem(new Rng(0x7e57), c.NextId++, sect, c.Lvl, 2, "weapon", null, wts[0]);
             // Thử nhánh có chiêu chỉ đánh khi cưỡi (Dương Gia): nhận tạm ngựa thưởng của phái và lên ngựa; thoát thử là trả lại như cũ
             GrantMounts(false); if (HorseSkills) RideNow(); else ForceDismount();

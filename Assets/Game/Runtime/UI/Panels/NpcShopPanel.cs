@@ -147,7 +147,8 @@ namespace LacKiem.Runtime.UI
             var r = new List<(string, string)>();
             const string OK = "#bfb4a0", NG = "#ff8a7a";
             if (cell && w.Price > 0) r.Add((Fmt.Money(w.Price), c.Money >= w.Price ? "#ffe6a8" : NG));
-            string why = Chars.EquipWhy(c, new Item { T = t.Id });
+            // Lý do chưa mặc được chỉ ghi ở thẻ hàng; thẻ chi tiết đã có từng dòng điều kiện tô đỏ (GearUi.CardBody, Chars.EquipReqs)
+            string why = cell ? Chars.EquipWhy(c, new Item { T = t.Id }) : null;
             if (why != null && !why.StartsWith("Cần đạt", StringComparison.Ordinal)) r.Add((why, NG));
             // Đồ sư môn: điểm sư môn tích lũy cần để mua (điều kiện, không trừ điểm)
             if (w.Sumon > 0) r.Add(($"Mua cần {Fmt.Num(w.Sumon)} điểm sư môn", (c.Sumon?.Pts ?? 0) >= w.Sumon ? (cell ? OK : "#8fe07a") : NG));

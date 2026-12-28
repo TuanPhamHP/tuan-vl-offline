@@ -28,9 +28,9 @@ Mockup (HTML của bản web, chỉ để tham khảo hình; sang Unity chép v�
 
 1. Tranh đồ lớn, quầng màu phẩm chất phía sau, +n cường hóa ở góc.
 2. Bảng tên: tên đồ màu phẩm chất, dưới là tên phẩm chất.
-3. Dòng "Loại": loại vũ khí hoặc tên ô, kèm cấp.
+3. Dòng "Loại": loại vũ khí hoặc tên ô (đồ lớp nền kèm cấp món). Ngay dưới là các dòng điều kiện mặc theo `Chars.EquipReqs`: cấp yêu cầu, giới tính, môn phái, điểm sư môn, phe, quân hàm; dòng chưa đủ thì đỏ cả nhãn lẫn giá trị, hiện cả ở thẻ thu gọn (chủ dự án 28/12/2026, ../trang-bi.md mục 3.2a).
 4. Chỉ số gốc dạng "nhãn: giá trị"; khi xem món chưa mặc thì có chênh lệch ▲ xanh, ▼ đỏ so với món cùng ô đang mặc.
-5. Điều kiện: ✓ đạt (màu nhạt), ✕ chưa đạt (màu đỏ). Lý do mất hiệu lực xét theo `InactiveWhy` trong `Assets/Game/Core/Sim/Char.cs`.
+5. Hiệu lực: lý do mất hiệu lực xét theo `InactiveWhy` trong `Assets/Game/Core/Sim/Chars.cs` (hỏng, sai loại vũ khí, lệch giới tính, lệch môn phái), khóa giao dịch, dòng trang bị theo bộ.
 6. Dòng thuộc tính (màu `--aff`).
 7. Khối Bộ đồ (nếu có): tên bộ, số món, các mốc; mốc đã đạt màu `--setc`, chưa đạt màu mờ. Mặc định mở.
 8. Sửa chiêu (màu `--bon`, dấu ✦).

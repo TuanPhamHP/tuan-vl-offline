@@ -309,17 +309,92 @@ namespace LacKiem.Sim
             string req = rank != null && merit != null ? rank + " hoặc " + merit : rank ?? merit;
             return "Dòng chiến trường" + (t.Side != null ? ", phe " + Points.SideName(t.Side) : "") + (req != null ? ", cần " + req + "." : ".");
         }
-        /// <summary>Lý do món đang mặc không có hiệu lực (InactiveWhy): hỏng (độ bền 0), sai loại vũ khí</summary>
-        public const string WHY_BROKEN = "broken", WHY_WEAPON = "weapon";
+        /// <summary>Một điều kiện mặc của món cho thẻ đồ: khóa (REQ_*), nhãn, giá trị yêu cầu, nhân vật đã đủ chưa</summary>
+        public sealed class EquipReq
+        {
+            public string Key, Label, Text;
+            public bool Ok;
+        }
+        /// <summary>Khóa điều kiện của EquipReqs: loại vũ khí, cấp (kể cả trùng sinh), giới tính, môn phái (hệ phái), điểm sư môn, phe, quân hàm</summary>
+        public const string REQ_WEAPON = "weapon", REQ_LVL = "lvl", REQ_SEX = "sex", REQ_SECT = "sect", REQ_SUMON = "sumon", REQ_SIDE = "side", REQ_RANK = "rank";
+        /// <summary>Cấp yêu cầu dạng chữ: dưới 100 là cấp thường, từ 100 là cấp quy đổi của JX2 (590 là trùng sinh 5, cấp 90)</summary>
+        public static string LvlText(double need) => need >= 100 ? $"trùng sinh {Js.Grp(Math.Floor(need / 100))}, cấp {Js.Grp(need % 100)}" : Js.Grp(need);
+        /// <summary>Tên hệ phái của mẫu, ví dụ "Dương Gia Xạ Thiên"; id lạ thì "hệ phái khác"</summary>
+        public static string BranchText(string branch)
+        {
+            var b = Skills.BRANCHES.Find(x => x.Id == branch);
+            return b != null ? Skills.SECTS[b.Sect].Name + " " + b.Name : "hệ phái khác";
+        }
         /// <summary>
-        /// Vì sao món đang mặc không có hiệu lực ('broken' | 'weapon'), null là có hiệu lực. Món mất hiệu lực vẫn nằm trên người, chỉ không cộng gì.
-        /// Luật loại vũ khí theo WeaponFits khi `weaponRule` bật (mặc định theo WEAPON_TYPE_RULE, bật từ 24/12/2026): vũ khí không hợp phái
-        /// còn nằm trên người (save cũ, vừa đổi nhánh) thì không cộng gì. calcStats gọi hàm này cho từng món, nên không tạo object.
+        /// Mọi điều kiện mặc của món kèm đã đủ hay chưa, để thẻ đồ tô đỏ từng dòng chưa đủ (chủ dự án 28/12/2026). Theo đúng thứ tự và luật của
+        /// EquipWhy, nên CanEquip đúng khi mọi dòng đều Ok (EquipReqsTests giữ hai hàm khớp nhau). Hàm có tạo object nên chỉ giao diện gọi; lệnh
+        /// Equip, auto và calcStats vẫn hỏi EquipWhy, InactiveWhy
+        /// </summary>
+        public static List<EquipReq> EquipReqs(Char c, Item it)
+        {
+            var r = new List<EquipReq>(); if (it == null) return r;
+            void Add(string k, string label, string text, bool ok) => r.Add(new EquipReq { Key = k, Label = label, Text = text, Ok = ok });
+            if (it.Slot == "weapon" && !string.IsNullOrEmpty(it.WeaponType))
+            {
+                bool ok = WeaponFits(c, it); string wn = Equipment.WEAPON_TYPES[it.WeaponType]?.Name ?? it.WeaponType;
+                var b = Skills.Branch(c.Sect, c.Branch);
+                Add(REQ_WEAPON, "Loại vũ khí", ok ? wn : wn + ", " + Skills.SECTS[c.Sect].Name + (b != null ? " " + b.Name : "") + " chỉ dùng " + WeaponTypeNames(c), ok);
+            }
+            var kx = KimXa.Piece(it.T); var t = Jx2Items.Get(it.T); bool vs = VanSuc.Is(it);
+            // Cấp: Kim Xà theo bảng riêng; Văn Sức từ VanSuc.REQ_LVL; món JX2 theo mẫu, huyệt Kiến Li của kinh mạch giảm cấp yêu cầu
+            if (kx != null) Add(REQ_LVL, "Cấp yêu cầu", LvlText(kx.Lvl), KimXa.LvlOk(kx.Lvl, c.Lvl, c.Rebirth));
+            else if (t != null || vs)
+            {
+                double red = t != null ? KinhMach.SumOf(c, KinhMach.M_EQUIP_NEED) : 0, need = t != null ? t.Lvl - red : 0;
+                bool ok = t == null || KimXa.LvlOk(need, c.Lvl, c.Rebirth);
+                if (vs) { ok = ok && c.Lvl >= VanSuc.REQ_LVL; if (VanSuc.REQ_LVL > need) { need = VanSuc.REQ_LVL; red = 0; } }
+                Add(REQ_LVL, "Cấp yêu cầu", LvlText(need) + (red > 0 ? $" (kinh mạch giảm {Js.Grp(red)})" : ""), ok);
+            }
+            if (t == null) return r;
+            bool nu = c.Gender == "nu";
+            if (t.Sex == 1 || t.Sex == 2) Add(REQ_SEX, "Giới tính", t.Sex == 1 ? "Nam" : "Nữ", (t.Sex == 2) == nu);
+            // Ngoại trang: môn phái theo cột rsect (EquipWhy dừng ở đây với ngoại trang)
+            if (ThoiTrang.IsSlot(t.Slot))
+            {
+                if (!string.IsNullOrEmpty(t.RSect))
+                    Add(REQ_SECT, "Môn phái", t.RSect == ThoiTrang.NOT_TANTHU ? "không nhận Tân Thủ" : Skills.SECTS[t.RSect]?.Name ?? "phái khác", ThoiTrang.SectWhy(c, t) == null);
+                return r;
+            }
+            if (t.Branch != null) Add(REQ_SECT, "Môn phái", BranchText(t.Branch), t.Branch == c.Branch);
+            if (t.Line == null) return r;
+            if (t.ReqSumon > 0) Add(REQ_SUMON, "Điểm sư môn", Js.Grp(t.ReqSumon) + " tích lũy", (c.Sumon?.Pts ?? 0) >= t.ReqSumon);
+            if (t.Line != "ct") return r;
+            if (t.Side != null) Add(REQ_SIDE, "Phe", Points.SideName(t.Side), c.Side == t.Side);
+            int rk = (int)Math.Min(6, t.ReqRank);
+            bool rankOk = rk <= 0 || RankOf(c) >= rk, meritOk = t.ReqMerit <= 0 || c.Merit >= t.ReqMerit;
+            string rank = rk > 0 ? Points.RANKS[Math.Min(Points.RANKS.Length, rk) - 1] : null;
+            if (rk > 0 && t.ReqMerit > 0) Add(REQ_RANK, "Quân hàm", rank + " hoặc " + Js.Grp(t.ReqMerit) + " công trạng", rankOk || meritOk);
+            else if (rk > 0) Add(REQ_RANK, "Quân hàm", rank, rankOk);
+            else if (t.ReqMerit > 0) Add(REQ_RANK, "Công trạng", Js.Grp(t.ReqMerit), meritOk);
+            return r;
+        }
+
+        /// <summary>Lý do món đang mặc không có hiệu lực (InactiveWhy): hỏng (độ bền 0), sai loại vũ khí, mẫu JX2 lệch giới tính, lệch hệ phái</summary>
+        public const string WHY_BROKEN = "broken", WHY_WEAPON = "weapon", WHY_SEX = "sex", WHY_SECT = "sect";
+        /// <summary>
+        /// Vì sao món đang mặc không có hiệu lực ('broken' | 'weapon' | 'sex' | 'sect'), null là có hiệu lực. Món mất hiệu lực vẫn nằm trên người,
+        /// chỉ không cộng gì. Luật loại vũ khí theo WeaponFits khi `weaponRule` bật (mặc định theo WEAPON_TYPE_RULE, bật từ 24/12/2026): vũ khí
+        /// không hợp phái còn nằm trên người (save cũ, vừa đổi nhánh) thì không cộng gì. Mẫu JX2 lệch giới tính hay hệ phái của nhân vật (cột
+        /// giới tính, lưu phái của bảng đồ server) cũng mất hiệu lực mà không bị tháo, không mất đồ [Đ] (chủ dự án 28/12/2026,
+        /// docs/thiet-ke/trang-bi.md mục 3.2a). calcStats gọi hàm này cho từng món, nên không tạo object.
         /// </summary>
         public static string InactiveWhy(Char c, Item it, bool weaponRule = Equipment.WEAPON_TYPE_RULE)
         {
             if (it.Dur <= 0) return WHY_BROKEN;
             if (weaponRule && !WeaponFits(c, it)) return WHY_WEAPON;
+            return TplWhy(c, it);
+        }
+        /// <summary>Mẫu JX2 của món lệch giới tính (WHY_SEX) hay lệch hệ phái (WHY_SECT) của nhân vật; null là hợp hoặc món không có mẫu. Không tạo object</summary>
+        public static string TplWhy(Char c, Item it)
+        {
+            var t = it?.T != null ? Jx2Items.Get(it.T) : null; if (t == null) return null;
+            if ((t.Sex == 1 || t.Sex == 2) && (t.Sex == 2) != (c.Gender == "nu")) return WHY_SEX;
+            if (t.Branch != null && t.Branch != c.Branch) return WHY_SECT;
             return null;
         }
         public static bool IsActive(Char c, Item it) => it != null && InactiveWhy(c, it) == null;

@@ -82,7 +82,8 @@ namespace LacKiem.Tests
         [Test]
         public void ChiSoCongDongThuocTinh()
         {
-            var c = Chars.SimChar("Thử", BotConfig.DefaultBot()); c.Lvl = 50;
+            // Kim Cang Dương Quán là đồ nam của Thiếu Lâm hệ jx2: nhân vật phải đúng giới tính, hệ phái thì món mới có hiệu lực (Chars.InactiveWhy)
+            var c = Chars.SimChar("Thử", BotConfig.DefaultBot()); c.Lvl = 50; c.Sect = "thieulam"; c.Branch = "jx2";
             var s0 = Chars.CalcStats(c);
             // Mão có Sinh lực % cố định: mặc vào thì sinh lực tăng hơn phần sinh lực gốc của món
             var it = Items.FromTpl(Jx2Items.Get("103_251"), 1, c.Sect); it.Hp = 0; it.Def = 0;
@@ -189,7 +190,8 @@ namespace LacKiem.Tests
             var cb = Jx2Attrs.SuitOf(Jx2Items.Get("100_1101")); Assert.IsNotNull(cb, "chưa nạp bảng bộ đồ");
             Assert.AreEqual(4, cb.Slots); Assert.AreEqual(3, cb.Lines.Count);
             Assert.AreEqual("manaCost", Jx2Attrs.SuitLive(cb, 0)[0].K);
-            var c = Chars.SimChar("Thử", BotConfig.DefaultBot()); c.Lvl = 20;
+            // Bộ Chấp bát là đồ nam của Cái Bang hệ jx11: nhân vật đúng giới tính, hệ phái (Chars.InactiveWhy)
+            var c = Chars.SimChar("Thử", BotConfig.DefaultBot()); c.Lvl = 20; c.Sect = "caibang"; c.Branch = "jx11";
             c.Equip["armor"] = Items.FromTpl(Jx2Items.Get("100_1101"), 1, c.Sect);
             Assert.AreEqual(0, Chars.CalcStats(c).ManaCost, 1e-12, "một món chưa bật dòng bộ");
             c.Equip["helm"] = Items.FromTpl(Jx2Items.Get("103_1101"), 2, c.Sect);

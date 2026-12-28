@@ -239,15 +239,15 @@ namespace LacKiem.Runtime.UI
             return e;
         }
 
-        /// <summary>Dòng "nhãn: giá trị" của thẻ, chênh lệch (tam giác xanh lên, đỏ xuống) ở bên phải</summary>
-        internal static VisualElement Line(string k, string v, double? d = null, string vcol = Theme.TX1)
+        /// <summary>Dòng "nhãn: giá trị" của thẻ, chênh lệch (tam giác xanh lên, đỏ xuống) ở bên phải; kcol: màu nhãn (điều kiện chưa đủ thì đỏ)</summary>
+        internal static VisualElement Line(string k, string v, double? d = null, string vcol = Theme.TX1, string kcol = Theme.TX3)
         {
             var r = Row(); r.style.marginBottom = 2;
             if (wideLines)
             {
                 // Thẻ chi tiết ở quầy hàng của tấm NPC (npc.md mục 3.7): nhãn trái, giá trị dồn phải, chữ 14
                 r.style.alignItems = Align.FlexStart;
-                var wk = Lbl(k, 14, Theme.TX3); wk.style.flexGrow = 1; wk.style.flexShrink = 0; wk.style.marginRight = 10; r.Add(wk);
+                var wk = Lbl(k, 14, kcol); wk.style.flexGrow = 1; wk.style.flexShrink = 0; wk.style.marginRight = 10; r.Add(wk);
                 var wv = Lbl(v, 14, vcol); wv.style.flexShrink = 1; wv.style.unityTextAlign = TextAnchor.UpperRight; r.Add(wv);
                 if (d != null && d.Value != 0)
                 {
@@ -257,7 +257,7 @@ namespace LacKiem.Runtime.UI
                 }
                 return r;
             }
-            var kl = Lbl(k, 13, Theme.TX3); kl.style.width = 84; kl.style.flexShrink = 0; r.Add(kl);
+            var kl = Lbl(k, 13, kcol); kl.style.width = 84; kl.style.flexShrink = 0; r.Add(kl);
             var vl = Lbl(v, 13, vcol, true); vl.style.flexGrow = 1; vl.style.flexShrink = 1; r.Add(vl);
             if (d != null && d.Value != 0)
             {
@@ -444,10 +444,18 @@ namespace LacKiem.Runtime.UI
         {
             var c = g.C; var tone = Theme.Cur; string why = Chars.InactiveWhy(c, it); var look = Items.ItemLook(it);
             var jx = Jx2Items.Get(it.T); var vs = VanSuc.Piece(it.T);
-            // 3, 4. Loại, chỉ số gốc
-            // Món dưỡng thành xét cấp theo bảng riêng (KimXa.Piece: trang sức Hào Hiệp 890 thay 590 của mẫu client), như Chars.EquipWhy
-            var kx = KimXa.Piece(it.T); double jl = kx?.Lvl ?? jx?.Lvl ?? 0;
-            box.Add(Line("Loại", jx != null ? $"{TypeName(it)} · cần {(jl >= 100 ? $"trùng sinh {Fmt.Num(Math.Floor(jl / 100))} cấp {Fmt.Num(jl % 100)}" : "cấp " + Fmt.Num(jl))}" : $"{TypeName(it)} · cấp {Fmt.Num(it.Lvl)}"));
+            // 3, 4. Loại, điều kiện mặc, chỉ số gốc
+            var kx = KimXa.Piece(it.T); var reqs = Chars.EquipReqs(c, it);
+            box.Add(Line("Loại", reqs.Exists(q => q.Key == Chars.REQ_LVL) ? TypeName(it) : $"{TypeName(it)} · cấp {Fmt.Num(it.Lvl)}"));
+            // Điều kiện mặc hỏi Core (Chars.EquipReqs, cùng luật với EquipWhy; chủ dự án 28/12/2026): cấp yêu cầu (Kim Xà, Hào Hiệp theo bảng
+            // dưỡng thành), giới tính, môn phái của mẫu JX2, điểm sư môn, phe, quân hàm; dòng nào chưa đủ thì đỏ cả nhãn lẫn giá trị. Hiện cả ở
+            // thẻ thu gọn (Chợ, sạp, so sánh). Loại vũ khí hợp phái đã nằm ở dòng Loại nên chỉ hiện khi không hợp; cấp yêu cầu 1 (đồ khởi đầu,
+            // ngoại trang) không ghi
+            foreach (var q in reqs)
+            {
+                if (q.Ok && (q.Key == Chars.REQ_WEAPON || (q.Key == Chars.REQ_LVL && q.Text == "1"))) continue;
+                var l = Line(q.Label, q.Text, null, q.Ok ? Theme.TX1 : Theme.NG, q.Ok ? Theme.TX3 : Theme.NG); box.Add(l);
+            }
             // Kim Xà: số sao, cấp dưỡng thành và kinh nghiệm (docs/thiet-ke/kim-xa.md vòng 2); trang sức Hào Hiệp không có sao
             if (kx != null)
             {
@@ -493,38 +501,21 @@ namespace LacKiem.Runtime.UI
             if (power != null && !compact)
                 box.Add(Line("Lực chiến", power.Value > 0 ? "mạnh hơn" : power.Value < 0 ? "yếu hơn" : "như cũ", power.Value, power.Value > 0 ? Theme.OK : power.Value < 0 ? Theme.NG : Theme.TX1));
 
-            // 5. Điều kiện
+            // 5. Hiệu lực, khóa, dòng trang bị theo bộ (các dòng điều kiện mặc đã nằm ngay dưới dòng Loại). Món đang mặc mà lệch giới tính, hệ phái
+            // (Chars.InactiveWhy: save cũ, thử võ công nhánh khác) vẫn nằm trên người nhưng không cộng gì
+            string tw = why == Chars.WHY_SEX ? "Lệch giới tính" : why == Chars.WHY_SECT ? "Lệch môn phái" : null;
+            bool onMe = false; foreach (var kv in c.Equip) if (kv.Value == it) { onMe = true; break; }
             if (!compact)
             {
-                if (it.Slot == "weapon" && !string.IsNullOrEmpty(it.WeaponType))
-                {
-                    bool bad = why == Chars.WHY_WEAPON;
-                    // Không dùng ký hiệu ✓ ✕: font Oswald không có, hiện thành ô vuông; màu chữ đã phân biệt hợp hay không hợp
-                    var l = Lbl("Loại vũ khí: " + TypeName(it).ToLowerInvariant() + (bad ? " (không hợp phái)" : ""), 13, bad ? Theme.NG : Theme.TX3); l.style.marginTop = 2; box.Add(l);
-                }
                 if (why == Chars.WHY_BROKEN) box.Add(Lbl("✕ Đã hỏng, không có tác dụng. Về thợ rèn sửa.", 13, Theme.NG));
+                if (tw != null && onMe) { var l = Lbl(tw + ", món đang mặc không có tác dụng.", 13, Theme.NG); l.style.marginTop = 2; l.style.whiteSpace = WhiteSpace.Normal; box.Add(l); }
                 if (it.Bind == true) { var l = Lbl("Đã khóa: không bày sạp, không giao dịch.", 13, Theme.TX3); l.style.marginTop = 2; box.Add(l); }
                 else if (kx != null) { var l = Lbl("Khóa khi mặc.", 13, Theme.TX3); l.style.marginTop = 2; box.Add(l); }
-                // Yêu cầu của mẫu JX2: chưa đạt thì đỏ; đạt thì ghi giới tính, hệ phái nếu mẫu có yêu cầu
-                string ew = jx != null ? Chars.EquipWhy(c, it) : null;
-                if (ew != null) { var l = Lbl("Chưa mặc được: " + ew, 13, Theme.NG); l.style.marginTop = 2; box.Add(l); }
-                else if (jx != null && (jx.Sex != 0 || jx.Branch != null || (jx.RSect != null && jx.RSect != ThoiTrang.NOT_TANTHU)))
-                {
-                    var b = jx.Branch != null ? Skills.BRANCHES.Find(x => x.Id == jx.Branch) : null;
-                    string req = (jx.Sex == 1 ? "nam" : jx.Sex == 2 ? "nữ" : "") + (b != null ? (jx.Sex != 0 ? ", " : "") + Skills.SECTS[b.Sect].Name + " " + b.Name : "");
-                    // Ngoại trang phái: đệ tử phái đó
-                    if (b == null && jx.RSect != null && Skills.SECTS[jx.RSect] != null) req += (jx.Sex != 0 ? ", " : "") + "đệ tử " + Skills.SECTS[jx.RSect].Name;
-                    var l = Lbl("Dành cho " + req, 13, Theme.TX3); l.style.marginTop = 2; box.Add(l);
-                }
-                // Yêu cầu của dòng sư môn, chiến trường luôn hiện (chủ dự án 26/12/2026: cửa hàng Cổ Linh Thạch chỉ ghi cấp, thiếu điểm sư môn); sư
-                // môn chưa đủ điểm thì đỏ
-                if (Chars.LineReq(jx) is string lr)
-                {
-                    bool lack = jx.Line == "sm" && jx.ReqSumon > 0 && (c.Sumon?.Pts ?? 0) < jx.ReqSumon;
-                    var l = Lbl(lr, 13, lack ? Theme.NG : Theme.TX3); l.style.marginTop = 2; l.style.whiteSpace = WhiteSpace.Normal; box.Add(l);
-                }
+                // Dòng sư môn, chiến trường (chủ dự án 26/12/2026: thẻ phải ghi rõ yêu cầu của đồ bộ): điểm sư môn, phe, quân hàm là dòng điều kiện ở trên
+                if (jx?.Line != null) box.Add(Line("Dòng", jx.Line == "ct" ? "chiến trường" : "sư môn, bộ " + Fmt.Num(jx.LTier)));
             }
-            else if (why != null) box.Add(Lbl(why == Chars.WHY_BROKEN ? "✕ Đã hỏng" : "✕ Sai loại vũ khí", 12, Theme.NG));
+            else if (why == Chars.WHY_BROKEN) box.Add(Lbl("✕ Đã hỏng", 12, Theme.NG));
+            else if (tw != null && onMe) box.Add(Lbl(tw + ", không có tác dụng", 12, Theme.NG));
 
             // 6. Dòng thuộc tính: dòng cố định của mẫu JX2 (dòng chưa có tác dụng hiện mờ), rồi dòng ngẫu nhiên theo phẩm chất
             var fixedLines = Jx2Attrs.FixedOf(Jx2Items.Get(it.T));
