@@ -1,0 +1,302 @@
+== dem | Ban đêm
+# Không ngủ được
+ts: Tại hạ không ngủ được.
+bc: Đếm cừu đi.
+ts: Đảo này không có cừu.
+bc: Thế đếm nợ. Cậu ngủ ngay ấy mà.
+# Ma trơi
+bt: Có đốm sáng bay kìa! Ma!
+be: Đom đóm đấy.
+bt: Tớ biết, tớ thử cậu thôi.
+be: Thế cậu buông tay tớ ra được chưa?
+# Ngáy
+trau: Ai ngáy to thế?
+rong: Gấu.
+gau: Tớ còn thức mà.
+rong: Thế thì... ai nhỉ?
+rua: Khò...... o.
+# Gác đêm
+meo: Đêm nay ta trực thật.
+ho: Thật không?
+meo: Thật. Ngươi cứ về ngủ đi.
+ho: Thế cái gối kia?
+meo: Để... kê cảnh giác.
+# Ăn đêm
+gau: Suỵt, tớ xuống bếp tí.
+chuot: Em cũng đang xuống.
+db: Tôi cũng đang xuống.
+gau: Anh là đầu bếp, anh trốn ai?
+# Đếm sao
+be: Một ngôi sao, hai ngôi sao...
+ol: Bớt một đi, lão vừa câu rồi.
+be: Ông thả lại nhanh lên, cháu đếm lại từ đầu này!
+# Bóng ai
+cd: Ai đứng ngoài cửa sổ thế?
+truc: Ta. Trồng ở đây mà.
+cd: Sao tay vẫy vẫy ghê thế?
+truc: Gió bắt ta chào.
+# Mộng du
+soi: Trâu ơi, ngươi đi đâu đấy?
+trau: Cày... ruộng... khò...
+soi: Ngủ mà cũng cày. Đừng ai đánh thức.
+meo: Ta mà mộng du thì ta nằm.
+# Kể chuyện ma
+cao: Ngày xưa có con ma chín đuôi...
+be: Cô cũng chín đuôi mà?
+cao: ...rất xinh đẹp, thông minh.
+be: Hết sợ rồi!
+# Tiếng động lạ
+ga: Có tiếng động trong chuồng.
+cho: Để em xem! Gâu!
+ga: Ai đấy?
+cho: Là em ạ. Em gâu xong tự giật mình.
+# Trăng rơi xuống giếng
+bt: Trăng rơi xuống giếng rồi!
+gau: Để tớ vớt!
+bt: Sao trên trời vẫn còn một cái?
+gau: Cái dự phòng.
+# Dậy sớm
+db: Bốn bề còn tối, bác thợ rèn dậy sớm thế?
+tr: Chưa ngủ.
+db: Tôi cũng chưa. Ăn cháo không?
+tr: Cháo hôm qua hay hôm nay?
+db: Giờ này thì khó nói lắm.
+# Đèn sáng
+truc: Tắt đèn đi, ta muốn ngủ.
+cot: Đèn lồng đấy, nó cũng muốn ngủ.
+truc: Sao nó không tự tắt?
+cot: Nó bảo sợ tối.
+# Mơ
+rua: Lão... mơ... thấy... mình... chạy.
+tho: Nhanh không cụ?
+rua: Chưa... kịp... nhanh... thì... sáng.
+
+== khach | Khách từ hư không
+# Giới thiệu
+kh: Ta từ hư không tới.
+gh: Hư không ở đâu?
+kh: Ở chỗ không có gì.
+gh: Thế ông mang gì đến bán?
+kh: Bí quyết: không có gì.
+# Tiền lạ
+bc: Tiền này nước nào thế?
+kh: Nước của ba tháng nữa.
+bc: Thế ba tháng nữa quay lại uống trà.
+# Cái ba lô
+be: Ba lô ông to thế, có gì trong đấy ạ?
+kh: Có một cái chợ.
+be: Cháu nghe thấy tiếng mặc cả thật!
+kh: Suỵt, phiên đang đông.
+# Áo sao
+cd: Áo choàng đẹp quá, sao thật à?
+kh: Thật, tối nó tự sáng.
+cd: Thế ngủ kiểu gì?
+kh: Ta trùm áo người khác.
+# Lạc thuyền
+kh: Thuyền của ta đâu rồi?
+ol: Vừa trôi kia. Lão câu được cái neo đây.
+kh: Sao ngươi không gọi?
+ol: Đang câu, phải giữ im lặng.
+# Khách khen
+kh: Đảo này đông vui nhất ta từng ghé.
+bc: Ông ghé mấy đảo rồi?
+kh: Một.
+bc: Khen thế cũng tặng chén trà.
+# Bán ria mép
+kh: Ria ta cong thế này là có bí quyết.
+meo: Ria ta cong tự nhiên.
+kh: Ngươi bán không?
+meo: Một con cá một sợi. Trả trước.
+# Hỏi giờ
+ts: Chỗ khách ở bây giờ là mấy giờ?
+kh: Hôm qua.
+ts: Thế nhắn giúp tại hạ đừng nộp bài thi.
+kh: Muộn rồi. Hôm qua ngươi cũng nhờ ta câu này.
+# Khách ăn cháo
+db: Mời khách nếm cháo.
+kh: Vị này... gợi ta nhớ quê hương.
+db: Quê ông cũng nấu cháo à?
+kh: Quê ta là hư không.
+# Quà cho trẻ
+kh: Tặng cháu một nắm bụi sao.
+bt: Để làm gì ạ?
+kh: Rắc lên là phát sáng.
+bt: Mẹ ơi, con gà phát sáng rồi!
+# Đường về
+kh: Ta phải đi rồi.
+gh: Bao giờ ông quay lại?
+kh: Lúc nào quên thứ gì đó.
+gh: Ông quên cái ba lô kìa!
+kh: Thấy chưa, ta quay lại rồi.
+# Thuyền chật
+nai: Cho tớ đi thuyền một vòng với!
+kh: Thuyền chỉ chở hàng.
+nai: Tớ đứng im giả làm giá treo mũ.
+kh: Ừ, lên đi. Giá treo mũ đừng ăn buồm.
+# Chó gặp khách
+cho: Ông có mùi lạ quá!
+kh: Mùi của những chân trời xa.
+cho: Giống mùi cá khô!
+kh: Chân trời xa có bán cá khô.
+# Đổi hàng
+kh: Đổi một túi mây lấy một túi thóc.
+chuot: Khoan! Túi thóc nào?
+kh: Túi ngươi đang ngồi.
+chuot: Mây có ăn được không ạ?
+
+== chu | Nói về chủ nhân
+# Chủ nhân về
+cho: Chủ nhân về! Chủ nhân về!
+meo: Bình tĩnh.
+cho: Sao anh vẫy cả hai đuôi?
+meo: Gió đấy.
+# Đi giang hồ
+ol: Chủ nhân lại đi đánh nhau rồi.
+bc: Đi có mang áo ấm không?
+ol: Mang kiếm.
+bc: Kiếm thì ấm được ai.
+# Đứng nhìn
+trau: Chủ nhân đang nhìn xuống kìa.
+coc: Làm việc đi!
+trau: Nhìn lâu chưa?
+coc: Từ lúc anh gãi mông.
+# Tay ai to thế
+tho: Trên trời có cái gì vừa chạm vào tớ!
+hac: Là chủ nhân xem ngươi tên gì.
+tho: Sao không hỏi?
+hac: Hỏi rồi thì lấy gì mà chọc.
+# Khen thưởng
+gau: Hôm qua chủ nhân khen tớ.
+chuot: Khen gì ạ?
+gau: "Con này to thật."
+chuot: Hay quá! Em được khen "con này đâu rồi".
+# Đi lâu
+ga: Ba ngày chủ nhân chưa về.
+cho: Em ngồi ở Bến chờ.
+ga: Về thì về đằng trời, ngồi Bến làm gì?
+cho: Thế em ngồi chờ ở mọi chỗ!
+# Tắt đèn đi vắng
+bc: Lúc chủ nhân đi vắng, đảo mình làm gì nhỉ?
+gh: Vẫn thế này.
+bc: Thế lúc có chủ nhân?
+gh: Vẫn thế này, nhưng đứng thẳng lưng hơn.
+# Nhân vật chính
+ho: Chủ nhân mạnh thế, có biết bay không?
+rong: Biết nhảy cao.
+ho: Vậy anh đây hơn rồi.
+rong: Ngươi biết rơi cao.
+# Quên tưới
+thao: Chủ nhân quên tưới ta ba hôm rồi.
+sam: Suỵt! Quên cả nhổ nữa đấy.
+thao: Ta khô.
+sam: Khô mà sống!
+# Dọn đảo
+cao: Mau dọn, chủ nhân sắp lên xem!
+trau: Giấu cái lò nổ đi đâu?
+cao: Sau lưng gấu.
+gau: Tớ hết chỗ rồi, còn cái mái đấy.
+# Chủ nhân bấm nhiều
+sen: Chủ nhân bấm vào ta năm lần liền.
+kim: Vì ngươi đẹp?
+sen: Đương nhiên!
+kim: Hay vì chưa chín mà cứ bấm.
+# Tâm tình
+rua: Chủ... nhân... tốt... lắm.
+nai: Sao cụ biết?
+rua: Đợi... lão... nói... hết... câu.
+nai: Tớ cũng đợi được mà cụ.
+# Mua sắm
+coc: Chủ nhân vừa tiêu hết tiền!
+chuot: Mua gì thế ạ?
+coc: Mua đất mở ruộng.
+trau: Thôi xong, lưng tôi.
+# Kể công
+meo: Ta sẽ kể với chủ nhân là ta gác suốt đêm.
+ho: Ta sẽ kể là ta thấy.
+meo: Thấy ta gác?
+ho: Thấy ngươi ngáy.
+# Quà quê
+gh: Chủ nhân đi xa về, có quà không nhỉ?
+be: Có! Cháu thấy cả bao to!
+gh: Trong bao có gì?
+be: Áo giáp rách với răng lợn rừng ạ.
+gh: Quà giang hồ có khác.
+
+== don | Tin đồn đầu làng
+# Tin nóng
+bc: Biết tin gì chưa?
+gh: Chưa.
+bc: Tôi cũng chưa. Tưởng bác biết.
+gh: Thế để tôi đi hỏi rồi kể lại cho bà.
+# Tam sao thất bản
+gh: Nghe nói lò đan nổ cháy mái.
+cd: Nghe nói lò đan cháy nhà.
+ts: Nghe nói cả đảo cháy, còn mỗi cái lò.
+cao: Cháy có cái khăn lau.
+# Kho báu
+bt: Có người bảo dưới gốc cổ thụ có kho báu!
+cot: Có thật.
+bt: Là gì ạ?
+cot: Rễ ta. Đừng đào.
+# Người yêu bác thợ rèn
+cd: Nghe đồn bác thợ rèn thích bà chủ quán.
+bc: Vớ vẩn! Ai đồn?
+cd: Bác ấy mua trà ngày tám ấm.
+tr: Lò nóng. Khát.
+bc: ...Thế tối nay có qua uống không?
+# Cáo đổi màu
+soi: Nghe nói cáo nhuộm lông.
+cao: Ai nói?
+soi: Vũng nước cô tắm hôm qua, giờ màu cam.
+cao: Nước đấy vốn thế.
+# Hổ sợ sâu
+chuot: Có tin đồn anh hổ sợ con sâu.
+ho: Láo! Anh đây sợ gì sâu!
+chuot: Trên vai anh có một con.
+ho: ÁÁÁ!
+# Đảo trôi
+ol: Lão thấy đảo mình đang trôi.
+gh: Trôi đi đâu hả bác?
+ol: Hỏi thế ai biết. Lão có lái đâu.
+gh: Thế ai lái?
+rua: Lão... ngủ... quên...
+# Gió kể
+bui: Gió bảo mai có đám cưới.
+dao: Của ai?
+bui: Gió bay mất rồi, chưa kịp hỏi.
+dao: Để ta chuẩn bị hoa đã, cưới ai tính sau.
+# Bí mật
+be: Cháu kể bác bí mật này, đừng kể ai nhé.
+gh: Bác hứa.
+be: Con cún tha dép của bác.
+gh: Đấy là bí mật à? Bác đi tìm từ sáng!
+# Giếng thần
+cd: Nghe nói ném đồng tiền xuống giếng là ước được.
+coc: Đúng đấy, ném đi.
+cd: Sao chú ở dưới giếng thế?
+coc: Trực ước.
+# Ai ăn vụng
+db: Mất ba cái bánh bao.
+bc: Hỏi con gấu.
+gau: Tớ ăn có hai cái!
+bc: Thế cái thứ ba?
+db: ...Tôi mới nhớ, tôi nếm thử.
+# Con cá to
+gh: Nghe nói ông lão câu được cá to bằng con thuyền.
+ts: Tại hạ nghe là to bằng cái nhà.
+ol: To bằng ngón tay.
+gh: Bác đừng khiêm tốn!
+# Giọng hát
+cd: Nghe đồn anh sói hát hay lắm.
+soi: Ai đồn thế?
+ga: Ta đồn. Để có thêm người nghe cùng cho đỡ khổ.
+# Hiểu nhầm
+gh: Nghe bảo nhà cậu có hỷ sự?
+ts: Vâng, tại hạ vừa làm xong bài thơ.
+gh: Tôi mang cả con gà tới mừng rồi.
+ga: Ta đi ăn cỗ, không phải làm cỗ.
+# Thống kê
+chuot: Em nghe nói cả đảo ai cũng thích em.
+cao: Ngươi nghe ai nói?
+chuot: Em nói, rồi em nghe.
+cao: Nguồn tin chắc chắn đấy.

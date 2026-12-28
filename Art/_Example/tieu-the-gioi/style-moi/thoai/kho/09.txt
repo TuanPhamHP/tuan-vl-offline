@@ -1,0 +1,74 @@
+== ren | Lò rèn, bác thợ ít lời
+# Đặt kiếm
+ts: Tại hạ muốn đặt một thanh kiếm nhẹ như mây.
+tr: Đây.
+ts: Tay bác không có gì mà?
+tr: Nhẹ chưa.
+# Nói nhiều
+gh: Hôm nay bác nói được mấy câu rồi?
+tr: Ba.
+gh: Tính cả câu này?
+tr: Bốn. Hết rồi, mai tới.
+# Rồng nhóm lò
+rong: Để ta nhóm lò cho.
+tr: Nhỏ.
+rong: Phù!
+tr: ...Lông mày ta đâu?
+# Sửa nồi
+db: Bác hàn hộ cái nồi thủng.
+tr: Nấu gì mà thủng?
+db: Cháo.
+tr: Ta lấy công thức. Đúc búa.
+# Gấu thử giáp
+gau: Áo giáp này hơi chật.
+tr: Đấy là cái vung.
+gau: Bảo sao có tay cầm.
+tr: Hợp. Cứ mặc.
+# Học việc
+bt: Cháu xin học nghề!
+tr: Kéo bễ.
+bt: Kéo xong thì học gì ạ?
+tr: Đẩy bễ.
+# Đinh
+cd: Bác bán cháu cái đinh.
+tr: Mấy cái?
+cd: Một, treo cái ô.
+tr: Hai. Treo cả trời mưa.
+# Hổ mài vuốt
+ho: Mài vuốt cho anh đây sắc vào.
+tr: Xong.
+ho: Sắc thật! Anh đây gãi thử... Ái!
+tr: Khách nào cũng thử.
+# Cười
+be: Bác thợ rèn chẳng cười bao giờ.
+tr: Đang cười.
+be: Đâu ạ?
+tr: Bên trong.
+# Búa rơi
+tr: Tránh.
+gh: Hả?
+tr: Búa.
+gh: Á! Sao bác không nói dài hơn một chút!
+# Cóc xin vụn sắt
+coc: Vụn sắt này bỏ đi à?
+tr: Ừ.
+coc: Tôi ngậm nhé.
+tr: Còn nóng.
+coc: Ưm ưm ưm!
+# Lời khen
+bc: Cái ấm bác rèn đẹp quá.
+tr: ...
+bc: Bác nói gì đi chứ.
+tr: Tối qua uống trà.
+bc: Câu dài nhất năm đấy.
+# Tặng quà
+tr: Cho chị.
+bc: Bông hoa bằng sắt à?
+tr: Không héo.
+bc: Bác này... để tôi cắm lên quầy.
+gh: Tôi thấy hết rồi nhé!
+# Hẹn giao hàng
+ho: Bao giờ xong cái yên bay của anh đây?
+tr: Lúc ngươi biết bay.
+ho: Thế thì mai!
+tr: Vậy ta nghỉ được mười năm.

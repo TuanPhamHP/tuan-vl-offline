@@ -1,0 +1,270 @@
+== cay | Cây cối tâm sự
+# Đào rụng
+dao: Ta buồn quá, ta rụng đây.
+truc: Ngày nào ngươi chẳng rụng.
+dao: Vì ngày nào ta cũng buồn!
+truc: Buồn mà nở đầy cành thế kia à?
+# Trúc thẳng tính
+truc: Ta nói thẳng nhé.
+bui: Ngươi có nói cong bao giờ đâu.
+truc: Hoa của ngươi hơi nhiều.
+bui: Lòng ngươi thì hơi rỗng.
+# Cổ thụ kể chuyện
+cot: Hồi ta còn là cái hạt...
+bui: Lại nữa rồi.
+cot: ...chưa ai trong các ngươi có ở đây.
+bui: Vì lần nào cụ kể bọn cháu cũng giả vờ đi vắng.
+# Chim làm tổ
+cot: Có tổ chim trên đầu ta.
+truc: Phiền không?
+cot: Phiền lúc nó đi vắng. Yên ắng quá.
+truc: Cụ thương nó rồi.
+# Gió
+bui: Gió vừa kể ta nghe một chuyện.
+dao: Chuyện gì?
+bui: Vù.
+dao: Trời ơi, thật à?
+bui: Đừng kể với ai nhé.
+# Lá đỏ
+dao: Lá của ngươi sao ngả vàng?
+cot: Già rồi.
+dao: Hay do hôm qua rồng hắt hơi?
+cot: Ừ thì già nhanh hơn một chút.
+# Người ôm cây
+cot: Hôm nay có cô bé ôm ta.
+truc: Thích thế!
+cot: Nó đang chơi trốn tìm.
+truc: Thì vẫn là được ôm.
+cot: Ừ. Ta nín thở giúp nó.
+# Đứng mỏi
+truc: Đứng cả đời có mỏi không cụ?
+cot: Mỏi thì đứng tiếp.
+truc: Sao không ngồi?
+cot: Cái ghế đá kia, ngày trước cũng hỏi câu ấy.
+# Hoa bị hái
+bui: Cô kia lại hái ta kìa.
+dao: Đau không?
+bui: Không, nhưng cô ấy cài tóc lệch, ta ngượng.
+dao: Để ta rụng một cánh che cho.
+# Rễ
+truc: Ai đang gãi chân ta?
+cot: Rễ ta đấy, chào hàng xóm.
+truc: Từ bao giờ?
+cot: Ba mươi năm trước. Ngươi giờ mới thấy nhột.
+# Mưa
+bui: Mưa rồi! Mát quá!
+dao: Ôi hoa của ta!
+cot: Uống đi, đừng than.
+dao: Vừa uống vừa than được không?
+cot: Được. Lá nào việc nấy.
+# Đèn lồng
+truc: Ban đêm có người treo đèn lên tay ta.
+bui: Sáng không?
+truc: Sáng. Ta đứng cả đêm không dám ngủ.
+bui: Bảo sao hôm nay ngươi nghiêng.
+# Sáng sớm
+cot: Dậy đi các cháu, mặt trời lên rồi.
+bui: Cho cháu nụ thêm chút nữa.
+cot: Nở đi, ong đến kìa.
+bui: Bảo ong chiều quay lại!
+# Rừng trúc nói chuyện
+truc: Ta vừa nghĩ ra câu đố.
+cot: Nói đi.
+truc: Cây gì cao, thẳng, đẹp, ruột rỗng?
+cot: Cái cột đèn.
+truc: ...Ta giận rồi.
+# Cây ăn vụng
+dao: Ai uống hết nước quanh gốc ta?
+truc: Không phải ta.
+bui: Không phải ta.
+cot: Cháu hỏi câu khác đi.
+# Khắc tên
+cot: Có người khắc tên lên thân ta.
+truc: Tên gì?
+cot: "Thư sinh đã ở đây".
+truc: Nhổ rễ kiện hắn đi cụ!
+cot: Thôi. Viết sai chính tả, ta giữ lại cười.
+# Rụng đúng lúc
+dao: Có đôi kia đứng dưới gốc ta.
+bui: Rụng đi, cho đẹp!
+dao: Rụng cả cành nhé?
+bui: Rụng cánh thôi!
+# Cỏ hỏi
+thao: Các anh cây to ơi, trên đó có gì?
+truc: Có gió.
+cot: Có chim.
+dao: Có con hổ đang mắc kẹt.
+ho: Đừng nói to!
+# Bóng mát
+gau: Cảm ơn cụ cho tớ bóng mát.
+cot: Ta có làm gì đâu.
+gau: Cụ đứng đấy là được rồi.
+cot: Lần đầu có người khen ta đứng.
+
+== sam | Chuyện của mấy cây thuốc
+# Kế hoạch bỏ trốn
+sam: Đêm nay tớ trốn.
+qua: Trốn bằng gì? Cậu có hai cái rễ.
+sam: Hai cái rễ là hai cái chân.
+qua: Thế đi thử một bước xem.
+sam: ...Tê chân rồi.
+# Gặp lại
+sam: Cậu còn nhớ củ sâm đầu ruộng không?
+thao: Nó đi đâu rồi?
+sam: Nó thành đan rồi.
+thao: Thành đạt thế!
+# Số phận quả
+qua: Lớn lên cậu muốn làm gì?
+sen: Ta muốn thành viên đan đẹp nhất lò.
+qua: Còn tớ muốn rụng.
+sen: Chẳng có chí khí gì cả.
+# Kim Cốt khoe cứng
+kim: Ông đây cứng nhất ruộng.
+thao: Gió thổi sao ông không lay?
+kim: Ông không thèm.
+thao: Hay ông kẹt?
+kim: ...Nói nhỏ thôi.
+# Sâm với lang y
+ly: Củ này bổ khí, củ này bổ huyết.
+sam: Còn tớ bổ gì?
+ly: Bổ đôi.
+sam: Mẹ ơi!
+# Mùi thơm của sen
+sen: Các ngươi có ngửi thấy hương ta không?
+kim: Có mùi Linh Phì.
+sen: Đó là hương nền.
+kim: Nền dày ghê.
+# Ngủ đêm
+thao: Đêm qua ta mơ thấy cái liềm.
+sam: Đừng kể!
+thao: Nó đi qua ta.
+sam: May quá!
+thao: Nó dừng ở chỗ cậu.
+# Lợi ích
+qua: Người ta bảo ăn tớ thì vững nền tảng.
+truc: Thế nền của ngươi vững chưa?
+qua: Tớ treo lủng lẳng mà.
+truc: Dạy người dễ hơn dạy mình.
+# Tắm nắng
+sen: Trưa rồi, tránh ra cho ta tắm nắng.
+sam: Tớ có che đâu?
+sen: Lá ngươi che mất bên má trái.
+sam: Để tớ rụt cổ lại.
+# Ngộ đạo quả nổi tiếng
+ngo: Hôm nay có ba người đến hỏi đạo ta.
+thao: Ngài dạy gì?
+ngo: Ta im lặng.
+thao: Rồi sao?
+ngo: Họ cảm ơn, rồi hái mất em trai ta.
+# So lá
+kim: Lá ông xoăn thế này là quý tướng.
+sen: Ta tưởng ngươi bị rồng thổi.
+kim: Thì quý tướng do rồng thổi.
+rong: Ta xin lỗi rồi mà.
+# Phát biểu trước lò
+sam: Nếu mai tớ vào lò, cậu nhớ tớ nhé.
+qua: Nhớ chứ.
+sam: Nhớ gì ở tớ?
+qua: Nhớ cậu nói câu này mười lần rồi.
+# Được khen
+tn: Bông sen này đẹp quá!
+sen: Nghe chưa! Nghe chưa cả ruộng!
+kim: Cô ấy chỉ con bướm.
+sen: Con bướm đậu trên ta!
+# Hạt giống
+thao: Hạt bên kia nảy mầm rồi.
+qua: Chào em! Em tên gì?
+thao: Nó chưa có miệng.
+qua: Vậy là đứa ngoan nhất ruộng.
+# Kiện tụng
+sam: Tớ muốn gặp chủ nhân.
+trau: Để làm gì?
+sam: Xin đổi nghề. Tớ làm cây cảnh cũng được.
+trau: Cậu cười thử tôi xem.
+sam: Hì.
+trau: Thôi cậu cứ làm sâm.
+
+== dan | Lò đan, thuốc thang
+# Nổ rồi
+ly: Tiếng gì đấy?
+cao: Lò nổ.
+ly: Mẻ thành không?
+cao: Thành. Thành hai nửa.
+# Lửa nhỏ
+cao: Bảo lửa nhỏ cơ mà!
+rong: Đây là nhỏ của ta.
+cao: Thế to của ngươi thế nào?
+rong: Ngươi nhớ cái mái cũ không?
+# Kê đơn
+gh: Thầy ơi, tôi hay quên.
+ly: Từ bao giờ?
+gh: Bao giờ cái gì ạ?
+ly: Tiền khám trả trước nhé.
+# Thuốc đắng
+bt: Thuốc này đắng không ạ?
+ly: Không đắng.
+bt: Thế thầy uống trước đi.
+ly: ...Thầy có ốm đâu.
+bt: Cháu cũng khỏi rồi ạ!
+# Đan ngủ ngon
+ts: Có đan nào uống vào học giỏi không?
+ly: Có. Uống xong ngủ đủ giấc, mai dậy học.
+ts: Thế thì khác gì không uống?
+ly: Khác ở chỗ cậu trả tiền.
+# Nếm đan
+cao: Viên này vị gì nhỉ?
+trau: Đừng nếm!
+cao: Vị cỏ.
+trau: Còn không? Cho tôi nếm với.
+# Bốc nhầm
+ly: Thôi chết, tôi đưa nhầm gói thuốc cho bác thợ rèn.
+bc: Nhầm gói gì?
+ly: Gói trà.
+bc: Bác ấy vừa khen thầy mát tay đấy.
+# Đau lưng
+tr: Lưng đau.
+ly: Bác bớt đập búa một ngày.
+tr: Tay buồn.
+ly: Thì đau lưng. Bác chọn đi.
+tr: Đau lưng.
+# Đan hết hạn
+gau: Viên này để lâu, ăn được không?
+ly: Đưa tôi xem. Ngươi nhặt ở đâu?
+gau: Trong tai tớ.
+ly: Đấy là ráy tai.
+# Khói màu
+cd: Sao hôm nay khói Đan phòng màu hồng?
+cao: Lỡ rơi vào lò hộp phấn của ta.
+cd: Đan ra có dùng được không?
+cao: Dùng được. Uống xong má hồng ba ngày.
+# Xin ít muội
+ts: Cho tại hạ xin ít muội lò làm mực.
+rong: Cứ lấy trên người ta.
+ts: Nhiều thế!
+rong: Lò nổ sáng nay, ta chưa tắm.
+# Bệnh lười
+trau: Mèo bị bệnh gì mà nằm mãi?
+ly: Bệnh lười.
+trau: Chữa thế nào?
+ly: Để một con cá cách ba bước.
+meo: Hai bước thôi, thầy ác quá.
+# Thử thuốc
+ly: Tôi cần người thử thuốc mọc tóc.
+rua: Lão... thử.
+ly: Cụ có tóc bao giờ đâu.
+rua: Mọc... rêu... cũng... được.
+# Xem mạch cho cây
+ly: Để tôi bắt mạch cho cụ cây.
+cot: Tay ta nhiều cành lắm.
+ly: Cụ hơi khô, uống nhiều nước vào.
+cot: Cuối cùng cũng có thầy thuốc nói đúng.
+# Hỏi giá
+coc: Viên đan này đáng mấy đồng?
+cao: Vô giá.
+coc: Vô giá là không có giá à? Thế cho tôi xin.
+cao: Để ta sửa lại: đắt.
+# Nước mắt thợ lò
+cao: Mẻ này ta canh ba ngày ba đêm.
+rong: Kết quả sao?
+cao: Nhân lúc ta chớp mắt, nó cháy.
+rong: Ta hứa lần sau chớp hộ ngươi.

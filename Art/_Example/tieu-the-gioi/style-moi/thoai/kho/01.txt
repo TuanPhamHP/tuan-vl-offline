@@ -1,0 +1,200 @@
+== an | Cơm nước, quán xá
+# Canh thiếu một thứ
+db: Bác nếm hộ tôi nồi canh, thấy thiếu gì không?
+ol: Thiếu.
+db: Thiếu muối hay thiếu hành?
+ol: Thiếu người dám nếm miếng thứ hai.
+# Món mới
+db: Món mới đây! Cháo trắng nấu với nước trắng.
+gh: Thế khác gì cháo hôm qua?
+db: Hôm qua nước nấu với cháo.
+gh: Cho tôi một bát, kẻo mai ông đổi công thức.
+# Trà miễn phí
+bc: Quán tôi hôm nay trà miễn phí.
+ts: Đa tạ! Cho tại hạ một ấm.
+bc: Trà miễn phí. Nước sôi thì tính tiền.
+ts: Vậy cho tại hạ nhai lá.
+# Ghi sổ
+bc: Thư sinh, sổ nợ của cậu hết trang rồi.
+ts: Vậy là tại hạ hết nợ?
+bc: Là tôi phải mua sổ mới.
+ts: Tiền sổ cứ ghi vào nợ.
+bc: Ghi vào trang nào?
+# Rồng nướng bánh
+db: Rồng ơi, thổi nhẹ cho cái bánh vàng đều.
+rong: Phù!
+db: Bánh đâu?
+rong: Ở dạng khói. Ngươi hít nhanh còn kịp nóng.
+# Trâu đi ăn quán
+trau: Cho tôi một đĩa cỏ.
+bc: Quán tôi bán trà, không bán cỏ.
+trau: Thế trà làm từ gì?
+bc: Từ lá...
+trau: Cỏ sang trọng. Cho tôi hai đĩa.
+# Kén ăn
+mn: Cá này nguội.
+db: Vừa vớt trong nồi ra đấy!
+mn: Thái độ của ngươi nguội.
+db: Dạ, để con hâm lại cả hai.
+# Gấu ăn kiêng
+gau: Tớ quyết định ăn kiêng.
+chuot: Kiêng gì hả anh?
+gau: Kiêng nhịn.
+chuot: Em theo anh được hai năm rồi mà không biết!
+# Ớt
+tr: Cay.
+db: Tôi có cho ớt đâu?
+tr: Thế sao ta khóc?
+db: Chắc tại bác vừa hỏi giá.
+# Nửa bát
+bt: Cô ơi cho cháu nửa bát chè.
+bc: Sao có nửa bát?
+bt: Nửa kia mẹ cháu bảo để dành bụng ăn cơm.
+bc: Ngoan quá. Thế nửa nào có trân châu?
+bt: Cả hai nửa ạ.
+# Củ sâm trong bếp
+sam: Cho tớ hỏi, nồi kia nấu gì thế?
+db: Gà hầm sâm.
+sam: Tớ đi nhầm đường. Chào anh.
+db: Khoan! Vào chơi, trong này ấm lắm!
+# Thực đơn dài
+kh: Quán có món gì ngon nhất?
+bc: Món nào cũng ngon nhất.
+kh: Vậy món nào dở nhất?
+bc: Món khách chưa trả tiền.
+# Mùi thơm
+cho: Em ngửi thấy mùi đùi gà!
+ga: Ngửi kỹ lại xem.
+cho: ...Em ngửi thấy mùi chị gà ạ.
+ga: Đi chỗ khác mà ngửi.
+# Đũa lệch
+gh: Quán gì mà đũa chiếc dài chiếc ngắn?
+bc: Chiếc dài gắp cho người, chiếc ngắn gắp cho mình.
+gh: Hay quá! Đạo lý sâu xa!
+bc: Thật ra con cún gặm mất một đoạn.
+# Tiệc của cóc
+coc: Hôm nay tôi mời cả bàn!
+cao: Ngươi mà cũng mời?
+coc: Mời mọi người trả tiền.
+cao: Biết ngay. Cái miệng ngậm tiền có bao giờ nhả.
+# Kho quẹt
+db: Tôi mới nghĩ ra món cá kho không cá.
+ol: Đúng món lão ăn cả đời.
+db: Bác cũng biết nấu à?
+ol: Không. Lão chỉ biết câu.
+# Cơm cháy
+rong: Cơm cháy là lỗi của ta.
+db: Cháy đáy nồi mới ngon.
+rong: Ta cháy cả nồi.
+db: Cũng ngon... Khoan, nồi nào? Nồi mới mua à?
+# Nai uống trà
+nai: Trà này có hoa không ạ?
+bc: Có, hoa nhài.
+nai: Cho tớ xin phần hoa.
+bc: Thế còn trà?
+nai: Trà để hoa nó tắm, uống sao được.
+
+== lam | Đi làm, trốn việc
+# Trực đêm
+meo: Đêm qua ta gác kỹ lắm.
+ho: Thế ai ngủ trên nóc Kho?
+meo: Đấy là ta gác nằm.
+ho: Còn tiếng ngáy?
+meo: Để trộm biết có người ở nhà.
+# Nghỉ phép
+chuot: Em xin nghỉ một hôm về quê.
+trau: Quê ở đâu?
+chuot: Cái hang sau Kho ạ.
+trau: Thế... đi mấy bước là tới?
+chuot: Dạ mười. Nhưng về quê thì phải ở lại chơi.
+# Cuốc hộ
+trau: Cáo ơi, cuốc hộ tôi một luống.
+cao: Ta bận quạt lò.
+trau: Thì đuôi quạt, tay cuốc.
+cao: Còn miệng ta bận từ chối.
+# Rùa đi làm
+rua: Lão đi làm đây.
+tho: Cụ đi từ hôm kia mà?
+rua: Ừ. Sắp ra tới cửa rồi.
+tho: Thế mấy giờ cụ về?
+rua: Lão quay đầu từ giờ là vừa.
+# Đào mỏ
+gau: Hôm nay tớ đào được một cục to lắm!
+coc: Vàng hay bạc?
+gau: Cục u.
+coc: Ở đâu?
+gau: Trên trán.
+# Ngày công
+coc: Làm một ngày được mấy đồng?
+chuot: Được ăn cơm.
+coc: Làm hai ngày?
+chuot: Được ăn cơm nguội.
+# Hổ canh cổng
+ho: Đứng lại! Ai đó?
+gh: Tôi, ngày nào chả qua đây.
+ho: Mật khẩu?
+gh: Hôm qua làm gì có mật khẩu.
+ho: Đúng rồi. Mời vào.
+# Thợ rèn nghỉ trưa
+bc: Bác thợ rèn, trưa rồi nghỉ tay đi.
+tr: Đang nghỉ.
+bc: Sao búa vẫn gõ?
+tr: Búa chưa nghỉ.
+# Sói chăn gà
+soi: Xếp hàng vào chuồng nào.
+ga: Hôm nay hát bài gì?
+soi: Bài hôm qua.
+ga: Bài hôm qua ta ngủ mất. Hát lại từ đầu, to lên.
+soi: To thì sao các chị ngủ...
+# Lương tháng
+trau: Tháng này chủ nhân trả công gì nhỉ?
+rua: Một lời khen.
+trau: Tháng trước cũng một lời khen.
+rua: Tháng này khen dài hơn.
+# Nhờ trông lò
+cao: Trông lò hộ ta một lát.
+gau: Trông thế nào?
+cao: Thấy lửa to thì quạt nhẹ, lửa nhỏ thì quạt mạnh.
+gau: Thấy nổ thì sao?
+cao: Thì ngươi đang nằm ngoài sân rồi.
+# Báo cáo
+meo: Báo cáo, đêm qua không có trộm.
+rong: Sao trên mái có dấu chân?
+meo: Của ta, đi tìm trộm.
+rong: Còn đĩa cá mất?
+meo: Tang vật. Ta tiêu hủy rồi.
+# Tăng ca
+soi: Hôm nay ta tăng ca.
+trau: Chăm thế?
+soi: Lũ gà đòi nghe thêm một bài.
+trau: Nghe xong chúng trả gì?
+soi: Trả lời là chưa hay.
+# Sáng kiến
+chuot: Em có sáng kiến! Đào hầm từ Kho sang ruộng.
+gau: Để chở thóc à?
+chuot: Vâng, chở một chiều.
+gau: Chiều nào?
+chuot: Chiều về nhà em.
+# Ốm giả
+meo: Khụ khụ. Ta ốm, nghỉ gác.
+ly: Để tôi bắt mạch. Mạch khỏe lắm.
+meo: Ốm ở đuôi.
+ly: Đuôi nào? Ngươi có hai cái.
+meo: Cái nào ngươi khám thì cái kia ốm.
+# Bàn giao
+ho: Ca đêm bàn giao cho ngươi. Có gì lạ không?
+meo: Có. Một cái bóng đi qua đi lại.
+ho: Của ai?
+meo: Ta hỏi, nó không đáp. Ta gầm, nó gầm theo.
+ho: Lần sau đứng xa cái đèn ra.
+# Họp tổ
+trau: Họp đi. Ai có ý kiến?
+rua: Lão... có...
+coc: Để mai cụ nói tiếp nhé.
+rua: ...ý kiến... là... đừng... họp.
+trau: Thông qua!
+# Đi muộn
+trau: Sao giờ mới ra ruộng?
+chuot: Em lạc đường.
+trau: Từ tổ ra ruộng có một lối.
+chuot: Thế mới khổ, em đi lối thứ hai.

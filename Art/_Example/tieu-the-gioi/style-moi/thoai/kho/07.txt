@@ -1,0 +1,241 @@
+== bien | Biển quảng cáo
+# Biển mới
+gh: Biển quảng cáo mới kìa: "Cháo ngon nhất đảo".
+bc: Cả đảo có mình ông ấy nấu cháo.
+gh: Thế thì đúng quá còn gì.
+db: Dở nhất đảo cũng là tôi, nhưng tôi không ghi.
+# Đọc biển
+ho: Biển ghi gì thế?
+ts: "Cấm trèo".
+ho: Sao giờ mới nói?
+ts: Ngươi xuống đi rồi ta đọc nốt dòng dưới.
+# Thuê biển
+coc: Cho thuê biển, một ngày ba đồng.
+db: Có đông người xem không?
+coc: Đông! Sáng nay có mười con gà.
+ga: Ta xem rồi. Không có thóc, chê.
+# Quảng cáo búa
+tr: Biển ta ghi gì?
+ts: "Búa bền. Không bền, mang búa khác tới đập".
+tr: Hay.
+ts: Khách mang thật kìa bác.
+# Tìm mèo lạc
+cd: Biển ghi "Tìm mèo lạc".
+mn: Trẫm có lạc đâu.
+cd: Ảnh giống bệ hạ lắm.
+mn: Trẫm đang tìm người hầu bị lạc. Dán nhầm ảnh.
+# Biển của lang y
+ly: Tôi treo biển "Khám miễn phí".
+bc: Thế thầy lấy gì sống?
+ly: Dòng chữ nhỏ bên dưới.
+bc: Tôi không đọc được.
+ly: Khám mắt thì tính tiền.
+# Sửa chữ
+bt: Tớ sửa biển "Trà ngon" thành "Trà con"!
+be: Trà con là gì?
+bt: Là trà chưa lớn.
+bc: Đứa nào? Đứng lại!
+# Biển che nắng
+truc: Cái biển kia che nắng của ta.
+bui: Nó ghi gì?
+truc: "Đất nhiều nắng, xây nhà đẹp".
+bui: Đúng là quảng cáo.
+# Người mẫu
+cao: Ta được mời vẽ lên biển đấy.
+soi: Quảng cáo gì?
+cao: Chổi lông.
+soi: Ta có cười đâu. Tại gió.
+# Thư sinh viết thuê
+gh: Viết hộ tôi biển bán rau.
+ts: "Rau xanh như thuở ban đầu, ăn vào quên hết nỗi sầu nhân gian".
+gh: Tôi chỉ cần chữ "Rau".
+ts: Chữ "Rau" thì năm đồng, thơ tặng kèm.
+# Quảng cáo giấc ngủ
+gau: Tớ dựng cái biển này.
+trau: Trống trơn mà?
+gau: Tớ quảng cáo sự yên tĩnh.
+trau: Hiệu quả đấy, tôi buồn ngủ rồi.
+# Rao vặt
+chuot: Em dán "Nhận giữ hộ thóc".
+coc: Có ai gửi chưa?
+chuot: Có một người.
+coc: Thóc đâu?
+chuot: Em giữ kỹ lắm, giờ em cũng không tìm ra.
+# Giảm giá
+bc: Hôm nay trà giảm nửa giá!
+ol: Cho lão một chén.
+bc: Đây ạ, nửa chén.
+ol: Giảm giá mà cũng giảm cả trà à?
+# Biển chỉ đường
+kh: Biển ghi "Bến ở đằng kia". Đằng kia là đằng nào?
+gh: Ông đứng ở đằng kia thì là đằng này.
+kh: Thế giờ ta đi đâu?
+gh: Ông tới rồi. Bến ngay sau lưng ông.
+# Rồng làm đèn
+db: Rồng ơi, tối đến đứng cạnh biển cho sáng.
+rong: Đứng là được à?
+db: Thở nhẹ thôi.
+rong: Phù. Biển đâu rồi nhỉ?
+# Chê biển
+sen: Sao biển kia vẽ sen mà không mời ta làm mẫu?
+sam: Đấy là vẽ cái ô.
+sen: Vẽ ô mà đẹp bằng ta, thế càng quá đáng.
+
+== cho | Chợ búa, mua bán
+# Mặc cả
+cd: Rau này bao nhiêu?
+gh: Hai đồng một bó.
+cd: Một đồng thôi.
+gh: Một đồng thì được nửa bó.
+cd: Thế nửa bó này, bác tặng cháu nửa kia nhé.
+# Cân điêu
+bc: Cân này đúng không đấy?
+gh: Đúng! Con gà đứng lên cân thử rồi.
+ga: Ta nặng thêm nửa cân. Cân điêu!
+gh: Chị vừa ăn thử nửa cân thóc.
+# Bán ô
+gh: Mua ô không cô? Trời sắp mưa.
+cd: Cháu đang che ô đây.
+gh: Mua thêm một cái cho cái ô.
+cd: Ừ nhỉ, ướt nó cháu cũng xót.
+# Hàng độc
+coc: Bán đá quý, vừa nhặt sáng nay.
+ts: Viên này ấm thế?
+coc: Tôi vừa nhả ra.
+ts: Tại hạ xem thôi.
+# Trả bằng thơ
+ts: Tại hạ trả tiền bằng thơ được không?
+gh: Đọc thử xem.
+ts: "Hôm nay trời đẹp, tôi không có tiền."
+gh: Thơ thật quá. Lấy củ khoai đi.
+# Đồ cổ
+cao: Bình này đồ cổ ba trăm năm.
+rua: Hôm... nọ... lão... thấy... ngươi... nặn.
+cao: Suỵt! Cụ thì cái gì chẳng thấy.
+# Mua một tặng một
+bc: Mua một tặng một đây!
+gau: Cho tớ cái tặng thôi.
+bc: Phải mua một đã.
+gau: Tớ mua cái thứ hai, tặng tớ cái đầu.
+# Thử giày
+ho: Lấy cho anh đây đôi giày.
+gh: Hai đôi chứ, chú bốn chân mà.
+ho: Anh đây đi hai chân cho oai.
+gh: Thế hai chân kia đi gì?
+ho: Đi theo.
+# Tiền lẻ
+gh: Tôi thối lại cho cậu ba đồng.
+coc: Để tôi giữ hộ.
+gh: Tiền của cậu ấy mà?
+coc: Giữ hộ cậu ấy. Nhìn mặt là biết hay đánh rơi.
+# Bán mây
+kh: Ta bán mây, một túi hai đồng.
+trau: Tôi có sẵn trên cổ rồi.
+kh: Đây là mây có mưa.
+trau: Nhà tôi cũng thế, mưa suốt.
+# Hàng tồn
+bc: Nón này sao bán mãi không hết thế bác?
+gh: Tôi đội mẫu cho khách xem.
+bc: Rồi sao?
+gh: Khách xem xong mua cái ô.
+# Hỏi giá cho vui
+tn: Cái trâm này bao nhiêu ạ?
+gh: Mười đồng.
+tn: Còn cái kia?
+gh: Mười đồng.
+tn: Thế cháu ngắm hai cái, coi như lãi hai mươi.
+# Hộp bí mật
+kh: Hộp này mở ra may mắn bất ngờ.
+bt: Bên trong có gì ạ?
+kh: Ta cũng bất ngờ như cháu.
+be: Trong có cái hộp bé hơn!
+# Chợ ế
+gh: Hôm nay ế quá.
+truc: Ta mua giúp một bó rau.
+gh: Trúc cũng ăn rau à?
+truc: Không, ta mua cho nó đứng cạnh ta cho vui.
+# Sâm đi chợ
+gh: Ơ, củ sâm này ai để trên sạp?
+sam: Tớ ngồi nhờ cho đỡ mỏi rễ.
+cd: Củ này bao nhiêu bác?
+sam: Không bán! Tớ đi ngay đây!
+# Bớt một thêm hai
+ly: Cam này ngọt không?
+gh: Không ngọt không lấy tiền.
+ly: Chua.
+gh: Thế tôi không lấy tiền. Trả cam đây.
+
+== troi | Thời tiết, mùa màng
+# Trời mưa
+bt: Mưa rồi! Mưa rồi!
+bc: Vào nhà kẻo ướt.
+bt: Cháu ướt rồi thì vào làm gì nữa ạ?
+bc: Cãi đúng quá, đứng đấy đi.
+# Trâu làm mưa
+cd: Sao có mỗi chỗ này mưa?
+trau: Tôi vắt khăn.
+cd: Khăn của chú là đám mây mà.
+trau: Thì tôi vắt mây.
+# Sương mù
+ho: Sương dày quá, anh đây không thấy gì cả.
+soi: Ngươi đang nhắm mắt.
+ho: ...Sương trong mắt.
+# Nắng to
+gau: Nóng quá, tớ muốn cởi áo lông.
+trau: Cởi được à?
+gau: Không. Nên tớ mới than.
+# Gió lớn
+cd: Ô của cháu bay rồi!
+hac: Để ta đuổi.
+cd: Nó bay về rồi, sao anh hạc chưa về?
+hac: Ta cũng bay, nhưng theo gió.
+# Dự báo
+ol: Đầu gối lão đau, mai mưa.
+gh: Hôm qua bác cũng nói thế, trời nắng to.
+ol: Hôm qua là gối trái. Gối trái hay đùa.
+# Cầu vồng
+be: Cầu vồng kìa! Đẹp quá!
+rong: Của ta, ta vừa hắt hơi.
+be: Hắt hơi nữa đi ạ!
+rong: Cái sau chưa chắc có màu.
+# Tuyết giả
+bt: Tuyết rơi!
+dao: Là cánh hoa ta rụng.
+bt: Thế cháu nặn người hoa được không?
+dao: Được, nhớ nặn cho đẹp, thịt ta cả đấy.
+# Mây thủng
+kh: Đám mây này thủng một lỗ.
+rong: Ta ngồi hôm qua.
+kh: Có đền không?
+rong: Ta đền cho mưa. Đứng xích ra.
+# Rét
+chuot: Rét quá anh gấu ơi.
+gau: Chui vào đây.
+chuot: Ấm thật!
+gau: Đừng cựa, nhột.
+soi: Còn chỗ không?
+# Phơi thóc
+bc: Trời nắng, phơi thóc đi.
+chuot: Để em trông cho ạ!
+bc: Để con gà trông cũng được.
+cho: Để em trông hai đứa kia!
+# Trăng tròn
+soi: Trăng hôm nay tròn quá.
+ts: Tại hạ xúc động muốn làm thơ.
+soi: Ta xúc động muốn hú.
+ts: Mời ngươi trước, dân làng đỡ khổ hơn.
+# Sấm
+ga: Tiếng gì đùng đoàng thế?
+rong: Không phải ta.
+cao: Không phải lò ta.
+tr: Không phải búa ta.
+ga: Thế là sấm. Lạ thật, hôm nay lại là sấm thật.
+# Đổi mùa
+dao: Mùa xuân đến rồi!
+truc: Đảo này quanh năm là xuân mà.
+dao: Thì năm nào ta cũng mừng quanh năm.
+# Đứng tránh mưa
+gh: Cho tôi đứng nhờ tán cụ.
+cot: Cứ đứng.
+gh: Sao vẫn ướt thế này?
+cot: Ta mới tỉa lá hôm qua cho trẻ.

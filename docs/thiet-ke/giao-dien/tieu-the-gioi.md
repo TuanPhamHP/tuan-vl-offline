@@ -4,6 +4,8 @@
 
 **Trạng thái (24/12/2026):** chủ dự án duyệt qua hai vòng. Agent code đã nhúng hết vào game (chủ dự án bảo làm luôn, không dừng hỏi): gói `tranh-ttg` (`Editor/BuildWeb.PackTtg`, `UI/TtgArt`, tải lần đầu khi vào đảo, có màn chờ và nút thử lại), khung bảng chung (`UI/TtgUi`), đảo chạy được (`World/TtgIsland.cs`, hóa thân, thân thật vẫn đánh), HUD trong đảo, mọi bảng của mục 4 (`UI/TheLucView*.cs`), người là model NPC JX2 mượn clip đi, thiên tượng trên đảo (mưa, linh vũ, sương mù), thần thông và Khai ngộ (luật ở `../tieu-the-gioi.md` mục 9b). Tranh tạm cũ (`Resources/Ui/TheLuc`, `gen_art.py`, `gen_son_mon.py`) đã xóa. Bản web build ngày 24/12/2026: gói `tranh-ttg` 2,80 MiB (ngoài tệp data), tệp data chính 24,20 MiB (trước 24,68 MiB, bớt 0,48 MiB). Chưa đo trên điện thoại thật; ảnh chụp bằng DevShot (`-lk-theluc -lk-panel sm:...`).
 
+**Bản 2 (28/12/2026):** map, màn khu, màn tính năng, tranh và thoại cư dân đã thiết kế lại ở [tieu-the-gioi-2.md](tieu-the-gioi-2.md). Mục 2, 3, 4, 7 của tài liệu này chỉ còn mô tả bản đang chạy cho tới khi agent code làm xong; mục 5, 6 (Khí Phường, tên, lời dẫn) vẫn dùng.
+
 **Linh thú thay Linh dân (25/12/2026):** mọi thứ về linh thú (loài, tên, kỹ năng, câu thoại, bảng, tranh) ở [linh-thu.md](linh-thu.md). Tài liệu này đã đổi tên gọi theo; code trên nhánh hiện tại vẫn là linh dân cho tới khi agent code làm xong.
 
 ## 1. Quyết định của chủ dự án

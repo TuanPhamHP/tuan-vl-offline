@@ -1,0 +1,258 @@
+== xom | Xóm giềng khu dân cư
+# Mượn muối
+cd: Bác cho cháu mượn ít muối.
+bc: Tháng trước cháu mượn chưa trả.
+cd: Cháu nhớ chứ, nên cháu mới quen chỗ.
+bc: Thôi mang cả hũ về, đỡ tốn dép.
+# Tiếng búa
+cd: Bác thợ rèn ơi, đêm khuya bác gõ nhỏ thôi.
+tr: Ta ngủ mà.
+cd: Thế tiếng gì cộc cộc cả đêm?
+truc: Ta gõ cửa sổ. Cô quên tắt đèn.
+# Phơi đồ
+tn: Ai lấy cái khăn cháu phơi rồi?
+nai: Tớ tưởng lá to.
+tn: Thế khăn đâu?
+nai: Trong bụng. Hơi khô, thiếu sương.
+# Chuyển nhà
+gh: Nghe nói xóm mình sắp có nhà mới.
+bc: Ai dọn đến thế?
+gh: Chưa biết. Tôi mới gánh hộ có cái mái.
+bc: Thế chủ nhà đâu?
+gh: Ngồi trong cái mái.
+# Giếng làng
+bt: Ới! Ới!
+be: Cậu gọi ai dưới giếng thế?
+bt: Có bạn kia nhái lời tớ!
+be: Rủ bạn ấy lên chơi đi.
+bt: Bạn ấy cũng rủ tớ xuống!
+# Hàng rào
+cd: Nhà bác xây rào lấn sang nhà cháu rồi.
+ol: Đâu, rào lão đứng yên mà.
+cd: Thế ai lấn?
+cot: Ta lớn thêm một vòng, xin lỗi cả hai.
+# Nồi cháy
+bc: Nhà ai cháy nồi khét thế?
+db: Nhà tôi! Món mới đấy!
+bc: Tên món là gì?
+db: Để tôi cạo ra xem đã.
+# Ngủ nhờ
+ts: Cho tại hạ ngủ nhờ một đêm, mái nhà dột.
+gh: Trời có mưa đâu?
+ts: Dột nắng.
+gh: Thế cậu dậy muộn quá đấy.
+# Mèo của ai
+cd: Mèo này nhà bác à?
+bc: Tôi tưởng mèo nhà cô.
+cd: Nó ăn cơm nhà cháu mỗi trưa.
+bc: Nó ăn tối nhà tôi.
+mn: Trẫm đi tuần, các khanh dâng cơm thôi.
+# Hai nhà một ấm
+bc: Cô trả tôi cái ấm chưa?
+cd: Cháu trả rồi, bác lại cho nhà bên mượn.
+gh: Tôi cho bác thợ rèn mượn.
+tr: Ta nung chảy rồi. Tưởng sắt vụn.
+# Đoán tuổi
+tn: Bác đoán cháu bao nhiêu tuổi?
+ol: Mười tám.
+tn: Bác khéo quá!
+ol: Lão nói năm ngoái cũng số ấy, có đổi đâu.
+# Dọn nhà
+be: Mẹ bảo cháu dọn nhà.
+bc: Cháu dọn chưa?
+be: Rồi ạ, cháu dọn ra ngõ chơi.
+bc: Còn cái nhà?
+be: Nó vẫn ở trong ấy.
+# Cãi nhau vì quả
+cd: Quả rụng sang sân cháu là của cháu.
+gh: Cây của tôi mà!
+cot: Quả của ta.
+cd: Dạ, cháu mời cụ.
+# Tối lửa tắt đèn
+gh: Hàng xóm phải tối lửa tắt đèn có nhau.
+ts: Đèn nhà tại hạ tắt thật rồi.
+gh: Thế sang lấy lửa.
+rong: Khỏi! Để ta!
+ts: Giờ thì cả nhà tại hạ là đèn.
+# Khóa cửa
+ho: Ta tuần qua, nhà ngươi quên khóa cửa.
+ol: Nhà lão không có cửa.
+ho: Thế trộm vào thì sao?
+ol: Thì mời ngồi. Lão cũng không có ghế.
+# Quét ngõ
+tn: Cháu vừa quét sạch ngõ xong.
+dao: Hắt xì!
+tn: ...Cánh hoa đầy ngõ rồi.
+dao: Ta trang trí giúp, khỏi cảm ơn.
+
+== benh | Bệnh xá
+# Lấy số
+ly: Người tiếp theo!
+rua: Đến... lượt... lão...
+gau: Cụ lấy số từ hôm nào thế?
+rua: Lúc... còn... ốm. Giờ... khỏi... rồi.
+# Ngã cây
+ly: Lại ngã à?
+ho: Anh đây hạ cánh.
+ly: Hạ cánh kiểu gì mà sưng trán?
+ho: Kiểu gấp.
+# Khám răng
+ly: Há miệng ra nào.
+coc: Không được.
+ly: Sao không?
+coc: Rơi tiền.
+# Sợ kim
+ly: Châm một mũi là khỏi.
+gau: Mũi to không ạ?
+ly: Bé bằng sợi tóc.
+gau: Khỏi rồi! Tớ khỏi rồi! Chào thầy!
+# Bệnh tương tư
+gh: Tim tôi cứ đập mạnh mỗi khi đi qua phố chợ.
+ly: Thấy ai thì đập?
+gh: Thấy cái dốc.
+ly: Bớt gánh nặng lại là được.
+# Nằm nhầm giường
+ly: Ai nằm giường số ba thế?
+mn: Trẫm.
+ly: Giường này của người bệnh.
+mn: Trẫm bệnh khó dời.
+# Nấc
+be: Cháu bị nấc, hức!
+ly: Hù!
+be: Hức! Cháu không sợ thầy.
+ga: Ai giẫm vào thóc của ta?
+be: ...Cháu khỏi rồi ạ.
+# Ong đốt
+bt: Ong đốt cháu!
+ly: Đốt chỗ nào?
+bt: Chỗ bụi hoa đầu ngõ ạ.
+ly: Ta hỏi chỗ nào trên người.
+bui: Nó chọc trước, ta làm chứng.
+# Mất tiếng
+soi: ...
+ly: Khàn giọng à? Kiêng hát ba hôm.
+ga: Ba hôm! Thế ai ru bọn ta?
+ly: Thuốc đây. Uống ngay đi, chúng kéo cả đàn tới rồi.
+# Đau bụng
+chuot: Em đau bụng quá!
+ly: Hôm qua ăn gì?
+chuot: Dạ một nắm thóc, hai củ khoai, ba cái bánh.
+ly: Ăn nhiều quá.
+chuot: Đấy là em mới kể bữa sáng.
+# Nhà thuốc
+ts: Có thuốc bổ mắt không thầy?
+ly: Cậu mờ mắt à?
+ts: Tại hạ xem bảng vàng mãi không thấy tên mình.
+ly: Bệnh đó thuốc tôi chịu.
+# Hổ tái khám
+ly: Đã dặn kiêng trèo cao.
+ho: Anh đây có trèo đâu, anh đây bay lên.
+ly: Rồi xuống?
+ho: Xuống thì theo cách cũ.
+# Thăm bệnh
+gau: Tớ mang mật ong tới thăm cậu.
+meo: Hũ rỗng?
+gau: Đường xa mà.
+meo: Cách có hai cái giường.
+# Cây cũng đi khám
+truc: Thầy ơi, ta thấy trong người trống rỗng.
+ly: Ngươi là trúc.
+truc: Vậy là bẩm sinh à?
+ly: Ừ. Sống chung được, còn làm sáo được.
+# Vé người nhà
+bc: Tôi vào thăm bệnh.
+ly: Thăm ai?
+bc: Thăm sổ nợ. Thư sinh nằm giường mấy?
+ts: Thầy ơi, cháu xin nằm thêm!
+# Đơn cho lang y
+bc: Thầy ho mấy hôm rồi, sao không uống thuốc?
+ly: Thuốc tôi bốc, tôi biết nó đắng thế nào.
+bc: Thế thầy uống gì?
+ly: Trà của chị. Đắng vừa.
+
+== vo | Bãi luyện công
+# Mộc nhân
+ho: Anh đây hạ mộc nhân bằng một chưởng!
+soi: Nó vẫn đứng đấy.
+ho: Nó chưa kịp biết.
+soi: Tay ngươi thì biết rồi, sưng kìa.
+# Trụ hoa mai
+gau: Tớ đứng cọc được rồi này!
+trau: Cọc đâu?
+gau: Dưới chân tớ.
+trau: Cọc ngập xuống đất rồi, anh đang đứng dưới đất.
+# Khinh công
+ts: Khinh công là gì hả bác?
+gh: Là chạy cho nhanh trước khi vai kịp nặng.
+ts: Bác luyện bao lâu?
+gh: Từ ngày bà chủ quán đòi nợ.
+# Đứng tấn
+bt: Cháu đứng tấn được một nén hương rồi!
+tr: Hương chưa đốt.
+bt: Thế đốt đi ạ!
+tr: Hết hương. Đứng tiếp.
+# Kiếm pháp mới
+ts: Tại hạ nghĩ ra chiêu "Mây Trôi Lững Lờ".
+ho: Ra chiêu xem!
+ts: Đang ra rồi.
+ho: Ta thấy ngươi đứng yên.
+ts: Mây hôm nay ít gió.
+# Rùa tỉ thí
+rua: Mời... ra... chiêu.
+ho: Đấm!
+rua: Vào... nhà... rồi.
+ho: Ái! Tay ta!
+rua: Nhường... nhịn... cả... thôi.
+# Đỡ đòn
+soi: Tấn công vào đây!
+nai: Tớ chỉ chào thôi mà.
+soi: Sừng ngươi chào hơi mạnh.
+nai: Tớ lễ phép từ bé.
+# Nội công
+trau: Vận khí vào bụng, hít sâu.
+gau: Hít... rồi.
+trau: Giờ thở ra.
+gau: Tớ nuốt mất rồi.
+# Hét chiêu
+bt: Giáng Long Thập Bát Chưởng!
+rong: Ngươi gọi ta?
+bt: Dạ không, cháu gọi chiêu.
+rong: Thế "giáng" ta xuống làm gì?
+# Bia tập
+tn: Cháu bắn trúng rồi!
+gh: Trúng gánh rau của tôi.
+tn: Thế cũng là trúng.
+gh: Cô trả tiền thì tôi gọi là bách phát bách trúng.
+# Cao thủ quét rác
+ho: Ông lão quét bãi kia chắc là cao thủ ẩn danh.
+ol: Lão tìm cái phao câu.
+ho: Đúng là cao thủ, nói câu nào cũng thâm sâu!
+ol: Phao màu đỏ. Thấy không?
+# Ngủ đứng
+soi: Mèo luyện công gì mà đứng im thế?
+meo: ...Khò.
+soi: Thụy Công trong truyền thuyết!
+meo: ...Khò. Đừng quấy.
+# So găng
+gau: Tớ nhường cậu ba chiêu.
+chuot: Chiêu một, em xin phép về.
+gau: Chiêu hai?
+chuot: Em về thật ạ!
+# Bí kíp
+coc: Bí kíp gia truyền, ba đồng một cuốn.
+ts: Mở ra trắng tinh?
+coc: Vô chiêu thắng hữu chiêu.
+ts: Bìa ghi "sổ ghi nợ".
+coc: Cảnh giới cao hơn nữa.
+# Khởi động
+trau: Chạy ba vòng quanh bãi.
+tho: Xong rồi!
+rua: Xong...
+tho: Cụ chưa chạy mà?
+rua: Xong... phần... buộc... dây... giày.
+# Bà chủ ra tay
+bc: Ai đập vỡ cái ghế quán tôi?
+ho: Anh đây luyện công...
+bc: Luyện ở đâu?
+ho: Dạ ở bãi, con ra bãi ngay ạ.
+tr: Đấy mới là cao thủ.

@@ -1,0 +1,9473 @@
+{
+ "vai": {
+  "ol": "Ông Lão Câu Mây",
+  "ts": "Thư Sinh",
+  "gh": "Anh Gánh Hàng",
+  "cd": "Cô Che Dù",
+  "bt": "Bé Trai",
+  "be": "Bé Gái",
+  "bc": "Bà Chủ Quán Trà",
+  "tr": "Bác Thợ Rèn",
+  "ly": "Lang Y",
+  "tn": "Cô Hái Hoa",
+  "db": "Đầu Bếp",
+  "kh": "Khách Hư Không",
+  "chuot": "Chuột Tha Lộc",
+  "trau": "Trâu Vác Mây",
+  "meo": "Mèo Canh Nửa Buổi",
+  "rong": "Rồng Thổi Bếp",
+  "ho": "Hổ Mọc Cánh",
+  "gau": "Gấu Ôm Đá",
+  "soi": "Sói Ru Gà",
+  "cao": "Cáo Đếm Đuôi",
+  "rua": "Rùa Cõng Vườn",
+  "coc": "Cóc Ngậm Tiền",
+  "ga": "Linh Kê",
+  "nai": "Bạch Lộc",
+  "mn": "Mèo Nhà",
+  "cho": "Chó Cún",
+  "tho": "Thỏ",
+  "hac": "Hạc",
+  "sam": "Huyết Sâm",
+  "thao": "Thanh Linh Thảo",
+  "sen": "Tụ Linh Hoa",
+  "qua": "Trúc Cơ Quả",
+  "kim": "Kim Cốt Thảo",
+  "ngo": "Ngộ Đạo Quả",
+  "dao": "Cây Hoa Đào",
+  "truc": "Khóm Trúc",
+  "cot": "Cổ Thụ",
+  "bui": "Bụi Hoa"
+ },
+ "chude": [
+  {
+   "id": "an",
+   "ten": "Cơm nước, quán xá",
+   "khu": "Phố ẩm thực",
+   "doan": [
+    {
+     "id": "an_01",
+     "ten": "Canh thiếu một thứ",
+     "loi": [
+      [
+       "db",
+       "Bác nếm hộ tôi nồi canh, thấy thiếu gì không?"
+      ],
+      [
+       "ol",
+       "Thiếu."
+      ],
+      [
+       "db",
+       "Thiếu muối hay thiếu hành?"
+      ],
+      [
+       "ol",
+       "Thiếu người dám nếm miếng thứ hai."
+      ]
+     ]
+    },
+    {
+     "id": "an_02",
+     "ten": "Món mới",
+     "loi": [
+      [
+       "db",
+       "Món mới đây! Cháo trắng nấu với nước trắng."
+      ],
+      [
+       "gh",
+       "Thế khác gì cháo hôm qua?"
+      ],
+      [
+       "db",
+       "Hôm qua nước nấu với cháo."
+      ],
+      [
+       "gh",
+       "Cho tôi một bát, kẻo mai ông đổi công thức."
+      ]
+     ]
+    },
+    {
+     "id": "an_03",
+     "ten": "Trà miễn phí",
+     "loi": [
+      [
+       "bc",
+       "Quán tôi hôm nay trà miễn phí."
+      ],
+      [
+       "ts",
+       "Đa tạ! Cho tại hạ một ấm."
+      ],
+      [
+       "bc",
+       "Trà miễn phí. Nước sôi thì tính tiền."
+      ],
+      [
+       "ts",
+       "Vậy cho tại hạ nhai lá."
+      ]
+     ]
+    },
+    {
+     "id": "an_04",
+     "ten": "Ghi sổ",
+     "loi": [
+      [
+       "bc",
+       "Thư sinh, sổ nợ của cậu hết trang rồi."
+      ],
+      [
+       "ts",
+       "Vậy là tại hạ hết nợ?"
+      ],
+      [
+       "bc",
+       "Là tôi phải mua sổ mới."
+      ],
+      [
+       "ts",
+       "Tiền sổ cứ ghi vào nợ."
+      ],
+      [
+       "bc",
+       "Ghi vào trang nào?"
+      ]
+     ]
+    },
+    {
+     "id": "an_05",
+     "ten": "Rồng nướng bánh",
+     "loi": [
+      [
+       "db",
+       "Rồng ơi, thổi nhẹ cho cái bánh vàng đều."
+      ],
+      [
+       "rong",
+       "Phù!"
+      ],
+      [
+       "db",
+       "Bánh đâu?"
+      ],
+      [
+       "rong",
+       "Ở dạng khói. Ngươi hít nhanh còn kịp nóng."
+      ]
+     ]
+    },
+    {
+     "id": "an_06",
+     "ten": "Trâu đi ăn quán",
+     "loi": [
+      [
+       "trau",
+       "Cho tôi một đĩa cỏ."
+      ],
+      [
+       "bc",
+       "Quán tôi bán trà, không bán cỏ."
+      ],
+      [
+       "trau",
+       "Thế trà làm từ gì?"
+      ],
+      [
+       "bc",
+       "Từ lá..."
+      ],
+      [
+       "trau",
+       "Cỏ sang trọng. Cho tôi hai đĩa."
+      ]
+     ]
+    },
+    {
+     "id": "an_07",
+     "ten": "Kén ăn",
+     "loi": [
+      [
+       "mn",
+       "Cá này nguội."
+      ],
+      [
+       "db",
+       "Vừa vớt trong nồi ra đấy!"
+      ],
+      [
+       "mn",
+       "Thái độ của ngươi nguội."
+      ],
+      [
+       "db",
+       "Dạ, để con hâm lại cả hai."
+      ]
+     ]
+    },
+    {
+     "id": "an_08",
+     "ten": "Gấu ăn kiêng",
+     "loi": [
+      [
+       "gau",
+       "Tớ quyết định ăn kiêng."
+      ],
+      [
+       "chuot",
+       "Kiêng gì hả anh?"
+      ],
+      [
+       "gau",
+       "Kiêng nhịn."
+      ],
+      [
+       "chuot",
+       "Em theo anh được hai năm rồi mà không biết!"
+      ]
+     ]
+    },
+    {
+     "id": "an_09",
+     "ten": "Ớt",
+     "loi": [
+      [
+       "tr",
+       "Cay."
+      ],
+      [
+       "db",
+       "Tôi có cho ớt đâu?"
+      ],
+      [
+       "tr",
+       "Thế sao ta khóc?"
+      ],
+      [
+       "db",
+       "Chắc tại bác vừa hỏi giá."
+      ]
+     ]
+    },
+    {
+     "id": "an_10",
+     "ten": "Nửa bát",
+     "loi": [
+      [
+       "bt",
+       "Cô ơi cho cháu nửa bát chè."
+      ],
+      [
+       "bc",
+       "Sao có nửa bát?"
+      ],
+      [
+       "bt",
+       "Nửa kia mẹ cháu bảo để dành bụng ăn cơm."
+      ],
+      [
+       "bc",
+       "Ngoan quá. Thế nửa nào có trân châu?"
+      ],
+      [
+       "bt",
+       "Cả hai nửa ạ."
+      ]
+     ]
+    },
+    {
+     "id": "an_11",
+     "ten": "Củ sâm trong bếp",
+     "loi": [
+      [
+       "sam",
+       "Cho tớ hỏi, nồi kia nấu gì thế?"
+      ],
+      [
+       "db",
+       "Gà hầm sâm."
+      ],
+      [
+       "sam",
+       "Tớ đi nhầm đường. Chào anh."
+      ],
+      [
+       "db",
+       "Khoan! Vào chơi, trong này ấm lắm!"
+      ]
+     ]
+    },
+    {
+     "id": "an_12",
+     "ten": "Thực đơn dài",
+     "loi": [
+      [
+       "kh",
+       "Quán có món gì ngon nhất?"
+      ],
+      [
+       "bc",
+       "Món nào cũng ngon nhất."
+      ],
+      [
+       "kh",
+       "Vậy món nào dở nhất?"
+      ],
+      [
+       "bc",
+       "Món khách chưa trả tiền."
+      ]
+     ]
+    },
+    {
+     "id": "an_13",
+     "ten": "Mùi thơm",
+     "loi": [
+      [
+       "cho",
+       "Em ngửi thấy mùi đùi gà!"
+      ],
+      [
+       "ga",
+       "Ngửi kỹ lại xem."
+      ],
+      [
+       "cho",
+       "...Em ngửi thấy mùi chị gà ạ."
+      ],
+      [
+       "ga",
+       "Đi chỗ khác mà ngửi."
+      ]
+     ]
+    },
+    {
+     "id": "an_14",
+     "ten": "Đũa lệch",
+     "loi": [
+      [
+       "gh",
+       "Quán gì mà đũa chiếc dài chiếc ngắn?"
+      ],
+      [
+       "bc",
+       "Chiếc dài gắp cho người, chiếc ngắn gắp cho mình."
+      ],
+      [
+       "gh",
+       "Hay quá! Đạo lý sâu xa!"
+      ],
+      [
+       "bc",
+       "Thật ra con cún gặm mất một đoạn."
+      ]
+     ]
+    },
+    {
+     "id": "an_15",
+     "ten": "Tiệc của cóc",
+     "loi": [
+      [
+       "coc",
+       "Hôm nay tôi mời cả bàn!"
+      ],
+      [
+       "cao",
+       "Ngươi mà cũng mời?"
+      ],
+      [
+       "coc",
+       "Mời mọi người trả tiền."
+      ],
+      [
+       "cao",
+       "Biết ngay. Cái miệng ngậm tiền có bao giờ nhả."
+      ]
+     ]
+    },
+    {
+     "id": "an_16",
+     "ten": "Kho quẹt",
+     "loi": [
+      [
+       "db",
+       "Tôi mới nghĩ ra món cá kho không cá."
+      ],
+      [
+       "ol",
+       "Đúng món lão ăn cả đời."
+      ],
+      [
+       "db",
+       "Bác cũng biết nấu à?"
+      ],
+      [
+       "ol",
+       "Không. Lão chỉ biết câu."
+      ]
+     ]
+    },
+    {
+     "id": "an_17",
+     "ten": "Cơm cháy",
+     "loi": [
+      [
+       "rong",
+       "Cơm cháy là lỗi của ta."
+      ],
+      [
+       "db",
+       "Cháy đáy nồi mới ngon."
+      ],
+      [
+       "rong",
+       "Ta cháy cả nồi."
+      ],
+      [
+       "db",
+       "Cũng ngon... Khoan, nồi nào? Nồi mới mua à?"
+      ]
+     ]
+    },
+    {
+     "id": "an_18",
+     "ten": "Nai uống trà",
+     "loi": [
+      [
+       "nai",
+       "Trà này có hoa không ạ?"
+      ],
+      [
+       "bc",
+       "Có, hoa nhài."
+      ],
+      [
+       "nai",
+       "Cho tớ xin phần hoa."
+      ],
+      [
+       "bc",
+       "Thế còn trà?"
+      ],
+      [
+       "nai",
+       "Trà để hoa nó tắm, uống sao được."
+      ]
+     ]
+    }
+   ],
+   "o": [
+    "an"
+   ]
+  },
+  {
+   "id": "lam",
+   "ten": "Đi làm, trốn việc",
+   "khu": "Tổ Linh Thú, chỗ đang làm việc",
+   "doan": [
+    {
+     "id": "lam_01",
+     "ten": "Trực đêm",
+     "loi": [
+      [
+       "meo",
+       "Đêm qua ta gác kỹ lắm."
+      ],
+      [
+       "ho",
+       "Thế ai ngủ trên nóc Kho?"
+      ],
+      [
+       "meo",
+       "Đấy là ta gác nằm."
+      ],
+      [
+       "ho",
+       "Còn tiếng ngáy?"
+      ],
+      [
+       "meo",
+       "Để trộm biết có người ở nhà."
+      ]
+     ]
+    },
+    {
+     "id": "lam_02",
+     "ten": "Nghỉ phép",
+     "loi": [
+      [
+       "chuot",
+       "Em xin nghỉ một hôm về quê."
+      ],
+      [
+       "trau",
+       "Quê ở đâu?"
+      ],
+      [
+       "chuot",
+       "Cái hang sau Kho ạ."
+      ],
+      [
+       "trau",
+       "Thế... đi mấy bước là tới?"
+      ],
+      [
+       "chuot",
+       "Dạ mười. Nhưng về quê thì phải ở lại chơi."
+      ]
+     ]
+    },
+    {
+     "id": "lam_03",
+     "ten": "Cuốc hộ",
+     "loi": [
+      [
+       "trau",
+       "Cáo ơi, cuốc hộ tôi một luống."
+      ],
+      [
+       "cao",
+       "Ta bận quạt lò."
+      ],
+      [
+       "trau",
+       "Thì đuôi quạt, tay cuốc."
+      ],
+      [
+       "cao",
+       "Còn miệng ta bận từ chối."
+      ]
+     ]
+    },
+    {
+     "id": "lam_04",
+     "ten": "Rùa đi làm",
+     "loi": [
+      [
+       "rua",
+       "Lão đi làm đây."
+      ],
+      [
+       "tho",
+       "Cụ đi từ hôm kia mà?"
+      ],
+      [
+       "rua",
+       "Ừ. Sắp ra tới cửa rồi."
+      ],
+      [
+       "tho",
+       "Thế mấy giờ cụ về?"
+      ],
+      [
+       "rua",
+       "Lão quay đầu từ giờ là vừa."
+      ]
+     ]
+    },
+    {
+     "id": "lam_05",
+     "ten": "Đào mỏ",
+     "loi": [
+      [
+       "gau",
+       "Hôm nay tớ đào được một cục to lắm!"
+      ],
+      [
+       "coc",
+       "Vàng hay bạc?"
+      ],
+      [
+       "gau",
+       "Cục u."
+      ],
+      [
+       "coc",
+       "Ở đâu?"
+      ],
+      [
+       "gau",
+       "Trên trán."
+      ]
+     ]
+    },
+    {
+     "id": "lam_06",
+     "ten": "Ngày công",
+     "loi": [
+      [
+       "coc",
+       "Làm một ngày được mấy đồng?"
+      ],
+      [
+       "chuot",
+       "Được ăn cơm."
+      ],
+      [
+       "coc",
+       "Làm hai ngày?"
+      ],
+      [
+       "chuot",
+       "Được ăn cơm nguội."
+      ]
+     ]
+    },
+    {
+     "id": "lam_07",
+     "ten": "Hổ canh cổng",
+     "loi": [
+      [
+       "ho",
+       "Đứng lại! Ai đó?"
+      ],
+      [
+       "gh",
+       "Tôi, ngày nào chả qua đây."
+      ],
+      [
+       "ho",
+       "Mật khẩu?"
+      ],
+      [
+       "gh",
+       "Hôm qua làm gì có mật khẩu."
+      ],
+      [
+       "ho",
+       "Đúng rồi. Mời vào."
+      ]
+     ]
+    },
+    {
+     "id": "lam_08",
+     "ten": "Thợ rèn nghỉ trưa",
+     "loi": [
+      [
+       "bc",
+       "Bác thợ rèn, trưa rồi nghỉ tay đi."
+      ],
+      [
+       "tr",
+       "Đang nghỉ."
+      ],
+      [
+       "bc",
+       "Sao búa vẫn gõ?"
+      ],
+      [
+       "tr",
+       "Búa chưa nghỉ."
+      ]
+     ]
+    },
+    {
+     "id": "lam_09",
+     "ten": "Sói chăn gà",
+     "loi": [
+      [
+       "soi",
+       "Xếp hàng vào chuồng nào."
+      ],
+      [
+       "ga",
+       "Hôm nay hát bài gì?"
+      ],
+      [
+       "soi",
+       "Bài hôm qua."
+      ],
+      [
+       "ga",
+       "Bài hôm qua ta ngủ mất. Hát lại từ đầu, to lên."
+      ],
+      [
+       "soi",
+       "To thì sao các chị ngủ..."
+      ]
+     ]
+    },
+    {
+     "id": "lam_10",
+     "ten": "Lương tháng",
+     "loi": [
+      [
+       "trau",
+       "Tháng này chủ nhân trả công gì nhỉ?"
+      ],
+      [
+       "rua",
+       "Một lời khen."
+      ],
+      [
+       "trau",
+       "Tháng trước cũng một lời khen."
+      ],
+      [
+       "rua",
+       "Tháng này khen dài hơn."
+      ]
+     ]
+    },
+    {
+     "id": "lam_11",
+     "ten": "Nhờ trông lò",
+     "loi": [
+      [
+       "cao",
+       "Trông lò hộ ta một lát."
+      ],
+      [
+       "gau",
+       "Trông thế nào?"
+      ],
+      [
+       "cao",
+       "Thấy lửa to thì quạt nhẹ, lửa nhỏ thì quạt mạnh."
+      ],
+      [
+       "gau",
+       "Thấy nổ thì sao?"
+      ],
+      [
+       "cao",
+       "Thì ngươi đang nằm ngoài sân rồi."
+      ]
+     ]
+    },
+    {
+     "id": "lam_12",
+     "ten": "Báo cáo",
+     "loi": [
+      [
+       "meo",
+       "Báo cáo, đêm qua không có trộm."
+      ],
+      [
+       "rong",
+       "Sao trên mái có dấu chân?"
+      ],
+      [
+       "meo",
+       "Của ta, đi tìm trộm."
+      ],
+      [
+       "rong",
+       "Còn đĩa cá mất?"
+      ],
+      [
+       "meo",
+       "Tang vật. Ta tiêu hủy rồi."
+      ]
+     ]
+    },
+    {
+     "id": "lam_13",
+     "ten": "Tăng ca",
+     "loi": [
+      [
+       "soi",
+       "Hôm nay ta tăng ca."
+      ],
+      [
+       "trau",
+       "Chăm thế?"
+      ],
+      [
+       "soi",
+       "Lũ gà đòi nghe thêm một bài."
+      ],
+      [
+       "trau",
+       "Nghe xong chúng trả gì?"
+      ],
+      [
+       "soi",
+       "Trả lời là chưa hay."
+      ]
+     ]
+    },
+    {
+     "id": "lam_14",
+     "ten": "Sáng kiến",
+     "loi": [
+      [
+       "chuot",
+       "Em có sáng kiến! Đào hầm từ Kho sang ruộng."
+      ],
+      [
+       "gau",
+       "Để chở thóc à?"
+      ],
+      [
+       "chuot",
+       "Vâng, chở một chiều."
+      ],
+      [
+       "gau",
+       "Chiều nào?"
+      ],
+      [
+       "chuot",
+       "Chiều về nhà em."
+      ]
+     ]
+    },
+    {
+     "id": "lam_15",
+     "ten": "Ốm giả",
+     "loi": [
+      [
+       "meo",
+       "Khụ khụ. Ta ốm, nghỉ gác."
+      ],
+      [
+       "ly",
+       "Để tôi bắt mạch. Mạch khỏe lắm."
+      ],
+      [
+       "meo",
+       "Ốm ở đuôi."
+      ],
+      [
+       "ly",
+       "Đuôi nào? Ngươi có hai cái."
+      ],
+      [
+       "meo",
+       "Cái nào ngươi khám thì cái kia ốm."
+      ]
+     ]
+    },
+    {
+     "id": "lam_16",
+     "ten": "Bàn giao",
+     "loi": [
+      [
+       "ho",
+       "Ca đêm bàn giao cho ngươi. Có gì lạ không?"
+      ],
+      [
+       "meo",
+       "Có. Một cái bóng đi qua đi lại."
+      ],
+      [
+       "ho",
+       "Của ai?"
+      ],
+      [
+       "meo",
+       "Ta hỏi, nó không đáp. Ta gầm, nó gầm theo."
+      ],
+      [
+       "ho",
+       "Lần sau đứng xa cái đèn ra."
+      ]
+     ]
+    },
+    {
+     "id": "lam_17",
+     "ten": "Họp tổ",
+     "loi": [
+      [
+       "trau",
+       "Họp đi. Ai có ý kiến?"
+      ],
+      [
+       "rua",
+       "Lão... có..."
+      ],
+      [
+       "coc",
+       "Để mai cụ nói tiếp nhé."
+      ],
+      [
+       "rua",
+       "...ý kiến... là... đừng... họp."
+      ],
+      [
+       "trau",
+       "Thông qua!"
+      ]
+     ]
+    },
+    {
+     "id": "lam_18",
+     "ten": "Đi muộn",
+     "loi": [
+      [
+       "trau",
+       "Sao giờ mới ra ruộng?"
+      ],
+      [
+       "chuot",
+       "Em lạc đường."
+      ],
+      [
+       "trau",
+       "Từ tổ ra ruộng có một lối."
+      ],
+      [
+       "chuot",
+       "Thế mới khổ, em đi lối thứ hai."
+      ]
+     ]
+    }
+   ],
+   "o": [
+    "to",
+    "ruong",
+    "suc",
+    "mo",
+    "dan",
+    "kho"
+   ]
+  },
+  {
+   "id": "ruong",
+   "ten": "Chuyện ngoài ruộng",
+   "khu": "Linh điền",
+   "doan": [
+    {
+     "id": "ruong_01",
+     "ten": "Sâm sợ nhổ",
+     "loi": [
+      [
+       "sam",
+       "Hôm nay thứ mấy ấy nhỉ?"
+      ],
+      [
+       "thao",
+       "Hôm thu hoạch."
+      ],
+      [
+       "sam",
+       "Tớ hỏi thứ mấy cơ mà!"
+      ],
+      [
+       "thao",
+       "Thứ mấy thì cũng nhổ thôi."
+      ]
+     ]
+    },
+    {
+     "id": "ruong_02",
+     "ten": "Chín hay chưa",
+     "loi": [
+      [
+       "trau",
+       "Củ này chín chưa nhỉ?"
+      ],
+      [
+       "sam",
+       "Chưa! Chưa đâu!"
+      ],
+      [
+       "trau",
+       "Củ nào biết nói là chín rồi."
+      ],
+      [
+       "sam",
+       "..."
+      ],
+      [
+       "trau",
+       "Giờ im cũng muộn rồi."
+      ]
+     ]
+    },
+    {
+     "id": "ruong_03",
+     "ten": "Sen soi gương",
+     "loi": [
+      [
+       "sen",
+       "Hôm nay cánh ta có cong đẹp không?"
+      ],
+      [
+       "kim",
+       "Không biết."
+      ],
+      [
+       "sen",
+       "Ngươi nhìn đi chứ."
+      ],
+      [
+       "kim",
+       "Ông đây không cong cổ được. Xương sắt."
+      ]
+     ]
+    },
+    {
+     "id": "ruong_04",
+     "ten": "Tưới nhiều",
+     "loi": [
+      [
+       "chuot",
+       "Em tưới rồi, anh khỏi tưới."
+      ],
+      [
+       "trau",
+       "Tôi cũng tưới rồi."
+      ],
+      [
+       "coc",
+       "Tôi tưới từ sáng."
+      ],
+      [
+       "thao",
+       "Ai kéo ta lên bờ với!"
+      ]
+     ]
+    },
+    {
+     "id": "ruong_05",
+     "ten": "Chua",
+     "loi": [
+      [
+       "qua",
+       "Sao ai ăn tớ cũng nhăn mặt?"
+      ],
+      [
+       "ngo",
+       "Vì họ chưa ngộ."
+      ],
+      [
+       "qua",
+       "Ngộ cái gì?"
+      ],
+      [
+       "ngo",
+       "Ngộ ra là chưa chín."
+      ]
+     ]
+    },
+    {
+     "id": "ruong_06",
+     "ten": "Ngộ đạo giữa trưa",
+     "loi": [
+      [
+       "ngo",
+       "Ta là quả, hay quả là ta?"
+      ],
+      [
+       "sam",
+       "Cả hai đều bị hái."
+      ],
+      [
+       "ngo",
+       "Câu này... ta chưa nghĩ tới."
+      ],
+      [
+       "sam",
+       "Tớ nghĩ tới mỗi đêm."
+      ]
+     ]
+    },
+    {
+     "id": "ruong_07",
+     "ten": "Bón phân",
+     "loi": [
+      [
+       "trau",
+       "Hôm nay bón Linh Phì nhé."
+      ],
+      [
+       "sen",
+       "Có loại nào thơm không?"
+      ],
+      [
+       "trau",
+       "Có loại đỡ thối."
+      ],
+      [
+       "sen",
+       "Vậy bón cho bên kia, gió thổi sang là đủ rồi."
+      ]
+     ]
+    },
+    {
+     "id": "ruong_08",
+     "ten": "Mầm mới",
+     "loi": [
+      [
+       "sam",
+       "Có em mầm mới kìa. Chào em!"
+      ],
+      [
+       "thao",
+       "Đừng dọa nó."
+      ],
+      [
+       "sam",
+       "Ở đây vui lắm, chỉ có cái ngày cuối thôi."
+      ],
+      [
+       "thao",
+       "Ta bảo đừng dọa nó mà!"
+      ]
+     ]
+    },
+    {
+     "id": "ruong_09",
+     "ten": "Đọ chiều cao",
+     "loi": [
+      [
+       "truc",
+       "Hôm nay ta cao thêm một đốt."
+      ],
+      [
+       "thao",
+       "Ta cũng cao thêm."
+      ],
+      [
+       "truc",
+       "Bao nhiêu?"
+      ],
+      [
+       "thao",
+       "Đủ để che nắng cho con sâu."
+      ]
+     ]
+    },
+    {
+     "id": "ruong_10",
+     "ten": "Sâu bệnh",
+     "loi": [
+      [
+       "meo",
+       "Con sâu kia, theo ta về đồn."
+      ],
+      [
+       "thao",
+       "Khoan, nó gãi lưng cho ta."
+      ],
+      [
+       "meo",
+       "Nó đang ăn lưng ngươi."
+      ],
+      [
+       "thao",
+       "Bảo sao mát thế."
+      ]
+     ]
+    },
+    {
+     "id": "ruong_11",
+     "ten": "Hát cho cây",
+     "loi": [
+      [
+       "trau",
+       "Lớn nhanh nào em ơi, ò ó o..."
+      ],
+      [
+       "kim",
+       "Ông đây lớn rồi, thôi hát."
+      ],
+      [
+       "trau",
+       "Thấy chưa, hát có tác dụng!"
+      ],
+      [
+       "kim",
+       "Có. Ông đây lớn vì tức."
+      ]
+     ]
+    },
+    {
+     "id": "ruong_12",
+     "ten": "Nhổ nhầm",
+     "loi": [
+      [
+       "chuot",
+       "Em nhổ được củ cải to lắm!"
+      ],
+      [
+       "sam",
+       "Tớ mà là củ cải à?"
+      ],
+      [
+       "chuot",
+       "Củ cải biết nói! Quý hơn em tưởng!"
+      ],
+      [
+       "sam",
+       "Trồng tớ lại. Nhẹ tay. Đầu lên trên!"
+      ]
+     ]
+    },
+    {
+     "id": "ruong_13",
+     "ten": "Bù nhìn",
+     "loi": [
+      [
+       "hac",
+       "Sao ruộng này không có bù nhìn?"
+      ],
+      [
+       "trau",
+       "Có. Gấu đứng ngủ kia kìa."
+      ],
+      [
+       "hac",
+       "Nó có dọa được chim không?"
+      ],
+      [
+       "trau",
+       "Chim đậu lên đầu nó ba ngày rồi."
+      ]
+     ]
+    },
+    {
+     "id": "ruong_14",
+     "ten": "Hàng xóm",
+     "loi": [
+      [
+       "sam",
+       "Cây bên cạnh ngáy to quá."
+      ],
+      [
+       "qua",
+       "Đấy là gió."
+      ],
+      [
+       "sam",
+       "Gió mà nói mê đòi thêm phân à?"
+      ],
+      [
+       "qua",
+       "Thôi được, là tớ."
+      ]
+     ]
+    },
+    {
+     "id": "ruong_15",
+     "ten": "Rùa tưới",
+     "loi": [
+      [
+       "rua",
+       "Nước... tới... đây..."
+      ],
+      [
+       "thao",
+       "Cụ đi từ hôm nào thế?"
+      ],
+      [
+       "rua",
+       "Hôm... nắng."
+      ],
+      [
+       "thao",
+       "Hôm nay mưa rồi cụ ạ."
+      ],
+      [
+       "rua",
+       "Thế... lão... mang... về."
+      ]
+     ]
+    },
+    {
+     "id": "ruong_16",
+     "ten": "Cho sen đi dạo",
+     "loi": [
+      [
+       "sen",
+       "Ta muốn đi chơi."
+      ],
+      [
+       "trau",
+       "Cô có rễ mà."
+      ],
+      [
+       "sen",
+       "Thì bê cả ao theo."
+      ],
+      [
+       "trau",
+       "Để tôi hỏi cái ao có rảnh không."
+      ]
+     ]
+    },
+    {
+     "id": "ruong_17",
+     "ten": "Xem ai quý",
+     "loi": [
+      [
+       "sen",
+       "Ta quý vì ta đẹp."
+      ],
+      [
+       "qua",
+       "Tớ quý vì tớ bổ."
+      ],
+      [
+       "kim",
+       "Ông đây quý vì ông cứng."
+      ],
+      [
+       "sam",
+       "Tớ không quý đâu. Đừng ai nhìn tớ."
+      ]
+     ]
+    },
+    {
+     "id": "ruong_18",
+     "ten": "Ô mới khai",
+     "loi": [
+      [
+       "trau",
+       "Hôm nay có ô đất mới!"
+      ],
+      [
+       "coc",
+       "Đào xem có tiền không."
+      ],
+      [
+       "trau",
+       "Đất để trồng, không để đào."
+      ],
+      [
+       "coc",
+       "Thế trồng một đồng, mai xem lên mấy."
+      ]
+     ]
+    },
+    {
+     "id": "ruong_19",
+     "ten": "Cuốc mòn",
+     "loi": [
+      [
+       "trau",
+       "Bác xem hộ cái cuốc, sao nó ngắn dần?"
+      ],
+      [
+       "tr",
+       "Đất ăn."
+      ],
+      [
+       "trau",
+       "Đất cũng biết ăn à?"
+      ],
+      [
+       "tr",
+       "Biết. Còn không trả tiền."
+      ]
+     ]
+    }
+   ],
+   "o": [
+    "ruong"
+   ]
+  },
+  {
+   "id": "cau",
+   "ten": "Câu cá, câu mây",
+   "khu": "Bến Hư Không, mép đảo",
+   "doan": [
+    {
+     "id": "cau_01",
+     "ten": "Được cá chưa",
+     "loi": [
+      [
+       "bt",
+       "Ông câu được gì chưa ạ?"
+      ],
+      [
+       "ol",
+       "Được yên tĩnh."
+      ],
+      [
+       "bt",
+       "Thế giờ ông câu gì nữa?"
+      ],
+      [
+       "ol",
+       "Câu lại. Cháu vừa làm nó chạy mất."
+      ]
+     ]
+    },
+    {
+     "id": "cau_02",
+     "ten": "Câu mây",
+     "loi": [
+      [
+       "gh",
+       "Dưới mép đảo có cá đâu mà bác câu?"
+      ],
+      [
+       "ol",
+       "Lão câu mây."
+      ],
+      [
+       "gh",
+       "Mây ăn mồi gì?"
+      ],
+      [
+       "ol",
+       "Ăn thời gian. Ngồi đây lão cho ăn cả buổi rồi."
+      ]
+     ]
+    },
+    {
+     "id": "cau_03",
+     "ten": "Cắn câu",
+     "loi": [
+      [
+       "ol",
+       "Cắn rồi! To lắm!"
+      ],
+      [
+       "kh",
+       "Bỏ cái móc ra khỏi áo ta."
+      ],
+      [
+       "ol",
+       "Cá này biết nói!"
+      ],
+      [
+       "kh",
+       "Ta là khách, vừa xuống thuyền."
+      ],
+      [
+       "ol",
+       "Thôi, thả cho lớn thêm."
+      ]
+     ]
+    },
+    {
+     "id": "cau_04",
+     "ten": "Mồi câu",
+     "loi": [
+      [
+       "mn",
+       "Ông lão, hôm nay có phần của trẫm không?"
+      ],
+      [
+       "ol",
+       "Chưa được con nào."
+      ],
+      [
+       "mn",
+       "Còn hộp mồi?"
+      ],
+      [
+       "ol",
+       "Giun đấy."
+      ],
+      [
+       "mn",
+       "Trẫm rút lại lòng thương."
+      ]
+     ]
+    },
+    {
+     "id": "cau_05",
+     "ten": "Con cá năm xưa",
+     "loi": [
+      [
+       "ol",
+       "Năm xưa lão câu được con cá dài thế này."
+      ],
+      [
+       "be",
+       "Hôm qua ông bảo dài thế kia mà?"
+      ],
+      [
+       "ol",
+       "Nó còn lớn mà cháu."
+      ],
+      [
+       "be",
+       "Lớn trong bụng ông ạ?"
+      ]
+     ]
+    },
+    {
+     "id": "cau_06",
+     "ten": "Rồng ngồi nhờ",
+     "loi": [
+      [
+       "rong",
+       "Ngồi câu một mình buồn không?"
+      ],
+      [
+       "ol",
+       "Không buồn."
+      ],
+      [
+       "rong",
+       "Để ta gọi mưa cho cá nổi."
+      ],
+      [
+       "ol",
+       "Đừng! Lão... Thôi, ướt rồi."
+      ]
+     ]
+    },
+    {
+     "id": "cau_07",
+     "ten": "Cần câu mới",
+     "loi": [
+      [
+       "tr",
+       "Cần sắt. Bền."
+      ],
+      [
+       "ol",
+       "Nặng thế này sao lão nhấc?"
+      ],
+      [
+       "tr",
+       "Không cần nhấc."
+      ],
+      [
+       "ol",
+       "Thế cá cắn thì sao?"
+      ],
+      [
+       "tr",
+       "Cá nhấc."
+      ]
+     ]
+    },
+    {
+     "id": "cau_08",
+     "ten": "Cáo hỏi vay",
+     "loi": [
+      [
+       "cao",
+       "Ông lão, bán cho ta con cá."
+      ],
+      [
+       "ol",
+       "Lão chưa câu được."
+      ],
+      [
+       "cao",
+       "Thì ta trả trước, ngươi câu sau."
+      ],
+      [
+       "ol",
+       "Lão nhận từ hồi còn trẻ, giờ vẫn nợ ba đời khách."
+      ]
+     ]
+    },
+    {
+     "id": "cau_09",
+     "ten": "Trà nguội",
+     "loi": [
+      [
+       "bc",
+       "Bác ơi trà nguội rồi, để tôi thay ấm khác."
+      ],
+      [
+       "ol",
+       "Đừng, con cá đang nhìn."
+      ],
+      [
+       "bc",
+       "Con nào?"
+      ],
+      [
+       "ol",
+       "Con trong ấm. Lão thả vào để tập."
+      ]
+     ]
+    },
+    {
+     "id": "cau_10",
+     "ten": "Câu được giày",
+     "loi": [
+      [
+       "ol",
+       "Hôm nay được thật rồi!"
+      ],
+      [
+       "be",
+       "Cái giày ạ?"
+      ],
+      [
+       "ol",
+       "Hôm qua được chiếc trái. Hôm nay chiếc phải."
+      ],
+      [
+       "be",
+       "Mai chắc được cái chân!"
+      ],
+      [
+       "ol",
+       "Thôi, mai lão nghỉ."
+      ]
+     ]
+    },
+    {
+     "id": "cau_11",
+     "ten": "Hạc xem câu",
+     "loi": [
+      [
+       "hac",
+       "Người câu kiểu này đến bao giờ?"
+      ],
+      [
+       "ol",
+       "Thế ngươi câu thế nào?"
+      ],
+      [
+       "hac",
+       "Đứng một chân, chờ."
+      ],
+      [
+       "ol",
+       "Được con nào chưa?"
+      ],
+      [
+       "hac",
+       "Được cái mỏi chân."
+      ]
+     ]
+    },
+    {
+     "id": "cau_12",
+     "ten": "Câu được vì sao",
+     "loi": [
+      [
+       "ol",
+       "Đêm qua lão câu được một vì sao!"
+      ],
+      [
+       "ts",
+       "Đâu, cho tại hạ xem!"
+      ],
+      [
+       "ol",
+       "Lão thả lại rồi."
+      ],
+      [
+       "ts",
+       "Sao bác thả?"
+      ],
+      [
+       "ol",
+       "Nó còn bé, chưa biết sáng."
+      ]
+     ]
+    },
+    {
+     "id": "cau_13",
+     "ten": "Đổi nghề",
+     "loi": [
+      [
+       "coc",
+       "Bác câu cả đời được mấy đồng?"
+      ],
+      [
+       "ol",
+       "Không đồng nào."
+      ],
+      [
+       "coc",
+       "Sao không đổi nghề?"
+      ],
+      [
+       "ol",
+       "Nghề này lão chưa làm được, bỏ sao cam tâm."
+      ]
+     ]
+    },
+    {
+     "id": "cau_14",
+     "ten": "Dây rối",
+     "loi": [
+      [
+       "cho",
+       "Ông ơi em gỡ dây câu giúp ông!"
+      ],
+      [
+       "ol",
+       "Đừng, dây đang thẳng."
+      ],
+      [
+       "cho",
+       "Em gỡ xong rồi ạ!"
+      ],
+      [
+       "ol",
+       "Đẹp lắm. Giờ gỡ ngươi ra khỏi dây."
+      ]
+     ]
+    },
+    {
+     "id": "cau_15",
+     "ten": "Thi câu",
+     "loi": [
+      [
+       "gau",
+       "Tớ câu bằng tay, được luôn này!"
+      ],
+      [
+       "ol",
+       "Cá đấy à?"
+      ],
+      [
+       "gau",
+       "Không, tay ông Gánh Hàng."
+      ],
+      [
+       "gh",
+       "Tôi đang rửa mặt!"
+      ]
+     ]
+    }
+   ],
+   "o": [
+    "ben"
+   ]
+  },
+  {
+   "id": "hoc",
+   "ten": "Học hành, thơ phú",
+   "khu": "Vườn dạo, hồ",
+   "doan": [
+    {
+     "id": "hoc_01",
+     "ten": "Bài thơ mới",
+     "loi": [
+      [
+       "ts",
+       "Tại hạ vừa làm bài thơ tặng mây."
+      ],
+      [
+       "dao",
+       "Đọc đi!"
+      ],
+      [
+       "ts",
+       "Mây ơi mây à, mây trắng như... mây."
+      ],
+      [
+       "dao",
+       "Ta rụng đây."
+      ]
+     ]
+    },
+    {
+     "id": "hoc_02",
+     "ten": "Thi lần thứ chín",
+     "loi": [
+      [
+       "bc",
+       "Năm nay cậu thi nữa không?"
+      ],
+      [
+       "ts",
+       "Thi chứ. Tám lần trước là để làm quen."
+      ],
+      [
+       "bc",
+       "Quen gì?"
+      ],
+      [
+       "ts",
+       "Quen đường đi. Giờ tại hạ nhắm mắt cũng tới trường thi."
+      ],
+      [
+       "bc",
+       "Bảo sao trượt."
+      ]
+     ]
+    },
+    {
+     "id": "hoc_03",
+     "ten": "Dạy hổ đọc",
+     "loi": [
+      [
+       "ts",
+       "Chữ này đọc là \"phi\", nghĩa là bay."
+      ],
+      [
+       "ho",
+       "Phi!"
+      ],
+      [
+       "ts",
+       "Giỏi! Hiểu chưa?"
+      ],
+      [
+       "ho",
+       "Hiểu rồi. Sao vẫn chưa bay?"
+      ]
+     ]
+    },
+    {
+     "id": "hoc_04",
+     "ten": "Trẻ học bài",
+     "loi": [
+      [
+       "ts",
+       "Một cộng một bằng mấy?"
+      ],
+      [
+       "bt",
+       "Bằng hai cái kẹo ạ."
+      ],
+      [
+       "ts",
+       "Ta không hỏi kẹo."
+      ],
+      [
+       "bt",
+       "Thế thì cháu không tính."
+      ]
+     ]
+    },
+    {
+     "id": "hoc_05",
+     "ten": "Sách ăn được",
+     "loi": [
+      [
+       "nai",
+       "Sách của anh ngon quá."
+      ],
+      [
+       "ts",
+       "Trả đây! Tập thơ của tại hạ!"
+      ],
+      [
+       "nai",
+       "Tớ ăn hết trang có vần rồi."
+      ],
+      [
+       "ts",
+       "Có trang nào có vần à?"
+      ]
+     ]
+    },
+    {
+     "id": "hoc_06",
+     "ten": "Câu đối",
+     "loi": [
+      [
+       "ts",
+       "Tại hạ ra vế: \"Trâu trắng trông trăng trên trời\"."
+      ],
+      [
+       "trau",
+       "Tôi màu xanh."
+      ],
+      [
+       "ts",
+       "Đối đi."
+      ],
+      [
+       "trau",
+       "Tôi không nhìn trời, tôi nhìn cỏ."
+      ],
+      [
+       "ts",
+       "Đối chỉnh quá!"
+      ]
+     ]
+    },
+    {
+     "id": "hoc_07",
+     "ten": "Ngộ đạo bằng quả",
+     "loi": [
+      [
+       "ts",
+       "Ăn quả này là ngộ đạo thật sao?"
+      ],
+      [
+       "ngo",
+       "Ngươi ngộ ra điều gì?"
+      ],
+      [
+       "ts",
+       "Răng tại hạ yếu."
+      ],
+      [
+       "ngo",
+       "Biết mình là bước đầu."
+      ]
+     ]
+    },
+    {
+     "id": "hoc_08",
+     "ten": "Chữ xấu",
+     "loi": [
+      [
+       "ly",
+       "Đơn thuốc này tôi viết rõ lắm mà."
+      ],
+      [
+       "ts",
+       "Tại hạ đọc là \"luộc ông thợ rèn\"."
+      ],
+      [
+       "ly",
+       "\"Uống trước giờ ngủ\"!"
+      ],
+      [
+       "ts",
+       "May, bác ấy vừa chạy thoát."
+      ]
+     ]
+    },
+    {
+     "id": "hoc_09",
+     "ten": "Nghiên mực",
+     "loi": [
+      [
+       "bt",
+       "Thầy ơi, sao mặt thầy đen thế?"
+      ],
+      [
+       "ts",
+       "Tại hạ ngủ quên trên nghiên mực."
+      ],
+      [
+       "bt",
+       "Trông như viết được chữ ấy ạ."
+      ],
+      [
+       "ts",
+       "Chữ gì?"
+      ],
+      [
+       "bt",
+       "Chữ \"lười\"."
+      ]
+     ]
+    },
+    {
+     "id": "hoc_10",
+     "ten": "Học thuộc",
+     "loi": [
+      [
+       "be",
+       "Nhân chi sơ, tính bản... bản..."
+      ],
+      [
+       "ts",
+       "Bản gì nào?"
+      ],
+      [
+       "be",
+       "Bán chè!"
+      ],
+      [
+       "bc",
+       "Con bé này học được đấy."
+      ]
+     ]
+    },
+    {
+     "id": "hoc_11",
+     "ten": "Rùa giảng",
+     "loi": [
+      [
+       "rua",
+       "Ngày... xưa..."
+      ],
+      [
+       "bt",
+       "Dạ!"
+      ],
+      [
+       "rua",
+       "Có... một..."
+      ],
+      [
+       "bt",
+       "Dạ!"
+      ],
+      [
+       "rua",
+       "Hết... giờ. Mai... kể... tiếp."
+      ]
+     ]
+    },
+    {
+     "id": "hoc_12",
+     "ten": "Tập viết",
+     "loi": [
+      [
+       "gau",
+       "Tớ viết tên tớ này."
+      ],
+      [
+       "ts",
+       "Đây là một vòng tròn."
+      ],
+      [
+       "gau",
+       "Tên tớ là Ú mà."
+      ],
+      [
+       "ts",
+       "Còn cái dấu?"
+      ],
+      [
+       "gau",
+       "Ở nhà trông em."
+      ]
+     ]
+    },
+    {
+     "id": "hoc_13",
+     "ten": "Thư tình hộ",
+     "loi": [
+      [
+       "gh",
+       "Cậu viết hộ tôi lá thư cho cô bên phố chợ."
+      ],
+      [
+       "ts",
+       "Viết thế nào?"
+      ],
+      [
+       "gh",
+       "Viết là tôi mến cô ấy."
+      ],
+      [
+       "ts",
+       "Xong. Hết hai trang."
+      ],
+      [
+       "gh",
+       "Sao dài thế?"
+      ],
+      [
+       "ts",
+       "Trang rưỡi khen tại hạ viết hay."
+      ]
+     ]
+    },
+    {
+     "id": "hoc_14",
+     "ten": "Đọc sách đêm",
+     "loi": [
+      [
+       "ts",
+       "Đêm qua tại hạ đọc sách tới sáng."
+      ],
+      [
+       "tn",
+       "Đọc sách gì hay thế?"
+      ],
+      [
+       "ts",
+       "Không biết, đèn tắt từ đầu hôm."
+      ],
+      [
+       "tn",
+       "Sao anh không đi ngủ?"
+      ],
+      [
+       "ts",
+       "Sách mở rồi, gập lại phí."
+      ]
+     ]
+    },
+    {
+     "id": "hoc_15",
+     "ten": "Triết lý bên hồ",
+     "loi": [
+      [
+       "ngo",
+       "Lá rơi vì gió, hay gió đến vì lá rơi?"
+      ],
+      [
+       "bui",
+       "Lá rơi vì con nai vừa húc."
+      ],
+      [
+       "nai",
+       "Tớ xin lỗi."
+      ],
+      [
+       "ngo",
+       "Nai húc vì duyên, hay..."
+      ],
+      [
+       "nai",
+       "Vì ngứa đầu."
+      ]
+     ]
+    },
+    {
+     "id": "hoc_16",
+     "ten": "Bình thơ",
+     "loi": [
+      [
+       "ts",
+       "Hoa cười, liễu khóc, tại hạ... tại hạ..."
+      ],
+      [
+       "cd",
+       "Tại hạ sao?"
+      ],
+      [
+       "ts",
+       "Tại hạ bí."
+      ],
+      [
+       "cd",
+       "Câu này hay nhất bài đấy."
+      ]
+     ]
+    }
+   ],
+   "o": [
+    "vuon"
+   ]
+  },
+  {
+   "id": "tre",
+   "ten": "Trẻ con nghịch",
+   "khu": "Khu dân cư, sân Điện Lõi",
+   "doan": [
+    {
+     "id": "tre_01",
+     "ten": "Trốn tìm",
+     "loi": [
+      [
+       "bt",
+       "Tớ đếm tới mười nhé!"
+      ],
+      [
+       "be",
+       "Cậu biết đếm tới mười đâu."
+      ],
+      [
+       "bt",
+       "Một, hai, ba, nhiều! Tớ đi tìm đây!"
+      ],
+      [
+       "be",
+       "Khoan, tớ còn đứng đây mà!"
+      ]
+     ]
+    },
+    {
+     "id": "tre_02",
+     "ten": "Trốn sau gấu",
+     "loi": [
+      [
+       "bt",
+       "Cậu ra đi, tớ thấy cậu sau tảng đá rồi!"
+      ],
+      [
+       "gau",
+       "Tớ không phải tảng đá."
+      ],
+      [
+       "bt",
+       "Tảng đá biết nói!"
+      ],
+      [
+       "be",
+       "Ơ kìa, thế là lộ hết cả hai bọn tớ!"
+      ]
+     ]
+    },
+    {
+     "id": "tre_03",
+     "ten": "Làm chủ nhân",
+     "loi": [
+      [
+       "be",
+       "Tớ làm chủ nhân, cậu làm linh thú."
+      ],
+      [
+       "bt",
+       "Tớ làm việc gì?"
+      ],
+      [
+       "be",
+       "Cậu nằm ngủ."
+      ],
+      [
+       "bt",
+       "Giống thật ghê!"
+      ]
+     ]
+    },
+    {
+     "id": "tre_04",
+     "ten": "Cưỡi trâu",
+     "loi": [
+      [
+       "bt",
+       "Chú trâu ơi cho cháu cưỡi!"
+      ],
+      [
+       "trau",
+       "Đi đâu?"
+      ],
+      [
+       "bt",
+       "Đi thật nhanh ạ!"
+      ],
+      [
+       "trau",
+       "Thế thì cháu xuống chạy đi."
+      ]
+     ]
+    },
+    {
+     "id": "tre_05",
+     "ten": "Kẹo",
+     "loi": [
+      [
+       "be",
+       "Cậu cho tớ kẹo, tớ kể bí mật cho."
+      ],
+      [
+       "bt",
+       "Đây. Bí mật gì?"
+      ],
+      [
+       "be",
+       "Tớ thích kẹo."
+      ],
+      [
+       "bt",
+       "Cái đó cả đảo biết!"
+      ]
+     ]
+    },
+    {
+     "id": "tre_06",
+     "ten": "Đuổi gà",
+     "loi": [
+      [
+       "bt",
+       "Đuổi con gà kia đi!"
+      ],
+      [
+       "ga",
+       "Ai đuổi ai?"
+      ],
+      [
+       "bt",
+       "Dạ... cháu đang tập chạy ạ."
+      ],
+      [
+       "ga",
+       "Để ta tập cùng."
+      ]
+     ]
+    },
+    {
+     "id": "tre_07",
+     "ten": "Hỏi tuổi",
+     "loi": [
+      [
+       "be",
+       "Cụ rùa ơi, cụ bao nhiêu tuổi?"
+      ],
+      [
+       "rua",
+       "Để... lão... đếm..."
+      ],
+      [
+       "be",
+       "Cháu đi ăn cơm rồi quay lại nhé."
+      ],
+      [
+       "rua",
+       "Ăn... hai... bát... đi... cháu."
+      ]
+     ]
+    },
+    {
+     "id": "tre_08",
+     "ten": "Răng sún",
+     "loi": [
+      [
+       "bt",
+       "Răng tớ rụng rồi, ném lên mái cho mau mọc."
+      ],
+      [
+       "chuot",
+       "Ai ném răng vào nhà em?"
+      ],
+      [
+       "bt",
+       "Ơ, chuột ở trên mái à?"
+      ],
+      [
+       "chuot",
+       "Em vừa dọn lên hôm qua cho yên tĩnh."
+      ]
+     ]
+    },
+    {
+     "id": "tre_09",
+     "ten": "Hai cái đuôi",
+     "loi": [
+      [
+       "be",
+       "Sao mèo có hai cái đuôi ạ?"
+      ],
+      [
+       "meo",
+       "Một cái để vẫy, một cái để khinh."
+      ],
+      [
+       "be",
+       "Cái nào đang vẫy cháu đấy?"
+      ],
+      [
+       "meo",
+       "Đố ngươi biết."
+      ]
+     ]
+    },
+    {
+     "id": "tre_10",
+     "ten": "Thả diều",
+     "loi": [
+      [
+       "bt",
+       "Diều của tớ cao nhất đảo!"
+      ],
+      [
+       "hac",
+       "Ta không phải diều."
+      ],
+      [
+       "bt",
+       "Thế sao có dây?"
+      ],
+      [
+       "hac",
+       "Dây ở chân ta từ sáng. Gỡ giúp, ta bay nhầm ba vòng rồi."
+      ]
+     ]
+    },
+    {
+     "id": "tre_11",
+     "ten": "Bẻ măng",
+     "loi": [
+      [
+       "be",
+       "Tớ đo chiều cao với cây măng này."
+      ],
+      [
+       "truc",
+       "Hôm nay bằng nhau."
+      ],
+      [
+       "be",
+       "Mai tớ ăn nhiều cơm!"
+      ],
+      [
+       "truc",
+       "Mai ta cao hơn cái nhà. Xin lỗi trước."
+      ]
+     ]
+    },
+    {
+     "id": "tre_12",
+     "ten": "Giấu đồ",
+     "loi": [
+      [
+       "bt",
+       "Tớ giấu giày của ông lão rồi!"
+      ],
+      [
+       "be",
+       "Giấu ở đâu?"
+      ],
+      [
+       "bt",
+       "Ném xuống mép đảo."
+      ],
+      [
+       "be",
+       "Bảo sao hôm nay ông câu được giày!"
+      ]
+     ]
+    },
+    {
+     "id": "tre_13",
+     "ten": "Dọa ma",
+     "loi": [
+      [
+       "bt",
+       "Ú òa!"
+      ],
+      [
+       "ho",
+       "Á!"
+      ],
+      [
+       "bt",
+       "Chú là hổ mà cũng sợ à?"
+      ],
+      [
+       "ho",
+       "Anh đây hét để cháu vui."
+      ],
+      [
+       "bt",
+       "Chú xuống khỏi cây đi ạ."
+      ]
+     ]
+    },
+    {
+     "id": "tre_14",
+     "ten": "Đòi bế",
+     "loi": [
+      [
+       "be",
+       "Gấu ơi bế cháu."
+      ],
+      [
+       "gau",
+       "Bế rồi tớ ngủ quên thì sao?"
+      ],
+      [
+       "be",
+       "Thì cháu có cái giường."
+      ],
+      [
+       "gau",
+       "Hợp lý. Lên đây."
+      ]
+     ]
+    },
+    {
+     "id": "tre_15",
+     "ten": "Hỏi vặn",
+     "loi": [
+      [
+       "bt",
+       "Sao trời lại xanh ạ?"
+      ],
+      [
+       "ts",
+       "Vì cao."
+      ],
+      [
+       "bt",
+       "Sao cao thì xanh?"
+      ],
+      [
+       "ts",
+       "Vì xa."
+      ],
+      [
+       "bt",
+       "Sao xa lại cao?"
+      ],
+      [
+       "ts",
+       "Vì đến giờ cháu đi ngủ rồi."
+      ]
+     ]
+    },
+    {
+     "id": "tre_16",
+     "ten": "Trồng kẹo",
+     "loi": [
+      [
+       "be",
+       "Tớ trồng cái kẹo ở đây, mai ra cây kẹo."
+      ],
+      [
+       "bui",
+       "Kiến đang ăn đấy."
+      ],
+      [
+       "be",
+       "Kiến tưới cây giúp tớ!"
+      ],
+      [
+       "bui",
+       "Ừ thì... tưới bằng miệng."
+      ]
+     ]
+    },
+    {
+     "id": "tre_17",
+     "ten": "Bắt chước",
+     "loi": [
+      [
+       "bt",
+       "Ộp!"
+      ],
+      [
+       "coc",
+       "Ộp."
+      ],
+      [
+       "bt",
+       "Ộp ộp!"
+      ],
+      [
+       "coc",
+       "Cháu vừa hứa trả ta hai đồng đấy."
+      ],
+      [
+       "bt",
+       "Cháu không biết tiếng cóc!"
+      ],
+      [
+       "coc",
+       "Muộn rồi."
+      ]
+     ]
+    }
+   ],
+   "o": [
+    "cu",
+    "loi"
+   ]
+  },
+  {
+   "id": "thu",
+   "ten": "Linh thú với nhau",
+   "khu": "Tổ Linh Thú",
+   "doan": [
+    {
+     "id": "thu_01",
+     "ten": "Đếm đuôi",
+     "loi": [
+      [
+       "cao",
+       "Một, hai, ba... tám. Lại thiếu một!"
+      ],
+      [
+       "meo",
+       "Ngươi ngồi lên nó rồi."
+      ],
+      [
+       "cao",
+       "Chín! Đủ rồi!"
+      ],
+      [
+       "meo",
+       "Cái thứ chín là đuôi ta."
+      ]
+     ]
+    },
+    {
+     "id": "thu_02",
+     "ten": "Học bay",
+     "loi": [
+      [
+       "ho",
+       "Hôm nay anh đây bay được rồi!"
+      ],
+      [
+       "soi",
+       "Bao xa?"
+      ],
+      [
+       "ho",
+       "Từ nóc nhà xuống đất."
+      ],
+      [
+       "soi",
+       "Cái đó gọi là rơi."
+      ],
+      [
+       "ho",
+       "Rơi có vỗ cánh!"
+      ]
+     ]
+    },
+    {
+     "id": "thu_03",
+     "ten": "Ai to hơn",
+     "loi": [
+      [
+       "gau",
+       "Tớ to nhất tổ."
+      ],
+      [
+       "trau",
+       "Tôi nặng hơn."
+      ],
+      [
+       "gau",
+       "Tớ cao hơn."
+      ],
+      [
+       "chuot",
+       "Em ăn nhiều nhất."
+      ],
+      [
+       "gau",
+       "Cái đó thì bọn tớ chịu."
+      ]
+     ]
+    },
+    {
+     "id": "thu_04",
+     "ten": "Mượn mây",
+     "loi": [
+      [
+       "rong",
+       "Cho ta mượn đám mây trên cổ ngươi."
+      ],
+      [
+       "trau",
+       "Đây là khăn mặt."
+      ],
+      [
+       "rong",
+       "Mây của ta bị thủng, ngồi lọt mông."
+      ],
+      [
+       "trau",
+       "Thôi được. Giặt rồi trả nhé."
+      ]
+     ]
+    },
+    {
+     "id": "thu_05",
+     "ten": "Cóc đoán lộc",
+     "loi": [
+      [
+       "chuot",
+       "Anh cóc, hôm nay em có lộc không?"
+      ],
+      [
+       "coc",
+       "Há miệng ra ta xem."
+      ],
+      [
+       "chuot",
+       "A..."
+      ],
+      [
+       "coc",
+       "Có. Hạt thóc hôm qua ngươi giấu ta ở răng hàm."
+      ]
+     ]
+    },
+    {
+     "id": "thu_06",
+     "ten": "Ngủ trưa",
+     "loi": [
+      [
+       "meo",
+       "Chỗ nắng này của ta."
+      ],
+      [
+       "cao",
+       "Ta nằm trước."
+      ],
+      [
+       "meo",
+       "Nắng dời sang đây rồi."
+      ],
+      [
+       "cao",
+       "Thế thì chỗ ngươi mới là chỗ cũ của ta."
+      ],
+      [
+       "rua",
+       "Lão... nằm... từ... hôm... qua."
+      ]
+     ]
+    },
+    {
+     "id": "thu_07",
+     "ten": "Sói hú",
+     "loi": [
+      [
+       "soi",
+       "Hú u u..."
+      ],
+      [
+       "ho",
+       "Nhớ nhà à?"
+      ],
+      [
+       "soi",
+       "Không, giẫm phải gai."
+      ],
+      [
+       "ho",
+       "Thế mà ta vừa rơi nước mắt."
+      ]
+     ]
+    },
+    {
+     "id": "thu_08",
+     "ten": "Hổ và mèo",
+     "loi": [
+      [
+       "meo",
+       "Xét vai vế, ngươi phải gọi ta là thầy."
+      ],
+      [
+       "ho",
+       "Dựa vào đâu?"
+      ],
+      [
+       "meo",
+       "Ngày xưa ta dạy hổ mọi thứ, trừ trèo cây."
+      ],
+      [
+       "ho",
+       "Bảo sao hôm qua anh đây kẹt trên đó."
+      ]
+     ]
+    },
+    {
+     "id": "thu_09",
+     "ten": "Rồng nóng tính",
+     "loi": [
+      [
+       "rong",
+       "Ta không nóng tính!"
+      ],
+      [
+       "gau",
+       "Bụi cây sau lưng ngươi đang cháy."
+      ],
+      [
+       "rong",
+       "Đấy là nó nóng tính."
+      ],
+      [
+       "bui",
+       "Ta vô can!"
+      ]
+     ]
+    },
+    {
+     "id": "thu_10",
+     "ten": "Cá cược",
+     "loi": [
+      [
+       "coc",
+       "Cược một đồng, rùa tới sân trước trưa."
+      ],
+      [
+       "cao",
+       "Trưa hôm nào?"
+      ],
+      [
+       "coc",
+       "Ngươi khôn đấy."
+      ],
+      [
+       "rua",
+       "Lão... đang... chạy... mà."
+      ]
+     ]
+    },
+    {
+     "id": "thu_11",
+     "ten": "Khoe lông",
+     "loi": [
+      [
+       "soi",
+       "Dạo này lông ta mượt nhỉ?"
+      ],
+      [
+       "cao",
+       "Dùng gì đấy?"
+      ],
+      [
+       "soi",
+       "Lũ gà rỉa cho."
+      ],
+      [
+       "cao",
+       "Sói để gà chải đầu. Tổ tiên ngươi biết chưa?"
+      ]
+     ]
+    },
+    {
+     "id": "thu_12",
+     "ten": "Chuột sợ mèo",
+     "loi": [
+      [
+       "chuot",
+       "Anh mèo ơi, anh có định bắt em không?"
+      ],
+      [
+       "meo",
+       "Mấy giờ rồi?"
+      ],
+      [
+       "chuot",
+       "Dạ quá trưa."
+      ],
+      [
+       "meo",
+       "Hết giờ làm. Ngươi đi đi."
+      ]
+     ]
+    },
+    {
+     "id": "thu_13",
+     "ten": "Tổ chật",
+     "loi": [
+      [
+       "gau",
+       "Đêm qua ai gác chân lên bụng tớ?"
+      ],
+      [
+       "trau",
+       "Tôi tưởng gối."
+      ],
+      [
+       "gau",
+       "Tớ tưởng chăn."
+      ],
+      [
+       "rong",
+       "Ta là chăn. Các ngươi kéo ta cả đêm."
+      ]
+     ]
+    },
+    {
+     "id": "thu_14",
+     "ten": "Bí quyết trường thọ",
+     "loi": [
+      [
+       "ho",
+       "Cụ rùa sống lâu nhờ gì?"
+      ],
+      [
+       "rua",
+       "Nhờ... không... vội."
+      ],
+      [
+       "ho",
+       "Thế lúc nguy hiểm thì sao?"
+      ],
+      [
+       "rua",
+       "Vào... nhà. Đóng... cửa."
+      ]
+     ]
+    },
+    {
+     "id": "thu_15",
+     "ten": "Quà sinh nhật",
+     "loi": [
+      [
+       "cao",
+       "Hôm nay sinh nhật ta."
+      ],
+      [
+       "trau",
+       "Hôm qua cũng sinh nhật cô."
+      ],
+      [
+       "cao",
+       "Mỗi cái đuôi một ngày."
+      ],
+      [
+       "trau",
+       "Vậy là còn bảy hôm nữa. Để tôi để dành cỏ."
+      ]
+     ]
+    },
+    {
+     "id": "thu_16",
+     "ten": "Vai diễn",
+     "loi": [
+      [
+       "soi",
+       "Lại có người hỏi ta có ăn thịt cừu không."
+      ],
+      [
+       "trau",
+       "Anh đáp sao?"
+      ],
+      [
+       "soi",
+       "Ta bảo ta ăn cháo."
+      ],
+      [
+       "trau",
+       "Họ tin không?"
+      ],
+      [
+       "soi",
+       "Họ hỏi cháo gì."
+      ]
+     ]
+    },
+    {
+     "id": "thu_17",
+     "ten": "Nói xấu",
+     "loi": [
+      [
+       "cao",
+       "Ta nghe nói có kẻ bảo ta kiêu."
+      ],
+      [
+       "meo",
+       "Ai mà to gan thế?"
+      ],
+      [
+       "cao",
+       "Ngươi."
+      ],
+      [
+       "meo",
+       "Ta khen. Ta chỉ kính trọng kẻ kiêu."
+      ]
+     ]
+    }
+   ],
+   "o": [
+    "to"
+   ]
+  },
+  {
+   "id": "nha",
+   "ten": "Gà, nai, mèo nhà, chó",
+   "khu": "Linh súc viên",
+   "doan": [
+    {
+     "id": "nha_01",
+     "ten": "Trứng mất",
+     "loi": [
+      [
+       "ga",
+       "Quả trứng của ta đâu?"
+      ],
+      [
+       "cho",
+       "Em không biết ạ!"
+      ],
+      [
+       "ga",
+       "Sao mép ngươi vàng?"
+      ],
+      [
+       "cho",
+       "Em... em cười tươi quá ạ."
+      ]
+     ]
+    },
+    {
+     "id": "nha_02",
+     "ten": "Mèo làm vua",
+     "loi": [
+      [
+       "mn",
+       "Trẫm cho phép ngươi gãi cằm trẫm."
+      ],
+      [
+       "tn",
+       "Đa tạ bệ hạ."
+      ],
+      [
+       "mn",
+       "Đủ rồi. Lui ra."
+      ],
+      [
+       "tn",
+       "Người vẫn đang gừ gừ mà?"
+      ],
+      [
+       "mn",
+       "Đó là trẫm đang phê tấu chương."
+      ]
+     ]
+    },
+    {
+     "id": "nha_03",
+     "ten": "Chó đuổi đuôi",
+     "loi": [
+      [
+       "cho",
+       "Có kẻ theo sau em!"
+      ],
+      [
+       "tho",
+       "Đuôi cậu đấy."
+      ],
+      [
+       "cho",
+       "Em chạy nhanh nó cũng chạy nhanh!"
+      ],
+      [
+       "tho",
+       "Cậu thử dừng lại đi."
+      ],
+      [
+       "cho",
+       "Nó cũng dừng! Nó khôn lắm!"
+      ]
+     ]
+    },
+    {
+     "id": "nha_04",
+     "ten": "Sừng nai",
+     "loi": [
+      [
+       "nai",
+       "Sừng tớ dài thêm rồi này."
+      ],
+      [
+       "hac",
+       "Đẹp. Có quả gì kìa."
+      ],
+      [
+       "nai",
+       "Đấy là áo của cô hàng trà, tớ đi qua dây phơi."
+      ],
+      [
+       "hac",
+       "Rất hợp mùa."
+      ]
+     ]
+    },
+    {
+     "id": "nha_05",
+     "ten": "Gà gáy",
+     "loi": [
+      [
+       "bc",
+       "Sao hôm nay không nghe gà gáy?"
+      ],
+      [
+       "ga",
+       "Ta đình công."
+      ],
+      [
+       "bc",
+       "Thế ai gọi cả đảo dậy?"
+      ],
+      [
+       "ga",
+       "Thì ngươi đang dậy đấy thôi."
+      ]
+     ]
+    },
+    {
+     "id": "nha_06",
+     "ten": "Thỏ thi chạy",
+     "loi": [
+      [
+       "tho",
+       "Cụ rùa, thi lại không? Tổ tiên tớ thua một lần rồi."
+      ],
+      [
+       "rua",
+       "Thi..."
+      ],
+      [
+       "tho",
+       "Tớ về đích rồi nhé!"
+      ],
+      [
+       "rua",
+       "...thì... thi. Đích... ở... đằng... này... mà."
+      ]
+     ]
+    },
+    {
+     "id": "nha_07",
+     "ten": "Chó giữ nhà",
+     "loi": [
+      [
+       "cho",
+       "Gâu! Có người lạ!"
+      ],
+      [
+       "gh",
+       "Tôi nuôi chú mà!"
+      ],
+      [
+       "cho",
+       "Hôm nay ông đội nón mới!"
+      ],
+      [
+       "gh",
+       "Thế tối nay đổi nón mới cho ăn à?"
+      ],
+      [
+       "cho",
+       "Dạ, chào ông chủ ạ!"
+      ]
+     ]
+    },
+    {
+     "id": "nha_08",
+     "ten": "Hạc đứng một chân",
+     "loi": [
+      [
+       "tho",
+       "Sao anh đứng một chân?"
+      ],
+      [
+       "hac",
+       "Chân kia để dành."
+      ],
+      [
+       "tho",
+       "Để dành làm gì?"
+      ],
+      [
+       "hac",
+       "Lúc mỏi thì đổi. Ngươi đứng hai chân thì đổi bằng gì?"
+      ]
+     ]
+    },
+    {
+     "id": "nha_09",
+     "ten": "Lông gà",
+     "loi": [
+      [
+       "ga",
+       "Ai lấy lông của ta?"
+      ],
+      [
+       "ts",
+       "Tại hạ làm bút."
+      ],
+      [
+       "ga",
+       "Viết được gì hay chưa?"
+      ],
+      [
+       "ts",
+       "Chưa."
+      ],
+      [
+       "ga",
+       "Trả lông đây."
+      ]
+     ]
+    },
+    {
+     "id": "nha_10",
+     "ten": "Mèo nhà gặp mèo linh",
+     "loi": [
+      [
+       "mn",
+       "Ngươi có hai đuôi à? Phàm ăn quá."
+      ],
+      [
+       "meo",
+       "Ngươi có một đuôi, đủ dùng không?"
+      ],
+      [
+       "mn",
+       "Trẫm có người vẫy hộ."
+      ],
+      [
+       "meo",
+       "...Còn tuyển người không?"
+      ]
+     ]
+    },
+    {
+     "id": "nha_11",
+     "ten": "Thỏ và cà rốt",
+     "loi": [
+      [
+       "sam",
+       "Đừng nhìn tớ như thế. Tớ không phải cà rốt!"
+      ],
+      [
+       "tho",
+       "Màu giống mà."
+      ],
+      [
+       "sam",
+       "Tớ là sâm! Đắng lắm!"
+      ],
+      [
+       "tho",
+       "Tớ nếm thử tí thôi."
+      ]
+     ]
+    },
+    {
+     "id": "nha_12",
+     "ten": "Khen chó",
+     "loi": [
+      [
+       "be",
+       "Cún ngoan quá!"
+      ],
+      [
+       "cho",
+       "Em á? Em ngoan á?"
+      ],
+      [
+       "be",
+       "Ừ, ngoan nhất đảo."
+      ],
+      [
+       "cho",
+       "Em phải đi báo cho mọi người!"
+      ]
+     ]
+    },
+    {
+     "id": "nha_13",
+     "ten": "Nai lạc",
+     "loi": [
+      [
+       "nai",
+       "Tớ đang tìm bạn nai trong hồ."
+      ],
+      [
+       "hac",
+       "Đó là bóng ngươi."
+      ],
+      [
+       "nai",
+       "Thảo nào tớ mời ăn cỏ mà bạn ấy cứ mời lại."
+      ],
+      [
+       "hac",
+       "Hai đứa lịch sự quá."
+      ]
+     ]
+    },
+    {
+     "id": "nha_14",
+     "ten": "Chuồng mới",
+     "loi": [
+      [
+       "ga",
+       "Chuồng này hướng nào?"
+      ],
+      [
+       "soi",
+       "Hướng nam."
+      ],
+      [
+       "ga",
+       "Ta muốn hướng có thóc."
+      ],
+      [
+       "soi",
+       "Thế thì xoay chị chứ không xoay chuồng."
+      ]
+     ]
+    },
+    {
+     "id": "nha_15",
+     "ten": "Mèo rửa mặt",
+     "loi": [
+      [
+       "gh",
+       "Mèo rửa mặt là sắp có khách."
+      ],
+      [
+       "mn",
+       "Trẫm rửa mặt vì mặt bẩn."
+      ],
+      [
+       "gh",
+       "Thế có khách không?"
+      ],
+      [
+       "mn",
+       "Có. Con cá đang ở trong bếp."
+      ]
+     ]
+    },
+    {
+     "id": "nha_16",
+     "ten": "Bầu trưởng đàn",
+     "loi": [
+      [
+       "ga",
+       "Ai đồng ý ta làm trưởng đàn thì gật đầu."
+      ],
+      [
+       "soi",
+       "Gà đi đường lúc nào chẳng gật đầu."
+      ],
+      [
+       "ga",
+       "Vậy là cả đàn đồng ý!"
+      ],
+      [
+       "soi",
+       "Tôi không gật mà?"
+      ],
+      [
+       "ga",
+       "Ngươi không có quyền bầu."
+      ]
+     ]
+    }
+   ],
+   "o": [
+    "suc"
+   ]
+  },
+  {
+   "id": "cay",
+   "ten": "Cây cối tâm sự",
+   "khu": "Ven đường, rừng (cây đứng yên nói)",
+   "doan": [
+    {
+     "id": "cay_01",
+     "ten": "Đào rụng",
+     "loi": [
+      [
+       "dao",
+       "Ta buồn quá, ta rụng đây."
+      ],
+      [
+       "truc",
+       "Ngày nào ngươi chẳng rụng."
+      ],
+      [
+       "dao",
+       "Vì ngày nào ta cũng buồn!"
+      ],
+      [
+       "truc",
+       "Buồn mà nở đầy cành thế kia à?"
+      ]
+     ]
+    },
+    {
+     "id": "cay_02",
+     "ten": "Trúc thẳng tính",
+     "loi": [
+      [
+       "truc",
+       "Ta nói thẳng nhé."
+      ],
+      [
+       "bui",
+       "Ngươi có nói cong bao giờ đâu."
+      ],
+      [
+       "truc",
+       "Hoa của ngươi hơi nhiều."
+      ],
+      [
+       "bui",
+       "Lòng ngươi thì hơi rỗng."
+      ]
+     ]
+    },
+    {
+     "id": "cay_03",
+     "ten": "Cổ thụ kể chuyện",
+     "loi": [
+      [
+       "cot",
+       "Hồi ta còn là cái hạt..."
+      ],
+      [
+       "bui",
+       "Lại nữa rồi."
+      ],
+      [
+       "cot",
+       "...chưa ai trong các ngươi có ở đây."
+      ],
+      [
+       "bui",
+       "Vì lần nào cụ kể bọn cháu cũng giả vờ đi vắng."
+      ]
+     ]
+    },
+    {
+     "id": "cay_04",
+     "ten": "Chim làm tổ",
+     "loi": [
+      [
+       "cot",
+       "Có tổ chim trên đầu ta."
+      ],
+      [
+       "truc",
+       "Phiền không?"
+      ],
+      [
+       "cot",
+       "Phiền lúc nó đi vắng. Yên ắng quá."
+      ],
+      [
+       "truc",
+       "Cụ thương nó rồi."
+      ]
+     ]
+    },
+    {
+     "id": "cay_05",
+     "ten": "Gió",
+     "loi": [
+      [
+       "bui",
+       "Gió vừa kể ta nghe một chuyện."
+      ],
+      [
+       "dao",
+       "Chuyện gì?"
+      ],
+      [
+       "bui",
+       "Vù."
+      ],
+      [
+       "dao",
+       "Trời ơi, thật à?"
+      ],
+      [
+       "bui",
+       "Đừng kể với ai nhé."
+      ]
+     ]
+    },
+    {
+     "id": "cay_06",
+     "ten": "Lá đỏ",
+     "loi": [
+      [
+       "dao",
+       "Lá của ngươi sao ngả vàng?"
+      ],
+      [
+       "cot",
+       "Già rồi."
+      ],
+      [
+       "dao",
+       "Hay do hôm qua rồng hắt hơi?"
+      ],
+      [
+       "cot",
+       "Ừ thì già nhanh hơn một chút."
+      ]
+     ]
+    },
+    {
+     "id": "cay_07",
+     "ten": "Người ôm cây",
+     "loi": [
+      [
+       "cot",
+       "Hôm nay có cô bé ôm ta."
+      ],
+      [
+       "truc",
+       "Thích thế!"
+      ],
+      [
+       "cot",
+       "Nó đang chơi trốn tìm."
+      ],
+      [
+       "truc",
+       "Thì vẫn là được ôm."
+      ],
+      [
+       "cot",
+       "Ừ. Ta nín thở giúp nó."
+      ]
+     ]
+    },
+    {
+     "id": "cay_08",
+     "ten": "Đứng mỏi",
+     "loi": [
+      [
+       "truc",
+       "Đứng cả đời có mỏi không cụ?"
+      ],
+      [
+       "cot",
+       "Mỏi thì đứng tiếp."
+      ],
+      [
+       "truc",
+       "Sao không ngồi?"
+      ],
+      [
+       "cot",
+       "Cái ghế đá kia, ngày trước cũng hỏi câu ấy."
+      ]
+     ]
+    },
+    {
+     "id": "cay_09",
+     "ten": "Hoa bị hái",
+     "loi": [
+      [
+       "bui",
+       "Cô kia lại hái ta kìa."
+      ],
+      [
+       "dao",
+       "Đau không?"
+      ],
+      [
+       "bui",
+       "Không, nhưng cô ấy cài tóc lệch, ta ngượng."
+      ],
+      [
+       "dao",
+       "Để ta rụng một cánh che cho."
+      ]
+     ]
+    },
+    {
+     "id": "cay_10",
+     "ten": "Rễ",
+     "loi": [
+      [
+       "truc",
+       "Ai đang gãi chân ta?"
+      ],
+      [
+       "cot",
+       "Rễ ta đấy, chào hàng xóm."
+      ],
+      [
+       "truc",
+       "Từ bao giờ?"
+      ],
+      [
+       "cot",
+       "Ba mươi năm trước. Ngươi giờ mới thấy nhột."
+      ]
+     ]
+    },
+    {
+     "id": "cay_11",
+     "ten": "Mưa",
+     "khi": "mua",
+     "loi": [
+      [
+       "bui",
+       "Mưa rồi! Mát quá!"
+      ],
+      [
+       "dao",
+       "Ôi hoa của ta!"
+      ],
+      [
+       "cot",
+       "Uống đi, đừng than."
+      ],
+      [
+       "dao",
+       "Vừa uống vừa than được không?"
+      ],
+      [
+       "cot",
+       "Được. Lá nào việc nấy."
+      ]
+     ]
+    },
+    {
+     "id": "cay_12",
+     "ten": "Đèn lồng",
+     "loi": [
+      [
+       "truc",
+       "Ban đêm có người treo đèn lên tay ta."
+      ],
+      [
+       "bui",
+       "Sáng không?"
+      ],
+      [
+       "truc",
+       "Sáng. Ta đứng cả đêm không dám ngủ."
+      ],
+      [
+       "bui",
+       "Bảo sao hôm nay ngươi nghiêng."
+      ]
+     ]
+    },
+    {
+     "id": "cay_13",
+     "ten": "Sáng sớm",
+     "loi": [
+      [
+       "cot",
+       "Dậy đi các cháu, mặt trời lên rồi."
+      ],
+      [
+       "bui",
+       "Cho cháu nụ thêm chút nữa."
+      ],
+      [
+       "cot",
+       "Nở đi, ong đến kìa."
+      ],
+      [
+       "bui",
+       "Bảo ong chiều quay lại!"
+      ]
+     ]
+    },
+    {
+     "id": "cay_14",
+     "ten": "Rừng trúc nói chuyện",
+     "loi": [
+      [
+       "truc",
+       "Ta vừa nghĩ ra câu đố."
+      ],
+      [
+       "cot",
+       "Nói đi."
+      ],
+      [
+       "truc",
+       "Cây gì cao, thẳng, đẹp, ruột rỗng?"
+      ],
+      [
+       "cot",
+       "Cái cột đèn."
+      ],
+      [
+       "truc",
+       "...Ta giận rồi."
+      ]
+     ]
+    },
+    {
+     "id": "cay_15",
+     "ten": "Cây ăn vụng",
+     "loi": [
+      [
+       "dao",
+       "Ai uống hết nước quanh gốc ta?"
+      ],
+      [
+       "truc",
+       "Không phải ta."
+      ],
+      [
+       "bui",
+       "Không phải ta."
+      ],
+      [
+       "cot",
+       "Cháu hỏi câu khác đi."
+      ]
+     ]
+    },
+    {
+     "id": "cay_16",
+     "ten": "Khắc tên",
+     "loi": [
+      [
+       "cot",
+       "Có người khắc tên lên thân ta."
+      ],
+      [
+       "truc",
+       "Tên gì?"
+      ],
+      [
+       "cot",
+       "\"Thư sinh đã ở đây\"."
+      ],
+      [
+       "truc",
+       "Nhổ rễ kiện hắn đi cụ!"
+      ],
+      [
+       "cot",
+       "Thôi. Viết sai chính tả, ta giữ lại cười."
+      ]
+     ]
+    },
+    {
+     "id": "cay_17",
+     "ten": "Rụng đúng lúc",
+     "loi": [
+      [
+       "dao",
+       "Có đôi kia đứng dưới gốc ta."
+      ],
+      [
+       "bui",
+       "Rụng đi, cho đẹp!"
+      ],
+      [
+       "dao",
+       "Rụng cả cành nhé?"
+      ],
+      [
+       "bui",
+       "Rụng cánh thôi!"
+      ]
+     ]
+    },
+    {
+     "id": "cay_18",
+     "ten": "Cỏ hỏi",
+     "loi": [
+      [
+       "thao",
+       "Các anh cây to ơi, trên đó có gì?"
+      ],
+      [
+       "truc",
+       "Có gió."
+      ],
+      [
+       "cot",
+       "Có chim."
+      ],
+      [
+       "dao",
+       "Có con hổ đang mắc kẹt."
+      ],
+      [
+       "ho",
+       "Đừng nói to!"
+      ]
+     ]
+    },
+    {
+     "id": "cay_19",
+     "ten": "Bóng mát",
+     "loi": [
+      [
+       "gau",
+       "Cảm ơn cụ cho tớ bóng mát."
+      ],
+      [
+       "cot",
+       "Ta có làm gì đâu."
+      ],
+      [
+       "gau",
+       "Cụ đứng đấy là được rồi."
+      ],
+      [
+       "cot",
+       "Lần đầu có người khen ta đứng."
+      ]
+     ]
+    }
+   ],
+   "o": [
+    "vuon",
+    "cu",
+    "an"
+   ]
+  },
+  {
+   "id": "sam",
+   "ten": "Chuyện của mấy cây thuốc",
+   "khu": "Linh điền (cây trong ô nói)",
+   "doan": [
+    {
+     "id": "sam_01",
+     "ten": "Kế hoạch bỏ trốn",
+     "loi": [
+      [
+       "sam",
+       "Đêm nay tớ trốn."
+      ],
+      [
+       "qua",
+       "Trốn bằng gì? Cậu có hai cái rễ."
+      ],
+      [
+       "sam",
+       "Hai cái rễ là hai cái chân."
+      ],
+      [
+       "qua",
+       "Thế đi thử một bước xem."
+      ],
+      [
+       "sam",
+       "...Tê chân rồi."
+      ]
+     ]
+    },
+    {
+     "id": "sam_02",
+     "ten": "Gặp lại",
+     "loi": [
+      [
+       "sam",
+       "Cậu còn nhớ củ sâm đầu ruộng không?"
+      ],
+      [
+       "thao",
+       "Nó đi đâu rồi?"
+      ],
+      [
+       "sam",
+       "Nó thành đan rồi."
+      ],
+      [
+       "thao",
+       "Thành đạt thế!"
+      ]
+     ]
+    },
+    {
+     "id": "sam_03",
+     "ten": "Số phận quả",
+     "loi": [
+      [
+       "qua",
+       "Lớn lên cậu muốn làm gì?"
+      ],
+      [
+       "sen",
+       "Ta muốn thành viên đan đẹp nhất lò."
+      ],
+      [
+       "qua",
+       "Còn tớ muốn rụng."
+      ],
+      [
+       "sen",
+       "Chẳng có chí khí gì cả."
+      ]
+     ]
+    },
+    {
+     "id": "sam_04",
+     "ten": "Kim Cốt khoe cứng",
+     "loi": [
+      [
+       "kim",
+       "Ông đây cứng nhất ruộng."
+      ],
+      [
+       "thao",
+       "Gió thổi sao ông không lay?"
+      ],
+      [
+       "kim",
+       "Ông không thèm."
+      ],
+      [
+       "thao",
+       "Hay ông kẹt?"
+      ],
+      [
+       "kim",
+       "...Nói nhỏ thôi."
+      ]
+     ]
+    },
+    {
+     "id": "sam_05",
+     "ten": "Sâm với lang y",
+     "loi": [
+      [
+       "ly",
+       "Củ này bổ khí, củ này bổ huyết."
+      ],
+      [
+       "sam",
+       "Còn tớ bổ gì?"
+      ],
+      [
+       "ly",
+       "Bổ đôi."
+      ],
+      [
+       "sam",
+       "Mẹ ơi!"
+      ]
+     ]
+    },
+    {
+     "id": "sam_06",
+     "ten": "Mùi thơm của sen",
+     "loi": [
+      [
+       "sen",
+       "Các ngươi có ngửi thấy hương ta không?"
+      ],
+      [
+       "kim",
+       "Có mùi Linh Phì."
+      ],
+      [
+       "sen",
+       "Đó là hương nền."
+      ],
+      [
+       "kim",
+       "Nền dày ghê."
+      ]
+     ]
+    },
+    {
+     "id": "sam_07",
+     "ten": "Ngủ đêm",
+     "loi": [
+      [
+       "thao",
+       "Đêm qua ta mơ thấy cái liềm."
+      ],
+      [
+       "sam",
+       "Đừng kể!"
+      ],
+      [
+       "thao",
+       "Nó đi qua ta."
+      ],
+      [
+       "sam",
+       "May quá!"
+      ],
+      [
+       "thao",
+       "Nó dừng ở chỗ cậu."
+      ]
+     ]
+    },
+    {
+     "id": "sam_08",
+     "ten": "Lợi ích",
+     "loi": [
+      [
+       "qua",
+       "Người ta bảo ăn tớ thì vững nền tảng."
+      ],
+      [
+       "truc",
+       "Thế nền của ngươi vững chưa?"
+      ],
+      [
+       "qua",
+       "Tớ treo lủng lẳng mà."
+      ],
+      [
+       "truc",
+       "Dạy người dễ hơn dạy mình."
+      ]
+     ]
+    },
+    {
+     "id": "sam_09",
+     "ten": "Tắm nắng",
+     "loi": [
+      [
+       "sen",
+       "Trưa rồi, tránh ra cho ta tắm nắng."
+      ],
+      [
+       "sam",
+       "Tớ có che đâu?"
+      ],
+      [
+       "sen",
+       "Lá ngươi che mất bên má trái."
+      ],
+      [
+       "sam",
+       "Để tớ rụt cổ lại."
+      ]
+     ]
+    },
+    {
+     "id": "sam_10",
+     "ten": "Ngộ đạo quả nổi tiếng",
+     "loi": [
+      [
+       "ngo",
+       "Hôm nay có ba người đến hỏi đạo ta."
+      ],
+      [
+       "thao",
+       "Ngài dạy gì?"
+      ],
+      [
+       "ngo",
+       "Ta im lặng."
+      ],
+      [
+       "thao",
+       "Rồi sao?"
+      ],
+      [
+       "ngo",
+       "Họ cảm ơn, rồi hái mất em trai ta."
+      ]
+     ]
+    },
+    {
+     "id": "sam_11",
+     "ten": "So lá",
+     "loi": [
+      [
+       "kim",
+       "Lá ông xoăn thế này là quý tướng."
+      ],
+      [
+       "sen",
+       "Ta tưởng ngươi bị rồng thổi."
+      ],
+      [
+       "kim",
+       "Thì quý tướng do rồng thổi."
+      ],
+      [
+       "rong",
+       "Ta xin lỗi rồi mà."
+      ]
+     ]
+    },
+    {
+     "id": "sam_12",
+     "ten": "Phát biểu trước lò",
+     "loi": [
+      [
+       "sam",
+       "Nếu mai tớ vào lò, cậu nhớ tớ nhé."
+      ],
+      [
+       "qua",
+       "Nhớ chứ."
+      ],
+      [
+       "sam",
+       "Nhớ gì ở tớ?"
+      ],
+      [
+       "qua",
+       "Nhớ cậu nói câu này mười lần rồi."
+      ]
+     ]
+    },
+    {
+     "id": "sam_13",
+     "ten": "Được khen",
+     "loi": [
+      [
+       "tn",
+       "Bông sen này đẹp quá!"
+      ],
+      [
+       "sen",
+       "Nghe chưa! Nghe chưa cả ruộng!"
+      ],
+      [
+       "kim",
+       "Cô ấy chỉ con bướm."
+      ],
+      [
+       "sen",
+       "Con bướm đậu trên ta!"
+      ]
+     ]
+    },
+    {
+     "id": "sam_14",
+     "ten": "Hạt giống",
+     "loi": [
+      [
+       "thao",
+       "Hạt bên kia nảy mầm rồi."
+      ],
+      [
+       "qua",
+       "Chào em! Em tên gì?"
+      ],
+      [
+       "thao",
+       "Nó chưa có miệng."
+      ],
+      [
+       "qua",
+       "Vậy là đứa ngoan nhất ruộng."
+      ]
+     ]
+    },
+    {
+     "id": "sam_15",
+     "ten": "Kiện tụng",
+     "loi": [
+      [
+       "sam",
+       "Tớ muốn gặp chủ nhân."
+      ],
+      [
+       "trau",
+       "Để làm gì?"
+      ],
+      [
+       "sam",
+       "Xin đổi nghề. Tớ làm cây cảnh cũng được."
+      ],
+      [
+       "trau",
+       "Cậu cười thử tôi xem."
+      ],
+      [
+       "sam",
+       "Hì."
+      ],
+      [
+       "trau",
+       "Thôi cậu cứ làm sâm."
+      ]
+     ]
+    }
+   ],
+   "o": [
+    "ruong"
+   ]
+  },
+  {
+   "id": "dan",
+   "ten": "Lò đan, thuốc thang",
+   "khu": "Đan phòng",
+   "doan": [
+    {
+     "id": "dan_01",
+     "ten": "Nổ rồi",
+     "loi": [
+      [
+       "ly",
+       "Tiếng gì đấy?"
+      ],
+      [
+       "cao",
+       "Lò nổ."
+      ],
+      [
+       "ly",
+       "Mẻ thành không?"
+      ],
+      [
+       "cao",
+       "Thành. Thành hai nửa."
+      ]
+     ]
+    },
+    {
+     "id": "dan_02",
+     "ten": "Lửa nhỏ",
+     "loi": [
+      [
+       "cao",
+       "Bảo lửa nhỏ cơ mà!"
+      ],
+      [
+       "rong",
+       "Đây là nhỏ của ta."
+      ],
+      [
+       "cao",
+       "Thế to của ngươi thế nào?"
+      ],
+      [
+       "rong",
+       "Ngươi nhớ cái mái cũ không?"
+      ]
+     ]
+    },
+    {
+     "id": "dan_03",
+     "ten": "Kê đơn",
+     "loi": [
+      [
+       "gh",
+       "Thầy ơi, tôi hay quên."
+      ],
+      [
+       "ly",
+       "Từ bao giờ?"
+      ],
+      [
+       "gh",
+       "Bao giờ cái gì ạ?"
+      ],
+      [
+       "ly",
+       "Tiền khám trả trước nhé."
+      ]
+     ]
+    },
+    {
+     "id": "dan_04",
+     "ten": "Thuốc đắng",
+     "loi": [
+      [
+       "bt",
+       "Thuốc này đắng không ạ?"
+      ],
+      [
+       "ly",
+       "Không đắng."
+      ],
+      [
+       "bt",
+       "Thế thầy uống trước đi."
+      ],
+      [
+       "ly",
+       "...Thầy có ốm đâu."
+      ],
+      [
+       "bt",
+       "Cháu cũng khỏi rồi ạ!"
+      ]
+     ]
+    },
+    {
+     "id": "dan_05",
+     "ten": "Đan ngủ ngon",
+     "loi": [
+      [
+       "ts",
+       "Có đan nào uống vào học giỏi không?"
+      ],
+      [
+       "ly",
+       "Có. Uống xong ngủ đủ giấc, mai dậy học."
+      ],
+      [
+       "ts",
+       "Thế thì khác gì không uống?"
+      ],
+      [
+       "ly",
+       "Khác ở chỗ cậu trả tiền."
+      ]
+     ]
+    },
+    {
+     "id": "dan_06",
+     "ten": "Nếm đan",
+     "loi": [
+      [
+       "cao",
+       "Viên này vị gì nhỉ?"
+      ],
+      [
+       "trau",
+       "Đừng nếm!"
+      ],
+      [
+       "cao",
+       "Vị cỏ."
+      ],
+      [
+       "trau",
+       "Còn không? Cho tôi nếm với."
+      ]
+     ]
+    },
+    {
+     "id": "dan_07",
+     "ten": "Bốc nhầm",
+     "loi": [
+      [
+       "ly",
+       "Thôi chết, tôi đưa nhầm gói thuốc cho bác thợ rèn."
+      ],
+      [
+       "bc",
+       "Nhầm gói gì?"
+      ],
+      [
+       "ly",
+       "Gói trà."
+      ],
+      [
+       "bc",
+       "Bác ấy vừa khen thầy mát tay đấy."
+      ]
+     ]
+    },
+    {
+     "id": "dan_08",
+     "ten": "Đau lưng",
+     "loi": [
+      [
+       "tr",
+       "Lưng đau."
+      ],
+      [
+       "ly",
+       "Bác bớt đập búa một ngày."
+      ],
+      [
+       "tr",
+       "Tay buồn."
+      ],
+      [
+       "ly",
+       "Thì đau lưng. Bác chọn đi."
+      ],
+      [
+       "tr",
+       "Đau lưng."
+      ]
+     ]
+    },
+    {
+     "id": "dan_09",
+     "ten": "Đan hết hạn",
+     "loi": [
+      [
+       "gau",
+       "Viên này để lâu, ăn được không?"
+      ],
+      [
+       "ly",
+       "Đưa tôi xem. Ngươi nhặt ở đâu?"
+      ],
+      [
+       "gau",
+       "Trong tai tớ."
+      ],
+      [
+       "ly",
+       "Đấy là ráy tai."
+      ]
+     ]
+    },
+    {
+     "id": "dan_10",
+     "ten": "Khói màu",
+     "loi": [
+      [
+       "cd",
+       "Sao hôm nay khói Đan phòng màu hồng?"
+      ],
+      [
+       "cao",
+       "Lỡ rơi vào lò hộp phấn của ta."
+      ],
+      [
+       "cd",
+       "Đan ra có dùng được không?"
+      ],
+      [
+       "cao",
+       "Dùng được. Uống xong má hồng ba ngày."
+      ]
+     ]
+    },
+    {
+     "id": "dan_11",
+     "ten": "Xin ít muội",
+     "loi": [
+      [
+       "ts",
+       "Cho tại hạ xin ít muội lò làm mực."
+      ],
+      [
+       "rong",
+       "Cứ lấy trên người ta."
+      ],
+      [
+       "ts",
+       "Nhiều thế!"
+      ],
+      [
+       "rong",
+       "Lò nổ sáng nay, ta chưa tắm."
+      ]
+     ]
+    },
+    {
+     "id": "dan_12",
+     "ten": "Bệnh lười",
+     "loi": [
+      [
+       "trau",
+       "Mèo bị bệnh gì mà nằm mãi?"
+      ],
+      [
+       "ly",
+       "Bệnh lười."
+      ],
+      [
+       "trau",
+       "Chữa thế nào?"
+      ],
+      [
+       "ly",
+       "Để một con cá cách ba bước."
+      ],
+      [
+       "meo",
+       "Hai bước thôi, thầy ác quá."
+      ]
+     ]
+    },
+    {
+     "id": "dan_13",
+     "ten": "Thử thuốc",
+     "loi": [
+      [
+       "ly",
+       "Tôi cần người thử thuốc mọc tóc."
+      ],
+      [
+       "rua",
+       "Lão... thử."
+      ],
+      [
+       "ly",
+       "Cụ có tóc bao giờ đâu."
+      ],
+      [
+       "rua",
+       "Mọc... rêu... cũng... được."
+      ]
+     ]
+    },
+    {
+     "id": "dan_14",
+     "ten": "Xem mạch cho cây",
+     "loi": [
+      [
+       "ly",
+       "Để tôi bắt mạch cho cụ cây."
+      ],
+      [
+       "cot",
+       "Tay ta nhiều cành lắm."
+      ],
+      [
+       "ly",
+       "Cụ hơi khô, uống nhiều nước vào."
+      ],
+      [
+       "cot",
+       "Cuối cùng cũng có thầy thuốc nói đúng."
+      ]
+     ]
+    },
+    {
+     "id": "dan_15",
+     "ten": "Hỏi giá",
+     "loi": [
+      [
+       "coc",
+       "Viên đan này đáng mấy đồng?"
+      ],
+      [
+       "cao",
+       "Vô giá."
+      ],
+      [
+       "coc",
+       "Vô giá là không có giá à? Thế cho tôi xin."
+      ],
+      [
+       "cao",
+       "Để ta sửa lại: đắt."
+      ]
+     ]
+    },
+    {
+     "id": "dan_16",
+     "ten": "Nước mắt thợ lò",
+     "loi": [
+      [
+       "cao",
+       "Mẻ này ta canh ba ngày ba đêm."
+      ],
+      [
+       "rong",
+       "Kết quả sao?"
+      ],
+      [
+       "cao",
+       "Nhân lúc ta chớp mắt, nó cháy."
+      ],
+      [
+       "rong",
+       "Ta hứa lần sau chớp hộ ngươi."
+      ]
+     ]
+    }
+   ],
+   "o": [
+    "dan"
+   ]
+  },
+  {
+   "id": "xom",
+   "ten": "Xóm giềng khu dân cư",
+   "khu": "Khu dân cư",
+   "doan": [
+    {
+     "id": "xom_01",
+     "ten": "Mượn muối",
+     "loi": [
+      [
+       "cd",
+       "Bác cho cháu mượn ít muối."
+      ],
+      [
+       "bc",
+       "Tháng trước cháu mượn chưa trả."
+      ],
+      [
+       "cd",
+       "Cháu nhớ chứ, nên cháu mới quen chỗ."
+      ],
+      [
+       "bc",
+       "Thôi mang cả hũ về, đỡ tốn dép."
+      ]
+     ]
+    },
+    {
+     "id": "xom_02",
+     "ten": "Tiếng búa",
+     "loi": [
+      [
+       "cd",
+       "Bác thợ rèn ơi, đêm khuya bác gõ nhỏ thôi."
+      ],
+      [
+       "tr",
+       "Ta ngủ mà."
+      ],
+      [
+       "cd",
+       "Thế tiếng gì cộc cộc cả đêm?"
+      ],
+      [
+       "truc",
+       "Ta gõ cửa sổ. Cô quên tắt đèn."
+      ]
+     ]
+    },
+    {
+     "id": "xom_03",
+     "ten": "Phơi đồ",
+     "loi": [
+      [
+       "tn",
+       "Ai lấy cái khăn cháu phơi rồi?"
+      ],
+      [
+       "nai",
+       "Tớ tưởng lá to."
+      ],
+      [
+       "tn",
+       "Thế khăn đâu?"
+      ],
+      [
+       "nai",
+       "Trong bụng. Hơi khô, thiếu sương."
+      ]
+     ]
+    },
+    {
+     "id": "xom_04",
+     "ten": "Chuyển nhà",
+     "loi": [
+      [
+       "gh",
+       "Nghe nói xóm mình sắp có nhà mới."
+      ],
+      [
+       "bc",
+       "Ai dọn đến thế?"
+      ],
+      [
+       "gh",
+       "Chưa biết. Tôi mới gánh hộ có cái mái."
+      ],
+      [
+       "bc",
+       "Thế chủ nhà đâu?"
+      ],
+      [
+       "gh",
+       "Ngồi trong cái mái."
+      ]
+     ]
+    },
+    {
+     "id": "xom_05",
+     "ten": "Giếng làng",
+     "loi": [
+      [
+       "bt",
+       "Ới! Ới!"
+      ],
+      [
+       "be",
+       "Cậu gọi ai dưới giếng thế?"
+      ],
+      [
+       "bt",
+       "Có bạn kia nhái lời tớ!"
+      ],
+      [
+       "be",
+       "Rủ bạn ấy lên chơi đi."
+      ],
+      [
+       "bt",
+       "Bạn ấy cũng rủ tớ xuống!"
+      ]
+     ]
+    },
+    {
+     "id": "xom_06",
+     "ten": "Hàng rào",
+     "loi": [
+      [
+       "cd",
+       "Nhà bác xây rào lấn sang nhà cháu rồi."
+      ],
+      [
+       "ol",
+       "Đâu, rào lão đứng yên mà."
+      ],
+      [
+       "cd",
+       "Thế ai lấn?"
+      ],
+      [
+       "cot",
+       "Ta lớn thêm một vòng, xin lỗi cả hai."
+      ]
+     ]
+    },
+    {
+     "id": "xom_07",
+     "ten": "Nồi cháy",
+     "loi": [
+      [
+       "bc",
+       "Nhà ai cháy nồi khét thế?"
+      ],
+      [
+       "db",
+       "Nhà tôi! Món mới đấy!"
+      ],
+      [
+       "bc",
+       "Tên món là gì?"
+      ],
+      [
+       "db",
+       "Để tôi cạo ra xem đã."
+      ]
+     ]
+    },
+    {
+     "id": "xom_08",
+     "ten": "Ngủ nhờ",
+     "loi": [
+      [
+       "ts",
+       "Cho tại hạ ngủ nhờ một đêm, mái nhà dột."
+      ],
+      [
+       "gh",
+       "Trời có mưa đâu?"
+      ],
+      [
+       "ts",
+       "Dột nắng."
+      ],
+      [
+       "gh",
+       "Thế cậu dậy muộn quá đấy."
+      ]
+     ]
+    },
+    {
+     "id": "xom_09",
+     "ten": "Mèo của ai",
+     "loi": [
+      [
+       "cd",
+       "Mèo này nhà bác à?"
+      ],
+      [
+       "bc",
+       "Tôi tưởng mèo nhà cô."
+      ],
+      [
+       "cd",
+       "Nó ăn cơm nhà cháu mỗi trưa."
+      ],
+      [
+       "bc",
+       "Nó ăn tối nhà tôi."
+      ],
+      [
+       "mn",
+       "Trẫm đi tuần, các khanh dâng cơm thôi."
+      ]
+     ]
+    },
+    {
+     "id": "xom_10",
+     "ten": "Hai nhà một ấm",
+     "loi": [
+      [
+       "bc",
+       "Cô trả tôi cái ấm chưa?"
+      ],
+      [
+       "cd",
+       "Cháu trả rồi, bác lại cho nhà bên mượn."
+      ],
+      [
+       "gh",
+       "Tôi cho bác thợ rèn mượn."
+      ],
+      [
+       "tr",
+       "Ta nung chảy rồi. Tưởng sắt vụn."
+      ]
+     ]
+    },
+    {
+     "id": "xom_11",
+     "ten": "Đoán tuổi",
+     "loi": [
+      [
+       "tn",
+       "Bác đoán cháu bao nhiêu tuổi?"
+      ],
+      [
+       "ol",
+       "Mười tám."
+      ],
+      [
+       "tn",
+       "Bác khéo quá!"
+      ],
+      [
+       "ol",
+       "Lão nói năm ngoái cũng số ấy, có đổi đâu."
+      ]
+     ]
+    },
+    {
+     "id": "xom_12",
+     "ten": "Dọn nhà",
+     "loi": [
+      [
+       "be",
+       "Mẹ bảo cháu dọn nhà."
+      ],
+      [
+       "bc",
+       "Cháu dọn chưa?"
+      ],
+      [
+       "be",
+       "Rồi ạ, cháu dọn ra ngõ chơi."
+      ],
+      [
+       "bc",
+       "Còn cái nhà?"
+      ],
+      [
+       "be",
+       "Nó vẫn ở trong ấy."
+      ]
+     ]
+    },
+    {
+     "id": "xom_13",
+     "ten": "Cãi nhau vì quả",
+     "loi": [
+      [
+       "cd",
+       "Quả rụng sang sân cháu là của cháu."
+      ],
+      [
+       "gh",
+       "Cây của tôi mà!"
+      ],
+      [
+       "cot",
+       "Quả của ta."
+      ],
+      [
+       "cd",
+       "Dạ, cháu mời cụ."
+      ]
+     ]
+    },
+    {
+     "id": "xom_14",
+     "ten": "Tối lửa tắt đèn",
+     "loi": [
+      [
+       "gh",
+       "Hàng xóm phải tối lửa tắt đèn có nhau."
+      ],
+      [
+       "ts",
+       "Đèn nhà tại hạ tắt thật rồi."
+      ],
+      [
+       "gh",
+       "Thế sang lấy lửa."
+      ],
+      [
+       "rong",
+       "Khỏi! Để ta!"
+      ],
+      [
+       "ts",
+       "Giờ thì cả nhà tại hạ là đèn."
+      ]
+     ]
+    },
+    {
+     "id": "xom_15",
+     "ten": "Khóa cửa",
+     "loi": [
+      [
+       "ho",
+       "Ta tuần qua, nhà ngươi quên khóa cửa."
+      ],
+      [
+       "ol",
+       "Nhà lão không có cửa."
+      ],
+      [
+       "ho",
+       "Thế trộm vào thì sao?"
+      ],
+      [
+       "ol",
+       "Thì mời ngồi. Lão cũng không có ghế."
+      ]
+     ]
+    },
+    {
+     "id": "xom_16",
+     "ten": "Quét ngõ",
+     "loi": [
+      [
+       "tn",
+       "Cháu vừa quét sạch ngõ xong."
+      ],
+      [
+       "dao",
+       "Hắt xì!"
+      ],
+      [
+       "tn",
+       "...Cánh hoa đầy ngõ rồi."
+      ],
+      [
+       "dao",
+       "Ta trang trí giúp, khỏi cảm ơn."
+      ]
+     ]
+    }
+   ],
+   "o": [
+    "cu"
+   ]
+  },
+  {
+   "id": "benh",
+   "ten": "Bệnh xá",
+   "khu": "Bệnh xá",
+   "doan": [
+    {
+     "id": "benh_01",
+     "ten": "Lấy số",
+     "loi": [
+      [
+       "ly",
+       "Người tiếp theo!"
+      ],
+      [
+       "rua",
+       "Đến... lượt... lão..."
+      ],
+      [
+       "gau",
+       "Cụ lấy số từ hôm nào thế?"
+      ],
+      [
+       "rua",
+       "Lúc... còn... ốm. Giờ... khỏi... rồi."
+      ]
+     ]
+    },
+    {
+     "id": "benh_02",
+     "ten": "Ngã cây",
+     "loi": [
+      [
+       "ly",
+       "Lại ngã à?"
+      ],
+      [
+       "ho",
+       "Anh đây hạ cánh."
+      ],
+      [
+       "ly",
+       "Hạ cánh kiểu gì mà sưng trán?"
+      ],
+      [
+       "ho",
+       "Kiểu gấp."
+      ]
+     ]
+    },
+    {
+     "id": "benh_03",
+     "ten": "Khám răng",
+     "loi": [
+      [
+       "ly",
+       "Há miệng ra nào."
+      ],
+      [
+       "coc",
+       "Không được."
+      ],
+      [
+       "ly",
+       "Sao không?"
+      ],
+      [
+       "coc",
+       "Rơi tiền."
+      ]
+     ]
+    },
+    {
+     "id": "benh_04",
+     "ten": "Sợ kim",
+     "loi": [
+      [
+       "ly",
+       "Châm một mũi là khỏi."
+      ],
+      [
+       "gau",
+       "Mũi to không ạ?"
+      ],
+      [
+       "ly",
+       "Bé bằng sợi tóc."
+      ],
+      [
+       "gau",
+       "Khỏi rồi! Tớ khỏi rồi! Chào thầy!"
+      ]
+     ]
+    },
+    {
+     "id": "benh_05",
+     "ten": "Bệnh tương tư",
+     "loi": [
+      [
+       "gh",
+       "Tim tôi cứ đập mạnh mỗi khi đi qua phố chợ."
+      ],
+      [
+       "ly",
+       "Thấy ai thì đập?"
+      ],
+      [
+       "gh",
+       "Thấy cái dốc."
+      ],
+      [
+       "ly",
+       "Bớt gánh nặng lại là được."
+      ]
+     ]
+    },
+    {
+     "id": "benh_06",
+     "ten": "Nằm nhầm giường",
+     "loi": [
+      [
+       "ly",
+       "Ai nằm giường số ba thế?"
+      ],
+      [
+       "mn",
+       "Trẫm."
+      ],
+      [
+       "ly",
+       "Giường này của người bệnh."
+      ],
+      [
+       "mn",
+       "Trẫm bệnh khó dời."
+      ]
+     ]
+    },
+    {
+     "id": "benh_07",
+     "ten": "Nấc",
+     "loi": [
+      [
+       "be",
+       "Cháu bị nấc, hức!"
+      ],
+      [
+       "ly",
+       "Hù!"
+      ],
+      [
+       "be",
+       "Hức! Cháu không sợ thầy."
+      ],
+      [
+       "ga",
+       "Ai giẫm vào thóc của ta?"
+      ],
+      [
+       "be",
+       "...Cháu khỏi rồi ạ."
+      ]
+     ]
+    },
+    {
+     "id": "benh_08",
+     "ten": "Ong đốt",
+     "loi": [
+      [
+       "bt",
+       "Ong đốt cháu!"
+      ],
+      [
+       "ly",
+       "Đốt chỗ nào?"
+      ],
+      [
+       "bt",
+       "Chỗ bụi hoa đầu ngõ ạ."
+      ],
+      [
+       "ly",
+       "Ta hỏi chỗ nào trên người."
+      ],
+      [
+       "bui",
+       "Nó chọc trước, ta làm chứng."
+      ]
+     ]
+    },
+    {
+     "id": "benh_09",
+     "ten": "Mất tiếng",
+     "loi": [
+      [
+       "soi",
+       "..."
+      ],
+      [
+       "ly",
+       "Khàn giọng à? Kiêng hát ba hôm."
+      ],
+      [
+       "ga",
+       "Ba hôm! Thế ai ru bọn ta?"
+      ],
+      [
+       "ly",
+       "Thuốc đây. Uống ngay đi, chúng kéo cả đàn tới rồi."
+      ]
+     ]
+    },
+    {
+     "id": "benh_10",
+     "ten": "Đau bụng",
+     "loi": [
+      [
+       "chuot",
+       "Em đau bụng quá!"
+      ],
+      [
+       "ly",
+       "Hôm qua ăn gì?"
+      ],
+      [
+       "chuot",
+       "Dạ một nắm thóc, hai củ khoai, ba cái bánh."
+      ],
+      [
+       "ly",
+       "Ăn nhiều quá."
+      ],
+      [
+       "chuot",
+       "Đấy là em mới kể bữa sáng."
+      ]
+     ]
+    },
+    {
+     "id": "benh_11",
+     "ten": "Nhà thuốc",
+     "loi": [
+      [
+       "ts",
+       "Có thuốc bổ mắt không thầy?"
+      ],
+      [
+       "ly",
+       "Cậu mờ mắt à?"
+      ],
+      [
+       "ts",
+       "Tại hạ xem bảng vàng mãi không thấy tên mình."
+      ],
+      [
+       "ly",
+       "Bệnh đó thuốc tôi chịu."
+      ]
+     ]
+    },
+    {
+     "id": "benh_12",
+     "ten": "Hổ tái khám",
+     "loi": [
+      [
+       "ly",
+       "Đã dặn kiêng trèo cao."
+      ],
+      [
+       "ho",
+       "Anh đây có trèo đâu, anh đây bay lên."
+      ],
+      [
+       "ly",
+       "Rồi xuống?"
+      ],
+      [
+       "ho",
+       "Xuống thì theo cách cũ."
+      ]
+     ]
+    },
+    {
+     "id": "benh_13",
+     "ten": "Thăm bệnh",
+     "loi": [
+      [
+       "gau",
+       "Tớ mang mật ong tới thăm cậu."
+      ],
+      [
+       "meo",
+       "Hũ rỗng?"
+      ],
+      [
+       "gau",
+       "Đường xa mà."
+      ],
+      [
+       "meo",
+       "Cách có hai cái giường."
+      ]
+     ]
+    },
+    {
+     "id": "benh_14",
+     "ten": "Cây cũng đi khám",
+     "loi": [
+      [
+       "truc",
+       "Thầy ơi, ta thấy trong người trống rỗng."
+      ],
+      [
+       "ly",
+       "Ngươi là trúc."
+      ],
+      [
+       "truc",
+       "Vậy là bẩm sinh à?"
+      ],
+      [
+       "ly",
+       "Ừ. Sống chung được, còn làm sáo được."
+      ]
+     ]
+    },
+    {
+     "id": "benh_15",
+     "ten": "Vé người nhà",
+     "loi": [
+      [
+       "bc",
+       "Tôi vào thăm bệnh."
+      ],
+      [
+       "ly",
+       "Thăm ai?"
+      ],
+      [
+       "bc",
+       "Thăm sổ nợ. Thư sinh nằm giường mấy?"
+      ],
+      [
+       "ts",
+       "Thầy ơi, cháu xin nằm thêm!"
+      ]
+     ]
+    },
+    {
+     "id": "benh_16",
+     "ten": "Đơn cho lang y",
+     "loi": [
+      [
+       "bc",
+       "Thầy ho mấy hôm rồi, sao không uống thuốc?"
+      ],
+      [
+       "ly",
+       "Thuốc tôi bốc, tôi biết nó đắng thế nào."
+      ],
+      [
+       "bc",
+       "Thế thầy uống gì?"
+      ],
+      [
+       "ly",
+       "Trà của chị. Đắng vừa."
+      ]
+     ]
+    }
+   ],
+   "o": [
+    "benh"
+   ]
+  },
+  {
+   "id": "vo",
+   "ten": "Bãi luyện công",
+   "khu": "Bãi luyện công",
+   "doan": [
+    {
+     "id": "vo_01",
+     "ten": "Mộc nhân",
+     "loi": [
+      [
+       "ho",
+       "Anh đây hạ mộc nhân bằng một chưởng!"
+      ],
+      [
+       "soi",
+       "Nó vẫn đứng đấy."
+      ],
+      [
+       "ho",
+       "Nó chưa kịp biết."
+      ],
+      [
+       "soi",
+       "Tay ngươi thì biết rồi, sưng kìa."
+      ]
+     ]
+    },
+    {
+     "id": "vo_02",
+     "ten": "Trụ hoa mai",
+     "loi": [
+      [
+       "gau",
+       "Tớ đứng cọc được rồi này!"
+      ],
+      [
+       "trau",
+       "Cọc đâu?"
+      ],
+      [
+       "gau",
+       "Dưới chân tớ."
+      ],
+      [
+       "trau",
+       "Cọc ngập xuống đất rồi, anh đang đứng dưới đất."
+      ]
+     ]
+    },
+    {
+     "id": "vo_03",
+     "ten": "Khinh công",
+     "loi": [
+      [
+       "ts",
+       "Khinh công là gì hả bác?"
+      ],
+      [
+       "gh",
+       "Là chạy cho nhanh trước khi vai kịp nặng."
+      ],
+      [
+       "ts",
+       "Bác luyện bao lâu?"
+      ],
+      [
+       "gh",
+       "Từ ngày bà chủ quán đòi nợ."
+      ]
+     ]
+    },
+    {
+     "id": "vo_04",
+     "ten": "Đứng tấn",
+     "loi": [
+      [
+       "bt",
+       "Cháu đứng tấn được một nén hương rồi!"
+      ],
+      [
+       "tr",
+       "Hương chưa đốt."
+      ],
+      [
+       "bt",
+       "Thế đốt đi ạ!"
+      ],
+      [
+       "tr",
+       "Hết hương. Đứng tiếp."
+      ]
+     ]
+    },
+    {
+     "id": "vo_05",
+     "ten": "Kiếm pháp mới",
+     "loi": [
+      [
+       "ts",
+       "Tại hạ nghĩ ra chiêu \"Mây Trôi Lững Lờ\"."
+      ],
+      [
+       "ho",
+       "Ra chiêu xem!"
+      ],
+      [
+       "ts",
+       "Đang ra rồi."
+      ],
+      [
+       "ho",
+       "Ta thấy ngươi đứng yên."
+      ],
+      [
+       "ts",
+       "Mây hôm nay ít gió."
+      ]
+     ]
+    },
+    {
+     "id": "vo_06",
+     "ten": "Rùa tỉ thí",
+     "loi": [
+      [
+       "rua",
+       "Mời... ra... chiêu."
+      ],
+      [
+       "ho",
+       "Đấm!"
+      ],
+      [
+       "rua",
+       "Vào... nhà... rồi."
+      ],
+      [
+       "ho",
+       "Ái! Tay ta!"
+      ],
+      [
+       "rua",
+       "Nhường... nhịn... cả... thôi."
+      ]
+     ]
+    },
+    {
+     "id": "vo_07",
+     "ten": "Đỡ đòn",
+     "loi": [
+      [
+       "soi",
+       "Tấn công vào đây!"
+      ],
+      [
+       "nai",
+       "Tớ chỉ chào thôi mà."
+      ],
+      [
+       "soi",
+       "Sừng ngươi chào hơi mạnh."
+      ],
+      [
+       "nai",
+       "Tớ lễ phép từ bé."
+      ]
+     ]
+    },
+    {
+     "id": "vo_08",
+     "ten": "Nội công",
+     "loi": [
+      [
+       "trau",
+       "Vận khí vào bụng, hít sâu."
+      ],
+      [
+       "gau",
+       "Hít... rồi."
+      ],
+      [
+       "trau",
+       "Giờ thở ra."
+      ],
+      [
+       "gau",
+       "Tớ nuốt mất rồi."
+      ]
+     ]
+    },
+    {
+     "id": "vo_09",
+     "ten": "Hét chiêu",
+     "loi": [
+      [
+       "bt",
+       "Giáng Long Thập Bát Chưởng!"
+      ],
+      [
+       "rong",
+       "Ngươi gọi ta?"
+      ],
+      [
+       "bt",
+       "Dạ không, cháu gọi chiêu."
+      ],
+      [
+       "rong",
+       "Thế \"giáng\" ta xuống làm gì?"
+      ]
+     ]
+    },
+    {
+     "id": "vo_10",
+     "ten": "Bia tập",
+     "loi": [
+      [
+       "tn",
+       "Cháu bắn trúng rồi!"
+      ],
+      [
+       "gh",
+       "Trúng gánh rau của tôi."
+      ],
+      [
+       "tn",
+       "Thế cũng là trúng."
+      ],
+      [
+       "gh",
+       "Cô trả tiền thì tôi gọi là bách phát bách trúng."
+      ]
+     ]
+    },
+    {
+     "id": "vo_11",
+     "ten": "Cao thủ quét rác",
+     "loi": [
+      [
+       "ho",
+       "Ông lão quét bãi kia chắc là cao thủ ẩn danh."
+      ],
+      [
+       "ol",
+       "Lão tìm cái phao câu."
+      ],
+      [
+       "ho",
+       "Đúng là cao thủ, nói câu nào cũng thâm sâu!"
+      ],
+      [
+       "ol",
+       "Phao màu đỏ. Thấy không?"
+      ]
+     ]
+    },
+    {
+     "id": "vo_12",
+     "ten": "Ngủ đứng",
+     "loi": [
+      [
+       "soi",
+       "Mèo luyện công gì mà đứng im thế?"
+      ],
+      [
+       "meo",
+       "...Khò."
+      ],
+      [
+       "soi",
+       "Thụy Công trong truyền thuyết!"
+      ],
+      [
+       "meo",
+       "...Khò. Đừng quấy."
+      ]
+     ]
+    },
+    {
+     "id": "vo_13",
+     "ten": "So găng",
+     "loi": [
+      [
+       "gau",
+       "Tớ nhường cậu ba chiêu."
+      ],
+      [
+       "chuot",
+       "Chiêu một, em xin phép về."
+      ],
+      [
+       "gau",
+       "Chiêu hai?"
+      ],
+      [
+       "chuot",
+       "Em về thật ạ!"
+      ]
+     ]
+    },
+    {
+     "id": "vo_14",
+     "ten": "Bí kíp",
+     "loi": [
+      [
+       "coc",
+       "Bí kíp gia truyền, ba đồng một cuốn."
+      ],
+      [
+       "ts",
+       "Mở ra trắng tinh?"
+      ],
+      [
+       "coc",
+       "Vô chiêu thắng hữu chiêu."
+      ],
+      [
+       "ts",
+       "Bìa ghi \"sổ ghi nợ\"."
+      ],
+      [
+       "coc",
+       "Cảnh giới cao hơn nữa."
+      ]
+     ]
+    },
+    {
+     "id": "vo_15",
+     "ten": "Khởi động",
+     "loi": [
+      [
+       "trau",
+       "Chạy ba vòng quanh bãi."
+      ],
+      [
+       "tho",
+       "Xong rồi!"
+      ],
+      [
+       "rua",
+       "Xong..."
+      ],
+      [
+       "tho",
+       "Cụ chưa chạy mà?"
+      ],
+      [
+       "rua",
+       "Xong... phần... buộc... dây... giày."
+      ]
+     ]
+    },
+    {
+     "id": "vo_16",
+     "ten": "Bà chủ ra tay",
+     "loi": [
+      [
+       "bc",
+       "Ai đập vỡ cái ghế quán tôi?"
+      ],
+      [
+       "ho",
+       "Anh đây luyện công..."
+      ],
+      [
+       "bc",
+       "Luyện ở đâu?"
+      ],
+      [
+       "ho",
+       "Dạ ở bãi, con ra bãi ngay ạ."
+      ],
+      [
+       "tr",
+       "Đấy mới là cao thủ."
+      ]
+     ]
+    }
+   ],
+   "o": [
+    "vo"
+   ]
+  },
+  {
+   "id": "phong",
+   "ten": "Khu văn phòng",
+   "khu": "Khu văn phòng",
+   "doan": [
+    {
+     "id": "phong_01",
+     "ten": "Đóng dấu",
+     "loi": [
+      [
+       "gh",
+       "Tôi xin cái dấu."
+      ],
+      [
+       "cao",
+       "Đơn này thiếu chữ ký."
+      ],
+      [
+       "gh",
+       "Ký ở đâu?"
+      ],
+      [
+       "cao",
+       "Ở đơn xin được ký."
+      ]
+     ]
+    },
+    {
+     "id": "phong_02",
+     "ten": "Giờ làm việc",
+     "loi": [
+      [
+       "cd",
+       "Khu văn phòng mấy giờ mở cửa?"
+      ],
+      [
+       "meo",
+       "Sáng mở."
+      ],
+      [
+       "cd",
+       "Giờ đang sáng mà?"
+      ],
+      [
+       "meo",
+       "Mở mắt đã, rồi mới mở cửa."
+      ]
+     ]
+    },
+    {
+     "id": "phong_03",
+     "ten": "Họp",
+     "loi": [
+      [
+       "trau",
+       "Hôm nay họp về chuyện gì?"
+      ],
+      [
+       "cao",
+       "Về chuyện họp quá nhiều."
+      ],
+      [
+       "trau",
+       "Bao giờ xong?"
+      ],
+      [
+       "cao",
+       "Để họp thêm buổi nữa mới biết."
+      ]
+     ]
+    },
+    {
+     "id": "phong_04",
+     "ten": "Chồng giấy",
+     "loi": [
+      [
+       "ts",
+       "Sao bàn ngươi lắm giấy thế?"
+      ],
+      [
+       "chuot",
+       "Việc hôm nay ạ."
+      ],
+      [
+       "ts",
+       "Cao thế này là việc cả năm."
+      ],
+      [
+       "chuot",
+       "Dạ, hôm nay của năm ngoái."
+      ]
+     ]
+    },
+    {
+     "id": "phong_05",
+     "ten": "Bút mực",
+     "loi": [
+      [
+       "cao",
+       "Ai lấy bút của ta?"
+      ],
+      [
+       "ga",
+       "Nó làm từ lông ta. Ta đến nhận lại."
+      ],
+      [
+       "cao",
+       "Ta đang viết dở chữ."
+      ],
+      [
+       "ga",
+       "Viết nốt bằng đuôi đi, ngươi thừa đuôi."
+      ]
+     ]
+    },
+    {
+     "id": "phong_06",
+     "ten": "Đơn khiếu nại",
+     "loi": [
+      [
+       "sam",
+       "Tớ nộp đơn khiếu nại về việc bị nhổ."
+      ],
+      [
+       "cao",
+       "Đơn cần dấu vân tay."
+      ],
+      [
+       "sam",
+       "Tớ có mỗi rễ."
+      ],
+      [
+       "cao",
+       "Để ta xem mục \"các loại rễ\". Hẹn ba tháng."
+      ],
+      [
+       "sam",
+       "Ba tháng nữa tớ thành đan rồi!"
+      ]
+     ]
+    },
+    {
+     "id": "phong_07",
+     "ten": "Tăng lương",
+     "loi": [
+      [
+       "coc",
+       "Tôi xin tăng lương."
+      ],
+      [
+       "cao",
+       "Lý do?"
+      ],
+      [
+       "coc",
+       "Miệng tôi còn chỗ."
+      ],
+      [
+       "cao",
+       "Lý do rõ ràng. Không duyệt."
+      ]
+     ]
+    },
+    {
+     "id": "phong_08",
+     "ten": "Trực điện",
+     "loi": [
+      [
+       "ho",
+       "Có gì lạ không?"
+      ],
+      [
+       "soi",
+       "Có người vào hỏi đường ra."
+      ],
+      [
+       "ho",
+       "Đã chỉ chưa?"
+      ],
+      [
+       "soi",
+       "Chỉ rồi, giờ có hai người lạc."
+      ]
+     ]
+    },
+    {
+     "id": "phong_09",
+     "ten": "Nghỉ trưa",
+     "loi": [
+      [
+       "gau",
+       "Mấy giờ nghỉ trưa nhỉ?"
+      ],
+      [
+       "trau",
+       "Nghỉ xong lâu rồi."
+      ],
+      [
+       "gau",
+       "Thế sao tớ còn nằm?"
+      ],
+      [
+       "trau",
+       "Anh đang nghỉ trưa của ngày mai."
+      ]
+     ]
+    },
+    {
+     "id": "phong_10",
+     "ten": "Số liệu",
+     "loi": [
+      [
+       "cao",
+       "Báo cáo: năng suất tháng này gấp đôi."
+      ],
+      [
+       "rua",
+       "Gấp... đôi... cái... gì?"
+      ],
+      [
+       "cao",
+       "Gấp đôi tờ giấy lại cho gọn."
+      ],
+      [
+       "rua",
+       "Bảo... sao."
+      ]
+     ]
+    },
+    {
+     "id": "phong_11",
+     "ten": "Ghế xoay",
+     "loi": [
+      [
+       "be",
+       "Ghế này quay được này!"
+      ],
+      [
+       "bt",
+       "Quay nhanh nữa đi!"
+      ],
+      [
+       "cao",
+       "Hai đứa xuống! Đấy là ghế của ta!"
+      ],
+      [
+       "be",
+       "Cô cáo ơi, cô cũng quay từ sáng mà."
+      ]
+     ]
+    },
+    {
+     "id": "phong_12",
+     "ten": "Chuyển việc",
+     "loi": [
+      [
+       "gh",
+       "Tôi muốn hỏi về thuế chợ."
+      ],
+      [
+       "soi",
+       "Bàn bên."
+      ],
+      [
+       "gh",
+       "Bàn bên bảo sang đây."
+      ],
+      [
+       "soi",
+       "Vậy hỏi đúng chỗ rồi, vì cả hai bàn đều không biết."
+      ]
+     ]
+    },
+    {
+     "id": "phong_13",
+     "ten": "Ký tên",
+     "loi": [
+      [
+       "trau",
+       "Tôi không biết chữ, ký thế nào?"
+      ],
+      [
+       "cao",
+       "Điểm chỉ."
+      ],
+      [
+       "trau",
+       "Bịch!"
+      ],
+      [
+       "cao",
+       "...Thủng bàn rồi. Coi như đã ký hai mặt."
+      ]
+     ]
+    },
+    {
+     "id": "phong_14",
+     "ten": "Ngày làm đầu tiên",
+     "loi": [
+      [
+       "nai",
+       "Hôm nay tớ đi làm ngày đầu!"
+      ],
+      [
+       "cao",
+       "Việc của ngươi là đưa giấy sang Kho."
+      ],
+      [
+       "nai",
+       "Giấy nào ạ?"
+      ],
+      [
+       "cao",
+       "Tờ đang ở mép ngươi."
+      ],
+      [
+       "nai",
+       "Ngon... à, tớ đi ngay."
+      ]
+     ]
+    },
+    {
+     "id": "phong_15",
+     "ten": "Trà văn phòng",
+     "loi": [
+      [
+       "bc",
+       "Ai gọi mười hai chén trà?"
+      ],
+      [
+       "cao",
+       "Khu ta."
+      ],
+      [
+       "bc",
+       "Có ba con mà?"
+      ],
+      [
+       "cao",
+       "Uống trà là phần nặng nhất của việc giấy tờ."
+      ]
+     ]
+    }
+   ],
+   "o": [
+    "phong"
+   ]
+  },
+  {
+   "id": "truong",
+   "ten": "Trường làng",
+   "khu": "Trường làng",
+   "doan": [
+    {
+     "id": "truong_01",
+     "ten": "Điểm danh",
+     "loi": [
+      [
+       "ts",
+       "Điểm danh. Bé Trai?"
+      ],
+      [
+       "bt",
+       "Có ạ!"
+      ],
+      [
+       "ts",
+       "Bé Gái?"
+      ],
+      [
+       "bt",
+       "Bạn ấy vắng, bạn ấy nhờ con nói là có."
+      ]
+     ]
+    },
+    {
+     "id": "truong_02",
+     "ten": "Vào lớp muộn",
+     "loi": [
+      [
+       "ts",
+       "Sao con đi muộn?"
+      ],
+      [
+       "be",
+       "Con gặp cụ rùa, cụ chào con."
+      ],
+      [
+       "ts",
+       "Chào thì mất bao lâu?"
+      ],
+      [
+       "be",
+       "Cụ mới tới chữ \"chào\" ạ."
+      ]
+     ]
+    },
+    {
+     "id": "truong_03",
+     "ten": "Bài tập về nhà",
+     "loi": [
+      [
+       "ts",
+       "Bài tập đâu?"
+      ],
+      [
+       "bt",
+       "Con nai ăn rồi ạ!"
+      ],
+      [
+       "ts",
+       "Ai cũng đổ cho nai."
+      ],
+      [
+       "nai",
+       "Bài hôm qua tính sai, tớ đau bụng."
+      ]
+     ]
+    },
+    {
+     "id": "truong_04",
+     "ten": "Tập làm văn",
+     "loi": [
+      [
+       "ts",
+       "Tả con vật em yêu."
+      ],
+      [
+       "be",
+       "Con mèo nhà em có bốn chân, một đuôi."
+      ],
+      [
+       "mn",
+       "Thêm: và một ngai vàng."
+      ],
+      [
+       "be",
+       "Và một ngai vàng ạ."
+      ]
+     ]
+    },
+    {
+     "id": "truong_05",
+     "ten": "Toán khó",
+     "loi": [
+      [
+       "ts",
+       "Có năm quả đào, ăn hai, còn mấy?"
+      ],
+      [
+       "gau",
+       "Còn đói."
+      ],
+      [
+       "ts",
+       "Ta hỏi quả!"
+      ],
+      [
+       "gau",
+       "Quả là còn đói."
+      ]
+     ]
+    },
+    {
+     "id": "truong_06",
+     "ten": "Trống trường",
+     "loi": [
+      [
+       "bt",
+       "Trống tan trường rồi!"
+      ],
+      [
+       "ts",
+       "Chưa mà?"
+      ],
+      [
+       "be",
+       "Tiếng gì tùng tùng thế ạ?"
+      ],
+      [
+       "ts",
+       "Con gấu lại ngồi nhầm lên trống."
+      ]
+     ]
+    },
+    {
+     "id": "truong_07",
+     "ten": "Hỏi bài",
+     "loi": [
+      [
+       "ts",
+       "Ai biết vì sao mặt trăng tròn?"
+      ],
+      [
+       "soi",
+       "Em! Vì em hú cả đêm cho nó tròn."
+      ],
+      [
+       "ts",
+       "Sai."
+      ],
+      [
+       "soi",
+       "Thế để đêm nay em nghỉ, thầy xem."
+      ]
+     ]
+    },
+    {
+     "id": "truong_08",
+     "ten": "Chép phạt",
+     "loi": [
+      [
+       "ts",
+       "Chép phạt một trăm lần: \"Con không ngủ trong lớp\"."
+      ],
+      [
+       "gau",
+       "Khò..."
+      ],
+      [
+       "ts",
+       "Đấy, chưa chép đã phạm."
+      ],
+      [
+       "gau",
+       "Tớ đang chép trong mơ."
+      ]
+     ]
+    },
+    {
+     "id": "truong_09",
+     "ten": "Lớp học chữ",
+     "loi": [
+      [
+       "ho",
+       "Chữ này giống con gì thầy nhỉ?"
+      ],
+      [
+       "ts",
+       "Đây là chữ \"hổ\"."
+      ],
+      [
+       "ho",
+       "Gầy thế? Vẽ thêm bụng đi."
+      ],
+      [
+       "ts",
+       "Thêm bụng thành chữ khác mất."
+      ]
+     ]
+    },
+    {
+     "id": "truong_10",
+     "ten": "Phụ huynh",
+     "loi": [
+      [
+       "bc",
+       "Thằng bé học hành thế nào thầy?"
+      ],
+      [
+       "ts",
+       "Rất có tố chất."
+      ],
+      [
+       "bc",
+       "Tố chất gì ạ?"
+      ],
+      [
+       "ts",
+       "Hỏi gì cũng cười. Sau này đi bán hàng tốt."
+      ]
+     ]
+    },
+    {
+     "id": "truong_11",
+     "ten": "Giờ thể dục",
+     "loi": [
+      [
+       "trau",
+       "Cả lớp chạy quanh sân!"
+      ],
+      [
+       "tho",
+       "Em chạy xong rồi!"
+      ],
+      [
+       "bt",
+       "Em mỏi rồi!"
+      ],
+      [
+       "rua",
+       "Lão... đăng... ký... lớp... dưỡng... sinh."
+      ]
+     ]
+    },
+    {
+     "id": "truong_12",
+     "ten": "Bạn cùng bàn",
+     "loi": [
+      [
+       "be",
+       "Thầy ơi, bạn ấy nhìn bài con!"
+      ],
+      [
+       "bt",
+       "Con nhìn con ruồi đậu trên bài thôi."
+      ],
+      [
+       "ts",
+       "Ruồi đậu ở đâu?"
+      ],
+      [
+       "bt",
+       "Ở đáp án ạ."
+      ]
+     ]
+    },
+    {
+     "id": "truong_13",
+     "ten": "Học ngoại ngữ",
+     "loi": [
+      [
+       "ts",
+       "Hôm nay học tiếng gà. Cục tác!"
+      ],
+      [
+       "ga",
+       "Phát âm sai rồi."
+      ],
+      [
+       "ts",
+       "Sai chỗ nào?"
+      ],
+      [
+       "ga",
+       "Ngươi vừa xúc phạm bà ngoại ta."
+      ]
+     ]
+    },
+    {
+     "id": "truong_14",
+     "ten": "Ước mơ",
+     "loi": [
+      [
+       "ts",
+       "Lớn lên các con muốn làm gì?"
+      ],
+      [
+       "be",
+       "Con làm chủ quán!"
+      ],
+      [
+       "bt",
+       "Con làm cao thủ!"
+      ],
+      [
+       "gau",
+       "Tớ lớn rồi. Tớ muốn làm bé lại."
+      ]
+     ]
+    },
+    {
+     "id": "truong_15",
+     "ten": "Thầy cũng trượt",
+     "loi": [
+      [
+       "bt",
+       "Thầy ơi, thầy thi trượt thật ạ?"
+      ],
+      [
+       "ts",
+       "Thầy đang nghiên cứu các cách trượt."
+      ],
+      [
+       "bt",
+       "Thầy giỏi quá!"
+      ],
+      [
+       "ts",
+       "...Hôm nay cho cả lớp nghỉ sớm."
+      ]
+     ]
+    },
+    {
+     "id": "truong_16",
+     "ten": "Bảng đen",
+     "loi": [
+      [
+       "cao",
+       "Bảng này ai lau mà trắng xóa?"
+      ],
+      [
+       "gau",
+       "Tớ! Tớ lau bằng lưng."
+      ],
+      [
+       "cao",
+       "Thế giờ lưng ngươi có bài thơ."
+      ],
+      [
+       "gau",
+       "Đọc hộ tớ với."
+      ],
+      [
+       "cao",
+       "\"Mây trắng như mây\". Đi tắm đi."
+      ]
+     ]
+    }
+   ],
+   "o": [
+    "truong"
+   ]
+  },
+  {
+   "id": "trau",
+   "ten": "Bãi Trẻ Trâu",
+   "khu": "Bãi Trẻ Trâu",
+   "doan": [
+    {
+     "id": "trau_01",
+     "ten": "Trẻ trâu thật",
+     "loi": [
+      [
+       "bt",
+       "Sao gọi là Bãi Trẻ Trâu ạ?"
+      ],
+      [
+       "trau",
+       "Vì ngày bé tôi hay chơi ở đây."
+      ],
+      [
+       "bt",
+       "Thế giờ chú lớn rồi?"
+      ],
+      [
+       "trau",
+       "Suỵt. Tôi ra trông cầu trượt một lúc thôi."
+      ]
+     ]
+    },
+    {
+     "id": "trau_02",
+     "ten": "Kẹt cầu trượt",
+     "loi": [
+      [
+       "gau",
+       "Giúp tớ với, tớ kẹt cầu trượt."
+      ],
+      [
+       "be",
+       "Bác gấu hít vào đi!"
+      ],
+      [
+       "gau",
+       "Hít rồi."
+      ],
+      [
+       "be",
+       "Bác to ra rồi! Thở ra! Thở ra!"
+      ]
+     ]
+    },
+    {
+     "id": "trau_03",
+     "ten": "Xích đu",
+     "loi": [
+      [
+       "be",
+       "Đẩy tớ cao nữa đi!"
+      ],
+      [
+       "ho",
+       "Bám chắc nhé!"
+      ],
+      [
+       "be",
+       "Cao quá! Cao quá rồi!"
+      ],
+      [
+       "ho",
+       "Trên đó có gió không? Đợi anh đây lên cùng!"
+      ]
+     ]
+    },
+    {
+     "id": "trau_04",
+     "ten": "Đại ca",
+     "loi": [
+      [
+       "bt",
+       "Từ nay tớ là đại ca bãi này!"
+      ],
+      [
+       "be",
+       "Đại ca ơi, mẹ đại ca gọi về ăn cơm."
+      ],
+      [
+       "bt",
+       "Đại ca đi đây."
+      ]
+     ]
+    },
+    {
+     "id": "trau_05",
+     "ten": "Bập bênh",
+     "loi": [
+      [
+       "gau",
+       "Chơi bập bênh không?"
+      ],
+      [
+       "chuot",
+       "Có ạ!"
+      ],
+      [
+       "gau",
+       "Tớ ngồi rồi. Ơ, cậu đâu?"
+      ],
+      [
+       "hac",
+       "Vừa bay qua chỗ ta. Nó chào ngươi."
+      ]
+     ]
+    },
+    {
+     "id": "trau_06",
+     "ten": "Lâu đài cát",
+     "loi": [
+      [
+       "be",
+       "Tớ xây lâu đài cát!"
+      ],
+      [
+       "rua",
+       "Đẹp... quá..."
+      ],
+      [
+       "be",
+       "Cụ ơi, cụ đang ngồi trên đấy ạ."
+      ],
+      [
+       "rua",
+       "Bảo... sao... êm."
+      ]
+     ]
+    },
+    {
+     "id": "trau_07",
+     "ten": "Oẳn tù tì",
+     "loi": [
+      [
+       "bt",
+       "Oẳn tù tì! Tớ ra búa!"
+      ],
+      [
+       "coc",
+       "Tôi ra bao."
+      ],
+      [
+       "bt",
+       "Tay chú lúc nào cũng xòe mà!"
+      ],
+      [
+       "coc",
+       "Xòe sẵn. Đưa kẹo đây."
+      ]
+     ]
+    },
+    {
+     "id": "trau_08",
+     "ten": "Thách nhau",
+     "loi": [
+      [
+       "bt",
+       "Đố cậu dám sờ đuôi hổ!"
+      ],
+      [
+       "be",
+       "Đố cậu dám trước!"
+      ],
+      [
+       "ho",
+       "Sờ đi, sờ nhẹ thôi, anh đây nhột."
+      ],
+      [
+       "bt",
+       "Hổ gì mà hiền thế, chán ghê."
+      ]
+     ]
+    },
+    {
+     "id": "trau_09",
+     "ten": "Ngựa gỗ",
+     "loi": [
+      [
+       "soi",
+       "Ta trông trẻ, không cưỡi ngựa gỗ."
+      ],
+      [
+       "be",
+       "Còn trống một con kìa chú."
+      ],
+      [
+       "soi",
+       "...Một vòng thôi đấy."
+      ],
+      [
+       "be",
+       "Chú sói cưỡi tới vòng thứ tám rồi!"
+      ]
+     ]
+    },
+    {
+     "id": "trau_10",
+     "ten": "Bịt mắt bắt dê",
+     "loi": [
+      [
+       "bt",
+       "Bắt được rồi! Sừng này! Là dê!"
+      ],
+      [
+       "nai",
+       "Tớ là nai mà."
+      ],
+      [
+       "bt",
+       "Râu này!"
+      ],
+      [
+       "ol",
+       "Đấy là râu lão."
+      ]
+     ]
+    },
+    {
+     "id": "trau_11",
+     "ten": "Đu quay",
+     "loi": [
+      [
+       "rong",
+       "Cho ta quay với!"
+      ],
+      [
+       "be",
+       "Rồng dài quá, quấn hết đu quay rồi!"
+      ],
+      [
+       "rong",
+       "Thế ai đẩy?"
+      ],
+      [
+       "be",
+       "Rồng tự đuổi đuôi mình đi ạ."
+      ]
+     ]
+    },
+    {
+     "id": "trau_12",
+     "ten": "Khóc nhè",
+     "loi": [
+      [
+       "bt",
+       "Hu hu, tớ ngã!"
+      ],
+      [
+       "be",
+       "Đau không?"
+      ],
+      [
+       "bt",
+       "Có ai nhìn không?"
+      ],
+      [
+       "be",
+       "Không có ai."
+      ],
+      [
+       "bt",
+       "Thế thôi, tớ đi chơi tiếp."
+      ]
+     ]
+    },
+    {
+     "id": "trau_13",
+     "ten": "Trò của nghé",
+     "loi": [
+      [
+       "trau",
+       "Ngày xưa bọn tôi chơi húc bờ rào."
+      ],
+      [
+       "bt",
+       "Ai thắng ạ?"
+      ],
+      [
+       "trau",
+       "Bờ rào."
+      ],
+      [
+       "bt",
+       "Mình chơi đi chú!"
+      ]
+     ]
+    },
+    {
+     "id": "trau_14",
+     "ten": "Tan cuộc",
+     "loi": [
+      [
+       "bc",
+       "Mấy đứa về ăn cơm!"
+      ],
+      [
+       "bt",
+       "Năm phút nữa ạ!"
+      ],
+      [
+       "gau",
+       "Năm phút nữa ạ!"
+      ],
+      [
+       "bc",
+       "Bác gấu cũng thế à? Về cả đi!"
+      ]
+     ]
+    },
+    {
+     "id": "trau_15",
+     "ten": "Phe phái",
+     "loi": [
+      [
+       "be",
+       "Đội tớ có hổ!"
+      ],
+      [
+       "bt",
+       "Đội tớ có rồng!"
+      ],
+      [
+       "meo",
+       "Đội ta có ta."
+      ],
+      [
+       "be",
+       "Thế đội mèo làm gì?"
+      ],
+      [
+       "meo",
+       "Làm trọng tài. Ta xử ta thắng."
+      ]
+     ]
+    },
+    {
+     "id": "trau_16",
+     "ten": "Kéo co",
+     "loi": [
+      [
+       "trau",
+       "Kéo nào! Một, hai!"
+      ],
+      [
+       "gau",
+       "Kéo nào! Một, hai!"
+      ],
+      [
+       "be",
+       "Hai bác ơi, đứt dây từ lúc nãy rồi."
+      ],
+      [
+       "gau",
+       "Thế tớ đang kéo gì đây?"
+      ],
+      [
+       "trau",
+       "Đuôi tôi."
+      ]
+     ]
+    }
+   ],
+   "o": [
+    "trau"
+   ]
+  },
+  {
+   "id": "bien",
+   "ten": "Biển quảng cáo",
+   "khu": "Cạnh biển quảng cáo",
+   "doan": [
+    {
+     "id": "bien_01",
+     "ten": "Biển mới",
+     "loi": [
+      [
+       "gh",
+       "Biển quảng cáo mới kìa: \"Cháo ngon nhất đảo\"."
+      ],
+      [
+       "bc",
+       "Cả đảo có mình ông ấy nấu cháo."
+      ],
+      [
+       "gh",
+       "Thế thì đúng quá còn gì."
+      ],
+      [
+       "db",
+       "Dở nhất đảo cũng là tôi, nhưng tôi không ghi."
+      ]
+     ]
+    },
+    {
+     "id": "bien_02",
+     "ten": "Đọc biển",
+     "loi": [
+      [
+       "ho",
+       "Biển ghi gì thế?"
+      ],
+      [
+       "ts",
+       "\"Cấm trèo\"."
+      ],
+      [
+       "ho",
+       "Sao giờ mới nói?"
+      ],
+      [
+       "ts",
+       "Ngươi xuống đi rồi ta đọc nốt dòng dưới."
+      ]
+     ]
+    },
+    {
+     "id": "bien_03",
+     "ten": "Thuê biển",
+     "loi": [
+      [
+       "coc",
+       "Cho thuê biển, một ngày ba đồng."
+      ],
+      [
+       "db",
+       "Có đông người xem không?"
+      ],
+      [
+       "coc",
+       "Đông! Sáng nay có mười con gà."
+      ],
+      [
+       "ga",
+       "Ta xem rồi. Không có thóc, chê."
+      ]
+     ]
+    },
+    {
+     "id": "bien_04",
+     "ten": "Quảng cáo búa",
+     "loi": [
+      [
+       "tr",
+       "Biển ta ghi gì?"
+      ],
+      [
+       "ts",
+       "\"Búa bền. Không bền, mang búa khác tới đập\"."
+      ],
+      [
+       "tr",
+       "Hay."
+      ],
+      [
+       "ts",
+       "Khách mang thật kìa bác."
+      ]
+     ]
+    },
+    {
+     "id": "bien_05",
+     "ten": "Tìm mèo lạc",
+     "loi": [
+      [
+       "cd",
+       "Biển ghi \"Tìm mèo lạc\"."
+      ],
+      [
+       "mn",
+       "Trẫm có lạc đâu."
+      ],
+      [
+       "cd",
+       "Ảnh giống bệ hạ lắm."
+      ],
+      [
+       "mn",
+       "Trẫm đang tìm người hầu bị lạc. Dán nhầm ảnh."
+      ]
+     ]
+    },
+    {
+     "id": "bien_06",
+     "ten": "Biển của lang y",
+     "loi": [
+      [
+       "ly",
+       "Tôi treo biển \"Khám miễn phí\"."
+      ],
+      [
+       "bc",
+       "Thế thầy lấy gì sống?"
+      ],
+      [
+       "ly",
+       "Dòng chữ nhỏ bên dưới."
+      ],
+      [
+       "bc",
+       "Tôi không đọc được."
+      ],
+      [
+       "ly",
+       "Khám mắt thì tính tiền."
+      ]
+     ]
+    },
+    {
+     "id": "bien_07",
+     "ten": "Sửa chữ",
+     "loi": [
+      [
+       "bt",
+       "Tớ sửa biển \"Trà ngon\" thành \"Trà con\"!"
+      ],
+      [
+       "be",
+       "Trà con là gì?"
+      ],
+      [
+       "bt",
+       "Là trà chưa lớn."
+      ],
+      [
+       "bc",
+       "Đứa nào? Đứng lại!"
+      ]
+     ]
+    },
+    {
+     "id": "bien_08",
+     "ten": "Biển che nắng",
+     "loi": [
+      [
+       "truc",
+       "Cái biển kia che nắng của ta."
+      ],
+      [
+       "bui",
+       "Nó ghi gì?"
+      ],
+      [
+       "truc",
+       "\"Đất nhiều nắng, xây nhà đẹp\"."
+      ],
+      [
+       "bui",
+       "Đúng là quảng cáo."
+      ]
+     ]
+    },
+    {
+     "id": "bien_09",
+     "ten": "Người mẫu",
+     "loi": [
+      [
+       "cao",
+       "Ta được mời vẽ lên biển đấy."
+      ],
+      [
+       "soi",
+       "Quảng cáo gì?"
+      ],
+      [
+       "cao",
+       "Chổi lông."
+      ],
+      [
+       "soi",
+       "Ta có cười đâu. Tại gió."
+      ]
+     ]
+    },
+    {
+     "id": "bien_10",
+     "ten": "Thư sinh viết thuê",
+     "loi": [
+      [
+       "gh",
+       "Viết hộ tôi biển bán rau."
+      ],
+      [
+       "ts",
+       "\"Rau xanh như thuở ban đầu, ăn vào quên hết nỗi sầu nhân gian\"."
+      ],
+      [
+       "gh",
+       "Tôi chỉ cần chữ \"Rau\"."
+      ],
+      [
+       "ts",
+       "Chữ \"Rau\" thì năm đồng, thơ tặng kèm."
+      ]
+     ]
+    },
+    {
+     "id": "bien_11",
+     "ten": "Quảng cáo giấc ngủ",
+     "loi": [
+      [
+       "gau",
+       "Tớ dựng cái biển này."
+      ],
+      [
+       "trau",
+       "Trống trơn mà?"
+      ],
+      [
+       "gau",
+       "Tớ quảng cáo sự yên tĩnh."
+      ],
+      [
+       "trau",
+       "Hiệu quả đấy, tôi buồn ngủ rồi."
+      ]
+     ]
+    },
+    {
+     "id": "bien_12",
+     "ten": "Rao vặt",
+     "loi": [
+      [
+       "chuot",
+       "Em dán \"Nhận giữ hộ thóc\"."
+      ],
+      [
+       "coc",
+       "Có ai gửi chưa?"
+      ],
+      [
+       "chuot",
+       "Có một người."
+      ],
+      [
+       "coc",
+       "Thóc đâu?"
+      ],
+      [
+       "chuot",
+       "Em giữ kỹ lắm, giờ em cũng không tìm ra."
+      ]
+     ]
+    },
+    {
+     "id": "bien_13",
+     "ten": "Giảm giá",
+     "loi": [
+      [
+       "bc",
+       "Hôm nay trà giảm nửa giá!"
+      ],
+      [
+       "ol",
+       "Cho lão một chén."
+      ],
+      [
+       "bc",
+       "Đây ạ, nửa chén."
+      ],
+      [
+       "ol",
+       "Giảm giá mà cũng giảm cả trà à?"
+      ]
+     ]
+    },
+    {
+     "id": "bien_14",
+     "ten": "Biển chỉ đường",
+     "loi": [
+      [
+       "kh",
+       "Biển ghi \"Bến ở đằng kia\". Đằng kia là đằng nào?"
+      ],
+      [
+       "gh",
+       "Ông đứng ở đằng kia thì là đằng này."
+      ],
+      [
+       "kh",
+       "Thế giờ ta đi đâu?"
+      ],
+      [
+       "gh",
+       "Ông tới rồi. Bến ngay sau lưng ông."
+      ]
+     ]
+    },
+    {
+     "id": "bien_15",
+     "ten": "Rồng làm đèn",
+     "loi": [
+      [
+       "db",
+       "Rồng ơi, tối đến đứng cạnh biển cho sáng."
+      ],
+      [
+       "rong",
+       "Đứng là được à?"
+      ],
+      [
+       "db",
+       "Thở nhẹ thôi."
+      ],
+      [
+       "rong",
+       "Phù. Biển đâu rồi nhỉ?"
+      ]
+     ]
+    },
+    {
+     "id": "bien_16",
+     "ten": "Chê biển",
+     "loi": [
+      [
+       "sen",
+       "Sao biển kia vẽ sen mà không mời ta làm mẫu?"
+      ],
+      [
+       "sam",
+       "Đấy là vẽ cái ô."
+      ],
+      [
+       "sen",
+       "Vẽ ô mà đẹp bằng ta, thế càng quá đáng."
+      ]
+     ]
+    }
+   ],
+   "o": [
+    "an"
+   ]
+  },
+  {
+   "id": "cho",
+   "ten": "Chợ búa, mua bán",
+   "khu": "Chợ trong Phố ẩm thực",
+   "doan": [
+    {
+     "id": "cho_01",
+     "ten": "Mặc cả",
+     "loi": [
+      [
+       "cd",
+       "Rau này bao nhiêu?"
+      ],
+      [
+       "gh",
+       "Hai đồng một bó."
+      ],
+      [
+       "cd",
+       "Một đồng thôi."
+      ],
+      [
+       "gh",
+       "Một đồng thì được nửa bó."
+      ],
+      [
+       "cd",
+       "Thế nửa bó này, bác tặng cháu nửa kia nhé."
+      ]
+     ]
+    },
+    {
+     "id": "cho_02",
+     "ten": "Cân điêu",
+     "loi": [
+      [
+       "bc",
+       "Cân này đúng không đấy?"
+      ],
+      [
+       "gh",
+       "Đúng! Con gà đứng lên cân thử rồi."
+      ],
+      [
+       "ga",
+       "Ta nặng thêm nửa cân. Cân điêu!"
+      ],
+      [
+       "gh",
+       "Chị vừa ăn thử nửa cân thóc."
+      ]
+     ]
+    },
+    {
+     "id": "cho_03",
+     "ten": "Bán ô",
+     "loi": [
+      [
+       "gh",
+       "Mua ô không cô? Trời sắp mưa."
+      ],
+      [
+       "cd",
+       "Cháu đang che ô đây."
+      ],
+      [
+       "gh",
+       "Mua thêm một cái cho cái ô."
+      ],
+      [
+       "cd",
+       "Ừ nhỉ, ướt nó cháu cũng xót."
+      ]
+     ]
+    },
+    {
+     "id": "cho_04",
+     "ten": "Hàng độc",
+     "loi": [
+      [
+       "coc",
+       "Bán đá quý, vừa nhặt sáng nay."
+      ],
+      [
+       "ts",
+       "Viên này ấm thế?"
+      ],
+      [
+       "coc",
+       "Tôi vừa nhả ra."
+      ],
+      [
+       "ts",
+       "Tại hạ xem thôi."
+      ]
+     ]
+    },
+    {
+     "id": "cho_05",
+     "ten": "Trả bằng thơ",
+     "loi": [
+      [
+       "ts",
+       "Tại hạ trả tiền bằng thơ được không?"
+      ],
+      [
+       "gh",
+       "Đọc thử xem."
+      ],
+      [
+       "ts",
+       "\"Hôm nay trời đẹp, tôi không có tiền.\""
+      ],
+      [
+       "gh",
+       "Thơ thật quá. Lấy củ khoai đi."
+      ]
+     ]
+    },
+    {
+     "id": "cho_06",
+     "ten": "Đồ cổ",
+     "loi": [
+      [
+       "cao",
+       "Bình này đồ cổ ba trăm năm."
+      ],
+      [
+       "rua",
+       "Hôm... nọ... lão... thấy... ngươi... nặn."
+      ],
+      [
+       "cao",
+       "Suỵt! Cụ thì cái gì chẳng thấy."
+      ]
+     ]
+    },
+    {
+     "id": "cho_07",
+     "ten": "Mua một tặng một",
+     "loi": [
+      [
+       "bc",
+       "Mua một tặng một đây!"
+      ],
+      [
+       "gau",
+       "Cho tớ cái tặng thôi."
+      ],
+      [
+       "bc",
+       "Phải mua một đã."
+      ],
+      [
+       "gau",
+       "Tớ mua cái thứ hai, tặng tớ cái đầu."
+      ]
+     ]
+    },
+    {
+     "id": "cho_08",
+     "ten": "Thử giày",
+     "loi": [
+      [
+       "ho",
+       "Lấy cho anh đây đôi giày."
+      ],
+      [
+       "gh",
+       "Hai đôi chứ, chú bốn chân mà."
+      ],
+      [
+       "ho",
+       "Anh đây đi hai chân cho oai."
+      ],
+      [
+       "gh",
+       "Thế hai chân kia đi gì?"
+      ],
+      [
+       "ho",
+       "Đi theo."
+      ]
+     ]
+    },
+    {
+     "id": "cho_09",
+     "ten": "Tiền lẻ",
+     "loi": [
+      [
+       "gh",
+       "Tôi thối lại cho cậu ba đồng."
+      ],
+      [
+       "coc",
+       "Để tôi giữ hộ."
+      ],
+      [
+       "gh",
+       "Tiền của cậu ấy mà?"
+      ],
+      [
+       "coc",
+       "Giữ hộ cậu ấy. Nhìn mặt là biết hay đánh rơi."
+      ]
+     ]
+    },
+    {
+     "id": "cho_10",
+     "ten": "Bán mây",
+     "loi": [
+      [
+       "kh",
+       "Ta bán mây, một túi hai đồng."
+      ],
+      [
+       "trau",
+       "Tôi có sẵn trên cổ rồi."
+      ],
+      [
+       "kh",
+       "Đây là mây có mưa."
+      ],
+      [
+       "trau",
+       "Nhà tôi cũng thế, mưa suốt."
+      ]
+     ]
+    },
+    {
+     "id": "cho_11",
+     "ten": "Hàng tồn",
+     "loi": [
+      [
+       "bc",
+       "Nón này sao bán mãi không hết thế bác?"
+      ],
+      [
+       "gh",
+       "Tôi đội mẫu cho khách xem."
+      ],
+      [
+       "bc",
+       "Rồi sao?"
+      ],
+      [
+       "gh",
+       "Khách xem xong mua cái ô."
+      ]
+     ]
+    },
+    {
+     "id": "cho_12",
+     "ten": "Hỏi giá cho vui",
+     "loi": [
+      [
+       "tn",
+       "Cái trâm này bao nhiêu ạ?"
+      ],
+      [
+       "gh",
+       "Mười đồng."
+      ],
+      [
+       "tn",
+       "Còn cái kia?"
+      ],
+      [
+       "gh",
+       "Mười đồng."
+      ],
+      [
+       "tn",
+       "Thế cháu ngắm hai cái, coi như lãi hai mươi."
+      ]
+     ]
+    },
+    {
+     "id": "cho_13",
+     "ten": "Hộp bí mật",
+     "loi": [
+      [
+       "kh",
+       "Hộp này mở ra may mắn bất ngờ."
+      ],
+      [
+       "bt",
+       "Bên trong có gì ạ?"
+      ],
+      [
+       "kh",
+       "Ta cũng bất ngờ như cháu."
+      ],
+      [
+       "be",
+       "Trong có cái hộp bé hơn!"
+      ]
+     ]
+    },
+    {
+     "id": "cho_14",
+     "ten": "Chợ ế",
+     "loi": [
+      [
+       "gh",
+       "Hôm nay ế quá."
+      ],
+      [
+       "truc",
+       "Ta mua giúp một bó rau."
+      ],
+      [
+       "gh",
+       "Trúc cũng ăn rau à?"
+      ],
+      [
+       "truc",
+       "Không, ta mua cho nó đứng cạnh ta cho vui."
+      ]
+     ]
+    },
+    {
+     "id": "cho_15",
+     "ten": "Sâm đi chợ",
+     "loi": [
+      [
+       "gh",
+       "Ơ, củ sâm này ai để trên sạp?"
+      ],
+      [
+       "sam",
+       "Tớ ngồi nhờ cho đỡ mỏi rễ."
+      ],
+      [
+       "cd",
+       "Củ này bao nhiêu bác?"
+      ],
+      [
+       "sam",
+       "Không bán! Tớ đi ngay đây!"
+      ]
+     ]
+    },
+    {
+     "id": "cho_16",
+     "ten": "Bớt một thêm hai",
+     "loi": [
+      [
+       "ly",
+       "Cam này ngọt không?"
+      ],
+      [
+       "gh",
+       "Không ngọt không lấy tiền."
+      ],
+      [
+       "ly",
+       "Chua."
+      ],
+      [
+       "gh",
+       "Thế tôi không lấy tiền. Trả cam đây."
+      ]
+     ]
+    }
+   ],
+   "o": [
+    "an"
+   ]
+  },
+  {
+   "id": "troi",
+   "ten": "Thời tiết, mùa màng",
+   "khu": "Mọi nơi",
+   "doan": [
+    {
+     "id": "troi_01",
+     "ten": "Trời mưa",
+     "khi": "mua",
+     "loi": [
+      [
+       "bt",
+       "Mưa rồi! Mưa rồi!"
+      ],
+      [
+       "bc",
+       "Vào nhà kẻo ướt."
+      ],
+      [
+       "bt",
+       "Cháu ướt rồi thì vào làm gì nữa ạ?"
+      ],
+      [
+       "bc",
+       "Cãi đúng quá, đứng đấy đi."
+      ]
+     ]
+    },
+    {
+     "id": "troi_02",
+     "ten": "Trâu làm mưa",
+     "loi": [
+      [
+       "cd",
+       "Sao có mỗi chỗ này mưa?"
+      ],
+      [
+       "trau",
+       "Tôi vắt khăn."
+      ],
+      [
+       "cd",
+       "Khăn của chú là đám mây mà."
+      ],
+      [
+       "trau",
+       "Thì tôi vắt mây."
+      ]
+     ]
+    },
+    {
+     "id": "troi_03",
+     "ten": "Sương mù",
+     "loi": [
+      [
+       "ho",
+       "Sương dày quá, anh đây không thấy gì cả."
+      ],
+      [
+       "soi",
+       "Ngươi đang nhắm mắt."
+      ],
+      [
+       "ho",
+       "...Sương trong mắt."
+      ]
+     ]
+    },
+    {
+     "id": "troi_04",
+     "ten": "Nắng to",
+     "loi": [
+      [
+       "gau",
+       "Nóng quá, tớ muốn cởi áo lông."
+      ],
+      [
+       "trau",
+       "Cởi được à?"
+      ],
+      [
+       "gau",
+       "Không. Nên tớ mới than."
+      ]
+     ]
+    },
+    {
+     "id": "troi_05",
+     "ten": "Gió lớn",
+     "loi": [
+      [
+       "cd",
+       "Ô của cháu bay rồi!"
+      ],
+      [
+       "hac",
+       "Để ta đuổi."
+      ],
+      [
+       "cd",
+       "Nó bay về rồi, sao anh hạc chưa về?"
+      ],
+      [
+       "hac",
+       "Ta cũng bay, nhưng theo gió."
+      ]
+     ]
+    },
+    {
+     "id": "troi_06",
+     "ten": "Dự báo",
+     "loi": [
+      [
+       "ol",
+       "Đầu gối lão đau, mai mưa."
+      ],
+      [
+       "gh",
+       "Hôm qua bác cũng nói thế, trời nắng to."
+      ],
+      [
+       "ol",
+       "Hôm qua là gối trái. Gối trái hay đùa."
+      ]
+     ]
+    },
+    {
+     "id": "troi_07",
+     "ten": "Cầu vồng",
+     "loi": [
+      [
+       "be",
+       "Cầu vồng kìa! Đẹp quá!"
+      ],
+      [
+       "rong",
+       "Của ta, ta vừa hắt hơi."
+      ],
+      [
+       "be",
+       "Hắt hơi nữa đi ạ!"
+      ],
+      [
+       "rong",
+       "Cái sau chưa chắc có màu."
+      ]
+     ]
+    },
+    {
+     "id": "troi_08",
+     "ten": "Tuyết giả",
+     "loi": [
+      [
+       "bt",
+       "Tuyết rơi!"
+      ],
+      [
+       "dao",
+       "Là cánh hoa ta rụng."
+      ],
+      [
+       "bt",
+       "Thế cháu nặn người hoa được không?"
+      ],
+      [
+       "dao",
+       "Được, nhớ nặn cho đẹp, thịt ta cả đấy."
+      ]
+     ]
+    },
+    {
+     "id": "troi_09",
+     "ten": "Mây thủng",
+     "loi": [
+      [
+       "kh",
+       "Đám mây này thủng một lỗ."
+      ],
+      [
+       "rong",
+       "Ta ngồi hôm qua."
+      ],
+      [
+       "kh",
+       "Có đền không?"
+      ],
+      [
+       "rong",
+       "Ta đền cho mưa. Đứng xích ra."
+      ]
+     ]
+    },
+    {
+     "id": "troi_10",
+     "ten": "Rét",
+     "loi": [
+      [
+       "chuot",
+       "Rét quá anh gấu ơi."
+      ],
+      [
+       "gau",
+       "Chui vào đây."
+      ],
+      [
+       "chuot",
+       "Ấm thật!"
+      ],
+      [
+       "gau",
+       "Đừng cựa, nhột."
+      ],
+      [
+       "soi",
+       "Còn chỗ không?"
+      ]
+     ]
+    },
+    {
+     "id": "troi_11",
+     "ten": "Phơi thóc",
+     "loi": [
+      [
+       "bc",
+       "Trời nắng, phơi thóc đi."
+      ],
+      [
+       "chuot",
+       "Để em trông cho ạ!"
+      ],
+      [
+       "bc",
+       "Để con gà trông cũng được."
+      ],
+      [
+       "cho",
+       "Để em trông hai đứa kia!"
+      ]
+     ]
+    },
+    {
+     "id": "troi_12",
+     "ten": "Trăng tròn",
+     "loi": [
+      [
+       "soi",
+       "Trăng hôm nay tròn quá."
+      ],
+      [
+       "ts",
+       "Tại hạ xúc động muốn làm thơ."
+      ],
+      [
+       "soi",
+       "Ta xúc động muốn hú."
+      ],
+      [
+       "ts",
+       "Mời ngươi trước, dân làng đỡ khổ hơn."
+      ]
+     ]
+    },
+    {
+     "id": "troi_13",
+     "ten": "Sấm",
+     "loi": [
+      [
+       "ga",
+       "Tiếng gì đùng đoàng thế?"
+      ],
+      [
+       "rong",
+       "Không phải ta."
+      ],
+      [
+       "cao",
+       "Không phải lò ta."
+      ],
+      [
+       "tr",
+       "Không phải búa ta."
+      ],
+      [
+       "ga",
+       "Thế là sấm. Lạ thật, hôm nay lại là sấm thật."
+      ]
+     ]
+    },
+    {
+     "id": "troi_14",
+     "ten": "Đổi mùa",
+     "loi": [
+      [
+       "dao",
+       "Mùa xuân đến rồi!"
+      ],
+      [
+       "truc",
+       "Đảo này quanh năm là xuân mà."
+      ],
+      [
+       "dao",
+       "Thì năm nào ta cũng mừng quanh năm."
+      ]
+     ]
+    },
+    {
+     "id": "troi_15",
+     "ten": "Đứng tránh mưa",
+     "khi": "mua",
+     "loi": [
+      [
+       "gh",
+       "Cho tôi đứng nhờ tán cụ."
+      ],
+      [
+       "cot",
+       "Cứ đứng."
+      ],
+      [
+       "gh",
+       "Sao vẫn ướt thế này?"
+      ],
+      [
+       "cot",
+       "Ta mới tỉa lá hôm qua cho trẻ."
+      ]
+     ]
+    }
+   ],
+   "o": []
+  },
+  {
+   "id": "dem",
+   "ten": "Ban đêm",
+   "khu": "Mọi nơi, chỉ ban đêm",
+   "doan": [
+    {
+     "id": "dem_01",
+     "ten": "Không ngủ được",
+     "khi": "dem",
+     "loi": [
+      [
+       "ts",
+       "Tại hạ không ngủ được."
+      ],
+      [
+       "bc",
+       "Đếm cừu đi."
+      ],
+      [
+       "ts",
+       "Đảo này không có cừu."
+      ],
+      [
+       "bc",
+       "Thế đếm nợ. Cậu ngủ ngay ấy mà."
+      ]
+     ]
+    },
+    {
+     "id": "dem_02",
+     "ten": "Ma trơi",
+     "khi": "dem",
+     "loi": [
+      [
+       "bt",
+       "Có đốm sáng bay kìa! Ma!"
+      ],
+      [
+       "be",
+       "Đom đóm đấy."
+      ],
+      [
+       "bt",
+       "Tớ biết, tớ thử cậu thôi."
+      ],
+      [
+       "be",
+       "Thế cậu buông tay tớ ra được chưa?"
+      ]
+     ]
+    },
+    {
+     "id": "dem_03",
+     "ten": "Ngáy",
+     "khi": "dem",
+     "loi": [
+      [
+       "trau",
+       "Ai ngáy to thế?"
+      ],
+      [
+       "rong",
+       "Gấu."
+      ],
+      [
+       "gau",
+       "Tớ còn thức mà."
+      ],
+      [
+       "rong",
+       "Thế thì... ai nhỉ?"
+      ],
+      [
+       "rua",
+       "Khò...... o."
+      ]
+     ]
+    },
+    {
+     "id": "dem_04",
+     "ten": "Gác đêm",
+     "khi": "dem",
+     "loi": [
+      [
+       "meo",
+       "Đêm nay ta trực thật."
+      ],
+      [
+       "ho",
+       "Thật không?"
+      ],
+      [
+       "meo",
+       "Thật. Ngươi cứ về ngủ đi."
+      ],
+      [
+       "ho",
+       "Thế cái gối kia?"
+      ],
+      [
+       "meo",
+       "Để... kê cảnh giác."
+      ]
+     ]
+    },
+    {
+     "id": "dem_05",
+     "ten": "Ăn đêm",
+     "khi": "dem",
+     "loi": [
+      [
+       "gau",
+       "Suỵt, tớ xuống bếp tí."
+      ],
+      [
+       "chuot",
+       "Em cũng đang xuống."
+      ],
+      [
+       "db",
+       "Tôi cũng đang xuống."
+      ],
+      [
+       "gau",
+       "Anh là đầu bếp, anh trốn ai?"
+      ]
+     ]
+    },
+    {
+     "id": "dem_06",
+     "ten": "Đếm sao",
+     "khi": "dem",
+     "loi": [
+      [
+       "be",
+       "Một ngôi sao, hai ngôi sao..."
+      ],
+      [
+       "ol",
+       "Bớt một đi, lão vừa câu rồi."
+      ],
+      [
+       "be",
+       "Ông thả lại nhanh lên, cháu đếm lại từ đầu này!"
+      ]
+     ]
+    },
+    {
+     "id": "dem_07",
+     "ten": "Bóng ai",
+     "khi": "dem",
+     "loi": [
+      [
+       "cd",
+       "Ai đứng ngoài cửa sổ thế?"
+      ],
+      [
+       "truc",
+       "Ta. Trồng ở đây mà."
+      ],
+      [
+       "cd",
+       "Sao tay vẫy vẫy ghê thế?"
+      ],
+      [
+       "truc",
+       "Gió bắt ta chào."
+      ]
+     ]
+    },
+    {
+     "id": "dem_08",
+     "ten": "Mộng du",
+     "khi": "dem",
+     "loi": [
+      [
+       "soi",
+       "Trâu ơi, ngươi đi đâu đấy?"
+      ],
+      [
+       "trau",
+       "Cày... ruộng... khò..."
+      ],
+      [
+       "soi",
+       "Ngủ mà cũng cày. Đừng ai đánh thức."
+      ],
+      [
+       "meo",
+       "Ta mà mộng du thì ta nằm."
+      ]
+     ]
+    },
+    {
+     "id": "dem_09",
+     "ten": "Kể chuyện ma",
+     "khi": "dem",
+     "loi": [
+      [
+       "cao",
+       "Ngày xưa có con ma chín đuôi..."
+      ],
+      [
+       "be",
+       "Cô cũng chín đuôi mà?"
+      ],
+      [
+       "cao",
+       "...rất xinh đẹp, thông minh."
+      ],
+      [
+       "be",
+       "Hết sợ rồi!"
+      ]
+     ]
+    },
+    {
+     "id": "dem_10",
+     "ten": "Tiếng động lạ",
+     "khi": "dem",
+     "loi": [
+      [
+       "ga",
+       "Có tiếng động trong chuồng."
+      ],
+      [
+       "cho",
+       "Để em xem! Gâu!"
+      ],
+      [
+       "ga",
+       "Ai đấy?"
+      ],
+      [
+       "cho",
+       "Là em ạ. Em gâu xong tự giật mình."
+      ]
+     ]
+    },
+    {
+     "id": "dem_11",
+     "ten": "Trăng rơi xuống giếng",
+     "khi": "dem",
+     "loi": [
+      [
+       "bt",
+       "Trăng rơi xuống giếng rồi!"
+      ],
+      [
+       "gau",
+       "Để tớ vớt!"
+      ],
+      [
+       "bt",
+       "Sao trên trời vẫn còn một cái?"
+      ],
+      [
+       "gau",
+       "Cái dự phòng."
+      ]
+     ]
+    },
+    {
+     "id": "dem_12",
+     "ten": "Dậy sớm",
+     "khi": "dem",
+     "loi": [
+      [
+       "db",
+       "Bốn bề còn tối, bác thợ rèn dậy sớm thế?"
+      ],
+      [
+       "tr",
+       "Chưa ngủ."
+      ],
+      [
+       "db",
+       "Tôi cũng chưa. Ăn cháo không?"
+      ],
+      [
+       "tr",
+       "Cháo hôm qua hay hôm nay?"
+      ],
+      [
+       "db",
+       "Giờ này thì khó nói lắm."
+      ]
+     ]
+    },
+    {
+     "id": "dem_13",
+     "ten": "Đèn sáng",
+     "khi": "dem",
+     "loi": [
+      [
+       "truc",
+       "Tắt đèn đi, ta muốn ngủ."
+      ],
+      [
+       "cot",
+       "Đèn lồng đấy, nó cũng muốn ngủ."
+      ],
+      [
+       "truc",
+       "Sao nó không tự tắt?"
+      ],
+      [
+       "cot",
+       "Nó bảo sợ tối."
+      ]
+     ]
+    },
+    {
+     "id": "dem_14",
+     "ten": "Mơ",
+     "khi": "dem",
+     "loi": [
+      [
+       "rua",
+       "Lão... mơ... thấy... mình... chạy."
+      ],
+      [
+       "tho",
+       "Nhanh không cụ?"
+      ],
+      [
+       "rua",
+       "Chưa... kịp... nhanh... thì... sáng."
+      ]
+     ]
+    }
+   ],
+   "o": []
+  },
+  {
+   "id": "khach",
+   "ten": "Khách từ hư không",
+   "khu": "Bến Hư Không, chỉ khi có khách",
+   "doan": [
+    {
+     "id": "khach_01",
+     "ten": "Giới thiệu",
+     "loi": [
+      [
+       "kh",
+       "Ta từ hư không tới."
+      ],
+      [
+       "gh",
+       "Hư không ở đâu?"
+      ],
+      [
+       "kh",
+       "Ở chỗ không có gì."
+      ],
+      [
+       "gh",
+       "Thế ông mang gì đến bán?"
+      ],
+      [
+       "kh",
+       "Bí quyết: không có gì."
+      ]
+     ]
+    },
+    {
+     "id": "khach_02",
+     "ten": "Tiền lạ",
+     "loi": [
+      [
+       "bc",
+       "Tiền này nước nào thế?"
+      ],
+      [
+       "kh",
+       "Nước của ba tháng nữa."
+      ],
+      [
+       "bc",
+       "Thế ba tháng nữa quay lại uống trà."
+      ]
+     ]
+    },
+    {
+     "id": "khach_03",
+     "ten": "Cái ba lô",
+     "loi": [
+      [
+       "be",
+       "Ba lô ông to thế, có gì trong đấy ạ?"
+      ],
+      [
+       "kh",
+       "Có một cái chợ."
+      ],
+      [
+       "be",
+       "Cháu nghe thấy tiếng mặc cả thật!"
+      ],
+      [
+       "kh",
+       "Suỵt, phiên đang đông."
+      ]
+     ]
+    },
+    {
+     "id": "khach_04",
+     "ten": "Áo sao",
+     "loi": [
+      [
+       "cd",
+       "Áo choàng đẹp quá, sao thật à?"
+      ],
+      [
+       "kh",
+       "Thật, tối nó tự sáng."
+      ],
+      [
+       "cd",
+       "Thế ngủ kiểu gì?"
+      ],
+      [
+       "kh",
+       "Ta trùm áo người khác."
+      ]
+     ]
+    },
+    {
+     "id": "khach_05",
+     "ten": "Lạc thuyền",
+     "loi": [
+      [
+       "kh",
+       "Thuyền của ta đâu rồi?"
+      ],
+      [
+       "ol",
+       "Vừa trôi kia. Lão câu được cái neo đây."
+      ],
+      [
+       "kh",
+       "Sao ngươi không gọi?"
+      ],
+      [
+       "ol",
+       "Đang câu, phải giữ im lặng."
+      ]
+     ]
+    },
+    {
+     "id": "khach_06",
+     "ten": "Khách khen",
+     "loi": [
+      [
+       "kh",
+       "Đảo này đông vui nhất ta từng ghé."
+      ],
+      [
+       "bc",
+       "Ông ghé mấy đảo rồi?"
+      ],
+      [
+       "kh",
+       "Một."
+      ],
+      [
+       "bc",
+       "Khen thế cũng tặng chén trà."
+      ]
+     ]
+    },
+    {
+     "id": "khach_07",
+     "ten": "Bán ria mép",
+     "loi": [
+      [
+       "kh",
+       "Ria ta cong thế này là có bí quyết."
+      ],
+      [
+       "meo",
+       "Ria ta cong tự nhiên."
+      ],
+      [
+       "kh",
+       "Ngươi bán không?"
+      ],
+      [
+       "meo",
+       "Một con cá một sợi. Trả trước."
+      ]
+     ]
+    },
+    {
+     "id": "khach_08",
+     "ten": "Hỏi giờ",
+     "loi": [
+      [
+       "ts",
+       "Chỗ khách ở bây giờ là mấy giờ?"
+      ],
+      [
+       "kh",
+       "Hôm qua."
+      ],
+      [
+       "ts",
+       "Thế nhắn giúp tại hạ đừng nộp bài thi."
+      ],
+      [
+       "kh",
+       "Muộn rồi. Hôm qua ngươi cũng nhờ ta câu này."
+      ]
+     ]
+    },
+    {
+     "id": "khach_09",
+     "ten": "Khách ăn cháo",
+     "loi": [
+      [
+       "db",
+       "Mời khách nếm cháo."
+      ],
+      [
+       "kh",
+       "Vị này... gợi ta nhớ quê hương."
+      ],
+      [
+       "db",
+       "Quê ông cũng nấu cháo à?"
+      ],
+      [
+       "kh",
+       "Quê ta là hư không."
+      ]
+     ]
+    },
+    {
+     "id": "khach_10",
+     "ten": "Quà cho trẻ",
+     "loi": [
+      [
+       "kh",
+       "Tặng cháu một nắm bụi sao."
+      ],
+      [
+       "bt",
+       "Để làm gì ạ?"
+      ],
+      [
+       "kh",
+       "Rắc lên là phát sáng."
+      ],
+      [
+       "bt",
+       "Mẹ ơi, con gà phát sáng rồi!"
+      ]
+     ]
+    },
+    {
+     "id": "khach_11",
+     "ten": "Đường về",
+     "loi": [
+      [
+       "kh",
+       "Ta phải đi rồi."
+      ],
+      [
+       "gh",
+       "Bao giờ ông quay lại?"
+      ],
+      [
+       "kh",
+       "Lúc nào quên thứ gì đó."
+      ],
+      [
+       "gh",
+       "Ông quên cái ba lô kìa!"
+      ],
+      [
+       "kh",
+       "Thấy chưa, ta quay lại rồi."
+      ]
+     ]
+    },
+    {
+     "id": "khach_12",
+     "ten": "Thuyền chật",
+     "loi": [
+      [
+       "nai",
+       "Cho tớ đi thuyền một vòng với!"
+      ],
+      [
+       "kh",
+       "Thuyền chỉ chở hàng."
+      ],
+      [
+       "nai",
+       "Tớ đứng im giả làm giá treo mũ."
+      ],
+      [
+       "kh",
+       "Ừ, lên đi. Giá treo mũ đừng ăn buồm."
+      ]
+     ]
+    },
+    {
+     "id": "khach_13",
+     "ten": "Chó gặp khách",
+     "loi": [
+      [
+       "cho",
+       "Ông có mùi lạ quá!"
+      ],
+      [
+       "kh",
+       "Mùi của những chân trời xa."
+      ],
+      [
+       "cho",
+       "Giống mùi cá khô!"
+      ],
+      [
+       "kh",
+       "Chân trời xa có bán cá khô."
+      ]
+     ]
+    },
+    {
+     "id": "khach_14",
+     "ten": "Đổi hàng",
+     "loi": [
+      [
+       "kh",
+       "Đổi một túi mây lấy một túi thóc."
+      ],
+      [
+       "chuot",
+       "Khoan! Túi thóc nào?"
+      ],
+      [
+       "kh",
+       "Túi ngươi đang ngồi."
+      ],
+      [
+       "chuot",
+       "Mây có ăn được không ạ?"
+      ]
+     ]
+    }
+   ],
+   "o": [
+    "ben"
+   ]
+  },
+  {
+   "id": "chu",
+   "ten": "Nói về chủ nhân",
+   "khu": "Mọi nơi",
+   "doan": [
+    {
+     "id": "chu_01",
+     "ten": "Chủ nhân về",
+     "loi": [
+      [
+       "cho",
+       "Chủ nhân về! Chủ nhân về!"
+      ],
+      [
+       "meo",
+       "Bình tĩnh."
+      ],
+      [
+       "cho",
+       "Sao anh vẫy cả hai đuôi?"
+      ],
+      [
+       "meo",
+       "Gió đấy."
+      ]
+     ]
+    },
+    {
+     "id": "chu_02",
+     "ten": "Đi giang hồ",
+     "loi": [
+      [
+       "ol",
+       "Chủ nhân lại đi đánh nhau rồi."
+      ],
+      [
+       "bc",
+       "Đi có mang áo ấm không?"
+      ],
+      [
+       "ol",
+       "Mang kiếm."
+      ],
+      [
+       "bc",
+       "Kiếm thì ấm được ai."
+      ]
+     ]
+    },
+    {
+     "id": "chu_03",
+     "ten": "Đứng nhìn",
+     "loi": [
+      [
+       "trau",
+       "Chủ nhân đang nhìn xuống kìa."
+      ],
+      [
+       "coc",
+       "Làm việc đi!"
+      ],
+      [
+       "trau",
+       "Nhìn lâu chưa?"
+      ],
+      [
+       "coc",
+       "Từ lúc anh gãi mông."
+      ]
+     ]
+    },
+    {
+     "id": "chu_04",
+     "ten": "Tay ai to thế",
+     "loi": [
+      [
+       "tho",
+       "Trên trời có cái gì vừa chạm vào tớ!"
+      ],
+      [
+       "hac",
+       "Là chủ nhân xem ngươi tên gì."
+      ],
+      [
+       "tho",
+       "Sao không hỏi?"
+      ],
+      [
+       "hac",
+       "Hỏi rồi thì lấy gì mà chọc."
+      ]
+     ]
+    },
+    {
+     "id": "chu_05",
+     "ten": "Khen thưởng",
+     "loi": [
+      [
+       "gau",
+       "Hôm qua chủ nhân khen tớ."
+      ],
+      [
+       "chuot",
+       "Khen gì ạ?"
+      ],
+      [
+       "gau",
+       "\"Con này to thật.\""
+      ],
+      [
+       "chuot",
+       "Hay quá! Em được khen \"con này đâu rồi\"."
+      ]
+     ]
+    },
+    {
+     "id": "chu_06",
+     "ten": "Đi lâu",
+     "loi": [
+      [
+       "ga",
+       "Ba ngày chủ nhân chưa về."
+      ],
+      [
+       "cho",
+       "Em ngồi ở Bến chờ."
+      ],
+      [
+       "ga",
+       "Về thì về đằng trời, ngồi Bến làm gì?"
+      ],
+      [
+       "cho",
+       "Thế em ngồi chờ ở mọi chỗ!"
+      ]
+     ]
+    },
+    {
+     "id": "chu_07",
+     "ten": "Tắt đèn đi vắng",
+     "loi": [
+      [
+       "bc",
+       "Lúc chủ nhân đi vắng, đảo mình làm gì nhỉ?"
+      ],
+      [
+       "gh",
+       "Vẫn thế này."
+      ],
+      [
+       "bc",
+       "Thế lúc có chủ nhân?"
+      ],
+      [
+       "gh",
+       "Vẫn thế này, nhưng đứng thẳng lưng hơn."
+      ]
+     ]
+    },
+    {
+     "id": "chu_08",
+     "ten": "Nhân vật chính",
+     "loi": [
+      [
+       "ho",
+       "Chủ nhân mạnh thế, có biết bay không?"
+      ],
+      [
+       "rong",
+       "Biết nhảy cao."
+      ],
+      [
+       "ho",
+       "Vậy anh đây hơn rồi."
+      ],
+      [
+       "rong",
+       "Ngươi biết rơi cao."
+      ]
+     ]
+    },
+    {
+     "id": "chu_09",
+     "ten": "Quên tưới",
+     "loi": [
+      [
+       "thao",
+       "Chủ nhân quên tưới ta ba hôm rồi."
+      ],
+      [
+       "sam",
+       "Suỵt! Quên cả nhổ nữa đấy."
+      ],
+      [
+       "thao",
+       "Ta khô."
+      ],
+      [
+       "sam",
+       "Khô mà sống!"
+      ]
+     ]
+    },
+    {
+     "id": "chu_10",
+     "ten": "Dọn đảo",
+     "loi": [
+      [
+       "cao",
+       "Mau dọn, chủ nhân sắp lên xem!"
+      ],
+      [
+       "trau",
+       "Giấu cái lò nổ đi đâu?"
+      ],
+      [
+       "cao",
+       "Sau lưng gấu."
+      ],
+      [
+       "gau",
+       "Tớ hết chỗ rồi, còn cái mái đấy."
+      ]
+     ]
+    },
+    {
+     "id": "chu_11",
+     "ten": "Chủ nhân bấm nhiều",
+     "loi": [
+      [
+       "sen",
+       "Chủ nhân bấm vào ta năm lần liền."
+      ],
+      [
+       "kim",
+       "Vì ngươi đẹp?"
+      ],
+      [
+       "sen",
+       "Đương nhiên!"
+      ],
+      [
+       "kim",
+       "Hay vì chưa chín mà cứ bấm."
+      ]
+     ]
+    },
+    {
+     "id": "chu_12",
+     "ten": "Tâm tình",
+     "loi": [
+      [
+       "rua",
+       "Chủ... nhân... tốt... lắm."
+      ],
+      [
+       "nai",
+       "Sao cụ biết?"
+      ],
+      [
+       "rua",
+       "Đợi... lão... nói... hết... câu."
+      ],
+      [
+       "nai",
+       "Tớ cũng đợi được mà cụ."
+      ]
+     ]
+    },
+    {
+     "id": "chu_13",
+     "ten": "Mua sắm",
+     "loi": [
+      [
+       "coc",
+       "Chủ nhân vừa tiêu hết tiền!"
+      ],
+      [
+       "chuot",
+       "Mua gì thế ạ?"
+      ],
+      [
+       "coc",
+       "Mua đất mở ruộng."
+      ],
+      [
+       "trau",
+       "Thôi xong, lưng tôi."
+      ]
+     ]
+    },
+    {
+     "id": "chu_14",
+     "ten": "Kể công",
+     "loi": [
+      [
+       "meo",
+       "Ta sẽ kể với chủ nhân là ta gác suốt đêm."
+      ],
+      [
+       "ho",
+       "Ta sẽ kể là ta thấy."
+      ],
+      [
+       "meo",
+       "Thấy ta gác?"
+      ],
+      [
+       "ho",
+       "Thấy ngươi ngáy."
+      ]
+     ]
+    },
+    {
+     "id": "chu_15",
+     "ten": "Quà quê",
+     "loi": [
+      [
+       "gh",
+       "Chủ nhân đi xa về, có quà không nhỉ?"
+      ],
+      [
+       "be",
+       "Có! Cháu thấy cả bao to!"
+      ],
+      [
+       "gh",
+       "Trong bao có gì?"
+      ],
+      [
+       "be",
+       "Áo giáp rách với răng lợn rừng ạ."
+      ],
+      [
+       "gh",
+       "Quà giang hồ có khác."
+      ]
+     ]
+    }
+   ],
+   "o": []
+  },
+  {
+   "id": "don",
+   "ten": "Tin đồn đầu làng",
+   "khu": "Khu dân cư, giếng làng",
+   "doan": [
+    {
+     "id": "don_01",
+     "ten": "Tin nóng",
+     "loi": [
+      [
+       "bc",
+       "Biết tin gì chưa?"
+      ],
+      [
+       "gh",
+       "Chưa."
+      ],
+      [
+       "bc",
+       "Tôi cũng chưa. Tưởng bác biết."
+      ],
+      [
+       "gh",
+       "Thế để tôi đi hỏi rồi kể lại cho bà."
+      ]
+     ]
+    },
+    {
+     "id": "don_02",
+     "ten": "Tam sao thất bản",
+     "loi": [
+      [
+       "gh",
+       "Nghe nói lò đan nổ cháy mái."
+      ],
+      [
+       "cd",
+       "Nghe nói lò đan cháy nhà."
+      ],
+      [
+       "ts",
+       "Nghe nói cả đảo cháy, còn mỗi cái lò."
+      ],
+      [
+       "cao",
+       "Cháy có cái khăn lau."
+      ]
+     ]
+    },
+    {
+     "id": "don_03",
+     "ten": "Kho báu",
+     "loi": [
+      [
+       "bt",
+       "Có người bảo dưới gốc cổ thụ có kho báu!"
+      ],
+      [
+       "cot",
+       "Có thật."
+      ],
+      [
+       "bt",
+       "Là gì ạ?"
+      ],
+      [
+       "cot",
+       "Rễ ta. Đừng đào."
+      ]
+     ]
+    },
+    {
+     "id": "don_04",
+     "ten": "Người yêu bác thợ rèn",
+     "loi": [
+      [
+       "cd",
+       "Nghe đồn bác thợ rèn thích bà chủ quán."
+      ],
+      [
+       "bc",
+       "Vớ vẩn! Ai đồn?"
+      ],
+      [
+       "cd",
+       "Bác ấy mua trà ngày tám ấm."
+      ],
+      [
+       "tr",
+       "Lò nóng. Khát."
+      ],
+      [
+       "bc",
+       "...Thế tối nay có qua uống không?"
+      ]
+     ]
+    },
+    {
+     "id": "don_05",
+     "ten": "Cáo đổi màu",
+     "loi": [
+      [
+       "soi",
+       "Nghe nói cáo nhuộm lông."
+      ],
+      [
+       "cao",
+       "Ai nói?"
+      ],
+      [
+       "soi",
+       "Vũng nước cô tắm hôm qua, giờ màu cam."
+      ],
+      [
+       "cao",
+       "Nước đấy vốn thế."
+      ]
+     ]
+    },
+    {
+     "id": "don_06",
+     "ten": "Hổ sợ sâu",
+     "loi": [
+      [
+       "chuot",
+       "Có tin đồn anh hổ sợ con sâu."
+      ],
+      [
+       "ho",
+       "Láo! Anh đây sợ gì sâu!"
+      ],
+      [
+       "chuot",
+       "Trên vai anh có một con."
+      ],
+      [
+       "ho",
+       "ÁÁÁ!"
+      ]
+     ]
+    },
+    {
+     "id": "don_07",
+     "ten": "Đảo trôi",
+     "loi": [
+      [
+       "ol",
+       "Lão thấy đảo mình đang trôi."
+      ],
+      [
+       "gh",
+       "Trôi đi đâu hả bác?"
+      ],
+      [
+       "ol",
+       "Hỏi thế ai biết. Lão có lái đâu."
+      ],
+      [
+       "gh",
+       "Thế ai lái?"
+      ],
+      [
+       "rua",
+       "Lão... ngủ... quên..."
+      ]
+     ]
+    },
+    {
+     "id": "don_08",
+     "ten": "Gió kể",
+     "loi": [
+      [
+       "bui",
+       "Gió bảo mai có đám cưới."
+      ],
+      [
+       "dao",
+       "Của ai?"
+      ],
+      [
+       "bui",
+       "Gió bay mất rồi, chưa kịp hỏi."
+      ],
+      [
+       "dao",
+       "Để ta chuẩn bị hoa đã, cưới ai tính sau."
+      ]
+     ]
+    },
+    {
+     "id": "don_09",
+     "ten": "Bí mật",
+     "loi": [
+      [
+       "be",
+       "Cháu kể bác bí mật này, đừng kể ai nhé."
+      ],
+      [
+       "gh",
+       "Bác hứa."
+      ],
+      [
+       "be",
+       "Con cún tha dép của bác."
+      ],
+      [
+       "gh",
+       "Đấy là bí mật à? Bác đi tìm từ sáng!"
+      ]
+     ]
+    },
+    {
+     "id": "don_10",
+     "ten": "Giếng thần",
+     "loi": [
+      [
+       "cd",
+       "Nghe nói ném đồng tiền xuống giếng là ước được."
+      ],
+      [
+       "coc",
+       "Đúng đấy, ném đi."
+      ],
+      [
+       "cd",
+       "Sao chú ở dưới giếng thế?"
+      ],
+      [
+       "coc",
+       "Trực ước."
+      ]
+     ]
+    },
+    {
+     "id": "don_11",
+     "ten": "Ai ăn vụng",
+     "loi": [
+      [
+       "db",
+       "Mất ba cái bánh bao."
+      ],
+      [
+       "bc",
+       "Hỏi con gấu."
+      ],
+      [
+       "gau",
+       "Tớ ăn có hai cái!"
+      ],
+      [
+       "bc",
+       "Thế cái thứ ba?"
+      ],
+      [
+       "db",
+       "...Tôi mới nhớ, tôi nếm thử."
+      ]
+     ]
+    },
+    {
+     "id": "don_12",
+     "ten": "Con cá to",
+     "loi": [
+      [
+       "gh",
+       "Nghe nói ông lão câu được cá to bằng con thuyền."
+      ],
+      [
+       "ts",
+       "Tại hạ nghe là to bằng cái nhà."
+      ],
+      [
+       "ol",
+       "To bằng ngón tay."
+      ],
+      [
+       "gh",
+       "Bác đừng khiêm tốn!"
+      ]
+     ]
+    },
+    {
+     "id": "don_13",
+     "ten": "Giọng hát",
+     "loi": [
+      [
+       "cd",
+       "Nghe đồn anh sói hát hay lắm."
+      ],
+      [
+       "soi",
+       "Ai đồn thế?"
+      ],
+      [
+       "ga",
+       "Ta đồn. Để có thêm người nghe cùng cho đỡ khổ."
+      ]
+     ]
+    },
+    {
+     "id": "don_14",
+     "ten": "Hiểu nhầm",
+     "loi": [
+      [
+       "gh",
+       "Nghe bảo nhà cậu có hỷ sự?"
+      ],
+      [
+       "ts",
+       "Vâng, tại hạ vừa làm xong bài thơ."
+      ],
+      [
+       "gh",
+       "Tôi mang cả con gà tới mừng rồi."
+      ],
+      [
+       "ga",
+       "Ta đi ăn cỗ, không phải làm cỗ."
+      ]
+     ]
+    },
+    {
+     "id": "don_15",
+     "ten": "Thống kê",
+     "loi": [
+      [
+       "chuot",
+       "Em nghe nói cả đảo ai cũng thích em."
+      ],
+      [
+       "cao",
+       "Ngươi nghe ai nói?"
+      ],
+      [
+       "chuot",
+       "Em nói, rồi em nghe."
+      ],
+      [
+       "cao",
+       "Nguồn tin chắc chắn đấy."
+      ]
+     ]
+    }
+   ],
+   "o": [
+    "cu"
+   ]
+  },
+  {
+   "id": "ren",
+   "ten": "Lò rèn, bác thợ ít lời",
+   "khu": "Khí Phường",
+   "doan": [
+    {
+     "id": "ren_01",
+     "ten": "Đặt kiếm",
+     "loi": [
+      [
+       "ts",
+       "Tại hạ muốn đặt một thanh kiếm nhẹ như mây."
+      ],
+      [
+       "tr",
+       "Đây."
+      ],
+      [
+       "ts",
+       "Tay bác không có gì mà?"
+      ],
+      [
+       "tr",
+       "Nhẹ chưa."
+      ]
+     ]
+    },
+    {
+     "id": "ren_02",
+     "ten": "Nói nhiều",
+     "loi": [
+      [
+       "gh",
+       "Hôm nay bác nói được mấy câu rồi?"
+      ],
+      [
+       "tr",
+       "Ba."
+      ],
+      [
+       "gh",
+       "Tính cả câu này?"
+      ],
+      [
+       "tr",
+       "Bốn. Hết rồi, mai tới."
+      ]
+     ]
+    },
+    {
+     "id": "ren_03",
+     "ten": "Rồng nhóm lò",
+     "loi": [
+      [
+       "rong",
+       "Để ta nhóm lò cho."
+      ],
+      [
+       "tr",
+       "Nhỏ."
+      ],
+      [
+       "rong",
+       "Phù!"
+      ],
+      [
+       "tr",
+       "...Lông mày ta đâu?"
+      ]
+     ]
+    },
+    {
+     "id": "ren_04",
+     "ten": "Sửa nồi",
+     "loi": [
+      [
+       "db",
+       "Bác hàn hộ cái nồi thủng."
+      ],
+      [
+       "tr",
+       "Nấu gì mà thủng?"
+      ],
+      [
+       "db",
+       "Cháo."
+      ],
+      [
+       "tr",
+       "Ta lấy công thức. Đúc búa."
+      ]
+     ]
+    },
+    {
+     "id": "ren_05",
+     "ten": "Gấu thử giáp",
+     "loi": [
+      [
+       "gau",
+       "Áo giáp này hơi chật."
+      ],
+      [
+       "tr",
+       "Đấy là cái vung."
+      ],
+      [
+       "gau",
+       "Bảo sao có tay cầm."
+      ],
+      [
+       "tr",
+       "Hợp. Cứ mặc."
+      ]
+     ]
+    },
+    {
+     "id": "ren_06",
+     "ten": "Học việc",
+     "loi": [
+      [
+       "bt",
+       "Cháu xin học nghề!"
+      ],
+      [
+       "tr",
+       "Kéo bễ."
+      ],
+      [
+       "bt",
+       "Kéo xong thì học gì ạ?"
+      ],
+      [
+       "tr",
+       "Đẩy bễ."
+      ]
+     ]
+    },
+    {
+     "id": "ren_07",
+     "ten": "Đinh",
+     "loi": [
+      [
+       "cd",
+       "Bác bán cháu cái đinh."
+      ],
+      [
+       "tr",
+       "Mấy cái?"
+      ],
+      [
+       "cd",
+       "Một, treo cái ô."
+      ],
+      [
+       "tr",
+       "Hai. Treo cả trời mưa."
+      ]
+     ]
+    },
+    {
+     "id": "ren_08",
+     "ten": "Hổ mài vuốt",
+     "loi": [
+      [
+       "ho",
+       "Mài vuốt cho anh đây sắc vào."
+      ],
+      [
+       "tr",
+       "Xong."
+      ],
+      [
+       "ho",
+       "Sắc thật! Anh đây gãi thử... Ái!"
+      ],
+      [
+       "tr",
+       "Khách nào cũng thử."
+      ]
+     ]
+    },
+    {
+     "id": "ren_09",
+     "ten": "Cười",
+     "loi": [
+      [
+       "be",
+       "Bác thợ rèn chẳng cười bao giờ."
+      ],
+      [
+       "tr",
+       "Đang cười."
+      ],
+      [
+       "be",
+       "Đâu ạ?"
+      ],
+      [
+       "tr",
+       "Bên trong."
+      ]
+     ]
+    },
+    {
+     "id": "ren_10",
+     "ten": "Búa rơi",
+     "loi": [
+      [
+       "tr",
+       "Tránh."
+      ],
+      [
+       "gh",
+       "Hả?"
+      ],
+      [
+       "tr",
+       "Búa."
+      ],
+      [
+       "gh",
+       "Á! Sao bác không nói dài hơn một chút!"
+      ]
+     ]
+    },
+    {
+     "id": "ren_11",
+     "ten": "Cóc xin vụn sắt",
+     "loi": [
+      [
+       "coc",
+       "Vụn sắt này bỏ đi à?"
+      ],
+      [
+       "tr",
+       "Ừ."
+      ],
+      [
+       "coc",
+       "Tôi ngậm nhé."
+      ],
+      [
+       "tr",
+       "Còn nóng."
+      ],
+      [
+       "coc",
+       "Ưm ưm ưm!"
+      ]
+     ]
+    },
+    {
+     "id": "ren_12",
+     "ten": "Lời khen",
+     "loi": [
+      [
+       "bc",
+       "Cái ấm bác rèn đẹp quá."
+      ],
+      [
+       "tr",
+       "..."
+      ],
+      [
+       "bc",
+       "Bác nói gì đi chứ."
+      ],
+      [
+       "tr",
+       "Tối qua uống trà."
+      ],
+      [
+       "bc",
+       "Câu dài nhất năm đấy."
+      ]
+     ]
+    },
+    {
+     "id": "ren_13",
+     "ten": "Tặng quà",
+     "loi": [
+      [
+       "tr",
+       "Cho chị."
+      ],
+      [
+       "bc",
+       "Bông hoa bằng sắt à?"
+      ],
+      [
+       "tr",
+       "Không héo."
+      ],
+      [
+       "bc",
+       "Bác này... để tôi cắm lên quầy."
+      ],
+      [
+       "gh",
+       "Tôi thấy hết rồi nhé!"
+      ]
+     ]
+    },
+    {
+     "id": "ren_14",
+     "ten": "Hẹn giao hàng",
+     "loi": [
+      [
+       "ho",
+       "Bao giờ xong cái yên bay của anh đây?"
+      ],
+      [
+       "tr",
+       "Lúc ngươi biết bay."
+      ],
+      [
+       "ho",
+       "Thế thì mai!"
+      ],
+      [
+       "tr",
+       "Vậy ta nghỉ được mười năm."
+      ]
+     ]
+    }
+   ],
+   "o": [
+    "khi"
+   ]
+  }
+ ]
+}

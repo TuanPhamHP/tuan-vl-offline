@@ -1,0 +1,245 @@
+== phong | Khu văn phòng
+# Đóng dấu
+gh: Tôi xin cái dấu.
+cao: Đơn này thiếu chữ ký.
+gh: Ký ở đâu?
+cao: Ở đơn xin được ký.
+# Giờ làm việc
+cd: Khu văn phòng mấy giờ mở cửa?
+meo: Sáng mở.
+cd: Giờ đang sáng mà?
+meo: Mở mắt đã, rồi mới mở cửa.
+# Họp
+trau: Hôm nay họp về chuyện gì?
+cao: Về chuyện họp quá nhiều.
+trau: Bao giờ xong?
+cao: Để họp thêm buổi nữa mới biết.
+# Chồng giấy
+ts: Sao bàn ngươi lắm giấy thế?
+chuot: Việc hôm nay ạ.
+ts: Cao thế này là việc cả năm.
+chuot: Dạ, hôm nay của năm ngoái.
+# Bút mực
+cao: Ai lấy bút của ta?
+ga: Nó làm từ lông ta. Ta đến nhận lại.
+cao: Ta đang viết dở chữ.
+ga: Viết nốt bằng đuôi đi, ngươi thừa đuôi.
+# Đơn khiếu nại
+sam: Tớ nộp đơn khiếu nại về việc bị nhổ.
+cao: Đơn cần dấu vân tay.
+sam: Tớ có mỗi rễ.
+cao: Để ta xem mục "các loại rễ". Hẹn ba tháng.
+sam: Ba tháng nữa tớ thành đan rồi!
+# Tăng lương
+coc: Tôi xin tăng lương.
+cao: Lý do?
+coc: Miệng tôi còn chỗ.
+cao: Lý do rõ ràng. Không duyệt.
+# Trực điện
+ho: Có gì lạ không?
+soi: Có người vào hỏi đường ra.
+ho: Đã chỉ chưa?
+soi: Chỉ rồi, giờ có hai người lạc.
+# Nghỉ trưa
+gau: Mấy giờ nghỉ trưa nhỉ?
+trau: Nghỉ xong lâu rồi.
+gau: Thế sao tớ còn nằm?
+trau: Anh đang nghỉ trưa của ngày mai.
+# Số liệu
+cao: Báo cáo: năng suất tháng này gấp đôi.
+rua: Gấp... đôi... cái... gì?
+cao: Gấp đôi tờ giấy lại cho gọn.
+rua: Bảo... sao.
+# Ghế xoay
+be: Ghế này quay được này!
+bt: Quay nhanh nữa đi!
+cao: Hai đứa xuống! Đấy là ghế của ta!
+be: Cô cáo ơi, cô cũng quay từ sáng mà.
+# Chuyển việc
+gh: Tôi muốn hỏi về thuế chợ.
+soi: Bàn bên.
+gh: Bàn bên bảo sang đây.
+soi: Vậy hỏi đúng chỗ rồi, vì cả hai bàn đều không biết.
+# Ký tên
+trau: Tôi không biết chữ, ký thế nào?
+cao: Điểm chỉ.
+trau: Bịch!
+cao: ...Thủng bàn rồi. Coi như đã ký hai mặt.
+# Ngày làm đầu tiên
+nai: Hôm nay tớ đi làm ngày đầu!
+cao: Việc của ngươi là đưa giấy sang Kho.
+nai: Giấy nào ạ?
+cao: Tờ đang ở mép ngươi.
+nai: Ngon... à, tớ đi ngay.
+# Trà văn phòng
+bc: Ai gọi mười hai chén trà?
+cao: Khu ta.
+bc: Có ba con mà?
+cao: Uống trà là phần nặng nhất của việc giấy tờ.
+
+== truong | Trường làng
+# Điểm danh
+ts: Điểm danh. Bé Trai?
+bt: Có ạ!
+ts: Bé Gái?
+bt: Bạn ấy vắng, bạn ấy nhờ con nói là có.
+# Vào lớp muộn
+ts: Sao con đi muộn?
+be: Con gặp cụ rùa, cụ chào con.
+ts: Chào thì mất bao lâu?
+be: Cụ mới tới chữ "chào" ạ.
+# Bài tập về nhà
+ts: Bài tập đâu?
+bt: Con nai ăn rồi ạ!
+ts: Ai cũng đổ cho nai.
+nai: Bài hôm qua tính sai, tớ đau bụng.
+# Tập làm văn
+ts: Tả con vật em yêu.
+be: Con mèo nhà em có bốn chân, một đuôi.
+mn: Thêm: và một ngai vàng.
+be: Và một ngai vàng ạ.
+# Toán khó
+ts: Có năm quả đào, ăn hai, còn mấy?
+gau: Còn đói.
+ts: Ta hỏi quả!
+gau: Quả là còn đói.
+# Trống trường
+bt: Trống tan trường rồi!
+ts: Chưa mà?
+be: Tiếng gì tùng tùng thế ạ?
+ts: Con gấu lại ngồi nhầm lên trống.
+# Hỏi bài
+ts: Ai biết vì sao mặt trăng tròn?
+soi: Em! Vì em hú cả đêm cho nó tròn.
+ts: Sai.
+soi: Thế để đêm nay em nghỉ, thầy xem.
+# Chép phạt
+ts: Chép phạt một trăm lần: "Con không ngủ trong lớp".
+gau: Khò...
+ts: Đấy, chưa chép đã phạm.
+gau: Tớ đang chép trong mơ.
+# Lớp học chữ
+ho: Chữ này giống con gì thầy nhỉ?
+ts: Đây là chữ "hổ".
+ho: Gầy thế? Vẽ thêm bụng đi.
+ts: Thêm bụng thành chữ khác mất.
+# Phụ huynh
+bc: Thằng bé học hành thế nào thầy?
+ts: Rất có tố chất.
+bc: Tố chất gì ạ?
+ts: Hỏi gì cũng cười. Sau này đi bán hàng tốt.
+# Giờ thể dục
+trau: Cả lớp chạy quanh sân!
+tho: Em chạy xong rồi!
+bt: Em mỏi rồi!
+rua: Lão... đăng... ký... lớp... dưỡng... sinh.
+# Bạn cùng bàn
+be: Thầy ơi, bạn ấy nhìn bài con!
+bt: Con nhìn con ruồi đậu trên bài thôi.
+ts: Ruồi đậu ở đâu?
+bt: Ở đáp án ạ.
+# Học ngoại ngữ
+ts: Hôm nay học tiếng gà. Cục tác!
+ga: Phát âm sai rồi.
+ts: Sai chỗ nào?
+ga: Ngươi vừa xúc phạm bà ngoại ta.
+# Ước mơ
+ts: Lớn lên các con muốn làm gì?
+be: Con làm chủ quán!
+bt: Con làm cao thủ!
+gau: Tớ lớn rồi. Tớ muốn làm bé lại.
+# Thầy cũng trượt
+bt: Thầy ơi, thầy thi trượt thật ạ?
+ts: Thầy đang nghiên cứu các cách trượt.
+bt: Thầy giỏi quá!
+ts: ...Hôm nay cho cả lớp nghỉ sớm.
+# Bảng đen
+cao: Bảng này ai lau mà trắng xóa?
+gau: Tớ! Tớ lau bằng lưng.
+cao: Thế giờ lưng ngươi có bài thơ.
+gau: Đọc hộ tớ với.
+cao: "Mây trắng như mây". Đi tắm đi.
+
+== trau | Bãi Trẻ Trâu
+# Trẻ trâu thật
+bt: Sao gọi là Bãi Trẻ Trâu ạ?
+trau: Vì ngày bé tôi hay chơi ở đây.
+bt: Thế giờ chú lớn rồi?
+trau: Suỵt. Tôi ra trông cầu trượt một lúc thôi.
+# Kẹt cầu trượt
+gau: Giúp tớ với, tớ kẹt cầu trượt.
+be: Bác gấu hít vào đi!
+gau: Hít rồi.
+be: Bác to ra rồi! Thở ra! Thở ra!
+# Xích đu
+be: Đẩy tớ cao nữa đi!
+ho: Bám chắc nhé!
+be: Cao quá! Cao quá rồi!
+ho: Trên đó có gió không? Đợi anh đây lên cùng!
+# Đại ca
+bt: Từ nay tớ là đại ca bãi này!
+be: Đại ca ơi, mẹ đại ca gọi về ăn cơm.
+bt: Đại ca đi đây.
+# Bập bênh
+gau: Chơi bập bênh không?
+chuot: Có ạ!
+gau: Tớ ngồi rồi. Ơ, cậu đâu?
+hac: Vừa bay qua chỗ ta. Nó chào ngươi.
+# Lâu đài cát
+be: Tớ xây lâu đài cát!
+rua: Đẹp... quá...
+be: Cụ ơi, cụ đang ngồi trên đấy ạ.
+rua: Bảo... sao... êm.
+# Oẳn tù tì
+bt: Oẳn tù tì! Tớ ra búa!
+coc: Tôi ra bao.
+bt: Tay chú lúc nào cũng xòe mà!
+coc: Xòe sẵn. Đưa kẹo đây.
+# Thách nhau
+bt: Đố cậu dám sờ đuôi hổ!
+be: Đố cậu dám trước!
+ho: Sờ đi, sờ nhẹ thôi, anh đây nhột.
+bt: Hổ gì mà hiền thế, chán ghê.
+# Ngựa gỗ
+soi: Ta trông trẻ, không cưỡi ngựa gỗ.
+be: Còn trống một con kìa chú.
+soi: ...Một vòng thôi đấy.
+be: Chú sói cưỡi tới vòng thứ tám rồi!
+# Bịt mắt bắt dê
+bt: Bắt được rồi! Sừng này! Là dê!
+nai: Tớ là nai mà.
+bt: Râu này!
+ol: Đấy là râu lão.
+# Đu quay
+rong: Cho ta quay với!
+be: Rồng dài quá, quấn hết đu quay rồi!
+rong: Thế ai đẩy?
+be: Rồng tự đuổi đuôi mình đi ạ.
+# Khóc nhè
+bt: Hu hu, tớ ngã!
+be: Đau không?
+bt: Có ai nhìn không?
+be: Không có ai.
+bt: Thế thôi, tớ đi chơi tiếp.
+# Trò của nghé
+trau: Ngày xưa bọn tôi chơi húc bờ rào.
+bt: Ai thắng ạ?
+trau: Bờ rào.
+bt: Mình chơi đi chú!
+# Tan cuộc
+bc: Mấy đứa về ăn cơm!
+bt: Năm phút nữa ạ!
+gau: Năm phút nữa ạ!
+bc: Bác gấu cũng thế à? Về cả đi!
+# Phe phái
+be: Đội tớ có hổ!
+bt: Đội tớ có rồng!
+meo: Đội ta có ta.
+be: Thế đội mèo làm gì?
+meo: Làm trọng tài. Ta xử ta thắng.
+# Kéo co
+trau: Kéo nào! Một, hai!
+gau: Kéo nào! Một, hai!
+be: Hai bác ơi, đứt dây từ lúc nãy rồi.
+gau: Thế tớ đang kéo gì đây?
+trau: Đuôi tôi.
