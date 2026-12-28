@@ -202,7 +202,8 @@ namespace LacKiem.Sim
             double id = AucItemId(s, i);
             if (r < AUC_W_SET)
             {
-                var tk = TangKiem.TkPieces(TangKiem.TkRoute(br.Id), lvl >= TangKiem.RUONG_7X_LVL ? 7 : 5, gender);
+                // Chỉ món Tàng Kiếm mà server cho giao dịch (TrangBiBo.NoTrade; chủ dự án 18:05 28/12/2026)
+                var tk = TangKiem.TkPieces(TangKiem.TkRoute(br.Id), lvl >= TangKiem.RUONG_7X_LVL ? 7 : 5, gender).FindAll(t => !TrangBiBo.NoTrade(t));
                 if (tk.Count > 0)
                 {
                     var it = Items.FromTpl(tk[(int)(rng.Next() * tk.Count)], id, br.Sect, TangKiem.TB_Q);
@@ -213,7 +214,7 @@ namespace LacKiem.Sim
             else if (r < AUC_W_SET + AUC_W_HK)
             {
                 var t = Jx2Items.Get(TangKiem.HkTpl(TangKiem.HkAny(rng.Next()), gender));
-                if (t != null) { var it = Items.FromTpl(t, id, br.Sect, TangKiem.HK_Q); it.Plus = GiaCho.RollPlus(rng.Next()); return AucItemLot(rng, s, i, it, MarketPrice(it)); }
+                if (t != null && !TrangBiBo.NoTrade(t)) { var it = Items.FromTpl(t, id, br.Sect, TangKiem.HK_Q); it.Plus = GiaCho.RollPlus(rng.Next()); return AucItemLot(rng, s, i, it, MarketPrice(it)); }
             }
             else if (r < AUC_W_SET + AUC_W_HK + AUC_W_BO)
             {

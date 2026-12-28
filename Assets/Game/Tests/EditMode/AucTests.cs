@@ -178,5 +178,20 @@ namespace LacKiem.Tests
             Assert.AreEqual(1, c2.Gh.Auc.Count);
             Assert.AreEqual(1, c2.Gh.AucBoxes.Count);
         }
+
+        [Test]
+        public void ChiMonGiaoDichDuocLenDauGia()
+        {
+            // Mẫu server ghi không giao dịch được (cột 1, 2) không lên đấu giá, kể cả lô Tàng Kiếm (chủ dự án 18:05 28/12/2026)
+            if (!Jx2Items.Loaded) Assert.Ignore("thiếu Jx2Data/items.tsv");
+            var g = NewGame(AT21); g.C.Lvl = 80; double first = Economy.DayOf(AT21) * GiangHo.AUC_PER_DAY; int seen = 0;
+            for (double s = first; s < first + 3 * GiangHo.AUC_PER_DAY; s++)
+            {
+                g.C.Epoch = Game.AucStartMs(s) + 5000;
+                foreach (var l in g.AucLots())
+                    if (l.It?.T != null && Jx2Items.Get(l.It.T) != null) { seen++; Assert.IsFalse(TrangBiBo.NoTrade(Jx2Items.Get(l.It.T)), Game.AucName(l)); }
+            }
+            Assert.Greater(seen, 0);
+        }
     }
 }

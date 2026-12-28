@@ -58,6 +58,8 @@ namespace LacKiem.Data
         /// thì có"): nhận về là đồ khóa (Items.FromTpl, Game.ToJx2Base), không lên Chợ. Món thường không xét ở đây
         /// </summary>
         public static bool Locked(ItemTpl t) => t?.Line != null && (t.Trade == 1 || t.Trade == 2);
+        /// <summary>Mẫu bất kỳ mà bảng đồ server ghi không giao dịch được (cột 1, 2): không lên Chợ, kể cả lô Tàng Kiếm (chủ dự án 18:05 28/12/2026)</summary>
+        public static bool NoTrade(ItemTpl t) => t != null && (t.Trade == 1 || t.Trade == 2);
         /// <summary>
         /// Mẫu theo bộ lên Chợ được làm lô hiếm ở đấu giá (chủ dự án 16:40 28/12/2026, Game.AucSpecial): dòng Cửu Châu, Thái Hư hay món theo bộ khác,
         /// bảng đồ ghi giao dịch được (cột 0, 3, 4, 5), cấp yêu cầu dưới 100 (bỏ món cần trùng sinh) [Đ], cấp không quá maxLvl, đúng giới tính
