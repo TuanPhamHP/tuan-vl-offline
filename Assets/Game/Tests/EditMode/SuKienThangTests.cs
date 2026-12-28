@@ -60,11 +60,12 @@ namespace LacKiem.Tests
             Assert.AreEqual(15, g.SktTestGive(5), 1e-9); Assert.AreEqual(15, Have(g, SuKienThang.HOP), 1e-9);
             Assert.IsNotNull(g.SktOpen(100)); Assert.AreEqual(0, Have(g, SuKienThang.HOP), 1e-9);
             double mats = Have(g, mo.Mat(1)) + Have(g, mo.Mat(2)) + Have(g, mo.Mat(3)); Assert.That(mats, Is.InRange(15 * 5, 15 * 20));
-            // Đổi ở Liên Chi: 10 + 10 nguyên liệu và 20 Tiêu Dao Ngọc mỗi bánh thường, ra A hay B
+            // Đổi ở Liên Chi: 10 + 10 nguyên liệu và 1 Tiêu Dao Ngọc mỗi bánh thường (chủ dự án 28/12/2026, server 20), ra A hay B
             StringAssert.Contains("Liên Chi", g.SktMakeWhy(false));
             AtLienChi(g);
             Give(g, mo.Mat(1), 1000); Give(g, mo.Mat(2), 1000); Give(g, mo.Mat(3), 100); Give(g, SuKienThang.TDN, 0);
-            StringAssert.Contains(ItemLooks.Goods(SuKienThang.TDN).Name, g.SktMakeWhy(false)); Give(g, SuKienThang.TDN, 2000);
+            StringAssert.Contains(ItemLooks.Goods(SuKienThang.TDN).Name, g.SktMakeWhy(false)); Give(g, SuKienThang.TDN, 100);
+            Assert.AreEqual(1, SuKienThang.EX_TDN, 1e-9);
             Assert.IsTrue(g.SktMake(false, 100)); Assert.AreEqual(100, Have(g, mo.Cake(1)) + Have(g, mo.Cake(2)), 1e-9);
             Assert.Greater(Have(g, mo.Cake(1)), 20); Assert.Greater(Have(g, mo.Cake(2)), 20);
             Assert.AreEqual(0, Have(g, mo.Mat(1)), 1e-9); Assert.AreEqual(0, Have(g, SuKienThang.TDN), 1e-9);
