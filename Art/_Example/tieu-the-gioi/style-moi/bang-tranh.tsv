@@ -3,8 +3,12 @@ Icon	kh_thanh_dong	128	128	0.5, 0.5	6×6	7.6
 Icon	kh_huyen_thiet	128	128	0.5, 0.5	6×6	7.6	
 Icon	kh_tu_kim	128	128	0.5, 0.5	6×6	7.6	
 Icon	kh_thien_than	128	128	0.5, 0.5	6×6	7.6	
-Tòa	toa_dien_loi	225	155	0.5, 0	8×8	9.1	Điện Lõi trên map, chưa có Lõi
-Tòa	toa_dien_loi_lon	512	349	0.5, 0	8×8	44.0	Điện Lõi trong màn khu, tạm, thay khi có tờ C1
+Tòa	toa_dien_loi	469	401	0.5, 0	8×8	47.0	bệ Điện Lõi, chưa có Lõi
+Tòa	toa_truong	478	430	0.5, 0	8×8	50.6	một dáng, không nâng cấp
+Tòa	toa_benh_xa	460	457	0.5, 0	8×8	52.6	một dáng, không nâng cấp
+Tòa	toa_van_phong	475	467	0.5, 0	8×8	55.3	một dáng, không nâng cấp
+Tòa	toa_vo_duong	485	430	0.5, 0	8×8	51.5	một dáng, không nâng cấp
+Tòa	toa_quan_an	477	446	0.5, 0	8×8	52.5	một dáng, không nâng cấp
 Tòa	toa_uy_thac	308	384	0.5, 0	8×8	29.2	
 Tòa	toa_choi_ruong_1	311	365	0.5, 0	8×8	28.0	số cuối là dáng 1–3
 Tòa	toa_choi_ruong_2	431	493	0.5, 0	8×8	52.3	số cuối là dáng 1–3
@@ -289,6 +293,21 @@ Cảnh vật	khu_mo_2	236	195	0.5, 0	8×8	11.7
 Cảnh vật	khu_mo_3	207	183	0.5, 0	8×8	9.3	
 Cảnh vật	khu_suc_1	219	158	0.5, 0	8×8	8.8	
 Cảnh vật	khu_suc_2	147	123	0.5, 0	8×8	4.8	
+Cảnh vật	benh_gia_thuoc	222	222	0.5, 0	8×8	12.2	
+Cảnh vật	benh_giuong	256	198	0.5, 0	8×8	12.5	
+Cảnh vật	benh_tu	181	247	0.5, 0	8×8	11.1	
+Cảnh vật	bien_bua	256	216	0.5, 0	8×8	13.5	
+Cảnh vật	bien_chao	256	192	0.5, 0	8×8	12.0	
+Cảnh vật	bien_dan	256	220	0.5, 0	8×8	14.0	
+Cảnh vật	bien_den	129	256	0.5, 0	8×8	8.5	
+Cảnh vật	bien_gap	231	256	0.5, 0	8×8	14.5	
+Cảnh vật	bien_ho	256	223	0.5, 0	8×8	14.0	
+Cảnh vật	bien_meo	256	222	0.5, 0	8×8	14.0	
+Cảnh vật	bien_mui_ten	220	256	0.5, 0	8×8	14.0	
+Cảnh vật	bien_phuon	148	256	0.5, 0	8×8	9.5	
+Cảnh vật	bien_rong	256	193	0.5, 0	8×8	12.5	
+Cảnh vật	bien_sam	256	222	0.5, 0	8×8	14.0	
+Cảnh vật	bien_tron	190	256	0.5, 0	8×8	12.0	
 Cảnh vật	bon_hoa	157	111	0.5, 0	8×8	4.4	
 Cảnh vật	bui	160	111	0.5, 0	8×8	4.4	
 Cảnh vật	cq_ao_nho	163	97	0.5, 0	8×8	4.3	
@@ -315,12 +334,29 @@ Cảnh vật	nha_a	220	183	0.5, 0	8×8	10.1
 Cảnh vật	nha_b	230	180	0.5, 0	8×8	10.4	
 Cảnh vật	nha_c	256	180	0.5, 0	8×8	11.5	
 Cảnh vật	o_ruong	246	148	0.5, 0	8×8	9.2	
+Cảnh vật	phong_ban	256	198	0.5, 0	8×8	12.5	
+Cảnh vật	phong_ghe	254	201	0.5, 0	8×8	13.0	
+Cảnh vật	phong_ke	206	238	0.5, 0	8×8	12.2	
 Cảnh vật	sap_a	199	166	0.5, 0	8×8	8.2	
 Cảnh vật	sap_b	192	172	0.5, 0	8×8	8.2	
 Cảnh vật	thap	119	197	0.5, 0	8×8	5.9	
 Cảnh vật	thuyen	156	132	0.5, 0	8×8	5.3	
+Cảnh vật	trau_bap_benh	224	169	0.5, 0	8×8	9.6	
+Cảnh vật	trau_cau_truot	256	235	0.5, 0	8×8	15.0	
+Cảnh vật	trau_cong	256	233	0.5, 0	8×8	15.0	
+Cảnh vật	trau_ho_cat	256	185	0.5, 0	8×8	12.0	
+Cảnh vật	trau_nghe	217	206	0.5, 0	8×8	11.4	
+Cảnh vật	trau_ngua_go	221	226	0.5, 0	8×8	12.7	
+Cảnh vật	trau_xich_du	253	244	0.5, 0	8×8	15.5	
 Cảnh vật	truc	147	139	0.5, 0	8×8	5.3	
+Cảnh vật	truong_ban	223	188	0.5, 0	8×8	10.5	
+Cảnh vật	truong_bang	211	211	0.5, 0	8×8	11.4	
+Cảnh vật	truong_trong	200	233	0.5, 0	8×8	11.7	
 Cảnh vật	tuulau	244	192	0.5, 0	8×8	11.6	
+Cảnh vật	vo_bia	181	204	0.5, 0	8×8	9.3	
+Cảnh vật	vo_coc_mai	250	227	0.5, 0	8×8	14.5	
+Cảnh vật	vo_gia_vu_khi	214	252	0.5, 0	8×8	13.5	
+Cảnh vật	vo_moc_nhan	156	233	0.5, 0	8×8	9.4	
 Giữ từ gói cũ	tt_bat_diet	256	256	0.5, 0.5	6×6	28.9	
 Giữ từ gói cũ	tt_co_duyen	256	256	0.5, 0.5	6×6	28.9	
 Giữ từ gói cũ	tt_hap_huyet	256	256	0.5, 0.5	6×6	28.9	

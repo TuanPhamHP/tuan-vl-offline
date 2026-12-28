@@ -4,11 +4,11 @@ Dán nguyên phần dưới cho agent code ở máy local.
 
 ---
 
-Làm lại phần nhìn của Tiểu Thế Giới theo thiết kế chủ dự án đã duyệt ngày 28/12/2026: map 2D kéo và zoom, 17 màn khu, màn tính năng riêng, thoại cư dân mới. Lập kế hoạch ngắn, chờ duyệt rồi mới code.
+Làm lại phần nhìn của Tiểu Thế Giới theo thiết kế chủ dự án đã duyệt ngày 28/12/2026: map 2D kéo và zoom, 17 màn khu, màn tính năng riêng, thoại cư dân và biển quảng cáo mới. Lập kế hoạch ngắn, chờ duyệt rồi mới code.
 
 **Chuẩn bị**
 
-1. Lấy `main` mới nhất (đã merge PR thiết kế bản 2), rồi `git lfs pull -I "Assets/Game/Art/TieuTheGioi/Pack2/*,Art/_Example/tieu-the-gioi/style-moi/**"`.
+1. Lấy `main` mới nhất (đã merge cả hai PR thiết kế bản 2, trong `Pack2/` phải có `toa_truong.png` và `bien_rong.png`), rồi `git lfs pull -I "Assets/Game/Art/TieuTheGioi/Pack2/*,Art/_Example/tieu-the-gioi/style-moi/**"`.
 2. Đọc `docs/thiet-ke/giao-dien/tieu-the-gioi-2.md` (tất cả), `docs/thiet-ke/tieu-the-gioi.md` (luật), `Art/_Example/tieu-the-gioi/style-moi/thoai/quy-cach.md`, `style-moi/de-bai-nang-cap-toa.md`.
 3. Xem ảnh `style-moi/mockup/` và `style-moi/man-khu/khu/`. Muốn soi một cảnh dựng từ dữ liệu: `python3 -m http.server` ở gốc repo, mở `Art/_Example/tieu-the-gioi/style-moi/cong-cu/xem-bo-tri.html?canh=cu&nguoi=12`. Xong thì tắt máy chủ.
 
@@ -37,7 +37,8 @@ Trong lúc chờ: ruộng giữ số ô hiện tại, mọi tòa dùng dáng 1, 
 
 - Một lớp dùng chung cho 17 khu, đọc `khu[]`. Mỗi lúc chỉ một tầng trong bộ nhớ. Chuyển tầng bằng mây che, không phóng camera.
 - Người, thú theo mục 5, đồ nghề theo mục 6. Linh thú đang giao việc nào thì đứng ở khu của việc đó, con nghỉ ở Tổ Linh Thú.
-- Khu có `cho_tranh` mà chưa có tòa: dựng bình thường, hiện "Đang xây, xin đi đường vòng". Không tự vẽ hay mượn tranh lấp chỗ. Phố ẩm thực (`an`) chạy bình thường.
+- Năm khu sinh hoạt mới và quán ăn không có nút vàng, không nâng cấp, tòa chỉ một dáng (vật không có trường `toa` thì tên tệp là đúng `t`).
+- Biển quảng cáo (vật có `qc`) theo mục 9: viết câu `to` vào ô `o_chu`, bấm biển thì câu `nho` hiện trong bong bóng. Chữ nằm cùng lớp với biển để vật phía trước che được. Vùng bấm trên điện thoại không nhỏ hơn 44 điểm.
 - Mưa (`mua`) chỉ vẽ trong màn khu.
 
 **Phần 4: thoại** (thay `AMBIENT_TALK`, `AMBIENT_REPLY`, `AMBIENT_KID_TALK` trong `Core/Data/TheLuc.cs` và chỗ dùng trong `TheLucView.People.cs`)
@@ -58,8 +59,8 @@ Trong lúc chờ: ruộng giữ số ô hiện tại, mọi tòa dùng dáng 1, 
 
 **Kiểm tra**
 
-- Test: mọi tên tranh trong `bo-tri.json` (gồm 3 dáng tòa, `vai`, nền khu, nền map) có tệp trong `Pack2/`; mọi vai trong `thoai.json` có trong `vai` hoặc là cây, tòa; mọi khóa tranh trong mã có tệp; save cũ nạp được, không mất gì.
-- DevShot: map ba cỡ, có nhãn và không nhãn; đủ 17 khu; 11 màn tính năng; cả khổ điện thoại ngang. So cạnh ảnh mẫu.
+- Test: mọi tên tranh trong `bo-tri.json` (gồm 3 dáng tòa, `vai`, nền khu, nền map) có tệp trong `Pack2/`; mỗi số từ 1 tới 30 trong `quang_cao` có đúng một biển trong `khu[]`, mọi loại biển có `qc` đều có `o_chu`; mọi vai trong `thoai.json` có trong `vai` hoặc là cây, tòa; mọi khóa tranh trong mã có tệp; save cũ nạp được, không mất gì.
+- DevShot: map ba cỡ, có nhãn và không nhãn; đủ 17 khu, chữ trên 30 biển không tràn ô, không ngắt giữa chữ; 11 màn tính năng; cả khổ điện thoại ngang. So cạnh ảnh mẫu.
 - Vào ra lần lượt 17 khu hai vòng: bộ nhớ texture phải về lại mức ban đầu, không tăng dần.
 - Build web: báo dung lượng từng gói và tệp data chính (trần 25 MiB mỗi tệp). Báo FPS trong màn Khu dân cư, là khu đông vật nhất.
 - Đang đứng trong đảo thì auto ngoài kia vẫn đánh, vẫn nhận đồ.

@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: a196103d9c0e5ab8b1371dcdfbddb02e
+guid: 8c56fa165e6755c1a0308140dc2b75b2
 TextureImporter:
   internalIDToNameTable: []
   externalObjects: {}
@@ -97,7 +97,7 @@ TextureImporter:
     forceMaximumCompressionQuality_BC6H_BC7: 0
   - serializedVersion: 4
     buildTarget: WebGL
-    maxTextureSize: 512
+    maxTextureSize: 256
     resizeAlgorithm: 0
     textureFormat: 51
     textureCompression: 1
@@ -115,7 +115,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 2857e13accf7536d0800000000000000
+    spriteID: 44d7712a8cf955510800000000000000
     internalID: 0
     vertices: []
     indices: 
