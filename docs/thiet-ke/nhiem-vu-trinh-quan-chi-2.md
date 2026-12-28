@@ -48,9 +48,20 @@ Nối tiếp đoạn 1 tới 6 (`nhiem-vu-jx2.md` mục 9, việc tqc1 tới tqc
 ## 4. Kiểm
 
 - `TrinhQuanChi2Tests`: dữ liệu (nối việc, danh vọng từng đoạn, 20 lần thưởng, kinh nghiệm từng việc và tổng, lựa chọn), NPC đi tới được, cấp nhận và hai nhánh song song, đi hết chuỗi bằng lệnh công khai với cả hai lựa chọn (danh vọng từng bước, lúc trả, tiền của lựa chọn, cấp thủ lĩnh), kinh nghiệm lúc trả. `Jx2MapTests.ThuongNhiemVuJx2` bỏ qua đoạn 7 tới 13 như các chuỗi theo số server.
-- Sim 64 giờ: chạy trên 60c8aba (có auto gặp NPC ngoài thành), so với bản gốc cùng commit; kết quả ghi bổ sung ở đây.
+- `dotnet test` 1096 qua trên 55baaf3 (commit của vòng này).
+- **Sim 64 giờ** (28/12/2026, 55baaf3 so với cha cff8881, cùng hạt giống, có auto gặp NPC ngoài thành): sáu phái chưa xong tqc8 (Thiếu Lâm, Võ Đang, Nga Mi, Đường Môn, Cái Bang, Côn Lôn) trùng từng dòng với bản gốc. Bốn phái xong tqc8 làm tiếp chuỗi ngay: Ngũ Độc, Dương Gia, Thúy Yên trả tqc9 tới tqc11 (danh vọng +92) rồi dừng ở tqc12 chờ bãi ác là cấp 68 vừa sức; Minh Giáo trả tqc9 tới tqc17 (+300), chỉ còn tqc18, tqc19 đòi cấp 80. tqc9 xong khoảng 3 phút giờ game sau tqc8 vì auto thần hành tới năm tửu lâu. Kẹt 0, hỏng 0 ở cả 10 phái; không phái nào chết bởi thủ lĩnh của chuỗi (chỉ Thúy Yên chết 4 lần ở bãi Hình nhân).
+
+| Phái | Cấp lúc 64 giờ (trước → sau) | Cấp 60 lúc (trước → sau) | Danh vọng | Chết (trước → sau) | Nghỉ lâu nhất, giây |
+| --- | --- | --- | --- | --- | --- |
+| Ngũ Độc | 69 → 70 | 36,78 → 34,81 | 2.526 → 2.618 | 37 → 38 | 422 → 422 |
+| Dương Gia | 69 → 68 | 47,68 → 45,73 | 2.536 → 2.628 | 25 → 42 | 487 → 487 |
+| Minh Giáo | 68 → 72 | 42,66 → 40,60 | 2.536 → 2.836 | 24 → 64 | 571 → 368 |
+| Thúy Yên | 70 → 69 | 29,66 → 27,04 | 2.516 → 2.608 | 994 → 1.193 | 643 → 474 |
+
+  Số lần chết tăng chủ yếu do đấu người (người chơi ảo giang hồ, chiến trường của bước 137 Thiên Môn Trận): kinh nghiệm thêm của chuỗi làm dòng thời gian sớm hơn khoảng 2 giờ, nên các phái tới chiến trường và bãi luyện công cấp 65–68 (Oa Khấu, Nhất Phẩm Đường, Ong độc) sớm hơn. Chết do quái: Ngũ Độc 25 → 28, Dương Gia 6 → 19, Minh Giáo 6 → 8, Thúy Yên 199 → 189. Côn Lôn nghỉ lâu nhất 15.605 giây và Thúy Yên chết gần 1.000 lần đã có ở bản gốc, không do chuỗi này.
 
 ## 5. Còn lại, chưa chốt
 
 - Vẫn Thiết chưa có trong game: khi có thì trao theo bảng ở mục 3.
+- Sim 64 giờ chưa phái nào tới cấp 80 nên tqc18, tqc19 mới kiểm bằng test; Huyết Nha Vũ của tqc12 rơi từ ác là cấp 68 (như server) làm auto dừng ở tqc12 khá lâu, nếu chủ dự án thấy chậm thì có thể đổi bãi.
 - Đổng Ca Minh đi theo, phí mua đặc sản, 20 phút chờ: làm nếu chủ dự án muốn sát server hơn.
