@@ -18,7 +18,7 @@ Người chơi ở trong game đủ số phút trong ngày thì được nhận 
 
 ### 1.2. Bảng thưởng
 
-Kinh nghiệm bằng hệ số của mốc nhân với cấp nhân vật lúc bấm nhận, cả ngày là 3.000 × cấp. Các hệ số kinh nghiệm này chủ dự án chốt ngày 19/12/2026. Nhân vật ở cấp tối đa thì không nhận kinh nghiệm.
+Kinh nghiệm bằng hệ số của mốc nhân với cấp nhân vật lúc bấm nhận, cả ngày là 3.000 × cấp. Các hệ số kinh nghiệm này chủ dự án chốt ngày 19/12/2026. Nhân vật ở cấp tối đa thì không nhận kinh nghiệm. Ngày 28/12/2026 chủ dự án thêm hệ số theo cấp lúc nhận, áp chung cho Quà Online và mọi mốc Năng động ngày, tuần: cấp 1 tới 59 giữ nguyên, cấp 60 tới 79 nhân 3, cấp 80 tới 99 nhân 5, cấp 100 tới 125 nhân 7 (`Welfare.XP_LVL_MUL`). Ở Năng động, hệ số nhân sau khi đã lấy mức tối thiểu của mốc.
 
 Số linh thạch khóa là số đề xuất ngày 19/12/2026, chờ chủ dự án duyệt. Ngày 27/12/2026 chủ dự án thêm 1 linh thạch mỗi mốc (trước là 0, 1, 1, 3) và hộp nguyên liệu sự kiện, cả ngày 100 hộp; cách chia 10, 20, 30, 40 là của agent code. Hộp là Hộp Quà Sự Kiện của Sự kiện tháng ([su-kien-thang.md](su-kien-thang.md)), nhận đúng số ghi, không nhân 3 như hộp rơi từ hoạt động (`Game.SktGiveN`), không khóa.
 

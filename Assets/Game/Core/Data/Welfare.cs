@@ -1,6 +1,6 @@
 // Phúc Lợi (docs/thiet-ke/phuc-loi.md): quà tặng người chơi không qua chiến đấu. Hiện có một mục là Quà Online: ở trong game đủ số
 // phút trong ngày thì bấm nhận quà của mốc đó. Chỉ là dữ liệu: mốc, tên bậc, phần thưởng. Lệnh và trạng thái ở Sim/Game.Welfare.cs.
-// Kinh nghiệm (hệ số nhân với cấp) chủ dự án chốt 19/12/2026; linh thạch khóa và linh thạch là số đề xuất 19/12/2026, chờ chủ dự án duyệt.
+// Kinh nghiệm (hệ số nhân với cấp) chủ dự án chốt 19/12/2026, nhân thêm theo bậc cấp từ cấp 60 (28/12/2026); linh thạch khóa và linh thạch là số đề xuất 19/12/2026, chờ chủ dự án duyệt.
 // Đổi số thì sửa ở đây và ở phuc-loi.md, WelfareTests kiểm đúng từng số.
 
 namespace LacKiem.Data
@@ -63,11 +63,23 @@ namespace LacKiem.Data
             new OnlineGift { Minutes = M4, Tier = "Siêu Cấp", XpPerLvl = XP4, LsK = LSK4, LsT = LST4, Seed = SEED_TRUNG, SeedN = SEED_N, Boxes = BOX4 },
         };
 
-        /// <summary>Kinh nghiệm của mốc i cho nhân vật cấp lvl: hệ số của mốc nhân với cấp; cấp tối đa thì không có</summary>
+        /// <summary>
+        /// Hệ số nhân kinh nghiệm theo cấp lúc nhận của Quà Online và các mốc Năng động ngày, tuần (chủ dự án 28/12/2026): cấp 1–59 giữ
+        /// nguyên, 60–79 nhân 3, 80–99 nhân 5, 100–125 nhân 7. Xếp từ cấp cao xuống, lấy dòng đầu tiên có cấp không thấp hơn From
+        /// </summary>
+        public static readonly (double From, double Mul)[] XP_LVL_MUL = { (100, 7), (80, 5), (60, 3) };
+        /// <summary>Hệ số kinh nghiệm theo cấp lvl (XP_LVL_MUL); dưới mọi mốc thì 1</summary>
+        public static double XpLvlMul(double lvl)
+        {
+            foreach (var (from, mul) in XP_LVL_MUL) if (lvl >= from) return mul;
+            return 1;
+        }
+
+        /// <summary>Kinh nghiệm của mốc i cho nhân vật cấp lvl: hệ số của mốc nhân với cấp, rồi nhân hệ số theo cấp XpLvlMul; cấp tối đa thì không có</summary>
         public static double OnlineXp(int i, double lvl)
         {
             if (i < 0 || i >= ONLINE.Length || lvl >= World.LEVEL_MAX || !(lvl > 0)) return 0;
-            return ONLINE[i].XpPerLvl * lvl;
+            return ONLINE[i].XpPerLvl * lvl * XpLvlMul(lvl);
         }
     }
 }

@@ -96,8 +96,11 @@ namespace LacKiem.Sim
             return n;
         }
 
-        /// <summary>Kinh nghiệm mốc này cho nếu nhận lúc này: hệ số nhân cấp, không dưới mức tối thiểu của mốc; mốc không có kinh nghiệm, cấp tối đa thì 0</summary>
-        public double NdXp(NdGift gift) => C.Lvl >= World.LEVEL_MAX || !(gift.XpPerLvl > 0) ? 0 : Math.Max(gift.XpMin, gift.XpPerLvl * C.Lvl);
+        /// <summary>
+        /// Kinh nghiệm mốc này cho nếu nhận lúc này: hệ số nhân cấp, không dưới mức tối thiểu của mốc, rồi nhân hệ số theo cấp
+        /// Welfare.XpLvlMul (từ cấp 60, chủ dự án 28/12/2026); mốc không có kinh nghiệm, cấp tối đa thì 0
+        /// </summary>
+        public double NdXp(NdGift gift) => C.Lvl >= World.LEVEL_MAX || !(gift.XpPerLvl > 0) ? 0 : Math.Max(gift.XpMin, gift.XpPerLvl * C.Lvl) * Welfare.XpLvlMul(C.Lvl);
 
         /// <summary>
         /// Nhận thưởng mốc i: mỗi mốc một lần mỗi ngày (mốc ngày) hay mỗi tuần (mốc tuần), chỉ khi đủ điểm. Nguyên khí vào ví Tiểu Thế Giới

@@ -38,6 +38,13 @@ namespace LacKiem.Tests
             string[] seed = { "hat_bo_de_binh_dan", "hat_bo_de_binh_dan", "hat_ho_lo", "hat_ho_lo" };
             for (int i = 0; i < 4; i++) Assert.IsTrue(o[i].Seed == seed[i] && o[i].SeedN == 1 && ItemLooks.Goods(o[i].Seed) != null, $"hạt giống mốc {i}");
             Assert.AreEqual(0, Welfare.OnlineXp(0, World.LEVEL_MAX)); Assert.AreEqual(0, Welfare.OnlineXp(4, 10));
+            // Hệ số theo cấp (chủ dự án 28/12/2026): cấp 1–59 giữ nguyên, 60–79 nhân 3, 80–99 nhân 5, 100–125 nhân 7
+            double[] lv = { 1, 59, 60, 79, 80, 99, 100, 124 }, mul = { 1, 1, 3, 3, 5, 5, 7, 7 };
+            for (int j = 0; j < lv.Length; j++)
+            {
+                Assert.AreEqual(mul[j], Welfare.XpLvlMul(lv[j]), $"hệ số cấp {lv[j]}");
+                Assert.AreEqual(1200 * lv[j] * mul[j], Welfare.OnlineXp(3, lv[j]), $"mốc 60 phút ở cấp {lv[j]}");
+            }
         }
 
         [Test]

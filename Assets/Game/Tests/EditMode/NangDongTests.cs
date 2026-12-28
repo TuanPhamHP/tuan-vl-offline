@@ -124,9 +124,17 @@ namespace LacKiem.Tests
             Assert.AreEqual(0, g.NdXp(NangDong.DAY[4]), "mốc 200 điểm không có kinh nghiệm");
             Assert.AreEqual(75000, g.NdXp(NangDong.WEEK[0]), "1.000 × cấp 20 = 20.000, lấy mức tối thiểu tuần");
             Assert.AreEqual(120000, g.NdXp(NangDong.WEEK[5]), "6.000 × cấp 20 trên mức tối thiểu thì giữ cách tính");
+            g.C.Lvl = 59;
+            Assert.AreEqual(70800, g.NdXp(NangDong.DAY[3]), "1.200 × cấp 59, chưa nhân hệ số theo cấp");
+            // Hệ số theo cấp (chủ dự án 28/12/2026): 60–79 nhân 3, 80–99 nhân 5, 100–125 nhân 7, nhân sau khi lấy mức tối thiểu
             g.C.Lvl = 60;
-            Assert.AreEqual(72000, g.NdXp(NangDong.DAY[3]), "1.200 × cấp 60");
-            Assert.AreEqual(75000, g.NdXp(NangDong.WEEK[0]), "1.000 × cấp 60 = 60.000 vẫn dưới mức tối thiểu tuần");
+            Assert.AreEqual(72000 * 3, g.NdXp(NangDong.DAY[3]), "1.200 × cấp 60, nhân 3");
+            Assert.AreEqual(75000 * 3, g.NdXp(NangDong.WEEK[0]), "1.000 × cấp 60 = 60.000 dưới mức tối thiểu tuần, mức tối thiểu nhân 3");
+            g.C.Lvl = 80;
+            Assert.AreEqual(96000 * 5, g.NdXp(NangDong.DAY[3]), "1.200 × cấp 80, nhân 5");
+            g.C.Lvl = 100;
+            Assert.AreEqual(600000 * 7, g.NdXp(NangDong.WEEK[5]), "6.000 × cấp 100, nhân 7");
+            g.C.Lvl = 125; Assert.AreEqual(0, g.NdXp(NangDong.WEEK[5]), "cấp tối đa không có kinh nghiệm");
         }
 
         [Test]
