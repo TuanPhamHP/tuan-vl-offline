@@ -206,7 +206,8 @@ namespace LacKiem.Sim
             if (pick != null) from = new Pt(pick.X, pick.Y);
             else
             {
-                if (Pcs.Count >= GhViewCap) return false;
+                // Đủ trần: mời một người dạo vu vơ, luyện công đi ngay để nhường chỗ cho kẻ hôi trái (việc với cây của người chơi, mức ưu tiên cao)
+                if (Pcs.Count >= GhViewCap && !PcEvict(GiangHo.PRIO_TALK, true, GiangHo.PRIO_JOB)) return false;
                 var g = GhPick(b => !b.Stall && b.Act != "phoban" && b.S.Lvl >= 10 && !GhInParty(b) && GhPartyOf(b) == null && PcOfBot(b) == null ? RobW(b) : 0);
                 if (g == null) return false;
                 GhActEnd(g); g.S.Map = Map.Def.Id; g.Act = "thanh";

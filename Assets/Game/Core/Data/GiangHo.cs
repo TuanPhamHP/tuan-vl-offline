@@ -305,7 +305,12 @@ namespace LacKiem.Data
         };
         public const double TREO_KIND3 = 0.8;
         /// <summary>Treo máy ở map ngoài: map người chơi đang đứng hợp cấp thì TREO_HERE phần treo ngay map đó (cao hơn PICK_HERE để bãi người chơi đông hơn)</summary>
-        public const double TREO_HERE = 0.5;
+        public const double TREO_HERE = 0.8;
+        /// <summary>
+        /// Bot vẫn luyện công (không sang việc mới) mà map người chơi đang đứng hợp cấp thì thêm LUYEN_HERE phần luyện ngay map đó, sau lượt
+        /// PICK_HERE cũ (mục 14.9: map ngoài không được thưa đi so với trước khi có việc mới) [Đ]
+        /// </summary>
+        public const double LUYEN_HERE = 0.7;
         /// <summary>
         /// Làm nhiệm vụ: chọn chuỗi thật trong QuestsJx2 hợp cấp (cấp việc từ cấp bot − NV_LVL_UNDER tới cấp bot + NV_LVL_OVER). Người chơi
         /// đang làm việc nào bot đủ cấp thì NV_SAME_P phần bot chọn đúng việc đó, bắt đầu ở đúng bước người chơi đang làm. Thời gian mỗi bước
@@ -315,7 +320,12 @@ namespace LacKiem.Data
         /// </summary>
         public const double NV_LVL_UNDER = 20, NV_LVL_OVER = 3, NV_SAME_P = 0.35, NV_NEXT_P = 0.6;
         /// <summary>Không làm cùng việc với người chơi thì NV_HERE_P phần chọn việc có bước ở map người chơi đang đứng, bắt đầu ở bước đó</summary>
-        public const double NV_HERE_P = 0.5;
+        public const double NV_HERE_P = 0.65;
+        /// <summary>
+        /// Mật độ quanh người chơi ở map ngoài (mục 14.9) [Đ]: việc nhiệm vụ có bước ở map người chơi thì ưu tiên việc mà chỗ làm bước đó cách người
+        /// chơi không quá NV_NEAR ô; bot luyện công, treo máy chọn bãi theo khoảng cách nhân CAMP_NEAR_K (trước 28/12/2026 là 0,6) cộng phần lệch cấp
+        /// </summary>
+        public const double NV_NEAR = 22, CAMP_NEAR_K = 1.0;
         public const double NV_TALK_MIN = 35, NV_TALK_MAX = 90, NV_KILL_MIN = 150, NV_KILL_MAX = 330, NV_LOOK_MIN = 60, NV_LOOK_MAX = 150;
         public const double NV_BOSS_MIN = 90, NV_BOSS_MAX = 210, NV_LVL_MIN = 180, NV_LVL_MAX = 420;
         /// <summary>

@@ -140,7 +140,7 @@ namespace LacKiem.Sim
             {
                 var g = Gh[i];
                 // Người của đám đông boss thế giới do WbCrowdSync dựng quanh boss (Game.WorldBoss.Crowd.cs)
-                if (!g.On || g.S.Map != here || GhInParty(g) || WbHolds(g) || PcOfBot(g) != null) continue;
+                if (!g.On || g.S.Map != here || GhInParty(g) || WbHolds(g) || PcOfBot(g) != null || GhJobFar(g)) continue;
                 cand.Add((g, PcPrio(g, null) * 2 + (g.Stall ? 1 : 0), i));
             }
             if (cand.Count == 0) return;
@@ -180,20 +180,25 @@ namespace LacKiem.Sim
             return !town ? GiangHo.PRIO_GRIND : GiangHo.PRIO_IDLE;
         }
 
-        /// <summary>Mời một bot ưu tiên thấp hơn than (chỉ người dạo thành, luyện công, treo máy, đang rảnh) rời map qua cổng; người ưu tiên thấp nhất, xa người chơi nhất đi trước</summary>
-        void PcEvict(int than)
+        /// <summary>
+        /// Mời một bot ưu tiên thấp hơn than (chỉ người dạo thành, luyện công, treo máy, đang rảnh) rời map qua cổng (now: biến ngay); người ưu tiên thấp
+        /// nhất, xa người chơi nhất đi trước. false là không có ai để mời
+        /// </summary>
+        bool PcEvict(int than, bool now = false, int maxPr = GiangHo.PRIO_GRIND)
         {
             Actor pick = null; PcState ps = null; int pp = int.MaxValue; double pd = -1;
             foreach (var a in Pcs)
             {
                 var s = pcs[a.Id]; if (s.Leave || a.Hp <= 0 || s.Tree != null || s.G.Stall || WbHolds(s.G)) continue;
-                int pr = PcPrio(s.G, s); if (pr > GiangHo.PRIO_GRIND || pr >= than) continue;
+                int pr = PcPrio(s.G, s); if (pr > maxPr || pr >= than) continue;
                 double d = Dist(a.X, a.Y, Player.X, Player.Y);
                 if (pr < pp || pr == pp && d > pd) { pick = a; ps = s; pp = pr; pd = d; }
             }
-            if (pick == null) return;
+            if (pick == null) return false;
             GhSendAway(ps.G);
-            if (PcLeaveStart(pick, ps)) ps.Evict = true; else PcRemove(pick, ps);
+            // now: bỏ ngay để có chỗ liền (kẻ hôi trái cần hiện thân ngay)
+            if (!now && PcLeaveStart(pick, ps)) ps.Evict = true; else PcRemove(pick, ps);
+            return true;
         }
 
         /// <summary>Bỏ một bot hiện thân khỏi map (đang ôm trái thì báo)</summary>
@@ -243,6 +248,16 @@ namespace LacKiem.Sim
             // Kịch bản theo việc ở tầng thế giới: đã ở sẵn thì đứng luôn ở chỗ làm việc; vào từ cổng thì đi tới chỗ đó (việc không có chỗ riêng
             // thì đi tới chỗ dạo, bãi đã chọn)
             PcJobBuild(a, ps);
+            // Map ngoài không có bãi nào trong tầm quanh người chơi (người chơi đứng ở cổng vào, map rộng): bot luyện công, treo máy loanh quanh khu
+            // người chơi, cách 5 tới 14 ô, thay vì đứng ngoài khung nhìn (mục 14.9) [Đ]; bot Đồ sát vẫn ở xa như cũ (không đặt sát người chơi rồi
+            // lao vào đánh ngay lúc người chơi vừa vào map)
+            if (ps.Job == null && Map.Def.Town != true && g.Act != "didung" && BotPkMode(g.Def) != "dosat" && ps.Ax == (home ?? at).X && ps.Ay == (home ?? at).Y)
+            {
+                double an = GhNextA() * 6.283, rr = 5 + GhNextA() * 9;
+                var q = PathFind.NearestFree(Map, new Pt(Player.X + JsMath.Cos(an) * rr, Player.Y + JsMath.Sin(an) * rr));
+                // Đã ở sẵn lúc người chơi vào map thì đứng luôn ở đó; bot mới tới thì đi vào
+                if (q != null) { ps.Ax = q.X; ps.Ay = q.Y; if (fresh && home == null) { a.X = a.Px = q.X; a.Y = a.Py = q.Y; } else home = q; }
+            }
             if (home == null) { if (ps.Job != null && ps.Job != "didung") PcPlace(a, ps); }
             else if (ps.Job == null) PcGoJob(a, ps, "vao", home);
         }
@@ -357,7 +372,7 @@ namespace LacKiem.Sim
             foreach (var cp in Map.Camps)
             {
                 double d = Dist(cp.X, cp.Y, p.X, p.Y); if (d > GiangHo.PC_FAR - 6) continue;
-                double over = cp.Lvl - lv, k = d * 0.6 + (over > 3 ? over * 2 : over < -15 ? -over * 0.3 : 0) + GhNext() * 6;
+                double over = cp.Lvl - lv, k = d * GiangHo.CAMP_NEAR_K + (over > 3 ? over * 2 : over < -15 ? -over * 0.3 : 0) + GhNext() * 6;
                 if (k < bd) { bd = k; best = cp; }
             }
             if (best != null) { ax = best.X; ay = best.Y; }
@@ -374,7 +389,7 @@ namespace LacKiem.Sim
                 foreach (var cp in Map.Camps)
                 {
                     double d = Dist(cp.X, cp.Y, p.X, p.Y); if (d > GiangHo.PC_FAR - 6) continue;
-                    double over = cp.Lvl - lv, k = d * 0.6 + (over > 3 ? over * 2 : over < -15 ? -over * 0.3 : 0) + GhNext() * 6;
+                    double over = cp.Lvl - lv, k = d * GiangHo.CAMP_NEAR_K + (over > 3 ? over * 2 : over < -15 ? -over * 0.3 : 0) + GhNext() * 6;
                     if (k < bd) { bd = k; best = cp; }
                 }
                 if (best != null)

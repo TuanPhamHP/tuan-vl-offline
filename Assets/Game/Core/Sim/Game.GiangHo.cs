@@ -262,7 +262,9 @@ namespace LacKiem.Sim
             var own = GhTreeOf(d.Id);
             if (own != null && GhNextA() < GiangHo.CAY_BACK_P) { GhTreeCall(g, own.P.Map); g.ActT = GiangHo.CAY_MIN * 60 * (0.5 + GhNextA()); return; }
             string nw = d.Kind == 3 ? (GhNextA() < GiangHo.TREO_KIND3 ? "treomay" : "luyen") : GhPickNew(g);
-            if (nw != "luyen") GhStartNew(g, nw);
+            if (nw != "luyen" && GhStartNew(g, nw)) return;
+            // Vẫn luyện công: map người chơi đang đứng hợp cấp thì thêm LUYEN_HERE phần luyện ngay đó (bãi người chơi đông như trước khi có việc mới)
+            if (fieldHere && g.S.Map != here.Id && GhNextA() < GiangHo.LUYEN_HERE) g.S.Map = here.Id;
         }
 
         /* ---------------- Chat ---------------- */

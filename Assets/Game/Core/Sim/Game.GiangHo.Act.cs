@@ -166,6 +166,9 @@ namespace LacKiem.Sim
             if (pick == null && here != null && GhNextA() < GiangHo.NV_HERE_P)
             {
                 var hs = pool.FindAll(q => GhQuestFits(g, q, true) && GhQuestStepAt(q, here) >= 0);
+                // Ưu tiên việc mà bước ở map này làm gần chỗ người chơi đứng (bãi quái, chỗ của bước trong NV_NEAR ô), để quanh người chơi đông
+                var nr = hs.FindAll(q => GhStepNearMe(q.Steps[GhQuestStepAt(q, here)]));
+                if (nr.Count > 0) hs = nr;
                 if (hs.Count > 0) { pick = hs[(int)(GhNextA() * hs.Count)]; step = GhQuestStepAt(pick, here); }
             }
             if (pick == null)
@@ -183,6 +186,30 @@ namespace LacKiem.Sim
         {
             for (int i = 0; i < q.Steps.Count; i++) { var s = q.Steps[i]; if (!StepSkip(s) && StepMap(s) == map) return i; }
             return -1;
+        }
+
+        /// <summary>Bước s làm ở map người chơi đang đứng mà chỗ làm (bãi quái của bước, NPC, bãi `near`) cách người chơi không quá NV_NEAR ô</summary>
+        bool GhStepNearMe(QuestStep s, double r = GiangHo.NV_NEAR)
+        {
+            if (Map == null || Player == null) return false;
+            if (s.Kind == "talk" || s.Kind == "give" || s.Kind == "choose") { var n = World.Npc(s.Npc); return n != null && Dist(n.X, n.Y, Player.X, Player.Y) <= r; }
+            string mob = s.Kind == "reach" || s.Kind == "interact" ? s.Near : s.Mob ?? s.Near;
+            bool any = false;
+            foreach (var cp in Map.Camps) if (cp.Mob == mob) { any = true; if (Dist(cp.X, cp.Y, Player.X, Player.Y) <= r) return true; }
+            // Bước không gắn bãi nào của map (tới cổng vào, luyện cấp): coi như gần
+            return !any;
+        }
+
+        /// <summary>
+        /// Bot làm nhiệm vụ ở map này nhưng chỗ làm bước hiện tại (NPC, bãi quái) ở ngoài tầm hiện thân quanh người chơi (PC_FAR − 4 ô): không cho
+        /// hiện thân (bot đang ở góc map khác), khỏi dựng rồi bỏ mỗi lần đồng bộ (mục 14.9)
+        /// </summary>
+        bool GhJobFar(GhLive g)
+        {
+            if (g.Act != "nhiemvu" || g.Q == null) return false;
+            var npc = GhQuestNpc(g);
+            if (npc != null) { var n = World.Npc(npc); return n != null && n.Map == Map.Def.Id && Dist(n.X, n.Y, Player.X, Player.Y) > GiangHo.PC_FAR - 4; }
+            var st = GhQuestStep(g); return st != null && !GhStepNearMe(st, GiangHo.PC_FAR - 4);
         }
 
         /// <summary>Việc hợp với bot: hợp phái, cấp việc từ cấp bot − NV_LVL_UNDER tới cấp bot + NV_LVL_OVER (làm cùng người chơi thì nới trần dưới)</summary>

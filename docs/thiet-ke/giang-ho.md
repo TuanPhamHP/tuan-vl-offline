@@ -341,6 +341,27 @@ Số đo ngày 28/12/2026 trên máy 12 lõi đang chạy việc khác (tải kh
 - Cây của bot giữ ở tầng thế giới suốt phiên (`GhTrees` chứa cây mọi thành, renderer chỉ vẽ cây của map đang đứng), không lưu vào save nên không đổi `SAVE_V` [Đ]. Người chơi rời thành rồi quay lại vẫn thấy cây đang lớn. Cây chín ở thành người chơi không đứng thì 1 tới 5 phút sau chủ cây (nếu online) ra thu; chủ cây offline quá 30 phút thì cây coi như bỏ. Cây chín ở thành người chơi đang đứng mà chủ cây online, rảnh nhưng chưa ở đây thì gọi chủ cây tới thu một lần (vào qua cổng), chờ thêm 90 giây; không ai tới thì cây coi như đã thu như cũ. Bot có cây chưa thu, lúc chọn việc mới có 35% về chăm cây; đi trồng cây thì về đúng thành có cây của mình (mỗi bot một cây) [Đ].
 
 
+### 14.9. Mật độ map ngoài (28/12/2026)
+
+Số đo sau vòng 1 cho thấy ở map ngoài cấp 40 lúc 21 giờ, người trong 20 ô quanh người chơi giảm từ khoảng 4,3 còn 2, vì một phần bot luyện công chuyển sang làm nhiệm vụ ở góc map khác. Chủ dự án muốn map ngoài đông và bận rộn hơn, nên chỉnh như sau [Đ]:
+
+- Bot vẫn luyện công (không sang việc mới) mà map người chơi đang đứng hợp cấp thì thêm 70% luyện ngay map đó, sau lượt chọn cũ (`LUYEN_HERE`); treo máy chọn map người chơi 80% (`TREO_HERE`); làm nhiệm vụ chọn việc có bước ở map người chơi 65% (`NV_HERE_P`) và ưu tiên việc mà chỗ làm bước đó cách người chơi không quá 22 ô (`NV_NEAR`).
+- Bot luyện công, treo máy chọn bãi theo khoảng cách nhân 1 thay cho 0,6 (`CAMP_NEAR_K`), nên bãi gần người chơi được chọn nhiều hơn.
+- Map ngoài rộng mà không có bãi nào trong tầm quanh người chơi (người chơi đứng ở cổng vào): bot luyện công, treo máy loanh quanh khu người chơi, cách 5 tới 14 ô, thay vì đứng ngoài khung nhìn; bot đã ở sẵn lúc người chơi vào map thì đứng luôn ở đó, bot mới tới thì đi vào. Bot Đồ sát vẫn xuất hiện xa như cũ, để không có cảnh vừa vào map đã bị bot đứng sát bên lao vào đánh.
+- Bot làm nhiệm vụ mà chỗ làm bước hiện tại ở ngoài tầm hiện thân quanh người chơi (quá 36 ô) thì không hiện thân, khỏi dựng nhân vật rồi bỏ mỗi lần đồng bộ (`GhJobFar`).
+- Kẻ hôi trái cây người chơi: đủ trần thì mời ngay một bot dạo vu vơ, luyện công hay làm việc (không phải sạp) đi để nhường chỗ (`PcEvict(…, now: true)`).
+
+Đếm lại (cùng cách đếm ở mục 14.6: trần 24, ba lần, mỗi lần 15 phút, thế giới chương 1 của test):
+
+| Cảnh | Trước khi có bot ảo thực hơn | Sau vòng 1 | Sau chỉnh mật độ |
+| --- | --- | --- | --- |
+| Map ngoài cấp 40, người trong 20 ô quanh người chơi | 3,7; 2,9; 6,4 (trung bình 4,3) | 2,6; 0,5; 3,0 (trung bình 2,0) | 7,8; 6,2; 11,0 (trung bình 8,3) |
+| Map ngoài cấp 60, người trong 20 ô | 0,3; 0,5; 0,4 | 0,3; 0,3; 0,4 | 0,5; 0,9; 0,6 |
+| Thành cấp 40, số người hiện thân | 23,6; 22,3; 20,0 | 23,8; 24,0; 23,7 | 23,5; 23,7; 23,8 |
+| Thành cấp 40, số người đang đi | 1,8; 2,3; 1,6 | 1,2; 0,8; 1,5 | 1,4; 1,1; 2,1 |
+
+Map ngoài cấp 60 của test có mọi bãi ở xa cổng vào hơn 20 ô nên số người quanh chỗ người chơi đứng vẫn ít như trước.
+
 ### 14.10. Chiêu lướt có sát thương của bot khi đánh quái (28/12/2026)
 
 Chủ dự án báo bot Dương Gia "không dùng được các chiêu khác": sau khi cho cưỡi chiến mã, bộ chọn chiêu đánh quái của bot vẫn bỏ mọi chiêu lướt (Bôn Lang Thương jx724, Đảo Hải Thương jx729 và chiêu lướt có sát thương của phái khác), trong khi auto của người chơi vẫn dùng. Phần lao tới viết chung ở `Core/Sim/Game.BotDash.cs`:
