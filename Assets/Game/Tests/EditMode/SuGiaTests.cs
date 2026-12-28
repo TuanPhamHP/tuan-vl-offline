@@ -68,10 +68,16 @@ namespace LacKiem.Tests
             }
             // Bảy Chủ thương hội có thật trong bảng NPC client
             foreach (var id in ThuongHoi.NPCS) Assert.AreEqual("Chủ thương hội", World.Npc(id)?.Name, id);
-            // Việc cá nhân: mọi việc trừ Phượng Hoàng có bãi ngoài; việc của ngày không bao giờ là Phượng Hoàng, đủ năm việc kia trong một năm
-            for (int i = 0; i < SuGia.PERSONAL.Length; i++) Assert.AreEqual(i != 0, Game.CampsNamed(SuGia.PERSONAL[i].Mobs).Count > 0, SuGia.PERSONAL[i].Name);
-            var days = Enumerable.Range(20000, 365).Select(d => SuGia.PersonalOf(d, p => Game.CampsNamed(p.Mobs).Count > 0)).ToList();
-            CollectionAssert.DoesNotContain(days, 0); CollectionAssert.DoesNotContain(days, -1); Assert.AreEqual(5, days.Distinct().Count());
+            // Việc cá nhân: mọi việc trừ Phượng Hoàng có bãi ngoài; mọi việc có mẫu quái Thái Hư của loài (khóa có trong ThaiHuGen.MOBS, tên "Kinh
+            // nghiệm" + loài như server); nên việc nào cũng có chỗ đếm và đủ sáu việc, kể cả Phượng Hoàng, trong một năm
+            for (int i = 0; i < SuGia.PERSONAL.Length; i++)
+            {
+                var sp = SuGia.PERSONAL[i]; Assert.AreEqual(i != 0, Game.CampsNamed(sp.Mobs).Count > 0, sp.Name);
+                Assert.IsNotEmpty(sp.ThuMobs, sp.Name); foreach (var key in sp.ThuMobs) { Assert.IsTrue(ThaiHuGen.MOBS.ContainsKey(key), key); CollectionAssert.Contains(ThaiHu.MOBS, key); StringAssert.StartsWith("Kinh nghiệm ", key); }
+                Assert.IsTrue(Game.SgHasPlace(sp), sp.Name);
+            }
+            var days = Enumerable.Range(20000, 365).Select(d => SuGia.PersonalOf(d, Game.SgHasPlace)).ToList();
+            CollectionAssert.DoesNotContain(days, -1); Assert.AreEqual(6, days.Distinct().Count());
             var teams = Enumerable.Range(20000, 365).Select(d => SuGia.TeamOf(d)).ToList();
             Assert.IsTrue(teams.All(t => t >= 3 && SuGia.TEAM[t].Boss != null && TangKiem.MOBS.ContainsKey(SuGia.TEAM[t].Boss)), "việc tổ đội phải có trùm Tàng Kiếm");
             Assert.AreEqual(5, teams.Distinct().Count());
@@ -124,31 +130,43 @@ namespace LacKiem.Tests
         }
 
         /// <summary>
-        /// Việc cá nhân hạ đủ số con cố định (chủ dự án chốt 28/12/2026): con thứ 59 chưa xong, con thứ 60 xong; quái khác loài không tính; nhận lại
-        /// việc, hủy, qua ngày thì đếm từ 0; save cũ đang làm dở không có khóa đếm thì đếm từ 0; tên việc ghi map thật của bãi
+        /// Việc cá nhân hạ đủ số con cố định (chủ dự án chốt 28/12/2026): quái Thái Hư đúng loài và quái bãi ngoài cộng chung, con thứ 59 chưa xong,
+        /// con thứ 60 xong; quái khác loài (bãi ngoài hay Thái Hư) không tính; nhận lại việc, hủy, qua ngày thì đếm từ 0; save cũ đang làm dở không
+        /// có khóa đếm thì đếm từ 0; tên việc ghi cả Thái Hư Huyễn Cảnh lẫn map thật của bãi
         /// </summary>
         [Test]
         public void SuGiaCaNhanDemCon()
         {
             var g = NewGame(80); var c = g.C; var sg = SuGia.NPCS[0]; Stand(g, sg.Id);
             var kill = typeof(Game).GetMethod("SgKill", BindingFlags.NonPublic | BindingFlags.Instance);
-            int p = g.SgPersonalNow(); Assert.GreaterOrEqual(p, 1);
+            // Ngày có bãi ngoài (Phượng Hoàng chỉ có trong Thái Hư)
+            for (int i = 0; i < 30 && g.SgPersonalNow() < 1; i++) NextDay(g);
+            int p = g.SgPersonalNow(); Assert.GreaterOrEqual(p, 1); Stand(g, sg.Id);
             var (m, cp) = g.SgCamp(); Assert.IsNotNull(m); var mob = World.MOBS[cp.Mob]; Assert.IsNotNull(mob);
-            // Tên việc và câu mở đầu ghi map thật của bãi, không ghi Thái Hư
+            // Tên việc và câu mở đầu ghi cả hai chỗ đếm: Thái Hư Huyễn Cảnh và map thật của bãi ngoài
             string name = g.SgTaskName(false);
-            StringAssert.StartsWith(SuGia.PERSONAL[p].Name + " ở ", name); StringAssert.Contains(m.Name, name); StringAssert.DoesNotContain("Thái Hư", name);
-            StringAssert.Contains(m.Name, g.SgMaps()); StringAssert.Contains(m.Name, g.SgTaskLabel(false)); StringAssert.Contains(mob.Name, g.SgMobName());
+            StringAssert.StartsWith(SuGia.PERSONAL[p].Name + " ở " + ThaiHu.NAME, name); StringAssert.Contains(m.Name, name); StringAssert.Contains(" hoặc ", name);
+            StringAssert.DoesNotContain("Thái Hư ảo cảnh", name); Assert.IsTrue(g.SgThu());
+            StringAssert.Contains(m.Name, g.SgMaps()); StringAssert.Contains(m.Name, g.SgTaskLabel(false)); StringAssert.Contains(ThaiHu.NAME, g.SgTaskLabel(false));
+            StringAssert.Contains(mob.Name, g.SgMobName()); StringAssert.Contains(SuGia.PERSONAL[p].ThuMobs[0], g.SgMobName());
             foreach (var x in SuGia.PERSONAL) StringAssert.DoesNotContain("Thái Hư", x.Name);
+            // Quái Thái Hư dựng như Game.ThaiHu dựng (DunDef, tiền tố THU_IDP): đúng loài và khác loài
+            var dunDef = typeof(Game).GetMethod("DunDef", BindingFlags.NonPublic | BindingFlags.Instance);
+            MobDef Thu(string key) => (MobDef)dunDef.Invoke(g, new object[] { new System.Collections.Generic.Dictionary<string, MobDef>(), Game.THU_IDP, ThaiHuGen.MOBS[key], key, false });
+            var thuMob = Thu(SuGia.PERSONAL[p].ThuMobs[0]); var thuOther = Thu(SuGia.PERSONAL[p == 1 ? 2 : 1].ThuMobs[0]); var thuPhi = Thu("Phi Thiên3");
+            Assert.AreEqual(Game.ThuMobId(SuGia.PERSONAL[p].ThuMobs[0]), thuMob.Id);
             Assert.AreEqual(60, SuGia.PERSONAL_N); Assert.AreEqual(SuGia.PERSONAL_N, g.SgNeed()); Assert.AreEqual(0, g.SgProg());
             // Chưa nhận việc thì hạ quái không đếm
             kill.Invoke(g, new object[] { mob }); Assert.AreEqual(0, g.SgProg()); Assert.AreEqual(0, c.Mats[SuGia.K_PK]);
             Assert.IsTrue(g.SgAccept(false));
             // Quái khác loài (loài của việc cá nhân khác) không tính
             var other = World.MOBS[Game.CampsNamed(SuGia.PERSONAL[p == 1 ? 2 : 1].Mobs)[0].cp.Mob];
-            for (int i = 0; i < 70; i++) kill.Invoke(g, new object[] { other });
+            for (int i = 0; i < 70; i++) { kill.Invoke(g, new object[] { other }); kill.Invoke(g, new object[] { thuOther }); kill.Invoke(g, new object[] { thuPhi }); }
             Assert.AreEqual(0, g.SgProg()); Assert.AreEqual(1, g.SgState(false));
-            // Con thứ 59 chưa xong, con thứ 60 xong
-            for (int i = 0; i < 59; i++) kill.Invoke(g, new object[] { mob });
+            // Quái Thái Hư đúng loài cũng tính, cộng chung với bãi ngoài: con thứ 59 chưa xong, con thứ 60 xong
+            for (int i = 0; i < 20; i++) kill.Invoke(g, new object[] { thuMob });
+            Assert.AreEqual(20, g.SgProg());
+            for (int i = 0; i < 39; i++) kill.Invoke(g, new object[] { mob });
             Assert.AreEqual(59, g.SgProg()); Assert.AreEqual(1, g.SgState(false));
             kill.Invoke(g, new object[] { mob }); Assert.AreEqual(2, g.SgState(false)); Assert.AreEqual(60, g.SgProg());
             kill.Invoke(g, new object[] { mob }); Assert.AreEqual(60, g.SgProg());
@@ -165,6 +183,23 @@ namespace LacKiem.Tests
             for (int i = 0; i < 5; i++) kill.Invoke(g, new object[] { mob });
             Assert.AreEqual(6, g.SgProg()); NextDay(g); Assert.AreEqual(0, g.SgState(false)); Assert.AreEqual(0, g.SgProg());
             Stand(g, sg.Id); Assert.IsTrue(g.SgAccept(false)); Assert.AreEqual(0, g.SgProg()); Assert.AreEqual(0, c.Mats[SuGia.K_PK]);
+        }
+
+        /// <summary>Phượng Hoàng không có bãi ngoài: vẫn là việc của ngày, chỉ đếm quái Thái Hư, tên việc chỉ ghi Thái Hư, Tới nơi là Thần Du Chân Nhân</summary>
+        [Test]
+        public void SuGiaPhuongHoangThaiHu()
+        {
+            var g = NewGame(80); var c = g.C; var sg = SuGia.NPCS[0];
+            for (int i = 0; i < 400 && g.SgPersonalNow() != 0; i++) NextDay(g);
+            Assert.AreEqual(0, g.SgPersonalNow(), "một năm không có ngày Phượng Hoàng"); Stand(g, sg.Id);
+            Assert.AreEqual($"Thu phục Phượng Hoàng ở {ThaiHu.NAME}", g.SgTaskName(false)); Assert.AreEqual("Kinh nghiệm Phụng hoàng", g.SgMobName());
+            Assert.IsNull(g.SgCamp().m); Assert.IsTrue(g.SgAccept(false));
+            var w = g.SgWhere(false); Assert.AreEqual(ThaiHu.NPC_IN, w?.Npc);
+            var dunDef = typeof(Game).GetMethod("DunDef", BindingFlags.NonPublic | BindingFlags.Instance);
+            var kill = typeof(Game).GetMethod("SgKill", BindingFlags.NonPublic | BindingFlags.Instance);
+            var ph = (MobDef)dunDef.Invoke(g, new object[] { new System.Collections.Generic.Dictionary<string, MobDef>(), Game.THU_IDP, ThaiHuGen.MOBS["Kinh nghiệm Phụng hoàng"], "Kinh nghiệm Phụng hoàng", false });
+            for (int i = 0; i < 60; i++) kill.Invoke(g, new object[] { ph });
+            Assert.AreEqual(2, g.SgState(false));
         }
 
         [Test]

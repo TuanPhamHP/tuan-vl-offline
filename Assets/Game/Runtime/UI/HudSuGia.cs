@@ -25,15 +25,21 @@ namespace LacKiem.Runtime
                 if (s == 0)
                 {
                     var why = g.SgAcceptWhy(team);
-                    if (why == null) sh.Task(team ? $"Việc tổ đội hôm nay: {g.SgTaskLabel(true)}. Đi một mình thì việc nhận cho riêng mình." : $"Việc cá nhân hôm nay là {g.SgTaskName(false)}, hạ đủ {Fmt.Num(g.SgNeed())} {g.SgMobName()} là xong việc.")
+                    if (why == null) sh.Task(team ? $"Việc tổ đội hôm nay: {g.SgTaskLabel(true)}. Đi một mình thì việc nhận cho riêng mình." : $"Việc cá nhân hôm nay là {g.SgTaskName(false)}, hạ đủ {Fmt.Num(g.SgNeed())} con {g.SgMobName()} là xong việc.")
                         .Gold($"Nhận nhiệm vụ thường nhật {k} {count}", () => { g.SgAccept(team); npcRev = -1; });
                     else Why(why);
                     continue;
                 }
                 var row = sh.Task(s == 2 ? $"Nhiệm vụ thường nhật {k} đã xong, nộp để nhận thưởng." : team ? $"Đang làm nhiệm vụ thường nhật {k}: {g.SgTaskLabel(team)}."
-                    : $"Đang làm nhiệm vụ thường nhật cá nhân {g.SgTaskName(false)}, đã hạ {Fmt.Num(g.SgProg())}/{Fmt.Num(g.SgNeed())} {g.SgMobName()}.");
-                // Việc cá nhân đang làm: nút Tới nơi đưa tới bãi của loài phải hạ (như dòng ở bảng theo dõi, bảng Thế Giới)
-                if (s == 1 && !team) { var cp = g.SgCamp().cp; row.Gold($"Tới bãi {(cp != null ? World.MOBS[cp.Mob]?.Name : g.SgMobName())}", () => { CloseNpc(); SgGo(g); }, g.SgWhere(false) != null && !g.Dead, "di_toi"); }
+                    : $"Đang làm nhiệm vụ thường nhật cá nhân {g.SgTaskName(false)}, đã hạ {Fmt.Num(g.SgProg())}/{Fmt.Num(g.SgNeed())} con.");
+                // Việc cá nhân đang làm: nút tới bãi ngoài vừa sức (như dòng ở bảng theo dõi, bảng Thế Giới) và nút tới Thần Du Chân Nhân ở Tuyền Châu để
+                // vào Thái Hư Huyễn Cảnh, nơi quái Thái Hư của loài cũng được tính
+                if (s == 1 && !team)
+                {
+                    var cp = g.SgCamp().cp;
+                    if (cp != null) row.Gold($"Tới bãi {World.MOBS[cp.Mob]?.Name}", () => { CloseNpc(); SgGo(g); }, !g.Dead, "di_toi");
+                    if (g.SgThu()) row.Gold($"Vào {ThaiHu.NAME} ở Thần Du Chân Nhân", () => { CloseNpc(); if (!g.Dead) app.GoNpcAt(ThaiHu.NPC_IN); }, !g.Dead);
+                }
                 if (s == 2)
                 {
                     row.Gold($"Nộp và nhận thưởng nhiệm vụ {k}", () => { if (!g.SgTurnIn(team, false)) { npcSay = g.SgTurnInWhy(team, false); npcBad = true; } npcRev = -1; });
@@ -53,8 +59,8 @@ namespace LacKiem.Runtime
         int sgDrop;
 
         /// <summary>
-        /// Tới nơi của việc cá nhân Võ Lâm Sứ Giả (Game.SgWhere): đang làm thì tới bãi của loài phải hạ (khác map thì Thần hành trước, bấm lần nữa
-        /// thì tới bãi), xong rồi thì tới Võ Lâm Sứ Giả gần nhất để nộp
+        /// Tới nơi của việc cá nhân Võ Lâm Sứ Giả (Game.SgWhere): đang làm thì tới bãi ngoài của loài phải hạ (khác map thì Thần hành trước, bấm lần
+        /// nữa thì tới bãi), loài không có bãi ngoài thì tới Thần Du Chân Nhân để vào Thái Hư; xong rồi thì tới Võ Lâm Sứ Giả gần nhất để nộp
         /// </summary>
         void SgGo(Game g)
         {
@@ -67,8 +73,9 @@ namespace LacKiem.Runtime
             int s = g.SgState(false); if (s == 0) return null; int p = g.SgPersonalNow(); if (p < 0) return null;
             string t = $"{SuGia.NPC_NAME} · {SuGia.PERSONAL[p].Name}";
             if (s == 2) { var w = g.SgWhere(false); return (t, $"Về gặp {SuGia.NPC_NAME}{(w?.Npc != null ? TownOf(g, w.Npc) : "")} để nộp", true); }
-            // Ghi bãi mà nút Tới nơi dẫn tới (bãi vừa sức nhất), vì loài có bãi ở nhiều map (Thỏ có bảy map) thì dòng quá dài
-            var (m, cp) = g.SgCamp(); string where = m == null ? $"{g.SgMobName()} ở {g.SgMaps()}" : $"{World.MOBS[cp.Mob]?.Name} ở {m.Name}";
+            // Ghi bãi mà dòng này dẫn tới (bãi ngoài vừa sức nhất), vì loài có bãi ở nhiều map (Thỏ có bảy map) thì dòng quá dài; quái Thái Hư cũng tính
+            var (m, cp) = g.SgCamp(); bool thu = g.SgThu();
+            string where = m != null ? $"{World.MOBS[cp.Mob]?.Name} ở {m.Name}" + (thu ? $" hay trong {ThaiHu.NAME}" : "") : $"{g.SgMobName()} trong {ThaiHu.NAME}";
             return (t, $"Hạ {where}: {Fmt.Num(g.SgProg())}/{Fmt.Num(g.SgNeed())}", false);
         }
 

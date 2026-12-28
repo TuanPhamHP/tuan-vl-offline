@@ -1,7 +1,8 @@
 // Auto làm việc hằng ngày của Võ Lâm Sứ Giả và Chủ thương hội (docs/thiet-ke/su-gia-thuong-hoi.md mục 5), theo cách làm việc sư môn: nhận khi
 // rảnh tay (đang ở thành, hay ngoài bãi mà không còn bước nhiệm vụ nào làm được), trả ngay khi xong. Việc cá nhân của Sứ Giả chỉ nhận khi bãi
-// của loài hôm nay vừa sức, rồi hạ đủ SuGia.PERSONAL_N con ở bãi đó; việc tổ đội cần vào Tàng Kiếm Sơn Trang mà auto không tự vào phó bản, nên auto không nhận [Đ]. Việc Thương Hội hạ
-// quái quá sức thì hủy (mất danh vọng như người chơi). Mãi không xong thì bỏ, bỏ đủ DAILY_GIVEUP lần thì thôi nhận trong phiên. Chỉ gọi lệnh
+// ngoài của loài hôm nay vừa sức, rồi hạ đủ SuGia.PERSONAL_N con ở bãi đó; auto không vào Thái Hư Huyễn Cảnh vì có vé và lượt riêng [Đ]. Việc
+// tổ đội cần vào Tàng Kiếm Sơn Trang mà auto không tự vào phó bản, nên auto không nhận [Đ]. Việc Thương Hội hạ quái quá sức thì hủy (mất danh
+// vọng như người chơi). Mãi không xong thì bỏ, bỏ đủ DAILY_GIVEUP lần thì thôi nhận trong phiên. Chỉ gọi lệnh
 // công khai của Game (Game.SuGia.cs, Game.ThuongHoi.cs).
 using LacKiem.Core;
 using LacKiem.Data;
@@ -69,7 +70,8 @@ namespace LacKiem.Bot
             var g = G;
             if (!ThOn() || g.ThKind() == 0 || g.ThReady()) { thN = -1; thT = 0; }
             else if (QuestGoal() == null) { double n = g.ThProg(); if (n != thN) { thN = n; thT = 0; } else if ((thT += dt) > TH_PATIENCE) DropTh("làm mãi không nhích"); }
-            if (!SgOn() || g.SgState(false) != 1) { sgN = -1; sgT = 0; }
+            // Việc mà auto không làm được (bãi ngoài quá sức hay không có, như Phượng Hoàng chỉ có trong Thái Hư) thì để yên cho người chơi, không hủy
+            if (!SgOn() || g.SgState(false) != 1 || !SgFit()) { sgN = -1; sgT = 0; }
             else if (QuestGoal() == null)
             {
                 double n = g.SgProg(); if (n != sgN) { sgN = n; sgT = 0; }

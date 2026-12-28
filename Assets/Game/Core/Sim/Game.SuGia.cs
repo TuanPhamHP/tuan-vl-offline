@@ -1,7 +1,7 @@
 // Nhiệm vụ hằng ngày Võ Lâm Sứ Giả (Data/SuGia.cs, docs/thiet-ke/su-gia-thuong-hoi.md mục 2): mỗi ngày một việc cá nhân và một việc tổ đội
 // chung cho mọi người (theo ngày GMT+7), nhận ở Võ Lâm Sứ Giả của bảy thành từ cấp 70 khi đã vào phái. Cá nhân: hạ đủ PERSONAL_N con đúng
-// loài ở bãi ngoài (chủ dự án chốt 28/12/2026 thay cơ hội 17/1000 mỗi con của server); tổ đội: hạ trùm ải Tàng Kiếm rơi vật cần tìm (đi một
-// mình cũng được như server khi không có đội). Trả việc ở Võ Lâm Sứ Giả nào cũng được. Tiến độ ở c.Mats (SuGia.K_*); gieo thưởng bằng sgRng riêng.
+// loài, tính cả quái Thái Hư Huyễn Cảnh của loài đó lẫn quái cùng loài ở bãi ngoài (chủ dự án chốt 28/12/2026 thay cơ hội 17/1000 mỗi con
+// của server, đếm cả hai nơi); tổ đội: hạ trùm ải Tàng Kiếm rơi vật cần tìm (đi một mình cũng được như server khi không có đội). Trả việc ở Võ Lâm Sứ Giả nào cũng được. Tiến độ ở c.Mats (SuGia.K_*); gieo thưởng bằng sgRng riêng.
 using System;
 using System.Collections.Generic;
 using LacKiem.Core;
@@ -51,19 +51,50 @@ namespace LacKiem.Sim
         /// <summary>Số lần đã nhận hôm nay</summary>
         public double SgCount(bool team) => SgToday ? C.Mats[team ? SuGia.K_TN : SuGia.K_PN] : 0;
         public double SgMax(bool team) => team ? SuGia.TEAM_MAX : SuGia.PERSONAL_MAX;
-        /// <summary>Chỉ số việc cá nhân hôm nay trong SuGia.PERSONAL (-1 khi không có bãi nào)</summary>
-        public int SgPersonalNow() => SuGia.PersonalOf(Economy.DayOf(C.Epoch), p => CampsNamed(p.Mobs).Count > 0);
+        /// <summary>Mã MobDef quái Thái Hư được tính của từng việc cá nhân (theo thứ tự SuGia.PERSONAL), dựng một lần</summary>
+        static string[][] sgThuIds;
+        /// <summary>Mã MobDef các mẫu quái Thái Hư được tính của việc cá nhân thứ `i` (mẫu không có trong ThaiHuGen.MOBS thì bỏ)</summary>
+        static string[] SgThuIds(int i)
+        {
+            if (sgThuIds == null)
+            {
+                var a = new string[SuGia.PERSONAL.Length][];
+                for (int k = 0; k < a.Length; k++)
+                {
+                    var l = new List<string>(); foreach (var key in SuGia.PERSONAL[k].ThuMobs ?? new string[0]) { var id = ThuMobId(key); if (id != null) l.Add(id); }
+                    a[k] = l.ToArray();
+                }
+                sgThuIds = a;
+            }
+            return i >= 0 && i < sgThuIds.Length ? sgThuIds[i] : new string[0];
+        }
+        /// <summary>Việc cá nhân có chỗ đếm không: bãi ngoài đã mở hay mẫu quái Thái Hư của loài</summary>
+        public static bool SgHasPlace(SgPersonal p) => CampsNamed(p.Mobs).Count > 0 || SgThuIds(Array.IndexOf(SuGia.PERSONAL, p)).Length > 0;
+        /// <summary>Chỉ số việc cá nhân hôm nay trong SuGia.PERSONAL (-1 khi không việc nào có chỗ đếm)</summary>
+        public int SgPersonalNow() => SuGia.PersonalOf(Economy.DayOf(C.Epoch), SgHasPlace);
+        /// <summary>Việc cá nhân hôm nay có tính quái Thái Hư Huyễn Cảnh không</summary>
+        public bool SgThu() => SgThuIds(SgPersonalNow()).Length > 0;
         /// <summary>Chỉ số việc tổ đội hôm nay trong SuGia.TEAM</summary>
         public int SgTeamNow() => SuGia.TeamOf(Economy.DayOf(C.Epoch));
         /// <summary>
-        /// Tên việc hôm nay (cá nhân hay tổ đội). Việc cá nhân ghi map của bãi thật, ví dụ "Thu phục Hỏa Kỳ Lân ở Thiên Sư động 2", không ghi
-        /// "tại Thái Hư ảo cảnh" như server vì game đếm quái ở bãi ngoài (chủ dự án chốt 28/12/2026)
+        /// Tên việc hôm nay (cá nhân hay tổ đội). Việc cá nhân ghi mọi chỗ được đếm, ví dụ "Thu phục Hỏa Kỳ Lân ở Thái Hư Huyễn Cảnh hoặc Thiên Sư
+        /// động 2", vì game đếm cả quái Thái Hư lẫn bãi ngoài (chủ dự án chốt 28/12/2026)
         /// </summary>
         public string SgTaskName(bool team)
         {
             if (team) { int t = SgTeamNow(); return t < 0 ? "" : SuGia.TEAM[t].Name; }
-            int p = SgPersonalNow(); return p < 0 ? "" : $"{SuGia.PERSONAL[p].Name} ở {SgMaps()}";
+            int p = SgPersonalNow(); return p < 0 ? "" : $"{SuGia.PERSONAL[p].Name} ở {SgPlaces()}";
         }
+        /// <summary>Mọi chỗ đếm của việc cá nhân hôm nay: Thái Hư Huyễn Cảnh rồi các map có bãi, nối "A, B hoặc C" ("" khi không có việc)</summary>
+        public string SgPlaces()
+        {
+            int p = SgPersonalNow(); if (p < 0) return "";
+            var ps = new List<string>(); if (SgThu()) ps.Add(ThaiHu.NAME);
+            foreach (var x in CampsNamed(SuGia.PERSONAL[p].Mobs)) if (!ps.Contains(x.m.Name)) ps.Add(x.m.Name);
+            return JoinOr(ps, " hoặc ");
+        }
+        /// <summary>Nối danh sách kiểu "A, B" + last + "C" (một phần tử thì giữ nguyên, rỗng thì "")</summary>
+        static string JoinOr(List<string> l, string last) => l.Count == 0 ? "" : l.Count == 1 ? l[0] : string.Join(", ", l.GetRange(0, l.Count - 1)) + last + l[l.Count - 1];
         /// <summary>Tên các map có bãi của việc cá nhân hôm nay, nối bằng dấu phẩy ("" khi không có việc)</summary>
         public string SgMaps()
         {
@@ -71,12 +102,13 @@ namespace LacKiem.Sim
             var maps = new List<string>(); foreach (var x in CampsNamed(SuGia.PERSONAL[p].Mobs)) if (!maps.Contains(x.m.Name)) maps.Add(x.m.Name);
             return string.Join(", ", maps);
         }
-        /// <summary>Tên quái phải hạ của việc cá nhân hôm nay theo các bãi thật, nhiều tên thì nối "A, B hay C" ("" khi không có việc)</summary>
+        /// <summary>Tên quái được tính của việc cá nhân hôm nay: quái ở các bãi ngoài rồi mẫu quái Thái Hư, nhiều tên thì nối "A, B hay C" ("" khi không có việc)</summary>
         public string SgMobName()
         {
             int p = SgPersonalNow(); if (p < 0) return "";
             var ns = new List<string>(); foreach (var x in CampsNamed(SuGia.PERSONAL[p].Mobs)) { var n = World.MOBS[x.cp.Mob]?.Name; if (n != null && !ns.Contains(n)) ns.Add(n); }
-            return ns.Count <= 1 ? (ns.Count == 1 ? ns[0] : SuGia.PERSONAL[p].Beast) : string.Join(", ", ns.GetRange(0, ns.Count - 1)) + " hay " + ns[ns.Count - 1];
+            foreach (var key in SuGia.PERSONAL[p].ThuMobs ?? new string[0]) if (ThuMobId(key) != null && !ns.Contains(key)) ns.Add(key);
+            return ns.Count == 0 ? SuGia.PERSONAL[p].Beast : JoinOr(ns, " hay ");
         }
         /// <summary>Số con đúng loài đã hạ của việc cá nhân hôm nay: đang làm thì theo bộ đếm, xong chờ nộp thì đủ số, chưa nhận thì 0</summary>
         public double SgProg()
@@ -95,7 +127,7 @@ namespace LacKiem.Sim
                 return $"Tìm {SuGia.TEAM[t].Item}: hạ {b?.Name ?? SuGia.TEAM[t].Boss} ở {TangKiem.NAME}";
             }
             int p = SgPersonalNow(); if (p < 0) return "";
-            return $"Thu phục {SuGia.PERSONAL[p].Beast}: hạ {Js.Grp(SuGia.PERSONAL_N)} {SgMobName()} ở {SgMaps()}";
+            return $"Thu phục {SuGia.PERSONAL[p].Beast}: hạ {Js.Grp(SuGia.PERSONAL_N)} {SgMobName()} ở {SgPlaces()}";
         }
         /// <summary>Bãi gần sức nhất của việc cá nhân hôm nay (cấp bãi không quá cấp nhân vật thì lấy bãi cao nhất, không có thì bãi thấp nhất)</summary>
         public (MapDef m, CampDef cp) SgCamp()
@@ -184,7 +216,8 @@ namespace LacKiem.Sim
             if (m[SuGia.K_P] == 1)
             {
                 int p = SgPersonalNow();
-                if (p >= 0 && Array.Exists(SuGia.PERSONAL[p].Mobs, x => string.Equals(x, d.Name, StringComparison.OrdinalIgnoreCase)))
+                // Quái cùng loài ở bãi ngoài khớp theo tên, quái Thái Hư của loài khớp theo mã MobDef
+                if (p >= 0 && (Array.Exists(SuGia.PERSONAL[p].Mobs, x => string.Equals(x, d.Name, StringComparison.OrdinalIgnoreCase)) || Array.IndexOf(SgThuIds(p), d.Id) >= 0))
                 {
                     double n = Math.Max(0, m[SuGia.K_PK]) + 1; m[SuGia.K_PK] = n;
                     if (n >= SuGia.PERSONAL_N) { m[SuGia.K_P] = 2; Log($"Đã hạ đủ {Js.Grp(SuGia.PERSONAL_N)} {d.Name}. Đại hiệp đã hoàn thành nhiệm vụ thường nhật cá nhân của hôm nay! Về gặp Võ Lâm Sứ Giả nhận thưởng.", "quest"); }
@@ -206,15 +239,17 @@ namespace LacKiem.Sim
             return SgAcceptWhy(false, false) == null || SgAcceptWhy(true, false) == null ? "!" : "";
         }
         /// <summary>
-        /// Nơi cần tới của việc cá nhân hay tổ đội: chưa nhận hoặc đã xong thì Võ Lâm Sứ Giả gần nhất; cá nhân đang làm là bãi của loài phải hạ;
-        /// tổ đội đang làm là Sứ giả Tàng Kiếm gần nhất. Chưa đủ cấp thì null
+        /// Nơi cần tới của việc cá nhân hay tổ đội: chưa nhận hoặc đã xong thì Võ Lâm Sứ Giả gần nhất; cá nhân đang làm là bãi ngoài vừa sức của
+        /// loài phải hạ, loài không có bãi ngoài (Phượng Hoàng) thì Thần Du Chân Nhân đưa vào Thái Hư; tổ đội đang làm là Sứ giả Tàng Kiếm gần nhất.
+        /// Chưa đủ cấp thì null
         /// </summary>
         public QuestSpot SgWhere(bool team)
         {
             if (C.Lvl < SuGia.LVL) return null; int s = SgState(team);
             if (s != 1) { var n = SuGiaNear(); return n == null ? null : new QuestSpot { Map = n.Map, Npc = n.Id }; }
             if (team) { var tk = World.NpcOfRole(World.TownWith(Map.Def.Id, TangKiem.ROLE), TangKiem.ROLE); return tk == null ? null : new QuestSpot { Map = tk.Map, Npc = tk.Id }; }
-            var (m, _) = SgCamp(); return m == null ? null : new QuestSpot { Map = m.Id };
+            var (m, _) = SgCamp(); if (m != null) return new QuestSpot { Map = m.Id };
+            var td = SgThu() ? World.Npc(ThaiHu.NPC_IN) : null; return td == null ? null : new QuestSpot { Map = td.Map, Npc = td.Id };
         }
     }
 }

@@ -23,7 +23,7 @@ namespace LacKiem.Runtime.UI
             if (c.Lvl < SuGia.LVL) { e.Sub = $"Cấp {Fmt.Num(SuGia.LVL)} hẵng tới"; e.Dim = true; }
             else if (c.Sect == "tanthu") { e.Sub = "Chưa có sư phụ"; e.Dim = true; }
             else if (g.SgState(false) == 2 || g.SgState(true) == 2) { e.Sub = "Xong rồi, về nộp"; e.SubCol = Theme.OK; e.Doing = true; }
-            else if (g.SgState(false) == 1) { e.Sub = $"Đã hạ {Fmt.Num(g.SgProg())}/{Fmt.Num(g.SgNeed())} {g.SgMobName()}"; e.Doing = true; }
+            else if (g.SgState(false) == 1) { e.Sub = $"Đã hạ {Fmt.Num(g.SgProg())}/{Fmt.Num(g.SgNeed())} con"; e.Doing = true; }
             else if (g.SgState(true) == 1) { e.Sub = "Đang làm việc của Minh Chủ"; e.Doing = true; }
             else e.Sub = sgN >= sgMax ? DONE_DAY : "Chưa nhận";
             r.Add(e);
@@ -50,7 +50,7 @@ namespace LacKiem.Runtime.UI
             {
                 int s = g.SgState(team); string head = team ? "Tổ đội" : "Cá nhân";
                 // Việc cá nhân đang làm ghi số con đã hạ trên số con phải hạ
-                string text = !team && s == 1 ? $"{head}: {g.SgTaskName(false)}, đã hạ {Fmt.Num(g.SgProg())}/{Fmt.Num(g.SgNeed())} {g.SgMobName()}" : $"{head}: {g.SgTaskLabel(team)}";
+                string text = !team && s == 1 ? $"{head}: {g.SgTaskName(false)}, đã hạ {Fmt.Num(g.SgProg())}/{Fmt.Num(g.SgNeed())} con" : $"{head}: {g.SgTaskLabel(team)}";
                 t.Steps.Add((text, s == 2 ? 2 : s == 1 ? 1 : 0, $"{Fmt.Num(g.SgCount(team))}/{Fmt.Num(g.SgMax(team))}"));
             }
             t.Gifts.Add(XpGift(g.SgXp(false)));
@@ -61,7 +61,7 @@ namespace LacKiem.Runtime.UI
             if (c.Lvl < SuGia.LVL) { f.Status = $"Cấp {Fmt.Num(SuGia.LVL)} trở lên mới có thể nhận nhiệm vụ thường nhật."; f.Tone = 2; return t; }
             if (c.Sect == "tanthu") { f.Status = "Gia nhập môn phái mới có thể nhận nhiệm vụ thường nhật."; f.Tone = 2; return t; }
             if (g.SgState(false) == 2 || g.SgState(true) == 2) { w = g.SgWhere(g.SgState(false) == 2 ? false : true); f.Status = $"Xong rồi, về nộp {SuGia.NPC_NAME}{Where(w?.Npc)}."; f.Tone = 1; }
-            else if (g.SgState(false) == 1) { w = g.SgWhere(false); f.Status = $"Đang thu phục ở {g.SgMaps()}, đã hạ {Fmt.Num(g.SgProg())}/{Fmt.Num(g.SgNeed())} {g.SgMobName()}."; }
+            else if (g.SgState(false) == 1) { w = g.SgWhere(false); f.Status = $"Đang thu phục ở {g.SgPlaces()}, đã hạ {Fmt.Num(g.SgProg())}/{Fmt.Num(g.SgNeed())} con."; }
             else if (g.SgState(true) == 1) { w = g.SgWhere(true); f.Status = $"Vào {TangKiem.NAME} hạ trùm để tìm vật."; }
             else if (g.SgAcceptWhy(false, false) == null || g.SgAcceptWhy(true, false) == null) { w = g.SgWhere(false); f.Status = $"{SuGia.NPC_NAME}{Where(w?.Npc)} đang có việc của Minh Chủ."; }
             else { f.Status = "Hôm nay nhận đủ lượt rồi, mai quay lại."; f.Tone = 3; }

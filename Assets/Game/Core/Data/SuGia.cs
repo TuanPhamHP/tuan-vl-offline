@@ -7,10 +7,11 @@ using LacKiem.Core;
 namespace LacKiem.Data
 {
     /// <summary>
-    /// Việc cá nhân của một ngày: tên việc (server ghi thêm "tại Thái Hư ảo cảnh", game ghi map của bãi thật qua Game.SgTaskName), tỉ trọng, tên
-    /// quái ngoài bãi của game được tính (khớp không phân biệt hoa thường)
+    /// Việc cá nhân của một ngày: tên việc (server ghi thêm "tại Thái Hư ảo cảnh", game ghi Thái Hư Huyễn Cảnh và map của bãi ngoài qua
+    /// Game.SgTaskName), tỉ trọng, tên quái ngoài bãi của game được tính (khớp không phân biệt hoa thường), khóa mẫu quái Thái Hư được tính
+    /// (ThaiHuGen.MOBS, khớp theo mã MobDef Game.ThuMobId)
     /// </summary>
-    public sealed class SgPersonal { public string Name, Beast; public double W; public string[] Mobs; }
+    public sealed class SgPersonal { public string Name, Beast; public double W; public string[] Mobs, ThuMobs; }
     /// <summary>Việc tổ đội của một ngày: tên việc, tỉ trọng, vật phải tìm, MobDef của trùm Tàng Kiếm rơi vật đó (null là game chưa có trùm này)</summary>
     public sealed class SgTeam { public string Name, Item, Boss; public double W; }
     /// <summary>Một dòng thưởng ngẫu nhiên khi trả việc: tỉ trọng trên 1.000, món hàng (khóa) và số lượng, hay điểm danh vọng</summary>
@@ -54,19 +55,20 @@ namespace LacKiem.Data
         public const string THAN_NONG = "than_nong_don", BAT_NHA = "bat_nha_chung_thu", BACH_NGOC = "ngu_dung_bach_ngoc";
 
         /// <summary>
-        /// Sáu việc cá nhân của DALIY_TASK_0912_PERSONAL_TASK_LIST, tỉ trọng 10, 20, 20, 10, 20, 20 (gf_GetRandItemByTable trên 100). Server đếm quái
-        /// của Thái Hư Huyễn Cảnh (Kinh nghiệm, Luyện, Trang bị Phụng Hoàng…) và ghi tên việc "Thu phục X tại Thái Hư ảo cảnh"; game đếm quái cùng loài
-        /// ở bãi ngoài và ghi tên việc theo map của bãi đó (chủ dự án chốt 28/12/2026) [Đ]. Phượng Hoàng không có bãi ngoài nào nên Mobs rỗng, ngày
-        /// rơi vào việc đó thì lấy việc kế tiếp có bãi [Đ]
+        /// Sáu việc cá nhân của DALIY_TASK_0912_PERSONAL_TASK_LIST (task/richangrenwu/init_task.lua), tỉ trọng 10, 20, 20, 10, 20, 20
+        /// (gf_GetRandItemByTable trên 100). Server ghi tên việc "Thu phục X tại Thái Hư ảo cảnh" và chỉ đếm quái Thái Hư của loài đó: "Kinh nghiệm X",
+        /// "Luyện X", "Trang bị X". Chủ dự án chốt 28/12/2026 đếm cả hai nơi: quái Thái Hư của loài (game theo bản VNG chỉ có mẫu "Kinh nghiệm X"
+        /// trong ThaiHuGen.MOBS, hai mẫu kia chưa có nên không ghi) và quái cùng loài ở bãi ngoài [Đ]; tên việc ghi cả hai chỗ. Phượng Hoàng không có
+        /// bãi ngoài nhưng có quái Thái Hư nên vẫn là việc của ngày như server; việc không có chỗ đếm nào thì PersonalOf lấy việc kế tiếp
         /// </summary>
         public static readonly SgPersonal[] PERSONAL =
         {
-            new SgPersonal { Name = "Thu phục Phượng Hoàng", Beast = "Phượng Hoàng", W = 10, Mobs = new string[0] },
-            new SgPersonal { Name = "Thu phục Thực Nhân Thảo", Beast = "Thực Nhân Thảo", W = 20, Mobs = new[] { "Thực Nhân Thảo" } },
-            new SgPersonal { Name = "Thu phục Thỏ", Beast = "Thỏ", W = 20, Mobs = new[] { "Thỏ đen", "Thỏ xám", "Thỏ trắng", "Thỏ" } },
-            new SgPersonal { Name = "Thu phục Hỏa Kỳ Lân", Beast = "Hỏa Kỳ Lân", W = 10, Mobs = new[] { "Hỏa kỳ lân" } },
-            new SgPersonal { Name = "Thu phục Bò Tây Tạng", Beast = "Bò Tây Tạng", W = 20, Mobs = new[] { "Mao Ngưu", "Mao ngưu cao nguyên" } },
-            new SgPersonal { Name = "Thu phục Cầm Tiên Tử", Beast = "Cầm Tiên Tử", W = 20, Mobs = new[] { "Nữ cầm tiên" } },
+            new SgPersonal { Name = "Thu phục Phượng Hoàng", Beast = "Phượng Hoàng", W = 10, Mobs = new string[0], ThuMobs = new[] { "Kinh nghiệm Phụng hoàng" } },
+            new SgPersonal { Name = "Thu phục Thực Nhân Thảo", Beast = "Thực Nhân Thảo", W = 20, Mobs = new[] { "Thực Nhân Thảo" }, ThuMobs = new[] { "Kinh nghiệm Thực nhân thảo" } },
+            new SgPersonal { Name = "Thu phục Thỏ", Beast = "Thỏ", W = 20, Mobs = new[] { "Thỏ đen", "Thỏ xám", "Thỏ trắng", "Thỏ" }, ThuMobs = new[] { "Kinh nghiệm Thỏ" } },
+            new SgPersonal { Name = "Thu phục Hỏa Kỳ Lân", Beast = "Hỏa Kỳ Lân", W = 10, Mobs = new[] { "Hỏa kỳ lân" }, ThuMobs = new[] { "Kinh nghiệm Hỏa Kỳ Lân" } },
+            new SgPersonal { Name = "Thu phục Bò Tây Tạng", Beast = "Bò Tây Tạng", W = 20, Mobs = new[] { "Mao Ngưu", "Mao ngưu cao nguyên" }, ThuMobs = new[] { "Kinh nghiệm Bò Tây Tạng" } },
+            new SgPersonal { Name = "Thu phục Cầm Tiên Tử", Beast = "Cầm Tiên Tử", W = 20, Mobs = new[] { "Nữ cầm tiên" }, ThuMobs = new[] { "Kinh nghiệm Cầm Tiên Tử" } },
         };
         /// <summary>
         /// Tám việc tổ đội của DALIY_TASK_0912_TEAM_TASK_LIST, tỉ trọng trên 100. Vật rơi khi trùm chết (taskitem.lua, boss_ondeath.lua,
@@ -119,7 +121,7 @@ namespace LacKiem.Data
             for (int i = 0; i < w.Length; i++) { if (x < w[i]) return i; x -= w[i]; }
             return w.Length - 1;
         }
-        /// <summary>Việc cá nhân của ngày `day`: gieo theo tỉ trọng, việc không có bãi ngoài thì lấy việc kế tiếp có bãi (vòng lại đầu)</summary>
+        /// <summary>Việc cá nhân của ngày `day`: gieo theo tỉ trọng, việc không có chỗ đếm nào (has trả false) thì lấy việc kế tiếp có chỗ (vòng lại đầu)</summary>
         public static int PersonalOf(double day, Func<SgPersonal, bool> has)
         {
             var w = new double[PERSONAL.Length]; for (int i = 0; i < w.Length; i++) w[i] = PERSONAL[i].W;

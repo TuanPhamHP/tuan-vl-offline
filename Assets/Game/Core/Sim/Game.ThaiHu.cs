@@ -26,6 +26,10 @@ namespace LacKiem.Sim
         /// <summary>RNG riêng của Thái Hư (cảnh, mẫu quái, loại thưởng, Vòng Thái Hư, đổi bài, luyện tinh kim)</summary>
         Rng ThuRng => thuRng ?? (thuRng = new Rng(0x7a1b + nid));
         readonly Dictionary<string, MobDef> thuDefs = new Dictionary<string, MobDef>();
+        /// <summary>Tiền tố mã MobDef của quái Thái Hư: mã là "thu_&lt;dòng npcs.txt&gt;" (DunDef); việc cá nhân Võ Lâm Sứ Giả đếm quái Thái Hư theo mã này</summary>
+        public const string THU_IDP = "thu";
+        /// <summary>Mã MobDef của mẫu quái Thái Hư `key` (khóa của ThaiHuGen.MOBS); null khi không có mẫu đó</summary>
+        public static string ThuMobId(string key) => key != null && ThaiHuGen.MOBS.TryGetValue(key, out var t) ? THU_IDP + "_" + t.Row : null;
         public bool ThuIsProp(Actor m) => InThu && m != null && Dungeon.Props.Contains(m.Id);
         double ThuDay => Economy.DayOf(C.Epoch);
         /// <summary>Số lượt đã vào hôm nay</summary>
@@ -95,7 +99,7 @@ namespace LacKiem.Sim
             v.Ring++; v.Up = true;
             int k = (int)Math.Min(8, Math.Floor(ThuRng.Next() * 9)); string key = ThaiHu.MOBS[k];
             var sp = ThaiHuGen.SPAWN[v.Zone];
-            for (int i = 0; i < ThaiHu.PER_RING && i * 2 + 1 < sp.Length; i++) v.Ids.Add(DunMob(d, thuDefs, "thu", ThaiHuGen.MOBS[key], key, sp[i * 2], sp[i * 2 + 1], false).Id);
+            for (int i = 0; i < ThaiHu.PER_RING && i * 2 + 1 < sp.Length; i++) v.Ids.Add(DunMob(d, thuDefs, THU_IDP, ThaiHuGen.MOBS[key], key, sp[i * 2], sp[i * 2 + 1], false).Id);
             Log($"Ảo giác thứ {v.Ring}/{v.Rings}: {Js.Grp(v.Ids.Count)} {key} hiện ra{(v.Type == 2 ? " (đợt tu vi)" : "")}.", "bad");
             Emit(new QuestEvent()); Rev++;
         }
