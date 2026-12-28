@@ -432,6 +432,50 @@ namespace LacKiem.Runtime
 
         static readonly Color STEEL = new Color(0.72f, 0.74f, 0.78f);
 
+        /* ---------- Giương cung ---------- */
+
+        /// <summary>Thời gian chuyển giữa cung theo khe tay và cung giương (giây)</summary>
+        const float BOW_FADE = 0.12f;
+        /// <summary>Mức giương cung hiện tại (0 cung theo khe tay trái như JX2, 1 cung dựng đứng hướng theo mũi tên)</summary>
+        float bowAim;
+        /// <summary>Khe tay phải (tay kéo dây), tìm một lần khi cần</summary>
+        Transform sockR; bool sockRTried;
+
+        /// <summary>
+        /// Giương cung lúc bắn (chủ dự án 28/12/2026: lúc ra chiêu cung trông như cây gậy dựng đứng). Khe S_HL của JX2 đứng yên so với bàn tay
+        /// trái ở mọi động tác cung, Dương Gia của dáng nữ (soát 28/12/2026, lệch 0 độ so với tư thế gốc), còn động tác bắn gốc xoay bàn tay úp
+        /// xuống, nên thân cung (trục x của lưới) nằm ngang theo bề ngang người, dây hướng lên: nhìn từ bên hông chỉ thấy cạnh cung. Lúc on (đang
+        /// bắn) xoay cung quanh khe tay trái cho thân cung dựng theo chiều đứng của người, mặt cung chứa hướng từ tay kéo dây (S_HR) sang tay cầm
+        /// cung (S_HL), dây về phía tay kéo; hòa trộn BOW_FADE giây với hướng theo khe. Gọi mỗi khung sau Animate; tay trái không cầm gì thì bỏ qua [Đ]
+        /// </summary>
+        public void AimBow(bool on, float dt)
+        {
+            if (armL == null) return;
+            var t = armL.transform;
+            bowAim = Mathf.MoveTowards(bowAim, on && armL.gameObject.activeSelf ? 1 : 0, dt / BOW_FADE);
+            if (bowAim <= 0) { if (t.localRotation != Quaternion.identity) t.localRotation = Quaternion.identity; return; }
+            if (!sockRTried)
+            {
+                sockRTried = true;
+                foreach (var tr in model.GetComponentsInChildren<Transform>(true)) if (tr.name == Jx2Wardrobe.SOCKET_R) { sockR = tr; break; }
+            }
+            var sl = t.parent;
+            // Hướng mũi tên: từ tay kéo dây sang tay cầm cung
+            Vector3 d = sockR != null ? sl.position - sockR.position : Vector3.zero;
+            float min = 0.12f * Height3 * transform.lossyScale.y / Mathf.Max(1e-4f, baseScale);
+            var up = transform.up;
+            // Hai tay sát nhau (chưa giương) hay xếp gần theo chiều đứng (không phải thế kéo dây) thì theo hướng mặt
+            if (d.sqrMagnitude < min * min || Mathf.Abs(Vector3.Dot(d.normalized, up)) > 0.7f) d = transform.forward;
+            d.Normalize();
+            var r = up - d * Vector3.Dot(up, d);
+            if (r.sqrMagnitude < 1e-6f) r = transform.right;
+            r.Normalize();
+            // Lưới cung: thân theo +x, dây ở phía +z; vật gắn khe có tỉ lệ z âm nên +z của lưới chỉ ngược trục forward: forward = d thì dây
+            // về phía tay kéo, right = r thì thân cung dựng đứng
+            var aim = Quaternion.LookRotation(d, Vector3.Cross(d, r));
+            t.rotation = Quaternion.Slerp(sl.rotation, aim, bowAim);
+        }
+
         /// <summary>Đặt lưới m (texture t) vào khe socket; m null thì ẩn. Trả true khi khe đang hiện vũ khí</summary>
         bool HoldArm(ref MeshFilter mf, string socket, Mesh m, Texture2D t)
         {

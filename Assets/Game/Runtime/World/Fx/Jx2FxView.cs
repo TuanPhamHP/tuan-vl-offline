@@ -35,6 +35,48 @@ namespace LacKiem.Runtime
         /// hình tên bay (vai "fly") của chiêu khác cùng hệ phái
         /// </summary>
         static readonly Dictionary<string, string> FLY_FROM = new Dictionary<string, string> { ["jx739"] = "jx735" };
+        /// <summary>
+        /// Hình mũi tên bay của Dương Gia Cung (nhánh jx18, vai "fly") phóng thêm so với SIZE theo trục của hình gốc (chủ dự án 28/12/2026):
+        /// dài gấp 1,5 (trục +Y của hình đạn bay), dày gấp 1,2 (hai trục ngang). Chỉ đổi hình; vùng trúng của đạn vẫn theo Skills.PROJ_HIT_K
+        /// </summary>
+        public static readonly Vector3 ARROW_K = new Vector3(1.2f, 1.5f, 1.2f);
+        /// <summary>Nhánh có hình mũi tên bay phóng theo ARROW_K</summary>
+        const string ARROW_BRANCH = "jx18";
+        static Vector3 FlyK(string skill)
+        {
+            var sd = skill != null ? LacKiem.Data.Skills.SKILL[skill] : null;
+            return sd != null && sd.Branch == ARROW_BRANCH ? ARROW_K : Vector3.one;
+        }
+        /// <summary>
+        /// Hiệu ứng ra chiêu dựng như hình đạn bay (trục +Y hướng trước, +Z hướng lên) chứ không như hình đặt đất (+Y lên): chiêu sang SFXPos
+        /// của hiệu ứng đó. Kỳ Môn Thuẫn 614_b (fx0333, gắn SFXPos 5): lưới khiên của nó cao theo trục z (uv dọc chạy theo z), bề ngang theo
+        /// x, đứng cách gốc 73–94 điểm theo +Y; đặt như hình đất thì khiên nằm ngang trên đầu, trông như một vòng sáng (chủ dự án 28/12/2026)
+        /// </summary>
+        static readonly Dictionary<string, int> STAND_FX = new Dictionary<string, int> { ["jx739"] = 5 };
+        /// <summary>
+        /// Khiên dựng đứng gắn ở ngực (SFXPos 6) thay cho khe tay phải [Đ]: suốt 10 giây khiên còn, người vẫn bắn loạt tên (Game.Stance) nên tay
+        /// cầm cung, tay kéo dây chạy liên tục; gắn ngực thì khiên đứng yên trên người
+        /// </summary>
+        const int STAND_POS = 6;
+        /// <summary>
+        /// Khiên đứng giữ cỡ gốc của JX2 (không nhân SIZE) và dời gốc theo trục của hình (điểm gốc, +Y trước, +Z lên) để mặt khiên cách ngực
+        /// khoảng 33 điểm, tâm khiên ngang ngực [Đ]: nhân đôi và đặt đúng chỗ gốc thì khiên cao 2,5 m, đứng trước đầu ngựa hơn 1,6 m (ảnh soi
+        /// 28/12/2026)
+        /// </summary>
+        static readonly Vector3 STAND_OFF = new Vector3(0, -50, -25);
+        /// <summary>
+        /// Khiên đứng quay mặt về máy quay (hướng xuống màn hình, sim +x +y) thay vì theo hướng mặt người [Đ]: quay theo hướng mặt thì lúc người
+        /// nhìn sang trái, phải màn hình chỉ thấy cạnh khiên, một vệt mờ trước ngựa (ảnh soi 28/12/2026); chủ dự án cần thấy khiên trên người
+        /// suốt lúc trạng thái còn
+        /// </summary>
+        static readonly float STAND_YAW = Iso.Yaw(Math.PI / 4);
+        /// <summary>
+        /// Độ sáng thêm của khiên đứng [Đ]: texture khiên 614_b tối (độ sáng trung bình khoảng 83/255) và trong (alpha trung bình 66/255), trộn
+        /// cộng sáng trên nền cỏ ban ngày gần như mất hình; sáng gấp đôi thì thấy rõ mặt khiên trên người
+        /// </summary>
+        const float STAND_GAIN = 2;
+        /// <summary>Độ cao gốc khiên đứng khi không có xương ngực để gắn (người khác người chơi), mét theo đơn vị gốc của Live.Up [Đ]</summary>
+        const float STAND_UP = 1.2f;
         static readonly Dictionary<string, Jx2Fx> cache = new Dictionary<string, Jx2Fx>();
         static readonly Dictionary<int, AssetBundle> packs = new Dictionary<int, AssetBundle>();
         static readonly HashSet<int> loading = new HashSet<int>();
@@ -402,6 +444,10 @@ namespace LacKiem.Runtime
             public string CastLoop;
             /// <summary>Đạn dựng lại: vận tốc (ô sim mỗi giây), tốc rơi (m mỗi giây), góc chúi mũi (độ), hiệu ứng tan phát ở chỗ cuối</summary>
             public double Vx, Vy; public float Vz, Pitch; public Jx2FxTable.Entry Then;
+            /// <summary>Hiệu ứng ra chiêu dựng như hình đạn bay (STAND_FX): trục +Y của hình hướng trước, +Z hướng lên; quay mặt về máy quay (STAND_YAW)</summary>
+            public bool Stand;
+            /// <summary>Hệ số cỡ thêm theo ba trục của hình gốc (mũi tên Dương Gia: ARROW_K); một là cỡ SIZE như mọi hiệu ứng</summary>
+            public Vector3 K = Vector3.one;
         }
 
         readonly List<Live> lives = new List<Live>();
@@ -452,7 +498,7 @@ namespace LacKiem.Runtime
                 lv.Parts = BuildParts(fx, lv.Root, matAdd, matAlpha, matAddZ, matAlphaZ);
             }
             lv.T = 0; lv.Loop = loop; lv.Life = life; lv.X = x; lv.Y = y; lv.Yaw = yaw; lv.FollowPlayer = follow; lv.Up = 0; lv.FollowId = 0;
-            lv.Bone = null; lv.CastLoop = null; lv.Vx = lv.Vy = 0; lv.Vz = 0; lv.Pitch = 0; lv.Then = null; lv.StateSkill = null; lv.StateActor = 0;
+            lv.Bone = null; lv.CastLoop = null; lv.Vx = lv.Vy = 0; lv.Vz = 0; lv.Pitch = 0; lv.Then = null; lv.StateSkill = null; lv.StateActor = 0; lv.Stand = false; lv.K = Vector3.one;
             lv.Proj = proj != null ? proj.Id : 0; lv.Seen = true; lv.Fly = proj != null; lv.Zone = 0;
             if (proj != null) { lv.Sim = new Vector2((float)proj.X, (float)proj.Y); byProj[proj.Id] = lv; }
             lives.Add(lv);
@@ -532,7 +578,10 @@ namespace LacKiem.Runtime
                 float life = hold ? (float)Math.Max(fx.Duration * 0.001, pl.CastDur + 0.1) : persist ? Mathf.Clamp(fx.Duration * 0.002f, 1.5f, 3f) : 0;
                 var nl = Spawn(fx, pl.X, pl.Y, Iso.Yaw(pl.Dir), persist || hold, life, null, en.Pos != 0);
                 if (nl == null) continue;
-                nl.Bone = BoneOf(g, en.Pos);
+                bool stand = en.Skill != null && STAND_FX.TryGetValue(en.Skill, out int sp) && sp == en.Pos;
+                nl.Bone = BoneOf(g, stand ? STAND_POS : en.Pos);
+                // Khiên đứng (STAND_FX): cỡ gốc, quay mặt về máy quay, gắn ngực
+                nl.Stand = stand; if (stand) { nl.K = Vector3.one / SIZE; nl.Yaw = STAND_YAW; }
                 if (hold) nl.CastLoop = castSkill;
             }
 
@@ -546,6 +595,9 @@ namespace LacKiem.Runtime
                 bool persist = en.Role == "persist";
                 var nl = Spawn(fx, who.X, who.Y, Iso.Yaw(who.Dir), persist, persist ? Mathf.Clamp(fx.Duration * 0.002f, 1.5f, 3f) : 0, null);
                 if (nl != null) nl.FollowId = id;
+                // Khiên đứng của người khác (không có xương để gắn): dựng như của người chơi, gốc ở độ cao ngực người đứng
+                if (nl != null && en.Skill != null && STAND_FX.TryGetValue(en.Skill, out int sp) && sp == en.Pos)
+                { nl.Stand = true; nl.K = Vector3.one / SIZE; nl.Yaw = STAND_YAW; nl.Up = STAND_UP; }
             }
 
             // Đạn JX2 dựng lại tới lượt sinh (Emulate)
@@ -557,7 +609,7 @@ namespace LacKiem.Runtime
                 var fx = Get(pd.E); if (fx == null) continue;
                 var nl = Spawn(fx, pd.X, pd.Y, pd.Yaw, pd.Life * 1000 > fx.Duration, pd.Life, null);
                 if (nl == null) continue;
-                nl.Up = pd.Up; nl.Vz = pd.Vz; nl.Pitch = pd.Pitch; nl.Then = pd.Then; nl.Fly = pd.Moving;
+                nl.Up = pd.Up; nl.Vz = pd.Vz; nl.Pitch = pd.Pitch; nl.Then = pd.Then; nl.Fly = pd.Moving; nl.K = pd.E.Role == "fly" ? FlyK(pd.E.Skill) : Vector3.one;
                 // Đạn đứng yên sống ngắn hơn hình bay (đòn cận chiến JX2 là đạn 2 khung): hình bay phát trọn một lượt, hiệu ứng tan ra đúng lúc
                 // đạn hết đời (Life), không chờ hình bay hết
                 if (!pd.Moving && pd.Life * 1000 <= fx.Duration)
@@ -595,7 +647,7 @@ namespace LacKiem.Runtime
                         var nl = Spawn(fx, pr.X, pr.Y, Iso.Yaw(Math.Atan2(pr.Vy, pr.Vx)), true, 0, pr);
                         if (nl != null)
                         {
-                            nl.Up = en.Height > 0 ? en.Height / 100f : en.Mis != 0 ? 0.1f : 0.8f; nl.Fly = true;
+                            nl.Up = en.Height > 0 ? en.Height / 100f : en.Mis != 0 ? 0.1f : 0.8f; nl.Fly = true; nl.K = FlyK(pr.Skill.Id);
                             if (en.ZSpeed != 0 && en.Speed > 0) { nl.Vz = en.ZSpeed * 18 / 100f; nl.Pitch = Mathf.Atan2(-en.ZSpeed, en.Speed) * Mathf.Rad2Deg; }
                         }
                     }
@@ -688,7 +740,7 @@ namespace LacKiem.Runtime
                     if (tf != null) Spawn(tf, tx, ty, tyaw, false, 0, null);
                     continue;
                 }
-                if (lv.FollowPlayer) { lv.X = pl.X; lv.Y = pl.Y; if (lv.StateSkill != null) lv.Yaw = Iso.Yaw(pl.Dir); }
+                if (lv.FollowPlayer) { lv.X = pl.X; lv.Y = pl.Y; if (lv.StateSkill != null && !lv.Stand) lv.Yaw = Iso.Yaw(pl.Dir); }
                 else if (lv.FollowId != 0) { var who = ActorOf(g, lv.FollowId); if (who != null) { lv.X = who.X; lv.Y = who.Y; if (lv.StateSkill != null) lv.Yaw = Iso.Yaw(who.Dir); } }
                 else if (lv.Vx != 0 || lv.Vy != 0) { lv.X += lv.Vx * tdt; lv.Y += lv.Vy * tdt; }
                 // Tốc rơi: hạ tới sát đất rồi thôi chúi mũi
@@ -848,14 +900,17 @@ namespace LacKiem.Runtime
             var facing = Iso.Tilt * Quaternion.AngleAxis(lv.Yaw + 180 + fx.Spin * lv.T * 0.001f * Mathf.Rad2Deg, Vector3.up);
             // Hiệu ứng đạn bay của JX2 dựng dọc trục +Y (đầu mũi tên ở +Y, đuôi kéo về -Y); engine gốc đặt trục đó theo hướng bay, nên
             // nằm ngang theo hướng trước của hiệu ứng (-Z trước khi quay nửa vòng) thay vì dựng đứng; đạn đang rơi chúi mũi xuống Pitch độ
-            if (lv.Proj != 0 || lv.Fly) facing *= Quaternion.Euler(-lv.Pitch, 0, 0) * Quaternion.Euler(-90, 0, 0);
+            if (lv.Proj != 0 || lv.Fly || lv.Stand) facing *= Quaternion.Euler(-lv.Pitch, 0, 0) * Quaternion.Euler(-90, 0, 0);
             // Gắn xương (SFXPos đầu, tay, vũ khí, ngực): gốc hiệu ứng ở đúng chỗ xương, hướng vẫn theo hướng mặt
             var at = lv.Bone != null && lv.Bone.gameObject.activeInHierarchy ? lv.Bone.position : w + Iso.Tilt * (Vector3.up * (lv.Up * 100 * unit));
             root.SetPositionAndRotation(at, facing);
             // Chủ dự án 22/12/2026: hiệu ứng gốc to gấp đôi. Đạn bay (tên, ám khí) từng dày thêm gấp đôi nữa làm nón đuôi tên thành cột sáng
-            // to gấp bốn JX2; chủ dự án bỏ phần dày thêm ngày 26/12/2026 (docs/thiet-ke/hieu-ung-chieu-jx2.md nhóm F), mọi hiệu ứng đều SIZE
-            root.localScale = Vector3.one * (unit * SIZE);
-            PoseElems(fx, lv.Parts, ms, mpb, Iso.Order(lv.X, lv.Y, 9), Quaternion.identity);
+            // to gấp bốn JX2; chủ dự án bỏ phần dày thêm ngày 26/12/2026 (docs/thiet-ke/hieu-ung-chieu-jx2.md nhóm F), mọi hiệu ứng đều SIZE.
+            // Mũi tên Dương Gia thêm K theo trục hình gốc (28/12/2026): phần tử của hình bay chỉ quay quanh trục +Y nên hai trục ngang cùng hệ
+            // số thì không bị xô lệch
+            root.localScale = lv.K * (unit * SIZE);
+            if (lv.Stand) root.position = at + facing * Vector3.Scale(STAND_OFF, root.localScale);
+            PoseElems(fx, lv.Parts, ms, mpb, Iso.Order(lv.X, lv.Y, 9), Quaternion.identity, null, 1, lv.Stand ? STAND_GAIN : 1);
         }
 
         /// <summary>
@@ -863,7 +918,7 @@ namespace LacKiem.Runtime
         /// billboard quay theo (máy quay cảnh iso là hướng gốc). Dùng chung với TrangSucView: billRoot khác null thì tấm billboard (đã đặt làm
         /// con của một gốc tỉ lệ đều) chỉ lấy vị trí từ billRoot, cỡ theo cỡ riêng của phần tử nhân billUnit, không nhân tỉ lệ của billRoot
         /// </summary>
-        internal static void PoseElems(Jx2Fx fx, Part[] parts, float ms, MaterialPropertyBlock mpb, int order, Quaternion bill, Transform billRoot = null, float billUnit = 1)
+        internal static void PoseElems(Jx2Fx fx, Part[] parts, float ms, MaterialPropertyBlock mpb, int order, Quaternion bill, Transform billRoot = null, float billUnit = 1, float gain = 1)
         {
             for (int i = 0; i < fx.Elems.Length; i++)
             {
@@ -915,7 +970,7 @@ namespace LacKiem.Runtime
                 }
 
                 // Màu: engine lấy rgb × 0,5 + bright/256 rồi thiết bị nhân đôi (đoán); X2 nhân thêm 2
-                float br = e.Bright / 256f, m2 = e.X2 ? 2 : 1;
+                float br = e.Bright / 256f, m2 = (e.X2 ? 2 : 1) * gain;
                 var col = new Color(Mathf.Clamp01(c.r * 0.5f + br) * 2 * m2, Mathf.Clamp01(c.g * 0.5f + br) * 2 * m2, Mathf.Clamp01(c.b * 0.5f + br) * 2 * m2, c.a);
                 int frames = Mathf.Max(1, e.Frames), fr = ((int)(ms / Mathf.Max(0.001f, e.FrameMs)) + e.FrameStart) % frames;
                 int cols = Mathf.Max(1, e.Cols), rows = Mathf.Max(1, e.Rows);

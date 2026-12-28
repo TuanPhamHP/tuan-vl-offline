@@ -236,6 +236,17 @@ namespace LacKiem.Runtime
             }
         }
 
+        /// <summary>
+        /// Đòn bắn tên (đánh thường, chiêu bắn đạn hay mưa tên): lúc đó cung giương dựng đứng. Chiêu tâm pháp, hồi máu của nhánh cung (động tác
+        /// giơ tay, không kéo dây) và thế đứng giơ khiên Kỳ Môn Thuẫn (Buff.Block, động tác 杨家奇门盾站立循环) thì cung theo khe tay như động tác gốc
+        /// </summary>
+        static bool Shoots(string skill)
+        {
+            var sd = skill != null ? Skills.SKILL[skill] : null;
+            if (sd != null && sd.Buff?.Block == true) return false;
+            return sd == null || sd.Cd <= 0 || sd.Kind == "bolt" || sd.Kind == "blast";
+        }
+
         /// <summary>Một lần ra đòn (đánh thường hay chiêu): người chơi từ CastEvent, đồng đội bot từ Game.AllyCastN</summary>
         public void Cast(string skill)
         {
@@ -315,6 +326,8 @@ namespace LacKiem.Runtime
             };
             motion.Step(s, dt);
             body.Animate(dt, motion.Clip, motion.Rate, motion.Restart);
+            // Cung giương dựng đứng lúc bắn (đánh thường, chiêu bắn tên), cả trên ngựa lẫn đi bộ (Humanoid3D.AimBow)
+            body.AimBow(s.Casting && !s.Dead && weapon?.WeaponType == "bow" && Shoots(castId), dt);
             // Ngựa phát động tác cùng tên với người cưỡi (bỏ tiền tố "jx:"), cùng tốc độ và cùng lúc phát lại; thiếu thì đứng hoặc chạy
             if (horse != null && ride)
             {

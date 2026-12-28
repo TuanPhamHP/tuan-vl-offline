@@ -107,6 +107,12 @@ namespace LacKiem.Runtime
         /// _su-mon-chay.png, _truy-na.png, in dòng "[LK layout]" như -lk-layout
         /// </summary>
         bool hudSuMon;
+        /// <summary>
+        /// -lk-bow &lt;tệp.png&gt;: soi cung, mũi tên và Kỳ Môn Thuẫn của Dương Gia Cung nữ (chủ dự án 28/12/2026, BowRun): mỗi cảnh (đánh thường,
+        /// vài chiêu bắn, Kỳ Môn Thuẫn; trên ngựa rồi đi bộ) ghép một tờ &lt;tệp bỏ đuôi&gt;_&lt;cảnh&gt;.png nhiều khung, log "[LK bow]" ghi động tác
+        /// đang phát và hướng thân cung, hướng dây cung theo khung của người
+        /// </summary>
+        string bowOut;
 
         /// <summary>Đọc tham số dòng lệnh; trả về ô lưu muốn dùng (mặc định giữ nguyên)</summary>
         public static int Setup(App app, int slot)
@@ -148,10 +154,10 @@ namespace LacKiem.Runtime
                 if (rs != null && rs.Length == 2 && int.TryParse(rs[0], out var cw) && int.TryParse(rs[1], out var ch) && cw > 0 && ch > 0) { d.hudW = cw; d.hudH = ch; }
                 return slot;
             }
-            string fx = Arg(a, "-lk-fx"), hudShot = Arg(a, "-lk-hud");
-            if (shot != null || fx != null || hudShot != null)
+            string fx = Arg(a, "-lk-fx"), hudShot = Arg(a, "-lk-hud"), bow = Arg(a, "-lk-bow");
+            if (shot != null || fx != null || hudShot != null || bow != null)
             {
-                var d = app.gameObject.AddComponent<DevShot>(); d.path = shot; d.auto = auto; d.map = map; d.secs = secs; d.hudOut = hudShot; d.hudPanel = Arg(a, "-lk-panel"); d.hudAim = Array.IndexOf(a, "-lk-aim") >= 0; d.hudBuffs = Array.IndexOf(a, "-lk-buffs") >= 0; d.hudTour = Arg(a, "-lk-tour"); d.hudChat = Arg(a, "-lk-chat"); d.hudGh8 = Array.IndexOf(a, "-lk-gh8") >= 0; d.hudTheLuc = Array.IndexOf(a, "-lk-theluc") >= 0; d.hudBf = Array.IndexOf(a, "-lk-bf") >= 0; d.hudGoods = Arg(a, "-lk-goods"); d.hudPk = Arg(a, "-lk-pk"); d.hudGoto = Arg(a, "-lk-goto"); d.hudParty = Array.IndexOf(a, "-lk-party") >= 0; d.hudTk = Array.IndexOf(a, "-lk-tangkiem") >= 0; d.hudWb = Arg(a, "-lk-wb"); if (int.TryParse(Arg(a, "-lk-tkstage"), out var tks)) d.hudTkStage = tks; if (int.TryParse(Arg(a, "-lk-zoom"), out var zi)) d.hudZoom = zi;
+                var d = app.gameObject.AddComponent<DevShot>(); d.path = shot; d.bowOut = bow; d.auto = auto; d.map = map; d.secs = secs; d.hudOut = hudShot; d.hudPanel = Arg(a, "-lk-panel"); d.hudAim = Array.IndexOf(a, "-lk-aim") >= 0; d.hudBuffs = Array.IndexOf(a, "-lk-buffs") >= 0; d.hudTour = Arg(a, "-lk-tour"); d.hudChat = Arg(a, "-lk-chat"); d.hudGh8 = Array.IndexOf(a, "-lk-gh8") >= 0; d.hudTheLuc = Array.IndexOf(a, "-lk-theluc") >= 0; d.hudBf = Array.IndexOf(a, "-lk-bf") >= 0; d.hudGoods = Arg(a, "-lk-goods"); d.hudPk = Arg(a, "-lk-pk"); d.hudGoto = Arg(a, "-lk-goto"); d.hudParty = Array.IndexOf(a, "-lk-party") >= 0; d.hudTk = Array.IndexOf(a, "-lk-tangkiem") >= 0; d.hudWb = Arg(a, "-lk-wb"); if (int.TryParse(Arg(a, "-lk-tkstage"), out var tks)) d.hudTkStage = tks; if (int.TryParse(Arg(a, "-lk-zoom"), out var zi)) d.hudZoom = zi;
                 // -lk-skill <id>: bảng Võ công mở ra chọn sẵn chiêu này (soi chi tiết chiêu, khối tầng)
                 if (Arg(a, "-lk-skill") is string skf) LacKiem.Runtime.UI.SkillsPanel.Focus(skf);
                 var res = Arg(a, "-lk-res")?.Split('x');
@@ -581,6 +587,7 @@ namespace LacKiem.Runtime
                 yield break;
             }
             if (webSect != null) { yield return WebThu(); yield break; }
+            if (bowOut != null) { yield return BowRun(); yield break; }
             if (fxDir != null) { yield return FxRun(); yield break; }
             if (hudOut != null) { yield return HudRun(); yield break; }
             var app = GetComponent<App>();
@@ -2012,6 +2019,139 @@ namespace LacKiem.Runtime
             var t = new Texture2D(rt.width, rt.height, TextureFormat.RGBA32, false);
             t.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0); t.Apply();
             RenderTexture.active = prev; return t;
+        }
+
+        /* ---------- Soi cung Dương Gia (-lk-bow) ---------- */
+        const int BOW_W = 1920, BOW_H = 1080;
+
+        /// <summary>
+        /// Cung, mũi tên, Kỳ Môn Thuẫn của Dương Gia Cung nữ: Thử võ công nhánh jx18 (tự lên ngựa), đứng sao cho hình nhân nằm bên phải màn
+        /// hình (thấy người từ bên hông như ảnh chủ dự án gửi), mỗi cảnh chụp nhiều khung quanh người (khung cuối rộng ra để thấy tên bay), rồi
+        /// xuống ngựa chụp lại; thoát
+        /// </summary>
+        IEnumerator BowRun()
+        {
+            var app = GetComponent<App>();
+            yield return new WaitForSecondsRealtime(3);
+            while (app.G == null || app.Hud == null) yield return null;
+            var g = app.G;
+            FxLevel.Force = fxLv;
+            if (!string.IsNullOrEmpty(fxMap) && g.Map.Def.Id != fxMap && g.Travel(fxMap))
+            {
+                float tw = Time.realtimeSinceStartup;
+                while ((g.Channel != null || g.Map.Def.Id != fxMap) && Time.realtimeSinceStartup - tw < 30) yield return null;
+                yield return new WaitForSecondsRealtime(1);
+            }
+            if (g.C.Gender != "nu") { g.C.Gender = "nu"; app.View.RebuildHero(); yield return new WaitForSecondsRealtime(1.5f); }
+            g.StartTest("duonggia", "jx18");
+            yield return new WaitForSecondsRealtime(2.5f);
+            app.View.ZoomIndex = 0;
+            string stem = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(bowOut) ?? "", System.IO.Path.GetFileNameWithoutExtension(bowOut));
+            System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(System.IO.Path.GetFullPath(bowOut)));
+            for (int pass = 0; pass < 2; pass++)
+            {
+                if (pass == 1) { g.Stop(); g.Dismount(); yield return new WaitForSecondsRealtime(1.5f); }
+                string tag = pass == 0 ? "ngua" : "bo";
+                Debug.Log($"[LK bow] cảnh {tag}: cưỡi {g.Riding}, vũ khí {g.C.Equip?["weapon"]?.WeaponType}");
+                foreach (var (id, times) in new (string, float[])[]
+                {
+                    ("jxb18", new[] { 0.05f, 0.15f, 0.25f, 0.35f, 0.45f, 0.6f, 0.8f, 0.3f }),
+                    ("jx735", new[] { 0.1f, 0.3f, 0.5f, 0.8f, 1.2f, 1.8f, 2.5f, 0.6f }),
+                    ("jx737", new[] { 0.05f, 0.15f, 0.3f, 0.45f, 0.6f, 0.8f, 1.1f, 0.4f }),
+                    ("jx740", new[] { 0.1f, 0.3f, 0.5f, 0.8f, 1.1f, 1.5f, 2f, 0.8f }),
+                    // Toái Kim Tiễn: vận 2,667 giây, mũi tên rời cung ở 75% (2 giây), chạm thì nổ vùng 2 ô (SkillDef.Blast); bốn khung sau vẽ rộng
+                    ("jx741", new[] { 0.5f, 1.5f, 1.9f, 2.05f, 2.15f, 2.3f, 2.45f, 2.65f }),
+                    ("jx739", new[] { 0.1f, 0.3f, 0.8f, 2f, 4f, 7f, 9.5f, 11.5f }),
+                })
+                {
+                    yield return BowSpot(g);
+                    var t = Nearest(g);
+                    if (t == null) { g.CallDummies(); yield return new WaitForSecondsRealtime(0.5f); t = Nearest(g); }
+                    if (t == null) { Debug.Log("[LK bow] không có hình nhân"); continue; }
+                    // Bỏ hết trạng thái của lần trước (khiên Kỳ Môn Thuẫn còn thì cảnh sau vẫn thấy khiên)
+                    g.Player.Buffs.RemoveAll(b => b.Id == "jx739");
+                    if (id == "jxb18") g.Attack(t.Id); else g.Attack(t.Id, id, false);
+                    float t0 = Time.realtimeSinceStartup; var shots = new System.Collections.Generic.List<Texture2D>();
+                    var order = (float[])times.Clone(); var idx = new int[order.Length]; for (int i = 0; i < idx.Length; i++) idx[i] = i;
+                    System.Array.Sort((float[])order.Clone(), idx);
+                    var got = new Texture2D[order.Length];
+                    foreach (int i in idx)
+                    {
+                        while (Time.realtimeSinceStartup - t0 < order[i]) yield return null;
+                        yield return null;
+                        // Khung cuối của mỗi tờ (trừ Kỳ Môn Thuẫn) vẽ rộng ra, giữa người và hình nhân, để thấy tên đang bay
+                        bool wide = (i == order.Length - 1 || (id == "jx741" && i >= 4)) && id != "jx739";
+                        got[i] = BowGrab(app, g, wide ? t : null);
+                        BowLog(g, tag + "/" + id, order[i]);
+                    }
+                    shots.AddRange(got);
+                    if (id == "jxb18") g.Stop();
+                    var sheet = Sheet(shots);
+                    System.IO.File.WriteAllBytes(stem + "_" + tag + "_" + id + ".png", sheet.EncodeToPNG());
+                    foreach (var x in shots) Destroy(x); Destroy(sheet);
+                    Debug.Log($"[LK bow] đã chụp {tag}/{id}");
+                    g.Stop(); float w0 = Time.realtimeSinceStartup; while (g.Player.State == "cast" && Time.realtimeSinceStartup - w0 < 4) yield return null;
+                    yield return new WaitForSecondsRealtime(0.8f);
+                }
+            }
+            Debug.Log("[LK bow] xong");
+            ExitShot();
+        }
+
+        static LacKiem.Core.Actor Nearest(LacKiem.Sim.Game g)
+        {
+            LacKiem.Core.Actor t = null; double bd = 1e9;
+            foreach (var m in g.Mobs) if (m.Def?.Id == "honhan" && m.Hp > 0) { double d = (m.X - g.Player.X) * (m.X - g.Player.X) + (m.Y - g.Player.Y) * (m.Y - g.Player.Y); if (d < bd) { bd = d; t = m; } }
+            return t;
+        }
+
+        /// <summary>Đứng cách hình nhân gần nhất khoảng 5 ô về phía trái màn hình (hình nhân ở bên phải màn hình: sim +x, -y)</summary>
+        IEnumerator BowSpot(LacKiem.Sim.Game g)
+        {
+            var t = Nearest(g); if (t == null) yield break;
+            double tx = t.X - 3.5, ty = t.Y + 3.5;
+            var q = LacKiem.Sim.PathFind.NearestFree(g.Map, new LacKiem.Core.Pt(tx, ty));
+            if (q == null) yield break;
+            if (Math.Abs(g.Player.X - q.X) + Math.Abs(g.Player.Y - q.Y) < 0.3) yield break;
+            g.Stop();
+            if (g.MoveTo(q.X, q.Y))
+            {
+                float m0 = Time.realtimeSinceStartup;
+                yield return null; while (g.Player.State == "move" && Time.realtimeSinceStartup - m0 < 8) yield return null;
+                yield return new WaitForSecondsRealtime(0.6f);
+            }
+        }
+
+        /// <summary>Vẽ máy quay game vào texture BOW_W × BOW_H rồi cắt CROP_W × CROP_H quanh ngực người chơi (t khác null: giữa người và t)</summary>
+        static Texture2D BowGrab(App app, LacKiem.Sim.Game g, LacKiem.Core.Actor t)
+        {
+            var cam = app.View.Cam;
+            var rt = RenderTexture.GetTemporary(BOW_W, BOW_H, 24);
+            var keep = cam.targetTexture; cam.targetTexture = rt; cam.Render(); cam.targetTexture = keep;
+            var p = g.Player; double mx = t != null ? (p.X + t.X) / 2 : p.X, my = t != null ? (p.Y + t.Y) / 2 : p.Y;
+            var sp = cam.WorldToViewportPoint(Iso.W(mx, my, t != null ? 0.6f : 1.0f));
+            int cx = Mathf.Clamp(Mathf.RoundToInt(sp.x * BOW_W) - CROP_W / 2, 0, BOW_W - CROP_W), cy = Mathf.Clamp(Mathf.RoundToInt(sp.y * BOW_H) - CROP_H / 2, 0, BOW_H - CROP_H);
+            var prev = RenderTexture.active; RenderTexture.active = rt;
+            var tex = new Texture2D(CROP_W, CROP_H, TextureFormat.RGB24, false);
+            tex.ReadPixels(new Rect(cx, cy, CROP_W, CROP_H), 0, 0); tex.Apply();
+            RenderTexture.active = prev; RenderTexture.ReleaseTemporary(rt);
+            return tex;
+        }
+
+        /// <summary>Ghi động tác đang phát và hướng thân cung (trục x của lưới), hướng dây cung (trục +z của lưới) theo khung người: x phải, y lên, z trước</summary>
+        static void BowLog(LacKiem.Sim.Game g, string tag, float at)
+        {
+            var h = FindFirstObjectByType<Hero3D>(); if (h == null) return;
+            Transform arm = null;
+            foreach (var tr in h.GetComponentsInChildren<Transform>(true)) if (tr.name == "jx_arm_" + Jx2Wardrobe.SOCKET_L) { arm = tr; break; }
+            string ax = "-";
+            if (arm != null)
+            {
+                var inv = Quaternion.Inverse(h.transform.rotation);
+                Vector3 lx = inv * arm.TransformVector(Vector3.right).normalized, lz = inv * arm.TransformVector(Vector3.forward).normalized;
+                ax = $"thân cung ({lx.x:0.00} {lx.y:0.00} {lx.z:0.00}) dây ({lz.x:0.00} {lz.y:0.00} {lz.z:0.00}) hiện {arm.gameObject.activeInHierarchy}";
+            }
+            Debug.Log($"[LK bow] {tag} {at:0.00}s {h.DebugState.Split('|')[0].Trim()} | {g.Player.State} | {ax} | buff {g.Player.Buffs.Exists(b => b.Id == "jx739")}");
         }
 
         /* ---------- Chụp hiệu ứng chiêu ---------- */
