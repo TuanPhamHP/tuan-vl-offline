@@ -900,8 +900,9 @@ namespace LacKiem.Runtime
                 foreach (var q in given) if (!g.QuestReady(q.Id)) Say($"Đang làm: {q.Name}.");
                 // Nhiệm vụ sư môn: sứ giả môn phái ở mỗi thành, và Sứ giả Tịch Phong sau khi đã nhập môn
                 if (SectTasks.IsEnvoy(n) && (n.Role == SectTasks.ROLE || g.SectTaskOpen)) SectTaskBox(g);
-                // Quầy chiến mã Dương Môn (cửa hàng 51 của Dương Bài Phong, game bày ở Sứ giả môn phái; docs/thiet-ke/thu-cuoi.md mục 4)
-                if (n.Role == SectTasks.ROLE && c.Sect == "duonggia")
+                // Quầy chiến mã Dương Môn (cửa hàng 51 của Dương Bài Phong, game bày ở Sứ giả môn phái; docs/thiet-ke/thu-cuoi.md mục 4). Sứ giả
+                // môn phái của thế giới JX2 mang vai "sect" (Jx2Npcs 门派传送人) nên xét mọi sứ giả, không chỉ vai "sumon"
+                if (SectTasks.IsEnvoy(n) && c.Sect == "duonggia")
                     sh.Svc("Chiến mã Dương Môn", () => { CloseNpc(); ShopPanel.Only = Shops.DUONG_MA; Panels?.Open("shop-linh"); });
                 // Báo danh Thiên Môn Trận ở Quách Quân Bằng (Game.ThienMonTran.cs, tmz_npc.lua tmz_single_join): điều kiện, khung giờ, phí 3 vàng
                 if (npcId == ThienMonTran.SIGNUP)
@@ -1663,14 +1664,15 @@ namespace LacKiem.Runtime
             var p = g.Player; var pp = WorldView.PosOf(p, al);
             // Model 3D cao Hero3D.HEIGHT_UP đơn vị đứng; chấm tròn cũ thấp hơn nhiều
             float headZ = HeadZ(g, p);
-            PutTag(Iso.W(pp.x, pp.y, headZ), p.Name, PkPanel.Col(g.PkMode, g.PkNewbie), p.Hp, p.St.HpMax, true, PkBar(g.PkMode, g.PkNewbie, g.PkPts));
+            // Trạng thái xấu đang dính ghi sau tên: "VanA(Choáng, Chậm)" (Game.WithBad, chủ dự án 28/12/2026)
+            PutTag(Iso.W(pp.x, pp.y, headZ), Game.WithBad(p.Name, p), PkPanel.Col(g.PkMode, g.PkNewbie), p.Hp, p.St.HpMax, true, PkBar(g.PkMode, g.PkNewbie, g.PkPts));
             bubN = 0; signN = 0;
             if (g.MyStallOn) PutSign(Iso.W(pp.x, pp.y, headZ), g.MyStallSign);
             if (g.MeBubble is string mb) PutBubble(Iso.W(pp.x, pp.y, headZ), mb, g.MyStallOn ? SIGN_H : 0);
             foreach (var a in g.Allies)
             {
                 var ap = WorldView.PosOf(a, al);
-                PutTag(Iso.W(ap.x, ap.y, HeadZ(g, a)), a.Hp > 0 ? $"{a.Name} {Fmt.Num(a.Lvl)}" : $"{a.Name} (gục)", "#9ff0c4", Math.Max(0, a.Hp), a.St.HpMax, true);
+                PutTag(Iso.W(ap.x, ap.y, HeadZ(g, a)), a.Hp > 0 ? Game.WithBad($"{a.Name} {Fmt.Num(a.Lvl)}", a) : $"{a.Name} (gục)", "#9ff0c4", Math.Max(0, a.Hp), a.St.HpMax, true);
             }
             var cam = app.View.Cam; float half = cam.orthographicSize * cam.aspect + 1, halfH = cam.orthographicSize + 1; var cp = cam.transform.position;
             // Bot giang hồ hiện thân: tên theo màu chế độ PK như người chơi, nền tối; thanh máu hiện khi đã mất máu, đang đánh người chơi hay
@@ -1680,7 +1682,7 @@ namespace LacKiem.Runtime
                 var ap = WorldView.PosOf(a, al); var w = Iso.W(ap.x, ap.y, HeadZ(g, a));
                 if (Mathf.Abs(w.x - cp.x) > half || Mathf.Abs(w.y - cp.y) > halfH) continue;
                 string pm = g.PcPkMode(a); bool nb = g.PcNewbie(a); string bc = PkBar(pm, nb, g.PcPkPts(a));
-                PutTag(w, a.Hp > 0 ? a.Name : $"{a.Name} (gục)", PkPanel.Col(pm, nb), Math.Max(0, a.Hp), a.St.HpMax, g.PcHostile(a) || a.Hp < a.St.HpMax || bc != null, bc);
+                PutTag(w, a.Hp > 0 ? Game.WithBad(a.Name, a) : $"{a.Name} (gục)", PkPanel.Col(pm, nb), Math.Max(0, a.Hp), a.St.HpMax, g.PcHostile(a) || a.Hp < a.St.HpMax || bc != null, bc);
                 var sg = g.PcSign(a); if (sg != null) PutSign(w, sg);
                 if (g.PcBubble(a) is string b) PutBubble(w, b, sg != null ? SIGN_H : 0);
             }
@@ -1709,8 +1711,8 @@ namespace LacKiem.Runtime
                 // NPC phe ta, vật trong Kiếm Đãng Yến Vân: chỉ tên
                 if (g.YvIsNpc(m)) { PutTag(w, m.Name, "#9ff0c4", 1, 1, false); continue; }
                 // Đấu thủ lôi đài: tên, thanh máu như người chơi ảo đang đánh mình (màu Đồ sát), bong bóng câu nói trên đầu
-                if (g.IsDuelFoe(m)) { PutTag(w, m.Name, PkPanel.Col("dosat", false), m.Hp, m.St.HpMax, true); if (g.DuelBubble(m) is string db) PutBubble(w, db); continue; }
-                PutTag(w, $"{m.Name} {Fmt.Num(m.Lvl)}", boss ? "#ffcf3d" : m.Elite == true ? "#ffb070" : focus ? "#fff2c0" : "#f4efe2", m.Hp, m.St.HpMax, true);
+                if (g.IsDuelFoe(m)) { PutTag(w, Game.WithBad(m.Name, m), PkPanel.Col("dosat", false), m.Hp, m.St.HpMax, true); if (g.DuelBubble(m) is string db) PutBubble(w, db); continue; }
+                PutTag(w, Game.WithBad($"{m.Name} {Fmt.Num(m.Lvl)}", m), boss ? "#ffcf3d" : m.Elite == true ? "#ffb070" : focus ? "#fff2c0" : "#f4efe2", m.Hp, m.St.HpMax, true);
             }
             // NPC của map đang đứng; dấu ?, ! chỉ tính lại khi state đổi (g.Rev) hoặc sang map khác
             var here = World.NpcsOf(g.Map.Def.Id);

@@ -20,6 +20,8 @@ namespace LacKiem.Sim
         {
             public double S, N, Start, Buyout, Market, L; public int I; public Item It; public string Goods, Seller;
             public double Price; public string Lead; public int Bids; public bool Closed;
+            /// <summary>Lô Cực phẩm, Thần binh tới lượt của ngày, tuần (AucRare, AucGod): bot rao trước phiên</summary>
+            public bool Hot;
             internal List<AucTry> Tries;
         }
         /// <summary>Một lần bot ra giá: giây kể từ đầu phiên, giá tối đa bot chịu trả, số bước đẩy mỗi lần</summary>
@@ -108,22 +110,34 @@ namespace LacKiem.Sim
         }
 
         /// <summary>
-        /// Sinh các lô của phiên s (cố định theo số phiên và cấp lvl dùng để sinh đồ): Thần binh, Cực phẩm nếu tới lượt, còn lại món Ngự Các
-        /// khác nhau; mỗi lô một bot buôn bán treo. Người để ý mỗi lô sinh bằng RNG riêng của lô, nên ví, cấp bot đổi không làm lệch hàng
+        /// Sinh các lô của phiên s (cố định theo số phiên và cấp lvl dùng để sinh đồ). Chủ dự án 28/12/2026: AUC_LOTS lô gồm đồ quý (Thần binh,
+        /// Cực phẩm nếu tới lượt, rồi món bộ Tàng Kiếm phẩm Thần binh, Tàng Kiếm vàng, Kim Xà đã mở, tổng AUC_GEAR_MIN..MAX), Túi Yếu Quyết,
+        /// Mảnh Bạch Kim, còn lại món Ngự Các; khởi điểm AUC_START_MIN..MAX lần giá thị trường. Mỗi lô một bot buôn bán treo. Người để ý mỗi
+        /// lô sinh bằng RNG riêng của lô, nên ví, cấp bot đổi không làm lệch hàng
         /// </summary>
         AucLot[] AucMake(double s, double lvl)
         {
             var rng = new Rng(Mix(Hash("dau_gia"), (uint)(long)s));
             var lots = new List<AucLot>();
-            if (AucGod(s)) lots.Add(AucGear(rng, s, lots.Count, 4, lvl));
-            if (AucRare(s)) lots.Add(AucGear(rng, s, lots.Count, 3, lvl));
-            var pool = new List<string>(AucGoodsIds());
-            while (lots.Count < AUC_LOTS && pool.Count > 0)
+            if (AucGod(s)) { var l = AucGear(rng, s, lots.Count, 4, lvl); l.Hot = true; lots.Add(l); }
+            if (AucRare(s)) { var l = AucGear(rng, s, lots.Count, 3, lvl); l.Hot = true; lots.Add(l); }
+            int gearN = AUC_GEAR_MIN + (int)(rng.Next() * (AUC_GEAR_MAX - AUC_GEAR_MIN + 1));
+            while (lots.Count < gearN) lots.Add(AucSpecial(rng, s, lots.Count, lvl));
+            int yqN = AUC_YQ_MIN + (int)(rng.Next() * (AUC_YQ_MAX - AUC_YQ_MIN + 1));
+            for (int k = 0; k < yqN; k++) { var l = AucPouch(rng, s, lots.Count); if (l != null) lots.Add(l); }
+            int bkN = AUC_BK_MIN + (int)(rng.Next() * (AUC_BK_MAX - AUC_BK_MIN + 1));
+            for (int k = 0; k < bkN; k++)
             {
+                double n = 1 + Math.Floor(rng.Next() * AUC_BK_N);
+                lots.Add(AucGoodsLot(rng, s, lots.Count, MonThuong.MANH_BACH_KIM, n, AUC_BK_LST * n * LT_BAC * Economy.DONG_PER_BAC));
+            }
+            var all = AucGoodsIds(); var pool = new List<string>(all);
+            while (lots.Count < AUC_LOTS && all.Count > 0)
+            {
+                if (pool.Count == 0) pool.AddRange(all);
                 int k = (int)(rng.Next() * pool.Count); var id = pool[k]; pool.RemoveAt(k);
                 double lsT = Shops.LsTOf(id), n = lsT >= OFF_PRICY ? 1 : 1 + Math.Floor(rng.Next() * AUC_GOODS_N);
-                double market = lsT * LT_BAC * Economy.DONG_PER_BAC * n, start = NicePrice(market * (AUC_START_GOODS + rng.Next() * 0.1));
-                lots.Add(new AucLot { S = s, I = lots.Count, Goods = id, N = n, Market = market, Start = start, Buyout = NicePrice(start * AUC_BUYOUT_GOODS) });
+                lots.Add(AucGoodsLot(rng, s, lots.Count, id, n, lsT * LT_BAC * Economy.DONG_PER_BAC * n));
             }
             var sellers = new List<GhDef>(); foreach (var d in GiangHo.ALL) if (d.Trade >= STALL_TRADE) sellers.Add(d);
             foreach (var lot in lots)
@@ -135,6 +149,31 @@ namespace LacKiem.Sim
             return lots.ToArray();
         }
 
+        /// <summary>
+        /// Khởi điểm của một lô: AUC_START_MIN..AUC_START_MAX lần giá thị trường (chủ dự án 28/12/2026), làm tròn kiểu người bán rồi kẹp lại theo
+        /// bạc vì NicePrice làm tròn số lớn khá thô (từng ra 136%)
+        /// </summary>
+        static double AucStartOf(Rng rng, double market)
+        {
+            double p = NicePrice(market * (AUC_START_MIN + rng.Next() * (AUC_START_MAX - AUC_START_MIN))), b = Economy.DONG_PER_BAC;
+            double lo = Math.Ceiling(market * AUC_START_MIN / b) * b, hi = Math.Floor(market * AUC_START_MAX / b) * b;
+            return hi >= lo ? Math.Max(lo, Math.Min(hi, p)) : p;
+        }
+        /// <summary>Mã đồ tạm của lô i phiên s (đổi sang C.NextId lúc chốt); dải riêng 8e6.. như trước</summary>
+        static double AucItemId(double s, int i) => 8e6 + (s % 1e4) * AUC_LOTS + i;
+
+        AucLot AucGoodsLot(Rng rng, double s, int i, string id, double n, double market)
+        {
+            double start = AucStartOf(rng, market);
+            return new AucLot { S = s, I = i, Goods = id, N = n, Market = market, Start = start, Buyout = NicePrice(start * AUC_BUYOUT_GOODS) };
+        }
+
+        AucLot AucItemLot(Rng rng, double s, int i, Item it, double market)
+        {
+            double start = AucStartOf(rng, market);
+            return new AucLot { S = s, I = i, It = it, N = 1, Market = market, Start = start, Buyout = NicePrice(start * AUC_BUYOUT_GEAR) };
+        }
+
         AucLot AucGear(Rng rng, double s, int i, double q, double lvl)
         {
             var branches = StallBranches(); var mine = string.IsNullOrEmpty(C.Branch) ? null : Skills.Branch(C.Sect, C.Branch);
@@ -142,11 +181,58 @@ namespace LacKiem.Sim
             bool fit = mine != null && rng.Next() < 0.5;
             var br = fit ? mine : branches[(int)(rng.Next() * branches.Count)];
             string gender = fit ? (C.Gender ?? "nam") : rng.Next() < 0.5 ? "nam" : "nu";
-            var it = Items.MakeItem(rng, 8e6 + (s % 1e5) * AUC_LOTS + i, br.Sect, il, q);
+            var it = Items.MakeItem(rng, AucItemId(s, i), br.Sect, il, q);
             Items.ApplyJx2(it, gender, br.Id, true);
             if (rng.Next() < AUC_PLUS_P) it.Plus = AUC_PLUS_MIN + Math.Floor(rng.Next() * (AUC_PLUS_MAX - AUC_PLUS_MIN + 1));
-            double m = MarketPrice(it);
-            return new AucLot { S = s, I = i, It = it, N = 1, Market = m, Start = NicePrice(m * AUC_START_GEAR), Buyout = NicePrice(m * AUC_BUYOUT_GEAR) };
+            return AucItemLot(rng, s, i, it, MarketPrice(it));
+        }
+
+        /// <summary>
+        /// Một lô đồ quý (chủ dự án 28/12/2026): món bộ Tàng Kiếm theo lưu phái phẩm Thần binh (TangKiem.TkPieces, bộ 7x từ cấp RUONG_7X_LVL),
+        /// Tàng Kiếm vàng (TangKiem.HK_DROP, phẩm HK_Q) hay món Kim Xà đã mở (KimXa.Make; giá thị trường theo giá Túi Trang Bị Kim Xà ở Ngự
+        /// Các). Một nửa hợp nhánh, giới tính người chơi. Thiếu dữ liệu mẫu (bảng đồ JX2 chưa nạp, lưu phái không có bộ) thì ra món Thần binh thường
+        /// </summary>
+        AucLot AucSpecial(Rng rng, double s, int i, double lvl)
+        {
+            double r = rng.Next(), u = rng.Next(), v = rng.Next(), w = rng.Next();
+            var mine = string.IsNullOrEmpty(C.Branch) ? null : Skills.Branch(C.Sect, C.Branch); var branches = StallBranches();
+            bool fit = mine != null && u < 0.5;
+            var br = fit ? mine : branches[(int)(v * branches.Count)];
+            string gender = fit ? (C.Gender ?? "nam") : w < 0.5 ? "nam" : "nu";
+            double id = AucItemId(s, i);
+            if (r < AUC_W_SET)
+            {
+                var tk = TangKiem.TkPieces(TangKiem.TkRoute(br.Id), lvl >= TangKiem.RUONG_7X_LVL ? 7 : 5, gender);
+                if (tk.Count > 0)
+                {
+                    var it = Items.FromTpl(tk[(int)(rng.Next() * tk.Count)], id, br.Sect, TangKiem.TB_Q);
+                    if (rng.Next() < AUC_PLUS_P) it.Plus = AUC_PLUS_MIN + Math.Floor(rng.Next() * (AUC_PLUS_MAX - AUC_PLUS_MIN + 1));
+                    return AucItemLot(rng, s, i, it, MarketPrice(it));
+                }
+            }
+            else if (r < AUC_W_SET + AUC_W_HK)
+            {
+                var t = Jx2Items.Get(TangKiem.HkTpl(TangKiem.HkAny(rng.Next()), gender));
+                if (t != null) { var it = Items.FromTpl(t, id, br.Sect, TangKiem.HK_Q); return AucItemLot(rng, s, i, it, MarketPrice(it)); }
+            }
+            else if (KimXa.PIECES.Length > 0)
+            {
+                var it = KimXa.Make(KimXa.PIECES[(int)(rng.Next() * KimXa.PIECES.Length)], id, rng);
+                double bag = Shops.LsTOf(KimXa.BAG) * LT_BAC * Economy.DONG_PER_BAC;
+                return AucItemLot(rng, s, i, it, bag > 0 ? bag : MarketPrice(it));
+            }
+            return AucGear(rng, s, i, 4, lvl);
+        }
+
+        /// <summary>Một lô Túi Yếu Quyết (túi khóa nhánh của phái bái sư được, phẩm 2..4): một nửa đúng nhánh người chơi, 1..AUC_YQ_N túi</summary>
+        AucLot AucPouch(Rng rng, double s, int i)
+        {
+            double qr = rng.Next(), u = rng.Next(), v = rng.Next(), n = 1 + Math.Floor(rng.Next() * AUC_YQ_N);
+            int q = qr < 0.5 ? 2 : qr < 0.85 ? 3 : 4;
+            var branches = StallBranches(); if (branches.Count == 0) return null;
+            string br = !string.IsNullOrEmpty(C.Branch) && u < 0.5 ? C.Branch : branches[(int)(v * branches.Count)].Id;
+            string id = Pouches.LockedId(Pouches.YQ, br, q); if (Pouches.POUCH[id] == null) return null;
+            return AucGoodsLot(rng, s, i, id, n, AUC_YQ_LST[q] * n * LT_BAC * Economy.DONG_PER_BAC);
         }
 
         /// <summary>Người để ý lô và giờ ra giá của họ (sắp theo giờ): giá tối đa theo máu buôn bán, cay cú, không quá ví lúc sinh</summary>
@@ -384,7 +470,7 @@ namespace LacKiem.Sim
                 if (GhChatK > 0)
                     foreach (var l in AucGet(s + 1))
                     {
-                        if (l.It == null) continue;
+                        if (l.It == null || !l.Hot) continue;
                         var by = GhById(l.Seller); if (by == null || !by.On) by = GhPick(b => b.Def.Trade >= STALL_TRADE ? 1 : 0);
                         if (by != null) AucSay(by, "rb", "dg_rao", l, l.Start, GhNext() * 20);
                     }

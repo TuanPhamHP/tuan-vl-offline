@@ -30,8 +30,9 @@ namespace LacKiem.Sim
             cost = 0;
             var s = Shops.Of(shop); if (s == null) return "Không có cửa hàng này.";
             if (lines == null || lines.Count == 0) return "Chưa chọn món nào.";
-            // Quầy của NPC (Chiết Xung Xã ở Lưu Thi Anh): phải đứng gần chủ quầy
-            if (s.Npc != null && !Near(s.Npc)) return "Phải đứng gần " + (World.NPCS.Find(n => n.Role == s.Npc)?.Name ?? "chủ quầy") + ".";
+            // Quầy của NPC (Chiết Xung Xã ở Lưu Thi Anh): phải đứng gần chủ quầy. Quầy của sứ giả môn phái (chiến mã Dương Môn) nhận cả sứ giả
+            // vai "sect" của thế giới JX2 (SectTasks.IsEnvoy), trước 28/12/2026 chỉ nhận vai "sumon" nên đứng cạnh sứ giả JX2 không mua được
+            if (s.Npc != null && !Near(s.Npc) && !(s.Npc == SectTasks.ROLE && Near("sect"))) return "Phải đứng gần " + (World.NPCS.Find(n => n.Role == s.Npc)?.Name ?? "chủ quầy") + ".";
             double phoi = 0;
             foreach (var ln in lines)
             {

@@ -330,6 +330,11 @@ namespace LacKiem.Tests
             var c2 = Chars.SimChar("Khác", BotConfig.DefaultBot()); var g2 = new Game(c2, 3); Assert.IsTrue(g2.TestBoost("thieulam", "jx2"));
             g2.Enter(n.Map, new Pt(n.X, n.Y)); g2.Player.X = n.X; g2.Player.Y = n.Y + 1; c2.Money = 99999999;
             StringAssert.Contains("cưỡi được", g2.BuyGoodsWhy(Shops.DUONG_MA, buy));
+            // Sứ giả môn phái của thế giới JX2 mang vai "sect": đứng cạnh cũng mua được (chủ dự án báo 28/12/2026 không thấy quầy)
+            var e = World.NPCS.Find(x => x.Role == "sect" && x.Map != null && World.MAP[x.Map] != null && SectTasks.IsEnvoy(x)); Assert.IsNotNull(e, "không có sứ giả vai sect");
+            g.Enter(e.Map, new Pt(e.X, e.Y)); g.Player.X = e.X; g.Player.Y = e.Y + 1; g.Events.Clear(); c.Money = 51200000;
+            Assert.IsTrue(g.BuyGoods(Shops.DUONG_MA, "ma23", 1), g.BuyGoodsWhy(Shops.DUONG_MA, new[] { new KeyValuePair<string, double>("ma23", 1) }) ?? "");
+            Assert.IsTrue(g.HasMount("ma23"));
         }
 
         [Test]

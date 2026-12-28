@@ -272,12 +272,15 @@ namespace LacKiem.Runtime.UI
             int left = (int)Math.Ceiling(g.AucLeft);
             clock = w.Text(Clock(left), 196, 63, 60, 20, 13, left < 300 ? "#ff9c86" : GOOD);
             Header(w, new[] { ("Tên vật phẩm", 222f), ("Phẩm cấp", 76f), ("Người bán", 104f), ("Giá", 112f), ("Dẫn giá", 70f) });
+            // Mỗi phiên GiangHo.AUC_LOTS lô (70 từ 28/12/2026): chia trang ROWS lô như các tab khác; pick là số thứ tự lô trong phiên
             var lots = g.AucLots(); if (pick >= lots.Length) pick = -1;
+            Pager(w, lots.Length);
             double power = Chars.CharPower(g.C);
-            for (int i = 0; i < lots.Length; i++)
+            for (int n = 0; n < ROWS; n++)
             {
+                int i = page * ROWS + n; if (i >= lots.Length) break;
                 var l = lots[i]; int k = i; bool sel = pick == i;
-                var r = RowBox(w, i, sel, () => { pick = pick == k ? -1 : k; Msg = null; Note = null; Host.Refresh(); });
+                var r = RowBox(w, n, sel, () => { pick = pick == k ? -1 : k; Msg = null; Note = null; Host.Refresh(); });
                 var cell = l.It != null ? GearUi.Cell(g, l.It, sel, GearUi.Better(g.C, l.It, power), () => { }, 40 * K) : GearUi.GoodsCell(g, l.Goods, sel, () => { }, 40 * K, l.N);
                 double q = l.It != null ? l.It.Q : ItemLooks.Goods(l.Goods)?.Quality ?? 0;
                 NameCol(r, 222, cell, Game.AucName(l), l.It != null ? Theme.QHex(q) : TEXT, l.It != null ? $"Cấp {Fmt.Num(l.It.Lvl)}" : "Ngự Các");
@@ -299,7 +302,7 @@ namespace LacKiem.Runtime.UI
             if (pick < 0)
             {
                 side.Add(LblB("Đấu giá giang hồ", 15, "#ffd36b"));
-                side.Add(GearUi.Dim("Mỗi 15 phút một phiên mới, bốn món đấu cùng lúc và chốt đúng giờ, không gia hạn.", 12));
+                side.Add(GearUi.Dim($"Mỗi 15 phút một phiên mới, {Fmt.Num(GiangHo.AUC_LOTS)} món đấu cùng lúc và chốt đúng giờ, không gia hạn.", 12));
                 side.Add(GearUi.Dim("Trả giá thì tiền bị giữ; có người trả cao hơn thì tiền về lại ngay. Thắng thì món vào túi, túi đầy thì vào Hòm.", 12));
                 side.Add(GearUi.Dim("Chạm một món trong bảng để xem chi tiết và trả giá.", 12));
                 return side;

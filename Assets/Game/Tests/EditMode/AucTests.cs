@@ -57,22 +57,34 @@ namespace LacKiem.Tests
         public void LoCoDinhTheoPhienChiCoCucPhamVaNguCac()
         {
             var g = NewGame(AT21); var g2 = NewGame(AT21);
-            double day = Economy.DayOf(AT21), first = day * GiangHo.AUC_PER_DAY; int gear = 0;
+            double day = Economy.DayOf(AT21), first = day * GiangHo.AUC_PER_DAY; int hot = 0;
             for (double s = first; s < first + GiangHo.AUC_PER_DAY; s += 7)
             {
                 g.C.Epoch = g2.C.Epoch = Game.AucStartMs(s) + 5000;
                 var a = g.AucLots(); var b = g2.AucLots();
-                Assert.AreEqual(GiangHo.AUC_LOTS, a.Length);
+                Assert.AreEqual(GiangHo.AUC_LOTS, a.Length, "chủ dự án 28/12/2026: 70 lô mỗi phiên");
+                int gear = 0, yq = 0, bk = 0;
                 for (int i = 0; i < a.Length; i++)
                 {
                     Assert.AreEqual(Game.AucName(a[i]), Game.AucName(b[i]), "lô sinh cố định theo phiên");
                     Assert.AreEqual(a[i].Start, b[i].Start);
                     Assert.GreaterOrEqual(a[i].Buyout, a[i].Start * 1.2 - 1e-6, "mua đứt ít nhất 1,2 lần khởi điểm");
-                    if (a[i].It != null) { gear++; Assert.GreaterOrEqual(a[i].It.Q, 3, "đồ trên sàn chỉ Cực phẩm, Thần binh"); }
-                    else { Assert.IsNotNull(ItemLooks.Goods(a[i].Goods)); Assert.IsNull(Mounts.Get(a[i].Goods), "không có ngựa"); }
+                    // Khởi điểm 70 tới 130% giá thị trường (kẹp theo bạc; món rẻ dưới một bạc thì chừa một bạc)
+                    Assert.That(a[i].Start, Is.InRange(a[i].Market * 0.7 - Economy.DONG_PER_BAC, a[i].Market * 1.3 + Economy.DONG_PER_BAC), "khởi điểm lô " + Game.AucName(a[i]));
+                    if (a[i].Hot) hot++;
+                    if (a[i].It != null) gear++;
+                    else
+                    {
+                        Assert.IsNotNull(ItemLooks.Goods(a[i].Goods)); Assert.IsNull(Mounts.Get(a[i].Goods), "không có ngựa");
+                        if (Pouches.POUCH[a[i].Goods] != null) yq++;
+                        if (a[i].Goods == MonThuong.MANH_BACH_KIM) bk++;
+                    }
                 }
+                Assert.That(gear, Is.InRange(GiangHo.AUC_GEAR_MIN, GiangHo.AUC_GEAR_MAX), "đồ quý tối đa 15 lô");
+                Assert.That(yq, Is.InRange(GiangHo.AUC_YQ_MIN, GiangHo.AUC_YQ_MAX), "Túi Yếu Quyết 5 tới 7 lô");
+                Assert.That(bk, Is.InRange(GiangHo.AUC_BK_MIN, GiangHo.AUC_BK_MAX), "Mảnh Bạch Kim");
             }
-            Assert.LessOrEqual(gear, GiangHo.AUC_RARE_DAY + GiangHo.AUC_GOD_WEEK);
+            Assert.LessOrEqual(hot, GiangHo.AUC_RARE_DAY + GiangHo.AUC_GOD_WEEK, "Cực phẩm, Thần binh tới lượt vẫn hiếm như cũ");
         }
 
         [Test]

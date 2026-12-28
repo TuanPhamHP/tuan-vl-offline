@@ -370,7 +370,8 @@ namespace LacKiem.Runtime.UI
             for (int i = 0; i < h.childCount; i++) Touchify(h[i]);
         }
 
-        void CloseSide() { Hide(side); sideOff = true; Highlight(); }
+        /// <summary>Đóng bảng kèm: xếp lại deck để bảng còn lại về đúng mép của nó (Hành trang sát mép phải), không đứng lại theo kiểu dàn hai mép</summary>
+        void CloseSide() { Hide(side); sideOff = true; Layout(); Highlight(); }
 
         void Show(Slot s, GamePanel p)
         {

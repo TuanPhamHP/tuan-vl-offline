@@ -230,10 +230,22 @@ namespace LacKiem.Data
         /// phiên mới (mốc 00, 15, 30, 45 phút), mỗi phiên AUC_LOTS lô đấu cùng lúc, hết đúng mốc, không gia hạn. Chỉ bot treo, người chơi
         /// mua. Đồ chỉ Cực phẩm, Thần binh: mỗi ngày AUC_RARE_DAY món Cực phẩm, mỗi tuần AUC_GOD_WEEK món Thần binh, cấp người chơi +
         /// AUC_LVL_MIN..AUC_LVL_MAX, AUC_PLUS_P phần có cường hóa AUC_PLUS_MIN..AUC_PLUS_MAX; các ô còn lại là món Ngự Các (không có ngựa),
-        /// món từ OFF_PRICY linh thạch 1 cái, món khác 1..AUC_GOODS_N cái
+        /// món từ OFF_PRICY linh thạch 1 cái, món khác 1..AUC_GOODS_N cái.
+        /// Chủ dự án 28/12/2026: mỗi phiên AUC_LOTS (70) lô. Đồ quý AUC_GEAR_MIN..AUC_GEAR_MAX lô (tối đa 15, gồm cả Cực phẩm, Thần binh tới lượt):
+        /// món bộ Tàng Kiếm phẩm Thần binh, Tàng Kiếm vàng (bộ Hoàng Kim cấp 80), món Kim Xà đã mở, theo trọng số AUC_W_SET, AUC_W_HK, AUC_W_KX;
+        /// AUC_YQ_MIN..AUC_YQ_MAX lô Túi Yếu Quyết (phẩm 2..4, một nửa đúng nhánh người chơi, 1..AUC_YQ_N túi); AUC_BK_MIN..AUC_BK_MAX lô Mảnh
+        /// Bạch Kim (1..AUC_BK_N mảnh); còn lại là món Ngự Các, hết món khác nhau thì lặp lại với số lượng khác
         /// </summary>
         public const double AUC_SLOT_S = 900, AUC_PER_DAY = 96;
-        public const int AUC_LOTS = 4, AUC_RARE_DAY = 2, AUC_GOD_WEEK = 1, AUC_GOODS_N = 5;
+        public const int AUC_LOTS = 70, AUC_RARE_DAY = 2, AUC_GOD_WEEK = 1, AUC_GOODS_N = 5;
+        public const int AUC_GEAR_MIN = 12, AUC_GEAR_MAX = 15, AUC_YQ_MIN = 5, AUC_YQ_MAX = 7, AUC_YQ_N = 3, AUC_BK_MIN = 1, AUC_BK_MAX = 2, AUC_BK_N = 5;
+        public const double AUC_W_SET = 0.4, AUC_W_HK = 0.3, AUC_W_KX = 0.3;
+        /// <summary>
+        /// Giá thị trường đặt riêng cho món không bán ở Ngự Các, tính bằng linh thạch mỗi cái (× LT_BAC bạc) [Đ: server không có giá]: Túi Yếu
+        /// Quyết theo phẩm 0..4, Mảnh Bạch Kim
+        /// </summary>
+        public static readonly double[] AUC_YQ_LST = { 5, 10, 25, 60, 150 };
+        public const double AUC_BK_LST = 20;
         public const double AUC_LVL_MIN = 0, AUC_LVL_MAX = 10, AUC_PLUS_P = 0.5, AUC_PLUS_MIN = 7, AUC_PLUS_MAX = 10;
         /// <summary>
         /// Giá (đồng): đồ khởi điểm AUC_START_GEAR, mua đứt AUC_BUYOUT_GEAR lần giá thị trường (MarketPrice); món Ngự Các khởi điểm
@@ -242,6 +254,11 @@ namespace LacKiem.Data
         /// và thuế AUC_TAX giá bán; khi người chơi mua, phí và thuế vào quỹ giang hồ, phần còn lại vào ví bot bán
         /// </summary>
         public const double AUC_START_GEAR = 0.7, AUC_BUYOUT_GEAR = 1.5, AUC_START_GOODS = 0.9, AUC_BUYOUT_GOODS = 1.3;
+        /// <summary>
+        /// Chủ dự án 28/12/2026 "giá cả cạnh tranh từ 70 tới 130%": mọi lô khởi điểm AUC_START_MIN..AUC_START_MAX lần giá thị trường, mua đứt
+        /// AUC_BUYOUT_GEAR (đồ) hay AUC_BUYOUT_GOODS (món) lần khởi điểm
+        /// </summary>
+        public const double AUC_START_MIN = 0.7, AUC_START_MAX = 1.3;
         public const double AUC_STEP = 0.05, AUC_BUY_LOCK = 0.8, AUC_FEE = 0.02, AUC_TAX = 0.08;
         /// <summary>
         /// Bot trả giá: đồ có AUC_BID_GEAR_MIN..MAX người để ý (cấp lệch món không quá AUC_LVL_GAP), món Ngự Các 0..AUC_BID_GOODS_MAX;
