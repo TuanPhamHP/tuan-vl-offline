@@ -33,6 +33,14 @@ namespace LacKiem.Data
         public static readonly int[] ROLES = { 0, 1, 0, 2, 0, 0, 1, 2, 0, 2 };
         public const double HOLD_ANG = 2.39996, BLOCK_D = 11, BLOCK_W = 2.5, FLANK_F = 6, FLANK_W = 12;
 
+        /// <summary>
+        /// Thiên Môn Trận (Data/ThienMonTran.cs, [Đ] cách chia): chỗ trong đội lặp theo TMT_ROLES, số là trận nhãn bắt đầu xét theo thứ tự gần nhà
+        /// của phe (0 trận nhãn sát lối ra, 1 và 2 hai cánh, 3 trận nhãn sát nhà địch); trận nhãn đó đã là của phe mình thì xét cái kế tiếp.
+        /// Nhóm TMT_FLAG đi đoạt Đại trận kỳ phe địch khi kỳ đã hiện
+        /// </summary>
+        public static readonly int[] TMT_ROLES = { 0, 1, 2, 1, 2, 0, 3, 1, 2, 3 };
+        public const int TMT_FLAG = 3;
+
         /// <summary>Đẩy lên hậu doanh địch: dàn PUSH_COLS người một hàng ngang, các hàng và các người cách nhau PUSH_GAP ô, hàng đầu ngay ngoài dải sát hậu doanh</summary>
         public const int PUSH_COLS = 6; public const double PUSH_GAP = 2.4;
 

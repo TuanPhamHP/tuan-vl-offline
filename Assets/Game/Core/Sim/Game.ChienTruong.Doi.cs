@@ -53,7 +53,7 @@ namespace LacKiem.Sim
         public List<Actor> BfParty() { var l = new List<Actor>(); if (Bf != null) foreach (var a in Allies) if (IsBfBuffer(a)) l.Add(a); return l; }
 
         /// <summary>Giây còn lại của giai đoạn đang chạy (chuẩn bị hay giao chiến)</summary>
-        public double BfLeft() => Bf == null ? 0 : Math.Max(0, (Bf.Phase == "ready" ? ChienTruong.READY : ChienTruong.FIGHT) - Bf.T);
+        public double BfLeft() => Bf == null ? 0 : Math.Max(0, (Bf.Phase == "ready" ? BfReadyT : BfFightT) - Bf.T);
 
         /// <summary>Hạng điểm cá nhân của người chơi trong trận (1 là cao nhất, mọi người của hai phe), n là số người trong trận</summary>
         public int BfRank(out int n)

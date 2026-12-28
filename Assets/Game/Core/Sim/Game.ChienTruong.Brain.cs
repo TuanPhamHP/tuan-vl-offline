@@ -87,7 +87,8 @@ namespace LacKiem.Sim
                 if (k.Body.Leap != null) return;
                 // Rút về hậu doanh: máu rất thấp, hay thấp mà hết bình (BfRetreat giữ tới khi hồi BACK_AT máu)
                 bool was = s.Back;
-                if (!s.Back && a.State != "cast" && k.Song == null)
+                // Thiên Môn Trận không rút về hậu doanh (BfRetreat): gục không mất điểm, dậy rồi ra tiền tuyến đầy máu
+                if (!s.Back && a.State != "cast" && k.Song == null && Bf.Tmt == null)
                 {
                     var d = k.Body; bool dry = d.FoePots >= d.PotMax || d.FoePotCd > 1.5; double hp = a.Hp / a.St.HpMax;
                     if (hp < BfAi.RETREAT_HP || (hp < BfAi.RETREAT_DRY && dry)) { s.Back = true; PkSongStop(a, k); }
@@ -108,7 +109,7 @@ namespace LacKiem.Sim
         /// <summary>Rút về: khinh công về phía hậu doanh mình khi được (đúng số khinh công người chơi)</summary>
         void BfLeapHome(Actor a, PkMind k, PcState ps)
         {
-            var cp = ChienTruong.CampOf(BfSideOf(a)); double dx = cp.X - a.X, dy = cp.Y - a.Y, d = JsMath.Hypot(dx, dy); if (d < ChienTruong.PEACE_R + 2) return;
+            var cp = BfCamp(BfSideOf(a)); double dx = cp.X - a.X, dy = cp.Y - a.Y, d = JsMath.Hypot(dx, dy); if (d < ChienTruong.PEACE_R + 2) return;
             double go = Math.Min(Skills.QG_RANGE, d - ChienTruong.PEACE_R * 0.5);
             var to = PathFind.NearestFree(Map, new Pt(a.X + dx / d * go, a.Y + dy / d * go));
             if (to != null && PkLeapTo(a, k, ps, to.X, to.Y)) k.Escapes++;
@@ -152,7 +153,7 @@ namespace LacKiem.Sim
                 if (o.Hp <= 0 || (o == Player && Dead) || BfSafe(o) || Hidden(o)) continue;
                 double d = Dist(a.X, a.Y, o.X, o.Y); if (d >= ChienTruong.SEE || !ClearLine(a.X, a.Y, o.X, o.Y, 0.05)) continue;
                 double hpF = o.Hp / Math.Max(1, o.St.HpMax);
-                var oc = ChienTruong.CampOf(BfSideOf(o)); if (Dist(o.X, o.Y, oc.X, oc.Y) < ChienTruong.PEACE_R + BfAi.CAMP_GAP && hpF >= BfAi.CHASE_HP) continue;
+                var oc = BfCamp(BfSideOf(o)); if (Dist(o.X, o.Y, oc.X, oc.Y) < ChienTruong.PEACE_R + BfAi.CAMP_GAP && hpF >= BfAi.CHASE_HP) continue;
                 int focus = 0; bool peel = false; double aim = BfAim(o);
                 foreach (var m in mates)
                 {
@@ -185,7 +186,10 @@ namespace LacKiem.Sim
         /// <summary>Kế giữ thôn giữa của người a (chỗ thứ slot trên vòng quanh thôn): đứng chờ, đi tới chỗ to, hay đẩy lên hậu doanh địch; chỉ đọc</summary>
         int BfHoldPlan(Actor a, int slot, bool mine, out Pt to)
         {
-            to = null; var mid = ChienTruong.MID; int ours = 0, theirs = 0; double cx = 0, cy = 0; int n = 0;
+            to = null;
+            // Thiên Môn Trận: mục tiêu là trận nhãn, Đại trận kỳ theo chỗ trong đội (Game.ThienMonTran.cs TmtGoal), không đẩy lên hậu doanh địch
+            if (Bf.Tmt != null) { to = TmtGoal(a, mine, slot); return HOLD_GO; }
+            var mid = ChienTruong.MID; int ours = 0, theirs = 0; double cx = 0, cy = 0; int n = 0;
             var own = ChienTruong.CampOf(mine ? Bf.Side : Bf.Foe); var foeCamp = ChienTruong.CampOf(mine ? Bf.Foe : Bf.Side);
             double midD = Dist(mid.X, mid.Y, own.X, own.Y);
             // Đếm thế trận ở tiền tuyến: phe mình đã tới thôn giữa hay qua thôn (cách hậu doanh mình từ midD − HOLD_R ô), phe kia ở thôn giữa hay

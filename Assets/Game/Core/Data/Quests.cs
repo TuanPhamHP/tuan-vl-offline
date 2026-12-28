@@ -296,7 +296,7 @@ namespace LacKiem.Data
                 case "sect": return World.JX2_ONLY ? "Bái sư ở Sứ giả môn phái, từ cấp " + Js.Grp(Skills.SECT_JOIN_LVL) : "Bái sư ở Sứ giả Tịch Phong";
                 // Vòng A0 (nhiem-vu-jx2.md): chọn một trong hai đường ở NPC, thắng trận chiến trường Nhạn Môn Quan
                 case "choose": return "Quyết định với " + Str(NpcName(s.Npc)) + NpcWhere(s.Npc);
-                case "battle": return (s.Need == 1 ? "Thắng một trận" : "Thắng " + Js.Grp(s.Need) + " trận") + " chiến trường Nhạn Môn Quan";
+                case "battle": return (s.Need == 1 ? "Thắng một trận" : "Thắng " + Js.Grp(s.Need) + " trận") + (s.Map == ThienMonTran.MAP ? " Thiên Môn Trận" : " chiến trường Nhạn Môn Quan");
             }
             return null;
         }

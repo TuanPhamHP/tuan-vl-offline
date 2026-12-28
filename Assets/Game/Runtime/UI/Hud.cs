@@ -903,6 +903,17 @@ namespace LacKiem.Runtime
                 // Quầy chiến mã Dương Môn (cửa hàng 51 của Dương Bài Phong, game bày ở Sứ giả môn phái; docs/thiet-ke/thu-cuoi.md mục 4)
                 if (n.Role == SectTasks.ROLE && c.Sect == "duonggia")
                     sh.Svc("Chiến mã Dương Môn", () => { CloseNpc(); ShopPanel.Only = Shops.DUONG_MA; Panels?.Open("shop-linh"); });
+                // Báo danh Thiên Môn Trận ở Quách Quân Bằng (Game.ThienMonTran.cs, tmz_npc.lua tmz_single_join): điều kiện, khung giờ, phí 3 vàng
+                if (npcId == ThienMonTran.SIGNUP)
+                {
+                    var tid = npcId; double mark = Math.Max(0, c.Mats[ThienMonTran.K_MARK]);
+                    var tl = $"Thiên Môn Trận mở lúc 11:00 tới 13:00 và 16:00 tới 18:00, cấp {Fmt.Num(ThienMonTran.LVL)} trở lên, phí {Fmt.Num(ThienMonTran.FEE_VANG)} vàng. Hôm nay còn {g.TmtTurns()}/{ThienMonTran.DAILY} trận, điểm Thiên Môn {Fmt.Num(mark)}.";
+                    var tw = g.TmtSignUpWhy(npcId);
+                    if (tw != null) { Say(tl); Why(tw); }
+                    else sh.Task(tl).Gold("Báo danh Thiên Môn Trận", () => { CloseNpc(); g.TmtSignUp(tid); }).Gold("Vào trận cùng Nga Mi buff", () => { CloseNpc(); g.TmtSignUp(tid, true); });
+                    int qcT = g.QcPick;
+                    Say(qcT == 0 ? "Nhận thưởng trận tới: không dùng Quân Công Chương (chọn ở người báo danh chiến trường Biện Kinh)." : $"Nhận thưởng trận tới: dùng 1 {ItemLooks.Goods(LatVat.QC[qcT]).Name}, hết trận tự trừ.");
+                }
                 // Báo danh chiến trường ở Biện Kinh (ChienTruong.SIGNUP_*): chọn phe lần đầu theo phe của NPC, báo danh vào trận; đổi thưởng ở nút cửa hàng
                 var camp = ChienTruong.CampOfNpc(npcId);
                 if (camp != null)

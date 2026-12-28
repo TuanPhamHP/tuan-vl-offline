@@ -85,6 +85,7 @@ Thứ tự các chuỗi còn thiếu, số danh vọng server từng bước và
 3. Chuỗi Hạ Hầu Cầm (vòng A5): đã dựng 28/12/2026 (mục 10). Lúc dựng auto chưa làm (hh1 phải gặp Gia Cát Kỳ ở Nam Thành Đô, k8 về Tử Hạc Chân Nhân ở Võ Đang); khung gặp NPC ngoài thành ở mục 12 mở đường cho auto, chưa đo sim trên chuỗi này.
 4. Arc 2 Phong Đô, Arc 3 Thiên Môn Trận; rồi dựng lại N2 (hằng ngày ở cáo thị, phụ tuyến, truy nã tinh anh), N3 (nhiệm vụ phái) của `nhiem-vu.md` theo NPC JX2.
 - Chuỗi Phong Đô Quỷ Thành (pd1–pd10, 136 danh vọng, vòng A9) và Hoạt động cuối tuần An Bang Định Quốc (vòng A7): đã dựng 28/12/2026, xem [nhiem-vu-phong-do-cuoi-tuan.md](nhiem-vu-phong-do-cuoi-tuan.md).
+- Chiến trường Thiên Môn Trận (vòng A10) và bước 137 của chuỗi 1401 nối vào trận này: `docs/thiet-ke/nhiem-vu-thien-mon-tran-chien.md` (28/12/2026).
 5. Đo nhịp lên cấp từng việc bằng sim. Bảng theo dõi đã báo "Cần cấp N" khi việc kế của chuỗi còn chờ cấp (`Hud`, dòng "Việc mới").
 6. ~~Trịnh Quán Chi đoạn 7 tới 13 (vòng A8)~~: đã dựng 28/12/2026, việc tqc9 tới tqc19, 454 danh vọng, ở [nhiem-vu-trinh-quan-chi-2.md](nhiem-vu-trinh-quan-chi-2.md).
 7. Vòng A11 (Lôi đài Quần hùng chiến, việc thế giới nhỏ, cổng danh vọng học chiêu thường): `docs/thiet-ke/nhiem-vu-quan-hung-viec-nho.md`.

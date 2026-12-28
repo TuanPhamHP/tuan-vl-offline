@@ -35,6 +35,8 @@ namespace LacKiem.Sim
             public readonly Dictionary<double, double> BotPts = new Dictionary<double, double>();
             /// <summary>Map và chỗ đứng trước khi vào trận, hết trận trả về đó</summary>
             public string BackMap; public Pt BackAt;
+            /// <summary>Phần riêng của trận Thiên Môn Trận (Game.ThienMonTran.cs); null là trận Nhạn Môn Quan</summary>
+            public TmtState Tmt;
         }
         public BattleState Bf;
         /// <summary>Bot phe địch của trận (cả con đang chờ hồi sinh, đã rời Mobs)</summary>
@@ -42,7 +44,7 @@ namespace LacKiem.Sim
         Rng bfRng;
 
         /// <summary>Giây còn lại của giai đoạn đang chạy</summary>
-        public double BattleLeft => Bf == null ? 0 : Math.Max(0, (Bf.Phase == "ready" ? ChienTruong.READY : ChienTruong.FIGHT) - Bf.T);
+        public double BattleLeft => Bf == null ? 0 : Math.Max(0, (Bf.Phase == "ready" ? BfReadyT : BfFightT) - Bf.T);
         /// <summary>Số trận còn đánh được hôm nay (giờ Việt Nam)</summary>
         public int BattleTurns()
         {
@@ -92,20 +94,32 @@ namespace LacKiem.Sim
             var c = C; double day = Economy.DayOf(c.Epoch);
             if (c.Mats[ChienTruong.K_DAY] != day) { c.Mats[ChienTruong.K_DAY] = day; c.Mats[ChienTruong.K_N] = 0; }
             c.Mats[ChienTruong.K_N] = c.Mats[ChienTruong.K_N] + 1;
+            BfBegin(c.Side, null, buffer);
+            return true;
+        }
+
+        /// <summary>
+        /// Dựng trận (Nhạn Môn Quan khi tmt null, Thiên Môn Trận khi có): rời tổ đội, đứng ở hậu doanh phe side, bot hai phe theo số người của trận,
+        /// buffer thì thêm Nga Mi đi theo buff
+        /// </summary>
+        void BfBegin(string side, TmtState tmt, bool buffer)
+        {
+            var c = C;
             if (Allies.Count > 0) { foreach (var a in Allies) ally.Remove(a.Id); Allies.Clear(); Log("Tổ đội tạm giải tán, vào chiến trường mỗi người một phe.", "info"); }
             Stop();
-            Bf = new BattleState { Side = c.Side, Foe = ChienTruong.Other(c.Side), BackMap = Map.Def.Id, BackAt = new Pt(Player.X, Player.Y) };
+            Bf = new BattleState { Side = side, Foe = ChienTruong.Other(side), BackMap = Map.Def.Id, BackAt = new Pt(Player.X, Player.Y), Tmt = tmt };
             bfRng = new Rng(0xbf17 + c.Clock * 7 + nid);
-            Enter(ChienTruong.MAP, ChienTruong.CampOf(Bf.Side));
+            Enter(BfMapId, BfCamp(Bf.Side));
             // Người chơi ảo giang hồ chia hai phe, mỗi trận một lượt xáo; cấp đẩy vào dải của người chơi
             var pool = new List<GhDef>(GiangHo.ALL);
             for (int i = pool.Count - 1; i > 0; i--) { int j = (int)Math.Floor(bfRng.Next() * (i + 1)); var t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
             int k = 0;
-            for (int i = 0; i < ChienTruong.ALLY_N && pool.Count > 0; i++, k++) BfSpawn(pool[k % pool.Count], true, i);
-            for (int i = 0; i < ChienTruong.FOE_N && pool.Count > 0; i++, k++) BfSpawn(pool[k % pool.Count], false, i);
-            Log("Vào chiến trường Nhạn Môn Quan, phe " + Points.SideName(Bf.Side) + ". Còn " + Js.Grp(ChienTruong.READY) + " giây chuẩn bị.", "good");
+            int an = tmt != null ? ThienMonTran.ALLY_N : ChienTruong.ALLY_N, fn = tmt != null ? ThienMonTran.FOE_N : ChienTruong.FOE_N;
+            for (int i = 0; i < an && pool.Count > 0; i++, k++) BfSpawn(pool[k % pool.Count], true, i);
+            for (int i = 0; i < fn && pool.Count > 0; i++, k++) BfSpawn(pool[k % pool.Count], false, i);
+            Log((tmt != null ? "Vào Thiên Môn Trận, Quân " : "Vào chiến trường Nhạn Môn Quan, phe ") + Points.SideName(Bf.Side) + ". Còn " + Js.Grp(BfReadyT) + " giây chuẩn bị.", "good");
             if (buffer) BfAddBuffer();
-            Rev++; return true;
+            Rev++;
         }
 
         /// <summary>Dựng một bot chiến trường từ hồ sơ giang hồ: phe ta vào Allies, phe địch vào Mobs (Kind "bf") và danh sách bfFoes</summary>
@@ -135,14 +149,14 @@ namespace LacKiem.Sim
         /// <summary>Một chỗ trống trong vùng hòa bình của phe</summary>
         Pt BfSpot(string side)
         {
-            var cp = ChienTruong.CampOf(side); double ang = bfRng.Range(0, Math.PI * 2), r = bfRng.Range(0, ChienTruong.PEACE_R * 0.6);
+            var cp = BfCamp(side); double ang = bfRng.Range(0, Math.PI * 2), r = bfRng.Range(0, ChienTruong.PEACE_R * 0.6);
             return PathFind.NearestFree(Map, new Pt(cp.X + JsMath.Cos(ang) * r, cp.Y + JsMath.Sin(ang) * r)) ?? new Pt(cp.X, cp.Y);
         }
 
         /// <summary>Phe của một người trong trận: người chơi và đồng đội theo phe người chơi, bot Kind "bf" theo phe địch</summary>
         string BfSideOf(Actor a) => a.Kind == "bf" ? Bf.Foe : Bf.Side;
         /// <summary>Đứng trong vùng hòa bình của phe mình (không đánh được, không bị đánh)</summary>
-        bool BfSafe(Actor a) { var cp = ChienTruong.CampOf(BfSideOf(a)); return Dist(a.X, a.Y, cp.X, cp.Y) < ChienTruong.PEACE_R; }
+        bool BfSafe(Actor a) { var cp = BfCamp(BfSideOf(a)); return Dist(a.X, a.Y, cp.X, cp.Y) < ChienTruong.PEACE_R; }
         /// <summary>Người trong trận (người chơi, đồng đội, bot địch): đòn giữa hai người nhân hệ số PK như giang hồ</summary>
         static bool BfPerson(Actor a) => a != null && (a.Kind == "player" || a.Kind == "ally" || a.Kind == "bf");
 
@@ -163,6 +177,8 @@ namespace LacKiem.Sim
             double sid = src; bool byMe = sid == Player.Id && foe;
             bool byFoe = !foe && bfFoes.Exists(x => x.Id == sid), byAlly = foe && Allies.Exists(x => x.Id == sid);
             if (!byMe && !byFoe && !byAlly) { Rev++; return; }
+            // Thiên Môn Trận: hạ người không cộng điểm phe, không có điểm cá nhân (playerdeath.lua chỉ đếm số hạ, số gục cho độ tích cực)
+            if (b.Tmt != null) { if (byMe) { b.MyKills++; Emit(new KillEvent { Mob = "bf", Name = a.Name, X = a.X, Y = a.Y, Xp = 0, Lvl = a.Lvl }); } Rev++; return; }
             int n = b.Series.TryGetValue(sid, out var s0) ? s0 + 1 : 1; b.Series[sid] = n;
             double pt = kp + Math.Floor(n / 2.0);
             if (foe) b.PubMine += pt; else b.PubTheirs += pt;
@@ -204,13 +220,14 @@ namespace LacKiem.Sim
         void TickBattle(double dt)
         {
             if (Bf == null) return;
-            if (Map.Def.Id != ChienTruong.MAP) { BfClear(); return; }
+            if (Map.Def.Id != BfMapId) { BfClear(); return; }
             var p = Player; Bf.T += dt;
-            if (Bf.Phase == "ready" && Bf.T >= ChienTruong.READY) { Bf.Phase = "fight"; Bf.T = 0; Log("Khai chiến! Hết giờ phe nhiều điểm hơn thì thắng.", "good"); Rev++; }
-            else if (Bf.Phase == "fight" && Bf.T >= ChienTruong.FIGHT) { EndBattle(); return; }
+            if (Bf.Phase == "ready" && Bf.T >= BfReadyT) { Bf.Phase = "fight"; Bf.T = 0; Log(Bf.Tmt != null ? "Khai chiến! Phá trận nhãn, phe nào đạt " + Js.Grp(ThienMonTran.WIN_PT) + " điểm trước thì thắng." : "Khai chiến! Hết giờ phe nhiều điểm hơn thì thắng.", "good"); Rev++; }
+            else if (Bf.Phase == "fight" && Bf.T >= BfFightT) { if (Bf.Tmt != null) EndTmt(0); else EndBattle(); return; }
             // Người chơi gục: chờ REVIVE giây rồi dậy ở hậu doanh, không mất gì
             if (Dead) { Bf.Down -= dt; if (Bf.Down <= 0) { BfRevive(p); Rev++; } }
             else if (BfSafe(p)) { p.Hp = Math.Min(p.St.HpMax, p.Hp + p.St.HpMax * ChienTruong.CAMP_REGEN * dt); p.Mp = Math.Min(p.St.MpMax, p.Mp + p.St.MpMax * ChienTruong.CAMP_REGEN * dt); }
+            if (Bf.Tmt != null && TickTmt(dt)) return;
             TickBfFoes(dt);
         }
 
@@ -254,7 +271,7 @@ namespace LacKiem.Sim
             BfClear(); Enter(b.BackMap, b.BackAt); if (Dead) { Player.State = "idle"; Player.Hp = Player.St.HpMax; }
             if (xp > 0) GainXp(xp);
             // Bước nhiệm vụ "thắng một trận chiến trường" (Game.Quest.cs, vòng A0 của nhiem-vu-jx2.md)
-            if (win) QuestBattleWon();
+            if (win) QuestBattleWon(ChienTruong.MAP);
             Rev++;
         }
 
@@ -293,6 +310,7 @@ namespace LacKiem.Sim
         void BfAdvance(Actor a, bool mine, double dt)
         {
             if (Bf.Phase != "fight") { if (a.State == "move") { a.State = "idle"; a.Path = new List<Pt>(); } return; }
+            if (Bf.Tmt != null) { var g = TmtGoal(a, mine, ally.TryGetValue(a.Id, out var st0) ? st0.Slot : -1); Chase(a, g.X, g.Y, 0.6, dt); return; }
             var mid = ChienTruong.MID; var foe = ChienTruong.CampOf(mine ? Bf.Foe : Bf.Side);
             var own = ChienTruong.CampOf(mine ? Bf.Side : Bf.Foe);
             // Chưa qua thôn giữa (gần hậu doanh mình hơn) thì đi tới thôn, qua rồi thì đi thẳng tới hậu doanh địch
@@ -304,6 +322,8 @@ namespace LacKiem.Sim
         /// <summary>Bot về hậu doanh: máu dưới RETREAT_AT thì rút, đầy tới BACK_AT thì ra trận lại. Trả true khi đang rút</summary>
         bool BfRetreat(Actor a, AllyState s, double dt)
         {
+            // Thiên Môn Trận: hậu doanh tách riêng, gục không mất điểm, nên không rút về (dậy ở hậu doanh rồi ra tiền tuyến đầy máu) [Đ]
+            if (Bf.Tmt != null) { s.Back = false; return false; }
             if (!s.Back && a.Hp < a.St.HpMax * ChienTruong.RETREAT_AT && a.State != "cast") s.Back = true;
             if (!s.Back) return false;
             if (BfSafe(a))
@@ -313,7 +333,7 @@ namespace LacKiem.Sim
                 if (a.Hp >= a.St.HpMax * ChienTruong.BACK_AT) s.Back = false;
                 return true;
             }
-            var cp = ChienTruong.CampOf(BfSideOf(a)); Chase(a, cp.X, cp.Y, ChienTruong.PEACE_R * 0.5, dt); return true;
+            var cp = BfCamp(BfSideOf(a)); Chase(a, cp.X, cp.Y, ChienTruong.PEACE_R * 0.5, dt); return true;
         }
 
         /// <summary>Số người phe ta (người chơi, đồng đội) đứng trong bán kính r quanh (x, y): bot địch dùng để chấm chiêu diện rộng</summary>

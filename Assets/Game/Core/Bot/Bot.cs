@@ -710,7 +710,11 @@ namespace LacKiem.Bot
             foreach (var id in act) if (g.QuestReady(id) && pick(0, id, Quests.ToOf(Quests.QUEST[id]))) { hit = true; break; }
             if (!hit) foreach (var id in act) { var s = g.Qstep(id); if ((s?.Kind == "talk" || s?.Kind == "give" || s?.Kind == "choose") && pick(1, id, s.Npc)) { hit = true; break; } }
             // Thắng trận chiến trường: báo danh ở người của phe mình khi vào trận được (đã có phe, còn lượt hôm nay); không được thì để sau
-            if (!hit) foreach (var id in act) { var s = g.Qstep(id); if (s?.Kind == "battle" && !string.IsNullOrEmpty(g.C.Side) && g.BattleWhy() == null && pick(3, id, ChienTruong.SignupOf(g.C.Side))) { hit = true; break; } }
+            if (!hit) foreach (var id in act) { var s = g.Qstep(id); if (s?.Kind != "battle") continue;
+                    // Đã báo danh BF_GIVEUP trận cho việc này mà chưa xong bước thì bỏ việc trong phiên, để auto không đánh mãi một bước [Đ]
+                    if (bfTries.TryGetValue(id, out var nt) && nt >= BF_GIVEUP) { SkipQuest(id, "đã đánh " + BF_GIVEUP + " trận mà chưa xong bước thắng trận"); continue; }
+                    // Thiên Môn Trận (QuestStep.Map): báo danh ở Quách Quân Bằng khi đủ điều kiện, đang trong khung giờ, đủ 3 vàng
+                    if (s.Map == ThienMonTran.MAP ? g.TmtWhy() == null && pick(4, id, ThienMonTran.SIGNUP) : !string.IsNullOrEmpty(g.C.Side) && g.BattleWhy() == null && pick(3, id, ChienTruong.SignupOf(g.C.Side))) { hit = true; break; } }
             if (!hit) foreach (var q in Quests.QUESTS) if (!Quests.IsSide(q) && !questSkip.Contains(q.Id) && g.CanAccept(q.Id) && pick(2, q.Id, q.Giver)) { hit = true; break; }
             // Việc danh vọng ba phe (không nằm trong Quests.QUESTS): nhận khi đang ở thành hay hết việc ngoài bãi, như việc thế giới
             if (!hit && DvOn() && g.C.Lvl >= DanhVong.LVL && (g.Town || QuestGoal() == null)) foreach (var q in DanhVong.QUESTS) if (DvWanted(q) && pick(2, q.Id, q.Giver)) { hit = true; break; }
@@ -729,10 +733,18 @@ namespace LacKiem.Bot
             string tid = bid, tnpc = bnpc, name = Quests.QUEST[tid].Name, map = World.Npc(tnpc).Map;
             if (kind == 0) return new TownTask { Npc = tnpc, Map = map, Quest = tid, Kind = 0, Label = "Trả nhiệm vụ " + name, Act = () => g.TurnIn(tid) };
             if (kind == 1) return new TownTask { Npc = tnpc, Map = map, Quest = tid, Kind = 1, Label = "Gặp " + Quests.NpcName(tnpc), Act = () => { BuyFor(tid); if (g.Qstep(tid)?.Kind == "choose") ChooseFor(tid); else g.Talk(tnpc); } };
-            if (kind == 3) return new TownTask { Npc = tnpc, Map = map, Quest = tid, Kind = 3, Label = "Báo danh chiến trường", Act = () => g.SignUp(tnpc) };
+            if (kind == 3) return new TownTask { Npc = tnpc, Map = map, Quest = tid, Kind = 3, Label = "Báo danh chiến trường", Act = () => { if (g.SignUp(tnpc)) BfTried(tid); } };
+            if (kind == 4) return new TownTask { Npc = tnpc, Map = map, Quest = tid, Kind = 4, Label = "Báo danh Thiên Môn Trận", Act = () => { if (g.TmtSignUp(tnpc)) BfTried(tid); } };
             return new TownTask { Npc = tnpc, Map = map, Quest = tid, Kind = 2, Label = "Nhận nhiệm vụ " + name, Act = () => g.AcceptQuest(tid) };
         }
         const double SIDE_SCAN = 5; double sideScanAt = -1;
+        /// <summary>
+        /// Bước thắng trận (Nhạn Môn Quan, Thiên Môn Trận): số trận auto đã báo danh cho từng việc trong phiên. Server đòi phe mình thắng (Thiên Môn
+        /// Trận: đạt 1.000 điểm) nên thua mãi thì auto sẽ đánh mãi; sau BF_GIVEUP trận chưa xong thì bỏ việc trong phiên [Đ] (sim 64 giờ trước đây có
+        /// phái chết hơn nghìn lần ở bước này)
+        /// </summary>
+        readonly Dictionary<string, int> bfTries = new Dictionary<string, int>(); const int BF_GIVEUP = 4;
+        void BfTried(string id) => bfTries[id] = (bfTries.TryGetValue(id, out var n) ? n : 0) + 1;
         // Nhiệm vụ cốt truyện, thế giới đang là đích mà mãi không nhích thì bỏ qua trong phiên, để auto không dậm chân một chỗ
         string watchId; double watchStep, watchN, watchT;
         void WatchSide(double dt)

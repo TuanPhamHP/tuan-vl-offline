@@ -187,13 +187,14 @@ namespace LacKiem.Data
                 },
                 Talk(DUONG, "A! Sơn Hà Xã Tắc Đồ quả nhiên đã xuất hiện rồi, thật là nghiệp chướng! Lão phu hi vọng thiếu hiệp hãy nhanh chóng đến Thiên Môn Trận đoạt lấy Sơn Hà Xã Tắc Đồ. Hãy tìm Mộc Quế Anh ở Biện Kinh thám thính tình hình trước.", 25, OPT_TONG),
             }),
-            // Bước 136→137 ở Quách Quân Bằng (tmz_npc.lua: GivePlayerExp guojunpen), thắng một trận (bước battle: chiến trường Nhạn Môn Quan có sẵn,
-            // server: phe mình đạt 1.000 điểm ở Thiên Môn Trận), 137→138 ở Quách Quân Bằng (GivePlayerExp yanwushengli). Không có danh vọng
+            // Bước 136→137 ở Quách Quân Bằng (tmz_npc.lua: GivePlayerExp guojunpen), thắng một trận Thiên Môn Trận (bước battle với Map là bản đồ
+            // Thiên Môn Trận: phe mình đạt 1.000 điểm, Game.EndTmt; docs/thiet-ke/nhiem-vu-thien-mon-tran-chien.md), 137→138 ở Quách Quân Bằng
+            // (GivePlayerExp yanwushengli). Không có danh vọng
             Q("tmt19", "tmt18", QUACH, null, "Diễn võ Thiên Môn Trận", 450000, 0, 0,
                 "Như lời Mộc tướng quân đã nói, thật sự ta đã lập nên trận pháp. Thiếu hiệp có thể tham gia thử nghiệm một trận, chiến thắng rồi hãy đến tìm ta.",
                 "Xem ra các hạ đã rõ cách bày bố Thiên Môn Trận rồi, hãy mau về bẩm báo với Mộc tướng quân đi.", new List<QuestStep>
             {
-                new QuestStep { Kind = "battle", Need = 1, Say = "Đã thắng một trận, quay về gặp Quách Quân Bằng ở Tương Dương." },
+                new QuestStep { Kind = "battle", Map = ThienMonTran.MAP, Need = 1, Say = "Chiến thắng 1 lần Thiên Môn Trận, quay về gặp Quách Quân Bằng ở Tương Dương." },
             }),
             // Bước 138→139 ở Mộc Quế Anh (GivePlayerExp yanwushengli), hạ quân quan Liêu Gia Luật Bảo Đồ ở Nhạn Môn quan (194,195; tmz_task_npc.lua,
             // GivePlayerExp liaojunjunguan; server cấp 70), 140→141 ở Mộc Quế Anh (GivePlayerExp huibingmuguiying). Không có danh vọng; hết chuỗi

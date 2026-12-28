@@ -169,10 +169,12 @@ namespace LacKiem.Tests
                             Kill(b);
                             break;
                         case "battle":
-                            Assert.AreEqual(ChienTruong.SignupOf(side), g.QuestWhere(id).Npc, w + "Tới nơi chỉ tới người báo danh của phe mình");
-                            At(ChienTruong.SignupOf(side));
-                            Battle(g, false); Assert.AreEqual(0, c.Quests[id].N, w + "thua không tính"); Assert.IsFalse(g.QuestReady(id));
-                            At(ChienTruong.SignupOf(side)); Battle(g, true);
+                            // Bước 137: thắng một trận Thiên Môn Trận (phe mình đạt 1.000 điểm) báo danh ở Quách Quân Bằng; trận Nhạn Môn Quan không tính
+                            Assert.AreEqual(ThienMonTran.MAP, s.Map, w + "bước thắng trận là Thiên Môn Trận");
+                            Assert.AreEqual(ThienMonTran.SIGNUP, g.QuestWhere(id).Npc, w + "Tới nơi chỉ tới Quách Quân Bằng");
+                            At(ChienTruong.SignupOf(side)); Battle(g, true); Assert.AreEqual(0, c.Quests[id].N, w + "thắng Nhạn Môn Quan không tính");
+                            At(ThienMonTran.SIGNUP); Tmt(g, false); Assert.AreEqual(0, c.Quests[id].N, w + "hòa chưa đủ 1.000 điểm không tính"); Assert.IsFalse(g.QuestReady(id));
+                            At(ThienMonTran.SIGNUP); Tmt(g, true);
                             Assert.That(g.QuestReady(id), w + "thắng một trận chiến trường Nhạn Môn Quan là xong bước 137");
                             break;
                         default: Assert.Fail(w + "kiểu bước lạ"); break;
@@ -211,6 +213,20 @@ namespace LacKiem.Tests
             string state = " (đang: " + b.Status + "; việc: " + string.Join(" ", c.Quests.Keys().Select(k => k + "@" + c.Quests[k].Step)) + "; bỏ: " + string.Join(" ", b.Skipped) + ")";
             Assert.That(c.Qdone.Contains("tmt1") && c.Qdone.Contains("tmt2"), "auto phải xong tmt1, tmt2" + state);
             Assert.AreEqual(4 + 10 + 15, c.Fame - fame0, 1e-9, "danh vọng hai việc đầu" + state);
+        }
+
+        /// <summary>
+        /// Báo danh Thiên Môn Trận ở Quách Quân Bằng (đang đứng cạnh) lúc khung giờ mở, đủ cấp, đủ tiền; win: phe mình đạt 1.000 điểm, không thì
+        /// hết 40 phút hòa với 900 điểm
+        /// </summary>
+        static void Tmt(Game g, bool win)
+        {
+            var c = g.C; if (c.Lvl < ThienMonTran.LVL) c.Lvl = ThienMonTran.LVL; g.Refresh();
+            c.Epoch += ThienMonTran.SecToOpen(c.Epoch) * 1000 + 60e3; c.Money += TrangBiBo.Money(ThienMonTran.FEE_VANG);
+            if (g.TmtTurns() <= 0) c.Epoch += 24 * 3600e3;
+            Assert.IsTrue(g.TmtSignUp(ThienMonTran.SIGNUP), g.TmtSignUpWhy(ThienMonTran.SIGNUP));
+            g.Bf.Phase = "fight"; g.Bf.T = win ? 0 : ThienMonTran.FIGHT; g.Bf.PubMine = win ? ThienMonTran.WIN_PT : 900; g.Bf.Tmt.Tick = ThienMonTran.PT_TICK;
+            g.Tick(DT); g.Events.Clear(); Assert.IsNull(g.Bf, "trận phải kết thúc");
         }
 
         /// <summary>Vào trận rồi cho hết giờ ngay với điểm hai phe đặt sẵn (win: phe mình hơn điểm), như NhiemVuNenTests</summary>

@@ -1205,6 +1205,7 @@ namespace LacKiem.Sim
             if (Duel != null && Duel.Wait > 0 && (a == p || a.Id == Duel.MobId)) return;
             // Chiến trường: lúc chuẩn bị chưa ai đánh được ai, đứng trong vùng hòa bình (hậu doanh) thì không bị đánh
             if (Bf != null && BfPerson(a) && (Bf.Phase != "fight" || BfSafe(a))) return;
+            if (Bf?.Tmt != null) TmtDmg(a, src, v);
             if (a.Returning == true) v *= 0.2;
             if (dot && (a == p || IsDuelFoe(a))) v *= 1 - a.St.DotRed;
             if (a == p || src == p.Id) CombatT = 0;

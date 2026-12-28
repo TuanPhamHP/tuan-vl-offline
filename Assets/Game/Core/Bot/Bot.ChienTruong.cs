@@ -18,13 +18,16 @@ namespace LacKiem.Bot
         {
             var g = G; var c = g.C; var p = g.Player; var f = Cfg;
             if (g.Dead) { bfBack = false; Set("Chiến trường: chờ dậy ở hậu doanh"); return; }
+            // Thiên Môn Trận: đang ở hậu doanh thì chờ hồi đủ máu, Game tự đưa ra tiền tuyến
+            if (g.Bf.Tmt != null && g.Bf.Phase == "fight") { var c0 = g.BfCamp(g.Bf.Side); if (Dist(p.X, p.Y, c0.X, c0.Y) < ChienTruong.PEACE_R) { Set("Thiên Môn Trận: hồi phục ở hậu doanh"); return; } }
             if (g.Bf.Phase != "fight") { Set("Chiến trường: chờ khai chiến"); return; }
             double hp = p.Hp / p.St.HpMax; bool dry = Chars.PotTotal(c, "hp") == 0;
             if (hp < f.HpAt) g.UsePot("hp");
             if (p.Mp / p.St.MpMax < f.MpAt) g.UsePot("mp");
-            var cp = ChienTruong.CampOf(g.Bf.Side); bool safe = Dist(p.X, p.Y, cp.X, cp.Y) < ChienTruong.PEACE_R;
-            // Rút về hồi máu: đang ra đòn thì ra nốt đòn
-            if (!bfBack && p.State != "cast" && (hp < BfAi.RETREAT_HP || (hp < BfAi.RETREAT_DRY && dry))) { bfBack = true; g.Log("Máu thấp, rút về hậu doanh hồi phục.", "bot"); }
+            var cp = g.BfCamp(g.Bf.Side); bool safe = Dist(p.X, p.Y, cp.X, cp.Y) < ChienTruong.PEACE_R; bool tmt = g.Bf.Tmt != null;
+            // Rút về hồi máu: đang ra đòn thì ra nốt đòn. Thiên Môn Trận không rút (hậu doanh tách riêng, gục không mất điểm, dậy rồi ra tiền tuyến)
+            if (tmt) bfBack = false;
+            else if (!bfBack && p.State != "cast" && (hp < BfAi.RETREAT_HP || (hp < BfAi.RETREAT_DRY && dry))) { bfBack = true; g.Log("Máu thấp, rút về hậu doanh hồi phục.", "bot"); }
             if (bfBack)
             {
                 if (safe && p.Hp >= p.St.HpMax * ChienTruong.BACK_AT) bfBack = false;
@@ -46,7 +49,7 @@ namespace LacKiem.Bot
             }
             var to = g.BfHoldFor();
             if (to == null) { Set("Chiến trường: chờ đồng đội"); if (p.Path.Count > 0) g.Stop(); return; }
-            Set("Chiến trường: giữ thôn giữa");
+            Set(tmt ? "Thiên Môn Trận: phá trận nhãn" : "Chiến trường: giữ thôn giữa");
             if (Dist(p.X, p.Y, to.X, to.Y) <= 0.8) { if (p.Path.Count > 0) g.Stop(); return; }
             bfRepath -= dt; if (g.Order != null || p.Path.Count == 0 || bfRepath <= 0) { g.MoveTo(to.X, to.Y); bfRepath = 1; }
         }

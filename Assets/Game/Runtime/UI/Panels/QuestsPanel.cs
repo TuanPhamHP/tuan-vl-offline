@@ -80,8 +80,8 @@ namespace LacKiem.Runtime.UI
         public static readonly int[] SubOf = new int[3];
         static readonly string[] SelOf = new string[3];
         static readonly string[] NV_SUBS = { "Chính tuyến", "Phụ tuyến", "Hằng ngày" };
-        /// <summary>Tab con Hoạt động: ba hoạt động cũ, năm phó bản theo cấp vào, rồi các thẻ thêm sau (thứ tự khớp H_BOSS … H_YV, H_BSM, H_LH, H_NS, H_MT, H_STD, H_HK, H_TL, H_TTD, H_THU, H_CTU)</summary>
-        static readonly string[] HD_SUBS = { "Boss thế giới", "Tàng Kiếm", "Chiến trường", "Vạn Kiếm Trũng", "Địa Huyền Cung", "Thái Nhất Tháp", "Lương Sơn", "Kiếm Đãng", "Boss sư môn", "Lan Hoa, Anh Tử", "Ngôi Sao, Bảo Hạp", "Mật thất sư môn", "Sát Thủ Đường", "Hoàng Kim", "Thế Lực", "Thông Thiên Đỉnh", "Thái Hư", "Cuối tuần" };
+        /// <summary>Tab con Hoạt động: ba hoạt động cũ, năm phó bản theo cấp vào, rồi các thẻ thêm sau (thứ tự khớp H_BOSS … H_YV, H_BSM, H_LH, H_NS, H_MT, H_STD, H_HK, H_TL, H_TTD, H_THU, H_CTU, H_TMT)</summary>
+        static readonly string[] HD_SUBS = { "Boss thế giới", "Tàng Kiếm", "Chiến trường", "Vạn Kiếm Trũng", "Địa Huyền Cung", "Thái Nhất Tháp", "Lương Sơn", "Kiếm Đãng", "Boss sư môn", "Lan Hoa, Anh Tử", "Ngôi Sao, Bảo Hạp", "Mật thất sư môn", "Sát Thủ Đường", "Hoàng Kim", "Thế Lực", "Thông Thiên Đỉnh", "Thái Hư", "Cuối tuần", "Thiên Môn Trận" };
 
         Dim d; bool sheet, tall; double rev = -1, sig = -1;
         /// <summary>Khung ngoài: thẻ nổi khi chạm ô quà gắn vào đây</summary>
@@ -498,11 +498,11 @@ namespace LacKiem.Runtime.UI
             // Năm phó bản: tnth, yvh là bản Anh Hùng của Thái Nhất Tháp, Kiếm Đãng
             string pbk = k == "tnth" ? "tnt" : k == "yvh" ? "yv" : k;
             int pbi = pbk == "vkt" ? H_VKT : pbk == "dhc" ? H_DHC : pbk == "tnt" ? H_TNT : pbk == "ls" ? H_LS : pbk == "yv" ? H_YV : pbk == "ttd" ? H_TTD : pbk == "thu" ? H_THU : -1;
-            bool hd = k.StartsWith("boss", StringComparison.Ordinal) || k.StartsWith("tk", StringComparison.Ordinal) || k == "ct" || k == "bsm" || k == "lh" || k == "ns" || k == "hk" || k == "tl" || k == "tl0" || k == "tlqd" || k == "ctu" || pbi >= 0;
+            bool hd = k.StartsWith("boss", StringComparison.Ordinal) || k.StartsWith("tk", StringComparison.Ordinal) || k == "ct" || k == "tmt" || k == "bsm" || k == "lh" || k == "ns" || k == "hk" || k == "tl" || k == "tl0" || k == "tlqd" || k == "ctu" || pbi >= 0;
             if (k.StartsWith("sk", StringComparison.Ordinal)) { SkSeed(g, k); return "quests"; }
             Tab = hd ? T_HD : T_NV;
             SubOf[T_NV] = k == "phu" ? S_PHU : k == "ngay" ? S_NGAY : S_CHINH;
-            SubOf[T_HD] = pbi >= 0 ? pbi : k.StartsWith("tk", StringComparison.Ordinal) ? H_TK : k == "ct" ? H_CT : k == "bsm" ? H_BSM : k == "lh" ? H_LH : k == "ns" ? H_NS : k == "hk" ? H_HK : k.StartsWith("tl", StringComparison.Ordinal) ? H_TL : k == "ctu" ? H_CTU : H_BOSS;
+            SubOf[T_HD] = pbi >= 0 ? pbi : k.StartsWith("tk", StringComparison.Ordinal) ? H_TK : k == "ct" ? H_CT : k == "tmt" ? H_TMT : k == "bsm" ? H_BSM : k == "lh" ? H_LH : k == "ns" ? H_NS : k == "hk" ? H_HK : k.StartsWith("tl", StringComparison.Ordinal) ? H_TL : k == "ctu" ? H_CTU : H_BOSS;
             if (go == null) SelOf[S_CHINH] = SelOf[S_PHU] = SelOf[S_NGAY] = null;
             if (hd)
             {

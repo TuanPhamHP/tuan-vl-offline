@@ -190,6 +190,7 @@ namespace LacKiem.Sim
             if (c.Map == DiaHuyenCungGen.MAP) c.Map = DiaHuyenCungGen.TOWN;
             // Chiến trường không lưu: thoát game giữa trận thì lần sau đứng ở thành gần chiến trường (trận đó tính thua, đã mất lượt)
             if (c.Map == ChienTruong.MAP) c.Map = World.HubOf(ChienTruong.MAP);
+            if (c.Map == ThienMonTran.MAP) c.Map = World.HubOf(ThienMonTran.MAP);
             // Save đứng ở map của thế giới cũ (World.JX2_ONLY đóng các map đó): về thành JX2 có bãi hợp cấp, đứng ở điểm vào của thành
             if (!World.Open(c.Map)) c.Map = World.TownFor(c.Lvl);
             // Đồ cũ chưa có mẫu JX2 đổi sang đồ JX2 cùng ô, cùng cấp (cần bảng mẫu đã nạp, Data/Jx2Items)
@@ -231,7 +232,7 @@ namespace LacKiem.Sim
         public void Enter(string id, Pt at = null)
         {
             // Rời chiến trường bằng đường khác (thần hành, về thành): dọn trận trước khi đổi map
-            if (Bf != null && id != ChienTruong.MAP) BfClear();
+            if (Bf != null && id != BfMapId) BfClear();
             Map = GetMap(id); var c = C; c.Map = id;
             Robbers.Clear(); PcClear();
             var p = PathFind.NearestFree(Map, at ?? Map.Entry) ?? Map.Entry;

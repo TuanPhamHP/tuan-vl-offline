@@ -91,7 +91,7 @@ namespace LacKiem.Sim
             string npc = back ? (C.Quests.Has(id) ? Quests.ToOf(q) : q.Giver) : s?.Kind == "talk" || s?.Kind == "give" || s?.Kind == "choose" ? s.Npc
                 : s?.Kind == "sect" ? World.NpcOfRole(World.TownWith(Map.Def.Id, "sect"), "sect")?.Id
                 // Thắng trận chiến trường: tới người báo danh của phe mình (chưa có phe thì người của phe Tống)
-                : s?.Kind == "battle" ? ChienTruong.SignupOf(C.Side) : null;
+                : s?.Kind == "battle" ? (s.Map == ThienMonTran.MAP ? ThienMonTran.SIGNUP : ChienTruong.SignupOf(C.Side)) : null;
             string map = npc != null ? World.Npc(npc)?.Map : s?.Map;
             return new QuestSpot { Map = map != null && World.MAP.Has(map) ? map : World.HOME, Npc = npc };
         }
@@ -258,10 +258,13 @@ namespace LacKiem.Sim
             if (q.Steps != null) foreach (var s in q.Steps) { if (StepOn(s)) n += s.Fame; var o = PickOf(s); if (o != null) n += o.Fame; }
             return n;
         }
-        /// <summary>Thắng một trận chiến trường (Game.EndBattle gọi khi phe mình thắng): mọi bước 'battle' đang làm cộng một trận</summary>
-        void QuestBattleWon()
+        /// <summary>
+        /// Thắng một trận chiến trường ở bản đồ map (Game.EndBattle khi phe mình thắng Nhạn Môn Quan, Game.EndTmt khi phe mình đạt 1.000 điểm Thiên
+        /// Môn Trận): mọi bước 'battle' đang làm của đúng trận đó (QuestStep.Map; trống là Nhạn Môn Quan) cộng một trận
+        /// </summary>
+        void QuestBattleWon(string map)
         {
-            foreach (var id in C.Quests.Keys()) if (Qstep(id)?.Kind == "battle") Progress(id);
+            foreach (var id in C.Quests.Keys()) { var s = Qstep(id); if (s?.Kind == "battle" && (s.Map ?? ChienTruong.MAP) == map) Progress(id); }
         }
         /// <summary>Bước luyện tới cấp: lên đủ cấp thì qua bước (gọi khi người chơi lên cấp)</summary>
         void QuestLevel()
