@@ -592,7 +592,7 @@ namespace LacKiem.Runtime.UI
         /// <summary>
         /// Quà Tàng Kiếm (Game.StageClear, TkMobLoot, ClaimSeven): trùm mỗi ải chắc chắn một món bộ Tàng Kiếm theo lưu phái (tranh áo theo mức) hay
         /// thần binh, kèm linh thạch theo ải; quái thường, tinh anh có tỉ lệ rơi món như vậy; bộ tím của trùm ở mức cao nhất; Tàng Kiếm vàng của mọi
-        /// trùm (TangKiem.BOSS_HK_P), trùm ải 5 ở mức cao nhất quay thêm bảng vàng; đủ lượt trong ngày: kinh nghiệm, linh thạch khóa, Anh Hùng
+        /// trùm từ ải TangKiem.BOSS_HK_STAGE (TangKiem.BOSS_HK_P), trùm ải 5 ở mức cao nhất quay thêm bảng vàng; đủ lượt trong ngày: kinh nghiệm, linh thạch khóa, Anh Hùng
         /// Thiếp, Ma Tinh. Tranh trang bị là mẫu JX2 đúng ô, cấp cao nhất không vượt mức đang xem, hợp phái và giới của người chơi
         /// </summary>
         List<GiftGroup> TkGifts(Game g)
@@ -635,10 +635,11 @@ namespace LacKiem.Runtime.UI
                 }
             }
             r.Add(boss);
-            // Tàng Kiếm vàng (Game.GiveHk): mọi trùm ở mọi mức có TangKiem.BOSS_HK_P; trùm ải 5 ở mức cao nhất, người chơi từ cấp TangKiem.HK_LVL quay thêm
+            // Tàng Kiếm vàng (Game.GiveHk): trùm từ ải TangKiem.BOSS_HK_STAGE ở mọi mức có TangKiem.BOSS_HK_P; trùm ải 5 ở mức cao nhất, người chơi từ
+            // cấp TangKiem.HK_LVL quay thêm
             {
                 bool top = tier >= TangKiem.TIERS[TangKiem.TIERS.Length - 1];
-                var hk = new GiftGroup { Title = "Tàng Kiếm vàng", Note = top ? $"{Fmt.Num(TangKiem.BOSS_HK_P * 100)}%, trùm ải 5 thêm lượt" : $"mỗi trùm {Fmt.Num(TangKiem.BOSS_HK_P * 100)}%" };
+                var hk = new GiftGroup { Title = "Tàng Kiếm vàng", Note = $"trùm từ ải {TangKiem.BOSS_HK_STAGE} {Fmt.Num(TangKiem.BOSS_HK_P * 100)}%" + (top ? ", trùm ải 5 thêm lượt" : "") };
                 foreach (var d in TangKiem.HK_DROP) hk.Gifts.Add(GearGift(g, Jx2Items.Get(TangKiem.HkTpl(d.Tpl, g.C.Gender)), TangKiem.HK_Q, "Tàng Kiếm vàng của trùm"));
                 r.Add(hk);
             }

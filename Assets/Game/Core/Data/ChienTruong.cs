@@ -93,6 +93,8 @@ namespace LacKiem.Data
         /// 27/12/2026). Game chỉ có trận chính nên mọi trận đều tính
         /// </summary>
         public const double XP_DAY_JX2 = 5000000;
+        /// <summary>Chủ dự án 28/12/2026: kinh nghiệm của lần nhận thưởng đầu tiên trong ngày (đã gồm XP_DAY_JX2) không dưới chừng này</summary>
+        public const double XP_DAY_MIN = 5000000;
 
         /// <summary>Thưởng cuối trận của một người (BT_EndBattle)</summary>
         public sealed class EndAward { public double Result, Public, Pts, Merit, Xp; }

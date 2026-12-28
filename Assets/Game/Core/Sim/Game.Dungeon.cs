@@ -841,12 +841,13 @@ namespace LacKiem.Sim
             // Hộp Quà Sự Kiện (Game.SuKienThang.cs, ksg_system_listener.lua)
             SktGive(SuKienThang.SRC_DUN, "Qua ải " + TangKiem.STAGE_NAME[d.Stage]);
             // Thưởng boss (chủ dự án 27/12/2026): chắc chắn một món thần binh hay bộ Tàng Kiếm theo lưu phái; bộ tím đúng mẫu server vẫn có tỉ lệ ở mức
-            // cao nhất (người chơi từ cấp 70); mọi boss TangKiem.BOSS_HK_P một món Tàng Kiếm vàng, trùm ải 5 quay thêm bảng vàng của server; linh thạch
+            // cao nhất (người chơi từ cấp 70); boss từ ải TangKiem.BOSS_HK_STAGE có TangKiem.BOSS_HK_P một món Tàng Kiếm vàng, trùm ải 5 quay thêm bảng
+            // vàng của server; linh thạch
             // thường theo ải. Không còn món ngẫu nhiên phẩm thường
             string good = "Đồ quý của " + TangKiem.MOBS[TangKiem.BOSS[d.Stage]].Name;
             if (TangKiem.GoodOn(d.Lvl, C.Lvl) && DunRng.Chance(TangKiem.BossGoodP(C.Lvl))) GiveTkTpl(Jx2Items.Get(TangKiem.GoodTpl(d.Stage, C.Gender)), TangKiem.GOOD_Q, good);
             TkLootItem(d, good);
-            if (DunRng.Chance(TangKiem.BOSS_HK_P)) GiveHk(TangKiem.HkTpl(TangKiem.HkAny(DunRng.Next()), C.Gender), d.Stage);
+            if (d.Stage >= TangKiem.BOSS_HK_STAGE && DunRng.Chance(TangKiem.BOSS_HK_P)) GiveHk(TangKiem.HkTpl(TangKiem.HkAny(DunRng.Next()), C.Gender), d.Stage);
             if (TangKiem.HkOn(d.Stage, d.Lvl, C.Lvl)) { var hk = TangKiem.HkRoll(DunRng.Next(), C.Lvl); if (hk != null) GiveHk(TangKiem.HkTpl(hk, C.Gender)); }
             double lst = TangKiem.STAGE_LST.TryGetValue(d.Stage, out var lv0) ? lv0 : 0;
             if (lst > 0) { C.LsT += lst; Emit(new LootEvent { Kind = "stone", Text = Js.Grp(lst) + " linh thạch", N = lst, Q = 4 }); Log($"{good}: nhận {Js.Grp(lst)} linh thạch.", "good"); }

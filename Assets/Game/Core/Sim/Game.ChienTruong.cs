@@ -240,11 +240,13 @@ namespace LacKiem.Sim
             // Bát Quái: 1 Hào Thạch vào Tụ Linh Đỉnh theo cấp nhân vật (sign_up_primary_npc.lua; RNG riêng, Game.BatQuai.Rut.cs)
             BqBattleLuot();
             double day = Economy.DayOf(c.Epoch), xp = 0;
-            // Lần nhận thưởng đầu tiên trong ngày: kinh nghiệm trận nhân Quân Công Chương, rồi thêm 5.000.000 kinh nghiệm JX2 không nhân (get_all_award)
+            // Lần nhận thưởng đầu tiên trong ngày: kinh nghiệm trận nhân Quân Công Chương, rồi thêm 5.000.000 kinh nghiệm JX2 không nhân (get_all_award);
+            // cả phần không dưới ChienTruong.XP_DAY_MIN (chủ dự án 28/12/2026)
             if (c.Mats[ChienTruong.K_XP] != day)
             {
                 c.Mats[ChienTruong.K_XP] = day;
                 xp = Js.Round(aw.Xp * World.XpNeed(c.Lvl, c.Rebirth) * LatVat.QC_XP[qc]) + WorldBoss.Xp(ChienTruong.XP_DAY_JX2, c.Lvl, c.Rebirth);
+                if (c.Lvl < World.LEVEL_MAX) xp = Math.Max(xp, ChienTruong.XP_DAY_MIN);
             }
             Log($"Thưởng chiến trường: {Js.Grp(aw.Pts)} điểm tích lũy, {Js.Grp(merit)} công trạng" + (xp > 0 ? $", {Js.Grp(xp)} kinh nghiệm" : "") + $", {Js.Grp(hc + hcK)} Huân chương anh hùng"
                 + (qc > 0 ? $" (dùng {ItemLooks.Goods(LatVat.QC[qc]).Name})" : "") + $" (tích cực {Js.Grp(Math.Min(ChienTruong.ACT_MAX, b.Act))}%).", "good");

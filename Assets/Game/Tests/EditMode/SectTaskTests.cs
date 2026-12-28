@@ -177,12 +177,13 @@ namespace LacKiem.Tests
         public void KinhNghiemSuMonTheoCap()
         {
             // Tới cấp 60: 4% một cấp, không dưới 20.000; trên cấp 60: 3% một cấp cộng 500 × cấp (chủ dự án 25/12/2026)
-            Assert.AreEqual(20000, Economy.SumonXp(10, 0, false), "4% của 41.265 dưới mức tối thiểu");
-            Assert.AreEqual(60000, Economy.SumonXp(10, 0, true), "việc khép vòng gấp 3");
-            Assert.AreEqual(Js.Round(World.XpNeed(40) * 0.04), Economy.SumonXp(40, 0, false));
-            Assert.AreEqual(Js.Round(World.XpNeed(60) * 0.04), Economy.SumonXp(60, 0, false), "cấp 60 vẫn tính 4%");
-            Assert.AreEqual(Js.Round(World.XpNeed(61) * 0.03 + 500 * 61), Economy.SumonXp(61, 0, false));
-            Assert.AreEqual(Js.Round((World.XpNeed(100) * 0.03 + 500 * 100) * 3), Economy.SumonXp(100, 0, true));
+            // Chủ dự án 28/12/2026: mọi việc nhân 3 kinh nghiệm
+            Assert.AreEqual(60000, Economy.SumonXp(10, 0, false), "4% của 41.265 dưới mức tối thiểu, nhân 3");
+            Assert.AreEqual(180000, Economy.SumonXp(10, 0, true), "việc khép vòng gấp 3, nhân 3");
+            Assert.AreEqual(Js.Round(World.XpNeed(40) * 0.04 * 3), Economy.SumonXp(40, 0, false));
+            Assert.AreEqual(Js.Round(World.XpNeed(60) * 0.04 * 3), Economy.SumonXp(60, 0, false), "cấp 60 vẫn tính 4%");
+            Assert.AreEqual(Js.Round((World.XpNeed(61) * 0.03 + 500 * 61) * 3), Economy.SumonXp(61, 0, false));
+            Assert.AreEqual(Js.Round((World.XpNeed(100) * 0.03 + 500 * 100) * 3 * 3), Economy.SumonXp(100, 0, true));
         }
 
         [Test]

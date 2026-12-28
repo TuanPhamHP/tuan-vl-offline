@@ -420,8 +420,8 @@ namespace LacKiem.Sim
             Log($"Nhận truy nã lần {Js.Grp(a)} hôm nay: {Js.Grp(c.Bounty.Need)} {World.MOBS[cp.Mob].Name}.", "quest"); Rev++; return true;
         }
         /// <summary>
-        /// Thưởng nếu trả lệnh đang nhận lúc này: kinh nghiệm bằng số con phải hạ nhân kinh nghiệm một con quái cùng cấp nhân vật; lần lớn
-        /// (bội của BOUNTY_BIG) thêm BOUNTY_BIG_BAC bạc × thứ tự lần
+        /// Thưởng nếu trả lệnh đang nhận lúc này: kinh nghiệm bằng số con phải hạ nhân kinh nghiệm một con quái cùng cấp nhân vật, nhân
+        /// BOUNTY_XP_K; linh thạch theo thứ tự lần (Economy.BountyLsT); lần lớn (bội của BOUNTY_BIG) thêm BOUNTY_BIG_BAC bạc × thứ tự lần
         /// </summary>
         public BountyReward BountyReward()
         {
@@ -429,9 +429,9 @@ namespace LacKiem.Sim
             double money = 40 + l * 26 + (big ? Economy.Bac(Economy.BOUNTY_BIG_BAC * a) : 0);
             return new BountyReward
             {
-                Xp = Js.Round(World.MobXp(l) * C.Bounty.Need), Money = Js.Round(money * (big ? Economy.BOUNTY_BIG_MONEY_K : Economy.BOUNTY_MONEY_K)),
+                Xp = Js.Round(World.MobXp(l) * C.Bounty.Need * Economy.BOUNTY_XP_K), Money = Js.Round(money * (big ? Economy.BOUNTY_BIG_MONEY_K : Economy.BOUNTY_MONEY_K)),
                 Iron = 3 + Math.Floor(l / 5), LsK = Economy.STONE_BOUNTY,
-                Boxes = big ? Economy.BOUNTY_BIG_BOX : 0, LsT = big ? Economy.BOUNTY_BIG_LST : 0, TuVi = big ? Economy.BOUNTY_BIG_TUVI : 0, TieuY = big ? Economy.BOUNTY_BIG_TIEUY : 0,
+                Boxes = big ? Economy.BOUNTY_BIG_BOX : 0, LsT = Economy.BountyLsT(a, big), TuVi = big ? Economy.BOUNTY_BIG_TUVI : 0, TieuY = big ? Economy.BOUNTY_BIG_TIEUY : 0,
             };
         }
         /// <summary>
@@ -467,7 +467,7 @@ namespace LacKiem.Sim
             bool bhBig = BountyNth() == Economy.BOUNTY_BIG;
             var r = BountyReward(); c.Bounty.On = false; c.Bounty.Done = c.Bounty.Done + 1; c.Money += r.Money; c.Iron += r.Iron; c.LsK += r.LsK;
             BountyDay(); c.Mats[Economy.K_BOUNTY_N] = BountyToday() + 1; c.Mats.Delete(Economy.K_BOUNTY_NTH);
-            // Lệnh lớn: linh thạch, điểm luyện, Điểm Tiếu Y, hộp nguyên liệu sự kiện (chủ dự án 27/12/2026)
+            // Linh thạch mỗi lệnh (chủ dự án 28/12/2026); lệnh lớn thêm điểm luyện, Điểm Tiếu Y, hộp nguyên liệu sự kiện (chủ dự án 27/12/2026)
             string extra = "";
             if (r.LsT > 0) { c.LsT += r.LsT; extra += ", " + Js.Grp(r.LsT) + " linh thạch"; }
             if (r.TuVi > 0) { c.TuVi = Math.Min(TuViMax, c.TuVi + r.TuVi); extra += ", " + Js.Grp(r.TuVi) + " điểm luyện"; }

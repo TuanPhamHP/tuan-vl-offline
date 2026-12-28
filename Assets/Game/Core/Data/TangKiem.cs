@@ -39,10 +39,11 @@ namespace LacKiem.Data
         /// <summary>
         /// Quái và boss trong Tàng Kiếm không rơi đồ thường, tiền, thuốc, tinh thiết, linh thạch khóa (Game.KillMob bỏ qua). Quái thường MOB_ITEM_P,
         /// tinh anh ELITE_ITEM_P rơi một món: thần binh (phẩm TB_Q, ô ngẫu nhiên) hay một món bộ Tàng Kiếm theo lưu phái, mỗi bên một nửa khi lưu phái
-        /// có bộ. Boss ải chắc chắn một món như vậy, BOSS_HK_P một món Tàng Kiếm vàng (trùm ải 5 vẫn quay thêm bảng HK_DROP), và linh thạch thường
-        /// theo ải (STAGE_LST) một lần khi hạ
+        /// có bộ. Boss ải chắc chắn một món như vậy, boss từ ải BOSS_HK_STAGE BOSS_HK_P một món Tàng Kiếm vàng (chủ dự án 28/12/2026: 5% từ ải 3, trước
+        /// là 2% mọi ải; trùm ải 5 vẫn quay thêm bảng HK_DROP), và linh thạch thường theo ải (STAGE_LST) một lần khi hạ
         /// </summary>
-        public const double MOB_ITEM_P = 0.02, ELITE_ITEM_P = 0.10, BOSS_HK_P = 0.02, TB_Q = 4, TB_SET_P = 0.5;
+        public const double MOB_ITEM_P = 0.02, ELITE_ITEM_P = 0.10, BOSS_HK_P = 0.05, TB_Q = 4, TB_SET_P = 0.5;
+        public const int BOSS_HK_STAGE = 3;
         /// <summary>Linh thạch thường khi hạ boss ải 1..5: 1, 3, 5, 7, 7</summary>
         public static readonly Dictionary<int, double> STAGE_LST = new Dictionary<int, double> { [1] = 1, [2] = 3, [3] = 5, [4] = 7, [5] = 7 };
         /// <summary>Một món Tàng Kiếm vàng theo trọng số mức 80 của HK_DROP, không xét mức và cấp (r trong [0, 1))</summary>
@@ -164,12 +165,14 @@ namespace LacKiem.Data
             new double[] { 200000, 260000, 340000, 440000, 600000 }, new double[] { 300000, 390000, 510000, 660000, 900000 },
         };
         public const double SCORE_TIME = 0.5;
-        /// <summary>Điểm tích lũy mỗi người nhận khi qua ải stage ở mức tier</summary>
+        /// <summary>Chủ dự án 28/12/2026: điểm tích lũy mỗi ải nhân SCORE_MUL</summary>
+        public const double SCORE_MUL = 50;
+        /// <summary>Điểm tích lũy mỗi người nhận khi qua ải stage ở mức tier (đã nhân SCORE_MUL)</summary>
         public static double StageScore(double tier, int stage)
         {
             int row = System.Math.Max(0, System.Math.Min(BONUS.Length - 1, (int)(tier / 10) - 3)); if (stage < 1 || stage > BONUS[row].Length) return 0;
             double total = 0; for (int k = 0; k < stage; k++) total += BONUS[row][k] / 100;
-            return Js.Round(total / (MIN_PARTY * stage) * (1.2 - SCORE_TIME) * (15 + stage * 1.5) / 10);
+            return Js.Round(total / (MIN_PARTY * stage) * (1.2 - SCORE_TIME) * (15 + stage * 1.5) / 10) * SCORE_MUL;
         }
         /// <summary>Đổi điểm ở Sứ giả (GS_EnterTaskTalk_6): Bội 5x của lưu phái mình 100.000 điểm, Bội 7x 500.000; lưu phái 23, 29, 30 và lưu phái chưa có bộ bị từ chối</summary>
         public const double BOI_5X = 100000, BOI_7X = 500000;

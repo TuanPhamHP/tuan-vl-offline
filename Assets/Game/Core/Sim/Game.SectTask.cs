@@ -11,7 +11,7 @@ namespace LacKiem.Sim
     /// <summary>Thưởng của việc sư môn đang làm nếu trả lúc này; Round là việc khép vòng (kinh nghiệm và điểm đã gồm phần thưởng vòng)</summary>
     public class SectTaskReward
     {
-        public double Xp, Money, Pts, LsT;
+        public double Xp, Money, Pts, LsT, TuVi;
         public bool Round;
     }
 
@@ -117,7 +117,7 @@ namespace LacKiem.Sim
         public SectTaskReward SectTaskReward()
         {
             var c = C; bool round = Sumon.Streak + 1 >= Economy.SUMON_ROUND;
-            return new SectTaskReward { Xp = Economy.SumonXp(c.Lvl, c.Rebirth, round), Money = Economy.SumonMoney(c.Lvl), Pts = Economy.SumonPts(round) * SmLenhKyMul, LsT = round ? Economy.SUMON_ROUND_LST : 0, Round = round };
+            return new SectTaskReward { Xp = Economy.SumonXp(c.Lvl, c.Rebirth, round), Money = Economy.SumonMoney(c.Lvl), Pts = Economy.SumonPts(round) * SmLenhKyMul, LsT = round ? Economy.SUMON_ROUND_LST : 0, TuVi = Economy.SUMON_TUVI, Round = round };
         }
         /// <summary>Trả việc sư môn đã đủ số ở sứ giả môn phái của bất kỳ thành nào</summary>
         public bool TurnInSectTask()
@@ -126,7 +126,8 @@ namespace LacKiem.Sim
             SumonDay(); var r = SectTaskReward();
             t.On = false; s.Today++; s.Done++; s.Streak = r.Round ? 0 : s.Streak + 1; if (r.Round) s.Rounds++;
             c.Money += r.Money; c.LsT += r.LsT; GainSumon(r.Pts); if (r.Round) GainFame(Economy.SUMON_ROUND_FAME);
-            Log("Trả việc sư môn: " + Js.Grp(r.Xp) + " kinh nghiệm, " + Economy.Money(r.Money) + ", " + Js.Grp(r.Pts) + " điểm sư môn."
+            double tuvi = Math.Max(0, Math.Min(TuViMax - c.TuVi, r.TuVi)); c.TuVi += tuvi;
+            Log("Trả việc sư môn: " + Js.Grp(r.Xp) + " kinh nghiệm, " + Economy.Money(r.Money) + ", " + Js.Grp(r.Pts) + " điểm sư môn" + (tuvi > 0 ? ", " + Js.Grp(tuvi) + " điểm luyện" : "") + "."
                 + (r.Round ? " Khép một vòng " + Js.Grp(Economy.SUMON_ROUND) + " việc, sư môn thưởng thêm, được " + Js.Grp(Economy.SUMON_ROUND_FAME) + " danh vọng và " + Js.Grp(r.LsT) + " linh thạch." : ""), "quest");
             GainXp(r.Xp); SumonBookEvent(); NdAdd(NangDong.SUMON);
             // Phần thưởng đặc biệt của việc sư môn: mật tịch sơ cấp, phổ thông cao (task_head.lua PayAward; Sim/Game.MatTichNguon.cs)

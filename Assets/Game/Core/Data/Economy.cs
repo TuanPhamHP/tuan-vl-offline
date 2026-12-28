@@ -106,6 +106,8 @@ namespace LacKiem.Data
         /// SUMON_XP_HIGH một cấp cộng SUMON_XP_LVL × cấp
         /// </summary>
         public const double SUMON_XP_MIN = 20000, SUMON_HIGH_LVL = 60, SUMON_XP_HIGH = 0.03, SUMON_XP_LVL = 500;
+        /// <summary>Chủ dự án 28/12/2026: kinh nghiệm mỗi việc (cả việc khép vòng) nhân SUMON_XP_MUL, mỗi việc thêm SUMON_TUVI điểm luyện (không quá trần tu vi)</summary>
+        public const double SUMON_XP_MUL = 3, SUMON_TUVI = 100;
         /// <summary>Việc khép vòng (việc thứ SUMON_ROUND liên tiếp): kinh nghiệm nhân lên, điểm sư môn và linh thạch cộng thêm</summary>
         public const double SUMON_ROUND_XP = 3, SUMON_ROUND_PTS = 50, SUMON_ROUND_LST = 1;
         /// <summary>Danh vọng khi khép một vòng việc sư môn (ngân sách danh vọng mỗi ngày, diem-va-tui.md mục 2.4)</summary>
@@ -120,7 +122,7 @@ namespace LacKiem.Data
         {
             double need = World.XpNeed(lvl, rebirth);
             double xp = lvl > SUMON_HIGH_LVL ? need * SUMON_XP_HIGH + SUMON_XP_LVL * lvl : Math.Max(SUMON_XP_MIN, need * SUMON_XP);
-            return Js.Round(xp * (round ? SUMON_ROUND_XP : 1));
+            return Js.Round(xp * (round ? SUMON_ROUND_XP : 1) * SUMON_XP_MUL);
         }
         public static double SumonMoney(double lvl) => SUMON_MONEY + SUMON_MONEY_LVL * lvl;
         public static double SumonPts(bool round) => SUMON_PTS + (round ? SUMON_ROUND_PTS : 0);
@@ -216,9 +218,16 @@ namespace LacKiem.Data
         public const double BOUNTY_BIG = 5, BOUNTY_BIG_KILL = 20, BOUNTY_BIG_BAC = 22, BOUNTY_KILL_MIN = 20, BOUNTY_KILL_MAX = 30;
         /// <summary>
         /// Chủ dự án 27/12/2026: lệnh thường nhân tiền thưởng BOUNTY_MONEY_K; lệnh lớn (bội của BOUNTY_BIG) nhân BOUNTY_BIG_MONEY_K và thêm
-        /// BOUNTY_BIG_BOX hộp nguyên liệu sự kiện, BOUNTY_BIG_LST linh thạch, BOUNTY_BIG_TUVI điểm luyện, BOUNTY_BIG_TIEUY Điểm Tiếu Y
+        /// BOUNTY_BIG_BOX hộp nguyên liệu sự kiện, BOUNTY_BIG_TUVI điểm luyện, BOUNTY_BIG_TIEUY Điểm Tiếu Y
         /// </summary>
-        public const double BOUNTY_MONEY_K = 3, BOUNTY_BIG_MONEY_K = 1.3, BOUNTY_BIG_BOX = 5, BOUNTY_BIG_LST = 1, BOUNTY_BIG_TUVI = 50, BOUNTY_BIG_TIEUY = 3;
+        public const double BOUNTY_MONEY_K = 3, BOUNTY_BIG_MONEY_K = 1.3, BOUNTY_BIG_BOX = 5, BOUNTY_BIG_TUVI = 50, BOUNTY_BIG_TIEUY = 3;
+        /// <summary>
+        /// Chủ dự án 28/12/2026: kinh nghiệm truy nã nhân BOUNTY_XP_K; mỗi lệnh BOUNTY_LST linh thạch, lệnh lớn thứ a (bội của BOUNTY_BIG) thay bằng
+        /// max(floor(1 + a / BOUNTY_BIG_LST_DIV), BOUNTY_BIG_LST_MIN): lệnh 10 được 4, lệnh 100 được 6
+        /// </summary>
+        public const double BOUNTY_XP_K = 1.15, BOUNTY_LST = 2, BOUNTY_BIG_LST_DIV = 20, BOUNTY_BIG_LST_MIN = 4;
+        /// <summary>Linh thạch thưởng khi trả lệnh truy nã thứ a trong ngày</summary>
+        public static double BountyLsT(double a, bool big) => big ? Math.Max(Math.Floor(1 + a / BOUNTY_BIG_LST_DIV), BOUNTY_BIG_LST_MIN) : BOUNTY_LST;
         /// <summary>Khóa trong c.Mats (không đổi hình dạng save): ngày GMT+7 của bộ đếm, số lần đã trả hôm đó, thứ tự trong ngày của truy nã đang nhận</summary>
         public const string K_BOUNTY_DAY = "truy_na_ngay", K_BOUNTY_N = "truy_na_lan", K_BOUNTY_NTH = "truy_na_thu";
         public static double StoneQuest(double questIdx) => 2 + Math.Floor(questIdx / 3);

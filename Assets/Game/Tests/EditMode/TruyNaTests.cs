@@ -39,11 +39,14 @@ namespace LacKiem.Tests
                 if (a % 5 == 0) Assert.AreEqual(20 * a, b.Need, "lần lớn " + a + " hạ 20 × số lần");
                 else Assert.That(b.Need, Is.InRange(20, 30), "lần " + a);
                 b.N = b.Need; var r = g.BountyReward();
-                Assert.AreEqual(Js.Round(World.MobXp(c.Lvl) * b.Need), r.Xp, "kinh nghiệm lần " + a);
-                // Chủ dự án 27/12/2026: lệnh thường gấp ba tiền, lệnh lớn thêm 30% tiền cùng 5 hộp nguyên liệu, 1 linh thạch, 50 điểm luyện, 3 Điểm Tiếu Y
+                // Chủ dự án 28/12/2026: kinh nghiệm nhân 1,15
+                Assert.AreEqual(Js.Round(World.MobXp(c.Lvl) * b.Need * 1.15), r.Xp, "kinh nghiệm lần " + a);
+                // Chủ dự án 27/12/2026: lệnh thường gấp ba tiền, lệnh lớn thêm 30% tiền cùng 5 hộp nguyên liệu, 50 điểm luyện, 3 Điểm Tiếu Y. Chủ dự án
+                // 28/12/2026: mỗi lệnh 2 linh thạch, lệnh lớn thứ a được max(floor(1 + a / 20), 4)
                 bool big = a % 5 == 0;
                 Assert.AreEqual(Js.Round((40 + 26 * c.Lvl + (big ? Economy.Bac(22 * a) : 0)) * (big ? 1.3 : 3)), r.Money, "tiền lần " + a);
-                Assert.IsTrue(big ? r.Boxes == 5 && r.LsT == 1 && r.TuVi == 50 && r.TieuY == 3 : r.Boxes == 0 && r.LsT == 0 && r.TuVi == 0 && r.TieuY == 0, "quà thêm lần " + a);
+                Assert.AreEqual(big ? Math.Max(Math.Floor(1 + a / 20.0), 4) : 2, r.LsT, "linh thạch lần " + a);
+                Assert.IsTrue(big ? r.Boxes == 5 && r.TuVi == 50 && r.TieuY == 3 : r.Boxes == 0 && r.TuVi == 0 && r.TieuY == 0, "quà thêm lần " + a);
                 double m0 = c.Money, lst0 = c.LsT, tv0 = c.TuVi, ty0 = c.Mats[ThoiTrang.K_PTS], bx0 = g.GoodsHave(SuKienThang.HOP, false);
                 Assert.IsTrue(g.TurnInBounty()); Assert.AreEqual(m0 + r.Money, c.Money);
                 Assert.AreEqual(lst0 + r.LsT, c.LsT); Assert.AreEqual(Math.Min(g.TuViMax, tv0 + r.TuVi), c.TuVi); Assert.AreEqual(ty0 + r.TieuY, c.Mats[ThoiTrang.K_PTS]);
@@ -55,6 +58,8 @@ namespace LacKiem.Tests
             c.Epoch = mid - 1000; Assert.AreEqual(55, g.BountyToday(), "23:59:59 vẫn là hôm nay");
             c.Epoch = mid + 1000; Assert.AreEqual(0, g.BountyToday()); Assert.IsNull(g.BountyWhy());
             AtBounty(g); Assert.IsTrue(g.AcceptBounty()); Assert.AreEqual(1, g.BountyNth());
+            // Hai ví dụ chủ dự án đưa: lệnh 10 được 4 linh thạch, lệnh 100 được 6
+            Assert.AreEqual(4, Economy.BountyLsT(10, true)); Assert.AreEqual(6, Economy.BountyLsT(100, true)); Assert.AreEqual(2, Economy.BountyLsT(7, false));
         }
 
         [Test]

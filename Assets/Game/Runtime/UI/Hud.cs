@@ -1318,7 +1318,7 @@ namespace LacKiem.Runtime
                         else { Say(today); Say($"Đang truy nã {World.MOBS[c.Bounty.Mob]?.Name}: {Fmt.Num(c.Bounty.N)}/{Fmt.Num(c.Bounty.Need)}."); }
                         // Truy nã sát thủ (thứ Hai tới thứ Năm, 20 tới 24 giờ; HudMatThat.cs)
                         StKillerBox(g, Say, Why);
-                        if (c.Bounty.On) { var br = g.BountyReward(); Say($"Thưởng: {Fmt.Num(br.Xp)} kinh nghiệm, {Fmt.Money(br.Money)}, {Fmt.Num(br.Iron)} tinh thiết, {Fmt.Num(br.LsK)} linh thạch khóa" + (br.LsT > 0 ? $", {Fmt.Num(br.LsT)} linh thạch, {Fmt.Num(br.TuVi)} điểm luyện, {Fmt.Num(br.TieuY)} Điểm Tiếu Y, {Fmt.Num(br.Boxes)} {ItemLooks.Goods(SuKienThang.HOP)?.Name}" : "") + "."); }
+                        if (c.Bounty.On) { var br = g.BountyReward(); Say($"Thưởng: {Fmt.Num(br.Xp)} kinh nghiệm, {Fmt.Money(br.Money)}, {Fmt.Num(br.Iron)} tinh thiết, {Fmt.Num(br.LsK)} linh thạch khóa" + (br.LsT > 0 ? $", {Fmt.Num(br.LsT)} linh thạch" : "") + (br.TuVi > 0 ? $", {Fmt.Num(br.TuVi)} điểm luyện, {Fmt.Num(br.TieuY)} Điểm Tiếu Y, {Fmt.Num(br.Boxes)} {ItemLooks.Goods(SuKienThang.HOP)?.Name}" : "") + "."); }
                         break;
                 }
             }
@@ -1366,7 +1366,7 @@ namespace LacKiem.Runtime
             }
             else
             {
-                var r = g.SectTaskReward(); string rw = $"{Fmt.Num(r.Xp)} kinh nghiệm, {Fmt.Money(r.Money)}, {Fmt.Num(r.Pts)} điểm sư môn" + (r.LsT > 0 ? $", {Fmt.Num(r.LsT)} linh thạch" : "") + (r.Round ? " (đã gồm thưởng khép vòng)" : "");
+                var r = g.SectTaskReward(); string rw = $"{Fmt.Num(r.Xp)} kinh nghiệm, {Fmt.Money(r.Money)}, {Fmt.Num(r.Pts)} điểm sư môn" + (r.TuVi > 0 ? $", {Fmt.Num(r.TuVi)} điểm luyện" : "") + (r.LsT > 0 ? $", {Fmt.Num(r.LsT)} linh thạch" : "") + (r.Round ? " (đã gồm thưởng khép vòng)" : "");
                 var row = sh.Task(g.SectTaskSay());
                 if (g.SectTaskReady) row.Gold("Trả việc sư môn", () => g.TurnInSectTask());
                 row.Drop(sectDrop ? "Bấm lần nữa để bỏ việc (chuỗi về 0)" : "Bỏ việc đang làm", () => { if (sectDrop) { sectDrop = false; g.AbandonSectTask(); } else { sectDrop = true; npcRev = -1; } });

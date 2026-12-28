@@ -216,7 +216,7 @@ namespace LacKiem.Tests
             Assert.That(g.DuaThuWhy(da), Does.Contain("Đưa thư"), "chưa xong việc Đưa thư của chuỗi Tân thủ thì chưa nhận");
             c.Qdone.Add(DuaThu.AFTER);
             Assert.That(g.DuaThuAvail()); Assert.That(g.DuaThuWhy(da), Is.Null);
-            double money0 = c.Money;
+            double money0 = c.Money, lst0 = c.LsT;
             for (int i = 1; i <= DuaThu.PER_DAY; i++)
             {
                 At(da); Assert.That(g.DuaThuTake(da), "lần " + i);
@@ -227,10 +227,13 @@ namespace LacKiem.Tests
                 Assert.That(g.DuaThuTo(), Is.Null); Assert.That(g.DuaThuDone(), Is.EqualTo(i));
                 if (c.Lvl == lv0) Assert.That(c.Xp - xp0, Is.EqualTo(Js.Round(World.XpNeed(lv0) * DuaThu.XP_K)).Within(1), "2% một cấp");
             }
-            Assert.That(c.Money - money0, Is.GreaterThanOrEqualTo(DuaThu.PER_DAY * Js.Round(DuaThu.Money(20))), "mỗi lần 3 lần tiền truy nã cộng 1 bạc × cấp");
-            Assert.AreEqual(3 * (40 + 26 * 20) + Economy.Bac(20), DuaThu.Money(20));
-            Assert.That(g.GoodsHave(DuaThu.CHEST, true), Is.EqualTo(1), "lần thứ 10 được Rương đưa thư");
-            At(da); Assert.That(g.DuaThuWhy(da), Does.Contain("đủ"), "mỗi ngày 10 lần");
+            Assert.That(c.Money - money0, Is.GreaterThanOrEqualTo(DuaThu.PER_DAY * Js.Round(DuaThu.Money(20))), "mỗi lần 3 lần tiền truy nã cộng 1 bạc × cấp, nhân 30");
+            Assert.AreEqual((3 * (40 + 26 * 20) + Economy.Bac(20)) * 30, DuaThu.Money(20));
+            Assert.AreEqual(20, DuaThu.PER_DAY);
+            Assert.That(g.GoodsHave(DuaThu.CHEST, true), Is.EqualTo(1), "lần thứ 20 được Rương đưa thư");
+            Assert.That(g.GoodsHave(NangDong.RUONG_NC, true), Is.EqualTo(2), "lần thứ 10 và 20 mỗi lần một Hộp Mù Ngự Các");
+            Assert.That(c.LsT - lst0, Is.EqualTo(2 * DuaThu.BONUS_LST), "lần thứ 10 và 20 mỗi lần 5 linh thạch (cấp 20 không có linh thạch mỗi lá)");
+            At(da); Assert.That(g.DuaThuWhy(da), Does.Contain("đủ"), "mỗi ngày 20 lần");
             // Nhiệm vụ ngày: đặt lại lúc 00:00 giờ Việt Nam (GMT+7). 23:59:59 vẫn là hôm nay, 00:00:01 là ngày mới
             double midnight = (Economy.DayOf(c.Epoch) + 1) * 86400e3 - Economy.TZ_OFFSET_H * 3600e3;
             c.Epoch = midnight - 1000; Assert.That(g.DuaThuDone(), Is.EqualTo(DuaThu.PER_DAY), "23:59:59 vẫn tính hôm nay");
@@ -238,7 +241,7 @@ namespace LacKiem.Tests
             // Trên cấp 60: 1% một cấp và 1 linh thạch thay tiền truy nã; cấp nào cũng thêm 1 bạc × cấp (25/12/2026)
             c.Lvl = 70; g.Refresh(); Assert.That(g.DuaThuTake(da)); var t2 = g.DuaThuTo(); At(t2);
             double m1 = c.Money, s1 = c.LsT, x1 = c.Xp; g.Talk(t2);
-            Assert.That(c.Money, Is.EqualTo(m1 + Economy.Bac(70))); Assert.That(c.LsT, Is.EqualTo(s1 + 1));
+            Assert.That(c.Money, Is.EqualTo(m1 + Economy.Bac(70) * DuaThu.MONEY_MUL)); Assert.That(c.LsT, Is.EqualTo(s1 + 1));
             Assert.That(c.Xp - x1, Is.EqualTo(Js.Round(World.XpNeed(70) * DuaThu.XP_K_HIGH)).Within(1));
             // Mở rương: đúng năm loại thưởng, tỉ lệ gần bảng đã chốt
             string ck = Shops.MatKey(DuaThu.CHEST, true); c.Mats[ck] = 2000; int lst10 = 0, lst100 = 0, pill = 0, seed = 0, xp = 0;

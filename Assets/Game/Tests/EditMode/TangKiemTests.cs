@@ -102,7 +102,7 @@ namespace LacKiem.Tests
         public void RoiDoChiThanBinhVaLinhThach()
         {
             CollectionAssert.AreEqual(new double[] { 1, 3, 5, 7, 7 }, Enumerable.Range(1, 5).Select(s => TangKiem.STAGE_LST[s]).ToArray());
-            Assert.IsTrue(TangKiem.MOB_ITEM_P == 0.02 && TangKiem.ELITE_ITEM_P == 0.10 && TangKiem.BOSS_HK_P == 0.02 && TangKiem.TB_Q == 4);
+            Assert.IsTrue(TangKiem.MOB_ITEM_P == 0.02 && TangKiem.ELITE_ITEM_P == 0.10 && TangKiem.BOSS_HK_P == 0.05 && TangKiem.BOSS_HK_STAGE == 3 && TangKiem.TB_Q == 4);
             var g = Hero(); var c = g.C; g.Chat("pt đi tàng kiếm"); var d = g.Dungeon; Assert.IsNotNull(d);
             double money0 = c.Money, lsk0 = c.LsK, lst0 = c.LsT; int bag0 = c.Bag.Count;
             for (int k = 0; k < 40 && !d.BossUp; k++)
@@ -467,7 +467,8 @@ namespace LacKiem.Tests
         public void DiemTichLuyDoiBoi()
         {
             // Mức 60 ải 1: 500 điểm đội / 5 người × 0,7 × 1,65 = 115,5; ải 5 gom 4.580 điểm đội
-            Assert.AreEqual(116, TangKiem.StageScore(60, 1), 1e-9); Assert.AreEqual(Js.Round(4580 / 25.0 * 0.7 * 2.25), TangKiem.StageScore(60, 5), 1e-9);
+            // Chủ dự án 28/12/2026: điểm mỗi ải nhân 50
+            Assert.AreEqual(116 * 50, TangKiem.StageScore(60, 1), 1e-9); Assert.AreEqual(Js.Round(4580 / 25.0 * 0.7 * 2.25) * 50, TangKiem.StageScore(60, 5), 1e-9);
             Assert.Greater(TangKiem.StageScore(60, 5), TangKiem.StageScore(50, 5)); Assert.AreEqual(0, TangKiem.StageScore(60, 6), 1e-9);
             var g = Hero(); var c = g.C;
             StringAssert.Contains("Sứ giả", g.TkBoiWhy(5));

@@ -394,7 +394,8 @@ namespace LacKiem.Runtime.UI
             var r = g.BountyReward();
             t.Gifts.Add(XpGift(on ? r.Xp : 0));
             if (r.LsK > 0) t.Gifts.Add(GiftOf(ItemArt.LinhThachKhoa, "LT khóa", r.LsK, BD_LSK));
-            // Lệnh lớn (bội của Economy.BOUNTY_BIG): linh thạch, điểm luyện, Điểm Tiếu Y, hộp nguyên liệu sự kiện
+            // Linh thạch mỗi lệnh (lệnh lớn nhiều hơn, Economy.BountyLsT); lệnh lớn (bội của Economy.BOUNTY_BIG) thêm điểm luyện, Điểm Tiếu Y, hộp
+            // nguyên liệu sự kiện
             if (r.LsT > 0) t.Gifts.Add(GiftOf(ItemArt.LinhThach, "Linh thạch", r.LsT, BD_LST, GLOW_LST));
             if (r.TuVi > 0) t.Gifts.Add(GiftOf(ItemArt.DiemLuyen(true), "Điểm luyện", r.TuVi, BD_SUMON));
             if (r.TieuY > 0) t.Gifts.Add(GiftOf(ItemArt.Goods(ThoiTrang.VE_DONG, true), "Điểm Tiếu Y", r.TieuY, BD_SUMON));
@@ -433,6 +434,7 @@ namespace LacKiem.Runtime.UI
             var r = g.SectTaskReward();
             t.Gifts.Add(XpGift(r.Xp));
             if (r.Pts > 0) t.Gifts.Add(GiftOf(ItemArt.SuMon(true), "Sư môn", r.Pts, BD_SUMON));
+            if (r.TuVi > 0) t.Gifts.Add(GiftOf(ItemArt.DiemLuyen(true), "Điểm luyện", r.TuVi, BD_SUMON));
             if (r.LsT > 0) t.Gifts.Add(GiftOf(ItemArt.LinhThach, "Linh thạch", r.LsT, BD_LST, GLOW_LST));
             if (r.Round) t.Gifts.Add(GiftOf(ItemArt.DanhVong(true), "Danh vọng", Economy.SUMON_ROUND_FAME, BD_FAME));
             t.Extra = Extra(r.Money, 0);
@@ -449,7 +451,8 @@ namespace LacKiem.Runtime.UI
             return t;
         }
 
-        /// <summary>Đưa thư cho Dã Tẩu (Game.DuaThu): lá thư đang cầm, thưởng mỗi lá (như Game.DuaThuGive), rương khi đủ số lá trong ngày</summary>
+        /// <summary>Đưa thư cho Dã Tẩu (Game.DuaThu): lá thư đang cầm, thưởng mỗi lá (như Game.DuaThuGive), linh thạch và Hộp Mù Ngự Các ở lá thứ 10,
+        /// 20, rương khi đủ số lá trong ngày</summary>
         Det LetterDet(Game g)
         {
             var c = g.C; bool open = g.DuaThuOpen(); string to = g.DuaThuTo(); double done = g.DuaThuDone();
@@ -469,7 +472,11 @@ namespace LacKiem.Runtime.UI
             var chest = ItemLooks.Goods(DuaThu.CHEST);
             if (chest != null) { var gf = GiftOf(ItemArt.Goods(DuaThu.CHEST, true), chest.Name, 1, Theme.QHex(chest.Quality)); gf.Goods = DuaThu.CHEST; gf.NoNum = true; t.Gifts.Add(gf); }
             t.Extra = Extra(Js.Round(DuaThu.Money(c.Lvl)), 0);
-            if (chest != null) t.Info = $"Đưa đủ {Fmt.Num(DuaThu.PER_DAY)} lá trong ngày, Dã Tẩu tặng thêm {chest.Name}.";
+            var nc = ItemLooks.Goods(NangDong.RUONG_NC);
+            if (nc != null) { var gf = GiftOf(ItemArt.Goods(NangDong.RUONG_NC, true), nc.Name, 1, Theme.QHex(nc.Quality)); gf.Goods = NangDong.RUONG_NC; gf.NoNum = true; t.Gifts.Add(gf); }
+            var at = new List<string>(); foreach (var a in DuaThu.BONUS_AT) at.Add(Fmt.Num(a));
+            t.Info = $"Lá thứ {string.Join(" và ", at)} trong ngày, Dã Tẩu thưởng thêm {Fmt.Num(DuaThu.BONUS_LST)} linh thạch và 1 {nc?.Name ?? "Hộp Mù Ngự Các"}."
+                + (chest != null ? $" Đưa đủ {Fmt.Num(DuaThu.PER_DAY)} lá thì tặng thêm {chest.Name}." : "");
             var f = t.Foot;
             if (!open) { f.Status = "Phải xong việc \"Đưa thư\" của chuỗi Tân thủ trước, Dã Tẩu mới dám giao thư."; f.Tone = 2; }
             else if (to != null) { f.Status = $"{Quests.NpcName(to)}{Where(to)} đang chờ thư. Đừng bóc ra xem."; f.CanGo = tn != null && !g.Dead; f.Go = () => App.GoNpcAt(to); }
