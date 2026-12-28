@@ -114,8 +114,8 @@ namespace LacKiem.Runtime.UI
         {
             int i = Mathf.Clamp(SubOf[T_HD], 0, HD_SUBS.Length - 1); bool pb = IsPb(i);
             var st = HdState(g, i); hdKey = HdKeyOf(g, st); hdSec = Math.Floor(g.C.Epoch / 1000);
-            var rows = pb ? PbRows(g, i) : i == H_MT ? MtRows(g) : i == H_STD ? StdRows(g) : i == H_BOSS ? BossRows(g) : i == H_TK ? TkRows(g) : i == H_BSM ? BsmRows(g) : i == H_LH ? LhRows(g) : i == H_NS ? NsRows(g) : i == H_HK ? HkRows(g) : i == H_TL ? TlRows(g) : i == H_CTU ? CtuRows(g) : i == H_TMT ? TmtRows(g) : CtRows(g);
-            var groups = pb ? PbGifts(g, i) : i == H_MT ? MtGifts(g) : i == H_STD ? StdGifts(g) : i == H_BOSS ? BossGifts(g) : i == H_TK ? TkGifts(g) : i == H_BSM ? BsmGifts(g) : i == H_LH ? LhGifts(g) : i == H_NS ? NsGifts(g) : i == H_HK ? HkGifts(g) : i == H_TL ? TlGifts(g) : i == H_CTU ? CtuGifts(g) : i == H_TMT ? TmtGifts(g) : CtGifts(g);
+            var rows = pb ? PbRows(g, i) : i == H_MT ? MtRows(g) : i == H_STD ? StdRows(g) : i == H_BOSS ? BossRows(g) : i == H_TK ? TkRows(g) : i == H_BSM ? BsmRows(g) : i == H_LH ? LhRows(g) : i == H_NS ? NsRows(g) : i == H_HK ? HkRows(g) : i == H_TL ? TlRows(g) : i == H_CTU ? CtuRows(g) : i == H_TMT ? TmtRows(g) : i == H_QHC ? QhcRows(g, false) : i == H_DC ? QhcRows(g, true) : CtRows(g);
+            var groups = pb ? PbGifts(g, i) : i == H_MT ? MtGifts(g) : i == H_STD ? StdGifts(g) : i == H_BOSS ? BossGifts(g) : i == H_TK ? TkGifts(g) : i == H_BSM ? BsmGifts(g) : i == H_LH ? LhGifts(g) : i == H_NS ? NsGifts(g) : i == H_HK ? HkGifts(g) : i == H_TL ? TlGifts(g) : i == H_CTU ? CtuGifts(g) : i == H_TMT ? TmtGifts(g) : i == H_QHC ? QhcGifts(g, false) : i == H_DC ? QhcGifts(g, true) : CtGifts(g);
 
             var sc = ScrollBox(); detSc = sc;
             sc.Add(pb ? Banner(PbName(PbId(i)), PbArt(PbId(i)), PbAnchor(PbId(i)), d.Banner, st) : i == H_BSM ? Banner(BSM_NAME, BSM_ART, BSM_ANCHOR, d.Banner, st)
@@ -126,9 +126,10 @@ namespace LacKiem.Runtime.UI
                 : i == H_TL ? Banner(TL_NAME, TL_ART, TL_ANCHOR, d.Banner, st)
                 : i == H_CTU ? Banner(CuoiTuan.TITLE, CTU_ART, CTU_ANCHOR, d.Banner, st)
                 : i == H_TMT ? Banner(TMT_NAME, TMT_ART, TMT_ANCHOR, d.Banner, st)
+                : i == H_QHC || i == H_DC ? Banner(QuanHung.Name(i == H_DC), QHC_ART, QHC_ANCHOR, d.Banner, st)
                 : Banner(HD_NAME[i], HD_ART[i], HD_ANCHOR[i], d.Banner, st));
             var body = GearUi.El(); body.style.paddingLeft = body.style.paddingRight = tall ? d.Pad : d.Pad + 14; body.style.paddingTop = sheet ? 8 : 14; body.style.paddingBottom = d.Pad;
-            var intro = Lbl(pb ? PbIntro(PbId(i)) : i == H_BSM ? BSM_INTRO : i == H_LH ? LH_INTRO : i == H_NS ? NS_INTRO : i == H_MT ? MT_INTRO : i == H_STD ? STD_INTRO : i == H_HK ? HK_INTRO : i == H_TL ? TlIntro : i == H_CTU ? CuoiTuan.INTRO : i == H_TMT ? TMT_INTRO : HD_INTRO[i], d.FText + (sheet ? 0 : 1), Theme.TX2); intro.style.marginBottom = sheet ? 4 : 8;
+            var intro = Lbl(pb ? PbIntro(PbId(i)) : i == H_BSM ? BSM_INTRO : i == H_LH ? LH_INTRO : i == H_NS ? NS_INTRO : i == H_MT ? MT_INTRO : i == H_STD ? STD_INTRO : i == H_HK ? HK_INTRO : i == H_TL ? TlIntro : i == H_CTU ? CuoiTuan.INTRO : i == H_TMT ? TMT_INTRO : i == H_QHC ? QHC_INTRO : i == H_DC ? DC_INTRO : HD_INTRO[i], d.FText + (sheet ? 0 : 1), Theme.TX2); intro.style.marginBottom = sheet ? 4 : 8;
             if (tall)
             {
                 // Màn dọc: mô tả, dòng đầu, quà, các dòng còn lại
@@ -220,7 +221,7 @@ namespace LacKiem.Runtime.UI
         /// <summary>Khóa dựng lại: chấm đỏ các hoạt động, Sự Kiện và trạng thái hoạt động đang xem (không gồm đồng hồ)</summary>
         static string HdKeyOf(Game g, HdSt st) => (BossDot(g) ? "1" : "0") + (TkDot(g) ? "1" : "0") + (LhDot(g) ? "1" : "0") + (HkDot(g) ? "1" : "0") + (TlDot(g) ? "1" : "0") + (SkDot(g) ? "1" : "0") + (st?.Key ?? "");
 
-        HdSt HdState(Game g, int i) => IsPb(i) ? PbSt(g, i) : i == H_MT ? MtSt(g) : i == H_STD ? StdSt(g) : i == H_BOSS ? BossSt(g) : i == H_TK ? TkSt(g) : i == H_BSM ? BsmSt(g) : i == H_LH ? LhSt(g) : i == H_NS ? NsSt(g) : i == H_HK ? HkSt(g) : i == H_TL ? TlSt(g) : i == H_CTU ? CtuSt(g) : i == H_TMT ? TmtSt(g) : CtSt(g);
+        HdSt HdState(Game g, int i) => IsPb(i) ? PbSt(g, i) : i == H_MT ? MtSt(g) : i == H_STD ? StdSt(g) : i == H_BOSS ? BossSt(g) : i == H_TK ? TkSt(g) : i == H_BSM ? BsmSt(g) : i == H_LH ? LhSt(g) : i == H_NS ? NsSt(g) : i == H_HK ? HkSt(g) : i == H_TL ? TlSt(g) : i == H_CTU ? CtuSt(g) : i == H_TMT ? TmtSt(g) : i == H_QHC ? QhcSt(g, false) : i == H_DC ? QhcSt(g, true) : CtSt(g);
 
         /// <summary>Boss thế giới có chấm: boss đang ra mà người chơi đủ điều kiện, hoặc còn hộp, rương mở được</summary>
         static bool BossDot(Game g) => (g.Wb != null && g.Wb.Status == "live" && g.WbAutoWhy() == null) || g.WbCanBox || g.WbCanBig;

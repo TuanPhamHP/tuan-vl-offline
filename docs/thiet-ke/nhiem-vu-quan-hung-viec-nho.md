@@ -2,18 +2,41 @@
 
 Chủ dự án giao ngày 28/12/2026, không hỏi, quyết theo server JX2 gốc; chỗ tự quyết ghi [Đ]. Nghiên cứu nền: `~/personal/jx2-combat-formula/research/nhiem-vu-danh-vong/nhiem-vu-danh-vong.md` mục 4.2, 7, 9 (vòng A11), 10 (điểm 1).
 
-## 1. Lôi đài Quần hùng chiến (chưa dựng, xem mục 5)
+## 1. Lôi đài Quần hùng chiến và Đội chiến (đã dựng 28/12/2026)
 
-Nguồn server: `script/missions/bw/bwhead.lua` (hằng số dòng 132–211, `PayAward` dòng 1261–1340), `hundred_timer.lua` (trận hỗn chiến đơn), `team_mission.lua`, `team_game_timer.lua` (trận hỗn chiến đội), NPC Lôi Đài lão bản (擂台老板) ở Biện Kinh, Thành Đô, Tuyền Châu, Tương Dương (`script/<khu>/<thành>/npc/擂台老板.lua`).
+### 1.1 Nguồn server
 
-Luật server:
+`script/missions/bw/`: `bwhead.lua` (hằng số dòng 119–227: `MultiMapTab`, `MAX_MULTIMAP_FIGTHER_NUM` 100, `HUNDRED_MONEY` 20.000, `HUNDRED_READY_TIME`, `HUNDRED_GAME_TIME`, `BONUS_RATE` 0,4, `TeamMapTab`, `MAX_TEAM_NUM` 10, `MIN_TEAMER_NUM` 2, `TEAM_GAME_MONEY` 100.000, `TEAM_BONUS_RATE` 0,9; `GetMurderIndexTab`, `IsHundredBattleState`, `HaveTemaGameTitle`, `IsTeamAwardTime`, `PayAward` dòng 1261–1338), `hundred_timer.lua`, `multi_death.lua`, `multi_mission.lua`, `multimap_npc.lua`, `hundredmap_init*.lua` (Quần hùng chiến), `team_game_timer.lua`, `team_death.lua` (Đội chiến); NPC Chủ lôi đài `script/中原二区/成都/npc/擂台老板.lua` và bản ở Tuyền Châu. Lịch đặt trận: `settings/systemtimetask.txt`, `timer_task.txt`.
 
-- **Quần hùng chiến** là trận hỗn chiến đơn "百人英雄大擂": tối đa 100 đấu thủ và 50 người xem trong một bản đồ, 15 phút (`HUNDRED_GAME_TIME`), vé vào 2 vàng (`HUNDRED_MONEY` 20.000 đồng), cần cấp 10 và đã vào phái. Hết giờ thì người hạ nhiều người nhất thắng; còn đúng một người đứng thì người đó thắng sớm.
-- **Đội chiến** là hỗn chiến đội: tối đa 10 đội, mỗi đội ít nhất 2 người, đội trưởng báo danh, vé 10 vàng từ trận thứ hai (`TEAM_GAME_MONEY`). Khung thưởng riêng cho cấp 60 (`IsTeamAwardTime`) đã bị server tắt (`do return 0 end`), nên điều kiện là cấp 10 và đã vào phái.
-- **Thưởng** (`PayAward`), mỗi loại chỉ nhận lần đầu trong ngày (biến 1153 cho hỗn chiến đơn, 1154 cho đội): hỗn chiến đơn, thắng hay thua đều được 10 danh vọng (`ModifyReputation(10,0)`, loại không trần) và 5 vàng (`Earn(50000)`); thua thêm 25.000 kinh nghiệm, 5% một cây Bát Nhã nhỏ; thắng thêm 50.000 kinh nghiệm (20% là 150.000), 20% một cây Bát Nhã nhỏ. Hỗn chiến đội: thua 40.000 kinh nghiệm, 10 danh vọng, 10% một mầm Bát Nhã; thắng 80.000 kinh nghiệm, 10 danh vọng, 30% thêm 300.000 kinh nghiệm, 20% 3 Thiên thạch. Cộng tối đa 20 danh vọng mỗi ngày.
-- Không cho điểm tiềm năng, điểm kỹ năng hay điểm khác.
+Bản server này **tắt** hai hoạt động có thưởng: `IsHundredBattleState()` và `IsTeamAwardTime()` đều `do return 0 end`, `hundredmap_init.lua` không có trong `systemtimetask.txt`, lịch và lời quy tắc chỉ còn trong comment. Chủ lôi đài chỉ còn mở "Hỗn chiến đơn đấu" và "Tổ đội hỗn chiến" thường (miễn phí, cấp 10, người thắng không được gì). Game mở lại đúng hai hoạt động có thưởng theo lịch, luật, thưởng đã comment [Đ], vì không có thưởng thì thẻ Hoạt động vô nghĩa và chủ dự án giao làm theo thưởng của server. Không tìm thấy trang VNG, 17173, 52pk nào tả Quần hùng chiến của JX2.
 
-Chỗ cắm vào game: lôi đài của game (`Data/Arena.cs`, `Sim/Game.Duel.cs`, `docs/thiet-ke/loi-dai-ai.md`) chỉ có trận 1 chọi 1 với đấu thủ ảo (đủ 10 trận được 5 danh vọng, thua mất 2). Quần hùng chiến không phải thể thức đó mà là một trận nhiều người trên cùng bản đồ, nên nối đúng chỗ nghĩa là thêm một thể thức mới ở Đài chủ lôi đài (`Arena.NPC`), dùng lại bộ não PK (`Game.Pk.*`, `PkMind`) cho nhiều đấu thủ ảo cùng lúc và đếm số người hạ. [Đ] Đấu thủ là người chơi ảo của Giang hồ 100 bot cùng tầm cấp; danh vọng và thưởng đặt đúng `PayAward`, đếm ngày theo GMT+7 bằng `Economy.DayOf(c.Epoch)` trong `c.Mats` (không đổi save); thẻ ở tab Hoạt động bảng Thế Giới (quy tắc 8 không bắt vì đây không phải phó bản, nhưng theo khuôn Tàng Kiếm cho dễ tìm).
+### 1.2 Luật (server)
+
+- **Báo danh** ở Chủ lôi đài Thành Đô hay Tuyền Châu (`MultiMapTab`, `TeamMapTab` chỉ có hai thành này; ở Dương Châu, Tương Dương Chủ lôi đài nói "triều đình đang tổ chức võ lâm đại hội").
+- **Quần hùng chiến** ("百人英雄大擂"): trận thứ 1 (GAME_TYPE 1) miễn phí, cấp 60 và đã vào phái (`JoinConditionCheck(2)`), có `PayAward`; trận thứ 2 (GAME_TYPE 2) nộp 2 vàng, mỗi lần hạ người được 1 vàng (`multi_death.lua` `Earn(10000)`), người thắng nhận 40% tổng phí (chia đều nếu nhiều người cùng thắng). Báo danh lúc 11:00, 17:00, 21:00 (trận 1) và 11:30, 17:30, 21:30 (trận 2), chuẩn bị 10 phút, đấu 15 phút, tối đa 100 đấu thủ. Mỗi đấu thủ tự làm chủ; gục là bị loại khỏi phe đấu thủ (`DelMSPlayer`) và nhận `PayAward(1)`; còn đúng một người thì người đó thắng (`PayAward(2)`); hết giờ thì trong số còn đứng, người hạ nhiều nhất thắng (cùng số thì cùng thắng), người còn đứng khác nhận `PayAward(1)`; không ai gục là hòa, mọi người nhận `PayAward(1)`.
+- **Đội chiến**: đội từ 2 người, mọi người cấp 60 đã vào phái, đội trưởng báo danh; trận thứ 1 (GAME_TYPE 3) miễn phí có `PayAward`, trận thứ 2 (GAME_TYPE 4) đội trưởng nộp 10 vàng, đội thắng nhận 90% tổng phí. Báo danh lúc 12:00, 18:00, 23:00 và 12:30, 18:30, 23:30, chuẩn bị 10 phút, đấu 15 phút, tối đa 10 đội. Gục thì nằm (`team_death.lua` trả −1); cả đội gục thì đội bị đưa ra (không có thưởng); còn một đội thì đội đó thắng (`PayAward(4)`); hết giờ thì trong các đội còn người, đội hạ nhiều nhất thắng, đội còn người khác nhận `PayAward(3)`; không ai gục là hòa.
+- **PayAward**, mỗi loại chỉ lần đầu trong ngày (biến 1153 Quần hùng chiến, 1154 Đội chiến): (1) 10 danh vọng, 5 vàng, 25.000 kinh nghiệm, 5% Cây Bát Nhã nhỏ; (2) 10 danh vọng, 5 vàng, 50.000 kinh nghiệm (20% là 150.000), 20% Cây Bát Nhã nhỏ; (3) 40.000 kinh nghiệm, 10 danh vọng, 10% Cây Bát Nhã; (4) 80.000 kinh nghiệm, 10 danh vọng, 30% thêm 300.000, 20% 3 Thiên thạch, 20% Cây Bát Nhã, 10% thêm 500.000. Cộng tối đa 20 danh vọng mỗi ngày. Không có điểm tiềm năng, điểm kỹ năng, vinh dự hay điểm khác.
+
+### 1.3 Trong game
+
+- Số liệu `Data/QuanHung.cs`, luật `Sim/Game.QuanHung.cs`, dựng trên khung chiến trường như Thiên Môn Trận: `BattleState.Qhc` (`QhcState`), `BfMapId`, `BfReadyT`, `BfFightT`, `BfCamp` trả theo trận; `TickBattle` gọi `TickQhc`, `BfDown` gọi `QhcDown`, `BfSafe` sai (không có hậu doanh), đồng đội không hồi sinh (`Game.Party.cs`), `LeaveBattle` gọi `LeaveQhc`, `BfClear` trả đội về sau trận. Trận không lưu.
+- Lệnh công khai: `QhcRound(team)`, `QhcWhy(team)`, `QhcSignUpWhy(npc, team)`, `QhcSignUp(npc, team)`, `EnterQhc(team)`, `LeaveQhc()`, `QhcLeft`, `QhcTop`, `QhcTeamKills`, `QhcPaidToday(team)`.
+- Đấu trên sàn lôi đài của game (`Arena.MAP`, 48 × 48 ô) thay các map Bách nhân lôi đài 821–828 game chưa có [Đ]. Đấu thủ khác là người chơi ảo giang hồ dựng như phe địch chiến trường (`Chars.BuildFighter`, bộ não PK chung, cùng tầm cấp ±2), Kind "bf" trong `Mobs` nên đòn của người chơi và đồng đội trúng tất cả. Quần hùng chiến dựng 29 người chơi ảo (cộng người chơi 30); Đội chiến dựng 5 đội người chơi ảo, mỗi đội bằng số người của đội người chơi [Đ: server 100 người, 10 đội, giữ nhịp khung hình như chiến trường 45 người]. Mọi người đứng rải trên một vòng quanh tâm đài, mỗi người (đội) một góc.
+- Người chơi ảo đánh nhau: mỗi người chơi ảo chọn đấu thủ phe khác còn đứng gần nhất (giữ mục tiêu 1,5 giây). Nhắm người chơi ảo khác thì đánh tay đôi bằng chiêu thật của bộ chiêu (chiêu đánh sẵn sàng có hệ số lớn nhất, hết thì đòn thường), tới mốc trúng thì `Hit` một lần với hệ số dồn mọi nhịp, mọi lần vùng gây sát thương, tối đa 3 luồng đạn [Đ]; nhắm người chơi hay đồng đội thì xuống bộ não PK chung như phe địch chiến trường (`BfAct`), xa ngoài tầm thấy thì đi tới gần. Cùng lúc tối đa 3 người chơi ảo nhắm đội người chơi, trừ kẻ đứng sát trong 3 ô [Đ].
+- Gục là bị loại, không hồi sinh. Người chơi gục ở Quần hùng chiến là xuống đài ngay (trận của người chơi kết thúc, xếp hạng theo số người còn đứng); ở Đội chiến nằm xem tới khi cả đội gục hay hết trận. Ngã ngũ thì kết toán ở đầu nhịp sau: thưởng, ghi kết quả, dọn trận, về đúng chỗ báo danh.
+- Quần hùng chiến không cho đồng đội AI vào (mỗi người tự làm chủ): đội tạm rời và về lại sau trận, giữ nguyên người [Đ]. Đội chiến cả đội vào cùng, đội của người chơi là phe 0.
+- Thưởng `QhcPay(1…4)` đúng `PayAward`: kinh nghiệm cộng đúng số server như các việc JX2, vàng quy bằng `TrangBiBo.Money`, Cây Bát Nhã nhỏ là hạt Bồ Đề Bình Dân (2/0/504), Cây Bát Nhã là hạt Bồ Đề Rụng Vàng (2/0/398), Thiên thạch 2/2/8, đều khóa; RNG riêng. Ngày nhận ở `c.Mats["qhc_ngay"]`, `c.Mats["dc_ngay"]` (không đổi save).
+- Giao diện: hội thoại Chủ lôi đài Thành Đô, Tuyền Châu có nút báo danh trận đang mở của từng hoạt động kèm lời quy tắc, hay lý do chưa vào được (`Hud.cs`); bảng theo dõi trên HUD (`HudChienTruong.cs QhcFrame`): giai đoạn, giờ còn, số người (đội) còn đứng, số người đã hạ, người hạ nhiều nhất; thẻ "Quần hùng chiến", "Đội chiến" ở tab Hoạt động bảng Thế Giới (`QuestsPanel.QuanHung.cs`, `H_QHC`, `H_DC`, sau Thiên Môn Trận) với lời dẫn, một trận, giờ mở, đường đi, điều kiện, vé vào, hôm nay, quà đọc từ `QuanHung`, nút Tới nơi tới Chủ lôi đài. Tranh mượn tranh Chiến trường, lời dẫn tạm ghi ở `giao-dien/the-gioi.md` Chưa chốt.
+- Auto: không tự báo danh [Đ]; vào trận rồi thì đánh như auto chiến trường (`Bot.ChienTruong.cs`: không rút về hậu doanh, không thấy ai thì ra giữa đài).
+
+### 1.4 Lệch server [Đ]
+
+- Mở lại hai hoạt động có thưởng mà server đã tắt (mục 1.1).
+- Mỗi lần báo danh là một trận riêng, nhận báo danh suốt nửa giờ của trận (server 10 phút báo danh chung cho mọi người), chuẩn bị 1 phút như chiến trường, Thiên Môn Trận (server 10 phút).
+- Trận 2 Quần hùng chiến server không kiểm cấp khi nộp phí; game đòi cấp 10 và đã vào phái như Quần hùng chiến thường.
+- Người chơi ảo trận 2 cũng nộp phí vào tổng (2 vàng mỗi người, Đội chiến 10 vàng mỗi đội), để tổng phí như một trận đông người.
+- Rời đài giữa trận không có thưởng (server `OnLeave` không gọi `PayAward`).
+- Đội chiến server phát `PayAward(4)` lúc hết giờ bằng vòng lặp sai chỉ số (`gf_GetTeamMember(i)`); game phát cho mọi người của đội thắng.
 
 ## 2. Mười sáu việc thế giới nhỏ (đã dựng 28/12/2026)
 
@@ -106,15 +129,23 @@ Chưa có kết quả. Ngày 28/12/2026 lúc 08:15 đã chạy sim trước (`60
 
 - Bảng ở mục 3.1 dư ở mọi dải nên không hạ cổng dải nào; cờ bật chung cho mọi dải. Cờ đã bật ngày 28/12/2026 theo chủ dự án mà không chờ sim (mục 3.2). Nếu sim cho thấy auto kẹt ở dải 30 tới 40 thì đề xuất chờ auto làm được các chuỗi ngoài thành (khung mục 12 của `nhiem-vu-jx2.md`) chứ không hạ số server.
 - Danh vọng tính cho bước chọn lấy nhánh cho ít nhất, bước chỉ làm trong một nhánh tính vào nhánh đó, để bảng là mức chắc chắn có.
-- Quần hùng chiến là thể thức nhiều người, không gộp vào trận 1 chọi 1 sẵn có (mục 1).
+- Quần hùng chiến là thể thức nhiều người, không gộp vào trận 1 chọi 1 sẵn có (mục 1); lệch server của lôi đài ở mục 1.4, của việc nhỏ ở mục 2.4.
 
 ## 5. Còn lại
 
 - `SkillFameJx2.ON` đã bật 28/12/2026; khi phiên chính cho chạy sim thì so trước và sau để xem auto có kẹt chiêu ở dải 30 tới 40 không (mục 3.2).
 
-- Dựng Quần hùng chiến và Đội chiến theo mục 1 (thể thức nhiều đấu thủ ảo trên bản đồ lôi đài, đếm số người hạ, thưởng `PayAward`, thẻ Hoạt động).
+- ~~Dựng Quần hùng chiến và Đội chiến theo mục 1~~: đã dựng 28/12/2026, test `Tests/EditMode/QuanHungTests.cs`.
 - ~~Dựng các việc thế giới nhỏ theo mục 2~~: đã dựng 28/12/2026, test `Tests/EditMode/ViecNhoTests.cs`.
 
-## 6. Chưa chốt
+## 6. Kiểm
 
-- Quần hùng chiến của server mở theo lịch lôi đài của từng cụm máy; game chưa có lịch, đề xuất mở cả ngày như lôi đài 1 chọi 1 hiện có.
+- `Tests/EditMode/ViecNhoTests.cs`: dữ liệu đúng bảng, tổng 155, NPC ở ô đi tới được, chuỗi nối nhau, đi hết 16 việc bằng lệnh công khai.
+- `Tests/EditMode/QuanHungTests.cs`: giờ mở, điều kiện báo danh, vào đài và chuẩn bị (chưa ai đánh được ai), hết giờ người hạ nhiều nhất thắng và thưởng mỗi ngày một lần, người chơi ảo đánh nhau và bị loại không hồi sinh, người chơi gục nhận thưởng thua, trận 2 nộp phí, 1 vàng mỗi người hạ, chia 40% tổng phí, đội tạm rời rồi về lại, Đội chiến hết giờ đội hạ nhiều nhất thắng, cả đội gục không có thưởng.
+- Không chạy sim theo yêu cầu chủ dự án 28/12/2026.
+
+## 7. Chưa chốt
+
+- Tranh thẻ, lời dẫn của Quần hùng chiến, Đội chiến (agent thiết kế, `giao-dien/the-gioi.md`).
+- Map Bách nhân lôi đài 821–828 của server chưa có trong game; khi có thì chuyển trận sang map đó và tăng số người (server 100 người, 10 đội) nếu khung hình chịu được.
+- "Hỗn chiến đơn đấu", "Tổ đội hỗn chiến" thường (không thưởng, mở mọi lúc) và người xem (50 khán giả) chưa làm.

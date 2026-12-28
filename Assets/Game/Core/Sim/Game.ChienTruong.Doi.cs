@@ -50,7 +50,7 @@ namespace LacKiem.Sim
         public bool IsBfBuffer(Actor a) => Bf != null && a != null && ally.TryGetValue(a.Id, out var s) && s.BfBuff;
 
         /// <summary>Tổ đội chiến trường của người chơi (Nga Mi đi theo buff), cho khung tổ đội trên HUD; rỗng khi không lập</summary>
-        public List<Actor> BfParty() { var l = new List<Actor>(); if (Bf != null) foreach (var a in Allies) if (IsBfBuffer(a)) l.Add(a); return l; }
+        public List<Actor> BfParty() { var l = new List<Actor>(); if (Bf != null) foreach (var a in Allies) if (IsBfBuffer(a) || Bf.Qhc != null) l.Add(a); return l; }
 
         /// <summary>Giây còn lại của giai đoạn đang chạy (chuẩn bị hay giao chiến)</summary>
         public double BfLeft() => Bf == null ? 0 : Math.Max(0, (Bf.Phase == "ready" ? BfReadyT : BfFightT) - Bf.T);

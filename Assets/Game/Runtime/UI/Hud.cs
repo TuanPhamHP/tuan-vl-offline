@@ -915,6 +915,21 @@ namespace LacKiem.Runtime
                     int qcT = g.QcPick;
                     Say(qcT == 0 ? "Nhận thưởng trận tới: không dùng Quân Công Chương (chọn ở người báo danh chiến trường Biện Kinh)." : $"Nhận thưởng trận tới: dùng 1 {ItemLooks.Goods(LatVat.QC[qcT]).Name}, hết trận tự trừ.");
                 }
+                // Lôi đài nhiều người ở Chủ lôi đài Thành Đô, Tuyền Châu (Game.QuanHung.cs, 擂台老板.lua): Quần hùng chiến, Đội chiến theo giờ mở
+                if (QuanHung.IsSignup(npcId))
+                {
+                    var lid = npcId;
+                    foreach (bool team in new[] { false, true })
+                    {
+                        bool t0 = team; int r = g.QhcRound(team);
+                        string tl = team
+                            ? $"Đội chiến: đội từ {QuanHung.DC_MIN} người, mọi người cấp {Fmt.Num(QuanHung.DC_LVL)} đã vào phái, đội trưởng báo danh. Trận thứ 1 báo danh lúc {QuanHung.HoursText(true)}, miễn phí, mỗi ngày nhận thưởng một lần; trận thứ 2 sau đó nửa giờ, đội trưởng nộp {Fmt.Num(QuanHung.DC_FEE_2)} vàng, đội thắng nhận phần lớn tổng phí."
+                            : $"Quần hùng chiến: mỗi đấu thủ tự mình làm chủ, người cuối cùng còn đứng thắng. Trận thứ 1 báo danh lúc {QuanHung.HoursText(false)}, miễn phí, cấp {Fmt.Num(QuanHung.LVL_1)} trở lên, mỗi ngày nhận thưởng một lần; trận thứ 2 sau đó nửa giờ, phí {Fmt.Num(QuanHung.FEE_2)} vàng, mỗi lần hạ người được {Fmt.Num(QuanHung.KILL_VANG_2)} vàng.";
+                        var qw = g.QhcSignUpWhy(npcId, team);
+                        if (qw != null) { Say(tl); Why(qw); }
+                        else sh.Task(tl).Gold($"Báo danh {QuanHung.Name(team)} trận thứ {r}", () => { CloseNpc(); g.QhcSignUp(lid, t0); });
+                    }
+                }
                 // Báo danh chiến trường ở Biện Kinh (ChienTruong.SIGNUP_*): chọn phe lần đầu theo phe của NPC, báo danh vào trận; đổi thưởng ở nút cửa hàng
                 var camp = ChienTruong.CampOfNpc(npcId);
                 if (camp != null)

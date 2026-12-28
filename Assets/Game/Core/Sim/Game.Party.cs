@@ -545,7 +545,8 @@ namespace LacKiem.Sim
                         if (Bf != null) s.Down = ChienTruong.REVIVE; else { s.Down = Bots.REVIVE; Say(s.Def, Bots.SAY["down"]); }
                     }
                     s.Down -= dt;
-                    if (Bf != null) { if (s.Down <= 0) BfRevive(a); continue; }
+                    // Lôi đài nhiều người: gục là bị loại tới hết trận (Game.QuanHung.cs)
+                    if (Bf != null) { if (s.Down <= 0 && Bf.Qhc == null) BfRevive(a); continue; }
                     if (s.Down <= 0 && p.Hp > 0)
                     {
                         var at = PathFind.NearestFree(Map, new Pt(p.X + 1, p.Y + 1)) ?? new Pt(p.X, p.Y);

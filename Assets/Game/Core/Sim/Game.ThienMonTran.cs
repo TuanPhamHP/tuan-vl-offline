@@ -31,12 +31,13 @@ namespace LacKiem.Sim
         Rng tmtRng;
 
         /// <summary>Bản đồ của trận đang đánh (Nhạn Môn Quan hay Thiên Môn Trận)</summary>
-        string BfMapId => Bf?.Tmt != null ? ThienMonTran.MAP : ChienTruong.MAP;
+        string BfMapId => Bf?.Qhc != null ? QuanHung.MAP : Bf?.Tmt != null ? ThienMonTran.MAP : ChienTruong.MAP;
         /// <summary>Giây chuẩn bị, giây giao chiến của trận đang đánh</summary>
-        double BfReadyT => Bf?.Tmt != null ? ThienMonTran.READY : ChienTruong.READY;
-        double BfFightT => Bf?.Tmt != null ? ThienMonTran.FIGHT : ChienTruong.FIGHT;
+        double BfReadyT => Bf?.Qhc != null ? QuanHung.READY : Bf?.Tmt != null ? ThienMonTran.READY : ChienTruong.READY;
+        double BfFightT => Bf?.Qhc != null ? QuanHung.FIGHT : Bf?.Tmt != null ? ThienMonTran.FIGHT : ChienTruong.FIGHT;
         /// <summary>Hậu doanh (vùng hòa bình, chỗ hồi sinh) của phe trong trận đang đánh</summary>
-        public Pt BfCamp(string side) => Bf?.Tmt != null ? ThienMonTran.CampOf(side) : ChienTruong.CampOf(side);
+        /// <remarks>Lôi đài nhiều người không có hậu doanh: chỗ xa ngoài đài để mọi phép thử vùng hòa bình đều sai (BfSafe cũng trả false)</remarks>
+        public Pt BfCamp(string side) => Bf?.Qhc != null ? new Pt(-1000, -1000) : Bf?.Tmt != null ? ThienMonTran.CampOf(side) : ChienTruong.CampOf(side);
         static int TmtSi(string side) => side == Points.SIDE_LIEU ? 1 : 0;
 
         /// <summary>Số trận Thiên Môn Trận còn đánh được hôm nay (giờ Việt Nam)</summary>

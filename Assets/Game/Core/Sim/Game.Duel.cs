@@ -59,7 +59,7 @@ namespace LacKiem.Sim
         /// <summary>Rời đài: về lại chỗ đứng trước khi lên đài (không nhớ thì về điểm tới của thành). Đang trong trận thì không rời được</summary>
         public bool LeaveArena()
         {
-            if (!InArena || Duel != null) return false;
+            if (!InArena || Duel != null || Bf != null) return false;
             string map = arenaFromMap ?? World.HOME; var at = arenaFromAt; arenaFromMap = null; arenaFromAt = null;
             Enter(map, at); Rev++; return true;
         }
@@ -83,7 +83,7 @@ namespace LacKiem.Sim
         public string DuelWhy()
         {
             var c = C;
-            if (Duel != null) return "Đang trong trận.";
+            if (Duel != null || Bf != null) return "Đang trong trận.";
             if (Testing != null) return "Đang thử võ công.";
             if (Dead) return "Đang trọng thương.";
             if (c.Lvl < Arena.MIN_LVL) return "Cần cấp " + Js.Grp(Arena.MIN_LVL) + ".";

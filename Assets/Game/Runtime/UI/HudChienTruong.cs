@@ -27,6 +27,7 @@ namespace LacKiem.Runtime
             var b = g?.Bf;
             if (b == null) { if (ctKey != null) { ctKey = null; ctBox.style.display = DisplayStyle.None; } return; }
             if (b.Tmt != null) { TmtFrame(g, b); return; }
+            if (b.Qhc != null) { QhcFrame(g, b); return; }
             int left = (int)Math.Ceiling(g.BfLeft()), rank = g.BfRank(out int n), mid = g.BfMidState(out int ours, out int theirs);
             string key = $"{b.Phase}:{left}:{b.PubMine}:{b.PubTheirs}:{b.MyKills}:{b.MyDeaths}:{b.Pts}:{rank}/{n}:{mid}:{ours}:{theirs}";
             if (key == ctKey) return; ctKey = key;
@@ -40,6 +41,24 @@ namespace LacKiem.Runtime
                 Row(mid == 1 ? $"Thôn giữa: phe ta giữ ({ours} người)" : mid == 2 ? $"Thôn giữa: phe địch giữ ({theirs} người)"
                     : mid == 3 ? $"Thôn giữa: đang tranh, ta {ours} : {theirs} địch" : "Thôn giữa: bỏ trống",
                     mid == 1 ? "#9ff0a8" : mid == 2 ? "#ff9a7a" : "#c8bda8");
+            void Row(string s, string color) { var l = Lbl(s, 13, color); l.style.whiteSpace = WhiteSpace.Normal; l.style.marginTop = 3; ctBox.Add(l); }
+        }
+
+        /// <summary>
+        /// Bảng theo dõi lôi đài nhiều người (Game.QuanHung.cs): giai đoạn và giờ còn lại, số đấu thủ (đội) còn đứng, số người đã hạ của người chơi (đội
+        /// người chơi), người hạ nhiều nhất. Server báo các số này mỗi 20 giây bằng tin trong trận (ReportBattleState), ở đây theo khuôn bảng chiến trường
+        /// </summary>
+        void QhcFrame(Game g, Game.BattleState b)
+        {
+            var q = b.Qhc; int left = (int)Math.Ceiling(g.BfLeft()), alive = g.QhcLeft(out int sides); string top = g.QhcTop(out int topK);
+            string key = $"qhc:{b.Phase}:{left}:{alive}:{sides}:{b.MyKills}:{g.QhcTeamKills}:{top}:{topK}:{(g.Dead ? 1 : 0)}";
+            if (key == ctKey) return; ctKey = key;
+            ctBox.style.display = DisplayStyle.Flex; ctBox.Clear();
+            ctBox.Add(Lbl($"{QuanHung.Name(q.Team)} trận {q.Round} · {(b.Phase == "ready" ? "Chuẩn bị" : "Giao chiến")} {left / 60}:{left % 60:00}", 16, "#ffe6a8", true));
+            Row(q.Team ? $"Còn {sides}/{q.Teams} đội, {alive} người đứng trên đài" : $"Còn {alive}/{q.Total} đấu thủ đứng trên đài", "#efe6d4");
+            Row(q.Team ? $"Bạn hạ {Fmt.Num(b.MyKills)} · đội hạ {Fmt.Num(g.QhcTeamKills)}" + (g.Dead ? " · bạn đã gục" : "") : $"Bạn hạ {Fmt.Num(b.MyKills)} người", "#9ff0a8");
+            if (top != null && topK > 0) Row($"Hạ nhiều nhất: {top} ({Fmt.Num(topK)} người)", "#ffd27a");
+            Row(q.Team ? "Đội cuối cùng còn người đứng thắng; hết giờ đội hạ nhiều nhất thắng." : "Người cuối cùng còn đứng thắng; hết giờ người hạ nhiều nhất thắng.", "#c8bda8");
             void Row(string s, string color) { var l = Lbl(s, 13, color); l.style.whiteSpace = WhiteSpace.Normal; l.style.marginTop = 3; ctBox.Add(l); }
         }
 

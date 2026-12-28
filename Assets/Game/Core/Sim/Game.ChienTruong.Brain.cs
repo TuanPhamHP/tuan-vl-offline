@@ -88,7 +88,7 @@ namespace LacKiem.Sim
                 // Rút về hậu doanh: máu rất thấp, hay thấp mà hết bình (BfRetreat giữ tới khi hồi BACK_AT máu)
                 bool was = s.Back;
                 // Thiên Môn Trận không rút về hậu doanh (BfRetreat): gục không mất điểm, dậy rồi ra tiền tuyến đầy máu
-                if (!s.Back && a.State != "cast" && k.Song == null && Bf.Tmt == null)
+                if (!s.Back && a.State != "cast" && k.Song == null && Bf.Tmt == null && Bf.Qhc == null)
                 {
                     var d = k.Body; bool dry = d.FoePots >= d.PotMax || d.FoePotCd > 1.5; double hp = a.Hp / a.St.HpMax;
                     if (hp < BfAi.RETREAT_HP || (hp < BfAi.RETREAT_DRY && dry)) { s.Back = true; PkSongStop(a, k); }
@@ -189,6 +189,8 @@ namespace LacKiem.Sim
             to = null;
             // Thiên Môn Trận: mục tiêu là trận nhãn, Đại trận kỳ theo chỗ trong đội (Game.ThienMonTran.cs TmtGoal), không đẩy lên hậu doanh địch
             if (Bf.Tmt != null) { to = TmtGoal(a, mine, slot); return HOLD_GO; }
+            // Lôi đài nhiều người: chưa thấy ai thì ra giữa đài
+            if (Bf.Qhc != null) { double mc = Arena.RIM + Arena.DECK / 2; to = PathFind.NearestFree(Map, new Pt(mc, mc)) ?? new Pt(mc, mc); return Dist(a.X, a.Y, to.X, to.Y) < 4 ? HOLD_WAIT : HOLD_GO; }
             var mid = ChienTruong.MID; int ours = 0, theirs = 0; double cx = 0, cy = 0; int n = 0;
             var own = ChienTruong.CampOf(mine ? Bf.Side : Bf.Foe); var foeCamp = ChienTruong.CampOf(mine ? Bf.Foe : Bf.Side);
             double midD = Dist(mid.X, mid.Y, own.X, own.Y);
