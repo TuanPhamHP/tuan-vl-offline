@@ -22,11 +22,24 @@ namespace LacKiem.Data
         public static double Money(double vang) => vang * 10000 * HanhCuoc.JX;
         /// <summary>
         /// Phẩm chất (màu) của món theo bộ, chủ dự án chốt 26/12/2026: sư môn bộ 1, 2 xanh dương (Hiếm), bộ 3 tím (Cực phẩm), bộ 4, 5 vàng
-        /// (Thần binh); chiến trường nhánh Đô Thống tím, các nhánh khác vàng. Món không theo bộ trả 0. Items.FromTpl gán khi sinh món,
-        /// Game.ToJx2Base sửa món cũ trong save (trước đây mọi món theo bộ ra phẩm Thường, màu xám)
+        /// (Thần binh); chiến trường nhánh Đô Thống tím, các nhánh khác vàng. Bộ Cửu Châu, Long Đằng Tứ Hải, Phụng Vũ Cửu Thiên và trang sức
+        /// Cửu Thiên Huyền vàng, trang sức Thái Hư tím, theo màu tên của bảng bộ server (suit_attribute: Gold, Purple;
+        /// trang-bi-su-mon-chien-truong.md mục 6). Món không theo bộ trả 0. Items.FromTpl gán khi sinh món, Game.ToJx2Base sửa món cũ trong
+        /// save (trước đây mọi món theo bộ ra phẩm Thường, màu xám)
         /// </summary>
-        public static int SetQ(ItemTpl t) => t?.Line == "sm" ? (t.LTier <= 2 ? 2 : t.LTier == 3 ? 3 : 4) : t?.Line == "ct" ? (t.LBranch == "ĐôThống" ? 3 : 4) : 0;
-        /// <summary>Món thuộc dòng Sư môn hay Chiến trường (auto không bán, không phân giải)</summary>
+        public static int SetQ(ItemTpl t) => t?.Line == "sm" ? (t.LTier <= 2 ? 2 : t.LTier == 3 ? 3 : 4) : t?.Line == "ct" ? (t.LBranch == "ĐôThống" ? 3 : 4)
+            : t?.Line == LINE_CC ? 4 : t?.Line == LINE_TH ? (t.LTier >= 2 ? 4 : 3) : 0;
+        /// <summary>
+        /// Dòng của bộ Cửu Châu (vũ khí, trang sức Cửu Châu, Long Đằng Tứ Hải, Phụng Vũ Cửu Thiên) và của trang sức Thái Hư (bậc 1 Thái Hư Huyễn,
+        /// bậc 2 Cửu Thiên Huyền), cột line của Jx2Data/items.tsv (Tools/Jx2Gen/gen_items.py GOLD_LINE)
+        /// </summary>
+        public const string LINE_CC = "cc", LINE_TH = "th";
+        /// <summary>Món của bộ Cửu Châu hay trang sức Thái Hư: chỉ có dòng cố định của mẫu và dòng bộ, không có dòng ngẫu nhiên theo phẩm chất</summary>
+        public static bool FixedOnly(ItemTpl t) => t?.Line == LINE_CC || t?.Line == LINE_TH;
+        /// <summary>Tên dòng của món theo bộ cho thẻ đồ: "sư môn, bộ 3", "chiến trường", "Cửu Châu", "Thái Hư", "Cửu Thiên Huyền"; null nếu không theo bộ</summary>
+        public static string LineName(ItemTpl t) => t?.Line == null ? null : t.Line == "ct" ? "chiến trường" : t.Line == LINE_CC ? "Cửu Châu"
+            : t.Line == LINE_TH ? (t.LTier >= 2 ? "Cửu Thiên Huyền" : "Thái Hư") : "sư môn, bộ " + LacKiem.Core.Js.Grp(t.LTier);
+        /// <summary>Món thuộc dòng Sư môn, Chiến trường, bộ Cửu Châu hay trang sức Thái Hư (auto không bán, không phân giải)</summary>
         public static bool IsSet(LacKiem.Core.Item it) => it?.T != null && Jx2Items.Get(it.T)?.Line != null;
 
         /* ---------- Cổ Linh Thạch (vòng 5) ---------- */

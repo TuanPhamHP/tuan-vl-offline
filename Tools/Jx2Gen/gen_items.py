@@ -12,7 +12,8 @@
 import sys, os, json, math, statistics
 ROOT = sys.argv[1] if len(sys.argv) > 1 else os.path.expanduser('~/personal/jx2-assets')
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-OUT = os.path.join(REPO, 'Jx2Data')
+# LK_JX2_OUT: ghi ra thư mục tạm để so khác biệt trước khi chép vào Jx2Data chung (Jx2Data là symlink dùng chung giữa các worktree)
+OUT = os.environ.get('LK_JX2_OUT') or os.path.join(REPO, 'Jx2Data')
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'map'))
 from jxpak import Packs  # noqa: E402
 from spr import Spr  # noqa: E402
@@ -462,9 +463,28 @@ def load_setgear():
                                                       0, int(rank) if rank.isdigit() else 0, int(merit) if merit.isdigit() else 0)
 load_setgear()
 
+# Bộ Cửu Châu và trang sức Thái Hư (docs/thiet-ke/trang-bi-su-mon-chien-truong.md mục 6): đồ có dòng cố định, không có trong bảng rơi của quái, chỉ ra ở nguồn
+# riêng của server (Cửu Châu: lá bài ải ẩn Hồn Đoạn Thông Thiên Đỉnh, missionaward_equip_tbl.lua t_JiuZhouEquip; Thái Hư: đổi 8 bài Thái Hư Huyễn
+# Cảnh; Cửu Thiên Huyền: Mạc Tam nâng từ Thái Hư). Đánh dấu dòng như trang bị theo bộ để món mang màu tên của bảng bộ server, trị dòng đúng bảng và
+# không vào danh sách đồ rơi ngẫu nhiên, chợ, sạp, đấu giá của bot (Jx2Items.Fits). cc: Cửu Châu, gồm vũ khí 20 lưu phái và hai trang sức theo
+# lưu phái (bộ 178..197), Long Đằng Tứ Hải và Phụng Vũ Cửu Thiên (bộ 198..201), bậc 1; th: Thái Hư Huyễn (bộ 500107..500113) bậc 1, Cửu Thiên
+# Huyền (bộ 500117..500123) bậc 2. Màu tên của bảng bộ (suit_attribute, cột "Màu sắc trang bị") phải khớp màu mà TrangBiBo.SetQ gán: Gold là
+# Thần binh, Purple là Cực phẩm
+GOLD_LINE = [('cc', 1, 178, 201, 'Gold'), ('th', 1, 500107, 500113, 'Purple'), ('th', 2, 500117, 500123, 'Gold')]
+_scol = {str(r.get('Số trang bị')): clean(r.get('Màu sắc trang bị')) for r in json.load(open(os.path.join(ROOT, 'catalog/rules/items', 'suit_attribute.json'), encoding='utf-8'))['rows']}
+n_gold = 0
+for x in rows:
+    sid = int(x['r'].get('set_id') or 0)
+    for ln, lt, lo, hi, col in GOLD_LINE:
+        if not lo <= sid <= hi: continue
+        assert x['id'] not in SETGEAR, 'mẫu %s đã thuộc dòng %s' % (x['id'], SETGEAR[x['id']][0])
+        assert _scol.get(str(sid)) == '<color=%s>' % col, 'bộ %d màu %s, chờ %s' % (sid, _scol.get(str(sid)), col)
+        SETGEAR[x['id']] = (ln, lt, '', '', 0, 0, 0); n_gold += 1
+print('bộ Cửu Châu, trang sức Thái Hư: %d mẫu đánh dấu dòng' % n_gold)
+
 # pmin pmax mmin mmax: sát thương ngoại công, nội công gốc của vũ khí (phys_damage, magic_damage); pdef mdef: ngoại phòng, nội phòng
 # gốc của mão, áo, hạ y (defence_phys_magic); chủ dự án 23/12/2026: đồ mang đúng chỉ số JX2. line ltier lbranch side rsumon rrank rmerit:
-# dòng trang bị theo bộ (sm sư môn, ct chiến trường), bậc, nhánh (Tướng, Soái…), phe (tong, lieu), điểm sư môn, quân hàm (server 3–7),
+# dòng trang bị theo bộ (sm sư môn, ct chiến trường, cc Cửu Châu, th Thái Hư), bậc, nhánh (Tướng, Soái…), phe (tong, lieu), điểm sư môn, quân hàm (server 3–7),
 # công trạng để mặc; món khác để trống
 COLS = ['id', 'slot', 'wtype', 'name', 'lvl', 'sex', 'body', 'branch', 'tier', 'dur', 'price', 'k', 'icon', 'show', 'set', 'drop', 'desc',
         'look', 'hand', 'fixed', 'pmin', 'pmax', 'mmin', 'mmax', 'pdef', 'mdef', 'line', 'ltier', 'lbranch', 'side', 'rsumon', 'rrank', 'rmerit', 'rsect']

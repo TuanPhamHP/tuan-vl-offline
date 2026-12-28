@@ -512,7 +512,7 @@ namespace LacKiem.Runtime.UI
                 if (it.Bind == true) { var l = Lbl("Đã khóa: không bày sạp, không giao dịch.", 13, Theme.TX3); l.style.marginTop = 2; box.Add(l); }
                 else if (kx != null) { var l = Lbl("Khóa khi mặc.", 13, Theme.TX3); l.style.marginTop = 2; box.Add(l); }
                 // Dòng sư môn, chiến trường (chủ dự án 26/12/2026: thẻ phải ghi rõ yêu cầu của đồ bộ): điểm sư môn, phe, quân hàm là dòng điều kiện ở trên
-                if (jx?.Line != null) box.Add(Line("Dòng", jx.Line == "ct" ? "chiến trường" : "sư môn, bộ " + Fmt.Num(jx.LTier)));
+                if (jx?.Line != null) box.Add(Line("Dòng", TrangBiBo.LineName(jx)));
             }
             else if (why == Chars.WHY_BROKEN) box.Add(Lbl("✕ Đã hỏng", 12, Theme.NG));
             else if (tw != null && onMe) box.Add(Lbl(tw + ", không có tác dụng", 12, Theme.NG));

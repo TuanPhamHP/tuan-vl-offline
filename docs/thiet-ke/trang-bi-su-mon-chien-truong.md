@@ -178,3 +178,32 @@ Bộ: bậc 1–11 dùng chung cho mọi lưu phái (Đô Thống: độ bền t
 - Khảm đá, Định Hồn; khóa giao dịch đồ JX2.
 - Sư Môn Mật Thất (server tắt); sư môn mới 2019 (server không có nhiệm vụ).
 - Thiên Dực và các công thức VNG 2021–2026 (server không có).
+
+## 6. Bộ Cửu Châu và trang sức Thái Hư (28/12/2026)
+
+Chủ dự án giao lúc 15:50 ngày 28/12/2026. Ba bộ Cửu Châu, Phụng Vũ và Huyễn Đái hiện ở sạp bot với phẩm Hiếm, chỉ số thấp, giá rẻ, trong khi ở Võ Lâm 2 đây là đồ vàng, chỉ số cao, giá vài trăm tới vài nghìn vàng.
+
+**Nguồn [S].**
+
+- Bảng đồ `settings/item/weapon.txt`, `cap.txt`, `cloth.txt`, `shoe.txt`, `ring.txt`, dòng cố định `item_inhesion_attr.txt`, bảng bộ và màu tên `suit_attribute.txt` (cột "Màu sắc trang bị").
+- Bộ Cửu Châu (`script/missions/liangshan/head.lua`, `TJiuzhouEquip`) gồm vũ khí Cửu Châu của 20 lưu phái (0,d,8932 tới 8951, bộ 178 tới 197), hai trang sức Cửu Châu cho mỗi lưu phái (0,102,3135 tới 3174, cùng mã bộ với vũ khí), nón, áo, quần Long Đằng Tứ Hải và Phụng Vũ Cửu Thiên (0,103/100/101,3056 tới 3063, bộ 198 tới 201, mỗi tên đủ bốn dáng). Mọi món cấp 70, cột "Cấp" 9, màu tên Gold.
+- Trang sức Thái Hư (0,102,29 tới 35, bộ 500107 tới 500113) cấp 70, màu tên Purple. Bản nâng Cửu Thiên Huyền (0,102,129 tới 135, bộ 500117 tới 500123) màu tên Gold.
+- Cửu Châu không nằm trong bảng rơi của quái nào. Server chỉ phát ở nhóm đồ của lá bài ải ẩn Hồn Đoạn Thông Thiên Đỉnh (`ttd_award.lua`, `MA_GiveJiuZhouEquip`, trọng số 50 trên 10.000 của nhóm đồ) và ở gói Chí Tôn Vương Lệnh của VNG (`script/vng/chitonvuonglenh`). Cửa hàng đổi bằng Thiên Cang Lệnh ở Lương Sơn có dữ liệu (`equip_shop_goods.txt` 1398 tới 1481, cách đổi 1138 tới 1142: quần 2 lệnh và 100 vàng, áo và trang sức 3 lệnh và 150 vàng, nón 4 lệnh và 200 vàng, vũ khí 6 lệnh và 300 vàng) nhưng menu bị chú thích và không cửa hàng nào chứa các mục đó. VNG ghi ba bộ này nhận ở Vượt Ải Lương Sơn Bạc ([tin 18/02/2012](https://volam2.vnggames.com/tin-tuc/cong-dong/lua-chon-trang-bi-nao-la-phu-hop-nhat.html)) [W].
+- Trang sức Thái Hư đổi bằng 8 bài ở Thái Hư Huyễn Cảnh, Cửu Thiên Huyền do Mạc Tam nâng (`thong-thien-thai-hu.md`).
+
+**Lỗi trước đây.** Ba họ món không có cột dòng nên `Jx2Items.Candidates` coi chúng là đồ thường. Sạp, đấu giá của bot và đồ rơi từ cấp 70 lấy chúng làm mẫu với phẩm ngẫu nhiên Tốt, Hiếm, Cực phẩm kèm dòng ngẫu nhiên, còn dòng cố định và dòng bộ bị nhân `FIXED_K`, `SET_K` 0,6. Bể mẫu cấp 70 có 86 món thuộc ba họ này (40 trang sức Cửu Châu, 14 trang sức Thái Hư và Cửu Thiên Huyền, 20 vũ khí, 12 nón áo quần), nên chúng hiện khắp sạp.
+
+**Luật mới.**
+
+- `Tools/Jx2Gen/gen_items.py` (`GOLD_LINE`) gắn dòng `cc` cho mọi món bộ 178 tới 201, dòng `th` bậc 1 cho bộ 500107 tới 500113 và bậc 2 cho bộ 500117 tới 500123. Bộ sinh kiểm màu tên của bảng bộ có khớp màu sẽ gán hay không. Lần sinh này chỉ đổi cột line, ltier của 86 mẫu trong `Jx2Data/items.tsv`.
+- Màu theo bảng bộ server (`TrangBiBo.SetQ`): Gold là Thần binh (Cửu Châu, Long Đằng, Phụng Vũ, Cửu Thiên Huyền), Purple là Cực phẩm (Thái Hư Huyễn).
+- Ba họ theo luật trang bị theo bộ ở mục 1. Dòng cố định và dòng bộ lấy đúng trị bảng chia 10, món không có dòng ngẫu nhiên, không vào đồ rơi ngẫu nhiên, chợ, sạp, đấu giá của bot hay Khí Phường, và auto không bán, không phân giải. Chỉ số gốc giữ đúng bảng (Truy Mệnh Cung 175 tới 350, Phụng Vũ Cửu Thiên Y phòng 28 và 28). Ví dụ Truy Mệnh Cung nay có Phản Xạ +35 và Sát thương +140 thay vì +22 và +17.
+- Nguồn trong game giữ như đã có, gồm lá bài ải ẩn Thông Thiên Đỉnh cho Cửu Châu, đổi bài Thái Hư Huyễn Cảnh và Mạc Tam.
+- Món ba họ đã có trong save đổi sang màu của bộ lúc nạp game và bỏ dòng ngẫu nhiên vì server không có dòng đó; cường hóa, khóa, chỉ số gốc giữ nguyên. Không đổi `SAVE_V`.
+- Giá chợ không tính ở đây. Giá sạp, đấu giá của bot trên bản này tính theo phẩm chất (`Items.SellPrice`, `GiangHo.RARE_K`), còn việc giá chợ (`gia-cho-cuong-hoa.md`) đặt giá ba họ theo mã bộ.
+- Test `CuuChauThaiHuTests`. Không chạy sim theo yêu cầu chủ dự án ngày 28/12.
+
+**[Đ].**
+
+- Thái Hư Huyễn theo màu server là tím (Cực phẩm), chỉ bản nâng Cửu Thiên Huyền mới là vàng.
+- Chưa mở cửa hàng Thiên Cang Lệnh ở Lương Sơn (server tắt) và chưa cho bot bày bán ba họ này. Nếu muốn chúng có trên chợ với giá VNG thì thêm một loại lô đặc biệt ở đấu giá như đồ Tàng Kiếm.

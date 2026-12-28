@@ -303,6 +303,8 @@ namespace LacKiem.Sim
         public static string LineReq(ItemTpl t)
         {
             if (t?.Line == null) return null;
+            // Bộ Cửu Châu, trang sức Thái Hư: không có điều kiện mặc riêng ngoài cấp, giới tính, lưu phái của mẫu
+            if (TrangBiBo.FixedOnly(t)) return "Dòng " + TrangBiBo.LineName(t) + ".";
             if (t.Line != "ct") return "Dòng sư môn, bộ " + Js.Grp(t.LTier) + (t.ReqSumon > 0 ? ", cần " + Js.Grp(t.ReqSumon) + " điểm sư môn tích lũy." : ".");
             int need = (int)Math.Min(6, t.ReqRank);
             string rank = need > 0 ? "quân hàm " + Points.RANKS[Math.Min(Points.RANKS.Length, need) - 1] : null, merit = t.ReqMerit > 0 ? Js.Grp(t.ReqMerit) + " công trạng" : null;

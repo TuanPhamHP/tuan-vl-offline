@@ -79,6 +79,9 @@ namespace LacKiem.Sim
                 it.Atk = 0; it.Def = 0; it.Hp = 0;
                 // Món theo bộ sinh trước 26/12/2026 ra phẩm Thường: đổi sang màu của bộ
                 if (t.Line != null) it.Q = TrangBiBo.SetQ(t);
+                // Bộ Cửu Châu, trang sức Thái Hư mua ở sạp, đấu giá hay rơi ngẫu nhiên trước 28/12/2026 mang dòng ngẫu nhiên theo phẩm Tốt, Hiếm,
+                // Cực phẩm: server không có dòng đó, bỏ đi, giữ dòng cố định của mẫu, cường hóa, khóa (docs/thiet-ke/trang-bi-su-mon-chien-truong.md mục 6)
+                if (TrangBiBo.FixedOnly(t) && it.Affix != null && it.Affix.Count > 0) it.Affix.Clear();
             }
             foreach (var it in c.Bag) Fix(it);
             foreach (var k in c.Equip.Keys()) Fix(c.Equip[k]);

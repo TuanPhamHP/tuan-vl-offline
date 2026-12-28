@@ -64,6 +64,8 @@ namespace LacKiem.Tests
             {
                 if (t.Line == "sm") { Assert.AreEqual(sm[(int)t.LTier], TrangBiBo.SetQ(t), 1e-9, t.Id); n++; }
                 else if (t.Line == "ct") { Assert.AreEqual(t.LBranch == "ĐôThống" ? 3 : 4, TrangBiBo.SetQ(t), 1e-9, t.Id); n++; }
+                // Bộ Cửu Châu, trang sức Thái Hư: màu theo bảng bộ server (CuuChauThaiHuTests)
+                else if (TrangBiBo.FixedOnly(t)) Assert.Greater(TrangBiBo.SetQ(t), 2, t.Id);
                 else Assert.AreEqual(0, TrangBiBo.SetQ(t), 1e-9, t.Id);
             }
             Assert.Greater(n, 3000);
