@@ -44,9 +44,16 @@ namespace LacKiem.Data
         public static double FameNeed(SkillDef s)
         {
             if (s == null) return 0;
-            // Thế giới JX2: chiêu học theo cấp như JX2; chỉ hai mốc danh vọng của server cho võ công cấp 55 và 80 (JX2_FAME_*)
-            // Chiêu mật tịch (theo sách), kỹ năng huyệt Kinh mạch không học ở sư phụ nên không có cổng này
-            if (World.QuestsOff) return s.Book || s.Km ? 0 : s.Unlock >= JX2_LV_80 ? JX2_FAME_80 : s.Unlock >= JX2_LV_55 ? JX2_FAME_55 : 0;
+            // Thế giới JX2: chiêu học theo cấp như JX2; võ công cấp 55 và 80 theo hai mốc của server (JX2_FAME_*), chiêu thường theo cột danh
+            // vọng của bảng sư phụ server (SkillFameJx2, 30 tới 1.200; vòng A11, cờ SkillFameJx2.ON đang tắt). Chiêu mật tịch (theo sách), kỹ năng huyệt Kinh mạch không
+            // học ở sư phụ nên không có cổng này
+            if (World.QuestsOff)
+            {
+                if (s.Book || s.Km) return 0;
+                if (s.Unlock >= JX2_LV_80) return JX2_FAME_80;
+                if (s.Unlock >= JX2_LV_55) return JX2_FAME_55;
+                return SkillFameJx2.ON && SkillFameJx2.FAME.TryGetValue(s.Id, out var f) ? f : 0;
+            }
             if (s.Ult) return FAME_ULT;
             int k = (int)Math.Min(5, Math.Floor(s.Unlock / 10));
             return k <= 0 ? 0 : FAME_TIERS[k].At;
