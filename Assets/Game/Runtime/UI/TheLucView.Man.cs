@@ -22,7 +22,7 @@ namespace LacKiem.Runtime.UI
     public sealed partial class TheLucView
     {
         /// <summary>Khu đã có màn khuôn mới; khu khác vẫn dựng bảng cũ</summary>
-        static bool ManMoi(string khu) => khu == "loi" || khu == "dan";
+        static bool ManMoi(string khu) => khu == "loi" || khu == "dan" || khu == "ruong" || khu == "to";
 
         /// <summary>Bảng cũ ứng với khu (cho khu chưa có màn mới)</summary>
         static string OldRoom(string khu, string the) => khu switch
@@ -163,6 +163,8 @@ namespace LacKiem.Runtime.UI
             {
                 case "loi": ManLoi(g, t); break;
                 case "dan": ManDan(g, t); break;
+                case "ruong": ManRuong(g, t); break;
+                case "to": ManTo(g, t); break;
             }
             ManTop(t);
             ManToast();
@@ -193,6 +195,7 @@ namespace LacKiem.Runtime.UI
         /// </summary>
         string ManTabs(params (string id, string icon, string label, string khoa)[] ts)
         {
+            ts = Array.FindAll(ts, x => x.id != null);
             if (Array.FindIndex(ts, x => x.id == mTab && x.khoa == null) < 0) mTab = ts[0].id;
             for (int i = 0; i < ts.Length; i++)
             {
@@ -201,6 +204,14 @@ namespace LacKiem.Runtime.UI
             }
             return mTab;
         }
+
+        /// <summary>
+        /// Luật cấp tòa (kế hoạch mục 5a, agent C mốc C2) đã có chưa. Chưa có thì thẻ Nâng cấp của các màn không hiện (Đan phòng vẫn có thẻ
+        /// nâng lò theo luật hiện tại)
+        /// </summary>
+        const bool NANG_CO = false;
+        /// <summary>Thẻ Nâng cấp của một màn; luật cấp tòa chưa có thì trả thẻ rỗng để ManTabs bỏ qua</summary>
+        static (string id, string icon, string label, string khoa) TheNang => NANG_CO ? ("nang", "nut_nang", "Nâng cấp", null) : (null, null, null, null);
 
         /// <summary>Tranh cảnh trong: cao 776 (lố 5 trên dưới), giữa theo chiều ngang khung 660, giữ tỷ lệ tranh</summary>
         void ManCanh(string name)
