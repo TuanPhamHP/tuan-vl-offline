@@ -61,13 +61,21 @@ namespace LacKiem.Data
         public const double BIG_CHANNEL = 15;
         /// <summary>Kinh nghiệm theo số JX2 (hạ boss, hộp nhỏ, rương vàng), quy đổi sang thang game bằng Xp</summary>
         public const double JX2_KILL_XP = 8000000, JX2_SMALL_XP = 4000000, JX2_BIG_XP = 10000000;
-        /// <summary>Kinh nghiệm lên cấp 90 chưa chuyển sinh của JX2 (settings/uplevel.txt dòng 90)</summary>
-        public const double JX2_NEED_90 = 745740509;
         /// <summary>
-        /// Quy đổi kinh nghiệm JX2 sang thang game [Đ]: cùng phần trăm một cấp, lấy cấp 90 của JX2 (cấp boss) làm mốc, áp lên số cần để lên cấp
-        /// hiện tại của người chơi. Hạ boss 8 triệu là 1,07% một cấp, hộp nhỏ 0,54%, rương vàng 1,34%
+        /// Kinh nghiệm để từ cấp 90 lên 91 chưa chuyển sinh của JX2: settings/uplevel.txt dòng cấp 91, vì dòng cấp L là kinh nghiệm từ L − 1
+        /// lên L (script abluemoon_npc.lua, zgc_public_fun.lua; docs/thiet-ke/kinh-nghiem-cap-jx2.md mục 1). Trước 28/12/2026 lấy nhầm dòng 90
         /// </summary>
-        public static double Xp(double jx2, double lvl, double rebirth) => Js.Round(jx2 / JX2_NEED_90 * World.XpNeed(lvl, rebirth));
+        public const double JX2_NEED_90 = 857601585;
+        /// <summary>
+        /// Quy đổi kinh nghiệm JX2 sang thang game [Đ]: cùng phần trăm một cấp. Cấp 70 tới 99 lấy kinh nghiệm lên cấp JX2 của chính cấp người chơi
+        /// (XpJx2.NEED), mà World.XpNeed ở dải này đã là số server, nên người chưa trùng sinh nhận đúng số JX2 như server. Cấp khác lấy cấp 90
+        /// của JX2 (cấp boss) làm mốc, áp lên số cần để lên cấp hiện tại. Ở cấp 90 hạ boss 8 triệu là 0,93% một cấp, hộp nhỏ 0,47%, rương vàng 1,17%
+        /// </summary>
+        public static double Xp(double jx2, double lvl, double rebirth)
+        {
+            double need = lvl >= XpJx2.FROM && lvl <= XpJx2.TO ? XpJx2.NEED[(int)Math.Floor(lvl) - XpJx2.FROM] : JX2_NEED_90;
+            return Js.Round(jx2 / need * World.XpNeed(lvl, rebirth));
+        }
         /// <summary>Khóa c.Mats: khóa đợt đã mở Đại Chiến Bảo Hạp (mỗi đợt một hộp), ngày đã mở Rương Vàng (mỗi ngày một rương)</summary>
         public const string K_BOX = "wb_hop", K_BIG = "wb_ruong";
         /// <summary>Đứng trong chừng này ô mới mở được hộp, rương</summary>

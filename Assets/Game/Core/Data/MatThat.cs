@@ -81,11 +81,12 @@ namespace LacKiem.Data
         /// <summary>
         /// Quy đổi kinh nghiệm JX2 sang thang game theo cùng phần trăm một cấp ở cấp hiện tại của người chơi (MatThatGen.JX2_NEED, uplevel.txt
         /// cột chưa chuyển sinh) [Đ]: mật thất, truy nã sát thủ, Sát Thủ Đường là việc cấp 20 tới 90, mốc cấp 90 của WorldBoss.Xp làm thưởng cấp
-        /// thấp gần như bằng 0. Cấp ngoài bảng thì theo WorldBoss.Xp
+        /// thấp gần như bằng 0. Cấp ngoài bảng thì theo WorldBoss.Xp. Kinh nghiệm để qua cấp L của JX2 là dòng cấp L + 1, tức JX2_NEED[L]
+        /// (docs/thiet-ke/kinh-nghiem-cap-jx2.md mục 1; trước 28/12/2026 lấy nhầm dòng cấp L); cấp 70 tới 99 vì vậy nhận đúng số JX2
         /// </summary>
         public static double Xp(double jx2, double lvl, double rebirth)
         {
-            int i = (int)Math.Floor(lvl) - 1; double need = i >= 1 && i < MatThatGen.JX2_NEED.Length ? MatThatGen.JX2_NEED[i] : 0;
+            int i = (int)Math.Floor(lvl); double need = i >= 1 && i < MatThatGen.JX2_NEED.Length ? MatThatGen.JX2_NEED[i] : 0;
             return need > 0 ? Js.Round(jx2 / need * World.XpNeed(lvl, rebirth)) : WorldBoss.Xp(jx2, lvl, rebirth);
         }
         /// <summary>Kinh nghiệm JX2 mỗi rương (bản miễn phí IB_VERSION 1: 160.000), cống hiến sư môn 25, không cộng khi đã quá 12.500</summary>

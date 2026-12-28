@@ -77,6 +77,9 @@ namespace LacKiem.Tests
             // Trên 99 giữ dáng cũ, neo ở cấp 99: cấp 100 hơn cấp 99 chừng 4%, cấp 124 gấp khoảng 8,3 lần cấp 99
             Assert.That(World.XpNeed(100) / World.XpNeed(99), Is.EqualTo(1.0408).Within(1e-3));
             Assert.That(World.XpNeed(124) / World.XpNeed(99), Is.EqualTo(8.308).Within(1e-2));
+            // Quy đổi mật thất đọc dòng cấp L + 1 như server: cấp 70 tới 99 nhận đúng số JX2, cấp 30 theo phần trăm của dòng cấp 31
+            foreach (double lv in new double[] { 70, 85, 99 }) Assert.AreEqual(1000000, MatThat.Xp(1000000, lv, 0), "mật thất cấp " + lv);
+            Assert.AreEqual(Js.Round(1000000 / MatThatGen.JX2_NEED[30] * World.XpNeed(30)), MatThat.Xp(1000000, 30, 0));
         }
 
         [Test]

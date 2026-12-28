@@ -223,8 +223,14 @@ namespace LacKiem.Tests
             Assert.AreEqual(Js.Round(8000000 / WorldBoss.JX2_NEED_90 * World.XpNeed(90, 0)), WorldBoss.Xp(WorldBoss.JX2_KILL_XP, 90, 0));
             Assert.Less(WorldBoss.Xp(WorldBoss.JX2_SMALL_XP, 90, 0), WorldBoss.Xp(WorldBoss.JX2_KILL_XP, 90, 0));
             Assert.Less(WorldBoss.Xp(WorldBoss.JX2_KILL_XP, 90, 0), WorldBoss.Xp(WorldBoss.JX2_BIG_XP, 90, 0));
-            // Một hạ boss chừng 1,07% một cấp, không đủ lên cấp
+            // Một hạ boss chừng 0,93% một cấp, không đủ lên cấp
             Assert.Less(WorldBoss.Xp(WorldBoss.JX2_KILL_XP, 90, 0), World.XpNeed(90, 0) * 0.02);
+            // Mốc cấp 90 là dòng cấp 91 của uplevel.txt (kinh nghiệm từ 90 lên 91); cấp 70 tới 99 nhận đúng số JX2 như server, trùng sinh theo
+            // cùng phần trăm một cấp (docs/thiet-ke/kinh-nghiem-cap-jx2.md mục 6)
+            Assert.AreEqual(MatThatGen.JX2_NEED[90], WorldBoss.JX2_NEED_90);
+            foreach (double lv in new double[] { 70, 79, 90, 99 }) Assert.AreEqual(WorldBoss.JX2_KILL_XP, WorldBoss.Xp(WorldBoss.JX2_KILL_XP, lv, 0), "cấp " + lv);
+            Assert.AreEqual(Js.Round(WorldBoss.JX2_KILL_XP * World.REBIRTH_XP), WorldBoss.Xp(WorldBoss.JX2_KILL_XP, 85, 1));
+            Assert.AreEqual(Js.Round(8000000 / WorldBoss.JX2_NEED_90 * World.XpNeed(60, 0)), WorldBoss.Xp(WorldBoss.JX2_KILL_XP, 60, 0), "dưới 70 theo mốc cấp 90");
         }
 
         [Test]
