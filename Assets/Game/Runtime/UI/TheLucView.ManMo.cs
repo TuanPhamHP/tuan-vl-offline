@@ -66,7 +66,7 @@ namespace LacKiem.Runtime.UI
             else B(X("Mỏ đang vắng. Giao việc Đào mỏ cho một con ở Tổ Linh Thú.", CHU_X, true), tx, 562, 600 - tx);
             B(Chu($"Mỗi {TL.MINE_DAYS} ngày một chuyến, {TL.MINE_MIN} tới {TL.MINE_MAX} khoáng cộng thể lực ÷ {Fmt.Num(TL.MINE_DIV)}; loại thấp dễ ra hơn. Khoáng về thẳng kho.", 19, CHU_LD, true), 30, 676, 580);
             B(Nut(sm != null ? $"linhthu_{KindOf(sm)}" : "linhthu_gau", "Đổi con", () => { if (sm != null) selDisc = sm.Id; OpenMan("to", sm != null ? "the" : "ds"); }, MSay), 626, 600);
-            B(Nut("nut_ren", "Khí Phường", () => OpenMan("khi"), MSay, true, g.TlToaOpen("khi") ? null : "Khí Phường chưa mở."), 752, 600);
+            B(Nut("nut_ren", "Chế đồ", () => OpenMan("khi"), MSay, true, g.TlToaOpen("khi") ? null : "Khí Phường chưa mở."), 752, 600);
         }
     }
 }

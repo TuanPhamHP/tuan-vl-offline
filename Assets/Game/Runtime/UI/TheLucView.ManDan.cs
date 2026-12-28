@@ -124,7 +124,7 @@ namespace LacKiem.Runtime.UI
                 B(Hinh("dan_" + bd.Id, 90, 90), 30, 626);
                 B(X($"Đang luyện {bd.Name}"), 132, 626);
                 B(X($"{TL.Fire(t.Brew.Fire).Name}" + (t.Brew.Extra != null ? $", dẫn dược {TL.Good(t.Brew.Extra).Name}" : "") + $" · còn {Fmt.Num(t.Brew.Days)} ngày"), 132, 660);
-                B(Chu("Kết quả đã định lúc khai lò. Hủy mẻ thì mất nguyên liệu.", 19, CHU_LD), 132, 694);
+                B(Chu("Kết quả đã định lúc khai lò. Hủy mẻ thì mất nguyên liệu.", 19, CHU_LD, true), 132, 694, 356);
                 B(MConfirm("huy_me", "nut_nho", "Hủy mẻ", "Bấm lần nữa: hủy mẻ, mất nguyên liệu", () => g.TlBrewCancel()), 500, 614);
             }
             else

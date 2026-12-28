@@ -75,7 +75,8 @@ namespace LacKiem.Runtime.UI
             var b = new VisualElement { pickingMode = PickingMode.Position }; b.style.width = nho ? 90 : NUT; b.style.height = nho ? 112 : NUT; b.style.flexShrink = 0;
             b.style.backgroundImage = new StyleBackground(TtgArt.Tex(chinh && khoa == null ? "khung_nut_chinh" : "khung_nut")); b.style.unityBackgroundScaleMode = ScaleMode.StretchToFill;
             var ic = Pic(tex ?? TtgArt.Tex(icon), nho ? 58 : 68, 52); At(ic, nho ? 16 : 24, 15); b.Add(ic);
-            var l = Chu(label, 20); l.style.position = Position.Absolute; l.style.left = 0; l.style.right = 0; l.style.bottom = 19; l.style.unityTextAlign = TextAnchor.MiddleCenter; b.Add(l);
+            // Chữ dài (từ 10 ký tự, như "Khí Phường", "Tự mua: bật") hạ cỡ 17 cho vừa khung nút
+            var l = Chu(label, label != null && label.Length >= 10 ? FS_MIN : 20); l.style.position = Position.Absolute; l.style.left = 0; l.style.right = 0; l.style.bottom = 19; l.style.unityTextAlign = TextAnchor.MiddleCenter; b.Add(l);
             if (khoa != null) { b.style.opacity = 0.6f; ic.style.unityBackgroundImageTintColor = new Color(0.7f, 0.7f, 0.7f); }
             b.RegisterCallback<ClickEvent>(_ => { if (khoa != null) say?.Invoke(khoa); else fn?.Invoke(); });
             return b;
@@ -236,8 +237,6 @@ namespace LacKiem.Runtime.UI
 
         /* ================= Phần chung còn giữ từ bản 1 ================= */
 
-        /// <summary>Bề rộng vùng tranh của bảng cũ; TheLucView.cs còn dùng cho picHost tới khi agent A bỏ phần móc bảng cũ</summary>
-        public const float WIDE = 1010;
         /// <summary>Cỡ chữ nhỏ nhất (đơn vị khung thiết kế)</summary>
         public const int FS_MIN = 17;
 

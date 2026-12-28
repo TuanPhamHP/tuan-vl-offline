@@ -66,8 +66,8 @@ namespace LacKiem.Runtime.UI
             var nr = B(Hang(12), 30, 334);
             void Need(Texture2D tex, string name, double have, double need, bool count)
             {
-                bool ok = have >= need; var c = O(tex, count ? $"{Fmt.Num(have)}/{Fmt.Num(need)}" : ok ? "đủ" : "thiếu", false, false, !ok);
-                c.RegisterCallback<ClickEvent>(_ => MSay($"{name}: cần {Fmt.Num(need)}, đang có {Fmt.Num(Math.Floor(have))}.")); HangAdd(nr, c, 12);
+                bool ok = have >= need; var c = O(tex, count ? $"{Fmt.Num(have)}/{Fmt.Num(need)}" : ok ? "đủ" : "thiếu", false, false, !ok, 76, 76, 56);
+                c.RegisterCallback<ClickEvent>(_ => MSay($"{name}: cần {Fmt.Num(need)}, đang có {Fmt.Num(Math.Floor(have))}.")); HangAdd(nr, c, 10);
             }
             Need(TtgArt.Tex("kh_" + od.Id), od.Name, t.Store[TL.OreKey(od.Id)], oreN, true);
             if (hideN > 0) Need(TtgArt.Tex("sv_loc_bi"), "Da lông", hides, hideN, true);
@@ -107,13 +107,11 @@ namespace LacKiem.Runtime.UI
             }
             else
             {
-                var cands = g.TlForgeCandidates(forgeSlot);
+                var cands = g.TlForgeCandidates(forgeSlot); int nc = Math.Min(2, cands.Count);
                 B(H("Có thể ra"), 30, 452);
-                var cr = B(Hang(10), 30, 490);
-                for (int i = 0; i < cands.Count && i < 3; i++) { var tp = cands[i]; var c = O(ItemArt.Jx2IconOf(tp), null, false, false, false, 88, 88, 64); c.RegisterCallback<ClickEvent>(_ => MSay(tp.Name)); HangAdd(cr, c, 10); }
-                if (cands.Count > 0) cr.Add(X(cands.Count > 3 ? $"{cands[0].Name} và {cands.Count - 1} mẫu khác" : cands[0].Name, CHU_X, true));
-                else cr.Add(X("Món thường của game (chưa có mẫu JX2 hợp).", CHU_X, true));
-                cr.style.width = 330;
+                for (int i = 0; i < nc; i++) { var tp = cands[i]; var c = O(ItemArt.Jx2IconOf(tp), null, false, false, false, 88, 88, 64); c.RegisterCallback<ClickEvent>(_ => MSay(tp.Name)); B(c, 30 + i * 98, 490); }
+                float tx = 30 + nc * 98 + 6;
+                B(Chu(cands.Count == 0 ? "Món thường của game (chưa có mẫu JX2 hợp)." : cands.Count > nc ? $"{cands[0].Name} và {cands.Count - 1} mẫu khác" : cands[0].Name, 21, CHU_X, true), tx, 500, 336 - tx);
                 B(H("Điểm cống hiến"), 372, 452);
                 B(Chu(Fmt.Num(pts), 32), 372, 490); B(X($"{gifts.Count}/{TL.FORGE_GIFTS} món, cộng vào tỷ lệ thành trước"), 460, 498);
             }

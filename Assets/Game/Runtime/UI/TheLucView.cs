@@ -26,8 +26,6 @@ namespace LacKiem.Runtime.UI
         public bool On { get; private set; }
         public bool IsOpen => On || loading;
         bool loading;
-        /// <summary>Bảng cũ đã bỏ ở mốc B4; chỉ còn hàm Close() rỗng của TheLucView.Man.cs dùng, agent B xóa cùng hàm đó</summary>
-        string room;
 
         enum Tang { None, Map, Khu, Man }
         Tang tang;

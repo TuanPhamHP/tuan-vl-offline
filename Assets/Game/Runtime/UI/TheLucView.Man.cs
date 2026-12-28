@@ -60,9 +60,6 @@ namespace LacKiem.Runtime.UI
         static TlDisciple TlDiscOf(TlState t, double id) => t.Disciples.Find(x => x.Id == id);
         static string KindName(TlDisciple d) => TL.Kind(d.Kind)?.Name ?? "";
 
-        /// <summary>Bảng cũ đã bỏ: TheLucView.cs vẫn gọi Close() lúc rời Tiểu Thế Giới, giữ hàm rỗng tới khi agent A bỏ lời gọi</summary>
-        void Close() { room = null; }
-
         /// <summary>Khung thiết kế (đã phóng), cột thẻ, cảnh trong (660 × 766, phóng theo chiều cao), bảng (901 × 766)</summary>
         VisualElement mFrame, mCol, mPic, mBody;
         Label mNk, mBn, mDay;
