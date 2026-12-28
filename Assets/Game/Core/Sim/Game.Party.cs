@@ -387,7 +387,8 @@ namespace LacKiem.Sim
             {
                 if (s.Unlock > lv) continue; double sl = FoeSkillLv(s, lv); sk[s.Id] = sl;
                 // Đồng đội bot không tung chiêu trấn phái (SkillDef.Sk): không có sát khí riêng, phó bản lại xóa sát khí [Đ] (Game.SatKhi.cs)
-                if (s.Kind == "passive" || s.Kind == "summon" || s.Gather || s.Toggle || s.Trap || s.Wall.HasValue || s.Rush || s.Sk > 0) continue;
+                // Xung kích (SkillDef.Rush) dùng được từ 28/12/2026: lao tới chung ở Game.BotDash.cs
+                if (s.Kind == "passive" || s.Kind == "summon" || s.Gather || s.Toggle || s.Trap || s.Wall.HasValue || s.Sk > 0) continue;
                 var sd = Skills.At(s, sl);
                 // Vũ đạo, cầm khúc của bot là vùng có hạn (không trừ nội lực, không dừng điệu của người chơi)
                 if (sd.Dance) { sd = sd.CloneDef(); sd.Dance = false; if (Tr(sd.Ticks)) sd.Ticks = Math.Min(sd.Ticks.Value, 8); }
@@ -521,15 +522,14 @@ namespace LacKiem.Sim
                 if ((sk.Kind == "heal" || sk.Kind == "buff") && Mounts.HorseRule(ride, sk) != null) continue;
                 if (sk.Kind == "heal") { if (low != null && low.Hp < low.St.HpMax * Bots.HEAL_AT) return sk; continue; }
                 if (sk.Kind == "buff") { if (sk.Buff != null && NeedBuff(a, sk, support)) return sk; continue; }
-                if (sk.Kind == "dash") continue;
-                // Luật chiêu theo ngựa như người chơi (Mounts.HorseRule)
-                if (Mounts.HorseRule(ride, sk) != null) continue;
+                // Lướt có sát thương dùng như auto của người chơi khi mục tiêu trong tầm, đường thẳng thoáng (Game.BotDash.cs); luật chiêu theo ngựa
+                if (!BotDashOk(a, sk, t, dist) || Mounts.HorseRule(ride, sk) != null) continue;
                 bool nova = sk.Kind == "nova";
                 double reach = nova ? sk.Radius : sk.Range + t.R;
                 int hits = nova ? FoesNear(a.X, a.Y, sk.Radius) : sk.Kind == "blast" || (sk.Kind == "strike" && !sk.Single) || sk.Pierce == true ? FoesNear(t.X, t.Y, Math.Max(1.2, sk.Radius)) : 1;
                 if (nova && hits == 0) continue;
                 double co = sk.Coef; if (sk.Beats != null) { double k = 0; foreach (var b in sk.Beats) k += b.K; co *= k; } if (Tr(sk.Ticks)) co *= sk.Ticks.Value;
-                double score = Math.Max(0.05, co) * Math.Min(5, Math.Max(1, hits)) * (dist <= reach ? 1.6 : 1) * (sk.Debuff != null && !t.Buffs.Exists(b => b.Id == sk.Id) ? 1.4 : 1) + sk.Cd * 0.01;
+                double score = Math.Max(0.05, co) * Math.Min(5, Math.Max(1, hits)) * (dist <= reach ? 1.6 : 1) * (sk.Debuff != null && !t.Buffs.Exists(b => b.Id == sk.Id) ? 1.4 : 1) * (sk.Kind == "dash" && dist > 3 ? 1.3 : 1) + sk.Cd * 0.01;
                 if (score > bestScore) { bestScore = score; best = sk; }
             }
             // Đòn thường chỉ khi không còn chiêu nào đáng hơn (chiêu đang hồi, hết nội lực)
@@ -632,6 +632,7 @@ namespace LacKiem.Sim
                 a.Mp = Math.Max(0, a.Mp - sk.Mp);
                 a.State = "cast"; a.StateT = 0; a.CastDur = CastDur(a, sk); a.CastId = sk.Id;
                 s.Pend = sk; s.PendT = t.Id; s.PendX = t.X; s.PendY = t.Y; s.CastN++; s.CastId = sk.Id;
+                BotDashBegin(a, sk, t);
             }
         }
 
@@ -696,6 +697,8 @@ namespace LacKiem.Sim
                         }
                         break;
                     }
+                // Lướt có sát thương (Bôn Lang Thương, Đảo Hải Thương…): xung kích đã lao trong lúc ra đòn (Game.BotDash.cs)
+                case "dash": BotDashHit(a, sd, co, t, tx, ty); break;
                 case "heal":
                     {
                         fx(a.X, a.Y, sd.Radius);

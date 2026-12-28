@@ -390,7 +390,7 @@ namespace LacKiem.Sim
             // Duyệt theo chỉ số trên mảng chụp lúc bắt đầu: quái gọi thêm trong vòng (boss gọi sói) vẫn được duyệt như for…of của JS
             { var mobs = Mobs; for (int i = 0; i < mobs.Count; i++) TickMob(mobs[i], dt); }
             TickLinhDieu(dt); TickVolley(dt);
-            TickAllies(dt); TickPcs(dt);
+            TickAllies(dt); TickPcs(dt); TickBotRush(dt);
             TickDungeon(dt); TickSatThu(dt); TickBattle(dt); TickHp(dt);
             // Thợ rèn Lưu ở Linh Bảo Sơn sau khi dùng Thiết chùy của Mạc Tam (Game.ThaiHu.cs)
             TickThuLuu();

@@ -440,13 +440,14 @@ namespace LacKiem.Sim
             {
                 if (!Tr(sk.Cd)) { if (basic == null || sk.Range > basic.Range) basic = sk; continue; }
                 // chiêu trấn phái (SkillDef.Sk) chỉ bộ não PK dùng, theo sát khí của nó (Game.SatKhi.cs); luật chiêu theo ngựa như người chơi
-                if (s.Cds[sk.Id] > 0 || a.Mp < sk.Mp || sk.Kind == "dash" || sk.Sk > 0 || Mounts.HorseRule(ride, sk) != null) continue;
+                // lướt có sát thương dùng như auto của người chơi khi mục tiêu trong tầm, đường thẳng thoáng (Game.BotDash.cs)
+                if (s.Cds[sk.Id] > 0 || a.Mp < sk.Mp || sk.Sk > 0 || Mounts.HorseRule(ride, sk) != null || !BotDashOk(a, sk, t, dist)) continue;
                 if (sk.Kind == "buff") { if (sk.Buff != null && !a.Buffs.Exists(b => b.Id == sk.Id)) return sk; continue; }
                 bool nova = sk.Kind == "nova"; double reach = nova ? sk.Radius : sk.Range + t.R;
                 int hits = nova ? FoesNear(a.X, a.Y, sk.Radius) : sk.Kind == "blast" || (sk.Kind == "strike" && !sk.Single) || sk.Pierce == true ? FoesNear(t.X, t.Y, Math.Max(1.2, sk.Radius)) : 1;
                 if (nova && hits == 0) continue;
                 double co = sk.Coef; if (sk.Beats != null) { double k = 0; foreach (var b in sk.Beats) k += b.K; co *= k; } if (Tr(sk.Ticks)) co *= sk.Ticks.Value;
-                double score = Math.Max(0.05, co) * Math.Min(5, Math.Max(1, hits)) * (dist <= reach ? 1.6 : 1) + sk.Cd * 0.01;
+                double score = Math.Max(0.05, co) * Math.Min(5, Math.Max(1, hits)) * (dist <= reach ? 1.6 : 1) * (sk.Kind == "dash" && dist > 3 ? 1.3 : 1) + sk.Cd * 0.01;
                 if (score > bestScore) { bestScore = score; best = sk; }
             }
             return best ?? basic;
@@ -563,6 +564,7 @@ namespace LacKiem.Sim
                 a.Mp = Math.Max(0, a.Mp - sk.Mp);
                 a.State = "cast"; a.StateT = 0; a.CastDur = CastDur(a, sk); a.CastId = sk.Id;
                 s.Pend = sk; s.PendT = t.Id; s.PendX = t.X; s.PendY = t.Y; s.CastN++; s.CastId = sk.Id;
+                BotDashBegin(a, sk, t);
         }
 
         /// <summary>
