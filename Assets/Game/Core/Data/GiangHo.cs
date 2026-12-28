@@ -369,6 +369,18 @@ namespace LacKiem.Data
         /// hơn thì mỗi lần đồng bộ cho một bot ưu tiên 0, 1 rời map qua cổng
         /// </summary>
         public const int PRIO_TALK = 3, PRIO_JOB = 2, PRIO_GRIND = 1, PRIO_IDLE = 0;
+        /// <summary>
+        /// Giành vật nhiệm vụ, thủ lĩnh (vòng 2, G2): bot làm cùng bước với người chơi có GIANH_P phần quyết giành ở bước đó [Đ]; vật, thủ lĩnh bị
+        /// giành hiện lại sau GIANH_BACK_MIN..MAX giây; giành được thì GIANH_SAY_P phần cà khịa trên kênh Lân cận
+        /// </summary>
+        public const double GIANH_P = 0.5, GIANH_BACK_MIN = 30, GIANH_BACK_MAX = 45, GIANH_SAY_P = 0.7;
+        /// <summary>
+        /// Cây của bot sống lâu ở tầng thế giới (vòng 2, G5, trong phiên): cây chín ở thành người chơi không đứng thì TREE_OFF_MIN..MAX giây sau
+        /// chủ cây (nếu online) ra thu, chủ cây offline quá TREE_OFF_WAIT giây thì cây coi như bỏ; cây chín ở thành người chơi đang đứng mà chủ
+        /// cây online chưa ở đây thì gọi chủ cây tới thu, chờ thêm TREE_CALL_WAIT giây. Bot có cây chưa thu, lúc chọn việc mới có CAY_BACK_P phần
+        /// về chăm cây [Đ]
+        /// </summary>
+        public const double TREE_OFF_MIN = 60, TREE_OFF_MAX = 300, TREE_OFF_WAIT = 1800, TREE_CALL_WAIT = 90, CAY_BACK_P = 0.35;
 
         /// <summary>Cấp tăng mỗi giờ online theo cấp hiện tại (trước khi nhân Rate và độ chăm cày)</summary>
         public static double LvlPerHour(double lvl) => lvl < 20 ? 1.6 : lvl < 40 ? 0.9 : lvl < 60 ? 0.5 : lvl < 80 ? 0.2 : lvl < 100 ? 0.08 : 0.03;

@@ -247,7 +247,7 @@ namespace LacKiem.Sim
             Leap = null; leapQ = null;
             for (int i = 0; i < Map.Camps.Count; i++) for (int k = 0; k < World.CAMP_SIZE; k++) Spawn(i);
             PlaceAllies();
-            Qobjs = new List<QObj>(); wave = new List<double>(); SyncQuest();
+            Qobjs = new List<QObj>(); qGrab.Clear(); wave = new List<double>(); SyncQuest();
             Rev++; Emit(new MapEvent { Id = id });
         }
 

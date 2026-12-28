@@ -225,7 +225,7 @@ namespace LacKiem.Sim
         void PcJobBuild(Actor a, PcState s)
         {
             var g = s.G; s.KAct = g.Act; s.KQ = g.Q; s.KStep = g.Q?.Step ?? 0; s.KMeet = g.Meet;
-            PcPoseOff(s); s.Job = null; s.Arrive = false; s.Care = null; s.Face = false; s.Looks = 0;
+            PcPoseOff(s); s.Job = null; s.Arrive = false; s.Care = null; s.Face = false; s.Looks = 0; s.Grab = false; s.GrabObj = null;
             if (a.State == "move") { a.State = "idle"; a.StateT = 0; }
             a.Path = new List<Pt>();
             bool town = Map.Def.Town == true;
@@ -283,6 +283,9 @@ namespace LacKiem.Sim
                 return;
             }
             var st = GhQuestStep(g); if (st == null) return;
+            // Làm cùng bước với người chơi (G2): có lúc giành vật, thủ lĩnh của người chơi như tranh quái
+            s.Grab = PcSameStep(s) && GhNextA() < GhGrabP;
+            if (s.Grab && PcStartGrab(a, s)) return;
             if (st.Kind == "reach" || st.Kind == "interact")
             {
                 var b = PcStepBase(st); s.Ax = b.X; s.Ay = b.Y;
@@ -296,6 +299,15 @@ namespace LacKiem.Sim
             if (cp == null) return;
             s.Ax = cp.X; s.Ay = cp.Y;
             if (Dist(a.X, a.Y, cp.X, cp.Y) > GiangHo.PC_ENGAGE + 3) PcGoJob(a, s, "vao", PcFreeNear(cp.X, cp.Y, cp.R + 1));
+        }
+
+        /// <summary>Bắt đầu đi giành vật của người chơi ở bước bot đang làm (G2); false là không có vật nào</summary>
+        bool PcStartGrab(Actor a, PcState s)
+        {
+            var o = PcGrabObj(s); if (o == null) return false;
+            s.GrabObj = o; s.Ax = o.X; s.Ay = o.Y;
+            if (PcGoJob(a, s, "gianh", new Pt(o.X, o.Y))) return true;
+            s.GrabObj = null; return false;
         }
 
         /// <summary>Chỗ của bước tới nơi, điều tra (như PlaceObj của nhiệm vụ người chơi): chỗ đứng có tên trong thành, hang boss, cạnh NPC, bãi `near`, cổng vào</summary>
@@ -332,8 +344,11 @@ namespace LacKiem.Sim
             bool think = PcThink(s), town = Map.Def.Town == true;
             if (s.EmoteT > 0 && (s.EmoteT -= dt) <= 0) s.Emote = null;
             if (!town && s.Job != null && s.Job != "treo") { if ((think || Tr(a.Flash)) && (s.Hunted = Tr(a.Flash) || PcHunted(a))) s.ScanAt = 0; if (s.Hunted) return false; }
+            // Bot đã quyết giành mà vật của người chơi mới hiện (người chơi vừa tới, vật vừa hiện lại): đi giành
+            if (think && s.Grab && s.GrabObj == null && g.Act == "nhiemvu" && (s.Job == null || s.Job == "dieutra") && PcStartGrab(a, s)) return true;
             switch (s.Job)
             {
+                case "gianh": return PcGrabTick(a, s, dt, think);
                 case "vao": if (PcMove(a, s, dt, think)) return true; s.Job = null; return false;
                 case "npc": return PcAtNpc(a, s, dt, think);
                 case "dieutra": return PcLook(a, s, dt, think);

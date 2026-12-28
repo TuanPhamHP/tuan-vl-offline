@@ -1286,7 +1286,7 @@ namespace LacKiem.Sim
                 // Hào kiệt Lương Sơn do người chơi gọi: rương của người gọi (Sim/Game.HoangKimGoi.cs)
                 if (IsHg(a)) { HgDie(a, src); return; }
                 // Quái do bot giang hồ hạ: người chơi không được gì
-                if (Pcs.Count > 0) { KsDone(a, src); if (PcOf(src) != null) { PcKillMob(a); return; } }
+                if (Pcs.Count > 0) { KsDone(a, src); var pk = PcOf(src); if (pk != null) { PcKillMob(a, pk); return; } }
                 KillMob(a);
             }
         }

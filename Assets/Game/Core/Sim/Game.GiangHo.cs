@@ -258,6 +258,9 @@ namespace LacKiem.Sim
             // kiểu lịch treo máy chủ yếu treo máy. Chọn bằng RNG riêng (GhNextA) sau các lượt rút cũ, nên chuỗi ngẫu nhiên của lịch online, sạp,
             // phó bản không đổi; không bắt đầu được việc mới thì giữ luyện công như trên
             if (act != "luyen") return;
+            // Có cây chưa thu ở thành nào đó thì có lúc về chăm cây (G5)
+            var own = GhTreeOf(d.Id);
+            if (own != null && GhNextA() < GiangHo.CAY_BACK_P) { GhTreeCall(g, own.P.Map); g.ActT = GiangHo.CAY_MIN * 60 * (0.5 + GhNextA()); return; }
             string nw = d.Kind == 3 ? (GhNextA() < GiangHo.TREO_KIND3 ? "treomay" : "luyen") : GhPickNew(g);
             if (nw != "luyen") GhStartNew(g, nw);
         }

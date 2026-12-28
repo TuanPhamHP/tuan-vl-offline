@@ -381,7 +381,8 @@ namespace LacKiem.Tests
             for (int round = 0; round < 12 && k < steps.Length; round++)
             {
                 for (int t = 0; t < 20 * 900 && g.Offer == null; t++) { g.Tick(0.05); g.Events.Clear(); }
-                if (g.Offer == null) break;
+                // Lời hỏi mua đến theo xác suất (trung bình khoảng 11 phút một lời), 15 phút có khi chưa có: chờ thêm lượt sau thay vì dừng
+                if (g.Offer == null) continue;
                 var it = g.OfferItem(); string who = g.OfferBotName(); double m0 = g.C.Money, price = g.Offer.Price;
                 switch (steps[k])
                 {
@@ -697,7 +698,10 @@ namespace LacKiem.Tests
             Assert.LessOrEqual(maxTrees, GiangHo.TREE_MAX);
             var t0 = g.GhTrees.Count > 0 ? g.GhTrees[0] : null;
             if (t0 != null) { Assert.IsNotNull(g.GhById(t0.Owner)); Assert.AreEqual(g.GhById(t0.Owner).Def.Name, t0.OwnerName); }
-            g.Enter(FieldFor(40) ?? World.HOME); Run(g, 0.1); Assert.AreEqual(0, g.GhTrees.Count, "rời map thì cây của bot không còn");
+            // Vòng 2 của bot ảo thực hơn (giang-ho.md mục 14, G5): cây của bot sống ở tầng thế giới, rời map không mất; chỉ không vẽ ở map khác
+            var live = g.GhTrees.FindAll(t => t.P.Done == 0 && t.P.Map == World.HOME);
+            g.Enter(FieldFor(40) ?? World.HOME); Run(g, 0.1);
+            foreach (var t in live) if (t.P.Done == 0) Assert.IsTrue(g.GhTrees.Contains(t), "rời map thì cây của bot vẫn còn ở tầng thế giới");
         }
 
         [Test]

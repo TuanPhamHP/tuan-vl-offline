@@ -84,6 +84,8 @@ namespace LacKiem.Sim
             public bool Leave, Evict, Hunted; public double LeaveT; public GhTree Care;
             /// <summary>Số chỗ đã điều tra ở bước nhiệm vụ đang làm</summary>
             public int Looks;
+            /// <summary>Bot làm cùng bước nhiệm vụ với người chơi quyết giành vật, thủ lĩnh ở bước này (G2); vật đang đi giành</summary>
+            public bool Grab; public QObj GrabObj;
         }
         /// <summary>Map của lần đồng bộ hiện thân trước: khác map đang đứng là vừa vào map, bot đã ở sẵn thì đứng sẵn ở chỗ làm việc</summary>
         string pcSyncMap;
@@ -417,8 +419,10 @@ namespace LacKiem.Sim
                 if (home > eng) continue;
                 if (Tr(m.Target))
                 {
-                    // Quái người chơi hay bot khác đang đánh: chỉ bot hiếu chiến, cay cú mới nhảy vào (cướp quái)
-                    if (m.Target != Player.Id || !ks) continue;
+                    // Quái người chơi hay bot khác đang đánh: chỉ bot hiếu chiến, cay cú mới nhảy vào (cướp quái); bot làm cùng bước nhiệm vụ đã
+                    // quyết giành thì đánh cả thủ lĩnh nhiệm vụ người chơi đang đánh (G2)
+                    bool chief = s.Grab && ChiefOf(m) != null && PcSameStep(s);
+                    if (!chief && (m.Target != Player.Id || !ks)) continue;
                 }
                 if (dm < bd) { bd = dm; best = m; }
             }
@@ -613,8 +617,10 @@ namespace LacKiem.Sim
         }
 
         /// <summary>Quái do bot hạ: chết, bãi sinh lại, boss tính giờ hồi như thường; người chơi không được kinh nghiệm, đồ</summary>
-        void PcKillMob(Actor m)
+        void PcKillMob(Actor m, Actor by = null)
         {
+            // Thủ lĩnh nhiệm vụ của người chơi do bot hạ: bị giành, hiện lại sau một lúc (G2, Game.GiangHo.Grab.cs)
+            ChiefKilledByPc(m, by);
             m.State = "dead"; m.StateT = 0; m.Buffs = new List<Buff>(); m.Path = new List<Pt>();
             if (m.Camp.HasValue) respawn.Add(new RespawnAt { Camp = m.Camp.Value, At = C.Clock + Rng.Range(World.RESPAWN_MIN, World.RESPAWN_MAX) });
             if (m.Def.Boss == true) { bossId = 0; C.BossAt[m.Def.Id] = C.Clock + (Map.Def.Boss?.Respawn ?? 200); }

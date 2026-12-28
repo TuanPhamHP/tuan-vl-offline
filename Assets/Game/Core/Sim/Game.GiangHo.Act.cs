@@ -83,7 +83,8 @@ namespace LacKiem.Sim
                 case "tutap": return GhMeetJoin(g);
                 case "trongcay":
                     {
-                        var t = GhTownPick(GiangHo.PICK_HERE_TOWN); if (t == null) return false;
+                        // Đã có cây chưa thu thì về đúng thành có cây (mỗi bot một cây, G5)
+                        var t = GhTreeOf(g.Def.Id)?.P.Map ?? GhTownPick(GiangHo.PICK_HERE_TOWN); if (t == null) return false;
                         g.Act = act; g.S.Map = t; g.ActT = GiangHo.CAY_MIN * 60 * (0.5 + GhNextA()); return true;
                     }
                 case "treomay":

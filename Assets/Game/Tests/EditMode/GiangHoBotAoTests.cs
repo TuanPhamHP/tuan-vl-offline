@@ -216,6 +216,125 @@ namespace LacKiem.Tests
         }
     }
 
+    /// <summary>Vòng 2: giành vật nhiệm vụ, thủ lĩnh (G2), cây của bot sống lâu ở tầng thế giới (G5)</summary>
+    public class GiangHoBotAo2Tests
+    {
+        const double DT = 0.05, H = 3600e3, AT21 = Economy.SIM_EPOCH + 13 * H;
+
+        static Game NewGame()
+        {
+            var c = Chars.NewChar("Thiếu hiệp", new NewLook { Gender = "nam" }, BotConfig.DefaultBot(), AT21);
+            c.Lvl = 40; var g = new Game(c, 3); g.GhOn = true; g.GhChatK = 1; g.Tick(DT); g.Events.Clear(); return g;
+        }
+
+        static List<LogEvent> Run(Game g, double secs, Action each = null)
+        {
+            var r = new List<LogEvent>();
+            for (int i = 0, n = (int)(secs / DT); i < n; i++)
+            {
+                each?.Invoke(); g.Tick(DT);
+                foreach (var e in g.Events) if (e is LogEvent l) r.Add(l);
+                g.Events.Clear(); g.Player.Hp = g.Player.St.HpMax;
+            }
+            return r;
+        }
+
+        static void Only(Game g, params Game.GhLive[] keep)
+        {
+            foreach (var b in g.Gh) if (!keep.Contains(b)) { b.On = false; b.S.Quit = g.C.Epoch + 1e12; }
+            foreach (var b in keep) { b.On = true; b.S.Quit = 0; }
+        }
+
+        static void Away(Game g, QObj o, double d)
+        {
+            var p = PathFind.NearestFree(g.Map, new Pt(o.X + d, o.Y)) ?? PathFind.NearestFree(g.Map, new Pt(o.X - d, o.Y));
+            g.Player.X = p.X; g.Player.Y = p.Y; g.Player.Path = new List<Pt>();
+        }
+
+        static string FieldFor(double lv)
+        {
+            foreach (var m in World.MAPS)
+                if (World.Open(m.Id) && m.Town != true && m.Camps != null && m.Camps.Count > 0 && m.Min <= lv && lv <= m.Max) return m.Id;
+            return null;
+        }
+
+        [Test]
+        public void GianhVatDieuTraRoiVatHienLai()
+        {
+            // Bot làm cùng bước với người chơi tới lấy mất vật điều tra: vật biến, người chơi không được tiến độ, có câu cà khịa; vài chục giây
+            // sau vật hiện lại đúng chỗ; trong lúc chờ, auto của người chơi tới đứng ở chỗ vật rồi làm tiếp khi vật hiện lại
+            var g = NewGame(); g.GhGrabP = 1;
+            var q = Quests.QUEST["q1"]; int step = q.Steps.FindIndex(x => x.Kind == "interact");
+            g.C.Quests["q1"] = new QState { Step = step, N = 0 }; g.Enter(q.Steps[step].Map); g.GhViewCap = 24;
+            var obj = g.Qobjs.Find(o => o.Quest == "q1"); Assert.IsNotNull(obj, "có vật điều tra");
+            var b = g.Gh.First(x => x.Def.Kind != 3); Only(g, b); b.S.Lvl = 20;
+            b.Act = "nhiemvu"; b.Q = new GhQuest { Def = q, Step = step, T = 1e6 }; b.S.Map = g.Map.Def.Id; b.ActT = 1e9;
+            bool grabbed = false; var logs = new List<LogEvent>();
+            for (int i = 0; i < 20 * 90 && !grabbed; i++)
+            {
+                b.Q.Step = step; b.Q.T = 1e6; Away(g, obj, 14);
+                logs.AddRange(Run(g, DT)); grabbed = !g.Qobjs.Contains(obj) && g.QuestGrabAt("q1") != null;
+            }
+            logs.AddRange(Run(g, 3));
+            Assert.IsTrue(grabbed, "bot giành mất vật điều tra");
+            Assert.AreEqual(step, g.C.Quests["q1"].Step); Assert.AreEqual(0, g.C.Quests["q1"].N, "người chơi không được tiến độ");
+            Assert.IsTrue(logs.Exists(l => l.Tone == "ln" && l.Text.StartsWith(b.Def.Name)), "giành được thì cà khịa trên kênh Lân cận");
+            // Bot thôi làm (thoát game); auto của người chơi chờ ở chỗ vật rồi điều tra khi vật hiện lại
+            Only(g); var auto = new LacKiem.Bot.Bot(g); auto.Cfg.AutoQuest = true; auto.Start();
+            double left = g.QuestGrabLeft("q1"); Assert.Greater(left, 0); Assert.LessOrEqual(left, GiangHo.GIANH_BACK_MAX);
+            bool waited = false;
+            for (int i = 0; i < 20 * 120 && g.C.Quests["q1"]?.Step == step; i++)
+            {
+                auto.Tick(DT); g.Tick(DT); g.Events.Clear(); g.Player.Hp = g.Player.St.HpMax;
+                if (g.QuestGrabAt("q1") != null && Math.Abs(g.Player.X - obj.X) + Math.Abs(g.Player.Y - obj.Y) < 1.5) waited = true;
+            }
+            Assert.IsTrue(waited, "auto tới chỗ vật đứng chờ");
+            Assert.AreNotEqual(step, g.C.Quests["q1"]?.Step ?? -1, "vật hiện lại thì auto làm tiếp, không kẹt");
+        }
+
+        [Test]
+        public void GianhThuLinhRoiThuLinhHienLai()
+        {
+            // Bot làm cùng bước tới gần vật thủ lĩnh thì gọi thủ lĩnh ra, hạ được là giành: người chơi không được tiến độ, thủ lĩnh hiện lại sau
+            var g = NewGame(); g.GhGrabP = 1;
+            var q = Quests.QUEST["q4"]; int step = q.Steps.FindIndex(x => x.Kind == "elite");
+            g.C.Quests["q4"] = new QState { Step = step, N = 0 }; g.Enter(q.Steps[step].Map); g.GhViewCap = 24;
+            var obj = g.Qobjs.Find(o => o.Quest == "q4"); Assert.IsNotNull(obj, "có vật thủ lĩnh");
+            var b = g.Gh.First(x => x.Def.Kind != 3); Only(g, b); b.S.Lvl = 45;
+            b.Act = "nhiemvu"; b.Q = new GhQuest { Def = q, Step = step, T = 1e6 }; b.S.Map = g.Map.Def.Id; b.ActT = 1e9;
+            bool grabbed = false; var logs = new List<LogEvent>();
+            for (int i = 0; i < 20 * 120 && !grabbed; i++)
+            {
+                b.Q.Step = step; b.Q.T = 1e6; Away(g, obj, 16);
+                logs.AddRange(Run(g, DT)); grabbed = !g.Qobjs.Contains(obj) && g.QuestGrabAt("q4") != null;
+            }
+            Assert.IsTrue(grabbed, "bot hạ thủ lĩnh trước người chơi");
+            Assert.AreEqual(step, g.C.Quests["q4"].Step, "người chơi không được tiến độ");
+            Assert.IsTrue(logs.Exists(l => l.Text.Contains("hạ trước")), "báo thủ lĩnh bị người khác hạ trước");
+            Only(g); Run(g, GiangHo.GIANH_BACK_MAX + 2, () => Away(g, obj, 16));
+            Assert.IsTrue(g.Qobjs.Contains(obj), "thủ lĩnh hiện lại");
+            Assert.IsFalse(obj.Mob.HasValue && obj.Mob.Value != 0, "chờ người chơi tới gần mới gọi ra");
+        }
+
+        [Test]
+        public void CayCuaBotSongLauKhiRoiMap()
+        {
+            // Cây bot trồng không mất khi người chơi rời map; chín ở thành người chơi không đứng thì chủ cây (online) ra thu; quay lại thành vẫn
+            // thấy cây đang lớn
+            var g = NewGame(); g.Enter(World.HOME); g.GhViewCap = 24;
+            var b = g.Gh.First(x => x.Def.Kind != 3); Only(g, b); b.S.Lvl = 35;
+            Run(g, 120, () => { if (g.GhTreeOf(b.Def.Id) == null) { b.Act = "trongcay"; b.ActT = 1e9; b.S.Map = World.HOME; b.Stall = false; } });
+            var t = g.GhTreeOf(b.Def.Id); Assert.IsNotNull(t, "bot trồng được cây");
+            g.Enter(FieldFor(40)); Run(g, 1);
+            Assert.IsTrue(g.GhTrees.Contains(t) && t.P.Done == 0, "rời thành thì cây vẫn đang lớn ở tầng thế giới");
+            g.Enter(World.HOME); Run(g, 1);
+            Assert.IsTrue(g.GhTrees.Contains(t) && t.P.Done == 0, "quay lại thành vẫn thấy cây");
+            g.Enter(FieldFor(40)); g.C.Epoch += Plants.Of(t.P.Kind).Grow * 1000;
+            Run(g, GiangHo.TREE_OFF_MAX + 15, () => { b.On = true; b.S.Quit = 0; });
+            Assert.Greater(t.P.Done, 0, "cây chín ở thành khác thì chủ cây ra thu");
+        }
+    }
+
     /// <summary>Vào, rời map qua cổng hay xa phu (G4) và đi đường xuyên map: cần map JX2 có cổng thật</summary>
     public class GiangHoCongTests
     {

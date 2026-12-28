@@ -368,7 +368,9 @@ namespace LacKiem.Sim
                 double want = s.Kind == "interact" ? s.Need - st.N : 1;
                 var have = new List<QObj>();
                 foreach (var o in Qobjs) if (o.Quest == id && o.Step == st.Step) { if (have.Count >= want) break; have.Add(o); }
-                keep.AddRange(have); for (int i = have.Count; i < want; i++) keep.Add(PlaceObj(id, st.Step, s, i + st.N));
+                // Vật, thủ lĩnh đang bị người chơi ảo giành (chờ hiện lại, Game.GiangHo.Grab.cs) vẫn tính là có, không đặt vật mới thay
+                int held = QuestGrabbed(id, st.Step);
+                keep.AddRange(have); for (int i = have.Count + held; i < want; i++) keep.Add(PlaceObj(id, st.Step, s, i + st.N));
             }
             bool diff = keep.Count != Qobjs.Count;
             if (!diff) for (int i = 0; i < keep.Count; i++) if (keep[i] != Qobjs[i]) { diff = true; break; }
@@ -408,6 +410,7 @@ namespace LacKiem.Sim
         /** Tới nơi, điều tra: đứng sát vật một lúc là xong. Canh giữ: đứng trong vòng thì quái kéo tới từng đợt. Thủ lĩnh: tới gần thì hiện ra */
         void TickQuest(double dt)
         {
+            if (qGrab.Count > 0) QuestGrabTick();
             if (Qobjs.Count == 0 || Dead) return; var p = Player;
             var list = Qobjs;
             for (int i = 0; i < list.Count; i++)
@@ -424,12 +427,13 @@ namespace LacKiem.Sim
             }
         }
         /** Thủ lĩnh: tinh anh của bãi `near`, cao hơn bãi 2 cấp, mang tên riêng, lao vào người chơi ngay */
-        void CallElite(QObj o)
+        /// <summary>Gọi thủ lĩnh của vật o ra; by khác null là người chơi ảo tới gần gọi ra (thủ lĩnh lao vào người đó thay vì người chơi)</summary>
+        void CallElite(QObj o, Actor by = null)
         {
             var s = Qstep(o.Quest); if (string.IsNullOrEmpty(s?.Mob) || World.MOBS[s.Mob] == null) return;
             var camp = Map.Def.Camps.Find(x => x.Mob == s.Mob);
             double lvl = (camp != null ? camp.Lvl : C.Lvl) + 2; var m = MkMob(World.MOBS[s.Mob], lvl, o.X, o.Y, true);
-            m.Name = o.Name; m.Look = ScaledLook(m.Look, (m.Look.Scale ?? 1) * 1.15); o.Mob = m.Id; Aggro(m, Player);
+            m.Name = o.Name; m.Look = ScaledLook(m.Look, (m.Look.Scale ?? 1) * 1.15); o.Mob = m.Id; Aggro(m, by ?? Player);
             Log(o.Name + " xuất hiện.", "quest"); Rev++;
         }
         void TickDefend(QObj o, double d, double dt)

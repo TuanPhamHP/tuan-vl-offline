@@ -127,6 +127,13 @@ namespace LacKiem.Data
             {
                 "treo tí đi ăn cơm", "đang treo máy, gọi không trả lời đâu", "afk tí", "treo qua đêm, đứa nào pk là biết tay",
             },
+            // Giành vật nhiệm vụ, thủ lĩnh của người chơi (vòng 2, chờ duyệt)
+            ["nv_gianh"] = new[]
+            {
+                "chậm chân rồi {me} ơi", "nhanh tay thì được, chậm tay thì chờ", "của tôi nhé {me}", "nhường tôi phát này nhé {me}",
+                "ai bảo đứng ngắm lâu thế", "tí nó hiện lại, {me} chờ lượt sau", "làm cùng nhiệm vụ mà, ai nhanh người đấy hưởng",
+                "hehe xin lỗi {me}, tôi đang vội", "đứng đấy mà nhìn {me}", "nhiệm vụ này tôi làm trước rồi nha",
+            },
         };
 
         /// <summary>
@@ -158,7 +165,7 @@ namespace LacKiem.Data
             ["cay_thu"] = new[] { ":D", "(jz)", "(sl)" }, ["hoi_bi"] = new[] { ":@", ":F", ":T", "(qt)", ":<" }, ["hoi_ban"] = new[] { ":P", ":)", "^^" },
             ["hoi_den"] = new[] { ":P", ":E", "^^" }, ["hoi_chay"] = new[] { "@@", ":S", "^^" }, ["hoi_duoc"] = new[] { ":P", ":E", ":B", "(sl)" },
             ["tutap"] = new[] { ":)", ":D", ":P", "^^", "(dm)", ":Z" }, ["nv_lam"] = new[] { ":S", "^^", ":L", "(wh)", ":Z" }, ["di_ngang"] = new[] { ":)", "^^", "(bye)" },
-            ["cay_cham"] = new[] { ":)", "(ws)", ":P" }, ["treo"] = new[] { ":Z", "(bye)" },
+            ["cay_cham"] = new[] { ":)", "(ws)", ":P" }, ["treo"] = new[] { ":Z", "(bye)" }, ["nv_gianh"] = new[] { ":P", ":E", ":B", "^^", "(sl)" },
         };
 
         /// <summary>Lời đáp theo tình huống của câu trước: khóa câu trước → các tình huống đáp được</summary>

@@ -554,7 +554,9 @@ namespace LacKiem.Bot
                 if (s.Kind == "elite" && !BossOk(s.Obj, (m.Camps.Find(x => x.Mob == s.Mob)?.Lvl ?? 0) + 1)) continue;
                 if (s.Near == "boss" && m.Boss != null && !BossOk(m.Boss.Mob, m.Boss.Lvl)) continue;
                 var o = g.Map.Def.Id == s.Map ? g.Qobjs.Find(x => x.Quest == id) : null;
-                return new Goal { Map = s.Map, Pt = o != null ? new Pt(o.X, o.Y) : null, Label = label, Quest = id };
+                // Vật, thủ lĩnh vừa bị người chơi ảo giành (giang-ho.md mục 14, G2): tới chỗ vật đứng chờ nó hiện lại, không bỏ việc
+                var wait = o == null && g.Map.Def.Id == s.Map ? g.QuestGrabAt(id) : null;
+                return new Goal { Map = s.Map, Pt = o != null ? new Pt(o.X, o.Y) : wait, Label = wait != null ? label + " (chờ hiện lại)" : label, Quest = id };
             }
             return null;
         }

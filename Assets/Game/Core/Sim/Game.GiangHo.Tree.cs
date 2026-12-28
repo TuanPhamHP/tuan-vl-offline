@@ -17,11 +17,19 @@ namespace LacKiem.Sim
     {
         public PlantT P; public string Owner, OwnerName;
         public bool Ripe, Taken; public double PickAt;
+        /// <summary>
+        /// Cây sống lâu ở tầng thế giới (vòng 2, G5): lúc chủ cây ra thu khi cây chín ở thành người chơi không đứng (đồng hồ giang hồ, 0 là chưa
+        /// hẹn); đã gọi chủ cây tới thu khi cây chín ở thành người chơi đang đứng
+        /// </summary>
+        public double OffAt; public bool Called;
     }
 
     public partial class Game
     {
-        /// <summary>Cây của bot trên map đang đứng; renderer chỉ đọc</summary>
+        /// <summary>
+        /// Cây của bot ở mọi thành (vòng 2, G5: cây sống lâu ở tầng thế giới trong phiên, rời map không mất); renderer chỉ đọc và chỉ vẽ cây có
+        /// P.Map là map đang đứng
+        /// </summary>
         public readonly List<GhTree> GhTrees = new List<GhTree>();
         /// <summary>Trái đã báo "hôi đủ rồi" (báo một lần mỗi trái); giờ chủ cây được giận tiếp theo bot</summary>
         readonly HashSet<double> lootWarned = new HashSet<double>();
@@ -64,17 +72,28 @@ namespace LacKiem.Sim
         }
 
         /// <summary>
-        /// Mỗi nhịp: bỏ cây ở map khác và cây đã thu quá Plants.HARVESTED giây; cây vừa chín thì rụng trái (Bồ Đề Rụng Vàng); tới giờ thì
-        /// chủ cây đang hiện thân ra nhặt trái, thu cây; chủ cây không ở đây thì một lúc sau cây coi như đã thu (trái còn nằm đất tới khi hết giờ)
+        /// Mỗi nhịp: bỏ cây đã thu quá Plants.HARVESTED giây (ở mọi thành; cây đang lớn vẫn giữ khi người chơi rời map, G5). Cây ở map đang đứng:
+        /// vừa chín thì rụng trái (Bồ Đề Rụng Vàng); tới giờ thì chủ cây đang hiện thân ra nhặt trái, thu cây; chủ cây online mà chưa ở đây thì
+        /// một lần gọi chủ cây tới thu (vào qua cổng), chờ thêm TREE_CALL_WAIT giây; không ai tới thì cây coi như đã thu. Cây ở thành khác: chín
+        /// thì TREE_OFF_MIN..MAX giây sau chủ cây (nếu online) ra thu, chủ cây offline quá TREE_OFF_WAIT giây thì cây coi như bỏ
         /// </summary>
         void GhTreeTick()
         {
             if (GhTrees.Count == 0) return;
             double now = C.Epoch; string here = Map.Def.Id;
-            if (GhTrees.RemoveAll(t => t.P.Map != here || t.P.Done > 0 && now - t.P.Done > Plants.HARVESTED * 1000) > 0) Rev++;
+            if (GhTrees.RemoveAll(t => t.P.Done > 0 && now - t.P.Done > Plants.HARVESTED * 1000) > 0) Rev++;
             foreach (var t in GhTrees)
             {
                 if (t.P.Done > 0) continue; var d = Plants.Of(t.P.Kind);
+                if (t.P.Map != here)
+                {
+                    if (PlantStage(t.P) < 3) continue;
+                    if (t.OffAt <= 0) { t.OffAt = ghClock + GiangHo.TREE_OFF_MIN + GhNextA() * (GiangHo.TREE_OFF_MAX - GiangHo.TREE_OFF_MIN); continue; }
+                    if (ghClock < t.OffAt) continue;
+                    var og = GhById(t.Owner);
+                    if (og != null && og.On || ghClock >= t.OffAt + GiangHo.TREE_OFF_WAIT) { t.P.Done = now; Rev++; }
+                    continue;
+                }
                 if (!t.Ripe)
                 {
                     if (PlantStage(t.P) < 3) continue;
@@ -84,12 +103,23 @@ namespace LacKiem.Sim
                     continue;
                 }
                 if (t.Taken || ghClock < t.PickAt) continue;
-                var a = PcOfBot(GhById(t.Owner));
+                var g = GhById(t.Owner); var a = PcOfBot(g);
                 var s = a != null ? pcs[a.Id] : null;
-                if (s != null && a.Hp > 0 && !s.Hostile && s.Rob == null && s.Tree == null) { s.Tree = t; t.Taken = true; }
-                else if (ghClock >= t.PickAt + 40) { t.P.Done = now; Rev++; }
+                if (s != null && a.Hp > 0 && !s.Hostile && s.Rob == null && s.Tree == null && !s.Leave) { s.Tree = t; t.Taken = true; continue; }
+                // Chủ cây online, rảnh mà chưa hiện thân ở đây: gọi tới thu một lần (G5)
+                if (!t.Called && a == null && g != null && GhMeetFree(g)) { t.Called = true; GhTreeCall(g, here); t.PickAt = ghClock + GiangHo.TREE_CALL_WAIT; continue; }
+                if (ghClock >= t.PickAt + 40) { t.P.Done = now; Rev++; }
             }
         }
+
+        /// <summary>Chủ cây sang thành có cây của mình để chăm, thu (việc trồng cây ở đúng thành đó)</summary>
+        void GhTreeCall(GhLive g, string town)
+        {
+            GhActEnd(g); g.Act = "trongcay"; g.Stall = false; g.S.Map = town; g.ActT = Math.Max(g.ActT, GiangHo.CAY_MIN * 60 * 0.5);
+        }
+
+        /// <summary>Cây chưa thu của bot (ở bất kỳ thành nào); null là không có</summary>
+        public GhTree GhTreeOf(string owner) => GhTrees.Find(t => t.Owner == owner && t.P.Done == 0);
 
         /// <summary>Rải trái của cây bot quanh gốc (giống cây người chơi nhưng gieo bằng ghRng), trái mang id chủ cây; trả số trái đã rơi</summary>
         int GhFruits(GhTree t, PlantDef d)
