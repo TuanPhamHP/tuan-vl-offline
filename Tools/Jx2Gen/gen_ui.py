@@ -6,7 +6,7 @@ update_c/0fd2045a mở rộng hành trang; màn chọn nhân vật ui/fb1b47c4, 
 sprite một ảnh, không mipmap. Nút có ba khung: <tên>.png thường, <tên>_1.png nhấn, <tên>_2.png rê chuột. Tọa độ đặt tranh lấy từ ini,
 ghi ở Runtime/UI/Jx2Win.cs.
 
-Chạy: python3 -I Tools/Jx2Gen/gen_ui.py
+Chạy: python3 -I Tools/Jx2Gen/gen_ui.py (thêm đối số tuao thì chỉ ghi tranh của Tủ áo)
 """
 import os
 import sys
@@ -96,6 +96,17 @@ ART = {
     'cs_del': (r'\UImage\第三版\d登陆界面\y以有角色\s删除人物_a.spr', '2732fe88'),
     'cs_back': (r'\UImage\第三版\d登陆界面\x新建角色\h后退_a.spr', 'c1a62d89'),
     'cs_ring': (r'\UImage\第三版\JOJO1\登陆界面\选中光圈.spr', 'f75ed1ba'),
+    # Tủ áo Thiên Biến Tiếu (ini ui/b22321f7 khung, ui/b63938da [PlayerExhibit] và dải mua; chủ dự án 29/12/2026 đưa ảnh bảng của bản JX2
+    # điện thoại làm mẫu; Runtime/UI/Panels/TuAoPanel.Khung.cs): nút xoay trái, xoay phải dưới khung mặc thử 30 × 29 (z左转_a, y右转_a), nút
+    # thẻ của khung 83 × 34 (分页按钮: khung 0 thường, 1 đang chọn, 2 rê chuột)
+    'tuao_rot_l': (r'\UImage\第三版\t通用\a按钮\z左转_a.spr', '33fe0869'),
+    'tuao_rot_r': (r'\UImage\第三版\t通用\a按钮\y右转_a.spr', '80712825'),
+    'tuao_tab': (r'\UImage\第三版\s收藏界面\分页按钮.spr', '4a1a8397'),
+}
+# Tranh nằm trong raw/shiina (gói riêng của bản offline): ô đánh dấu hạn mua 1 Tuần, 1 Tháng, Vĩnh cửu của Tủ áo 17 × 17 ([btnSellType_*] của
+# ui/b63938da, d对勾_无有a: khung 0 trống, 1 có dấu)
+ART_SHIINA = {
+    'tuao_check': (r'\UImage\第三版\t通用\a按钮\d对勾_无有a.spr', '0eb70191'),
 }
 
 # Tranh màn chọn nhân vật phải cắt, ghép lại (cs_*): tên → (đường dẫn engine, mã băm tệp trong raw/uimage)
@@ -174,14 +185,23 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     meta = clean_meta(open(META_SRC, encoding='utf-8').read()).replace('    enableMipMap: 1', '    enableMipMap: 0')
     n = 0
-    for name, (_, key) in ART.items():
-        s = Spr(open(os.path.join(RAW, key + '.spr'), 'rb').read())
+    # "tuao": chỉ ghi tranh của Tủ áo (tuao_*), không ghi đè tranh đã có của bảng khác
+    only = sys.argv[1] if len(sys.argv) > 1 else None
+    shiina = os.path.join(os.path.dirname(RAW), 'shiina')
+    for name, (_, key) in list(ART.items()) + list(ART_SHIINA.items()):
+        if only and not name.startswith(only + '_'):
+            continue
+        src = os.path.join(shiina if name in ART_SHIINA else RAW, key + '.spr')
+        s = Spr(open(src, 'rb').read())
         for i in range(min(s.frames, 3)):
             dst = os.path.join(OUT, name + ('' if i == 0 else '_%d' % i) + '.png')
             s.image(i, full=True).save(dst, optimize=True)
             if not os.path.exists(dst + '.meta'):
                 open(dst + '.meta', 'w', encoding='utf-8').write(meta.replace('guid: GUID', 'guid: ' + uuid.uuid4().hex))
             n += 1
+    if only:
+        print('đã ghi %d tranh vào %s' % (n, OUT))
+        return
     # Khung sáng quanh ô châu khi bộ châu đang kích hoạt (ImageEffectPath của ini shiina/e1bf0ad9: cấp bộ 1–2 lục, 3–5 lam, 6 tím,
     # 7 vàng), tệp .frm 22 khung 128 × 128 trong raw/update_c, ghi mỗi khung một tệp lp_glow_<màu>_<khung>.png
     for color, key in GLOW.items():

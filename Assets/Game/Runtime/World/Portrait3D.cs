@@ -59,6 +59,11 @@ namespace LacKiem.Runtime
         /// lùi ra cho thấy cả con thú. Chỉ là hình, không đổi ô thú cưỡi
         /// </summary>
         public static string TryMount;
+        /// <summary>
+        /// Thú cưỡi thử đứng một mình, không người cưỡi (Tủ áo theo ảnh mẫu bản JX2 điện thoại, chủ dự án chốt 29/12/2026): ẩn người, vũ khí,
+        /// khung hình ôm riêng con thú. Chỉ có tác dụng khi TryMount khác null
+        /// </summary>
+        public static bool TryMountAlone;
 
         // Binh khí bay giản lược
         Transform wpn; MeshFilter wpnMf; MeshRenderer wpnR; Material wpnMat; Mesh wpnMesh; string wpnKey;
@@ -179,25 +184,26 @@ namespace LacKiem.Runtime
             body.Hanfu?.Sync(lk, sect);
             body.Gear?.Sync(lk);
             body.SyncOutfit(lk);
-            // Thú cưỡi đặc biệt ẩn vũ khí (HideWeapon), Diều Bay ẩn cả người (HideNpc) như Hero3D.DrawAs
-            body.HideArms(ride && (md.HideWeapon || md.HideNpc));
-            body.HideBody(ride && md.HideNpc && rideDir != null);
+            // Thú cưỡi đặc biệt ẩn vũ khí (HideWeapon), Diều Bay ẩn cả người (HideNpc) như Hero3D.DrawAs; Tủ áo xem riêng con thú thì ẩn cả người
+            bool alone = ride && TryMountAlone;
+            body.HideArms(ride && (alone || md.HideWeapon || md.HideNpc));
+            body.HideBody(alone || ride && md.HideNpc && rideDir != null);
             if (!ReferenceEquals(lk, look) || built) { look = lk; SetLayer(); }
-            Weapon(c, ride && (md.HideWeapon || md.HideNpc));
-            Frame(ride);
+            Weapon(c, ride && (alone || md.HideWeapon || md.HideNpc));
+            Frame(ride, alone);
         }
 
         /// <summary>
         /// Máy quay phối cảnh nhẹ nhìn từ trước, hơi trên xuống, khung từ đầu tới chân; đang cưỡi thử thì khung cao theo đầu người cưỡi
         /// (chỗ ngồi của thú đặc biệt cao hơn ngựa chuẩn theo Rider.Lift) và rộng đủ cả thân con thú
         /// </summary>
-        void Frame(bool ride = false)
+        void Frame(bool ride = false, bool alone = false)
         {
             if (!ride) { pc.Frame(transform.position, body.Height3, Fill, Center, Fov, Pitch); return; }
             // Cỡ con thú đo theo hộp bao của lưới trong khung của người (không đổi khi xoay): bán kính ngang xa nhất R, đỉnh cao nhất; chỉ tăng
-            // kể từ lúc đổi con nên khung không rung theo động tác thở
+            // kể từ lúc đổi con nên khung không rung theo động tác thở. Con thú đứng một mình thì khung chỉ ôm con thú
             Measure();
-            float top = Mathf.Max(rideTop, body.Height3 * (1 + Hero3D.RIDE_HEAD_STD + rideLift));
+            float top = alone && rideTop > 0 ? rideTop : Mathf.Max(rideTop, body.Height3 * (1 + Hero3D.RIDE_HEAD_STD + rideLift));
             float v = Mathf.Max(top * RIDE_MARGIN, 2 * rideR * RIDE_MARGIN / ((float)rtW / rtH));
             pc.Frame(transform.position, v, 1, top * 0.5f / v, Fov, RIDE_PITCH);
         }

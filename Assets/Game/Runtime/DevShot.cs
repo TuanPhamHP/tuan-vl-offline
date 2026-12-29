@@ -1726,7 +1726,8 @@ namespace LacKiem.Runtime
             foreach (var (id, n) in new[] { (ThoiTrang.CO_LINH_NGOC, 12.0), (ThoiTrang.KHAC_BAN, 30.0), (ThoiTrang.TH_KB1, 2.0), (ThoiTrang.TINH_HOA4, 5.0) }) c.Mats[Shops.MatKey(id, false)] = n;
             // Một ngoại trang vĩnh viễn trong túi (thẻ Thu thập): hộp Nón Hoán Hùng của Tiệm quyến rũ mở ra món theo dáng
             // Túi đầy (ô lưu thử) thì bỏ món cuối để có chỗ (chỉ để chụp, không lưu)
-            while (LacKiem.Sim.Chars.BagFree(c) < 1 && c.Bag.Count > 0) c.Bag.RemoveAt(c.Bag.Count - 1);
+            // Bốn ô trống cho cảnh "mua" (ba món trong 5 ô) mà dòng nhắc không báo hành trang đầy
+            while (LacKiem.Sim.Chars.BagFree(c) < 5 && c.Bag.Count > 0) c.Bag.RemoveAt(c.Bag.Count - 1);
             int hh = Array.FindIndex(TiemQuyenRu.WARES, w => w.Id == 35029);
             if (hh < 0 || !g.TqrBuy(hh))
             {
@@ -1735,11 +1736,40 @@ namespace LacKiem.Runtime
             }
             c.Mats[TiemQuyenRu.K_DUNG] = 60000; g.Rev++;
             string first = null, pick = null;
-            int T(string k) => k == "ban" ? LacKiem.Runtime.UI.TuAoPanel.T_BAN : k == "co" ? LacKiem.Runtime.UI.TuAoPanel.T_CO : k == "thu" ? LacKiem.Runtime.UI.TuAoPanel.T_THU
-                : k == "ngua" ? LacKiem.Runtime.UI.TuAoPanel.T_NGUA : k.StartsWith("ul") ? LacKiem.Runtime.UI.TuAoPanel.T_UL : k.StartsWith("qr") ? LacKiem.Runtime.UI.TuAoPanel.T_QR
-                : k == "ts" ? LacKiem.Runtime.UI.TuAoPanel.T_TS : k == "ph" ? LacKiem.Runtime.UI.TuAoPanel.T_PH : LacKiem.Runtime.UI.TuAoPanel.T_CL;
+            int T(string k) => k == "ban" || k == "nt" || k == "nt2" || k == "mua" ? LacKiem.Runtime.UI.TuAoPanel.T_BAN : k == "co" ? LacKiem.Runtime.UI.TuAoPanel.T_CO : k == "thu" ? LacKiem.Runtime.UI.TuAoPanel.T_THU
+                : k == "ngua" ? LacKiem.Runtime.UI.TuAoPanel.T_NGUA : k == "tc" ? LacKiem.Runtime.UI.TuAoPanel.T_TRA : k.StartsWith("ul") ? LacKiem.Runtime.UI.TuAoPanel.T_UL : k.StartsWith("qr") ? LacKiem.Runtime.UI.TuAoPanel.T_QR
+                : k == "ts" ? LacKiem.Runtime.UI.TuAoPanel.T_TS : k == "ts2" ? LacKiem.Runtime.UI.TuAoPanel.T_TS_CO : k == "ph" ? LacKiem.Runtime.UI.TuAoPanel.T_PH : LacKiem.Runtime.UI.TuAoPanel.T_CL;
+            // Bốn cảnh soi theo bốn ảnh mẫu của chủ dự án (29/12/2026): "nt" Ngoại trang đóng hết nhóm; "nt2" mở một nhóm và mặc thử áo của
+            // nhóm đó (ưu tiên nhóm Văn Sử như mẫu); "tc" Thú cưỡi, thẻ Trà mã hộ thị mở nhóm Bán Thú cưỡi, xem Kim Kỳ Lân; "mua" ba món của
+            // một bộ đã cho vào 5 ô mua (dải dưới có món đã chọn)
+            CoatDef SetPiece(string slot, string grp)
+            {
+                foreach (var x in ThoiTrang.COATS) if (x.Body == body && x.ForSale && (grp == null || x.Group == grp) && Jx2Items.Get(x.T)?.Slot == slot) return x;
+                return null;
+            }
             switch (tab)
             {
+                case "nt": break;
+                case "nt2":
+                    {
+                        string grp = null; foreach (var x in ThoiTrang.COATS) if (x.Body == body && x.Group != null && x.Group.StartsWith("Văn Sử", StringComparison.Ordinal)) { grp = x.Group; break; }
+                        pick = (SetPiece(ThoiTrang.AO, grp) ?? SetPiece(ThoiTrang.AO, null))?.T;
+                        break;
+                    }
+                case "tc": pick = "ma30001"; break;
+                case "ts2": foreach (var x in TrangSuc.ORNS) if (x.Body == body && g.TsOwned(x.Idx)) { pick = x.T; break; } break;
+                case "mua":
+                    {
+                        // Bộ đầu có đủ nón, áo, quần bán được: áo đang chọn, ba món trong 5 ô
+                        foreach (var x in ThoiTrang.COATS)
+                        {
+                            if (x.Body != body || !x.ForSale) continue;
+                            var m = SetPiece(ThoiTrang.MU, x.Group); var a = SetPiece(ThoiTrang.AO, x.Group); var q = SetPiece(ThoiTrang.QUAN, x.Group);
+                            if (m == null || a == null || q == null) continue;
+                            pick = a.T; LacKiem.Runtime.UI.TuAoPanel.DevCart = new[] { m.T, a.T, q.T }; break;
+                        }
+                        break;
+                    }
                 case "ban": foreach (var x in ThoiTrang.COATS) if (x.Body == body && x.ForSale && Jx2Items.Get(x.T)?.Slot == ThoiTrang.AO) { pick = x.T; break; } break;
                 case "co": foreach (var x in ThoiTrang.COATS) if (x.Body == body && g.TtOwned(x.Idx)) { pick = x.T; break; } break;
                 case "thu": first = c.Bag.FindLast(ThoiTrang.Is)?.T; pick = first; break;

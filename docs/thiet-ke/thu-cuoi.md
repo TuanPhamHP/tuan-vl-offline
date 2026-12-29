@@ -96,6 +96,7 @@ Các dòng đi qua `Jx2Attrs.MAGIC` vào `Chars.CalcStats` như dòng đồ, v�
 
 - `settings/item/collect/horse.txt` **[S]** (343 dòng): nhóm, G;D;P, giá bán, mục, vị trí, động tác, **Charm** (mị lực 15 tới 2.500). `collect/horse_upgrade.txt`: 153 cặp ngựa thường → bản Đẹp, mỗi lần 1.000 mảnh. Luật client (`raw/script/e6aa9c0a.txt`): cất vào thì món biến mất, lấy ra không giới hạn lần, mỗi lần lấy có hạn 30 ngày và bị khóa; mị lực thú cưỡi là một phần điểm quyến rũ.
 - Phần này do agent Thời trang làm chung với Tủ áo ([thoi-trang.md](thoi-trang.md)). Mảng Thú cưỡi chỉ cấp dữ liệu (`MountDef.Charm`, `MountDef.Group`) và API công khai đọc được: `Game.MountList`, `Game.MountExpire(id)`, `Game.MountDur(id)`, `Game.MountDurMax(id)`, `Mounts.Get(id)`, `Game.GainMountTimed(id, giây)` để Chuồng ngựa phát lại con đã cất.
+- Giao diện thú cưỡi trong Tủ áo (chủ dự án chốt 29/12/2026, `docs/thiet-ke/giao-dien/thoi-trang.md`): mục Thú cưỡi có thẻ "Trà mã hộ thị" (mọi thú cưỡi theo nhóm của `collect/horse.txt`, mua theo đường bán sẵn có: Ngự Các, Tiệm quyến rũ, Tiệm Phong Hoa; không có đường nào thì "[Không bán]") và "Lễ thượng vãn lai" (thú cưỡi đang có, nút Dùng đặt vào ô thú cưỡi; thú cưỡi đổi được ở hai tiệm) **[Đ]**. Khung tròn hiện riêng con thú, không người cưỡi, như ảnh mẫu (`Portrait3D.TryMountAlone`).
 
 ## 6. So với game trước vòng này
 
