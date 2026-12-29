@@ -60,16 +60,20 @@ namespace LacKiem.Runtime.UI
         /// <summary>Id tranh của món đồ: lớp nền tra theo LookKey (ô, loại vũ khí, bậc tranh)</summary>
         public static string IdOf(Item it) => it == null ? null : Items.ItemLook(it)?.Art;
 
-        /// <summary>Icon của một mẫu JX2 (Khí Phường hiện các mẫu có thể ra); chưa nạp atlas thì null</summary>
-        public static Texture2D Jx2IconOf(ItemTpl t) => t != null && atlas != null ? Jx2Icon(t.Icon) : null;
+        /// <summary>Icon của một mẫu JX2 (Khí Phường hiện các mẫu có thể ra): tranh lớn nếu có, không thì icon nhỏ; chưa nạp atlas thì null</summary>
+        public static Texture2D Jx2IconOf(ItemTpl t) => t != null && atlas != null ? Jx2Best(t.Icon) : null;
 
-        /// <summary>Tranh món: món JX2 lấy icon của mẫu trong atlas (cùng một icon 36 px cho ô và thẻ); đồ lớp nền theo IdOf</summary>
-        public static Texture2D Of(Item it, bool small)
+        /// <summary>
+        /// Tranh món: món JX2 lấy tranh lớn 120 px của mẫu (Jx2Best, có mipmap nên ô nhỏ thu gọn không răng cưa), chưa có thì icon 36 px
+        /// trong atlas, cho cả ô và thẻ; đồ lớp nền theo IdOf. big = false chỉ lấy icon nhỏ, không tải tranh lớn (hình đồ rơi trên đất:
+        /// DropView giữ sprite theo texture suốt đời món rơi, còn tranh lớn lâu không dùng có thể bị giải phóng)
+        /// </summary>
+        public static Texture2D Of(Item it, bool small, bool big = true)
         {
             // Thương Hải Châu: icon gốc JX2 theo loại, cấp trong atlas châu (Tools/Jx2Gen/gen_left_pearl.py)
             if (ThuongHai.Is(it)) return Pearl(it);
             var t = it != null ? Jx2Items.Get(it.T) : null;
-            if (t != null && atlas != null) return Jx2Icon(t.Icon);
+            if (t != null && atlas != null) return big ? Jx2Best(t.Icon) : Jx2Icon(t.Icon);
             return Get(IdOf(it), small);
         }
 
@@ -147,20 +151,124 @@ namespace LacKiem.Runtime.UI
         static void SetAtlas(byte[] png)
         {
             var t = new Texture2D(2, 2, TextureFormat.RGBA32, false) { name = "jx2-item-icons" };
-            if (!t.LoadImage(png)) { Object.Destroy(t); return; }
+            if (!t.LoadImage(png)) { Kill(t); return; }
             atlas = t; jxIcons.Clear();
         }
 
-        /// <summary>Icon ô số i của atlas (ICON_COLS ô mỗi hàng, hàng 0 ở trên cùng ảnh), cắt một lần rồi giữ</summary>
+        /// <summary>Hủy texture tạm: Destroy khi đang chạy, DestroyImmediate khi Editor gọi ngoài Play</summary>
+        static void Kill(Object o) { if (o == null) return; if (Application.isPlaying) Object.Destroy(o); else Object.DestroyImmediate(o); }
+
+        /// <summary>
+        /// Icon ô số i của atlas (ICON_COLS ô mỗi hàng, hàng 0 ở trên cùng ảnh), cắt một lần rồi giữ. Có mipmap để ô nhỏ hơn 36 px thu gọn
+        /// không răng cưa; giữ lọc Bilinear như cũ (icon nhỏ hầu như luôn hiện to hơn 36 px nên không cần trộn hai mức mipmap)
+        /// </summary>
         static Texture2D Jx2Icon(int i)
         {
             if (i < 0 || atlas == null) return null;
             if (jxIcons.TryGetValue(i, out var t)) return t;
             int n = Jx2Items.ICON, x = i % Jx2Items.ICON_COLS * n, y = atlas.height - (i / Jx2Items.ICON_COLS + 1) * n;
             if (y < 0) { jxIcons[i] = null; return null; }
-            t = new Texture2D(n, n, TextureFormat.RGBA32, false) { name = "jx2-icon-" + i, filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
-            t.SetPixels(atlas.GetPixels(x, y, n, n)); t.Apply(false, true);
+            t = new Texture2D(n, n, TextureFormat.RGBA32, true) { name = "jx2-icon-" + i, filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+            t.SetPixels(atlas.GetPixels(x, y, n, n)); t.Apply(true, true);
             jxIcons[i] = t; return t;
+        }
+
+        /* ---------- Tranh lớn 120 px của đồ JX2 (a0.spr; Tools/Jx2Gen/gen_items.py, chủ dự án duyệt 29/12/2026) ---------- */
+
+        /// <summary>
+        /// Cạnh tranh lớn; thư mục tranh lớn trong Jx2Data (Editor, bản máy tính) và trong StreamingAssets (bản web, Editor/BuildWeb chép
+        /// sang). Mỗi ô atlas có tranh lớn là một tệp &lt;số ô&gt;.png, nên game chỉ tải đúng tranh đang hiện
+        /// </summary>
+        public const int BIG = 120;
+        public const string SRC_BIG_DIR = "item-icons-big", BIG_DIR = "jx2-item-big";
+        /// <summary>Số tranh lớn tải cùng lúc trên bản web; số tranh lớn giữ trong bộ nhớ trước khi giải phóng tranh lâu không dùng</summary>
+        const int BIG_PAR = 6, BIG_KEEP = 512;
+        /// <summary>Tranh lớn chỉ được giải phóng khi đã không ai hỏi tới trong chừng ấy giây (bảng đang mở vẽ lại là hỏi lại)</summary>
+        const float BIG_IDLE = 60f;
+
+        sealed class BigEntry { public Texture2D Tex; public float Use; }
+        /// <summary>Tranh lớn đã xong theo số ô (Tex null là ô không có tranh lớn hay tải lỗi: dùng icon nhỏ cả phiên)</summary>
+        static readonly Dictionary<int, BigEntry> bigIcons = new Dictionary<int, BigEntry>();
+        static readonly HashSet<int> bigWait = new HashSet<int>();
+        static readonly Queue<int> bigQueue = new Queue<int>();
+        static readonly List<int> bigDrop = new List<int>();
+        static int bigLoading, bigCount;
+        static bool bigNew; static float bigNewT;
+
+        /// <summary>
+        /// Tranh tốt nhất của ô atlas i: tranh lớn 120 px có mipmap (lọc Trilinear) nếu đã có, không thì icon nhỏ. Editor, bản máy tính đọc
+        /// thẳng Jx2Data/item-icons-big ngay; bản web tải không đồng bộ (BIG_PAR tệp một lúc, địa chỉ kèm buildGUID), trong lúc chờ trả icon
+        /// nhỏ, tải xong thì TakeBigNew báo để PanelHost vẽ lại các bảng đang mở
+        /// </summary>
+        static Texture2D Jx2Best(int i)
+        {
+            if (i < 0) return null;
+            if (bigIcons.TryGetValue(i, out var e)) { e.Use = Time.realtimeSinceStartup; return e.Tex != null ? e.Tex : Jx2Icon(i); }
+            if (Application.platform != RuntimePlatform.WebGLPlayer)
+            {
+                string f = System.IO.Path.GetFullPath(System.IO.Path.Combine(Application.dataPath, "..", "Jx2Data", SRC_BIG_DIR, i + ".png"));
+                var t = System.IO.File.Exists(f) ? BigTex(System.IO.File.ReadAllBytes(f), i) : null;
+                PutBig(i, t);
+                return t != null ? t : Jx2Icon(i);
+            }
+            if (bigWait.Add(i)) { bigQueue.Enqueue(i); PumpBig(); }
+            return Jx2Icon(i);
+        }
+
+        static void PumpBig()
+        {
+            while (bigLoading < BIG_PAR && bigQueue.Count > 0)
+            {
+                int i = bigQueue.Dequeue(); bigLoading++;
+                var req = UnityWebRequest.Get(Application.streamingAssetsPath + "/" + BIG_DIR + "/" + i + ".png?v=" + Application.buildGUID);
+                req.SendWebRequest().completed += _ =>
+                {
+                    bigLoading--; bigWait.Remove(i);
+                    // Ô không có tranh lớn trả 404: dùng icon nhỏ cả phiên, không hỏi lại
+                    var t = req.result == UnityWebRequest.Result.Success ? BigTex(req.downloadHandler.data, i) : null;
+                    req.Dispose();
+                    PutBig(i, t);
+                    if (t != null && !bigNew) { bigNew = true; bigNewT = Time.realtimeSinceStartup; }
+                    PumpBig();
+                };
+            }
+        }
+
+        /// <summary>PNG 120×120 thành texture có mipmap; sai cỡ hay hỏng thì null</summary>
+        static Texture2D BigTex(byte[] png, int i)
+        {
+            var tmp = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+            if (png == null || !tmp.LoadImage(png) || tmp.width != BIG || tmp.height != BIG) { Kill(tmp); return null; }
+            var t = new Texture2D(BIG, BIG, TextureFormat.RGBA32, true) { name = "jx2-big-" + i, filterMode = FilterMode.Trilinear, wrapMode = TextureWrapMode.Clamp };
+            t.SetPixels32(tmp.GetPixels32()); t.Apply(true, true);
+            Kill(tmp);
+            return t;
+        }
+
+        /// <summary>
+        /// Ghi kết quả của ô i; vượt BIG_KEEP tranh thì giải phóng tranh lâu không dùng nhất (chỉ tranh đã BIG_IDLE giây không ai hỏi, nên
+        /// tranh của bảng đang mở không mất; lần sau cần thì tải lại)
+        /// </summary>
+        static void PutBig(int i, Texture2D t)
+        {
+            float now = Time.realtimeSinceStartup;
+            bigIcons[i] = new BigEntry { Tex = t, Use = now };
+            if (t == null || ++bigCount <= BIG_KEEP) return;
+            bigDrop.Clear();
+            foreach (var kv in bigIcons) if (kv.Value.Tex != null && now - kv.Value.Use > BIG_IDLE) bigDrop.Add(kv.Key);
+            bigDrop.Sort((a, b) => bigIcons[a].Use.CompareTo(bigIcons[b].Use));
+            for (int k = 0; k < bigDrop.Count && bigCount > BIG_KEEP; k++) { Kill(bigIcons[bigDrop[k]].Tex); bigIcons.Remove(bigDrop[k]); bigCount--; }
+        }
+
+        /// <summary>
+        /// PanelHost hỏi mỗi khung: true khi có tranh lớn mới tải xong và đã tải hết hàng chờ (hay đã chờ quá nửa giây), để vẽ lại các
+        /// bảng đang mở một lần cho cả loạt thay vì mỗi tranh một lần
+        /// </summary>
+        public static bool TakeBigNew()
+        {
+            if (!bigNew) return false;
+            if ((bigLoading > 0 || bigQueue.Count > 0) && Time.realtimeSinceStartup - bigNewT < 0.5f) return false;
+            bigNew = false; return true;
         }
 
         /* ---------- Mật Tịch JX2: icon nhỏ (bìa sách, cuộn yếu quyết) và bìa lớn (Tools/Jx2Gen/gen_books.py) ---------- */

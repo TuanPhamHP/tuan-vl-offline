@@ -1,6 +1,7 @@
 # Sinh bảng trang bị JX2 cho game (đợt 1 của phần đồ, docs/thiet-ke/jx2-cua-hang-thu-kho.md, trang duyệt "Duyệt đồ JX2"):
 #   Jx2Data/items.tsv        mỗi dòng một mẫu món (vũ khí, mão, áo, hạ y, trang sức) mặc được bằng hai dáng người game đã dựng
 #   Jx2Data/item-icons.png   atlas icon nhỏ 36×36 (a1.spr), ICON_COLS ô mỗi hàng, cột "icon" của bảng là số ô
+#   Jx2Data/item-icons-big/  tranh lớn 120×120 (a0.spr) của từng ô atlas có tranh lớn, tên tệp <số ô>.png (29/12/2026)
 #   Jx2Data/wardrobe.tsv     mảnh hình mà Editor/Jx2/Jx2HeroImport nhập vào tủ đồ (đợt 6): mão, áo, hạ y theo dáng, vũ khí cầm tay
 #   Jx2Data/attrs.tsv        dòng thuộc tính JX2 (item_attribute) mà bảng mẫu dùng: dòng cố định của mẫu và mọi dòng rơi ngẫu nhiên được
 #                            (đợt 7, trang duyệt "Duyệt thuộc tính đồ JX2"); cột "fixed" của bảng mẫu là các cặp mã dòng:cấp (item_inhesion_attr)
@@ -151,7 +152,7 @@ def vs_cap(s):
 for c in srv_rows(os.path.join(VS_SRV, 'settings', 'item', 'armory.txt'))[1:]:
     if not c[3].strip().isdigit() or not c[2].strip().isdigit() or int(c[2]) not in VS_SLOT: continue
     det, par = int(c[2]), int(c[3])
-    r = {'name': vs_cap(c[0]), 'detail': det, 'particular': par, 'icon_small': clean(c[18]), 'req_level': VS_LVL, 'desc': vs_cap(c[20]),
+    r = {'name': vs_cap(c[0]), 'detail': det, 'particular': par, 'icon_small': clean(c[18]), 'icon_large': clean(c[19]), 'req_level': VS_LVL, 'desc': vs_cap(c[20]),
          'drop_name': vs_cap(c[22]), 'tier': int(c[24] or 1), 'durability': 100, 'price': 0, 'set_id': 0}
     rows.append({'r': r, 'slot': VS_SLOT[det], 'id': '%d_%d' % (det, par), 'branch': '', 'pw': 0})
 
@@ -264,10 +265,10 @@ for tt_pass in (0, 1):
         tt_seen.add((det, par)); tt_new += tt_pass
         # vài dòng ghi ngược cột icon nhỏ và lớn
         ic, il = clean(c[18]), clean(c[19])
-        if ic.endswith('a0.spr') and il.endswith('a1.spr'): ic = il
+        if ic.endswith('a0.spr') and il.endswith('a1.spr'): ic, il = il, ic
         fac = clean(c[17])
         rsect = TT_SECT.get(int(fac), '') if fac.isdigit() else ('notanthu' if fac else '')
-        r = {'name': vs_cap(c[0]), 'detail': det, 'particular': par, 'icon_small': ic, 'req_level': int(c[14]) if c[14].strip().isdigit() else 1,
+        r = {'name': vs_cap(c[0]), 'detail': det, 'particular': par, 'icon_small': ic, 'icon_large': il, 'req_level': int(c[14]) if c[14].strip().isdigit() else 1,
              'req_sex': int(c[15]) if c[15].strip().isdigit() else 0, 'req_body': body, 'desc': vs_cap(c[20]), 'drop_name': vs_cap(c[22]),
              'tier': 1, 'durability': int(c[7]) if c[7].strip().isdigit() and int(c[7]) > 0 else 10, 'price': 0, 'set_id': 0, 'show_type': show}
         rows.append({'r': r, 'slot': slot, 'id': '%d_%d' % (det, par), 'branch': '', 'pw': 0, 'rsect': rsect, 'tn': tt_pass})
@@ -283,8 +284,8 @@ for c in srv_rows(os.path.join(VS_SRV, 'settings', 'item', 'ornament.txt'))[2:]:
     det, par = int(c[2]), int(c[3]); body = int(c[16]) if c[16].strip().isdigit() else 0
     if body not in (0, 1, 3) or any(x['id'] == '%d_%d' % (det, par) for x in rows[-ts_n:] if ts_n): continue
     ic, il = clean(c[18]), clean(c[19])
-    if ic.endswith('a0.spr') and il.endswith('a1.spr'): ic = il
-    r = {'name': vs_cap(c[0]), 'detail': det, 'particular': par, 'icon_small': ic, 'req_level': int(c[14]) if c[14].strip().isdigit() else 1,
+    if ic.endswith('a0.spr') and il.endswith('a1.spr'): ic, il = il, ic
+    r = {'name': vs_cap(c[0]), 'detail': det, 'particular': par, 'icon_small': ic, 'icon_large': il, 'req_level': int(c[14]) if c[14].strip().isdigit() else 1,
          'req_sex': int(c[15]) if c[15].strip().isdigit() else 0, 'req_body': body, 'desc': vs_cap(c[20]), 'drop_name': vs_cap(c[22]),
          'tier': 1, 'durability': 10, 'price': 0, 'set_id': 0}
     rows.append({'r': r, 'slot': TS_SLOT[det], 'id': '%d_%d' % (det, par), 'branch': '', 'pw': 0}); ts_n += 1
@@ -362,11 +363,13 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import tt_icon  # noqa: E402
 packs = Packs()
 icons = {}; tiles = []; miss = 0; tt_drawn = 0
+# tile_src[i]: (đường dẫn icon nhỏ, mẫu tạo ô) của ô đọc từ pak, None cho icon ngoại trang vẽ từ mảnh và icon chung (không có tranh lớn)
+tile_src = []
 for x in rows:
     p = x['r']['icon_small']
     if p in icons: x['icon'] = icons[p]; continue
     data = packs.read(p)
-    im = None
+    im = None; src = (p, x['r'])
     if data:
         try: im = Spr(data).image(0, full=True).convert('RGBA')
         except Exception: im = None
@@ -375,10 +378,10 @@ for x in rows:
     if im is None and x['slot'].startswith('tt_') and PARTS_ALL.get(x['r']['show_type']):
         a = PARTS_ALL[x['r']['show_type']]
         im = tt_icon.icon(packs, a[4], a[6] if len(a[6]) > 1 else [a[5]], head=x['slot'] == 'tt_mu', size=ICON)
-        if im is not None: p = 've:' + x['r']['show_type']; tt_drawn += 1
+        if im is not None: p = 've:' + x['r']['show_type']; tt_drawn += 1; src = None
     if im is None: miss += 1; x['icon'] = -1; icons[p] = -1; continue
     if im.size != (ICON, ICON): im = im.resize((ICON, ICON), Image.LANCZOS)
-    icons[p] = len(tiles); x['icon'] = len(tiles); tiles.append(im)
+    icons[p] = len(tiles); x['icon'] = len(tiles); tiles.append(im); tile_src.append(src)
 # Icon chung theo phần cho ngoại trang chưa có icon: bản xám, mờ của icon món đầu tiên cùng ô (nón, áo, quần), ô atlas riêng mỗi ô
 tt_icon_need = [x for x in rows if x['icon'] < 0 and x['slot'].startswith('tt_')]
 tt_generic = {}
@@ -389,7 +392,7 @@ for x in tt_icon_need:
         if src is None: continue
         g = tiles[src['icon']].convert('LA').convert('RGBA')
         g.putalpha(g.getchannel('A').point(lambda a: a * 3 // 5))
-        tt_generic[sl] = len(tiles); tiles.append(g)
+        tt_generic[sl] = len(tiles); tiles.append(g); tile_src.append(None)
     x['icon'] = tt_generic[sl]; miss -= 1
 rows = [x for x in rows if x['icon'] >= 0]
 n_rows = math.ceil(len(tiles) / ICON_COLS)
@@ -397,6 +400,54 @@ atlas = Image.new('RGBA', (ICON_COLS * ICON, n_rows * ICON))
 for i, im in enumerate(tiles): atlas.paste(im, ((i % ICON_COLS) * ICON, (i // ICON_COLS) * ICON))
 os.makedirs(OUT, exist_ok=True)
 atlas.save(os.path.join(OUT, 'item-icons.png'), optimize=True)
+
+# Tranh lớn 120×120 (a0.spr; chủ dự án duyệt 29/12/2026): icon nhỏ 36 px phóng lên ô, thẻ đồ trên điện thoại thì mờ, vỡ. Mỗi ô của atlas
+# nhỏ có tranh lớn thì ghi một tệp BIG_DIR/<số ô>.png (cột "icon" của bảng không đổi), để game chỉ tải đúng tranh đang hiện (ItemArt.Jx2Best):
+# một túi đồ khoảng 30 món tải chừng 0,5 MB, còn chia trang 289 ô thì 30 món rải khắp 5–8 trang, 25–38 MB, giải nén mỗi trang 16 MB RAM.
+# Nguồn của mỗi ô theo thứ tự: chính tệp icon nhỏ khi cột icon nhỏ ghi nhầm tệp lớn, tệp cùng tên đuôi 0 (a1, b1 → a0, b0), cột icon
+# lớn của mẫu tạo ô; chỉ nhận tranh có cạnh dài từ BIG_MIN, không có thì không ghi (game dùng icon nhỏ). Icon ngoại trang vẽ từ mảnh và
+# icon chung theo phần không có tranh lớn
+BIG, BIG_MIN, BIG_DIR, BIG_BLEED = 120, 64, 'item-icons-big', 4
+from PIL import ImageFilter, ImageMath  # noqa: E402
+
+
+def big_of(src):
+    if src is None: return None
+    p, r = src
+    for c in dict.fromkeys(x for x in (p, re.sub(r'(?i)1\.spr$', '0.spr', p), r.get('icon_large') or '') if x):
+        data = packs.read(c)
+        if not data: continue
+        try: im = Spr(data).image(0, full=True).convert('RGBA')
+        except Exception: continue
+        if max(im.size) >= BIG_MIN: return im if im.size == (BIG, BIG) else im.resize((BIG, BIG), Image.LANCZOS)
+    return None
+
+
+def bleed(im, steps=BIG_BLEED):
+    """Tô điểm trong suốt hẳn (alpha 0) quanh hình, rộng steps điểm ảnh, bằng màu trung bình của điểm có màu bên cạnh; điểm có alpha
+    giữ nguyên. Game dựng mipmap theo alpha thẳng: điểm trong suốt màu đen của SPR trộn vào làm viền hình sẫm lại khi ô thu nhỏ"""
+    a = im.getchannel('A'); zero = Image.new('L', im.size, 0)
+    filled = a.point(lambda v: 255 if v else 0)
+    ch = [Image.composite(c, zero, filled) for c in im.split()[:3]]
+    for _ in range(steps):
+        # m: số điểm đã có màu trong ô 3×3 (×255/9), s: tổng màu của chúng (/9), nên s×255/m là màu trung bình
+        m = filled.filter(ImageFilter.BoxBlur(1)); grow = m.point(lambda v: 255 if v else 0)
+        ch = [Image.composite(Image.composite(c, ImageMath.lambda_eval(lambda e: e['convert'](e['min'](e['s'] * 255 / e['max'](e['m'], 1), 255), 'L'),
+                                                                       s=c.filter(ImageFilter.BoxBlur(1)), m=m), filled), zero, grow) for c in ch]
+        filled = grow
+    return Image.merge('RGBA', ch + [a])
+
+
+bd = os.path.join(OUT, BIG_DIR); os.makedirs(bd, exist_ok=True)
+for f in glob.glob(os.path.join(bd, '*.png')): os.remove(f)
+big_n = big_sz = big_max = 0
+for i, src in enumerate(tile_src):
+    im = big_of(src)
+    if im is None: continue
+    f = os.path.join(bd, '%d.png' % i); bleed(im).save(f, optimize=True)
+    sz = os.path.getsize(f); big_n += 1; big_sz += sz; big_max = max(big_max, sz)
+print('tranh lớn: %d/%d ô có a0, %.1f MB, tệp lớn nhất %d KB' % (big_n, len(tiles), big_sz / 1e6, big_max // 1024))
+
 
 # Mảnh hình: bộ phận người chơi có đủ tệp (tools/catalog.py) và lưới vũ khí có trong gói
 parts = {}

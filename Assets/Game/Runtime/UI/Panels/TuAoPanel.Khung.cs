@@ -64,6 +64,11 @@ namespace LacKiem.Runtime.UI
             public IList<ItemTpl> Tpls;
             public string Mount;
             public Texture2D Icon; public double Q;
+            /// <summary>
+            /// Tranh lớn 120 px của món (ItemArt.Jx2IconOf), chỉ hỏi khi ô giỏ vẽ món: danh sách dựng Ent cho mọi ngoại trang của dáng (hàng
+            /// trăm món), hỏi tranh lớn ngay lúc dựng thì bản web tải hết chúng dù chỉ 5 ô hiện icon. Null thì dùng Icon
+            /// </summary>
+            public Func<Texture2D> BigIcon;
             public Func<VisualElement> Card;
             public double Price(int m) => Cost == null || Cost.Length == 0 ? 0 : Cost[Mathf.Clamp(m, 0, Cost.Length - 1)];
         }
@@ -488,9 +493,10 @@ namespace LacKiem.Runtime.UI
             c.style.borderBottomWidth = c.style.borderRightWidth = Mathf.Max(1, P(2)); c.style.borderBottomColor = c.style.borderRightColor = Theme.Col("#5c7f7c", 0.5f);
             if (i >= cart.Count || !ents.TryGetValue(cart[i], out var e)) return c;
             Border(c, cart[i] == cur ? ROW_SEL : Theme.QHex(e.Q), 1, Mathf.Max(1, P(cart[i] == cur ? 4 : 2)));
-            if (e.Icon != null)
+            var icon = e.BigIcon != null ? e.BigIcon() : null; if (icon == null) icon = e.Icon;
+            if (icon != null)
             {
-                var im = new Image { image = e.Icon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+                var im = new Image { image = icon, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
                 im.style.position = Position.Absolute; im.style.left = im.style.top = im.style.right = im.style.bottom = P(8); c.Add(im);
             }
             else { var l = T(e.Name, 20, TX, false); l.style.whiteSpace = WhiteSpace.Normal; l.style.unityTextAlign = TextAnchor.MiddleCenter; Place(l, 2, 2, s - 4, s - 4); c.Add(l); }

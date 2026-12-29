@@ -292,6 +292,18 @@ namespace LacKiem.EditorTools
             if (File.Exists(suits)) File.Copy(suits, Path.Combine(dst, LacKiem.Data.Jx2Attrs.SUITS_TSV), true);
             else Debug.LogWarning("[LacKiem] Không có Jx2Data/attrs.tsv: đồ JX2 trên bản web không có dòng thuộc tính.");
             Debug.Log($"[LacKiem] Đồ JX2: chép bảng mẫu {new FileInfo(src).Length / 1024} KiB và atlas icon {new FileInfo(ico).Length / 1024} KiB.");
+            // Tranh lớn 120 px (gen_items.py, 29/12/2026): mỗi ô atlas một tệp <số ô>.png, ItemArt tải đúng tranh đang hiện. Xóa thư mục
+            // cũ trước để bản build không giữ tranh của số ô đã bỏ
+            string bigSrc = Path.Combine("Jx2Data", LacKiem.Runtime.UI.ItemArt.SRC_BIG_DIR), bigDst = Path.Combine(dst, LacKiem.Runtime.UI.ItemArt.BIG_DIR);
+            if (Directory.Exists(bigDst)) Directory.Delete(bigDst, true);
+            if (Directory.Exists(bigSrc))
+            {
+                Directory.CreateDirectory(bigDst);
+                long bigLen = 0; int bigN = 0;
+                foreach (var f in Directory.GetFiles(bigSrc, "*.png")) { File.Copy(f, Path.Combine(bigDst, Path.GetFileName(f)), true); bigLen += new FileInfo(f).Length; bigN++; }
+                Debug.Log($"[LacKiem] Đồ JX2: chép {bigN} tranh lớn, {bigLen / 1048576.0:0.0} MiB.");
+            }
+            else Debug.LogWarning("[LacKiem] Không có Jx2Data/" + LacKiem.Runtime.UI.ItemArt.SRC_BIG_DIR + ": bản web chỉ có icon đồ JX2 36 px (chạy Tools/Jx2Gen/gen_items.py).");
             // Mật Tịch JX2 (Tools/Jx2Gen/gen_books.py): hai bảng, atlas icon nhỏ, atlas bìa lớn (tải lúc mở tab Mật tịch)
             var mt = new (string src, string dst)[]
             {

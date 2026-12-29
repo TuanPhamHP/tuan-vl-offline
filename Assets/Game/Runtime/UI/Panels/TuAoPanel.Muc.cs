@@ -22,7 +22,7 @@ namespace LacKiem.Runtime.UI
         {
             return new Ent
             {
-                Key = key, Name = t.Name, Sub = sub, Dev = t.Id, Tpls = new[] { t }, Icon = ItemArt.Of(new Item { T = t.Id }, true), Q = 2,
+                Key = key, Name = t.Name, Sub = sub, Dev = t.Id, Tpls = new[] { t }, Icon = ItemArt.Of(new Item { T = t.Id }, true, big: false), BigIcon = () => ItemArt.Jx2IconOf(t), Q = 2,
                 Card = () => { var now = g.C.Equip[t.Slot]; return GearUi.Card(g, ThoiTrang.Preview(t), "Xem trước", false, now != null, now, null, 300); },
             };
         }

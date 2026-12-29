@@ -550,6 +550,8 @@ namespace LacKiem.Runtime.UI
             if (kb != null && !typing)
                 foreach (var p in panels)
                     if (p.Hotkey != null && kb[p.Hotkey.Value].wasPressedThisFrame) { Toggle(p.Id); break; }
+            // Tranh lớn của đồ JX2 vừa tải xong trên bản web (ItemArt.Jx2Best): vẽ lại các bảng đang mở một lần cho cả loạt
+            if (ItemArt.TakeBigNew() && IsOpen && g != null) Refresh();
             if (!IsOpen || g == null) return;
             Fit();
             if (!Sheet) SyncSide();

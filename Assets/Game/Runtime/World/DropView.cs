@@ -109,7 +109,8 @@ namespace LacKiem.Runtime
             Texture2D tex = null; string hex;
             if (d.Item != null)
             {
-                var it = d.Item; tex = ItemArt.Of(it, true); hex = Theme.QHex(it.Q);
+                // Icon nhỏ 36 px: sprite giữ theo texture suốt đời món rơi, tranh lớn 120 px lâu không dùng có thể bị ItemArt giải phóng
+                var it = d.Item; tex = ItemArt.Of(it, true, big: false); hex = Theme.QHex(it.Q);
                 e.Lying = it.Slot == "weapon"; e.Size = e.Lying ? WEAPON : GEAR; e.Beam = it.Q >= BEAM_Q;
                 // Món chưa có tranh: chấm tròn màu phẩm chất (thế giới không vẽ được icon ô dạng véc-tơ của túi đồ)
                 if (tex == null) { e.Lying = false; e.Size = 0.3f; }

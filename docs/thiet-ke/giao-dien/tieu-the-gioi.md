@@ -131,7 +131,7 @@ Máy yếu giảm cư dân trước, không giảm linh thú. Cứ ba cư dân c
 
 ## 5. Khí Phường và icon đồ
 
-Mọi món đồ ở Khí Phường, Luyện hóa, vật phẩm mốc lấy hình từ `ItemArt.Of(it, small)`: đồ có mã mẫu JX2 (`Item.T`) ra icon 36 px trong `Jx2Data/item-icons.png`. Không đưa icon JX2 vào gói tranh này.
+Mọi món đồ ở Khí Phường, Luyện hóa, vật phẩm mốc lấy hình từ `ItemArt.Of(it, small)`: đồ có mã mẫu JX2 (`Item.T`) ra tranh lớn 120 px trong `Jx2Data/item-icons-big`, món không có tranh lớn thì icon 36 px trong `Jx2Data/item-icons.png` ([trang-bi.md](trang-bi.md) mục 4). Không đưa icon JX2 vào gói tranh này.
 
 Trước khi khai lò chưa biết mẫu nào sẽ ra, vì `Jx2Items.Pick` chọn theo id món. Bảng vì vậy hiện hàng "Có thể ra một trong các mẫu" gồm mọi mẫu mà `Pick` có thể trả với ô, cấp, loại vũ khí, giới tính, nhánh hiện tại (tối đa 4 hình, dư thì ghi "+n"). Ô "Món chế" lấy mẫu đầu của danh sách đó. Khi lò chạy xong mới hiện đúng món.
 
