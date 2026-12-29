@@ -842,8 +842,8 @@ namespace LacKiem.Sim
                 Patk = (pMin + pMax) / 2, Matk = (mMin + mMax) / 2, PatkMin = pMin, PatkMax = pMax, MatkMin = mMin, MatkMax = mMax, WpnPMin = wPMin, WpnPMax = wPMax, PArmor = p.PArmor, MArmor = p.MArmor,
                 Pdef = Math.Floor(pdef), Mdef = Math.Floor(mdef), PdefP = Math.Min(0.95, p.PdefP), MdefP = Math.Min(0.95, p.MdefP),
                 HpMax = hpMax, MpMax = mpMax,
-                DodgeR = (Jx2Combat.DODGE_LV * c.Lvl + Jx2Combat.DODGE_TL * Jx2Combat.TlTimes(c.Rebirth) + Jx2Combat.DODGE_PT * sum5 + lin[L_DODGER] + p.DodgeR) * (1 + p.DodgeP) * (tt ? 1 + Tt("dodge") : 1),
-                AccR = (Jx2Combat.ACC_LV * c.Lvl + Jx2Combat.ACC_TL * Jx2Combat.TlTimes(c.Rebirth) + Jx2Combat.ACC_PT * sum5 + lin[L_ACCR] + p.AccR + K(Skills.K_ACC)) * (1 + p.AccP) * (tt ? 1 + Tt("acc") : 1),
+                DodgeR = (Jx2Combat.DODGE_LV * (c.Lvl + Jx2Combat.LV_ADD) + Jx2Combat.DODGE_TL * Jx2Combat.TlTimes(c.Rebirth) + Jx2Combat.DODGE_PT * sum5 + lin[L_DODGER] + p.DodgeR) * (1 + p.DodgeP) * (tt ? 1 + Tt("dodge") : 1),
+                AccR = (Jx2Combat.ACC_LV * (c.Lvl + Jx2Combat.LV_ADD) + Jx2Combat.ACC_TL * Jx2Combat.TlTimes(c.Rebirth) + Jx2Combat.ACC_PT * sum5 + lin[L_ACCR] + p.AccR + K(Skills.K_ACC)) * (1 + p.AccP) * (tt ? 1 + Tt("acc") : 1),
                 Crit = crit, CritD = Jx2Combat.CRIT_DMG + p.CritD, Haste = haste, Burst = burst, Speed = 4.3 * (1 + speed),
                 Cdr = Math.Min(CAPS.Cdr, cv(C_CDR)), ResGain = Math.Min(CAPS.ResGain, cv(C_RESGAIN)),
                 CcRes = Math.Min(CAPS.CcRes, cv(C_CCRES, Attrs.RatingOf(p.CcRes, CAP[C_CCRES] ?? 0.7))),
@@ -890,8 +890,8 @@ namespace LacKiem.Sim
             double dps = atk * (1 + s.Crit * (s.CritD - 1)) * (1 + s.Haste * 0.85) * (1 + s.DotP * 0.35) * (1 + s.Pen * 0.5);
             dps *= VanSuc.EleMul(s.EleAtk, null); // điểm công ngũ hành của Văn Sức, đối thủ không có điểm thủ
             // Trúng hay trượt như Game.Hit (chủ dự án chốt 29/12/2026 bỏ luật người chơi đánh luôn trúng): nhân tỉ lệ trúng quái cùng cấp
-            // (Jx2Combat.MobAt), sàn MOB_HIT_MIN, cộng phần bỏ qua né tránh
-            double mobDg = Jx2Combat.MobAt(lvl).Dodge, hit = s.AccR + mobDg > 0 ? Math.Max(Jx2Combat.MOB_HIT_MIN, Math.Min(1, s.AccR / (s.AccR + mobDg))) : 1;
+            // (Jx2Combat.MobAt), sàn Jx2Combat.HIT_MIN (66% từ 30/12/2026), cộng phần bỏ qua né tránh; không tính chiêu không gieo (UseAR)
+            double mobDg = Jx2Combat.MobAt(lvl).Dodge, hit = s.AccR + mobDg > 0 ? Math.Max(Jx2Combat.HIT_MIN, Math.Min(1, s.AccR / (s.AccR + mobDg))) : 1;
             dps *= hit + (1 - hit) * Math.Min(1, s.IgnDodge);
             double dodge = Attrs.DodgeChance(s.DodgeR, Attrs.MobAcc(lvl, false));
             double ehp = s.HpMax * (1 + def / (50 + 10 * lvl)) / (1 - dodge) * (1 + s.Leech * 5) / (1 - s.HalfDmg * 0.5) * (1 + s.Thorns * 0.5);

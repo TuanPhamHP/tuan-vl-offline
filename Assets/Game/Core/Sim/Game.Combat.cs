@@ -479,6 +479,7 @@ namespace LacKiem.Sim
             var r = db?.Clone() ?? new Buff { Good = false };
             if (up.Dur > 0) r.Dur = up.Dur;
             if (up.Stun.HasValue) r.Stun = up.Stun; if (up.Root.HasValue) r.Root = up.Root; if (up.NoQg.HasValue) r.NoQg = up.NoQg;
+            if (up.Palsy.HasValue) r.Palsy = up.Palsy;
             if (up.Slow.HasValue) r.Slow = up.Slow; if (up.AtkSlow.HasValue) r.AtkSlow = up.AtkSlow;
             if (up.DefP.HasValue) r.DefP = up.DefP; if (up.AtkP.HasValue) r.AtkP = up.AtkP; if (up.Dr.HasValue) r.Dr = up.Dr;
             if (up.Dps.HasValue) r.Dps = up.Dps; if (up.Acc.HasValue) r.Acc = up.Acc; if (up.AccP.HasValue) r.AccP = up.AccP;
@@ -543,6 +544,8 @@ namespace LacKiem.Sim
             if (upNow)
             {
                 sd = sd.CloneDef(); sd.Debuff = UpDebuff(sd.Debuff, q.Up.Debuff); co *= q.Up.K;
+                // Nhịp tầng là đòn của chiêu con: gieo trúng trượt theo cột UseAR của chiêu con (SkillUp.UseAR), kể cả đạn, vùng của nhịp này
+                sd.UseAR = q.Up.UseAR;
                 // Tầng cộng thẳng sát thương mỗi nhát, đẩy lùi ở nhịp tầng (SkillUp.Flat, Push)
                 if (q.Up.Flat > 0) sd.Flat = (sd.Flat ?? 0) + q.Up.Flat;
                 if (q.Up.Push > 0) sd.Push = Math.Max(sd.Push ?? 0, q.Up.Push);
@@ -859,18 +862,26 @@ namespace LacKiem.Sim
         {
             if (dst.Hp <= 0) return;
             if (dst == Player && Qi > 0) QiBack();
-            // Trúng hay trượt (docs/thiet-ke/chien-dau-jx2.md mục 3): mọi người đánh (người chơi, đồng đội, thú, đấu thủ lôi đài, người chơi ảo,
-            // bot chiến trường, quái) trúng theo chính xác / (chính xác + né), kẹp Jx2Combat.MOB_HIT_MIN–100%, cộng bùa né tạm thời của người bị
-            // đánh. Chủ dự án chốt 29/12/2026 bỏ luật đo được "người chơi, đồng đội, thú, đấu thủ đánh luôn trúng"
-            double miss = Mod(dst, ModK.Dodge);
+            // Trúng hay trượt (docs/thiet-ke/chien-dau-jx2.md mục 3; thứ tự như hàm nhận đòn của engine SO2GameSvrD 0x5B4FD6–0x5B51F6, chủ dự án
+            // chốt 30/12/2026). Mọi người đánh (người chơi, đồng đội, thú, đấu thủ lôi đài, người chơi ảo, bot chiến trường, quái) như nhau.
+            // Thú, triệu hồi gieo bằng chỉ số của chủ (engine thay người đánh bằng chủ trước khi gieo); bẫy, vùng đã mang chủ sẵn
+            var hs = HitOwner(src);
+            // Người đánh đang tê liệt (Buff.Palsy): Jx2Combat.PALSY_LOSE phần đòn mất, không gây gì, không báo trượt; gieo palsyRng riêng, chỉ khi tê liệt
+            if (hs.Buffs.Count > 0 && Palsied(hs) && palsyRng.Chance(Jx2Combat.PALSY_LOSE)) return;
+            // Chiêu không gieo trúng trượt (SkillDef.UseAR false: cột UseAR = 0 của skills.txt, Toái Kim Tiễn) và mục tiêu đang ngủ thì đòn luôn
+            // trúng, bỏ hẳn bước gieo (cả bùa né). Còn lại trúng theo chính xác / (chính xác + né), kẹp Jx2Combat.HIT_MIN–100% [Đ: engine tính
+            // nấc theo chính xác / né, kẹp 95% hay 50%], cộng bùa né tạm thời của người bị đánh sau khi kẹp
+            double miss = 0;
+            if ((sd == null || sd.UseAR) && !Asleep(dst))
             {
+                miss = Mod(dst, ModK.Dodge);
                 // điểm né của người bị đánh cộng điểm né tạm thời (Buff.DodgePt: Tứ Linh Chiến Ý, Vô Song)
-                double acc = (src.St.AccR + Mod(src, ModK.Acc)) * Math.Max(0, 1 + Mod(src, ModK.AccP)), dg = Math.Max(0, dst.St.DodgeR + DodgePts(dst));
-                miss += 1 - Math.Max(Jx2Combat.MOB_HIT_MIN, Math.Min(1, acc + dg > 0 ? acc / (acc + dg) : 1));
+                double acc = (hs.St.AccR + Mod(hs, ModK.Acc)) * Math.Max(0, 1 + Mod(hs, ModK.AccP)), dg = Math.Max(0, dst.St.DodgeR + DodgePts(dst));
+                miss += 1 - Math.Max(Jx2Combat.HIT_MIN, Math.Min(1, acc + dg > 0 ? acc / (acc + dg) : 1));
+                // Bỏ qua né tránh đối phương (Stats.IgnDodge của đồ, tâm pháp; Buff.IgnDodge của tăng sức; SkillDef.IgnDodge của chiêu có yếu quyết):
+                // gieo bằng dodgeRng riêng, trúng thì đòn này không thể trượt (cả bùa né); chỉ gieo khi có thể trượt và có xác suất
+                if (miss > 0) { double ig = hs.St.IgnDodge + Mod(hs, ModK.IgnDodge) + (sd?.IgnDodge ?? 0); if (ig > 0 && dodgeRng.Chance(Math.Min(1, ig))) miss = 0; }
             }
-            // Bỏ qua né tránh đối phương (Stats.IgnDodge của đồ, tâm pháp; Buff.IgnDodge của tăng sức; SkillDef.IgnDodge của chiêu có yếu quyết):
-            // gieo bằng dodgeRng riêng, trúng thì đòn này không thể trượt (cả bùa né); chỉ gieo khi có thể trượt và có xác suất
-            if (miss > 0) { double ig = src.St.IgnDodge + Mod(src, ModK.IgnDodge) + (sd?.IgnDodge ?? 0); if (ig > 0 && dodgeRng.Chance(Math.Min(1, ig))) miss = 0; }
             if (miss > 0 && Rng.Chance(Math.Min(Attrs.CAPS.Dodge, miss))) { Emit(new MissEvent { X = dst.X, Y = dst.Y }); if (dst.Kind == "mob") Aggro(dst, src); return; }
             SrcInfo(src, sd, out var t, out var e);
             // Huyễn Thần quyết cấp 1: mỗi đòn ngũ hành ngẫu nhiên (RNG riêng); cấp 3: một phần ngoại công tính như nội công (AtkTrans)
@@ -1056,6 +1067,33 @@ namespace LacKiem.Sim
         /// <summary>RNG riêng của bỏ qua né tránh (tạo lúc cần lần đầu theo đồng hồ nhân vật, tất định trong sim), không lệch chuỗi chiến đấu</summary>
         Rng dodgeRng => dodgeRngV ??= new Rng(Js.ToInt32(C.Clock * 1000) ^ 0x6d2b79f5);
         Rng dodgeRngV;
+        /// <summary>RNG riêng của tê liệt mất đòn (Jx2Combat.PALSY_LOSE; tạo lúc cần lần đầu theo đồng hồ nhân vật, tất định trong sim), không lệch chuỗi chiến đấu</summary>
+        Rng palsyRng => palsyRngV ??= new Rng(Js.ToInt32(C.Clock * 1000) ^ 0x1b873593);
+        Rng palsyRngV;
+        /// <summary>
+        /// Người đánh khi gieo trúng trượt (Game.Hit): thú của người chơi (Linh Điêu, Cổ trùng ở Pets) lấy người chơi, Cổ trùng của người chơi ảo,
+        /// đấu thủ lấy người gọi nó, như engine SO2GameSvrD thay NPC thú, bẫy, triệu hồi bằng chủ trước khi gieo (0x5B4747–0x5B4823); bẫy, vùng,
+        /// đạn đã mang chủ làm người đánh. Còn lại là chính src
+        /// </summary>
+        Actor HitOwner(Actor src)
+        {
+            if (src.Kind == "pet") return Player;
+            if (pkPets.Count > 0 && pkPets.Contains(src.Id))
+                foreach (var kv in pkMinds) if (kv.Value.Pets.Contains(src.Id)) return Actor(kv.Key) ?? src;
+            return src;
+        }
+        /// <summary>Đang tê liệt (tăng sức xấu có Buff.Palsy)</summary>
+        static bool Palsied(Actor a)
+        {
+            var bs = a.Buffs; for (int i = 0; i < bs.Count; i++) if (bs[i].Palsy == true && !bs[i].Good) return true;
+            return false;
+        }
+        /// <summary>Đang ngủ: tăng sức xấu có Buff.Sleep còn khóa hành động (Stun; ngủ bị kháng thì Stun đã bỏ, không tính)</summary>
+        static bool Asleep(Actor a)
+        {
+            var bs = a.Buffs; for (int i = 0; i < bs.Count; i++) if (bs[i].Sleep == true && bs[i].Stun == true && !bs[i].Good) return true;
+            return false;
+        }
         /// <summary>
         /// Thọ thương (engine SO2GameSvrD DoHurt, chủ dự án chốt làm theo server 25/12/2026): đòn của chiêu có cột Retrusive (đòn thường, chiêu
         /// trong Jx2Combat.Retrusive; quái đánh gần không có chiêu) có Jx2Combat.HURT_P xác suất (cộng phần tăng của chiêu và Stats.RetrRate
@@ -1141,6 +1179,7 @@ namespace LacKiem.Sim
             // Linh Thức của người tung kéo dài, Ý Chí của người chịu rút ngắn thời gian hiệu ứng xấu (DebuffDurK); cả hai 0 thì giữ nguyên số
             double dk = DebuffDurK(src, dst); if (dk != 1) { nb.Dur = db.Dur * dk; nb.T = nb.Dur; }
             nb.Stun = bossy ? false : db.Stun; nb.Root = bossy ? false : db.Root; nb.Sleep = bossy ? false : db.Sleep; nb.Silence = bossy ? false : db.Silence;
+            nb.Palsy = bossy ? false : db.Palsy;
             nb.Slow = bossy ? (db.Slow ?? 0) * 0.4 : db.Slow; nb.AtkSlow = bossy && Tr(db.AtkSlow) ? db.AtkSlow.Value * 0.4 : db.AtkSlow;
             bool npc = dst.Kind == "mob" && (Duel == null || dst.Id != Duel.MobId);
             nb.Dps = DotOf(src, sd, db, lv, pvk, npc); nb.Tick = 0.5;
@@ -1560,7 +1599,7 @@ namespace LacKiem.Sim
             if (pr.Buff != null)
             {
                 var nb = pr.Buff.Clone(); nb.Id = "proc:" + pr.Id; nb.T = pr.Dur; nb.Dur = pr.Dur; nb.Src = owner.Id;
-                if (bossy) { nb.Stun = false; nb.Root = false; if (Tr(nb.Slow)) nb.Slow *= 0.4; }
+                if (bossy) { nb.Stun = false; nb.Root = false; nb.Palsy = null; if (Tr(nb.Slow)) nb.Slow *= 0.4; }
                 AddBuff(dst, nb); return;
             }
             if (bossy && (pr.Kind == "stun" || pr.Kind == "root" || pr.Kind == "push")) return;
@@ -1850,7 +1889,7 @@ namespace LacKiem.Sim
             if (nb.Stun == true)
             {
                 double bs = Mod(dst, ModK.CcStun), p = Pen(bs >= 1 ? 1 : Math.Min(cap, dst.St.CcRes + dst.St.CcStun + bs));
-                if (p > 0 && ccRng.Chance(p)) { nb.Stun = false; res = true; }
+                if (p > 0 && ccRng.Chance(p)) { nb.Stun = false; nb.Palsy = null; res = true; }
             }
             if (nb.Root == true)
             {

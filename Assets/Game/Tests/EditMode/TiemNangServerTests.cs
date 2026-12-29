@@ -75,10 +75,14 @@ namespace LacKiem.Tests
         {
             var g = Make(60); var c = g.C;
             var s0 = Chars.CalcStats(c); c.Rebirth = 2; var s2 = Chars.CalcStats(c); c.Rebirth = 9; var s9 = Chars.CalcStats(c);
+            c.Rebirth = 12; var s12 = Chars.CalcStats(c);
             // Cột điểm, trần phân điểm đổi theo trùng sinh nhưng điểm đã phân giữ nguyên nên chênh lệch chỉ là phần chuyển sinh
             Assert.AreEqual(2 * Jx2Combat.ACC_TL, s2.AccR - s0.AccR, 1e-6);
             Assert.AreEqual(2 * Jx2Combat.DODGE_TL, s2.DodgeR - s0.DodgeR, 1e-6);
-            Assert.AreEqual(5 * Jx2Combat.DODGE_TL, s9.DodgeR - s0.DodgeR, 1e-6, "tính tới 5 lần như Phục Sinh");
+            // Trùng sinh vô hạn (chủ dự án chốt 30/12/2026 bỏ trần 5 lần): lần thứ 9, thứ 12 vẫn cộng đủ +85 chính xác, +100 né mỗi lần
+            Assert.AreEqual(9 * Jx2Combat.DODGE_TL, s9.DodgeR - s0.DodgeR, 1e-6, "lần trùng sinh thứ 6–9 vẫn cộng né");
+            Assert.AreEqual(12 * Jx2Combat.ACC_TL, s12.AccR - s0.AccR, 1e-6, "trùng sinh 12 lần vẫn cộng chính xác");
+            Assert.AreEqual(12 * Jx2Combat.DODGE_TL, s12.DodgeR - s0.DodgeR, 1e-6, "trùng sinh 12 lần vẫn cộng né");
         }
 
         [Test]

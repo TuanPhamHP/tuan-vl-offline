@@ -582,7 +582,8 @@ namespace LacKiem.Sim
                 {
                     if (a.Hp <= 0 || !DunRng.Chance(TangKiem.CENSER_P)) continue;
                     var b = new Buff { Id = "tk_censer" + col, Name = fx == "slow" ? "Chậm" : fx == "stun" ? "Tê liệt" : "Ngủ say", T = dur, Dur = dur, Good = false, Color = "#a080e0" };
-                    if (fx == "slow") b.Slow = TangKiem.CENSER_SLOW; else b.Stun = true;
+                    // lư hương tê liệt mang Buff.Palsy như state_paralysis (người mang ra đòn mất Jx2Combat.PALSY_LOSE phần đòn)
+                    if (fx == "slow") b.Slow = TangKiem.CENSER_SLOW; else { b.Stun = true; if (fx == "stun") b.Palsy = true; }
                     AddBuff(a, b);
                 }
             }
@@ -773,7 +774,7 @@ namespace LacKiem.Sim
                     {
                         double t = fx == "sleep" ? 20 : fx == "stun" ? 10 : 15;
                         string nm = fx == "chaos" ? "Hỗn loạn" : fx == "para" ? "Tê liệt" : fx == "sleep" ? "Ngủ say" : "Choáng";
-                        var b = B(nm, false, t); b.Stun = true; AddBuff(who, b);
+                        var b = B(nm, false, t); b.Stun = true; if (fx == "para") b.Palsy = true; AddBuff(who, b);
                         what = nm.ToLowerInvariant() + " " + Js.Grp(t) + " giây"; bad = true; break;
                     }
             }

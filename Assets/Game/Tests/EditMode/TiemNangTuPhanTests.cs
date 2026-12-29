@@ -205,8 +205,8 @@ namespace LacKiem.Tests
             Assert.AreEqual(s0.DodgeR + 650 * Jx2Combat.DODGE_PT * Attrs.THAN_ANH_K, s1.DodgeR, 1e-6);
             Assert.AreEqual(s0.AccR + 650 * Jx2Combat.ACC_PT * Attrs.THAN_ANH_K, s1.AccR, 1e-6);
             Assert.AreEqual(0.5 * K(650), s1.CritDRes, 1e-9);
-            // Né tránh: quái đánh trượt nhiều hơn (cho quái chính xác gấp ba né của người chơi để tỉ lệ trúng không chạm sàn 50% của JX2)
-            m.St.AccR = 3 * s0.DodgeR; int with = Misses(g, m, p, 3000); c.Attr["thananh"] = 0; g.Refresh(); int without = Misses(g, m, p, 3000);
+            // Né tránh: quái đánh trượt nhiều hơn (cho quái chính xác gấp bốn né của người chơi để tỉ lệ trúng không chạm sàn 66%, Jx2Combat.HIT_MIN)
+            m.St.AccR = 4 * s0.DodgeR; int with = Misses(g, m, p, 3000); c.Attr["thananh"] = 0; g.Refresh(); int without = Misses(g, m, p, 3000);
             Assert.Greater(with, without, "Thân Ảnh cộng né tránh trước đòn quái");
             // Giảm sát thương chí mạng phải nhận: đòn bạo kích của quái nhẹ hơn
             c.Mats[KinhMach.K_REALM] = 3; c.Attr["thananh"] = 1500; g.Refresh();

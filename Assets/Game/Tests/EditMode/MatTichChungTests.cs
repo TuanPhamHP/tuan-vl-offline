@@ -200,7 +200,7 @@ namespace LacKiem.Tests
             var tu = Skills.At(Skills.SKILL["jx969"], 10).Buff; Assert.AreEqual(0.1, tu.KnockHurt.Value, 1e-9); Assert.IsNull(tu.InCut); Assert.IsNull(tu.OutExt); Assert.AreEqual(120, tu.Dur, 1e-9);
             var vs = Skills.At(Skills.SKILL["jx970"], 10).Buff;
             Assert.AreEqual(60, vs.DodgePt.Value, 1e-9); Assert.AreEqual(0.3, vs.InCut.Value, 1e-9); Assert.AreEqual(0.1, vs.KnockHurt.Value, 1e-9); Assert.AreEqual(120, vs.Dur, 1e-9);
-            // né điểm làm quái trượt nhiều hơn: chính xác bằng điểm né thì trúng 50%, thêm 60 điểm né thì thấp hơn
+            // né điểm làm quái trượt nhiều hơn: chính xác gấp ba né thì trúng 75%, thêm nhiều điểm né thì xuống tới sàn 66% (Jx2Combat.HIT_MIN)
             var g2 = Test(); var p2 = g2.Player; var m = Foe(g2); double dr = p2.St.DodgeR; m.St.AccR = Math.Max(dr, 100) * 3;
             int Hits(Game gg) { int h = 0; for (int i = 0; i < 400; i++) { p2.Hp = p2.St.HpMax; gg.Events.Clear(); Hit(gg, m, p2); if (!gg.Events.Exists(e => e is MissEvent)) h++; } return h; }
             int h0 = Hits(g2);

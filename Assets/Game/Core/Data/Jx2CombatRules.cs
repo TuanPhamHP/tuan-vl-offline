@@ -16,17 +16,29 @@ namespace LacKiem.Data
         public const double ATTR_CAP = 999;
         /// <summary>
         /// Chính xác, né tránh thêm mỗi lần trùng sinh (gblvar_cfg.ini gblvarTransLife2HitPara 8500, 2DogePara 10000, chia 100 như hệ số
-        /// thuộc tính), tính tới TL_MAX lần như số Phục Sinh của server (docs/thiet-ke/tiem-nang.md mục 4)
+        /// thuộc tính; engine SO2GameSvrD VA 0x6101E8, 0x60FC44). Không giới hạn số lần (docs/thiet-ke/tiem-nang.md mục 4): engine đọc số lần ở
+        /// VA 0xADD282 không tự kẹp, game trùng sinh vô hạn nên chủ dự án chốt 30/12/2026 bỏ trần 5 lần cũ, mỗi lần cộng đủ ACC_TL, DODGE_TL
         /// </summary>
-        public const double ACC_TL = 85, DODGE_TL = 100, TL_MAX = 5;
-        public static double TlTimes(double rebirth) => Math.Max(0, Math.Min(TL_MAX, rebirth));
-        /// <summary>Chính xác, né tránh mỗi cấp và mỗi điểm thuộc tính (gblvar_cfg.ini)</summary>
-        public const double ACC_LV = 8.5, DODGE_LV = 10, ACC_PT = 0.85, DODGE_PT = 1;
+        public const double ACC_TL = 85, DODGE_TL = 100;
+        /// <summary>Số lần trùng sinh tính vào chính xác, né tránh: đúng số lần đã trùng sinh, không âm, không trần</summary>
+        public static double TlTimes(double rebirth) => Math.Max(0, rebirth);
         /// <summary>
-        /// Mọi người đánh trúng ít nhất 50% theo chính xác / (chính xác + né). Trong JX2 đo được người chơi đánh quái luôn trúng (157/157 đòn);
-        /// chủ dự án chốt 29/12/2026 bỏ luật đó, người chơi, đồng đội, thú, đấu thủ cũng trúng hay trượt như quái [Đ: sàn 50% như quái]
+        /// Chính xác, né tránh mỗi cấp và mỗi điểm thuộc tính (gblvar_cfg.ini). Phần cấp nhân (cấp + LV_ADD) như engine (VA 0x61059C, 0x60FFF8:
+        /// lea 0x1(%rax) trước khi nhân hệ số; số đo bảng nhân vật cấp 10 khớp: chính xác 101, né 120), chủ dự án chốt 30/12/2026
         /// </summary>
-        public const double MOB_HIT_MIN = 0.5;
+        public const double ACC_LV = 8.5, DODGE_LV = 10, ACC_PT = 0.85, DODGE_PT = 1, LV_ADD = 1;
+        /// <summary>
+        /// Sàn tỉ lệ trúng của mọi người đánh (người chơi, đồng đội, thú, đấu thủ lôi đài, người chơi ảo, bot chiến trường, quái): trúng =
+        /// chính xác / (chính xác + né) kẹp HIT_MIN–100%, rồi cộng bùa né tạm thời của người bị đánh (Game.Hit). Engine SO2GameSvrD (0x5CFD98,
+        /// 0x5D00DC) tính khác: nấc 5 × ⌊20 × chính xác / né⌋ kẹp 95–100% khi người đánh người, 10 × ⌊10 × chính xác / né⌋ kẹp 50–100% khi có
+        /// quái. Chủ dự án chốt 30/12/2026 giữ công thức chính xác / (chính xác + né) và nâng sàn 50% cũ lên 66% cho mọi phe [Đ]
+        /// </summary>
+        public const double HIT_MIN = 0.66;
+        /// <summary>
+        /// Tê liệt (engine SO2GameSvrD 0x5B4FD6: ô 0xA8 của người đánh có bit Palsy và rand(100) &lt; 25 thì đòn mất, không gây gì, không báo
+        /// trượt): phần đòn của người đang tê liệt (Buff.Palsy) bị mất, gieo bằng RNG riêng (chủ dự án chốt 30/12/2026)
+        /// </summary>
+        public const double PALSY_LOSE = 0.25;
         /// <summary>
         /// Bỏ qua phòng ngự đối phương x% (state_ignore_defence của đồ, Buff.Pen của chiêu, yếu quyết): xác suất mỗi đòn bỏ qua hoàn toàn phòng
         /// ngự của mục tiêu (điểm phòng, tỉ lệ phòng coi là 0), tối đa PEN_MAX (chủ dự án chốt 29/12/2026; [Đ] giữ trần 80% cũ làm trần xác suất)

@@ -494,6 +494,9 @@ namespace LacKiem.Sim
             var u = sk.CloneDef(); double f = up.K;
             if (!up.All && sk.Beats != null && sk.Beats.Length > 1) { double tot = 0; foreach (var b in sk.Beats) tot += b.K; double last = sk.Beats[sk.Beats.Length - 1].K; f = tot > 0 ? 1 + (up.K - 1) * last / tot : up.K; }
             u.Coef = sk.Coef * f; u.Debuff = UpDebuff(sk.Debuff, up.Debuff);
+            // Cờ gieo trúng trượt của chiêu con (SkillUp.UseAR) khi tầng thay cả lần tung; đòn nhiều nhịp chỉ nhịp cuối là chiêu con mà bản này gộp
+            // cả loạt, nên giữ cờ của chiêu gốc [Đ]
+            if (up.All || sk.Beats == null || sk.Beats.Length <= 1) u.UseAR = up.UseAR;
             if (up.Flat > 0) u.Flat = (u.Flat ?? 0) + up.Flat;
             if (up.Push > 0) u.Push = Math.Max(u.Push ?? 0, up.Push);
             if (up.MaxAtk) u.MaxAtk = true;

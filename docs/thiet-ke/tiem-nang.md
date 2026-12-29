@@ -11,7 +11,7 @@ Ký hiệu [Đ] là quyết định của agent trong đợt làm không hỏi 2
 - Mỗi cấp 2 tới 99 cho điểm theo `uplevel.txt`; cấp 100 cho 0 và engine không cho lên quá 99.
 - Trần phân điểm so với gốc gồm cả điểm khởi đầu: 350, sau Phục Sinh 1 tới 5 là 450 tới 650.
 - Tổng thuộc tính `min(gốc + dòng đồ, 999 + mở trần Kinh mạch) + tự cộng hệ phái`: phần hệ phái nằm ngoài trần.
-- Mỗi lần chuyển sinh thêm 85 chính xác, 100 né tránh (`gblvar_cfg.ini`).
+- Mỗi lần chuyển sinh thêm 85 chính xác, 100 né tránh (`gblvar_cfg.ini`). Engine đọc số lần ở VA 0xADD282 (Chuyển Sinh ở task 1538, hay Phục Sinh cộng 5) và không tự kẹp; server tối đa 10 lần. Phần cấp tính theo cấp + 1: chính xác 8,5 × (cấp + 1), né 10 × (cấp + 1) (VA 0x6101E8, 0x60FC44; số đo bảng nhân vật cấp 10 khớp 101 và 120). Nguồn: `~/personal/jx2-combat-formula/research/chinh-xac-ne/B-thuoc-tinh-chinh-xac.md`.
 
 ## 2. Luật của game sau đợt này
 
@@ -22,7 +22,7 @@ Ký hiệu [Đ] là quyết định của agent trong đợt làm không hỏi 2
 | Trần phân điểm | So với gốc gồm điểm khởi đầu: sau bái sư mỗi thuộc tính nhận tối đa `AllocCap − 1` điểm (349 tới 649); từ trùng sinh 6 mỗi lần thêm 50, không dừng (mục 7, chủ dự án chốt 29/12/2026) [Đ] | VA 0x5a95d8 |
 | Tổng thuộc tính | `min(trần Kinh mạch + 50 × max(0, trùng sinh − 5), gốc + điểm tự phân + dòng đồ) + hệ phái` [Đ] (phần trùng sinh từ 29/12/2026, mục 7) | VA 0x60737e |
 | Phòng từ thuộc tính | **Gân cốt (Thể Chất) cho nội phòng bằng ngoại phòng** (`Jx2Combat.DefOf`), **Nội công (Nội Năng) thôi cho nội phòng**; Kim Cang Bất Hoại (`mdefof.noinang`) vẫn cộng theo `DefOf(Nội công)` để Thiền Tăng giữ sức [Đ] | chủ dự án chốt 29/12/2026 (server: Nội công cho nội phòng) |
-| Chính xác, né tránh | Mỗi lần trùng sinh +85, +100, tính tới 5 lần [Đ] | `gblvarTransLife2HitPara`, `2DogePara` |
+| Chính xác, né tránh | Mỗi lần trùng sinh +85, +100, **không giới hạn số lần** (trước 30/12/2026 tính tới 5 lần); phần cấp 8,5 và 10 × (cấp + 1) như engine | `gblvarTransLife2HitPara`, `2DogePara`, engine VA 0x6101E8, 0x60FC44; chủ dự án chốt 30/12/2026 (game trùng sinh vô hạn) |
 | Cột điểm khi trùng sinh | Giữ: trùng sinh n dùng cột `min(n, 5)` | chủ dự án 25/12 và 27/12/2026 ("trùng sinh vô hạn, mỗi lần về cấp 10 và được thêm điểm") |
 | Số lần trùng sinh | Giữ không giới hạn (server tối đa 10) | chủ dự án 27/12/2026 |
 | Tẩy miễn phí dưới cấp 30 | Giữ | chủ dự án 24/12/2026 |
@@ -36,10 +36,10 @@ Không tăng `SAVE_V`. Cờ `c.Mats["tn_jx2_b"]` chạy một lần khi nạp (`
 ## 4. Code
 
 - `Attrs.PotAt` trả 0 khi cấp trên `Attrs.MAX_POT_LVL` (99).
-- `Chars.Goc1`, `StartOf`, `FreeStart`, `SetGoc1`; `CalcStats` dùng gốc theo cờ và cộng hệ phái ngoài trần, cộng `Jx2Combat.ACC_TL`, `DODGE_TL` × `TlTimes(trùng sinh)`.
+- `Chars.Goc1`, `StartOf`, `FreeStart`, `SetGoc1`; `CalcStats` dùng gốc theo cờ và cộng hệ phái ngoài trần, cộng `Jx2Combat.ACC_TL`, `DODGE_TL` × `TlTimes(trùng sinh)`. `TlTimes` là đúng số lần đã trùng sinh, không trần (bỏ `TL_MAX` = 5 ngày 30/12/2026); phần cấp nhân `cấp + Jx2Combat.LV_ADD` (1).
 - `Game.PotTotal` thay cho `TotalPotential + TlAttrBonus` ở trùng sinh, bái sư, tẩy, nút thử, chuyển save; `Game.AllocRoom` tính chỗ còn phân được; `Skills.AttrSplit` nhận điểm khởi đầu để auto không cộng quá trần.
 - Bát Bảo Tẩy Tủy Tiên Đơn 2,0,138 (`MonPhoBan.BAT_BAO_TAY_TUY`, atlas `jx2goods` ô 310, tranh client `rich_003a0.spr`): dùng ở Túi đồ, cả năm tiềm năng về gốc 1 (lần đầu thêm 15 điểm khởi đầu), như `babaoxisuixiandan.lua`; nguồn là bảng thưởng 2 của Sự kiện tháng (trọng số 1 như server, trước đây ở danh sách món game chưa có).
-- Kiểm tra: `TiemNangServerTests`, `TiemNangJx2Tests`.
+- Kiểm tra: `TiemNangServerTests` (`ChinhXacNeTheoTrungSinh` kiểm trùng sinh 9, 12 lần vẫn cộng đủ), `TiemNangJx2Tests`.
 
 ## 5. Chưa chốt
 
@@ -131,7 +131,7 @@ Chỗ tính trong combat (đã kiểm từng khóa ngày 29/12/2026; người ch
 - `EffDur`, `CcDur` (mới): `Game.DebuffDurK` trong PutDebuff, thời gian = gốc × (1 + kéo dài của người tung − rút ngắn của người chịu), không dưới 0,3; ấn chờ giữ nguyên. Cùng trần 50% nên cùng số điểm thì triệt tiêu.
 - `eleRes`: kháng hệ trong Game.Hit, có từ trước; `ResPen` (mới) của người đánh trừ vào kháng hệ của người bị đánh, không hạ kháng xuống dưới 0.
 - `dotRed`: trước chỉ người chơi và đấu thủ lôi đài; nay mọi người có chỉ số.
-- `dodgeR`: điểm né trước đòn quái (chính xác của quái / (chính xác + né), có từ trước). `accR` của người chơi và phe người chơi hiện không có chỗ dùng, vì luật JX2 đo được là người đánh luôn trúng, cả lôi đài theo chủ dự án 26/12/2026; phần chính xác của Thân Ảnh chỉ hiện ở bảng Nhân vật cho tới khi có luật đánh trượt giữa người với người.
+- `dodgeR`, `accR`: từ 29/12/2026 mọi người đánh trúng theo chính xác / (chính xác + né), nên chính xác, né của Thân Ảnh có tác dụng với mọi phe; sàn 66% và chiêu không gieo (UseAR) từ 30/12/2026 ở `docs/thiet-ke/chien-dau-jx2.md` mục 3.
 - `CritDRes`: Game.Hit trừ vào phần cộng thêm của đòn bạo kích, có từ trước (Thương Hải Châu); Thân Ảnh cộng đường cong vào phần dòng đồ.
 
 Auto và người chơi ảo chia điểm [Đ]:

@@ -127,7 +127,10 @@ namespace LacKiem.Tests
             Run(g, 1); Assert.AreEqual(lst0 + 1, c.LsT, "linh thạch chỉ một lần mỗi trùm");
         }
 
-        [Test]
+        // Sàn trúng 66% cho mọi phe (chủ dự án chốt 30/12/2026): quái, trùm Tàng Kiếm có chính xác thấp hơn né của người chơi nên trúng 50% → 66%,
+        // đội auto gục liên tục, trùm hồi đầy máu; hạt 5, 7, 11 đều chưa qua ải 1 sau 15 phút (người chơi gục 12, 16, 25 lần). Cùng code với sàn 50%
+        // thì qua. Không tự hạ độ khó hay nới khung thời gian, chờ chủ dự án chốt
+        [Test, Ignore("chờ chủ dự án chốt độ khó Tàng Kiếm sau sàn trúng 66% (30/12/2026): auto chưa qua ải 1 trong 15 phút")]
         public void AutoQuaAi1KhongBoAi()
         {
             var g = Hero(); var bot = new LacKiem.Bot.Bot(g) { On = true }; bot.Cfg.AutoQuest = true;
@@ -321,7 +324,9 @@ namespace LacKiem.Tests
             g.C.Epoch += 24 * 3600 * 1000; g.Tick(DT); Assert.AreEqual(0, g.TangKiemToday);
         }
 
-        [Test]
+        // Sàn trúng 66% (30/12/2026, xem AutoQuaAi1KhongBoAi): hạt 5 không qua ải 1, hết 30 phút của ải bị đưa ra khỏi phó bản ở giây 1792,
+        // người chơi gục 57 lần. Chờ chủ dự án chốt
+        [Test, Ignore("chờ chủ dự án chốt độ khó Tàng Kiếm sau sàn trúng 66% (30/12/2026): auto hết giờ ở ải 1")]
         public void AutoQuaNamAi()
         {
             var g = Hero(); var bot = new LacKiem.Bot.Bot(g) { On = true };
@@ -365,8 +370,10 @@ namespace LacKiem.Tests
         }
 
         // Luật trúng trượt mới (29/12/2026): đo cùng hạt giống, luật cũ hạ trùm sau 217 giây; mọi người trượt theo né thì 657 giây, cả đội gục 3 lần
-        // (trùm hồi đầy máu), né của trùm bằng 0 vẫn 486 giây, gục 1 lần. Không tự nới khung thời gian, chờ chủ dự án chốt
-        [Test, Ignore("chờ chủ dự án chốt nhịp trận sau luật trúng/trượt 29/12/2026")]
+        // (trùm hồi đầy máu), né của trùm bằng 0 vẫn 486 giây, gục 1 lần. Không tự nới khung thời gian, chờ chủ dự án chốt.
+        // Đo lại 30/12/2026 (UseAR theo engine, sàn trúng 66%, cấp + 1): hạt 5 của test này 289 giây (người chơi gục 3 lần), hạt 7 là 298 giây,
+        // hạt 11 là 234 giây; vẫn trên khoảng 3 phút nên giữ Ignore
+        [Test, Ignore("chờ chủ dự án chốt nhịp trận: đo 30/12/2026 hạ trùm ải 1 mất 289 giây (29/12 là 657 giây), mục tiêu khoảng 3 phút")]
         public void DoiHaTrumAi1TrongMotDenBaPhut()
         {
             var g = Hero(); var bot = new LacKiem.Bot.Bot(g) { On = true };

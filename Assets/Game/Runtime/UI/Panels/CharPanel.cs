@@ -742,11 +742,11 @@ namespace LacKiem.Runtime.UI
 
         /// <summary>Khoảng min–max của chỉ số JX2 (ngoại công, nội công)</summary>
         static string Range(double lo, double hi) => hi > lo ? $"{Fmt.Num(lo)} – {Fmt.Num(hi)}" : Fmt.Num(hi);
-        /// <summary>Tỉ lệ né đòn của quái thường cùng cấp (JX2: quái trúng theo chính xác / (chính xác + né), kẹp 50–100%)</summary>
+        /// <summary>Tỉ lệ né đòn của quái thường cùng cấp (quái trúng theo chính xác / (chính xác + né), kẹp Jx2Combat.HIT_MIN–100%; chiêu UseAR = 0 không tính)</summary>
         static double MobMiss(double lvl, Stats s)
         {
             double acc = Jx2Combat.MobAt(lvl).Acc, dg = System.Math.Max(0, s.DodgeR);
-            return 1 - System.Math.Max(Jx2Combat.MOB_HIT_MIN, System.Math.Min(1, acc + dg > 0 ? acc / (acc + dg) : 1));
+            return 1 - System.Math.Max(Jx2Combat.HIT_MIN, System.Math.Min(1, acc + dg > 0 ? acc / (acc + dg) : 1));
         }
         /// <summary>Tổng chỉ số JX2 của các món đang mặc và còn hiệu lực (đã tính cường hóa)</summary>
         static Items.Jx2Stat FromGear(LacKiem.Sim.Char c)
