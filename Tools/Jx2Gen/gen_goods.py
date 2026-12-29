@@ -784,6 +784,14 @@ for _i, _g in enumerate(
        ('bao_cuu_chuyen', _O + 'coll_038a0.spr', 'Bao Cửu Chuyển (100)')]):
     AT[POT_FIRST_CELL + _i] = _g
 
+# Tụ Bảo Trai (Data/TuBaoTrai.cs CELL, docs/thiet-ke/tu-bao-trai.md; dải 745 tới 749 cho việc này ngày 29/12/2026), ô cố định 745 (AT): Huyền Thạch
+# 2/1/30997, tranh lớn theo cột "Hiện hình lớn trên giao diện" của other.txt dòng 2389. Dán riêng: GOODS_OUT=<tệp tạm> ... --chi-o 745 rồi chỉ chép ô này
+TBT_FIRST_CELL = 745
+for _i, _g in enumerate([
+    ('huyen_thach', _O + '2级紫虚石a0.spr', 'Huyền Thạch'),
+]):
+    AT[TBT_FIRST_CELL + _i] = _g
+
 if __name__ == '__main__':
     if '--chi-o' in sys.argv:
         spec = sys.argv[sys.argv.index('--chi-o') + 1]; cells = []

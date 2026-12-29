@@ -478,6 +478,8 @@ namespace LacKiem.Sim
             LsGive("LS_daily" + (i + 1), "Thưởng việc " + LuongSon.TASK_NAME[i]);
             // Thần Tài Bảo Rương: trả việc ngày Lương Sơn được 1 Mộc Rương (award.lua vaf_liangshan_daily_task, get_award_woodenbox)
             TtbGive(1, "Việc " + LuongSon.TASK_NAME[i]);
+            // Tụ Bảo Trai: khiêu chiến sơ diễn, trung dũng được 1 Huyền Thạch khóa (tubaotrai_main.lua liangshan 1chuyan, 2zhongyong)
+            if (TuBaoTrai.LsStone(i)) TbtStone("Việc " + LuongSon.TASK_NAME[i]);
             Rev++; return true;
         }
 

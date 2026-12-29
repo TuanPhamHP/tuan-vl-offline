@@ -659,6 +659,8 @@ namespace LacKiem.Sim
             string hc = VanSuc.HUAN_CHUONG; if (t.Medal > 0) C.Mats[hc] = Math.Max(0, C.Mats[hc]) + t.Medal;
             string ng = ThoiTrang.CO_LINH_NGOC; if (t.Ngoc > 0) C.Mats[ng] = Math.Max(0, C.Mats[ng]) + t.Ngoc;
             Log($"Trả nhiệm vụ {t.Task}: {Js.Grp(xp)} kinh nghiệm{(t.Gold > 0 ? ", " + Js.Grp(t.Gold) + " vàng" : "")}{(t.Medal > 0 ? ", " + Js.Grp(t.Medal) + " Huân chương anh hùng" : "")}{(t.Ngoc > 0 ? ", " + Js.Grp(t.Ngoc) + " Cổ Linh Ngọc" : "")}.", "good");
+            // Tụ Bảo Trai: thông quan, lật bài thu phí hằng ngày được 1 Huyền Thạch khóa (tubaotrai_main.lua wanjianzhong 1daily_pass, 2daily_fanpai)
+            if (TuBaoTrai.VktStone(i)) TbtStone("Nhiệm vụ " + t.Task);
             Rev++; return true;
         }
 

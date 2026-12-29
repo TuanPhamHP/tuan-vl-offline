@@ -682,7 +682,10 @@ namespace LacKiem.Sim
             KmGainQi(KinhMach.QI_DAILY[i + 1], "Việc " + DiaHuyenCung.TASK_NAME[i]);
             // Dung Luyện, nguồn tạm (dung-luyen.md mục 3.5): một lần rút thưởng miễn phí Ly Đảo
             DlDungeonDraw("Việc " + DiaHuyenCung.TASK_NAME[i]);
-            DhcGive("DHC_daily" + (i + 1), "Thưởng việc " + DiaHuyenCung.TASK_NAME[i]); Rev++; return true;
+            DhcGive("DHC_daily" + (i + 1), "Thưởng việc " + DiaHuyenCung.TASK_NAME[i]);
+            // Tụ Bảo Trai: đại phá được 1 Huyền Thạch khóa (tubaotrai_main.lua dixuangong 2dapo)
+            if (TuBaoTrai.DhcStone(i)) TbtStone("Việc " + DiaHuyenCung.TASK_NAME[i]);
+            Rev++; return true;
         }
 
         Pt DhcGoal(DungeonState d)
