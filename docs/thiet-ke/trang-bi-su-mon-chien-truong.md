@@ -366,3 +366,38 @@ Món mới thuộc dòng `bo` phẩm Thần binh và khóa giao dịch như mọ
 
 - Vài bảng sinh bởi script khác vẫn giữ bản chép tên cũ để hiện ở thẻ hay quầy, như lá bài Thông Thiên Đỉnh (`ThongThienCardsGen.cs`: "Hạo Nguyệt-Độ ách…"), Hoàng Kim (`HoangKimGen.cs`: "…Xuyên ảnh"), ngoại trang Phong Hoa (`PhongHoaGen.cs`: "Hào Khí áo"), Tủ áo (`ThoiTrangData.cs`: "Thương  Lan y") và Tiệm quyến rũ (`TiemQuyenRuGen.cs`: "Như ý (Kim)"). Món nhận về vẫn hiện tên mới theo mẫu. Muốn quầy hiện cùng tên thì các script đó cần gọi cùng hàm chuẩn hóa.
 - Dùng bộ đọc mảnh đủ cho mọi món thường (không chỉ hai bộ này) có thể giảm thêm số món mượn mảnh, nhưng cần soát hình và nhập lại tủ đồ nên để đợt sau.
+
+### 10.3 Nguồn nhận (vòng 3, 4)
+
+Server có ba cửa hàng equip_shop cấp hai bộ này. Tiệm 13 "Đổi trang bị Thông Thiên Diệu Dương" mở khi dùng Thiên Môn Kim Lệnh (other.txt ghi tệp gốc `\script\item\tianmenjinling.lua`, menu ở `equip_shop/equip_shop_talk.lua` dòng 84 tới 97), tiệm 3027 "Cửa hàng Ma Tinh Giới Chỉ cấp 3" mở khi dùng Ma Tinh (`function/zq_battles/item/item_mojing.lua` dòng 6), cả hai còn chạy trên bản offline. Tiệm 3034 "Tiệm Chiến Cuồng" của Đới Tông Lương Sơn đã bị chú thích (`missions/liangshan/npc/entrynpc_.lua` dòng 19 tới 52), chủ dự án chốt 29/12/2026 mở lại đúng giá server. Game làm cả ba tiệm theo luật chung của `equip_shop/equip_shop.lua`.
+
+**Dữ liệu.** `Tools/Jx2Gen/gen_ddcc.py` đọc thẳng `settings/item/equip_shop/equip_shop.txt`, `equip_shop_goods.txt`, `equip_shop_exchange.txt` rồi ghi `Assets/Game/Core/Data/TrangBiBoDdGen.cs` gồm 35 dòng giá theo công thức và nhóm ô, luật cường hóa của từng dòng và 956 cặp "công thức, nhóm ô, món gốc, món ra, lưu phái, giới tính, dáng". Mỗi cách đổi (exchange) của một món thành một cặp; lưu phái, giới tính, dáng lấy từ cột NeedRoute, NeedSex, NeedBody của món ra. Script bỏ mục giả 30000 "Cách đổi", bỏ 36 cách đổi bằng Kim Văn Hổ Phù (C3, chủ dự án bỏ), bỏ 4 mục "đổi vũ khí cùng loại" của Dương Môn Thương Kỵ (đổi một món sang chính nó, không có nghĩa trong game), và bỏ 796 cặp có món dáng 2, 4 mà bảng đồ của game không có. Tên cách đổi lạ, nguyên liệu lạ hay hai giá khác nhau trong cùng công thức và nhóm ô thì script dừng.
+
+| Công thức | Tiệm | Cách | Giá server | Luật cường hóa |
+|---|---|---|---|---|
+| dd0 | 13 | đổi thẳng | nón, áo, quần, trang sức 9 Thiên Môn Kim Lệnh; vũ khí 18 | không |
+| dd_ld1, dd_pv1 | 13 | nâng Long Đằng Tứ Hải, Phụng Vũ Cửu Thiên, cách 1 | nón 4 Thiên Môn Kim Lệnh, áo 5, quần 6 | save_enhance |
+| dd_ld2, dd_pv2 | 13 | như trên, cách 2 | nón 2 lệnh và 300 Cổ Linh Ngọc, áo 2 và 450, quần 3 và 450 | save_enhance |
+| dd_hn | 13 | nâng Hạo Nguyệt | nón, áo, quần 5 Thiên Cang Lệnh và 300 vàng; vũ khí 8 và 450 vàng | save_enhance |
+| dd_cc1, dd_cc2 | 13 | nâng vũ khí, trang sức Cửu Châu | vũ khí 10 lệnh, hay 5 lệnh và 750 Cổ Linh Ngọc; trang sức 5 lệnh, hay 2 lệnh và 450 Cổ Linh Ngọc | vũ khí save_enhance |
+| dd_th | 13 | trang sức Diệu Dương lên Toái Hoàng | 4 Thiên Cang Lệnh | không |
+| tc | 3027 | Toái Hoàng lên Thiên Cung | 1.500 Ma Tinh và 15 Thiên Cang Lệnh | không |
+| cc0 | 3034 | đổi thẳng Chiến Cuồng | nón, áo, quần 14 Thiên Cang Lệnh, 7 Thiên Môn Kim Lệnh và 200 vàng; vũ khí 21, 7 và 300 vàng | không |
+| cc_dd | 3034 | nâng Diệu Dương lên Chiến Cuồng | món từ +13 thêm 8 Thiên Cang Lệnh, 8 Thiên Môn Kim Lệnh và 200 vàng; vũ khí 11, 11 và 300 vàng | reduce_enhance |
+
+**Luật** (`equip_shop.lua`). Cách nâng (Type 1) đòi món gốc đang mặc; server bảo trang sức phải ở ô trang sức thứ nhất, game nhận ở ô trang sức nào cũng được [Đ]. save_enhance giữ cấp cường hóa của món gốc, reduce_enhance đòi món gốc từ +13 rồi cho món ra +0 khi món gốc +13 và +7 khi món gốc +14, +15 (`_specialop_attrrestore_reduce_enhance`, dòng 611 tới 640); món từ +16 tính như +15 [Đ]. Định hồn game chưa có nên không giữ. Món ra luôn khóa, vì cột BangdingFlag 1 và bảng đồ ghi hai bộ không giao dịch được (cột 2); nâng Hạo Nguyệt không có cờ khóa nhưng món Diệu Dương vẫn khóa theo bảng đồ. Đổi không tốn món mở tiệm: dùng Thiên Môn Kim Lệnh hay Ma Tinh chỉ mở quầy, như Cổ Linh Thạch.
+
+**Chỗ cắm vào game.** `Data/TrangBiBoDd.cs` giữ mã tiệm (`DD_SHOP`, `TC_SHOP`), công thức, luật cường hóa (`PlusAfter`) và hàng Nhậm Hiệp, Kiếm Tôn; `Data/TrangBiBoCt.cs` (`PairsOf`, `CostOf`, `Worn`) đọc thêm cặp và giá của ba tiệm, nên nâng món đi qua khung nâng đồ chiến trường (`Game.CtUp`, `CtUpWhy`) như các công thức 35 tới 40; `CtUpPair` có thêm giới tính, dáng. `Sim/Game.TrangBiBo.Dd.cs` dựng quầy (`DdShop`: mọi món ra hợp lưu phái, giới tính, dáng của người chơi), liệt kê cách có một món (`DdWays`), món gốc đang mặc (`DdWorn`), lý do (`DdWhy`) và lệnh làm (`DdDo`: đổi thẳng qua `BuyWare`, nâng qua `CtUp`). `UseGoods` của Thiên Môn Kim Lệnh, Ma Tinh phát `NpcEvent` mở quầy; Đới Tông có nút dịch vụ "Tiệm Chiến Cuồng" vì `ShopOf` trả quầy cho vai `LuongSon.ROLE`. Quầy (`NpcShopPanel`) bày món ra; thẻ chi tiết ghi mọi cách đổi của món, mỗi cách một dòng, kèm nút "Đổi" cho cách đổi thẳng và nút "Nâng <món gốc>" cho mỗi cách có món gốc đang mặc.
+
+**[Đ] Nhậm Hiệp, Kiếm Tôn.** Hai tiệm không có hàng cho lưu phái 31, 32. Theo chủ dự án chốt 29/12/2026, game bày cùng giá nhánh khác (`TrangBiBoDd.NHKT_PAIRS`, viết tay): ở tiệm 13 đổi thẳng nón, áo, quần Diệu Dương "Truy Mệnh Thần Phong" nam, nữ và "Siêu Phàm Kiếm Tiên", vũ khí 14_32118, 2_32117; ở Tiệm Chiến Cuồng đổi thẳng sáu món "Bàn Vân", "Trảm Ma" cùng hai áo, và nâng các món Diệu Dương đó lên Chiến Cuồng cùng nhánh. Server không có cặp Long Đằng, Hạo Nguyệt lên Diệu Dương cho hai nhánh này nên game cũng không thêm, và Shop Huyền Tinh không có vũ khí Hào Hiệp cho Bàn Vân Chủy, Trảm Ma Kiếm.
+
+**Chuỗi lên tiếp.** Vũ khí Chiến Cuồng vừa đổi ở Tiệm Chiến Cuồng cất vào hành trang là đi tiếp công thức `hh` ở Học trò Thợ rèn Lưu lên Hào Hiệp (mục 2.4).
+
+**Kiểm.** `NguonDieuDuongTests`: giá đúng bảng server; dùng Thiên Môn Kim Lệnh mở tiệm không mất lệnh, nón 9 lệnh ra món khóa đúng nhánh, đúng dáng nam và nữ; Long Đằng +9 đang mặc ra Diệu Dương +9, cách 2 tốn Cổ Linh Ngọc, món trong túi không nâng được; trang sức Diệu Dương thêm 4 Thiên Cang Lệnh ra Toái Hoàng, Toái Hoàng thêm 1.500 Ma Tinh, 15 Thiên Cang Lệnh ra Thiên Cung ở tiệm 3027; Diệu Dương +12 bị từ chối, +13 ra Chiến Cuồng +0, vũ khí +14 ra +7, đổi thẳng áo tốn đúng giá; vũ khí Chiến Cuồng vừa đổi đi tiếp công thức `hh`; Nhậm Hiệp, Kiếm Tôn thấy đúng hàng nhánh mình. Không chạy sim theo yêu cầu chủ dự án 28/12, vì auto không đổi đồ ở các tiệm này.
+
+**Chưa làm.**
+
+- C3 (Kim Văn Hổ Phù của Minh Giáo) bỏ theo chủ dự án; C4 (công thức VNG ở Thương Nhân Bảo Rương) không làm.
+- Nón, áo, quần Chiến Cuồng lên Hào Hiệp ở Shop Huyền Tinh cần chuỗi `zk_main.lua` và mẫu Hào Hiệp 30568 (mục 2.4, vòng 6 của kế hoạch).
+- Tiệm 3026 "Cửa hàng Ma Tinh Tạp Hóa" trong menu Ma Tinh của server chưa có; dùng Ma Tinh hiện mở thẳng tiệm Thiên Cung, sư môn bộ 4, 5 vẫn đổi bằng Ma Tinh ở Sứ giả môn phái.
+- Câu giao diện agent code tự viết ghi ở mục 7 của `docs/thiet-ke/giao-dien/trang-bi.md`.
