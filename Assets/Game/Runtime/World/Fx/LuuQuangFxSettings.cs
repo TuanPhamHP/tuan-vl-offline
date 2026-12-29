@@ -38,6 +38,13 @@ namespace LacKiem.Runtime
         [Range(0.2f, 1.2f)] [SerializeField] internal float size = 0.5f;
         [Tooltip("Phần biên độ lượn ngang, đứng so với Liên Xạ (lượn ít để các làn song song không cắt nhau)")]
         [Range(0, 1)] [SerializeField] internal float wave = 0.35f;
+        [Tooltip("Đầu mũi tên thay giọt năng lượng của Liên Xạ (chủ dự án chốt 20:10 29/12/2026): mũi nhọn tam giác, hai ngạnh, thân đặc, viền tối mảnh; "
+                 + "không lông đuôi, không thân gỗ (thân vẫn là dải khói)")]
+        [SerializeField] internal bool arrowHead = true;
+        [Tooltip("Dài, rộng đầu mũi tên (cm, ngang hai ngạnh), đẩy sáng thân")]
+        [SerializeField] internal float headLength = 42f, headWidth = 26f, headBoost = 1.25f;
+        [Tooltip("Màu thân đầu mũi tên (vàng kim sáng, cộng sáng), viền tối mảnh quanh (trộn alpha, để đọc được trên nền sáng)")]
+        [SerializeField] internal Color headColor = new Color(1f, 0.8f, 0.3f, 1f), outlineColor = new Color(0.17f, 0.08f, 0f, 0.85f);
         [Tooltip("Độ cao lúc rời dây khi cưỡi (hình JX2 của người bắn nhảy khỏi ngựa lên khoảng 4,5 m), khi đi bộ (cm); mũi của người chơi hạ chéo tới "
                  + "aimLift ở chỗ mục tiêu (đạn JX2 còn cao khi trúng nên lóe nằm ngang đầu) rồi bay tiếp xuống tới minLift; mũi của người khác hạ dropPerTile cm mỗi ô")]
         [SerializeField] internal float mountLift = 430f, footLift = 260f, aimLift = 150f, dropPerTile = 45f, minLift = 45f;

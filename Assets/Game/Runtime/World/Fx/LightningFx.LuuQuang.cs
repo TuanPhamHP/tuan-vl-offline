@@ -13,8 +13,9 @@ namespace LacKiem.Runtime
     /// giây; cả lần tung 18 tới 36 mũi như mô tả JX2. Hai tầng (SkillDef.Ups, sim gieo theo cấp chiêu cộng May Mắn): Lưu Quang Tứ Tán (8 tới 15
     /// phần trăm từ cấp 3, cộng thẳng 165) và Quang Duệ Ảnh Đao (3 tới 5 phần trăm ở cấp 6, 7, cộng thẳng 330), thay cả lần tung như chiêu con
     /// của JX2. Phần này chỉ đọc đạn và sự kiện.
-    /// - Mũi: chính hình mũi Liên Xạ Thuật bản 5 đã duyệt (giọt năng lượng có lõi, dải khói nét cọ, vệt lõi, sợi quấn, đường bay lượn, vòng gió),
-    ///   thu nhỏ và đổi sang tông vàng kim (chủ dự án chốt 29/12/2026): cùng Shaft, StepShaft của LightningFx.LienXa.cs với KiStyle vàng kim.
+    /// - Mũi: chính hình mũi Liên Xạ Thuật bản 5 đã duyệt (dải khói nét cọ, vệt lõi, sợi quấn, đường bay lượn, vòng gió), thu nhỏ và đổi sang
+    ///   tông vàng kim (chủ dự án chốt 29/12/2026): cùng Shaft, StepShaft của LightningFx.LienXa.cs với KiStyle vàng kim; đầu là hình đầu mũi
+    ///   tên có hai ngạnh, thân đặc vàng kim, viền tối mảnh, quầng vàng mềm (chốt 20:10 cùng ngày, texArrowHead) thay giọt năng lượng.
     ///   Người bắn nhảy khỏi ngựa lên cao nên mũi rời dây ở khoảng 4,3 m rồi hạ thẳng chéo xuống chỗ mục tiêu (hình bay JX2 rơi từ 240 điểm).
     /// - Mỗi đợt rời dây: vầng cung trăng khuyết vàng kim ở độ cao rời dây, co về trước rồi bung ra trong 0,15 giây, vệt lóe ngang qua tâm.
     /// - Trúng: mũi đầu của mỗi đợt vào một mục tiêu có lóe lớn trắng vàng (khối sáng to hơn người, sao tám cánh) như video JX2, cộng lóe chữ
@@ -57,6 +58,7 @@ namespace LacKiem.Runtime
         {
             var s = LQ; var k = lqStyle;
             k.Size = s.size; k.Wave = s.wave; k.Core = s.coreColor; k.Tip = s.glowColor; k.Shadow = s.shadowColor; k.Ring = s.ringColor; k.Ground = s.ribbonColor;
+            k.Arrow = s.arrowHead; k.HeadLen = s.headLength; k.HeadWid = s.headWidth; k.HeadBoost = s.headBoost; k.Head = s.headColor; k.Outline = s.outlineColor;
             Keys(k.Glow, s.ribbonHead, s.ribbonColor, s.ribbonTail, 0.3f);
             Keys(k.CoreG, s.coreColor, Al(s.glowColor, 0.7f), Al(s.glowColor, 0), 0.4f);
             Keys(k.Wisp, Al(s.wispColor, s.wispColor.a * 0.5f), s.wispColor, Al(s.wispColor, 0), 0.35f);

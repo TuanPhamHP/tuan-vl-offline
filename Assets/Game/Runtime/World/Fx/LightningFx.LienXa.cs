@@ -45,6 +45,8 @@ namespace LacKiem.Runtime
         {
             public float Size = 1, Wave = 1;
             public Color Core, Tip, Shadow, Ring, Ground;
+            /// <summary>Đầu mũi tên thay giọt năng lượng (Lưu Quang): dài, rộng (cm), màu thân đặc, đẩy sáng, màu viền tối mảnh</summary>
+            public bool Arrow; public float HeadLen, HeadWid, HeadBoost; public Color Head, Outline;
             public readonly Gradient Glow = new Gradient(), CoreG = new Gradient(), Wisp = new Gradient();
         }
 
@@ -374,15 +376,33 @@ namespace LacKiem.Runtime
             float lk = Mathf.Lerp(Mathf.Clamp01(dl / (0.3f * Iso.GROUND)), 1, s.keepLength), ang = Mathf.Atan2(sd.y, sd.x) * Mathf.Rad2Deg;
             float len = s.headLength * unit * sc * lk, wid = s.headWidth * unit * sc;
             float gl = len * s.glowLength, gw = wid * s.glowWidth;
-            Bill(sh.Shadow, H - (Vector3)(sd * (gl * 0.42f)) + new Vector3(0, 0, 0.01f), 1, ang, gl * 0.95f, gw * 0.75f);
-            Tint(sh.Shadow.R, texDot, cShadow, hk, 1, ord);
-            Bill(sh.Glow, H - (Vector3)(sd * (gl * 0.42f)), 1, ang, gl, gw);
-            Tint(sh.Glow.R, texDot, cTip, 0.8f * hk, s.glowBoost, ord + 1, s.glowDarken);
-            Bill(sh.Core, H - (Vector3)(sd * (len * 0.5f)), 1, ang, len, wid);
-            Tint(sh.Core.R, texDrop, cCore, hk, sh.Fin ? s.finisherBoost : s.coreBoost, ord + 2);
             float fl = 0.85f + 0.15f * Mathf.Sin(sh.Age * 47 + sh.Phase);
-            Bill(sh.Halo, H + new Vector3(0, 0, -0.02f), wid * 2.6f * fl);
-            Tint(sh.Halo.R, texFlare, cCore, 0.85f * hk, s.coreBoost, ord + 3);
+            if (st != null && st.Arrow)
+            {
+                // Đầu mũi tên (Lưu Quang): quầng vàng mềm dưới cùng, viền tối mảnh (bóng đầu mũi to hơn, trộn alpha), thân đặc vàng kim sáng
+                // cộng sáng lên trên, lóe nhỏ ở mũi nhọn
+                float al = st.HeadLen * unit * Mathf.Lerp(lk, 1, 0.5f), aw = st.HeadWid * unit;
+                var C = H - (Vector3)(sd * (al * 0.5f));
+                Bill(sh.Glow, H - (Vector3)(sd * (al * 0.45f)), 1, ang, al * 2.4f, aw * 2.4f);
+                Tint(sh.Glow.R, texDot, cTip, 0.6f * hk, s.glowBoost, ord, s.glowDarken);
+                Bill(sh.Shadow, C + new Vector3(0, 0, 0.01f), 1, ang, al * 1.22f, aw * 1.34f);
+                Tint(sh.Shadow.R, texArrowHead, st.Outline, hk, 1, ord + 1);
+                Bill(sh.Core, C, 1, ang, al, aw);
+                Tint(sh.Core.R, texArrowHead, st.Head, hk, st.HeadBoost, ord + 2);
+                Bill(sh.Halo, H + new Vector3(0, 0, -0.02f), aw * 1.3f * fl);
+                Tint(sh.Halo.R, texFlare, cCore, 0.55f * hk, s.coreBoost, ord + 3);
+            }
+            else
+            {
+                Bill(sh.Shadow, H - (Vector3)(sd * (gl * 0.42f)) + new Vector3(0, 0, 0.01f), 1, ang, gl * 0.95f, gw * 0.75f);
+                Tint(sh.Shadow.R, texDot, cShadow, hk, 1, ord);
+                Bill(sh.Glow, H - (Vector3)(sd * (gl * 0.42f)), 1, ang, gl, gw);
+                Tint(sh.Glow.R, texDot, cTip, 0.8f * hk, s.glowBoost, ord + 1, s.glowDarken);
+                Bill(sh.Core, H - (Vector3)(sd * (len * 0.5f)), 1, ang, len, wid);
+                Tint(sh.Core.R, texDrop, cCore, hk, sh.Fin ? s.finisherBoost : s.coreBoost, ord + 2);
+                Bill(sh.Halo, H + new Vector3(0, 0, -0.02f), wid * 2.6f * fl);
+                Tint(sh.Halo.R, texFlare, cCore, 0.85f * hk, s.coreBoost, ord + 3);
+            }
             // Vệt sáng hắt xuống đất dưới đầu luồng (thay Light 2D)
             if (sh.Light != null)
             {

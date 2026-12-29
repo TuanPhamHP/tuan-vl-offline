@@ -26,6 +26,12 @@ MonoBehaviour:
   glowDarken: 0.3
   size: 0.5
   wave: 0.35
+  arrowHead: 1
+  headLength: 42
+  headWidth: 26
+  headBoost: 1.25
+  headColor: {r: 1, g: 0.8, b: 0.3, a: 1}
+  outlineColor: {r: 0.17, g: 0.08, b: 0, a: 0.85}
   mountLift: 430
   footLift: 260
   aimLift: 150

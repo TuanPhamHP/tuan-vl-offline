@@ -10,7 +10,7 @@ namespace LacKiem.Runtime
     /// </summary>
     public sealed partial class LightningFx
     {
-        static Texture2D texDiamond, texRing, texArc, texWind, texShard, texMoon, texCross, texDrop, texBrush, texWindRing, texSigil;
+        static Texture2D texDiamond, texRing, texArc, texWind, texShard, texMoon, texCross, texDrop, texBrush, texWindRing, texSigil, texArrowHead;
         static Material matKi;
 
         /// <summary>Texture riêng của mũi kiếm khí (gọi trong Ready sau MakeTextures)</summary>
@@ -74,6 +74,24 @@ namespace LacKiem.Runtime
                 float ay = Mathf.Abs(y);
                 a = (1 - Smooth(w * 0.5f, Mathf.Max(0.02f, w), ay)) * Smooth(-1f, 0.15f, x);
                 l = 0.85f + 0.15f * (1 - Mathf.Clamp01(ay / Mathf.Max(w, 1e-3f)));
+            });
+            // Đầu mũi tên (Lưu Quang, chủ dự án chốt 29/12/2026): mũi nhọn ở x = +1, hai ngạnh nhọn ngược về sau ở x = −0,55, ngấn vào cổ
+            // ở x = −0,15, cổ mảnh mờ dần về x = −1 để nối dải khói; lấy mẫu 4 × 4 cho mép sắc mà không răng cưa; sống giữa sáng hơn hai cánh.
+            // 64 × 32 điểm ảnh, gần cỡ vẽ trên màn hình (texture không có mipmap, 128 điểm ảnh thu nhỏ thì mép ngấn vỡ thành chấm)
+            texArrowHead = Make("dau-mui-ten", 64, 32, (float x, float y, out float a, out float l) =>
+            {
+                const float XB = -0.55f, YB = 0.92f, XN = -0.15f, YN = 0.2f, NECK = 0.16f;
+                int hit = 0;
+                for (int sy = 0; sy < 4; sy++)
+                    for (int sx = 0; sx < 4; sx++)
+                    {
+                        float px = x + (sx - 1.5f) / 4 * (2f / 64), py = Mathf.Abs(y + (sy - 1.5f) / 4 * (2f / 32));
+                        bool front = px <= 1 && py <= YB * (1 - px) / (1 - XB);
+                        bool notch = py <= NECK ? px >= -1 : py <= YB && px >= XB + (YB - py) / (YB - YN) * (XN - XB);
+                        if (front && notch) hit++;
+                    }
+                a = hit / 16f * (1 - Smooth(-0.6f, -1f, x) * (Mathf.Abs(y) <= NECK + 0.05f ? 1 : 0));
+                l = 0.72f + 0.28f * (1 - Mathf.Clamp01(Mathf.Abs(y) / YB * 1.6f));
             });
             // Nét cọ, làn khói cho dải kiếm khí (u dọc dải, v ngang): mép lượn theo nhiễu, sợi khói dọc dải đứt quãng
             texBrush = Make("net-co", 128, 64, (float x, float y, out float a, out float l) =>
