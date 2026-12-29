@@ -177,7 +177,7 @@ namespace LacKiem.Data
                 case "ccknock": return $"kháng đánh lui thêm {per} mỗi điểm {ad.Name}{cap}";
                 case "ccstun": return $"kháng choáng thêm {per} mỗi điểm {ad.Name}{cap}";
                 case "ccslow": return $"giảm ảnh hưởng làm chậm thêm {per} mỗi điểm {ad.Name}{cap}";
-                case "mdefof": return $"nội phòng cộng thêm {Pct(v)} phần nội phòng do {ad.Name} tạo ra";
+                case "mdefof": return $"nội phòng cộng thêm {Pct(v)} điểm phòng tính theo {ad.Name}";
                 case "pdefof": return $"ngoại phòng cộng thêm {Pct(v)} phần ngoại phòng do {ad.Name} tạo ra";
                 default: return null;
             }

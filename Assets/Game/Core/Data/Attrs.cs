@@ -43,8 +43,8 @@ namespace LacKiem.Data
         public static readonly JsMap<AttrDef> ATTRS = new JsMap<AttrDef>
         {
             ["coluc"] = new AttrDef { Name = "Cơ Lực", Old = "Sức mạnh", Desc = "Tăng ngoại công, thêm chính xác và né tránh", Linear = new JsMap<double> { ["patk"] = 2, ["hp"] = 4, ["pdef"] = 0.5 } },
-            ["noinang"] = new AttrDef { Name = "Nội Năng", Old = "Nội công", Desc = "Tăng nội công, nội lực và nội phòng, thêm chính xác và né tránh", Linear = new JsMap<double> { ["matk"] = 2, ["mdef"] = 0.5 } },
-            ["thechat"] = new AttrDef { Name = "Thể Chất", Old = "Gân cốt", Desc = "Tăng sinh lực và ngoại phòng, thêm chính xác và né tránh", Linear = new JsMap<double> { ["hp"] = 15, ["pdef"] = 1, ["mdef"] = 1 } },
+            ["noinang"] = new AttrDef { Name = "Nội Năng", Old = "Nội công", Desc = "Tăng nội công và nội lực, thêm chính xác và né tránh", Linear = new JsMap<double> { ["matk"] = 2, ["mdef"] = 0.5 } },
+            ["thechat"] = new AttrDef { Name = "Thể Chất", Old = "Gân cốt", Desc = "Tăng sinh lực, ngoại phòng và nội phòng (bằng nhau), thêm chính xác và né tránh", Linear = new JsMap<double> { ["hp"] = 15, ["pdef"] = 1, ["mdef"] = 1 } },
             ["khihai"] = new AttrDef { Name = "Khí Hải", Desc = "Nội lực, hồi nội lực, giảm hồi chiêu", Linear = new JsMap<double> { ["mp"] = 6, ["mpRegen"] = 0.05 }, Curve = new JsMap<double> { ["cdr"] = 0.3, ["resGain"] = 1 } },
             ["phanxa"] = new AttrDef { Name = "Phản Xạ", Old = "Thân pháp", Desc = "Tăng tốc đánh, thêm chính xác và né tránh", Linear = new JsMap<double> { ["dodgeR"] = 1 }, Curve = new JsMap<double> { ["haste"] = 1, ["speed"] = 0.6 } },
             ["cambien"] = new AttrDef { Name = "Cảm Biến", Old = "Linh hoạt", Desc = "Tăng bạo kích và tốc đánh, thêm chính xác và né tránh", Linear = new JsMap<double> { ["accR"] = 1 }, Curve = new JsMap<double> { ["crit"] = 0.75 } },

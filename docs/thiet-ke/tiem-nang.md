@@ -21,6 +21,7 @@ Ký hiệu [Đ] là quyết định của agent trong đợt làm không hỏi 2
 | Khởi đầu | Tân Thủ 5, 4, 4, 5, 2; **bái sư, trùng sinh, tẩy điểm miễn phí hay nút thử thì gốc về 1 và 15 điểm thành điểm tự do**, một lần, cờ `c.Mats["tn_goc1"]` [Đ] | `ResetProperty` |
 | Trần phân điểm | So với gốc gồm điểm khởi đầu: sau bái sư mỗi thuộc tính nhận tối đa `AllocCap − 1` điểm (349 tới 649) [Đ] | VA 0x5a95d8 |
 | Tổng thuộc tính | `min(trần Kinh mạch, gốc + điểm tự phân + dòng đồ) + hệ phái` [Đ] | VA 0x60737e |
+| Phòng từ thuộc tính | **Gân cốt (Thể Chất) cho nội phòng bằng ngoại phòng** (`Jx2Combat.DefOf`), **Nội công (Nội Năng) thôi cho nội phòng**; Kim Cang Bất Hoại (`mdefof.noinang`) vẫn cộng theo `DefOf(Nội công)` để Thiền Tăng giữ sức [Đ] | chủ dự án chốt 29/12/2026 (server: Nội công cho nội phòng) |
 | Chính xác, né tránh | Mỗi lần trùng sinh +85, +100, tính tới 5 lần [Đ] | `gblvarTransLife2HitPara`, `2DogePara` |
 | Cột điểm khi trùng sinh | Giữ: trùng sinh n dùng cột `min(n, 5)` | chủ dự án 25/12 và 27/12/2026 ("trùng sinh vô hạn, mỗi lần về cấp 10 và được thêm điểm") |
 | Số lần trùng sinh | Giữ không giới hạn (server tối đa 10) | chủ dự án 27/12/2026 |

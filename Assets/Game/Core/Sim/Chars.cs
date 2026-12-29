@@ -787,10 +787,12 @@ namespace LacKiem.Sim
             if (tt) { double dk = 1 + Tt("dmg"); pk *= dk; mk *= dk; }
             double pMin = Math.Floor((wPMin + pAdd) * pk), pMax = Math.Max(pMin + 1, Math.Floor((wPMax + pAdd) * pk));
             double mMin = Math.Floor((wMMin + mAdd) * mk), mMax = Math.Max(mMin + 1, Math.Floor((wMMax + mAdd) * mk));
-            // Phòng: điểm phòng của trang bị (trừ điều chỉnh phòng ngự hệ phái) + phần của Gân cốt (ngoại), Nội công (nội) + dòng điểm phòng
+            // Phòng: điểm phòng của trang bị (trừ điều chỉnh phòng ngự hệ phái) + phần của Gân cốt cho cả ngoại lẫn nội (chủ dự án chốt
+            // 29/12/2026: Gân cốt cho nội phòng bằng ngoại phòng, Nội công thôi cho nội phòng; JX2 gốc là Nội công cho nội phòng) + dòng điểm phòng
             double[] adj = br != null && Jx2Combat.DEF_ADJ.TryGetValue(br, out var adjv) ? adjv : null;
-            double pdef = (ePdef * (1 - (adj?[0] ?? 0)) + Jx2Combat.DefOf(vit) + iDef + lin[L_PDEF] + p.Pdef + K(Skills.K_PDEF)) * (1 + p.DefP) * PillK("pdef");
-            double mdef = (eMdef * (1 - (adj?[1] ?? 0)) + Jx2Combat.DefOf(ene) + iDef + lin[L_MDEF] + p.Mdef + K(Skills.K_MDEF)) * (1 + p.DefP) * PillK("mdef");
+            double vitDef = Jx2Combat.DefOf(vit);
+            double pdef = (ePdef * (1 - (adj?[0] ?? 0)) + vitDef + iDef + lin[L_PDEF] + p.Pdef + K(Skills.K_PDEF)) * (1 + p.DefP) * PillK("pdef");
+            double mdef = (eMdef * (1 - (adj?[1] ?? 0)) + vitDef + iDef + lin[L_MDEF] + p.Mdef + K(Skills.K_MDEF)) * (1 + p.DefP) * PillK("mdef");
             double mpMax = Js.Round((Jx2Combat.ManaOf(br, c.Lvl, ene) + lin[L_MP] + p.Mp) * (1 + p.MpP) * PillK("mp"));
             // Mảng tiềm năng giữ làm Stats.Pot (NaN của tiềm năng chưa có thành 0; mọi chỗ đọc ở trên đã coi NaN là 0)
             for (int i = 0; i < a.Length; i++) if (double.IsNaN(a[i])) a[i] = 0;

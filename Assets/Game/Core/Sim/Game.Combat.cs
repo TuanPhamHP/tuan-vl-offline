@@ -321,7 +321,9 @@ namespace LacKiem.Sim
         }
         /// <summary>
         /// Phòng tạm theo phần phòng do tiềm năng tạo ra (BuffK "mdefof.&lt;tiềm năng&gt;", "pdefof.&lt;tiềm năng&gt;"; Kim Cang Bất Hoại: JX2
-        /// state_energy_i_defend_per_add, nội phòng cộng thêm 70% tới 250% phần nội phòng mà Nội công tạo ra, Jx2Combat.DefOf), làm tròn xuống
+        /// state_energy_i_defend_per_add, nội phòng cộng thêm 70% tới 250% phần nội phòng mà Nội công tạo ra, Jx2Combat.DefOf), làm tròn xuống.
+        /// Từ 29/12/2026 Nội công thôi cho nội phòng (Gân cốt cho cả hai), nhưng phần cộng vẫn tính bằng Jx2Combat.DefOf của tiềm năng ghi
+        /// trong khóa như JX2, để Kim Cang Bất Hoại của Thiền Tăng giữ sức [Đ]
         /// </summary>
         static void DefOfK(Buff nb, string key, double v, Actor src)
         {
