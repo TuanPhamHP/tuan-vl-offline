@@ -115,7 +115,9 @@ namespace LacKiem.Sim
             t.Craft = Math.Floor(Safe(t.Craft, 1, CRAFT_MAX)); t.CraftExp = Safe(t.CraftExp, 0, 1e9); t.Furnace = Math.Floor(Safe(t.Furnace, 1, FURNACES.Length));
             t.NextId = Math.Max(1, Safe(t.NextId, 1, 1e12));
             foreach (var k in t.Pill.Keys()) if (PillStatName(k) == k) { t.Pill.Delete(k); bad++; } else t.Pill[k] = Safe(t.Pill[k], 0, PILL_CAP);
-            t.Ngo = Math.Floor(Safe(t.Ngo, 0, NGO_MAX)); t.TuViDay = Safe(t.TuViDay, 0, 1e9); t.TuViN = Math.Floor(Safe(t.TuViN, 0, TUVI_DAY));
+            // Ngộ Đạo Đan: bỏ trần tổng 30 điểm (29/12/2026); điểm cũ giữ nguyên, bộ đếm số viên của save cũ bắt đầu từ 0 [Đ]
+            t.Ngo = Math.Floor(Safe(t.Ngo, 0, 1e9)); t.NgoTieu = Math.Floor(Safe(t.NgoTieu, 0, NGO_TIEU_MAX)); t.NgoDai = Math.Floor(Safe(t.NgoDai, 0, NGO_DAI_MAX)); t.NgoThien = Math.Floor(Safe(t.NgoThien, 0, 1e9));
+            t.TuViDay = Safe(t.TuViDay, 0, 1e9); t.TuViN = Math.Floor(Safe(t.TuViN, 0, TUVI_DAY));
             if (t.Forge != null && (ForgeSlotName(t.Forge.Slot) == null || !(t.Forge.Tier >= 0 && t.Forge.Tier < FORGES.Length))) { t.Forge = null; bad++; }
             if (t.Forge != null) { t.Forge.Tier = Math.Floor(t.Forge.Tier); t.Forge.Days = Safe(t.Forge.Days, 0, 1e6); t.Forge.Lvl = Math.Floor(Safe(t.Forge.Lvl, 1, 1e4)); t.Forge.Q = Math.Floor(Safe(t.Forge.Q, 0, FORGES[(int)t.Forge.Tier].Q.Length - 1)); }
             foreach (var k in t.Than.Keys()) { var d = Than(k); double lv = d == null ? 0 : Math.Floor(Safe(t.Than[k], 0, THAN_MAX)); if (lv <= 0) t.Than.Delete(k); else t.Than[k] = lv; }
@@ -703,6 +705,13 @@ namespace LacKiem.Sim
 
         /// <summary>Điểm tiềm năng Lõi và Ngộ Đạo Đan đã cộng cho nhân vật (tẩy điểm, trùng sinh, bái sư đặt lại tiềm năng thì cộng lại phần này)</summary>
         public double TlAttrBonus() => TL == null ? 0 : TL.Pts + TL.Ngo;
+        /// <summary>Dòng số viên đã dùng của Ngộ Đạo Đan trên thẻ món (id là khóa đan trong túi); không phải Ngộ Đạo Đan thì null</summary>
+        public string NgoUsedLine(string id)
+        {
+            var (r, _) = BagSplit(id); var rd = r == null ? null : Recipe(r); if (rd?.Use != "pts") return null;
+            double cap = NgoCap(rd.Id), n = NgoUsed(TL, rd.Id);
+            return cap > 0 ? $"Đã dùng {Js.Grp(n)}/{Js.Grp(cap)} viên {rd.Name}." : $"Đã dùng {Js.Grp(n)} viên {rd.Name}, không giới hạn.";
+        }
         void TlNewCandidates()
         {
             var t = TL; t.Candidates = new List<TlDisciple>();
@@ -1642,13 +1651,13 @@ namespace LacKiem.Sim
                 if (C.Lvl >= World.LEVEL_MAX) return "Đã tới cấp cao nhất.";
                 if (TL.TuViDay == Economy.DayOf(C.Epoch) && TL.TuViN >= TUVI_DAY) return $"Hôm nay đã dùng đủ {TUVI_DAY} viên Tu Vi Đan.";
             }
-            if (rd.Use == "pts" && TL.Ngo >= NGO_MAX) return $"Ngộ Đạo Đan đã cho đủ {Js.Grp(NGO_MAX)} điểm tiềm năng.";
+            if (rd.Use == "pts" && NgoCap(rd.Id) > 0 && NgoUsed(TL, rd.Id) >= NgoCap(rd.Id)) return $"Đã dùng đủ {Js.Grp(NgoCap(rd.Id))} viên {rd.Name}.";
             return null;
         }
 
         /// <summary>
         /// Dùng một viên đan Tiểu Thế Giới trong túi: Hồi Khí Đan hồi nội lực (chung hồi chiêu với bình nội lực); đan chỉ số cộng vĩnh viễn phần
-        /// trăm theo phẩm tới trần; Tu Vi Đan cho phần kinh nghiệm của cấp đang đứng; Ngộ Đạo Đan cho điểm tiềm năng tới trần
+        /// trăm theo phẩm tới trần; Tu Vi Đan cho phần kinh nghiệm của cấp đang đứng; Ngộ Đạo Đan cho điểm tiềm năng, giới hạn theo số viên của từng loại
         /// </summary>
         public bool TlUse(string id)
         {
@@ -1671,8 +1680,9 @@ namespace LacKiem.Sim
                     }
                 case "pts":
                     {
-                        double give = Math.Min(rd.Pts, NGO_MAX - TL.Ngo); TL.Ngo += give; C.AttrPts += give;
-                        Log($"Dùng {name}: điểm tiềm năng +{Js.Grp(give)}, Ngộ Đạo Đan đã cho {Js.Grp(TL.Ngo)}/{Js.Grp(NGO_MAX)} điểm.", "good"); break;
+                        double give = rd.Pts, cap = NgoCap(rd.Id); TL.Ngo += give; NgoCount(TL, rd.Id); C.AttrPts += give;
+                        string used = cap > 0 ? $"{Js.Grp(NgoUsed(TL, rd.Id))}/{Js.Grp(cap)}" : Js.Grp(NgoUsed(TL, rd.Id));
+                        Log($"Dùng {name}: điểm tiềm năng +{Js.Grp(give)}, đã dùng {used} viên {rd.Name}, Ngộ Đạo Đan đã cho {Js.Grp(TL.Ngo)} điểm.", "good"); break;
                     }
             }
             TlTouch(); Rev++; return true;

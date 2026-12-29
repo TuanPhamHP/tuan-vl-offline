@@ -914,6 +914,8 @@ namespace LacKiem.Runtime.UI
             if (d.Kind != d.Name) box.Add(Line("Loại", d.Kind));
             // Công dụng: món dùng được màu xanh, món chờ hệ thống màu nhạt
             var use = Lbl(Shops.UseLine(id, false), 13, Shops.Usable(id) || id == "loi_luan_hoi" || Pouches.IsPouch(id) || Plants.IsSeed(id) ? Theme.AFF : Theme.TX3); use.style.marginTop = 2; box.Add(use);
+            // Ngộ Đạo Đan: số viên đã dùng trên số viên tối đa của loại đó
+            var ngo = g.NgoUsedLine(id); if (ngo != null) { var nl = Lbl(ngo, 12, Theme.TX2); nl.style.marginTop = 2; box.Add(nl); }
 
             if (!string.IsNullOrEmpty(d.Desc))
             {

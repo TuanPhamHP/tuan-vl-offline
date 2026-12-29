@@ -237,8 +237,23 @@ namespace LacKiem.Data
         /// <summary>Tu Vi Đan: XP_PCT theo phẩm của kinh nghiệm cần để qua cấp đang đứng; tối đa TUVI_DAY viên mỗi ngày thật (GMT+7)</summary>
         public static readonly double[] XP_PCT = { 0.005, 0.01, 0.02, 0.04 };
         public const int TUVI_DAY = 10;
-        /// <summary>Điểm tiềm năng từ Ngộ Đạo Đan tối đa NGO_MAX</summary>
-        public const double NGO_MAX = 30;
+        /// <summary>
+        /// Ngộ Đạo Đan giới hạn theo số viên mỗi nhân vật (chủ dự án chốt 29/12/2026, thay trần tổng 30 điểm cũ): Tiểu (+1 điểm) tối đa NGO_TIEU_MAX
+        /// viên, Đại (+2) tối đa NGO_DAI_MAX viên, Thiên (+3) không giới hạn
+        /// </summary>
+        public const double NGO_TIEU_MAX = 100, NGO_DAI_MAX = 500;
+        public const string NGO_TIEU = "tieu_ngo_dao_dan", NGO_DAI = "dai_ngo_dao_dan", NGO_THIEN = "thien_ngo_dao_dan";
+        /// <summary>Số viên tối đa của một loại Ngộ Đạo Đan; 0 là không giới hạn (Thiên, đan khác)</summary>
+        public static double NgoCap(string recipe) => recipe == NGO_TIEU ? NGO_TIEU_MAX : recipe == NGO_DAI ? NGO_DAI_MAX : 0;
+        /// <summary>Số viên Ngộ Đạo Đan loại recipe nhân vật đã dùng (TlState.NgoTieu, NgoDai, NgoThien; save cũ thiếu trường thì 0)</summary>
+        public static double NgoUsed(LacKiem.Sim.TlState t, string recipe) => t == null ? 0 : recipe == NGO_TIEU ? t.NgoTieu : recipe == NGO_DAI ? t.NgoDai : recipe == NGO_THIEN ? t.NgoThien : 0;
+        /// <summary>Cộng một viên vào bộ đếm của loại recipe</summary>
+        public static void NgoCount(LacKiem.Sim.TlState t, string recipe)
+        {
+            if (recipe == NGO_TIEU) t.NgoTieu++; else if (recipe == NGO_DAI) t.NgoDai++; else if (recipe == NGO_THIEN) t.NgoThien++;
+        }
+        /// <summary>Lời giới hạn số viên của một loại Ngộ Đạo Đan (dòng công dụng)</summary>
+        static string NgoLimit(TlRecipeDef rd) { double cap = NgoCap(rd.Id); return cap > 0 ? $"mỗi nhân vật dùng tối đa {LacKiem.Core.Js.Grp(cap)} viên {rd.Name}" : $"{rd.Name} không giới hạn số viên"; }
 
         /* ---------- Lõi thế giới (tieu-the-gioi.md mục 2, 3, 4) ---------- */
         /// <summary>Cấp Lõi tối đa, số cấp mỗi cảnh</summary>
@@ -918,7 +933,7 @@ namespace LacKiem.Data
                 case "mp": return $"Dùng: hồi {Math.Round(MpRestore(q) * 100)}% nội lực tối đa, chung hồi chiêu với bình nội lực.";
                 case "stat": return $"Dùng: {PillStatName(rd.Stat)} +{Pct(STAT_PCT[q])} mãi mãi; đan cộng mỗi chỉ số tối đa {Pct(PILL_CAP)}.";
                 case "xp": return $"Dùng: +{Pct(XP_PCT[q])} kinh nghiệm của cấp đang đứng; mỗi ngày tối đa {TUVI_DAY} viên.";
-                case "pts": return $"Dùng: +{LacKiem.Core.Js.Grp(rd.Pts)} điểm tiềm năng mãi mãi; Ngộ Đạo Đan cho tối đa {LacKiem.Core.Js.Grp(NGO_MAX)} điểm.";
+                case "pts": return $"Dùng: +{LacKiem.Core.Js.Grp(rd.Pts)} điểm tiềm năng mãi mãi, giữ khi tẩy điểm, trùng sinh; {NgoLimit(rd)}.";
                 default: return "Chưa có công dụng với nhân vật.";
             }
         }
@@ -931,7 +946,7 @@ namespace LacKiem.Data
                 case "mp": return $"Dùng cho nhân vật: hồi {Math.Round(MpRestore(0) * 100)}% tới {Math.Round(MpRestore(top) * 100)}% nội lực tối đa theo phẩm.";
                 case "stat": return $"Dùng cho nhân vật: {PillStatName(rd.Stat)} +{Pct(STAT_PCT[0])} tới +{Pct(STAT_PCT[top])} mãi mãi theo phẩm, đan cộng tối đa {Pct(PILL_CAP)}.";
                 case "xp": return $"Dùng cho nhân vật: +{Pct(XP_PCT[0])} tới +{Pct(XP_PCT[top])} kinh nghiệm của cấp đang đứng theo phẩm, mỗi ngày tối đa {TUVI_DAY} viên.";
-                case "pts": return $"Dùng cho nhân vật: +{LacKiem.Core.Js.Grp(rd.Pts)} điểm tiềm năng mãi mãi; Ngộ Đạo Đan cho tối đa {LacKiem.Core.Js.Grp(NGO_MAX)} điểm.";
+                case "pts": return $"Dùng cho nhân vật: +{LacKiem.Core.Js.Grp(rd.Pts)} điểm tiềm năng mãi mãi, giữ khi tẩy điểm, trùng sinh; {NgoLimit(rd)}.";
                 default: return null;
             }
         }

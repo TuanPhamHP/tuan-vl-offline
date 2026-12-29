@@ -67,3 +67,18 @@ Nguồn server: `script/online/jiuzhuanxuangong/jiuzhuan_head.lua` (Trưởng l�
 - Nguồn tấm đồ: bảng thưởng bánh A, B (trọng số 2) và bánh C (trọng số 3) của Sự kiện tháng như `monthly_head.lua`; Thái Dịch Đồ (hộp) 2/0/1093 mở ra 10 tấm, (rương) 2/0/1094 mở ra 100 tấm, bán ở Ngự Các mục Thông Thiên giá 25 và 250 xu như `ib.txt` (50 và 500 linh thạch). Hạn 7 ngày của cột TimeLimit bỏ như các món khác.
 - Icon: hai món sách ở ô atlas `jx2goods` 770, 771 (tranh lớn 化蝶残卷, 化蝶本卷 của `quest.txt`, khai báo trong `Tools/Jx2Gen/gen_goods.py`), cần dán vào `Jx2Data/goods-icons.png` bằng `--chi-o 770-771`; hộp, rương dùng chung tranh coll_057, secr_027 với Xuyên Vân Tiễn Nhỏ, Lớn như `quest.txt`.
 - Auto không tự luyện.
+
+## 8. Ngộ Đạo Đan giới hạn theo số viên (29/12/2026)
+
+Chủ dự án chốt thay trần tổng 30 điểm cũ (`NGO_MAX`) bằng giới hạn số viên mỗi nhân vật:
+
+| Đan | Điểm mỗi viên | Tối đa |
+|---|---|---|
+| Tiểu Ngộ Đạo Đan | +1 | 100 viên (100 điểm) |
+| Đại Ngộ Đạo Đan | +2 | 500 viên (1.000 điểm) |
+| Thiên Ngộ Đạo Đan | +3 | không giới hạn |
+
+- Bộ đếm số viên là ba trường mới `TlState.NgoTieu`, `NgoDai`, `NgoThien`; save cũ thiếu trường thì đọc ra 0 nên không tăng `SAVE_V` hay `TheLuc.STATE_V`. `TL.Ngo` vẫn là tổng điểm đã cộng; điểm cũ (tới 30) giữ nguyên, bộ đếm của save cũ bắt đầu từ 0 [Đ]; lúc nạp không còn kẹp `Ngo` ở 30.
+- Điểm Ngộ Đạo vẫn là điểm thưởng vĩnh viễn qua `TlAttrBonus` (giữ khi tẩy điểm, trùng sinh, bái sư).
+- Đủ số viên thì lý do không dùng được là "Đã dùng đủ 100 viên Tiểu Ngộ Đạo Đan." (Đại tương tự). Thẻ món ghi dòng số viên đã dùng trên tối đa (`Game.NgoUsedLine`), thẻ đan phương ở Đan phòng ghi thanh số viên; dòng công dụng ghi giới hạn của loại đó.
+- Kiểm tra: `TheLucTests.NgoDaoDanGioiHanTheoSoVien`.

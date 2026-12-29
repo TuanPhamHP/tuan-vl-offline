@@ -518,14 +518,29 @@ namespace LacKiem.Tests
         }
 
         [Test]
-        public void NgoDaoDanChoDiemTiemNangToiBaMuoi()
+        public void NgoDaoDanGioiHanTheoSoVien()
         {
+            // Chủ dự án chốt 29/12/2026: Tiểu tối đa 100 viên, Đại tối đa 500 viên, Thiên không giới hạn (thay trần tổng 30 điểm cũ)
             var g = NewG(); var t = g.TL; double a0 = g.C.AttrPts;
-            var dai = Give(g, "dai_ngo_dao_dan", 3, 1); Assert.IsTrue(g.UseGoods(dai));
-            Assert.AreEqual(2, t.Ngo); Assert.AreEqual(a0 + 2, g.C.AttrPts); Assert.AreEqual(t.Pts + 2, g.TlAttrBonus(), "tẩy điểm, trùng sinh cộng lại cả phần Ngộ Đạo");
-            t.Ngo = NGO_MAX - 1; var thien = Give(g, "thien_ngo_dao_dan", 3, 2); Assert.IsTrue(g.UseGoods(thien));
-            Assert.AreEqual(NGO_MAX, t.Ngo); Assert.AreEqual(a0 + 3, g.C.AttrPts, "viên cuối chỉ cho phần còn thiếu");
-            StringAssert.Contains("đủ", g.UseGoodsWhy(thien));
+            var dai = Give(g, NGO_DAI, 3, 1); Assert.IsTrue(g.UseGoods(dai));
+            Assert.AreEqual(2, t.Ngo); Assert.AreEqual(1, t.NgoDai); Assert.AreEqual(a0 + 2, g.C.AttrPts); Assert.AreEqual(t.Pts + 2, g.TlAttrBonus(), "tẩy điểm, trùng sinh cộng lại cả phần Ngộ Đạo");
+            StringAssert.Contains("1/500 viên Đại Ngộ Đạo Đan", g.NgoUsedLine(dai));
+            // Tiểu: viên thứ 100 vẫn dùng được, viên thứ 101 thì không
+            var tieu = Give(g, NGO_TIEU, 0, 2); t.NgoTieu = NGO_TIEU_MAX - 1; Assert.IsTrue(g.UseGoods(tieu));
+            Assert.AreEqual(NGO_TIEU_MAX, t.NgoTieu); Assert.AreEqual(3, t.Ngo); Assert.AreEqual(a0 + 3, g.C.AttrPts);
+            Assert.AreEqual("Đã dùng đủ 100 viên Tiểu Ngộ Đạo Đan.", g.UseGoodsWhy(tieu)); Assert.IsFalse(g.UseGoods(tieu));
+            // Đại: đủ 500 viên thì thôi
+            var dai2 = Give(g, NGO_DAI, 3, 1); t.NgoDai = NGO_DAI_MAX; Assert.AreEqual("Đã dùng đủ 500 viên Đại Ngộ Đạo Đan.", g.UseGoodsWhy(dai2));
+            // Thiên: không giới hạn, tổng điểm vượt 30 cũ
+            var thien = Give(g, NGO_THIEN, 3, 2); t.NgoThien = 10000; Assert.IsTrue(g.UseGoods(thien)); Assert.IsTrue(g.UseGoods(thien));
+            Assert.AreEqual(9, t.Ngo); Assert.AreEqual(10002, t.NgoThien); Assert.AreEqual(a0 + 9, g.C.AttrPts);
+            StringAssert.Contains("không giới hạn", Shops.UseLine(thien, false)); StringAssert.Contains("tối đa 100 viên Tiểu Ngộ Đạo Đan", Shops.UseLine(tieu, false));
+            // Save cũ: điểm Ngộ Đạo cũ (tới 30) giữ nguyên, bộ đếm số viên đọc ra 0; trên 30 không còn bị kẹp
+            t.Ngo = 48;
+            var o = Newtonsoft.Json.Linq.JObject.Parse(SaveFile.Serialize(g.C)); var tl = (Newtonsoft.Json.Linq.JObject)o["theLuc"];
+            Assert.AreEqual(100, (double)tl["ngoTieu"]); tl.Remove("ngoTieu"); tl.Remove("ngoDai"); tl.Remove("ngoThien");
+            var u = new Game(SaveFile.Parse(o.ToString(), NOW), 3); u.Tick(0.05);
+            Assert.AreEqual(48, u.TL.Ngo); Assert.AreEqual(0, u.TL.NgoTieu); Assert.AreEqual(0, u.TL.NgoDai); Assert.AreEqual(0, u.TL.NgoThien);
         }
 
         [Test]

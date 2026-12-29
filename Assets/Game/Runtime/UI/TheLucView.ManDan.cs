@@ -49,7 +49,9 @@ namespace LacKiem.Runtime.UI
                 if (!open) card.Add(DanCardLine($"Mở ở {TL.CoreName(r.MinLvl)}"));
                 else if (!learned) card.Add(DanCardLine($"Học: {Fmt.Num(r.Buy)} nguyên khí"));
                 else if (r.Use == "stat") card.Add(At(Thanh(t.Pill[r.Stat] / TL.PILL_CAP, "#e46a4e", $"{TL.Pct(t.Pill[r.Stat])} / {TL.Pct(TL.PILL_CAP)}"), 16, 136, 164));
-                else if (r.Use == "pts") card.Add(At(Thanh(t.Ngo / TL.NGO_MAX, "#a98be0", $"{Fmt.Num(t.Ngo)} / {Fmt.Num(TL.NGO_MAX)} điểm"), 16, 136, 164));
+                // Ngộ Đạo Đan: số viên đã dùng trên số viên tối đa của loại đó; Thiên Ngộ Đạo Đan không giới hạn (chủ dự án chốt 29/12/2026)
+                else if (r.Use == "pts" && TL.NgoCap(rid) > 0) card.Add(At(Thanh(TL.NgoUsed(t, rid) / TL.NgoCap(rid), "#a98be0", $"{Fmt.Num(TL.NgoUsed(t, rid))} / {Fmt.Num(TL.NgoCap(rid))} viên"), 16, 136, 164));
+                else if (r.Use == "pts") card.Add(DanCardLine($"Đã dùng {Fmt.Num(TL.NgoUsed(t, rid))} viên, không giới hạn"));
                 else card.Add(DanCardLine($"Kho có {Fmt.Num(DanCount(g, rid))} viên"));
                 card.RegisterCallback<ClickEvent>(_ =>
                 {

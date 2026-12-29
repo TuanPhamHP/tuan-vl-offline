@@ -157,7 +157,7 @@ namespace LacKiem.Runtime.UI
             double left = pts - used;
             ManNhanCanh(null, left > 0 ? $"Còn {Fmt.Num(left)} điểm chưa cộng" : "Đã cộng hết điểm");
             B(Hinh("the_tiem_nang", 92, 84), 28, 18); B(Ten("Tiềm năng"), 136, 16);
-            B(X($"{Fmt.Num(t.Pts)} điểm từ cấp Lõi · {Fmt.Num(t.Ngo)}/{Fmt.Num(TL.NGO_MAX)} từ Ngộ Đạo Đan"), 136, 62);
+            B(X($"{Fmt.Num(t.Pts)} điểm từ cấp Lõi · {Fmt.Num(t.Ngo)} từ Ngộ Đạo Đan"), 136, 62);
             int i = 0;
             foreach (var k in Attrs.ATTR_IDS)
             {

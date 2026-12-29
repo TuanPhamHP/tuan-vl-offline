@@ -55,6 +55,11 @@ namespace LacKiem.Sim
         /// </summary>
         public JsMap<double> Pill;
         public double Ngo, TuViDay, TuViN;
+        /// <summary>
+        /// Số viên Tiểu, Đại, Thiên Ngộ Đạo Đan đã dùng (29/12/2026, TheLuc.NgoCap): trường mới, save cũ thiếu thì đọc ra 0 nên không tăng STATE_V;
+        /// Ngo vẫn là tổng điểm đã cộng
+        /// </summary>
+        public double NgoTieu, NgoDai, NgoThien;
         /// <summary>Khí Phường (bản 5): lượt chế đang chạy (null là lò nguội), đồ đã chế xong mà túi đầy chờ lấy</summary>
         public TlForge Forge;
         public List<Item> Made;

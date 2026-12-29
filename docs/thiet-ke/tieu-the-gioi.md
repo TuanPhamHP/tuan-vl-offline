@@ -115,7 +115,7 @@ Mỗi viên chỉ tăng một chỉ số (chủ dự án). Linh Điền, Luyện
 
 - Tám đan Sinh lực, Thể chất cộng vĩnh viễn theo phẩm Hạ 0,1%, Trung 0,15%, Thượng 0,25%, Cực 0,5% chỉ số gốc.
 - Ngộ Đạo Đan chỉ ra khi mẻ đạt Cực phẩm, tỷ lệ thành 5%, 2%, 1%. Giá tham chiếu là giá bày ở chợ ủy thác (rất hiếm) và giá bot thu.
-- **Trần (mức "vừa"):** mỗi chỉ số Sinh lực, Thể chất tối đa +10% từ đan; điểm tiềm năng từ Ngộ Đạo Đan tối đa 30; Tu Vi Đan tối đa 10 viên mỗi ngày thật.
+- **Trần (mức "vừa"):** mỗi chỉ số Sinh lực, Thể chất tối đa +10% từ đan; điểm tiềm năng từ Ngộ Đạo Đan tối đa 30 (từ 29/12/2026 đổi thành giới hạn theo số viên: Tiểu 100, Đại 500, Thiên không giới hạn); Tu Vi Đan tối đa 10 viên mỗi ngày thật.
 
 ## 6. Khí Phường: chế trang bị
 
@@ -196,7 +196,7 @@ Thứ tự đã duyệt: thiết kế giao diện, tranh, chữ hiển thị tr�
 - **Công dụng** (`TlRecipeDef.Use`): lấy đan ra túi ở Kho rồi bấm Dùng ở Túi đồ (`Game.TlUse`).
   - Tám đan chỉ số cộng vĩnh viễn 0,1%, 0,15%, 0,25%, 0,5% theo phẩm vào chỉ số cuối của nhân vật (đã cộng đồ), mỗi chỉ số tối đa 10% (`STAT_PCT`, `PILL_CAP`, nhân trong `Chars.CalcStats`). Tụ Linh Đan có từ đầu vì đã là đan thưởng linh dân, dùng cho nhân vật thì cộng hồi nội lực.
   - Tu Vi Đan cho 0,5%, 1%, 2%, 4% kinh nghiệm của cấp đang đứng, mỗi ngày thật tối đa 10 viên; mẻ chỉ ra Cực phẩm khi Lõi từ Tiểu Thiên (`CucLvl`).
-  - Ngộ Đạo Đan cho 1, 2, 3 điểm tiềm năng, tổng tối đa 30 (`NGO_MAX`); tẩy điểm, trùng sinh, bái sư cộng lại phần này (`TlAttrBonus`). Mẻ chỉ thành khi đạt Cực phẩm rồi qua thêm 5%, 2%, 1% (`Rare`), thành thì luôn là Cực phẩm.
+  - Ngộ Đạo Đan cho 1, 2, 3 điểm tiềm năng, giới hạn theo số viên từ 29/12/2026 (thay trần tổng 30 cũ, `tiem-nang.md` mục 8): Tiểu tối đa 100 viên, Đại tối đa 500 viên, Thiên không giới hạn (`TheLuc.NgoCap`); tẩy điểm, trùng sinh, bái sư cộng lại phần này (`TlAttrBonus`). Mẻ chỉ thành khi đạt Cực phẩm rồi qua thêm 5%, 2%, 1% (`Rare`), thành thì luôn là Cực phẩm.
 - **Ủy thác, khách hư không:** thêm hạt, đan phương, thu mua, đơn hàng của cây và đan mới, chỉ ra khi Lõi đã mở.
 - **Save:** khối `theLuc` lên bản 4: `pill` (phần trăm theo chỉ số), `ngo`, `tuViDay`, `tuViN`. Phần này dị dạng thì chỉ bỏ phần đó (`SaveFile.FixTheLuc`), quá trần thì kẹp về trần (`TlFix`).
 - **Chưa làm:** bày Ngộ Đạo Đan ở chợ ủy thác và cho bot thu theo giá tham chiếu x^x × 3.000 vàng (để vòng 5 cùng cân bằng); tên cây mới, tranh cây và đan mới chờ agent thiết kế.
