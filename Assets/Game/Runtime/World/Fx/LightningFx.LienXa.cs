@@ -37,7 +37,8 @@ namespace LacKiem.Runtime
         sealed class Shaft
         {
             public double Id, Dir, Ox, Oy, Ux, Uy, Hx, Hy, Flown;
-            public float Lift, Age, End, TailEnd, Scale, Phase;
+            /// <summary>Độ cao bay (cm, gồm làn) và độ cao lúc rời dây (miệng cung trên ngựa cao hơn), hạ dần trong liftSettle ô đầu</summary>
+            public float Lift, Lift0, Age, End, TailEnd, Scale, Phase;
             public bool Fin, Up, Seen, Pierce;
             public int Order;
             public KiLine Trail; public readonly KiLine[] Spiral = new KiLine[4]; public int NSpiral;
@@ -61,7 +62,7 @@ namespace LacKiem.Runtime
 
         sealed class KiHit
         {
-            public double X, Y, Ux, Uy; public Vector3 At, Ground, DirL; public Vector2 Sd; public float Age, Life, Scale, Seed, Spin; public bool Fin; public int Top, Low;
+            public double X, Y, Ux, Uy, Mx, My; public Vector3 At, Ground, DirL; public Vector2 Sd; public float Age, Life, Scale, Seed, Spin; public bool Fin; public int Top, Low;
             public Tile Flash, Halo, Cone, ConeL, Mark, Ring3, GRing;
         }
         readonly List<KiHit> kiHits = new List<KiHit>();
@@ -138,7 +139,7 @@ namespace LacKiem.Runtime
             var sh = shaftFree.Count > 0 ? shaftFree.Pop() : new Shaft();
             sh.Id = id; sh.Dir = dir; sh.Ox = ox; sh.Oy = oy; sh.Ux = ux; sh.Uy = uy; sh.Hx = ox; sh.Hy = oy; sh.Flown = 0;
             sh.Fin = fin; sh.Up = up; sh.Scale = fin ? (up ? s.finisherUpScale : s.finisherScale) : 1;
-            sh.Lift = s.arrowHeight + lane * s.laneStep; sh.Age = 0; sh.End = -1; sh.TailEnd = 0; sh.Phase = R01() * 6.283f; sh.Seen = true; sh.Pierce = false;
+            sh.Lift = s.arrowHeight + lane * s.laneStep; sh.Lift0 = player && g.Player != null ? (g.Riding ? s.mountLift : s.footLift) + lane * s.laneStep : sh.Lift; sh.Age = 0; sh.End = -1; sh.TailEnd = 0; sh.Phase = R01() * 6.283f; sh.Seen = true; sh.Pierce = false;
             sh.Trail = TakeLine(fin ? gFinCore : gTrailCore, fin ? gFinGlow : gTrailGlow, s.trailCoreWidth * unit * sh.Scale, s.trailGlowWidth * unit * sh.Scale, TRAIL_TAPER);
             sh.NSpiral = fin && FxLevel.Cur != FxLevel.THAP ? Mathf.Clamp(s.spiralCount, 0, sh.Spiral.Length) : 0;
             for (int i = 0; i < sh.NSpiral; i++) sh.Spiral[i] = TakeLine(gSpiral, gSpiralGlow, s.spiralWidth * 0.45f * unit * sh.Scale, s.spiralWidth * unit * sh.Scale, SPIRAL_TAPER);
@@ -191,7 +192,7 @@ namespace LacKiem.Runtime
             double t = Math.Max(0.2, (fe.X - best.Ox) * best.Ux + (fe.Y - best.Oy) * best.Uy - 0.25);
             double ex = best.Ox + best.Ux * t, ey = best.Oy + best.Uy * t;
             if (!best.Pierce) { best.Hx = ex; best.Hy = ey; EndShaft(best); if (best.Id >= 0) live.Remove(best.Id); }
-            KiImpact(ex, ey, best.Lift, best.Ux, best.Uy, best.Fin, best.Scale);
+            KiImpact(ex, ey, LiftAt(best, t), best.Ux, best.Uy, best.Fin, best.Scale, fe.X, fe.Y);
         }
 
         /// <summary>Mỗi khung: theo đạn Liên Xạ Thuật của lõi, vẽ mũi, vệt, trúng, hào quang</summary>
@@ -227,6 +228,23 @@ namespace LacKiem.Runtime
             StepAura(g, s, dt, unit);
         }
 
+        /// <summary>Độ cao của mũi ở quãng d ô tính từ gốc bắn</summary>
+        static float LiftAt(Shaft sh, double d)
+        {
+            float k = Mathf.Clamp01((float)d / Mathf.Max(0.1f, LX.liftSettle));
+            return Mathf.Lerp(sh.Lift0, sh.Lift, k * k * (3 - 2 * k));
+        }
+
+        /// <summary>
+        /// Có lần trúng của mũi kiếm khí vừa dựng ở quanh (x, y) không (chỗ kẻ bị trúng): SkillFx bỏ chớp trúng chung của cue sát thương ở đó
+        /// (cue không tra ra chiêu khi hình phát chiêu dựng bằng code đã bỏ)
+        /// </summary>
+        public bool KiHitNear(double x, double y)
+        {
+            foreach (var h in kiHits) if (h.Age < 0.4f && (h.Mx - x) * (h.Mx - x) + (h.My - y) * (h.My - y) < 0.6) return true;
+            return false;
+        }
+
         bool StepShaft(Shaft sh, LienXaFxSettings s, float dt, float unit)
         {
             sh.Age += dt;
@@ -243,7 +261,7 @@ namespace LacKiem.Runtime
             }
             sh.Order = Iso.Order(sh.Hx, sh.Hy, 11);
             int ord = sh.Order;
-            var head = SimW(sh.Hx, sh.Hy, sh.Lift, unit);
+            var head = SimW(sh.Hx, sh.Hy, LiftAt(sh, flown), unit);
             var dirL = LocalDir(sh.Ux, sh.Uy);
             // Vệt đuôi: thẳng từ đầu mũi về đuôi, 6 điểm để màu, bề rộng chuyển đều
             if (sh.Trail != null)
@@ -252,7 +270,7 @@ namespace LacKiem.Runtime
                 if (len > 0.02 && a > 0.003f)
                 {
                     var tl = sh.Trail; tl.N = 6;
-                    for (int i = 0; i < tl.N; i++) { double d = flown - len * i / (tl.N - 1); tl.P[i] = SimW(sh.Ox + sh.Ux * d, sh.Oy + sh.Uy * d, sh.Lift, unit); }
+                    for (int i = 0; i < tl.N; i++) { double d = flown - len * i / (tl.N - 1); tl.P[i] = SimW(sh.Ox + sh.Ux * d, sh.Oy + sh.Uy * d, LiftAt(sh, d), unit); }
                     float tb = sh.Fin ? s.finisherBoost : s.coreBoost;
                     ShowLine(tl, a * (ended ? 1 : 0.9f + 0.1f * Mathf.Sin(sh.Age * 60 + sh.Phase)), tb, s.glowBoost, s.glowDarken, ord - 3);
                 }
@@ -271,14 +289,14 @@ namespace LacKiem.Runtime
                 {
                     float f = j / (float)(sp.N - 1); double d = flown - reach * f;
                     float th = ph - f * 4.2f, r = r0 * (1 - 0.55f * f);
-                    sp.P[j] = SimW(sh.Ox + sh.Ux * d, sh.Oy + sh.Uy * d, sh.Lift, unit) + Iso.Tilt * ((pA * Mathf.Cos(th) + Vector3.up * Mathf.Sin(th)) * r);
+                    sp.P[j] = SimW(sh.Ox + sh.Ux * d, sh.Oy + sh.Uy * d, LiftAt(sh, d), unit) + Iso.Tilt * ((pA * Mathf.Cos(th) + Vector3.up * Mathf.Sin(th)) * r);
                 }
                 ShowLine(sp, a, s.finisherBoost, s.glowBoost, s.glowDarken, ord + 6 + 2 * k);
             }
             // Đầu mũi: chỉ hiện khi đang bay (trúng thì chớp thay)
             float hk = ended ? 1 - Mathf.Clamp01((sh.Age - sh.End) / 0.04f) : Mathf.Min(1, sh.Age / 0.02f + 0.5f);
             {
-                var back = SimW(sh.Hx - sh.Ux * 0.3, sh.Hy - sh.Uy * 0.3, sh.Lift, unit);
+                var back = SimW(sh.Hx - sh.Ux * 0.3, sh.Hy - sh.Uy * 0.3, LiftAt(sh, flown - 0.3), unit);
                 Vector2 d2 = head - back; float dl = d2.magnitude;
                 Vector2 sd = dl > 1e-5f ? d2 / dl : Vector2.right;
                 float ratio = Mathf.Clamp01(dl / (0.3f * Iso.GROUND)), lk = Mathf.Lerp(ratio, 1, s.keepLength);
@@ -306,7 +324,7 @@ namespace LacKiem.Runtime
             }
             // Chớp ở miệng cung lúc rời dây; mũi cuối thêm vòng xung kích đứng vuông góc hướng bay
             {
-                var muzzle = SimW(sh.Ox + sh.Ux * 0.45, sh.Oy + sh.Uy * 0.45, sh.Lift, unit);
+                var muzzle = SimW(sh.Ox + sh.Ux * 0.45, sh.Oy + sh.Uy * 0.45, LiftAt(sh, 0.45), unit);
                 int mo = Iso.Order(sh.Ox, sh.Oy, 30);
                 float mk = sh.Age / 0.11f;
                 if (mk < 1) { Bill(sh.Muzzle, muzzle + new Vector3(0, 0, -0.03f), 75 * unit * sh.Scale * Mathf.Lerp(0.6f, 1.1f, mk)); Tint(sh.Muzzle.R, texFlare, sh.Fin ? s.finisherCore : s.coreColor, (1 - mk) * (1 - mk), sh.Fin ? s.finisherBoost : s.coreBoost, mo); }
@@ -327,14 +345,14 @@ namespace LacKiem.Runtime
 
         /* ---------- Trúng ---------- */
 
-        void KiImpact(double x, double y, float lift, double ux, double uy, bool fin, float scale)
+        void KiImpact(double x, double y, float lift, double ux, double uy, bool fin, float scale, double mx, double my)
         {
             var s = LX; float unit = Unit();
             var at = SimW(x, y, lift, unit);
             if (!OnScreen(at, 0.3f)) return;
             while (kiHits.Count >= Mathf.Max(1, s.maxImpacts)) { FreeKiHit(kiHits[0]); kiHits.RemoveAt(0); }
             var h = kiHitFree.Count > 0 ? kiHitFree.Pop() : new KiHit();
-            h.X = x; h.Y = y; h.Ux = ux; h.Uy = uy; h.Fin = fin; h.Scale = scale; h.Age = 0; h.Seed = R01() * 97; h.Spin = R01() * 360;
+            h.X = x; h.Y = y; h.Mx = mx; h.My = my; h.Ux = ux; h.Uy = uy; h.Fin = fin; h.Scale = scale; h.Age = 0; h.Seed = R01() * 97; h.Spin = R01() * 360;
             // Đẩy chỗ chớp về phía máy quay để thân mục tiêu (ghi Z) không che, như chớp của Toái Kim Tiễn
             h.At = at + new Vector3(0, 0, -0.35f); h.Ground = GroundW(x, y); h.DirL = LocalDir(ux, uy);
             Vector2 d2 = SimW(x + ux * 0.3, y + uy * 0.3, lift, unit) - at; h.Sd = d2.sqrMagnitude > 1e-10f ? d2.normalized : Vector2.right;
@@ -495,11 +513,11 @@ namespace LacKiem.Runtime
             float pulse = Mathf.Lerp(s.pulseMin, s.pulseMax, Mathf.Exp(-lxPulse / Mathf.Max(0.01f, s.pulseDecay)));
             double bx = p.X - Math.Cos(p.Dir) * s.auraBack, by = p.Y - Math.Sin(p.Dir) * s.auraBack;
             // Đẩy ra sau theo z (máy quay nhìn theo +z): người, ngựa ghi Z che phần quầng chồng lên thân, quầng thành vầng sau lưng
-            var at = SimW(bx, by, s.auraHeight, unit) + new Vector3(0, 0, 0.6f);
+            var at = SimW(bx, by, g.Riding ? s.auraHeight : s.auraHeightFoot, unit) + new Vector3(0, 0, 0.6f);
             int o = Iso.Order(p.X, p.Y, -6);
             float size = s.auraSize * unit * pulse;
             Bill(auraGlow, at, size * 0.95f);
-            Tint(auraGlow.R, texDot, s.auraColor, 0.42f * s.auraAlpha * a, s.glowBoost, o, 0.25f);
+            Tint(auraGlow.R, texDot, s.auraColor, s.auraHaze * a, s.glowBoost, o, 0.2f);
             Bill(auraWindA, at + new Vector3(0, 0, -0.01f), size, lxAura * s.auraSpin);
             Tint(auraWindA.R, texWind, s.auraWindColor, s.auraAlpha * a, s.glowBoost, o + 1, 0.2f);
             Bill(auraWindB, at + new Vector3(0, 0, -0.02f), size * 0.78f, -lxAura * s.auraSpin * 1.4f + 60);

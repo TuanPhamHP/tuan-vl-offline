@@ -408,7 +408,7 @@ namespace LacKiem.Runtime
             }
             var hs = HitSkill(c, g); var st = FxStyle.Of(hs); float k = c.Crit ? 1.35f : 1f;
             // Mũi kiếm khí của LightningFx đã có hình trúng riêng (tia chém, sóng nón, vết chém trên đất)
-            if (hs != null && LightningFx.Draws(hs.Id)) return;
+            if ((hs != null && LightningFx.Draws(hs.Id)) || (light != null && light.KiHitNear(c.X, c.Y))) return;
             // Đòn của chiêu JX2 đã có hiệu ứng gốc: chỉ chớp nhỏ ở chỗ trúng, hình chính là hiệu ứng JX2
             if (hs != null && JxOwn(hs.Id))
             {

@@ -44,9 +44,9 @@ namespace LacKiem.Runtime
             {
                 float d = Mathf.Sqrt(x * x + y * y), th = Mathf.Atan2(y, x);
                 float n = VN(Mathf.Cos(th) * 2.2f + 3, Mathf.Sin(th) * 2.2f + 3 + d * 3);
-                float arm = Smooth(0.35f, 0.95f, 0.5f + 0.5f * Mathf.Sin(3 * (th + 2.4f * d) + 2.6f * n));
-                float env = Mathf.Exp(-((d - 0.66f) / 0.2f) * ((d - 0.66f) / 0.2f));
-                a = Mathf.Clamp01(arm * env * 0.95f + 0.16f * Mathf.Exp(-d * d * 3)) * (1 - Smooth(0.9f, 1, d)); l = 0.85f + 0.15f * arm;
+                float arm = Smooth(0.55f, 0.92f, 0.5f + 0.5f * Mathf.Sin(3 * (th + 2.4f * d) + 2.6f * n));
+                float env = Mathf.Exp(-((d - 0.68f) / 0.17f) * ((d - 0.68f) / 0.17f));
+                a = Mathf.Clamp01(arm * env + 0.08f * Mathf.Exp(-d * d * 3)) * (1 - Smooth(0.9f, 1, d)); l = 0.8f + 0.2f * arm;
             });
             // Mảnh kiếm khí, tia chém: hình thoi đều, hạt kéo dài theo vận tốc (Stretched Billboard) thành lưỡi mảnh nhọn hai đầu
             texShard = Make("manh-kiem-khi", 32, 32, (float x, float y, out float a, out float l) =>
@@ -140,10 +140,14 @@ namespace LacKiem.Runtime
         static Vector3 SimW(double x, double y, float cm, float unit) => GroundW(x, y) + Iso.Tilt * (Vector3.up * (cm * unit));
         /// <summary>Hướng sim (ux, uy) ra hướng trong không gian nghiêng (x theo +x sim, z theo −y sim)</summary>
         static Vector3 LocalDir(double ux, double uy) => new Vector3((float)ux, 0, -(float)uy);
-        /// <summary>Tấm đứng vuông góc với hướng dirLocal (vòng xung kích quanh trục bay), đường kính size</summary>
+        /// <summary>
+        /// Tấm vòng quanh trục bay dirLocal, đường kính size: pháp tuyến nghiêng một phần về máy quay (máy quay trực giao nhìn theo +z) để mũi bay
+        /// ngang màn hình vẫn thấy vòng thành hình bầu dục hẹp theo hướng bay, không thành một vạch đứng
+        /// </summary>
         static void Across(Tile t, Vector3 at, Vector3 dirLocal, float size)
         {
-            t.T.SetPositionAndRotation(at, Iso.Tilt * Quaternion.LookRotation(dirLocal, Vector3.up)); t.T.localScale = new Vector3(size * 0.5f, size * 0.5f, 1);
+            var n = (Iso.Tilt * dirLocal).normalized + new Vector3(0, 0, -0.9f);
+            t.T.SetPositionAndRotation(at, Quaternion.LookRotation(n.normalized, Vector3.up)); t.T.localScale = new Vector3(size * 0.5f, size * 0.5f, 1);
         }
         static float EaseOut(float k) { k = Mathf.Clamp01(k); return 1 - (1 - k) * (1 - k); }
     }

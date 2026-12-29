@@ -48,6 +48,8 @@ namespace LacKiem.Runtime
         [SerializeField] internal float headGlow = 95f;
         [Tooltip("Độ cao bay (cm, JX2 bay 100 cm)")]
         [SerializeField] internal float arrowHeight = 105f;
+        [Tooltip("Độ cao miệng cung lúc rời dây khi người bắn cưỡi ngựa, khi đi bộ (cm); mũi hạ dần về arrowHeight trong liftSettle ô đầu")]
+        [SerializeField] internal float mountLift = 165f, footLift = 120f, liftSettle = 2.5f;
         [Tooltip("Ba làn độ cao xen kẽ: thấp, giữa, cao lệch chừng này cm, để loạt mũi thành các dòng song song dày")]
         [SerializeField] internal float laneStep = 15f;
         [Tooltip("Mũi thấy ngắn đi khi bay dọc màn hình; giữ lại phần này của chiều dài (0 là theo đúng phép chiếu)")]
@@ -55,11 +57,11 @@ namespace LacKiem.Runtime
 
         [Header("Vệt đuôi")]
         [Tooltip("Dài tối đa của vệt khi mũi đang bay (ô); mũi bay 36 ô mỗi giây nên vệt 0,25 giây theo thời gian sẽ dài 9 ô, nên kẹp theo độ dài")]
-        [SerializeField] internal float trailLength = 2.4f;
+        [SerializeField] internal float trailLength = 3f;
         [Tooltip("Mũi dừng (trúng, hết quãng) thì vệt co về chỗ dừng và mờ trong chừng này giây (dư âm)")]
         [SerializeField] internal float trailFade = 0.25f;
         [Tooltip("Bề rộng lõi, quầng của vệt (cm), thuôn dần về đuôi")]
-        [SerializeField] internal float trailCoreWidth = 9f, trailGlowWidth = 36f;
+        [SerializeField] internal float trailCoreWidth = 14f, trailGlowWidth = 62f;
 
         [Header("Mũi thứ 9: Tiễn Tẩu Liên Hoàn (đòn kết hệ Kim)")]
         [Tooltip("Mũi cuối to hơn chừng này lần; khi lên tầng Tiễn Tẩu Liên Hoàn (sim gieo, nhân 1,111 nhịp cuối) thì theo finisherUpScale")]
@@ -96,7 +98,7 @@ namespace LacKiem.Runtime
         [Range(0, 8)] [SerializeField] internal int moteCount = 4;
         [SerializeField] internal float moteLife = 0.75f;
         [Tooltip("Vết chém sáng trên đất theo hướng bay: dài (ô), thời gian mờ (dư âm neo trên đất)")]
-        [SerializeField] internal float markLength = 1.1f, markLife = 0.8f, markAlpha = 0.55f;
+        [SerializeField] internal float markLength = 1.3f, markLife = 0.85f, markAlpha = 0.85f;
 
         [Header("Trúng của mũi cuối")]
         [Tooltip("Chớp vàng trắng (cm); sóng nón to hơn chừng này lần")]
@@ -119,8 +121,10 @@ namespace LacKiem.Runtime
         [SerializeField] internal Color auraColor = new Color(0.8f, 0.98f, 1f, 1f);
         [Tooltip("Màu các vệt gió xoáy")]
         [SerializeField] internal Color auraWindColor = new Color(0.45f, 0.92f, 1f, 1f);
-        [Tooltip("Cỡ (cm), độ cao tâm (cm), lùi sau lưng (ô), độ đậm")]
-        [SerializeField] internal float auraSize = 290f, auraHeight = 125f, auraBack = 0.3f, auraAlpha = 0.6f;
+        [Tooltip("Cỡ (cm), độ cao tâm khi cưỡi ngựa, khi đi bộ (cm), lùi sau lưng (ô), độ đậm")]
+        [SerializeField] internal float auraSize = 250f, auraHeight = 165f, auraHeightFoot = 115f, auraBack = 0.12f, auraAlpha = 0.65f;
+        [Tooltip("Độ đậm lớp quầng mềm dưới các vệt gió (thấp thì vệt gió rõ, không thành mảng sương)")]
+        [Range(0, 1)] [SerializeField] internal float auraHaze = 0.22f;
         [Tooltip("Hiện dần, tắt dần sau mũi cuối (giây)")]
         [SerializeField] internal float auraFadeIn = 0.15f, auraFadeOut = 0.4f;
         [Tooltip("Nhịp phập phồng mỗi mũi rời dây: cỡ nhảy lên pulseMax rồi lùi về pulseMin trong pulseDecay giây")]

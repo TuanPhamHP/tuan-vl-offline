@@ -2381,7 +2381,6 @@ namespace LacKiem.Runtime
         IEnumerator BowLienXa(App app, LacKiem.Sim.Game g, string stem)
         {
             int zoom0 = app.View.ZoomIndex; app.View.ZoomIndex = 2;
-            var times = new[] { 0.1f, 0.4f, 0.47f, 0.58f, 0.72f, 0.86f, 1.0f, 1.14f, 1.27f, 1.41f, 1.52f, 1.58f, 1.66f, 1.8f, 2.1f, 2.65f };
             foreach (int lv in new[] { FxLevel.CAO, FxLevel.TB })
             {
                 FxLevel.Force = lv; string tag = lv == FxLevel.CAO ? "cao" : "tb";
@@ -2395,6 +2394,11 @@ namespace LacKiem.Runtime
                 g.Attack(t.Id, "jx735", false);
                 int guard = 0; while (g.Player.State != "cast" && guard++ < 900) yield return null;
                 double c0 = g.C.Clock - g.Player.StateT; var shots = new System.Collections.Generic.List<Texture2D>();
+                // Mốc chụp theo nhịp thật của lần ra đòn (Beat.At × thời gian ra đòn): đầu loạt, vài mũi đang bay và lúc trúng, mũi cuối bay, trúng, dư âm
+                var bs = g.SkillAt("jx735").Beats; float cd = (float)g.Player.CastDur; float B(int i) => (float)bs[Math.Min(i, bs.Length - 1)].At * cd;
+                int nb = bs.Length - 1;
+                var times = new[] { 0.08f, B(0) + 0.04f, B(0) + 0.12f, B(2) + 0.04f, B(3) + 0.1f, B(4) + 0.04f, B(5) + 0.12f, B(6) + 0.05f, B(nb - 1) + 0.07f,
+                    B(nb) + 0.02f, B(nb) + 0.06f, B(nb) + 0.12f, B(nb) + 0.22f, B(nb) + 0.45f, B(nb) + 0.8f, B(nb) + 1.2f };
                 Debug.Log($"[LK lienxa] {tag}: ra đòn {g.Player.CastDur:0.000} giây, {g.SkillAt("jx735").Beats.Length} mũi, cưỡi {g.Riding}, cách hình nhân {Math.Sqrt((t.X - g.Player.X) * (t.X - g.Player.X) + (t.Y - g.Player.Y) * (t.Y - g.Player.Y)):0.0} ô");
                 for (int i = 0; i < times.Length; i++)
                 {
