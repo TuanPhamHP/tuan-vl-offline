@@ -15,6 +15,9 @@ namespace LacKiem.Runtime
 
         void CatchBuild()
         {
+            // Lúc chạy bù App không gọi Frame, nên tự đặt lớp gốc bằng cỡ màn hình; chưa đặt thì lớp gốc cao 0 và bảng giữa màn hình bị
+            // cắt còn một dải mỏng ở mép trên, trông như game đứng (chủ dự án báo 29/12/2026)
+            FitRoot();
             if (catchBox != null) { catchBox.Clear(); return; }
             catchBox = Box(18, "#0c1418", 0.95f); Center(catchBox, 520); catchBox.pickingMode = PickingMode.Position; hud.Add(catchBox);
         }
@@ -33,6 +36,7 @@ namespace LacKiem.Runtime
         public void CatchProgress(float k, string text)
         {
             if (catchFill == null) return;
+            FitRoot();
             catchFill.style.width = Length.Percent(Mathf.Clamp01(k) * 100); if (catchTxt.text != text) catchTxt.text = text;
         }
 
