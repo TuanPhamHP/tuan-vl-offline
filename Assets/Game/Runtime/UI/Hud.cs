@@ -1749,7 +1749,7 @@ namespace LacKiem.Runtime
                 if (m.Hp <= 0 || m.Kind == "pc") continue;
                 var mp = WorldView.PosOf(m, al); var w = Iso.W(mp.x, mp.y, HeadZ(g, m));
                 if (Mathf.Abs(w.x - cp.x) > half || Mathf.Abs(w.y - cp.y) > halfH) continue;
-                bool boss = m.Def?.Boss == true, focus = g.Order != null && g.Order.Target == m.Id || app.View.Hover == m.Id;
+                bool boss = m.Def?.Boss == true, focus = g.Order != null && g.Order.Target == m.Id || app.View.Hover == m.Id || g.LockTarget == m.Id;
                 // Hộp, rương quanh xác boss thế giới là vật: chỉ tên, không cấp, không thanh máu
                 if (g.WbIsBox(m)) { PutTag(w, m.Name, m.Def == WorldBoss.BIG_MOB ? "#ffd75a" : "#f4efe2", 1, 1, false); continue; }
                 if (g.BsmIsChest(m)) { PutTag(w, m.Name, "#9fd8ff", 1, 1, false); continue; }

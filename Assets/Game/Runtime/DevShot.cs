@@ -55,6 +55,11 @@ namespace LacKiem.Runtime
         bool hudTk;
         /// <summary>-lk-tkstage 2|3: cùng -lk-tangkiem, qua nhanh các ải trước để chụp ải đó (ải 2 dừng ở hộp thoại Tổng quản nội viện)</summary>
         int hudTkStage = 1;
+        /// <summary>
+        /// -lk-lock cùng -lk-hud: khóa hình nhân gần nhất (Game.LockNext) rồi tung chiêu ở ô chuột trái (tự nhắm mục tiêu khóa), chụp giữa lúc ra
+        /// đòn để soi vòng dưới chân mục tiêu khóa (World/LockRing.cs) và dấu khóa trên khung mục tiêu
+        /// </summary>
+        bool hudLock;
         /// <summary>-lk-walk: chụp HUD một ảnh lúc nhân vật đang chạy (soi động tác đi, phi ngựa của thú cưỡi)</summary>
         bool hudWalk;
         /// <summary>-lk-leap giây: khinh công hết tầm theo hướng thông thoáng nhất rồi chụp sau chừng ấy giây</summary>
@@ -172,7 +177,7 @@ namespace LacKiem.Runtime
                 if (res != null && res.Length == 2 && int.TryParse(res[0], out var rw) && int.TryParse(res[1], out var rh)) { d.hudW = rw; d.hudH = rh; }
                 if (float.TryParse(Arg(a, "-lk-dpr"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var dpr)) d.hudDpr = dpr;
                 d.hudDrops = Array.IndexOf(a, "-lk-drops") >= 0; d.hudKit = Arg(a, "-lk-kit"); d.hudWalk = Array.IndexOf(a, "-lk-walk") >= 0; d.hudDesk = Array.IndexOf(a, "-lk-desk") >= 0;
-                d.hudObar = Array.IndexOf(a, "-lk-obar") >= 0;
+                d.hudObar = Array.IndexOf(a, "-lk-obar") >= 0; d.hudLock = Array.IndexOf(a, "-lk-lock") >= 0;
                 if (float.TryParse(Arg(a, "-lk-leap"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var lf)) d.hudLeap = lf;
                 d.hudYv = Arg(a, "-lk-yv");
                 d.hudMount = Arg(a, "-lk-mount");
@@ -1116,6 +1121,12 @@ namespace LacKiem.Runtime
                 app.Hud.Aim = new AimView { On = true, At = at, Range = 7, Radius = 2 };
                 yield return new WaitForSecondsRealtime(1.1f);
             }
+            if (hudLock)
+            {
+                g.LockNext(); app.CastSlot("L");
+                yield return new WaitForSecondsRealtime(0.6f);
+                Debug.Log("[LK hud] khóa " + g.LockTarget + ", đang đánh " + (g.Order != null ? g.Order.Target : 0));
+            }
             if (hudWalk)
             {
                 // Chạy về một điểm xa rồi chụp giữa đường
@@ -1981,12 +1992,12 @@ namespace LacKiem.Runtime
                 return best;
             }
             yield return Shot("khong-doi");
-            // Khóa mục tiêu, bật auto để có dòng trạng thái auto (soi chỗ đứng của dòng này trên khung chat, cạnh icon chat)
-            var dm = Near(); if (dm != null) g.Attack(dm.Id);
+            // Khóa mục tiêu (Game.LockOn: auto bám mục tiêu khóa), bật auto để có dòng trạng thái auto (soi chỗ đứng của dòng này trên khung chat, cạnh icon chat)
+            var dm = Near(); if (dm != null) g.LockOn(dm.Id);
             if (app.B != null && !app.B.On) app.ToggleBot();
             yield return Shot("khoa");
             if (app.B != null && app.B.On) app.ToggleBot();
-            g.Stop();
+            g.Stop(); g.LockOff();
             // Tụ chiêu: chờ hết đòn đang đánh rồi niệm Tích Dương vào một điểm (thử lại tới khi đang niệm), chụp giữa lúc niệm
             {
                 var pl = g.Player; var at = new Vector2((float)pl.X + 3.5f, (float)pl.Y + 1.5f);

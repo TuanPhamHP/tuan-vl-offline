@@ -252,6 +252,8 @@ namespace LacKiem.Sim
             };
             Mobs = new List<Actor>(); Pets = new List<Actor>(); Drops = new List<Drop>(); Projs = new List<Projectile>(); Zones = new List<Zone>(); respawn = new List<RespawnAt>(); Order = null; Queued = null; pend = null; tails.Clear(); trapGo = null; Meditating = false; Channel = null; NpcGoal = null; bossId = 0; ResetQi(true); MountLeft = 0; MountTotal = 0;
             Leap = null; leapQ = null;
+            // Đổi map thì bỏ khóa mục tiêu (Game.Lock.cs)
+            LockTarget = 0;
             for (int i = 0; i < Map.Camps.Count; i++) for (int k = 0; k < World.CAMP_SIZE; k++) Spawn(i);
             PlaceAllies();
             Qobjs = new List<QObj>(); qGrab.Clear(); wave = new List<double>(); SyncQuest();
@@ -406,6 +408,7 @@ namespace LacKiem.Sim
             { var pets = Pets; for (int i = 0; i < pets.Count; i++) TickPet(pets[i], dt); }
             TickProj(dt); TickZones(dt); TickDrops(dt); TickQuest(dt);
             if (Mobs.Exists(m => m.State == "dead" && m.StateT > 1.1)) Mobs = Mobs.FindAll(m => !(m.State == "dead" && m.StateT > 1.1));
+            TickLock();
             if (Pets.Count > 0) { foreach (var m in Pets) if (m.Hp <= 0) PetDied(m); Pets = Pets.FindAll(m => m.Hp > 0 && (m.Life ?? 0) > 0); }
             if (respawn.Count > 0)
             {

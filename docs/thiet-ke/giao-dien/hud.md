@@ -198,3 +198,17 @@ Chủ dự án giao ngày 29/12/2026 kèm ảnh mẫu JX2: "Bổ sung thêm các
 - **Save:** `Char.ItemBar` (save bản 30), mỗi ô là khóa `nhanh:hp`, `nhanh:mp`, `pot:<dòng>:<cấp>` hay id món hàng, chuỗi rỗng là ô trống; ô dị dạng, khóa lạ, khóa trùng thì trống. Bản 31: thuốc nhanh chưa có ở ô nào mà ô mặc định của nó (ô 1 sinh lực, ô 2 nội lực) còn trống thì đặt vào; ô đó đã có món khác thì để nguyên. Auto không dùng hàng ô.
 - Không chạy sim theo yêu cầu chủ dự án 28/12 (việc giao diện).
 
+
+## 9. Nút Khóa, phím Tab: khóa mục tiêu (chủ dự án chốt 29/12/2026)
+
+Trước đây nút Khóa và phím Tab chọn con quái kế tiếp rồi ra lệnh đánh thường liên tục, kèm nhường auto 4 giây. Chủ dự án chốt ngày 29/12/2026 đổi thành khóa mục tiêu đúng nghĩa. Lõi ở `Assets/Game/Core/Sim/Game.Lock.cs` (`LockTarget`, `Locked`, `LockOn`, `LockOff`, `LockNext`, `AimTarget`), auto ở `Bot.LockHold` (`Bot.cs`) và `Bot.ChienTruong.cs`, vòng dưới chân ở `Assets/Game/Runtime/World/LockRing.cs`; test `KhoaMucTieuTests`.
+
+- **Bấm Khóa hay Tab:** chỉ chọn và nhắm, không đi, không đánh, không nhường auto. Mục tiêu còn sống trong 9 ô được xếp gần tới xa, mỗi lần bấm khóa con kế sau con đang khóa và hết vòng thì quay về con gần nhất; lần bấm đầu khóa con gần nhất. Bấm vào chính con quái trên màn hình vẫn là lệnh đánh như cũ và không đổi khóa.
+- **State:** mục tiêu khóa là state công khai của `Game`, không lưu save. Đối thủ phe địch ở chiến trường nằm trong danh sách quái nên cũng khóa được.
+- **Chiêu:** chiêu cần mục tiêu tung bằng phím, chuột phải hay nút chiêu mà không chỉ định con nào thì nhắm mục tiêu khóa trước, rồi mới tới con dưới con trỏ, con đang đánh và con gần nhất (`Game.AimTarget`); lệnh vẫn đi qua `Game.Attack(mục tiêu, chiêu)`. Chiêu tự phát, chiêu quanh thân, bẫy và chiêu vùng giữ như cũ. Chiêu theo hướng của Dương Gia bắn về mục tiêu khóa trước con trỏ chuột trên đất [Đ]. Màn cảm ứng giữ nút chiêu để nhắm thì điểm nhắm đầu tiên cũng là mục tiêu khóa.
+- **Auto:** auto đang chạy, mới bật hay chạy lại sau lúc nhường mà có mục tiêu khóa còn sống thì đánh đúng mục tiêu đó trước mọi việc khác của auto, kể cả ở chiến trường, vẫn né vùng địch sắp nổ và uống thuốc như thường [Đ]. Mục tiêu chết, ra xa hay người chơi bỏ khóa thì auto chọn mục tiêu như cũ. Người chơi ảo và đồng đội không đổi.
+- **Bỏ khóa:** khi mục tiêu chết, biến mất, đổi map, ra xa người chơi quá 15 ô (`Game.LOCK_FAR`) [Đ], hoặc bấm Khóa khi không còn mục tiêu nào trong tầm. Bỏ khóa chủ động bằng phím Esc khi không còn bảng hay hội thoại nào để đóng, hoặc bấm lại nút Khóa khi trong tầm chỉ còn đúng con đang khóa, cách này dùng được cả trên điện thoại [Đ]. Bấm nút mà bỏ khóa thì hiện dòng "Đã bỏ khóa mục tiêu."
+- **Vòng dưới chân:** renderer vẽ bốn cung màu lam ngọc viền tối, xen bốn mũi nhọn chỉ vào tâm, xoay chậm trên mặt đất, dưới là quầng mềm nhịp nhẹ [Đ]. Viền tối giữ vòng nổi trên cỏ sáng, lõi sáng giữ vòng nổi trên nền tối. Vòng nằm ở lớp mặt đất dưới chân quái, ngay dưới vòng đỏ cam của mục tiêu đang đánh, nên không đè hiệu ứng chiêu. Tên trên đầu mục tiêu khóa sáng như mục tiêu đang đánh.
+- **Khung mục tiêu ở giữa phía trên:** đang khóa thì khung hiện mục tiêu khóa (dù đang đánh con khác), viền chân dung màu lam ngọc và một dấu khóa nhỏ ở cuối khung; không khóa thì hiện con đang đánh như cũ.
+- **Soi ảnh:** DevShot `-lk-hud <tệp> -lk-lock` khóa hình nhân gần nhất, tung chiêu ô chuột trái rồi chụp; cảnh "khoa" của `-lk-layout` dùng `Game.LockOn`.
+- Không chạy sim theo yêu cầu chủ dự án 28/12 (việc giao diện, auto chỉ đổi khi người chơi khóa mục tiêu).

@@ -164,8 +164,8 @@ namespace LacKiem.Runtime
             // Bẫy chọn chỗ trong vòng TRAP_AIM ô, chỗ xa hơn tầm đặt thì nhân vật chạy tới rồi mới đặt (Game.CastAt)
             double reach = leap ? Skills.QG_RANGE : sd.Trap ? Skills.TRAP_AIM : sd.Range;
             aimOn = true; Aim.On = true; Aim.Cancel = false; Aim.Range = (float)reach; Aim.Radius = leap ? LEAP_RING : (float)sd.Radius;
-            // Điểm đầu: mục tiêu đang đánh hoặc con gần nhất trong tầm, không có thì trước mặt 60% tầm; khinh công luôn trước mặt
-            Actor t = null; double cur = g.Order != null ? g.Order.Target : 0;
+            // Điểm đầu: mục tiêu đang khóa, đang đánh hoặc con gần nhất trong tầm, không có thì trước mặt 60% tầm; khinh công luôn trước mặt
+            Actor t = null; double cur = g.LockTarget != 0 ? g.LockTarget : g.Order != null ? g.Order.Target : 0;
             if (!leap) foreach (var m in g.Mobs) if (m.Id == cur && m.Hp > 0) { t = m; break; }
             if (!leap) t = t ?? g.NearestMob(reach);
             aimBase = t != null ? new Vector2((float)(t.X - p.X), (float)(t.Y - p.Y)) : new Vector2((float)System.Math.Cos(p.Dir), (float)System.Math.Sin(p.Dir)) * Aim.Range * 0.6f;

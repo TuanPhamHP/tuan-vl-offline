@@ -479,9 +479,8 @@ namespace LacKiem.Runtime
             if (Skills.SelfCast(s)) { g.Use(s.Id); return; }
             // Dương Gia (chủ dự án 22/12/2026): mọi chiêu cung, thương bắn, lao theo hướng chỉ, không cần chọn đúng mục tiêu
             if (s.Sect == "duonggia") { CastAtPoint(s.Id, AimPoint(s, t)); return; }
-            double cur = View.Hover != 0 ? View.Hover : g.Order != null ? g.Order.Target : 0;
-            if (t == null) foreach (var m in g.Mobs) if (m.Id == cur && m.Hp > 0) { t = m; break; }
-            if (t == null) t = g.NearestMob();
+            // Không chỉ định con nào: mục tiêu đang khóa (nút Khóa, phím Tab), rồi con dưới con trỏ, con đang đánh, con gần nhất (Game.AimTarget)
+            if (t == null) t = g.AimTarget(View.Hover);
             if (t == null)
             {
                 // Thiếu Lâm đánh quyền cước không cần mục tiêu (chủ dự án 21/12/2026): không có quái gần thì tung về phía con trỏ chuột,
@@ -498,7 +497,7 @@ namespace LacKiem.Runtime
         }
 
         /// <summary>
-        /// Điểm nhắm của chiêu theo hướng (Dương Gia): quái được chỉ định hoặc dưới con trỏ; không có thì con trỏ chuột trên đất (máy
+        /// Điểm nhắm của chiêu theo hướng (Dương Gia): quái được chỉ định hoặc dưới con trỏ, rồi mục tiêu đang khóa; không có thì con trỏ chuột trên đất (máy
         /// tính, chuột không nằm trên giao diện); màn cảm ứng hoặc bấm nút chiêu trên HUD thì con đang đánh hoặc gần nhất trong tầm,
         /// không có thì hướng đang quay mặt
         /// </summary>
@@ -506,6 +505,8 @@ namespace LacKiem.Runtime
         {
             var g = G; var p = g.Player;
             if (t == null && View.Hover != 0) foreach (var m in g.Mobs) if (m.Id == View.Hover && m.Hp > 0) { t = m; break; }
+            // Đang khóa mục tiêu thì bắn về mục tiêu khóa trước con trỏ chuột trên đất
+            if (t == null) t = g.Locked;
             if (t != null) return new Vector2((float)t.X, (float)t.Y);
             var ms = UnityEngine.InputSystem.Mouse.current;
             if (!Quality.Touch && ms != null) { var mp = ms.position.ReadValue(); if (!Hud.OverUi(mp)) return View.ScreenToSim(mp); }
@@ -741,7 +742,8 @@ namespace LacKiem.Runtime
                     if (ms != null) { var mpos = ms.position.ReadValue(); if (!Hud.OverUi(mpos)) at = View.ScreenToSim(mpos); }
                     LeapAt(at);
                 }
-                if (kb.escapeKey.wasPressedThisFrame) { if (Hud.PickerOpen) Hud.ClosePicker(); else if (Hud.Panels != null && Hud.Panels.IsOpen) Hud.Panels.Close(); else if (Hud.SonMon != null && Hud.SonMon.IsOpen) Hud.SonMon.Hide(); else Hud.DismissNpc(); }
+                // Esc: không còn bảng, hội thoại nào để đóng thì bỏ khóa mục tiêu [Đ]
+                if (kb.escapeKey.wasPressedThisFrame) { if (Hud.PickerOpen) Hud.ClosePicker(); else if (Hud.Panels != null && Hud.Panels.IsOpen) Hud.Panels.Close(); else if (Hud.SonMon != null && Hud.SonMon.IsOpen) Hud.SonMon.Hide(); else if (Hud.NpcId == null && g.LockTarget != 0) g.LockOff(); else Hud.DismissNpc(); }
                 if (kb.tabKey.wasPressedThisFrame) Cycle();
             }
             // Joystick ảo (màn cảm ứng) đi như WASD: sx sang phải, sy xuống dưới màn hình
@@ -885,15 +887,14 @@ namespace LacKiem.Runtime
             hold = mp; holdT = 0;
         }
 
-        /// <summary>Tab hoặc nút Khóa trên HUD: chuyển mục tiêu sang con quái kế tiếp gần nhất</summary>
+        /// <summary>
+        /// Tab hoặc nút Khóa trên HUD: khóa mục tiêu kế tiếp gần tới xa trong tầm (Game.LockNext), không đi, không đánh, không nhường auto
+        /// (chủ dự án chốt 29/12/2026). Không còn ai trong tầm, hay chỉ còn đúng con đang khóa, thì bỏ khóa
+        /// </summary>
         public void Cycle()
         {
-            var g = G; var p = g.Player; var l = new List<Actor>();
-            foreach (var m in g.Mobs) if (m.Hp > 0 && Dist(m, p) < 9) l.Add(m);
-            if (l.Count == 0) return;
-            l.Sort((a, b) => Dist(a, p).CompareTo(Dist(b, p)));
-            int i = g.Order == null ? -1 : l.FindIndex(m => m.Id == g.Order.Target);
-            B.Yield(); g.Attack(l[(i + 1) % l.Count].Id);
+            var g = G; bool had = g.LockTarget != 0;
+            if (g.LockNext() == 0 && had) Hud.Toast("Đã bỏ khóa mục tiêu.");
         }
 
         static double Dist(Actor a, Actor b) { double dx = a.X - b.X, dy = a.Y - b.Y; return Math.Sqrt(dx * dx + dy * dy); }

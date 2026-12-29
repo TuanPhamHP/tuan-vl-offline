@@ -196,6 +196,8 @@ namespace LacKiem.Bot
             if (Skills.NeedBranch(c.Sect, c.Branch)) g.ChooseBranch(PickBranch(c.Sect));
             Grow(); if (Ride()) return;
             if (SongHold(dt) || StayHold() || DanceHold(dt)) return;
+            // Người chơi đang khóa mục tiêu (nút Khóa, phím Tab): đánh đúng mục tiêu đó trước mọi việc khác
+            if (LockHold()) return;
             // Boss thế giới (Bot.WorldBoss.cs): đủ điều kiện thì tới đánh, mở hộp, xong thì quay lại
             if (WbHold(dt)) return;
             // Boss Lan Hoa (Bot.LanHoa.cs): cùng luật boss thế giới, sau boss thế giới
@@ -216,6 +218,18 @@ namespace LacKiem.Bot
             // Trong trận lôi đài (map lôi đài tính là thành) auto vẫn đánh như ở bãi
             if (g.Town && g.Duel == null) { DoTown(); return; }
             DoField(dt);
+        }
+
+        /// <summary>
+        /// Người chơi đang khóa mục tiêu (Game.Locked, Game.Lock.cs): auto đánh đúng mục tiêu đó tới khi nó chết, ra xa quá Game.LOCK_FAR ô
+        /// (Game tự bỏ khóa) hay người chơi bỏ khóa, rồi chọn mục tiêu như cũ (chủ dự án chốt 29/12/2026). Chỉ đọc state công khai và ra
+        /// lệnh như người chơi; vẫn né vùng địch sắp nổ. true là nhịp này đánh mục tiêu khóa
+        /// </summary>
+        bool LockHold()
+        {
+            var t = G.Locked; if (t == null) return false;
+            if (Cfg.Dodge && Dodge()) return true;
+            Set("Đánh mục tiêu khóa: " + t.Name + " cấp " + Js.Grp(t.Lvl)); roamCamp = -1; Fight(t, Attackers()); return true;
         }
 
         double songIdle;

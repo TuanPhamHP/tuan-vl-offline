@@ -28,7 +28,7 @@ namespace LacKiem.Runtime
         const string HARVEST = "#thu-hoach", STALL = "#sap:";
         /// <summary>NPC đứng trong tầm này (ô) thì hiện nút nói chuyện nhanh cạnh cụm chiêu, khỏi phải chạm vào NPC (chủ dự án 19/12/2026)</summary>
         const double TALK_R = 3.5;
-        HudIcon portraitArt, tgtArt, questFoldArt, autoArt;
+        HudIcon portraitArt, tgtArt, questFoldArt, autoArt, tgtLock;
         Label lvlTxt, mmName, mmXY, questTitle, bountyTxt, infoTxt, qHpN, qMpN, qAutoN, bountyDay;
         /// <summary>Tab Truy nã: hàng số lần truy nã quái hôm nay và nút Bắt đầu, Dừng tự làm truy nã quái (Bot.Hunt)</summary>
         VisualElement bountyRow; Button bountyBtn;
@@ -103,7 +103,7 @@ namespace LacKiem.Runtime
 
         /* ---------- Trạng thái hiển thị (chỉ cập nhật khi đổi) ---------- */
         string toneSect, meKey, tgtKey, mmMap, botStatus;
-        double lastLvl = -1, lastMoney = -1, lastHpN = -1, lastMpN = -1, lastTgt = -1;
+        double lastLvl = -1, lastMoney = -1, lastHpN = -1, lastMpN = -1, lastTgt = -1; bool lastLk;
         int mmObjs = -1, mmX = int.MinValue, mmY = int.MinValue, questTab, logTab;
         bool lastBot, lastBotSet;
         /// <summary>Bảng theo dõi đang mở đủ tab hay thu còn một dòng: màn dọc mặc định thu, màn ngang mặc định mở, nhớ riêng từng hướng</summary>
@@ -166,6 +166,8 @@ namespace LacKiem.Runtime
             tgtName = Lbl("", 14, "#ffcfb8", true); tgtName.style.whiteSpace = WhiteSpace.NoWrap; tgtName.style.overflow = Overflow.Hidden; tgtName.style.textOverflow = TextOverflow.Ellipsis;
             tgtBar = MkBar("#c8443a", 200, 12); tgtBar.Pct = true; tgtBar.El.style.width = Length.Percent(100);
             tc.Add(tgtName); tc.Add(tgtBar.El); tgtBox.Add(tc);
+            // Dấu khóa nhỏ cuối khung khi mục tiêu đang hiện là mục tiêu khóa (nút Khóa, phím Tab; Game.Lock.cs)
+            tgtLock = new HudIcon("lock"); tgtLock.style.flexShrink = 0; tgtLock.style.display = DisplayStyle.None; tgtLock.Paint(T("#7ff3ff"), T(Theme.BG0)); tgtBox.Add(tgtLock);
             tgtBox.style.display = DisplayStyle.None; hud.Add(tgtBox);
 
             // Góc trên phải: hàng năm icon (bên trái), minimap viền vàng bốn góc mây có tên map, tọa độ ở đầu khung, tiền bên dưới
@@ -731,6 +733,7 @@ namespace LacKiem.Runtime
             tgtBox.style.left = tgtL; tgtBox.style.top = tgtT; tgtBox.style.width = tgtW; tgtBox.style.translate = new Translate(0, 0);
             tgtBox.style.height = tgtH; tgtBox.style.paddingLeft = P(4); tgtBox.style.paddingRight = P(6); tgtBox.style.paddingTop = tgtBox.style.paddingBottom = 0;
             Size(tgtFace, P(24), P(24)); Round(tgtFace, P(12)); tgtFace.style.marginRight = P(5);
+            Size(tgtLock, P(14), P(14)); tgtLock.style.marginLeft = P(4);
             tgtName.style.fontSize = P(12); tgtBar.El.style.height = P(9); tgtBar.El.style.marginTop = P(1); tgtBar.Txt.style.fontSize = P(8);
 
             // Cụm chiêu: f là bề ngang viền vàng của một nút chiêu (cỡ chạm tối thiểu), icon chiêu bằng 87,5% viền. Tâm nút đánh
@@ -1214,20 +1217,22 @@ namespace LacKiem.Runtime
             if (bot.On && !ReferenceEquals(botStatus, bot.Status)) { botStatus = bot.Status; botTxt.text = bot.Status; }
 
             // Mục tiêu
-            Actor tg = null;
-            if (g.Order != null) foreach (var m in g.Mobs) if (m.Id == g.Order.Target) { tg = m; break; }
+            // Mục tiêu đang khóa (nút Khóa, phím Tab) hiện trước, có dấu khóa; không khóa thì con đang đánh
+            Actor tg = g.Locked; bool lk = tg != null;
+            if (tg == null && g.Order != null) foreach (var m in g.Mobs) if (m.Id == g.Order.Target) { tg = m; break; }
             tgtBox.style.display = tg != null ? DisplayStyle.Flex : DisplayStyle.None;
             if (tg != null)
             {
-                if (tg.Id != lastTgt || tgtKey != tg.Name)
+                if (tg.Id != lastTgt || tgtKey != tg.Name || lk != lastLk)
                 {
-                    lastTgt = tg.Id; tgtKey = tg.Name;
+                    lastTgt = tg.Id; tgtKey = tg.Name; lastLk = lk;
+                    tgtLock.style.display = lk ? DisplayStyle.Flex : DisplayStyle.None;
                     bool boss = tg.Def?.Boss == true, elite = tg.Elite == true;
                     string col = boss ? "#ffcf3d" : elite ? "#ffb070" : "#ffcfb8";
                     tgtName.text = $"{tg.Name}, cấp {Fmt.Num(tg.Lvl)}"; tgtName.style.color = T(col);
                     tgtArt.Paint(T(col, 0.9f), T(Theme.BG0));
                     // Tranh muc_tieu không nhận màu, nên viền khung mặt mang nghĩa boss (vàng), tinh anh (cam) thay cho màu hình vẽ cũ
-                    Ring(tgtFace, T(boss || elite ? col : "#c8443a", 0.8f), 1.5f);
+                    Ring(tgtFace, T(boss || elite ? col : lk ? "#46e6ff" : "#c8443a", 0.8f), 1.5f);
                 }
                 tgtBar.Set(tg.Hp, tg.St.HpMax);
             }

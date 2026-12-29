@@ -41,7 +41,8 @@ namespace LacKiem.Bot
                 }
             }
             if (g.Queued != null || (p.State == "cast" && p.StateT < p.CastDur * 0.5)) return;
-            var t = g.BfTargetFor();
+            // Đang khóa một đối thủ (nút Khóa, phím Tab; Game.Lock.cs) thì đánh đúng người đó
+            var t = g.Locked ?? g.BfTargetFor();
             if (t != null)
             {
                 Set((qhc ? "Lôi đài: đánh " : "Chiến trường: đánh ") + t.Name);

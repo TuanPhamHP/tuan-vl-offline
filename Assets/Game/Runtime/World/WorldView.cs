@@ -86,6 +86,8 @@ namespace LacKiem.Runtime
             public void End() { for (int i = used; i < items.Count; i++) if (items[i].enabled) items[i].enabled = false; }
         }
         Pool dots, rings;
+        /// <summary>Vòng dưới chân mục tiêu đang khóa (World/LockRing.cs), dựng lần đầu khi có khóa</summary>
+        LockRing lockRing;
         /// <summary>Hình đồ rơi trên đất (World/DropView.cs): tranh của chính món đó, quầng màu phẩm chất, cột sáng, tên khi rê chuột hoặc chạm</summary>
         public DropView Drops { get; private set; }
 
@@ -786,6 +788,9 @@ namespace LacKiem.Runtime
             // Vòng dưới mục tiêu đang đánh và con dưới con trỏ
             Ring(g, g.Order != null ? g.Order.Target : 0, al, new Color(1, 0.35f, 0.24f, 0.95f));
             if (Hover != 0 && (g.Order == null || g.Order.Target != Hover)) Ring(g, Hover, al, new Color(1, 0.9f, 0.66f, 0.8f));
+            // Vòng xoay lam ngọc dưới chân mục tiêu đang khóa (nút Khóa, phím Tab; World/LockRing.cs)
+            var lk = g.Locked;
+            if (lk != null) { lockRing ??= new LockRing(dyn); lockRing.Draw(PosOf(lk, al), SizeOf(lk), now); } else lockRing?.Hide();
             if (markT > 0)
             {
                 markT -= dt; float u = markT / 0.5f;
