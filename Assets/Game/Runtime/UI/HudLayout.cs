@@ -841,12 +841,12 @@ namespace LacKiem.Runtime
                     float a = deg * Mathf.Deg2Rad;
                     Abs(e, null, null, cr - rr * Mathf.Cos(a) - sz / 2, cb + rr * Mathf.Sin(a) - sz / 2 + up); Size(e, sz, sz);
                 }
-                // Nút ngựa (màn cảm ứng): giữa cột minimap, ngay dưới dòng tiền; Khóa chỉ chồng lên Auto khi còn chỗ dưới nút này
+                // Nút ngựa (màn cảm ứng): sát lề phải, ngay dưới minimap (chủ dự án 29/12/2026); Khóa chỉ chồng lên Auto khi còn chỗ dưới nút này
                 float rideH = 0;
                 if (t)
                 {
                     float rs = ls, ia = rs * 0.16f; rideH = rs + Fs(16) + 10;
-                    Abs(rideBtn, null, mmBottom + 2, mmRight + mfw / 2 - rs / 2, null); Size(rideBtn, rs, rs); Round(rideGlow, rs / 2);
+                    Abs(rideBtn, null, mmBottom + 2, edge, null); Size(rideBtn, rs, rs); Round(rideGlow, rs / 2);
                     Abs(rideArt, ia, ia, ia, ia); Round(rideArt, rs / 2 - ia); rideName.style.fontSize = Fs(16);
                     rideBtn.style.display = DisplayStyle.Flex;
                 }
