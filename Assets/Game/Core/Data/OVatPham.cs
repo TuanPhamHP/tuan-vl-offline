@@ -2,6 +2,9 @@
 // như JX2, mỗi ô giữ khóa của một món dùng được (bình thuốc theo dòng và cấp, thuốc nhanh tự chọn bình, hay món hàng có nút Dùng ở Túi đồ). Ô
 // chỉ giữ khóa, không giữ món: hết món thì ô mờ mà vẫn giữ gán. Phím 1 tới 8 hàng số trên bàn phím (chủ dự án chốt 29/12/2026); ô 1, ô 2 mặc
 // định là thuốc nhanh sinh lực, nội lực như hai nút thuốc cũ. Lệnh gán, gỡ, dùng ở Sim/Game.OVatPham.cs; lưu ở Char.ItemBar (save bản 30).
+// Từ save bản 33 (chủ dự án chốt 29/12/2026) ô còn giữ được trang bị theo id món ("tb:<id>") và thú cưỡi theo id ngựa ("ngua:<id>"): bấm ô
+// là mặc, tháo (Game.ObWear) hay đổi ngựa, lên xuống ngựa (Game.ObHorse). Cùng các khóa đó, 8 ô của mỗi bộ chiêu (Hotbar.Sets) giữ được vật
+// phẩm, trang bị dưới dạng "o:<khóa>" (BarKey, Sim/Game.OBoChieu.cs).
 using System;
 using System.Collections.Generic;
 
@@ -18,7 +21,43 @@ namespace LacKiem.Data
         /// </summary>
         public static readonly string[] KEYS = { "1", "2", "3", "4", "5", "6", "7", "8" };
 
-        const string POT = "pot:", QUICK = "nhanh:";
+        const string POT = "pot:", QUICK = "nhanh:", EQUIP = "tb:", HORSE = "ngua:";
+        /// <summary>Tiền tố của ô bộ chiêu đang giữ vật phẩm, trang bị thay cho chiêu: "o:" rồi khóa ô (BarKey, IsBar)</summary>
+        public const string BAR = "o:";
+
+        /// <summary>Khóa ô của trang bị có id món là id (Item.Id): ô nhận diện món theo id, món bán, phân giải hay mất thì ô mờ mà vẫn giữ gán</summary>
+        public static string EquipKey(double id) => EQUIP + (id == Math.Floor(id) && Math.Abs(id) < 1e15
+            ? ((long)id).ToString(System.Globalization.CultureInfo.InvariantCulture) : id.ToString("R", System.Globalization.CultureInfo.InvariantCulture));
+
+        /// <summary>Khóa là trang bị thì trả id món</summary>
+        public static bool IsEquip(string key, out double id)
+        {
+            id = 0;
+            return key != null && key.StartsWith(EQUIP, StringComparison.Ordinal) && key.Length > EQUIP.Length
+                && double.TryParse(key.Substring(EQUIP.Length), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out id)
+                && !double.IsNaN(id) && !double.IsInfinity(id);
+        }
+
+        /// <summary>Khóa ô của thú cưỡi id (Data/Mounts)</summary>
+        public static string HorseKey(string id) => HORSE + id;
+
+        /// <summary>Khóa là thú cưỡi có trong bảng ngựa thì trả id ngựa</summary>
+        public static bool IsHorse(string key, out string id)
+        {
+            id = key != null && key.StartsWith(HORSE, StringComparison.Ordinal) ? key.Substring(HORSE.Length) : null;
+            if (id != null && Mounts.Get(id) == null) id = null;
+            return id != null;
+        }
+
+        /// <summary>Chuỗi lưu ở ô bộ chiêu cho khóa ô vật phẩm key</summary>
+        public static string BarKey(string key) => BAR + key;
+
+        /// <summary>Chuỗi ở ô bộ chiêu là vật phẩm, trang bị thì trả khóa ô (không xét món còn hay mất); chuỗi khác (id chiêu, ô trống) thì false</summary>
+        public static bool IsBar(string raw, out string key)
+        {
+            key = raw != null && raw.StartsWith(BAR, StringComparison.Ordinal) ? raw.Substring(BAR.Length) : null;
+            return key != null;
+        }
         /// <summary>
         /// Thuốc nhanh sinh lực, nội lực: ô tự chọn bình như nút thuốc nhanh cũ (Game.UsePot không chỉ định cấp: dòng đúng nhu cầu rồi dòng cả hai,
         /// bình nhỏ nhất đủ 80% lượng thiếu; hết bình nội lực thì Hồi Khí Đan), số lượng là Chars.PotQuick
@@ -56,7 +95,7 @@ namespace LacKiem.Data
         /// </summary>
         public static bool GoodsBindable(string id)
         {
-            if (string.IsNullOrEmpty(id) || id.StartsWith(POT, StringComparison.Ordinal) || id.StartsWith(QUICK, StringComparison.Ordinal) || ItemLooks.Goods(id) == null) return false;
+            if (string.IsNullOrEmpty(id) || Prefixed(id) || ItemLooks.Goods(id) == null) return false;
             if (Pouches.IsPouch(id)) return true;
             if (!Shops.Usable(id)) return false;
             if (BatQuai.IsStone(id) || id == BatQuai.DINH || id == BatQuai.BAO_DIEN || id == ThoiTrang.BOX || id == PhongHoa.PHIEU || ThoiTrang.IsUlMat(id)) return false;
@@ -65,19 +104,30 @@ namespace LacKiem.Data
             return true;
         }
 
-        /// <summary>Khóa gán được vào ô: thuốc nhanh, bình thuốc có trong bảng thuốc, hay món hàng gán được</summary>
-        public static bool Bindable(string key) => IsQuick(key, out _) || IsPot(key, out _, out _) || GoodsBindable(key);
+        static bool Prefixed(string id) => id.StartsWith(POT, StringComparison.Ordinal) || id.StartsWith(QUICK, StringComparison.Ordinal)
+            || id.StartsWith(EQUIP, StringComparison.Ordinal) || id.StartsWith(HORSE, StringComparison.Ordinal) || id.StartsWith(BAR, StringComparison.Ordinal);
 
-        /// <summary>Khóa còn đọc được (thuốc nhanh, bình có trong bảng, món có thẻ): save giữ lại, ô vẽ được; khóa lạ thì bỏ khi nạp save</summary>
-        public static bool Known(string key) => IsQuick(key, out _) || IsPot(key, out _, out _)
-            || (!string.IsNullOrEmpty(key) && !key.StartsWith(POT, StringComparison.Ordinal) && !key.StartsWith(QUICK, StringComparison.Ordinal) && ItemLooks.Goods(key) != null);
+        /// <summary>Khóa gán được vào ô: thuốc nhanh, bình thuốc có trong bảng thuốc, món hàng gán được, trang bị (theo id món), thú cưỡi có trong bảng</summary>
+        public static bool Bindable(string key) => IsQuick(key, out _) || IsPot(key, out _, out _) || GoodsBindable(key) || IsEquip(key, out _) || IsHorse(key, out _);
 
-        /// <summary>Tên món của khóa (tên bình theo bảng thuốc, tên món hàng); khóa trống hay lạ thì null</summary>
+        /// <summary>
+        /// Khóa còn đọc được (thuốc nhanh, bình có trong bảng, món có thẻ, trang bị theo id, ngựa có trong bảng): save giữ lại, ô vẽ được; khóa lạ thì
+        /// bỏ khi nạp save. Trang bị đã mất vẫn giữ (ô mờ)
+        /// </summary>
+        public static bool Known(string key) => IsQuick(key, out _) || IsPot(key, out _, out _) || IsEquip(key, out _) || IsHorse(key, out _)
+            || (!string.IsNullOrEmpty(key) && !Prefixed(key) && ItemLooks.Goods(key) != null);
+
+        /// <summary>
+        /// Tên món của khóa (tên bình theo bảng thuốc, tên món hàng, tên ngựa); khóa trống hay lạ thì null. Trang bị cần đọc hành trang nên tên ở
+        /// Game.ObName
+        /// </summary>
         public static string Name(string key)
         {
             if (IsQuick(key, out var need)) return need == "hp" ? "Thuốc nhanh sinh lực" : "Thuốc nhanh nội lực";
             if (IsPot(key, out var k, out var t)) return Economy.Pot(k, t).Name;
-            return string.IsNullOrEmpty(key) ? null : ItemLooks.Goods(key)?.Name;
+            if (IsHorse(key, out var h)) return Mounts.Get(h).Name;
+            if (string.IsNullOrEmpty(key) || Prefixed(key)) return null;
+            return ItemLooks.Goods(key)?.Name;
         }
 
         /// <summary>Hàng ô của nhân vật mới: thuốc nhanh sinh lực, nội lực ở ô 1, ô 2, còn lại trống</summary>

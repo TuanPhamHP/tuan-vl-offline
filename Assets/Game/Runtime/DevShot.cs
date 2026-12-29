@@ -792,6 +792,13 @@ namespace LacKiem.Runtime
                 // Ô 1, ô 2 giữ thuốc nhanh mặc định; ô 3 tới 7 gán thêm
                 g.ObSet(2, LacKiem.Data.OVatPham.PotKey("hm", 2)); g.ObSet(3, LacKiem.Data.OVatPham.PotKey("cc", 0)); g.ObSet(4, LacKiem.Data.Economy.PILL);
                 g.ObSet(5, LacKiem.Data.TuiQua.ID); g.ObSet(6, LacKiem.Data.OVatPham.PotKey("mp", 1));
+                // Ô bộ chiêu giữ vật phẩm, trang bị (hud.md mục 10): ô 6 bình cả hai, ô 7 món đang mặc (chấm xanh), ô 8 một áo trong hành trang;
+                // hàng ô vật phẩm ô 8 cũng giữ áo đó
+                var spare = LacKiem.Sim.Items.MakeItem(new LacKiem.Core.Rng(7), oc.NextId++, oc.Sect, oc.Lvl, 3, "armor"); oc.Bag.Add(spare);
+                LacKiem.Core.Item worn = oc.Equip["weapon"]; if (worn == null) foreach (var it in oc.Equip.Values()) if (it != null) { worn = it; break; }
+                g.SetBarItem(g.BarSet, 5, LacKiem.Data.OVatPham.PotKey("hm", 2));
+                if (worn != null) g.SetBarItem(g.BarSet, 6, LacKiem.Data.OVatPham.EquipKey(worn.Id));
+                g.SetBarItem(g.BarSet, 7, LacKiem.Data.OVatPham.EquipKey(spare.Id)); g.ObSet(7, LacKiem.Data.OVatPham.EquipKey(spare.Id));
             }
             if (hudMount != null) { yield return MountShots(app); yield break; }
             if (hudOrn != null) { yield return OrnShots(app); yield break; }
@@ -957,6 +964,8 @@ namespace LacKiem.Runtime
                     if (pid == "cuonghoa") { shotTag = pid + (pick ? "_vk" : bags ? "_mao" : ""); pid = ChSeed(g, pick, bags); }
                     // "char_tab_<tab>" (attr, stat, pts, vs, tt): bảng Nhân vật dạng tờ mở sẵn tab đó ở khu còn lại
                     if (pid.StartsWith("char_tab_", StringComparison.Ordinal)) { shotTag = pid; LacKiem.Runtime.UI.CharPanel.DevTab = pid.Substring(9); pid = "char"; }
+                    // "bar_vp", "bar_tb": bảng Bộ chiêu mở sẵn tab Vật phẩm, Trang bị (ô bộ chiêu giữ vật phẩm, trang bị; hud.md mục 10)
+                    if (pid == "bar_vp" || pid == "bar_tb") { shotTag = pid; LacKiem.Runtime.UI.BarPanel.DevTab = pid == "bar_vp" ? 1 : 2; pid = "bar"; }
                     // Mật tịch đầy đủ vòng M5 (Game.TestBookTiers: mỗi bậc một cuốn, mang Chân Quyển 4 thành): "mattich_cq" là tab Mật tịch với
                     // danh sách sách nhóm theo bậc, "skills_mt" là tab Võ công chọn sẵn chiêu chủ động của cuốn (khối Hiệu quả vĩnh viễn), "mattich_list" là tab Mật tịch cuộn tới danh sách sách
                     LacKiem.Runtime.UI.SkillsPanel.DevList = pid == "mattich_list"; if (pid == "mattich_list") pid = "mattich_cq";

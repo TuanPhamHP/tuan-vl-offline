@@ -227,7 +227,7 @@ namespace LacKiem.Sim
             if (test && (id == "tanthu" || Skills.SECTS[id] == null)) return false;
             var bs = Skills.BranchesOf(id); if (bs.Count > 0) { branch = branch ?? bs[0].Id; if (Skills.Branch(id, branch) == null) return false; } else branch = "";
             double spent = 0; foreach (var kv in c.Skills) spent += Skills.SKILL[kv.Key]?.Sect == "tanthu" ? kv.Value : 0;
-            c.Sect = id; c.Branch = branch; c.Skills = new JsMap<double> { [Skills.Basic(id, branch).Id] = 1 }; c.SkillPts += Math.Max(0, spent - 1); c.Hotbar = Chars.NewHotbar(); LearnGather(); ResetQi();
+            c.Sect = id; c.Branch = branch; c.Skills = new JsMap<double> { [Skills.Basic(id, branch).Id] = 1 }; c.SkillPts += Math.Max(0, spent - 1); var oldHb = c.Hotbar; c.Hotbar = Chars.NewHotbar(); KeepBarItems(oldHb); LearnGather(); ResetQi();
             c.Attr = Chars.EmptyAttr(); Chars.SetGoc1(c); c.AttrPts = PotTotal();
             // Nút thử (test) tự mặc bộ đồ thử cùng cấp nên giữ vũ khí bái sư như cũ, không tặng bộ sư môn 1
             if (test || !GiveSectSet()) GiveSectWeapon(Rng, wpnRng);
@@ -293,7 +293,7 @@ namespace LacKiem.Sim
         public bool ChooseBranch(string branch)
         {
             var c = C; if (Dead || !Skills.NeedBranch(c.Sect, c.Branch) || Skills.Branch(c.Sect, branch) == null) return false;
-            c.Branch = branch; var b = Skills.Basic(c.Sect, branch); if (!Tr(c.Skills[b.Id])) c.Skills[b.Id] = 1; c.Hotbar = Chars.NewHotbar(); LearnGather(); ResetQi();
+            c.Branch = branch; var b = Skills.Basic(c.Sect, branch); if (!Tr(c.Skills[b.Id])) c.Skills[b.Id] = 1; var oldHb = c.Hotbar; c.Hotbar = Chars.NewHotbar(); KeepBarItems(oldHb); LearnGather(); ResetQi();
             if (!GiveSectSet() && !Chars.WeaponFits(c, c.Equip["weapon"])) GiveSectWeapon(Rng, wpnRng);
             Player.Look = Chars.LookOf(c); Order = null; Queued = null; Cds = new JsMap<double>(); Refresh();
             Emit(new SectEvent { Id = c.Sect }); Log("Theo nhánh " + Skills.Branch(c.Sect, branch).Name + " của " + Skills.SECTS[c.Sect].Name + ".", "good");
@@ -321,13 +321,13 @@ namespace LacKiem.Sim
         public int BarSet { get { double v = Hb.Set; return Tr(v) && v >= 0 && v < Chars.BAR_SETS ? (int)v : 0; } }
         /// <summary>Đổi bộ chiêu đang dùng</summary>
         public void SetBar(int set) { if (set < 0 || set >= Chars.BAR_SETS || set == BarSet) return; Hb.Set = set; Rev++; }
-        /// <summary>Chiêu ở một ô của bộ (mặc định bộ đang dùng); null là ô trống hoặc chiêu không còn dùng được</summary>
+        /// <summary>Chiêu ở một ô của bộ (mặc định bộ đang dùng); null là ô trống, chiêu không còn dùng được hay ô giữ vật phẩm (BarItem)</summary>
         public string BarSkill(int slot, int set = -1)
         {
             if (set < 0) set = BarSet; if (set >= Chars.BAR_SETS || slot < 0 || slot >= Chars.BAR_SLOTS) return null;
             var id = Bar[set][slot]; return !string.IsNullOrEmpty(id) && Slottable(id) && id != BasicId ? id : null;
         }
-        /// <summary>Đặt chiêu vào một ô (id null là bỏ trống). Trong một bộ mỗi chiêu chỉ ở một ô: ô cũ của chiêu đó thành trống</summary>
+        /// <summary>Đặt chiêu vào một ô (id null là bỏ trống, cả ô đang giữ vật phẩm, trang bị). Trong một bộ mỗi chiêu chỉ ở một ô: ô cũ của chiêu đó thành trống</summary>
         public void SetBarSlot(int set, int slot, string id)
         {
             if (set < 0 || set >= Chars.BAR_SETS || slot < 0 || slot >= Chars.BAR_SLOTS) return;
@@ -338,7 +338,7 @@ namespace LacKiem.Sim
         }
         /// <summary>
         /// Xếp các chiêu chủ động đã học mà chưa nằm ở ô nào vào ô trống đầu tiên, từ bộ đầu (vừa học chiêu mới, vào Thử võ công, đổi
-        /// nhánh). Đòn thường không xếp: nó ở nút đánh chính.
+        /// nhánh). Đòn thường không xếp: nó ở nút đánh chính. Ô đang giữ vật phẩm, trang bị không bị chiếm.
         /// </summary>
         public void BarFill()
         {
@@ -350,7 +350,7 @@ namespace LacKiem.Sim
                 if (has) continue;
                 for (int i = 0; i < Chars.BAR_SETS && !has; i++)
                     for (int j = 0; j < Chars.BAR_SLOTS; j++)
-                        if (BarSkill(j, i) == null) { bar[i][j] = s.Id; has = true; any = true; break; }
+                        if (BarEmpty(j, i)) { bar[i][j] = s.Id; has = true; any = true; break; }
             }
             if (any) Rev++;
         }

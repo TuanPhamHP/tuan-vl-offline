@@ -13,7 +13,9 @@ namespace LacKiem.Runtime
     /// Ô vẽ bằng ô dược phẩm, ô món hàng của Túi đồ (GearUi.PotCell, GoodsCell: tranh, viền màu phẩm cấp, số đang có ở góc dưới phải), nhãn phím
     /// 1 tới 8 ở góc trên trái (Data/OVatPham.KEYS; ô 1, ô 2 mặc định là thuốc nhanh, vẽ bình sẽ uống như hai nút thuốc cũ); hết món thì ô mờ mà vẫn giữ gán; thuốc đang giãn cách khi PK thì phủ tối kèm số giây. Bấm ô
     /// hay bấm phím là dùng (Game.ObUse), chuột phải là gỡ, kéo ô sang ô khác là đổi chỗ, kéo ra ngoài là gỡ; kéo bình thuốc, món dùng được từ Túi
-    /// đồ thả vào ô là gán (BagPanel gọi ItemDragArm). Màn cảm ứng ẩn cả hàng, giữ nguyên bố cục điện thoại. UI chỉ gọi lệnh của Game.
+    /// đồ thả vào ô là gán (BagPanel gọi ItemDragArm). Từ 29/12/2026 ô giữ được cả trang bị (kéo món từ hành trang hay nút "Gán phím tắt" trên thẻ
+    /// so sánh): bấm là mặc vào, thay món cùng ô trang bị, hay tháo ra nếu đang mặc (Game.ObWear); chấm xanh là đang mặc; vẽ ô ở ObUi.
+    /// Màn cảm ứng ẩn cả hàng, giữ nguyên bố cục điện thoại. UI chỉ gọi lệnh của Game.
     /// </summary>
     public sealed partial class Hud
     {
@@ -71,10 +73,10 @@ namespace LacKiem.Runtime
             if (obBar == null || g == null || Quality.Touch) return;
             for (int i = 0; i < OVatPham.N; i++)
             {
-                string key = g.ObKey(i); double n = g.ObCount(i), cd = 0;
-                bool pot = ObPot(g, key, out var pk, out var pt);
+                string key = g.ObKey(i); double cd = 0;
+                bool pot = ObPot(g, key, out var pk, out _);
                 if (pot && g.PotPk) cd = System.Math.Ceiling(g.PotCdLeft(pk));
-                string sig = key + "|" + n + "|" + cd + "|" + pk + pt;
+                string sig = ObUi.Sig(g, key) + "|" + cd;
                 if (sig == obSig[i]) continue;
                 obSig[i] = sig;
                 var body = obBodies[i]; body.Clear();
@@ -83,11 +85,9 @@ namespace LacKiem.Runtime
                     var e = GearUi.EmptyCell(obSize); Fit(e); body.Add(e); continue;
                 }
                 int s = i;
-                VisualElement b = pot ? GearUi.PotCell(g, pk, pt, false, () => ObClick(s), obSize, n) : GearUi.GoodsCell(g, key, false, () => ObClick(s), obSize);
+                // Ô dùng chung với ô bộ chiêu (ObUi.Cell): bình, món hàng, trang bị (chấm xanh khi đang mặc), thú cưỡi; hết món hay món mất thì mờ
+                VisualElement b = ObUi.Cell(g, key, () => ObClick(s), obSize);
                 Fit(b); body.Add(b);
-                // Bình hết thì ô dược phẩm không in số: in 0 như ô món hàng
-                if (pot && n < 1) { var z = Lbl("0", obSize >= 56 ? 12 : 10, Theme.TX1, true); Abs(z, null, null, 3, 1); z.pickingMode = PickingMode.Ignore; body.Add(z); }
-                if (n < 1) b.style.opacity = 0.4f;
                 if (cd > 0)
                 {
                     var veil = El(); veil.style.position = Position.Absolute; veil.style.left = veil.style.top = veil.style.right = veil.style.bottom = 0;
@@ -121,11 +121,7 @@ namespace LacKiem.Runtime
         }
 
         /// <summary>Khóa là bình thuốc thì trả dòng và cấp để vẽ: bình đúng khóa, hay bình mà ô thuốc nhanh đang chỉ tới (Game.ObQuickPot)</summary>
-        static bool ObPot(Game g, string key, out string pk, out int pt)
-        {
-            if (OVatPham.IsQuick(key, out var need)) { (pk, pt) = g.ObQuickPot(need); return true; }
-            return OVatPham.IsPot(key, out pk, out pt);
-        }
+        static bool ObPot(Game g, string key, out string pk, out int pt) => ObUi.Pot(g, key, out pk, out pt);
 
         /// <summary>Túi đồ gọi khi bấm xuống ô bình thuốc, ô món dùng được: kéo đi đủ xa rồi thả lên một ô là gán (chỉ máy tính)</summary>
         public void ItemDragArm(string key)
@@ -175,7 +171,7 @@ namespace LacKiem.Runtime
             if (!obDragging && (sp - obDown).sqrMagnitude > 64)
             {
                 obDragging = true; obGhost.Clear();
-                VisualElement b = ObPot(g, obDragKey, out var pk, out var pt) ? GearUi.PotCell(g, pk, pt, false, null, obSize, g.ObHave(obDragKey)) : GearUi.GoodsCell(g, obDragKey, false, null, obSize);
+                VisualElement b = ObUi.Cell(g, obDragKey, null, obSize);
                 Fit(b); obGhost.Add(b); Size(obGhost, obSize, obSize);
                 obGhost.pickingMode = PickingMode.Ignore; obGhost.Query<VisualElement>().ForEach(x => x.pickingMode = PickingMode.Ignore);
                 obGhost.style.display = DisplayStyle.Flex; obGhost.BringToFront();
@@ -193,10 +189,10 @@ namespace LacKiem.Runtime
                 {
                     string why = g.ObSetWhy(at, obDragKey);
                     if (why != null || !g.ObSet(at, obDragKey)) Toast(why ?? "Chưa gán được.");
-                    else Toast("Đã gán " + OVatPham.Name(obDragKey) + " vào phím " + OVatPham.KEYS[at] + ".");
+                    else Toast("Đã gán " + g.ObName(obDragKey) + " vào phím " + OVatPham.KEYS[at] + ".");
                 }
                 else if (at >= 0) g.ObSwap(obDragFrom, at);
-                else if (obDragFrom >= 0 && g.ObClear(obDragFrom)) Toast("Đã gỡ " + OVatPham.Name(obDragKey) + " khỏi phím " + OVatPham.KEYS[obDragFrom] + ".");
+                else if (obDragFrom >= 0 && g.ObClear(obDragFrom)) Toast("Đã gỡ " + g.ObName(obDragKey) + " khỏi phím " + OVatPham.KEYS[obDragFrom] + ".");
                 obDragEnd = Time.frameCount;
                 ItemBarRefresh(g);
             }

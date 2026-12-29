@@ -119,7 +119,13 @@ namespace LacKiem.Runtime.UI
         Button BagCell(Game g, Item it, float size)
         {
             var c = g.C; var x = it;
-            if (bulk == 0) return GearUi.Cell(g, it, it == sel, IsBetter(c, it), () => { sel = sel == x ? null : x; potSel = null; goodsSel = null; Msg = null; Note = null; Host.Refresh(); }, size);
+            if (bulk == 0)
+            {
+                var cell = GearUi.Cell(g, it, it == sel, IsBetter(c, it), () => { sel = sel == x ? null : x; potSel = null; goodsSel = null; Msg = null; Note = null; Host.Refresh(); }, size);
+                // Máy tính: kéo trang bị thả vào hàng ô phím tắt dưới khung chat là gán (bấm ô là mặc, tháo)
+                DragToBar(cell, OVatPham.EquipKey(it.Id));
+                return cell;
+            }
             var b = GearUi.Cell(g, it, false, IsBetter(c, it), () => { if (!picked.Remove(x)) picked.Add(x); Msg = null; Note = null; Host.Refresh(); }, size);
             if (picked.Contains(it))
             {
@@ -768,6 +774,8 @@ namespace LacKiem.Runtime.UI
             {
                 box = GearUi.Modal("So với đồ đang mặc", Unsel, CMP_W + 20);
                 var sc = GearUi.ScrollMax(maxH); box.Add(sc); Detail(g, sc, sel);
+                // Máy tính: gán trang bị vào hàng ô phím tắt dưới khung chat; bấm ô là mặc vào hay tháo ra (chủ dự án chốt 29/12/2026)
+                if (!Quality.Touch && bulk == 0) sc.Add(ObBindRow(g, OVatPham.EquipKey(sel.Id)));
             }
             else if (potSel != null || goodsSel != null)
             {
@@ -845,7 +853,7 @@ namespace LacKiem.Runtime.UI
                 box.Add(mode);
                 if (obQuick) key = quickKey;
             }
-            int at = g.ObSlotOf(key); string name = OVatPham.Name(key);
+            int at = g.ObSlotOf(key); string name = g.ObName(key);
             var row = new VisualElement(); row.style.flexDirection = FlexDirection.Row; row.style.flexWrap = Wrap.Wrap; row.style.justifyContent = Justify.SpaceBetween; row.style.marginTop = 2;
             for (int i = 0; i < OVatPham.N; i++)
             {
@@ -854,13 +862,13 @@ namespace LacKiem.Runtime.UI
                 {
                     if (s == at) { g.ObClear(s); Note = "Đã gỡ " + name + " khỏi phím " + OVatPham.KEYS[s] + "."; return; }
                     string why = g.ObSetWhy(s, key); if (why != null || !g.ObSet(s, key)) { Fail(why ?? "Chưa gán được lúc này."); return; }
-                    Note = "Đã gán " + name + " vào phím " + OVatPham.KEYS[s] + (cur != "" ? ", thay " + OVatPham.Name(cur) + "." : "."); obPick = false;
+                    Note = "Đã gán " + name + " vào phím " + OVatPham.KEYS[s] + (cur != "" ? ", thay " + g.ObName(cur) + "." : "."); obPick = false;
                 }), s == at ? "#5a3a18" : cur != "" ? "#3a3222" : "#24201a", 14);
                 b.style.width = Length.Percent(23); b.style.marginLeft = b.style.marginRight = 0; b.style.marginTop = 3;
                 row.Add(b);
             }
             box.Add(row);
-            var tip = Lbl((obQuick ? "Thuốc nhanh tự chọn bình hợp lượng đang thiếu như nút thuốc cũ. " : "") + "Chọn ô để gán, ô tô đậm đang giữ món này và bấm lại là gỡ. Ô sẫm vừa đã có món khác. Cũng kéo được món từ hành trang thả vào hàng ô dưới khung chat; chuột phải lên ô là gỡ.", 11, Theme.TX3);
+            var tip = Lbl((obQuick ? "Thuốc nhanh tự chọn bình hợp lượng đang thiếu như nút thuốc cũ. " : "") + (OVatPham.IsEquip(key, out _) ? "Bấm ô trang bị là mặc vào, thay món cùng chỗ; đang mặc thì tháo ra. " : "") + "Chọn ô để gán, ô tô đậm đang giữ món này và bấm lại là gỡ. Ô sẫm vừa đã có món khác. Cũng kéo được món từ hành trang thả vào hàng ô dưới khung chat; chuột phải lên ô là gỡ.", 11, Theme.TX3);
             tip.style.whiteSpace = WhiteSpace.Normal; tip.style.marginTop = 4; box.Add(tip);
             return box;
         }

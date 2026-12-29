@@ -94,6 +94,8 @@ namespace LacKiem.Runtime
             public double Max, LastLeft = -1, LastTier = -1; public int LastSec = -1; public string LastState;
             /// <summary>Phần phủ của nút chiêu Võ Tông (HudQi.cs); null khi chưa cần</summary>
             public QiBtn Qi;
+            /// <summary>Ô bộ chiêu đang giữ vật phẩm, trang bị (Game.BarItem): khóa ô, chữ ký lần vẽ trước, lớp vẽ ô món (ObUi.Cell); null là ô chiêu</summary>
+            public string ItemKey, ItemSig; public VisualElement ItemBox;
         }
         readonly List<SkillBtn> sk = new List<SkillBtn>();
         readonly List<Label> touchChips = new List<Label>();
@@ -536,6 +538,8 @@ namespace LacKiem.Runtime
             b.Glyph = Lbl(d != null ? Initials(d.Name) : "", 17, Theme.TX1, true); Fill(b.Glyph); b.Glyph.style.unityTextAlign = TextAnchor.MiddleCenter;
             b.Glyph.style.unityTextOutlineColor = Color.black; b.Glyph.style.unityTextOutlineWidth = 0.12f;
             b.El.Add(b.Glyph);
+            // Ô của bộ chiêu: lớp vẽ vật phẩm, trang bị khi ô giữ món thay chiêu (BarItemPaint), nằm dưới viền vàng
+            if (slot == null) { b.ItemBox = El(); Fill(b.ItemBox); b.ItemBox.style.display = DisplayStyle.None; b.El.Add(b.ItemBox); }
             b.Cd = new HudIcon("cd"); Fill(b.Cd); b.Cd.Paint(new Color(0, 0, 0, 0.62f), Color.black); b.El.Add(b.Cd);
             // Viền vàng nằm trên icon: vòng dày của nút đánh (icon bằng 68% bề ngang vòng), viền mảnh của chiêu (icon bằng 88%)
             b.Frame = Pic(slot == "L" ? "vong_nut_danh" : "vien_chieu"); Fill(b.Frame, slot == "L" ? -23.5f : -7.1f); b.El.Add(b.Frame);
@@ -582,11 +586,66 @@ namespace LacKiem.Runtime
         {
             var g = app?.G; if (g == null) return;
             if (b == leapBtn) { LeapDown(e, b); return; }
+            // Ô bộ chiêu giữ vật phẩm, trang bị: chạm là dùng, mặc hay tháo (chủ dự án chốt 29/12/2026)
+            if (b.Bar >= 0 && b.Slot == null && g.BarItem(b.Bar) != null) { BarItemTap(g, b.Bar); return; }
             string id = b.Slot != null ? g.SlotSkill(b.Slot) : b.Id; var s = id != null ? Skills.SKILL[id] : null;
             if (b.Bar >= 0 && s == null) { Panels?.Open("bar"); return; }
             // Bẫy tuy đặt quanh người nhưng nhắm được: giữ hoặc kéo để chọn chỗ, nhân vật chạy tới rồi đặt
             if (s == null || (Skills.SelfCast(s) && !s.Trap) || g.CanCast(id) != "ok" || aimBtn != null) { QuickCast(b); return; }
             AimDown(e, b, id);
+        }
+
+        /// <summary>
+        /// Chạm ô vật phẩm, trang bị của bộ chiêu (Game.BarUse): thuốc, món hàng dùng một món; trang bị mặc vào (món cùng chỗ về hành trang) hay tháo
+        /// ra nếu đang mặc, báo một dòng; thú cưỡi đổi con hay lên, xuống ngựa. Không được thì báo lý do của lõi; ô thuốc nhanh lúc đầy thì im lặng
+        /// như nút thuốc cũ
+        /// </summary>
+        void BarItemTap(Game g, int slot)
+        {
+            string key = g.BarItem(slot);
+            if (g.BarUse(slot))
+            {
+                if (OVatPham.IsEquip(key, out _)) Toast((g.ObWorn(key) ? "Đã mặc " : "Đã tháo ") + g.ObName(key) + ".");
+                return;
+            }
+            if (OVatPham.IsQuick(key, out var need) && !g.Dead)
+            {
+                var pl = g.Player; if (need == "hp" ? pl.Hp >= pl.St.HpMax : pl.Mp >= pl.St.MpMax) return;
+            }
+            Toast(g.BarUseWhy(slot) ?? "Chưa dùng được lúc này.");
+        }
+
+        /// <summary>
+        /// Vẽ ô bộ chiêu đang giữ vật phẩm, trang bị (ik khác null): ẩn chữ, tầng, hồi chiêu của nút chiêu, đặt ô món (ObUi.Cell: tranh, số lượng,
+        /// chấm xanh khi đang mặc, mờ khi hết hay mất) vào giữa vòng viền; chỉ vẽ lại khi chữ ký đổi. ik null mà ô vừa giữ món thì trả nút về dạng
+        /// chiêu để vòng lặp vẽ lại. Trả true khi ô đang là ô món
+        /// </summary>
+        bool BarItemPaint(Game g, SkillBtn s, string ik, Theme.Tone tone)
+        {
+            if (s.ItemBox == null) return false;
+            if (ik == null)
+            {
+                if (s.ItemKey == null) return false;
+                s.ItemKey = null; s.ItemSig = null; s.ItemBox.Clear(); s.ItemBox.style.display = DisplayStyle.None;
+                s.Id = null; s.LastState = null; s.El.style.opacity = 1;
+                return false;
+            }
+            if (s.ItemKey != ik || s.Id != null)
+            {
+                s.ItemKey = ik; s.ItemSig = null; s.Id = null; s.Elem = null; s.Max = 0; s.LastTier = -1; s.LastLeft = -1; s.LastSec = -1; s.LastState = "item";
+                PaintSkill(s, tone); s.Glyph.style.display = DisplayStyle.None; s.Tier.style.display = DisplayStyle.None; s.Secs.text = ""; s.Cd.Frac = 0;
+                if (s.Key != null) s.Key.style.display = DisplayStyle.None;
+            }
+            float d = s.El.style.width.value.value, inner = Mathf.Max(18, Mathf.Floor(d * 0.7f));
+            string sig = ObUi.Sig(g, ik) + "|" + inner;
+            if (sig == s.ItemSig) return true;
+            s.ItemSig = sig; s.ItemBox.Clear(); s.ItemBox.style.display = DisplayStyle.Flex;
+            var cell = ObUi.Cell(g, ik, null, inner);
+            cell.style.position = Position.Absolute; cell.style.marginRight = cell.style.marginBottom = 0;
+            cell.style.left = (d - inner) / 2; cell.style.top = (d - inner) / 2;
+            cell.pickingMode = PickingMode.Ignore; cell.Query<VisualElement>().ForEach(x => x.pickingMode = PickingMode.Ignore);
+            s.ItemBox.Add(cell);
+            return true;
         }
 
         /// <summary>Tô nút chiêu theo hệ: nền nhuốm màu hệ, viền màu hệ (ô chuột trái viền màu nhấn của phái)</summary>
@@ -1163,6 +1222,8 @@ namespace LacKiem.Runtime
             }
             foreach (var s in sk)
             {
+                // Ô bộ chiêu giữ vật phẩm, trang bị: vẽ ô món, bỏ phần trạng thái chiêu
+                if (s.Slot == null && s.Bar >= 0 && BarItemPaint(g, s, g.BarItem(s.Bar), tone)) continue;
                 if (s.Slot != null || s.Bar >= 0)
                 {
                     var id = s.Slot != null ? g.SlotSkill(s.Slot) : g.BarSkill(s.Bar);

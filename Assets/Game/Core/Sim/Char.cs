@@ -25,7 +25,8 @@ namespace LacKiem.Sim
         public JsMap<HotKey> Keys;
         /// <summary>
         /// Các bộ chiêu (Game.BAR_SETS bộ, mỗi bộ Game.BAR_SLOTS ô, rỗng là ô trống): người chơi xếp chiêu vào ô rồi đổi qua lại giữa
-        /// các bộ ngay trên màn hình (chủ dự án chốt 18/12/2026, phái có hàng chục chiêu thì một bộ không đủ)
+        /// các bộ ngay trên màn hình (chủ dự án chốt 18/12/2026, phái có hàng chục chiêu thì một bộ không đủ). Từ save bản 33 ô còn giữ
+        /// được vật phẩm, trang bị, thú cưỡi dạng "o:&lt;khóa ô vật phẩm&gt;" (Data/OVatPham.cs, Game.OBoChieu.cs, chủ dự án chốt 29/12/2026)
         /// </summary>
         public List<List<string>> Sets;
         /// <summary>Bộ đang dùng (0 là bộ đầu)</summary>
@@ -312,7 +313,8 @@ namespace LacKiem.Sim
         /// <summary>
         /// Hàng 8 ô phím tắt vật phẩm dưới khung chat bản máy tính, phím 1 tới 8 (save bản 30, ô 1, ô 2 mặc định thuốc nhanh từ bản 31;
         /// Data/OVatPham.cs, Game.OVatPham.cs): mỗi ô là khóa một món dùng được ("pot:&lt;dòng&gt;:&lt;cấp&gt;" cho bình thuốc, "nhanh:hp",
-        /// "nhanh:mp" cho thuốc nhanh, id món hàng), "" là ô trống; hết món thì ô vẫn giữ gán
+        /// "nhanh:mp" cho thuốc nhanh, id món hàng; từ bản 33 "tb:&lt;id món&gt;" cho trang bị, "ngua:&lt;id&gt;" cho thú cưỡi), "" là ô trống; hết món
+        /// hay món mất thì ô vẫn giữ gán
         /// </summary>
         public List<string> ItemBar;
         /// <summary>

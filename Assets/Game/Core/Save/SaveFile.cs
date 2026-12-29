@@ -360,6 +360,34 @@ namespace LacKiem.Save
             c["medOn"] = 0.0; c["medCv"] = 0.0; c["v"] = 32.0;
         }
         /// <summary>
+        /// Bản 32 lên 33 (chủ dự án chốt 29/12/2026): ô bộ chiêu giữ được vật phẩm, trang bị, thú cưỡi dạng "o:&lt;khóa&gt;" (Game.OBoChieu.cs), hàng ô
+        /// vật phẩm giữ được trang bị "tb:&lt;id món&gt;" và thú cưỡi "ngua:&lt;id&gt;". Save cũ chỉ có chiêu nên bộ chiêu giữ nguyên; chỉ sửa hình dạng
+        /// (FixBarSets) để bản cũ của game không đọc nhầm ô vật phẩm thành ô trống rồi xếp chiêu đè lên
+        /// </summary>
+        static void V32to33(JObject c)
+        {
+            FixBarSets(c); c["v"] = 33.0;
+        }
+        /// <summary>
+        /// Ô bộ chiêu: phần tử không phải chuỗi thành ô trống; ô vật phẩm "o:&lt;khóa&gt;" giữ khóa lạ (OVatPham.Known sai) thì trống, một khóa chỉ giữ ở ô
+        /// đầu tiên của mỗi bộ. Id chiêu giữ nguyên (Game.BarSkill tự bỏ chiêu không còn dùng được)
+        /// </summary>
+        static void FixBarSets(JObject c)
+        {
+            if (!(c["hotbar"] is JObject hb) || !(hb["sets"] is JArray sets)) return;
+            foreach (var set in sets)
+            {
+                if (!(set is JArray row)) continue;
+                var seen = new HashSet<string>();
+                for (int i = 0; i < row.Count; i++)
+                {
+                    string v = row[i] != null && row[i].Type == JTokenType.String ? row[i].Value<string>() : "";
+                    if (OVatPham.IsBar(v, out var key) && (!OVatPham.Known(key) || !seen.Add(key))) v = "";
+                    row[i] = v;
+                }
+            }
+        }
+        /// <summary>
         /// Hàng ô phím tắt vật phẩm: không phải mảng thì đủ ô trống; đúng OVatPham.N ô (thừa thì cắt, thiếu thì bù ô trống); ô không phải chuỗi hay
         /// giữ khóa lạ (bình không có trong bảng thuốc, món không có thẻ) thì trống; một khóa chỉ giữ ở ô đầu tiên
         /// </summary>
@@ -819,6 +847,7 @@ namespace LacKiem.Save
                 if (Num(c["v"]) < 30) V29to30(c);
                 if (Num(c["v"]) < 31) V30to31(c);
                 if (Num(c["v"]) < 32) V31to32(c);
+                if (Num(c["v"]) < 33) V32to33(c);
                 // Bù trường thiếu cho save đang ở bản mới nhất nhưng thiếu dữ liệu
                 var bot = (JObject)Json.ParseTree(Json.Stringify(BotConfig.DefaultBot()));
                 if (c["bot"] is JObject ob) foreach (var p in ob.Properties()) bot[p.Name] = p.Value.DeepClone();
@@ -834,6 +863,7 @@ namespace LacKiem.Save
                 AddBooks(c);
                 FixPots(c, "pots");
                 FixItemBar(c);
+                FixBarSets(c);
                 if (Nullish(c["daily"])) c["daily"] = new JObject { ["day"] = 0.0, ["deaths"] = 0.0, ["tk"] = 0.0 };
                 if (Nullish(c["epoch"])) c["epoch"] = nowMs;
                 FixSumon(c);
