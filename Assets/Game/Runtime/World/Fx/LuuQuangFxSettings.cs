@@ -20,10 +20,10 @@ namespace LacKiem.Runtime
         [SerializeField] internal Color glowColor = new Color(0.682f, 0.933f, 0.933f, 1f);
         [Tooltip("Màu lam băng đậm (đuôi vệt, vết trên đất)")]
         [SerializeField] internal Color deepColor = new Color(0f, 0.749f, 1f, 1f);
-        [Tooltip("Màu viền kim (trộn alpha thường, để kim đọc rõ trên nền sáng)")]
-        [SerializeField] internal Color edgeColor = new Color(0.02f, 0.1f, 0.25f, 0.85f);
-        [Tooltip("Màu vệt đuôi ở sát kim, giữa, cuối")]
-        [SerializeField] internal Color trailHeadColor = new Color(1f, 1f, 1f, 0.9f), trailMidColor = new Color(0.682f, 0.933f, 0.933f, 0.5f), trailTailColor = new Color(0f, 0.749f, 1f, 0f);
+        [Tooltip("Bóng mờ xanh đậm mềm dưới kim (trộn alpha, để kim trắng còn đọc được trên nền sáng; không phải viền cứng)")]
+        [SerializeField] internal Color shadowColor = new Color(0.02f, 0.08f, 0.2f, 0.35f);
+        [Tooltip("Dải khói bạc của kim: màu sát kim, giữa, cuối (mờ hẳn)")]
+        [SerializeField] internal Color trailHeadColor = new Color(1f, 1f, 1f, 0.9f), trailMidColor = new Color(0.682f, 0.933f, 0.933f, 0.55f), trailTailColor = new Color(0f, 0.749f, 1f, 0f);
         [Tooltip("Đẩy sáng lõi (giả HDR 2,2, không có bloom)")]
         [SerializeField] internal float coreBoost = 2.2f;
         [Tooltip("Đẩy sáng quầng, vệt")]
@@ -31,30 +31,30 @@ namespace LacKiem.Runtime
         [Tooltip("Độ làm tối nền dưới quầng, vệt (giữ màu lam trên nền sáng)")]
         [Range(0, 1)] [SerializeField] internal float glowDarken = 0.3f;
 
-        [Header("Kim kiếm khí (rộng : dài khoảng 1 : 8)")]
-        [Tooltip("Dài, rộng của kim (cm)")]
-        [SerializeField] internal float needleLength = 72f, needleWidth = 8f;
-        [Tooltip("Viền rộng hơn kim chừng này lần")]
-        [SerializeField] internal float edgeGrow = 1.45f;
+        [Header("Kim bạc trắng (rộng : dài khoảng 1 : 8)")]
+        [Tooltip("Dài, rộng của lõi kim hình giọt dài (cm)")]
+        [SerializeField] internal float needleLength = 80f, needleWidth = 10f;
+        [Tooltip("Quầng lam băng quanh kim: dài, rộng so với lõi")]
+        [SerializeField] internal float glowLength = 1.6f, glowWidth = 3f;
         [Tooltip("Kim thấy ngắn đi khi bay dọc màn hình; giữ lại phần này của chiều dài")]
         [Range(0, 1)] [SerializeField] internal float keepLength = 0.4f;
         [Tooltip("Độ cao lúc rời dây khi cưỡi, khi đi bộ (cm); kim hạ dần như sao băng dropPerTile cm mỗi ô, thấp nhất minLift")]
         [SerializeField] internal float mountLift = 190f, footLift = 140f, dropPerTile = 18f, minLift = 60f;
-        [Tooltip("Số bóng mờ Tuyệt Ảnh bám sau kim (mức Thấp bỏ), cách nhau (ô), độ đậm bóng đầu")]
+        [Tooltip("Số bóng mờ Tuyệt Ảnh bám sau kim (mức Thấp bỏ, Trung bình một), cách nhau (ô), độ đậm bóng đầu")]
         [Range(0, 2)] [SerializeField] internal int ghostCount = 2;
-        [SerializeField] internal float ghostGap = 0.55f, ghostAlpha = 0.42f;
+        [SerializeField] internal float ghostGap = 0.6f, ghostAlpha = 0.5f;
 
-        [Header("Vệt đuôi Tuyệt Ảnh, hạt sao rơi")]
-        [Tooltip("Dài tối đa của vệt (ô): kim bay 45 ô mỗi giây nên vệt 0,2 giây theo thời gian là 9 ô, kẹp theo độ dài")]
-        [SerializeField] internal float trailLength = 2.4f;
-        [Tooltip("Kim dừng thì vệt co về chỗ dừng và mờ trong chừng này giây")]
-        [SerializeField] internal float trailFade = 0.2f;
-        [Tooltip("Bề rộng lõi, quầng của vệt (cm); hai làn kim cách nhau 0,2 ô nên vệt phải mảnh, không thì cả hàng nhòe thành một mảng")]
-        [SerializeField] internal float trailCoreWidth = 3f, trailGlowWidth = 10f;
+        [Header("Dải khói bạc (nét cọ như Liên Xạ Thuật bản 5, mảnh hơn), hạt sao rơi")]
+        [Tooltip("Đời của vệt lõi, dải quầng (giây): mỗi điểm trên đường bay tắt sau chừng này giây kể từ lúc kim đi qua (bản yêu cầu 0,2 giây)")]
+        [SerializeField] internal float coreLife = 0.12f, glowLife = 0.22f;
+        [Tooltip("Bề rộng ở sát kim (cm), thuôn về 0; hai làn kim cách nhau 0,2 ô nên dải phải mảnh, không thì cả hàng nhòe thành một mảng")]
+        [SerializeField] internal float coreWidth = 3.5f, ribbonWidth = 13f;
+        [Tooltip("Ánh sáng chảy: dải lượn lên xuống (cm), bước sóng (ô); không lượn ngang để các làn song song không cắt nhau")]
+        [SerializeField] internal float waveLift = 9f, waveLength = 2.2f;
         [Tooltip("Số hạt sao rơi lại dọc đường bay mỗi kim ở mức Cao (Trung bình 1, Thấp 0); kim ở làn lẻ bớt một")]
         [Range(0, 4)] [SerializeField] internal int sparkles = 2;
         [Tooltip("Đời (giây), cỡ (cm) của hạt sao, cứ chừng này ô đường bay rơi một hạt")]
-        [SerializeField] internal float sparkleLife = 0.25f, sparkleSize = 10f, sparkleEvery = 0.9f;
+        [SerializeField] internal float sparkleLife = 0.3f, sparkleSize = 11f, sparkleEvery = 0.9f;
 
         [Header("Vầng cung lúc mỗi hàng tên rời dây")]
         [Tooltip("Cỡ vầng cung trăng khuyết theo trục dài (cm, khoảng 1,5 lần bề ngang tường tên), bề dày so với trục dài")]

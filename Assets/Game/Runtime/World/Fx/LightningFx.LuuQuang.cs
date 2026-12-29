@@ -32,8 +32,9 @@ namespace LacKiem.Runtime
         sealed class Needle
         {
             public double Id, Owner, Dir, Ox, Oy, Ux, Uy, Hx, Hy, Flown, LastD;
-            public float Lift0, Age, End, TailEnd, Phase; public int Sparkles, Tier; public bool Seen, Pierce;
-            public KiLine Trail; public Tile Edge, Body; public readonly Tile[] Ghost = new Tile[2]; public int NGhost;
+            /// <summary>Độ cao lúc rời dây, tuổi, tuổi lúc dừng (âm là đang bay), tuổi ảo lúc rời dây, tốc (ô mỗi giây)</summary>
+            public float Lift0, Age, End, Age0, V, Phase; public int Sparkles, Tier; public bool Seen, Pierce;
+            public Ribbon Rib; public Tile Shadow, Glow, Core; public readonly Tile[] Ghost = new Tile[2]; public int NGhost;
         }
         readonly Dictionary<double, Needle> lqLive = new Dictionary<double, Needle>();
         readonly List<Needle> needles = new List<Needle>();
@@ -84,7 +85,7 @@ namespace LacKiem.Runtime
 
         static float LqLift(Needle n, double d) => Mathf.Max(LQ.minLift, n.Lift0 - (float)d * LQ.dropPerTile);
 
-        Needle TakeNeedle(Game g, double id, double owner, double dir, double ox, double oy, double ux, double uy)
+        Needle TakeNeedle(Game g, double id, double owner, double dir, double ox, double oy, double ux, double uy, float v, float age0)
         {
             var s = LQ; float unit = Unit();
             if (needles.Count >= s.maxNeedles)
@@ -96,12 +97,12 @@ namespace LacKiem.Runtime
             bool player = g.Player != null && owner == g.Player.Id;
             var n = needleFree.Count > 0 ? needleFree.Pop() : new Needle();
             n.Id = id; n.Owner = owner; n.Dir = dir; n.Ox = ox; n.Oy = oy; n.Ux = ux; n.Uy = uy; n.Hx = ox; n.Hy = oy; n.Flown = 0; n.LastD = 0.3;
-            n.Lift0 = player && !g.Riding ? s.footLift : s.mountLift; n.Age = 0; n.End = -1; n.TailEnd = 0; n.Phase = R01() * 6.283f; n.Seen = true; n.Pierce = false; n.Tier = 0;
+            n.Lift0 = player && !g.Riding ? s.footLift : s.mountLift; n.Age = 0; n.End = -1; n.V = Mathf.Max(1, v); n.Age0 = age0; n.Phase = R01() * 6.283f; n.Seen = true; n.Pierce = false; n.Tier = 0;
             int lvl = FxLevel.Cur;
             n.Sparkles = lvl == FxLevel.CAO ? s.sparkles - (((long)Math.Abs(id)) % 2 == 1 ? 1 : 0) : lvl == FxLevel.TB ? Math.Min(1, s.sparkles) : 0;
-            n.Trail = TakeLine(gLqCore, gLqGlow, s.trailCoreWidth * unit, s.trailGlowWidth * unit, TRAIL_TAPER);
-            n.Edge = TakeTile(matAlpha); n.Body = TakeTile(matAdd);
-            n.NGhost = lvl == FxLevel.THAP ? 0 : Mathf.Clamp(s.ghostCount, 0, n.Ghost.Length);
+            n.Rib = TakeRibbon(gLqGlow, gLqCore, null, RIB_TAPER);
+            n.Shadow = TakeTile(matAlpha); n.Glow = TakeTile(matAdd); n.Core = TakeTile(matAdd);
+            n.NGhost = lvl == FxLevel.THAP ? 0 : lvl == FxLevel.TB ? Mathf.Min(1, s.ghostCount) : Mathf.Clamp(s.ghostCount, 0, n.Ghost.Length);
             for (int i = 0; i < n.NGhost; i++) n.Ghost[i] = TakeTile(matAdd);
             needles.Add(n);
             LqVolley(g, n, player);
@@ -110,7 +111,7 @@ namespace LacKiem.Runtime
 
         void FreeNeedle(Needle n)
         {
-            FreeLine(ref n.Trail); FreeTile(ref n.Edge); FreeTile(ref n.Body);
+            FreeRibbon(ref n.Rib); FreeTile(ref n.Shadow); FreeTile(ref n.Glow); FreeTile(ref n.Core);
             for (int i = 0; i < n.Ghost.Length; i++) FreeTile(ref n.Ghost[i]);
             needleFree.Push(n);
         }
@@ -120,7 +121,6 @@ namespace LacKiem.Runtime
             if (n.End >= 0) return;
             n.End = n.Age;
             n.Flown = Math.Max(0, (n.Hx - n.Ox) * n.Ux + (n.Hy - n.Oy) * n.Uy);
-            n.TailEnd = (float)Math.Max(0, n.Flown - LQ.trailLength);
         }
 
         /// <summary>
@@ -149,8 +149,9 @@ namespace LacKiem.Runtime
             if (!LqActive || p.Hp <= 0) return null;
             double da = Math.Abs(Math.IEEERemainder(fe.Dir - p.Dir, Math.PI * 2));
             if (da > 4 * Math.PI / 180) return null;
-            double ux = Math.Cos(fe.Dir), uy = Math.Sin(fe.Dir), lat = (fe.X - p.X) * -uy + (fe.Y - p.Y) * ux;
-            return TakeNeedle(g, -1, p.Id, fe.Dir, p.X - uy * lat, p.Y + ux * lat, ux, uy);
+            double ux = Math.Cos(fe.Dir), uy = Math.Sin(fe.Dir), lat = (fe.X - p.X) * -uy + (fe.Y - p.Y) * ux, dist = Math.Max(0.5, (fe.X - p.X) * ux + (fe.Y - p.Y) * uy);
+            float v = (float)LacKiem.Data.Skills.ProjV(LacKiem.Data.Skills.SKILL[LUUQUANG]);
+            return TakeNeedle(g, -1, p.Id, fe.Dir, p.X - uy * lat, p.Y + ux * lat, ux, uy, v, (float)(dist / v));
         }
 
         /// <summary>Đạn trúng khớp kim Lưu Quang: cùng hướng (cả hàng cùng hướng) và gần làn nhất; không có thì kim dựng lại cho người chơi</summary>
@@ -191,7 +192,7 @@ namespace LacKiem.Runtime
                         double ux = pr.Vx / v, uy = pr.Vy / v, fly = pr.Skill.Fly.HasValue ? pr.Skill.Range * pr.Skill.Fly.Value : pr.Skill.Range + 1.2;
                         double back = Math.Min(fly, Math.Max(0, fly - pr.Left)), ox = pr.X - ux * back, oy = pr.Y - uy * back;
                         if (!OnScreen(SimW(ox, oy, s.mountLift, unit), 0.4f) && !OnScreen(SimW(pr.X, pr.Y, s.minLift, unit), 0.4f)) continue;
-                        n = TakeNeedle(g, pr.Id, pr.Owner, JsMath.Atan2(pr.Vy, pr.Vx), ox, oy, ux, uy);
+                        n = TakeNeedle(g, pr.Id, pr.Owner, JsMath.Atan2(pr.Vy, pr.Vx), ox, oy, ux, uy, (float)v, (float)(back / v));
                         if (n == null) continue;
                         lqLive[pr.Id] = n;
                     }
@@ -207,53 +208,58 @@ namespace LacKiem.Runtime
                 if (!StepLqFx(lqFx[i], s, dt, unit)) { FreeLqFx(lqFx[i]); lqFx.RemoveAt(i); }
         }
 
+        /// <summary>Chỗ trên dải ở quãng d ô: đường bay của sim hạ dần như sao băng, cộng độ lượn lên xuống (ánh sáng chảy), không lượn ngang</summary>
+        Vector3 NeedleAt(Needle n, double d, float unit, LuuQuangFxSettings s)
+        {
+            float env = Mathf.Clamp01((float)d / 0.8f), w = (float)(d / Mathf.Max(0.2f, s.waveLength)) * 6.2832f;
+            return SimW(n.Ox + n.Ux * d, n.Oy + n.Uy * d, LqLift(n, d) + s.waveLift * env * Mathf.Sin(n.Phase + w), unit);
+        }
+
+        int NeedlePoints(Needle n, Vector3[] p, double head, double tail, float unit, LuuQuangFxSettings s)
+        {
+            double len = head - tail; if (len < 0.03) return 0;
+            int cnt = Mathf.Clamp(Mathf.CeilToInt((float)(len / 0.35)) + 2, 3, p.Length);
+            for (int i = 0; i < cnt; i++) p[i] = NeedleAt(n, head - len * i / (cnt - 1), unit, s);
+            return cnt;
+        }
+
         bool StepNeedle(Needle n, LuuQuangFxSettings s, float dt, float unit)
         {
             n.Age += dt;
-            double flown = Math.Max(0, (n.Hx - n.Ox) * n.Ux + (n.Hy - n.Oy) * n.Uy);
-            float a = 1, tail; bool ended = n.End >= 0;
-            if (!ended) tail = (float)Math.Max(0, flown - s.trailLength);
-            else
-            {
-                float k = (n.Age - n.End) / Mathf.Max(0.02f, s.trailFade);
-                if (k >= 1) return false;
-                tail = Mathf.Lerp(n.TailEnd, (float)flown, EaseOut(k)); a = 1 - k;
-            }
+            bool ended = n.End >= 0;
+            double head = ended ? n.Flown : Math.Max(0, (n.Hx - n.Ox) * n.Ux + (n.Hy - n.Oy) * n.Uy);
+            float ageV = n.Age + n.Age0;
+            // Đuôi của dải bạc, vệt lõi: điểm kim đi qua lâu hơn đời của dải thì tắt (dải nối từ miệng cung rồi co về chỗ trúng)
+            double tGlow = Math.Max(0, n.V * (ageV - s.glowLife)), tCore = Math.Max(0, n.V * (ageV - s.coreLife));
+            if (ended && tGlow >= head && n.Age - n.End > 0.05f) return false;
             int ord = Iso.Order(n.Hx, n.Hy, 11);
-            // Vệt đuôi
-            double len = flown - tail;
-            if (len > 0.02 && a > 0.003f)
-            {
-                var tl = n.Trail; tl.N = 6;
-                for (int i = 0; i < tl.N; i++) { double d = flown - len * i / (tl.N - 1); tl.P[i] = SimW(n.Ox + n.Ux * d, n.Oy + n.Uy * d, LqLift(n, d), unit); }
-                ShowLine(tl, a, s.coreBoost, s.glowBoost, s.glowDarken, ord - 4);
-            }
-            else { n.Trail.Core.enabled = false; n.Trail.Glow.enabled = false; }
-            // Thân kim: viền xanh đậm, thân trắng chói (màu lam băng nhạt đẩy quá 1 nên lõi cháy trắng, mép còn lam)
+            var r = n.Rib;
+            ShowRib(r, 0, NeedlePoints(n, r.P[0], head, tGlow, unit, s), s.ribbonWidth * unit, texBrush, 1, s.glowBoost, ord - 5, s.glowDarken);
+            ShowRib(r, 1, NeedlePoints(n, r.P[1], head, tCore, unit, s), s.coreWidth * unit, texCore, 1, s.coreBoost, ord - 4, 0);
+            // Kim: lõi giọt dài trắng bạc đẩy 2,2, quầng lam băng, bóng mờ mềm bên dưới; chỉ hiện khi đang bay
             float hk = ended ? 1 - Mathf.Clamp01((n.Age - n.End) / 0.04f) : 1;
-            var head = SimW(n.Hx, n.Hy, LqLift(n, flown), unit);
-            var back = SimW(n.Hx - n.Ux * 0.3, n.Hy - n.Uy * 0.3, LqLift(n, flown - 0.3), unit);
-            Vector2 d2 = head - back; float dl = d2.magnitude; Vector2 sd = dl > 1e-5f ? d2 / dl : Vector2.right;
+            var H = NeedleAt(n, head, unit, s); var B = NeedleAt(n, Math.Max(0, head - 0.3), unit, s);
+            Vector2 d2 = H - B; float dl = d2.magnitude; Vector2 sd = dl > 1e-5f ? d2 / dl : Vector2.right;
             float lk = Mathf.Lerp(Mathf.Clamp01(dl / (0.3f * Iso.GROUND)), 1, s.keepLength), ang = Mathf.Atan2(sd.y, sd.x) * Mathf.Rad2Deg;
-            float L = s.needleLength * unit * lk, W = s.needleWidth * unit;
-            var c = head - (Vector3)(sd * (L * 0.5f));
-            Bill(n.Edge, c, 1, ang, L * 1.08f, W * s.edgeGrow); Tint(n.Edge.R, texDiamond, s.edgeColor, hk, 1, ord);
-            Bill(n.Body, c, 1, ang, L, W); Tint(n.Body.R, texDiamond, Color.Lerp(s.glowColor, s.coreColor, 0.45f), hk, s.coreBoost, ord + 1, 0.5f);
-            // Bóng mờ Tuyệt Ảnh: bản sao kim nhạt dần bám sau trên đường bay
+            float L = s.needleLength * unit * lk, W = s.needleWidth * unit, gl = L * s.glowLength, gw = W * s.glowWidth;
+            Bill(n.Shadow, H - (Vector3)(sd * (gl * 0.45f)) + new Vector3(0, 0, 0.01f), 1, ang, gl, gw * 0.8f); Tint(n.Shadow.R, texDot, s.shadowColor, hk, 1, ord);
+            Bill(n.Glow, H - (Vector3)(sd * (gl * 0.45f)), 1, ang, gl, gw); Tint(n.Glow.R, texDot, s.glowColor, 0.75f * hk, s.glowBoost, ord + 1, s.glowDarken);
+            Bill(n.Core, H - (Vector3)(sd * (L * 0.5f)), 1, ang, L, W); Tint(n.Core.R, texDrop, s.coreColor, hk, s.coreBoost, ord + 2);
+            // Bóng mờ Tuyệt Ảnh: bản sao kim nhạt dần trên dải sau kim, còn đọng lúc dải co lại
             for (int k = 0; k < n.NGhost; k++)
             {
                 var gt = n.Ghost[k]; if (gt == null) continue;
-                double gd = flown - s.ghostGap * (k + 1);
-                if (gd < 0.35 || gd < tail || a <= 0.003f) { if (gt.R.enabled) gt.R.enabled = false; continue; }
-                var gh = SimW(n.Ox + n.Ux * gd, n.Oy + n.Uy * gd, LqLift(n, gd), unit);
-                Bill(gt, gh - (Vector3)(sd * (L * 0.5f)), 1, ang, L * 0.95f, W * 1.5f);
-                Tint(gt.R, texDiamond, s.glowColor, s.ghostAlpha * (1 - 0.45f * k) * a * (ended ? 1 - Mathf.Clamp01((n.Age - n.End) / Mathf.Max(0.02f, s.trailFade)) : 1), s.glowBoost, ord - 1 - k, 0.2f);
+                double gd = head - s.ghostGap * (k + 1);
+                if (gd < 0.35 || gd < tGlow) { if (gt.R.enabled) gt.R.enabled = false; continue; }
+                var gh = NeedleAt(n, gd, unit, s);
+                Bill(gt, gh - (Vector3)(sd * (L * 0.5f)), 1, ang, L * 1.1f, W * 2.2f);
+                Tint(gt.R, texDrop, Color.Lerp(s.glowColor, s.coreColor, 0.3f), s.ghostAlpha * (1 - 0.45f * k), s.glowBoost, ord - 1 - k, 0.15f);
             }
-            // Hạt sao rơi lại dọc đường bay
-            while (!ended && n.Sparkles > 0 && flown - n.LastD >= s.sparkleEvery)
+            // Hạt sao rơi lại dọc đường bay (kim trúng giữa hai khung cũng rơi bù)
+            while (n.Sparkles > 0 && head - n.LastD >= s.sparkleEvery)
             {
                 n.LastD += s.sparkleEvery; n.Sparkles--;
-                var at = SimW(n.Ox + n.Ux * n.LastD, n.Oy + n.Uy * n.LastD, LqLift(n, n.LastD), unit) + Iso.Tilt * (new Vector3(Rs(8), Rs(8), Rs(8)) * unit);
+                var at = NeedleAt(n, n.LastD, unit, s) + Iso.Tilt * (new Vector3(Rs(8), Rs(8), Rs(8)) * unit);
                 KiEmit(at, new Vector3(Rs(0.3f), -0.35f, Rs(0.3f)) * (100 * unit), s.sparkleSize * unit * Mathf.Lerp(0.7f, 1.2f, R01()), R01() < 0.5f ? s.coreColor : s.glowColor, s.sparkleLife * Mathf.Lerp(0.8f, 1.2f, R01()));
             }
             return true;

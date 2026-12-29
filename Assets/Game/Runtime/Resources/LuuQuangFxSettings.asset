@@ -15,31 +15,34 @@ MonoBehaviour:
   coreColor: {r: 1, g: 1, b: 1, a: 1}
   glowColor: {r: 0.682, g: 0.933, b: 0.933, a: 1}
   deepColor: {r: 0, g: 0.749, b: 1, a: 1}
-  edgeColor: {r: 0.02, g: 0.1, b: 0.25, a: 0.85}
+  shadowColor: {r: 0.02, g: 0.08, b: 0.2, a: 0.35}
   trailHeadColor: {r: 1, g: 1, b: 1, a: 0.9}
-  trailMidColor: {r: 0.682, g: 0.933, b: 0.933, a: 0.5}
+  trailMidColor: {r: 0.682, g: 0.933, b: 0.933, a: 0.55}
   trailTailColor: {r: 0, g: 0.749, b: 1, a: 0}
   coreBoost: 2.2
   glowBoost: 1.1
   glowDarken: 0.3
-  needleLength: 72
-  needleWidth: 8
-  edgeGrow: 1.45
+  needleLength: 80
+  needleWidth: 10
+  glowLength: 1.6
+  glowWidth: 3
   keepLength: 0.4
   mountLift: 190
   footLift: 140
   dropPerTile: 18
   minLift: 60
   ghostCount: 2
-  ghostGap: 0.55
-  ghostAlpha: 0.42
-  trailLength: 2.4
-  trailFade: 0.2
-  trailCoreWidth: 3
-  trailGlowWidth: 10
+  ghostGap: 0.6
+  ghostAlpha: 0.5
+  coreLife: 0.12
+  glowLife: 0.22
+  coreWidth: 3.5
+  ribbonWidth: 13
+  waveLift: 9
+  waveLength: 2.2
   sparkles: 2
-  sparkleLife: 0.25
-  sparkleSize: 10
+  sparkleLife: 0.3
+  sparkleSize: 11
   sparkleEvery: 0.9
   crescentSize: 230
   crescentThick: 0.45
