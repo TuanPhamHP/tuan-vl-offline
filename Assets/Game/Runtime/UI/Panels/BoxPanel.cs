@@ -27,7 +27,7 @@ namespace LacKiem.Runtime.UI
         /// <summary>Hệ số phóng cửa sổ: máy tính 1,3; dạng tờ (đơn vị tờ 0,8 px CSS) 1,25</summary>
         float K => Sheet ? 1.25f : 1.3f;
         /// <summary>Bề ngang tối thiểu (hai cửa sổ sát nhau); màn rộng hơn thì khung trải hết bề ngang, cửa sổ trái sát lề trái, Hành trang sát lề phải</summary>
-        float MinW => (BW + Jx2Bag.W + (Jx2Bag.ExtOpen ? Jx2Bag.EXT_W : 0)) * K + GAP * 3;
+        float MinW => (BW + Jx2Bag.W) * K + GAP * 3;
         public override float Width => Mathf.Max(MinW, Host?.RoomW ?? 0);
         public override Vector2 SheetBox => new Vector2(Width, Jx2Bag.H * K + 40);
 
@@ -49,7 +49,7 @@ namespace LacKiem.Runtime.UI
         public override void Render(Game g)
         {
             var c = g.C; string why = g.BoxWhy();
-            // Cửa sổ trái sát lề trái, Hành trang (cả cửa sổ Mở rộng) sát lề phải, giữa màn để trống (chủ dự án 24/12/2026)
+            // Cửa sổ trái sát lề trái, Hành trang sát lề phải, giữa màn để trống (chủ dự án 24/12/2026); cột tab túi thay cửa sổ Mở rộng (29/12/2026)
             var row = Row(); row.style.alignItems = Align.FlexStart; row.style.justifyContent = Justify.SpaceBetween; row.style.width = Length.Percent(100);
             row.Add(BoxWin(g).Root);
             var right = Row(); right.style.alignItems = Align.FlexStart; row.Add(right);
@@ -57,11 +57,9 @@ namespace LacKiem.Runtime.UI
             VisualElement Cell(Jx2Bag.Slot s, float size) => Jx2Bag.Cell(g, s, size, Picked(s), false, Act(() => PutSlot(g, s)));
             var tools = new[]
             {
-                new Jx2Bag.Tool { Art = "btn_exbag", X = 12, Tip = "Mở rộng hành trang", Fn = () => { Jx2Bag.ExtOpen = !Jx2Bag.ExtOpen; Host.Refresh(); }, On = true },
-                new Jx2Bag.Tool { Art = "btn_sort", X = 42, Tip = "Tự động sắp xếp", Fn = Act(g.SortBag), On = true },
+                new Jx2Bag.Tool { Art = "btn_sort", X = 12, Tip = "Tự động sắp xếp", Fn = Act(g.SortBag), On = true },
             };
-            var bag = Jx2Bag.Main(g, K, slots, Cell, tools, Host.Close); bag.Root.style.marginLeft = GAP; right.Add(bag.Root);
-            if (Jx2Bag.ExtOpen) { var ext = Jx2Bag.Ext(g, K, slots, Cell, Host.Refresh); ext.Root.style.marginLeft = GAP; right.Add(ext.Root); }
+            var bag = Jx2Bag.Main(g, K, slots, Cell, tools, Host.Close, Host.Refresh); bag.Root.style.marginLeft = GAP; right.Add(bag.Root);
             Body.Add(row);
             // Dòng báo dưới hai cửa sổ, nền tối cho đọc được trên nền game
             string m = Msg ?? Note ?? why;

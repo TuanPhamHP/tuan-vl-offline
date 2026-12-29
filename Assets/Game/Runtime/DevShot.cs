@@ -861,9 +861,10 @@ namespace LacKiem.Runtime
                     // thẻ Bạch Câu Hoàn (soi nút Dùng); "shop-linh+" là tab Ngự Các khóa có sẵn số lượng trong giỏ, "shop-linh!" là trang ngựa cuối của Ngự Các. Chỉ để chụp, không lưu.
                     // "bag!" là Túi đồ có túi Yếu Quyết, túi Mật Tịch, đang xem thẻ một túi; "pouch1" và "pouchall" mở Túi đồ rồi chồng màn mở
                     // túi lên (một túi Thần binh, hoặc Mở hết túi Cực phẩm)
-                    // "bag$" là Túi đồ có đồ thử, đang phân giải nhanh với sáu món đầu đã chọn (soi thanh chọn hàng loạt); hậu tố "%" mở sẵn
-                    // cửa sổ Mở rộng hành trang (Jx2Bag), dùng được với Túi đồ và Thủ khố
-                    LacKiem.Runtime.UI.Jx2Bag.ExtOpen = pidRaw.EndsWith("%");
+                    // "bag$" là Túi đồ có đồ thử, đang phân giải nhanh với sáu món đầu đã chọn (soi thanh chọn hàng loạt); hậu tố "%" lấy đồ
+                    // thử cho đầy hành trang (Game.TestKit) rồi chọn tab túi theo số dấu "%" ("%" túi 1, "%%" túi 2, "%%%" túi 3; Jx2Bag.Tab),
+                    // dùng được với Túi đồ, Thủ khố và sạp
+                    int tabMarks = pidRaw.Length - pidRaw.TrimEnd('%').Length; LacKiem.Runtime.UI.Jx2Bag.Tab = Math.Max(0, tabMarks - 1);
                     string pid = pid0.TrimEnd('+', '#', '!', '$'); bool pick = pid0.EndsWith("+"), goods = pid0.EndsWith("#"), bags = pid0.EndsWith("!"), bulkShot = pid0.EndsWith("$");
                     string pouchShot = pid == "pouch1" || pid == "pouchall" ? pid : null; if (pouchShot != null) pid = "bag";
                     // "arena" là bảng Lôi đài lúc chưa chọn phe, "arena+" là đã vào phe Tống có công trạng; "duel" thoát thử võ công, vào một
@@ -944,6 +945,7 @@ namespace LacKiem.Runtime
                         }
                         else { var mtNpc = LacKiem.Runtime.UI.MatTichPanel.DevSeed(g, pid); yield return NearNpc(app, g, mtNpc); pid = MatTichNguon.ROLE; }
                     }
+                    if (tabMarks > 0 && !bulkShot && !pick) g.TestKit();
                     if (pid == "bag" && bulkShot) { g.TestKit(); LacKiem.Runtime.UI.BagPanel.DevBulk = 2; }
                     if (pid == "bag" && pick) { if (hudKit != null) g.TestKitTiers(KitTiers(hudKit)); else g.TestKit(); LacKiem.Runtime.UI.BagPanel.DevPickFirst = true; }
                     // Có -lk-kit: trước khi chụp bảng Nhân vật, mặc mỗi ô món cuối cùng của ô đó trong túi (bậc nêu sau cùng)

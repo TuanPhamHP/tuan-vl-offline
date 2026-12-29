@@ -33,24 +33,34 @@ namespace LacKiem.Runtime.UI
         public Jx2Win(string frame, float w, float h, float k) : this(frame, w, h, k, 0, 0, 0) { }
 
         /// <summary>
+        /// Cửa sổ rộng w mà tranh khung chỉ phủ artW đầu (Hành trang có cột tab túi đặt sát mép phải khung, chủ dự án chốt 29/12/2026);
+        /// phần còn lại trong suốt
+        /// </summary>
+        public Jx2Win(string frame, float w, float h, float k, float artW) : this(frame, w, h, k, 0, 0, 0, artW) { }
+
+        /// <summary>
         /// Khung kéo cao (Hành trang thêm hàng ô cho cao bằng bảng Nhân vật, chủ dự án 25/12/2026): tranh cắt ở splitY, dải
         /// [splitY, splitY + stripH) lặp thêm extra lần rồi tới phần còn lại của tranh, nên khung cao h + extra × stripH (điểm ảnh gốc)
-        /// mà mép, góc, ô không méo. extra 0 là khung nguyên tranh
+        /// mà mép, góc, ô không méo. extra 0 là khung nguyên tranh. artW dương thì tranh chỉ phủ artW đầu của bề rộng w
         /// </summary>
-        public Jx2Win(string frame, float w, float h, float k, float splitY, float stripH, int extra)
+        public Jx2Win(string frame, float w, float h, float k, float splitY, float stripH, int extra, float artW = 0)
         {
-            K = k; float th = h + Math.Max(0, extra) * stripH;
+            K = k; float th = h + Math.Max(0, extra) * stripH, aw = artW > 0 ? Math.Min(artW, w) : w;
             Root = new VisualElement { pickingMode = PickingMode.Position };
             Root.style.width = w * k; Root.style.height = th * k; Root.style.flexShrink = 0; Root.style.position = Position.Relative;
             var t = Tex(frame);
-            if (t == null) { Root.style.backgroundColor = new Color(0.07f, 0.13f, 0.14f, 0.96f); return; }
+            if (t == null)
+            {
+                var plain = new VisualElement { pickingMode = PickingMode.Ignore }; plain.style.backgroundColor = new Color(0.07f, 0.13f, 0.14f, 0.96f);
+                Place(plain, 0, 0, aw, th); return;
+            }
             var back = new VisualElement { pickingMode = PickingMode.Ignore };
             back.style.backgroundColor = BACK; Ui.Radius(back, 4 * k);
-            Place(back, BACK_IN, BACK_IN, w - BACK_IN * 2, th - BACK_IN * 2);
-            if (extra <= 0) { Piece(t, w, h, 0, 0, h); return; }
-            Piece(t, w, h, 0, 0, splitY);
-            for (int i = 0; i < extra; i++) Piece(t, w, h, splitY, splitY + i * stripH, stripH);
-            Piece(t, w, h, splitY, splitY + extra * stripH, h - splitY);
+            Place(back, BACK_IN, BACK_IN, aw - BACK_IN * 2, th - BACK_IN * 2);
+            if (extra <= 0) { Piece(t, aw, h, 0, 0, h); return; }
+            Piece(t, aw, h, 0, 0, splitY);
+            for (int i = 0; i < extra; i++) Piece(t, aw, h, splitY, splitY + i * stripH, stripH);
+            Piece(t, aw, h, splitY, splitY + extra * stripH, h - splitY);
         }
 
         /// <summary>Một dải cao dh của tranh khung (tranh trải đủ w × h như khung gốc) lấy từ dòng srcY, đặt ở dòng dstY; ngoài dải thì cắt</summary>
@@ -138,6 +148,49 @@ namespace LacKiem.Runtime.UI
             b.RegisterCallback<PointerLeaveEvent>(_ => s.style.scale = new Scale(Vector2.one));
             b.SetEnabled(on); if (!on) b.style.opacity = 0.4f;
             return (Button)Place(b, x, y, size, size);
+        }
+
+        /// <summary>
+        /// Tab túi dọc của Hành trang (chủ dự án chốt 29/12/2026 theo hành trang JX2 bản điện thoại; client JX2 offline không có tranh tab
+        /// túi nên dựng khối bo góc tô màu, đặt tranh túi art của nút Mở rộng hành trang và số túi): đang chọn nền xanh lá viền sáng, túi
+        /// khác nền xám; túi còn khóa thêm ổ khóa (tranh khóa rương) dưới số
+        /// </summary>
+        public Button Tab(float x, float y, float w, float h, bool on, bool locked, string art, string num, string tip, Action fn)
+        {
+            var b = new Button(fn) { text = "", tooltip = tip };
+            b.style.paddingLeft = b.style.paddingRight = b.style.paddingTop = b.style.paddingBottom = 0;
+            b.style.marginLeft = b.style.marginRight = b.style.marginTop = b.style.marginBottom = 0;
+            Color bg = on ? new Color(0.22f, 0.50f, 0.32f, 0.97f) : new Color(0.19f, 0.24f, 0.23f, 0.97f), line = Ui.C(on ? "#a9f0b8" : "#6f7f7b");
+            b.style.backgroundColor = bg;
+            b.style.borderLeftWidth = b.style.borderRightWidth = b.style.borderTopWidth = b.style.borderBottomWidth = 1.5f * K;
+            b.style.borderLeftColor = b.style.borderRightColor = b.style.borderTopColor = b.style.borderBottomColor = line;
+            Ui.Radius(b, 3 * K);
+            b.style.flexDirection = FlexDirection.Column; b.style.alignItems = Align.Center; b.style.justifyContent = Justify.Center;
+            var ic = new VisualElement { pickingMode = PickingMode.Ignore }; var t = Tex(art);
+            if (t != null) { ic.style.backgroundImage = new StyleBackground(t); ic.style.unityBackgroundScaleMode = ScaleMode.ScaleToFit; }
+            ic.style.width = 23 * K; ic.style.height = 26 * K; ic.style.flexShrink = 0; if (locked) ic.style.opacity = 0.55f;
+            b.Add(ic);
+            var l = Ui.UseBold(new Label(num) { pickingMode = PickingMode.Ignore });
+            l.style.fontSize = Mathf.Max(11, 17 * K); l.style.color = Ui.C(on ? "#ffffff" : "#c8d2cf"); l.style.unityTextAlign = TextAnchor.MiddleCenter;
+            l.style.unityTextOutlineColor = Color.black; l.style.unityTextOutlineWidth = 0.18f;
+            l.style.paddingLeft = l.style.paddingRight = l.style.paddingTop = l.style.paddingBottom = 0;
+            l.style.marginLeft = l.style.marginRight = l.style.marginBottom = 0; l.style.marginTop = 2 * K;
+            b.Add(l);
+            if (locked)
+            {
+                var lk = new VisualElement { pickingMode = PickingMode.Ignore }; var lt = Tex("btn_lock_box");
+                if (lt != null) { lk.style.backgroundImage = new StyleBackground(lt); lk.style.unityBackgroundScaleMode = ScaleMode.ScaleToFit; }
+                lk.style.width = 14 * K; lk.style.height = 16 * K; lk.style.marginTop = 2 * K; lk.style.flexShrink = 0;
+                b.Add(lk);
+            }
+            // Rê chuột: tab khác sáng viền lên
+            if (!on)
+            {
+                var hi = Ui.C("#b9d8c4");
+                b.RegisterCallback<PointerEnterEvent>(_ => b.style.borderLeftColor = b.style.borderRightColor = b.style.borderTopColor = b.style.borderBottomColor = hi);
+                b.RegisterCallback<PointerLeaveEvent>(_ => b.style.borderLeftColor = b.style.borderRightColor = b.style.borderTopColor = b.style.borderBottomColor = line);
+            }
+            return (Button)Place(b, x, y, w, h);
         }
 
         /// <summary>Chữ viền đen như ini (BorderColor 0,0,0); font là cỡ ini, nhân K</summary>

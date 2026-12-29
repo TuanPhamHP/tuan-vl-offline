@@ -10,14 +10,14 @@ using static LacKiem.Runtime.UI.Ui;
 namespace LacKiem.Runtime.UI
 {
     /// <summary>
-    /// Túi đồ dựng đúng cửa sổ Hành trang của JX2 (chủ dự án 23/12/2026, Jx2Bag): lưới 5 × 6, hàng nút trên, tiền vàng, bạc, đồng; nút
-    /// Mở rộng mở thêm cửa sổ Mở rộng hành trang (30 ô mỗi trang, lật trang). Sức chứa 60 ô, 90 khi đã dùng món mở rộng (Chars.BagCap);
+    /// Túi đồ dựng đúng cửa sổ Hành trang của JX2 (chủ dự án 23/12/2026, Jx2Bag): lưới 5 × 6, hàng nút trên, tiền vàng, bạc, đồng; cột ba
+    /// tab túi dọc bên phải (30 ô mỗi túi, chủ dự án chốt 29/12/2026). Sức chứa 60 ô, 90 khi đã dùng món mở rộng (Chars.BagCap);
     /// trang bị, dược phẩm, món hàng đều nằm trong ô như JX2. Cạnh cửa sổ là cột thẻ (Side): bấm một món thì hai thẻ so sánh (đang mặc | đồ
     /// mới) kèm nút Mặc, Bán, Phân giải; bình thuốc, món hàng thì thẻ có nút Uống, Dùng, Khảm. Ô Tách và Bày bán của JX2 thành hai ấn
     /// Phân giải hàng loạt và Bán hàng loạt (BulkBar): chạm để chọn nhiều món (phủ tối, dấu tích) rồi làm một lần. Màn hình đủ rộng thì
     /// bảng Nhân vật mở kèm bên trái (PanelHost.SyncSide).
-    /// Máy tính (chủ dự án 25/12/2026): Túi đồ sát lề phải, Nhân vật sát lề trái, đè lên HUD; cửa sổ Hành trang kéo thêm hàng ô cho cao
-    /// bằng bảng Nhân vật (PairH, cỡ ô giữ nguyên); không còn cột thẻ mở sẵn, bấm một món thì thẻ hiện thành modal bên trái túi
+    /// Máy tính (chủ dự án 25/12/2026): Túi đồ sát lề phải, Nhân vật sát lề trái, đè lên HUD; cửa sổ Hành trang phóng to cho cao gần bằng
+    /// bảng Nhân vật (PairH, DeskK); không còn cột thẻ mở sẵn, bấm một món thì thẻ hiện thành modal bên trái túi
     /// (AsideCard) có nút đóng (x). Dạng tờ giữ cột thẻ như cũ.
     /// </summary>
     public sealed class BagPanel : GearPanelBase
@@ -36,21 +36,24 @@ namespace LacKiem.Runtime.UI
         /// <summary>Điện thoại: Hành trang sát mép phải, cột thẻ chi tiết bên trái (chủ dự án 26/12/2026), như máy tính (Edges, AsideLeft)</summary>
         public override bool SheetRight => true;
         public override float FrameH => PairH(Host);
-        /// <summary>Hệ số phóng cửa sổ JX2 trên máy tính</summary>
-        public const float DESK_K = 1.3f;
-        /// <summary>Hệ số phóng cửa sổ JX2: máy tính DESK_K; dạng tờ (đơn vị tờ 0,8 px CSS) 1,25</summary>
-        float K => Sheet ? 1.25f : DESK_K;
-        /// <summary>Số hàng ô của cửa sổ Hành trang: máy tính kéo cao vừa màn (Jx2Bag.Rows), dạng tờ giữ 6 hàng</summary>
-        int Rows => Sheet || Host == null ? Jx2Bag.ROWS : DeskRows(Host);
+        /// <summary>Hệ số phóng cửa sổ JX2 nhỏ nhất và lớn nhất trên máy tính</summary>
+        public const float DESK_K = 1.3f, DESK_K_MAX = 2f;
+        /// <summary>Hệ số phóng cửa sổ JX2: máy tính DeskK; dạng tờ (đơn vị tờ 0,8 px CSS) 1,25</summary>
+        float K => Sheet ? 1.25f : DeskK(Host);
         static int DeskRows(PanelHost host) => Jx2Bag.Rows(host.RoomH - 2, DESK_K);
-        /// <summary>Chiều cao chung của Túi đồ và Nhân vật trên máy tính (đơn vị panel): cửa sổ Hành trang kéo cao vừa màn; 0 khi ở tờ</summary>
+        /// <summary>Chiều cao chung của Túi đồ và Nhân vật trên máy tính (đơn vị panel): theo chiều cao màn, như khi Hành trang còn kéo thêm hàng ô; 0 khi ở tờ</summary>
         public static float PairH(PanelHost host) => host == null || host.Sheet ? 0 : Jx2Bag.Height(DeskRows(host)) * DESK_K + 2;
+        /// <summary>
+        /// Máy tính: Hành trang chỉ còn lưới 30 ô của túi đang chọn (chủ dự án chốt 29/12/2026, tab túi thay cửa sổ Mở rộng), nên phóng cửa sổ
+        /// cho cao vừa PairH, trong khoảng DESK_K tới DESK_K_MAX; ô và chữ to hơn trên màn cao
+        /// </summary>
+        static float DeskK(PanelHost host) => host == null ? DESK_K : UnityEngine.Mathf.Clamp((PairH(host) - 2) / Jx2Bag.H, DESK_K, DESK_K_MAX);
         const float GAP = 6;
         /// <summary>Cột thẻ bên phải (chỉ dạng tờ): hiện khi đang xem một món hoặc đang chọn hàng loạt; máy tính dùng modal (AsideCard)</summary>
         float SideW => Sheet && (Viewing || bulk != 0) ? S_CARD + 16 : 0;
         /// <summary>Cột thẻ một cột cuộn (thẻ đồ mới trên, đang mặc dưới, nút ghim đáy) thay vì hai thẻ cạnh nhau</summary>
-        bool Narrow => Sheet || Jx2Bag.ExtOpen;
-        public override float Width => (Jx2Bag.W + (Jx2Bag.ExtOpen ? Jx2Bag.EXT_W : 0)) * K + SideW + (Sheet ? GAP * 3 : Jx2Bag.ExtOpen ? GAP : 0);
+        bool Narrow => Sheet;
+        public override float Width => Jx2Bag.W * K + SideW + (Sheet ? GAP * 3 : 0);
         public override UnityEngine.Vector2 SheetBox => new UnityEngine.Vector2(Width, Jx2Bag.H * K + 8);
         /// <summary>Đang xem thẻ của một món đồ, một bình thuốc hoặc một món hàng: cột thẻ hiện ra (dạng tờ)</summary>
         bool Viewing => sel != null || potSel != null || goodsSel != null;
@@ -424,7 +427,7 @@ namespace LacKiem.Runtime.UI
                     if (NgoiSao.IsGoods(id) && g.NsLastText != null) { Note = g.NsLastText + more; return; }
                     // Tam Thanh Hoàn, Lục Thần Hoàn: phút còn lại của các quỹ (Game.UyThac.cs)
                     if (UyThac.IsGoods(id)) { Note = g.UtNote(id, done) + more; return; }
-                    if (id == Shops.BAG_EXT_ITEM) { Note = $"Đã mở trang hành trang mở rộng thứ hai: hành trang có {Fmt.Num(Chars.BagCap(g.C))} ô."; Jx2Bag.ExtOpen = true; Jx2Bag.ExtPage = 1; return; }
+                    if (id == Shops.BAG_EXT_ITEM) { Note = $"Đã mở trang hành trang mở rộng thứ hai: hành trang có {Fmt.Num(Chars.BagCap(g.C))} ô."; Jx2Bag.Tab = 2; return; }
                     if (Jx2Books.Usable(id)) { Note = (id == Jx2Books.K_TU_CHAN ? $"Tu vi {Fmt.Num(g.C.TuVi)} / {Fmt.Num(g.TuViMax)}." : "Tọa thiền ở tab Mật tịch của bảng Võ công để hưởng Nhân sâm.") + more; return; }
                     // Chỉ hai viên đan ủy thác mới báo quỹ thời gian ủy thác (trước đây món nào cũng báo, chủ dự án thấy ở Hộp Hên Xui 26/12/2026)
                     if (id == Economy.PILL || id == Economy.PILL_DAI)
@@ -731,21 +734,18 @@ namespace LacKiem.Runtime.UI
 
             var row = Row(); row.style.alignItems = Align.FlexStart;
             var slots = Jx2Bag.Slots(g);
-            // Hàng nút trên của Hành trang JX2: Mở rộng, Tự động sắp xếp, Xem trang bị; ô Tách và Bày bán (game không có tách chồng,
-            // bày bán) thành Phân giải hàng loạt và Bán hàng loạt, vẽ bằng ấn tiên hiệp cho dễ nhận; bán được ở mọi nơi (Game.Sell).
-            // Khóa, Đổi mật mã chưa có nên không đặt
+            // Hàng nút trên của Hành trang JX2: Tự động sắp xếp, Xem trang bị; ô Tách và Bày bán (game không có tách chồng, bày bán) thành
+            // Phân giải hàng loạt và Bán hàng loạt, vẽ bằng ấn tiên hiệp cho dễ nhận; bán được ở mọi nơi (Game.Sell). Nút Mở rộng hành trang
+            // bỏ vì ba tab túi bên phải thay nó (chủ dự án chốt 29/12/2026). Khóa, Đổi mật mã chưa có nên không đặt
             var tools = new[]
             {
-                new Jx2Bag.Tool { Art = "btn_exbag", X = 12, Tip = "Mở rộng hành trang", Fn = () => { Jx2Bag.ExtOpen = !Jx2Bag.ExtOpen; Host.Refresh(); }, On = true },
-                new Jx2Bag.Tool { Art = "btn_sort", X = 42, Tip = "Tự động sắp xếp", Fn = Act(g.SortBag), On = true },
-                new Jx2Bag.Tool { Art = "btn_status", X = 72, Tip = "Xem trang bị", Fn = () => Host.Open("char"), On = true },
-                new Jx2Bag.Tool { Icon = "phan_giai_nhanh", X = 102, Tip = "Phân giải hàng loạt: chạm các món để chọn rồi phân giải một lần", Fn = () => Bulk(bulk == 2 ? 0 : 2), On = c.Bag.Count > 0 },
-                new Jx2Bag.Tool { Icon = "ban_nhanh", X = 132, Tip = "Bán hàng loạt: chạm các món để chọn rồi bán một lần", Fn = () => Bulk(bulk == 1 ? 0 : 1), On = c.Bag.Count > 0 },
+                new Jx2Bag.Tool { Art = "btn_sort", X = 12, Tip = "Tự động sắp xếp", Fn = Act(g.SortBag), On = true },
+                new Jx2Bag.Tool { Art = "btn_status", X = 42, Tip = "Xem trang bị", Fn = () => Host.Open("char"), On = true },
+                new Jx2Bag.Tool { Icon = "phan_giai_nhanh", X = 72, Tip = "Phân giải hàng loạt: chạm các món để chọn rồi phân giải một lần", Fn = () => Bulk(bulk == 2 ? 0 : 2), On = c.Bag.Count > 0 },
+                new Jx2Bag.Tool { Icon = "ban_nhanh", X = 102, Tip = "Bán hàng loạt: chạm các món để chọn rồi bán một lần", Fn = () => Bulk(bulk == 1 ? 0 : 1), On = c.Bag.Count > 0 },
             };
-            int rows = Rows;
-            var main = Jx2Bag.Main(g, K, slots, (s, size) => SlotCell(g, s, size), tools, Host.Close, rows);
+            var main = Jx2Bag.Main(g, K, slots, (s, size) => SlotCell(g, s, size), tools, Host.Close, Host.Refresh);
             row.Add(main.Root);
-            if (Jx2Bag.ExtOpen) { var ext = Jx2Bag.Ext(g, K, slots, (s, size) => SlotCell(g, s, size), Host.Refresh, Jx2Bag.COLS * rows); ext.Root.style.marginLeft = GAP; row.Add(ext.Root); }
             // Cột thẻ chi tiết nằm bên trái Hành trang (chủ dự án 26/12/2026)
             if (SideW > 0) { var side = Side(g, SideW, Jx2Bag.H * K); side.style.marginLeft = 0; side.style.marginRight = GAP; row.Insert(0, side); }
             Body.Add(row);
