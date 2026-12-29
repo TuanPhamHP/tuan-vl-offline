@@ -863,6 +863,9 @@ namespace LacKiem.Runtime
                 float lw = Mathf.Clamp(hi - lo, 240, (t ? 640 : 470) * k);
                 float lx = t ? Mathf.Clamp((W - lw) / 2, lo, Mathf.Max(lo, hi - lw)) : lo;
                 logWrap.style.left = lx; logWrap.style.width = lw;
+                // Máy tính: hàng 8 ô phím tắt vật phẩm ngay dưới khung chat như JX2 (HudItemBar.cs, hud.md mục 8), khung chat đứng trên hàng ô
+                float ibH = ItemBarLayout(lx, logBot, lw, k, t);
+                if (ibH > 0) logBot += ibH + Mathf.Max(4, 6 * k);
             }
             logWrap.style.bottom = logBot;
             float ci = P(42), cb0 = 24 + stickD + P(8);

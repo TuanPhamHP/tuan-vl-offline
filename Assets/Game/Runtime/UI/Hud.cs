@@ -29,7 +29,7 @@ namespace LacKiem.Runtime
         {
             var v = on ? Visibility.Hidden : Visibility.Visible;
             // minimap cũng ẩn: map lôi đài chưa có hình thu nhỏ riêng
-            foreach (var e in new[] { questBox, logWrap, iconGrid, mmFrame, colBox, menuTall, menuLand, menuGrid }) if (e != null) e.style.visibility = v;
+            foreach (var e in new[] { questBox, logWrap, iconGrid, mmFrame, colBox, menuTall, menuLand, menuGrid, obBar }) if (e != null) e.style.visibility = v;
         }
         /// <summary>
         /// Mở Tiểu Thế Giới (TheLucView, lớp phủ kín màn): ẩn cụm chiêu, thuốc nhanh, minimap, bảng nhiệm vụ, nhật ký, hàng icon, khung người
@@ -38,7 +38,7 @@ namespace LacKiem.Runtime
         public void IslandMode(bool on)
         {
             Island = on; var v = on ? Visibility.Hidden : Visibility.Visible;
-            foreach (var e in new[] { questBox, logWrap, iconGrid, mmFrame, colBox, cluster, quick, trBox, menuTall, menuGrid, meBox, stickBase }) if (e != null) e.style.visibility = v;
+            foreach (var e in new[] { questBox, logWrap, iconGrid, mmFrame, colBox, cluster, quick, trBox, menuTall, menuGrid, meBox, stickBase, obBar }) if (e != null) e.style.visibility = v;
             if (on) StickUp();
             if (leapBtn?.El != null) leapBtn.El.style.visibility = v;
             if (!on) IslandPanel(false);
@@ -204,7 +204,7 @@ namespace LacKiem.Runtime
         void BuildHud()
         {
             // Bốn góc, nhật ký, cụm chiêu (HudLayout.cs)
-            BuildCorners(); BuildCast();
+            BuildCorners(); BuildCast(); BuildItemBar();
 
             // Băng chữ giữa màn hình (vào map, lên cấp) và lời nhắc: ở lớp trên cùng, nổi trên tấm hội thoại NPC
             bannerBox = new VisualElement { pickingMode = PickingMode.Ignore }; Abs(bannerBox, 0, 130, 0); bannerBox.style.alignItems = Align.Center;
@@ -399,7 +399,7 @@ namespace LacKiem.Runtime
             Overlay(g, dt, al);
             NpcFrame(g);
             ChatFrame(g); DungeonFrame(g); BattleFrame(g); PartyFrame(g); WorldBossFrame(g); BossSuMonFrame(g); HoangKimFrame(g); PlaceBoxes(); MenuOutside(); PlaceBotTxt(); ChatIcoFrame();
-            CastFrame(g, dt, al);
+            CastFrame(g, dt, al); ItemBarDrag(g);
             FrameFast(g, dt);
             hudT += dt; if (hudT < 0.1f) return; hudT = 0;
             UpdateHud(g);
@@ -417,6 +417,7 @@ namespace LacKiem.Runtime
             if (shopView != null && npcSheet.InShop) { if (shopRev != g.Rev) RenderShop(); }
             else if (npcId != null) { GemSayTick(); if (npcRev != g.Rev) RenderNpc(); }
             PotArt(g, "hp", qHp, ref potHpT); PotArt(g, "mp", qMp, ref potMpT);
+            ItemBarRefresh(g);
         }
 
         /* ---------- Tranh dược phẩm trên nút thuốc nhanh ---------- */

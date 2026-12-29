@@ -309,6 +309,11 @@ namespace LacKiem.Sim
         public TlState TheLuc;
         /// <summary>Phúc Lợi, mục Tiêu Linh Thạch (save bản 29, Game.TieuLinhThach.cs): bộ đếm ngày, tháng và các mốc đã nhận; null là chưa có</summary>
         public SpendState Tlt;
+        /// <summary>
+        /// Hàng 8 ô phím tắt vật phẩm dưới khung chat bản máy tính (save bản 30, Data/OVatPham.cs, Game.OVatPham.cs): mỗi ô là khóa một món dùng
+        /// được ("pot:&lt;dòng&gt;:&lt;cấp&gt;" cho bình thuốc, id món hàng), "" là ô trống; hết món thì ô vẫn giữ gán
+        /// </summary>
+        public List<string> ItemBar;
     }
 
     /// <summary>

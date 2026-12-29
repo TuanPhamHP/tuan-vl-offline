@@ -61,6 +61,8 @@ namespace LacKiem.Runtime
         float hudLeap;
         /// <summary>-lk-desk: chụp HUD và bảng ở chế độ máy tính (không bật cảm ứng, bảng là cửa sổ thường, không phải dạng tờ)</summary>
         bool hudDesk;
+        /// <summary>-lk-obar cùng -lk-hud: soi hàng ô phím tắt vật phẩm dưới khung chat (hud.md mục 8): gán sẵn thuốc, đan, túi quà vào vài ô, một ô hết món</summary>
+        bool hudObar;
         /// <summary>
         /// -lk-wb live,dead cùng -lk-tour (mỗi mục của tour lấy một cảnh theo thứ tự, ví dụ -lk-tour jx102,jx102): cảnh boss thế giới ở map boss
         /// đang đứng (WbSeed). Ảnh đặt tên &lt;tệp&gt;_&lt;map&gt;_wb-&lt;cảnh&gt;.png
@@ -170,6 +172,7 @@ namespace LacKiem.Runtime
                 if (res != null && res.Length == 2 && int.TryParse(res[0], out var rw) && int.TryParse(res[1], out var rh)) { d.hudW = rw; d.hudH = rh; }
                 if (float.TryParse(Arg(a, "-lk-dpr"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var dpr)) d.hudDpr = dpr;
                 d.hudDrops = Array.IndexOf(a, "-lk-drops") >= 0; d.hudKit = Arg(a, "-lk-kit"); d.hudWalk = Array.IndexOf(a, "-lk-walk") >= 0; d.hudDesk = Array.IndexOf(a, "-lk-desk") >= 0;
+                d.hudObar = Array.IndexOf(a, "-lk-obar") >= 0;
                 if (float.TryParse(Arg(a, "-lk-leap"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var lf)) d.hudLeap = lf;
                 d.hudYv = Arg(a, "-lk-yv");
                 d.hudMount = Arg(a, "-lk-mount");
@@ -747,6 +750,14 @@ namespace LacKiem.Runtime
             Quality.Dpr = hudDpr;
 #endif
             app.Hud.SetTouch(!hudDesk); app.View.ZoomIndex = hudZoom;
+            if (hudObar)
+            {
+                // Chỉ để chụp, không lưu (đang Thử võ công): bốn dòng thuốc, Bạch Câu Hoàn, Túi Quà Võ Lâm; ô Cửu Chuyển hết bình để thấy ô mờ
+                var oc = g.C; oc.Pots["hp"][0] = 99; oc.Pots["mp"][1] = 45; oc.Pots["hm"][2] = 12; oc.Pots["cc"][0] = 0;
+                oc.Mats[LacKiem.Data.Shops.MatKey(LacKiem.Data.Economy.PILL, false)] = 3; oc.Mats[LacKiem.Data.Shops.MatKey(LacKiem.Data.TuiQua.ID, false)] = 5;
+                g.ObSet(0, LacKiem.Data.OVatPham.PotKey("hp", 0)); g.ObSet(1, LacKiem.Data.OVatPham.PotKey("mp", 1)); g.ObSet(2, LacKiem.Data.OVatPham.PotKey("hm", 2));
+                g.ObSet(3, LacKiem.Data.OVatPham.PotKey("cc", 0)); g.ObSet(4, LacKiem.Data.Economy.PILL); g.ObSet(5, LacKiem.Data.TuiQua.ID);
+            }
             if (hudMount != null) { yield return MountShots(app); yield break; }
             if (hudOrn != null) { yield return OrnShots(app); yield break; }
             if (hudDmg) { yield return DmgShots(app); yield break; }

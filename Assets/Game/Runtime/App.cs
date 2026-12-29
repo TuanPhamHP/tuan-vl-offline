@@ -44,6 +44,8 @@ namespace LacKiem.Runtime
         Vector2? hold; float holdT;
         /// <summary>Phím tắt chiêu, cùng thứ tự với Game.HOTKEYS</summary>
         static readonly Key[] HOTKEYS = { Key.Q, Key.W, Key.E, Key.R, Key.A, Key.S, Key.D, Key.F, Key.Z, Key.X, Key.C };
+        /// <summary>Phím của 8 ô phím tắt vật phẩm dưới khung chat, cùng thứ tự với OVatPham.KEYS (hàng số 3 tới 0)</summary>
+        static readonly Key[] ITEM_KEYS = { Key.Digit3, Key.Digit4, Key.Digit5, Key.Digit6, Key.Digit7, Key.Digit8, Key.Digit9, Key.Digit0 };
 
         public static double NowMs() => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
 
@@ -651,6 +653,8 @@ namespace LacKiem.Runtime
                 if (kb.f3Key.wasPressedThisFrame) g.SetBar(2); if (kb.f4Key.wasPressedThisFrame) g.SetBar(3);
                 if (kb.digit1Key.wasPressedThisFrame) Pot("hp");
                 if (kb.digit2Key.wasPressedThisFrame) Pot("mp");
+                // 3 tới 0: dùng món ở hàng ô phím tắt vật phẩm (HudItemBar.cs, Game.ObUse)
+                for (int i = 0; i < ITEM_KEYS.Length; i++) if (kb[ITEM_KEYS[i]].wasPressedThisFrame) Hud.UseItemSlot(i);
                 if (kb.spaceKey.wasPressedThisFrame) ToggleBot();
                 // H: lên, xuống ngựa (đang lên thì thôi)
                 if (kb.hKey.wasPressedThisFrame) RideKey();

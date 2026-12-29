@@ -42,7 +42,7 @@ namespace LacKiem.Sim
         static JsMap<List<double>> StartPots() { var m = PotMap(); m["hp"][0] = 10; m["mp"][0] = 6; return m; }
 
         /// <summary>Phiên bản cấu trúc save. Đổi cấu trúc Char thì tăng SAVE_V và thêm bước migrate trong SaveFile.cs.</summary>
-        public const double SAVE_V = 29;
+        public const double SAVE_V = 30;
         /// <summary>
         /// Hành trang theo JX2 (chủ dự án chốt 23/12/2026): mỗi trang 5 × 6 = BAG_PAGE ô (ini update_c/4b7593bb hành trang, 0fd2045a mở rộng
         /// hành trang). Có sẵn trang chính và trang mở rộng thứ nhất (BAG_BASE ô); trang mở rộng thứ hai (+BAG_EXT) mở bằng món
@@ -121,6 +121,7 @@ namespace LacKiem.Sim
                 Mounts = new List<string>(), Mount = "", Riding = false,
                 Books = new List<Book>(), BookOn = 0, BookPhu = 0, TuVi = 0, TuViT = 0, SamTieu = 0, SamDai = 0, LuyenKy = false, LichLuyen = 0, KyYeu = new List<CvNote>(),
                 Tlt = new SpendState(),
+                ItemBar = LacKiem.Data.OVatPham.New(),
             };
         }
         /// <summary>Chỗ xuất phát của nhân vật mới: điểm vào của thành HOME (map JX2), hoặc điểm tới của Lạc Hà Trấn ở thế giới cũ</summary>

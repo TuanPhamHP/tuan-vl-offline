@@ -179,7 +179,7 @@ namespace LacKiem.Runtime.UI
 
         void PickPot(string k, int t)
         {
-            string id = k + t; potSel = potSel == id ? null : id; sel = null; goodsSel = null; Msg = null; Note = null; Host.Refresh();
+            string id = k + t; potSel = potSel == id ? null : id; sel = null; goodsSel = null; obPick = false; Msg = null; Note = null; Host.Refresh();
         }
 
         /// <summary>Chuột phải lên ô yếu quyết: khảm ngay vào cuốn đang mang như JX2 (điện thoại dùng nút Khảm trên thẻ)</summary>
@@ -194,7 +194,7 @@ namespace LacKiem.Runtime.UI
 
         void PickGoods(string id)
         {
-            goodsSel = goodsSel == id ? null : id; useN = 1; sel = null; potSel = null; Msg = null; Note = null; Host.Refresh();
+            goodsSel = goodsSel == id ? null : id; useN = 1; sel = null; potSel = null; obPick = false; Msg = null; Note = null; Host.Refresh();
         }
 
         /// <summary>
@@ -774,6 +774,9 @@ namespace LacKiem.Runtime.UI
                 box = GearUi.Modal(potSel != null ? "Dược phẩm" : "Vật phẩm", Unsel, S_CARD + 20);
                 var sc = GearUi.ScrollMax(maxH); box.Add(sc);
                 sc.Add(potSel != null ? PotCard(g, S_CARD) : GoodsCard(g, S_CARD));
+                // Máy tính: gán món vào hàng ô phím tắt vật phẩm dưới khung chat
+                string obKey = potSel != null ? OVatPham.PotKey(potSel.Substring(0, 2), potSel[2] - '0') : goodsSel;
+                if (!Quality.Touch && OVatPham.Bindable(obKey)) sc.Add(ObBindRow(g, obKey));
             }
             string m = Msg ?? Note;
             if (box == null)
@@ -797,13 +800,54 @@ namespace LacKiem.Runtime.UI
                 string k = s.PotK; int t = s.PotT;
                 var pc = GearUi.PotCell(g, k, t, potSel == k + t, () => { if (bulk == 0) PickPot(k, t); }, size);
                 if (bulk != 0) pc.style.opacity = 0.5f;
+                else DragToBar(pc, OVatPham.PotKey(k, t));
                 return pc;
             }
             string id = s.Goods;
             var gc = GearUi.GoodsCell(g, id, goodsSel == id, () => { if (bulk == 0) PickGoods(id); }, size);
             if (bulk != 0) gc.style.opacity = 0.5f;
             else if (Jx2Books.JueOfKey(id) > 0) gc.RegisterCallback<PointerUpEvent>(ev => { if (ev.button == 1) JueRight(g, id); });
+            else if (OVatPham.GoodsBindable(id)) DragToBar(gc, id);
             return gc;
+        }
+
+        /// <summary>Ô bình thuốc, ô món dùng được: bấm xuống rồi kéo thả lên hàng ô phím tắt dưới khung chat là gán (HudItemBar.cs, chỉ máy tính)</summary>
+        void DragToBar(VisualElement cell, string key)
+        {
+            if (Quality.Touch) return;
+            cell.RegisterCallback<PointerDownEvent>(ev => { if (ev.button == 0) App?.Hud?.ItemDragArm(key); }, TrickleDown.TrickleDown);
+        }
+
+        /// <summary>Đang mở hàng chọn ô của nút "Gán phím tắt" trên thẻ món</summary>
+        bool obPick;
+
+        /// <summary>
+        /// Nút "Gán phím tắt" dưới thẻ dược phẩm, món dùng được (chỉ máy tính, hud.md mục 8): bấm thì hiện 8 ô theo phím 3 tới 0, chọn ô là gán
+        /// (Game.ObSet; ô đang có món khác thì thay), ô đang giữ món này tô đậm, bấm lại là gỡ (Game.ObClear)
+        /// </summary>
+        VisualElement ObBindRow(Game g, string key)
+        {
+            var box = new VisualElement(); box.style.marginTop = 6; box.style.flexShrink = 0;
+            int at = g.ObSlotOf(key); string name = OVatPham.Name(key);
+            box.Add(Btn(at >= 0 ? "Gán phím tắt (đang ở phím " + OVatPham.KEYS[at] + ")" : "Gán phím tắt", () => { obPick = !obPick; Msg = null; Note = null; Host.Refresh(); }, "#2d3a5a", 14));
+            if (!obPick) return box;
+            var row = new VisualElement(); row.style.flexDirection = FlexDirection.Row; row.style.flexWrap = Wrap.Wrap; row.style.justifyContent = Justify.SpaceBetween; row.style.marginTop = 2;
+            for (int i = 0; i < OVatPham.N; i++)
+            {
+                int s = i; string cur = g.ObKey(i);
+                var b = Btn(OVatPham.KEYS[i], Act(() =>
+                {
+                    if (s == at) { g.ObClear(s); Note = "Đã gỡ " + name + " khỏi phím " + OVatPham.KEYS[s] + "."; return; }
+                    string why = g.ObSetWhy(s, key); if (why != null || !g.ObSet(s, key)) { Fail(why ?? "Chưa gán được lúc này."); return; }
+                    Note = "Đã gán " + name + " vào phím " + OVatPham.KEYS[s] + (cur != "" ? ", thay " + OVatPham.Name(cur) + "." : "."); obPick = false;
+                }), s == at ? "#5a3a18" : cur != "" ? "#3a3222" : "#24201a", 14);
+                b.style.width = Length.Percent(23); b.style.marginLeft = b.style.marginRight = 0; b.style.marginTop = 3;
+                row.Add(b);
+            }
+            box.Add(row);
+            var tip = Lbl("Chọn ô để gán, ô tô đậm đang giữ món này và bấm lại là gỡ. Ô sẫm vừa đã có món khác. Cũng kéo được món từ hành trang thả vào hàng ô dưới khung chat; chuột phải lên ô là gỡ.", 11, Theme.TX3);
+            tip.style.whiteSpace = WhiteSpace.Normal; tip.style.marginTop = 4; box.Add(tip);
+            return box;
         }
 
         /// <summary>

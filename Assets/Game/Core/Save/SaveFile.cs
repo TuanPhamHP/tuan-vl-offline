@@ -334,6 +334,28 @@ namespace LacKiem.Save
             }
             c["v"] = 28.0;
         }
+        /// <summary>Bản 29 lên 30: thêm hàng ô phím tắt vật phẩm (Char.ItemBar, Data/OVatPham.cs), mọi ô trống</summary>
+        static void V29to30(JObject c)
+        {
+            var a = new JArray(); for (int i = 0; i < OVatPham.N; i++) a.Add("");
+            c["itemBar"] = a; c["v"] = 30.0;
+        }
+        /// <summary>
+        /// Hàng ô phím tắt vật phẩm: không phải mảng thì đủ ô trống; đúng OVatPham.N ô (thừa thì cắt, thiếu thì bù ô trống); ô không phải chuỗi hay
+        /// giữ khóa lạ (bình không có trong bảng thuốc, món không có thẻ) thì trống; một khóa chỉ giữ ở ô đầu tiên
+        /// </summary>
+        static void FixItemBar(JObject c)
+        {
+            var src = c["itemBar"] as JArray; var a = new JArray(); var seen = new HashSet<string>();
+            for (int i = 0; i < OVatPham.N; i++)
+            {
+                var t = src != null && i < src.Count ? src[i] : null;
+                string k = t != null && t.Type == JTokenType.String ? t.Value<string>() : "";
+                if (!OVatPham.Known(k) || !seen.Add(k)) k = "";
+                a.Add(k);
+            }
+            c["itemBar"] = a;
+        }
         static JArray PotRowNew(string k) { var a = new JArray(); for (int i = 0; i < Math.Max(1, Economy.PotTiers(k)); i++) a.Add(0.0); return a; }
         /// <summary>
         /// Bình thuốc trong hành trang (pots) hay rương (boxPots, Game.BoxPots.cs) của save bản 28: đủ bốn dòng Economy.POT_KINDS, mỗi dòng đủ
@@ -775,6 +797,7 @@ namespace LacKiem.Save
                 if (Num(c["v"]) < 27) V26to27(c);
                 if (Num(c["v"]) < 28) V27to28(c);
                 if (Num(c["v"]) < 29) V28to29(c);
+                if (Num(c["v"]) < 30) V29to30(c);
                 // Bù trường thiếu cho save đang ở bản mới nhất nhưng thiếu dữ liệu
                 var bot = (JObject)Json.ParseTree(Json.Stringify(BotConfig.DefaultBot()));
                 if (c["bot"] is JObject ob) foreach (var p in ob.Properties()) bot[p.Name] = p.Value.DeepClone();
@@ -789,6 +812,7 @@ namespace LacKiem.Save
                 else { var keepLp = new JArray(); foreach (var x in (JArray)c["pearlBag"]) if (x is JObject) keepLp.Add(x); c["pearlBag"] = keepLp; }
                 AddBooks(c);
                 FixPots(c, "pots");
+                FixItemBar(c);
                 if (Nullish(c["daily"])) c["daily"] = new JObject { ["day"] = 0.0, ["deaths"] = 0.0, ["tk"] = 0.0 };
                 if (Nullish(c["epoch"])) c["epoch"] = nowMs;
                 FixSumon(c);
