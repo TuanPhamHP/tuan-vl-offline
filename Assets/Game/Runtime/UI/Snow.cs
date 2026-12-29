@@ -8,9 +8,9 @@ namespace LacKiem.Runtime.UI
     /// Tuyết rơi phủ màn hình (chủ dự án chốt 29/12/2026): hạt nhỏ, lác đác, phần lớn là chấm tròn mềm nhiều cỡ, một phần tám là bông tuyết
     /// sáu cánh rất nhỏ. Hạt rơi chéo nhẹ theo gió, lắc ngang hình sin, hạt to rơi nhanh và đậm hơn hạt nhỏ để có chiều sâu, ra khỏi màn thì
     /// quay vòng lên mép trên.
-    /// Một VisualElement tự vẽ bằng lưới có màu theo đỉnh (generateVisualContent, không texture, không Painter2D): chấm là quạt hai vòng 8 đoạn,
+    /// Một VisualElement tự vẽ bằng lưới có màu theo đỉnh (generateVisualContent, không texture, không Painter2D): chấm là quạt hai vòng 12 đoạn,
     /// lõi đặc mờ dần ra mép nên mềm mà không cần khử răng cưa; cánh là hình nêm có sống đặc, hai mép trong suốt. Mảng hạt cố định MAX phần tử,
-    /// mỗi khung chỉ tính lại vị trí rồi ghi lưới, không cấp phát. Chi phí ước: nhiều nhất khoảng 2.600 đỉnh, 8.600 chỉ số mỗi khung (100 hạt,
+    /// mỗi khung chỉ tính lại vị trí rồi ghi lưới, không cấp phát. Chi phí ước: nhiều nhất khoảng 3.500 đỉnh, 12.200 chỉ số mỗi khung (100 hạt,
     /// bông tuyết có nhánh), dưới 0,1 ms CPU; lưới gộp lượt vẽ với giao diện, hạt chỉ vài điểm ảnh nên GPU gần như không tốn.
     /// Số hạt theo diện tích màn tính bằng điểm CSS (bản web) hay dp (bản cài): BASE hạt cho 1600 × 900, máy tính khoảng 60 tới 100, điện
     /// thoại xoay ngang khoảng 56; mức hiệu ứng Thấp (FxLevel) còn một nửa. Cỡ hạt 1,5 tới 4 điểm CSS nhân theo Cỡ giao diện (Quality.UiScale).
@@ -44,7 +44,7 @@ namespace LacKiem.Runtime.UI
         const byte CR = 245, CG = 250, CB = 255;
 
         /// <summary>Số đoạn của chấm tròn; một chấm DOT_V đỉnh, DOT_I chỉ số (quạt lõi cộng vành mờ)</summary>
-        const int SEG = 8, DOT_V = 1 + 2 * SEG, DOT_I = SEG * 3 + SEG * 6;
+        const int SEG = 12, DOT_V = 1 + 2 * SEG, DOT_I = SEG * 3 + SEG * 6;
         /// <summary>Đỉnh, chỉ số của một hình nêm (cánh, nhánh)</summary>
         const int WEDGE_V = 4, WEDGE_I = 6;
         static readonly float[] COS = new float[SEG], SIN = new float[SEG];
@@ -115,7 +115,7 @@ namespace LacKiem.Runtime.UI
             ref var p = ref f[i];
             bool star = i % STAR_EVERY == STAR_AT;
             // Hạt xa (nhỏ, chậm, mờ) nhiều hơn hạt gần
-            float d = star ? R(0.45f, 0.95f) : Mathf.Pow(R(0, 1), 1.6f);
+            float d = star ? R(0.45f, 0.95f) : Mathf.Pow(R(0, 1), 1.25f);
             p.Star = star; p.D = d;
             p.U = R(-WRAP, 1 + WRAP);
             p.V = any ? R(-WRAP, 1) : R(-2 * WRAP, -WRAP * 0.5f);
@@ -124,8 +124,8 @@ namespace LacKiem.Runtime.UI
             p.Sw = Mathf.Lerp(4, 12, d) * R(0.7f, 1.2f);
             p.Wf = Mathf.Lerp(0.6f, 1.3f, d) * R(0.8f, 1.2f);
             p.Ph = R(0, TAU);
-            p.Size = star ? R(5, 7.5f) : Mathf.Lerp(1.5f, 4, d);
-            p.A = star ? Mathf.Lerp(0.45f, 0.75f, d) : Mathf.Lerp(0.38f, 0.8f, d) * R(0.92f, 1);
+            p.Size = star ? R(6, 9) : Mathf.Lerp(1.5f, 4, d);
+            p.A = star ? Mathf.Lerp(0.55f, 0.8f, d) : Mathf.Lerp(0.38f, 0.8f, d) * R(0.92f, 1);
             p.Rot = R(0, ARM); p.Rs = R(0.35f, 0.9f) * (rng.Next(2) == 0 ? -1 : 1);
         }
 
@@ -143,7 +143,7 @@ namespace LacKiem.Runtime.UI
             n = Mathf.Clamp(k, 0, MAX);
             uiK = Mathf.Clamp(Quality.UiScale / 0.8f, 0.8f, 1.5f);
             // Nhánh phụ trên cánh chỉ đọc được khi bông nhỏ nhất có bán kính từ 5 điểm ảnh thật (màn dpr cao); màn thường chỉ vẽ sáu cánh
-            branches = 2.5f * uiK * dpr >= 5;
+            branches = 3 * uiK * dpr >= 5;
         }
 
         void Tick()
@@ -185,8 +185,8 @@ namespace LacKiem.Runtime.UI
             int sv = DOT_V + 6 * WEDGE_V + (branches ? 12 * WEDGE_V : 0), si = DOT_I + 6 * WEDGE_I + (branches ? 12 * WEDGE_I : 0);
             var mw = m.Allocate(dots * DOT_V + stars * sv, dots * DOT_I + stars * si);
             int b = 0;
-            // Đơn vị panel cho một điểm CSS ở Cỡ giao diện hiện tại; sống cánh rộng ít nhất 0,6 điểm ảnh thật mỗi bên
-            float k = unit * uiK, wMin = 0.6f * pxUnit;
+            // Đơn vị panel cho một điểm CSS ở Cỡ giao diện hiện tại; sống cánh rộng ít nhất 0,9 điểm ảnh thật mỗi bên
+            float k = unit * uiK, wMin = 0.9f * pxUnit;
             for (int i = 0; i < n; i++)
             {
                 ref var p = ref f[i];
@@ -194,13 +194,13 @@ namespace LacKiem.Runtime.UI
                 byte a = (byte)(p.A * 255);
                 if (!p.Star)
                 {
-                    // Bán kính ngoài 0,72 đường kính: độ đậm còn một nửa ở khoảng giữa nên hạt trông đúng cỡ Size
-                    Dot(mw, ref b, x, y, p.Size * 0.72f * k, a);
+                    // Bán kính ngoài 0,64 đường kính: độ đậm còn một nửa ở khoảng 0,8 bán kính nên hạt trông đúng cỡ Size
+                    Dot(mw, ref b, x, y, p.Size * 0.64f * k, a);
                     continue;
                 }
-                float R = p.Size * 0.5f * k, w = Mathf.Max(R * 0.16f, wMin);
-                Dot(mw, ref b, x, y, R * 0.42f, a);
-                var cTip = Col((byte)(a * 0.55f)); var cBase = Col(a);
+                float R = p.Size * 0.5f * k, w = Mathf.Max(R * 0.18f, wMin);
+                Dot(mw, ref b, x, y, R * 0.38f, a);
+                var cTip = Col((byte)(a * 0.65f)); var cBase = Col(a);
                 float ca = Mathf.Cos(p.Rot), sa = Mathf.Sin(p.Rot);
                 for (int j = 0; j < 6; j++)
                 {
@@ -225,12 +225,12 @@ namespace LacKiem.Runtime.UI
 
         static void T(MeshWriteData mw, int a, int b, int c) { mw.SetNextIndex((ushort)a); mw.SetNextIndex((ushort)b); mw.SetNextIndex((ushort)c); }
 
-        /// <summary>Chấm tròn mềm bán kính r: lõi độ đậm a, vòng giữa 80%, mép ngoài trong suốt (tam giác theo chiều kim đồng hồ trên màn)</summary>
+        /// <summary>Chấm tròn mềm bán kính r: lõi độ đậm a, vòng ở 0,55 bán kính 90%, mép ngoài trong suốt (tam giác theo chiều kim đồng hồ trên màn)</summary>
         static void Dot(MeshWriteData mw, ref int b, float x, float y, float r, byte a)
         {
-            var c1 = Col((byte)(a * 0.8f)); var c2 = Col(0);
+            var c1 = Col((byte)(a * 0.9f)); var c2 = Col(0);
             V(mw, x, y, Col(a));
-            float h = r * 0.5f;
+            float h = r * 0.55f;
             for (int k = 0; k < SEG; k++) V(mw, x + COS[k] * h, y + SIN[k] * h, c1);
             for (int k = 0; k < SEG; k++) V(mw, x + COS[k] * r, y + SIN[k] * r, c2);
             for (int k = 0; k < SEG; k++)
