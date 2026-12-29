@@ -19,7 +19,7 @@ Lần build đầu lâu vì phải nhập lại texture cho WebGL và bật LTO.
 
 Trước khi build, `BuildWeb.Kits()` dựng đồng bộ các kit bản web dùng (BeastKit, HeroKit, ActorKit) và in số mục mỗi kit vào log (dòng `[LacKiem] Kit trong Resources: …`); thiếu HeroKit hay ActorKit thì dừng build. NatureKit và bộ thử Elf không dựng ở đây vì bản web không mang chúng: ngay trước `BuildPlayer`, `WebTam.Move()` chuyển tạm các tài nguyên thế giới cũ ra khỏi Resources, `BuildPlayer` xong (kể cả lỗi) thì `WebTam.Restore()` trả về (danh sách và lý do ở mục 4). `Configure()` đặt Instancing Variants = Keep All để cây cỏ vẽ instanced không bị mất biến thể shader.
 
-Cài đặt chính: nén Brotli có Decompression Fallback, tên tệp là mã băm, Data Caching, Code Optimization Disk Size with LTO, Strip Engine Code, Managed Stripping Medium (`Assets/Game/link.xml` giữ `LacKiem.Core`, `LacKiem.Runtime`, `Newtonsoft.Json`), IL2CPP Optimize Size, exception "Explicitly Thrown Only", chỉ WebGL2, bộ nhớ WebAssembly bắt đầu 256 MB, trần 1 GB, tăng theo cấp số (Safari iOS), template `Assets/WebGLTemplates/LacKiem` (toàn màn hình, thanh tải, service worker `sw.js`, độ phân giải vẽ tối đa `devicePixelRatio` 2 và điện thoại tự hạ về 1,5 khi 5 giây đầu dưới 40 khung/giây, hộp lỗi tiếng Việt có nội dung lỗi thật và nút Tải lại).
+Cài đặt chính: nén Brotli có Decompression Fallback, tên tệp là mã băm, Data Caching, Code Optimization Disk Size with LTO, Strip Engine Code, Managed Stripping Medium (`Assets/Game/link.xml` giữ `LacKiem.Core`, `LacKiem.Runtime`, `Newtonsoft.Json`), IL2CPP Optimize Size, exception "Explicitly Thrown Only", chỉ WebGL2, bộ nhớ WebAssembly bắt đầu 256 MB, trần 1 GB, tăng theo cấp số (Safari iOS), template `Assets/WebGLTemplates/LacKiem` (toàn màn hình, thanh tải, service worker `sw.js`, manifest và icon để cài thành ứng dụng (mục 6), độ phân giải vẽ tối đa `devicePixelRatio` 2 và điện thoại tự hạ về 1,5 khi 5 giây đầu dưới 40 khung/giây, hộp lỗi tiếng Việt có nội dung lỗi thật và nút Tải lại).
 
 Decompression Fallback là đánh đổi có chủ ý, và trên Cloudflare nó là đường chạy thật. Dù `_headers` ghi `Content-Encoding: br`, Workers static assets vẫn nén thêm một lớp br lên tệp `.unityweb` lúc gửi; trình duyệt chỉ gỡ lớp ngoài đó và nhận lại đúng bytes trên đĩa, còn nguyên lớp nén của Unity (đo 25/12/2026 trên wasm, framework và các phần data: gỡ lớp ngoài ra đúng cỡ tệp, đầu tệp vẫn là dấu `UnityWeb Compressed Content (brotli)`). Chỉ các tệp mà `_headers` ghi `Content-Encoding: br` mới bị thêm lớp này; gói `StreamingAssets`, tệp tsv không có dòng đó thì Cloudflare gửi nguyên, có `Content-Length`. Vì vậy loader luôn giải nén wasm, framework bằng JavaScript (trong Worker), template giải nén các phần data bằng `brotli.js` (mục 4); game vẫn mở, chỉ chậm hơn so với trình duyệt tự giải nén. Cái giá của fallback là tệp mang đuôi `.unityweb`, loader nặng thêm bộ giải nén và không dùng WebAssembly streaming.
 
@@ -121,3 +121,40 @@ Kết quả ngày 25/12/2026: tệp data nén từ 25,26 MiB (gốc 38,47 MiB, p
 - Data Caching bật thật từ 25/12/2026. Trước đó UnityCache không lưu gì: loader gọi `cacheControl` của template với đường dẫn tương đối `Build/…`, mà regex cũ `/\/Build\//` đòi dấu `/` đứng trước nên trả `no-store`. Regex giờ là `/(^|\/)Build\//`; UnityWebRequest của game (`StreamingAssets`, `/api`) cũng hỏi hàm này và vẫn nhận `no-store`. `productVersion` trong template là `PRODUCT_VERSION` nối 8 ký tự đầu mã băm tên tệp data và wasm (ví dụ `1.0-c29d2bcc50c95409`): mỗi lần mở, UnityCache xóa mọi mục mang version khác, nên máy người chơi chỉ giữ bản build đang chạy (khoảng 47 MiB: data đã giải nén 38 MiB, wasm, framework). Giá trị này chỉ UnityCache đọc; save (`/idbfs`) và `Application.version` không phụ thuộc nó. Soi bằng log `[UnityCache] … served from the browser cache` hay IndexedDB `UnityCache` (store `RequestMetaDataStore`, trường `version`). Cảnh báo `[UnityCache] Response is served without Content-Length header` đến từ phản hồi Cloudflare nén lúc gửi (wasm, framework, gửi chunked không có `Content-Length`), chỉ làm thanh tải của tệp đó ước lượng sai; `Response` ghép của các phần data có `Content-Length` nên không gây cảnh báo.
 - `sw.js` lưu gói `StreamingAssets` theo đường dẫn bỏ phần `?v=<buildGUID>`, nên bản build mới đè bản cũ (trước đó mỗi bản build chồng thêm vài chục MB trên máy người chơi). Khi bản `sw.js` này kích hoạt trên máy đã có bản cũ, nó xóa các mục `.unityweb` và chuyển mục có `?v=` sang khóa mới (mục thêm sau đè mục trước). Mục khác (kể cả `/api/*` dạng GET) vẫn lưu theo cả địa chỉ như cũ.
 - Đổi cài đặt build thì sửa `BuildWeb.Configure()`, đừng sửa tay trong Player Settings vì lần build sau sẽ ghi đè.
+
+## 6. Cài thành ứng dụng (PWA)
+
+Từ 29/12/2026 bản web cài được thành ứng dụng trên Android; chủ dự án chốt chỉ làm PWA, không khóa xoay. Trước đó Chrome Android chỉ cho "Tạo lối tắt" và báo "Không thể cài đặt ứng dụng này", vì trang có `sw.js` và meta `theme-color` nhưng không có manifest (tệp 404) và không có icon 192, 512.
+
+**Tiêu chí cài đặt của Chrome.** Trang mở qua https (hay `localhost`) và có `<link rel="manifest">` trỏ tới manifest hợp lệ: có `name` hoặc `short_name`, `start_url`, `display` là `fullscreen`, `standalone` hay `minimal-ui`, icon PNG 192 và 512, không có `prefer_related_applications: true`. Chrome bản mới không còn bắt buộc service worker có fetch handler, nhưng `sw.js` sẵn có đủ điều đó (mục 5).
+
+**Tệp.** Mọi tệp nằm trong khuôn `Assets/WebGLTemplates/LacKiem/` cạnh `index.html` và `sw.js`; Unity chép mọi tệp của khuôn (trừ `.meta`) sang `Build/web/`, `BuildWeb.cs` không có bước lọc nào.
+
+| Tệp | Nội dung |
+|---|---|
+| `manifest.webmanifest` | Tên "Lạc Hà Kiếm Ký", tên ngắn "Lạc Hà" (nhãn dưới biểu tượng), `id`, `start_url`, `scope` đều là `./`, `display: fullscreen` kèm `display_override` fullscreen rồi standalone, `background_color` và `theme_color` `#140f0c` như nền trang, `lang: vi`. Không đặt `orientation`, vì game giữ cả bố cục dọc lẫn ngang. Unity tiền xử lý tệp này như `index.html` (khuôn PWA mẫu của Unity có biến `{{{ … }}}` trong manifest), nên đừng viết dòng bắt đầu bằng `#if` hay chuỗi `{{{` vào đây nếu không định dùng biến khuôn |
+| `icon-192.png`, `icon-512.png` | `purpose: any`, góc bo trong suốt (bàn làm việc, favicon) |
+| `icon-maskable-192.png`, `icon-maskable-512.png` | `purpose: maskable`, tràn viền. Phần hình nằm trong bán kính 36% cạnh, trong vùng an toàn 40% (đường tròn đường kính 80%), nên launcher cắt tròn, cắt giọt nước đều không mất hình |
+| `apple-touch-icon.png` | 180, tràn viền: iOS tự bo góc và không nhận nền trong suốt |
+
+`index.html` gắn `<link rel="manifest">`, `<link rel="icon">` (bỏ lỗi favicon 404), `<link rel="apple-touch-icon">` và meta `apple-mobile-web-app-title` "Lạc Hà" (nhãn khi Safari "Thêm vào Màn hình chính"). Icon đang lấy lại icon bản web TS cũ (repo `volam`, `public/icon-512.png`, thu nhỏ bằng PIL); icon chính thức chờ agent thiết kế (mục 6 "Chưa chốt" của `docs/thiet-ke/giao-dien/README.md`).
+
+`.meta` của manifest là DefaultImporter như `sw.js.meta`. Unity chọn importer theo đuôi tệp nên `.png` luôn được nhập thành texture, `.meta` DefaultImporter không ngăn được; `.meta` của các icon vì vậy là TextureImporter chép từ một tranh có sẵn, đặt sẵn ghi đè WebGL 512 để `WebTextures` không sửa lại khi build. Các texture này không nằm trong `Resources` và không ai tham chiếu nên không vào tệp data; Unity chép nguyên tệp PNG sang bản dựng.
+
+`_headers` (`BuildWeb.WriteHeaders`) gửi `Content-Type: application/manifest+json` và `Cache-Control: no-cache` cho `/manifest.webmanifest` (đổi tên, icon có hiệu lực ngay), icon lưu đệm một ngày. `sw.js` không đổi: nó lấy bản mới khi có mạng, nên máy cũ nhận manifest và icon ngay lần mở có mạng, không cần đổi tên `CACHE`.
+
+**Thử.**
+
+```bash
+# sau build: phải thấy manifest và 5 tệp png, index.html có đúng một link manifest
+ls Build/web/*.webmanifest Build/web/*.png; grep -c 'rel="manifest"' Build/web/index.html
+python3 -I -c "import json; json.load(open('Build/web/manifest.webmanifest', encoding='utf-8'))"
+# sau versions upload: manifest đúng kiểu, mọi icon trả 200
+curl -sI "<Preview URL>/manifest.webmanifest" | grep -i 'content-type'
+for f in icon-192.png icon-512.png icon-maskable-192.png icon-maskable-512.png apple-touch-icon.png; do curl -s -o /dev/null -w "$f %{http_code}\n" "<Preview URL>/$f"; done
+```
+
+- Chrome máy tính: DevTools → Application → Manifest phải hiện tên, năm icon (xem bản maskable bằng ô "Show only the minimum safe area for maskable icons"), mục Installability không báo lỗi; thanh địa chỉ có nút cài đặt.
+- Chrome Android: mở trang, menu ⋮ phải có "Cài đặt ứng dụng" thay cho "Tạo lối tắt". Cài xong, biểu tượng "Lạc Hà" nằm trong danh sách ứng dụng, mở ra toàn màn hình không có thanh địa chỉ, xoay dọc ngang vẫn theo máy. Máy đã có lối tắt cũ thì gỡ lối tắt đó trước. Lần đầu sau khi deploy có thể phải tải lại trang một lần để Chrome đọc manifest mới.
+- Link xem trước (`<8 ký tự>-lackiem….workers.dev`) là origin khác: cài ở đó là một ứng dụng riêng, save riêng, chỉ dùng để thử rồi gỡ; người chơi cài ở địa chỉ chính.
+- Safari iPhone: "Thêm vào Màn hình chính" lấy `apple-touch-icon.png` và tên "Lạc Hà".

@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "Lạc Hà Kiếm Ký",
+  "short_name": "Lạc Hà",
+  "description": "Game nhập vai kiếm hiệp, có auto.",
+  "lang": "vi",
+  "dir": "ltr",
+  "categories": ["games"],
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "background_color": "#140f0c",
+  "theme_color": "#140f0c",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

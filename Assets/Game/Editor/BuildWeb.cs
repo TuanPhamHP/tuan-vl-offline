@@ -603,12 +603,16 @@ namespace LacKiem.EditorTools
         }
 
         /// <summary>Header cho Cloudflare (Pages và Workers static assets đều đọc _headers): Content-Encoding br và Content-Type đúng
-        /// cho từng tệp nén, lưu đệm lâu cho Build/ (tên là mã băm), index.html và sw.js luôn hỏi lại</summary>
+        /// cho từng tệp nén, lưu đệm lâu cho Build/ (tên là mã băm), index.html, sw.js và manifest.webmanifest luôn hỏi lại</summary>
         public static void WriteHeaders()
         {
             var sb = new StringBuilder();
             sb.Append("# Sinh bởi Assets/Game/Editor/BuildWeb.cs, đừng sửa tay\n");
             sb.Append("/\n  Cache-Control: no-cache\n/index.html\n  Cache-Control: no-cache\n/sw.js\n  Cache-Control: no-cache\n");
+            // PWA (docs/deploy-web.md mục 6): manifest luôn hỏi lại để đổi tên, icon có hiệu lực ngay; icon tên cố định nên lưu đệm một ngày
+            sb.Append("/manifest.webmanifest\n  Content-Type: application/manifest+json\n  Cache-Control: no-cache\n");
+            foreach (var icon in new[] { "icon-192.png", "icon-512.png", "icon-maskable-192.png", "icon-maskable-512.png", "apple-touch-icon.png" })
+                sb.Append('/').Append(icon).Append("\n  Cache-Control: public, max-age=86400\n");
             sb.Append("/Build/*\n  Cache-Control: public, max-age=31536000, immutable\n");
             // gói map JX2: tên cố định qua các bản build (nội dung chỉ đổi khi sinh lại dữ liệu map), lưu đệm một ngày
             sb.Append("/StreamingAssets/jxm/*\n  Cache-Control: public, max-age=86400\n");
