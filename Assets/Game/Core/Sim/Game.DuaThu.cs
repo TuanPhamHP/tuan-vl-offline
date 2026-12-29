@@ -1,6 +1,6 @@
 // Đưa thư hằng ngày (Data/DuaThu.cs, docs/thiet-ke/nhiem-vu-jx2.md mục 5): nhận thư ở Dã Tẩu, gặp người nhận (nút "Kể lại sự việc") là xong
 // một lần; đủ DuaThu.PER_DAY lần trong ngày thì được Rương đưa thư, dùng ở Túi đồ để mở. Gieo người nhận và rương bằng letterRng riêng.
-// Tiến độ ở c.Mats (DuaThu.K_*). Auto và sim chưa làm việc này.
+// Tiến độ ở c.Mats (DuaThu.K_*). Auto, sim tự đưa thư bằng đúng các lệnh công khai ở đây (Bot/Bot.DuaThu.cs, công tắc BotCfg.LetterJobs).
 using System.Collections.Generic;
 using LacKiem.Core;
 using LacKiem.Data;

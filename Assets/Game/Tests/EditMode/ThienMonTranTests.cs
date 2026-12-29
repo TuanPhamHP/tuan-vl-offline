@@ -201,7 +201,7 @@ namespace LacKiem.Tests
         {
             var c = Chars.SimChar("Thử", BotConfig.DefaultBot());
             var g = new Game(c, 7); Assert.IsTrue(g.TestBoost("vodang"));
-            c.Bot.SectJobs = false; c.Bot.DailyJobs = false; c.Bot.DvJobs = false; c.Bot.SideQuests = true;
+            c.Bot.SectJobs = false; c.Bot.DailyJobs = false; c.Bot.DvJobs = false; c.Bot.LetterJobs = false; c.Bot.SideQuests = true;
             foreach (var q in QuestsJx2.QUESTS) if (!q.Id.StartsWith("tmt")) c.Qdone.Add(q.Id);
             g.Enter("jx200"); g.Refresh();
             var b = new LacKiem.Bot.Bot(g); b.Start(); double fame0 = c.Fame;

@@ -167,7 +167,7 @@ namespace LacKiem.Tests
         [Test]
         public void AutoLamViecDau()
         {
-            var g = NewGame(45); var c = g.C; c.Bot.SectJobs = false; c.Bot.DvJobs = false; c.Bot.DailyJobs = false; c.LsK += 10;
+            var g = NewGame(45); var c = g.C; c.Bot.SectJobs = false; c.Bot.DvJobs = false; c.Bot.DailyJobs = false; c.Bot.LetterJobs = false; c.LsK += 10;
             foreach (var q in QuestsJx2.QUESTS) if (!QuestsJx2PhongDo.QUESTS.Contains(q)) c.Qdone.Add(q.Id);
             var b = new LacKiem.Bot.Bot(g); b.Start();
             for (int i = 0; i < 20 * 60 * 5 && !g.IsDone("pd1"); i++) { g.Tick(DT); b.Tick(DT); foreach (var e in g.Events) b.OnEvent(e); g.Events.Clear(); if (!g.Dead) g.Player.Hp = g.Player.St.HpMax; }

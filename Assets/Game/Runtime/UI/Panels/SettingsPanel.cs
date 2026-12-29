@@ -89,6 +89,12 @@ namespace LacKiem.Runtime.UI
             // Auto chỉ nhặt, không mặc, không phân giải, không cường hóa đồ (chủ dự án chốt 22/12/2026)
             s.Add(UiB.Note("Auto chỉ nhặt đồ; mặc, phân giải, cường hóa đồ làm bằng tay ở Túi đồ và thợ rèn.", 12));
 
+            // Đưa thư hằng ngày cho Dã Tẩu (Bot/Bot.DuaThu.cs, BotCfg.LetterJobs): công tắc riêng, chủ dự án 29/12/2026
+            s.Add(Head("Việc hằng ngày"));
+            s.Add(UiB.Switch("Đưa thư cho Dã Tẩu",
+                g.DuaThuOpen() ? $"Rảnh tay thì nhận thư ở Dã Tẩu rồi mang tới người nhận, đủ {Fmt.Num(DuaThu.PER_DAY)} lá mỗi ngày thì quay lại chỗ đang đánh" : "Mở sau khi trả việc Đưa thư của Dã Tẩu",
+                () => f.LetterJobs, v => f.LetterJobs = v));
+
             s.Add(Head("Phát triển"));
             s.Add(UiB.Switch("Tự cộng tiềm năng", $"Theo tỉ lệ gợi ý của {Skills.SECTS[g.C.Sect].Name}", () => f.Attr, v => f.Attr = v));
             s.Add(UiB.Switch("Tự học võ công", "Chiêu mới trước, rồi tâm pháp", () => f.SkillUp, v => f.SkillUp = v));

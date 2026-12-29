@@ -36,6 +36,13 @@ namespace LacKiem.Bot
         /// </summary>
         public bool DailyJobs;
         /// <summary>
+        /// Tự đưa thư hằng ngày cho Dã Tẩu (Data/DuaThu.cs, Bot/Bot.DuaThu.cs; chủ dự án 29/12/2026): rảnh tay thì nhận thư ở Dã Tẩu gần nhất,
+        /// đưa tới người nhận, lặp tới đủ DuaThu.PER_DAY lá trong ngày. Khác SectJobs, DailyJobs, cờ này có tác dụng cả trong game (AutoQuest tắt:
+        /// rời chỗ đang đánh đi đưa thư rồi quay lại như boss thế giới) lẫn trong sim. Có công tắc riêng trong Cài đặt; save cũ thiếu trường thì
+        /// lấy mặc định bật (SaveFile.Parse bù trường theo DefaultBot)
+        /// </summary>
+        public bool LetterJobs;
+        /// <summary>
         /// Auto tự làm việc ngoài đánh quái: nhiệm vụ mọi dòng, truy nã quái, bái sư, về thành mua thuốc, bán đồ, sửa đồ, đổi bãi theo cấp.
         /// Chủ dự án chốt 19/12/2026: trong game auto CHỈ tự đánh quái quanh chỗ bật và nhặt đồ, nhiệm vụ làm bằng tay, nên mặc định tắt
         /// và không có công tắc trong Cài đặt. Sim bật lên (Chars.SimChar) để đo nhịp độ cả chương như trước.
@@ -53,7 +60,7 @@ namespace LacKiem.Bot
             Map = "", Boss = true, Elite = true, Dodge = true, Kite = true, LvlOver = 1, Pull = 2, Skills = new JsMap<bool>(),
             HpAt = 0.6, MpAt = 0.25, PotMin = 2, PotBuy = 30, ReviveHere = false,
             PickQ = 0, PickGold = true, SellQ = 0, BreakQ = 2, AutoEquip = true, EnhanceTo = 0, RepairAt = 0.2,
-            Attr = true, SkillUp = true, AutoSect = "", AutoBranch = "", SideQuests = true, SectJobs = true, DvJobs = true, DailyJobs = true, AutoQuest = false,
+            Attr = true, SkillUp = true, AutoSect = "", AutoBranch = "", SideQuests = true, SectJobs = true, DvJobs = true, DailyJobs = true, LetterJobs = true, AutoQuest = false,
         };
 
         /// <summary>Bán kính (ô) quanh chỗ bật auto mà auto tìm quái khi chỉ đánh và nhặt (AutoQuest tắt)</summary>

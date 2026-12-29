@@ -116,7 +116,7 @@ namespace LacKiem.Tests
         {
             var c = Chars.SimChar("Thử", BotConfig.DefaultBot());
             var g = new Game(c, 7); Assert.IsTrue(g.TestBoost("vodang"));
-            c.Bot.SectJobs = false; c.Bot.DailyJobs = false; c.Bot.DvJobs = false; c.Bot.SideQuests = true;
+            c.Bot.SectJobs = false; c.Bot.DailyJobs = false; c.Bot.DvJobs = false; c.Bot.LetterJobs = false; c.Bot.SideQuests = true;
             // Các việc JX2 khác coi như đã xong, để auto chỉ còn chuỗi này
             foreach (var q in QuestsJx2.QUESTS) if (!q.Id.StartsWith("tqc")) c.Qdone.Add(q.Id);
             g.Enter("jx400"); g.Refresh();

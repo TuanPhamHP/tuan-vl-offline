@@ -18,11 +18,11 @@ namespace LacKiem.Tests
         [TearDown] public void Restore() => World.JX2_ONLY = jx2Was;
         static readonly string[] PTY = { "b3", "p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9", "p10", "p11", "p12", "p13", "p14", "p15" };
 
-        /// <summary>Nhân vật auto làm nhiệm vụ, mọi việc JX2 ngoài các việc keep coi như đã xong; tắt sư môn, danh vọng ba phe, hằng ngày</summary>
+        /// <summary>Nhân vật auto làm nhiệm vụ, mọi việc JX2 ngoài các việc keep coi như đã xong; tắt sư môn, danh vọng ba phe, hằng ngày, đưa thư</summary>
         static Game Ready(int seed, ICollection<string> keep)
         {
             var c = Chars.SimChar("Thử", BotConfig.DefaultBot()); var g = new Game(c, seed);
-            c.Bot.SectJobs = false; c.Bot.DvJobs = false; c.Bot.DailyJobs = false; c.Bot.SideQuests = true;
+            c.Bot.SectJobs = false; c.Bot.DvJobs = false; c.Bot.DailyJobs = false; c.Bot.LetterJobs = false; c.Bot.SideQuests = true;
             foreach (var q in QuestsJx2.QUESTS) if (!keep.Contains(q.Id)) c.Qdone.Add(q.Id);
             return g;
         }

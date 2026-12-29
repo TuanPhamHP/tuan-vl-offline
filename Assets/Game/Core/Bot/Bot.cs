@@ -105,7 +105,7 @@ namespace LacKiem.Bot
         public void Attach(Game g) { G = g; if (g.C.BotOn) Start(); }
         public void Start()
         {
-            On = true; G.C.BotOn = true; Paused = 0; Sess = Fresh(); xp0 = TotalXp(G); resting = false; stuckT = 0; sectOff = false; sectDrop = 0;
+            On = true; G.C.BotOn = true; Paused = 0; Sess = Fresh(); xp0 = TotalXp(G); resting = false; stuckT = 0; sectOff = false; sectDrop = 0; dtOff = false;
             anchor = null; anchorMap = null; backTo = null; reanchor = true; idleSaid = false;
             Set("Bắt đầu"); G.Log("Bật auto.", "bot");
         }
@@ -206,10 +206,12 @@ namespace LacKiem.Bot
             if (HkHold(dt)) return;
             // Một lượt truy nã sát thủ (nút riêng, Bot.MatThat.cs): làm trước truy nã quái, việc sư môn, auto thường; trong phó bản thì chờ ra
             if (KillerRun && g.Dungeon == null) { ThinkKiller(dt); return; }
+            // Đưa thư cho Dã Tẩu ở chế độ chỉ đánh và nhặt (Bot.DuaThu.cs): rời chỗ đang đánh đi đưa thư, xong thì quay lại
+            if (DtHold(dt)) return;
             if (Simple) { ThinkSimple(dt); return; }
             if (Hunt) { ThinkHunt(dt); return; }
             if (SectRun) { ThinkSect(dt); return; }
-            WatchSide(dt); WatchSect(dt); WatchDaily(dt);
+            WatchSide(dt); WatchSect(dt); WatchDaily(dt); WatchDt(dt);
             if (c.Sect == "tanthu" && c.Lvl >= Skills.SECT_JOIN_LVL && string.IsNullOrEmpty(f.AutoSect) && !sectHint) { sectHint = true; g.Log("Đủ cấp bái sư. Gặp Sứ giả Tịch Phong trong trấn để chọn môn phái, hoặc chọn phái tự nhập trong Chỉnh auto.", "bot"); }
             // Trong trận lôi đài (map lôi đài tính là thành) auto vẫn đánh như ở bãi
             if (g.Town && g.Duel == null) { DoTown(); return; }
@@ -881,6 +883,8 @@ namespace LacKiem.Bot
             // Việc sư môn: đủ số thì về trả ngay; đưa thư và nhận việc mới thì chờ lúc không còn bước nhiệm vụ nào làm được ngoài bãi
             var sj = SectJob(QuestGoal() == null); if (sj != null) { town = sj.Map; return sj.Label.Substring(0, 1).ToLowerInvariant() + sj.Label.Substring(1); }
             var dj = DailyJob(QuestGoal() == null); if (dj != null) { town = dj.Map; return dj.Label.Substring(0, 1).ToLowerInvariant() + dj.Label.Substring(1); }
+            // Đưa thư cho Dã Tẩu (Bot.DuaThu.cs): đang cầm thư thì về giao ngay, nhận lá mới thì chờ rảnh tay như việc sư môn
+            var lj = DtJob(QuestGoal() == null); if (lj != null) { town = lj.Map; dtSeen = c.Clock; return DtReason(); }
             town = World.TownWith(here, "bounty");
             if (c.Bounty.On && c.Bounty.N >= c.Bounty.Need) return "trả truy nã quái";
             if (!c.Bounty.On && c.Lvl >= BOUNTY_LVL && g.BountyWhy() == null && QuestGoal() == null) return "nhận truy nã quái";
@@ -900,6 +904,7 @@ namespace LacKiem.Bot
             // Việc sư môn (sau nhiệm vụ, trước truy nã quái): đã ở trong thành thì trả, đưa thư, nhận việc mới luôn
             var sj = SectJob(true); if (sj != null) { at(sj.Npc, sj.Label, sj.Act); return; }
             var dj = DailyJob(true); if (dj != null) { at(dj.Npc, dj.Label, dj.Act); return; }
+            var lj = DtJob(true); if (lj != null) { dtSeen = c.Clock; at(lj.Npc, lj.Label, lj.Act); return; }
             if (c.Lvl >= 5)
             {
                 if (c.Bounty.On && c.Bounty.N >= c.Bounty.Need) { at("bounty", "Trả truy nã quái", () => g.TurnInBounty()); return; }
