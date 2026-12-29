@@ -63,7 +63,9 @@ namespace LacKiem.Tests
                 var l = ItemLooks.Goods(want[i].id); Assert.IsNotNull(l, want[i].id);
                 Assert.AreEqual(want[i].name, l.Name); Assert.AreEqual(44 + i, Jx2Goods.Cell(l.Art), want[i].id);
                 Assert.IsTrue(VanSuc.IsSide(want[i].id)); CollectionAssert.Contains(Shops.HELD, want[i].id, "Túi đồ thấy phụ liệu");
-                StringAssert.StartsWith("Phụ liệu tiệm Chiết Xung Xã", Shops.UseLine(want[i].id, false), want[i].id);
+                // Huân chương anh hùng dùng được (mở Cửa hàng Huân Chương Anh Hùng), dòng công dụng kể cả Chiết Xung Xã (HuanChuongShopTests)
+                if (want[i].id == VanSuc.HUAN_CHUONG) StringAssert.Contains("Chiết Xung Xã", Shops.UseLine(want[i].id, false));
+                else StringAssert.StartsWith("Phụ liệu tiệm Chiết Xung Xã", Shops.UseLine(want[i].id, false), want[i].id);
             }
             Assert.AreEqual(52, Jx2Goods.Cell(ItemLooks.Goods("bao_ruong_kd_ib").Art)); Assert.AreEqual("Bảo rương IB Kiếm Đãng Thường", ItemLooks.Goods("bao_ruong_kd_ib").Name);
             Assert.AreEqual(53, Jx2Goods.Cell(ItemLooks.Goods("bao_ruong_kd").Art)); Assert.AreEqual("Bảo rương Kiếm Đãng Thường", ItemLooks.Goods("bao_ruong_kd").Name);

@@ -12,7 +12,8 @@ namespace LacKiem.Runtime.UI
     /// tên, giá, điều kiện), thẻ chi tiết của món đang chọn (đồ trắng phẩm Thường như món sẽ nhận) với nút Mua hay Đổi. Cửa hàng sư môn chia
     /// tab theo ba quầy của phái (Jx2Shops.SECT) cùng quầy bộ 4, bộ 5 đổi Ma Tinh. Món chưa mặc được (cấp, giới tính, hệ phái) vẫn bày, ghi lý
     /// do màu đỏ. Tiệm Diệu Dương, Thiên Cung (dùng món mở), Tiệm Chiến Cuồng ở Đới Tông bày món ra; thẻ ghi mọi cách đổi (đổi thẳng, nâng món đang
-    /// mặc) kèm nút cho cách làm được ngay (Game.TrangBiBo.Dd.cs). Hud mở quầy sau khi đặt NpcId.
+    /// mặc) kèm nút cho cách làm được ngay (Game.TrangBiBo.Dd.cs). Cửa hàng Huân Chương Anh Hùng (dùng Huân chương anh hùng mở) bày thêm hàng không
+    /// phải trang bị ở lưới đầu, thẻ của hàng có chọn số lần đổi. Hud mở quầy sau khi đặt NpcId.
     /// </summary>
     public sealed class NpcShopPanel : SheetShop
     {
@@ -24,6 +25,7 @@ namespace LacKiem.Runtime.UI
         string DdHave(Game g)
         {
             string N(string id) => Fmt.Num(g.GoodsHave(id, false) + g.GoodsHave(id, true));
+            if (NpcId == TrangBiBoDd.HC_SHOP) return $"Huân chương anh hùng {N(VanSuc.HUAN_CHUONG)}";
             return NpcId == TrangBiBoDd.TC_SHOP ? $"Ma Tinh {N(TrangBiBo.MA_TINH)}, Thiên Cang Lệnh {N(TrangBiBo.CANG)}"
                 : $"Thiên Môn Kim Lệnh {N(TrangBiBo.KIM)}, Thiên Cang Lệnh {N(TrangBiBo.CANG)}";
         }
@@ -39,12 +41,14 @@ namespace LacKiem.Runtime.UI
         /// <summary>Chỉ cho công cụ chụp (đã thành mặc định: mở quầy là chọn sẵn món đầu)</summary>
         public static bool DevPickFirst;
         string sel; Item preview; string previewT;
+        /// <summary>Mã chọn của hàng không phải trang bị (tiền tố cộng id món hàng) và số lần đổi đang chọn ở thẻ của hàng đó</summary>
+        const string G_SEL = "g:"; int gN = 1;
         /// <summary>Tab đang xem của cửa hàng sư môn (−1 là chưa chọn: lúc dựng đặt tab cao nhất đã đủ điểm), số thứ tự tab đổi Ma Tinh</summary>
         int tab = -1, maTab = -1;
 
         public override void Open(Game g)
         {
-            base.Open(g); sel = null; preview = null; previewT = null; tab = -1; maTab = -1;
+            base.Open(g); sel = null; preview = null; previewT = null; tab = -1; maTab = -1; gN = 1;
             var sid = g.ShopOf(NpcId)?.Id; sectShop = sid?.StartsWith("sect:") == true; award = sid?.StartsWith("ct:") == true; clShop = sid?.StartsWith("cl:") == true;
             dd = sid != null && Game.DdShopNpc(NpcId);
         }
@@ -80,7 +84,7 @@ namespace LacKiem.Runtime.UI
             // Dòng hướng dẫn cũ ở đầu quầy: bàn đổi thưởng chiến trường (phe, quân hàm, điểm, Nữ Oa, Huân chương), Cổ Linh Thạch
             if (award) s.ShopTop($"Phe {Points.SideName(c.Side)}, quân hàm {Points.RANKS[Chars.RankOf(c) - 1]}. Điểm tích lũy {Fmt.Num(c.MeritSpend)}, Nữ Oa Tinh Thạch {Fmt.Num(g.NuOaHave())}, Huân chương anh hùng {Fmt.Num(g.HcHave())}.");
             else if (clShop) s.ShopTop($"Cổ Linh Thạch {Fmt.Num(g.CoLinhHave())} (lá miễn phí Kim Rương Vạn Kiếm Trũng). Đổi sư môn bộ 4, bộ 5 của hệ phái.");
-            else if (dd) s.ShopTop(NpcId == TrangBiBoDd.DD_SHOP ? DD_TOP : NpcId == TrangBiBoDd.TC_SHOP ? TC_TOP : CC_TOP);
+            else if (dd) s.ShopTop(NpcId == TrangBiBoDd.DD_SHOP ? DD_TOP : NpcId == TrangBiBoDd.TC_SHOP ? TC_TOP : NpcId == TrangBiBoDd.HC_SHOP ? HcTop() : CC_TOP);
             if (NpcId != ChienTruong.AWARD_NPC && NpcId != TrangBiBo.CL_SHOP && !TrangBiBoDd.ItemShop(NpcId))
             { var id = NpcId; Far(s, g.NearNpc(NpcId), $"Đang đứng xa {World.Npc(NpcId)?.Name}, lại gần mới mua được.", () => g.GoNpc(id)); }
             if (!Jx2Items.Loaded) { s.ShopTop("Chưa tải được bảng đồ JX2, cửa hàng tạm đóng."); Msgs(s); return; }
@@ -107,7 +111,22 @@ namespace LacKiem.Runtime.UI
 
             var wares = new List<ShopWare>();
             foreach (var w in groups[tab].W) if (Jx2Items.Get(w.T) != null) wares.Add(w);
-            if (sel == null || !wares.Exists(w => w.T == sel)) { sel = wares.Count > 0 ? wares[0].T : null; SelChanged = true; }
+            // Cửa hàng Huân Chương Anh Hùng: hàng không phải trang bị (Khắc bản, Thiết Tinh cấp 3, Bí Ngân Chùy, Bí Ngân Toản) bày ở lưới đầu như thứ tự
+            // server, mã chọn là G_SEL cộng id món hàng
+            var gds = dd ? TrangBiBoDd.GoodsAt(NpcId) : new List<TrangBiBoDd.DdGood>();
+            bool selOk = sel != null && (wares.Exists(w => w.T == sel) || gds.Exists(x => G_SEL + x.Id == sel));
+            if (!selOk) { sel = gds.Count > 0 ? G_SEL + gds[0].Id : wares.Count > 0 ? wares[0].T : null; SelChanged = true; }
+            if (gds.Count > 0)
+            {
+                Head(s, "Vật phẩm");
+                var gg = s.WareGrid();
+                foreach (var x in gds)
+                {
+                    var look = ItemLooks.Goods(x.Id); string key = G_SEL + x.Id;
+                    s.WareCell(gg, ItemArt.Goods(x.Id, true), look?.Quality ?? 0, look?.Name ?? x.Id, GoodLines(g, x), sel == key, () => Pick(() => { sel = key; gN = 1; }));
+                }
+                if (wares.Count > 0) Head(s, "Trang bị");
+            }
             var grid = s.WareGrid();
             foreach (var w in wares)
             {
@@ -119,7 +138,8 @@ namespace LacKiem.Runtime.UI
                     if (sectShop && Chars.EquipWhy(c, new Item { T = tid }) != null) Say?.Invoke(NpcTalk.SU_MON.NoWear);
                 }));
             }
-            if (wares.Count == 0) s.ShopTop("Quầy chưa bày món nào.");
+            if (wares.Count == 0 && gds.Count == 0) s.ShopTop("Quầy chưa bày món nào.");
+            if (sel != null && sel.StartsWith(G_SEL, StringComparison.Ordinal)) { GoodCard(g, s, TrangBiBoDd.GoodAt(NpcId, sel.Substring(G_SEL.Length))); Msgs(s); return; }
 
             // Thẻ chi tiết: món mẫu dựng một lần mỗi lần đổi lựa chọn (id 0, không vào túi), so với món đang mặc cùng ô
             var sw = sel != null ? wares.Find(w => w.T == sel) : null; var st = sw != null ? Jx2Items.Get(sw.T) : null;
@@ -153,6 +173,61 @@ namespace LacKiem.Runtime.UI
         const string DD_TOP = "Đổi thẳng bằng Thiên Môn Kim Lệnh, hay nâng Long Đằng Tứ Hải, Phụng Vũ Cửu Thiên, Hạo Nguyệt, Cửu Châu đang mặc lên Diệu Dương; trang sức Diệu Dương đang đeo thêm Thiên Cang Lệnh thành Toái Hoàng. Món nhận được bị khóa. Tiệm tạp hóa Thiên Môn Kim Lệnh ở Nhà Sưu Tầm Mật Tịch.";
         const string TC_TOP = "Đeo trang sức Diệu Dương Toái Hoàng, thêm Ma Tinh và Thiên Cang Lệnh để nâng lên Thiên Cung. Món nhận được bị khóa. Sư môn bộ 4, bộ 5 đổi bằng Ma Tinh ở Sứ giả môn phái.";
         const string CC_TOP = "Đổi thẳng bằng Thiên Cang Lệnh, Thiên Môn Kim Lệnh, hay nâng Diệu Dương đang mặc từ +13: món +13 ra +0, +14, +15 ra +7. Món nhận được bị khóa.";
+        /// <summary>Dòng đầu quầy Cửa hàng Huân Chương Anh Hùng: giá Lôi Hổ Dũng Sĩ lấy từ dòng giá hc0</summary>
+        static string HcTop()
+        {
+            var c = Array.Find(TrangBiBoDdGen.COSTS, x => x.Recipe == TrangBiBoDd.HC0); double hc = 0;
+            if (c != null) foreach (var (id, n) in TrangBiBoCt.Mats(c)) if (id == VanSuc.HUAN_CHUONG) hc = n;
+            return $"Đổi bằng Huân chương anh hùng, món khóa dùng trước; dùng Huân chương mở tiệm không mất món. Lôi Hổ Dũng Sĩ cả Tống lẫn Liêu, mỗi món {Fmt.Num(hc)} Huân chương và {Fmt.Num(c?.Vang ?? 0)} vàng, món nhận được bị khóa.";
+        }
+
+        /// <summary>Tiêu đề nhỏ màu vàng trên một lưới hàng (Vật phẩm, Trang bị)</summary>
+        static void Head(NpcSheet s, string t)
+        {
+            var l = Ui.Lbl(t, 14, "#e8c46a", true); l.style.paddingLeft = 4; l.style.marginBottom = 2; s.ShopList.Add(l);
+        }
+
+        /// <summary>Giá một lần đổi của hàng x: nguyên liệu, vàng (thiếu thì đỏ) cho thẻ hàng</summary>
+        static List<(string, string)> GoodLines(Game g, TrangBiBoDd.DdGood x)
+        {
+            var r = new List<(string, string)>();
+            foreach (var (id, n) in TrangBiBoCt.Mats(x.Cost)) r.Add(($"Đổi cần {Fmt.Num(n)} {Game.CtMatName(id)}", g.GoodsHave(id, false) + g.GoodsHave(id, true) >= n ? "#bfb4a0" : "#ff8a7a"));
+            if (x.Cost.Vang > 0) r.Add((Fmt.Money(TrangBiBo.Money(x.Cost.Vang)), g.C.Money >= TrangBiBo.Money(x.Cost.Vang) ? "#ffe6a8" : "#ff8a7a"));
+            if (x.N > 1) r.Add(($"Mỗi lần nhận {Fmt.Num(x.N)} món", "#bfb4a0"));
+            return r;
+        }
+
+        /// <summary>
+        /// Thẻ của hàng không phải trang bị: tranh, tên, loại, lời dẫn, dòng công dụng, giá mỗi lần đổi với số đang có, khóa; chọn số lần đổi (tới
+        /// BatchNum của server) rồi nút Đổi. Lý do chưa đổi được ghi đỏ ở chân thẻ
+        /// </summary>
+        void GoodCard(Game g, NpcSheet s, TrangBiBoDd.DdGood x)
+        {
+            if (x == null) return;
+            const string OK = "#bfb4a0", NG = "#ff8a7a";
+            var look = ItemLooks.Goods(x.Id); string name = look?.Name ?? x.Id;
+            s.CardHead(ItemArt.Goods(x.Id, false) ?? ItemArt.Goods(x.Id, true), look?.Quality ?? 0, name, look?.Kind ?? "Vật phẩm");
+            if (!string.IsNullOrEmpty(look?.Desc)) s.CardText(look.Desc, "#cfc3ae", 13);
+            s.CardText(Shops.UseLine(x.Id, true), OK, 13);
+            foreach (var (id, n) in TrangBiBoCt.Mats(x.Cost))
+            {
+                double have = g.GoodsHave(id, false) + g.GoodsHave(id, true);
+                s.CardKV("Mỗi lần đổi", $"{Fmt.Num(n)} {Game.CtMatName(id)}, đang có {Fmt.Num(have)}", have >= n ? "#ffe6a8" : NG);
+            }
+            if (x.Cost.Vang > 0) s.CardKV("Tiền", Fmt.Money(TrangBiBo.Money(x.Cost.Vang)), g.C.Money >= TrangBiBo.Money(x.Cost.Vang) ? "#ffe6a8" : NG);
+            s.CardText(x.Bind ? "Món nhận được bị khóa." : "Món nhận được không khóa.", OK, 13);
+            int top = (int)Math.Min(100, x.Batch); var ns = top > 10 ? new[] { 1, 10, top } : new[] { 1 };
+            if (Array.IndexOf(ns, gN) < 0) gN = 1;
+            s.CardQty("Mỗi lượt đổi", ns, gN, k => { gN = k; Refresh?.Invoke(); });
+            string nid = NpcId, gid = x.Id; int cnt = gN; var why = g.DdGoodWhy(nid, gid, cnt);
+            if (why != null && why != Msg) s.CardText(why, NG, 13, true);
+            s.CardGold($"Đổi {Fmt.Num(cnt)}", Act(() =>
+            {
+                var w2 = g.DdGoodWhy(nid, gid, cnt);
+                if (w2 != null || !g.DdGoodBuy(nid, gid, cnt)) Fail(w2 ?? "Chưa đổi được.");
+                else Note = $"Đã đổi {Fmt.Num(cnt * x.N)} {name}, cất vào hành trang." + (x.Bind ? " Món nhận được bị khóa." : "");
+            }), why == null, "doi");
+        }
 
         /// <summary>
         /// Các cách có món st ở tiệm Diệu Dương, Thiên Cung, Chiến Cuồng: mỗi cách một dòng (đủ thì sáng, thiếu thì đỏ); nút Đổi cho cách đổi thẳng,
@@ -232,6 +307,13 @@ namespace LacKiem.Runtime.UI
                 Item src = null; bool buy = false;
                 foreach (var p in g.DdWays(NpcId, t.Id)) { if (TrangBiBoDd.IsBuy(p.Recipe)) buy = true; else src ??= g.DdWorn(p); }
                 if (src != null) r.Add(("Nâng từ " + Items.ItemName(src) + (src.Plus > 0 ? " +" + Fmt.Num(src.Plus) : ""), "#8fe07a"));
+                // Cửa hàng Huân Chương Anh Hùng chỉ đổi thẳng: thẻ hàng ghi số Huân chương cần
+                else if (NpcId == TrangBiBoDd.HC_SHOP)
+                {
+                    foreach (var p in g.DdWays(NpcId, t.Id))
+                        foreach (var (id, n) in TrangBiBoCt.Mats(TrangBiBoCt.CostOf(p)))
+                            r.Add(($"Đổi cần {Fmt.Num(n)} {Game.CtMatName(id)}", g.GoodsHave(id, false) + g.GoodsHave(id, true) >= n ? OK : NG));
+                }
                 else r.Add((buy ? "Đổi thẳng hay nâng cấp" : "Nâng từ món đang mặc", OK));
             }
             return r;

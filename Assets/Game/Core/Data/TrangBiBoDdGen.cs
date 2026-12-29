@@ -1,5 +1,6 @@
 // TỆP SINH, đừng sửa tay. Sinh bằng: python3 -I Tools/Jx2Gen/gen_ddcc.py (bảng equip_shop của server JX2: tiệm 13 Đổi trang bị Thông
-// Thiên Diệu Dương, 3027 Cửa hàng Ma Tinh Diệu Dương, 3034 Tiệm Chiến Cuồng). Luật dùng ở Core/Data/TrangBiBoDd.cs, Core/Sim/Game.TrangBiBo.Dd.cs.
+// Thiên Diệu Dương, 3027 Cửa hàng Ma Tinh Diệu Dương, 3034 Tiệm Chiến Cuồng, 3029 Cửa hàng Huân Chương Anh Hùng). Luật dùng ở Core/Data/TrangBiBoDd.cs,
+// Core/Sim/Game.TrangBiBo.Dd.cs.
 namespace LacKiem.Data
 {
     public static class TrangBiBoDdGen
@@ -41,6 +42,10 @@ namespace LacKiem.Data
             new CtUpCost { Recipe = "dd_pv2", Group = "áo", NeedPlus = 0, Mats = "thien_mon_kim_lenh:2;co_linh_ngoc:450", Vang = 0, Rate = 100, ResultPlus = 0 }, // exchange dòng 30
             new CtUpCost { Recipe = "dd_pv2", Group = "quần", NeedPlus = 0, Mats = "thien_mon_kim_lenh:3;co_linh_ngoc:450", Vang = 0, Rate = 100, ResultPlus = 0 }, // exchange dòng 46
             new CtUpCost { Recipe = "dd_th", Group = "trang sức", NeedPlus = 0, Mats = "thien_cang_lenh:4", Vang = 0, Rate = 100, ResultPlus = 0 }, // exchange dòng 130
+            new CtUpCost { Recipe = "hc0", Group = "nón", NeedPlus = 0, Mats = "huan_chuong_anh_hung:180", Vang = 4444, Rate = 100, ResultPlus = 0 }, // exchange dòng 1028
+            new CtUpCost { Recipe = "hc0", Group = "áo", NeedPlus = 0, Mats = "huan_chuong_anh_hung:180", Vang = 4444, Rate = 100, ResultPlus = 0 }, // exchange dòng 1028
+            new CtUpCost { Recipe = "hc0", Group = "quần", NeedPlus = 0, Mats = "huan_chuong_anh_hung:180", Vang = 4444, Rate = 100, ResultPlus = 0 }, // exchange dòng 1028
+            new CtUpCost { Recipe = "hc0", Group = "trang sức", NeedPlus = 0, Mats = "huan_chuong_anh_hung:180", Vang = 4444, Rate = 100, ResultPlus = 0 }, // exchange dòng 1028
             new CtUpCost { Recipe = "tc", Group = "trang sức", NeedPlus = 0, Mats = "ma_tinh:1500;thien_cang_lenh:15", Vang = 0, Rate = 100, ResultPlus = 0 }, // exchange dòng 350
         };
         /// <summary>Luật cường hóa của món ra theo công thức và nhóm ô: "giu" là save_enhance (giữ cấp cường hóa), "giam" là reduce_enhance (+13 về 0, +14, +15 còn +7), trống là không có</summary>
@@ -50,7 +55,7 @@ namespace LacKiem.Data
             "dd0|nón|", "dd0|áo|", "dd0|quần|", "dd0|trang sức|", "dd0|vũ khí|", "dd_cc1|vũ khí|giu", "dd_cc1|trang sức|", "dd_cc2|vũ khí|giu",
             "dd_cc2|trang sức|", "dd_hn|nón|giu", "dd_hn|áo|giu", "dd_hn|quần|giu", "dd_hn|vũ khí|giu", "dd_ld1|nón|giu", "dd_ld1|áo|giu", "dd_ld1|quần|giu",
             "dd_ld2|nón|giu", "dd_ld2|áo|giu", "dd_ld2|quần|giu", "dd_pv1|nón|giu", "dd_pv1|áo|giu", "dd_pv1|quần|giu", "dd_pv2|nón|giu", "dd_pv2|áo|giu",
-            "dd_pv2|quần|giu", "dd_th|trang sức|", "tc|trang sức|",
+            "dd_pv2|quần|giu", "dd_th|trang sức|", "hc0|nón|", "hc0|áo|", "hc0|quần|", "hc0|trang sức|", "tc|trang sức|",
         };
         /// <summary>Cặp "công thức|nhóm ô|món gốc|món ra|phe|lưu phái|giới tính|dáng" (món gốc trống là đổi thẳng; lưu phái, giới tính, dáng của món ra, trống hay 0 là mọi người)</summary>
         public static readonly string[] PAIRS =
@@ -198,7 +203,11 @@ namespace LacKiem.Data
             "dd_ld1|quần|101_3058|101_3186||27|2|3", "dd_ld2|quần|101_3058|101_3186||27|2|3", "dd_pv1|quần|101_3062|101_3186||27|2|3", "dd_pv2|quần|101_3062|101_3186||27|2|3", "dd0|vũ khí||3_9007||25|0|0",
             "dd_cc1|vũ khí|3_8947|3_9007||25|0|0", "dd_cc2|vũ khí|3_8947|3_9007||25|0|0", "dd0|vũ khí||9_9008||26|0|0", "dd_cc1|vũ khí|9_8948|9_9008||26|0|0", "dd_cc2|vũ khí|9_8948|9_9008||26|0|0",
             "dd0|vũ khí||11_9009||27|0|0", "dd_cc1|vũ khí|11_8949|11_9009||27|0|0", "dd_cc2|vũ khí|11_8949|11_9009||27|0|0", "tc|trang sức|102_3185|102_3190|||0|0", "tc|trang sức|102_3186|102_3191|||0|0",
-            "tc|trang sức|102_3187|102_3192|||0|0", "tc|trang sức|102_3188|102_3193|||0|0", "tc|trang sức|102_3189|102_3194|||0|0", "cc0|nón||103_30143||2|1|1", "cc_dd|nón|103_3128|103_30143||2|1|1",
+            "tc|trang sức|102_3187|102_3192|||0|0", "tc|trang sức|102_3188|102_3193|||0|0", "tc|trang sức|102_3189|102_3194|||0|0", "hc0|nón||103_30211|||1|1", "hc0|nón||103_30213|||2|3",
+            "hc0|nón||103_30223|||1|1", "hc0|nón||103_30225|||2|3", "hc0|áo||100_30211|||1|1", "hc0|áo||100_30213|||2|3", "hc0|áo||100_30223|||1|1",
+            "hc0|áo||100_30225|||2|3", "hc0|quần||101_30211|||1|1", "hc0|quần||101_30213|||2|3", "hc0|quần||101_30223|||1|1", "hc0|quần||101_30225|||2|3",
+            "hc0|trang sức||102_30149|||1|1", "hc0|trang sức||102_30151|||2|3", "hc0|trang sức||102_30153|||1|1", "hc0|trang sức||102_30155|||2|3", "hc0|trang sức||102_30185|||1|1",
+            "hc0|trang sức||102_30187|||2|3", "hc0|trang sức||102_30189|||1|1", "hc0|trang sức||102_30191|||2|3", "cc0|nón||103_30143||2|1|1", "cc_dd|nón|103_3128|103_30143||2|1|1",
             "cc0|nón||103_30145||4|1|1", "cc_dd|nón|103_3130|103_30145||4|1|1", "cc0|nón||103_30147||3|1|1", "cc_dd|nón|103_3132|103_30147||3|1|1", "cc0|nón||103_30149||6|1|1",
             "cc_dd|nón|103_3134|103_30149||6|1|1", "cc0|nón||103_30151||6|2|3", "cc_dd|nón|103_3136|103_30151||6|2|3", "cc0|nón||103_30153||8|2|3", "cc_dd|nón|103_3138|103_30153||8|2|3",
             "cc0|nón||103_30155||9|2|3", "cc_dd|nón|103_3140|103_30155||9|2|3", "cc0|nón||103_30157||11|1|1", "cc_dd|nón|103_3142|103_30157||11|1|1", "cc0|nón||103_30159||11|2|3",
@@ -247,6 +256,17 @@ namespace LacKiem.Data
             "cc_dd|vũ khí|3_9007|3_30191||25|1|1", "cc0|vũ khí||3_30193||25|2|3", "cc_dd|vũ khí|3_9007|3_30193||25|2|3", "cc0|vũ khí||9_30195||26|1|1", "cc_dd|vũ khí|9_9008|9_30195||26|1|1",
             "cc0|vũ khí||9_30197||26|2|3", "cc_dd|vũ khí|9_9008|9_30197||26|2|3", "cc0|vũ khí||11_30199||27|1|1", "cc_dd|vũ khí|11_9009|11_30199||27|1|1", "cc0|vũ khí||11_30201||27|2|3",
             "cc_dd|vũ khí|11_9009|11_30201||27|2|3",
+        };
+        /// <summary>
+        /// Hàng không phải trang bị "tiệm|món hàng|số nhận|nguyên liệu|vàng JX2|khóa|số lần đổi tối đa một lượt|dòng exchange" (khóa là cột BangdingFlag,
+        /// số lần là cột BatchNum)
+        /// </summary>
+        public static readonly string[] GOODS =
+        {
+            "3029|khac_ban|1|huan_chuong_anh_hung:1|0|0|100|1286",
+            "3029|thiet_tinh_cap_3|1|huan_chuong_anh_hung:6|0|1|99|366",
+            "3029|bi_ngan_chuy|1|huan_chuong_anh_hung:4|0|0|99|367",
+            "3029|bi_ngan_toan|1|huan_chuong_anh_hung:4|0|0|99|368",
         };
     }
 }

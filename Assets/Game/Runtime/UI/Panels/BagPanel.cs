@@ -403,7 +403,7 @@ namespace LacKiem.Runtime.UI
             if (Shops.Usable(id))
             {
                 // Món dùng một lần là xong (mở trang hành trang, mở cửa hàng đổi, gọi boss, ghép mảnh theo bộ) thì không chọn số
-                bool once = id == Shops.BAG_EXT_ITEM || id == TrangBiBo.CO_LINH || id == TrangBiBo.KIM || id == TrangBiBo.MA_TINH || id == ThaiNhatThap.HHLJ || id == MonPhoBan.MANH_THIEN_MON || MonPhoBan.KxSet(id) != null || LatVat.Once(id);
+                bool once = id == Shops.BAG_EXT_ITEM || id == TrangBiBo.CO_LINH || id == TrangBiBo.KIM || id == TrangBiBo.MA_TINH || id == VanSuc.HUAN_CHUONG || id == ThaiNhatThap.HHLJ || id == MonPhoBan.MANH_THIEN_MON || MonPhoBan.KxSet(id) != null || LatVat.Once(id);
 
                 double have = once ? 1 : g.GoodsHave(id, false) + g.GoodsHave(id, true);
                 var row = UseRow(have, "Dùng", n =>

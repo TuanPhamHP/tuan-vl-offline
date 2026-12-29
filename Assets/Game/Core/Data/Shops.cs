@@ -439,8 +439,8 @@ namespace LacKiem.Data
             || id == TrangBiBo.HB_TRONG || id == TrangBiBo.HB_DAY
             // Cổ Linh Thạch: dùng là mở cửa hàng đổi sư môn bộ 4, 5
             || id == TrangBiBo.CO_LINH
-            // Thiên Môn Kim Lệnh mở tiệm Diệu Dương, Ma Tinh mở tiệm Thiên Cung (Data/TrangBiBoDd.cs)
-            || id == TrangBiBo.KIM || id == TrangBiBo.MA_TINH
+            // Thiên Môn Kim Lệnh mở tiệm Diệu Dương, Ma Tinh mở tiệm Thiên Cung, Huân chương anh hùng mở tiệm 3029 (Data/TrangBiBoDd.cs)
+            || id == TrangBiBo.KIM || id == TrangBiBo.MA_TINH || id == VanSuc.HUAN_CHUONG
             // Ngôi Sao May Mắn, Nữ Oa Bảo Hạp, chìa khóa Võ Lâm Bảo Hạp (Game.NgoiSao.cs)
             || NgoiSao.Usable(id)
             // Nguyên liệu chiến trường dùng được: túi Thiên Thạch Tinh Thạch, Bạch Kim Hồng Bao, Hoàng Kim Đại Ngân Phiếu
@@ -498,6 +498,8 @@ namespace LacKiem.Data
         /// </summary>
         public static string UseLine(string id, bool inShop)
         {
+            // Huân chương anh hùng: dùng mở tiệm 3029 và mọi chỗ đổi khác (đứng trước dòng phụ liệu Chiết Xung Xã của VanSuc.UseLine)
+            if (id == VanSuc.HUAN_CHUONG) return TrangBiBoDd.HcUseLine();
             string pouch = Pouches.UseLine(id) ?? Plants.UseLine(id) ?? TheLuc.UseLine(id) ?? VanSuc.UseLine(id) ?? YenVan.ChestLine(id) ?? ThoiTrang.UseLine(id) ?? DanhVong.UseLine(id) ?? KimXa.UseLine(id) ?? SuKienThang.UseLine(id) ?? Gem.UseLine(id) ?? KinhMach.UseLine(id) ?? MonThuong.UseLine(id) ?? MatTichNguon.UseLine(id) ?? DungLuyen.UseLine(id) ?? ChanVoData.UseLine(id) ?? LanHoa.UseLine(id) ?? HoangKim.UseLine(id) ?? SatKhi.UseLine(id) ?? LatVat.UseLine(id) ?? PhongHoa.UseLine(id) ?? BaPhe.UseLine(id) ?? BatQuai.UseLine(id) ?? BaPheHd.UseLine(id) ?? NgoiSao.UseLine(id) ?? ThaiHu.UseLine(id) ?? UyThac.UseLine(id) ?? ChiaVang.UseLine(id) ?? HoangKimGoi.UseLine(id) ?? MonDe.UseLine(id) ?? PotBags.UseLine(id); if (pouch != null) return pouch;
             string hours = Js.Num(Economy.OFFLINE_PILL_SECONDS / 3600);
             if (id == Economy.PILL) return "Dùng: cộng " + hours + " giờ treo máy lúc rời game.";

@@ -186,6 +186,8 @@ namespace LacKiem.Sim
             // Lặt vặt nhóm B (Game.LatVat.cs): thuốc, bánh ít, Quân Công, Mảnh Thú Cưỡi; món chưa dùng được thì lý do riêng
             if (LatVat.IsGoods(id)) return LvWhy(id);
             if (id == VanSuc.LUU_KIM || id == VanSuc.THIEN_VAN) return look.Name + " dùng khi cường hóa Văn Sức ở Thiên Công Xảo Thủ Lưu Thi Anh.";
+            // Huân chương anh hùng: phụ liệu Chiết Xung Xã nhưng dùng được, mở tiệm 3029 (UseGoods)
+            if (id == VanSuc.HUAN_CHUONG) return null;
             if (VanSuc.IsQuyen(id) || VanSuc.IsSide(id)) return look.Name + " dùng để đổi khắc bản ở tiệm Chiết Xung Xã của Thiên Công Xảo Thủ Lưu Thi Anh.";
             if (!Shops.Usable(id)) return id == "loi_luan_hoi" ? look.Name + " tự dùng khi trùng sinh." : look.Name + " chưa có công dụng, sẽ mở ở bản sau.";
             if (id == Shops.BAG_EXT_ITEM && C.Mats[Chars.K_BAG_EXT] >= 1) return "Hành trang đã mở trang mở rộng thứ hai.";
@@ -264,6 +266,8 @@ namespace LacKiem.Sim
             // không mất món, giao diện mở quầy khi nhận NpcEvent (Game.TrangBiBo.Dd.cs)
             if (id == TrangBiBo.KIM) { Emit(new NpcEvent { Id = TrangBiBoDd.DD_SHOP }); return true; }
             if (id == TrangBiBo.MA_TINH) { Emit(new NpcEvent { Id = TrangBiBoDd.TC_SHOP }); return true; }
+            // Huân chương anh hùng mở tiệm 3029 Cửa hàng Huân Chương Anh Hùng (item_yx_shop.lua), không mất món
+            if (id == VanSuc.HUAN_CHUONG) { Emit(new NpcEvent { Id = TrangBiBoDd.HC_SHOP }); return true; }
             // Hoang Hỏa Lưu Kim gọi boss ở Vạn Linh Đài; HpSummon tự trừ món. Mảnh Thiên Môn dùng là ghép theo bộ 200
             if (id == ThaiNhatThap.HHLJ) return HpSummon();
             if (id == MonPhoBan.MANH_THIEN_MON || MonPhoBan.KxSet(id) != null) return GhepManh(id);

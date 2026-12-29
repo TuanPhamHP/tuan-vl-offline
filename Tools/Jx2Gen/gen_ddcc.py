@@ -7,6 +7,9 @@
 # giới tính, dáng của món ra (cột NeedRoute, NeedSex, NeedBody của equip_shop_goods.txt). Bỏ mục giả 30000 "Cách đổi", bỏ cách đổi bằng Kim
 # Văn Hổ Phù (2,1,30438; game chưa có, chủ dự án bỏ C3) và mục "đổi vũ khí cùng loại" của Dương Môn Thương Kỵ (đổi món sang chính nó).
 # Chỉ lấy cặp có cả món gốc lẫn món ra trong Jx2Data/items.tsv (game chỉ có dáng 1, 3).
+# Tiệm 3029 "Cửa hàng Huân Chương Anh Hùng" (dùng Huân chương anh hùng mở, missions/kuafu_battle/item/item_yx_shop.lua): Lôi Hổ Dũng Sĩ đổi thẳng
+# thành công thức hc0 như trên; hàng không phải trang bị (AwrdItem G khác 0) ghi vào GOODS theo món hàng của game (GOODS_OUT). Món game chưa có
+# công dụng thì bỏ (SKIP_GOODS, docs/thiet-ke/trang-bi-su-mon-chien-truong.md mục 10.4).
 # Chạy: python3 -I Tools/Jx2Gen/gen_ddcc.py
 import os
 import sys
@@ -18,10 +21,17 @@ OUT = os.path.join(REPO, 'Assets', 'Game', 'Core', 'Data', 'TrangBiBoDdGen.cs')
 sys.path.insert(0, os.path.expanduser('~/personal/jx2-assets/tools/rules'))
 from common import smart  # noqa: E402
 
-SHOPS = ('13', '3027', '3034')
+SHOPS = ('13', '3027', '3034', '3029')
 # Mã nguyên liệu server → khóa món hàng của game
-MAT = {'2,1,30370': 'thien_mon_kim_lenh', '2,95,204': 'thien_cang_lenh', '2,1,30369': 'co_linh_ngoc', '2,1,30497': 'ma_tinh'}
+MAT = {'2,1,30370': 'thien_mon_kim_lenh', '2,95,204': 'thien_cang_lenh', '2,1,30369': 'co_linh_ngoc', '2,1,30497': 'ma_tinh',
+       '2,1,30499': 'huan_chuong_anh_hung'}
 SKIP_MAT = {'2,1,30438'}
+# Hàng không phải trang bị của tiệm 3029: mã server → món hàng của game (Khắc bản ThoiTrang.KHAC_BAN, Thiết Tinh cấp 3 VanKiemTrungCards.TT3,
+# Bí Ngân Chùy, Bí Ngân Toản MonPhoBan.BI_NGAN_CHUY, BI_NGAN_TOAN)
+GOODS_OUT = {'2,1,30373': 'khac_ban', '2,1,30535': 'thiet_tinh_cap_3', '2,1,30539': 'bi_ngan_chuy', '2,1,30538': 'bi_ngan_toan'}
+# Hàng game chưa có công dụng nên không bày [Đ]: Linh thạch 2/1/30680 chỉ dùng chế trang bị Linh Đồ (skill/compose/recipe.txt) và trùng tên
+# tiền linh thạch; Huân chương dũng sĩ 2/1/30498 chỉ dùng mở tiệm 3028 (chủ dự án không làm); Thiết tinh cấp 4 2/1/30612 game chưa có
+SKIP_GOODS = {'2,1,30680': 'Linh thạch', '2,1,30498': 'Huân chương dũng sĩ', '2,1,30612': 'Thiết tinh cấp 4'}
 RULES = {'': '', 'save_enhance': 'giu', 'reduce_enhance': 'giam'}
 
 
@@ -62,12 +72,56 @@ def recipe(shop, typ, title, res_d):
             return 'dd_cc2'
     if shop == '3027' and typ == '1' and title == 'Đổi Ma Tinh + Thiên Cang':
         return 'tc'
+    if shop == '3029' and typ == '0':
+        return 'hc0'
     if shop == '3034':
         if typ == '0':
             return 'cc0'
         if title in ('Nâng cấp trang bị Diệu Dương', 'Nâng cấp vũ khí Diệu Dương'):
             return 'cc_dd'
     raise SystemExit('cách đổi lạ ở tiệm %s: %s' % (shop, title))
+
+
+def mats_of(items, eid):
+    """Nguyên liệu 'G;D;P;N' của exchange → 'khóa:số;…' của game; nguyên liệu lạ thì dừng"""
+    out = []
+    for c in items:
+        p = c.split(';')
+        k = ','.join(p[:3])
+        if k not in MAT:
+            raise SystemExit('nguyên liệu lạ %s ở exchange %s' % (c, eid))
+        out.append('%s:%s' % (MAT[k], p[3]))
+    return ';'.join(out)
+
+
+def vang_of(ex, eid):
+    """Tiền CostVMoney 'loại;số' → vàng JX2 (loại 1, số đồng JX2 chia 10.000)"""
+    vang = 0.0
+    for c in ex[18:21]:
+        if c.strip():
+            t, n = c.split(';')
+            if t != '1':
+                raise SystemExit('loại tiền lạ %s ở exchange %s' % (c, eid))
+            vang += int(n) / 10000.0
+    return vang
+
+
+def good_row(sid, gr, exch):
+    """Hàng không phải trang bị: 'tiệm|món hàng|số nhận|nguyên liệu|vàng|khóa|số lần đổi tối đa một lượt|dòng exchange'; None là hàng bỏ"""
+    p = gr[2].split(';')
+    k = ','.join(p[:3])
+    if k in SKIP_GOODS:
+        return None
+    if k not in GOODS_OUT:
+        raise SystemExit('hàng lạ %s ở tiệm %s' % (gr[2], sid))
+    eids = [e for e in gr[8].split(';') if e and e != '30000']
+    if len(eids) != 1:
+        raise SystemExit('hàng %s có %d cách đổi' % (gr[2], len(eids)))
+    ei, ex = exch[eids[0]]
+    if ex[1] != '0' or ex[5] or any(c.strip() for c in ex[9:13]):
+        raise SystemExit('cách đổi lạ (nâng, luật cường hóa hay giới hạn task) ở exchange %s' % eids[0])
+    mats = mats_of([c for c in ex[13:18] if c.strip()], eids[0])
+    return '|'.join((sid, GOODS_OUT[k], p[3], mats, fmt(vang_of(ex, eids[0])), '1' if ex[7] == '1' else '0', ex[8] or '1', str(ei)))
 
 
 def cs(s):
@@ -87,7 +141,7 @@ def main():
     shop = table('equip_shop.txt')
     goods = {r[0]: (i, r) for i, r in table('equip_shop_goods.txt')[1:] if r and r[0]}
     exch = {r[0]: (i, r) for i, r in table('equip_shop_exchange.txt')[1:] if r and r[0]}
-    costs, pairs, skipped, seen_shop = {}, [], {}, set()
+    costs, pairs, skipped, seen_shop, goods_rows = {}, [], {}, set(), []
     for _, r in shop[1:]:
         if not r or r[0] not in SHOPS or r[0] in seen_shop:
             continue
@@ -95,6 +149,13 @@ def main():
         seen_shop.add(sid)
         for g in [x for x in r[2:] if x.strip()]:
             gi, gr = goods[g]
+            if gr[2].split(';')[0] != '0':
+                goods_rows.append(good_row(sid, gr, exch))
+                if goods_rows[-1] is None:
+                    goods_rows.pop()
+                    nm = SKIP_GOODS[','.join(gr[2].split(';')[:3])]
+                    skipped[nm] = skipped.get(nm, 0) + 1
+                continue
             to = gid(gr[2])
             sex, body, route = gr[3] or '0', gr[4] or '0', gr[5]
             for eid in [e for e in gr[8].split(';') if e]:
@@ -113,25 +174,12 @@ def main():
                     if src == to:
                         skipped['đổi vũ khí cùng loại'] = skipped.get('đổi vũ khí cùng loại', 0) + 1
                         continue
-                mats = []
-                for c in items:
-                    p = c.split(';')
-                    k = ','.join(p[:3])
-                    if k not in MAT:
-                        raise SystemExit('nguyên liệu lạ %s ở exchange %s' % (c, eid))
-                    mats.append('%s:%s' % (MAT[k], p[3]))
-                vang = 0.0
-                for c in ex[18:21]:
-                    if c.strip():
-                        t, n = c.split(';')
-                        if t != '1':
-                            raise SystemExit('loại tiền lạ %s ở exchange %s' % (c, eid))
-                        vang += int(n) / 10000.0
+                mats, vang = mats_of(items, eid), vang_of(ex, eid)
                 if sop not in RULES:
                     raise SystemExit('luật cường hóa lạ %s ở exchange %s' % (sop, eid))
                 rc, grp = recipe(sid, typ, title, to.split('_')[0]), group(to)
                 key = (rc, grp)
-                cost = (';'.join(mats), vang, 13 if sop == 'reduce_enhance' else 0, RULES[sop], bind)
+                cost = (mats, vang, 13 if sop == 'reduce_enhance' else 0, RULES[sop], bind)
                 old = costs.get(key)
                 if old and old[0] != cost:
                     raise SystemExit('hai giá khác nhau cho %s %s: %s / %s (exchange %s)' % (rc, grp, old[0], cost, eid))
@@ -145,7 +193,8 @@ def main():
                     pairs.append(row)
     out = []
     out.append('// TỆP SINH, đừng sửa tay. Sinh bằng: python3 -I Tools/Jx2Gen/gen_ddcc.py (bảng equip_shop của server JX2: tiệm 13 Đổi trang bị Thông')
-    out.append('// Thiên Diệu Dương, 3027 Cửa hàng Ma Tinh Diệu Dương, 3034 Tiệm Chiến Cuồng). Luật dùng ở Core/Data/TrangBiBoDd.cs, Core/Sim/Game.TrangBiBo.Dd.cs.')
+    out.append('// Thiên Diệu Dương, 3027 Cửa hàng Ma Tinh Diệu Dương, 3034 Tiệm Chiến Cuồng, 3029 Cửa hàng Huân Chương Anh Hùng). Luật dùng ở Core/Data/TrangBiBoDd.cs,')
+    out.append('// Core/Sim/Game.TrangBiBo.Dd.cs.')
     out.append('namespace LacKiem.Data')
     out.append('{')
     out.append('    public static class TrangBiBoDdGen')
@@ -171,6 +220,15 @@ def main():
     for i in range(0, len(pairs), 5):
         out.append('            ' + ', '.join(cs(x) for x in pairs[i:i + 5]) + ',')
     out.append('        };')
+    out.append('        /// <summary>')
+    out.append('        /// Hàng không phải trang bị "tiệm|món hàng|số nhận|nguyên liệu|vàng JX2|khóa|số lần đổi tối đa một lượt|dòng exchange" (khóa là cột BangdingFlag,')
+    out.append('        /// số lần là cột BatchNum)')
+    out.append('        /// </summary>')
+    out.append('        public static readonly string[] GOODS =')
+    out.append('        {')
+    for x in goods_rows:
+        out.append('            ' + cs(x) + ',')
+    out.append('        };')
     out.append('    }')
     out.append('}')
     with open(OUT, 'w', encoding='utf-8', newline='\n') as f:
@@ -178,7 +236,7 @@ def main():
     by = {}
     for p in pairs:
         by[p.split('|')[0]] = by.get(p.split('|')[0], 0) + 1
-    print('giá %d dòng, cặp %d %s, bỏ %s' % (len(costs), len(pairs), by, skipped))
+    print('giá %d dòng, cặp %d %s, hàng %d, bỏ %s' % (len(costs), len(pairs), by, len(goods_rows), skipped))
 
 
 if __name__ == '__main__':

@@ -168,3 +168,9 @@ Chưa chốt, nguồn nhận bộ Diệu Dương, Thiên Cung, Chiến Cuồng (
 4. Thẻ hàng: "Nâng từ <món gốc +n>", "Đổi thẳng hay nâng cấp", "Nâng từ món đang mặc". Thẻ chi tiết, mỗi cách một dòng: "Đổi thẳng: <nguyên liệu, vàng>.", "Nâng cấp, cách 1|cách 2|Nâng cấp: đang mặc <món gốc>, <nguyên liệu, vàng>, món gốc từ +13 (giữ cấp cường hóa | món +13 ra +0, +14, +15 ra +7)."; nút "Đổi", "Nâng <món gốc +n>"; câu chân thẻ "Mặc món gốc ghi ở trên rồi mở lại tiệm để nâng."; báo "Đã đổi <món>, cất vào túi đồ.", "Đã nâng thành <món +n>, đang mặc."
 5. Lý do từ chối: "Món này chỉ có khi nâng cấp món đang mặc.", "Phải đang mặc <món gốc> mới nâng được."; nhật ký "Tiệm đổi nâng <món gốc> thành <món ra> +n.".
 6. Nút dịch vụ ở Đới Tông: "Tiệm Chiến Cuồng" (ấn chung của nút cửa hàng, không vẽ ấn mới).
+
+Chưa chốt, Cửa hàng Huân Chương Anh Hùng (29/12/2026, `docs/thiet-ke/trang-bi-su-mon-chien-truong.md` mục 10.4). Tên tiệm lấy nguyên văn server; tên, lời dẫn, tranh của các món đều có sẵn. Câu do agent code viết, chờ agent thiết kế viết lại:
+
+1. Dòng đầu quầy: "Đổi bằng Huân chương anh hùng, món khóa dùng trước; dùng Huân chương mở tiệm không mất món. Lôi Hổ Dũng Sĩ cả Tống lẫn Liêu, mỗi món 180 Huân chương và 4.444 vàng, món nhận được bị khóa."; chữ cạnh tên "Huân chương anh hùng <n>"; hai tiêu đề lưới "Vật phẩm", "Trang bị".
+2. Thẻ hàng: "Đổi cần <n> <nguyên liệu>". Thẻ vật phẩm: hàng "Mỗi lần đổi" (<n> <nguyên liệu>, đang có <m>), "Món nhận được bị khóa." hay "Món nhận được không khóa.", hàng chọn số "Mỗi lượt đổi", nút "Đổi <n>", báo "Đã đổi <n> <món>, cất vào hành trang."; lý do "Mỗi lượt đổi từ 1 tới <BatchNum> lần.".
+3. Dòng công dụng của Huân chương anh hùng (`TrangBiBoDd.HcUseLine`): "Dùng: mở Cửa hàng Huân Chương Anh Hùng, đổi <hàng của tiệm>. Còn dùng ở: <mọi chỗ đổi khác>. Nhận ở <nguồn>."

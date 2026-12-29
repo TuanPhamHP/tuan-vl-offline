@@ -455,3 +455,31 @@ Server có ba cửa hàng equip_shop cấp hai bộ này. Tiệm 13 "Đổi tran
 - Nón, áo, quần Chiến Cuồng lên Hào Hiệp ở Shop Huyền Tinh cần chuỗi `zk_main.lua` và mẫu Hào Hiệp 30568 (mục 2.4, vòng 6 của kế hoạch).
 - Tiệm 3026 "Cửa hàng Ma Tinh Tạp Hóa" trong menu Ma Tinh của server chưa có; dùng Ma Tinh hiện mở thẳng tiệm Thiên Cung, sư môn bộ 4, 5 vẫn đổi bằng Ma Tinh ở Sứ giả môn phái.
 - Câu giao diện agent code tự viết ghi ở mục 7 của `docs/thiet-ke/giao-dien/trang-bi.md`.
+
+### 10.4 Cửa hàng Huân Chương Anh Hùng (tiệm 3029, 29/12/2026)
+
+Chủ dự án hỏi Huân chương anh hùng đang có tác dụng gì và duyệt làm theo server: bấm Dùng Huân chương anh hùng trong túi là mở tiệm 3029, giá như server, giữ nguyên mọi chỗ đổi đang có, viết lại dòng công dụng của món. Tiệm 3028 "Cửa hàng Huân Chương Dũng Sĩ" không làm.
+
+**Nguồn server.** `script/missions/kuafu_battle/item/item_yx_shop.lua`: `OnUse` gọi `show_equip_shop(3029)` (other.txt ghi tệp này là tệp gốc của 2/1/30499). `settings/item/equip_shop/equip_shop.txt` hàng 3029 "Cửa hàng Huân Chương Anh Hùng" có 47 mã hàng; mọi cách đổi là đổi thẳng (Type 0), không có giới hạn task (cột LimitTaskValue, LimitDesc trống).
+
+| Hàng server | Giá (exchange) | BangdingFlag | BatchNum | Game |
+|---|---|---|---|---|
+| Linh thạch 2/1/30680 | 2 Huân chương (31137) | 0 | 1.000 | **[Đ] không bày**: chỉ dùng chế trang bị Linh Đồ (`skill/compose/recipe.txt`) mà game chưa có, và trùng tên tiền linh thạch |
+| Khắc bản 2/1/30373 | 1 (31139) | 0 | 100 | bày (`ThoiTrang.KHAC_BAN`) |
+| Huân chương dũng sĩ ×2 2/1/30498 | 1 (31140) | 0 | 500 | **[Đ] không bày**: chỉ dùng mở tiệm 3028, chủ dự án không làm (Sát Thủ Đường cũng đã bỏ món này) |
+| Thiết Tinh cấp 3 2/1/30535 | 6 (30219) | 1 | 99 | bày, món ra khóa (`VanKiemTrungCards.TT3`, thức ăn dưỡng thành Kim Xà) |
+| Bí Ngân Chùy 2/1/30539, Bí Ngân Toản 2/1/30538 | 4 (30220, 30221) | 0 | 99 | bày (`MonPhoBan.BI_NGAN_CHUY`, `BI_NGAN_TOAN`) |
+| Thiết tinh cấp 4 2/1/30612 | 10 (30880) | 1 | 99 | **[Đ] không bày**: game chưa có món, chưa có công dụng (Kim Xà chỉ ăn Thiết Tinh cấp 1 tới 3; Tụ Bảo Trai cũng thay nó bằng cấp 3) |
+| 40 món Lôi Hổ Dũng Sĩ (Tống, Liêu × Khôi 103, Bào 100, Trang 101, Hiệu Kỳ, Phù 102 × 4 dáng) | 180 Huân chương và CostVMoney `1;44440000` (30881) | 1 | | bày 20 món dáng 1, 3 (game không có dáng 2, 4); mỗi người thấy 10 món hợp giới tính, cả Tống lẫn Liêu như server |
+
+Giá tiền quy như khuôn tiệm 13: `44440000` đồng JX2 chia 10.000 là 4.444 vàng, `TrangBiBo.Money(4444)` = 4.444 × 10.000 × 10,24 Đồng, đúng bằng `ChienTruong.AwardMoney` của bàn đổi thưởng chiến trường (cùng 180 Huân chương), nên hai chỗ cùng giá.
+
+**Luật** (`equip_shop.lua`). Trả Huân chương khóa trước rồi mới tới không khóa (`CtTake`, như mọi tiệm của khuôn). Món ra khóa theo cột BangdingFlag của cách đổi, không theo việc trả bằng món khóa: Lôi Hổ và Thiết Tinh cấp 3 khóa, Khắc bản, Bí Ngân Chùy, Toản không khóa (giống `KxTool` ở Ngũ Hành Tôn Giả). Hàng vật phẩm đổi nhiều lần một lượt, tới BatchNum của server; quầy cho chọn 1, 10 hay 99, 100 lần. Dùng Huân chương chỉ mở quầy, không mất món. Tiệm không xét nhánh, nên nhân vật chưa vào lưu phái cũng mở được.
+
+**Chỗ cắm vào game.** `Tools/Jx2Gen/gen_ddcc.py` thêm tiệm 3029: Lôi Hổ thành công thức `hc0` (4 dòng giá, 20 cặp) trong `TrangBiBoDdGen.COSTS`, `PAIRS`; hàng không phải trang bị ghi vào mảng mới `TrangBiBoDdGen.GOODS` theo bảng `GOODS_OUT` (món hàng của game), món trong `SKIP_GOODS` bị bỏ có ghi lý do, hàng lạ thì script dừng. `Data/TrangBiBoDd.cs`: `HC_SHOP`, `HC0`, `GoodsAt`, `GoodAt`, `HcUseLine`. `Sim/Game.TrangBiBo.Dd.cs`: `DdShop` dựng quầy 3029 (không cần nhánh), `DdGoodWhy`, `DdGoodBuy` cho hàng vật phẩm; Lôi Hổ đi qua `BuyWare` như đổi thẳng dd0, cc0. `UseGoods` của Huân chương phát `NpcEvent` `HC_SHOP`; `App`, `Hud` mở quầy vì `TrangBiBoDd.ItemShop` đã gồm `HC_SHOP`. `NpcShopPanel` bày lưới "Vật phẩm" trước lưới "Trang bị", thẻ vật phẩm có lời dẫn, công dụng, giá với số đang có, chọn số lần và nút Đổi.
+
+**Giữ nguyên các chỗ đổi đang có:** bàn đổi thưởng chiến trường (Lôi Hổ Dũng Sĩ), Ngũ Hành Tôn Giả (Bí Ngân Toản, Chùy), Rương May Mắn Đá Quý ở Hoàn Nhan Hy Y, tiệm Chiết Xung Xã của Lưu Thi Anh, thẻ Uẩn Linh của Tủ áo (Khắc bản 3029, phối phương uẩn linh cấp 4 tới 7), công thức 35, 36 ở NPC báo danh và 30 ở Học trò Thợ rèn Lưu, Tiệm Danh Vọng thế lực (Linh Ngọc, phối phương Hào Hiệp). Dòng công dụng mới (`Shops.UseLine` gọi `TrangBiBoDd.HcUseLine`) bắt đầu bằng "Dùng: mở Cửa hàng Huân Chương Anh Hùng", kể hàng của tiệm rồi mọi chỗ trên, số lấy từ bảng giá của từng nơi, câu cuối là nguồn nhận.
+
+**Kiểm.** `HuanChuongShopTests`: giá đúng bảng server, giá Lôi Hổ khớp bàn đổi thưởng; dùng Huân chương mở tiệm không mất món, quầy 4 vật phẩm và 10 Lôi Hổ đúng dáng nam, nữ, Tân Thủ mở được; Khắc bản trả Huân chương khóa trước, món ra không khóa, Thiết Tinh cấp 3 món ra khóa, quá BatchNum hay thiếu Huân chương thì báo; Lôi Hổ thiếu tiền, thiếu Huân chương thì báo, đủ thì trừ 180 và đúng 4.444 vàng, món khóa đúng dáng, Liêu cũng đổi được; dòng công dụng đủ các chỗ. Không chạy sim vì auto không đổi đồ ở tiệm này.
+
+**Chưa làm.** Linh thạch, Huân chương dũng sĩ, Thiết tinh cấp 4 bày lại khi game có công dụng của chúng (thêm vào `GOODS_OUT` của script, thêm thẻ món theo other.txt): Linh thạch cùng chế tạo Linh Đồ, Huân chương dũng sĩ cùng tiệm 3028, Thiết tinh cấp 4 cùng thức ăn dưỡng thành Kim Xà (có lẽ bảng 11 "Nguyên liệu 4 sao" của `equip_feed_exp.txt`, chưa đối chiếu script).
