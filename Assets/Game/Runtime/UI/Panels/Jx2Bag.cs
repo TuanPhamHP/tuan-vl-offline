@@ -39,10 +39,10 @@ namespace LacKiem.Runtime.UI
         {
             var c = g.C; var r = new List<Slot>();
             foreach (var it in c.Bag) r.Add(new Slot { It = it });
-            foreach (var k in new[] { "hp", "mp" })
+            foreach (var k in Economy.POT_KINDS)
             {
                 var row = c.Pots[k]; if (row == null) continue;
-                for (int t = 0; t < row.Count && t < Economy.POT_TIERS; t++) if (row[t] > 0) r.Add(new Slot { PotK = k, PotT = t });
+                for (int t = 0; t < row.Count && t < Economy.PotTiers(k); t++) if (row[t] > 0) r.Add(new Slot { PotK = k, PotT = t });
             }
             // Món hàng theo thứ tự của Chars.BagGoods (rương Thủ khố dùng chung danh sách này để biết món nào gửi được)
             foreach (var id in Chars.BagGoods(c)) r.Add(new Slot { Goods = id });

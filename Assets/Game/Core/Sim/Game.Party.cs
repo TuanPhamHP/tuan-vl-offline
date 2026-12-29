@@ -61,6 +61,8 @@ namespace LacKiem.Sim
             /// <summary>Số lần ra đòn và chiêu vừa ra: renderer phát động tác theo đó (như CastEvent của người chơi)</summary>
             public int CastN; public string CastId;
             public SkillDef Pend; public double PendX, PendY, PendT; public double Think, PotCd, Down, Quiet; public int Slot;
+            /// <summary>Giây chờ tới lần uống bình nội lực sau (bình sinh lực theo PotCd; hai dòng thuốc hiệu lực riêng như server)</summary>
+            public double MpPotCd;
             /// <summary>Chiến trường: đang rút về hậu doanh hồi máu (Game.BfRetreat)</summary>
             public bool Back;
             /// <summary>Chiến trường: Nga Mi đi theo buff cho người chơi (tổ đội chiến trường, Game.EnterBattle): không đánh, không theo chiến thuật đội</summary>
@@ -544,7 +546,7 @@ namespace LacKiem.Sim
             {
                 var s = ally[a.Id]; var bps = BfPs(a);
                 // Đồng đội chiến trường có bộ não chung (Game.ChienTruong.Brain.cs): hồi chiêu, nghĩ, bình do PkAlways lo
-                if (bps == null) { CdTick(s.Cds, CastHold(a), dt); s.Think -= dt; s.PotCd -= dt; }
+                if (bps == null) { CdTick(s.Cds, CastHold(a), dt); s.Think -= dt; s.PotCd -= dt; s.MpPotCd -= dt; }
                 s.Quiet += dt;
                 // Gục: nằm REVIVE giây rồi đứng dậy cạnh người chơi với nửa máu; ở chiến trường thì dậy ở hậu doanh sau ChienTruong.REVIVE giây
                 if (a.Hp <= 0)
@@ -574,12 +576,9 @@ namespace LacKiem.Sim
                 // Hồi phục ngoài trận, uống bình trong trận
                 if (s.Quiet > 5) { a.Hp = Math.Min(a.St.HpMax, a.Hp + a.St.HpMax * Bots.OUT_REGEN * dt); a.Mp = Math.Min(a.St.MpMax, a.Mp + a.St.MpMax * Bots.OUT_REGEN * dt); }
                 else a.Mp = Math.Min(a.St.MpMax, a.Mp + a.St.MpRegen * dt);
-                if (a.Hp < a.St.HpMax * Bots.POT_AT && s.PotCd <= 0)
-                {
-                    double h = Js.Round(a.St.HpMax * Bots.POT_HEAL); a.Hp = Math.Min(a.St.HpMax, a.Hp + h); s.PotCd = Bots.POT_CD;
-                    Emit(new HealEvent { X = a.X, Y = a.Y, V = h });
-                }
-                else if (a.Mp < a.St.MpMax * Bots.MP_POT_AT && s.PotCd <= 0) { a.Mp = Math.Min(a.St.MpMax, a.Mp + a.St.MpMax * Bots.MP_POT); s.PotCd = Bots.POT_CD; }
+                // Uống thuốc JX2 theo cấp như người chơi (Game.Pots.cs BotSip): hồi dần, chiến trường dùng bộ PK
+                if (a.Hp < a.St.HpMax * Bots.POT_AT && s.PotCd <= 0) s.PotCd = BotSip(a, "hp", Bf != null, s.C?.Branch);
+                if (a.Mp < a.St.MpMax * Bots.MP_POT_AT && s.MpPotCd <= 0) s.MpPotCd = BotSip(a, "mp", Bf != null, s.C?.Branch);
                 // Dịch chuyển theo khi bị bỏ quá xa (thần hành, chạy nhanh); ở chiến trường mỗi bot tự đánh, không theo người chơi
                 // Kiếm Đãng Yến Vân: khu ải có bẫy chặn, lúc đánh đồng đội không dịch chuyển về người chơi (đi lấy vật bấm, người chơi ở khu chết)
                 if (Bf == null && Dist(a.X, a.Y, p.X, p.Y) > Bots.TELEPORT && PartyMode == "follow" && !YvArena)

@@ -83,7 +83,7 @@ GDP = {
     **{(2, 22, t * 100 + lv): {'Id': 'dq_%d_%d' % (t, lv)} for t in range(1, 5) for lv in range(1, 10)},
     **{(2, 1, p): {'Id': 'tui_da_quy_%d' % k} for k, p in ((1, 30998), (2, 30999), (3, 31000), (4, 31001), (5, 31024), (6, 31123))},
     **{(2, 1, 30520 + k): {'Id': 'tay_tam_thach_%d' % k} for k in range(1, 7)}, **{(2, 1, 30526 + k): {'Id': 'luyen_lo_thiet_%d' % k} for k in range(1, 7)},
-    (1, 0, 6): {'Pot': 'hp:3'}, (1, 0, 16): {'Pot': 'hp:3,mp:3'}, (1, 0, 11): {'Pot': 'mp:3'}, (1, 0, 32): {'Pot': 'hp:5,mp:5'},
+    (1, 0, 6): {'Pot': 'hp:4'}, (1, 0, 16): {'Pot': 'hm:4'}, (1, 0, 11): {'Pot': 'mp:4'}, (1, 0, 32): {'Pot': 'cc:0'},
     # Kinh mạch (Data/KinhMach.cs): Bồi Nguyên Đơn, Tứ Linh Quy Nguyên Đơn, Kinh Mạch Đồng Nhân
     # Sát khí (Data/SatKhi.cs, docs/thiet-ke/sat-khi.md): Đấu hồn 2/1/1157, Nghịch Lân 2/1/1156; hạn dùng của server bỏ [Đ]
     (2, 1, 1157): {'Id': 'dau_hon'}, (2, 1, 1156): {'Id': 'nghich_lan'},
@@ -109,7 +109,7 @@ GDP = {
     # món ăn cấp 6 (Data/LatVat.cs), mảnh giày, phi phong Kim Xà, Rương Trấn Phái (Data/MonPhoBan.cs), Túi Đá Quý Cấp 7 (Data/Gem.cs)
     (2, 1, 1097): {'Id': 'tam_thanh_hoan'}, (2, 1, 1098): {'Id': 'cuong_tam_thanh_hoan'}, (2, 1, 1099): {'Id': 'tam_thanh_tien_don'}, (2, 1, 30308): {'Id': 'tieu_tam_thanh_hoan'},
     (2, 1, 1064): {'Id': 'luc_than_hoan'}, (2, 1, 1065): {'Id': 'cuong_luc_than_hoan'}, (2, 1, 1066): {'Id': 'luc_than_tien_don'}, (2, 1, 30309): {'Id': 'tieu_luc_than_hoan'},
-    (1, 0, 30009): {'Pot': 'hp:5'}, (1, 0, 30010): {'Pot': 'mp:5'}, (1, 0, 30011): {'Pot': 'hp:5,mp:5'}, (1, 0, 30003): {'Pot': 'hp:1'}, (1, 0, 30004): {'Pot': 'mp:1'},
+    (1, 0, 30009): {'Pot': 'hp:4'}, (1, 0, 30010): {'Pot': 'mp:4'}, (1, 0, 30011): {'Pot': 'hm:4'}, (1, 0, 30003): {'Pot': 'hp:1'}, (1, 0, 30004): {'Pot': 'mp:1'},
     (1, 1, 15): {'Id': 'banh_bot_vang'}, (1, 1, 17): {'Id': 'minh_nguyet_da'}, (1, 1, 19): {'Id': 'tay_bac_vong'},
     (2, 1, 31383): {'Id': 'manh_giay_kx6'}, (2, 1, 31385): {'Id': 'manh_phi_phong_kx6'}, (2, 1, 31397): {'Id': 'manh_giay_kx7'}, (2, 1, 31399): {'Id': 'manh_phi_phong_kx7'},
     (2, 1, 31505): {'Id': 'tui_da_quy_7'}, (2, 1, 50027): {'Id': 'ruong_tran_phai'},

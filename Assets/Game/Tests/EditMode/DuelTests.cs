@@ -45,8 +45,9 @@ namespace LacKiem.Tests
             Assert.IsTrue(mob != null && mob.Def.Id.StartsWith("dauthu_") && fc.Lvl == c.Lvl && fc.Sect == g.Duel.Sect && mob.St.HpMax >= fst.HpMax && mob.St.Crit == fst.Crit, "chỉ số đấu thủ phải tính từ nhân vật của nó");
             // Trên đài mỗi bên uống tối đa Arena.POTS bình sinh lực
             g.C.Pots["hp"][0] = 9;
-            for (int i = 0; i < Arena.POTS; i++) { g.Player.Hp = 1; g.HpCd = 0; Assert.IsTrue(g.UsePot("hp"), "bình thứ " + (i + 1)); }
-            g.Player.Hp = 1; g.HpCd = 0; Assert.IsFalse(g.UsePot("hp"), "uống quá số bình cho phép trong trận"); g.Player.Buffs.Clear(); g.Player.Hp = g.Player.St.HpMax;
+            // Kim Sáng Tán không giãn cách; bỏ hiệu ứng cũ để nút thuốc nhanh uống tiếp (Game.PotNext không uống đè)
+            for (int i = 0; i < Arena.POTS; i++) { g.Player.Hp = 1; g.Player.Buffs.RemoveAll(b => b.Id == "thuoc-hp"); Assert.IsTrue(g.UsePot("hp"), "bình thứ " + (i + 1)); }
+            g.Player.Hp = 1; g.Player.Buffs.RemoveAll(b => b.Id == "thuoc-hp"); Assert.IsFalse(g.UsePot("hp"), "uống quá số bình cho phép trong trận"); g.Player.Buffs.Clear(); g.Player.Hp = g.Player.St.HpMax;
             // Đếm ngược: đồng hồ trận chưa chạy, đòn đánh vào đấu thủ không tính, đấu thủ chưa đánh
             double hp0 = mob.Hp; for (int i = 0; i < 40; i++) { g.Attack(mob.Id); g.Tick(0.05); g.Events.Clear(); }
             Assert.IsTrue(g.Duel.Wait > 0 && g.Duel.T == Arena.TIME && mob.Hp == hp0 && g.Player.Hp == g.Player.St.HpMax, "đang đếm ngược mà đã đánh nhau");

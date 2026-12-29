@@ -257,6 +257,8 @@ namespace LacKiem.Core
         /// <summary>Điểm phòng ngự ngoại công, nội công và điểm lực đánh cộng thêm khi đang mang (số điểm JX2, trước phần trăm)</summary>
         public double? Pdef, Mdef, Dmg;
         public double? HpRegenP, MpRegenP, Shield;
+        /// <summary>Thuốc hồi dần (Game.Pots.cs): điểm sinh lực, nội lực hồi mỗi giây trong lúc hiệu ứng còn (TickBuffs cộng)</summary>
+        public double? HotHp, HotMp;
         public bool? Stun, Root;
         /// <summary>
         /// Lưới nhốt (Thiên La Địa Võng, JX2 chiêu con 416: vòng 64 rồi 32 vật cản bán kính 300 rồi 200 điểm bản đồ): định thân có Cage là vòng

@@ -22,9 +22,8 @@ namespace LacKiem.Bot
             // Thiên Môn Trận: đang ở hậu doanh thì chờ hồi đủ máu, Game tự đưa ra tiền tuyến
             if (g.Bf.Tmt != null && g.Bf.Phase == "fight") { var c0 = g.BfCamp(g.Bf.Side); if (Dist(p.X, p.Y, c0.X, c0.Y) < ChienTruong.PEACE_R) { Set("Thiên Môn Trận: hồi phục ở hậu doanh"); return; } }
             if (g.Bf.Phase != "fight") { Set(qhc ? "Lôi đài: chờ khai chiến" : "Chiến trường: chờ khai chiến"); return; }
-            double hp = p.Hp / p.St.HpMax; bool dry = Chars.PotTotal(c, "hp") == 0;
-            if (hp < f.HpAt) g.UsePot("hp");
-            if (p.Mp / p.St.MpMax < f.MpAt) g.UsePot("mp");
+            double hp = p.Hp / p.St.HpMax; bool dry = Chars.PotQuick(c, "hp") == 0 || g.PotCdLeft("hp") > 0;
+            Sip(f);
             var cp = g.BfCamp(g.Bf.Side); bool safe = Dist(p.X, p.Y, cp.X, cp.Y) < ChienTruong.PEACE_R; bool tmt = g.Bf.Tmt != null;
             // Rút về hồi máu: đang ra đòn thì ra nốt đòn. Thiên Môn Trận không rút (hậu doanh tách riêng, gục không mất điểm, dậy rồi ra tiền tuyến);
             // lôi đài nhiều người không có hậu doanh

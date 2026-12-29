@@ -152,29 +152,6 @@ namespace LacKiem.Sim
             return r;
         }
 
-        /**
-         * Uống thuốc. Không chỉ định phẩm cấp thì tự chọn bình nhỏ nhất đủ bù lượng đã mất (potPick).
-         * Thường, Tốt hồi lượng cố định; từ Hiếm hồi theo phần trăm lượng tối đa và có thêm phần hồi dần, từ Cực phẩm giải trạng thái xấu, Tiên phẩm có tác dụng thêm (POTS trong economy.ts).
-         */
-        /// <summary>k: PotKind ('hp' | 'mp')</summary>
-        public bool UsePot(string k, int? tier = null)
-        {
-            var c = C; var p = Player; bool hp = k == "hp"; if (Dead || (hp ? HpCd : MpCd) > 0) return false;
-            // Lôi đài: mỗi bên uống tối đa Arena.POTS bình sinh lực mỗi trận (đấu thủ uống như vậy ở FoeTick); thuốc nội lực không giới hạn
-            if (hp && Duel != null && Duel.Pots >= Arena.POTS) return false;
-            double max = hp ? p.St.HpMax : p.St.MpMax, cur = hp ? p.Hp : p.Mp; if (cur >= max) return false;
-            var row = c.Pots[k]; IReadOnlyList<double> ro = row;
-            int t = tier.HasValue ? (tier.Value >= 0 && tier.Value < ro.Count && row[tier.Value] > 0 ? tier.Value : -1) : Economy.PotPick(ro, max - cur, k, max);
-            // Hết bình nội lực thì dùng Hồi Khí Đan của Thế Lực trong túi (auto và nút thuốc nhanh, the-luc.md mục 0)
-            if (t < 0) return !hp && !tier.HasValue && TlUseBestMp();
-            var d = Economy.POTS[k][t]; var a = Economy.PotAmount(d, max); row[t]--;
-            if (hp && Duel != null) Duel.Pots++;
-            if (hp) { HpCd = HpCdMax = d.Cd; HealPlayer(a.Now); } else { MpCd = MpCdMax = d.Cd; p.Mp = Math.Min(max, p.Mp + a.Now); }
-            if (d.Cleanse == true && p.Buffs.Exists(b => !b.Good)) p.Buffs = p.Buffs.FindAll(b => b.Good);
-            if (Tr(a.Hot) || Tr(d.Dr) || Tr(d.Haste))
-                AddBuff(p, new Buff { Id = "thuoc-" + k, Name = d.Name, T = Economy.POT_HOT, Dur = Economy.POT_HOT, Good = true, HpRegenP = hp ? a.Hot / Economy.POT_HOT / max : (double?)null, MpRegenP = hp ? (double?)null : a.Hot / Economy.POT_HOT / max, Dr = d.Dr, Haste = d.Haste, Color = hp ? "#ff7a6a" : "#7ab8ff" });
-            Rev++; return true;
-        }
         /** Thần hành tới mọi map đang mở (World.Open: chỉ map JX2), không giới hạn cấp (chủ dự án bỏ ngày 18/12/2026; bản web chỉ cho tới map có Min − 2 ≤ cấp). Bot vẫn tự chọn bãi theo cấp quái. */
         public bool CanTravel(string id) => id != null && World.MAP.Has(id) && World.Open(id);
         /** Phí thần hành: chỉ tính khi nhảy thẳng từ bãi này sang bãi khác */
@@ -571,11 +548,12 @@ namespace LacKiem.Sim
             if (GhOn) GhReact(ok ? "enh_ok" : "enh_fail", Items.ItemName(it), ok ? it.Plus : target, it.Plus);
             Refresh(); return ok ? "ok" : "fail";
         }
-        /** Mua n bình phẩm cấp t ở Dược sư; trả về số bình mua được */
+        /** Mua n bình dòng k cấp t + 1 ở Dược sư (Cửu Chuyển không bán); trả về số bình mua được. Dòng, cấp chưa có trong hành trang cần một ô trống */
         public double BuyPot(string k, double n, int t)
         {
-            var c = C; var P = Economy.POTS[k]; var d = P != null && t >= 0 && t < P.Length ? P[t] : null; if (d == null || !Near("doctor")) return 0; n = Math.Min(Math.Min(n, Math.Floor(c.Money / d.Price)), 999); if (n <= 0) return 0;
-            c.Money -= n * d.Price; c.Pots[k][t] += n; Rev++; return n;
+            var c = C; var d = Economy.Pot(k, t); if (d == null || !(d.Price > 0) || !Near("doctor")) return 0; n = Math.Min(Math.Min(n, Math.Floor(c.Money / d.Price)), 999); if (n <= 0) return 0;
+            var row = Chars.PotRowOf(c, k); if (!(row[t] > 0) && Chars.BagFull(c)) return 0;
+            c.Money -= n * d.Price; row[t] += n; Rev++; return n;
         }
 
         /* ---------------- Lấy đồ để thử giao diện (nút "Lấy đồ" ở Túi đồ) ---------------- */
@@ -604,7 +582,7 @@ namespace LacKiem.Sim
             }
             foreach (var kv in Economy.POTS)
                 for (int t = 0; t < kv.Value.Length; t++)
-                    if (!string.IsNullOrEmpty(kv.Value[t].Art)) c.Pots[kv.Key][t] += 5;
+                    if (!string.IsNullOrEmpty(kv.Value[t].Art)) Chars.PotRowOf(c, kv.Key)[t] += 5;
             Log("Nhận đồ thử: " + Js.Grp(n) + " món đã có tranh, mỗi loại thuốc có tranh 5 bình.", "good");
             Rev++; return n;
         }

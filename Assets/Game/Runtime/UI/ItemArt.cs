@@ -246,11 +246,11 @@ namespace LacKiem.Runtime.UI
             }
         }
 
-        /// <summary>Tranh dược phẩm: k là "hp" hoặc "mp", t là phẩm cấp 0..5</summary>
+        /// <summary>Tranh dược phẩm (thuốc JX2, Economy.POTS): k là dòng "hp", "mp", "hm", "cc", t là cấp − 1; icon gốc client trong atlas jx2goods</summary>
         public static Texture2D Pot(string k, int t, bool small)
         {
-            var row = Economy.POTS[k];
-            return row != null && t >= 0 && t < row.Length ? Get(row[t].Art, small) : null;
+            var d = Economy.Pot(k, t); if (d == null) return null;
+            return Jx2Goods.Is(d.Art) ? goodsIcons.Get(Jx2Goods.Cell(d.Art)) : Get(d.Art, small);
         }
 
         /// <summary>Tranh món hàng cửa hàng linh thạch theo id tranh (ItemLooks.GOODS_LOOKS, bìa mật tịch); id lạ trả null</summary>

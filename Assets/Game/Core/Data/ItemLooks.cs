@@ -448,6 +448,8 @@ namespace LacKiem.Data
         internal static readonly bool DvLooks = AddLooks(DanhVong.LOOKS);
         /// <summary>Món bảng thưởng phó bản (Data/MonPhoBan.LOOKS) ghép vào GOODS_LOOKS</summary>
         internal static readonly bool MpbLooks = AddLooks(MonPhoBan.LOOKS);
+        /// <summary>Túi thuốc 100 bình, Bao Cửu Chuyển ở Ngự Các (Data/PotBags.LOOKS)</summary>
+        internal static readonly bool PbLooks = AddLooks(PotBags.LOOKS);
         /// <summary>Lặt vặt nhóm B: thuốc tăng tiềm năng, bánh ít, Quân Công, Mảnh Thú Cưỡi, phù chỉ, Nguyên Thạch (Data/LatVat.LOOKS)</summary>
         internal static readonly bool LvLooks = AddLooks(LatVat.LOOKS);
 

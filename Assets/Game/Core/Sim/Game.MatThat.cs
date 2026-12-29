@@ -227,7 +227,7 @@ namespace LacKiem.Sim
         {
             var p = Player;
             if (revive && (p.Hp <= 0 || p.State == "dead")) { p.State = "idle"; p.StateT = 0; }
-            p.Hp = p.St.HpMax; p.Mp = p.St.MpMax; Cds = new JsMap<double>(); HpCd = 0; MpCd = 0; Order = null; Queued = null;
+            p.Hp = p.St.HpMax; p.Mp = p.St.MpMax; Cds = new JsMap<double>(); HpCd = 0; MpCd = 0; ClearPotCds(); Order = null; Queued = null;
         }
 
         /// <summary>Dọn quái của ải đang đứng</summary>

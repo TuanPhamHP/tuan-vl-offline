@@ -133,7 +133,7 @@ namespace LacKiem.Sim
             // trong lúc đếm ngược như người chơi vẫn làm
             p.Buffs.RemoveAll(b => Tr(b.Shield));
             Duel.Cds = new JsMap<double>();
-            // Bậc bình sinh lực tốt nhất người chơi đang mang; không mang bình thì đấu thủ cũng không có
+            // Cấp bình sinh lực, nội lực tốt nhất người chơi đang mang; không mang bình thì đấu thủ cũng không có
             var hpRow = C.Pots["hp"]; if (hpRow != null) for (int i = 0; i < hpRow.Count; i++) if (hpRow[i] > 0) Duel.FoePotT = i;
             var mpRow = C.Pots["mp"]; if (mpRow != null) for (int i = 0; i < mpRow.Count; i++) if (mpRow[i] > 0) Duel.FoeMpT = i;
             // Buff giữ lâu bật trong lúc đếm ngược như người chơi; hộ thân (khiên, giảm sát thương) để dành cho lúc nguy (Game.Duel.Brain.cs)

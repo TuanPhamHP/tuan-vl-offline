@@ -425,7 +425,7 @@ namespace LacKiem.Sim
             {
                 var s = ally[a.Id]; var ps = BfPs(a);
                 // Bot có bộ não chung (Game.ChienTruong.Brain.cs): hồi chiêu, nghĩ, bình, khinh công do PkAlways lo như đấu thủ lôi đài
-                if (ps == null) { CdTick(s.Cds, CastHold(a), dt); s.Think -= dt; s.PotCd -= dt; }
+                if (ps == null) { CdTick(s.Cds, CastHold(a), dt); s.Think -= dt; s.PotCd -= dt; s.MpPotCd -= dt; }
                 if (a.Hp <= 0) { if (ps != null) BfDeadTick(a, s, dt); s.Down -= dt; if (s.Down <= 0) BfRevive(a); continue; }
                 TickBuffs(a, dt); if (a.Hp <= 0) continue;
                 if (ps != null) { BfUpkeep(a, ps, dt); if (a.Hp <= 0) continue; }
@@ -434,8 +434,9 @@ namespace LacKiem.Sim
                 if (Bf.Qhc != null && QhcAct(a, s, ps, dt)) continue;
                 if (ps != null) { BfAct(a, s, ps, false, dt); continue; }
                 a.Mp = Math.Min(a.St.MpMax, a.Mp + a.St.MpRegen * dt);
-                if (a.Hp < a.St.HpMax * Bots.POT_AT && s.PotCd <= 0) { double h = Js.Round(a.St.HpMax * Bots.POT_HEAL); a.Hp = Math.Min(a.St.HpMax, a.Hp + h); s.PotCd = Bots.POT_CD; }
-                else if (a.Mp < a.St.MpMax * Bots.MP_POT_AT && s.PotCd <= 0) { a.Mp = Math.Min(a.St.MpMax, a.Mp + a.St.MpMax * Bots.MP_POT); s.PotCd = Bots.POT_CD; }
+                // Thuốc JX2 theo cấp, bộ PK của chiến trường (Game.Pots.cs BotSip)
+                if (a.Hp < a.St.HpMax * Bots.POT_AT && s.PotCd <= 0) s.PotCd = BotSip(a, "hp", true, s.C?.Branch);
+                if (a.Mp < a.St.MpMax * Bots.MP_POT_AT && s.MpPotCd <= 0) s.MpPotCd = BotSip(a, "mp", true, s.C?.Branch);
                 if (a.State == "cast")
                 {
                     if (s.Pend != null && a.StateT >= a.CastDur * (s.Pend.Impact ?? 0.45))

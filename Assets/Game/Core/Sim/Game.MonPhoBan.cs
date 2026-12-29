@@ -251,15 +251,14 @@ namespace LacKiem.Sim
             return (At(false), At(true));
         }
 
-        /// <summary>Bình thuốc của bảng thưởng ("hp:3,mp:3": loại, bậc Economy.POTS) cộng n bình mỗi loại</summary>
+        /// <summary>Bình thuốc của bảng thưởng ("hm:4": dòng, cấp − 1 của Economy.POTS; nhiều phần cách nhau bằng dấu phẩy) cộng n bình mỗi phần</summary>
         void GivePots(string spec, double n, string from)
         {
             foreach (var part in spec.Split(','))
             {
-                var kv = part.Split(':'); string k = kv[0]; int t = int.Parse(kv[1]);
-                if (C.Pots[k] == null) C.Pots[k] = new System.Collections.Generic.List<double>();
-                var l = C.Pots[k]; while (l.Count <= t) l.Add(0); l[t] += n;
-                Log($"{from}: nhận được {Js.Grp(n)} {Economy.POTS[k][t].Name}.", "good");
+                var kv = part.Split(':'); string k = kv[0]; int t = int.Parse(kv[1]); var d = Economy.Pot(k, t); if (d == null) continue;
+                Chars.PotRowOf(C, k)[t] += n;
+                Log($"{from}: nhận được {Js.Grp(n)} {d.Name}.", "good");
             }
         }
     }

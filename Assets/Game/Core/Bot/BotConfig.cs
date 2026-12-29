@@ -58,6 +58,11 @@ namespace LacKiem.Bot
 
         /// <summary>Bán kính (ô) quanh chỗ bật auto mà auto tìm quái khi chỉ đánh và nhặt (AutoQuest tắt)</summary>
         public const double ANCHOR_R = 16;
+        /// <summary>
+        /// Thuốc JX2 hồi dần (Game.Pots.cs): auto uống sớm hơn ngưỡng HpAt, MpAt của người chơi đặt thêm POT_EARLY phần lượng tối đa (trần
+        /// POT_AT_MAX), dưới CC_AT sinh lực thì uống Cửu Chuyển Hoàn Hồn Đan nếu có (hồi đầy ngay) [Đ]
+        /// </summary>
+        public const double POT_EARLY = 0.2, POT_AT_MAX = 0.9, CC_AT = 0.25;
         /// <summary>Trong phó bản, auto chờ chừng này giây cho người chơi tự chọn (lời đáp, sang ải kế) rồi mới chọn thay</summary>
         public const double DUNGEON_WAIT = 3;
         /// <summary>Chết chừng này lần trong 7 phút ở chế độ chỉ đánh và nhặt thì auto tự tắt (bãi quá sức)</summary>

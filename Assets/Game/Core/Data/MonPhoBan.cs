@@ -128,17 +128,21 @@ namespace LacKiem.Data
         /// <summary>Khóa hạt riêng của bản f687d8d (đã phát qua bảng thưởng) → hạt cây Bồ Đề; Game chuyển khi nạp nhân vật</summary>
         public static readonly (string Old, string New)[] SEED_RENAME = { ("hat_bat_nha_nho", "hat_bo_de_binh_dan"), ("hat_bat_nha", "hat_bo_de_vang"), ("hat_tu_linh", "hat_ho_lo") };
 
-        /// <summary>Bốn loại thuốc của bảng thưởng quy về bậc bình của game (Economy.POTS) theo lượng hồi của usable.txt [Đ]</summary>
+        /// <summary>
+        /// Thuốc JX2 của bảng thưởng trỏ thẳng bình cùng mã của Economy.POTS ("dòng:cấp − 1"; thuốc JX2 từ save bản 28). Thuốc cấp 6 của Sự kiện
+        /// tháng, lá Thương Hải chưa có trong bộ thuốc của game nên quy về cấp 5 cùng dòng; Thiên Môn Hồng, Lam Dược (chỉ dùng trong phó bản)
+        /// quy về cấp 2 cùng dòng như trước [Đ]
+        /// </summary>
         public static readonly Dictionary<string, string> POTS = new Dictionary<string, string>
         {
-            ["1,0,6"] = "hp:3",        // Hắc Ngọc Đoạn Tục Cao: hồi sinh lực theo thời gian
-            ["1,0,16"] = "hp:3,mp:3",  // Sinh Sinh Hóa Tán: hồi cả sinh lực, nội lực theo thời gian
-            ["1,0,11"] = "mp:3",       // Vạn Vật Quy Nguyên Đơn: hồi nội lực theo thời gian
-            ["1,0,32"] = "hp:5,mp:5",  // Cửu Chuyển Hoàn Hồn Đan: hồi ngay toàn bộ sinh lực, nội lực
-            // Thuốc cấp 6, cấp 2 của Sự kiện tháng, lá Thương Hải (docs/thiet-ke/mon-chua-co.md lô 3; cột Cấp của usable.txt là 6 và 2)
-            ["1,0,30009"] = "hp:5",       // Linh Chi Tục Mệnh Hoàn: hồi sinh lực tức thì
-            ["1,0,30010"] = "mp:5",       // Dao Trì Đại Hoàn Đơn: bổ sung nội lực
-            ["1,0,30011"] = "hp:5,mp:5",  // Tuyết Sâm Phản Khí Hoàn: hồi cả khí huyết, nội lực
+            ["1,0,6"] = "hp:4",        // Hắc Ngọc Đoạn Tục Cao
+            ["1,0,16"] = "hm:4",       // Sinh Sinh Hóa Tán
+            ["1,0,11"] = "mp:4",       // Vạn Vật Quy Nguyên Đơn
+            ["1,0,32"] = "cc:0",       // Cửu Chuyển Hoàn Hồn Đan
+            // Thuốc cấp 6 của Sự kiện tháng, lá Thương Hải (docs/thiet-ke/mon-chua-co.md lô 3; cột Cấp của usable.txt là 6 và 2)
+            ["1,0,30009"] = "hp:4",       // Linh Chi Tục Mệnh Hoàn: hồi sinh lực tức thì
+            ["1,0,30010"] = "mp:4",       // Dao Trì Đại Hoàn Đơn: bổ sung nội lực
+            ["1,0,30011"] = "hm:4",       // Tuyết Sâm Phản Khí Hoàn: hồi cả khí huyết, nội lực
             ["1,0,30003"] = "hp:1",       // Thiên Môn Hồng Dược
             ["1,0,30004"] = "mp:1",       // Thiên Môn Lam Dược
         };

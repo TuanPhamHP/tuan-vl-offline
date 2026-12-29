@@ -30,8 +30,11 @@ namespace LacKiem.Data
         public const double ASSIST_R = 9;
         /// <summary>Gục thì REVIVE giây sau tự đứng dậy cạnh người chơi với nửa máu</summary>
         public const double REVIVE = 30;
-        /// <summary>Uống bình khi máu dưới POT_AT: hồi POT_HEAL máu tối đa, mỗi POT_CD giây một lần; ngoài trận hồi OUT_REGEN máu tối đa mỗi giây</summary>
-        public const double POT_AT = 0.4, POT_HEAL = 0.35, POT_CD = 10, OUT_REGEN = 0.05;
+        /// <summary>
+        /// Uống bình sinh lực khi máu dưới POT_AT: thuốc JX2 theo cấp như người chơi (Economy.PotLvFor, Game.BotSip), hồi dần nên uống sớm hơn
+        /// bình hồi ngay cũ (0,4) [Đ]; ngoài trận hồi OUT_REGEN máu tối đa mỗi giây
+        /// </summary>
+        public const double POT_AT = 0.6, OUT_REGEN = 0.05;
         /// <summary>Ngập ngừng giữa hai chiêu (giây), như người bấm tay</summary>
         /// <summary>Quái đang đuổi người chơi, mỗi đòn của bot trúng nó thì có chừng này phần quay sang bot</summary>
         public const double TAUNT_P = 0.12;
@@ -53,8 +56,8 @@ namespace LacKiem.Data
         /// </summary>
         public static readonly HashSet<string> SUPPORT = new HashSet<string> { "jx8", "jx30", "jx18", "jx26" };
         public const double PARTY_BUFF_R = 8;
-        /// <summary>Bình nội lực: dưới MP_POT_AT phần nội lực thì uống, hồi MP_POT phần, dùng chung hồi POT_CD với bình máu</summary>
-        public const double MP_POT_AT = 0.3, MP_POT = 0.45;
+        /// <summary>Bình nội lực: dưới MP_POT_AT phần nội lực thì uống (thuốc JX2 theo cấp, hiệu lực riêng với bình sinh lực)</summary>
+        public const double MP_POT_AT = 0.4;
         /// <summary>Phẩm chất đồ của bot (0..4): trung bình</summary>
         public const double GEAR_Q = 1;
 

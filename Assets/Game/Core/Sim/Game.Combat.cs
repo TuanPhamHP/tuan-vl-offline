@@ -1336,20 +1336,19 @@ namespace LacKiem.Sim
                 x.Id = nid++; x.X = q?.X ?? m.X; x.Y = q?.Y ?? m.Y; x.T = Tr(x.LsK) || Tr(x.LsT) ? Economy.STONE_LIFE : 60;
                 Drops.Add(x);
             }
-            // Quái cứng hơn thì mỗi con rơi nhiều hơn (lk, MOB_HARD.loot), thu mỗi giờ giữ gần như cũ; boss giữ nguyên
+            // Quái cứng hơn thì mỗi con rơi nhiều hơn (lk, MOB_HARD.loot), thu mỗi giờ giữ gần như cũ; boss giữ nguyên. Quái, boss không rơi thuốc
+            // như bảng droprate của server (chủ dự án chốt 29/12/2026, docs/thiet-ke/kinh-te.md mục 3.1)
             var ps = Player.St; double gm = 1 + ps.GoldP + ps.LuckGold, lk = boss ? 1 : World.MobLootK(m.Lvl), g = (2.5 + m.Lvl * 1.25) * gm * lk;
             if (tkNoLoot) { }
             else if (boss)
             {
                 for (int i = 0; i < 5; i++) put(new Drop { Money = Js.Round(g * Rng.Range(3, 5)) });
-                put(new Drop { Iron = Js.Round(5 + m.Lvl * 0.5) }); put(new Drop { HpPot = 3, PotT = Economy.PotDropTier(m.Lvl, true) }); put(new Drop { LsK = Rng.Int(Economy.STONE_DROP.BossMin, Economy.STONE_DROP.BossMax) });
+                put(new Drop { Iron = Js.Round(5 + m.Lvl * 0.5) }); put(new Drop { LsK = Rng.Int(Economy.STONE_DROP.BossMin, Economy.STONE_DROP.BossMax) });
             }
             else
             {
                 if (Rng.Chance(elite ? 1 : 0.55)) put(new Drop { Money = Math.Max(1, Js.Round(g * Rng.Range(0.7, 1.3) * (elite ? 4 : 1))) });
                 if (Rng.Chance((elite ? Economy.STONE_DROP.Elite : Economy.STONE_DROP.Mob) * (1 + ps.Stone) * lk * Economy.StoneRushK(c.Epoch))) put(new Drop { LsK = 1 });
-                if (Rng.Chance(0.035 * lk)) put(new Drop { HpPot = 1, PotT = Economy.PotDropTier(m.Lvl, false) });
-                if (Rng.Chance(0.025 * lk)) put(new Drop { MpPot = 1, PotT = Economy.PotDropTier(m.Lvl, false) });
                 if (Rng.Chance(elite ? 0.8 : 0.05 * lk)) put(new Drop { Iron = Rng.Int(1, 2 + Math.Floor(m.Lvl / 12)) });
             }
             if (!tkNoLoot && boss && m.Lvl >= Economy.CORE_DROP.MinBossLvl && Rng.Chance(Economy.CORE_DROP.Rate * (1 + ps.Stone))) put(new Drop { Mat = "loiLuanHoi" });
@@ -1546,7 +1545,8 @@ namespace LacKiem.Sim
             foreach (var k in POT_KINDS)
             {
                 double? n = k == "hp" ? d.HpPot : d.MpPot; int t = (int)(d.PotT ?? 0); if (!Tr(n)) continue;
-                c.Pots[k][t] += n.Value; Emit(new LootEvent { Kind = "pot", Text = Economy.POTS[k][t].Name, Q = t });
+                var pd = Economy.Pot(k, t); if (pd == null) continue;
+                Chars.PotRowOf(c, k)[t] += n.Value; Emit(new LootEvent { Kind = "pot", Text = pd.Name, Q = t });
             }
             d.T = 0; Rev++;
         }

@@ -167,7 +167,7 @@ namespace LacKiem.Tests
         [Test]
         public void OQuanKhongDoiBanLuu()
         {
-            Assert.AreEqual(27, Chars.SAVE_V, "bản 27 là rương Thủ khố cất vật phẩm xếp chồng và bình thuốc (Char.BoxMats, BoxPots); bản 26 là Chân Võ Mật Tịch (Book.Cv, Char.LichLuyen); bản 25 là thể lực; bản 24 là Thương Hải Châu; bản 23 là hồ sơ giang hồ 100 bot; bản 22 là chỉ số gốc JX2 riêng của món; bản 13 là khung điểm, bản 14 là cây trồng, bản 15 là Thiếu Lâm chia nhánh, bản 16 là thú cưỡi, bản 17 là chiêu JX2 thay chiêu làm tay, bản 18 là rương Thủ khố, bản 19 xóa đồ cũ khi đổi sang dòng thuộc tính JX2, bản 20 là Mật Tịch JX2, bản 21 đếm lượt Tàng Kiếm trong ngày; ô quần không tăng SAVE_V");
+            Assert.AreEqual(28, Chars.SAVE_V, "bản 28 là thuốc JX2 (ba dòng năm cấp, Cửu Chuyển; Char.Pots, BoxPots); bản 27 là rương Thủ khố cất vật phẩm xếp chồng và bình thuốc (Char.BoxMats, BoxPots); bản 26 là Chân Võ Mật Tịch (Book.Cv, Char.LichLuyen); bản 25 là thể lực; bản 24 là Thương Hải Châu; bản 23 là hồ sơ giang hồ 100 bot; bản 22 là chỉ số gốc JX2 riêng của món; bản 13 là khung điểm, bản 14 là cây trồng, bản 15 là Thiếu Lâm chia nhánh, bản 16 là thú cưỡi, bản 17 là chiêu JX2 thay chiêu làm tay, bản 18 là rương Thủ khố, bản 19 xóa đồ cũ khi đổi sang dòng thuộc tính JX2, bản 20 là Mật Tịch JX2, bản 21 đếm lượt Tàng Kiếm trong ngày; ô quần không tăng SAVE_V");
             foreach (var f in new[] { "s2.json", "s3.json" })
             {
                 StringAssert.DoesNotContain("\"pants\"", TestUtil.Fixture(f), $"{f}: bản lưu chuẩn phải là bản chưa có ô quần");
@@ -212,13 +212,40 @@ namespace LacKiem.Tests
             Assert.AreEqual(4, SaveFile.Parse(js, NOW).Daily.Tk, "bản 21 giữ số lượt");
         }
 
+        /// <summary>
+        /// Bản 27 lên 28 (thuốc JX2, chủ dự án chốt 29/12/2026): bình cũ giữ số bình, bậc 0 tới 4 thành cấp 1 tới 5 cùng dòng, bậc 5 của sinh lực
+        /// và nội lực cộng vào Cửu Chuyển; thêm dòng cả hai rỗng; làm cả hành trang lẫn rương Thủ khố; số dị dạng về 0
+        /// </summary>
+        [Test]
+        public void Ban28DoiBinhThuoc()
+        {
+            var c = Chars.SimChar("Thử", BotConfig.DefaultBot());
+            var j = JObject.Parse(Json.Stringify(c)); j["v"] = 27.0;
+            j["pots"] = JObject.Parse("{\"hp\":[10,2,3,4,5,6],\"mp\":[1,0,0,0,7,8]}");
+            j["boxPots"] = JObject.Parse("{\"hp\":[0,0,0,0,0,999],\"mp\":[5,-3,\"x\",0,0,1]}");
+            var d = SaveFile.Parse(Json.Stringify(j), NOW);
+            Assert.IsNotNull(d); Assert.AreEqual(28, d.V);
+            CollectionAssert.AreEqual(new double[] { 10, 2, 3, 4, 5 }, d.Pots["hp"]);
+            CollectionAssert.AreEqual(new double[] { 1, 0, 0, 0, 7 }, d.Pots["mp"]);
+            CollectionAssert.AreEqual(new double[] { 0, 0, 0, 0, 0 }, d.Pots["hm"]);
+            CollectionAssert.AreEqual(new double[] { 14 }, d.Pots["cc"], "bậc 5 của hai loại thành Cửu Chuyển");
+            CollectionAssert.AreEqual(new double[] { 0, 0, 0, 0, 0 }, d.BoxPots["hp"]);
+            CollectionAssert.AreEqual(new double[] { 5, 0, 0, 0, 0 }, d.BoxPots["mp"]);
+            CollectionAssert.AreEqual(new double[] { 0, 0, 0, 0, 0 }, d.BoxPots["hm"]);
+            CollectionAssert.AreEqual(new double[] { 1000 }, d.BoxPots["cc"], "rương: bậc 5 thành Cửu Chuyển");
+            // Bản 28 thiếu dòng hay dòng dị dạng thì đủ bốn dòng, đủ cấp
+            var k = JObject.Parse(Json.Stringify(d)); k["pots"] = JObject.Parse("{\"hp\":[1],\"cc\":\"y\"}");
+            var e = SaveFile.Parse(Json.Stringify(k), NOW);
+            CollectionAssert.AreEqual(new double[] { 1, 0, 0, 0, 0 }, e.Pots["hp"]); Assert.AreEqual(5, e.Pots["mp"].Count); Assert.AreEqual(1, e.Pots["cc"].Count);
+        }
+
         [Test]
         public void GhiRaJsonGiongBanWeb()
         {
             var c = Chars.SimChar("Thử", BotConfig.DefaultBot());
             var js = SaveFile.Serialize(c);
             StringAssert.StartsWith("{\"v\":" + Js.Num(Chars.SAVE_V) + ",\"name\":\"Thử\",\"sect\":\"tanthu\",\"branch\":\"\",\"hairStyle\":0,", js);
-            StringAssert.Contains("\"pots\":{\"hp\":[10,0,0,0,0,0],\"mp\":[6,0,0,0,0,0]}", js);
+            StringAssert.Contains("\"pots\":{\"hp\":[10,0,0,0,0],\"mp\":[6,0,0,0,0],\"hm\":[0,0,0,0,0],\"cc\":[0]}", js);
             StringAssert.Contains("\"epoch\":1767229200000", js);
             StringAssert.Contains("\"bot\":{\"map\":\"\",\"boss\":true,", js);
             var d = Json.DeepClone(c);

@@ -129,8 +129,8 @@ namespace LacKiem.Data
         /// </summary>
         public static readonly DunCard[][] AWARDS =
         {
-            new[] { new DunCard { Name = "Kim Lăng Tửu", G = 2, D = 95, P = 822, N = 1, Bind = true }, new DunCard { Name = "Sinh Sinh Hóa Tán", G = 1, D = 0, P = 16, N = 99, Pot = "hp:3,mp:3", Bind = true },
-                new DunCard { Name = "Hắc Ngọc Đoạn Tục Cao", G = 1, D = 0, P = 6, N = 99, Pot = "hp:3", Bind = true }, new DunCard { Name = "Vạn Vật Quy Nguyên Đơn", G = 1, D = 0, P = 11, N = 99, Pot = "mp:3", Bind = true } },
+            new[] { new DunCard { Name = "Kim Lăng Tửu", G = 2, D = 95, P = 822, N = 1, Bind = true }, new DunCard { Name = "Sinh Sinh Hóa Tán", G = 1, D = 0, P = 16, N = 99, Pot = "hm:4", Bind = true },
+                new DunCard { Name = "Hắc Ngọc Đoạn Tục Cao", G = 1, D = 0, P = 6, N = 99, Pot = "hp:4", Bind = true }, new DunCard { Name = "Vạn Vật Quy Nguyên Đơn", G = 1, D = 0, P = 11, N = 99, Pot = "mp:4", Bind = true } },
             new[] { new DunCard { Name = "Vô Hoa Tử_Loại 1", G = 2, D = 95, P = 908, N = 1 }, new DunCard { Name = "Tiêu Kiếp tán", G = 2, D = 0, P = 141, N = 3, Id = "tieu_kiep_tan", Bind = true } },
             new[] { new DunCard { Name = "Bồ Đề Tử_Loại 1", G = 2, D = 95, P = 909, N = 1 }, new DunCard { Name = "Xẻng Kho Báu", G = 2, D = 95, P = 927, N = 3 },
                 new DunCard { Name = "Hào Hiệp Lệnh", G = 2, D = 95, P = 2084, N = 10, Id = VanSuc.HAO_HIEP } },

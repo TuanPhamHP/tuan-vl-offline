@@ -47,8 +47,8 @@ namespace LacKiem.Sim
         {
             var k = PkOf(a); var ps = BfPs(a); if (k == null || ps == null) return;
             PkSongStop(a, k); PkPetsClear(k);
-            int pt = Economy.PotDropTier(a.Lvl, false);
-            var body = new PkBody { PotMax = BfAi.POTS, FoePotT = pt, FoeMpT = Economy.POTS["mp"] != null ? pt : -1 };
+            int pt = Economy.PotLvFor(a.Lvl);
+            var body = new PkBody { PotMax = BfAi.POTS, FoePotT = pt, FoeMpT = pt };
             double kn = ps.Knack; var ai = ArenaAi.TIERS[kn >= 0.8 ? 2 : kn >= 0.55 ? 1 : 0];
             PkBrainReset(k, body, ai, k.Dec, false, null, null, mine);
             k.Qi = PkQiMax(k, ps); k.ChainT = 0; k.Chain = null; k.ChainSeen.Clear(); k.PickAt = 0;

@@ -9,23 +9,40 @@ namespace LacKiem.Sim
 {
     public static partial class Chars
     {
-        /// <summary>Hàng số bình theo phẩm cấp, có n bình ở bậc t</summary>
-        public static List<double> PotRow(int t = 0, double n = 0)
+        /// <summary>Hàng số bình theo cấp của dòng k (Economy.POTS[k], Cửu Chuyển một ô), có n bình ở cấp t + 1</summary>
+        public static List<double> PotRow(string k = "hp", int t = 0, double n = 0)
         {
-            var r = new List<double>(Economy.POT_TIERS);
-            for (int i = 0; i < Economy.POT_TIERS; i++) r.Add(i == t ? n : 0);
+            int len = Math.Max(1, Economy.PotTiers(k)); var r = new List<double>(len);
+            for (int i = 0; i < len; i++) r.Add(i == t ? n : 0);
             return r;
         }
-        /// <summary>Tổng số bình một loại, tính từ phẩm cấp `from` trở lên</summary>
+        /// <summary>Đủ bốn dòng thuốc (Economy.POT_KINDS), mỗi dòng rỗng</summary>
+        public static JsMap<List<double>> PotMap()
+        {
+            var m = new JsMap<List<double>>(); foreach (var k in Economy.POT_KINDS) m[k] = PotRow(k); return m;
+        }
+        /// <summary>Hàng bình dòng k trong hành trang, dựng đủ số cấp nếu thiếu (save dị dạng, dòng mới)</summary>
+        public static List<double> PotRowOf(Char c, string k)
+        {
+            if (c.Pots == null) c.Pots = new JsMap<List<double>>();
+            var row = c.Pots[k]; if (row == null) c.Pots[k] = row = new List<double>();
+            while (row.Count < Economy.PotTiers(k)) row.Add(0);
+            return row;
+        }
+        /// <summary>Tổng số bình một dòng, tính từ cấp `from` + 1 trở lên</summary>
         public static double PotTotal(Char c, string k, int from = 0)
         {
-            double n = 0; var row = c.Pots[k];
-            for (int i = Math.Max(0, from); i < Economy.POT_TIERS; i++) n += i < row.Count ? row[i] : double.NaN;
+            double n = 0; var row = c.Pots?[k]; if (row == null) return 0;
+            for (int i = Math.Max(0, from); i < row.Count && i < Economy.PotTiers(k); i++) n += row[i];
             return n;
         }
+        /// <summary>Số bình nút thuốc nhanh need ("hp", "mp") uống được: dòng đó cộng dòng cả hai</summary>
+        public static double PotQuick(Char c, string need) => PotTotal(c, need) + PotTotal(c, "hm");
+        /// <summary>Thuốc của nhân vật mới: 10 Kim Sáng Tán, 6 Tiểu Hoàn Đơn</summary>
+        static JsMap<List<double>> StartPots() { var m = PotMap(); m["hp"][0] = 10; m["mp"][0] = 6; return m; }
 
         /// <summary>Phiên bản cấu trúc save. Đổi cấu trúc Char thì tăng SAVE_V và thêm bước migrate trong SaveFile.cs.</summary>
-        public const double SAVE_V = 27;
+        public const double SAVE_V = 28;
         /// <summary>
         /// Hành trang theo JX2 (chủ dự án chốt 23/12/2026): mỗi trang 5 × 6 = BAG_PAGE ô (ini update_c/4b7593bb hành trang, 0fd2045a mở rộng
         /// hành trang). Có sẵn trang chính và trang mở rộng thứ nhất (BAG_BASE ô); trang mở rộng thứ hai (+BAG_EXT) mở bằng món
@@ -36,7 +53,6 @@ namespace LacKiem.Sim
         public const string K_BAG_EXT = "bag_ext";
         [Obsolete("Sức chứa theo từng nhân vật: dùng BagCap, BagFull, BagFree")]
         public const int BAG_MAX = BAG_BASE;
-        static readonly string[] POT_KINDS = { "hp", "mp" };
         /// <summary>Số ô hành trang của nhân vật: 60, hoặc 90 khi đã mở trang mở rộng thứ hai</summary>
         public static int BagCap(Char c) => BAG_BASE + (c?.Mats != null && c.Mats[K_BAG_EXT] >= 1 ? BAG_EXT : 0);
         /// <summary>Số ô dược phẩm và món hàng đang chiếm (không cấp phát, gọi được mỗi nhịp)</summary>
@@ -45,7 +61,7 @@ namespace LacKiem.Sim
             if (c == null) return 0;
             int n = 0;
             if (c.Pots != null)
-                foreach (var k in POT_KINDS) { var row = c.Pots[k]; if (row != null) for (int t = 0; t < row.Count; t++) if (row[t] > 0) n++; }
+                foreach (var k in Economy.POT_KINDS) { var row = c.Pots[k]; if (row != null) for (int t = 0; t < row.Count; t++) if (row[t] > 0) n++; }
             var m = c.Mats; if (m == null) return n;
             foreach (var id in Shops.HELD) if (m[Shops.MatKey(id, false)] >= 1 || m[Shops.MatKey(id, true)] >= 1) n++;
             return n + Pouches.OwnedCount(m);
@@ -97,7 +113,7 @@ namespace LacKiem.Sim
             {
                 V = SAVE_V, Name = name, Sect = "tanthu", Branch = "", HairStyle = 0, HairColor = HAIR_COLORS[0], Species = look.Species, Gender = look.Gender ?? "nam", Lvl = 1, Xp = 0, Money = 60, LsK = 0, LsT = 0, Iron = 0,
                 Attr = EmptyAttr(), AttrPts = 0, Skills = new JsMap<double> { [Skills.SectSkills("tanthu")[0].Id] = 1 }, SkillPts = 0, Hotbar = NewHotbar(), Rebirth = 0,
-                Equip = new JsMap<Item>(), Bag = new List<Item>(), Pots = new JsMap<List<double>> { ["hp"] = PotRow(0, 10), ["mp"] = PotRow(0, 6) }, Mats = new JsMap<double>(), Box = new List<Item>(), Pearls = new JsMap<Item>(), PearlBag = new List<Item>(), BoxPages = LacKiem.Data.BoxRules.PAGES0, BoxMoney = 0, BoxMats = new JsMap<double>(), BoxPots = new JsMap<List<double>> { ["hp"] = PotRow(), ["mp"] = PotRow() },
+                Equip = new JsMap<Item>(), Bag = new List<Item>(), Pots = StartPots(), Mats = new JsMap<double>(), Box = new List<Item>(), Pearls = new JsMap<Item>(), PearlBag = new List<Item>(), BoxPages = LacKiem.Data.BoxRules.PAGES0, BoxMoney = 0, BoxMats = new JsMap<double>(), BoxPots = PotMap(),
                 Map = World.HOME, X = StartAt().X, Y = StartAt().Y, NextId = 1,
                 Quests = new JsMap<QState>(), Qdone = new List<string>(), Bounty = new Bounty { On = false, Map = "", Mob = "", Need = 0, N = 0, Done = 0 }, BossAt = new JsMap<double>(),
                 Stat = new CharStat { Kills = 0, Deaths = 0, Time = 0, Bosses = 0, BotTime = 0 }, Bot = bot, BotOn = false, Seen = seen ?? epoch, Clock = 0,

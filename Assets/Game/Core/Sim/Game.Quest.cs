@@ -153,7 +153,7 @@ namespace LacKiem.Sim
             // Việc tặng nhiều món (QuestDef.Gift: áo và mũ phái của chuỗi nhập môn): cần đủ ô trống cho mọi món, như trên
             int gn = QuestGiftTpls(q).Count; if (gn > 0 && Chars.BagFree(c) < gn) { Log("Hành trang cần " + gn + " ô trống, dọn bớt rồi hãy trả việc \"" + q.Name + "\".", "bad"); return false; }
             int mi = Quests.MAIN.IndexOf(q); double st0 = mi >= 0 ? Economy.StoneQuest(mi) : 1;
-            int pt = Economy.PotDropTier(q.Lvl, false); c.Quests.Delete(id); c.Qdone.Add(id); c.Money += q.Gold; c.LsK += st0; c.Iron += q.Iron ?? 0; c.Pots["hp"][pt] += q.Pots ?? 0;
+            int pt = Economy.PotQuestT(q.Lvl); c.Quests.Delete(id); c.Qdone.Add(id); c.Money += q.Gold; c.LsK += st0; c.Iron += q.Iron ?? 0; Chars.PotRowOf(c, "hp")[pt] += q.Pots ?? 0;
             // Việc theo số server (chuỗi Kiếm Môn quan) không có tiền, tinh thiết, thuốc: bỏ các phần bằng 0 khỏi dòng nhật ký
             Log("Hoàn thành \"" + q.Name + "\": " + (q.Xp > 0 ? Js.Grp(q.Xp) + " kinh nghiệm, " : "") + (q.Gold > 0 ? Economy.Money(q.Gold) + ", " : "") + Js.Grp(st0) + " linh thạch khóa, " + ((q.Iron ?? 0) > 0 ? Js.Grp(q.Iron ?? 0) + " tinh thiết, " : "") + ((q.Pots ?? 0) > 0 ? Js.Grp(q.Pots ?? 0) + " " + Economy.POTS["hp"][pt].Name + ", " : "") + Js.Grp(q.Fame) + " danh vọng.", "quest");
             GainFame(q.Fame); GiveQuestGifts(q);

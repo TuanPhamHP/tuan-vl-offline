@@ -25,7 +25,7 @@ namespace LacKiem.Data
 
     /// <summary>
     /// Một dòng thưởng: trọng số server (W, %), món hàng Id × N, kinh nghiệm JX2 Xp (quy đổi theo SuKienThang.Xp), danh vọng, điểm sư môn, điểm
-    /// Phong Hoa, công trạng, bình thuốc Pot ("hp:3", bậc Economy.POTS), báo toàn server News; Jx2 là mã server để đối chiếu
+    /// Phong Hoa, công trạng, bình thuốc Pot ("hp:4": dòng, cấp − 1 của Economy.POTS), báo toàn server News; Jx2 là mã server để đối chiếu
     /// </summary>
     public sealed class SktAward
     {
@@ -144,7 +144,7 @@ namespace LacKiem.Data
             new SktAward { W = 1, Id = HoangKim.TANG, Jx2 = "2/1/30341" }, new SktAward { W = 0.1, Id = HoangKim.THAN_TAI, News = true, Jx2 = "2/1/30344" },
             // Món chưa có lô 3, 4 (docs/thiet-ke/mon-chua-co.md; monthly_head.lua:298 tới 304, 324 tới 326): ba thuốc cấp 6 quy về bình bậc 6 như
             // MonPhoBan.POTS, Tam Thanh Tiên Đơn, Lục Thần Tiên Đơn (hạn 7 ngày bỏ), mỗi lần 5 món ăn cấp 6
-            new SktAward { W = 3, Pot = "hp:5", Jx2 = "1/0/30009" }, new SktAward { W = 3, Pot = "mp:5", Jx2 = "1/0/30010" }, new SktAward { W = 3, Pot = "hp:5,mp:5", Jx2 = "1/0/30011" },
+            new SktAward { W = 3, Pot = "hp:4", Jx2 = "1/0/30009" }, new SktAward { W = 3, Pot = "mp:4", Jx2 = "1/0/30010" }, new SktAward { W = 3, Pot = "hm:4", Jx2 = "1/0/30011" },
             new SktAward { W = 3, Id = UyThac.TT3, Jx2 = "2/1/1099" }, new SktAward { W = 2, Id = UyThac.LT3, Jx2 = "2/1/1066" },
             new SktAward { W = 5, N = 5, Id = LatVat.BANH_BOT_VANG, Jx2 = "1/1/15" }, new SktAward { W = 5, N = 5, Id = LatVat.MINH_NGUYET_DA, Jx2 = "1/1/17" },
             new SktAward { W = 4.4, N = 5, Id = LatVat.TAY_BAC_VONG, Jx2 = "1/1/19" },

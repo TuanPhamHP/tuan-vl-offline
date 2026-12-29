@@ -163,8 +163,8 @@ namespace LacKiem.Sim
         }
 
         /// <summary>
-        /// Bơm máu như người chơi: cùng bậc bình người chơi mang, cùng số bình tối đa mỗi trận, cùng thời gian hồi bình, hồi ngay phần Now và
-        /// hồi dần phần Hot như UsePot. Uống khi máu dưới ngưỡng của tay nghề; dưới ngưỡng cao hơn khi vừa thoát khống chế, đang dính khống
+        /// Bơm máu như người chơi: cùng cấp bình người chơi mang, cùng số bình tối đa mỗi trận, hồi dần theo bộ PK và giãn cách khi PK như
+        /// UsePot (Game.Pots.cs); không uống đè lúc hiệu ứng cũ còn chạy. Uống khi máu dưới ngưỡng của tay nghề; dưới ngưỡng cao hơn khi vừa thoát khống chế, đang dính khống
         /// chế, hay đối thủ giữ chiêu lớn sẵn sàng ở gần. Bình cuối để dành tới khi máu thấp hơn. Nội lực dưới MP_POT_AT thì uống bình nội lực
         /// </summary>
         void PkPots(Actor m, PkMind k, Actor t, double dist)
@@ -180,15 +180,16 @@ namespace LacKiem.Sim
             if (d.FoeMpT >= 0 && d.FoeMpCd <= 0 && m.St.MpMax > 0 && m.Mp < m.St.MpMax * ArenaAi.MP_POT_AT) PkDrink(m, k, "mp", d.FoeMpT);
         }
 
-        /// <summary>Người chơi ảo uống một bình bậc t như UsePot của người chơi (không trừ bình trong túi người chơi)</summary>
+        /// <summary>
+        /// Người chơi ảo uống một bình dòng k cấp t + 1 như UsePot của người chơi (không trừ bình trong túi người chơi): mọi trận của bộ não
+        /// PK (lôi đài, đồ sát, chiến trường) là PK nên dùng bộ PK; giây chờ tới lần uống sau là giãn cách hay hết hiệu ứng, cái nào dài hơn
+        /// </summary>
         void PkDrink(Actor m, PkMind km, string k, int t)
         {
-            var d = km.Body; bool hp = k == "hp"; var pd = Economy.POTS[k][t]; double max = hp ? m.St.HpMax : m.St.MpMax; var a = Economy.PotAmount(pd, max);
-            if (hp) { double heal = Math.Min(max - m.Hp, a.Now); m.Hp += heal; d.FoePotCd = pd.Cd; Emit(new HealEvent { X = m.X, Y = m.Y, V = Js.Round(heal) }); if (km.Arena) Log(m.Name + " uống " + pd.Name + ".", "bad"); }
-            else { m.Mp = Math.Min(max, m.Mp + a.Now); d.FoeMpCd = pd.Cd; }
-            if (pd.Cleanse == true && m.Buffs.Exists(b => !b.Good)) m.Buffs = m.Buffs.FindAll(b => b.Good);
-            if (Tr(a.Hot) || Tr(pd.Dr) || Tr(pd.Haste))
-                AddBuff(m, new Buff { Id = "thuoc-" + k, Name = pd.Name, T = Economy.POT_HOT, Dur = Economy.POT_HOT, Good = true, HpRegenP = hp ? a.Hot / Economy.POT_HOT / max : (double?)null, MpRegenP = hp ? (double?)null : a.Hot / Economy.POT_HOT / max, Dr = pd.Dr, Haste = pd.Haste, Color = hp ? "#ff7a6a" : "#7ab8ff" });
+            var d = km.Body; var pd = Economy.Pot(k, t); if (pd == null) return;
+            double dur = DrinkOn(m, pd, k, true, Economy.MpPotK(km.Branch)), wait = Math.Max(pd.Cd, dur);
+            if (k == "hp") { d.FoePotCd = wait; if (km.Arena) Log(m.Name + " uống " + pd.Name + ".", "bad"); }
+            else d.FoeMpCd = wait;
         }
 
         /* ---------------- Khinh công (đúng số Skills.QG_* của người chơi) ---------------- */

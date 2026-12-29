@@ -1195,7 +1195,7 @@ namespace LacKiem.Runtime
             if (nid != talkId) { talkId = nid; talkBtn.style.display = nid != null ? DisplayStyle.Flex : DisplayStyle.None; if (nid != null) SetText(talkName, nid == HARVEST ? "Thu hoạch" : stall != null ? "Sạp " + stall.Name : near.Name); }
 
             // Ô nhanh
-            double nh = Chars.PotTotal(c, "hp"), nm = Chars.PotTotal(c, "mp");
+            double nh = Chars.PotQuick(c, "hp"), nm = Chars.PotQuick(c, "mp");
             if (nh != lastHpN) { lastHpN = nh; qHpN.text = Fmt.Num(nh); qHp.style.opacity = nh > 0 ? 1 : 0.5f; }
             if (nm != lastMpN) { lastMpN = nm; qMpN.text = Fmt.Num(nm); qMp.style.opacity = nm > 0 ? 1 : 0.5f; }
             if (!lastBotSet || bot.On != lastBot)

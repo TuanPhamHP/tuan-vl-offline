@@ -42,8 +42,8 @@ namespace LacKiem.Sim
         void DsStart(Actor a, PkMind k, PcState s)
         {
             if (s.PkKit != null) s.Kit = s.PkKit;
-            int pt = Economy.PotDropTier(a.Lvl, false);
-            var body = new PkBody { PotMax = GiangHo.PK_POTS, FoePotT = pt, FoeMpT = Economy.POTS["mp"] != null ? pt : -1 };
+            int pt = Economy.PotLvFor(a.Lvl);
+            var body = new PkBody { PotMax = GiangHo.PK_POTS, FoePotT = pt, FoeMpT = pt };
             k.Dec ??= new Rng((uint)(a.Id * 104729 + 0x5ca1ab1e));
             PkBrainReset(k, body, GhAi(s), k.Dec, false, Player, (sit, sk, force) => DsSay(a, s, sit, sk));
             // Đòn đang ra nhắm quái thì bỏ (đổi sang đánh người); Võ Tông vào trận với ô khí như lúc đang cày (người chơi giữ ô khí)

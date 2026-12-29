@@ -769,6 +769,21 @@ for _i, _g in enumerate([
 ]):
     AT[TNG_FIRST_CELL + _i] = _g
 
+# Thuốc JX2 (Data/Economy.cs POT_CELL, Data/PotBags.cs CELL; docs/thiet-ke/kinh-te.md mục 3.1; dải 750 tới 769 giao cho việc thay bình thuốc ngày
+# 29/12/2026), ô cố định 750 tới 769 (AT): 15 bình usable.txt 1/0/2 tới 16 (heal_002 tới heal_016, theo dòng sinh lực, nội lực, cả hai rồi cấp),
+# Cửu Chuyển Hoàn Hồn Đan 1/0/32 (heal_032), rồi bốn túi Ngự Các trang Thái Hoa theo cột "Hiện hình lớn trên giao diện" của other.txt: Hắc Ngọc
+# Đoạn Tục Cao (tiểu) 2/1/489, Vạn Vật Quy Nguyên Đơn (tiểu) 2/1/495, Sinh Sinh Hóa Tán (tiểu) 2/1/483, Bao Cửu Chuyển (100) 2/1/50255 (coll_038).
+# Dán riêng: GOODS_OUT=<tệp tạm> ... --chi-o 750-769 rồi chỉ chép các ô này
+POT_FIRST_CELL = 750
+for _i, _g in enumerate(
+    [('thuoc_%d' % p, _U + 'heal_%03da0.spr' % p, 'usable 1/0/%d' % p) for p in range(2, 17)]
+    + [('cuu_chuyen', _U + 'heal_032a0.spr', 'Cửu Chuyển Hoàn Hồn Đan'),
+       ('tui_hac_ngoc_tieu', _O + '小包黑玉断续膏a0.spr', 'Hắc Ngọc Đoạn Tục Cao (tiểu)'),
+       ('tui_van_vat_tieu', _O + '小包万物归元丹a0.spr', 'Vạn Vật Quy Nguyên Đơn (tiểu)'),
+       ('tui_sinh_sinh_tieu', _O + '小包生生造化散a0.spr', 'Sinh Sinh Hóa Tán (tiểu)'),
+       ('bao_cuu_chuyen', _O + 'coll_038a0.spr', 'Bao Cửu Chuyển (100)')]):
+    AT[POT_FIRST_CELL + _i] = _g
+
 if __name__ == '__main__':
     if '--chi-o' in sys.argv:
         spec = sys.argv[sys.argv.index('--chi-o') + 1]; cells = []

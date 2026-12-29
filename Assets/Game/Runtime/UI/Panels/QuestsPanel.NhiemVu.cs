@@ -329,7 +329,7 @@ namespace LacKiem.Runtime.UI
                 if (dn > 0) t.Gifts.Add(GiftOf(ItemArt.DanhVong(true), DanhVong.FACTIONS[dv.Faction].Name, dn, BD_FAME));
                 return;
             }
-            int mi = Quests.MAIN.IndexOf(q); double stone = mi >= 0 ? Economy.StoneQuest(mi) : 1; int pt = Economy.PotDropTier(q.Lvl, false);
+            int mi = Quests.MAIN.IndexOf(q); double stone = mi >= 0 ? Economy.StoneQuest(mi) : 1; int pt = Economy.PotQuestT(q.Lvl);
             if (q.Xp > 0) t.Gifts.Add(XpGift(q.Xp));
             if (stone > 0) t.Gifts.Add(GiftOf(ItemArt.LinhThachKhoa, "LT khóa", stone, BD_LSK));
             if ((q.Pots ?? 0) > 0) t.Gifts.Add(GiftOf(ItemArt.Pot("hp", pt, true), Economy.POTS["hp"][pt].Name, q.Pots.Value, BD_POT));

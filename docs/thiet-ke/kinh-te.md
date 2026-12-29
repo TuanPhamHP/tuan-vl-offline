@@ -67,23 +67,38 @@ Giá ăn theo sức mạnh của thứ đang được tác động, không theo 
 | Chế tác | Phẩm chất công thức |
 | Luyện mật tịch | Tầng mật tịch đang luyện |
 
-### 3.1 Dược phẩm sáu phẩm cấp (đã làm, 15/12/2026)
+### 3.1 Dược phẩm theo JX2 (chủ dự án chốt 29/12/2026, thay hệ sáu phẩm cấp ngày 15/12/2026)
 
-Phẩm cấp tô màu như phẩm chất đồ và gọi tên gần như thang `Q_NAME`, khác ở hai chỗ: bậc 4 gọi là Thần phẩm thay cho Thần binh, và thêm bậc 5 Tiên phẩm màu đỏ cam (`POT_GRADE` trong `Assets/Game/Core/Data/Economy.cs`). Ngày 16/12/2026 chủ dự án chốt giữ `POT_GRADE` độc lập với `Q_NAME`, vốn là thang phẩm chất của trang bị ([trang-bi.md](trang-bi.md) 11.26). Phẩm cấp nào cũng mua được ngay từ đầu ở Dược sư, không khóa cấp. Thường và Tốt hồi lượng cố định, rẻ, cho đầu game. Từ Hiếm trở lên hồi theo phần trăm lượng tối đa, vì phái máu dày và phái máu mỏng, phái nhiều nội lực và phái ít nội lực chênh nhau gấp đôi; giá vẫn cố định nên cấp thấp thấy đắt, cấp cao thấy rẻ. Từ Hiếm có thêm phần hồi dần trong 5 giây, từ Cực phẩm giải mọi trạng thái xấu, bình càng cao uống lại càng nhanh. Số liệu ở `POTS` trong `Assets/Game/Core/Data/Economy.cs`. Tên hài hước, lời dẫn và tranh theo [giao-dien/duoc-pham-cua-hang.md](giao-dien/duoc-pham-cua-hang.md) mục 4 (đổi tên ngày 16/12/2026, số liệu giữ nguyên).
+Ký hiệu: **[S]** là theo source server offline (`~/personal/jx2offline_tuan/extract/server/`), **[Đ]** là chỗ tự quyết. Nghiên cứu đầy đủ ở `~/personal/lackiem-scratch-backup/binh-thuoc/ke-hoach.md`. Hệ sáu phẩm cấp tên hài hước của bản web (hồi ngay, hồi theo phần trăm, giãn cách 4 tới 6 giây, quái rơi bình) đã bỏ hẳn.
 
-| Phẩm cấp | Thuốc sinh lực | Hồi ngay, hồi dần | Thuốc nội lực | Hồi ngay, hồi dần | Uống lại | Tác dụng thêm | Giá sinh lực, nội lực |
-|---|---|---|---|---|---|---|---|
-| Thường | Bột Rắc Bừa | 200 | Bột Ngủ Gật | 60 | 6 giây | | 15, 12 đồng |
-| Tốt | Lọ Bổ Máu Say Xỉn | 600 | Lọ Hít Hắt Xì | 150 | 6 giây | | 45, 36 đồng |
-| Hiếm | Đan Trẻ Lại Hơi Hơi | 25%, 10% | Đan Hút Hồn Mèo | 30%, 10% | 5 giây | | 160, 130 đồng |
-| Cực phẩm | Đan Nghẹn Cổ | 35%, 15% | Đan Bổ Tăng Cân | 40%, 15% | 5 giây | giải trạng thái xấu | 600, 480 đồng |
-| Thần phẩm | Đan Chín Lần Suýt Nổ | 45%, 20% | Đan Dựng Tóc Gáy | 50%, 20% | 4 giây | giải trạng thái xấu | 2.000, 1.600 đồng |
-| Tiên phẩm | Sương Đào Chính Hãng | 60%, 25% | Nước Hồ Lạnh Run | 65%, 25% | 4 giây | giải trạng thái xấu; sinh lực giảm 20% sát thương nhận, nội lực tăng 15% tốc đánh trong 5 giây | 6.000, 4.800 đồng |
+**Bảng thuốc [S].** Ba dòng (sinh lực, nội lực, cả hai), mỗi dòng năm cấp, cộng Cửu Chuyển Hoàn Hồn Đan, đúng `settings/item/usable.txt` dòng 50–64 và 80: tên, lời dẫn theo cột "Thuyết minh", icon client `heal_002` tới `heal_016`, `heal_032` (atlas jx2goods ô 750 tới 765). Thuốc hồi dần theo điểm: trị mỗi nhịp 8 khung (máy chủ chạy 18 khung mỗi giây, `script/item/sl_medicine_head.lua` dòng 4–20), nên tổng hồi bằng trị × giây hiệu lực × 2,25. Cửu Chuyển hồi đầy sinh lực, nội lực ngay. Số ở `POTS` trong `Assets/Game/Core/Data/Economy.cs`, khóa dòng `hp`, `mp`, `hm`, `cc`.
 
-- Phím Q, E tự chọn bình nhỏ nhất đang có mà hồi ngay đủ 80% lượng đã mất; không có thì dùng bình lớn nhất đang có.
-- Auto mua bình cố định lớn nhất mà hồi ngay không quá 45% lượng tối đa. Khi bình cố định chỉ còn hồi dưới 20% thì chuyển sang Hiếm, rồi lên bậc phần trăm cao hơn khi một lần mua đủ số bình tốn không quá 10% tiền đang có. Bình cố định hồi dưới 15% không được tính là còn thuốc. Sim 7 giờ: auto dùng Bột Rắc Bừa (Thường) tới khoảng cấp 11 đến 18, rồi Lọ Bổ Máu Say Xỉn (Tốt); Thiếu Lâm máu dày chuyển sang Đan Trẻ Lại Hơi Hơi (Hiếm) từ cấp 26.
-- Thuốc quái rơi theo cấp quái: dưới 15 là Thường, dưới 30 Tốt, dưới 45 Hiếm, dưới 70 Cực phẩm, dưới 100 Thần phẩm, còn lại Tiên phẩm; boss rơi cao hơn một bậc.
-- Save bản 5 đổi số bình cũ sang phẩm cấp hợp với cấp nhân vật: dưới 15 là Thường, dưới 30 Tốt, dưới 50 Hiếm, còn lại Cực phẩm.
+| Dòng | Cấp 1 | Cấp 2 | Cấp 3 | Cấp 4 | Cấp 5 |
+|---|---|---|---|---|---|
+| Sinh lực | Kim Sáng Tán: 15 × 20 giây, 1.024 Đồng | Chỉ Huyết Tán: 40 × 20 giây, 3.072 | Bạch Vân Tán: 75 × 20 giây, 7.373 | Thiên Hương Cẩm Tục: 600 × 10 giây, 256.000 | Hắc Ngọc Đoạn Tục Cao: 1.000 × 5 giây, 307.200 |
+| Nội lực | Tiểu Hoàn Đơn: 1 × 10 giây, 1.024 | Hoàn Dương Đơn: 1 × 20 giây, 2.048 | Đại Hoàn Đơn: 1 × 30 giây, 7.168 | Nhất Nguyên Phục Thủy Đơn: 4 × 10 giây, 235.520 | Vạn Vật Quy Nguyên Đơn: 10 × 5 giây, 286.720 |
+| Cả hai | Thanh Tâm Tán: 30 và 1 × 10 giây, 2.458 | Ích Khí Tán: 40 và 1 × 20 giây, 4.915 | Ngọc Linh Tán: 75 và 2 × 20 giây, 8.192 | Ngũ Hoa Ngọc Lộ Hoàn: 300 và 4 × 10 giây, 307.200 | Sinh Sinh Hóa Tán: 500 và 5 × 10 giây, 358.400 |
+
+Bộ PK (cặp 3–4 của usable.txt) chỉ có ở cấp 3 tới 5: Bạch Vân, Đại Hoàn, Ngọc Linh 3% mỗi nhịp; cấp 4 là 5%; Hắc Ngọc, Vạn Vật 10%; Sinh Sinh 8% (phần trăm lượng tối đa). Giãn cách cột 28: 3240 khung là 180 giây cho sinh lực, cả hai và Cửu Chuyển; 1080 khung là 60 giây cho nội lực.
+
+**Luật uống.**
+
+- Đánh quái hồi theo điểm, không giãn cách. Đang PK (lôi đài, chế độ PK khác Luyện công, chiến trường) thì bình có bộ PK hồi theo phần trăm và chịu giãn cách dài; bình cấp 1, 2 khi PK vẫn hồi theo điểm, không giãn cách [chủ dự án chốt điểm 2; phần cấp 1, 2 là Đ]. `Game.PotPk`, `Game.Pots.cs`.
+- Thuốc nội lực (bộ thường) nhân hệ số theo tâm pháp nền của nhánh: `state_medica_neili_effect_add` của `server/script/skill/<hệ phái>/<tâm pháp>.lua` [S], gấp 25 (Thiền Tăng, Đạo Gia, Thiên Sư), 18 (Võ Tăng, Nga Mi Phật Gia), 15 (Cổ Sư), 11 (Huyết Nhân), 10 (Nga Mi Tục Gia, Vũ Tiên), 3 (Tà Hiệp, Nhậm Hiệp, Kiếm Tôn), 2 (Đường Môn, Ô Y, Võ Đang Tục Gia, Linh Nữ, Trận Binh, Thánh Chiến), còn lại gấp 1 (`Economy.MED_NEILI`). Không xét đã học tâm pháp hay chưa, bộ PK không nhân hệ số [Đ].
+- Ba dòng là ba nhóm hiệu lực (199, 198, 197 ở cột 29) nên uống chồng lên nhau được; bình cùng dòng thì bình sau thay hiệu ứng bình trước [S theo dữ liệu]. Giãn cách tính theo dòng [Đ].
+- Nút thuốc nhanh (phím 1, 2), auto: dòng đúng nhu cầu trước rồi dòng cả hai; bỏ dòng đang có hiệu ứng (không uống đè) và dòng đang giãn cách; trong dòng lấy bình nhỏ nhất mà tổng hồi đủ 80% phần đang thiếu, không có thì bình lớn nhất [Đ]. Cửu Chuyển chỉ uống khi bấm đúng bình (Túi đồ) hay auto lúc sinh lực dưới 25% [Đ].
+- Lôi đài giữ luật riêng của game: mỗi bên tối đa 3 bình hồi sinh lực mỗi trận (`Arena.POTS`).
+- Thuốc kéo dài (`state_medicine_time_increase`) vẫn quy thành "hồi phục nhận được" như trước, chưa kéo dài thời gian thuốc; dòng Kim Xà `state_medica_neili_effect_add` chưa cộng vào hệ số [Đ, chưa làm].
+
+**Giá, nơi bán, rơi.** Dược sư bày ba kệ theo tiệm 30 (Chủ tiệm thuốc, `catalog/rules/shops.tsv` dòng 769–786), giá tiệm × 10,24 như mọi tiệm JX2 đã có của game [chủ dự án chốt]; Cửu Chuyển không bán ở Dược sư. Ngự Các trang Thái Hoa bày Hắc Ngọc Đoạn Tục Cao (tiểu) 25 xu, Vạn Vật Quy Nguyên Đơn (tiểu) 20 xu, Sinh Sinh Hóa Tán (tiểu) 25 xu, mỗi túi 100 bình, và Bao Cửu Chuyển (100) 360 xu (`server/settings/item/ib.txt` dòng 150, 155–157 [S]), giá xu × 2 linh thạch như mọi món Ngự Các (`Data/PotBags.cs`). Quái thường và boss thôi rơi thuốc: bảng droprate quái thường của server không có thuốc [S]; bỏ cả bình boss rơi [Đ]. Băng (tửu lầu Biện Kinh) và thuốc chỉ dùng khi PK (usable.txt dòng 115–123) chưa đưa vào.
+
+**Thưởng.** Bảng thưởng phó bản, Sự kiện tháng, Hoàng Kim, Thương Hải, Ba Phe trỏ thẳng bình cùng mã (`MonPhoBan.POTS`, chuỗi `"hp:4"` là dòng, cấp − 1): Hắc Ngọc → `hp:4`, Vạn Vật → `mp:4`, Sinh Sinh → `hm:4`, Cửu Chuyển → `cc:0`. Thuốc cấp 6 của Sự kiện tháng, lá Thương Hải chưa có trong bộ thuốc nên quy về cấp 5 cùng dòng; Thiên Môn Hồng, Lam Dược quy về cấp 2 cùng dòng như trước [Đ]. Thưởng nhiệm vụ "10 bình sinh lực" lấy Kim Sáng dưới cấp 20, Chỉ Huyết dưới 40, còn lại Bạch Vân (`Economy.PotQuestT`) [Đ].
+
+**Auto, đồng đội, người chơi ảo.** Auto uống sớm hơn ngưỡng đặt 20 điểm phần trăm vì thuốc hồi dần (`BotConfig.POT_EARLY`, trần 90%), uống Cửu Chuyển khi sinh lực dưới 25% nếu có; mua cấp cao nhất của dòng mà mua đủ số bình đặt không quá 30% tiền đang có [Đ]. Người chơi ảo có bộ não PK (lôi đài, đồ sát, chiến trường) uống theo bộ PK, chờ hết hiệu ứng hay hết giãn cách mới uống tiếp; đồng đội và bot giang hồ dùng luật gọn trước đây hồi ngay 35% mỗi 10 giây, nay uống thuốc JX2 theo cấp (`Economy.PotLvFor`: cấp 1 dưới cấp 20, cấp 2 dưới 40, cấp 3 dưới 60, cấp 4 dưới 80, còn lại cấp 5), dưới 60% sinh lực, 40% nội lực, hai dòng hiệu lực riêng (`Bots.POT_AT`, `MP_POT_AT`) [Đ], theo luật cơ chế như nhau cho mọi phe.
+
+**Save bản 28.** Bình cũ giữ số bình, bậc 0 tới 4 thành cấp 1 tới 5 cùng dòng, bậc 5 của cả hai loại thành Cửu Chuyển, thêm dòng cả hai rỗng; làm cho cả hành trang (`pots`) lẫn rương Thủ khố (`boxPots`) [chủ dự án chốt điểm 4]. `SaveFile.V27to28`, `FixPots`. Hành trang vẫn mỗi dòng mỗi cấp một ô dù bao nhiêu bình, rương 999 bình một ô như JX2 [Đ].
+
+**Độ khó.** Bỏ hồi ngay và giá thuốc gấp 50 tới 70 lần làm auto và người chơi tay cứu máu chậm hơn hẳn; theo luật giữ độ khó, không bù bằng số thuốc. Sim ngắn 3 giờ Võ Đang sau khi đổi: chết 0, kẹt 0, nghỉ lâu nhất 204 giây. Không chạy sim 64 giờ theo yêu cầu của phiên giao việc.
 
 ### Nhóm C: giá lũy tiến theo số lần dùng
 

@@ -107,10 +107,12 @@ namespace LacKiem.Save
             if (x != null && x.Type == JTokenType.String) return Values(x);
             throw new InvalidOperationException("không lặp được");
         }
+        /// <summary>Số phẩm cấp mỗi loại bình của hệ thuốc cũ (save bản 5 tới 27): sáu phẩm cấp sinh lực, nội lực</summary>
+        const int OLD_POT_TIERS = 6;
         static JArray PotRowTok(int t, JToken n)
         {
             var a = new JArray();
-            for (int i = 0; i < Economy.POT_TIERS; i++) a.Add(i == t ? (n == null ? (JToken)new JValue(0.0) : n.DeepClone()) : new JValue(0.0));
+            for (int i = 0; i < OLD_POT_TIERS; i++) a.Add(i == t ? (n == null ? (JToken)new JValue(0.0) : n.DeepClone()) : new JValue(0.0));
             return a;
         }
 
@@ -294,19 +296,46 @@ namespace LacKiem.Save
         /// </summary>
         static void V26to27(JObject c) { c["boxMats"] = new JObject(); c["boxPots"] = new JObject { ["hp"] = PotRowTok(0, null), ["mp"] = PotRowTok(0, null) }; c["v"] = 27.0; }
         /// <summary>
-        /// Bình thuốc trong rương (bản 27, Game.BoxPots.cs): đủ hai loại, mỗi loại Economy.POT_TIERS số nguyên không âm; dị dạng về 0. Làm lại
-        /// hệ bình thuốc thì đổi bước dọn này cùng Game.BoxPots.cs
+        /// Bản 28: thay hệ thuốc sáu phẩm cấp bằng thuốc JX2 (chủ dự án chốt 29/12/2026, docs/thiet-ke/kinh-te.md mục 3.1). Bình cũ giữ số
+        /// bình, đổi theo bậc: bậc 0 tới 4 thành cấp 1 tới 5 cùng dòng (sinh lực, nội lực), bậc 5 của cả hai loại thành Cửu Chuyển Hoàn Hồn
+        /// Đan; thêm dòng cả hai rỗng. Làm cho cả hành trang (pots) lẫn rương Thủ khố (boxPots)
         /// </summary>
-        static void FixBoxPots(JObject c)
+        static void V27to28(JObject c)
         {
-            var bp = new JObject(); var op = c["boxPots"] as JObject;
-            foreach (var k in new[] { "hp", "mp" })
+            foreach (var key in new[] { "pots", "boxPots" })
+            {
+                var op = c[key] as JObject; var np = new JObject(); double cc = 0;
+                foreach (var k in new[] { "hp", "mp" })
+                {
+                    var src = op?[k] as JArray; var a = new JArray();
+                    for (int i = 0; i < OLD_POT_TIERS; i++)
+                    {
+                        double v = src != null && i < src.Count && IsNum(src[i]) ? src[i].Value<double>() : 0;
+                        v = double.IsNaN(v) || double.IsInfinity(v) || v < 0 ? 0 : Math.Floor(v);
+                        if (i < Economy.POT_TIERS) a.Add(v); else cc += v;
+                    }
+                    np[k] = a;
+                }
+                np["hm"] = PotRowNew("hm"); var ccRow = PotRowNew("cc"); ccRow[0] = cc; np["cc"] = ccRow;
+                c[key] = np;
+            }
+            c["v"] = 28.0;
+        }
+        static JArray PotRowNew(string k) { var a = new JArray(); for (int i = 0; i < Math.Max(1, Economy.PotTiers(k)); i++) a.Add(0.0); return a; }
+        /// <summary>
+        /// Bình thuốc trong hành trang (pots) hay rương (boxPots, Game.BoxPots.cs) của save bản 28: đủ bốn dòng Economy.POT_KINDS, mỗi dòng đủ
+        /// số cấp, số nguyên không âm; dị dạng về 0
+        /// </summary>
+        static void FixPots(JObject c, string key)
+        {
+            var bp = new JObject(); var op = c[key] as JObject;
+            foreach (var k in Economy.POT_KINDS)
             {
                 var src = op?[k] as JArray; var a = new JArray();
-                for (int i = 0; i < Economy.POT_TIERS; i++) { double v = src != null && i < src.Count && IsNum(src[i]) ? src[i].Value<double>() : 0; a.Add(double.IsNaN(v) || double.IsInfinity(v) || v < 0 ? 0.0 : Math.Floor(v)); }
+                for (int i = 0; i < Math.Max(1, Economy.PotTiers(k)); i++) { double v = src != null && i < src.Count && IsNum(src[i]) ? src[i].Value<double>() : 0; a.Add(double.IsNaN(v) || double.IsInfinity(v) || v < 0 ? 0.0 : Math.Floor(v)); }
                 bp[k] = a;
             }
-            c["boxPots"] = bp;
+            c[key] = bp;
         }
         /// <summary>
         /// Chân Võ trên một cuốn (bản 26): không phải object, AppendixID lạ, cấp tám tầng không phải mảng 8 số thì bỏ (cuốn thành chưa thăng hoa);
@@ -731,6 +760,7 @@ namespace LacKiem.Save
                 if (Num(c["v"]) < 25) V24to25(c);
                 if (Num(c["v"]) < 26) V25to26(c);
                 if (Num(c["v"]) < 27) V26to27(c);
+                if (Num(c["v"]) < 28) V27to28(c);
                 // Bù trường thiếu cho save đang ở bản mới nhất nhưng thiếu dữ liệu
                 var bot = (JObject)Json.ParseTree(Json.Stringify(BotConfig.DefaultBot()));
                 if (c["bot"] is JObject ob) foreach (var p in ob.Properties()) bot[p.Name] = p.Value.DeepClone();
@@ -744,6 +774,7 @@ namespace LacKiem.Save
                 if (!(c["pearlBag"] is JArray)) c["pearlBag"] = new JArray();
                 else { var keepLp = new JArray(); foreach (var x in (JArray)c["pearlBag"]) if (x is JObject) keepLp.Add(x); c["pearlBag"] = keepLp; }
                 AddBooks(c);
+                FixPots(c, "pots");
                 if (Nullish(c["daily"])) c["daily"] = new JObject { ["day"] = 0.0, ["deaths"] = 0.0, ["tk"] = 0.0 };
                 if (Nullish(c["epoch"])) c["epoch"] = nowMs;
                 FixSumon(c);
@@ -774,13 +805,13 @@ namespace LacKiem.Save
                 if (!(c["box"] is JArray)) c["box"] = new JArray();
                 { var t = c["boxPages"]; double v = t != null && (t.Type == JTokenType.Integer || t.Type == JTokenType.Float) ? t.Value<double>() : BoxRules.PAGES0; c["boxPages"] = double.IsNaN(v) ? BoxRules.PAGES0 : Math.Max(BoxRules.PAGES0, Math.Min(BoxRules.PAGES_MAX, Math.Floor(v))); }
                 { var t = c["boxMoney"]; double v = t != null && (t.Type == JTokenType.Integer || t.Type == JTokenType.Float) ? t.Value<double>() : 0; c["boxMoney"] = double.IsNaN(v) || double.IsInfinity(v) || v < 0 ? 0 : v; }
-                // Rương bản 27: vật phẩm xếp chồng là object khóa c.Mats ra số dương (bỏ dòng dị dạng); bình thuốc dọn ở FixBoxPots
+                // Rương bản 27: vật phẩm xếp chồng là object khóa c.Mats ra số dương (bỏ dòng dị dạng); bình thuốc (bản 28) dọn ở FixPots
                 {
                     var bm = new JObject();
                     if (c["boxMats"] is JObject om)
                         foreach (var p in om.Properties()) { if (!IsNum(p.Value)) continue; double v = p.Value.Value<double>(); if (!double.IsNaN(v) && !double.IsInfinity(v) && v > 0) bm[p.Name] = v; }
                     c["boxMats"] = bm;
-                    FixBoxPots(c);
+                    FixPots(c, "boxPots");
                 }
                 return Json.FromTree<Char>(c);
             }

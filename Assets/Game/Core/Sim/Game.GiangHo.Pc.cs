@@ -23,7 +23,7 @@ namespace LacKiem.Sim
         {
             public GhLive G; public Char C; public List<SkillDef> Kit; public JsMap<double> Cds = new JsMap<double>();
             public int CastN; public string CastId;
-            public SkillDef Pend; public double PendX, PendY, PendT, Think, PotCd, Quiet, Down, Idle;
+            public SkillDef Pend; public double PendX, PendY, PendT, Think, PotCd, MpPotCd, Quiet, Down, Idle;
             /// <summary>Mốc: chỗ dạo quanh (thành) hoặc tâm bãi (map luyện công)</summary>
             public double Ax, Ay;
             /// <summary>Ô kề đang bước sang khi đuổi mà kẹt góc nhìn (PcChase) và giây còn được bước</summary>
@@ -504,7 +504,7 @@ namespace LacKiem.Sim
         {
                 // Bot có bộ não PK chung đang giao chiến (Game.GiangHo.DoSat.cs): hồi chiêu, nghĩ, bình, khinh công do PkAlways lo như đấu thủ lôi đài
                 var km = DsBrain(a, s);
-                if (km == null) { CdTick(s.Cds, CastHold(a), dt); s.Think -= dt; s.PotCd -= dt; }
+                if (km == null) { CdTick(s.Cds, CastHold(a), dt); s.Think -= dt; s.PotCd -= dt; s.MpPotCd -= dt; }
                 s.Quiet += dt; s.Idle -= dt; if (s.BubbleT > 0) s.BubbleT -= dt;
                 // Gục: nằm một lúc rồi về thành hồi sinh (biến khỏi map), có khi lên kênh Thế giới than
                 if (a.Hp <= 0)
@@ -535,8 +535,9 @@ namespace LacKiem.Sim
                 if (s.Quiet > 5) { a.Hp = Math.Min(a.St.HpMax, a.Hp + a.St.HpMax * Bots.OUT_REGEN * dt); a.Mp = Math.Min(a.St.MpMax, a.Mp + a.St.MpMax * Bots.OUT_REGEN * dt); }
                 else a.Mp = Math.Min(a.St.MpMax, a.Mp + a.St.MpRegen * dt);
                 bool pvp = s.Hostile || s.Engaged;
-                if (a.Hp < a.St.HpMax * Bots.POT_AT && s.PotCd <= 0 && (!pvp || s.PvpPots < GiangHo.PK_POTS)) { a.Hp = Math.Min(a.St.HpMax, a.Hp + Js.Round(a.St.HpMax * Bots.POT_HEAL)); s.PotCd = Bots.POT_CD; if (pvp) s.PvpPots++; }
-                else if (a.Mp < a.St.MpMax * Bots.MP_POT_AT && s.PotCd <= 0) { a.Mp = Math.Min(a.St.MpMax, a.Mp + a.St.MpMax * Bots.MP_POT); s.PotCd = Bots.POT_CD; }
+                // Thuốc JX2 theo cấp như người chơi (Game.Pots.cs BotSip); đang giao chiến với người chơi thì bộ PK, tối đa GiangHo.PK_POTS bình sinh lực
+                if (a.Hp < a.St.HpMax * Bots.POT_AT && s.PotCd <= 0 && (!pvp || s.PvpPots < GiangHo.PK_POTS)) { s.PotCd = BotSip(a, "hp", pvp, s.C?.Branch); if (pvp) s.PvpPots++; }
+                if (a.Mp < a.St.MpMax * Bots.MP_POT_AT && s.MpPotCd <= 0) s.MpPotCd = BotSip(a, "mp", pvp, s.C?.Branch);
                 if (a.State == "cast")
                 {
                     // Xung kích nhắm người chơi: lao tới trong lúc ra đòn, chạm người chơi thì ra đòn ngay (như RushStep của người chơi)

@@ -191,8 +191,7 @@ namespace LacKiem.Bot
             if (g.Dead) { OnDead(dt); return; }
             deadT = 0;
             if (g.PkJail > 0) { Set("Ngồi đại lao"); return; }
-            if (p.Hp / p.St.HpMax < f.HpAt) g.UsePot("hp");
-            if (p.Mp / p.St.MpMax < f.MpAt) g.UsePot("mp");
+            Sip(f);
             if (g.Channel != null) { Set("Thần hành tới " + World.MAP[g.Channel.Map].Name); return; }
             if (Skills.NeedBranch(c.Sect, c.Branch)) g.ChooseBranch(PickBranch(c.Sect));
             Grow(); if (Ride()) return;
@@ -832,15 +831,31 @@ namespace LacKiem.Bot
             else G.Log("Auto bỏ việc sư môn đang làm: " + why + ".", "bot");
         }
 
+        /// <summary>
+        /// Uống thuốc JX2 (Game.Pots.cs): thuốc hồi dần nên uống sớm hơn ngưỡng đặt (BotConfig.POT_EARLY); nút thuốc tự bỏ dòng đang có hiệu
+        /// ứng nên gọi mỗi nhịp nghĩ không phí bình, còn chồng được dòng cả hai lên dòng đơn. Sinh lực dưới CC_AT thì uống Cửu Chuyển nếu có
+        /// </summary>
+        void Sip(BotCfg f)
+        {
+            var g = G; var p = g.Player; if (g.Dead) return;
+            double hp = p.Hp / p.St.HpMax, hpAt = Math.Min(BotConfig.POT_AT_MAX, f.HpAt + BotConfig.POT_EARLY);
+            double mpAt = f.MpAt > 0 ? Math.Min(BotConfig.POT_AT_MAX, f.MpAt + BotConfig.POT_EARLY) : 0;
+            if (hp < BotConfig.CC_AT && g.UsePot("cc", 0)) { }
+            else if (hp < hpAt) g.UsePot("hp");
+            if (p.St.MpMax > 0 && p.Mp / p.St.MpMax < mpAt) g.UsePot("mp");
+        }
+
         /**
-         * Phẩm cấp thuốc auto mua theo sinh lực, nội lực tối đa và tiền: bậc phần trăm cao hơn chỉ mua khi một lần mua đủ số bình
-         * tốn không quá 10% tiền đang có. Số bình đang có chỉ đếm bình còn đáng dùng (potUseful).
+         * Cấp thuốc auto mua: cấp cao nhất của dòng mà mua đủ PotBuy bình không quá 30% tiền đang có [Đ] (thuốc giá server nên chỉ khi dư
+         * tiền mới lên cấp 3 trở đi). Số bình đang có đếm bình từ cấp liền dưới cấp đó trở lên, cộng bình dòng cả hai.
          */
         PotPlanR PotPlan()
         {
-            var c = G.C; var st = G.Player.St; double budget = (c.Money * 0.1) / Math.Max(1, Cfg.PotBuy); int th = Economy.PotTierFor("hp", st.HpMax, budget), tm = Economy.PotTierFor("mp", st.MpMax, budget);
-            Func<string, double, double> have = (k, max) => { IReadOnlyList<double> row = c.Pots[k]; double n = 0; for (int t = 0; t < row.Count; t++) n += Economy.PotUseful(k, t, max) ? row[t] : 0; return n; };
-            return new PotPlanR { Th = th, Tm = tm, PrH = Economy.POTS["hp"][th].Price, PrM = Economy.POTS["mp"][tm].Price, HaveH = have("hp", st.HpMax), HaveM = have("mp", st.MpMax) };
+            var c = G.C; double n = Math.Max(1, Cfg.PotBuy);
+            int Tier(string k) { int t = 0; var P = Economy.POTS[k]; for (int i = 1; i < P.Length; i++) if (P[i].Price * n <= c.Money * 0.3) t = i; return t; }
+            double Have(string k, int t) { int from = Math.Max(0, t - 1); return Chars.PotTotal(c, k, from) + Chars.PotTotal(c, "hm", from); }
+            int th = Tier("hp"), tm = Tier("mp");
+            return new PotPlanR { Th = th, Tm = tm, PrH = Economy.POTS["hp"][th].Price, PrM = Economy.POTS["mp"][tm].Price, HaveH = Have("hp", th), HaveM = Have("mp", tm) };
         }
         /// <summary>Lý do về thành lúc này (rỗng là không cần) và thành cần về: thành gần nhất có người lo việc đó, hoặc thành của NPC nhiệm vụ</summary>
         string WhyTown(out string town)

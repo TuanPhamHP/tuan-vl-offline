@@ -4,6 +4,8 @@
 
 **Trạng thái:** dược phẩm đã thiết kế (chốt 16/12/2026, mục 2 đến 5) và đã code (16/12/2026, mục 5); cửa hàng chưa thiết kế, làm ở đợt D4. Phần "đã code" là của bản web cũ; phần kỹ thuật cập nhật sang Unity ngày 18/12/2026, cách port ở cuối mục 5.
 
+**Từ 29/12/2026 dược phẩm theo JX2** (chủ dự án chốt, [../kinh-te.md](../kinh-te.md) mục 3.1): ba dòng sinh lực, nội lực, cả hai, mỗi dòng năm cấp, cộng Cửu Chuyển Hoàn Hồn Đan, tên và lời dẫn của server, icon gốc client trong atlas jx2goods (ô 750 tới 765, túi Ngự Các 766 tới 769). Hệ sáu phẩm cấp tên hài hước và tranh vẽ riêng ở mục 2 đến 4 không còn dùng trong game; tranh `hp1` tới `mp6` giữ trong dự án làm tư liệu. Hiển thị hiện nay: Dược sư ba kệ (sinh lực, nội lực, cả hai) năm bình theo cấp, viền màu cấp (cấp 1 tới 5 dùng `--q0..q4`, Cửu Chuyển `--q5`); thẻ thuốc ghi dòng thuốc, "Mỗi nửa giây" (điểm hồi, nội lực đã nhân hệ số tâm pháp), "Thời gian", "Tổng hồi", rồi khối "Khi PK" (phần trăm mỗi nửa giây, giãn cách, giây giãn cách còn lại), lời dẫn, số đang có, giá; nút thuốc nhanh hiện icon bình sẽ uống khi bấm và số bình của dòng đó cộng dòng cả hai; Túi đồ, rương Thủ khố hiện đủ bốn dòng.
+
 ## 2. Dược phẩm: hệ thống hình (chốt 16/12/2026)
 
 Hình cũ của bản web (`potionIcon` SVG) dùng một hình cho cả sáu phẩm cấp, chỉ đổi màu nền, nên trên thanh kỹ năng không nhìn ra bình nào tốt hơn. Hệ thống mới:
@@ -94,3 +96,9 @@ Chủ dự án chốt đổi cả tên dược phẩm sang kiểu hài hước n
    - Lý do: "Vừa dùng thuốc, chờ một chút rồi dùng tiếp.", "Chọn ở NPC báo danh chiến trường trước khi vào trận; hết trận tự trừ một cái.", "Linh Thạch Nguyên Thạch dùng ở hệ Bát Quái, sẽ mở ở bản sau.", "Chỉ nâng được thú cưỡi vĩnh viễn.", "… không nâng được bằng Mảnh Thú Cưỡi.", "Cần 1.000 Mảnh Thú Cưỡi (có …)."
    - Câu server giữ nguyên: "Lôi đài không thể sử dụng những vật này!", "Bánh ít Ngãi hương mỗi ngày chỉ được ăn 5 cái!", "Chúc mừng bạn nhận được … điểm kinh nghiệm!", "…x1 không đủ, không thể đổi!".
    - Nút "Nâng lên {bản Đẹp} (1.000 mảnh)" ở thẻ ngựa của ô thú cưỡi (bảng Nhân vật); trạng thái hiển thị trên HUD dùng tranh món và tên món, khung vàng.
+4. **Thuốc JX2** (agent code thay bình thuốc ngày 29/12/2026): icon dùng nguyên icon client, không vẽ tranh mới. Chưa có tranh lớn cho thẻ thuốc (thẻ đang phóng icon 80 px), chưa có vòng giãn cách trên nút thuốc nhanh, và các câu agent code tự viết dưới đây chờ agent thiết kế viết lại:
+   - Lời dẫn quầy Dược sư: "Thuốc hồi dần theo thời gian. Phím 1, 2 uống bình đủ bù lượng đã thiếu, dòng cả hai uống chồng lên dòng đơn được. Khi PK thuốc cấp 3 trở lên hồi theo phần trăm và phải chờ giãn cách."
+   - Dòng thẻ: "Mỗi nửa giây", "Thời gian", "Tổng hồi", "Nội lực đã nhân … lần theo tâm pháp của nhánh.", khối "Khi PK" với "Mỗi nửa giây hồi …% sinh lực tối đa, trong … giây", "Hồi theo điểm như lúc đánh quái", "Uống lại sau … giây", "Không có giãn cách", "Đang giãn cách, còn … giây", "Dược sư không bán"; tên dòng "Thuốc sinh lực và nội lực", "Thần dược"; lời dẫn Cửu Chuyển bỏ phần chữ màu của server thành câu thứ hai "Dùng là hồi phục toàn bộ nội lực, sinh lực."
+   - Lý do: "… đang giãn cách khi PK, chờ … giây.", "Lôi đài mỗi trận chỉ uống tối đa … bình sinh lực.", "Sinh lực, nội lực đang đầy.", "Thuốc đang có tác dụng, chờ hết rồi uống tiếp.", "Hành trang đã đầy, chừa một ô cho loại thuốc mới.", "Hành trang đã đầy, chừa một ô để nhận thuốc."
+   - Túi Ngự Các: lời dẫn bỏ dấu gạch dưới và chữ màu của server ("Hắc Ngọc Đoạn Tục Cao túi nhỏ, chứa 100 bình …"), dòng công dụng "Dùng: mở ra 100 bình … vào hành trang.", nhật ký "Mở …: nhận được 100 bình …".
+

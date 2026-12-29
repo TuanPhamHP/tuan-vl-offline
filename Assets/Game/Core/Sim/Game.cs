@@ -359,7 +359,7 @@ namespace LacKiem.Sim
             StoneRushTick(); TlTick(dt); TtTick(); NsTick(dt);
             // Giãn cách xuất chiêu tính từ lúc dứt động tác hoặc bị ngắt, hủy (chủ dự án 25/12/2026): chiêu đang ra đòn chưa trừ hồi chiêu
             CdTick(Cds, p.State == "cast" && pend != null ? pend.Sd.Id : null, dt);
-            HpCd = Math.Max(0, HpCd - dt); MpCd = Math.Max(0, MpCd - dt); TickQi(dt);
+            HpCd = Math.Max(0, HpCd - dt); MpCd = Math.Max(0, MpCd - dt); TickPotCds(dt); TickQi(dt);
             if (Duel != null) TickDuel(dt);
             if (c.Plants != null && c.Plants.Count > 0) TickPlants();
             if (Robbers.Count > 0 || robDue.Count > 0) TickRobbers(dt);
@@ -434,7 +434,15 @@ namespace LacKiem.Sim
             for (int i = 0; i < buffs.Count; i++)
             {
                 var b = buffs[i];
+                double t0 = b.T ?? 0;
                 b.T -= dt; if (b.T <= 0) ended = true;
+                // Thuốc hồi dần: cộng đúng phần thời gian hiệu ứng còn chạy trong nhịp này, nên tổng hồi bằng tốc độ nhân giây hiệu lực
+                if (Tr(b.HotHp) || Tr(b.HotMp))
+                {
+                    double run = Math.Max(0, Math.Min(dt, t0));
+                    if (Tr(b.HotHp) && a.Hp > 0) a.Hp = Math.Min(a.St.HpMax, a.Hp + b.HotHp.Value * run);
+                    if (Tr(b.HotMp)) a.Mp = Math.Min(a.St.MpMax, a.Mp + b.HotMp.Value * run);
+                }
                 if (Tr(b.Dps) || Tr(b.DpsHpP))
                 {
                     b.Tick = (b.Tick ?? 0.5) - dt;

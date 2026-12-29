@@ -149,6 +149,8 @@ namespace LacKiem.Sim
             if (HoangKim.IsGoods(id)) return HkUseWhy(id);
             // Đấu hồn, Nghịch Lân nạp sát khí (Game.SatKhi.cs)
             if (SatKhi.IsGoods(id)) return SkUseGoodsWhy(id);
+            // Túi thuốc 100 bình, Bao Cửu Chuyển (Game.Pots.cs)
+            if (PotBags.IsGoods(id)) return PbUseWhy(id);
             // Võ Lâm Minh Tín Vật, Thư Biểu Dương cộng danh vọng thế lực (Game.BaPhe.cs)
             if (BaPhe.Usable(id)) return BpUseWhy(id);
             // Sát thủ: Tàng Bảo Đồ, Pháo hoa đưa tin, Mảnh mật tịch thất lạc (Game.SatThu.cs); tín vật mật thất đổi ở Tiếp dẫn sư môn
@@ -247,6 +249,7 @@ namespace LacKiem.Sim
             if (LatVat.IsGoods(id)) return LvUse(id);
             if (BaPhe.Usable(id)) return BpUse(id);
             if (SatThu.IsGoods(id)) return StUse(id);
+            if (PotBags.IsGoods(id)) return PbUse(id);
             // Thiết chùy của Mạc Tam: dùng ở Linh Bảo Sơn dụ Thợ rèn Lưu (Game.ThaiHu.cs), dùng xong mất chùy
             if (id == ThaiHu.CHUY) { if (!ThuHammer()) return false; TakeGoods(ThaiHu.CHUY, 1); Rev++; return true; }
             if (UseGoodsWhy(id) != null) return false;

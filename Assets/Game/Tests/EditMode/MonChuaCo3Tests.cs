@@ -146,7 +146,7 @@ namespace LacKiem.Tests
             Assert.IsFalse(SuKienThang.DROP1.Concat(SuKienThang.DROP2).Any(d => mine.Any(m => d.Name.Contains(m))));
             Assert.AreEqual(100, SuKienThang.AWARD1.Sum(a => a.W) + SuKienThang.DROP1.Sum(d => d.W), 1e-9);
             Assert.AreEqual(101, SuKienThang.AWARD2.Sum(a => a.W) + SuKienThang.DROP2.Sum(d => d.W), 1e-9);
-            Assert.IsTrue(SuKienThang.AWARD2.Any(a => a.Pot == "hp:5,mp:5" && a.Jx2 == "1/0/30011"));
+            Assert.IsTrue(SuKienThang.AWARD2.Any(a => a.Pot == "hm:4" && a.Jx2 == "1/0/30011"));
             Assert.AreEqual(5, SuKienThang.AWARD2.First(a => a.Id == LatVat.TAY_BAC_VONG).N);
             foreach (var a in SuKienThang.AWARD1.Concat(SuKienThang.AWARD2)) if (a.Id != null) Assert.IsNotNull(ItemLooks.Goods(a.Id), a.Id);
             // Túi Quà: mảnh giày, phi phong Kim Xà, Rương Trấn Phái, Túi Đá Quý Cấp 7 là món thật; tổng nRate giữ nguyên
@@ -156,7 +156,7 @@ namespace LacKiem.Tests
             // Lá miễn phí Thương Hải: Thiên Môn Hồng, Lam Dược là 5 bình bậc 2
             var tm = ThuongHai.CARD_FREE_GOODS.Where(x => x.Name.StartsWith("Thiên Môn")).ToArray();
             Assert.AreEqual(2, tm.Length); Assert.IsTrue(tm.All(x => Game.CardHasGoods(x.Id) && MonPhoBan.PotSpec(x.Id).EndsWith(":1") && x.N == 5));
-            Assert.AreEqual("hp:5", MonPhoBan.POTS["1,0,30009"]); Assert.AreEqual("mp:1", MonPhoBan.POTS["1,0,30004"]);
+            Assert.AreEqual("hp:4", MonPhoBan.POTS["1,0,30009"]); Assert.AreEqual("mp:1", MonPhoBan.POTS["1,0,30004"]);
         }
     }
 }

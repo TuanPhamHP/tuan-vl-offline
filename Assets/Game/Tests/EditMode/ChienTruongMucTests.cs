@@ -211,7 +211,9 @@ namespace LacKiem.Tests
             if (inCamp < BfAi.GATHER_N - 1)
             {
                 Assert.IsTrue(g.BfGathering(al), "vừa dậy mà chưa đủ người thì chờ gom quân");
-                Run(g, 5); Assert.Less(Dist(al, cp.X, cp.Y), ChienTruong.PEACE_R, "đang chờ gom quân thì đứng trong hậu doanh");
+                // Còn chờ gom quân thì đứng trong hậu doanh; đồng đội rút về đủ số (thuốc PK giãn cách 180 giây nên bot hết bình rút sớm hơn) thì
+                // thôi chờ, ra trận cùng lúc
+                for (int i = 0; i < (int)(5 / DT) && g.BfGathering(al); i++) { Run(g, DT); Assert.Less(Dist(al, cp.X, cp.Y), ChienTruong.PEACE_R, "đang chờ gom quân thì đứng trong hậu doanh"); }
                 Run(g, BfAi.GATHER_RALLY + 1); Assert.IsFalse(g.BfGathering(al), "chờ quá lâu thì ra trận");
             }
         }

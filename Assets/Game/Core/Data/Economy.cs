@@ -24,26 +24,35 @@ namespace LacKiem.Data
 
     public sealed class MatDef { public string Name, Desc; }
 
-    // PotKind: 'hp' | 'mp'
+    /// <summary>
+    /// Một loại thuốc JX2 (settings/item/usable.txt của server, docs/thiet-ke/kinh-te.md mục 3.1). Thuốc hồi dần theo nhịp 8 khung của
+    /// engine (18 khung mỗi giây, Economy.POT_TICKS nhịp mỗi giây); Cửu Chuyển hồi đầy ngay. Khóa dòng (PotKind): "hp" sinh lực, "mp" nội
+    /// lực, "hm" cả hai, "cc" Cửu Chuyển
+    /// </summary>
     public class PotDef
     {
-        /// <summary>Tên hài hước và lời dẫn theo docs/thiet-ke/giao-dien/duoc-pham-cua-hang.md mục 4</summary>
-        public string Name, Desc;
-        /// <summary>Id tranh trong assets/items (bản 512 px cho thẻ, `_s` 128 px cho ô)</summary>
+        /// <summary>Tên, lời dẫn theo cột "Thuyết minh" của usable.txt; mã món JX2 (G/D/P)</summary>
+        public string Name, Desc, Jx2;
+        /// <summary>Tranh: ô atlas icon JX2 "jx2goods:&lt;ô&gt;" (Tools/Jx2Gen/gen_goods.py)</summary>
         public string Art;
-        /// <summary>lượng hồi ngay và lượng hồi dần trong POT_HOT giây: số cố định, hoặc phần của lượng tối đa khi `pct`</summary>
-        public double Now, Hot;
-        public bool? Pct;
-        /// <summary>giây chờ trước khi uống tiếp thuốc cùng loại</summary>
-        public double Cd, Price;
-        /// <summary>giải mọi trạng thái xấu</summary>
-        public bool? Cleanse;
-        /// <summary>tác dụng thêm trong POT_HOT giây: giảm sát thương nhận, tăng tốc đánh</summary>
-        public double? Dr, Haste;
+        /// <summary>Cấp của món (cột Cấp của usable.txt): 1 tới 5, Cửu Chuyển 7</summary>
+        public int Lv;
+        /// <summary>Bộ thường: điểm sinh lực, nội lực hồi mỗi nhịp (state_life_restore_per8f, state_neili_restore_per8f); nội lực nhân hệ số tâm pháp</summary>
+        public double Hp, Mp;
+        /// <summary>Bộ PK: phần vạn lượng tối đa mỗi nhịp (state_life_per_per8f, 100 là 1%); 0 là món không có bộ PK</summary>
+        public double HpP, MpP;
+        /// <summary>Giây hiệu lực (cột 16)</summary>
+        public double Dur;
+        /// <summary>Giãn cách khi PK, giây (cột 28 chia 18 khung); 0 là không giãn cách</summary>
+        public double Cd;
+        /// <summary>Hồi đầy sinh lực, nội lực ngay (imme_life_percent_add 100 của Cửu Chuyển)</summary>
+        public bool Full;
+        /// <summary>Giá ở Dược sư (Đồng, giá tiệm 30 × 10,24); 0 là Dược sư không bán</summary>
+        public double Price;
     }
 
-    /// <summary>Kết quả potAmount</summary>
-    public sealed class PotHeal { public double Now, Hot; }
+    /// <summary>Tốc độ hồi thật của một bình cho một người: điểm mỗi giây, giây hiệu lực</summary>
+    public struct PotRate { public double HpS, MpS, Dur; }
 
     /// <summary>
     /// Tiền tệ, giá dịch vụ, tỉ lệ rơi tiền và linh thạch. Xem docs/thiet-ke/kinh-te.md.
@@ -241,62 +250,109 @@ namespace LacKiem.Data
             ["loiTaiThiet"] = new MatDef { Name = "Lõi Tái Thiết", Desc = "Tẩy toàn bộ điểm tiềm năng khi chưa trùng sinh." },
         };
 
-        /* ---------- Dược phẩm ---------- */
-        /// <summary>Sáu phẩm cấp, gọi tên và tô màu như phẩm chất đồ; phẩm cấp nào cũng mua được ngay từ đầu, khác nhau ở tác dụng và giá</summary>
-        public static readonly string[] POT_GRADE = { "Thường", "Tốt", "Hiếm", "Cực phẩm", "Thần phẩm", "Tiên phẩm" };
-        public static readonly int POT_TIERS = POT_GRADE.Length;
-        /// <summary>Thời gian hồi dần, giây</summary>
-        public const double POT_HOT = 5;
+        /* ---------- Dược phẩm (thuốc JX2, chủ dự án chốt 29/12/2026; docs/thiet-ke/kinh-te.md mục 3.1) ---------- */
+        /// <summary>Bốn dòng thuốc: sinh lực, nội lực, cả hai (mỗi dòng năm cấp), Cửu Chuyển (một bình)</summary>
+        public static readonly string[] POT_KINDS = { "hp", "mp", "hm", "cc" };
+        /// <summary>Số cấp tối đa của một dòng (dòng Cửu Chuyển chỉ có một bình)</summary>
+        public const int POT_TIERS = 5;
+        /// <summary>Số nhịp hồi mỗi giây: engine chạy 18 khung mỗi giây, mỗi nhịp 8 khung (state_*_per8f, sl_medicine_head.lua dòng 4–20)</summary>
+        public const double POT_TICKS = 18.0 / 8;
+        /// <summary>Giá Dược sư bằng giá tiệm 30 của JX2 (đồng) nhân hệ số này, như mọi tiệm JX2 của game (Jx2Shops.cs)</summary>
+        public const double POT_PRICE_K = 10.24;
+        static double JxPrice(double dong) => Math.Round(dong * POT_PRICE_K);
+        /// <summary>Ô atlas jx2goods đầu tiên của 16 bình (gen_goods.py POT_FIRST_CELL): sinh lực, nội lực, cả hai theo cấp rồi Cửu Chuyển</summary>
+        public const int POT_CELL = 750;
+        static string Cell(int i) => "jx2goods:" + (POT_CELL + i);
 
         /// <summary>
-        /// Thường và Tốt hồi lượng cố định, rẻ, cho đầu game. Từ Hiếm trở lên hồi theo phần trăm lượng tối đa,
-        /// để phái máu dày hay máu mỏng, nội lực nhiều hay ít đều thấy cùng tác dụng; giá cố định, cấp thấp thấy đắt, cấp cao thấy rẻ.
-        /// Record&lt;PotKind, PotDef[]&gt;: đọc theo khóa động POTS[k].
+        /// Bảng thuốc theo usable.txt của server (dòng 50–64, 80): trị mỗi nhịp, giây hiệu lực, bộ PK, giãn cách cột 28 (3240 khung là 180
+        /// giây, 1080 là 60 giây), giá tiệm 30 (Chủ tiệm thuốc). Đọc theo khóa động POTS[k][t], t là cấp − 1
         /// </summary>
         public static readonly JsMap<PotDef[]> POTS = new JsMap<PotDef[]>
         {
             ["hp"] = new[]
             {
-                new PotDef { Name = "Bột Rắc Bừa", Desc = "Rắc lên vết thương thì cầm máu, rắc nhầm vào bát cháo thì cầm luôn cả bữa sáng.", Art = "hp1", Now = 200, Hot = 0, Cd = 6, Price = 15 },
-                new PotDef { Name = "Lọ Bổ Máu Say Xỉn", Desc = "Uống vào mặt đỏ như say rượu. Có người uống ba lọ rồi hát cả đêm, chẳng ai dám bảo là tác dụng phụ.", Art = "hp2", Now = 600, Hot = 0, Cd = 6, Price = 45 },
-                new PotDef { Name = "Đan Trẻ Lại Hơi Hơi", Desc = "Tên nghe như thuốc trẻ lại, thật ra chỉ vết thương được trẻ lại. Ông cụ đầu làng uống cả hũ vẫn bảy mươi tuổi.", Art = "hp3", Now = 0.25, Hot = 0.1, Pct = true, Cd = 5, Price = 160 },
-                new PotDef { Name = "Đan Nghẹn Cổ", Desc = "Viên to bằng quả táo tàu. Nuốt trôi thì khỏe, nuốt không trôi thì khỏe theo kiểu khác.", Art = "hp4", Now = 0.35, Hot = 0.15, Pct = true, Cd = 5, Price = 600, Cleanse = true },
-                new PotDef { Name = "Đan Chín Lần Suýt Nổ", Desc = "Luyện chín lần chín ngày. Lần thứ mười lò nổ, nên mới chỉ có chín chuyển.", Art = "hp5", Now = 0.45, Hot = 0.2, Pct = true, Cd = 4, Price = 2000, Cleanse = true },
-                new PotDef { Name = "Sương Đào Chính Hãng", Desc = "Sương đọng trên đào tiên, ba trăm năm mới hứng được một giọt. Hàng ở Dược sư thì đừng hỏi hứng ở đâu.", Art = "hp6", Now = 0.6, Hot = 0.25, Pct = true, Cd = 4, Price = 6000, Cleanse = true, Dr = 0.2 },
+                new PotDef { Name = "Kim Sáng Tán", Jx2 = "1/0/2", Lv = 1, Hp = 15, Dur = 20, Price = JxPrice(100), Art = Cell(0), Desc = "Đơn dược thông thường dùng để trị vết thương nhẹ." },
+                new PotDef { Name = "Chỉ Huyết Tán", Jx2 = "1/0/3", Lv = 2, Hp = 40, Dur = 20, Price = JxPrice(300), Art = Cell(1), Desc = "Đơn dược thông thường dùng để trị vết thương nhẹ." },
+                new PotDef { Name = "Bạch Vân Tán", Jx2 = "1/0/4", Lv = 3, Hp = 75, HpP = 300, Dur = 20, Cd = 180, Price = JxPrice(720), Art = Cell(2), Desc = "Được tinh chế từ thảo dược vùng Trung Nguyên và nguồn nước suối tinh khiết, trị thương hữu hiệu." },
+                new PotDef { Name = "Thiên Hương Cẩm Tục", Jx2 = "1/0/5", Lv = 4, Hp = 600, HpP = 500, Dur = 10, Cd = 180, Price = JxPrice(25000), Art = Cell(3), Desc = "Đệ tử Nga My luôn đem bên mình, nhanh chóng phục hồi vết thương." },
+                new PotDef { Name = "Hắc Ngọc Đoạn Tục Cao", Jx2 = "1/0/6", Lv = 5, Hp = 1000, HpP = 1000, Dur = 5, Cd = 180, Price = JxPrice(30000), Art = Cell(4), Desc = "Thánh dược, tương truyền được mang từ Tây Vực vào Trung Nguyên, phục hồi vết thương cực kỳ hữu hiệu." },
             },
             ["mp"] = new[]
             {
-                new PotDef { Name = "Bột Ngủ Gật", Desc = "Pha nước ấm, uống chậm, nhắm mắt đếm tới mười. Đếm tới ba đã ngủ là thuốc tốt.", Art = "mp1", Now = 60, Hot = 0, Cd = 6, Price = 12 },
-                new PotDef { Name = "Lọ Hít Hắt Xì", Desc = "Hít một hơi thì tĩnh tâm, hít hai hơi thì hắt xì. Đừng mở nắp lúc đang đánh boss.", Art = "mp2", Now = 150, Hot = 0, Cd = 6, Price = 36 },
-                new PotDef { Name = "Đan Hút Hồn Mèo", Desc = "Gom linh khí trong vòng mười bước. Con mèo nhà bên lần nào cũng uể oải khi chủ uống thuốc.", Art = "mp3", Now = 0.3, Hot = 0.1, Pct = true, Cd = 5, Price = 130 },
-                new PotDef { Name = "Đan Bổ Tăng Cân", Desc = "Bồi bổ nguyên khí, bồi luôn cả cân nặng. Đệ tử Nga Mi chỉ dám uống nửa viên.", Art = "mp4", Now = 0.4, Hot = 0.15, Pct = true, Cd = 5, Price = 480, Cleanse = true },
-                new PotDef { Name = "Đan Dựng Tóc Gáy", Desc = "Đan khí bốc thẳng lên đỉnh đầu. Uống xong tóc dựng như vừa bị sét đánh nhẹ.", Art = "mp5", Now = 0.5, Hot = 0.2, Pct = true, Cd = 4, Price = 1600, Cleanse = true },
-                new PotDef { Name = "Nước Hồ Lạnh Run", Desc = "Nước hồ trên đỉnh núi tuyết, lạnh tới mức uống xong phải ra đòn nhanh hơn cho ấm người.", Art = "mp6", Now = 0.65, Hot = 0.25, Pct = true, Cd = 4, Price = 4800, Cleanse = true, Haste = 0.15 },
+                new PotDef { Name = "Tiểu Hoàn Đơn", Jx2 = "1/0/7", Lv = 1, Mp = 1, Dur = 10, Price = JxPrice(100), Art = Cell(5), Desc = "Đơn dược thông thường, có thể phục hồi nội lực, rất dễ mua." },
+                new PotDef { Name = "Hoàn Dương Đơn", Jx2 = "1/0/8", Lv = 2, Mp = 1, Dur = 20, Price = JxPrice(200), Art = Cell(6), Desc = "Đơn dược thông thường, có thể tăng công lực." },
+                new PotDef { Name = "Đại Hoàn Đơn", Jx2 = "1/0/9", Lv = 3, Mp = 1, MpP = 300, Dur = 30, Cd = 60, Price = JxPrice(700), Art = Cell(7), Desc = "Tăng công lực, nhanh chóng phục hồi nội lực." },
+                new PotDef { Name = "Nhất Nguyên Phục Thủy Đơn", Jx2 = "1/0/10", Lv = 4, Mp = 4, MpP = 500, Dur = 10, Cd = 60, Price = JxPrice(23000), Art = Cell(8), Desc = "Nhanh chóng phục hồi nội lực." },
+                new PotDef { Name = "Vạn Vật Quy Nguyên Đơn", Jx2 = "1/0/11", Lv = 5, Mp = 10, MpP = 1000, Dur = 5, Cd = 60, Price = JxPrice(28000), Art = Cell(9), Desc = "Nhanh chóng phục hồi nội lực." },
+            },
+            ["hm"] = new[]
+            {
+                new PotDef { Name = "Thanh Tâm Tán", Jx2 = "1/0/12", Lv = 1, Hp = 30, Mp = 1, Dur = 10, Price = JxPrice(240), Art = Cell(10), Desc = "Đơn dược thông dụng, có thể đem theo bên mình để trị thương và phục hồi nội lực." },
+                new PotDef { Name = "Ích Khí Tán", Jx2 = "1/0/13", Lv = 2, Hp = 40, Mp = 1, Dur = 20, Price = JxPrice(480), Art = Cell(11), Desc = "Cầm máu và chữa lành vết thương cực kỳ hữu hiệu." },
+                new PotDef { Name = "Ngọc Linh Tán", Jx2 = "1/0/14", Lv = 3, Hp = 75, Mp = 2, HpP = 300, MpP = 300, Dur = 20, Cd = 180, Price = JxPrice(800), Art = Cell(12), Desc = "Thuốc hay do Bách Thảo đường chế, có thể trị thương phục hồi nội lực." },
+                new PotDef { Name = "Ngũ Hoa Ngọc Lộ Hoàn", Jx2 = "1/0/15", Lv = 4, Hp = 300, Mp = 4, HpP = 500, MpP = 500, Dur = 10, Cd = 180, Price = JxPrice(30000), Art = Cell(13), Desc = "Nhanh chóng phục hồi sinh lực và nội lực." },
+                new PotDef { Name = "Sinh Sinh Hóa Tán", Jx2 = "1/0/16", Lv = 5, Hp = 500, Mp = 5, HpP = 800, MpP = 800, Dur = 10, Cd = 180, Price = JxPrice(35000), Art = Cell(14), Desc = "Nhanh chóng phục hồi sinh lực và nội lực." },
+            },
+            // Cửu Chuyển: hồi ngay toàn bộ sinh lực, nội lực ở cả hai bộ; Dược sư không bán (Ngự Các bán Bao Cửu Chuyển 100 viên, Data/PotBags.cs)
+            ["cc"] = new[]
+            {
+                new PotDef { Name = "Cửu Chuyển Hoàn Hồn Đan", Jx2 = "1/0/32", Lv = 7, Full = true, Cd = 180, Art = Cell(15), Desc = "Thần dược, bất luận mắc bệnh gì đều có thể lập tức khỏi bệnh. Dùng là hồi phục toàn bộ nội lực, sinh lực." },
             },
         };
+        /// <summary>Tên dòng thuốc hiện trên thẻ, quầy</summary>
+        public static readonly JsMap<string> POT_KIND_NAME = new JsMap<string> { ["hp"] = "Thuốc sinh lực", ["mp"] = "Thuốc nội lực", ["hm"] = "Thuốc sinh lực và nội lực", ["cc"] = "Thần dược" };
+        /// <summary>Số thứ tự của dòng trong POT_KINDS; dòng lạ trả −1</summary>
+        public static int PotKindIx(string k) => k == "hp" ? 0 : k == "mp" ? 1 : k == "hm" ? 2 : k == "cc" ? 3 : -1;
+        /// <summary>Số cấp của dòng k (0 nếu dòng lạ)</summary>
+        public static int PotTiers(string k) => POTS[k]?.Length ?? 0;
+        /// <summary>Bình dòng k cấp t + 1; ngoài bảng thì null</summary>
+        public static PotDef Pot(string k, int t) { var r = k == null ? null : POTS[k]; return r != null && t >= 0 && t < r.Length ? r[t] : null; }
+        /// <summary>Màu phẩm chất của bình (Theme.QHex, Items.POT_COLOR): cấp 1 tới 5 là 0 tới 4, Cửu Chuyển là 5</summary>
+        public static int PotQ(string k, int t) => k == "cc" ? 5 : Math.Max(0, Math.Min(4, t));
+        /// <summary>Chữ cấp hiện trên thẻ: "Cấp 1" … "Cấp 5", Cửu Chuyển "Cấp 7"</summary>
+        public static string PotGrade(string k, int t) => "Cấp " + (Pot(k, t)?.Lv ?? t + 1);
+        /// <summary>Bình có hồi sinh lực không (đếm vào số bình sinh lực mỗi trận lôi đài, nút thuốc sinh lực)</summary>
+        public static bool PotHealsHp(PotDef d) => d != null && (d.Full || d.Hp > 0 || d.HpP > 0);
+        public static bool PotHealsMp(PotDef d) => d != null && (d.Full || d.Mp > 0 || d.MpP > 0);
 
-        /// <summary>Lượng hồi thật của một bình với lượng tối đa `max`</summary>
-        public static PotHeal PotAmount(PotDef d, double max) => d.Pct == true ? new PotHeal { Now = d.Now * max, Hot = d.Hot * max } : new PotHeal { Now = d.Now, Hot = d.Hot };
-        /// <summary>Bình còn đáng dùng: bình phần trăm luôn đáng; bình cố định khi hồi ngay được từ 15% lượng tối đa</summary>
-        public static bool PotUseful(string k, int t, double max) => POTS[k][t].Pct == true || POTS[k][t].Now >= max * 0.15;
-        /// <summary>Phẩm cấp thuốc rơi từ quái theo cấp quái; boss rơi cao hơn một bậc</summary>
-        public static int PotDropTier(double lvl, bool boss) => Math.Min(POT_TIERS - 1, (lvl < 15 ? 0 : lvl < 30 ? 1 : lvl < 45 ? 2 : lvl < 70 ? 3 : lvl < 100 ? 4 : 5) + (boss ? 1 : 0));
         /// <summary>
-        /// Phẩm cấp auto nên mua. Bình cố định lớn nhất mà hồi ngay không quá 45% lượng tối đa; khi bình cố định chỉ còn hồi dưới 20%
-        /// thì chuyển sang Hiếm, rồi lên bậc phần trăm cao hơn khi giá mỗi bình không quá `budget`.
+        /// Hệ số thuốc nội lực theo tâm pháp nền của hệ phái: state_medica_neili_effect_add của server/script/skill/&lt;hệ phái&gt;/&lt;tâm
+        /// pháp&gt;.lua (trị là %, cùng một trị từ cấp 1); hệ không có dòng này (Thiếu Lâm Tục Gia, Cái Bang Tĩnh Y, Dương Môn, Tân Thủ) giữ gấp 1
         /// </summary>
-        public static int PotTierFor(string k, double max, double budget = 0)
+        public static readonly JsMap<double> MED_NEILI = new JsMap<double>
         {
-            var P = POTS[k]; int t = 0; for (int i = 1; i < POT_TIERS; i++) if (P[i].Pct != true && P[i].Now <= max * 0.45) t = i;
-            if (P[t].Now < max * 0.2) { t = 2; for (int i = 3; i < POT_TIERS; i++) if (P[i].Price <= budget) t = i; }
-            return t;
-        }
-        /// <summary>Phẩm cấp lúc uống: bình nhỏ nhất đang có mà hồi ngay đủ 80% lượng đã mất; không có thì bình lớn nhất đang có</summary>
-        public static int PotPick(IReadOnlyList<double> have, double missing, string k, double max)
+            ["jx3"] = 2400, ["daogia"] = 2400, ["jx23"] = 2400, ["votong"] = 1700, ["jx8"] = 1700, ["jx21"] = 1400, ["jx27"] = 1000,
+            ["jx9"] = 900, ["jx29"] = 900, ["jx20"] = 200, ["jx31"] = 200, ["jx32"] = 200,
+            ["jx6"] = 100, ["jx12"] = 100, ["jx15"] = 100, ["jx30"] = 100, ["jx26"] = 100, ["jx25"] = 100,
+        };
+        /// <summary>Hệ số nhân điểm nội lực của thuốc (bộ thường) cho nhánh branch: 1 + trị/100 [Đ: không xét đã học tâm pháp nền]</summary>
+        public static double MpPotK(string branch) => 1 + (string.IsNullOrEmpty(branch) ? 0 : MED_NEILI[branch]) / 100;
+
+        /// <summary>
+        /// Tốc độ hồi của bình d cho người có lượng tối đa hpMax, mpMax. Đang PK (lôi đài, bật PK, chiến trường) mà món có bộ PK thì hồi theo
+        /// phần trăm lượng tối đa (cặp 3–4 của usable.txt); còn lại hồi theo điểm, nội lực nhân hệ số tâm pháp mpK [Đ: bộ PK không nhân hệ số]
+        /// </summary>
+        public static PotRate PotRates(PotDef d, bool pk, double hpMax, double mpMax, double mpK)
         {
-            // have[i] ngoài mảng là undefined ở JS: undefined > 0 là false
-            int top = -1; for (int i = 0; i < POT_TIERS; i++) if (i < have.Count && have[i] > 0) { if (PotAmount(POTS[k][i], max).Now >= missing * 0.8) return i; top = i; }
-            return top;
+            if (d == null || d.Full) return new PotRate();
+            bool usePk = pk && (d.HpP > 0 || d.MpP > 0);
+            return usePk
+                ? new PotRate { HpS = d.HpP / 10000 * hpMax * POT_TICKS, MpS = d.MpP / 10000 * mpMax * POT_TICKS, Dur = d.Dur }
+                : new PotRate { HpS = d.Hp * POT_TICKS, MpS = d.Mp * mpK * POT_TICKS, Dur = d.Dur };
         }
+        /// <summary>Tổng sinh lực, nội lực một bình hồi được (Cửu Chuyển: đúng phần đang thiếu tính bằng lượng tối đa)</summary>
+        public static (double Hp, double Mp) PotTotal(PotDef d, bool pk, double hpMax, double mpMax, double mpK)
+        {
+            if (d == null) return (0, 0);
+            if (d.Full) return (hpMax, mpMax);
+            var r = PotRates(d, pk, hpMax, mpMax, mpK); return (r.HpS * r.Dur, r.MpS * r.Dur);
+        }
+        /// <summary>
+        /// Cấp bình (t, 0 tới 4) của người chơi ảo, đồng đội cấp lvl: bình như người cùng cấp hay mua [Đ]. Thưởng nhiệm vụ dùng PotQuestT
+        /// </summary>
+        public static int PotLvFor(double lvl) => lvl < 20 ? 0 : lvl < 40 ? 1 : lvl < 60 ? 2 : lvl < 80 ? 3 : 4;
+        /// <summary>Cấp bình sinh lực thưởng khi trả nhiệm vụ (QuestDef.Pots): Kim Sáng dưới cấp 20, Chỉ Huyết dưới 40, còn lại Bạch Vân [Đ]</summary>
+        public static int PotQuestT(double lvl) => Math.Min(2, PotLvFor(lvl));
     }
 }

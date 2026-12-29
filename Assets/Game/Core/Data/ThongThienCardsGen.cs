@@ -70,11 +70,11 @@ namespace LacKiem.Data
             },
             ["TTD_ib"] = new[]
             {
-                new DunCard { Name = "Hắc Ngọc Đoạn Tục Cao", G = 1, D = 0, P = 6, N = 1, W = 300, Pot = "hp:3" },
-                new DunCard { Name = "Vạn Vật Quy Nguyên Đơn", G = 1, D = 0, P = 11, N = 1, W = 300, Pot = "mp:3" },
-                new DunCard { Name = "Sinh Sinh Hóa Tán", G = 1, D = 0, P = 16, N = 1, W = 300, Pot = "hp:3,mp:3" },
+                new DunCard { Name = "Hắc Ngọc Đoạn Tục Cao", G = 1, D = 0, P = 6, N = 1, W = 300, Pot = "hp:4" },
+                new DunCard { Name = "Vạn Vật Quy Nguyên Đơn", G = 1, D = 0, P = 11, N = 1, W = 300, Pot = "mp:4" },
+                new DunCard { Name = "Sinh Sinh Hóa Tán", G = 1, D = 0, P = 16, N = 1, W = 300, Pot = "hm:4" },
                 new DunCard { Name = "Túi tiền", G = 2, D = 1, P = 30367, N = 1, W = 600, Id = "tui_tien" },
-                new DunCard { Name = "Cửu chuyển hồi hồn đơn", G = 1, D = 0, P = 32, N = 1, W = 200, Pot = "hp:5,mp:5" },
+                new DunCard { Name = "Cửu chuyển hồi hồn đơn", G = 1, D = 0, P = 32, N = 1, W = 200, Pot = "cc:0" },
                 new DunCard { Name = "Cây Bát Nhã nhỏ", G = 2, D = 0, P = 504, N = 1, W = 100, Hours = 720, Id = "hat_bo_de_binh_dan" },
                 new DunCard { Name = "Mảnh Thiên thạch", G = 2, D = 2, P = 7, N = 1, W = 300, Id = "manh_thien_thach" },
                 new DunCard { Name = "Túi tiền", G = 2, D = 1, P = 30367, N = 2, W = 500, Id = "tui_tien" },

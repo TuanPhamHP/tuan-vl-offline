@@ -702,12 +702,12 @@ namespace LacKiem.Runtime.UI
             return box;
         }
 
-        /// <summary>Thẻ của dược phẩm đang chọn, nút Uống dùng đúng phẩm cấp đó (Game.UsePot)</summary>
+        /// <summary>Thẻ của dược phẩm đang chọn, nút Uống dùng đúng bình đó (Game.UsePot); chưa uống được thì báo lý do (Game.PotWhy)</summary>
         VisualElement PotCard(Game g, float w)
         {
             string k = potSel.Substring(0, 2); int t = potSel[2] - '0';
             var have = g.C.Pots[k]; bool any = have != null && t < have.Count && have[t] > 0;
-            var drink = any ? Btn("Uống", Act(() => { if (!g.UsePot(k, t)) Fail("Chưa uống được lúc này: đang chờ uống lại hoặc đã đầy."); }), "#2d3a22", 14) : null;
+            var drink = any ? Btn("Uống", Act(() => { var why = g.PotWhy(k, t); if (why != null || !g.UsePot(k, t)) Fail(why ?? "Chưa uống được lúc này."); }), "#2d3a22", 14) : null;
             return GearUi.PotCard(g, k, t, w, drink);
         }
 
