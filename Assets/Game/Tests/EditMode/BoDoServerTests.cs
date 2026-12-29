@@ -29,7 +29,7 @@ namespace LacKiem.Tests
                 int q = TrangBiBo.SetQ(t); Assert.That(q >= 2 && q <= 4, t.Id + " phẩm " + q);
                 if (t.Line == TrangBiBo.LINE_BO) { Assert.AreEqual(t.LTier, q, 1e-9, t.Id); bo++; }
             }
-            Assert.AreEqual(1411, bo, "số món theo bộ khác (gen_items.py)");
+            Assert.AreEqual(1417, bo, "số món theo bộ khác (gen_items.py; 6 món Chiến Cuồng Nhậm Hiệp, Kiếm Tôn thêm 29/12/2026)");
             Assert.Greater(trade, 5000, "cột giao dịch đã nạp");
         }
 

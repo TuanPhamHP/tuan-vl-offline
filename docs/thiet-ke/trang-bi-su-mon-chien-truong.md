@@ -330,3 +330,39 @@ Chủ dự án báo trên bản web 20:40 (đã có mục 8): "Làm gì có chuy
 Dòng thay rút ngẫu nhiên trong bể, nên món thật của chủ dự án có thể ra dòng khác với bảng này nhưng luôn nằm trong bể và khoảng server.
 
 **[Đ].** Như mục 8: số dòng theo phẩm, cấp dòng trần theo cấp đồ, dòng game chưa có tác dụng không gieo. Dòng ghi điểm giữ cách tính của game, mỗi điểm 1%.
+
+## 10. Bộ Diệu Dương, Chiến Cuồng (29/12/2026)
+
+Chủ dự án giao sáng 29/12/2026 việc làm đủ hai bộ Diệu Dương và Chiến Cuồng theo server. Ba agent làm song song, mỗi agent viết một tiểu mục dưới đây: 10.1 dữ liệu và tên món, 10.2 dòng bộ chỉnh chiêu, 10.3 nguồn nhận.
+
+### 10.1 Dữ liệu và tên món (vòng 1)
+
+**Sáu món Chiến Cuồng của Nhậm Hiệp, Kiếm Tôn.** Bảng đồ server có đủ bốn ô cho hai nhánh này, nhưng client không ghi icon nhỏ cho nón, hạ y và vũ khí nên bộ sinh từng bỏ sáu món đó. Áo thì client có icon, và đó chính là icon áo Chiến Cuồng Thiên Địa (100,30143). `gen_items.py` (`cc_add`) nay thêm sáu món với chỉ số, dòng cố định, cột giao dịch đúng bảng server và mượn icon có sẵn, nên atlas không thêm ô nào.
+
+| Mã | Món | Bộ | Cấp | Dòng cố định | Mượn icon của |
+|---|---|---|---|---|---|
+| 103_32169, 103_32170 | Chiến Cuồng Bàn Vân Quán, Trảm Ma Quán | 32246, 32247 | 79 | 13303:2, 13008:3, 721:5 | Chiến Cuồng Thiên Địa Mạo (103_30143) |
+| 101_32169, 101_32170 | Chiến Cuồng Bàn Vân Trang, Trảm Ma Trang | 32246, 32247 | 79 | 13311:2, 13318:2, 728:5 | Chiến Cuồng Thiên Địa Trang (101_30143) |
+| 14_32217 | Chiến Cuồng Bàn Vân Chủy | 32246 | 70 | 13311:2, 13320:3, 14444:1 | Sách Mệnh Sứ Giả-Nhiễm Huyết Chủy Thủ (14_31113) |
+| 2_32218 | Chiến Cuồng Trảm Ma Kiếm | 32247 | 70 | 13311:2, 13320:3, 14445:1 | Chiến Cuồng Phật Quang Kiếm (2_30153) |
+
+Món mới thuộc dòng `bo` phẩm Thần binh và khóa giao dịch như mọi món Chiến Cuồng, nên số món `bo` tăng từ 1.411 lên 1.417. Bộ 32246 "Cuồng Chiến Chủy" (14446, 14447) và 32247 "Cuồng Chiến Kiếm" (14446, 14448) nay đủ bốn ô và vào `suits.tsv`. Hệ số mạnh yếu K của món mới không vào trung vị của món khác, nên K của mọi mẫu cũ giữ nguyên, thứ tự mẫu cũ trong bảng cũng giữ nguyên.
+
+**Mảnh hình riêng.** Bảng bộ phận `player_parts.tsv` thiếu mảnh áo, quần Diệu Dương ("资料片黄衣", "资料片黄装") và mọi mảnh nón, áo, quần Chiến Cuồng ("辰蛇在岁冠/袍/装", "辰蛇在岁簪/裳/裙"), nên trước đây 162 món của hai bộ mượn mảnh món khác. Bộ đọc mảnh đủ (`all_parts`, vòng T1 của thời trang) tìm được cả 10 mảnh với lưới và texture trong pak, nên cột `look` của các món đó nay là mảnh của chính món. Mười mảnh này vốn đã có trong `wardrobe.tsv` ở dạng dòng `coat` vì vài ngoại trang dùng chung, nên `gen_items.py` chỉ ghi thêm 10 dòng `part` và giữ nguyên dòng `coat`. Tủ đồ thường là tài nguyên Unity không lên git, nên trước khi build web phải chạy menu **LacKiem/JX2/Nhập tủ đồ** (`Jx2HeroImport.ImportWardrobe`) để nhập 10 mảnh mới. Chưa nhập thì người mặc hai bộ hiện mảnh gốc ở ô đó.
+
+**Tên món** (chủ dự án chốt sửa chung cho mọi món). Hàm `fix_name` trong `gen_items.py` chuẩn hóa tên món và tên bộ theo năm luật dưới đây, làm đổi tên 278 mẫu (156 tên khác nhau) và 20 bộ.
+
+- Gộp khoảng trắng đôi, vốn là lỗi gõ của server như "Chiến Cuồng Thiên Tinh  Giáp", "Ma Vực  Bào", "Thánh Nữ  Y", "Ngọc Nữ Dương  Cầm".
+- Tách chữ dính, tức chữ thường liền chữ hoa trong một từ: "Lưu ThủyY" thành "Lưu Thủy Y", "Lưu ThủyKhố", "LiêuNgự Long Tướng Quân Bào", "Đế Thích ĐầuKhôi", "Thiền ĐịnhMão", "Nguyên Soái ChiếnTrang", "Tướng Quân LệnhPhù".
+- Viết hoa chữ đầu của từ mở bằng nguyên âm có dấu thanh. TCVN3 một byte không có chữ hoa có dấu thanh, vì chữ hoa nằm ở bộ phông riêng dùng cùng mã byte, nên khi giải mã thì mọi chữ đó ra chữ thường: "Độ ách" thành "Độ Ách", "Ma ảnh", "Trừng ác", "Thái ất", "Tâm ấn", "Như ý", "áo Hào Hiệp (Phế)". Ă, Â, Ê, Ô, Ơ, Ư và Đ có mã riêng trong TCVN3, nên từ mở bằng các chữ này giữ như server ("Liễu Diệp đao", "(đỏ)"). Phần trong ngoặc không đổi.
+- Tên dòng Diệu Dương, Hạo Nguyệt, Chiến Cuồng viết hoa mọi từ như các món cùng dòng [Đ]. Server gõ thường "Thần Phong y/quán/trang", "Kiếm Tiên quán/trang" và "huyết ảnh", nay là "Thần Phong Y", "Kiếm Tiên Quán", "Huyết Ảnh".
+- Sửa riêng theo mã [Đ]: quần Phi Hạ Tiên Tử của Diệu Dương và Hạo Nguyệt thêm chữ "Quần" mà server cũng thiếu (quần Tê Vân Tiên Tử cùng dòng có), "Quận Chúa kim ấn" thành "Quận Chúa Kim Ấn" như "Thành Chủ Kim Ấn", và "ngoạitrang" thành "ngoại trang".
+
+Đồ trong save hiện tên theo mẫu (`Items.ItemName` đọc tên mẫu trước tên đã lưu), nên không đổi `SAVE_V`. Không có chỗ nào trong code hay test so sánh tên mẫu cũ. Năm luật này không làm thêm cách viết hoa nào khác, nên tên như "Hiệu Úy thiết giáp" vẫn giữ chữ thường mà server gõ.
+
+**Kiểm.** `Jx2Data/items.tsv`, `suits.tsv`, `wardrobe.tsv` sinh lại bằng `LK_JX2_OUT` ra thư mục tạm, so từng cột với bản cũ (chỉ đổi tên, cột `look` của 162 món hai bộ, thêm sáu dòng), rồi mới chép vào `Jx2Data` dùng chung. `attrs.tsv` và `item-icons.png` giống bản cũ từng byte. Bản cũ cất ở `~/personal/lackiem-scratch-backup/bo-dieu-duong-chien-cuong/cu/`. Test ở `DieuDuongChienCuongTests` (sáu món mới, bộ bốn ô và bộ trang sức hai ô, mảnh riêng, tên đã chuẩn hóa) và `BoDoServerTests` (1.417 món `bo`). Không chạy sim theo yêu cầu chủ dự án 28/12.
+
+**Chưa làm.**
+
+- Vài bảng sinh bởi script khác vẫn giữ bản chép tên cũ để hiện ở thẻ hay quầy, như lá bài Thông Thiên Đỉnh (`ThongThienCardsGen.cs`: "Hạo Nguyệt-Độ ách…"), Hoàng Kim (`HoangKimGen.cs`: "…Xuyên ảnh"), ngoại trang Phong Hoa (`PhongHoaGen.cs`: "Hào Khí áo"), Tủ áo (`ThoiTrangData.cs`: "Thương  Lan y") và Tiệm quyến rũ (`TiemQuyenRuGen.cs`: "Như ý (Kim)"). Món nhận về vẫn hiện tên mới theo mẫu. Muốn quầy hiện cùng tên thì các script đó cần gọi cùng hàm chuẩn hóa.
+- Dùng bộ đọc mảnh đủ cho mọi món thường (không chỉ hai bộ này) có thể giảm thêm số món mượn mảnh, nhưng cần soát hình và nhập lại tủ đồ nên để đợt sau.

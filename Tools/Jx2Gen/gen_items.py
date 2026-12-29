@@ -9,7 +9,7 @@
 # Dữ liệu nằm ngoài tệp data chính của bản web (sát trần 26,2 MB): bản web nạp từ StreamingAssets (BuildWeb chép sang), Editor,
 # sim, test đọc thẳng Jx2Data. Nguồn: catalog/rules/items/<bảng>.json (tools/rules/items.py), icon bung từ pak bằng tools/map.
 # Chạy: python3 -I Tools/Jx2Gen/gen_items.py [thư mục jx2-assets]
-import sys, os, json, math, statistics
+import sys, os, json, math, re, statistics
 ROOT = sys.argv[1] if len(sys.argv) > 1 else os.path.expanduser('~/personal/jx2-assets')
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 # LK_JX2_OUT: ghi ra thư mục tạm để so khác biệt trước khi chép vào Jx2Data chung (Jx2Data là symlink dùng chung giữa các worktree)
@@ -36,6 +36,42 @@ K_MIN, K_MAX = 0.7, 1.6
 
 def clean(s):
     return (s or '').replace('\t', ' ').replace('\n', ' ').replace('\r', ' ').strip()
+
+
+# Chuẩn hóa tên món (chủ dự án chốt 29/12/2026; docs/thiet-ke/trang-bi-su-mon-chien-truong.md mục 10.1), áp cho mọi món và tên bộ:
+# - gộp khoảng trắng đôi (server gõ "Thiên Tinh  Giáp", "Ma Vực  Bào", "Thánh Nữ  Y");
+# - tách chữ dính, tức chữ thường liền chữ hoa trong một từ ("Lưu ThủyY", "ĐầuKhôi", "LiêuNgự");
+# - viết hoa chữ đầu từ mở bằng nguyên âm có dấu thanh: TCVN3 một byte không có chữ hoa có dấu thanh (chữ hoa nằm ở bộ phông riêng
+#   cùng mã byte), nên giải mã ra chữ thường ("Độ ách", "Ma ảnh", "Trừng ác", "áo Hào Hiệp"). Ă, Â, Ê, Ô, Ơ, Ư, Đ có mã riêng nên
+#   từ mở bằng đ, ă… giữ như server ("Liễu Diệp đao", "(đỏ)"). Phần trong ngoặc không đổi;
+# - tên dòng Diệu Dương, Hạo Nguyệt, Chiến Cuồng viết hoa mọi từ như các món cùng dòng ("Thần Phong y", "Kiếm Tiên quán",
+#   "huyết ảnh" là lỗi gõ của server) [Đ];
+# - vài tên sửa riêng theo mã (NAME_FIX) và lỗi dính chữ (NAME_TYPO) [Đ].
+TONED = set('áàảãạắằẳẵặấầẩẫậéèẻẽẹếềểễệíìỉĩịóòỏõọốồổỗộớờởỡợúùủũụứừửữựýỳỷỹỵ')
+NAME_SERIES = ('Diệu Dương-', 'Hạo Nguyệt-', 'Chiến Cuồng ')
+# Quần Phi Hạ Tiên Tử thiếu chữ "Quần" ở cả server (quần Tê Vân Tiên Tử cùng dòng ghi "Quần"); "Quận Chúa kim ấn" viết như
+# "Thành Chủ Kim Ấn"
+NAME_FIX = {'101_3190': 'Diệu Dương-Phi Hạ Tiên Tử Quần', '101_3126': 'Hạo Nguyệt-Phi Hạ Tiên Tử Quần', '102_8015': 'Quận Chúa Kim Ấn'}
+NAME_TYPO = {'ngoạitrang': 'ngoại trang'}
+
+
+def fix_name(s, iid=None):
+    """Tên món, tên bộ sau khi chuẩn hóa (xem chú thích ở trên)"""
+    if iid in NAME_FIX: return NAME_FIX[iid]
+    s = ' '.join(clean(s).split())
+    for a, b in NAME_TYPO.items(): s = s.replace(a, b)
+    out = []
+    for i, ch in enumerate(s):
+        if i and ch.isupper() and s[i - 1].isalpha() and s[i - 1].islower(): out.append(' ')
+        out.append(ch)
+    series = s.startswith(NAME_SERIES)
+    words = []
+    for tok in ''.join(out).split(' '):
+        subs = re.split(r'([-_])', tok)
+        for k, w in enumerate(subs):
+            if w and (w[0] in TONED or (series and w[0].islower())): subs[k] = w[0].upper() + w[1:]
+        words.append(''.join(subs))
+    return ' '.join(words)
 
 
 # Dáng người → thư mục động tác trong catalog/player_parts.tsv; ô của game → ô bộ phận
@@ -280,6 +316,36 @@ def hh_add():
 
 hh_add()
 
+# Sáu món Chiến Cuồng của Nhậm Hiệp (lưu phái 31, bộ 32246 "Cuồng Chiến Chủy") và Kiếm Tôn (lưu phái 32, bộ 32247 "Cuồng Chiến Kiếm"):
+# nón, hạ y 32169, 32170 và vũ khí 14,32217, 2,32218 (docs/thiet-ke/trang-bi-su-mon-chien-truong.md mục 10.1). Client không ghi icon nhỏ
+# nên vòng lọc đầu bỏ; áo 100,32169, 100,32170 có icon và client dùng lại icon áo Chiến Cuồng Thiên Địa (100,30143). Mượn icon như hh_add
+# để atlas không thêm ô: nón, hạ y theo món Chiến Cuồng Thiên Địa cùng ô (như áo), vũ khí theo vũ khí Chiến Cuồng cùng loại có particular
+# nhỏ nhất; không có Chiến Cuồng cùng loại (chủy thủ chỉ Nhậm Hiệp dùng) thì vũ khí cùng loại, cùng lưu phái có cấp gần nhất [Đ]. Đánh dấu
+# "late": không vào trung vị hệ số mạnh yếu của món khác, để hệ số K của mọi mẫu cũ không đổi
+CC_SETS = range(31166, 31230)
+CC_ADD = [('cap', 103, 32169), ('cap', 103, 32170), ('shoe', 101, 32169), ('shoe', 101, 32170), ('weapon', 14, 32217), ('weapon', 2, 32218)]
+
+
+def cc_add():
+    have = {x['id'] for x in rows}
+    for t, det, par in CC_ADD:
+        if '%d_%d' % (det, par) in have: continue
+        r = next(r for r in json.load(open(os.path.join(ROOT, 'catalog/rules/items', t + '.json'), encoding='utf-8'))['items']
+                 if r['detail'] == det and r['particular'] == par)
+        same = [y['r'] for y in rows if y['r'].get('detail') == det and y['r'].get('icon_small') and y['r'].get('req_level')]
+        if det in WTYPE:
+            src = sorted((y for y in same if y.get('set_id') in CC_SETS), key=lambda y: y['particular'])
+            src = src or sorted((y for y in same if y.get('req_route') == r.get('req_route')), key=lambda y: (abs(y['req_level'] - r['req_level']), y['particular']))
+        else:
+            src = [y for y in same if y['particular'] == 30143]
+        r = dict(r, icon_small=src[0]['icon_small'])
+        slot = 'weapon' if det in WTYPE else SLOT[det]
+        rt = r.get('req_route')
+        rows.append({'r': r, 'slot': slot, 'id': '%d_%d' % (det, par), 'branch': BID.get(rt, 'jx%d' % rt) if rt else '', 'pw': power(r, slot), 'late': True})
+
+
+cc_add()
+
 # Hệ số mạnh yếu: sức mạnh gốc chia trung vị của các món cùng ô (vũ khí: mọi loại) có cấp yêu cầu trong khoảng ±5
 by_slot = {}
 for x in rows: by_slot.setdefault(x['slot'], []).append(x)
@@ -287,7 +353,7 @@ for slot, xs in by_slot.items():
     for x in xs:
         if x['pw'] <= 0: x['k'] = 1.0; continue
         lv = x['r']['req_level']
-        near = [y['pw'] for y in xs if y['pw'] > 0 and abs(y['r']['req_level'] - lv) <= 5]
+        near = [y['pw'] for y in xs if y['pw'] > 0 and not y.get('late') and abs(y['r']['req_level'] - lv) <= 5]
         med = statistics.median(near) if near else x['pw']
         x['k'] = round(max(K_MIN, min(K_MAX, x['pw'] / med)), 3)
 
@@ -376,6 +442,14 @@ for x in rows:
     if same:
         best = min(same, key=lambda y: (abs(y['r']['req_level'] - r['req_level']), y['branch'] != x['branch'], y['id']))
         x['look'] = best['own']
+# Nón, áo, hạ y Diệu Dương, Chiến Cuồng (mục 10.1): player_parts thiếu các mảnh "资料片黄衣/装" (áo, quần Diệu Dương) và "辰蛇在岁冠/袍/
+# 装/簪/裳/裙" (Chiến Cuồng), bộ đọc mảnh đủ (PARTS_ALL) tìm được đủ lưới và texture, nên dùng mảnh của chính món. Đặt sau vòng mượn mảnh để
+# món khác giữ mảnh mượn cũ. Mảnh mới phải nhập lại tủ đồ trong Unity (LacKiem/JX2/Nhập tủ đồ), chưa nhập thì Humanoid3D mặc mảnh gốc
+DDCC_LOOK = ('Diệu Dương-', 'Chiến Cuồng ')
+for x in rows:
+    if x['own'] or x['slot'] not in ('helm', 'armor', 'pants') or not clean(x['r'].get('name')).startswith(DDCC_LOOK): continue
+    show = clean(x['r'].get('show_type')); p = PARTS_ALL.get(show)
+    if p and p[0] == BODY_DIR.get(body_of(x)) and p[1] == PART_SLOT[x['slot']]: x['own'] = x['look'] = show; x['ddcc'] = True
 
 # Dòng thuộc tính: cố định theo mẫu (item_inhesion_attr) và bảng định nghĩa (item_attribute, attr_appear_limit)
 IT = os.path.join(ROOT, 'catalog/rules/items')
@@ -530,7 +604,7 @@ with open(os.path.join(OUT, 'items.tsv'), 'w', encoding='utf-8') as fh:
     fh.write('# Sinh bởi Tools/Jx2Gen/gen_items.py, đừng sửa tay. Cột: ' + ' '.join(COLS) + '\n')
     for x in rows:
         r = x['r']
-        v = [x['id'], x['slot'], WTYPE.get(r['detail'], '') if x['slot'] == 'weapon' else '', clean(r['name']), r['req_level'], r.get('req_sex') or 0,
+        v = [x['id'], x['slot'], WTYPE.get(r['detail'], '') if x['slot'] == 'weapon' else '', fix_name(r['name'], x['id']), r['req_level'], r.get('req_sex') or 0,
              r.get('req_body') or 0, x['branch'], r.get('tier') or 1, r.get('durability') or 0, r.get('price') or 0, x['k'], x['icon'],
              clean(r.get('show_type')), r.get('set_id') or 0, clean(r.get('drop_name')), clean(r.get('desc')), x['look'],
              r.get('hand') or 0 if x['slot'] == 'weapon' else 0, ','.join('%s:%d' % f for f in x['fixed'])]
@@ -565,7 +639,7 @@ with open(os.path.join(OUT, 'suits.tsv'), 'w', encoding='utf-8') as fh:
             kl = next((k for k in keys if ('thuộc tính %d' % i in k or '%d thuộc tính' % i in k) and ('Đẳng' in k or 'Đằng' in k)), None)
             if ka and r.get(ka): lines.append('%s:%d' % (r.get(ka), int(r.get(kl) or 1) if kl else 1))
         if total < 2 or not lines: continue
-        fh.write('\t'.join([sid, sname.get(sid) or clean(r.get('Tên trang bị')), str(total), ','.join(lines)]) + '\n')
+        fh.write('\t'.join([sid, fix_name(sname.get(sid) or r.get('Tên trang bị')), str(total), ','.join(lines)]) + '\n')
         n_suit += 1
 print('bộ đồ: %d bộ có từ 2 ô và có dòng thưởng' % n_suit)
 
@@ -573,18 +647,27 @@ print('bộ đồ: %d bộ có từ 2 ô và có dòng thưởng' % n_suit)
 with open(os.path.join(OUT, 'wardrobe.tsv'), 'w', encoding='utf-8') as fh:
     fh.write('# Sinh bởi Tools/Jx2Gen/gen_items.py. part: dáng ô tên lưới texture [texture từng lớp mtl] (dòng đầu mỗi dáng, ô là mảnh mặc'
              ' định); coat: như part, mảnh ngoại trang; weapon: tên lưới-trái mtl-trái lưới-phải mtl-phải\n')
-    done = set()
+    # done: mảnh đã ghi (mọi loại, như cũ); part_done: mảnh đã ghi loại part. Mảnh riêng của nón, áo, hạ y Diệu Dương, Chiến Cuồng
+    # (x['ddcc']) cũng là mảnh của vài ngoại trang (dòng coat ở tủ tt/): ghi thêm dòng part mà không đánh dấu done, để dòng coat giữ nguyên
+    done = set(); part_done = set()
 
     def layers(c):
         # cột texture từng lớp mtl theo thứ tự tập mặt (vòng T2): chỉ ghi khi mảnh có từ hai lớp và cùng lưới với bộ đọc mảnh đủ
         a = PARTS_ALL.get(c[3])
         return [';'.join(a[6])] if a and a[4].lower() == c[4].lower() and len(a[6]) > 1 else []
     for c in sorted(parts.values(), key=lambda c: (c[0], c[1], int(c[2]))):
-        if c[0] in BODY_DIR.values() and c[2] == '0' and c[3] not in done: done.add(c[3]); fh.write('\t'.join(['part'] + c[:2] + c[3:6] + layers(c)) + '\n')
+        if c[0] in BODY_DIR.values() and c[2] == '0' and c[3] not in done: done.add(c[3]); part_done.add(c[3]); fh.write('\t'.join(['part'] + c[:2] + c[3:6] + layers(c)) + '\n')
     for x in rows:
         lk = x['look']
+        if x.get('ddcc'):
+            if lk in part_done: continue
+            part_done.add(lk); c = parts.get(lk) or PARTS_ALL[lk]
+            fh.write('\t'.join(['part'] + c[:2] + c[3:6] + layers(c)) + '\n'); continue
         if not lk or lk in done: continue
         done.add(lk)
+        if x['slot'] != 'weapon' and not x['slot'].startswith('tt_'):
+            if lk in part_done: continue
+            part_done.add(lk)
         if x['slot'] == 'weapon': fh.write('\t'.join(['weapon', lk] + list(weapons[lk])) + '\n')
         # mảnh ngoại trang (chưa có ở đồ thường) ghi loại coat: Jx2HeroImport dựng tủ mảnh riêng Jx2Wardrobe_<dáng>_tt
         else:
@@ -595,6 +678,6 @@ cnt = {}
 for x in rows: cnt[x['slot']] = cnt.get(x['slot'], 0) + 1
 own = sum(1 for x in rows if x['own']); borrow = sum(1 for x in rows if x['look'] and not x['own'])
 print('dòng thuộc tính: %d định nghĩa, %d món có dòng cố định' % (n_attr, sum(1 for x in rows if x['fixed'])))
-print('mảnh hình: %d món có mảnh riêng, %d món mượn mảnh gần cấp, tủ đồ %d mảnh' % (own, borrow, len(done)))
+print('mảnh hình: %d món có mảnh riêng, %d món mượn mảnh gần cấp, tủ đồ %d mảnh' % (own, borrow, len(done | part_done)))
 print('mẫu món: %d %s; icon: %d (thiếu %d); atlas %dx%d, %.1f MB' % (len(rows), cnt, len(tiles), miss, atlas.width, atlas.height,
       os.path.getsize(os.path.join(OUT, 'item-icons.png')) / 1e6))
