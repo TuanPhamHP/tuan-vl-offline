@@ -102,7 +102,8 @@ namespace LacKiem.Tests
             m.Buffs.Clear(); var p383 = One("383"); Apply(g, p383, m); s = g.StNow(m);
             Assert.AreEqual(pd, s.Pdef, 1e-9); Assert.AreEqual(md * (1 - p383.V), s.Mdef, 1e-9);
             m.Buffs.Clear(); var l61 = new List<ProcLine>(); Jx2Attrs.AddProcs(a61, l61); Apply(g, l61[0], m); s = g.StNow(m);
-            Assert.AreEqual(pd - 30, s.Pdef, 1e-9); Assert.AreEqual(md, s.Mdef, 1e-9);
+            // điểm phòng hiệu lực không dưới 0 như engine (vòng V6 docs/thiet-ke/co-che-lech-29-12.md)
+            Assert.AreEqual(System.Math.Max(0, pd - 30), s.Pdef, 1e-9); Assert.AreEqual(md, s.Mdef, 1e-9);
             m.Buffs.Clear(); Apply(g, One("62", 7), m); s = g.StNow(m);
             Assert.AreEqual(pd, s.Pdef, 1e-9); Assert.Less(s.Mdef, md);
             // Tỉ lệ phòng (63, 64) chỉ đụng tỉ lệ đúng loại

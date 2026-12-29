@@ -274,6 +274,9 @@ namespace LacKiem.Sim
             }
             Zone zone(double x, double y, double r, double delay, double dur, double every) =>
                 new Zone { Id = nid++, X = x, Y = y, R = r, T = -delay, Dur = dur, Every = every, Next = delay > 0 ? 0 : 0.1, Owner = m.Id, Skill = sd, Coef = co, Fx = sd.Fx, Color = sd.Color, Friendly = false };
+            // Tăng sức kèm chiêu đánh (thế đứng, tầng như Hồi Phong Kiếm Canh tầng 2, 3 bỏ qua phòng ngự do FoeRoll, UpDef gắn) lên người tung
+            // trước đòn, như người chơi (Game.AtkBuff)
+            AtkBuff(m, sd);
             switch (sd.Kind)
             {
                 case "strike":

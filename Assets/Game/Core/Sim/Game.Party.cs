@@ -659,7 +659,8 @@ namespace LacKiem.Sim
             List<Actor> around(double x, double y, double r) => Mobs.FindAll(m => m.Hp > 0 && JsMath.Hypot(m.X - x, m.Y - y) < r + m.R);
             Zone zone(double x, double y, double r, double dur, double every) =>
                 new Zone { Id = nid++, X = x, Y = y, R = r, T = 0, Dur = dur, Every = every, Next = 0.1, Owner = a.Id, Skill = sd, Coef = co, Fx = sd.Fx, Color = sd.Color, Friendly = true };
-            if (sd.Buff != null && sd.Kind != "buff" && sd.Kind != "heal") { var sb = sd.Buff.Clone(); sb.Id = sd.Id; sb.Name = sd.Name; sb.T = sd.Buff.Dur; sb.Color = sd.Color; AddBuff(a, sb); }
+            // Tăng sức kèm chiêu đánh lên người tung như người chơi (Game.AtkBuff: thời gian theo dòng bộ, phần theo tiềm năng, Thiên Hà, Tử Hà)
+            AtkBuff(a, sd);
             switch (sd.Kind)
             {
                 case "strike":

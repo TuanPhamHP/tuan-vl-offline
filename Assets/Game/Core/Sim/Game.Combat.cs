@@ -504,6 +504,19 @@ namespace LacKiem.Sim
             hitKA = bt?.KA ?? 1; hitKF = bt?.KF ?? 1;
             try { ResolveBeat(q); } finally { hitKA = 1; hitKF = 1; }
         }
+        /// <summary>
+        /// Tăng sức kèm chiêu tấn công (SkillDef.Buff của chiêu không phải tăng sức, hồi máu: thế đứng Kỳ Môn Thuẫn, Cửu Vỹ Hoa Tiên Quyết; tầng
+        /// như Ngự Kiếm Quyết tầng 2, Hồi Phong Kiếm Canh tầng 2, 3 bỏ qua phòng ngự) đặt lên người ra đòn a: thời gian nhân dòng bộ Thương Hải
+        /// (ThuongHai.BuffTimeK), phần theo tiềm năng của a (BuffAttr), Thiên Hà, Tử Hà (SelfBuffK). Người chơi (ResolveBeat, nhịp đầu), đồng
+        /// đội và người chơi ảo đánh quái (AllyResolve), đối thủ PK, đấu thủ lôi đài, bot chiến trường, boss dùng chiêu (FoeResolve) dùng chung,
+        /// vì chiêu tác dụng như nhau mọi phe (chủ dự án chốt 28/12/2026; vòng V6 docs/thiet-ke/co-che-lech-29-12.md)
+        /// </summary>
+        void AtkBuff(Actor a, SkillDef sd)
+        {
+            if (sd.Buff == null || sd.Kind == "buff" || sd.Kind == "heal") return;
+            var sb = sd.Buff.Clone(); sb.Id = sd.Id; sb.Name = sd.Name; sb.T = sd.Buff.Dur * ThuongHai.BuffTimeK(sd, a.St); sb.Color = sd.Color; BuffAttr(sb, sd, a);
+            SelfBuffK(a, sb); AddBuff(a, sb);
+        }
         void ResolveBeat(Pending q)
         {
             // Chiêu kiểu mới: số liệu đúng cấp lấy sẵn từ Skills.At, nên các hệ số "theo tầng" của chiêu cũ (lk) bằng 1
@@ -552,11 +565,7 @@ namespace LacKiem.Sim
             }
             // Thế đứng kèm chiêu tấn công (Kỳ Môn Thuẫn: chậm chạy, tăng phòng thủ; Cửu Vỹ Hoa Tiên Quyết: miễn dịch lúc xuất chiêu),
             // đặt lên người ra đòn một lần ở nhịp đầu
-            if (sd.Buff != null && sd.Kind != "buff" && sd.Kind != "heal" && q.Beat <= 1)
-            {
-                var sb = sd.Buff.Clone(); sb.Id = sd.Id; sb.Name = sd.Name; sb.T = sd.Buff.Dur * ThuongHai.BuffTimeK(sd, p.St); sb.Color = sd.Color; BuffAttr(sb, sd, p);
-                SelfBuffK(p, sb); AddBuff(p, sb);
-            }
+            if (q.Beat <= 1) AtkBuff(p, sd);
             // Liên kết sinh lực tổ đội (SkillDef.LinkP: Đả Cẩu Côn Trận từ cấp 6), gắn một lần ở nhịp đầu
             if (Tr(sd.LinkP) && q.Beat <= 1)
             {
@@ -894,6 +903,9 @@ namespace LacKiem.Sim
             if (dst.Buffs.Count > 0) def *= 1 + LowHpDef(dst, t);
             // Bỏ qua x% điểm phòng mỗi đòn (Buff.PtPen, Long Trảo Thủ 45% → 75%): [E] IgnorePointDefencePercent, chắc chắn, không đụng tỉ lệ phòng
             if (src.Buffs.Count > 0) { double ptp = Mod(src, ModK.PtPen); if (ptp > 0) def *= 1 - Math.Min(1, ptp); }
+            // Điểm phòng hiệu lực không dưới 0 [E] (SO2GameSvrD, hàm tính sát thương 0x5c92a6–0x5c9354: max(0, điểm) sau phần bỏ qua điểm phòng):
+            // điểm phòng bị trừ quá mức (Kim Tỏa Trận −360, dòng đồ pdefptdown, Tẩy Tủy Kinh, phòng thủ chung DefP âm) chỉ đưa về 0, không cộng sát thương
+            if (def < 0) def = 0;
             // Bỏ qua phòng ngự đối phương x% (dòng đồ JX2, Buff Pen của chiêu, yếu quyết): mỗi đòn có x xác suất bỏ qua hoàn toàn phòng ngự
             // của mục tiêu, điểm phòng và tỉ lệ phòng coi là 0, như engine (chủ dự án chốt 29/12/2026; trước nhân điểm phòng với 1 − x ở mọi đòn).
             // Xác suất tối đa Jx2Combat.PEN_MAX, gieo bằng penRng riêng; chiêu có SkillDef.Pen từ 1 luôn bỏ qua
@@ -1000,10 +1012,11 @@ namespace LacKiem.Sim
         static double RateDown(double r, double m) => m >= 0 ? r + m : Math.Max(Math.Min(r, 0), r + m);
         /// <summary>
         /// Điểm ngoại phòng, nội phòng của a trước phần trăm chung DefP: điểm cộng điểm của tăng sức (Buff.Pdef, Mdef), nhân phần trăm riêng
-        /// (Buff.PdefP, MdefP; phần âm của dòng kích hoạt giảm phòng cộng dồn không hạ hệ số dưới 0)
+        /// (Buff.PdefP, MdefP; phần âm của dòng kích hoạt giảm phòng cộng dồn không hạ hệ số dưới 0). Không dưới 0 [E]: engine kẹp riêng điểm
+        /// ngoại phòng, nội phòng ở 0 (SO2GameSvrD), nên điểm trừ quá mức (Buff.Pdef âm) không thành phòng âm
         /// </summary>
-        double PdefPts(Actor a) => (a.St.Pdef + Mod(a, ModK.Pdef)) * Math.Max(0, 1 + Mod(a, ModK.PdefP));
-        double MdefPts(Actor a) => (a.St.Mdef + Mod(a, ModK.Mdef)) * Math.Max(0, 1 + Mod(a, ModK.MdefP));
+        double PdefPts(Actor a) => Math.Max(0, (a.St.Pdef + Mod(a, ModK.Pdef)) * Math.Max(0, 1 + Mod(a, ModK.PdefP)));
+        double MdefPts(Actor a) => Math.Max(0, (a.St.Mdef + Mod(a, ModK.Mdef)) * Math.Max(0, 1 + Mod(a, ModK.MdefP)));
         /// <summary>Đối thủ của người chơi mà hiệu ứng kích hoạt gieo lên được: quái (cả đấu thủ lôi đài), bot giang hồ, người ở chiến trường</summary>
         static bool ProcFoe(Actor a) => a.Kind == "mob" || a.Kind == "pc" || a.Kind == "bf";
         /// <summary>Id tăng sức xấu của thọ thương (chặn hành động như choáng, không qua kháng khống chế)</summary>
@@ -1212,7 +1225,8 @@ namespace LacKiem.Sim
             double A(double v) => Math.Floor((v + dmg) * atk);
             s.PatkMin = A(s.PatkMin); s.PatkMax = A(s.PatkMax); s.MatkMin = A(s.MatkMin); s.MatkMax = A(s.MatkMax);
             s.Patk = (s.Patk + dmg) * atk; s.Matk = (s.Matk + dmg) * atk;
-            s.Pdef = PdefPts(a) * defP; s.Mdef = MdefPts(a) * defP;
+            // điểm phòng hiệu lực không dưới 0 như Hit
+            s.Pdef = Math.Max(0, PdefPts(a) * defP); s.Mdef = Math.Max(0, MdefPts(a) * defP);
             s.Crit = Math.Min(Jx2Combat.CRIT_CAP, s.Crit + Mod(a, ModK.Crit));
             s.AccR = (s.AccR + Mod(a, ModK.Acc)) * Math.Max(0, 1 + Mod(a, ModK.AccP));
             s.DodgeR += DodgePts(a);
