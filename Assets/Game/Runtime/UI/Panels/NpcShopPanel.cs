@@ -11,17 +11,28 @@ namespace LacKiem.Runtime.UI
     /// hàng Cổ Linh Thạch, quầy Hỏa Phụng Tử: quầy hàng trong tấm hội thoại NPC (npc.md mục 3.7). Thẻ hàng ba cột theo thứ tự của JX2 (tranh,
     /// tên, giá, điều kiện), thẻ chi tiết của món đang chọn (đồ trắng phẩm Thường như món sẽ nhận) với nút Mua hay Đổi. Cửa hàng sư môn chia
     /// tab theo ba quầy của phái (Jx2Shops.SECT) cùng quầy bộ 4, bộ 5 đổi Ma Tinh. Món chưa mặc được (cấp, giới tính, hệ phái) vẫn bày, ghi lý
-    /// do màu đỏ. Hud mở quầy sau khi đặt NpcId.
+    /// do màu đỏ. Tiệm Diệu Dương, Thiên Cung (dùng món mở), Tiệm Chiến Cuồng ở Đới Tông bày món ra; thẻ ghi mọi cách đổi (đổi thẳng, nâng món đang
+    /// mặc) kèm nút cho cách làm được ngay (Game.TrangBiBo.Dd.cs). Hud mở quầy sau khi đặt NpcId.
     /// </summary>
     public sealed class NpcShopPanel : SheetShop
     {
         public override string Id => "shop-npc";
-        public override string Title(Game g, NpcDef n) => sectShop ? "Cửa hàng sư môn" : award ? "Đổi thưởng chiến trường" : clShop ? "Đổi bằng Cổ Linh Thạch" : World.Npc(NpcId)?.Name ?? "Cửa hàng";
-        /// <summary>Cửa hàng sư môn: "Điểm sư môn {n}", quầy đổi Ma Tinh: "Ma Tinh {n}" (mục 3.7)</summary>
-        public override string Hint(Game g) => !sectShop ? null : tab >= 0 && tab == maTab ? $"Ma Tinh {Fmt.Num(g.MaTinhHave())}" : $"Điểm sư môn {Fmt.Num(g.C.Sumon?.Pts ?? 0)}";
+        public override string Title(Game g, NpcDef n) => sectShop ? "Cửa hàng sư môn" : award ? "Đổi thưởng chiến trường" : clShop ? "Đổi bằng Cổ Linh Thạch" : dd ? g.ShopOf(NpcId)?.Name ?? "Cửa hàng" : World.Npc(NpcId)?.Name ?? "Cửa hàng";
+        /// <summary>Cửa hàng sư môn: "Điểm sư môn {n}", quầy đổi Ma Tinh: "Ma Tinh {n}" (mục 3.7); tiệm Diệu Dương, Chiến Cuồng: lệnh bài đang có</summary>
+        public override string Hint(Game g) => dd ? DdHave(g) : !sectShop ? null : tab >= 0 && tab == maTab ? $"Ma Tinh {Fmt.Num(g.MaTinhHave())}" : $"Điểm sư môn {Fmt.Num(g.C.Sumon?.Pts ?? 0)}";
+        /// <summary>Nguyên liệu của tiệm Diệu Dương, Thiên Cung, Chiến Cuồng đang có (cả khóa lẫn không khóa)</summary>
+        string DdHave(Game g)
+        {
+            string N(string id) => Fmt.Num(g.GoodsHave(id, false) + g.GoodsHave(id, true));
+            return NpcId == TrangBiBoDd.TC_SHOP ? $"Ma Tinh {N(TrangBiBo.MA_TINH)}, Thiên Cang Lệnh {N(TrangBiBo.CANG)}"
+                : $"Thiên Môn Kim Lệnh {N(TrangBiBo.KIM)}, Thiên Cang Lệnh {N(TrangBiBo.CANG)}";
+        }
         public override ShopTalk Talk(Game g) => sectShop ? NpcTalk.SU_MON : null;
-        /// <summary>Đang mở cửa hàng sư môn ở Sứ giả môn phái, bàn đổi thưởng chiến trường, cửa hàng Cổ Linh Thạch (Game.ShopOf); đặt lúc mở quầy</summary>
-        bool sectShop, award, clShop;
+        /// <summary>
+        /// Đang mở cửa hàng sư môn ở Sứ giả môn phái, bàn đổi thưởng chiến trường, cửa hàng Cổ Linh Thạch, tiệm Diệu Dương, Thiên Cung, Chiến Cuồng
+        /// (Game.ShopOf); đặt lúc mở quầy
+        /// </summary>
+        bool sectShop, award, clShop, dd;
 
         /// <summary>NPC đang mở cửa hàng (Hud đặt trước khi mở quầy)</summary>
         public static string NpcId;
@@ -35,6 +46,7 @@ namespace LacKiem.Runtime.UI
         {
             base.Open(g); sel = null; preview = null; previewT = null; tab = -1; maTab = -1;
             var sid = g.ShopOf(NpcId)?.Id; sectShop = sid?.StartsWith("sect:") == true; award = sid?.StartsWith("ct:") == true; clShop = sid?.StartsWith("cl:") == true;
+            dd = sid != null && Game.DdShopNpc(NpcId);
         }
 
         /// <summary>
@@ -68,7 +80,8 @@ namespace LacKiem.Runtime.UI
             // Dòng hướng dẫn cũ ở đầu quầy: bàn đổi thưởng chiến trường (phe, quân hàm, điểm, Nữ Oa, Huân chương), Cổ Linh Thạch
             if (award) s.ShopTop($"Phe {Points.SideName(c.Side)}, quân hàm {Points.RANKS[Chars.RankOf(c) - 1]}. Điểm tích lũy {Fmt.Num(c.MeritSpend)}, Nữ Oa Tinh Thạch {Fmt.Num(g.NuOaHave())}, Huân chương anh hùng {Fmt.Num(g.HcHave())}.");
             else if (clShop) s.ShopTop($"Cổ Linh Thạch {Fmt.Num(g.CoLinhHave())} (lá miễn phí Kim Rương Vạn Kiếm Trũng). Đổi sư môn bộ 4, bộ 5 của hệ phái.");
-            if (NpcId != ChienTruong.AWARD_NPC && NpcId != TrangBiBo.CL_SHOP)
+            else if (dd) s.ShopTop(NpcId == TrangBiBoDd.DD_SHOP ? DD_TOP : NpcId == TrangBiBoDd.TC_SHOP ? TC_TOP : CC_TOP);
+            if (NpcId != ChienTruong.AWARD_NPC && NpcId != TrangBiBo.CL_SHOP && !TrangBiBoDd.ItemShop(NpcId))
             { var id = NpcId; Far(s, g.NearNpc(NpcId), $"Đang đứng xa {World.Npc(NpcId)?.Name}, lại gần mới mua được.", () => g.GoNpc(id)); }
             if (!Jx2Items.Loaded) { s.ShopTop("Chưa tải được bảng đồ JX2, cửa hàng tạm đóng."); Msgs(s); return; }
 
@@ -114,8 +127,10 @@ namespace LacKiem.Runtime.UI
             if (previewT != sel) { preview = ThoiTrang.IsSlot(st.Slot) ? ThoiTrang.Preview(st) : Items.FromTpl(st, 0, c.Sect); previewT = sel; }
             var cur = c.Equip[Items.EquipSlot(c.Equip, preview)];
             s.CardHead(ItemArt.Of(preview, false) ?? ItemArt.Of(preview, true), preview.Q, Items.ItemName(preview), $"{GearUi.TypeName(preview)}, phẩm {Items.Q_NAME[(int)Math.Max(0, Math.Min(Items.Q_NAME.Length - 1, preview.Q))]}");
-            if (sw.Price > 0) s.CardKV("Giá", Fmt.Money(sw.Price), c.Money >= sw.Price ? "#ffe6a8" : "#ff8a7a");
+            if (sw.Price > 0 && !dd) s.CardKV("Giá", Fmt.Money(sw.Price), c.Money >= sw.Price ? "#ffe6a8" : "#ff8a7a");
             foreach (var (text, col) in Lines(g, c, st, sw, false)) s.CardText(text, col, 14);
+            // Tiệm Diệu Dương, Thiên Cung, Chiến Cuồng: mọi cách đổi ghi ở thẻ, nút cho đổi thẳng và cho món gốc đang mặc
+            if (dd) { DdCard(g, s, st); GearUi.CardBody(g, preview, s.CardLines, false, cur != null, cur, null, true); Msgs(s); return; }
             GearUi.CardBody(g, preview, s.CardLines, false, cur != null, cur, null, true);
             bool swap = Swap(g, st); string why = g.BuyWareWhy(NpcId, st.Id); string buyT = st.Id;
             // Chưa mua được: nút mờ, lý do đỏ ở chân thẻ (chạm vẫn báo lý do); lý do vừa báo sau khi bấm thì không lặp
@@ -133,6 +148,39 @@ namespace LacKiem.Runtime.UI
                 else { Note = (swap ? "Đã đổi " : "Đã mua ") + Items.ItemName(it) + ", cất vào túi đồ."; if (sectShop) Say?.Invoke(NpcTalk.SU_MON.Done); }
             }), why == null, swap ? "doi" : "mua");
             Msgs(s);
+        }
+
+        const string DD_TOP = "Đổi thẳng bằng Thiên Môn Kim Lệnh, hay nâng Long Đằng Tứ Hải, Phụng Vũ Cửu Thiên, Hạo Nguyệt, Cửu Châu đang mặc lên Diệu Dương; trang sức Diệu Dương đang đeo thêm Thiên Cang Lệnh thành Toái Hoàng. Món nhận được bị khóa. Tiệm tạp hóa Thiên Môn Kim Lệnh ở Nhà Sưu Tầm Mật Tịch.";
+        const string TC_TOP = "Đeo trang sức Diệu Dương Toái Hoàng, thêm Ma Tinh và Thiên Cang Lệnh để nâng lên Thiên Cung. Món nhận được bị khóa. Sư môn bộ 4, bộ 5 đổi bằng Ma Tinh ở Sứ giả môn phái.";
+        const string CC_TOP = "Đổi thẳng bằng Thiên Cang Lệnh, Thiên Môn Kim Lệnh, hay nâng Diệu Dương đang mặc từ +13: món +13 ra +0, +14, +15 ra +7. Món nhận được bị khóa.";
+
+        /// <summary>
+        /// Các cách có món st ở tiệm Diệu Dương, Thiên Cung, Chiến Cuồng: mỗi cách một dòng (đủ thì sáng, thiếu thì đỏ); nút Đổi cho cách đổi thẳng,
+        /// nút Nâng cho mỗi cách có món gốc đang mặc. Lý do của cách đầu tiên chưa làm được ghi đỏ ở chân thẻ
+        /// </summary>
+        void DdCard(Game g, NpcSheet s, ItemTpl st)
+        {
+            const string OK = "#bfb4a0", NG = "#ff8a7a";
+            string nid = NpcId, firstWhy = null; int buttons = 0;
+            foreach (var p in g.DdWays(nid, st.Id))
+            {
+                var pp = p; var why = g.DdWhy(nid, p); var src = g.DdWorn(p);
+                string from = string.IsNullOrEmpty(p.From) ? null : Jx2Items.Get(p.From)?.Name ?? p.From;
+                string head = from == null ? "Đổi thẳng: " : $"{TrangBiBoDd.WayName(p.Recipe)}: đang mặc {from}, ";
+                s.CardText(head + g.DdCostText(p) + ".", why == null ? "#8fe07a" : src != null || from == null ? NG : OK, 13);
+                if (from != null && src == null) continue;
+                if (why != null && firstWhy == null) firstWhy = why;
+                string label = from == null ? "Đổi" : "Nâng " + Items.ItemName(src) + (src.Plus > 0 ? " +" + Fmt.Num(src.Plus) : "");
+                buttons++;
+                s.CardGold(label, Act(() =>
+                {
+                    var w2 = g.DdWhy(nid, pp); var it = w2 == null ? g.DdDo(nid, pp) : null;
+                    if (it == null) Fail(w2 ?? "Chưa đổi được.");
+                    else Note = (pp.From == "" ? "Đã đổi " : "Đã nâng thành ") + Items.ItemName(it) + (it.Plus > 0 ? " +" + Fmt.Num(it.Plus) : "") + (pp.From == "" ? ", cất vào túi đồ." : ", đang mặc.");
+                }), why == null, from == null ? "doi" : "cuong_hoa");
+            }
+            if (firstWhy != null && firstWhy != Msg) s.CardText(firstWhy, NG, 13, true);
+            if (buttons == 0) s.CardText("Mặc món gốc ghi ở trên rồi mở lại tiệm để nâng.", OK, 13, true);
         }
 
         /// <summary>Món đổi bằng vật phẩm (thưởng chiến trường, Ma Tinh, Cổ Linh Thạch, Hỏa Phụng) thì nút ghi "Đổi"</summary>
@@ -178,6 +226,14 @@ namespace LacKiem.Runtime.UI
             // Thần Binh Các trưởng lão: Võ Lâm Hoàng Kim Lệnh, Nữ Oa Tinh Thạch, điểm sư môn (Game.ChiaVang.cs)
             var tbc = g.TbcWareText(NpcId);
             if (tbc != null) r.Add(("Đổi cần " + tbc.Value.Text, tbc.Value.Ok ? OK : NG));
+            // Tiệm Diệu Dương, Thiên Cung, Chiến Cuồng: thẻ hàng ghi món gốc đang mặc nâng được, không thì ghi có đổi thẳng hay chỉ nâng
+            if (dd && cell)
+            {
+                Item src = null; bool buy = false;
+                foreach (var p in g.DdWays(NpcId, t.Id)) { if (TrangBiBoDd.IsBuy(p.Recipe)) buy = true; else src ??= g.DdWorn(p); }
+                if (src != null) r.Add(("Nâng từ " + Items.ItemName(src) + (src.Plus > 0 ? " +" + Fmt.Num(src.Plus) : ""), "#8fe07a"));
+                else r.Add((buy ? "Đổi thẳng hay nâng cấp" : "Nâng từ món đang mặc", OK));
+            }
             return r;
         }
     }

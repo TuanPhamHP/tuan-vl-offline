@@ -682,7 +682,7 @@ namespace LacKiem.Runtime
             // Xa phu không có việc nhiệm vụ gì thì mở thẳng bảng Thần hành (bản đồ)
             var g = app.G; var n = World.Npc(id);
             // Bàn đổi thưởng chiến trường tạm (không có NPC trên bản đồ): mở thẳng bảng đổi
-            if (id == ChienTruong.AWARD_NPC || id == TrangBiBo.CL_SHOP) { CloseNpc(); NpcShopPanel.NpcId = id; Panels?.Open("shop-npc"); return; }
+            if (id == ChienTruong.AWARD_NPC || id == TrangBiBo.CL_SHOP || TrangBiBoDd.ItemShop(id)) { CloseNpc(); NpcShopPanel.NpcId = id; Panels?.Open("shop-npc"); return; }
             if (n != null && n.Role == "xaphu" && g.NearNpc(id) && !g.TalkWaiting(id) && g.ChoicesAt(id).Count == 0 && g.Offers(id).Count == 0 && g.Given(id).Count == 0) { CloseNpc(); Panels?.Open("map"); return; }
             // Đang mở đúng NPC này (tới gần sau khi bấm Đi tới): không chạy lại hiệu ứng, giữ chiều cao tấm; đang ở quầy hàng của NPC đó
             // thì ở lại quầy, chỉ dựng lại
@@ -1114,7 +1114,7 @@ namespace LacKiem.Runtime
                 }
                 // Cửa hàng trang bị JX2 của NPC (Data/Jx2Shops): vũ khí, y phục, trang sức; Sứ giả môn phái bán đồ sư môn của phái; NPC báo danh đổi thưởng chiến trường
                 var shop = g.ShopOf(npcId);
-                if (shop != null && Jx2Items.Loaded) { var sid = npcId; sh.Svc(shop.Id.StartsWith("sect:") ? "Cửa hàng sư môn" : shop.Id.StartsWith("mt:") ? "Đổi trang bị sư môn" : shop.Id.StartsWith("ct:") ? "Đổi thưởng chiến trường" : shop.Id.StartsWith("hp:") ? "Đổi vũ khí Hỏa Phụng" : shop.Id.StartsWith("tbc:") ? "Đổi trang bị Sư Môn Hoàng Kim bộ 4" : "Mua hàng", () => { NpcShopPanel.NpcId = sid; OpenShop("shop-npc"); }); }
+                if (shop != null && Jx2Items.Loaded) { var sid = npcId; sh.Svc(shop.Id.StartsWith("sect:") ? "Cửa hàng sư môn" : shop.Id.StartsWith("mt:") ? "Đổi trang bị sư môn" : shop.Id.StartsWith("ct:") ? "Đổi thưởng chiến trường" : shop.Id.StartsWith("hp:") ? "Đổi vũ khí Hỏa Phụng" : shop.Id.StartsWith("tbc:") ? "Đổi trang bị Sư Môn Hoàng Kim bộ 4" : shop.Id.StartsWith("cc:") ? "Tiệm Chiến Cuồng" : "Mua hàng", () => { NpcShopPanel.NpcId = sid; OpenShop("shop-npc"); }); }
                 switch (n.Role)
                 {
                     case "sect":

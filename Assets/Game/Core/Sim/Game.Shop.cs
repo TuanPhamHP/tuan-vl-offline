@@ -255,6 +255,10 @@ namespace LacKiem.Sim
             if (TheLuc.BagSplit(id).recipe != null) return TlUse(id);
             // Cổ Linh Thạch: dùng là mở cửa hàng đổi (item/gulinshi.lua), không mất viên nào; giao diện mở bảng khi nhận NpcEvent CL_SHOP
             if (id == TrangBiBo.CO_LINH) { Emit(new NpcEvent { Id = TrangBiBo.CL_SHOP }); return true; }
+            // Thiên Môn Kim Lệnh mở tiệm 13 Đổi trang bị Thông Thiên Diệu Dương (tianmenjinling.lua), Ma Tinh mở tiệm 3027 Thiên Cung (item_mojing.lua);
+            // không mất món, giao diện mở quầy khi nhận NpcEvent (Game.TrangBiBo.Dd.cs)
+            if (id == TrangBiBo.KIM) { Emit(new NpcEvent { Id = TrangBiBoDd.DD_SHOP }); return true; }
+            if (id == TrangBiBo.MA_TINH) { Emit(new NpcEvent { Id = TrangBiBoDd.TC_SHOP }); return true; }
             // Hoang Hỏa Lưu Kim gọi boss ở Vạn Linh Đài; HpSummon tự trừ món. Mảnh Thiên Môn dùng là ghép theo bộ 200
             if (id == ThaiNhatThap.HHLJ) return HpSummon();
             if (id == MonPhoBan.MANH_THIEN_MON || MonPhoBan.KxSet(id) != null) return GhepManh(id);
@@ -357,6 +361,8 @@ namespace LacKiem.Sim
             if (npcId == ChienTruong.AWARD_NPC) return BfAwardShop();
             if (npcId == TrangBiBo.CL_SHOP) return ClShop();
             if (npcId == TrangBiBoCt.HPT_NPC) return HpShop();
+            // Tiệm Diệu Dương (dùng Thiên Môn Kim Lệnh), Thiên Cung (dùng Ma Tinh), Tiệm Chiến Cuồng ở Đới Tông (Game.TrangBiBo.Dd.cs)
+            if (DdShopNpc(npcId)) return DdShop(npcId);
             // Thần Binh Các trưởng lão (Tương Dương): đổi Võ Lâm Hoàng Kim Lệnh lấy Sư Môn Hoàng Kim bộ 4 (Game.ChiaVang.cs)
             if (npcId == ThanBinhCac.NPC) return TbcShop();
             // Tiếp dẫn sư môn của phái mình: đổi trang bị sư môn bộ 4, 5 bằng tín vật mật thất (Game.MatThat.cs)
@@ -376,7 +382,7 @@ namespace LacKiem.Sim
             var s = ShopOf(npcId); if (s == null) return "NPC này không bán trang bị.";
             var w = Array.Find(s.Wares, x => x.T == t); var tp = Jx2Items.Get(t);
             if (w == null || tp == null) return "Cửa hàng không bày món này.";
-            if (npcId != ChienTruong.AWARD_NPC && npcId != TrangBiBo.CL_SHOP && !NearNpc(npcId)) return "Phải đứng gần " + (World.Npc(npcId)?.Name ?? "chủ tiệm") + ".";
+            if (npcId != ChienTruong.AWARD_NPC && npcId != TrangBiBo.CL_SHOP && !TrangBiBoDd.ItemShop(npcId) && !NearNpc(npcId)) return "Phải đứng gần " + (World.Npc(npcId)?.Name ?? "chủ tiệm") + ".";
             if (w.Sumon > (C.Sumon?.Pts ?? 0)) return "Cần " + Js.Grp(w.Sumon) + " điểm sư môn mới mua được.";
             if (Chars.BagFull(C)) return "Túi đồ đã đầy.";
             var a = s.Id.StartsWith("ct:") ? ChienTruong.AwardOf(tp) : null;
@@ -399,6 +405,12 @@ namespace LacKiem.Sim
             // Vũ khí Hỏa Phụng ở Hỏa Phụng Tử: Hỏa Phụng Tinh Hoa, Thái Nhất Lệnh theo công thức 8, 9
             var hp = s.Id.StartsWith("hp:") ? HpPair(t) : null;
             if (hp != null) foreach (var (id, n) in TrangBiBoCt.Mats(TrangBiBoCt.CostOf(hp))) if (CtHave(id) < n) return "Cần " + Js.Grp(n) + " " + CtMatName(id) + ".";
+            // Tiệm Diệu Dương, Chiến Cuồng: đổi thẳng bằng Thiên Môn Kim Lệnh, Thiên Cang Lệnh (dd0, cc0); món chỉ có khi nâng thì không mua được
+            if (DdShopNpc(npcId))
+            {
+                var dp = DdBuyPair(npcId, t); if (dp == null) return "Món này chỉ có khi nâng cấp món đang mặc.";
+                foreach (var (id, n) in TrangBiBoCt.Mats(TrangBiBoCt.CostOf(dp))) if (CtHave(id) < n) return "Cần " + Js.Grp(n) + " " + CtMatName(id) + ".";
+            }
             return null;
         }
         /// <summary>Số Nữ Oa Tinh Thạch, Huân chương anh hùng, Ma Tinh trong hành trang, cả khóa lẫn không khóa (GoodsAll)</summary>
@@ -488,13 +500,15 @@ namespace LacKiem.Sim
             bool tbc = s.Id.StartsWith("tbc:"); if (tbc) TbcPay(cost);
             var hp = s.Id.StartsWith("hp:") ? HpPair(t) : null;
             if (hp != null) { cost.Clear(); foreach (var (id, n) in TrangBiBoCt.Mats(TrangBiBoCt.CostOf(hp))) { CtTake(id, n); cost.Add(Js.Num(n) + " " + CtMatName(id)); } }
+            var dd = DdShopNpc(npcId) ? DdBuyPair(npcId, t) : null;
+            if (dd != null) { cost.Clear(); foreach (var (id, n) in TrangBiBoCt.Mats(TrangBiBoCt.CostOf(dd))) { CtTake(id, n); cost.Add(Js.Num(n) + " " + CtMatName(id)); } if (w.Price > 0) cost.Add(Economy.Money(w.Price)); }
             // Ngoại trang: món riêng (Data/ThoiTrang.Make), vĩnh viễn, khóa
             var it = ThoiTrang.IsSlot(tp.Slot) ? ThoiTrang.Make(c, tp) : Items.FromTpl(tp, c.NextId++, c.Sect); c.Bag.Add(it);
             // Sư môn bộ 4, 5 không giao dịch được (cột giao dịch 2 của bảng đồ server)
             if (tp.Line == "sm" && tp.LTier >= 4) it.Bind = true;
             // Vũ khí Hỏa Phụng đổi ở cửa hàng equip_shop: món ra khóa
-            if (hp != null) it.Bind = true;
-            if (a != null || mt > 0 || cl > 0 || hp != null || mtk != null || tbc) Log("Đổi " + it.Name + ": " + string.Join(", ", cost) + ".", "good");
+            if (hp != null || dd != null) it.Bind = true;
+            if (a != null || mt > 0 || cl > 0 || hp != null || mtk != null || tbc || dd != null) Log("Đổi " + it.Name + ": " + string.Join(", ", cost) + ".", "good");
             else Log("Mua " + it.Name + ", " + Economy.Money(w.Price) + ".", "good");
             Rev++; return it;
         }

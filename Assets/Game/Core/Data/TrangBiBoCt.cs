@@ -49,8 +49,11 @@ namespace LacKiem.Data
         /// ở đây làm ở NPC báo danh phe mình [Đ]. Món gốc phải đang mặc, món ra khóa
         /// </summary>
         public static readonly HashSet<string> AT_BAODANH = new HashSet<string> { "35", "36" };
-        /// <summary>Công thức của cửa hàng equip_shop: món gốc phải đang mặc, món ra khóa (equip_shop.lua dòng 220 tới 229, 365, 393)</summary>
-        public static bool Worn(string recipe) => AT_HPT.Contains(recipe) || AT_HLD.Contains(recipe) || AT_VLD.Contains(recipe) || AT_BAODANH.Contains(recipe);
+        /// <summary>
+        /// Công thức của cửa hàng equip_shop: món gốc phải đang mặc, món ra khóa (equip_shop.lua dòng 220 tới 229, 365, 393); gồm cả tiệm Diệu Dương,
+        /// Thiên Cung, Chiến Cuồng (TrangBiBoDd)
+        /// </summary>
+        public static bool Worn(string recipe) => AT_HPT.Contains(recipe) || AT_HLD.Contains(recipe) || AT_VLD.Contains(recipe) || AT_BAODANH.Contains(recipe) || TrangBiBoDd.Is(recipe);
 
         /* ---------- Luật riêng ---------- */
         /// <summary>Thưởng tỉ lệ theo cường hóa món gốc ở công thức 25, 26 (tb_percent_plus: +10, 11 thêm 1; +12, 13 thêm 3; +14, 15 thêm 6; từ +16 server lỗi, tính như +15 [Đ])</summary>
@@ -158,10 +161,12 @@ namespace LacKiem.Data
             if (pairs == null)
             {
                 pairs = new Dictionary<string, List<CtUpPair>>();
-                foreach (var s in Concat(Concat(TrangBiBoCtGen.PAIRS, TC_PAIRS), HH_PAIRS))
+                // Cặp của tiệm Diệu Dương, Thiên Cung, Chiến Cuồng (TrangBiBoDd) có thêm giới tính, dáng của món ra
+                foreach (var s in Concat(Concat(Concat(Concat(TrangBiBoCtGen.PAIRS, TC_PAIRS), HH_PAIRS), TrangBiBoDdGen.PAIRS), TrangBiBoDd.NHKT_PAIRS))
                 {
                     var f = s.Split('|');
                     var pr = new CtUpPair { Recipe = f[0], Group = f[1], From = f[2], To = f[3], Side = f[4], Route = f[5] };
+                    if (f.Length >= 8) { pr.Sex = int.Parse(f[6]); pr.Body = int.Parse(f[7]); }
                     string k = pr.From == "" ? "#" + pr.Recipe : pr.From;
                     if (!pairs.TryGetValue(k, out var l)) pairs[k] = l = new List<CtUpPair>();
                     l.Add(pr);
@@ -170,7 +175,8 @@ namespace LacKiem.Data
             return t != null && pairs.TryGetValue(t, out var r) ? r : EMPTY;
         }
         static readonly List<CtUpPair> EMPTY = new List<CtUpPair>();
-        public static CtUpCost CostOf(CtUpPair p) => p.Recipe == HH ? HH_COST : Array.Find(TrangBiBoCtGen.COSTS, c => c.Recipe == p.Recipe && c.Group == p.Group) ?? Array.Find(TC_COSTS, c => c.Recipe == p.Recipe && c.Group == p.Group);
+        public static CtUpCost CostOf(CtUpPair p) => p.Recipe == HH ? HH_COST : TrangBiBoDd.Is(p.Recipe) ? Array.Find(TrangBiBoDdGen.COSTS, c => c.Recipe == p.Recipe && c.Group == p.Group)
+            : Array.Find(TrangBiBoCtGen.COSTS, c => c.Recipe == p.Recipe && c.Group == p.Group) ?? Array.Find(TC_COSTS, c => c.Recipe == p.Recipe && c.Group == p.Group);
         static IEnumerable<string> Concat(IEnumerable<string> a, string[] b) { foreach (var x in a) yield return x; foreach (var x in b) yield return x; }
         /// <summary>Nguyên liệu của dòng giá: danh sách (khóa, số)</summary>
         public static List<(string id, double n)> Mats(CtUpCost c)
@@ -183,6 +189,9 @@ namespace LacKiem.Data
         public static string BranchOfRoute(string route) => route == "4" ? "votong" : route == "14" ? "daogia" : string.IsNullOrEmpty(route) ? null : "jx" + route;
     }
 
-    /// <summary>Một cặp nâng: công thức, nhóm ô (khớp CtUpCost.Group), món gốc (trống là đổi bằng nguyên liệu), món ra, phe và lưu phái của món ra</summary>
-    public sealed class CtUpPair { public string Recipe, Group, From, To, Side, Route; }
+    /// <summary>
+    /// Một cặp nâng: công thức, nhóm ô (khớp CtUpCost.Group), món gốc (trống là đổi bằng nguyên liệu), món ra, phe và lưu phái của món ra; giới tính
+    /// (1 nam, 2 nữ), dáng (1, 3) người đổi theo cột NeedSex, NeedBody của equip_shop, 0 là mọi người
+    /// </summary>
+    public sealed class CtUpPair { public string Recipe, Group, From, To, Side, Route; public int Sex, Body; }
 }

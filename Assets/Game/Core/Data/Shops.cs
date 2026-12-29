@@ -415,6 +415,8 @@ namespace LacKiem.Data
             || id == TrangBiBo.HB_TRONG || id == TrangBiBo.HB_DAY
             // Cổ Linh Thạch: dùng là mở cửa hàng đổi sư môn bộ 4, 5
             || id == TrangBiBo.CO_LINH
+            // Thiên Môn Kim Lệnh mở tiệm Diệu Dương, Ma Tinh mở tiệm Thiên Cung (Data/TrangBiBoDd.cs)
+            || id == TrangBiBo.KIM || id == TrangBiBo.MA_TINH
             // Ngôi Sao May Mắn, Nữ Oa Bảo Hạp, chìa khóa Võ Lâm Bảo Hạp (Game.NgoiSao.cs)
             || NgoiSao.Usable(id)
             // Nguyên liệu chiến trường dùng được: túi Thiên Thạch Tinh Thạch, Bạch Kim Hồng Bao, Hoàng Kim Đại Ngân Phiếu

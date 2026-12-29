@@ -16,7 +16,9 @@ namespace LacKiem.Sim
         public const string SMITH_LUU = "jx350_18";
 
         bool CtAtNpc(string recipe, string npcId) =>
-            npcId == TrangBiBo.UP_NPC ? TrangBiBoCt.AT_HTL.Contains(recipe)
+            // Tiệm Diệu Dương, Thiên Cung (mở bằng món), Tiệm Chiến Cuồng ở Đới Tông (Data/TrangBiBoDd.cs)
+            TrangBiBoDd.Is(recipe) ? TrangBiBoDd.At(recipe, npcId, World.Npc(npcId)?.Role)
+            : npcId == TrangBiBo.UP_NPC ? TrangBiBoCt.AT_HTL.Contains(recipe)
             : npcId == TrangBiBoCt.HPT_NPC ? TrangBiBoCt.AT_HPT.Contains(recipe)
             : npcId == HoaPhung.HLD ? TrangBiBoCt.AT_HLD.Contains(recipe)
             : npcId == HoaPhung.VLD_HPT ? TrangBiBoCt.AT_VLD.Contains(recipe)
@@ -37,9 +39,17 @@ namespace LacKiem.Sim
             {
                 if (!CtAtNpc(p.Recipe, npcId) || TrangBiBoCt.CostOf(p) == null) continue;
                 if (!string.IsNullOrEmpty(p.Route) && TrangBiBoCt.BranchOfRoute(p.Route) != C.Branch) continue;
+                // Giới tính, dáng của món ra (tiệm equip_shop chọn món theo người đổi); cặp viết tay chưa có mẫu thì bỏ
+                if (!CtFits(p)) continue;
                 r.Add(p);
             }
             return r;
+        }
+        /// <summary>Cặp p hợp giới tính, dáng người chơi (game chỉ có dáng 1 nam, 3 nữ) và món ra có mẫu trong bảng đồ</summary>
+        bool CtFits(CtUpPair p)
+        {
+            int sex = C.Gender == "nu" ? 2 : 1, body = sex == 2 ? 3 : 1;
+            return (p.Sex == 0 || p.Sex == sex) && (p.Body == 0 || p.Body == body) && (!TrangBiBoDd.Is(p.Recipe) || Jx2Items.Get(p.To) != null);
         }
         /// <summary>Tỉ lệ thành công (phần trăm) của cặp p với món it: tỉ lệ bảng, cộng thưởng cường hóa và công trạng ở 25, 26</summary>
         public double CtRate(CtUpPair p, Item it)
@@ -64,7 +74,7 @@ namespace LacKiem.Sim
         {
             var c = C; var p = pick ?? CtPairOf(it, npcId); if (p == null || !CtPairsOf(it, npcId).Contains(p)) return "Món này không nâng được ở đây.";
             var cost = TrangBiBoCt.CostOf(p); var tp = Jx2Items.Get(it.T);
-            if (!NearNpc(npcId)) return "Phải đứng gần " + (World.Npc(npcId)?.Name ?? "người nâng đồ") + ".";
+            if (!TrangBiBoDd.ItemShop(npcId) && !NearNpc(npcId)) return "Phải đứng gần " + (World.Npc(npcId)?.Name ?? "người nâng đồ") + ".";
             bool worn = TrangBiBoCt.Worn(p.Recipe);
             if (worn ? !IsWorn(it) : !c.Bag.Contains(it)) return worn ? "Phải đang mặc món này mới nâng được." : "Món phải nằm trong hành trang.";
             if (cost.NeedPlus > 0 && tp.Slot != "ring" && it.Plus < cost.NeedPlus) return "Món phải cường hóa +" + Js.Grp(cost.NeedPlus) + " trở lên.";
@@ -103,7 +113,10 @@ namespace LacKiem.Sim
                 Rev++; return null;
             }
             foreach (var (id, n) in TrangBiBoCt.Mats(cost)) CtTake(id, n);
-            var ni = Items.FromTpl(to, c.NextId++, c.Sect); ni.Plus = TrangBiBoCt.IsHaoHiep(p.Recipe) ? TrangBiBoCt.HhPlus(it.Plus) : to.Slot == "ring" ? 0 : cost.ResultPlus; GemCarry(it, ni);
+            var ni = Items.FromTpl(to, c.NextId++, c.Sect);
+            // Tiệm Diệu Dương, Chiến Cuồng: save_enhance giữ cường hóa, reduce_enhance +13 về 0, +14, +15 còn +7 (TrangBiBoDd.PlusAfter)
+            ni.Plus = TrangBiBoCt.IsHaoHiep(p.Recipe) ? TrangBiBoCt.HhPlus(it.Plus) : to.Slot == "ring" ? 0 : TrangBiBoDd.Is(p.Recipe) ? TrangBiBoDd.PlusAfter(p.Recipe, p.Group, it.Plus) : cost.ResultPlus;
+            GemCarry(it, ni);
             // Hào Hiệp ra khóa (BangdingFlag 1 của dòng đổi), như món của cửa hàng equip_shop
             if (TrangBiBoCt.Worn(p.Recipe) || TrangBiBoCt.IsHaoHiep(p.Recipe)) ni.Bind = true;
             string slot = null;
@@ -112,7 +125,7 @@ namespace LacKiem.Sim
             if (worn) c.Equip[slot] = ni; else { int i = c.Bag.IndexOf(it); c.Bag[i] = ni; }
             if (worn) { Refresh(); Player.Look = Chars.LookOf(c); }
             Emit(new LootEvent { Kind = "item", Text = Items.ItemName(ni), Q = ni.Q });
-            Log((World.Npc(npcId)?.Name ?? "Thợ rèn") + " nâng " + Items.ItemName(it) + " thành " + Items.ItemName(ni) + ".", "good");
+            Log((World.Npc(npcId)?.Name ?? (TrangBiBoDd.ItemShop(npcId) ? "Tiệm đổi" : "Thợ rèn")) + " nâng " + Items.ItemName(it) + " thành " + Items.ItemName(ni) + (ni.Plus > 0 ? " +" + Js.Grp(ni.Plus) : "") + ".", "good");
             HpCtDone(p.Recipe);
             Rev++; return ni;
         }
