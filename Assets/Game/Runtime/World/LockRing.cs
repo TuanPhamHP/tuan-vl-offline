@@ -15,7 +15,7 @@ namespace LacKiem.Runtime
         /// <summary>Màu lam ngọc của vòng và quầng (khác vòng đỏ cam của mục tiêu đang đánh, vòng vàng nhạt của con dưới con trỏ)</summary>
         static readonly Color32 CORE = new Color32(70, 230, 255, 255), HOT = new Color32(225, 255, 255, 255), EDGE = new Color32(6, 18, 28, 255);
         /// <summary>Bán kính lõi cung (theo bán kính hình), nửa bề dày lõi, bề dày viền tối</summary>
-        const float RC = 0.84f, HW = 0.045f, OW = 0.035f;
+        const float RC = 0.84f, HW = 0.06f, OW = 0.04f;
         /// <summary>Độ xoay (độ mỗi giây), nhịp quầng (rad mỗi giây)</summary>
         const float SPIN = 40f, BEAT = 4f;
 
@@ -33,12 +33,13 @@ namespace LacKiem.Runtime
         {
             if (!root.activeSelf) root.SetActive(true);
             var t = root.transform; t.position = Iso.W(pos.x, pos.y);
-            // Hình 1 đơn vị đường kính, mặt đất chiếu 2:1 nên trục đứng màn hình ép một nửa; con xoay nằm trong khung đã ép nên xoay trên mặt đất
-            float k = 0.98f * size; t.localScale = new Vector3(k, k * 0.5f, 1);
+            // Hình 1 đơn vị đường kính, mặt đất chiếu 2:1 nên trục đứng màn hình ép một nửa; con xoay nằm trong khung đã ép nên xoay trên mặt đất.
+            // Rộng hơn vòng đỏ cam của mục tiêu đang đánh để thò ra ngoài chân quái, quái đứng chen nhau vẫn thấy
+            float k = 1.25f * size; t.localScale = new Vector3(k, k * 0.5f, 1);
             spin.localRotation = Quaternion.Euler(0, 0, -now * SPIN);
             float pu = 0.5f + 0.5f * Mathf.Sin(now * BEAT);
             halo.transform.localScale = Vector3.one * (1.02f + 0.08f * pu);
-            halo.color = new Color(0.27f, 0.9f, 1f, 0.3f + 0.3f * pu);
+            halo.color = new Color(0.27f, 0.9f, 1f, 0.4f + 0.3f * pu);
             int o = Iso.Order(pos.x, pos.y, -2); halo.sortingOrder = o - 1; arcs.sortingOrder = o;
         }
 
