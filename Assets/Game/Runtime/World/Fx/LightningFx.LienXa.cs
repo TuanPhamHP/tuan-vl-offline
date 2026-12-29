@@ -26,11 +26,11 @@ namespace LacKiem.Runtime
         static LienXaFxSettings LX => LienXaFxSettings.Get();
 
         /// <summary>Chiêu có mũi kiếm khí do LightningFx vẽ (đạn của mọi phe, bật hay tắt hiệu ứng JX2 đều vẽ): SkillFx bỏ hình đạn, hình trúng dựng bằng code</summary>
-        public static bool Draws(string skill) => skill == LIENXA;
+        public static bool Draws(string skill) => skill == LIENXA || skill == LUUQUANG;
         /// <summary>Jx2FxView bỏ hình bay gốc JX2 của chiêu này (giữ lại khi keepJx2Fly bật)</summary>
-        public static bool OwnsFly(string skill) => skill == LIENXA && !LX.keepJx2Fly;
+        public static bool OwnsFly(string skill) => (skill == LIENXA && !LX.keepJx2Fly) || (skill == LUUQUANG && !LQ.keepJx2Fly);
         /// <summary>Jx2FxView bỏ hình trúng gốc JX2 của chiêu này (giữ lại khi keepJx2Hit bật)</summary>
-        public static bool OwnsHit(string skill) => skill == LIENXA && !LX.keepJx2Hit;
+        public static bool OwnsHit(string skill) => (skill == LIENXA && !LX.keepJx2Hit) || (skill == LUUQUANG && !LQ.keepJx2Fly);
 
         /* ---------- Mũi kiếm khí ---------- */
 
@@ -101,8 +101,12 @@ namespace LacKiem.Runtime
             if (g == null || !Ready()) return;
             switch (e)
             {
-                case SkillUpEvent su: if (su.Skill == LIENXA && su.Id == g.Player.Id) lxUpNext = true; break;
+                case SkillUpEvent su:
+                    if (su.Id != g.Player.Id) break;
+                    if (su.Skill == LIENXA) lxUpNext = true; else if (su.Skill == LUUQUANG) LqTierEvent(su);
+                    break;
                 case CastEvent ce:
+                    if (ce.Skill == LUUQUANG) { LqCastEvent(g); break; }
                     if (ce.Skill != LIENXA) break;
                     {
                         var sd = g.SkillAt(LIENXA);
@@ -170,29 +174,40 @@ namespace LacKiem.Runtime
         /// <summary>Đạn của lõi trúng một kẻ địch: tìm mũi cùng hướng gần nhất; không thấy mà người chơi đang bắn loạt thì dựng mũi đã dừng (đạn sinh rồi trúng giữa hai khung)</summary>
         void KiSpark(FxEvent fe, Game g)
         {
-            if (live.Count == 0 && lxAura < 0) return;
+            if (live.Count == 0 && lxAura < 0 && lqLive.Count == 0 && !LqActive) return;
+            if (LxSpark(fe, g, false) || LqSpark(fe, g, false) || LxSpark(fe, g, true)) return;
+            LqSpark(fe, g, true);
+        }
+
+        /// <summary>Đạn trúng khớp mũi Liên Xạ cùng hướng (mỗi mũi một hướng của quạt); ghost: dựng mũi đã dừng cho loạt của người chơi</summary>
+        bool LxSpark(FxEvent fe, Game g, bool ghost)
+        {
             Shaft best = null; double bd = 1e9;
-            foreach (var sh in live.Values)
+            if (!ghost)
             {
-                if (sh.Dir != fe.Dir) continue;
-                double d = (sh.Hx - fe.X) * (sh.Hx - fe.X) + (sh.Hy - fe.Y) * (sh.Hy - fe.Y); if (d < bd) { bd = d; best = sh; }
+                foreach (var sh in live.Values)
+                {
+                    if (sh.Dir != fe.Dir) continue;
+                    double d = (sh.Hx - fe.X) * (sh.Hx - fe.X) + (sh.Hy - fe.Y) * (sh.Hy - fe.Y); if (d < bd) { bd = d; best = sh; }
+                }
+                if (best == null || bd > 64) return false;
             }
-            if (best != null && bd > 64) return;
-            if (best == null)
+            else
             {
                 var p = g.Player;
-                if (lxAura < 0 || lxShot >= lxN || p.Hp <= 0) return;
+                if (lxAura < 0 || lxShot >= lxN || p.Hp <= 0) return false;
                 double da = Math.Abs(Math.IEEERemainder(fe.Dir - p.Dir, Math.PI * 2));
-                if (da > 14 * Math.PI / 180) return;
+                if (da > 14 * Math.PI / 180) return false;
                 double ux = Math.Cos(fe.Dir), uy = Math.Sin(fe.Dir);
                 best = TakeShaft(g, -1, fe.Dir, p.X, p.Y, ux, uy, true);
-                if (best == null) return;
+                if (best == null) return false;
             }
             // Chỗ dừng: chiếu kẻ bị trúng lên đường bay, lùi 0,25 ô (mặt trước thân)
             double t = Math.Max(0.2, (fe.X - best.Ox) * best.Ux + (fe.Y - best.Oy) * best.Uy - 0.25);
             double ex = best.Ox + best.Ux * t, ey = best.Oy + best.Uy * t;
             if (!best.Pierce) { best.Hx = ex; best.Hy = ey; EndShaft(best); if (best.Id >= 0) live.Remove(best.Id); }
             KiImpact(ex, ey, LiftAt(best, t), best.Ux, best.Uy, best.Fin, best.Scale, fe.X, fe.Y);
+            return true;
         }
 
         /// <summary>Mỗi khung: theo đạn Liên Xạ Thuật của lõi, vẽ mũi, vệt, trúng, hào quang</summary>
@@ -226,6 +241,8 @@ namespace LacKiem.Runtime
             for (int i = kiHits.Count - 1; i >= 0; i--)
                 if (!StepKiHit(kiHits[i], s, dt, unit)) { FreeKiHit(kiHits[i]); kiHits.RemoveAt(i); }
             StepAura(g, s, dt, unit);
+            // Lưu Quang Tuyệt Ảnh Tiễn (LightningFx.LuuQuang.cs)
+            LqStep(dt);
         }
 
         /// <summary>Độ cao của mũi ở quãng d ô tính từ gốc bắn</summary>
@@ -242,6 +259,7 @@ namespace LacKiem.Runtime
         public bool KiHitNear(double x, double y)
         {
             foreach (var h in kiHits) if (h.Age < 0.4f && (h.Mx - x) * (h.Mx - x) + (h.My - y) * (h.My - y) < 0.6) return true;
+            foreach (var f in lqFx) if (f.Kind == LQ_HIT && f.Age < 0.4f && (f.Mx - x) * (f.Mx - x) + (f.My - y) * (f.My - y) < 0.6) return true;
             return false;
         }
 
@@ -370,13 +388,13 @@ namespace LacKiem.Runtime
                 var bdir = through ? h.DirL : -h.DirL;
                 var dv = Quaternion.AngleAxis(th * Mathf.Rad2Deg, Vector3.up) * bdir; dv = (dv * Mathf.Cos(el) + Vector3.up * Mathf.Sin(el)).normalized;
                 var col = Color.Lerp(s.sparkColor, Color.white, R01() * 0.55f);
-                KiEmit(at + Iso.Tilt * (dv * (6 * unit)), dv * (s.sparkSpeed * sp * Mathf.Lerp(0.55f, 1.2f, R01()) * (fin ? 1.2f : 1f)), s.sparkSize * unit * Mathf.Lerp(0.7f, 1.2f, R01()) * scale, col, s.sparkLife * Mathf.Lerp(0.6f, 1.2f, R01()), s.maxImpacts);
+                KiEmit(at + Iso.Tilt * (dv * (6 * unit)), dv * (s.sparkSpeed * sp * Mathf.Lerp(0.55f, 1.2f, R01()) * (fin ? 1.2f : 1f)), s.sparkSize * unit * Mathf.Lerp(0.7f, 1.2f, R01()) * scale, col, s.sparkLife * Mathf.Lerp(0.6f, 1.2f, R01()));
             }
             int nm = Mathf.RoundToInt(s.moteCount * Mathf.Max(0.5f, lv));
             for (int i = 0; i < nm; i++)
             {
                 var dv = new Vector3(Rs(1), Mathf.Lerp(0.4f, 1f, R01()), Rs(1)).normalized;
-                KiEmit(at + Iso.Tilt * (new Vector3(Rs(12), Rs(10), Rs(12)) * unit), dv * (sp * Mathf.Lerp(0.5f, 1.1f, R01())), s.sparkSize * 0.9f * unit, Color.Lerp(s.tipColor, Color.white, 0.3f), s.moteLife * Mathf.Lerp(0.7f, 1.1f, R01()), s.maxImpacts);
+                KiEmit(at + Iso.Tilt * (new Vector3(Rs(12), Rs(10), Rs(12)) * unit), dv * (sp * Mathf.Lerp(0.5f, 1.1f, R01())), s.sparkSize * 0.9f * unit, Color.Lerp(s.tipColor, Color.white, 0.3f), s.moteLife * Mathf.Lerp(0.7f, 1.1f, R01()));
             }
             if (fin)
             {
@@ -386,7 +404,7 @@ namespace LacKiem.Runtime
                 {
                     float th = a0 + i * 360f / Mathf.Max(1, ns) + Rs(12), el = Mathf.Lerp(-0.1f, 0.35f, R01());
                     var dv = Quaternion.AngleAxis(th, Vector3.up) * Vector3.right; dv = (dv * Mathf.Cos(el) + Vector3.up * Mathf.Sin(el)).normalized;
-                    KiEmit(at + Iso.Tilt * (dv * (10 * unit)), dv * (s.shardSpeed * sp * Mathf.Lerp(0.8f, 1.2f, R01())), s.shardSize * unit * scale, Color.Lerp(s.shardColor, s.tipColor, R01() * 0.35f), s.shardLife * Mathf.Lerp(0.85f, 1.15f, R01()), s.maxImpacts);
+                    KiEmit(at + Iso.Tilt * (dv * (10 * unit)), dv * (s.shardSpeed * sp * Mathf.Lerp(0.8f, 1.2f, R01())), s.shardSize * unit * scale, Color.Lerp(s.shardColor, s.tipColor, R01() * 0.35f), s.shardLife * Mathf.Lerp(0.85f, 1.15f, R01()));
                 }
             }
             kiHits.Add(h);
@@ -413,7 +431,7 @@ namespace LacKiem.Runtime
                 {
                     float k = t / life;
                     Bill(h.Flash, h.At, (h.Fin ? s.finisherFlash : s.hitFlash) * unit * sc * Mathf.Lerp(0.55f, 1f, Mathf.Min(1, t / 0.02f)) * (1 - 0.35f * k));
-                    Tint(h.Flash.R, texFlare, h.Fin ? s.finisherCore : s.coreColor, (1 - k) * (1 - k), h.Fin ? s.finisherBoost : s.coreBoost, h.Top + 5);
+                    Tint(h.Flash.R, texFlare, h.Fin ? s.finisherCore : s.coreColor, h.Fin ? (1 - k) * (1 - k) * (1 - k) : (1 - k) * (1 - k), h.Fin ? s.finisherBoost : s.coreBoost, h.Top + 5);
                 }
             }
             // Quầng lam nở rồi đọng lại, tắt chậm (dư âm)
@@ -423,8 +441,8 @@ namespace LacKiem.Runtime
                 if (k >= 1) FreeTile(ref h.Halo);
                 else
                 {
-                    Bill(h.Halo, h.At + new Vector3(0, 0, 0.02f), s.hitHalo * unit * sc * (h.Fin ? 1.4f : 1f) * Mathf.Lerp(0.55f, 1.1f, EaseOut(k * 1.6f)));
-                    Tint(h.Halo.R, texDot, h.Fin ? Color.Lerp(s.finisherGlow, s.tipColor, k) : s.tipColor, 0.62f * Mathf.Pow(1 - k, 1.5f) * Mathf.Min(1, t / 0.02f), s.glowBoost, h.Top + 1, s.glowDarken);
+                    Bill(h.Halo, h.At + new Vector3(0, 0, 0.02f), s.hitHalo * unit * sc * (h.Fin ? 1.1f : 1f) * Mathf.Lerp(0.55f, 1.1f, EaseOut(k * 1.6f)));
+                    Tint(h.Halo.R, texDot, h.Fin ? Color.Lerp(s.finisherGlow, s.tipColor, k) : s.tipColor, (h.Fin ? 0.5f : 0.62f) * Mathf.Pow(1 - k, 1.5f) * Mathf.Min(1, t / 0.02f), s.glowBoost, h.Top + 1, s.glowDarken);
                 }
             }
             // Sóng nón theo hướng bay: đỉnh ở chỗ trúng, vành trăng khuyết mở ra phía trước; bản mờ to hơn đọng lâu hơn
@@ -471,7 +489,7 @@ namespace LacKiem.Runtime
                 else
                 {
                     Across(h.Ring3, h.At + Iso.Tilt * (h.DirL * (0.35f * Iso.GROUND * EaseOut(k))), h.DirL, s.hitRing * unit * sc * Mathf.Lerp(0.25f, 1f, EaseOut(k)));
-                    Tint(h.Ring3.R, texRing, Color.Lerp(s.finisherCore, s.tipColor, k), Mathf.Pow(1 - k, 1.3f), 1.5f, h.Top + 6, 0.2f);
+                    Tint(h.Ring3.R, texRing, Color.Lerp(s.finisherCore, s.tipColor, k), 0.8f * Mathf.Pow(1 - k, 1.5f), 1.4f, h.Top + 6, 0.15f);
                 }
             }
             if (h.GRing != null)
@@ -537,6 +555,7 @@ namespace LacKiem.Runtime
             foreach (var h in kiHits) FreeKiHit(h);
             kiHits.Clear();
             AuraOff(); lxShot = 0; lxUpNext = false;
+            LqClear();
             if (kiPs != null) kiPs.Clear();
         }
     }

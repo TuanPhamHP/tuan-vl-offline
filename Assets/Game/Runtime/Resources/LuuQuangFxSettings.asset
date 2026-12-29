@@ -1,0 +1,76 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c1fcdb5c502d42848d915e4dbfee0c22, type: 3}
+  m_Name: LuuQuangFxSettings
+  m_EditorClassIdentifier: LacKiem.Runtime::LacKiem.Runtime.LuuQuangFxSettings
+  coreColor: {r: 1, g: 1, b: 1, a: 1}
+  glowColor: {r: 0.682, g: 0.933, b: 0.933, a: 1}
+  deepColor: {r: 0, g: 0.749, b: 1, a: 1}
+  edgeColor: {r: 0.02, g: 0.1, b: 0.25, a: 0.85}
+  trailHeadColor: {r: 1, g: 1, b: 1, a: 0.9}
+  trailMidColor: {r: 0.682, g: 0.933, b: 0.933, a: 0.5}
+  trailTailColor: {r: 0, g: 0.749, b: 1, a: 0}
+  coreBoost: 2.2
+  glowBoost: 1.1
+  glowDarken: 0.3
+  needleLength: 130
+  needleWidth: 16
+  edgeGrow: 1.6
+  keepLength: 0.4
+  mountLift: 190
+  footLift: 140
+  dropPerTile: 18
+  minLift: 60
+  ghostCount: 2
+  ghostGap: 0.55
+  ghostAlpha: 0.42
+  trailLength: 2.4
+  trailFade: 0.2
+  trailCoreWidth: 6
+  trailGlowWidth: 30
+  sparkles: 2
+  sparkleLife: 0.25
+  sparkleSize: 10
+  sparkleEvery: 0.9
+  crescentSize: 300
+  crescentThick: 0.5
+  crescentForward: 0.8
+  crescentHeight: 150
+  crescentLife: 0.15
+  crescentLinger: 0.4
+  flareLength: 360
+  flareThick: 0.05
+  flareLife: 0.2
+  crossSize: 85
+  crossLife: 0.14
+  haloSize: 120
+  haloLife: 0.4
+  hitSparks: 2
+  hitSparkSpeed: 7
+  hitSparkLife: 0.2
+  hitSparkSize: 8
+  glintLength: 0.9
+  glintLife: 0.55
+  glintAlpha: 0.65
+  tuTanStreaks: 4
+  tuTanSpeed: 11
+  tuTanLife: 0.15
+  tuTanSize: 10
+  bladeSize: 170
+  bladeScaleX: 1.8
+  bladeScaleY: 0.6
+  bladeLife: 0.2
+  bladeLinger: 0.4
+  bladeColor: {r: 0.93, g: 0.97, b: 1, a: 1}
+  maxNeedles: 36
+  maxImpacts: 16
+  keepJx2Fly: 0

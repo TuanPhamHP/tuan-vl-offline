@@ -10,7 +10,7 @@ namespace LacKiem.Runtime
     /// </summary>
     public sealed partial class LightningFx
     {
-        static Texture2D texDiamond, texRing, texArc, texWind, texShard;
+        static Texture2D texDiamond, texRing, texArc, texWind, texShard, texMoon, texCross;
         static Material matKi;
 
         /// <summary>Texture riêng của mũi kiếm khí (gọi trong Ready sau MakeTextures)</summary>
@@ -52,6 +52,20 @@ namespace LacKiem.Runtime
             texShard = Make("manh-kiem-khi", 32, 32, (float x, float y, out float a, out float l) =>
             {
                 float v = Mathf.Abs(x) + Mathf.Abs(y); a = 1 - Smooth(0.25f, 1f, v); l = 1;
+            });
+            // Trăng khuyết: trong đĩa tâm gốc, ngoài đĩa lệch về −x, phần còn lại phồng về +x, hai mũi nhọn ở ±y; mép ngoài sáng hơn
+            texMoon = Make("trang-khuyet", 128, 128, (float x, float y, out float a, out float l) =>
+            {
+                float dA = Mathf.Sqrt(x * x + y * y), bx = x + 0.4f, dB = Mathf.Sqrt(bx * bx + y * y);
+                a = (1 - Smooth(0.84f, 0.93f, dA)) * Smooth(0.9f, 1.0f, dB);
+                l = 0.75f + 0.25f * Smooth(0.6f, 0.9f, dA);
+            });
+            // Lóe chữ thập: hai vệt mảnh vuông góc nhọn dần ra đầu, tâm chói
+            texCross = Make("chu-thap", 64, 64, (float x, float y, out float a, out float l) =>
+            {
+                float ax = Mathf.Abs(x), ay = Mathf.Abs(y), d = Mathf.Sqrt(x * x + y * y);
+                float h = Mathf.Exp(-(y / 0.05f) * (y / 0.05f)) * Mathf.Pow(Mathf.Max(0, 1 - ax), 1.4f), v = Mathf.Exp(-(x / 0.05f) * (x / 0.05f)) * Mathf.Pow(Mathf.Max(0, 1 - ay), 1.4f);
+                a = Mathf.Clamp01(Mathf.Max(h, v) + 0.7f * Mathf.Exp(-d * d * 40) + 0.2f * Mathf.Exp(-d * d * 8)); l = 1;
             });
             matKi = new Material(matAdd) { name = "kiem khi hat" }; matKi.mainTexture = texShard; matKi.SetFloat("_Boost", 1.7f); matKi.SetFloat("_Occl", 0.15f);
         }
@@ -98,7 +112,7 @@ namespace LacKiem.Runtime
         /* ---------- Hạt dùng chung: tia chém, đốm đọng, mảnh kiếm khí ---------- */
 
         ParticleSystem kiPs;
-        ParticleSystem KiParts(int maxImpacts)
+        ParticleSystem KiParts()
         {
             if (kiPs == null)
             {
@@ -121,17 +135,18 @@ namespace LacKiem.Runtime
                 var r = go.GetComponent<ParticleSystemRenderer>();
                 r.renderMode = ParticleSystemRenderMode.Stretch; r.lengthScale = 1.5f; r.velocityScale = 0.07f;
                 r.sharedMaterial = matKi; r.sortingOrder = FxParticles.ORDER + 3; Off(r);
+                // Đủ cho Liên Xạ (12 lần trúng, dưới 50 hạt mỗi lần) và Lưu Quang (36 kim mỗi lần tung)
+                main.maxParticles = 1000;
                 kiPs.Play();
             }
-            var m2 = kiPs.main; m2.maxParticles = 48 * Mathf.Max(1, maxImpacts);
             return kiPs;
         }
 
         /// <summary>Phát một hạt kiếm khí ở at (thế giới), vận tốc vLocal (không gian nghiêng, đơn vị thế giới mỗi giây)</summary>
-        void KiEmit(Vector3 at, Vector3 vLocal, float size, Color c, float life, int maxImpacts)
+        void KiEmit(Vector3 at, Vector3 vLocal, float size, Color c, float life)
         {
             var ep = new ParticleSystem.EmitParams { position = at, velocity = Iso.Tilt * vLocal, applyShapeToPosition = false, startSize = size, startColor = c, startLifetime = life };
-            KiParts(maxImpacts).Emit(ep, 1);
+            KiParts().Emit(ep, 1);
         }
 
         /* ---------- Chỗ đặt ---------- */

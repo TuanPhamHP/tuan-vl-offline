@@ -73,7 +73,7 @@ namespace LacKiem.Runtime
         [Tooltip("Đẩy sáng lõi mũi cuối")]
         [SerializeField] internal float finisherBoost = 2.2f;
         [Tooltip("Vòng xung kích ở miệng cung khi mũi cuối rời dây: cỡ đầu, cỡ cuối (cm), thời gian")]
-        [SerializeField] internal float muzzleRingFrom = 40f, muzzleRingTo = 170f, muzzleRingLife = 0.3f;
+        [SerializeField] internal float muzzleRingFrom = 35f, muzzleRingTo = 125f, muzzleRingLife = 0.28f;
         [Tooltip("Số vệt xoắn bám đuôi mũi cuối")]
         [Range(0, 4)] [SerializeField] internal int spiralCount = 4;
         [Tooltip("Bán kính (cm), dài (ô), tốc xoay (vòng mỗi giây) của vệt xoắn")]
@@ -102,7 +102,7 @@ namespace LacKiem.Runtime
 
         [Header("Trúng của mũi cuối")]
         [Tooltip("Chớp vàng trắng (cm); sóng nón to hơn chừng này lần")]
-        [SerializeField] internal float finisherFlash = 190f, finisherCone = 1.8f;
+        [SerializeField] internal float finisherFlash = 130f, finisherCone = 1.5f;
         [Tooltip("Số mảnh kiếm khí hệ Kim tỏa tròn (8 tới 10)")]
         [Range(0, 16)] [SerializeField] internal int shardCount = 10;
         [Tooltip("Tốc (m mỗi giây), đời (giây), cỡ (cm) của mảnh")]
@@ -110,7 +110,7 @@ namespace LacKiem.Runtime
         [Tooltip("Màu mảnh")]
         [SerializeField] internal Color shardColor = new Color(1f, 0.97f, 0.82f, 1f);
         [Tooltip("Vòng xung kích đứng vuông góc hướng bay ở chỗ trúng: cỡ cuối (cm), thời gian")]
-        [SerializeField] internal float hitRing = 280f, hitRingLife = 0.32f;
+        [SerializeField] internal float hitRing = 150f, hitRingLife = 0.26f;
         [Tooltip("Vòng méo trên đất (shader LacKiemLightningRing): bán kính (ô), thời gian")]
         [SerializeField] internal float groundRing = 1.1f, groundRingLife = 0.5f;
         [Tooltip("Màu lõi, màu quầng của vòng trên đất")]

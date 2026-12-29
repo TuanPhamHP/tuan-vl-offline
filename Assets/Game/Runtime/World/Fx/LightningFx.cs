@@ -41,6 +41,8 @@ namespace LacKiem.Runtime
         /// </summary>
         public static bool OwnsVanish(string skill)
         {
+            // Lưu Quang Tuyệt Ảnh Tiễn: kim kiếm khí có hình trúng, tan riêng (LightningFx.LuuQuang.cs)
+            if (skill == LUUQUANG) return !LQ.keepJx2Fly;
             if (skill == null || S.keepJx2Vanish) return false;
             var sd = LacKiem.Data.Skills.SKILL[skill];
             return sd != null && sd.Blast > 0;
