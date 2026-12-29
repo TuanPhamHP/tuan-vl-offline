@@ -24,7 +24,7 @@ namespace LacKiem.Runtime
         [Tooltip("Bóng mờ nâu sẫm mềm dưới mũi (trộn alpha, để mũi sáng còn đọc được trên nền sáng)")]
         [SerializeField] internal Color shadowColor = new Color(0.22f, 0.11f, 0f, 0.4f);
         [Tooltip("Dải thân của mũi: màu sát mũi, giữa, cuối (mờ hẳn); bản 5 dải dày 3,5 lần nên độ đậm thấp để bốn làn chồng nhau không cháy trắng")]
-        [SerializeField] internal Color ribbonHead = new Color(1f, 0.92f, 0.62f, 0.5f), ribbonColor = new Color(1f, 0.72f, 0.16f, 0.42f), ribbonTail = new Color(0.9f, 0.42f, 0.05f, 0f);
+        [SerializeField] internal Color ribbonHead = new Color(1f, 0.92f, 0.62f, 0.34f), ribbonColor = new Color(1f, 0.72f, 0.16f, 0.28f), ribbonTail = new Color(0.9f, 0.42f, 0.05f, 0f);
         [Tooltip("Sợi khói quấn quanh dải (Liên Xạ là sợi tím): vàng đậm ngả cam nhạt")]
         [SerializeField] internal Color wispColor = new Color(1f, 0.56f, 0.18f, 0.35f);
         [Tooltip("Vòng gió dẹt ở miệng cung và giữa đường bay")]
@@ -37,22 +37,26 @@ namespace LacKiem.Runtime
         [Tooltip("Cỡ so với mũi Liên Xạ Thuật bản 5 (bề rộng dải, cỡ giọt năng lượng, vòng gió); 4 mũi một đợt cách nhau 0,6 ô nên phải nhỏ để không nhòe")]
         [Range(0.2f, 1.2f)] [SerializeField] internal float size = 0.5f;
         [Tooltip("Phần biên độ lượn ngang, đứng so với Liên Xạ (lượn ít để các làn song song không cắt nhau)")]
-        [Range(0, 1)] [SerializeField] internal float wave = 0.35f;
+        [Range(0, 1)] [SerializeField] internal float wave = 0.15f;
         [Tooltip("Đầu mũi tên thay giọt năng lượng của Liên Xạ (chủ dự án chốt 20:10 29/12/2026): mũi nhọn tam giác, hai ngạnh, thân đặc, viền tối mảnh; "
                  + "không lông đuôi, không thân gỗ (thân vẫn là dải khói)")]
         [SerializeField] internal bool arrowHead = true;
         [Tooltip("Dài, rộng đầu mũi tên (cm, ngang hai ngạnh; bản 5 gấp 3,5 lần bản 4 là 42 × 26), đẩy sáng thân")]
-        [SerializeField] internal float headLength = 147f, headWidth = 91f, headBoost = 0.9f;
+        [SerializeField] internal float headLength = 147f, headWidth = 91f, headBoost = 0.7f;
         [Tooltip("Màu thân đầu mũi tên (vàng kim, cộng sáng), bóng tối quanh (trộn alpha; bản mềm để rất nhẹ cho đọc được trên nền sáng mà không cản độ mờ ra mép)")]
         [SerializeField] internal Color headColor = new Color(1f, 0.8f, 0.3f, 1f), outlineColor = new Color(0.17f, 0.08f, 0f, 0.45f);
         [Tooltip("Bản 5 (chủ dự án chốt 20:40 29/12/2026): độ dày dải so với bản 4 (3,5 lần), mặt cắt mềm sáng dần vào giữa thay nét cọ, đầu mũi tên mềm có lõi trắng vàng")]
         [SerializeField] internal float thick = 3.5f;
         [Tooltip("Giãn khoảng cách hình giữa các làn mũi so với đường bay sim (chủ dự án chốt 21:10 29/12/2026: thêm 10%); sim giữ nguyên làn 0,6 ô")]
         [SerializeField] internal float laneSpread = 1.1f;
+        [Tooltip("Số mũi hình mỗi đợt 4 mũi sim (chủ dự án chốt 23:50 29/12/2026: 7; sim vẫn 4 mũi, sát thương không đổi): mũi thêm vào khe giữa mũi thật")]
+        [Range(4, 12)] [SerializeField] internal int perWave = 7;
+        [Tooltip("So le trong đợt cho thành chùm tên, không thành hàng rào: lệch ngang tối đa (ô), lệch trước sau tối đa (ô), ổn định theo đợt")]
+        [SerializeField] internal float jitterLat = 0.12f, jitterLead = 0.8f;
         [SerializeField] internal bool soft = true;
-        [Tooltip("Độ cao lúc rời dây khi cưỡi (hình JX2 của người bắn nhảy khỏi ngựa lên khoảng 4,5 m), khi đi bộ (cm); mũi của người chơi hạ chéo tới "
-                 + "aimLift ở chỗ mục tiêu (đạn JX2 còn cao khi trúng nên lóe nằm ngang đầu) rồi bay tiếp xuống tới minLift; mũi của người khác hạ dropPerTile cm mỗi ô")]
-        [SerializeField] internal float mountLift = 430f, footLift = 260f, aimLift = 150f, dropPerTile = 45f, minLift = 45f;
+        [Tooltip("Độ cao bay khi cưỡi (hình JX2 của người bắn nhảy khỏi ngựa lên khoảng 4,5 m), khi đi bộ (cm): mũi bay thẳng ngang ở độ cao này suốt "
+                 + "đường bay, lóe trúng ở đó (chủ dự án chốt 23:50 29/12/2026); minLift là độ cao thấp nhất khi soi trong khung")]
+        [SerializeField] internal float mountLift = 430f, footLift = 260f, minLift = 45f;
         [Tooltip("Chỗ rời dây lùi sau người chừng này ô khi cưỡi (hình nhảy JX2 bật ra sau lưng ngựa)")]
         [SerializeField] internal float mountBack = 0.3f;
 
@@ -93,8 +97,8 @@ namespace LacKiem.Runtime
         [SerializeField] internal Color bladeColor = new Color(1f, 0.95f, 0.8f, 1f);
 
         [Header("Hiệu năng")]
-        [Tooltip("Số mũi cùng lúc (mỗi đợt 2 tới 4 mũi; dải khói Liên Xạ sống 0,4 giây nên khoảng 5 đợt cùng hiện)")]
-        [Range(1, 48)] [SerializeField] internal int maxNeedles = 32;
+        [Tooltip("Số mũi cùng lúc (mỗi đợt hình 7 mũi; dải khói Liên Xạ sống 0,4 giây nên khoảng 5 đợt cùng hiện)")]
+        [Range(1, 64)] [SerializeField] internal int maxNeedles = 48;
         [Tooltip("Số lần trúng đang vẽ cùng lúc")]
         [Range(1, 32)] [SerializeField] internal int maxImpacts = 16;
         [Tooltip("Giữ hình mũi tên bay và hình tan gốc JX2 (fx0343, fx0344); tắt thì chỉ còn mũi kiếm khí")]

@@ -17,7 +17,8 @@ namespace LacKiem.Runtime
     ///   tông vàng kim (chủ dự án chốt 29/12/2026): cùng Shaft, StepShaft của LightningFx.LienXa.cs với KiStyle vàng kim; đầu là hình đầu mũi
     ///   tên có hai ngạnh (chốt 20:10 cùng ngày) thay giọt năng lượng. Bản 5 (chốt 20:40): dải và đầu mũi dày gấp 3,5 lần, mặt cắt sáng dần vào
     ///   giữa (lõi trắng vàng chói nhất, ra ngoài vàng kim rồi mờ hẳn ở mép), đầu mũi tên mềm texArrowSoft có lõi trắng vàng hẹp bên trong.
-    ///   Người bắn nhảy khỏi ngựa lên cao nên mũi rời dây ở khoảng 4,3 m rồi hạ thẳng chéo xuống chỗ mục tiêu (hình bay JX2 rơi từ 240 điểm).
+    ///   Người bắn nhảy khỏi ngựa lên cao nên mũi rời dây ở khoảng 4,3 m và bay thẳng ngang trên không tới mục tiêu (chủ dự án chốt 23:50
+    ///   29/12/2026). Mỗi đợt sim 4 mũi, hình 7 mũi so le (mũi thêm bám mũi thật, LqDecorate), lệch ngang và trước sau ổn định theo đợt.
     /// - Mỗi đợt rời dây: vầng cung trăng khuyết vàng kim ở độ cao rời dây, co về trước rồi bung ra trong 0,15 giây, vệt lóe ngang qua tâm.
     /// - Trúng: mũi đầu của mỗi đợt vào một mục tiêu có lóe lớn trắng vàng (khối sáng to hơn người, sao tám cánh) như video JX2, cộng lóe chữ
     ///   thập, tia theo hướng bay, quầng vàng đọng, vệt lóe trên đất mờ dần (dư âm). Khi lên tầng Tứ Tán: vệt sáng bật ra các hướng; khi lên tầng
@@ -36,13 +37,16 @@ namespace LacKiem.Runtime
 
         /// <summary>Mũi Lưu Quang đang bay theo id đạn của lõi (Shaft kiểu lqStyle trong kho mũi chung của Liên Xạ)</summary>
         readonly Dictionary<double, Shaft> lqLive = new Dictionary<double, Shaft>();
+        /// <summary>Mũi thêm chỉ ở hình (mỗi đợt sim 4 mũi, hình 7 mũi: chủ dự án chốt 23:50 29/12/2026), bám mũi thật, không có lóe trúng riêng</summary>
+        readonly List<Shaft> lqDeco = new List<Shaft>();
+        readonly List<Shaft> lqFresh = new List<Shaft>();
         readonly List<double> lqGone = new List<double>();
         readonly Dictionary<double, float> lqOwnerT = new Dictionary<double, float>();
         /// <summary>Kiểu mũi vàng kim (dựng lại theo LuuQuangFxSettings khi chưa có mũi nào đang bay, để chỉnh Inspector thấy ngay)</summary>
         readonly KiStyle lqStyle = new KiStyle();
 
-        /// <summary>Tầng của lần tung đang chạy (người chơi), tầng gieo trước CastEvent, đồng hồ riêng, giây từ lúc tung, quãng tới mục tiêu (ô)</summary>
-        int lqTier, lqTierNext; float lqClock, lqCast = -1, lqCastDur = 4, lqAim = 4;
+        /// <summary>Tầng của lần tung đang chạy (người chơi), tầng gieo trước CastEvent, đồng hồ riêng, giây từ lúc tung</summary>
+        int lqTier, lqTierNext; float lqClock, lqCast = -1, lqCastDur = 4;
 
         const int LQ_HIT = 0, LQ_ARC = 1, LQ_BLADE = 2;
         sealed class LqFx
@@ -74,9 +78,6 @@ namespace LacKiem.Runtime
             var p = g.Player;
             lqTier = DevTier > 0 ? DevTier : lqTierNext; lqTierNext = 0; DevTier = 0;
             lqCast = 0; lqCastDur = (float)Math.Max(0.5, p.CastDur); lqOwnerT.Remove(p.Id);
-            // Quãng tới mục tiêu lúc tung: mũi hạ chéo từ độ cao rời dây tới đúng chỗ đó (không có mục tiêu thì 4 ô)
-            lqAim = 4;
-            foreach (var m in g.Mobs) if (m.Id == p.Target) { lqAim = Mathf.Clamp((float)Math.Sqrt((m.X - p.X) * (m.X - p.X) + (m.Y - p.Y) * (m.Y - p.Y)), 1.2f, 8f); break; }
         }
 
         void LqTierEvent(SkillUpEvent su)
@@ -88,7 +89,10 @@ namespace LacKiem.Runtime
         /// <summary>Jx2FxView bỏ hình ra chiêu gốc JX2 của chiêu này (Lưu Quang: fx0342 là bao sáng trắng tím trùm người cưỡi, vầng cung thay lúc mỗi đợt rời dây)</summary>
         public static bool OwnsCast(string skill) => skill == LUUQUANG && !LQ.keepJx2Fly;
 
-        /// <summary>Mũi Lưu Quang mới: Shaft kiểu vàng kim, độ cao rời dây, độ hạ chéo tới mục tiêu, tầng, vầng cung của đợt</summary>
+        /// <summary>Số giả ngẫu nhiên 0..1 ổn định theo id đạn và khóa k (so le trong đợt không đổi giữa các khung)</summary>
+        static float LqHash(double a, int k) { float x = Mathf.Sin((float)(a % 10007.0) * 12.9898f + k * 78.233f) * 43758.5453f; return x - Mathf.Floor(x); }
+
+        /// <summary>Mũi Lưu Quang mới: Shaft kiểu vàng kim bay ngang ở độ cao rời dây, giãn làn, so le, tầng, vầng cung của đợt</summary>
         Shaft TakeLq(Game g, double id, double owner, double dir, double ox, double oy, double ux, double uy, float v, float age0)
         {
             var s = LQ;
@@ -101,12 +105,21 @@ namespace LacKiem.Runtime
             // Người chơi cưỡi ngựa: hình JX2 nhảy bật ra sau lưng ngựa nên chỗ rời dây lùi mountBack ô (tuổi ảo cộng thêm cho dải khói khớp)
             float mb = player && g.Riding ? Mathf.Max(0, s.mountBack) : 0;
             if (mb > 0) { sh.Ox -= ux * mb; sh.Oy -= uy * mb; sh.Hx = sh.Ox; sh.Hy = sh.Oy; sh.Age0 += mb / sh.V; }
-            sh.Drop = player ? Mathf.Max(0, sh.Lift0 - s.aimLift) / Mathf.Max(1, lqAim + mb) : s.dropPerTile;
+            // Bay thẳng ngang trên không suốt đường bay (chủ dự án chốt 23:50 29/12/2026: không hạ chéo xuống đất)
+            sh.Drop = 0;
             // Giãn làn chỉ ở hình (chủ dự án chốt 21:10 29/12/2026, thêm 10%): độ lệch ngang so với người bắn nhân laneSpread, đường bay sim giữ nguyên
             if (player && s.laneSpread != 1)
             {
                 double lat = (ox - g.Player.X) * -uy + (oy - g.Player.Y) * ux, ex = lat * (s.laneSpread - 1);
                 sh.LatX = -uy * ex; sh.LatY = ux * ex; sh.Ox += sh.LatX; sh.Oy += sh.LatY; sh.Hx += sh.LatX; sh.Hy += sh.LatY;
+            }
+            // So le trong đợt (chùm tên, không phải hàng rào): lệch ngang, lệch trước sau nhẹ, ổn định theo id đạn
+            if (player && id >= 0)
+            {
+                double jl = (LqHash(id, 1) - 0.5) * 2 * s.jitterLat;
+                sh.Lead = (LqHash(id, 2) - 0.5) * 2 * s.jitterLead;
+                sh.LatX += -uy * jl; sh.LatY += ux * jl; sh.Ox += -uy * jl; sh.Oy += ux * jl;
+                sh.Hx = sh.Ox + ux * sh.Lead; sh.Hy = sh.Oy + uy * sh.Lead;
             }
             LqVolley(g, sh, player);
             return sh;
@@ -180,13 +193,51 @@ namespace LacKiem.Runtime
                         n = TakeLq(g, pr.Id, pr.Owner, JsMath.Atan2(pr.Vy, pr.Vx), ox, oy, ux, uy, (float)v, (float)(back / v));
                         if (n == null) continue;
                         lqLive[pr.Id] = n;
+                        if (g.Player != null && pr.Owner == g.Player.Id) lqFresh.Add(n);
                     }
                     n.Seen = true; n.Pierce = pr.Pierce;
-                    n.Hx = pr.X + pr.Vx * App.DT * al + n.LatX; n.Hy = pr.Y + pr.Vy * App.DT * al + n.LatY;
+                    n.Hx = pr.X + pr.Vx * App.DT * al + n.LatX + n.Ux * n.Lead; n.Hy = pr.Y + pr.Vy * App.DT * al + n.LatY + n.Uy * n.Lead;
                 }
+            if (lqFresh.Count > 0) { LqDecorate(g); lqFresh.Clear(); }
             lqGone.Clear();
             foreach (var kv in lqLive) if (!kv.Value.Seen) lqGone.Add(kv.Key);
             foreach (var id in lqGone) { EndShaft(lqLive[id]); lqLive.Remove(id); }
+            // Mũi thêm theo mũi thật: cùng tiến, mũi thật dừng (trúng, hết quãng) thì dừng theo
+            foreach (var d in lqDeco)
+            {
+                if (d.End >= 0) continue;
+                var sb = d.Sib; bool gone = sb == null || sb.Id != d.SibId;
+                if (!gone) { d.Hx = sb.Hx + d.DLatX + d.Ux * (d.Lead - sb.Lead); d.Hy = sb.Hy + d.DLatY + d.Uy * (d.Lead - sb.Lead); }
+                if (gone || sb.End >= 0) EndShaft(d);
+            }
+        }
+
+        /// <summary>
+        /// Đợt mũi thật vừa thấy của người chơi (cùng một nhịp sim): thêm mũi chỉ ở hình cho đủ perWave mũi mỗi đợt 4 mũi sim (2 mũi thì 4, 3 thì 5),
+        /// đặt vào khe giữa các mũi thật (thừa thì ra ngoài mép), lệch ngang, lệch trước sau ổn định theo id đạn
+        /// </summary>
+        void LqDecorate(Game g)
+        {
+            var s = LQ; var p = g.Player; int n = lqFresh.Count;
+            int extra = Mathf.RoundToInt(n * s.perWave / 4f) - n; if (extra <= 0) return;
+            var a0 = lqFresh[0]; double ux = a0.Ux, uy = a0.Uy;
+            double Lat(Shaft x) => (x.Ox - p.X) * -uy + (x.Oy - p.Y) * ux;
+            lqFresh.Sort((x, y) => Lat(x).CompareTo(Lat(y)));
+            for (int k = 0; k < extra; k++)
+            {
+                Shaft sb; double want;
+                if (k < n - 1) { sb = lqFresh[k]; want = (Lat(lqFresh[k]) + Lat(lqFresh[k + 1])) / 2; }
+                else if ((k - (n - 1)) % 2 == 0) { sb = lqFresh[n - 1]; want = Lat(sb) + 0.32; }
+                else { sb = lqFresh[0]; want = Lat(sb) - 0.32; }
+                double key = sb.Id * 7 + k;
+                double dl = want - Lat(sb) + (LqHash(key, 3) - 0.5) * 2 * s.jitterLat;
+                var d = TakeShaft(g, -1, sb.Dir, sb.Ox - uy * dl, sb.Oy + ux * dl, ux, uy, true, sb.V, sb.Age0, lqStyle, s.maxNeedles);
+                if (d == null) return;
+                d.Owner = sb.Owner; d.Lift0 = d.Lift = sb.Lift0; d.Drop = 0; d.Tier = sb.Tier; d.Pierce = sb.Pierce;
+                d.Lead = (LqHash(key, 4) - 0.5) * 2 * s.jitterLead; d.Sib = sb; d.SibId = sb.Id; d.DLatX = -uy * dl; d.DLatY = ux * dl;
+                d.Hx = sb.Hx + d.DLatX + ux * (d.Lead - sb.Lead); d.Hy = sb.Hy + d.DLatY + uy * (d.Lead - sb.Lead);
+                lqDeco.Add(d);
+            }
         }
 
         /// <summary>Mỗi khung sau khi vẽ kho mũi: đồng hồ riêng, vầng cung, lóe trúng, lưỡi Ảnh Đao</summary>
@@ -386,7 +437,7 @@ namespace LacKiem.Runtime
         /// <summary>Xóa phần Lưu Quang (KiClear đã trả mọi mũi trong kho chung)</summary>
         void LqClear()
         {
-            lqLive.Clear(); lqOwnerT.Clear();
+            lqLive.Clear(); lqOwnerT.Clear(); lqDeco.Clear(); lqFresh.Clear();
             foreach (var f in lqFx) FreeLqFx(f);
             lqFx.Clear();
             lqCast = -1; lqTierNext = 0;

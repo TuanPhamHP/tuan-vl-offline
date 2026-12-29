@@ -2510,8 +2510,8 @@ namespace LacKiem.Runtime
 
         /// <summary>
         /// Lưu Quang Tuyệt Ảnh Tiễn cấp tối đa (9 đợt nối đuôi, mỗi đợt 4 kim song song) bắn hình nhân gần nhất: bốn cảnh (Cao, Cao ép hình tầng 3
-        /// Quang Duệ Ảnh Đao, Cao ép hình tầng 2 Lưu Quang Tứ Tán, Trung bình), mỗi cảnh 16 khung theo nhịp thật của lần ra đòn tới khoảng 1 giây
-        /// sau đợt cuối, khung cắt nâng lên để thấy người bắn đang nhảy trên cao. Ép tầng (LightningFx.DevTier) chỉ đổi hình, sim không biết
+        /// Quang Duệ Ảnh Đao, Cao ép hình tầng 2 Lưu Quang Tứ Tán, Trung bình), mỗi cảnh chụp dày mỗi 0,05 giây suốt loạt tới khoảng 0,45 giây
+        /// sau đợt cuối, khung cắt nâng lên để thấy người bắn đang nhảy và đường bay ngang trên cao. Ép tầng (LightningFx.DevTier) chỉ đổi hình, sim không biết
         /// </summary>
         IEnumerator BowLuuQuang(App app, LacKiem.Sim.Game g, string stem)
         {
@@ -2534,7 +2534,7 @@ namespace LacKiem.Runtime
                     {
                         double a = deg * Math.PI / 180, tx = pp.X + Math.Cos(a) * 6, ty = pp.Y + Math.Sin(a) * 6; bool ok = true;
                         for (double d2 = 0.5; d2 <= 8.5 && ok; d2 += 0.25) ok = Free(pp.X + Math.Cos(a) * d2, pp.Y + Math.Sin(a) * d2);
-                        for (int r = 0; r < 8 && ok; r++) ok = Free(tx + Math.Cos(r * Math.PI / 4) * 2, ty + Math.Sin(r * Math.PI / 4) * 2);
+                        for (int r = 0; r < 8 && ok; r++) ok = Free(tx + Math.Cos(r * Math.PI / 4) * 1.2, ty + Math.Sin(r * Math.PI / 4) * 1.2);
                         if (!ok) continue;
                         t.X = tx; t.Y = ty; t.Path?.Clear(); break;
                     }
@@ -2560,14 +2560,17 @@ namespace LacKiem.Runtime
                 double c0 = g.C.Clock - g.Player.StateT; var shots = new System.Collections.Generic.List<Texture2D>();
                 var sd = g.SkillAt("jx744"); var bs = sd.Beats; float cd = (float)g.Player.CastDur; float B(int i) => (float)bs[Math.Min(i, bs.Length - 1)].At * cd;
                 int nb = bs.Length - 1;
-                var times = new[] { B(0) - 0.05f, B(0) + 0.02f, B(0) + 0.05f, B(0) + 0.09f, B(1) + 0.04f, B(2) + 0.07f, B(3) + 0.03f, B(4) + 0.1f,
-                    B(5) + 0.05f, B(6) + 0.08f, B(nb), B(nb) + 0.04f, B(nb) + 0.1f, B(nb) + 0.25f, B(nb) + 0.5f, B(nb) + 1.0f };
+                // Chụp dày suốt loạt (mỗi 0,05 giây từ ngay trước đợt đầu tới sau đợt cuối) để chọn lúc đợt đầu vừa bay ra, lúc 2–3 đợt nối nhau,
+                // lúc trên màn nhiều đợt nhất
+                var tl = new System.Collections.Generic.List<float>();
+                for (float t0 = B(0) - 0.03f; t0 <= B(nb) + 0.45f; t0 += 0.05f) tl.Add(t0);
+                var times = tl.ToArray();
                 Debug.Log($"[LK luuquang] {tag}: ra đòn {cd:0.000} giây, {bs.Length} đợt × {sd.Count} kim, cưỡi {g.Riding}, ép tầng {tier}, cách hình nhân {Math.Sqrt((t.X - g.Player.X) * (t.X - g.Player.X) + (t.Y - g.Player.Y) * (t.Y - g.Player.Y)):0.0} ô");
                 for (int i = 0; i < times.Length; i++)
                 {
                     // Giữ hình nhân đầy máu: dưới 40 phần trăm thì Thử võ công hồi đầy và hiện hình hồi máu, che hiệu ứng đang soi
                     guard = 0; while (g.C.Clock - c0 < times[i] && guard++ < 900) { foreach (var m in g.Mobs) if (m.Def?.Id == "honhan") m.Hp = m.St.HpMax; yield return null; }
-                    var tex = BowGrabAt(app, Iso.W(mx, my, 1.4f)); shots.Add(tex);
+                    var tex = BowGrabAt(app, Iso.W(mx, my, 1.9f)); shots.Add(tex);
                     System.IO.File.WriteAllBytes($"{stem}_luuquang_{tag}_{i:00}.png", tex.EncodeToPNG());
                     Debug.Log($"[LK luuquang] {tag} khung {i:00} mốc {times[i]:0.00}s, giờ game {g.C.Clock - c0:0.000}s, đạn {g.Projs.Count}, trạng thái {g.Player.State}");
                 }

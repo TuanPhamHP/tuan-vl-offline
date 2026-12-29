@@ -66,6 +66,11 @@ namespace LacKiem.Runtime
             public Tile Shadow, Glow, Core, Halo, Light, Ring, Ring2, Shock;
             /// <summary>Lõi sáng bên trong đầu mũi tên mềm (Lưu Quang bản 5, Liên Xạ bản 6); độ lệch ngang thêm của hình (ô, giãn làn chỉ ở hình)</summary>
             public Tile Inner; public double LatX, LatY;
+            /// <summary>
+            /// Mũi Lưu Quang: đầu mũi hình lệch trước (dương) hay sau (âm) đầu đạn sim chừng này ô (so le trong đợt); mũi thêm chỉ ở hình bám mũi
+            /// thật Sib (id SibId), lệch ngang DLatX, DLatY so với nó
+            /// </summary>
+            public double Lead, SibId, DLatX, DLatY; public Shaft Sib;
         }
         readonly Dictionary<double, Shaft> live = new Dictionary<double, Shaft>();
         readonly List<Shaft> shafts = new List<Shaft>();
@@ -179,7 +184,7 @@ namespace LacKiem.Runtime
             if (player && st == null) fin = LxRelease(out up, out lane);
             var sh = shaftFree.Count > 0 ? shaftFree.Pop() : new Shaft();
             sh.Id = id; sh.Dir = dir; sh.Ox = ox; sh.Oy = oy; sh.Ux = ux; sh.Uy = uy; sh.Hx = ox; sh.Hy = oy; sh.Flown = 0; sh.V = Mathf.Max(1, v); sh.Age0 = age0;
-            sh.St = st; sh.Drop = 0; sh.Tier = 0; sh.Owner = 0; sh.LatX = 0; sh.LatY = 0;
+            sh.St = st; sh.Drop = 0; sh.Tier = 0; sh.Owner = 0; sh.LatX = 0; sh.LatY = 0; sh.Lead = 0; sh.Sib = null; sh.SibId = 0; sh.DLatX = 0; sh.DLatY = 0;
             sh.Fin = fin; sh.Up = up; sh.Player = player; sh.Scale = st != null ? st.Size : fin ? (up ? s.finisherUpScale : s.finisherScale) : 1;
             sh.Lift = s.arrowHeight + lane * s.laneStep; sh.Lift0 = player && g.Player != null ? (g.Riding ? s.mountLift : s.footLift) + lane * s.laneStep : sh.Lift;
             sh.Age = 0; sh.End = -1; sh.Ring2T = -1; sh.Phase = R01() * 6.283f; sh.Phase2 = R01() * 6.283f; sh.Seen = true; sh.Pierce = false;
@@ -289,6 +294,7 @@ namespace LacKiem.Runtime
                     var sh = shafts[i];
                     if (sh.Id >= 0 && live.TryGetValue(sh.Id, out var lv) && lv == sh) live.Remove(sh.Id);
                     if (sh.Id >= 0 && lqLive.TryGetValue(sh.Id, out var lq) && lq == sh) lqLive.Remove(sh.Id);
+                    if (sh.Sib != null) lqDeco.Remove(sh);
                     FreeShaft(sh); shafts.RemoveAt(i);
                 }
             for (int i = kiHits.Count - 1; i >= 0; i--)
@@ -360,9 +366,11 @@ namespace LacKiem.Runtime
             Color cShadow = st?.Shadow ?? s.shadowColor, cRing = st?.Ring ?? s.ringColor, cGround = sh.Fin ? s.finisherGlow : st?.Ground ?? s.ribbonColor;
             // Dải khói lam nét cọ, sợi tím quấn lệch pha nửa vòng, vệt lõi trắng mảnh
             var r = sh.Rib;
-            int ng = RibPoints(sh, r.P[0], head, tGlow, unit, s, pA, 0, 1);
+            // Đầu mũi tên mềm: dải quầng, sợi quấn dừng ở giữa đầu mũi (đầu dải là mép vuông, đầu mũi mờ ra mép không che hết)
+            double rh = arrow && soft ? Math.Max(0, head - (st != null ? st.HeadLen : s.arrowLength * sc) * 0.45f * unit / Iso.GROUND) : head;
+            int ng = RibPoints(sh, r.P[0], rh, tGlow, unit, s, pA, 0, 1);
             ShowRib(r, 0, ng, s.ribbonWidth * unit * rs, tBand, 1, s.glowBoost, ord - 6, s.glowDarken);
-            int nw = FxLevel.Cur == FxLevel.THAP ? 0 : RibPoints(sh, r.P[2], head, tWisp, unit, s, pA, 3.1416f, 0.8f);
+            int nw = FxLevel.Cur == FxLevel.THAP ? 0 : RibPoints(sh, r.P[2], rh, tWisp, unit, s, pA, 3.1416f, 0.8f);
             ShowRib(r, 2, nw, s.wispWidth * unit * rs, tBand, 1, s.glowBoost, ord - 5, s.glowDarken * 0.6f);
             int nc = RibPoints(sh, r.P[1], head, tCore, unit, s, pA, 0, 1);
             ShowRib(r, 1, nc, s.coreWidth * unit * rs, texCore, 1, s.coreBoost, ord - 4, 0);
