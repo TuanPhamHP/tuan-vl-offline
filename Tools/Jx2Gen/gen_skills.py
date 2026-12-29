@@ -185,6 +185,32 @@ TIMELINE = os.path.expanduser('~/personal/jx2-skill-timeline')
 TL = {}    # id chiêu JX2 → bản ghi timeline (thời gian ra chiêu, lên tầng; main() nạp)
 LEARN = {}  # id chiêu JX2 → cấp học theo script sư phụ (jx2learn.py, main() nạp)
 DB = None  # jx2skill.Db, main() nạp
+# Cột UseAR của settings/skill/skills.txt server JX2 (engine SO2GameSvrD nạp vào m_params[0xE] ở 0x6A5CDE, ô trống là 1; hàm nhận đòn
+# 0x5B5083 bỏ hẳn bước gieo trúng trượt khi cột là 0). Chủ dự án chốt làm theo engine ngày 30/12/2026: SkillDef.UseAR, SkillUp.UseAR
+SERVER_SKILLS = os.path.expanduser('~/personal/jx2offline_tuan/extract/server/settings/skill/skills.txt')
+USEAR = {}  # id chiêu JX2 → 1 gieo trúng trượt, 0 luôn trúng (main() nạp)
+
+
+def load_usear(path=SERVER_SKILLS):
+    """Cột UseAR của skills.txt: id chiêu → 0 hay 1 (ô trống là 1 như engine). Tệp thiếu thì dừng, để không sinh mất cờ"""
+    lines = open(path, 'rb').read().split(b'\n')
+    head = lines[0].rstrip(b'\r').decode('ascii', 'replace').split('\t')
+    k_id, k_ar = head.index('ID'), head.index('UseAR')
+    out = {}
+    for ln in lines[1:]:
+        c = ln.rstrip(b'\r').split(b'\t')
+        if len(c) <= k_id: continue
+        try: sid = int(c[k_id])
+        except ValueError: continue
+        out[sid] = 0 if (c[k_ar].strip() if len(c) > k_ar else b'') == b'0' else 1
+    return out
+
+
+def use_ar(M, s):
+    """UseAR của chiêu game: theo chiêu JX2 gây sát thương thật của dạng gốc (nút gây sát thương đầu tiên của mô hình M, như engine lấy id
+    của KSkill phát đòn); mô hình không có nút gây sát thương thì lấy chính chiêu s"""
+    ids = M.get('dmg_ids') or [s['id']]
+    return USEAR.get(ids[0], 1)
 NOTES = {}  # id chiêu game → ghi chú quy đổi (ra_soat.py đọc lại qua gen_skills.notes())
 
 
@@ -436,6 +462,8 @@ def tiers_of(s, maxlv):
         if not (a and b):
             a, b = J.dmg_coef(owner, maxlv) or 0, J.dmg_coef(v, maxlv) or 0
         u = {'name': names.get(k) or re.sub(r'\s*\(chiêu \d\)\s*$', '', v['name']) + ' tầng %d' % (k + 1), 'k': round(b / a, 3) if a and b else 1, 'p': P}
+        # nhịp tầng là đòn của chiêu con (SubSkillNID): gieo trúng trượt theo cột UseAR của chiêu con (Liên Xạ Thuật 735 gieo, chiêu con 759 không)
+        u['use_ar'] = USEAR.get(v['id'], 1)
         # thức tầng cộng thẳng nhiều hơn thức gốc (damage_life Z: Tích Dương Kiếm Khí +3000, Xả Thân Thành Phật +500): SkillUp.Flat
         za, zb = J.dmg_z(owner, maxlv)[0] or 0, J.dmg_z(v, maxlv)[0] or 0
         if zb > za: u['flat'] = round(zb - za, 1)
@@ -730,6 +758,8 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False, sub_ba
               'Range = %s' % num(rng), 'Radius = %s' % num(round(max(1.0, rng - 0.4), 2) if kind == 'strike' else 0.5), 'Cd = 0', 'Mp = 0',
               'Cast = %s' % num(BASIC_CAST), 'Coef = %s' % num(BASIC_COEF)]
         if sid == 'jxb%d' % BOW_ROUTE: f.append('Fly = %s' % num(bow({'kind': 'bolt', 'range': rng})['fly']))
+        # đòn thường JX2 1–17 đều có UseAR 1 (gieo trúng trượt); giữ kiểm để bảng server đổi thì tệp sinh theo
+        if not USEAR.get(s['id'], 1): f.append('UseAR = false')
         f += [
               'Fx = "%s"' % (FX['strike'] if kind == 'strike' else ('petal' if dmg == 'noi' else 'arrow')), 'Color = "%s"' % color, 'Icon = "%s"' % ICON[kind], 'Desc = "Đòn thường."']
         return '            new SkillDef { ' + ', '.join(f) + ' },', kind
@@ -1005,6 +1035,8 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False, sub_ba
     if dmg and kind in ATTACK:
         dt = s.get('DamageType')
         if dt in (0, 1): f.append('Dmg = "%s"' % ('ngoai' if dt == 0 else 'noi'))
+    # Không gieo trúng trượt (cột UseAR = 0 của skills.txt, chủ dự án chốt 30/12/2026): Toái Kim Tiễn 741, Xuyên Vân Trụy Nguyệt Tiễn 427
+    if kind in ATTACK and not use_ar(hi, s): f.append('UseAR = false')
     if H: f.append('Hi = new SkillLv { ' + ', '.join(H) + ' }')
     fx = FX.get(kind)
     if fx is None: fx = ('petal' if dmg == 'noi' else 'arrow') if kind == 'bolt' else ('frost' if dmg == 'noi' else 'quake')
@@ -1025,11 +1057,14 @@ def skill_cs(s, sid, sect, branch, elem, color, dmg, unlock, basic=False, sub_ba
     ups = tiers_of(s, maxlv) if (kind in ATTACK or kind == 'buff') and not basic else []
     if kind == 'buff' and not G.get('ups'): ups = []
     if G.get('ups'):
-        ups = [dict(u, p=u.get('p') or (ups[i]['p'] if i < len(ups) else None), name=u.get('name') or (ups[i]['name'] if i < len(ups) else s['name'] + ' tầng %d' % (i + 2)))
+        ups = [dict(u, p=u.get('p') or (ups[i]['p'] if i < len(ups) else None), name=u.get('name') or (ups[i]['name'] if i < len(ups) else s['name'] + ' tầng %d' % (i + 2)),
+                    use_ar=u.get('use_ar', ups[i].get('use_ar', 1) if i < len(ups) else 1))
                for i, u in enumerate(G['ups'])]
     def up_extra(u):
         r = ''.join(', %s = %s' % (fk, 'true' if u[uk] is True else num(u[uk])) for uk, fk in (('flat', 'Flat'), ('push', 'Push'), ('all', 'All'), ('max_atk', 'MaxAtk'),
                     ('def_add', 'DefAdd'), ('splash_k', 'SplashK'), ('splash_r', 'SplashR'), ('wpn_mul', 'WpnMul')) if u.get(uk))
+        # chiêu con của tầng không gieo trúng trượt (cột UseAR = 0 của chiêu con; SkillUp.UseAR, Game.ResolveBeat, Game.UpDef)
+        if kind in ATTACK and u.get('use_ar', 1) == 0: r += ', UseAR = false'
         if u.get('attr_k'): r += ', AttrK = ' + jsmap6(u['attr_k'])
         if u.get('buff'): r += ', Buff = ' + buff_cs({a: b for a, b in u['buff'].items() if a != '_dur'}, u['buff'].get('_dur'), None)
         if u.get('extra'): r += ', Extra = ' + buff_cs({a: b for a, b in u['extra'].items() if a != '_dur'}, u['extra'].get('_dur'), False)
@@ -1341,6 +1376,8 @@ def main(write=True):
         for s0 in d0['skills']: ALL[s0['id']] = s0
     global DB
     DB = J.Db(SRC)
+    USEAR.update(load_usear())
+    print('UseAR của skills.txt: %d chiêu, %d chiêu không gieo trúng trượt' % (len(USEAR), sum(1 for v in USEAR.values() if not v)))
     # Timeline xuất chiêu đo trong GameServer (phiên source offline dựng, 23/12/2026): thời gian ra chiêu theo cấp
     for fn in glob.glob(os.path.join(TIMELINE, 'route-*.json')):
         for s0 in json.load(open(fn, encoding='utf-8'))['skills']:
@@ -1503,6 +1540,7 @@ def main(write=True):
     o.append('//   sát thương theo chiêu con NextSkillID (độ trễ tính từ lúc tung), skill_missle_num, MissleWaitTime, MissleGenerateData; vùng theo')
     o.append('//   nhịp khi đạn đứng yên sống nhiều lần missle_damage_interval; trạng thái từ level_data.state (thời gian skill_effect_persist_time')
     o.append('//   tính bằng giây, xác suất probability_factor_x); đẩy lùi, kéo về; HorseLimit; chiêu sát khí (cost_momentum) là chiêu cuối, Sk là số ô sát khí mỗi lần tung.')
+    o.append('//   UseAR = false: cột UseAR = 0 của settings/skill/skills.txt server (nút gây sát thương đầu tiên; tầng theo chiêu con), đòn không gieo trúng trượt.')
     o.append('// Cấp học: bảng SKILLS trong script sư phụ phía server (catalog/rules/skill-learn.json, Tools/Jx2Gen/jx2learn.py): Unlock là cấp')
     o.append('//   nhân vật cho cấp chiêu 1, Lv là cấp nhân vật cho từng cấp chiêu (quá mốc cuối sư phụ dạy thì mỗi cấp chiêu thêm tối đa 3 cấp),')
     o.append('//   Req là chiêu phải học trước (ReqAny: một trong số đó). Bộ chiêu chính là đúng các chiêu sư phụ dạy: biến thể Mật Tịch ẩn.')

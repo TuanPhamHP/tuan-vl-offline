@@ -386,8 +386,13 @@ namespace LacKiem.Core
         public bool? NoKill;
         /// <summary>Nhịp độc chỉ trừ máu khi người mang đang di chuyển (JX2 state_move_damage_life_per18: Truy Hồn ấn)</summary>
         public bool? MoveOnly;
-        /// <summary>Ngủ (JX2 state_sleep): như choáng (đi kèm Stun), bị đánh trúng thì tỉnh</summary>
+        /// <summary>Ngủ (JX2 state_sleep): như choáng (đi kèm Stun), bị đánh trúng thì tỉnh; đòn đánh vào người đang ngủ không gieo trúng trượt (Game.Hit)</summary>
         public bool? Sleep;
+        /// <summary>
+        /// Tê liệt (JX2 state_paralysis, engine SO2GameSvrD KSpecialAttribute::Palsy, bit 0 ô 0xA8): đi kèm Stun như trước; người mang ra đòn thì
+        /// Jx2Combat.PALSY_LOSE phần đòn mất (Game.Hit, chủ dự án chốt 30/12/2026)
+        /// </summary>
+        public bool? Palsy;
         /// <summary>
         /// Tan khi người mang bước đi (JX2 state_move_del_magic: miễn dịch của Tẩy Tủy Kinh, Đả Cẩu Côn Trận, Độ Nguyên Quyết), khi người mang
         /// tung chiêu khác, không tính đòn thường (CastDel: thế đứng Kỳ Môn Thuẫn), khi người mang ra đòn bất kỳ kể cả đòn thường (AtkDel: Độ
@@ -589,6 +594,11 @@ namespace LacKiem.Core
         /// <summary>Hiệu ứng xấu riêng của tầng, thời gian riêng, gắn thêm bên cạnh hiệu ứng gốc (Kim Chử Trấn Ma định thân 10 giây cộng Phá Ma Chú 60 giây)</summary>
         public Buff Extra;
         public SkillUp Clone() => (SkillUp)MemberwiseClone();
+        /// <summary>
+        /// Chiêu con của tầng có gieo trúng trượt không (cột UseAR của chiêu con JX2, như SkillDef.UseAR; Liên Xạ Thuật 735 gieo, chiêu con 759 thì
+        /// không): nhịp tầng dùng cờ này thay cho cờ của chiêu (Game.ResolveBeat, Game.UpDef)
+        /// </summary>
+        public bool UseAR = true;
         /// <summary>Xác suất lên tầng theo cấp chiêu của JX2 (phần tử i là cấp i + 1, cấp cao hơn mảng lấy phần tử cuối); null là 0. Lõi cộng thêm May Mắn</summary>
         public double[] P;
         public double At(double lv) => P == null || P.Length == 0 ? 0 : P[System.Math.Max(0, System.Math.Min(P.Length, (int)lv) - 1)];
@@ -718,6 +728,13 @@ namespace LacKiem.Core
         public double? Pen;
         /// <summary>Xác suất đòn này bỏ qua hoàn toàn né tránh của mục tiêu (phần, cộng với Stats.IgnDodge: Yêu quyết Bá Hoàng Đoạn, Game.JueIgnore)</summary>
         public double? IgnDodge;
+        /// <summary>
+        /// Đòn của chiêu có gieo trúng trượt không: cột UseAR của settings/skill/skills.txt server JX2 (engine SO2GameSvrD nạp vào m_params[0xE],
+        /// ô trống là 1; hàm nhận đòn 0x5B5083 bỏ hẳn bước gieo khi cột là 0). Chủ dự án chốt làm theo engine ngày 30/12/2026: false thì đòn luôn
+        /// trúng, không qua né, bùa né (Toái Kim Tiễn 741). Lấy theo chiêu JX2 gây sát thương thật của dạng gốc (Tools/Jx2Gen/gen_skills.py); nhịp
+        /// tầng dùng SkillUp.UseAR của chiêu con. Chiêu không có trong skills.txt (Tân Thủ, chiêu dựng riêng của quái, phó bản) giữ true
+        /// </summary>
+        public bool UseAR = true;
         /// <summary>Lực đánh luôn lấy mức tối đa (tầng chiêu SkillUp.MaxAtk đặt cờ này lên bản sao lúc lên tầng)</summary>
         public bool MaxAtk;
         /// <summary>

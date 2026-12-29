@@ -260,6 +260,9 @@ def states(s, lv, as_bad=False):
             elif ch is not None and ch < 1: other_ch = max(other_ch or 0, ch)
             # ngủ (state_sleep): như choáng, bị đánh thì tỉnh (Buff.Sleep)
             if m == 'state_sleep': bad['Stun'] = True; bad['Sleep'] = True
+            # tê liệt (state_paralysis, engine KSpecialAttribute::Palsy): vẫn như choáng, thêm Buff.Palsy để người mang ra đòn mất 25% đòn
+            # (Game.Hit, chủ dự án chốt 30/12/2026)
+            elif m == 'state_paralysis': bad['Stun'] = True; bad['Palsy'] = True
             elif m in CC_STUN: bad['Stun'] = True
             elif m == 'state_fetter': bad['Root'] = True
             # lời nguyền (Tâm Cổ): z = số giây × 65536 + phần nghìn xác suất mỗi giây rơi vào trạng thái ngẫu nhiên (Buff.Curse, CurseDur);
@@ -409,7 +412,7 @@ def states(s, lv, as_bad=False):
     note = None
     ch = None; bad2 = None
     if bad:
-        G3 = {'cc': ('Stun', 'Root', 'Sleep', 'Silence'), 'qg': ('NoQg',), 'bl': ('Bleed',)}
+        G3 = {'cc': ('Stun', 'Root', 'Sleep', 'Palsy', 'Silence'), 'qg': ('NoQg',), 'bl': ('Bleed',)}
         P = [(g, [k for k in ks if k in bad]) for g, ks in G3.items()]
         P = [(g, ks) for g, ks in P if ks]
         ot = [k for k in bad if not any(k in ks for ks in G3.values())]
@@ -641,6 +644,8 @@ def model(db, s, lv):
         for j in range(per): hits.append((t + mi['wait'] + j * step, c))
     hits.sort()
     M['hits_raw'] = hits; M['base_c'] = base_c; M['zone'] = zone
+    # id các nút gây sát thương, hiệu ứng xấu theo thứ tự: cột UseAR của nút đầu là cờ gieo trúng trượt của chiêu (gen_skills.use_ar)
+    M['dmg_ids'] = [x['id'] for x, _ in dmg_nodes]
     M['attr_k'] = next((k for k in (attr_k(x, lv, ('damage',), ('damage_life',)) for x, _ in dmg_nodes) if k), None)
     # phần theo công vũ khí của nút gây sát thương đầu tiên có F (Yên Vũ Mê Li: F ở chiêu con 1821)
     M['wpn_k'] = next((w for w in (wpn_k(x, lv) for x, _ in dmg_nodes) if w), 0)
