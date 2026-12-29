@@ -212,7 +212,7 @@ namespace LacKiem.Data
             ["state_knockdown_immune"] = ("ccRes", 1), ["state_paralysis_immune"] = ("ccRes", 1), ["state_vertigo_immune"] = ("ccRes", 1),
             ["state_fetter_immune"] = ("ccRes", 1), ["state_confusion_immune"] = ("ccRes", 1), ["state_sleep_immune"] = ("ccRes", 1),
             ["state_poison_defence"] = ("dotRed", 1), ["state_ignore_poison_damage"] = ("dotRed", 1),
-            ["state_medicine_time_increase"] = ("healIn", 1), ["state_inc_exp_gain"] = ("xpP", 1),
+            ["state_medicine_time_increase"] = ("potDur", 1), ["state_inc_exp_gain"] = ("xpP", 1),
             ["state_add_strength"] = ("coluc", 1), ["state_add_energy"] = ("noinang", 1), ["state_add_vitality"] = ("thechat", 1),
             ["state_add_dexterity"] = ("phanxa", 1), ["state_add_observe"] = ("cambien", 1), ["state_add_allability"] = ("allPot5", 1),
             // Đợt 7b: chỉ số mới ở lõi (Stats.Thorns, Pen, HalfDmg, ManaCost, ManaLeech, KillHp, KillMp)
@@ -311,7 +311,7 @@ namespace LacKiem.Data
             ["res_tho"] = D("Kháng thổ", true, l => 0.03 + l * 0.0008), ["res"] = D("Kháng ngũ hành", true, l => 0.02 + l * 0.0006),
             ["hpRegP"] = D("Mỗi 10 giây hồi sinh lực", true, l => 0.004 + l * 0.0001), ["mpRegP"] = D("Mỗi 10 giây hồi nội lực", true, l => 0.004 + l * 0.0001),
             ["ccRes"] = D("Kháng khống chế", true, l => 0.02 + l * 0.0006), ["dotRed"] = D("Giảm độc sát", true, l => 0.03 + l * 0.001),
-            ["healIn"] = D("Hiệu quả thương dược", true, l => 0.03 + l * 0.001), ["xpP"] = D("Kinh nghiệm nhận", true, l => 0.03 + l * 0.0008),
+            ["healIn"] = D("Hiệu quả thương dược", true, l => 0.03 + l * 0.001), ["potDur"] = D("Hiệu quả thương dược", true, l => 0.03 + l * 0.001), ["xpP"] = D("Kinh nghiệm nhận", true, l => 0.03 + l * 0.0008),
             // Tiềm năng: trần như dòng tiềm năng cũ; Tất cả thuộc tính cộng mỗi tiềm năng nửa dòng đơn lẻ (5 tiềm năng ghép JX2, bản Cao cả 8)
             ["coluc"] = D("Sức Mạnh", false, l => 2 + l * 0.5), ["noinang"] = D("Nội Công", false, l => 2 + l * 0.5),
             ["thechat"] = D("Dẻo Dai", false, l => 2 + l * 0.5), ["khihai"] = D("Khí Hải", false, l => 2 + l * 0.5),

@@ -126,16 +126,22 @@ namespace LacKiem.Tests
         }
 
         [Test]
-        public void HoiPhucSinhLucTuDongDoVanChay()
+        public void HieuQuaThuongDuocKeoDaiThoiGianThuoc()
         {
-            // Không tiềm năng nào còn đổ điểm vào healIn, nhưng dòng thương dược trên đồ vẫn đi đường cong trần 80%
+            // Dòng đồ "Hiệu quả thương dược" là kéo dài thời gian thuốc (chủ dự án chốt 29/12/2026), cả khóa mới potDur lẫn khóa cũ healIn của món đã lưu;
+            // không còn tăng hồi phục sinh lực nhận được
             var g = Clean(); var c = g.C;
-            c.Equip["ring"] = new Item { Id = 90001, Slot = "ring", Lvl = 1, Q = 0, Dur = 100, DurMax = 100, Affix = new List<Affix> { new Affix { K = "healIn", V = 0.1 } } };
+            c.Equip["ring"] = new Item { Id = 90001, Slot = "ring", Lvl = 1, Q = 0, Dur = 100, DurMax = 100, Affix = new List<Affix> { new Affix { K = "potDur", V = 0.1 }, new Affix { K = "healIn", V = 0.05 } } };
             g.Refresh(); var p = g.Player;
-            Assert.AreEqual(Attrs.Curve(Attrs.RatingOf(0.1, 0.8), 0.8), p.St.HealIn, 1e-9); Assert.Greater(p.St.HealIn, 0.08);
-            Assert.AreEqual(0, p.St.MpHealIn, 1e-12, "dòng thương dược không vào hồi phục nội lực");
-            p.Hp = 1; typeof(Game).GetMethod("HealPlayer", NP).Invoke(g, new object[] { 1000.0 });
-            Assert.AreEqual(1 + Math.Min(1000 * (1 + p.St.HealIn), p.St.HpMax - 1), p.Hp, 1e-6);
+            Assert.AreEqual(0.15, p.St.PotDur, 1e-9); Assert.AreEqual(0, p.St.HealIn, 1e-12); Assert.AreEqual(0, p.St.MpHealIn, 1e-12);
+            var d = Economy.Pot("hp", 0); Assert.IsNotNull(d); Assert.IsFalse(d.Full);
+            var r = Economy.PotRates(d, false, p.St.HpMax, p.St.MpMax, 1);
+            double dur = (double)typeof(Game).GetMethod("DrinkOn", NP).Invoke(g, new object[] { p, d, "hp", false, 1.0 });
+            Assert.AreEqual(r.Dur * 1.15, dur, 1e-9);
+            var b = p.Buffs.Find(x => x.Id == "thuoc-hp"); Assert.IsNotNull(b);
+            Assert.AreEqual(r.Dur * 1.15, b.T.Value, 1e-9); Assert.AreEqual(r.HpS, b.HotHp.Value, 1e-9, "hồi mỗi giây giữ nguyên");
+            // Trần gấp đôi thời gian
+            c.Equip["ring"].Affix[0].V = 5; g.Refresh(); Assert.AreEqual(Economy.POT_DUR_MAX, p.St.PotDur, 1e-9);
         }
 
         [Test]

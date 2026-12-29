@@ -177,6 +177,11 @@ namespace LacKiem.Core
         /// </summary>
         public double MpHealIn;
         /// <summary>
+        /// Kéo dài thời gian thương dược (dòng đồ "Hiệu quả thương dược", state_medicine_time_increase; chủ dự án chốt 29/12/2026: hiệu quả
+        /// thương dược là kéo dài thời gian, không phải tăng lượng hồi): bình hồi dần kéo dài thêm PotDur lần thời gian, hồi mỗi giây giữ nguyên
+        /// </summary>
+        public double PotDur;
+        /// <summary>
         /// Bốn tiềm năng tự phân mới (docs/thiet-ke/tiem-nang.md mục 9, phần): Ý Chí rút ngắn thời gian hiệu ứng xấu mình chịu (CcDur); Linh Thức tăng
         /// tỉ lệ gây hiệu ứng (EffHit: nhân vào xác suất của chiêu, trừ thẳng vào kháng khống chế của mục tiêu), kéo dài hiệu ứng gây ra (EffDur), xuyên
         /// kháng ngũ hành (ResPen). Thân Ảnh cộng vào CritDRes, DodgeR, AccR có sẵn. Quái để 0

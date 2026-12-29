@@ -70,7 +70,7 @@ namespace LacKiem.Tests
         {
             var vip = Made("ring", 60, "jx18", "coluc", "phanxa", "hpP");
             // Ba dòng phụ ở cấp dòng thấp, lăn thấp: không nhánh nào cần
-            var rac = Made("ring", 60, "jx18", 2, 0, "staminaPt", "healIn", "dotRed");
+            var rac = Made("ring", 60, "jx18", 2, 0, "staminaPt", "potDur", "dotRed");
             Assert.AreEqual(GearBrain.VIP, GearBrain.BestOf(vip).Fit.Grade);
             Assert.AreEqual(GearBrain.RAC, GearBrain.BestOf(rac).Fit.Grade, "nhánh hợp nhất " + GearBrain.BestOf(rac).Branch);
             double pv = Game.MarketBase(vip), pr = Game.MarketBase(rac);

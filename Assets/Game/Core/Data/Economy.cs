@@ -264,6 +264,8 @@ namespace LacKiem.Data
         public const double POT_TICKS = 18.0 / 8;
         /// <summary>Giá Dược sư bằng giá tiệm 30 của JX2 (đồng) nhân hệ số này, như mọi tiệm JX2 của game (Jx2Shops.cs)</summary>
         public const double POT_PRICE_K = 10.24;
+        /// <summary>Trần kéo dài thời gian thương dược từ dòng đồ (Stats.PotDur): gấp đôi thời gian [Đ]</summary>
+        public const double POT_DUR_MAX = 1;
         static double JxPrice(double dong) => Math.Round(dong * POT_PRICE_K);
         /// <summary>Ô atlas jx2goods đầu tiên của 16 bình (gen_goods.py POT_FIRST_CELL): sinh lực, nội lực, cả hai theo cấp rồi Cửu Chuyển</summary>
         public const int POT_CELL = 750;

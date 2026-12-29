@@ -256,8 +256,8 @@ namespace LacKiem.Runtime.UI
             KV2("Tốc chạy", "+" + GearUi.Pct(s.Speed / 4.3 - 1));
             KV2("Giảm hồi chiêu", GearUi.Pct(s.Cdr)); KV2("Kháng khống chế", GearUi.Pct(s.CcRes));
             KV2("Kháng ngũ hành", GearUi.Pct(s.Res != null ? s.Res["kim"] : 0));
-            // Hồi phục sinh lực nhận được chỉ từ dòng đồ; hồi phục nội lực nhận được từ Khí Hải (chủ dự án đổi 29/12/2026)
-            KV2("Hồi phục sinh lực nhận được", "+" + GearUi.Pct(s.HealIn)); KV2("Hồi phục nội lực nhận được", "+" + GearUi.Pct(s.MpHealIn));
+            // Hiệu quả thương dược (dòng đồ) kéo dài thời gian thuốc; hồi phục nội lực nhận được từ Khí Hải (chủ dự án chốt 29/12/2026)
+            KV2("Kéo dài thời gian thương dược", "+" + GearUi.Pct(s.PotDur)); KV2("Hồi phục nội lực nhận được", "+" + GearUi.Pct(s.MpHealIn));
             // Bốn tiềm năng tự phân mới (docs/thiet-ke/tiem-nang.md mục 9): Ý Chí giảm độc, rút ngắn hiệu ứng xấu; Linh Thức tăng hiệu ứng; Thân Ảnh giảm chí mạng nhận
             KV2("Giảm sát thương độc", GearUi.Pct(s.DotRed)); KV2("Rút ngắn hiệu ứng xấu", GearUi.Pct(s.CcDur));
             KV2("Tỉ lệ gây hiệu ứng", "+" + GearUi.Pct(s.EffHit)); KV2("Kéo dài hiệu ứng gây ra", "+" + GearUi.Pct(s.EffDur));

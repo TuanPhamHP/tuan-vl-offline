@@ -66,7 +66,7 @@ namespace LacKiem.Sim
                 case "proc_mdefrdown": case "proc_mdefdown": case "proc_mdefptdown": return NoiOf(branch) ? At(row, "defdown") : 0;
                 case "proc_poison": case "proc_slow": case "proc_atkslow": case "proc_stun": case "proc_root": case "proc_atkdown": return At(row, "proc");
                 case "killMp": return At(row, "mpRegP");
-                case "healIn": return At(row, "hpRegP");
+                case "healIn": case "potDur": return At(row, "hpRegP");
                 case "critD": return At(row, "crit");
                 case "allPot8": return At(row, "allPot5");
                 case "leech": return Math.Max(0, At(row, "halfDmg") - 1);
@@ -256,7 +256,7 @@ namespace LacKiem.Sim
         static readonly HashSet<string> OFF_POWER = new HashSet<string>
         {
             "burst", "tierP", "ccRes", "res", "res_kim", "res_moc", "res_thuy", "res_hoa", "res_tho", "fastRec", "retrRate", "manaCost", "mp", "mpP",
-            "mpRegP", "dotRed", "killMp", "manaLeech", "healIn", "staminaPt", "staminaP",
+            "mpRegP", "dotRed", "killMp", "manaLeech", "healIn", "potDur", "staminaPt", "staminaP",
         };
         /// <summary>Một điểm bộ não (trọng số 1 ở trần) của dòng lực chiến bỏ qua đáng chừng này phần lực chiến [Đ: dòng tốc thi triển ở trần, trọng số 5, ≈ +10%]</summary>
         public const double POWER_PT = 0.02;

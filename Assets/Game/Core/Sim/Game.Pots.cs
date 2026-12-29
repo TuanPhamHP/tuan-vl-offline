@@ -136,12 +136,14 @@ namespace LacKiem.Sim
                 a.Mp = a.St.MpMax; return 0;
             }
             var r = Economy.PotRates(d, pk, a.St.HpMax, a.St.MpMax, mpK);
+            // Hiệu quả thương dược (Stats.PotDur, dòng đồ): kéo dài thời gian hồi dần, hồi mỗi giây giữ nguyên nên tổng hồi tăng theo
+            double dur = r.Dur * (1 + a.St.PotDur);
             AddBuff(a, new Buff
             {
-                Id = "thuoc-" + k, Name = d.Name, T = r.Dur, Dur = r.Dur, Good = true, HotHp = r.HpS > 0 ? r.HpS : (double?)null, HotMp = r.MpS > 0 ? r.MpS : (double?)null,
+                Id = "thuoc-" + k, Name = d.Name, T = dur, Dur = dur, Good = true, HotHp = r.HpS > 0 ? r.HpS : (double?)null, HotMp = r.MpS > 0 ? r.MpS : (double?)null,
                 Color = k == "mp" ? "#7ab8ff" : k == "hm" ? "#d8a8ff" : "#ff7a6a",
             });
-            return r.Dur;
+            return dur;
         }
 
         /// <summary>Vì sao chưa mở được túi thuốc id (Data/PotBags.cs); null là mở được. Dòng, cấp chưa có trong hành trang cần một ô trống</summary>

@@ -459,7 +459,7 @@ namespace LacKiem.Sim
             public double Burst;
             // Dòng thuộc tính JX2 (Data/Jx2Attrs, đợt 7a): điểm sinh lực, nội lực, sát thương, phòng thủ; phần trăm tách ngoại, nội;
             // chính xác, né tránh theo điểm; kháng theo hệ; hồi theo % mỗi 10 giây; kháng khống chế, giảm độc, thương dược (phần)
-            public double Hp, Mp, Dmg, Pdef, Mdef, PatkP, PdefP, MdefP, AccR, DodgeR, Res, HpRegP, MpRegP, CcRes, DotRed, HealIn;
+            public double Hp, Mp, Dmg, Pdef, Mdef, PatkP, PdefP, MdefP, AccR, DodgeR, Res, HpRegP, MpRegP, CcRes, DotRed, HealIn, PotDur;
             // Kháng khống chế theo loại của tâm pháp (phần): choáng, định thân, đánh lui, giảm làm chậm
             public double CcStun, CcRoot, CcKnock, CcSlow;
             // Điểm hộ giáp ngoại công, nội công (JX2 state_physical_armor_add, state_magic_armor_add của tâm pháp nền: 50 hoặc 80)
@@ -511,7 +511,9 @@ namespace LacKiem.Sim
                     case "mpGuardK": MpGuardK = Math.Max(MpGuardK, v); break;
                     case "tierP": TierP += v; break;
                     case "dotRed": DotRed += v; break;
-                    case "healIn": HealIn += v; break;
+                    // Hiệu quả thương dược là kéo dài thời gian thuốc (chủ dự án chốt 29/12/2026); món lưu trước đó mang khóa cũ healIn của cùng dòng
+                    // (state_medicine_time_increase là nguồn healIn duy nhất của đồ) nên cũng tính vào PotDur
+                    case "healIn": case "potDur": PotDur += v; break;
                     case "thorns": Thorns += v; break;
                     case "pen": Pen += v; break;
                     case "halfDmg": HalfDmg += v; break;
@@ -827,6 +829,7 @@ namespace LacKiem.Sim
                 CcDur = Math.Min(CAPS.CcDur, cv(C_CCDUR)), EffHit = Math.Min(CAPS.EffHit, cv(C_EFFHIT)), EffDur = Math.Min(CAPS.EffDur, cv(C_EFFDUR)), ResPen = Math.Min(CAPS.ResPen, cv(C_RESPEN)),
                 // Khí Hải: tăng hồi phục nội lực nhận được (Game.MpIn nhân vào nội lực hồi từ nguồn ngoài)
                 MpHealIn = Math.Min(CAPS.MpHealIn, cv(C_MPHEALIN)),
+                PotDur = Math.Min(Economy.POT_DUR_MAX, p.PotDur),
                 Tier2 = Math.Min(CAPS.Tier2, cv(C_TIER2) + p.TierP), Tier3 = Math.Min(CAPS.Tier3, cv(C_TIER3) + p.TierP), Drop = cv(C_DROP) + (tt ? Tt("luck") : 0), LuckGold = cv(C_LUCKGOLD), Stone = cv(C_STONE), Qual = cv(C_QUAL),
                 // Hồi theo % mỗi 10 giây của đồ JX2: một phần mười mỗi giây
                 Leech = p.Leech + (tt ? Tt("leech") : 0),
