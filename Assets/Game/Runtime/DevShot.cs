@@ -742,6 +742,8 @@ namespace LacKiem.Runtime
             while (app.G == null || app.Hud == null) yield return null;
             var g = app.G;
             if (hudTour != null) { yield return Tour(app); yield break; }
+            // -lk-lock: tắt auto của ô lưu trước khi thần hành, không thì auto kéo nhân vật về thành, không còn hình nhân để khóa
+            if (hudLock && app.B != null && app.B.On) app.B.Stop();
             // Thần hành tới map -lk-fxmap; chuyến đi bị ngắt (bị đánh, đứng dậy) thì thôi sau 30 giây, chụp ở chỗ đang đứng (từng treo tới hết giờ)
             if (!string.IsNullOrEmpty(fxMap) && g.Map.Def.Id != fxMap && g.Travel(fxMap))
             {
@@ -1123,7 +1125,8 @@ namespace LacKiem.Runtime
             }
             if (hudLock)
             {
-                g.LockNext(); app.CastSlot("L");
+                if (g.LockNext() == 0) { g.CallDummies(); yield return new WaitForSecondsRealtime(1); g.LockNext(); }
+                app.CastSlot("L");
                 yield return new WaitForSecondsRealtime(0.6f);
                 Debug.Log("[LK hud] khóa " + g.LockTarget + ", đang đánh " + (g.Order != null ? g.Order.Target : 0));
             }
