@@ -123,5 +123,58 @@ namespace LacKiem.Tests
             Assert.AreEqual(it.Affix.Count, it2.Affix.Count);
             for (int i = 0; i < it.Affix.Count; i++) { Assert.AreEqual(it.Affix[i].J, it2.Affix[i].J); Assert.AreEqual(it.Affix[i].V, it2.Affix[i].V); }
         }
+
+        [Test]
+        public void DoDuongThanhKhongChamKhongGieoLai()
+        {
+            // Đồ dưỡng thành rút dòng theo bảng riêng (KimXa.RollLines): bộ não không chấm, không gieo lại dòng
+            int n = 0;
+            foreach (var p in KimXa.DUONG_THANH)
+            {
+                var t = Jx2Items.Get(p.Id); if (t == null) continue;
+                var it = Items.FromTpl(t, 6000 + n, "vodang", 3); n++;
+                Assert.IsFalse(GearBrain.HasLines(it), p.Id);
+                var before = it.Affix == null ? 0 : it.Affix.Count; var first = before > 0 ? it.Affix[0].V : 0;
+                GearBrain.Hunt(it, "daogia", GearBrain.PVE, 8);
+                Assert.AreEqual(before, it.Affix == null ? 0 : it.Affix.Count, p.Id);
+                if (before > 0) Assert.AreEqual(first, it.Affix[0].V, p.Id);
+                Assert.AreEqual(1, GearBrain.PriceK(it), p.Id);
+            }
+            Assert.That(n, Is.GreaterThan(10), "có mẫu dưỡng thành trong bảng đồ");
+        }
+
+        [Test]
+        public void AutoSimTinhDongLucChienBoQua()
+        {
+            // Lực chiến cũ không tính tốc thi triển, giảm độc; bộ não cộng theo trọng số nhánh (Đạo Gia: tốc thi triển 5, giảm độc 1)
+            var c = Chars.SimChar("Thử", LacKiem.Bot.BotConfig.DefaultBot()); var g = new Game(c, 3);
+            Assert.IsTrue(g.TestBoost("vodang", "daogia")); c.Lvl = 60; g.Refresh();
+            var a = Made("helm", 60, "daogia", "burst"); var b = Made("helm", 60, "daogia", "dotRed");
+            Assert.AreEqual(Chars.PowerWith(c, a), Chars.PowerWith(c, b), 1e-6, "lực chiến cũ như nhau");
+            Assert.That(GearBrain.PowerWith(c, a, GearBrain.PVE), Is.GreaterThan(GearBrain.PowerWith(c, b, GearBrain.PVE) * 1.05));
+        }
+
+        [Test]
+        public void BotChiMuaDoHopNhanhMinh()
+        {
+            var c = Chars.SimChar("Thử", LacKiem.Bot.BotConfig.DefaultBot()); c.Lvl = 40;
+            var g = new Game(c, 3) { GhOn = true }; for (int i = 0; i < 20; i++) { g.Tick(0.05); g.Events.Clear(); }
+            var noi = Made("ring", 60, "daogia", "noinang", "mpP", "mpRegP");
+            Game.GhLive dg = null, lech = null, buon = null;
+            foreach (var b in g.Gh)
+            {
+                if (b.S.Lvl < Skills.SECT_JOIN_LVL) continue;
+                bool rac = GearBrain.Rate(noi, b.Def.Branch, GearBrain.PVE).Grade == GearBrain.RAC && GearBrain.Rate(noi, b.Def.Branch, GearBrain.PVP).Grade == GearBrain.RAC;
+                if (b.Def.Branch == "daogia" && dg == null) dg = b;
+                else if (rac && b.Def.Trade < GiangHo.GEAR_RESELL && lech == null) lech = b;
+                else if (rac && b.Def.Trade >= GiangHo.GEAR_RESELL && buon == null) buon = b;
+            }
+            Assert.IsNotNull(dg, "có bot Đạo Gia từ cấp 10"); Assert.IsNotNull(lech); Assert.IsNotNull(buon);
+            Assert.AreEqual(GiangHo.GEAR_WANT[GearBrain.VIP], g.GhGearWant(dg, noi), "Đạo Gia thấy hàng đúng hệ");
+            Assert.AreEqual(0, g.GhGearWant(lech, noi), "bot lệch hệ không mua");
+            Assert.AreEqual(GiangHo.GEAR_WANT[GearBrain.RAC], g.GhGearWant(buon, noi), "bot buôn bán mua để bán lại");
+            // Món không có dòng ngẫu nhiên giữ như cũ
+            var plain = Items.FromTpl(Jx2Items.Get(noi.T), 77, "vodang"); Assert.AreEqual(1, g.GhGearWant(lech, plain));
+        }
     }
 }

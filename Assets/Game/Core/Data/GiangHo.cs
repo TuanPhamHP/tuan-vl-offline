@@ -80,6 +80,15 @@ namespace LacKiem.Data
         public const int STALL_ITEMS = 6, STALL_GOODS = 2, STALL_BUYS = 2, RARE_PER_DAY = 3;
         /// <summary>Giá sạp của món Cực phẩm nhân thêm (hàng hiếm giá cao)</summary>
         public const double RARE_K = 1.8;
+        /// <summary>
+        /// Bộ não đồ (docs/thiet-ke/bo-nao-do/3-thiet-ke.md mục 3): bot mua đồ có dòng ngẫu nhiên theo hạng của món với nhánh của nó, hệ số muốn
+        /// mua GEAR_WANT theo hạng Lệch hệ, Dùng tạm, Đúng hệ, nhân vào trọng số chọn người mua, giá hỏi mua (không quá giá thị trường) và giá
+        /// tối đa ở đấu giá. Món lệch hệ hay không mặc được thì chỉ bot máu buôn bán từ GEAR_RESELL mua để bán lại [Đ]
+        /// </summary>
+        public static readonly double[] GEAR_WANT = { 0.7, 1, 1.5 };
+        public const double GEAR_RESELL = 0.6;
+        /// <summary>Bot hiếu chiến (GhDef.War) từ mức này chọn dòng đồ theo PK, bot khác theo luyện công (bộ não đồ) [Đ]</summary>
+        public const double WAR_PVP = 0.5;
         /// <summary>Thu mua tinh thiết: giá mỗi khối (đồng), số khối mỗi đơn</summary>
         public const double IRON_BUY = 15, IRON_BUY_N = 2000;
         /// <summary>

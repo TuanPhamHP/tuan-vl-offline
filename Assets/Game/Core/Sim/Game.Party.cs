@@ -406,7 +406,8 @@ namespace LacKiem.Sim
             foreach (var sl in Items.SLOTS)
             {
                 var it = Items.MakeItem(rng, c.NextId++, sect, lv, Bots.GEAR_Q, sl, null, sl == "weapon" && wts.Count > 0 ? wts[0] : null);
-                Items.ApplyJx2(it, c.Gender, branch, true); c.Equip[sl] = it;
+                // Bộ não đồ: đồng đội săn đồ như người chơi thường (FighterBuild.TIERS[1].Hunt lần gieo), dòng hợp nhánh khi luyện công nhất
+                Items.ApplyJx2(it, c.Gender, branch, true); GearBrain.Hunt(it, branch, GearBrain.PVE, FighterBuild.TIERS[1].Hunt); c.Equip[sl] = it;
             }
             // Dương Gia đã bái sư cưỡi chiến mã như người chơi (chiêu Horse 2 cần chiến mã)
             Chars.BotWarHorse(c, 0);

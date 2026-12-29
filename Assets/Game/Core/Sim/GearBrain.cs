@@ -87,10 +87,13 @@ namespace LacKiem.Sim
             return hi > 0 ? Math.Max(-1.5, Math.Min(1.5, a.V / hi)) : Math.Sign(a.V);
         }
 
-        /// <summary>Món có dòng ngẫu nhiên kiểu JX2 (gieo theo phẩm chất) để chấm: đồ mẫu JX2 không theo bộ, có ít nhất một dòng mang cấp dòng</summary>
+        /// <summary>
+        /// Món có dòng ngẫu nhiên kiểu JX2 (gieo theo phẩm chất) để chấm: đồ mẫu JX2 không theo bộ, có ít nhất một dòng mang cấp dòng. Đồ dưỡng
+        /// thành (Kim Xà, Hào Hiệp, Thiên Hạ Vô Song…: dòng rút theo bảng dưỡng thành), Văn Sức, ngoại trang, Bát Quái có luật dòng riêng nên không chấm
+        /// </summary>
         public static bool HasLines(Item it)
         {
-            if (it?.Affix == null || it.T == null) return false;
+            if (it?.Affix == null || it.T == null || KimXa.IsDt(it) || VanSuc.Is(it) || ThoiTrang.Is(it) || BatQuai.Is(it)) return false;
             var t = Jx2Items.Get(it.T); if (t == null || t.Set != 0 || t.Line != null) return false;
             foreach (var a in it.Affix) if (a.L != null) return true;
             return false;
@@ -233,6 +236,46 @@ namespace LacKiem.Sim
             if (!HasLines(it)) return 1;
             var b = BestOf(it);
             return b.Branch == null ? PRICE_K[RAC] * (1 - PRICE_SPAN) : PriceKOf(b.Fit);
+        }
+
+        /* ---------- Auto của sim so đồ ---------- */
+        /// <summary>
+        /// Khóa dòng mà lực chiến (Chars.Power) không tính: tốc thi triển (Power chỉ tính tốc đánh), xác suất xuất chiêu, kháng, kháng khống chế,
+        /// thọ thương, nội lực (khiên nội lực, chiêu tốn nội lực), giảm độc, dòng kích hoạt khi đánh trúng
+        /// </summary>
+        static readonly HashSet<string> OFF_POWER = new HashSet<string>
+        {
+            "burst", "tierP", "ccRes", "res", "res_kim", "res_moc", "res_thuy", "res_hoa", "res_tho", "fastRec", "retrRate", "manaCost", "mp", "mpP",
+            "mpRegP", "dotRed", "killMp", "manaLeech", "healIn", "staminaPt", "staminaP",
+        };
+        /// <summary>Một điểm bộ não (trọng số 1 ở trần) của dòng lực chiến bỏ qua đáng chừng này phần lực chiến [Đ: dòng tốc thi triển ở trần, trọng số 5, ≈ +10%]</summary>
+        public const double POWER_PT = 0.02;
+        /// <summary>Điểm bộ não của các dòng lực chiến bỏ qua trên món it (dòng ngẫu nhiên theo phần trần, dòng cố định của mẫu tính đủ) với nhánh, chế độ</summary>
+        public static double Extra(Item it, string branch, int mode)
+        {
+            if (it?.T == null) return 0;
+            var t = Jx2Items.Get(it.T); if (t == null) return 0; double s = 0;
+            if (it.Affix != null) foreach (var a in it.Affix) if (a.L != null && (OFF_POWER.Contains(a.K) || a.K.StartsWith("proc_", StringComparison.Ordinal))) s += Weight(branch, mode, a.K) * Norm(a, t, it.Lvl);
+            foreach (var a in Jx2Attrs.FixedLive(t)) if (a?.K != null && (OFF_POWER.Contains(a.K) || a.K.StartsWith("proc_", StringComparison.Ordinal))) s += Weight(branch, mode, a.K) * Math.Sign(a.V);
+            return s;
+        }
+        /// <summary>
+        /// Lực chiến theo bộ não của nhân vật c mặc bộ đồ eq (null là đồ đang mặc): lực chiến Chars.Power nhân (1 + POWER_PT × tổng Extra của các
+        /// ô) theo nhánh của c. Auto của sim so đồ bằng số này (chủ dự án chốt 29/12/2026); auto trong game không tự mặc đồ
+        /// </summary>
+        public static double PowerOf(Char c, JsMap<Item> eq, int mode)
+        {
+            if (eq == null) eq = c.Equip;
+            double ex = 0; foreach (var kv in eq) if (kv.Value != null) ex += Extra(kv.Value, c.Branch ?? "", mode);
+            return Chars.Power(Chars.CalcStats(c, eq), c.Lvl, Skills.DmgOf(c.Sect, c.Branch)) * (1 + POWER_PT * Math.Max(0, ex));
+        }
+        /// <summary>PowerOf khi thay món it vào ô của nó</summary>
+        public static double PowerWith(Char c, Item it, int mode)
+        {
+            var eq = new JsMap<Item>();
+            foreach (var kv in c.Equip) eq[kv.Key] = kv.Value;
+            eq[Items.EquipSlot(c.Equip, it)] = it;
+            return PowerOf(c, eq, mode);
         }
 
         /* ---------- Bot săn đồ ---------- */

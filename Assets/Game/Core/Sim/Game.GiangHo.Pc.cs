@@ -327,13 +327,15 @@ namespace LacKiem.Sim
             var wts = Chars.WeaponTypesOf(c); string gender = d.Female ? "nu" : "nam";
             // Quỹ giang hồ (sạp ủy thác) nâng phẩm chất, cường hóa đồ cho bot chăm cày, hiếu chiến (GhBot.Gear, Plus)
             var gs = GhById(d.Id)?.S; double q = Math.Min(3, GiangHo.PC_GEAR_Q + (gs?.Gear ?? 0)), plus = gs?.Plus ?? 0;
+            // Bộ não đồ: dòng hợp nhánh nhất trong số lần gieo theo hạng (FighterTier.Hunt), bot hiếu chiến chọn theo PK, bot khác theo luyện công
+            int tier = GhById(d.Id) is GhLive gl ? GhTier(gl) : 0, mode = d.War >= GiangHo.WAR_PVP ? GearBrain.PVP : GearBrain.PVE;
             foreach (var sl in Items.SLOTS)
             {
                 var it = Items.MakeItem(rng, c.NextId++, sect, lv, q, sl, null, sl == "weapon" && wts.Count > 0 ? wts[0] : null);
-                Items.ApplyJx2(it, gender, branch, true); it.Plus = plus; c.Equip[sl] = it;
+                Items.ApplyJx2(it, gender, branch, true); GearBrain.Hunt(it, branch, mode, FighterBuild.TIERS[tier].Hunt); it.Plus = plus; c.Equip[sl] = it;
             }
             // Dương Gia đã bái sư cưỡi chiến mã như người chơi (chiêu Horse 2 cần chiến mã)
-            Chars.BotWarHorse(c, GhById(d.Id) is GhLive gl ? GhTier(gl) : 0);
+            Chars.BotWarHorse(c, tier);
             return c;
         }
 

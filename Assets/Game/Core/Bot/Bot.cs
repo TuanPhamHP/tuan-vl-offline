@@ -426,12 +426,13 @@ namespace LacKiem.Bot
             if (f.AutoEquip && g.Rev != equipRev)
             {
                 equipRev = g.Rev;
-                double now = Chars.CharPower(c); Item best = null; double bp = now + 1;
+                // So bằng lực chiến theo bộ não đồ (GearBrain.PowerOf: lực chiến cộng phần dòng tốc thi triển, xác suất xuất chiêu, kháng… theo nhánh)
+                double now = Chars.CharPower(c), nowB = GearBrain.PowerOf(c, null, GearBrain.PVE); Item best = null; double bp = nowB + 1;
                 foreach (var it in c.Bag)
                 {
                     // So ở cùng mức cường hóa để không bỏ phí món tốt hơn mà chưa +; auto không mặc ngoại trang (thoi-trang.md mục 2)
                     if (ThoiTrang.Is(it) || !Chars.CanEquip(c, it)) continue;
-                    double w = Chars.PowerWith(c, it); if (w > bp) { bp = w; best = it; }
+                    double w = GearBrain.PowerWith(c, it, GearBrain.PVE); if (w > bp) { bp = w; best = it; }
                 }
                 if (best != null) { g.Equip(best); g.Log("Mặc " + Items.ItemName(best) + " (" + Items.Q_NAME[(int)best.Q] + "), lực chiến " + Js.Grp(now) + " lên " + Js.Grp(Chars.CharPower(c)) + ".", "bot"); return; }
             }

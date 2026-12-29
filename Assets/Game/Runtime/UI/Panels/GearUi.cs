@@ -280,6 +280,29 @@ namespace LacKiem.Runtime.UI
             return r;
         }
 
+        /// <summary>
+        /// Dòng "Độ hợp dòng" của thẻ đồ (bộ não đồ, GearBrain): hạng dòng ngẫu nhiên với nhánh người chơi ở chế độ tốt hơn (luyện công hay PK), món
+        /// nhánh không mặc được là lệch hệ; nhánh hợp nhất (GearBrain.BestOf) ghi thêm khi xếp hạng cao hơn
+        /// </summary>
+        static VisualElement BrainLine(LacKiem.Sim.Char c, Item it)
+        {
+            string br = c.Branch ?? ""; var t = Jx2Items.Get(it.T); int g = GearBrain.RAC; bool pvp = false;
+            if (GearBrain.Wears(it, t, br))
+            {
+                var e = GearBrain.Rate(it, br, GearBrain.PVE); var p = GearBrain.Rate(it, br, GearBrain.PVP);
+                pvp = p.Grade > e.Grade || (p.Grade == e.Grade && p.Ratio > e.Ratio); g = Math.Max(e.Grade, p.Grade);
+            }
+            string txt = GearBrain.GRADE_NAME[g] + (g > GearBrain.RAC ? (pvp ? " khi PK" : " khi luyện công") : "");
+            var best = GearBrain.BestOf(it);
+            if (best.Branch != null && best.Branch != br && best.Fit.Grade > g)
+            {
+                var b = Skills.BRANCHES.Find(x => x.Id == best.Branch);
+                string name = b == null ? "Tân Thủ" : Skills.SECTS[b.Sect].Name + " " + b.Name;
+                txt += " · hợp nhất: " + name + " (" + GearBrain.GRADE_NAME[best.Fit.Grade].ToLower() + ")";
+            }
+            return Line("Độ hợp dòng", txt, null, g == GearBrain.VIP ? Theme.OK : g == GearBrain.TAM ? Theme.TX1 : Theme.TX3);
+        }
+
         /// <summary>Khối "Đá quý" của thẻ đồ (CardLines)</summary>
         static void GemBlock(Item it, VisualElement box, bool compact)
         {
@@ -518,6 +541,9 @@ namespace LacKiem.Runtime.UI
             }
             if (power != null && !compact)
                 box.Add(Line("Lực chiến", power.Value > 0 ? "mạnh hơn" : power.Value < 0 ? "yếu hơn" : "như cũ", power.Value, power.Value > 0 ? Theme.OK : power.Value < 0 ? Theme.NG : Theme.TX1));
+            // Bộ não đồ (docs/thiet-ke/bo-nao-do/3-thiet-ke.md, chủ dự án chốt 29/12/2026): hạng dòng ngẫu nhiên với nhánh người chơi, kèm nhánh hợp nhất
+            // khi nhánh đó xếp hạng cao hơn. Hiện cả ở thẻ thu gọn (Chợ, sạp) vì đó là chỗ người chơi định giá
+            if (GearBrain.HasLines(it)) box.Add(BrainLine(c, it));
 
             // 5. Hiệu lực, khóa, dòng trang bị theo bộ (các dòng điều kiện mặc đã nằm ngay dưới dòng Loại). Món đang mặc mà lệch giới tính, hệ phái
             // (Chars.InactiveWhy: save cũ, thử võ công nhánh khác) vẫn nằm trên người nhưng không cộng gì

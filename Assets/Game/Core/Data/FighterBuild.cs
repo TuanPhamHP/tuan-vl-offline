@@ -37,6 +37,11 @@ namespace LacKiem.Data
         /// tiềm năng) nên đi chậm theo cấp như người chơi mới mở hệ này
         /// </summary>
         public double VsQ, VsPlus, VsFrom, VsLv;
+        /// <summary>
+        /// Số lần gieo dòng khi lấp ô bằng món JX2 thường: giữ bộ dòng hợp nhánh nhất (GearBrain.Hunt), như người chơi đi săn, mua đồ hợp hệ
+        /// (chủ dự án chốt 29/12/2026: người mới 1–2, người chơi thường 4, người chịu chơi 8)
+        /// </summary>
+        public int Hunt;
     }
 
     public static class FighterBuild
@@ -48,9 +53,9 @@ namespace LacKiem.Data
         /// </summary>
         public static readonly FighterTier[] TIERS =
         {
-            new FighterTier { SetDown = -1, MaxSet = 3, Plus = 3, Q = 1, SideSkill = 0.6, Tank = false, Thanh = 0, BookS = 0, BookPg = 0, KxStar = 0, KxFeed = 0, VsQ = -1, VsPlus = 0 },
-            new FighterTier { SetDown = 0, MaxSet = 4, Plus = 3, Q = 1, SideSkill = 0.85, Tank = false, Thanh = 5, BookS = 50, BookPg = 2, KxStar = 2, KxFeed = 5, VsQ = 1, VsPlus = 5, VsFrom = 5, VsLv = 1 },
-            new FighterTier { SetDown = 0, MaxSet = 5, Plus = 8, Q = 3, SideSkill = 1, Tank = true, Thanh = 10, BookS = 100, BookPg = 4, KxStar = 3, KxFeed = 10, VsQ = 2, VsPlus = 10, VsFrom = 0, VsLv = 2 },
+            new FighterTier { SetDown = -1, MaxSet = 3, Plus = 3, Q = 1, SideSkill = 0.6, Tank = false, Thanh = 0, BookS = 0, BookPg = 0, KxStar = 0, KxFeed = 0, VsQ = -1, VsPlus = 0, Hunt = 2 },
+            new FighterTier { SetDown = 0, MaxSet = 4, Plus = 3, Q = 1, SideSkill = 0.85, Tank = false, Thanh = 5, BookS = 50, BookPg = 2, KxStar = 2, KxFeed = 5, VsQ = 1, VsPlus = 5, VsFrom = 5, VsLv = 1, Hunt = 4 },
+            new FighterTier { SetDown = 0, MaxSet = 5, Plus = 8, Q = 3, SideSkill = 1, Tank = true, Thanh = 10, BookS = 100, BookPg = 4, KxStar = 3, KxFeed = 10, VsQ = 2, VsPlus = 10, VsFrom = 0, VsLv = 2, Hunt = 8 },
         };
 
         /// <summary>Tiềm năng theo nhánh. coluc Sức mạnh, noinang Nội công, thechat Gân cốt, phanxa Thân pháp, cambien Linh hoạt</summary>

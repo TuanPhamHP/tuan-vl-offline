@@ -48,6 +48,22 @@ namespace LacKiem.Sim
             return (v > 0 ? GiaCho.FromVng(v) : Items.SellPrice(it) * GiangHo.PRICE_K * 1.2 * (it.Q >= 3 ? GiangHo.RARE_K : 1)) * k;
         }
 
+        /// <summary>
+        /// Hệ số muốn mua món it của bot g theo bộ não đồ (GearBrain): đồ có dòng ngẫu nhiên thì theo hạng tốt hơn trong hai chế độ của món với
+        /// nhánh của bot (dưới cấp bái sư là Tân Thủ), GiangHo.GEAR_WANT; món lệch hệ, không mặc được (loại vũ khí, hệ phái, giới tính) thì chỉ
+        /// bot máu buôn bán từ GEAR_RESELL mua để bán lại, bot khác 0. Món khác (đồ trắng, đồ theo bộ, món hàng) là 1
+        /// </summary>
+        public double GhGearWant(GhLive g, Item it)
+        {
+            if (!GearBrain.HasLines(it)) return 1;
+            var t = Jx2Items.Get(it.T); string br = g.S.Lvl < Skills.SECT_JOIN_LVL ? "" : g.Def.Branch;
+            int grade = GearBrain.RAC;
+            if (GearBrain.Wears(it, t, br) && (t.Sex == 0 || t.Sex == (g.Def.Female ? 2 : 1)))
+                grade = Math.Max(GearBrain.Rate(it, br, GearBrain.PVE).Grade, GearBrain.Rate(it, br, GearBrain.PVP).Grade);
+            if (grade > GearBrain.RAC) return GiangHo.GEAR_WANT[grade];
+            return g.Def.Trade >= GiangHo.GEAR_RESELL ? GiangHo.GEAR_WANT[GearBrain.RAC] : 0;
+        }
+
         /// <summary>Món trong túi có id này; null nếu không có (đã bán, đã mặc…)</summary>
         Item BagItem(double id) { foreach (var it in C.Bag) if (it.Id == id) return it; return null; }
 
@@ -100,7 +116,8 @@ namespace LacKiem.Sim
 
         /// <summary>
         /// Mỗi lần tầng thế giới cập nhật: đi khỏi chỗ hay rời thành thì sạp tự dọn; món không còn trong túi thì bỏ khỏi sạp; mỗi món có bot
-        /// hợp cấp, đủ tiền đang ở thành này thì có lúc mua (giá càng sát giá thị trường càng nhanh, quá MY_MAX lần thì không ai mua)
+        /// hợp cấp, đủ tiền đang ở thành này thì có lúc mua (giá càng sát giá thị trường càng nhanh, quá MY_MAX lần thì không ai mua); đồ có dòng
+        /// ngẫu nhiên thì bot thấy món hợp nhánh mình (GhGearWant) mới mua, món đúng hệ dễ có người mua hơn
         /// </summary>
         void MyStallTick(double dt)
         {
@@ -112,7 +129,7 @@ namespace LacKiem.Sim
                 if (it == null) { MyWares.RemoveAt(i); Rev++; continue; }
                 double v = MarketPrice(it), k = (GiangHo.MY_MAX * v - w.Price) / ((GiangHo.MY_MAX - 1) * v);
                 if (k <= 0 || GhNext() >= GiangHo.MY_BUY_P * Math.Min(2, k) * dt / GiangHo.TICK) continue;
-                var by = GhPick(b => b.S.Map == Map.Def.Id && b.S.Money >= w.Price && Math.Abs(b.S.Lvl - it.Lvl) <= GiangHo.MY_LVL_GAP ? 0.2 + b.Def.Trade : 0);
+                var by = GhPick(b => b.S.Map == Map.Def.Id && b.S.Money >= w.Price && Math.Abs(b.S.Lvl - it.Lvl) <= GiangHo.MY_LVL_GAP ? (0.2 + b.Def.Trade) * GhGearWant(b, it) : 0);
                 if (by == null) continue;
                 C.Bag.Remove(it); MyWares.RemoveAt(i); C.Money += w.Price; by.S.Money -= w.Price; MyStallSold++; MyStallEarned += w.Price;
                 Log($"{by.Def.Name} đã mua {Items.ItemName(it)}{(it.Plus > 0 ? " +" + Js.Grp(it.Plus) : "")} ở sạp của bạn.", "good"); Rev++;
@@ -126,7 +143,8 @@ namespace LacKiem.Sim
 
         /// <summary>
         /// Lời hỏi mua: thỉnh thoảng (cách nhau OFFER_CD giây) một bot hợp cấp, đủ tiền nhắn riêng hỏi mua một món trong túi người chơi, trả
-        /// 70 tới 100% giá thị trường; lời mời hết hạn sau OFFER_S giây
+        /// 70 tới 100% giá thị trường; lời mời hết hạn sau OFFER_S giây. Đồ có dòng ngẫu nhiên thì chỉ bot thấy món hợp nhánh mình hỏi (bot buôn
+        /// bán hỏi mua món lệch hệ để bán lại thì trả thấp hơn theo GhGearWant)
         /// </summary>
         void GhOfferTick(double dt)
         {
@@ -142,8 +160,8 @@ namespace LacKiem.Sim
             var it = C.Bag[(int)(GhNext() * C.Bag.Count)];
             if (it.Q < 1 || it.Bind == true) return;
             double v = MarketPrice(it);
-            var by = GhPick(b => b.S.Money >= v && Math.Abs(b.S.Lvl - it.Lvl) <= GiangHo.MY_LVL_GAP ? b.Def.Trade + 0.1 : 0); if (by == null) return;
-            double price = NicePrice(v * (0.7 + GhNext() * 0.15 + by.Def.Trade * 0.15));
+            var by = GhPick(b => b.S.Money >= v && Math.Abs(b.S.Lvl - it.Lvl) <= GiangHo.MY_LVL_GAP ? (b.Def.Trade + 0.1) * GhGearWant(b, it) : 0); if (by == null) return;
+            double price = NicePrice(v * (0.7 + GhNext() * 0.15 + by.Def.Trade * 0.15) * Math.Min(1, GhGearWant(by, it)));
             Offer = new TradeOffer { Bot = by.Def.Id, ItemId = it.Id, Price = price, Until = ghClock + GiangHo.OFFER_S };
             ghWare = new StallWare { It = it, Price = price }; GhSay(by, "mat", "hoi_mua", 0.5, null, true); ghWare = null;
             Rev++;

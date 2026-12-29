@@ -42,9 +42,9 @@ Trọng số chấm theo luật game hiện tại, không theo luật JX2 ở ch
 Mỗi vòng ra bản chạy được, có test, commit và push thẳng `main` (làm trong worktree riêng vì cây chung đang có tệp sửa dở của phiên khác).
 
 1. **Vòng 1, lõi và giá (xong 29/12/2026):** `GearBrainData` (script chép Phụ lục A), `GearBrain` (điểm dòng, độ hợp, hạng, nhánh hưởng lợi nhất), giá Chợ theo độ hợp, test phân bố và test "không có lãi vô hạn khi bán thương nhân" vẫn qua.
-2. **Vòng 2, bot mua bán:** sạp người chơi, hỏi mua, đấu giá theo độ hợp của bot.
-3. **Vòng 3, đồ của bot:** chọn ứng viên theo nhánh cho người chơi ảo, đồng đội, đấu thủ lôi đài; đo lại bằng `ArenaRun`, `DoSatRun` (lần lượt, `nice -n 19`).
-4. **Vòng 4 (nếu chủ dự án chọn):** auto của sim, thẻ đồ.
+2. **Vòng 2, bot mua bán (xong 29/12/2026):** `Game.GhGearWant` cho hệ số muốn mua theo hạng của món với nhánh của bot (dưới cấp bái sư là Tân Thủ, lấy chế độ tốt hơn): Đúng hệ ×1,5, Dùng tạm ×1; món lệch hệ hay bot không mặc được (loại vũ khí, hệ phái, giới tính) thì chỉ bot máu buôn bán từ 0,6 mua để bán lại với ×0,7, bot khác không mua [Đ]. Hệ số nhân vào trọng số chọn người mua ở sạp người chơi và lời hỏi mua, giá hỏi mua (không quá giá thị trường) và giá tối đa ở đấu giá; số lần rút ngẫu nhiên của đấu giá giữ nguyên. Món không có dòng ngẫu nhiên giữ như cũ.
+3. **Vòng 3, đồ của bot (xong 29/12/2026):** `GearBrain.Hunt` gieo lại dòng bằng RNG riêng theo id món và lượt (không đụng RNG nào khác), giữ bộ dòng có điểm cao nhất, dòng chết trừ nửa điểm. Số lần theo `FighterTier.Hunt`: người mới 2, người chơi thường 4, người chịu chơi 8. Người chơi ảo theo hạng của quỹ giang hồ (`GhTier`), bot hiếu chiến (War từ 0,5) chọn theo PK, bot khác theo luyện công; ô trống của đấu thủ lôi đài theo PK; đồng đội như người chơi thường, theo luyện công.
+4. **Vòng 4 (xong 29/12/2026):** auto của sim so đồ bằng `GearBrain.PowerOf` = lực chiến `Chars.Power` × (1 + 0,02 × điểm bộ não của các dòng lực chiến bỏ qua: tốc thi triển, xác suất xuất chiêu, kháng, kháng khống chế, thọ thương, nội lực, giảm độc, dòng kích hoạt) theo nhánh khi luyện công; một dòng tốc thi triển ở trần với nhánh trọng số 5 đáng khoảng 10% lực chiến [Đ]. Thẻ đồ có dòng "Độ hợp dòng": hạng với nhánh người chơi ở chế độ tốt hơn, kèm "hợp nhất: <nhánh> (<hạng>)" khi nhánh đó xếp hạng cao hơn; hiện cả ở thẻ thu gọn của Chợ, sạp. Sim 64 giờ bỏ qua theo lời chủ dự án (mục 7).
 
 ## 5. Chỗ game đang tính lệch luật JX2 (không sửa trong việc này)
 
@@ -64,3 +64,7 @@ Phần 1 mục 5 tìm ra các chỗ dưới. Đây là luật đánh, sửa sẽ
 - Sáu nhánh lệch bảng hệ phái chọn đồ theo dữ liệu chiêu, tức giữ nguyên Phụ lục A.
 - Đồ của bot lấy món tốt nhất trong vài lần gieo theo hạng: người mới 1–2 lần, người chơi thường 4, người chịu chơi 8.
 - Làm cả vòng 4: thẻ đồ hiện hạng của món với nhánh người chơi và nhánh hợp nhất; auto của sim so đồ bằng bộ não (chạy lại sim 64 giờ, so mốc). Auto trong game vẫn không tự mặc đồ.
+
+## 7. Đo
+
+Chủ dự án bảo bỏ qua sim 64 giờ cho việc này (29/12/2026), nên chưa có số đo nhịp lên cấp sau khi auto của sim so đồ bằng bộ não. Phần đã đo là `GearBrainTests` (phân bố hạng, giá theo hạng, bot mua đúng nhánh, săn đồ tất định, auto tính dòng lực chiến bỏ qua) và toàn bộ test lõi. Lần chạy sim sau, nếu nhịp lệch nhiều so với mốc thì nghi trước hết `GearBrain.POWER_PT` (0,02) và hàng trọng số của phái lệch.
