@@ -52,7 +52,7 @@ namespace LacKiem.Sim
         /// Trọng số 0..5 của khóa dòng game với nhánh, chế độ. Khóa không có cột riêng thì quy về cột gần nghĩa [Đ]: kháng một hệ về res1, dòng
         /// kích hoạt giảm phòng về defdown (dòng chỉ giảm ngoại phòng hay chỉ giảm nội phòng, tách từ 29/12/2026: đủ trọng số với nhánh đánh
         /// đúng loại đó, 0 với nhánh đánh loại kia [Đ]), các dòng kích hoạt khác về proc, hút máu theo giảm nửa sát thương bớt một bậc, kinh
-        /// nghiệm chỉ khi luyện công, hỗ trợ mật tịch 2, thể lực 1
+        /// nghiệm chỉ khi luyện công, hỗ trợ mật tịch 2, thể lực 1, phần trăm phòng thủ trang bị theo điểm phòng đúng loại
         /// </summary>
         public static double Weight(string branch, int mode, string key)
         {
@@ -61,6 +61,8 @@ namespace LacKiem.Sim
             switch (key)
             {
                 case "res_kim": case "res_moc": case "res_thuy": case "res_hoa": case "res_tho": return At(row, "res1");
+                case "pdefEq": return At(row, "pdef");
+                case "mdefEq": return At(row, "mdef");
                 case "proc_defdown": return At(row, "defdown");
                 case "proc_pdefrdown": case "proc_pdefdown": case "proc_pdefptdown": return NoiOf(branch) ? 0 : At(row, "defdown");
                 case "proc_mdefrdown": case "proc_mdefdown": case "proc_mdefptdown": return NoiOf(branch) ? At(row, "defdown") : 0;

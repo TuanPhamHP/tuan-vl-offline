@@ -460,6 +460,9 @@ namespace LacKiem.Sim
             // Dòng thuộc tính JX2 (Data/Jx2Attrs, đợt 7a): điểm sinh lực, nội lực, sát thương, phòng thủ; phần trăm tách ngoại, nội;
             // chính xác, né tránh theo điểm; kháng theo hệ; hồi theo % mỗi 10 giây; kháng khống chế, giảm độc, thương dược (phần)
             public double Hp, Mp, Dmg, Pdef, Mdef, PatkP, PdefP, MdefP, AccR, DodgeR, Res, HpRegP, MpRegP, CcRes, DotRed, HealIn, PotDur;
+            // Phần trăm phòng thủ trang bị ngoại, nội (JX2 state_*_parmor_per_add, phần): nhân vào điểm phòng của giáp đúng loại, cùng lớp với điều
+            // chỉnh phòng ngự hệ phái (Jx2Combat.DEF_ADJ)
+            public double PdefEq, MdefEq;
             // Kháng khống chế theo loại của tâm pháp (phần): choáng, định thân, đánh lui, giảm làm chậm
             public double CcStun, CcRoot, CcKnock, CcSlow;
             // Điểm hộ giáp ngoại công, nội công (JX2 state_physical_armor_add, state_magic_armor_add của tâm pháp nền: 50 hoặc 80)
@@ -492,6 +495,8 @@ namespace LacKiem.Sim
                     case "patkP": PatkP += v; break;
                     case "pdefP": PdefP += v; break;
                     case "mdefP": MdefP += v; break;
+                    case "pdefEq": PdefEq += v; break;
+                    case "mdefEq": MdefEq += v; break;
                     case "accR": AccR += v; break;
                     case "dodgeR": DodgeR += v; break;
                     case "res": Res += v; break;
@@ -802,11 +807,13 @@ namespace LacKiem.Sim
             double pMin = Math.Floor((wPMin + pAdd) * pk), pMax = Math.Max(pMin + 1, Math.Floor((wPMax + pAdd) * pk));
             double mMin = Math.Floor((wMMin + mAdd) * mk), mMax = Math.Max(mMin + 1, Math.Floor((wMMax + mAdd) * mk));
             // Phòng: điểm phòng của trang bị (trừ điều chỉnh phòng ngự hệ phái) + phần của Gân cốt cho cả ngoại lẫn nội (chủ dự án chốt
-            // 29/12/2026: Gân cốt cho nội phòng bằng ngoại phòng, Nội công thôi cho nội phòng; JX2 gốc là Nội công cho nội phòng) + dòng điểm phòng
+            // 29/12/2026: Gân cốt cho nội phòng bằng ngoại phòng, Nội công thôi cho nội phòng; JX2 gốc là Nội công cho nội phòng) + dòng điểm phòng.
+            // Phần trăm phòng thủ trang bị của dòng đồ (PdefEq, MdefEq: state_*_parmor_per_add) cộng vào cùng hệ số với điều chỉnh hệ phái
+            // (state_*_parmor_per_dec_no_ignore), vì engine tính hai magic này trên trị phòng thủ của trang bị; hệ số không xuống dưới 0
             double[] adj = br != null && Jx2Combat.DEF_ADJ.TryGetValue(br, out var adjv) ? adjv : null;
             double vitDef = Jx2Combat.DefOf(vit);
-            double pdef = (ePdef * (1 - (adj?[0] ?? 0)) + vitDef + iDef + lin[L_PDEF] + p.Pdef + K(Skills.K_PDEF)) * (1 + p.DefP) * PillK("pdef");
-            double mdef = (eMdef * (1 - (adj?[1] ?? 0)) + vitDef + iDef + lin[L_MDEF] + p.Mdef + K(Skills.K_MDEF)) * (1 + p.DefP) * PillK("mdef");
+            double pdef = (ePdef * Math.Max(0, 1 - (adj?[0] ?? 0) + p.PdefEq) + vitDef + iDef + lin[L_PDEF] + p.Pdef + K(Skills.K_PDEF)) * (1 + p.DefP) * PillK("pdef");
+            double mdef = (eMdef * Math.Max(0, 1 - (adj?[1] ?? 0) + p.MdefEq) + vitDef + iDef + lin[L_MDEF] + p.Mdef + K(Skills.K_MDEF)) * (1 + p.DefP) * PillK("mdef");
             double mpMax = Js.Round((Jx2Combat.ManaOf(br, c.Lvl, ene) + lin[L_MP] + p.Mp) * (1 + p.MpP) * PillK("mp"));
             // Mảng tiềm năng giữ làm Stats.Pot (NaN của tiềm năng chưa có thành 0; mọi chỗ đọc ở trên đã coi NaN là 0)
             for (int i = 0; i < a.Length; i++) if (double.IsNaN(a[i])) a[i] = 0;

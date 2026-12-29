@@ -194,7 +194,8 @@ namespace LacKiem.Data
             ["state_critical_damage_increase"] = new[] { ("critD", 1.0, true) }, ["state_def_critical_damage_increase"] = new[] { ("critDRes", 1.0, true) },
             ["state_destiny_attack_point_add"] = new[] { ("phaDich", 1.0, false) }, ["state_destiny_armor_point_add"] = new[] { ("voCu", 1.0, false) },
             ["state_attack_buff_time"] = new[] { ("atkBuffT", 1.0, true) }, ["state_defence_buff_time"] = new[] { ("defBuffT", 1.0, true) },
-            ["state_ignore_ignore_defence"] = new[] { ("ignIgnDef", 1.0, true) }, ["state_spatter"] = new[] { ("spatter", 1.0, true) },
+            // miễn dịch phá phòng (state_ignore_ignore_defence) đi Jx2Attrs.MAGIC dùng chung từ 29/12/2026
+            ["state_spatter"] = new[] { ("spatter", 1.0, true) },
             // điểm công ngũ hành như Văn Sức (VanSuc.ELE_KEY; Chars.CalcStats cộng vào Stats.EleAtk)
             ["state_element_metal_attack_point_add"] = new[] { ("ea_kim", 1.0, false) }, ["state_element_wood_attack_point_add"] = new[] { ("ea_moc", 1.0, false) },
             ["state_element_water_attack_point_add"] = new[] { ("ea_thuy", 1.0, false) }, ["state_element_fire_attack_point_add"] = new[] { ("ea_hoa", 1.0, false) },
@@ -211,14 +212,18 @@ namespace LacKiem.Data
         /// <summary>Tiền tố khóa của dòng kích hoạt khi đánh trúng: không cộng vào chỉ số, Procs dựng thành tăng sức xấu gắn lên đối phương</summary>
         public const string PROC_K = "lpp_";
         /// <summary>
-        /// Dòng kích hoạt khi đánh trúng (kiểu sự kiện 5) theo loại hiệu ứng: điểm ngoại phòng, nội phòng (Buff.Pdef, Mdef âm), tỷ lệ ngoại
-        /// phòng, nội phòng (Buff.PdefR, MdefR âm, phần trăm), xuyên hộ giáp (Buff.ArmorDec; hộ giáp chỉ trừ ở đòn giữa người với người),
-        /// độc sát (điểm mỗi giây)
+        /// Dòng kích hoạt khi đánh trúng (kiểu sự kiện 5) theo loại hiệu ứng: khóa lưu trên món (đánh dấu dòng kích hoạt, giữ trị đã quy) cho điểm
+        /// ngoại phòng, nội phòng, phần trăm phòng thủ trang bị ngoại, nội, xuyên hộ giáp (Buff.ArmorDec; hộ giáp chỉ trừ ở đòn giữa người với
+        /// người), độc sát (điểm mỗi giây). Kiểu hiệu ứng khi kích không theo khóa này mà theo loại hiệu ứng của dòng (Procs)
         /// </summary>
+        /// <remarks>
+        /// Dòng 18, 20, 60, 61 (state_*_parmor_per_dec) trước 29/12/2026 lưu khóa lpp_pdefR, lpp_mdefR và giảm tỉ lệ phòng; nay giảm phần trăm điểm
+        /// phòng đúng loại như dòng đồ cùng magic (docs/thiet-ke/co-che-lech-29-12.md mục 1). Món cũ giữ khóa cũ, không cần đổi
+        /// </remarks>
         static readonly Dictionary<string, (string K, double M, bool Pct)[]> PROC = new Dictionary<string, (string, double, bool)[]>
         {
             ["state_physical_def_point_dec"] = new[] { (PROC_K + "pdef", 1.0, false) }, ["state_neili_defence_point_dec"] = new[] { (PROC_K + "mdef", 1.0, false) },
-            ["state_physical_parmor_per_dec"] = new[] { (PROC_K + "pdefR", 1.0, true) }, ["state_magic_parmor_per_dec"] = new[] { (PROC_K + "mdefR", 1.0, true) },
+            ["state_physical_parmor_per_dec"] = new[] { (PROC_K + "pdefP", 1.0, true) }, ["state_magic_parmor_per_dec"] = new[] { (PROC_K + "mdefP", 1.0, true) },
             ["state_armor_dec"] = new[] { (PROC_K + "armor", 1.0, false) }, ["state_poison_damage"] = new[] { (PROC_K + "poison", 1.0, false) },
         };
         static readonly (string K, double M, bool Pct)[] NONE = new (string, double, bool)[0];
@@ -466,8 +471,16 @@ namespace LacKiem.Data
             dur = a?.Time != null && a.Time.Length > 0 ? a.Time[i] / 18 : 0;
         }
         /// <summary>
-        /// Dòng kích hoạt khi đánh trúng của 7 ô châu (Game.BuildProcs gom cùng dòng đồ): các dòng cùng khóa cộng dồn trị thành một tăng sức
-        /// xấu gắn lên đối phương, xác suất và số giây lấy lớn nhất. Châu chưa dùng được thì không có
+        /// Kiểu giảm phòng của Game.ApplyProc (Jx2Attrs.ProcKind): dòng châu có loại hiệu ứng ra một trong các kiểu này thì kích qua ApplyProc như
+        /// dòng đồ cùng magic (cùng trường Buff, cùng tên "Giảm ngoại phòng"), không dựng Buff mẫu
+        /// </summary>
+        static readonly HashSet<string> DEF_KINDS = new HashSet<string> { "pdefrdown", "mdefrdown", "pdefdown", "mdefdown", "pdefptdown", "mdefptdown" };
+        /// <summary>
+        /// Dòng kích hoạt khi đánh trúng của 7 ô châu (Game.BuildProcs gom cùng dòng đồ): các dòng cùng kiểu cộng dồn trị thành một tăng sức xấu
+        /// gắn lên đối phương, xác suất và số giây lấy lớn nhất. Châu chưa dùng được thì không có. Giảm phòng lấy kiểu theo loại hiệu ứng của dòng
+        /// (Jx2Attrs.ProcKind, không theo khóa lưu, nên châu lưu khóa cũ lpp_pdefR vẫn đúng) và ra ProcLine có Kind cho ApplyProc dựng Buff như
+        /// dòng đồ: phần trăm phòng thủ trang bị (dòng 18, 20, 60, 61) là Buff.PdefP, MdefP, điểm phòng (17, 19) là Buff.Pdef, Mdef. Độc sát giữ
+        /// Buff mẫu theo điểm mỗi giây (kiểu poison của ApplyProc tính theo phần công), xuyên hộ giáp giữ Buff mẫu (Jx2Attrs chưa có kiểu này)
         /// </summary>
         public static void Procs(Char c, List<ProcLine> list)
         {
@@ -480,22 +493,21 @@ namespace LacKiem.Data
                 {
                     if (f.K == null || !f.K.StartsWith(PROC_K, StringComparison.Ordinal)) continue;
                     if (f.J == null || f.J.Length < 2 || !int.TryParse(f.J.Substring(1), out var id)) continue;
-                    ProcAt(Attr(id), (int)it.Lvl, out var pc, out var dur); if (!(pc > 0) || !(dur > 0)) continue;
+                    var a = Attr(id); ProcAt(a, (int)it.Lvl, out var pc, out var dur); if (!(pc > 0) || !(dur > 0)) continue;
+                    // khóa gom: kiểu giảm phòng của ApplyProc khi loại hiệu ứng của dòng có, không thì khóa lưu (độc sát, xuyên giáp)
+                    string kind = Jx2Attrs.ProcKind(a?.Magic), k = kind != null && DEF_KINDS.Contains(kind) ? kind : f.K;
                     if (sum == null) sum = new Dictionary<string, (double, double, double)>();
-                    sum.TryGetValue(f.K, out var x);
-                    sum[f.K] = (x.V + f.V, Math.Max(x.P, pc), Math.Max(x.T, dur));
+                    sum.TryGetValue(k, out var x);
+                    sum[k] = (x.V + Math.Abs(f.V), Math.Max(x.P, pc), Math.Max(x.T, dur));
                 }
             }
             if (sum == null) return;
             foreach (var kv in sum)
             {
+                if (DEF_KINDS.Contains(kv.Key)) { list.Add(new ProcLine { Kind = kv.Key, Id = "lp:" + kv.Key, V = kv.Value.V, Chance = kv.Value.P, Dur = kv.Value.T }); continue; }
                 var b = new Buff { Good = false };
                 switch (kv.Key.Substring(PROC_K.Length))
                 {
-                    case "pdef": b.Name = "Giảm ngoại phòng"; b.Pdef = -kv.Value.V; break;
-                    case "mdef": b.Name = "Giảm nội phòng"; b.Mdef = -kv.Value.V; break;
-                    case "pdefR": b.Name = "Giảm ngoại phòng"; b.PdefR = -kv.Value.V; break;
-                    case "mdefR": b.Name = "Giảm nội phòng"; b.MdefR = -kv.Value.V; break;
                     case "armor": b.Name = "Xuyên giáp"; b.ArmorDec = kv.Value.V; break;
                     case "poison": b.Name = "Độc sát"; b.Dps = kv.Value.V; b.Tick = 0.5; b.Color = "#7ad35a"; break;
                     default: continue;

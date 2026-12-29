@@ -134,6 +134,47 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void LopPhongCuaDongDo()
+        {
+            // Ba lớp phòng của engine (docs/thiet-ke/co-che-lech-29-12.md mục 5). Tỉ lệ phòng cộng thêm của dòng bộ 493–495 (state_*_parmor_poi_add),
+            // trước chưa có tác dụng: trị bảng chia 10 (cấp 2 của 493: 20 + 10 = 30 → 3%)
+            var a493 = Jx2Attrs.Line(Jx2Attrs.Get("493"), 2, 0.5, 60, 1, true);
+            Assert.AreEqual(1, a493.Count); Assert.AreEqual("pdefP", a493[0].K); Assert.AreEqual(0.03, a493[0].V, 1e-9);
+            Assert.AreEqual("mdefP", Jx2Attrs.Line(Jx2Attrs.Get("494"), 2, 0.5, 60, 1, true)[0].K);
+            CollectionAssert.AreEqual(new[] { "pdefP", "mdefP" }, Jx2Attrs.Line(Jx2Attrs.Get("495"), 1, 0.5, 60, 1, true).Select(a => a.K).ToArray());
+            // Phần trăm phòng thủ trang bị (87, 88: state_*_parmor_per_add) thôi vào tỉ lệ phòng: khóa riêng ngoại, nội, trị bảng chia 10 (cấp 3 lăn
+            // tối đa: 20 + 2 × 20 = 60 → 6%)
+            var a87 = Jx2Attrs.Line(Jx2Attrs.Get("87"), 3, 1, 60, 1, true);
+            Assert.AreEqual("pdefEq", a87[0].K); Assert.AreEqual(0.06, a87[0].V, 1e-9);
+            Assert.AreEqual("mdefEq", Jx2Attrs.Line(Jx2Attrs.Get("88"), 3, 1, 60, 1, true)[0].K);
+            // Miễn dịch phá phòng trên đồ, Uẩn Linh chuyển sinh (13243, 14228) dùng chung MAGIC với châu
+            var a13243 = Jx2Attrs.Line(Jx2Attrs.Get("13243"), 4, 0.5, 1, 1, true);
+            Assert.AreEqual("ignIgnDef", a13243[0].K); Assert.AreEqual(0.16, a13243[0].V, 1e-9);
+            Assert.AreEqual("ignIgnDef", Jx2Attrs.KeyOf(Jx2Attrs.Get("14228")));
+
+            // Vào chỉ số: nhân vật mặc giáp JX2 có trị phòng, nhẫn mang từng dòng
+            var c = Chars.SimChar("Thử", BotConfig.DefaultBot()); c.Lvl = 60;
+            var t = Jx2Items.ALL.OrderByDescending(x => x.PDef + x.MDef).First(x => x.Slot == "armor" && x.Set == 0 && x.Lvl <= 60 && string.IsNullOrEmpty(x.Branch) && (x.Sex == 2) == (c.Gender == "nu") && x.PDef > 0 && x.MDef > 0);
+            var arm = Items.FromTpl(t, 801, c.Sect); arm.Affix = new List<Affix>(); c.Equip["armor"] = arm; Assert.IsTrue(Chars.IsActive(c, arm));
+            Stats With(List<Affix> l) { c.Equip["ring"] = new Item { Id = 802, Slot = "ring", Lvl = 1, Q = 1, Dur = 100, DurMax = 100, Affix = l }; return Chars.CalcStats(c); }
+            var s0 = With(new List<Affix>());
+            double ep = c.Equip.Where(kv => Chars.IsActive(c, kv.Value) && Items.HasJx2Base(kv.Value)).Sum(kv => Items.Jx2Of(kv.Value).PDef);
+            Assert.Greater(ep, 0);
+            // Phòng thủ trang bị +50% (trị lớn cho rõ sau khi làm tròn): điểm ngoại phòng của giáp tăng 50%, bằng cộng ep × 50% điểm phòng; nội
+            // phòng, tỉ lệ phòng không đổi
+            var s1 = With(new List<Affix> { new Affix { K = "pdefEq", V = 0.5 } }); var s2 = With(new List<Affix> { new Affix { K = "pdef", V = ep * 0.5 } });
+            Assert.Greater(s1.Pdef, s0.Pdef); Assert.AreEqual(s2.Pdef, s1.Pdef, 1, "phần trăm phòng thủ trang bị là ep × v điểm phòng");
+            Assert.AreEqual(s0.Mdef, s1.Mdef, 1e-9); Assert.AreEqual(s0.PdefP, s1.PdefP, 1e-12); Assert.AreEqual(s0.MdefP, s1.MdefP, 1e-12);
+            var s88 = With(new List<Affix> { new Affix { K = "mdefEq", V = 0.5 } });
+            Assert.AreEqual(s0.Pdef, s88.Pdef, 1e-9); Assert.Greater(s88.Mdef, s0.Mdef); Assert.AreEqual(s0.MdefP, s88.MdefP, 1e-12);
+            // Tỉ lệ phòng +3% (493) vào Stats.PdefP, điểm phòng không đổi
+            var s3 = With(a493);
+            Assert.AreEqual(s0.PdefP + 0.03, s3.PdefP, 1e-9); Assert.AreEqual(s0.MdefP, s3.MdefP, 1e-12); Assert.AreEqual(s0.Pdef, s3.Pdef, 1e-9);
+            // Miễn dịch phá phòng 16% vào Stats.IgnIgnDef
+            Assert.AreEqual(s0.IgnIgnDef + 0.16, With(a13243).IgnIgnDef, 1e-9);
+        }
+
+        [Test]
         public void DongKichHoatKhiDanhTrung()
         {
             // Bảng gốc: Gây choáng (72) xác suất 2%, cấp 5 là 27 khung = 1,5 giây; Độc sát (69) luôn kích

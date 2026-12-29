@@ -2,6 +2,8 @@
 // tôi luyện, tách, bộ, luật đeo, chỉ số vào CalcStats, save bản 24.
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
 using LacKiem.Bot;
 using LacKiem.Core;
 using LacKiem.Data;
@@ -224,16 +226,121 @@ namespace LacKiem.Tests
             double kh = g.Player.St.KillHp; var k = Wear(g, 25);
             Assert.AreEqual(kh + 500, g.Player.St.KillHp, 1e-9); StringAssert.Contains("500", ThuongHai.Fill(ThuongHai.LinesOf(k)[0].Desc, "500"));
             Assert.IsTrue(g.UnequipPearl(1));
-            // kích hoạt khi đánh trúng (dòng 18) cấp 7: 20% làm tỷ lệ ngoại phòng địch giảm 9% trong 10 giây, không cộng vào chỉ số
+            // kích hoạt khi đánh trúng (dòng 18, state_physical_parmor_per_dec) cấp 7: 20% làm phần trăm điểm ngoại phòng địch giảm 9% trong 10
+            // giây như dòng đồ cùng magic (kiểu pdefdown của Jx2Attrs.ProcKind, ApplyProc dựng Buff), không cộng vào chỉ số; trước 29/12/2026 giảm
+            // tỉ lệ phòng (Buff.PdefR)
             var d = Wear(g, 18);
+            Assert.AreEqual(ThuongHai.PROC_K + "pdefP", d.Affix[0].K, "châu mới lưu khóa phần trăm điểm phòng");
             Assert.IsFalse(ThuongHai.Affixes(g.C).Exists(a => a.K.StartsWith(ThuongHai.PROC_K)));
             var procs = new List<ProcLine>(); ThuongHai.Procs(g.C, procs);
-            Assert.AreEqual(1, procs.Count); Assert.AreEqual(0.2, procs[0].Chance, 1e-9); Assert.AreEqual(10, procs[0].Dur, 1e-9); Assert.AreEqual(-0.09, procs[0].Buff.PdefR.Value, 1e-9);
+            Assert.AreEqual(1, procs.Count); Assert.AreEqual("pdefdown", procs[0].Kind); Assert.IsNull(procs[0].Buff, "không còn Buff mẫu giảm tỉ lệ phòng");
+            Assert.AreEqual(0.09, procs[0].V, 1e-9); Assert.AreEqual(0.2, procs[0].Chance, 1e-9); Assert.AreEqual(10, procs[0].Dur, 1e-9);
             StringAssert.Contains("xác suất 20%", ThuongHai.LinesOf(d)[0].Desc); Assert.IsTrue(g.UnequipPearl(1));
             // bỏ qua giảm thọ thương (dòng 58) cấp 7: 14% trừ vào xác suất giảm nửa sát thương của người bị đánh
             Wear(g, 58); Assert.AreEqual(0.14, g.Player.St.IgnHalf, 1e-9);
             // giám định ra được các viên này (dòng chính có tác dụng)
             foreach (var a in new[] { 43, 25, 18, 68 }) Assert.IsTrue(ThuongHai.MainLive(ByMain(a, 7)) || ByMain(a, 7) == null, "dòng " + a);
+        }
+
+        static readonly MethodInfo HIT = typeof(Game).GetMethod("Hit", BindingFlags.NonPublic | BindingFlags.Instance);
+        static readonly MethodInfo APPLY = typeof(Game).GetMethod("ApplyProc", BindingFlags.NonPublic | BindingFlags.Instance);
+        /// <summary>src đánh trúng dst một đòn thường rất nhẹ (hệ số 0,01, không chết)</summary>
+        static void Hit(Game g, Actor src, Actor dst) => HIT.Invoke(g, new object[] { src, dst, 0.01, null });
+        /// <summary>Món châu cấp lv có dòng chính attr, chỉ giữ dòng chính</summary>
+        static Item MainOnly(LacKiem.Sim.Char c, int attr, int lv = 7)
+        {
+            var p = ThuongHai.PEARLS.First(x => x.Main == attr && x.Lv == lv);
+            var it = ThuongHai.Make(p, c.NextId++, new Rng(1), false); it.Affix.RemoveAll(a => a.J != "m" + attr); return it;
+        }
+        /// <summary>Đặt thẳng món châu it vào ô slot (bỏ qua luật mỗi loại một viên để thử cộng dồn) rồi dựng lại chỉ số, dòng kích hoạt</summary>
+        static void Put(Game g, Item it, int slot) { g.C.Pearls[slot.ToString()] = it; g.Refresh(); }
+        /// <summary>src đánh dst tới khi dst mang tăng sức xấu id (tối đa 120 đòn); dst bỏ né để đòn nào cũng trúng</summary>
+        static Buff HitTill(Game g, Actor src, Actor dst, string id)
+        {
+            dst.St.DodgeR = 0; Buff b = null;
+            for (int i = 0; i < 120 && b == null && src.Hp > 0 && dst.Hp > 0; i++) { Hit(g, src, dst); b = dst.Buffs.Find(x => x.Id == id); }
+            return b;
+        }
+
+        [Test]
+        public void ChauGiamPhongCungDuongDo()
+        {
+            if (!Jx2Items.LoadDefault() || !Jx2Attrs.Loaded) Assert.Ignore("chưa có Jx2Data/items.tsv, attrs.tsv (chạy Tools/Jx2Gen/gen_items.py)");
+            // Một bảng kiểu cho mọi nguồn: châu dòng 18, 60 và đồ dòng 382 cùng magic state_physical_parmor_per_dec ra cùng kiểu pdefdown
+            Assert.AreEqual("pdefdown", Jx2Attrs.ProcKind("state_physical_parmor_per_dec")); Assert.AreEqual("mdefdown", Jx2Attrs.ProcKind("state_magic_parmor_per_dec"));
+            Assert.AreEqual("pdefptdown", Jx2Attrs.ProcKind("state_physical_def_point_dec")); Assert.IsNull(Jx2Attrs.ProcKind("state_armor_dec")); Assert.IsNull(Jx2Attrs.ProcKind(null));
+            var l382 = new List<ProcLine>(); Jx2Attrs.AddProcs(Jx2Attrs.Line(Jx2Attrs.Get("382"), 5, 0.5, 60), l382);
+            Assert.AreEqual(1, l382.Count); Assert.AreEqual("pdefdown", l382[0].Kind);
+
+            var g = Ready(); Put(g, MainOnly(g.C, 18), 1);
+            var m = g.Mobs.First(x => x.Hp > 0 && x.Kind == "mob"); m.St.PdefP = 0.3; m.St.MdefP = 0.3;
+            double pd = m.St.Pdef, md = m.St.Mdef; Assert.Greater(pd, 0); Assert.Greater(md, 0);
+            var b = HitTill(g, g.Player, m, "gear:lp:pdefdown");
+            Assert.IsNotNull(b, "châu dòng 18 không kích");
+            Assert.AreEqual("Giảm ngoại phòng", b.Name); Assert.AreEqual(-0.09, b.PdefP ?? 0, 1e-9); Assert.AreEqual(10, b.Dur, 1e-9); Assert.AreEqual(g.Player.Id, b.Src);
+            Assert.IsTrue(b.PdefR == null && b.MdefR == null && b.MdefP == null && b.Pdef == null && b.Mdef == null && b.DefP == null, "châu ngoại đụng tới tỉ lệ phòng hay nội phòng");
+            // Điểm ngoại phòng giảm đúng 9%, nội phòng, tỉ lệ phòng không đổi
+            m.Buffs.RemoveAll(x => x != b); var s = g.StNow(m);
+            Assert.AreEqual(pd * (1 - 0.09), s.Pdef, 1e-9); Assert.AreEqual(md, s.Mdef, 1e-9);
+            Assert.AreEqual(0.3, m.St.PdefP, 1e-12); Assert.IsFalse(m.Buffs.Exists(x => x.PdefR != null || x.MdefR != null));
+            // Dòng đồ 382 cùng magic gắn vào cùng trường Buff.PdefP, cộng với phần của châu
+            APPLY.Invoke(g, new object[] { l382[0], m, null, null });
+            var bd = m.Buffs.Find(x => x.Id == "gear:382:0"); Assert.IsNotNull(bd); Assert.AreEqual("Giảm ngoại phòng", bd.Name); Assert.AreEqual(-l382[0].V, bd.PdefP ?? 0, 1e-12);
+            Assert.AreEqual(pd * (1 - 0.09 - l382[0].V), g.StNow(m).Pdef, 1e-9);
+
+            // Dòng 20 (nội) chỉ giảm nội phòng
+            Put(g, MainOnly(g.C, 20), 1);
+            m.Buffs.Clear(); var bm = HitTill(g, g.Player, m, "gear:lp:mdefdown");
+            Assert.IsNotNull(bm, "châu dòng 20 không kích"); Assert.AreEqual("Giảm nội phòng", bm.Name); Assert.AreEqual(-0.09, bm.MdefP ?? 0, 1e-9);
+            Assert.IsTrue(bm.PdefP == null && bm.PdefR == null && bm.MdefR == null && bm.Pdef == null);
+            m.Buffs.RemoveAll(x => x != bm); s = g.StNow(m);
+            Assert.AreEqual(pd, s.Pdef, 1e-9); Assert.AreEqual(md * (1 - 0.09), s.Mdef, 1e-9);
+
+            // Nhiều viên cùng kiểu cộng dồn thành một hiệu ứng (dòng chính 18 cấp 7 + dòng phụ 60 khởi đầu 1%), xác suất, số giây lấy lớn nhất
+            Put(g, MainOnly(g.C, 18), 1);
+            var sub = MainOnly(g.C, 18); sub.Affix = ThuongHai.Sub(ThuongHai.Attr(60), 0); Put(g, sub, 2);
+            var procs = new List<ProcLine>(); ThuongHai.Procs(g.C, procs);
+            Assert.AreEqual(1, procs.Count); Assert.AreEqual("pdefdown", procs[0].Kind); Assert.AreEqual(0.10, procs[0].V, 1e-9); Assert.AreEqual(0.2, procs[0].Chance, 1e-9);
+        }
+
+        [Test]
+        public void ChauKhoaCuVanDung()
+        {
+            // Châu lưu trước 29/12/2026 mang khóa lpp_pdefR, lpp_mdefR: kiểu lấy theo loại hiệu ứng của dòng (mã trong Affix.J) nên vẫn ra phần trăm
+            // điểm phòng đúng loại, không cần đổi save
+            var g = Ready();
+            var a = MainOnly(g.C, 18); a.Affix[0].K = ThuongHai.PROC_K + "pdefR"; Put(g, a, 1);
+            var b = MainOnly(g.C, 20); b.Affix[0].K = ThuongHai.PROC_K + "mdefR"; Put(g, b, 2);
+            var procs = new List<ProcLine>(); ThuongHai.Procs(g.C, procs);
+            CollectionAssert.AreEqual(new[] { "pdefdown", "mdefdown" }, procs.Select(x => x.Kind).ToArray());
+            Assert.IsTrue(procs.All(x => x.Buff == null && Math.Abs(x.V - 0.09) < 1e-9 && Math.Abs(x.Chance - 0.2) < 1e-9 && Math.Abs(x.Dur - 10) < 1e-9));
+            // Khóa cũ và khóa mới cùng loại gộp làm một hiệu ứng
+            Put(g, MainOnly(g.C, 18), 3);
+            procs.Clear(); ThuongHai.Procs(g.C, procs);
+            Assert.AreEqual(2, procs.Count); Assert.AreEqual(0.18, procs.First(x => x.Kind == "pdefdown").V, 1e-9);
+            // Giảm điểm phòng (dòng 17) cũng đi ApplyProc như dòng đồ (Buff.Pdef âm)
+            g.C.Pearls.Clear();
+            var p17 = MainOnly(g.C, 17); Put(g, p17, 1);
+            procs.Clear(); ThuongHai.Procs(g.C, procs);
+            Assert.AreEqual(1, procs.Count); Assert.AreEqual("pdefptdown", procs[0].Kind); Assert.AreEqual(p17.Affix[0].V, procs[0].V, 1e-9); Assert.Greater(procs[0].V, 1);
+        }
+
+        [Test]
+        public void NguoiChoiAoDeoChauGiamPhongNguoiChoi()
+        {
+            if (!Jx2Items.LoadDefault() || !Jx2Attrs.Loaded) Assert.Ignore("chưa có Jx2Data/items.tsv, attrs.tsv (chạy Tools/Jx2Gen/gen_items.py)");
+            // Đấu thủ lôi đài (người chơi ảo, bộ não PK) đeo châu dòng 18: đánh trúng người chơi thì người chơi nhận giảm phần trăm điểm ngoại phòng
+            // như dòng đồ (Game.ActorProcHit, cùng CharProcs với người chơi)
+            var c = Chars.SimChar("Đấu sĩ", BotConfig.DefaultBot(), "tho"); c.Lvl = 30; c.Fame = 300; c.Side = Points.SIDE_TONG;
+            var g = new Game(c, 11); g.Refresh();
+            Assert.IsTrue(g.StartDuel(1)); var foe = g.Mobs.Find(x => x.Id == g.Duel.MobId); Assert.IsNotNull(foe);
+            var dc = g.Duel.Char; Assert.AreNotEqual("tanthu", dc.Sect);
+            dc.Rebirth = Math.Max(1, dc.Rebirth); dc.Pearls ??= new JsMap<Item>(); dc.Pearls["1"] = MainOnly(dc, 18);
+            Assert.GreaterOrEqual(g.ProcCount(foe), 1, "đấu thủ đeo châu có dòng kích hoạt");
+            var b = HitTill(g, foe, g.Player, "gear:lp:pdefdown");
+            Assert.IsNotNull(b, "đấu thủ đánh trúng người chơi mà châu nó đeo không kích");
+            Assert.AreEqual("Giảm ngoại phòng", b.Name); Assert.AreEqual(-0.09, b.PdefP ?? 0, 1e-9); Assert.AreEqual(foe.Id, b.Src);
+            Assert.IsNull(b.PdefR); Assert.IsNull(b.MdefP);
         }
 
         [Test]

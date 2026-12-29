@@ -7,7 +7,7 @@ Chủ dự án giao ngày 29/12/2026, trong ba tiếng không hỏi, sửa bốn
 3. Bị động "Xác suất bỏ qua né tránh" của Hiệp Ảnh Bộ.
 4. Tâm Nhãn quyết (yếu quyết `state_ignore_defence`, đối tượng là mục tiêu của chiêu).
 
-Tài liệu này là phần nghiên cứu và thiết kế, chưa có code. Chỗ nào nguồn không rõ thì chọn theo server JX2 gốc và ghi **[Đ]**.
+Tài liệu này là phần nghiên cứu và thiết kế. Chỗ nào nguồn không rõ thì chọn theo server JX2 gốc và ghi **[Đ]**. Tiến độ code ghi ở mục 6 (V1 xong 29/12/2026).
 
 Ký hiệu nguồn:
 
@@ -358,7 +358,7 @@ Dòng của chiêu trong bảng là kết quả của bộ sinh `Tools/Jx2Gen/jx
 | | Chiêu (380 Thi Độc Thuật, 246 Bá Vương Tạ Giáp chiêu 2, 79/221 Độ Nguyên Quyết, 747 Phá Phong Thương, 1101/1125 Huyền Thủy Trận, 419/994 Hỗn Độn…) | `jx2skill.py` dòng 283–284 ra `Debuff.DefP` (phần trăm điểm phòng cả ngoại lẫn nội) | **Lệch lớp và lệch loại**: phải là `Debuff.PdefR` / `MdefR` đúng loại |
 | | Tu La Công (459/490), tự thân | `Buff.PdefR`, `MdefR` −1 (chỉnh tay) | Chuẩn |
 | `state_*_parmor_per_dec` (giảm phòng thủ trang bị) | Đồ, kích hoạt (382, 383, 273, 444, 525, 845…) | `proc_pdefdown`, `proc_mdefdown` | Chuẩn của dự án (game không có lớp trang bị riêng) |
-| | Châu Thương Hải (18, 20, 60, 61) | `Buff.PdefR`, `MdefR` | **Lệch**, sửa ở mục 1 |
+| | Châu Thương Hải (18, 20, 60, 61) | `Jx2Attrs.ProcKind` ra `pdefdown`, `mdefdown` (`Buff.PdefP`, `MdefP`) | Chuẩn từ V1 (trước `Buff.PdefR`, `MdefR`) |
 | | Kim Xà, dưỡng thành (13320, 13322, 444, 13769–13771) | không rút | **Thiếu**, sửa ở mục 2 |
 | | Yếu quyết, mục tiêu | `HITS` ra `pdefdown`, `mdefdown` | Chuẩn |
 | | Chiêu (97/318/319 Dương Quan Tam Điệp, 1065 Bạo Sát Kình, 1171/1179/1187 Thu Nguyệt Phú, 1007 Trấn Quân Phi Long Thương, 1819 Lưu Tinh Cản Nguyệt…) | `jx2skill.py` dòng 278–282 ra `Debuff.DefP` (cả hai loại) | **Lệch loại**: bản ngoại phải chỉ giảm ngoại (`PdefP`), bản nội chỉ giảm nội (`MdefP`) |
@@ -372,11 +372,11 @@ Dòng của chiêu trong bảng là kết quả của bộ sinh `Tools/Jx2Gen/jx
 | `state_armor_dec` (xuyên hộ giáp) | Châu 57 | `Buff.ArmorDec` | Chuẩn |
 | | Chiêu (Bá Vương Tạ Giáp) | `Debuff.ArmorDec` | Chuẩn |
 | | Đồ (dòng kích hoạt, nếu có) | `Jx2Attrs.PROC` không có kiểu này | Thiếu, chưa thấy dòng đồ nào dùng |
-| `state_*_parmor_poi_add` (tăng tỉ lệ phòng) | Đồ (493–495) | không có trong `MAGIC` | **Thiếu** (bo-nao-do mục 5) |
-| | Kim Xà (13740–13742, 14579–14581, 14601) | không rút | **Thiếu** |
+| `state_*_parmor_poi_add` (tăng tỉ lệ phòng) | Đồ (493–495) | `MAGIC` ra `pdefP`, `mdefP` (`Stats.PdefP`, `MdefP`, tỉ lệ phòng) | Chuẩn từ V1 |
+| | Kim Xà (13740–13742, 14579–14581, 14601) | rút được từ V1 qua `MAGIC` (`KimXa.KeyOf` tra `MAGIC` sau `ALIAS`) | Chuẩn ở hiệu ứng 1; dòng hai hiệu ứng (495, 14581) chỉ có phần ngoại vì `KxLine` chưa có hiệu ứng 2 (V4) |
 | | Yếu quyết, bản thân (22 hiệu ứng) | `SELF` ra `Buff.DefP` (bản ngoại, phần trăm điểm cả hai loại), `Buff.MdefP` (bản nội) | **Lệch lớp**: phải là `Buff.PdefR`, `MdefR` |
 | | Chiêu | `jx2skill.py` dòng 349 ra `Buff.DefP` 15%; Ngự Kiếm Quyết, Xảo Chiến Quyết chỉnh tay `PdefR` | Lệch ở bản sinh tự động |
-| `state_*_parmor_per_add` (tăng phòng thủ trang bị) | Đồ (87, không rơi ngẫu nhiên) | `MAGIC` ra `Stats.PdefP` (tỉ lệ phòng) | **Lệch lớp** (bo-nao-do mục 5), nên đổi lớp cùng lúc với `poi_add` |
+| `state_*_parmor_per_add` (tăng phòng thủ trang bị) | Đồ (87, 88, không rơi ngẫu nhiên) | `MAGIC` ra `pdefEq`, `mdefEq`: `Chars.CalcStats` nhân điểm phòng của giáp đúng loại, cùng hệ số với `DEF_ADJ` | Chuẩn từ V1 (đúng lớp trang bị) [Đ] |
 | | Chiêu, tâm pháp | `DefP` × 0,6; tâm pháp `defP` 0,006 | Gần đúng (điểm) |
 | `state_ignore_defence` | Đồ (50, 252, 362, 524, 13075…) | `Stats.Pen` | Chuẩn (`100e78fc`) |
 | | Chiêu Thiếu Âm Quyết, Thiên Hỏa Diễm Dương tầng | `SkillDef.Pen`, `Buff.Pen` | Chuẩn |
@@ -386,7 +386,7 @@ Dòng của chiêu trong bảng là kết quả của bộ sinh `Tools/Jx2Gen/jx
 | | Kim Xà 252 | trọng số 0, không rút như server | Chuẩn |
 | `state_ignore_point_defence_per` | Long Trảo Thủ (43, 45 → 75) | `jx2skill.py` dòng 336 ra `Buff.Pen` (xác suất bỏ hết phòng) | **Lệch nghĩa**: engine `IgnorePointDefencePercent` (0x72050c) là bỏ qua x% **điểm** phòng, mỗi đòn chắc chắn, không đụng tỉ lệ phòng **[E, tên hàm]**. Chờ chốt |
 | `state_ignore_ignore_defence` | Châu 59, 90 | `ThuongHai.ALIAS` ra `Stats.IgnIgnDef` | Chuẩn |
-| | Kim Xà 13243, đồ 13243, 14228 | `KimXa.ALIAS`, `MAGIC` đều không có | **Thiếu**: thêm `ignIgnDef` vào bảng dùng chung |
+| | Kim Xà 13243, đồ 13243, 14228 | `MAGIC` dùng chung ra `ignIgnDef` (châu bỏ bản riêng trong `ThuongHai.ALIAS`) | Chuẩn từ V1 |
 | `state_ignore_dodge` | Đồ bộ chiến trường 326 | `Stats.IgnDodge` | Chuẩn |
 | | Huệ Nhãn quyết | `Buff.IgnDodge` khi ra chiêu, chỉ người chơi | Thiếu ở người chơi ảo, mục 4 |
 | | Thu Minh quyết | gắn vào chiêu bị động không bao giờ tung | **Không có tác dụng**, mục 4 |
@@ -417,7 +417,7 @@ Lệnh chạy theo luật máy: kiểm `pgrep -f 'BuildWeb\.Build|-buildTarget W
 
 | Vòng | Việc | Tệp | Ước lượng | Test |
 |---|---|---|---|---|
-| **V1** Châu giảm phòng % | `Jx2Attrs.ProcKind` (public, đọc `PROC`); `ThuongHai.PROC` khóa mới `lpp_pdefP`, `lpp_mdefP`; `ThuongHai.Procs` lấy kiểu theo magic của dòng, giảm phòng ra `ProcLine` có `Kind` (không `Buff` mẫu); tài liệu `thuong-hai-chau.md` mục 7, bảng `bo-nao-do/1-nen-tang-thuoc-tinh.md` mục 5, `trang-bi-su-mon-chien-truong.md` mục 11 bỏ ý "còn lệch" | `Data/ThuongHai.cs`, `Data/Jx2Attrs.cs` (một hàm), `Tests/EditMode/ThuongHaiTests.cs` | 30–45 phút | `DongMoThem` sửa; `ChauGiamPhongCungDuongDo`, `ChauKhoaCuVanDung` mới |
+| **V1** Châu giảm phòng % (**xong 29/12/2026**, xem 6.1) | `Jx2Attrs.ProcKind` (public, đọc `PROC`); `ThuongHai.PROC` khóa mới `lpp_pdefP`, `lpp_mdefP`; `ThuongHai.Procs` lấy kiểu theo magic của dòng, giảm phòng ra `ProcLine` có `Kind` (không `Buff` mẫu); tài liệu `thuong-hai-chau.md` mục 7, bảng `bo-nao-do/1-nen-tang-thuoc-tinh.md` mục 5, `trang-bi-su-mon-chien-truong.md` mục 11 bỏ ý "còn lệch" | `Data/ThuongHai.cs`, `Data/Jx2Attrs.cs` (một hàm), `Tests/EditMode/ThuongHaiTests.cs` | 30–45 phút | `DongMoThem` sửa; `ChauGiamPhongCungDuongDo`, `ChauKhoaCuVanDung` mới |
 | **V2** Hiệp Ảnh Bộ | `gen_skills.py` khóa `ignDodge`; sinh lại `SkillsJx2.cs`, soát diff chỉ 3 dòng; tài liệu `mat-tich-day-du.md` mục 9.1 | `Tools/Jx2Gen/gen_skills.py`, `Data/SkillsJx2.cs` (tệp sinh) | 20–30 phút | test `jx1905` cấp 1, 10; `jx39221` |
 | **V3** Yếu quyết bỏ qua (Tâm Nhãn, Huệ Nhãn, Thu Minh, Bá Hoàng Đoạn) | `JueLive`, `BuildJue`, `PkJue` theo bảng mục 4.3; `JueMod`, `SkillDef.IgnDodge`; một dòng `Game.Hit`; `JueNote`; tài liệu `jx2-yeu-quyet-mat-tich.md` (ghi chú cơ chế 14, 33, 39, 191) | `Sim/Game.Jue.cs`, `Sim/Game.Pk.Kit.cs`, `Core/Types.cs`, `Sim/Game.Combat.cs` (1 dòng) | 45–60 phút | `YeuQuyetBoQuaTests` (mục 4.3) |
 | **V4** Kim Xà, dưỡng thành | `gen_kimxa.py` thêm Trig, Prob, Time, hiệu ứng 2, Desc, mã sự kiện; sinh lại `KimXaData.cs`; `KimXa.KeyOf(KxLine)`, `Effect`, `Live`, `Procs`, hàm chữ; `CharProcs` gọi `KimXa.Procs` cho món dưỡng thành; `CalcStats` bỏ dòng Trig khác 0, 2; `GearUi` in chữ server kèm xác suất; tài liệu `kim-xa.md` mục 7, `duong-thanh.md` mục 3 | `Tools/Jx2Gen/gen_kimxa.py`, `Data/KimXaData.cs` (tệp sinh lớn), `Data/KimXa.cs`, `Sim/Game.ActorProcs.cs`, `Sim/Chars.cs` (vài dòng), `Runtime/UI/Panels/GearUi.cs` | 1,5–2 giờ | `KimXaTests`, `DuongThanhTests` thêm các ca ở mục 2.3; rút 1.000 món mỗi bậc |
@@ -431,6 +431,13 @@ Thứ tự đề xuất: V1 → V3 → V2 → V4, rồi hỏi chủ dự án v�
 
 Sim 64 giờ: V1–V3 đổi chiến đấu của người có châu, sách. Auto ít khi có cả hai, nên mốc gần như không đổi. V4 đổi đồ dưỡng thành của người chơi ảo. Chạy sim một lần sau V4 nếu chủ dự án muốn giữ mốc.
 
+### 6.1 Kết quả V1 (29/12/2026)
+
+- `Jx2Attrs.ProcKind(string magic)`: public, đọc bảng `PROC`, trả kiểu `ApplyProc` (`pdefdown`, `pdefrdown`, `pdefptdown`, `poison`…) hay null. `Jx2Attrs.KeyAt` dùng chung hàm này. V4 (Kim Xà) gọi `"proc_" + Jx2Attrs.ProcKind(magic)` cho dòng Trig 5.
+- `ThuongHai.Procs`: dòng giảm phòng lấy kiểu theo magic của dòng (mã trong `Affix.J`), gom theo kiểu, ra `ProcLine { Kind, V, Chance, Dur, Id = "lp:" + kiểu }` không Buff mẫu; Buff trên đối phương có Id `gear:lp:pdefdown`, tên "Giảm ngoại phòng". Độc sát, xuyên giáp giữ Buff mẫu. Bảng `ThuongHai.PROC` đổi khóa lưu cho châu mới thành `lpp_pdefP`, `lpp_mdefP`; châu cũ `lpp_pdefR`, `lpp_mdefR` vẫn đúng, không migrate.
+- `Jx2Attrs.MAGIC` thêm `state_*_parmor_poi_add` (`pdefP`, `mdefP`), đổi `state_*_parmor_per_add` sang khóa mới `pdefEq`, `mdefEq` (`CURVE` loại Raw, `Chars.Pct.PdefEq`, `MdefEq`, `GearBrain.Weight` quy về cột `pdef`, `mdef`), thêm `state_ignore_ignore_defence` (`ignIgnDef`, `CURVE` đổi sang Raw để dòng cố định ra đúng trị bảng chia 10). Hệ quả: dòng Kim Xà mang các magic này (nhóm 12, 67–69, 114, 289, 311) vào bảng rút, Uẩn Linh chuyển sinh 13243, 14228 có tác dụng.
+- Test: `ThuongHaiTests.DongMoThem` (sửa), `ChauGiamPhongCungDuongDo`, `ChauKhoaCuVanDung`, `NguoiChoiAoDeoChauGiamPhongNguoiChoi`, `Jx2AttrTests.LopPhongCuaDongDo` (mới).
+
 ## 7. Quyết định **[Đ]** trong tài liệu này
 
 1. Châu `per_dec` dùng `Buff.PdefP`, `MdefP` như đồ thường (game không có lớp phòng thủ trang bị riêng), không đổi khóa của món cũ.
@@ -438,6 +445,7 @@ Sim 64 giờ: V1–V3 đổi chiến đấu của người có châu, sách. Aut
 3. Mỗi dòng kích hoạt Kim Xà một hiệu ứng riêng theo mã dòng, không cộng dồn nhiều món như châu.
 4. Yếu quyết bỏ qua có đối tượng "mục tiêu": tăng sức thì gắn vào buff của chiêu, chiêu đánh thì chỉ các đòn của chiêu, bị động thì thường trực.
 5. `state_max_damage`, `state_ignore_point_defence_per`, đơn vị độc sát của đồ thường: chỉ ghi lệch, chờ chủ dự án chốt.
+6. (V1) `state_*_parmor_per_add` của đồ là phần trăm trị phòng thủ của giáp đúng loại, cộng vào cùng hệ số với điều chỉnh phòng ngự hệ phái (`ePdef × (1 − DEF_ADJ + x)`), không nhân cả điểm phòng của Gân cốt, dòng điểm phòng; trị bảng chia 10 như engine.
 
 ## 8. Nguồn
 

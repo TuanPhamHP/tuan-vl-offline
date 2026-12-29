@@ -193,7 +193,12 @@ namespace LacKiem.Data
             ["state_inc_max_physics_damage"] = ("dmg", 0.5), ["state_inc_min_physics_damage"] = ("dmg", 0.5),
             ["state_inc_max_neili_damage"] = ("dmg", 0.5), ["state_inc_min_neili_damage"] = ("dmg", 0.5),
             ["state_o_defence_point_add"] = ("pdef", 1), ["state_i_defence_point_add"] = ("mdef", 1),
-            ["state_physical_parmor_per_add"] = ("pdefP", 1), ["state_magic_parmor_per_add"] = ("mdefP", 1),
+            // Ba lớp phòng của engine (docs/thiet-ke/co-che-lech-29-12.md mục 5, bo-nao-do/1-nen-tang-thuoc-tinh.md mục 1.4): *_parmor_poi_* là tỉ
+            // lệ phòng ("Phòng ngự ngoại công ±x%", Stats.PdefP, MdefP); *_parmor_per_* là phần trăm phòng thủ trang bị ("Trang bị phòng ngự ngoại
+            // công ±x%", cùng lớp với điều chỉnh phòng ngự hệ phái, Chars.CalcStats nhân vào điểm phòng của giáp đúng loại; trước 29/12/2026 quy
+            // nhầm vào tỉ lệ phòng); tỉ lệ phòng cộng thêm (dòng bộ 493–495) trước chưa có tác dụng
+            ["state_physical_parmor_poi_add"] = ("pdefP", 1), ["state_magic_parmor_poi_add"] = ("mdefP", 1),
+            ["state_physical_parmor_per_add"] = ("pdefEq", 1), ["state_magic_parmor_per_add"] = ("mdefEq", 1),
             // "Ngoại phòng −x%" (hiệu ứng 2 của dòng là Ngoại công +%), bản nội công
             ["state_physical_parmor_poi_dec"] = ("pdefP", -1), ["state_magic_parmor_poi_dec"] = ("mdefP", -1),
             // tốc thi triển (chiêu) tách khỏi tốc đánh (đòn thường), chủ dự án chốt 24/12/2026
@@ -229,6 +234,9 @@ namespace LacKiem.Data
             // Bỏ qua né tránh đối phương (dòng bộ chiến trường 326; chủ dự án chốt 29/12/2026 bỏ luật người chơi đánh luôn trúng): xác suất mỗi đòn
             // không bị né (Game.Hit)
             ["state_ignore_dodge"] = ("ignDodge", 1),
+            // Miễn dịch phá phòng (người bị đánh gieo trước, trúng thì đòn đó không bỏ qua phòng ngự, Game.Hit): dùng chung cho châu, Kim Xà, Uẩn Linh
+            // chuyển sinh và đồ (13243, 14228); trước chỉ châu có (ThuongHai.ALIAS)
+            ["state_ignore_ignore_defence"] = ("ignIgnDef", 1),
         };
         /// <summary>Khóa chỉ số của game và hệ số của một loại hiệu ứng JX2 (MAGIC); false là loại chưa có tác dụng</summary>
         public static bool MagicKey(string magic, out string key, out double m)
@@ -259,6 +267,15 @@ namespace LacKiem.Data
             ["state_p_attack_percent_dec"] = "atkdown",
         };
         /// <summary>
+        /// Kiểu hiệu ứng kích hoạt (Game.ApplyProc, ProcLine.Kind) của loại hiệu ứng JX2 magic theo bảng PROC, dùng chung cho mọi nguồn có dòng
+        /// kích hoạt khi đánh trúng lên đối phương (dòng đồ, Thương Hải Châu, sau này Kim Xà, dưỡng thành): cùng magic thì cùng lớp phòng, cùng
+        /// loại (docs/thiet-ke/co-che-lech-29-12.md mục 5). Trả null khi game chưa có kiểu cho magic đó (xuyên hộ giáp, giảm thuộc tính…).
+        /// Cách dùng: nguồn nào lưu khóa riêng trên món thì lấy kiểu theo magic của dòng (không theo khóa lưu, để món cũ tự đúng), rồi dựng
+        /// <c>new ProcLine { Kind = kind, V = độ lớn, Chance, Dur, Id }</c> không có Buff mẫu cho ApplyProc gắn. Riêng "poison" của ApplyProc
+        /// tính theo phần công (đơn vị đường cong của đồ thường), nguồn ghi độc sát theo điểm mỗi giây thì tự dựng Buff mẫu
+        /// </summary>
+        public static string ProcKind(string magic) => magic != null && PROC.TryGetValue(magic, out var kind) ? kind : null;
+        /// <summary>
         /// Xác suất (phần), số giây hiệu quả ghi đè cho dòng kích hoạt theo mã dòng (chủ dự án chốt 29/12/2026): "Tấn công khiến ngoại phòng đối
         /// phương −x%" (63), "… nội phòng …" (64) kích mỗi lần đánh trúng, 10 giây; server ghi xác suất 500 (50%), 180 khung. Áp lúc nạp bảng nên
         /// mọi nơi dùng dòng (dòng ngẫu nhiên, dòng cố định của mẫu, thưởng bộ, Bát Quái) và chữ trên thẻ đồ đều theo
@@ -274,7 +291,7 @@ namespace LacKiem.Data
         public static string KeyAt(AttrRow r, int i)
         {
             if (r == null || r.Magics[i] == null) return null;
-            if (r.Trig == 5) return PROC.TryGetValue(r.Magics[i], out var kind) ? "proc_" + kind : null;
+            if (r.Trig == 5) { var kind = ProcKind(r.Magics[i]); return kind != null ? "proc_" + kind : null; }
             return (r.Trig == 0 || (r.Trig == 2 && ON_KILL.Contains(r.Magics[i]))) && MAGIC.TryGetValue(r.Magics[i], out var m) ? m.K : null;
         }
         /// <summary>Thời gian hiệu quả (giây) của dòng r ở cấp n; bảng gốc bỏ trống cấp đó thì lấy cấp gần nhất có số, không có số nào thì 2 giây</summary>
@@ -349,7 +366,10 @@ namespace LacKiem.Data
             ["spatter"] = D("Tấn công phạm vi", true, l => 0),
             ["phaDich"] = D("Điểm Phá Địch", false, l => 0), ["voCu"] = D("Điểm Vô Cụ", false, l => 0),
             ["critDef"] = D("Phòng thủ bạo kích", true, l => 0), ["critDRes"] = D("Giảm sát thương bạo kích", true, l => 0),
-            ["ignHalf"] = D("Bỏ qua giảm thọ thương", true, l => 0), ["ignIgnDef"] = D("Xác suất miễn dịch phá phòng", true, l => 0),
+            ["ignHalf"] = D("Bỏ qua giảm thọ thương", true, l => 0), ["ignIgnDef"] = R("Xác suất miễn dịch phá phòng", true),
+            // Phần trăm phòng thủ trang bị (state_*_parmor_per_add, 29/12/2026): trị bảng chia 10 như engine, Chars.CalcStats nhân vào điểm phòng của
+            // giáp đúng loại, cùng lớp với điều chỉnh phòng ngự hệ phái
+            ["pdefEq"] = R("Trang bị ngoại phòng", true), ["mdefEq"] = R("Trang bị nội phòng", true),
         };
         /// <summary>Năm tiềm năng ghép với thuộc tính gốc JX2 (dòng Tất cả thuộc tính cộng vào đây)</summary>
         public static readonly string[] POT5 = { "coluc", "noinang", "thechat", "phanxa", "cambien" };

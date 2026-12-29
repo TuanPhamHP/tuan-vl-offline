@@ -507,4 +507,6 @@ Tên hiệu ứng hiện ra là "Giảm ngoại phòng" hay "Giảm nội phòng
 
 **Save cũ.** Món lưu khóa gộp `proc_defdown` được đổi một lần sang khóa theo loại (`Jx2Attrs.ToProcKinds`, cờ `c.Mats["dong_proc"]`), gồm đồ mặc, hành trang, rương và hòm đấu giá. Tỉ lệ phòng và phần trăm điểm phòng giữ trị theo độ lớn. Điểm phòng thì lấy lại trị gốc của bảng từ trị cũ rồi chia 10. Món chưa đổi vẫn kích đúng kiểu, vì `AddProcs` lấy kiểu theo loại hiệu ứng của dòng chứ không theo khóa lưu. Không đổi `SAVE_V`.
 
-**Còn lệch, chờ chốt.** Châu Thương Hải vẫn quy `*_parmor_per_dec` về tỉ lệ phòng (`ThuongHai.PROC`), khác lớp với đồ thường. Đổi thì phải đổi cả khóa `lpp_pdefR` đã lưu trên châu. Dòng kích hoạt của Kim Xà, dưỡng thành (13320, 13322, 444, 13464…) vẫn chưa có tác dụng như trước (`KimXa.Live`).
+**Châu Thương Hải** (sửa 29/12/2026, vòng V1 của `co-che-lech-29-12.md`). Dòng `*_parmor_per_dec` của châu (18, 20, 60, 61) thôi giảm tỉ lệ phòng, mà lấy kiểu theo loại hiệu ứng qua `Jx2Attrs.ProcKind` như dòng đồ (`pdefdown`, `mdefdown`). Khóa `lpp_pdefR` đã lưu trên châu cũ không cần đổi. Xem `thuong-hai-chau.md` mục 7.
+
+**Còn lệch, chờ chốt.** Dòng kích hoạt của Kim Xà, dưỡng thành (13320, 13322, 444, 13464…) vẫn chưa có tác dụng như trước (`KimXa.Live`), làm ở vòng V4.
