@@ -496,7 +496,7 @@ namespace LacKiem.Runtime.UI
                 var r = RowBox(w, n, sel, () => { pick = pick == k ? -1 : k; Msg = null; Note = null; Host.Refresh(); });
                 var cell = e.It != null ? GearUi.Cell(g, e.It, sel, false, () => { }, 40 * K) : GearUi.GoodsCell(g, e.Goods, sel, () => { }, 40 * K, e.N);
                 double q = e.It != null ? e.It.Q : ItemLooks.Goods(e.Goods)?.Quality ?? 0;
-                string name = e.It != null ? Items.ItemName(e.It) + (e.It.Plus > 0 ? " +" + Fmt.Num(e.It.Plus) : "") : GoodsName(e.Goods);
+                string name = e.It != null ? Items.ItemName(e.It) + Items.PlusTag(e.It) : GoodsName(e.Goods);
                 NameCol(r, 222, cell, name, e.It != null ? Theme.QHex(q) : TEXT, e.It != null ? $"Cấp {Fmt.Num(e.It.Lvl)}" : "Ngự Các");
                 ColBox(r, 76).Add(Txt(Items.Q_NAME[Mathf.Clamp((int)q, 0, Items.Q_NAME.Length - 1)], 12, Theme.QHex(q), true, TextAnchor.MiddleCenter));
                 ColBox(r, 104).Add(Txt(Fmt.Num(e.It != null ? 1 : e.N), 12, TEXT, false, TextAnchor.MiddleCenter));

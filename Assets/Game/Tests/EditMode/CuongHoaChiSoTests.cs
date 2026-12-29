@@ -1,5 +1,6 @@
 // Chỉ số chịu ảnh hưởng cường hóa (chủ dự án 29/12/2026, docs/thiet-ke/gia-cho-cuong-hoa.md): thẻ đồ in "hiện tại (gốc)", bảng Thợ rèn in mức
-// tăng lên cấp kế tiếp. Số tính ở Items.Jx2At, EnhAt, EnhNextGain; test dựng món bằng tay nên không cần bảng mẫu Jx2Data.
+// tăng lên cấp kế tiếp; trang sức không cường hóa, không hiện +N. Số tính ở Items.Jx2At, EnhAt, EnhNextGain, PlusOf, PlusTag; test dựng món
+// bằng tay nên không cần bảng mẫu Jx2Data.
 using System.Collections.Generic;
 using LacKiem.Core;
 using LacKiem.Sim;
@@ -59,6 +60,30 @@ namespace LacKiem.Tests
             Assert.AreEqual(100, Items.EnhAt(it, 0).Atk); Assert.AreEqual(105, Items.EnhAt(it, 3).Atk);
             Assert.AreEqual(Js.Round(100 * Items.PlusMul(4, true)) - 105, Items.EnhNextGain(it).Value.Atk);
             Assert.AreEqual(0, Items.EnhAt(it, 3).PMax);
+        }
+
+        [Test]
+        public void TrangSuc_AnCapCuongHoa_VuKhiGiapNhuCu()
+        {
+            // Trang sức không cường hóa được (chủ dự án chốt 29/12/2026): +11 trong save giữ dữ liệu nhưng không hiện ở tên, không có mức tăng,
+            // số gốc tính ở +0, giá Chợ như +0, bot bày bán luôn +0
+            var ring = new Item { Id = 5, Slot = "ring", T = "r", Lvl = 70, Atk = 50, Hp = 100, Plus = 11, Affix = new List<Affix>() };
+            var old = new Item { Id = 6, Slot = "pendant", Lvl = 40, Hp = 80, Plus = 6, Affix = new List<Affix>() };
+            Assert.IsTrue(Items.IsJewel(ring)); Assert.IsTrue(Items.IsJewel(old), "ngọc bội cũ cũng là trang sức");
+            Assert.AreEqual(0, Items.PlusOf(ring)); Assert.AreEqual("", Items.PlusTag(ring)); Assert.AreEqual("", Items.PlusTag(old));
+            Assert.AreEqual(11, ring.Plus, "giữ dữ liệu trong save");
+            Assert.IsNull(Items.EnhNextGain(ring)); Assert.IsNull(Items.EnhNextGain(new Item { Id = 7, Slot = "ring", Affix = new List<Affix>() }));
+            Assert.AreEqual(Items.EnhAt(ring, 0).Atk, Items.EnhAt(ring, 11).Atk); Assert.AreEqual(100, Items.EnhAt(ring, 11).Hp);
+            var r0 = new Item { Id = 5, Slot = "ring", T = "r", Lvl = 70, Atk = 50, Hp = 100, Plus = 0, Affix = new List<Affix>() };
+            Assert.AreEqual(Game.MarketPrice(r0), Game.MarketPrice(ring), "giá Chợ trang sức không nhân hệ số cường hóa");
+            Assert.AreEqual(0, LacKiem.Data.GiaCho.RollPlus(ring, 0.9999999), "bot không gieo +N cho trang sức");
+            // Vũ khí, giáp như cũ
+            var vk = Vk(4); var gp = Giap(4);
+            Assert.IsFalse(Items.IsJewel(vk)); Assert.IsFalse(Items.IsJewel(gp));
+            Assert.AreEqual(" +4", Items.PlusTag(vk)); Assert.AreEqual(4, Items.PlusOf(gp)); Assert.AreEqual("", Items.PlusTag(Vk(0)));
+            Assert.IsNotNull(Items.EnhNextGain(vk)); Assert.AreEqual(32, Items.EnhAt(gp, gp.Plus).PDef);
+            Assert.AreEqual(13, LacKiem.Data.GiaCho.RollPlus(vk, 0.9999999)); Assert.AreEqual(LacKiem.Data.GiaCho.RollPlus(0.5), LacKiem.Data.GiaCho.RollPlus(gp, 0.5));
+            Assert.Greater(Game.MarketPrice(Vk(10)), Game.MarketPrice(Vk(0)), "vũ khí vẫn nhân hệ số cường hóa");
         }
     }
 }

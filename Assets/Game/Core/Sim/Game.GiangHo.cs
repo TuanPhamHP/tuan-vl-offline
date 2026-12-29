@@ -439,8 +439,8 @@ namespace LacKiem.Sim
                 case "goods": return ghBuy != null ? (ghBuy.Goods == "iron" ? "tinh thiết" : ItemLooks.Goods(ghBuy.Goods)?.Name) : GiangHoTalk.GOODS[(int)(GhNext() * GiangHoTalk.GOODS.Length)];
                 case "item":
                     // Bot đang bày sạp rao đúng món trên sạp (giá cùng giá sạp), bot khác rao món sinh tạm
-                    if (ghWare != null) return ghWare.It != null ? Items.ItemName(ghWare.It) + (ghWare.It.Plus > 0 ? " +" + Js.Num(ghWare.It.Plus) : "") : ItemLooks.Goods(ghWare.Goods)?.Name;
-                    ghItem = GhMakeItem(g); return ghItem == null ? null : Items.ItemName(ghItem) + (ghItem.Plus > 0 ? " +" + Js.Num(ghItem.Plus) : "");
+                    if (ghWare != null) return ghWare.It != null ? Items.ItemName(ghWare.It) + Items.PlusTag(ghWare.It) : ItemLooks.Goods(ghWare.Goods)?.Name;
+                    ghItem = GhMakeItem(g); return ghItem == null ? null : Items.ItemName(ghItem) + Items.PlusTag(ghItem);
                 // Đấu giá: lô đang được nói tới, giá của câu, giờ mở phiên của lô
                 case "mon": return ghLot != null ? AucName(ghLot) : null;
                 case "gio": return ghLot != null ? AucHourMin(ghLotAt) : null;
@@ -459,7 +459,7 @@ namespace LacKiem.Sim
             double q = r < 0.03 ? 4 : r < 0.25 ? 3 : r < 0.7 ? 2 : 1;
             var it = Items.MakeItem(ghTalking > 0 ? GhTR : GhR, ghItemId++, d.Sect, lv, q);
             Items.ApplyJx2(it, d.Female ? "nu" : "nam", d.Branch, true);
-            it.Plus = GiaCho.RollPlus(GhNext());
+            it.Plus = GiaCho.RollPlus(it, GhNext());
             return it;
         }
 

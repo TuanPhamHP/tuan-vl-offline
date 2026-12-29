@@ -223,12 +223,31 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void TrangSucKhongCuongHoaDuoc()
+        {
+            // Chủ dự án chốt 29/12/2026 "Ẩn cường hóa trang sức đi": lệnh trả lý do, không trừ tiền, không đổi cấp; vũ khí, mão vẫn cường hóa
+            var g = Smith(); var c = g.C;
+            var ring = Items.MakeItem(new Rng(9), c.NextId++, c.Sect, 80, 2, "ring"); c.Bag.Add(ring); ring.Plus = 3;
+            c.Mats[Shops.MatKey(TrangBiBoCt.DINH_HON, false)] = 1;
+            double money = c.Money, iron = c.Iron;
+            Assert.AreEqual(Items.JEWEL_NO_ENH, g.EnhanceWhy(ring)); Assert.AreEqual("Trang sức không cường hóa được.", g.EnhanceWhy(ring, true));
+            Assert.AreEqual("no", g.Enhance(ring)); Assert.AreEqual("no", g.Enhance(ring, true));
+            Assert.AreEqual(Items.JEWEL_NO_ENH, g.SafeWhy(ring)); Assert.AreEqual(Items.JEWEL_NO_ENH, g.SoulWhy(ring, false));
+            Assert.IsFalse(g.Soul(ring, false)); Assert.AreEqual(1, c.Mats[Shops.MatKey(TrangBiBoCt.DINH_HON, false)], "không tốn viên định hồn");
+            Assert.AreEqual(3, ring.Plus); Assert.AreEqual(money, c.Money); Assert.AreEqual(iron, c.Iron);
+            Assert.AreEqual("", Items.PlusTag(ring), "tên trang sức không có +N");
+            var helm = Items.MakeItem(new Rng(10), c.NextId++, c.Sect, 80, 2, "helm"); c.Bag.Add(helm);
+            Assert.IsNull(g.EnhanceWhy(helm)); Assert.AreEqual("ok", g.Enhance(helm), "+0 lên +1 chắc chắn thành công");
+            Assert.AreEqual(1, helm.Plus); Assert.AreEqual(" +1", Items.PlusTag(helm)); Assert.Less(c.Money, money);
+        }
+
+        [Test]
         public void TrenMuoiLamGiuCapVaBaoHiem()
         {
             var g = Smith(); var c = g.C;
             var w = Items.MakeItem(new Rng(7), c.NextId++, c.Sect, 80, 2, "weapon"); c.Bag.Add(w);
             var ring = Items.MakeItem(new Rng(8), c.NextId++, c.Sect, 80, 2, "ring"); c.Bag.Add(ring);
-            ring.Plus = 15; Assert.AreEqual("no", g.Enhance(ring), "trang sức dừng ở +15");
+            ring.Plus = 15; Assert.AreEqual("no", g.Enhance(ring), "trang sức không cường hóa được");
             w.Plus = 15; int fails = 0; string r;
             while ((r = g.Enhance(w)) == "fail") { fails++; Assert.AreEqual(15, w.Plus, "thất bại giữ cấp"); Assert.AreEqual(fails, g.EnhPts(w)); }
             Assert.AreEqual("ok", r); Assert.AreEqual(16, w.Plus);

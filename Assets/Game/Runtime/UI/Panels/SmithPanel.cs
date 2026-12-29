@@ -53,7 +53,8 @@ namespace LacKiem.Runtime.UI
             bool any = false;
             foreach (var k in Items.SLOTS)
             {
-                var it = c.Equip[k]; if (it == null) continue; any = true;
+                // Trang sức không cường hóa được nên không liệt kê (chủ dự án chốt 29/12/2026, Items.IsJewel)
+                var it = c.Equip[k]; if (it == null || Items.IsJewel(it)) continue; any = true;
                 double top = Items.PlusMaxOf(it); bool max = it.Plus >= top; var e = Items.EnhanceCost(it);
                 bool money = c.Money >= e.Money, iron = c.Iron >= e.Iron;
                 // Tranh món (ô đồ viền phẩm, nhãn +N), dòng mức tăng lên cấp kế tiếp theo công thức cường hóa (Items.EnhNextGain), dòng tỉ lệ
@@ -68,7 +69,7 @@ namespace LacKiem.Runtime.UI
                     r.Add(GearUi.Disable(Btn("Cường hóa", Act(() =>
                     {
                         double was = x.Plus; var res = g.Enhance(x);
-                        if (res == "no") Fail(!g.Near("smith") ? "Phải đứng gần Thợ rèn." : x.Plus >= Items.PlusMaxOf(x) ? "Đã đạt mức tối đa." : "Không đủ tiền hoặc tinh thiết.");
+                        if (res == "no") Fail(g.EnhanceWhy(x) ?? "Chưa cường hóa được lúc này.");
                         else if (res == "ok") Note = $"{Items.ItemName(x)} lên +{Fmt.Num(x.Plus)}.";
                         else Msg = x.Plus == was ? $"Cường hóa thất bại, vẫn giữ +{Fmt.Num(x.Plus)}." : $"Cường hóa thất bại, món rớt về +{Fmt.Num(x.Plus)}.";
                     }), "#3a2a3a", 12), money && iron));
@@ -78,7 +79,7 @@ namespace LacKiem.Runtime.UI
                         r.Add(GearUi.Disable(Btn("An toàn", Act(() =>
                         {
                             var res = g.Enhance(x, true);
-                            if (res == "no") Fail(g.SafeWhy(x) ?? (!g.Near("smith") ? "Phải đứng gần Thợ rèn." : "Không đủ tiền hoặc tinh thiết."));
+                            if (res == "no") Fail(g.EnhanceWhy(x, true) ?? "Chưa cường hóa được lúc này.");
                             else if (res == "ok") Note = $"{Items.ItemName(x)} lên +{Fmt.Num(x.Plus)}.";
                             else Msg = $"Cường hóa an toàn thất bại, vẫn giữ +{Fmt.Num(x.Plus)}.";
                         }), "#2a3a3a", 12), money && iron));
@@ -96,7 +97,7 @@ namespace LacKiem.Runtime.UI
                 }
                 scroll.Add(r);
             }
-            if (!any) scroll.Add(GearUi.Dim("Chưa mặc món nào.", 13));
+            if (!any) scroll.Add(GearUi.Dim("Chưa mặc món nào cường hóa được.", 13));
 
             /* ---- Phân giải ---- */
             scroll.Add(Head("Phân giải lấy tinh thiết"));

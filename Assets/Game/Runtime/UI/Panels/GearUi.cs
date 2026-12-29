@@ -42,7 +42,7 @@ namespace LacKiem.Runtime.UI
             var e = Items.EnhAt(it, plus); return k == "atk" ? e.Atk : k == "def" ? e.Def : e.Hp;
         }
         /// <summary>Chỉ số gốc đã nhân cường hóa (baseOf của gear.ts); k: atk, def, hp</summary>
-        public static double BaseOf(Item it, string k) => BaseAt(it, k, it?.Plus ?? 0);
+        public static double BaseOf(Item it, string k) => BaseAt(it, k, Items.PlusOf(it));
 
         /// <summary>
         /// Số trên thẻ đồ kèm giá trị gốc lúc +0 trong ngoặc, chữ nhạt (chủ dự án 29/12/2026): "150 – 200 (140 – 172)", "88 (18)"; món +0 hay
@@ -55,7 +55,8 @@ namespace LacKiem.Runtime.UI
             return plus > 0 && (lo != blo || hi != bhi) ? $"{now} <color={Theme.TX3}>({R(blo, bhi)})</color>" : now;
         }
 
-        public static string NameOf(Item it) => Items.ItemName(it) + (it.Plus > 0 ? " +" + Fmt.Num(it.Plus) : "");
+        /// <summary>Tên món kèm " +N"; trang sức không hiện cấp cường hóa (Items.PlusTag, chủ dự án chốt 29/12/2026)</summary>
+        public static string NameOf(Item it) => Items.ItemName(it) + Items.PlusTag(it);
 
         /* =================== Khối theo token =================== */
 
@@ -442,14 +443,14 @@ namespace LacKiem.Runtime.UI
             }
             else if (tex != null) { art.Add(Glow(Theme.QCol(it.Q, 0.30f + tone.Aura * 0.25f), 0.9f)); art.Add(Art(tex, 6)); }
             else { var n = Lbl(TypeName(it), 13, Theme.TX4); n.style.unityTextAlign = TextAnchor.MiddleCenter; n.style.flexGrow = 1; art.style.justifyContent = Justify.Center; art.Add(n); }
-            if (it.Plus > 0) { var pl = Lbl("+" + Fmt.Num(it.Plus), compact ? 14 : 18, Theme.TX2, true); Abs(pl, null, 4, 8); art.Add(pl); }
+            if (Items.PlusOf(it) > 0) { var pl = Lbl("+" + Fmt.Num(it.Plus), compact ? 14 : 18, Theme.TX2, true); Abs(pl, null, 4, 8); art.Add(pl); }
             box.Add(art);
 
             // 2. Bảng tên
             var plate = El(); plate.style.marginLeft = plate.style.marginRight = -4; Pad(plate, 6, compact ? 5 : 7);
             plate.style.borderTopWidth = plate.style.borderBottomWidth = 1; plate.style.borderTopColor = plate.style.borderBottomColor = Theme.QCol(it.Q, 0.55f);
             plate.style.backgroundColor = Theme.QCol(it.Q, 0.07f); plate.style.marginBottom = 7;
-            var nm = Lbl(Items.ItemName(it).ToUpperInvariant() + (it.Plus > 0 ? " +" + Fmt.Num(it.Plus) : ""), compact ? 14 : 17, qh, true);
+            var nm = Lbl(Items.ItemName(it).ToUpperInvariant() + Items.PlusTag(it), compact ? 14 : 17, qh, true);
             nm.style.unityTextAlign = TextAnchor.MiddleCenter; nm.style.letterSpacing = 0.5f; plate.Add(nm);
             var qn = Cap(vs != null ? VanSuc.QName(it.Q) : Items.Q_NAME[Mathf.Clamp((int)it.Q, 0, Items.Q_NAME.Length - 1)], qh, 10, 3); qn.style.marginTop = 2; plate.Add(qn);
             box.Add(plate);
@@ -528,16 +529,18 @@ namespace LacKiem.Runtime.UI
                 void R(string n, double lo, double hi, double olo, double ohi, double clo, double chi)
                 {
                     if (hi <= 0 && !(hasCmp && chi > 0)) return;
-                    box.Add(Line(n, WithBase(lo, hi, olo, ohi, it.Plus), hasCmp ? (lo + hi) / 2 - (clo + chi) / 2 : (double?)null));
+                    box.Add(Line(n, WithBase(lo, hi, olo, ohi, Items.PlusOf(it)), hasCmp ? (lo + hi) / 2 - (clo + chi) / 2 : (double?)null));
                 }
                 R("Ngoại công", a.PMin, a.PMax, o.PMin, o.PMax, b.PMin, b.PMax); R("Nội công", a.MMin, a.MMax, o.MMin, o.MMax, b.MMin, b.MMax);
                 R("Ngoại phòng", a.PDef, a.PDef, o.PDef, o.PDef, b.PDef, b.PDef); R("Nội phòng", a.MDef, a.MDef, o.MDef, o.MDef, b.MDef, b.MDef);
             }
-            else foreach (var (k, n) in BASE)
+            // Trang sức JX2 không có chỉ số gốc nào Chars.CalcStats cộng (chỉ cộng công lực, phòng thủ, sinh lực của đồ không có mẫu JX2) và không
+            // cường hóa được, nên thẻ không in công lực, sinh lực lớp nền (chủ dự án chốt 29/12/2026)
+            else if (!(Items.IsJewel(it) && it.T != null)) foreach (var (k, n) in BASE)
             {
                 double v = BaseOf(it, k); if (v == 0 && !(hasCmp && BaseOf(cmp, k) != 0)) continue;
                 double v0 = BaseAt(it, k, 0);
-                box.Add(Line(n, WithBase(v, v, v0, v0, it.Plus), hasCmp ? v - BaseOf(cmp, k) : (double?)null));
+                box.Add(Line(n, WithBase(v, v, v0, v0, Items.PlusOf(it)), hasCmp ? v - BaseOf(cmp, k) : (double?)null));
             }
             if (power != null && !compact)
                 box.Add(Line("Lực chiến", power.Value > 0 ? "mạnh hơn" : power.Value < 0 ? "yếu hơn" : "như cũ", power.Value, power.Value > 0 ? Theme.OK : power.Value < 0 ? Theme.NG : Theme.TX1));
@@ -675,7 +678,7 @@ namespace LacKiem.Runtime.UI
                 var n = Lbl(Items.ItemName(it), size >= 64 ? 10 : 9, Theme.QHex(it.Q), true); n.style.unityTextAlign = TextAnchor.MiddleCenter;
                 Abs(n, 3, 3, 3, 3); n.style.overflow = Overflow.Hidden; b.Add(n);
             }
-            if (it.Plus > 0)
+            if (Items.PlusOf(it) > 0)
             {
                 // Ô nhỏ (ô Văn Sức ở cột thuộc tính của tờ) dùng chữ nhỏ để +n không phủ kín icon
                 var p = Lbl("+" + Fmt.Num(it.Plus), size < 32 ? 8 : 11, Theme.TX1, true); Abs(p, null, null, size < 32 ? 2 : 3, size < 32 ? 0 : 1); b.Add(p);

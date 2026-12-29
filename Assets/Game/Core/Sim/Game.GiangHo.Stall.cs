@@ -98,7 +98,7 @@ namespace LacKiem.Sim
                 string gender = fit ? (C.Gender ?? "nam") : rng.Next() < 0.5 ? "nam" : "nu";
                 var it = Items.MakeItem(rng, 7e6 + i, br.Sect, il, q);
                 Items.ApplyJx2(it, gender, br.Id, true);
-                it.Plus = GiaCho.RollPlus(rng.Next());
+                it.Plus = GiaCho.RollPlus(it, rng.Next());
                 sc.Wares.Add(new StallWare { It = it, N = 1, Price = StallPrice(it, d) });
             }
             int goods = (int)(rng.Next() * (GiangHo.STALL_GOODS + 1));
@@ -124,7 +124,7 @@ namespace LacKiem.Sim
         /// 1,6 phần, nhân hệ số cường hóa GiaCho.PlusK
         /// </summary>
         static double StallPrice(Item it, GhDef d)
-            => NicePrice(MarketBase(it) / 1.2 * (0.8 + d.Trade * 0.8) * GiaCho.PlusK(it.Plus));
+            => NicePrice(MarketBase(it) / 1.2 * (0.8 + d.Trade * 0.8) * GiaCho.PlusK(Items.PlusOf(it)));
 
         /// <summary>
         /// Làm tròn giá kiểu người bán: từ 10 vàng thì tròn vàng, từ 1 vàng tròn 100 bạc (món Ngự Các giá theo 1 linh thạch = 1 vàng), từ 100
@@ -178,7 +178,7 @@ namespace LacKiem.Sim
             bool off = IsOff(botId);
             C.Money -= price; g.S.Sold.Add(i); if (off) OffBought(g, i, price); else g.S.Money += price;
             string name;
-            if (w.It != null) { var it = w.It; it.Id = C.NextId++; C.Bag.Add(it); name = Items.ItemName(it) + (it.Plus > 0 ? " +" + Js.Num(it.Plus) : ""); w.It = null; stalls.Remove(botId); }
+            if (w.It != null) { var it = w.It; it.Id = C.NextId++; C.Bag.Add(it); name = Items.ItemName(it) + Items.PlusTag(it); w.It = null; stalls.Remove(botId); }
             else if (Mounts.Get(w.Goods) != null) { GainMount(w.Goods, false); name = "ngựa " + (ItemLooks.Goods(w.Goods)?.Name ?? w.Goods); }
             else { var key = Shops.MatKey(w.Goods, false); C.Mats[key] = C.Mats[key] + 1; name = ItemLooks.Goods(w.Goods)?.Name ?? w.Goods; }
             Log($"Đã mua {name} ở sạp {g.Def.Name}.", "good"); Rev++; NdAdd(NangDong.MUA);

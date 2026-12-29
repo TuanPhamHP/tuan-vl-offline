@@ -297,7 +297,7 @@ namespace LacKiem.Runtime
         {
             var c = g.C; c.Lvl = Math.Max(c.Lvl, 70); c.Money = Math.Max(c.Money, 5e6); c.Iron = Math.Max(c.Iron, 9999);
             int body = c.Gender == "nu" ? 3 : 1, sex = body == 3 ? 2 : 1;
-            var plus = new System.Collections.Generic.Dictionary<string, double> { { "weapon", 4 }, { "helm", 11 }, { "armor", 4 }, { "pants", 0 }, { "ring", 11 } };
+            var plus = new System.Collections.Generic.Dictionary<string, double> { { "weapon", 4 }, { "helm", 11 }, { "armor", 4 }, { "pants", 20 }, { "ring", 11 } };
             foreach (var kv in plus)
             {
                 LacKiem.Data.ItemTpl best = null;
@@ -307,7 +307,7 @@ namespace LacKiem.Runtime
                 if (best == null) continue;
                 var it = LacKiem.Sim.Items.FromTpl(best, c.NextId++, c.Sect, 2); it.Plus = kv.Value; c.Equip[kv.Key] = it;
             }
-            if (c.Equip["pendant"] != null) c.Equip["pendant"].Plus = LacKiem.Sim.Items.PlusMaxOf(c.Equip["pendant"]);
+            // Hạ y +20 cho dòng "Đã đạt mức tối đa"; nhẫn +11 để soi trang sức ẩn cấp cường hóa (không có ở bảng Thợ rèn, thẻ không có +N)
             g.Player.Look = LacKiem.Sim.Chars.LookOf(c); g.Refresh(); g.Rev++;
             if (pick || bags) { LacKiem.Runtime.UI.CharPanel.DevSlot = pick ? "weapon" : "helm"; return "char"; }
             return "shop-smith";

@@ -245,13 +245,13 @@ namespace LacKiem.Runtime.UI
                 s.CardText(head + g.DdCostText(p) + ".", why == null ? "#8fe07a" : src != null || from == null ? NG : OK, 13);
                 if (from != null && src == null) continue;
                 if (why != null && firstWhy == null) firstWhy = why;
-                string label = from == null ? "Đổi" : "Nâng " + Items.ItemName(src) + (src.Plus > 0 ? " +" + Fmt.Num(src.Plus) : "");
+                string label = from == null ? "Đổi" : "Nâng " + Items.ItemName(src) + Items.PlusTag(src);
                 buttons++;
                 s.CardGold(label, Act(() =>
                 {
                     var w2 = g.DdWhy(nid, pp); var it = w2 == null ? g.DdDo(nid, pp) : null;
                     if (it == null) Fail(w2 ?? "Chưa đổi được.");
-                    else Note = (pp.From == "" ? "Đã đổi " : "Đã nâng thành ") + Items.ItemName(it) + (it.Plus > 0 ? " +" + Fmt.Num(it.Plus) : "") + (pp.From == "" ? ", cất vào túi đồ." : ", đang mặc.");
+                    else Note = (pp.From == "" ? "Đã đổi " : "Đã nâng thành ") + Items.ItemName(it) + Items.PlusTag(it) + (pp.From == "" ? ", cất vào túi đồ." : ", đang mặc.");
                 }), why == null, from == null ? "doi" : "cuong_hoa");
             }
             if (firstWhy != null && firstWhy != Msg) s.CardText(firstWhy, NG, 13, true);
@@ -306,7 +306,7 @@ namespace LacKiem.Runtime.UI
             {
                 Item src = null; bool buy = false;
                 foreach (var p in g.DdWays(NpcId, t.Id)) { if (TrangBiBoDd.IsBuy(p.Recipe)) buy = true; else src ??= g.DdWorn(p); }
-                if (src != null) r.Add(("Nâng từ " + Items.ItemName(src) + (src.Plus > 0 ? " +" + Fmt.Num(src.Plus) : ""), "#8fe07a"));
+                if (src != null) r.Add(("Nâng từ " + Items.ItemName(src) + Items.PlusTag(src), "#8fe07a"));
                 // Cửa hàng Huân Chương Anh Hùng chỉ đổi thẳng: thẻ hàng ghi số Huân chương cần
                 else if (NpcId == TrangBiBoDd.HC_SHOP)
                 {

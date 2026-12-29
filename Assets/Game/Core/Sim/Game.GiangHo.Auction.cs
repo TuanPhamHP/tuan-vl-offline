@@ -183,7 +183,7 @@ namespace LacKiem.Sim
             string gender = fit ? (C.Gender ?? "nam") : rng.Next() < 0.5 ? "nam" : "nu";
             var it = Items.MakeItem(rng, AucItemId(s, i), br.Sect, il, q);
             Items.ApplyJx2(it, gender, br.Id, true);
-            it.Plus = GiaCho.RollPlus(rng.Next());
+            it.Plus = GiaCho.RollPlus(it, rng.Next());
             return AucItemLot(rng, s, i, it, MarketPrice(it));
         }
 
@@ -207,14 +207,14 @@ namespace LacKiem.Sim
                 if (tk.Count > 0)
                 {
                     var it = Items.FromTpl(tk[(int)(rng.Next() * tk.Count)], id, br.Sect, TangKiem.TB_Q);
-                    it.Plus = GiaCho.RollPlus(rng.Next());
+                    it.Plus = GiaCho.RollPlus(it, rng.Next());
                     return AucItemLot(rng, s, i, it, MarketPrice(it));
                 }
             }
             else if (r < AUC_W_SET + AUC_W_HK)
             {
                 var t = Jx2Items.Get(TangKiem.HkTpl(TangKiem.HkAny(rng.Next()), gender));
-                if (t != null && !TrangBiBo.NoTrade(t)) { var it = Items.FromTpl(t, id, br.Sect, TangKiem.HK_Q); it.Plus = GiaCho.RollPlus(rng.Next()); return AucItemLot(rng, s, i, it, MarketPrice(it)); }
+                if (t != null && !TrangBiBo.NoTrade(t)) { var it = Items.FromTpl(t, id, br.Sect, TangKiem.HK_Q); it.Plus = GiaCho.RollPlus(it, rng.Next()); return AucItemLot(rng, s, i, it, MarketPrice(it)); }
             }
             else if (r < AUC_W_SET + AUC_W_HK + AUC_W_BO)
             {
@@ -223,7 +223,7 @@ namespace LacKiem.Sim
                 if (pool.Count > 0)
                 {
                     var it = Items.FromTpl(pool[(int)(rng.Next() * pool.Count)], id, br.Sect);
-                    it.Plus = GiaCho.RollPlus(rng.Next());
+                    it.Plus = GiaCho.RollPlus(it, rng.Next());
                     return AucItemLot(rng, s, i, it, MarketPrice(it));
                 }
             }
@@ -349,7 +349,7 @@ namespace LacKiem.Sim
         /// <summary>Tên lô như hiện trong bảng: tên món (kèm cường hóa) hay tên món hàng × số cái</summary>
         public static string AucName(AucLot lot)
         {
-            if (lot.It != null) return Items.ItemName(lot.It) + (lot.It.Plus > 0 ? " +" + Js.Num(lot.It.Plus) : "");
+            if (lot.It != null) return Items.ItemName(lot.It) + Items.PlusTag(lot.It);
             string n = ItemLooks.Goods(lot.Goods)?.Name ?? lot.Goods; return lot.N > 1 ? n + " × " + Js.Num(lot.N) : n;
         }
 

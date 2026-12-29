@@ -248,6 +248,11 @@ namespace LacKiem.Data
         /// </summary>
         public static readonly double[] PLUS_P = { 70, 6, 5, 5, 4, 3, 2, 3, 1, 0.5, 0.3, 0.12, 0.06, 0.02 };
         static double[] plusCum;
+        /// <summary>
+        /// Mức cường hóa của món it do bot bày bán, đấu giá hay khoe, theo số ngẫu nhiên u (RollPlus): trang sức không cường hóa được nên luôn +0
+        /// (chủ dự án chốt 29/12/2026, Items.IsJewel). Nơi gọi vẫn rút u như cũ để chuỗi ngẫu nhiên của các món sau không lệch
+        /// </summary>
+        public static double RollPlus(Item it, double u) => LacKiem.Sim.Items.IsJewel(it) ? 0 : RollPlus(u);
         /// <summary>Mức cường hóa ứng với số ngẫu nhiên u trong [0, 1) theo PLUS_P (một lần rút)</summary>
         public static double RollPlus(double u)
         {

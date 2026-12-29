@@ -278,7 +278,8 @@ namespace LacKiem.Sim
             var d = g.Def;
             var c = Chars.BuildFighter(new FighterSpec { Name = d.Name, Gender = d.Female ? "nu" : "nam", Sect = d.Sect, Branch = d.Branch, Lvl = lv, Tier = tier, Epoch = C.Epoch, Seed = GiangHo.Mix(GiangHo.Hash(d.Id), (uint)lv) });
             double plus = g.S?.Plus ?? 0;
-            if (plus > 0) foreach (var sl in Items.SLOTS) { var it = c.Equip[sl]; if (it != null && it.Plus < plus) it.Plus = Math.Min(Items.PLUS_MAX, plus); }
+            // Trang sức không cường hóa được (chủ dự án chốt 29/12/2026, Items.IsJewel)
+            if (plus > 0) foreach (var sl in Items.SLOTS) { var it = c.Equip[sl]; if (it != null && !Items.IsJewel(it) && it.Plus < plus) it.Plus = Math.Min(Items.PLUS_MAX, plus); }
             return c;
         }
 
@@ -332,7 +333,7 @@ namespace LacKiem.Sim
             foreach (var sl in Items.SLOTS)
             {
                 var it = Items.MakeItem(rng, c.NextId++, sect, lv, q, sl, null, sl == "weapon" && wts.Count > 0 ? wts[0] : null);
-                Items.ApplyJx2(it, gender, branch, true); GearBrain.Hunt(it, branch, mode, FighterBuild.TIERS[tier].Hunt); it.Plus = plus; c.Equip[sl] = it;
+                Items.ApplyJx2(it, gender, branch, true); GearBrain.Hunt(it, branch, mode, FighterBuild.TIERS[tier].Hunt); it.Plus = Items.IsJewel(it) ? 0 : plus; c.Equip[sl] = it;
             }
             // Dương Gia đã bái sư cưỡi chiến mã như người chơi (chiêu Horse 2 cần chiến mã)
             Chars.BotWarHorse(c, tier);

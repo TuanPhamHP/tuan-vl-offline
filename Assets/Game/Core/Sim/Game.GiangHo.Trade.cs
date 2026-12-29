@@ -30,7 +30,7 @@ namespace LacKiem.Sim
         /// Giá thị trường của một món (bot định giá khi mua, gợi ý giá khi bày, giá lô đấu giá): như giá sạp của bot buôn bán trung bình, nhân
         /// hệ số cường hóa GiaCho.PlusK (docs/thiet-ke/gia-cho-cuong-hoa.md)
         /// </summary>
-        public static double MarketPrice(Item it) => NicePrice(MarketBase(it) * GiaCho.PlusK(it.Plus));
+        public static double MarketPrice(Item it) => NicePrice(MarketBase(it) * GiaCho.PlusK(Items.PlusOf(it)));
         /// <summary>
         /// Giá thị trường chưa tính cường hóa (đồng): Tàng Kiếm Hoàng Kim, bộ Lương Sơn, Thái Hư Huyễn, Cửu Thiên Huyền theo giá chủ dự án đặt
         /// (GiaCho.GameVangOf); đồ Tàng Kiếm 5x, 7x, đồ quý boss Tàng Kiếm, Thần binh theo giá chợ VNG chia 10 (GiaCho.VangOf, FromVng); Kim Xà theo
@@ -132,7 +132,7 @@ namespace LacKiem.Sim
                 var by = GhPick(b => b.S.Map == Map.Def.Id && b.S.Money >= w.Price && Math.Abs(b.S.Lvl - it.Lvl) <= GiangHo.MY_LVL_GAP ? (0.2 + b.Def.Trade) * GhGearWant(b, it) : 0);
                 if (by == null) continue;
                 C.Bag.Remove(it); MyWares.RemoveAt(i); C.Money += w.Price; by.S.Money -= w.Price; MyStallSold++; MyStallEarned += w.Price;
-                Log($"{by.Def.Name} đã mua {Items.ItemName(it)}{(it.Plus > 0 ? " +" + Js.Grp(it.Plus) : "")} ở sạp của bạn.", "good"); Rev++;
+                Log($"{by.Def.Name} đã mua {Items.ItemName(it)}{Items.PlusTag(it)} ở sạp của bạn.", "good"); Rev++;
                 GhFr(by, GiangHo.FR_STALL); GhMet(by, "mua ở sạp của bạn");
                 if (GhChatK > 0 && GhNext() < 0.6) GhSay(by, PcOfBot(by) != null ? "ln" : "mat", "mua_sap", 0.8, null, true);
             }
@@ -190,7 +190,7 @@ namespace LacKiem.Sim
             if (TradeWhy() != null) return false;
             var g = GhById(Offer.Bot); var it = OfferItem(); double price = Offer.Price;
             C.Bag.Remove(it); MyWares.RemoveAll(w => w.ItemId == it.Id); C.Money += price; g.S.Money -= price; Offer = null; offerCd = GiangHo.OFFER_CD;
-            Log($"Đã bán {Items.ItemName(it)}{(it.Plus > 0 ? " +" + Js.Grp(it.Plus) : "")} cho {g.Def.Name}.", "good"); Rev++;
+            Log($"Đã bán {Items.ItemName(it)}{Items.PlusTag(it)} cho {g.Def.Name}.", "good"); Rev++;
             GhFr(g, GiangHo.FR_TRADE); GhMet(g, "giao dịch");
             if (GhChatK > 0) GhSay(g, "mat", "cam_on_ban", 0.6, null, true);
             return true;

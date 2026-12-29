@@ -863,7 +863,7 @@ namespace LacKiem.Runtime
                     foreach (var p in g.CtPairsOf(it, nid))
                     {
                         k++; var item = it; var pp = p; var why = g.CtUpWhy(it, nid, pp); var to = Jx2Items.Get(p.To);
-                        sh.Choice("Nâng " + Items.ItemName(it) + (it.Plus > 0 ? " +" + Fmt.Num(it.Plus) : "") + " thành " + (to?.Name ?? p.To),
+                        sh.Choice("Nâng " + Items.ItemName(it) + Items.PlusTag(it) + " thành " + (to?.Name ?? p.To),
                             () => { if (g.CtUp(item, nid, pp) == null) { npcSay = g.CtUpWhy(item, nid, pp) ?? npcSay; npcBad = true; npcRev = -1; } },
                             sub: "Cần " + g.CtCostText(p, it) + ".", why: why, pic: ItemArt.Of(it, true), q: it.Q);
                     }
@@ -996,7 +996,7 @@ namespace LacKiem.Runtime
                     foreach (var it in new List<Item>(c.Bag))
                     {
                         if (TrangBiBo.Up34(it.T) == null) continue; shown++; var item = it; var why = g.SumonUpWhy(it);
-                        sh.Choice("Nâng " + Items.ItemName(it) + (it.Plus > 0 ? " +" + Fmt.Num(it.Plus) : ""), () => { if (g.SumonUp(item) == null) { npcSay = g.SumonUpWhy(item); npcBad = true; npcRev = -1; } },
+                        sh.Choice("Nâng " + Items.ItemName(it) + Items.PlusTag(it), () => { if (g.SumonUp(item) == null) { npcSay = g.SumonUpWhy(item); npcBad = true; npcRev = -1; } },
                             why: why, pic: ItemArt.Of(it, true), q: it.Q);
                     }
                     if (shown == 0) Say("Trong hành trang chưa có trang bị sư môn bộ 3 nào nâng được. Cháu nhìn kỹ hai lần rồi.");

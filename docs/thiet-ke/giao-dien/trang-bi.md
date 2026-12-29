@@ -20,6 +20,7 @@ Mockup (HTML của bản web, chỉ để tham khảo hình; sang Unity chép v�
 | 18/12 | Tranh đồ vẫn cắt bằng `scripts/item-art.py`, đổi đầu ra thành PNG trong `Assets/Game/Art/Items/` (mục 4). |
 | 16/12 | Quy tắc tên mới: **không quá 4 chữ**, vui, có nghĩa, không tục, không đặt kiểu mô tả (mục 5.1). Ba tên 5 chữ đã duyệt trước đó giữ nguyên. |
 | 16/12 | Bảng hỏi vòng 2: duyệt cả 57 dòng còn lại. Đồ lớp nền đã có tên riêng và lời dẫn ở đủ 7 bậc cho 8 loại vũ khí đang rơi và 5 ô. |
+| 29/12 | **Trang sức không cường hóa** (chủ dự án chốt 29/12/2026: "Ẩn cường hóa trang sức đi."): thẻ, ô đồ, nhật ký, Chợ không hiện +N của trang sức, thẻ trang sức JX2 không in công lực, sinh lực lớp nền, bảng Thợ rèn không liệt kê trang sức (../gia-cho-cuong-hoa.md mục 5.4). |
 | 29/12 | **Chỉ số chịu ảnh hưởng cường hóa in "hiện tại (gốc)"**: "Ngoại công 151 – 186 (140 – 172)", "Nội phòng 88 (18)", ngoặc chữ nhạt `TX3`, món +0 không có ngoặc; bảng Thợ rèn có ô đồ (tranh, viền phẩm, +N) và dòng mức tăng lên cấp kế tiếp (../gia-cho-cuong-hoa.md mục 5.4). |
 | 19/12 | **Áo và quần tách hai ô** (thêm ô `pants`); bao tay là vũ khí Trảo (`claw`). Đủ tranh lớp nền bậc 1–7 (92 tranh mới), phong cách 3 dải, họa tiết thú theo bậc, sáng cường hóa theo mốc, hình trên nhân vật, đồ rơi: xem [tranh-trang-bi.md](tranh-trang-bi.md). |
 
@@ -30,7 +31,7 @@ Mockup (HTML của bản web, chỉ để tham khảo hình; sang Unity chép v�
 1. Tranh đồ lớn, quầng màu phẩm chất phía sau, +n cường hóa ở góc.
 2. Bảng tên: tên đồ màu phẩm chất, dưới là tên phẩm chất.
 3. Dòng "Loại": loại vũ khí hoặc tên ô (đồ lớp nền kèm cấp món). Ngay dưới là các dòng điều kiện mặc theo `Chars.EquipReqs`: cấp yêu cầu, giới tính, môn phái, điểm sư môn, phe, quân hàm; dòng chưa đủ thì đỏ cả nhãn lẫn giá trị, hiện cả ở thẻ thu gọn (chủ dự án 28/12/2026, ../trang-bi.md mục 3.2a).
-4. Chỉ số gốc dạng "nhãn: giá trị"; khi xem món chưa mặc thì có chênh lệch ▲ xanh, ▼ đỏ so với món cùng ô đang mặc. Món đã cường hóa thì mọi chỉ số chịu ảnh hưởng cường hóa in "hiện tại (gốc lúc +0)", ngoặc chữ nhạt (chủ dự án chốt 29/12/2026; số từ `Items.Jx2At`, `EnhAt`).
+4. Chỉ số gốc dạng "nhãn: giá trị"; khi xem món chưa mặc thì có chênh lệch ▲ xanh, ▼ đỏ so với món cùng ô đang mặc. Món đã cường hóa thì mọi chỉ số chịu ảnh hưởng cường hóa in "hiện tại (gốc lúc +0)", ngoặc chữ nhạt (chủ dự án chốt 29/12/2026; số từ `Items.Jx2At`, `EnhAt`). Trang sức không cường hóa được nên không có +N, không có ngoặc, và thẻ trang sức JX2 không in công lực, sinh lực lớp nền vì `Chars.CalcStats` không cộng hai số đó (chủ dự án chốt 29/12/2026).
 5. Hiệu lực: lý do mất hiệu lực xét theo `InactiveWhy` trong `Assets/Game/Core/Sim/Chars.cs` (hỏng, sai loại vũ khí, lệch giới tính, lệch môn phái), khóa giao dịch, dòng trang bị theo bộ.
 6. Dòng thuộc tính (màu `--aff`).
 7. Khối Bộ đồ (nếu có): tên bộ, số món, các mốc; mốc đã đạt màu `--setc`, chưa đạt màu mờ. Mặc định mở.
@@ -94,7 +95,7 @@ Số bậc tranh chốt ngày 16/12/2026: **7 bậc theo tên bậc**, mỗi b�
 
 ### 5.2 Phẩm chất và cường hóa
 
-Tên và lời dẫn gắn với món đồ (ô, loại vũ khí, bậc), không đổi theo phẩm chất. Phẩm chất hiện bằng màu tên và dòng tên phẩm chất dưới bảng tên; cường hóa hiện "+n" sau tên. Ví dụ "Kiếm Ghẻ +3" màu Hiếm.
+Tên và lời dẫn gắn với món đồ (ô, loại vũ khí, bậc), không đổi theo phẩm chất. Phẩm chất hiện bằng màu tên và dòng tên phẩm chất dưới bảng tên; cường hóa hiện "+n" sau tên (`Items.PlusTag`; trang sức không hiện, chủ dự án chốt 29/12/2026). Ví dụ "Kiếm Ghẻ +3" màu Hiếm.
 
 ### 5.3 Data hóa (đã làm 16/12/2026)
 
@@ -180,3 +181,4 @@ Chưa chốt, chỉ số cường hóa (29/12/2026, `docs/thiet-ke/gia-cho-cuong
 
 1. Bảng Thợ rèn, dòng mức tăng: "Lên +n: Ngoại công +a – +b, Nội công +c – +d" (giáp "Ngoại phòng +a, Nội phòng +a"), món không có số nào tăng thì "Lên +n: chỉ số gốc không đổi".
 2. Dòng thứ hai: "Tỉ lệ x%, hỏng thì về +m" (hay "giữ cấp", "giữ cấp, điểm a/b"); món tối đa: "Đã đạt mức tối đa +n, không cường hóa thêm được."
+3. Trang sức (chủ dự án chốt 29/12/2026): chỉ mặc trang sức thì mục Cường hóa ghi "Chưa mặc món nào cường hóa được."; lý do từ chối "Trang sức không cường hóa được.".

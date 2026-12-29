@@ -15,6 +15,23 @@ namespace LacKiem.Sim
         void EnhPtsSet(Item it, double n) { if (n > 0) C.Mats[EnhPtsKey(it)] = n; else C.Mats.Delete(EnhPtsKey(it)); }
 
         /// <summary>
+        /// Vì sao chưa cường hóa được món it ở Thợ rèn (lệnh Enhance, safe là cường hóa an toàn); null là được. Trang sức không cường hóa được
+        /// (Items.IsJewel, chủ dự án chốt 29/12/2026); Kim Xà cường hóa ở Thợ rèn Lưu, Văn Sức ở Lưu Thi Anh, ngoại trang và món đã hợp bộ Bát Quái
+        /// không cường hóa; còn lại cần đứng gần Thợ rèn, chưa tối đa, đủ tiền và tinh thiết
+        /// </summary>
+        public string EnhanceWhy(Item it, bool safe = false)
+        {
+            if (it == null) return "Chưa chọn món.";
+            if (Items.IsJewel(it)) return Items.JEWEL_NO_ENH;
+            if (KimXa.Is(it)) return "Trang bị dưỡng thành cường hóa ở Thợ rèn Lưu (Tương Dương).";
+            if (VanSuc.Is(it) || ThoiTrang.Is(it) || BatQuai.InSuit(it)) return "Món này không cường hóa ở Thợ rèn.";
+            if (!Near("smith")) return "Phải đứng gần Thợ rèn.";
+            if (it.Plus >= Items.PlusMaxOf(it)) return "Đã đạt mức tối đa.";
+            var e = Items.EnhanceCost(it); if (C.Money < e.Money || C.Iron < e.Iron) return "Không đủ tiền hoặc tinh thiết.";
+            return safe ? SafeWhy(it) : null;
+        }
+
+        /// <summary>
         /// Vì sao chưa định hồn được món it bằng Định Hồn Thiên Thạch Thần Thạch (big false, giữ +7) hay Đại Định Hồn (big true, giữ +10); null
         /// là được: đứng gần Thợ rèn, món đang mặc hay trong túi, món cường hóa được ở Thợ rèn, chưa có cờ đó, có một viên. Kim Xà định hồn ở Thợ
         /// rèn Lưu (KxSoul)
@@ -22,6 +39,7 @@ namespace LacKiem.Sim
         public string SoulWhy(Item it, bool big)
         {
             if (it == null) return "Chưa chọn món.";
+            if (Items.IsJewel(it)) return Items.JEWEL_NO_ENH;
             if (KimXa.Is(it)) return "Trang bị dưỡng thành định hồn ở Thợ rèn Lưu (Tương Dương).";
             if (VanSuc.Is(it) || ThoiTrang.Is(it) || BatQuai.InSuit(it)) return "Món này không cường hóa ở Thợ rèn.";
             if (!Near("smith")) return "Phải đứng gần Thợ rèn.";

@@ -532,14 +532,14 @@ namespace LacKiem.Sim
         /// 'ok' | 'fail' | 'no'. Luật VNG (docs/thiet-ke/gia-cho-cuong-hoa.md): thất bại từ +1 tới +15 thì món về +0, hay về +7, +10 nếu đã định
         /// hồn (Items.FailTo, lệnh Soul); safe: cường hóa an toàn bằng Cường Hóa Quyển của cấp đích +12..+15 (Game.ChiaVang.cs), mỗi lần thử tốn
         /// 1 quyển, thất bại giữ nguyên cấp (EnhanceItem(3) của JX2). +16..+20 chỉ nón, áo, quần, vũ khí: thất bại giữ cấp và cộng 1 điểm, đủ
-        /// điểm (Items.ENH_PITY) thì lần kế chắc chắn thành công
+        /// điểm (Items.ENH_PITY) thì lần kế chắc chắn thành công. Lý do của 'no' ở EnhanceWhy (trang sức: "Trang sức không cường hóa được.")
         /// </summary>
         public string Enhance(Item it, bool safe = false)
         {
             // Kim Xà cường hóa bằng bảng riêng ở vòng sau (docs/thiet-ke/kim-xa.md mục 5); Văn Sức cường hóa ở Lưu Thi Anh (van-suc.md mục 4); món đã
-            // hợp bộ Bát Quái không cường hóa được tới khi tách (LOC_G_UI_DEPOSE_PUTIN_BAGUA_ERR2)
-            var c = C; if (!Near("smith") || it.Plus >= Items.PlusMaxOf(it) || KimXa.Is(it) || VanSuc.Is(it) || ThoiTrang.Is(it) || BatQuai.InSuit(it)) return "no"; var e = Items.EnhanceCost(it); if (c.Money < e.Money || c.Iron < e.Iron) return "no";
-            if (safe && SafeWhy(it) != null) return "no";
+            // hợp bộ Bát Quái không cường hóa được tới khi tách (LOC_G_UI_DEPOSE_PUTIN_BAGUA_ERR2); trang sức không cường hóa được (chủ dự án chốt
+            // 29/12/2026, Items.IsJewel). Mọi điều kiện ở Game.CuongHoa.cs (EnhanceWhy)
+            var c = C; if (EnhanceWhy(it, safe) != null) return "no"; var e = Items.EnhanceCost(it);
             c.Money -= e.Money; c.Iron -= e.Iron; if (safe) TakeGoods(SafeQuyen(it), 1);
             double from = it.Plus, target = it.Plus + 1; bool hi = from >= Items.PLUS_HI;
             // +16..+20: đủ điểm thất bại thì chắc chắn thành công, không gieo

@@ -125,6 +125,7 @@ namespace LacKiem.Sim
                     if (has && all) top = n;
                 }
             int set = top > 0 ? Math.Max(1, Math.Min(t.MaxSet, top + t.SetDown)) : 0;
+            // Cấp cường hóa của hạng cho mọi món trừ trang sức (không cường hóa được, chủ dự án chốt 29/12/2026)
             double plus = Math.Min(Items.PLUS_MAX, t.Plus);
             if (set > 0)
             {
@@ -133,7 +134,7 @@ namespace LacKiem.Sim
                 {
                     if (x.Line != "sm" || x.LTier != set || x.Branch != c.Branch || !fits(x)) continue;
                     if (x.Slot == "ring") { if (rings >= 2) continue; rings++; } else if (taken.Contains(x.Slot)) continue; else taken.Add(x.Slot);
-                    var it = Items.FromTpl(x, c.NextId++, c.Sect); it.Plus = plus; c.Equip[Items.EquipSlot(c.Equip, it)] = it;
+                    var it = Items.FromTpl(x, c.NextId++, c.Sect); it.Plus = Items.IsJewel(it) ? 0 : plus; c.Equip[Items.EquipSlot(c.Equip, it)] = it;
                 }
             }
             // Ô bộ sư môn không có (bộ 1 thiếu nhẫn, bộ 2 thiếu một nhẫn): món JX2 thường hợp cấp, phẩm chất theo hạng, dòng hợp nhánh khi PK nhất
@@ -142,7 +143,7 @@ namespace LacKiem.Sim
             {
                 if (c.Equip[sl] != null) continue;
                 var it = Items.MakeItem(rng, c.NextId++, c.Sect, s.Lvl, t.Q, sl, null, sl == "weapon" && wts.Count > 0 ? wts[0] : null);
-                Items.ApplyJx2(it, s.Gender, c.Branch, true); GearBrain.Hunt(it, c.Branch, GearBrain.PVP, t.Hunt); it.Plus = plus; c.Equip[sl] = it;
+                Items.ApplyJx2(it, s.Gender, c.Branch, true); GearBrain.Hunt(it, c.Branch, GearBrain.PVP, t.Hunt); it.Plus = Items.IsJewel(it) ? 0 : plus; c.Equip[sl] = it;
             }
             // Kim Xà (áo choàng, huy chương, giày) từ cấp 70: món nhiều sao nhất hạng này có, dưỡng thành tới KxFeed
             if (t.KxStar > 0)

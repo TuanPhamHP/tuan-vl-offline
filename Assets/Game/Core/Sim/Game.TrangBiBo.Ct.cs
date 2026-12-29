@@ -125,7 +125,7 @@ namespace LacKiem.Sim
             if (worn) c.Equip[slot] = ni; else { int i = c.Bag.IndexOf(it); c.Bag[i] = ni; }
             if (worn) { Refresh(); Player.Look = Chars.LookOf(c); }
             Emit(new LootEvent { Kind = "item", Text = Items.ItemName(ni), Q = ni.Q });
-            Log((World.Npc(npcId)?.Name ?? (TrangBiBoDd.ItemShop(npcId) ? "Tiệm đổi" : "Thợ rèn")) + " nâng " + Items.ItemName(it) + " thành " + Items.ItemName(ni) + (ni.Plus > 0 ? " +" + Js.Grp(ni.Plus) : "") + ".", "good");
+            Log((World.Npc(npcId)?.Name ?? (TrangBiBoDd.ItemShop(npcId) ? "Tiệm đổi" : "Thợ rèn")) + " nâng " + Items.ItemName(it) + " thành " + Items.ItemName(ni) + Items.PlusTag(ni) + ".", "good");
             HpCtDone(p.Recipe);
             Rev++; return ni;
         }

@@ -66,6 +66,7 @@ namespace LacKiem.Sim
         /// <summary>Vì sao chưa cường hóa an toàn được món it (ngoài các điều kiện của lần cường hóa thường); null là được</summary>
         public string SafeWhy(Item it)
         {
+            if (Items.IsJewel(it)) return Items.JEWEL_NO_ENH;
             var q = SafeQuyen(it); if (q == null) return "Chỉ cường hóa an toàn được khi lên +12 tới +15.";
             return GoodsAll(q) < 1 ? $"Cần 1 {ItemLooks.Goods(q).Name}." : null;
         }

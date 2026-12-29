@@ -131,7 +131,17 @@ Nguyên văn: "Tui muốn bổ sung thông số ảnh hưởng cường hóa. V�
 - Thẻ đồ in "hiện tại (gốc lúc +0)", ngoặc màu nhạt `TX3`: "Ngoại công 151 – 186 (140 – 172)", "Nội phòng 88 (18)". Món +0 hay số không đổi theo cường hóa thì không có ngoặc. Kháng hệ của Văn Sức cũng in số lúc +0 trong ngoặc (`VanSuc.Fastness`).
 - Bảng Thợ rèn, mục "Cường hóa đồ đang mặc": mỗi dòng có ô đồ 56 điểm ảnh (tranh món, viền màu phẩm chất, nhãn +N như Túi đồ), tên món, dòng "Lên +5: Ngoại công +7 – +9" (màu xanh) theo `EnhNextGain`, dòng "Tỉ lệ 40,0%, hỏng thì về +0"; món đã tối đa ghi "Đã đạt mức tối đa +20, không cường hóa thêm được."
 - Test `CuongHoaChiSoTests`: gốc và hiện tại khớp công thức (vũ khí 140–172 ở +4 ra 151–186, giáp 18 ở +4 ra 32), mức tăng lên cấp kế bằng chênh hai cấp kề nhau ở mọi cấp, món tối đa không có mức tăng, đồ lớp nền nhân `PlusMul`. Không chạy sim theo yêu cầu chủ dự án 28/12 (chỉ đổi hiển thị, chỉ số trong trận không đổi).
-- DevShot `-lk-panel cuonghoa,cuonghoa+,cuonghoa!` (máy tính `-lk-desk -lk-res 1600x900 -lk-dpr 1`): bảng Thợ rèn, thẻ vũ khí +4, thẻ mão +11.
+- DevShot `-lk-panel cuonghoa,cuonghoa+,cuonghoa!` (máy tính `-lk-desk -lk-res 1600x900 -lk-dpr 1`): bảng Thợ rèn, thẻ vũ khí +4, thẻ mão +11. Cảnh này mặc hạ y +20 cho dòng "Đã đạt mức tối đa" và nhẫn +11 để soi trang sức ẩn cấp cường hóa.
+
+**Trang sức không cường hóa (chủ dự án chốt 29/12/2026, khoảng 19:40).** Nguyên văn: "Ẩn cường hóa trang sức đi." Trang sức JX2 (món ô `ring`, hai ô Trang sức) không có chỉ số gốc JX2 nào, và `Chars.CalcStats` không cộng công lực, sinh lực lớp nền của món có mẫu JX2, nên cấp +N của trang sức chưa bao giờ đổi chỉ số nhân vật.
+
+- Lõi: `Items.IsJewel` (Slot `ring`, hay `pendant` của ngọc bội cũ), `Items.PlusOf` (trang sức luôn 0), `Items.PlusTag` (hậu tố " +N", trang sức không có). `Game.EnhanceWhy` gom mọi lý do của lệnh `Enhance` và trả "Trang sức không cường hóa được." cho trang sức; `SafeWhy`, `SoulWhy` cũng trả câu này, nên trang sức không cường hóa thường, cường hóa an toàn hay định hồn được. Auto không tự cường hóa từ 28/12 nên không phải sửa.
+- Bảng Thợ rèn, mục "Cường hóa đồ đang mặc" không liệt kê trang sức; chỉ mặc trang sức thì ghi "Chưa mặc món nào cường hóa được.".
+- Thẻ đồ, ô đồ, nhật ký, Chợ, tiệm nâng đồ không hiện +N của trang sức (`PlusTag`, `PlusOf`), thẻ trang sức JX2 không in hai dòng công lực, sinh lực lớp nền và không có ngoặc "(gốc)"; `EnhAt` của trang sức luôn tính ở +0, `EnhNextGain` trả `null`.
+- Trang sức đã có +N trong save hay do bot bày bán trước đây giữ nguyên dữ liệu, chỉ ẩn lúc hiển thị; chỉ số thật không đổi vì `CalcStats` vốn không cộng.
+- Giá Chợ (`MarketPrice`, giá sạp bot `StallPrice`) của trang sức không nhân hệ số cường hóa `PlusK` [Đ], giá sửa đồ của trang sức không tính +N [Đ].
+- Bot giang hồ không gieo +N cho trang sức bày bán, đấu giá, khoe trong chat (`GiaCho.RollPlus(món, u)` trả 0 cho trang sức, nơi gọi vẫn rút số ngẫu nhiên như cũ nên các món sau không lệch); đồ của chính bot (quỹ giang hồ `GhBot.Plus`, hạng `FighterSpec`) cũng không nâng trang sức [Đ].
+- Test `CuongHoaChiSoTests`: `Enhance`, `EnhanceWhy`, `SafeWhy`, `SoulWhy` của trang sức, trang sức +11 giữ dữ liệu nhưng không có +N ở tên, không có mức tăng, giá Chợ như +0, bot bày bán luôn +0; vũ khí, mão vẫn cường hóa, hiện +N như cũ. Không chạy sim theo yêu cầu chủ dự án 28/12.
 
 ## 6. Mức cường hóa của đồ bot bày bán
 
@@ -142,7 +152,7 @@ Nguyên văn: "Tui muốn bổ sung thông số ảnh hưởng cường hóa. V�
 | Đấu giá (đồ quý) | 50% có +7..+10 | như trên, thêm cho Tàng Kiếm vàng (trước luôn +0) |
 | Món bot khoe trong chat | 40% có +0..+8 | như trên |
 
-Tức +7 trở lên 5%, +10 trở lên 0,5% [Đ: VNG không công bố; theo luật thất bại về +0 mỗi cấp trên +6 hiếm hơn hẳn]. Một ngày 96 phiên có khoảng 1.300 lô đồ, nên khoảng 65 lô từ +7 và 6 lô từ +10 mỗi ngày. Đồ của chính bot (quỹ giang hồ nâng tới +12, `FUND_PLUS_MAX`) không đổi.
+Trang sức bot bày bán luôn +0 từ 29/12/2026 (mục 5.4, trang sức không cường hóa). Tức +7 trở lên 5%, +10 trở lên 0,5% [Đ: VNG không công bố; theo luật thất bại về +0 mỗi cấp trên +6 hiếm hơn hẳn]. Một ngày 96 phiên có khoảng 1.300 lô đồ, nên khoảng 65 lô từ +7 và 6 lô từ +10 mỗi ngày. Đồ của chính bot (quỹ giang hồ nâng tới +12, `FUND_PLUS_MAX`) không đổi.
 
 ## 7. Chỗ sửa
 
@@ -159,7 +169,7 @@ Tức +7 trở lên 5%, +10 trở lên 0,5% [Đ: VNG không công bố; theo lu�
 
 - Giá Tàng Kiếm 7x, đồ quý boss, Thần binh ngẫu nhiên, số từng ô trong khoảng chủ dự án đặt (Tàng Kiếm Hoàng Kim, bộ Lương Sơn), 1.200 của Cửu Thiên Huyền, sức mua theo giá lô và việc Kim Xà không chia 10 là [Đ]; chưa có giá VNG của Thiên Chi, Lăng Ba, Thương Hải Châu, huy chương, mật tịch, đá quý tính bằng vàng.
 - Bảng phân bố mức cường hóa của đồ bot bày bán là [Đ].
-- Mục 5.4 (29/12/2026): câu "Lên +n: <chỉ số> +a – +b", "chỉ số gốc không đổi", "Đã đạt mức tối đa +n, không cường hóa thêm được.", "Tỉ lệ x%, hỏng thì …" do agent code viết, chờ agent thiết kế. Trang sức JX2 không có chỉ số JX2 nên thẻ đồ vẫn in công lực, sinh lực lớp nền nhân cường hóa như trước, nhưng `Chars.CalcStats` chỉ cộng ba số này cho đồ không có mẫu JX2; chờ chủ dự án chốt có bỏ hai dòng đó trên thẻ trang sức JX2 không.
+- Mục 5.4 (29/12/2026): câu "Lên +n: <chỉ số> +a – +b", "chỉ số gốc không đổi", "Đã đạt mức tối đa +n, không cường hóa thêm được.", "Tỉ lệ x%, hỏng thì …", "Chưa mặc món nào cường hóa được.", "Trang sức không cường hóa được." do agent code viết, chờ agent thiết kế. Giá Chợ, giá sửa của trang sức không tính +N và đồ của chính bot không nâng trang sức là [Đ].
 - Giá món theo bộ ở mục 9 là [Đ] trừ chuỗi Viêm Đế và Đại Việt Yên (theo công thức NPC của VNG, không phải giá chợ người chơi). Chủ dự án duyệt bảng giá lúc 22:35 ngày 28/12/2026 (mục 9.4).
 
 ## 9. Giá món theo bộ (chủ dự án 21:05 ngày 28/12/2026)

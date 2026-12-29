@@ -94,6 +94,19 @@ namespace LacKiem.Sim
         /// </summary>
         public static string ItemName(Item it) => Jx2Items.Get(it.T)?.Name ?? ItemLook(it)?.Name ?? it.Name;
 
+        /// <summary>
+        /// Trang sức (món Slot "ring" ở hai ô ring, pendant; ngọc bội cũ Slot "pendant"): không cường hóa được và không hiện cấp +N ở đâu cả (chủ
+        /// dự án chốt 29/12/2026, docs/thiet-ke/gia-cho-cuong-hoa.md mục 5.4). Trang sức JX2 không có chỉ số gốc nào tăng theo cường hóa mà
+        /// Chars.CalcStats cộng, nên cấp +N chỉ là con số vô nghĩa. Món đã có +N trong save hay của bot giữ nguyên dữ liệu, chỉ ẩn lúc hiển thị
+        /// </summary>
+        public static bool IsJewel(Item it) => it != null && (it.Slot == "ring" || it.Slot == RING2);
+        /// <summary>Lý do lệnh cường hóa trả khi món là trang sức (Game.EnhanceWhy, SafeWhy, SoulWhy)</summary>
+        public const string JEWEL_NO_ENH = "Trang sức không cường hóa được.";
+        /// <summary>Cấp cường hóa được hiện và tính giá của món: trang sức luôn 0 (IsJewel), món khác là it.Plus</summary>
+        public static double PlusOf(Item it) => it == null || IsJewel(it) ? 0 : it.Plus;
+        /// <summary>Hậu tố " +N" sau tên món ở thẻ, ô đồ, nhật ký, Chợ; món +0 và trang sức không có (PlusOf)</summary>
+        public static string PlusTag(Item it) { double p = PlusOf(it); return p > 0 ? " +" + Js.Num(p) : ""; }
+
         /// <summary>Ô mà món sẽ vào khi mặc: trang sức vào ô ring nếu trống, không thì ô trang sức thứ hai nếu trống, đầy cả hai thì thay món yếu hơn</summary>
         public static string EquipSlot(JsMap<Item> eq, Item it)
         {
@@ -282,6 +295,8 @@ namespace LacKiem.Sim
         public static EnhStat EnhAt(Item it, double plus)
         {
             var r = new EnhStat(); if (it == null) return r;
+            // Trang sức không cường hóa được (IsJewel): số gốc không đổi theo cấp +N còn sót trong save
+            if (IsJewel(it)) plus = 0;
             if (HasJx2Base(it)) { var j = Jx2At(it, plus); r.PMin = j.PMin; r.PMax = j.PMax; r.MMin = j.MMin; r.MMax = j.MMax; r.PDef = j.PDef; r.MDef = j.MDef; }
             else
             {
@@ -292,11 +307,11 @@ namespace LacKiem.Sim
         }
         /// <summary>
         /// Mức tăng của từng chỉ số khi món it lên cấp cường hóa kế tiếp (EnhAt ở cấp + 1 trừ EnhAt ở cấp đang có); null khi món đã ở mức tối
-        /// đa PlusMaxOf
+        /// đa PlusMaxOf hay là trang sức (không cường hóa được, IsJewel)
         /// </summary>
         public static EnhStat? EnhNextGain(Item it)
         {
-            if (it == null || it.Plus >= PlusMaxOf(it)) return null;
+            if (it == null || IsJewel(it) || it.Plus >= PlusMaxOf(it)) return null;
             var a = EnhAt(it, it.Plus); var b = EnhAt(it, it.Plus + 1);
             return new EnhStat
             {
@@ -399,12 +414,12 @@ namespace LacKiem.Sim
         };
         /// <summary>Mức cường hóa cao nhất của mọi món (nón, áo, quần, vũ khí; PlusMaxOf cho từng món)</summary>
         public const double PLUS_MAX = 20;
-        /// <summary>Giá sửa đầy độ bền (nhóm B): theo cấp, phẩm chất, cường hóa; tăng theo bình phương phần đã hỏng</summary>
+        /// <summary>Giá sửa đầy độ bền (nhóm B): theo cấp, phẩm chất, cường hóa (trang sức không tính +N, PlusOf); tăng theo bình phương phần đã hỏng</summary>
         public static double RepairCost(Item i)
         {
             double lost = (i.DurMax - i.Dur) / i.DurMax;
             var R = Economy.REPAIR;
-            return lost <= 0 ? 0 : Math.Max(1, Js.Round((R.Base + i.Lvl * R.PerLvl) * R.QMul[(int)i.Q] * (1 + i.Plus * R.Plus) * lost * lost));
+            return lost <= 0 ? 0 : Math.Max(1, Js.Round((R.Base + i.Lvl * R.PerLvl) * R.QMul[(int)i.Q] * (1 + PlusOf(i) * R.Plus) * lost * lost));
         }
     }
 }
