@@ -124,8 +124,8 @@ namespace LacKiem.Sim
         /// Mật tịch theo hạng: chọn tối đa BookPg yếu quyết của nhánh (điểm = số hiệu ứng sửa chiêu, tăng công, bỏ qua phòng ngự, né tránh, hiệu
         /// ứng kích khi đánh trúng, bị đánh, ra chiêu lên chiêu đã học, chiêu chủ lực nặng gấp đôi), không trùng chiêu loại trừ (JueDef.Excl); áp
         /// phần sửa chiêu, bỏ qua vào k.JueMods, phần tăng công, chỉ số thường trực vào st, hiệu ứng kích vào k.JueProcs bằng đúng các hàm của
-        /// BuildJue (JueIgnore, JuePassive, JueProcOf); trước đó cộng dòng chỉnh chiêu của đồ đang mặc (Game.GearMods.cs). Chưa nạp bảng mật tịch
-        /// (Jx2Books) hay hạng không mang sách thì chỉ có phần của đồ
+        /// BuildJue (JueIgnore, JueIntoBuff, JuePassive, JueProcOf, JueBind); trước đó cộng dòng chỉnh chiêu của đồ đang mặc (Game.GearMods.cs).
+        /// Chưa nạp bảng mật tịch (Jx2Books) hay hạng không mang sách thì chỉ có phần của đồ
         /// </summary>
         void PkJue(PkMind k, Char c, Stats st, int tier)
         {
@@ -152,7 +152,7 @@ namespace LacKiem.Sim
                             sc += w; break;
                         // Bỏ qua phòng ngự, né tránh (Tâm Nhãn, Huệ Nhãn, Thu Minh quyết, Bá Hoàng Đoạn), hiệu ứng kích khi đánh trúng, bị đánh,
                         // ra chiêu: người chơi ảo cũng khảm như người chơi (cơ chế chiêu như nhau, chủ dự án 28/12/2026) [Đ]
-                        default: if (JueIgn(e) || HITS.ContainsKey(e.Magic) || (e.Target == "bản thân" && e.When != 8 && SELF.Contains(e.Magic))) sc += w; break;
+                        default: if (JueIgn(e) || JueBuffable(e) || HITS.ContainsKey(e.Magic) || (e.Target == "bản thân" && e.When != 8 && SELF.Contains(e.Magic))) sc += w; break;
                     }
                 }
                 if (sc > 0) cand.Add((j, sc));
@@ -190,6 +190,8 @@ namespace LacKiem.Sim
                     }
                     // Bỏ qua phòng ngự, né tránh đối tượng mục tiêu: cùng hàm với BuildJue (tăng sức, các đòn của chiêu, chỉ số thường trực)
                     if (JueIgn(e)) { if (id != null) JueIgnore(e, id, v, M(), st); continue; }
+                    // Thời gian −1 lên người nhận tăng sức tự thân, kích chắc chắn: vào tăng sức của chiêu như BuildJue (JueIntoBuff)
+                    if (rate >= 1 && JueBuffable(e)) { JueIntoBuff(e, v, M()); continue; }
                     if ((e.Magic == "state_p_attack_percent_add" || e.Magic == "state_m_attack_percent_add") && (!self || e.When == 8))
                     {
                         var sk = id != null ? Skills.SKILL[id] : null;
@@ -202,6 +204,12 @@ namespace LacKiem.Sim
                 }
             }
             if (atkP > 0) { st.Patk *= 1 + atkP; st.Matk *= 1 + atkP; }
+            // Hiệu ứng thời gian −1: thời gian trạng thái của chiêu ở cấp nó học, đã chỉnh theo yếu quyết (như PkKit)
+            JueBind(k.JueProcs, id =>
+            {
+                var sk = Skills.SKILL[id]; if (sk == null || !(c.Skills[id] > 0)) return null;
+                var sd = Skills.At(sk, c.Skills[id]); return duelJueMods.TryGetValue(id, out var jm) ? JueApply(sd, jm) : sd;
+            });
         }
     }
 }

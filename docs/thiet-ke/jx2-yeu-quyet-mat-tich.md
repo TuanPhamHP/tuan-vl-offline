@@ -173,8 +173,8 @@ Mỗi dòng có `ID`, `Disc` (mô tả có chỗ điền số), `Type`, rồi t�
 | `SrcSkillID1` | id chiêu | Chiêu gốc khi hiệu ứng gắn vào chiêu con (ví dụ 20 Long Trảo Thủ: hiệu ứng ở 192, gốc 43) |
 | `Magic` | tên thuộc tính `state_*`, `imme_*` | Thuộc tính trạng thái của engine, cùng bộ tên với chiêu và trang bị |
 | `Target` | 0, 1, 5 | 0 bản thân, 1 mục tiêu của chiêu (đối phương, hoặc đồng đội với chiêu hỗ trợ), 5 vật triệu hồi (cương thi, oan hồn) |
-| `Value`, `Rate` | số | Trị số và tỉ lệ kích hoạt (phần trăm) |
-| `Time` | số khung, -1, -2, -3 | Số khung, 18 khung là 1 giây; -3 vĩnh viễn (bị động), -1 theo thời gian của chiêu, -2 khi điều kiện còn (ví dụ đang cầm thuẫn). Khi `WhenEffect = 0` và thuộc tính sửa chiêu (tầm đạn, thời gian duy trì) thì `Time` là tham số kỹ thuật, không phải thời lượng (suy luận) |
+| `Value`, `Rate` | số, `Rate` -1 | Trị số và tỉ lệ kích hoạt (phần trăm). `Rate` -1 là không gieo riêng, kích khi trong cùng lần xét đã có hiệu ứng trước nó kích (engine, mục 2.11) |
+| `Time` | số khung, -1, -2, -3 | Số khung, 18 khung là 1 giây; -3 vĩnh viễn (bị động), -1 theo trạng thái của chiêu trên người nhận (engine gỡ cùng trạng thái của chiêu, mục 2.11), -2 khi điều kiện còn (ví dụ đang cầm thuẫn). Khi `WhenEffect = 0` và thuộc tính sửa chiêu (tầm đạn, thời gian duy trì) thì `Time` là tham số kỹ thuật, không phải thời lượng (suy luận) |
 | `WhenEffect` | 0–11 | Lúc kích hoạt, xem bảng dưới |
 | `Requirement` | `state_confusion` | Điều kiện trên mục tiêu; chỉ một chỗ dùng (Câu Hồn Tĩnh: mục tiêu đang hỗn loạn) |
 
@@ -186,7 +186,7 @@ Mỗi dòng có `ID`, `Disc` (mô tả có chỗ điền số), `Type`, rồi t�
 | 2 | 12 | Sau khi thi triển xong |
 | 5 | 12 | Khi chiêu bị ngắt (khúc đàn bị chặn) |
 | 6 | 6 | Bị đánh trong lúc đang xuất chiêu |
-| 7 | 16 | Khi bị tấn công |
+| 7 | 16 | Khi bị tấn công, chỉ khi người mang đang có trạng thái của chiêu gắn (engine, mục 2.11) |
 | 9 | 12 | Khi trạng thái của chiêu áp lên mục tiêu |
 | 10 | 7 | Áp lên vật triệu hồi |
 | 11 | 1 | Đặc biệt (Hóa-Lục Khí Hóa Ngọc Công tự trừ nội lực) |
@@ -220,9 +220,9 @@ Binary `SO2GameSvrD` nén UPX nhưng đã xóa chữ ký "UPX!", nên `upx -d` t
 - **Luật khảm** (hàm 796a0e): trùng yếu quyết đã khảm; mật tịch khóa; yếu quyết khóa; trùng cột 9 của `jue.txt` với một trang khác; hệ phái của yếu quyết khác hệ phái nhân vật (suy luận mạnh); hết trang.
 - **Nguồn sách sư môn**: chỉ đại sự kiện sư môn (`task/tasklink/factiontasklink_temp.lua`): từ cấp 50, 3% mỗi việc sư môn nhận đại sự kiện, mỗi tuần một lần, làm 10 việc mà chưa ra thì tuần sau chắc có; xong thì 12,5% ra cuốn Mật tịch hoặc Tâm Pháp của hệ phái (lần thứ 8 trong 56 ngày chắc ra), không ra thì 80% một cuốn phổ thông (Tu La, Ngũ Quỷ, Bổ Kim, Bổ Thạch, Thiên Hà, Tử Hà, Chiêm Y), còn lại Tứ Linh. Hàm phát sách trung cấp có nhưng không chỗ nào gọi. Cây Thái Hư cho Ngũ Hành Mật tịch 5/10.000 mỗi lần thu.
 
-### 2.11 Cách game áp yếu quyết bỏ qua phòng ngự, bỏ qua né và tăng phòng (29/12/2026)
+### 2.11 Cách game áp yếu quyết bỏ qua phòng ngự, bỏ qua né, tăng phòng, `Time` −1 và `Rate` −1 (29/12/2026)
 
-Phần này ghi cơ chế trong game cho các dòng 14, 33, 39, 191 và các hiệu ứng `state_*_parmor_poi_add`. Lý do và nguồn nằm ở `co-che-lech-29-12.md` mục 4, 5 và 6.1. Code ở `Assets/Game/Core/Sim/Game.Jue.cs`.
+Phần này ghi cơ chế trong game cho các dòng 14, 33, 39, 191, các hiệu ứng `state_*_parmor_poi_add` và các hiệu ứng có `Time` −1, `Rate` −1 (cuối mục). Lý do và nguồn nằm ở `co-che-lech-29-12.md` mục 4, 5, 6.2 và 6.4. Code ở `Assets/Game/Core/Sim/Game.Jue.cs`.
 
 Bốn yếu quyết bỏ qua cùng một khuôn: `Target` 1 (mục tiêu của chiêu), `WhenEffect` 1, `Time` −1 (theo chiêu), `Rate` trống (100%). Hiệu ứng thuộc trạng thái của chiêu nhận nó, nên game đưa vào số liệu chiêu (`JueIgnore`). Người chơi và người chơi ảo (đấu thủ lôi đài, bot giang hồ, bot chiến trường) đi cùng hàm này. Trị hiệu lực là trunc(10 × dòng hỗ trợ / 100) phần trăm, nên dòng hỗ trợ 100 cho 10%.
 
@@ -236,6 +236,24 @@ Bốn yếu quyết bỏ qua cùng một khuôn: `Target` 1 (mục tiêu của c
 Tăng phòng ngự `state_physical_parmor_poi_add`, `state_magic_parmor_poi_add` là tỷ lệ phòng ("% giảm sát thương trực tiếp" của engine), cộng vào tỷ lệ phòng đúng loại và chung trần 95%. Khi ra chiêu hay khi bị đánh (Thiếu Lâm Côn quyết, Kim Cang yếu quyết, Khất Thảo quyết, Thế Vân Tung quyết, Bí kiếp Âm Tà Hấp Hồn Khí, Bí kiếp Hương Cổ) thì đó là buff `PdefR`, `MdefR`. Thường trực khi mang sách (Bí kiếp Ngũ Độc Đao Pháp) thì cộng vào `Stats.PdefP`, `MdefP`. Trước 29/12/2026 game tính các hiệu ứng này là phần trăm điểm phòng.
 
 Hiệu ứng lên mục tiêu khi đánh trúng (giảm phòng, làm chậm, độc sát…) và hiệu ứng lên bản thân khi bị đánh chạy ở mọi trận, kể cả PK, lôi đài, chiến trường. Người chơi ảo khảm yếu quyết cũng có các hiệu ứng này (`PkMind.JueProcs`, RNG riêng). Trước 29/12/2026 chúng chỉ chạy khi người chơi đánh quái hay bị quái đánh.
+
+**`Time` −1, `Rate` −1 và lúc kích 7 theo engine (vòng V5, 29/12/2026).** Đọc từ hàm 868b00 của `SO2GameSvrD`, hàm duyệt danh sách hiệu ứng yếu quyết mỗi khi chiêu tác dụng hay khi bị đánh (danh sách do hàm 8682da dựng, ở `npc+0x52D8`) **[E]**:
+
+- **`Time` −1 là theo trạng thái của chiêu.** Engine thêm trạng thái của yếu quyết với thời gian 0xFFFFFF khung, rồi gọi hàm 60eaf8 ghi khóa trạng thái đó vào bảng `npc+0xBE8` theo id chiêu, trên đúng người nhận. Khi một trạng thái của chiêu đó trên người nhận bị gỡ (hết giờ, bị xóa), các hàm gỡ trạng thái gọi 60eb36, hàm này gỡ luôn mọi trạng thái đã ghi theo chiêu. Vậy hiệu ứng sống đúng bằng trạng thái của chiêu trên người nhận: tăng sức thì lâu bằng tăng sức, chiêu đánh thì lâu bằng hiệu ứng xấu của chiêu trên mục tiêu. `Time` −2 thì engine đặt thời gian −1 và không ghi theo chiêu, còn `Time` từ 0 trở lên là số khung.
+- **`Rate` −1 là đi theo hiệu ứng đã kích trước nó.** Trong một lần duyệt, engine giữ một cờ "đã có hiệu ứng qua tỉ lệ", lúc đầu tắt. Hiệu ứng có `Rate` −1 qua mà không gieo khi cờ đã bật, cờ tắt thì gieo `rand(100) < −1` nên không bao giờ qua. Hiệu ứng khác gieo `rand(100) < Rate` (hàm 4d4a00), qua thì bật cờ, và cờ không tắt lại trong lần duyệt đó. Vì vậy hai hiệu ứng của Kim Cang yếu quyết, Bí kiếp Hương Cổ cùng kích một lần gieo, đúng như chữ "Tỷ lệ 30% ... phòng thủ ngoại công tăng 25%, phòng thủ nội công tăng 15%".
+- **Lúc kích 7 (bị công kích) chỉ xét khi người mang đang có trạng thái của chiêu gắn.** Trước khi gieo, engine gọi hàm 60ea8a hỏi bảng `npc+0xBB8` (các chiêu đang có trạng thái trên người, thêm khi trạng thái được gắn, xóa khi gỡ). Kim Cang yếu quyết chỉ kích khi tăng sức Kim Cang Bất Hoại còn, Bí kiếp Hương Cổ khi tăng sức Hương Cổ còn, Yêu quyết Kim Lư Hộ Thể khi tăng sức Kim Lư Hộ Thể còn.
+
+Cách game áp (`Game.Jue.cs`, người chơi và người chơi ảo cùng hàm):
+
+| Trường hợp | Yếu quyết | Trong game | Trước 29/12/2026 |
+|---|---|---|---|
+| `Time` −1, lúc kích 1, người nhận là người thi triển tăng sức tự thân (đối tượng bản thân, hay mục tiêu của chiêu tăng sức), tỉ lệ 100% | 82 Khất Thảo quyết (117 Khất Thiên Thảo Địa), 72 Thông Tý quyết (105 Thông Tý Quyền), 206 Yêu quyết Ngũ Linh Quy Nguyên (1095) | Gộp vào tăng sức của chiêu (`JueIntoBuff`: `Buff.PdefR`, `MdefR`, `AtkP`), lâu đúng bằng tăng sức và mất cùng tăng sức. Khất Thảo quyết dòng hỗ trợ 100 cho tỷ lệ phòng ngoại, nội +75% suốt 300 giây | Khất Thảo quyết là buff riêng 5 giây khi ra chiêu; Thông Tý quyết không có tác dụng; Ngũ Linh Quy Nguyên hiện mờ |
+| `Time` −1, hiệu ứng lên mục tiêu khi đánh trúng | 86 Tạ Giáp quyết (121 Bá Vương Tạ Giáp), 224 Yếu quyết Thu Nguyệt Vũ (1171), 159, 161, 163, 165 Bí kiếp Độc Cổ, Huyết Cổ, Thi Cổ, Tâm Cổ, 341, 342, 344 Kỳ-, 345 Phá-Độc Cổ | Thời gian bằng hiệu ứng xấu của chiêu ở cấp đang học, đã chỉnh theo yếu quyết (`JueBind`). Bá Vương Tạ Giáp cấp 1 là 45 giây, các Cổ 60 tới 90 giây | 2 giây |
+| `Time` −1, choáng khi tấn công gắn vào tăng sức | 78 Túy Điệp, 299 Định-Túy Điệp (111 Túy Điệp) | Mọi đòn có x% xác suất choáng 1 giây, chỉ khi tăng sức Túy Điệp còn (`JueProc.Need`) | Có suốt khi học chiêu và mang sách |
+| `Rate` −1 | 25 Kim Cang yếu quyết, 162 Bí kiếp Hương Cổ | Không gieo riêng, kích khi trong cùng lần xét đã có hiệu ứng trước nó kích (`JueProc.Follow`, `JueRoll`) | Tỉ lệ 0, hiệu ứng thứ hai không bao giờ kích |
+| Lúc kích 7 trên chiêu tăng sức | 25 Kim Cang yếu quyết, 162 Bí kiếp Hương Cổ, 184 Yêu quyết Kim Lư Hộ Thể | Chỉ kích khi đang có tăng sức của chiêu (`JueProc.Need`). Lúc kích 7 trên tâm pháp bị động (Dư Nhiễu, Thiên Cân, Tiêu Dao Du quyết) coi như luôn có trạng thái **[Đ]** | Kích cả khi không có tăng sức |
+
+Chiêu không có trạng thái đó (ví dụ chiêu bị động, chiêu đánh không có hiệu ứng xấu) thì hiệu ứng `Time` −1 giữ mặc định cũ, 2 giây lên mục tiêu và 5 giây lên bản thân **[Đ]**, vì engine khi ấy để 0xFFFFFF khung, gần như vĩnh viễn. Hiệu ứng gắn vào chiêu mà game coi là tâm pháp bị động thì chiêu không bao giờ được tung nên hiệu ứng kích theo chiêu không chạy, ví dụ Bí kiếp Dẫn Hồn Chú (366) và `Time` −2 của Bí kiếp Âm Tà Hấp Hồn Khí (373); vòng V5 không đổi chỗ này.
 
 ### 2.9 Chân Võ Mật Tịch
 

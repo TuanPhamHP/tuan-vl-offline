@@ -31,9 +31,19 @@ namespace LacKiem.Sim
             /// Stats, ở đây chỉ để JueNote ghi)
             /// </summary>
             public double BuffPen, BuffIgnDodge, Pen, IgnDodge, StPen, StIgnDodge;
+            /// <summary>
+            /// Hiệu ứng thời gian −1 (theo trạng thái của chiêu) lên người nhận tăng sức tự thân, kích chắc chắn (JueIntoBuff; Khất Thảo quyết,
+            /// Thông Tý quyết, Yêu quyết Ngũ Linh Quy Nguyên): cộng vào tăng sức của chiêu, lâu đúng bằng tăng sức (Buff.AtkP, PdefR, MdefR)
+            /// </summary>
+            public double BuffAtkP, BuffPdefR, BuffMdefR;
         }
-        /// <summary>Một hiệu ứng kích theo xác suất của yếu quyết: chiêu nào (null là mọi đòn), lúc nào ("hit" đánh trúng, "cast" ra chiêu, "hurt" bị đánh)</summary>
-        internal sealed class JueProc { public string Skill, On; public ProcLine P; public double Qi; }
+        /// <summary>
+        /// Một hiệu ứng kích theo xác suất của yếu quyết: chiêu nào (null là mọi đòn), lúc nào ("hit" đánh trúng, "cast" ra chiêu, "hurt" bị đánh).
+        /// Follow: Rate −1, không gieo, kích khi trong cùng lần xét đã có hiệu ứng trước nó kích (hàm 868b00 của server) [E]. Need: chỉ kích khi
+        /// người mang đang có tăng sức của chiêu này (Id buff là id chiêu; engine 60ea8a hỏi chiêu có trạng thái trên người). Bind: Time −1,
+        /// thời gian lấy theo trạng thái của chiêu Skill (JueBind, sau khi dựng xong phần sửa chiêu)
+        /// </summary>
+        internal sealed class JueProc { public string Skill, On, Need; public ProcLine P; public double Qi; public bool Follow, Bind; }
 
         readonly Dictionary<string, JueMod> jueMods = new Dictionary<string, JueMod>();
         readonly List<JueProc> jueProcs = new List<JueProc>();
@@ -72,9 +82,18 @@ namespace LacKiem.Sim
         static long JueV(JueFx e, double s) => e.VFix == 1 ? e.Value : e.VFix == 2 ? (e.Value & ~0xFFFFL) | Sc(e.Value & 0xFFFF, s) : Sc(e.Value, s);
         /// <summary>Phần 16 bit thấp của trị số đã nhân (số gói)</summary>
         static long JueLow(JueFx e, double s) => e.VFix == 2 ? Sc(e.Value & 0xFFFF, s) : JueV(e, s);
-        /// <summary>Tỉ lệ kích (0..1): trống coi là 100; nhân khi cờ 0 và khác −1</summary>
+        /// <summary>
+        /// Tỉ lệ kích (0..1): trống coi là 100; nhân khi cờ 0 và khác −1. Rate −1 trả 0: hiệu ứng đó không tự gieo mà đi theo hiệu ứng đã kích
+        /// trước nó trong cùng lần xét (JueProc.Follow; hàm 868b00 của server: Rate −1 qua khi cờ "đã có hiệu ứng kích" bật, không thì gieo
+        /// rand(100) &lt; −1 nên không bao giờ qua) [E]
+        /// </summary>
         static double JueRate(JueFx e, double s) { long r = e.Rate ?? 100; if (e.RFix == 0 && r != -1) r = Sc(r, s); return Math.Max(0, Math.Min(100, r)) / 100.0; }
-        /// <summary>Thời gian (giây): khung chia 18, chỉ nhân khi cờ 0 và dương; −1 (theo chiêu) và số âm khác trả def</summary>
+        /// <summary>
+        /// Thời gian (giây): khung chia 18, chỉ nhân khi cờ 0 và dương; số âm trả def. −1 là theo trạng thái của chiêu: hàm 868b00 của server
+        /// gắn trạng thái của yếu quyết vào chiêu trên người nhận (bảng npc+0xBE8, hàm 60eaf8) với thời gian 0xFFFFFF khung, và gỡ nó khi trạng thái
+        /// của chiêu hết (hàm 60eb36, gọi từ các hàm gỡ trạng thái) [E]; game lấy thời gian đó ở JueBind hay gộp vào tăng sức (JueIntoBuff).
+        /// −2 là "khi điều kiện còn" (engine đặt thời gian −1, không gắn chiêu), −3 vĩnh viễn
+        /// </summary>
         static double JueSec(JueFx e, double s, double def) { long t = e.TFix == 0 && e.Time > 0 ? Sc(e.Time, s) : e.Time; return t > 0 ? t / 18.0 : def; }
 
         /// <summary>Chiêu game nhận hiệu ứng: chiêu cùng id, không có thì chiêu gốc (chiêu cha mà game gộp chiêu con vào); null khi game không có</summary>
@@ -130,6 +149,34 @@ namespace LacKiem.Sim
         /// <summary>Hiệu ứng bỏ qua (phòng ngự, né tránh) có đối tượng là mục tiêu của chiêu: Tâm Nhãn, Huệ Nhãn, Thu Minh quyết, Bá Hoàng Đoạn</summary>
         static bool JueIgn(JueFx e) => e.Target != "bản thân" && (e.Magic == "state_ignore_defence" || e.Magic == "state_ignore_dodge");
 
+        /// <summary>Loại thuộc tính gộp được vào tăng sức của chiêu (JueIntoBuff)</summary>
+        static readonly HashSet<string> INTO_BUFF = new HashSet<string>
+        {
+            "state_p_attack_percent_add", "state_m_attack_percent_add", "state_physical_parmor_poi_add", "state_magic_parmor_poi_add",
+        };
+        /// <summary>
+        /// Hiệu ứng thời gian −1 (theo trạng thái của chiêu), lúc kích 1 (buff áp lên), gắn vào chiêu tăng sức tự thân (bản thân, hay mục tiêu
+        /// của chiêu tăng sức là chính người thi triển): trạng thái của yếu quyết sống đúng bằng tăng sức nên gộp vào tăng sức của chiêu
+        /// </summary>
+        static bool JueBuffable(JueFx e)
+        {
+            if (e.Time != -1 || e.When != 1 || e.Target == "vật triệu hồi" || !INTO_BUFF.Contains(e.Magic)) return false;
+            var id = JueSkill(e); var sk = id != null ? Skills.SKILL[id] : null; return sk?.Kind == "buff" && sk.Buff != null;
+        }
+        /// <summary>
+        /// Gộp hiệu ứng JueBuffable (trị v đã nhân dòng hỗ trợ, phần trăm) vào tăng sức của chiêu qua m: Khất Thảo quyết (tỷ lệ phòng ngoại, nội
+        /// vào tăng sức Khất Thiên Thảo Địa 300 giây; trước 29/12/2026 là buff riêng 5 giây), Thông Tý quyết (tăng công vào tăng sức Thông Tý Quyền;
+        /// trước không có tác dụng), Yêu quyết Ngũ Linh Quy Nguyên (trước hiện mờ). Chỉ gọi khi tỉ lệ kích đủ 100%. Dùng chung cho người chơi
+        /// (BuildJue) và người chơi ảo (PkJue)
+        /// </summary>
+        static void JueIntoBuff(JueFx e, double v, JueMod m)
+        {
+            double p = v / 100.0;
+            if (e.Magic == "state_physical_parmor_poi_add") m.BuffPdefR += p;
+            else if (e.Magic == "state_magic_parmor_poi_add") m.BuffMdefR += p;
+            else m.BuffAtkP += p;
+        }
+
         /// <summary>Hiệu ứng này có cơ chế trong lõi không (giao diện hiện mờ hiệu ứng chưa có tác dụng)</summary>
         public static bool JueLive(JueFx e)
         {
@@ -139,6 +186,8 @@ namespace LacKiem.Sim
             if (MODS.Contains(e.Magic)) return true;
             // Bỏ qua phòng ngự, né tránh đối tượng mục tiêu (chiêu tăng sức, chiêu đánh, tâm pháp bị động; JueIgnore)
             if (JueIgn(e)) return e.Target != "vật triệu hồi";
+            // Thời gian theo trạng thái của chiêu tăng sức tự thân: vào tăng sức của chiêu (JueIntoBuff)
+            if (JueBuffable(e)) return true;
             bool self = e.Target == "bản thân";
             if (!self && HITS.ContainsKey(e.Magic)) return true;
             if (e.Magic == "state_p_attack_percent_add" || e.Magic == "state_m_attack_percent_add") return e.Target != "vật triệu hồi";
@@ -204,6 +253,8 @@ namespace LacKiem.Sim
                     // Bỏ qua phòng ngự, né tránh đối tượng mục tiêu (Tâm Nhãn, Huệ Nhãn, Thu Minh quyết, Bá Hoàng Đoạn): vào số liệu chiêu hay
                     // chỉ số thường trực, nên người chơi và người chơi ảo cùng đường (trước: Huệ Nhãn gắn buff khi ra chiêu, Tâm Nhãn mờ)
                     if (JueIgn(e)) { JueIgnore(e, id, v, M(), st); continue; }
+                    // Thời gian −1 lên người nhận tăng sức tự thân, kích chắc chắn: vào tăng sức của chiêu, lâu đúng bằng tăng sức
+                    if (rate >= 1 && JueBuffable(e)) { JueIntoBuff(e, v, M()); continue; }
                     // Tăng công gắn vào chiêu: chiêu đánh thì nhân hệ số của chiêu (sát thương cơ bản), chiêu tăng sức thì thành buff khi ra chiêu
                     if ((e.Magic == "state_p_attack_percent_add" || e.Magic == "state_m_attack_percent_add") && (!self || e.When == 8))
                     {
@@ -216,6 +267,26 @@ namespace LacKiem.Sim
                 }
             }
             if (atkP > 0) { st.Patk *= 1 + atkP; st.Matk *= 1 + atkP; }
+            // Hiệu ứng thời gian −1: lấy thời gian trạng thái của chiêu đã chỉnh theo yếu quyết
+            JueBind(jueProcs, SkillAt);
+        }
+
+        /// <summary>
+        /// Hiệu ứng kích có thời gian −1 (JueProc.Bind) lấy thời gian trạng thái của chiêu nó gắn, at(id) là số liệu chiêu đã chỉnh theo yếu quyết:
+        /// lên mục tiêu thì hiệu ứng xấu của chiêu (Bá Vương Tạ Giáp 45 giây, các Cổ của Ngũ Độc, Thu Nguyệt Phú), lên bản thân thì tăng sức;
+        /// engine gỡ trạng thái của yếu quyết khi trạng thái của chiêu trên người đó hết [E]. Chiêu không có trạng thái đó thì giữ mặc định
+        /// (2 giây lên mục tiêu, 5 giây lên bản thân) [Đ]: engine khi ấy để 0xFFFFFF khung, gần như vĩnh viễn. Dùng chung cho người chơi
+        /// (BuildJue) và người chơi ảo (PkJue)
+        /// </summary>
+        static void JueBind(List<JueProc> list, Func<string, SkillDef> at)
+        {
+            for (int i = 0; i < list.Count; i++)
+            {
+                var jp = list[i]; if (!jp.Bind || jp.Skill == null) continue;
+                var sd = at(jp.Skill); double d = (jp.P.Self ? sd?.Buff?.Dur : sd?.Debuff?.Dur) ?? 0;
+                if (d <= 0) continue;
+                jp.P.Dur = d; if (jp.P.Kind == "stun" || jp.P.Kind == "root") jp.P.V = d;
+            }
         }
 
         /// <summary>
@@ -272,13 +343,28 @@ namespace LacKiem.Sim
                     "atkdown" => e.Magic.EndsWith("_dec") && !e.Magic.Contains("percent") ? Math.Min(0.5, v / DEF_REF) : v / 100.0,
                     "poison" => v / DOT_REF, "push" => v * CELL_JX, "stun" or "root" => dur, _ => 0,
                 };
-                if (kind == "stun" && e.Magic == "state_vertigo_attack") { val = 1; rate = Math.Min(1, v / 100.0); id = null; }
-                list.Add(new JueProc { Skill = id, On = "hit", P = new ProcLine { Kind = kind, Id = "jue" + j.Id + ":" + e.Magic, V = val, Chance = rate, Dur = dur } });
+                bool bind = e.Time == -1; string need = null;
+                // Choáng khi tấn công: trạng thái trên người mang, mọi đòn có v% xác suất choáng 1 giây. Gắn vào tăng sức (Túy Điệp, thời gian −1)
+                // thì chỉ có khi tăng sức còn (engine gỡ cùng tăng sức), trước 29/12/2026 có suốt khi học chiêu và mang sách
+                if (kind == "stun" && e.Magic == "state_vertigo_attack")
+                {
+                    val = 1; rate = Math.Min(1, v / 100.0);
+                    if (bind && id != null && Skills.SKILL[id]?.Kind == "buff") need = id;
+                    id = null; bind = false;
+                }
+                list.Add(new JueProc
+                {
+                    Skill = id, On = "hit", Need = need, Follow = e.Rate == -1, Bind = bind,
+                    P = new ProcLine { Kind = kind, Id = "jue" + j.Id + ":" + e.Magic, V = val, Chance = rate, Dur = dur },
+                });
                 return true;
             }
             if (!self || !SELF.Contains(e.Magic)) return false;
             string on = e.When == 7 || e.When == 6 ? "hurt" : "cast";
-            if (e.Magic == "imme_agggas_point") { list.Add(new JueProc { Skill = id, On = "cast", Qi = Math.Max(1, JueLow(e, s)), P = new ProcLine { Chance = rate } }); return true; }
+            // Lúc bị công kích (7): engine chỉ xét khi người mang đang có trạng thái của chiêu gắn (hàm 868b00 gọi 60ea8a trước khi gieo) [E].
+            // Chiêu tăng sức (Kim Cang Bất Hoại, Hương Cổ, Kim Lư Hộ Thể) thì phải đang có tăng sức; tâm pháp bị động coi như luôn có [Đ]
+            string needHurt = e.When == 7 && id != null && Skills.SKILL[id]?.Kind == "buff" ? id : null;
+            if (e.Magic == "imme_agggas_point") { list.Add(new JueProc { Skill = id, On = "cast", Qi = Math.Max(1, JueLow(e, s)), Follow = e.Rate == -1, P = new ProcLine { Chance = rate } }); return true; }
             var bf = new Buff { Good = true, Name = j.Name };
             switch (e.Magic)
             {
@@ -292,7 +378,11 @@ namespace LacKiem.Sim
                 case "state_ignore_dodge": bf.IgnDodge = v / 100.0; break;
                 case "state_attack_speed_add": bf.Haste = v / 100.0; break;
             }
-            list.Add(new JueProc { Skill = id, On = on, P = new ProcLine { Id = "jue" + j.Id + ":" + e.Magic, Chance = rate, Dur = JueSec(e, s, 5), Self = true, Buff = bf } });
+            list.Add(new JueProc
+            {
+                Skill = id, On = on, Need = needHurt, Follow = e.Rate == -1, Bind = e.Time == -1,
+                P = new ProcLine { Id = "jue" + j.Id + ":" + e.Magic, Chance = rate, Dur = JueSec(e, s, 5), Self = true, Buff = bf },
+            });
             return true;
         }
 
@@ -321,11 +411,15 @@ namespace LacKiem.Sim
             }
             if (m.ChanceAdd > 0 && s.Debuff?.Chance != null) { s.Debuff = s.Debuff.Clone(); s.Debuff.Chance = Math.Min(1, s.Debuff.Chance.Value + m.ChanceAdd); }
             // Bỏ qua phòng ngự, né tránh của yếu quyết (JueIgnore): vào tăng sức của chiêu tăng sức, vào các đòn của chiêu đánh
-            if ((m.BuffPen > 0 || m.BuffIgnDodge > 0) && s.Buff != null)
+            // Hiệu ứng thời gian −1 lên người nhận tăng sức tự thân (JueIntoBuff): tăng công, tỷ lệ phòng ngoại, nội vào tăng sức của chiêu
+            if ((m.BuffPen > 0 || m.BuffIgnDodge > 0 || m.BuffAtkP > 0 || m.BuffPdefR > 0 || m.BuffMdefR > 0) && s.Buff != null)
             {
                 s.Buff = s.Buff.Clone();
                 if (m.BuffPen > 0) s.Buff.Pen = (s.Buff.Pen ?? 0) + m.BuffPen;
                 if (m.BuffIgnDodge > 0) s.Buff.IgnDodge = (s.Buff.IgnDodge ?? 0) + m.BuffIgnDodge;
+                if (m.BuffAtkP > 0) s.Buff.AtkP = (s.Buff.AtkP ?? 0) + m.BuffAtkP;
+                if (m.BuffPdefR > 0) s.Buff.PdefR = (s.Buff.PdefR ?? 0) + m.BuffPdefR;
+                if (m.BuffMdefR > 0) s.Buff.MdefR = (s.Buff.MdefR ?? 0) + m.BuffMdefR;
             }
             if (m.Pen > 0) s.Pen = (s.Pen ?? 0) + m.Pen;
             if (m.IgnDodge > 0) s.IgnDodge = (s.IgnDodge ?? 0) + m.IgnDodge;
@@ -356,6 +450,10 @@ namespace LacKiem.Sim
             double pen = m.BuffPen + m.Pen + m.StPen, ign = m.BuffIgnDodge + m.IgnDodge + m.StIgnDodge;
             if (pen > 0) parts.Add(N(pen * 100) + "% xác suất bỏ qua phòng ngự" + (m.StPen > 0 ? " (thường trực)" : ""));
             if (ign > 0) parts.Add(N(ign * 100) + "% xác suất bỏ qua né tránh" + (m.StIgnDodge > 0 ? " (thường trực)" : ""));
+            // Hiệu ứng theo thời gian tăng sức (JueIntoBuff)
+            if (m.BuffAtkP > 0) parts.Add("tăng sức thêm " + N(m.BuffAtkP * 100) + "% công");
+            if (m.BuffPdefR > 0) parts.Add("tăng sức thêm " + N(m.BuffPdefR * 100) + "% ngoại phòng");
+            if (m.BuffMdefR > 0) parts.Add("tăng sức thêm " + N(m.BuffMdefR * 100) + "% nội phòng");
             // Dòng chỉnh chiêu của đồ (Game.GearMods.cs)
             if (m.PersistK >= 1 + SkillMods.FOREVER / 100.0) parts.Add("duy trì lâu dài");
             else if (m.PersistK != 1) parts.Add("thời gian duy trì " + (m.PersistK > 1 ? "+" : "−") + N(Math.Abs(m.PersistK - 1) * 100) + "%");
@@ -372,12 +470,19 @@ namespace LacKiem.Sim
             return parts.Count == 0 ? null : string.Join(", ", parts);
         }
 
+        /// <summary>
+        /// Hiệu ứng jp qua cửa tỉ lệ không: Rate −1 (Follow) không gieo, qua khi trong cùng lần xét đã có hiệu ứng trước nó kích (fired);
+        /// còn lại gieo bằng r. Qua thì bật fired (hàm 868b00 của server: cờ bật khi hiệu ứng đầu tiên qua tỉ lệ, không tắt lại trong lần xét) [E]
+        /// </summary>
+        static bool JueRoll(JueProc jp, Rng r, ref bool fired) { if (!(jp.Follow ? fired : r.Chance(jp.P.Chance))) return false; fired = true; return true; }
+
         /// <summary>Ra chiêu id: hiệu ứng "cast" của yếu quyết (buff bản thân, hồi ô tụ khí) gieo theo xác suất bằng attrRng</summary>
         void JueCast(string id)
         {
+            bool fired = false;
             for (int i = 0; i < jueProcs.Count; i++)
             {
-                var jp = jueProcs[i]; if (jp.On != "cast" || (jp.Skill != null && jp.Skill != id) || !attrRng.Chance(jp.P.Chance)) continue;
+                var jp = jueProcs[i]; if (jp.On != "cast" || (jp.Skill != null && jp.Skill != id) || !JueRoll(jp, attrRng, ref fired)) continue;
                 if (jp.Qi > 0) { AddQi(jp.Qi); continue; }
                 ApplyProc(jp.P, Player, null);
             }
@@ -404,10 +509,12 @@ namespace LacKiem.Sim
         /// <summary>Chiêu skill của người chơi đánh trúng đối thủ foe (on "hit"), hoặc đối thủ foe đánh trúng người chơi (on "hurt"); gieo attrRng</summary>
         void JueHit(Actor foe, string t, string on, string skill)
         {
+            bool fired = false;
             for (int i = 0; i < jueProcs.Count; i++)
             {
                 var jp = jueProcs[i]; if (foe.Hp <= 0 || Player.Hp <= 0) return;
-                if (jp.On != on || (on == "hit" && jp.Skill != null && jp.Skill != skill) || jp.Qi > 0 || !attrRng.Chance(jp.P.Chance)) continue;
+                if (jp.On != on || (on == "hit" && jp.Skill != null && jp.Skill != skill) || jp.Qi > 0) continue;
+                if ((jp.Need != null && !HasBuff(Player, jp.Need)) || !JueRoll(jp, attrRng, ref fired)) continue;
                 ApplyProc(jp.P, foe, t);
             }
         }
@@ -418,11 +525,12 @@ namespace LacKiem.Sim
         /// </summary>
         void PkJueHit(Actor me, PkMind k, Actor other, string t, string on, string skill)
         {
-            var l = k.JueProcs;
+            var l = k.JueProcs; bool fired = false;
             for (int i = 0; i < l.Count; i++)
             {
                 var jp = l[i]; if (me.Hp <= 0 || other.Hp <= 0) return;
-                if (jp.On != on || (on == "hit" && jp.Skill != null && jp.Skill != skill) || jp.Qi > 0 || !k.JueRng.Chance(jp.P.Chance)) continue;
+                if (jp.On != on || (on == "hit" && jp.Skill != null && jp.Skill != skill) || jp.Qi > 0) continue;
+                if ((jp.Need != null && !HasBuff(me, jp.Need)) || !JueRoll(jp, k.JueRng, ref fired)) continue;
                 ApplyProc(jp.P, other, t, me);
             }
         }
@@ -430,10 +538,10 @@ namespace LacKiem.Sim
         /// <summary>Người chơi ảo m ra chiêu id (PkCast): hiệu ứng "cast" của yếu quyết (buff bản thân, hồi ô tụ khí) như JueCast của người chơi</summary>
         void PkJueCast(Actor m, PkMind k, PcState s, string id)
         {
-            var l = k.JueProcs;
+            var l = k.JueProcs; bool fired = false;
             for (int i = 0; i < l.Count; i++)
             {
-                var jp = l[i]; if (jp.On != "cast" || (jp.Skill != null && jp.Skill != id) || !k.JueRng.Chance(jp.P.Chance)) continue;
+                var jp = l[i]; if (jp.On != "cast" || (jp.Skill != null && jp.Skill != id) || !JueRoll(jp, k.JueRng, ref fired)) continue;
                 if (jp.Qi > 0) { k.Qi = Math.Min(PkQiMax(k, s), k.Qi + jp.Qi); continue; }
                 ApplyProc(jp.P, m, null, m);
             }

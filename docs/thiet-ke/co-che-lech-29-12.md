@@ -421,7 +421,7 @@ Lệnh chạy theo luật máy: kiểm `pgrep -f 'BuildWeb\.Build|-buildTarget W
 | **V2** Hiệp Ảnh Bộ, cộng chiêu giảm phòng, Long Trảo Thủ, Hồi Phong Kiếm Canh của V5. **Xong 29/12/2026**, xem mục 6.3 | `gen_skills.py` khóa `ignDodge`; sinh lại `SkillsJx2.cs`, soát diff chỉ 3 dòng; tài liệu `mat-tich-day-du.md` mục 9.1 | `Tools/Jx2Gen/gen_skills.py`, `Data/SkillsJx2.cs` (tệp sinh) | 20–30 phút | test `jx1905` cấp 1, 10; `jx39221` |
 | **V3** Yếu quyết bỏ qua (Tâm Nhãn, Huệ Nhãn, Thu Minh, Bá Hoàng Đoạn). **Xong 29/12/2026**, xem mục 6.2 | `JueLive`, `BuildJue`, `PkJue` theo bảng mục 4.3; `JueMod`, `SkillDef.IgnDodge`; một dòng `Game.Hit`; `JueNote`; tài liệu `jx2-yeu-quyet-mat-tich.md` (ghi chú cơ chế 14, 33, 39, 191) | `Sim/Game.Jue.cs`, `Sim/Game.Pk.Kit.cs`, `Core/Types.cs`, `Sim/Game.Combat.cs` (1 dòng) | 45–60 phút | `YeuQuyetBoQuaTests` (mục 4.3) |
 | **V4** Kim Xà, dưỡng thành | `gen_kimxa.py` thêm Trig, Prob, Time, hiệu ứng 2, Desc, mã sự kiện; sinh lại `KimXaData.cs`; `KimXa.KeyOf(KxLine)`, `Effect`, `Live`, `Procs`, hàm chữ; `CharProcs` gọi `KimXa.Procs` cho món dưỡng thành; `CalcStats` bỏ dòng Trig khác 0, 2; `GearUi` in chữ server kèm xác suất; tài liệu `kim-xa.md` mục 7, `duong-thanh.md` mục 3 | `Tools/Jx2Gen/gen_kimxa.py`, `Data/KimXaData.cs` (tệp sinh lớn), `Data/KimXa.cs`, `Sim/Game.ActorProcs.cs`, `Sim/Chars.cs` (vài dòng), `Runtime/UI/Panels/GearUi.cs` | 1,5–2 giờ | `KimXaTests`, `DuongThanhTests` thêm các ca ở mục 2.3; rút 1.000 món mỗi bậc |
-| **V5** (tùy chọn, chờ chốt) | dòng sự kiện `npc_event_2_magic` của Kim Xà; `JueHit` chạy cả PK và cho người chơi ảo; chiêu giảm phòng đúng lớp, đúng loại (`jx2skill.py`: `poi_dec` → `PdefR`/`MdefR`, `per_dec` → `PdefP`/`MdefP`, `def_point_dec` → điểm); `skill_adjust` `*_per_dec_no_ignore` → `PdefP`; `poi_add`/`per_add` trên đồ và yếu quyết đổi lớp; `ignIgnDef`, `poi_add` vào bảng chung của Kim Xà; `state_max_damage`; Long Trảo Thủ; Pen ở tầng Hồi Phong Kiếm Canh (chiêu giảm phòng, `poi_add` của chiêu, Long Trảo Thủ, Hồi Phong Kiếm Canh đã làm ở V2; `JueHit`, `skill_adjust`, `poi_add` của yếu quyết đã làm ở V3) | nhiều | mỗi mục 20–60 phút | theo từng mục; các mục đổi chiêu cần sim 64 giờ theo luật CPU (mỗi lúc một lượt, tải dưới 3) |
+| **V5** (tùy chọn, chờ chốt; phần yếu quyết `Time` −1, `Rate` −1 **xong 29/12/2026**, xem 6.4) | dòng sự kiện `npc_event_2_magic` của Kim Xà; `JueHit` chạy cả PK và cho người chơi ảo; chiêu giảm phòng đúng lớp, đúng loại (`jx2skill.py`: `poi_dec` → `PdefR`/`MdefR`, `per_dec` → `PdefP`/`MdefP`, `def_point_dec` → điểm); `skill_adjust` `*_per_dec_no_ignore` → `PdefP`; `poi_add`/`per_add` trên đồ và yếu quyết đổi lớp; `ignIgnDef`, `poi_add` vào bảng chung của Kim Xà; `state_max_damage`; Long Trảo Thủ; Pen ở tầng Hồi Phong Kiếm Canh (chiêu giảm phòng, `poi_add` của chiêu, Long Trảo Thủ, Hồi Phong Kiếm Canh đã làm ở V2; `JueHit`, `skill_adjust`, `poi_add` của yếu quyết đã làm ở V3) | nhiều | mỗi mục 20–60 phút | theo từng mục; các mục đổi chiêu cần sim 64 giờ theo luật CPU (mỗi lúc một lượt, tải dưới 3) |
 
 Thứ tự đề xuất: V1 → V3 → V2 → V4, rồi hỏi chủ dự án về V5.
 
@@ -452,7 +452,7 @@ Sim 64 giờ: V1–V3 đổi chiến đấu của người có châu, sách. Aut
 - **Lệch lớp ở mục 5.** Yếu quyết tăng phòng bản thân `state_*_parmor_poi_add` ra tỷ lệ phòng đúng loại (`Buff.PdefR`, `MdefR`), trước đây là `Buff.DefP` và `Buff.MdefP`. Hai hiệu ứng thường trực của Bí kiếp Ngũ Độc Đao Pháp (lúc kích 8) trước không có tác dụng, nay cộng vào `Stats.PdefP`, `MdefP`, kẹp trần 95%. Dòng chỉnh chiêu của đồ `state_physical_parmor_per_dec_no_ignore` chuyển từ `JueMod.DebPdefR` sang `JueMod.DebPdefP`, tức `Debuff.PdefP`, phần trăm điểm ngoại phòng. Ví dụ 13632 Tỏa Hầu Cầm Nã Thủ 100% làm điểm ngoại phòng của mục tiêu về 0 và không đụng tỷ lệ phòng.
 - **Test.** Tệp mới `YeuQuyetBoQuaTests` có 8 ca. `TrungTruotTests.HueNhanQuyetGanBoQuaNeTranh` đã sửa theo đường mới.
 
-Còn lại cho V5: hiệu ứng lên bản thân có `Time` −1 (Khất Thảo quyết) vẫn kéo dài 5 giây mặc định chứ chưa theo thời gian của chiêu. Hiệu ứng thứ hai của Kim Cang yếu quyết, Bí kiếp Hương Cổ có `Rate` −1 nên tỉ lệ kích là 0, chưa rõ engine hiểu −1 là "dùng tỉ lệ của hiệu ứng trước" hay không.
+Còn lại cho V5: hiệu ứng lên bản thân có `Time` −1 (Khất Thảo quyết) vẫn kéo dài 5 giây mặc định chứ chưa theo thời gian của chiêu. Hiệu ứng thứ hai của Kim Cang yếu quyết, Bí kiếp Hương Cổ có `Rate` −1 nên tỉ lệ kích là 0, chưa rõ engine hiểu −1 là "dùng tỉ lệ của hiệu ứng trước" hay không. Hai việc này xong ở vòng V5 yếu quyết, xem 6.4.
 
 ### 6.3 Kết quả V2 (29/12/2026)
 
@@ -477,6 +477,29 @@ Lệch thấy khi làm, chưa sửa: điểm phòng cộng `Buff.Pdef` âm có t
 
 Sim 64 giờ chưa chạy, vì vòng này không được chạy sim. Các chiêu đổi số ở trên thuộc Cái Bang, Võ Đang, Nga Mi, Đường Môn, Ngũ Độc, Dương Gia, Minh Giáo, Thúy Yên, Côn Lôn, Thiếu Lâm, nên mốc sim của năm phái chính có thể xê dịch.
 
+### 6.4 Kết quả V5 yếu quyết: `Time` −1, `Rate` −1 (29/12/2026)
+
+**Nghĩa trong engine** (hàm 868b00 của `SO2GameSvrD`, bản bung `~/personal/lackiem-scratch-backup/mat-tich/eng/gs.elf`; ghi đủ ở `jx2-yeu-quyet-mat-tich.md` mục 2.11) **[E]**:
+
+- `Time` −1 là theo trạng thái của chiêu trên người nhận. Engine thêm trạng thái của yếu quyết với 0xFFFFFF khung và ghi nó theo id chiêu vào bảng `npc+0xBE8` (hàm 60eaf8). Khi trạng thái của chiêu trên người đó bị gỡ, các hàm gỡ trạng thái gọi 60eb36 để gỡ luôn trạng thái của yếu quyết.
+- `Rate` −1 là đi theo hiệu ứng đã kích trước nó. Trong một lần duyệt, hiệu ứng đầu tiên qua tỉ lệ bật một cờ; hiệu ứng `Rate` −1 qua khi cờ đã bật, còn cờ tắt thì gieo `rand(100) < −1`, không bao giờ qua.
+- Thêm một điều kiện tìm được cùng chỗ: lúc kích 7 (bị công kích) chỉ xét khi người mang đang có trạng thái của chiêu gắn (hàm 60ea8a, bảng `npc+0xBB8`).
+
+**Đã sửa** (`Game.Jue.cs`, `Game.Pk.Kit.cs`; người chơi và người chơi ảo cùng hàm):
+
+- **Gộp vào tăng sức** (`JueBuffable`, `JueIntoBuff`, trường mới `JueMod.BuffAtkP`, `BuffPdefR`, `BuffMdefR`). Hiệu ứng `Time` −1, lúc kích 1, kích chắc chắn, người nhận là người thi triển tăng sức tự thân thì cộng vào tăng sức của chiêu.
+  - Khất Thảo quyết: tăng sức Khất Thiên Thảo Địa có thêm tỷ lệ phòng ngoại, nội 75%* suốt 300 giây. Trước đây là buff riêng 5 giây.
+  - Thông Tý quyết: tăng sức Thông Tý Quyền thêm 10%* công. Trước đây không có tác dụng dù giao diện hiện sáng.
+  - Yêu quyết Ngũ Linh Quy Nguyên: tăng sức của chiêu 1095 thêm tỷ lệ phòng 5%*. Trước đây hiện mờ.
+- **Thời gian theo hiệu ứng xấu của chiêu** (`JueProc.Bind`, `JueBind`). Hiệu ứng lên mục tiêu có `Time` −1 lấy thời gian hiệu ứng xấu của chiêu ở cấp đang học, đã chỉnh theo yếu quyết, thay cho 2 giây. Gồm Tạ Giáp quyết (45 giây ở cấp 1), Yếu quyết Thu Nguyệt Vũ, Bí kiếp Độc Cổ, Huyết Cổ, Thi Cổ, Tâm Cổ, các bản Kỳ-, Phá-Độc Cổ.
+- **Túy Điệp, Định-Túy Điệp** (`JueProc.Need`): choáng khi tấn công chỉ có khi tăng sức Túy Điệp còn. Trước đây có suốt khi học chiêu và mang sách.
+- **`Rate` −1** (`JueProc.Follow`, `JueRoll`): bốn vòng kích `JueCast`, `JueHit`, `PkJueHit`, `PkJueCast` giữ cờ "đã có hiệu ứng kích" trong mỗi lần xét. Hai hiệu ứng của Kim Cang yếu quyết, Bí kiếp Hương Cổ cùng kích một lần gieo (30%*, 35%*).
+- **Lúc kích 7 trên chiêu tăng sức** (`JueProc.Need`): Kim Cang yếu quyết, Bí kiếp Hương Cổ, Yêu quyết Kim Lư Hộ Thể chỉ kích khi đang có tăng sức của chiêu.
+
+**Rà toàn bộ `jue.tsv`**: 395 yếu quyết. Trừ các hàng trên, `Time` −1 còn ở hiệu ứng sửa chiêu (không dùng thời gian), bốn yếu quyết bỏ qua của V3, và các thuộc tính game chưa có cơ chế (đang hiện mờ). `Time` trống hay 0 chỉ có ở hiệu ứng tức thời `imme_*`. `Rate` 0 không có. `Time` −3 ở hiệu ứng tức thời hồi ô tụ khí (Bích Lạc Nhẫn Quyết, Ngưng-Toái Mộng Băng) không cần thời gian. Hai chỗ vẫn chưa có tác dụng, ngoài phạm vi vòng này: Bí kiếp Dẫn Hồn Chú gắn vào 366 và Bí kiếp Âm Tà Hấp Hồn Khí (`Time` −2) gắn vào 373, vì game coi hai chiêu đó là tâm pháp bị động nên không bao giờ được tung.
+
+**Test**: tệp mới `YeuQuyetTheoChieuTests` có 6 ca: Khất Thảo quyết lâu bằng tăng sức, người chơi ảo có cùng tăng sức; Thông Tý quyết, Ngũ Linh Quy Nguyên; Tạ Giáp quyết lâu bằng hiệu ứng xấu, người chơi ảo theo cấp nó học; Túy Điệp chỉ choáng khi có tăng sức (khoảng 8%); Kim Cang yếu quyết hai hiệu ứng cùng kích khoảng 30%, không có tăng sức thì không kích, người chơi ảo cùng kết quả; Bí kiếp Hương Cổ cùng kích khoảng 35%.
+
 ## 7. Quyết định **[Đ]** trong tài liệu này
 
 1. Châu `per_dec` dùng `Buff.PdefP`, `MdefP` như đồ thường (game không có lớp phòng thủ trang bị riêng), không đổi khóa của món cũ.
@@ -487,6 +510,7 @@ Sim 64 giờ chưa chạy, vì vòng này không được chạy sim. Các chiê
 6. (V1) `state_*_parmor_per_add` của đồ là phần trăm trị phòng thủ của giáp đúng loại, cộng vào cùng hệ số với điều chỉnh phòng ngự hệ phái (`ePdef × (1 − DEF_ADJ + x)`), không nhân cả điểm phòng của Gân cốt, dòng điểm phòng; trị bảng chia 10 như engine.
 7. (V3) Người chơi ảo chọn yếu quyết có tính cả hiệu ứng bỏ qua, hiệu ứng lên mục tiêu, hiệu ứng ra chiêu hay bị đánh. Bá Hoàng Đoạn chỉ áp cho các đòn của chiêu, Thu Minh quyết thường trực khi học chiêu và mang sách (quyết định 4).
 8. (V2) Hồi Phong Kiếm Canh tầng 3 theo script server là 20% (tài liệu cũ ghi chung 10%). Giảm tỉ lệ phòng, phần trăm điểm phòng của chiêu giữ trần 60% như trước; tăng tỉ lệ phòng của chiêu trần 100% (Ngự Kiếm Quyết, Xảo Chiến Quyết +100%). Long Trảo Thủ bỏ qua điểm phòng ở cả ngoại lẫn nội vì tên hàm engine không tách loại.
+9. (V5 yếu quyết) Hiệu ứng `Time` −1 trên tăng sức tự thân, kích chắc chắn, gộp vào tăng sức của chiêu thay cho buff riêng cùng thời gian, vì engine gỡ chúng cùng tăng sức. Hiệu ứng `Time` −1 lên mục tiêu lấy thời gian hiệu ứng xấu của chiêu lúc dựng; chiêu không có trạng thái đó thì giữ mặc định 2 giây (lên mục tiêu), 5 giây (lên bản thân) thay cho 0xFFFFFF khung của engine. Lúc kích 7 trên tâm pháp bị động coi như luôn có trạng thái của chiêu. Cờ `Rate` −1 tính trên các hiệu ứng game có cơ chế; hiệu ứng mờ không bật cờ.
 
 ## 8. Nguồn
 
@@ -510,6 +534,7 @@ Engine (`~/personal/jx2-combat-formula`):
 - `combat_constants.json` dòng 271–272.
 - `tools/so2gamesvrd/syms_d.tsv` dòng 294, 296, 303, 391–393, 400, 432, 542, 635, 2030.
 - `tools/so2gamesvrd/svr.bin.state`: chỉ số 57–65, 137–141, 182, 236.
+- (V5) Bản bung `~/personal/lackiem-scratch-backup/mat-tich/eng/gs.elf` (cách bung: `~/personal/jx2-assets/catalog/rules/mat_tich/unpack_gs.py`): hàm 868b00 (duyệt hiệu ứng yếu quyết, `Rate` −1 tại 0x868ccd, `Time` −1 tại 0x868d27 và 0x868da6), 8682da (dựng danh sách), 60eaf8, 60eb36 (gắn và gỡ trạng thái theo chiêu, bảng `npc+0xBE8`), 60ea8a (bảng `npc+0xBB8`), 4d4a00 (`rand(100) < r`).
 
 Dữ liệu dự án: `~/personal/LacKiem/Jx2Data/books.tsv` (sách 230, 231, 30041, 30042, 30065), `jue.tsv` (dòng 14, 33, 39, 191), `attrs.tsv`.
 
