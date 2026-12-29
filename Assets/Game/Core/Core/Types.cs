@@ -250,6 +250,8 @@ namespace LacKiem.Core
         public string On;
         /// <summary>Lên bản thân (true) hay lên đối phương (false)</summary>
         public bool Self;
+        /// <summary>Giãn cách (giây) giữa hai lần tác dụng của cùng một người mang, 0 là không (dòng hút sinh lực, nội lực của Kim Xà: imme_effect_interval)</summary>
+        public double Cd;
         /// <summary>Buff mẫu do chiêu khai báo (bản sao gắn lên đối tượng, T = Dur); null thì dựng theo Kind</summary>
         public Buff Buff;
         /// <summary>

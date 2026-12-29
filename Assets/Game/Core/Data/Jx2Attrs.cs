@@ -370,6 +370,9 @@ namespace LacKiem.Data
             // Phần trăm phòng thủ trang bị (state_*_parmor_per_add, 29/12/2026): trị bảng chia 10 như engine, Chars.CalcStats nhân vào điểm phòng của
             // giáp đúng loại, cùng lớp với điều chỉnh phòng ngự hệ phái
             ["pdefEq"] = R("Trang bị ngoại phòng", true), ["mdefEq"] = R("Trang bị nội phòng", true),
+            // Dòng tự tăng khi bị đánh trúng của Kim Xà, dưỡng thành (KimXa.HURT_K, vòng V4 29/12/2026): chỉ để biết tên và là phần hay điểm, không cộng
+            // vào chỉ số (Game.CharProcs dựng hiệu ứng khi bị đánh)
+            ["procs_dodge"] = R("Bị đánh tăng né tránh", false), ["procs_speed"] = R("Bị đánh tăng tốc chạy", true),
         };
         /// <summary>Năm tiềm năng ghép với thuộc tính gốc JX2 (dòng Tất cả thuộc tính cộng vào đây)</summary>
         public static readonly string[] POT5 = { "coluc", "noinang", "thechat", "phanxa", "cambien" };
@@ -818,14 +821,16 @@ namespace LacKiem.Data
         public static void AddProcs(IList<Affix> affs, List<ProcLine> list)
         {
             if (affs == null) return;
-            foreach (var a in affs)
-            {
-                if (a.K == null || !a.K.StartsWith("proc_", StringComparison.Ordinal)) continue;
-                var r = Get(a.J); if (r == null) continue;
-                int n = (int)(a.L ?? 1), ix = (int)(a.I ?? 0);
-                string k = ix >= 0 && ix < 3 ? KeyAt(r, ix) : null; if (k == null || !k.StartsWith("proc_", StringComparison.Ordinal)) k = a.K;
-                list.Add(new ProcLine { Kind = k.Substring(5), Id = a.J + ":" + ix, V = Math.Abs(a.V), Chance = r.Prob > 0 ? Math.Min(1, r.Prob) : 1, Dur = DurAt(r, n) });
-            }
+            foreach (var a in affs) AddProc(a, list);
+        }
+        /// <summary>Một dòng của AddProcs (KimXa.Procs gọi cho dòng không thuộc bảng dưỡng thành trên món dưỡng thành)</summary>
+        public static void AddProc(Affix a, List<ProcLine> list)
+        {
+            if (a?.K == null || !a.K.StartsWith("proc_", StringComparison.Ordinal)) return;
+            var r = Get(a.J); if (r == null) return;
+            int n = (int)(a.L ?? 1), ix = (int)(a.I ?? 0);
+            string k = ix >= 0 && ix < 3 ? KeyAt(r, ix) : null; if (k == null || !k.StartsWith("proc_", StringComparison.Ordinal)) k = a.K;
+            list.Add(new ProcLine { Kind = k.Substring(5), Id = a.J + ":" + ix, V = Math.Abs(a.V), Chance = r.Prob > 0 ? Math.Min(1, r.Prob) : 1, Dur = DurAt(r, n) });
         }
         /// <summary>
         /// Đổi dòng kích hoạt giảm phòng lưu trên món trước 29/12/2026 (khóa gộp proc_defdown) sang khóa theo loại hiệu ứng (KeyAt) trên món cấp

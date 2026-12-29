@@ -96,7 +96,7 @@ namespace LacKiem.Sim
             for (int i = 0; i < (it.Hide?.Count ?? 0); i++)
             {
                 double ul = KimXa.UnlockLv(it, i);
-                if (ul > lv - up && ul <= lv) Log($"Mở thuộc tính ẩn: {Jx2Attrs.Lines(new[] { it.Hide[i] })[0]}.", "good");
+                if (ul > lv - up && ul <= lv) Log($"Mở thuộc tính ẩn: {KimXa.LineText(it.Hide[i])}.", "good");
             }
             Rev++; return up;
         }

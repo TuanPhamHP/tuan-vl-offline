@@ -32,8 +32,8 @@ namespace LacKiem.Runtime
             if (g.KxPendItem != null)
             {
                 var pi = g.KxPendItem;
-                npcSheet.Task($"Tinh luyện {Items.ItemName(pi)}. Thuộc tính cũ: {string.Join("; ", Jx2Attrs.Lines(pi.Hide ?? new List<Affix>()))}.");
-                npcSheet.Task($"Thuộc tính mới: {string.Join("; ", Jx2Attrs.Lines(g.KxPendHide))}.");
+                npcSheet.Task($"Tinh luyện {Items.ItemName(pi)}. Thuộc tính cũ: {string.Join("; ", KimXa.LineTexts(pi.Hide))}.");
+                npcSheet.Task($"Thuộc tính mới: {string.Join("; ", KimXa.LineTexts(g.KxPendHide))}.");
                 npcSheet.Choice("Thu hoạch: nhận trang bị thuộc tính mới", () => g.KxRefineTake(true), pic: ItemArt.Of(pi, true), q: pi.Q);
                 npcSheet.Choice("Hủy bỏ: giữ thuộc tính cũ", () => g.KxRefineTake(false));
                 return;

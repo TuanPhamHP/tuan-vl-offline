@@ -1501,7 +1501,10 @@ namespace LacKiem.Sim
         void ApplyProc(ProcLine pr, Actor foe, string t, Actor owner = null)
         {
             owner ??= Player;
+            // Dòng có giãn cách (hút của Kim Xà, ProcLine.Cd) và kiểu hút sinh lực, nội lực (Game.ActorProcs.cs)
+            if (pr.Cd > 0 && !ProcReady(pr, owner)) return;
             var dst = pr.Self ? owner : foe; bool bossy = dst.Def?.Boss == true;
+            if (pr.Kind == "lifesuck" || pr.Kind == "manasuck") { ProcSuck(pr, dst, owner); return; }
             if (pr.Buff != null)
             {
                 var nb = pr.Buff.Clone(); nb.Id = "proc:" + pr.Id; nb.T = pr.Dur; nb.Dur = pr.Dur; nb.Src = owner.Id;

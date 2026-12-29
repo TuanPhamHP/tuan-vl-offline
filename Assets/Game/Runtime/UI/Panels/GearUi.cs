@@ -577,8 +577,9 @@ namespace LacKiem.Runtime.UI
                 if (vs != null) foreach (var line in VanSuc.LineTexts(it.Affix)) box.Add(Lbl(line, 13, Theme.AFF));
                 else
                 {
-                    // Dòng gieo ngẫu nhiên kèm khoảng gieo được trên món này, chữ mờ hơn: "May Mắn +7 | (1 - 12)" (chủ dự án 25/12/2026)
-                    var lines = Jx2Attrs.Lines(it.Affix); var rgs = Jx2Attrs.RangeTexts(it);
+                    // Dòng gieo ngẫu nhiên kèm khoảng gieo được trên món này, chữ mờ hơn: "May Mắn +7 | (1 - 12)" (chủ dự án 25/12/2026). Món dưỡng
+                    // thành in dòng theo lời server, dòng kích hoạt kèm xác suất và giây hiệu lực như dòng đồ (KimXa.LineTexts, vòng V4 29/12/2026)
+                    var lines = KimXa.IsDt(it) ? KimXa.LineTexts(it.Affix) : Jx2Attrs.Lines(it.Affix); var rgs = Jx2Attrs.RangeTexts(it);
                     for (int i = 0; i < lines.Count; i++)
                         box.Add(Lbl(i < rgs.Count && rgs[i] != null ? $"{lines[i]} <color={Theme.TX3}>| {rgs[i]}</color>" : lines[i], 13, Theme.AFF));
                 }
@@ -587,7 +588,7 @@ namespace LacKiem.Runtime.UI
                     for (int i = 0; i < it.Hide.Count; i++)
                     {
                         bool open = KimXa.Unlocked(it, i);
-                        var d = open ? Lbl(Jx2Attrs.Lines(new[] { it.Hide[i] })[0], 13, Theme.AFF) : Lbl($"Cấp {Fmt.Num(KimXa.UnlockLv(it, i))}: {Jx2Attrs.Lines(new[] { it.Hide[i] })[0]} (chưa mở)", 12, Theme.TX4);
+                        var d = open ? Lbl(KimXa.LineText(it.Hide[i]), 13, Theme.AFF) : Lbl($"Cấp {Fmt.Num(KimXa.UnlockLv(it, i))}: {KimXa.LineText(it.Hide[i])} (chưa mở)", 12, Theme.TX4);
                         d.style.whiteSpace = WhiteSpace.Normal; box.Add(d);
                     }
             }

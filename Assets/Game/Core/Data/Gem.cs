@@ -67,7 +67,7 @@ namespace LacKiem.Data
         /// <summary>
         /// Hiệu ứng của viên g ở ô part theo khóa chỉ số game: cùng cách quy của châu Thương Hải (ThuongHai.KeysOf: điểm công ngoại, nội vào sát
         /// thương, điểm bạo kích, phòng bạo kích, bạo kích cộng thêm, giảm sát thương bạo kích theo engine; còn lại Jx2Attrs.MagicKey), trị thô
-        /// chia 10. Độc sát của Hắc Diệu ở vũ khí là dòng kích hoạt khi đánh trúng, chưa có tác dụng (thẻ đồ vẫn in) [Đ]
+        /// chia 10. Độc sát của Hắc Diệu ở vũ khí là dòng kích hoạt khi đánh trúng, không cộng vào chỉ số (Procs dựng)
         /// </summary>
         public static Affix[] Live(GemDef g, int part)
         {
@@ -84,11 +84,30 @@ namespace LacKiem.Data
             return g.Live[part];
         }
         static readonly Affix[] NONE = new Affix[0];
+        /// <summary>Loại hiệu ứng độc sát khi đánh trúng (Hắc Diệu ở vũ khí) và thời gian hiệu quả (18 khung của item_attribute, 1 giây)</summary>
+        public const string POISON = "state_poison_damage";
+        public const double POISON_T = 1;
+        /// <summary>
+        /// Dòng kích hoạt khi đánh trúng của đá đang khảm trên món it (Game.CharProcs, mọi phe mặc đồ; vòng V4 docs/thiet-ke/co-che-lech-29-12.md):
+        /// độc sát của Hắc Diệu ở vũ khí, xác suất 100%, 1 giây; điểm mỗi giây là trị bảng chia 10 như độc sát của Kim Xà, Thương Hải Châu (Buff mẫu,
+        /// không qua kiểu poison theo phần công của dòng đồ). Nhiều viên trên cùng món cộng dồn thành một hiệu ứng [Đ, như châu cộng dồn các ô]
+        /// </summary>
+        public static void Procs(Item it, List<ProcLine> list)
+        {
+            if (it?.Gem == null) return; int part = PartOf(it.Slot); if (part < 0) return;
+            double dps = 0;
+            for (int i = 0; i < it.Gem.Count; i++)
+            {
+                if (!(it.Gem[i] > HOLE_EMPTY)) continue;
+                var g = DefP(it.Gem[i]); if (g != null && g.Magic[part] == POISON) dps += g.Raw[part] / ThuongHai.RAW_DIV;
+            }
+            if (dps > 0) list.Add(new ProcLine { Id = "gem:poison", Chance = 1, Dur = POISON_T, Buff = new Buff { Name = "Độc sát", Dps = dps, Tick = 0.5, Color = "#7ad35a", Good = false } });
+        }
         /// <summary>Chữ hiệu ứng của viên g ở ô part (thẻ món, thẻ đồ): tên chỉ số và trị, hay lời gốc khi game chưa có</summary>
         public static string Text(GemDef g, int part)
         {
             var l = Live(g, part);
-            if (l.Length == 0) return g.Magic[part] == "state_poison_damage" ? $"Độc sát {Js.Grp(g.Raw[part] / 10)} điểm mỗi lần trúng (chưa có tác dụng)" : g.Magic[part];
+            if (l.Length == 0) return g.Magic[part] == POISON ? $"Kèm theo độc sát: {Js.Grp(g.Raw[part] / ThuongHai.RAW_DIV)} (đánh trúng, {Js.Grp(POISON_T)} giây)" : g.Magic[part];
             var parts = new List<string>(); foreach (var a in l) parts.Add(Jx2Attrs.Text(a));
             return string.Join(", ", parts);
         }

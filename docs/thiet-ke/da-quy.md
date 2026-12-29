@@ -23,7 +23,7 @@ Ký hiệu: **[S]** theo server (bảng, script hay mã máy engine), **[Đ]** s
 | Hổ Phách | sinh lực (2.000 tới 22.000) | Thân pháp | bạo kích cộng thêm | sát thương điểm |
 | Hắc Diệu | chính xác | Linh hoạt | điểm bạo kích | độc sát khi đánh trúng |
 
-- Quy đổi khóa chỉ số theo cách của châu Thương Hải (điểm bạo kích, phòng bạo kích, bạo kích cộng thêm, giảm sát thương bạo kích theo engine; còn lại theo `Jx2Attrs.MagicKey`). Độc sát của Hắc Diệu ở vũ khí là dòng kích hoạt khi đánh trúng, chưa có tác dụng (thẻ món, thẻ đồ vẫn in) **[Đ]**.
+- Quy đổi khóa chỉ số theo cách của châu Thương Hải (điểm bạo kích, phòng bạo kích, bạo kích cộng thêm, giảm sát thương bạo kích theo engine; còn lại theo `Jx2Attrs.MagicKey`). Độc sát của Hắc Diệu ở vũ khí là dòng kích hoạt khi đánh trúng (xác suất 100%, 18 khung tức 1 giây): từ vòng V4 cơ chế lệch (29/12/2026, `co-che-lech-29-12.md`) có tác dụng qua `Gem.Procs`, điểm mỗi giây là trị bảng chia 10 như độc sát của Kim Xà, Thương Hải Châu (cấp 1 là 40), nhiều viên trên cùng vũ khí cộng dồn thành một hiệu ứng **[Đ]**, như nhau cho mọi phe mặc đồ (`Game.CharProcs`). Thẻ in "Kèm theo độc sát: x (đánh trúng, 1 giây)".
 - Dữ liệu sinh bởi `Tools/Jx2Gen/gen_gem.py` vào `Assets/Game/Core/Data/GemData.cs`; tranh client JX2 ở ô atlas 240 tới 275, túi 276 tới 281.
 
 ## 3. Luật
@@ -49,9 +49,8 @@ Ký hiệu: **[S]** theo server (bảng, script hay mã máy engine), **[Đ]** s
 
 - `Assets/Game/Core/Data/Gem.cs` (kiểu dữ liệu, giá đục lỗ, quy đổi, món hàng), `GemData.cs` (sinh); `Assets/Game/Core/Sim/Game.Gem.cs` (đục, khảm, tháo, ghép, mở túi); `Chars.CalcStats` cộng dòng đá theo ô.
 - `Assets/Game/Runtime/UI/HudGem.cs`: hội thoại Hoàn Nhan Hy Y theo [giao-dien/da-quy.md](giao-dien/da-quy.md) mục 2 (chủ dự án duyệt 26/12/2026): ba ô Khảm đá, Ghép đá, Rương May Mắn có số đỏ; khảm chọn được món, lỗ, viên bất kỳ, Thay bấm hai lần; câu kết quả lấy từ `Game.GemLastText`, hiện 4 giây. Chữ ở `Core/Data/GemTalk.cs` (lời dẫn bốn loại đá, lời NPC, nhãn), màu loại đá ở `Theme.GEM`. `GearUi.GemBlock`: khối "Đá quý" trên thẻ đồ (mục 3).
-- Kiểm tra: `GemTests`.
+- Kiểm tra: `GemTests`, `KimXaKichHoatTests.DaQuyDocSat` (độc sát Hắc Diệu).
 
 ## 6. Chưa chốt
 
-- Độc sát của Hắc Diệu ở vũ khí chưa có tác dụng (cần dựng dòng kích hoạt riêng: xác suất 100%, 18 khung, trị theo cấp).
 - Mẫu Thanh Long Nguyên Soái y, Trang (`100;101_30609`) có giá lỗ 1 là `0:0` ngay trong bảng của server (các mẫu cùng bộ như `103_30609` là `2:2`), nên món này không đục được lỗ nào; game giữ đúng số server, thẻ lỗ ghi "Không đục được". Sửa thành `2:2` như cả bộ hay giữ thì chủ dự án quyết.

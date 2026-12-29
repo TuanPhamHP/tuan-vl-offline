@@ -10,6 +10,7 @@
 # Chạy: python3 -I Tools/Jx2Gen/gen_kimxa.py [thư mục jx2-assets]
 import json
 import os
+import re
 import sys
 
 ROOT = sys.argv[1] if len(sys.argv) > 1 else os.path.expanduser('~/personal/jx2-assets')
@@ -77,6 +78,67 @@ def q(s):
 attr = {r['ID']: r for r in json.load(open(os.path.join(RULES, 'items', 'item_attribute.json'), encoding='utf-8'))['rows']}
 A_TYPE = next(c for c in json.load(open(os.path.join(RULES, 'items', 'item_attribute.json'), encoding='utf-8'))['columns'] if c.startswith('Loại hình thuộc tính 1'))
 A_VAL = next(c for c in json.load(open(os.path.join(RULES, 'items', 'item_attribute.json'), encoding='utf-8'))['columns'] if c.startswith('Trị số thuộc tính 1'))
+# Vòng V4 (docs/thiet-ke/co-che-lech-29-12.md mục 2.3 a): cột điều kiện phát sinh, xác suất (phần nghìn), thời gian (khung, cấp 1), hiệu ứng 2, 3,
+# lời gốc của item_attribute. Chỉ ghi vào KxLine cho dòng có điều kiện phát sinh khác 0, có hiệu ứng thứ hai hay là dòng sự kiện, nên dòng
+# khác của KimXaData.cs giữ nguyên từng byte
+_ACOLS = json.load(open(os.path.join(RULES, 'items', 'item_attribute.json'), encoding='utf-8'))['columns']
+
+
+def acol(pre):
+    return next(c for c in _ACOLS if c.startswith(pre))
+
+
+A_TYPES = [acol('Loại hình thuộc tính %d' % k) for k in (1, 2, 3)]
+A_VALS = [acol('Trị số thuộc tính %d' % k) for k in (1, 2, 3)]
+A_TRIGS = [acol('Thuộc tính phát sinh khi'), acol('Thuộc tính 2 phát sinh'), acol('Thuộc tính 3 phát sinh')]
+A_PROBS = [acol('Xác xuất thuộc tính %d' % k) for k in (1, 2, 3)]
+A_TIME, A_DESC = acol('Thời gian hiệu quả cấp 1'), acol('Miêu tả')
+# Loại hiệu ứng của dòng sự kiện: trị gói, 16 bit thấp chia 10 là mã của settings/skill/special_state_config.txt (mục 2.1)
+EVENT = 'state_npc_event_2_magic'
+
+
+def ival(v):
+    try:
+        return int(float(v))
+    except (TypeError, ValueError):
+        return 0
+
+
+def ab(v):
+    """Trị "a;b" của một hiệu ứng: trị cấp 1, phần tăng mỗi cấp"""
+    p = (v or '0;0').split(';') + ['0']
+    return float(p[0] or 0), float(p[1] or 0)
+
+
+def dclean(s):
+    """Lời gốc của dòng cho thẻ đồ: bỏ thẻ màu của client, <enter> thành dấu phẩy, gộp khoảng trắng; lời cụt "Cổ độc +/" (13428) thêm chỗ số /1 [Đ]"""
+    s = re.sub(r'<color=[^>]*>', '', s or '').replace('</color>', '').replace('<enter>', ', ')
+    s = re.sub(r'\s+', ' ', clean(s)).strip()
+    if s.endswith('/'): s += '1'
+    return s
+
+
+def extra(a):
+    """Cột thêm của dòng (đối số đặt tên của KxLine): rỗng khi dòng phát sinh khi mặc, một hiệu ứng, không phải sự kiện"""
+    t = [a.get(c) for c in A_TRIGS]; m = [a.get(c) or None for c in A_TYPES]
+    ev = (ival((a.get(A_VALS[0]) or '0').split(';')[0]) & 0xFFFF) // 10 if m[0] == EVENT else 0
+    if ival(t[0]) == 0 and not m[1] and not ev: return ''
+    p1 = ival(a.get(A_PROBS[0]))
+    for k in (1, 2):
+        # Lõi dùng một xác suất cho mọi hiệu ứng của dòng (KxLine.Prob): bảng server ghi bằng nhau ở mọi dòng dưỡng thành
+        assert not m[k] or ival(a.get(A_PROBS[k])) in (0, p1), 'dòng %s: xác suất hiệu ứng %d khác hiệu ứng 1' % (a['ID'], k + 1)
+    out = []
+    if ival(t[0]): out.append('trig: %d' % ival(t[0]))
+    if p1: out.append('prob: %d' % p1)
+    if ival(a.get(A_TIME)): out.append('time: %d' % ival(a.get(A_TIME)))
+    for k in (1, 2):
+        if not m[k]: continue
+        x, y = ab(a.get(A_VALS[k]))
+        out.append('m%d: %s, a%d: %g, b%d: %g' % (k + 1, q(m[k]), k + 1, x, k + 1, y))
+        if t[k] not in (None, '') and ival(t[k]) != ival(t[0]): out.append('trig%d: %d' % (k + 1, ival(t[k])))
+    if ev: out.append('ev: %d' % ev)
+    out.append('desc: %s' % q(dclean(a.get(A_DESC))))
+    return ', ' + ', '.join(out)
 
 pieces = []
 for det, (t, slot, h) in sorted(PIECES.items()):
@@ -185,7 +247,7 @@ for want in (need, need_dt):
         va = (a.get(A_VAL) or '0;0').split(';') + ['0']
         # Cấp dòng "a;b" (nhóm 73 tới 77, Nhẫn Hào Hiệp (Phế)) là khoảng: rút đều một cấp từ a tới b khi sinh món (KxLine.LvHi) [Đ]
         lv = [int(x) for x in (c[C_LV].strip() or '1').split(';') if x.strip()] or [1]
-        out.append((int(g), aid, a[A_TYPE], float(va[0] or 0), float(va[1] or 0), int(c[C_R] or 0), int(c[C_C] or 0), grade, lv[0], lv[-1]))
+        out.append((int(g), aid, a[A_TYPE], float(va[0] or 0), float(va[1] or 0), int(c[C_R] or 0), int(c[C_C] or 0), grade, lv[0], lv[-1], extra(a)))
 need |= need_dt
 
 eh, erows = feed(EXP)
@@ -246,11 +308,14 @@ with open(OUT, 'w', encoding='utf-8') as fh:
     for k in sorted({p['unlock'] for p in pieces + haohiep + duong}):
         w('            [%d] = new[] { %s },\n' % (k, ', '.join('new KxUnlock(%d, %d)' % x for x in unlock[k])))
     w('        };\n')
-    w('        /// <summary>Dòng của các nhóm (equip_feed_attr_group): nhóm, mã dòng JX2, loại hiệu ứng, trị a, b (item_attribute), trọng số, nhóm xung đột, hạng, cấp dòng</summary>\n')
+    w('        /// <summary>\n')
+    w('        /// Dòng của các nhóm (equip_feed_attr_group): nhóm, mã dòng JX2, loại hiệu ứng, trị a, b (item_attribute), trọng số, nhóm xung đột, hạng, cấp dòng;\n')
+    w('        /// dòng có điều kiện phát sinh khác 0, có hiệu ứng thứ hai hay là dòng sự kiện ghi thêm điều kiện, xác suất, thời gian, hiệu ứng 2, 3, mã sự kiện, lời gốc\n')
+    w('        /// </summary>\n')
     w('        public static readonly KxLine[] LINES =\n        {\n')
     for x in out:
         hi = ', %d' % x[9] if x[9] > x[8] else ''
-        w('            new KxLine(%d, %s, %s, %g, %g, %d, %d, %s, %d%s),\n' % (x[0], q(x[1]), q(x[2]), x[3], x[4], x[5], x[6], q(x[7]), x[8], hi))
+        w('            new KxLine(%d, %s, %s, %g, %g, %d, %d, %s, %d%s%s),\n' % (x[0], q(x[1]), q(x[2]), x[3], x[4], x[5], x[6], q(x[7]), x[8], hi, x[10]))
     w('        };\n')
     w('        /// <summary>Bảng kinh nghiệm dưỡng thành (equip_feed_exp): kinh nghiệm lên từng cấp (phần tử 0 là cấp 1, luôn 0), kinh nghiệm khi làm thức ăn theo cấp dưỡng thành của món, kinh nghiệm cộng thêm theo cường hóa</summary>\n')
     w('        public static readonly System.Collections.Generic.Dictionary<int, KxExp> EXP = new System.Collections.Generic.Dictionary<int, KxExp>\n        {\n')
@@ -267,4 +332,12 @@ with open(OUT, 'w', encoding='utf-8') as fh:
         w('            new KxEvo(%s, %s, %s, %g, %g),\n' % (q(x[0]), q(x[1]), q(x[2]), x[3], x[4]))
     w('        };\n')
     w('    }\n}\n')
+# Bảng các dòng có cột thêm (docs/thiet-ke/co-che-lech-29-12.md mục 2.1): mã dòng theo loại để soát khi sinh lại
+_kind = {}
+for x in out:
+    if not x[10]: continue
+    a = attr[x[1]]; t = ival(a.get(A_TRIGS[0]))
+    k = 'sự kiện' if a[A_TYPE] == EVENT else 'phát sinh %d' % t if t else 'nhiều hiệu ứng'
+    _kind.setdefault(k, set()).add(int(x[1]))
+for k in sorted(_kind): print('  %s: %d dòng %s' % (k, len(_kind[k]), sorted(_kind[k])))
 print('Kim Xà: %d món, Hào Hiệp: %d món, dưỡng thành khác: %d món, %d dòng thuộc tính trong %d nhóm (%s) -> %s' % (len(pieces), len(haohiep), len(duong), len(out), len(need), sorted(need), os.path.relpath(OUT, REPO)))

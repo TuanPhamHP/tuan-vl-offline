@@ -38,7 +38,7 @@ namespace LacKiem.Tests
             var hp9 = Gem.Def(Gem.Key(3, 9)).Name; StringAssert.Contains("Hổ Phách", hp9);
             Assert.AreEqual(22000, Gem.Live(Gem.Def(Gem.Key(3, 9)), 0).Single(a => a.K == "hp").V, 1e-9);
             Assert.AreEqual(25, Gem.Live(Gem.Def(Gem.Key(1, 1)), 3).Single().V, 1e-9); Assert.AreEqual("dmg", Gem.Live(Gem.Def(Gem.Key(1, 1)), 3).Single().K);
-            Assert.AreEqual(0, Gem.Live(Gem.Def(Gem.Key(4, 1)), 3).Length, "độc sát của Hắc Diệu chưa có tác dụng");
+            Assert.AreEqual(0, Gem.Live(Gem.Def(Gem.Key(4, 1)), 3).Length, "độc sát của Hắc Diệu là dòng kích hoạt (Gem.Procs), không cộng vào chỉ số");
             Assert.AreEqual(0, Gem.PartOf("helm")); Assert.AreEqual(1, Gem.PartOf("pants")); Assert.AreEqual(2, Gem.PartOf("ring")); Assert.AreEqual(3, Gem.PartOf("weapon")); Assert.AreEqual(-1, Gem.PartOf("cape"));
         }
 

@@ -46,15 +46,39 @@ namespace LacKiem.Data
     /// dòng. Cột cấp dòng ghi khoảng "a;b" (nhóm 73 tới 77 của Nhẫn Hào Hiệp (Phế)) thì Lv là a, LvHi là b, rút đều một cấp khi sinh món [Đ];
     /// còn lại LvHi bằng Lv
     /// </summary>
+    /// <remarks>
+    /// Vòng V4 (docs/thiet-ke/co-che-lech-29-12.md mục 2.3): cột thêm của hàng item_attribute, chỉ dòng cần mới ghi (Extra). Trig là điều kiện phát
+    /// sinh của hiệu ứng 1 (0 khi mặc; 2 hạ địch, lên bản thân; 3 bị đánh trúng, lên bản thân; 5 đánh trúng, lên địch), Trig2, Trig3 của hiệu ứng 2,
+    /// 3 (trống thì như hiệu ứng 1); Prob xác suất phần nghìn (0 là bảng để trống), Time thời gian hiệu quả theo khung ở cấp 1 (mọi dòng dưỡng thành
+    /// ghi bằng nhau các cấp [Đ]); M2, A2, B2 và M3, A3, B3 là hiệu ứng 2, 3; Ev là mã bảng sự kiện special_state_config (dòng
+    /// state_npc_event_2_magic: 16 bit thấp của trị gói chia 10), trị của nó ở hiệu ứng 2 state_none; Desc là lời gốc (/1, /2, /3 là chỗ số)
+    /// </remarks>
     public sealed class KxLine
     {
         public readonly int Group, Rate, Conflict, Lv, LvHi;
         public readonly string Id, Magic, Grade;
         public readonly double A, B;
-        public KxLine(int group, string id, string magic, double a, double b, int rate, int conflict, string grade, int lv, int lvHi = 0)
+        public readonly int Trig, Trig2, Trig3, Prob, Time, Ev;
+        public readonly string M2, M3, Desc;
+        public readonly double A2, B2, A3, B3;
+        /// <summary>Dòng có cột thêm: phát sinh khác lúc mặc (trừ hồi khi hạ địch), có hiệu ứng thứ hai, hay là dòng sự kiện</summary>
+        public readonly bool Extra;
+        /// <summary>Bộ đệm của KimXa.Has (0 chưa tính, 1 có tác dụng, 2 không): chỉ đọc bảng tĩnh nên tính một lần, Roll duyệt cả LINES mỗi lần rút</summary>
+        internal int HasC;
+        public KxLine(int group, string id, string magic, double a, double b, int rate, int conflict, string grade, int lv, int lvHi = 0,
+            int trig = 0, int prob = 0, int time = 0, string m2 = null, double a2 = 0, double b2 = 0, int trig2 = -1,
+            string m3 = null, double a3 = 0, double b3 = 0, int trig3 = -1, int ev = 0, string desc = null)
         {
             Group = group; Id = id; Magic = magic; A = a; B = b; Rate = rate; Conflict = conflict; Grade = grade; Lv = lv; LvHi = Math.Max(lv, lvHi);
+            Trig = trig; Prob = prob; Time = time; M2 = m2; A2 = a2; B2 = b2; Trig2 = trig2 < 0 ? trig : trig2;
+            M3 = m3; A3 = a3; B3 = b3; Trig3 = trig3 < 0 ? trig : trig3; Ev = ev; Desc = desc;
+            Extra = (trig != 0 && trig != 2) || m2 != null || ev != 0;
         }
+        /// <summary>Loại hiệu ứng, điều kiện phát sinh của hiệu ứng i (0, 1, 2); null là dòng không có hiệu ứng đó</summary>
+        public string MagicAt(int i) => i == 0 ? Magic : i == 1 ? M2 : i == 2 ? M3 : null;
+        public int TrigAt(int i) => i == 0 ? Trig : i == 1 ? Trig2 : Trig3;
+        /// <summary>Trị bảng (chưa chia 10) của hiệu ứng i ở cấp dòng n: a + (n − 1)·b</summary>
+        public double RawAt(int i, int n) => i == 0 ? A + (n - 1) * B : i == 1 ? A2 + (n - 1) * B2 : A3 + (n - 1) * B3;
     }
 
     /// <summary>Một dòng equip_evolution: loại (JingLian là tinh luyện), mã món, khóa món hàng vật liệu, số viên, phí đồng JX2</summary>
@@ -131,6 +155,199 @@ namespace LacKiem.Data
             return Jx2Attrs.MagicKey(magic, out key, out m);
         }
 
+        /* ---------- Dòng kích hoạt (vòng V4, docs/thiet-ke/co-che-lech-29-12.md mục 2.3) ---------- */
+        /// <summary>Hiệu ứng phát sinh khi hạ địch (điều kiện 2) mà lõi đã tính: hồi sinh lực, nội lực (Stats.KillHp, KillMp), như Jx2Attrs</summary>
+        static readonly HashSet<string> ON_KILL = new HashSet<string> { "state_add_life_immd", "state_add_neili_immd" };
+        /// <summary>Tiền tố khóa của dòng tự tăng khi bị đánh trúng (điều kiện 3, lên bản thân): không cộng vào chỉ số, chỉ kích qua Game.CharProcs</summary>
+        public const string HURT_K = "procs_";
+        /// <summary>
+        /// Hiệu ứng khi bị đánh trúng, lên bản thân (điều kiện 3; 13473, 613, 14586) sang khóa: tăng né tránh theo điểm (Buff.DodgePt, như Tứ Linh),
+        /// tăng tốc chạy theo phần trăm (Buff.Speed)
+        /// </summary>
+        static readonly Dictionary<string, string> HURT = new Dictionary<string, string>
+        {
+            ["state_dodge_point_increase"] = HURT_K + "dodge", ["state_move_speed_percent_add"] = HURT_K + "speed",
+        };
+        /// <summary>Tiền tố khóa của dòng sự kiện (state_npc_event_2_magic) mà game nối được: "proc_ev" + mã bảng sự kiện</summary>
+        public const string EV_K = "proc_ev";
+        /// <summary>
+        /// Mã bảng sự kiện settings/skill/special_state_config.txt (mục 2.1) mà game có cơ chế, theo hàng của server [S]: kiểu Game.ApplyProc, trị cố định
+        /// (hút sinh lực, nội lực thì trị theo dòng), số giây hiệu lực (Time khung / 18), giãn cách (imme_effect_interval khung / 18). Mọi mã là
+        /// attack_2_magic (đánh trúng, lên địch). Hút (55, 57, 66–68) có Enhance 2: trị lấy theo dòng (state_none / 10), luôn kích; khống chế, làm
+        /// chậm (58–64) có Enhance 4: xác suất lấy theo dòng ("/2% tỉ lệ", state_none / 10 phần trăm [Đ]); tê liệt, ngủ, loạn tính là choáng như
+        /// Jx2Attrs.PROC; chậm đòn 59 bỏ phần giảm tốc thi triển đi kèm (game chỉ có Buff.AtkSlow) [Đ]; mỗi chiêu một lần
+        /// (imme_effect_times_per_skill) không làm [Đ]. Mã chưa có cơ chế không ở đây nên dòng không được rút: 56 hút thể lực (actor khác người chơi
+        /// không có thể lực), 65 miễn tiêu hao theo số lần (state_cost_free 3), 77 không có trong bảng của server (trang sức Hào Hiệp 14096, 14097) [Đ]
+        /// </summary>
+        static readonly Dictionary<int, (string Kind, double V, double Dur, double Cd)> EVENTS = new Dictionary<int, (string, double, double, double)>
+        {
+            [55] = ("lifesuck", 0, 0, 2), [57] = ("manasuck", 0, 0, 2),
+            [58] = ("slow", 0.3, 3, 0), [59] = ("atkslow", 0.3, 3, 0), [60] = ("root", 3, 3, 0),
+            [61] = ("stun", 3, 3, 0), [62] = ("stun", 3, 3, 0), [63] = ("stun", 3, 3, 0), [64] = ("stun", 3, 3, 0),
+            [66] = ("lifesuck", 0, 0, 1), [67] = ("lifesuck", 0, 0, 1), [68] = ("lifesuck", 0, 0, 1),
+        };
+        static bool Suck(string kind) => kind == "lifesuck" || kind == "manasuck";
+        /// <summary>Mã bảng sự kiện ev có cơ chế trong game</summary>
+        public static bool EventLive(int ev) => EVENTS.ContainsKey(ev);
+
+        /// <summary>
+        /// Khóa của hiệu ứng i (0, 1, 2) của dòng l theo điều kiện phát sinh (mục 2.3 b): khi mặc qua ALIAS rồi Jx2Attrs.MagicKey; hạ địch chỉ loại
+        /// ON_KILL; đánh trúng lên địch là "proc_" + Jx2Attrs.ProcKind (cùng kiểu, cùng lớp phòng với dòng đồ cùng magic), thời gian 0 thì không có tác
+        /// dụng như server (13252, 13254); bị đánh trúng lên bản thân theo HURT; dòng sự kiện là EV_K + mã khi mã có cơ chế (chỉ hiệu ứng 1). False là
+        /// game chưa có
+        /// </summary>
+        static bool KeyOf(KxLine l, int i, out string key, out double m)
+        {
+            key = null; m = 1;
+            string mg = l?.MagicAt(i); if (mg == null) return false;
+            if (l.Ev != 0) { if (i != 0 || !EVENTS.ContainsKey(l.Ev)) return false; key = EV_K + l.Ev; return true; }
+            switch (l.TrigAt(i))
+            {
+                case 0: return KeyOf(mg, out key, out m);
+                case 2: return ON_KILL.Contains(mg) && KeyOf(mg, out key, out m);
+                case 5: { var kind = Jx2Attrs.ProcKind(mg); if (kind == null || l.Time <= 0) return false; key = "proc_" + kind; return true; }
+                case 3: return l.Time > 0 && HURT.TryGetValue(mg, out key);
+                default: return false;
+            }
+        }
+        /// <summary>Dòng l cộng vào chỉ số khi mặc (Chars.CalcStats): phát sinh khi mặc hay hồi khi hạ địch, không phải dòng sự kiện</summary>
+        public static bool Worn(KxLine l) => l == null || (l.Ev == 0 && (l.Trig == 0 || l.Trig == 2));
+        /// <summary>
+        /// Hiệu ứng thứ i (1, 2) khi mặc của dòng l ở cấp dòng n (dòng "Nội ngoại phòng +x%", "Công kích +x%" ra cả ngoại lẫn nội; trước V4 chỉ hiệu ứng
+        /// 1 có tác dụng): khóa và trị như Effect. False khi dòng không có hiệu ứng đó, game chưa có, phát sinh khác lúc mặc, hay cùng khóa với một hiệu
+        /// ứng trước của dòng ("Nội ngoại công +x": điểm công ngoại và nội cùng vào Sát thương, tính một lần [Đ]). Không cấp phát (CalcStats gọi)
+        /// </summary>
+        public static bool WornAt(KxLine l, int i, int n, out string key, out double v)
+        {
+            key = null; v = 0;
+            if (l == null || i <= 0 || i > 2 || l.Ev != 0 || l.MagicAt(i) == null) return false;
+            int t = l.TrigAt(i); if (t != 0 && t != 2) return false;
+            if (!KeyOf(l, i, out key, out var m) || !Jx2Attrs.CURVE.TryGetValue(key, out var d)) return false;
+            for (int j = 0; j < i; j++) if (KeyOf(l, j, out var kj, out _) && kj == key) return false;
+            v = l.RawAt(i, n) / RAW_DIV * m;
+            v = d.Pct ? Math.Round(v / 100, 4) : Js.Round(v);
+            return true;
+        }
+        /// <summary>
+        /// Trị của hiệu ứng kích hoạt i của dòng l ở cấp dòng n, theo đơn vị của kiểu (mục 2.3 c): giảm phòng phần trăm, giảm tỉ lệ phòng là trị / 10 /
+        /// 100 (phần); giảm điểm phòng trị / 10 (điểm); độc sát, cổ độc trị / 10 điểm (Buff mẫu như châu, không qua kiểu poison của ApplyProc tính theo
+        /// phần công [Đ, giống châu]); choáng, định thân là số giây; tăng né khi bị đánh trị / 10 điểm, tốc chạy trị / 10 / 100; dòng sự kiện là trị
+        /// state_none / 10 (sinh lực, nội lực hút, hay phần trăm xác suất)
+        /// </summary>
+        static double ProcV(KxLine l, int i, int n)
+        {
+            if (l.Ev != 0) return Math.Round(l.RawAt(1, n) / RAW_DIV, 2);
+            string mg = l.MagicAt(i); double raw = l.RawAt(i, n);
+            if (l.TrigAt(i) == 3) return HURT.TryGetValue(mg, out var hk) && hk == HURT_K + "speed" ? Math.Round(raw / RAW_DIV / 100, 4) : Js.Round(raw / RAW_DIV);
+            var kind = Jx2Attrs.ProcKind(mg);
+            if (kind == "poison") return Math.Round(raw / RAW_DIV, 2);
+            if (kind == "stun" || kind == "root") return Math.Round(l.Time / 18.0, 2);
+            return Jx2Attrs.CURVE.TryGetValue("proc_" + kind, out var d) && d.Pct ? Math.Round(raw / RAW_DIV / 100, 4) : Math.Round(raw / RAW_DIV, 2);
+        }
+        /// <summary>Dòng l có tác dụng trong game (bỏ qua trọng số): hiệu ứng 1 giải được khóa, dòng khi mặc thì khóa phải có trong Jx2Attrs.CURVE</summary>
+        static bool Has(KxLine l)
+        {
+            if (l.HasC == 0)
+            {
+                // Dòng khi mặc, hồi khi hạ địch: khóa phải có trong CURVE như trước V4; dòng kích hoạt, dòng sự kiện thì giải được khóa là đủ
+                bool ok = KeyOf(l, 0, out var key, out _) && (!Worn(l) || Jx2Attrs.CURVE.ContainsKey(key));
+                l.HasC = ok ? 1 : 2;
+            }
+            return l.HasC == 1;
+        }
+
+        /// <summary>
+        /// Dòng kích hoạt của món dưỡng thành it (Game.CharProcs gọi thay Jx2Attrs.AddProcs với món này, nên dòng có hàng trong attrs.tsv như 251, 444,
+        /// 13320 không tính hai lần): dòng hiện và dòng ẩn đã mở. Mỗi hiệu ứng điều kiện 5 ra một ProcLine "hit" lên địch, điều kiện 3 ra "hurt" lên
+        /// bản thân, dòng sự kiện ra theo EVENTS; Id "kx:" + mã dòng + ":" + số thứ tự hiệu ứng, nên mỗi dòng một hiệu ứng riêng, không cộng dồn nhiều
+        /// món như châu [Đ]. Kiểu, trị lấy theo dòng và cấp dòng chứ không theo khóa lưu, nên món cũ đã rút 13473 (lưu khóa dodgeR) tự thành dòng
+        /// kích hoạt khi bị đánh. Dòng không thuộc bảng dưỡng thành đi đường dòng đồ (Jx2Attrs.AddProc)
+        /// </summary>
+        public static void Procs(Item it, List<ProcLine> list)
+        {
+            if (it == null) return;
+            if (it.Affix != null) for (int i = 0; i < it.Affix.Count; i++) AddProcs(it.Affix[i], list);
+            if (it.Hide != null) for (int i = 0; i < it.Hide.Count; i++) if (Unlocked(it, i)) AddProcs(it.Hide[i], list);
+        }
+        static void AddProcs(Affix f, List<ProcLine> list)
+        {
+            if (f == null) return;
+            var l = LineOf(f.J); if (l == null) { Jx2Attrs.AddProc(f, list); return; }
+            if (!l.Extra) return;
+            int n = (int)(f.L ?? 1);
+            double chance = l.Prob > 0 ? Math.Min(1, l.Prob / 1000.0) : 1, dur = l.Time / 18.0;
+            if (l.Ev != 0)
+            {
+                if (!EVENTS.TryGetValue(l.Ev, out var e)) return;
+                double x = ProcV(l, 0, n); bool suck = Suck(e.Kind);
+                list.Add(new ProcLine { Kind = e.Kind, Id = "kx:" + l.Id + ":ev", V = suck ? x : e.V, Chance = suck ? 1 : Math.Min(1, x / 100), Dur = e.Dur, Cd = e.Cd });
+                return;
+            }
+            for (int i = 0; i < 3; i++)
+            {
+                int t = l.TrigAt(i); if ((t != 5 && t != 3) || !KeyOf(l, i, out var key, out _)) continue;
+                double v = ProcV(l, i, n); string id = "kx:" + l.Id + ":" + i;
+                if (t == 3)
+                {
+                    var b = new Buff { Good = true, Color = "#7fc8ff" };
+                    if (key == HURT_K + "speed") { b.Name = "Tốc chạy"; b.Speed = v; } else { b.Name = "Né tránh"; b.DodgePt = v; }
+                    list.Add(new ProcLine { Id = id, On = "hurt", Self = true, Chance = chance, Dur = dur, Buff = b });
+                    continue;
+                }
+                string kind = key.Substring(5);
+                if (kind == "poison")
+                {
+                    // Cổ độc phát mỗi 3 giây và không gây tử vong như độc cổ của chiêu (jx2skill.py: Dps chia 3, Buff.NoKill) [Đ: cùng magic cùng đường]
+                    bool gu = l.MagicAt(i) == "state_gu_poison_damage";
+                    var b = new Buff { Good = false, Name = gu ? "Cổ độc" : "Độc sát", Dps = gu ? Math.Round(v / 3, 2) : v, Tick = 0.5, Color = "#7ad35a" };
+                    if (gu) b.NoKill = true;
+                    list.Add(new ProcLine { Id = id, Chance = chance, Dur = dur, Buff = b });
+                    continue;
+                }
+                list.Add(new ProcLine { Kind = kind, Id = id, V = v, Chance = chance, Dur = dur });
+            }
+        }
+
+        /// <summary>
+        /// Chữ của một dòng dưỡng thành (thẻ đồ, nhật ký mở dòng ẩn, tinh luyện): dòng có lời gốc (Desc) in lời server, /1, /2, /3 thay bằng trị bảng
+        /// chia 10; dòng kích hoạt ghi thêm xác suất (khi dưới 100%) và giây hiệu lực như dòng đồ (Jx2Attrs.RowText); dòng hút có giãn cách thì ghi
+        /// giãn cách; dòng game chưa có cơ chế ghi "(chưa có tác dụng)". Dòng không có lời gốc in như dòng đồ (Jx2Attrs.Lines)
+        /// </summary>
+        public static string LineText(Affix a)
+        {
+            var l = LineOf(a?.J);
+            if (l?.Desc == null) return a == null ? "" : Jx2Attrs.Lines(new[] { a })[0];
+            int n = (int)(a.L ?? 1); string s = l.Desc;
+            for (int i = 0; i < 3; i++)
+            {
+                string ph = "/" + (i + 1); int at = s.IndexOf(ph, StringComparison.Ordinal); if (at < 0) continue;
+                string v = Num(l.RawAt(i, n) / RAW_DIV);
+                if (at > 0 && char.IsLetter(s[at - 1])) v = " " + v;
+                s = s.Substring(0, at) + v + s.Substring(at + ph.Length);
+            }
+            bool live = Has(l);
+            if (live && l.Ev == 0 && (l.Trig == 5 || l.Trig == 3))
+            {
+                var parts = new List<string>();
+                if (l.Prob > 0 && l.Prob < 1000) parts.Add("xác suất " + Num(l.Prob / 10.0) + "%");
+                if (l.Time > 0) parts.Add(Num(Math.Round(l.Time / 18.0, 1)) + " giây");
+                if (parts.Count > 0) s += " (" + string.Join(", ", parts) + ")";
+            }
+            else if (live && l.Ev != 0 && EVENTS.TryGetValue(l.Ev, out var e) && e.Cd > 0 && s.IndexOf("giây", StringComparison.Ordinal) < 0)
+                s += " (giãn cách " + Num(e.Cd) + " giây)";
+            if (!live) s += " (chưa có tác dụng)";
+            return s;
+        }
+        /// <summary>Chữ của các dòng dưỡng thành trong danh sách (LineText từng dòng)</summary>
+        public static List<string> LineTexts(IList<Affix> list)
+        {
+            var r = new List<string>(); if (list == null) return r;
+            foreach (var a in list) r.Add(LineText(a));
+            return r;
+        }
+        /// <summary>Số hiện cho người chơi: số nguyên có dấu chấm hàng nghìn, số lẻ một chữ số sau dấu phẩy</summary>
+        static string Num(double v) => Math.Floor(v) == v ? Js.Grp(v) : Js.Fixed(v, 1).Replace('.', ',').Replace(",0", "");
+
         /// <summary>Cấp dòng của dòng hiện thứ i ở cấp dưỡng thành feed: tăng Step mỗi LvUp cấp (equip_feed_grow)</summary>
         public static int GrowLv(KxGrow g, double feed) => 1 + (int)Math.Floor(Math.Max(0, feed - 1) / Math.Max(1, g.LvUp)) * g.Step;
         /// <summary>
@@ -143,17 +360,24 @@ namespace LacKiem.Data
 
         /// <summary>
         /// Hiệu ứng của dòng l ở cấp dòng n theo khóa chỉ số của game (ALIAS rồi Jx2Attrs.MagicKey): trị (a + (n − 1)·b) / 10 nhân hệ số của loại
-        /// hiệu ứng, khóa phần trăm chia thêm 100. Loại hiệu ứng game chưa có thì null (dòng đó không được rút, trang duyệt KX-5)
+        /// hiệu ứng, khóa phần trăm chia thêm 100. Loại hiệu ứng game chưa có thì null (dòng đó không được rút, trang duyệt KX-5). Dòng kích hoạt,
+        /// dòng sự kiện (vòng V4) ra khóa theo điều kiện phát sinh (KeyOf: "proc_" + kiểu, HURT_K, EV_K), trị theo đơn vị của kiểu (ProcV); khóa
+        /// này chỉ đánh dấu dòng, chỉ số không cộng nó (Chars.CalcStats bỏ dòng có Worn false) và Procs dựng hiệu ứng lại theo dòng
         /// </summary>
         public static Affix Effect(KxLine l, int n)
         {
-            if (l == null || !KeyOf(l.Magic, out var key, out var m) || !Jx2Attrs.CURVE.TryGetValue(key, out var d)) return null;
+            if (l == null || !KeyOf(l, 0, out var key, out var m)) return null;
+            if (!Worn(l)) return new Affix { K = key, V = ProcV(l, 0, n), J = l.Id, L = n };
+            if (!Jx2Attrs.CURVE.TryGetValue(key, out var d)) return null;
             double v = (l.A + (n - 1) * l.B) / RAW_DIV * m;
             v = d.Pct ? Math.Round(v / 100, 4) : Js.Round(v);
             return new Affix { K = key, V = v, J = l.Id, L = n };
         }
-        /// <summary>Dòng có tác dụng trong game (được rút)</summary>
-        public static bool Live(KxLine l) => l.Rate > 0 && KeyOf(l.Magic, out var key, out _) && Jx2Attrs.CURVE.ContainsKey(key);
+        /// <summary>
+        /// Dòng có tác dụng trong game (được rút). Từ V4 gồm cả dòng kích hoạt khi đánh trúng (độc sát, cổ độc, giảm phòng, giảm điểm phòng), khi bị
+        /// đánh (né, tốc chạy) và dòng sự kiện có cơ chế (EVENTS); dòng điều kiện 5 thời gian 0 và mã sự kiện chưa có cơ chế vẫn không được rút
+        /// </summary>
+        public static bool Live(KxLine l) => l.Rate > 0 && Has(l);
 
         /// <summary>Rút một dòng của nhóm theo trọng số, bỏ dòng game chưa có và dòng trùng nhóm xung đột với các dòng đã rút</summary>
         public static KxLine Roll(int group, Rng rng, HashSet<int> taken)
@@ -171,12 +395,13 @@ namespace LacKiem.Data
             return pick;
         }
 
-        /// <summary>Dòng JX2 (mã dòng) của một hiệu ứng trên món</summary>
+        static Dictionary<string, KxLine> lineById;
+        /// <summary>Dòng JX2 (mã dòng) của một hiệu ứng trên món: dòng đầu tiên cùng mã trong LINES (bảng tra dựng một lần, CalcStats gọi mỗi dòng)</summary>
         public static KxLine LineOf(string id)
         {
             if (id == null) return null;
-            foreach (var l in LINES) if (l.Id == id) return l;
-            return null;
+            if (lineById == null) { var d = new Dictionary<string, KxLine>(); foreach (var l in LINES) if (!d.ContainsKey(l.Id)) d[l.Id] = l; lineById = d; }
+            return lineById.TryGetValue(id, out var x) ? x : null;
         }
         /// <summary>
         /// Dòng JX2 mã id trong các nhóm mà món p dùng (bảng phát triển, mở khóa): cùng mã dòng có thể nằm ở nhiều nhóm với nhóm xung đột khác

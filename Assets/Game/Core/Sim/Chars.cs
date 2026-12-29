@@ -572,17 +572,33 @@ namespace LacKiem.Sim
         /// Cộng một dòng thuộc tính: khóa tiềm năng vào tiềm năng (khóa ngoài ATTR_IDS thì không ai đọc), Tất cả thuộc tính vào 5 tiềm năng
         /// ghép JX2 (bản Cao vào cả 8), còn lại vào phần trăm và điểm của Pct
         /// </summary>
-        static void AddAffix(Char c, double[] a, Pct p, Affix f)
+        static void AddAffix(Char c, double[] a, Pct p, Affix f) => AddKV(c, a, p, f.K, f.V);
+        static void AddKV(Char c, double[] a, Pct p, string k, double v)
         {
-            if (f.K == "allPot5" || f.K == "allPot8")
+            if (k == "allPot5" || k == "allPot8")
             {
                 for (int i = 0; i < a.Length; i++)
                     // Bản Cao vào tám tiềm năng cũ, không vào hai tiềm năng thêm ngày 29/12/2026 (chỉ có điểm tự phân)
-                    if (f.K == "allPot8" ? i < Attrs.OLD8 : Array.IndexOf(Jx2Attrs.POT5, Attrs.ATTR_IDS[i]) >= 0) a[i] = (double.IsNaN(a[i]) ? 0 : a[i]) + f.V;
+                    if (k == "allPot8" ? i < Attrs.OLD8 : Array.IndexOf(Jx2Attrs.POT5, Attrs.ATTR_IDS[i]) >= 0) a[i] = (double.IsNaN(a[i]) ? 0 : a[i]) + v;
                 return;
             }
-            if (c.Attr.Has(f.K)) { int ai = Array.IndexOf(Attrs.ATTR_IDS, f.K); if (ai >= 0) a[ai] += f.V; }
-            else p.Add(f.K, f.V);
+            if (c.Attr.Has(k)) { int ai = Array.IndexOf(Attrs.ATTR_IDS, k); if (ai >= 0) a[ai] += v; }
+            else p.Add(k, v);
+        }
+        /// <summary>
+        /// Một dòng của món dưỡng thành (docs/thiet-ke/co-che-lech-29-12.md mục 2.3 f): dòng phát sinh khi mặc, hồi khi hạ địch cộng như dòng thường,
+        /// kèm hiệu ứng 2, 3 khi mặc của cùng dòng (KimXa.WornAt: "Nội ngoại phòng +x%" ra cả hai loại); dòng kích hoạt khi đánh trúng, khi bị đánh và
+        /// dòng sự kiện không cộng (Game.CharProcs dựng qua KimXa.Procs), nên món cũ đã rút dòng 13473 thôi cộng né tránh vĩnh viễn. Dòng không thuộc bảng
+        /// dưỡng thành cộng như cũ. Không cấp phát
+        /// </summary>
+        static void AddDt(Char c, double[] a, Pct p, Affix f)
+        {
+            var l = KimXa.LineOf(f.J);
+            if (l == null || !l.Extra) { AddAffix(c, a, p, f); return; }
+            if (!KimXa.Worn(l)) return;
+            AddAffix(c, a, p, f);
+            int n = (int)(f.L ?? 1);
+            for (int i = 1; i < 3; i++) if (KimXa.WornAt(l, i, n, out var k, out var v)) AddKV(c, a, p, k, v);
         }
 
         /// <summary>
@@ -616,9 +632,12 @@ namespace LacKiem.Sim
                 if (!IsActive(c, it)) continue;
                 if (Items.HasJx2Base(it)) { var j = Items.Jx2Of(it); wPMin += j.PMin; wPMax += j.PMax; wMMin += j.MMin; wMMax += j.MMax; ePdef += j.PDef; eMdef += j.MDef; }
                 else if (it.T == null) { double m = Items.PlusMul(it); iAtk += it.Atk * m; iDef += it.Def * m; iHp += it.Hp * m; }
-                foreach (var f in it.Affix) AddAffix(c, a, p, f);
+                // Món dưỡng thành (Kim Xà, Hào Hiệp, Thiên Hạ Vô Song…): dòng theo điều kiện phát sinh của bảng (AddDt); món khác cộng dòng như cũ
+                bool dt = KimXa.IsDt(it);
+                if (dt) foreach (var f in it.Affix) AddDt(c, a, p, f);
+                else foreach (var f in it.Affix) AddAffix(c, a, p, f);
                 // Dòng ẩn Kim Xà đã mở theo cấp dưỡng thành
-                if (it.Hide != null) for (int hi = 0; hi < it.Hide.Count; hi++) if (KimXa.Unlocked(it, hi)) AddAffix(c, a, p, it.Hide[hi]);
+                if (it.Hide != null) for (int hi = 0; hi < it.Hide.Count; hi++) if (KimXa.Unlocked(it, hi)) { if (dt) AddDt(c, a, p, it.Hide[hi]); else AddAffix(c, a, p, it.Hide[hi]); }
                 // Đá quý đang khảm: hiệu ứng theo ô thuộc tính của món (Data/Gem.cs)
                 if (it.Gem != null) { int part = Gem.PartOf(it.Slot); for (int gi = 0; gi < it.Gem.Count; gi++) if (it.Gem[gi] > Gem.HOLE_EMPTY) foreach (var f in Gem.Live(Gem.DefP(it.Gem[gi]), part)) AddAffix(c, a, p, f); }
                 // Dòng cố định của mẫu JX2 (không lưu trên món, đọc từ mẫu)

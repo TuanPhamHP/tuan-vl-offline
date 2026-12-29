@@ -22,8 +22,13 @@ namespace LacKiem.Sim
             foreach (var kv in c.Equip)
             {
                 var it = kv.Value; if (!Chars.IsActive(c, it)) continue;
-                Jx2Attrs.AddProcs(it.Affix, list);
+                // Món dưỡng thành (Kim Xà, Hào Hiệp, Thiên Hạ Vô Song…): dòng hiện và dòng ẩn đã mở theo điều kiện phát sinh của bảng (KimXa.Procs, vòng
+                // V4 docs/thiet-ke/co-che-lech-29-12.md mục 2.3 e), thay đường dòng đồ để dòng có hàng trong attrs.tsv không tính hai lần
+                if (KimXa.IsDt(it)) KimXa.Procs(it, list);
+                else Jx2Attrs.AddProcs(it.Affix, list);
                 if (it.T != null) Jx2Attrs.AddProcs(Jx2Attrs.FixedLive(Jx2Items.Get(it.T)), list);
+                // Đá quý đang khảm: độc sát của Hắc Diệu ở vũ khí (Gem.Procs)
+                if (it.Gem != null) Gem.Procs(it, list);
             }
             // Dòng quẻ kép loại kích hoạt khi đánh trúng của các cặp món Bát Quái đã kích hoạt (như Chars.CalcStats)
             BqTwinProcs(c, list);
@@ -102,5 +107,33 @@ namespace LacKiem.Sim
         }
         /// <summary>Số dòng kích hoạt của đồ actor a đang mặc (soi, test); 0 khi a không mặc đồ</summary>
         public int ProcCount(Actor a) => ProcSetOf(a)?.L.Count ?? 0;
+        /// <summary>Bản sao danh sách dòng kích hoạt của actor a (người chơi: danh sách của người chơi) để soi, test; rỗng khi a không mặc đồ</summary>
+        public List<ProcLine> ProcsOf(Actor a) => new List<ProcLine>(a == Player ? procs : ProcSetOf(a)?.L ?? new List<ProcLine>());
+
+        /// <summary>Lúc (đồng hồ game C.Clock) dòng kích hoạt có giãn cách (ProcLine.Cd) của từng người mang được tác dụng lại, theo (Actor.Id, ProcLine.Id)</summary>
+        readonly Dictionary<(double, string), double> procReady = new Dictionary<(double, string), double>();
+        /// <summary>Dòng pr có giãn cách của người mang owner đã hết giãn cách chưa; hết thì đặt lại giãn cách và trả true (Game.ApplyProc gọi)</summary>
+        bool ProcReady(ProcLine pr, Actor owner)
+        {
+            var k = (owner.Id, pr.Id);
+            if (procReady.TryGetValue(k, out var at) && C.Clock < at) return false;
+            if (procReady.Count >= ACTOR_PROCS_MAX * 4) procReady.Clear();
+            procReady[k] = C.Clock + pr.Cd; return true;
+        }
+        /// <summary>
+        /// Hút sinh lực, hút nội lực của dòng sự kiện Kim Xà (mã 55, 57, 66–68 của special_state_config; KimXa.EVENTS): đối phương mất V sinh lực như
+        /// một đòn không qua phòng thủ (ApplyDamage, như phản đòn), hay mất tới V nội lực; người mang nhận V sinh lực, nội lực. Người mang nhận đủ V dù đối
+        /// phương không có nội lực, vì quái của game không có thanh nội lực còn NPC của server có [Đ]
+        /// </summary>
+        void ProcSuck(ProcLine pr, Actor dst, Actor owner)
+        {
+            if (dst == null || owner == null || dst == owner || dst.Hp <= 0 || owner.Hp <= 0 || !(pr.V > 0)) return;
+            if (pr.Kind == "lifesuck")
+            {
+                ApplyDamage(dst, pr.V, false, owner.Id, false);
+                owner.Hp = Math.Min(owner.St.HpMax, owner.Hp + pr.V);
+            }
+            else { dst.Mp = Math.Max(0, dst.Mp - pr.V); GainMp(owner, pr.V); }
+        }
     }
 }
