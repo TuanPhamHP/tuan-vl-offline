@@ -10,7 +10,7 @@ namespace LacKiem.Runtime
     /// </summary>
     public sealed partial class LightningFx
     {
-        static Texture2D texDiamond, texRing, texArc, texWind, texShard, texMoon, texCross;
+        static Texture2D texDiamond, texRing, texArc, texWind, texShard, texMoon, texCross, texDrop, texBrush, texWindRing, texSigil;
         static Material matKi;
 
         /// <summary>Texture riêng của mũi kiếm khí (gọi trong Ready sau MakeTextures)</summary>
@@ -67,6 +67,51 @@ namespace LacKiem.Runtime
                 float h = Mathf.Exp(-(y / 0.05f) * (y / 0.05f)) * Mathf.Pow(Mathf.Max(0, 1 - ax), 1.4f), v = Mathf.Exp(-(x / 0.05f) * (x / 0.05f)) * Mathf.Pow(Mathf.Max(0, 1 - ay), 1.4f);
                 a = Mathf.Clamp01(Mathf.Max(h, v) + 0.7f * Mathf.Exp(-d * d * 40) + 0.2f * Mathf.Exp(-d * d * 8)); l = 1;
             });
+            // Mũi năng lượng hình giọt nước: mũi kim nhọn ở x = +1, phình nhất ở x = 0,35, đuôi loe mềm rồi mờ dần về x = −1
+            texDrop = Make("giot-kiem-khi", 128, 32, (float x, float y, out float a, out float l) =>
+            {
+                float w = x >= 0.35f ? Mathf.Pow(Mathf.Max(0, (1 - x) / 0.65f), 0.85f) : 1 - 0.5f * Mathf.Pow((0.35f - x) / 1.35f, 1.2f);
+                float ay = Mathf.Abs(y);
+                a = (1 - Smooth(w * 0.5f, Mathf.Max(0.02f, w), ay)) * Smooth(-1f, 0.15f, x);
+                l = 0.85f + 0.15f * (1 - Mathf.Clamp01(ay / Mathf.Max(w, 1e-3f)));
+            });
+            // Nét cọ, làn khói cho dải kiếm khí (u dọc dải, v ngang): mép lượn theo nhiễu, sợi khói dọc dải đứt quãng
+            texBrush = Make("net-co", 128, 64, (float x, float y, out float a, out float l) =>
+            {
+                float av = Mathf.Abs(y), w = 0.6f + 0.32f * VN(x * 5 + 2, 7.3f);
+                float edge = 1 - Smooth(w * 0.4f, w, av);
+                float fib = Smooth(0.3f, 0.8f, VN(x * 3 + 11, y * 10 + 5) * 0.55f + VN(x * 7 + 3, y * 24 + 9) * 0.45f);
+                a = edge * (0.4f + 0.6f * fib); l = 0.85f + 0.15f * (1 - av);
+            });
+            // Vòng gió dẹt: vòng mảnh đứt quãng theo nhiễu, quầng rất nhạt phía trong
+            texWindRing = Make("vong-gio", 128, 128, (float x, float y, out float a, out float l) =>
+            {
+                float d = Mathf.Sqrt(x * x + y * y), th = Mathf.Atan2(y, x);
+                float br = Smooth(0.2f, 0.65f, VN(Mathf.Cos(th) * 2.5f + 4, Mathf.Sin(th) * 2.5f + 4));
+                a = (Mathf.Exp(-((d - 0.86f) / 0.04f) * ((d - 0.86f) / 0.04f)) * (0.4f + 0.6f * br) + 0.12f * Mathf.Exp(-((d - 0.78f) / 0.12f) * ((d - 0.78f) / 0.12f))) * (1 - Smooth(0.94f, 1, d));
+                l = 1;
+            });
+            // Vòng pháp trận: ba vòng mảnh, dải ký hiệu đứt quãng giữa hai vòng ngoài, sao sáu cánh trong vòng giữa
+            texSigil = Make("phap-tran", 256, 256, (float x, float y, out float a, out float l) =>
+            {
+                float d = Mathf.Sqrt(x * x + y * y), th = Mathf.Atan2(y, x) + Mathf.PI;
+                float rings = Mathf.Exp(-((d - 0.94f) / 0.012f) * ((d - 0.94f) / 0.012f)) + 0.8f * Mathf.Exp(-((d - 0.8f) / 0.01f) * ((d - 0.8f) / 0.01f)) + 0.6f * Mathf.Exp(-((d - 0.5f) / 0.01f) * ((d - 0.5f) / 0.01f));
+                float cell = th / (Mathf.PI * 2) * 28, f = cell - Mathf.Floor(cell); int k = (int)cell;
+                float row = d < 0.87f ? 0 : 1, rd = row == 0 ? Mathf.Abs(d - 0.845f) : Mathf.Abs(d - 0.895f);
+                uint hsh = (uint)(k * 374761393 + (int)row * 668265263 + 17); hsh = (hsh ^ (hsh >> 13)) * 1274126177u;
+                float on = ((hsh & 0xffff) / 65535f) > 0.35f ? 1 : 0;
+                float glyph = on * (1 - Smooth(0.012f, 0.02f, rd)) * Smooth(0.08f, 0.16f, f) * (1 - Smooth(0.7f, 0.8f, f)) * (d > 0.81f && d < 0.93f ? 1 : 0);
+                float hex = 0;
+                for (int i = 0; i < 6; i++)
+                {
+                    float a0 = Mathf.PI / 2 + (i % 3) * Mathf.PI * 2 / 3 + (i >= 3 ? Mathf.PI : 0), a1 = a0 + Mathf.PI * 2 / 3;
+                    float ax = Mathf.Cos(a0) * 0.8f, ay = Mathf.Sin(a0) * 0.8f, bx = Mathf.Cos(a1) * 0.8f, by = Mathf.Sin(a1) * 0.8f;
+                    float vx = bx - ax, vy = by - ay, t = Mathf.Clamp01(((x - ax) * vx + (y - ay) * vy) / (vx * vx + vy * vy));
+                    float ex = x - ax - vx * t, ey = y - ay - vy * t;
+                    hex = Mathf.Max(hex, Mathf.Exp(-(ex * ex + ey * ey) / (0.009f * 0.009f)));
+                }
+                a = Mathf.Clamp01(rings + 0.9f * glyph + 0.7f * hex) * (1 - Smooth(0.96f, 1, d)); l = 1;
+            });
             matKi = new Material(matAdd) { name = "kiem khi hat" }; matKi.mainTexture = texShard; matKi.SetFloat("_Boost", 1.7f); matKi.SetFloat("_Occl", 0.15f);
         }
 
@@ -101,6 +146,49 @@ namespace LacKiem.Runtime
             if (k == null) return;
             k.N = 0; k.Core.positionCount = 0; k.Glow.positionCount = 0; k.Go.SetActive(false); lineFree.Push(k); k = null;
         }
+        /* ---------- Kho dải khói: tối đa ba LineRenderer, mỗi cái một mảng điểm riêng (toạ độ thế giới) ---------- */
+
+        sealed class Ribbon { public GameObject Go; public readonly LineRenderer[] L = new LineRenderer[3]; public readonly Vector3[][] P = { new Vector3[24], new Vector3[24], new Vector3[24] }; }
+        readonly Stack<Ribbon> ribFree = new Stack<Ribbon>();
+        /// <summary>Dải kiếm khí: rộng nhất sát mũi, thuôn về 0 ở đuôi</summary>
+        static readonly AnimationCurve RIB_TAPER = new AnimationCurve(new Keyframe(0, 1), new Keyframe(0.2f, 0.9f), new Keyframe(1, 0));
+        /// <summary>Dải gió quanh người: thuôn ở cả hai đầu</summary>
+        static readonly AnimationCurve WISP_CURVE = new AnimationCurve(new Keyframe(0, 0.05f), new Keyframe(0.4f, 1), new Keyframe(1, 0));
+
+        Ribbon TakeRibbon(Gradient g0, Gradient g1, Gradient g2, AnimationCurve curve)
+        {
+            Ribbon r;
+            if (ribFree.Count > 0) { r = ribFree.Pop(); r.Go.SetActive(true); }
+            else
+            {
+                var go = new GameObject("dai-kiem-khi") { layer = gameObject.layer }; go.transform.SetParent(transform, false);
+                r = new Ribbon { Go = go };
+                for (int i = 0; i < 3; i++) { r.L[i] = Line(go.transform, "dai" + i); r.L[i].useWorldSpace = true; }
+            }
+            var gs = new[] { g0, g1, g2 };
+            for (int i = 0; i < 3; i++)
+            {
+                var lr = r.L[i]; lr.widthCurve = curve; if (gs[i] != null) lr.colorGradient = gs[i];
+                lr.positionCount = 0; lr.enabled = false;
+            }
+            return r;
+        }
+        /// <summary>Trả dải về kho, xóa điểm (như TrailRenderer.Clear)</summary>
+        void FreeRibbon(ref Ribbon r)
+        {
+            if (r == null) return;
+            for (int i = 0; i < 3; i++) r.L[i].positionCount = 0;
+            r.Go.SetActive(false); ribFree.Push(r); r = null;
+        }
+        /// <summary>Vẽ dải thứ i với n điểm đầu của mảng điểm của nó; ít hơn 2 điểm hay mờ hẳn thì tắt</summary>
+        void ShowRib(Ribbon r, int i, int n, float width, Texture tex, float a, float boost, int order, float occl)
+        {
+            var lr = r.L[i];
+            if (n < 2 || a <= 0.003f) { if (lr.enabled) lr.enabled = false; return; }
+            lr.widthMultiplier = width; lr.positionCount = n; lr.SetPositions(r.P[i]);
+            Tint(lr, tex, Color.white, a, boost, order, occl);
+        }
+
         void ShowLine(KiLine k, float a, float coreBoost, float glowBoost, float darken, int order)
         {
             k.Core.positionCount = k.N; k.Core.SetPositions(k.P);

@@ -3,143 +3,133 @@ using UnityEngine;
 namespace LacKiem.Runtime
 {
     /// <summary>
-    /// Thông số hiệu ứng Dương Gia Liên Xạ Thuật (jx735, chủ dự án giao 29/12/2026: loạt kiếm khí hệ Kim, mũi cuối là đòn kết). Bộ vẽ là phần
-    /// mũi kiếm khí của LightningFx (LightningFx.KiArrow.cs, LightningFx.LienXa.cs), dùng chung kho tấm, vật liệu, shader LacKiemLightning với
-    /// Toái Kim Tiễn. Chỗ tinh chỉnh trên Inspector là Assets/Game/Runtime/Resources/LienXaFxSettings.asset; thiếu tệp thì dùng giá trị mặc
-    /// định ghi ở đây. Đơn vị: cm theo cỡ nhân vật JX2 (người cao khoảng 170 cm), ô là ô sim, giây là giờ thật.
+    /// Thông số hiệu ứng Dương Gia Liên Xạ Thuật (jx735). Bản 5 (29/12/2026) theo ảnh mẫu chủ dự án gửi sau khi chê bản 4 "mũi thoi cứng như
+    /// laser": chùm luồng kiếm khí dạng dải khói nét cọ uốn lượn đan nhau từ miệng cung, đầu luồng là mũi năng lượng giọt nước trắng lam, vòng
+    /// gió dẹt cắt ngang đường bay, dải gió lam tím quanh người bắn, vòng pháp trận mờ dưới chân người bắn và mục tiêu, trúng là lóe trắng vàng,
+    /// vệt chém trăng khuyết, tia tóe. Bộ vẽ là LightningFx.LienXa.cs (dùng chung kho, shader với Toái Kim Tiễn). Tinh chỉnh trên Inspector ở
+    /// Assets/Game/Runtime/Resources/LienXaFxSettings.asset; thiếu tệp thì dùng giá trị mặc định ở đây. Đơn vị: cm theo cỡ nhân vật JX2, ô là ô
+    /// sim, giây là giờ thật.
     /// </summary>
     [CreateAssetMenu(fileName = "LienXaFxSettings", menuName = "LacKiem/Lien Xa Fx Settings")]
     public sealed class LienXaFxSettings : ScriptableObject
     {
         public const string PATH = "LienXaFxSettings";
 
-        [Header("Màu mũi kiếm khí: lõi trắng lam, thân lam điện, viền xanh đậm")]
-        [Tooltip("Màu lõi ở gốc mũi (cháy trắng nhờ coreBoost)")]
-        [SerializeField] internal Color coreColor = new Color(0.878f, 1f, 1f, 1f);
-        [Tooltip("Màu đầu mũi và quầng đầu mũi")]
-        [SerializeField] internal Color tipColor = new Color(0f, 0.898f, 1f, 1f);
-        [Tooltip("Màu thân mũi (lớp đặc, cộng sáng có làm tối nền bodyDarken)")]
-        [SerializeField] internal Color bodyColor = new Color(0.118f, 0.565f, 1f, 1f);
-        [Tooltip("Màu viền mũi (trộn alpha thường, để mũi đọc rõ trên nền cỏ, cát sáng)")]
-        [SerializeField] internal Color edgeColor = new Color(0.03f, 0.09f, 0.3f, 0.9f);
-        [Tooltip("Màu vệt đuôi ở sát mũi")]
-        [SerializeField] internal Color trailHeadColor = new Color(0f, 1f, 1f, 0.85f);
-        [Tooltip("Màu vệt đuôi ở giữa")]
-        [SerializeField] internal Color trailMidColor = new Color(0.169f, 0.396f, 0.925f, 0.5f);
-        [Tooltip("Màu vệt đuôi ở cuối (mờ hẳn)")]
-        [SerializeField] internal Color trailTailColor = new Color(0.294f, 0f, 0.51f, 0f);
-        [Tooltip("Hệ số đẩy sáng của lõi (giả HDR, không có bloom)")]
-        [SerializeField] internal float coreBoost = 1.8f;
-        [Tooltip("Hệ số đẩy sáng của quầng và vệt đuôi")]
+        [Header("Màu")]
+        [Tooltip("Lõi mũi và vệt lõi: trắng tinh (cháy trắng nhờ coreBoost)")]
+        [SerializeField] internal Color coreColor = new Color(1f, 1f, 1f, 1f);
+        [Tooltip("Quầng ngoài của mũi")]
+        [SerializeField] internal Color tipGlow = new Color(0f, 0.749f, 1f, 1f);
+        [Tooltip("Dải khói kiếm khí: màu sát mũi, màu giữa, màu đuôi (mờ hẳn)")]
+        [SerializeField] internal Color ribbonHead = new Color(0.55f, 0.88f, 1f, 0.75f), ribbonColor = new Color(0.118f, 0.565f, 1f, 0.65f), ribbonTail = new Color(0.42f, 0.25f, 0.95f, 0f);
+        [Tooltip("Sợi khói tím quấn quanh dải chính")]
+        [SerializeField] internal Color wispColor = new Color(0.58f, 0.42f, 1f, 0.6f);
+        [Tooltip("Bóng mờ xanh đậm dưới mũi (trộn alpha, để mũi trắng còn đọc được trên nền cát, cỏ sáng; mềm, không phải viền cứng)")]
+        [SerializeField] internal Color shadowColor = new Color(0.02f, 0.07f, 0.22f, 0.4f);
+        [Tooltip("Vòng gió dẹt")]
+        [SerializeField] internal Color ringColor = new Color(0.88f, 0.97f, 1f, 0.85f);
+        [Tooltip("Đẩy sáng lõi (giả HDR 2,0, không có bloom)")]
+        [SerializeField] internal float coreBoost = 2f;
+        [Tooltip("Đẩy sáng quầng, dải khói")]
         [SerializeField] internal float glowBoost = 1.15f;
-        [Tooltip("Độ làm tối nền dưới quầng, vệt đuôi (0 là cộng sáng thuần; lớn hơn thì giữ màu trên nền sáng)")]
-        [Range(0, 1)] [SerializeField] internal float glowDarken = 0.35f;
-        [Tooltip("Độ làm tối nền dưới thân mũi (gần 1 là thân đặc)")]
-        [Range(0, 1)] [SerializeField] internal float bodyDarken = 0.85f;
+        [Tooltip("Độ làm tối nền dưới quầng, dải khói (giữ màu lam trên nền sáng)")]
+        [Range(0, 1)] [SerializeField] internal float glowDarken = 0.4f;
 
-        [Header("Hình mũi kiếm khí (mũi 1 tới 8)")]
-        [Tooltip("Dài, rộng của thân mũi hình thoi (cm)")]
-        [SerializeField] internal float headLength = 110f, headWidth = 30f;
-        [Tooltip("Dài, rộng của lõi chói (cm)")]
-        [SerializeField] internal float coreLength = 78f, coreWidth = 11f;
-        [Tooltip("Viền to hơn thân chừng này lần")]
-        [SerializeField] internal float edgeGrow = 1.3f;
-        [Tooltip("Cỡ quầng đầu mũi (cm)")]
-        [SerializeField] internal float headGlow = 95f;
-        [Tooltip("Độ cao bay (cm, JX2 bay 100 cm)")]
-        [SerializeField] internal float arrowHeight = 105f;
-        [Tooltip("Độ cao miệng cung lúc rời dây khi người bắn cưỡi ngựa, khi đi bộ (cm); mũi hạ dần về arrowHeight trong liftSettle ô đầu")]
-        [SerializeField] internal float mountLift = 165f, footLift = 120f, liftSettle = 2.5f;
-        [Tooltip("Ba làn độ cao xen kẽ: thấp, giữa, cao lệch chừng này cm, để loạt mũi thành các dòng song song dày")]
-        [SerializeField] internal float laneStep = 15f;
-        [Tooltip("Mũi thấy ngắn đi khi bay dọc màn hình; giữ lại phần này của chiều dài (0 là theo đúng phép chiếu)")]
+        [Header("Mũi năng lượng hình giọt nước (mũi kim nhọn, đuôi loe mềm)")]
+        [Tooltip("Dài, rộng của lõi giọt (cm)")]
+        [SerializeField] internal float headLength = 80f, headWidth = 20f;
+        [Tooltip("Quầng lam quanh mũi: dài, rộng so với lõi")]
+        [SerializeField] internal float glowLength = 1.7f, glowWidth = 2.6f;
+        [Tooltip("Mũi thấy ngắn đi khi bay dọc màn hình; giữ lại phần này của chiều dài")]
         [Range(0, 1)] [SerializeField] internal float keepLength = 0.4f;
+        [Tooltip("Độ cao bay (cm, JX2 bay 100 cm); miệng cung khi cưỡi, khi đi bộ; hạ về arrowHeight trong liftSettle ô đầu")]
+        [SerializeField] internal float arrowHeight = 105f, mountLift = 165f, footLift = 120f, liftSettle = 2.5f;
+        [Tooltip("Ba làn độ cao xen kẽ lệch chừng này cm")]
+        [SerializeField] internal float laneStep = 12f;
 
-        [Header("Vệt đuôi")]
-        [Tooltip("Dài tối đa của vệt khi mũi đang bay (ô); mũi bay 36 ô mỗi giây nên vệt 0,25 giây theo thời gian sẽ dài 9 ô, nên kẹp theo độ dài")]
-        [SerializeField] internal float trailLength = 3f;
-        [Tooltip("Mũi dừng (trúng, hết quãng) thì vệt co về chỗ dừng và mờ trong chừng này giây (dư âm)")]
-        [SerializeField] internal float trailFade = 0.25f;
-        [Tooltip("Bề rộng lõi, quầng của vệt (cm), thuôn dần về đuôi")]
-        [SerializeField] internal float trailCoreWidth = 14f, trailGlowWidth = 62f;
+        [Header("Dải khói kiếm khí (mỗi mũi một vệt lõi, một dải quầng, một sợi tím)")]
+        [Tooltip("Đời của vệt lõi, dải quầng, sợi tím (giây): mỗi điểm trên đường bay tắt sau chừng này giây kể từ lúc mũi đi qua")]
+        [SerializeField] internal float coreLife = 0.15f, glowLife = 0.25f, wispLife = 0.25f;
+        [Tooltip("Bề rộng ở sát mũi (cm), thuôn về 0 ở đuôi")]
+        [SerializeField] internal float coreWidth = 10f, ribbonWidth = 40f, wispWidth = 18f;
+        [Tooltip("Lượn: biên độ ngang (ô), biên độ đứng (cm), bước sóng (ô), quãng đầu (ô) để biên độ tăng dần từ miệng cung")]
+        [SerializeField] internal float waveAmp = 0.2f, waveLift = 16f, waveLength = 1.7f, waveRise = 0.8f;
+
+        [Header("Vòng gió dẹt cắt ngang đường bay")]
+        [Tooltip("Vòng ở miệng cung mỗi mũi: cỡ đầu, cỡ cuối (cm), thời gian")]
+        [SerializeField] internal float muzzleRingFrom = 30f, muzzleRingTo = 95f, muzzleRingLife = 0.12f;
+        [Tooltip("Vòng thứ hai dọc đường bay: ở quãng (ô), cỡ đầu, cỡ cuối (cm), thời gian")]
+        [SerializeField] internal float pathRingAt = 1.8f, pathRingFrom = 55f, pathRingTo = 115f, pathRingLife = 0.2f;
 
         [Header("Mũi thứ 9: Tiễn Tẩu Liên Hoàn (đòn kết hệ Kim)")]
-        [Tooltip("Mũi cuối to hơn chừng này lần; khi lên tầng Tiễn Tẩu Liên Hoàn (sim gieo, nhân 1,111 nhịp cuối) thì theo finisherUpScale")]
+        [Tooltip("Mũi cuối to hơn chừng này lần; khi sim lên tầng thì theo finisherUpScale")]
         [SerializeField] internal float finisherScale = 1.35f, finisherUpScale = 1.5f;
-        [Tooltip("Màu lõi vàng trắng của mũi cuối")]
-        [SerializeField] internal Color finisherCore = new Color(1f, 0.98f, 0.8f, 1f);
-        [Tooltip("Màu quầng vàng của mũi cuối")]
-        [SerializeField] internal Color finisherGlow = new Color(1f, 0.86f, 0.5f, 1f);
+        [Tooltip("Lõi vàng trắng, quầng vàng của mũi cuối")]
+        [SerializeField] internal Color finisherCore = new Color(1f, 0.98f, 0.8f, 1f), finisherGlow = new Color(1f, 0.86f, 0.5f, 1f);
         [Tooltip("Đẩy sáng lõi mũi cuối")]
         [SerializeField] internal float finisherBoost = 2.2f;
         [Tooltip("Vòng xung kích ở miệng cung khi mũi cuối rời dây: cỡ đầu, cỡ cuối (cm), thời gian")]
-        [SerializeField] internal float muzzleRingFrom = 35f, muzzleRingTo = 125f, muzzleRingLife = 0.28f;
-        [Tooltip("Số vệt xoắn bám đuôi mũi cuối")]
-        [Range(0, 4)] [SerializeField] internal int spiralCount = 4;
-        [Tooltip("Bán kính (cm), dài (ô), tốc xoay (vòng mỗi giây) của vệt xoắn")]
-        [SerializeField] internal float spiralRadius = 24f, spiralLength = 1.3f, spiralSpin = 3.2f;
-        [Tooltip("Bề rộng vệt xoắn (cm)")]
-        [SerializeField] internal float spiralWidth = 7f;
+        [SerializeField] internal float shockFrom = 40f, shockTo = 150f, shockLife = 0.25f;
+        [Tooltip("Số vệt xoắn bám đuôi mũi cuối, bán kính (cm), dài (ô), tốc xoay (vòng mỗi giây), bề rộng (cm)")]
+        [Range(0, 4)] [SerializeField] internal int spiralCount = 3;
+        [SerializeField] internal float spiralRadius = 22f, spiralLength = 1.3f, spiralSpin = 3.2f, spiralWidth = 7f;
 
-        [Header("Trúng (mũi 1 tới 8)")]
-        [Tooltip("Màu tia chém bật ngược")]
-        [SerializeField] internal Color sparkColor = new Color(0.45f, 0.85f, 1f, 1f);
-        [Tooltip("Chớp ở chỗ trúng: cỡ (cm), thời gian; quầng lam đọng lại: cỡ, thời gian (dư âm)")]
-        [SerializeField] internal float hitFlash = 100f, hitFlashLife = 0.13f, hitHalo = 180f, hitHaloLife = 0.45f;
-        [Tooltip("Sóng hình nón theo hướng bay: cỡ (cm), thời gian chính, thời gian vệt mờ đọng lại")]
+        [Header("Trúng")]
+        [Tooltip("Màu chớp, vệt trăng khuyết (trắng vàng); màu tia tóe (vàng); màu quầng đọng (lam)")]
+        [SerializeField] internal Color hitColor = new Color(1f, 0.96f, 0.85f, 1f), sparkColor = new Color(1f, 0.82f, 0.45f, 1f), haloColor = new Color(0.45f, 0.8f, 1f, 1f);
+        [Tooltip("Chớp: cỡ (cm), thời gian; quầng đọng: cỡ, thời gian (dư âm)")]
+        [SerializeField] internal float hitFlash = 105f, hitFlashLife = 0.14f, hitHalo = 160f, hitHaloLife = 0.45f;
+        [Tooltip("Vệt chém trăng khuyết theo hướng bay: cỡ (cm), thời gian, thời gian bóng mờ đọng")]
         [SerializeField] internal float coneSize = 130f, coneLife = 0.12f, coneLinger = 0.32f;
-        [Tooltip("Số tia chém mỗi lần trúng ở mức Cao (Trung bình nhân 0,55, Thấp nhân 0,25)")]
+        [Tooltip("Số tia tóe mỗi lần trúng ở mức Cao (Trung bình nhân 0,55)")]
         [Range(0, 24)] [SerializeField] internal int sparkCount = 12;
-        [Tooltip("Tốc (m mỗi giây), đời (giây), cỡ (cm) của tia chém; tia bật ngược hướng bay trong góc sparkCone độ")]
-        [SerializeField] internal float sparkSpeed = 5.5f, sparkLife = 0.3f, sparkSize = 9f, sparkCone = 55f;
+        [Tooltip("Tốc (m mỗi giây), đời (giây), cỡ (cm), góc bật ngược (độ) của tia tóe")]
+        [SerializeField] internal float sparkSpeed = 5.5f, sparkLife = 0.3f, sparkSize = 9f, sparkCone = 60f;
         [Tooltip("Phần tia xuyên qua theo hướng bay")]
-        [Range(0, 1)] [SerializeField] internal float sparkThrough = 0.3f;
-        [Tooltip("Số đốm lam bay chậm đọng lại sau khi trúng, đời (giây)")]
+        [Range(0, 1)] [SerializeField] internal float sparkThrough = 0.35f;
+        [Tooltip("Số đốm bay chậm đọng lại, đời (giây)")]
         [Range(0, 8)] [SerializeField] internal int moteCount = 4;
         [SerializeField] internal float moteLife = 0.75f;
-        [Tooltip("Vết chém sáng trên đất theo hướng bay: dài (ô), thời gian mờ (dư âm neo trên đất)")]
-        [SerializeField] internal float markLength = 1.3f, markLife = 0.85f, markAlpha = 0.85f;
+        [Tooltip("Vết chém sáng trên đất theo hướng bay: dài (ô), thời gian mờ, độ đậm")]
+        [SerializeField] internal float markLength = 1.3f, markLife = 0.85f, markAlpha = 0.7f;
 
         [Header("Trúng của mũi cuối")]
-        [Tooltip("Chớp vàng trắng (cm); sóng nón to hơn chừng này lần")]
-        [SerializeField] internal float finisherFlash = 130f, finisherCone = 1.5f;
-        [Tooltip("Số mảnh kiếm khí hệ Kim tỏa tròn (8 tới 10)")]
+        [Tooltip("Chớp (cm); vệt trăng khuyết to hơn chừng này lần")]
+        [SerializeField] internal float finisherFlash = 135f, finisherCone = 1.5f;
+        [Tooltip("Số mảnh kiếm khí tỏa tròn, tốc (m mỗi giây), đời (giây), cỡ (cm), màu")]
         [Range(0, 16)] [SerializeField] internal int shardCount = 10;
-        [Tooltip("Tốc (m mỗi giây), đời (giây), cỡ (cm) của mảnh")]
         [SerializeField] internal float shardSpeed = 6.5f, shardLife = 0.45f, shardSize = 15f;
-        [Tooltip("Màu mảnh")]
         [SerializeField] internal Color shardColor = new Color(1f, 0.97f, 0.82f, 1f);
-        [Tooltip("Vòng xung kích đứng vuông góc hướng bay ở chỗ trúng: cỡ cuối (cm), thời gian")]
+        [Tooltip("Vòng đứng quanh trục bay ở chỗ trúng: cỡ cuối (cm), thời gian")]
         [SerializeField] internal float hitRing = 150f, hitRingLife = 0.26f;
-        [Tooltip("Vòng méo trên đất (shader LacKiemLightningRing): bán kính (ô), thời gian")]
+        [Tooltip("Vòng méo trên đất (shader LacKiemLightningRing): bán kính (ô), thời gian, màu lõi, màu quầng")]
         [SerializeField] internal float groundRing = 1.1f, groundRingLife = 0.5f;
-        [Tooltip("Màu lõi, màu quầng của vòng trên đất")]
-        [SerializeField] internal Color ringInner = new Color(0.8f, 1f, 1f, 1f), ringOuter = new Color(0.3f, 0.25f, 0.95f, 1f);
+        [SerializeField] internal Color ringInner = new Color(0.9f, 0.95f, 1f, 1f), ringOuter = new Color(0.45f, 0.3f, 1f, 1f);
 
-        [Header("Hào quang sau lưng người bắn (suốt loạt tên)")]
-        [Tooltip("Màu quầng gió khí")]
-        [SerializeField] internal Color auraColor = new Color(0.8f, 0.98f, 1f, 1f);
-        [Tooltip("Màu các vệt gió xoáy")]
-        [SerializeField] internal Color auraWindColor = new Color(0.45f, 0.92f, 1f, 1f);
-        [Tooltip("Cỡ (cm), độ cao tâm khi cưỡi ngựa, khi đi bộ (cm), lùi sau lưng (ô), độ đậm")]
-        [SerializeField] internal float auraSize = 250f, auraHeight = 165f, auraHeightFoot = 115f, auraBack = 0.12f, auraAlpha = 0.65f;
-        [Tooltip("Độ đậm lớp quầng mềm dưới các vệt gió (thấp thì vệt gió rõ, không thành mảng sương)")]
-        [Range(0, 1)] [SerializeField] internal float auraHaze = 0.22f;
+        [Header("Dải gió lam tím quanh người bắn (suốt loạt tên)")]
+        [Tooltip("Màu dải lam, dải tím")]
+        [SerializeField] internal Color auraTeal = new Color(0.3f, 0.9f, 0.88f, 0.7f), auraViolet = new Color(0.6f, 0.42f, 1f, 0.65f);
+        [Tooltip("Bán kính vòng quấn (ô), độ cao tâm khi cưỡi, khi đi bộ (cm), bề rộng dải (cm), tốc quay (độ mỗi giây)")]
+        [SerializeField] internal float auraRadius = 0.6f, auraHeight = 150f, auraHeightFoot = 100f, auraWidth = 26f, auraSpin = 150f;
         [Tooltip("Hiện dần, tắt dần sau mũi cuối (giây)")]
         [SerializeField] internal float auraFadeIn = 0.15f, auraFadeOut = 0.4f;
-        [Tooltip("Nhịp phập phồng mỗi mũi rời dây: cỡ nhảy lên pulseMax rồi lùi về pulseMin trong pulseDecay giây")]
+        [Tooltip("Phập phồng mỗi mũi rời dây: bán kính nhảy lên pulseMax rồi lùi về pulseMin trong pulseDecay giây")]
         [SerializeField] internal float pulseMin = 0.95f, pulseMax = 1.1f, pulseDecay = 0.09f;
-        [Tooltip("Tốc xoay của vệt gió (độ mỗi giây)")]
-        [SerializeField] internal float auraSpin = 80f;
+
+        [Header("Vòng pháp trận mờ dưới chân")]
+        [Tooltip("Màu vòng dưới người bắn, dưới mục tiêu (độ đậm 0 là tắt)")]
+        [SerializeField] internal Color sigilCaster = new Color(0.3f, 0.75f, 1f, 0.5f), sigilTarget = new Color(0.66f, 0.45f, 1f, 0.5f);
+        [Tooltip("Bán kính (ô), tốc xoay (độ mỗi giây), vòng dưới mục tiêu còn chừng này giây sau lần trúng cuối")]
+        [SerializeField] internal float sigilRadius = 1f, sigilSpin = 20f, sigilHold = 0.6f;
 
         [Header("Hiệu năng")]
-        [Tooltip("Số mũi kiếm khí cùng lúc")]
+        [Tooltip("Số mũi cùng lúc")]
         [Range(1, 32)] [SerializeField] internal int maxShafts = 20;
         [Tooltip("Số lần trúng đang vẽ cùng lúc")]
         [Range(1, 24)] [SerializeField] internal int maxImpacts = 12;
-        [Tooltip("Giữ hình mũi tên bay gốc JX2 (fx0326); tắt thì chỉ còn mũi kiếm khí")]
+        [Tooltip("Giữ hình mũi tên bay gốc JX2 (fx0326); tắt thì chỉ còn luồng kiếm khí")]
         [SerializeField] internal bool keepJx2Fly = false;
-        [Tooltip("Giữ hình trúng gốc JX2 (fx0389); tắt thì chỉ còn tia chém lam")]
+        [Tooltip("Giữ hình trúng gốc JX2 (fx0389)")]
         [SerializeField] internal bool keepJx2Hit = false;
 
         static LienXaFxSettings cur;

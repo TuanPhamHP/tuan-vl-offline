@@ -12,50 +12,63 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bcc821ab8d704a4e857cdba7c9fc935c, type: 3}
   m_Name: LienXaFxSettings
   m_EditorClassIdentifier: LacKiem.Runtime::LacKiem.Runtime.LienXaFxSettings
-  coreColor: {r: 0.878, g: 1, b: 1, a: 1}
-  tipColor: {r: 0, g: 0.898, b: 1, a: 1}
-  bodyColor: {r: 0.118, g: 0.565, b: 1, a: 1}
-  edgeColor: {r: 0.03, g: 0.09, b: 0.3, a: 0.9}
-  trailHeadColor: {r: 0, g: 1, b: 1, a: 0.85}
-  trailMidColor: {r: 0.169, g: 0.396, b: 0.925, a: 0.5}
-  trailTailColor: {r: 0.294, g: 0, b: 0.51, a: 0}
-  coreBoost: 1.8
+  coreColor: {r: 1, g: 1, b: 1, a: 1}
+  tipGlow: {r: 0, g: 0.749, b: 1, a: 1}
+  ribbonHead: {r: 0.55, g: 0.88, b: 1, a: 0.75}
+  ribbonColor: {r: 0.118, g: 0.565, b: 1, a: 0.65}
+  ribbonTail: {r: 0.42, g: 0.25, b: 0.95, a: 0}
+  wispColor: {r: 0.58, g: 0.42, b: 1, a: 0.6}
+  shadowColor: {r: 0.02, g: 0.07, b: 0.22, a: 0.4}
+  ringColor: {r: 0.88, g: 0.97, b: 1, a: 0.85}
+  coreBoost: 2
   glowBoost: 1.15
-  glowDarken: 0.35
-  bodyDarken: 0.85
-  headLength: 110
-  headWidth: 30
-  coreLength: 78
-  coreWidth: 11
-  edgeGrow: 1.3
-  headGlow: 95
+  glowDarken: 0.4
+  headLength: 80
+  headWidth: 20
+  glowLength: 1.7
+  glowWidth: 2.6
+  keepLength: 0.4
   arrowHeight: 105
   mountLift: 165
   footLift: 120
   liftSettle: 2.5
-  laneStep: 15
-  keepLength: 0.4
-  trailLength: 3
-  trailFade: 0.25
-  trailCoreWidth: 14
-  trailGlowWidth: 62
+  laneStep: 12
+  coreLife: 0.15
+  glowLife: 0.25
+  wispLife: 0.25
+  coreWidth: 10
+  ribbonWidth: 40
+  wispWidth: 18
+  waveAmp: 0.2
+  waveLift: 16
+  waveLength: 1.7
+  waveRise: 0.8
+  muzzleRingFrom: 30
+  muzzleRingTo: 95
+  muzzleRingLife: 0.12
+  pathRingAt: 1.8
+  pathRingFrom: 55
+  pathRingTo: 115
+  pathRingLife: 0.2
   finisherScale: 1.35
   finisherUpScale: 1.5
   finisherCore: {r: 1, g: 0.98, b: 0.8, a: 1}
   finisherGlow: {r: 1, g: 0.86, b: 0.5, a: 1}
   finisherBoost: 2.2
-  muzzleRingFrom: 35
-  muzzleRingTo: 125
-  muzzleRingLife: 0.28
-  spiralCount: 4
-  spiralRadius: 24
+  shockFrom: 40
+  shockTo: 150
+  shockLife: 0.25
+  spiralCount: 3
+  spiralRadius: 22
   spiralLength: 1.3
   spiralSpin: 3.2
   spiralWidth: 7
-  sparkColor: {r: 0.45, g: 0.85, b: 1, a: 1}
-  hitFlash: 100
-  hitFlashLife: 0.13
-  hitHalo: 180
+  hitColor: {r: 1, g: 0.96, b: 0.85, a: 1}
+  sparkColor: {r: 1, g: 0.82, b: 0.45, a: 1}
+  haloColor: {r: 0.45, g: 0.8, b: 1, a: 1}
+  hitFlash: 105
+  hitFlashLife: 0.14
+  hitHalo: 160
   hitHaloLife: 0.45
   coneSize: 130
   coneLife: 0.12
@@ -64,14 +77,14 @@ MonoBehaviour:
   sparkSpeed: 5.5
   sparkLife: 0.3
   sparkSize: 9
-  sparkCone: 55
-  sparkThrough: 0.3
+  sparkCone: 60
+  sparkThrough: 0.35
   moteCount: 4
   moteLife: 0.75
   markLength: 1.3
   markLife: 0.85
-  markAlpha: 0.85
-  finisherFlash: 130
+  markAlpha: 0.7
+  finisherFlash: 135
   finisherCone: 1.5
   shardCount: 10
   shardSpeed: 6.5
@@ -82,22 +95,25 @@ MonoBehaviour:
   hitRingLife: 0.26
   groundRing: 1.1
   groundRingLife: 0.5
-  ringInner: {r: 0.8, g: 1, b: 1, a: 1}
-  ringOuter: {r: 0.3, g: 0.25, b: 0.95, a: 1}
-  auraColor: {r: 0.8, g: 0.98, b: 1, a: 1}
-  auraWindColor: {r: 0.45, g: 0.92, b: 1, a: 1}
-  auraSize: 250
-  auraHeight: 165
-  auraHeightFoot: 115
-  auraBack: 0.12
-  auraAlpha: 0.65
-  auraHaze: 0.22
+  ringInner: {r: 0.9, g: 0.95, b: 1, a: 1}
+  ringOuter: {r: 0.45, g: 0.3, b: 1, a: 1}
+  auraTeal: {r: 0.3, g: 0.9, b: 0.88, a: 0.7}
+  auraViolet: {r: 0.6, g: 0.42, b: 1, a: 0.65}
+  auraRadius: 0.6
+  auraHeight: 150
+  auraHeightFoot: 100
+  auraWidth: 26
+  auraSpin: 150
   auraFadeIn: 0.15
   auraFadeOut: 0.4
   pulseMin: 0.95
   pulseMax: 1.1
   pulseDecay: 0.09
-  auraSpin: 80
+  sigilCaster: {r: 0.3, g: 0.75, b: 1, a: 0.5}
+  sigilTarget: {r: 0.66, g: 0.45, b: 1, a: 0.5}
+  sigilRadius: 1
+  sigilSpin: 20
+  sigilHold: 0.6
   maxShafts: 20
   maxImpacts: 12
   keepJx2Fly: 0
