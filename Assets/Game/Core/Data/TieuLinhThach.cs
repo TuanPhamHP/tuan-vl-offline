@@ -50,22 +50,29 @@ namespace LacKiem.Data
         public static readonly string[] THAN_THU = { "ma30051", "ma30056", "ma215", "ma210", "ma195", "ma163" };
 
         /// <summary>
+        /// Tiểu Ngộ Đạo Đan, Đại Ngộ Đạo Đan ở mốc tháng 20.000, 50.000 (chủ dự án chốt khoảng 14:15 ngày 29/12/2026): đan Tiểu Thế Giới lấy ra túi,
+        /// khóa túi TheLuc.BagId ở phẩm Cực phẩm vì lò chỉ ra Ngộ Đạo Đan ở phẩm này. Dùng theo luật và trần sẵn có của Ngộ Đạo Đan (Game.TlUse)
+        /// </summary>
+        public static readonly string TNDD = TheLuc.BagId("tieu_ngo_dao_dan", TheLuc.QUALS.Length - 1), DNDD = TheLuc.BagId("dai_ngo_dao_dan", TheLuc.QUALS.Length - 1);
+
+        /// <summary>
         /// Sáu mốc ngày, làm mới 00:00 GMT+7. Bảng của thiết kế nhân số món và linh thạch khóa lên khoảng 1,5 lần (chủ dự án chốt hoàn lại cao),
-        /// món một chiếc làm tròn xen kẽ lên, xuống để cả thang giữ khoảng 1,5 lần; kinh nghiệm nhân 15 so với bảng
+        /// món một chiếc làm tròn xen kẽ lên, xuống để cả thang giữ khoảng 1,5 lần; kinh nghiệm nhân 15 so với bảng. Chủ dự án chốt lại món của
+        /// mốc 1.000, 2.000, 5.000 khoảng 14:15 ngày 29/12/2026, linh thạch khóa và kinh nghiệm giữ nguyên
         /// </summary>
         public static readonly TltGift[] DAY =
         {
             new TltGift { At = 50, XpPerLvl = 4500, XpMin = DAY_XP_MIN, LsK = 75, Goods = G((BD, 3)) },
             new TltGift { At = 100, XpPerLvl = 7500, XpMin = DAY_XP_MIN, LsK = 75, Goods = G((HL, 3)) },
             new TltGift { At = 500, XpPerLvl = 15000, XpMin = DAY_XP_MIN, LsK = 300, Goods = G((TKL, 2), (TC, 1)) },
-            new TltGift { At = 1000, XpPerLvl = 22500, XpMin = DAY_XP_MIN, LsK = 300, Goods = G((TTL, 1), (BV, 2)) },
-            new TltGift { At = 2000, XpPerLvl = 37500, XpMin = DAY_XP_MIN, LsK = 300, Goods = G((QCD, 2), (TKL, 1)) },
-            new TltGift { At = 5000, XpPerLvl = 60000, XpMin = DAY_XP_MIN, LsK = 450, Goods = G((QCH, 1), (QCD, 2)) },
+            new TltGift { At = 1000, XpPerLvl = 22500, XpMin = DAY_XP_MIN, LsK = 300, Goods = G((TKL, 5), (TTL, 5), (BV, 2)) },
+            new TltGift { At = 2000, XpPerLvl = 37500, XpMin = DAY_XP_MIN, LsK = 300, Goods = G((QCD, 2), (TKL, 5), (TTL, 5)) },
+            new TltGift { At = 5000, XpPerLvl = 60000, XpMin = DAY_XP_MIN, LsK = 450, Goods = G((QCH, 2)) },
         };
 
         /// <summary>
-        /// Tám mốc tháng, làm mới 00:00 ngày 1 GMT+7. Nhân 1,5 như mốc ngày; mốc một Thiên Môn Kim Lệnh (10.000) và mốc một Quân Công Huy Hoàng
-        /// (20.000) bù phần nửa chiếc bằng Quân Công Đại, Thiên Kiêu Lệnh, Thông Thiên Lệnh [Đ]; thú cưỡi giữ một con; kinh nghiệm nhân 10 so với bảng
+        /// Tám mốc tháng, làm mới 00:00 ngày 1 GMT+7. Năm mốc đầu nhân 1,5 như mốc ngày; kinh nghiệm nhân 10 so với bảng. Ba mốc 10.000, 20.000,
+        /// 50.000 theo bảng chủ dự án chốt khoảng 14:15 ngày 29/12/2026: thêm linh thạch khóa, Thiên Cang Lệnh, Ngộ Đạo Đan, thú cưỡi giữ một con
         /// </summary>
         public static readonly TltGift[] MONTH =
         {
@@ -74,9 +81,9 @@ namespace LacKiem.Data
             new TltGift { At = 1000, XpPerLvl = 30000, XpMin = MONTH_XP_MIN, LsK = 450, Goods = G((TKL, 2)) },
             new TltGift { At = 2000, XpPerLvl = 50000, XpMin = MONTH_XP_MIN, Goods = G((TC, 3), (TTL, 1), (BV, 3)) },
             new TltGift { At = 5000, XpPerLvl = 80000, XpMin = MONTH_XP_MIN, LsK = 750, Goods = G((QCD, 3), (TKL, 3), (TTL, 3)) },
-            new TltGift { At = 10000, XpPerLvl = 120000, XpMin = MONTH_XP_MIN, Goods = G((KIM, 1), (QCD, 2), (TKL, 1), (TTL, 1)) },
-            new TltGift { At = 20000, XpPerLvl = 200000, XpMin = MONTH_XP_MIN, Goods = G((QCH, 1), (QCD, 2)), Mounts = KY_THU, Group = "Kỳ Thú" },
-            new TltGift { At = 50000, XpPerLvl = 300000, XpMin = MONTH_XP_MIN, Goods = G((KIM, 2), (CANG, 1)), Mounts = THAN_THU, Group = "Thần Thú" },
+            new TltGift { At = 10000, XpPerLvl = 120000, XpMin = MONTH_XP_MIN, LsK = 1000, Goods = G((KIM, 1), (QCD, 2), (TKL, 5), (TTL, 5)) },
+            new TltGift { At = 20000, XpPerLvl = 200000, XpMin = MONTH_XP_MIN, LsK = 2000, Goods = G((CANG, 1), (QCH, 1), (QCD, 2), (TNDD, 1)), Mounts = KY_THU, Group = "Kỳ Thú" },
+            new TltGift { At = 50000, XpPerLvl = 300000, XpMin = MONTH_XP_MIN, LsK = 5000, Goods = G((CANG, 1), (QCH, 1), (QCD, 2), (DNDD, 1)), Mounts = THAN_THU, Group = "Thần Thú" },
         };
 
         /// <summary>Danh sách mốc tháng hay mốc ngày</summary>

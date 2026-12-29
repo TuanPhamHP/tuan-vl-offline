@@ -125,9 +125,10 @@ Thiết kế đầy đủ và phần nguồn ở bản của agent thiết kế 
 - Chỉ đếm linh thạch thường tiêu ở **Ngự Các** (`BuyGoods` với quầy `Shops.NGU_CAC`), giống bộ đếm tiêu xu Ngự Các theo tháng `vfs_main_callback` của server (`settings/static_script/vip_feedback_system/vfs_main.lua`) **[S]**. Không tính linh thạch khóa, trùng sinh, Chuyển Sinh Trang, Thái Hư, Chiến Tượng, tiền cược oẳn tù xì, sạp, chợ, đấu giá.
 - Một lần tiêu cộng cùng lúc vào bộ đếm ngày (làm mới 00:00 GMT+7, `Economy.DayOf`) và bộ đếm tháng (làm mới 00:00 ngày 1 GMT+7, `Game.MonthOf`).
 - Mở từ cấp 10 như Năng động, dưới cấp 10 không đếm **[Đ]**. Đang Thử võ công thì không đếm.
-- Đủ mốc thì bấm nhận từng mốc. Mọi món là bản khóa, kể cả Thiên Môn Kim Lệnh, Thiên Cang Lệnh và Mảnh Thú Cưỡi **[Đ]**; thưởng không có linh thạch thường nên không có vòng lặp.
+- Đủ mốc thì bấm nhận từng mốc. Mọi món là bản khóa, kể cả Thiên Môn Kim Lệnh, Thiên Cang Lệnh và Mảnh Thú Cưỡi **[Đ]**; thưởng không có linh thạch thường nên không có vòng lặp. Tiểu Ngộ Đạo Đan và Đại Ngộ Đạo Đan là đan Tiểu Thế Giới có sẵn trong game, vào túi ở phẩm Cực phẩm (lò chỉ ra Ngộ Đạo Đan ở phẩm này) với đúng khóa của đan lấy ra từ kho (`TheLuc.BagId`, `tl_tieu_ngo_dao_dan_3`, `tl_dai_ngo_dao_dan_3`), vì đan trong túi không có bản khóa riêng; đan trong túi vốn không bán cho tiệm, không lên sạp hay chợ được, nên vẫn là đồ không đem bán được. Dùng theo luật và trần sẵn có của Ngộ Đạo Đan **[Đ]**.
 - Kinh nghiệm: hệ số × cấp lúc nhận, không dưới mức tối thiểu, rồi nhân `Welfare.XpLvlMul` (cấp 60 tới 79 nhân 3, 80 tới 99 nhân 5, từ 100 nhân 7); cấp tối đa thì không có; cộng qua `GainXp`. Chủ dự án chốt khoảng 12:55 ngày 29/12/2026: hệ số và mức tối thiểu của mốc ngày nhân 15, của mốc tháng nhân 10 so với bảng thiết kế.
-- Số món và linh thạch khóa nhân khoảng 1,5 so với bảng thiết kế (chủ dự án chọn mức hoàn lại cao). Món một chiếc làm tròn xen kẽ lên, xuống để cả thang giữ khoảng 1,5 lần; mốc tháng 10.000 (một Thiên Môn Kim Lệnh) và 20.000 (một Quân Công Huy Hoàng) bù nửa chiếc bằng Quân Công Đại, Thiên Kiêu Lệnh, Thông Thiên Lệnh **[Đ]**.
+- Số món và linh thạch khóa nhân khoảng 1,5 so với bảng thiết kế (chủ dự án chọn mức hoàn lại cao). Món một chiếc làm tròn xen kẽ lên, xuống để cả thang giữ khoảng 1,5 lần **[Đ]**.
+- Khoảng 14:15 ngày 29/12/2026 chủ dự án chốt lại món của mốc ngày 1.000, 2.000, 5.000 và cả ba mốc tháng 10.000, 20.000, 50.000 (thêm linh thạch khóa, Thiên Cang Lệnh, Ngộ Đạo Đan, giữ thần thú ở mốc 50.000). Kinh nghiệm mọi mốc và linh thạch khóa của mốc ngày giữ nguyên; các mốc khác giữ nguyên.
 - Thú cưỡi hiếm ở mốc tháng 20.000 và 50.000: chọn một con vĩnh viễn trong nhóm, cấp bằng `GainMount`; con đang có bản có hạn (ngựa trùng sinh, Mã Bài) chưa tính là có, nhận xong thì bỏ hạn **[Đ]**. Có đủ cả nhóm vĩnh viễn thì mốc đó trao 1.000 Mảnh Thú Cưỡi bản khóa.
 - Qua ngày, qua tháng: quà đã đạt mà chưa nhận tự vào hành trang, mỗi mốc một dòng nhật ký; mốc thú chưa chọn thì lấy con đầu tiên của nhóm chưa có. Xét trong `Game.Tick` khi ngày đổi, nên chạy bù thời gian vắng mặt cũng trao.
 - Lưu ở `Char.Tlt` (save bản 29, sau bản 28 của thuốc JX2): ngày, tháng, số đã tiêu, mốc đã nhận dạng bit. Save cũ bắt đầu từ 0; dữ liệu dị dạng về 0.
@@ -142,13 +143,13 @@ Kinh nghiệm tối thiểu mỗi mốc 750.000. "Hoàn lại" là giá trị qu
 | 50 | 4.500 × cấp | 75 | 3 Bồ Đề Bình Dân | 16,5 | 16,5 |
 | 100 | 7.500 × cấp | 75 | 3 Hồ Lô Hên Xui | 19,5 | 36 |
 | 500 | 15.000 × cấp | 300 | 2 Thiên Kiêu Lệnh, 1 Tu Chân Yếu Quyết | 140 | 176 |
-| 1.000 | 22.500 × cấp | 300 | 1 Thông Thiên Lệnh, 2 Bồ Đề Rụng Vàng | 86 | 262 |
-| 2.000 | 37.500 × cấp | 300 | 2 Quân Công Đại, 1 Thiên Kiêu Lệnh | 230 | 492 |
-| 5.000 | 60.000 × cấp | 450 | 1 Quân Công Huy Hoàng, 2 Quân Công Đại | 605 | 1.097 |
+| 1.000 | 22.500 × cấp | 300 | 5 Thiên Kiêu Lệnh, 5 Thông Thiên Lệnh, 2 Bồ Đề Rụng Vàng | 446 | 622 |
+| 2.000 | 37.500 × cấp | 300 | 2 Quân Công Đại, 5 Thiên Kiêu Lệnh, 5 Thông Thiên Lệnh | 590 | 1.212 |
+| 5.000 | 60.000 × cấp | 450 | 2 Quân Công Huy Hoàng | 845 | 2.057 |
 
 ### 3b.3. Mốc tháng
 
-Kinh nghiệm tối thiểu mỗi mốc 1.000.000. Thú cưỡi quy 800 như thiết kế.
+Kinh nghiệm tối thiểu mỗi mốc 1.000.000. Thú cưỡi quy 800, Thiên Môn Kim Lệnh và Thiên Cang Lệnh mỗi lệnh 540 như thiết kế. Ngộ Đạo Đan không có giá linh thạch trong game (chỉ luyện ở lò Tiểu Thế Giới), nên không quy đổi mà tính riêng như kinh nghiệm **[Đ]**.
 
 | Mốc đã tiêu | Kinh nghiệm | Linh thạch khóa | Món (khóa) | Giá trị | Cộng dồn |
 | --- | --- | --- | --- | --- | --- |
@@ -157,13 +158,13 @@ Kinh nghiệm tối thiểu mỗi mốc 1.000.000. Thú cưỡi quy 800 như thi
 | 1.000 | 30.000 × cấp | 450 | 2 Thiên Kiêu Lệnh | 125 | 250 |
 | 2.000 | 50.000 × cấp | | 3 Tu Chân Yếu Quyết, 1 Thông Thiên Lệnh, 3 Bồ Đề Rụng Vàng | 154 | 404 |
 | 5.000 | 80.000 × cấp | 750 | 3 Quân Công Đại, 3 Thiên Kiêu Lệnh, 3 Thông Thiên Lệnh | 555 | 959 |
-| 10.000 | 120.000 × cấp | | 1 Thiên Môn Kim Lệnh, 2 Quân Công Đại, 1 Thiên Kiêu Lệnh, 1 Thông Thiên Lệnh | 780 | 1.739 |
-| 20.000 | 200.000 × cấp | | 1 thú Kỳ Thú (chọn), 1 Quân Công Huy Hoàng, 2 Quân Công Đại | 1.360 | 3.099 |
-| 50.000 | 300.000 × cấp | | 1 thú Thần Thú (chọn), 2 Thiên Môn Kim Lệnh, 1 Thiên Cang Lệnh | 2.420 | 5.519 |
+| 10.000 | 120.000 × cấp | 1.000 | 1 Thiên Môn Kim Lệnh, 2 Quân Công Đại, 5 Thiên Kiêu Lệnh, 5 Thông Thiên Lệnh | 1.200 | 2.159 |
+| 20.000 | 200.000 × cấp | 2.000 | 1 Thiên Cang Lệnh, 1 thú Kỳ Thú (chọn), 1 Quân Công Huy Hoàng, 2 Quân Công Đại, 1 Tiểu Ngộ Đạo Đan | 2.100 | 4.259 |
+| 50.000 | 300.000 × cấp | 5.000 | 1 Thiên Cang Lệnh, 1 thú Thần Thú (chọn), 1 Quân Công Huy Hoàng, 2 Quân Công Đại, 1 Đại Ngộ Đạo Đan | 2.400 | 6.659 |
 
 - **Kỳ Thú** (11 con): Tuyết Lý Tống Bao, Tú Xuân Cẩm, Tỉnh Tuế, Ngô Ngư, Tầm Ngư, Xích Ngọc Phi Luyện, Lan Châu Vân Trác, Bình Kim Tỏa, Bạch Liên Hoa, Hồng Liên Hoa, Tử Liên Hoa.
 - **Thần Thú** (6 con): Hoa sen, Long Mã, Huyền Lân, Tơ Vàng Ánh Bạc, Kim Ngọc Tường Nhuệ Tiên Hạc, Cửu Vĩ Tuyết Hồ (ba con sau cùng Huyền Lân cưỡi thì không ra chiêu, thẻ thú ghi rõ).
-- Tổng hoàn lại cả hai thang trong một tháng, không tính kinh nghiệm: tiêu 50 mỗi ngày khoảng 50%, 150 mỗi ngày khoảng 33%, dồn 10.000 trong hai ngày khoảng 39%, 50.000 rải đều khoảng 27%, dồn 50.000 trong mười ngày khoảng 33%. Loại quà và cách đếm mượn sự kiện tích lũy tiêu xu của VNG (`script/ksgvn/event/spendmoney/`) **[V]**, còn thang ngày, tháng là thiết kế riêng của game.
+- Tổng hoàn lại cả hai thang trong một tháng 30 ngày, không tính kinh nghiệm và Ngộ Đạo Đan (tính lại theo bảng chốt lúc 14:15 ngày 29/12/2026): tiêu 50 mỗi ngày khoảng 50%, 150 mỗi ngày khoảng 33%, dồn 10.000 trong hai ngày khoảng 63% (trước là 39%), 50.000 rải đều khoảng 51% (trước là 27%), dồn 50.000 trong mười ngày khoảng 54% (trước là 33%). Hai cách tiêu ít không đổi vì chỉ chạm các mốc giữ nguyên. Loại quà và cách đếm mượn sự kiện tích lũy tiêu xu của VNG (`script/ksgvn/event/spendmoney/`) **[V]**, còn thang ngày, tháng là thiết kế riêng của game.
 
 ### 3b.4. Dữ liệu và code
 

@@ -35,14 +35,28 @@ namespace LacKiem.Tests
             CollectionAssert.AreEqual(new double[] { 100, 500, 1000, 2000, 5000, 10000, 20000, 50000 }, TieuLinhThach.MONTH.Select(x => x.At).ToArray(), "mốc tháng");
             CollectionAssert.AreEqual(new double[] { 4500, 7500, 15000, 22500, 37500, 60000 }, TieuLinhThach.DAY.Select(x => x.XpPerLvl).ToArray(), "kinh nghiệm mốc ngày nhân 15 so với thiết kế (chủ dự án chốt 29/12/2026)");
             CollectionAssert.AreEqual(new double[] { 10000, 20000, 30000, 50000, 80000, 120000, 200000, 300000 }, TieuLinhThach.MONTH.Select(x => x.XpPerLvl).ToArray(), "kinh nghiệm mốc tháng nhân 10 so với thiết kế");
-            // Linh thạch khóa nhân 1,5 so với thiết kế: cả ngày 1.000 thành 1.500, cả tháng 1.200 thành 1.800
+            // Linh thạch khóa mốc ngày nhân 1,5 so với thiết kế (cả ngày 1.000 thành 1.500); mốc tháng 10.000, 20.000, 50.000 thêm 1.000, 2.000,
+            // 5.000 theo bảng chủ dự án chốt khoảng 14:15 ngày 29/12/2026
             CollectionAssert.AreEqual(new double[] { 75, 75, 300, 300, 300, 450 }, TieuLinhThach.DAY.Select(x => x.LsK).ToArray());
-            CollectionAssert.AreEqual(new double[] { 150, 450, 450, 0, 750, 0, 0, 0 }, TieuLinhThach.MONTH.Select(x => x.LsK).ToArray());
-            Assert.AreEqual(1500, TieuLinhThach.DAY.Sum(x => x.LsK)); Assert.AreEqual(1800, TieuLinhThach.MONTH.Sum(x => x.LsK));
+            CollectionAssert.AreEqual(new double[] { 150, 450, 450, 0, 750, 1000, 2000, 5000 }, TieuLinhThach.MONTH.Select(x => x.LsK).ToArray());
+            Assert.AreEqual(1500, TieuLinhThach.DAY.Sum(x => x.LsK)); Assert.AreEqual(9800, TieuLinhThach.MONTH.Sum(x => x.LsK));
             double N(TltGift[] gs, string id) => gs.Sum(x => x.Goods.Where(e => e.Id == id).Sum(e => e.N));
             Assert.AreEqual(3, N(TieuLinhThach.DAY, Welfare.SEED_NHO)); Assert.AreEqual(3, N(TieuLinhThach.DAY, Welfare.SEED_TRUNG));
-            Assert.AreEqual(3, N(TieuLinhThach.DAY, ThuongHai.TKL)); Assert.AreEqual(1, N(TieuLinhThach.DAY, LatVat.QC_HH));
-            Assert.AreEqual(3, N(TieuLinhThach.MONTH, TrangBiBo.KIM), "Thiên Môn Kim Lệnh cả tháng 2 thành 3"); Assert.AreEqual(1, N(TieuLinhThach.MONTH, TrangBiBo.CANG));
+            Assert.AreEqual(12, N(TieuLinhThach.DAY, ThuongHai.TKL)); Assert.AreEqual(10, N(TieuLinhThach.DAY, ThongThien.TTL));
+            Assert.AreEqual(2, N(TieuLinhThach.DAY, LatVat.QC_DAI)); Assert.AreEqual(2, N(TieuLinhThach.DAY, LatVat.QC_HH));
+            Assert.AreEqual(1, N(TieuLinhThach.MONTH, TrangBiBo.KIM)); Assert.AreEqual(2, N(TieuLinhThach.MONTH, TrangBiBo.CANG));
+            Assert.AreEqual(2, N(TieuLinhThach.MONTH, LatVat.QC_HH)); Assert.AreEqual(9, N(TieuLinhThach.MONTH, LatVat.QC_DAI));
+            // Các mốc chủ dự án chốt lại, đúng từng món và thứ tự
+            (string, double)[] Gs(TltGift x) => x.Goods.Select(e => (e.Id, e.N)).ToArray();
+            CollectionAssert.AreEqual(new[] { (ThuongHai.TKL, 5.0), (ThongThien.TTL, 5.0), (NangDong.SEED_LON, 2.0) }, Gs(TieuLinhThach.DAY[3]), "ngày 1.000");
+            CollectionAssert.AreEqual(new[] { (LatVat.QC_DAI, 2.0), (ThuongHai.TKL, 5.0), (ThongThien.TTL, 5.0) }, Gs(TieuLinhThach.DAY[4]), "ngày 2.000");
+            CollectionAssert.AreEqual(new[] { (LatVat.QC_HH, 2.0) }, Gs(TieuLinhThach.DAY[5]), "ngày 5.000");
+            CollectionAssert.AreEqual(new[] { (TrangBiBo.KIM, 1.0), (LatVat.QC_DAI, 2.0), (ThuongHai.TKL, 5.0), (ThongThien.TTL, 5.0) }, Gs(TieuLinhThach.MONTH[5]), "tháng 10.000");
+            CollectionAssert.AreEqual(new[] { (TrangBiBo.CANG, 1.0), (LatVat.QC_HH, 1.0), (LatVat.QC_DAI, 2.0), (TieuLinhThach.TNDD, 1.0) }, Gs(TieuLinhThach.MONTH[6]), "tháng 20.000");
+            CollectionAssert.AreEqual(new[] { (TrangBiBo.CANG, 1.0), (LatVat.QC_HH, 1.0), (LatVat.QC_DAI, 2.0), (TieuLinhThach.DNDD, 1.0) }, Gs(TieuLinhThach.MONTH[7]), "tháng 50.000");
+            // Ngộ Đạo Đan là món có sẵn: đan Tiểu Thế Giới trong túi, phẩm Cực phẩm, dùng điểm tiềm năng
+            Assert.AreEqual(("tieu_ngo_dao_dan", 3), TheLuc.BagSplit(TieuLinhThach.TNDD)); Assert.AreEqual(("dai_ngo_dao_dan", 3), TheLuc.BagSplit(TieuLinhThach.DNDD));
+            Assert.IsTrue(TheLuc.Usable(TieuLinhThach.TNDD) && TheLuc.Usable(TieuLinhThach.DNDD));
             Assert.IsTrue(TieuLinhThach.DAY.All(x => x.Mounts == null && x.XpMin == 750000), "tối thiểu mốc ngày 50.000 nhân 15");
             Assert.IsTrue(TieuLinhThach.MONTH.All(x => x.XpMin == 1000000), "tối thiểu mốc tháng 100.000 nhân 10");
             Assert.AreSame(TieuLinhThach.KY_THU, TieuLinhThach.MONTH[6].Mounts); Assert.AreSame(TieuLinhThach.THAN_THU, TieuLinhThach.MONTH[7].Mounts);
@@ -146,7 +160,33 @@ namespace LacKiem.Tests
             GoTo(m, J01);
             Assert.IsTrue(m.TltHasMount(TieuLinhThach.KY_THU[1]), "Kỳ Thú: con đầu đã có nên lấy con thứ hai");
             Assert.IsTrue(m.TltHasMount(TieuLinhThach.THAN_THU[0]), "Thần Thú: con đầu tiên");
-            Assert.AreEqual(3, Locked(m, TrangBiBo.KIM), "mọi mốc tháng tự vào hành trang");
+            Assert.AreEqual(1, Locked(m, TrangBiBo.KIM), "mọi mốc tháng tự vào hành trang"); Assert.AreEqual(2, Locked(m, TrangBiBo.CANG));
+            Assert.AreEqual(1, m.GoodsHave(TieuLinhThach.TNDD, false)); Assert.AreEqual(1, m.GoodsHave(TieuLinhThach.DNDD, false));
+        }
+
+        [Test]
+        public void MocChotLaiLuc1415()
+        {
+            // Mốc ngày 1.000, 2.000, 5.000 theo bảng chủ dự án chốt khoảng 14:15 ngày 29/12/2026
+            var g = NewGame(30); var c = g.C; g.TltTestSpend(5000);
+            foreach (int i in new[] { 3, 4, 5 }) Assert.IsTrue(g.TltClaim(false, i), "mốc ngày " + i);
+            Assert.AreEqual(10, Locked(g, ThuongHai.TKL)); Assert.AreEqual(10, Locked(g, ThongThien.TTL)); Assert.AreEqual(2, Locked(g, NangDong.SEED_LON));
+            Assert.AreEqual(2, Locked(g, LatVat.QC_DAI)); Assert.AreEqual(2, Locked(g, LatVat.QC_HH)); Assert.AreEqual(300 + 300 + 450, c.LsK);
+            Assert.AreEqual(0, g.GoodsHave(ThuongHai.TKL, false) + g.GoodsHave(ThongThien.TTL, false) + g.GoodsHave(LatVat.QC_HH, false), "mọi món là bản khóa");
+
+            // Mốc tháng 10.000, 20.000, 50.000: linh thạch khóa, lệnh, Quân Công, thú và Ngộ Đạo Đan
+            var h = NewGame(30); var d = h.C; h.TltTestSpend(50000);
+            Assert.IsTrue(h.TltClaim(true, 5)); Assert.AreEqual(1000, d.LsK);
+            Assert.AreEqual(1, Locked(h, TrangBiBo.KIM)); Assert.AreEqual(2, Locked(h, LatVat.QC_DAI)); Assert.AreEqual(5, Locked(h, ThuongHai.TKL)); Assert.AreEqual(5, Locked(h, ThongThien.TTL));
+            Assert.IsTrue(h.TltClaim(true, 6, TieuLinhThach.KY_THU[2])); Assert.AreEqual(3000, d.LsK);
+            Assert.AreEqual(1, Locked(h, TrangBiBo.CANG)); Assert.AreEqual(1, Locked(h, LatVat.QC_HH)); Assert.AreEqual(4, Locked(h, LatVat.QC_DAI));
+            Assert.AreEqual(1, h.GoodsHave(TieuLinhThach.TNDD, false), "Tiểu Ngộ Đạo Đan vào túi đúng khóa đan Tiểu Thế Giới");
+            Assert.IsTrue(h.TltHasMount(TieuLinhThach.KY_THU[2]));
+            Assert.IsTrue(h.TltClaim(true, 7, TieuLinhThach.THAN_THU[1])); Assert.AreEqual(8000, d.LsK);
+            Assert.AreEqual(2, Locked(h, TrangBiBo.CANG)); Assert.AreEqual(2, Locked(h, LatVat.QC_HH)); Assert.AreEqual(6, Locked(h, LatVat.QC_DAI));
+            Assert.AreEqual(1, h.GoodsHave(TieuLinhThach.DNDD, false)); Assert.IsTrue(h.TltHasMount(TieuLinhThach.THAN_THU[1]), "giữ thần thú");
+            var bag = Chars.BagGoods(d); Assert.Contains(TieuLinhThach.TNDD, bag, "Túi đồ thấy Tiểu Ngộ Đạo Đan"); Assert.Contains(TieuLinhThach.DNDD, bag);
+            Assert.IsTrue(h.Events.Any(e => e is LogEvent l && l.Text.Contains("Đại Ngộ Đạo Đan")), "nhật ký ghi tên đan");
         }
 
         [Test]

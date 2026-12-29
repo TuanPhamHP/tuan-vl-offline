@@ -169,7 +169,7 @@ namespace LacKiem.Sim
                 else { AddLocked(LatVat.MANH_NGUA, TieuLinhThach.SHARDS); got.Add(Js.Grp(TieuLinhThach.SHARDS) + " " + ItemLooks.Goods(LatVat.MANH_NGUA).Name + " (khóa)"); }
             }
             if (gift.Goods != null)
-                foreach (var (id, n) in gift.Goods) { AddLocked(id, n); got.Add(Js.Grp(n) + " " + ItemLooks.Goods(id).Name + " (khóa)"); }
+                foreach (var (id, n) in gift.Goods) { AddLocked(id, n); got.Add(Js.Grp(n) + " " + ItemLooks.Goods(id).Name + (TheLuc.BagSplit(id).recipe != null ? "" : " (khóa)")); }
             if (xp > 0) got.Insert(0, Js.Grp(xp) + " kinh nghiệm");
             if (gift.LsK > 0) { c.LsK += gift.LsK; got.Insert(xp > 0 ? 1 : 0, Js.Grp(gift.LsK) + " linh thạch khóa"); }
             string kind = month ? "tháng" : "mỗi ngày";
@@ -178,7 +178,9 @@ namespace LacKiem.Sim
             if (xp > 0) GainXp(xp);
             Rev++;
 
-            void AddLocked(string id, double n) { string k = Shops.MatKey(id, true); c.Mats[k] = c.Mats[k] + n; }
+            // Đan Tiểu Thế Giới trong túi (Ngộ Đạo Đan) chỉ có một khóa TheLuc.BagId, không có bản khóa riêng; đan trong túi vốn không bán cho
+            // tiệm, không lên sạp, chợ được, nên trao đúng khóa đó để Túi đồ thấy và dùng được [Đ]
+            void AddLocked(string id, double n) { string k = TheLuc.BagSplit(id).recipe != null ? id : Shops.MatKey(id, true); c.Mats[k] = c.Mats[k] + n; }
         }
 
         /// <summary>Số giây tới lần làm mới kế tiếp: 00:00 hôm sau (month false) hay 00:00 ngày 1 tháng sau, theo GMT+7 trên đồng hồ nhân vật</summary>
