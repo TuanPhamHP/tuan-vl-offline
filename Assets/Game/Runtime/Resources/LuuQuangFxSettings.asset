@@ -12,15 +12,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c1fcdb5c502d42848d915e4dbfee0c22, type: 3}
   m_Name: LuuQuangFxSettings
   m_EditorClassIdentifier: LacKiem.Runtime::LacKiem.Runtime.LuuQuangFxSettings
-  coreColor: {r: 1, g: 0.97, b: 0.84, a: 1}
-  glowColor: {r: 1, g: 0.8, b: 0.3, a: 1}
-  deepColor: {r: 0.95, g: 0.58, b: 0.08, a: 1}
-  shadowColor: {r: 0.22, g: 0.11, b: 0, a: 0.4}
-  ribbonHead: {r: 1, g: 0.92, b: 0.62, a: 0.34}
-  ribbonColor: {r: 1, g: 0.72, b: 0.16, a: 0.28}
-  ribbonTail: {r: 0.9, g: 0.42, b: 0.05, a: 0}
-  wispColor: {r: 1, g: 0.56, b: 0.18, a: 0.35}
-  ringColor: {r: 1, g: 0.93, b: 0.72, a: 0.8}
+  coreColor: {r: 0.97, g: 0.92, b: 1, a: 1}
+  glowColor: {r: 0.69, g: 0.42, b: 1, a: 1}
+  deepColor: {r: 0.48, g: 0.17, b: 0.85, a: 1}
+  shadowColor: {r: 0.12, g: 0.03, b: 0.2, a: 0.4}
+  ribbonHead: {r: 0.9, g: 0.8, b: 1, a: 0.34}
+  ribbonColor: {r: 0.69, g: 0.42, b: 1, a: 0.28}
+  ribbonTail: {r: 0.48, g: 0.17, b: 0.85, a: 0}
+  wispColor: {r: 0.6, g: 0.3, b: 0.95, a: 0.35}
+  ringColor: {r: 0.92, g: 0.85, b: 1, a: 0.8}
   coreBoost: 2.2
   glowBoost: 1.1
   glowDarken: 0.3
@@ -30,13 +30,14 @@ MonoBehaviour:
   headLength: 147
   headWidth: 91
   headBoost: 0.7
-  headColor: {r: 1, g: 0.8, b: 0.3, a: 1}
-  outlineColor: {r: 0.17, g: 0.08, b: 0, a: 0.45}
+  headColor: {r: 0.69, g: 0.42, b: 1, a: 1}
+  outlineColor: {r: 0.1, g: 0.02, b: 0.18, a: 0.45}
   thick: 3.5
   laneSpread: 1.1
   perWave: 7
+  trailLife: 0.3
   jitterLat: 0.12
-  jitterLead: 0.8
+  jitterLead: 0.5
   soft: 1
   mountLift: 430
   footLift: 260
@@ -58,7 +59,7 @@ MonoBehaviour:
   flashLife: 0.36
   flashAlpha: 0.75
   starSize: 200
-  flashColor: {r: 1, g: 0.95, b: 0.78, a: 1}
+  flashColor: {r: 0.96, g: 0.9, b: 1, a: 1}
   hitSparks: 2
   hitSparkSpeed: 7
   hitSparkLife: 0.2
@@ -76,7 +77,7 @@ MonoBehaviour:
   bladeScaleY: 0.6
   bladeLife: 0.2
   bladeLinger: 0.4
-  bladeColor: {r: 1, g: 0.95, b: 0.8, a: 1}
+  bladeColor: {r: 0.95, g: 0.9, b: 1, a: 1}
   maxNeedles: 48
   maxImpacts: 16
   keepJx2Fly: 0

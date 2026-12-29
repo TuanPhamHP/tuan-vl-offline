@@ -2267,6 +2267,9 @@ namespace LacKiem.Runtime
             // luuquang: 9 đợt kim Lưu Quang Tuyệt Ảnh Tiễn (LightningFx.LuuQuang.cs): mức Cao không tầng, Cao ép hình tầng Quang Duệ Ảnh Đao,
             // Cao ép hình tầng Lưu Quang Tứ Tán, Trung bình không tầng; ảnh _luuquang_<cảnh>.png và từng khung
             if (passes.Contains("luuquang")) yield return BowLuuQuang(app, g, stem);
+            // luuquangxa: Lưu Quang bắn vào chỗ trống theo đường thoáng dài, mũi bay hết quãng 28 ô, khung rộng cả đường bay, chụp dày mỗi 0,05 giây
+            // (ảnh JPG _luuquangxa_<khung>.jpg) để chọn lúc nhiều đợt cùng bay nhất
+            if (passes.Contains("luuquangxa")) yield return BowLuuQuangXa(app, g, stem);
             if (passes.Contains("dongdoi")) yield return BowAlly(app, g, stem);
             for (int pass = 0; pass < 2; pass++)
             {
@@ -2583,6 +2586,71 @@ namespace LacKiem.Runtime
                 yield return new WaitForSecondsRealtime(1f);
             }
             FxLevel.Force = fxLv; app.View.ZoomIndex = zoom0;
+        }
+
+        /// <summary>
+        /// Lưu Quang Tuyệt Ảnh Tiễn cấp tối đa ở mức Cao bắn vào chỗ trống (CastAt) theo hướng có đường thoáng dài nhất, hình nhân dời ra sau lưng
+        /// người bắn, nên mũi bay hết quãng 28 ô của sim (bảng đạn JX2) và nhiều đợt cùng nằm trên đường bay; zoom xa nhất, máy quay đặt giữa đường
+        /// bay, chụp nguyên khung mỗi 0,05 giây từ ngay trước đợt đầu tới khi đợt cuối bay hết
+        /// </summary>
+        IEnumerator BowLuuQuangXa(App app, LacKiem.Sim.Game g, string stem)
+        {
+            int zoom0 = app.View.ZoomIndex; app.View.ZoomIndex = 5;
+            FxLevel.Force = FxLevel.CAO;
+            g.Stop(); yield return new WaitForSecondsRealtime(1.5f);
+            var pp = g.Player; int gn = (int)g.Map.N;
+            bool Free(double x, double y) { int i = (int)Math.Floor(x), j = (int)Math.Floor(y); return i >= 0 && j >= 0 && i < gn && j < gn && g.Map.Block[j * gn + i] == 0; }
+            double best = -1, ba = 0;
+            foreach (var deg in new[] { -45, -30, -60, -15, -75, 0, -90, 15, -105, 30, -120, 45, -135, 60, -150, 75, -165, 90, 180, 105, 165, 120, 150, 135 })
+            {
+                double a = deg * Math.PI / 180, reach = 0;
+                for (double d2 = 0.5; d2 <= 28 && Free(pp.X + Math.Cos(a) * d2, pp.Y + Math.Sin(a) * d2); d2 += 0.25) reach = d2;
+                if (reach > best + 1) { best = reach; ba = a; }
+                if (reach >= 28) break;
+            }
+            double ux = Math.Cos(ba), uy = Math.Sin(ba);
+            foreach (var m in g.Mobs)
+            {
+                if (m.Def?.Id != "honhan") continue;
+                var q = LacKiem.Sim.PathFind.NearestFree(g.Map, new LacKiem.Core.Pt(pp.X - ux * 3 + (m.Id % 3 - 1) * uy, pp.Y - uy * 3 - (m.Id % 3 - 1) * ux));
+                if (q != null) { m.X = q.X; m.Y = q.Y; m.Path?.Clear(); m.Hp = m.St.HpMax; }
+            }
+            yield return new WaitForSecondsRealtime(0.5f);
+            // Không ép bước khung cố định: hiệu ứng tính tuổi theo Time.deltaTime còn lõi chạy theo giờ thật (App, unscaledDeltaTime), mỗi lần chụp
+            // nguyên khung tốn vài chục mili giây nên ép 1/60 giây làm dải sáng dài gấp mấy lần lúc chơi thật
+            string r = g.CastAt("jx744", pp.X + ux * 6, pp.Y + uy * 6);
+            int guard = 0; while (g.Player.State != "cast" && guard++ < 900) yield return null;
+            double c0 = g.C.Clock - g.Player.StateT;
+            var sd = g.SkillAt("jx744"); var bs = sd.Beats; float cd = (float)g.Player.CastDur; float B(int i) => (float)bs[Math.Min(i, bs.Length - 1)].At * cd;
+            int nb = bs.Length - 1; double reachV = Math.Min(best, 28);
+            Debug.Log($"[LK luuquangxa] lệnh {r}, ra đòn {cd:0.000} giây, {bs.Length} đợt, đường thoáng {best:0.0} ô hướng {ba * 180 / Math.PI:0} độ");
+            var mid = Iso.W(pp.X + ux * reachV * 0.45, pp.Y + uy * reachV * 0.45, 1.6f);
+            int k = 0;
+            for (float t0 = B(0) - 0.03f; t0 <= B(nb) + 0.75f; t0 += 0.05f, k++)
+            {
+                guard = 0; while (g.C.Clock - c0 < t0 && guard++ < 900) yield return null;
+                var tex = BowGrabFull(app, mid);
+                System.IO.File.WriteAllBytes($"{stem}_luuquangxa_{k:00}.jpg", tex.EncodeToJPG(88));
+                Debug.Log($"[LK luuquangxa] khung {k:00} mốc {t0:0.00}s, giờ game {g.C.Clock - c0:0.000}s, đạn {g.Projs.Count}");
+                Destroy(tex);
+            }
+            g.Stop(); float w0 = Time.realtimeSinceStartup; while (g.Player.State == "cast" && Time.realtimeSinceStartup - w0 < 6) yield return null;
+            FxLevel.Force = fxLv; app.View.ZoomIndex = zoom0;
+            yield return new WaitForSecondsRealtime(1f);
+        }
+
+        /// <summary>Nguyên khung máy quay (BOW_W × BOW_H) với máy quay dời tạm về tâm center (thế giới), rồi trả máy quay về chỗ cũ</summary>
+        static Texture2D BowGrabFull(App app, Vector3 center)
+        {
+            var cam = app.View.Cam; var keepPos = cam.transform.position;
+            cam.transform.position = new Vector3(center.x, center.y, keepPos.z);
+            var rt = RenderTexture.GetTemporary(BOW_W, BOW_H, 24);
+            var keep = cam.targetTexture; cam.targetTexture = rt; cam.Render(); cam.targetTexture = keep; cam.transform.position = keepPos;
+            var prev = RenderTexture.active; RenderTexture.active = rt;
+            var tex = new Texture2D(BOW_W, BOW_H, TextureFormat.RGB24, false);
+            tex.ReadPixels(new Rect(0, 0, BOW_W, BOW_H), 0, 0); tex.Apply();
+            RenderTexture.active = prev; RenderTexture.ReleaseTemporary(rt);
+            return tex;
         }
 
         static Texture2D BowGrabAt(App app, Vector3 world)

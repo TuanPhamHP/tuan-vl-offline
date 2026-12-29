@@ -51,6 +51,8 @@ namespace LacKiem.Runtime
             public bool Arrow; public float HeadLen, HeadWid, HeadBoost; public Color Head, Outline;
             /// <summary>Bản mềm (Lưu Quang bản 5): dải dày Thick lần, mặt cắt sáng dần vào giữa (texGlow thay nét cọ), đầu mũi tên mềm có lõi trắng</summary>
             public float Thick = 1; public bool Soft;
+            /// <summary>Phần đời của dải so với Liên Xạ (Lưu Quang bản 8: dải ngắn lại để các đợt cách nhau 10 ô tách thành từng chùm)</summary>
+            public float Life = 1;
             public readonly Gradient Glow = new Gradient(), CoreG = new Gradient(), Wisp = new Gradient();
         }
 
@@ -352,7 +354,8 @@ namespace LacKiem.Runtime
             double head = ended ? sh.Flown : Math.Max(0, (sh.Hx - sh.Ox) * sh.Ux + (sh.Hy - sh.Oy) * sh.Uy);
             float ageV = sh.Age + sh.Age0;
             // Đuôi của từng dải: điểm đi qua lâu hơn đời của dải thì tắt
-            double tGlow = Math.Max(0, sh.V * (ageV - s.glowLife)), tCore = Math.Max(0, sh.V * (ageV - s.coreLife)), tWisp = Math.Max(0, sh.V * (ageV - s.wispLife));
+            float lf = sh.St?.Life ?? 1;
+            double tGlow = Math.Max(0, sh.V * (ageV - s.glowLife * lf)), tCore = Math.Max(0, sh.V * (ageV - s.coreLife * lf)), tWisp = Math.Max(0, sh.V * (ageV - s.wispLife * lf));
             if (ended && tGlow >= head && tWisp >= head && sh.Age - sh.End > 0.05f && sh.Age > Mathf.Max(s.pathRingLife, s.shockLife, s.muzzleRingLife) + 0.05f) return false;
             int ord = Iso.Order(sh.Hx, sh.Hy, 11);
             var dirL = LocalDir(sh.Ux, sh.Uy); var pA = Vector3.Cross(dirL, Vector3.up).normalized;
