@@ -44,19 +44,8 @@ namespace LacKiem.Runtime.UI
                 var row = c.Pots[k]; if (row == null) continue;
                 for (int t = 0; t < row.Count && t < Economy.POT_TIERS; t++) if (row[t] > 0) r.Add(new Slot { PotK = k, PotT = t });
             }
-            foreach (var id in Shops.HELD) if (g.GoodsHave(id, false) >= 1 || g.GoodsHave(id, true) >= 1) r.Add(new Slot { Goods = id });
-            foreach (var id in Pouches.Owned(c.Mats)) r.Add(new Slot { Goods = id });
-            foreach (var id in TheLuc.BagOwned(c.Mats)) r.Add(new Slot { Goods = id });
-            // Thương Hải Châu chưa giám định, Bột Trân Châu (châu đã giám định nằm ở Tráp của bảng châu)
-            foreach (var id in ThuongHai.BagOwned(c.Mats)) r.Add(new Slot { Goods = id });
-            // Món thưởng boss thế giới game chưa có công dụng (Data/WorldBoss.GOODS)
-            foreach (var id in WorldBoss.BagOwned(c.Mats)) r.Add(new Slot { Goods = id });
-            // Món rơi của boss Lan Hoa game chưa có công dụng (Data/LanHoa.GOODS)
-            foreach (var id in LanHoa.BagOwned(c.Mats)) r.Add(new Slot { Goods = id });
-            // Hào Thạch (Data/BatQuai.cs): mỗi loại viên (thuộc tính, vị trí, cấp, linh khí) một ô
-            foreach (var id in BatQuai.BagOwned(c.Mats)) r.Add(new Slot { Goods = id });
-            // Tấm phối phương Hào Thạch (Data/BatQuaiBo.cs): mỗi tấm một ô
-            foreach (var id in BatQuai.PfOwned(c.Mats)) r.Add(new Slot { Goods = id });
+            // Món hàng theo thứ tự của Chars.BagGoods (rương Thủ khố dùng chung danh sách này để biết món nào gửi được)
+            foreach (var id in Chars.BagGoods(c)) r.Add(new Slot { Goods = id });
             return r;
         }
 

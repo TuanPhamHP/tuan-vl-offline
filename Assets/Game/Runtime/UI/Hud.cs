@@ -1292,7 +1292,7 @@ namespace LacKiem.Runtime
                         sh.Svc("Bán đồ", () => OpenShop("shop-merchant"));
                         break;
                     case "box":
-                        Say(c.Lvl < BoxRules.LVL ? $"Tới cấp {Fmt.Num(BoxRules.LVL)} mới thuê được rương. Giờ có gì đâu mà gửi." : $"Rương đang chứa {Fmt.Num(c.Box.Count)}/{Fmt.Num(g.BoxCap)} món, tiền gửi {Fmt.Money(c.BoxMoney)}.");
+                        Say(c.Lvl < BoxRules.LVL ? $"Tới cấp {Fmt.Num(BoxRules.LVL)} mới thuê được rương. Giờ có gì đâu mà gửi." : $"Rương đang dùng {Fmt.Num(g.BoxUsed)}/{Fmt.Num(g.BoxCap)} ô, tiền gửi {Fmt.Money(c.BoxMoney)}.");
                         sh.Svc("Mở rương", () => { CloseNpc(); Panels?.Open("box"); });
                         break;
                     case "rebirth":

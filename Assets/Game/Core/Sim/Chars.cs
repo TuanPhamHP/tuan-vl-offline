@@ -25,7 +25,7 @@ namespace LacKiem.Sim
         }
 
         /// <summary>Phiên bản cấu trúc save. Đổi cấu trúc Char thì tăng SAVE_V và thêm bước migrate trong SaveFile.cs.</summary>
-        public const double SAVE_V = 26;
+        public const double SAVE_V = 27;
         /// <summary>
         /// Hành trang theo JX2 (chủ dự án chốt 23/12/2026): mỗi trang 5 × 6 = BAG_PAGE ô (ini update_c/4b7593bb hành trang, 0fd2045a mở rộng
         /// hành trang). Có sẵn trang chính và trang mở rộng thứ nhất (BAG_BASE ô); trang mở rộng thứ hai (+BAG_EXT) mở bằng món
@@ -49,6 +49,28 @@ namespace LacKiem.Sim
             var m = c.Mats; if (m == null) return n;
             foreach (var id in Shops.HELD) if (m[Shops.MatKey(id, false)] >= 1 || m[Shops.MatKey(id, true)] >= 1) n++;
             return n + Pouches.OwnedCount(m);
+        }
+        /// <summary>
+        /// Id các món hàng đang chiếm ô hành trang, theo thứ tự ô của cửa sổ Hành trang: món Ngự Các và món cũ (Shops.HELD, gộp phần tự do
+        /// và phần khóa), túi, mật tịch, Yếu Quyết, đan Tiểu Thế Giới, châu chưa giám định, món boss thế giới, món Lan Hoa, Hào Thạch, phối
+        /// phương. Hành trang (Jx2Bag.Slots) và rương Thủ khố (Game.BoxPutGoods) cùng đọc danh sách này, nên cờ lưu trong Mats không bao giờ
+        /// thành món gửi được. Có cấp phát, đừng gọi mỗi nhịp.
+        /// </summary>
+        public static List<string> BagGoods(Char c)
+        {
+            var r = new List<string>(); var m = c?.Mats; if (m == null) return r;
+            foreach (var id in Shops.HELD) if (m[Shops.MatKey(id, false)] >= 1 || m[Shops.MatKey(id, true)] >= 1) r.Add(id);
+            r.AddRange(Pouches.Owned(m));
+            r.AddRange(TheLuc.BagOwned(m));
+            // Thương Hải Châu chưa giám định, Bột Trân Châu (châu đã giám định nằm ở Tráp của bảng châu)
+            r.AddRange(ThuongHai.BagOwned(m));
+            // Món thưởng boss thế giới, món rơi của boss Lan Hoa game chưa có công dụng
+            r.AddRange(WorldBoss.BagOwned(m));
+            r.AddRange(LanHoa.BagOwned(m));
+            // Hào Thạch (mỗi loại viên một ô) và tấm phối phương Hào Thạch (mỗi tấm một ô)
+            r.AddRange(BatQuai.BagOwned(m));
+            r.AddRange(BatQuai.PfOwned(m));
+            return r;
         }
         /// <summary>Số ô đang dùng: trang bị cộng dược phẩm, món hàng</summary>
         public static int BagUsed(Char c) => (c?.Bag?.Count ?? 0) + StackCells(c);
@@ -75,7 +97,7 @@ namespace LacKiem.Sim
             {
                 V = SAVE_V, Name = name, Sect = "tanthu", Branch = "", HairStyle = 0, HairColor = HAIR_COLORS[0], Species = look.Species, Gender = look.Gender ?? "nam", Lvl = 1, Xp = 0, Money = 60, LsK = 0, LsT = 0, Iron = 0,
                 Attr = EmptyAttr(), AttrPts = 0, Skills = new JsMap<double> { [Skills.SectSkills("tanthu")[0].Id] = 1 }, SkillPts = 0, Hotbar = NewHotbar(), Rebirth = 0,
-                Equip = new JsMap<Item>(), Bag = new List<Item>(), Pots = new JsMap<List<double>> { ["hp"] = PotRow(0, 10), ["mp"] = PotRow(0, 6) }, Mats = new JsMap<double>(), Box = new List<Item>(), Pearls = new JsMap<Item>(), PearlBag = new List<Item>(), BoxPages = LacKiem.Data.BoxRules.PAGES0, BoxMoney = 0,
+                Equip = new JsMap<Item>(), Bag = new List<Item>(), Pots = new JsMap<List<double>> { ["hp"] = PotRow(0, 10), ["mp"] = PotRow(0, 6) }, Mats = new JsMap<double>(), Box = new List<Item>(), Pearls = new JsMap<Item>(), PearlBag = new List<Item>(), BoxPages = LacKiem.Data.BoxRules.PAGES0, BoxMoney = 0, BoxMats = new JsMap<double>(), BoxPots = new JsMap<List<double>> { ["hp"] = PotRow(), ["mp"] = PotRow() },
                 Map = World.HOME, X = StartAt().X, Y = StartAt().Y, NextId = 1,
                 Quests = new JsMap<QState>(), Qdone = new List<string>(), Bounty = new Bounty { On = false, Map = "", Mob = "", Need = 0, N = 0, Done = 0 }, BossAt = new JsMap<double>(),
                 Stat = new CharStat { Kills = 0, Deaths = 0, Time = 0, Bosses = 0, BotTime = 0 }, Bot = bot, BotOn = false, Seen = seen ?? epoch, Clock = 0,

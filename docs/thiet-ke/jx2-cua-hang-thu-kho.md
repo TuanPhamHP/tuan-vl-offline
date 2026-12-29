@@ -998,7 +998,21 @@ Cột "Linh thạch" là giá xu nhân 2, cột "LT khóa" là giá linh thạch
 - Mức tiền tối đa trong rương: cấp 1 là 100 lượng, mỗi cấp thêm 50 lượng; vượt mức thì số dư rơi khỏi hành trang (theo trợ giúp). **[C]**
 - Mở rương không tốn tiền: script chỉ gọi `OpenBox()`. **[C]**
 - Khóa rương: lần đầu khóa phải đặt mật mã và nộp 20 lượng, đổi mật mã mỗi lần 2 lượng. Rương tự khóa khi rời mạng. Khi khóa vẫn gửi được tiền nhưng không rút tiền, không lấy đồ, không sắp xếp; rương khóa thì không giao dịch Xu được. Xin mở khóa không cần mật mã thì 7 ngày sau tự mở. **[C]**
-- Không có giới hạn loại đồ cất trong script; giới hạn nếu có nằm trong tệp chạy. **[Đ]**
+- Không có giới hạn loại đồ cất trong script, các bảng `settings/item/*.txt` (other, quest, usable) không có cột nào về rương (chỉ có cột giao dịch, vứt bỏ), còn `item_restrictions.txt` chỉ chặn dùng món trong đại hội tỷ võ. Trợ giúp trong game (`ui/b7fde943`, mục "Giới thiệu rương chứa đồ") ghi "Nhấn chuột phải vào **vật phẩm bất kỳ** trong hành trang đặt vào rương để gửi". **[C]** Giới hạn trong tệp chạy (`KProtocolProcess::C2S_BoxOperation` của SO2GameSvrD) chưa đọc. **[Đ]**
+
+### 3.5 Gửi vật phẩm xếp chồng và bình thuốc (game, chủ dự án 29/12/2026)
+
+Chủ dự án yêu cầu "cái gì cũng phải gửi được". Bản trước chỉ gửi được trang bị; từ save bản 27 rương nhận mọi thứ trong hành trang.
+
+- **Món gửi được:** mọi ô của hành trang, gồm trang bị, vật phẩm xếp chồng (mọi món hàng Ngự Các, món cũ, túi, mật tịch, Yếu Quyết, đan Tiểu Thế Giới, châu chưa giám định, món boss, Hào Thạch, phối phương) và bình thuốc. Danh sách món hàng lấy từ `Chars.BagGoods`, cũng là danh sách mà cửa sổ Hành trang vẽ, nên các cờ lưu trong `c.Mats` (như `bag_ext`) không bao giờ thành món gửi được. Không chặn món nào, vì server không chặn (mục 3.4). **[C]**
+- **Giữ trạng thái khóa:** vật phẩm xếp chồng cất trong `Char.BoxMats` theo đúng khóa `c.Mats` của món (phần khóa có tiền tố `k_`, khóa cũ ở `MAT_ALIAS` như `loiLuanHoi` giữ nguyên), rút ra thì trả về đúng khóa đó. Món có cả phần tự do và phần khóa thì người chơi chọn phần trước khi gửi. **[Đ]**
+- **Ô vật phẩm xếp chồng:** mỗi khóa `c.Mats` (loại món cộng trạng thái khóa) một ô, không giới hạn số trong ô, như hành trang của game. Cỡ chồng thật của JX2 nằm ở cột "Sếp chồng nhiều nhất" của `settings/item/other.txt`, `quest.txt` (1, 5, 10, 99, 999, 1.000, 2.000, 9.999 tùy món), nhưng món của game chưa nối với mã JX2 (genre/detail/particular) nên chưa tra được cỡ chồng từng món. Phần khóa và phần tự do là hai ô vì JX2 không chồng món khóa với món không khóa. **[Đ]**
+- **Ô bình thuốc:** mỗi chồng tối đa `BoxRules.POT_STACK` = 999 bình (dược phẩm JX2 trong `settings/item/usable.txt` có 315 trên 342 dòng chồng 999), mỗi loại mỗi phẩm cấp chia thành các chồng 999; gửi thì xếp vào chồng đang dở trước. Bình của game là bình tự đặt nên lấy số phổ biến này. **[Đ]** Phần bình thuốc của rương gom ở `Game.BoxPots.cs`, `Char.BoxPots` và `SaveFile.FixBoxPots`, để làm lại hệ bình thuốc theo JX2 thì chỉ sửa ở đó; rương không đổi `Char.Pots` hay luật dùng thuốc.
+- **Sức chứa:** trang bị, ô vật phẩm và chồng bình tính chung vào `BoxCap` (35 ô mỗi trang). Rương đầy thì không gửi trang bị hay món chưa có ô; món đã có ô trong rương vẫn chồng thêm được, bình chỉ xếp thêm vào chồng đang dở. Rút món, bình chưa có trong hành trang cần một ô trống ở hành trang (`Chars.BagFull`); món đang có thì không cần.
+- **Giao diện (BoxPanel):** chạm trang bị thì gửi, rút ngay như cũ. Chạm vật phẩm xếp chồng hay bình thuốc ở hành trang hoặc ở rương thì mở lớp chọn số lượng theo cách ô cược của Đố vui (`FolkPanel`): nút chọn phần tự do, phần khóa (`UiArt.Gold`), ô nhập số lọc chữ số (`UiArt.Field`), nút −10, −1, +1, +10, rồi hàng ấn Một, Cả chồng, Gửi hay Rút số đã nhập, Thôi (`UiIcons.Tile` với ấn có sẵn `gui_tien`, `gui_het`, `rut_tien`, `rut_het`, `dong`). Lớp chọn của Lệnh Bài Mở Rộng Rương có thêm ấn Mở trang (`mo_trang`), thay cho việc chạm lệnh bài là mở trang ngay của bản trước. Ô rương vẽ như ô hành trang: tranh, số đang gửi ở góc, ổ khóa cho phần khóa.
+- **Lệnh công khai** (`Game.Box.cs`, `Game.BoxPots.cs`): `BoxPutGoods(id, khóa, n)`, `BoxTakeGoods(khóa c.Mats, n)`, `BoxPutPot(loại, phẩm cấp, n)`, `BoxTakePot(...)`, đều trả số đã chuyển; `BoxUsed`, `BoxCells()` cho giao diện. Auto không dùng rương.
+- **Save bản 27:** thêm `boxMats` (object khóa ra số) và `boxPots` (hai hàng số bình như `pots`). Save cũ nạp lên giữ nguyên trang bị, tiền gửi, số trang của rương; hai phần mới rỗng. Dữ liệu dị dạng thì bỏ dòng hỏng, không làm hỏng cả save.
+- Không chạy sim theo yêu cầu chủ dự án 28/12 (việc giao diện, đồ).
 
 ## 4. Ô trang bị và hình trên nhân vật
 
@@ -1143,3 +1157,4 @@ Script liên quan (`extract/server/script/`):
 8. Chỗ đặt NPC thành phía server (tệp NPC của map) không có trong bản bung; liên kết NPC với script ở mục 1 dựa vào đường dẫn script, `CreateNpc` và bảng tìm đường của client.
 9. Tên Việt của vài NPC phái chưa có trong dữ liệu (祖闻达, 叶子馨, 唐天海, 鄢茹); tên Hán Việt ghi ở mục 1.3 là suy đoán.
 10. Mười kiểu `show_type` (chín kiểu kiếm `长剑10a`–`10i` và `娇小女头部036`) không có trong bảng bộ phận nào đã bung.
+11. Cỡ chồng từng vật phẩm xếp chồng trong rương (mục 3.5): cần bảng nối id món của game với mã JX2 (genre/detail/particular) để đọc cột "Sếp chồng nhiều nhất"; khi có thì đổi luật mỗi khóa một ô sang chia chồng như bình thuốc. Món JX2 nào tệp chạy chặn cất rương (`C2S_BoxOperation`) cũng chưa đọc.

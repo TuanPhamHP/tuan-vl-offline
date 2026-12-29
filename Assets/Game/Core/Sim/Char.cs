@@ -237,6 +237,13 @@ namespace LacKiem.Sim
         public double? Stamina;
         public double BoxPages;
         public double BoxMoney;
+        /// <summary>
+        /// Vật phẩm xếp chồng gửi ở rương Thủ khố (save bản 27, Game.Box.cs): khóa y như trong Mats nên phần khóa và phần tự do giữ nguyên
+        /// trạng thái khi gửi, rút; mỗi khóa một ô rương
+        /// </summary>
+        public JsMap<double> BoxMats;
+        /// <summary>Bình thuốc gửi ở rương Thủ khố (save bản 27): số bình theo phẩm cấp như Pots, khóa 'hp', 'mp'; mỗi BoxRules.POT_STACK bình một ô</summary>
+        public JsMap<List<double>> BoxPots;
         public string Map;
         public double X;
         public double Y;

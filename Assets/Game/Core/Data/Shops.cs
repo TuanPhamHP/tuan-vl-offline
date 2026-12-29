@@ -399,6 +399,25 @@ namespace LacKiem.Data
         /// <summary>Khóa của món trong c.Mats: món thường dùng id (hoặc khóa cũ ở MAT_ALIAS), món bị khóa thêm tiền tố LOCK</summary>
         public static string MatKey(string id, bool locked) => (locked ? LOCK_KEY : FREE_KEY)[id] ?? (locked ? LOCK : "") + (MAT_ALIAS[id] ?? id);
 
+        /// <summary>
+        /// Ngược của MatKey: id món và phần khóa của một khóa c.Mats. Rương Thủ khố cất vật phẩm xếp chồng theo đúng khóa c.Mats, nên cần
+        /// đọc lại id món để vẽ ô. Món trong HELD tra bảng dựng một lần (gồm khóa cũ ở MAT_ALIAS); món khác theo quy ước tiền tố LOCK.
+        /// </summary>
+        public static string GoodsOfKey(string key, out bool locked)
+        {
+            locked = false; if (key == null) return null;
+            if (keyGoods == null)
+            {
+                var d = new System.Collections.Generic.Dictionary<string, (string id, bool lk)>(System.StringComparer.Ordinal);
+                foreach (var id in HELD) { d[MatKey(id, false)] = (id, false); d[MatKey(id, true)] = (id, true); }
+                keyGoods = d;
+            }
+            if (keyGoods.TryGetValue(key, out var e)) { locked = e.lk; return e.id; }
+            if (key.StartsWith(LOCK, System.StringComparison.Ordinal)) { locked = true; return key.Substring(LOCK.Length); }
+            return key;
+        }
+        static System.Collections.Generic.Dictionary<string, (string id, bool lk)> keyGoods;
+
         /// <summary>Món dùng được bằng nút "Dùng" trong Túi đồ (Game.UseGoods): hiện chỉ hai món đan ủy thác</summary>
         public static bool Usable(string id) => ThoiTrang.IsGoods(id) || DanhVong.IsGoods(id) || id == "banh_ngo" || id == Economy.PILL || id == KimXa.BAG || id == Economy.PILL_DAI || id == BAG_EXT_ITEM || id == DuaThu.CHEST || id == GiangHo.PK_PILL || id == NangDong.RUONG_TG || id == NangDong.RUONG_NC || Jx2Books.Usable(id) || TheLuc.Usable(id) || BaPhe.Usable(id)
             // Bát Quái: Linh Thạch bao cấp 7 cộng lượt vào Tụ Linh Đỉnh; Tụ Linh Đỉnh mở phần lượt ở thẻ món (Data/BatQuai.cs)

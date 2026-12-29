@@ -717,9 +717,10 @@ namespace LacKiem.Runtime.UI
         static string Pc(double v) => Fmt.Num(v * 100) + "%";
 
         /// <summary>Ô dược phẩm (duoc-pham-cua-hang.md mục 3): tranh 128 trong viền màu phẩm cấp (--q0..q5), số bình đang có ở góc dưới phải</summary>
-        public static Button PotCell(Game g, string k, int t, bool sel, Action click, float size = 64)
+        public static Button PotCell(Game g, string k, int t, bool sel, Action click, float size = 64, double? count = null)
         {
-            var row = g.C.Pots[k]; double n = row != null && t < row.Count ? row[t] : 0; string qh = Theme.QHex(t);
+            // count khác null thì hiện số đó (một chồng trong rương Thủ khố) thay số bình đang mang
+            var row = g.C.Pots[k]; double n = count ?? (row != null && t < row.Count ? row[t] : 0); string qh = Theme.QHex(t);
             var b = new Button(click) { text = "" };
             b.style.width = size; b.style.height = size; NoMargin(b); b.style.marginRight = 4; b.style.marginBottom = 4; Pad(b, 0, 0);
             b.style.backgroundColor = Theme.Mix(sel ? Theme.BG3 : Theme.BG2, qh, sel ? 0.22f : 0.12f);

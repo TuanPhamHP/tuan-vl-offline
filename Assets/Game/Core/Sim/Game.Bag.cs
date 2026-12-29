@@ -11,7 +11,20 @@ namespace LacKiem.Sim
         public void SortBag() { SortItems(C.Bag); Rev++; }
 
         /// <summary>Tự động sắp xếp rương (phải đứng gần Thủ khố như lấy, gửi đồ)</summary>
-        public bool BoxSort() { if (BoxWhy() != null) return false; SortItems(C.Box); Rev++; return true; }
+        public bool BoxSort()
+        {
+            if (BoxWhy() != null) return false;
+            SortItems(C.Box);
+            // Vật phẩm xếp chồng xếp theo khóa, bỏ khóa đã hết
+            var bm = C.BoxMats;
+            if (bm != null)
+            {
+                var keys = bm.Keys(); keys.Sort(System.StringComparer.Ordinal); var m = new JsMap<double>();
+                foreach (var k in keys) if (bm[k] > 0) m[k] = bm[k];
+                C.BoxMats = m;
+            }
+            Rev++; return true;
+        }
 
         static void SortItems(List<Item> l)
         {

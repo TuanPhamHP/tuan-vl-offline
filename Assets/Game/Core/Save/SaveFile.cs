@@ -289,6 +289,26 @@ namespace LacKiem.Save
         /// <summary>Bản 26: Chân Võ Mật Tịch (Data/ChanVo.cs). Sách cũ chưa thăng hoa (không có Book.Cv), lịch luyện bằng 0, chưa có Kỷ Yếu</summary>
         static void V25to26(JObject c) { c["lichLuyen"] = 0.0; c["kyYeu"] = new JArray(); c["v"] = 26.0; }
         /// <summary>
+        /// Bản 27: rương Thủ khố cất được vật phẩm xếp chồng (theo khóa c.Mats, giữ phần khóa) và bình thuốc (Game.Box.cs). Rương cũ giữ
+        /// nguyên trang bị, tiền gửi, số trang; hai phần mới để trống
+        /// </summary>
+        static void V26to27(JObject c) { c["boxMats"] = new JObject(); c["boxPots"] = new JObject { ["hp"] = PotRowTok(0, null), ["mp"] = PotRowTok(0, null) }; c["v"] = 27.0; }
+        /// <summary>
+        /// Bình thuốc trong rương (bản 27, Game.BoxPots.cs): đủ hai loại, mỗi loại Economy.POT_TIERS số nguyên không âm; dị dạng về 0. Làm lại
+        /// hệ bình thuốc thì đổi bước dọn này cùng Game.BoxPots.cs
+        /// </summary>
+        static void FixBoxPots(JObject c)
+        {
+            var bp = new JObject(); var op = c["boxPots"] as JObject;
+            foreach (var k in new[] { "hp", "mp" })
+            {
+                var src = op?[k] as JArray; var a = new JArray();
+                for (int i = 0; i < Economy.POT_TIERS; i++) { double v = src != null && i < src.Count && IsNum(src[i]) ? src[i].Value<double>() : 0; a.Add(double.IsNaN(v) || double.IsInfinity(v) || v < 0 ? 0.0 : Math.Floor(v)); }
+                bp[k] = a;
+            }
+            c["boxPots"] = bp;
+        }
+        /// <summary>
         /// Chân Võ trên một cuốn (bản 26): không phải object, AppendixID lạ, cấp tám tầng không phải mảng 8 số thì bỏ (cuốn thành chưa thăng hoa);
         /// cấp kẹp vào khoảng của tầng, bộ đếm trượt thiếu hay dị dạng về 0, tầng đang nạp lạ về 0
         /// </summary>
@@ -710,6 +730,7 @@ namespace LacKiem.Save
                 if (Num(c["v"]) < 24) V23to24(c);
                 if (Num(c["v"]) < 25) V24to25(c);
                 if (Num(c["v"]) < 26) V25to26(c);
+                if (Num(c["v"]) < 27) V26to27(c);
                 // Bù trường thiếu cho save đang ở bản mới nhất nhưng thiếu dữ liệu
                 var bot = (JObject)Json.ParseTree(Json.Stringify(BotConfig.DefaultBot()));
                 if (c["bot"] is JObject ob) foreach (var p in ob.Properties()) bot[p.Name] = p.Value.DeepClone();
@@ -753,6 +774,14 @@ namespace LacKiem.Save
                 if (!(c["box"] is JArray)) c["box"] = new JArray();
                 { var t = c["boxPages"]; double v = t != null && (t.Type == JTokenType.Integer || t.Type == JTokenType.Float) ? t.Value<double>() : BoxRules.PAGES0; c["boxPages"] = double.IsNaN(v) ? BoxRules.PAGES0 : Math.Max(BoxRules.PAGES0, Math.Min(BoxRules.PAGES_MAX, Math.Floor(v))); }
                 { var t = c["boxMoney"]; double v = t != null && (t.Type == JTokenType.Integer || t.Type == JTokenType.Float) ? t.Value<double>() : 0; c["boxMoney"] = double.IsNaN(v) || double.IsInfinity(v) || v < 0 ? 0 : v; }
+                // Rương bản 27: vật phẩm xếp chồng là object khóa c.Mats ra số dương (bỏ dòng dị dạng); bình thuốc dọn ở FixBoxPots
+                {
+                    var bm = new JObject();
+                    if (c["boxMats"] is JObject om)
+                        foreach (var p in om.Properties()) { if (!IsNum(p.Value)) continue; double v = p.Value.Value<double>(); if (!double.IsNaN(v) && !double.IsInfinity(v) && v > 0) bm[p.Name] = v; }
+                    c["boxMats"] = bm;
+                    FixBoxPots(c);
+                }
                 return Json.FromTree<Char>(c);
             }
             catch { return null; }
