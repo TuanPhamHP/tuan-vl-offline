@@ -21,6 +21,7 @@ namespace LacKiem.Runtime
     /// - Trúng: lóe trắng vàng, vệt chém trăng khuyết theo hướng bay, tia vàng tóe, quầng lam đọng, vết chém trên đất (dư âm). Mũi cuối thêm vòng
     ///   quanh trục bay, vòng méo trên đất, mảnh kiếm khí tỏa tròn.
     /// Người chơi ảo, đồng đội, đấu thủ dồn cả loạt nhịp vào một mũi (Game.Party, Game.Duel) nên mũi của họ vẽ như mũi kết [Đ].
+    /// Mũi của Lưu Quang Tuyệt Ảnh Tiễn dùng chính hình mũi này thu nhỏ, tông vàng kim (KiStyle, chủ dự án chốt 29/12/2026).
     /// </summary>
     public sealed partial class LightningFx
     {
@@ -36,11 +37,24 @@ namespace LacKiem.Runtime
 
         /* ---------- Luồng kiếm khí ---------- */
 
+        /// <summary>
+        /// Kiểu mũi dùng lại hình Liên Xạ Thuật bản 5 cho chiêu khác (Lưu Quang Tuyệt Ảnh Tiễn): cỡ nhân mọi bề rộng dải, cỡ đầu mũi và vòng gió,
+        /// phần biên độ lượn, màu lõi, quầng, bóng, vòng gió, vệt sáng đất và ba dải màu riêng; null là mũi Liên Xạ với màu của LienXaFxSettings
+        /// </summary>
+        sealed class KiStyle
+        {
+            public float Size = 1, Wave = 1;
+            public Color Core, Tip, Shadow, Ring, Ground;
+            public readonly Gradient Glow = new Gradient(), CoreG = new Gradient(), Wisp = new Gradient();
+        }
+
         sealed class Shaft
         {
-            public double Id, Dir, Ox, Oy, Ux, Uy, Hx, Hy, Flown;
+            public double Id, Dir, Ox, Oy, Ux, Uy, Hx, Hy, Flown, Owner;
             /// <summary>Độ cao bay (cm, gồm làn) và độ cao lúc rời dây; tuổi, tuổi lúc dừng (âm là đang bay), tuổi ảo lúc rời dây, tốc (ô mỗi giây)</summary>
             public float Lift, Lift0, Age, End, Age0, V, Scale, Phase, Phase2, Ring2T;
+            /// <summary>Mũi theo kiểu khác (KiStyle): độ hạ thẳng (cm mỗi ô) thay cho đường cong lúc rời dây, tầng của lần tung</summary>
+            public KiStyle St; public float Drop; public int Tier;
             public bool Fin, Up, Seen, Pierce, Player;
             public Ribbon Rib; public readonly KiLine[] Spiral = new KiLine[4]; public int NSpiral;
             public Tile Shadow, Glow, Core, Halo, Light, Ring, Ring2, Shock;
@@ -136,24 +150,30 @@ namespace LacKiem.Runtime
             return fin;
         }
 
-        Shaft TakeShaft(Game g, double id, double dir, double ox, double oy, double ux, double uy, bool player, float v, float age0)
+        /// <summary>
+        /// Mũi mới. st khác null là mũi theo kiểu khác (Lưu Quang): không đếm vào loạt Liên Xạ, không phải mũi kết, cỡ st.Size, trần riêng cap;
+        /// người gọi đặt độ cao, độ hạ sau
+        /// </summary>
+        Shaft TakeShaft(Game g, double id, double dir, double ox, double oy, double ux, double uy, bool player, float v, float age0, KiStyle st = null, int cap = 0)
         {
             var s = LX; float unit = Unit();
-            if (shafts.Count >= s.maxShafts)
+            int same = 0; foreach (var x in shafts) if (x.St == st) same++;
+            if (same >= (st == null ? s.maxShafts : Mathf.Max(1, cap)))
             {
-                // Đầy: bỏ mũi đã dừng cũ nhất, không có thì bỏ mũi mới
-                int at = shafts.FindIndex(x => x.End >= 0); if (at < 0) return null;
+                // Đầy: bỏ mũi đã dừng cũ nhất cùng kiểu, không có thì bỏ mũi mới
+                int at = shafts.FindIndex(x => x.End >= 0 && x.St == st); if (at < 0) return null;
                 FreeShaft(shafts[at]); shafts.RemoveAt(at);
             }
             if (shafts.Count == 0 && lxAura < 0) KiGrads();
-            bool fin = true, up = false; int lane = 0;
-            if (player) fin = LxRelease(out up, out lane);
+            bool fin = st == null, up = false; int lane = 0;
+            if (player && st == null) fin = LxRelease(out up, out lane);
             var sh = shaftFree.Count > 0 ? shaftFree.Pop() : new Shaft();
             sh.Id = id; sh.Dir = dir; sh.Ox = ox; sh.Oy = oy; sh.Ux = ux; sh.Uy = uy; sh.Hx = ox; sh.Hy = oy; sh.Flown = 0; sh.V = Mathf.Max(1, v); sh.Age0 = age0;
-            sh.Fin = fin; sh.Up = up; sh.Player = player; sh.Scale = fin ? (up ? s.finisherUpScale : s.finisherScale) : 1;
+            sh.St = st; sh.Drop = 0; sh.Tier = 0; sh.Owner = 0;
+            sh.Fin = fin; sh.Up = up; sh.Player = player; sh.Scale = st != null ? st.Size : fin ? (up ? s.finisherUpScale : s.finisherScale) : 1;
             sh.Lift = s.arrowHeight + lane * s.laneStep; sh.Lift0 = player && g.Player != null ? (g.Riding ? s.mountLift : s.footLift) + lane * s.laneStep : sh.Lift;
             sh.Age = 0; sh.End = -1; sh.Ring2T = -1; sh.Phase = R01() * 6.283f; sh.Phase2 = R01() * 6.283f; sh.Seen = true; sh.Pierce = false;
-            sh.Rib = TakeRibbon(fin ? gFinGlow : gRibGlow, fin ? gFinCore : gRibCore, gRibWisp, RIB_TAPER);
+            sh.Rib = st != null ? TakeRibbon(st.Glow, st.CoreG, st.Wisp, RIB_TAPER) : TakeRibbon(fin ? gFinGlow : gRibGlow, fin ? gFinCore : gRibCore, gRibWisp, RIB_TAPER);
             sh.NSpiral = fin && FxLevel.Cur != FxLevel.THAP ? Mathf.Clamp(s.spiralCount, 0, sh.Spiral.Length) : 0;
             for (int i = 0; i < sh.NSpiral; i++) sh.Spiral[i] = TakeLine(gSpiral, gSpiralGlow, s.spiralWidth * 0.45f * unit * sh.Scale, s.spiralWidth * unit * sh.Scale, SPIRAL_TAPER);
             sh.Shadow = TakeTile(matAlpha); sh.Glow = TakeTile(matAdd); sh.Core = TakeTile(matAdd); sh.Halo = TakeTile(matAdd); sh.Ring = TakeTile(matAdd);
@@ -249,8 +269,16 @@ namespace LacKiem.Runtime
             shaftGone.Clear();
             foreach (var kv in live) if (!kv.Value.Seen) shaftGone.Add(kv.Key);
             foreach (var id in shaftGone) { EndShaft(live[id]); live.Remove(id); }
+            // Mũi Lưu Quang (cùng kho mũi, LightningFx.LuuQuang.cs) theo đạn của lõi trước khi vẽ
+            LqTrack();
             for (int i = shafts.Count - 1; i >= 0; i--)
-                if (!StepShaft(shafts[i], s, dt, unit)) { var sh = shafts[i]; if (sh.Id >= 0 && live.TryGetValue(sh.Id, out var lv) && lv == sh) live.Remove(sh.Id); FreeShaft(sh); shafts.RemoveAt(i); }
+                if (!StepShaft(shafts[i], s, dt, unit))
+                {
+                    var sh = shafts[i];
+                    if (sh.Id >= 0 && live.TryGetValue(sh.Id, out var lv) && lv == sh) live.Remove(sh.Id);
+                    if (sh.Id >= 0 && lqLive.TryGetValue(sh.Id, out var lq) && lq == sh) lqLive.Remove(sh.Id);
+                    FreeShaft(sh); shafts.RemoveAt(i);
+                }
             for (int i = kiHits.Count - 1; i >= 0; i--)
                 if (!StepKiHit(kiHits[i], s, dt, unit)) { FreeKiHit(kiHits[i]); kiHits.RemoveAt(i); }
             StepAura(g, s, dt, unit);
@@ -259,9 +287,10 @@ namespace LacKiem.Runtime
             LqStep(dt);
         }
 
-        /// <summary>Độ cao của mũi ở quãng d ô tính từ gốc bắn</summary>
+        /// <summary>Độ cao của mũi ở quãng d ô tính từ gốc bắn (mũi Lưu Quang hạ thẳng Drop cm mỗi ô, thấp nhất minLift)</summary>
         static float LiftAt(Shaft sh, double d)
         {
+            if (sh.St != null) return Mathf.Max(LQ.minLift, sh.Lift0 - (float)d * sh.Drop);
             float k = Mathf.Clamp01((float)d / Mathf.Max(0.1f, LX.liftSettle));
             return Mathf.Lerp(sh.Lift0, sh.Lift, k * k * (3 - 2 * k));
         }
@@ -272,7 +301,7 @@ namespace LacKiem.Runtime
         /// </summary>
         Vector3 RibAt(Shaft sh, double d, float unit, LienXaFxSettings s, Vector3 pA, float ph, float k)
         {
-            float env = Mathf.Clamp01((float)d / Mathf.Max(0.05f, s.waveRise)); env = env * env * (3 - 2 * env);
+            float env = Mathf.Clamp01((float)d / Mathf.Max(0.05f, s.waveRise)); env = env * env * (3 - 2 * env); k *= sh.St?.Wave ?? 1;
             float w = (float)(d / Mathf.Max(0.2f, s.waveLength)) * 6.2832f;
             float lat = s.waveAmp * Iso.GROUND * env * k * Mathf.Sin(sh.Phase + ph + w), up = s.waveLift * unit * env * k * Mathf.Sin(sh.Phase2 + ph * 0.7f + w * 0.8f);
             return SimW(sh.Ox + sh.Ux * d, sh.Oy + sh.Uy * d, LiftAt(sh, d), unit) + Iso.Tilt * (pA * lat + Vector3.up * up);
@@ -309,7 +338,10 @@ namespace LacKiem.Runtime
             if (ended && tGlow >= head && tWisp >= head && sh.Age - sh.End > 0.05f && sh.Age > Mathf.Max(s.pathRingLife, s.shockLife, s.muzzleRingLife) + 0.05f) return false;
             int ord = Iso.Order(sh.Hx, sh.Hy, 11);
             var dirL = LocalDir(sh.Ux, sh.Uy); var pA = Vector3.Cross(dirL, Vector3.up).normalized;
-            float sc = sh.Scale, rs = sh.Fin ? s.finisherRibbon : 1;
+            float sc = sh.Scale, rs = sh.Fin ? s.finisherRibbon : sh.St?.Size ?? 1;
+            // Màu theo kiểu mũi (Lưu Quang vàng kim) hay theo bảng Liên Xạ
+            var st = sh.St; Color cCore = sh.Fin ? s.finisherCore : st?.Core ?? s.coreColor, cTip = sh.Fin ? s.finisherGlow : st?.Tip ?? s.tipGlow;
+            Color cShadow = st?.Shadow ?? s.shadowColor, cRing = st?.Ring ?? s.ringColor, cGround = sh.Fin ? s.finisherGlow : st?.Ground ?? s.ribbonColor;
             // Dải khói lam nét cọ, sợi tím quấn lệch pha nửa vòng, vệt lõi trắng mảnh
             var r = sh.Rib;
             int ng = RibPoints(sh, r.P[0], head, tGlow, unit, s, pA, 0, 1);
@@ -343,20 +375,20 @@ namespace LacKiem.Runtime
             float len = s.headLength * unit * sc * lk, wid = s.headWidth * unit * sc;
             float gl = len * s.glowLength, gw = wid * s.glowWidth;
             Bill(sh.Shadow, H - (Vector3)(sd * (gl * 0.42f)) + new Vector3(0, 0, 0.01f), 1, ang, gl * 0.95f, gw * 0.75f);
-            Tint(sh.Shadow.R, texDot, s.shadowColor, hk, 1, ord);
+            Tint(sh.Shadow.R, texDot, cShadow, hk, 1, ord);
             Bill(sh.Glow, H - (Vector3)(sd * (gl * 0.42f)), 1, ang, gl, gw);
-            Tint(sh.Glow.R, texDot, sh.Fin ? s.finisherGlow : s.tipGlow, 0.8f * hk, s.glowBoost, ord + 1, s.glowDarken);
+            Tint(sh.Glow.R, texDot, cTip, 0.8f * hk, s.glowBoost, ord + 1, s.glowDarken);
             Bill(sh.Core, H - (Vector3)(sd * (len * 0.5f)), 1, ang, len, wid);
-            Tint(sh.Core.R, texDrop, sh.Fin ? s.finisherCore : s.coreColor, hk, sh.Fin ? s.finisherBoost : s.coreBoost, ord + 2);
+            Tint(sh.Core.R, texDrop, cCore, hk, sh.Fin ? s.finisherBoost : s.coreBoost, ord + 2);
             float fl = 0.85f + 0.15f * Mathf.Sin(sh.Age * 47 + sh.Phase);
             Bill(sh.Halo, H + new Vector3(0, 0, -0.02f), wid * 2.6f * fl);
-            Tint(sh.Halo.R, texFlare, sh.Fin ? s.finisherCore : s.coreColor, 0.85f * hk, s.coreBoost, ord + 3);
+            Tint(sh.Halo.R, texFlare, cCore, 0.85f * hk, s.coreBoost, ord + 3);
             // Vệt sáng hắt xuống đất dưới đầu luồng (thay Light 2D)
             if (sh.Light != null)
             {
                 double lx = sh.Ox + sh.Ux * (head - 0.5), ly = sh.Oy + sh.Uy * (head - 0.5);
                 Flat(sh.Light, GroundW(lx, ly), 0.8f * Iso.GROUND * sc, (float)(Math.Atan2(sh.Uy, sh.Ux) * Mathf.Rad2Deg), 1.8f, 0.5f);
-                Tint(sh.Light.R, texDot, sh.Fin ? s.finisherGlow : s.ribbonColor, 0.3f * hk, 1, Iso.Order(lx - 1, ly - 1, 2));
+                Tint(sh.Light.R, texDot, cGround, 0.3f * hk, 1, Iso.Order(lx - 1, ly - 1, 2));
             }
             // Vòng gió dẹt vuông góc hướng bay: ở miệng cung lúc rời dây, và một vòng khi đầu luồng qua quãng pathRingAt
             int mo = Iso.Order(sh.Ox, sh.Oy, 30);
@@ -366,7 +398,7 @@ namespace LacKiem.Runtime
                 {
                     var at = RibAt(sh, 0.45 + 0.3 * rk, unit, s, pA, 0, 1);
                     Across(sh.Ring, at, dirL, Mathf.Lerp(s.muzzleRingFrom, s.muzzleRingTo, EaseOut(rk)) * unit * sc);
-                    Tint(sh.Ring.R, texWindRing, sh.Fin ? s.finisherCore : s.ringColor, s.ringColor.a * (1 - rk), 1.3f, mo + 1, 0.15f);
+                    Tint(sh.Ring.R, texWindRing, sh.Fin ? s.finisherCore : cRing, cRing.a * (1 - rk), 1.3f, mo + 1, 0.15f);
                 }
                 else if (sh.Ring.R.enabled) sh.Ring.R.enabled = false;
             }
@@ -378,7 +410,7 @@ namespace LacKiem.Runtime
                 {
                     var at = RibAt(sh, s.pathRingAt, unit, s, pA, 0, 1);
                     Across(sh.Ring2, at, dirL, Mathf.Lerp(s.pathRingFrom, s.pathRingTo, EaseOut(rk)) * unit * sc);
-                    Tint(sh.Ring2.R, texWindRing, s.ringColor, s.ringColor.a * 0.8f * (1 - rk) * (1 - rk), 1.2f, Iso.Order(sh.Ox + sh.Ux * s.pathRingAt, sh.Oy + sh.Uy * s.pathRingAt, 30), 0.15f);
+                    Tint(sh.Ring2.R, texWindRing, cRing, cRing.a * 0.8f * (1 - rk) * (1 - rk), 1.2f, Iso.Order(sh.Ox + sh.Ux * s.pathRingAt, sh.Oy + sh.Uy * s.pathRingAt, 30), 0.15f);
                 }
                 else if (sh.Ring2.R.enabled) sh.Ring2.R.enabled = false;
             }

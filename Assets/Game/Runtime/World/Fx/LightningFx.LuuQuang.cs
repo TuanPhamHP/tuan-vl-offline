@@ -7,20 +7,20 @@ using UnityEngine;
 namespace LacKiem.Runtime
 {
     /// <summary>
-    /// Dương Gia Lưu Quang Tuyệt Ảnh Tiễn (jx744, chủ dự án giao 29/12/2026; bản 3 cùng ngày theo video JX2 và mã máy chủ): kim kiếm khí hệ Kim
-    /// như sao băng, bóng mờ "Tuyệt Ảnh", theo đúng nhịp sim. Lõi ra đòn 4 giây (chia tốc đánh); từ giây thứ nhất, cứ 0,22 giây một đợt, 9 đợt
-    /// nối đuôi nhau (SkillDef.Beats), mỗi đợt 2 tới 4 kim song song cách nhau 0,6 ô, các đợt lệch làn 0,2 ô (SkillDef.Count, Lane, LaneStep:
-    /// MissleGenerateOrder 6 và MisslesForm 0 của JX2), 45 ô mỗi giây; cả lần tung 18 tới 36 kim như mô tả JX2. Hai tầng (SkillDef.Ups, sim gieo
-    /// theo cấp chiêu cộng May Mắn): Lưu Quang Tứ Tán (8 tới 15 phần trăm từ cấp 3, cộng thẳng 165) và Quang Duệ Ảnh Đao (3 tới 5 phần trăm ở
-    /// cấp 6, 7, cộng thẳng 330), thay cả lần tung như chiêu con của JX2. Phần này chỉ đọc đạn và sự kiện.
-    /// - Mỗi đợt rời dây: vầng cung trăng khuyết lam băng trắng ở độ cao rời dây, co về trước rồi bung ra trong 0,15 giây, vệt lóe ngang qua tâm.
-    /// - Kim: thân kim trắng chói (cộng sáng đẩy quá 1), viền xanh đậm, vệt đuôi trắng sang lam băng, hai bóng mờ bám sau, hạt sao rơi lại dọc
-    ///   đường bay; người bắn nhảy khỏi ngựa lên cao nên kim rời dây ở khoảng 4,3 m rồi hạ chéo xuống chỗ mục tiêu như sao băng (hình bay JX2 rơi từ 240
-    ///   điểm, mỗi khung hạ 24 điểm).
-    /// - Trúng: kim đầu của mỗi đợt vào một mục tiêu có lóe trắng lớn (khối sáng to hơn người, sao tám cánh) như video JX2, cộng lóe chữ thập (X,
-    ///   + xen kẽ), tia kim theo hướng bay, quầng lam đọng, vệt lóe trên đất mờ dần (dư âm). Khi lên tầng Tứ Tán: vệt sáng bật ra các hướng; khi
-    ///   lên tầng Ảnh Đao: sóng lưỡi trăng khuyết bạc trắng chém ngang qua mỗi mục tiêu mỗi đợt.
-    /// Người chơi ảo, đấu thủ bắn một đợt tỏa quạt (Game.Duel, Game.Party dồn nhịp) nên kim của họ không có tầng, vầng cung đặt ở chỗ bắn.
+    /// Dương Gia Lưu Quang Tuyệt Ảnh Tiễn (jx744, chủ dự án giao 29/12/2026; bản 3 cùng ngày theo video JX2 và mã máy chủ): theo đúng nhịp sim.
+    /// Lõi ra đòn 4 giây (chia tốc đánh); từ giây thứ nhất, cứ 0,22 giây một đợt, 9 đợt nối đuôi nhau (SkillDef.Beats), mỗi đợt 2 tới 4 mũi song
+    /// song cách nhau 0,6 ô, các đợt lệch làn 0,2 ô (SkillDef.Count, Lane, LaneStep: MissleGenerateOrder 6 và MisslesForm 0 của JX2), 45 ô mỗi
+    /// giây; cả lần tung 18 tới 36 mũi như mô tả JX2. Hai tầng (SkillDef.Ups, sim gieo theo cấp chiêu cộng May Mắn): Lưu Quang Tứ Tán (8 tới 15
+    /// phần trăm từ cấp 3, cộng thẳng 165) và Quang Duệ Ảnh Đao (3 tới 5 phần trăm ở cấp 6, 7, cộng thẳng 330), thay cả lần tung như chiêu con
+    /// của JX2. Phần này chỉ đọc đạn và sự kiện.
+    /// - Mũi: chính hình mũi Liên Xạ Thuật bản 5 đã duyệt (giọt năng lượng có lõi, dải khói nét cọ, vệt lõi, sợi quấn, đường bay lượn, vòng gió),
+    ///   thu nhỏ và đổi sang tông vàng kim (chủ dự án chốt 29/12/2026): cùng Shaft, StepShaft của LightningFx.LienXa.cs với KiStyle vàng kim.
+    ///   Người bắn nhảy khỏi ngựa lên cao nên mũi rời dây ở khoảng 4,3 m rồi hạ thẳng chéo xuống chỗ mục tiêu (hình bay JX2 rơi từ 240 điểm).
+    /// - Mỗi đợt rời dây: vầng cung trăng khuyết vàng kim ở độ cao rời dây, co về trước rồi bung ra trong 0,15 giây, vệt lóe ngang qua tâm.
+    /// - Trúng: mũi đầu của mỗi đợt vào một mục tiêu có lóe lớn trắng vàng (khối sáng to hơn người, sao tám cánh) như video JX2, cộng lóe chữ
+    ///   thập, tia theo hướng bay, quầng vàng đọng, vệt lóe trên đất mờ dần (dư âm). Khi lên tầng Tứ Tán: vệt sáng bật ra các hướng; khi lên tầng
+    ///   Ảnh Đao: sóng lưỡi trăng khuyết chém ngang qua mỗi mục tiêu mỗi đợt.
+    /// Người chơi ảo, đấu thủ bắn một đợt tỏa quạt (Game.Duel, Game.Party dồn nhịp) nên mũi của họ không có tầng, vầng cung đặt ở chỗ bắn.
     /// </summary>
     public sealed partial class LightningFx
     {
@@ -32,21 +32,12 @@ namespace LacKiem.Runtime
         /// </summary>
         public static int DevTier;
 
-        sealed class Needle
-        {
-            public double Id, Owner, Dir, Ox, Oy, Ux, Uy, Hx, Hy, Flown, LastD;
-            /// <summary>Độ cao lúc rời dây, tuổi, tuổi lúc dừng (âm là đang bay), tuổi ảo lúc rời dây, tốc (ô mỗi giây)</summary>
-            public float Lift0, Age, End, Age0, V, Phase; public int Sparkles, Tier; public bool Seen, Pierce;
-            /// <summary>Độ hạ của kim (cm mỗi ô): kim người chơi hạ từ độ cao rời dây tới aimLift ở quãng tới mục tiêu</summary>
-            public float Drop;
-            public Ribbon Rib; public Tile Shadow, Glow, Core; public readonly Tile[] Ghost = new Tile[2]; public int NGhost;
-        }
-        readonly Dictionary<double, Needle> lqLive = new Dictionary<double, Needle>();
-        readonly List<Needle> needles = new List<Needle>();
-        readonly Stack<Needle> needleFree = new Stack<Needle>();
+        /// <summary>Mũi Lưu Quang đang bay theo id đạn của lõi (Shaft kiểu lqStyle trong kho mũi chung của Liên Xạ)</summary>
+        readonly Dictionary<double, Shaft> lqLive = new Dictionary<double, Shaft>();
         readonly List<double> lqGone = new List<double>();
         readonly Dictionary<double, float> lqOwnerT = new Dictionary<double, float>();
-        readonly Gradient gLqCore = new Gradient(), gLqGlow = new Gradient();
+        /// <summary>Kiểu mũi vàng kim (dựng lại theo LuuQuangFxSettings khi chưa có mũi nào đang bay, để chỉnh Inspector thấy ngay)</summary>
+        readonly KiStyle lqStyle = new KiStyle();
 
         /// <summary>Tầng của lần tung đang chạy (người chơi), tầng gieo trước CastEvent, đồng hồ riêng, giây từ lúc tung, quãng tới mục tiêu (ô)</summary>
         int lqTier, lqTierNext; float lqClock, lqCast = -1, lqCastDur = 4, lqAim = 4;
@@ -55,19 +46,20 @@ namespace LacKiem.Runtime
         sealed class LqFx
         {
             public int Kind; public double X, Y, Ux, Uy, Mx, My; public Vector3 At; public Vector2 Sd; public float Age, Life, Dir, Seed; public bool Plus;
-            /// <summary>A lóe chữ thập (vầng cung, lưỡi), B quầng, C vệt đất; D khối sáng trắng lớn, E sao tám cánh (kim đầu của đợt trúng)</summary>
+            /// <summary>A lóe chữ thập (vầng cung, lưỡi), B quầng, C vệt đất; D khối sáng lớn, E sao tám cánh (mũi đầu của đợt trúng)</summary>
             public Tile A, B, C, D, E;
         }
         readonly List<LqFx> lqFx = new List<LqFx>();
         readonly Stack<LqFx> lqFxFree = new Stack<LqFx>();
 
-        void LqGrads()
+        /// <summary>Màu, cỡ của kiểu mũi vàng kim theo LuuQuangFxSettings (hình, độ dài dải, đời dải lấy của Liên Xạ bản 5)</summary>
+        void LqLook()
         {
-            var s = LQ;
-            gLqGlow.SetKeys(new[] { new GradientColorKey(s.trailHeadColor, 0), new GradientColorKey(s.trailMidColor, 0.4f), new GradientColorKey(s.trailTailColor, 1) },
-                            new[] { new GradientAlphaKey(s.trailHeadColor.a, 0), new GradientAlphaKey(s.trailMidColor.a, 0.4f), new GradientAlphaKey(s.trailTailColor.a, 1) });
-            gLqCore.SetKeys(new[] { new GradientColorKey(s.coreColor, 0), new GradientColorKey(s.glowColor, 0.45f), new GradientColorKey(s.deepColor, 0.85f) },
-                            new[] { new GradientAlphaKey(1, 0), new GradientAlphaKey(0.6f, 0.45f), new GradientAlphaKey(0, 0.85f) });
+            var s = LQ; var k = lqStyle;
+            k.Size = s.size; k.Wave = s.wave; k.Core = s.coreColor; k.Tip = s.glowColor; k.Shadow = s.shadowColor; k.Ring = s.ringColor; k.Ground = s.ribbonColor;
+            Keys(k.Glow, s.ribbonHead, s.ribbonColor, s.ribbonTail, 0.3f);
+            Keys(k.CoreG, s.coreColor, Al(s.glowColor, 0.7f), Al(s.glowColor, 0), 0.4f);
+            Keys(k.Wisp, Al(s.wispColor, s.wispColor.a * 0.5f), s.wispColor, Al(s.wispColor, 0), 0.35f);
         }
 
         /// <summary>Lưu Quang đang trong lần tung của người chơi (cho mũi trúng giữa hai khung không kịp thấy)</summary>
@@ -78,7 +70,7 @@ namespace LacKiem.Runtime
             var p = g.Player;
             lqTier = DevTier > 0 ? DevTier : lqTierNext; lqTierNext = 0; DevTier = 0;
             lqCast = 0; lqCastDur = (float)Math.Max(0.5, p.CastDur); lqOwnerT.Remove(p.Id);
-            // Quãng tới mục tiêu lúc tung: kim hạ chéo từ độ cao rời dây tới đúng chỗ đó (không có mục tiêu thì 4 ô)
+            // Quãng tới mục tiêu lúc tung: mũi hạ chéo từ độ cao rời dây tới đúng chỗ đó (không có mục tiêu thì 4 ô)
             lqAim = 4;
             foreach (var m in g.Mobs) if (m.Id == p.Target) { lqAim = Mathf.Clamp((float)Math.Sqrt((m.X - p.X) * (m.X - p.X) + (m.Y - p.Y) * (m.Y - p.Y)), 1.2f, 8f); break; }
         }
@@ -92,55 +84,29 @@ namespace LacKiem.Runtime
         /// <summary>Jx2FxView bỏ hình ra chiêu gốc JX2 của chiêu này (Lưu Quang: fx0342 là bao sáng trắng tím trùm người cưỡi, vầng cung thay lúc mỗi đợt rời dây)</summary>
         public static bool OwnsCast(string skill) => skill == LUUQUANG && !LQ.keepJx2Fly;
 
-        static float LqLift(Needle n, double d) => Mathf.Max(LQ.minLift, n.Lift0 - (float)d * n.Drop);
-
-        Needle TakeNeedle(Game g, double id, double owner, double dir, double ox, double oy, double ux, double uy, float v, float age0)
+        /// <summary>Mũi Lưu Quang mới: Shaft kiểu vàng kim, độ cao rời dây, độ hạ chéo tới mục tiêu, tầng, vầng cung của đợt</summary>
+        Shaft TakeLq(Game g, double id, double owner, double dir, double ox, double oy, double ux, double uy, float v, float age0)
         {
-            var s = LQ; float unit = Unit();
-            if (needles.Count >= s.maxNeedles)
-            {
-                int at = needles.FindIndex(x => x.End >= 0); if (at < 0) return null;
-                FreeNeedle(needles[at]); needles.RemoveAt(at);
-            }
-            if (needles.Count == 0) LqGrads();
+            var s = LQ;
             bool player = g.Player != null && owner == g.Player.Id;
-            var n = needleFree.Count > 0 ? needleFree.Pop() : new Needle();
-            n.Id = id; n.Owner = owner; n.Dir = dir; n.Ox = ox; n.Oy = oy; n.Ux = ux; n.Uy = uy; n.Hx = ox; n.Hy = oy; n.Flown = 0; n.LastD = 0.3;
-            n.Lift0 = player && !g.Riding ? s.footLift : s.mountLift; n.Age = 0;
+            if (lqLive.Count == 0) LqLook();
+            var sh = TakeShaft(g, id, dir, ox, oy, ux, uy, player, v, age0, lqStyle, s.maxNeedles);
+            if (sh == null) return null;
+            sh.Owner = owner;
+            sh.Lift0 = player && !g.Riding ? s.footLift : s.mountLift; sh.Lift = sh.Lift0;
             // Người chơi cưỡi ngựa: hình JX2 nhảy bật ra sau lưng ngựa nên chỗ rời dây lùi mountBack ô (tuổi ảo cộng thêm cho dải khói khớp)
             float mb = player && g.Riding ? Mathf.Max(0, s.mountBack) : 0;
-            if (mb > 0) { n.Ox -= ux * mb; n.Oy -= uy * mb; n.Hx = n.Ox; n.Hy = n.Oy; }
-            n.Drop = player ? Mathf.Max(0, n.Lift0 - s.aimLift) / Mathf.Max(1, lqAim + mb) : s.dropPerTile; n.End = -1; n.V = Mathf.Max(1, v); n.Age0 = age0 + mb / n.V; n.Phase = R01() * 6.283f; n.Seen = true; n.Pierce = false; n.Tier = 0;
-            int lvl = FxLevel.Cur;
-            n.Sparkles = lvl == FxLevel.CAO ? s.sparkles - (((long)Math.Abs(id)) % 2 == 1 ? 1 : 0) : lvl == FxLevel.TB ? Math.Min(1, s.sparkles) : 0;
-            n.Rib = TakeRibbon(gLqGlow, gLqCore, null, RIB_TAPER);
-            n.Shadow = TakeTile(matAlpha); n.Glow = TakeTile(matAdd); n.Core = TakeTile(matAdd);
-            n.NGhost = lvl == FxLevel.THAP ? 0 : lvl == FxLevel.TB ? Mathf.Min(1, s.ghostCount) : Mathf.Clamp(s.ghostCount, 0, n.Ghost.Length);
-            for (int i = 0; i < n.NGhost; i++) n.Ghost[i] = TakeTile(matAdd);
-            needles.Add(n);
-            LqVolley(g, n, player);
-            return n;
-        }
-
-        void FreeNeedle(Needle n)
-        {
-            FreeRibbon(ref n.Rib); FreeTile(ref n.Shadow); FreeTile(ref n.Glow); FreeTile(ref n.Core);
-            for (int i = 0; i < n.Ghost.Length; i++) FreeTile(ref n.Ghost[i]);
-            needleFree.Push(n);
-        }
-
-        void EndNeedle(Needle n)
-        {
-            if (n.End >= 0) return;
-            n.End = n.Age;
-            n.Flown = Math.Max(0, (n.Hx - n.Ox) * n.Ux + (n.Hy - n.Oy) * n.Uy);
+            if (mb > 0) { sh.Ox -= ux * mb; sh.Oy -= uy * mb; sh.Hx = sh.Ox; sh.Hy = sh.Oy; sh.Age0 += mb / sh.V; }
+            sh.Drop = player ? Mathf.Max(0, sh.Lift0 - s.aimLift) / Mathf.Max(1, lqAim + mb) : s.dropPerTile;
+            LqVolley(g, sh, player);
+            return sh;
         }
 
         /// <summary>
-        /// Kim mới của một người bắn: cách kim trước của người đó hơn 0,06 giây là đợt mới (cả đợt sinh cùng một nhịp sim; hai đợt cách nhau 0,22
-        /// giây chia tốc đánh), có vầng cung ở độ cao rời dây; kim của người chơi nhận tầng của lần tung ở mọi đợt (tầng thay cả lần tung như sim)
+        /// Mũi mới của một người bắn: cách mũi trước của người đó hơn 0,06 giây là đợt mới (cả đợt sinh cùng một nhịp sim; hai đợt cách nhau 0,22
+        /// giây chia tốc đánh), có vầng cung ở độ cao rời dây; mũi của người chơi nhận tầng của lần tung ở mọi đợt (tầng thay cả lần tung như sim)
         /// </summary>
-        void LqVolley(Game g, Needle n, bool player)
+        void LqVolley(Game g, Shaft n, bool player)
         {
             bool fresh = !lqOwnerT.TryGetValue(n.Owner, out float last) || lqClock - last > 0.06f;
             lqOwnerT[n.Owner] = lqClock;
@@ -148,11 +114,11 @@ namespace LacKiem.Runtime
             if (!fresh) return;
             double cx = n.Ox, cy = n.Oy;
             if (player) { cx = g.Player.X; cy = g.Player.Y; }
-            LqArc(cx, cy, n.Ux, n.Uy, LqLift(n, (cx - n.Ox) * n.Ux + (cy - n.Oy) * n.Uy + LQ.crescentForward));
+            LqArc(cx, cy, n.Ux, n.Uy, LiftAt(n, (cx - n.Ox) * n.Ux + (cy - n.Oy) * n.Uy + LQ.crescentForward));
         }
 
-        /// <summary>Kim của người chơi trúng giữa hai khung (sinh rồi trúng trong cùng nhịp): dựng kim đã dừng theo làn suy từ chỗ trúng</summary>
-        Needle LqGhost(FxEvent fe, Game g)
+        /// <summary>Mũi của người chơi trúng giữa hai khung (sinh rồi trúng trong cùng nhịp): dựng mũi đã dừng theo làn suy từ chỗ trúng</summary>
+        Shaft LqGhost(FxEvent fe, Game g)
         {
             var p = g.Player;
             if (!LqActive || p.Hp <= 0) return null;
@@ -160,13 +126,13 @@ namespace LacKiem.Runtime
             if (da > 4 * Math.PI / 180) return null;
             double ux = Math.Cos(fe.Dir), uy = Math.Sin(fe.Dir), lat = (fe.X - p.X) * -uy + (fe.Y - p.Y) * ux, dist = Math.Max(0.5, (fe.X - p.X) * ux + (fe.Y - p.Y) * uy);
             float v = (float)LacKiem.Data.Skills.ProjV(LacKiem.Data.Skills.SKILL[LUUQUANG]);
-            return TakeNeedle(g, -1, p.Id, fe.Dir, p.X - uy * lat, p.Y + ux * lat, ux, uy, v, (float)(dist / v));
+            return TakeLq(g, -1, p.Id, fe.Dir, p.X - uy * lat, p.Y + ux * lat, ux, uy, v, (float)(dist / v));
         }
 
-        /// <summary>Đạn trúng khớp kim Lưu Quang: cùng hướng (cả đợt cùng hướng) và gần làn nhất; không có thì kim dựng lại cho người chơi</summary>
+        /// <summary>Đạn trúng khớp mũi Lưu Quang: cùng hướng (cả đợt cùng hướng) và gần làn nhất; không có thì mũi dựng lại cho người chơi</summary>
         bool LqSpark(FxEvent fe, Game g, bool ghost)
         {
-            Needle best = null;
+            Shaft best = null;
             if (!ghost)
             {
                 double bd = 1e9;
@@ -181,15 +147,15 @@ namespace LacKiem.Runtime
             else { best = LqGhost(fe, g); if (best == null) return false; }
             double t = Math.Max(0.2, (fe.X - best.Ox) * best.Ux + (fe.Y - best.Oy) * best.Uy - 0.2);
             double ex = best.Ox + best.Ux * t, ey = best.Oy + best.Uy * t;
-            if (!best.Pierce) { best.Hx = ex; best.Hy = ey; EndNeedle(best); if (best.Id >= 0) lqLive.Remove(best.Id); }
-            LqHit(ex, ey, LqLift(best, t), best.Ux, best.Uy, fe.X, fe.Y, best.Tier);
+            if (!best.Pierce) { best.Hx = ex; best.Hy = ey; EndShaft(best); if (best.Id >= 0) lqLive.Remove(best.Id); }
+            LqHit(ex, ey, LiftAt(best, t), best.Ux, best.Uy, fe.X, fe.Y, best.Tier);
             return true;
         }
 
-        void LqStep(float dt)
+        /// <summary>Mỗi khung trước khi vẽ kho mũi (KiStep): theo đạn Lưu Quang của lõi, dựng mũi mới, cập nhật đầu mũi, mũi mất đạn thì dừng</summary>
+        void LqTrack()
         {
             var g = game; var s = LQ; float unit = Unit();
-            lqClock += dt; if (lqCast >= 0) { lqCast += dt; if (lqCast > lqCastDur + 3) lqCast = -1; }
             foreach (var kv in lqLive) kv.Value.Seen = false;
             if (g != null && g.Projs.Count > 0)
                 foreach (var pr in g.Projs)
@@ -201,7 +167,7 @@ namespace LacKiem.Runtime
                         double ux = pr.Vx / v, uy = pr.Vy / v, fly = pr.Skill.Fly.HasValue ? pr.Skill.Range * pr.Skill.Fly.Value : pr.Skill.Range + 1.2;
                         double back = Math.Min(fly, Math.Max(0, fly - pr.Left)), ox = pr.X - ux * back, oy = pr.Y - uy * back;
                         if (!OnScreen(SimW(ox, oy, s.mountLift, unit), 0.4f) && !OnScreen(SimW(pr.X, pr.Y, s.minLift, unit), 0.4f)) continue;
-                        n = TakeNeedle(g, pr.Id, pr.Owner, JsMath.Atan2(pr.Vy, pr.Vx), ox, oy, ux, uy, (float)v, (float)(back / v));
+                        n = TakeLq(g, pr.Id, pr.Owner, JsMath.Atan2(pr.Vy, pr.Vx), ox, oy, ux, uy, (float)v, (float)(back / v));
                         if (n == null) continue;
                         lqLive[pr.Id] = n;
                     }
@@ -210,68 +176,16 @@ namespace LacKiem.Runtime
                 }
             lqGone.Clear();
             foreach (var kv in lqLive) if (!kv.Value.Seen) lqGone.Add(kv.Key);
-            foreach (var id in lqGone) { EndNeedle(lqLive[id]); lqLive.Remove(id); }
-            for (int i = needles.Count - 1; i >= 0; i--)
-                if (!StepNeedle(needles[i], s, dt, unit)) { var n = needles[i]; if (n.Id >= 0 && lqLive.TryGetValue(n.Id, out var lv) && lv == n) lqLive.Remove(n.Id); FreeNeedle(n); needles.RemoveAt(i); }
+            foreach (var id in lqGone) { EndShaft(lqLive[id]); lqLive.Remove(id); }
+        }
+
+        /// <summary>Mỗi khung sau khi vẽ kho mũi: đồng hồ riêng, vầng cung, lóe trúng, lưỡi Ảnh Đao</summary>
+        void LqStep(float dt)
+        {
+            var s = LQ; float unit = Unit();
+            lqClock += dt; if (lqCast >= 0) { lqCast += dt; if (lqCast > lqCastDur + 3) lqCast = -1; }
             for (int i = lqFx.Count - 1; i >= 0; i--)
                 if (!StepLqFx(lqFx[i], s, dt, unit)) { FreeLqFx(lqFx[i]); lqFx.RemoveAt(i); }
-        }
-
-        /// <summary>Chỗ trên dải ở quãng d ô: đường bay của sim hạ dần như sao băng, cộng độ lượn lên xuống (ánh sáng chảy), không lượn ngang</summary>
-        Vector3 NeedleAt(Needle n, double d, float unit, LuuQuangFxSettings s)
-        {
-            float env = Mathf.Clamp01((float)d / 0.8f), w = (float)(d / Mathf.Max(0.2f, s.waveLength)) * 6.2832f;
-            return SimW(n.Ox + n.Ux * d, n.Oy + n.Uy * d, LqLift(n, d) + s.waveLift * env * Mathf.Sin(n.Phase + w), unit);
-        }
-
-        int NeedlePoints(Needle n, Vector3[] p, double head, double tail, float unit, LuuQuangFxSettings s)
-        {
-            double len = head - tail; if (len < 0.03) return 0;
-            int cnt = Mathf.Clamp(Mathf.CeilToInt((float)(len / 0.35)) + 2, 3, p.Length);
-            for (int i = 0; i < cnt; i++) p[i] = NeedleAt(n, head - len * i / (cnt - 1), unit, s);
-            return cnt;
-        }
-
-        bool StepNeedle(Needle n, LuuQuangFxSettings s, float dt, float unit)
-        {
-            n.Age += dt;
-            bool ended = n.End >= 0;
-            double head = ended ? n.Flown : Math.Max(0, (n.Hx - n.Ox) * n.Ux + (n.Hy - n.Oy) * n.Uy);
-            float ageV = n.Age + n.Age0;
-            // Đuôi của dải bạc, vệt lõi: điểm kim đi qua lâu hơn đời của dải thì tắt (dải nối từ miệng cung rồi co về chỗ trúng)
-            double tGlow = Math.Max(0, n.V * (ageV - s.glowLife)), tCore = Math.Max(0, n.V * (ageV - s.coreLife));
-            if (ended && tGlow >= head && n.Age - n.End > 0.05f) return false;
-            int ord = Iso.Order(n.Hx, n.Hy, 11);
-            var r = n.Rib;
-            ShowRib(r, 0, NeedlePoints(n, r.P[0], head, tGlow, unit, s), s.ribbonWidth * unit, texBrush, 1, s.glowBoost, ord - 5, s.glowDarken);
-            ShowRib(r, 1, NeedlePoints(n, r.P[1], head, tCore, unit, s), s.coreWidth * unit, texCore, 1, s.coreBoost, ord - 4, 0);
-            // Kim: lõi giọt dài trắng bạc đẩy 2,2, quầng lam băng, bóng mờ mềm bên dưới; chỉ hiện khi đang bay
-            float hk = ended ? 1 - Mathf.Clamp01((n.Age - n.End) / 0.04f) : 1;
-            var H = NeedleAt(n, head, unit, s); var B = NeedleAt(n, Math.Max(0, head - 0.3), unit, s);
-            Vector2 d2 = H - B; float dl = d2.magnitude; Vector2 sd = dl > 1e-5f ? d2 / dl : Vector2.right;
-            float lk = Mathf.Lerp(Mathf.Clamp01(dl / (0.3f * Iso.GROUND)), 1, s.keepLength), ang = Mathf.Atan2(sd.y, sd.x) * Mathf.Rad2Deg;
-            float L = s.needleLength * unit * lk, W = s.needleWidth * unit, gl = L * s.glowLength, gw = W * s.glowWidth;
-            Bill(n.Shadow, H - (Vector3)(sd * (gl * 0.45f)) + new Vector3(0, 0, 0.01f), 1, ang, gl, gw * 0.8f); Tint(n.Shadow.R, texDot, s.shadowColor, hk, 1, ord);
-            Bill(n.Glow, H - (Vector3)(sd * (gl * 0.45f)), 1, ang, gl, gw); Tint(n.Glow.R, texDot, s.glowColor, 0.75f * hk, s.glowBoost, ord + 1, s.glowDarken);
-            Bill(n.Core, H - (Vector3)(sd * (L * 0.5f)), 1, ang, L, W); Tint(n.Core.R, texDrop, s.coreColor, hk, s.coreBoost, ord + 2);
-            // Bóng mờ Tuyệt Ảnh: bản sao kim nhạt dần trên dải sau kim, còn đọng lúc dải co lại
-            for (int k = 0; k < n.NGhost; k++)
-            {
-                var gt = n.Ghost[k]; if (gt == null) continue;
-                double gd = head - s.ghostGap * (k + 1);
-                if (gd < 0.35 || gd < tGlow) { if (gt.R.enabled) gt.R.enabled = false; continue; }
-                var gh = NeedleAt(n, gd, unit, s);
-                Bill(gt, gh - (Vector3)(sd * (L * 0.5f)), 1, ang, L * 1.1f, W * 2.2f);
-                Tint(gt.R, texDrop, Color.Lerp(s.glowColor, s.coreColor, 0.3f), s.ghostAlpha * (1 - 0.45f * k), s.glowBoost, ord - 1 - k, 0.15f);
-            }
-            // Hạt sao rơi lại dọc đường bay (kim trúng giữa hai khung cũng rơi bù)
-            while (n.Sparkles > 0 && head - n.LastD >= s.sparkleEvery)
-            {
-                n.LastD += s.sparkleEvery; n.Sparkles--;
-                var at = NeedleAt(n, n.LastD, unit, s) + Iso.Tilt * (new Vector3(Rs(8), Rs(8), Rs(8)) * unit);
-                KiEmit(at, new Vector3(Rs(0.3f), -0.35f, Rs(0.3f)) * (100 * unit), s.sparkleSize * unit * Mathf.Lerp(0.7f, 1.2f, R01()), R01() < 0.5f ? s.coreColor : s.glowColor, s.sparkleLife * Mathf.Lerp(0.8f, 1.2f, R01()));
-            }
-            return true;
         }
 
         /* ---------- Vầng cung, trúng, lưỡi Ảnh Đao ---------- */
@@ -459,10 +373,10 @@ namespace LacKiem.Runtime
             return true;
         }
 
+        /// <summary>Xóa phần Lưu Quang (KiClear đã trả mọi mũi trong kho chung)</summary>
         void LqClear()
         {
-            foreach (var n in needles) FreeNeedle(n);
-            needles.Clear(); lqLive.Clear(); lqOwnerT.Clear();
+            lqLive.Clear(); lqOwnerT.Clear();
             foreach (var f in lqFx) FreeLqFx(f);
             lqFx.Clear();
             lqCast = -1; lqTierNext = 0;

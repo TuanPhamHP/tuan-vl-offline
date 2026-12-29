@@ -171,6 +171,8 @@ namespace LacKiem.Runtime
             if (shot != null || fx != null || hudShot != null || bow != null)
             {
                 var d = app.gameObject.AddComponent<DevShot>(); d.path = shot; d.bowOut = bow; d.bowPass = Arg(a, "-lk-bowpass") ?? "ngua,bo"; d.auto = auto; d.map = map; d.secs = secs; d.hudOut = hudShot; d.hudPanel = Arg(a, "-lk-panel"); d.hudAim = Array.IndexOf(a, "-lk-aim") >= 0; d.hudBuffs = Array.IndexOf(a, "-lk-buffs") >= 0; d.hudTour = Arg(a, "-lk-tour"); d.hudChat = Arg(a, "-lk-chat"); d.hudGh8 = Array.IndexOf(a, "-lk-gh8") >= 0; d.hudTheLuc = Array.IndexOf(a, "-lk-theluc") >= 0; d.hudBf = Array.IndexOf(a, "-lk-bf") >= 0; d.hudGoods = Arg(a, "-lk-goods"); d.hudPk = Arg(a, "-lk-pk"); d.hudGoto = Arg(a, "-lk-goto"); d.hudParty = Array.IndexOf(a, "-lk-party") >= 0; d.hudTk = Array.IndexOf(a, "-lk-tangkiem") >= 0; d.hudWb = Arg(a, "-lk-wb"); if (int.TryParse(Arg(a, "-lk-tkstage"), out var tks)) d.hudTkStage = tks; if (int.TryParse(Arg(a, "-lk-zoom"), out var zi)) d.hudZoom = zi;
+                // Soi cung (-lk-bow) ở map chỉ định: Thần hành tới -lk-fxmap trước khi vào Thử võ công (ô lưu dùng chung có thể đang ở map hẹp, hình nhân đứng sát)
+                if (bow != null && Arg(a, "-lk-fxmap") is string bm) d.fxMap = bm;
                 // -lk-skill <id>: bảng Võ công mở ra chọn sẵn chiêu này (soi chi tiết chiêu, khối tầng)
                 if (Arg(a, "-lk-skill") is string skf) LacKiem.Runtime.UI.SkillsPanel.Focus(skf);
                 var res = Arg(a, "-lk-res")?.Split('x');
@@ -2483,6 +2485,32 @@ namespace LacKiem.Runtime
                 if (t == null) { g.CallDummies(); yield return new WaitForSecondsRealtime(0.5f); t = Nearest(g); }
                 if (t == null) { Debug.Log("[LK luuquang] không có hình nhân"); continue; }
                 foreach (var m in g.Mobs) if (m.Def?.Id == "honhan") m.Hp = m.St.HpMax;
+                // Mục tiêu ở chỗ thoáng cách người bắn 4 ô, ưu tiên bên phải màn hình (mái nhà, bụi cây che chỗ trúng thì không soi được)
+                {
+                    var pp = g.Player; int gn = (int)g.Map.N;
+                    bool Free(double x, double y) { int i = (int)Math.Floor(x), j = (int)Math.Floor(y); return i >= 0 && j >= 0 && i < gn && j < gn && g.Map.Block[j * gn + i] == 0; }
+                    foreach (var deg in new[] { -45, -30, -60, -15, -75, 0, -90, 15, -105, 30, -120 })
+                    {
+                        double a = deg * Math.PI / 180, tx = pp.X + Math.Cos(a) * 4, ty = pp.Y + Math.Sin(a) * 4; bool ok = true;
+                        for (double d2 = 0.5; d2 <= 6.5 && ok; d2 += 0.25) ok = Free(pp.X + Math.Cos(a) * d2, pp.Y + Math.Sin(a) * d2);
+                        for (int r = 0; r < 8 && ok; r++) ok = Free(tx + Math.Cos(r * Math.PI / 4) * 2, ty + Math.Sin(r * Math.PI / 4) * 2);
+                        if (!ok) continue;
+                        t.X = tx; t.Y = ty; t.Path?.Clear(); break;
+                    }
+                }
+                // Hình nhân khác đứng gần người bắn hơn mục tiêu thì dời ra quanh sau mục tiêu: mũi không xuyên, trúng con sát người thì cả đợt
+                // tan ngay chỗ rời dây trên cao, không thấy đường bay chéo xuống
+                {
+                    var pp = g.Player; double dx = t.X - pp.X, dy = t.Y - pp.Y, dl = Math.Max(0.1, Math.Sqrt(dx * dx + dy * dy)); int k2 = 0;
+                    foreach (var m in g.Mobs)
+                    {
+                        if (m == t || m.Def?.Id != "honhan" || Math.Sqrt((m.X - pp.X) * (m.X - pp.X) + (m.Y - pp.Y) * (m.Y - pp.Y)) > dl + 0.3) continue;
+                        double fw = 0.9 + 0.5 * (k2 / 2), lat = (k2 % 2 == 0 ? 1 : -1) * 0.8;
+                        var q = LacKiem.Sim.PathFind.NearestFree(g.Map, new LacKiem.Core.Pt(t.X + dx / dl * fw - dy / dl * lat, t.Y + dy / dl * fw + dx / dl * lat));
+                        if (q != null) { m.X = q.X; m.Y = q.Y; m.Path?.Clear(); }
+                        k2++;
+                    }
+                }
                 double mx = (g.Player.X + t.X) / 2, my = (g.Player.Y + t.Y) / 2;
                 Time.captureDeltaTime = 1f / 60;
                 LightningFx.DevTier = tier;
