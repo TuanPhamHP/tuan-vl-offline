@@ -449,6 +449,8 @@ namespace LacKiem.Sim
             if (!hide) m.Mp = Math.Max(0, m.Mp - FoeMp(m, sk));
             m.State = "cast"; m.StateT = 0; m.CastDur = CastDur(m, sk); m.Tele = 0; m.CastId = sk.Id;
             PkQiCast(km, sk, m.CastDur); PkUnhide(m);
+            // Hiệu ứng ra chiêu của yếu quyết đang khảm (buff bản thân, hồi ô tụ khí) như JueCast của người chơi (Game.Jue.cs)
+            if (km.JueProcs.Count > 0) PkJueCast(m, km, s, sk.Id);
             PkPlanCast(km, sk, C.Clock + m.CastDur * (sk.Impact ?? 0.45) + (sk.Kind == "bolt" ? dist / Skills.ProjV(sk) : 0) + 0.5);
             double tx = p.X, ty = p.Y;
             if (sk.Kind == "blast")

@@ -62,7 +62,7 @@ namespace LacKiem.Sim
                     case SkillMods.UP3: m.Up3Add += v / 100.0; break;
                     case SkillMods.DOT: m.DotK *= 1 + v / 100.0; break;
                     case SkillMods.DEB_ATK: m.DebAtk += v / 100.0; break;
-                    case SkillMods.DEB_DEF: m.DebPdefR += v / 100.0; break;
+                    case SkillMods.DEB_DEF: m.DebPdefP += v / 100.0; break;
                     case SkillMods.DEB_DR: m.DebDr += v / 100.0; break;
                 }
             }
@@ -113,13 +113,15 @@ namespace LacKiem.Sim
                 if (s.Debuff.DpsFlat.HasValue) s.Debuff.DpsFlat *= m.DotK;
                 if (s.DpsK != null) { var k = new JsMap<double>(); foreach (var kv in s.DpsK) k[kv.Key] = kv.Value * m.DotK; s.DpsK = k; }
             }
-            // Hiệu ứng trạng thái thêm vào hiệu ứng xấu của chiêu: giảm công (Buff.AtkP âm như "Giảm sức chiến đấu"), giảm tỷ lệ ngoại phòng (Buff.PdefR
-            // âm chỉ hạ tỷ lệ phòng tới 0), nhận thêm sát thương (Buff.Dr âm)
-            if ((m.DebAtk != 0 || m.DebPdefR != 0 || m.DebDr != 0) && s.Debuff != null)
+            // Hiệu ứng trạng thái thêm vào hiệu ứng xấu của chiêu: giảm công (Buff.AtkP âm như "Giảm sức chiến đấu"), giảm ngoại phòng
+            // state_physical_parmor_per_dec_no_ignore (lớp "phòng thủ trang bị" như dòng đồ *_parmor_per_dec: Buff.PdefP âm là phần trăm điểm
+            // ngoại phòng, không hạ hệ số dưới 0; docs/thiet-ke/co-che-lech-29-12.md mục 5; trước 29/12/2026 hạ tỷ lệ ngoại phòng Buff.PdefR),
+            // nhận thêm sát thương (Buff.Dr âm)
+            if ((m.DebAtk != 0 || m.DebPdefP != 0 || m.DebDr != 0) && s.Debuff != null)
             {
                 s.Debuff = s.Debuff.Clone();
                 if (m.DebAtk != 0) s.Debuff.AtkP = (s.Debuff.AtkP ?? 0) - m.DebAtk;
-                if (m.DebPdefR != 0) s.Debuff.PdefR = (s.Debuff.PdefR ?? 0) - m.DebPdefR;
+                if (m.DebPdefP != 0) s.Debuff.PdefP = (s.Debuff.PdefP ?? 0) - m.DebPdefP;
                 if (m.DebDr != 0) s.Debuff.Dr = (s.Debuff.Dr ?? 0) - m.DebDr;
             }
         }

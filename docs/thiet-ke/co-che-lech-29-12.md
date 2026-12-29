@@ -419,7 +419,7 @@ Lệnh chạy theo luật máy: kiểm `pgrep -f 'BuildWeb\.Build|-buildTarget W
 |---|---|---|---|---|
 | **V1** Châu giảm phòng % (**xong 29/12/2026**, xem 6.1) | `Jx2Attrs.ProcKind` (public, đọc `PROC`); `ThuongHai.PROC` khóa mới `lpp_pdefP`, `lpp_mdefP`; `ThuongHai.Procs` lấy kiểu theo magic của dòng, giảm phòng ra `ProcLine` có `Kind` (không `Buff` mẫu); tài liệu `thuong-hai-chau.md` mục 7, bảng `bo-nao-do/1-nen-tang-thuoc-tinh.md` mục 5, `trang-bi-su-mon-chien-truong.md` mục 11 bỏ ý "còn lệch" | `Data/ThuongHai.cs`, `Data/Jx2Attrs.cs` (một hàm), `Tests/EditMode/ThuongHaiTests.cs` | 30–45 phút | `DongMoThem` sửa; `ChauGiamPhongCungDuongDo`, `ChauKhoaCuVanDung` mới |
 | **V2** Hiệp Ảnh Bộ | `gen_skills.py` khóa `ignDodge`; sinh lại `SkillsJx2.cs`, soát diff chỉ 3 dòng; tài liệu `mat-tich-day-du.md` mục 9.1 | `Tools/Jx2Gen/gen_skills.py`, `Data/SkillsJx2.cs` (tệp sinh) | 20–30 phút | test `jx1905` cấp 1, 10; `jx39221` |
-| **V3** Yếu quyết bỏ qua (Tâm Nhãn, Huệ Nhãn, Thu Minh, Bá Hoàng Đoạn) | `JueLive`, `BuildJue`, `PkJue` theo bảng mục 4.3; `JueMod`, `SkillDef.IgnDodge`; một dòng `Game.Hit`; `JueNote`; tài liệu `jx2-yeu-quyet-mat-tich.md` (ghi chú cơ chế 14, 33, 39, 191) | `Sim/Game.Jue.cs`, `Sim/Game.Pk.Kit.cs`, `Core/Types.cs`, `Sim/Game.Combat.cs` (1 dòng) | 45–60 phút | `YeuQuyetBoQuaTests` (mục 4.3) |
+| **V3** Yếu quyết bỏ qua (Tâm Nhãn, Huệ Nhãn, Thu Minh, Bá Hoàng Đoạn). **Xong 29/12/2026**, xem mục 6.2 | `JueLive`, `BuildJue`, `PkJue` theo bảng mục 4.3; `JueMod`, `SkillDef.IgnDodge`; một dòng `Game.Hit`; `JueNote`; tài liệu `jx2-yeu-quyet-mat-tich.md` (ghi chú cơ chế 14, 33, 39, 191) | `Sim/Game.Jue.cs`, `Sim/Game.Pk.Kit.cs`, `Core/Types.cs`, `Sim/Game.Combat.cs` (1 dòng) | 45–60 phút | `YeuQuyetBoQuaTests` (mục 4.3) |
 | **V4** Kim Xà, dưỡng thành | `gen_kimxa.py` thêm Trig, Prob, Time, hiệu ứng 2, Desc, mã sự kiện; sinh lại `KimXaData.cs`; `KimXa.KeyOf(KxLine)`, `Effect`, `Live`, `Procs`, hàm chữ; `CharProcs` gọi `KimXa.Procs` cho món dưỡng thành; `CalcStats` bỏ dòng Trig khác 0, 2; `GearUi` in chữ server kèm xác suất; tài liệu `kim-xa.md` mục 7, `duong-thanh.md` mục 3 | `Tools/Jx2Gen/gen_kimxa.py`, `Data/KimXaData.cs` (tệp sinh lớn), `Data/KimXa.cs`, `Sim/Game.ActorProcs.cs`, `Sim/Chars.cs` (vài dòng), `Runtime/UI/Panels/GearUi.cs` | 1,5–2 giờ | `KimXaTests`, `DuongThanhTests` thêm các ca ở mục 2.3; rút 1.000 món mỗi bậc |
 | **V5** (tùy chọn, chờ chốt) | dòng sự kiện `npc_event_2_magic` của Kim Xà; `JueHit` chạy cả PK và cho người chơi ảo; chiêu giảm phòng đúng lớp, đúng loại (`jx2skill.py`: `poi_dec` → `PdefR`/`MdefR`, `per_dec` → `PdefP`/`MdefP`, `def_point_dec` → điểm); `skill_adjust` `*_per_dec_no_ignore` → `PdefP`; `poi_add`/`per_add` trên đồ và yếu quyết đổi lớp; `ignIgnDef`, `poi_add` vào bảng chung của Kim Xà; `state_max_damage`; Long Trảo Thủ; Pen ở tầng Hồi Phong Kiếm Canh | nhiều | mỗi mục 20–60 phút | theo từng mục; các mục đổi chiêu cần sim 64 giờ theo luật CPU (mỗi lúc một lượt, tải dưới 3) |
 
@@ -438,6 +438,22 @@ Sim 64 giờ: V1–V3 đổi chiến đấu của người có châu, sách. Aut
 - `Jx2Attrs.MAGIC` thêm `state_*_parmor_poi_add` (`pdefP`, `mdefP`), đổi `state_*_parmor_per_add` sang khóa mới `pdefEq`, `mdefEq` (`CURVE` loại Raw, `Chars.Pct.PdefEq`, `MdefEq`, `GearBrain.Weight` quy về cột `pdef`, `mdef`), thêm `state_ignore_ignore_defence` (`ignIgnDef`, `CURVE` đổi sang Raw để dòng cố định ra đúng trị bảng chia 10). Hệ quả: dòng Kim Xà mang các magic này (nhóm 12, 67–69, 114, 289, 311) vào bảng rút, Uẩn Linh chuyển sinh 13243, 14228 có tác dụng.
 - Test: `ThuongHaiTests.DongMoThem` (sửa), `ChauGiamPhongCungDuongDo`, `ChauKhoaCuVanDung`, `NguoiChoiAoDeoChauGiamPhongNguoiChoi`, `Jx2AttrTests.LopPhongCuaDongDo` (mới).
 
+### 6.2 Kết quả V3 (29/12/2026)
+
+Đã làm đúng mục 4.3, cộng ba mục của V5 có chung tệp (`JueHit` khi PK và cho người chơi ảo, `poi_add` của yếu quyết, `skill_adjust` `*_per_dec_no_ignore`):
+
+- **Một luật cho hiệu ứng bỏ qua đối tượng mục tiêu.** `Game.JueIgnore` (`Game.Jue.cs`) dùng chung cho `BuildJue` của người chơi và `PkJue` của người chơi ảo. Chiêu tăng sức thì cộng vào tăng sức của chiêu qua `JueMod.BuffPen`, `BuffIgnDodge`. Chiêu đánh thì cộng vào `SkillDef.Pen` và trường mới `SkillDef.IgnDodge`, mà `Game.Hit` cộng vào xác suất bỏ qua né. Tâm pháp bị động thì cộng vào `Stats.Pen`, `Stats.IgnDodge` khi đã học chiêu và mang sách. `JueLive` nhận cả bốn quyết, nên giao diện thôi hiện mờ Tâm Nhãn quyết. `JueNote` ghi "x% xác suất bỏ qua phòng ngự", "x% xác suất bỏ qua né tránh" và thêm chữ "(thường trực)" với tâm pháp bị động.
+  - Tâm Nhãn quyết: tăng sức `jx60` mang `Buff.Pen` = trunc(10 × S / 100)%, hết cùng tăng sức 180 giây.
+  - Huệ Nhãn quyết: tăng sức `jx37` mang `Buff.IgnDodge`. Hiệu ứng "cast" riêng trong `jueProcs` đã bỏ.
+  - Thu Minh quyết: `Stats.IgnDodge` tăng ngay khi mang sách, không cần tung chiêu.
+  - Bá Hoàng Đoạn: chỉ các đòn của `jx1062` có `IgnDodge`, thay cho buff 1,5 giây.
+- **Người chơi ảo.** `PkJue` gọi đúng các hàm của `BuildJue`: `JueIgnore`, `JuePassive` cho chỉ số thường trực, `JueProcOf` cho hiệu ứng kích. Điểm chọn yếu quyết của nó tính thêm hiệu ứng bỏ qua, hiệu ứng lên mục tiêu, hiệu ứng ra chiêu hay bị đánh **[Đ]**. Trước đây nó chỉ tính hiệu ứng sửa chiêu và tăng công, nên không bao giờ khảm Huệ Nhãn quyết hay Tâm Nhãn quyết.
+- **Hiệu ứng kích của yếu quyết ở mọi phe.** `PkMind.JueProcs` dựng một lần trong `PkJue` và gieo bằng RNG riêng `PkMind.JueRng`, không đụng RNG bộ não. `Game.JueHits` thay cho khối `JueHit` cũ trong `Game.Hit`. Người chơi đánh trúng hay bị đánh bởi đối thủ `ProcFoe` (quái, đấu thủ lôi đài, bot giang hồ khi PK, người phe địch ở chiến trường) thì kích hiệu ứng, kể cả khi PK. Người chơi ảo đánh trúng ai hay bị ai đánh trúng cũng kích như vậy. `PkCast` gọi `PkJueCast` cho hiệu ứng ra chiêu như buff bản thân và hồi ô tụ khí. Đồng đội tổ đội (`Game.Party.cs`) không mang mật tịch nên chưa có phần này.
+- **Lệch lớp ở mục 5.** Yếu quyết tăng phòng bản thân `state_*_parmor_poi_add` ra tỷ lệ phòng đúng loại (`Buff.PdefR`, `MdefR`), trước đây là `Buff.DefP` và `Buff.MdefP`. Hai hiệu ứng thường trực của Bí kiếp Ngũ Độc Đao Pháp (lúc kích 8) trước không có tác dụng, nay cộng vào `Stats.PdefP`, `MdefP`, kẹp trần 95%. Dòng chỉnh chiêu của đồ `state_physical_parmor_per_dec_no_ignore` chuyển từ `JueMod.DebPdefR` sang `JueMod.DebPdefP`, tức `Debuff.PdefP`, phần trăm điểm ngoại phòng. Ví dụ 13632 Tỏa Hầu Cầm Nã Thủ 100% làm điểm ngoại phòng của mục tiêu về 0 và không đụng tỷ lệ phòng.
+- **Test.** Tệp mới `YeuQuyetBoQuaTests` có 8 ca. `TrungTruotTests.HueNhanQuyetGanBoQuaNeTranh` đã sửa theo đường mới.
+
+Còn lại cho V5: hiệu ứng lên bản thân có `Time` −1 (Khất Thảo quyết) vẫn kéo dài 5 giây mặc định chứ chưa theo thời gian của chiêu. Hiệu ứng thứ hai của Kim Cang yếu quyết, Bí kiếp Hương Cổ có `Rate` −1 nên tỉ lệ kích là 0, chưa rõ engine hiểu −1 là "dùng tỉ lệ của hiệu ứng trước" hay không.
+
 ## 7. Quyết định **[Đ]** trong tài liệu này
 
 1. Châu `per_dec` dùng `Buff.PdefP`, `MdefP` như đồ thường (game không có lớp phòng thủ trang bị riêng), không đổi khóa của món cũ.
@@ -446,6 +462,7 @@ Sim 64 giờ: V1–V3 đổi chiến đấu của người có châu, sách. Aut
 4. Yếu quyết bỏ qua có đối tượng "mục tiêu": tăng sức thì gắn vào buff của chiêu, chiêu đánh thì chỉ các đòn của chiêu, bị động thì thường trực.
 5. `state_max_damage`, `state_ignore_point_defence_per`, đơn vị độc sát của đồ thường: chỉ ghi lệch, chờ chủ dự án chốt.
 6. (V1) `state_*_parmor_per_add` của đồ là phần trăm trị phòng thủ của giáp đúng loại, cộng vào cùng hệ số với điều chỉnh phòng ngự hệ phái (`ePdef × (1 − DEF_ADJ + x)`), không nhân cả điểm phòng của Gân cốt, dòng điểm phòng; trị bảng chia 10 như engine.
+7. (V3) Người chơi ảo chọn yếu quyết có tính cả hiệu ứng bỏ qua, hiệu ứng lên mục tiêu, hiệu ứng ra chiêu hay bị đánh. Bá Hoàng Đoạn chỉ áp cho các đòn của chiêu, Thu Minh quyết thường trực khi học chiêu và mang sách (quyết định 4).
 
 ## 8. Nguồn
 

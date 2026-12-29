@@ -42,6 +42,12 @@ namespace LacKiem.Sim
         /// <summary>Số liệu chiêu chỉnh theo yếu quyết đang khảm, tên các yếu quyết</summary>
         internal readonly Dictionary<string, Game.JueMod> JueMods = new Dictionary<string, Game.JueMod>();
         public readonly List<string> Jues = new List<string>();
+        /// <summary>
+        /// Hiệu ứng kích theo xác suất của yếu quyết đang khảm (đánh trúng, bị đánh, ra chiêu; dựng một lần trong PkJue như jueProcs của người
+        /// chơi) và RNG riêng để gieo chúng (không đụng Rng của bộ não)
+        /// </summary>
+        internal readonly List<Game.JueProc> JueProcs = new List<Game.JueProc>();
+        public Rng JueRng = new Rng(17);
         /// <summary>Tụ khí (Võ Tông): ô khí, giây còn của cửa sổ nối, tầng chuỗi, chiêu vừa mở cửa sổ</summary>
         public double Qi, ChainT, ChainTier; public string LastLink;
         /// <summary>Sát khí của người chơi ảo (chiêu trấn phái, SkillDef.Sk): bot giang hồ PK ở map thường hiện thân với SatKhi.FOE_START ô [Đ], không tích thêm</summary>

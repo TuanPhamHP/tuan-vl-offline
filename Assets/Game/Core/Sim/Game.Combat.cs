@@ -845,9 +845,9 @@ namespace LacKiem.Sim
                 double acc = (src.St.AccR + Mod(src, ModK.Acc)) * Math.Max(0, 1 + Mod(src, ModK.AccP)), dg = Math.Max(0, dst.St.DodgeR + DodgePts(dst));
                 miss += 1 - Math.Max(Jx2Combat.MOB_HIT_MIN, Math.Min(1, acc + dg > 0 ? acc / (acc + dg) : 1));
             }
-            // Bỏ qua né tránh đối phương (Stats.IgnDodge của đồ, Buff.IgnDodge của yếu quyết): gieo bằng dodgeRng riêng, trúng thì đòn này không
-            // thể trượt (cả bùa né); chỉ gieo khi có thể trượt và có xác suất
-            if (miss > 0) { double ig = src.St.IgnDodge + Mod(src, ModK.IgnDodge); if (ig > 0 && dodgeRng.Chance(Math.Min(1, ig))) miss = 0; }
+            // Bỏ qua né tránh đối phương (Stats.IgnDodge của đồ, tâm pháp; Buff.IgnDodge của tăng sức; SkillDef.IgnDodge của chiêu có yếu quyết):
+            // gieo bằng dodgeRng riêng, trúng thì đòn này không thể trượt (cả bùa né); chỉ gieo khi có thể trượt và có xác suất
+            if (miss > 0) { double ig = src.St.IgnDodge + Mod(src, ModK.IgnDodge) + (sd?.IgnDodge ?? 0); if (ig > 0 && dodgeRng.Chance(Math.Min(1, ig))) miss = 0; }
             if (miss > 0 && Rng.Chance(Math.Min(Attrs.CAPS.Dodge, miss))) { Emit(new MissEvent { X = dst.X, Y = dst.Y }); if (dst.Kind == "mob") Aggro(dst, src); return; }
             SrcInfo(src, sd, out var t, out var e);
             // Huyễn Thần quyết cấp 1: mỗi đòn ngũ hành ngẫu nhiên (RNG riêng); cấp 3: một phần ngoại công tính như nội công (AtkTrans)
@@ -985,12 +985,8 @@ namespace LacKiem.Sim
             if (src == Player) KmTrigHit(src, dst, t);
             // Buff có hiệu ứng khi bị đánh (Túy Mộng Ngâm, Phồn Hoa Mậu): người chơi bị quái đánh trúng
             if (dst == Player && src.Kind == "mob" && !pvp && dst.Buffs.Count > 0) BuffHurt(src, t);
-            // Hiệu ứng của yếu quyết đang khảm: chiêu đó đánh trúng quái, hoặc bị quái đánh trúng
-            if (jueProcs.Count > 0 && !pvp)
-            {
-                if (src == Player && dst.Kind == "mob") JueHit(dst, t, "hit", sd?.Id);
-                else if (dst == Player && src.Kind == "mob") JueHit(src, t, "hurt", null);
-            }
+            // Hiệu ứng của yếu quyết đang khảm (Game.Jue.cs JueHits): người chơi, người chơi ảo đánh trúng hay bị đánh trúng, kể cả khi PK
+            if (src != dst && (jueProcs.Count > 0 || pkMinds.Count > 0)) JueHits(src, dst, t, sd?.Id);
             if (src == Player && src.St.Spatter > 0 && !spattering && sd != null && ThuongHai.Spatters(sd.Id)) Spatter(src, dst, coef, sd);
         }
         /// <summary>

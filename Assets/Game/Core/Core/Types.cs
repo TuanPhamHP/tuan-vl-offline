@@ -709,6 +709,8 @@ namespace LacKiem.Core
         public double? PushP;
         /// <summary>Xác suất đòn này bỏ qua hoàn toàn điểm và tỷ lệ phòng (phần, cộng với Stats.Pen; từ 1 là luôn bỏ qua: Thiếu Âm Quyết)</summary>
         public double? Pen;
+        /// <summary>Xác suất đòn này bỏ qua hoàn toàn né tránh của mục tiêu (phần, cộng với Stats.IgnDodge: Yêu quyết Bá Hoàng Đoạn, Game.JueIgnore)</summary>
+        public double? IgnDodge;
         /// <summary>Lực đánh luôn lấy mức tối đa (tầng chiêu SkillUp.MaxAtk đặt cờ này lên bản sao lúc lên tầng)</summary>
         public bool MaxAtk;
         /// <summary>

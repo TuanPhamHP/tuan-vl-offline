@@ -21,7 +21,7 @@ namespace LacKiem.Sim
         // Dòng chỉnh chiêu của đồ đang mặc vào bảng chỉnh chiêu ngay từ đầu (Game.GearMods.cs), để đường dựng không gọi PkJue cũng có
         PkMind PkNew(Actor a, Char c)
         {
-            var k = new PkMind { Id = a.Id, Char = c, Branch = c?.Branch, Plan = PkPlans.Of(c?.Branch), Rng = new Rng((uint)(a.Id * 7919 + 13)) };
+            var k = new PkMind { Id = a.Id, Char = c, Branch = c?.Branch, Plan = PkPlans.Of(c?.Branch), Rng = new Rng((uint)(a.Id * 7919 + 13)), JueRng = new Rng(a.Id * 15485863 + 0x2f) };
             GearModsTo(k.JueMods, c); pkMinds[a.Id] = k; return k;
         }
         /// <summary>Bỏ bộ não của a (hết trận, bot rời đi): dọn cổ trùng, khúc đàn</summary>
@@ -121,14 +121,15 @@ namespace LacKiem.Sim
         int PkTraps(Actor m, string id) { int n = 0; foreach (var z in Zones) if (z.Trap && z.Owner == m.Id && z.Skill?.Id == id) n++; return n; }
 
         /// <summary>
-        /// Mật tịch theo hạng: chọn tối đa BookPg yếu quyết của nhánh (điểm = số hiệu ứng sửa chiêu, tăng công lên chiêu đã học, chiêu chủ lực
-        /// nặng gấp đôi), không trùng chiêu loại trừ (JueDef.Excl); áp phần sửa chiêu vào k.JueMods, phần tăng công, chỉ số thường trực vào st như
-        /// BuildJue; trước đó cộng dòng chỉnh chiêu của đồ đang mặc (Game.GearMods.cs). Chưa nạp bảng mật tịch (Jx2Books) hay hạng không mang sách
-        /// thì chỉ có phần của đồ
+        /// Mật tịch theo hạng: chọn tối đa BookPg yếu quyết của nhánh (điểm = số hiệu ứng sửa chiêu, tăng công, bỏ qua phòng ngự, né tránh, hiệu
+        /// ứng kích khi đánh trúng, bị đánh, ra chiêu lên chiêu đã học, chiêu chủ lực nặng gấp đôi), không trùng chiêu loại trừ (JueDef.Excl); áp
+        /// phần sửa chiêu, bỏ qua vào k.JueMods, phần tăng công, chỉ số thường trực vào st, hiệu ứng kích vào k.JueProcs bằng đúng các hàm của
+        /// BuildJue (JueIgnore, JuePassive, JueProcOf); trước đó cộng dòng chỉnh chiêu của đồ đang mặc (Game.GearMods.cs). Chưa nạp bảng mật tịch
+        /// (Jx2Books) hay hạng không mang sách thì chỉ có phần của đồ
         /// </summary>
         void PkJue(PkMind k, Char c, Stats st, int tier)
         {
-            var duelJueMods = k.JueMods; var DuelJues = k.Jues; duelJueMods.Clear(); DuelJues.Clear();
+            var duelJueMods = k.JueMods; var DuelJues = k.Jues; duelJueMods.Clear(); DuelJues.Clear(); k.JueProcs.Clear();
             // Dòng chỉnh chiêu của đồ đang mặc (dòng bộ, dòng cố định; Game.GearMods.cs) như BuildJue của người chơi, có cả khi không mang sách
             GearModsTo(duelJueMods, c);
             var t = FighterBuild.TIERS[Math.Max(0, Math.Min(FighterBuild.TIERS.Length - 1, tier))];
@@ -149,6 +150,9 @@ namespace LacKiem.Sim
                         case "state_missle_damage_range_add": case "state_skill_use_range_add": case "state_skill_persist_time_add": case "state_mana_cost_reduce":
                         case "state_sub1_rate_add": case "state_sub2_rate_add": case "imme_damage_life": case "state_p_attack_percent_add": case "state_m_attack_percent_add":
                             sc += w; break;
+                        // Bỏ qua phòng ngự, né tránh (Tâm Nhãn, Huệ Nhãn, Thu Minh quyết, Bá Hoàng Đoạn), hiệu ứng kích khi đánh trúng, bị đánh,
+                        // ra chiêu: người chơi ảo cũng khảm như người chơi (cơ chế chiêu như nhau, chủ dự án 28/12/2026) [Đ]
+                        default: if (JueIgn(e) || HITS.ContainsKey(e.Magic) || (e.Target == "bản thân" && e.When != 8 && SELF.Contains(e.Magic))) sc += w; break;
                     }
                 }
                 if (sc > 0) cand.Add((j, sc));
@@ -165,7 +169,7 @@ namespace LacKiem.Sim
                     if (!JueLive(e)) continue; string id = JueSkill(e);
                     if (id != null && !(c.Skills[id] > 0)) continue;
                     if (!seen.Add(j.Id + "|" + id + "|" + e.Magic + "|" + e.When)) continue;
-                    double v = JueV(e, s); bool self = e.Target == "bản thân";
+                    double v = JueV(e, s), rate = JueRate(e, s); bool self = e.Target == "bản thân";
                     JueMod M() { if (!duelJueMods.TryGetValue(id, out var m)) duelJueMods[id] = m = new JueMod(); return m; }
                     switch (e.Magic)
                     {
@@ -184,22 +188,17 @@ namespace LacKiem.Sim
                         case "state_deep_sleep": if (id != null) M().DurK *= 1 + v / 100.0; continue;
                         case "imme_damage_life": if (id != null) M().CoefAdd += v / DMG_REF; continue;
                     }
+                    // Bỏ qua phòng ngự, né tránh đối tượng mục tiêu: cùng hàm với BuildJue (tăng sức, các đòn của chiêu, chỉ số thường trực)
+                    if (JueIgn(e)) { if (id != null) JueIgnore(e, id, v, M(), st); continue; }
                     if ((e.Magic == "state_p_attack_percent_add" || e.Magic == "state_m_attack_percent_add") && (!self || e.When == 8))
                     {
                         var sk = id != null ? Skills.SKILL[id] : null;
                         if (sk != null && sk.Coef > 0) { M().CoefK *= 1 + v / 100.0; continue; }
                         if (e.When == 8) { atkP += v / 100.0; continue; }
                     }
-                    if (self && e.When == 8)
-                    {
-                        switch (e.Magic)
-                        {
-                            case "state_accuracy_percent_adjust": st.AccR *= 1 + v / 100.0; break;
-                            case "state_life_max_percent_add": st.HpMax *= 1 + v / 100.0; break;
-                            case "state_receive_half_damage": st.HalfDmg = Math.Min(0.5, st.HalfDmg + v / 100.0); break;
-                            default: if (e.Magic.EndsWith("_immune")) st.CcRes = Math.Min(Attrs.CAPS.CcRes, st.CcRes + v / 100.0); break;
-                        }
-                    }
+                    if (self && e.When == 8) { JuePassive(e.Magic, v, st); continue; }
+                    // Hiệu ứng kích khi đánh trúng, bị đánh, ra chiêu (Game.Jue.cs PkJueHit, PkJueCast)
+                    JueProcOf(j, e, id, v, rate, s, k.JueProcs);
                 }
             }
             if (atkP > 0) { st.Patk *= 1 + atkP; st.Matk *= 1 + atkP; }

@@ -80,10 +80,13 @@ namespace LacKiem.Tests
             var bk = Jx2Books.BOOKS.First(b => b.Route == jd.Route);
             var book = g.GainBook(bk.Id); g.BookEquip(book.Id); book.Pg = 4; for (int i = 0; i < book.S.Count; i++) book.S[i] = 100;
             g.GainJue(14); Assert.IsTrue(g.JueInsert(14), g.JueWhy(14)); g.Refresh();
+            // Từ 29/12/2026 (co-che-lech-29-12.md mục 4.3) bỏ qua né nằm trong tăng sức của chiêu (SkillAt), không còn buff riêng gắn khi ra chiêu
+            var sd = g.SkillAt("jx37");
+            Assert.Greater(sd.Buff.IgnDodge ?? 0, 0.05, "tăng sức Huệ Nhãn Chú có yếu quyết mà không có bỏ qua né tránh");
+            Assert.AreEqual(Skills.At(Skills.SKILL["jx37"], 6).Buff.Dur, sd.Buff.Dur, 1e-9, "kéo dài suốt tăng sức của chiêu");
             typeof(Game).GetMethod("JueCast", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(g, new object[] { "jx37" });
-            var b0 = g.Player.Buffs.Find(x => x.IgnDodge > 0);
-            Assert.IsNotNull(b0, "ra Huệ Nhãn Chú có yếu quyết mà không có bỏ qua né tránh");
-            Assert.Greater(b0.IgnDodge ?? 0, 0.05); Assert.AreEqual(Skills.At(Skills.SKILL["jx37"], 6).Buff.Dur, b0.Dur, 1e-9, "kéo dài suốt tăng sức của chiêu");
+            Assert.IsFalse(g.Player.Buffs.Exists(x => x.IgnDodge > 0), "không còn hiệu ứng ra chiêu riêng của Huệ Nhãn quyết");
+            var b0 = sd.Buff.Clone(); b0.Id = "jx37"; b0.Name = sd.Name; b0.T = b0.Dur; g.Player.Buffs.Add(b0);
             // Có yếu quyết thì trượt ít hơn khi đánh mục tiêu né rất cao
             var m = Near(g, g.Player); m.St.DodgeR = 1e7;
             int with = Truot(g, g.Player, m, 3000);

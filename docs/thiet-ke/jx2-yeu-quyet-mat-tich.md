@@ -220,6 +220,23 @@ Binary `SO2GameSvrD` nén UPX nhưng đã xóa chữ ký "UPX!", nên `upx -d` t
 - **Luật khảm** (hàm 796a0e): trùng yếu quyết đã khảm; mật tịch khóa; yếu quyết khóa; trùng cột 9 của `jue.txt` với một trang khác; hệ phái của yếu quyết khác hệ phái nhân vật (suy luận mạnh); hết trang.
 - **Nguồn sách sư môn**: chỉ đại sự kiện sư môn (`task/tasklink/factiontasklink_temp.lua`): từ cấp 50, 3% mỗi việc sư môn nhận đại sự kiện, mỗi tuần một lần, làm 10 việc mà chưa ra thì tuần sau chắc có; xong thì 12,5% ra cuốn Mật tịch hoặc Tâm Pháp của hệ phái (lần thứ 8 trong 56 ngày chắc ra), không ra thì 80% một cuốn phổ thông (Tu La, Ngũ Quỷ, Bổ Kim, Bổ Thạch, Thiên Hà, Tử Hà, Chiêm Y), còn lại Tứ Linh. Hàm phát sách trung cấp có nhưng không chỗ nào gọi. Cây Thái Hư cho Ngũ Hành Mật tịch 5/10.000 mỗi lần thu.
 
+### 2.11 Cách game áp yếu quyết bỏ qua phòng ngự, bỏ qua né và tăng phòng (29/12/2026)
+
+Phần này ghi cơ chế trong game cho các dòng 14, 33, 39, 191 và các hiệu ứng `state_*_parmor_poi_add`. Lý do và nguồn nằm ở `co-che-lech-29-12.md` mục 4, 5 và 6.1. Code ở `Assets/Game/Core/Sim/Game.Jue.cs`.
+
+Bốn yếu quyết bỏ qua cùng một khuôn: `Target` 1 (mục tiêu của chiêu), `WhenEffect` 1, `Time` −1 (theo chiêu), `Rate` trống (100%). Hiệu ứng thuộc trạng thái của chiêu nhận nó, nên game đưa vào số liệu chiêu (`JueIgnore`). Người chơi và người chơi ảo (đấu thủ lôi đài, bot giang hồ, bot chiến trường) đi cùng hàm này. Trị hiệu lực là trunc(10 × dòng hỗ trợ / 100) phần trăm, nên dòng hỗ trợ 100 cho 10%.
+
+| ID | Yếu quyết | Chiêu nhận | Loại chiêu | Cơ chế trong game |
+|---|---|---|---|---|
+| 14 | Huệ Nhãn quyết | 37 Huệ Nhãn Chú (và 181) | tăng sức tự thân | Tăng sức của chiêu có thêm `Buff.IgnDodge`, lâu bằng tăng sức (300 giây). Mỗi đòn của người mang có x% xác suất bỏ qua hoàn toàn né tránh |
+| 33 | Tâm Nhãn quyết | 60 Tâm Nhãn (và 212) | tăng sức tự thân | Tăng sức của chiêu có thêm `Buff.Pen`, lâu bằng tăng sức (180 giây). Mỗi đòn có x% xác suất bỏ qua hoàn toàn điểm phòng và tỷ lệ phòng của mục tiêu (trần 80%, miễn dịch phá phòng của mục tiêu gieo trước). Trước 29/12/2026 quyết này hiện mờ, không có tác dụng |
+| 39 | Thu Minh quyết | 66 Thu Hào Minh Tra | tâm pháp bị động | Chiêu không bao giờ được tung, nên hiệu ứng thành chỉ số thường trực `Stats.IgnDodge` khi đã học chiêu và mang sách **[Đ]**. Trước 29/12/2026 quyết này gắn vào lúc ra chiêu nên không bao giờ có tác dụng |
+| 191 | Yêu quyết Bá Hoàng Đoạn | 1062 Bá Hoàng Đoạn (và 1076) | chiêu đánh | Chỉ các đòn của chiêu này có `SkillDef.IgnDodge` **[Đ]**. Trước đây là buff 1,5 giây gắn khi ra chiêu |
+
+Tăng phòng ngự `state_physical_parmor_poi_add`, `state_magic_parmor_poi_add` là tỷ lệ phòng ("% giảm sát thương trực tiếp" của engine), cộng vào tỷ lệ phòng đúng loại và chung trần 95%. Khi ra chiêu hay khi bị đánh (Thiếu Lâm Côn quyết, Kim Cang yếu quyết, Khất Thảo quyết, Thế Vân Tung quyết, Bí kiếp Âm Tà Hấp Hồn Khí, Bí kiếp Hương Cổ) thì đó là buff `PdefR`, `MdefR`. Thường trực khi mang sách (Bí kiếp Ngũ Độc Đao Pháp) thì cộng vào `Stats.PdefP`, `MdefP`. Trước 29/12/2026 game tính các hiệu ứng này là phần trăm điểm phòng.
+
+Hiệu ứng lên mục tiêu khi đánh trúng (giảm phòng, làm chậm, độc sát…) và hiệu ứng lên bản thân khi bị đánh chạy ở mọi trận, kể cả PK, lôi đài, chiến trường. Người chơi ảo khảm yếu quyết cũng có các hiệu ứng này (`PkMind.JueProcs`, RNG riêng). Trước 29/12/2026 chúng chỉ chạy khi người chơi đánh quái hay bị quái đánh.
+
 ### 2.9 Chân Võ Mật Tịch
 
 Bản server còn một lớp mới hơn: mật tịch đã đầy cấp dùng Quán Thông Quyển để "thăng hoa" thành Chân Võ Mật Tịch, rồi chuyển tu vi thành điểm lịch luyện (300:1) để luyện từng tầng. `book_appendix.txt` ghi cho mỗi hệ phái 8 thuộc tính của lớp này (kháng bạo kích, kháng sát thương bạo kích, tăng phần trăm công kích hoặc điểm sát thương, tăng sức mạnh ba chiêu chính của hệ phái, giáp phá địch, sát thương bạo kích), mỗi thuộc tính có khoảng cấp và điểm cần; thuộc tính thứ 8 cần 100.000.000 điểm. Lớp này không liên quan tới phụ lục và yếu quyết, nên tài liệu chỉ ghi lại để biết.
