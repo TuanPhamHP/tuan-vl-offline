@@ -95,13 +95,14 @@ Chỉ nhận được khi danh vọng phe đó đã mở **[S]**. Mỗi lần tr
 |---|---|---|---|---|
 | Lệnh Kỳ Tiêu Cục | 2/1/31052 | +100 Thiên Hành | Rương Đại Hội Tỷ Võ, Rương Phong Thưởng Sư Môn bản trả Thiên Kiêu Lệnh | Chờ (game chưa có rương trả phí này) |
 | Lệnh Bài Lục Phiến Môn | 2/1/31053 | +100 Lục Phiến | như trên | Chờ |
-| Tín Vật Tụ Bảo Trai | 2/1/31054 | +100 Tụ Bảo | như trên | Chờ |
+| Tín Vật Tụ Bảo Trai | 2/1/31054 | +100 Tụ Bảo | như trên | Bảng quay Tụ Bảo Trai **[Đ]** (từ 29/12/2026, [tu-bao-trai.md](tu-bao-trai.md) mục 3: trọng số miễn phí 100, trả phí 500) |
 | Độn Kiếm Tiêu Sư | 2/1/31055 | +10 Thiên Hành | Rương miễn phí (`tFactionBox_Free` 3 cái, nặng 400; `tBWDHBox_Free` 1 cái) | Túi cao thủ Boss sư môn **[Đ]** |
 | Mật Thư Lục Phiến Môn | 2/1/31056 | +10 Lục Phiến | như trên | như trên |
-| Hàng hóa bị mất | 2/1/31057 | +10 Tụ Bảo | như trên | như trên |
+| Hàng hóa bị mất | 2/1/31057 | +10 Tụ Bảo | như trên | Túi cao thủ Boss sư môn **[Đ]**; bảng quay Tụ Bảo Trai **[Đ]** (từ 29/12/2026, trọng số miễn phí 3.000, trả phí 4.000) |
 
 - Dùng ở Túi đồ, phải mở danh vọng phe đó trước, không thì báo "Hãy mở <danh vọng> rồi dùng vật phẩm này" **[S]**. Món hàng xếp chồng trong `c.Mats`, tên và lời dẫn của `other.txt`, icon tranh lớn a0 của client.
 - **[Đ] Túi cao thủ Boss sư môn**: game đã coi Túi cao thủ là "Sư môn phong thưởng bảo rương" của Đại Hội Tỷ Võ khi đặt Vé Tiếu Y Vàng (`ThoiTrang.VE_BSM`: Bạc × 245/1000). Theo cùng cách, mỗi lần mở túi gieo thêm một lần (RNG riêng): mỗi loại +10 có xác suất Bạc × 400/1000 = 1,2%, ra 3 cái khóa.
+- **[Đ] Tụ Bảo Trai** (chủ dự án chốt 29/12/2026, [tu-bao-trai.md](tu-bao-trai.md)): Tín Vật Tụ Bảo Trai và Hàng hóa bị mất là hai dòng thêm của bảng quay ở Chủ thương hội; ngoài ra mỗi lượt quay cộng thẳng danh vọng Tụ Bảo Trai, 5 khi quay bằng Huyền Thạch, 10 khi quay bằng Thiên Kiêu Lệnh, chỉ khi danh vọng đã mở (chưa mở thì vẫn quay được, nhật ký nhắc làm chuỗi dẫn nhập ở Lâm Gia Thành). Lượng này không tính vào 300 mỗi ngày, 1.000 mỗi tuần của việc lặp; trần 40.000 vẫn giữ. Quay không tự mở danh vọng.
 
 ### 2.5 Tiệm 3074–3076
 
@@ -143,7 +144,7 @@ Chỉ nhận được khi danh vọng phe đó đã mở **[S]**. Mỗi lần tr
 
 ## 7. Chưa chốt
 
-- Vật phẩm danh vọng +100 (Lệnh Kỳ Tiêu Cục, Lệnh Bài Lục Phiến Môn, Tín Vật Tụ Bảo Trai): nguồn server là rương trả 10 Thiên Kiêu Lệnh của Đại Hội Tỷ Võ, Lôi Đài liên server 1vs1; game chưa có.
+- Vật phẩm danh vọng +100 (Lệnh Kỳ Tiêu Cục, Lệnh Bài Lục Phiến Môn): nguồn server là rương trả 10 Thiên Kiêu Lệnh của Đại Hội Tỷ Võ, Lôi Đài liên server 1vs1; game chưa có. Tín Vật Tụ Bảo Trai có nguồn ở bảng quay Tụ Bảo Trai từ 29/12/2026.
 - Bộ Khổng Tước Minh Vương ở ba tiệm (40.000 danh vọng): chờ phần Thời trang thêm loại hàng ngoại trang vào `UL_SHOPS`.
 - Uẩn linh cấp 8 (tiệm Long Môn 3115) vẫn không có nguồn.
 - Nguồn Tinh Hoa khác trên server và VNG (Khiêu Chiến Lệnh, code Thái Nhất Lệnh, sự kiện Thánh Hỏa Đàn, đua top) là sự kiện, không làm.
