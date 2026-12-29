@@ -453,7 +453,7 @@ namespace LacKiem.Sim
             r.AtkP = up.AtkP ?? r.AtkP; r.DefP = up.DefP ?? r.DefP; r.Dr = up.Dr ?? r.Dr; r.Haste = up.Haste ?? r.Haste; r.Burst = up.Burst ?? r.Burst; r.Crit = up.Crit ?? r.Crit;
             r.Dodge = up.Dodge ?? r.Dodge; r.Speed = up.Speed ?? r.Speed; r.Pdef = up.Pdef ?? r.Pdef; r.Mdef = up.Mdef ?? r.Mdef; r.Dmg = up.Dmg ?? r.Dmg;
             r.PShield = up.PShield ?? r.PShield; r.PShieldK = up.PShieldK ?? r.PShieldK; r.MdefP = up.MdefP ?? r.MdefP; r.Acc = up.Acc ?? r.Acc;
-            r.AccP = up.AccP ?? r.AccP; r.Pen = up.Pen ?? r.Pen; r.Thorns = up.Thorns ?? r.Thorns; r.Immune = up.Immune ?? r.Immune;
+            r.AccP = up.AccP ?? r.AccP; r.Pen = up.Pen ?? r.Pen; r.PtPen = up.PtPen ?? r.PtPen; r.PdefP = up.PdefP ?? r.PdefP; r.Thorns = up.Thorns ?? r.Thorns; r.Immune = up.Immune ?? r.Immune;
             r.ChargeP = up.ChargeP ?? r.ChargeP; r.PdefR = up.PdefR ?? r.PdefR; r.MdefR = up.MdefR ?? r.MdefR;
             r.MpGuard = up.MpGuard ?? r.MpGuard; r.MpGuardK = up.MpGuardK ?? r.MpGuardK;
             // Kích hoạt của tầng cộng thêm vào kích hoạt của tăng sức (Huyễn Thần quyết tầng 2 đánh lui 5%, tầng 3 định thân 5%)
@@ -470,7 +470,9 @@ namespace LacKiem.Sim
             if (up.Slow.HasValue) r.Slow = up.Slow; if (up.AtkSlow.HasValue) r.AtkSlow = up.AtkSlow;
             if (up.DefP.HasValue) r.DefP = up.DefP; if (up.AtkP.HasValue) r.AtkP = up.AtkP; if (up.Dr.HasValue) r.Dr = up.Dr;
             if (up.Dps.HasValue) r.Dps = up.Dps; if (up.Acc.HasValue) r.Acc = up.Acc; if (up.AccP.HasValue) r.AccP = up.AccP;
-            if (up.MdefP.HasValue) r.MdefP = up.MdefP; if (up.NoElem.HasValue) r.NoElem = up.NoElem;
+            if (up.MdefP.HasValue) r.MdefP = up.MdefP; if (up.PdefP.HasValue) r.PdefP = up.PdefP; if (up.NoElem.HasValue) r.NoElem = up.NoElem;
+            // điểm phòng đúng loại của tầng (Thu Nguyệt Phú tầng 2, Tàn Vân Kiếm Canh tầng 2: −100 điểm)
+            if (up.Pdef.HasValue) r.Pdef = up.Pdef; if (up.Mdef.HasValue) r.Mdef = up.Mdef;
             if (up.ArmorDec.HasValue) r.ArmorDec = up.ArmorDec; if (up.PdefR.HasValue) r.PdefR = up.PdefR; if (up.MdefR.HasValue) r.MdefR = up.MdefR;
             if (up.Chance.HasValue) r.Chance = up.Chance;
             return r;
@@ -890,6 +892,8 @@ namespace LacKiem.Sim
             if (trans > 0 && t != "noi") def = def * (1 - trans) + MdefPts(dst) * defK * trans;
             // Phòng thủ khi máu thấp (Buff.LowHp, Phụ Kỳ Lệnh)
             if (dst.Buffs.Count > 0) def *= 1 + LowHpDef(dst, t);
+            // Bỏ qua x% điểm phòng mỗi đòn (Buff.PtPen, Long Trảo Thủ 45% → 75%): [E] IgnorePointDefencePercent, chắc chắn, không đụng tỉ lệ phòng
+            if (src.Buffs.Count > 0) { double ptp = Mod(src, ModK.PtPen); if (ptp > 0) def *= 1 - Math.Min(1, ptp); }
             // Bỏ qua phòng ngự đối phương x% (dòng đồ JX2, Buff Pen của chiêu, yếu quyết): mỗi đòn có x xác suất bỏ qua hoàn toàn phòng ngự
             // của mục tiêu, điểm phòng và tỉ lệ phòng coi là 0, như engine (chủ dự án chốt 29/12/2026; trước nhân điểm phòng với 1 − x ở mọi đòn).
             // Xác suất tối đa Jx2Combat.PEN_MAX, gieo bằng penRng riêng; chiêu có SkillDef.Pen từ 1 luôn bỏ qua
@@ -1144,6 +1148,8 @@ namespace LacKiem.Sim
                 switch (f)
                 {
                     case "DefP": nb.DefP = Cl(nb.DefP); break; case "AtkP": nb.AtkP = Cl(nb.AtkP); break; case "AccP": nb.AccP = Cl(nb.AccP); break;
+                    // giảm phòng thủ trang bị theo tiềm năng đúng loại (state_*_parmor_per_dec: ngoại PdefP, nội MdefP; 29/12/2026)
+                    case "PdefP": nb.PdefP = Cl(nb.PdefP); break; case "MdefP": nb.MdefP = Cl(nb.MdefP); break;
                     case "Acc": nb.Acc = Cl(nb.Acc); break; case "Slow": nb.Slow = Cl(nb.Slow); break; case "AtkSlow": nb.AtkSlow = Cl(nb.AtkSlow); break;
                     case "CastHurt": nb.CastHurt = Cl(nb.CastHurt); break; case "HitHpPct": nb.HitHpPct = Cl(nb.HitHpPct); break;
                 }

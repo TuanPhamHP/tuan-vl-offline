@@ -15,6 +15,9 @@ _DAO = [3, 3, 3, 4, 4, 4, 5, 5, 5, 6, 6, 6, 7, 7, 8, 8, 9, 9, 9, 10]
 _DCK_DEF = [p * d for p, d in zip([55, 60, 65, 70, 75, 80, 85, 90, 95] + [100] * 11, _DAO)]
 _DCK_ATK = [round(a * d / 100, 4) for a, d in zip([0] * 10 + [3] * 8 + [4, 5], _DAO)]
 _DCK_DR = [round(a * d / 100, 4) for a, d in zip([0] * 17 + [1, 2, 3], _DAO)]
+# Bá Vương Tạ Giáp giảm phòng thủ trang bị từng cấp: thức gốc, tầng 2, tầng 3 (chiêu 121, 245, 246)
+_BV_DEF = ([-0.06, -0.09, -0.12, -0.16, -0.19, -0.22, -0.26], [-0.16, -0.19, -0.22, -0.26, -0.29, -0.32, -0.36],
+           [-0.21, -0.24, -0.27, -0.31, -0.34, -0.37, -0.41])
 
 OVR = {
     # ---------------- Route 2: Thiếu Lâm Tục Gia (đao, côn) ----------------
@@ -94,11 +97,11 @@ OVR = {
     # quả phòng ngự 20% → 40% rồi giữ (state_*_parmor_per_dec), trừ 0 → 100 điểm phòng (state_physical_def_point_dec, neili_defence), làm
     # chậm chỉ từ cấp 16 (5, 5, 10, 15, 15%); trước đó hệ số lực đánh tạm 1, giảm phòng tới 60%, làm chậm nội suy 0 → 60%
     57: {'coef': 0, 'raw': True,
-         'lo': {'coef': 0, 'ticks': 7, 'debuff': {'DefP': -0.2, 'Slow': 0, 'Pdef': 0, 'Mdef': 0}, 'stance': {'CcStun': _IMM[0], 'CcRoot': _IMM[0], 'CcKnock': _IMM[0], 'CcSlow': _IMM[0]}, 'stance_dur': 7},
-         'debuff': {'DefP': -0.4, 'Slow': 0.15, 'Pdef': -100, 'Mdef': -100},
+         'lo': {'coef': 0, 'ticks': 7, 'debuff': {'PdefP': -0.2, 'MdefP': -0.2, 'Slow': 0, 'Pdef': 0, 'Mdef': 0}, 'stance': {'CcStun': _IMM[0], 'CcRoot': _IMM[0], 'CcKnock': _IMM[0], 'CcSlow': _IMM[0]}, 'stance_dur': 7},
+         'debuff': {'PdefP': -0.4, 'MdefP': -0.4, 'Slow': 0.15, 'Pdef': -100, 'Mdef': -100},
          'stance': {'CcStun': _IMM[-1], 'CcRoot': _IMM[-1], 'CcKnock': _IMM[-1], 'CcSlow': _IMM[-1]}, 'stance_dur': 15, 'cs': {'Hold': True},
          'lvtab': {'Ticks': [7, 7, 7, 7, 8, 8, 8, 8, 9, 9, 9, 10, 10, 11, 11, 12, 12, 13, 14, 15],
-                   'Debuff.DefP': [-0.2, -0.25, -0.3, -0.35] + [-0.4] * 16, 'Debuff.Slow': [0] * 15 + [0.05, 0.05, 0.1, 0.15, 0.15],
+                   'Debuff.PdefP': [-0.2, -0.25, -0.3, -0.35] + [-0.4] * 16, 'Debuff.MdefP': [-0.2, -0.25, -0.3, -0.35] + [-0.4] * 16, 'Debuff.Slow': [0] * 15 + [0.05, 0.05, 0.1, 0.15, 0.15],
                    'Debuff.Pdef': [0, -6, -12, -18, -24, -30, -36, -42, -48, -54, -60, -70, -80, -90, -100, -100, -100, -100, -100, -100], 'Debuff.Mdef': [0, -6, -12, -18, -24, -30, -36, -42, -48, -54, -60, -70, -80, -90, -100, -100, -100, -100, -100, -100],
                    'Buff.Dur': [7, 7, 7, 7, 8, 8, 8, 8, 9, 9, 9, 10, 10, 11, 11, 12, 12, 13, 14, 15],
                    'Buff.CcStun': _IMM, 'Buff.CcRoot': _IMM, 'Buff.CcKnock': _IMM, 'Buff.CcSlow': _IMM},
@@ -175,14 +178,16 @@ OVR = {
           'why': 'lên một mục tiêu; cấp 1 chậm 10%, lực đánh −10%, né chưa giảm (trước cấp 1 bằng cấp 7)'},
     # vòng 4 lô 14 (chủ dự án chốt 24/12/2026: hộ giáp trừ thẳng điểm, giả định): xuyên hộ giáp state_armor_dec 5 → 85, tầng 2 8 → 136,
     # tầng 3 10 → 170 và −5% tỉ lệ phòng (state_*_parmor_poi_dec của chiêu con 246)
-    121: {'radius': 0.6, 'debuff': {'DefP': -0.26, 'ArmorDec': 85}, 'lo': {'debuff': {'DefP': -0.06, 'ArmorDec': 5}},
-          'ups': [{'name': 'Thể Vô Hoàn Phu', 'k': 1, 'debuff': {'DefP': -0.36, 'ArmorDec': 136}, 'dur': 45},
-                  {'name': 'Ngọc Toái Ngõa Tiêu', 'k': 1, 'debuff': {'DefP': -0.41, 'ArmorDec': 170, 'PdefR': -0.05, 'MdefR': -0.05}, 'dur': 45}],
-          'lvtab': {'Debuff.DefP': [-0.06, -0.09, -0.12, -0.16, -0.19, -0.22, -0.26],
+    # Giảm phòng thủ trang bị (state_*_parmor_per_dec_no_ignore) đúng loại: ngoại vào PdefP, nội vào MdefP (co-che-lech-29-12.md mục 5;
+    # trước gộp vào DefP)
+    121: {'radius': 0.6, 'debuff': {'PdefP': -0.26, 'MdefP': -0.26, 'ArmorDec': 85}, 'lo': {'debuff': {'PdefP': -0.06, 'MdefP': -0.06, 'ArmorDec': 5}},
+          'ups': [{'name': 'Thể Vô Hoàn Phu', 'k': 1, 'debuff': {'PdefP': -0.36, 'MdefP': -0.36, 'ArmorDec': 136}, 'dur': 45},
+                  {'name': 'Ngọc Toái Ngõa Tiêu', 'k': 1, 'debuff': {'PdefP': -0.41, 'MdefP': -0.41, 'ArmorDec': 170, 'PdefR': -0.05, 'MdefR': -0.05}, 'dur': 45}],
+          'lvtab': {'Debuff.PdefP': _BV_DEF[0], 'Debuff.MdefP': _BV_DEF[0],
                     'Debuff.ArmorDec': [5, 18, 31, 45, 58, 71, 85],
-                    'Ups.0.Debuff.DefP': [-0.16, -0.19, -0.22, -0.26, -0.29, -0.32, -0.36],
+                    'Ups.0.Debuff.PdefP': _BV_DEF[1], 'Ups.0.Debuff.MdefP': _BV_DEF[1],
                     'Ups.0.Debuff.ArmorDec': [8, 29, 50, 72, 93, 114, 136],
-                    'Ups.1.Debuff.DefP': [-0.21, -0.24, -0.27, -0.31, -0.34, -0.37, -0.41],
+                    'Ups.1.Debuff.PdefP': _BV_DEF[2], 'Ups.1.Debuff.MdefP': _BV_DEF[2],
                     'Ups.1.Debuff.ArmorDec': [10, 36, 63, 90, 116, 143, 170]},
           'why': 'giảm 6% → 26% hiệu quả phòng ngự một kẻ địch đúng từng cấp; giảm lực đánh trong dữ liệu bằng 0 nên bỏ AtkP −15% gán mặc định. Phần theo Linh hoạt '
                  '(0,02% → 0,03% mỗi điểm, trần 50%) bộ sinh đọc thành DebuffK; tầng 2 −16% → −36% theo cấp, tầng 3 thêm 5 điểm tỷ lệ phòng (chiêu 245, 246); '

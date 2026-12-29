@@ -36,7 +36,9 @@ OVR = {
     1062: {'pierce': True, 'why': 'dung nham đánh mọi kẻ thù trên đường thẳng: xuyên thấu'},
     # Bạo Sát Kình: bản thân giảm tỉ lệ phòng ngự 5% → 23% trong 5 giây (chiêu con 1081). Phần giảm phòng địch cộng thêm 0,1 × Linh hoạt
     # phần trăm chưa có (lõi chưa có hệ số tiềm năng cho hiệu ứng xấu)
-    1065: {'stance': {'DefP': -0.23}, 'stance_dur': 5, 'lo': {'stance': {'DefP': -0.05}},
+    # Chiêu con 1081 là state_*_parmor_per_dec cả ngoại lẫn nội: phần trăm điểm phòng đúng loại (Buff.PdefP, MdefP; co-che-lech-29-12.md
+    # mục 5, trước DefP)
+    1065: {'stance': {'PdefP': -0.23, 'MdefP': -0.23}, 'stance_dur': 5, 'lo': {'stance': {'PdefP': -0.05, 'MdefP': -0.05}},
            'why': 'tự giảm phòng ngự 5% → 23% trong 5 giây khi ra chiêu (chiêu con 1081)'},
     # Càn Khôn Đại Na Di (sát khí): đứng vận 5 giây, mỗi giây chém kẻ thù xung quanh, không phải nổ ở điểm nhắm. JX2 không có phần theo
     # lực đánh: đánh NPC đúng 2.000 → 5.800 điểm mỗi luồng (FlatNpc bộ sinh đọc), đánh người 16% → 35% sinh lực tối đa (lõi chưa có), nên
@@ -53,8 +55,9 @@ OVR = {
     # của script server (hệ số c 1, 3, 5, 8, 10, 12, 15, 17, 20)
     1084: {'buff': {'Acc': 300}, 'lo': {'buff': {'Acc': 100}}, 'ups': [{'buff': {'_dur': 300}}],
            'why': 'chính xác +100 → +300 điểm; tốc đánh theo Thân pháp 0,01% → 0,2% mỗi điểm (BuffK haste.phanxa); đòn thường thành Quang Minh Bút Pháp Thường (Buff.Basic); tầng 2 (chiêu 1097) kéo dài 300 giây thay 180'},
-    # Huyền Thủy Trận: "Tỷ lệ phòng ngự nội ngoại công giảm 4%" → 16%; bản sinh quy dạng điểm về 15% cố định
-    1087: {'debuff': {'DefP': -0.16}, 'lo': {'debuff': {'DefP': -0.04}},
+    # Huyền Thủy Trận: "Tỷ lệ phòng ngự nội ngoại công giảm 4%" → 16%; bản sinh quy dạng điểm về 15% cố định. Tỉ lệ phòng đúng loại
+    # (state_*_parmor_poi_dec: Debuff.PdefR, MdefR; co-che-lech-29-12.md mục 5, trước DefP)
+    1087: {'debuff': {'PdefR': -0.16, 'MdefR': -0.16}, 'lo': {'debuff': {'PdefR': -0.04, 'MdefR': -0.04}},
            'why': 'tỉ lệ phòng ngự giảm 4% → 16% theo mô tả, thay 15% cố định'},
     # Phong Binh Lệnh: điểm huyệt một mục tiêu (Type 2, không đạn), khóa chiêu 2 giây
     1088: {'radius': 0.5, 'why': 'điểm huyệt một mục tiêu, không phải vùng'},

@@ -77,6 +77,7 @@ namespace LacKiem.Data
             if (T(b.DefP)) r.Add($"phòng thủ {Sign(b.DefP.Value)}{Pct(b.DefP.Value)}");
             if (T(b.Pdef)) r.Add($"ngoại phòng {Sign(b.Pdef.Value)}{Num(Math.Abs(b.Pdef.Value))} điểm");
             if (T(b.Mdef)) r.Add($"nội phòng {Sign(b.Mdef.Value)}{Num(Math.Abs(b.Mdef.Value))} điểm");
+            if (T(b.PdefP)) r.Add($"phòng thủ ngoại công {Sign(b.PdefP.Value)}{Pct(b.PdefP.Value)}");
             if (T(b.MdefP)) r.Add($"phòng thủ nội công {Sign(b.MdefP.Value)}{Pct(b.MdefP.Value)}");
             if (T(b.PdefR)) r.Add($"tỉ lệ phòng ngoại công {Sign(b.PdefR.Value)}{Pct(b.PdefR.Value)}");
             if (T(b.MdefR)) r.Add($"tỉ lệ phòng nội công {Sign(b.MdefR.Value)}{Pct(b.MdefR.Value)}");
@@ -96,6 +97,7 @@ namespace LacKiem.Data
             if (T(b.MpGuard) && T(b.MpGuardK)) r.Add($"nội lực gánh {Pct(b.MpGuard.Value)} sát thương nhận vào, mỗi điểm nội lực chặn {Num(b.MpGuardK.Value)} sát thương");
             if (T(b.Thorns)) r.Add($"phản lại {Pct(b.Thorns.Value)} sát thương nhận vào");
             if (T(b.Pen)) r.Add($"{Pct(b.Pen.Value)} xác suất bỏ qua hoàn toàn phòng thủ đối phương");
+            if (T(b.PtPen)) r.Add($"bỏ qua {Pct(b.PtPen.Value)} điểm phòng thủ đối phương");
             if (T(b.IgnDodge)) r.Add($"{Pct(b.IgnDodge.Value)} xác suất bỏ qua né tránh đối phương");
             if (T(b.HalfDmg)) r.Add($"{Pct(b.HalfDmg.Value)} giảm nửa sát thương nhận vào");
             if (T(b.ManaCost)) r.Add($"nội lực tiêu hao {Sign(-b.ManaCost.Value)}{Pct(b.ManaCost.Value)}");
@@ -210,6 +212,8 @@ namespace LacKiem.Data
             if (T(b.Curse)) r.Add($"mỗi giây {Pct(b.Curse.Value)} rơi vào trạng thái ngẫu nhiên (choáng, ngủ, định thân, chảy máu) {Num(b.CurseDur ?? 2)} giây");
             if (T(b.CastHurt)) r.Add($"mỗi lần tự ra đòn mất {Pct(b.CastHurt.Value)} sinh lực tối đa" + (T(b.CastHurtAtk) ? $" cộng {Pct(b.CastHurtAtk.Value)} lực đánh người tung" : "") + (T(b.CastHurtFlat) ? $" cộng {Num(b.CastHurtFlat.Value)} điểm" : "") + " (không kết liễu, thủ lĩnh không bị)");
             if (T(b.DefP)) r.Add($"phòng thủ đối phương {Sign(b.DefP.Value)}{Pct(b.DefP.Value)}");
+            if (T(b.PdefP)) r.Add($"phòng thủ ngoại công đối phương {Sign(b.PdefP.Value)}{Pct(b.PdefP.Value)}");
+            if (T(b.MdefP)) r.Add($"phòng thủ nội công đối phương {Sign(b.MdefP.Value)}{Pct(b.MdefP.Value)}");
             if (T(b.Pdef)) r.Add($"điểm ngoại phòng đối phương {Sign(b.Pdef.Value)}{Num(Math.Abs(b.Pdef.Value))}");
             if (T(b.Mdef)) r.Add($"điểm nội phòng đối phương {Sign(b.Mdef.Value)}{Num(Math.Abs(b.Mdef.Value))}");
             if (T(b.PdefR)) r.Add($"tỉ lệ phòng ngoại công đối phương {Sign(b.PdefR.Value)}{Pct(b.PdefR.Value)}");

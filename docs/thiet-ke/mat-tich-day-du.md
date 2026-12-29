@@ -261,7 +261,7 @@ Làm trong commit "Mật tịch đầy đủ vòng M1, M2" ngày 27/12/2026.
 | `state_destiny_attack_point_add`, `state_destiny_armor_point_add` | `phaDich`, `voCu` | Cùng chỉ số với Văn Sức, Thương Hải Châu |
 | `state_life_max_point_add`, `state_neili_max_point_add` | `hp`, `mp` | Giữ dạng điểm. Tâm pháp nền vẫn quy ra phần trăm như cũ |
 | `state_max_damage` | `crit` | **[Đ]** Mỗi điểm là 1% bạo kích, như dòng đồ (`Jx2Attrs.MAGIC` đã đối chiếu engine SO2GameSvrD) |
-| `state_ignore_dodge` | `accP` | **[Đ]** Quy ra chính xác phần trăm, như yếu quyết (`Game.Jue`), vì lõi chưa có chỉ số bỏ qua né |
+| `state_ignore_dodge` | `ignDodge` | **[E]** Xác suất mỗi đòn bỏ qua toàn bộ né tránh (`KSpecialAttribute::IgnourAllDodge`, `Stats.IgnDodge`), Hiệp Ảnh Bộ 1905, 1906, 30266 từ 1% ở cấp 1 tới 10% ở cấp 10. Trước 29/12/2026 quy ra chính xác phần trăm (`accP`) vì lõi chưa có bỏ qua né (`co-che-lech-29-12.md` mục 3, vòng V2) |
 | `state_cast_technique_rate` | `tierP` | **[Đ]** Cộng vào xác suất lên tầng chiêu, như tâm pháp Khởi Vũ |
 | `state_attack_buff_time`, `state_defence_buff_time` | `atkBuffT`, `defBuffT` | Rà ở M4: combat đã đọc từ Thương Hải Châu vòng 3 (`ThuongHai.BuffTimeK` ở hai chỗ tung tăng sức), nên tâm pháp Như Ý Kim Đỉnh có tác dụng ngay từ M1 (mục 9.4) |
 
@@ -365,7 +365,7 @@ Chủ dự án đã chốt ngày 27/12/2026 các điểm cũ sau: cấp đeo 75 
 
 1. Nhà Sưu Tầm Mật Tịch đặt ở Phụng Tường phủ, giữ đường đổi 5 sơ cấp ra 1 trung cấp của VNG 2010; chờ duyệt cùng các [Đ] khác ở mục 5.1.
 2. Các **[Đ]** còn lại của vòng Chân Võ ở mục 11.6: tên Kỷ Yếu 122, 123, Kỷ Yếu không chiếm ô, gộp tỉ lệ xuất chiêu phụ 1 và 2.
-3. Các **[Đ]** của vòng M1 ở mục 9.1: mã phái "chung" cho chiêu route 0, cách quy `state_max_damage`, `state_ignore_dodge`, `state_cast_technique_rate`, và việc kế thừa chỉnh tay sơ cấp.
+3. Các **[Đ]** của vòng M1 ở mục 9.1: mã phái "chung" cho chiêu route 0, cách quy `state_max_damage`, `state_cast_technique_rate`, và việc kế thừa chỉnh tay sơ cấp. `state_ignore_dodge` đã theo engine từ 29/12/2026.
 4. Ngũ Hành 155 rơi từ boss Lan Hoa và Anh Tử (10/100.000 mỗi lượt, 10 lượt mỗi con; `docs/thiet-ke/boss-lan-hoa.md`).
 5. Các **[Đ]** của vòng M5 ở mục 9.3: tên "Xác suất lên tầng chiêu", Ngũ Hành, Bách Thảo, Tứ Linh gộp vào bậc Phổ thông.
 6. Các **[Đ]** của vòng M4 ở mục 9.4: tỉ lệ phòng của Tu La Công không xuống dưới 0; giãn cách Bổ Kim, Bổ Thạch 600 giây; y phục là mão, áo, hạ y; phía người nhận, người gây của Thiên Hà, Tử Hà; Tử Ý chỉ đẩy lùi; điểm né thật chỉ ở Tứ Linh; hồi 1% sinh lực mỗi giây của Hồi Phong Trảm Nhật Công.

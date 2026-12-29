@@ -58,7 +58,7 @@ namespace LacKiem.Sim
             nb.AtkP = M(nb.AtkP); nb.DefP = M(nb.DefP); nb.Dr = M(nb.Dr); nb.Haste = M(nb.Haste); nb.Burst = M(nb.Burst); nb.Crit = M(nb.Crit);
             nb.Dodge = M(nb.Dodge); nb.Speed = M(nb.Speed); nb.Pdef = M(nb.Pdef); nb.Mdef = M(nb.Mdef); nb.Dmg = M(nb.Dmg); nb.MdefP = M(nb.MdefP);
             nb.PdefR = M(nb.PdefR); nb.MdefR = M(nb.MdefR); nb.Acc = M(nb.Acc); nb.AccP = M(nb.AccP); nb.Shield = M(nb.Shield); nb.PShield = M(nb.PShield);
-            nb.MShield = M(nb.MShield); nb.Thorns = M(nb.Thorns); nb.Pen = M(nb.Pen); nb.HalfDmg = M(nb.HalfDmg); nb.HpRegenP = M(nb.HpRegenP);
+            nb.MShield = M(nb.MShield); nb.Thorns = M(nb.Thorns); nb.Pen = M(nb.Pen); nb.PtPen = M(nb.PtPen); nb.PdefP = M(nb.PdefP); nb.HalfDmg = M(nb.HalfDmg); nb.HpRegenP = M(nb.HpRegenP);
             nb.MpRegenP = M(nb.MpRegenP); nb.DodgePt = M(nb.DodgePt);
         }
 

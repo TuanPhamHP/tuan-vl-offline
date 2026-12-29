@@ -324,6 +324,11 @@ namespace LacKiem.Core
         /// Nhận sát thương nhiều hơn thì dùng Dr âm (Dr −1 là gấp đôi)
         /// </summary>
         public double? Thorns, Pen, HalfDmg, ManaCost;
+        /// <summary>
+        /// Bỏ qua chừng này phần điểm phòng của mục tiêu ở mọi đòn của người mang (Long Trảo Thủ 45% → 75%): [E] state_ignore_point_defence_per,
+        /// KSpecialAttribute::IgnorePointDefencePercent, chắc chắn mỗi đòn và không đụng tỉ lệ phòng; khác Pen là xác suất bỏ qua hết phòng
+        /// </summary>
+        public double? PtPen;
         /// <summary>Triệt tiêu sát thương ngoại công (Vô Tướng Thần Công): đòn ngoại công trúng người mang bị trừ thẳng vào lượng này tới khi hết</summary>
         public double? PShield;
         /// <summary>Phá ngũ hành phòng ngự (Phá Ma Chú): người dính coi như không thuộc tính, không còn tương khắc hay kháng ngũ hành</summary>
@@ -484,7 +489,7 @@ namespace LacKiem.Core
                 case "HpRegenP": HpRegenP = v; break; case "MpRegenP": MpRegenP = v; break; case "Shield": Shield = v; break;
                 case "Slow": Slow = v; break; case "AtkSlow": AtkSlow = v; break; case "Dps": Dps = v; break;
                 case "Acc": Acc = v; break; case "MdefP": MdefP = v; break; case "PdefP": PdefP = v; break; case "AccP": AccP = v; break; case "Chance": Chance = v; break;
-                case "Drain": Drain = v; break; case "Thorns": Thorns = v; break; case "Pen": Pen = v; break; case "HalfDmg": HalfDmg = v; break;
+                case "Drain": Drain = v; break; case "Thorns": Thorns = v; break; case "Pen": Pen = v; break; case "PtPen": PtPen = v; break; case "HalfDmg": HalfDmg = v; break;
                 case "ManaCost": ManaCost = v; break; case "PShield": PShield = v; break; case "MpGuard": MpGuard = v; break;
                 case "MpGuardK": MpGuardK = v; break; case "QiBack": QiBack = v; break;
                 case "LowHp": LowHp = v; break; case "LowDefP": LowDefP = v; break; case "LowMdefP": LowMdefP = v; break;

@@ -54,7 +54,9 @@ namespace LacKiem.Sim
         static bool DuelGuard(SkillDef sd)
         {
             var b = sd.Buff; if (b == null) return false;
-            bool def = Tr(b.Shield) || Tr(b.Dr) || Tr(b.DefP) || Tr(b.PShield) || Tr(b.HalfDmg) || b.Block == true || Tr(b.Pdef) || Tr(b.Mdef) || b.Inv == true;
+            // tăng tỉ lệ phòng (state_*_parmor_poi_add: Vô Trần Thần Công, từ 29/12/2026 vào Buff.PdefR, MdefR thay DefP) cũng là phòng thủ
+            bool def = Tr(b.Shield) || Tr(b.Dr) || Tr(b.DefP) || Tr(b.PShield) || Tr(b.HalfDmg) || b.Block == true || Tr(b.Pdef) || Tr(b.Mdef) || b.Inv == true
+                || b.PdefR > 0 || b.MdefR > 0;
             return def && sd.Cd > 0 && b.Dur < sd.Cd * 0.3;
         }
 
@@ -499,6 +501,9 @@ namespace LacKiem.Sim
             if (up.WpnMul > 0 && Tr(u.WpnK)) u.WpnK = u.WpnK.Value * up.WpnMul;
             if (up.AttrK != null) { var ak = new JsMap<double>(); if (u.AttrK != null) foreach (var e in u.AttrK) ak[e.Key] = e.Value; foreach (var e in up.AttrK) ak[e.Key] = (ak.TryGet(e.Key, out var o0) ? o0 : 0) + e.Value; u.AttrK = ak; }
             if (up.Buff != null && u.Buff != null) u.Buff = UpBuff(u.Buff, up.Buff);
+            // chiêu tấn công không có tăng sức kèm: tầng tự mang tăng sức lên người tung như người chơi (Game.ResolveBeat: Ngự Kiếm Quyết tầng 2,
+            // Hồi Phong Kiếm Canh tầng 2, 3 bỏ qua phòng ngự 10%, 20% trong 7 giây)
+            else if (up.Buff != null && u.Kind != "buff" && u.Kind != "heal") { u.Buff = up.Buff.Clone(); u.Buff.Good = true; }
             return u;
         }
 

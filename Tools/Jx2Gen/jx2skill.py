@@ -45,6 +45,13 @@ BAD = CC_STUN + DOT + ('state_fetter', 'state_slow', 'state_slow_attack', 'state
                        'state_damage_mana_max', 'state_armor_dec', 'state_physical_def_point_dec', 'state_neili_defence_point_dec',
                        'state_block_left_skill', 'state_random_curse', 'state_attack_rate_point_reduce', 'state_attack_rate_percent_reduce',
                        'state_damage_life_max', 'state_observe_dec')
+# Ba lớp giảm phòng của engine (co-che-lech-29-12.md mục 5): phần trăm phòng thủ trang bị (per), tỉ lệ phòng (poi), điểm phòng; bản nội
+# công (MAGIC_DEC) vào trường nội (MdefP, MdefR, Mdef), còn lại vào trường ngoại
+PER_DEC = ('state_physical_parmor_per_dec', 'state_magic_parmor_per_dec', 'state_physical_parmor_per_dec_no_ignore',
+           'state_magic_parmor_per_dec_no_ignore')
+POI_DEC = ('state_physical_parmor_poi_dec', 'state_magic_parmor_poi_dec')
+PT_DEC = ('state_physical_def_point_dec', 'state_neili_defence_point_dec')
+MAGIC_DEC = ('state_magic_parmor_per_dec', 'state_magic_parmor_per_dec_no_ignore', 'state_magic_parmor_poi_dec', 'state_neili_defence_point_dec')
 # Loại chiêu JX2 không có cơ chế tương ứng trong game (chế tạo, cầm khúc tắt, dịch chuyển, gu nuôi, thú nuôi, đổi cách dùng...)
 UTIL_TYPES = (9, 11, 12, 13, 14, 18, 19, 24, 25, 26, 31)
 
@@ -275,18 +282,28 @@ def states(s, lv, as_bad=False):
                 if not z: continue
                 v = abs(z) / 100 if 0 < abs(z) <= 100 else 0.15
                 bad['AtkP'] = -min(0.6, max(-bad.get('AtkP', 0), v))
-            elif m in ('state_physical_parmor_per_dec', 'state_magic_parmor_per_dec', 'state_physical_parmor_per_dec_no_ignore',
-                       'state_magic_parmor_per_dec_no_ignore'):
+            # Giảm phòng theo đúng lớp, đúng loại của engine như dòng đồ (docs/thiet-ke/co-che-lech-29-12.md mục 5, chủ dự án giao 29/12/2026;
+            # trước mọi dạng quy về Debuff.DefP, phần trăm điểm phòng cả ngoại lẫn nội, dạng điểm quy về 15%):
+            # [E] *_parmor_per_dec (KSpecialAttribute::DecPhysicalParmorPer, DecMagicParmorPer, "phòng thủ trang bị") là phần trăm điểm phòng
+            # đúng loại (Buff.PdefP ngoại, MdefP nội; game không có lớp trang bị riêng nên lấy lớp điểm như dòng đồ pdefdown, mdefdown)
+            elif m in PER_DEC:
                 if not z: continue
+                f = 'MdefP' if m in MAGIC_DEC else 'PdefP'
                 v = abs(z) / 100 if 0 < abs(z) <= 100 else 0.15
-                bad['DefP'] = -min(0.6, max(-bad.get('DefP', 0), v))
-            elif m in ('state_physical_parmor_poi_dec', 'state_magic_parmor_poi_dec') and 0 < abs(z) <= 100:
-                bad['DefP'] = -min(0.6, max(-bad.get('DefP', 0), abs(z) / 100))   # JX2 ghi phần trăm (Huyền Thủy Trận 4%…16%)
+                bad[f] = -min(0.6, max(-bad.get(f, 0), v))
+            # [E] *_parmor_poi_dec (DecPhysicalParmorPoint) là tỉ lệ phòng đúng loại (Buff.PdefR, MdefR), JX2 ghi phần trăm (Huyền Thủy Trận 4% → 16%)
+            elif m in POI_DEC:
+                if not z: continue
+                f = 'MdefR' if m in MAGIC_DEC else 'PdefR'
+                bad[f] = -min(0.6, max(-bad.get(f, 0), abs(z) / 100))
+            # điểm phòng đúng loại theo trị của chiêu (Buff.Pdef, Mdef âm: Kim Tỏa Trận 60 → 360 điểm, Tàn Vân Kiếm Canh 100 điểm)
+            elif m in PT_DEC:
+                if not z: continue
+                f = 'Mdef' if m in MAGIC_DEC else 'Pdef'
+                bad[f] = min(bad.get(f, 0), -abs(z))
             # xuyên hộ giáp (Bá Vương Tạ Giáp 5 → 85 điểm; Buff.ArmorDec, vòng 4 lô 14, trước quy về giảm phòng thủ 15%)
             elif m == 'state_armor_dec':
                 if z > 0: bad['ArmorDec'] = max(bad.get('ArmorDec', 0), z)
-            elif m in ('state_physical_parmor_poi_dec', 'state_magic_parmor_poi_dec', 'state_physical_def_point_dec', 'state_neili_defence_point_dec'):
-                bad['DefP'] = -min(0.6, max(-bad.get('DefP', 0), 0.15))     # giảm phòng thủ dạng điểm: quy về 15%
             # chảy máu (state_bleeding) là trạng thái đánh dấu, tự nó không mất máu (Buff.Bleed): Huyết Cổ hút máu, ấn Minh Giáo kích khi có nó
             elif m == 'state_bleeding': bad['Bleed'] = True
             elif m in ('state_lost_p_life_per18', 'state_move_damage_life_per18'):
@@ -333,7 +350,9 @@ def states(s, lv, as_bad=False):
         # Đổi đòn thường (Long Trảo Thủ, Thất Bảo Chiếu Pháp, Quang Minh Bút Pháp): giá trị là id chiêu × 65536 + cấp; đòn thường thành chiêu
         # đó trong lúc tăng sức còn (Buff.Basic, lõi lấy cấp theo cấp chiêu gốc)
         elif m == 'state_convert_common_attack' and z > 0: good['Basic'] = 'jx%d' % (int(z) >> 16)
-        elif m == 'state_ignore_point_defence_per' and z > 0: put('Pen', z / 100, 0.9)
+        # [E] bỏ qua x% điểm phòng mỗi đòn (KSpecialAttribute::IgnorePointDefencePercent, Long Trảo Thủ 45% → 75%): chắc chắn, không đụng
+        # tỉ lệ phòng (Buff.PtPen); khác state_ignore_defence là xác suất bỏ qua hết phòng (Buff.Pen). Trước 29/12/2026 quy về Pen
+        elif m == 'state_ignore_point_defence_per' and z > 0: put('PtPen', z / 100, 0.9)
         elif m == 'state_attack_speed_add' and z > 0: put('Haste', z / 100, 0.5)
         # tốc thi triển của chiêu (Buff.Burst), tách khỏi tốc đánh của đòn thường (Buff.Haste): chủ dự án chốt 24/12/2026
         elif m == 'state_burst_enhance_rate': put('Burst', max(z, c * 5) / 100 if (z or c) else 0.1, 0.5)
@@ -346,7 +365,10 @@ def states(s, lv, as_bad=False):
         elif m == 'state_energy_i_defend_per_add': pass
         elif m == 'state_o_defence_point_add': pts('Pdef', z)
         elif m == 'state_i_defence_point_add': pts('Mdef', z)
-        elif m in ('state_physical_parmor_poi_add', 'state_magic_parmor_poi_add', 'state_armor_add', 'state_vitality_add_percent'): put('DefP', 0.15, 0.6)
+        # [E] tỉ lệ phòng đúng loại (Buff.PdefR, MdefR như Ngự Kiếm Quyết, Xảo Chiến Quyết chỉnh tay; trước quy về phòng thủ +15% cố định)
+        elif m in ('state_physical_parmor_poi_add', 'state_magic_parmor_poi_add'):
+            if z > 0: put('MdefR' if m == 'state_magic_parmor_poi_add' else 'PdefR', z / 100, 1)
+        elif m in ('state_armor_add', 'state_vitality_add_percent'): put('DefP', 0.15, 0.6)
         # state_fast_recovery là "thời gian thọ thương rút ngắn" (Kim Chung Tráo), không phải hồi sinh lực: game chưa có thọ thương nên bỏ qua
         elif m in ('state_life_per_per8f', 'state_life_restore_per8f', 'state_life_restore_per10s', 'state_life_per10s_anytime', 'state_life_percent_per10s_anytime'): put('HpRegenP', 0.02, 0.05)
         elif m in ('state_neili_per_per8f', 'state_neili_restore_per10s', 'state_neili_per10s_anytime'): put('MpRegenP', 0.02, 0.05)
@@ -409,8 +431,9 @@ def states(s, lv, as_bad=False):
 # Hiệu ứng xấu theo tiềm năng của người tung (JX2 a..e của trạng thái xấu, m là trần phần trăm): magic → trường Buff của SkillDef.DebuffK.
 # Phần trăm mỗi điểm chia 10000 ra phần (Bạo Sát Kình e 10 là 0,1% phòng mỗi điểm Linh hoạt), điểm chính xác chia 100 (Linh Miêu Vận c 15
 # là 0,15 điểm mỗi điểm Thân pháp); giảm thì âm
-DEBUFF_K = {'state_physical_parmor_per_dec': 'DefP', 'state_magic_parmor_per_dec': 'DefP', 'state_physical_parmor_per_dec_no_ignore': 'DefP',
-            'state_magic_parmor_per_dec_no_ignore': 'DefP', 'state_p_attack_percent_dec': 'AtkP', 'state_m_attack_percent_dec': 'AtkP',
+# giảm phòng thủ trang bị theo tiềm năng vào đúng loại (PdefP ngoại, MdefP nội) như phần cố định (states, 29/12/2026)
+DEBUFF_K = {'state_physical_parmor_per_dec': 'PdefP', 'state_magic_parmor_per_dec': 'MdefP', 'state_physical_parmor_per_dec_no_ignore': 'PdefP',
+            'state_magic_parmor_per_dec_no_ignore': 'MdefP', 'state_p_attack_percent_dec': 'AtkP', 'state_m_attack_percent_dec': 'AtkP',
             'state_attack_rate_point_reduce': 'Acc', 'state_attack_rate_percent_reduce': 'AccP', 'state_slow': 'Slow',
             'state_attack_speed_dec': 'AtkSlow', 'state_burst_dec_rate': 'AtkSlow', 'state_damage_life_when_doskill': 'CastHurt'}
 

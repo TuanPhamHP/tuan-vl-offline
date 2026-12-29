@@ -166,12 +166,12 @@ namespace LacKiem.Tests
             Assert.AreEqual(0.03, Skills.At(Skills.SKILL["jx774"], 20).Debuff.DpsHpP.Value, 1e-9);
             Assert.IsTrue(Skills.SKILL["jx1139"].Debuff.MoveOnly == true); Assert.AreEqual(0.1, Skills.At(Skills.SKILL["jx1139"], 7).Debuff.DpsHpP.Value, 1e-9);
             // Theo tiềm năng của người tung: Bạo Sát Kình 0,1% phòng mỗi điểm Linh hoạt, Linh Miêu Vận 0,15 → 0,45 điểm chính xác mỗi điểm Thân pháp
-            Assert.AreEqual(-0.001, Skills.SKILL["jx1065"].DebuffK["DefP.cambien"], 1e-9);
+            Assert.AreEqual(-0.001, Skills.SKILL["jx1065"].DebuffK["PdefP.cambien"], 1e-9); Assert.AreEqual(-0.001, Skills.SKILL["jx1065"].DebuffK["MdefP.cambien"], 1e-9);
             Assert.AreEqual(-0.45, Skills.At(Skills.SKILL["jx1167"], 7).DebuffK["Acc.phanxa"], 1e-9);
             // Tan khi đi, khi ra chiêu; giải trừ; nội lực theo phần trăm; kích hoạt theo cấp
             Assert.IsTrue(Skills.SKILL["jx57"].MoveStop && Skills.SKILL["jx57"].Buff.MoveDel == true);
             Assert.IsTrue(Skills.SKILL["jx739"].Buff.CastDel == true);
-            Assert.IsTrue(Skills.SKILL["jx79"].Buff.AtkDel == true && Skills.SKILL["jx79"].Buff.MoveDel == true); Assert.AreEqual(-1, Skills.SKILL["jx79"].Buff.DefP.Value, 1e-9);
+            Assert.IsTrue(Skills.SKILL["jx79"].Buff.AtkDel == true && Skills.SKILL["jx79"].Buff.MoveDel == true); Assert.AreEqual(-1, Skills.SKILL["jx79"].Buff.PdefR.Value, 1e-9); Assert.AreEqual(-1, Skills.SKILL["jx79"].Buff.MdefR.Value, 1e-9); Assert.IsNull(Skills.SKILL["jx79"].Buff.DefP);
             Assert.IsTrue(Skills.SKILL["jx1879"].Cleanse); Assert.AreEqual(0.04, Skills.SKILL["jx1882"].MpP.Value, 1e-9);
             Assert.AreEqual(0.03, Skills.SKILL["jx1138"].Procs[0].VLv[0], 1e-9); Assert.AreEqual(0.5, Skills.SKILL["jx365"].Procs[0].KLv["phanxa"][9], 1e-9);
         }
@@ -202,12 +202,12 @@ namespace LacKiem.Tests
             t.X = p.X + 4; g.Attack(t.Id, "jx1140", false); Run(g, 1.5);
             Assert.IsFalse(t.Buffs.Exists(b => b.Id == "jx1133"), "bị chảy máu thì ấn tan");
             Assert.IsTrue(t.Buffs.Exists(b => b.Id == "jx1133:thuong" && b.Dps > 250), "ấn phát độc");
-            // Hiệu ứng xấu theo tiềm năng (Bạo Sát Kình): phòng thủ giảm thêm 0,1% mỗi điểm Linh hoạt của người tung
+            // Hiệu ứng xấu theo tiềm năng (Bạo Sát Kình): phòng thủ ngoại, nội giảm thêm 0,1% mỗi điểm Linh hoạt của người tung
             var (g2, t2) = Dummy("minhgiao", "jx25");
             var bs = Skills.At(Skills.SKILL["jx1065"], g2.SkillLv("jx1065")); double lh = g2.Player.St.Pts[Array.IndexOf(Attrs.ATTR_IDS, "cambien")];
             g2.Attack(t2.Id, "jx1065", false); Run(g2, 2);
             var db = t2.Buffs.Find(b => b.Id == "jx1065"); Assert.IsNotNull(db);
-            Assert.AreEqual(bs.Debuff.DefP.Value - 0.001 * lh, db.DefP.Value, 1e-9);
+            Assert.AreEqual(bs.Debuff.PdefP.Value - 0.001 * lh, db.PdefP.Value, 1e-9); Assert.AreEqual(bs.Debuff.MdefP.Value - 0.001 * lh, db.MdefP.Value, 1e-9);
             // Tăng sức tan khi bước đi (MoveDel), khi tung chiêu khác (CastDel, đòn thường không tính), khi ra đòn bất kỳ (AtkDel)
             var gp = g2.Player;
             var mv = new Buff { Id = "mv", Name = "mv", T = 30, Dur = 30, Good = true, MoveDel = true }; gp.Buffs.Add(mv);
@@ -243,8 +243,8 @@ namespace LacKiem.Tests
             var pm = Skills.SKILL["jx49"].Ups[0].Extra; Assert.IsTrue(pm.Root == true); Assert.AreEqual(10, pm.Dur, 1e-9);
             // Tầng theo cấp (Bá Vương Tạ Giáp tầng 2 −16% → −36%): bản dựng theo cấp không sửa tầng của chiêu gốc
             var bv = Skills.SKILL["jx121"];
-            Assert.AreEqual(-0.16, Skills.At(bv, 1).Ups[0].Debuff.DefP.Value, 1e-9); Assert.AreEqual(-0.36, bv.Ups[0].Debuff.DefP.Value, 1e-9);
-            Assert.AreEqual(-0.21, Skills.At(bv, 1).Ups[1].Debuff.DefP.Value, 1e-9);
+            Assert.AreEqual(-0.16, Skills.At(bv, 1).Ups[0].Debuff.PdefP.Value, 1e-9); Assert.AreEqual(-0.36, bv.Ups[0].Debuff.PdefP.Value, 1e-9);
+            Assert.AreEqual(-0.36, bv.Ups[0].Debuff.MdefP.Value, 1e-9); Assert.AreEqual(-0.21, Skills.At(bv, 1).Ups[1].Debuff.PdefP.Value, 1e-9);
             // Tầng của tăng sức: Vô Sắc Vô Không triệt tiêu 4000 → 15000, Quang Minh Bút Pháp tầng 2 kéo dài 300 giây
             var vt = Skills.SKILL["jx53"];
             Assert.AreEqual(4000, Skills.At(vt, 1).Ups[0].Buff.PShield.Value, 1e-9); Assert.AreEqual(6, Skills.At(vt, 1).Buff.PShieldK.Value, 1e-9); Assert.AreEqual(10, Skills.At(vt, 6).Buff.PShieldK.Value, 1e-9);
@@ -798,7 +798,7 @@ namespace LacKiem.Tests
         {
             // Tẩy Tủy Kinh: không có hệ số lực đánh; giảm phòng 20% → 40% rồi giữ, trừ 0 → 100 điểm phòng, làm chậm chỉ từ cấp 16
             var tt = Skills.SKILL["jx57"]; Assert.AreEqual(0, tt.Coef, 1e-9);
-            Assert.AreEqual(-0.4, Skills.At(tt, 20).Debuff.DefP.Value, 1e-9); Assert.AreEqual(-0.4, Skills.At(tt, 5).Debuff.DefP.Value, 1e-9);
+            Assert.AreEqual(-0.4, Skills.At(tt, 20).Debuff.PdefP.Value, 1e-9); Assert.AreEqual(-0.4, Skills.At(tt, 5).Debuff.MdefP.Value, 1e-9);
             Assert.IsFalse(Skills.At(tt, 15).Debuff.Slow > 0); Assert.AreEqual(0.05, Skills.At(tt, 16).Debuff.Slow.Value, 1e-9); Assert.AreEqual(-100, Skills.At(tt, 20).Debuff.Pdef.Value, 1e-9);
             Assert.AreEqual(0, Skills.SKILL["jx32"].Coef, 1e-9, "Phật tượng Dịch Cân Kinh không có phần lực đánh");
             // Vô Ngã Tâm Pháp tầng Thiên Địa Vô Ngã: gánh thêm 5%, chặn thêm; Bất Diệt Tâm Pháp phủ đồng đội 7,5 ô

@@ -230,8 +230,10 @@ def passive_of(s):
         put('mp', gz('state_neili_max_point_add'), 1, 5000)
         # Xác suất tấn công tối đa (state_max_damage) là điểm Bạo Kích, mỗi điểm 1% bạo kích như dòng đồ (Jx2Attrs.MAGIC, engine SO2GameSvrD)
         put('crit', g('state_max_damage'), 0.01, 0.2)
-        # Bỏ qua né tránh: như yếu quyết (Game.Jue) quy ra chính xác phần trăm
-        put('accP', g('state_ignore_dodge'), 0.01, 0.3)
+        # Bỏ qua né tránh (Hiệp Ảnh Bộ 1905, 1906, 30266: 1% → 10%): [E] state_ignore_dodge là KSpecialAttribute::IgnourAllDodge, xác suất
+        # mỗi đòn bỏ qua toàn bộ né tránh (khóa ignDodge, Stats.IgnDodge, Game.Hit gieo dodgeRng); trước 29/12/2026 quy ra chính xác phần
+        # trăm vì lõi chưa có bỏ qua né (docs/thiet-ke/co-che-lech-29-12.md mục 3)
+        put('ignDodge', g('state_ignore_dodge'), 0.01, 0.3)
         # Kéo dài tăng sức công, thủ (phần, khóa Kim Xà atkBuffT, defBuffT); tỉ lệ xuất chiêu vào xác suất lên tầng chiêu (tierP, như Khởi Vũ)
         put('atkBuffT', g('state_attack_buff_time'), 0.01, 0.5)
         put('defBuffT', g('state_defence_buff_time'), 0.01, 0.5)
@@ -450,6 +452,10 @@ def tiers_of(s, maxlv):
         # thức tầng có phần công vũ khí lớn hơn (Khu Xà Côn Pháp tầng 2 F 125% so với 100%): SkillUp.WpnMul
         wa, wb = J.wpn_k(owner, maxlv), J.wpn_k(v, maxlv)
         if wa and wb and abs(wb / wa - 1) > 1e-3: u['wpn_mul'] = round(wb / wa, 4)
+        # thức tầng tự mang bỏ qua phòng ngự lên người tung (state_ignore_defence của chiêu con Type 2 tự thân: Hồi Phong Kiếm Canh tầng 2, 3
+        # là 10%, 20% trong 7 giây, script server 回风剑罡(子招1), (子招2)): SkillUp.Buff.Pen, xác suất mỗi đòn bỏ qua hết phòng như dòng đồ
+        pen = sum(J.mv(e, 'damage_factor_z', maxlv) or 0 for e in J.magics(v, 'state') if e.get('magic') == 'state_ignore_defence')
+        if pen > 0: u['buff'] = {'Pen': round(pen / 100, 4), '_dur': J.persist(v, maxlv) or 2}
         vb, _, vch = J.states(v, maxlv)[:3]
         if vb and (vb != ob or vch != och):
             u['debuff'] = dict(vb)
@@ -610,7 +616,7 @@ def former_of(s):
 
 CC_KEYS = ('ccStun', 'ccRoot', 'ccKnock', 'ccSlow')
 CC_BUFF = ('CcStun', 'CcRoot', 'CcKnock', 'CcSlow')
-MERGE_BUFF = CC_BUFF + ('Basic', 'Pen', 'Immune')
+MERGE_BUFF = CC_BUFF + ('Basic', 'Pen', 'PtPen', 'Immune')
 
 
 def cc_merge(G, auto):

@@ -602,7 +602,7 @@ namespace LacKiem.Data
             r.Crit = N(a.Crit, b.Crit, c.Crit); r.Dodge = N(a.Dodge, b.Dodge, c.Dodge); r.Speed = N(a.Speed, b.Speed, c.Speed);
             r.HpRegenP = N(a.HpRegenP, b.HpRegenP, c.HpRegenP); r.MpRegenP = N(a.MpRegenP, b.MpRegenP, c.MpRegenP); r.Shield = N(a.Shield, b.Shield, c.Shield);
             r.Acc = N(a.Acc, b.Acc, c.Acc); r.AccP = N(a.AccP, b.AccP, c.AccP); r.Chance = N(a.Chance, b.Chance, c.Chance);
-            r.Thorns = N(a.Thorns, b.Thorns, c.Thorns); r.Pen = N(a.Pen, b.Pen, c.Pen); r.HalfDmg = N(a.HalfDmg, b.HalfDmg, c.HalfDmg); r.ManaCost = N(a.ManaCost, b.ManaCost, c.ManaCost); r.MdefP = N(a.MdefP, b.MdefP, c.MdefP); r.Slow = N(a.Slow, b.Slow, c.Slow); r.AtkSlow = N(a.AtkSlow, b.AtkSlow, c.AtkSlow); r.Dps = N(a.Dps, b.Dps, c.Dps);
+            r.Thorns = N(a.Thorns, b.Thorns, c.Thorns); r.Pen = N(a.Pen, b.Pen, c.Pen); r.PtPen = N(a.PtPen, b.PtPen, c.PtPen); r.HalfDmg = N(a.HalfDmg, b.HalfDmg, c.HalfDmg); r.ManaCost = N(a.ManaCost, b.ManaCost, c.ManaCost); r.MdefP = N(a.MdefP, b.MdefP, c.MdefP); r.PdefP = N(a.PdefP, b.PdefP, c.PdefP); r.Slow = N(a.Slow, b.Slow, c.Slow); r.AtkSlow = N(a.AtkSlow, b.AtkSlow, c.AtkSlow); r.Dps = N(a.Dps, b.Dps, c.Dps);
             r.QiBack = N(a.QiBack, b.QiBack, c.QiBack); r.PShield = N(a.PShield, b.PShield, c.PShield); r.MpGuard = N(a.MpGuard, b.MpGuard, c.MpGuard); r.MpGuardK = N(a.MpGuardK, b.MpGuardK, c.MpGuardK);
             r.LowHp = N(a.LowHp, b.LowHp, c.LowHp); r.LowDefP = N(a.LowDefP, b.LowDefP, c.LowDefP); r.LowMdefP = N(a.LowMdefP, b.LowMdefP, c.LowMdefP);
             r.HurtStun = N(a.HurtStun, b.HurtStun, c.HurtStun); r.HurtSlow = N(a.HurtSlow, b.HurtSlow, c.HurtSlow); r.HurtDown = N(a.HurtDown, b.HurtDown, c.HurtDown);
