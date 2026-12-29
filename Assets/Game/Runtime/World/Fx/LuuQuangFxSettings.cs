@@ -47,6 +47,8 @@ namespace LacKiem.Runtime
         [SerializeField] internal Color headColor = new Color(1f, 0.8f, 0.3f, 1f), outlineColor = new Color(0.17f, 0.08f, 0f, 0.45f);
         [Tooltip("Bản 5 (chủ dự án chốt 20:40 29/12/2026): độ dày dải so với bản 4 (3,5 lần), mặt cắt mềm sáng dần vào giữa thay nét cọ, đầu mũi tên mềm có lõi trắng vàng")]
         [SerializeField] internal float thick = 3.5f;
+        [Tooltip("Giãn khoảng cách hình giữa các làn mũi so với đường bay sim (chủ dự án chốt 21:10 29/12/2026: thêm 10%); sim giữ nguyên làn 0,6 ô")]
+        [SerializeField] internal float laneSpread = 1.1f;
         [SerializeField] internal bool soft = true;
         [Tooltip("Độ cao lúc rời dây khi cưỡi (hình JX2 của người bắn nhảy khỏi ngựa lên khoảng 4,5 m), khi đi bộ (cm); mũi của người chơi hạ chéo tới "
                  + "aimLift ở chỗ mục tiêu (đạn JX2 còn cao khi trúng nên lóe nằm ngang đầu) rồi bay tiếp xuống tới minLift; mũi của người khác hạ dropPerTile cm mỗi ô")]

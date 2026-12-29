@@ -124,6 +124,15 @@ namespace LacKiem.Runtime
         [Tooltip("Bán kính (ô), tốc xoay (độ mỗi giây), vòng dưới mục tiêu còn chừng này giây sau lần trúng cuối")]
         [SerializeField] internal float sigilRadius = 1f, sigilSpin = 20f, sigilHold = 0.6f;
 
+        [Header("Bản 6: mũi dày, đầu mũi tên (chủ dự án chốt 21:10 29/12/2026, theo Lưu Quang bản 5, giữ màu Liên Xạ)")]
+        [Tooltip("Độ dày dải so với bản 5 đã duyệt; mặt cắt mềm sáng dần vào giữa thay nét cọ (soft); hạ độ đậm quầng, sợi quấn chừng này lần khi dải dày để các luồng chồng nhau không cháy trắng")]
+        [SerializeField] internal float thick = 3.5f, thickAlpha = 0.65f;
+        [SerializeField] internal bool soft = true;
+        [Tooltip("Đầu mũi tên tam giác có ngạnh mờ dần ra ngoài thay giọt năng lượng: dài, rộng (cm, mũi kết nhân finisherScale), đẩy sáng thân; bóng tối rất nhẹ quanh")]
+        [SerializeField] internal bool arrowHead = true;
+        [SerializeField] internal float arrowLength = 240f, arrowWidth = 150f, arrowBoost = 1.3f;
+        [SerializeField] internal Color arrowOutline = new Color(0.02f, 0.06f, 0.18f, 0.45f);
+
         [Header("Hiệu năng")]
         [Tooltip("Số mũi cùng lúc")]
         [Range(1, 32)] [SerializeField] internal int maxShafts = 20;

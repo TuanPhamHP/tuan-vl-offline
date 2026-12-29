@@ -33,6 +33,7 @@ MonoBehaviour:
   headColor: {r: 1, g: 0.8, b: 0.3, a: 1}
   outlineColor: {r: 0.17, g: 0.08, b: 0, a: 0.45}
   thick: 3.5
+  laneSpread: 1.1
   soft: 1
   mountLift: 430
   footLift: 260

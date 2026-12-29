@@ -102,6 +102,12 @@ namespace LacKiem.Runtime
             float mb = player && g.Riding ? Mathf.Max(0, s.mountBack) : 0;
             if (mb > 0) { sh.Ox -= ux * mb; sh.Oy -= uy * mb; sh.Hx = sh.Ox; sh.Hy = sh.Oy; sh.Age0 += mb / sh.V; }
             sh.Drop = player ? Mathf.Max(0, sh.Lift0 - s.aimLift) / Mathf.Max(1, lqAim + mb) : s.dropPerTile;
+            // Giãn làn chỉ ở hình (chủ dự án chốt 21:10 29/12/2026, thêm 10%): độ lệch ngang so với người bắn nhân laneSpread, đường bay sim giữ nguyên
+            if (player && s.laneSpread != 1)
+            {
+                double lat = (ox - g.Player.X) * -uy + (oy - g.Player.Y) * ux, ex = lat * (s.laneSpread - 1);
+                sh.LatX = -uy * ex; sh.LatY = ux * ex; sh.Ox += sh.LatX; sh.Oy += sh.LatY; sh.Hx += sh.LatX; sh.Hy += sh.LatY;
+            }
             LqVolley(g, sh, player);
             return sh;
         }
@@ -176,7 +182,7 @@ namespace LacKiem.Runtime
                         lqLive[pr.Id] = n;
                     }
                     n.Seen = true; n.Pierce = pr.Pierce;
-                    n.Hx = pr.X + pr.Vx * App.DT * al; n.Hy = pr.Y + pr.Vy * App.DT * al;
+                    n.Hx = pr.X + pr.Vx * App.DT * al + n.LatX; n.Hy = pr.Y + pr.Vy * App.DT * al + n.LatY;
                 }
             lqGone.Clear();
             foreach (var kv in lqLive) if (!kv.Value.Seen) lqGone.Add(kv.Key);
