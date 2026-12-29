@@ -27,10 +27,12 @@ MonoBehaviour:
   glowLength: 1.6
   glowWidth: 3
   keepLength: 0.4
-  mountLift: 190
-  footLift: 140
-  dropPerTile: 18
-  minLift: 60
+  mountLift: 430
+  footLift: 260
+  aimLift: 150
+  dropPerTile: 45
+  minLift: 45
+  mountBack: 0.3
   ghostCount: 2
   ghostGap: 0.6
   ghostAlpha: 0.5
@@ -38,25 +40,29 @@ MonoBehaviour:
   glowLife: 0.22
   coreWidth: 3.5
   ribbonWidth: 13
-  waveLift: 9
+  waveLift: 5
   waveLength: 2.2
   sparkles: 2
   sparkleLife: 0.3
   sparkleSize: 11
   sparkleEvery: 0.9
-  crescentSize: 230
+  crescentSize: 150
   crescentThick: 0.45
   crescentForward: 0.8
-  crescentHeight: 150
   crescentLife: 0.15
-  crescentLinger: 0.4
+  crescentLinger: 0.3
   flareLength: 360
   flareThick: 0.05
   flareLife: 0.2
-  crossSize: 60
+  crossSize: 90
   crossLife: 0.14
-  haloSize: 100
+  haloSize: 130
   haloLife: 0.4
+  flashSize: 230
+  flashLife: 0.36
+  flashAlpha: 0.75
+  starSize: 200
+  flashColor: {r: 0.96, g: 0.99, b: 1, a: 1}
   hitSparks: 2
   hitSparkSpeed: 7
   hitSparkLife: 0.2

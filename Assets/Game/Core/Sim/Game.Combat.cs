@@ -426,19 +426,31 @@ namespace LacKiem.Sim
             t = Skills.DmgOf(C.Sect, C.Branch); e = "moc";
         }
 
-        /// <summary>Một loạt đạn của chiêu bolt từ người chơi về phía (tx, ty): Count mũi tỏa Spread, cách nhau Gap giây, dải quét cuối Finish</summary>
-        void FireBolts(Actor p, SkillDef sd, double co, double tx, double ty, double? push = null, double dev = 0)
+        /// <summary>
+        /// Một loạt đạn của chiêu bolt từ người chơi về phía (tx, ty): Count mũi tỏa Spread, cách nhau Gap giây, dải quét cuối Finish; beat là
+        /// nhịp đang đánh (1, 2…), dùng cho Count không nguyên (rải mũi theo nhịp) và tường lệch làn (SkillDef.LaneStep)
+        /// </summary>
+        void FireBolts(Actor p, SkillDef sd, double co, double tx, double ty, double? push = null, double dev = 0, int beat = 0)
         {
             push = push ?? sd.Push;
             // dev: góc lệch của mũi này (SkillDef.Wobble), mũi chệch bay theo hướng lệch nên có thể trượt mục tiêu
             double n = sd.Count ?? 1, b = JsMath.Atan2(ty - p.Y, tx - p.X) + dev;
+            // Count không nguyên: nhịp k bắn floor(k × Count) − floor((k − 1) × Count) mũi (Lưu Quang Tuyệt Ảnh Tiễn 18 → 36 mũi chia 9 nhịp); bảng
+            // ghi 4 chữ số lẻ (21 / 9 = 2,3333) nên cộng 0,005 cho tròn đủ số mũi
+            if (beat > 0 && Math.Abs(n - Math.Round(n)) > 1e-6) n = Math.Floor(beat * n + 0.005) - Math.Floor((beat - 1) * n + 0.005);
             // Quãng bay: Range + 1,2 ô; chiêu có Fly thì bay Fly lần tầm tung (Tích Dương bay gấp đôi tầm)
             double fly = sd.Fly.HasValue ? sd.Range * sd.Fly.Value : sd.Range + 1.2;
-            // Tốc bay theo bảng đạn JX2 (SkillDef.Speed); tường mũi (SkillDef.Lane) xếp hàng ngang vuông góc hướng bắn, bay song song
-            double v = Skills.ProjV(sd), lane = sd.Lane ?? 0;
+            // Tốc bay theo bảng đạn JX2 (SkillDef.Speed); tường mũi (SkillDef.Lane) xếp hàng ngang vuông góc hướng bắn, bay song song; tường rải
+            // theo nhịp (LaneStep) lệch ngang theo nhịp để các nhịp liền nhau lấp kín tường làn cách LaneStep
+            double v = Skills.ProjV(sd), lane = sd.Lane ?? 0, shift = 0;
+            if (lane > 0 && sd.LaneStep > 0 && beat > 0)
+            {
+                int m = Math.Max(1, (int)Math.Round(lane / sd.LaneStep.Value));
+                shift = ((beat - 1) % m - (m - 1) / 2.0) * sd.LaneStep.Value;
+            }
             for (int i = 0; i < n; i++)
             {
-                double a = lane > 0 ? b : b + (n > 1 ? (i / (n - 1) - 0.5) * (sd.Spread ?? 0) : 0), off = lane > 0 && n > 1 ? (i - (n - 1) / 2) * lane : 0;
+                double a = lane > 0 ? b : b + (n > 1 ? (i / (n - 1) - 0.5) * (sd.Spread ?? 0) : 0), off = lane > 0 ? (n > 1 ? (i - (n - 1) / 2) * lane : 0) + shift : 0;
                 Projs.Add(new Projectile { Id = nid++, X = p.X - JsMath.Sin(b) * off, Y = p.Y + JsMath.Cos(b) * off, Vx = JsMath.Cos(a) * v, Vy = JsMath.Sin(a) * v, Left = fly, Owner = p.Id, Skill = sd, Coef = co, Pierce = sd.Pierce == true || JuePierce(), Hit = new List<double>(), Fx = sd.Fx, Color = sd.Color, Friendly = true, R = sd.Radius * Skills.PROJ_HIT_K, Delay = (sd.Gap ?? 0) * i, Push = push.HasValue && i == (int)n - 1 ? push.Value : 0 });
             }
             // Dải lửa quét cuối: rộng gấp đôi, xuyên thấu, đi sau luồng cuối cùng
@@ -625,7 +637,7 @@ namespace LacKiem.Sim
                 case "bolt":
                     // Đẩy lùi theo từng nhịp (Cà Sa Phục Ma: PushBeats)
                     FireBolts(p, sd, co, tx, ty, sd.PushBeats != null && q.Beat >= 1 && q.Beat <= sd.PushBeats.Length ? sd.PushBeats[q.Beat - 1] : (double?)null,
-                        q.Dev != null && q.Beat >= 1 && q.Beat <= q.Dev.Length ? q.Dev[q.Beat - 1] : 0);
+                        q.Dev != null && q.Beat >= 1 && q.Beat <= q.Dev.Length ? q.Dev[q.Beat - 1] : 0, q.Beat);
                     // Kỳ Môn Thuẫn: còn thế đứng thì mỗi Volley giây bắn thêm một loạt (Game.Stance.cs)
                     if (Tr(sd.Volley) && q.Beat <= 1) StartVolley(sd, co);
                     break;

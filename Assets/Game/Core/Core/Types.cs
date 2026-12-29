@@ -831,6 +831,11 @@ namespace LacKiem.Core
         public double? Fan; public int FanN;
         /// <summary>Tường mũi (MisslesForm 0 của JX2, Lưu Quang Tuyệt Ảnh Tiễn): Count mũi xếp hàng ngang vuông góc hướng bắn, cách nhau Lane ô, bay song song</summary>
         public double? Lane;
+        /// <summary>
+        /// Tường mũi rải theo nhịp (Lưu Quang Tuyệt Ảnh Tiễn): nhịp k lệch ngang ((k − 1) mod m − (m − 1) / 2) × LaneStep ô với m = Lane ÷ LaneStep,
+        /// nên các nhịp liền nhau lấp kín tường làn cách LaneStep như MisslesForm 0 của JX2 (mỗi mũi một làn, ra ở khung ngẫu nhiên)
+        /// </summary>
+        public double? LaneStep;
         /// <summary>Trong lúc vùng bám người của chiêu này còn, người ra chiêu không tung được chiêu nào khác (Bích Nguyệt Phi Tinh Thương bão kích)</summary>
         public bool Hold;
         /// <summary>Đòn strike chỉ trúng mục tiêu (La Hán Quyền, Ca Diệp Thoái, Long Trảo Thủ); không thì trúng mọi quái trong cung trước mặt</summary>
@@ -887,7 +892,13 @@ namespace LacKiem.Core
         /// <summary>Hồi theo phần trăm sinh lực tối đa (Hoàn Thần Thuật: 20%); có thì chiêu heal hồi đúng chừng này thay cho công thức theo công</summary>
         public double? HealP;
         public double? Drain;
-        public double? Count, Spread;
+        /// <summary>
+        /// Số mũi mỗi loạt của chiêu bolt. Không nguyên là số mũi trung bình mỗi nhịp của chiêu rải mũi theo thời gian (MissleGenerateOrder 6
+        /// của JX2, Lưu Quang Tuyệt Ảnh Tiễn: 18 → 36 mũi mỗi mũi một khung riêng trong 36 khung, chia 9 nhịp thành 2 → 4 mũi): nhịp k bắn
+        /// floor(k × Count) − floor((k − 1) × Count) mũi, nên cả lần tung đúng floor(số nhịp × Count) mũi như server
+        /// </summary>
+        public double? Count;
+        public double? Spread;
         public bool? Pierce;
         public double? Ticks, Every;
         public bool? Follow;

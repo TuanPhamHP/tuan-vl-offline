@@ -2221,7 +2221,7 @@ namespace LacKiem.Runtime
             if (passes.Contains("notat")) { Jx2FxView.DevOff = true; yield return BowBlast(app, g, stem + "_tat"); Jx2FxView.DevOff = false; }
             // lienxa: loạt 9 mũi kiếm khí Liên Xạ Thuật (LightningFx.LienXa.cs) ở mức Cao rồi Trung bình; ảnh _lienxa_cao.png, _lienxa_tb.png và từng khung
             if (passes.Contains("lienxa")) yield return BowLienXa(app, g, stem);
-            // luuquang: ba hàng kim Lưu Quang Tuyệt Ảnh Tiễn (LightningFx.LuuQuang.cs): mức Cao không tầng, Cao ép hình tầng Quang Duệ Ảnh Đao,
+            // luuquang: 9 đợt kim Lưu Quang Tuyệt Ảnh Tiễn (LightningFx.LuuQuang.cs): mức Cao không tầng, Cao ép hình tầng Quang Duệ Ảnh Đao,
             // Cao ép hình tầng Lưu Quang Tứ Tán, Trung bình không tầng; ảnh _luuquang_<cảnh>.png và từng khung
             if (passes.Contains("luuquang")) yield return BowLuuQuang(app, g, stem);
             if (passes.Contains("dongdoi")) yield return BowAlly(app, g, stem);
@@ -2466,9 +2466,9 @@ namespace LacKiem.Runtime
         }
 
         /// <summary>
-        /// Lưu Quang Tuyệt Ảnh Tiễn cấp tối đa (3 hàng, mỗi hàng 12 kim song song) bắn hình nhân gần nhất: bốn cảnh (Cao, Cao ép hình tầng 3 Quang
-        /// Duệ Ảnh Đao, Cao ép hình tầng 2 Lưu Quang Tứ Tán, Trung bình), mỗi cảnh 16 khung theo nhịp thật của lần ra đòn tới khoảng 1,2 giây sau
-        /// hàng cuối. Ép tầng (LightningFx.DevTier) chỉ đổi hình, sim không biết
+        /// Lưu Quang Tuyệt Ảnh Tiễn cấp tối đa (9 đợt nối đuôi, mỗi đợt 4 kim song song) bắn hình nhân gần nhất: bốn cảnh (Cao, Cao ép hình tầng 3
+        /// Quang Duệ Ảnh Đao, Cao ép hình tầng 2 Lưu Quang Tứ Tán, Trung bình), mỗi cảnh 16 khung theo nhịp thật của lần ra đòn tới khoảng 1 giây
+        /// sau đợt cuối, khung cắt nâng lên để thấy người bắn đang nhảy trên cao. Ép tầng (LightningFx.DevTier) chỉ đổi hình, sim không biết
         /// </summary>
         IEnumerator BowLuuQuang(App app, LacKiem.Sim.Game g, string stem)
         {
@@ -2491,14 +2491,14 @@ namespace LacKiem.Runtime
                 double c0 = g.C.Clock - g.Player.StateT; var shots = new System.Collections.Generic.List<Texture2D>();
                 var sd = g.SkillAt("jx744"); var bs = sd.Beats; float cd = (float)g.Player.CastDur; float B(int i) => (float)bs[Math.Min(i, bs.Length - 1)].At * cd;
                 int nb = bs.Length - 1;
-                var times = new[] { B(0) - 0.05f, B(0), B(0) + 0.03f, B(0) + 0.06f, B(0) + 0.1f, B(0) + 0.2f, B(0) + 0.4f, B(1) + 0.03f,
-                    B(nb), B(nb) + 0.03f, B(nb) + 0.06f, B(nb) + 0.1f, B(nb) + 0.18f, B(nb) + 0.35f, B(nb) + 0.7f, B(nb) + 1.2f };
-                Debug.Log($"[LK luuquang] {tag}: ra đòn {cd:0.000} giây, {bs.Length} hàng × {sd.Count} kim, cưỡi {g.Riding}, ép tầng {tier}, cách hình nhân {Math.Sqrt((t.X - g.Player.X) * (t.X - g.Player.X) + (t.Y - g.Player.Y) * (t.Y - g.Player.Y)):0.0} ô");
+                var times = new[] { B(0) - 0.05f, B(0) + 0.02f, B(0) + 0.05f, B(0) + 0.09f, B(1) + 0.04f, B(2) + 0.07f, B(3) + 0.03f, B(4) + 0.1f,
+                    B(5) + 0.05f, B(6) + 0.08f, B(nb), B(nb) + 0.04f, B(nb) + 0.1f, B(nb) + 0.25f, B(nb) + 0.5f, B(nb) + 1.0f };
+                Debug.Log($"[LK luuquang] {tag}: ra đòn {cd:0.000} giây, {bs.Length} đợt × {sd.Count} kim, cưỡi {g.Riding}, ép tầng {tier}, cách hình nhân {Math.Sqrt((t.X - g.Player.X) * (t.X - g.Player.X) + (t.Y - g.Player.Y) * (t.Y - g.Player.Y)):0.0} ô");
                 for (int i = 0; i < times.Length; i++)
                 {
                     // Giữ hình nhân đầy máu: dưới 40 phần trăm thì Thử võ công hồi đầy và hiện hình hồi máu, che hiệu ứng đang soi
                     guard = 0; while (g.C.Clock - c0 < times[i] && guard++ < 900) { foreach (var m in g.Mobs) if (m.Def?.Id == "honhan") m.Hp = m.St.HpMax; yield return null; }
-                    var tex = BowGrabAt(app, Iso.W(mx, my, 0.55f)); shots.Add(tex);
+                    var tex = BowGrabAt(app, Iso.W(mx, my, 1.4f)); shots.Add(tex);
                     System.IO.File.WriteAllBytes($"{stem}_luuquang_{tag}_{i:00}.png", tex.EncodeToPNG());
                     Debug.Log($"[LK luuquang] {tag} khung {i:00} mốc {times[i]:0.00}s, giờ game {g.C.Clock - c0:0.000}s, đạn {g.Projs.Count}, trạng thái {g.Player.State}");
                 }

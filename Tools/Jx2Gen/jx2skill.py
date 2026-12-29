@@ -532,7 +532,9 @@ def per_target(mi):
     """Số viên của một lượt sinh đạn trúng một mục tiêu và khoảng khung giữa hai viên"""
     n, f, gd = mi['n'], mi['form'], mi['gd']
     if mi.get('order') == 6 and n > 1:
-        return max(1, int(math.ceil(n / 6.0))), 0, False      # [Đ] rải ngẫu nhiên khắp vùng (mưa tên, mưa kiếm): một phần sáu số viên trúng một mục tiêu
+        # Mã máy chủ SO2GameSvrD (29/12/2026): thứ tự 6 cho mỗi viên một khung riêng ngẫu nhiên trong 0 … MissleGenerateData − 1; vị trí theo
+        # hình thế (tường: rải ngang). [Đ] một phần sáu số viên trúng một mục tiêu; Lưu Quang Tuyệt Ảnh Tiễn chỉnh tay ở ovr_duonggia_conlon.py
+        return max(1, int(math.ceil(n / 6.0))), 0, False
     seq = gd and gd >= 2 and n > 1
     if n <= 1: return 1, 0, False
     if f == 1: return n, (gd if gd else 0), False

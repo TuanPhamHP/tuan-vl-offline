@@ -167,9 +167,20 @@ OVR = {
     # (18 → 36 nhát), xa hơn dính ít dần. Tầng 2, 3 (chiêu 765, 766) cộng thẳng 165, 330 mỗi mũi chưa có (SkillUp chưa có Flat)
     # Chủ dự án chốt 26/12/2026 theo server: mỗi hàng là tường mũi (MisslesForm 0) xếp ngang vuông góc hướng bắn, cách nhau 0,2 ô (ước lượng
     # [Đ]), bay song song thay vì tỏa quạt; đạn bay từ trên không (Height 240, ZSpeed −24, phần hình ở Jx2FxView); tốc 150 theo bảng đạn
-    744: {'beats': [(0.25, 1), (0.5, 1), (0.75, 1)], 'impact': 0.25, 'count': 6, 'spread': 0.5, 'coef': 1.1, 'raw': True, 'lo': {'coef': 0.77}, 'cs': {'Lane': 0.2},
-          'lvtab': {'Coef': [0.77, 0.82, 0.88, 0.93, 0.99, 1.04, 1.1], 'Count': [6, 7, 8, 9, 10, 11, 12]},
-          'why': 'tổng cộng 18 → 36 tiễn như JX2 (ba hàng, mỗi hàng 6 → 12 mũi xếp tường bay song song), mỗi tiễn 77% → 110% lực đánh'},
+    # 29/12/2026 (chủ dự án báo kèm video JX2 gốc: "9 hàng tiễn nối đuôi nhau, mỗi hàng 4 tiễn"; đọc mã máy chủ SO2GameSvrD): ba hàng trên sai
+    # nhịp. MissleGenerateOrder 6 là "mỗi viên một khung riêng": viên thứ i ra ở khung ngẫu nhiên chưa dùng trong 0 … MissleGenerateData − 1
+    # (36 khung, hàm 0x6a7766 nhánh 6), cộng MissleWaitTime 18. Cấp 7 có 36 viên nên mỗi khung một viên suốt 2 giây (khung 18 → 53 của động
+    # tác 72 khung); cấp 1 có 18 viên rải trong 36 khung. Quy ra 9 nhịp mỗi 4 khung (0,222 giây), mỗi nhịp 2 → 4 mũi (Count không nguyên
+    # 18 / 9 … 36 / 9, Game.FireBolts chia đủ số mũi server), nhịp đầu ở khung 18. Tường MisslesForm 0 (skill_param1 6 điểm giữa hai viên): mỗi
+    # nhịp 4 mũi cách 0,6 ô, các nhịp lệch làn 0,2 ô nối nhau (LaneStep) nên ba nhịp liền nhau lấp kín tường 12 làn cách 0,2 ô như bản 26/12
+    # (một mục tiêu vẫn dính khoảng hai phần ba số mũi). Tầng 2, 3 (chiêu 765, 766) là SubSkill thay cả lần tung, mỗi viên của chiêu con
+    # cộng 165, 330 (damage_factor_z): áp mọi nhịp ('all')
+    744: {'beats': [(round((18 + 4 * i) / 72.0, 4), 1) for i in range(9)], 'impact': 0.25, 'count': 4, 'spread': 0.5, 'coef': 1.1, 'raw': True,
+          'lo': {'coef': 0.77}, 'cs': {'Lane': 0.6, 'LaneStep': 0.2},
+          'ups': [{'flat': 165, 'all': True}, {'flat': 330, 'all': True}],
+          'lvtab': {'Coef': [0.77, 0.82, 0.88, 0.93, 0.99, 1.04, 1.1], 'Count': [round(n / 9.0, 4) for n in (18, 21, 24, 27, 30, 33, 36)]},
+          'why': 'tổng cộng 18 → 36 tiễn như JX2, mỗi tiễn một khung trong 2 giây: 9 đợt nối đuôi mỗi 0,22 giây, mỗi đợt 2 → 4 mũi song song; mỗi tiễn 77% → 110% lực đánh, '
+                 'tầng 2, 3 cộng 165, 330 mỗi tiễn của cả lần tung'},
     # Bá Vương Tường Phụng Tiễn (sát khí, server): phượng hoàng bay tới, tan khi chạm (missle_vanish_after_collide), trúng một lần: 35% → 75%
     # sinh lực tối đa, với NPC cộng 15000 → 35000, đẩy lùi 18 đơn vị (4,8 ô); bỏ vùng 10 nhịp của bảng chung. Trên đường bay cứ nửa giây
     # phóng mao tiễn (chiêu 556: 0 mũi cấp 1–5, 4 → 16 mũi cấp 6–20, mỗi mũi với NPC 1000 → 2000) chưa có cơ chế (đạn phóng đạn con).

@@ -182,21 +182,53 @@ namespace LacKiem.Tests
             return n;
         }
 
-        [Test]
-        public void LuuQuangMuoiHaiHangTienMoiHangBaDenNamNhip()
+        /// <summary>
+        /// Tung Lưu Quang vào một hình nhân cách d ô ở cấp chiêu lv: mốc sinh từng đợt (giây từ lúc tung), số kim mỗi đợt, số nhịp trúng. Đạn bay
+        /// ngay trong nhịp sinh (2,25 ô mỗi nhịp) nên đếm kim mỗi đợt phải để hình nhân xa hơn quãng đó, không thì kim trúng rồi tan trước khi thấy
+        /// </summary>
+        static (List<double> At, List<int> N, int Hit) LuuQuang(double lv, double d)
         {
-            // Theo script server JX2 (đề xuất chủ dự án duyệt 24/12/2026, thay bản 12 hàng × 5 mũi chốt 22/12): 3 hàng, mỗi hàng 6 → 12 mũi;
-            // mỗi hàng là tường mũi bay song song (MisslesForm 0, chủ dự án chốt 26/12/2026)
+            var g = Test("duonggia", "jx18"); g.C.Skills["jx744"] = lv; var t = Lone(g, d);
+            Assert.AreEqual("ok", g.Cast("jx744", t));
+            var seen = new HashSet<double>(); var at = new List<double>(); var ns = new List<int>(); int hit = 0; double t0 = g.C.Clock;
+            for (int i = 0; i < 400 && (g.Player.State == "cast" || g.Projs.Count > 0); i++)
+            {
+                g.Tick(DT);
+                int fresh = 0; foreach (var q in g.Projs) if (q.Skill?.Id == "jx744" && seen.Add(q.Id)) fresh++;
+                if (fresh > 0) { at.Add(g.C.Clock - t0); ns.Add(fresh); }
+                foreach (var e in g.Events) if ((e is DmgEvent dm && dm.Id == t.Id && dm.Dot != true) || e is MissEvent) hit++;
+                g.Events.Clear();
+            }
+            return (at, ns, hit);
+        }
+
+        [Test]
+        public void LuuQuangChinDotNoiDuoiMoiDotBonKim()
+        {
+            // Mã máy chủ SO2GameSvrD (chủ dự án báo kèm video JX2 29/12/2026): MissleGenerateOrder 6 cho mỗi viên một khung riêng trong 36 khung
+            // sau MissleWaitTime 18, nên cấp 7 bắn 36 viên mỗi khung một viên suốt 2 giây; quy ra 9 đợt mỗi 4 khung, mỗi đợt 2 → 4 kim
             var sd = Skills.SKILL["jx744"];
-            Assert.AreEqual(3, sd.Beats.Length); Assert.AreEqual(sd.Beats[0].At, sd.Impact);
-            Assert.AreEqual(6, Skills.At(sd, 1).Count.Value, 1e-9); Assert.AreEqual(12, Skills.At(sd, Skills.MaxLv(sd)).Count.Value, 1e-9);
-            // Tường mũi bay song song (không tỏa ra như quạt)
-            var g = Test("duonggia", "jx18"); var t = Lone(g, 2.5); int n = (int)g.SkillAt("jx744").Count.Value;
-            // tường 12 mũi rộng 2,2 ô (cách nhau 0,2 ô): một hình nhân dính khoảng hai phần ba số mũi mỗi hàng
-            Assert.AreEqual("ok", g.Cast("jx744", t)); int near = Hits(g, t); Assert.GreaterOrEqual(near, 2 * n); Assert.LessOrEqual(near, 3 * n);
-            g = Test("duonggia", "jx18"); t = Lone(g, 6.8);
-            // xa thì mũi ở mép tường có thể vướng vách bên đường (hình nhân chỉ chọn hướng thông ở đường giữa)
-            Assert.AreEqual("ok", g.Cast("jx744", t)); int far = Hits(g, t); Assert.Greater(far, 0); Assert.LessOrEqual(far, near);
+            Assert.AreEqual(9, sd.Beats.Length); Assert.AreEqual(sd.Beats[0].At, sd.Impact); Assert.AreEqual(18 / 72.0, sd.Beats[0].At, 1e-3);
+            for (int i = 1; i < 9; i++) Assert.AreEqual(4 / 72.0, sd.Beats[i].At - sd.Beats[i - 1].At, 2e-3, "đợt cách nhau 4 khung");
+            Assert.IsTrue(sd.Ups.Length == 2 && sd.Ups[0].All && sd.Ups[1].All, "tầng là chiêu con thay cả lần tung");
+            Assert.AreEqual(165, sd.Ups[0].Flat); Assert.AreEqual(330, sd.Ups[1].Flat);
+            // Cấp 7: 9 đợt mỗi đợt 4 kim, các đợt cách nhau đều như Beats (4 khung chia tốc đánh, sai số một nhịp sim), 36 kim mỗi kim 110% lực đánh
+            var r = LuuQuang(Skills.MaxLv(sd), 6.8);
+            Assert.AreEqual(9, r.N.Count); Assert.IsTrue(r.N.TrueForAll(x => x == 4), string.Join(",", r.N));
+            for (int i = 1; i < 9; i++) Assert.AreEqual(r.At[i] - r.At[i - 1], (sd.Beats[i].At - sd.Beats[i - 1].At) * (r.At[8] - r.At[0]) / (sd.Beats[8].At - sd.Beats[0].At), DT + 1e-9);
+            Assert.AreEqual(1.1, Skills.At(sd, 7).Coef, 1e-9);
+            // Một hình nhân đứng gần thẳng hướng bắn dính khoảng hai phần ba tới đủ 36 kim (các đợt lệch làn 0,2 ô lấp kín tường 12 làn như bản 26/12)
+            int near = LuuQuang(Skills.MaxLv(sd), 2.5).Hit;
+            Assert.GreaterOrEqual(near, 24); Assert.LessOrEqual(near, 36);
+            // Cấp 1 tới 6: tổng đúng server 18, 21 … 33 kim chia đủ cho 9 đợt (đợt nhiều nhất hơn đợt ít nhất một kim)
+            for (int lv = 1; lv <= 6; lv++)
+            {
+                var q = LuuQuang(lv, 6.8); int sum = 0; foreach (var x in q.N) sum += x;
+                Assert.AreEqual(9, q.N.Count, "cấp " + lv); Assert.AreEqual(18 + 3 * (lv - 1), sum, "cấp " + lv);
+                Assert.LessOrEqual(q.N.Max() - q.N.Min(), 1, "cấp " + lv);
+            }
+            // Xa thì kim ở mép tường có thể vướng vách bên đường (hình nhân chỉ chọn hướng thông ở đường giữa)
+            Assert.Greater(r.Hit, 0); Assert.LessOrEqual(r.Hit, near);
         }
 
         [Test]
