@@ -1,5 +1,6 @@
 // Hàng ô phím tắt vật phẩm (Data/OVatPham.cs, Sim/Game.OVatPham.cs; docs/thiet-ke/giao-dien/hud.md mục 8): gán, gỡ, đổi chỗ, dùng món từ ô qua
-// lệnh công khai như Túi đồ (thuốc theo luật uống mới, có giãn cách khi PK), hết món thì ô mờ mà vẫn giữ gán, save bản 29 lên 30.
+// lệnh công khai như Túi đồ (thuốc theo luật uống mới, có giãn cách khi PK), hết món thì ô mờ mà vẫn giữ gán, save bản 29 lên 30. Phím 1 tới 8,
+// ô 1, ô 2 mặc định là thuốc nhanh sinh lực, nội lực như hai nút thuốc cũ (chủ dự án chốt 29/12/2026), save bản 30 lên 31.
 using System.Linq;
 using LacKiem.Bot;
 using LacKiem.Core;
@@ -22,13 +23,36 @@ namespace LacKiem.Tests
         }
 
         [Test]
-        public void NhanVatMoiTamOTrong()
+        public void NhanVatMoiCoThuocNhanhO1O2()
         {
             var g = NewG();
-            Assert.AreEqual(OVatPham.N, g.C.ItemBar.Count); Assert.IsTrue(g.C.ItemBar.All(k => k == ""));
-            Assert.AreEqual(8, OVatPham.KEYS.Length); Assert.AreEqual(8, OVatPham.KEYS.Distinct().Count());
-            // Phím của ô không trùng phím thuốc nhanh (1, 2) và phím tắt chiêu
-            foreach (var k in OVatPham.KEYS) { Assert.IsFalse(k == "1" || k == "2", k); CollectionAssert.DoesNotContain(Game.HOTKEYS, k); }
+            CollectionAssert.AreEqual(new[] { OVatPham.QUICK_HP, OVatPham.QUICK_MP, "", "", "", "", "", "" }, g.C.ItemBar);
+            // Phím 1 tới 8 hàng số, không trùng phím tắt chiêu
+            CollectionAssert.AreEqual(new[] { "1", "2", "3", "4", "5", "6", "7", "8" }, OVatPham.KEYS);
+            foreach (var k in OVatPham.KEYS) CollectionAssert.DoesNotContain(Game.HOTKEYS, k);
+        }
+
+        /// <summary>Ô thuốc nhanh uống như hai nút thuốc cũ: tự chọn bình (dòng đúng nhu cầu rồi dòng cả hai), số lượng là Chars.PotQuick, lý do theo lời cũ</summary>
+        [Test]
+        public void ThuocNhanhNhuNutCu()
+        {
+            var g = NewG(); var p = g.Player; var c = g.C;
+            Assert.AreEqual(Chars.PotQuick(c, "hp"), g.ObCount(0)); Assert.AreEqual(Chars.PotQuick(c, "mp"), g.ObCount(1));
+            Assert.IsFalse(g.ObUse(0), "sinh lực đầy thì không uống"); Assert.AreEqual("Sinh lực đang đầy.", g.ObUseWhy(0));
+            double n0 = c.Pots["hp"][0]; p.Hp = 1;
+            var want = g.PotNext("hp"); Assert.AreEqual(want, g.ObQuickPot("hp"), "tranh ô là bình sẽ uống");
+            Assert.IsTrue(g.ObUse(0)); Assert.AreEqual(n0 - 1, c.Pots["hp"][0]); Assert.IsTrue(p.Buffs.Any(b => b.Id == "thuoc-hp"));
+            // Hết bình sinh lực thì uống bình cả hai như nút cũ
+            c.Pots["hp"][0] = 0; c.Pots["hm"][1] = 2; p.Buffs.Clear(); p.Hp = 1;
+            Assert.AreEqual(2, g.ObCount(0)); Assert.IsTrue(g.ObUse(0)); Assert.AreEqual(1, c.Pots["hm"][1]);
+            // Hết sạch: ô giữ gán, số 0, báo hết thuốc
+            c.Pots["hm"][1] = 0; p.Buffs.Clear(); p.Hp = 1;
+            Assert.AreEqual(0, g.ObCount(0)); Assert.IsFalse(g.ObUse(0)); StringAssert.StartsWith("Hết thuốc sinh lực", g.ObUseWhy(0));
+            Assert.AreEqual(OVatPham.QUICK_HP, g.ObKey(0)); Assert.AreEqual(("hp", 0), g.ObQuickPot("hp"));
+            // Ô nội lực
+            p.Mp = 0; Assert.IsTrue(g.ObUse(1)); Assert.IsTrue(p.Buffs.Any(b => b.Id == "thuoc-mp"));
+            // Gỡ rồi gán lại được, chuyển sang ô khác được
+            Assert.IsTrue(g.ObClear(0)); Assert.IsTrue(g.ObSet(4, OVatPham.QUICK_HP)); Assert.AreEqual(4, g.ObSlotOf(OVatPham.QUICK_HP));
         }
 
         [Test]
@@ -107,12 +131,15 @@ namespace LacKiem.Tests
         {
             var g = NewG(); var c = g.C;
             g.ObSet(0, OVatPham.PotKey("mp", 1)); g.ObSet(7, Economy.PILL);
-            var js = SaveFile.Serialize(c); StringAssert.Contains("\"itemBar\":[\"pot:mp:1\",\"\",\"\",\"\",\"\",\"\",\"\",\"bach_cau_hoan\"]", js);
+            var js = SaveFile.Serialize(c); StringAssert.Contains("\"itemBar\":[\"pot:mp:1\",\"nhanh:mp\",\"\",\"\",\"\",\"\",\"\",\"bach_cau_hoan\"]", js);
             var d = SaveFile.Parse(js, NOW);
             Assert.IsNotNull(d); CollectionAssert.AreEqual(c.ItemBar, d.ItemBar); Assert.AreEqual(js, SaveFile.Serialize(d));
         }
 
-        /// <summary>Bản 29 lên 30: save cũ chưa có hàng ô thì nạp lên với tám ô trống; hàng ô dị dạng thì dọn về tám ô, bỏ khóa lạ và khóa trùng</summary>
+        /// <summary>
+        /// Bản 29 lên 30 lên 31: save cũ chưa có hàng ô thì nạp lên với thuốc nhanh ở ô 1, ô 2, còn lại trống; hàng ô dị dạng thì dọn về tám ô, bỏ
+        /// khóa lạ và khóa trùng
+        /// </summary>
         [Test]
         public void Ban30SaveCuNapDuoc()
         {
@@ -120,7 +147,7 @@ namespace LacKiem.Tests
             var j = JObject.Parse(Json.Stringify(c)); j["v"] = 29.0; j.Remove("itemBar");
             var d = SaveFile.Parse(Json.Stringify(j), NOW);
             Assert.IsNotNull(d, "nạp save bản 29"); Assert.AreEqual(Chars.SAVE_V, d.V);
-            Assert.AreEqual(OVatPham.N, d.ItemBar.Count); Assert.IsTrue(d.ItemBar.All(k => k == ""));
+            CollectionAssert.AreEqual(OVatPham.New(), d.ItemBar);
             var g = new Game(d, 1); Assert.IsTrue(g.ObSet(3, OVatPham.PotKey("hp", 0)));
 
             var k = JObject.Parse(Json.Stringify(d));
@@ -129,8 +156,28 @@ namespace LacKiem.Tests
             CollectionAssert.AreEqual(new[] { "pot:hp:0", "", "", "", "", "bach_cau_hoan", "", "" }, e.ItemBar);
             k["itemBar"] = "x"; var f = SaveFile.Parse(Json.Stringify(k), NOW);
             Assert.AreEqual(OVatPham.N, f.ItemBar.Count); Assert.IsTrue(f.ItemBar.All(x => x == ""));
-            // Nhân vật thiếu hẳn hàng ô (dựng tay) thì Game tự bù ô trống
-            d.ItemBar = null; var h = new Game(d, 1); Assert.AreEqual("", h.ObKey(0)); Assert.AreEqual(OVatPham.N, d.ItemBar.Count);
+            // Nhân vật thiếu hẳn hàng ô (dựng tay) thì Game tự dựng hàng ô mặc định
+            d.ItemBar = null; var h = new Game(d, 1); Assert.AreEqual(OVatPham.QUICK_HP, h.ObKey(0)); Assert.AreEqual(OVatPham.N, d.ItemBar.Count);
+        }
+
+        /// <summary>
+        /// Bản 30 lên 31: hàng ô chưa có thuốc nhanh thì đặt vào ô 1, ô 2 khi ô đó còn trống; người chơi đã đặt món khác vào ô đó hay đã có thuốc
+        /// nhanh ở ô khác thì để nguyên
+        /// </summary>
+        [Test]
+        public void Ban31DatThuocNhanhMacDinh()
+        {
+            var c = Chars.SimChar("Thử", BotConfig.DefaultBot());
+            var j = JObject.Parse(Json.Stringify(c)); j["v"] = 30.0;
+            j["itemBar"] = JArray.Parse("[\"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\"]");
+            var d = SaveFile.Parse(Json.Stringify(j), NOW);
+            Assert.AreEqual(Chars.SAVE_V, d.V); CollectionAssert.AreEqual(OVatPham.New(), d.ItemBar);
+            j["itemBar"] = JArray.Parse("[\"bach_cau_hoan\", \"\", \"\", \"\", \"\", \"nhanh:mp\", \"\", \"pot:hp:0\"]");
+            var e = SaveFile.Parse(Json.Stringify(j), NOW);
+            CollectionAssert.AreEqual(new[] { "bach_cau_hoan", "", "", "", "", "nhanh:mp", "", "pot:hp:0" }, e.ItemBar);
+            // Bản 31 đã gỡ thuốc nhanh thì nạp lại vẫn trống (chỉ đặt lúc nâng bản)
+            var k = JObject.Parse(Json.Stringify(d)); k["itemBar"] = JArray.Parse("[\"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\"]");
+            Assert.IsTrue(SaveFile.Parse(Json.Stringify(k), NOW).ItemBar.All(x => x == ""));
         }
     }
 }

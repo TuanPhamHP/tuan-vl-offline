@@ -179,7 +179,7 @@ namespace LacKiem.Runtime.UI
 
         void PickPot(string k, int t)
         {
-            string id = k + t; potSel = potSel == id ? null : id; sel = null; goodsSel = null; obPick = false; Msg = null; Note = null; Host.Refresh();
+            string id = k + t; potSel = potSel == id ? null : id; sel = null; goodsSel = null; obPick = false; obQuick = false; Msg = null; Note = null; Host.Refresh();
         }
 
         /// <summary>Chuột phải lên ô yếu quyết: khảm ngay vào cuốn đang mang như JX2 (điện thoại dùng nút Khảm trên thẻ)</summary>
@@ -194,7 +194,7 @@ namespace LacKiem.Runtime.UI
 
         void PickGoods(string id)
         {
-            goodsSel = goodsSel == id ? null : id; useN = 1; sel = null; potSel = null; obPick = false; Msg = null; Note = null; Host.Refresh();
+            goodsSel = goodsSel == id ? null : id; useN = 1; sel = null; potSel = null; obPick = false; obQuick = false; Msg = null; Note = null; Host.Refresh();
         }
 
         /// <summary>
@@ -818,19 +818,34 @@ namespace LacKiem.Runtime.UI
             cell.RegisterCallback<PointerDownEvent>(ev => { if (ev.button == 0) App?.Hud?.ItemDragArm(key); }, TrickleDown.TrickleDown);
         }
 
-        /// <summary>Đang mở hàng chọn ô của nút "Gán phím tắt" trên thẻ món</summary>
-        bool obPick;
+        /// <summary>Đang mở hàng chọn ô của nút "Gán phím tắt" trên thẻ món; với bình sinh lực, nội lực: đang gán thuốc nhanh thay cho đúng bình này</summary>
+        bool obPick, obQuick;
 
         /// <summary>
         /// Nút "Gán phím tắt" dưới thẻ dược phẩm, món dùng được (chỉ máy tính, hud.md mục 8): bấm thì hiện 8 ô theo phím 3 tới 0, chọn ô là gán
-        /// (Game.ObSet; ô đang có món khác thì thay), ô đang giữ món này tô đậm, bấm lại là gỡ (Game.ObClear)
+        /// (Game.ObSet; ô đang có món khác thì thay), ô đang giữ món này tô đậm, bấm lại là gỡ (Game.ObClear). Bình sinh lực, nội lực có thêm lựa chọn
+        /// gán thuốc nhanh (tự chọn bình như ô 1, ô 2 mặc định), để gán lại thuốc nhanh đã gỡ
         /// </summary>
         VisualElement ObBindRow(Game g, string key)
         {
             var box = new VisualElement(); box.style.marginTop = 6; box.style.flexShrink = 0;
-            int at = g.ObSlotOf(key); string name = OVatPham.Name(key);
-            box.Add(Btn(at >= 0 ? "Gán phím tắt (đang ở phím " + OVatPham.KEYS[at] + ")" : "Gán phím tắt", () => { obPick = !obPick; Msg = null; Note = null; Host.Refresh(); }, "#2d3a5a", 14));
+            string quickKey = OVatPham.IsPot(key, out var pk, out _) && (pk == "hp" || pk == "mp") ? (pk == "hp" ? OVatPham.QUICK_HP : OVatPham.QUICK_MP) : null;
+            if (quickKey == null) obQuick = false;
+            int at0 = g.ObSlotOf(key);
+            box.Add(Btn(at0 >= 0 ? "Gán phím tắt (đang ở phím " + OVatPham.KEYS[at0] + ")" : "Gán phím tắt", () => { obPick = !obPick; Msg = null; Note = null; Host.Refresh(); }, "#2d3a5a", 14));
             if (!obPick) return box;
+            if (quickKey != null)
+            {
+                var mode = new VisualElement(); mode.style.flexDirection = FlexDirection.Row; mode.style.justifyContent = Justify.SpaceBetween; mode.style.marginTop = 3;
+                foreach (var (label, on) in new[] { ("Đúng bình này", false), (OVatPham.Name(quickKey), true) })
+                {
+                    bool v = on; var mb = Btn(label, () => { obQuick = v; Msg = null; Note = null; Host.Refresh(); }, obQuick == v ? "#5a3a18" : "#24201a", 13);
+                    mb.style.width = Length.Percent(49); mb.style.marginLeft = mb.style.marginRight = 0; mode.Add(mb);
+                }
+                box.Add(mode);
+                if (obQuick) key = quickKey;
+            }
+            int at = g.ObSlotOf(key); string name = OVatPham.Name(key);
             var row = new VisualElement(); row.style.flexDirection = FlexDirection.Row; row.style.flexWrap = Wrap.Wrap; row.style.justifyContent = Justify.SpaceBetween; row.style.marginTop = 2;
             for (int i = 0; i < OVatPham.N; i++)
             {
@@ -845,7 +860,7 @@ namespace LacKiem.Runtime.UI
                 row.Add(b);
             }
             box.Add(row);
-            var tip = Lbl("Chọn ô để gán, ô tô đậm đang giữ món này và bấm lại là gỡ. Ô sẫm vừa đã có món khác. Cũng kéo được món từ hành trang thả vào hàng ô dưới khung chat; chuột phải lên ô là gỡ.", 11, Theme.TX3);
+            var tip = Lbl((obQuick ? "Thuốc nhanh tự chọn bình hợp lượng đang thiếu như nút thuốc cũ. " : "") + "Chọn ô để gán, ô tô đậm đang giữ món này và bấm lại là gỡ. Ô sẫm vừa đã có món khác. Cũng kéo được món từ hành trang thả vào hàng ô dưới khung chat; chuột phải lên ô là gỡ.", 11, Theme.TX3);
             tip.style.whiteSpace = WhiteSpace.Normal; tip.style.marginTop = 4; box.Add(tip);
             return box;
         }

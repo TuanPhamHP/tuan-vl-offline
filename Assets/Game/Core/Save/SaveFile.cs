@@ -341,6 +341,17 @@ namespace LacKiem.Save
             c["itemBar"] = a; c["v"] = 30.0;
         }
         /// <summary>
+        /// Bản 30 lên 31 (chủ dự án chốt 29/12/2026: phím 1 tới 8 chỉ còn cho hàng ô, ô 1, ô 2 mặc định là thuốc nhanh sinh lực, nội lực như hai
+        /// nút thuốc cũ): thuốc nhanh chưa có ở ô nào mà ô mặc định của nó còn trống thì đặt vào (OVatPham.AddDefaults)
+        /// </summary>
+        static void V30to31(JObject c)
+        {
+            FixItemBar(c);
+            var bar = new List<string>(); foreach (var t in (JArray)c["itemBar"]) bar.Add(t.Value<string>());
+            OVatPham.AddDefaults(bar);
+            c["itemBar"] = new JArray(bar.ToArray()); c["v"] = 31.0;
+        }
+        /// <summary>
         /// Hàng ô phím tắt vật phẩm: không phải mảng thì đủ ô trống; đúng OVatPham.N ô (thừa thì cắt, thiếu thì bù ô trống); ô không phải chuỗi hay
         /// giữ khóa lạ (bình không có trong bảng thuốc, món không có thẻ) thì trống; một khóa chỉ giữ ở ô đầu tiên
         /// </summary>
@@ -798,6 +809,7 @@ namespace LacKiem.Save
                 if (Num(c["v"]) < 28) V27to28(c);
                 if (Num(c["v"]) < 29) V28to29(c);
                 if (Num(c["v"]) < 30) V29to30(c);
+                if (Num(c["v"]) < 31) V30to31(c);
                 // Bù trường thiếu cho save đang ở bản mới nhất nhưng thiếu dữ liệu
                 var bot = (JObject)Json.ParseTree(Json.Stringify(BotConfig.DefaultBot()));
                 if (c["bot"] is JObject ob) foreach (var p in ob.Properties()) bot[p.Name] = p.Value.DeepClone();

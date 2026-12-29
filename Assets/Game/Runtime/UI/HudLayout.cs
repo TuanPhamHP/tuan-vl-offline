@@ -833,11 +833,12 @@ namespace LacKiem.Runtime
             }
             foreach (var c in touchChips) c.style.display = t ? DisplayStyle.Flex : DisplayStyle.None;
 
-            // Máy tính: ô bình nhanh bên trái thanh chiêu như cũ (cảm ứng thì hai ô đã vào cụm chiêu ở trên)
-            float q = Mathf.Max(t ? 0.9f * u : 56, 84 * k), qRight = t ? span + 0.1f * f : deskQ, qW = 2 * (q + 8);
+            // Hai ô bình nhanh: cảm ứng ở trong cụm chiêu (ở trên). Máy tính ẩn hẳn [Đ]: phím 1, 2 và hai ô thuốc nhanh đã sang ô 1, ô 2 của hàng ô
+            // phím tắt vật phẩm (HudItemBar.cs, chủ dự án chốt 29/12/2026), để lại thì trùng hai nút cùng việc; khung chat dùng luôn chỗ cũ của hai ô
+            float q = Mathf.Max(t ? 0.9f * u : 56, 84 * k), qRight = t ? span + 0.1f * f : deskQ, qW = t ? 2 * (q + 8) : 0;
             // Máy tính: khung chat đứng trên dòng khung/giây ở mép dưới trái (trước đây đè lên dòng đó)
             float logBot = t ? M : M + Mathf.Round(11 * FONT_K) + 2;
-            quick.style.display = t ? DisplayStyle.None : DisplayStyle.Flex;
+            quick.style.display = DisplayStyle.None;
             if (!t)
             {
                 foreach (var qb in new[] { qHp, qMp })
@@ -1057,7 +1058,7 @@ namespace LacKiem.Runtime
             foreach (var b in sk) Add("nút " + (b.Slot ?? "ô " + (b.Bar + 1)), b.El, true);
             if (leapBtn != null) Add("khinh công", leapBtn.El, true);
             Add("Auto", qAuto, true); Add("Khóa", lockBtn, true); Add("nói chuyện", talkBtn, true);
-            Add("bình máu", qHp, true); Add("bình nội lực", qMp, true);
+            Add("bình máu", qHp, true); Add("bình nội lực", qMp, true); Add("hàng ô vật phẩm", obBar);
             for (int i = 0; i < setPills.Count; i++) Add("bộ " + (i + 1), setPills[i], true);
             Add("hộp boss thế giới", wbBox); Add("hộp boss sư môn", bsmBox); Add("hộp Boss Hoàng Kim", hkBox); Add("hộp phó bản", dunBox);
             bool Visible(VisualElement e)

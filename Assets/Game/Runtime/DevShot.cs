@@ -61,7 +61,7 @@ namespace LacKiem.Runtime
         float hudLeap;
         /// <summary>-lk-desk: chụp HUD và bảng ở chế độ máy tính (không bật cảm ứng, bảng là cửa sổ thường, không phải dạng tờ)</summary>
         bool hudDesk;
-        /// <summary>-lk-obar cùng -lk-hud: soi hàng ô phím tắt vật phẩm dưới khung chat (hud.md mục 8): gán sẵn thuốc, đan, túi quà vào vài ô, một ô hết món</summary>
+        /// <summary>-lk-obar cùng -lk-hud: soi hàng ô phím tắt vật phẩm dưới khung chat (hud.md mục 8): ô 1, ô 2 thuốc nhanh, gán thêm thuốc, đan, túi quà, một ô hết món</summary>
         bool hudObar;
         /// <summary>
         /// -lk-wb live,dead cùng -lk-tour (mỗi mục của tour lấy một cảnh theo thứ tự, ví dụ -lk-tour jx102,jx102): cảnh boss thế giới ở map boss
@@ -755,8 +755,9 @@ namespace LacKiem.Runtime
                 // Chỉ để chụp, không lưu (đang Thử võ công): bốn dòng thuốc, Bạch Câu Hoàn, Túi Quà Võ Lâm; ô Cửu Chuyển hết bình để thấy ô mờ
                 var oc = g.C; oc.Pots["hp"][0] = 99; oc.Pots["mp"][1] = 45; oc.Pots["hm"][2] = 12; oc.Pots["cc"][0] = 0;
                 oc.Mats[LacKiem.Data.Shops.MatKey(LacKiem.Data.Economy.PILL, false)] = 3; oc.Mats[LacKiem.Data.Shops.MatKey(LacKiem.Data.TuiQua.ID, false)] = 5;
-                g.ObSet(0, LacKiem.Data.OVatPham.PotKey("hp", 0)); g.ObSet(1, LacKiem.Data.OVatPham.PotKey("mp", 1)); g.ObSet(2, LacKiem.Data.OVatPham.PotKey("hm", 2));
-                g.ObSet(3, LacKiem.Data.OVatPham.PotKey("cc", 0)); g.ObSet(4, LacKiem.Data.Economy.PILL); g.ObSet(5, LacKiem.Data.TuiQua.ID);
+                // Ô 1, ô 2 giữ thuốc nhanh mặc định; ô 3 tới 7 gán thêm
+                g.ObSet(2, LacKiem.Data.OVatPham.PotKey("hm", 2)); g.ObSet(3, LacKiem.Data.OVatPham.PotKey("cc", 0)); g.ObSet(4, LacKiem.Data.Economy.PILL);
+                g.ObSet(5, LacKiem.Data.TuiQua.ID); g.ObSet(6, LacKiem.Data.OVatPham.PotKey("mp", 1));
             }
             if (hudMount != null) { yield return MountShots(app); yield break; }
             if (hudOrn != null) { yield return OrnShots(app); yield break; }

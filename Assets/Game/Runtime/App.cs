@@ -44,8 +44,11 @@ namespace LacKiem.Runtime
         Vector2? hold; float holdT;
         /// <summary>Phím tắt chiêu, cùng thứ tự với Game.HOTKEYS</summary>
         static readonly Key[] HOTKEYS = { Key.Q, Key.W, Key.E, Key.R, Key.A, Key.S, Key.D, Key.F, Key.Z, Key.X, Key.C };
-        /// <summary>Phím của 8 ô phím tắt vật phẩm dưới khung chat, cùng thứ tự với OVatPham.KEYS (hàng số 3 tới 0)</summary>
-        static readonly Key[] ITEM_KEYS = { Key.Digit3, Key.Digit4, Key.Digit5, Key.Digit6, Key.Digit7, Key.Digit8, Key.Digit9, Key.Digit0 };
+        /// <summary>
+        /// Phím của 8 ô phím tắt vật phẩm dưới khung chat, cùng thứ tự với OVatPham.KEYS: 1 tới 8 hàng số trên bàn phím, không tính bàn phím số
+        /// (chủ dự án chốt 29/12/2026)
+        /// </summary>
+        static readonly Key[] ITEM_KEYS = { Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4, Key.Digit5, Key.Digit6, Key.Digit7, Key.Digit8 };
 
         public static double NowMs() => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
 
@@ -651,9 +654,8 @@ namespace LacKiem.Runtime
                 // F1 tới F4: đổi bộ chiêu của cụm chiêu
                 if (kb.f1Key.wasPressedThisFrame) g.SetBar(0); if (kb.f2Key.wasPressedThisFrame) g.SetBar(1);
                 if (kb.f3Key.wasPressedThisFrame) g.SetBar(2); if (kb.f4Key.wasPressedThisFrame) g.SetBar(3);
-                if (kb.digit1Key.wasPressedThisFrame) Pot("hp");
-                if (kb.digit2Key.wasPressedThisFrame) Pot("mp");
-                // 3 tới 0: dùng món ở hàng ô phím tắt vật phẩm (HudItemBar.cs, Game.ObUse)
+                // 1 tới 8: dùng món ở hàng ô phím tắt vật phẩm (HudItemBar.cs, Game.ObUse). Phím 1, 2 thôi gọi thẳng thuốc nhanh: ô 1, ô 2 mặc định
+                // giữ thuốc nhanh sinh lực, nội lực nên bấm vẫn uống như trước
                 for (int i = 0; i < ITEM_KEYS.Length; i++) if (kb[ITEM_KEYS[i]].wasPressedThisFrame) Hud.UseItemSlot(i);
                 if (kb.spaceKey.wasPressedThisFrame) ToggleBot();
                 // H: lên, xuống ngựa (đang lên thì thôi)
