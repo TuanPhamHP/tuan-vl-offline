@@ -314,7 +314,12 @@ namespace LacKiem.Data
         static readonly string[] nodeKeys = new string[100];
         /// <summary>Khóa c.Mats của tầng huyệt id, dựng một lần</summary>
         public static string NodeKey(int id) => nodeKeys[id] ??= K_NODE + id;
-        /// <summary>Trần mỗi tiềm năng của nhân vật theo cảnh giới (c.Mats)</summary>
-        public static double AttrCap(Char c) { int r = c?.Mats == null ? 0 : (int)System.Math.Max(0, System.Math.Min(ATTR_CAP.Length - 1, c.Mats[K_REALM])); return ATTR_CAP[r]; }
+        /// <summary>Trần mỗi tiềm năng của cảnh giới Kinh mạch nhân vật đang ở (c.Mats), chưa cộng phần trùng sinh</summary>
+        public static double RealmCap(Char c) { int r = c?.Mats == null ? 0 : (int)System.Math.Max(0, System.Math.Min(ATTR_CAP.Length - 1, c.Mats[K_REALM])); return ATTR_CAP[r]; }
+        /// <summary>
+        /// Trần tổng mỗi tiềm năng của nhân vật: mức cảnh giới (RealmCap) cộng 50 mỗi lần trùng sinh từ lần thứ 6 (Attrs.TotalCap, chủ dự án chốt
+        /// 29/12/2026); CalcStats và mọi chỗ hiện trần đọc hàm này
+        /// </summary>
+        public static double AttrCap(Char c) => Attrs.TotalCap(RealmCap(c), c?.Rebirth ?? 0);
     }
 }

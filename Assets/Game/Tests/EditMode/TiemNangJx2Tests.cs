@@ -40,8 +40,8 @@ namespace LacKiem.Tests
         [Test]
         public void TranDiemTuPhan()
         {
-            // JX2: tối đa 350 điểm tự phân mỗi tiềm năng, sau Phục Sinh 1–5 là 450, 500, 550, 600, 650
-            Assert.AreEqual(350, Attrs.AllocCap(0)); Assert.AreEqual(450, Attrs.AllocCap(1)); Assert.AreEqual(650, Attrs.AllocCap(5)); Assert.AreEqual(650, Attrs.AllocCap(8));
+            // JX2: tối đa 350 điểm tự phân mỗi tiềm năng, sau Phục Sinh 1–5 là 450, 500, 550, 600, 650; từ trùng sinh 6 mỗi lần +50 (chủ dự án chốt 29/12/2026)
+            Assert.AreEqual(350, Attrs.AllocCap(0)); Assert.AreEqual(450, Attrs.AllocCap(1)); Assert.AreEqual(650, Attrs.AllocCap(5)); Assert.AreEqual(800, Attrs.AllocCap(8));
             var c = Chars.SimChar("Thử", BotConfig.DefaultBot()); c.Lvl = 99; c.AttrPts = Chars.TotalPotential(99, 0);
             var g = new Game(c, 1); c.AttrPts = 744; c.Attr = Chars.EmptyAttr();
             g.AddAttr("coluc", 400); Assert.AreEqual(345, c.Attr["coluc"], "gốc gồm 5 điểm khởi đầu không vượt 350"); Assert.AreEqual(744 - 345, c.AttrPts);

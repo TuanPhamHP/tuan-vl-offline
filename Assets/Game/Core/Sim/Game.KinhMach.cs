@@ -150,7 +150,7 @@ namespace LacKiem.Sim
             int r = KmRealm + 1; C.Xp -= KinhMach.UpXp(r, C.Lvl);
             foreach (var (id, n) in KinhMach.UP_ITEMS[r]) TakeGoods(id, n);
             C.Mats[KinhMach.K_REALM] = r; Refresh(); KmLastText = string.Format(KinhMachTalk.SAY_UP, KinhMach.REALM[r]); KmLastMiss = false;
-            Log($"Kinh mạch đột phá, lên cảnh giới {KinhMach.REALM[r]}: trần chân khí {Js.Grp(KinhMach.MAX_QI[r])}, trần mỗi tiềm năng {Js.Grp(KinhMach.ATTR_CAP[r])}, mở huyệt tầng {r}.", "good");
+            Log($"Kinh mạch đột phá, lên cảnh giới {KinhMach.REALM[r]}: trần chân khí {Js.Grp(KinhMach.MAX_QI[r])}, trần mỗi tiềm năng {Js.Grp(KinhMach.AttrCap(C))}, mở huyệt tầng {r}.", "good");
             if (KinhMach.UpNews(r)) Log(string.Format(r >= KinhMach.REALM.Length - 1 ? KinhMachTalk.NEWS_THANH : KinhMachTalk.NEWS_HOANG, C.Name), "ht");
             Rev++; return true;
         }

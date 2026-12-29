@@ -726,6 +726,8 @@ namespace LacKiem.Sim
             // Ngự Mã Thuật khi cưỡi (state_horse_armor_add + state_horse_armor_add_lvl_enhance / 100 × bậc ngựa): cộng vào hộ giáp ngoại, nội công
             if (ride != null && c.Skills[MountRules.HORSE_SKILL] > 0 && Skills.SKILL[MountRules.HORSE_SKILL] is SkillDef hsk && Skills.InUse(hsk, c.Sect, c.Branch))
             { double ha = MountRules.HorseArmor(c.Skills[MountRules.HORSE_SKILL], ride.Tier); p.PArmor += ha; p.MArmor += ha; }
+            // Trần tổng mỗi tiềm năng: mức cảnh giới Kinh mạch (999 tới 2.200) cộng 50 mỗi lần trùng sinh từ lần thứ 6 (KinhMach.AttrCap, Attrs.TotalCap)
+            double attrCap = KinhMach.AttrCap(c);
             // Cộng dồn phần tuyến tính và số điểm vào từng đường tiệm cận theo bảng ATTRS
             var lin = new double[LIN_KEYS.Length];
             var cp = new double[CURVE_KEYS.Length];
@@ -735,6 +737,8 @@ namespace LacKiem.Sim
                 if (pts == 0) continue;
                 // Năm tiềm năng mang tác dụng thuộc tính JX2 (Sức Mạnh, Thân Pháp, Nội Công, Dẻo Dai, Linh Hoạt) tính riêng ở dưới
                 if (JX2_ATTR[i] >= 0) continue;
+                // Tiềm năng riêng của game (dòng đồ, từ 29/12/2026 cả điểm tự phân) chịu cùng trần tổng
+                pts = Math.Min(attrCap, pts);
                 foreach (var (lk, v) in LIN[i]) lin[lk] += pts * v;
                 foreach (var ck in CUR[i]) cp[ck] = cp[ck] + pts;
             }
@@ -744,8 +748,6 @@ namespace LacKiem.Sim
             // Năm thuộc tính JX2 (Sức mạnh, Thân pháp, Nội công, Gân cốt, Linh hoạt): điểm khởi đầu + phần tự cộng theo hệ phái + điểm tự
             // phân và dòng đồ (a), trần 999
             string br = string.IsNullOrEmpty(c.Branch) ? null : c.Branch;
-            // Trần mỗi tiềm năng: 999, mở theo cảnh giới Kinh mạch (KinhMach.ATTR_CAP)
-            double attrCap = KinhMach.AttrCap(c);
             // Gốc (điểm khởi đầu + điểm tự phân + dòng đồ) chịu trần, phần tự cộng của hệ phái cộng ngoài trần như engine (VA 0x60737e)
             bool g1 = Goc1(c);
             double T(int k) { int ai = JX2_IDX[k]; double v = a[ai]; if (double.IsNaN(v)) v = 0; return Math.Min(attrCap, (g1 ? 1 : Jx2Combat.START[k]) + v) + Jx2Combat.Bounce(br, c.Lvl, k); }
@@ -822,15 +824,15 @@ namespace LacKiem.Sim
                 ManaLeech = Math.Min(0.2, p.ManaLeech), KillHp = p.KillHp, KillMp = p.KillMp, NpcP = p.NpcP, IgnHalf = p.IgnHalf, BookAdd = p.BookAdd,
                 CritDef = p.CritDef, CritDRes = p.CritDRes, PhaDich = p.PhaDich, VoCu = p.VoCu, AtkBuffT = p.AtkBuffT, DefBuffT = p.DefBuffT,
                 IgnIgnDef = p.IgnIgnDef, Spatter = p.Spatter, Recover = Jx2Combat.HURT_FRAMES, FastRec = p.FastRec, RetrRate = p.RetrRate,
-                StaminaMax = Jx2Combat.STAMINA_BASE * (1 + p.StaminaP) + p.StaminaPt, Pts = PtsOf(a, str, dex, ene, vit, obs),
+                StaminaMax = Jx2Combat.STAMINA_BASE * (1 + p.StaminaP) + p.StaminaPt, Pts = PtsOf(a, str, dex, ene, vit, obs, attrCap),
                 EleAtk = eleAtk, EleDef = eleDef,
             };
         }
 
-        /// <summary>Điểm tiềm năng thật: năm tiềm năng JX2 lấy tổng thuộc tính (khởi đầu, hệ phái, tự phân, đồ), ba tiềm năng riêng lấy điểm có</summary>
-        static double[] PtsOf(double[] a, double str, double dex, double ene, double vit, double obs)
+        /// <summary>Điểm tiềm năng thật: năm tiềm năng JX2 lấy tổng thuộc tính (khởi đầu, hệ phái, tự phân, đồ), tiềm năng riêng lấy điểm có, kẹp trần tổng cap</summary>
+        static double[] PtsOf(double[] a, double str, double dex, double ene, double vit, double obs, double cap)
         {
-            var r = Array.ConvertAll(a, x => double.IsNaN(x) ? 0 : x); var v = new[] { str, dex, ene, vit, obs };
+            var r = Array.ConvertAll(a, x => double.IsNaN(x) ? 0 : Math.Min(cap, x)); var v = new[] { str, dex, ene, vit, obs };
             for (int k = 0; k < 5; k++) r[JX2_IDX[k]] = v[k];
             return r;
         }

@@ -19,8 +19,8 @@ Ký hiệu [Đ] là quyết định của agent trong đợt làm không hỏi 2
 |---|---|---|
 | Điểm mỗi cấp | Bảng `uplevel.txt` sáu cột như cũ; **cấp 100 tới 125 không cho điểm** [Đ] | dòng cấp 100 của `uplevel.txt`, engine dừng ở 99 |
 | Khởi đầu | Tân Thủ 5, 4, 4, 5, 2; **bái sư, trùng sinh, tẩy điểm miễn phí hay nút thử thì gốc về 1 và 15 điểm thành điểm tự do**, một lần, cờ `c.Mats["tn_goc1"]` [Đ] | `ResetProperty` |
-| Trần phân điểm | So với gốc gồm điểm khởi đầu: sau bái sư mỗi thuộc tính nhận tối đa `AllocCap − 1` điểm (349 tới 649) [Đ] | VA 0x5a95d8 |
-| Tổng thuộc tính | `min(trần Kinh mạch, gốc + điểm tự phân + dòng đồ) + hệ phái` [Đ] | VA 0x60737e |
+| Trần phân điểm | So với gốc gồm điểm khởi đầu: sau bái sư mỗi thuộc tính nhận tối đa `AllocCap − 1` điểm (349 tới 649); từ trùng sinh 6 mỗi lần thêm 50, không dừng (mục 7, chủ dự án chốt 29/12/2026) [Đ] | VA 0x5a95d8 |
+| Tổng thuộc tính | `min(trần Kinh mạch + 50 × max(0, trùng sinh − 5), gốc + điểm tự phân + dòng đồ) + hệ phái` [Đ] (phần trùng sinh từ 29/12/2026, mục 7) | VA 0x60737e |
 | Phòng từ thuộc tính | **Gân cốt (Thể Chất) cho nội phòng bằng ngoại phòng** (`Jx2Combat.DefOf`), **Nội công (Nội Năng) thôi cho nội phòng**; Kim Cang Bất Hoại (`mdefof.noinang`) vẫn cộng theo `DefOf(Nội công)` để Thiền Tăng giữ sức [Đ] | chủ dự án chốt 29/12/2026 (server: Nội công cho nội phòng) |
 | Chính xác, né tránh | Mỗi lần trùng sinh +85, +100, tính tới 5 lần [Đ] | `gblvarTransLife2HitPara`, `2DogePara` |
 | Cột điểm khi trùng sinh | Giữ: trùng sinh n dùng cột `min(n, 5)` | chủ dự án 25/12 và 27/12/2026 ("trùng sinh vô hạn, mỗi lần về cấp 10 và được thêm điểm") |
@@ -67,6 +67,19 @@ Nguồn server: `script/online/jiuzhuanxuangong/jiuzhuan_head.lua` (Trưởng l�
 - Nguồn tấm đồ: bảng thưởng bánh A, B (trọng số 2) và bánh C (trọng số 3) của Sự kiện tháng như `monthly_head.lua`; Thái Dịch Đồ (hộp) 2/0/1093 mở ra 10 tấm, (rương) 2/0/1094 mở ra 100 tấm, bán ở Ngự Các mục Thông Thiên giá 25 và 250 xu như `ib.txt` (50 và 500 linh thạch). Hạn 7 ngày của cột TimeLimit bỏ như các món khác.
 - Icon: hai món sách ở ô atlas `jx2goods` 770, 771 (tranh lớn 化蝶残卷, 化蝶本卷 của `quest.txt`, khai báo trong `Tools/Jx2Gen/gen_goods.py`), cần dán vào `Jx2Data/goods-icons.png` bằng `--chi-o 770-771`; hộp, rương dùng chung tranh coll_057, secr_027 với Xuyên Vân Tiễn Nhỏ, Lớn như `quest.txt`.
 - Auto không tự luyện.
+
+## 7. Trần cho trùng sinh vô hạn (29/12/2026)
+
+Game trùng sinh không giới hạn nên trần JX2 dừng ở Phục Sinh 5 không hợp. Chủ dự án chốt; code ở `Data/Attrs.cs` (`AllocCap`, `TotalCap`), `Data/KinhMach.cs` (`AttrCap`, `RealmCap`), `Sim/Chars.cs` (`CalcStats`); kiểm tra `TiemNangTranTests`.
+
+| Trùng sinh | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 10 | 20 | n ≥ 6 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Trần tự phân mỗi tiềm năng (`Attrs.AllocCap`) | 350 | 450 | 500 | 550 | 600 | 650 | 700 | 900 | 1.400 | 650 + 50 × (n − 5) |
+| Phần cộng vào trần tổng | 0 | 0 | 0 | 0 | 0 | 0 | 50 | 250 | 750 | 50 × (n − 5) |
+
+- Trần tổng mỗi thuộc tính (gốc + tự phân + dòng đồ; phần tự cộng hệ phái vẫn ngoài trần như engine) = mức cảnh giới Kinh mạch (999, 1.200 … 2.200) + 50 × max(0, số lần trùng sinh − 5). Mọi chỗ dùng trần đi qua `KinhMach.AttrCap` (gọi `Attrs.TotalCap`); `KinhMach.RealmCap` là mức riêng của cảnh giới. Bảng cảnh giới ở hội thoại Nhạc Bất Quần, bảng Kinh mạch và dòng nhật ký đột phá hiện trần đã cộng phần trùng sinh.
+- Trần tổng áp cho cả tiềm năng riêng của game (Khí Hải, Ý Chí, May Mắn), trước đây không có trần.
+- Điểm lên cấp giữ bảng JX2, cột trùng sinh kẹp ở 5 (mục 2).
 
 ## 8. Ngộ Đạo Đan giới hạn theo số viên (29/12/2026)
 

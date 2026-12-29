@@ -65,7 +65,7 @@ namespace LacKiem.Runtime
             if (!top) { head.Add(Arrow()); head.Add(KmBead(nr)); var nx = Ui.Lbl(KinhMach.REALM[nr], 15, KM_REALM_COL[nr], true); nx.style.marginLeft = 6; head.Add(nx); }
             f.Add(head);
             int show = top ? r : nr;
-            f.Add(Note($"Trần chân khí {Fmt.Num(KinhMach.MAX_QI[show])} · trần mỗi tiềm năng {Fmt.Num(KinhMach.ATTR_CAP[show])} · huyệt tới tầng {show}"));
+            f.Add(Note($"Trần chân khí {Fmt.Num(KinhMach.MAX_QI[show])} · trần mỗi tiềm năng {Fmt.Num(Attrs.TotalCap(KinhMach.ATTR_CAP[show], c.Rebirth))} · huyệt tới tầng {show}"));
             if (top) return f;
             if (nr > KinhMach.UpMax) { f.Add(Note($"Cảnh giới {KinhMach.REALM[nr]} chưa mở.")); return f; }
             // Điều kiện: cấp (ba cảnh giới đầu đã trùng sinh thì luôn đủ), trùng sinh, bốn huyệt cuối khi lên Võ Thánh, kinh nghiệm

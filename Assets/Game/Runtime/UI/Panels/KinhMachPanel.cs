@@ -424,7 +424,7 @@ namespace LacKiem.Runtime.UI
                 if (i == r) { row.style.backgroundColor = C("#4a3a1a", 0.6f); Radius(row, 3); }
                 var b = El(); b.style.width = b.style.height = 10; Radius(b, 5); b.style.backgroundColor = C(Hud.KM_REALM_COL[i], i <= r ? 1 : 0.35f); row.Add(b);
                 var nm = Lbl(KinhMach.REALM[i], 13, Hud.KM_REALM_COL[i], true); nm.style.width = 86; nm.style.marginLeft = 6; row.Add(nm);
-                var t = Lbl($"chân khí {Fmt.Num(KinhMach.MAX_QI[i])} · tiềm năng {Fmt.Num(KinhMach.ATTR_CAP[i])} · tầng {i}", 12, "#e8dcc4"); t.style.flexShrink = 1; row.Add(t);
+                var t = Lbl($"chân khí {Fmt.Num(KinhMach.MAX_QI[i])} · tiềm năng {Fmt.Num(Attrs.TotalCap(KinhMach.ATTR_CAP[i], g.C.Rebirth))} · tầng {i}", 12, "#e8dcc4"); t.style.flexShrink = 1; row.Add(t);
                 f.Add(row);
             }
             if (r < KinhMach.REALM.Length - 1)

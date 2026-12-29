@@ -108,11 +108,23 @@ namespace LacKiem.Data
             return col[l - 2];
         }
         /// <summary>
-        /// Trần điểm tự phân vào một tiềm năng (JX2: 350, sau Phục Sinh 1–5 là 450, 500, 550, 600, 650; tổng mỗi thuộc tính vẫn trần 999 ở
-        /// Jx2Combat.ATTR_CAP). Trùng sinh n của game dùng mức Phục Sinh min(n, 5)
+        /// Trần điểm tự phân vào một tiềm năng: JX2 350, sau Phục Sinh 1–5 là 450, 500, 550, 600, 650 (trùng sinh n của game dùng mức Phục Sinh n);
+        /// game trùng sinh không giới hạn nên từ lần thứ 6 mỗi lần thêm CAP_TL_STEP, không dừng (chủ dự án chốt 29/12/2026: trùng sinh 10 là 900,
+        /// 20 là 1.400)
         /// </summary>
         static readonly double[] ALLOC_CAP = { 350, 450, 500, 550, 600, 650 };
-        public static double AllocCap(double rebirth) => ALLOC_CAP[(int)Math.Max(0, Math.Min(ALLOC_CAP.Length - 1, rebirth))];
+        /// <summary>Từ lần trùng sinh thứ CAP_TL_FROM + 1, mỗi lần trần tự phân và trần tổng mỗi tiềm năng thêm CAP_TL_STEP (chủ dự án chốt 29/12/2026)</summary>
+        public const double CAP_TL_FROM = 5, CAP_TL_STEP = 50;
+        public static double AllocCap(double rebirth)
+        {
+            double r = Math.Max(0, Math.Floor(rebirth));
+            return r < ALLOC_CAP.Length ? ALLOC_CAP[(int)r] : ALLOC_CAP[ALLOC_CAP.Length - 1] + CAP_TL_STEP * (r - CAP_TL_FROM);
+        }
+        /// <summary>
+        /// Trần tổng mỗi tiềm năng (gốc + tự phân + dòng đồ; phần tự cộng hệ phái ngoài trần như engine): mức của cảnh giới Kinh mạch (999 tới
+        /// 2.200, KinhMach.ATTR_CAP) cộng CAP_TL_STEP mỗi lần trùng sinh từ lần thứ 6 (chủ dự án chốt 29/12/2026). KinhMach.AttrCap gọi hàm này
+        /// </summary>
+        public static double TotalCap(double realmCap, double rebirth) => realmCap + CAP_TL_STEP * Math.Max(0, Math.Floor(rebirth) - CAP_TL_FROM);
         /// <summary>Tiềm năng được tự phân điểm: năm tiềm năng JX2 (Jx2Attrs.POT5). Khí Hải, Ý Chí, May Mắn của game chỉ còn nhận từ dòng đồ</summary>
         public static bool Allocatable(string k) => Array.IndexOf(Jx2Attrs.POT5, k) >= 0;
 

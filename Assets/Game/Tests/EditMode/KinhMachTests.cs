@@ -95,7 +95,7 @@ namespace LacKiem.Tests
             Give(g, TrangBiBo.CANG, 60); Give(g, TrangBiBo.KIM, 60); Assert.IsTrue(g.KmUp(), g.KmUpWhy()); Assert.AreEqual(5, g.KmRealm);
             StringAssert.Contains("tầng 5", g.KmUpWhy());
             foreach (var last in KinhMach.LAST) c.Mats[KinhMach.NodeKey(last)] = 5;
-            Assert.IsTrue(g.KmUp(), g.KmUpWhy()); Assert.AreEqual(6, g.KmRealm); Assert.AreEqual(2200, KinhMach.AttrCap(c), 1e-9);
+            Assert.IsTrue(g.KmUp(), g.KmUpWhy()); Assert.AreEqual(6, g.KmRealm); Assert.AreEqual(2200, KinhMach.RealmCap(c), 1e-9); Assert.AreEqual(2250, KinhMach.AttrCap(c), 1e-9, "trùng sinh 6 lần cộng 50 vào trần tổng");
             StringAssert.Contains("cao nhất", g.KmUpWhy());
             // Tầng 4: 20%, mỗi lần thử 3 Đồng Nhân; thất bại mất chân khí và vật liệu, thành thì lên tầng
             c.Mats[KinhMach.NodeKey(1)] = 4; c.Mats[KinhMach.NodeKey(5)] = 3; c.Mats[KinhMach.K_QI] = 0; g.KmGainQi(900000, null);
