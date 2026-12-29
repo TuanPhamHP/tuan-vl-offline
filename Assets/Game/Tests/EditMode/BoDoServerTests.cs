@@ -101,10 +101,15 @@ namespace LacKiem.Tests
                             }
                     }
             Assert.Greater(n, 500);
-            // Món có mã bộ ở phẩm cao (như đồ Tàng Kiếm ở đấu giá phẩm Thần binh) cũng không có dòng ngẫu nhiên: chỉ dòng cố định của mẫu
+            // Món có mã bộ ở phẩm cao (như đồ Tàng Kiếm ở đấu giá phẩm Thần binh) cũng không có dòng ngẫu nhiên: chỉ dòng cố định của mẫu; món dưỡng
+            // thành có mã bộ (Thiên Hạ Vô Song…, docs/thiet-ke/duong-thanh.md) chỉ có dòng dưỡng thành
             foreach (var t in Jx2Items.ALL)
                 if (t.Set != 0 && (t.Slot == "helm" || t.Slot == "weapon") && t.Lvl < 100)
-                    Assert.AreEqual(0, Items.FromTpl(t, 77, "vodang", 4).Affix.Count, t.Id + " " + t.Name);
+                {
+                    var it = Items.FromTpl(t, 77, "vodang", 4); var dt = KimXa.Dt(t.Id);
+                    if (dt == null) Assert.AreEqual(0, it.Affix.Count, t.Id + " " + t.Name);
+                    else Assert.IsTrue(it.Affix.All(a => KimXa.LineOf(dt, a.J) != null), t.Id + " " + t.Name);
+                }
         }
 
         [Test]

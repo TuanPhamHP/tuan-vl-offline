@@ -198,6 +198,8 @@ namespace LacKiem.Sim
             // Đồ cũ chưa có mẫu JX2 đổi sang đồ JX2 cùng ô, cùng cấp (cần bảng mẫu đã nạp, Data/Jx2Items)
             ToJx2Items();
             ToJx2Base();
+            // Món dưỡng thành ngoài Kim Xà sinh trước khi có dòng dưỡng thành: rút bù một lần (Game.KimXa.cs, docs/thiet-ke/duong-thanh.md)
+            DtBackfill();
             ToJx2Pot();
             ToJx2PotB();
             // Chiêu trấn phái học quá cấp 10 (trước sách trấn phái) về cấp 10, trả lại kinh nghiệm, tiền (Sim/Game.TranPhai.cs)

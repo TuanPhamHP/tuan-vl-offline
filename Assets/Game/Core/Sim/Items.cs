@@ -132,7 +132,11 @@ namespace LacKiem.Sim
             // RNG riêng của món nên không lệch chuỗi ngẫu nhiên chiến đấu; dòng cố định của mẫu không lưu trên món
             // Món có mã bộ (đồ vàng có dòng cố định item_inhesion_attr: sư môn, chiến trường, Cửu Châu, Thái Hư, Tàng Kiếm, món theo bộ khác) chỉ có
             // dòng cố định, không thêm dòng ngẫu nhiên theo phẩm chất (trang-bi-su-mon-chien-truong.md mục 8)
-            if (fresh && Jx2Attrs.Loaded) it.Affix = t.Set != 0 ? new List<Affix>() : Jx2Attrs.Roll(t, it.Lvl, it.Q, new Rng(it.Id * 7907 + 101));
+            // Món dưỡng thành (Thiên Hạ Vô Song, Linh Đồ, Hào Hiệp, Ẩm Huyết…; docs/thiet-ke/duong-thanh.md) không có dòng ngẫu nhiên: dòng hiện, dòng ẩn
+            // rút theo bảng dưỡng thành (KimXa.RollLines) bằng RNG riêng theo id món
+            var dt = fresh ? KimXa.Dt(t.Id) : null;
+            if (dt != null) KimXa.RollLines(it, dt, KimXa.ItemRng(it));
+            else if (fresh && Jx2Attrs.Loaded) it.Affix = t.Set != 0 ? new List<Affix>() : Jx2Attrs.Roll(t, it.Lvl, it.Q, new Rng(it.Id * 7907 + 101));
             double m = 1 + 0.13 * it.Q;
             if (it.Slot == "weapon") { if (fresh) it.Atk = Js.Round(it.Atk * t.K); if (t.WType != null && Equipment.WEAPON_TYPES[t.WType] != null) it.WeaponType = t.WType; }
             else if (it.Slot == "ring") { if (!Tr(it.Atk)) it.Atk = Js.Round((2 + 0.8 * it.Lvl) * m); if (!Tr(it.Hp)) it.Hp = Js.Round((9 + 3.75 * it.Lvl) * m); }
@@ -159,12 +163,12 @@ namespace LacKiem.Sim
         }
         static bool Tr(double v) => v != 0 && !double.IsNaN(v);
         /// <summary>
-        /// Món đồ mặc JX2 (vũ khí, mão, áo, hạ y, trang sức) không thuộc hệ riêng ghi dòng vào Affix (Bát Quái, Thương Hải Châu, Kim Xà, Văn Sức,
-        /// ngoại trang): dòng trong Affix là dòng ngẫu nhiên hay dòng khai phong của Khí Phường
+        /// Món đồ mặc JX2 (vũ khí, mão, áo, hạ y, trang sức) không thuộc hệ riêng ghi dòng vào Affix (Bát Quái, Thương Hải Châu, Kim Xà và món dưỡng
+        /// thành khác, Văn Sức, ngoại trang): dòng trong Affix là dòng ngẫu nhiên hay dòng khai phong của Khí Phường
         /// </summary>
         public static bool JxGear(Item it)
         {
-            if (it?.T == null || BatQuai.Is(it) || ThuongHai.Is(it) || KimXa.Is(it) || VanSuc.Is(it) || ThoiTrang.Is(it)) return false;
+            if (it?.T == null || BatQuai.Is(it) || ThuongHai.Is(it) || KimXa.IsDt(it) || VanSuc.Is(it) || ThoiTrang.Is(it)) return false;
             return it.Slot == "weapon" || it.Slot == "helm" || it.Slot == "armor" || it.Slot == "pants" || it.Slot == "ring";
         }
 

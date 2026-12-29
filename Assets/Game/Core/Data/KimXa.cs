@@ -1,6 +1,7 @@
 // Kim Xà: trang bị dưỡng thành JX2 (áo choàng, huy chương, giày), docs/thiet-ke/kim-xa.md, chủ dự án duyệt 24/12/2026 (trang duyệt
 // "Duyệt Kim Xà cấp 1"). Bảng món và nhóm dòng ở KimXaData.cs (sinh bởi Tools/Jx2Gen/gen_kimxa.py); tệp này là kiểu dữ liệu, ô, túi
-// Ngự Các và cách rút dòng. Bậc 1 tới 7 sao (chủ dự án chốt 26/12/2026 mở rộng từ 1 sao).
+// Ngự Các và cách rút dòng. Bậc 1 tới 7 sao (chủ dự án chốt 26/12/2026 mở rộng từ 1 sao). Cách rút dòng, cấp dưỡng thành, nuôi, tinh luyện dùng
+// chung cho mọi món dưỡng thành của server (KimXa.Dt: Kim Xà, trang sức Hào Hiệp, bảng DUONG_THANH; docs/thiet-ke/duong-thanh.md, 29/12/2026).
 using System;
 using System.Collections.Generic;
 using LacKiem.Core;
@@ -40,15 +41,19 @@ namespace LacKiem.Data
         public KxUnlock(int lv, int group) { Lv = lv; Group = group; }
     }
 
-    /// <summary>Một dòng của nhóm: mã dòng JX2, loại hiệu ứng, trị a, b (trị ở cấp dòng n là a + (n − 1)·b, hiện chia 10), trọng số, nhóm xung đột, hạng, cấp dòng</summary>
+    /// <summary>
+    /// Một dòng của nhóm: mã dòng JX2, loại hiệu ứng, trị a, b (trị ở cấp dòng n là a + (n − 1)·b, hiện chia 10), trọng số, nhóm xung đột, hạng, cấp
+    /// dòng. Cột cấp dòng ghi khoảng "a;b" (nhóm 73 tới 77 của Nhẫn Hào Hiệp (Phế)) thì Lv là a, LvHi là b, rút đều một cấp khi sinh món [Đ];
+    /// còn lại LvHi bằng Lv
+    /// </summary>
     public sealed class KxLine
     {
-        public readonly int Group, Rate, Conflict, Lv;
+        public readonly int Group, Rate, Conflict, Lv, LvHi;
         public readonly string Id, Magic, Grade;
         public readonly double A, B;
-        public KxLine(int group, string id, string magic, double a, double b, int rate, int conflict, string grade, int lv)
+        public KxLine(int group, string id, string magic, double a, double b, int rate, int conflict, string grade, int lv, int lvHi = 0)
         {
-            Group = group; Id = id; Magic = magic; A = a; B = b; Rate = rate; Conflict = conflict; Grade = grade; Lv = lv;
+            Group = group; Id = id; Magic = magic; A = a; B = b; Rate = rate; Conflict = conflict; Grade = grade; Lv = lv; LvHi = Math.Max(lv, lvHi);
         }
     }
 
@@ -75,15 +80,35 @@ namespace LacKiem.Data
         /// <summary>Trị số trong bảng item_attribute của dòng dưỡng thành gấp 10 lần số hiện (Sinh lực "2500;200" hiện +250, khớp tooltip VNG)</summary>
         public const double RAW_DIV = 10;
 
-        static Dictionary<string, KxPiece> byId;
+        static Dictionary<string, KxPiece> byId, dtById;
+        /// <summary>Món Kim Xà hay trang sức Hào Hiệp theo mã mẫu (ô riêng, cấp yêu cầu theo bảng dưỡng thành); null là không phải</summary>
         public static KxPiece Piece(string t)
         {
             if (t == null) return null;
             if (byId == null) { var d = new Dictionary<string, KxPiece>(); foreach (var p in PIECES) d[p.Id] = p; foreach (var p in HAO_HIEP) d[p.Id] = p; byId = d; }
             return byId.TryGetValue(t, out var x) ? x : null;
         }
+        /// <summary>
+        /// Món dưỡng thành bất kỳ theo mã mẫu (docs/thiet-ke/duong-thanh.md): Kim Xà, trang sức Hào Hiệp và các món dưỡng thành khác (DUONG_THANH:
+        /// Thiên Hạ Vô Song, Linh Đồ, Hào Hiệp, Ẩm Huyết…). Dòng hiện, dòng ẩn, cấp dưỡng thành, nuôi, tinh luyện đi qua bảng này; null là không phải
+        /// </summary>
+        public static KxPiece Dt(string t)
+        {
+            if (t == null) return null;
+            if (dtById == null)
+            {
+                var d = new Dictionary<string, KxPiece>();
+                foreach (var p in DUONG_THANH) d[p.Id] = p; foreach (var p in PIECES) d[p.Id] = p; foreach (var p in HAO_HIEP) d[p.Id] = p;
+                dtById = d;
+            }
+            return dtById.TryGetValue(t, out var x) ? x : null;
+        }
+        /// <summary>Món dưỡng thành (Kim Xà, Hào Hiệp hay họ món khác): dòng trong Affix, Hide là dòng dưỡng thành, không phải dòng ngẫu nhiên JX2</summary>
+        public static bool IsDt(Item it) => it != null && Dt(it.T) != null;
         /// <summary>Món dưỡng thành là trang sức Hào Hiệp (Hào Hiệp Giới, Bội; docs/thiet-ke/the-luc-ba-phe.md mục 5), không phải Kim Xà</summary>
         public static bool IsHaoHiep(KxPiece p) => p != null && Array.IndexOf(HAO_HIEP, p) >= 0;
+        /// <summary>Món dưỡng thành thuộc bảng DUONG_THANH (đồ mặc JX2 thường có thêm dòng dưỡng thành), không phải Kim Xà hay trang sức Hào Hiệp</summary>
+        public static bool IsOther(KxPiece p) => p != null && Array.IndexOf(DUONG_THANH, p) >= 0;
         /// <summary>Món là Kim Xà (theo mã mẫu)</summary>
         public static bool Is(Item it) => it != null && Piece(it.T) != null;
         public static bool IsSlot(string s) => Array.IndexOf(SLOTS, s) >= 0;
@@ -113,6 +138,8 @@ namespace LacKiem.Data
         /// GrowLv; dòng hiện trang sức Hào Hiệp có AttrLv 3 tới 11 theo trọng số và GrowStep 0 (equip_feed_grow 41, attr_group 99, 100)
         /// </summary>
         public static int GrowLv(KxLine l, KxGrow g, double feed) => (l?.Lv ?? 1) - 1 + GrowLv(g, feed);
+        /// <summary>Cấp dòng của dòng l lúc rút: Lv, hay một cấp đều trong khoảng Lv tới LvHi khi cột cấp ghi khoảng (không tốn RNG khi không có khoảng)</summary>
+        static int RollLv(KxLine l, Rng rng) => l == null ? 1 : l.LvHi > l.Lv ? l.Lv + (int)rng.Int(0, l.LvHi - l.Lv) : l.Lv;
 
         /// <summary>
         /// Hiệu ứng của dòng l ở cấp dòng n theo khóa chỉ số của game (ALIAS rồi Jx2Attrs.MagicKey): trị (a + (n − 1)·b) / 10 nhân hệ số của loại
@@ -151,6 +178,22 @@ namespace LacKiem.Data
             foreach (var l in LINES) if (l.Id == id) return l;
             return null;
         }
+        /// <summary>
+        /// Dòng JX2 mã id trong các nhóm mà món p dùng (bảng phát triển, mở khóa): cùng mã dòng có thể nằm ở nhiều nhóm với nhóm xung đột khác
+        /// nhau; không thấy thì dòng đầu tiên cùng mã (LineOf)
+        /// </summary>
+        public static KxLine LineOf(KxPiece p, string id)
+        {
+            if (id == null) return null;
+            if (p != null)
+                foreach (var l in LINES)
+                {
+                    if (l.Id != id) continue;
+                    if (GROW.TryGetValue(p.Grow, out var gs)) foreach (var g in gs) if (g.Group == l.Group) return l;
+                    if (UNLOCK.TryGetValue(p.Unlock, out var us)) foreach (var u in us) if (u.Group == l.Group) return l;
+                }
+            return LineOf(id);
+        }
 
         /// <summary>
         /// Món Kim Xà p mới (cấp dưỡng thành 1): phòng thủ, độ bền theo bảng; dòng hiện theo bảng phát triển, dòng ẩn theo bảng mở khóa
@@ -163,12 +206,36 @@ namespace LacKiem.Data
                 Id = id, Slot = p.Slot, T = p.Id, Lvl = p.Lvl, Q = 1, Name = p.Name, Affix = new List<Affix>(), Hide = new List<Affix>(),
                 Dur = p.Dur, DurMax = p.Dur, PDef = p.PDef, MDef = p.MDef,
             };
+            RollLines(it, p, rng);
+            return it;
+        }
+        /// <summary>
+        /// Rút dòng dưỡng thành cho món it theo món p (cấp dưỡng thành 1), thay Affix và Hide: dòng hiện theo bảng phát triển (cấp dòng của nhóm cộng
+        /// phần tăng theo dưỡng thành), dòng ẩn theo bảng mở khóa (rút ngay, mở khi đủ cấp). Một nhóm xung đột chỉ ra một lần trên mọi dòng của món.
+        /// Kim Xà (Make), trang sức Hào Hiệp và món dưỡng thành khác (Items.Fit, Backfill) dùng chung
+        /// </summary>
+        public static void RollLines(Item it, KxPiece p, Rng rng)
+        {
+            it.Affix = new List<Affix>(); it.Hide = new List<Affix>();
             var taken = new HashSet<int>();
             if (GROW.TryGetValue(p.Grow, out var gs))
-                foreach (var g in gs) { var l = Roll(g.Group, rng, taken); var a = Effect(l, GrowLv(l, g, 1)); if (a != null) it.Affix.Add(a); }
+                foreach (var g in gs) { var l = Roll(g.Group, rng, taken); var a = Effect(l, RollLv(l, rng) - 1 + GrowLv(g, 1)); if (a != null) it.Affix.Add(a); }
             if (UNLOCK.TryGetValue(p.Unlock, out var us))
-                foreach (var u in us) { var l = Roll(u.Group, rng, taken); var a = Effect(l, l?.Lv ?? 1); if (a != null) it.Hide.Add(a); }
-            return it;
+                foreach (var u in us) { var l = Roll(u.Group, rng, taken); var a = Effect(l, RollLv(l, rng)); if (a != null) it.Hide.Add(a); }
+        }
+        /// <summary>RNG riêng của một món dưỡng thành sinh qua mẫu JX2 (Items.Fit, Backfill): gieo theo id món như dòng ngẫu nhiên của đồ JX2</summary>
+        public static Rng ItemRng(Item it) => new Rng(it.Id * 7907 + 211);
+        /// <summary>
+        /// Rút bù dòng dưỡng thành một lần cho món cũ (docs/thiet-ke/duong-thanh.md mục 4): món của bảng DUONG_THANH mà chưa có Hide (null; món sinh
+        /// sau đợt này luôn có Hide, có khi rỗng) thì rút dòng như món mới bằng RNG riêng theo id món, bỏ dòng ngẫu nhiên cũ (server không có dòng đó
+        /// trên món dưỡng thành) [Đ]; cấp dưỡng thành, cường hóa, đá quý, khóa giữ nguyên. Kim Xà, trang sức Hào Hiệp không đụng. Trả true khi đã rút
+        /// </summary>
+        public static bool Backfill(Item it)
+        {
+            if (it == null || it.Hide != null) return false;
+            var p = Dt(it.T); if (!IsOther(p)) return false;
+            RollLines(it, p, ItemRng(it));
+            return true;
         }
 
         /* ---------- Dưỡng thành (vòng 2) ---------- */
@@ -195,7 +262,7 @@ namespace LacKiem.Data
         /// <summary>Kinh nghiệm món it cho khi làm thức ăn: theo cấp dưỡng thành của nó, cộng theo cường hóa (equip_feed_exp FeedExpLv, FeedExpEnhance)</summary>
         public static double ItemFoodExp(Item it)
         {
-            var p = Piece(it?.T); if (p == null || !EXP.TryGetValue(p.Exp, out var e) || e.Feed.Length == 0) return 0;
+            var p = Dt(it?.T); if (p == null || !EXP.TryGetValue(p.Exp, out var e) || e.Feed.Length == 0) return 0;
             int lv = (int)Math.Min(e.Feed.Length, Math.Max(1, FeedLv(it))); double v = e.Feed[lv - 1];
             int pl = (int)Math.Max(0, it.Plus); if (pl > 0 && pl <= e.FeedEnh.Length) v += e.FeedEnh[pl - 1];
             return v;
@@ -207,7 +274,7 @@ namespace LacKiem.Data
         /// <summary>Tính lại trị các dòng hiện theo cấp dưỡng thành (cấp dòng theo bảng phát triển), giữ dòng JX2 đã rút</summary>
         public static void Regrow(Item it)
         {
-            var p = Piece(it?.T); if (p == null || it.Affix == null || !GROW.TryGetValue(p.Grow, out var gs)) return;
+            var p = Dt(it?.T); if (p == null || it.Affix == null || !GROW.TryGetValue(p.Grow, out var gs)) return;
             for (int i = 0; i < it.Affix.Count && i < gs.Length; i++)
             {
                 // Dòng không tăng theo dưỡng thành (GrowStep 0, trang sức Hào Hiệp) giữ nguyên cấp đã rút
@@ -219,7 +286,7 @@ namespace LacKiem.Data
         /// <summary>Cấp dưỡng thành mở dòng ẩn thứ i của món (bảng mở khóa); 0 khi không có</summary>
         public static double UnlockLv(Item it, int i)
         {
-            var p = Piece(it?.T); if (p == null || !UNLOCK.TryGetValue(p.Unlock, out var us) || i < 0 || i >= us.Length) return 0;
+            var p = Dt(it?.T); if (p == null || !UNLOCK.TryGetValue(p.Unlock, out var us) || i < 0 || i >= us.Length) return 0;
             return us[i].Lv;
         }
 
@@ -238,11 +305,14 @@ namespace LacKiem.Data
         /// </summary>
         public static List<Affix> RollHide(Item it, Rng rng)
         {
-            var p = Piece(it?.T); var res = new List<Affix>();
+            var p = Dt(it?.T); var res = new List<Affix>();
             if (p == null || !UNLOCK.TryGetValue(p.Unlock, out var us)) return res;
             var taken = new HashSet<int>();
-            if (it.Affix != null) foreach (var a in it.Affix) { var l = LineOf(a.J); if (l != null) taken.Add(l.Conflict); }
-            foreach (var u in us) { var l = Roll(u.Group, rng, taken); var a = Effect(l, l?.Lv ?? 1); if (a != null) res.Add(a); }
+            // Món dưỡng thành khác tra dòng trong đúng nhóm của món (mã dòng của chúng có cả ở nhóm Kim Xà với nhóm xung đột khác); Kim Xà, Hào
+            // Hiệp giữ cách tra cũ để kết quả tinh luyện không đổi
+            bool own = IsOther(p);
+            if (it.Affix != null) foreach (var a in it.Affix) { var l = own ? LineOf(p, a.J) : LineOf(a.J); if (l != null) taken.Add(l.Conflict); }
+            foreach (var u in us) { var l = Roll(u.Group, rng, taken); var a = Effect(l, RollLv(l, rng)); if (a != null) res.Add(a); }
             return res;
         }
         /// <summary>

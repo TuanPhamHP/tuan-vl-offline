@@ -1,9 +1,12 @@
-# Sinh dữ liệu Kim Xà (trang bị dưỡng thành JX2, docs/thiet-ke/kim-xa.md) cho game:
-#   Assets/Game/Core/Data/KimXaData.cs   món Kim Xà (tên, lời dẫn, phòng thủ, độ bền, số sao, mã bảng dưỡng thành), các nhóm dòng
-#                                        thuộc tính mà món dùng (dòng hiện: equip_feed_grow, dòng ẩn: equip_feed_unlock) và cấp mở dòng ẩn
+# Sinh dữ liệu trang bị dưỡng thành JX2 (Kim Xà, docs/thiet-ke/kim-xa.md; các họ món khác, docs/thiet-ke/duong-thanh.md) cho game:
+#   Assets/Game/Core/Data/KimXaData.cs   món Kim Xà (tên, lời dẫn, phòng thủ, độ bền, số sao, mã bảng dưỡng thành), trang sức Hào Hiệp, các
+#                                        món dưỡng thành khác có trong game (DUONG_THANH), các nhóm dòng thuộc tính mà món dùng (dòng hiện:
+#                                        equip_feed_grow, dòng ẩn: equip_feed_unlock), cấp mở dòng ẩn, bảng kinh nghiệm, tinh luyện
 # Khác bảng mẫu Jx2Data/items.tsv (ngoài git), tệp này lên git để lõi game chạy được cả khi máy không có Jx2Data; tên, tranh, cấp yêu
-# cầu của món vẫn lấy theo mẫu khi có. Nguồn: catalog/rules/items/{cape,badge,foot}.json, item_attribute.json và bảng server UTF-8
-# catalog/rules/tables/srv/<băm>.txt của jx2-assets. Bậc 1 tới 7 sao (STARS).
+# cầu của món vẫn lấy theo mẫu khi có. Nguồn: catalog/rules/items/{cape,badge,foot,ring}.json, item_attribute.json của jx2-assets (món
+# Kim Xà, Hào Hiệp, trị số dòng); bảng dưỡng thành lấy tệp rời settings/item/equip_feed/ của server (mới hơn bảng pak: thêm mã phát triển 135
+# tới 161, mở khóa 98 tới 111; dòng của Kim Xà không đổi); món dưỡng thành khác lấy settings/item/{cap,cloth,shoe,weapon,ring}.txt (cột
+# "Biên hiệu phát triển" khác 0) và chỉ giữ món có trong Jx2Data/items.tsv. Bậc Kim Xà 1 tới 7 sao (STARS).
 # Chạy: python3 -I Tools/Jx2Gen/gen_kimxa.py [thư mục jx2-assets]
 import json
 import os
@@ -13,6 +16,11 @@ ROOT = sys.argv[1] if len(sys.argv) > 1 else os.path.expanduser('~/personal/jx2-
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(REPO, 'Assets', 'Game', 'Core', 'Data', 'KimXaData.cs')
 RULES = os.path.join(ROOT, 'catalog', 'rules')
+# Tệp rời của server (chữ TCVN3, giải bằng common.rows của jx2-assets) và bảng mẫu đồ của game (đọc, không ghi)
+SRV_ITEM = os.path.expanduser('~/personal/jx2offline_tuan/extract/server/settings/item')
+ITEMS_TSV = next((p for p in (os.path.join(REPO, 'Jx2Data', 'items.tsv'), os.path.expanduser('~/personal/LacKiem/Jx2Data/items.tsv')) if os.path.exists(p)), None)
+sys.path.insert(0, os.path.join(ROOT, 'tools', 'rules'))
+from common import rows as srv_rows  # noqa: E402
 
 # detail JX2 → bảng json, ô của game, băm bảng server UTF-8 (cột phòng thủ)
 PIECES = {152: ('cape', 'cape', 'd286b3fe'), 153: ('badge', 'badge', 'fda43f7f'), 154: ('foot', 'foot', '5541281c')}
@@ -21,14 +29,17 @@ PIECES = {152: ('cape', 'cape', 'd286b3fe'), 153: ('badge', 'badge', 'fda43f7f')
 # so trùng sinh × 100 + cấp như mọi cấp yêu cầu JX2). Particular 10 tới 25 là áo choàng, huy chương, giày chiến trường, 38 tới 40 là 8 sao: chưa làm
 STARS = {1: (1, 70), 2: (2, 80), 3: (3, 90), 4: (3, 80), 5: (3, 80), 6: (3, 80), 7: (3, 80), 8: (3, 80), 9: (3, 80), 26: (4, 80), 27: (4, 80), 28: (4, 80),
          29: (5, 590), 30: (5, 590), 31: (5, 590), 32: (6, 590), 33: (6, 590), 34: (6, 590), 35: (7, 590), 36: (7, 590), 37: (7, 590)}
-GROW, UNLOCK, GROUP = '9c0370e9', 'd1060d50', '4b59e62f'
+# Bảng dưỡng thành (tệp rời settings/item/equip_feed/): phát triển, mở khóa, nhóm dòng
+GROW, UNLOCK, GROUP = 'equip_feed_grow.txt', 'equip_feed_unlock.txt', 'equip_feed_attr_group.txt'
 # Dưỡng thành (vòng 2): bảng kinh nghiệm equip_feed_exp (kinh nghiệm lên từng cấp, kinh nghiệm khi làm thức ăn theo cấp và theo cường hóa) và hệ
 # số phí common_enhance_ef_feed (theo số sao)
-EXP, FEEDFEE = 'c0651350', '78a46a5a'
+EXP, FEEDFEE = 'equip_feed_exp.txt', '78a46a5a'
 # Phí dưỡng thành lấy bản tệp rời của server (17/08/2024, mới hơn bảng pak: 6 sao 0,86, 7 sao 1,32 thay 1,75, 2,64), không có thì bảng pak
-FEEDFEE_NEW = os.path.expanduser('~/personal/jx2offline_tuan/extract/server/settings/item/equip_feed/common_enhance_ef_feed.txt')
+FEEDFEE_NEW = os.path.join(SRV_ITEM, 'equip_feed', 'common_enhance_ef_feed.txt')
 # Vòng 3: bảng equip_evolution, chỉ lấy tinh luyện (JingLian, Luyện Lô Thiết cộng phí): trùng luyện (Chongzhu) server tắt, tẩy luyện (XiLian) chưa làm
-EVO = '3d4166ee'
+EVO = 'equip_evolution.txt'
+# Món dưỡng thành khác Kim Xà, Hào Hiệp (docs/thiet-ke/duong-thanh.md): bảng món của server theo ô
+DT_FILES = ('cap', 'cloth', 'shoe', 'weapon', 'ring')
 # Mã vật liệu server → khóa món hàng của game
 MAT = {(2, 1, 30521 + i): 'tay_tam_thach_%d' % (i + 1) for i in range(6)}
 MAT.update({(2, 1, 30527 + i): 'luyen_lo_thiet_%d' % (i + 1) for i in range(6)})
@@ -50,6 +61,13 @@ def srv(h, numeric=True):
     lines = open(os.path.join(RULES, 'tables', 'srv', h + '.txt'), encoding='utf-8').read().split('\n')
     head = lines[0].split('\t')
     return head, [ln.split('\t') for ln in lines[1:] if not numeric or ln.split('\t')[0].strip().isdigit()]
+
+
+def feed(name, numeric=True):
+    """Bảng tệp rời settings/item/equip_feed/<name> (TCVN3): hàng tiêu đề và các hàng dữ liệu như srv; numeric bỏ hàng không có số ở cột đầu"""
+    rs = srv_rows(os.path.join(SRV_ITEM, 'equip_feed', name))
+    head = [c.strip() for c in rs[0]]
+    return head, [c for c in rs[1:] if not numeric or c[0].strip().isdigit()]
 
 
 def q(s):
@@ -86,7 +104,7 @@ for r in json.load(open(os.path.join(RULES, 'items', 'ring.json'), encoding='utf
 assert len(haohiep) == len(HAO_HIEP), 'thiếu mẫu Hào Hiệp trong ring.json'
 
 # Dòng hiện: nhóm của từng dòng (equip_feed_grow AttrGroup1..3, GrowStep, GrowLvUp); dòng ẩn: cấp mở và nhóm (equip_feed_unlock)
-gh, grows = srv(GROW); uh, unlocks = srv(UNLOCK)
+gh, grows = feed(GROW); uh, unlocks = feed(UNLOCK)
 grow = {}; unlock = {}
 for c in grows:
     lines = []
@@ -100,36 +118,87 @@ for c in unlocks:
         lv, g = c[uh.index('UnlockLv%d' % k)].strip(), c[uh.index('AttrGroup%d' % k)].strip()
         if lv and g: lines.append((int(lv), int(g)))
     unlock[int(c[0])] = lines
+
+# Tinh luyện (equip_evolution kiểu JingLian): mã món → (vật liệu, số, phí); món dưỡng thành khác cũng có dòng (Thiên Hạ Vô Song, Vô Song Chiến
+# Thần, Chiến Khí Sát Thần)
+vh, vrows = feed(EVO, False)
+jinglian = {}
+for c in vrows:
+    if len(c) < 34 or c[0].strip() != 'JingLian' or not c[6].strip().isdigit(): continue
+    g, d, pp, n = (c[vh.index('Need1%s' % k)].strip() for k in 'GDPN')
+    if not (g.isdigit() and d.isdigit() and pp.isdigit()): continue
+    key = MAT.get((int(g), int(d), int(pp)))
+    if key is None: continue
+    jinglian.setdefault('%s_%s' % (c[6].strip(), c[7].strip()), (c[0].strip(), key, float(n or 1), float(c[vh.index('NeedMoney')] or 0)))
+
+# Món dưỡng thành khác Kim Xà, Hào Hiệp (docs/thiet-ke/duong-thanh.md): mọi món của bảng ô có "Biên hiệu phát triển" khác 0 mà game có mẫu
+# (Jx2Data/items.tsv). Tên, ô, cấp yêu cầu, độ bền theo mẫu của game; lời dẫn, phòng thủ, sát thương gốc theo mẫu (Items.Fit) nên để trống. Số sao (hệ số
+# phí dưỡng thành FEED_FEE) theo cột "Tiêu chí phát triển" khi là 1 tới 9 như Kim Xà; cột ghi 96 tới 99 (không có trong common_enhance_ef_feed)
+# thì lấy cấp Luyện Lô Thiết của dòng tinh luyện (Thiên Hạ Vô Song cấp 3, Vô Song Chiến Thần cấp 5), không có thì 0 [Đ]
+assert ITEMS_TSV, 'thiếu Jx2Data/items.tsv (gen_items.py)'
+tpl = {}
+for ln in open(ITEMS_TSV, encoding='utf-8'):
+    f = ln.rstrip('\n').rstrip('\r').split('\t')
+    if len(f) > 9 and f[0] and not f[0].startswith('#'): tpl[f[0]] = f
+known = {p['id'] for p in pieces + haohiep}
+duong = []
+for fn in DT_FILES:
+    rs = srv_rows(os.path.join(SRV_ITEM, fn + '.txt'))
+    head = [c.strip() for c in rs[0]]
+    cg, cu, ce, cc = (head.index(k) for k in ('Biên hiệu phát triển', 'Biên hiệu mở khóa', 'Biên hiệu kinh nghiệm', 'Tiêu chí phát triển'))
+    for c in rs[1:]:
+        if len(c) <= ce or not c[cg].strip().isdigit() or int(c[cg]) == 0 or not c[2].strip().isdigit() or not c[3].strip().isdigit(): continue
+        pid = '%d_%d' % (int(c[2]), int(c[3]))
+        if pid in known or pid not in tpl or any(x['id'] == pid for x in duong): continue
+        crit = int(c[cc]) if c[cc].strip().isdigit() else 0
+        jl = jinglian.get(pid)
+        star = crit if 1 <= crit <= 9 else int(jl[1].rsplit('_', 1)[1]) if jl else 0
+        t = tpl[pid]
+        duong.append(dict(id=pid, slot=t[1], name=t[3], desc='', pdef=0, mdef=0, dur=int(float(t[9] or 0)) or 100, star=star,
+                          lvl=int(float(t[4] or 0)), grow=int(c[cg]), unlock=int(c[cu] or 0), exp=int(c[ce] or 0)))
+for p in duong:
+    assert p['grow'] in grow and p['unlock'] in unlock, 'thiếu bảng dưỡng thành của ' + p['id']
+
 need = set()
 for p in pieces + haohiep:
     need |= {g for g, _, _ in grow[p['grow']]} | {g for _, g in unlock[p['unlock']]}
+need_dt = set()
+for p in duong:
+    need_dt |= {g for g, _, _ in grow[p['grow']]} | {g for _, g in unlock[p['unlock']]}
+need_dt -= need
 
-# Dòng của các nhóm: hàng không có mã thuộc tính là tiêu đề nhóm con, chữ cuối của tiêu đề là hạng (D, C, B…)
-ah, arows = srv(GROUP)
+# Dòng của các nhóm: hàng không có mã thuộc tính là tiêu đề nhóm con, chữ cuối của tiêu đề là hạng (D, C, B…). Nhóm của Kim Xà, Hào Hiệp
+# ghi trước theo thứ tự bảng, rồi tới nhóm chỉ món dưỡng thành khác dùng, để KimXa.LineOf (dòng đầu tiên cùng mã) của Kim Xà không đổi
+ah, arows = feed(GROUP)
 C_G, C_A, C_LV, C_R, C_C = (ah.index(k) for k in ('GroupID', 'AttrId', 'AttrLv', 'Rate', 'ConflictGroupID'))
-out = []; grade = '?'
-for c in arows:
-    g = c[C_G].strip()
-    if not g.isdigit() or int(g) not in need: continue
-    aid = c[C_A].strip()
-    if not aid or aid == '0':
-        w = clean(c[1]).split(); grade = w[-1] if w else '?'; continue
-    a = attr.get(aid)
-    if not a or not a.get(A_TYPE): continue
-    va = (a.get(A_VAL) or '0;0').split(';') + ['0']
-    out.append((int(g), aid, a[A_TYPE], float(va[0] or 0), float(va[1] or 0), int(c[C_R] or 0), int(c[C_C] or 0), grade, int(c[C_LV] or 1)))
+out = []
+for want in (need, need_dt):
+    grade = '?'
+    for c in arows:
+        g = c[C_G].strip()
+        if not g.isdigit() or int(g) not in want: continue
+        aid = c[C_A].strip()
+        if not aid or aid == '0':
+            w = clean(c[1]).split(); grade = w[-1] if w else '?'; continue
+        a = attr.get(aid)
+        if not a or not a.get(A_TYPE): continue
+        va = (a.get(A_VAL) or '0;0').split(';') + ['0']
+        # Cấp dòng "a;b" (nhóm 73 tới 77, Nhẫn Hào Hiệp (Phế)) là khoảng: rút đều một cấp từ a tới b khi sinh món (KxLine.LvHi) [Đ]
+        lv = [int(x) for x in (c[C_LV].strip() or '1').split(';') if x.strip()] or [1]
+        out.append((int(g), aid, a[A_TYPE], float(va[0] or 0), float(va[1] or 0), int(c[C_R] or 0), int(c[C_C] or 0), grade, lv[0], lv[-1]))
+need |= need_dt
 
-eh, erows = srv(EXP)
+eh, erows = feed(EXP)
 exp = {}
 for c in erows:
     nums = lambda pre, n: [float(c[eh.index('%s%d' % (pre, k))]) for k in range(1, n + 1) if eh.index('%s%d' % (pre, k)) < len(c) and c[eh.index('%s%d' % (pre, k))].strip() not in ('',)]
     exp[int(c[0])] = (nums('LvUpExp', 15), nums('FeedExpLv', 15), nums('FeedExpEnhance', 15))
-vh, vrows = srv(EVO, False)
 evo = []
+evo_ids = {p['id'] for p in pieces + duong}
 for c in vrows:
     if len(c) < 34 or c[0].strip() != 'JingLian' or not c[6].strip().isdigit(): continue
     pid = '%s_%s' % (c[6].strip(), c[7].strip())
-    if pid not in {p['id'] for p in pieces}: continue
+    if pid not in evo_ids: continue
     g, d, pp, n = (c[vh.index('Need1%s' % k)].strip() for k in 'GDPN')
     if not (g.isdigit() and d.isdigit() and pp.isdigit()): continue
     key = MAT.get((int(g), int(d), int(pp)))
@@ -157,20 +226,31 @@ with open(OUT, 'w', encoding='utf-8') as fh:
         w('            new KxPiece(%s, %s, %s, %s, %d, %d, %d, %d, %d, %d, %d, %d),\n' % (q(p['id']), q(p['slot']), q(p['name']), q(p['desc']), p['pdef'], p['mdef'],
                                                                                     p['dur'], p['star'], p['lvl'], p['grow'], p['unlock'], p['exp']))
     w('        };\n')
+    w('        /// <summary>\n')
+    w('        /// Món dưỡng thành khác có trong game (docs/thiet-ke/duong-thanh.md: Thiên Hạ Vô Song, Linh Đồ, Vô Song Chiến Thần, Chiến Khí Sát Thần, Mặt Nạ\n')
+    w('        /// Sát Tinh, Hào Hiệp, Ẩm Huyết, Sát Tinh, Phá Hồn): mã mẫu, ô, tên, lời dẫn, phòng thủ 0 (chỉ số gốc theo mẫu), độ bền, số sao dùng cho phí\n')
+    w('        /// dưỡng thành, cấp yêu cầu của mẫu, mã bảng phát triển, mở khóa, kinh nghiệm\n')
+    w('        /// </summary>\n')
+    w('        public static readonly KxPiece[] DUONG_THANH =\n        {\n')
+    for p in duong:
+        w('            new KxPiece(%s, %s, %s, %s, %d, %d, %d, %d, %d, %d, %d, %d),\n' % (q(p['id']), q(p['slot']), q(p['name']), q(p['desc']), p['pdef'], p['mdef'],
+                                                                                    p['dur'], p['star'], p['lvl'], p['grow'], p['unlock'], p['exp']))
+    w('        };\n')
     w('        /// <summary>Bảng phát triển (equip_feed_grow): mỗi dòng hiện một bộ nhóm, bước tăng cấp dòng, số cấp dưỡng thành mỗi bước</summary>\n')
     w('        public static readonly System.Collections.Generic.Dictionary<int, KxGrow[]> GROW = new System.Collections.Generic.Dictionary<int, KxGrow[]>\n        {\n')
-    for k in sorted({p['grow'] for p in pieces + haohiep}):
+    for k in sorted({p['grow'] for p in pieces + haohiep + duong}):
         w('            [%d] = new[] { %s },\n' % (k, ', '.join('new KxGrow(%d, %d, %d)' % x for x in grow[k])))
     w('        };\n')
     w('        /// <summary>Bảng mở khóa (equip_feed_unlock): mỗi dòng ẩn một cấp dưỡng thành mở và nhóm</summary>\n')
     w('        public static readonly System.Collections.Generic.Dictionary<int, KxUnlock[]> UNLOCK = new System.Collections.Generic.Dictionary<int, KxUnlock[]>\n        {\n')
-    for k in sorted({p['unlock'] for p in pieces + haohiep}):
+    for k in sorted({p['unlock'] for p in pieces + haohiep + duong}):
         w('            [%d] = new[] { %s },\n' % (k, ', '.join('new KxUnlock(%d, %d)' % x for x in unlock[k])))
     w('        };\n')
     w('        /// <summary>Dòng của các nhóm (equip_feed_attr_group): nhóm, mã dòng JX2, loại hiệu ứng, trị a, b (item_attribute), trọng số, nhóm xung đột, hạng, cấp dòng</summary>\n')
     w('        public static readonly KxLine[] LINES =\n        {\n')
     for x in out:
-        w('            new KxLine(%d, %s, %s, %g, %g, %d, %d, %s, %d),\n' % (x[0], q(x[1]), q(x[2]), x[3], x[4], x[5], x[6], q(x[7]), x[8]))
+        hi = ', %d' % x[9] if x[9] > x[8] else ''
+        w('            new KxLine(%d, %s, %s, %g, %g, %d, %d, %s, %d%s),\n' % (x[0], q(x[1]), q(x[2]), x[3], x[4], x[5], x[6], q(x[7]), x[8], hi))
     w('        };\n')
     w('        /// <summary>Bảng kinh nghiệm dưỡng thành (equip_feed_exp): kinh nghiệm lên từng cấp (phần tử 0 là cấp 1, luôn 0), kinh nghiệm khi làm thức ăn theo cấp dưỡng thành của món, kinh nghiệm cộng thêm theo cường hóa</summary>\n')
     w('        public static readonly System.Collections.Generic.Dictionary<int, KxExp> EXP = new System.Collections.Generic.Dictionary<int, KxExp>\n        {\n')
@@ -187,4 +267,4 @@ with open(OUT, 'w', encoding='utf-8') as fh:
         w('            new KxEvo(%s, %s, %s, %g, %g),\n' % (q(x[0]), q(x[1]), q(x[2]), x[3], x[4]))
     w('        };\n')
     w('    }\n}\n')
-print('Kim Xà: %d món, Hào Hiệp: %d món, %d dòng thuộc tính trong %d nhóm (%s) -> %s' % (len(pieces), len(haohiep), len(out), len(need), sorted(need), os.path.relpath(OUT, REPO)))
+print('Kim Xà: %d món, Hào Hiệp: %d món, dưỡng thành khác: %d món, %d dòng thuộc tính trong %d nhóm (%s) -> %s' % (len(pieces), len(haohiep), len(duong), len(out), len(need), sorted(need), os.path.relpath(OUT, REPO)))

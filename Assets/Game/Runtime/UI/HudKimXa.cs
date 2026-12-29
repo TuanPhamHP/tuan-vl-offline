@@ -9,9 +9,10 @@ using static LacKiem.Runtime.UI.Ui;
 namespace LacKiem.Runtime
 {
     /// <summary>
-    /// Kim Xà ở Ngũ Hành Tôn Giả (Sim/Game.KimXa.cs, docs/thiet-ke/kim-xa.md vòng 2, 3): mỗi món Kim Xà đang mặc hay trong hành trang một dòng (cấp
-    /// dưỡng thành, kinh nghiệm), nút tinh luyện, nút nuôi bằng Thiết Tinh cấp 1, 2, 3 và bằng món Kim Xà khác trong hành trang; kết quả tinh luyện
-    /// đang chờ thì chỉ hiện Thu hoạch, Hủy bỏ; ghép đá bằng Băng Tinh Thạch, đổi Bí Ngân bằng Huân chương. Chỉ đọc state, bấm là gọi lệnh của Game
+    /// Dưỡng thành ở Ngũ Hành Tôn Giả (Sim/Game.KimXa.cs, docs/thiet-ke/kim-xa.md vòng 2, 3, docs/thiet-ke/duong-thanh.md): mỗi món dưỡng thành đang
+    /// mặc hay trong hành trang (Kim Xà, Hào Hiệp, Thiên Hạ Vô Song…; chỉ món nuôi được hay tinh luyện được) một dòng (cấp dưỡng thành, kinh nghiệm),
+    /// nút tinh luyện, nút nuôi bằng Thiết Tinh cấp 1, 2, 3 và bằng món dưỡng thành khác trong hành trang; kết quả tinh luyện đang chờ thì chỉ hiện Thu
+    /// hoạch, Hủy bỏ; ghép đá bằng Băng Tinh Thạch, đổi Bí Ngân bằng Huân chương. Chỉ đọc state, bấm là gọi lệnh của Game
     /// </summary>
     public sealed partial class Hud
     {
@@ -20,9 +21,13 @@ namespace LacKiem.Runtime
             var c = g.C;
             Say("Thiên địa khai, ngũ hành sinh, tùy theo phong ấn cổ đại mở khóa, dưỡng thành trang bị cuối cùng tái xuất thế gian.");
             Say("Dưỡng thành trang bị có thể thông qua việc thêm vào dưỡng thành trang bị không dùng đến hoặc Thiết Tinh để nâng cấp. Cấp sao càng cao thì kinh nghiệm cần để nâng cấp càng nhiều.");
+            // Món dưỡng thành đang mặc rồi trong hành trang; món dừng ở cấp 1 mà không tinh luyện được (Linh Đồ, Ẩm Huyết…: bảng "Không kinh nghiệm")
+            // không có gì để làm ở đây nên không liệt kê
             var list = new List<Item>();
-            foreach (var s in KimXa.SLOTS) { var it = c.Equip[s]; if (it != null) list.Add(it); }
-            foreach (var it in c.Bag) if (KimXa.Is(it)) list.Add(it);
+            bool Works(Item it) { var p = KimXa.Dt(it?.T); return p != null && (KimXa.MaxLv(p) > 1 || KimXa.Refine(p) != null); }
+            foreach (var s in KimXa.SLOTS) { var it = c.Equip[s]; if (Works(it)) list.Add(it); }
+            foreach (var kv in c.Equip) if (!KimXa.IsSlot(kv.Key) && Works(kv.Value)) list.Add(kv.Value);
+            foreach (var it in c.Bag) if (Works(it)) list.Add(it);
             // Kết quả tinh luyện đang chờ: so dòng ẩn cũ, mới rồi Thu hoạch hay Hủy bỏ (khung EquipEvolution của client)
             if (g.KxPendItem != null)
             {
@@ -33,12 +38,13 @@ namespace LacKiem.Runtime
                 npcSheet.Choice("Hủy bỏ: giữ thuộc tính cũ", () => g.KxRefineTake(false));
                 return;
             }
-            if (list.Count == 0) Say("Chưa có trang bị dưỡng thành nào (áo choàng, huy chương, giày Kim Xà).");
+            if (list.Count == 0) Say("Chưa có trang bị dưỡng thành nào nuôi được (áo choàng, huy chương, giày Kim Xà, Thiên Hạ Vô Song, Vô Song Chiến Thần…).");
             foreach (var it0 in list)
             {
-                var it = it0; var p = KimXa.Piece(it.T); double lv = KimXa.FeedLv(it), max = KimXa.MaxLv(p);
+                var it = it0; var p = KimXa.Dt(it.T); double lv = KimXa.FeedLv(it), max = KimXa.MaxLv(p);
                 string st = lv >= max ? $"cấp {Fmt.Num(lv)}/{Fmt.Num(max)} (tối đa)" : $"cấp {Fmt.Num(lv)}/{Fmt.Num(max)}, kinh nghiệm {Fmt.Num(it.Fx ?? 0)}/{Fmt.Num(KimXa.NeedExp(p, lv))}";
-                npcSheet.Task($"{Items.ItemName(it)} {Fmt.Num(p.Star)} sao: {st}.");
+                // Số sao chỉ có ở Kim Xà
+                npcSheet.Task($"{Items.ItemName(it)}" + (KimXa.Is(it) && !KimXa.IsHaoHiep(p) ? $" {Fmt.Num(p.Star)} sao" : "") + $": {st}.");
                 // Tinh luyện: rút lại mọi thuộc tính mở khóa, mất vật liệu và phí dù giữ hay hủy
                 var ev = KimXa.Refine(p);
                 if (ev != null && (it.Hide?.Count ?? 0) > 0)
@@ -58,7 +64,7 @@ namespace LacKiem.Runtime
                 }
                 foreach (var f0 in c.Bag)
                 {
-                    if (f0 == it || !KimXa.Is(f0)) continue; var fi = f0;
+                    if (f0 == it || !KimXa.IsDt(f0) || KimXa.ItemFoodExp(f0) <= 0) continue; var fi = f0;
                     npcSheet.Choice($"Dùng {Items.ItemName(fi)} làm thức ăn (+{Fmt.Num(KimXa.ItemFoodExp(fi))} kinh nghiệm)", () => { if (g.KxFeed(it, null, fi) < 0) { npcSay = g.KxFeedWhy(it, null, fi); npcBad = true; npcRev = -1; } },
                         why: g.KxFeedWhy(it, null, fi), pic: ItemArt.Of(fi, true), q: fi.Q);
                 }

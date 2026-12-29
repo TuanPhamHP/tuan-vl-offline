@@ -456,11 +456,13 @@ namespace LacKiem.Runtime.UI
                 if (q.Ok && (q.Key == Chars.REQ_WEAPON || (q.Key == Chars.REQ_LVL && q.Text == "1"))) continue;
                 var l = Line(q.Label, q.Text, null, q.Ok ? Theme.TX1 : Theme.NG, q.Ok ? Theme.TX3 : Theme.NG); box.Add(l);
             }
-            // Kim Xà: số sao, cấp dưỡng thành và kinh nghiệm (docs/thiet-ke/kim-xa.md vòng 2); trang sức Hào Hiệp không có sao
-            if (kx != null)
+            // Kim Xà: số sao, cấp dưỡng thành và kinh nghiệm (docs/thiet-ke/kim-xa.md vòng 2); trang sức Hào Hiệp, món dưỡng thành khác (Thiên Hạ Vô
+            // Song, Linh Đồ…; docs/thiet-ke/duong-thanh.md) không ghi sao
+            var dt = KimXa.Dt(it.T);
+            if (dt != null)
             {
-                double fl = KimXa.FeedLv(it), fm = KimXa.MaxLv(kx); bool hh = KimXa.IsHaoHiep(kx);
-                box.Add(Line(hh ? "Hào Hiệp" : "Kim Xà", (hh ? "" : $"{Fmt.Num(kx.Star)} sao · ") + $"dưỡng thành cấp {Fmt.Num(fl)}/{Fmt.Num(fm)}" + (fl < fm ? $" · {Fmt.Num(it.Fx ?? 0)}/{Fmt.Num(KimXa.NeedExp(kx, fl))} kinh nghiệm" : "")));
+                double fl = KimXa.FeedLv(it), fm = KimXa.MaxLv(dt); bool hh = KimXa.IsHaoHiep(dt), other = KimXa.IsOther(dt);
+                box.Add(Line(other ? "Dưỡng thành" : hh ? "Hào Hiệp" : "Kim Xà", (hh || other ? "" : $"{Fmt.Num(dt.Star)} sao · ") + (other ? "" : "dưỡng thành ") + $"cấp {Fmt.Num(fl)}/{Fmt.Num(fm)}" + (fl < fm ? $" · {Fmt.Num(it.Fx ?? 0)}/{Fmt.Num(KimXa.NeedExp(dt, fl))} kinh nghiệm" : "")));
                 // Định hồn (vòng 4): cường hóa thất bại từ +7, +10 giữ lại cấp đó
                 if (it.Dh != null) box.Add(Line("Định hồn", (KimXa.HasDh(it, KimXa.DH10) ? "giữ +10" : "") + (KimXa.HasDh(it, KimXa.DH10) && KimXa.HasDh(it, KimXa.DH7) ? ", " : "") + (KimXa.HasDh(it, KimXa.DH7) ? "giữ +7" : "") + " khi cường hóa thất bại"));
             }
@@ -519,7 +521,7 @@ namespace LacKiem.Runtime.UI
 
             // 6. Dòng thuộc tính: dòng cố định của mẫu JX2 (dòng chưa có tác dụng hiện mờ), rồi dòng ngẫu nhiên theo phẩm chất
             var fixedLines = Jx2Attrs.FixedOf(Jx2Items.Get(it.T));
-            if (fixedLines.Count > 0 || (it.Affix != null && it.Affix.Count > 0))
+            if (fixedLines.Count > 0 || (it.Affix != null && it.Affix.Count > 0) || (it.Hide != null && it.Hide.Count > 0))
             {
                 box.Add(Sep());
                 foreach (var f in fixedLines)
@@ -535,7 +537,7 @@ namespace LacKiem.Runtime.UI
                     for (int i = 0; i < lines.Count; i++)
                         box.Add(Lbl(i < rgs.Count && rgs[i] != null ? $"{lines[i]} <color={Theme.TX3}>| {rgs[i]}</color>" : lines[i], 13, Theme.AFF));
                 }
-                // Dòng ẩn của Kim Xà: chưa mở thì mờ, kèm cấp dưỡng thành mở dòng (như tooltip VNG); đã mở thì sáng như dòng thường
+                // Dòng ẩn của món dưỡng thành (Kim Xà, Thiên Hạ Vô Song…): chưa mở thì mờ, kèm cấp dưỡng thành mở dòng (như tooltip VNG); đã mở thì sáng
                 if (it.Hide != null)
                     for (int i = 0; i < it.Hide.Count; i++)
                     {

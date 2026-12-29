@@ -1,4 +1,5 @@
-// Kim Xà (docs/thiet-ke/kim-xa.md): mở Túi Kim Xà ra một món 1 tới 3 sao theo tỉ lệ rương JX2. Dữ liệu và cách rút dòng ở Data/KimXa.cs.
+// Kim Xà (docs/thiet-ke/kim-xa.md): mở Túi Kim Xà ra một món 1 tới 3 sao theo tỉ lệ rương JX2. Dữ liệu và cách rút dòng ở Data/KimXa.cs. Nuôi,
+// tinh luyện ở Ngũ Hành Tôn Giả dùng chung cho mọi món dưỡng thành (Thiên Hạ Vô Song, Linh Đồ, Hào Hiệp…; docs/thiet-ke/duong-thanh.md).
 using System;
 using System.Collections.Generic;
 using LacKiem.Core;
@@ -31,24 +32,43 @@ namespace LacKiem.Sim
         }
 
         /* ---------------- Dưỡng thành (vòng 2) ---------------- */
+        /// <summary>
+        /// Rút bù dòng dưỡng thành cho món cũ trong save (docs/thiet-ke/duong-thanh.md mục 4): món dưỡng thành ngoài Kim Xà, Hào Hiệp (Thiên Hạ Vô
+        /// Song, Linh Đồ, Hào Hiệp, Ẩm Huyết…) sinh trước đợt này không có dòng nào; Game gọi lúc nạp save cho hành trang, đồ đang mặc, rương Thủ khố,
+        /// hòm đấu giá, đồ Khí Phường chờ lấy. Dấu đã rút là Item.Hide khác null nên mỗi món chỉ rút một lần; RNG riêng theo id món (KimXa.ItemRng),
+        /// không đụng chuỗi ngẫu nhiên chiến đấu. Đồ của người chơi ảo, sạp, phiên đấu giá sinh lại mỗi lần nên đã có dòng. Trả số món đã rút
+        /// </summary>
+        int DtBackfill()
+        {
+            var c = C; int n = 0;
+            void F(Item it) { if (KimXa.Backfill(it)) n++; }
+            if (c.Bag != null) foreach (var it in c.Bag) F(it);
+            if (c.Equip != null) foreach (var k in c.Equip.Keys()) F(c.Equip[k]);
+            if (c.Box != null) foreach (var it in c.Box) F(it);
+            if (c.Gh?.AucBoxes != null) foreach (var b in c.Gh.AucBoxes) F(b?.It);
+            if (c.TheLuc?.Made != null) foreach (var it in c.TheLuc.Made) F(it);
+            if (n > 0) Log($"{Js.Grp(n)} món trang bị dưỡng thành cũ đã nhận thuộc tính dưỡng thành theo bảng của server.", "good");
+            return n;
+        }
 
         /// <summary>NPC Ngũ Hành Tôn Giả ở Thành Đô (equip_feed_npc.lua: mẫu Côn Lôn Tân Chưởng Môn, map 300 (1921, 3576))</summary>
         public const string KX_NPC = "jx300_nhtg";
 
         /// <summary>
-        /// Vì sao chưa nuôi được món it bằng food (khóa Thiết Tinh) hay foodItem (món Kim Xà khác trong hành trang); null là được: đứng gần Ngũ
-        /// Hành Tôn Giả, món chưa tối đa, có thức ăn, đủ phí (kinh nghiệm × hệ số theo số sao, đồng JX2)
+        /// Vì sao chưa nuôi được món dưỡng thành it (Kim Xà, Hào Hiệp, Thiên Hạ Vô Song…; KimXa.Dt) bằng food (khóa Thiết Tinh) hay foodItem (món
+        /// dưỡng thành khác trong hành trang); null là được: đứng gần Ngũ Hành Tôn Giả, món chưa tối đa, có thức ăn, đủ phí (kinh nghiệm × hệ số theo
+        /// số sao, đồng JX2)
         /// </summary>
         public string KxFeedWhy(Item it, string food, Item foodItem, double n = 1)
         {
-            var p = KimXa.Piece(it?.T); if (p == null) return "Không phải trang bị dưỡng thành.";
+            var p = KimXa.Dt(it?.T); if (p == null) return "Không phải trang bị dưỡng thành.";
             if (!NearNpc(KX_NPC)) return "Phải đứng gần Ngũ Hành Tôn Giả ở Thành Đô.";
             if (!IsWorn(it) && !C.Bag.Contains(it)) return "Món phải đang mặc hay nằm trong hành trang.";
             if (KimXa.FeedLv(it) >= KimXa.MaxLv(p)) return "Trang bị đã đạt cấp dưỡng thành tối đa.";
             double exp = KxFoodExp(food, foodItem, n);
             if (foodItem != null)
             {
-                if (foodItem == it || !KimXa.Is(foodItem) || !C.Bag.Contains(foodItem)) return "Thức ăn phải là trang bị dưỡng thành khác trong hành trang.";
+                if (foodItem == it || !KimXa.IsDt(foodItem) || !C.Bag.Contains(foodItem)) return "Thức ăn phải là trang bị dưỡng thành khác trong hành trang.";
             }
             else if (KimXa.FoodExp(food) <= 0) return "Thức ăn không hợp lệ.";
             else if (GoodsAll(food) < n) return $"Không đủ {ItemLooks.Goods(food)?.Name}.";
@@ -64,7 +84,7 @@ namespace LacKiem.Sim
         public int KxFeed(Item it, string food, Item foodItem = null, double n = 1)
         {
             var why = KxFeedWhy(it, food, foodItem, n); if (why != null) { Log(why, "bad"); return -1; }
-            var p = KimXa.Piece(it.T); double exp = KxFoodExp(food, foodItem, n);
+            var p = KimXa.Dt(it.T); double exp = KxFoodExp(food, foodItem, n);
             C.Money -= TrangBiBo.Money(KimXa.FeedFee(p, exp) / 10000);
             if (foodItem != null) C.Bag.Remove(foodItem); else TakeGoods(food, n);
             double lv = KimXa.FeedLv(it), max = KimXa.MaxLv(p), have = (it.Fx ?? 0) + exp; int up = 0;
@@ -96,7 +116,7 @@ namespace LacKiem.Sim
         /// </summary>
         public string KxRefineWhy(Item it)
         {
-            var p = KimXa.Piece(it?.T); if (p == null) return "Không phải trang bị dưỡng thành.";
+            var p = KimXa.Dt(it?.T); if (p == null) return "Không phải trang bị dưỡng thành.";
             if (!NearNpc(KX_NPC)) return "Phải đứng gần Ngũ Hành Tôn Giả ở Thành Đô.";
             if (!IsWorn(it) && !C.Bag.Contains(it)) return "Món phải đang mặc hay nằm trong hành trang.";
             if (KxPendItem != null) return "Hãy chọn Thu hoạch hay Hủy bỏ kết quả tinh luyện trước.";
@@ -109,7 +129,7 @@ namespace LacKiem.Sim
         public bool KxRefine(Item it)
         {
             var why = KxRefineWhy(it); if (why != null) { Log(why, "bad"); return false; }
-            var e = KimXa.Refine(KimXa.Piece(it.T));
+            var e = KimXa.Refine(KimXa.Dt(it.T));
             TakeGoods(e.Mat, e.N); C.Money -= TrangBiBo.Money(e.Money / 10000);
             KxPendItem = it; KxPendHide = KimXa.RollHide(it, KxRng);
             Log($"Tinh luyện {Items.ItemName(it)}: chọn Thu hoạch để nhận thuộc tính mới, Hủy bỏ để giữ thuộc tính cũ.", "info");

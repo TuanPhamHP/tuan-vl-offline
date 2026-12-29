@@ -4,6 +4,8 @@ Chủ dự án giao ngày 24/12/2026, chốt làm từ Kim Xà cấp 1 (1 sao) v
 
 Ký hiệu: **[S]** đọc thẳng từ bảng server JX2 offline, **[V]** từ trang VNG (bản lưu web.archive.org), **[Đ]** suy đoán hay tự chọn.
 
+Từ 29/12/2026 cách rút dòng, cấp dưỡng thành, nuôi và tinh luyện ở tài liệu này dùng chung cho mọi món dưỡng thành của server mà game có (Thiên Hạ Vô Song, Vô Song Chiến Thần, Chiến Khí Sát Thần, Linh Đồ, Hào Hiệp, Ẩm Huyết, Sát Tinh, Phá Hồn): xem `docs/thiet-ke/duong-thanh.md`.
+
 ## 1. Kim Xà trong JX2
 
 - Kim Xà là tên Việt của hệ "Dưỡng thành trang bị" (`equip_feed`), ra mắt ở VLTK2 sau bảo trì 15/06/2013 cùng bản Thiên Sư Xuất Trận **[V]**. Bộ ba món: Áo Choàng (genre 0, detail 152), Huy Chương (153), Giày (154) **[S]**.

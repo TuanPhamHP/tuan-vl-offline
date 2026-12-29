@@ -221,11 +221,11 @@ namespace LacKiem.Sim
                 }
             return (null, 0, null);
         }
-        /// <summary>Món it không rút được Hào Thạch (đồ bộ, đồ hoàng kim, Kim Xà, Văn Sức, ngoại trang, Thương Hải Châu, món đã hợp bộ); lý do hay null</summary>
+        /// <summary>Món it không rút được Hào Thạch (đồ bộ, đồ hoàng kim, Kim Xà và món dưỡng thành khác, Văn Sức, ngoại trang, Thương Hải Châu, món đã hợp bộ); lý do hay null</summary>
         public static string BqRutNo(Item it)
         {
             if (it == null) return "Chưa chọn trang bị.";
-            if (KimXa.Is(it) || VanSuc.Is(it) || ThoiTrang.Is(it) || ThuongHai.Is(it)) return "Trang bị này không rút được Hào Thạch.";
+            if (KimXa.IsDt(it) || VanSuc.Is(it) || ThoiTrang.Is(it) || ThuongHai.Is(it)) return "Trang bị này không rút được Hào Thạch.";
             if (BatQuai.InSuit(it)) return "Món đã hợp bộ Bát Quái, tách bộ trước.";
             if (BatQuai.Gua(it) >= 0) return "Trang bị Bát Quái thì không thể, chỉ dùng Thiên Cơ Toàn.";
             if (it.T != null && Jx2Attrs.SuitOf(Jx2Items.Get(it.T)) != null) return "Đồ bộ không rút được Hào Thạch.";
