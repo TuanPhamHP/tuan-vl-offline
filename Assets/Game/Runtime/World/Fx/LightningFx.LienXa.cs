@@ -218,7 +218,8 @@ namespace LacKiem.Runtime
             if (g != null && g.Projs.Count > 0)
                 foreach (var pr in g.Projs)
                 {
-                    if (pr.Skill == null || pr.Delay > 0 || !Draws(pr.Skill.Id)) continue;
+                    // Chỉ đạn Liên Xạ Thuật (Draws gồm cả Lưu Quang, phần đó do LqStep vẽ)
+                    if (pr.Skill == null || pr.Delay > 0 || pr.Skill.Id != LIENXA) continue;
                     if (!live.TryGetValue(pr.Id, out var sh))
                     {
                         double v = Math.Sqrt(pr.Vx * pr.Vx + pr.Vy * pr.Vy); if (v < 1e-6) continue;

@@ -417,7 +417,7 @@ namespace LacKiem.Runtime
         public static void ActorCast(Game g, Actor a, string skill)
         {
             if (!On || g == null || a == null || skill == null) return;
-            var l = Of(skill); if (l == null || Held(skill)) return;
+            var l = Of(skill); if (l == null || Held(skill) || LightningFx.OwnsCast(skill)) return;
             var v = I; v.game = g;
             float cast = (float)Math.Max(0.1, a.CastDur);
             bool burst = false;
