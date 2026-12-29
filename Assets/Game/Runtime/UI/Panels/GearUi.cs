@@ -35,12 +35,24 @@ namespace LacKiem.Runtime.UI
             return Items.SLOT_NAME[it.Slot] ?? it.Slot;
         }
 
-        /// <summary>Chỉ số gốc đã nhân cường hóa (baseOf của gear.ts); k: atk, def, hp</summary>
-        public static double BaseOf(Item it, string k)
+        /// <summary>Chỉ số lớp nền ở cấp cường hóa plus (Items.EnhAt); k: atk, def, hp</summary>
+        static double BaseAt(Item it, string k, double plus)
         {
             if (it == null) return 0;
-            double v = k == "atk" ? it.Atk : k == "def" ? it.Def : it.Hp;
-            return Js.Round(v * Items.PlusMul(it));
+            var e = Items.EnhAt(it, plus); return k == "atk" ? e.Atk : k == "def" ? e.Def : e.Hp;
+        }
+        /// <summary>Chỉ số gốc đã nhân cường hóa (baseOf của gear.ts); k: atk, def, hp</summary>
+        public static double BaseOf(Item it, string k) => BaseAt(it, k, it?.Plus ?? 0);
+
+        /// <summary>
+        /// Số trên thẻ đồ kèm giá trị gốc lúc +0 trong ngoặc, chữ nhạt (chủ dự án 29/12/2026): "150 – 200 (140 – 172)", "88 (18)"; món +0 hay
+        /// số không đổi theo cường hóa thì không có ngoặc
+        /// </summary>
+        public static string WithBase(double lo, double hi, double blo, double bhi, double plus)
+        {
+            string R(double a, double b) => b > a ? $"{Fmt.Num(a)} – {Fmt.Num(b)}" : Fmt.Num(b);
+            string now = R(lo, hi);
+            return plus > 0 && (lo != blo || hi != bhi) ? $"{now} <color={Theme.TX3}>({R(blo, bhi)})</color>" : now;
         }
 
         public static string NameOf(Item it) => Items.ItemName(it) + (it.Plus > 0 ? " +" + Fmt.Num(it.Plus) : "");
@@ -480,25 +492,29 @@ namespace LacKiem.Runtime.UI
             if (vs != null)
             {
                 box.Add(Line("Văn Sức", $"cấp {Fmt.Num(vs.Lvl)} · {VanSuc.ElemName(vs)} · {VanSuc.QName(it.Q)} · " + (it.Plus > 0 ? $"cường hóa +{Fmt.Num(it.Plus)}" : "chưa cường hóa")));
-                box.Add(Line("Kháng hệ", VanSuc.FastText(vs, it.Plus), null, Theme.AFF));
+                // Kháng hệ tăng theo cường hóa Văn Sức: kèm số lúc +0 trong ngoặc như chỉ số gốc (chủ dự án 29/12/2026)
+                double f0 = Js.Round(VanSuc.Fastness(vs, 0)), f1 = Js.Round(VanSuc.Fastness(vs, it.Plus));
+                box.Add(Line("Kháng hệ", VanSuc.FastText(vs, it.Plus) + (it.Plus > 0 && f1 != f0 ? $" <color={Theme.TX3}>(+{Fmt.Num(f0)})</color>" : ""), null, Theme.AFF));
             }
             // Chỉ số JX2 (docs/thiet-ke/chien-dau-jx2.md mục 4): vũ khí ngoại công, nội công min–max, giáp ngoại phòng, nội phòng; so với món
             // đang mặc theo giữa khoảng. Đồ lớp nền cũ giữ công, phòng, sinh lực
             if (Items.HasJx2Base(it))
             {
-                var a = Items.Jx2Of(it); var b = hasCmp ? Items.Jx2Of(cmp) : default;
-                void R(string n, double lo, double hi, double clo, double chi)
+                // Số đang có kèm giá trị gốc lúc +0 trong ngoặc (Items.Jx2At, chủ dự án 29/12/2026)
+                var a = Items.Jx2Of(it); var o = Items.Jx2At(it, 0); var b = hasCmp ? Items.Jx2Of(cmp) : default;
+                void R(string n, double lo, double hi, double olo, double ohi, double clo, double chi)
                 {
                     if (hi <= 0 && !(hasCmp && chi > 0)) return;
-                    box.Add(Line(n, hi > lo ? $"{Fmt.Num(lo)} – {Fmt.Num(hi)}" : Fmt.Num(hi), hasCmp ? (lo + hi) / 2 - (clo + chi) / 2 : (double?)null));
+                    box.Add(Line(n, WithBase(lo, hi, olo, ohi, it.Plus), hasCmp ? (lo + hi) / 2 - (clo + chi) / 2 : (double?)null));
                 }
-                R("Ngoại công", a.PMin, a.PMax, b.PMin, b.PMax); R("Nội công", a.MMin, a.MMax, b.MMin, b.MMax);
-                R("Ngoại phòng", a.PDef, a.PDef, b.PDef, b.PDef); R("Nội phòng", a.MDef, a.MDef, b.MDef, b.MDef);
+                R("Ngoại công", a.PMin, a.PMax, o.PMin, o.PMax, b.PMin, b.PMax); R("Nội công", a.MMin, a.MMax, o.MMin, o.MMax, b.MMin, b.MMax);
+                R("Ngoại phòng", a.PDef, a.PDef, o.PDef, o.PDef, b.PDef, b.PDef); R("Nội phòng", a.MDef, a.MDef, o.MDef, o.MDef, b.MDef, b.MDef);
             }
             else foreach (var (k, n) in BASE)
             {
                 double v = BaseOf(it, k); if (v == 0 && !(hasCmp && BaseOf(cmp, k) != 0)) continue;
-                box.Add(Line(n, Fmt.Num(v), hasCmp ? v - BaseOf(cmp, k) : (double?)null));
+                double v0 = BaseAt(it, k, 0);
+                box.Add(Line(n, WithBase(v, v, v0, v0, it.Plus), hasCmp ? v - BaseOf(cmp, k) : (double?)null));
             }
             if (power != null && !compact)
                 box.Add(Line("Lực chiến", power.Value > 0 ? "mạnh hơn" : power.Value < 0 ? "yếu hơn" : "như cũ", power.Value, power.Value > 0 ? Theme.OK : power.Value < 0 ? Theme.NG : Theme.TX1));

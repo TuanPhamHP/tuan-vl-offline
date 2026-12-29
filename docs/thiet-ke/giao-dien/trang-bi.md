@@ -20,6 +20,7 @@ Mockup (HTML của bản web, chỉ để tham khảo hình; sang Unity chép v�
 | 18/12 | Tranh đồ vẫn cắt bằng `scripts/item-art.py`, đổi đầu ra thành PNG trong `Assets/Game/Art/Items/` (mục 4). |
 | 16/12 | Quy tắc tên mới: **không quá 4 chữ**, vui, có nghĩa, không tục, không đặt kiểu mô tả (mục 5.1). Ba tên 5 chữ đã duyệt trước đó giữ nguyên. |
 | 16/12 | Bảng hỏi vòng 2: duyệt cả 57 dòng còn lại. Đồ lớp nền đã có tên riêng và lời dẫn ở đủ 7 bậc cho 8 loại vũ khí đang rơi và 5 ô. |
+| 29/12 | **Chỉ số chịu ảnh hưởng cường hóa in "hiện tại (gốc)"**: "Ngoại công 151 – 186 (140 – 172)", "Nội phòng 88 (18)", ngoặc chữ nhạt `TX3`, món +0 không có ngoặc; bảng Thợ rèn có ô đồ (tranh, viền phẩm, +N) và dòng mức tăng lên cấp kế tiếp (../gia-cho-cuong-hoa.md mục 5.4). |
 | 19/12 | **Áo và quần tách hai ô** (thêm ô `pants`); bao tay là vũ khí Trảo (`claw`). Đủ tranh lớp nền bậc 1–7 (92 tranh mới), phong cách 3 dải, họa tiết thú theo bậc, sáng cường hóa theo mốc, hình trên nhân vật, đồ rơi: xem [tranh-trang-bi.md](tranh-trang-bi.md). |
 
 ## 2. Màn trang bị
@@ -29,7 +30,7 @@ Mockup (HTML của bản web, chỉ để tham khảo hình; sang Unity chép v�
 1. Tranh đồ lớn, quầng màu phẩm chất phía sau, +n cường hóa ở góc.
 2. Bảng tên: tên đồ màu phẩm chất, dưới là tên phẩm chất.
 3. Dòng "Loại": loại vũ khí hoặc tên ô (đồ lớp nền kèm cấp món). Ngay dưới là các dòng điều kiện mặc theo `Chars.EquipReqs`: cấp yêu cầu, giới tính, môn phái, điểm sư môn, phe, quân hàm; dòng chưa đủ thì đỏ cả nhãn lẫn giá trị, hiện cả ở thẻ thu gọn (chủ dự án 28/12/2026, ../trang-bi.md mục 3.2a).
-4. Chỉ số gốc dạng "nhãn: giá trị"; khi xem món chưa mặc thì có chênh lệch ▲ xanh, ▼ đỏ so với món cùng ô đang mặc.
+4. Chỉ số gốc dạng "nhãn: giá trị"; khi xem món chưa mặc thì có chênh lệch ▲ xanh, ▼ đỏ so với món cùng ô đang mặc. Món đã cường hóa thì mọi chỉ số chịu ảnh hưởng cường hóa in "hiện tại (gốc lúc +0)", ngoặc chữ nhạt (chủ dự án chốt 29/12/2026; số từ `Items.Jx2At`, `EnhAt`).
 5. Hiệu lực: lý do mất hiệu lực xét theo `InactiveWhy` trong `Assets/Game/Core/Sim/Chars.cs` (hỏng, sai loại vũ khí, lệch giới tính, lệch môn phái), khóa giao dịch, dòng trang bị theo bộ.
 6. Dòng thuộc tính (màu `--aff`).
 7. Khối Bộ đồ (nếu có): tên bộ, số món, các mốc; mốc đã đạt màu `--setc`, chưa đạt màu mờ. Mặc định mở.
@@ -174,3 +175,8 @@ Chưa chốt, Cửa hàng Huân Chương Anh Hùng (29/12/2026, `docs/thiet-ke/t
 1. Dòng đầu quầy: "Đổi bằng Huân chương anh hùng, món khóa dùng trước; dùng Huân chương mở tiệm không mất món. Lôi Hổ Dũng Sĩ cả Tống lẫn Liêu, mỗi món 180 Huân chương và 4.444 vàng, món nhận được bị khóa."; chữ cạnh tên "Huân chương anh hùng <n>"; hai tiêu đề lưới "Vật phẩm", "Trang bị".
 2. Thẻ hàng: "Đổi cần <n> <nguyên liệu>". Thẻ vật phẩm: hàng "Mỗi lần đổi" (<n> <nguyên liệu>, đang có <m>), "Món nhận được bị khóa." hay "Món nhận được không khóa.", hàng chọn số "Mỗi lượt đổi", nút "Đổi <n>", báo "Đã đổi <n> <món>, cất vào hành trang."; lý do "Mỗi lượt đổi từ 1 tới <BatchNum> lần.".
 3. Dòng công dụng của Huân chương anh hùng (`TrangBiBoDd.HcUseLine`): "Dùng: mở Cửa hàng Huân Chương Anh Hùng, đổi <hàng của tiệm>. Còn dùng ở: <mọi chỗ đổi khác>. Nhận ở <nguồn>."
+
+Chưa chốt, chỉ số cường hóa (29/12/2026, `docs/thiet-ke/gia-cho-cuong-hoa.md` mục 5.4). Cách in "hiện tại (gốc)" theo nguyên văn chủ dự án; các câu dưới đây agent code tự viết, chờ agent thiết kế viết lại:
+
+1. Bảng Thợ rèn, dòng mức tăng: "Lên +n: Ngoại công +a – +b, Nội công +c – +d" (giáp "Ngoại phòng +a, Nội phòng +a"), món không có số nào tăng thì "Lên +n: chỉ số gốc không đổi".
+2. Dòng thứ hai: "Tỉ lệ x%, hỏng thì về +m" (hay "giữ cấp", "giữ cấp, điểm a/b"); món tối đa: "Đã đạt mức tối đa +n, không cường hóa thêm được."

@@ -122,6 +122,17 @@ Số lần thử trung bình (xích Markov, tính bằng tỉ lệ game mới):
 - Người chơi thất bại khi lên từ +12: "… lên +12 thất bại, món đồ rớt về +0" (hay "vẫn giữ" khi an toàn, +16..+20).
 - Bot (thông báo hệ thống giả, `GhSys`): thành công ở +10..+15 theo trọng số 50, 25, 13, 8, 3, 1 (engine chỉ báo toàn server từ +10, trước đây đều nhau); thất bại rớt về +0, +7, +10 theo trọng số 40, 35, 25 [Đ]. Câu `SYS_ENH_FAIL` đổi "tụt xuống +n" thành "lên +n thất bại, món đồ rớt về +m".
 
+### 5.4. Chỉ số chịu ảnh hưởng cường hóa (chủ dự án chốt 29/12/2026)
+
+Nguyên văn: "Tui muốn bổ sung thông số ảnh hưởng cường hóa. Ví dụ: Ngoại công: 150 - 200 (140 - 172). Trong đó 150 - 200 là chỉ số hiện tại. (140 - 172) là chỉ số gốc. Nội phòng: 88 (18). Và hiển thị trong giao diện cường hóa là lên cấp tiếp theo tăng bao nhiêu chỉ số, hiển thị rõ hình đồ cường hóa."
+
+- Công thức không đổi: vũ khí nhân dồn phần trăm `ENH_WEAPON` từng cấp, làm tròn xuống mỗi cấp; mão, áo, hạ y cộng thẳng tổng `ENH_ARMOR` vào ngoại phòng, nội phòng; đồ lớp nền không có chỉ số JX2 nhân `PlusMul` vào công lực, phòng thủ, sinh lực.
+- Lõi có ba hàm thuần trong `Core/Sim/Items.cs`: `Jx2At(món, cấp)` là chỉ số JX2 của món nếu nó ở cấp cường hóa đó (`Jx2Of` là `Jx2At` ở cấp đang có), `EnhAt(món, cấp)` gom mọi chỉ số gốc chịu ảnh hưởng cường hóa (JX2 hay lớp nền), `EnhNextGain(món)` là mức tăng từng chỉ số khi lên cấp kế tiếp, `null` khi món đã ở mức tối đa `PlusMaxOf`. Giao diện chỉ đọc ba hàm này.
+- Thẻ đồ in "hiện tại (gốc lúc +0)", ngoặc màu nhạt `TX3`: "Ngoại công 151 – 186 (140 – 172)", "Nội phòng 88 (18)". Món +0 hay số không đổi theo cường hóa thì không có ngoặc. Kháng hệ của Văn Sức cũng in số lúc +0 trong ngoặc (`VanSuc.Fastness`).
+- Bảng Thợ rèn, mục "Cường hóa đồ đang mặc": mỗi dòng có ô đồ 56 điểm ảnh (tranh món, viền màu phẩm chất, nhãn +N như Túi đồ), tên món, dòng "Lên +5: Ngoại công +7 – +9" (màu xanh) theo `EnhNextGain`, dòng "Tỉ lệ 40,0%, hỏng thì về +0"; món đã tối đa ghi "Đã đạt mức tối đa +20, không cường hóa thêm được."
+- Test `CuongHoaChiSoTests`: gốc và hiện tại khớp công thức (vũ khí 140–172 ở +4 ra 151–186, giáp 18 ở +4 ra 32), mức tăng lên cấp kế bằng chênh hai cấp kề nhau ở mọi cấp, món tối đa không có mức tăng, đồ lớp nền nhân `PlusMul`. Không chạy sim theo yêu cầu chủ dự án 28/12 (chỉ đổi hiển thị, chỉ số trong trận không đổi).
+- DevShot `-lk-panel cuonghoa,cuonghoa+,cuonghoa!` (máy tính `-lk-desk -lk-res 1600x900 -lk-dpr 1`): bảng Thợ rèn, thẻ vũ khí +4, thẻ mão +11.
+
 ## 6. Mức cường hóa của đồ bot bày bán
 
 | Nơi | Trước 28/12 | Mới (`GiaCho.PLUS_P`) |
@@ -148,6 +159,7 @@ Tức +7 trở lên 5%, +10 trở lên 0,5% [Đ: VNG không công bố; theo lu�
 
 - Giá Tàng Kiếm 7x, đồ quý boss, Thần binh ngẫu nhiên, số từng ô trong khoảng chủ dự án đặt (Tàng Kiếm Hoàng Kim, bộ Lương Sơn), 1.200 của Cửu Thiên Huyền, sức mua theo giá lô và việc Kim Xà không chia 10 là [Đ]; chưa có giá VNG của Thiên Chi, Lăng Ba, Thương Hải Châu, huy chương, mật tịch, đá quý tính bằng vàng.
 - Bảng phân bố mức cường hóa của đồ bot bày bán là [Đ].
+- Mục 5.4 (29/12/2026): câu "Lên +n: <chỉ số> +a – +b", "chỉ số gốc không đổi", "Đã đạt mức tối đa +n, không cường hóa thêm được.", "Tỉ lệ x%, hỏng thì …" do agent code viết, chờ agent thiết kế. Trang sức JX2 không có chỉ số JX2 nên thẻ đồ vẫn in công lực, sinh lực lớp nền nhân cường hóa như trước, nhưng `Chars.CalcStats` chỉ cộng ba số này cho đồ không có mẫu JX2; chờ chủ dự án chốt có bỏ hai dòng đó trên thẻ trang sức JX2 không.
 - Giá món theo bộ ở mục 9 là [Đ] trừ chuỗi Viêm Đế và Đại Việt Yên (theo công thức NPC của VNG, không phải giá chợ người chơi). Chủ dự án duyệt bảng giá lúc 22:35 ngày 28/12/2026 (mục 9.4).
 
 ## 9. Giá món theo bộ (chủ dự án 21:05 ngày 28/12/2026)

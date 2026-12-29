@@ -56,7 +56,10 @@ namespace LacKiem.Runtime.UI
                 var it = c.Equip[k]; if (it == null) continue; any = true;
                 double top = Items.PlusMaxOf(it); bool max = it.Plus >= top; var e = Items.EnhanceCost(it);
                 bool money = c.Money >= e.Money, iron = c.Iron >= e.Iron;
-                var r = Line(it, max ? $"Đã đạt mức tối đa +{Fmt.Num(top)}" : $"Lên +{Fmt.Num(it.Plus + 1)}: tỉ lệ {GearUi.Pct(e.Rate)}" + EnhRisk(g, it), max ? GearUi.GOLD : e.Rate < 1 ? GearUi.WARN : GearUi.DIM);
+                // Tranh món (ô đồ viền phẩm, nhãn +N), dòng mức tăng lên cấp kế tiếp theo công thức cường hóa (Items.EnhNextGain), dòng tỉ lệ
+                // và hỏng thì sao (chủ dự án 29/12/2026)
+                var r = Line(g, it, max ? $"Đã đạt mức tối đa +{Fmt.Num(top)}, không cường hóa thêm được." : $"Lên +{Fmt.Num(it.Plus + 1)}: {GainText(it)}", max ? GearUi.GOLD : GearUi.UP,
+                    max ? null : $"Tỉ lệ {GearUi.Pct(e.Rate)}" + EnhRisk(g, it), e.Rate < 1 ? GearUi.WARN : GearUi.DIM);
                 if (!max)
                 {
                     var cost = Row(); cost.Add(Lbl(Fmt.Money(e.Money), 13, money ? "#ffe6a8" : GearUi.RED)); cost.Add(Lbl($", {Fmt.Num(e.Iron)} tinh thiết  ", 13, iron ? "#d8d2c6" : GearUi.RED));
@@ -130,6 +133,20 @@ namespace LacKiem.Runtime.UI
             return to >= it.Plus ? ", hỏng thì giữ cấp" : $", hỏng thì về +{Fmt.Num(to)}";
         }
 
+        /// <summary>
+        /// Mức tăng từng chỉ số khi lên cấp kế tiếp, đọc Items.EnhNextGain: "Ngoại công +8 – +17, Nội công +5 – +9", "Ngoại phòng +8, Nội phòng
+        /// +8"; món không có số nào tăng theo cường hóa thì ghi rõ
+        /// </summary>
+        static string GainText(Item it)
+        {
+            var d = Items.EnhNextGain(it); if (d == null) return "";
+            var x = d.Value; var parts = new List<string>();
+            void R(string n, double lo, double hi) { if (lo > 0 || hi > 0) parts.Add(hi != lo ? $"{n} +{Fmt.Num(lo)} – +{Fmt.Num(hi)}" : $"{n} +{Fmt.Num(hi)}"); }
+            R("Ngoại công", x.PMin, x.PMax); R("Nội công", x.MMin, x.MMax); R("Ngoại phòng", x.PDef, x.PDef); R("Nội phòng", x.MDef, x.MDef);
+            R("Công lực", x.Atk, x.Atk); R("Phòng thủ", x.Def, x.Def); R("Sinh lực", x.Hp, x.Hp);
+            return parts.Count > 0 ? string.Join(", ", parts) : "chỉ số gốc không đổi";
+        }
+
         /// <summary>Dòng một món: tên màu phẩm chất, dòng phụ bên dưới; nút, giá thêm vào cuối</summary>
         static VisualElement Line(Item it, string sub, string subCol)
         {
@@ -137,6 +154,19 @@ namespace LacKiem.Runtime.UI
             var info = new VisualElement { pickingMode = PickingMode.Ignore }; info.style.flexGrow = 1; info.style.flexShrink = 1;
             info.Add(GearUi.Lq(GearUi.NameOf(it), it.Q, 13, true));
             info.Add(Lbl(sub, 12, subCol));
+            r.Add(info);
+            return r;
+        }
+
+        /// <summary>Dòng một món ở mục Cường hóa: ô đồ có tranh, viền phẩm, nhãn +N bên trái, rồi tên và hai dòng phụ; giá, nút thêm vào cuối</summary>
+        static VisualElement Line(Game g, Item it, string sub, string subCol, string sub2, string sub2Col)
+        {
+            var r = Row(); r.style.alignItems = Align.Center; r.style.marginBottom = 6;
+            var cell = GearUi.Cell(g, it, false, false, null, 56); cell.pickingMode = PickingMode.Ignore; cell.style.marginBottom = 0; cell.style.marginRight = 10; r.Add(cell);
+            var info = new VisualElement { pickingMode = PickingMode.Ignore }; info.style.flexGrow = 1; info.style.flexShrink = 1;
+            info.Add(GearUi.Lq(GearUi.NameOf(it), it.Q, 14, true));
+            var l1 = Lbl(sub, 12, subCol); l1.style.whiteSpace = WhiteSpace.Normal; info.Add(l1);
+            if (sub2 != null) info.Add(Lbl(sub2, 12, sub2Col));
             r.Add(info);
             return r;
         }

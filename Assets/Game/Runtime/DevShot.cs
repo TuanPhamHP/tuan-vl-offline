@@ -289,6 +289,31 @@ namespace LacKiem.Runtime
         }
 
         /// <summary>
+        /// Dựng cảnh cường hóa để chụp (docs/thiet-ke/gia-cho-cuong-hoa.md mục 5.4): cấp 70, mặc món JX2 thường cấp cao nhất tới 70 hợp dáng mỗi ô
+        /// vũ khí, mão, áo, hạ y, trang sức, cường hóa +4, +11, +4, +0, +11; ngọc bội +20 nếu có để thấy dòng tối đa; đủ tiền, tinh thiết.
+        /// Mặc thẳng vào ô (chỉ để chụp). Không pick, bags: mở Thợ rèn; pick: thẻ vũ khí; bags: thẻ mão ở bảng Nhân vật
+        /// </summary>
+        static string ChSeed(LacKiem.Sim.Game g, bool pick, bool bags)
+        {
+            var c = g.C; c.Lvl = Math.Max(c.Lvl, 70); c.Money = Math.Max(c.Money, 5e6); c.Iron = Math.Max(c.Iron, 9999);
+            int body = c.Gender == "nu" ? 3 : 1, sex = body == 3 ? 2 : 1;
+            var plus = new System.Collections.Generic.Dictionary<string, double> { { "weapon", 4 }, { "helm", 11 }, { "armor", 4 }, { "pants", 0 }, { "ring", 11 } };
+            foreach (var kv in plus)
+            {
+                LacKiem.Data.ItemTpl best = null;
+                foreach (var t in LacKiem.Data.Jx2Items.ALL)
+                    if (t.Slot == kv.Key && (t.Body == 0 || t.Body == body) && (t.Sex == 0 || t.Sex == sex) && t.RSect == null && t.Line == null && t.Lvl <= 70
+                        && (kv.Key == "ring" || t.PMax > 0 || t.PDef > 0) && (best == null || t.Lvl > best.Lvl)) best = t;
+                if (best == null) continue;
+                var it = LacKiem.Sim.Items.FromTpl(best, c.NextId++, c.Sect, 2); it.Plus = kv.Value; c.Equip[kv.Key] = it;
+            }
+            if (c.Equip["pendant"] != null) c.Equip["pendant"].Plus = LacKiem.Sim.Items.PlusMaxOf(c.Equip["pendant"]);
+            g.Player.Look = LacKiem.Sim.Chars.LookOf(c); g.Refresh(); g.Rev++;
+            if (pick || bags) { LacKiem.Runtime.UI.CharPanel.DevSlot = pick ? "weapon" : "helm"; return "char"; }
+            return "shop-smith";
+        }
+
+        /// <summary>
         /// Dựng cảnh Kim Xà để chụp (docs/thiet-ke/kim-xa.md): cấp 70; "char_kx" mặc ba món 1 sao (RNG cố định để ảnh lặp lại được), "bag_kx"
         /// đặt một món chưa khóa vào ô đầu Túi đồ, "shop_kx" đủ linh thạch và mở Ngự Các ở mục của Túi Kim Xà. Trả mã bảng cần mở
         /// </summary>
@@ -926,6 +951,8 @@ namespace LacKiem.Runtime
                     // Kim Xà (docs/thiet-ke/kim-xa.md): "char_kx" cấp 70 mặc ba món 1 sao, "+" thì mở sẵn thẻ ô áo choàng; "bag_kx" Túi đồ có món Kim Xà
                     // chưa khóa ở ô đầu, mở sẵn thẻ của nó; "shop_kx" Ngự Các mục Kỳ Trân Các, chọn sẵn Túi Kim Xà
                     if (pid == "char_kx" || pid == "bag_kx" || pid == "shop_kx") { shotTag = pid; pid = KxSeed(g, shotTag, pick); }
+                    // "cuonghoa": bảng Thợ rèn với đồ JX2 đã cường hóa (ChSeed); "cuonghoa+" mở thẻ vũ khí +4, "cuonghoa!" mở thẻ mão +11 ở bảng Nhân vật
+                    if (pid == "cuonghoa") { shotTag = pid + (pick ? "_vk" : bags ? "_mao" : ""); pid = ChSeed(g, pick, bags); }
                     // "char_tab_<tab>" (attr, stat, pts, vs, tt): bảng Nhân vật dạng tờ mở sẵn tab đó ở khu còn lại
                     if (pid.StartsWith("char_tab_", StringComparison.Ordinal)) { shotTag = pid; LacKiem.Runtime.UI.CharPanel.DevTab = pid.Substring(9); pid = "char"; }
                     // Mật tịch đầy đủ vòng M5 (Game.TestBookTiers: mỗi bậc một cuốn, mang Chân Quyển 4 thành): "mattich_cq" là tab Mật tịch với

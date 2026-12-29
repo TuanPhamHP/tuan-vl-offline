@@ -250,12 +250,17 @@ namespace LacKiem.Sim
         /// phòng, Nội phòng): vũ khí nhân dồn phần trăm từng cấp, làm tròn xuống mỗi cấp (đo: Vạn Nhẫn +14 hệ số 1,61–1,71); giáp cộng thẳng
         /// điểm (đo: Tử Kim mão gốc 21, +13 ra 98). Món không có chỉ số JX2, trang sức: mọi số bằng 0
         /// </summary>
-        public static Jx2Stat Jx2Of(Item it)
+        public static Jx2Stat Jx2Of(Item it) => Jx2At(it, it?.Plus ?? 0);
+        /// <summary>
+        /// Chỉ số JX2 của món it nếu nó ở cấp cường hóa plus (hàm thuần, không đổi món; Jx2Of là Jx2At ở cấp đang có): giá trị gốc trên thẻ đồ
+        /// là Jx2At(it, 0), mức tăng lên cấp kế tiếp ở bảng Thợ rèn là Jx2At(it, plus + 1) trừ Jx2At(it, plus) (chủ dự án 29/12/2026)
+        /// </summary>
+        public static Jx2Stat Jx2At(Item it, double plus)
         {
             var r = new Jx2Stat(); if (it == null || !HasJx2Base(it)) return r;
             if (it.Slot == "weapon")
             {
-                double a = it.PMin, b = it.PMax, c = it.MMin, d = it.MMax; int n = (int)Math.Min(ENH_WEAPON.Length, Math.Max(0, it.Plus));
+                double a = it.PMin, b = it.PMax, c = it.MMin, d = it.MMax; int n = (int)Math.Min(ENH_WEAPON.Length, Math.Max(0, plus));
                 for (int i = 0; i < n; i++)
                 {
                     double k = 1 + ENH_WEAPON[i] / 100;
@@ -263,8 +268,41 @@ namespace LacKiem.Sim
                 }
                 r.PMin = a; r.PMax = b; r.MMin = c; r.MMax = d;
             }
-            else if (it.PDef > 0 || it.MDef > 0) { double add = PlusSum(it.Plus, false); r.PDef = it.PDef + add; r.MDef = it.MDef + add; }
+            else if (it.PDef > 0 || it.MDef > 0) { double add = PlusSum(plus, false); r.PDef = it.PDef + add; r.MDef = it.MDef + add; }
             return r;
+        }
+
+        /// <summary>
+        /// Mọi chỉ số gốc của món chịu ảnh hưởng của cường hóa ở Thợ rèn: món có chỉ số JX2 thì ngoại công, nội công min–max và ngoại phòng,
+        /// nội phòng (Jx2At, như Chars.CalcStats cộng); món không có chỉ số JX2 thì công lực, phòng thủ, sinh lực lớp nền nhân PlusMul, làm tròn
+        /// như thẻ đồ vẫn in (CalcStats chỉ cộng ba số này cho đồ lớp nền không có mẫu JX2). Thẻ đồ và bảng Thợ rèn chỉ đọc hàm này
+        /// </summary>
+        public struct EnhStat { public double PMin, PMax, MMin, MMax, PDef, MDef, Atk, Def, Hp; }
+        /// <summary>Chỉ số gốc chịu ảnh hưởng cường hóa của món it nếu nó ở cấp cường hóa plus (hàm thuần; gốc là cấp 0)</summary>
+        public static EnhStat EnhAt(Item it, double plus)
+        {
+            var r = new EnhStat(); if (it == null) return r;
+            if (HasJx2Base(it)) { var j = Jx2At(it, plus); r.PMin = j.PMin; r.PMax = j.PMax; r.MMin = j.MMin; r.MMax = j.MMax; r.PDef = j.PDef; r.MDef = j.MDef; }
+            else
+            {
+                double m = PlusMul(plus, it.Slot == "weapon");
+                r.Atk = Js.Round(it.Atk * m); r.Def = Js.Round(it.Def * m); r.Hp = Js.Round(it.Hp * m);
+            }
+            return r;
+        }
+        /// <summary>
+        /// Mức tăng của từng chỉ số khi món it lên cấp cường hóa kế tiếp (EnhAt ở cấp + 1 trừ EnhAt ở cấp đang có); null khi món đã ở mức tối
+        /// đa PlusMaxOf
+        /// </summary>
+        public static EnhStat? EnhNextGain(Item it)
+        {
+            if (it == null || it.Plus >= PlusMaxOf(it)) return null;
+            var a = EnhAt(it, it.Plus); var b = EnhAt(it, it.Plus + 1);
+            return new EnhStat
+            {
+                PMin = b.PMin - a.PMin, PMax = b.PMax - a.PMax, MMin = b.MMin - a.MMin, MMax = b.MMax - a.MMax,
+                PDef = b.PDef - a.PDef, MDef = b.MDef - a.MDef, Atk = b.Atk - a.Atk, Def = b.Def - a.Def, Hp = b.Hp - a.Hp,
+            };
         }
         /// <summary>Phần trăm chỉ số gốc cộng thêm ở từng cấp cường hóa 1..20 (OutEnhance, InterEnhance của JX2): vũ khí và các món khác</summary>
         static readonly double[] ENH_WEAPON = { 1, 1, 3, 4, 5, 6, 10, 5, 5, 5, 3, 3, 3, 2, 2, 3, 3, 2, 2, 2 };
