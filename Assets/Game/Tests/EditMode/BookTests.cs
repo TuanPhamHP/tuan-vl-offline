@@ -330,9 +330,9 @@ namespace LacKiem.Tests
             var g = Real("vodang", "daogia"); var c = g.C; c.Lvl = 50; c.Money = 1e9;
             c.Mats["lenh_bai_vodang"] = 60;
             Assert.IsNotNull(g.HanhCuocWhy(1), "Tuyền Châu không có Hành Cước Thương Nhân buôn bán");
-            g.Enter("jx200"); SetHour(g, 10);
-            StringAssert.Contains("18 giờ", g.HanhCuocWhy(1));
-            SetHour(g, 19); Assert.IsNull(g.HanhCuocWhy(5), g.HanhCuocWhy(5));
+            // Chủ dự án chốt 29/12/2026: buôn bán cả ngày (JX2 chỉ từ 18 giờ)
+            g.Enter("jx200"); SetHour(g, 0.5); Assert.AreEqual(0, HanhCuoc.HOUR); Assert.IsNull(g.HanhCuocWhy(1), "nửa đêm vẫn đổi được");
+            SetHour(g, 10); Assert.IsNull(g.HanhCuocWhy(5), g.HanhCuocWhy(5));
             double m0 = c.Money; var got = g.HanhCuocTrade(5);
             Assert.AreEqual(5, got.Count); Assert.AreEqual(50, c.Mats["lenh_bai_vodang"]); Assert.AreEqual(m0 - 5 * HanhCuoc.COST, c.Money, 1e-6);
             foreach (var id in got) Assert.IsTrue(Jx2Books.Jue(id).Cls == "pho" || Jx2Books.Jue(id).Cls == "hiem");

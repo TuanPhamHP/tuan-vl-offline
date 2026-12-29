@@ -113,7 +113,7 @@ namespace LacKiem.Runtime.UI
                     r2.Add(line);
                 }
             }
-            scroll.Add(UiB.Note($"Luật: chỉ buôn bán ở Biện Kinh, Tương Dương, Thành Đô từ {Fmt.Num(HanhCuoc.HOUR)} giờ; phải đạt cấp {Fmt.Num(HanhCuoc.LVL)} và đã vào môn phái; mỗi ngày tối đa {Fmt.Num(HanhCuoc.DAILY)} lần. Đã ra một cuốn hiếm thì phải đổi thêm {Fmt.Num(HanhCuoc.RARE_GAP)} lần và qua {Fmt.Num(HanhCuoc.RARE_DAYS)} ngày mới có lại cơ hội hiếm.", 11));
+            scroll.Add(UiB.Note($"Luật: chỉ buôn bán ở Biện Kinh, Tương Dương, Thành Đô{(HanhCuoc.HOUR > 0 ? $" từ {Fmt.Num(HanhCuoc.HOUR)} giờ" : ", cả ngày")}; phải đạt cấp {Fmt.Num(HanhCuoc.LVL)} và đã vào môn phái; mỗi ngày tối đa {Fmt.Num(HanhCuoc.DAILY)} lần. Đã ra một cuốn hiếm thì phải đổi thêm {Fmt.Num(HanhCuoc.RARE_GAP)} lần và qua {Fmt.Num(HanhCuoc.RARE_DAYS)} ngày mới có lại cơ hội hiếm.", 11));
         }
     }
 

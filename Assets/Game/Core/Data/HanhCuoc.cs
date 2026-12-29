@@ -12,8 +12,11 @@ namespace LacKiem.Data
         public const string ROLE = "hanhcuoc", SHOP_ROLE = "yqshop";
         /// <summary>Tiền JX2 sang Đồng của game như cửa hàng NPC (gen_shops.py): 1 lượng JX2 = 1 Bạc, nên đồng JX2 × 10,24</summary>
         public const double JX = 10.24;
-        /// <summary>Chỉ buôn bán từ HOUR giờ (giờ theo GMT+7 của đồng hồ game); trước giờ đó chỉ nói chuyện</summary>
-        public const double HOUR = 18;
+        /// <summary>
+        /// Chỉ buôn bán từ HOUR giờ (giờ theo GMT+7 của đồng hồ game); trước giờ đó chỉ nói chuyện. JX2 mở từ 18 giờ; chủ dự án chốt mở cả ngày
+        /// (29/12/2026), nên HOUR = 0
+        /// </summary>
+        public const double HOUR = 0;
         /// <summary>Số lần đổi tối đa mỗi ngày (gộp cả hai cách đổi), cấp tối thiểu (và phải đã vào phái)</summary>
         public const double DAILY = 20, LVL = 11;
         /// <summary>Đổi lệnh bài: mỗi yếu quyết cần CARDS lệnh bài sư môn của phái mình và COST Đồng (2 vàng JX2); đổi theo gói 1, 5, 10</summary>

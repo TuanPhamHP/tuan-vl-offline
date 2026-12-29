@@ -895,7 +895,7 @@ Mỗi bậc mật tịch dạy một chiêu mật tịch riêng (cột 7), bậc
 - **Luật loại trừ:** engine có thể xét theo cột 9 (id chiêu) như tiêu đề cột ghi; bảng `tTab` trong `addenda.lua` ghi sai id nên không đáng tin.
 - **Hệ phái khi khảm:** cột 27 giới hạn hệ phái, nhưng không rõ engine so với hệ phái của nhân vật hay của cuốn mật tịch.
 - **Dữ liệu tự mâu thuẫn:** mô tả vật phẩm của 171 Thiên Lôi Phù và 215 Sát Kinh Trao nói "Mật tịch hỗ trợ tấn công" nhưng `Type = 2` (nội công); 170 Phong Tế chỉ ghi "hỗ trợ mật tịch" còn `Type = 4`; 257 và 398 (cùng một yếu quyết) khác `Type` (1 và 3); dòng 210 có ô `SkillID2` là dấu chấm. Một số `Disc` dịch sai so với thuộc tính (22 Tu Tâm quyết). Bản client lệch bản server ở 12 yếu quyết (mục 1.3).
-- **Hành Cước Thương Nhân bán ở đâu, lúc nào:** script chỉ cho thấy NPC này trả lời sau 18 giờ ở ba thành; không kiểm vị trí NPC trong bảng bản đồ.
+- **Hành Cước Thương Nhân bán ở đâu, lúc nào:** script chỉ cho thấy NPC này trả lời sau 18 giờ ở ba thành; không kiểm vị trí NPC trong bảng bản đồ. Chủ dự án chốt ngày 29/12/2026 cho game mở đổi cả ngày (`HanhCuoc.HOUR = 0`), không theo mốc 18 giờ của server.
 
 ## 8. Đối chiếu nhanh với thiết kế hiện tại
 
