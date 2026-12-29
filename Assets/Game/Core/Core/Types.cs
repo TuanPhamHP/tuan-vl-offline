@@ -171,6 +171,12 @@ namespace LacKiem.Core
         /// </summary>
         public double Burst;
         public double CcRes, DotRed, HealIn;
+        /// <summary>
+        /// Bốn tiềm năng tự phân mới (docs/thiet-ke/tiem-nang.md mục 9, phần): Ý Chí rút ngắn thời gian hiệu ứng xấu mình chịu (CcDur); Linh Thức tăng
+        /// tỉ lệ gây hiệu ứng (EffHit: nhân vào xác suất của chiêu, trừ thẳng vào kháng khống chế của mục tiêu), kéo dài hiệu ứng gây ra (EffDur), xuyên
+        /// kháng ngũ hành (ResPen). Thân Ảnh cộng vào CritDRes, DodgeR, AccR có sẵn. Quái để 0
+        /// </summary>
+        public double CcDur, EffHit, EffDur, ResPen;
         /// <summary>Kháng khống chế theo loại từ tâm pháp (cộng với CcRes chung của đồ ở Game.CcResist): choáng, định thân, đánh lui, giảm làm chậm</summary>
         public double CcStun, CcRoot, CcKnock, CcSlow;
         /// <summary>Nội lực gánh sát thương từ tâm pháp (Thiếu Lâm Tu Tâm Pháp; như Buff.MpGuard, MpGuardK của Vô Ngã Tâm Pháp)</summary>

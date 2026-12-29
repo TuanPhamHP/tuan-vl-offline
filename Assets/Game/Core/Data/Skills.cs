@@ -366,6 +366,50 @@ namespace LacKiem.Data
         /// </summary>
         public const double ATTR_SOFT = 350;
         /// <summary>
+        /// Bốn tiềm năng tự phân mới chỉ nhận điểm của auto, người chơi ảo khi tiềm năng chính của nhánh đã có từ mức này (bằng trần mềm), để lúc
+        /// đầu điểm vẫn dồn vào tiềm năng chính, phụ như trước [Đ]
+        /// </summary>
+        public const double COMBAT_FROM = ATTR_SOFT;
+        /// <summary>Trọng số gốc mỗi tiềm năng mới trong tỉ lệ chia (tỉ lệ nhánh: chính 3, phụ 2 hoặc 1), tiềm năng hợp vai nhánh gấp đôi [Đ]</summary>
+        public const double COMBAT_W = 0.3;
+        /// <summary>Trọng số tiềm năng phụ khi người chơi ảo (Chars.BuildFighter) chia phần sau tiềm năng chính giữa tiềm năng phụ và tiềm năng mới</summary>
+        public const double FIGHTER_SUB_W = 2;
+        /// <summary>
+        /// Trọng số bốn tiềm năng mới của một nhánh khi auto, người chơi ảo chia điểm [Đ]: mỗi tiềm năng COMBAT_W; nhánh nội công thêm cho Khí Hải
+        /// (tốn nội lực, hồi phục), nhánh cận chiến thêm cho Ý Chí (đứng giữa đòn, dính khống chế), nhánh có từ một phần tư chiêu chủ động gây hiệu
+        /// ứng xấu (choáng, định thân, ngủ, câm, làm chậm, độc) thêm cho Linh Thức, nhánh đánh xa thêm cho Thân Ảnh (né đòn khi thả diều). Dựng một
+        /// lần mỗi nhánh; bảng trả về chỉ để đọc
+        /// </summary>
+        public static JsMap<double> CombatRatio(string sect, string branch)
+        {
+            string key = (sect ?? "") + "/" + (branch ?? "");
+            lock (combatRatio) { if (combatRatio.TryGetValue(key, out var hit)) return hit; }
+            var r = CombatRatioOf(sect, branch);
+            lock (combatRatio) combatRatio[key] = r;
+            return r;
+        }
+        static readonly Dictionary<string, JsMap<double>> combatRatio = new Dictionary<string, JsMap<double>>();
+        static JsMap<double> CombatRatioOf(string sect, string branch)
+        {
+            var r = new JsMap<double>(); foreach (var k in Attrs.COMBAT4) r[k] = COMBAT_W;
+            if (string.IsNullOrEmpty(sect) || SECTS[sect] == null) return r;
+            if (DmgOf(sect, branch) == "noi") r["khihai"] += COMBAT_W;
+            string role = Branch(sect, branch)?.Role ?? SECTS[sect].Role ?? "";
+            if (role.Contains("cận chiến")) r["ychi"] += COMBAT_W;
+            if (role.Contains("xa")) r["thananh"] += COMBAT_W;
+            int act = 0, ctl = 0;
+            foreach (var s in Of(sect, branch))
+            {
+                if (s.Kind == "passive") continue; act++;
+                var d = s.Hi?.Debuff ?? s.Debuff; var d2 = s.Hi?.Debuff2 ?? s.Debuff2;
+                if (Ctl(d) || Ctl(d2)) ctl++;
+            }
+            if (act > 0 && ctl * 4 >= act) r["linhthuc"] += COMBAT_W;
+            return r;
+        }
+        /// <summary>Hiệu ứng xấu có khống chế, làm chậm hay độc (CombatRatio đếm chiêu khống chế của nhánh)</summary>
+        static bool Ctl(Buff d) => d != null && (d.Stun == true || d.Root == true || d.Sleep == true || d.Silence == true || (d.Slow ?? 0) > 0 || (d.Dps ?? 0) > 0 || (d.DpsFlat ?? 0) > 0);
+        /// <summary>
         /// Chia pts điểm tiềm năng theo tỉ lệ gợi ý của nhánh (RatioOf), tính cả điểm đã cộng (have, theo Attrs.ATTR_IDS): mỗi điểm vào tiềm
         /// năng thiếu nhất so với tỉ lệ, bỏ qua tiềm năng đã chạm ATTR_SOFT khi còn tiềm năng dưới mức; phần lẻ vào tiềm năng chính.
         /// Auto, Thử võ công, người chơi ảo và đồng đội dùng chung
@@ -376,10 +420,12 @@ namespace LacKiem.Data
             double cap = Attrs.AllocCap(rebirth) - start;
             var r = RatioOf(sect, branch); var add = new JsMap<double>(); if (r == null || !(pts > 0)) return add;
             var ks = r.Keys(); int n = (int)Math.Floor(pts);
+            // Bốn tiềm năng tự phân mới (Attrs.COMBAT4) chen vào sau khi tiềm năng chính chạm COMBAT_FROM, trọng số theo vai nhánh (CombatRatio) [Đ]
+            string main = MainOf(sect, branch); var cw = CombatRatio(sect, branch);
             for (int i = 0; i < n; i++)
             {
                 string best = null; double bv = 0; bool soft = false;
-                // Chỉ năm tiềm năng JX2 nhận điểm tự phân (Attrs.Allocatable); tỉ lệ kiểu cũ có Khí Hải thì bỏ phần đó
+                // Chỉ tiềm năng tự phân được (Attrs.Allocatable); trần mềm chỉ xét các tiềm năng trong tỉ lệ của nhánh
                 foreach (var k in ks) if (r[k] > 0 && Attrs.Allocatable(k) && (have?[k] ?? 0) + add[k] < Math.Min(ATTR_SOFT, cap)) { soft = true; break; }
                 foreach (var k in ks)
                 {
@@ -387,6 +433,14 @@ namespace LacKiem.Data
                     double w = r[k], v = (have?[k] ?? 0) + add[k]; if (!(w > 0) || !Attrs.Allocatable(k) || v >= cap || (soft && v >= ATTR_SOFT)) continue;
                     double q = v / w; if (best == null || q < bv) { best = k; bv = q; }
                 }
+                // Tiềm năng mới không bị trần mềm giữ lại, chỉ dừng ở trần tự phân
+                if ((have?[main] ?? 0) + add[main] >= Math.Min(COMBAT_FROM, cap))
+                    foreach (var kv in cw)
+                    {
+                        if (r.Has(kv.Key)) continue;
+                        double v = (have?[kv.Key] ?? 0) + add[kv.Key]; if (!(kv.Value > 0) || v >= cap) continue;
+                        double q = v / kv.Value; if (best == null || q < bv) { best = kv.Key; bv = q; }
+                    }
                 // Mọi tiềm năng trong tỉ lệ đã chạm trần: dồn sang tiềm năng JX2 khác đang thấp nhất (JX2 không cho quá trần mỗi tiềm năng)
                 if (best == null)
                     foreach (var k in Attrs.ATTR_IDS)

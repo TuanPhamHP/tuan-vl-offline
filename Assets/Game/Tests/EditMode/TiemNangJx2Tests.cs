@@ -24,17 +24,18 @@ namespace LacKiem.Tests
         }
 
         [Test]
-        public void ChiNamTiemNangNhanDiem()
+        public void ChinTiemNangNhanDiem()
         {
-            CollectionAssert.AreEquivalent(new[] { "coluc", "noinang", "thechat", "phanxa", "cambien" }, Attrs.ATTR_IDS.Where(Attrs.Allocatable));
+            // Năm tiềm năng JX2 và bốn tiềm năng mới (Khí Hải, Ý Chí, Linh Thức, Thân Ảnh) nhận điểm tự phân từ 29/12/2026; May Mắn thì không
+            CollectionAssert.AreEquivalent(new[] { "coluc", "noinang", "thechat", "phanxa", "cambien", "khihai", "ychi", "linhthuc", "thananh" }, Attrs.ATTR_IDS.Where(Attrs.Allocatable));
             var c = Chars.SimChar("Thử", BotConfig.DefaultBot()); c.Lvl = 20; c.AttrPts = Chars.TotalPotential(20, 0);
             var g = new Game(c, 1); double pts = c.AttrPts;
-            g.AddAttr("khihai", 5); g.AddAttr("mayman", 5); g.AddAttr("ychi", 5);
-            Assert.AreEqual(pts, c.AttrPts, "Khí Hải, Ý Chí, May Mắn không nhận điểm tự phân");
-            g.AddAttr("coluc", 5); Assert.AreEqual(5, c.Attr["coluc"]); Assert.AreEqual(pts - 5, c.AttrPts);
-            // Tỉ lệ tự phân kiểu cũ có Khí Hải (Nga Mi) không đổ điểm vào đó
+            g.AddAttr("mayman", 5); Assert.AreEqual(pts, c.AttrPts, "May Mắn không nhận điểm tự phân");
+            g.AddAttr("khihai", 5); g.AddAttr("ychi", 5); Assert.AreEqual(pts - 10, c.AttrPts);
+            g.AddAttr("coluc", 5); Assert.AreEqual(5, c.Attr["coluc"]); Assert.AreEqual(pts - 15, c.AttrPts);
+            // Tỉ lệ tự phân kiểu cũ có Khí Hải (Nga Mi không nhánh): vẫn chia đủ 40 điểm
             var add = Skills.AttrSplit(null, "ngami", null, 40);
-            Assert.AreEqual(0, add["khihai"]); Assert.AreEqual(40, Attrs.ATTR_IDS.Sum(k => add[k]), 1e-9);
+            Assert.AreEqual(40, Attrs.ATTR_IDS.Sum(k => add[k]), 1e-9);
         }
 
         [Test]

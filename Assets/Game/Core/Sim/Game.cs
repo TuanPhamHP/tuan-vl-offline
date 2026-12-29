@@ -267,6 +267,7 @@ namespace LacKiem.Sim
             Patk = s.Patk, Matk = s.Matk, Pdef = s.Pdef, Mdef = s.Mdef, HpMax = s.HpMax, MpMax = s.MpMax,
             PatkMin = s.PatkMin, PatkMax = s.PatkMax, MatkMin = s.MatkMin, MatkMax = s.MatkMax, PdefP = s.PdefP, MdefP = s.MdefP, DodgeR = s.DodgeR, AccR = s.AccR,
             Crit = s.Crit, CritD = s.CritD, Haste = s.Haste, Speed = s.Speed, Cdr = s.Cdr, ResGain = s.ResGain, CcRes = s.CcRes, DotRed = s.DotRed, HealIn = s.HealIn,
+            CcDur = s.CcDur, EffHit = s.EffHit, EffDur = s.EffDur, ResPen = s.ResPen,
             CcStun = s.CcStun, CcRoot = s.CcRoot, CcKnock = s.CcKnock, CcSlow = s.CcSlow, MpGuard = s.MpGuard, MpGuardK = s.MpGuardK,
             Res = s.Res, Tier2 = s.Tier2, Tier3 = s.Tier3, Drop = s.Drop, LuckGold = s.LuckGold, Stone = s.Stone, Qual = s.Qual,
             Leech = s.Leech, HpRegen = s.HpRegen, MpRegen = s.MpRegen, Dr = s.Dr, DotP = s.DotP, XpP = s.XpP, GoldP = s.GoldP,

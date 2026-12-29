@@ -149,7 +149,8 @@ namespace LacKiem.Sim
                     double deg = wobRng.Range(Math.Min(3, sd.Wobble.Value), sd.Wobble.Value) * (wobRng.Chance(0.5) ? 1 : -1); pend.Dev[at] = deg * Math.PI / 180;
                 }
             }
-            if (Tr(sd.Debuff?.Chance)) pend.Proc = procRng.Chance(sd.Debuff.Chance.Value);
+            // Tỉ lệ gây hiệu ứng nhân thêm Linh Thức của người tung (ProcP)
+            if (Tr(sd.Debuff?.Chance)) pend.Proc = procRng.Chance(ProcP(p, sd.Debuff.Chance.Value));
             // Lên tầng chiêu (chiêu 1, chiêu 2 của JX2): xác suất theo cấp chiêu (SkillUp.P) cộng May Mắn; gieo tầng 3 trước rồi tầng 2,
             // xác suất 0 thì không gieo
             if (sd.Ups != null && sd.Ups.Length > 0)
@@ -159,7 +160,7 @@ namespace LacKiem.Sim
                 else if (c2 > 0 && procRng.Chance(c2)) pend.Up = sd.Ups[0];
                 if (pend.Up != null)
                 {
-                    var udb = UpDebuff(sd.Debuff, pend.Up.Debuff); pend.Proc = !Tr(udb?.Chance) || procRng.Chance(udb.Chance.Value);
+                    var udb = UpDebuff(sd.Debuff, pend.Up.Debuff); pend.Proc = !Tr(udb?.Chance) || procRng.Chance(ProcP(p, udb.Chance.Value));
                     Emit(new SkillUpEvent { X = p.X, Y = p.Y, Id = p.Id, Skill = id, Name = pend.Up.Name });
                 }
             }
@@ -868,7 +869,9 @@ namespace LacKiem.Sim
             // đánh coi như không thuộc tính, không tương khắc, không kháng
             if (!(dst.Buffs.Count > 0 && dst.Buffs.Exists(b => b.NoElem == true)))
             {
-                string de = dst.Def?.Elem ?? "vo"; double ef = Jx2Combat.Anti(e, de) * (1 - Math.Min(Attrs.CAPS.EleRes, dst.St.Res[e]));
+                // Xuyên kháng ngũ hành của Linh Thức (Stats.ResPen) trừ vào kháng hệ của người bị đánh, không hạ kháng xuống dưới 0 (kháng đã âm thì giữ)
+                string de = dst.Def?.Elem ?? "vo"; double re = dst.St.Res[e]; if (src.St.ResPen > 0) re = Math.Max(Math.Min(re, 0), re - src.St.ResPen);
+                double ef = Jx2Combat.Anti(e, de) * (1 - Math.Min(Attrs.CAPS.EleRes, re));
                 // Huyễn Thần quyết cấp 2: một phần lực đánh tính tương khắc theo hệ âm (Buff.YinP)
                 if (yin > 0) ef = ef * (1 - yin) + Jx2Combat.Anti("am", de) * yin;
                 d *= ef;
@@ -952,11 +955,12 @@ namespace LacKiem.Sim
             // Hiệu ứng xấu có xác suất: đòn đang ra gieo một lần mỗi lần tung (pend.Proc); đạn, vùng còn lại sau khi đòn đã dứt (hoặc khi
             // đang ra chiêu khác) thì gieo mỗi lần trúng bằng procRng (cầm khúc, vũ đạo, bẫy của JX2 gieo mỗi nhịp)
             // Người chơi ảo tấu khúc: hiệu ứng có xác suất gieo từng nhịp như khúc của người chơi (RNG riêng của nó)
-            bool proc = !Tr(sd?.Debuff?.Chance) || (src != Player ? !(sd.Sit && PkOf(src) is PkMind kp) || kp.Rng.Chance(Math.Min(1, sd.Debuff.Chance.Value))
-                : (pend != null && pend.Sd.Id == sd.Id ? pend.Proc : procRng.Chance(sd.Debuff.Chance.Value)));
+            // Tỉ lệ gây hiệu ứng nhân thêm Linh Thức của người tung (ProcP), như nhau cho người chơi, người chơi ảo, đồng đội
+            bool proc = !Tr(sd?.Debuff?.Chance) || (src != Player ? !(sd.Sit && PkOf(src) is PkMind kp) || kp.Rng.Chance(Math.Min(1, ProcP(src, sd.Debuff.Chance.Value)))
+                : (pend != null && pend.Sd.Id == sd.Id ? pend.Proc : procRng.Chance(ProcP(src, sd.Debuff.Chance.Value))));
             if (sd?.Debuff != null && dst.Hp > 0 && proc) PutDebuff(src, dst, sd, sd.Debuff, sd.Id, pvk);
             // Hiệu ứng xấu thứ hai có xác suất riêng (SkillDef.Debuff2: ngủ của Tĩnh Dạ Tư, chảy máu của Phong Cổ), gieo mỗi lần trúng bằng ccRng
-            if (sd?.Debuff2 != null && dst.Hp > 0 && (!Tr(sd.Debuff2.Chance) ? sd.Debuff2.Chance == null : ccRng.Chance(Math.Min(1, sd.Debuff2.Chance.Value))))
+            if (sd?.Debuff2 != null && dst.Hp > 0 && (!Tr(sd.Debuff2.Chance) ? sd.Debuff2.Chance == null : ccRng.Chance(Math.Min(1, ProcP(src, sd.Debuff2.Chance.Value)))))
                 PutDebuff(src, dst, sd, sd.Debuff2, sd.Id + "+", pvk);
             // Hiệu ứng kích hoạt (dòng đồ, châu, chiêu khai báo Procs): người chơi đánh trúng đối thủ, hoặc đối thủ đánh trúng người chơi; đối
             // thủ là quái, đấu thủ lôi đài, bot giang hồ khi PK, người phe địch ở chiến trường (chủ dự án chốt 25/12/2026: kích hoạt cả khi PK)
@@ -1061,12 +1065,28 @@ namespace LacKiem.Sim
         /// lực đánh, tiềm năng (DpsK) và điểm cố định (DpsFlat) của người tung lúc gắn; hiệu ứng theo tiềm năng (DebuffK); ấn (Wound) tính
         /// sẵn độc của nó; kháng khống chế của dst
         /// </summary>
+        /// <summary>
+        /// Xác suất gây hiệu ứng xấu của chiêu sau Linh Thức của người tung (Stats.EffHit, docs/thiet-ke/tiem-nang.md mục 9): nhân 1 + EffHit, kẹp 1;
+        /// người không có Linh Thức thì giữ nguyên số (chuỗi RNG không đổi)
+        /// </summary>
+        static double ProcP(Actor src, double p) => src?.St != null && src.St.EffHit > 0 ? Math.Min(1, p * (1 + src.St.EffHit)) : p;
+        /// <summary>
+        /// Hệ số thời gian hiệu ứng xấu src gắn lên dst: 1 + kéo dài của Linh Thức người tung − rút ngắn của Ý Chí người chịu (Stats.EffDur, CcDur;
+        /// khắc nhau), không dưới Attrs.DUR_K_MIN
+        /// </summary>
+        static double DebuffDurK(Actor src, Actor dst)
+        {
+            double up = src?.St?.EffDur ?? 0, down = dst?.St?.CcDur ?? 0;
+            return up == 0 && down == 0 ? 1 : Math.Max(Attrs.DUR_K_MIN, 1 + up - down);
+        }
         void PutDebuff(Actor src, Actor dst, SkillDef sd, Buff db, string id, double pvk)
         {
             double lv = SkillLv(sd.Id); bool bossy = dst.Def?.Boss == true;
             if (bossy && src == Player && (db.Stun == true || db.Root == true)) Emit(new ResistEvent { X = dst.X, Y = dst.Y, Id = dst.Id, Skill = sd.Id });
             var nb = db.Clone();
             nb.Id = id; nb.Name = sd.Name; nb.T = db.Dur; nb.Src = src.Id; nb.Color = sd.Color; nb.Chance = null;
+            // Linh Thức của người tung kéo dài, Ý Chí của người chịu rút ngắn thời gian hiệu ứng xấu (DebuffDurK); cả hai 0 thì giữ nguyên số
+            double dk = DebuffDurK(src, dst); if (dk != 1) { nb.Dur = db.Dur * dk; nb.T = nb.Dur; }
             nb.Stun = bossy ? false : db.Stun; nb.Root = bossy ? false : db.Root; nb.Sleep = bossy ? false : db.Sleep; nb.Silence = bossy ? false : db.Silence;
             nb.Slow = bossy ? (db.Slow ?? 0) * 0.4 : db.Slow; nb.AtkSlow = bossy && Tr(db.AtkSlow) ? db.AtkSlow.Value * 0.4 : db.AtkSlow;
             bool npc = dst.Kind == "mob" && (Duel == null || dst.Id != Duel.MobId);
@@ -1079,7 +1099,7 @@ namespace LacKiem.Sim
                 if (sd.DebuffK != null) DebuffAttr(w, sd.DebuffK, src, bossy);
                 w.Dps = DotOf(src, sd, db.Wound, lv, pvk, npc); w.Tick = 0.5; nb.Wound = w;
             }
-            if (!bossy) CcResist(dst, nb, sd);
+            if (!bossy) CcResist(dst, nb, sd, src);
             // mất máu mỗi lần tự ra đòn theo lực đánh người tung lúc gắn (Thi Cổ 30% → 110%)
             if (Tr(nb.CastHurtAtk)) nb.CastHurtFlat = (nb.CastHurtFlat ?? 0) + Math.Floor(nb.CastHurtAtk.Value * Atk(src, DmgOf(sd)));
             // lưới nhốt quanh chỗ đứng lúc dính, độ bền cộng phần Sức mạnh của người đặt bẫy
@@ -1212,7 +1232,8 @@ namespace LacKiem.Sim
             if (Bf != null && a.Kind == "bfn" && Bf.Phase != "fight") return;
             if (Bf?.Tmt != null) TmtDmg(a, src, v);
             if (a.Returning == true) v *= 0.2;
-            if (dot && (a == p || IsDuelFoe(a))) v *= 1 - a.St.DotRed;
+            // Giảm độc (dòng đồ, Ý Chí) như nhau cho người chơi, đấu thủ, người chơi ảo, đồng đội (29/12/2026; trước chỉ người chơi và đấu thủ); quái để 0
+            if (dot && a.St != null && a.St.DotRed > 0) v *= 1 - a.St.DotRed;
             if (a == p || src == p.Id) CombatT = 0;
             // Liên kết sinh lực (Buff.LinkP): người chơi hay đồng đội đang mang liên kết bị đánh thì phần đó chia đều cho đồng đội còn sống gần đó
             if (v > 0 && !linking && Allies.Count > 0 && (a == p || a.Kind == "ally") && a.Buffs.Count > 0) v = LinkShare(a, v, crit, src, dot);
@@ -1774,22 +1795,25 @@ namespace LacKiem.Sim
          * kháng chung từ đồ (St.CcRes) cộng kháng riêng của tâm pháp (St.CcStun…) và tăng sức (Buff.CcStun…), trần Attrs.CAPS.CcRes;
          * choáng, định thân bị bỏ theo xác suất, làm chậm giảm theo phần CcSlow. Chỉ gieo ccRng khi có kháng
          */
-        void CcResist(Actor dst, Buff nb, SkillDef sd)
+        void CcResist(Actor dst, Buff nb, SkillDef sd, Actor src = null)
         {
             if (dst.St == null) return;
             double cap = Attrs.CAPS.CcRes; bool res = false;
+            // Linh Thức của người tung (Stats.EffHit) khắc thẳng kháng khống chế: trừ vào phần kháng, không dưới 0; miễn hẳn của tăng sức giữ nguyên
+            double pen = src?.St?.EffHit ?? 0;
+            double Pen(double p) => pen > 0 && p < 1 ? Math.Max(0, p - pen) : p;
             // Kháng từ tăng sức đủ 100% là miễn hẳn, không qua trần kháng chung (Vô Tướng Thần Công cấp 5, 6; Tẩy Tủy Kinh cấp cao)
             if (nb.Stun == true)
             {
-                double bs = Mod(dst, ModK.CcStun), p = bs >= 1 ? 1 : Math.Min(cap, dst.St.CcRes + dst.St.CcStun + bs);
+                double bs = Mod(dst, ModK.CcStun), p = Pen(bs >= 1 ? 1 : Math.Min(cap, dst.St.CcRes + dst.St.CcStun + bs));
                 if (p > 0 && ccRng.Chance(p)) { nb.Stun = false; res = true; }
             }
             if (nb.Root == true)
             {
-                double br = Mod(dst, ModK.CcRoot), p = br >= 1 ? 1 : Math.Min(cap, dst.St.CcRes + dst.St.CcRoot + br);
+                double br = Mod(dst, ModK.CcRoot), p = Pen(br >= 1 ? 1 : Math.Min(cap, dst.St.CcRes + dst.St.CcRoot + br));
                 if (p > 0 && ccRng.Chance(p)) { nb.Root = false; res = true; }
             }
-            double bsl = Mod(dst, ModK.CcSlow), sl = bsl >= 1 ? 1 : Math.Min(cap, dst.St.CcSlow + bsl);
+            double bsl = Mod(dst, ModK.CcSlow), sl = Pen(bsl >= 1 ? 1 : Math.Min(cap, dst.St.CcSlow + bsl));
             if (sl > 0) { if (Tr(nb.Slow)) nb.Slow *= 1 - sl; if (Tr(nb.AtkSlow)) nb.AtkSlow *= 1 - sl; }
             if (res) Emit(new ResistEvent { X = dst.X, Y = dst.Y, Id = dst.Id, Skill = sd?.Id });
         }

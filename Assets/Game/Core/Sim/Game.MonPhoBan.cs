@@ -158,7 +158,7 @@ namespace LacKiem.Sim
         public string TayTuyLinhWhy(string k)
         {
             if (GoodsAll(MonPhoBan.TAY_TUY_LINH) < 1) return "Bạn không mang theo Tẩy Tủy Linh Đơn!";
-            if (Array.IndexOf(Jx2Attrs.POT5, k) < 0) return "Chỉ khôi phục được năm tiềm năng gốc.";
+            if (!Attrs.Allocatable(k)) return "Chỉ khôi phục được tiềm năng tự phân.";
             if (Testing != null) return "Đang thử võ công.";
             if (C.Attr[k] < 1) return "Hiện bạn không cần dùng Tẩy Tủy Linh Đơn!";
             return null;

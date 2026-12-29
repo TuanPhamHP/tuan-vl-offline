@@ -46,10 +46,10 @@ namespace LacKiem.Tests
             // Trần mềm: chính chạm ATTR_SOFT thì dồn sang phụ cho tới khi phụ cũng chạm
             var big = Skills.AttrSplit(null, "thieulam", "jx2", 900);
             Assert.AreEqual(900, big.Values().Sum(), 1e-9);
-            // Gân cốt 3, Sức mạnh 2: Gân cốt tới 350 trước, Sức mạnh đuổi tới 350; trần điểm tự phân JX2 là 350 (Attrs.AllocCap, 25/12/2026)
-            // nên 200 điểm còn lại dồn sang ba tiềm năng JX2 kia, cái thấp nhất trước
-            Assert.AreEqual(350, big["thechat"], 1e-9); Assert.AreEqual(350, big["coluc"], 1e-9);
-            Assert.AreEqual(200, big["noinang"] + big["phanxa"] + big["cambien"], 1e-9); Assert.LessOrEqual(System.Math.Abs(big["noinang"] - big["cambien"]), 1);
+            // Dẻo Dai 3, Sức Mạnh 2: Dẻo Dai tới 350 trước; từ đó Sức Mạnh và bốn tiềm năng tự phân mới (29/12/2026, Skills.CombatRatio) cùng nhận
+            // điểm theo trọng số, không tiềm năng nào quá trần điểm tự phân 350 (Attrs.AllocCap)
+            Assert.AreEqual(350, big["thechat"], 1e-9); Assert.Greater(big["coluc"], 233); Assert.LessOrEqual(big["coluc"], 350);
+            Assert.IsTrue(Attrs.COMBAT4.All(k => big[k] > 0), "bốn tiềm năng mới có điểm"); Assert.IsTrue(big.Values().All(v => v <= 350 + 1e-9));
             var mid = Skills.AttrSplit(null, "thieulam", "jx2", 650);
             Assert.AreEqual(Skills.ATTR_SOFT, mid["thechat"], 1e-9, "chính chạm trần mềm thì dừng, điểm dồn sang phụ");
             // Phần lẻ vào tiềm năng chính

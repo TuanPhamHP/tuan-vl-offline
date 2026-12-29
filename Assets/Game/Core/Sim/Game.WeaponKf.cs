@@ -93,11 +93,11 @@ namespace LacKiem.Sim
             Log("Đổi Bàn Long Bích: nhận " + Js.Grp(WeaponKf.BL_VANG) + " vàng (" + Economy.Money(v) + ").", "good");
         }
 
-        /// <summary>Vì sao chưa dùng Tẩy Tủy Đơn trả điểm tiềm năng k được; null là được (k là một trong năm tiềm năng gốc Jx2Attrs.POT5)</summary>
+        /// <summary>Vì sao chưa dùng Tẩy Tủy Đơn trả điểm tiềm năng k được; null là được (k là tiềm năng tự phân được, Attrs.Allocatable: năm tiềm năng JX2 và bốn tiềm năng thêm ngày 29/12/2026)</summary>
         public string TayTuyWhy(string k)
         {
             if (GoodsAll(WeaponKf.TAY_TUY) < 1) return "Bạn không mang theo Tẩy Tủy đơn!";
-            if (Array.IndexOf(Jx2Attrs.POT5, k) < 0) return "Chỉ sửa được năm tiềm năng gốc.";
+            if (!Attrs.Allocatable(k)) return "Chỉ sửa được tiềm năng tự phân.";
             if (Testing != null) return "Đang thử võ công.";
             if (C.Attr[k] < 1) return "Hiện bạn không cần dùng Tẩy Tủy đơn!";
             return null;

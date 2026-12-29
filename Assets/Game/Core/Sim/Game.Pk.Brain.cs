@@ -510,7 +510,8 @@ namespace LacKiem.Sim
             var rng = km.Rng; var u = sk;
             var up = RollUp(sk, km.Lv.TryGetValue(sk.Id, out var l) ? l : 1, m.St, rng);
             if (up != null) u = UpDef(sk, up);
-            if (Tr(u.Debuff?.Chance) && !rng.Chance(Math.Min(1, u.Debuff.Chance.Value))) { if (ReferenceEquals(u, sk)) u = sk.CloneDef(); u.Debuff = null; }
+            // Tỉ lệ gây hiệu ứng nhân thêm Linh Thức của người tung như người chơi (Game.ProcP)
+            if (Tr(u.Debuff?.Chance) && !rng.Chance(Math.Min(1, ProcP(m, u.Debuff.Chance.Value)))) { if (ReferenceEquals(u, sk)) u = sk.CloneDef(); u.Debuff = null; }
             // Đòn nhiều nhịp: FoeResolve dồn mọi nhịp vào một đòn (hệ số × tổng K), nên phần theo tiềm năng, vũ khí, cộng thẳng cũng nhân tổng KA, KF
             // của các nhịp như người chơi đánh đủ từng nhịp (Hit cộng HitFlat mỗi nhịp)
             if (u.Beats != null && u.Beats.Length > 1)

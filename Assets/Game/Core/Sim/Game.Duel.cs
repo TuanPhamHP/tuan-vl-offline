@@ -354,7 +354,7 @@ namespace LacKiem.Sim
                     }
                 case "heal":
                     {
-                        fx(m.X, m.Y, sd.Radius); double h = Js.Round(Atk(m, DmgOf(sd)) * (sd.Heal ?? 0) + m.St.HpMax * 0.08);
+                        fx(m.X, m.Y, sd.Radius); double h = Js.Round((Atk(m, DmgOf(sd)) * (sd.Heal ?? 0) + m.St.HpMax * 0.08) * (1 + m.St.HealIn));
                         m.Hp = Math.Min(m.St.HpMax, m.Hp + h); Emit(new HealEvent { X = m.X, Y = m.Y, V = h });
                         if (near(m.X, m.Y, sd.Radius)) Hit(m, p, co, sd);
                         break;

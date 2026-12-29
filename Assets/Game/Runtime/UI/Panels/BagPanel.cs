@@ -328,11 +328,11 @@ namespace LacKiem.Runtime.UI
                     }
                 return GearUi.GoodsCard(g, id, w, kf);
             }
-            // Tẩy Tủy đơn (xisuidan.lua): chọn một trong năm tiềm năng gốc, trả 5 điểm đã cộng về điểm chưa cộng
+            // Tẩy Tủy đơn (xisuidan.lua): chọn một tiềm năng tự phân (năm tiềm năng JX2 và Khí Hải, Ý Chí, Linh Thức, Thân Ảnh), trả 5 điểm đã cộng về điểm chưa cộng
             if (id == WeaponKf.TAY_TUY)
             {
                 var tt = new VisualElement(); tt.style.flexDirection = FlexDirection.Row; tt.style.flexWrap = Wrap.Wrap;
-                foreach (var k in Jx2Attrs.POT5)
+                foreach (var k in Attrs.ATTR_IDS) if (Attrs.Allocatable(k))
                 {
                     string key = k; var b = Btn(Attrs.ATTRS[k].Name, Act(() =>
                     {
@@ -343,11 +343,11 @@ namespace LacKiem.Runtime.UI
                 }
                 return GearUi.GoodsCard(g, id, w, tt);
             }
-            // Tẩy Tủy linh đơn (xisuilingdan.lua): chọn một trong năm tiềm năng gốc, trả toàn bộ điểm đã cộng về điểm chưa cộng
+            // Tẩy Tủy linh đơn (xisuilingdan.lua): chọn một tiềm năng tự phân (năm tiềm năng JX2 và Khí Hải, Ý Chí, Linh Thức, Thân Ảnh), trả toàn bộ điểm đã cộng về điểm chưa cộng
             if (id == MonPhoBan.TAY_TUY_LINH)
             {
                 var tt = new VisualElement(); tt.style.flexDirection = FlexDirection.Row; tt.style.flexWrap = Wrap.Wrap;
-                foreach (var k in Jx2Attrs.POT5)
+                foreach (var k in Attrs.ATTR_IDS) if (Attrs.Allocatable(k))
                 {
                     string key = k; var b = Btn(Attrs.ATTRS[k].Name, Act(() =>
                     {

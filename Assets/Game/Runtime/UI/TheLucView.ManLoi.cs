@@ -162,7 +162,8 @@ namespace LacKiem.Runtime.UI
             foreach (var k in Attrs.ATTR_IDS)
             {
                 var d = Attrs.ATTRS[k]; if (d == null || !Attrs.Allocatable(k)) continue; var key = k; tiemAdd2.TryGetValue(k, out double add);
-                var box = B(Hop(add > 0), 28 + (i % 2) * 426, 122 + (i / 2) * 116, 414, 102); i++;
+                // Chín tiềm năng tự phân (29/12/2026) xếp năm hàng hai cột: hàng thấp lại để không đè dòng chú thích ở đáy
+                var box = B(Hop(add > 0), 28 + (i % 2) * 426, 122 + (i / 2) * 98, 414, 88); i++;
                 box.Add(At(Chu(d.Name, 27), 20, 12)); box.Add(At(X($"hiện có: {Fmt.Num(c.Attr[k])}"), 20, 52));
                 void Add(double n) => MPick(() =>
                 {

@@ -225,7 +225,7 @@ namespace LacKiem.Runtime.UI
                 var ah = GearUi.SecHead(c.AttrPts > 0 ? $"{Fmt.Num(c.AttrPts)} điểm chưa cộng" : "Đã cộng hết điểm", null);
                 if (CanResetAttrs(g)) { var sp = GearUi.El(); sp.style.flexGrow = 1; ah.Add(sp); ah.Add(ResetBtn(g)); }
                 sc.Add(ah); sc.Add(PotNote(g));
-                // Năm tiềm năng JX2 nhận điểm tự phân (Attrs.Allocatable); dưới mỗi tiềm năng là lời giải thích theo nhánh
+                // Chín tiềm năng nhận điểm tự phân (Attrs.Allocatable: năm tiềm năng JX2, Khí Hải, Ý Chí, Linh Thức, Thân Ảnh); dưới mỗi tiềm năng là lời giải thích theo nhánh
                 foreach (var k in Attrs.ATTR_IDS)
                     if (Attrs.Allocatable(k)) { var cell = AttrCell(g, k, sd != null ? Skills.AttrRole(c.Sect, c.Branch, k) : 0); cell.style.width = Length.Percent(100); sc.Add(cell); }
                 if (c.Lvl < Attrs.FREE_RESET_LVL && g.Testing == null) sc.Add(Lbl(RESET_NOTE, 11, Theme.TX3));
@@ -256,6 +256,10 @@ namespace LacKiem.Runtime.UI
             KV2("Tốc chạy", "+" + GearUi.Pct(s.Speed / 4.3 - 1));
             KV2("Giảm hồi chiêu", GearUi.Pct(s.Cdr)); KV2("Kháng khống chế", GearUi.Pct(s.CcRes));
             KV2("Kháng ngũ hành", GearUi.Pct(s.Res != null ? s.Res["kim"] : 0)); KV2("Hồi phục nhận được", "+" + GearUi.Pct(s.HealIn));
+            // Bốn tiềm năng tự phân mới (docs/thiet-ke/tiem-nang.md mục 9): Ý Chí giảm độc, rút ngắn hiệu ứng xấu; Linh Thức tăng hiệu ứng; Thân Ảnh giảm chí mạng nhận
+            KV2("Giảm sát thương độc", GearUi.Pct(s.DotRed)); KV2("Rút ngắn hiệu ứng xấu", GearUi.Pct(s.CcDur));
+            KV2("Tỉ lệ gây hiệu ứng", "+" + GearUi.Pct(s.EffHit)); KV2("Kéo dài hiệu ứng gây ra", "+" + GearUi.Pct(s.EffDur));
+            KV2("Xuyên kháng ngũ hành", GearUi.Pct(s.ResPen)); KV2("Giảm sát thương chí mạng nhận", GearUi.Pct(s.CritDRes));
             KV2("Lên tầng 2 và 3", $"{GearUi.Pct(s.Tier2)}, {GearUi.Pct(s.Tier3)}"); KV2("Rơi đồ thêm", "+" + GearUi.Pct(s.Drop));
             KV2("Hút máu", GearUi.Pct(s.Leech)); KV2("Hồi nội lực", Js.Fixed(s.MpRegen, 1).Replace('.', ',') + "/giây");
             KV2("Tiền", Fmt.Money(c.Money));

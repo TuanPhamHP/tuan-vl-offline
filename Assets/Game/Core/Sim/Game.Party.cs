@@ -716,7 +716,8 @@ namespace LacKiem.Sim
                         Actor low = a;
                         foreach (var o in Allies) if (o.Hp > 0 && Dist(o.X, o.Y, a.X, a.Y) < 6 && o.Hp / o.St.HpMax < low.Hp / low.St.HpMax) low = o;
                         var pl = Player; if (pl.Hp > 0 && Dist(pl.X, pl.Y, a.X, a.Y) < 6 && pl.Hp / pl.St.HpMax < low.Hp / low.St.HpMax) low = pl;
-                        double h = Js.Round(Tr(sd.HealP) ? low.St.HpMax * sd.HealP.Value : Atk(a, DmgOf(sd)) * (sd.Heal ?? 0) + low.St.HpMax * 0.08);
+                        // Hồi phục nhận được (Stats.HealIn: dòng đồ, Khí Hải) của người được hồi, như HealPlayer
+                        double h = Js.Round((Tr(sd.HealP) ? low.St.HpMax * sd.HealP.Value : Atk(a, DmgOf(sd)) * (sd.Heal ?? 0) + low.St.HpMax * 0.08) * (1 + low.St.HealIn));
                         low.Hp = Math.Min(low.St.HpMax, low.Hp + h); Emit(new HealEvent { X = low.X, Y = low.Y, V = h });
                         break;
                     }

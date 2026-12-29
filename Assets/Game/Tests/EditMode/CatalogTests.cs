@@ -181,7 +181,8 @@ namespace LacKiem.Tests
             foreach (var k in new[] { "cdr", "ccRes", "healIn", "dotP", "dotRed", "eleRes" }) Assert.IsFalse(Equipment.STAT_KEYS.Has(k), $"khóa {k} chưa được duyệt mà có trong STAT_KEYS");
             Assert.AreEqual("atk,def,hp", string.Join(",", Equipment.BASE_STAT_KEYS), "khóa chỉ số gốc khác atk, def, hp");
             foreach (var k in affixKeys) Assert.AreEqual(Items.AFFIX[k].Pct, Equipment.STAT_KEYS[k].Unit == "percent", $"đơn vị của {k} khác cờ pct trong AFFIX");
-            foreach (var k in Attrs.ATTR_IDS) Assert.AreEqual("attr", Equipment.STAT_KEYS[k].Add, $"tiềm năng {k} không theo đường cộng attr");
+            // Linh Thức, Thân Ảnh (29/12/2026) chỉ có điểm tự phân, không có dòng đồ
+            foreach (var k in Attrs.ATTR_IDS) if (Items.AFFIX.Has(k)) Assert.AreEqual("attr", Equipment.STAT_KEYS[k].Add, $"tiềm năng {k} không theo đường cộng attr");
             // Mỗi khóa đổi đúng chỉ số mà metadata nói: món có đúng một khóa đó, so với nhân vật không mặc gì
             var WATCH = new Dictionary<string, Func<Stats, double>>
             {

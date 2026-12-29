@@ -55,6 +55,22 @@ namespace LacKiem.Sim
                 void put(string k, double max) { double n = Math.Max(0, Math.Min(Math.Min(max, cap) - c.Attr[k], total)); c.Attr[k] = c.Attr[k] + n; total -= n; }
                 put(pot.Main, cap);
                 if (t.Tank && pot.Tank > 0 && pot.Main != "thechat" && pot.Sub != "thechat") put("thechat", Math.Min(pot.Tank, FighterBuild.TANK_MAX));
+                // Bốn tiềm năng tự phân mới như auto (Skills.AttrSplit, 29/12/2026) [Đ]: khi tiềm năng chính đã tới Skills.COMBAT_FROM, tiềm năng phụ lên
+                // trước tới hai phần ba tiềm năng chính (chỗ auto chia 3 : 2 vừa chạm trần mềm), rồi phần còn lại chia tham giữa tiềm năng phụ (trọng số
+                // Skills.FIGHTER_SUB_W) và bốn tiềm năng mới (Skills.CombatRatio), mỗi điểm vào tiềm năng thiếu nhất so với trọng số
+                if (c.Attr[pot.Main] >= Math.Min(Skills.COMBAT_FROM, cap))
+                {
+                    put(pot.Sub, Math.Floor(c.Attr[pot.Main] * 2 / 3));
+                    var cw = Skills.CombatRatio(c.Sect, c.Branch);
+                    while (total >= 1)
+                    {
+                        string best = null; double bq = 0;
+                        double sv = c.Attr[pot.Sub]; if (sv < cap) { best = pot.Sub; bq = sv / Skills.FIGHTER_SUB_W; }
+                        foreach (var kv in cw) { double v = c.Attr[kv.Key]; if (kv.Value > 0 && v < cap && (best == null || v / kv.Value < bq)) { best = kv.Key; bq = v / kv.Value; } }
+                        if (best == null) break;
+                        c.Attr[best] = c.Attr[best] + 1; total -= 1;
+                    }
+                }
                 put(pot.Sub, cap);
                 foreach (var k in Jx2Attrs.POT5) { if (total <= 0) break; put(k, cap); }
             }

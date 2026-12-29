@@ -231,15 +231,18 @@ namespace LacKiem.Sim
         /* Bảng tra dựng một lần từ ATTRS: mỗi tiềm năng cộng vào chỉ số tuyến tính nào, đổ điểm vào đường cong nào.
            Khóa LinKey, CurveKey đổi thành chỉ số mảng để calcStats không tạo object trong vòng lặp nóng. */
         static readonly string[] LIN_KEYS = { "patk", "matk", "hp", "pdef", "mdef", "mp", "mpRegen", "dodgeR", "accR" };
-        static readonly string[] CURVE_KEYS = { "cdr", "resGain", "haste", "speed", "crit", "ccRes", "dotRed", "eleRes", "healIn", "tier2", "tier3", "drop", "luckGold", "stone", "qual" };
+        static readonly string[] CURVE_KEYS = { "cdr", "resGain", "haste", "speed", "crit", "ccRes", "dotRed", "eleRes", "healIn", "tier2", "tier3", "drop", "luckGold", "stone", "qual",
+            "ccDur", "effHit", "effDur", "resPen", "critDRes" };
         const int L_PATK = 0, L_MATK = 1, L_HP = 2, L_PDEF = 3, L_MDEF = 4, L_MP = 5, L_MPREGEN = 6, L_DODGER = 7, L_ACCR = 8;
         const int C_CDR = 0, C_RESGAIN = 1, C_HASTE = 2, C_SPEED = 3, C_CRIT = 4, C_CCRES = 5, C_DOTRED = 6, C_ELERES = 7, C_HEALIN = 8, C_TIER2 = 9, C_TIER3 = 10, C_DROP = 11, C_LUCKGOLD = 12, C_STONE = 13, C_QUAL = 14;
+        /// <summary>Đường cong của bốn tiềm năng tự phân mới (29/12/2026): rút ngắn hiệu ứng xấu (Ý Chí); tỉ lệ, kéo dài hiệu ứng, xuyên kháng (Linh Thức); giảm sát thương chí mạng nhận (Thân Ảnh)</summary>
+        const int C_CCDUR = 15, C_EFFHIT = 16, C_EFFDUR = 17, C_RESPEN = 18, C_CRITDRES = 19;
         static readonly (int, double)[][] LIN;
         static readonly int[][] CUR;
         /// <summary>Chỉ số trong Jx2Combat.ATTR5 của từng tiềm năng (−1 là tiềm năng riêng của game) và ngược lại</summary>
         static readonly int[] JX2_ATTR = new int[Attrs.ATTR_IDS.Length], JX2_IDX = new int[5];
         /// <summary>CAP: Object.fromEntries(CUR.flat()); null là chưa có khóa (cap[k] ?? mặc định)</summary>
-        static readonly double?[] CAP = new double?[15];
+        static readonly double?[] CAP = new double?[CURVE_KEYS.Length];
 
         static Chars()
         {
@@ -561,7 +564,8 @@ namespace LacKiem.Sim
             if (f.K == "allPot5" || f.K == "allPot8")
             {
                 for (int i = 0; i < a.Length; i++)
-                    if (f.K == "allPot8" || Array.IndexOf(Jx2Attrs.POT5, Attrs.ATTR_IDS[i]) >= 0) a[i] = (double.IsNaN(a[i]) ? 0 : a[i]) + f.V;
+                    // Bản Cao vào tám tiềm năng cũ, không vào hai tiềm năng thêm ngày 29/12/2026 (chỉ có điểm tự phân)
+                    if (f.K == "allPot8" ? i < Attrs.OLD8 : Array.IndexOf(Jx2Attrs.POT5, Attrs.ATTR_IDS[i]) >= 0) a[i] = (double.IsNaN(a[i]) ? 0 : a[i]) + f.V;
                 return;
             }
             if (c.Attr.Has(f.K)) { int ai = Array.IndexOf(Attrs.ATTR_IDS, f.K); if (ai >= 0) a[ai] += f.V; }
@@ -813,6 +817,9 @@ namespace LacKiem.Sim
                 CcStun = Math.Min(CAPS.CcRes, p.CcStun), CcRoot = Math.Min(CAPS.CcRes, p.CcRoot), CcKnock = Math.Min(CAPS.CcRes, p.CcKnock), CcSlow = Math.Min(CAPS.CcRes, p.CcSlow),
                 DotRed = Math.Min(CAPS.DotRed, cv(C_DOTRED, Attrs.RatingOf(p.DotRed, CAP[C_DOTRED] ?? 0.5))),
                 HealIn = Math.Min(CAPS.HealIn, cv(C_HEALIN, Attrs.RatingOf(p.HealIn, CAP[C_HEALIN] ?? 0.8))), Res = res,
+                // Bốn tiềm năng tự phân mới (docs/thiet-ke/tiem-nang.md mục 9): Ý Chí rút ngắn hiệu ứng xấu; Linh Thức tỉ lệ, kéo dài hiệu ứng, xuyên kháng
+                // ngũ hành (Game.ProcP, CcResist, DebuffDurK, Hit đọc)
+                CcDur = Math.Min(CAPS.CcDur, cv(C_CCDUR)), EffHit = Math.Min(CAPS.EffHit, cv(C_EFFHIT)), EffDur = Math.Min(CAPS.EffDur, cv(C_EFFDUR)), ResPen = Math.Min(CAPS.ResPen, cv(C_RESPEN)),
                 Tier2 = Math.Min(CAPS.Tier2, cv(C_TIER2) + p.TierP), Tier3 = Math.Min(CAPS.Tier3, cv(C_TIER3) + p.TierP), Drop = cv(C_DROP) + (tt ? Tt("luck") : 0), LuckGold = cv(C_LUCKGOLD), Stone = cv(C_STONE), Qual = cv(C_QUAL),
                 // Hồi theo % mỗi 10 giây của đồ JX2: một phần mười mỗi giây
                 Leech = p.Leech + (tt ? Tt("leech") : 0),
@@ -822,7 +829,7 @@ namespace LacKiem.Sim
                 // Trần riêng của từng dòng (Attrs.CAPS chưa có các chỉ số này)
                 Thorns = Math.Min(0.5, p.Thorns + (tt ? Tt("thorns") : 0)), Pen = Math.Min(0.6, p.Pen), HalfDmg = Math.Min(0.5, p.HalfDmg), ManaCost = Math.Min(0.5, p.ManaCost),
                 ManaLeech = Math.Min(0.2, p.ManaLeech), KillHp = p.KillHp, KillMp = p.KillMp, NpcP = p.NpcP, IgnHalf = p.IgnHalf, BookAdd = p.BookAdd,
-                CritDef = p.CritDef, CritDRes = p.CritDRes, PhaDich = p.PhaDich, VoCu = p.VoCu, AtkBuffT = p.AtkBuffT, DefBuffT = p.DefBuffT,
+                CritDef = p.CritDef, CritDRes = p.CritDRes + Math.Min(CAPS.CritDRes, cv(C_CRITDRES)), PhaDich = p.PhaDich, VoCu = p.VoCu, AtkBuffT = p.AtkBuffT, DefBuffT = p.DefBuffT,
                 IgnIgnDef = p.IgnIgnDef, Spatter = p.Spatter, Recover = Jx2Combat.HURT_FRAMES, FastRec = p.FastRec, RetrRate = p.RetrRate,
                 StaminaMax = Jx2Combat.STAMINA_BASE * (1 + p.StaminaP) + p.StaminaPt, Pts = PtsOf(a, str, dex, ene, vit, obs, attrCap),
                 EleAtk = eleAtk, EleDef = eleDef,

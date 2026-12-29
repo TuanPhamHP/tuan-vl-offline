@@ -46,6 +46,8 @@ Không tăng `SAVE_V`. Cờ `c.Mats["tn_jx2_b"]` chạy một lần khi nạp (`
 - Hai dòng giữ theo chủ dự án ở mục 2 (cột điểm khi trùng sinh, số lần trùng sinh). Nếu muốn sát server hơn: trùng sinh 1 tới 5 dùng cột 0 và trần 350, trùng sinh 6 tới 10 dùng cột 1 tới 5.
 - Tẩy Tủy Đơn, Tẩy Tủy Linh Đơn với Tân Thủ chưa bái sư vẫn chỉ trả phần đã phân (server trừ cả phần khởi đầu, lệch tối đa 4 điểm).
 - Nhân vật bot giang hồ, đối thủ lôi đài dựng bằng `Chars.BuildFighter` vẫn giữ điểm khởi đầu 5, 4, 4, 5, 2.
+- Tên "Linh Thức" (id `linhthuc`) và "Thân Ảnh" (id `thananh`) của hai tiềm năng mới (mục 9) là tên tạm; chủ dự án hay agent thiết kế đổi tên thì chỉ sửa `Attrs.ATTRS[...].Name`, id giữ nguyên. Mô tả ngắn (Desc) của bốn tiềm năng mới cũng chờ agent thiết kế viết lại.
+- Hệ số Thân Ảnh (nửa điểm Thân Pháp, nửa điểm Linh Hoạt, `Attrs.THAN_ANH_K`) và trọng số auto chia điểm (mục 9) là [Đ], chỉnh được.
 
 ## 6. Tiên Thiên Thái Dịch Hỗn Nguyên Công (29/12/2026)
 
@@ -78,7 +80,7 @@ Game trùng sinh không giới hạn nên trần JX2 dừng ở Phục Sinh 5 kh
 | Phần cộng vào trần tổng | 0 | 0 | 0 | 0 | 0 | 0 | 50 | 250 | 750 | 50 × (n − 5) |
 
 - Trần tổng mỗi thuộc tính (gốc + tự phân + dòng đồ; phần tự cộng hệ phái vẫn ngoài trần như engine) = mức cảnh giới Kinh mạch (999, 1.200 … 2.200) + 50 × max(0, số lần trùng sinh − 5). Mọi chỗ dùng trần đi qua `KinhMach.AttrCap` (gọi `Attrs.TotalCap`); `KinhMach.RealmCap` là mức riêng của cảnh giới. Bảng cảnh giới ở hội thoại Nhạc Bất Quần, bảng Kinh mạch và dòng nhật ký đột phá hiện trần đã cộng phần trùng sinh.
-- Trần tổng áp cho cả tiềm năng riêng của game (Khí Hải, Ý Chí, May Mắn), trước đây không có trần.
+- Trần tổng áp cho cả tiềm năng riêng của game (Khí Hải, Ý Chí, May Mắn, Linh Thức, Thân Ảnh), trước đây không có trần; trần tự phân áp cho cả bốn tiềm năng tự phân mới (mục 9).
 - Điểm lên cấp giữ bảng JX2, cột trùng sinh kẹp ở 5 (mục 2).
 
 ## 8. Ngộ Đạo Đan giới hạn theo số viên (29/12/2026)
@@ -95,3 +97,47 @@ Chủ dự án chốt thay trần tổng 30 điểm cũ (`NGO_MAX`) bằng giớ
 - Điểm Ngộ Đạo vẫn là điểm thưởng vĩnh viễn qua `TlAttrBonus` (giữ khi tẩy điểm, trùng sinh, bái sư).
 - Đủ số viên thì lý do không dùng được là "Đã dùng đủ 100 viên Tiểu Ngộ Đạo Đan." (Đại tương tự). Thẻ món ghi dòng số viên đã dùng trên tối đa (`Game.NgoUsedLine`), thẻ đan phương ở Đan phòng ghi thanh số viên; dòng công dụng ghi giới hạn của loại đó.
 - Kiểm tra: `TheLucTests.NgoDaoDanGioiHanTheoSoVien`.
+
+## 9. Bốn tiềm năng tự phân mới (29/12/2026)
+
+Danh sách chủ dự án chốt: ngoài năm tiềm năng JX2 (Sức Mạnh, Thân Pháp, Nội Công, Dẻo Dai, Linh Hoạt) có thêm bốn tiềm năng tự phân, thành chín; May Mắn vẫn không tự phân được vì đụng kinh tế. Code ở `Data/Attrs.cs` (`ATTRS`, `COMBAT4`, `Allocatable`, `THAN_ANH_K`), `Sim/Chars.cs` (`CalcStats`), `Sim/Game.Combat.cs`, `Data/Skills.cs` (`CombatRatio`, `AttrSplit`), `Sim/Chars.Build.cs`; kiểm tra `TiemNangTuPhanTests`.
+
+Hiệu ứng phần trăm theo đường cong `Attrs.Curve`: trần × điểm / (điểm + 2.600). 350 điểm ra 11,86% trần, 650 điểm 20%, 1.500 điểm 36,59% (1.500 điểm tự phân cần trùng sinh từ 22 lần, hay dòng đồ và Kinh mạch để vượt 999 điểm tổng).
+
+| Tiềm năng | Tác dụng | Hệ số | 350 điểm | 650 điểm | 1.500 điểm |
+|---|---|---|---|---|---|
+| Khí Hải (`khihai`), hồi phục | nội lực | +6 mỗi điểm | +2.100 | +3.900 | +9.000 |
+| | hồi nội lực mỗi giây | +0,05 mỗi điểm | +17,5 | +32,5 | +75 |
+| | hồi phục nhận được (chuyển từ Ý Chí) | trần 80% | +9,49% | +16% | +29,27% |
+| Ý Chí (`ychi`), chống hiệu ứng | kháng khống chế | trần 70% | 8,31% | 14% | 25,61% |
+| | rút ngắn thời gian dính hiệu ứng xấu (mới) | trần 50% | 5,93% | 10% | 18,29% |
+| | kháng ngũ hành | trần 30% | 3,56% | 6% | 10,98% |
+| | giảm sát thương độc | trần 50% | 5,93% | 10% | 18,29% |
+| Linh Thức (`linhthuc`, tên tạm), tăng hiệu ứng | tỉ lệ gây hiệu ứng của chiêu, khắc thẳng kháng khống chế | trần 70% | 8,31% | 14% | 25,61% |
+| | kéo dài thời gian hiệu ứng mình gây ra | trần 50% | +5,93% | +10% | +18,29% |
+| | xuyên kháng ngũ hành của mục tiêu | trần 30% | 3,56% | 6% | 10,98% |
+| Thân Ảnh (`thananh`, tên tạm), né và kháng né | né tránh, bằng nửa một điểm Thân Pháp | +0,5 mỗi điểm | +175 | +325 | +750 |
+| | chính xác, bằng nửa một điểm Linh Hoạt | +0,425 mỗi điểm | +148,75 | +276,25 | +637,5 |
+| | giảm sát thương chí mạng phải nhận | trần 50% | 5,93% | 10% | 18,29% |
+
+Đã bỏ theo danh sách: giảm hồi chiêu của Khí Hải (chủ dự án dặn rõ) và tốc tích tài nguyên `resGain` của Khí Hải (không chỗ nào đọc); hồi phục nhận được của Ý Chí (chuyển sang Khí Hải).
+
+Chỗ tính trong combat (đã kiểm từng khóa ngày 29/12/2026; người chơi, người chơi ảo, đấu thủ, đồng đội, thú triệu hồi chép chỉ số người chơi đều qua cùng đường; quái không có tiềm năng nên để 0 và mọi số giữ nguyên khi không có điểm, chuỗi RNG không đổi):
+
+- `healIn`: trước chỉ người chơi (HealPlayer); nay thêm chiêu hồi của đồng đội tổ đội (theo người được hồi) và chiêu hồi của đấu thủ lôi đài.
+- `ccRes`: Game.CcResist (choáng, định thân) và Knock (đánh lui), có từ trước. Linh Thức `Stats.EffHit` của người tung trừ thẳng vào phần kháng này (cả làm chậm), không dưới 0; miễn hẳn của tăng sức không bị trừ.
+- `EffHit` còn nhân 1 + EffHit vào mọi chỗ gieo xác suất hiệu ứng xấu của chiêu (`Game.ProcP`: chiêu người chơi, tầng chiêu, đạn và vùng, hiệu ứng thứ hai, người chơi ảo PK, đấu thủ).
+- `EffDur`, `CcDur` (mới): `Game.DebuffDurK` trong PutDebuff, thời gian = gốc × (1 + kéo dài của người tung − rút ngắn của người chịu), không dưới 0,3; ấn chờ giữ nguyên. Cùng trần 50% nên cùng số điểm thì triệt tiêu.
+- `eleRes`: kháng hệ trong Game.Hit, có từ trước; `ResPen` (mới) của người đánh trừ vào kháng hệ của người bị đánh, không hạ kháng xuống dưới 0.
+- `dotRed`: trước chỉ người chơi và đấu thủ lôi đài; nay mọi người có chỉ số.
+- `dodgeR`: điểm né trước đòn quái (chính xác của quái / (chính xác + né), có từ trước). `accR` của người chơi và phe người chơi hiện không có chỗ dùng, vì luật JX2 đo được là người đánh luôn trúng, cả lôi đài theo chủ dự án 26/12/2026; phần chính xác của Thân Ảnh chỉ hiện ở bảng Nhân vật cho tới khi có luật đánh trượt giữa người với người.
+- `CritDRes`: Game.Hit trừ vào phần cộng thêm của đòn bạo kích, có từ trước (Thương Hải Châu); Thân Ảnh cộng đường cong vào phần dòng đồ.
+
+Auto và người chơi ảo chia điểm [Đ]:
+
+- `Skills.CombatRatio`: mỗi tiềm năng mới trọng số 0,3 (tỉ lệ nhánh là chính 3, phụ 2 hoặc 1); nhánh nội công thêm 0,3 cho Khí Hải, nhánh cận chiến thêm 0,3 cho Ý Chí, nhánh đánh xa thêm 0,3 cho Thân Ảnh, nhánh có từ một phần tư chiêu chủ động gây choáng, định thân, ngủ, câm, làm chậm hay độc thêm 0,3 cho Linh Thức.
+- `Skills.AttrSplit` (auto, nút thử, người chơi ảo giang hồ, đồng đội tổ đội): bốn tiềm năng mới chỉ nhận điểm khi tiềm năng chính đã tới trần mềm 350 (hay trần tự phân nếu thấp hơn), nên đầu game và sim 64 giờ (dưới cấp 61) chia y như cũ; sau đó mỗi điểm vào tiềm năng thiếu nhất so với trọng số, tiềm năng mới không bị trần mềm giữ lại.
+- `Chars.BuildFighter` (người chơi ảo chiến trường, lôi đài, giang hồ có bộ não): tiềm năng chính tới đầy, Dẻo Dai bản trâu, rồi khi tiềm năng chính đã tới 350 thì tiềm năng phụ lên trước tới hai phần ba tiềm năng chính, phần còn lại chia tham giữa tiềm năng phụ (trọng số 2) và bốn tiềm năng mới.
+- Tẩy Tủy Đơn, Tẩy Tủy Linh Đơn chọn được cả bốn tiềm năng mới. Bảng Nhân vật và bảng tiềm năng của Lõi Tiểu Thế Giới có đủ chín tiềm năng.
+
+Save: không đổi cấu trúc. `c.Attr` là bảng, save cũ thiếu khóa `linhthuc`, `thananh` thì đọc ra 0, cộng điểm lần đầu thì có khóa. `Attrs.ATTR_IDS` thêm hai khóa ở cuối để chỉ số mảng của tám tiềm năng cũ không đổi; dòng "Tất cả thuộc tính" bản Cao vẫn chỉ vào tám tiềm năng cũ.

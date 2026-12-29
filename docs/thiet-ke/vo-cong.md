@@ -109,7 +109,7 @@ Mỗi cấp được điểm tiềm năng (mục 3) để cộng vào 8 loại d
 | **Ý Chí** | bão hòa | không có | Kháng khống chế (70%); giảm sát thương độc, thiêu đốt, chảy máu (50%); kháng cả 5 hệ (+30%); hồi phục nhận được từ thuốc và chiêu (+80%) |
 | **May Mắn** | bão hòa | không có | Lên tầng 2 (35%); lên tầng 3 (15%) khi tung chiêu (mục 6); tỉ lệ rơi đồ (+200%); lượng tiền rơi (+200%); tỉ lệ rơi linh thạch (+100%); phẩm chất đồ rơi (hệ số may tới ×3) |
 
-Khí Hải tính hai phần riêng: nội lực và hồi nội lực cộng thẳng; giảm hồi chiêu và tốc tích Tụ Khí, Sát Khí đi theo đường tiệm cận, nên trùng sinh nhiều lần cũng không thể tung chiêu không có hồi chiêu.
+Từ 29/12/2026 Khí Hải, Ý Chí tự phân được, thêm Linh Thức, Thân Ảnh, và tác dụng của bốn tiềm năng này theo [tiem-nang.md](tiem-nang.md) mục 9 (Khí Hải bỏ giảm hồi chiêu, nhận hồi phục nhận được; Ý Chí thêm rút ngắn hiệu ứng xấu); bảng trên giữ để tra bản cũ. Khí Hải tính hai phần riêng: nội lực và hồi nội lực cộng thẳng; giảm hồi chiêu và tốc tích Tụ Khí, Sát Khí đi theo đường tiệm cận, nên trùng sinh nhiều lần cũng không thể tung chiêu không có hồi chiêu.
 
 ### Nhịp tiến tới trần (đã chốt)
 
