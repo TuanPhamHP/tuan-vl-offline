@@ -105,8 +105,8 @@ namespace LacKiem.Data
             ROW_TIME_S = "Sang tháng là thu hết hộp, nguyên liệu và bánh, cất kỹ mấy cũng thu.", ROW_USED = "Đã dùng", ROW_BOX = "Kiếm hộp",
             ROW_BOX_S = "Số trong ô là số hộp mỗi lần. Không giới hạn mỗi ngày.", ROW_COND = "Điều kiện", ROW_COND_V = "Cấp {0} trở lên mới đổi và dùng được bánh",
             ROW_COND_S = "Chưa đủ cấp vẫn nhặt và mở hộp được.";
-        /// <summary>Nhãn nguồn hộp (số đọc từ SRC_* nhân BOX_MUL)</summary>
-        public const string SRC_ONLINE = "Online {0} phút", SRC_DUN = "Mỗi ải phó bản", SRC_TNT = "Mỗi ải Thái Nhất Tháp", SRC_SECT = "Trả việc sư môn",
+        /// <summary>Nhãn nguồn hộp (số đọc từ SRC_* nhân BOX_MUL; riêng Thương Hội là ThuongHoi.SK_BOX, không nhân)</summary>
+        public const string SRC_ONLINE = "Online {0} phút", SRC_DUN = "Mỗi ải phó bản", SRC_TNT = "Mỗi ải Thái Nhất Tháp", SRC_SECT = "Trả việc sư môn", SRC_TH = "Trả việc Thương Hội",
             SRC_CT = "Chiến trường", SRC_CT_WIN = "Chiến trường, thắng", SRC_WB_KILL = "Tự tay hạ boss", SRC_WB_SMALL = "Đại Chiến Bảo Hạp",
             SRC_WB_BIG = "Rương Vàng", SRC_PLANT = "Thu hoạch cây", SRC_PLANT_BIG = "Thu hoạch Bồ Đề Rụng Vàng";
         /// <summary>Nhãn trên tranh và câu tình trạng ở chân thẻ (chọn dòng đầu tiên đúng)</summary>

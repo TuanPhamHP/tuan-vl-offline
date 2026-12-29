@@ -1,6 +1,7 @@
 // Chuỗi nhiệm vụ Thương Hội "Vì triều đình cống hiến sức lực" (任务链 11, docs/thiet-ke/su-gia-thuong-hoi.md mục 3): Chủ thương hội ở bảy thành,
 // theo script task/tasklink/business_link_head.lua và bảng chain_task (Data/ThuongHoiGen.cs). Luật ở Sim/Game.ThuongHoi.cs; tiến độ nằm
-// trong c.Mats (không đổi hình dạng save).
+// trong c.Mats (không đổi hình dạng save). Chủ dự án chốt 29/12/2026: tiền mỗi lần trả nhân MONEY_MUL, thêm LST linh thạch và SK_BOX Hộp Quà
+// Sự Kiện, không thu Nữ Oa Bảo Hạp, tìm bãi theo mẫu NPC engine đếm, mở việc báo tin cho người ngoài thành.
 using System;
 using System.Collections.Generic;
 
@@ -22,17 +23,23 @@ namespace LacKiem.Data
         public const double CANCEL_FAME = 5;
         /// <summary>Tiền thêm mỗi lần trả theo bậc cấp (tbCheck_Award, Earn): 73–76 là 10.000, 77–95 là 15.000, từ 96 là 20.000 đồng JX2</summary>
         public static double EarnOf(double lvl) => lvl <= 76 ? 10000 : lvl <= 95 ? 15000 : 20000;
-        /// <summary>Tiền mỗi lần trả, đồng JX2: cột Money của prize_form_11 theo cấp (từ 99 lấy cấp 99) cộng EarnOf</summary>
+        /// <summary>Tiền mỗi lần trả theo server, đồng JX2: cột Money của prize_form_11 theo cấp (từ 99 lấy cấp 99) cộng EarnOf</summary>
         public static double MoneyJx2(double lvl)
         {
             var m = ThuongHoiGen.MONEY; int i = (int)Math.Max(0, Math.Min(m.Length - 1, Math.Floor(lvl)));
             return m[i] + EarnOf(lvl);
         }
+        /// <summary>Tiền mỗi lần trả nhân MONEY_MUL so với server, cả phần cột Money lẫn phần EarnOf (chủ dự án chốt 29/12/2026)</summary>
+        public const double MONEY_MUL = 3;
+        /// <summary>Tiền mỗi lần trả trong game, Đồng: MoneyJx2 nhân MONEY_MUL, quy sang Đồng như cửa hàng NPC (HanhCuoc.JX)</summary>
+        public static double MoneyOf(double lvl) => LacKiem.Core.Js.Round(MoneyJx2(lvl) * MONEY_MUL * HanhCuoc.JX);
+        /// <summary>Linh thạch thường (không khóa, c.LsT) thêm mỗi lần trả; server không có (chủ dự án chốt 29/12/2026)</summary>
+        public const double LST = 2;
         /// <summary>
-        /// Nữ Oa Bảo Hạp phải nộp ở lần nhận đầu mỗi ngày theo bậc cấp (tbCheck_Award, TSK_CHECK_BAOHAP): 73–76 là 5, 77–95 là 8, từ 96 là 9.
-        /// Server còn thử trừ thêm chừng đó hộp ở mỗi lần nhận sau nếu còn đủ; game chỉ thu một lần mỗi ngày [Đ]
+        /// Hộp Quà Sự Kiện mỗi lần trả (ksgvn/autoexec/ksg_system_listener.lua _ksg_onActivityFinish_ThuongHoi: DropEventBox(2)), trao đúng số
+        /// này, không nhân SuKienThang.BOX_MUL như các nguồn hộp khác (chủ dự án chốt 29/12/2026)
         /// </summary>
-        public static double BaoHapOf(double lvl) => lvl <= 76 ? 5 : lvl <= 95 ? 8 : 9;
+        public const double SK_BOX = 2;
         /// <summary>Độ khó theo cấp (entrance_level_11): độ khó cao nhất có cấp mở không quá cấp nhân vật</summary>
         public static int Diff(double lvl)
         {
@@ -42,18 +49,13 @@ namespace LacKiem.Data
         /// <summary>Chỉ số của độ khó trong các bảng W (độ khó dưới D0 dùng cột đầu)</summary>
         public static int Col(double lvl) => Math.Max(0, Math.Min(ThuongHoiGen.W_KILL.Length - 1, Diff(lvl) - ThuongHoiGen.D0));
 
+        // Việc hạ quái tìm bãi trong map của việc theo mẫu NPC engine đếm (ThKillDef.Model, rồi ThKillDef.Camp theo event_killnpc.txt), không theo
+        // tên hiển thị của kill_monster_11.txt (Đông Hải Thủy Tộc là mẫu Ngư Quái1, Hắc Phong Kiếm Khách là Thương Tà, Oa Quốc Lãng Nhân và Hải
+        // Tặc là Oa Khấu4, Oa Khấu3, Khôi Lỗi Độc nhân là Hình nhân); nhờ vậy đủ 22 việc của độ khó 15–20 như server (chủ dự án chốt 29/12/2026).
+
         /// <summary>
-        /// Tên quái của bảng server khác tên bãi của game (bảng NPC client đổi tên): tra thêm tên này. Việc mà map của game không có bãi tên
-        /// đó (Đông Hải Thủy Tộc, Hắc Phong Kiếm Khách, Oa Quốc Lãng Nhân, Hải Tặc, Khôi Lỗi Độc nhân) thì không giao [Đ]
-        /// </summary>
-        public static readonly Dictionary<string, string> MOB_ALIAS = new Dictionary<string, string>
-        {
-            ["Tỳ Bà Tiên Tử"] = "Nữ Tỳ Bà tiên", ["Tiêu Tiên Tử"] = "Nữ Tiêu tiên", ["Tản Tiên Tử"] = "Nữ tản tiên", ["Cầm Tiên Tử"] = "Nữ cầm tiên",
-            ["Địch tiên Tử"] = "Nữ Địch tiên", ["Kiếm tiên Tử"] = "Nữ Kiếm tiên", ["Vệ sĩ phản quân"] = "Phản quân vệ binh",
-        };
-        /// <summary>
-        /// Tên NPC của bảng server khác tên NPC thành của game (Jx2Npcs.NPC_BY_NAME): tra thêm tên này. NPC không có trong thành của game (người
-        /// ở các phái) thì không giao việc báo tin cho họ [Đ]
+        /// Tên NPC của bảng server khác tên NPC của game (Jx2Npcs.NPC_BY_NAME): tra thêm tên này. Việc báo tin giao cho người ở mọi map như server,
+        /// cả map phái và map ngoài thành (chủ dự án chốt 29/12/2026); người mà game chưa có ở map đó thì không giao [Đ]
         /// </summary>
         public static readonly Dictionary<string, string> NPC_ALIAS = new Dictionary<string, string>
         {
@@ -62,8 +64,11 @@ namespace LacKiem.Data
             ["Vệ binh thành môn"] = "Vệ binh cổng thành", ["Chủ Tiệm vũ khí"] = "Chủ tiệm vũ khí",
         };
 
-        /// <summary>Khóa c.Mats: ngày của bộ đếm; số lần đã trả và hủy hôm nay; loại việc đang giữ (0 không có, 1 hạ quái, 2 báo tin); chỉ số việc trong ThuongHoiGen; tiến độ; ngày đã nộp Nữ Oa Bảo Hạp</summary>
-        public const string K_DAY = "th_ngay", K_N = "th_lan", K_KIND = "th_loai", K_ID = "th_viec", K_PROG = "th_n", K_BH = "th_bao_hap";
+        /// <summary>
+        /// Khóa c.Mats: ngày của bộ đếm; số lần đã trả và hủy hôm nay; loại việc đang giữ (0 không có, 1 hạ quái, 2 báo tin); chỉ số việc trong
+        /// ThuongHoiGen; tiến độ. Khóa "th_bao_hap" của bản trước (ngày đã nộp Nữ Oa Bảo Hạp) không còn dùng, save cũ giữ cũng không sao
+        /// </summary>
+        public const string K_DAY = "th_ngay", K_N = "th_lan", K_KIND = "th_loai", K_ID = "th_viec", K_PROG = "th_n";
         public const int KILL = 1, TALK = 2;
 
         /// <summary>Lời Chủ thương hội (business_entrance, intro_new_task, exit_dialog)</summary>
@@ -73,7 +78,6 @@ namespace LacKiem.Data
         public const string SAY_DONE = "Ngươi vì nước xả thân, vì dân cứu nạn thật là đại ân đại đức!";
         public const string SAY_WEAK = "Năng lực của ngươi còn kém lắm, đợi đến cấp 73, gia nhập hệ phái, có đủ điểm danh vọng và sư môn hãy quay lại cống hiến sức lực cũng chưa muộn.";
         public const string SAY_FULL = "Hôm nay ngươi đã làm đủ nhiệm vụ rồi, ngày mai lại đến nhé!";
-        public const string SAY_BAOHAP = "Đại hiệp không mang theo đủ số lượng Nữ Oa Bảo Hạp để nhận nhiệm vụ!";
         public const string SAY_CANCEL = "Hủy nhiệm vụ lần này sẽ bị trừ đi 5 điểm danh vọng! Bằng hữu hãy suy nghĩ kỹ nhé!";
         public const string SAY_LOWFAME = "Điểm danh vọng hiện tại của ngươi quá thấp, không thể hủy nhiệm vụ lần này!";
     }

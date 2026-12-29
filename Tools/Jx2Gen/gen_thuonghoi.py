@@ -3,9 +3,13 @@
 #                                          báo tin (tên quái, tên NPC theo bảng server, map, số con, tỉ trọng theo độ khó, lời việc)
 # Chỉ lấy độ khó 15 tới 20 (cấp 70 trở lên), vì Chủ thương hội chỉ giao việc từ cấp 73 (business_link_head.lua accept_new_task).
 # Nguồn: bảng RỜI của server JX2 offline (extract/server/settings/task): chain_task/entrance_level_11.txt, prize_form_11.txt,
-# task_type_distributing_11.txt, kill_monster_11.txt, send_mail_11.txt, event_killnpc.txt (số con phải hạ), event_talknpc.txt (map của NPC).
+# task_type_distributing_11.txt, kill_monster_11.txt, send_mail_11.txt, event_killnpc.txt (số con phải hạ và mẫu NPC engine thật sự đếm,
+# cột "ID gốc Npc"), event_talknpc.txt (map của NPC); npcs.txt (tên tài nguyên của mẫu NPC) và catalog/npc.json của jx2-assets (model của
+# tài nguyên đó). Tên hiển thị ở kill_monster_11.txt (Đông Hải Thủy Tộc, Hắc Phong Kiếm Khách…) khác tên mẫu engine đếm (Ngư Quái1, Thương
+# Tà…), nên game tìm bãi theo model rồi theo tên mẫu (bỏ số đuôi), không theo tên hiển thị (chủ dự án chốt 29/12/2026).
 # Chữ trong bảng giải mã từng ô (TCVN3 hay GBK) bằng tools/rules/common.py của jx2-assets.
 # Chạy: python3 -I Tools/Jx2Gen/gen_thuonghoi.py [thư mục server] [thư mục jx2-assets]
+import json
 import os
 import re
 import sys
@@ -38,6 +42,14 @@ def num(s):
         return 0
 
 
+def model_key(e):
+    """Khóa model như Look.Model của game (gen_npcs.py): thư mục sau image, tên lưới, tên mtl (chữ thường), ví dụ enemy_033_033b_033d"""
+    if not e or not e.get('mesh') or not e.get('mtl'):
+        return ''
+    b = lambda p: os.path.splitext(p.split('\\')[-1])[0].lower()
+    return '_'.join(e['dir'].split('\\')[2:]) + '_' + b(e['mesh']) + '_' + b(e['mtl'])
+
+
 def table(name):
     r = rows(os.path.join(CHAIN, name))
     return r[0], r[1:]
@@ -55,6 +67,12 @@ def main():
     kev = {r[0].strip(): r for r in rows(os.path.join(TASK, 'event_killnpc.txt'))[1:]}
     tev = {r[0].strip(): r for r in rows(os.path.join(TASK, 'event_talknpc.txt'))[1:]}
 
+    # Mẫu NPC (cột đầu npcs.txt, như "Oa Khấu4") ra tên tài nguyên (cột 10, như 倭寇4), tên tài nguyên ra model (catalog/npc.json)
+    res = {r[0].strip(): r[10].strip() for r in rows(os.path.join(SRV, 'npcs.txt'))[1:] if len(r) > 10 and r[0].strip()}
+    cat = {}
+    for e in json.load(open(os.path.join(ROOT, 'catalog', 'npc.json'), encoding='utf-8')):
+        cat.setdefault(e['name'], e)
+
     kills = []
     _, km = table('kill_monster_11.txt')
     for r in km:
@@ -63,8 +81,11 @@ def main():
             continue
         e = kev.get(r[2].strip())
         n = num(e[5]) if e else 10
-        kills.append('            new ThKillDef { Id = "%s", Mob = %s, Map = "jx%d", N = %d, W = new double[] { %s }, Title = %s, Text = %s },'
-                     % (r[0].strip(), cs(r[1]), num(r[3]), n, ', '.join(map(str, w)), cs(r[27]), cs(r[28])))
+        tpl = e[7].strip() if e and len(e) > 7 else ''
+        camp = re.sub(r'\d+$', '', tpl).strip()
+        model = model_key(cat.get(res.get(tpl, '')))
+        kills.append('            new ThKillDef { Id = "%s", Mob = %s, Camp = %s, Model = "%s", Map = "jx%d", N = %d, W = new double[] { %s }, Title = %s, Text = %s },'
+                     % (r[0].strip(), cs(r[1]), cs(camp), model, num(r[3]), n, ', '.join(map(str, w)), cs(r[27]), cs(r[28])))
     talks = []
     _, sm = table('send_mail_11.txt')
     for r in sm:
@@ -83,8 +104,11 @@ def main():
     out.append('// Luật, lời NPC, cách chọn việc ở Data/ThuongHoi.cs và Sim/Game.ThuongHoi.cs.')
     out.append('namespace LacKiem.Data')
     out.append('{')
-    out.append('    /// <summary>Việc hạ quái: tên quái theo bảng server (game tra bãi cùng tên ở map Map), số con, tỉ trọng theo độ khó 15 tới 20, tên và lời việc</summary>')
-    out.append('    public sealed class ThKillDef { public string Id, Mob, Map, Title, Text; public int N; public double[] W; }')
+    out.append('    /// <summary>')
+    out.append('    /// Việc hạ quái: tên hiển thị theo kill_monster_11.txt (Mob), tên mẫu NPC engine đếm theo event_killnpc.txt đã bỏ số đuôi (Camp), khóa model')
+    out.append('    /// của mẫu đó (Model, như Look.Model của game), map, số con, tỉ trọng theo độ khó 15 tới 20, tên và lời việc')
+    out.append('    /// </summary>')
+    out.append('    public sealed class ThKillDef { public string Id, Mob, Camp, Model, Map, Title, Text; public int N; public double[] W; }')
     out.append('    /// <summary>Việc báo tin: tên NPC theo bảng server (game tra NPC cùng tên ở map Map), tỉ trọng theo độ khó 15 tới 20, lời việc, câu nói với NPC, lời NPC đáp</summary>')
     out.append('    public sealed class ThTalkDef { public string Id, Npc, Map, Text, Ask, Reply; public double[] W; }')
     out.append('')

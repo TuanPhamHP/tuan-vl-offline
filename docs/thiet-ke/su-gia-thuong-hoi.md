@@ -15,7 +15,9 @@ Chủ dự án giao ngày 27/12/2026: làm theo server JX2 hai việc lặp mỗ
 | `script/online_activites/award.lua`, `shimen_tier4/tier4.lua` | Thưởng kèm: Võ Lâm Hoàng Kim Lệnh 2/1/30284 |
 | `script/task/tasklink/business_link_head.lua` | Chuỗi việc Thương Hội: điều kiện, 60 lần mỗi ngày, thưởng, hủy việc |
 | `script/vng/config/vng_feature.lua` | `CFG_NhiemVuThuongHoi = 0`: bản Việt đang tắt chuỗi này |
-| `settings/task/chain_task/*_11.txt`, `event_killnpc.txt`, `event_talknpc.txt` | Bảng việc của chuỗi 11: cấp ra độ khó, tiền theo cấp, tỉ trọng loại việc, việc hạ quái, việc báo tin |
+| `settings/task/chain_task/*_11.txt`, `event_killnpc.txt`, `event_talknpc.txt` | Bảng việc của chuỗi 11: cấp ra độ khó, tiền theo cấp, tỉ trọng loại việc, việc hạ quái (cột "ID gốc Npc" của `event_killnpc.txt` là mẫu NPC engine đếm), việc báo tin |
+| `npcs.txt` (cột 10), `~/personal/jx2-assets/catalog/npc.json` | Tên tài nguyên và model của mẫu NPC, để tìm đúng bãi của việc hạ quái |
+| `script/ksgvn/autoexec/ksg_system.lua` dòng 113, `ksg_system_listener.lua` dòng 254–256 | Hộp Quà Sự Kiện mỗi lần trả việc Thương Hội (`DropEventBox(2)`) |
 | `script/pop/npc_shanghuilianmeng.lua`, `pop/2012/npc_shanghuilianmeng.lua`, `pop/npc_openman.lua`, `settings/pop/pop_data.txt` | Danh vọng Liên Minh Thương Hội (xem mục 3.4) |
 
 ## 2. Võ Lâm Sứ Giả
@@ -50,22 +52,23 @@ Chủ dự án giao ngày 27/12/2026: làm theo server JX2 hai việc lặp mỗ
 - Mỗi ngày 60 lần; lần đếm lúc trả việc và lúc hủy việc **[S]**. Qua ngày thì đếm lại **[S]**.
 - Việc gieo như `SelectRandomTask(11)`: độ khó theo cấp (cấp 70 là độ khó 15, mỗi 5 cấp thêm một, từ 95 là 20); loại việc theo tỉ trọng của độ khó (thu vật phẩm 2.000, hạ quái 4.000, báo tin 4.000); trong loại thì theo tỉ trọng của từng việc **[S]**.
 - Việc thu vật phẩm ở độ khó 15–20 là mua hàng ở Thương nhân Tây Vực (cửa hàng 88) mà game chưa có, nên bỏ loại này, còn lại hạ quái và báo tin chia đôi **[Đ]**.
-- Việc hạ quái: hạ 5 hay 10 con (theo `event_killnpc.txt`) ở bãi cùng tên trong map của bảng **[S]**. Tên quái của bảng server khác tên bãi của game thì tra bảng đổi tên (`ThuongHoi.MOB_ALIAS`); việc mà map không có bãi tên đó thì không giao **[Đ]**.
-- Việc báo tin: tới gặp một người trong thành **[S]**. Tên NPC khác tên của game thì tra `ThuongHoi.NPC_ALIAS`; người ở các phái (không phải thành) thì không giao **[Đ]**.
-- **Thưởng mỗi lần trả**: tiền theo cột Money của `prize_form_11.txt` cộng 10.000 (cấp 73–76), 15.000 (77–95) hay 20.000 (từ 96) đồng JX2, quy sang Đồng như cửa hàng (`HanhCuoc.JX`) **[S]**. Danh vọng chung: cộng 2 theo cột Honor của `prize_form_11.txt` **[Đ]** (engine `FinishTaskStep` không đọc được, đoán cột Honor là danh vọng), trừ 3 khi hôm nay đã trả dưới 40 lần, từ đó trừ 5 **[S]**. Như vậy mỗi lần trả mất 1 hay 3 danh vọng.
+- Việc hạ quái: hạ 5 hay 10 con (theo `event_killnpc.txt`) ở bãi của mẫu NPC mà engine đếm, trong map của bảng **[S]**. Tên ở `kill_monster_11.txt` chỉ là tên hiển thị, khác mẫu engine đếm (cột "ID gốc Npc" của `event_killnpc.txt`): Đông Hải Thủy Tộc là Ngư Quái1, Hắc Phong Kiếm Khách là Thương Tà, Oa Quốc Lãng Nhân là Oa Khấu4, Hải Tặc là Oa Khấu3, Khôi Lỗi Độc nhân là Hình nhân. Bản trước tìm theo tên hiển thị nên bỏ năm việc này. **Chủ dự án chốt 29/12/2026** tìm theo mẫu: `gen_thuonghoi.py` ghi thêm tên mẫu đã bỏ số đuôi (`ThKillDef.Camp`) và khóa model của mẫu (`ThKillDef.Model`, qua cột 10 của `npcs.txt` và `catalog/npc.json`); game chọn bãi đúng model trước (phân biệt hai bãi Oa Khấu ở Đông Hải Hải Tân 2), rồi bãi đúng tên mẫu, rồi đúng tên hiển thị. Đủ 22 việc của độ khó 15–20 như server, bỏ bảng đổi tên quái `MOB_ALIAS`. Map có hai bãi cùng tên thì dòng việc ghi thêm cấp bãi ("Hạ 10 Oa Khấu cấp 62 ở Đông Hải Hải Tân 2") **[Đ]**.
+- Việc báo tin: tới gặp một người ở map của bảng, đúng tỉ trọng server **[S]**. Tên NPC khác tên của game thì tra `ThuongHoi.NPC_ALIAS`. **Chủ dự án chốt 29/12/2026** mở cả người ở map phái và map ngoài thành như server (bản trước chỉ giao người trong bảy thành); người mà game chưa có ở map đó thì vẫn không giao **[Đ]**. Hiện giao được 58 việc ngoài thành, trong đó 34 ở map phái.
+- **Thưởng mỗi lần trả** (**chủ dự án chốt 29/12/2026**): tiền bằng ba lần server, tức (cột Money của `prize_form_11.txt` theo cấp cộng 10.000 ở cấp 73–76, 15.000 ở 77–95, 20.000 từ 96 đồng JX2) × `ThuongHoi.MONEY_MUL` = 3, quy sang Đồng như cửa hàng (`HanhCuoc.JX`, `ThuongHoi.MoneyOf`); thêm `ThuongHoi.LST` = 2 linh thạch thường (không khóa, server không có); thêm `ThuongHoi.SK_BOX` = 2 Hộp Quà Sự Kiện theo `ksg_system_listener.lua`, trao đúng 2 hộp qua `SktGiveN`, không nhân hệ số `SuKienThang.BOX_MUL` = 3 như các nguồn hộp khác. Ví dụ cấp 80: 680.602 Đồng (khoảng 664 bạc), cấp 90: 693.934 Đồng.
+- Danh vọng chung mỗi lần trả: cộng 2 theo cột Honor của `prize_form_11.txt` **[Đ]** (engine `FinishTaskStep` không đọc được, đoán cột Honor là danh vọng; ở các chuỗi sư môn, cột Popur mới là điểm cống hiến sư môn), trừ 3 khi hôm nay đã trả dưới 40 lần, từ đó trừ 5 **[S]**. Như vậy mỗi lần trả mất 1 hay 3 danh vọng, cả ngày 60 lần mất 100.
 - Hủy việc: trừ 5 danh vọng và mất một lần; danh vọng dưới 5 thì không hủy được **[S]**.
-- Lần nhận đầu mỗi ngày nộp Nữ Oa Bảo Hạp: 5 hộp (cấp 73–76), 8 (77–95), 9 (từ 96) **[S]** (món của `ngoi-sao-bao-hap.md`). Script còn thử trừ thêm chừng đó hộp ở mỗi lần nhận sau nếu còn đủ; game chỉ thu một lần mỗi ngày **[Đ]**.
-- Bỏ "Đưa ta đến nơi làm nhiệm vụ" (dịch chuyển miễn phí); game dùng nút Tới nơi **[Đ]**.
+- **Không thu Nữ Oa Bảo Hạp** (**chủ dự án chốt 29/12/2026**): server bắt nộp 5, 8 hay 9 hộp khi nhận việc (`business_link_head.lua` dòng 126–143, `tbCheck_Award`); game bỏ hẳn bước này, kể cả lần nhận đầu mỗi ngày. Khóa `th_bao_hap` trong `c.Mats` của save cũ không còn dùng.
+- Bỏ "Đưa ta đến nơi làm nhiệm vụ" (dịch chuyển miễn phí); game dùng nút Tới nơi, tới được cả người nhận tin ngoài thành **[Đ]**.
 
 ### 3.2 Chỗ cắm vào game
 
-- Bảng việc sinh bằng `python3 -I Tools/Jx2Gen/gen_thuonghoi.py` ra `Assets/Game/Core/Data/ThuongHoiGen.cs` (22 việc hạ quái, 263 việc báo tin của độ khó 15–20). Luật ở `Data/ThuongHoi.cs`, `Sim/Game.ThuongHoi.cs`, tiến độ trong `c.Mats` (khóa `th_*`), RNG riêng `thRng`.
+- Bảng việc sinh bằng `python3 -I Tools/Jx2Gen/gen_thuonghoi.py` ra `Assets/Game/Core/Data/ThuongHoiGen.cs` (22 việc hạ quái kèm mẫu và model engine đếm, 263 việc báo tin của độ khó 15–20). Luật ở `Data/ThuongHoi.cs`, `Sim/Game.ThuongHoi.cs`, tiến độ trong `c.Mats` (khóa `th_*`), RNG riêng `thRng`. Linh thạch cộng thẳng `c.LsT`; hộp qua `Game.SktGiveN`.
 - Hộp thoại ở `HudSuGia.cs` (Chủ thương hội có vai `null`, nhận diện qua `ThuongHoi.IsNpc`); dòng "Nhiệm vụ Thương Hội" ở tab Nhiệm vụ, mục Hằng ngày.
 - Danh vọng giảm đi qua `FameAdd` riêng; `GainFame` vẫn chỉ cộng.
 
 ### 3.3 Số việc game giao được
 
-Ở mỗi độ khó 15–20 có từ 4 việc hạ quái và từ 100 việc báo tin game giao được (`SuGiaTests.DuLieu` kiểm).
+Cả 22 việc hạ quái đều có bãi (ở mỗi độ khó 15–20 có từ 8 việc), từ 100 việc báo tin mỗi độ khó, ít nhất 20 việc báo tin ở map phái (`SuGiaTests.DuLieu`, `ThuongHoiViecMoi`, `AutoBaoTinMapPhai` kiểm).
 
 ### 3.4 Danh vọng Thương Hội
 
@@ -80,7 +83,7 @@ Vì vậy chuỗi việc Thương Hội của game chỉ đổi danh vọng chun
 ## 4. Giao diện
 
 - Võ Lâm Sứ Giả: hai hàng việc (cá nhân, tổ đội) với nút Nhận, Nộp, Dùng 2 Xu đổi phần thưởng, Hủy (bấm hai lần), dòng việc của hôm nay và thưởng. Việc cá nhân đang làm ghi số con đã hạ trên 60, có nút "Tới bãi …" khi loài có bãi ngoài và nút "Vào Thái Hư Huyễn Cảnh ở Thần Du Chân Nhân" (Tuyền Châu).
-- Chủ thương hội: nút Nhận việc (lần thứ n/60), Trả việc, Hủy bỏ nhiệm vụ (bấm hai lần, trừ 5 danh vọng), Giới thiệu, dòng thưởng và số lần hôm nay.
+- Chủ thương hội: nút Nhận việc (lần thứ n/60), Trả việc, Hủy bỏ nhiệm vụ (bấm hai lần, trừ 5 danh vọng), Giới thiệu, dòng thưởng (tiền, linh thạch, Hộp Quà Sự Kiện, danh vọng, đọc từ `Game.ThReward`) và số lần hôm nay. Bảng Thế Giới hiện linh thạch và hộp thành ô quà, tiền bằng chữ.
 - Hai việc đặt ở tab Nhiệm vụ, mục Hằng ngày của bảng Thế Giới, cạnh Việc sư môn và Đưa thư vì cùng là việc lặp mỗi ngày ở NPC thành, không phải phó bản hay hoạt động theo giờ.
 
 ## 5. Auto
@@ -89,7 +92,7 @@ Theo cách làm việc sư môn (công tắc `BotCfg.DailyJobs`, mặc định b
 
 - Việc cá nhân của Sứ Giả: nhận khi rảnh tay và bãi ngoài của loài hôm nay vừa sức, hạ đủ 60 con ở bãi đó rồi nộp; 15 phút rảnh tay mà không hạ thêm được con nào thì hủy. Auto không vào Thái Hư Huyễn Cảnh vì có vé và lượt riêng, nên ngày Phượng Hoàng (chỉ có trong Thái Hư) auto không nhận, và việc người chơi tự nhận mà auto không làm được thì auto để yên **[Đ]**.
 - Việc tổ đội cần vào Tàng Kiếm Sơn Trang mà auto không tự vào phó bản, nên auto không nhận **[Đ]**.
-- Thương Hội: nhận khi đủ điều kiện (cả Nữ Oa Bảo Hạp cho lần đầu trong ngày), báo tin hay hạ quái, xong thì trả. Bãi quá sức, không tới được người nhận tin hay 15 phút không nhích thì hủy (mất danh vọng như người chơi); hủy đủ 3 lần thì thôi nhận trong phiên.
+- Thương Hội: nhận khi đủ điều kiện, báo tin hay hạ quái, xong thì trả. Không còn chừa Nữ Oa Bảo Hạp (auto mở hết theo lượt ngày ở `Bot.NgoiSao.cs`). Người nhận tin ngoài thành thì thần hành tới map rồi đi bộ tới như NPC nhiệm vụ ngoài thành (`Bot.NgoaiThanh.cs`), làm trước việc cá nhân của Sứ Giả vì chỉ một chuyến ngắn; việc hạ quái chờ sau việc cá nhân của Sứ Giả thì chưa tính giờ bỏ việc. Bãi quá sức, không tới được người nhận tin, đường tới người nhận tin đi ngang bãi quá sức hay 15 phút không nhích thì hủy (mất danh vọng như người chơi); hủy đủ 3 lần thì thôi nhận trong phiên.
 - Sim 64 giờ không chạm hai việc này (cấp cao nhất khoảng 61).
 
 ## 6. Chưa chốt
@@ -100,3 +103,4 @@ Theo cách làm việc sư môn (công tắc `BotCfg.DailyJobs`, mặc định b
 - Hai mẫu quái Thái Hư "Luyện X", "Trang bị X" của server chưa có trong game (bản VNG dùng chung danh sách "Kinh nghiệm X"); có thêm thì ghi khóa vào `SgPersonal.ThuMobs`.
 - Không chạy sim cho lần sửa 28/12/2026 theo yêu cầu chủ dự án (việc nhiệm vụ).
 - Cột Honor của `prize_form_11.txt` có thật là danh vọng không: cần tra engine `FinishTaskStep`.
+- Đợt sửa 29/12/2026 (năm việc hạ quái, thưởng mới, bỏ Nữ Oa Bảo Hạp, báo tin ngoài thành) không chạy sim theo yêu cầu chủ dự án ngày 28/12 (việc nhiệm vụ).

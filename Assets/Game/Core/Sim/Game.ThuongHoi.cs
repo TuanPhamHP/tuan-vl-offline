@@ -1,7 +1,7 @@
 // Chuỗi nhiệm vụ Thương Hội (Data/ThuongHoi.cs, Data/ThuongHoiGen.cs, docs/thiet-ke/su-gia-thuong-hoi.md mục 3): Chủ thương hội ở bảy thành
-// giao từng việc "vì triều đình cống hiến sức lực": hạ quái hay báo tin cho một người trong thành, gieo theo độ khó của cấp như SelectRandomTask
-// của server. Trả ở Chủ thương hội nào cũng được, nhận tiền và đổi danh vọng; mỗi ngày tối đa 60 lần trả và hủy. Tiến độ ở c.Mats
-// (ThuongHoi.K_*); gieo việc bằng thRng riêng.
+// giao từng việc "vì triều đình cống hiến sức lực": hạ quái hay báo tin cho một người (trong thành, ở map phái hay map ngoài thành), gieo theo
+// độ khó của cấp như SelectRandomTask của server. Trả ở Chủ thương hội nào cũng được, nhận tiền, linh thạch, Hộp Quà Sự Kiện và đổi danh vọng;
+// mỗi ngày tối đa 60 lần trả và hủy. Tiến độ ở c.Mats (ThuongHoi.K_*); gieo việc bằng thRng riêng.
 using System;
 using System.Collections.Generic;
 using LacKiem.Core;
@@ -15,28 +15,39 @@ namespace LacKiem.Sim
         /// <summary>Bãi của từng việc hạ quái (theo chỉ số ThuongHoiGen.KILLS; null là game không có bãi đó), NPC của từng việc báo tin</summary>
         static CampDef[] thCamp; static string[] thNpc;
 
+        /// <summary>Look.Model của quái là model `key` của việc (dạng "jx2:&lt;khóa&gt;:&lt;tỉ lệ&gt;", khóa có thể thêm đuôi hoạt cảnh)</summary>
+        static bool ThModelIs(MobDef md, string key)
+        {
+            string m = md?.Look?.Model; if (string.IsNullOrEmpty(key) || m == null) return false;
+            string p = "jx2:" + key; return m.StartsWith(p + ":", StringComparison.OrdinalIgnoreCase) || m.StartsWith(p + "_", StringComparison.OrdinalIgnoreCase);
+        }
         static void ThResolve()
         {
             if (thCamp != null) return;
+            // Bãi của việc hạ quái: trong map của việc, ưu tiên bãi có đúng model của mẫu NPC engine đếm (phân biệt hai bãi cùng tên như Oa Khấu
+            // ở Đông Hải Hải Tân 2), rồi bãi đúng tên mẫu, cuối cùng bãi đúng tên hiển thị của bảng việc
             var ks = ThuongHoiGen.KILLS; var camps = new CampDef[ks.Length];
             for (int i = 0; i < ks.Length; i++)
             {
                 var m = World.MAP[ks[i].Map]; if (m?.Camps == null || m.Town == true) continue;
-                string want = ks[i].Mob.Trim(), alias = ThuongHoi.MOB_ALIAS.TryGetValue(want, out var a) ? a : null;
+                string camp = ks[i].Camp?.Trim(), shown = ks[i].Mob.Trim(); int best = 0;
                 foreach (var cp in m.Camps)
                 {
                     var md = World.MOBS[cp.Mob]; if (md == null || md.Boss == true) continue;
-                    if (string.Equals(md.Name, want, StringComparison.OrdinalIgnoreCase) || (alias != null && string.Equals(md.Name, alias, StringComparison.OrdinalIgnoreCase))) { camps[i] = cp; break; }
+                    int sc = ThModelIs(md, ks[i].Model) ? 3 : !string.IsNullOrEmpty(camp) && string.Equals(md.Name, camp, StringComparison.OrdinalIgnoreCase) ? 2
+                        : string.Equals(md.Name, shown, StringComparison.OrdinalIgnoreCase) ? 1 : 0;
+                    if (sc > best) { best = sc; camps[i] = cp; }
                 }
             }
+            // Người nhận tin ở mọi map có người đó như server (thành, map phái, map ngoài thành), trừ Chủ thương hội và Võ Lâm Sứ Giả
             var ts = ThuongHoiGen.TALKS; var npcs = new string[ts.Length];
             for (int i = 0; i < ts.Length; i++)
             {
-                if (!World.IsTown(ts[i].Map)) continue;
+                if (!World.MAP.Has(ts[i].Map)) continue;
                 string want = ts[i].Npc.Trim(), alias = ThuongHoi.NPC_ALIAS.TryGetValue(want, out var a) ? a : null; NpcDef hit = null;
                 foreach (var n in World.NpcsOf(ts[i].Map))
                 {
-                    if (ThuongHoi.IsNpc(n.Id) || n.Name == null) continue;
+                    if (ThuongHoi.IsNpc(n.Id) || SuGia.IsNpc(n.Id) || n.Name == null) continue;
                     if (string.Equals(n.Name, want, StringComparison.OrdinalIgnoreCase) || (alias != null && string.Equals(n.Name, alias, StringComparison.OrdinalIgnoreCase))) { hit = n; break; }
                     if (hit == null && n.Name.StartsWith(want, StringComparison.OrdinalIgnoreCase)) hit = n;
                 }
@@ -76,16 +87,15 @@ namespace LacKiem.Sim
 
         /// <summary>Đủ điều kiện nhận việc Thương Hội: cấp, đã vào phái, danh vọng, điểm sư môn</summary>
         public bool ThEligible() { var c = C; return c.Lvl >= ThuongHoi.LVL && c.Sect != "tanthu" && c.Fame >= ThuongHoi.FAME_NEED && Sumon.Pts >= ThuongHoi.SUMON_NEED; }
-        /// <summary>Hôm nay đã nộp Nữ Oa Bảo Hạp cho lần nhận đầu</summary>
-        public bool ThBaoHapPaid() => C.Mats[ThuongHoi.K_BH] == Economy.DayOf(C.Epoch);
-        /// <summary>Vì sao chưa nhận việc Thương Hội lúc này; null là nhận được. near: có xét chỗ đứng không</summary>
+        /// <summary>
+        /// Vì sao chưa nhận việc Thương Hội lúc này; null là nhận được. near: có xét chỗ đứng không. Không thu Nữ Oa Bảo Hạp như server
+        /// (tbCheck_Award) nữa (chủ dự án chốt 29/12/2026)
+        /// </summary>
         public string ThAcceptWhy(bool near = true)
         {
-            var c = C;
             if (!ThEligible()) return ThuongHoi.SAY_WEAK;
             if (ThKind() != 0) return "Đang có việc của Chủ thương hội, làm xong hay hủy rồi mới nhận tiếp.";
             if (ThDone() >= ThuongHoi.PER_DAY) return ThuongHoi.SAY_FULL;
-            if (!ThBaoHapPaid() && GoodsAll(NgoiSao.NU_OA) < ThuongHoi.BaoHapOf(c.Lvl)) return ThuongHoi.SAY_BAOHAP;
             if (near && !NearThuongHoi()) return "Lại gần Chủ thương hội để nhận việc.";
             return null;
         }
@@ -112,7 +122,6 @@ namespace LacKiem.Sim
         {
             if (Dead || ThAcceptWhy() != null) return false;
             ThDay(); if (!ThRoll()) { Log("Chủ thương hội: hôm nay không có việc nào hợp với ngươi.", "quest"); return false; }
-            if (!ThBaoHapPaid()) { double bh = ThuongHoi.BaoHapOf(C.Lvl); TakeGoods(NgoiSao.NU_OA, bh); C.Mats[ThuongHoi.K_BH] = Economy.DayOf(C.Epoch); Log($"Nộp {Js.Grp(bh)} {ItemLooks.Goods(NgoiSao.NU_OA)?.Name ?? "Nữ Oa Bảo Hạp"} cho Chủ thương hội, hôm nay nhận việc không phải nộp nữa.", "quest"); }
             Log("Chủ thương hội: " + ThTaskText(), "quest"); Emit(new QuestEvent()); Rev++; return true;
         }
         /// <summary>Lời việc đang giữ theo bảng server; rỗng khi không có việc</summary>
@@ -121,20 +130,31 @@ namespace LacKiem.Sim
             int k = ThKind(), i = ThIdx(); if (k == 0 || i < 0) return "";
             return k == ThuongHoi.KILL ? ThuongHoiGen.KILLS[i].Text : ThuongHoiGen.TALKS[i].Text;
         }
-        /// <summary>Mô tả ngắn việc đang giữ ("Hạ 10 Lưu Khấu ở Long Hổ động 1", "Báo tin cho Thủ khố ở Biện Kinh"); rỗng khi không có việc</summary>
+        /// <summary>
+        /// Mô tả ngắn việc đang giữ ("Hạ 10 Lưu Khấu ở Long Hổ động 1", "Báo tin cho Thủ khố ở Biện Kinh"); rỗng khi không có việc. Map có bãi
+        /// khác cùng tên quái (hai bãi Oa Khấu ở Đông Hải Hải Tân 2) thì ghi thêm cấp bãi để người chơi biết hạ con nào
+        /// </summary>
         public string ThTaskLabel()
         {
             int k = ThKind(), i = ThIdx(); if (k == 0 || i < 0) return "";
-            if (k == ThuongHoi.KILL) { var d = ThuongHoiGen.KILLS[i]; var cp = ThCampOf(i); return $"Hạ {Js.Grp(d.N)} {World.MOBS[cp?.Mob]?.Name ?? d.Mob} ở {World.MAP[d.Map]?.Name ?? d.Map}"; }
+            if (k == ThuongHoi.KILL)
+            {
+                var d = ThuongHoiGen.KILLS[i]; var cp = ThCampOf(i); string name = World.MOBS[cp?.Mob]?.Name ?? d.Mob, lv = "";
+                var m = World.MAP[d.Map];
+                if (cp != null && m?.Camps != null && m.Camps.Exists(x => x.Mob != cp.Mob && World.MOBS[x.Mob]?.Name == name)) lv = " cấp " + Js.Grp(cp.Lvl);
+                return $"Hạ {Js.Grp(d.N)} {name}{lv} ở {m?.Name ?? d.Map}";
+            }
             var t = ThuongHoiGen.TALKS[i]; string npc = ThNpcOf(i);
             return $"Báo tin cho {(npc != null ? Quests.NpcName(npc) : t.Npc)} ở {World.MAP[t.Map]?.Name ?? t.Map}";
         }
-        /// <summary>Tiền và danh vọng nếu trả lúc này (danh vọng là số đổi: cộng cột Honor, trừ 3 hay 5 của bản Việt)</summary>
-        public (double money, double fame) ThReward()
+        /// <summary>
+        /// Thưởng nếu trả lúc này: tiền (ThuongHoi.MoneyOf, nhân MONEY_MUL so với server), danh vọng là số đổi (cộng cột Honor, trừ 3 hay 5 của
+        /// bản Việt), linh thạch thường ThuongHoi.LST, Hộp Quà Sự Kiện ThuongHoi.SK_BOX (chủ dự án chốt 29/12/2026)
+        /// </summary>
+        public (double money, double fame, double lst, double box) ThReward()
         {
-            double money = Js.Round(ThuongHoi.MoneyJx2(C.Lvl) * HanhCuoc.JX);
             double fame = ThuongHoiGen.HONOR - (ThDone() < ThuongHoi.FAME_STEP ? ThuongHoi.FAME_COST : ThuongHoi.FAME_COST_HI);
-            return (money, fame);
+            return (ThuongHoi.MoneyOf(C.Lvl), fame, ThuongHoi.LST, ThuongHoi.SK_BOX);
         }
         /// <summary>Cộng (dương) hay trừ (âm, không dưới 0) danh vọng chung</summary>
         void FameAdd(double v)
@@ -150,14 +170,19 @@ namespace LacKiem.Sim
             if (near && !NearThuongHoi()) return "Lại gần Chủ thương hội để trả việc.";
             return null;
         }
-        /// <summary>Trả việc đã xong ở Chủ thương hội nào cũng được (hand_up_task): tiền, đổi danh vọng, tính một lần của ngày</summary>
+        /// <summary>
+        /// Trả việc đã xong ở Chủ thương hội nào cũng được (hand_up_task): tiền, linh thạch, Hộp Quà Sự Kiện (đúng SK_BOX, không nhân BOX_MUL),
+        /// đổi danh vọng, tính một lần của ngày
+        /// </summary>
         public bool ThTurnIn()
         {
             if (Dead || ThTurnInWhy() != null) return false;
-            ThDay(); var (money, fame) = ThReward(); var m = C.Mats;
+            ThDay(); var (money, fame, lst, box) = ThReward(); var m = C.Mats;
             m[ThuongHoi.K_KIND] = 0; m[ThuongHoi.K_ID] = 0; m[ThuongHoi.K_PROG] = 0; m[ThuongHoi.K_N] = m[ThuongHoi.K_N] + 1;
-            C.Money += money; FameAdd(fame);
-            Log($"Trả việc Thương Hội (lần {Js.Grp(m[ThuongHoi.K_N])}/{Js.Grp(ThuongHoi.PER_DAY)} hôm nay): {Economy.Money(money)}, danh vọng {(fame >= 0 ? "+" : "")}{Js.Grp(fame)}. {ThuongHoi.SAY_DONE}", "quest");
+            C.Money += money; C.LsT += lst; FameAdd(fame);
+            double got = SktGiveN(box, null);
+            string extra = (lst > 0 ? $", {Js.Grp(lst)} linh thạch" : "") + (got > 0 ? $", {Js.Grp(got)} {SuKienThang.LOOKS[SuKienThang.HOP].Name}" : "");
+            Log($"Trả việc Thương Hội (lần {Js.Grp(m[ThuongHoi.K_N])}/{Js.Grp(ThuongHoi.PER_DAY)} hôm nay): {Economy.Money(money)}{extra}, danh vọng {(fame >= 0 ? "+" : "")}{Js.Grp(fame)}. {ThuongHoi.SAY_DONE}", "quest");
             Emit(new QuestEvent()); Rev++; return true;
         }
         /// <summary>Vì sao chưa hủy việc được; null là hủy được</summary>

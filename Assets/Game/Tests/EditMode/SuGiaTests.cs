@@ -88,14 +88,35 @@ namespace LacKiem.Tests
             // Thương Hội: bảng sinh từ server, độ khó theo cấp, tiền theo cấp
             Assert.AreEqual(15, ThuongHoi.Diff(73)); Assert.AreEqual(17, ThuongHoi.Diff(80)); Assert.AreEqual(20, ThuongHoi.Diff(120)); Assert.AreEqual(0, ThuongHoi.Col(73)); Assert.AreEqual(5, ThuongHoi.Col(99));
             Assert.AreEqual(7155 + 15000, ThuongHoi.MoneyJx2(80)); Assert.AreEqual(6928 + 10000, ThuongHoi.MoneyJx2(75)); Assert.AreEqual(7959 + 20000, ThuongHoi.MoneyJx2(110));
-            // Mỗi độ khó có đủ việc game giao được: hạ quái có bãi đúng tên, báo tin có người trong thành
+            // Chủ dự án chốt 29/12/2026: tiền nhân 3 so với server (cả cột Money lẫn phần cộng theo bậc cấp), thêm 2 linh thạch, 2 Hộp Quà Sự Kiện
+            Assert.AreEqual(3, ThuongHoi.MONEY_MUL); Assert.AreEqual(2, ThuongHoi.LST); Assert.AreEqual(2, ThuongHoi.SK_BOX);
+            Assert.AreEqual(Js.Round((7155 + 15000) * 3 * HanhCuoc.JX), ThuongHoi.MoneyOf(80)); Assert.AreEqual(Js.Round((6835 + 10000) * 3 * HanhCuoc.JX), ThuongHoi.MoneyOf(73));
+            // Đủ 22 việc hạ quái của độ khó 15–20 như server: bãi tìm theo mẫu NPC engine đếm (event_killnpc.txt), không theo tên hiển thị
+            for (int i = 0; i < ThuongHoiGen.KILLS.Length; i++) Assert.IsNotNull(Game.ThCampOf(i), "việc hạ quái " + ThuongHoiGen.KILLS[i].Id + " " + ThuongHoiGen.KILLS[i].Mob + " không có bãi");
+            Assert.AreEqual(22, ThuongHoiGen.KILLS.Length);
+            string campOf(string id) => Game.ThCampOf(Array.FindIndex(ThuongHoiGen.KILLS, x => x.Id == id))?.Mob;
+            Assert.AreEqual("jxm_173", campOf("20150011"), "Đông Hải Thủy Tộc là Ngư Quái (东海水族)");
+            Assert.AreEqual("jxm_127", campOf("20120004"), "Hắc Phong Kiếm Khách là Thương Tà (黑风剑客)");
+            Assert.AreEqual("jxm_103", campOf("20150013"), "Oa Quốc Lãng Nhân là Oa Khấu 倭国浪人");
+            Assert.AreEqual("jxm_102", campOf("20150014"), "Hải Tặc là Oa Khấu 倭国海盗");
+            Assert.AreEqual("jxm_1119", campOf("20150036"), "Khôi Lỗi Độc nhân là Hình nhân (傀儡毒人)");
+            // Mỗi độ khó có đủ việc game giao được
             for (int col = 0; col < 6; col++)
             {
                 int k = Enumerable.Range(0, ThuongHoiGen.KILLS.Length).Count(i => ThuongHoiGen.KILLS[i].W[col] > 0 && Game.ThCampOf(i) != null);
                 int t = Enumerable.Range(0, ThuongHoiGen.TALKS.Length).Count(i => ThuongHoiGen.TALKS[i].W[col] > 0 && Game.ThNpcOf(i) != null);
-                Assert.GreaterOrEqual(k, 4, "độ khó " + (15 + col) + " ít việc hạ quái"); Assert.GreaterOrEqual(t, 100, "độ khó " + (15 + col) + " ít việc báo tin");
+                Assert.GreaterOrEqual(k, 8, "độ khó " + (15 + col) + " ít việc hạ quái"); Assert.GreaterOrEqual(t, 100, "độ khó " + (15 + col) + " ít việc báo tin");
             }
-            for (int i = 0; i < ThuongHoiGen.TALKS.Length; i++) { var id = Game.ThNpcOf(i); if (id != null) Assert.IsTrue(World.IsTown(World.Npc(id).Map) && !ThuongHoi.IsNpc(id) && !SuGia.IsNpc(id), ThuongHoiGen.TALKS[i].Id); }
+            // Người nhận tin đứng đúng map của bảng server, ở mọi map (thành, map phái, map ngoài thành), không phải Chủ thương hội hay Sứ Giả
+            int field = 0, sect = 0; var sectMaps = new[] { "jx204", "jx209", "jx303", "jx305", "jx312", "jx404", "jx407" };
+            for (int i = 0; i < ThuongHoiGen.TALKS.Length; i++)
+            {
+                var id = Game.ThNpcOf(i); if (id == null) continue; var n = World.Npc(id);
+                Assert.IsTrue(n.Map == ThuongHoiGen.TALKS[i].Map && !ThuongHoi.IsNpc(id) && !SuGia.IsNpc(id), ThuongHoiGen.TALKS[i].Id);
+                if (!World.IsTown(n.Map)) field++; if (Array.IndexOf(sectMaps, n.Map) >= 0) sect++;
+            }
+            TestContext.WriteLine($"Việc báo tin giao được: ngoài thành {field}, ở map phái {sect}");
+            Assert.GreaterOrEqual(sect, 20, "mở việc báo tin cho người ở map phái"); Assert.Greater(field, sect);
         }
 
         [Test]
@@ -223,10 +244,10 @@ namespace LacKiem.Tests
             var g = NewGame(80); var c = g.C; var th = ThuongHoi.NPCS[2]; Stand(g, th);
             c.Fame = 2999; g.Sumon.Pts = 4000; Assert.AreEqual(ThuongHoi.SAY_WEAK, g.ThAcceptWhy());
             c.Fame = 3000; g.Sumon.Pts = 3999; Assert.AreEqual(ThuongHoi.SAY_WEAK, g.ThAcceptWhy());
-            g.Sumon.Pts = 4000; Assert.AreEqual(ThuongHoi.SAY_BAOHAP, g.ThAcceptWhy());
-            // Lần nhận đầu mỗi ngày nộp 8 Nữ Oa Bảo Hạp (cấp 77–95), lần sau không nộp
-            c.Mats[Shops.MatKey(NgoiSao.NU_OA, true)] = 10; Assert.IsNull(g.ThAcceptWhy()); Assert.AreEqual("!", g.NpcMark(th));
-            Assert.IsTrue(g.ThAccept()); Assert.AreEqual(2, g.GoodsHave(NgoiSao.NU_OA, true)); Assert.IsTrue(g.ThBaoHapPaid()); c.Fame = 100000; Assert.IsTrue(g.ThCancel());
+            // Không thu Nữ Oa Bảo Hạp (chủ dự án chốt 29/12/2026): không có hộp nào vẫn nhận được, hộp có sẵn giữ nguyên
+            g.Sumon.Pts = 4000; Assert.AreEqual(0, g.GoodsHave(NgoiSao.NU_OA, false) + g.GoodsHave(NgoiSao.NU_OA, true)); Assert.IsNull(g.ThAcceptWhy()); Assert.AreEqual("!", g.NpcMark(th));
+            Assert.IsTrue(g.ThAccept()); c.Fame = 100000; Assert.IsTrue(g.ThCancel());
+            c.Mats[Shops.MatKey(NgoiSao.NU_OA, true)] = 10; Stand(g, th); Assert.IsTrue(g.ThAccept()); Assert.AreEqual(10, g.GoodsHave(NgoiSao.NU_OA, true)); Assert.IsTrue(g.ThCancel());
             // Gieo nhiều lần (hủy rồi nhận lại, mỗi lần mất 5 danh vọng và một lượt): đủ hai loại việc, việc nào cũng có nơi tới
             c.Fame = 100000; int kills = 0, talks = 0;
             for (int i = 0; i < 40; i++)
@@ -235,15 +256,18 @@ namespace LacKiem.Tests
                 if (g.ThKind() == ThuongHoi.KILL) { kills++; Assert.IsNotNull(g.ThMob()); } else talks++;
                 double f0 = c.Fame; Assert.IsTrue(g.ThCancel()); Assert.AreEqual(f0 - 5, c.Fame);
             }
-            Assert.AreEqual(41, g.ThDone()); Assert.AreEqual(2, g.GoodsHave(NgoiSao.NU_OA, true)); Assert.Greater(kills, 5); Assert.Greater(talks, 5);
-            NextDay(g); Assert.AreEqual(0, g.ThDone()); Assert.IsFalse(g.ThBaoHapPaid()); c.Mats[Shops.MatKey(NgoiSao.NU_OA, true)] = 100;
+            Assert.AreEqual(42, g.ThDone()); Assert.AreEqual(10, g.GoodsHave(NgoiSao.NU_OA, true)); Assert.Greater(kills, 5); Assert.Greater(talks, 5);
+            NextDay(g); Assert.AreEqual(0, g.ThDone());
             // Việc báo tin: tới người nhận, nói chuyện là xong, về Chủ thương hội trả
             for (int i = 0; i < 100 && !(g.ThKind() == ThuongHoi.TALK); i++) { if (g.ThKind() != 0) g.ThCancel(); Stand(g, th); g.ThAccept(); }
             Assert.AreEqual(ThuongHoi.TALK, g.ThKind()); var w = g.ThWhere(); Assert.IsNotNull(w.Npc); Assert.AreEqual("?", g.NpcMark(w.Npc));
             Stand(g, w.Npc); Assert.IsTrue(g.TalkWaiting(w.Npc)); Assert.AreNotEqual("", g.Talk(w.Npc)); Assert.IsTrue(g.ThReady());
-            Stand(g, ThuongHoi.NPCS[4]); double money0 = c.Money, fame0 = c.Fame, done0 = g.ThDone();
-            var (mo, fa) = g.ThReward(); Assert.AreEqual(Math.Round((7155 + 15000) * HanhCuoc.JX), mo); Assert.AreEqual(-1, fa);
+            // Thưởng mỗi lần trả: tiền nhân 3, 2 linh thạch thường, đúng 2 Hộp Quà Sự Kiện (không nhân BOX_MUL), danh vọng +2 −3
+            Stand(g, ThuongHoi.NPCS[4]); double money0 = c.Money, fame0 = c.Fame, done0 = g.ThDone(), ls0 = c.LsT, lk0 = c.LsK;
+            string hop = Shops.MatKey(SuKienThang.HOP, false); double hop0 = c.Mats[hop];
+            var (mo, fa, ls, bx) = g.ThReward(); Assert.AreEqual(Js.Round((7155 + 15000) * 3 * HanhCuoc.JX), mo); Assert.AreEqual(-1, fa); Assert.AreEqual(2, ls); Assert.AreEqual(2, bx);
             Assert.IsTrue(g.ThTurnIn()); Assert.AreEqual(money0 + mo, c.Money); Assert.AreEqual(fame0 - 1, c.Fame); Assert.AreEqual(done0 + 1, g.ThDone());
+            Assert.AreEqual(ls0 + 2, c.LsT); Assert.AreEqual(lk0, c.LsK); Assert.AreEqual(hop0 + 2, c.Mats[hop]);
             // Từ lần thứ 41 trong ngày trừ 5, cộng 2 của cột Honor
             c.Mats[ThuongHoi.K_N] = 40; Assert.AreEqual(-3, g.ThReward().fame);
             // Việc hạ quái: hạ đủ số con của đúng bãi
@@ -257,12 +281,67 @@ namespace LacKiem.Tests
             c.Fame = 100000; Assert.IsTrue(g.ThCancel()); c.Mats[ThuongHoi.K_N] = ThuongHoi.PER_DAY; Assert.AreEqual(ThuongHoi.SAY_FULL, g.ThAcceptWhy());
         }
 
+        /// <summary>Chỉ số việc báo tin đầu tiên giao được có người nhận đứng ở map phái (Thiếu Lâm, Võ Đang…)</summary>
+        static int SectTalk()
+        {
+            var maps = new[] { "jx204", "jx312", "jx209", "jx305", "jx407", "jx303", "jx404" };
+            foreach (var mp in maps) for (int i = 0; i < ThuongHoiGen.TALKS.Length; i++) { var id = Game.ThNpcOf(i); if (id != null && World.Npc(id).Map == mp) return i; }
+            return -1;
+        }
+        /// <summary>Giữ sẵn việc Thương Hội loại kind, chỉ số idx (như vừa nhận ở Chủ thương hội)</summary>
+        static void GiveTh(Game g, int kind, int idx) { var m = g.C.Mats; m[ThuongHoi.K_KIND] = kind; m[ThuongHoi.K_ID] = idx + 1; m[ThuongHoi.K_PROG] = 0; g.Rev++; }
+
+        /// <summary>Năm việc hạ quái mở lại đếm đúng mẫu quái của server; việc báo tin cho người ở map phái làm được, Tới nơi chỉ đúng người đó</summary>
+        [Test]
+        public void ThuongHoiViecMoi()
+        {
+            var g = NewGame(80); var c = g.C; c.Fame = 100000; g.Sumon.Pts = 5000;
+            var kill = typeof(Game).GetMethod("ThKill", BindingFlags.NonPublic | BindingFlags.Instance);
+            // Oa Quốc Lãng Nhân (mẫu Oa Khấu4) ở Đông Hải Hải Tân 2: hạ Oa Khấu của bãi kia (Hải Tặc) không tính, hạ đúng bãi đủ 10 con là xong
+            int lang = Array.FindIndex(ThuongHoiGen.KILLS, x => x.Id == "20150013"); GiveTh(g, ThuongHoi.KILL, lang);
+            Assert.AreEqual("jxm_103", g.ThMob()); StringAssert.Contains("cấp", g.ThTaskLabel()); Assert.AreEqual("jx104", g.ThWhere().Map);
+            kill.Invoke(g, new object[] { World.MOBS["jxm_102"] }); Assert.AreEqual(0, g.ThProg());
+            for (int i = 0; i < 10; i++) kill.Invoke(g, new object[] { World.MOBS["jxm_103"] });
+            Assert.IsTrue(g.ThReady()); Stand(g, ThuongHoi.NPCS[0]); Assert.IsTrue(g.ThTurnIn());
+            // Ba việc còn lại có bãi và mô tả đúng tên bãi của game
+            foreach (var (id, mob) in new[] { ("20150011", "jxm_173"), ("20120004", "jxm_127"), ("20150036", "jxm_1119") })
+            {
+                GiveTh(g, ThuongHoi.KILL, Array.FindIndex(ThuongHoiGen.KILLS, x => x.Id == id)); Assert.AreEqual(mob, g.ThMob(), id);
+                StringAssert.Contains(World.MOBS[mob].Name, g.ThTaskLabel()); Assert.IsTrue(g.ThCancel());
+            }
+            // Báo tin cho người ở map phái: Tới nơi chỉ tới đúng người, đứng sát nói chuyện là xong, về thành trả
+            int t = SectTalk(); Assert.GreaterOrEqual(t, 0, "không có việc báo tin ở map phái"); GiveTh(g, ThuongHoi.TALK, t);
+            var w = g.ThWhere(); var n = World.Npc(w.Npc); Assert.IsFalse(World.IsTown(n.Map)); Assert.AreEqual(ThuongHoiGen.TALKS[t].Map, w.Map);
+            StringAssert.Contains(n.Name, g.ThTaskLabel()); Assert.AreEqual("?", g.NpcMark(n.Id));
+            Stand(g, n.Id); Assert.AreNotEqual("", g.Talk(n.Id)); Assert.IsTrue(g.ThReady());
+            Stand(g, ThuongHoi.NPCS[2]); Assert.IsTrue(g.ThTurnIn());
+        }
+
+        /// <summary>Auto làm việc báo tin cho người ở map phái: thần hành tới map, đi bộ tới người nhận, nói chuyện, về thành trả</summary>
+        [Test]
+        public void AutoBaoTinMapPhai()
+        {
+            var g = NewGame(80); var c = g.C; c.Bot.SideQuests = false; c.Bot.SectJobs = false; c.Bot.DvJobs = false; c.Bot.DailyJobs = true;
+            c.Fame = 100000; g.Sumon.Pts = 5000; c.Mats[ThuongHoi.K_DAY] = Economy.DayOf(c.Epoch); c.Mats[ThuongHoi.K_N] = ThuongHoi.PER_DAY - 1;
+            Stand(g, ThuongHoi.NPCS[2]); int t = SectTalk(); Assert.GreaterOrEqual(t, 0); GiveTh(g, ThuongHoi.TALK, t);
+            var npc = World.Npc(g.ThWhere().Npc); bool met = false;
+            var b = new LacKiem.Bot.Bot(g); b.Start();
+            for (int i = 0; i < 72000 && g.ThDone() < ThuongHoi.PER_DAY; i++)
+            {
+                g.Tick(DT); b.Tick(DT); foreach (var e in g.Events) b.OnEvent(e); g.Events.Clear();
+                if (!g.Dead) g.Player.Hp = g.Player.St.HpMax;
+                if (g.ThReady()) met = true;
+            }
+            Assert.IsTrue(met, "auto chưa báo tin cho " + npc.Name + " ở " + World.MAP[npc.Map].Name + " (đang: " + b.Status + ")");
+            Assert.AreEqual(ThuongHoi.PER_DAY, g.ThDone(), "auto chưa về trả việc (đang: " + b.Status + ")");
+        }
+
         /// <summary>Auto (AutoQuest như sim) với DailyJobs: tự nhận, làm, trả việc Thương Hội và việc cá nhân Võ Lâm Sứ Giả; tắt công tắc thì không đụng tới</summary>
         [Test]
         public void AutoLamViecHangNgay()
         {
             var g = NewGame(80); var c = g.C; c.Bot.SideQuests = false; c.Bot.SectJobs = false; c.Bot.DvJobs = false; c.Bot.DailyJobs = true;
-            c.Fame = 100000; g.Sumon.Pts = 5000; c.Mats[Shops.MatKey(NgoiSao.NU_OA, true)] = 100;
+            c.Fame = 100000; g.Sumon.Pts = 5000;
             Stand(g, ThuongHoi.NPCS[2]); var b = new LacKiem.Bot.Bot(g); b.Start(); int stuck = 0;
             for (int i = 0; i < 72000 * 2 && !(g.ThDone() >= 2 && g.SgCount(false) >= 1 && g.SgState(false) == 0); i++)
             {

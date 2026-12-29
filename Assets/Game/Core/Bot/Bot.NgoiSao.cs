@@ -19,8 +19,8 @@ namespace LacKiem.Bot
             if (g.Rev != nsRev)
             {
                 nsRev = g.Rev;
-                // Chừa hộp cho lần nhận việc Thương Hội đầu ngày (Bot.SuGia.cs NuOaKeep)
-                double nuOa = System.Math.Min(NgoiSao.NU_OA_MAX, G.GoodsHave(NgoiSao.NU_OA, false) + G.GoodsHave(NgoiSao.NU_OA, true) - NuOaKeep());
+                // Thương Hội không thu Nữ Oa Bảo Hạp nữa (chủ dự án chốt 29/12/2026), nên không chừa hộp nào
+                double nuOa = System.Math.Min(NgoiSao.NU_OA_MAX, G.GoodsHave(NgoiSao.NU_OA, false) + G.GoodsHave(NgoiSao.NU_OA, true));
                 if (nuOa >= 1 && g.UseGoodsWhy(NgoiSao.NU_OA) == null) g.UseGoodsN(NgoiSao.NU_OA, nuOa);
             }
             if (!g.NsCityOk) return false;

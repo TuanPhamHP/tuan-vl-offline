@@ -73,7 +73,9 @@ namespace LacKiem.Runtime.UI
             foreach (var (name, n) in new (string, double)[]
             {
                 (string.Format(SuKienThangTalk.SRC_ONLINE, Fmt.Num(TuiQua.ONLINE_MIN)), SuKienThang.SRC_ONLINE), (SuKienThangTalk.SRC_DUN, SuKienThang.SRC_DUN),
-                (SuKienThangTalk.SRC_TNT, SuKienThang.SRC_TNT), (SuKienThangTalk.SRC_SECT, SuKienThang.SRC_SECT), (SuKienThangTalk.SRC_CT, SuKienThang.SRC_CT * LatVat.KsgRate(0, false)),
+                (SuKienThangTalk.SRC_TNT, SuKienThang.SRC_TNT), (SuKienThangTalk.SRC_SECT, SuKienThang.SRC_SECT),
+                // Thương Hội trao đúng ThuongHoi.SK_BOX hộp, không nhân BOX_MUL (chủ dự án chốt 29/12/2026): chia trước để nhãn hiện đúng số
+                (SuKienThangTalk.SRC_TH, ThuongHoi.SK_BOX / mul), (SuKienThangTalk.SRC_CT, SuKienThang.SRC_CT * LatVat.KsgRate(0, false)),
                 (SuKienThangTalk.SRC_CT_WIN, SuKienThang.SRC_CT * LatVat.KsgRate(0, true)),
  (SuKienThangTalk.SRC_WB_KILL, SuKienThang.SRC_WB_KILL), (SuKienThangTalk.SRC_WB_SMALL, SuKienThang.SRC_WB_SMALL),
                 (SuKienThangTalk.SRC_WB_BIG, SuKienThang.SRC_WB_BIG), (SuKienThangTalk.SRC_PLANT, SuKienThang.SRC_PLANT_SMALL), (SuKienThangTalk.SRC_PLANT_BIG, SuKienThang.SRC_PLANT_BIG),

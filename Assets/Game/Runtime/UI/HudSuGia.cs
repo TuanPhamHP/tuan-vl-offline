@@ -99,8 +99,8 @@ namespace LacKiem.Runtime
                     thDrop = false; if (!g.ThCancel()) { npcSay = g.ThCancelWhy(); npcBad = true; } npcRev = -1;
                 });
             }
-            var (money, fame) = g.ThReward();
-            Say($"Thưởng mỗi lần trả: {Fmt.Money(money)}, danh vọng {(fame >= 0 ? "+" : "")}{Fmt.Num(fame)}. Hôm nay đã hoàn thành {Fmt.Num(g.ThDone())} lần nhiệm vụ, còn có thể nhận {Fmt.Num(Math.Max(0, ThuongHoi.PER_DAY - g.ThDone()))} lần.");
+            var (money, fame, lst, box) = g.ThReward();
+            Say($"Thưởng mỗi lần trả: {Fmt.Money(money)}, {Fmt.Num(lst)} linh thạch, {Fmt.Num(box)} {ItemLooks.Goods(SuKienThang.HOP)?.Name ?? "Hộp Quà Sự Kiện"}, danh vọng {(fame >= 0 ? "+" : "")}{Fmt.Num(fame)}. Hôm nay đã hoàn thành {Fmt.Num(g.ThDone())} lần nhiệm vụ, còn có thể nhận {Fmt.Num(Math.Max(0, ThuongHoi.PER_DAY - g.ThDone()))} lần.");
             TbtNpcRows(g);
             sh.Svc("Giới thiệu tỉ mỉ nhiệm vụ thương hội", () => { npcSay = ThuongHoi.SAY_INTRO; npcBad = false; npcRev = -1; }, "nhiem_vu");
         }

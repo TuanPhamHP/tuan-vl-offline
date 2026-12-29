@@ -69,7 +69,7 @@ namespace LacKiem.Runtime.UI
             return t;
         }
 
-        /// <summary>Thương Hội: việc đang giữ và tiến độ, số lần hôm nay, tiền và danh vọng mỗi lần trả, điều kiện</summary>
+        /// <summary>Thương Hội: việc đang giữ và tiến độ, số lần hôm nay, thưởng mỗi lần trả (tiền, linh thạch, Hộp Quà Sự Kiện, danh vọng), điều kiện</summary>
         Det ThDet(Game g)
         {
             var c = g.C; int k = g.ThKind(); bool ready = g.ThReady(); var w = g.ThWhere();
@@ -79,7 +79,10 @@ namespace LacKiem.Runtime.UI
                 t.Steps.Add((g.ThTaskLabel(), ready ? 2 : 1, k == ThuongHoi.KILL ? $"{Fmt.Num(g.ThProg())}/{Fmt.Num(g.ThNeed())}" : null));
                 t.Say = g.ThTaskText();
             }
-            var (money, fame) = g.ThReward();
+            // Thưởng mỗi lần trả đọc từ Game.ThReward: linh thạch, Hộp Quà Sự Kiện (đúng ThuongHoi.SK_BOX, không nhân BOX_MUL), tiền ghi bằng chữ
+            var (money, fame, lst, box) = g.ThReward();
+            if (lst > 0) t.Gifts.Add(GiftOf(ItemArt.LinhThach, "Linh thạch", lst, BD_LST, GLOW_LST));
+            if (box > 0) t.Gifts.Add(GiftOf(ItemArt.Goods(SuKienThang.HOP, true), ItemLooks.Goods(SuKienThang.HOP)?.Name ?? "Hộp sự kiện", box, BD_SUMON));
             t.Extra = Extra(money, 0);
             t.Info = $"Mỗi lần trả danh vọng {(fame >= 0 ? "+" : "")}{Fmt.Num(fame)} (từ lần thứ {Fmt.Num(ThuongHoi.FAME_STEP + 1)} trong ngày trừ nhiều hơn); hủy việc trừ {Fmt.Num(ThuongHoi.CANCEL_FAME)} danh vọng và mất một lần. Cần cấp {Fmt.Num(ThuongHoi.LVL)}, đã vào phái, {Fmt.Num(ThuongHoi.FAME_NEED)} danh vọng, {Fmt.Num(ThuongHoi.SUMON_NEED)} điểm sư môn.";
             var f = t.Foot;
