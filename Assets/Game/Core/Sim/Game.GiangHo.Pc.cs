@@ -239,8 +239,8 @@ namespace LacKiem.Sim
             ps.NextAt = ghClock + GhNextA() * GiangHo.PC_THINK_MAX; ps.ScanAt = ghClock + GhNextA() * GiangHo.PC_THINK_MIN;
             if (fighter)
             {
-                // Bộ não PK chung gắn từ lúc hiện thân: yếu quyết của mật tịch theo hạng sửa chiêu, chỉ số; dòng kích hoạt của đồ đang mặc
-                var k = PkNew(a, c); PkJue(k, c, st, tier); PkProcsBuild(k, c); a.Hp = st.HpMax; a.Mp = st.MpMax;
+                // Bộ não PK chung gắn từ lúc hiện thân: yếu quyết của mật tịch theo hạng sửa chiêu, chỉ số (dòng kích hoạt của đồ đang mặc ở Game.ActorProcs.cs)
+                var k = PkNew(a, c); PkJue(k, c, st, tier); a.Hp = st.HpMax; a.Mp = st.MpMax;
                 ps.PkKit = PkKit(k, c, c.Sect, c.Branch, lv); ps.Pow = Chars.Power(st, lv, Skills.DmgOf(c.Sect, c.Branch));
             }
             Pcs.Add(a); pcs[a.Id] = ps;

@@ -83,11 +83,15 @@ namespace LacKiem.Sim
             "state_mana_cost_reduce", "state_sub1_rate_add", "state_sub2_rate_add", "imme_damage_life", "state_attack_npc_add_spec",
             "state_deep_sleep", "state_ignore_dodge",
         };
-        /// <summary>Hiệu ứng lên mục tiêu khi đánh trúng: loại thuộc tính → kiểu hiệu ứng của GearProcs</summary>
+        /// <summary>
+        /// Hiệu ứng lên mục tiêu khi đánh trúng: loại thuộc tính → kiểu hiệu ứng của ApplyProc. Giảm phòng tách ngoại, nội như dòng đồ
+        /// (Jx2Attrs.PROC, chủ dự án chốt 29/12/2026): *_parmor_per_dec giảm phần trăm điểm phòng đúng loại, *_def_point_dec,
+        /// neili_defence_point_dec giảm điểm phòng đúng loại (trước: ngoại giảm phần trăm cả hai loại phòng, điểm quy ra phần trăm theo DEF_REF)
+        /// </summary>
         static readonly Dictionary<string, string> HITS = new Dictionary<string, string>
         {
-            ["state_physical_parmor_per_dec"] = "defdown", ["state_magic_parmor_per_dec"] = "mdefdown", ["state_physical_def_point_dec"] = "defdown",
-            ["state_neili_defence_point_dec"] = "mdefdown", ["state_fetter"] = "root", ["state_slow"] = "slow", ["state_vertigo"] = "stun",
+            ["state_physical_parmor_per_dec"] = "pdefdown", ["state_magic_parmor_per_dec"] = "mdefdown", ["state_physical_def_point_dec"] = "pdefptdown",
+            ["state_neili_defence_point_dec"] = "mdefptdown", ["state_fetter"] = "root", ["state_slow"] = "slow", ["state_vertigo"] = "stun",
             ["state_confusion"] = "stun", ["state_sleep"] = "stun", ["state_lock"] = "stun", ["state_burst_dec_rate"] = "atkslow",
             ["state_attack_speed_dec"] = "atkslow", ["state_skill_cast_interval_add"] = "atkslow", ["state_poison_damage"] = "poison",
             ["state_gu_poison_damage"] = "poison", ["state_p_attack_percent_dec"] = "atkdown", ["state_m_attack_percent_dec"] = "atkdown",
@@ -207,8 +211,8 @@ namespace LacKiem.Sim
                     {
                         double dur = JueSec(e, s, 2), val = kind switch
                         {
-                            "defdown" => e.Magic.Contains("point") || e.Magic.EndsWith("ity_dec") ? Math.Min(0.5, v / DEF_REF) : v / 100.0,
-                            "mdefdown" => e.Magic.Contains("point") ? Math.Min(0.5, v / DEF_REF) : v / 100.0,
+                            "defdown" => e.Magic.EndsWith("ity_dec") ? Math.Min(0.5, v / DEF_REF) : v / 100.0,
+                            "pdefdown" or "mdefdown" => v / 100.0, "pdefptdown" or "mdefptdown" => v,
                             "slow" => Math.Min(0.85, v / 100.0), "atkslow" => Math.Min(0.6, v / 100.0),
                             "atkdown" => e.Magic.EndsWith("_dec") && !e.Magic.Contains("percent") ? Math.Min(0.5, v / DEF_REF) : v / 100.0,
                             "poison" => v / DOT_REF, "push" => v * CELL_JX, "stun" or "root" => dur, _ => 0,

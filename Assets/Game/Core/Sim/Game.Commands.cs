@@ -100,9 +100,23 @@ namespace LacKiem.Sim
             foreach (var k in c.Equip.Keys()) Fix(c.Equip[k]);
             if (c.Box != null) foreach (var it in c.Box) Fix(it);
             if (Jx2Attrs.Loaded) { c.Mats[K_DONG_RAW] = 1; c.Mats[K_DONG_RAW2] = 1; }
+            // Dòng kích hoạt giảm phòng lưu khóa gộp proc_defdown (trước 29/12/2026) đổi sang khóa theo loại hiệu ứng một lần (Jx2Attrs.ToProcKinds):
+            // đồ mặc, hành trang, rương, hòm đấu giá; món Bát Quái quy theo cấp phôi Bát Quái như lúc khảm
+            if (Jx2Attrs.Loaded && c.Mats[K_DONG_PROC] != 1)
+            {
+                void P(Item it) { if (it?.Affix != null) Jx2Attrs.ToProcKinds(it.Affix, BatQuai.Is(it) ? BatQuai.LK_LVL : it.Lvl); }
+                foreach (var it in c.Bag) P(it);
+                foreach (var k in c.Equip.Keys()) P(c.Equip[k]);
+                if (c.Box != null) foreach (var it in c.Box) P(it);
+                if (c.Gh?.AucBoxes != null) foreach (var b in c.Gh.AucBoxes) P(b?.It);
+                c.Mats[K_DONG_PROC] = 1;
+            }
         }
-        /// <summary>Khóa c.Mats: save đã đổi dòng ngẫu nhiên sang trị bảng server (ToJx2Base, 28/12/2026), và đã thay dòng ngoài bể server (lần hai)</summary>
-        public const string K_DONG_RAW = "dong_raw", K_DONG_RAW2 = "dong_raw2";
+        /// <summary>
+        /// Khóa c.Mats: save đã đổi dòng ngẫu nhiên sang trị bảng server (ToJx2Base, 28/12/2026), đã thay dòng ngoài bể server (lần hai), đã đổi
+        /// dòng kích hoạt giảm phòng sang khóa theo loại (29/12/2026)
+        /// </summary>
+        public const string K_DONG_RAW = "dong_raw", K_DONG_RAW2 = "dong_raw2", K_DONG_PROC = "dong_proc";
         /// <summary>
         /// Bộ đồ khởi đầu JX2 cho nhân vật mới (nền chiến đấu JX2: lực đánh là sát thương vũ khí cộng thuộc tính, tay không gần như không
         /// đánh được): vũ khí, mão, áo, hạ y cấp 1 phẩm thường, mặc luôn. Chỉ nhân vật cấp 1 chưa chơi giây nào, chưa có món nào; RNG riêng

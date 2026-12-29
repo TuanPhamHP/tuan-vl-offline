@@ -1,6 +1,6 @@
 // Bộ não PK dùng chung của mọi người chơi ảo (docs/thiet-ke/pk-ai.md; chủ dự án 26/12/2026: "tôi muốn bot pk 'Thông minh' hơn, bao gồm
 // tất cả các hoạt động như lôi đài, đồ sát, chiến trường"). Mỗi người chơi ảo đang đánh có một PkMind giữ trạng thái riêng của nó: nhân vật
-// đầy đủ (Chars.BuildFighter), bộ chiêu và hồi chiêu, đồ nghề ngoài chiêu (dòng kích hoạt, yếu quyết, tụ khí, cổ trùng), khúc đàn đang tấu,
+// đầy đủ (Chars.BuildFighter), bộ chiêu và hồi chiêu, đồ nghề ngoài chiêu (yếu quyết, tụ khí, cổ trùng; dòng kích hoạt của đồ ở Game.ActorProcs.cs), khúc đàn đang tấu,
 // trận đang bật, tàng hình, kế đánh theo nhánh (Data/PkPlan.cs) đang theo. Logic ở Game.Pk.*.cs; phần riêng của từng hoạt động (lôi đài:
 // Game.Duel.Brain.cs) chỉ lo mục tiêu và luật trận.
 using System.Collections.Generic;
@@ -35,12 +35,10 @@ namespace LacKiem.Sim
         public string Branch; public PkPlanDef Plan;
         /// <summary>Cấp từng chiêu đã học (để gieo lên tầng như người chơi)</summary>
         public readonly Dictionary<string, double> Lv = new Dictionary<string, double>();
-        /// <summary>RNG riêng cho lên tầng, hiệu ứng có xác suất, dòng kích hoạt, tụ khí thêm ô (người chơi gieo bằng procRng)</summary>
+        /// <summary>RNG riêng cho lên tầng, hiệu ứng có xác suất, tụ khí thêm ô (người chơi gieo bằng procRng)</summary>
         public Rng Rng = new Rng(11);
 
         /* Đồ nghề ngoài chiêu */
-        /// <summary>Dòng kích hoạt của đồ, thưởng bộ, chiêu có Procs (như BuildProcs của người chơi)</summary>
-        public readonly List<ProcLine> Procs = new List<ProcLine>();
         /// <summary>Số liệu chiêu chỉnh theo yếu quyết đang khảm, tên các yếu quyết</summary>
         internal readonly Dictionary<string, Game.JueMod> JueMods = new Dictionary<string, Game.JueMod>();
         public readonly List<string> Jues = new List<string>();

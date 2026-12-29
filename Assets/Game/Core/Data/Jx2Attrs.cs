@@ -84,6 +84,7 @@ namespace LacKiem.Data
                 r.Magics[0] = r.Magic; r.As[0] = r.A; r.Bs[0] = r.B;
                 for (int i = 1; i < 3; i++) if (f.Length > 15 + 3 * i + 2 && f[15 + 3 * i].Length > 0) { r.Magics[i] = f[15 + 3 * i]; r.As[i] = N(16 + 3 * i); r.Bs[i] = N(17 + 3 * i); }
                 if (f.Length > 31) { r.Prob = N(24) / 1000; for (int i = 0; i < 7; i++) r.Dur[i] = N(25 + i) / 18; }
+                if (PROC_FIX.TryGetValue(r.Id, out var pf)) { r.Prob = pf.Prob; for (int i = 0; i < 7; i++) r.Dur[i] = pf.Dur; }
                 if (f.Length > 32) { r.Match = f[32] == "1"; hasMatch = true; }
                 BY_ID[r.Id] = r;
             }
@@ -233,19 +234,35 @@ namespace LacKiem.Data
             key = null; m = 0; return false;
         }
         /// <summary>
-        /// Dòng kích hoạt khi đánh trúng, tác dụng lên địch (điều kiện 5, đợt 7c) sang kiểu hiệu ứng (Game.GearProcs): độc sát theo phần công
-        /// mỗi giây, làm chậm chạy, làm chậm đòn, choáng (gây mê, gây ngủ, loạn trí cũng tính là choáng), định thân, giảm phòng thủ, giảm công.
+        /// Dòng kích hoạt khi đánh trúng, tác dụng lên địch (điều kiện 5, đợt 7c) sang kiểu hiệu ứng (Game.ApplyProc): độc sát theo phần công
+        /// mỗi giây, làm chậm chạy, làm chậm đòn, choáng (gây mê, gây ngủ, loạn trí cũng tính là choáng), định thân, giảm phòng, giảm công.
         /// Giảm thuộc tính, hút nội lực, hủy sinh lực của địch chưa làm (quái không có các chỉ số đó)
         /// </summary>
+        /// <remarks>
+        /// Giảm phòng tách ngoại, nội và đúng lớp phòng của engine (chủ dự án chốt 29/12/2026 "sửa hết"; trước gộp một kiểu defdown giảm phần
+        /// trăm điểm phòng cả hai loại): *_parmor_poi_dec là tỉ lệ phòng ("Phòng ngự ngoại công −x%", phần trăm giảm sát thương trực tiếp),
+        /// *_parmor_per_dec là phần trăm phòng thủ trang bị ("Trang bị phòng ngự ngoại công −x%", game nhân vào điểm phòng), *_def_point_dec,
+        /// neili_defence_point_dec là điểm phòng [S: jx2-combat-formula README mục magic phòng ngự, bo-nao-do/1-nen-tang-thuoc-tinh.md]
+        /// </remarks>
         static readonly Dictionary<string, string> PROC = new Dictionary<string, string>
         {
             ["state_poison_damage"] = "poison", ["state_gu_poison_damage"] = "poison",
             ["state_slow"] = "slow", ["state_attack_speed_dec"] = "atkslow",
             ["state_vertigo"] = "stun", ["state_paralysis"] = "stun", ["state_sleep"] = "stun", ["state_confusion"] = "stun",
             ["state_fetter"] = "root",
-            ["state_physical_parmor_poi_dec"] = "defdown", ["state_physical_parmor_per_dec"] = "defdown", ["state_magic_parmor_poi_dec"] = "defdown",
-            ["state_magic_parmor_per_dec"] = "defdown", ["state_physical_def_point_dec"] = "defdown", ["state_neili_defence_point_dec"] = "defdown",
+            ["state_physical_parmor_poi_dec"] = "pdefrdown", ["state_magic_parmor_poi_dec"] = "mdefrdown",
+            ["state_physical_parmor_per_dec"] = "pdefdown", ["state_magic_parmor_per_dec"] = "mdefdown",
+            ["state_physical_def_point_dec"] = "pdefptdown", ["state_neili_defence_point_dec"] = "mdefptdown",
             ["state_p_attack_percent_dec"] = "atkdown",
+        };
+        /// <summary>
+        /// Xác suất (phần), số giây hiệu quả ghi đè cho dòng kích hoạt theo mã dòng (chủ dự án chốt 29/12/2026): "Tấn công khiến ngoại phòng đối
+        /// phương −x%" (63), "… nội phòng …" (64) kích mỗi lần đánh trúng, 10 giây; server ghi xác suất 500 (50%), 180 khung. Áp lúc nạp bảng nên
+        /// mọi nơi dùng dòng (dòng ngẫu nhiên, dòng cố định của mẫu, thưởng bộ, Bát Quái) và chữ trên thẻ đồ đều theo
+        /// </summary>
+        static readonly Dictionary<string, (double Prob, double Dur)> PROC_FIX = new Dictionary<string, (double, double)>
+        {
+            ["63"] = (1, 10), ["64"] = (1, 10),
         };
         /// <summary>Hiệu ứng phát sinh khi hạ địch (điều kiện 2) mà lõi đã tính: giết địch hồi sinh lực, nội lực</summary>
         static readonly HashSet<string> ON_KILL = new HashSet<string> { "state_add_life_immd", "state_add_neili_immd" };
@@ -313,6 +330,11 @@ namespace LacKiem.Data
             ["proc_poison"] = D("Kèm theo độc sát", true, l => 0.04 + l * 0.001), ["proc_slow"] = D("Làm chậm", true, l => 0.5),
             ["proc_atkslow"] = D("Làm chậm đòn", true, l => 0.5), ["proc_stun"] = D("Gây choáng", false, l => 2), ["proc_root"] = D("Định thân", false, l => 2),
             ["proc_defdown"] = D("Giảm phòng thủ đối phương", true, l => 0.03 + l * 0.001), ["proc_atkdown"] = D("Giảm sức chiến đấu đối phương", true, l => 0.03 + l * 0.001),
+            // Giảm phòng tách ngoại, nội (29/12/2026, PROC): tỉ lệ phòng, phần trăm điểm phòng là phần theo trần cũ của proc_defdown; điểm phòng
+            // lấy đúng trị bảng chia RAW_DIV như engine (khóa Raw: game trước quy ra phần trăm, không có đường cong điểm)
+            ["proc_pdefrdown"] = D("Giảm tỉ lệ ngoại phòng đối phương", true, l => 0.03 + l * 0.001), ["proc_mdefrdown"] = D("Giảm tỉ lệ nội phòng đối phương", true, l => 0.03 + l * 0.001),
+            ["proc_pdefdown"] = D("Giảm ngoại phòng đối phương", true, l => 0.03 + l * 0.001), ["proc_mdefdown"] = D("Giảm nội phòng đối phương", true, l => 0.03 + l * 0.001),
+            ["proc_pdefptdown"] = R("Giảm điểm ngoại phòng đối phương", false), ["proc_mdefptdown"] = R("Giảm điểm nội phòng đối phương", false),
             // Dòng riêng của game giữ lại (chủ dự án: bỏ Tiền rơi, giữ Hút máu, Tốc chạy)
             ["leech"] = D("Hút máu", true, l => 0.01 + l * 0.0003), ["speed"] = D("Tốc độ chạy", true, l => 0.04 + l * 0.0008),
             // Khóa theo công thức engine SO2GameSvrD (docs/thiet-ke/thuong-hai-chau.md mục 7) cho dòng Thương Hải Châu, Kim Xà, Văn Sức: chỉ
@@ -364,7 +386,9 @@ namespace LacKiem.Data
                 var key = KeyAt(r, i); if (key == null || !CURVE.TryGetValue(key, out var d)) continue;
                 double top = RawMax(r, CapLevel(lvl), i); if (!(top > 0)) continue;
                 double rv = RawMin(r, n, i) + (RawMax(r, n, i) - RawMin(r, n, i)) * Math.Max(0, Math.Min(1, roll));
-                double mk = MAGIC.TryGetValue(r.Magics[i], out var mm) ? mm.M : 1;
+                // Dòng kích hoạt: trị là độ lớn hiệu ứng lên đối phương, không nhân hệ số của MAGIC (MAGIC ghi state_*_parmor_poi_dec −1 cho dòng
+                // tự trừ phòng khi mặc; trước 29/12/2026 dòng kích hoạt 63, 64, 90 ra trị âm nên Buff "giảm phòng" thành tăng phòng của địch)
+                double mk = key.StartsWith("proc_", StringComparison.Ordinal) ? 1 : MAGIC.TryGetValue(r.Magics[i], out var mm) ? mm.M : 1;
                 // Khóa Raw (thể lực, thọ thương) hay món trang bị theo bộ (raw): đúng trị bảng chia RAW_DIV như engine, khóa phần trăm chia thêm
                 // 100; dòng kích hoạt khi đánh trúng giữ cách quy riêng của nó
                 bool asRaw = d.Raw || (useRaw && !key.StartsWith("proc_", StringComparison.Ordinal));
@@ -763,7 +787,11 @@ namespace LacKiem.Data
             return s;
         }
 
-        /// <summary>Dòng kích hoạt khi đánh trúng trong danh sách dòng (it.Affix hoặc dòng cố định của mẫu), thêm vào list</summary>
+        /// <summary>
+        /// Dòng kích hoạt khi đánh trúng trong danh sách dòng (it.Affix hoặc dòng cố định của mẫu), thêm vào list. Kiểu lấy theo loại hiệu ứng
+        /// của dòng (KeyAt), không theo khóa lưu trên món: món lưu trước 29/12/2026 mang khóa gộp proc_defdown và trị âm ở dòng 63, 64, 90
+        /// (ToProcKinds đổi một lần lúc nạp save); trị là độ lớn
+        /// </summary>
         public static void AddProcs(IList<Affix> affs, List<ProcLine> list)
         {
             if (affs == null) return;
@@ -771,9 +799,33 @@ namespace LacKiem.Data
             {
                 if (a.K == null || !a.K.StartsWith("proc_", StringComparison.Ordinal)) continue;
                 var r = Get(a.J); if (r == null) continue;
-                int n = (int)(a.L ?? 1);
-                list.Add(new ProcLine { Kind = a.K.Substring(5), Id = a.J + ":" + (a.I ?? 0), V = a.V, Chance = r.Prob > 0 ? Math.Min(1, r.Prob) : 1, Dur = DurAt(r, n) });
+                int n = (int)(a.L ?? 1), ix = (int)(a.I ?? 0);
+                string k = ix >= 0 && ix < 3 ? KeyAt(r, ix) : null; if (k == null || !k.StartsWith("proc_", StringComparison.Ordinal)) k = a.K;
+                list.Add(new ProcLine { Kind = k.Substring(5), Id = a.J + ":" + ix, V = Math.Abs(a.V), Chance = r.Prob > 0 ? Math.Min(1, r.Prob) : 1, Dur = DurAt(r, n) });
             }
+        }
+        /// <summary>
+        /// Đổi dòng kích hoạt giảm phòng lưu trên món trước 29/12/2026 (khóa gộp proc_defdown) sang khóa theo loại hiệu ứng (KeyAt) trên món cấp
+        /// lvl: tỉ lệ phòng, phần trăm điểm phòng giữ trị cũ theo độ lớn (dòng 63, 64, 90 lưu trị âm); điểm phòng lấy lại trị gốc rv của bảng từ
+        /// trị cũ (trần proc_defdown ở cấp lvl × rv ÷ trị bảng ở cấp trần) rồi chia RAW_DIV như Line. Trả số hiệu ứng đã đổi
+        /// </summary>
+        public static int ToProcKinds(List<Affix> list, double lvl)
+        {
+            if (list == null || !Loaded) return 0; int cnt = 0;
+            foreach (var a in list)
+            {
+                if (a?.K != "proc_defdown" || a.J == null) continue;
+                var r = Get(a.J); int ix = (int)(a.I ?? 0); if (r == null || ix < 0 || ix > 2 || r.Magics[ix] == null) continue;
+                var k = KeyAt(r, ix); if (k == null || k == a.K || !CURVE.TryGetValue(k, out var d)) continue;
+                double v = Math.Abs(a.V);
+                if (d.Raw)
+                {
+                    double top = RawMax(r, CapLevel(lvl), ix), cur = CURVE[a.K].Max(lvl); if (!(top > 0) || !(cur > 0)) continue;
+                    v = Math.Round(v * top / cur / RAW_DIV, 2);
+                }
+                a.K = k; a.V = v; cnt++;
+            }
+            return cnt;
         }
         /// <summary>Chữ theo tên của game: tiềm năng, Tất cả thuộc tính, dòng riêng</summary>
         static string OwnText(Affix a)

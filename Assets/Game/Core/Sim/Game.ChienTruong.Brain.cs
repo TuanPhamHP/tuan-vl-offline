@@ -26,12 +26,12 @@ namespace LacKiem.Sim
         static double BfKnack(GhDef d, double lv) => Math.Min(1, 0.25 + 0.45 * d.War + 0.2 * d.Grind + Math.Min(0.1, lv / 900));
 
         /// <summary>
-        /// Gắn bộ não chung cho bot chiến trường vừa dựng: PkMind (yếu quyết, dòng kích hoạt sửa chỉ số), PcState với bộ chiêu PK (phe ta bỏ gọi
+        /// Gắn bộ não chung cho bot chiến trường vừa dựng: PkMind (yếu quyết sửa chỉ số; dòng kích hoạt của đồ ở Game.ActorProcs.cs), PcState với bộ chiêu PK (phe ta bỏ gọi
         /// thú, bẫy vì thú, bẫy của người chơi ảo chỉ có bản đánh phe người chơi), tay nghề theo hồ sơ
         /// </summary>
         void BfBrainNew(Actor a, AllyState s, GhDef d, bool mine, int tier)
         {
-            var c = s.C; var k = PkNew(a, c); PkJue(k, c, a.St, tier); PkProcsBuild(k, c); a.Hp = a.St.HpMax; a.Mp = a.St.MpMax;
+            var c = s.C; var k = PkNew(a, c); PkJue(k, c, a.St, tier); a.Hp = a.St.HpMax; a.Mp = a.St.MpMax;
             // Chiến trường cấm chiêu trấn phái (Game.SatKhi.cs, luật VNG chiến trường liên server)
             var kit = PkKit(k, c, c.Sect, c.Branch, a.Lvl, true);
             if (mine) kit.RemoveAll(x => x.Kind == "summon" || x.Trap);

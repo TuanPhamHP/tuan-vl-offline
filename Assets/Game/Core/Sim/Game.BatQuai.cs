@@ -195,12 +195,14 @@ namespace LacKiem.Sim
 
         /* ---------- Quẻ kép ---------- */
         /// <summary>Quẻ, cấp quẻ của các món Bát Quái đã kích hoạt, còn hiệu lực đang mặc (theo thứ tự ô đầu, áo, vũ khí, quần)</summary>
-        public List<(Item It, int Gua, int Lv)> BqWorn()
+        public List<(Item It, int Gua, int Lv)> BqWorn() => BqWorn(C);
+        /// <summary>Như trên cho nhân vật c bất kỳ (dòng kích hoạt của người chơi ảo, đồng đội, Game.CharProcs)</summary>
+        static List<(Item It, int Gua, int Lv)> BqWorn(Char c)
         {
             var r = new List<(Item, int, int)>();
             foreach (var slot in BatQuai.PART_SLOT)
             {
-                var it = C.Equip[slot]; if (!BatQuai.Active(it) || !Chars.IsActive(C, it)) continue;
+                var it = c.Equip[slot]; if (!BatQuai.Active(it) || !Chars.IsActive(c, it)) continue;
                 r.Add((it, BatQuai.Gua(it), BatQuai.GuaLv(it)));
             }
             return r;
@@ -213,15 +215,15 @@ namespace LacKiem.Sim
                 if (j != me) { int lv = BatQuai.TwinLv(w[me].Lv, w[j].Lv); r.Add((BatQuai.TwinId(w[me].Gua, w[j].Gua), lv, BatQuai.TwinLive(w[me].Gua, w[j].Gua, lv))); }
             return r;
         }
-        /// <summary>Dòng quẻ kép loại kích hoạt khi đánh trúng (BuildProcs gọi)</summary>
-        void BqTwinProcs(List<ProcLine> list)
+        /// <summary>Dòng quẻ kép loại kích hoạt khi đánh trúng của nhân vật c (CharProcs gọi, cho người chơi và mọi phe mặc đồ)</summary>
+        static void BqTwinProcs(Char c, List<ProcLine> list)
         {
-            bool any = false; foreach (var kv in C.Equip) if (kv.Value?.Kh == true) { any = true; break; }
+            bool any = false; foreach (var kv in c.Equip) if (kv.Value?.Kh == true) { any = true; break; }
             if (!any) return;
-            var w = BqWorn();
+            var w = BqWorn(c);
             for (int i = 0; i < w.Count; i++) for (int j = 0; j < w.Count; j++) if (i != j) Jx2Attrs.AddProcs(BatQuai.TwinLive(w[i].Gua, w[j].Gua, BatQuai.TwinLv(w[i].Lv, w[j].Lv)), list);
             // Dòng bộ Bát Quái loại kích hoạt khi đánh trúng (như Chars.CalcStats)
-            var bs = Chars.BqSuitWorn(C); if (bs?.A != null) Jx2Attrs.AddProcs(bs.A, list);
+            var bs = Chars.BqSuitWorn(c); if (bs?.A != null) Jx2Attrs.AddProcs(bs.A, list);
         }
 
         /* ---------- Kích hoạt ở Thần Du Chân Nhân (vòng 2) ---------- */

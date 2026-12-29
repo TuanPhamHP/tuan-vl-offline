@@ -126,7 +126,7 @@ namespace LacKiem.Sim
             Duel.Char = FoeChar(sect, branch, ArenaAi.Female(sect, f.Name), f.Name, C.Lvl, tier); m.Look = Chars.LookOf(Duel.Char);
             // Bộ não PK chung (PkMind, docs/thiet-ke/pk-ai.md): đồ nghề ngoài chiêu, kế đánh theo nhánh của đấu thủ
             dm = PkNew(m, Duel.Char); dm.Target = p.Id;
-            var st = Chars.CalcStats(Duel.Char); PkJue(dm, Duel.Char, st, tier); m.St = st; PkProcsBuild(dm, Duel.Char);
+            var st = Chars.CalcStats(Duel.Char); PkJue(dm, Duel.Char, st, tier); m.St = st;
             m.Hp = st.HpMax; m.Mp = st.MpMax; m.Home = new Pt(p.X, p.Y);
             LastDuel = null;
             // Khiên người chơi bật từ trước trận tính theo sát thương ngoài đài, bỏ đi cho công bằng; đấu thủ bật sẵn chiêu tăng sức

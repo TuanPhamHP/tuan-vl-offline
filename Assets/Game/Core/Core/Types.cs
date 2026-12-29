@@ -230,7 +230,9 @@ namespace LacKiem.Core
     /// <summary>
     /// Một hiệu ứng kích hoạt theo xác suất trong trận (Game.BuildProcs dựng lại khi đổi đồ, học chiêu): từ dòng đồ JX2 kích hoạt khi
     /// đánh trúng (Data/Jx2Attrs.AddProcs) hoặc chiêu khai báo ở SkillDef.Procs. Kind là kiểu dựng sẵn (poison, slow, atkslow, stun, root,
-    /// defdown, atkdown); có Buff mẫu thì dùng Buff đó thay cho Kind. Cùng Id thì không cộng dồn (Buff mới thay Buff cũ)
+    /// atkdown; giảm phòng của đối phương: pdefrdown, mdefrdown là tỉ lệ phòng, pdefdown, mdefdown là phần trăm điểm phòng, pdefptdown,
+    /// mdefptdown là điểm phòng, defdown là phần trăm điểm phòng cả ngoại lẫn nội, Game.ApplyProc); có Buff mẫu thì dùng Buff đó thay cho
+    /// Kind. Cùng Id thì không cộng dồn (Buff mới thay Buff cũ)
     /// </summary>
     public sealed class ProcLine
     {
@@ -297,6 +299,11 @@ namespace LacKiem.Core
         public string Color;
         /// <summary>Cộng điểm chính xác (Huệ Nhãn Chú); tăng nội phòng theo phần trăm (La Hán Trận)</summary>
         public double? Acc, MdefP;
+        /// <summary>
+        /// Điểm ngoại phòng theo phần trăm (âm là giảm: dòng đồ JX2 kích hoạt state_physical_parmor_per_dec "giảm phòng thủ trang bị", chủ dự án
+        /// chốt 29/12/2026 tách ngoại, nội); nhân vào điểm ngoại phòng như MdefP nhân vào điểm nội phòng
+        /// </summary>
+        public double? PdefP;
         /// <summary>Chính xác theo phần trăm (âm là giảm: vũ đạo Linh Miêu Vận làm kẻ địch khó đánh trúng); nhân vào điểm chính xác của người mang</summary>
         public double? AccP;
         /// <summary>Hiệu ứng xấu chỉ dính với xác suất này (0 tới 1), gieo một lần cho mỗi lần tung chiêu; null là luôn dính</summary>
@@ -467,7 +474,7 @@ namespace LacKiem.Core
                 case "Pdef": Pdef = v; break; case "Mdef": Mdef = v; break; case "Dmg": Dmg = v; break;
                 case "HpRegenP": HpRegenP = v; break; case "MpRegenP": MpRegenP = v; break; case "Shield": Shield = v; break;
                 case "Slow": Slow = v; break; case "AtkSlow": AtkSlow = v; break; case "Dps": Dps = v; break;
-                case "Acc": Acc = v; break; case "MdefP": MdefP = v; break; case "AccP": AccP = v; break; case "Chance": Chance = v; break;
+                case "Acc": Acc = v; break; case "MdefP": MdefP = v; break; case "PdefP": PdefP = v; break; case "AccP": AccP = v; break; case "Chance": Chance = v; break;
                 case "Drain": Drain = v; break; case "Thorns": Thorns = v; break; case "Pen": Pen = v; break; case "HalfDmg": HalfDmg = v; break;
                 case "ManaCost": ManaCost = v; break; case "PShield": PShield = v; break; case "MpGuard": MpGuard = v; break;
                 case "MpGuardK": MpGuardK = v; break; case "QiBack": QiBack = v; break;

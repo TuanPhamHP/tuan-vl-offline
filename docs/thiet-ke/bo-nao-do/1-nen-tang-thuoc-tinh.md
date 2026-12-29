@@ -373,8 +373,9 @@ Cột "Khóa game" theo `Assets/Game/Core/Data/Jx2Attrs.cs` bảng `MAGIC` (dòn
 | Bỏ qua phòng ngự | `state_ignore_defence` | `pen` (trần 0,6 ở chỉ số, 0,8 lúc đánh) | **Lệch cơ chế**: JX2 gieo xác suất bỏ qua; game nhân điểm phòng với (1 − pen), không đụng tỉ lệ phòng, nên vô dụng với quái thủ 0 và yếu với thủ phần trăm |
 | Miễn dịch phá phòng | `state_ignore_ignore_defence` | chỉ châu (`ignIgnDef`) | |
 | Bỏ qua né tránh | `state_ignore_dodge` | chưa có tác dụng | |
-| Giảm điểm phòng đối phương (kích hoạt) | `state_physical_def_point_dec`, `state_neili_defence_point_dec` | `proc_defdown` (đồ thường), châu `Buff.Pdef` | Đồ thường quy về phần trăm giảm phòng (CURVE `proc_defdown`), không giữ đơn vị điểm |
-| Giảm tỉ lệ phòng đối phương (kích hoạt) | `state_*_parmor_poi_dec`, `state_*_parmor_per_dec` | `proc_defdown` | Gộp hai lớp (tỉ lệ phòng và phòng thủ trang bị) làm một |
+| Giảm điểm phòng đối phương (kích hoạt) | `state_physical_def_point_dec`, `state_neili_defence_point_dec` | `proc_pdefptdown`, `proc_mdefptdown` (`Buff.Pdef`, `Mdef`), châu `Buff.Pdef` | Khớp từ 29/12/2026: điểm đúng trị bảng chia 10, ngoại chỉ giảm ngoại phòng, nội chỉ giảm nội phòng |
+| Giảm tỉ lệ phòng đối phương (kích hoạt) | `state_*_parmor_poi_dec` | `proc_pdefrdown`, `proc_mdefrdown` (`Buff.PdefR`, `MdefR`) | Khớp lớp từ 29/12/2026, trị theo đường cong cũ của game; dòng 63, 64 kích 100% (chủ dự án chốt, server 50%) |
+| Giảm phòng thủ trang bị đối phương (kích hoạt) | `state_*_parmor_per_dec` | `proc_pdefdown`, `proc_mdefdown` (`Buff.PdefP`, `MdefP`) | Gần đúng từ 29/12/2026: game nhân cả điểm phòng, không riêng phần của trang bị; châu Thương Hải vẫn quy dòng này về tỉ lệ phòng (`Buff.PdefR`) |
 | Ngoại phòng −x%; Ngoại công +y% (áo) | `state_physical_parmor_poi_dec` + `state_p_attack_percent_add` | `pdefP` × −1, `patkP` | Khớp |
 | Phòng thủ trang bị +x% | `state_physical/magic_parmor_per_add` | `pdefP`, `mdefP` (tỉ lệ phòng, trần 95%) | **Lệch nghĩa**: JX2 là phần trăm trị phòng thủ trang bị; game coi là tỉ lệ giảm sát thương trực tiếp. Dòng không rơi ngẫu nhiên (detail 254) |
 | Tỉ lệ phòng +x% | `state_physical/magic_parmor_poi_add` | chưa có tác dụng | Dòng cố định "Ngoại phòng +x%" thật sự của JX2 đang không có tác dụng |

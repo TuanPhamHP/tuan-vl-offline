@@ -483,3 +483,28 @@ Giá tiền quy như khuôn tiệm 13: `44440000` đồng JX2 chia 10.000 là 4.
 **Kiểm.** `HuanChuongShopTests`: giá đúng bảng server, giá Lôi Hổ khớp bàn đổi thưởng; dùng Huân chương mở tiệm không mất món, quầy 4 vật phẩm và 10 Lôi Hổ đúng dáng nam, nữ, Tân Thủ mở được; Khắc bản trả Huân chương khóa trước, món ra không khóa, Thiết Tinh cấp 3 món ra khóa, quá BatchNum hay thiếu Huân chương thì báo; Lôi Hổ thiếu tiền, thiếu Huân chương thì báo, đủ thì trừ 180 và đúng 4.444 vàng, món khóa đúng dáng, Liêu cũng đổi được; dòng công dụng đủ các chỗ. Không chạy sim vì auto không đổi đồ ở tiệm này.
 
 **Chưa làm.** Linh thạch, Huân chương dũng sĩ, Thiết tinh cấp 4 bày lại khi game có công dụng của chúng (thêm vào `GOODS_OUT` của script, thêm thẻ món theo other.txt): Linh thạch cùng chế tạo Linh Đồ, Huân chương dũng sĩ cùng tiệm 3028, Thiết tinh cấp 4 cùng thức ăn dưỡng thành Kim Xà (có lẽ bảng 11 "Nguyên liệu 4 sao" của `equip_feed_exp.txt`, chưa đối chiếu script).
+
+## 11. Dòng kích hoạt giảm phòng, mọi phe mặc đồ (29/12/2026)
+
+Chủ dự án chốt 29/12/2026 "sửa hết" với các dòng "Tấn công khiến ngoại phòng đối phương −x%" và cùng loại. Trước đó mọi dòng kích hoạt giảm phòng về một kiểu `defdown`, giảm phần trăm điểm phòng cả ngoại lẫn nội. Dòng 63, 64, 90 còn ra trị âm, vì `Jx2Attrs.Line` nhân hệ số −1 mà `MAGIC` ghi cho dòng tự trừ phòng khi mặc, nên "giảm phòng" thực ra làm phòng của địch tăng.
+
+**Luật mới** (`Jx2Attrs.PROC`, `Game.ApplyProc`). Mỗi hiệu ứng đi đúng loại phòng và đúng lớp phòng của engine. Theo `jx2-combat-formula/README.md` (mục magic phòng ngự), `*_parmor_poi_*` là phần trăm giảm sát thương trực tiếp và `*_parmor_per_*` là phần trăm phòng thủ của trang bị.
+
+| Loại hiệu ứng | Dòng tiêu biểu | Kiểu | Giảm gì của đối phương |
+|---|---|---|---|
+| `state_physical_parmor_poi_dec` | 63, 90 (hiệu ứng 1) | `pdefrdown` | tỉ lệ ngoại phòng (`Buff.PdefR` âm) |
+| `state_magic_parmor_poi_dec` | 64, 90 (hiệu ứng 2) | `mdefrdown` | tỉ lệ nội phòng (`Buff.MdefR` âm) |
+| `state_physical_parmor_per_dec` | 382, 273, 444, 525 | `pdefdown` | phần trăm điểm ngoại phòng (`Buff.PdefP` âm, mới) |
+| `state_magic_parmor_per_dec` | 383, 273, 444, 525 | `mdefdown` | phần trăm điểm nội phòng (`Buff.MdefP` âm) |
+| `state_physical_def_point_dec` | 61, 353 | `pdefptdown` | điểm ngoại phòng (`Buff.Pdef` âm) |
+| `state_neili_defence_point_dec` | 62, 354 | `mdefptdown` | điểm nội phòng (`Buff.Mdef` âm) |
+
+Tên hiệu ứng hiện ra là "Giảm ngoại phòng" hay "Giảm nội phòng". Trị của tỉ lệ phòng và phần trăm điểm phòng giữ đường cong cũ của game. Trị điểm phòng lấy đúng trị bảng chia 10 như engine; dòng 61 cấp 7 là 30 điểm. Phần trăm điểm phòng cộng dồn không hạ hệ số dưới 0, còn tỉ lệ phòng chỉ hạ tới 0 như `RateDown`. Yếu quyết giảm phòng theo cùng luật (`Game.Jue.cs`): `*_parmor_per_dec` giảm phần trăm điểm phòng đúng loại, giảm điểm phòng thì trừ đúng số điểm của yếu quyết. Trước đó bản ngoại giảm cả hai loại, còn điểm được quy ra phần trăm theo `DEF_REF`. Chấm điểm dòng (`GearBrain.Weight`) cho dòng chỉ giảm ngoại phòng đủ trọng số `defdown` với nhánh đánh ngoại công và 0 với nhánh đánh nội công, dòng nội thì ngược lại [Đ].
+
+**Dòng 63, 64 kích 100%, 10 giây.** Chủ dự án chốt hai dòng này kích ở mỗi đòn đánh trúng, mỗi lần 10 giây. Server ghi xác suất 500 (50%) và 180 khung, nên đây là chỗ lệch server có chủ ý. Ghi đè nằm ở bảng `Jx2Attrs.PROC_FIX` và áp lúc nạp bảng. Vì vậy mọi nơi dùng hai dòng này đều theo, gồm dòng ngẫu nhiên, dòng cố định của mẫu, thưởng bộ (63 cấp 4 và 5 có trong 26 bộ, 64 trong 2 bộ) và Bát Quái. Thẻ đồ cũng không còn ghi "(xác suất 50%)".
+
+**Mọi phe mặc đồ đều có dòng kích hoạt** (`Game.ActorProcs.cs`). Người chơi ảo giang hồ hiện thân (đã bái sư hay Tân Thủ), đồng đội, bot chiến trường hai phe và đấu thủ lôi đài đều gieo dòng kích hoạt của đồ mình mặc. Việc gieo xảy ra mỗi khi họ đánh trúng hay bị đánh trúng, và hiệu ứng tác dụng lên đúng đối phương, kể cả người chơi. Trước đó chỉ người chơi ảo có bộ não PK gieo, và chỉ với đối thủ nó đang nhắm; đồng đội và bot giang hồ đang luyện quái thì không. Danh sách dòng dựng bằng cùng hàm với người chơi (`CharProcs`: đồ, dòng cố định, quẻ và bộ Bát Quái, thưởng bộ, Thương Hải Châu, chiêu có `Procs`). Mỗi actor có một bộ đệm theo `Actor.Id`, dựng ở đòn đầu tiên và dựng lại khi nhân vật hay bộ chỉ số của actor đổi, nên không dựng mỗi đòn. Mỗi người gieo bằng RNG riêng theo `Actor.Id`, không đụng RNG chiến đấu, `attrRng` của người chơi hay RNG bộ não PK.
+
+**Save cũ.** Món lưu khóa gộp `proc_defdown` được đổi một lần sang khóa theo loại (`Jx2Attrs.ToProcKinds`, cờ `c.Mats["dong_proc"]`), gồm đồ mặc, hành trang, rương và hòm đấu giá. Tỉ lệ phòng và phần trăm điểm phòng giữ trị theo độ lớn. Điểm phòng thì lấy lại trị gốc của bảng từ trị cũ rồi chia 10. Món chưa đổi vẫn kích đúng kiểu, vì `AddProcs` lấy kiểu theo loại hiệu ứng của dòng chứ không theo khóa lưu. Không đổi `SAVE_V`.
+
+**Còn lệch, chờ chốt.** Châu Thương Hải vẫn quy `*_parmor_per_dec` về tỉ lệ phòng (`ThuongHai.PROC`), khác lớp với đồ thường. Đổi thì phải đổi cả khóa `lpp_pdefR` đã lưu trên châu. Dòng kích hoạt của Kim Xà, dưỡng thành (13320, 13322, 444, 13464…) vẫn chưa có tác dụng như trước (`KimXa.Live`).

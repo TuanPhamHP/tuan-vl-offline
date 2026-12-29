@@ -880,14 +880,12 @@ namespace LacKiem.Sim
             // người bị đánh), sát thương nhân 1 + 0,5·Z/(Z + 100) (Z = 70 ra +20,59%); người không có điểm (quái) coi là 0. Người chơi cộng
             // trạng thái kích hoạt 2.23, 2.24 của Văn Sức đang có (VsEleAtk, VsEleDef, Game.VanSuc.cs)
             if (src.St.EleAtk != null) d *= VanSuc.EleMul(VsEleAtk(src), VsEleDef(dst));
-            // Phòng thủ (đo trong JX2): floor((V − điểm × (1 − p)) × (1 − p) × k), k = 0,85 khi người bị đánh cao cấp hơn
-            double def = (t == "noi" ? (dst.St.Mdef + Mod(dst, ModK.Mdef)) * (1 + Mod(dst, ModK.MdefP)) : dst.St.Pdef + Mod(dst, ModK.Pdef)) * (1 + Mod(dst, ModK.DefP));
+            // Phòng thủ (đo trong JX2): floor((V − điểm × (1 − p)) × (1 − p) × k), k = 0,85 khi người bị đánh cao cấp hơn. Điểm ngoại phòng nhân
+            // phần trăm riêng của ngoại (Buff.PdefP), nội phòng nhân phần trăm riêng của nội (Buff.MdefP), cả hai nhân phần trăm chung (Buff.DefP)
+            double defK = 1 + Mod(dst, ModK.DefP);
+            double def = (t == "noi" ? MdefPts(dst) : PdefPts(dst)) * defK;
             // phần ngoại công chuyển sang nội công: điểm phòng, tỷ lệ phòng pha theo tỉ lệ chuyển
-            if (trans > 0 && t != "noi")
-            {
-                double mdef = (dst.St.Mdef + Mod(dst, ModK.Mdef)) * (1 + Mod(dst, ModK.MdefP)) * (1 + Mod(dst, ModK.DefP));
-                def = def * (1 - trans) + mdef * trans;
-            }
+            if (trans > 0 && t != "noi") def = def * (1 - trans) + MdefPts(dst) * defK * trans;
             // Phòng thủ khi máu thấp (Buff.LowHp, Phụ Kỳ Lệnh)
             if (dst.Buffs.Count > 0) def *= 1 + LowHpDef(dst, t);
             // Bỏ qua phòng ngự đối phương (dòng đồ JX2, Buff Pen của chiêu), tối đa 80%
@@ -969,12 +967,12 @@ namespace LacKiem.Sim
                 if (src == Player && ProcFoe(dst)) GearProcs(dst, t, "hit");
                 else if (dst == Player && ProcFoe(src)) GearProcs(src, t, "hurt");
             }
-            // Dòng kích hoạt của đồ người chơi ảo đang PK mặc (đồ bộ, chiêu có Procs của nhánh nó; bộ não chung Game.Pk.Kit.cs, RNG riêng),
-            // chỉ với đối thủ nó đang nhắm
-            if (pkMinds.Count > 0)
+            // Dòng kích hoạt của đồ người chơi ảo, đồng đội, bot chiến trường, đấu thủ lôi đài mặc (chủ dự án chốt 29/12/2026: cơ chế như nhau
+            // mọi phe; Game.ActorProcs.cs, RNG riêng từng người): nó đánh trúng ai hay bị ai đánh trúng, kể cả người chơi
+            if (src != dst)
             {
-                var ks = PkOf(src); if (ks != null && ks.Procs.Count > 0 && dst.Id == ks.Target) PkProcs(ks, src, dst, t, "hit");
-                var kd = PkOf(dst); if (kd != null && kd.Procs.Count > 0 && src.Id == kd.Target) PkProcs(kd, dst, src, t, "hurt");
+                if (src != Player) ActorProcHit(src, dst, t, "hit");
+                if (dst != Player && dst.Hp > 0) ActorProcHit(dst, src, t, "hurt");
             }
             // Dòng kích hoạt của Văn Sức (2.23 bị đánh trúng, 2.24 đánh trúng; special_state_config, RNG riêng): cùng luật đối thủ với dòng đồ
             // (ProcFoe), kích cả khi PK
@@ -996,6 +994,12 @@ namespace LacKiem.Sim
         /// (gốc đã âm thì giữ gốc), vì engine ghi là "% giảm sát thương trực tiếp"
         /// </summary>
         static double RateDown(double r, double m) => m >= 0 ? r + m : Math.Max(Math.Min(r, 0), r + m);
+        /// <summary>
+        /// Điểm ngoại phòng, nội phòng của a trước phần trăm chung DefP: điểm cộng điểm của tăng sức (Buff.Pdef, Mdef), nhân phần trăm riêng
+        /// (Buff.PdefP, MdefP; phần âm của dòng kích hoạt giảm phòng cộng dồn không hạ hệ số dưới 0)
+        /// </summary>
+        double PdefPts(Actor a) => (a.St.Pdef + Mod(a, ModK.Pdef)) * Math.Max(0, 1 + Mod(a, ModK.PdefP));
+        double MdefPts(Actor a) => (a.St.Mdef + Mod(a, ModK.Mdef)) * Math.Max(0, 1 + Mod(a, ModK.MdefP));
         /// <summary>Đối thủ của người chơi mà hiệu ứng kích hoạt gieo lên được: quái (cả đấu thủ lôi đài), bot giang hồ, người ở chiến trường</summary>
         static bool ProcFoe(Actor a) => a.Kind == "mob" || a.Kind == "pc" || a.Kind == "bf";
         /// <summary>Id tăng sức xấu của thọ thương (chặn hành động như choáng, không qua kháng khống chế)</summary>
@@ -1196,7 +1200,7 @@ namespace LacKiem.Sim
             double A(double v) => Math.Floor((v + dmg) * atk);
             s.PatkMin = A(s.PatkMin); s.PatkMax = A(s.PatkMax); s.MatkMin = A(s.MatkMin); s.MatkMax = A(s.MatkMax);
             s.Patk = (s.Patk + dmg) * atk; s.Matk = (s.Matk + dmg) * atk;
-            s.Pdef = (s.Pdef + Mod(a, ModK.Pdef)) * defP; s.Mdef = (s.Mdef + Mod(a, ModK.Mdef)) * (1 + Mod(a, ModK.MdefP)) * defP;
+            s.Pdef = PdefPts(a) * defP; s.Mdef = MdefPts(a) * defP;
             s.Crit = Math.Min(Jx2Combat.CRIT_CAP, s.Crit + Mod(a, ModK.Crit));
             s.AccR = (s.AccR + Mod(a, ModK.Acc)) * Math.Max(0, 1 + Mod(a, ModK.AccP));
             s.DodgeR += DodgePts(a);
@@ -1447,40 +1451,7 @@ namespace LacKiem.Sim
         {
             procs.Clear(); var c = C;
             flagDef = null; foreach (var kv in c.Skills) { var fs = Skills.SKILL[kv.Key]; if (fs?.Flags != null && Skills.InUse(fs, c.Sect, c.Branch)) flagDef = fs; }
-            foreach (var kv in c.Equip)
-            {
-                var it = kv.Value; if (!Chars.IsActive(c, it)) continue;
-                Jx2Attrs.AddProcs(it.Affix, procs);
-                if (it.T != null) Jx2Attrs.AddProcs(Jx2Attrs.FixedLive(Jx2Items.Get(it.T)), procs);
-            }
-            // Dòng quẻ kép loại kích hoạt khi đánh trúng của các cặp món Bát Quái đã kích hoạt (như Chars.CalcStats)
-            BqTwinProcs(procs);
-            // Dòng thưởng bộ đang bật loại kích hoạt khi đánh trúng (bộ sư môn 3–5…): đếm ô của cùng bộ như Chars.CalcStats
-            if (Jx2Attrs.SUITS.Count > 0)
-            {
-                var cnt = new Dictionary<SuitDef, int>();
-                foreach (var kv in c.Equip)
-                {
-                    var it = kv.Value; if (it?.T == null || !Chars.IsActive(c, it)) continue;
-                    var d = Jx2Attrs.SuitOf(Jx2Items.Get(it.T)); if (d != null) cnt[d] = cnt.TryGetValue(d, out var n0) ? n0 + 1 : 1;
-                }
-                foreach (var kv in cnt) { int on = Jx2Attrs.SuitOn(kv.Key, kv.Value); for (int k = 0; k < on; k++) Jx2Attrs.AddProcs(Jx2Attrs.SuitLive(kv.Key, k), procs); }
-            }
-            // Thương Hải Châu: dòng kích hoạt khi đánh trúng của 7 ô châu
-            ThuongHai.Procs(c, procs);
-            foreach (var kv in c.Skills)
-            {
-                var sk = Skills.SKILL[kv.Key]; if (sk?.Procs == null || !Skills.InUse(sk, c.Sect, c.Branch)) continue;
-                foreach (var pr in sk.Procs)
-                {
-                    // Trị số theo cấp chiêu (ProcLine.VLv; Thích Cốt ấn giảm công 3% tới 15%): bản sao mang V của cấp đang học
-                    if ((pr.VLv == null || pr.VLv.Length == 0) && pr.KLv == null) { procs.Add(pr); continue; }
-                    int lv = Math.Max(1, (int)kv.Value); var q = pr.Clone();
-                    if (pr.VLv != null && pr.VLv.Length > 0) q.V = pr.VLv[Math.Min(pr.VLv.Length, lv) - 1];
-                    if (pr.KLv != null) { q.K = new JsMap<double>(); foreach (var e in pr.KLv) if (e.Value.Length > 0) q.K[e.Key] = e.Value[Math.Min(e.Value.Length, lv) - 1]; }
-                    procs.Add(q);
-                }
-            }
+            CharProcs(c, procs);
         }
         /// <summary>
         /// Gieo từng hiệu ứng kích hoạt của người chơi lúc on ("hit" khi người chơi đánh trúng quái foe, "hurt" khi quái foe đánh trúng người
@@ -1511,10 +1482,10 @@ namespace LacKiem.Sim
         }
         /// <summary>
         /// Gắn một hiệu ứng kích hoạt (dòng đồ, chiêu khai báo Procs, yếu quyết) lên đối phương foe hoặc lên bản thân (Self). Buff mẫu thì
-        /// gắn bản sao; không thì dựng theo kiểu: độc sát, làm chậm, chậm đòn, choáng, định thân, giảm phòng thủ (giảm nội phòng), giảm công,
-        /// đẩy lùi. Boss miễn choáng, định thân, đẩy lùi; làm chậm còn 40%
+        /// gắn bản sao; không thì dựng theo kiểu: độc sát, làm chậm, chậm đòn, choáng, định thân, giảm phòng (chung, ngoại, nội theo tỉ lệ,
+        /// phần trăm điểm hay điểm), giảm công, đẩy lùi. Boss miễn choáng, định thân, đẩy lùi; làm chậm còn 40%
         /// </summary>
-        /// <remarks>owner: người mang hiệu ứng (null là người chơi; đấu thủ lôi đài dùng dòng kích hoạt của đồ nó mặc, Game.Duel.Kit.cs)</remarks>
+        /// <remarks>owner: người mang hiệu ứng (null là người chơi; người khác mặc đồ dùng dòng kích hoạt của đồ nó mặc, Game.ActorProcs.cs)</remarks>
         void ApplyProc(ProcLine pr, Actor foe, string t, Actor owner = null)
         {
             owner ??= Player;
@@ -1536,7 +1507,13 @@ namespace LacKiem.Sim
                 case "stun": b.Name = "Choáng"; b.Stun = true; b.T = b.Dur = pr.V; break;
                 case "root": b.Name = "Định thân"; b.Root = true; b.T = b.Dur = pr.V; break;
                 case "defdown": b.Name = "Giảm phòng thủ"; b.DefP = -pr.V; break;
+                // Giảm phòng tách ngoại, nội (chủ dự án chốt 29/12/2026): tỉ lệ phòng, phần trăm điểm phòng, điểm phòng
+                case "pdefrdown": b.Name = "Giảm ngoại phòng"; b.PdefR = -pr.V; break;
+                case "mdefrdown": b.Name = "Giảm nội phòng"; b.MdefR = -pr.V; break;
+                case "pdefdown": b.Name = "Giảm ngoại phòng"; b.PdefP = -pr.V; break;
                 case "mdefdown": b.Name = "Giảm nội phòng"; b.MdefP = -pr.V; break;
+                case "pdefptdown": b.Name = "Giảm ngoại phòng"; b.Pdef = -pr.V; break;
+                case "mdefptdown": b.Name = "Giảm nội phòng"; b.Mdef = -pr.V; break;
                 case "atkdown": b.Name = "Giảm sức chiến đấu"; b.AtkP = -pr.V; break;
                 default: return;
             }

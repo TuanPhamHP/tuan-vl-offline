@@ -40,11 +40,19 @@ namespace LacKiem.Sim
         static int[] Row(string branch, int mode)
             => GearBrainData.W.TryGetValue(branch ?? "", out var w) || GearBrainData.W.TryGetValue("", out w) ? w[mode] : null;
         static int At(int[] row, string col) => COL.TryGetValue(col, out var i) ? row[i] : 0;
+        /// <summary>Nhánh branch đánh nội công (BranchDef.Dmg); Tân Thủ, nhánh lạ coi là ngoại công</summary>
+        static bool NoiOf(string branch)
+        {
+            if (string.IsNullOrEmpty(branch)) return false;
+            foreach (var b in Skills.BRANCHES) if (b.Id == branch) return b.Dmg == "noi";
+            return false;
+        }
 
         /// <summary>
         /// Trọng số 0..5 của khóa dòng game với nhánh, chế độ. Khóa không có cột riêng thì quy về cột gần nghĩa [Đ]: kháng một hệ về res1, dòng
-        /// kích hoạt giảm phòng về defdown, các dòng kích hoạt khác về proc, hút máu theo giảm nửa sát thương bớt một bậc, kinh nghiệm chỉ khi
-        /// luyện công, hỗ trợ mật tịch 2, thể lực 1
+        /// kích hoạt giảm phòng về defdown (dòng chỉ giảm ngoại phòng hay chỉ giảm nội phòng, tách từ 29/12/2026: đủ trọng số với nhánh đánh
+        /// đúng loại đó, 0 với nhánh đánh loại kia [Đ]), các dòng kích hoạt khác về proc, hút máu theo giảm nửa sát thương bớt một bậc, kinh
+        /// nghiệm chỉ khi luyện công, hỗ trợ mật tịch 2, thể lực 1
         /// </summary>
         public static double Weight(string branch, int mode, string key)
         {
@@ -54,6 +62,8 @@ namespace LacKiem.Sim
             {
                 case "res_kim": case "res_moc": case "res_thuy": case "res_hoa": case "res_tho": return At(row, "res1");
                 case "proc_defdown": return At(row, "defdown");
+                case "proc_pdefrdown": case "proc_pdefdown": case "proc_pdefptdown": return NoiOf(branch) ? 0 : At(row, "defdown");
+                case "proc_mdefrdown": case "proc_mdefdown": case "proc_mdefptdown": return NoiOf(branch) ? At(row, "defdown") : 0;
                 case "proc_poison": case "proc_slow": case "proc_atkslow": case "proc_stun": case "proc_root": case "proc_atkdown": return At(row, "proc");
                 case "killMp": return At(row, "mpRegP");
                 case "healIn": return At(row, "hpRegP");

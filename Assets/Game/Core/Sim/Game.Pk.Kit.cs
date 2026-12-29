@@ -1,4 +1,4 @@
-// Đồ nghề ngoài bộ chiêu của người chơi ảo đang PK (bộ não chung PkMind, docs/thiet-ke/pk-ai.md mục 2): dòng kích hoạt của đồ, tụ khí Võ Tông,
+// Đồ nghề ngoài bộ chiêu của người chơi ảo đang PK (bộ não chung PkMind, docs/thiet-ke/pk-ai.md mục 2): tụ khí Võ Tông,
 // cổ trùng Ngũ Độc, bẫy Đường Môn, mật tịch và yếu quyết khảm theo hạng (Data/FighterBuild.TIERS BookS, BookPg). Yếu quyết chọn trong các yếu
 // quyết của nhánh có hiệu ứng sửa chiêu mà nhân vật đã học, không trùng chiêu loại trừ, như người chơi tự khảm; hiệu lực tính đúng công thức
 // BuildJue của người chơi (trị số gốc × dòng hỗ trợ của cuốn + hỗ trợ mật tịch của đồ, chia 100). Trạng thái nằm trong PkMind của từng người.
@@ -26,52 +26,6 @@ namespace LacKiem.Sim
         }
         /// <summary>Bỏ bộ não của a (hết trận, bot rời đi): dọn cổ trùng, khúc đàn</summary>
         void PkDrop(Actor a) { var k = PkOf(a); if (k == null) return; PkPetsClear(k); PkSongStop(a, k); pkMinds.Remove(a.Id); }
-
-        /// <summary>Dựng dòng kích hoạt từ nhân vật: dòng đồ, dòng cố định của mẫu, thưởng bộ đang bật, chiêu khai báo Procs</summary>
-        void PkProcsBuild(PkMind k, Char c)
-        {
-            var duelProcs = k.Procs; duelProcs.Clear(); if (c == null) return;
-            foreach (var kv in c.Equip)
-            {
-                var it = kv.Value; if (!Chars.IsActive(c, it)) continue;
-                Jx2Attrs.AddProcs(it.Affix, duelProcs);
-                if (it.T != null) Jx2Attrs.AddProcs(Jx2Attrs.FixedLive(Jx2Items.Get(it.T)), duelProcs);
-            }
-            if (Jx2Attrs.SUITS.Count > 0)
-            {
-                var cnt = new Dictionary<SuitDef, int>();
-                foreach (var kv in c.Equip)
-                {
-                    var it = kv.Value; if (it?.T == null || !Chars.IsActive(c, it)) continue;
-                    var d = Jx2Attrs.SuitOf(Jx2Items.Get(it.T)); if (d != null) cnt[d] = cnt.TryGetValue(d, out var n0) ? n0 + 1 : 1;
-                }
-                foreach (var kv in cnt) { int on = Jx2Attrs.SuitOn(kv.Key, kv.Value); for (int j = 0; j < on; j++) Jx2Attrs.AddProcs(Jx2Attrs.SuitLive(kv.Key, j), duelProcs); }
-            }
-            foreach (var kv in c.Skills)
-            {
-                var sk = Skills.SKILL[kv.Key]; if (sk?.Procs == null || !Skills.InUse(sk, c.Sect, c.Branch)) continue;
-                foreach (var pr in sk.Procs)
-                {
-                    if ((pr.VLv == null || pr.VLv.Length == 0) && pr.KLv == null) { duelProcs.Add(pr); continue; }
-                    int lv = Math.Max(1, (int)kv.Value); var q = pr.Clone();
-                    if (pr.VLv != null && pr.VLv.Length > 0) q.V = pr.VLv[Math.Min(pr.VLv.Length, lv) - 1];
-                    if (pr.KLv != null) { q.K = new JsMap<double>(); foreach (var e in pr.KLv) if (e.Value.Length > 0) q.K[e.Key] = e.Value[Math.Min(e.Value.Length, lv) - 1]; }
-                    duelProcs.Add(q);
-                }
-            }
-        }
-
-        /// <summary>Gieo dòng kích hoạt của người chơi ảo foe lúc on ("hit" nó đánh trúng other, "hurt" bị other đánh trúng) bằng RNG riêng</summary>
-        void PkProcs(PkMind k, Actor foe, Actor other, string t, string on)
-        {
-            var rng = k.Rng;
-            for (int i = 0; i < k.Procs.Count; i++)
-            {
-                var pr = k.Procs[i]; if (foe.Hp <= 0 || other.Hp <= 0) return;
-                if ((pr.On ?? "hit") != on || !rng.Chance(pr.Chance)) continue;
-                ApplyProc(pr, other, t, foe);
-            }
-        }
 
         /* ---------------- Tụ khí Võ Tông (luật như Game.Qi.cs của người chơi) ---------------- */
 
