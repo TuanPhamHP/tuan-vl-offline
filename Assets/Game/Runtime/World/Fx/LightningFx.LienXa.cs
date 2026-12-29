@@ -47,6 +47,8 @@ namespace LacKiem.Runtime
             public Color Core, Tip, Shadow, Ring, Ground;
             /// <summary>Đầu mũi tên thay giọt năng lượng (Lưu Quang): dài, rộng (cm), màu thân đặc, đẩy sáng, màu viền tối mảnh</summary>
             public bool Arrow; public float HeadLen, HeadWid, HeadBoost; public Color Head, Outline;
+            /// <summary>Bản mềm (Lưu Quang bản 5): dải dày Thick lần, mặt cắt sáng dần vào giữa (texGlow thay nét cọ), đầu mũi tên mềm có lõi trắng</summary>
+            public float Thick = 1; public bool Soft;
             public readonly Gradient Glow = new Gradient(), CoreG = new Gradient(), Wisp = new Gradient();
         }
 
@@ -180,7 +182,8 @@ namespace LacKiem.Runtime
             for (int i = 0; i < sh.NSpiral; i++) sh.Spiral[i] = TakeLine(gSpiral, gSpiralGlow, s.spiralWidth * 0.45f * unit * sh.Scale, s.spiralWidth * unit * sh.Scale, SPIRAL_TAPER);
             sh.Shadow = TakeTile(matAlpha); sh.Glow = TakeTile(matAdd); sh.Core = TakeTile(matAdd); sh.Halo = TakeTile(matAdd); sh.Ring = TakeTile(matAdd);
             sh.Ring2 = FxLevel.Cur != FxLevel.THAP ? TakeTile(matAdd) : null;
-            sh.Shock = fin ? TakeTile(matAdd) : null;
+            // Mũi kết: vòng xung kích; đầu mũi tên mềm của Lưu Quang: lõi trắng vàng bên trong đầu mũi
+            sh.Shock = fin || (st != null && st.Arrow && st.Soft) ? TakeTile(matAdd) : null;
             sh.Light = LightsOn() < S.maxLights ? TakeTile(matAdd) : null;
             shafts.Add(sh);
             return sh;
@@ -340,16 +343,18 @@ namespace LacKiem.Runtime
             if (ended && tGlow >= head && tWisp >= head && sh.Age - sh.End > 0.05f && sh.Age > Mathf.Max(s.pathRingLife, s.shockLife, s.muzzleRingLife) + 0.05f) return false;
             int ord = Iso.Order(sh.Hx, sh.Hy, 11);
             var dirL = LocalDir(sh.Ux, sh.Uy); var pA = Vector3.Cross(dirL, Vector3.up).normalized;
-            float sc = sh.Scale, rs = sh.Fin ? s.finisherRibbon : sh.St?.Size ?? 1;
+            float sc = sh.Scale, rs = sh.Fin ? s.finisherRibbon : sh.St != null ? sh.St.Size * sh.St.Thick : 1;
+            // Bản mềm: quầng, sợi quấn dùng dải sáng dần vào giữa (không mép nét cọ)
+            var tBand = sh.St != null && sh.St.Soft ? texGlow : texBrush;
             // Màu theo kiểu mũi (Lưu Quang vàng kim) hay theo bảng Liên Xạ
             var st = sh.St; Color cCore = sh.Fin ? s.finisherCore : st?.Core ?? s.coreColor, cTip = sh.Fin ? s.finisherGlow : st?.Tip ?? s.tipGlow;
             Color cShadow = st?.Shadow ?? s.shadowColor, cRing = st?.Ring ?? s.ringColor, cGround = sh.Fin ? s.finisherGlow : st?.Ground ?? s.ribbonColor;
             // Dải khói lam nét cọ, sợi tím quấn lệch pha nửa vòng, vệt lõi trắng mảnh
             var r = sh.Rib;
             int ng = RibPoints(sh, r.P[0], head, tGlow, unit, s, pA, 0, 1);
-            ShowRib(r, 0, ng, s.ribbonWidth * unit * rs, texBrush, 1, s.glowBoost, ord - 6, s.glowDarken);
+            ShowRib(r, 0, ng, s.ribbonWidth * unit * rs, tBand, 1, s.glowBoost, ord - 6, s.glowDarken);
             int nw = FxLevel.Cur == FxLevel.THAP ? 0 : RibPoints(sh, r.P[2], head, tWisp, unit, s, pA, 3.1416f, 0.8f);
-            ShowRib(r, 2, nw, s.wispWidth * unit * rs, texBrush, 1, s.glowBoost, ord - 5, s.glowDarken * 0.6f);
+            ShowRib(r, 2, nw, s.wispWidth * unit * rs, tBand, 1, s.glowBoost, ord - 5, s.glowDarken * 0.6f);
             int nc = RibPoints(sh, r.P[1], head, tCore, unit, s, pA, 0, 1);
             ShowRib(r, 1, nc, s.coreWidth * unit * rs, texCore, 1, s.coreBoost, ord - 4, 0);
             // Vệt xoắn của mũi cuối quanh luồng sau đầu mũi
@@ -383,12 +388,23 @@ namespace LacKiem.Runtime
                 // cộng sáng lên trên, lóe nhỏ ở mũi nhọn
                 float al = st.HeadLen * unit * Mathf.Lerp(lk, 1, 0.5f), aw = st.HeadWid * unit;
                 var C = H - (Vector3)(sd * (al * 0.5f));
-                Bill(sh.Glow, H - (Vector3)(sd * (al * 0.45f)), 1, ang, al * 2.4f, aw * 2.4f);
-                Tint(sh.Glow.R, texDot, cTip, 0.6f * hk, s.glowBoost, ord, s.glowDarken);
-                Bill(sh.Shadow, C + new Vector3(0, 0, 0.01f), 1, ang, al * 1.22f, aw * 1.34f);
-                Tint(sh.Shadow.R, texArrowHead, st.Outline, hk, 1, ord + 1);
+                var tHead = st.Soft ? texArrowSoft : texArrowHead;
+                float gk = st.Soft ? 1.7f : 2.4f;
+                Bill(sh.Glow, H - (Vector3)(sd * (al * 0.45f)), 1, ang, al * gk, aw * gk);
+                Tint(sh.Glow.R, texDot, cTip, (st.Soft ? 0.35f : 0.6f) * hk, s.glowBoost, ord, s.glowDarken);
+                // Viền tối: bản mềm chỉ còn bóng rất nhẹ cùng hình mềm để đọc được trên nền sáng mà không cản độ mờ ra mép
+                float ok2 = st.Soft ? 1.08f : 1.22f, ow = st.Soft ? 1.1f : 1.34f;
+                Bill(sh.Shadow, C + new Vector3(0, 0, 0.01f), 1, ang, al * ok2, aw * ow);
+                Tint(sh.Shadow.R, tHead, st.Outline, hk, 1, ord + 1);
                 Bill(sh.Core, C, 1, ang, al, aw);
-                Tint(sh.Core.R, texArrowHead, st.Head, hk, st.HeadBoost, ord + 2);
+                Tint(sh.Core.R, tHead, st.Head, hk, st.HeadBoost, ord + 2);
+                if (sh.Shock != null)
+                {
+                    // Lõi trắng vàng chói nhất: bản đầu mũi hẹp hơn chung mũi nhọn
+                    float il = al * 0.7f, iw = aw * 0.42f;
+                    Bill(sh.Shock, H - (Vector3)(sd * (il * 0.5f)) + new Vector3(0, 0, -0.01f), 1, ang, il, iw);
+                    Tint(sh.Shock.R, texArrowSoft, cCore, hk, st.HeadBoost * 1.5f, ord + 2);
+                }
                 Bill(sh.Halo, H + new Vector3(0, 0, -0.02f), aw * 1.3f * fl);
                 Tint(sh.Halo.R, texFlare, cCore, 0.55f * hk, s.coreBoost, ord + 3);
             }
@@ -434,7 +450,7 @@ namespace LacKiem.Runtime
                 }
                 else if (sh.Ring2.R.enabled) sh.Ring2.R.enabled = false;
             }
-            if (sh.Shock != null)
+            if (sh.Shock != null && sh.Fin)
             {
                 float rk = sh.Age / Mathf.Max(0.05f, s.shockLife);
                 if (rk < 1)

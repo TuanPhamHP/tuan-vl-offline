@@ -2494,14 +2494,14 @@ namespace LacKiem.Runtime
                 if (t == null) { g.CallDummies(); yield return new WaitForSecondsRealtime(0.5f); t = Nearest(g); }
                 if (t == null) { Debug.Log("[LK luuquang] không có hình nhân"); continue; }
                 foreach (var m in g.Mobs) if (m.Def?.Id == "honhan") m.Hp = m.St.HpMax;
-                // Mục tiêu ở chỗ thoáng cách người bắn 4 ô, ưu tiên bên phải màn hình (mái nhà, bụi cây che chỗ trúng thì không soi được)
+                // Mục tiêu ở chỗ thoáng cách người bắn 6 ô (mũi bay lâu hơn để soi đầu mũi giữa đường), ưu tiên bên phải màn hình (mái nhà, bụi cây che chỗ trúng thì không soi được)
                 {
                     var pp = g.Player; int gn = (int)g.Map.N;
                     bool Free(double x, double y) { int i = (int)Math.Floor(x), j = (int)Math.Floor(y); return i >= 0 && j >= 0 && i < gn && j < gn && g.Map.Block[j * gn + i] == 0; }
                     foreach (var deg in new[] { -45, -30, -60, -15, -75, 0, -90, 15, -105, 30, -120 })
                     {
-                        double a = deg * Math.PI / 180, tx = pp.X + Math.Cos(a) * 4, ty = pp.Y + Math.Sin(a) * 4; bool ok = true;
-                        for (double d2 = 0.5; d2 <= 6.5 && ok; d2 += 0.25) ok = Free(pp.X + Math.Cos(a) * d2, pp.Y + Math.Sin(a) * d2);
+                        double a = deg * Math.PI / 180, tx = pp.X + Math.Cos(a) * 6, ty = pp.Y + Math.Sin(a) * 6; bool ok = true;
+                        for (double d2 = 0.5; d2 <= 8.5 && ok; d2 += 0.25) ok = Free(pp.X + Math.Cos(a) * d2, pp.Y + Math.Sin(a) * d2);
                         for (int r = 0; r < 8 && ok; r++) ok = Free(tx + Math.Cos(r * Math.PI / 4) * 2, ty + Math.Sin(r * Math.PI / 4) * 2);
                         if (!ok) continue;
                         t.X = tx; t.Y = ty; t.Path?.Clear(); break;

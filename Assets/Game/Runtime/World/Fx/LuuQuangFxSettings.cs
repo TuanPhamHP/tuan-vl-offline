@@ -23,10 +23,10 @@ namespace LacKiem.Runtime
         [SerializeField] internal Color deepColor = new Color(0.95f, 0.58f, 0.08f, 1f);
         [Tooltip("Bóng mờ nâu sẫm mềm dưới mũi (trộn alpha, để mũi sáng còn đọc được trên nền sáng)")]
         [SerializeField] internal Color shadowColor = new Color(0.22f, 0.11f, 0f, 0.4f);
-        [Tooltip("Dải khói nét cọ của mũi: màu sát mũi, giữa, cuối (mờ hẳn)")]
-        [SerializeField] internal Color ribbonHead = new Color(1f, 0.92f, 0.62f, 0.78f), ribbonColor = new Color(1f, 0.72f, 0.16f, 0.65f), ribbonTail = new Color(0.9f, 0.42f, 0.05f, 0f);
+        [Tooltip("Dải thân của mũi: màu sát mũi, giữa, cuối (mờ hẳn); bản 5 dải dày 3,5 lần nên độ đậm thấp để bốn làn chồng nhau không cháy trắng")]
+        [SerializeField] internal Color ribbonHead = new Color(1f, 0.92f, 0.62f, 0.5f), ribbonColor = new Color(1f, 0.72f, 0.16f, 0.42f), ribbonTail = new Color(0.9f, 0.42f, 0.05f, 0f);
         [Tooltip("Sợi khói quấn quanh dải (Liên Xạ là sợi tím): vàng đậm ngả cam nhạt")]
-        [SerializeField] internal Color wispColor = new Color(1f, 0.56f, 0.18f, 0.55f);
+        [SerializeField] internal Color wispColor = new Color(1f, 0.56f, 0.18f, 0.35f);
         [Tooltip("Vòng gió dẹt ở miệng cung và giữa đường bay")]
         [SerializeField] internal Color ringColor = new Color(1f, 0.93f, 0.72f, 0.8f);
         [Tooltip("Đẩy sáng lõi (giả HDR, không có bloom), quầng; độ làm tối nền dưới quầng (giữ màu trên nền sáng)")]
@@ -41,10 +41,13 @@ namespace LacKiem.Runtime
         [Tooltip("Đầu mũi tên thay giọt năng lượng của Liên Xạ (chủ dự án chốt 20:10 29/12/2026): mũi nhọn tam giác, hai ngạnh, thân đặc, viền tối mảnh; "
                  + "không lông đuôi, không thân gỗ (thân vẫn là dải khói)")]
         [SerializeField] internal bool arrowHead = true;
-        [Tooltip("Dài, rộng đầu mũi tên (cm, ngang hai ngạnh), đẩy sáng thân")]
-        [SerializeField] internal float headLength = 42f, headWidth = 26f, headBoost = 1.25f;
-        [Tooltip("Màu thân đầu mũi tên (vàng kim sáng, cộng sáng), viền tối mảnh quanh (trộn alpha, để đọc được trên nền sáng)")]
-        [SerializeField] internal Color headColor = new Color(1f, 0.8f, 0.3f, 1f), outlineColor = new Color(0.17f, 0.08f, 0f, 0.85f);
+        [Tooltip("Dài, rộng đầu mũi tên (cm, ngang hai ngạnh; bản 5 gấp 3,5 lần bản 4 là 42 × 26), đẩy sáng thân")]
+        [SerializeField] internal float headLength = 147f, headWidth = 91f, headBoost = 0.9f;
+        [Tooltip("Màu thân đầu mũi tên (vàng kim, cộng sáng), bóng tối quanh (trộn alpha; bản mềm để rất nhẹ cho đọc được trên nền sáng mà không cản độ mờ ra mép)")]
+        [SerializeField] internal Color headColor = new Color(1f, 0.8f, 0.3f, 1f), outlineColor = new Color(0.17f, 0.08f, 0f, 0.45f);
+        [Tooltip("Bản 5 (chủ dự án chốt 20:40 29/12/2026): độ dày dải so với bản 4 (3,5 lần), mặt cắt mềm sáng dần vào giữa thay nét cọ, đầu mũi tên mềm có lõi trắng vàng")]
+        [SerializeField] internal float thick = 3.5f;
+        [SerializeField] internal bool soft = true;
         [Tooltip("Độ cao lúc rời dây khi cưỡi (hình JX2 của người bắn nhảy khỏi ngựa lên khoảng 4,5 m), khi đi bộ (cm); mũi của người chơi hạ chéo tới "
                  + "aimLift ở chỗ mục tiêu (đạn JX2 còn cao khi trúng nên lóe nằm ngang đầu) rồi bay tiếp xuống tới minLift; mũi của người khác hạ dropPerTile cm mỗi ô")]
         [SerializeField] internal float mountLift = 430f, footLift = 260f, aimLift = 150f, dropPerTile = 45f, minLift = 45f;
