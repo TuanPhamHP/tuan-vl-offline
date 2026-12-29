@@ -232,11 +232,13 @@ namespace LacKiem.Sim
            Khóa LinKey, CurveKey đổi thành chỉ số mảng để calcStats không tạo object trong vòng lặp nóng. */
         static readonly string[] LIN_KEYS = { "patk", "matk", "hp", "pdef", "mdef", "mp", "mpRegen", "dodgeR", "accR" };
         static readonly string[] CURVE_KEYS = { "cdr", "resGain", "haste", "speed", "crit", "ccRes", "dotRed", "eleRes", "healIn", "tier2", "tier3", "drop", "luckGold", "stone", "qual",
-            "ccDur", "effHit", "effDur", "resPen", "critDRes" };
+            "ccDur", "effHit", "effDur", "resPen", "critDRes", "mpHealIn" };
         const int L_PATK = 0, L_MATK = 1, L_HP = 2, L_PDEF = 3, L_MDEF = 4, L_MP = 5, L_MPREGEN = 6, L_DODGER = 7, L_ACCR = 8;
         const int C_CDR = 0, C_RESGAIN = 1, C_HASTE = 2, C_SPEED = 3, C_CRIT = 4, C_CCRES = 5, C_DOTRED = 6, C_ELERES = 7, C_HEALIN = 8, C_TIER2 = 9, C_TIER3 = 10, C_DROP = 11, C_LUCKGOLD = 12, C_STONE = 13, C_QUAL = 14;
         /// <summary>Đường cong của bốn tiềm năng tự phân mới (29/12/2026): rút ngắn hiệu ứng xấu (Ý Chí); tỉ lệ, kéo dài hiệu ứng, xuyên kháng (Linh Thức); giảm sát thương chí mạng nhận (Thân Ảnh)</summary>
         const int C_CCDUR = 15, C_EFFHIT = 16, C_EFFDUR = 17, C_RESPEN = 18, C_CRITDRES = 19;
+        /// <summary>Tăng hồi phục nội lực nhận được của Khí Hải (chủ dự án đổi 29/12/2026 từ healIn)</summary>
+        const int C_MPHEALIN = 20;
         static readonly (int, double)[][] LIN;
         static readonly int[][] CUR;
         /// <summary>Chỉ số trong Jx2Combat.ATTR5 của từng tiềm năng (−1 là tiềm năng riêng của game) và ngược lại</summary>
@@ -260,6 +262,9 @@ namespace LacKiem.Sim
                 if (d.Curve != null) foreach (var kv in d.Curve) { int ck = Array.IndexOf(CURVE_KEYS, kv.Key); cur.Add(ck); CAP[ck] = kv.Value; }
                 CUR[i] = cur.ToArray();
             }
+            // Từ 29/12/2026 không tiềm năng nào đổ điểm vào healIn (Khí Hải chuyển sang mpHealIn), nhưng dòng đồ thương dược vẫn đi đường cong này:
+            // thiếu trần thì cv trả 0 và dòng đồ mất tác dụng
+            CAP[C_HEALIN] ??= Attrs.CAPS.HealIn;
         }
 
         /* ---------- Mặc được và có hiệu lực (docs/thiet-ke/trang-bi.md mục 3.2) ---------- */
@@ -820,6 +825,8 @@ namespace LacKiem.Sim
                 // Bốn tiềm năng tự phân mới (docs/thiet-ke/tiem-nang.md mục 9): Ý Chí rút ngắn hiệu ứng xấu; Linh Thức tỉ lệ, kéo dài hiệu ứng, xuyên kháng
                 // ngũ hành (Game.ProcP, CcResist, DebuffDurK, Hit đọc)
                 CcDur = Math.Min(CAPS.CcDur, cv(C_CCDUR)), EffHit = Math.Min(CAPS.EffHit, cv(C_EFFHIT)), EffDur = Math.Min(CAPS.EffDur, cv(C_EFFDUR)), ResPen = Math.Min(CAPS.ResPen, cv(C_RESPEN)),
+                // Khí Hải: tăng hồi phục nội lực nhận được (Game.MpIn nhân vào nội lực hồi từ nguồn ngoài)
+                MpHealIn = Math.Min(CAPS.MpHealIn, cv(C_MPHEALIN)),
                 Tier2 = Math.Min(CAPS.Tier2, cv(C_TIER2) + p.TierP), Tier3 = Math.Min(CAPS.Tier3, cv(C_TIER3) + p.TierP), Drop = cv(C_DROP) + (tt ? Tt("luck") : 0), LuckGold = cv(C_LUCKGOLD), Stone = cv(C_STONE), Qual = cv(C_QUAL),
                 // Hồi theo % mỗi 10 giây của đồ JX2: một phần mười mỗi giây
                 Leech = p.Leech + (tt ? Tt("leech") : 0),

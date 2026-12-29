@@ -574,7 +574,7 @@ namespace LacKiem.Sim
                 if (bps != null) { BfUpkeep(a, bps, dt); if (a.Hp <= 0) continue; }
                 if (HasStun(a)) { if (a.State == "cast") { a.State = "idle"; s.Pend = null; if (bps != null) bps.Pend = null; } continue; }
                 if (bps != null) { BfAct(a, s, bps, true, dt); continue; }
-                // Hồi phục ngoài trận, uống bình trong trận
+                // Hồi phục ngoài trận, uống bình trong trận; hồi ngoài trận và hồi tự nhiên không nhân hồi phục nội lực nhận được (Game.MpIn) [Đ]
                 if (s.Quiet > 5) { a.Hp = Math.Min(a.St.HpMax, a.Hp + a.St.HpMax * Bots.OUT_REGEN * dt); a.Mp = Math.Min(a.St.MpMax, a.Mp + a.St.MpMax * Bots.OUT_REGEN * dt); }
                 else a.Mp = Math.Min(a.St.MpMax, a.Mp + a.St.MpRegen * dt);
                 // Uống thuốc JX2 theo cấp như người chơi (Game.Pots.cs BotSip): hồi dần, chiến trường dùng bộ PK
@@ -716,7 +716,7 @@ namespace LacKiem.Sim
                         Actor low = a;
                         foreach (var o in Allies) if (o.Hp > 0 && Dist(o.X, o.Y, a.X, a.Y) < 6 && o.Hp / o.St.HpMax < low.Hp / low.St.HpMax) low = o;
                         var pl = Player; if (pl.Hp > 0 && Dist(pl.X, pl.Y, a.X, a.Y) < 6 && pl.Hp / pl.St.HpMax < low.Hp / low.St.HpMax) low = pl;
-                        // Hồi phục nhận được (Stats.HealIn: dòng đồ, Khí Hải) của người được hồi, như HealPlayer
+                        // Hồi phục sinh lực nhận được (Stats.HealIn: dòng đồ) của người được hồi, như HealPlayer
                         double h = Js.Round((Tr(sd.HealP) ? low.St.HpMax * sd.HealP.Value : Atk(a, DmgOf(sd)) * (sd.Heal ?? 0) + low.St.HpMax * 0.08) * (1 + low.St.HealIn));
                         low.Hp = Math.Min(low.St.HpMax, low.Hp + h); Emit(new HealEvent { X = low.X, Y = low.Y, V = h });
                         break;

@@ -1666,7 +1666,7 @@ namespace LacKiem.Sim
             C.Mats[id] = C.Mats[id] - 1; if (C.Mats[id] <= 0) C.Mats.Delete(id);
             switch (rd.Use)
             {
-                case "mp": p.Mp = Math.Min(p.St.MpMax, p.Mp + p.St.MpMax * MpRestore(q)); MpCd = MpCdMax = MP_CD; break;
+                case "mp": GainMp(p, p.St.MpMax * MpRestore(q)); MpCd = MpCdMax = MP_CD; break;
                 case "stat":
                     {
                         double add = Math.Min(STAT_PCT[q], PILL_CAP - TL.Pill[rd.Stat]); TL.Pill[rd.Stat] = TL.Pill[rd.Stat] + add; Refresh();

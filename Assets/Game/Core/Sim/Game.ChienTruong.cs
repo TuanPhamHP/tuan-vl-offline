@@ -260,7 +260,8 @@ namespace LacKiem.Sim
             // Hạ được Nguyên soái phe kia ở nhịp trước: thắng ngay (npc_death.lua 220–241)
             else if (Bf.Phase == "fight" && Bf.WinBy != null) { EndBattle(); return; }
             else if (Bf.Phase == "fight" && Bf.T >= BfFightT) { if (Bf.Tmt != null) EndTmt(0); else EndBattle(); return; }
-            // Người chơi gục: chờ REVIVE giây rồi dậy ở hậu doanh, không mất gì
+            // Người chơi gục: chờ REVIVE giây rồi dậy ở hậu doanh, không mất gì. Hồi ở doanh trại theo chỗ đứng, không nhân hồi phục nội lực nhận
+            // được (Game.MpIn) [Đ]
             if (Dead) { Bf.Down -= dt; if (Bf.Down <= 0) { BfRevive(p); Rev++; } }
             else if (BfSafe(p)) { p.Hp = Math.Min(p.St.HpMax, p.Hp + p.St.HpMax * ChienTruong.CAMP_REGEN * dt); p.Mp = Math.Min(p.St.MpMax, p.Mp + p.St.MpMax * ChienTruong.CAMP_REGEN * dt); }
             if (Bf.Tmt != null && TickTmt(dt)) return;

@@ -266,7 +266,7 @@ namespace LacKiem.Sim
         {
             Patk = s.Patk, Matk = s.Matk, Pdef = s.Pdef, Mdef = s.Mdef, HpMax = s.HpMax, MpMax = s.MpMax,
             PatkMin = s.PatkMin, PatkMax = s.PatkMax, MatkMin = s.MatkMin, MatkMax = s.MatkMax, PdefP = s.PdefP, MdefP = s.MdefP, DodgeR = s.DodgeR, AccR = s.AccR,
-            Crit = s.Crit, CritD = s.CritD, Haste = s.Haste, Speed = s.Speed, Cdr = s.Cdr, ResGain = s.ResGain, CcRes = s.CcRes, DotRed = s.DotRed, HealIn = s.HealIn,
+            Crit = s.Crit, CritD = s.CritD, Haste = s.Haste, Speed = s.Speed, Cdr = s.Cdr, ResGain = s.ResGain, CcRes = s.CcRes, DotRed = s.DotRed, HealIn = s.HealIn, MpHealIn = s.MpHealIn,
             CcDur = s.CcDur, EffHit = s.EffHit, EffDur = s.EffDur, ResPen = s.ResPen,
             CcStun = s.CcStun, CcRoot = s.CcRoot, CcKnock = s.CcKnock, CcSlow = s.CcSlow, MpGuard = s.MpGuard, MpGuardK = s.MpGuardK,
             Res = s.Res, Tier2 = s.Tier2, Tier3 = s.Tier3, Drop = s.Drop, LuckGold = s.LuckGold, Stone = s.Stone, Qual = s.Qual,
@@ -454,7 +454,7 @@ namespace LacKiem.Sim
                 {
                     double run = Math.Max(0, Math.Min(dt, t0));
                     if (Tr(b.HotHp) && a.Hp > 0) a.Hp = Math.Min(a.St.HpMax, a.Hp + b.HotHp.Value * run);
-                    if (Tr(b.HotMp)) a.Mp = Math.Min(a.St.MpMax, a.Mp + b.HotMp.Value * run);
+                    if (Tr(b.HotMp)) GainMp(a, b.HotMp.Value * run);
                 }
                 if (Tr(b.Dps) || Tr(b.DpsHpP))
                 {
@@ -627,7 +627,8 @@ namespace LacKiem.Sim
             // Hồi khi nghỉ; Thiếu Lâm La Hán Công nhân thêm (restP)
             double rest = CombatT > 6 ? 0.02 * (1 + Pas("vt_lahancong", "restP")) : 0;
             p.Hp = Math.Min(p.St.HpMax, p.Hp + (p.St.HpRegen + p.St.HpMax * (Mod(p, ModK.HpRegenP) + rest)) * dt);
-            p.Mp = Math.Min(p.St.MpMax, p.Mp + (p.St.MpRegen + p.St.MpMax * (Mod(p, ModK.MpRegenP) + rest)) * dt);
+            // Bùa hồi nội lực mỗi giây của chiêu (Mod MpRegenP) nhân hồi phục nội lực nhận được (MpIn); hồi tự nhiên và hồi khi nghỉ thì không
+            p.Mp = Math.Min(p.St.MpMax, p.Mp + (p.St.MpRegen + p.St.MpMax * (MpIn(p, Mod(p, ModK.MpRegenP)) + rest)) * dt);
             if (Channel != null)
             {
                 if ((Channel.T -= dt) <= 0) { var m = Channel.Map; Enter(m); Log("Đã tới " + World.MAP[m].Name + "."); }

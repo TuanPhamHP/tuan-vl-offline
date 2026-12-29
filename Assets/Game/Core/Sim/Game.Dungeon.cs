@@ -760,7 +760,7 @@ namespace LacKiem.Sim
                 case "drain": who.Mp = Math.Max(0, who.Mp - who.St.MpMax * 0.5); what = "bị hút mất nửa nội lực"; bad = true; break;
                 case "dodge": { var b = B("Né tránh", true, 30); b.Dodge = 0.5; AddBuff(who, b); what = "né tránh tăng 50% trong 30 giây"; break; }
                 case "heal": who.Hp = Math.Min(who.St.HpMax, who.Hp + who.St.HpMax * 0.25); what = "hồi 25% sinh lực"; break;
-                case "mana": who.Mp = Math.Min(who.St.MpMax, who.Mp + who.St.MpMax * 0.35); what = "hồi 35% nội lực"; break;
+                case "mana": GainMp(who, who.St.MpMax * 0.35); what = "hồi 35% nội lực"; break;
                 case "acc": { var b = B("Chính xác", true, dur); b.AccP = 0.5; AddBuff(who, b); what = "chính xác tăng 50% trong 60 giây"; break; }
                 case "crit": { var b = B("Chí mạng", true, dur); b.Crit = 0.25; AddBuff(who, b); what = "chí mạng tăng 25% trong 60 giây"; break; }
                 case "haste": { var b = B("Tốc đánh", true, dur); b.Haste = 0.25; AddBuff(who, b); what = "tốc đánh tăng 25% trong 60 giây"; break; }

@@ -535,6 +535,7 @@ namespace LacKiem.Sim
                 if (km != null) { PcPoseOff(s); s.Ride = null; DsTick(a, km, s, dt); return; }
                 // Đang đi ra cổng, xa phu để rời map (G4)
                 if (s.Leave) { PcLeaveTick(a, s, dt); return; }
+                // Hồi ngoài trận và hồi tự nhiên không nhân hồi phục nội lực nhận được (Game.MpIn) [Đ]
                 if (s.Quiet > 5) { a.Hp = Math.Min(a.St.HpMax, a.Hp + a.St.HpMax * Bots.OUT_REGEN * dt); a.Mp = Math.Min(a.St.MpMax, a.Mp + a.St.MpMax * Bots.OUT_REGEN * dt); }
                 else a.Mp = Math.Min(a.St.MpMax, a.Mp + a.St.MpRegen * dt);
                 bool pvp = s.Hostile || s.Engaged;

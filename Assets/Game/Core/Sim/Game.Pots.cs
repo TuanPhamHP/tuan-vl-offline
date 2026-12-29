@@ -23,6 +23,18 @@ namespace LacKiem.Sim
         public double PotCdLeft(string k) { int i = Economy.PotKindIx(k); return i >= 0 ? potCd[i] : 0; }
         public double PotCdFull(string k) { int i = Economy.PotKindIx(k); return i >= 0 ? potCdMax[i] : 0; }
 
+        /// <summary>
+        /// Nội lực v hồi từ nguồn ngoài cho người a, nhân 1 + tăng hồi phục nội lực nhận được (Stats.MpHealIn của Khí Hải; chủ dự án chốt 29/12/2026).
+        /// Áp như nhau cho người chơi, đồng đội, người chơi ảo, đấu thủ; quái để 0 nên giữ nguyên số. Nguồn ngoài: thuốc hồi dần (Buff.HotMp), Hồi Khí
+        /// Đan Tiểu Thế Giới, bùa hồi nội lực mỗi giây của chiêu (Buff.MpRegenP: Độ Nguyên Quyết, Khất Thiên Thảo Địa), hút nội lực, hạ địch hồi nội lực,
+        /// rương phó bản, vòng sáng trợ thủ Lương Sơn. Không nhân vào hồi nội lực tự nhiên (Stats.MpRegen, Khí Hải đã có phần cộng thẳng riêng), hồi
+        /// khi nghỉ, hồi ngoài trận của bot (Bots.OUT_REGEN) và hồi ở doanh trại chiến trường (ChienTruong.CAMP_REGEN): đó là hồi theo chỗ đứng, trạng
+        /// thái, không phải thuốc hay chiêu [Đ]; hồi đầy (Cửu Chuyển, hồi sinh, lên cấp, vào phó bản) cũng không cần nhân
+        /// </summary>
+        static double MpIn(Actor a, double v) => v * (1 + a.St.MpHealIn);
+        /// <summary>Cộng nội lực hồi từ nguồn ngoài (MpIn) cho người a, kẹp ở nội lực tối đa</summary>
+        static void GainMp(Actor a, double v) => a.Mp = Math.Min(a.St.MpMax, a.Mp + MpIn(a, v));
+
         void TickPotCds(double dt) { for (int i = 0; i < potCd.Length; i++) if (potCd[i] > 0) potCd[i] = Math.Max(0, potCd[i] - dt); }
         void ClearPotCds() { Array.Clear(potCd, 0, potCd.Length); }
 
@@ -77,7 +89,8 @@ namespace LacKiem.Sim
                 {
                     if (!(row[t] > 0)) continue;
                     var tot = Economy.PotTotal(Economy.POTS[k][t], pk, p.St.HpMax, p.St.MpMax, mpK);
-                    if ((wantHp ? tot.Hp : tot.Mp) >= miss * 0.8) return (k, t);
+                    // Nội lực tính cả tăng hồi phục nội lực nhận được (MpIn) như lúc hồi thật
+                    if ((wantHp ? tot.Hp : MpIn(p, tot.Mp)) >= miss * 0.8) return (k, t);
                     top = t;
                 }
                 if (top >= 0) return (k, top);

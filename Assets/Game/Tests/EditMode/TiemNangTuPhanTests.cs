@@ -2,6 +2,7 @@
 // Ý Chí chống hiệu ứng, Linh Thức tăng hiệu ứng, Thân Ảnh né và kháng né; tác dụng có hiệu lực trong combat, trần tự phân và trần tổng áp cho
 // cả bốn, auto và người chơi ảo chia điểm vào chúng
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using LacKiem.Bot;
@@ -77,13 +78,64 @@ namespace LacKiem.Tests
         {
             var g = Clean(); var c = g.C; var s0 = Chars.CalcStats(c);
             c.Attr["khihai"] = 650; var s1 = Chars.CalcStats(c);
-            Assert.AreEqual(0.8 * K(650), s1.HealIn, 1e-9); Assert.AreEqual(0, s1.Cdr, 1e-12, "chủ dự án bỏ hẳn giảm hồi chiêu khỏi Khí Hải");
+            // Chủ dự án đổi 29/12/2026: tăng hồi phục NỘI LỰC nhận được, trần 0,8 (350 điểm 9,49%, 650 điểm 16%, 1.500 điểm 29,27%)
+            Assert.AreEqual(0.8 * K(650), s1.MpHealIn, 1e-9); Assert.AreEqual(0.16, s1.MpHealIn, 1e-9);
+            Assert.AreEqual(0, s1.HealIn, 1e-12, "Khí Hải thôi cho hồi phục sinh lực nhận được");
+            Assert.AreEqual(0, s1.Cdr, 1e-12, "chủ dự án bỏ hẳn giảm hồi chiêu khỏi Khí Hải");
             Assert.AreEqual(s0.MpMax + 650 * 6, s1.MpMax, 1); Assert.AreEqual(s0.MpRegen + 650 * 0.05, s1.MpRegen, 1e-6);
             Assert.AreEqual(s0.HpRegen, s1.HpRegen, 1e-9, "không thêm hồi sinh lực");
-            // Trong trận: hồi phục nhận được nhân vào lượng hồi
+            c.Attr["khihai"] = 350; Assert.AreEqual(0.0949, Chars.CalcStats(c).MpHealIn, 5e-5);
+            c.Mats[KinhMach.K_REALM] = 3; c.Attr["khihai"] = 1500; Assert.AreEqual(0.2927, Chars.CalcStats(c).MpHealIn, 5e-5);
+            c.Mats.Delete(KinhMach.K_REALM); c.Attr["khihai"] = 650;
+            // Trong trận: hồi sinh lực giữ nguyên số
             g.Refresh(); var p = g.Player; p.Hp = 1;
             typeof(Game).GetMethod("HealPlayer", NP).Invoke(g, new object[] { 1000.0 });
-            Assert.AreEqual(1 + Math.Min(1000 * (1 + s1.HealIn), p.St.HpMax - 1), p.Hp, 1e-6);
+            Assert.AreEqual(1 + Math.Min(1000.0, p.St.HpMax - 1), p.Hp, 1e-6);
+        }
+
+        [Test]
+        public void KhiHaiHoiNoiLucTuNguonNgoai()
+        {
+            var tick = typeof(Game).GetMethod("TickBuffs", NP); var gain = typeof(Game).GetMethod("GainMp", NS);
+            // Cùng một bình nội lực hồi dần: có Khí Hải thì hồi nhiều hơn đúng 1 + MpHealIn
+            (double Got, double Want, double K) Sip(double kh)
+            {
+                var g = Clean(); var c = g.C; c.Attr["khihai"] = kh; g.Refresh(); var p = g.Player; p.Mp = 0;
+                Chars.PotRowOf(c, "mp")[0] = 1; Assert.IsTrue(g.UsePot("mp", 0));
+                for (int i = 0; i < 100000 && p.Buffs.Any(b => b.Id == "thuoc-mp"); i++) tick.Invoke(g, new object[] { p, 0.05 });
+                var tot = Economy.PotTotal(Economy.POTS["mp"][0], g.PotPk, p.St.HpMax, p.St.MpMax, g.PotMpK).Mp;
+                Assert.Less(tot * (1 + p.St.MpHealIn), p.St.MpMax, "bình không chạm nội lực tối đa");
+                return (p.Mp, tot, p.St.MpHealIn);
+            }
+            var a = Sip(0); var b = Sip(650);
+            Assert.AreEqual(0, a.K, 1e-12); Assert.AreEqual(a.Want, a.Got, 1e-6);
+            Assert.AreEqual(0.16, b.K, 1e-9); Assert.AreEqual(a.Want, b.Want, 1e-9); Assert.AreEqual(b.Want * 1.16, b.Got, 1e-6);
+
+            var g2 = Clean(); var c2 = g2.C; c2.Attr["khihai"] = 650; g2.Refresh(); var pl = g2.Player; pl.Buffs.Clear(); var tp = typeof(Game).GetMethod("TickPlayer", NP);
+            // Hồi tự nhiên mỗi giây không nhân (Khí Hải đã cộng thẳng vào MpRegen); CombatT nhỏ để không có hồi khi nghỉ
+            g2.CombatT = 0; pl.Mp = 0; tp.Invoke(g2, new object[] { 0.05 });
+            Assert.AreEqual(pl.St.MpRegen * 0.05, pl.Mp, 1e-9, "hồi tự nhiên không đổi");
+            // Bùa hồi nội lực mỗi giây của chiêu (Độ Nguyên Quyết) thì nhân
+            pl.Buffs.Add(new Buff { Id = "thu_dnq", Name = "Thử hồi khí", T = 10, Dur = 10, Good = true, MpRegenP = 0.01 });
+            g2.CombatT = 0; pl.Mp = 0; tp.Invoke(g2, new object[] { 0.05 });
+            Assert.AreEqual((pl.St.MpRegen + pl.St.MpMax * 0.01 * 1.16) * 0.05, pl.Mp, 1e-9);
+            // Hút nội lực, hạ địch hồi nội lực, đan, rương phó bản đi qua GainMp: người có Khí Hải nhận thêm, quái giữ nguyên số
+            pl.Mp = 0; gain.Invoke(null, new object[] { pl, 100.0 }); Assert.AreEqual(116, pl.Mp, 1e-9);
+            var m = Mob(g2); m.St.MpMax = 1000; m.Mp = 0; gain.Invoke(null, new object[] { m, 100.0 }); Assert.AreEqual(100, m.Mp, 1e-9);
+            pl.Mp = pl.St.MpMax - 10; gain.Invoke(null, new object[] { pl, 100.0 }); Assert.AreEqual(pl.St.MpMax, pl.Mp, 1e-9, "kẹp ở nội lực tối đa");
+        }
+
+        [Test]
+        public void HoiPhucSinhLucTuDongDoVanChay()
+        {
+            // Không tiềm năng nào còn đổ điểm vào healIn, nhưng dòng thương dược trên đồ vẫn đi đường cong trần 80%
+            var g = Clean(); var c = g.C;
+            c.Equip["ring"] = new Item { Id = 90001, Slot = "ring", Lvl = 1, Q = 0, Dur = 100, DurMax = 100, Affix = new List<Affix> { new Affix { K = "healIn", V = 0.1 } } };
+            g.Refresh(); var p = g.Player;
+            Assert.AreEqual(Attrs.Curve(Attrs.RatingOf(0.1, 0.8), 0.8), p.St.HealIn, 1e-9); Assert.Greater(p.St.HealIn, 0.08);
+            Assert.AreEqual(0, p.St.MpHealIn, 1e-12, "dòng thương dược không vào hồi phục nội lực");
+            p.Hp = 1; typeof(Game).GetMethod("HealPlayer", NP).Invoke(g, new object[] { 1000.0 });
+            Assert.AreEqual(1 + Math.Min(1000 * (1 + p.St.HealIn), p.St.HpMax - 1), p.Hp, 1e-6);
         }
 
         [Test]
@@ -93,7 +145,7 @@ namespace LacKiem.Tests
             c.Attr["ychi"] = 650; g.Refresh(); var s = p.St;
             Assert.AreEqual(0.7 * K(650), s.CcRes, 1e-9); Assert.AreEqual(0.5 * K(650), s.CcDur, 1e-9); Assert.AreEqual(0.5 * K(650), s.DotRed, 1e-9);
             Assert.AreEqual(Attrs.BaseRes(c.Lvl) + 0.3 * K(650), s.Res["kim"], 1e-9);
-            Assert.AreEqual(0, s.HealIn, 1e-9, "hồi phục nhận được đã chuyển sang Khí Hải");
+            Assert.AreEqual(0, s.HealIn, 1e-9, "Ý Chí thôi cho hồi phục nhận được"); Assert.AreEqual(0, s.MpHealIn, 1e-9);
             // Hiệu ứng xấu quái gắn lên người chơi ngắn đi theo Ý Chí
             PutDebuff(g, m, p, Slow()); var b = p.Buffs.Find(x => x.Id == "thu_cham"); Assert.IsNotNull(b);
             Assert.AreEqual(10 * (1 - s.CcDur), b.T.Value, 1e-9); Assert.AreEqual(b.T.Value, b.Dur, 1e-9);

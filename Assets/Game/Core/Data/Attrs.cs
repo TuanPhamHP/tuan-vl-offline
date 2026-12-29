@@ -7,7 +7,7 @@ namespace LacKiem.Data
 {
     // LinKey: 'patk' | 'matk' | 'hp' | 'pdef' | 'mdef' | 'mp' | 'mpRegen' | 'dodgeR' | 'accR'
     // CurveKey: 'cdr' | 'resGain' | 'haste' | 'speed' | 'crit' | 'ccRes' | 'dotRed' | 'eleRes' | 'healIn' | 'tier2' | 'tier3' | 'drop' | 'luckGold' | 'stone' | 'qual'
-    //   | 'ccDur' | 'effHit' | 'effDur' | 'resPen' | 'critDRes' (bốn tiềm năng tự phân mới, docs/thiet-ke/tiem-nang.md mục 9)
+    //   | 'ccDur' | 'effHit' | 'effDur' | 'resPen' | 'critDRes' | 'mpHealIn' (bốn tiềm năng tự phân mới, docs/thiet-ke/tiem-nang.md mục 9)
     public class AttrDef
     {
         public string Name;
@@ -27,6 +27,8 @@ namespace LacKiem.Data
         public double Dodge, Crit, Haste, Speed, Cdr, ResGain, CcRes, DotRed, EleRes, HealIn, Tier2, Tier3;
         /// <summary>Bốn tiềm năng tự phân mới (29/12/2026): rút ngắn hiệu ứng xấu (Ý Chí); tỉ lệ, kéo dài hiệu ứng gây ra, xuyên kháng ngũ hành (Linh Thức); giảm sát thương chí mạng nhận (Thân Ảnh)</summary>
         public double CcDur, EffHit, EffDur, ResPen, CritDRes;
+        /// <summary>Tăng hồi phục nội lực nhận được từ thuốc và chiêu (Khí Hải, chủ dự án đổi 29/12/2026 từ hồi phục sinh lực nhận được HealIn)</summary>
+        public double MpHealIn;
     }
 
     /// <summary>
@@ -59,13 +61,15 @@ namespace LacKiem.Data
             ["noinang"] = new AttrDef { Name = "Nội Công", Desc = "Tăng nội công và nội lực, thêm chính xác và né tránh", Linear = new JsMap<double> { ["matk"] = 2, ["mdef"] = 0.5 } },
             ["thechat"] = new AttrDef { Name = "Dẻo Dai", Old = "Gân cốt", Desc = "Tăng sinh lực, ngoại phòng và nội phòng (bằng nhau), thêm chính xác và né tránh", Linear = new JsMap<double> { ["hp"] = 15, ["pdef"] = 1, ["mdef"] = 1 } },
             // Bốn tiềm năng tự phân mới (docs/thiet-ke/tiem-nang.md mục 9, chủ dự án chốt 29/12/2026): hiệu ứng phần trăm theo đường cong trần × điểm /
-            // (điểm + ATTR_K). Khí Hải bỏ hẳn giảm hồi chiêu (chủ dự án dặn) và tốc tích tài nguyên (không ai đọc), nhận hồi phục nhận được từ Ý Chí
-            ["khihai"] = new AttrDef { Name = "Khí Hải", Desc = "Hồi phục: nội lực, hồi nội lực mỗi giây, tăng hồi phục nhận được từ thuốc và chiêu", Linear = new JsMap<double> { ["mp"] = 6, ["mpRegen"] = 0.05 }, Curve = new JsMap<double> { ["healIn"] = 0.8 } },
+            // (điểm + ATTR_K). Khí Hải bỏ hẳn giảm hồi chiêu (chủ dự án dặn) và tốc tích tài nguyên (không ai đọc); dòng hồi phục nhận được chuyển từ Ý Chí
+            // sang thì chủ dự án đổi thành tăng hồi phục NỘI LỰC nhận được (mpHealIn, 29/12/2026), trần 0,8 giữ nguyên; hồi phục sinh lực nhận được (healIn)
+            // chỉ còn từ dòng đồ
+            ["khihai"] = new AttrDef { Name = "Khí Hải", Desc = "Hồi phục: nội lực, hồi nội lực mỗi giây, tăng hồi phục nội lực nhận được từ thuốc và chiêu", Linear = new JsMap<double> { ["mp"] = 6, ["mpRegen"] = 0.05 }, Curve = new JsMap<double> { ["mpHealIn"] = 0.8 } },
             ["phanxa"] = new AttrDef { Name = "Thân Pháp", Desc = "Tăng tốc đánh, thêm chính xác và né tránh", Linear = new JsMap<double> { ["dodgeR"] = 1 }, Curve = new JsMap<double> { ["haste"] = 1, ["speed"] = 0.6 } },
             ["cambien"] = new AttrDef { Name = "Linh Hoạt", Desc = "Tăng bạo kích và tốc đánh, thêm chính xác và né tránh", Linear = new JsMap<double> { ["accR"] = 1 }, Curve = new JsMap<double> { ["crit"] = 0.75 } },
             ["ychi"] = new AttrDef { Name = "Ý Chí", Desc = "Chống hiệu ứng: kháng khống chế, rút ngắn thời gian dính hiệu ứng xấu, kháng ngũ hành, giảm sát thương độc", Curve = new JsMap<double> { ["ccRes"] = 0.7, ["ccDur"] = 0.5, ["eleRes"] = 0.3, ["dotRed"] = 0.5 } },
             ["mayman"] = new AttrDef { Name = "May Mắn", Desc = "Lên tầng chiêu, rơi đồ, rơi tiền, rơi linh thạch", Curve = new JsMap<double> { ["tier2"] = 0.35, ["tier3"] = 0.15, ["drop"] = 2, ["luckGold"] = 2, ["stone"] = 1, ["qual"] = 2 } },
-            // Tên tạm Linh Thức, Thân Ảnh (mục "Chưa chốt" của tiem-nang.md). Linh Thức: tỉ lệ gây hiệu ứng nhân vào xác suất của chiêu và trừ thẳng vào
+            // Tên Linh Thức, Thân Ảnh chủ dự án duyệt 29/12/2026. Linh Thức: tỉ lệ gây hiệu ứng nhân vào xác suất của chiêu và trừ thẳng vào
             // kháng khống chế của mục tiêu (cùng trần 70% với Ý Chí), kéo dài hiệu ứng khắc rút ngắn của Ý Chí. Thân Ảnh: né, chính xác tuyến tính
             ["linhthuc"] = new AttrDef { Name = "Linh Thức", Desc = "Tăng hiệu ứng: tăng tỉ lệ gây hiệu ứng của chiêu, khắc thẳng kháng khống chế; kéo dài hiệu ứng gây ra; xuyên kháng ngũ hành của mục tiêu", Curve = new JsMap<double> { ["effHit"] = 0.7, ["effDur"] = 0.5, ["resPen"] = 0.3 } },
             ["thananh"] = new AttrDef { Name = "Thân Ảnh", Desc = "Né và kháng né: né tránh bằng nửa một điểm Thân Pháp, chính xác bằng nửa một điểm Linh Hoạt, giảm sát thương chí mạng phải nhận", Linear = new JsMap<double> { ["dodgeR"] = Jx2Combat.DODGE_PT * THAN_ANH_K, ["accR"] = Jx2Combat.ACC_PT * THAN_ANH_K }, Curve = new JsMap<double> { ["critDRes"] = 0.5 } },
@@ -75,7 +79,7 @@ namespace LacKiem.Data
         public static readonly CapsDef CAPS = new CapsDef
         {
             Dodge = 0.75, Crit = 0.8, Haste = 1, Speed = 0.6, Cdr = 0.4, ResGain = 1, CcRes = 0.7, DotRed = 0.5, EleRes = 0.75, HealIn = 0.8, Tier2 = 0.35, Tier3 = 0.15,
-            CcDur = 0.5, EffHit = 0.7, EffDur = 0.5, ResPen = 0.3, CritDRes = 0.5,
+            CcDur = 0.5, EffHit = 0.7, EffDur = 0.5, ResPen = 0.3, CritDRes = 0.5, MpHealIn = 0.8,
         };
         /// <summary>Hệ số thời gian hiệu ứng xấu (Linh Thức người gây kéo dài, Ý Chí người chịu rút ngắn) không dưới mức này</summary>
         public const double DUR_K_MIN = 0.3;

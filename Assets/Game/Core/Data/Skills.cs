@@ -376,7 +376,7 @@ namespace LacKiem.Data
         public const double FIGHTER_SUB_W = 2;
         /// <summary>
         /// Trọng số bốn tiềm năng mới của một nhánh khi auto, người chơi ảo chia điểm [Đ]: mỗi tiềm năng COMBAT_W; nhánh nội công thêm cho Khí Hải
-        /// (tốn nội lực, hồi phục), nhánh cận chiến thêm cho Ý Chí (đứng giữa đòn, dính khống chế), nhánh có từ một phần tư chiêu chủ động gây hiệu
+        /// (tốn nội lực, hồi phục nội lực), nhánh cận chiến thêm cho Ý Chí (đứng giữa đòn, dính khống chế), nhánh có từ một phần tư chiêu chủ động gây hiệu
         /// ứng xấu (choáng, định thân, ngủ, câm, làm chậm, độc) thêm cho Linh Thức, nhánh đánh xa thêm cho Thân Ảnh (né đòn khi thả diều). Dựng một
         /// lần mỗi nhánh; bảng trả về chỉ để đọc
         /// </summary>

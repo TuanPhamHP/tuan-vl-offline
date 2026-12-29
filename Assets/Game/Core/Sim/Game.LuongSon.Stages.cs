@@ -115,7 +115,7 @@ namespace LacKiem.Sim
                 {
                     if (Dist(a.X, a.Y, h.X, h.Y) > LuongSon.HELPER_R) continue;
                     if (v.HelperType == 0) AddBuff(a, new Buff { Id = "ls_hovuong", Name = "Hổ Vương", T = 1.5, Dur = 1.5, Good = true, AtkP = LuongSon.HELPER_ATK, Color = "#ffb04a" });
-                    else { a.Hp = Math.Min(a.St.HpMax, a.Hp + a.St.HpMax * LuongSon.HELPER_HEAL); a.Mp = Math.Min(a.St.MpMax, a.Mp + a.St.MpMax * LuongSon.HELPER_HEAL); }
+                    else { a.Hp = Math.Min(a.St.HpMax, a.Hp + a.St.HpMax * LuongSon.HELPER_HEAL); GainMp(a, a.St.MpMax * LuongSon.HELPER_HEAL); }
                 }
             else
                 foreach (var m in Mobs)

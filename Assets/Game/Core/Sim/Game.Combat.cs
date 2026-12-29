@@ -949,7 +949,7 @@ namespace LacKiem.Sim
             if (src == Player)
             {
                 if (Tr(src.St.Leech)) src.Hp = Math.Min(src.St.HpMax, src.Hp + d * src.St.Leech);
-                if (src.St.ManaLeech > 0) src.Mp = Math.Min(src.St.MpMax, src.Mp + d * src.St.ManaLeech);
+                if (src.St.ManaLeech > 0) GainMp(src, d * src.St.ManaLeech);
                 if (Tr(sd?.Heal) && sd.Kind == "bolt") HealPlayer(d * sd.Heal.Value);
             }
             // Hiệu ứng xấu có xác suất: đòn đang ra gieo một lần mỗi lần tung (pend.Proc); đạn, vùng còn lại sau khi đòn đã dứt (hoặc khi
@@ -1203,7 +1203,7 @@ namespace LacKiem.Sim
             s.Haste = HasteNow(a, true); s.Burst = HasteNow(a, false);
             s.Speed *= 1 + Mod(a, ModK.Speed);
             s.Dr = Math.Min(0.7, s.Dr + Mod(a, ModK.Dr));
-            s.MpRegen += s.MpMax * Mod(a, ModK.MpRegenP);
+            s.MpRegen += s.MpMax * MpIn(a, Mod(a, ModK.MpRegenP));
             return s;
         }
         /// <summary>Tỉ lệ trượt cộng thêm từ bùa né tạm thời đang chạy (Buff.Dodge), cộng thẳng vào tỉ lệ trượt như Hit</summary>
@@ -1335,7 +1335,7 @@ namespace LacKiem.Sim
             // Giết địch hồi sinh lực, nội lực (dòng đồ JX2)
             var pl = Player;
             if (pl.Hp > 0 && pl.St.KillHp > 0) HealPlayer(pl.St.KillHp);
-            if (pl.Hp > 0 && pl.St.KillMp > 0) pl.Mp = Math.Min(pl.St.MpMax, pl.Mp + pl.St.KillMp);
+            if (pl.Hp > 0 && pl.St.KillMp > 0) GainMp(pl, pl.St.KillMp);
             Emit(new KillEvent { Mob = d.Id, Name = m.Name, Boss = boss, X = m.X, Y = m.Y, Xp = xp, Lvl = m.Lvl });
             if (m.Camp.HasValue) respawn.Add(new RespawnAt { Camp = m.Camp.Value, At = c.Clock + Rng.Range(World.RESPAWN_MIN, World.RESPAWN_MAX) });
             if (boss) { bossId = 0; c.BossAt[d.Id] = c.Clock + (Map.Def.Boss?.Respawn ?? 200); Log("Đã hạ " + m.Name + ".", "good"); if (GhOn) GhReact("boss", m.Name); }

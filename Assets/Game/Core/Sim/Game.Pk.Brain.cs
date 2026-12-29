@@ -111,9 +111,9 @@ namespace LacKiem.Sim
             CdTick(s.Cds, CastHold(m), dt);
             s.Think -= dt; d.FoePotCd -= dt; d.FoeMpCd -= dt; d.LeapCd -= dt; if (k.ChainT > 0) k.ChainT -= dt;
             d.Stamina = Math.Min(ArenaAi.STAMINA, d.Stamina + Jx2Combat.STAMINA_REGEN_FIGHT * dt);
-            // Hồi máu, nội lực như người chơi (hồi gốc cộng phần trăm của bình đang hồi dần)
+            // Hồi máu, nội lực như người chơi (hồi gốc cộng phần trăm của bùa hồi mỗi giây; phần nội lực của bùa nhân MpIn như TickPlayer)
             m.Hp = Math.Min(m.St.HpMax, m.Hp + (m.St.HpRegen + m.St.HpMax * Mod(m, ModK.HpRegenP)) * dt);
-            m.Mp = Math.Min(m.St.MpMax, m.Mp + (m.St.MpRegen + m.St.MpMax * Mod(m, ModK.MpRegenP)) * dt);
+            m.Mp = Math.Min(m.St.MpMax, m.Mp + (m.St.MpRegen + m.St.MpMax * MpIn(m, Mod(m, ModK.MpRegenP))) * dt);
             if (d.Leap != null) PkLeapStep(m, k, dt);
             if (t == null) return;
             // Quan sát đối thủ: chiêu vừa tung, đứng yên, đang chạy xa

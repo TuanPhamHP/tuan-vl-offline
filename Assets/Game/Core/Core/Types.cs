@@ -172,6 +172,11 @@ namespace LacKiem.Core
         public double Burst;
         public double CcRes, DotRed, HealIn;
         /// <summary>
+        /// Tăng hồi phục nội lực nhận được (Khí Hải, chủ dự án đổi 29/12/2026): Game.MpIn nhân 1 + MpHealIn vào nội lực hồi từ thuốc, đan, chiêu, bùa,
+        /// hút nội lực, hạ địch, điểm hồi phó bản; không nhân vào hồi tự nhiên mỗi giây. HealIn chỉ còn cho sinh lực (dòng đồ). Quái để 0
+        /// </summary>
+        public double MpHealIn;
+        /// <summary>
         /// Bốn tiềm năng tự phân mới (docs/thiet-ke/tiem-nang.md mục 9, phần): Ý Chí rút ngắn thời gian hiệu ứng xấu mình chịu (CcDur); Linh Thức tăng
         /// tỉ lệ gây hiệu ứng (EffHit: nhân vào xác suất của chiêu, trừ thẳng vào kháng khống chế của mục tiêu), kéo dài hiệu ứng gây ra (EffDur), xuyên
         /// kháng ngũ hành (ResPen). Thân Ảnh cộng vào CritDRes, DodgeR, AccR có sẵn. Quái để 0
