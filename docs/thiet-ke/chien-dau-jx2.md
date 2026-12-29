@@ -71,7 +71,7 @@ Theo nhóm của route [Đo]: Sĩ (route 2, 11, 17, 18, 25, 26, 31) 100·L + 30�
 2. Trị số = R × X% + phần thuộc tính (A..E% mỗi điểm) + Z; X là `factor_x` của chiêu ("%LựcĐánh"), mỗi nhịp một X.
 3. Bạo kích: 5% + 0,1% mỗi điểm Linh hoạt (trần 50%), floor(V × 1,1).
 4. Ngũ hành: bảng `anti_series.txt`.
-5. Phòng thủ [Đo]: floor((V − điểm phòng × (1 − p)) × (1 − p) × k), p là phần trăm phòng, k = 0,85 khi mục tiêu cao cấp hơn người đánh (chưa đo ở chênh nhỏ: giả định), tối thiểu 1.
+5. Phòng thủ [Đo]: floor((V − điểm phòng × (1 − p)) × (1 − p) × k), p là phần trăm phòng, k = 0,85 khi mục tiêu cao cấp hơn người đánh (chưa đo ở chênh nhỏ: giả định), tối thiểu 1. Bỏ qua phòng ngự đối phương x% là xác suất mỗi đòn bỏ qua hoàn toàn phòng ngự, tức điểm phòng và p đều coi là 0 (chủ dự án chốt 29/12/2026). Trước đó game nhân điểm phòng với 1 − x ở mọi đòn. Tổng x gồm dòng đồ, tăng sức và chiêu, xác suất tối đa 80% (`Jx2Combat.PEN_MAX`) và gieo bằng RNG riêng. Chiêu có `Pen` từ 1 luôn bỏ qua. Miễn dịch phá phòng của mục tiêu gieo trước, trúng thì đòn đó không được bỏ qua.
 6. Các lớp giảm cuối của game giữ nguyên: giảm sát thương, khiên, triệt tiêu ngoại công, nội lực gánh.
 
 Người chơi đánh quái luôn trúng [Đo]. Quái đánh người chơi trúng theo chính xác / (chính xác + né), kẹp 50–100%; chính xác, né tránh của người chơi: 8,5 và 10 mỗi cấp cộng phần thuộc tính.

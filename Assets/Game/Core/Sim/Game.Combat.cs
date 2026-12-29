@@ -888,19 +888,21 @@ namespace LacKiem.Sim
             if (trans > 0 && t != "noi") def = def * (1 - trans) + MdefPts(dst) * defK * trans;
             // Phòng thủ khi máu thấp (Buff.LowHp, Phụ Kỳ Lệnh)
             if (dst.Buffs.Count > 0) def *= 1 + LowHpDef(dst, t);
-            // Bỏ qua phòng ngự đối phương (dòng đồ JX2, Buff Pen của chiêu), tối đa 80%
+            // Bỏ qua phòng ngự đối phương x% (dòng đồ JX2, Buff Pen của chiêu, yếu quyết): mỗi đòn có x xác suất bỏ qua hoàn toàn phòng ngự
+            // của mục tiêu, điểm phòng và tỉ lệ phòng coi là 0, như engine (chủ dự án chốt 29/12/2026; trước nhân điểm phòng với 1 − x ở mọi đòn).
+            // Xác suất tối đa Jx2Combat.PEN_MAX, gieo bằng penRng riêng; chiêu có SkillDef.Pen từ 1 luôn bỏ qua
             double pen = src.St.Pen + Mod(src, ModK.Pen) + (sd?.Pen ?? 0);
-            // Miễn dịch phá phòng (state_ignore_ignore_defence): người bị đánh gieo riêng, trúng thì đòn này không bỏ qua phòng ngự
+            // Miễn dịch phá phòng (state_ignore_ignore_defence): người bị đánh gieo riêng trước, trúng thì đòn này không bỏ qua phòng ngự
             if (pen > 0 && dst.St.IgnIgnDef > 0 && attrRng.Chance(Math.Min(1, dst.St.IgnIgnDef))) pen = 0;
-            if (pen > 0) def *= 1 - Math.Min(0.8, pen);
+            bool ignDef = pen > 0 && (sd?.Pen >= 1 || penRng.Chance(Math.Min(Jx2Combat.PEN_MAX, pen)));
             // tỉ lệ phòng của tăng sức (Buff.PdefR, MdefR: Xảo Chiến Quyết tầng 2 +100%) cộng vào tỉ lệ phòng của nhân vật, chung trần 95%.
             // Phần âm (Tu La Công −100% → −50%) chỉ hạ tỉ lệ phòng tới 0, không làm người mang nhận thêm sát thương (RateDown)
             double pR = RateDown(dst.St.PdefP, Mod(dst, ModK.PdefR)), mR = RateDown(dst.St.MdefP, Mod(dst, ModK.MdefR));
             double dp = Math.Min(0.95, t == "noi" ? mR : trans > 0 ? pR * (1 - trans) + mR * trans : pR);
             // Phá phòng (SkillDef.DefAdd): sát thương nhân thêm theo số phần trăm tỷ lệ phòng của mục tiêu
             if (Tr(sd?.DefAdd)) d *= 1 + sd.DefAdd.Value * dp * 100;
-            // Đòn bỏ qua toàn bộ phòng thủ (SkillDef.Pen từ 1): không trừ điểm phòng, không giảm theo tỷ lệ phòng
-            if (sd?.Pen >= 1 && pen > 0) { def = 0; dp = 0; }
+            // Đòn bỏ qua phòng ngự: không trừ điểm phòng, không giảm theo tỷ lệ phòng
+            if (ignDef) { def = 0; dp = 0; }
             d = Math.Floor((d - def * (1 - dp)) * (1 - dp) * (dst.Lvl > src.Lvl ? Jx2Combat.LVL_K : 1));
             d = Math.Max(1, d);
             // Sát thương theo % sinh lực tối đa của mục tiêu chỉ khi đánh người (SkillDef.HpPct; quái nhận FlatNpc như JX2)
@@ -1007,6 +1009,9 @@ namespace LacKiem.Sim
         /// <summary>RNG riêng của thọ thương (tạo lúc cần lần đầu theo đồng hồ nhân vật, tất định trong sim), không lệch chuỗi chiến đấu</summary>
         Rng hurtRng => hurtRngV ??= new Rng(Js.ToInt32(C.Clock * 1000) ^ 0x3c6ef372);
         Rng hurtRngV;
+        /// <summary>RNG riêng của bỏ qua phòng ngự (tạo lúc cần lần đầu theo đồng hồ nhân vật, tất định trong sim), không lệch chuỗi chiến đấu</summary>
+        Rng penRng => penRngV ??= new Rng(Js.ToInt32(C.Clock * 1000) ^ 0x2a9f1c47);
+        Rng penRngV;
         /// <summary>
         /// Thọ thương (engine SO2GameSvrD DoHurt, chủ dự án chốt làm theo server 25/12/2026): đòn của chiêu có cột Retrusive (đòn thường, chiêu
         /// trong Jx2Combat.Retrusive; quái đánh gần không có chiêu) có Jx2Combat.HURT_P xác suất (cộng phần tăng của chiêu và Stats.RetrRate

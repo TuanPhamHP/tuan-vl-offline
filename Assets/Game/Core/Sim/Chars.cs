@@ -855,6 +855,8 @@ namespace LacKiem.Sim
         public static double Power(Stats s, double lvl, string dmg)
         {
             double atk = dmg == "noi" ? s.Matk : s.Patk, def = (s.Pdef + s.Mdef) / 2;
+            // Bỏ qua phòng ngự là xác suất bỏ qua hết phòng (29/12/2026): kỳ vọng tăng sát thương x·f/(1 − f) với f là phần sát thương phòng
+            // ngự lấy đi; giữ hệ số 0,5 như cũ, ứng với phòng lấy đi khoảng một phần ba [Đ]
             double dps = atk * (1 + s.Crit * (s.CritD - 1)) * (1 + s.Haste * 0.85) * (1 + s.DotP * 0.35) * (1 + s.Pen * 0.5);
             dps *= VanSuc.EleMul(s.EleAtk, null); // điểm công ngũ hành của Văn Sức, đối thủ không có điểm thủ
             double dodge = Attrs.DodgeChance(s.DodgeR, Attrs.MobAcc(lvl, false));

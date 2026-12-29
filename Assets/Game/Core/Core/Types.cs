@@ -192,8 +192,8 @@ namespace LacKiem.Core
         public double Tier2, Tier3, Drop, LuckGold, Stone, Qual;
         public double Leech, HpRegen, MpRegen, Dr, DotP, XpP, GoldP;
         /// <summary>
-        /// Dòng thuộc tính JX2 đợt 7b (phần, 0,1 là 10%): phản đòn (trả lại phần sát thương nhận), bỏ qua phòng ngự của đối phương, xác suất
-        /// giảm nửa sát thương nhận, giảm tiêu hao nội lực, chuyển sát thương gây ra thành nội lực; giết địch hồi sinh lực, nội lực (điểm).
+        /// Dòng thuộc tính JX2 đợt 7b (phần, 0,1 là 10%): phản đòn (trả lại phần sát thương nhận), xác suất bỏ qua hoàn toàn phòng ngự của
+        /// đối phương (Game.Hit), xác suất giảm nửa sát thương nhận, giảm tiêu hao nội lực, chuyển sát thương gây ra thành nội lực; giết địch hồi sinh lực, nội lực (điểm).
         /// Bốn chỉ số đầu còn cộng được từ Buff cùng tên (Game.Mod)
         /// </summary>
         public double Thorns, Pen, HalfDmg, ManaCost, ManaLeech, KillHp, KillMp;
@@ -698,7 +698,7 @@ namespace LacKiem.Core
         public double? CoefNpc;
         /// <summary>Xác suất đánh lui mỗi nhịp vùng (JX2 xác suất của imme_knockback: Mị Hoa 40% tới 100%); null là luôn đánh lui</summary>
         public double? PushP;
-        /// <summary>Bỏ qua phòng thủ của riêng đòn này (phần, 1 là bỏ qua toàn bộ điểm và tỷ lệ phòng: Thiếu Âm Quyết)</summary>
+        /// <summary>Xác suất đòn này bỏ qua hoàn toàn điểm và tỷ lệ phòng (phần, cộng với Stats.Pen; từ 1 là luôn bỏ qua: Thiếu Âm Quyết)</summary>
         public double? Pen;
         /// <summary>Lực đánh luôn lấy mức tối đa (tầng chiêu SkillUp.MaxAtk đặt cờ này lên bản sao lúc lên tầng)</summary>
         public bool MaxAtk;

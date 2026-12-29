@@ -370,7 +370,7 @@ Cột "Khóa game" theo `Assets/Game/Core/Data/Jx2Attrs.cs` bảng `MAGIC` (dòn
 | Độ tập trung (chí mạng) | `state_critical_hit_rate` | `crit` | Khớp |
 | Bạo kích điểm, tỉ lệ bạo kích | `state_critical_point_increase`, `state_critical_percent_adjust` | `crit` (đồ thường), châu `crit` | `critical_percent_adjust` chưa có trong MAGIC |
 | Sát thương bạo kích, bạo phòng, giảm thương bạo kích | `state_critical_damage_increase`, `state_def_critical_*` | chỉ châu/Kim Xà (`critD`, `critDef`, `critDRes`) | Đồ thường chưa có |
-| Bỏ qua phòng ngự | `state_ignore_defence` | `pen` (trần 0,6 ở chỉ số, 0,8 lúc đánh) | **Lệch cơ chế**: JX2 gieo xác suất bỏ qua; game nhân điểm phòng với (1 − pen), không đụng tỉ lệ phòng, nên vô dụng với quái thủ 0 và yếu với thủ phần trăm |
+| Bỏ qua phòng ngự | `state_ignore_defence` | `pen` (trần 0,6 ở chỉ số, 0,8 lúc đánh) | Khớp cơ chế từ 29/12/2026: mỗi đòn có `pen` xác suất bỏ qua hoàn toàn điểm phòng và tỉ lệ phòng (trước nhân điểm phòng với 1 − pen) |
 | Miễn dịch phá phòng | `state_ignore_ignore_defence` | chỉ châu (`ignIgnDef`) | |
 | Bỏ qua né tránh | `state_ignore_dodge` | chưa có tác dụng | |
 | Giảm điểm phòng đối phương (kích hoạt) | `state_physical_def_point_dec`, `state_neili_defence_point_dec` | `proc_pdefptdown`, `proc_mdefptdown` (`Buff.Pdef`, `Mdef`), châu `Buff.Pdef` | Khớp từ 29/12/2026: điểm đúng trị bảng chia 10, ngoại chỉ giảm ngoại phòng, nội chỉ giảm nội phòng |

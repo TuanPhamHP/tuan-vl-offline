@@ -24,6 +24,11 @@ namespace LacKiem.Data
         public const double ACC_LV = 8.5, DODGE_LV = 10, ACC_PT = 0.85, DODGE_PT = 1;
         /// <summary>Quái đánh người chơi trúng ít nhất 50%; người chơi đánh quái luôn trúng (đo: 157/157 đòn)</summary>
         public const double MOB_HIT_MIN = 0.5;
+        /// <summary>
+        /// Bỏ qua phòng ngự đối phương x% (state_ignore_defence của đồ, Buff.Pen của chiêu, yếu quyết): xác suất mỗi đòn bỏ qua hoàn toàn phòng
+        /// ngự của mục tiêu (điểm phòng, tỉ lệ phòng coi là 0), tối đa PEN_MAX (chủ dự án chốt 29/12/2026; [Đ] giữ trần 80% cũ làm trần xác suất)
+        /// </summary>
+        public const double PEN_MAX = 0.8;
         /// <summary>Bạo kích: gốc 5%, mỗi điểm Linh hoạt 0,1%, trần 50%; sát thương bạo kích × 1,1</summary>
         public const double CRIT_BASE = 0.05, CRIT_OBS = 0.001, CRIT_CAP = 0.5, CRIT_DMG = 1.1;
         /// <summary>Phần thêm của đòn bạo kích kẹp 300% (engine SO2GameSvrD): hệ số đòn bạo kích của quái tối đa 4</summary>
