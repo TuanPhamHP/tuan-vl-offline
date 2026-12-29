@@ -62,7 +62,14 @@ namespace LacKiem.Runtime.UI
         public bool Ready => root != null && built;
 
         /// <summary>Soi bằng DevShot: vẽ màn chọn vào texture rt thay vì màn hình (cỡ panel theo cỡ texture); null là trả về màn hình</summary>
-        public void RenderTo(RenderTexture rt) { ps.targetTexture = rt; ps.clearColor = rt != null; ps.colorClearValue = new Color(0, 0, 0, 0); }
+        public void RenderTo(RenderTexture rt)
+        {
+            ps.targetTexture = rt; ps.clearColor = rt != null; ps.colorClearValue = new Color(0, 0, 0, 0);
+            snow.Fake = rt != null ? new Vector2Int(rt.width, rt.height) : default;
+        }
+
+        /// <summary>Tuyết rơi (Snow) trên tranh nền, dưới tấm chọn và nút; giữ qua các lần dựng lại cây để hạt không gieo lại</summary>
+        Snow snow;
 
         void Awake()
         {
@@ -74,6 +81,7 @@ namespace LacKiem.Runtime.UI
             ps.screenMatchMode = PanelScreenMatchMode.MatchWidthOrHeight;
             ps.match = 0.5f;
             ps.sortingOrder = 50;
+            snow = new Snow(50);
         }
 
         void Start()
@@ -413,6 +421,7 @@ namespace LacKiem.Runtime.UI
             var bg = Jx2Win.Tex("cs_bg");
             if (bg != null) { var im = new Image { image = bg, scaleMode = ScaleMode.ScaleAndCrop, pickingMode = PickingMode.Ignore }; Abs(im, 0, 0, 0, 0); root.Add(im); }
             var sh = new Image { image = Shade, scaleMode = ScaleMode.StretchToFill, pickingMode = PickingMode.Ignore }; Abs(sh, 0, 0, 0, 0); root.Add(sh);
+            root.Add(snow);
 
             float g = Mathf.Clamp(Mathf.Min(W, H) * 0.03f, 12, 32);
             if (W >= H) Wide(W, H, g); else Tall(W, H, g);

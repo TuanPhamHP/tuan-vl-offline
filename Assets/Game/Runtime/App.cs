@@ -322,9 +322,10 @@ namespace LacKiem.Runtime
 
 #if UNITY_WEBGL && !UNITY_EDITOR
         [System.Runtime.InteropServices.DllImport("__Internal")] static extern int LkHidden();
-        static bool PageHidden() { try { return LkHidden() != 0; } catch (Exception) { return false; } }
+        /// <summary>Trang đang ẩn (tab nền, khóa máy) mà trình duyệt vẫn chạy khung; lớp tuyết (UI.Snow) cũng đọc để đứng yên</summary>
+        internal static bool PageHidden() { try { return LkHidden() != 0; } catch (Exception) { return false; } }
 #else
-        static bool PageHidden() => false;
+        internal static bool PageHidden() => false;
 #endif
 
         /// <summary>

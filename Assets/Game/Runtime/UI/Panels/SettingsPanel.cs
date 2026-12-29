@@ -11,7 +11,7 @@ using static LacKiem.Runtime.UI.Ui;
 namespace LacKiem.Runtime.UI
 {
     /// <summary>
-    /// Cài đặt: Auto (các trường của BotCfg, p_auto của bản web), Hiển thị (nấc zoom, phím tắt), Dữ liệu (lưu, đổi nhân vật),
+    /// Cài đặt: Auto (các trường của BotCfg, p_auto của bản web), Hiển thị (cỡ giao diện, nấc zoom, tuyết rơi, phím tắt), Dữ liệu (lưu, đổi nhân vật),
     /// Đồng bộ (đăng nhập tài khoản đồng bộ save giữa các máy, App.Sync).
     /// Cấu hình auto ghi thẳng vào g.C.Bot: đó là dữ liệu của chính bot (ngoại lệ ở quy tắc 2 của claude.unity.md); bot đọc lại mỗi nhịp.
     /// </summary>
@@ -150,6 +150,8 @@ namespace LacKiem.Runtime.UI
                 int i = v.ZoomIndex, n = v.ZoomLevels;
                 return $"nấc {i + 1}/{n}" + (i == 0 ? ", gần nhất" : i == n - 1 ? ", xa nhất" : "");
             }, d => v.ZoomIndex += d));
+            s.Add(UiB.Switch("Tuyết rơi", "Hạt tuyết nhỏ lác đác bay trên màn hình, cả ở màn chọn nhân vật. Mức hiệu ứng Thấp thì bớt một nửa số hạt; lưu riêng máy này",
+                () => Snow.On, on => Snow.On = on));
 
             s.Add(Head("Hiệu ứng chiêu"));
             s.Add(UiB.Choice("Mức hiệu ứng", "Thấp ít lớp, ít hạt; Trung bình bớt hạt và chi tiết phụ; Cao đủ. Tự động: điện thoại Trung bình, máy tính Cao",

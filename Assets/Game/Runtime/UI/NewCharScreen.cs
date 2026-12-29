@@ -62,6 +62,8 @@ namespace LacKiem.Runtime
             root.style.position = Position.Absolute; root.style.left = 0; root.style.top = 0; root.style.right = 0; root.style.bottom = 0;
             root.style.backgroundColor = C(Theme.BG0, 0.97f);
             root.style.alignItems = Align.Center; root.style.justifyContent = Justify.Center;
+            // Tuyết rơi (Snow) trên nền, dưới thẻ
+            root.Add(new Snow(50));
 
             var card = Box(28, Theme.BG2, 0.96f);
             card.pickingMode = PickingMode.Position;

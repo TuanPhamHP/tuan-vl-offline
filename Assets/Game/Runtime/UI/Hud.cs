@@ -56,6 +56,8 @@ namespace LacKiem.Runtime
         UIDocument doc;
         /// <summary>Các lớp từ dưới lên (npc.md mục 3.3): chữ trên thế giới, HUD (cả bảng lớn), tấm hội thoại NPC, thông báo (toast, băng chữ)</summary>
         VisualElement root, overlay, hud, npcLayer, top;
+        /// <summary>Tuyết rơi (UI.Snow), dưới cả lớp chữ trên thế giới</summary>
+        Snow snow;
         float hudT;
 
         /// <summary>Đang gõ chữ trong ô nhập (ô tìm của bảng Bản đồ…): phím tắt, phím đi của game tạm tắt</summary>
@@ -88,6 +90,8 @@ namespace LacKiem.Runtime
             root.pickingMode = PickingMode.Ignore;
             root.style.position = Position.Absolute; root.style.left = 0; root.style.top = 0; root.style.right = 0; root.style.bottom = 0;
             LoadFonts();
+            // Tuyết rơi (UI.Snow): dưới cùng của cây, trên cảnh mà dưới chữ trên thế giới, HUD và mọi bảng; phủ cả màn như lớp chữ trên thế giới
+            snow = new Snow(0); root.Add(snow);
             overlay = Layer("overlay"); hud = Layer("hud"); npcLayer = Layer("npc"); top = Layer("top");
             BuildHud();
         }
@@ -277,6 +281,7 @@ namespace LacKiem.Runtime
         {
             var ps = doc.panelSettings; ps.targetTexture = rt; ps.clearColor = rt != null; ps.colorClearValue = new Color(0, 0, 0, 0);
             FakeScreen = rt != null ? new Vector2Int(rt.width, rt.height) : default; rootSize = Vector2.zero; FitRoot();
+            if (snow != null) snow.Fake = FakeScreen;
         }
 
         /// <summary>Đặt lớp gốc bằng đúng màn hình quy ra đơn vị panel. Để tự co giãn thì lớp gốc cao 0,
