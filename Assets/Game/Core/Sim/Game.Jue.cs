@@ -16,6 +16,13 @@ namespace LacKiem.Sim
         internal sealed class JueMod
         {
             public double CdSub, CastK = 1, RadiusAdd, RangeK = 1, DurK = 1, MpK = 1, ChanceAdd, CoefK = 1, CoefAdd;
+            /// <summary>
+            /// Phần riêng của dòng chỉnh chiêu trên đồ (Data/SkillMods.cs, Game.GearMods.cs): hồi chiêu nhân, thời gian duy trì nhân (vùng theo nhịp,
+            /// không có thì tăng sức, không có thì hiệu ứng xấu), giây cộng vào hiệu ứng (hiệu ứng xấu, không có thì tăng sức), ô tụ khí cộng rồi
+            /// nhân, số mũi cộng, xác suất lên tầng 2, tầng 3 cộng (phần), độc sát của hiệu ứng xấu nhân, hiệu ứng xấu thêm giảm công, giảm tỷ lệ
+            /// ngoại phòng, nhận thêm sát thương (phần)
+            /// </summary>
+            public double CdK = 1, PersistK = 1, DurAdd, QiAdd, QiK = 1, CountAdd, Up2Add, Up3Add, DotK = 1, DebAtk, DebPdefR, DebDr;
         }
         /// <summary>Một hiệu ứng kích theo xác suất của yếu quyết: chiêu nào (null là mọi đòn), lúc nào ("hit" đánh trúng, "cast" ra chiêu, "hurt" bị đánh)</summary>
         sealed class JueProc { public string Skill, On; public ProcLine P; public double Qi; }
@@ -134,6 +141,8 @@ namespace LacKiem.Sim
             jueMods.Clear(); jueProcs.Clear(); juePierce = 0; jueMount = 0;
             // Dòng bộ Thương Hải Châu riêng của lưu phái (Game.ThuongHai.cs) chỉnh chiêu như yếu quyết, có cả khi không mang sách
             PearlMods();
+            // Dòng chỉnh chiêu của đồ đang mặc: dòng thưởng bộ đang bật, dòng cố định của mẫu (Game.GearMods.cs; mọi bộ, kể cả Hỏa Phụng trở lên)
+            GearModsTo(jueMods, C);
             // Tầng 4–6 của Chân Võ Mật Tịch (Game.ChanVo.cs) chỉnh chiêu như yếu quyết, có cả khi cuốn chưa khảm yếu quyết nào
             CvMods();
             var b = BookWorn; if (b == null || !Jx2Books.Loaded || b.Jue == null) return;
@@ -245,7 +254,7 @@ namespace LacKiem.Sim
         static SkillDef JueApply(SkillDef s0, JueMod m)
         {
             var s = s0.CloneDef();
-            if (m.CdSub > 0 && s.Cd > 0) s.Cd = Math.Max(Math.Min(s.Cd, 0.5), s.Cd - m.CdSub);
+            if ((m.CdSub > 0 || m.CdK != 1) && s.Cd > 0) s.Cd = Math.Max(Math.Min(s.Cd, 0.5), (s.Cd - m.CdSub) * m.CdK);
             s.Cast *= m.CastK; s.Radius += m.RadiusAdd; s.Range *= m.RangeK; s.Mp *= m.MpK;
             s.Coef = s.Coef * m.CoefK + (s.Coef > 0 ? m.CoefAdd : 0);
             if (m.DurK != 1)
@@ -255,6 +264,8 @@ namespace LacKiem.Sim
                 if (s.Ticks.HasValue) s.Ticks = Math.Max(1, Math.Round(s.Ticks.Value * m.DurK));
             }
             if (m.ChanceAdd > 0 && s.Debuff?.Chance != null) { s.Debuff = s.Debuff.Clone(); s.Debuff.Chance = Math.Min(1, s.Debuff.Chance.Value + m.ChanceAdd); }
+            if (m.PersistK != 1 || m.DurAdd != 0 || m.QiAdd != 0 || m.QiK != 1 || m.CountAdd != 0 || m.Up2Add > 0 || m.Up3Add > 0 || m.DotK != 1
+                || m.DebAtk != 0 || m.DebPdefR != 0 || m.DebDr != 0) GearApply(s, m);
             return s;
         }
 
@@ -268,6 +279,7 @@ namespace LacKiem.Sim
             var parts = new List<string>();
             string N(double x) => x.ToString("0.#").Replace('.', ',');
             if (m.CdSub > 0) parts.Add("hồi chiêu −" + N(m.CdSub) + " giây");
+            if (m.CdK < 1) parts.Add("hồi chiêu −" + N((1 - m.CdK) * 100) + "%");
             if (m.CastK < 1) parts.Add("thi triển nhanh hơn " + N((1 / m.CastK - 1) * 100) + "%");
             if (m.RadiusAdd > 0) parts.Add("phạm vi +" + N(m.RadiusAdd) + " ô");
             if (m.RangeK > 1) parts.Add("tầm +" + N((m.RangeK - 1) * 100) + "%");
@@ -275,6 +287,18 @@ namespace LacKiem.Sim
             if (m.MpK < 1) parts.Add("nội lực −" + N((1 - m.MpK) * 100) + "%");
             if (m.CoefK != 1 || m.CoefAdd > 0) parts.Add("sát thương +" + N(((m.CoefK - 1) + m.CoefAdd) * 100) + "%");
             if (m.ChanceAdd > 0) parts.Add("xác suất hiệu ứng phụ +" + N(m.ChanceAdd * 100) + "%");
+            // Dòng chỉnh chiêu của đồ (Game.GearMods.cs)
+            if (m.PersistK >= 1 + SkillMods.FOREVER / 100.0) parts.Add("duy trì lâu dài");
+            else if (m.PersistK != 1) parts.Add("thời gian duy trì " + (m.PersistK > 1 ? "+" : "−") + N(Math.Abs(m.PersistK - 1) * 100) + "%");
+            if (m.DurAdd != 0) parts.Add("hiệu ứng " + (m.DurAdd > 0 ? "+" : "−") + N(Math.Abs(m.DurAdd)) + " giây");
+            if (m.QiAdd != 0 || m.QiK != 1) parts.Add("tụ khí tiêu hao " + (m.QiAdd < 0 || m.QiK < 1 ? "giảm" : "tăng"));
+            if (m.CountAdd != 0) parts.Add("số mũi +" + N(m.CountAdd));
+            if (m.Up2Add > 0) parts.Add("xác suất lên tầng 2 +" + N(m.Up2Add * 100) + "%");
+            if (m.Up3Add > 0) parts.Add("xác suất lên tầng 3 +" + N(m.Up3Add * 100) + "%");
+            if (m.DotK != 1) parts.Add("độc sát +" + N((m.DotK - 1) * 100) + "%");
+            if (m.DebAtk != 0) parts.Add("mục tiêu giảm công " + N(m.DebAtk * 100) + "%");
+            if (m.DebPdefR != 0) parts.Add("mục tiêu giảm tỷ lệ ngoại phòng " + N(m.DebPdefR * 100) + "%");
+            if (m.DebDr != 0) parts.Add("mục tiêu nhận thêm " + N(m.DebDr * 100) + "% sát thương");
             foreach (var jp in jueProcs) if (jp.Skill == id && jp.On == "hit") { parts.Add("đánh trúng kèm hiệu ứng"); break; }
             return parts.Count == 0 ? null : string.Join(", ", parts);
         }

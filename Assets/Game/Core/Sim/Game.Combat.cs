@@ -32,7 +32,8 @@ namespace LacKiem.Sim
             if (Testing == null && id != BasicId && !Chars.Armed(C)) return "weapon";
             // Bước hai của chiêu tàng hình (Tàn Ảnh Thích khi đang tàng hình) không xét hồi chiêu: hồi chiêu đã tính từ lần tàng hình (StealthSecond)
             if (Tr(Cds[id]) && !StealthSecond(Player, sd)) return "cd";
-            if (!ChainOpen(sd)) return "chain"; if (Tr(sd.Qi) && Qi < sd.Qi) return "qi";
+            // Ô tụ khí cần theo số liệu đã chỉnh (dòng chỉnh chiêu của đồ bớt tụ khí tiêu hao: Vô Ảnh Cước bộ Chu Tước Vô Ngã, Game.GearMods.cs)
+            if (!ChainOpen(sd)) return "chain"; if (Tr(sd.Qi) && Qi < (jueMods.ContainsKey(id) ? SkillAt(id).Qi ?? 0 : sd.Qi)) return "qi";
             // Chiêu trấn phái (SkillDef.Sk, Game.SatKhi.cs): chiến trường, lôi đài cấm; thiếu sát khí thì không tung. Thử võ công không tốn
             if (Tr(sd.Sk) && Testing == null) { if (SkBan) return "skban"; if (Sk < sd.Sk) return "sk"; }
             // Thử võ công không tốn nội lực, kể cả chiêu tốn hơn cả thanh nội lực (nội lực JX2, chủ dự án 23/12/2026)

@@ -524,7 +524,7 @@ namespace LacKiem.Runtime.UI
                 box.Add(Sep());
                 foreach (var f in fixedLines)
                 {
-                    if (f.Live.Length > 0) box.Add(Lbl(Jx2Attrs.FixedText(f), 13, Theme.AFF));
+                    if (Jx2Attrs.FixedLineLive(f)) box.Add(Lbl(Jx2Attrs.FixedText(f), 13, Theme.AFF));
                     else { var d = Lbl(Jx2Attrs.FixedText(f) + " (chưa có tác dụng)", 12, Theme.TX4); d.style.whiteSpace = WhiteSpace.Normal; box.Add(d); }
                 }
                 if (vs != null) foreach (var line in VanSuc.LineTexts(it.Affix)) box.Add(Lbl(line, 13, Theme.AFF));
@@ -566,7 +566,8 @@ namespace LacKiem.Runtime.UI
                 box.Add(Lbl($"Bộ {suit.Name} ({Fmt.Num(worn)}/{Fmt.Num(suit.Slots)})", 13, Theme.SETC, true));
                 for (int k = 0; k < suit.Lines.Count; k++)
                 {
-                    bool live = Jx2Attrs.SuitLive(suit, k).Length > 0, lit = k < on && live;
+                    // Dòng chỉnh chiêu (Data/SkillMods.cs) cũng tính là có tác dụng
+                    bool live = Jx2Attrs.SuitLineLive(suit, k), lit = k < on && live;
                     string txt = Jx2Attrs.SuitText(suit, k) + (k >= on ? $" (cần {Fmt.Num(Jx2Attrs.SuitNeed(suit, k + 1))} món)" : "") + (!live ? " (chưa có tác dụng)" : "");
                     var l = Lbl(txt, lit ? 13 : 12, lit ? Theme.SETC : Theme.TX4); l.style.whiteSpace = WhiteSpace.Normal; box.Add(l);
                 }

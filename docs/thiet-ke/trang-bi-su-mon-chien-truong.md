@@ -367,6 +367,58 @@ Món mới thuộc dòng `bo` phẩm Thần binh và khóa giao dịch như mọ
 - Vài bảng sinh bởi script khác vẫn giữ bản chép tên cũ để hiện ở thẻ hay quầy, như lá bài Thông Thiên Đỉnh (`ThongThienCardsGen.cs`: "Hạo Nguyệt-Độ ách…"), Hoàng Kim (`HoangKimGen.cs`: "…Xuyên ảnh"), ngoại trang Phong Hoa (`PhongHoaGen.cs`: "Hào Khí áo"), Tủ áo (`ThoiTrangData.cs`: "Thương  Lan y") và Tiệm quyến rũ (`TiemQuyenRuGen.cs`: "Như ý (Kim)"). Món nhận về vẫn hiện tên mới theo mẫu. Muốn quầy hiện cùng tên thì các script đó cần gọi cùng hàm chuẩn hóa.
 - Dùng bộ đọc mảnh đủ cho mọi món thường (không chỉ hai bộ này) có thể giảm thêm số món mượn mảnh, nhưng cần soát hình và nhập lại tủ đồ nên để đợt sau.
 
+### 10.2 Dòng bộ chỉnh chiêu (vòng 2)
+
+Chủ dự án chốt: dòng chỉnh chiêu có tác dụng ở mọi bộ có loại dòng này, kể cả Hỏa Phụng trở lên, và người chơi ảo mặc bộ cũng được hưởng. Việc này làm luôn cho dòng cố định cùng loại trên đồ (852 của Liên Kiếm Diệu Dương, 615–634 của vũ khí Cửu Châu và Tinh Khắc), vì cùng cơ chế.
+
+**Hai dạng dòng của server [S].**
+
+- Dòng `*_spec`: `state_attack_add_spec`, `state_persist_time_add_spec`, `state_skill_cast_interval_dec_spec_1` tới `_6`, `state_burst_enhance_rate_spec_1` tới `_5`, `state_mana_cost_reduce_spec`. Trị bảng chia 10 ra số gói, 16 bit cao là mã chiêu JX2, 16 bit thấp là trị, như `ThuongHai.SkillLine`. Đơn vị lấy theo tên hàm của engine `SO2GameSvrD` (`KSpecialAttribute::SkillDamageAddPSpec`, `SkillPersistTimeAddPSpec` có chữ P là phần trăm; `SkillCastIntervalDecSpec1..6` là khung, 18 khung một giây) và khớp lời dòng: 529 "tăng 10%" ra 10, 530 "giảm 5 giây" ra 90 khung, 534 "kéo dài 40%" ra 40, 498 "duy trì lâu dài" ra 65535. Các số `_1`, `_2`, `_3` là ô trạng thái riêng để một dòng chỉnh được ba chiêu (Kim Cang Phục Ma Khuyên, Kim Cang Bát Nhã Công, Vô Song Kim Cang Bàn Nhược Công). Bản bung của engine không còn lưu nên chưa đọc được hàm dùng các trị này.
+- Dòng `state_skill_adjust`: trị chia 10 là mã một hàng của `settings/skill/skill_adjust.txt` (132 hàng: các chiêu, kiểu 0 hiệu ứng trạng thái của chiêu, 1 thông số chiêu, 2 sát thương, tên thông số, trị cộng thẳng hay phần trăm). Mục 6 của `thuong-hai-chau.md` từng ghi bảng này nằm trong engine; thật ra nó là tệp bảng của server. Bộ Hỏa Phụng, Chu Tước, Uy Hổ, Thanh Long dùng chủ yếu dạng này. Ví dụ 13626 trỏ hàng 1, cộng 3 giây vào thời gian hiệu ứng của chiêu 172–174, tức choáng của Đạt Ma Võ Kinh từ 2 lên 5 giây như lời dòng.
+
+**Trong game.**
+
+- `Data/SkillMods.cs` giải mỗi dòng thành danh sách chỉnh chiêu (chiêu, loại, trị). `Tools/Jx2Gen/gen_skill_mods.py` sinh `SkillModsGen.cs` gồm bảng `skill_adjust.txt` và bảng chiêu con sang chiêu gốc: chiêu con có tên "<tên gốc> (…)" cùng lưu phái trong `skills.txt` (so byte gốc nên không vướng lỗi giải mã), vì game gộp chiêu con vào chiêu gốc như `JueSkill` của yếu quyết.
+- `Sim/Game.GearMods.cs` đổ dòng thưởng bộ đang bật (đếm ô như `Chars.CalcStats`, `Jx2Attrs.SuitOn`) và dòng cố định của món còn hiệu lực vào bảng chỉnh chiêu `JueMod` của yếu quyết. Người chơi dựng trong `BuildJue`, cạnh `PearlMods` và `CvMods`. Người chơi ảo dựng trong `PkNew` và `PkJue` (`Game.Pk.Kit.cs`), rồi `PkKit` áp vào bộ chiêu, nên mọi đường dựng đối thủ (lôi đài, PK giang hồ, chiến trường) đều có. `Game.GearSkillAt(c, id)` cho số liệu chiêu của một nhân vật bất kỳ theo đúng đường đó.
+- Chỉ chỉnh chiêu nhân vật đã học. Dòng thứ ba của Chiến Cuồng chỉnh chiêu mật tịch, nên chỉ có tác dụng khi đang mang cuốn dạy chiêu đó.
+- Thẻ đồ: `Jx2Attrs.SuitLineLive`, `FixedLineLive` báo dòng có tác dụng khi game giải được ít nhất một chỉnh chiêu của dòng, nên chữ "(chưa có tác dụng)" chỉ còn ở dòng không giải được. Bảng Võ công ghi các chỉnh đang có ở chiêu (`Game.JueNote`).
+
+| Loại | Dòng server | Trong game |
+|---|---|---|
+| Sát thương chiêu +x% | `state_attack_add_spec`; `damage_life` phần trăm; `imme_summon_attack_add` | nhân hệ số chiêu (`CoefK`), chiêu gọi thú cũng vậy |
+| Giãn cách −x khung | `state_skill_cast_interval_dec_spec_1..6`; `skill_cast_interval` trị | trừ hồi chiêu x/18 giây, không dưới 0,5 giây như yếu quyết |
+| Giãn cách ±x% | `skill_cast_interval` phần trăm | nhân hồi chiêu (`CdK`) |
+| Thời gian duy trì +x% | `state_persist_time_add_spec`; `skill_effect_persist_time` phần trăm | nhân thời gian (`PersistK`): vùng theo nhịp, không có vùng thì tăng sức, không có tăng sức thì hiệu ứng xấu |
+| Thời gian hiệu ứng +x giây | `skill_effect_persist_time` trị | cộng vào hiệu ứng xấu, không có thì tăng sức |
+| Tốc xuất chiêu +x% | `state_burst_enhance_rate_spec_1..5` | thời gian ra chiêu chia 1 + x/100 như yếu quyết |
+| Nội lực −x% | `state_mana_cost_reduce_spec`; `cost_mana_point` phần trăm | nhân nội lực tiêu hao |
+| Tụ khí ±x ô, ±x% | `cost_gas_point` | cộng rồi nhân ô tụ khí cần (`CanCast` của người chơi cũng xét số đã chỉnh) |
+| Số mũi +x | `skill_missle_num` | cộng `SkillDef.Count` |
+| Xác suất chiêu phụ 1, 2 +x% | `skill_sub_skill1_probability`, `_2` | cộng vào xác suất lên tầng 2, tầng 3 (`SkillDef.Ups`) ở các cấp đã có tầng |
+| Độc sát, xuất huyết +x% | `state_lost_life_per18`, `state_poison_damage` phần trăm | nhân phần độc của hiệu ứng xấu (theo lực đánh, theo tiềm năng, điểm cố định) |
+| Mục tiêu giảm công x% | `state_p_attack_percent_dec`, `state_m_attack_percent_dec` | thêm `AtkP` âm vào hiệu ứng xấu (hai hàng ngoại, nội của Bá Vương Tạ Giáp gộp một) |
+| Tỷ lệ ngoại phòng mục tiêu −x% | `state_physical_parmor_per_dec_no_ignore` | thêm `PdefR` âm vào hiệu ứng xấu (Tỏa Hầu Cầm Nã Thủ −100%, chỉ hạ tỷ lệ phòng tới 0) |
+| Mục tiêu nhận thêm x% sát thương | `state_add_damage_percent` | thêm `Dr` âm vào hiệu ứng xấu (Bạo Sát Kình 5%, 10%) |
+
+**[Đ].**
+
+- Nhiều nguồn chỉnh cùng một chiêu (bộ đồ, dòng cố định, châu, Chân Võ, yếu quyết) thì cộng dồn. Engine có thể chỉ giữ một trị mỗi ô `_spec_N`, nhưng chưa đọc được hàm dùng nên chưa theo.
+- "Duy trì lâu dài" là 65535% thời gian (tăng sức 300 giây thành khoảng 55 giờ). Chiêu có vùng theo nhịp (Tà Độc Công) kéo dài số nhịp nhưng không quá thời gian chờ của chiêu, để tung lại không chồng nhiều vùng; hiệu ứng xấu gắn theo từng nhịp của vùng không kéo dài.
+- Lời vài dòng ghi số khác số gói: 532 "kéo dài 20%" gói 30, 550 "kéo dài 20%" gói 60, 600 "kéo dài 30%" gói 150, 592 "duy trì 5 giây" gói 250. Game theo số gói như engine.
+- Xác suất chiêu phụ chỉ cộng ở cấp đã mở tầng, cấp chưa mở tầng giữ 0.
+
+**Bộ mạnh lên.** Chiến Cuồng của 16 lưu phái trước chỉ có Tốc độ xuất chiêu ở bộ Đạo gia, Thiên Sư, nay có tâm pháp duy trì lâu dài, một chiêu +10% và dòng thứ ba giảm giãn cách hay tăng tốc chiêu mật tịch. Bộ sư môn bộ 3 có một chiêu +15% (313–328), bộ 4 có tâm pháp duy trì lâu dài (498–511), bộ 5 có một chiêu +10% và dòng giãn cách, kéo dài (529–608). Hỏa Phụng, Chu Tước, Uy Hổ, Thanh Long có sát thương +30% đến +40% cho nhiều chiêu, giãn cách −30% hay −4 đến −6 giây, choáng, định thân dài thêm, tụ khí bớt một ô, hiệu ứng xấu thêm giảm công, phá tỷ lệ ngoại phòng, xác suất lên tầng +20% đến +25%, độc sát +30%. Vũ khí Cửu Châu, Tinh Khắc có một chiêu +10% hay giảm giãn cách 3 đến 10 giây. Đấu thủ lôi đài, người chơi ảo PK, quân chiến trường mặc bộ sư môn 3 trở lên cũng mạnh lên như vậy. Đếm cả bộ và dòng cố định: 120 dòng có tác dụng đủ, 8 dòng một phần, 16 dòng chưa có.
+
+**Chưa có tác dụng** (thẻ đồ vẫn ghi "(chưa có tác dụng)"):
+
+- Chiêu game làm thành tâm pháp bị động, không có hồi chiêu hay tăng sức: 503 Phúc Thủy Tâm Pháp giãn cách, phần Thu Hào Minh Tra của 501, phần Thôi Thi Tà Khí của 510, 13630 và phần của 14952 cho Thanh Âm Phạn Xướng, 13635 né tránh của Võ Đang Kỳ Kinh, phần Kiếm Ý Phản Xạ của 14448.
+- Game chưa có chiêu: 538 Tỏa Nguyên Công, phần Yên Vũ Mê Li của 14406 (số lần đả kích).
+- Game chưa có cơ chế: 13638 và phần của 14953 số Tà Linh (`imme_evil_spirit`), 13641 tỷ lệ xuất chiêu của Khởi Vũ, 13642 Bách Hoa Ngọc Lộ Công không giảm ảnh hưởng sức mạnh, phần Ngũ Linh Quy Nguyên tất cả thuộc tính của 14134, 14958 Dư Âm Nhiễu Lương gấp đôi, 14959–14964 Khúc Nghệ Tinh Thông gấp đôi, phần tụ khí của 14955 (Chích Phong Tuyền trong game không dùng tụ khí).
+- Phần không phải chỉnh chiêu của dòng 852, 13325 (kéo dài thời gian hỗ trợ trên đồ) và 491, 13326 (Xác suất xuất chiêu) vẫn như trước.
+- Dòng bộ châu Thương Hải loại `state_skill_adjust` trỏ hàng 133, 134 không có trong `skill_adjust.txt` của server, hàng 123 cho chiêu game chưa có, nên vẫn chưa có tác dụng. Dòng `state_skill_adjust_2` của Chân Võ là loại khác, chưa làm.
+
+**Kiểm.** `DongChinhChieuTests`: giải mã dòng `_spec` và `state_skill_adjust`; Chiến Cuồng Tục Gia ba món bật hai dòng (Nhiên Mộc, Vô Thường +10%, Kim Chung Tráo duy trì lâu dài), bốn món thêm Kim Cang Phục Ma Khuyên −5 giây; trang sức Uy Hổ Vô Thường làm choáng Đạt Ma Võ Kinh 5 giây; Hỏa Phụng Tướng Quân Võ Tông đủ sáu món làm Vô Ảnh Cước bớt một ô tụ khí; đấu thủ lôi đài mặc bộ sư môn có bộ chiêu đúng như `GearSkillAt` và có chiêu được chỉnh. Không chạy sim theo yêu cầu chủ dự án 28/12.
+
 ### 10.3 Nguồn nhận (vòng 3, 4)
 
 Server có ba cửa hàng equip_shop cấp hai bộ này. Tiệm 13 "Đổi trang bị Thông Thiên Diệu Dương" mở khi dùng Thiên Môn Kim Lệnh (other.txt ghi tệp gốc `\script\item\tianmenjinling.lua`, menu ở `equip_shop/equip_shop_talk.lua` dòng 84 tới 97), tiệm 3027 "Cửa hàng Ma Tinh Giới Chỉ cấp 3" mở khi dùng Ma Tinh (`function/zq_battles/item/item_mojing.lua` dòng 6), cả hai còn chạy trên bản offline. Tiệm 3034 "Tiệm Chiến Cuồng" của Đới Tông Lương Sơn đã bị chú thích (`missions/liangshan/npc/entrynpc_.lua` dòng 19 tới 52), chủ dự án chốt 29/12/2026 mở lại đúng giá server. Game làm cả ba tiệm theo luật chung của `equip_shop/equip_shop.lua`.

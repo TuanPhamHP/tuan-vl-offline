@@ -92,7 +92,7 @@ namespace LacKiem.Data
         /// <summary>Bảng có cột match (attrs.tsv sinh từ 28/12/2026); bảng cũ không có thì không lọc theo cột này</summary>
         static bool hasMatch;
         /// <summary>Bỏ bộ đệm tính từ bảng mẫu (Jx2Items nạp lại hay bỏ bảng thì gọi)</summary>
-        public static void Reset() { pools.Clear(); BatQuai.Reset(); }
+        public static void Reset() { pools.Clear(); BatQuai.Reset(); SkillMods.Reset(); }
         /// <summary>Ô loại món của item_attr_match: một số, hay "a;b" là mọi số từ a tới b (trước 28/12/2026 đọc nhầm thành hai số a, b)</summary>
         static int[] Ints(string s)
         {
@@ -165,6 +165,14 @@ namespace LacKiem.Data
             }
             return d.Live[i];
         }
+
+        /// <summary>
+        /// Dòng thưởng thứ i của bộ có tác dụng trong game: có chỉ số (SuitLive) hay là dòng chỉnh chiêu game giải được (SkillMods, Game.GearMods
+        /// đổ vào bảng chỉnh chiêu của yếu quyết); thẻ đồ ghi "(chưa có tác dụng)" khi false
+        /// </summary>
+        public static bool SuitLineLive(SuitDef d, int i) => SuitLive(d, i).Length > 0 || SkillMods.RowLive(d.Lines[i].Row, d.Lines[i].Lv);
+        /// <summary>Dòng cố định f của mẫu có tác dụng: có chỉ số hay là dòng chỉnh chiêu game giải được (852 Liên Hoa Tâm Kinh của Liên Kiếm Diệu Dương…)</summary>
+        public static bool FixedLineLive(FixedLine f) => f != null && (f.Live.Length > 0 || SkillMods.RowLive(f.Row, f.Lv));
 
         /// <summary>Chữ của dòng thưởng thứ i của bộ</summary>
         public static string SuitText(SuitDef d, int i) => RowText(d.Lines[i].Row, d.Lines[i].Lv, SuitLive(d, i));

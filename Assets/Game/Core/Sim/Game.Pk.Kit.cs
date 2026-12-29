@@ -18,7 +18,12 @@ namespace LacKiem.Sim
         /// <summary>Bộ não PK của a; null là a không phải người chơi ảo đang PK</summary>
         PkMind PkOf(Actor a) => a != null && pkMinds.Count > 0 && pkMinds.TryGetValue(a.Id, out var k) ? k : null;
         /// <summary>Gắn bộ não mới cho a (thay bộ cũ nếu có)</summary>
-        PkMind PkNew(Actor a, Char c) { var k = new PkMind { Id = a.Id, Char = c, Branch = c?.Branch, Plan = PkPlans.Of(c?.Branch), Rng = new Rng((uint)(a.Id * 7919 + 13)) }; pkMinds[a.Id] = k; return k; }
+        // Dòng chỉnh chiêu của đồ đang mặc vào bảng chỉnh chiêu ngay từ đầu (Game.GearMods.cs), để đường dựng không gọi PkJue cũng có
+        PkMind PkNew(Actor a, Char c)
+        {
+            var k = new PkMind { Id = a.Id, Char = c, Branch = c?.Branch, Plan = PkPlans.Of(c?.Branch), Rng = new Rng((uint)(a.Id * 7919 + 13)) };
+            GearModsTo(k.JueMods, c); pkMinds[a.Id] = k; return k;
+        }
         /// <summary>Bỏ bộ não của a (hết trận, bot rời đi): dọn cổ trùng, khúc đàn</summary>
         void PkDrop(Actor a) { var k = PkOf(a); if (k == null) return; PkPetsClear(k); PkSongStop(a, k); pkMinds.Remove(a.Id); }
 
@@ -164,11 +169,14 @@ namespace LacKiem.Sim
         /// <summary>
         /// Mật tịch theo hạng: chọn tối đa BookPg yếu quyết của nhánh (điểm = số hiệu ứng sửa chiêu, tăng công lên chiêu đã học, chiêu chủ lực
         /// nặng gấp đôi), không trùng chiêu loại trừ (JueDef.Excl); áp phần sửa chiêu vào k.JueMods, phần tăng công, chỉ số thường trực vào st như
-        /// BuildJue. Chưa nạp bảng mật tịch (Jx2Books) hay hạng không mang sách thì thôi
+        /// BuildJue; trước đó cộng dòng chỉnh chiêu của đồ đang mặc (Game.GearMods.cs). Chưa nạp bảng mật tịch (Jx2Books) hay hạng không mang sách
+        /// thì chỉ có phần của đồ
         /// </summary>
         void PkJue(PkMind k, Char c, Stats st, int tier)
         {
             var duelJueMods = k.JueMods; var DuelJues = k.Jues; duelJueMods.Clear(); DuelJues.Clear();
+            // Dòng chỉnh chiêu của đồ đang mặc (dòng bộ, dòng cố định; Game.GearMods.cs) như BuildJue của người chơi, có cả khi không mang sách
+            GearModsTo(duelJueMods, c);
             var t = FighterBuild.TIERS[Math.Max(0, Math.Min(FighterBuild.TIERS.Length - 1, tier))];
             if (!Jx2Books.Loaded || t.BookS <= 0 || t.BookPg <= 0 || string.IsNullOrEmpty(c.Branch)) return;
             double S(int type) => type >= 1 && type <= 4 ? t.BookS + st.BookAdd : -1;

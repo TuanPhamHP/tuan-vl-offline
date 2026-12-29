@@ -232,8 +232,8 @@ namespace LacKiem.Runtime.UI
                 foreach (var line in MetaParts(s, lv + 1, pf, df)) scroll.Add(Lbl(Num(Cap(line)), 13, D_TEXT));
             }
             var hk = lv > 0 ? g.KeyFor(s.Id) : null; if (hk != null) scroll.Add(UiB.Note($"Phím tắt {hk}", 12, "#ffd75a"));
-            // Yếu quyết đang khảm ở cuốn đang mang chỉnh số liệu chiêu này (Game.JueNote, đợt MT2)
-            var jn = lv > 0 ? g.JueNote(s.Id) : null; if (jn != null) scroll.Add(UiB.Note("Yếu quyết đang khảm: " + jn + ".", 12, UiB.Good));
+            // Chỉnh số liệu chiêu này (Game.JueNote): yếu quyết đang khảm ở cuốn đang mang (đợt MT2), dòng bộ châu, Chân Võ, dòng chỉnh chiêu của đồ
+            var jn = lv > 0 ? g.JueNote(s.Id) : null; if (jn != null) scroll.Add(UiB.Note("Chiêu đang được chỉnh bởi yếu quyết, đồ đang mặc, châu: " + jn + ".", 12, UiB.Good));
 
             // Dòng "Yêu cầu" (docs/thiet-ke/giao-dien/diem-va-tui.md mục 7.2): hai ô ghép Cấp | D.Vọng, vế đạt màu xanh, chưa đạt màu đỏ,
             // không ghi số còn thiếu; chiêu không đòi danh vọng chỉ hiện vế Cấp
