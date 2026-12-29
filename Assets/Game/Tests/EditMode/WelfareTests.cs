@@ -22,9 +22,10 @@ namespace LacKiem.Tests
         [Test]
         public void BangThuong()
         {
-            // Mốc phút, tên bậc, hệ số kinh nghiệm nhân cấp (chủ dự án chốt 19/12/2026), linh thạch khóa, linh thạch (đề xuất, chờ duyệt)
+            // Mốc phút, tên bậc, hệ số kinh nghiệm nhân cấp (chủ dự án chốt 19/12/2026), linh thạch khóa, linh thạch (chủ dự án chốt 29/12/2026:
+            // nhân 3 so với 10, 20, 30, 50 và 1, 2, 2, 4)
             var o = Welfare.ONLINE; Assert.AreEqual(4, o.Length);
-            double[] min = { 10, 30, 45, 60 }, xp = { 300, 600, 900, 1200 }, lsK = { 10, 20, 30, 50 }, lsT = { 1, 2, 2, 4 }, box = { 10, 20, 30, 40 };
+            double[] min = { 10, 30, 45, 60 }, xp = { 300, 600, 900, 1200 }, lsK = { 30, 60, 90, 150 }, lsT = { 3, 6, 6, 12 }, box = { 10, 20, 30, 40 };
             string[] tier = { "Sơ Cấp", "Trung Cấp", "Cao Cấp", "Siêu Cấp" };
             for (int i = 0; i < 4; i++)
             {
@@ -32,11 +33,12 @@ namespace LacKiem.Tests
                 Assert.IsTrue(o[i].Minutes == min[i] && o[i].Tier == tier[i] && o[i].XpPerLvl == xp[i] && o[i].LsK == lsK[i] && o[i].LsT == lsT[i] && o[i].Boxes == box[i], $"mốc {i}");
             }
             // Chủ dự án 27/12/2026: mỗi mốc thêm 1 linh thạch, hộp nguyên liệu sự kiện cả ngày 100
-            Assert.AreEqual(100, o.Sum(x => x.Boxes), "cả ngày 100 hộp"); Assert.AreEqual(9, o.Sum(x => x.LsT), "cả ngày 9 linh thạch");
+            Assert.AreEqual(100, o.Sum(x => x.Boxes), "cả ngày 100 hộp");
+            Assert.AreEqual(330, o.Sum(x => x.LsK), "cả ngày 330 linh thạch khóa (29/12/2026)"); Assert.AreEqual(27, o.Sum(x => x.LsT), "cả ngày 27 linh thạch (29/12/2026)");
             Assert.AreEqual(3000 * 37, Welfare.OnlineXp(0, 37) + Welfare.OnlineXp(1, 37) + Welfare.OnlineXp(2, 37) + Welfare.OnlineXp(3, 37), "cả ngày 3.000 × cấp");
-            // Hạt giống kèm theo (chủ dự án 24/12/2026): mốc 1, 2 một hạt Bồ Đề Bình Dân, mốc 3, 4 một hạt Hồ Lô Hên Xui
+            // Hạt giống kèm theo (chủ dự án 24/12/2026): mốc 1, 2 Bồ Đề Bình Dân, mốc 3, 4 Hồ Lô Hên Xui; mỗi mốc 2 hạt (29/12/2026: nhân 2)
             string[] seed = { "hat_bo_de_binh_dan", "hat_bo_de_binh_dan", "hat_ho_lo", "hat_ho_lo" };
-            for (int i = 0; i < 4; i++) Assert.IsTrue(o[i].Seed == seed[i] && o[i].SeedN == 1 && ItemLooks.Goods(o[i].Seed) != null, $"hạt giống mốc {i}");
+            for (int i = 0; i < 4; i++) Assert.IsTrue(o[i].Seed == seed[i] && o[i].SeedN == 2 && ItemLooks.Goods(o[i].Seed) != null, $"hạt giống mốc {i}");
             Assert.AreEqual(0, Welfare.OnlineXp(0, World.LEVEL_MAX)); Assert.AreEqual(0, Welfare.OnlineXp(4, 10));
             // Hệ số theo cấp (chủ dự án 28/12/2026): cấp 1–59 giữ nguyên, 60–79 nhân 3, 80–99 nhân 5, 100–125 nhân 7
             double[] lv = { 1, 59, 60, 79, 80, 99, 100, 124 }, mul = { 1, 1, 3, 3, 5, 5, 7, 7 };
@@ -94,10 +96,10 @@ namespace LacKiem.Tests
                 Assert.IsFalse(g.ClaimOnline(i), $"mốc {i} nhận được lần hai");
                 Assert.AreEqual(lsK, c.LsK);
             }
-            Assert.AreEqual(110, c.LsK); Assert.AreEqual(9, c.LsT); Assert.AreEqual(0, g.WelfareReady());
+            Assert.AreEqual(330, c.LsK); Assert.AreEqual(27, c.LsT); Assert.AreEqual(0, g.WelfareReady());
             Assert.AreEqual(box0 + 100, g.GoodsHave(SuKienThang.HOP, false), "hộp nguyên liệu sự kiện đúng 100, không nhân ba như hộp rơi");
-            // Hạt giống vào hành trang bản khóa: 2 Bồ Đề Bình Dân, 2 Hồ Lô Hên Xui
-            Assert.AreEqual(2, g.GoodsHave("hat_bo_de_binh_dan", true)); Assert.AreEqual(2, g.GoodsHave("hat_ho_lo", true));
+            // Hạt giống vào hành trang bản khóa: 4 Bồ Đề Bình Dân, 4 Hồ Lô Hên Xui (mỗi mốc 2 hạt)
+            Assert.AreEqual(4, g.GoodsHave("hat_bo_de_binh_dan", true)); Assert.AreEqual(4, g.GoodsHave("hat_ho_lo", true));
             Assert.IsFalse(g.ClaimOnline(-1) || g.ClaimOnline(4));
         }
 
@@ -108,7 +110,7 @@ namespace LacKiem.Tests
             g.AddOnline(3600);
             Assert.AreEqual(0, g.OnlineXp(3));
             Assert.IsTrue(g.ClaimOnline(3));
-            Assert.IsTrue(c.Xp == 0 && c.Lvl == World.LEVEL_MAX && c.LsK == 50 && c.LsT == 4);
+            Assert.IsTrue(c.Xp == 0 && c.Lvl == World.LEVEL_MAX && c.LsK == 150 && c.LsT == 12);
         }
 
         [Test]
@@ -122,7 +124,7 @@ namespace LacKiem.Tests
             Assert.AreEqual(Welfare.LOCKED, g.WelfareState(0)); Assert.IsFalse(g.ClaimOnline(1));
             g.AddOnline(600);
             Assert.AreEqual(600, g.OnlineToday()); Assert.AreEqual(Welfare.READY, g.WelfareState(0));
-            Assert.IsTrue(g.ClaimOnline(0), "ngày mới không nhận lại được mốc đầu"); Assert.AreEqual(20, c.LsK);
+            Assert.IsTrue(g.ClaimOnline(0), "ngày mới không nhận lại được mốc đầu"); Assert.AreEqual(60, c.LsK);
             Assert.AreEqual(Economy.DayOf(c.Epoch), c.Mats[Welfare.K_DAY]);
         }
 
@@ -139,7 +141,7 @@ namespace LacKiem.Tests
             c.Epoch += 10 * 60e3; g.AddOnline(45 * 60 - 600); Assert.AreEqual(2, g.WelfareReady());
             double rev = g.Rev;
             Assert.AreEqual(2, g.ClaimOnlineAll()); Assert.IsTrue(g.Rev > rev);
-            Assert.AreEqual(60, c.LsK); Assert.AreEqual(5, c.LsT); Assert.AreEqual(0, g.WelfareReady());
+            Assert.AreEqual(180, c.LsK); Assert.AreEqual(15, c.LsT); Assert.AreEqual(0, g.WelfareReady());
             Assert.AreEqual(1366, g.OnlineClaimedAt(0)); Assert.AreEqual(1376, g.OnlineClaimedAt(1)); Assert.AreEqual(1376, g.OnlineClaimedAt(2));
             Assert.AreEqual(-1, g.OnlineClaimedAt(3)); Assert.AreEqual(Welfare.LOCKED, g.WelfareState(3));
             Assert.AreEqual(0, g.ClaimOnlineAll(), "Nhận hết lần hai vẫn nhận được");

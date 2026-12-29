@@ -1,6 +1,7 @@
 // Phúc Lợi (docs/thiet-ke/phuc-loi.md): quà tặng người chơi không qua chiến đấu. Hiện có một mục là Quà Online: ở trong game đủ số
 // phút trong ngày thì bấm nhận quà của mốc đó. Chỉ là dữ liệu: mốc, tên bậc, phần thưởng. Lệnh và trạng thái ở Sim/Game.Welfare.cs.
-// Kinh nghiệm (hệ số nhân với cấp) chủ dự án chốt 19/12/2026, nhân thêm theo bậc cấp từ cấp 60 (28/12/2026); linh thạch khóa và linh thạch là số đề xuất 19/12/2026, chờ chủ dự án duyệt.
+// Kinh nghiệm (hệ số nhân với cấp) chủ dự án chốt 19/12/2026, nhân thêm theo bậc cấp từ cấp 60 (28/12/2026); linh thạch khóa, linh thạch và hạt giống
+// chủ dự án chốt 29/12/2026 (linh thạch khóa và linh thạch nhân 3, hạt giống nhân 2 so với bản trước).
 // Đổi số thì sửa ở đây và ở phuc-loi.md, WelfareTests kiểm đúng từng số.
 
 namespace LacKiem.Data
@@ -41,18 +42,18 @@ namespace LacKiem.Data
         public const double M1 = 10, M2 = 30, M3 = 45, M4 = 60;
         /// <summary>Kinh nghiệm mỗi mốc bằng hệ số nhân với cấp lúc nhận, cả ngày 3.000 × cấp (chủ dự án chốt 19/12/2026)</summary>
         public const double XP1 = 300, XP2 = 600, XP3 = 900, XP4 = 1200;
-        // Linh thạch khóa và linh thạch: đề xuất 19/12/2026, chờ chủ dự án duyệt
-        public const double LSK1 = 10, LSK2 = 20, LSK3 = 30, LSK4 = 50;
-        /// <summary>Chủ dự án 27/12/2026: thêm 1 linh thạch mỗi mốc (trước là 0, 1, 1, 3)</summary>
-        public const double LST1 = 1, LST2 = 2, LST3 = 2, LST4 = 4;
+        /// <summary>Linh thạch khóa mỗi mốc, cả ngày 330 (chủ dự án chốt 29/12/2026: nhân 3, trước là 10, 20, 30, 50)</summary>
+        public const double LSK1 = 30, LSK2 = 60, LSK3 = 90, LSK4 = 150;
+        /// <summary>Linh thạch mỗi mốc, cả ngày 27 (chủ dự án 27/12/2026 thêm 1 mỗi mốc thành 1, 2, 2, 4; ngày 29/12/2026 nhân 3)</summary>
+        public const double LST1 = 3, LST2 = 6, LST3 = 6, LST4 = 12;
         /// <summary>Hộp nguyên liệu sự kiện mỗi mốc, cả ngày 100 hộp (chủ dự án 27/12/2026)</summary>
         public const double BOX1 = 10, BOX2 = 20, BOX3 = 30, BOX4 = 40;
         /// <summary>
-        /// Hạt giống tặng kèm (chủ dự án 24/12/2026): mốc 1, 2 một cây nhỏ (Bồ Đề Bình Dân), mốc 3, 4 một cây hạng trung (Hồ Lô Hên Xui, lớn 2,5
-        /// phút, giữa Bồ Đề Bình Dân và Bồ Đề Rụng Vàng; Data/Plants)
+        /// Hạt giống tặng kèm (chủ dự án 24/12/2026): mốc 1, 2 cây nhỏ (Bồ Đề Bình Dân), mốc 3, 4 cây hạng trung (Hồ Lô Hên Xui, lớn 2,5
+        /// phút, giữa Bồ Đề Bình Dân và Bồ Đề Rụng Vàng; Data/Plants). Mỗi mốc 2 hạt (chủ dự án chốt 29/12/2026: nhân 2, trước là 1 hạt)
         /// </summary>
         public const string SEED_NHO = "hat_bo_de_binh_dan", SEED_TRUNG = "hat_ho_lo";
-        public const double SEED_N = 1;
+        public const double SEED_N = 2;
 
         /// <summary>Các mốc Quà Online theo thứ tự tăng dần; chỉ số trong mảng là bit trong K_CLAIMED</summary>
         public static readonly OnlineGift[] ONLINE =

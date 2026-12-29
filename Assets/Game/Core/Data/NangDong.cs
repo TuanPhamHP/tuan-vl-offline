@@ -79,29 +79,31 @@ namespace LacKiem.Data
         /// Năm mốc ngày: bốn mốc đề xuất cộng danh vọng, sư môn chủ dự án thêm, và mốc 200 điểm chủ dự án thêm (không kinh nghiệm, có điểm luyện).
         /// Chủ dự án 26/12/2026 thêm Cổ Linh Thạch 3, 3, 4, 5, 5 và hạt giống bản khóa: Bồ Đề Bình Dân ở mốc 20, 40, Hồ Lô Hên Xui ở mốc 70,
         /// 100, Bồ Đề Rụng Vàng ở mốc 200; mốc 200 thêm 2 linh thạch (3 thành 5). Chủ dự án 27/12/2026: mỗi mốc thêm 1 linh thạch, hộp nguyên liệu
-        /// sự kiện 20, 30, 40, 50, 60 (cả ngày 200) và Điểm Tiếu Y 3, 4, 6, 7, 10 (cả ngày 30)
+        /// sự kiện 20, 30, 40, 50, 60 (cả ngày 200) và Điểm Tiếu Y 3, 4, 6, 7, 10 (cả ngày 30). Chủ dự án chốt 29/12/2026: linh thạch khóa
+        /// và linh thạch nhân 3 (trước là 10, 15, 20, 30, 100 và 1, 1, 2, 3, 6), hạt giống nhân 2 (trước là 1 hạt mỗi mốc); Cổ Linh Thạch giữ nguyên
         /// </summary>
         public static readonly NdGift[] DAY =
         {
-            new NdGift { At = 20, XpPerLvl = 300, XpMin = DAY_XP_MIN, LsK = 10, LsT = 1, Nk = 20, Fame = 1, Sumon = 1, Boxes = 20, TieuY = 3, Goods = G((TrangBiBo.CO_LINH, 3, false), (Welfare.SEED_NHO, 1, true)) },
-            new NdGift { At = 40, XpPerLvl = 500, XpMin = DAY_XP_MIN, LsK = 15, LsT = 1, Nk = 30, Fame = 2, Sumon = 1, Boxes = 30, TieuY = 4, Goods = G((TrangBiBo.CO_LINH, 3, false), (Welfare.SEED_NHO, 1, true)) },
-            new NdGift { At = 70, XpPerLvl = 800, XpMin = DAY_XP_MIN, LsK = 20, LsT = 2, Nk = 50, Fame = 2, Sumon = 1, Boxes = 40, TieuY = 6, Goods = G((TrangBiBo.CO_LINH, 4, false), (Welfare.SEED_TRUNG, 1, true)) },
-            new NdGift { At = 100, XpPerLvl = 1200, XpMin = DAY_XP_MIN, LsK = 30, LsT = 3, Nk = 80, Fame = 3, Sumon = 2, Boxes = 50, TieuY = 7, Goods = G((TrangBiBo.CO_LINH, 5, false), (Welfare.SEED_TRUNG, 1, true)) },
-            new NdGift { At = 200, LsK = 100, LsT = 6, Nk = 180, Fame = 3, Sumon = 3, TuVi = 300, Boxes = 60, TieuY = 10, Goods = G((TrangBiBo.CO_LINH, 5, false), (SEED_LON, 1, true)) },
+            new NdGift { At = 20, XpPerLvl = 300, XpMin = DAY_XP_MIN, LsK = 30, LsT = 3, Nk = 20, Fame = 1, Sumon = 1, Boxes = 20, TieuY = 3, Goods = G((TrangBiBo.CO_LINH, 3, false), (Welfare.SEED_NHO, 2, true)) },
+            new NdGift { At = 40, XpPerLvl = 500, XpMin = DAY_XP_MIN, LsK = 45, LsT = 3, Nk = 30, Fame = 2, Sumon = 1, Boxes = 30, TieuY = 4, Goods = G((TrangBiBo.CO_LINH, 3, false), (Welfare.SEED_NHO, 2, true)) },
+            new NdGift { At = 70, XpPerLvl = 800, XpMin = DAY_XP_MIN, LsK = 60, LsT = 6, Nk = 50, Fame = 2, Sumon = 1, Boxes = 40, TieuY = 6, Goods = G((TrangBiBo.CO_LINH, 4, false), (Welfare.SEED_TRUNG, 2, true)) },
+            new NdGift { At = 100, XpPerLvl = 1200, XpMin = DAY_XP_MIN, LsK = 90, LsT = 9, Nk = 80, Fame = 3, Sumon = 2, Boxes = 50, TieuY = 7, Goods = G((TrangBiBo.CO_LINH, 5, false), (Welfare.SEED_TRUNG, 2, true)) },
+            new NdGift { At = 200, LsK = 300, LsT = 18, Nk = 180, Fame = 3, Sumon = 3, TuVi = 300, Boxes = 60, TieuY = 10, Goods = G((TrangBiBo.CO_LINH, 5, false), (SEED_LON, 2, true)) },
         };
 
         /// <summary>
         /// Sáu mốc tuần; Rương Thế Giới ở mốc 300 và 700, Rương Ngự Các 1, 1, 3 ở mốc 500, 700, 1.400. Chủ dự án 26/12/2026 thêm Cổ Linh Thạch
-        /// 5, 5, 7, 8, 15, 30 và Thiên Kiêu Lệnh bản khóa 1, 2, 3, 4, 4, 6
+        /// 5, 5, 7, 8, 15, 30 và Thiên Kiêu Lệnh bản khóa 1, 2, 3, 4, 4, 6. Chủ dự án chốt 29/12/2026: linh thạch khóa và linh thạch nhân 3 (trước
+        /// là 30, 40, 50, 80, 100, 200 và 0, 0, 2, 3, 5, 10), danh vọng và điểm sư môn nhân 2 (trước là 3, 3, 3, 4, 5, 6); ruột hai rương giữ nguyên
         /// </summary>
         public static readonly NdGift[] WEEK =
         {
-            new NdGift { At = 100, XpPerLvl = 1000, XpMin = WEEK_XP_MIN, LsK = 30, Nk = 50, Fame = 3, Sumon = 3, Goods = G((TrangBiBo.CO_LINH, 5, false), (ThuongHai.TKL, 1, true)) },
-            new NdGift { At = 200, XpPerLvl = 1500, XpMin = WEEK_XP_MIN, LsK = 40, Nk = 80, Fame = 3, Sumon = 3, Goods = G((TrangBiBo.CO_LINH, 5, false), (ThuongHai.TKL, 2, true)) },
-            new NdGift { At = 300, XpPerLvl = 2000, XpMin = WEEK_XP_MIN, LsK = 50, LsT = 2, Nk = 120, Fame = 3, Sumon = 3, RuongTg = 1, Goods = G((TrangBiBo.CO_LINH, 7, false), (ThuongHai.TKL, 3, true)) },
-            new NdGift { At = 500, XpPerLvl = 3000, XpMin = WEEK_XP_MIN, LsK = 80, LsT = 3, Nk = 200, Fame = 4, Sumon = 4, RuongNc = 1, Goods = G((TrangBiBo.CO_LINH, 8, false), (ThuongHai.TKL, 4, true)) },
-            new NdGift { At = 700, XpPerLvl = 4000, XpMin = WEEK_XP_MIN, LsK = 100, LsT = 5, Nk = 300, Fame = 5, Sumon = 5, RuongTg = 1, RuongNc = 1, Goods = G((TrangBiBo.CO_LINH, 15, false), (ThuongHai.TKL, 4, true)) },
-            new NdGift { At = 1400, XpPerLvl = 6000, XpMin = WEEK_XP_MIN, LsK = 200, LsT = 10, Nk = 500, Fame = 6, Sumon = 6, RuongNc = 3, Goods = G((TrangBiBo.CO_LINH, 30, false), (ThuongHai.TKL, 6, true)) },
+            new NdGift { At = 100, XpPerLvl = 1000, XpMin = WEEK_XP_MIN, LsK = 90, Nk = 50, Fame = 6, Sumon = 6, Goods = G((TrangBiBo.CO_LINH, 5, false), (ThuongHai.TKL, 1, true)) },
+            new NdGift { At = 200, XpPerLvl = 1500, XpMin = WEEK_XP_MIN, LsK = 120, Nk = 80, Fame = 6, Sumon = 6, Goods = G((TrangBiBo.CO_LINH, 5, false), (ThuongHai.TKL, 2, true)) },
+            new NdGift { At = 300, XpPerLvl = 2000, XpMin = WEEK_XP_MIN, LsK = 150, LsT = 6, Nk = 120, Fame = 6, Sumon = 6, RuongTg = 1, Goods = G((TrangBiBo.CO_LINH, 7, false), (ThuongHai.TKL, 3, true)) },
+            new NdGift { At = 500, XpPerLvl = 3000, XpMin = WEEK_XP_MIN, LsK = 240, LsT = 9, Nk = 200, Fame = 8, Sumon = 8, RuongNc = 1, Goods = G((TrangBiBo.CO_LINH, 8, false), (ThuongHai.TKL, 4, true)) },
+            new NdGift { At = 700, XpPerLvl = 4000, XpMin = WEEK_XP_MIN, LsK = 300, LsT = 15, Nk = 300, Fame = 10, Sumon = 10, RuongTg = 1, RuongNc = 1, Goods = G((TrangBiBo.CO_LINH, 15, false), (ThuongHai.TKL, 4, true)) },
+            new NdGift { At = 1400, XpPerLvl = 6000, XpMin = WEEK_XP_MIN, LsK = 600, LsT = 30, Nk = 500, Fame = 12, Sumon = 12, RuongNc = 3, Goods = G((TrangBiBo.CO_LINH, 30, false), (ThuongHai.TKL, 6, true)) },
         };
 
         /// <summary>Id hai rương (món hàng trong c.Mats, bản khóa khi nhận từ mốc)</summary>
