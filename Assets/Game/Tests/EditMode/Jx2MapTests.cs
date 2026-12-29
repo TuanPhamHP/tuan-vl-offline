@@ -229,8 +229,10 @@ namespace LacKiem.Tests
                 var to = g.DuaThuTo(); Assert.That(to, Is.Not.Null); Assert.That(DuaThu.TO, Does.Contain(to));
                 Assert.That(g.DuaThuWhy(da), Does.Contain("Đang cầm thư"), "cầm thư thì chưa nhận tiếp");
                 At(to); Assert.That(g.TalkWaiting(to)); Assert.That(g.NpcMark(to), Is.EqualTo("?"));
-                double xp0 = c.Xp, lv0 = c.Lvl; Assert.That(g.Talk(to), Is.Not.Empty);
+                double xp0 = c.Xp, lv0 = c.Lvl, fm0 = c.Fame; Assert.That(g.Talk(to), Is.Not.Empty);
                 Assert.That(g.DuaThuTo(), Is.Null); Assert.That(g.DuaThuDone(), Is.EqualTo(i));
+                // Chủ dự án chốt 29/12/2026: mỗi lá thư 2 danh vọng
+                Assert.That(c.Fame - fm0, Is.EqualTo(2), "lần " + i + ": 2 danh vọng");
                 if (c.Lvl == lv0) Assert.That(c.Xp - xp0, Is.EqualTo(Js.Round(World.XpNeed(lv0) * DuaThu.XP_K)).Within(1), "2% một cấp");
             }
             Assert.That(c.Money - money0, Is.GreaterThanOrEqualTo(DuaThu.PER_DAY * Js.Round(DuaThu.Money(20))), "mỗi lần 3 lần tiền truy nã cộng 1 bạc × cấp, nhân 30");
@@ -246,8 +248,9 @@ namespace LacKiem.Tests
             c.Epoch = midnight + 1000; Assert.That(g.DuaThuDone(), Is.EqualTo(0), "00:00 đặt lại"); Assert.That(g.DuaThuWhy(da), Is.Null);
             // Trên cấp 60: 1% một cấp và 1 linh thạch thay tiền truy nã; cấp nào cũng thêm 1 bạc × cấp (25/12/2026)
             c.Lvl = 70; g.Refresh(); Assert.That(g.DuaThuTake(da)); var t2 = g.DuaThuTo(); At(t2);
-            double m1 = c.Money, s1 = c.LsT, x1 = c.Xp; g.Talk(t2);
+            double m1 = c.Money, s1 = c.LsT, x1 = c.Xp, f1 = c.Fame; g.Talk(t2);
             Assert.That(c.Money, Is.EqualTo(m1 + Economy.Bac(70) * DuaThu.MONEY_MUL)); Assert.That(c.LsT, Is.EqualTo(s1 + 1));
+            Assert.That(c.Fame, Is.EqualTo(f1 + 2), "trên cấp 60 vẫn 2 danh vọng");
             Assert.That(c.Xp - x1, Is.EqualTo(Js.Round(World.XpNeed(70) * DuaThu.XP_K_HIGH)).Within(1));
             // Mở rương: đúng năm loại thưởng, tỉ lệ gần bảng đã chốt
             string ck = Shops.MatKey(DuaThu.CHEST, true); c.Mats[ck] = 2000; int lst10 = 0, lst100 = 0, pill = 0, seed = 0, xp = 0;

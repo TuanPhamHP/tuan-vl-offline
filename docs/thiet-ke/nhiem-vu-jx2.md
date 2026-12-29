@@ -61,6 +61,7 @@ Chủ dự án chốt ngày 23/12/2026. Dữ liệu ở `Core/Data/DuaThu.cs`, l
   - Việc sư môn: kinh nghiệm mỗi việc nhân 3, cả việc khép vòng (`Economy.SUMON_XP_MUL`); mỗi việc thêm 100 điểm luyện (`Economy.SUMON_TUVI`), không quá trần tu vi.
   - Chiến trường: lần nhận đầu trong ngày tối thiểu 5.000.000 kinh nghiệm (`docs/thiet-ke/chien-truong.md`).
   - Tàng Kiếm: điểm tích lũy mỗi ải nhân 50 (`TangKiem.SCORE_MUL`); Tàng Kiếm vàng rơi 5% ở trùm từ ải 3 (`TangKiem.BOSS_HK_P`, `BOSS_HK_STAGE`; trước là 2% mọi trùm), trùm ải 5 ở mức cao nhất vẫn quay thêm bảng vàng của server.
+- **Danh vọng ở truy nã quái và đưa thư (chủ dự án chốt 29/12/2026):** mỗi lệnh truy nã quái trả xong cộng 1 danh vọng (`Economy.BOUNTY_FAME`), lệnh lớn (lệnh thứ bội của 5 trong ngày, `Economy.BOUNTY_BIG`) cộng 3 danh vọng thay cho 1 (`Economy.BOUNTY_BIG_FAME`); truy nã sát thủ không đổi. Mỗi lá thư của Dã Tẩu đưa xong cộng 2 danh vọng ở mọi cấp (`DuaThu.FAME`). Danh vọng cộng qua `Game.GainFame` (báo bậc mới trong nhật ký), hiện trong dòng nhật ký nhận thưởng, ô quà ở phần chi tiết "Truy nã quái" và "Đưa thư cho Dã Tẩu" của bảng Thế Giới, và lời Bộ đầu báo thưởng lệnh đang nhận. Không chạy sim theo yêu cầu chủ dự án 28/12.
 - Auto và sim chưa làm việc này.
 
 ## 4. Chưa chốt

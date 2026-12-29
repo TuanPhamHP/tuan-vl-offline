@@ -53,7 +53,7 @@ namespace LacKiem.Sim
 
         /// <summary>
         /// Gặp người nhận thư (Talk gọi): xong một lần, thưởng kinh nghiệm theo cấp và tiền (trên cấp DuaThu.HIGH_LVL thì ít kinh nghiệm hơn
-        /// và linh thạch thay tiền); lần thứ DuaThu.BONUS_AT thêm linh thạch và Hộp Mù Ngự Các; lần thứ PER_DAY trong ngày tặng Rương đưa thư. Trả
+        /// và linh thạch thay tiền), DuaThu.FAME danh vọng; lần thứ DuaThu.BONUS_AT thêm linh thạch và Hộp Mù Ngự Các; lần thứ PER_DAY trong ngày tặng Rương đưa thư. Trả
         /// lời người nhận nói, rỗng khi không phải người nhận
         /// </summary>
         string DuaThuGive(string npc)
@@ -66,7 +66,7 @@ namespace LacKiem.Sim
             c.Money += money; c.LsT += lst;
             string say = "Thư của Dã Tẩu à? Đa tạ thiếu hiệp đã cất công mang tới.";
             Log(Quests.NpcName(npc) + ": \"" + say + "\"", "quest");
-            Log($"Đưa thư xong (lần {Js.Grp(n)}/{Js.Grp(DuaThu.PER_DAY)} hôm nay): {Js.Grp(xp)} kinh nghiệm" + (money > 0 ? ", " + Economy.Money(money) : "") + (lst > 0 ? $", {Js.Grp(lst)} linh thạch" : "") + ".", "quest");
+            Log($"Đưa thư xong (lần {Js.Grp(n)}/{Js.Grp(DuaThu.PER_DAY)} hôm nay): {Js.Grp(xp)} kinh nghiệm" + (money > 0 ? ", " + Economy.Money(money) : "") + (lst > 0 ? $", {Js.Grp(lst)} linh thạch" : "") + (DuaThu.FAME > 0 ? $", {Js.Grp(DuaThu.FAME)} danh vọng" : "") + ".", "quest");
             if (DuaThu.IsBonus(n))
             {
                 c.LsT += DuaThu.BONUS_LST; string kn = Shops.MatKey(NangDong.RUONG_NC, true); m[kn] = m[kn] + 1;
@@ -74,6 +74,8 @@ namespace LacKiem.Sim
             }
             if (n == DuaThu.PER_DAY) { string k = Shops.MatKey(DuaThu.CHEST, true); m[k] = m[k] + 1; Log($"Đủ {Js.Grp(DuaThu.PER_DAY)} lá thư hôm nay, nhận {ItemLooks.Goods(DuaThu.CHEST).Name}.", "good"); }
             if (xp > 0) GainXp(xp);
+            // Danh vọng mỗi lá (chủ dự án chốt 29/12/2026)
+            GainFame(DuaThu.FAME);
             NdAdd(NangDong.THU);
             Emit(new QuestEvent()); Rev++; return say;
         }

@@ -237,6 +237,11 @@ namespace LacKiem.Data
         public const double BOUNTY_XP_K = 1.15, BOUNTY_LST = 2, BOUNTY_BIG_LST_DIV = 20, BOUNTY_BIG_LST_MIN = 4;
         /// <summary>Linh thạch thưởng khi trả lệnh truy nã thứ a trong ngày</summary>
         public static double BountyLsT(double a, bool big) => big ? Math.Max(Math.Floor(1 + a / BOUNTY_BIG_LST_DIV), BOUNTY_BIG_LST_MIN) : BOUNTY_LST;
+        /// <summary>
+        /// Chủ dự án chốt 29/12/2026: mỗi lệnh truy nã quái cộng BOUNTY_FAME danh vọng, lệnh lớn (bội của BOUNTY_BIG) cộng BOUNTY_BIG_FAME thay cho
+        /// BOUNTY_FAME. Truy nã sát thủ không đổi
+        /// </summary>
+        public const double BOUNTY_FAME = 1, BOUNTY_BIG_FAME = 3;
         /// <summary>Khóa trong c.Mats (không đổi hình dạng save): ngày GMT+7 của bộ đếm, số lần đã trả hôm đó, thứ tự trong ngày của truy nã đang nhận</summary>
         public const string K_BOUNTY_DAY = "truy_na_ngay", K_BOUNTY_N = "truy_na_lan", K_BOUNTY_NTH = "truy_na_thu";
         public static double StoneQuest(double questIdx) => 2 + Math.Floor(questIdx / 3);

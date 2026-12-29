@@ -30,6 +30,11 @@ namespace LacKiem.Tests
         readonly List<string> logs = new List<string>(), skips = new List<string>();
         string Tail => string.Join("\n", logs.Skip(Math.Max(0, logs.Count - 40)));
         /// <summary>
+        /// Danh vọng auto nhận từ truy nã quái trong lần chạy (chủ dự án chốt 29/12/2026: mỗi lệnh Economy.BOUNTY_FAME, lệnh lớn BOUNTY_BIG_FAME).
+        /// Auto nhận truy nã quái lúc chưa có việc để làm, nên phần này không thuộc danh vọng của chuỗi
+        /// </summary>
+        double bountyFame;
+        /// <summary>
         /// Chạy auto tới khi done đúng hay hết giờ; trả số lần "Bị kẹt". heal: hồi đầy sinh lực mỗi nhịp như các test auto khác (nhân vật nút thử
         /// không có đồ của sim, đánh bãi Kiếm Các Thục đạo hay chết; test này soi đường đi, nói chuyện, không soi sức đánh)
         /// </summary>
@@ -38,7 +43,9 @@ namespace LacKiem.Tests
             int stuck = 0;
             for (long i = 0; i < (long)(hours * 72000) && !done(); i++)
             {
+                double nth = g.BountyNth(), done0 = g.C.Bounty.Done;
                 g.Tick(DT); b.Tick(DT); if (heal && !g.Dead) g.Player.Hp = g.Player.St.HpMax;
+                if (g.C.Bounty.Done > done0) bountyFame += Game.BountyBig(nth) ? Economy.BOUNTY_BIG_FAME : Economy.BOUNTY_FAME;
                 if (i % 600 == 0) logs.Add(Js.Fixed(g.C.Clock / 60, 1) + "m [" + b.Status + " ở " + g.Map.Def.Name + "]");
                 foreach (var e in g.Events)
                 {
@@ -60,7 +67,7 @@ namespace LacKiem.Tests
         {
             // Dương Gia đánh nhanh nhất trong sim (như test tự làm việc sư môn): bước thu vật 20% ở Kiếm Các Thục đạo, Yến Tử động không quá giờ
             // kiên nhẫn của auto (SIDE_PATIENCE); Võ Đang nút thử đánh chậm, bị bỏ việc giữa chừng
-            logs.Clear(); skips.Clear();
+            logs.Clear(); skips.Clear(); bountyFame = 0;
             var g = Ready(7, ids); var c = g.C; Assert.IsTrue(g.TestBoost("duonggia"));
             // Món kỹ năng sống (Thiêu tửu, Bánh Ngô, Hoàng Liên…) mua ở Ngự Các khóa bằng linh thạch khóa (sim có sẵn từ thưởng các việc trước)
             c.LsK = 300;
@@ -71,7 +78,7 @@ namespace LacKiem.Tests
             Assert.That(ids.All(id => !b.Skipped.Contains(id)), "auto không được bỏ việc nào của chuỗi (" + now + ")");
             Assert.LessOrEqual(stuck, 1, "auto bị kẹt khi đi tới NPC ngoài thành");
             // fame âm: chuỗi có bước chọn, danh vọng theo nhánh đã chọn (Game.QuestFame)
-            Assert.AreEqual(fame >= 0 ? fame : ids.Sum(id => g.QuestFame(Quests.QUEST[id])), c.Fame - fame0, 1e-9, "đủ danh vọng của chuỗi");
+            Assert.AreEqual(fame >= 0 ? fame : ids.Sum(id => g.QuestFame(Quests.QUEST[id])), c.Fame - fame0 - bountyFame, 1e-9, "đủ danh vọng của chuỗi");
             double h = (c.Clock - t0) / 3600; TestContext.WriteLine("chuỗi xong sau " + Js.Fixed(h, 2) + " giờ"); return h;
         }
 

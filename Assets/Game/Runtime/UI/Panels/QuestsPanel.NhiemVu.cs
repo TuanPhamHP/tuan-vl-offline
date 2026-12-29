@@ -402,6 +402,8 @@ namespace LacKiem.Runtime.UI
             // Linh thạch mỗi lệnh (lệnh lớn nhiều hơn, Economy.BountyLsT); lệnh lớn (bội của Economy.BOUNTY_BIG) thêm điểm luyện, Điểm Tiếu Y, hộp
             // nguyên liệu sự kiện
             if (r.LsT > 0) t.Gifts.Add(GiftOf(ItemArt.LinhThach, "Linh thạch", r.LsT, BD_LST, GLOW_LST));
+            // Danh vọng mỗi lệnh, lệnh lớn nhiều hơn (Economy.BOUNTY_FAME, BOUNTY_BIG_FAME; chủ dự án chốt 29/12/2026)
+            if (r.Fame > 0) t.Gifts.Add(GiftOf(ItemArt.DanhVong(true), "Danh vọng", r.Fame, BD_FAME));
             if (r.TuVi > 0) t.Gifts.Add(GiftOf(ItemArt.DiemLuyen(true), "Điểm luyện", r.TuVi, BD_SUMON));
             if (r.TieuY > 0) t.Gifts.Add(GiftOf(ItemArt.Goods(ThoiTrang.VE_DONG, true), "Điểm Tiếu Y", r.TieuY, BD_SUMON));
             if (r.Boxes > 0) t.Gifts.Add(GiftOf(ItemArt.Goods(SuKienThang.HOP, true), ItemLooks.Goods(SuKienThang.HOP)?.Name ?? "Hộp sự kiện", r.Boxes, BD_SUMON));
@@ -473,6 +475,8 @@ namespace LacKiem.Runtime.UI
             bool high = c.Lvl > DuaThu.HIGH_LVL;
             double xp = c.Lvl >= World.LEVEL_MAX ? 0 : Js.Round(World.XpNeed(c.Lvl, c.Rebirth) * (high ? DuaThu.XP_K_HIGH : DuaThu.XP_K));
             t.Gifts.Add(XpGift(xp));
+            // Danh vọng mỗi lá (DuaThu.FAME, chủ dự án chốt 29/12/2026)
+            if (DuaThu.FAME > 0) t.Gifts.Add(GiftOf(ItemArt.DanhVong(true), "Danh vọng", DuaThu.FAME, BD_FAME));
             if (high && DuaThu.LST_HIGH > 0) t.Gifts.Add(GiftOf(ItemArt.LinhThach, "Linh thạch", DuaThu.LST_HIGH, BD_LST, GLOW_LST));
             var chest = ItemLooks.Goods(DuaThu.CHEST);
             if (chest != null) { var gf = GiftOf(ItemArt.Goods(DuaThu.CHEST, true), chest.Name, 1, Theme.QHex(chest.Quality)); gf.Goods = DuaThu.CHEST; gf.NoNum = true; t.Gifts.Add(gf); }

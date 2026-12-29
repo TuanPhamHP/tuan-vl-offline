@@ -1362,7 +1362,7 @@ namespace LacKiem.Runtime
                         else { Say(today); Say($"Đang truy nã quái {World.MOBS[c.Bounty.Mob]?.Name}: {Fmt.Num(c.Bounty.N)}/{Fmt.Num(c.Bounty.Need)}."); }
                         // Truy nã sát thủ (thứ Hai tới thứ Năm, 20 tới 24 giờ; HudMatThat.cs)
                         StKillerBox(g, Say, Why);
-                        if (c.Bounty.On) { var br = g.BountyReward(); Say($"Thưởng truy nã quái: {Fmt.Num(br.Xp)} kinh nghiệm, {Fmt.Money(br.Money)}, {Fmt.Num(br.Iron)} tinh thiết, {Fmt.Num(br.LsK)} linh thạch khóa" + (br.LsT > 0 ? $", {Fmt.Num(br.LsT)} linh thạch" : "") + (br.TuVi > 0 ? $", {Fmt.Num(br.TuVi)} điểm luyện, {Fmt.Num(br.TieuY)} Điểm Tiếu Y, {Fmt.Num(br.Boxes)} {ItemLooks.Goods(SuKienThang.HOP)?.Name}" : "") + "."); }
+                        if (c.Bounty.On) { var br = g.BountyReward(); Say($"Thưởng truy nã quái: {Fmt.Num(br.Xp)} kinh nghiệm, {Fmt.Money(br.Money)}, {Fmt.Num(br.Iron)} tinh thiết, {Fmt.Num(br.LsK)} linh thạch khóa" + (br.LsT > 0 ? $", {Fmt.Num(br.LsT)} linh thạch" : "") + (br.Fame > 0 ? $", {Fmt.Num(br.Fame)} danh vọng" : "") + (br.TuVi > 0 ? $", {Fmt.Num(br.TuVi)} điểm luyện, {Fmt.Num(br.TieuY)} Điểm Tiếu Y, {Fmt.Num(br.Boxes)} {ItemLooks.Goods(SuKienThang.HOP)?.Name}" : "") + "."); }
                         break;
                 }
             }

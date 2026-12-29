@@ -21,6 +21,8 @@ namespace LacKiem.Data
         /// <summary>Lần thứ mấy trong ngày được thêm BONUS_LST linh thạch và một Hộp Mù Ngự Các (vào hành trang bản khóa)</summary>
         public static readonly double[] BONUS_AT = { 10, 20 };
         public const double BONUS_LST = 5;
+        /// <summary>Danh vọng mỗi lá thư đưa xong, cấp nào cũng như nhau (chủ dự án chốt 29/12/2026)</summary>
+        public const double FAME = 2;
         public static bool IsBonus(double n) => System.Array.IndexOf(BONUS_AT, n) >= 0;
         /// <summary>Mở sau việc Đưa thư của chuỗi Tân thủ (cấp 10)</summary>
         public const string AFTER = "tt7";
