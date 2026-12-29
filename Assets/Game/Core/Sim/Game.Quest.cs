@@ -161,7 +161,7 @@ namespace LacKiem.Sim
             // Món JX2 cố định (khóa như AddItem của server) và mật tịch của việc
             if (tp != null) { var it = Items.FromTpl(tp, c.NextId++, c.Sect); it.Bind = true; c.Bag.Add(it); Log("Nhận được " + Items.ItemName(it) + ".", "good"); Emit(new LootEvent { Kind = "item", Text = Items.ItemName(it), Q = it.Q }); }
             if (q.Book.HasValue) GainBook(q.Book.Value);
-            GainXp(q.Xp); Emit(new QuestEvent()); Rev++; return true;
+            RewardXp(q.Xp); Emit(new QuestEvent()); Rev++; return true;
         }
         /// <summary>Món trong túi (không tính đồ đang mặc) có mã mẫu JX2 tpl, món không khóa trước: thứ tự bước nộp ('give' theo mẫu) lấy đi</summary>
         public List<Item> BagTpl(string tpl)
@@ -569,7 +569,7 @@ namespace LacKiem.Sim
             if (r.TieuY > 0) { c.Mats[ThoiTrang.K_PTS] = Math.Max(0, c.Mats[ThoiTrang.K_PTS]) + r.TieuY; extra += ", " + Js.Grp(r.TieuY) + " Điểm Tiếu Y"; }
             if (r.Boxes > 0 && SktGiveN(r.Boxes, null) > 0) extra += ", " + Js.Num(r.Boxes) + " " + SuKienThang.LOOKS[SuKienThang.HOP].Name;
             Log("Nhận thưởng truy nã quái: " + Js.Grp(r.Xp) + " kinh nghiệm, " + Economy.Money(r.Money) + ", " + Js.Grp(r.Iron) + " tinh thiết, " + Js.Grp(r.LsK) + " linh thạch khóa" + extra + ".", "quest");
-            GainXp(r.Xp); GainFame(r.Fame); NdAdd(NangDong.TRUY_NA); if (bhBig) BhBounty(); Emit(new QuestEvent()); Rev++; return true;
+            RewardXp(r.Xp); GainFame(r.Fame); NdAdd(NangDong.TRUY_NA); if (bhBig) BhBounty(); Emit(new QuestEvent()); Rev++; return true;
         }
         public string Describe(Item it) => Items.Q_NAME[(int)it.Q] + " " + Items.ItemName(it);
         public double Power() => Chars.CharPower(C);

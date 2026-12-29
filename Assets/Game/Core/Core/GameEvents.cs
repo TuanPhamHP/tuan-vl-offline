@@ -26,6 +26,13 @@ namespace LacKiem.Core
         public HealEvent() : base("heal") { }
     }
 
+    /// <summary>Kinh nghiệm thưởng hiện thành chữ nổi trên đầu người chơi (ăn sự kiện, trả nhiệm vụ, truy nã, đưa thư, sư môn; chủ dự án 29/12/2026)</summary>
+    public sealed class XpEvent : GameEvent
+    {
+        public double X, Y, V;
+        public XpEvent() : base("xp") { }
+    }
+
     /// <summary>{ t: 'miss' }</summary>
     public sealed class MissEvent : GameEvent
     {

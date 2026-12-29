@@ -73,7 +73,7 @@ namespace LacKiem.Sim
                 Log($"Lá thư thứ {Js.Grp(n)} hôm nay, Dã Tẩu thưởng thêm {Js.Grp(DuaThu.BONUS_LST)} linh thạch và 1 {ItemLooks.Goods(NangDong.RUONG_NC).Name}.", "good");
             }
             if (n == DuaThu.PER_DAY) { string k = Shops.MatKey(DuaThu.CHEST, true); m[k] = m[k] + 1; Log($"Đủ {Js.Grp(DuaThu.PER_DAY)} lá thư hôm nay, nhận {ItemLooks.Goods(DuaThu.CHEST).Name}.", "good"); }
-            if (xp > 0) GainXp(xp);
+            if (xp > 0) RewardXp(xp);
             // Danh vọng mỗi lá (chủ dự án chốt 29/12/2026)
             GainFame(DuaThu.FAME);
             NdAdd(NangDong.THU);
@@ -88,7 +88,7 @@ namespace LacKiem.Sim
             else if (p.Goods != null) { string k = Shops.MatKey(p.Goods, true); c.Mats[k] = c.Mats[k] + p.N; got = Js.Num(p.N) + " " + (ItemLooks.Goods(p.Goods)?.Name ?? p.Goods); }
             else { xp = c.Lvl >= World.LEVEL_MAX ? 0 : Js.Round(World.XpNeed(c.Lvl, c.Rebirth) * p.XpK); got = Js.Grp(xp) + " kinh nghiệm"; }
             Log("Mở " + ItemLooks.Goods(DuaThu.CHEST).Name + ": " + got + (p.LsT >= 100 ? ". Trúng giải đặc biệt!" : "."), "good");
-            if (xp > 0) GainXp(xp);
+            if (xp > 0) RewardXp(xp);
         }
     }
 }

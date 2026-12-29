@@ -170,9 +170,9 @@ namespace LacKiem.Sim
         /// <summary>Trao một dòng thưởng (bảng, mốc, quà) vào tổng s; món vào hành trang bản không khóa (nStatus 1)</summary>
         void SktGiveAward(SktAward a, SktSum s, string from)
         {
-            if (a.Xp > 0) { double x = SuKienThang.Xp(a.Xp, C.Lvl); if (x > 0) { GainXp(x); s.Xp += x; } }
+            if (a.Xp > 0) { double x = SuKienThang.Xp(a.Xp, C.Lvl); if (x > 0) { RewardXp(x); s.Xp += x; } }
             // Kinh nghiệm cộng thẳng của quà tháng; cấp tối đa thì không có như kinh nghiệm quy đổi
-            if (a.Exp > 0 && C.Lvl < World.LEVEL_MAX) { GainXp(a.Exp); s.Xp += a.Exp; }
+            if (a.Exp > 0 && C.Lvl < World.LEVEL_MAX) { RewardXp(a.Exp); s.Xp += a.Exp; }
             if (a.Money > 0) { C.Money += a.Money; s.Money += a.Money; }
             if (a.Fame > 0) { GainFame(a.Fame); s.Fame += a.Fame; }
             if (a.Sumon > 0) { GainSumon(a.Sumon); s.Sumon += a.Sumon; }
@@ -211,7 +211,7 @@ namespace LacKiem.Sim
             while (s.N < max && SktUseWhy(kind) == null)
             {
                 TakeGoods(mo.Cake(kind + 1), 1); s.N++; C.Mats[key] = SktUsed(kind) + 1;
-                double x = SuKienThang.Xp(kind == 2 ? SuKienThang.EXP_C : SuKienThang.EXP_AB, C.Lvl); if (x > 0) { GainXp(x); s.Xp += x; }
+                double x = SuKienThang.Xp(kind == 2 ? SuKienThang.EXP_C : SuKienThang.EXP_AB, C.Lvl); if (x > 0) { RewardXp(x); s.Xp += x; }
                 SktGiveAward(SktRoll(kind == 2 ? SuKienThang.AWARD2 : SuKienThang.AWARD1, rng.Next()), s, mo.Items[3 + kind].Name);
                 if (kind == 2)
                     foreach (var ms in SuKienThang.MILESTONES)

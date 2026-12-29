@@ -1459,9 +1459,10 @@ namespace LacKiem.Sim
             // Việc cá nhân, tổ đội của Võ Lâm Sứ Giả (Game.SuGia.cs), việc hạ quái của Thương Hội (Game.ThuongHoi.cs)
             SgKill(d); ThKill(d);
         }
-        public void GainXp(double v)
+        /// <summary>Cộng kinh nghiệm cho người chơi; trả số đã cộng sau các hệ số (0 khi đã cấp tối đa)</summary>
+        public double GainXp(double v)
         {
-            var c = C; if (c.Lvl >= World.LEVEL_MAX) { c.Xp = 0; return; }
+            var c = C; if (c.Lvl >= World.LEVEL_MAX) { c.Xp = 0; return 0; }
             // Hệ số tạm thời (Đại Bạch Câu Hoàn lúc chạy bù, Game.Shop.cs); bằng 1 thì không đụng tới số, sim giữ nguyên từng byte
             if (XpMul != 1) v = Js.Round(v * XpMul);
             // Huyệt Quan Nguyên: kinh nghiệm nhận được tăng % (chưa có cảnh giới thì 0, số giữ nguyên)
@@ -1480,6 +1481,17 @@ namespace LacKiem.Sim
                 if (c.Quests.Count > 0) QuestLevel();
             }
             if (c.Lvl >= World.LEVEL_MAX) c.Xp = 0;
+            return v;
+        }
+        /// <summary>
+        /// Kinh nghiệm thưởng (ăn sự kiện, trả nhiệm vụ, truy nã, đưa thư cho Dã Tẩu, việc sư môn): cộng như GainXp rồi báo XpEvent để HUD hiện
+        /// "Kinh nghiệm N" nổi lên như số sát thương (chủ dự án 29/12/2026). Kinh nghiệm hạ quái không báo, để khỏi rối màn hình
+        /// </summary>
+        public double RewardXp(double v)
+        {
+            double g = GainXp(v);
+            if (g >= 1 && Player != null) Emit(new XpEvent { X = Player.X, Y = Player.Y, V = Js.Round(g) });
+            return g;
         }
         public void Refresh()
         {

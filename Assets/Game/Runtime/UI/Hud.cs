@@ -1445,12 +1445,14 @@ namespace LacKiem.Runtime
                 // Cỡ chữ nổi (chủ dự án 26/12 và 29/12/2026): độc 17, thường 21, chí mạng 28, hồi máu 19, né, kháng, chặn 26, tên tầng chiêu 18.
                 // Hồi máu, né không mang id nên tìm mục tiêu theo vị trí
                 // Né, Kháng, Chặn to hơn số sát thương (26), in đậm, đỏ, viền trắng (chủ dự án 29/12/2026)
-                case ResistEvent r: Float(r.Id, r.X, r.Y, r.Block ? "Chặn" : "Kháng", ALERT_COL, ALERT_SIZE, true); break;
+                case ResistEvent r: Float(r.Id, r.X, r.Y, r.Block ? "Chặn" : "Kháng", ALERT_COL, ALERT_SIZE, ST_ALERT); break;
                 case SkillUpEvent su: Float(su.Id, su.X, su.Y, su.Name, "#ffd75a", 18); break;
                 // Số sát thương to thêm 2 điểm ảnh (độc 17, thường 21, chí mạng 28), chí mạng vàng tươi (chủ dự án 29/12/2026)
                 case DmgEvent d: Float(d.Id, d.X, d.Y, Fmt.Dmg(d.V), d.ToPlayer ? "#ff7a66" : d.Dot == true ? "#b9e86e" : d.Crit ? "#ffee00" : "#fff6e2", d.Dot == true ? 17 : d.Crit ? 28 : 21); break;
                 case HealEvent h: Float(double.NaN, h.X, h.Y, "+" + Fmt.Dmg(h.V), "#8fe89a", 19); break;
-                case MissEvent m: Float(double.NaN, m.X, m.Y, "Né", ALERT_COL, ALERT_SIZE, true); break;
+                // Kinh nghiệm thưởng (ăn sự kiện, trả nhiệm vụ, truy nã, đưa thư, sư môn): xanh lá, đậm, viền đen, nổi lên như số sát thương
+                case XpEvent xe: Float(app?.G?.Player?.Id ?? double.NaN, xe.X, xe.Y, "Kinh nghiệm " + Fmt.Num(xe.V), "#7dff3c", XP_SIZE, ST_BOLD); break;
+                case MissEvent m: Float(double.NaN, m.X, m.Y, "Né", ALERT_COL, ALERT_SIZE, ST_ALERT); break;
             }
         }
 
@@ -1502,15 +1504,17 @@ namespace LacKiem.Runtime
 
         /// <summary>Chữ Né, Kháng, Chặn: cỡ, màu (chủ dự án 29/12/2026: to hơn số sát thương, đỏ, đậm, viền trắng)</summary>
         const int ALERT_SIZE = 26; const string ALERT_COL = "#ff3030";
+        /// <summary>Kiểu chữ nổi: thường (viền đen mảnh), cảnh báo (đậm, viền trắng dày), đậm (viền đen dày); cỡ chữ kinh nghiệm thưởng</summary>
+        const int ST_PLAIN = 0, ST_ALERT = 1, ST_BOLD = 2, XP_SIZE = 24;
 
-        void Float(double id, double x, double y, string text, string col, int size, bool alert = false)
+        void Float(double id, double x, double y, string text, string col, int size, int style = ST_PLAIN)
         {
             if (floats.Count > 80) return;
             var f = spare.Count > 0 ? spare.Pop() : new Floater { L = NewFloatLabel() };
             f.L.text = text; f.L.style.color = C(col); f.L.style.fontSize = size; f.L.style.display = DisplayStyle.Flex;
             // Nhãn dùng lại từ kho: chữ cảnh báo in đậm, viền trắng dày; chữ khác trả về viền đen mảnh như lúc tạo
-            f.L.style.unityFontStyleAndWeight = alert ? FontStyle.Bold : FontStyle.Normal;
-            f.L.style.unityTextOutlineColor = alert ? Color.white : Color.black; f.L.style.unityTextOutlineWidth = alert ? 0.3f : 0.15f;
+            f.L.style.unityFontStyleAndWeight = style != ST_PLAIN ? FontStyle.Bold : FontStyle.Normal;
+            f.L.style.unityTextOutlineColor = style == ST_ALERT ? Color.white : Color.black; f.L.style.unityTextOutlineWidth = style != ST_PLAIN ? 0.3f : 0.15f;
             f.A = app.G != null ? FloatTarget(app.G, id, x, y) : null; f.X = x; f.Y = y; f.Size = size; f.Set = false;
             f.Jit = UnityEngine.Random.Range(-0.15f, 0.15f); f.T = 0;
             floats.Add(f);

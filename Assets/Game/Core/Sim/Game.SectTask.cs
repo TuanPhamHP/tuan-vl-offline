@@ -129,7 +129,7 @@ namespace LacKiem.Sim
             double tuvi = Math.Max(0, Math.Min(TuViMax - c.TuVi, r.TuVi)); c.TuVi += tuvi;
             Log("Trả việc sư môn: " + Js.Grp(r.Xp) + " kinh nghiệm, " + Economy.Money(r.Money) + ", " + Js.Grp(r.Pts) + " điểm sư môn" + (tuvi > 0 ? ", " + Js.Grp(tuvi) + " điểm luyện" : "") + "."
                 + (r.Round ? " Khép một vòng " + Js.Grp(Economy.SUMON_ROUND) + " việc, sư môn thưởng thêm, được " + Js.Grp(Economy.SUMON_ROUND_FAME) + " danh vọng và " + Js.Grp(r.LsT) + " linh thạch." : ""), "quest");
-            GainXp(r.Xp); SumonBookEvent(); NdAdd(NangDong.SUMON);
+            RewardXp(r.Xp); SumonBookEvent(); NdAdd(NangDong.SUMON);
             // Phần thưởng đặc biệt của việc sư môn: mật tịch sơ cấp, phổ thông cao (task_head.lua PayAward; Sim/Game.MatTichNguon.cs)
             MtSectRoll();
             // Hộp Quà Sự Kiện (Game.SuKienThang.cs, ksg_system_listener.lua)

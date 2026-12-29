@@ -75,7 +75,7 @@ namespace LacKiem.Sim
         {
             if (StState != 2 || !Near("bounty")) return false;
             var c = C; double lv = Math.Max(1, c.Mats[SatThu.K_LVL]);
-            double xp = MatThat.Xp(SatThu.PayXp(lv), c.Lvl, c.Rebirth); GainXp(xp);
+            double xp = MatThat.Xp(SatThu.PayXp(lv), c.Lvl, c.Rebirth); RewardXp(xp);
             double money = Js.Round(SatThu.PayMoney(lv) * HanhCuoc.JX); c.Money += money;
             double fame = StRngX.Int((int)SatThu.FAME_MIN, (int)SatThu.FAME_MAX); GainFame(fame);
             c.Mats[SatThu.K_ST] = 0; c.Mats[SatThu.K_DONE] = c.Mats[SatThu.K_DONE] + 1;
