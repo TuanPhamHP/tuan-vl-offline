@@ -295,6 +295,19 @@ namespace LacKiem.Save
         /// nguyên trang bị, tiền gửi, số trang; hai phần mới để trống
         /// </summary>
         static void V26to27(JObject c) { c["boxMats"] = new JObject(); c["boxPots"] = new JObject { ["hp"] = PotRowTok(0, null), ["mp"] = PotRowTok(0, null) }; c["v"] = 27.0; }
+        /// <summary>Bản 29: Phúc Lợi, mục Tiêu Linh Thạch (Char.Tlt). Save cũ chưa tiêu gì ở Ngự Các: hai bộ đếm và các mốc đã nhận bắt đầu từ 0</summary>
+        static void V28to29(JObject c) { c["tlt"] = NewTlt(); c["v"] = 29.0; }
+        static JObject NewTlt() => new JObject { ["day"] = 0.0, ["month"] = 0.0, ["daySpent"] = 0.0, ["monthSpent"] = 0.0, ["dayClaim"] = 0.0, ["monthClaim"] = 0.0 };
+        /// <summary>Tiêu Linh Thạch (bản 29): không phải object thì về 0; từng số dị dạng, âm hay không hữu hạn về 0, bit mốc lấy phần nguyên</summary>
+        static void FixTlt(JObject c)
+        {
+            if (!(c["tlt"] is JObject t)) { c["tlt"] = NewTlt(); return; }
+            foreach (var k in new[] { "day", "month", "daySpent", "monthSpent", "dayClaim", "monthClaim" })
+            {
+                double v = IsNum(t[k]) ? t[k].Value<double>() : 0;
+                t[k] = double.IsNaN(v) || double.IsInfinity(v) || v < 0 ? 0 : k.EndsWith("Claim") ? Math.Floor(v) : v;
+            }
+        }
         /// <summary>
         /// Bản 28: thay hệ thuốc sáu phẩm cấp bằng thuốc JX2 (chủ dự án chốt 29/12/2026, docs/thiet-ke/kinh-te.md mục 3.1). Bình cũ giữ số
         /// bình, đổi theo bậc: bậc 0 tới 4 thành cấp 1 tới 5 cùng dòng (sinh lực, nội lực), bậc 5 của cả hai loại thành Cửu Chuyển Hoàn Hồn
@@ -761,6 +774,7 @@ namespace LacKiem.Save
                 if (Num(c["v"]) < 26) V25to26(c);
                 if (Num(c["v"]) < 27) V26to27(c);
                 if (Num(c["v"]) < 28) V27to28(c);
+                if (Num(c["v"]) < 29) V28to29(c);
                 // Bù trường thiếu cho save đang ở bản mới nhất nhưng thiếu dữ liệu
                 var bot = (JObject)Json.ParseTree(Json.Stringify(BotConfig.DefaultBot()));
                 if (c["bot"] is JObject ob) foreach (var p in ob.Properties()) bot[p.Name] = p.Value.DeepClone();
@@ -813,6 +827,7 @@ namespace LacKiem.Save
                     c["boxMats"] = bm;
                     FixPots(c, "boxPots");
                 }
+                FixTlt(c);
                 return Json.FromTree<Char>(c);
             }
             catch { return null; }

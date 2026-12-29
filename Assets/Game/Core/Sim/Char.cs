@@ -307,6 +307,20 @@ namespace LacKiem.Sim
         public PkState Pk;
         /// <summary>Linh Điền, Luyện Đan, Thế Lực (docs/thiet-ke/the-luc.md, 24/12/2026); null là chưa mở, Game dựng khi đạt TheLuc.OPEN_LVL</summary>
         public TlState TheLuc;
+        /// <summary>Phúc Lợi, mục Tiêu Linh Thạch (save bản 29, Game.TieuLinhThach.cs): bộ đếm ngày, tháng và các mốc đã nhận; null là chưa có</summary>
+        public SpendState Tlt;
+    }
+
+    /// <summary>
+    /// Linh thạch thường đã tiêu ở Ngự Các (save bản 29, Data/TieuLinhThach.cs): ngày (Economy.DayOf) và tháng (năm × 12 + tháng, GMT+7) của
+    /// hai bộ đếm, số đã tiêu, các mốc đã nhận dạng bit. Một lần tiêu cộng vào cả hai bộ đếm; qua ngày, qua tháng thì Game tự trao quà đã
+    /// đạt mà chưa nhận rồi đưa bộ đếm về 0
+    /// </summary>
+    public class SpendState
+    {
+        public double Day, Month;
+        public double DaySpent, MonthSpent;
+        public double DayClaim, MonthClaim;
     }
 
     /// <summary>Ngoại hình chọn ở màn tạo nhân vật: loài (bản 3D), giới tính (bản 2,5D)</summary>

@@ -102,6 +102,8 @@ namespace LacKiem.Sim
             var c = C; var s = Shops.Of(shop);
             if (c.Mats == null) c.Mats = new JsMap<double>();
             if (s.Cur == "lsK") c.LsK -= cost; else if (s.Cur == "money") c.Money -= cost; else c.LsT -= cost;
+            // Tiêu Linh Thạch (Game.TieuLinhThach.cs): chỉ linh thạch thường tiêu ở Ngự Các mới đếm (chủ dự án chốt 29/12/2026)
+            if (s.Id == Shops.NGU_CAC && s.Cur == "lsT") TltSpend(cost);
             // Nộp món thêm (Thái Nhất quyển, phụ liệu): món khóa trước, thiếu mới lấy món thường, như các tiền tệ khóa khác của game; điểm
             // Phong Hoa không có phần khóa nên trừ thẳng
             string paid = "";

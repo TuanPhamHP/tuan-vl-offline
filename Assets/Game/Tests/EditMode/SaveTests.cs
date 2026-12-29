@@ -167,7 +167,7 @@ namespace LacKiem.Tests
         [Test]
         public void OQuanKhongDoiBanLuu()
         {
-            Assert.AreEqual(28, Chars.SAVE_V, "bản 28 là thuốc JX2 (ba dòng năm cấp, Cửu Chuyển; Char.Pots, BoxPots); bản 27 là rương Thủ khố cất vật phẩm xếp chồng và bình thuốc (Char.BoxMats, BoxPots); bản 26 là Chân Võ Mật Tịch (Book.Cv, Char.LichLuyen); bản 25 là thể lực; bản 24 là Thương Hải Châu; bản 23 là hồ sơ giang hồ 100 bot; bản 22 là chỉ số gốc JX2 riêng của món; bản 13 là khung điểm, bản 14 là cây trồng, bản 15 là Thiếu Lâm chia nhánh, bản 16 là thú cưỡi, bản 17 là chiêu JX2 thay chiêu làm tay, bản 18 là rương Thủ khố, bản 19 xóa đồ cũ khi đổi sang dòng thuộc tính JX2, bản 20 là Mật Tịch JX2, bản 21 đếm lượt Tàng Kiếm trong ngày; ô quần không tăng SAVE_V");
+            Assert.AreEqual(29, Chars.SAVE_V, "bản 29 là Phúc Lợi mục Tiêu Linh Thạch (Char.Tlt); bản 28 là thuốc JX2 (ba dòng năm cấp, Cửu Chuyển; Char.Pots, BoxPots); bản 27 là rương Thủ khố cất vật phẩm xếp chồng và bình thuốc (Char.BoxMats, BoxPots); bản 26 là Chân Võ Mật Tịch (Book.Cv, Char.LichLuyen); bản 25 là thể lực; bản 24 là Thương Hải Châu; bản 23 là hồ sơ giang hồ 100 bot; bản 22 là chỉ số gốc JX2 riêng của món; bản 13 là khung điểm, bản 14 là cây trồng, bản 15 là Thiếu Lâm chia nhánh, bản 16 là thú cưỡi, bản 17 là chiêu JX2 thay chiêu làm tay, bản 18 là rương Thủ khố, bản 19 xóa đồ cũ khi đổi sang dòng thuộc tính JX2, bản 20 là Mật Tịch JX2, bản 21 đếm lượt Tàng Kiếm trong ngày; ô quần không tăng SAVE_V");
             foreach (var f in new[] { "s2.json", "s3.json" })
             {
                 StringAssert.DoesNotContain("\"pants\"", TestUtil.Fixture(f), $"{f}: bản lưu chuẩn phải là bản chưa có ô quần");
@@ -224,7 +224,7 @@ namespace LacKiem.Tests
             j["pots"] = JObject.Parse("{\"hp\":[10,2,3,4,5,6],\"mp\":[1,0,0,0,7,8]}");
             j["boxPots"] = JObject.Parse("{\"hp\":[0,0,0,0,0,999],\"mp\":[5,-3,\"x\",0,0,1]}");
             var d = SaveFile.Parse(Json.Stringify(j), NOW);
-            Assert.IsNotNull(d); Assert.AreEqual(28, d.V);
+            Assert.IsNotNull(d); Assert.AreEqual(Chars.SAVE_V, d.V, "bản 27 nâng lên bản mới nhất");
             CollectionAssert.AreEqual(new double[] { 10, 2, 3, 4, 5 }, d.Pots["hp"]);
             CollectionAssert.AreEqual(new double[] { 1, 0, 0, 0, 7 }, d.Pots["mp"]);
             CollectionAssert.AreEqual(new double[] { 0, 0, 0, 0, 0 }, d.Pots["hm"]);

@@ -1,0 +1,172 @@
+// Phúc Lợi, mục Tiêu Linh Thạch (docs/thiet-ke/phuc-loi.md mục 8, chủ dự án chốt 29/12/2026): bảng số, chỉ linh thạch thường tiêu ở
+// Ngự Các mới đếm, một lần tiêu cộng cả hai bộ đếm, mốc đạt, nhận, nhận lại bị từ chối, qua ngày và qua tháng thì quà chưa nhận tự vào
+// hành trang, chọn thú hiếm, đủ nhóm thì ra Mảnh Thú Cưỡi, save bản 28 nạp được.
+using System.Linq;
+using LacKiem.Bot;
+using LacKiem.Core;
+using LacKiem.Data;
+using LacKiem.Save;
+using LacKiem.Sim;
+using NUnit.Framework;
+
+namespace LacKiem.Tests
+{
+    public class TieuLinhThachTests
+    {
+        /// <summary>00:00 GMT+7 của một ngày (số ngày như Economy.DayOf); D30 là 30/12/2026, D31 là 31/12/2026, J01 là 1/1/2027</summary>
+        static double DayStart(double day) => day * 86400e3 - Economy.TZ_OFFSET_H * 3600e3;
+        const double D30 = 20817, D31 = 20818, J01 = 20819;
+
+        static Game NewGame(double lvl = 30)
+        {
+            var c = Chars.SimChar("Thử", BotConfig.DefaultBot()); c.Lvl = lvl; c.Xp = 0; c.LsK = 0; c.LsT = 0; c.Epoch = DayStart(D30) + 3600e3;
+            var g = new Game(c, 1); Assert.IsTrue(g.TestBoost("vodang")); c.Lvl = lvl; c.Epoch = DayStart(D30) + 3600e3; return g;
+        }
+
+        /// <summary>Đặt đồng hồ nhân vật tới giờ h của ngày day rồi chạy một nhịp (Tick xét làm mới)</summary>
+        static void GoTo(Game g, double day, double h = 1) { g.C.Epoch = DayStart(day) + h * 3600e3; g.Tick(0.05); }
+
+        static double Locked(Game g, string id) => g.GoodsHave(id, true);
+
+        [Test]
+        public void BangSo()
+        {
+            CollectionAssert.AreEqual(new double[] { 50, 100, 500, 1000, 2000, 5000 }, TieuLinhThach.DAY.Select(x => x.At).ToArray(), "mốc ngày");
+            CollectionAssert.AreEqual(new double[] { 100, 500, 1000, 2000, 5000, 10000, 20000, 50000 }, TieuLinhThach.MONTH.Select(x => x.At).ToArray(), "mốc tháng");
+            CollectionAssert.AreEqual(new double[] { 4500, 7500, 15000, 22500, 37500, 60000 }, TieuLinhThach.DAY.Select(x => x.XpPerLvl).ToArray(), "kinh nghiệm mốc ngày nhân 15 so với thiết kế (chủ dự án chốt 29/12/2026)");
+            CollectionAssert.AreEqual(new double[] { 10000, 20000, 30000, 50000, 80000, 120000, 200000, 300000 }, TieuLinhThach.MONTH.Select(x => x.XpPerLvl).ToArray(), "kinh nghiệm mốc tháng nhân 10 so với thiết kế");
+            // Linh thạch khóa nhân 1,5 so với thiết kế: cả ngày 1.000 thành 1.500, cả tháng 1.200 thành 1.800
+            CollectionAssert.AreEqual(new double[] { 75, 75, 300, 300, 300, 450 }, TieuLinhThach.DAY.Select(x => x.LsK).ToArray());
+            CollectionAssert.AreEqual(new double[] { 150, 450, 450, 0, 750, 0, 0, 0 }, TieuLinhThach.MONTH.Select(x => x.LsK).ToArray());
+            Assert.AreEqual(1500, TieuLinhThach.DAY.Sum(x => x.LsK)); Assert.AreEqual(1800, TieuLinhThach.MONTH.Sum(x => x.LsK));
+            double N(TltGift[] gs, string id) => gs.Sum(x => x.Goods.Where(e => e.Id == id).Sum(e => e.N));
+            Assert.AreEqual(3, N(TieuLinhThach.DAY, Welfare.SEED_NHO)); Assert.AreEqual(3, N(TieuLinhThach.DAY, Welfare.SEED_TRUNG));
+            Assert.AreEqual(3, N(TieuLinhThach.DAY, ThuongHai.TKL)); Assert.AreEqual(1, N(TieuLinhThach.DAY, LatVat.QC_HH));
+            Assert.AreEqual(3, N(TieuLinhThach.MONTH, TrangBiBo.KIM), "Thiên Môn Kim Lệnh cả tháng 2 thành 3"); Assert.AreEqual(1, N(TieuLinhThach.MONTH, TrangBiBo.CANG));
+            Assert.IsTrue(TieuLinhThach.DAY.All(x => x.Mounts == null && x.XpMin == 750000), "tối thiểu mốc ngày 50.000 nhân 15");
+            Assert.IsTrue(TieuLinhThach.MONTH.All(x => x.XpMin == 1000000), "tối thiểu mốc tháng 100.000 nhân 10");
+            Assert.AreSame(TieuLinhThach.KY_THU, TieuLinhThach.MONTH[6].Mounts); Assert.AreSame(TieuLinhThach.THAN_THU, TieuLinhThach.MONTH[7].Mounts);
+            Assert.AreEqual(2, TieuLinhThach.MONTH.Count(x => x.Mounts != null), "chỉ mốc 2 vạn, 5 vạn có thú");
+            foreach (var id in TieuLinhThach.KY_THU.Concat(TieuLinhThach.THAN_THU)) Assert.IsNotNull(Mounts.Get(id), id);
+            foreach (var gf in TieuLinhThach.DAY.Concat(TieuLinhThach.MONTH)) foreach (var (id, n) in gf.Goods) { Assert.IsNotNull(ItemLooks.Goods(id), id); Assert.IsTrue(n >= 1 && n == System.Math.Floor(n)); }
+            Assert.AreEqual("2 vạn", TieuLinhThach.Short(20000)); Assert.AreEqual("5.000", TieuLinhThach.Short(5000));
+        }
+
+        [Test]
+        public void ChiNguCacThuongMoiTinh()
+        {
+            var g = NewGame(); var c = g.C; c.LsT = 10000; c.LsK = 100000;
+            string id = Welfare.SEED_NHO; double p = Shops.Good(Shops.Of(Shops.NGU_CAC), id).Price.Value;
+            Assert.IsTrue(g.BuyGoods(Shops.NGU_CAC, id, 20));
+            Assert.AreEqual(20 * p, g.TltSpent(false), "mua ở Ngự Các thường đếm vào ngày"); Assert.AreEqual(20 * p, g.TltSpent(true), "và vào tháng");
+            Assert.IsTrue(g.BuyGoods(Shops.NGU_CAC_KHOA, id, 20));
+            Assert.AreEqual(20 * p, g.TltSpent(false), "Ngự Các khóa không đếm");
+            // Oẳn tù xì: thua cược linh thạch thường cũng không đếm
+            double before = c.LsT; for (int i = 0; i < 40 && c.LsT >= before; i++) g.Rps("bua", 10, false);
+            Assert.Less(c.LsT, 10000 - 20 * p + 1, "đã thua ít nhất một ván");
+            Assert.AreEqual(20 * p, g.TltSpent(false), "tiền cược không đếm");
+            // Dưới cấp mở không đếm
+            var low = NewGame(5); low.C.LsT = 1000; Assert.IsTrue(low.BuyGoods(Shops.NGU_CAC, id, 5));
+            Assert.AreEqual(0, low.TltSpent(false)); Assert.AreEqual(0, low.TltReady());
+        }
+
+        [Test]
+        public void MocNhanVaNhanLai()
+        {
+            var g = NewGame(30); var c = g.C;
+            g.TltTestSpend(500);
+            CollectionAssert.AreEqual(new[] { 1, 1, 1, 0, 0, 0 }, Enumerable.Range(0, 6).Select(i => g.TltState(false, i)).ToArray(), "đạt ba mốc ngày đầu");
+            Assert.AreEqual(TieuLinhThach.READY, g.TltState(true, 1)); Assert.AreEqual(TieuLinhThach.LOCKED, g.TltState(true, 2));
+            Assert.AreEqual(5, g.TltReady(), "ba mốc ngày và hai mốc tháng chờ nhận");
+            var gift = TieuLinhThach.DAY[2];
+            Assert.AreEqual(750000, g.TltXp(gift), "15.000 × cấp 30 thấp hơn mức tối thiểu 750.000");
+            double lv = c.Lvl, xp = c.Xp;
+            Assert.IsTrue(g.TltClaim(false, 2));
+            Assert.AreEqual(300, c.LsK); Assert.AreEqual(2, Locked(g, ThuongHai.TKL)); Assert.AreEqual(1, Locked(g, Jx2Books.K_TU_CHAN));
+            Assert.AreEqual(0, g.GoodsHave(ThuongHai.TKL, false), "mọi món là bản khóa");
+            Assert.IsTrue(c.Lvl > lv || c.Xp > xp, "có kinh nghiệm");
+            Assert.AreEqual(TieuLinhThach.CLAIMED, g.TltState(false, 2));
+            Assert.IsFalse(g.TltClaim(false, 2), "nhận lại bị từ chối"); Assert.AreEqual(300, c.LsK);
+            Assert.IsFalse(g.TltClaim(false, 3), "chưa đạt mốc 1.000");
+            Assert.AreEqual(2, g.TltClaimAll(false)); Assert.AreEqual(0, g.TltReadyOf(false));
+            Assert.AreEqual(3, Locked(g, Welfare.SEED_NHO)); Assert.AreEqual(3, Locked(g, Welfare.SEED_TRUNG));
+            // Cấp tối đa không có kinh nghiệm
+            c.Lvl = World.LEVEL_MAX; Assert.AreEqual(0, g.TltXp(gift));
+            c.Lvl = 70; Assert.AreEqual(15000 * 70 * 3, g.TltXp(gift), "cấp 60 tới 79 nhân 3");
+        }
+
+        [Test]
+        public void QuaNgayQuaThangTuVaoHanhTrang()
+        {
+            var g = NewGame(30); var c = g.C;
+            GoTo(g, D30); g.TltTestSpend(120);
+            Assert.IsTrue(g.TltClaim(false, 0)); Assert.AreEqual(3, Locked(g, Welfare.SEED_NHO));
+            double lsk = c.LsK;
+            Assert.Greater(g.TltResetIn(false), 0); Assert.LessOrEqual(g.TltResetIn(false), 86400);
+            g.Events.Clear(); GoTo(g, D31);
+            Assert.AreEqual(3, Locked(g, Welfare.SEED_TRUNG), "mốc 100 chưa nhận tự vào hành trang khi qua ngày");
+            Assert.AreEqual(3, Locked(g, Welfare.SEED_NHO), "mốc đã nhận không trao lại");
+            Assert.AreEqual(lsk + 75, c.LsK);
+            Assert.AreEqual(0, g.TltSpent(false), "bộ đếm ngày về 0"); Assert.AreEqual(120, g.TltSpent(true), "tháng chưa đổi thì giữ");
+            Assert.AreEqual(TieuLinhThach.LOCKED, g.TltState(false, 0));
+            Assert.IsTrue(g.Events.Any(e => e is LogEvent l && l.Text.Contains("chưa nhận đã tự vào hành trang")), "có dòng thông báo");
+            Assert.AreEqual(TieuLinhThach.READY, g.TltState(true, 0), "mốc tháng 100 còn chờ");
+            g.TltTestSpend(10); Assert.AreEqual(10, g.TltSpent(false)); Assert.AreEqual(130, g.TltSpent(true));
+            Assert.LessOrEqual(g.TltResetIn(true), 86400, "31/12 còn dưới một ngày tới tháng sau");
+            GoTo(g, J01);
+            Assert.AreEqual(3 + 5, Locked(g, Welfare.SEED_NHO), "mốc tháng 100 tự vào hành trang khi qua ngày 1");
+            Assert.AreEqual(0, g.TltSpent(true)); Assert.AreEqual(0, g.TltReady());
+        }
+
+        [Test]
+        public void ChonThuVaManhThuCuoi()
+        {
+            var g = NewGame(30); g.TltTestSpend(20000);
+            Assert.AreEqual(TieuLinhThach.READY, g.TltState(true, 6));
+            Assert.IsNotNull(g.TltClaimWhy(true, 6, null), "phải chọn thú"); Assert.IsFalse(g.TltClaim(true, 6));
+            Assert.IsFalse(g.TltClaim(true, 6, "ma30051"), "con của nhóm Thần Thú không chọn được ở mốc Kỳ Thú");
+            Assert.AreEqual(6, g.TltClaimAll(true), "Nhận hết bỏ qua mốc cần chọn thú");
+            Assert.IsTrue(g.TltClaim(true, 6, "ma223"));
+            Assert.IsTrue(g.HasMount("ma223")); Assert.IsNull(g.MountExpire("ma223"), "vĩnh viễn");
+            Assert.IsFalse(g.TltClaim(true, 6, "ma224"), "nhận lại bị từ chối");
+
+            // Đủ cả nhóm Kỳ Thú thì mốc 2 vạn ra 1.000 Mảnh Thú Cưỡi khóa, không cần chọn
+            var h = NewGame(30); foreach (var id in TieuLinhThach.KY_THU) h.GainMountTimed(id, 0);
+            h.TltTestSpend(20000); Assert.IsNull(h.TltClaimWhy(true, 6, null));
+            Assert.IsTrue(h.TltClaim(true, 6)); Assert.AreEqual(TieuLinhThach.SHARDS, Locked(h, LatVat.MANH_NGUA));
+
+            // Long Mã có hạn 30 ngày chưa tính là có: chọn được, nhận xong thành vĩnh viễn
+            var k = NewGame(30); k.GainMountTimed("ma30056", 30 * 86400);
+            Assert.IsFalse(k.TltHasMount("ma30056")); k.TltTestSpend(50000);
+            Assert.IsTrue(k.TltClaim(true, 7, "ma30056")); Assert.IsNull(k.MountExpire("ma30056")); Assert.IsTrue(k.TltHasMount("ma30056"));
+            Assert.IsFalse(k.TltClaim(true, 7, "ma215"));
+
+            // Qua tháng mà chưa chọn: tự lấy con đầu tiên chưa có của mỗi nhóm
+            var m = NewGame(30); GoTo(m, D31); m.GainMountTimed(TieuLinhThach.KY_THU[0], 0); m.TltTestSpend(50000);
+            GoTo(m, J01);
+            Assert.IsTrue(m.TltHasMount(TieuLinhThach.KY_THU[1]), "Kỳ Thú: con đầu đã có nên lấy con thứ hai");
+            Assert.IsTrue(m.TltHasMount(TieuLinhThach.THAN_THU[0]), "Thần Thú: con đầu tiên");
+            Assert.AreEqual(3, Locked(m, TrangBiBo.KIM), "mọi mốc tháng tự vào hành trang");
+        }
+
+        [Test]
+        public void SaveCuNapDuoc()
+        {
+            var g = NewGame(30); g.TltTestSpend(700); Assert.IsTrue(g.TltClaim(false, 0));
+            string js = SaveFile.Serialize(g.C);
+            var r = SaveFile.Parse(js, DayStart(D30)); Assert.IsNotNull(r);
+            Assert.AreEqual(700, r.Tlt.DaySpent); Assert.AreEqual(700, r.Tlt.MonthSpent); Assert.AreEqual(1, r.Tlt.DayClaim, "giữ mốc đã nhận");
+            // Bản 28 chưa có trường tlt: nạp được, hai bộ đếm từ 0
+            var o = (Newtonsoft.Json.Linq.JObject)Json.ParseTree(js); o.Remove("tlt"); o["v"] = 28.0;
+            var old = SaveFile.Parse(Json.Stringify(o), DayStart(D30));
+            Assert.IsNotNull(old, "nạp bản 28"); Assert.AreEqual(Chars.SAVE_V, old.V); Assert.IsNotNull(old.Tlt);
+            Assert.IsTrue(old.Tlt.DaySpent == 0 && old.Tlt.MonthSpent == 0 && old.Tlt.DayClaim == 0 && old.Tlt.MonthClaim == 0 && old.Tlt.Day == 0);
+            var g2 = new Game(old, 1); g2.C.Epoch = DayStart(D30) + 3600e3; g2.Tick(0.05);
+            Assert.AreEqual(0, g2.TltSpent(false)); Assert.AreEqual(0, g2.TltReady());
+            // Dữ liệu dị dạng về 0, không làm hỏng save
+            o["v"] = Chars.SAVE_V; o["tlt"] = "x"; Assert.AreEqual(0, SaveFile.Parse(Json.Stringify(o), DayStart(D30)).Tlt.DaySpent);
+            o["tlt"] = new Newtonsoft.Json.Linq.JObject { ["daySpent"] = -5.0, ["dayClaim"] = 3.7 };
+            var bad = SaveFile.Parse(Json.Stringify(o), DayStart(D30)); Assert.AreEqual(0, bad.Tlt.DaySpent); Assert.AreEqual(3, bad.Tlt.DayClaim);
+        }
+    }
+}
