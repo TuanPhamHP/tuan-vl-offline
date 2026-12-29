@@ -176,6 +176,8 @@ namespace LacKiem.Sim
             // Cường Hóa Quyển 12–15 dùng khi cường hóa an toàn; tín vật, Xuyên Vân Tiễn gọi hào kiệt Lương Sơn, túi mở ra món (Game.ChiaVang.cs, Game.HoangKimGoi.cs)
             if (ChiaVang.IsGoods(id)) return look.Name + " dùng khi cường hóa an toàn lên +" + (12 + Array.IndexOf(ChiaVang.QUYEN, id)) + " ở Thợ rèn hay Thợ rèn Lưu.";
             if (HoangKimGoi.IsGoods(id)) return HgUseWhy(id);
+            // Thái Dịch Hỗn Nguyên Công Đồ đổi phổ, hộp, rương Thái Dịch Đồ mở ra tấm đồ (Game.ThaiDich.cs)
+            if (ThaiDich.IsGoods(id)) return TdUseWhy(id);
             // Mật tịch vòng M3: Túi mật tịch sư môn cao cấp mở ra cuốn trung cấp; phiếu, mảnh dùng ở NPC (Game.MatTichNguon.cs)
             if (MatTichNguon.IsGoods(id)) return MtUseGoodsWhy(id);
             // Chân Võ Mật Tịch: Quán Thông Quyển thăng hoa cuốn đang mang, Chân Võ Hồn Thạch cộng lịch luyện (Game.ChanVo.cs)
@@ -244,6 +246,7 @@ namespace LacKiem.Sim
             if (KinhMach.IsGoods(id)) return KmUseGoods(id);
             if (MonThuong.IsGoods(id)) return MtgUse(id);
             if (HoangKimGoi.IsGoods(id)) return HgUse(id);
+            if (ThaiDich.IsGoods(id)) return TdUse(id);
             if (MatTichNguon.IsGoods(id)) return MtUseGoods(id);
             if (ChanVoData.IsGoods(id)) return CvUseGoods(id);
             if (UyThac.IsGoods(id)) return UtUse(id);

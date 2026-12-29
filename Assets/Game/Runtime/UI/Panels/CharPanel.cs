@@ -224,7 +224,7 @@ namespace LacKiem.Runtime.UI
                 var sc = GearUi.ScrollMax(maxH); box.Add(sc);
                 var ah = GearUi.SecHead(c.AttrPts > 0 ? $"{Fmt.Num(c.AttrPts)} điểm chưa cộng" : "Đã cộng hết điểm", null);
                 if (CanResetAttrs(g)) { var sp = GearUi.El(); sp.style.flexGrow = 1; ah.Add(sp); ah.Add(ResetBtn(g)); }
-                sc.Add(ah);
+                sc.Add(ah); sc.Add(PotNote(g));
                 // Năm tiềm năng JX2 nhận điểm tự phân (Attrs.Allocatable); dưới mỗi tiềm năng là lời giải thích theo nhánh
                 foreach (var k in Attrs.ATTR_IDS)
                     if (Attrs.Allocatable(k)) { var cell = AttrCell(g, k, sd != null ? Skills.AttrRole(c.Sect, c.Branch, k) : 0); cell.style.width = Length.Percent(100); sc.Add(cell); }
@@ -392,7 +392,7 @@ namespace LacKiem.Runtime.UI
                     // Tiềm năng: số điểm chưa cộng, nút Tẩy điểm, mỗi tiềm năng một ô có lời giải thích theo nhánh (như bảng bật bên cạnh của máy tính)
                     var ah = GearUi.SecHead(c.AttrPts > 0 ? $"{Fmt.Num(c.AttrPts)} điểm chưa cộng" : "Đã cộng hết điểm", null);
                     if (CanResetAttrs(g)) { var sp = GearUi.El(); sp.style.flexGrow = 1; ah.Add(sp); ah.Add(ResetBtn(g)); }
-                    sc.Add(ah);
+                    sc.Add(ah); sc.Add(PotNote(g));
                     foreach (var k in Attrs.ATTR_IDS)
                         if (Attrs.Allocatable(k)) { var cell = AttrCell(g, k, sd != null ? Skills.AttrRole(c.Sect, c.Branch, k) : 0); cell.style.width = Length.Percent(100); sc.Add(cell); }
                     if (c.Lvl < Attrs.FREE_RESET_LVL && g.Testing == null) sc.Add(Lbl(RESET_NOTE, 11, Theme.TX3));
@@ -611,6 +611,17 @@ namespace LacKiem.Runtime.UI
                 + d.Desc + "." + (string.IsNullOrEmpty(d.Old) ? "" : $" Trong JX2 gọi là {d.Old}.");
         }
 
+        /// <summary>
+        /// Dòng dưới đầu mục Tiềm năng: nguồn điểm thưởng vĩnh viễn (Lõi, Ngộ Đạo Đan của Tiểu Thế Giới, Tiên Thiên Thái Dịch Hỗn Nguyên Công; giữ khi
+        /// tẩy điểm, trùng sinh, bái sư) và trần tự phân mỗi tiềm năng theo số lần trùng sinh
+        /// </summary>
+        static Label PotNote(Game g)
+        {
+            var c = g.C; var tl = c.TheLuc; double loi = tl?.Pts ?? 0, ngo = tl?.Ngo ?? 0, td = g.TdPts();
+            string bonus = $"Điểm thưởng vĩnh viễn {Fmt.Num(g.BonusPts())}: Lõi {Fmt.Num(loi)}, Ngộ Đạo Đan {Fmt.Num(ngo)}, Thái Dịch {Fmt.Num(td)} ({Fmt.Num(g.TdN)}/{Fmt.Num(ThaiDich.MAX)} lần).";
+            var l = Lbl(bonus + $" Mỗi tiềm năng tự phân tối đa {Fmt.Num(Attrs.AllocCap(c.Rebirth))} điểm.", 11, Theme.TX3);
+            l.style.whiteSpace = WhiteSpace.Normal; l.style.marginBottom = 4; return l;
+        }
         /// <summary>Lời nhắc dưới danh sách tiềm năng khi còn dưới cấp tẩy điểm miễn phí</summary>
         static readonly string RESET_NOTE = $"Dưới cấp {Fmt.Num(Attrs.FREE_RESET_LVL)} tẩy điểm miễn phí, cộng lại thoải mái.";
         /// <summary>Hiện nút "Tẩy điểm": dưới cấp Attrs.FREE_RESET_LVL, đã cộng ít nhất một điểm (lõi trả lý do từ chối qua ResetAttrsWhy)</summary>

@@ -45,5 +45,25 @@ Không tăng `SAVE_V`. Cờ `c.Mats["tn_jx2_b"]` chạy một lần khi nạp (`
 
 - Hai dòng giữ theo chủ dự án ở mục 2 (cột điểm khi trùng sinh, số lần trùng sinh). Nếu muốn sát server hơn: trùng sinh 1 tới 5 dùng cột 0 và trần 350, trùng sinh 6 tới 10 dùng cột 1 tới 5.
 - Tẩy Tủy Đơn, Tẩy Tủy Linh Đơn với Tân Thủ chưa bái sư vẫn chỉ trả phần đã phân (server trừ cả phần khởi đầu, lệch tối đa 4 điểm).
-- Tiên Thiên Thái Dịch Hỗn Nguyên Công (+5 mỗi tuần, 10 lần, cấp 99) chưa làm; game đang có điểm thưởng Tiểu Thế Giới thay chỗ này.
 - Nhân vật bot giang hồ, đối thủ lôi đài dựng bằng `Chars.BuildFighter` vẫn giữ điểm khởi đầu 5, 4, 4, 5, 2.
+
+## 6. Tiên Thiên Thái Dịch Hỗn Nguyên Công (29/12/2026)
+
+Nguồn server: `script/online/jiuzhuanxuangong/jiuzhuan_head.lua` (Trưởng lão Võ Lâm, tạo ở `global/autoexec.lua` hàm `Add_aoyun_npc`: mẫu Trích Thần, Biện Kinh map 200 ô (1412, 2807)), `taiyihunyuangongtujian.lua`, `item_billing/taiyihunyuanhezi.lua`, `taiyihunyuanxiangzi.lua`. Code: `Data/ThaiDich.cs`, `Sim/Game.ThaiDich.cs`, hộp thoại `Runtime/UI/HudThaiDich.cs`; kiểm tra `ThaiDichTests`.
+
+| Luật | Server | Game |
+|---|---|---|
+| Cấp | đúng 99 | từ 99 trở lên [Đ] (cấp tối đa của game là 125) |
+| Kinh nghiệm mỗi lần | 2 tỷ | 2 tỷ kinh nghiệm JX2 quy theo tỉ lệ Túi Quà như `SuKienThang.Xp`, `KinhMach.UpXp`: 200.000 × cấp (cấp 99 là 19,8 triệu), cấp 125 là 0 vì không tích được kinh nghiệm [Đ] |
+| Số lần | 10 | **100** (chủ dự án chốt 29/12/2026), tức 500 điểm |
+| Nhịp | mỗi tuần một lần (`GetWeekSequence(1, 0)`, tuần từ thứ Hai) | như server, `NangDong.WeekOf` theo ngày GMT+7 |
+| Phổ | lần đầu trưởng lão cho mượn, từ lần thứ hai nộp 1 Thái Dịch Hỗn Nguyên Phổ 2/0/1083 | như server |
+| Thưởng | +5 điểm tiềm năng | +5 điểm tiềm năng chưa cộng, là điểm thưởng vĩnh viễn |
+| Đổi phổ | dùng 1.000 Thái Dịch Hỗn Nguyên Công Đồ 2/0/1082 | như server ở Túi đồ, thêm nút ở Trưởng lão Võ Lâm; có tấm khóa thì phổ khóa [Đ] |
+
+- Trưởng lão Võ Lâm đứng ở Biện Kinh ô sim (229,5; 209,5), quy từ ô server bằng `jx2world.cell_sim` như Võ Lâm Sứ Giả; model passby_011 của mẫu Trích Thần.
+- Số lần đã luyện ở `c.Mats["td_lan"]`, tuần luyện gần nhất cộng 1 ở `c.Mats["td_tuan"]`: không đổi hình dạng save.
+- Điểm thưởng vĩnh viễn gom ở `Game.BonusPts` = điểm Lõi + Ngộ Đạo Đan (`TlAttrBonus`) + 5 × số lần Thái Dịch (`TdPts`); `PotTotal` cộng phần này nên tẩy điểm, trùng sinh, bái sư, đổi phái, nút thử đều giữ. Bảng Nhân vật ghi dòng nguồn điểm thưởng dưới đầu mục Tiềm năng.
+- Nguồn tấm đồ: bảng thưởng bánh A, B (trọng số 2) và bánh C (trọng số 3) của Sự kiện tháng như `monthly_head.lua`; Thái Dịch Đồ (hộp) 2/0/1093 mở ra 10 tấm, (rương) 2/0/1094 mở ra 100 tấm, bán ở Ngự Các mục Thông Thiên giá 25 và 250 xu như `ib.txt` (50 và 500 linh thạch). Hạn 7 ngày của cột TimeLimit bỏ như các món khác.
+- Icon: hai món sách ở ô atlas `jx2goods` 770, 771 (tranh lớn 化蝶残卷, 化蝶本卷 của `quest.txt`, khai báo trong `Tools/Jx2Gen/gen_goods.py`), cần dán vào `Jx2Data/goods-icons.png` bằng `--chi-o 770-771`; hộp, rương dùng chung tranh coll_057, secr_027 với Xuyên Vân Tiễn Nhỏ, Lớn như `quest.txt`.
+- Auto không tự luyện.

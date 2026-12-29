@@ -362,8 +362,13 @@ namespace LacKiem.Sim
         public void AddAttr(string k, double n = 1) { var c = C; n = Math.Min(Math.Min(n, c.AttrPts), AllocRoom(k)); if (n <= 0 || !Attrs.Allocatable(k)) return; c.Attr[k] += n; c.AttrPts -= n; Refresh(); }
         /// <summary>Số điểm còn phân được vào tiềm năng k trước khi chạm trần phân điểm</summary>
         public double AllocRoom(string k) { var c = C; int j = Array.IndexOf(Jx2Combat.ATTR5, k); return Attrs.AllocCap(c.Rebirth) - (j >= 0 ? Chars.StartOf(c, j) : 0) - c.Attr[k]; }
-        /// <summary>Tổng điểm tiềm năng tự phân được: bảng cấp JX2, điểm thưởng Tiểu Thế Giới, 15 điểm khởi đầu khi gốc đã về 1</summary>
-        public double PotTotal() { var c = C; return Chars.TotalPotential(c.Lvl, c.Rebirth) + TlAttrBonus() + Chars.FreeStart(c); }
+        /// <summary>
+        /// Tổng điểm tiềm năng tự phân được: bảng cấp JX2, điểm thưởng vĩnh viễn (BonusPts: Lõi, Ngộ Đạo Đan, Tiên Thiên Thái Dịch Hỗn Nguyên Công),
+        /// 15 điểm khởi đầu khi gốc đã về 1
+        /// </summary>
+        public double PotTotal() { var c = C; return Chars.TotalPotential(c.Lvl, c.Rebirth) + BonusPts() + Chars.FreeStart(c); }
+        /// <summary>Điểm tiềm năng thưởng vĩnh viễn: Lõi và Ngộ Đạo Đan của Tiểu Thế Giới (TlAttrBonus), Thái Dịch (TdPts); tẩy điểm, trùng sinh, bái sư giữ nguyên</summary>
+        public double BonusPts() => TlAttrBonus() + TdPts();
         /// <summary>Tổng điểm tiềm năng đã cộng vào tám tiềm năng</summary>
         /// <summary>
         /// Save trước luật tiềm năng JX2 (25/12/2026, docs/thiet-ke/van-suc.md mục 7): trả lại mọi điểm đã phân, kể cả điểm ở Khí Hải, Ý Chí,

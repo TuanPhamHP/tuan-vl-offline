@@ -499,6 +499,8 @@ namespace LacKiem.Data
         internal static readonly bool MdLooks = AddLooks(MonDe.LOOKS);
         /// <summary>Tụ Bảo Trai: Huyền Thạch (Data/TuBaoTrai.LOOKS)</summary>
         internal static readonly bool TbtLooks = AddLooks(TuBaoTrai.LOOKS);
+        /// <summary>Tiên Thiên Thái Dịch Hỗn Nguyên Công: Thái Dịch Hỗn Nguyên Công Đồ, Thái Dịch Hỗn Nguyên Phổ, Thái Dịch Đồ hộp, rương (Data/ThaiDich.LOOKS)</summary>
+        internal static readonly bool TdLooks = AddLooks(ThaiDich.LOOKS);
         static bool AddLooks(System.Collections.Generic.Dictionary<string, GoodsLook> d) { foreach (var kv in d) GOODS_LOOKS[kv.Key] = kv.Value; return true; }
 
         /// <summary>

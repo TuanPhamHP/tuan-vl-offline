@@ -108,11 +108,13 @@ namespace LacKiem.Data
             new SktAward { W = 4, Id = UyThac.TT, Jx2 = "2/1/1097" }, new SktAward { W = 4, Id = UyThac.LT, Jx2 = "2/1/1064" },
             // Thần Nông Đơn (monthly_head.lua:271, khóa, hạn 7 ngày bỏ): món của Võ Lâm Sứ Giả, chưa có công dụng nên chỉ cất và bán (mon-chua-co.md mục 15)
             new SktAward { W = 5, Id = SuGia.THAN_NONG, Jx2 = "2/1/343" },
+            // Thái Dịch Hỗn Nguyên Công Đồ (monthly_head.lua:261 "mảnh thái dịch", trọng số 2): mở lại ngày 29/12/2026 cùng Tiên Thiên Thái Dịch Hỗn
+            // Nguyên Công (Data/ThaiDich.cs), 1.000 tấm đổi 1 Thái Dịch Hỗn Nguyên Phổ
+            new SktAward { W = 2, Id = ThaiDich.DO, Jx2 = "2/0/1082" },
         };
         /// <summary>Dòng của bảng 1 game chưa có, bị bỏ (tên, trọng số server); cộng AWARD1 ra 100</summary>
         public static readonly (string Name, double W)[] DROP1 =
         {
-            ("Mảnh Thái Dịch", 2),
             ("Tinh Hồn", 0.7), ("Nguyệt Phách", 0.3), ("Túi Sách Kỹ Năng Thú Nuôi Cấp 6", 0.1),
         };
         /// <summary>
@@ -148,12 +150,13 @@ namespace LacKiem.Data
             new SktAward { W = 3, Id = UyThac.TT3, Jx2 = "2/1/1099" }, new SktAward { W = 2, Id = UyThac.LT3, Jx2 = "2/1/1066" },
             new SktAward { W = 5, N = 5, Id = LatVat.BANH_BOT_VANG, Jx2 = "1/1/15" }, new SktAward { W = 5, N = 5, Id = LatVat.MINH_NGUYET_DA, Jx2 = "1/1/17" },
             new SktAward { W = 4.4, N = 5, Id = LatVat.TAY_BAC_VONG, Jx2 = "1/1/19" },
+            // Thái Dịch Hỗn Nguyên Công Đồ (monthly_head.lua:316, trọng số 3): mở lại ngày 29/12/2026 cùng Tiên Thiên Thái Dịch Hỗn Nguyên Công
+            new SktAward { W = 3, Id = ThaiDich.DO, Jx2 = "2/0/1082" },
         };
         /// <summary>Dòng của bảng 2 game chưa có, bị bỏ (tên, trọng số server); cộng AWARD2 ra 101</summary>
         public static readonly (string Name, double W)[] DROP2 =
         {
             ("Vé Đổi Trang Sức Ngoại Trang", 2),
-            ("Mảnh Thái Dịch", 3),
             ("Trứng Linh Thú-Cao", 0.3),
             ("Túi Sách Kỹ Năng Thú Nuôi Cấp 6", 0.05), ("Thẻ Tọa Kỵ Truyền Thuyết", 0.05),
         };

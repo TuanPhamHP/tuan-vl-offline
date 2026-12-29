@@ -792,6 +792,16 @@ for _i, _g in enumerate([
 ]):
     AT[TBT_FIRST_CELL + _i] = _g
 
+# Tiên Thiên Thái Dịch Hỗn Nguyên Công (Data/ThaiDich.cs CELL; docs/thiet-ke/tiem-nang.md mục 6), ô cố định 770, 771 (AT, việc 29/12/2026): Thái Dịch Hỗn
+# Nguyên Công Đồ 2/0/1082, Thái Dịch Hỗn Nguyên Phổ 2/0/1083 theo cột "Hiện hình lớn trên giao diện" của quest.txt (化蝶残卷, 化蝶本卷). Hộp, rương Thái
+# Dịch Đồ dùng chung tranh coll_057, secr_027 đã có (ô 590, 591). Dán riêng: GOODS_OUT=<tệp tạm> ... --chi-o 770-771 rồi chỉ chép hai ô này
+TD_FIRST_CELL = 770
+for _i, _g in enumerate([
+    ('thai_dich_do', _O + '化蝶残卷a0.spr', 'Thái Dịch Hỗn Nguyên Công Đồ'),
+    ('thai_dich_pho', _O + '化蝶本卷a0.spr', 'Thái Dịch Hỗn Nguyên Phổ'),
+]):
+    AT[TD_FIRST_CELL + _i] = _g
+
 if __name__ == '__main__':
     if '--chi-o' in sys.argv:
         spec = sys.argv[sys.argv.index('--chi-o') + 1]; cells = []

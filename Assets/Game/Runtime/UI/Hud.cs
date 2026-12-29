@@ -1206,6 +1206,8 @@ namespace LacKiem.Runtime
                     case DanhVong.ROLE: DvNpcBox(g, n, Say); break;
                     // Nhiệm vụ hằng ngày Võ Lâm Sứ Giả (docs/thiet-ke/su-gia-thuong-hoi.md, HudSuGia.cs) ở bảy thành
                     case SuGia.ROLE: SgNpcBox(g, Say, Why); break;
+                    // Tiên Thiên Thái Dịch Hỗn Nguyên Công (docs/thiet-ke/tiem-nang.md mục 6, HudThaiDich.cs): Trưởng lão Võ Lâm ở Biện Kinh
+                    case ThaiDich.ROLE: TdNpcBox(g, Say, Why); break;
                     // Thế Lực Ba Phe (docs/thiet-ke/the-luc-ba-phe.md, HudBaPhe.cs): Đoạn Hòa Huyền, Cát Khâm Xích Ba, Lý Kế Tinh ở Đại Lý phủ
                     case BaPhe.ROLE: BpNpcBox(g, n, Say, Why); break;
                     // Hoạt động thế lực ngoài thành (HudBaPheHd.cs): người giao Trí Đoạt Kinh Thư, Người Truyền Đạo, người phát thưởng độ cống hiến ở ba bản đồ thế lực
