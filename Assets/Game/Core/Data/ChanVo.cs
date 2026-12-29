@@ -199,8 +199,8 @@ namespace LacKiem.Data
             {
                 case "state_def_critical_point_increase": return "Phòng thủ bạo kích +" + V(ly.Low) + "%";
                 case "state_def_critical_damage_increase": return "Giảm sát thương bạo kích +" + V(ly.Low) + "%";
-                case "state_p_attack_percent_add": return "Ngoại công +" + V(ly.Low) + "%";
-                case "state_m_attack_percent_add": return "Nội công +" + V(ly.Low) + "%";
+                case "state_p_attack_percent_add": return "Công kích ngoại công +" + V(ly.Low) + "%";
+                case "state_m_attack_percent_add": return "Công kích nội công +" + V(ly.Low) + "%";
                 case "state_damage_point": return "Sát thương +" + V(ly.Low) + " điểm";
                 case "state_destiny_armor_point_add": return "Vô Cụ +" + V(ly.Low);
                 case "state_critical_damage_increase": return "Bạo kích cộng thêm +" + V(ly.Low) + "%";
@@ -225,8 +225,8 @@ namespace LacKiem.Data
             {
                 case "state_def_critical_point_increase": return "Phòng thủ bạo kích";
                 case "state_def_critical_damage_increase": return "Giảm sát thương bạo kích";
-                case "state_p_attack_percent_add": return "Ngoại công";
-                case "state_m_attack_percent_add": return "Nội công";
+                case "state_p_attack_percent_add": return "Công kích ngoại công";
+                case "state_m_attack_percent_add": return "Công kích nội công";
                 case "state_damage_point": return "Sát thương";
                 case "state_destiny_armor_point_add": return "Vô Cụ";
                 case "state_critical_damage_increase": return "Bạo kích cộng thêm";

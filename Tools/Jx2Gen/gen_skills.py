@@ -6,6 +6,7 @@ import glob, json, os, re, sys, unicodedata
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import jx2skill as J  # noqa: E402
 import jx2learn as JL  # noqa: E402
+from linename import atk_pct  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = sys.argv[1] if len(sys.argv) > 1 else '/home/tuanpham/personal/jx2-assets/catalog/rules/skills'
@@ -1558,7 +1559,7 @@ def main(write=True):
     o.append('    }')
     o.append('}')
     if not write: return NOTES
-    open(OUT, 'w', encoding='utf-8').write('\n'.join(o) + '\n')
+    open(OUT, 'w', encoding='utf-8').write(atk_pct('\n'.join(o) + '\n'))
     q = ['// TỆP SINH, đừng sửa tay. Sinh bằng: python3 -I Tools/Jx2Gen/gen_skills.py (desc_of)',
          '// Mô tả chiêu JX2 theo cấp: cột EffectDesc của bảng chiêu client, bỏ thẻ màu, mỗi chỗ [=…] thành {i}. Chỗ trống có trị số theo cấp',
          '// (phần tử i là cấp i + 1, một phần tử là mọi cấp như nhau): Z số cố định, X phần trăm lực đánh thường, K mỗi điểm tiềm năng cộng',
@@ -1569,7 +1570,7 @@ def main(write=True):
          '        public static readonly Dictionary<string, SkillDesc> ALL = new Dictionary<string, SkillDesc>', '        {']
     q += [desc_cs(k, v) for k, v in DESC.items()]
     q += ['        };', '    }', '}']
-    open(os.path.join(os.path.dirname(OUT), 'SkillDescJx2.cs'), 'w', encoding='utf-8').write('\n'.join(q) + '\n')
+    open(os.path.join(os.path.dirname(OUT), 'SkillDescJx2.cs'), 'w', encoding='utf-8').write(atk_pct('\n'.join(q) + '\n'))
     print('mô tả JX2 theo cấp: %d chiêu, %d chỗ trống (%d không đọc được)' % (len(DESC), sum(len(t) for _, t in DESC.values()),
           sum(1 for _, t in DESC.values() for x in t if x.get('T') == ['?'])))
     tot = 0

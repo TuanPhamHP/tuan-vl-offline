@@ -21,6 +21,8 @@ OUT = os.path.join(REPO, 'Assets', 'Game', 'Core', 'Data', 'ThuongHaiData.cs')
 ITEM = os.path.join(SERVER, 'settings', 'item')
 sys.path.insert(0, os.path.join(ASSETS, 'tools', 'map'))
 from jxmap import tcvn3  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from linename import atk_pct  # noqa: E402
 PEARL, ATTR, GROUP, IDENT, QUENCH, QMAX, DISASM, SUIT, IA = (
     'left_pearl.txt', 'left_pearl/left_pearl_attr.txt', 'left_pearl/left_pearl_attr_group.txt', 'left_pearl/left_pearl_identify.txt',
     'left_pearl/left_pearl_quench.txt', 'left_pearl/left_pearl_quenchmaxnum.txt', 'left_pearl/left_pearl_disassembly.txt',
@@ -239,7 +241,7 @@ out.append('        public static readonly int[] SPATTER_SKILLS = { %s };' % ', 
 out.append('        /// <summary>Mã chiêu JX2 có cột Retrusive khác 0 của skills.txt (chiêu có lưu phái và đòn thường 1–17): trúng đòn có thể thọ thương (Game.Hurt)</summary>')
 out.append('        public static readonly int[] RETRUSIVE_SKILLS = { %s };' % ', '.join(str(x) for x in sorted(retrusive)))
 out += ['    }', '}', '']
-open(OUT, 'w', encoding='utf-8').write('\n'.join(out))
+open(OUT, 'w', encoding='utf-8').write(atk_pct('\n'.join(out)))
 print('châu %d (Vạn Tượng %d), dòng %d, nhóm %d, giám định %d, tôi luyện %d lần, bộ %d dòng (%d bộ), chiêu hỗ trợ %d + %d, phạm vi %d, thọ thương %d' % (
     len(pearls), sum(1 for p in pearls if p['wild']), len(attrs), len(groups), len(ident), nq, len(suits), len({s['id'] for s in suits}),
     len(assist_atk), len(assist_def), len(spatter), len(retrusive)))

@@ -21,6 +21,8 @@ REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 OUT = os.path.join(REPO, 'Assets', 'Game', 'Core', 'Data', 'VanSucData.cs')
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'rules'))
 from common import rows, smart  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from linename import atk_pct  # noqa: E402
 
 ITEM = os.path.join(SRV, 'settings', 'item')
 HEAD = os.path.join(SRV, 'script', 'isolate', 'functions', 'armory', 'item', 'armory_head.lua')
@@ -292,7 +294,7 @@ assert len(trigs) == 8, 'Văn Sức có 8 mã dòng kích hoạt (2.23, 2.24 ở
 
 # ---------- Ghi C# ----------
 with open(OUT, 'w', encoding='utf-8') as fh:
-    w = fh.write
+    w = lambda s: fh.write(atk_pct(s))
     w('// Sinh bởi Tools/Jx2Gen/gen_vansuc.py, đừng sửa tay. Nguồn: bảng armory, item_attribute, suit_attribute, armory_level, armory_quality,\n')
     w('// cut_block_level, equip_recycle, equip_recycle_enhance, special_state_config và script armory_head.lua của server JX2 offline\n')
     w('// (docs/thiet-ke/van-suc.md).\n')

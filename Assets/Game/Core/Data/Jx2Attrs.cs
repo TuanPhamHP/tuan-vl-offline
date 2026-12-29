@@ -282,7 +282,7 @@ namespace LacKiem.Data
         {
             ["hp"] = D("Sinh lực", false, l => 6 + 2 * l), ["hpP"] = D("Sinh lực", true, l => 0.04 + l * 0.0015),
             ["mp"] = D("Nội lực", false, l => 4 + 1.2 * l), ["mpP"] = D("Nội lực", true, l => 0.04 + l * 0.0015),
-            ["patkP"] = D("Ngoại công", true, l => 0.04 + l * 0.0014), ["matkP"] = D("Nội công", true, l => 0.04 + l * 0.0014),
+            ["patkP"] = D("Công kích ngoại công", true, l => 0.04 + l * 0.0014), ["matkP"] = D("Công kích nội công", true, l => 0.04 + l * 0.0014),
             ["dmg"] = D("Sát thương", false, l => 2 + 0.6 * l),
             ["pdef"] = D("Ngoại phòng", false, l => 2 + 0.8 * l), ["mdef"] = D("Nội phòng", false, l => 2 + 0.8 * l),
             ["pdefP"] = D("Ngoại phòng", true, l => 0.06 + l * 0.002), ["mdefP"] = D("Nội phòng", true, l => 0.06 + l * 0.002),

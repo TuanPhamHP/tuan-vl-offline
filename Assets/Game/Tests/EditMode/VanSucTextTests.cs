@@ -57,7 +57,7 @@ namespace LacKiem.Tests
         {
             var lv = VanSuc.SuitTexts(VanSuc.Suit(32340));
             Assert.AreEqual(3, lv.Count);
-            Assert.AreEqual(("Ngoại công +10,0%, Nội công +10,0%", true), lv[0]);
+            Assert.AreEqual(("Công kích ngoại công +10,0%, Công kích nội công +10,0%", true), lv[0]);
             Assert.AreEqual(("Công ngũ hành +10", true), lv[1]);
             Assert.AreEqual(("Điểm Phá Địch +50", true), lv[2]);
             var pv = VanSuc.SuitTexts(VanSuc.Suit(32341));

@@ -10,6 +10,10 @@ Chạy: python3 -I Tools/Jx2Gen/gen_kinhmach.py
 import json
 import os
 import re
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from linename import atk_pct  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SRC = os.path.expanduser('~/personal/jx2-combat-formula/research/kinh-mach/huyet-vi.tsv')
@@ -79,7 +83,7 @@ def main():
          '        public static readonly KmNode[] NODES =', '        {'] + out + ['        };', '',
          '        /// <summary>Đường nối vẽ trên bảng: huyệt trước, huyệt sau, kiểu (T thẳng, ND, DN, NDN, DND), mốc (cột hay hàng chỗ rẽ)</summary>',
          '        public static readonly KmConn[] CONNS =', '        {'] + conns + ['        };', '    }', '}', '']
-    open(OUT, 'w', encoding='utf8').write('\n'.join(L))
+    open(OUT, 'w', encoding='utf8').write(atk_pct('\n'.join(L)))
     print('ghi', OUT, len(out), 'huyệt')
 
 
