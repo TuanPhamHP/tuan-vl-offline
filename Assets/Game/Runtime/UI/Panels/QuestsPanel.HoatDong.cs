@@ -210,7 +210,7 @@ namespace LacKiem.Runtime.UI
         void HdTick(Game g)
         {
             double sec = Math.Floor(g.C.Epoch / 1000); if (sec == hdSec) return; hdSec = sec;
-            var st = Tab == T_HD ? HdState(g, Mathf.Clamp(SubOf[T_HD], 0, HD_SUBS.Length - 1)) : Tab == T_SK ? SkSt(g) : null;
+            var st = Tab == T_HD ? HdState(g, Mathf.Clamp(SubOf[T_HD], 0, HD_SUBS.Length - 1)) : Tab == T_SK ? SkCurSt(g) : null;
             string key = HdKeyOf(g, st);
             if (key != hdKey) { hdKey = key; Host.Refresh(); return; }
             if (st == null) return;

@@ -80,6 +80,9 @@ namespace LacKiem.Runtime.UI
         public static readonly int[] SubOf = new int[3];
         static readonly string[] SelOf = new string[3];
         static readonly string[] NV_SUBS = { "Chính tuyến", "Phụ tuyến", "Hằng ngày" };
+        /// <summary>Tab con Sự Kiện: Sự kiện tháng (QuestsPanel.SuKien.cs), Tụ Bảo Trai (QuestsPanel.TuBaoTrai.cs, chủ dự án 29/12/2026)</summary>
+        static readonly string[] SK_SUBS = { "Sự kiện tháng", TuBaoTrai.NAME };
+        public const int SK_THANG = 0, SK_TBT = 1;
         /// <summary>Tab con Hoạt động: ba hoạt động cũ, năm phó bản theo cấp vào, rồi các thẻ thêm sau (thứ tự khớp H_BOSS … H_YV, H_BSM, H_LH, H_NS, H_MT, H_STD, H_HK, H_TL, H_TTD, H_THU, H_CTU, H_TMT, H_QHC, H_DC)</summary>
         static readonly string[] HD_SUBS = { "Boss thế giới", "Tàng Kiếm", "Chiến trường", "Vạn Kiếm Trũng", "Địa Huyền Cung", "Thái Nhất Tháp", "Lương Sơn", "Kiếm Đãng", "Boss sư môn", "Lan Hoa, Anh Tử", "Ngôi Sao, Bảo Hạp", "Mật thất sư môn", "Sát Thủ Đường", "Hoàng Kim", "Thế Lực", "Thông Thiên Đỉnh", "Thái Hư", "Cuối tuần", "Thiên Môn Trận", "Quần hùng chiến", "Đội chiến" };
 
@@ -132,13 +135,13 @@ namespace LacKiem.Runtime.UI
             root.Add(Header(g, tone));
             var main = GearUi.El(); main.style.flexGrow = 1; main.style.flexShrink = 1; main.style.minHeight = 0; main.style.alignItems = Align.Stretch;
             main.style.flexDirection = tall ? FlexDirection.Column : FlexDirection.Row;
-            // Sự Kiện mới có một sự kiện nên không có cột tab con, thẻ chiếm hết bề ngang
-            if (Tab != T_SK) main.Add(SubBar(g));
+            // Sự Kiện có hai tab con từ 29/12/2026 (Sự kiện tháng, Tụ Bảo Trai) nên cũng có cột tab con như hai tab lớn kia
+            main.Add(SubBar(g));
             var content = GearUi.El(); content.style.flexGrow = 1; content.style.flexShrink = 1; content.style.flexBasis = 0; content.style.minWidth = 0; content.style.minHeight = 0;
             content.style.alignItems = Align.Stretch;
             main.Add(content);
             root.Add(main);
-            if (Tab == T_HD) HoatDong(g, content); else if (Tab == T_SK) SuKien(g, content); else NhiemVu(g, content);
+            if (Tab == T_HD) HoatDong(g, content); else if (Tab == T_SK) { if (SubOf[T_SK] == SK_TBT) TbtCard(g, content); else SuKien(g, content); } else NhiemVu(g, content);
 
             // Bốn góc ngoặc màu nhấn, đè lên mép khung như các bảng theo token
             var deco = GearUi.El(); Abs(deco, 0, 0, 0, 0); GearUi.Corners(deco, Theme.Col(tone.Ac, 0.9f), sheet ? 14 : 18, 2, 4); root.Add(deco);
@@ -206,7 +209,7 @@ namespace LacKiem.Runtime.UI
         /// </summary>
         VisualElement SubBar(Game g)
         {
-            var names = Tab == T_HD ? HD_SUBS : NV_SUBS;
+            var names = Tab == T_HD ? HD_SUBS : Tab == T_SK ? SK_SUBS : NV_SUBS;
             bool many = names.Length > 3; int per = tall && many ? 4 : names.Length;
             float sh = d.SubH, gap = d.SubGap; int fs = many && sheet ? d.FSub - (tall ? 1 : 2) : d.FSub;
             if (many && sheet) { sh = tall ? d.SubH - 4 : 34; gap = tall ? d.SubGap : 5; }
@@ -250,7 +253,7 @@ namespace LacKiem.Runtime.UI
                 }
                 else { b.style.backgroundColor = Theme.Col(ROW_BG); GearUi.Bd(b, Theme.Col(SUB_BD)); }
                 var l = Lbl(names[i], fs, on ? "#fff6d8" : Theme.TX2, true); l.style.whiteSpace = WhiteSpace.NoWrap; b.Add(l);
-                if (Tab == T_NV ? SubDot(g, i) : HdSubDot(g, i)) b.Add(Dot(scroll ? 2 : -4, scroll ? 2 : -4));
+                if (Tab == T_NV ? SubDot(g, i) : Tab == T_SK ? SkSubDot(g, i) : HdSubDot(g, i)) b.Add(Dot(scroll ? 2 : -4, scroll ? 2 : -4));
                 int k = i; b.AddManipulator(new Clickable(() => { if (SubOf[Tab] == k) return; SubOf[Tab] = k; Host.Refresh(); }));
                 into.Add(b); if (on) selB = b;
             }
@@ -427,7 +430,7 @@ namespace LacKiem.Runtime.UI
         /// <summary>Chân bảng của việc hay hoạt động đang chọn (như lần dựng gần nhất)</summary>
         Foot CurFoot(Game g)
         {
-            if (Tab == T_HD || Tab == T_SK) { var st = Tab == T_SK ? SkSt(g) : HdState(g, Mathf.Clamp(SubOf[T_HD], 0, HD_SUBS.Length - 1)); return new Foot { Status = st.Status, Tone = st.Tone, CanGo = st.CanGo && !g.Dead, Go = st.Go }; }
+            if (Tab == T_HD || Tab == T_SK) { var st = Tab == T_SK ? SkCurSt(g) : HdState(g, Mathf.Clamp(SubOf[T_HD], 0, HD_SUBS.Length - 1)); return new Foot { Status = st.Status, Tone = st.Tone, CanGo = st.CanGo && !g.Dead, Go = st.Go }; }
             string key = SelOf[SubOf[T_NV]]; return key != null ? Detail(g, key)?.Foot : null;
         }
 
@@ -515,6 +518,7 @@ namespace LacKiem.Runtime.UI
             int pbi = pbk == "vkt" ? H_VKT : pbk == "dhc" ? H_DHC : pbk == "tnt" ? H_TNT : pbk == "ls" ? H_LS : pbk == "yv" ? H_YV : pbk == "ttd" ? H_TTD : pbk == "thu" ? H_THU : -1;
             bool hd = k.StartsWith("boss", StringComparison.Ordinal) || k.StartsWith("tk", StringComparison.Ordinal) || k == "ct" || k == "tmt" || k == "qhc" || k == "dc" || k == "bsm" || k == "lh" || k == "ns" || k == "hk" || k == "tl" || k == "tl0" || k == "tlqd" || k == "ctu" || pbi >= 0;
             if (k.StartsWith("sk", StringComparison.Ordinal)) { SkSeed(g, k); return "quests"; }
+            if (k.StartsWith("tbt", StringComparison.Ordinal)) { TbtSeed(g, k); return "quests"; }
             Tab = hd ? T_HD : T_NV;
             SubOf[T_NV] = k == "phu" ? S_PHU : k == "ngay" ? S_NGAY : S_CHINH;
             SubOf[T_HD] = pbi >= 0 ? pbi : k.StartsWith("tk", StringComparison.Ordinal) ? H_TK : k == "ct" ? H_CT : k == "tmt" ? H_TMT : k == "qhc" ? H_QHC : k == "dc" ? H_DC : k == "bsm" ? H_BSM : k == "lh" ? H_LH : k == "ns" ? H_NS : k == "hk" ? H_HK : k.StartsWith("tl", StringComparison.Ordinal) ? H_TL : k == "ctu" ? H_CTU : H_BOSS;

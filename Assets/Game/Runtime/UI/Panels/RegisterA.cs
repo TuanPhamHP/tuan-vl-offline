@@ -20,6 +20,8 @@ namespace LacKiem.Runtime.UI
             h.Add(new ShopPanel());
             h.Add(new WelfarePanel());
             h.Add(new ArenaPanel());
+            // Tụ Bảo Trai: quay số theo tháng (mở từ hội thoại Chủ thương hội)
+            h.Add(new TuBaoTraiPanel());
         }
     }
 }

@@ -101,7 +101,20 @@ namespace LacKiem.Runtime
             }
             var (money, fame) = g.ThReward();
             Say($"Thưởng mỗi lần trả: {Fmt.Money(money)}, danh vọng {(fame >= 0 ? "+" : "")}{Fmt.Num(fame)}. Hôm nay đã hoàn thành {Fmt.Num(g.ThDone())} lần nhiệm vụ, còn có thể nhận {Fmt.Num(Math.Max(0, ThuongHoi.PER_DAY - g.ThDone()))} lần.");
+            TbtNpcRows(g);
             sh.Svc("Giới thiệu tỉ mỉ nhiệm vụ thương hội", () => { npcSay = ThuongHoi.SAY_INTRO; npcBad = false; npcRev = -1; }, "nhiem_vu");
+        }
+
+        /// <summary>
+        /// Tụ Bảo Trai ở Chủ thương hội (tubaotrai_OnNpcTalk; Data/TuBaoTrai.cs): lời của server, hai dòng menu "Mở Tụ Bảo Trai (Kỳ …)", "Nhận thưởng
+        /// tích lũy Tụ Bảo Trai" cùng mở bảng Tụ Bảo Trai (TuBaoTraiPanel); dòng số lượt tích lũy của server. Dòng nhận Huyền Thạch cho danh phận Đại
+        /// Hiệp bỏ vì game không có tài khoản VIP
+        /// </summary>
+        void TbtNpcRows(Game g)
+        {
+            var row = npcSheet.Task(TuBaoTrai.SAY + " (" + string.Format(TuBaoTrai.SAY_SPIN_NUM, Fmt.Num(g.TbtCount())) + ")");
+            row.Gold(string.Format(TuBaoTrai.BTN_OPEN, TuBaoTrai.PeriodName(g.TbtPeriodNow)), () => { CloseNpc(); Panels?.Open(TuBaoTraiPanel.ID); });
+            row.Gold(TuBaoTrai.BTN_CLAIM + (g.TbtAnyReady() ? " (có mốc chờ nhận)" : ""), () => { CloseNpc(); TuBaoTraiPanel.ToMilestones = true; Panels?.Open(TuBaoTraiPanel.ID); });
         }
         /// <summary>Nút hủy việc Thương Hội đang chờ bấm lần hai</summary>
         bool thDrop;

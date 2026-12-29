@@ -145,8 +145,12 @@ namespace LacKiem.Runtime.UI
 
         /// <summary>Có quà dùng đủ 2.000 chờ nhận</summary>
         static bool SkGiftWaiting(Game g) { for (int i = 0; i < 2; i++) if (g.SktUsed(i) >= SuKienThang.GIFT_REQ && !g.SktGiftTaken(i)) return true; return false; }
-        /// <summary>Chấm đỏ ở tab Sự Kiện và nút Thế Giới trên HUD: có quà 2.000 chờ nhận</summary>
-        static bool SkDot(Game g) => SkGiftWaiting(g);
+        /// <summary>Chấm đỏ ở tab Sự Kiện và nút Thế Giới trên HUD: có quà 2.000 chờ nhận, hay có mốc Tụ Bảo Trai chờ nhận</summary>
+        static bool SkDot(Game g) => SkGiftWaiting(g) || g.TbtAnyReady();
+        /// <summary>Chấm đỏ của từng tab con Sự Kiện</summary>
+        static bool SkSubDot(Game g, int i) => i == SK_TBT ? g.TbtAnyReady() : SkGiftWaiting(g);
+        /// <summary>Trạng thái của tab con Sự Kiện đang xem (nhãn trên tranh, câu tình trạng, nút Tới nơi)</summary>
+        HdSt SkCurSt(Game g) => SubOf[T_SK] == SK_TBT ? TbtSt(g) : SkSt(g);
 
         /// <summary>Nhãn trên tranh và câu tình trạng ở chân thẻ (chọn dòng đầu tiên đúng); Key đổi thì dựng lại</summary>
         HdSt SkSt(Game g)
@@ -170,7 +174,7 @@ namespace LacKiem.Runtime.UI
         /// </summary>
         static void SkSeed(Game g, string k)
         {
-            var c = g.C; Tab = T_SK; DevTip = null;
+            var c = g.C; Tab = T_SK; SubOf[T_SK] = SK_THANG; DevTip = null;
             if (g.Testing != null) { devTesting = g.Testing; g.Testing = null; }
             int n = 2; while (n < k.Length && char.IsDigit(k[n])) n++;
             int mo = n > 2 ? int.Parse(k.Substring(2, n - 2)) : 0; string tail = k.Substring(n);
