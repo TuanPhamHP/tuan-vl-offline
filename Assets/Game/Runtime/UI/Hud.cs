@@ -1441,7 +1441,8 @@ namespace LacKiem.Runtime
                 // hồi máu 19, né, kháng, chặn 17, tên tầng chiêu 18. Hồi máu, né không mang id nên tìm mục tiêu theo vị trí
                 case ResistEvent r: Float(r.Id, r.X, r.Y, r.Block ? "Chặn" : "Kháng", r.Block ? "#ffd27a" : "#c9d1d9", 17); break;
                 case SkillUpEvent su: Float(su.Id, su.X, su.Y, su.Name, "#ffd75a", 18); break;
-                case DmgEvent d: Float(d.Id, d.X, d.Y, Fmt.Dmg(d.V), d.ToPlayer ? "#ff7a66" : d.Dot == true ? "#b9e86e" : d.Crit ? "#ffd24a" : "#fff6e2", d.Dot == true ? 15 : d.Crit ? 26 : 19); break;
+                // Số sát thương to thêm 2 điểm ảnh (độc 17, thường 21, chí mạng 28), chí mạng vàng tươi (chủ dự án 29/12/2026)
+                case DmgEvent d: Float(d.Id, d.X, d.Y, Fmt.Dmg(d.V), d.ToPlayer ? "#ff7a66" : d.Dot == true ? "#b9e86e" : d.Crit ? "#ffee00" : "#fff6e2", d.Dot == true ? 17 : d.Crit ? 28 : 21); break;
                 case HealEvent h: Float(double.NaN, h.X, h.Y, "+" + Fmt.Dmg(h.V), "#8fe89a", 19); break;
                 case MissEvent m: Float(double.NaN, m.X, m.Y, "Né", "#c9d6dc", 17); break;
             }
