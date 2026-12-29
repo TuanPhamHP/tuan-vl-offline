@@ -2429,6 +2429,9 @@ namespace LacKiem.Runtime
             {
                 FxLevel.Force = lv; string tag = lv == FxLevel.CAO ? "cao" : "tb";
                 g.Stop(); yield return BowSpot(g, 3.0); yield return new WaitForSecondsRealtime(1.2f);
+                // Chưa tới chỗ đứng (đường vòng, vật cản trong thành) thì đi lại, tối đa ba lần, để hình nhân cách khoảng 4 ô
+                for (int k = 0; k < 3 && Nearest(g) is LacKiem.Core.Actor nt && Math.Sqrt((nt.X - g.Player.X) * (nt.X - g.Player.X) + (nt.Y - g.Player.Y) * (nt.Y - g.Player.Y)) < 3.5; k++)
+                { yield return BowSpot(g, 3.0); yield return new WaitForSecondsRealtime(1.5f); }
                 var t = Nearest(g);
                 if (t == null) { g.CallDummies(); yield return new WaitForSecondsRealtime(0.5f); t = Nearest(g); }
                 if (t == null) { Debug.Log("[LK lienxa] không có hình nhân"); continue; }

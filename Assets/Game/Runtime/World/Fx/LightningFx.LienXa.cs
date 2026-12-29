@@ -85,7 +85,7 @@ namespace LacKiem.Runtime
             Keys(gRibGlow, s.ribbonHead, s.ribbonColor, s.ribbonTail, 0.3f);
             Keys(gRibCore, s.coreColor, Al(s.tipGlow, 0.7f), Al(s.tipGlow, 0), 0.4f);
             Keys(gRibWisp, Al(s.wispColor, s.wispColor.a * 0.5f), s.wispColor, Al(s.wispColor, 0), 0.35f);
-            Keys(gFinGlow, Al(s.finisherGlow, 0.85f), s.ribbonColor, s.ribbonTail, 0.35f);
+            Keys(gFinGlow, Al(s.finisherGlow, 0.7f), s.ribbonColor, s.ribbonTail, 0.2f);
             Keys(gFinCore, s.finisherCore, Al(s.coreColor, 0.7f), Al(s.tipGlow, 0), 0.5f);
             Keys(gSpiral, s.finisherCore, Al(s.tipGlow, 0.6f), Al(s.ribbonColor, 0), 0.5f);
             Keys(gSpiralGlow, Al(s.finisherGlow, 0.6f), Al(s.ribbonHead, 0.35f), s.ribbonTail, 0.5f);
@@ -305,19 +305,19 @@ namespace LacKiem.Runtime
             double head = ended ? sh.Flown : Math.Max(0, (sh.Hx - sh.Ox) * sh.Ux + (sh.Hy - sh.Oy) * sh.Uy);
             float ageV = sh.Age + sh.Age0;
             // Đuôi của từng dải: điểm đi qua lâu hơn đời của dải thì tắt
-            double tGlow = Math.Max(0, sh.V * (ageV - s.glowLife * sh.Scale)), tCore = Math.Max(0, sh.V * (ageV - s.coreLife * sh.Scale)), tWisp = Math.Max(0, sh.V * (ageV - s.wispLife * sh.Scale));
+            double tGlow = Math.Max(0, sh.V * (ageV - s.glowLife)), tCore = Math.Max(0, sh.V * (ageV - s.coreLife)), tWisp = Math.Max(0, sh.V * (ageV - s.wispLife));
             if (ended && tGlow >= head && tWisp >= head && sh.Age - sh.End > 0.05f && sh.Age > Mathf.Max(s.pathRingLife, s.shockLife, s.muzzleRingLife) + 0.05f) return false;
             int ord = Iso.Order(sh.Hx, sh.Hy, 11);
             var dirL = LocalDir(sh.Ux, sh.Uy); var pA = Vector3.Cross(dirL, Vector3.up).normalized;
-            float sc = sh.Scale;
+            float sc = sh.Scale, rs = sh.Fin ? s.finisherRibbon : 1;
             // Dải khói lam nét cọ, sợi tím quấn lệch pha nửa vòng, vệt lõi trắng mảnh
             var r = sh.Rib;
             int ng = RibPoints(sh, r.P[0], head, tGlow, unit, s, pA, 0, 1);
-            ShowRib(r, 0, ng, s.ribbonWidth * unit * sc, texBrush, 1, s.glowBoost, ord - 6, s.glowDarken);
+            ShowRib(r, 0, ng, s.ribbonWidth * unit * rs, texBrush, 1, s.glowBoost, ord - 6, s.glowDarken);
             int nw = FxLevel.Cur == FxLevel.THAP ? 0 : RibPoints(sh, r.P[2], head, tWisp, unit, s, pA, 3.1416f, 0.8f);
-            ShowRib(r, 2, nw, s.wispWidth * unit * sc, texBrush, 1, s.glowBoost, ord - 5, s.glowDarken * 0.6f);
+            ShowRib(r, 2, nw, s.wispWidth * unit * rs, texBrush, 1, s.glowBoost, ord - 5, s.glowDarken * 0.6f);
             int nc = RibPoints(sh, r.P[1], head, tCore, unit, s, pA, 0, 1);
-            ShowRib(r, 1, nc, s.coreWidth * unit * sc, texCore, 1, sh.Fin ? s.finisherBoost : s.coreBoost, ord - 4, 0);
+            ShowRib(r, 1, nc, s.coreWidth * unit * rs, texCore, 1, s.coreBoost, ord - 4, 0);
             // Vệt xoắn của mũi cuối quanh luồng sau đầu mũi
             for (int k = 0; k < sh.NSpiral; k++)
             {
@@ -583,7 +583,7 @@ namespace LacKiem.Runtime
             {
                 if (sigilCast == null) sigilCast = TakeTile(matAdd);
                 Flat(sigilCast, GroundW(p.X, p.Y), s.sigilRadius * Iso.GROUND, t * s.sigilSpin);
-                Tint(sigilCast.R, texSigil, s.sigilCaster, s.sigilCaster.a * a, 1.2f, Iso.Order(p.X - 1, p.Y - 1, 1), 0.2f);
+                Tint(sigilCast.R, texSigil, s.sigilCaster, s.sigilCaster.a * a, 1.3f, Iso.Order(p.X - 1, p.Y - 1, 1), 0.4f);
             }
         }
 
@@ -595,7 +595,7 @@ namespace LacKiem.Runtime
             if (sigilTgt == null) sigilTgt = TakeTile(matAdd);
             float a = Mathf.Min(1, (lxClock - lxTBorn) / 0.1f) * (1 - Smooth(s.sigilHold * 0.5f, s.sigilHold, since));
             Flat(sigilTgt, GroundW(lxTX, lxTY), s.sigilRadius * 0.9f * Iso.GROUND, -lxClock * s.sigilSpin * 1.3f);
-            Tint(sigilTgt.R, texSigil, s.sigilTarget, s.sigilTarget.a * a, 1.2f, Iso.Order(lxTX - 1, lxTY - 1, 1), 0.2f);
+            Tint(sigilTgt.R, texSigil, s.sigilTarget, s.sigilTarget.a * a, 1.3f, Iso.Order(lxTX - 1, lxTY - 1, 1), 0.4f);
         }
 
         void AuraOff()

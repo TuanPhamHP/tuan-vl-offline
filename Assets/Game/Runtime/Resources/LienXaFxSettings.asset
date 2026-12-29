@@ -23,8 +23,8 @@ MonoBehaviour:
   coreBoost: 2
   glowBoost: 1.15
   glowDarken: 0.4
-  headLength: 80
-  headWidth: 20
+  headLength: 95
+  headWidth: 24
   glowLength: 1.7
   glowWidth: 2.6
   keepLength: 0.4
@@ -33,9 +33,9 @@ MonoBehaviour:
   footLift: 120
   liftSettle: 2.5
   laneStep: 12
-  coreLife: 0.15
-  glowLife: 0.25
-  wispLife: 0.25
+  coreLife: 0.18
+  glowLife: 0.42
+  wispLife: 0.5
   coreWidth: 10
   ribbonWidth: 40
   wispWidth: 18
@@ -52,6 +52,7 @@ MonoBehaviour:
   pathRingLife: 0.2
   finisherScale: 1.35
   finisherUpScale: 1.5
+  finisherRibbon: 1.15
   finisherCore: {r: 1, g: 0.98, b: 0.8, a: 1}
   finisherGlow: {r: 1, g: 0.86, b: 0.5, a: 1}
   finisherBoost: 2.2
@@ -102,15 +103,15 @@ MonoBehaviour:
   auraRadius: 0.6
   auraHeight: 150
   auraHeightFoot: 100
-  auraWidth: 26
+  auraWidth: 34
   auraSpin: 150
   auraFadeIn: 0.15
   auraFadeOut: 0.4
   pulseMin: 0.95
   pulseMax: 1.1
   pulseDecay: 0.09
-  sigilCaster: {r: 0.3, g: 0.75, b: 1, a: 0.5}
-  sigilTarget: {r: 0.66, g: 0.45, b: 1, a: 0.5}
+  sigilCaster: {r: 0.3, g: 0.75, b: 1, a: 0.7}
+  sigilTarget: {r: 0.66, g: 0.45, b: 1, a: 0.7}
   sigilRadius: 1
   sigilSpin: 20
   sigilHold: 0.6
