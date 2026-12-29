@@ -87,6 +87,22 @@ namespace LacKiem.Data
         /// cấp hơn là 100%. Phần chênh cấp của xác suất khống chế (B 1 tới 20 trên X dưới 100) chỉ 0,01 tới 0,2 điểm phần trăm mỗi cấp, chưa làm
         /// </summary>
         public const double LVL_PROB = 0.002;
+        /// <summary>
+        /// Phòng thủ khi người đánh người [E] (SO2GameSvrD, hàm tính sát thương 0x5c922c–0x5c9326): cả hai bên có kiểu NPC 5 ở npc+0x15c, tức
+        /// người chơi (kiểu này chỉ gán ở AddPlayer 0x4cb491 và LoadPlayerBaseInfo 0x51fef7), thì điểm phòng hiệu lực bị chặn tối đa PVP_DEF_CAP
+        /// phần sát thương đúng loại trước phòng thủ, nên phòng chỉ đỡ được tối đa 85% một đòn PK. Ngoài nhánh đó engine chặn ở cả phần sát thương
+        /// </summary>
+        public const double PVP_DEF_CAP = 0.85;
+        /// <summary>
+        /// Chênh cấp khi người đánh người [E] (SO2GameSvrD 0x5c8f55–0x5c902c): cả hai bên qua hàm 0x4b9eee (cờ 0x200 ở npc+0x138, cờ này chỉ bật
+        /// ở AddPlayer 0x4cb488, cùng chỗ gán kiểu 5 của người chơi), người đánh cao cấp hơn, từ cấp LVL_PEN_SRC và người bị đánh từ cấp
+        /// LVL_PEN_DST: điểm phòng của người bị đánh bớt thêm LVL_PEN_K × chênh cấp + LVL_PEN_BASE, tối đa LVL_PEN_MAX, cộng cùng phần bỏ qua
+        /// điểm phòng của người đánh (IgnorePointDefencePercent)
+        /// </summary>
+        public const double LVL_PEN_SRC = 80, LVL_PEN_DST = 75, LVL_PEN_K = 0.03, LVL_PEN_BASE = 0.07, LVL_PEN_MAX = 0.25;
+        /// <summary>Phần điểm phòng bị bỏ thêm theo chênh cấp khi người đánh người (LVL_PEN_*), 0 khi không đủ điều kiện</summary>
+        public static double LvlPtPen(double src, double dst) =>
+            src > dst && src >= LVL_PEN_SRC && dst >= LVL_PEN_DST ? Math.Min(LVL_PEN_MAX, LVL_PEN_K * (src - dst) + LVL_PEN_BASE) : 0;
         /// <summary>Trùm và quái tinh anh so với quái thường cùng cấp: trung vị bảng quái JX2 (trùm), bảng quái xanh blue_boss_settings (tinh anh)</summary>
         public const double BOSS_HP = 10, BOSS_ATK = 2.5, ELITE_HP = 5, ELITE_ATK = 1.5;
 

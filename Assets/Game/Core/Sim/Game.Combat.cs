@@ -901,11 +901,19 @@ namespace LacKiem.Sim
             if (trans > 0 && t != "noi") def = def * (1 - trans) + MdefPts(dst) * defK * trans;
             // Phòng thủ khi máu thấp (Buff.LowHp, Phụ Kỳ Lệnh)
             if (dst.Buffs.Count > 0) def *= 1 + LowHpDef(dst, t);
-            // Bỏ qua x% điểm phòng mỗi đòn (Buff.PtPen, Long Trảo Thủ 45% → 75%): [E] IgnorePointDefencePercent, chắc chắn, không đụng tỉ lệ phòng
-            if (src.Buffs.Count > 0) { double ptp = Mod(src, ModK.PtPen); if (ptp > 0) def *= 1 - Math.Min(1, ptp); }
+            // Bỏ qua x% điểm phòng mỗi đòn (Buff.PtPen, Long Trảo Thủ 45% → 75%): [E] IgnorePointDefencePercent, chắc chắn, không đụng tỉ lệ phòng.
+            // Người đánh người (PvpPerson cả hai bên): người đánh cao cấp hơn, từ cấp 80, người bị đánh từ cấp 75, bỏ thêm 3 × chênh cấp + 7 phần
+            // trăm điểm phòng, tối đa 25%, cộng cùng phần trên như engine [E] (SO2GameSvrD 0x5c8f55–0x5c902c, Jx2Combat.LvlPtPen)
+            bool pvpDef = PvpPerson(src) && PvpPerson(dst);
+            double ptp = (src.Buffs.Count > 0 ? Mod(src, ModK.PtPen) : 0) + (pvpDef ? Jx2Combat.LvlPtPen(src.Lvl, dst.Lvl) : 0);
+            if (ptp > 0) def *= 1 - Math.Min(1, ptp);
             // Điểm phòng hiệu lực không dưới 0 [E] (SO2GameSvrD, hàm tính sát thương 0x5c92a6–0x5c9354: max(0, điểm) sau phần bỏ qua điểm phòng):
             // điểm phòng bị trừ quá mức (Kim Tỏa Trận −360, dòng đồ pdefptdown, Tẩy Tủy Kinh, phòng thủ chung DefP âm) chỉ đưa về 0, không cộng sát thương
             if (def < 0) def = 0;
+            // Người đánh người [E] (0x5c922c–0x5c9326, cả hai bên kiểu NPC 5 của người chơi): điểm phòng hiệu lực chặn tối đa 85% phần sát thương
+            // trước phòng thủ (Jx2Combat.PVP_DEF_CAP), nên phòng chỉ đỡ được tối đa 85% một đòn PK. Engine chặn riêng ngoại, nội theo phần sát thương
+            // từng loại; game pha điểm ngoại, nội theo tỉ lệ chuyển (Huyễn Thần quyết) nên chặn trên tổng [Đ]
+            if (pvpDef && def > Jx2Combat.PVP_DEF_CAP * d) def = Jx2Combat.PVP_DEF_CAP * d;
             // Bỏ qua phòng ngự đối phương x% (dòng đồ JX2, Buff Pen của chiêu, yếu quyết): mỗi đòn có x xác suất bỏ qua hoàn toàn phòng ngự
             // của mục tiêu, điểm phòng và tỉ lệ phòng coi là 0, như engine (chủ dự án chốt 29/12/2026; trước nhân điểm phòng với 1 − x ở mọi đòn).
             // Xác suất tối đa Jx2Combat.PEN_MAX, gieo bằng penRng riêng; chiêu có SkillDef.Pen từ 1 luôn bỏ qua
@@ -1019,6 +1027,12 @@ namespace LacKiem.Sim
         double MdefPts(Actor a) => Math.Max(0, (a.St.Mdef + Mod(a, ModK.Mdef)) * Math.Max(0, 1 + Mod(a, ModK.MdefP)));
         /// <summary>Đối thủ của người chơi mà hiệu ứng kích hoạt gieo lên được: quái (cả đấu thủ lôi đài), bot giang hồ, người ở chiến trường</summary>
         static bool ProcFoe(Actor a) => a.Kind == "mob" || a.Kind == "pc" || a.Kind == "bf";
+        /// <summary>
+        /// "Người chơi" theo nghĩa của engine khi xét phòng thủ người đánh người (kiểu NPC 5, cờ 0x200 gán ở AddPlayer của SO2GameSvrD): người
+        /// chơi, đồng đội, người chơi ảo giang hồ hiện thân, bot chiến trường và Quần Hùng, đấu thủ lôi đài. Thú, quái, boss, NPC chiến trường
+        /// không tính [Đ]
+        /// </summary>
+        bool PvpPerson(Actor a) => a.Kind == "player" || a.Kind == "ally" || a.Kind == "pc" || a.Kind == "bf" || IsDuelFoe(a);
         /// <summary>Id tăng sức xấu của thọ thương (chặn hành động như choáng, không qua kháng khống chế)</summary>
         public const string HURT_ID = "hurt";
         /// <summary>RNG riêng của thọ thương (tạo lúc cần lần đầu theo đồng hồ nhân vật, tất định trong sim), không lệch chuỗi chiến đấu</summary>
