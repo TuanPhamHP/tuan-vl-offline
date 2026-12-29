@@ -10,5 +10,9 @@ mergeInto(LibraryManager.library, {
     if (typeof window === 'undefined' || !window.visualViewport) return 0;
     var v = window.visualViewport;
     return Math.max(0, window.innerHeight - v.height - v.offsetTop);
+  },
+  // Trang đang ẩn (đổi tab, thu nhỏ, khóa máy): tọa thiền lúc này là ủy thác luyện mật tịch, tiêu thời gian Bạch Câu Hoàn (App.PageHidden)
+  LkHidden: function () {
+    return (typeof document !== 'undefined' && document.hidden) ? 1 : 0;
   }
 });

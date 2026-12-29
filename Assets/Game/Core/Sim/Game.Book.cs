@@ -10,8 +10,16 @@ namespace LacKiem.Sim
 {
     public partial class Game
     {
-        /// <summary>Đang tọa thiền luyện cuốn đang mang (không lưu: nạp save là đứng dậy); giây đã tích chưa đủ một điểm</summary>
-        public bool Meditating { get; private set; }
+        /// <summary>
+        /// Đang tọa thiền luyện cuốn đang mang hay tầng Chân Võ; giây đã tích chưa đủ một điểm. Từ save bản 32 cuốn đang luyện và tầng Chân Võ
+        /// ghi ở Char.MedOn, MedCv để nạp lại vẫn ngồi và ủy thác được (Game.UyThacMt.cs); đứng dậy thì xóa hai trường đó
+        /// </summary>
+        public bool Meditating
+        {
+            get => meditating;
+            private set { meditating = value; if (!value) { medT = 0; cvLayer = 0; cvT = 0; if (C != null) { C.MedOn = 0; C.MedCv = 0; } } }
+        }
+        bool meditating;
         double medT;
 
         /// <summary>Cuốn đang mang ở ô Mật tịch; null khi ô trống</summary>
@@ -225,17 +233,19 @@ namespace LacKiem.Sim
             if (!on) { StopMeditate(null); return true; }
             if (MeditateWhy() != null) return false;
             var p = Player; Order = null; Queued = null; NpcGoal = null; trapGo = null; Gathering = false; p.Path = new List<Pt>(); StopMount();
-            Meditating = true; medT = 0; Log("Bắt đầu tọa thiền luyện " + Jx2Books.Book(BookTrain.N).Name + ".", "info"); Rev++; return true;
+            Meditating = true; medT = 0; cvLayer = 0; cvT = 0; C.MedOn = BookTrain.Id; C.MedCv = 0;
+            Log("Bắt đầu tọa thiền luyện " + Jx2Books.Book(BookTrain.N).Name + ".", "info"); Rev++; return true;
         }
         void StopMeditate(string why)
         {
             if (!Meditating) return;
-            Meditating = false; medT = 0; cvLayer = 0; cvT = 0; if (why != null) Log(why, "info"); Rev++;
+            Meditating = false; if (why != null) Log(why, "info"); Rev++;
         }
 
         /// <summary>
         /// Mỗi nhịp khi đang tọa thiền: đi, đánh, ra chiêu, vào thành khác, bật auto đều làm đứng dậy. Mỗi SecPerPoint giây chuyển một
-        /// điểm tu vi thành một điểm luyện; đủ điểm của cấp thì lên cấp (Jx2Books.LevelUp, RNG riêng). Giây nhân sâm chỉ trừ khi đang ngồi
+        /// điểm tu vi thành một điểm luyện; đủ điểm của cấp thì lên cấp (Jx2Books.LevelUp, RNG riêng). Giây nhân sâm chỉ trừ khi đang ngồi.
+        /// Tab đang ẩn (TabHidden) thì nhịp này là ủy thác: tiêu thời gian Bạch Câu Hoàn bằng dt, hết thì đứng dậy (Game.UyThacMt.cs)
         /// </summary>
         void TickMeditate(double dt)
         {
@@ -244,23 +254,35 @@ namespace LacKiem.Sim
             var p = Player; var c = C;
             if (p.Path.Count > 0 || Order != null || p.State == "cast" || Channel != null || trapGo != null || c.BotOn || Dead) { StopMeditate(null); return; }
             var b = BookTrain; var d = b == null ? null : Jx2Books.Book(b.N); if (d == null) { StopMeditate(null); return; }
+            if (TabHidden && !MedHiddenSpend(dt, MeditateWhy(), "Ngưng tọa thiền: ")) return;
             double mul = MeditateMul; medT += dt;
             if (c.SamDai > 0) c.SamDai = Math.Max(0, c.SamDai - dt); else if (c.SamTieu > 0) c.SamTieu = Math.Max(0, c.SamTieu - dt);
             double spp = Jx2Books.SecPerPoint(mul);
             while (medT >= spp && Meditating)
             {
                 medT -= spp;
-                string why = MeditateWhy(); if (why != null) { StopMeditate("Ngưng tọa thiền: " + why); return; }
-                double need = Jx2Books.Need(d, b.Lvl, c.LuyenKy);
-                c.TuVi -= 1; b.Pts += 1;
-                if (b.Pts >= need)
-                {
-                    b.Pts = 0; var (page, thanh) = Jx2Books.LevelUp(b, bookRng, c.LuyenKy); Refresh();
-                    Log(d.Name + " lên cấp " + Js.Grp(b.Lvl) + (page ? ", thêm một trang phụ lục" : "") + (thanh ? ", lĩnh hội lên " + Js.Grp(b.Thanh) + " thành" : "") + ".", page || thanh ? "good" : "info");
-                    if (b.Lvl >= Jx2Books.MAX_LV) StopMeditate(d.Name + " đã luyện tới cấp tối đa.");
-                }
-                Rev++;
+                if (!MedPoint(b, d, null)) return;
             }
+        }
+
+        /// <summary>
+        /// Chuyển một điểm tu vi thành một điểm luyện của cuốn b (đã đủ SecPerPoint giây): không ngồi được nữa thì đứng dậy, đủ điểm của cấp thì
+        /// lên cấp. r khác null là đang ủy thác, cộng số liệu vào bảng tổng kết. Trả false khi đã đứng dậy
+        /// </summary>
+        bool MedPoint(Book b, BookDef d, MedAwayRun r)
+        {
+            var c = C;
+            string why = MeditateWhy(); if (why != null) { if (r != null) r.End = MedEndWhy(why); StopMeditate("Ngưng tọa thiền: " + why); return false; }
+            double need = Jx2Books.Need(d, b.Lvl, c.LuyenKy);
+            c.TuVi -= 1; b.Pts += 1; if (r != null) { r.Pts++; r.TuVi++; }
+            if (b.Pts >= need)
+            {
+                b.Pts = 0; var (page, thanh) = Jx2Books.LevelUp(b, bookRng, c.LuyenKy); Refresh();
+                Log(d.Name + " lên cấp " + Js.Grp(b.Lvl) + (page ? ", thêm một trang phụ lục" : "") + (thanh ? ", lĩnh hội lên " + Js.Grp(b.Thanh) + " thành" : "") + ".", page || thanh ? "good" : "info");
+                if (r != null) r.Lv = b.Lvl;
+                if (b.Lvl >= Jx2Books.MAX_LV) { if (r != null) r.End = "cuốn đã luyện tới cấp tối đa"; StopMeditate(d.Name + " đã luyện tới cấp tối đa."); }
+            }
+            Rev++; return Meditating;
         }
 
         /// <summary>Bật hay tắt luyện kỹ (mỗi cấp tốn gấp đôi, mọi bậc +1). Đang dở một cấp thì điểm đã tích giữ nguyên</summary>

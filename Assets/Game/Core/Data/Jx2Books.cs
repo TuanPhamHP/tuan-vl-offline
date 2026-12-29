@@ -116,6 +116,11 @@ namespace LacKiem.Data
         public static double SecPerPoint(double mul) => (Math.Floor(18 * MEDITATE_T / mul) + 2) / 18;
         /// <summary>Mỗi quả nhân sâm cộng chừng này giây tọa thiền có hệ số (Tiểu ×2, Đại ×4); chỉ trừ khi đang tọa thiền</summary>
         public const double SAM_SEC = 4 * 3600;
+        /// <summary>
+        /// Ủy thác luyện mật tịch (Sim/Game.UyThacMt.cs): khoảng game không chạy dài hơn chừng này giây lúc đang tọa thiền (tab ẩn, khóa máy, mở lại
+        /// game) thì tính là vắng mặt, luyện bù bằng thời gian Bạch Câu Hoàn; ngắn hơn coi như khung chậm [Đ]
+        /// </summary>
+        public const double AWAY_GAP = 3;
         /// <summary>Khóa vật phẩm trong Char.Mats</summary>
         public const string K_TU_CHAN = "tu_chan_yeu_quyet", K_SAM_TIEU = "tieu_nhan_sam", K_SAM_DAI = "dai_nhan_sam", K_NU_OA = "nu_oa_tinh_thach",
             K_VO_NGAN = "vo_ngan_thuy";

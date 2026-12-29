@@ -248,20 +248,22 @@ namespace LacKiem.Sim
             if (Meditating) StopMeditate(null);
             var p = Player; Order = null; Queued = null; NpcGoal = null; trapGo = null; Gathering = false; p.Path = new List<Pt>(); StopMount();
             var cv = CvWorn; if (cv.Layer != n) { cv.Layer = n; cv.Pts = 0; }
-            Meditating = true; medT = 0; cvLayer = n; cvT = 0;
+            Meditating = true; medT = 0; cvLayer = n; cvT = 0; C.MedOn = BookWorn.Id; C.MedCv = n;
             Log("Bắt đầu tu luyện tầng " + n + " Chân Võ Bảo Điển.", "info"); Rev++; return true;
         }
 
         /// <summary>
         /// Mỗi nhịp khi đang tọa thiền luyện Chân Võ (gọi từ TickMeditate): đi, đánh, ra chiêu, auto làm đứng dậy. Mỗi khung engine (1/18 giây) trừ
         /// 1 lịch luyện, nạp 1 điểm vào tầng; đủ NeedExp thì gieo (ChanVoData.Feed) và xóa điểm nạp. Tầng tối đa hay hết lịch luyện thì đứng dậy.
-        /// Chỉ tăng Rev khi gieo: bảng Chân Võ đọc lịch luyện, điểm nạp mỗi khung
+        /// Chỉ tăng Rev khi gieo: bảng Chân Võ đọc lịch luyện, điểm nạp mỗi khung. Tab đang ẩn thì tiêu thời gian Bạch Câu Hoàn như tọa thiền
+        /// luyện mật tịch (Game.UyThacMt.cs)
         /// </summary>
         void TickCv(double dt)
         {
             var p = Player; var c = C;
             if (p.Path.Count > 0 || Order != null || p.State == "cast" || Channel != null || trapGo != null || c.BotOn || Dead) { StopMeditate(null); return; }
             int n = cvLayer; var cv = CvWorn; var a = CvAppWorn; if (a == null) { StopMeditate(null); return; }
+            if (TabHidden && !MedHiddenSpend(dt, CvTrainWhy(n), "Ngưng tu luyện Chân Võ: ")) return;
             cvT += dt; double step = 1 / ChanVoData.FPS;
             while (cvT >= step && Meditating)
             {
@@ -269,13 +271,24 @@ namespace LacKiem.Sim
                 string why = CvTrainWhy(n); if (why != null) { StopMeditate("Ngưng tu luyện Chân Võ: " + why); break; }
                 c.LichLuyen -= 1; cv.Pts += 1;
                 if (cv.Pts < ChanVoData.Need(a, cv, n)) continue;
-                cv.Pts = 0; var r = ChanVoData.Feed(a, cv, n, CvRng); Refresh(); Rev++;
-                var ly = a.L[n - 1];
-                if (r.Up) Log("Tu luyện lần này có hiệu quả cao, tầng " + n + " lên cấp " + Js.Grp(cv.L[n - 1]) + (r.Pity ? " (bảo hiểm sau nhiều lần trượt)" : "") + ": " + ChanVoData.Text(ly, cv.L[n - 1]) + ".", "good");
-                else Log("Hiệu quả tu luyện lần này không tốt (gieo " + r.Got + "), giữ lại cấp " + Js.Grp(cv.L[n - 1]) + " của tầng " + n + ".", "info");
-                if (r.L8 > 0) Log("Chân Võ Bảo Điển tầng 8 lên cấp " + r.L8 + ": " + ChanVoData.Text(a.L[ChanVoData.TRAIN], r.L8) + ".", "good");
-                if (cv.L[n - 1] >= ly.Hi) { StopMeditate("Tầng " + n + " Chân Võ Bảo Điển đã đạt tối đa."); break; }
+                if (!CvFeedOnce(a, cv, n, null)) break;
             }
+        }
+
+        /// <summary>
+        /// Điểm nạp của tầng n đã đủ NeedExp: gieo một lần (ChanVoData.Feed), ghi nhật ký; tầng chạm tối đa thì đứng dậy. r khác null là đang ủy
+        /// thác, cộng số liệu vào bảng tổng kết. Trả false khi đã đứng dậy
+        /// </summary>
+        bool CvFeedOnce(CvApp a, ChanVo cv, int n, MedAwayRun mr)
+        {
+            cv.Pts = 0; var r = ChanVoData.Feed(a, cv, n, CvRng); Refresh(); Rev++;
+            var ly = a.L[n - 1];
+            if (mr != null) { mr.Feeds++; if (r.Up) mr.Ups++; mr.Lv = cv.L[n - 1]; }
+            if (r.Up) Log("Tu luyện lần này có hiệu quả cao, tầng " + n + " lên cấp " + Js.Grp(cv.L[n - 1]) + (r.Pity ? " (bảo hiểm sau nhiều lần trượt)" : "") + ": " + ChanVoData.Text(ly, cv.L[n - 1]) + ".", "good");
+            else Log("Hiệu quả tu luyện lần này không tốt (gieo " + r.Got + "), giữ lại cấp " + Js.Grp(cv.L[n - 1]) + " của tầng " + n + ".", "info");
+            if (r.L8 > 0) Log("Chân Võ Bảo Điển tầng 8 lên cấp " + r.L8 + ": " + ChanVoData.Text(a.L[ChanVoData.TRAIN], r.L8) + ".", "good");
+            if (cv.L[n - 1] >= ly.Hi) { if (mr != null) mr.End = "tầng " + n + " đã đạt tối đa"; StopMeditate("Tầng " + n + " Chân Võ Bảo Điển đã đạt tối đa."); return false; }
+            return Meditating;
         }
 
         /* ---------------- Tầng 4–6: chỉnh chiêu (gọi trong BuildJue) ---------------- */

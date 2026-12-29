@@ -168,6 +168,9 @@ namespace LacKiem.Runtime
             acc = 0; Running = true; lastFrameMs = now;
             if (c.BotOn) B.Start();
             if (away > Economy.OFFLINE_MIN) StartCoroutine(CatchUp(Math.Min(away, Economy.OFFLINE_MAX)));
+            // Ủy thác luyện mật tịch (Sim/Game.UyThacMt.cs): rời game lúc đang tọa thiền thì Game đã ngồi lại theo save, luyện bù thời gian vắng
+            // mặt bằng Bạch Câu Hoàn. Auto bật thì không ngồi được nên không tới đây
+            else if (!fresh && G.Meditating && c.Seen > 0 && (now - c.Seen) / 1000 > Jx2Books.AWAY_GAP) MedAwayGo((now - c.Seen) / 1000);
             if (fresh)
             {
                 // Thế giới JX2: Dã Tẩu giao luôn việc Tân thủ đầu tiên (Game.StartNewbie), bấm dòng nhiệm vụ trên bảng theo dõi là tự tìm đường
@@ -314,6 +317,73 @@ namespace LacKiem.Runtime
             });
         }
 
+        /* ---------- Ủy thác luyện mật tịch (Sim/Game.UyThacMt.cs) ---------- */
+        const string MED_NONE = "Chưa dùng Bạch Câu Hoàn nên rời game không luyện tiếp mật tịch. Mua ở Ngự Các rồi mở Túi đồ bấm Dùng.";
+
+#if UNITY_WEBGL && !UNITY_EDITOR
+        [System.Runtime.InteropServices.DllImport("__Internal")] static extern int LkHidden();
+        static bool PageHidden() { try { return LkHidden() != 0; } catch (Exception) { return false; } }
+#else
+        static bool PageHidden() => false;
+#endif
+
+        /// <summary>
+        /// Luyện bù sec giây vắng mặt lúc đang tọa thiền: từ OFFLINE_MIN giây thì chạy qua bảng chạy bù (MedCatchUp), ngắn hơn thì tính liền rồi
+        /// báo một dòng. Trả true khi đã mở bảng chạy bù (khung này không chạy nhịp nữa)
+        /// </summary>
+        bool MedAwayGo(double sec)
+        {
+            sec = Math.Min(sec, Economy.OFFLINE_MAX);
+            if (sec > Economy.OFFLINE_MIN) { StartCoroutine(MedCatchUp(sec)); return true; }
+            var r = G.MedAway(sec); if (r == null) return false;
+            if (r.NoPill) Hud.Toast(MED_NONE);
+            else if (r.Done > 0) Hud.Line($"Ủy thác luyện mật tịch {Fmt.Dur(r.Done)} lúc vắng mặt, {MedGain(r)}, tốn {Fmt.Dur(r.Used)} Bạch Câu Hoàn.", "info");
+            return false;
+        }
+
+        static string MedGain(MedAwayRun r) => r.Layer > 0 ? $"nạp {Fmt.Num(r.Pts)} lịch luyện" : $"thêm {Fmt.Num(r.Pts)} điểm luyện";
+
+        /// <summary>
+        /// Bảng chạy bù cho ủy thác luyện mật tịch: tính rất nhanh nên chia khoảng 90 khung để thấy tiến độ và kịp bấm "Dừng ở đây" (phần chưa
+        /// chạy không tiêu Bạch Câu Hoàn, nhân vật vẫn ngồi). Không có thời gian Bạch Câu Hoàn thì Game cho đứng dậy, chỉ báo. Xong thì hiện bảng
+        /// tổng kết: cuốn, điểm luyện, cấp, tu vi, Bạch Câu Hoàn đã dùng và còn lại
+        /// </summary>
+        System.Collections.IEnumerator MedCatchUp(double sec)
+        {
+            if (catching || G == null) yield break;
+            var g = G; var r = g.MedAwayBegin(sec); if (r == null) yield break;
+            if (r.NoPill) { Hud.Toast(MED_NONE); yield break; }
+            catching = true; catchStop = false;
+            Hud.CatchShow(() => catchStop = true, "Đang ủy thác luyện mật tịch");
+            double per = Math.Max(60, r.Total / 90);
+            try
+            {
+                while (!r.Over && Running)
+                {
+                    if (catchStop) { g.MedAwayStop(r); break; }
+                    g.MedAwayStep(r, per);
+                    var ev = g.Events; for (int k = 0; k < ev.Count; k++) if (ev[k] is LogEvent) Hud.OnEvent(ev[k]);
+                    ev.Clear();
+                    Hud.CatchProgress((float)(r.Done / Math.Max(1e-9, r.Total)), $"{Fmt.Dur(r.Done)} trên {Fmt.Dur(r.Total)}, {MedGain(r)}.");
+                    yield return null;
+                }
+            }
+            finally { catching = false; }
+            acc = 0; lastFrameMs = NowMs();
+            Save();
+            double left = g.OfflineLeft(out double leftDai);
+            bool cv = r.Layer > 0;
+            var rows = new List<(string, string)> { ("Mật tịch", cv ? $"{r.Book}, tầng {r.Layer} Chân Võ" : r.Book) };
+            rows.Add((cv ? "Lịch luyện đã nạp" : "Điểm luyện", Fmt.Num(r.Pts)));
+            if (cv) rows.Add(("Lần gieo", r.Ups > 0 ? $"{Fmt.Num(r.Feeds)}, lên cấp {Fmt.Num(r.Ups)} lần" : Fmt.Num(r.Feeds)));
+            rows.Add((cv ? "Cấp của tầng" : "Cấp", r.Lv == r.Lv0 ? Fmt.Num(r.Lv0) : $"{Fmt.Num(r.Lv0)} lên {Fmt.Num(r.Lv)}"));
+            if (!cv) rows.Add(("Tu vi đã tốn", Fmt.Num(r.TuVi)));
+            rows.Add(("Bạch Câu Hoàn đã dùng", Fmt.Dur(r.Used)));
+            rows.Add(("Bạch Câu Hoàn còn", left < 1 ? "hết" : leftDai >= 1 ? $"{Fmt.Dur(left)} (Đại {Fmt.Dur(leftDai)})" : Fmt.Dur(left)));
+            string tail = r.End != null ? $", dừng vì {r.End}" : catchStop && r.Total - r.Done > 1e-6 ? ", dừng theo lệnh, vẫn đang tọa thiền" : g.Meditating ? ", vẫn đang tọa thiền" : "";
+            Hud.CatchDone($"Đã ủy thác luyện mật tịch {Fmt.Dur(r.Done)}{tail}", rows.ToArray());
+        }
+
         void Update()
         {
             if (!Running || catching) return;
@@ -322,10 +392,14 @@ namespace LacKiem.Runtime
             // Khoảng game không chạy là offline với sát khí (Sim/Game.SatKhi.cs)
             if (gap > Economy.OFFLINE_MIN && G.Testing == null) { G.SkOffline(gap); G.UtOffline(gap); }
             if (gap > Economy.OFFLINE_MIN && B.On && G.Testing == null) { StartCoroutine(CatchUp(Math.Min(gap, Economy.OFFLINE_MAX))); return; }
+            // Khoảng game không chạy (tab ẩn, khóa máy) lúc đang tọa thiền là ủy thác luyện mật tịch (Sim/Game.UyThacMt.cs)
+            if (gap > Jx2Books.AWAY_GAP && G.Meditating && G.Testing == null && MedAwayGo(gap)) return;
+            // Tab ẩn mà trình duyệt vẫn chạy khung: tọa thiền lúc này tiêu thời gian Bạch Câu Hoàn, không tích tu vi, không đếm giờ online
+            bool hid = PageHidden(); G.SetTabHidden(hid && G.Testing == null);
             float real = Time.unscaledDeltaTime;
             Manual(real);
             // Quà Online (Phúc Lợi): chỉ đếm giây game đang mở và đang chạy, mỗi khung kẹp như vòng lặp; chạy bù và tab ẩn không tới đây
-            if (G.Testing == null) G.AddOnline(Math.Min(real, 0.25));
+            if (G.Testing == null && !hid) G.AddOnline(Math.Min(real, 0.25));
             acc += Math.Min(real, 0.25);
             int n = 0;
             while (acc >= DT && n < MAX_STEPS) { Step(); acc -= DT; n++; }

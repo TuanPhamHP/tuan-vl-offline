@@ -315,6 +315,11 @@ namespace LacKiem.Sim
         /// "nhanh:mp" cho thuốc nhanh, id món hàng), "" là ô trống; hết món thì ô vẫn giữ gán
         /// </summary>
         public List<string> ItemBar;
+        /// <summary>
+        /// Tọa thiền lúc ghi save (save bản 32, Game.UyThacMt.cs): Book.Id của cuốn đang luyện, 0 là không ngồi, và tầng Chân Võ đang luyện, 0 là
+        /// luyện mật tịch thường. Nạp lại thì Game ngồi lại nếu vẫn ngồi được, Runtime ủy thác luyện bù thời gian vắng mặt bằng Bạch Câu Hoàn
+        /// </summary>
+        public double MedOn, MedCv;
     }
 
     /// <summary>

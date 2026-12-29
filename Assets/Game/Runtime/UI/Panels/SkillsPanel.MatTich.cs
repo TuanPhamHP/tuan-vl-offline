@@ -17,7 +17,7 @@ namespace LacKiem.Runtime.UI
     /// </summary>
     public sealed partial class SkillsPanel
     {
-        Label tuViLbl, ptsLbl, medLbl; VisualElement ptsFill; Button medBtn;
+        Label tuViLbl, ptsLbl, medLbl, awayLbl; VisualElement ptsFill; Button medBtn;
         /// <summary>Công cụ chụp (DevShot "mattich_list"): tab Mật tịch mở ra thì cuộn tới danh sách sách trong hành trang</summary>
         public static bool DevList;
         /// <summary>Công cụ chụp (DevShot "chanvo_mt"): tab Mật tịch mở ra thì cuộn tới khối Chân Võ</summary>
@@ -89,7 +89,7 @@ namespace LacKiem.Runtime.UI
 
         void RenderBook(Game g, Vector2 keep)
         {
-            var c = g.C; tuViLbl = ptsLbl = medLbl = null; ptsFill = null; medBtn = null;
+            var c = g.C; tuViLbl = ptsLbl = medLbl = awayLbl = null; ptsFill = null; medBtn = null;
             ItemArt.WantBig(App, () => Host.Refresh());
             scroll = Scroll(); scroll.style.flexGrow = 1; scroll.style.flexShrink = 1; scroll.style.maxHeight = Tall ? 560 : Sheet ? 470 : 520; Body.Add(scroll);
             var wrap = Row(); wrap.style.alignItems = Align.FlexStart; scroll.Add(wrap);
@@ -182,6 +182,8 @@ namespace LacKiem.Runtime.UI
             var ky = Btn("Luyện kỹ: " + (c.LuyenKy ? "Bật" : "Tắt"), () => { g.SetLuyenKy(!c.LuyenKy); Host.Refresh(); }, c.LuyenKy ? "#2f6a3a" : "#3a2a1a", 13); ky.style.marginLeft = 6; acts.Add(ky);
             tv.Add(UiB.Note("Luyện kỹ: mỗi cấp tốn gấp đôi tu vi, bốn dòng hỗ trợ tăng nhanh hơn, dễ thêm trang phụ lục hơn.", 12));
             medLbl = UiB.Note("", 12); tv.Add(medLbl);
+            // Ủy thác luyện mật tịch (Sim/Game.UyThacMt.cs): đang ngồi thì nhắc rời game có luyện tiếp không
+            awayLbl = UiB.Note("", 12); awayLbl.style.display = DisplayStyle.None; tv.Add(awayLbl);
             var use = Row(true); use.style.marginTop = 4; tv.Add(use);
             foreach (var id in new[] { Jx2Books.K_TU_CHAN, Jx2Books.K_SAM_TIEU, Jx2Books.K_SAM_DAI })
             {
@@ -306,6 +308,16 @@ namespace LacKiem.Runtime.UI
                 double mul = g.MeditateMul; string sam = c.SamDai > 0 ? $"Đại Nhân sâm còn {Fmt.Dur(c.SamDai)}" + (c.SamTieu > 0 ? $", Tiểu Nhân sâm còn {Fmt.Dur(c.SamTieu)}" : "")
                     : c.SamTieu > 0 ? $"Tiểu Nhân sâm còn {Fmt.Dur(c.SamTieu)}" : "chưa dùng Nhân sâm";
                 medLbl.text = (g.Meditating ? "Đang tọa thiền" : "Tọa thiền") + $": {Sec(Jx2Books.SecPerPoint(mul))} giây một điểm (×{Fmt.Num(mul)}), {sam}.";
+            }
+            if (awayLbl != null)
+            {
+                double left = g.OfflineLeft();
+                string t = !g.Meditating ? "" : left >= 1 ? $"Còn {Fmt.Dur(left)} Bạch Câu Hoàn: rời game vẫn luyện tiếp." : "Chưa có Bạch Câu Hoàn nên rời game sẽ dừng luyện.";
+                if (awayLbl.text != t)
+                {
+                    awayLbl.text = t; awayLbl.style.display = t.Length > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+                    awayLbl.style.color = Ui.C(left >= 1 ? UiB.Good : UiB.Bad);
+                }
             }
         }
     }

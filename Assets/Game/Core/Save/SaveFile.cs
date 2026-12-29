@@ -352,6 +352,14 @@ namespace LacKiem.Save
             c["itemBar"] = new JArray(bar.ToArray()); c["v"] = 31.0;
         }
         /// <summary>
+        /// Bản 31 lên 32 (ủy thác luyện mật tịch, chủ dự án chốt 29/12/2026): thêm Char.MedOn, MedCv ghi cuốn và tầng Chân Võ đang tọa thiền lúc
+        /// ghi save; save cũ không ghi trạng thái ngồi nên coi như không ngồi
+        /// </summary>
+        static void V31to32(JObject c)
+        {
+            c["medOn"] = 0.0; c["medCv"] = 0.0; c["v"] = 32.0;
+        }
+        /// <summary>
         /// Hàng ô phím tắt vật phẩm: không phải mảng thì đủ ô trống; đúng OVatPham.N ô (thừa thì cắt, thiếu thì bù ô trống); ô không phải chuỗi hay
         /// giữ khóa lạ (bình không có trong bảng thuốc, món không có thẻ) thì trống; một khóa chỉ giữ ở ô đầu tiên
         /// </summary>
@@ -810,6 +818,7 @@ namespace LacKiem.Save
                 if (Num(c["v"]) < 29) V28to29(c);
                 if (Num(c["v"]) < 30) V29to30(c);
                 if (Num(c["v"]) < 31) V30to31(c);
+                if (Num(c["v"]) < 32) V31to32(c);
                 // Bù trường thiếu cho save đang ở bản mới nhất nhưng thiếu dữ liệu
                 var bot = (JObject)Json.ParseTree(Json.Stringify(BotConfig.DefaultBot()));
                 if (c["bot"] is JObject ob) foreach (var p in ob.Properties()) bot[p.Name] = p.Value.DeepClone();
@@ -864,6 +873,8 @@ namespace LacKiem.Save
                     FixPots(c, "boxPots");
                 }
                 FixTlt(c);
+                // Tọa thiền lúc ghi save (bản 32): không phải số, âm hay không phải số nguyên thì coi như không ngồi
+                foreach (var k in new[] { "medOn", "medCv" }) { var t = c[k]; double v = IsNum(t) ? t.Value<double>() : 0; c[k] = double.IsNaN(v) || double.IsInfinity(v) || v < 0 || v != Math.Floor(v) ? 0 : v; }
                 return Json.FromTree<Char>(c);
             }
             catch { return null; }

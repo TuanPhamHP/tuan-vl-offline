@@ -211,7 +211,10 @@ namespace LacKiem.Sim
             DropStaleMobTasks();
             // Danh vọng Chiết Xung Xã tách khỏi danh vọng chung (Kiếm Đãng Yến Vân vòng A14): save cũ chép mức đã mở một lần (Game.VanSuc.cs)
             CxxFameInit();
+            // Tọa thiền lúc ghi save (bản 32): Enter đứng dậy và xóa hai trường, nên đọc trước rồi ngồi lại sau (Game.UyThacMt.cs)
+            double medOn = c.MedOn, medCv = c.MedCv;
             Enter(c.Map, World.MAP[c.Map]?.Town == true ? null : new Pt(c.X, c.Y));
+            MedRestore(medOn, medCv);
             // Ngựa thưởng của phái mà save chưa có (save trước bản 16, hoặc vừa lên cấp lúc chạy bù): cấp lặng lẽ, không ghi nhật ký
             GrantMounts(false);
         }

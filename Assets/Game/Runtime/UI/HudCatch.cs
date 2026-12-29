@@ -6,8 +6,8 @@ using UnityEngine.UIElements;
 namespace LacKiem.Runtime
 {
     /// <summary>
-    /// Bảng giữa màn hình khi game chạy bù thời gian vắng mặt (ủy thác rời mạng, App.CatchUp): thanh tiến độ, dòng trạng thái, nút
-    /// "Dừng ở đây"; xong thì đổi thành bảng tổng kết có nút "Chơi tiếp". Chỉ hiển thị; App gọi các hàm ở đây.
+    /// Bảng giữa màn hình khi game chạy bù thời gian vắng mặt (ủy thác rời mạng, App.CatchUp; ủy thác luyện mật tịch, App.MedCatchUp): thanh
+    /// tiến độ, dòng trạng thái, nút "Dừng ở đây"; xong thì đổi thành bảng tổng kết có nút "Chơi tiếp". Chỉ hiển thị; App gọi các hàm ở đây.
     /// </summary>
     public sealed partial class Hud
     {
@@ -22,10 +22,10 @@ namespace LacKiem.Runtime
             catchBox = Box(18, "#0c1418", 0.95f); Center(catchBox, 520); catchBox.pickingMode = PickingMode.Position; hud.Add(catchBox);
         }
 
-        public void CatchShow(Action stop)
+        public void CatchShow(Action stop, string title = "Đang chạy bù thời gian vắng mặt")
         {
             CatchBuild(); catchBox.style.display = DisplayStyle.Flex;
-            catchBox.Add(Lbl("Đang chạy bù thời gian vắng mặt", 20, "#bfe8ff", true));
+            catchBox.Add(Lbl(title, 20, "#bfe8ff", true));
             catchTxt = Lbl("", 14, "#efe6d4"); catchTxt.style.marginTop = 6; catchBox.Add(catchTxt);
             var bar = new VisualElement { pickingMode = PickingMode.Ignore }; bar.style.height = 12; bar.style.marginTop = 8; bar.style.backgroundColor = C("#000000", 0.55f); Round(bar, 6);
             catchFill = new VisualElement { pickingMode = PickingMode.Ignore }; catchFill.style.height = Length.Percent(100); catchFill.style.width = 0; catchFill.style.backgroundColor = C("#a77bf0"); Round(catchFill, 6);

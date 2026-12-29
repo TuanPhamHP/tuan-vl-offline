@@ -483,3 +483,33 @@ Chủ dự án duyệt ngày 27/12/2026, làm ở vòng M7. **Nguồn là VNG**,
 
 - `MatTich99Tests` (7 test): 22 cuốn đúng dải id, cấp 99, bốn dòng 22/1/22/22 theo chỗ của Bí Điển, 3 trang, chiêu chủ động Bí Điển; mang cuốn thành 10 cộng 150 năm tiềm năng, Phá Địch 100, Vô Cụ 100, không cộng dòng Bí Điển, thành 1 cộng 60, 10, 10; cấp đeo 99 và thứ bậc; auto sim mang [Siêu] trên Bí Điển; đổi ở Nhà Sưu Tầm đủ và thiếu; mua mảnh ở Tụ Bảo Trai; Lương Sơn khoảng 10% qua 200.000 lần gieo.
 - Sim 7 giờ trước và sau trên cùng gốc 531654c giống từng byte trừ cột thời gian chạy thật. Lương Sơn 10% không làm lệch vì trong 7 giờ sim chưa vào Lương Sơn. Lần gieo túi vẫn rút đúng một số từ `MtRng` như trước, nên khi sim dài có vào Lương Sơn thì chỉ phần túi nhận được (và cuốn trung cấp nếu mở túi) khác đi. Tâm pháp [Siêu] cũng không làm lệch vì auto chỉ có sách cấp 99 khi người chơi tự đổi, mà auto không đổi sách.
+
+## 13. Ủy thác luyện mật tịch
+
+Chủ dự án giao và chốt ngày 29/12/2026: "Khi người dùng đang có thời gian của Bạch Câu Hoàn, ngồi luyện mật tịch và thoát (đóng, tab ẩn, tắt tab) thì sẽ duy trì luyện mật tịch cho đến khi hết thời gian Bạch Câu Hoàn hoặc mật tịch luyện xong. Trong thời gian ủy thác không tích lũy thêm tu vi." Server JX2 không có luật này, nên mọi chi tiết dưới đây là luật của game.
+
+### 13.1 Luật
+
+- **Khi nào là ủy thác.** Đang tọa thiền (luyện mật tịch ở ô chính hay ô phụ, hoặc luyện tầng Chân Võ) mà rời game (đóng game, tắt tab), hoặc ẩn tab. Lúc mở lại game, hay lúc tab hiện lại, game luyện bù khoảng vắng mặt. Khoảng game không chạy ngắn hơn `Jx2Books.AWAY_GAP` (3 giây) coi như khung chậm, không tính [Đ].
+- **Thời gian.** Mỗi giây ngồi lúc vắng mặt tiêu một giây quỹ ủy thác của Bạch Câu Hoàn, theo đúng thứ tự chạy bù auto: quỹ Tiên Đơn, quỹ Đại, rồi quỹ thường (`Game.SpendOffline`). Vắng mặt lâu hơn thời gian còn lại thì chỉ luyện bằng thời gian còn lại, tối đa `Economy.OFFLINE_MAX` (24 giờ) mỗi lần như chạy bù auto. Chỉ trừ đúng phần đã ngồi: dừng sớm vì hết tu vi hay luyện xong thì phần còn lại giữ nguyên.
+- **Luyện như khi ngồi thật.** Mật tịch: cứ `SecPerPoint` giây đổi 1 tu vi thành 1 điểm luyện, đủ điểm thì lên cấp bằng `Jx2Books.LevelUp` với `bookRng` như cũ. Nhân sâm: còn giây nhân sâm thì dùng hệ số ×4, ×2 và trừ giây như khi ngồi thật [Đ]. Tầng Chân Võ: mỗi khung engine (1/18 giây) nạp 1 lịch luyện, đủ NeedExp thì gieo bằng `CvRng`, không tốn tu vi, nhân sâm không có tác dụng, như mục 11.
+- **Dừng** khi hết thời gian Bạch Câu Hoàn, cuốn tới cấp 99 hay tầng tới tối đa, hết tu vi (hay không đủ tu vi một lần cho cấp lớn), hết lịch luyện. Dừng là đứng dậy, như khi ngồi thật. Ngồi hết khoảng vắng mặt mà vẫn còn Bạch Câu Hoàn thì nhân vật vẫn ngồi và luyện tiếp bình thường.
+- **Không có Bạch Câu Hoàn** (quỹ bằng 0, viên chưa bấm Dùng không tính) thì rời game hay ẩn tab là đứng dậy, không luyện.
+- **Tu vi** không tích trong lúc ủy thác: luyện bù không gọi `AddOnline`, khung chạy lúc tab ẩn cũng không gọi.
+- **Auto.** Bật auto là đứng dậy (mục cũ của `TickMeditate`), nên save ghi lúc auto đang bật không bao giờ có trạng thái ngồi; chạy bù auto giữ nguyên luật cũ.
+- **Tab ẩn mà trình duyệt vẫn chạy khung** (bản WebGL hỏi `document.hidden` qua `LkHidden`): mỗi nhịp tọa thiền tiêu dt giây Bạch Câu Hoàn, hết thì đứng dậy; tab hiện lại thì tọa thiền bình thường, không trừ gì. Trước việc này, tab ẩn làm trình duyệt ngừng khung nên tọa thiền chỉ dừng theo, không luyện và không trừ gì; nếu trình duyệt vẫn chạy khung thì tọa thiền chạy tiếp mà không trừ gì và tu vi vẫn tích.
+- **Tụ Linh Hoàn** (Kinh mạch): thời gian ủy thác luyện mật tịch đi qua `SpendOffline` nên cũng tính chân khí theo phút ủy thác như chạy bù auto [Đ].
+
+### 13.2 Save bản 32
+
+`Char.MedOn` (Book.Id của cuốn đang luyện, 0 là không ngồi) và `Char.MedCv` (tầng Chân Võ đang luyện, 0 là luyện mật tịch thường). Ngồi thì ghi, đứng dậy thì xóa (setter của `Game.Meditating`). Nạp save thì `Game` ngồi lại nếu cuốn, tầng đó vẫn luyện được (`MedRestore`). `V31to32` thêm hai trường bằng 0, nên save cũ coi như không ngồi; số dị dạng, âm hay lẻ cũng về 0.
+
+### 13.3 Chỗ cắm
+
+- Lõi: `Sim/Game.UyThacMt.cs` (`MedAwayBegin`, `MedAwayStep`, `MedAwayStop`, `MedAway`, `SetTabHidden`). Luyện bù nhảy thẳng tới mốc điểm hay lần gieo kế tiếp, nên một ngày vắng mặt chỉ vài nghìn vòng.
+- Runtime: `App.Enter` gọi khi mở lại game lúc save đang ngồi; `App.Update` gọi khi khoảng game không chạy dài hơn 3 giây lúc đang ngồi, và đặt `SetTabHidden` mỗi khung. Từ `OFFLINE_MIN` (60 giây) thì hiện bảng chạy bù (`HudCatch`) có tiến độ, nút "Dừng ở đây" (phần chưa chạy không trừ Bạch Câu Hoàn, nhân vật vẫn ngồi) và bảng tổng kết; ngắn hơn thì tính liền và báo một dòng.
+- Tab Mật tịch: đang tọa thiền thì hiện "Còn X Bạch Câu Hoàn: rời game vẫn luyện tiếp." hoặc "Chưa có Bạch Câu Hoàn nên rời game sẽ dừng luyện."
+
+### 13.4 Kiểm
+
+`UyThacMtTests` (8 test): rời game luyện đúng số điểm theo thời gian và qua mốc lên cấp; nhân sâm; dừng khi hết Bạch Câu Hoàn, trừ quỹ Đại trước; dừng khi hết tu vi, cấp 99 và chỉ trừ phần đã ngồi; không có Bạch Câu Hoàn thì không luyện; tab ẩn trừ Bạch Câu Hoàn, hết thì đứng dậy, hiện lại thì không trừ; tầng Chân Võ theo lịch luyện; save ghi trạng thái ngồi, save bản 31 và số dị dạng nạp được. Không chạy sim theo yêu cầu chủ dự án 28/12, vì sim và auto không ngồi tọa thiền.
