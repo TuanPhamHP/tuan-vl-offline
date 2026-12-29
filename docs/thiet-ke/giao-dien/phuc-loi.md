@@ -175,10 +175,22 @@ Agent code dựng theo mục này trong `Runtime/UI/Panels/WelfarePanel.NangDong
 - **Thẻ nổi khi chạm ô quà** dựng ngay trong bảng vì chưa có thành phần chung. Ô thường hiện tên và số chính xác, ô rương hiện thẻ món hàng chung (`GearUi.GoodsCard`). Chạm chỗ khác thì thẻ đóng.
 - **Bản web** hạ tranh hai rương xuống 128 px như các món không bày ở cửa hàng, còn `nguyen_khi`, `diem_luyen` cũng 128 px vì chỉ hiện trong ô quà (`BuildWeb.WebTextures.MaxFor`).
 
+## 6c. Tab Tiêu Linh Thạch (29/12/2026)
+
+Luật và số ở `docs/thiet-ke/phuc-loi.md` mục 3b. Tab thế chỗ ô "Sắp mở" cũ, dựng theo khuôn Năng động, không có tranh mới.
+
+- Cửa sổ cùng cỡ tab Năng động. Hai nút **Mỗi ngày**, **Tháng** trong viền vàng, chấm đỏ riêng từng nút; "Hôm nay đã tiêu / Tháng này đã tiêu" kèm số lớn và icon linh thạch đỏ; dấu hỏi tròn mở thẻ nổi giải thích cái gì được tính; đồng hồ "Làm mới sau 05:12:40" (tab Tháng từ một ngày trở lên là "3 ngày 05:12"); nút **Ngự Các** (ấn `ngu_cac` qua `UiIcons.Dress`) mở quầy linh thạch thường. Màn dọc thì đồng hồ và nút xuống hàng thứ hai.
+- Dải mốc cách đều, phần vàng nội suy theo số đã tiêu; huy hiệu ghi "500", "1.000", mốc từ 10.000 ghi "1 vạn", "2 vạn", "5 vạn", icon linh thạch đỏ thay chữ đơn vị. Dưới dải là dòng "Còn 380 linh thạch tới mốc 1.000" hay "Đã đạt mọi mốc".
+- Tab Mỗi ngày: sáu thẻ dưới sáu huy hiệu như tab Tuần; màn dọc sáu hàng có huy hiệu đầu hàng và vạch dọc vàng.
+- Tab Tháng: chạm huy hiệu đổi mốc, khay quà của mốc đang chọn (dải lụa "Mốc / 2 vạn"), kệ thú hai nhóm bên dưới (máy tính có tên dưới ô), chạm thú hiện thẻ thú (`MountUi.Card`) có nút "Chọn con này". Mốc thú đủ tiền mà chưa chọn thì nút ghi "Chọn thú trước" và tối; bấm nhận thì hỏi lại "Nhận Hoa sen? Chọn rồi không đổi được.". Màn dọc thu huy hiệu xuống 50 cho vừa tám mốc một hàng.
+- Ô quà: ô thú cưỡi đứng đầu (chưa chọn thì dấu hỏi, đủ nhóm thì 1.000 Mảnh Thú Cưỡi), rồi món quý, kinh nghiệm, linh thạch khóa; viền theo phẩm chất món; ô món khóa có ổ khóa nhỏ vẽ bằng code ở góc trên trái.
+- Màu cấp: sáu mốc ngày dùng màu tab Tuần; tám mốc tháng thêm hồng đào `#ff6fb5` và đỏ son `#ff4d4d` cho hai mốc thú.
+
 ## 7. Chưa chốt
 
 - Tên và lời dẫn cho icon kinh nghiệm, rương Phúc Lợi: đây là icon hệ thống, không phải món đồ, nên không đặt tên hài (giữ "Kinh nghiệm", "Phúc Lợi"). Nếu sau này thành vật phẩm thật thì bổ sung.
-- Các phúc lợi sau (tab "Sắp mở"): chưa thiết kế.
+- Các phúc lợi sau: chưa thiết kế. Ô "Sắp mở" của cột tab đã nhường cho Tiêu Linh Thạch (29/12/2026).
+- Tab Tiêu Linh Thạch (29/12/2026) chưa có tranh riêng: lời dẫn "Ngự Các ghi sổ từng viên. Tiêu càng nhiều, Các chủ càng thấy áy náy mà biếu lại." là câu tạm của agent thiết kế; kệ thú cưỡi dùng icon thú gốc, ô "Chọn thú" dùng dấu hỏi chữ thay tranh; chưa có nút "Nhận hết" cho tab này. Chờ agent thiết kế xem lại và soi trên DevShot (chưa chụp theo yêu cầu chủ dự án 29/12/2026).
 
 ### Bản Unity đã dựng (19/12/2026) còn làm gần đúng những chỗ sau
 

@@ -23,13 +23,13 @@ namespace LacKiem.Runtime.UI
     {
         public override string Id => "welfare";
         public override string Title => "Phúc Lợi";
-        public override float Width => Tab == TAB_ND ? ND_W : 1080;
+        public override float Width => Tab == TAB_ND || Tab == TAB_TLT ? ND_W : 1080;
         public override bool Themed => true;
         public override bool SheetFill => true;
         public override bool Dense => true;
         public override bool RenderOnRev => false;
         /// <summary>Dạng tờ là cửa sổ gọn giữa màn (640 × 344 px CSS khi một đơn vị tờ là 0,8 px); màn dọc thì rộng theo màn</summary>
-        public override Vector2 SheetBox => Tall ? new Vector2(0, Tab == TAB_ND ? ND_TH : S_TH) : new Vector2(S_W, S_H);
+        public override Vector2 SheetBox => Tall ? new Vector2(0, Tab == TAB_ND || Tab == TAB_TLT ? ND_TH : S_TH) : new Vector2(S_W, S_H);
 
         const float S_W = 800, S_H = 430, S_TH = 690, H = 372;
         /// <summary>Khung máy tính dùng cùng bố cục, mọi số đo và cỡ chữ nhân hệ số này</summary>
@@ -74,12 +74,13 @@ namespace LacKiem.Runtime.UI
             lastSecs = -1; lastFill = -1; lastPhase = -1; lastReady = -1; lastT = Time.unscaledTime;
 
             var root = GearUi.El(); root.style.alignItems = Align.Stretch; root.style.flexDirection = tall ? FlexDirection.Column : FlexDirection.Row;
-            if (Tab == TAB_ND && !g.NdOpen) Tab = TAB_ONLINE;
-            if (sheet) { root.style.flexGrow = 1; root.style.flexShrink = 1; root.style.minHeight = 0; } else root.style.height = Tab == TAB_ND ? ND_H : U(H);
+            if ((Tab == TAB_ND && !g.NdOpen) || (Tab == TAB_TLT && !g.TltOpen)) Tab = TAB_ONLINE;
+            if (sheet) { root.style.flexGrow = 1; root.style.flexShrink = 1; root.style.minHeight = 0; } else root.style.height = Tab == TAB_ND || Tab == TAB_TLT ? ND_H : U(H);
             root.Add(TabBar(g, tall));
-            // Tab Năng động: khung riêng (WelfarePanel.NangDong.cs), Frame của Quà Online thôi chạy
-            if (Tab == TAB_ND) { cards = null; fill = null; root.Add(NdView(g, sheet, tall)); Body.Add(root); NdFrame(g); return; }
-            ndMiles = null;
+            // Tab Năng động, Tiêu Linh Thạch: khung riêng (WelfarePanel.NangDong.cs, WelfarePanel.TieuLt.cs), Frame của Quà Online thôi chạy
+            if (Tab == TAB_ND) { cards = null; fill = null; tltMiles = null; root.Add(NdView(g, sheet, tall)); Body.Add(root); NdFrame(g); return; }
+            if (Tab == TAB_TLT) { cards = null; fill = null; ndMiles = null; root.Add(TltView(g, sheet, tall)); Body.Add(root); TltFrame(g); return; }
+            ndMiles = null; tltMiles = null;
 
             var main = GearUi.El(); main.style.flexGrow = 1; main.style.flexShrink = 1; main.style.flexBasis = 0; main.style.minWidth = 0; main.style.minHeight = 0;
             main.style.alignItems = Align.Stretch;
@@ -119,15 +120,15 @@ namespace LacKiem.Runtime.UI
 
         /* =================== Cột tab mục =================== */
 
-        /// <summary>Tab đang mở: Quà Online hay Năng động (giữ qua các lần mở bảng)</summary>
-        public const int TAB_ONLINE = 0, TAB_ND = 1;
+        /// <summary>Tab đang mở: Quà Online, Năng động hay Tiêu Linh Thạch (giữ qua các lần mở bảng)</summary>
+        public const int TAB_ONLINE = 0, TAB_ND = 1, TAB_TLT = 2;
         public static int Tab;
-        VisualElement ndTabDot;
+        VisualElement ndTabDot, tltTabDot;
 
         /// <summary>
         /// Tab các phúc lợi: cột đứng bên trái, màn dọc là hàng ngang trên cùng. Tab đang chọn nền vàng mờ, viền vàng sẫm, vạch sáng bên
-        /// trái; chấm đỏ khi có quà chờ nhận. Quà Online, Năng động (mở từ cấp NangDong.OPEN_LVL, chưa tới thì hiện ổ khóa và cấp mở),
-        /// tab cuối hiện ổ khóa và "Sắp mở", không bấm được.
+        /// trái; chấm đỏ khi có quà chờ nhận. Quà Online, Năng động (mở từ cấp NangDong.OPEN_LVL), Tiêu Linh Thạch (thế chỗ ô "Sắp mở" cũ,
+        /// mở từ cấp TieuLinhThach.OPEN_LVL); tab chưa tới cấp thì hiện ổ khóa và cấp mở, không bấm được.
         /// </summary>
         VisualElement TabBar(Game g, bool row)
         {
@@ -136,7 +137,7 @@ namespace LacKiem.Runtime.UI
             else { box.style.width = U(TAB_W); box.style.marginRight = U(8); box.style.paddingRight = U(8); box.style.borderRightWidth = 1; box.style.borderRightColor = Theme.Col(Theme.LINE); }
             for (int i = 0; i < 3; i++)
             {
-                bool locked = i == 2 || (i == TAB_ND && !g.NdOpen), on = !locked && i == Tab;
+                bool locked = (i == TAB_ND && !g.NdOpen) || (i == TAB_TLT && !g.TltOpen), on = !locked && i == Tab;
                 var b = GearUi.El(); b.style.height = U(36); b.style.flexDirection = FlexDirection.Row; b.style.justifyContent = Justify.Center; b.style.alignItems = Align.Center;
                 Radius(b, U(2));
                 if (row) { b.style.flexGrow = 1; b.style.flexBasis = 0; if (i > 0) b.style.marginLeft = U(6); } else if (i > 0) b.style.marginTop = U(7);
@@ -150,17 +151,18 @@ namespace LacKiem.Runtime.UI
                         var bar = GearUi.El(); Abs(bar, 0, U(6), null, U(6)); bar.style.width = U(3); bar.style.backgroundColor = Theme.Col(GOLD); b.Add(bar);
                     }
                     else { b.style.backgroundColor = Theme.Col("#0d191d"); GearUi.Bd(b, Theme.Col("#2c4048")); }
-                    var l = Lbl(i == TAB_ONLINE ? "Quà Online" : "Năng động", F(15), on ? "#fff6d8" : Theme.TX2, true); l.style.whiteSpace = WhiteSpace.NoWrap; b.Add(l);
+                    // "Tiêu Linh Thạch" dài hơn hai tên kia: chữ nhỏ hơn một bậc để vừa cột tab
+                    var l = Lbl(i == TAB_ONLINE ? "Quà Online" : i == TAB_ND ? "Năng động" : "Tiêu Linh Thạch", F(i == TAB_TLT ? 13 : 15), on ? "#fff6d8" : Theme.TX2, true); l.style.whiteSpace = WhiteSpace.NoWrap; b.Add(l);
                     var dot = GearUi.El(); Abs(dot, null, U(4), U(5)); dot.style.width = dot.style.height = U(8); Radius(dot, U(4));
                     dot.style.backgroundColor = Theme.Col(Theme.NG); dot.style.display = DisplayStyle.None; b.Add(dot);
-                    if (i == TAB_ONLINE) tabDot = dot; else ndTabDot = dot;
+                    if (i == TAB_ONLINE) tabDot = dot; else if (i == TAB_ND) ndTabDot = dot; else tltTabDot = dot;
                     int k = i; b.AddManipulator(new Clickable(() => { if (Tab == k) return; Tab = k; Host.Refresh(); }));
                 }
                 else
                 {
                     b.style.backgroundColor = Theme.Col("#0d191d"); GearUi.Bd(b, Theme.Col("#1f3036"));
                     var ic = new HudIcon("padlock"); ic.style.width = ic.style.height = U(13); ic.style.marginRight = U(5); ic.Paint(Theme.Col(Theme.TX4), Theme.Col(Theme.TX4)); b.Add(ic);
-                    var l = Lbl(i == TAB_ND ? $"Năng động, cấp {Fmt.Num(NangDong.OPEN_LVL)}" : "Sắp mở", F(13), Theme.TX4); l.style.whiteSpace = WhiteSpace.NoWrap; b.Add(l);
+                    var l = Lbl(i == TAB_ND ? $"Năng động, cấp {Fmt.Num(NangDong.OPEN_LVL)}" : $"Tiêu Linh Thạch, cấp {Fmt.Num(TieuLinhThach.OPEN_LVL)}", F(i == TAB_TLT ? 12 : 13), Theme.TX4); l.style.whiteSpace = WhiteSpace.NoWrap; b.Add(l);
                 }
                 box.Add(b);
             }
@@ -573,8 +575,9 @@ namespace LacKiem.Runtime.UI
         public override void Frame(Game g)
         {
             if (Tab == TAB_ND) { NdFrame(g); return; }
+            if (Tab == TAB_TLT) { TltFrame(g); return; }
             if (cards == null || fill == null) return;
-            if (ndTabDot != null) { bool nd = g.NdReady() > 0; if ((ndTabDot.style.display == DisplayStyle.Flex) != nd) ndTabDot.style.display = nd ? DisplayStyle.Flex : DisplayStyle.None; }
+            Dot(ndTabDot, g.NdReady() > 0); Dot(tltTabDot, g.TltReady() > 0);
             // Đổi phái thì màu nhấn đổi: dựng lại khung (hiếm khi xảy ra lúc bảng đang mở)
             if (g.C.Sect != sect) { Host.Refresh(); return; }
             float now = Time.unscaledTime, dt = Mathf.Clamp(now - lastT, 0, 0.1f); lastT = now;

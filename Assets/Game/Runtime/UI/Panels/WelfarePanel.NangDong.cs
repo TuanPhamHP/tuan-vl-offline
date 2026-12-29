@@ -76,7 +76,7 @@ namespace LacKiem.Runtime.UI
         VisualElement ndRoot, ndFill, ndTip, ndScrim, ndDotDay, ndDotWeek; Label ndPts, ndDoneTxt;
         double ndPtsShown = -1; int ndDoneShown = -1, ndSel = -1; float ndNext, ndLast, ndScrollY; bool ndTlNull;
 
-        public override void OnOpen(Game g) { base.OnOpen(g); ndSel = DevSel; ndScrollY = 0; }
+        public override void OnOpen(Game g) { base.OnOpen(g); ndSel = DevSel; ndScrollY = 0; tltSel = TltDevSel; System.Array.Clear(tltPick, 0, tltPick.Length); }
 
         VisualElement NdView(Game g, bool sheet, bool tall)
         {
@@ -252,9 +252,12 @@ namespace LacKiem.Runtime.UI
         /// Khay quà dưới dải mốc: dải lụa màu cấp ghi "Mốc / 70" ở góc trái, hàng ô quà căn giữa (ấn son đè lên khi đã nhận), nút bên phải;
         /// màn dọc thì nút xuống dòng, rộng hết khay. Mũi nhọn ở mép trên chỉ vào huy hiệu đang chọn. Nội dung theo mốc do NdFillTray đặt
         /// </summary>
-        VisualElement NdTrayEl(bool tall)
+        VisualElement NdTrayEl(bool tall) => TrayEl(tall, out ndTray, NdClaimAt);
+
+        /// <summary>Khay quà dùng chung cho tab Ngày của Năng động và tab Tháng của Tiêu Linh Thạch: box là khay vừa dựng, claim chạy khi bấm nút</summary>
+        VisualElement TrayEl(bool tall, out NdBox box, System.Action<NdBox> claim)
         {
-            var d = nd; var bx = ndTray = new NdBox();
+            var d = nd; var bx = box = new NdBox();
             var t = Row(); t.style.flexShrink = 0; t.style.minHeight = d.Tray; t.style.alignItems = Align.Center;
             float padL = d.RibL + d.RibW + (tall ? 7 : d == ND_DESK ? 14 : 9);
             t.style.paddingLeft = padL; t.style.paddingRight = tall ? 8 : d == ND_DESK ? 16 : 10;
@@ -279,7 +282,7 @@ namespace LacKiem.Runtime.UI
             bx.Zone.Add(bx.Cells);
             bx.Seal = SealOf(d.Seal, d.FSeal); bx.Zone.Add(bx.Seal);
             t.Add(bx.Zone);
-            bx.B = GoldButton(() => NdClaimAt(bx), d.BtnH, d.FBtn, d.FDone);
+            bx.B = GoldButton(() => claim(bx), d.BtnH, d.FBtn, d.FDone);
             if (tall) bx.B.Foot.style.marginTop = 6;
             else { bx.B.Foot.style.width = d.BtnW; bx.B.Foot.style.marginLeft = d.Gap * 2; }
             t.Add(bx.B.Foot);
@@ -432,6 +435,13 @@ namespace LacKiem.Runtime.UI
                 var r = Row(); r.Add(Lbl(name, nd.FBase, Theme.TX2)); var num = Lbl(Fmt.Num(v), nd.FBase + 2, "#ffffff", true); num.style.marginLeft = 8; r.Add(num); tip.Add(r);
                 if (locked) tip.Add(Lbl("Chưa mở Tiểu Thế Giới nên chưa nhận được.", nd.FSmall, Theme.TX4));
             }
+            NdTipPlace(at, tip);
+        }
+
+        /// <summary>Đặt thẻ nổi tip cạnh phần tử at trong khung ndRoot (tab Năng động và Tiêu Linh Thạch dùng chung); chạm thẻ thì đóng</summary>
+        void NdTipPlace(VisualElement at, VisualElement tip)
+        {
+            var root = ndRoot;
             tip.style.position = Position.Absolute; tip.pickingMode = PickingMode.Position; tip.AddManipulator(new Clickable(NdTipHide));
             // Đặt sau lượt bố cục đầu tiên (cần cỡ thẻ): trên ô nếu đủ chỗ, không thì dưới ô; kẹp trong khung
             var wb = at.worldBound; var top = root.WorldToLocal(new Vector2(wb.center.x, wb.yMin)); var bot = root.WorldToLocal(new Vector2(wb.center.x, wb.yMax));
@@ -520,7 +530,7 @@ namespace LacKiem.Runtime.UI
             int rd = 0, rw = 0;
             for (int i = 0; i < NangDong.DAY.Length; i++) if (g.NdState(false, i) == NangDong.READY) rd++;
             for (int i = 0; i < NangDong.WEEK.Length; i++) if (g.NdState(true, i) == NangDong.READY) rw++;
-            Dot(ndDotDay, rd > 0); Dot(ndDotWeek, rw > 0); Dot(ndTabDot, rd + rw > 0); Dot(tabDot, g.WelfareReady() > 0);
+            Dot(ndDotDay, rd > 0); Dot(ndDotWeek, rw > 0); Dot(ndTabDot, rd + rw > 0); Dot(tabDot, g.WelfareReady() > 0); Dot(tltTabDot, g.TltReady() > 0);
 
             double pts = week ? g.NdWeekPoints() : g.NdPoints();
             if (pts != ndPtsShown)
