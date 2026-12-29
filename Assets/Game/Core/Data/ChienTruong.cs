@@ -1,5 +1,5 @@
 // Chiến trường Tống Liêu, trận chính Nhạn Môn Quan (docs/thiet-ke/chien-truong.md, chủ dự án duyệt 24/12/2026). Số gốc lấy từ script
-// server JX2 (script/newbattles/mainbattle, bản đồ 884 "Nhạn Môn Rực Lửa"), thu về trận 20 phút, phe người chơi 20 người (người chơi và
+// server JX2 (script/newbattles/mainbattle, bản đồ 884 "Nhạn Môn Rực Lửa"), thu về trận 15 phút, phe người chơi 20 người (người chơi và
 // 19 bot), phe địch 25 bot, 3 trận mỗi ngày tự mở.
 using System;
 using LacKiem.Core;
@@ -15,8 +15,8 @@ namespace LacKiem.Data
         /// <summary>Số trận mỗi ngày (giờ Việt Nam), đếm trong Char.Mats bằng K_DAY, K_N</summary>
         public const int DAILY = 3;
         public const string K_DAY = "ct_ngay", K_N = "ct_luot";
-        /// <summary>Chuẩn bị và giao chiến (giây): JX2 15 phút và 45 phút, ở đây 1 phút và 19 phút</summary>
-        public const double READY = 60, FIGHT = 19 * 60;
+        /// <summary>Chuẩn bị và giao chiến (giây): JX2 15 phút và 45 phút, ở đây 1 phút và 14 phút (chủ dự án chốt 29/12/2026, trước 19 phút)</summary>
+        public const double READY = 60, FIGHT = 14 * 60;
         /// <summary>Số bot phe người chơi (cộng người chơi là 20) và phe địch</summary>
         public const int ALLY_N = 19, FOE_N = 25;
         /// <summary>Cấp bot so với người chơi: phe ta trừ 3 tới cộng 1, phe địch trừ 1 tới cộng 3 (phe địch vừa đông vừa nhỉnh cấp)</summary>
@@ -87,6 +87,13 @@ namespace LacKiem.Data
         public static double HuanChuong(int res) => res > 0 ? HC_WIN : HC_LOSE;
         /// <summary>Khóa c.Mats: ngày (Economy.DayOf) đã nhận kinh nghiệm chiến trường</summary>
         public const string K_XP = "ct_kn";
+        /// <summary>
+        /// Linh thạch theo hạng điểm cá nhân lúc hết trận chính (Game.BfRank, xếp chung hai phe; chủ dự án chốt 29/12/2026): hạng 1 RANK_LST_1,
+        /// hạng 2–5 RANK_LST_5, hạng 6–10 RANK_LST_10; chỉ RANK_LST_TIMES lượt đầu trong ngày (lượt đếm lúc vào trận, K_N)
+        /// </summary>
+        public const double RANK_LST_1 = 50, RANK_LST_5 = 30, RANK_LST_10 = 15;
+        public const int RANK_LST_TIMES = 2;
+        public static double RankLsT(int rank) => rank == 1 ? RANK_LST_1 : rank >= 2 && rank <= 5 ? RANK_LST_5 : rank >= 6 && rank <= 10 ? RANK_LST_10 : 0;
         /// <summary>
         /// Kinh nghiệm JX2 thưởng thêm ở lần nhận thưởng đầu tiên trong ngày của trận chính (sign_up_npc.lua get_all_award: nGetExpAwardCount &lt; 1
         /// thì ModifyExp(5000000) sau phần kinh nghiệm trận); quy theo cấp bằng WorldBoss.Xp, không nhân Quân Công Chương như server (chủ dự án chốt

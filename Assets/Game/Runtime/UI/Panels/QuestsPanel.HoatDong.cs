@@ -721,6 +721,13 @@ namespace LacKiem.Runtime.UI
             double hcWin = LatVat.QC_HC_WIN[0] + LatVat.KSG_HC * LatVat.KsgRate(0, true);
             if (hcWin > 0) end.Gifts.Add(GoodsGift(VanSuc.HUAN_CHUONG, hcWin));
             r.Add(end);
+            // Linh thạch theo hạng điểm cá nhân lúc hết trận (ChienTruong.RankLsT), chỉ vài lượt đầu trong ngày (Game.EndBattle)
+            var rk = new GiftGroup { Title = "Theo hạng", Note = $"{Fmt.Num(ChienTruong.RANK_LST_TIMES)} trận đầu mỗi ngày" };
+            foreach (var (lab, v) in new[] { ("Hạng 1", ChienTruong.RANK_LST_1), ("Hạng 2–5", ChienTruong.RANK_LST_5), ("Hạng 6–10", ChienTruong.RANK_LST_10) })
+            {
+                var gf = GiftOf(ItemArt.LinhThach, "Linh thạch", v, BD_LST, GLOW_LST); gf.Note = lab; rk.Gifts.Add(gf);
+            }
+            r.Add(rk);
             // Quân Công Chương chọn trước ở NPC báo danh (Game.QcChoose): hết trận tự trừ một cái
             var qc = new GiftGroup { Title = "Quân Công Chương", Note = "chọn ở NPC báo danh" };
             for (int k = 1; k < LatVat.QC.Length; k++) qc.Gifts.Add(GoodsGift(LatVat.QC[k], 1));

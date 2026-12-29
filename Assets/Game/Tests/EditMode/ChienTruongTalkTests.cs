@@ -59,7 +59,7 @@ namespace LacKiem.Tests
             // Thông báo và lời NPC chép từ server
             Assert.IsTrue(r.Any(x => x.Kind == "he" && x.Text == ChienTruongTalk.SYS_START), "thiếu câu khai chiến của server");
             Assert.IsTrue(r.Any(x => x.Kind == "npc" && x.Who == ChienTruongTalk.MARSHAL_TONG && x.Chan == ChienTruongTalk.CH_SIDE), "chủ soái phe Tống không nói lúc khai chiến");
-            Assert.GreaterOrEqual(r.Count(x => x.Kind == "he" && x.Text.StartsWith("Điểm tích lũy công cộng", StringComparison.Ordinal)), 5, "thiếu thông báo điểm mỗi 3 phút");
+            Assert.GreaterOrEqual(r.Count(x => x.Kind == "he" && x.Text.StartsWith("Điểm tích lũy công cộng", StringComparison.Ordinal)), (int)(ChienTruong.FIGHT / ChienTruongTalk.SCORE_EVERY), "thiếu thông báo điểm mỗi 3 phút");
             Assert.IsTrue(r.Any(x => x.Kind == "he" && x.Text == ChienTruongTalk.SYS_END), "thiếu câu hết trận");
             // Chỉ huy phe người chơi hô khai chiến trên kênh phe, rồi hô theo diễn biến
             Assert.IsTrue(r.Any(x => x.Kind == "lenh" && x.Key == "khai" && x.Cmd && x.Mine && x.Chan == ChienTruongTalk.CH_SIDE), "chỉ huy phe ta không hô khai chiến");

@@ -1,4 +1,4 @@
-// Chiến trường Tống Liêu, trận chính Nhạn Môn Quan (docs/thiet-ke/chien-truong.md), vòng 1: một trận 20 phút trên bản đồ Chiến trường
+// Chiến trường Tống Liêu, trận chính Nhạn Môn Quan (docs/thiet-ke/chien-truong.md), vòng 1: một trận 15 phút (1 chuẩn bị, 14 giao chiến) trên bản đồ Chiến trường
 // chính, phe người chơi 20 người (người chơi và 19 bot đồng đội Kind "ally"), phe địch 25 bot (Kind "bf", nằm trong Mobs để chiêu của phe
 // ta trúng, phát chiêu bằng FoeResolve nên đạn, vùng của chúng trúng người chơi và đồng đội). Bot lấy từ 100 người chơi ảo giang hồ.
 // Mỗi phe đứng ở lối ra hậu doanh của mình, quanh đó là vùng hòa bình; chết thì chờ ChienTruong.REVIVE giây rồi dậy ở đó, không mất gì.
@@ -311,6 +311,18 @@ namespace LacKiem.Sim
             }
             Log($"Thưởng chiến trường: {Js.Grp(aw.Pts)} điểm tích lũy, {Js.Grp(merit)} công trạng" + (xp > 0 ? $", {Js.Grp(xp)} kinh nghiệm" : "") + $", {Js.Grp(hc + hcK)} Huân chương anh hùng"
                 + (qc > 0 ? $" (dùng {ItemLooks.Goods(LatVat.QC[qc]).Name})" : "") + $" (tích cực {Js.Grp(Math.Min(ChienTruong.ACT_MAX, b.Act))}%).", "good");
+            // Linh thạch theo hạng điểm cá nhân, chỉ ChienTruong.RANK_LST_TIMES lượt đầu trong ngày (chủ dự án chốt 29/12/2026)
+            int rank = BfRank(out int nPeople);
+            if (c.Mats[ChienTruong.K_DAY] == day && c.Mats[ChienTruong.K_N] <= ChienTruong.RANK_LST_TIMES)
+            {
+                double lst = ChienTruong.RankLsT(rank);
+                if (lst > 0)
+                {
+                    c.LsT += lst; Emit(new LootEvent { Kind = "stone", Text = Js.Grp(lst) + " linh thạch", N = lst, Q = 4 });
+                    Log($"Xếp hạng {Js.Grp(rank)}/{Js.Grp(nPeople)} điểm cá nhân: thưởng {Js.Grp(lst)} linh thạch.", "good");
+                }
+                else Log($"Xếp hạng {Js.Grp(rank)}/{Js.Grp(nPeople)} điểm cá nhân, chưa vào top 10 nên không có linh thạch.", "info");
+            }
 
             BfClear(); Enter(b.BackMap, b.BackAt); if (Dead) { Player.State = "idle"; Player.Hp = Player.St.HpMax; }
             if (xp > 0) GainXp(xp);

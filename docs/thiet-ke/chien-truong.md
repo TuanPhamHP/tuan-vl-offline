@@ -5,7 +5,7 @@ Bản đề xuất ngày 24/12/2026, **chờ chủ dự án duyệt** ở trang 
 ## 1. Yêu cầu của chủ dự án (24/12/2026)
 
 - Chỉ làm chiến trường chính, không làm ba trận phụ (Thôn trang, Thảo cốc, Pháo đài).
-- Mở 3 lần mỗi ngày, mỗi trận 20 phút, không có khung giờ: người chơi tự mở lúc nào cũng được.
+- Mở 3 lần mỗi ngày, mỗi trận 15 phút (từ 29/12/2026, trước 20 phút), không có khung giờ: người chơi tự mở lúc nào cũng được.
 - Phe người chơi 20 người, gồm người chơi và 19 bot. Phe địch 25 bot.
 
 ## 2. Luật gốc của JX2
@@ -47,7 +47,8 @@ Toàn bộ chi tiết và nguồn dòng nằm trong báo cáo đọc script lưu
 
 ## 5. Đề xuất: một trận 20 phút
 
-- 1 phút chuẩn bị trong hậu doanh, 19 phút giao chiến. Hạ Nguyên soái thì thắng ngay; hết giờ so điểm công cộng.
+- 1 phút chuẩn bị trong hậu doanh, 14 phút giao chiến (chủ dự án chốt 29/12/2026 rút trận còn 15 phút; trước là 19 phút giao chiến). Hạ Nguyên soái thì thắng ngay; hết giờ so điểm công cộng.
+- Linh thạch theo hạng điểm cá nhân lúc hết trận, xếp chung hai phe (chủ dự án chốt 29/12/2026): hạng 1 được 50, hạng 2–5 được 30, hạng 6–10 được 15 linh thạch không khóa; chỉ hai lượt đầu trong ngày (lượt đếm lúc vào trận). Số ở `ChienTruong.RankLsT`, trao trong `Game.EndBattle`, thẻ chiến trường ở tab Hoạt động có nhóm quà "Theo hạng".
 - Bản đồ `jx884` theo bố cục JX2: hậu doanh hòa bình, lối ra hậu doanh và trung doanh (hồi đầy khi ra), ngự đạo có tiễn tháp, ba hỏa pháo (khẩu giữa trung lập vì không có trận Pháo đài). Bỏ tiền doanh.
 - Lính thu theo số người: mỗi phe 10 lính, 3 Hiệu úy, 2 Đô thống, máu NPC chia 10 (JX2 tính cho 200 người mỗi phe).
 - Chuỗi tướng đúng ngưỡng JX2 với số người thật của mỗi phe (20 và 25), máu chia 10.

@@ -1,5 +1,5 @@
 // Chiến trường Tống Liêu vòng 1 (docs/thiet-ke/chien-truong.md): điều kiện vào, vào trận với 19 bot phe mình và 25 bot phe địch, lúc
-// chuẩn bị không ai đánh được ai, giao chiến đủ 19 phút rồi về chỗ cũ, ba trận mỗi ngày, thoát game giữa trận thì lần sau đứng ở thành.
+// chuẩn bị không ai đánh được ai, giao chiến đủ 14 phút rồi về chỗ cũ, ba trận mỗi ngày, thoát game giữa trận thì lần sau đứng ở thành.
 using System.Linq;
 using LacKiem.Bot;
 using LacKiem.Core;
@@ -82,7 +82,7 @@ namespace LacKiem.Tests
             Assert.AreEqual(back, g.Map.Def.Id, "hết trận phải về chỗ cũ");
             Assert.AreEqual(0, g.Allies.Count, "bot phe mình phải rời đi khi hết trận");
             Assert.IsFalse(g.Mobs.Any(m => m.Kind == "bf"), "bot phe địch phải rời đi khi hết trận");
-            Assert.Greater(seenDead, 0, "hai phe bot không đánh gục được ai trong 19 phút");
+            Assert.Greater(seenDead, 0, "hai phe bot không đánh gục được ai trong 14 phút");
             Assert.IsTrue(ended, "thiếu dòng kết quả trận");
         }
 
@@ -124,6 +124,30 @@ namespace LacKiem.Tests
             var cp = ChienTruong.CampOf(g.Bf.Side);
             Assert.Less(System.Math.Sqrt((p.X - cp.X) * (p.X - cp.X) + (p.Y - cp.Y) * (p.Y - cp.Y)), ChienTruong.PEACE_R, "phải dậy ở hậu doanh");
             Assert.AreEqual(xp, g.C.Xp, "chết ở chiến trường không mất kinh nghiệm");
+        }
+
+        [Test]
+        public void LinhThachTheoHangHaiTranDau()
+        {
+            // Chủ dự án chốt 29/12/2026: hạng 1 được 50, hạng 2–5 được 30, hạng 6–10 được 15 linh thạch; chỉ hai lượt đầu trong ngày
+            Assert.AreEqual(50, ChienTruong.RankLsT(1)); Assert.AreEqual(30, ChienTruong.RankLsT(2)); Assert.AreEqual(30, ChienTruong.RankLsT(5));
+            Assert.AreEqual(15, ChienTruong.RankLsT(6)); Assert.AreEqual(15, ChienTruong.RankLsT(10)); Assert.AreEqual(0, ChienTruong.RankLsT(11));
+            var c = Chars.SimChar("Thử", BotConfig.DefaultBot()); c.Lvl = 45; c.Sect = "vodang"; c.Branch = "daogia"; c.Side = Points.SIDE_TONG;
+            c.Skills = new JsMap<double> { [Skills.Basic("vodang", "daogia").Id] = 1 };
+            var g = new Game(c, 11); g.Enter(World.HubOf(ChienTruong.MAP)); g.Refresh();
+            // pts: điểm cá nhân người chơi; bots: số bot có điểm cao hơn người chơi (hạng = bots + 1)
+            double Fight(double pts, int above)
+            {
+                Assert.IsTrue(g.EnterBattle()); var b = g.Bf;
+                b.BotPts.Clear(); int k = 0; foreach (var a in g.Allies) if (k < above) { b.BotPts[a.Id] = pts + 100; k++; }
+                Assert.AreEqual(above, k, "đủ bot phe ta để xếp trên người chơi");
+                b.Pts = pts; b.Phase = "fight"; b.T = ChienTruong.FIGHT; b.PubMine = 500; b.PubTheirs = 100; b.Act = 100;
+                double l0 = g.C.LsT; g.Tick(DT); Assert.IsNull(g.Bf, "hết giờ phải kết thúc trận"); g.Events.Clear();
+                return g.C.LsT - l0;
+            }
+            Assert.AreEqual(50, Fight(300, 0), "lượt 1, hạng 1");
+            Assert.AreEqual(30, Fight(300, 3), "lượt 2, hạng 4");
+            Assert.AreEqual(0, Fight(300, 0), "lượt 3 không còn thưởng theo hạng");
         }
     }
 }
