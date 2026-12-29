@@ -35,15 +35,17 @@ namespace LacKiem.Sim
         /// Giá thị trường chưa tính cường hóa (đồng): Tàng Kiếm Hoàng Kim, bộ Lương Sơn, Thái Hư Huyễn, Cửu Thiên Huyền theo giá chủ dự án đặt
         /// (GiaCho.GameVangOf); đồ Tàng Kiếm 5x, 7x, đồ quý boss Tàng Kiếm, Thần binh theo giá chợ VNG chia 10 (GiaCho.VangOf, FromVng); Kim Xà theo
         /// giá túi Ngự Các (GiaCho.KxVang); mọi món theo bộ khác theo GiaCho.SetGameOf (trang sức dưỡng thành Hào Hiệp Giới, Bội cũng vậy, không
-        /// theo giá túi Kim Xà); đồ ngẫu nhiên phẩm 3 trở xuống giữ công thức cũ: giá thương nhân × PRICE_K × 1,2, Cực phẩm × RARE_K
+        /// theo giá túi Kim Xà); đồ ngẫu nhiên phẩm 3 trở xuống giữ công thức cũ: giá thương nhân × PRICE_K × 1,2, Cực phẩm × RARE_K. Đồ ngẫu
+        /// nhiên (kể cả Thần binh ngẫu nhiên) nhân thêm hệ số theo độ hợp dòng của nhánh hưởng lợi nhất (GearBrain.PriceK, chủ dự án chốt
+        /// 29/12/2026: ×0,3 lệch hệ, ×1 dùng tạm, ×3 đúng hệ); đồ quý boss Tàng Kiếm giữ giá đặt theo ô
         /// </summary>
         public static double MarketBase(Item it)
         {
             if (KimXa.Is(it) && !KimXa.IsHaoHiep(KimXa.Piece(it.T))) return GiaCho.Vang(GiaCho.KxVang());
             var t = it?.T != null ? Jx2Items.Get(it.T) : null;
             double gv = GiaCho.GameVangOf(it, t); if (gv > 0) return GiaCho.Vang(gv);
-            double v = GiaCho.VangOf(it, t);
-            return v > 0 ? GiaCho.FromVng(v) : Items.SellPrice(it) * GiangHo.PRICE_K * 1.2 * (it.Q >= 3 ? GiangHo.RARE_K : 1);
+            double v = GiaCho.VangOf(it, t), k = t != null && GiaCho.IsGood(t.Id) ? 1 : GearBrain.PriceK(it);
+            return (v > 0 ? GiaCho.FromVng(v) : Items.SellPrice(it) * GiangHo.PRICE_K * 1.2 * (it.Q >= 3 ? GiangHo.RARE_K : 1)) * k;
         }
 
         /// <summary>Món trong túi có id này; null nếu không có (đã bán, đã mặc…)</summary>

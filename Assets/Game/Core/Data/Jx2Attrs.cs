@@ -444,6 +444,20 @@ namespace LacKiem.Data
         }
 
         static double Weight(AttrRow r, int cap) { double s = 0; for (int i = 0; i < cap && i < 7; i++) s += r.Rate[i]; return s; }
+        /// <summary>
+        /// Các dòng Roll gieo được trên món mẫu t cấp lvl, phẩm chất q (bể dòng của ô, tỉ lệ khác 0 ở các cấp tới CapLevel) và khóa dòng riêng
+        /// của game được có (Hút máu, Tốc chạy); bộ não đồ (GearBrain) dựng món lý tưởng từ đây. rows, own được xóa rồi điền lại
+        /// </summary>
+        public static void RollPool(ItemTpl t, double lvl, double q, List<AttrRow> rows, List<string> own)
+        {
+            rows.Clear(); own.Clear();
+            if (t == null || !Loaded) return;
+            int detail = int.TryParse(t.Id.Split('_')[0], out var dv) ? dv : -1, cap = CapLevel(lvl);
+            var pool = Pool(t.Slot, detail);
+            if (Proto(pool) == null) return;
+            foreach (var r in pool) if (Weight(r, cap) > 0) rows.Add(r);
+            foreach (var (k, slots, minQ) in OWN) if ((slots == null || Array.IndexOf(slots, t.Slot) >= 0) && q >= minQ) own.Add(k);
+        }
         static int PickLevel(AttrRow r, int cap, Rng rng)
         {
             double w = Weight(r, cap); if (!(w > 0)) return 1;
