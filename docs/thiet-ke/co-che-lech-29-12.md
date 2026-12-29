@@ -7,7 +7,7 @@ Chủ dự án giao ngày 29/12/2026, trong ba tiếng không hỏi, sửa bốn
 3. Bị động "Xác suất bỏ qua né tránh" của Hiệp Ảnh Bộ.
 4. Tâm Nhãn quyết (yếu quyết `state_ignore_defence`, đối tượng là mục tiêu của chiêu).
 
-Tài liệu này là phần nghiên cứu và thiết kế. Chỗ nào nguồn không rõ thì chọn theo server JX2 gốc và ghi **[Đ]**. Tiến độ code ghi ở mục 6 (V1, V2, V3 xong 29/12/2026).
+Tài liệu này là phần nghiên cứu và thiết kế. Chỗ nào nguồn không rõ thì chọn theo server JX2 gốc và ghi **[Đ]**. Tiến độ code ghi ở mục 6 (V1, V2, V3, V4 xong 29/12/2026).
 
 Ký hiệu nguồn:
 
@@ -359,21 +359,21 @@ Dòng của chiêu trong bảng là kết quả của bộ sinh `Tools/Jx2Gen/jx
 | | Tu La Công (459/490), tự thân | `Buff.PdefR`, `MdefR` −1 (chỉnh tay) | Chuẩn |
 | `state_*_parmor_per_dec` (giảm phòng thủ trang bị) | Đồ, kích hoạt (382, 383, 273, 444, 525, 845…) | `proc_pdefdown`, `proc_mdefdown` | Chuẩn của dự án (game không có lớp trang bị riêng) |
 | | Châu Thương Hải (18, 20, 60, 61) | `Jx2Attrs.ProcKind` ra `pdefdown`, `mdefdown` (`Buff.PdefP`, `MdefP`) | Chuẩn từ V1 (trước `Buff.PdefR`, `MdefR`) |
-| | Kim Xà, dưỡng thành (13320, 13322, 444, 13769–13771) | không rút | **Thiếu**, sửa ở mục 2 |
+| | Kim Xà, dưỡng thành (13320, 13322, 444, 13769–13771) | `KimXa.Procs` ra `pdefdown`, `mdefdown` theo `Jx2Attrs.ProcKind` | Chuẩn từ V4 |
 | | Yếu quyết, mục tiêu | `HITS` ra `pdefdown`, `mdefdown` | Chuẩn |
 | | Chiêu (97/318/319 Dương Quan Tam Điệp, 1065 Bạo Sát Kình, 1171/1179/1187 Thu Nguyệt Phú, 1007 Trấn Quân Phi Long Thương, 1819 Lưu Tinh Cản Nguyệt…) | `jx2skill.py` (`PER_DEC`) ra `Debuff.PdefP` (ngoại), `MdefP` (nội); phần theo tiềm năng (`DebuffK`) tách cùng cách | Chuẩn từ V2 (trước `Debuff.DefP` cả hai loại) |
 | | Dòng chỉnh chiêu của đồ (`skill_adjust`, `state_physical_parmor_per_dec_no_ignore`) | `SkillMods.DEB_DEF` → `JueMod.DebPdefP` → `Debuff.PdefP` | Chuẩn từ V3 (trước `Debuff.PdefR`) |
 | | Tâm pháp nền (`*_no_ignore`, điều chỉnh phòng ngự hệ phái) | `Jx2Combat.DEF_ADJ` nhân trị phòng của giáp (`Chars.CalcStats` dòng 806–809) | Chuẩn (đúng lớp trang bị) |
 | `state_physical_def_point_dec`, `state_neili_defence_point_dec` | Đồ (61, 62, 353, 354) | `proc_pdefptdown`, `proc_mdefptdown`, trị / 10 | Chuẩn |
 | | Châu (17, 19) | `Buff.Pdef`, `Mdef` âm, trị / 10 | Chuẩn |
-| | Kim Xà (13464–13466, 13772–13774) | không rút | **Thiếu**, mục 2 |
+| | Kim Xà (13464–13466, 13772–13774) | `KimXa.Procs` ra `pdefptdown`, `mdefptdown`, trị / 10 | Chuẩn từ V4 |
 | | Yếu quyết | `pdefptdown`, `mdefptdown` | Chuẩn |
 | | Chiêu (57 Tẩy Tủy Kinh, 1834 Tàn Vân Kiếm Cương, 1098/1124 Kim Tỏa Trận, 1187 Thu Nguyệt Phú chiêu) | `jx2skill.py` (`PT_DEC`) ra `Debuff.Pdef`, `Mdef` âm đúng trị của chiêu (Kim Tỏa Trận 60 → 360 điểm) | Chuẩn từ V2 (trước `Debuff.DefP` −15%) |
 | `state_armor_dec` (xuyên hộ giáp) | Châu 57 | `Buff.ArmorDec` | Chuẩn |
 | | Chiêu (Bá Vương Tạ Giáp) | `Debuff.ArmorDec` | Chuẩn |
 | | Đồ (dòng kích hoạt, nếu có) | `Jx2Attrs.PROC` không có kiểu này | Thiếu, chưa thấy dòng đồ nào dùng |
 | `state_*_parmor_poi_add` (tăng tỉ lệ phòng) | Đồ (493–495) | `MAGIC` ra `pdefP`, `mdefP` (`Stats.PdefP`, `MdefP`, tỉ lệ phòng) | Chuẩn từ V1 |
-| | Kim Xà (13740–13742, 14579–14581, 14601) | rút được từ V1 qua `MAGIC` (`KimXa.KeyOf` tra `MAGIC` sau `ALIAS`) | Chuẩn ở hiệu ứng 1; dòng hai hiệu ứng (495, 14581) chỉ có phần ngoại vì `KxLine` chưa có hiệu ứng 2 (V4) |
+| | Kim Xà (13740–13742, 14579–14581, 14601) | rút được từ V1 qua `MAGIC` (`KimXa.KeyOf` tra `MAGIC` sau `ALIAS`) | Chuẩn từ V4: dòng hai hiệu ứng (495, 14581) cộng cả ngoại lẫn nội (`KimXa.WornAt`) |
 | | Yếu quyết, bản thân (22 hiệu ứng) | `Buff.PdefR`, `MdefR` | Chuẩn từ V3 (trước `Buff.DefP`, `Buff.MdefP`) |
 | | Chiêu | `jx2skill.py` ra `Buff.PdefR`, `MdefR` = trị / 100 đúng loại (Vô Trần Thần Công ngoại 15% → 60%, Như Ý Kim Đỉnh Công 1% → 5%); Ngự Kiếm Quyết, Xảo Chiến Quyết chỉnh tay `PdefR` giữ nguyên | Chuẩn từ V2 (trước `Buff.DefP` 15% cố định) |
 | `state_*_parmor_per_add` (tăng phòng thủ trang bị) | Đồ (87, 88, không rơi ngẫu nhiên) | `MAGIC` ra `pdefEq`, `mdefEq`: `Chars.CalcStats` nhân điểm phòng của giáp đúng loại, cùng hệ số với `DEF_ADJ` | Chuẩn từ V1 (đúng lớp trang bị) [Đ] |
@@ -405,7 +405,7 @@ Dòng của chiêu trong bảng là kết quả của bộ sinh `Tools/Jx2Gen/jx
 
 Các lệch khác thấy khi rà:
 
-- Đá quý dòng `state_poison_damage` hiện "chưa có tác dụng" (`Gem.cs` dòng 91). Có thể dùng chung đường độc sát của châu, Kim Xà ở V4.
+- Đá quý dòng `state_poison_damage` trước "chưa có tác dụng" (`Gem.cs` dòng 91). Từ V4 dùng chung đường độc sát theo điểm mỗi giây của châu, Kim Xà (`Gem.Procs`).
 - Dòng bộ châu `state_physical_armor_add`, `state_magic_armor_add` (35 hàng mỗi loại) không có trong `ThuongHai.ALIAS` hay `MAGIC`, nên không có tác dụng. Chúng thuộc lớp hộ giáp, ngoài phạm vi bốn họ ở trên.
 - Hiệu ứng lên mục tiêu của yếu quyết (`JueHit`) chỉ chạy khi người chơi đánh quái hay bị quái đánh. Người chơi ảo không có `jueProcs`. Cả hai trái luật "cơ chế chiêu như nhau".
 
@@ -420,8 +420,8 @@ Lệnh chạy theo luật máy: kiểm `pgrep -f 'BuildWeb\.Build|-buildTarget W
 | **V1** Châu giảm phòng % (**xong 29/12/2026**, xem 6.1) | `Jx2Attrs.ProcKind` (public, đọc `PROC`); `ThuongHai.PROC` khóa mới `lpp_pdefP`, `lpp_mdefP`; `ThuongHai.Procs` lấy kiểu theo magic của dòng, giảm phòng ra `ProcLine` có `Kind` (không `Buff` mẫu); tài liệu `thuong-hai-chau.md` mục 7, bảng `bo-nao-do/1-nen-tang-thuoc-tinh.md` mục 5, `trang-bi-su-mon-chien-truong.md` mục 11 bỏ ý "còn lệch" | `Data/ThuongHai.cs`, `Data/Jx2Attrs.cs` (một hàm), `Tests/EditMode/ThuongHaiTests.cs` | 30–45 phút | `DongMoThem` sửa; `ChauGiamPhongCungDuongDo`, `ChauKhoaCuVanDung` mới |
 | **V2** Hiệp Ảnh Bộ, cộng chiêu giảm phòng, Long Trảo Thủ, Hồi Phong Kiếm Canh của V5. **Xong 29/12/2026**, xem mục 6.3 | `gen_skills.py` khóa `ignDodge`; sinh lại `SkillsJx2.cs`, soát diff chỉ 3 dòng; tài liệu `mat-tich-day-du.md` mục 9.1 | `Tools/Jx2Gen/gen_skills.py`, `Data/SkillsJx2.cs` (tệp sinh) | 20–30 phút | test `jx1905` cấp 1, 10; `jx39221` |
 | **V3** Yếu quyết bỏ qua (Tâm Nhãn, Huệ Nhãn, Thu Minh, Bá Hoàng Đoạn). **Xong 29/12/2026**, xem mục 6.2 | `JueLive`, `BuildJue`, `PkJue` theo bảng mục 4.3; `JueMod`, `SkillDef.IgnDodge`; một dòng `Game.Hit`; `JueNote`; tài liệu `jx2-yeu-quyet-mat-tich.md` (ghi chú cơ chế 14, 33, 39, 191) | `Sim/Game.Jue.cs`, `Sim/Game.Pk.Kit.cs`, `Core/Types.cs`, `Sim/Game.Combat.cs` (1 dòng) | 45–60 phút | `YeuQuyetBoQuaTests` (mục 4.3) |
-| **V4** Kim Xà, dưỡng thành | `gen_kimxa.py` thêm Trig, Prob, Time, hiệu ứng 2, Desc, mã sự kiện; sinh lại `KimXaData.cs`; `KimXa.KeyOf(KxLine)`, `Effect`, `Live`, `Procs`, hàm chữ; `CharProcs` gọi `KimXa.Procs` cho món dưỡng thành; `CalcStats` bỏ dòng Trig khác 0, 2; `GearUi` in chữ server kèm xác suất; tài liệu `kim-xa.md` mục 7, `duong-thanh.md` mục 3 | `Tools/Jx2Gen/gen_kimxa.py`, `Data/KimXaData.cs` (tệp sinh lớn), `Data/KimXa.cs`, `Sim/Game.ActorProcs.cs`, `Sim/Chars.cs` (vài dòng), `Runtime/UI/Panels/GearUi.cs` | 1,5–2 giờ | `KimXaTests`, `DuongThanhTests` thêm các ca ở mục 2.3; rút 1.000 món mỗi bậc |
-| **V5** (tùy chọn, chờ chốt; phần yếu quyết `Time` −1, `Rate` −1 **xong 29/12/2026**, xem 6.4) | dòng sự kiện `npc_event_2_magic` của Kim Xà; `JueHit` chạy cả PK và cho người chơi ảo; chiêu giảm phòng đúng lớp, đúng loại (`jx2skill.py`: `poi_dec` → `PdefR`/`MdefR`, `per_dec` → `PdefP`/`MdefP`, `def_point_dec` → điểm); `skill_adjust` `*_per_dec_no_ignore` → `PdefP`; `poi_add`/`per_add` trên đồ và yếu quyết đổi lớp; `ignIgnDef`, `poi_add` vào bảng chung của Kim Xà; `state_max_damage`; Long Trảo Thủ; Pen ở tầng Hồi Phong Kiếm Canh (chiêu giảm phòng, `poi_add` của chiêu, Long Trảo Thủ, Hồi Phong Kiếm Canh đã làm ở V2; `JueHit`, `skill_adjust`, `poi_add` của yếu quyết đã làm ở V3) | nhiều | mỗi mục 20–60 phút | theo từng mục; các mục đổi chiêu cần sim 64 giờ theo luật CPU (mỗi lúc một lượt, tải dưới 3) |
+| **V4** Kim Xà, dưỡng thành, cộng dòng sự kiện của V5 và độc sát của đá quý. **Xong 29/12/2026**, xem mục 6.5 | `gen_kimxa.py` thêm Trig, Prob, Time, hiệu ứng 2, Desc, mã sự kiện; sinh lại `KimXaData.cs`; `KimXa.KeyOf(KxLine)`, `Effect`, `Live`, `Procs`, hàm chữ; `CharProcs` gọi `KimXa.Procs` cho món dưỡng thành; `CalcStats` bỏ dòng Trig khác 0, 2; `GearUi` in chữ server kèm xác suất; tài liệu `kim-xa.md` mục 7, `duong-thanh.md` mục 3 | `Tools/Jx2Gen/gen_kimxa.py`, `Data/KimXaData.cs` (tệp sinh lớn), `Data/KimXa.cs`, `Sim/Game.ActorProcs.cs`, `Sim/Chars.cs` (vài dòng), `Runtime/UI/Panels/GearUi.cs` | 1,5–2 giờ | `KimXaTests`, `DuongThanhTests` thêm các ca ở mục 2.3; rút 1.000 món mỗi bậc |
+| **V5** (tùy chọn, chờ chốt; phần yếu quyết `Time` −1, `Rate` −1 **xong 29/12/2026**, xem 6.4; dòng sự kiện của Kim Xà làm ở V4, xem 6.5) | dòng sự kiện `npc_event_2_magic` của Kim Xà; `JueHit` chạy cả PK và cho người chơi ảo; chiêu giảm phòng đúng lớp, đúng loại (`jx2skill.py`: `poi_dec` → `PdefR`/`MdefR`, `per_dec` → `PdefP`/`MdefP`, `def_point_dec` → điểm); `skill_adjust` `*_per_dec_no_ignore` → `PdefP`; `poi_add`/`per_add` trên đồ và yếu quyết đổi lớp; `ignIgnDef`, `poi_add` vào bảng chung của Kim Xà; `state_max_damage`; Long Trảo Thủ; Pen ở tầng Hồi Phong Kiếm Canh (chiêu giảm phòng, `poi_add` của chiêu, Long Trảo Thủ, Hồi Phong Kiếm Canh đã làm ở V2; `JueHit`, `skill_adjust`, `poi_add` của yếu quyết đã làm ở V3) | nhiều | mỗi mục 20–60 phút | theo từng mục; các mục đổi chiêu cần sim 64 giờ theo luật CPU (mỗi lúc một lượt, tải dưới 3) |
 
 Thứ tự đề xuất: V1 → V3 → V2 → V4, rồi hỏi chủ dự án về V5.
 
@@ -500,10 +500,38 @@ Sim 64 giờ chưa chạy, vì vòng này không được chạy sim. Các chiê
 
 **Test**: tệp mới `YeuQuyetTheoChieuTests` có 6 ca: Khất Thảo quyết lâu bằng tăng sức, người chơi ảo có cùng tăng sức; Thông Tý quyết, Ngũ Linh Quy Nguyên; Tạ Giáp quyết lâu bằng hiệu ứng xấu, người chơi ảo theo cấp nó học; Túy Điệp chỉ choáng khi có tăng sức (khoảng 8%); Kim Cang yếu quyết hai hiệu ứng cùng kích khoảng 30%, không có tăng sức thì không kích, người chơi ảo cùng kết quả; Bí kiếp Hương Cổ cùng kích khoảng 35%.
 
+### 6.5 Kết quả V4: Kim Xà, đồ dưỡng thành, dòng sự kiện, đá quý (29/12/2026)
+
+**Dữ liệu** (`gen_kimxa.py`, `KimXaData.cs`). `KxLine` có thêm `Trig`, `Prob`, `Time`, hiệu ứng 2, 3 (`M2`, `A2`, `B2`, `Trig2`, `M3`…), `Ev`, `Desc`, ghi bằng đối số đặt tên chỉ ở dòng cần, nên 2.125 dòng khác giữ nguyên từng byte (soát diff: 271 dòng đổi, dòng cũ là tiền tố của dòng mới). Bộ sinh in bảng các dòng có cột thêm theo loại: 56 dòng điều kiện 5, 3 dòng điều kiện 3, 8 dòng điều kiện 2, 17 dòng sự kiện, 27 dòng khi mặc nhiều hiệu ứng.
+
+**Đã có tác dụng theo loại** (mọi phe, qua `Game.CharProcs` → `KimXa.Procs`; người chơi gieo `attrRng`, người khác RNG riêng theo `Actor.Id`):
+
+| Loại | Dòng | Hiệu ứng trong game |
+|---|---|---|
+| Độc sát khi đánh trúng | 21 dòng (251, 13126, 13353, 14755…) | Buff mẫu `Dps` = trị / 10 mỗi giây, 1 hay 2 giây, 100% |
+| Cổ độc khi đánh trúng | 21 dòng (13127, 14568…) | `Dps` = trị / 10 / 3 mỗi giây, `NoKill`, 9 hay 10 giây, 100% (cùng đường độc cổ của chiêu) |
+| Giảm phòng thủ trang bị % | 13320, 13322, 13769–13771, 444 | `pdefdown`, `mdefdown` (`Buff.PdefP`, `MdefP`), 50%, 10 giây; dòng đôi ra hai hiệu ứng |
+| Giảm điểm phòng | 13464–13466, 13772–13774 | `pdefptdown`, `mdefptdown`, trị / 10 điểm, 25%, 10 giây |
+| Khi bị đánh, lên bản thân | 13473, 613, 14586 | `On = "hurt"`, `Self`: `Buff.DodgePt` trị / 10, `Buff.Speed` trị / 1000, 20%, 5 giây |
+| Hồi khi hạ địch | 8 dòng | như trước (`Stats.KillHp`, `KillMp`) |
+| Khi mặc nhiều hiệu ứng | 27 dòng (495, 14581, 389, 13735, 15029…) | cộng đủ mọi hiệu ứng có khóa; hai hiệu ứng cùng khóa chỉ tính một lần [Đ] |
+
+`Chars.CalcStats` (`AddDt`) bỏ dòng kích hoạt và dòng sự kiện của món dưỡng thành, nên 13473 thôi cộng né +1.000 vĩnh viễn, kể cả món cũ lưu khóa `dodgeR`. `CharProcs` gọi `KimXa.Procs` thay `Jx2Attrs.AddProcs` với món dưỡng thành; dòng có hàng trong `attrs.tsv` (251, 444, 13320, 13322) chỉ ra một dòng kích hoạt. `KimXa.ALIAS` không cần thêm `state_ignore_ignore_defence`: V1 đã đưa nó vào `MAGIC` chung, `KimXa.Effect` của 13243 ra `ignIgnDef`.
+
+**Dòng sự kiện** (`KimXa.EVENTS`, theo `special_state_config.txt`). Đã nối: 55, 66, 67, 68 hút sinh lực (kiểu mới `lifesuck`: đối phương mất trị như phản đòn, người mang nhận trị; giãn cách 2 giây ở 55, 1 giây ở 66–68 qua trường mới `ProcLine.Cd`); 57 hút nội lực (`manasuck`, giãn cách 2 giây, người mang nhận đủ dù quái không có nội lực [Đ]); 58 làm chậm 30%; 59 chậm đòn 30% (bỏ phần giảm tốc thi triển [Đ]); 60 định thân; 61, 62, 63, 64 choáng (tê liệt, ngủ, loạn tính là choáng như `Jx2Attrs.PROC`), đều 3 giây, xác suất là trị `state_none` / 10 phần trăm theo chữ "/2% tỉ lệ" [Đ]. Chưa nối nên vẫn không rút: 56 hút thể lực (người khác người chơi không có thể lực), 65 miễn tiêu hao theo số lần (`state_cost_free` 3, game chưa có đếm lần), 77 (không có trong bảng server) [Đ]. "Mỗi chiêu một lần" (`imme_effect_times_per_skill`) của 58–64 không làm [Đ].
+
+**Đá quý.** `Gem.Procs`: độc sát của Hắc Diệu ở vũ khí là dòng kích hoạt khi đánh trúng, 100%, 1 giây, `Dps` = trị / 10 (cấp 1 là 40), các viên trên cùng món cộng dồn [Đ]. Thẻ in "Kèm theo độc sát: x (đánh trúng, 1 giây)".
+
+**Thẻ đồ** (`KimXa.LineText`, gọi từ `GearUi`, `HudKimXa`, nhật ký mở dòng ẩn): dòng có lời gốc in chữ server, số chia 10; dòng kích hoạt thêm "(xác suất x%, y giây)"; dòng hút thêm giãn cách; dòng chưa có cơ chế ghi "(chưa có tác dụng)".
+
+**Save, RNG.** Không đổi `SAVE_V`, món cũ không rút lại. Bảng rút có thêm dòng nên món mới, tinh luyện, rút bù, đồ của người chơi ảo ra dòng khác trước; RNG riêng nên chuỗi chiến đấu không lệch. Sim 64 giờ chưa chạy (vòng này không được chạy sim); đồ dưỡng thành của người chơi ảo đổi dòng nên mốc có thể xê dịch.
+
+**Test**: tệp mới `KimXaKichHoatTests` có 10 ca: dữ liệu và khóa của dòng kích hoạt; rút 1.000 món mỗi bậc Kim Xà, 20 món mỗi món dưỡng thành khác (không có dòng thời gian 0, mã sự kiện chưa nối, nhóm xung đột không lặp); độc sát, giảm ngoại phòng đúng lớp khi đánh trúng; 13473 không cộng né mà kích khi bị đánh; dòng hai hiệu ứng 444 trên Linh Đồ Kiếm, 495, 13735 đủ cả hai; hút sinh lực có giãn cách, khống chế theo xác suất của dòng; đấu thủ lôi đài mặc Kim Xà độc sát người chơi; không tính hai lần; đá quý độc sát; chữ thẻ đồ.
+
 ## 7. Quyết định **[Đ]** trong tài liệu này
 
 1. Châu `per_dec` dùng `Buff.PdefP`, `MdefP` như đồ thường (game không có lớp phòng thủ trang bị riêng), không đổi khóa của món cũ.
-2. Kim Xà, dưỡng thành: món cũ không rút lại. Thời gian lấy một số (cấp 1). Không áp `PROC_FIX` 100% của dòng 63, 64. Độc sát tính điểm mỗi giây như châu. Dòng Trig 5 có thời gian 0 coi là không có tác dụng như server. Dòng sự kiện để vòng sau, xác suất theo chữ dòng.
+2. Kim Xà, dưỡng thành: món cũ không rút lại. Thời gian lấy một số (cấp 1). Không áp `PROC_FIX` 100% của dòng 63, 64. Độc sát tính điểm mỗi giây như châu. Dòng Trig 5 có thời gian 0 coi là không có tác dụng như server. Dòng sự kiện làm ở V4, xác suất theo chữ dòng (mục 6.5).
 3. Mỗi dòng kích hoạt Kim Xà một hiệu ứng riêng theo mã dòng, không cộng dồn nhiều món như châu.
 4. Yếu quyết bỏ qua có đối tượng "mục tiêu": tăng sức thì gắn vào buff của chiêu, chiêu đánh thì chỉ các đòn của chiêu, bị động thì thường trực.
 5. `state_max_damage`, đơn vị độc sát của đồ thường: chỉ ghi lệch, chờ chủ dự án chốt. `state_ignore_point_defence_per` đã làm theo engine ở V2 (`Buff.PtPen`).
@@ -511,6 +539,7 @@ Sim 64 giờ chưa chạy, vì vòng này không được chạy sim. Các chiê
 7. (V3) Người chơi ảo chọn yếu quyết có tính cả hiệu ứng bỏ qua, hiệu ứng lên mục tiêu, hiệu ứng ra chiêu hay bị đánh. Bá Hoàng Đoạn chỉ áp cho các đòn của chiêu, Thu Minh quyết thường trực khi học chiêu và mang sách (quyết định 4).
 8. (V2) Hồi Phong Kiếm Canh tầng 3 theo script server là 20% (tài liệu cũ ghi chung 10%). Giảm tỉ lệ phòng, phần trăm điểm phòng của chiêu giữ trần 60% như trước; tăng tỉ lệ phòng của chiêu trần 100% (Ngự Kiếm Quyết, Xảo Chiến Quyết +100%). Long Trảo Thủ bỏ qua điểm phòng ở cả ngoại lẫn nội vì tên hàm engine không tách loại.
 9. (V5 yếu quyết) Hiệu ứng `Time` −1 trên tăng sức tự thân, kích chắc chắn, gộp vào tăng sức của chiêu thay cho buff riêng cùng thời gian, vì engine gỡ chúng cùng tăng sức. Hiệu ứng `Time` −1 lên mục tiêu lấy thời gian hiệu ứng xấu của chiêu lúc dựng; chiêu không có trạng thái đó thì giữ mặc định 2 giây (lên mục tiêu), 5 giây (lên bản thân) thay cho 0xFFFFFF khung của engine. Lúc kích 7 trên tâm pháp bị động coi như luôn có trạng thái của chiêu. Cờ `Rate` −1 tính trên các hiệu ứng game có cơ chế; hiệu ứng mờ không bật cờ.
+10. (V4) Cổ độc của Kim Xà phát mỗi 3 giây và không gây tử vong như độc cổ của chiêu (`Dps` chia 3, `NoKill`). Dòng khi mặc nhiều hiệu ứng cộng đủ mọi hiệu ứng, hai hiệu ứng cùng khóa ("Nội ngoại công +x" vào Sát thương) tính một lần. Hút sinh lực trừ đối phương như phản đòn, hút nội lực cho người mang đủ trị dù quái không có nội lực. Mã sự kiện 56, 65, 77 không có tác dụng. Xác suất của 58–64 là trị `state_none` / 10 phần trăm; chậm đòn 59 bỏ phần giảm tốc thi triển; "mỗi chiêu một lần" không làm. Đá quý độc sát nhiều viên cộng dồn.
 
 ## 8. Nguồn
 
