@@ -23,6 +23,8 @@ namespace LacKiem.Runtime
         /* ---------- Phần tử ---------- */
         VisualElement meBox, portraitRing, lvlBadge, trBox, iconGrid, mmBox, mmInner, mmDot, mmMarks;
         VisualElement questBox, questBody, questFold, logWrap, logFold, cluster, lockBtn, talkBtn, quick, qHp, qMp, qAuto;
+        /// <summary>Nút lên, xuống ngựa của màn cảm ứng (dưới minimap): đế, vòng sáng khi đang cưỡi hay đang lên ngựa, tranh con ngựa ở ô thú cưỡi</summary>
+        VisualElement rideBtn, rideGlow, rideArt; Label rideName; int lastRide = -1; string lastRideIco;
         Label talkName; string talkId;
         /// <summary>Giá trị của talkId khi nút nói chuyện nhanh đang làm nút thu hoạch cây</summary>
         const string HARVEST = "#thu-hoach", STALL = "#sap:";
@@ -338,6 +340,14 @@ namespace LacKiem.Runtime
             KeyChip("Space", qAuto);
             qAuto.RegisterCallback<PointerDownEvent>(e => { app?.ToggleBot(); e.StopPropagation(); });
             cluster.Add(qAuto);
+            // Nút lên, xuống ngựa (chủ dự án 29/12/2026, chỉ màn cảm ứng): ngay dưới minimap, tranh con ngựa đang ở ô thú cưỡi; chạm như phím H
+            // (App.RideKey: lên ngựa đứng yên vài giây, xuống ngựa, hay thôi lượt lên ngựa; không được thì báo lý do)
+            rideBtn = El(true); rideBtn.Add(FillPic("de_icon"));
+            rideGlow = El(); Fill(rideGlow, 1); Ring(rideGlow, C("#ffd75a"), 2); rideGlow.style.display = DisplayStyle.None; rideBtn.Add(rideGlow);
+            rideArt = El(); rideArt.style.backgroundSize = new BackgroundSize(BackgroundSizeType.Contain); rideBtn.Add(rideArt);
+            rideName = UnderName("Ngựa", rideBtn);
+            rideBtn.RegisterCallback<PointerDownEvent>(e => { app?.RideKey(); e.StopPropagation(); });
+            rideBtn.style.display = DisplayStyle.None; hud.Add(rideBtn);
             // Nút nói chuyện nhanh: chỉ hiện khi có NPC đứng gần, chạm là mở bảng của NPC đó
             talkBtn = El(true); talkBtn.style.backgroundColor = T(Theme.BG1, 0.88f); talkBtn.style.display = DisplayStyle.None;
             var ta = new HudIcon("npc"); Fill(ta, 18); talkBtn.Add(ta);
@@ -831,7 +841,17 @@ namespace LacKiem.Runtime
                     float a = deg * Mathf.Deg2Rad;
                     Abs(e, null, null, cr - rr * Mathf.Cos(a) - sz / 2, cb + rr * Mathf.Sin(a) - sz / 2 + up); Size(e, sz, sz);
                 }
-                bool stack = cb + rl + 1.75f * f < H - mmBottom;
+                // Nút ngựa (màn cảm ứng): giữa cột minimap, ngay dưới dòng tiền; Khóa chỉ chồng lên Auto khi còn chỗ dưới nút này
+                float rideH = 0;
+                if (t)
+                {
+                    float rs = ls, ia = rs * 0.16f; rideH = rs + Fs(16) + 10;
+                    Abs(rideBtn, null, mmBottom + 2, mmRight + mfw / 2 - rs / 2, null); Size(rideBtn, rs, rs); Round(rideGlow, rs / 2);
+                    Abs(rideArt, ia, ia, ia, ia); Round(rideArt, rs / 2 - ia); rideName.style.fontSize = Fs(16);
+                    rideBtn.style.display = DisplayStyle.Flex;
+                }
+                else rideBtn.style.display = DisplayStyle.None;
+                bool stack = cb + rl + 1.75f * f < H - mmBottom - rideH;
                 Put(qAuto, rl, 84, us);
                 if (stack) Put(lockBtn, rl, 84, ls, us * 0.5f + ls * 0.5f + Fs(16) + 6); else Put(lockBtn, rl, 103, ls);
                 // Hai ô bình trên cung ngoài cùng của nút khinh công, cùng tâm, cùng bán kính, đi tiếp lên từ nút đó (to-doi.md mục 3b): góc tính
@@ -1274,6 +1294,17 @@ namespace LacKiem.Runtime
                 autoArt.Paint(bot.On ? T("#9ff0a8") : T(Theme.TX2), bot.On ? T("#d8ffd0") : T(tone.Ac));
                 qAutoN.style.color = bot.On ? C("#ffd75a") : C("#fff3d6");
                 botTxt.style.display = bot.On ? DisplayStyle.Flex : DisplayStyle.None;
+            }
+            // Nút ngựa: tranh con ngựa ở ô thú cưỡi (chưa có thì tranh mặc định), vòng vàng khi đang cưỡi hay đang lên ngựa
+            {
+                int rs = g.Riding ? 2 : g.Mounting ? 1 : 0; string ico = g.CurMount?.Icon ?? "";
+                if (rs != lastRide || ico != lastRideIco)
+                {
+                    lastRide = rs; lastRideIco = ico;
+                    var tex = MountUi.Icon(g.CurMount); rideArt.style.backgroundImage = tex != null ? new StyleBackground(tex) : new StyleBackground(StyleKeyword.None);
+                    rideGlow.style.display = rs > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+                    rideName.style.color = rs > 0 ? C("#ffd75a") : C("#fff3d6"); rideBtn.style.opacity = g.CanRide || rs > 0 ? 1 : 0.55f;
+                }
             }
             if (bot.On && !ReferenceEquals(botStatus, bot.Status)) { botStatus = bot.Status; botTxt.text = bot.Status; }
 
