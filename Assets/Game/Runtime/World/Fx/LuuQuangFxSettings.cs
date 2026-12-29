@@ -33,9 +33,9 @@ namespace LacKiem.Runtime
 
         [Header("Kim kiếm khí (rộng : dài khoảng 1 : 8)")]
         [Tooltip("Dài, rộng của kim (cm)")]
-        [SerializeField] internal float needleLength = 130f, needleWidth = 16f;
+        [SerializeField] internal float needleLength = 72f, needleWidth = 8f;
         [Tooltip("Viền rộng hơn kim chừng này lần")]
-        [SerializeField] internal float edgeGrow = 1.6f;
+        [SerializeField] internal float edgeGrow = 1.45f;
         [Tooltip("Kim thấy ngắn đi khi bay dọc màn hình; giữ lại phần này của chiều dài")]
         [Range(0, 1)] [SerializeField] internal float keepLength = 0.4f;
         [Tooltip("Độ cao lúc rời dây khi cưỡi, khi đi bộ (cm); kim hạ dần như sao băng dropPerTile cm mỗi ô, thấp nhất minLift")]
@@ -49,8 +49,8 @@ namespace LacKiem.Runtime
         [SerializeField] internal float trailLength = 2.4f;
         [Tooltip("Kim dừng thì vệt co về chỗ dừng và mờ trong chừng này giây")]
         [SerializeField] internal float trailFade = 0.2f;
-        [Tooltip("Bề rộng lõi, quầng của vệt (cm)")]
-        [SerializeField] internal float trailCoreWidth = 6f, trailGlowWidth = 30f;
+        [Tooltip("Bề rộng lõi, quầng của vệt (cm); hai làn kim cách nhau 0,2 ô nên vệt phải mảnh, không thì cả hàng nhòe thành một mảng")]
+        [SerializeField] internal float trailCoreWidth = 3f, trailGlowWidth = 10f;
         [Tooltip("Số hạt sao rơi lại dọc đường bay mỗi kim ở mức Cao (Trung bình 1, Thấp 0); kim ở làn lẻ bớt một")]
         [Range(0, 4)] [SerializeField] internal int sparkles = 2;
         [Tooltip("Đời (giây), cỡ (cm) của hạt sao, cứ chừng này ô đường bay rơi một hạt")]
@@ -58,7 +58,7 @@ namespace LacKiem.Runtime
 
         [Header("Vầng cung lúc mỗi hàng tên rời dây")]
         [Tooltip("Cỡ vầng cung trăng khuyết theo trục dài (cm, khoảng 1,5 lần bề ngang tường tên), bề dày so với trục dài")]
-        [SerializeField] internal float crescentSize = 300f, crescentThick = 0.5f;
+        [SerializeField] internal float crescentSize = 230f, crescentThick = 0.45f;
         [Tooltip("Cách trước người (ô), độ cao tâm (cm), thời gian co rồi bung, thời gian vệt mờ đọng lại")]
         [SerializeField] internal float crescentForward = 0.8f, crescentHeight = 150f, crescentLife = 0.15f, crescentLinger = 0.4f;
         [Tooltip("Vệt lóe ngang (lens flare dẹt) qua tâm vầng cung: dài (cm), dày so với dài, thời gian")]
@@ -66,12 +66,15 @@ namespace LacKiem.Runtime
 
         [Header("Trúng")]
         [Tooltip("Lóe chữ thập (X hay + xen kẽ): cỡ (cm), thời gian; quầng lam đọng lại: cỡ, thời gian (dư âm)")]
-        [SerializeField] internal float crossSize = 85f, crossLife = 0.14f, haloSize = 120f, haloLife = 0.4f;
+        [SerializeField] internal float crossSize = 60f, crossLife = 0.14f, haloSize = 100f, haloLife = 0.4f;
         [Tooltip("Tia kim theo hướng bay mỗi lần trúng ở mức Cao (Trung bình 1): số, tốc (m mỗi giây), đời (giây), cỡ (cm)")]
         [Range(0, 6)] [SerializeField] internal int hitSparks = 2;
         [SerializeField] internal float hitSparkSpeed = 7f, hitSparkLife = 0.2f, hitSparkSize = 8f;
         [Tooltip("Vệt lóe trên đất theo hướng bay: dài (ô), thời gian mờ, độ đậm")]
         [SerializeField] internal float glintLength = 0.9f, glintLife = 0.55f, glintAlpha = 0.65f;
+
+        [Tooltip("Một mục tiêu dính nhiều kim cùng hàng: kim đầu có đủ lóe, quầng, vệt đất; tới kim thứ crossOnly chỉ còn lóe nhỏ; sau đó chỉ còn tia (cộng sáng chồng nhau thành khối trắng)")]
+        [Range(1, 12)] [SerializeField] internal int crossOnly = 4;
 
         [Header("Tầng Lưu Quang Tứ Tán (hàng tên cuối, sim gieo theo SkillDef.Ups)")]
         [Tooltip("Số vệt sáng bật ra các hướng mỗi lần trúng ở mức Cao (Trung bình bớt một), tốc (m mỗi giây), đời (giây), cỡ (cm)")]

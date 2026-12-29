@@ -22,9 +22,9 @@ MonoBehaviour:
   coreBoost: 2.2
   glowBoost: 1.1
   glowDarken: 0.3
-  needleLength: 130
-  needleWidth: 16
-  edgeGrow: 1.6
+  needleLength: 72
+  needleWidth: 8
+  edgeGrow: 1.45
   keepLength: 0.4
   mountLift: 190
   footLift: 140
@@ -35,14 +35,14 @@ MonoBehaviour:
   ghostAlpha: 0.42
   trailLength: 2.4
   trailFade: 0.2
-  trailCoreWidth: 6
-  trailGlowWidth: 30
+  trailCoreWidth: 3
+  trailGlowWidth: 10
   sparkles: 2
   sparkleLife: 0.25
   sparkleSize: 10
   sparkleEvery: 0.9
-  crescentSize: 300
-  crescentThick: 0.5
+  crescentSize: 230
+  crescentThick: 0.45
   crescentForward: 0.8
   crescentHeight: 150
   crescentLife: 0.15
@@ -50,9 +50,9 @@ MonoBehaviour:
   flareLength: 360
   flareThick: 0.05
   flareLife: 0.2
-  crossSize: 85
+  crossSize: 60
   crossLife: 0.14
-  haloSize: 120
+  haloSize: 100
   haloLife: 0.4
   hitSparks: 2
   hitSparkSpeed: 7
@@ -61,6 +61,7 @@ MonoBehaviour:
   glintLength: 0.9
   glintLife: 0.55
   glintAlpha: 0.65
+  crossOnly: 4
   tuTanStreaks: 4
   tuTanSpeed: 11
   tuTanLife: 0.15

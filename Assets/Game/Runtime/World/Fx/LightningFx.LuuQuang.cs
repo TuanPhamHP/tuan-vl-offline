@@ -79,6 +79,9 @@ namespace LacKiem.Runtime
             lqTierNext = sd?.Ups != null && sd.Ups.Length > 1 && su.Name == sd.Ups[1].Name ? 3 : 2;
         }
 
+        /// <summary>Jx2FxView bỏ hình ra chiêu gốc JX2 của chiêu này (Lưu Quang: fx0342 là bao sáng trắng tím trùm người cưỡi, vầng cung thay lúc mỗi hàng rời dây)</summary>
+        public static bool OwnsCast(string skill) => skill == LUUQUANG && !LQ.keepJx2Fly;
+
         static float LqLift(Needle n, double d) => Mathf.Max(LQ.minLift, n.Lift0 - (float)d * LQ.dropPerTile);
 
         Needle TakeNeedle(Game g, double id, double owner, double dir, double ox, double oy, double ux, double uy)
@@ -258,12 +261,12 @@ namespace LacKiem.Runtime
 
         /* ---------- Vầng cung, trúng, lưỡi Ảnh Đao ---------- */
 
-        LqFx TakeLqFx(int kind)
+        LqFx TakeLqFx(int kind, bool full = true)
         {
             while (lqFx.Count >= Mathf.Max(4, LQ.maxImpacts + 4)) { FreeLqFx(lqFx[0]); lqFx.RemoveAt(0); }
             var f = lqFxFree.Count > 0 ? lqFxFree.Pop() : new LqFx();
             f.Kind = kind; f.Age = 0; f.Seed = R01(); f.Plus = R01() < 0.5f;
-            f.A = TakeTile(matAdd); f.B = TakeTile(matAdd); f.C = kind == LQ_BLADE ? null : TakeTile(matAdd);
+            f.A = TakeTile(matAdd); f.B = full ? TakeTile(matAdd) : null; f.C = kind == LQ_BLADE || !full ? null : TakeTile(matAdd);
             lqFx.Add(f);
             return f;
         }
@@ -291,9 +294,17 @@ namespace LacKiem.Runtime
             var s = LQ; float unit = Unit();
             var at = SimW(x, y, lift, unit);
             if (!OnScreen(at, 0.3f)) return;
-            var f = TakeLqFx(LQ_HIT);
-            f.X = x; f.Y = y; f.Ux = ux; f.Uy = uy; f.Mx = mx; f.My = my; f.At = at + new Vector3(0, 0, -0.35f);
-            f.Sd = ScreenDir(x, y, ux, uy, lift, unit); f.Life = Mathf.Max(s.crossLife, s.haloLife, s.glintLife); f.Dir = Rs(12);
+            // Mấy kim cùng hàng đã trúng mục tiêu này: kim đầu đủ hình, vài kim sau chỉ lóe nhỏ, còn lại chỉ có tia
+            int nth = 0;
+            foreach (var o in lqFx) if (o.Kind == LQ_HIT && o.Age < 0.15f && (o.Mx - mx) * (o.Mx - mx) + (o.My - my) * (o.My - my) < 0.36) nth++;
+            LqFx f = null;
+            if (nth < s.crossOnly)
+            {
+                f = TakeLqFx(LQ_HIT, nth == 0);
+                f.X = x; f.Y = y; f.Ux = ux; f.Uy = uy; f.Mx = mx; f.My = my; f.At = at + new Vector3(0, 0, -0.35f);
+                f.Sd = ScreenDir(x, y, ux, uy, lift, unit); f.Life = nth == 0 ? Mathf.Max(s.crossLife, s.haloLife, s.glintLife) : s.crossLife; f.Dir = Rs(12); f.Seed = nth == 0 ? 1 : 0.65f;
+            }
+            var hitAt = at + new Vector3(0, 0, -0.35f);
             var dirL = LocalDir(ux, uy); float sp = 100 * unit; int lvl = FxLevel.Cur;
             if (tier == 2)
             {
@@ -303,7 +314,7 @@ namespace LacKiem.Runtime
                 {
                     float th = R01() * 360, el = Mathf.Lerp(-0.2f, 0.7f, R01());
                     var dv = Quaternion.AngleAxis(th, Vector3.up) * Vector3.right; dv = (dv * Mathf.Cos(el) + Vector3.up * Mathf.Sin(el)).normalized;
-                    KiEmit(f.At + Iso.Tilt * (dv * (8 * unit)), dv * (s.tuTanSpeed * sp * Mathf.Lerp(0.8f, 1.2f, R01())), s.tuTanSize * unit, Color.Lerp(s.coreColor, s.glowColor, R01() * 0.5f), s.tuTanLife * Mathf.Lerp(0.85f, 1.15f, R01()));
+                    KiEmit(hitAt + Iso.Tilt * (dv * (8 * unit)), dv * (s.tuTanSpeed * sp * Mathf.Lerp(0.8f, 1.2f, R01())), s.tuTanSize * unit, Color.Lerp(s.coreColor, s.glowColor, R01() * 0.5f), s.tuTanLife * Mathf.Lerp(0.85f, 1.15f, R01()));
                 }
             }
             else
@@ -313,17 +324,17 @@ namespace LacKiem.Runtime
                 for (int i = 0; i < k; i++)
                 {
                     var dv = Quaternion.AngleAxis(Rs(14), Vector3.up) * dirL; dv = (dv + Vector3.up * Rs(0.15f)).normalized;
-                    KiEmit(f.At, dv * (s.hitSparkSpeed * sp * Mathf.Lerp(0.7f, 1.2f, R01())), s.hitSparkSize * unit, Color.Lerp(s.coreColor, s.glowColor, R01() * 0.6f), s.hitSparkLife * Mathf.Lerp(0.8f, 1.2f, R01()));
+                    KiEmit(hitAt, dv * (s.hitSparkSpeed * sp * Mathf.Lerp(0.7f, 1.2f, R01())), s.hitSparkSize * unit, Color.Lerp(s.coreColor, s.glowColor, R01() * 0.6f), s.hitSparkLife * Mathf.Lerp(0.8f, 1.2f, R01()));
                 }
             }
-            StepLqFx(f, s, 0, unit);
+            if (f != null) StepLqFx(f, s, 0, unit);
             // Quang Duệ Ảnh Đao: mỗi mục tiêu một sóng lưỡi trong một hàng tên
             if (tier == 3)
             {
                 foreach (var o in lqFx) if (o.Kind == LQ_BLADE && o.Age < 0.3f && (o.Mx - mx) * (o.Mx - mx) + (o.My - my) * (o.My - my) < 0.8) return;
                 var b = TakeLqFx(LQ_BLADE);
                 b.X = mx; b.Y = my; b.Mx = mx; b.My = my; b.Ux = ux; b.Uy = uy; b.At = SimW(mx, my, 110, unit) + new Vector3(0, 0, -0.45f);
-                b.Sd = f.Sd; b.Life = Mathf.Max(s.bladeLife, s.bladeLinger);
+                b.Sd = ScreenDir(x, y, ux, uy, lift, unit); b.Life = Mathf.Max(s.bladeLife, s.bladeLinger);
                 StepLqFx(b, s, 0, unit);
             }
         }
@@ -347,13 +358,13 @@ namespace LacKiem.Runtime
                     if (f.A != null)
                     {
                         if (k >= 1) FreeTile(ref f.A);
-                        else { Bill(f.A, at, size * sc, ang, s.crescentThick, 1); Tint(f.A.R, texMoon, Color.Lerp(s.coreColor, s.glowColor, 0.25f), k < 0.33f ? Mathf.Min(1, t / 0.02f) : 1 - (k - 0.33f) / 0.67f, s.coreBoost, top + 3, 0.25f); }
+                        else { Bill(f.A, at, size * sc, ang, s.crescentThick, 1); Tint(f.A.R, texMoon, Color.Lerp(s.coreColor, s.glowColor, 0.6f), 0.85f * (k < 0.33f ? Mathf.Min(1, t / 0.02f) : 1 - (k - 0.33f) / 0.67f), 1.5f, top + 3, 0.3f); }
                     }
                     if (f.B != null)
                     {
                         float kl = Mathf.Clamp01((t - 0.04f) / Mathf.Max(0.05f, s.crescentLinger));
                         if (t > 0.04f + s.crescentLinger) FreeTile(ref f.B);
-                        else { Bill(f.B, at + new Vector3(0, 0, 0.01f), size * Mathf.Lerp(1f, 1.55f, EaseOut(kl)), ang, s.crescentThick * 1.2f, 1); Tint(f.B.R, texMoon, s.deepColor, t < 0.04f ? 0 : 0.45f * (1 - kl) * (1 - kl), s.glowBoost, top + 2, s.glowDarken); }
+                        else { Bill(f.B, at + new Vector3(0, 0, 0.01f), size * Mathf.Lerp(1f, 1.55f, EaseOut(kl)), ang, s.crescentThick * 1.2f, 1); Tint(f.B.R, texMoon, s.deepColor, t < 0.04f ? 0 : 0.32f * (1 - kl) * (1 - kl), s.glowBoost, top + 2, s.glowDarken); }
                     }
                     if (f.C != null)
                     {
@@ -370,13 +381,13 @@ namespace LacKiem.Runtime
                     {
                         float k = t / s.crossLife;
                         if (k >= 1) FreeTile(ref f.A);
-                        else { Bill(f.A, f.At, s.crossSize * unit * Mathf.Lerp(1.1f, 0.6f, k) * Mathf.Min(1, 0.5f + t / 0.02f), (f.Plus ? 0 : 45) + f.Dir); Tint(f.A.R, texCross, Color.Lerp(s.coreColor, s.glowColor, k), (1 - k), s.coreBoost, top + 4); }
+                        else { Bill(f.A, f.At, s.crossSize * unit * f.Seed * Mathf.Lerp(1.1f, 0.6f, k) * Mathf.Min(1, 0.5f + t / 0.02f), (f.Plus ? 0 : 45) + f.Dir); Tint(f.A.R, texCross, Color.Lerp(s.coreColor, s.glowColor, k), (1 - k), s.coreBoost, top + 4); }
                     }
                     if (f.B != null)
                     {
                         float k = t / s.haloLife;
                         if (k >= 1) FreeTile(ref f.B);
-                        else { Bill(f.B, f.At + new Vector3(0, 0, 0.02f), s.haloSize * unit * Mathf.Lerp(0.6f, 1.1f, EaseOut(k * 1.5f))); Tint(f.B.R, texDot, s.glowColor, 0.55f * Mathf.Pow(1 - k, 1.5f) * Mathf.Min(1, t / 0.02f), s.glowBoost, top + 1, s.glowDarken); }
+                        else { Bill(f.B, f.At + new Vector3(0, 0, 0.02f), s.haloSize * unit * Mathf.Lerp(0.6f, 1.1f, EaseOut(k * 1.5f))); Tint(f.B.R, texDot, s.glowColor, 0.42f * Mathf.Pow(1 - k, 1.5f) * Mathf.Min(1, t / 0.02f), s.glowBoost, top + 1, s.glowDarken); }
                     }
                     if (f.C != null)
                     {

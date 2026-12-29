@@ -2419,7 +2419,8 @@ namespace LacKiem.Runtime
                 Debug.Log($"[LK lienxa] {tag}: ra đòn {g.Player.CastDur:0.000} giây, {g.SkillAt("jx735").Beats.Length} mũi, cưỡi {g.Riding}, cách hình nhân {Math.Sqrt((t.X - g.Player.X) * (t.X - g.Player.X) + (t.Y - g.Player.Y) * (t.Y - g.Player.Y)):0.0} ô");
                 for (int i = 0; i < times.Length; i++)
                 {
-                    guard = 0; while (g.C.Clock - c0 < times[i] && guard++ < 900) yield return null;
+                    // Giữ hình nhân đầy máu: dưới 40 phần trăm thì Thử võ công hồi đầy và hiện hình hồi máu, che hiệu ứng đang soi
+                    guard = 0; while (g.C.Clock - c0 < times[i] && guard++ < 900) { foreach (var m in g.Mobs) if (m.Def?.Id == "honhan") m.Hp = m.St.HpMax; yield return null; }
                     var tex = BowGrabAt(app, Iso.W(mx, my, 0.55f)); shots.Add(tex);
                     System.IO.File.WriteAllBytes($"{stem}_lienxa_{tag}_{i:00}.png", tex.EncodeToPNG());
                     Debug.Log($"[LK lienxa] {tag} khung {i:00} mốc {times[i]:0.00}s, giờ game {g.C.Clock - c0:0.000}s, đạn {g.Projs.Count}, trạng thái {g.Player.State}, khung {Time.unscaledDeltaTime:0.000}s");
@@ -2463,7 +2464,8 @@ namespace LacKiem.Runtime
                 Debug.Log($"[LK luuquang] {tag}: ra đòn {cd:0.000} giây, {bs.Length} hàng × {sd.Count} kim, cưỡi {g.Riding}, ép tầng {tier}, cách hình nhân {Math.Sqrt((t.X - g.Player.X) * (t.X - g.Player.X) + (t.Y - g.Player.Y) * (t.Y - g.Player.Y)):0.0} ô");
                 for (int i = 0; i < times.Length; i++)
                 {
-                    guard = 0; while (g.C.Clock - c0 < times[i] && guard++ < 900) yield return null;
+                    // Giữ hình nhân đầy máu: dưới 40 phần trăm thì Thử võ công hồi đầy và hiện hình hồi máu, che hiệu ứng đang soi
+                    guard = 0; while (g.C.Clock - c0 < times[i] && guard++ < 900) { foreach (var m in g.Mobs) if (m.Def?.Id == "honhan") m.Hp = m.St.HpMax; yield return null; }
                     var tex = BowGrabAt(app, Iso.W(mx, my, 0.55f)); shots.Add(tex);
                     System.IO.File.WriteAllBytes($"{stem}_luuquang_{tag}_{i:00}.png", tex.EncodeToPNG());
                     Debug.Log($"[LK luuquang] {tag} khung {i:00} mốc {times[i]:0.00}s, giờ game {g.C.Clock - c0:0.000}s, đạn {g.Projs.Count}, trạng thái {g.Player.State}");

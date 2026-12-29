@@ -229,6 +229,8 @@ namespace LacKiem.Runtime
                     var l = Of(c.Skill);
                     // Cầm khúc, vũ đạo: hình bám người dựng theo vùng của khúc, điệu (Keep trong LateUpdate), không phát lúc tung
                     if (l == null || Held(c.Skill)) break;
+                    // Lưu Quang Tuyệt Ảnh Tiễn: vầng cung của LightningFx thay hình ra chiêu gốc
+                    if (LightningFx.OwnsCast(c.Skill)) break;
                     var v = I; v.game = g;
                     float cast = (float)Math.Max(0.1, g.Player.CastDur);
                     bool burst = false;

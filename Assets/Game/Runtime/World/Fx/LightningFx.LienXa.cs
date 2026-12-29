@@ -455,7 +455,7 @@ namespace LacKiem.Runtime
                 {
                     float sz = cs * Mathf.Lerp(0.45f, 1f, EaseOut(k));
                     Bill(h.Cone, h.At + (Vector3)(h.Sd * (0.275f * sz)) + new Vector3(0, 0, -0.01f), sz, ang);
-                    Tint(h.Cone.R, texArc, h.Fin ? s.finisherCore : s.coreColor, 1 - k * k, h.Fin ? s.finisherBoost : s.coreBoost, h.Top + 4);
+                    Tint(h.Cone.R, texArc, h.Fin ? s.finisherGlow : s.coreColor, h.Fin ? (1 - k) * (1 - k) : 1 - k * k, s.coreBoost, h.Top + 4);
                 }
             }
             if (h.ConeL != null)
