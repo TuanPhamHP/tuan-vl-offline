@@ -128,6 +128,28 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void XacSuatXuatChieuCongVaoLenTang()
+        {
+            // 491 "Xác suất xuất chiêu" (state_cast_technique_rate) trên Cầm Diệu Dương cộng thẳng vào xác suất lên tầng 2, tầng 3 như Khởi Vũ
+            // (chủ dự án chốt 29/12/2026); dòng 13326 của Cầm Chiến Cuồng có cùng hiệu ứng ở vị trí thứ hai
+            var t = Jx2Items.Get("10_8997"); var f = Jx2Attrs.FixedOf(t).First(x => x.Row.Id == "491");
+            Assert.AreEqual("tierP", f.Live[0].K); Assert.IsTrue(Jx2Attrs.FixedLineLive(f));
+            Assert.That(f.Live[0].V, Is.InRange(0.01, 0.1), "phần trăm ghi dạng phần");
+            Assert.IsTrue(Jx2Attrs.FixedOf(Jx2Items.Get("10_30155")).First(x => x.Row.Id == "13326").Live.Any(a => a.K == "tierP"));
+            var g = Ready("ngami", "jx9"); g.C.Equip["weapon"] = null; g.Refresh();
+            var st0 = Chars.CalcStats(g.C);
+            Wear(g, "weapon", "10_8997"); var st = Chars.CalcStats(g.C);
+            Assert.AreEqual(Math.Min(Attrs.CAPS.Tier2, st0.Tier2 + f.Live[0].V), st.Tier2, 1e-9);
+            Assert.AreEqual(Math.Min(Attrs.CAPS.Tier3, st0.Tier3 + f.Live[0].V), st.Tier3, 1e-9);
+            Assert.Greater(st.Tier2, st0.Tier2);
+            // Đồng đội AI và đối thủ PK gieo lên tầng chung một hàm (Game.RollUp): Tier3 đầy thì luôn lên tầng 3, cả hai bằng 0 mà cấp chiêu
+            // chưa có xác suất thì giữ tầng 1
+            var sd = Skills.SKILL["jx31"]; Assert.IsNotNull(sd.Ups); Assert.Greater(sd.Ups.Length, 1);
+            var full = new Stats { Tier2 = 1, Tier3 = 1 }; Assert.AreSame(sd.Ups[1], Game.RollUp(sd, 1, full, new Rng(3)));
+            var only2 = new Stats { Tier2 = 1, Tier3 = -1 }; Assert.AreSame(sd.Ups[0], Game.RollUp(sd, 1, only2, new Rng(3)));
+        }
+
+        [Test]
         public void NguoiChoiAoTrenLoiDaiCungChinhChieu()
         {
             // Đấu thủ lôi đài hạng đầu (không mang sách, bộ sư môn 3 Đạt Ma Kim Cang: Trảm Ma Đao Pháp, Phong Ma Côn Pháp +15%) dựng bộ chiêu PK

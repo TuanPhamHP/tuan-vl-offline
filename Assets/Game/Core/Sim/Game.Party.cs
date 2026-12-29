@@ -607,7 +607,7 @@ namespace LacKiem.Sim
                 {
                     a.Path = new List<Pt>(); s.Cds[idleBuff.Id] = idleBuff.Cd * (1 - a.St.Cdr); a.Mp = Math.Max(0, a.Mp - idleBuff.Mp);
                     a.State = "cast"; a.StateT = 0; a.CastDur = CastDur(a, idleBuff); a.CastId = idleBuff.Id;
-                    s.Pend = idleBuff; s.PendT = a.Id; s.PendX = a.X; s.PendY = a.Y; s.CastN++; s.CastId = idleBuff.Id;
+                    s.Pend = AllyUp(s, a, idleBuff); s.PendT = a.Id; s.PendX = a.X; s.PendY = a.Y; s.CastN++; s.CastId = idleBuff.Id;
                     continue;
                 }
                 if (t == null)
@@ -631,9 +631,19 @@ namespace LacKiem.Sim
                 if (Tr(sk.Cd)) s.Cds[sk.Id] = sk.Cd * (1 - a.St.Cdr);
                 a.Mp = Math.Max(0, a.Mp - sk.Mp);
                 a.State = "cast"; a.StateT = 0; a.CastDur = CastDur(a, sk); a.CastId = sk.Id;
-                s.Pend = sk; s.PendT = t.Id; s.PendX = t.X; s.PendY = t.Y; s.CastN++; s.CastId = sk.Id;
+                s.Pend = AllyUp(s, a, sk); s.PendT = t.Id; s.PendX = t.X; s.PendY = t.Y; s.CastN++; s.CastId = sk.Id;
                 BotDashBegin(a, sk, t);
             }
+        }
+
+        /// <summary>
+        /// Bản chiêu đồng đội phát ở lần tung này: gieo lên tầng theo cấp chiêu của bot và Tier2, Tier3 của nó như người chơi và đối thủ PK (luật
+        /// "cơ chế chiêu như nhau", chủ dự án chốt 29/12/2026), bằng RNG riêng của tổ đội
+        /// </summary>
+        SkillDef AllyUp(AllyState s, Actor a, SkillDef sk)
+        {
+            var up = RollUp(sk, s.C?.Skills != null && s.C.Skills.TryGet(sk.Id, out var lv) ? lv : 1, a.St, PartyRng);
+            return up != null ? UpDef(sk, up) : sk;
         }
 
         /// <summary>

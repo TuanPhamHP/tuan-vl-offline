@@ -472,6 +472,33 @@ namespace LacKiem.Sim
             if (km.Arena && Tr(sk.Cd)) Log(m.Name + " tung " + sk.Name + ".", "bad");
         }
 
+        /// <summary>Gieo lên tầng của chiêu ở cấp lv: tầng 3 trước rồi tầng 2, xác suất của tầng cộng Tier2, Tier3; null là ở tầng 1</summary>
+        public static SkillUp RollUp(SkillDef sk, double lv, Stats st, Rng rng)
+        {
+            if (sk.Ups == null || sk.Ups.Length == 0) return null;
+            double c3 = sk.Ups.Length > 1 ? sk.Ups[1].At(lv) + st.Tier3 : 0, c2 = sk.Ups[0].At(lv) + st.Tier2;
+            return c3 > 0 && rng.Chance(c3) ? sk.Ups[1] : c2 > 0 && rng.Chance(c2) ? sk.Ups[0] : null;
+        }
+
+        /// <summary>
+        /// Bản chiêu đã lên tầng up: hệ số, hiệu ứng xấu, cộng thẳng, đẩy lùi của tầng (đòn nhiều nhịp chỉ nhịp cuối được nhân K của tầng). Dùng
+        /// chung cho đối thủ PK (FoeRoll) và đồng đội AI (AllyCast)
+        /// </summary>
+        static SkillDef UpDef(SkillDef sk, SkillUp up)
+        {
+            var u = sk.CloneDef(); double f = up.K;
+            if (!up.All && sk.Beats != null && sk.Beats.Length > 1) { double tot = 0; foreach (var b in sk.Beats) tot += b.K; double last = sk.Beats[sk.Beats.Length - 1].K; f = tot > 0 ? 1 + (up.K - 1) * last / tot : up.K; }
+            u.Coef = sk.Coef * f; u.Debuff = UpDebuff(sk.Debuff, up.Debuff);
+            if (up.Flat > 0) u.Flat = (u.Flat ?? 0) + up.Flat;
+            if (up.Push > 0) u.Push = Math.Max(u.Push ?? 0, up.Push);
+            if (up.MaxAtk) u.MaxAtk = true;
+            if (up.DefAdd > 0) u.DefAdd = (u.DefAdd ?? 0) + up.DefAdd;
+            if (up.WpnMul > 0 && Tr(u.WpnK)) u.WpnK = u.WpnK.Value * up.WpnMul;
+            if (up.AttrK != null) { var ak = new JsMap<double>(); if (u.AttrK != null) foreach (var e in u.AttrK) ak[e.Key] = e.Value; foreach (var e in up.AttrK) ak[e.Key] = (ak.TryGet(e.Key, out var o0) ? o0 : 0) + e.Value; u.AttrK = ak; }
+            if (up.Buff != null && u.Buff != null) u.Buff = UpBuff(u.Buff, up.Buff);
+            return u;
+        }
+
         /// <summary>
         /// Bản chiêu phát ở lần tung này: gieo lên tầng (tầng 3 trước rồi tầng 2) theo cấp chiêu và Tier2, Tier3, áp hệ số, hiệu ứng xấu, cộng
         /// thẳng, đẩy lùi của tầng (đòn nhiều nhịp chỉ nhịp cuối được nhân K của tầng); rồi gieo xác suất hiệu ứng xấu, trượt thì lần này không
@@ -480,25 +507,8 @@ namespace LacKiem.Sim
         SkillDef FoeRoll(Actor m, PkMind km, SkillDef sk)
         {
             var rng = km.Rng; var u = sk;
-            if (sk.Ups != null && sk.Ups.Length > 0)
-            {
-                double lv = km.Lv.TryGetValue(sk.Id, out var l) ? l : 1;
-                double c3 = sk.Ups.Length > 1 ? sk.Ups[1].At(lv) + m.St.Tier3 : 0, c2 = sk.Ups[0].At(lv) + m.St.Tier2;
-                SkillUp up = c3 > 0 && rng.Chance(c3) ? sk.Ups[1] : c2 > 0 && rng.Chance(c2) ? sk.Ups[0] : null;
-                if (up != null)
-                {
-                    u = sk.CloneDef(); double f = up.K;
-                    if (!up.All && sk.Beats != null && sk.Beats.Length > 1) { double tot = 0; foreach (var b in sk.Beats) tot += b.K; double last = sk.Beats[sk.Beats.Length - 1].K; f = tot > 0 ? 1 + (up.K - 1) * last / tot : up.K; }
-                    u.Coef = sk.Coef * f; u.Debuff = UpDebuff(sk.Debuff, up.Debuff);
-                    if (up.Flat > 0) u.Flat = (u.Flat ?? 0) + up.Flat;
-                    if (up.Push > 0) u.Push = Math.Max(u.Push ?? 0, up.Push);
-                    if (up.MaxAtk) u.MaxAtk = true;
-                    if (up.DefAdd > 0) u.DefAdd = (u.DefAdd ?? 0) + up.DefAdd;
-                    if (up.WpnMul > 0 && Tr(u.WpnK)) u.WpnK = u.WpnK.Value * up.WpnMul;
-                    if (up.AttrK != null) { var ak = new JsMap<double>(); if (u.AttrK != null) foreach (var e in u.AttrK) ak[e.Key] = e.Value; foreach (var e in up.AttrK) ak[e.Key] = (ak.TryGet(e.Key, out var o0) ? o0 : 0) + e.Value; u.AttrK = ak; }
-                    if (up.Buff != null && u.Buff != null) u.Buff = UpBuff(u.Buff, up.Buff);
-                }
-            }
+            var up = RollUp(sk, km.Lv.TryGetValue(sk.Id, out var l) ? l : 1, m.St, rng);
+            if (up != null) u = UpDef(sk, up);
             if (Tr(u.Debuff?.Chance) && !rng.Chance(Math.Min(1, u.Debuff.Chance.Value))) { if (ReferenceEquals(u, sk)) u = sk.CloneDef(); u.Debuff = null; }
             // Đòn nhiều nhịp: FoeResolve dồn mọi nhịp vào một đòn (hệ số × tổng K), nên phần theo tiềm năng, vũ khí, cộng thẳng cũng nhân tổng KA, KF
             // của các nhịp như người chơi đánh đủ từng nhịp (Hit cộng HitFlat mỗi nhịp)
