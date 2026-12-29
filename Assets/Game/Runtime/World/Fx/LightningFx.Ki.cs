@@ -1,0 +1,150 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace LacKiem.Runtime
+{
+    /// <summary>
+    /// Phần dùng chung cho các mũi kiếm khí bay của LightningFx (Liên Xạ Thuật, về sau các chiêu cung khác): texture dựng bằng code (thân mũi
+    /// hình thoi, vòng mảnh, sóng hình nón, quầng gió, mảnh kiếm khí), kho vệt sáng (cặp LineRenderer lõi, quầng, toạ độ thế giới, thuôn về
+    /// đuôi), một Particle System dùng chung cho tia chém, đốm đọng, mảnh. Cùng shader LacKiemLightning, cùng kho tấm tứ giác với Toái Kim Tiễn.
+    /// </summary>
+    public sealed partial class LightningFx
+    {
+        static Texture2D texDiamond, texRing, texArc, texWind, texShard;
+        static Material matKi;
+
+        /// <summary>Texture riêng của mũi kiếm khí (gọi trong Ready sau MakeTextures)</summary>
+        static void KiTextures()
+        {
+            // Thân mũi: hình thoi dài theo x, mũi nhọn ở x = +1, chỗ rộng nhất ở x = 0,3, đuôi thuôn; sáng hơn dọc sống giữa
+            texDiamond = Make("mui-kiem-khi", 128, 32, (float x, float y, out float a, out float l) =>
+            {
+                float w = x >= 0.3f ? (1 - x) / 0.7f : 0.1f + 0.9f * (x + 1) / 1.3f, ay = Mathf.Abs(y);
+                a = 1 - Smooth(Mathf.Max(0, w - 0.18f), w, ay);
+                l = 0.72f + 0.28f * (1 - Mathf.Clamp01(ay / Mathf.Max(w, 1e-3f)));
+            });
+            // Vòng xung kích mảnh có quầng mềm phía trong
+            texRing = Make("vong-manh", 128, 128, (float x, float y, out float a, out float l) =>
+            {
+                float d = Mathf.Sqrt(x * x + y * y);
+                a = (Mathf.Exp(-((d - 0.8f) / 0.06f) * ((d - 0.8f) / 0.06f)) + 0.3f * Mathf.Exp(-((d - 0.72f) / 0.17f) * ((d - 0.72f) / 0.17f))) * (1 - Smooth(0.9f, 1, d));
+                l = 1;
+            });
+            // Sóng hình nón: đỉnh ở (−0,55; 0), vành trăng khuyết bán kính 1 mở về +x trong ±60 độ, vành thuôn ở hai đầu, lòng nón sáng nhạt dần về đỉnh
+            texArc = Make("song-non", 128, 128, (float x, float y, out float a, out float l) =>
+            {
+                float px = x + 0.55f, d = Mathf.Sqrt(px * px + y * y), th = Mathf.Abs(Mathf.Atan2(y, px)) * Mathf.Rad2Deg;
+                float thick = 0.1f * Mathf.Max(0.05f, 1 - (th / 62f) * (th / 62f));
+                float rim = Mathf.Exp(-((d - 0.92f) / thick) * ((d - 0.92f) / thick)) * (1 - Smooth(48, 62, th));
+                float fill = 0.28f * Mathf.Clamp01(d / 0.92f) * (1 - Smooth(0.88f, 1f, d)) * (1 - Smooth(30, 58, th));
+                a = Mathf.Clamp01(rim + fill) * (1 - Smooth(0.96f, 1, Mathf.Max(Mathf.Abs(x), Mathf.Abs(y)))); l = 0.8f + 0.2f * rim;
+            });
+            // Quầng gió khí: ba nhánh xoáy lơi, mép nhiễu, ôm thành vòng; lòng có quầng rất nhạt
+            texWind = Make("quang-gio", 128, 128, (float x, float y, out float a, out float l) =>
+            {
+                float d = Mathf.Sqrt(x * x + y * y), th = Mathf.Atan2(y, x);
+                float n = VN(Mathf.Cos(th) * 2.2f + 3, Mathf.Sin(th) * 2.2f + 3 + d * 3);
+                float arm = Smooth(0.35f, 0.95f, 0.5f + 0.5f * Mathf.Sin(3 * (th + 2.4f * d) + 2.6f * n));
+                float env = Mathf.Exp(-((d - 0.66f) / 0.2f) * ((d - 0.66f) / 0.2f));
+                a = Mathf.Clamp01(arm * env * 0.95f + 0.16f * Mathf.Exp(-d * d * 3)) * (1 - Smooth(0.9f, 1, d)); l = 0.85f + 0.15f * arm;
+            });
+            // Mảnh kiếm khí, tia chém: hình thoi đều, hạt kéo dài theo vận tốc (Stretched Billboard) thành lưỡi mảnh nhọn hai đầu
+            texShard = Make("manh-kiem-khi", 32, 32, (float x, float y, out float a, out float l) =>
+            {
+                float v = Mathf.Abs(x) + Mathf.Abs(y); a = 1 - Smooth(0.25f, 1f, v); l = 1;
+            });
+            matKi = new Material(matAdd) { name = "kiem khi hat" }; matKi.mainTexture = texShard; matKi.SetFloat("_Boost", 1.7f); matKi.SetFloat("_Occl", 0.15f);
+        }
+
+        /* ---------- Kho vệt sáng: cặp LineRenderer lõi, quầng (toạ độ thế giới) ---------- */
+
+        sealed class KiLine { public GameObject Go; public LineRenderer Core, Glow; public readonly Vector3[] P = new Vector3[12]; public int N; public AnimationCurve Curve; }
+        readonly Stack<KiLine> lineFree = new Stack<KiLine>();
+        /// <summary>Vệt đuôi thuôn mạnh về đuôi (điểm 0 là sát mũi)</summary>
+        static readonly AnimationCurve TRAIL_TAPER = new AnimationCurve(new Keyframe(0, 1), new Keyframe(0.35f, 0.7f), new Keyframe(1, 0.08f));
+        /// <summary>Vệt xoắn: thuôn vừa</summary>
+        static readonly AnimationCurve SPIRAL_TAPER = new AnimationCurve(new Keyframe(0, 1), new Keyframe(1, 0.2f));
+
+        KiLine TakeLine(Gradient core, Gradient glow, float coreW, float glowW, AnimationCurve curve)
+        {
+            KiLine k;
+            if (lineFree.Count > 0) { k = lineFree.Pop(); k.Go.SetActive(true); }
+            else
+            {
+                var go = new GameObject("vet-kiem-khi") { layer = gameObject.layer }; go.transform.SetParent(transform, false);
+                k = new KiLine { Go = go, Glow = Line(go.transform, "quang"), Core = Line(go.transform, "loi") };
+                k.Glow.useWorldSpace = true; k.Core.useWorldSpace = true;
+            }
+            if (k.Curve != curve) { k.Core.widthCurve = curve; k.Glow.widthCurve = curve; k.Curve = curve; }
+            k.Core.colorGradient = core; k.Glow.colorGradient = glow;
+            k.Core.widthMultiplier = coreW; k.Glow.widthMultiplier = glowW;
+            k.N = 0; k.Core.positionCount = 0; k.Glow.positionCount = 0; k.Core.enabled = false; k.Glow.enabled = false;
+            return k;
+        }
+        /// <summary>Trả vệt về kho: xóa điểm (như TrailRenderer.Clear) để lần lấy sau không kéo vệt từ chỗ cũ</summary>
+        void FreeLine(ref KiLine k)
+        {
+            if (k == null) return;
+            k.N = 0; k.Core.positionCount = 0; k.Glow.positionCount = 0; k.Go.SetActive(false); lineFree.Push(k); k = null;
+        }
+        void ShowLine(KiLine k, float a, float coreBoost, float glowBoost, float darken, int order)
+        {
+            k.Core.positionCount = k.N; k.Core.SetPositions(k.P);
+            k.Glow.positionCount = k.N; k.Glow.SetPositions(k.P);
+            Tint(k.Glow, texGlow, Color.white, a, glowBoost, order, darken);
+            Tint(k.Core, texCore, Color.white, a, coreBoost, order + 1);
+        }
+
+        /* ---------- Hạt dùng chung: tia chém, đốm đọng, mảnh kiếm khí ---------- */
+
+        ParticleSystem kiPs;
+        ParticleSystem KiParts(int maxImpacts)
+        {
+            if (kiPs == null)
+            {
+                var go = new GameObject("kiem-khi-hat") { layer = gameObject.layer }; go.transform.SetParent(transform, false);
+                kiPs = go.AddComponent<ParticleSystem>();
+                kiPs.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+                var main = kiPs.main;
+                main.loop = true; main.playOnAwake = false; main.simulationSpace = ParticleSystemSimulationSpace.World; main.startSpeed = 0; main.startLifetime = 0.4f;
+                main.scalingMode = ParticleSystemScalingMode.Shape; main.gravityModifier = 0;
+                var em = kiPs.emission; em.enabled = false;
+                var sh = kiPs.shape; sh.enabled = false;
+                var col = kiPs.colorOverLifetime; col.enabled = true;
+                var gr = new Gradient();
+                gr.SetKeys(new[] { new GradientColorKey(Color.white, 0), new GradientColorKey(Color.white, 1) },
+                           new[] { new GradientAlphaKey(1, 0), new GradientAlphaKey(1, 0.4f), new GradientAlphaKey(0, 1) });
+                col.color = gr;
+                var sz = kiPs.sizeOverLifetime; sz.enabled = true; sz.size = new ParticleSystem.MinMaxCurve(1, AnimationCurve.Linear(0, 1, 1, 0.25f));
+                // Lực cản lớn: tia vọt ra rồi khựng lại, khí kim không rơi theo trọng lực
+                var lv = kiPs.limitVelocityOverLifetime; lv.enabled = true; lv.limit = 1000; lv.drag = 2.6f; lv.multiplyDragByParticleSize = false; lv.multiplyDragByParticleVelocity = false;
+                var r = go.GetComponent<ParticleSystemRenderer>();
+                r.renderMode = ParticleSystemRenderMode.Stretch; r.lengthScale = 1.5f; r.velocityScale = 0.07f;
+                r.sharedMaterial = matKi; r.sortingOrder = FxParticles.ORDER + 3; Off(r);
+                kiPs.Play();
+            }
+            var m2 = kiPs.main; m2.maxParticles = 48 * Mathf.Max(1, maxImpacts);
+            return kiPs;
+        }
+
+        /// <summary>Phát một hạt kiếm khí ở at (thế giới), vận tốc vLocal (không gian nghiêng, đơn vị thế giới mỗi giây)</summary>
+        void KiEmit(Vector3 at, Vector3 vLocal, float size, Color c, float life, int maxImpacts)
+        {
+            var ep = new ParticleSystem.EmitParams { position = at, velocity = Iso.Tilt * vLocal, applyShapeToPosition = false, startSize = size, startColor = c, startLifetime = life };
+            KiParts(maxImpacts).Emit(ep, 1);
+        }
+
+        /* ---------- Chỗ đặt ---------- */
+
+        /// <summary>Điểm cao cm (theo cỡ nhân vật) trên ô sim (x, y)</summary>
+        static Vector3 SimW(double x, double y, float cm, float unit) => GroundW(x, y) + Iso.Tilt * (Vector3.up * (cm * unit));
+        /// <summary>Hướng sim (ux, uy) ra hướng trong không gian nghiêng (x theo +x sim, z theo −y sim)</summary>
+        static Vector3 LocalDir(double ux, double uy) => new Vector3((float)ux, 0, -(float)uy);
+        /// <summary>Tấm đứng vuông góc với hướng dirLocal (vòng xung kích quanh trục bay), đường kính size</summary>
+        static void Across(Tile t, Vector3 at, Vector3 dirLocal, float size)
+        {
+            t.T.SetPositionAndRotation(at, Iso.Tilt * Quaternion.LookRotation(dirLocal, Vector3.up)); t.T.localScale = new Vector3(size * 0.5f, size * 0.5f, 1);
+        }
+        static float EaseOut(float k) { k = Mathf.Clamp01(k); return 1 - (1 - k) * (1 - k); }
+    }
+}

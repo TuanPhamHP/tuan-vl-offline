@@ -25,7 +25,7 @@ namespace LacKiem.Runtime
     /// đọc đúng chỗ mũi tên JX2 của khung này. Chỉ đọc state và sự kiện.
     /// </summary>
     [DefaultExecutionOrder(100)]
-    public sealed class LightningFx : MonoBehaviour
+    public sealed partial class LightningFx : MonoBehaviour
     {
         public static LightningFx Create(Transform parent)
         {
@@ -85,6 +85,8 @@ namespace LacKiem.Runtime
             matRing = new Material(shr) { name = "loi vong" };
             MakeTextures();
             matSpark = new Material(matAdd) { name = "loi tia lua" }; matSpark.mainTexture = texSpark; matSpark.SetFloat("_Boost", 1.8f);
+            // Mũi kiếm khí (LightningFx.Ki.cs, Liên Xạ Thuật)
+            KiTextures();
             return true;
         }
 
@@ -366,7 +368,7 @@ namespace LacKiem.Runtime
             int n = 0;
             foreach (var a in arrows.Values) if (a.Light != null) n++;
             foreach (var b in blasts) if (b.Light != null) n++;
-            return n;
+            return n + KiLights();
         }
 
         /* ---------- Giai đoạn 1: sét bám mũi tên ---------- */
@@ -758,6 +760,8 @@ namespace LacKiem.Runtime
             Arrows(dt);
             for (int i = blasts.Count - 1; i >= 0; i--)
                 if (!StepBlast(blasts[i], dt)) { FreeBlast(blasts[i]); blasts.RemoveAt(i); }
+            // Mũi kiếm khí Liên Xạ Thuật (LightningFx.LienXa.cs)
+            KiStep(dt);
         }
 
         /// <summary>Đổi map: trả mọi mũi tên, vụ nổ về kho, xóa tia lửa</summary>
@@ -769,6 +773,7 @@ namespace LacKiem.Runtime
             blasts.Clear();
             if (sparks != null) sparks.Clear();
             shakeLeft = 0;
+            KiClear();
         }
     }
 }

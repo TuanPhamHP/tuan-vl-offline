@@ -382,6 +382,8 @@ namespace LacKiem.Runtime
                 }
             if (best == null || bd > 64) return;
             best.Hit = true; best.Hx = f.X; best.Hy = f.Y;
+            // Mũi kiếm khí Liên Xạ Thuật đã có hình trúng riêng của LightningFx (giữ hình gốc khi keepJx2Hit bật)
+            if (LightningFx.OwnsHit(best.Skill)) return;
             var en = First(Of(best.Skill), "hit"); var fx = en != null ? Get(en) : null;
             if (fx != null) Spawn(fx, f.X, f.Y, Iso.Yaw(f.Dir), false, 0, null);
         }
@@ -663,6 +665,9 @@ namespace LacKiem.Runtime
                     continue;
                 }
                 if (l == null) continue;
+                // Liên Xạ Thuật: mũi kiếm khí của LightningFx thay mũi tên gỗ gốc (giữ hình gốc khi keepJx2Fly bật); mượn hình bay của chiêu này
+                // (FLY_FROM: đánh thường nhánh Cung, Kỳ Môn Thuẫn) vẫn là mũi tên gỗ
+                if (LightningFx.OwnsFly(pr.Skill.Id)) continue;
                 foreach (var en in l)
                 {
                     if (en.Role != "fly") continue;

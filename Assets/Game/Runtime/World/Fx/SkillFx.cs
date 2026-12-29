@@ -79,6 +79,8 @@ namespace LacKiem.Runtime
             // Nổ của đạn nổ khi chạm (Game.ProjBlast): dựng ngay theo sự kiện thô, không qua ngân sách cue của Director
             if (e is FxEvent fe && fe.Skill == null && fe.Fx == Jx2FxView.TOAIKIM_NO && light != null) light.Blast(fe.X, fe.Y, fe.Dir, fe.R, fe.Color);
             if (e is MapEvent && light != null) light.Clear();
+            // Mũi kiếm khí (Liên Xạ Thuật): tầng chiêu, lúc tung (hào quang, đếm loạt), đạn trúng
+            if (light != null && (e is CastEvent || e is SkillUpEvent || e is FxEvent)) light.KiEvent(e, g);
             // Khiên chặn đòn bay (Kỳ Môn Thuẫn): khiên chớp sáng như lúc Vô Ngã đỡ đòn
             if (e is ResistEvent rs && rs.Block && shieldOn) shieldHit = 0.18f;
             if (e is MapEvent) { vtTran = false; vtTranT = 10; pool.Clear(); parts.Clear(); runes.Clear(); lastRune.Clear(); sparks.Clear(); starNext.Clear(); shieldOn = false; }
@@ -123,6 +125,8 @@ namespace LacKiem.Runtime
         void Play(CombatCue c, Game g)
         {
             var p = g.Player;
+            // Chiêu có mũi kiếm khí do LightningFx vẽ đủ các pha (Liên Xạ Thuật: hào quang, mũi, trúng): bỏ hình dựng bằng code, bật hay tắt hiệu ứng JX2 đều vậy
+            if (c.Skill != null && LightningFx.Draws(c.Skill) && c.Kind != "hit" && c.Kind != "cancel") return;
             // Chiêu đã có hiệu ứng gốc JX2 (Jx2FxView) thì bỏ hình dựng bằng code của đúng pha đó: tụ khí, phát chiêu, và chỗ trúng
             if (c.Skill != null && c.Actor == p.Id)
             {
@@ -403,6 +407,8 @@ namespace LacKiem.Runtime
                 return;
             }
             var hs = HitSkill(c, g); var st = FxStyle.Of(hs); float k = c.Crit ? 1.35f : 1f;
+            // Mũi kiếm khí của LightningFx đã có hình trúng riêng (tia chém, sóng nón, vết chém trên đất)
+            if (hs != null && LightningFx.Draws(hs.Id)) return;
             // Đòn của chiêu JX2 đã có hiệu ứng gốc: chỉ chớp nhỏ ở chỗ trúng, hình chính là hiệu ứng JX2
             if (hs != null && JxOwn(hs.Id))
             {
@@ -470,6 +476,7 @@ namespace LacKiem.Runtime
                     continue;
                 }
                 var sd = pr.Skill; var st = FxStyle.Of(sd);
+                if (sd != null && LightningFx.Draws(sd.Id)) continue; // mũi kiếm khí do LightningFx vẽ
                 if (sd != null && Jx2FxView.Has(sd.Id, "fly")) continue; // đạn đã có hiệu ứng gốc JX2 bám theo
                 if (sd?.Id == THIENTHANH) { Fin(pr, x, y, dir, ang, perL, st, order); continue; }
                 if (sd?.Id == TICHDUONG) { FireSword(pr, x, y, pos, dir, ang, perL, order); continue; }
