@@ -205,6 +205,8 @@ namespace LacKiem.Runtime
             for (int i = 0; i < 4; i++) { var cn = Pic("goc_may"); cn.style.position = Position.Absolute; cn.style.rotate = new Rotate(Angle.Degrees(rot[i])); mmCorner[i] = cn; mmFrame.Add(cn); }
             mmCol.Add(mmFrame);
             coin = Ui.UseDisp(Lbl("", 12, "#ffd75a")); coin.style.whiteSpace = WhiteSpace.NoWrap; coin.style.backgroundColor = C("#140a04", 0.6f); Round(coin, 6); coin.style.paddingLeft = coin.style.paddingRight = 6; mmCol.Add(coin);
+            // Bỏ dòng tiền dưới minimap (chủ dự án 29/12/2026); tiền vẫn xem ở Túi đồ, Nhân vật
+            coin.style.display = DisplayStyle.None;
             trBox.Add(mmCol); hud.Add(trBox);
 
             // Cột menu dọc bên trái: bốn nút và mũi tên gập ở đáy (nút dựng ở BuildMenu)
@@ -725,10 +727,8 @@ namespace LacKiem.Runtime
                 cn.style.top = i < 2 ? co : StyleKeyword.Auto; cn.style.bottom = i >= 2 ? co : StyleKeyword.Auto;
             }
             mmName.style.fontSize = tall ? P(11) : Fs(20); mmXY.style.fontSize = tall ? P(10) : Fs(15);
-            float coinF = tall ? P(12) : Fs(18);
-            coin.style.fontSize = coinF; coin.style.marginRight = tall ? edge : 26 * k; coin.style.marginTop = tall ? P(2) : 2 * k;
-            coin.style.maxWidth = tall ? P(150) : StyleKeyword.None;
-            float mmBottom = mmTop + mfh + (tall ? P(2) : 2 * k) + coinF * 1.4f + 6;
+            // Đáy cột minimap (không còn dòng tiền bên dưới): nút ngựa, Khóa đặt theo mốc này
+            float mmBottom = mmTop + mfh + (tall ? P(2) : 2 * k) + 6;
             // Nút ☰ sát trái minimap (màn ngang, máy tính)
             Size(menuLand, P(28), P(30)); menuLand.style.marginTop = mmTop + P(8); menuLand.style.marginRight = P(4);
             foreach (var (tg, dt) in new[] { (menuLand, menuLandDot), (menuTall, menuTallDot) })
@@ -1133,7 +1133,7 @@ namespace LacKiem.Runtime
             Add("mục tiêu", tgtBox, false, true);
             Add("☰ dọc", menuTall, false, true); Add("☰ ngang", menuLand, false, true);
             foreach (var it in menuItems) Add("icon " + it.Id, it.Btn, false, true);
-            Add("minimap", mmFrame, false, true); Add("tiền", coin, false, true);
+            Add("minimap", mmFrame, false, true);
             Add("cột menu", colBox, false, true); Add("bảng theo dõi", questBox, false, true);
             Add("khung chat", logWrap); Add("dòng auto", botTxt); Add("thanh tụ chiêu", castBox);
             Add("icon chat", chatIco, true); Add("joystick", stickBase, true); Add("khung giây", infoTxt);
