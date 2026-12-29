@@ -506,6 +506,7 @@ namespace LacKiem.Data
             if (id == "banh_ngo") return "Vật phẩm nhiệm vụ, cũng ăn được: hồi " + Js.Grp(Jx2Combat.FOOD_STAMINA * Jx2Combat.FOOD_T) + " thể lực trong " + Js.Grp(Jx2Combat.FOOD_T) + " giây.";
             if (System.Array.IndexOf(NGU_CAC_QUEST, id) >= 0) return "Vật phẩm nhiệm vụ: mang tới người cần khi làm nhiệm vụ.";
             if (id == DuaThu.CHEST) return "Dùng: mở ra ngẫu nhiên 10 linh thạch, Bạch Câu Hoàn, hạt Bồ Đề Bình Dân hoặc 10% kinh nghiệm một cấp; hiếm khi 100 linh thạch.";
+            if (id == TuBaoTrai.HUYEN_THACH) return "Quay " + TuBaoTrai.NAME + " ở Chủ thương hội các thành: mỗi lượt tốn " + Js.Grp(TuBaoTrai.COST_FREE) + " viên, món ra là đồ khóa; danh vọng " + TuBaoTrai.NAME + " đã mở thì mỗi lượt thêm " + Js.Grp(TuBaoTrai.FAME_FREE) + " danh vọng.";
             if (id == GiangHo.PK_PILL) return "Dùng: giảm 1 điểm PK.";
             if (id == TuiQua.ID) return "Dùng: nhận " + Js.Grp(TuiQua.XP_PER_LVL) + " × cấp kinh nghiệm, thường kèm 1 tới 10 điểm Phong Hoa hoặc một món quý. Mỗi ngày nhận tối đa " + Js.Grp(TuiQua.DAILY_MAX) + " túi từ hoạt động (cuối tuần " + Js.Grp(TuiQua.DAILY_MAX * TuiQua.WEEKEND_RATE) + "); túi hết hạn khi sang tháng.";
             if (id == KimXa.BAG) return "Dùng: mở ra một món Kim Xà 1 tới 3 sao ngẫu nhiên (áo choàng, huy chương hoặc giày; 3 sao ngũ hành hiếm). Túi mua bằng linh thạch khóa thì món cũng khóa.";
