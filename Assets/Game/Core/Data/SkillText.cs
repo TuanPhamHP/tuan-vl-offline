@@ -96,6 +96,7 @@ namespace LacKiem.Data
             if (T(b.MpGuard) && T(b.MpGuardK)) r.Add($"nội lực gánh {Pct(b.MpGuard.Value)} sát thương nhận vào, mỗi điểm nội lực chặn {Num(b.MpGuardK.Value)} sát thương");
             if (T(b.Thorns)) r.Add($"phản lại {Pct(b.Thorns.Value)} sát thương nhận vào");
             if (T(b.Pen)) r.Add($"{Pct(b.Pen.Value)} xác suất bỏ qua hoàn toàn phòng thủ đối phương");
+            if (T(b.IgnDodge)) r.Add($"{Pct(b.IgnDodge.Value)} xác suất bỏ qua né tránh đối phương");
             if (T(b.HalfDmg)) r.Add($"{Pct(b.HalfDmg.Value)} giảm nửa sát thương nhận vào");
             if (T(b.ManaCost)) r.Add($"nội lực tiêu hao {Sign(-b.ManaCost.Value)}{Pct(b.ManaCost.Value)}");
             if (b.Block == true) r.Add("khiên chặn mọi đòn bay của địch");

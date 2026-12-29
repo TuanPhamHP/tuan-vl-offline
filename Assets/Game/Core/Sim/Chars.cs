@@ -474,7 +474,7 @@ namespace LacKiem.Sim
             // Bỏ qua giảm thọ thương của đối phương (phần, Thương Hải Châu)
             public double IgnHalf;
             // Bạo phòng, giảm sát thương bạo kích, Phá Địch, Vô Cụ, kéo dài hỗ trợ, miễn dịch phá phòng, tấn công phạm vi (Thương Hải Châu)
-            public double CritDef, CritDRes, PhaDich, VoCu, AtkBuffT, DefBuffT, IgnIgnDef, Spatter;
+            public double CritDef, CritDRes, PhaDich, VoCu, AtkBuffT, DefBuffT, IgnIgnDef, Spatter, IgnDodge;
             // Giảm thời gian trúng thương (phần, Thương Hải Châu); thể lực tối đa cộng thêm (điểm, phần)
             public double FastRec, StaminaPt, StaminaP, RetrRate;
             // Hỗ trợ mật tịch (điểm cộng vào dòng hỗ trợ, đợt MT2)
@@ -529,6 +529,7 @@ namespace LacKiem.Sim
                     case "atkBuffT": AtkBuffT += v; break;
                     case "defBuffT": DefBuffT += v; break;
                     case "ignIgnDef": IgnIgnDef += v; break;
+                    case "ignDodge": IgnDodge += v; break;
                     case "spatter": Spatter += v; break;
                     case "fastRec": FastRec += v; break;
                     case "staminaPt": StaminaPt += v; break;
@@ -840,7 +841,7 @@ namespace LacKiem.Sim
                 Thorns = Math.Min(0.5, p.Thorns + (tt ? Tt("thorns") : 0)), Pen = Math.Min(0.6, p.Pen), HalfDmg = Math.Min(0.5, p.HalfDmg), ManaCost = Math.Min(0.5, p.ManaCost),
                 ManaLeech = Math.Min(0.2, p.ManaLeech), KillHp = p.KillHp, KillMp = p.KillMp, NpcP = p.NpcP, IgnHalf = p.IgnHalf, BookAdd = p.BookAdd,
                 CritDef = p.CritDef, CritDRes = p.CritDRes + Math.Min(CAPS.CritDRes, cv(C_CRITDRES)), PhaDich = p.PhaDich, VoCu = p.VoCu, AtkBuffT = p.AtkBuffT, DefBuffT = p.DefBuffT,
-                IgnIgnDef = p.IgnIgnDef, Spatter = p.Spatter, Recover = Jx2Combat.HURT_FRAMES, FastRec = p.FastRec, RetrRate = p.RetrRate,
+                IgnIgnDef = p.IgnIgnDef, Spatter = p.Spatter, IgnDodge = Math.Min(1, p.IgnDodge), Recover = Jx2Combat.HURT_FRAMES, FastRec = p.FastRec, RetrRate = p.RetrRate,
                 StaminaMax = Jx2Combat.STAMINA_BASE * (1 + p.StaminaP) + p.StaminaPt, Pts = PtsOf(a, str, dex, ene, vit, obs, attrCap),
                 EleAtk = eleAtk, EleDef = eleDef,
             };
@@ -862,6 +863,10 @@ namespace LacKiem.Sim
             // ngự lấy đi; giữ hệ số 0,5 như cũ, ứng với phòng lấy đi khoảng một phần ba [Đ]
             double dps = atk * (1 + s.Crit * (s.CritD - 1)) * (1 + s.Haste * 0.85) * (1 + s.DotP * 0.35) * (1 + s.Pen * 0.5);
             dps *= VanSuc.EleMul(s.EleAtk, null); // điểm công ngũ hành của Văn Sức, đối thủ không có điểm thủ
+            // Trúng hay trượt như Game.Hit (chủ dự án chốt 29/12/2026 bỏ luật người chơi đánh luôn trúng): nhân tỉ lệ trúng quái cùng cấp
+            // (Jx2Combat.MobAt), sàn MOB_HIT_MIN, cộng phần bỏ qua né tránh
+            double mobDg = Jx2Combat.MobAt(lvl).Dodge, hit = s.AccR + mobDg > 0 ? Math.Max(Jx2Combat.MOB_HIT_MIN, Math.Min(1, s.AccR / (s.AccR + mobDg))) : 1;
+            dps *= hit + (1 - hit) * Math.Min(1, s.IgnDodge);
             double dodge = Attrs.DodgeChance(s.DodgeR, Attrs.MobAcc(lvl, false));
             double ehp = s.HpMax * (1 + def / (50 + 10 * lvl)) / (1 - dodge) * (1 + s.Leech * 5) / (1 - s.HalfDmg * 0.5) * (1 + s.Thorns * 0.5);
             ehp *= EleDefGain(s.EleDef);

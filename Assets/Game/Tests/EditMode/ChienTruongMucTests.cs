@@ -42,6 +42,8 @@ namespace LacKiem.Tests
         {
             var p = g.Player; var n = g.BfNpcs.FirstOrDefault(x => x.A == t); bool cannon = n?.K.Type == ChienTruongMuc.CANNON; string side0 = n?.Side;
             t.Hp = 1;
+            // Luật trúng trượt mới (chủ dự án chốt 29/12/2026): người chơi cũng trượt theo né; thử đánh hạ nên đặt né của mục tiêu bằng 0
+            t.St.DodgeR = 0;
             var at = PathFind.NearestFree(g.Map, new Pt(t.X + 0.9, t.Y)) ?? new Pt(t.X, t.Y); p.X = p.Px = at.X; p.Y = p.Py = at.Y; p.Path = new List<Pt>();
             if (!p.Buffs.Exists(b => b.Id == "test_inv")) p.Buffs.Add(new Buff { Id = "test_inv", Name = "Thử", T = 1e6, Dur = 1e6, Good = true, Inv = true });
             g.Attack(t.Id);

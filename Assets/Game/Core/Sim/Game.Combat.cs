@@ -836,16 +836,18 @@ namespace LacKiem.Sim
         {
             if (dst.Hp <= 0) return;
             if (dst == Player && Qi > 0) QiBack();
-            // Trúng hay trượt (docs/thiet-ke/chien-dau-jx2.md mục 3): người chơi, đồng đội, thú nuôi đánh luôn trúng (đo trong JX2); quái đánh
-            // trúng theo chính xác / (chính xác + né), kẹp 50–100%; cộng bùa né tạm thời của người bị đánh
+            // Trúng hay trượt (docs/thiet-ke/chien-dau-jx2.md mục 3): mọi người đánh (người chơi, đồng đội, thú, đấu thủ lôi đài, người chơi ảo,
+            // bot chiến trường, quái) trúng theo chính xác / (chính xác + né), kẹp Jx2Combat.MOB_HIT_MIN–100%, cộng bùa né tạm thời của người bị
+            // đánh. Chủ dự án chốt 29/12/2026 bỏ luật đo được "người chơi, đồng đội, thú, đấu thủ đánh luôn trúng"
             double miss = Mod(dst, ModK.Dodge);
-            // Đấu thủ lôi đài là người chơi máy: đánh luôn trúng như người chơi (trước 26/12/2026 tính như quái, trượt theo chính xác / né)
-            if (src.Kind == "mob" && !IsDuelFoe(src) && !IsPkPet(src))
             {
                 // điểm né của người bị đánh cộng điểm né tạm thời (Buff.DodgePt: Tứ Linh Chiến Ý, Vô Song)
                 double acc = (src.St.AccR + Mod(src, ModK.Acc)) * Math.Max(0, 1 + Mod(src, ModK.AccP)), dg = Math.Max(0, dst.St.DodgeR + DodgePts(dst));
                 miss += 1 - Math.Max(Jx2Combat.MOB_HIT_MIN, Math.Min(1, acc + dg > 0 ? acc / (acc + dg) : 1));
             }
+            // Bỏ qua né tránh đối phương (Stats.IgnDodge của đồ, Buff.IgnDodge của yếu quyết): gieo bằng dodgeRng riêng, trúng thì đòn này không
+            // thể trượt (cả bùa né); chỉ gieo khi có thể trượt và có xác suất
+            if (miss > 0) { double ig = src.St.IgnDodge + Mod(src, ModK.IgnDodge); if (ig > 0 && dodgeRng.Chance(Math.Min(1, ig))) miss = 0; }
             if (miss > 0 && Rng.Chance(Math.Min(Attrs.CAPS.Dodge, miss))) { Emit(new MissEvent { X = dst.X, Y = dst.Y }); if (dst.Kind == "mob") Aggro(dst, src); return; }
             SrcInfo(src, sd, out var t, out var e);
             // Huyễn Thần quyết cấp 1: mỗi đòn ngũ hành ngẫu nhiên (RNG riêng); cấp 3: một phần ngoại công tính như nội công (AtkTrans)
@@ -1012,6 +1014,9 @@ namespace LacKiem.Sim
         /// <summary>RNG riêng của bỏ qua phòng ngự (tạo lúc cần lần đầu theo đồng hồ nhân vật, tất định trong sim), không lệch chuỗi chiến đấu</summary>
         Rng penRng => penRngV ??= new Rng(Js.ToInt32(C.Clock * 1000) ^ 0x2a9f1c47);
         Rng penRngV;
+        /// <summary>RNG riêng của bỏ qua né tránh (tạo lúc cần lần đầu theo đồng hồ nhân vật, tất định trong sim), không lệch chuỗi chiến đấu</summary>
+        Rng dodgeRng => dodgeRngV ??= new Rng(Js.ToInt32(C.Clock * 1000) ^ 0x6d2b79f5);
+        Rng dodgeRngV;
         /// <summary>
         /// Thọ thương (engine SO2GameSvrD DoHurt, chủ dự án chốt làm theo server 25/12/2026): đòn của chiêu có cột Retrusive (đòn thường, chiêu
         /// trong Jx2Combat.Retrusive; quái đánh gần không có chiêu) có Jx2Combat.HURT_P xác suất (cộng phần tăng của chiêu và Stats.RetrRate

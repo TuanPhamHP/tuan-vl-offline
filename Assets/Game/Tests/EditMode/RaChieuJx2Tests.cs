@@ -38,6 +38,8 @@ namespace LacKiem.Tests
             Assert.Greater(last.At, 1, "Bạo Lôi Kiếm Canh: nhát cuối rơi sau động tác");
             var g = Test("conlon", "jx32"); var p = g.Player; var t = g.Mobs.Find(m => m.Def.Id == "honhan");
             g.Mobs.RemoveAll(m => m != t); t.X = p.X + 1; t.Y = p.Y; t.Path.Clear();
+            // Luật trúng trượt mới (chủ dự án chốt 29/12/2026): người chơi cũng trượt theo né; thử cơ chế chiêu nên đặt né của hình nhân bằng 0
+            t.St.DodgeR = 0;
             Assert.AreEqual("ok", g.Cast("jx1892", t));
             int hits = 0; bool freeBeforeLast = false; double dur = p.CastDur;
             for (int i = 0; i < 80; i++)

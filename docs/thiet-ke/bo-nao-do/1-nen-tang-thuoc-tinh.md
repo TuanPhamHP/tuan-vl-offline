@@ -372,7 +372,7 @@ Cột "Khóa game" theo `Assets/Game/Core/Data/Jx2Attrs.cs` bảng `MAGIC` (dòn
 | Sát thương bạo kích, bạo phòng, giảm thương bạo kích | `state_critical_damage_increase`, `state_def_critical_*` | chỉ châu/Kim Xà (`critD`, `critDef`, `critDRes`) | Đồ thường chưa có |
 | Bỏ qua phòng ngự | `state_ignore_defence` | `pen` (trần 0,6 ở chỉ số, 0,8 lúc đánh) | Khớp cơ chế từ 29/12/2026: mỗi đòn có `pen` xác suất bỏ qua hoàn toàn điểm phòng và tỉ lệ phòng (trước nhân điểm phòng với 1 − pen) |
 | Miễn dịch phá phòng | `state_ignore_ignore_defence` | chỉ châu (`ignIgnDef`) | |
-| Bỏ qua né tránh | `state_ignore_dodge` | chưa có tác dụng | |
+| Bỏ qua né tránh | `state_ignore_dodge` | `ignDodge` (`Stats.IgnDodge`, yếu quyết `Buff.IgnDodge`) | Có tác dụng từ 29/12/2026, khi mọi người đánh trúng hay trượt theo chính xác và né: xác suất đòn không thể trượt |
 | Giảm điểm phòng đối phương (kích hoạt) | `state_physical_def_point_dec`, `state_neili_defence_point_dec` | `proc_pdefptdown`, `proc_mdefptdown` (`Buff.Pdef`, `Mdef`), châu `Buff.Pdef` | Khớp từ 29/12/2026: điểm đúng trị bảng chia 10, ngoại chỉ giảm ngoại phòng, nội chỉ giảm nội phòng |
 | Giảm tỉ lệ phòng đối phương (kích hoạt) | `state_*_parmor_poi_dec` | `proc_pdefrdown`, `proc_mdefrdown` (`Buff.PdefR`, `MdefR`) | Khớp lớp từ 29/12/2026, trị theo đường cong cũ của game; dòng 63, 64 kích 100% (chủ dự án chốt, server 50%) |
 | Giảm phòng thủ trang bị đối phương (kích hoạt) | `state_*_parmor_per_dec` | `proc_pdefdown`, `proc_mdefdown` (`Buff.PdefP`, `MdefP`) | Gần đúng từ 29/12/2026: game nhân cả điểm phòng, không riêng phần của trang bị; châu Thương Hải vẫn quy dòng này về tỉ lệ phòng (`Buff.PdefR`) |

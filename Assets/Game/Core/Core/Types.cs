@@ -213,6 +213,8 @@ namespace LacKiem.Core
         /// tấn công phạm vi
         /// </summary>
         public double CritDef, CritDRes, PhaDich, VoCu, AtkBuffT, DefBuffT, IgnIgnDef, Spatter;
+        /// <summary>Xác suất mỗi đòn bỏ qua hoàn toàn né tránh của đối phương (JX2 state_ignore_dodge: dòng bộ chiến trường; Game.Hit, phần)</summary>
+        public double IgnDodge;
         /// <summary>
         /// Thọ thương (Game.Hurt): thời gian gốc (khung), phần giảm thời gian trúng thương (state_fast_recovery), phần tăng xác suất làm
         /// người bị đánh thọ thương (state_retrusive_rate_add "Đánh ngã đối phương")
@@ -467,6 +469,8 @@ namespace LacKiem.Core
         public double? KnockHurt;
         /// <summary>Điểm né cộng thêm (JX2 state_dodge_point_increase của Tứ Linh): cộng vào Stats.DodgeR khi quái đánh người mang</summary>
         public double? DodgePt;
+        /// <summary>Xác suất mỗi đòn của người mang bỏ qua hoàn toàn né tránh của đối phương (JX2 state_ignore_dodge: Huệ Nhãn quyết, Thu Minh quyết)</summary>
+        public double? IgnDodge;
         public Buff Clone() => (Buff)MemberwiseClone();
         /// <summary>Đặt một trường số theo tên (bảng SkillDef.LvTab "Buff.&lt;tên&gt;"); false là tên chưa hỗ trợ</summary>
         public bool SetNum(string f, double v)

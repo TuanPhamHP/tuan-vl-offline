@@ -272,7 +272,7 @@ namespace LacKiem.Sim
             Res = s.Res, Tier2 = s.Tier2, Tier3 = s.Tier3, Drop = s.Drop, LuckGold = s.LuckGold, Stone = s.Stone, Qual = s.Qual,
             Leech = s.Leech, HpRegen = s.HpRegen, MpRegen = s.MpRegen, Dr = s.Dr, DotP = s.DotP, XpP = s.XpP, GoldP = s.GoldP,
             Thorns = s.Thorns, Pen = s.Pen, HalfDmg = s.HalfDmg, ManaCost = s.ManaCost, ManaLeech = s.ManaLeech, KillHp = s.KillHp, KillMp = s.KillMp, NpcP = s.NpcP, IgnHalf = s.IgnHalf,
-            CritDef = s.CritDef, CritDRes = s.CritDRes, PhaDich = s.PhaDich, VoCu = s.VoCu, AtkBuffT = s.AtkBuffT, DefBuffT = s.DefBuffT, IgnIgnDef = s.IgnIgnDef, Spatter = s.Spatter,
+            CritDef = s.CritDef, CritDRes = s.CritDRes, PhaDich = s.PhaDich, VoCu = s.VoCu, AtkBuffT = s.AtkBuffT, DefBuffT = s.DefBuffT, IgnIgnDef = s.IgnIgnDef, Spatter = s.Spatter, IgnDodge = s.IgnDodge,
             Recover = s.Recover, FastRec = s.FastRec, RetrRate = s.RetrRate, StaminaMax = s.StaminaMax,
         };
         static Look CloneLook(Look l) => new Look
@@ -541,7 +541,7 @@ namespace LacKiem.Sim
         }
         /// <summary>Trận kỳ đang đeo (id chiêu cờ) cho giao diện; null khi chưa đeo</summary>
         public string FlagWorn => flagOn && flagDef != null && flagSkill != null ? flagDef.Flags[flagSkill] : null;
-        enum ModK { AtkP, DefP, Haste, Crit, Dodge, Speed, Dr, HpRegenP, MpRegenP, Acc, MdefP, AccP, Thorns, Pen, HalfDmg, ManaCost, Pdef, Mdef, Dmg, CcStun, CcRoot, CcKnock, CcSlow, PdefR, MdefR, ArmorDec, Burst, PdefP }
+        enum ModK { AtkP, DefP, Haste, Crit, Dodge, Speed, Dr, HpRegenP, MpRegenP, Acc, MdefP, AccP, Thorns, Pen, HalfDmg, ManaCost, Pdef, Mdef, Dmg, CcStun, CcRoot, CcKnock, CcSlow, PdefR, MdefR, ArmorDec, Burst, PdefP, IgnDodge }
         double Mod(Actor a, ModK k)
         {
             double s = 0; var bs = a.Buffs;
@@ -578,6 +578,7 @@ namespace LacKiem.Sim
                     case ModK.ArmorDec: v = b.ArmorDec; break;
                     case ModK.Burst: v = b.Burst; break;
                     case ModK.PdefP: v = b.PdefP; break;
+                    case ModK.IgnDodge: v = b.IgnDodge; break;
                     default: v = b.MpRegenP; break;
                 }
                 s += v ?? 0;

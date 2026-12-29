@@ -226,6 +226,9 @@ namespace LacKiem.Data
             ["state_fast_recovery"] = ("fastRec", 1), ["state_retrusive_rate_add"] = ("retrRate", 1),
             // Xác suất xuất chiêu cộng thẳng vào xác suất lên tầng 2, tầng 3 của mọi chiêu như Khởi Vũ (chủ dự án chốt 29/12/2026)
             ["state_cast_technique_rate"] = ("tierP", 1),
+            // Bỏ qua né tránh đối phương (dòng bộ chiến trường 326; chủ dự án chốt 29/12/2026 bỏ luật người chơi đánh luôn trúng): xác suất mỗi đòn
+            // không bị né (Game.Hit)
+            ["state_ignore_dodge"] = ("ignDodge", 1),
         };
         /// <summary>Khóa chỉ số của game và hệ số của một loại hiệu ứng JX2 (MAGIC); false là loại chưa có tác dụng</summary>
         public static bool MagicKey(string magic, out string key, out double m)
@@ -341,7 +344,7 @@ namespace LacKiem.Data
             // để biết tên và là phần hay điểm; MAGIC của đồ thường chưa trỏ tới các khóa này nên đường cong không dùng
             ["staminaPt"] = R("Thể lực tối đa", false), ["staminaP"] = R("Thể lực tối đa", true),
             ["retrRate"] = R("Đánh ngã đối phương", true), ["fastRec"] = R("Giảm thời gian trúng thương", true),
-            ["tierP"] = R("Xác suất xuất chiêu", true),
+            ["tierP"] = R("Xác suất xuất chiêu", true), ["ignDodge"] = R("Bỏ qua né tránh đối phương", true),
             ["atkBuffT"] = D("Hỗ trợ tấn công kéo dài", true, l => 0), ["defBuffT"] = D("Hỗ trợ phòng thủ kéo dài", true, l => 0),
             ["spatter"] = D("Tấn công phạm vi", true, l => 0),
             ["phaDich"] = D("Điểm Phá Địch", false, l => 0), ["voCu"] = D("Điểm Vô Cụ", false, l => 0),

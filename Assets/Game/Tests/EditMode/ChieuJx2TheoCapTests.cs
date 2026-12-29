@@ -132,6 +132,8 @@ namespace LacKiem.Tests
         {
             var c = Chars.SimChar("Thử", BotConfig.DefaultBot()); var g = new Game(c, 5); g.StartTest(sect, branch); g.Events.Clear();
             var p = g.Player; var t = g.Mobs.Find(m => m.Def.Id == "honhan"); g.Mobs.RemoveAll(m => m != t);
+            // Luật trúng trượt mới (chủ dự án chốt 29/12/2026): người chơi cũng trượt theo né; thử cơ chế chiêu nên đặt né của hình nhân bằng 0
+            t.St.DodgeR = 0;
             t.X = p.X + 1; t.Y = p.Y; t.Path.Clear(); p.Dir = 0; return (g, t);
         }
         /// <summary>Tổng sát thương độc (DmgEvent.Dot) lên t trong sec giây</summary>

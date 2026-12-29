@@ -180,9 +180,15 @@ namespace LacKiem.Sim
                             continue;
                         // Kéo dài gây mê, gây ngủ của chiêu: kéo dài thời gian hiệu ứng của chiêu
                         case "state_deep_sleep": M().DurK *= 1 + v / 100.0; continue;
-                        // Bỏ qua né tránh theo tỉ lệ: tăng chính xác của chiêu khi ra đòn (buff ngắn)
+                        // Bỏ qua né tránh theo tỉ lệ (Huệ Nhãn quyết "mọi đòn có 10% bỏ qua né tránh"; chủ dự án chốt 29/12/2026 mọi người trúng hay
+                        // trượt theo né): ra chiêu thì gắn Buff.IgnDodge lên bản thân, suốt thời gian tăng sức của chiêu nếu là chiêu tăng sức (Huệ
+                        // Nhãn Chú), không thì 1,5 giây cho các đòn của lần ra chiêu đó (trước tăng chính xác v% trong 1,5 giây)
                         case "state_ignore_dodge":
-                            jueProcs.Add(new JueProc { Skill = id, On = "cast", P = new ProcLine { Id = "jue" + j.Id + ":acc", Chance = 1, Dur = 1.5, Self = true, Buff = new Buff { Good = true, Name = j.Name, AccP = v / 100.0 } } });
+                            {
+                                var sk0 = id != null ? Skills.SKILL[id] : null; var bf0 = sk0?.Kind == "buff" ? Skills.At(sk0, Math.Max(1, c.Skills[id]))?.Buff : null;
+                                double dd = bf0 != null && bf0.Dur > 0 ? bf0.Dur : 1.5;
+                                jueProcs.Add(new JueProc { Skill = id, On = "cast", P = new ProcLine { Id = "jue" + j.Id + ":ignDodge", Chance = 1, Dur = dd, Self = true, Buff = new Buff { Good = true, Name = j.Name, IgnDodge = v / 100.0 } } });
+                            }
                             continue;
                         case "imme_damage_life": M().CoefAdd += v / DMG_REF; continue;
                         case "state_attack_npc_add_spec": M().CoefK *= 1 + v / 100.0; continue;
