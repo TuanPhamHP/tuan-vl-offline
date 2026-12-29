@@ -105,7 +105,7 @@ namespace LacKiem.Tests
             var w = new Item { Id = 2, Slot = "ring", Lvl = 50, Q = 3, Affix = new List<Affix> { new Affix { K = "allPot5", V = 10, L = 3 } }, Dur = 100, DurMax = 100 };
             c.Equip["ring"] = w; var s5 = Chars.CalcStats(c);
             w.Affix[0].K = "allPot8"; var s8 = Chars.CalcStats(c);
-            Assert.Greater(s5.Patk, s0.Patk, "Tất cả thuộc tính chưa cộng Cơ Lực");
+            Assert.Greater(s5.Patk, s0.Patk, "Tất cả thuộc tính chưa cộng Sức Mạnh");
             Assert.Greater(s8.MpMax, s5.MpMax, "(Cao) Tất cả thuộc tính chưa cộng Khí Hải");
             // Dòng JX2 ghi vào save và nạp lại còn nguyên mã dòng, cấp
             var a = Jx2Attrs.Roll(Jx2Items.Get("103_251"), 50, 2, new Rng(3)); w.Affix = a;

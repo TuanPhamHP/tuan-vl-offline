@@ -640,7 +640,7 @@ namespace LacKiem.Sim
 
         /// <summary>
         /// Rút kiếm ở chỗ i: ghi thứ tự, gọi Bảo vệ ngũ hành cùng hệ và Đệ tử sơn trang. Không ai trong đội đủ tiềm năng của hệ thì cưỡng
-        /// rút: Bảo vệ ngũ hành nổi giận, máu và công gấp TangKiem.FORCE_K [thêm của game: tiềm năng chính các phái chỉ là Cơ Lực, Nội Năng,
+        /// rút: Bảo vệ ngũ hành nổi giận, máu và công gấp TangKiem.FORCE_K [thêm của game: tiềm năng chính các phái chỉ là Sức Mạnh, Nội Công,
         /// bắt buộc đủ tiềm năng như JX2 thì kiếm Mộc, Hỏa, Thổ không ai rút được]
         /// </summary>
         public bool TkPull(int i)

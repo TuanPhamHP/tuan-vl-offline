@@ -296,9 +296,9 @@ namespace LacKiem.Data
             ["ccRes"] = D("Kháng khống chế", true, l => 0.02 + l * 0.0006), ["dotRed"] = D("Giảm độc sát", true, l => 0.03 + l * 0.001),
             ["healIn"] = D("Hiệu quả thương dược", true, l => 0.03 + l * 0.001), ["xpP"] = D("Kinh nghiệm nhận", true, l => 0.03 + l * 0.0008),
             // Tiềm năng: trần như dòng tiềm năng cũ; Tất cả thuộc tính cộng mỗi tiềm năng nửa dòng đơn lẻ (5 tiềm năng ghép JX2, bản Cao cả 8)
-            ["coluc"] = D("Cơ Lực", false, l => 2 + l * 0.5), ["noinang"] = D("Nội Năng", false, l => 2 + l * 0.5),
-            ["thechat"] = D("Thể Chất", false, l => 2 + l * 0.5), ["khihai"] = D("Khí Hải", false, l => 2 + l * 0.5),
-            ["phanxa"] = D("Phản Xạ", false, l => 2 + l * 0.5), ["cambien"] = D("Cảm Biến", false, l => 2 + l * 0.5),
+            ["coluc"] = D("Sức Mạnh", false, l => 2 + l * 0.5), ["noinang"] = D("Nội Công", false, l => 2 + l * 0.5),
+            ["thechat"] = D("Dẻo Dai", false, l => 2 + l * 0.5), ["khihai"] = D("Khí Hải", false, l => 2 + l * 0.5),
+            ["phanxa"] = D("Thân Pháp", false, l => 2 + l * 0.5), ["cambien"] = D("Linh Hoạt", false, l => 2 + l * 0.5),
             ["ychi"] = D("Ý Chí", false, l => 2 + l * 0.5), ["mayman"] = D("May Mắn", false, l => 2 + l * 0.5),
             ["allPot5"] = D("Tất cả thuộc tính", false, l => 1 + l * 0.25), ["allPot8"] = D("(Cao) Tất cả thuộc tính", false, l => 1 + l * 0.25),
             // Đợt 7b

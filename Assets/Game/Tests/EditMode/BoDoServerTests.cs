@@ -138,8 +138,8 @@ namespace LacKiem.Tests
         [Test]
         public void DoCuDoiLanHai()
         {
-            // Hai món trong ảnh của chủ dự án (save đã qua lần đổi thứ nhất): Khinh Giáp trang cấp 24 Cực phẩm có Phản Xạ +9 (dòng 96), Thể Chất +50
-            // (dòng 13014), Kháng ngũ hành (dòng 14895); Xích Đồng trụ cấp 36 Thần binh có độc sát, Cơ Lực +1 (dòng 95), Cảm Biến +53 (dòng 13018), giảm
+            // Hai món trong ảnh của chủ dự án (save đã qua lần đổi thứ nhất): Khinh Giáp trang cấp 24 Cực phẩm có Thân Pháp +9 (dòng 96), Dẻo Dai +50
+            // (dòng 13014), Kháng ngũ hành (dòng 14895); Xích Đồng trụ cấp 36 Thần binh có độc sát, Sức Mạnh +1 (dòng 95), Linh Hoạt +53 (dòng 13018), giảm
             // nửa thọ thương 56% (dòng 1510). Nạp lại: dòng hợp lệ giữ, dòng ngoài bể thay bằng dòng của bể cùng cấp dòng; số dòng, cường hóa, khóa giữ
             var c = Chars.SimChar("Thử", BotConfig.DefaultBot()); c.Mats[Game.K_DONG_RAW] = 1;
             var quan = new Item { Id = 501, Slot = "pants", T = "101_6", Lvl = 24, Q = 3, Plus = 11, Bind = true, Dur = 100, DurMax = 100, PDef = 20, MDef = 20,
@@ -156,8 +156,8 @@ namespace LacKiem.Tests
                 foreach (var a in it.Affix) Assert.IsTrue(Jx2Attrs.Eligible(Jx2Attrs.Get(a.J), detail), it.T + " dòng " + a.J + " phải trong bể server");
                 Assert.AreEqual(11, it.Plus, 1e-9);
             }
-            Assert.IsTrue(quan.Affix.Exists(a => a.J == "96" && a.V == 9), "Phản Xạ +9 của dòng 96 giữ nguyên");
-            Assert.IsTrue(ao.Affix.Exists(a => a.J == "95" && a.V == 1), "Cơ Lực +1 của dòng 95 giữ nguyên");
+            Assert.IsTrue(quan.Affix.Exists(a => a.J == "96" && a.V == 9), "Thân Pháp +9 của dòng 96 giữ nguyên");
+            Assert.IsTrue(ao.Affix.Exists(a => a.J == "95" && a.V == 1), "Sức Mạnh +1 của dòng 95 giữ nguyên");
             Assert.IsTrue(quan.Bind == true && ao.Bind != true, "khóa giữ như cũ");
             foreach (var a in quan.Affix.Concat(ao.Affix)) Assert.IsFalse((a.K == "thechat" || a.K == "cambien") && a.V > 14, a.K + " +" + a.V);
             TestContext.WriteLine("Khinh Giáp trang: " + string.Join("; ", Jx2Attrs.Lines(quan.Affix)) + " | " + string.Join("; ", Jx2Attrs.RangeTexts(quan)));

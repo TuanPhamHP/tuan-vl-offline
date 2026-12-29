@@ -235,7 +235,7 @@ namespace LacKiem.Data
         /* ---------- Ải 5 Tàng Kiếm Các (TKS ACT5) ---------- */
         /// <summary>Ngũ hành theo thứ tự của script (1 Kim, 2 Mộc, 3 Thủy, 4 Hỏa, 5 Thổ), tên và tiềm năng cần để rút kiếm từng hệ</summary>
         public static readonly string[] ELEM_NAME = { "Kim", "Mộc", "Thủy", "Hỏa", "Thổ" };
-        /// <summary>Kim cần Sức mạnh (Cơ Lực), Mộc Thân pháp (Phản Xạ), Thủy Nội công (Nội Năng), Hỏa Linh hoạt (Cảm Biến), Thổ Gân cốt (Thể Chất)</summary>
+        /// <summary>Kim cần Sức Mạnh, Mộc Thân Pháp, Thủy Nội Công, Hỏa Linh Hoạt, Thổ Gân cốt (Dẻo Dai)</summary>
         public static readonly string[] PULL_ATTR = { "coluc", "phanxa", "noinang", "cambien", "thechat" };
         /// <summary>Điểm tiềm năng cần để rút kiếm theo mức [JX2: 150 khi đội dưới cấp 60, 200 ở 60–69; mức 30, 40 là quy đổi theo cấp]</summary>
         public static double PullNeed(double tier) => tier >= 60 ? 200 : tier >= 50 ? 150 : tier >= 40 ? 120 : 90;

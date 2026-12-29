@@ -379,7 +379,7 @@ namespace LacKiem.Core
         public double? CastHurtFlat, CastHurtAtk;
         /// <summary>Bị quái đánh trúng thì kẻ đánh giảm tốc ra đòn chừng này trong HurtDur giây (Phồn Hoa Mậu, Buff.AtkSlow lên kẻ đánh)</summary>
         public double? HurtAtkSlow;
-        /// <summary>Phần triệt tiêu cộng thêm mỗi điểm Thể Chất (Vô Tướng Thần Công 6 tới 10 lần Gân cốt theo cấp); null là Skills.PSHIELD_PER_THECHAT</summary>
+        /// <summary>Phần triệt tiêu cộng thêm mỗi điểm Dẻo Dai (Vô Tướng Thần Công 6 tới 10 lần Gân cốt theo cấp); null là Skills.PSHIELD_PER_THECHAT</summary>
         public double? PShieldK;
         /// <summary>
         /// Hiệu ứng kích hoạt chỉ khi tăng sức còn (Huyễn Thần quyết: cấp 5 đánh trúng 20% làm chậm đòn 30% trong 2 giây, cấp 6 tẩm độc);

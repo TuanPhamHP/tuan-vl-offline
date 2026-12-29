@@ -713,7 +713,7 @@ namespace LacKiem.Sim
                         // Trên lôi đài khiên nhỏ theo cùng hệ số với sát thương đối kháng (Arena.PVP_DMG)
                         nb.Shield = Tr(b.Shield) ? b.Shield.Value * Atk(p, DmgOf(sd)) * lk(0.1) * (Duel != null ? Arena.PVP_DMG : 1) : (double?)null;
                         nb.Dr = Tr(b.Dr) ? b.Dr.Value + (nw ? 0 : 0.012 * (lv - 1)) : (double?)null;
-                        // Triệt tiêu ngoại công: lượng theo cấp chiêu cộng thêm theo Thể Chất (Gân cốt của JX2)
+                        // Triệt tiêu ngoại công: lượng theo cấp chiêu cộng thêm theo Dẻo Dai (Gân cốt của JX2)
                         if (Tr(b.PShield)) nb.PShield = b.PShield.Value + PtsOf(p, "thechat") * (b.PShieldK ?? Skills.PSHIELD_PER_THECHAT);
                         BuffAttr(nb, sd, p); SelfBuffK(p, nb);
                         if (sd.Toggle) { nb.T = double.PositiveInfinity; nb.Drain = sd.Drain; }

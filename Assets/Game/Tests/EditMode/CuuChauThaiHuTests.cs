@@ -39,7 +39,7 @@ namespace LacKiem.Tests
             var cung = Jx2Items.Get("4_8943");
             Assert.AreEqual(70, cung.Lvl); Assert.AreEqual("jx18", cung.Branch); Assert.AreEqual("bow", cung.WType);
             Assert.AreEqual(175, cung.PMin); Assert.AreEqual(350, cung.PMax); Assert.AreEqual(189, cung.Set);
-            // Dòng cố định đúng trị bảng chia 10 như trang bị theo bộ: Thân pháp (Phản Xạ) 50 + 6 × 50 = 350 ra +35; Sát thương 1000 + 2 × 200 ra +140
+            // Dòng cố định đúng trị bảng chia 10 như trang bị theo bộ: Thân pháp (Thân Pháp) 50 + 6 × 50 = 350 ra +35; Sát thương 1000 + 2 × 200 ra +140
             var live = Jx2Attrs.FixedLive(cung);
             Assert.AreEqual(35, V(live, "phanxa"), 1e-9, string.Join(",", live.Select(a => a.K + "=" + a.V)));
             Assert.AreEqual(140, V(live, "dmg"), 1e-9);

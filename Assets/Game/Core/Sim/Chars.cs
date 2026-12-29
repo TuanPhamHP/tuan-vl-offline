@@ -733,7 +733,7 @@ namespace LacKiem.Sim
             {
                 double pts = a[i]; if (double.IsNaN(pts)) pts = 0; // a[k] ?? 0 (NaN không bị ?? bắt, nhưng `if (!pts) continue` bỏ qua)
                 if (pts == 0) continue;
-                // Năm tiềm năng mang tác dụng thuộc tính JX2 (Cơ Lực, Phản Xạ, Nội Năng, Thể Chất, Cảm Biến) tính riêng ở dưới
+                // Năm tiềm năng mang tác dụng thuộc tính JX2 (Sức Mạnh, Thân Pháp, Nội Công, Dẻo Dai, Linh Hoạt) tính riêng ở dưới
                 if (JX2_ATTR[i] >= 0) continue;
                 foreach (var (lk, v) in LIN[i]) lin[lk] += pts * v;
                 foreach (var ck in CUR[i]) cp[ck] = cp[ck] + pts;

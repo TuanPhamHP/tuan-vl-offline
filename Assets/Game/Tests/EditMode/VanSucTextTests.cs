@@ -18,7 +18,7 @@ namespace LacKiem.Tests
             var it = VanSuc.MakeWith(P("116_26"), 3, 1, 1, 1, 1);
             var t = VanSuc.LineTexts(it.Affix);
             Assert.AreEqual(3, t.Count, string.Join(" | ", t));
-            Assert.AreEqual("Cơ Lực +72, Thể Chất +72, Công ngũ hành +36", t[0]);
+            Assert.AreEqual("Sức Mạnh +72, Dẻo Dai +72, Công ngũ hành +36", t[0]);
             Assert.AreEqual("Công Kim +20, công hệ khác -20", t[1]);
             Assert.AreEqual("Sinh lực +13.000, Thủ ngũ hành +22, Nội lực +9,5%", t[2]);
         }

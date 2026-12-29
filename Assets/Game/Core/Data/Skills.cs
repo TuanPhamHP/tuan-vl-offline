@@ -32,7 +32,7 @@ namespace LacKiem.Data
 
     public static class Skills
     {
-        /// <summary>Triệt tiêu ngoại công (Vô Tướng Thần Công) cộng thêm mỗi điểm Thể Chất [JX2 ghi "liên quan Gân cốt", hệ số ước lượng]</summary>
+        /// <summary>Triệt tiêu ngoại công (Vô Tướng Thần Công) cộng thêm mỗi điểm Dẻo Dai [JX2 ghi "liên quan Gân cốt", hệ số ước lượng]</summary>
         public const double PSHIELD_PER_THECHAT = 8;
 
         /// <summary>Cấp được bái sư nhập môn</summary>
@@ -64,7 +64,7 @@ namespace LacKiem.Data
         /// ra chậm đi 1 / ATK_SPEED lần so với bảng trên và mạnh lên cùng tỉ lệ, để sát thương mỗi giây giữ như cũ.
         /// Chiêu có hồi chiêu giữ tốc độ ra chiêu: làm chậm cả chúng thì phái dựa vào chiêu (Võ Đang, Nga Mi) mất gần nửa sát thương
         /// và chiêu hồi máu, tăng sức đến muộn (sim: chết 16 đến 20 lần trong 7 giờ).
-        /// Tốc đánh từ Phản Xạ, trang bị, chiêu tăng sức vẫn cộng như trước (castDur trong game.ts).
+        /// Tốc đánh từ Thân Pháp, trang bị, chiêu tăng sức vẫn cộng như trước (castDur trong game.ts).
         /// </summary>
         public const double ATK_SPEED = 0.4;
         /// <summary>Hệ số của chiêu kiểu cũ viết theo thang X% × 1,5; chia số này khi nạp bảng để về thang JX2 (docs/thiet-ke/chien-dau-jx2.md)</summary>

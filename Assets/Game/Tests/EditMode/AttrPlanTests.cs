@@ -146,7 +146,7 @@ namespace LacKiem.Tests
             double p0 = Chars.CalcStats(c).Pdef; c.Skills["jx75"] = Skills.MaxLv(Skills.SKILL["jx75"]);
             Assert.AreEqual(p0 + Skills.SKILL["jx75"].Hi.Passive["pdef"], Chars.CalcStats(c).Pdef, 1, "Ngọc Nữ Tâm Kinh phải cộng điểm ngoại phòng");
             // Bảng Võ công ghi được phần theo thuộc tính
-            CollectionAssert.Contains(SkillText.KLines(Skills.At(Skills.SKILL["jx26"], 10).BuffK), "ngoại phòng cộng thêm 70% Thể Chất");
+            CollectionAssert.Contains(SkillText.KLines(Skills.At(Skills.SKILL["jx26"], 10).BuffK), "ngoại phòng cộng thêm 70% Dẻo Dai");
         }
     }
 }

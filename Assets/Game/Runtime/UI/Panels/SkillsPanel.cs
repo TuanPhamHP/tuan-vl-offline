@@ -380,7 +380,7 @@ namespace LacKiem.Runtime.UI
                 case "dodgeP": return ("Né tránh", true);
                 case "tierP": return ("Xác suất lên tầng chiêu", true);
             }
-            // Năm tiềm năng riêng mang tên tiềm năng của game (Cơ Lực, Nội Năng, Thể Chất, Phản Xạ, Cảm Biến); khóa dòng đồ theo bảng Jx2Attrs
+            // Năm tiềm năng riêng mang tên tiềm năng của game (Sức Mạnh, Nội Công, Dẻo Dai, Thân Pháp, Linh Hoạt); khóa dòng đồ theo bảng Jx2Attrs
             var ad = Attrs.ATTRS[k]; if (ad != null) return (ad.Name, false);
             if (Jx2Attrs.CURVE.TryGetValue(k, out var kd)) return (kd.Name, kd.Pct);
             return (PASSIVE.TryGetValue(k, out var t) ? Cap(t) : k, !PASSIVE_PTS.Contains(k));
@@ -487,7 +487,7 @@ namespace LacKiem.Runtime.UI
                     parts.Add(kv.Key == "mpRegen" ? $"{n} +{(kv.Value * pl).ToString("0.0").Replace('.', ',')}"
                         : PASSIVE_PTS.Contains(kv.Key) ? $"{n} +{Fmt.Num(Math.Round(kv.Value * pl))} điểm" : $"{n} +{UiB.Pct(kv.Value * pl)}");
                 }
-                // Phần theo thuộc tính (Cung Pháp Tổng quyết: lực đánh cộng thêm 20% Phản Xạ)
+                // Phần theo thuộc tính (Cung Pháp Tổng quyết: lực đánh cộng thêm 20% Thân Pháp)
                 parts.AddRange(SkillText.KLines(s.PassiveK));
                 if (parts.Count == 0) parts.Add("Chưa có tác dụng trong bản này.");
                 return parts;

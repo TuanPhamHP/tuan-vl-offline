@@ -92,7 +92,7 @@ namespace LacKiem.Data
             if (T(b.HpRegenP)) r.Add($"hồi {Pct(b.HpRegenP.Value)} sinh lực mỗi giây");
             if (T(b.MpRegenP)) r.Add($"hồi {Pct(b.MpRegenP.Value)} nội lực mỗi giây");
             if (T(b.Shield)) r.Add($"khiên đỡ sát thương bằng {Pct(b.Shield.Value)} lực đánh");
-            if (T(b.PShield)) r.Add($"triệt tiêu {Num(b.PShield.Value)} điểm sát thương ngoại công (cộng thêm theo Thể Chất), trừ thẳng tới khi hết");
+            if (T(b.PShield)) r.Add($"triệt tiêu {Num(b.PShield.Value)} điểm sát thương ngoại công (cộng thêm theo Dẻo Dai), trừ thẳng tới khi hết");
             if (T(b.MpGuard) && T(b.MpGuardK)) r.Add($"nội lực gánh {Pct(b.MpGuard.Value)} sát thương nhận vào, mỗi điểm nội lực chặn {Num(b.MpGuardK.Value)} sát thương");
             if (T(b.Thorns)) r.Add($"phản lại {Pct(b.Thorns.Value)} sát thương nhận vào");
             if (T(b.Pen)) r.Add($"bỏ qua {Pct(b.Pen.Value)} phòng thủ đối phương");
@@ -151,7 +151,7 @@ namespace LacKiem.Data
             }
         }
         static readonly string[] K_WHAT = { "lực đánh", "ngoại phòng", "nội phòng", "chính xác", "tốc đánh (đòn thường)", "tỉ lệ sát thương tối đa", "lực đánh", "hồi nội lực mỗi giây", "tốc xuất chiêu" };
-        /// <summary>Các vế trị số theo thuộc tính (SkillDef.PassiveK, BuffK): "ngoại phòng cộng thêm 70% Thể Chất"</summary>
+        /// <summary>Các vế trị số theo thuộc tính (SkillDef.PassiveK, BuffK): "ngoại phòng cộng thêm 70% Dẻo Dai"</summary>
         public static List<string> KLines(JsMap<double> k)
         {
             var r = new List<string>(); if (k == null) return r;

@@ -191,7 +191,7 @@ namespace LacKiem.Tests
         {
             // Bảng Nhân vật hiện phần tiềm năng cộng thêm từ đồ bằng Stats.Pot trừ điểm tự phân (chủ dự án báo mặc đồ không thấy tăng)
             var g = NewGame(); var c = g.C; int i = System.Array.IndexOf(Attrs.ATTR_IDS, "coluc");
-            // Đồ thử của TestBoost có thể đã cộng Cơ Lực: tiềm năng cuối không nhỏ hơn điểm tự phân
+            // Đồ thử của TestBoost có thể đã cộng Sức Mạnh: tiềm năng cuối không nhỏ hơn điểm tự phân
             double before = Chars.CalcStats(c).Pot[i];
             Assert.IsTrue(before >= c.Attr["coluc"], "tiềm năng cuối gồm điểm tự phân");
             var it = KimXa.Make(KimXa.PIECES[0], c.NextId++, new Rng(1)); it.Affix = new List<Affix> { new Affix { K = "coluc", V = 10 } }; it.Hide = new List<Affix> { new Affix { K = "coluc", V = 99 } };
