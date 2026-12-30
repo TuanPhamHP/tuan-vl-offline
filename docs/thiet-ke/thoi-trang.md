@@ -300,7 +300,7 @@ Tủ đồ thường `jx2-tu-do` đã nhập lại với lưới nhiều vật l
 
 Nguồn server **[S]**: `ksgvn/item/item_tuiqua_volam.lua` (mở túi), `ksgvn/libs/lib_award.lua` `KsgAward:TuiQua` (nhận túi), `ksgvn/define/define_item.lua` (trần), `ksgvn/autoexec/ksg_system.lua`, `ksg_system_listener.lua` (hoạt động phát túi). Dữ liệu ở `Assets/Game/Core/Data/TuiQua.cs`, luật ở `Sim/Game.TuiQua.cs`, test `TuiQuaTests`. Mọi số nằm ở `c.Mats` (`tui_qua_vo_lam`, `tq_thang`, `tq_ngay`, `tq_nhan`), không đổi hình dạng save.
 
-**Nhận túi.** Mỗi lần một hoạt động phát túi **[S]**: thu hồi túi của tháng trước, rồi nếu số túi đã nhận hôm nay chưa vượt trần thì cộng cả số túi của lần đó và báo "Hôm nay còn có thể nhận x/y Túi Quà Võ Lâm". Trần 100 túi một ngày (`TUIQUA_DAILY_MAX`), thứ Bảy và Chủ nhật gấp đôi (`TUIQUA_WEEKEND_LIMIT_RATE`); server xét số đã nhận trước khi cộng (`nCurDayCount > nLimit`) nên lần cuối có thể vượt trần một ít, game giữ đúng như vậy. Ngày, thứ theo GMT+7 của `c.Epoch`. Túi không khóa (server không đặt `nStatus`). Hệ số VIP 1,25 không làm (game không có tài khoản VIP) **[Đ]**.
+**Nhận túi.** Mỗi lần một hoạt động phát túi **[S]**: thu hồi túi của tháng trước, rồi nếu số túi đã nhận hôm nay chưa vượt trần thì cộng cả số túi của lần đó và báo "Hôm nay còn có thể nhận x/y Túi Quà Võ Lâm". Trần 125 túi một ngày, thứ Bảy và Chủ nhật gấp đôi thành 250 (`TUIQUA_WEEKEND_LIMIT_RATE`); server để 100 (`TUIQUA_DAILY_MAX`), chủ dự án chốt 30/12/2026 nâng lên 125 cùng lúc thêm năm nguồn riêng của game ở cuối bảng dưới **[Đ]**; server xét số đã nhận trước khi cộng (`nCurDayCount > nLimit`) nên lần cuối có thể vượt trần một ít, game giữ đúng như vậy. Ngày, thứ theo GMT+7 của `c.Epoch`. Túi không khóa (server không đặt `nStatus`). Hệ số VIP 1,25 không làm (game không có tài khoản VIP) **[Đ]**.
 
 | Hoạt động (server) | Túi | Trong game |
 |---|---|---|
@@ -311,6 +311,11 @@ Nguồn server **[S]**: `ksgvn/item/item_tuiqua_volam.lua` (mở túi), `ksgvn/l
 | Dùng 16 và 32 Ngôi Sao May Mắn (Phúc Tinh) | 10 mỗi mốc | Đã gắn 27/12/2026: `Game.NsSaoUse` khi dùng sao thứ 16 trong ngày, kèm 50 Hộp Quà Sự Kiện như ksg_system (`docs/thiet-ke/ngoi-sao-bao-hap.md`). Mốc 32 không tới được vì game không có Danh phận Đại Hiệp (trần 16 sao mỗi ngày) |
 | Dùng 100 và 200 Nữ Oa Bảo Hạp | 10 mỗi mốc | Đã gắn 27/12/2026: `Game.NsNuOaUse` khi dùng hộp thứ 100 trong ngày, kèm 50 Hộp Quà Sự Kiện. Mốc 200 không tới được vì trần 100 hộp mỗi ngày (VBonus 200 không có) |
 | Hoàn thành vận tiêu, cướp tiêu | 5 mỗi lần | Chưa có nguồn: game chưa có vận tiêu |
+| Năng động ngày, mốc 20, 40, 70, 100, 200 điểm (của game) | 2, 2, 3, 3, 5 | Chủ dự án chốt 30/12/2026: `NdGift.Tq`, cộng lúc bấm nhận mốc (`Game.NdClaim`) |
+| Chiến trường Nhạn Môn Quan, ba lượt đầu trong ngày (của game) | 15, 15, 10 | Chủ dự án chốt 30/12/2026: `TuiQua.CT_N` theo lượt đếm lúc vào trận như linh thạch theo hạng, thắng thua như nhau, rời giữa trận thì mất túi của lượt đó (`Game.EndBattle`) |
+| Đưa thư cho Dã Tẩu (của game) | 1 mỗi lá | Chủ dự án chốt 30/12/2026: `TuiQua.THU_N` (`Game.DuaThuGive`) |
+| Trả việc sư môn (của game) | 1 mỗi việc | Chủ dự án chốt 30/12/2026: `TuiQua.SECT_N` (`Game.TurnInSectTask`) |
+| Lệnh truy nã quái lớn, bội của 5 (của game) | 3 mỗi lệnh | Chủ dự án chốt 30/12/2026: `TuiQua.BOUNTY_BIG_N` (`BountyReward.Tq`, `Game.TurnInBounty`) |
 
 Ngoài trần ngày, server còn phát túi ở quà tân thủ hằng ngày (10, VIP 20), Thẻ Tân Thủ (15 tới 210 theo mốc), Túi Quà Tân Thủ (10), gộp máy chủ (200), đền bù đóng Hóa Cảnh: game chưa có các hệ này, chưa có nguồn. Boss thế giới chỉ chạy khi `WbOn` (App bật, sim và test tắt) nên ba nguồn boss và nguồn online không đụng sim.
 

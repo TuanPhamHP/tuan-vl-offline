@@ -92,16 +92,17 @@ namespace LacKiem.Tests
         [Test]
         public void TranNgay()
         {
-            var g = NewGame(TUE); Assert.AreEqual(100, g.TqLimit());
-            Assert.AreEqual(50, g.TqTestGive(50)); Assert.AreEqual(50, g.TqTestGive(50));
-            Assert.AreEqual(100, g.TqToday()); Assert.AreEqual(100, g.TqHave());
+            // Chủ dự án chốt 30/12/2026: trần 125 một ngày (server 100)
+            var g = NewGame(TUE); Assert.AreEqual(125, g.TqLimit());
+            Assert.AreEqual(50, g.TqTestGive(50)); Assert.AreEqual(50, g.TqTestGive(50)); Assert.AreEqual(25, g.TqTestGive(25));
+            Assert.AreEqual(125, g.TqToday()); Assert.AreEqual(125, g.TqHave());
             // Như server: xét số đã nhận trước khi cộng (nCurDayCount > nLimit), nên đúng bằng trần vẫn nhận nốt lần này
-            Assert.AreEqual(5, g.TqTestGive(5)); Assert.AreEqual(105, g.TqToday());
-            Assert.AreEqual(0, g.TqTestGive(5), "đã vượt trần"); Assert.AreEqual(105, g.TqHave());
+            Assert.AreEqual(5, g.TqTestGive(5)); Assert.AreEqual(130, g.TqToday());
+            Assert.AreEqual(0, g.TqTestGive(5), "đã vượt trần"); Assert.AreEqual(130, g.TqHave());
             Assert.AreEqual(0, g.TqTestGive(0)); Assert.AreEqual(0, g.TqTestGive(-3));
-            Assert.IsTrue(Logs(g).Any(t => t.Contains("Hôm nay còn có thể nhận 50/100 Túi Quà Võ Lâm")), "lời báo của server");
+            Assert.IsTrue(Logs(g).Any(t => t.Contains("Hôm nay còn có thể nhận 75/125 Túi Quà Võ Lâm")), "lời báo của server");
             // Qua ngày: bộ đếm về 0, túi giữ nguyên
-            g.C.Epoch += DAY; Assert.AreEqual(0, g.TqToday()); Assert.AreEqual(105, g.TqHave());
+            g.C.Epoch += DAY; Assert.AreEqual(0, g.TqToday()); Assert.AreEqual(130, g.TqHave());
             Assert.AreEqual(10, g.TqTestGive(10)); Assert.AreEqual(10, g.TqToday());
             // Thử võ công không nhận túi
             g.StartTest("vodang"); Assert.AreEqual(0, g.TqTestGive(5)); g.EndTest();
@@ -110,11 +111,11 @@ namespace LacKiem.Tests
         [Test]
         public void CuoiTuanGapDoi()
         {
-            Assert.AreEqual(200, TuiQua.Limit(SAT)); Assert.AreEqual(200, TuiQua.Limit(SUN)); Assert.AreEqual(100, TuiQua.Limit(SUN + DAY), "thứ Hai");
-            Assert.AreEqual(100, TuiQua.Limit(SAT - DAY), "thứ Sáu");
+            Assert.AreEqual(250, TuiQua.Limit(SAT)); Assert.AreEqual(250, TuiQua.Limit(SUN)); Assert.AreEqual(125, TuiQua.Limit(SUN + DAY), "thứ Hai");
+            Assert.AreEqual(125, TuiQua.Limit(SAT - DAY), "thứ Sáu");
             var g = NewGame(SAT);
-            for (int i = 0; i < 4; i++) Assert.AreEqual(50, g.TqTestGive(50));
-            Assert.AreEqual(5, g.TqTestGive(5)); Assert.AreEqual(0, g.TqTestGive(5)); Assert.AreEqual(205, g.TqHave());
+            for (int i = 0; i < 5; i++) Assert.AreEqual(50, g.TqTestGive(50));
+            Assert.AreEqual(5, g.TqTestGive(5)); Assert.AreEqual(0, g.TqTestGive(5)); Assert.AreEqual(255, g.TqHave());
         }
 
         [Test]

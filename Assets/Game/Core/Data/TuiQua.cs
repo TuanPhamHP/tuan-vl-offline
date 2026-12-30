@@ -31,10 +31,20 @@ namespace LacKiem.Data
         public const string K_THANG = "tq_thang", K_NGAY = "tq_ngay", K_NHAN = "tq_nhan";
 
         /* ---------- Nhận túi (KsgAward:TuiQua) ---------- */
-        /// <summary>Trần túi nhận qua hoạt động mỗi ngày (TUIQUA_DAILY_MAX), thứ Bảy, Chủ nhật nhân WEEKEND_RATE (TUIQUA_WEEKEND_LIMIT_RATE) [S]</summary>
-        public const double DAILY_MAX = 100, WEEKEND_RATE = 2;
+        /// <summary>
+        /// Trần túi nhận qua hoạt động mỗi ngày, thứ Bảy, Chủ nhật nhân WEEKEND_RATE (TUIQUA_WEEKEND_LIMIT_RATE) [S]. Server để 100
+        /// (TUIQUA_DAILY_MAX); chủ dự án chốt 30/12/2026 nâng lên 125, cuối tuần 250, cùng lúc thêm các nguồn của game bên dưới
+        /// </summary>
+        public const double DAILY_MAX = 125, WEEKEND_RATE = 2;
         /// <summary>Số túi theo hoạt động (ksg_system_listener.lua) [S]: online 60 phút trong ngày 5; hạ boss thế giới (người ra đòn cuối) 50; mở Đại Chiến Bảo Hạp 10; mở Rương Vàng Đại Chiến 20</summary>
         public const double ONLINE_MIN = 60, ONLINE_N = 5, WB_KILL_N = 50, WB_SMALL_N = 10, WB_BIG_N = 20;
+        /// <summary>
+        /// Nguồn riêng của game (chủ dự án chốt 30/12/2026): mỗi lá thư của Dã Tẩu THU_N, mỗi việc sư môn SECT_N, mỗi lệnh truy nã lớn (bội của
+        /// Economy.BOUNTY_BIG) BOUNTY_BIG_N; chiến trường Nhạn Môn Quan theo lượt vào trận trong ngày, CT_N[i] ở lượt thứ i + 1. Mốc Năng động
+        /// ngày ở NdGift.Tq (Data/NangDong.cs). Mọi nguồn đều qua trần ngày
+        /// </summary>
+        public const double THU_N = 1, SECT_N = 1, BOUNTY_BIG_N = 3;
+        public static readonly double[] CT_N = { 15, 15, 10 };
 
         /// <summary>Trần túi của ngày chứa mốc epochMs (GMT+7): DAILY_MAX, cuối tuần gấp WEEKEND_RATE</summary>
         public static double Limit(double epochMs)

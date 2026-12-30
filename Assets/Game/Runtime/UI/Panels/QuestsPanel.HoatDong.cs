@@ -728,6 +728,10 @@ namespace LacKiem.Runtime.UI
                 var gf = GiftOf(ItemArt.LinhThach, "Linh thạch", v, BD_LST, GLOW_LST); gf.Note = lab; rk.Gifts.Add(gf);
             }
             r.Add(rk);
+            // Túi Quà Võ Lâm ở vài lượt đầu trong ngày (TuiQua.CT_N, Game.EndBattle; chủ dự án chốt 30/12/2026)
+            var tq = new GiftGroup { Title = "Túi Quà Võ Lâm", Note = $"{Fmt.Num(TuiQua.CT_N.Length)} trận đầu mỗi ngày" };
+            for (int i = 0; i < TuiQua.CT_N.Length; i++) { var gf = GoodsGift(TuiQua.ID, TuiQua.CT_N[i]); gf.Note = $"Trận {Fmt.Num(i + 1)}"; tq.Gifts.Add(gf); }
+            r.Add(tq);
             // Quân Công Chương chọn trước ở NPC báo danh (Game.QcChoose): hết trận tự trừ một cái
             var qc = new GiftGroup { Title = "Quân Công Chương", Note = "chọn ở NPC báo danh" };
             for (int k = 1; k < LatVat.QC.Length; k++) qc.Gifts.Add(GoodsGift(LatVat.QC[k], 1));

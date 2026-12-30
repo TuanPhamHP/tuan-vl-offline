@@ -324,6 +324,9 @@ namespace LacKiem.Sim
                 }
                 else Log($"Xếp hạng {Js.Grp(rank)}/{Js.Grp(nPeople)} điểm cá nhân, chưa vào top 10 nên không có linh thạch.", "info");
             }
+            // Túi Quà Võ Lâm ở vài lượt đầu trong ngày, theo lượt đếm lúc vào trận như linh thạch theo hạng (TuiQua.CT_N, chủ dự án chốt 30/12/2026)
+            int nth = (int)c.Mats[ChienTruong.K_N];
+            if (c.Mats[ChienTruong.K_DAY] == day && nth >= 1 && nth <= TuiQua.CT_N.Length) TqGive(TuiQua.CT_N[nth - 1], $"Chiến trường trận thứ {Js.Grp(nth)} hôm nay");
 
             BfClear(); Enter(b.BackMap, b.BackAt); if (Dead) { Player.State = "idle"; Player.Hp = Player.St.HpMax; }
             if (xp > 0) GainXp(xp);

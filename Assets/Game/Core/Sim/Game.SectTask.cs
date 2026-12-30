@@ -134,6 +134,8 @@ namespace LacKiem.Sim
             MtSectRoll();
             // Hộp Quà Sự Kiện (Game.SuKienThang.cs, ksg_system_listener.lua)
             SktGive(SuKienThang.SRC_SECT, "Trả việc sư môn");
+            // Túi Quà Võ Lâm mỗi việc (Game.TuiQua.cs, chủ dự án chốt 30/12/2026)
+            TqGive(TuiQua.SECT_N, "Trả việc sư môn");
             // Bát Quái: lần thứ 5 trong ngày được 1 phối phương vào Tụ Linh Đỉnh (factiontasklink_temp.lua; RNG riêng, Game.BatQuai.Rut.cs)
             BqSectPf();
             Emit(new QuestEvent()); Rev++; return true;

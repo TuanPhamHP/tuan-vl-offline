@@ -43,6 +43,8 @@ namespace LacKiem.Sim
         public double Boxes, LsT, TuVi, TieuY;
         /// <summary>Danh vọng: lệnh thường Economy.BOUNTY_FAME, lệnh lớn Economy.BOUNTY_BIG_FAME (chủ dự án chốt 29/12/2026)</summary>
         public double Fame;
+        /// <summary>Túi Quà Võ Lâm: lệnh lớn TuiQua.BOUNTY_BIG_N, qua trần ngày của túi (chủ dự án chốt 30/12/2026)</summary>
+        public double Tq;
     }
 
     public partial class Game

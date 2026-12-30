@@ -316,6 +316,8 @@ namespace LacKiem.Runtime.UI
         }
 
         static Gift XpGift(double xp) { var gf = GiftOf(ItemArt.KinhNghiem(true), "Kinh nghiệm", xp, BD_XP); gf.NoNum = !(xp > 0); return gf; }
+        /// <summary>Ô n Túi Quà Võ Lâm, viền màu phẩm chất, chạm mở thẻ món (túi qua trần ngày, Game.TuiQua.cs)</summary>
+        static Gift TqGift(double n) { var lk = ItemLooks.Goods(TuiQua.ID); var gf = GiftOf(ItemArt.Goods(TuiQua.ID, true), lk?.Name ?? "Túi Quà Võ Lâm", n, Theme.QHex(lk?.Quality ?? 0)); gf.Goods = TuiQua.ID; return gf; }
 
         /// <summary>Thưởng khi trả một việc (như Game.TurnIn): kinh nghiệm, linh thạch khóa, bình máu hợp cấp hồi, danh vọng, một món trang bị; tiền và tinh thiết ghi bằng chữ</summary>
         static void QuestGifts(Game g, QuestDef q, Det t)
@@ -407,6 +409,8 @@ namespace LacKiem.Runtime.UI
             if (r.TuVi > 0) t.Gifts.Add(GiftOf(ItemArt.DiemLuyen(true), "Điểm luyện", r.TuVi, BD_SUMON));
             if (r.TieuY > 0) t.Gifts.Add(GiftOf(ItemArt.Goods(ThoiTrang.VE_DONG, true), "Điểm Tiếu Y", r.TieuY, BD_SUMON));
             if (r.Boxes > 0) t.Gifts.Add(GiftOf(ItemArt.Goods(SuKienThang.HOP, true), ItemLooks.Goods(SuKienThang.HOP)?.Name ?? "Hộp sự kiện", r.Boxes, BD_SUMON));
+            // Túi Quà Võ Lâm của lệnh lớn (TuiQua.BOUNTY_BIG_N, chủ dự án chốt 30/12/2026)
+            if (r.Tq > 0) t.Gifts.Add(TqGift(r.Tq));
             t.Extra = Extra(r.Money, r.Iron);
             t.Info = $"Hôm nay bắt hộ {Fmt.Num(g.BountyToday())} lần. Tính cả đời là {Fmt.Num(b.Done)} lần, Bộ đầu vẫn chưa nhớ tên bạn.";
             var f = t.Foot; Action go = () => App.GoBounty();
@@ -444,6 +448,8 @@ namespace LacKiem.Runtime.UI
             if (r.TuVi > 0) t.Gifts.Add(GiftOf(ItemArt.DiemLuyen(true), "Điểm luyện", r.TuVi, BD_SUMON));
             if (r.LsT > 0) t.Gifts.Add(GiftOf(ItemArt.LinhThach, "Linh thạch", r.LsT, BD_LST, GLOW_LST));
             if (r.Round) t.Gifts.Add(GiftOf(ItemArt.DanhVong(true), "Danh vọng", Economy.SUMON_ROUND_FAME, BD_FAME));
+            // Túi Quà Võ Lâm mỗi việc (TuiQua.SECT_N, chủ dự án chốt 30/12/2026)
+            t.Gifts.Add(TqGift(TuiQua.SECT_N));
             t.Extra = Extra(r.Money, 0);
             t.Info = $"Vòng này: {Fmt.Num(s.Streak)}/{Fmt.Num(Economy.SUMON_ROUND)} việc liên tiếp" + (r.Round ? ", xong việc này là trọn vòng" : "") +
                 $". Hôm nay còn {Fmt.Num(left)}/{Fmt.Num(Economy.SUMON_DAILY)} việc. Điểm sư môn: {Fmt.Num(s.Pts)}. Đã xong {Fmt.Num(s.Done)} việc, {Fmt.Num(s.Rounds)} vòng.";
@@ -478,6 +484,8 @@ namespace LacKiem.Runtime.UI
             // Danh vọng mỗi lá (DuaThu.FAME, chủ dự án chốt 29/12/2026)
             if (DuaThu.FAME > 0) t.Gifts.Add(GiftOf(ItemArt.DanhVong(true), "Danh vọng", DuaThu.FAME, BD_FAME));
             if (high && DuaThu.LST_HIGH > 0) t.Gifts.Add(GiftOf(ItemArt.LinhThach, "Linh thạch", DuaThu.LST_HIGH, BD_LST, GLOW_LST));
+            // Túi Quà Võ Lâm mỗi lá (TuiQua.THU_N, chủ dự án chốt 30/12/2026)
+            t.Gifts.Add(TqGift(TuiQua.THU_N));
             var chest = ItemLooks.Goods(DuaThu.CHEST);
             if (chest != null) { var gf = GiftOf(ItemArt.Goods(DuaThu.CHEST, true), chest.Name, 1, Theme.QHex(chest.Quality)); gf.Goods = DuaThu.CHEST; gf.NoNum = true; t.Gifts.Add(gf); }
             t.Extra = Extra(Js.Round(DuaThu.Money(c.Lvl)), 0);

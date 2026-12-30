@@ -412,6 +412,8 @@ namespace LacKiem.Runtime.UI
             // Hộp nguyên liệu sự kiện, Điểm Tiếu Y (chủ dự án 27/12/2026); ô Tiếu Y mượn tranh Vé Tiếu Y Đồng
             if (gift.Boxes > 0) add(ItemArt.Goods(SuKienThang.HOP, true), gift.Boxes, ItemLooks.Goods(SuKienThang.HOP)?.Name ?? "Hộp sự kiện", BD_SEED, null, SuKienThang.HOP, false);
             if (gift.TieuY > 0) add(ItemArt.Goods(ThoiTrang.VE_DONG, true), gift.TieuY, "Điểm Tiếu Y", BD_SEED, null, null, false);
+            // Túi Quà Võ Lâm (chủ dự án chốt 30/12/2026), chạm mở thẻ món
+            if (gift.Tq > 0) add(ItemArt.Goods(TuiQua.ID, true), gift.Tq, ItemLooks.Goods(TuiQua.ID)?.Name ?? "Túi Quà Võ Lâm", BD_SEED, null, TuiQua.ID, false);
             bx.XpV = -1;
         }
 

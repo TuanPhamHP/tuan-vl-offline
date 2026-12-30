@@ -49,10 +49,13 @@ namespace LacKiem.Tests
                 Assert.IsTrue(big ? r.Boxes == 5 && r.TuVi == 50 && r.TieuY == 3 : r.Boxes == 0 && r.TuVi == 0 && r.TieuY == 0, "quà thêm lần " + a);
                 // Chủ dự án chốt 29/12/2026: mỗi lệnh 1 danh vọng, lệnh lớn (bội của 5) 3 danh vọng thay cho 1
                 Assert.AreEqual(big ? 3 : 1, r.Fame, "danh vọng lần " + a);
+                // Chủ dự án chốt 30/12/2026: lệnh lớn 3 Túi Quà Võ Lâm (11 lệnh lớn là 33 túi, chưa chạm trần ngày)
+                Assert.AreEqual(big ? 3 : 0, r.Tq, "Túi Quà Võ Lâm lần " + a); double tq0 = g.TqHave();
                 double m0 = c.Money, lst0 = c.LsT, tv0 = c.TuVi, ty0 = c.Mats[ThoiTrang.K_PTS], bx0 = g.GoodsHave(SuKienThang.HOP, false), fm0 = c.Fame;
                 Assert.IsTrue(g.TurnInBounty()); Assert.AreEqual(m0 + r.Money, c.Money); Assert.AreEqual(fm0 + (big ? 3 : 1), c.Fame, "cộng danh vọng lần " + a);
                 Assert.AreEqual(lst0 + r.LsT, c.LsT); Assert.AreEqual(Math.Min(g.TuViMax, tv0 + r.TuVi), c.TuVi); Assert.AreEqual(ty0 + r.TieuY, c.Mats[ThoiTrang.K_PTS]);
                 Assert.AreEqual(bx0 + r.Boxes, g.GoodsHave(SuKienThang.HOP, false), "hộp đúng số, không nhân ba");
+                Assert.AreEqual(tq0 + r.Tq, g.TqHave(), "cộng Túi Quà Võ Lâm lần " + a);
                 Assert.AreEqual(a, g.BountyToday()); Assert.AreEqual(0, g.BountyNth(), "trả xong thì xóa thứ tự");
             }
             // Qua 00:00 giờ Việt Nam: đếm lại từ lần 1

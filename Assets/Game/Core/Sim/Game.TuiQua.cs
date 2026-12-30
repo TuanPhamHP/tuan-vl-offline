@@ -1,7 +1,9 @@
 // Túi Quà Võ Lâm (Data/TuiQua.cs, docs/thiet-ke/thoi-trang.md mục 15.6): nhận túi qua hoạt động theo trần ngày (cuối tuần gấp đôi), túi của
 // tháng trước bị thu hồi khi sang tháng, mở túi rút một lần trên bảng điểm Phong Hoa và món. Nguồn đã gắn: online 60 phút trong ngày
 // (AddOnline, Runtime gọi; sim không gọi), hạ boss thế giới, Đại Chiến Bảo Hạp, Rương Vàng Đại Chiến (Game.WorldBoss.cs, chỉ chạy khi WbOn;
-// sim, test để tắt). Mọi số nằm ở c.Mats nên không đổi hình dạng save. Gieo bằng RNG riêng, không đụng chuỗi ngẫu nhiên chiến đấu.
+// sim, test để tắt), mốc 16 Ngôi Sao, 100 Nữ Oa (Game.NgoiSao.cs); nguồn riêng của game (chủ dự án chốt 30/12/2026): mốc Năng động ngày,
+// ba lượt đầu chiến trường, mỗi lá thư Dã Tẩu, mỗi việc sư môn, lệnh truy nã lớn. Mọi số nằm ở c.Mats nên không đổi hình dạng save. Gieo
+// bằng RNG riêng, không đụng chuỗi ngẫu nhiên chiến đấu.
 using System;
 using System.Collections.Generic;
 using LacKiem.Core;

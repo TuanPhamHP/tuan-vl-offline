@@ -87,16 +87,16 @@ Chủ dự án đề ra khung và duyệt số ở trang "Duyệt Năng động 
 
 Chủ dự án đổi ba việc ngày 25/12/2026: thăm Tiểu Thế Giới thay hạ trùm, chat một lần thay xong bước nhiệm vụ, phân giải trang bị thay cường hóa. Điểm từng việc giữ như cũ nên cả ngày vẫn 200 điểm. Bộ đếm của ba việc cũ trong save bị xóa khi qua ngày (`NangDong.OLD_TASKS`). Auto không chat và không vào đảo, nên chỉ người chơi tự làm hai việc đó.
 
-**Mốc ngày.** Kinh nghiệm nhân với cấp lúc nhận nhưng không dưới 50.000 ở mọi mốc có kinh nghiệm (`NdGift.XpMin`, chủ dự án thêm ngày 25/12/2026); nguyên khí vào ví Tiểu Thế Giới, chưa mở thì bỏ qua; điểm luyện là quỹ tu vi luyện mật tịch. Ngày 26/12/2026 mốc 200 thêm 2 linh thạch. Ngày 27/12/2026 chủ dự án thêm 1 linh thạch mỗi mốc, hộp nguyên liệu sự kiện cả ngày 200 hộp (nhận đúng số, không nhân 3, không khóa) và Điểm Tiếu Y của tủ áo cả ngày 30 điểm; cách chia hộp và Điểm Tiếu Y theo mốc là của agent code. Ngày 26/12/2026 chủ dự án thêm Cổ Linh Thạch (không khóa) và hạt giống bản khóa ở mọi mốc ngày. Chủ dự án chốt 29/12/2026: linh thạch khóa và linh thạch nhân 3, hạt giống nhân 2 (2 hạt mỗi mốc thay vì 1); Cổ Linh Thạch là nguyên liệu bộ trang bị, không phải linh thạch, nên giữ nguyên [Đ]. Số cũ ghi trong ngoặc.
+**Mốc ngày.** Kinh nghiệm nhân với cấp lúc nhận nhưng không dưới 50.000 ở mọi mốc có kinh nghiệm (`NdGift.XpMin`, chủ dự án thêm ngày 25/12/2026); nguyên khí vào ví Tiểu Thế Giới, chưa mở thì bỏ qua; điểm luyện là quỹ tu vi luyện mật tịch. Ngày 26/12/2026 mốc 200 thêm 2 linh thạch. Ngày 27/12/2026 chủ dự án thêm 1 linh thạch mỗi mốc, hộp nguyên liệu sự kiện cả ngày 200 hộp (nhận đúng số, không nhân 3, không khóa) và Điểm Tiếu Y của tủ áo cả ngày 30 điểm; cách chia hộp và Điểm Tiếu Y theo mốc là của agent code. Ngày 26/12/2026 chủ dự án thêm Cổ Linh Thạch (không khóa) và hạt giống bản khóa ở mọi mốc ngày. Chủ dự án chốt 29/12/2026: linh thạch khóa và linh thạch nhân 3, hạt giống nhân 2 (2 hạt mỗi mốc thay vì 1); Cổ Linh Thạch là nguyên liệu bộ trang bị, không phải linh thạch, nên giữ nguyên [Đ]. Chủ dự án chốt 30/12/2026: thêm Túi Quà Võ Lâm 2, 2, 3, 3, 5 (`NdGift.Tq`, không khóa, tính vào trần ngày của túi, xem [thoi-trang.md](thoi-trang.md) mục 15.6). Số cũ ghi trong ngoặc.
 
-| Mốc | Kinh nghiệm | LT khóa | Linh thạch | Nguyên khí | Danh vọng | Sư môn | Điểm luyện | Hộp nguyên liệu | Điểm Tiếu Y | Cổ Linh Thạch | Hạt giống (khóa) |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 20 | 300 × cấp | 30 (10) | 3 (1) | 20 | 1 | 1 | 0 | 20 | 3 | 3 | 2 Bồ Đề Bình Dân (1) |
-| 40 | 500 × cấp | 45 (15) | 3 (1) | 30 | 2 | 1 | 0 | 30 | 4 | 3 | 2 Bồ Đề Bình Dân (1) |
-| 70 | 800 × cấp | 60 (20) | 6 (2) | 50 | 2 | 1 | 0 | 40 | 6 | 4 | 2 Hồ Lô Hên Xui (1) |
-| 100 | 1.200 × cấp | 90 (30) | 9 (3) | 80 | 3 | 2 | 0 | 50 | 7 | 5 | 2 Hồ Lô Hên Xui (1) |
-| 200 | 0 | 300 (100) | 18 (6) | 180 | 3 | 3 | 300 | 60 | 10 | 5 | 2 Bồ Đề Rụng Vàng (1) |
-| Cả ngày | | 525 (175) | 39 (13) | 360 | 11 | 8 | 300 | 200 | 30 | 20 | 4 Bồ Đề Bình Dân, 4 Hồ Lô Hên Xui, 2 Bồ Đề Rụng Vàng |
+| Mốc | Kinh nghiệm | LT khóa | Linh thạch | Nguyên khí | Danh vọng | Sư môn | Điểm luyện | Hộp nguyên liệu | Điểm Tiếu Y | Cổ Linh Thạch | Hạt giống (khóa) | Túi Quà Võ Lâm |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 20 | 300 × cấp | 30 (10) | 3 (1) | 20 | 1 | 1 | 0 | 20 | 3 | 3 | 2 Bồ Đề Bình Dân (1) | 2 |
+| 40 | 500 × cấp | 45 (15) | 3 (1) | 30 | 2 | 1 | 0 | 30 | 4 | 3 | 2 Bồ Đề Bình Dân (1) | 2 |
+| 70 | 800 × cấp | 60 (20) | 6 (2) | 50 | 2 | 1 | 0 | 40 | 6 | 4 | 2 Hồ Lô Hên Xui (1) | 3 |
+| 100 | 1.200 × cấp | 90 (30) | 9 (3) | 80 | 3 | 2 | 0 | 50 | 7 | 5 | 2 Hồ Lô Hên Xui (1) | 3 |
+| 200 | 0 | 300 (100) | 18 (6) | 180 | 3 | 3 | 300 | 60 | 10 | 5 | 2 Bồ Đề Rụng Vàng (1) | 5 |
+| Cả ngày | | 525 (175) | 39 (13) | 360 | 11 | 8 | 300 | 200 | 30 | 20 | 4 Bồ Đề Bình Dân, 4 Hồ Lô Hên Xui, 2 Bồ Đề Rụng Vàng | 15 |
 
 **Mốc tuần.** Kinh nghiệm cũng nhân với cấp, không dưới 75.000 ở mọi mốc. Chủ dự án chốt 29/12/2026: linh thạch khóa và linh thạch nhân 3, danh vọng và điểm sư môn nhân 2. Ruột hai rương không có linh thạch, danh vọng hay điểm sư môn nên giữ nguyên; Cổ Linh Thạch và Thiên Kiêu Lệnh của mốc tuần cũng giữ nguyên. Số cũ ghi trong ngoặc.
 

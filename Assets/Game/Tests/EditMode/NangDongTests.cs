@@ -51,6 +51,9 @@ namespace LacKiem.Tests
             CollectionAssert.AreEqual(new double[] { 20, 30, 40, 50, 60 }, NangDong.DAY.Select(d => d.Boxes).ToArray(), "hộp nguyên liệu mốc ngày");
             Assert.AreEqual(200, NangDong.DAY.Sum(d => d.Boxes)); Assert.AreEqual(30, NangDong.DAY.Sum(d => d.TieuY), "Điểm Tiếu Y cả ngày");
             Assert.IsTrue(NangDong.WEEK.All(d => d.Boxes == 0 && d.TieuY == 0), "mốc tuần không đổi");
+            // Chủ dự án chốt 30/12/2026: Túi Quà Võ Lâm 2, 2, 3, 3, 5 ở mốc ngày, mốc tuần không có
+            CollectionAssert.AreEqual(new double[] { 2, 2, 3, 3, 5 }, NangDong.DAY.Select(d => d.Tq).ToArray(), "Túi Quà Võ Lâm mốc ngày");
+            Assert.IsTrue(NangDong.WEEK.All(d => d.Tq == 0), "mốc tuần không có Túi Quà Võ Lâm");
             // Chủ dự án 26/12/2026: Cổ Linh Thạch (không khóa) và hạt giống bản khóa ở mốc ngày, Cổ Linh Thạch và Thiên Kiêu Lệnh bản khóa ở mốc tuần.
             // Chủ dự án chốt 29/12/2026: hạt giống mốc ngày nhân 2 (trước là 1 hạt mỗi mốc), Cổ Linh Thạch giữ nguyên
             double N(NdGift d, string id, bool lk) => d.Goods.Where(x => x.Id == id && x.Lock == lk).Sum(x => x.N);
@@ -88,7 +91,8 @@ namespace LacKiem.Tests
             // Mốc 20 chờ nhận: nhận được một lần, đúng thưởng
             Assert.AreEqual(NangDong.READY, g.NdState(false, 0)); Assert.AreEqual(1, g.NdReady());
             Assert.AreEqual(50000, g.NdXp(NangDong.DAY[0]), "300 × cấp 20 dưới mức tối thiểu 50.000");
-            double fame = c.Fame, box0 = g.GoodsHave(SuKienThang.HOP, false), seed0 = g.GoodsHave(Welfare.SEED_NHO, true); Assert.IsTrue(g.NdClaim(false, 0));
+            double fame = c.Fame, box0 = g.GoodsHave(SuKienThang.HOP, false), seed0 = g.GoodsHave(Welfare.SEED_NHO, true), tq0 = g.TqHave(); Assert.IsTrue(g.NdClaim(false, 0));
+            Assert.AreEqual(tq0 + 2, g.TqHave(), "mốc 20: 2 Túi Quà Võ Lâm (30/12/2026)");
             Assert.AreEqual(30, c.LsK, "mốc 20: 30 linh thạch khóa (29/12/2026)"); Assert.AreEqual(fame + 1, c.Fame);
             Assert.AreEqual(3, c.LsT, "mốc 20: 3 linh thạch (29/12/2026)"); Assert.AreEqual(3, c.Mats[ThoiTrang.K_PTS], "3 Điểm Tiếu Y");
             Assert.AreEqual(seed0 + 2, g.GoodsHave(Welfare.SEED_NHO, true), "mốc 20: 2 hạt Bồ Đề Bình Dân khóa (29/12/2026)");

@@ -127,6 +127,8 @@ namespace LacKiem.Sim
             if (gift.Goods != null)
                 foreach (var (id, n, lk) in gift.Goods) { string k = Shops.MatKey(id, lk); m[k] = m[k] + n; got.Add(Js.Grp(n) + " " + ItemLooks.Goods(id).Name + (lk ? " (khóa)" : "")); }
             Log($"Năng động {(week ? "tuần" : "ngày")} mốc {Js.Grp(gift.At)} điểm: nhận {string.Join(", ", got)}.", "good");
+            // Túi Quà Võ Lâm qua trần ngày của túi, dòng nhật ký riêng báo số còn nhận được hôm nay (Game.TuiQua.cs)
+            if (gift.Tq > 0) TqGive(gift.Tq, $"Năng động {(week ? "tuần" : "ngày")} mốc {Js.Grp(gift.At)} điểm");
             if (xp > 0) GainXp(xp);
             Rev++; return true;
         }

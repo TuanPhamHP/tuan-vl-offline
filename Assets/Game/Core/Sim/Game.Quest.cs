@@ -524,7 +524,7 @@ namespace LacKiem.Sim
                 Xp = Js.Round(World.MobXpAt(l) * C.Bounty.Need * Economy.BOUNTY_XP_K), Money = Js.Round(money * (big ? Economy.BOUNTY_BIG_MONEY_K : Economy.BOUNTY_MONEY_K)),
                 Iron = 3 + Math.Floor(l / 5), LsK = Economy.STONE_BOUNTY,
                 Boxes = big ? Economy.BOUNTY_BIG_BOX : 0, LsT = Economy.BountyLsT(a, big), TuVi = big ? Economy.BOUNTY_BIG_TUVI : 0, TieuY = big ? Economy.BOUNTY_BIG_TIEUY : 0,
-                Fame = big ? Economy.BOUNTY_BIG_FAME : Economy.BOUNTY_FAME,
+                Fame = big ? Economy.BOUNTY_BIG_FAME : Economy.BOUNTY_FAME, Tq = big ? TuiQua.BOUNTY_BIG_N : 0,
             };
         }
         /// <summary>
@@ -569,7 +569,10 @@ namespace LacKiem.Sim
             if (r.TieuY > 0) { c.Mats[ThoiTrang.K_PTS] = Math.Max(0, c.Mats[ThoiTrang.K_PTS]) + r.TieuY; extra += ", " + Js.Grp(r.TieuY) + " Điểm Tiếu Y"; }
             if (r.Boxes > 0 && SktGiveN(r.Boxes, null) > 0) extra += ", " + Js.Num(r.Boxes) + " " + SuKienThang.LOOKS[SuKienThang.HOP].Name;
             Log("Nhận thưởng truy nã quái: " + Js.Grp(r.Xp) + " kinh nghiệm, " + Economy.Money(r.Money) + ", " + Js.Grp(r.Iron) + " tinh thiết, " + Js.Grp(r.LsK) + " linh thạch khóa" + extra + ".", "quest");
-            RewardXp(r.Xp); GainFame(r.Fame); NdAdd(NangDong.TRUY_NA); if (bhBig) BhBounty(); Emit(new QuestEvent()); Rev++; return true;
+            RewardXp(r.Xp); GainFame(r.Fame); NdAdd(NangDong.TRUY_NA); if (bhBig) BhBounty();
+            // Túi Quà Võ Lâm của lệnh lớn (Game.TuiQua.cs), dòng nhật ký riêng báo số còn nhận được hôm nay
+            if (r.Tq > 0) TqGive(r.Tq, "Lệnh truy nã lớn");
+            Emit(new QuestEvent()); Rev++; return true;
         }
         public string Describe(Item it) => Items.Q_NAME[(int)it.Q] + " " + Items.ItemName(it);
         public double Power() => Chars.CharPower(C);

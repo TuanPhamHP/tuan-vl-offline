@@ -77,6 +77,8 @@ namespace LacKiem.Sim
             // Danh vọng mỗi lá (chủ dự án chốt 29/12/2026)
             GainFame(DuaThu.FAME);
             NdAdd(NangDong.THU);
+            // Túi Quà Võ Lâm mỗi lá (Game.TuiQua.cs, chủ dự án chốt 30/12/2026)
+            TqGive(TuiQua.THU_N, "Đưa thư cho Dã Tẩu");
             Emit(new QuestEvent()); Rev++; return say;
         }
 

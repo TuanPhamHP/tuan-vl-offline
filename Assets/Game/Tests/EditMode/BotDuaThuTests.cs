@@ -140,6 +140,19 @@ namespace LacKiem.Tests
             Assert.IsTrue(seen, "nhãn đích phải là \"Đưa thư: gửi " + tn.Name + " (n/20)\"\n" + Tail);
         }
 
+        /// <summary>Mỗi lá giao xong được 1 Túi Quà Võ Lâm (chủ dự án chốt 30/12/2026)</summary>
+        [Test]
+        public void MoiLaMotTuiQua()
+        {
+            var g = NewGame(false); string da = DuaThu.GIVERS[0];
+            for (int k = 1; k <= 3; k++)
+            {
+                Stand(g, da); Assert.IsTrue(g.DuaThuTake(da), "nhận thư lần " + k);
+                double tq0 = g.TqHave(); var to = g.DuaThuTo(); Stand(g, to); Assert.IsNotEmpty(g.Talk(to));
+                Assert.AreEqual(tq0 + 1, g.TqHave(), "lá thứ " + k);
+            }
+        }
+
         /// <summary>Tắt công tắc, hay chưa mở việc đưa thư (chưa trả tt7): auto không nhận thư, cả trong game lẫn sim</summary>
         [Test]
         public void TatCongTacHayChuaMoThiKhongLam([Values(false, true)] bool sim, [Values(false, true)] bool open)

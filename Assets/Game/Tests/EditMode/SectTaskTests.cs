@@ -110,12 +110,13 @@ namespace LacKiem.Tests
             Assert.AreEqual("sugia", g.SectTaskWhere().Npc, "xong việc thì nơi cần tới là sứ giả");
             Assert.IsFalse(g.TurnInSectTask(), "trả được việc khi không đứng cạnh sứ giả");
             GoEnvoy(g); Assert.AreEqual("?", g.NpcMark("sugia"), "sứ giả chưa hiện dấu trả việc");
-            double lv = c.Lvl, xp = c.Xp, money = c.Money; var r = g.SectTaskReward(); double rev = g.Rev;
+            double lv = c.Lvl, xp = c.Xp, money = c.Money, tq0 = g.TqHave(); var r = g.SectTaskReward(); double rev = g.Rev;
             Assert.AreEqual(Economy.SumonXp(lv, c.Rebirth, false), r.Xp, "kinh nghiệm thưởng");
             Assert.AreEqual(Economy.SUMON_MONEY + Economy.SUMON_MONEY_LVL * lv, r.Money, "tiền thưởng");
             Assert.IsTrue(g.TurnInSectTask(), "không trả được việc đã đủ số");
             Assert.IsTrue(c.Money == money + r.Money && g.Sumon.Pts == Economy.SUMON_PTS && (c.Lvl > lv || c.Xp == xp + r.Xp), "thưởng chưa vào nhân vật");
             Assert.IsTrue(g.SectTaskNow == null && g.Sumon.Today == 1 && g.Sumon.Streak == 1 && g.Sumon.Done == 1 && g.Rev > rev, "bộ đếm sau khi trả");
+            Assert.AreEqual(tq0 + 1, g.TqHave(), "mỗi việc 1 Túi Quà Võ Lâm (chủ dự án chốt 30/12/2026)");
         }
 
         [Test]

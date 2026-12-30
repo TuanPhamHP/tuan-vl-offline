@@ -22,6 +22,8 @@ namespace LacKiem.Data
         public double At, XpPerLvl, XpMin, LsK, LsT, Nk, Fame, Sumon, TuVi, RuongTg, RuongNc;
         /// <summary>Hộp nguyên liệu sự kiện (Hộp Quà Sự Kiện, không khóa) và Điểm Tiếu Y của tủ áo (chủ dự án 27/12/2026)</summary>
         public double Boxes, TieuY;
+        /// <summary>Túi Quà Võ Lâm (không khóa, qua trần ngày của túi; chủ dự án chốt 30/12/2026)</summary>
+        public double Tq;
         public (string Id, double N, bool Lock)[] Goods;
     }
 
@@ -80,15 +82,16 @@ namespace LacKiem.Data
         /// Chủ dự án 26/12/2026 thêm Cổ Linh Thạch 3, 3, 4, 5, 5 và hạt giống bản khóa: Bồ Đề Bình Dân ở mốc 20, 40, Hồ Lô Hên Xui ở mốc 70,
         /// 100, Bồ Đề Rụng Vàng ở mốc 200; mốc 200 thêm 2 linh thạch (3 thành 5). Chủ dự án 27/12/2026: mỗi mốc thêm 1 linh thạch, hộp nguyên liệu
         /// sự kiện 20, 30, 40, 50, 60 (cả ngày 200) và Điểm Tiếu Y 3, 4, 6, 7, 10 (cả ngày 30). Chủ dự án chốt 29/12/2026: linh thạch khóa
-        /// và linh thạch nhân 3 (trước là 10, 15, 20, 30, 100 và 1, 1, 2, 3, 6), hạt giống nhân 2 (trước là 1 hạt mỗi mốc); Cổ Linh Thạch giữ nguyên
+        /// và linh thạch nhân 3 (trước là 10, 15, 20, 30, 100 và 1, 1, 2, 3, 6), hạt giống nhân 2 (trước là 1 hạt mỗi mốc); Cổ Linh Thạch giữ nguyên.
+        /// Chủ dự án chốt 30/12/2026: Túi Quà Võ Lâm 2, 2, 3, 3, 5 (cả ngày 15)
         /// </summary>
         public static readonly NdGift[] DAY =
         {
-            new NdGift { At = 20, XpPerLvl = 300, XpMin = DAY_XP_MIN, LsK = 30, LsT = 3, Nk = 20, Fame = 1, Sumon = 1, Boxes = 20, TieuY = 3, Goods = G((TrangBiBo.CO_LINH, 3, false), (Welfare.SEED_NHO, 2, true)) },
-            new NdGift { At = 40, XpPerLvl = 500, XpMin = DAY_XP_MIN, LsK = 45, LsT = 3, Nk = 30, Fame = 2, Sumon = 1, Boxes = 30, TieuY = 4, Goods = G((TrangBiBo.CO_LINH, 3, false), (Welfare.SEED_NHO, 2, true)) },
-            new NdGift { At = 70, XpPerLvl = 800, XpMin = DAY_XP_MIN, LsK = 60, LsT = 6, Nk = 50, Fame = 2, Sumon = 1, Boxes = 40, TieuY = 6, Goods = G((TrangBiBo.CO_LINH, 4, false), (Welfare.SEED_TRUNG, 2, true)) },
-            new NdGift { At = 100, XpPerLvl = 1200, XpMin = DAY_XP_MIN, LsK = 90, LsT = 9, Nk = 80, Fame = 3, Sumon = 2, Boxes = 50, TieuY = 7, Goods = G((TrangBiBo.CO_LINH, 5, false), (Welfare.SEED_TRUNG, 2, true)) },
-            new NdGift { At = 200, LsK = 300, LsT = 18, Nk = 180, Fame = 3, Sumon = 3, TuVi = 300, Boxes = 60, TieuY = 10, Goods = G((TrangBiBo.CO_LINH, 5, false), (SEED_LON, 2, true)) },
+            new NdGift { At = 20, XpPerLvl = 300, XpMin = DAY_XP_MIN, LsK = 30, LsT = 3, Nk = 20, Fame = 1, Sumon = 1, Boxes = 20, TieuY = 3, Tq = 2, Goods = G((TrangBiBo.CO_LINH, 3, false), (Welfare.SEED_NHO, 2, true)) },
+            new NdGift { At = 40, XpPerLvl = 500, XpMin = DAY_XP_MIN, LsK = 45, LsT = 3, Nk = 30, Fame = 2, Sumon = 1, Boxes = 30, TieuY = 4, Tq = 2, Goods = G((TrangBiBo.CO_LINH, 3, false), (Welfare.SEED_NHO, 2, true)) },
+            new NdGift { At = 70, XpPerLvl = 800, XpMin = DAY_XP_MIN, LsK = 60, LsT = 6, Nk = 50, Fame = 2, Sumon = 1, Boxes = 40, TieuY = 6, Tq = 3, Goods = G((TrangBiBo.CO_LINH, 4, false), (Welfare.SEED_TRUNG, 2, true)) },
+            new NdGift { At = 100, XpPerLvl = 1200, XpMin = DAY_XP_MIN, LsK = 90, LsT = 9, Nk = 80, Fame = 3, Sumon = 2, Boxes = 50, TieuY = 7, Tq = 3, Goods = G((TrangBiBo.CO_LINH, 5, false), (Welfare.SEED_TRUNG, 2, true)) },
+            new NdGift { At = 200, LsK = 300, LsT = 18, Nk = 180, Fame = 3, Sumon = 3, TuVi = 300, Boxes = 60, TieuY = 10, Tq = 5, Goods = G((TrangBiBo.CO_LINH, 5, false), (SEED_LON, 2, true)) },
         };
 
         /// <summary>
