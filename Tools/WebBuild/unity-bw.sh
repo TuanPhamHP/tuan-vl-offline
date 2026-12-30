@@ -35,4 +35,7 @@ mkdir -p "$B/Tools/Jx2Gen" && git show HEAD:Tools/Jx2Gen/npc_models.tsv > "$B/To
 echo "HEAD $(git rev-parse --short HEAD)"
 cd "$B"
 rm -f Temp/UnityLockfile Library/EditorInstance.json
-systemd-run --user --scope -q -p MemoryMax=13G -p MemoryHigh=12G -p MemorySwapMax=2G nice -n 10 timeout -s TERM "$T" "$U" -batchmode -projectPath "$B" "$@"
+# Trần RAM (chủ dự án 30/12/2026: tối thiểu 18 GB, vì trần 13 GB làm bước link wasm chạm MemoryHigh và đứng im hàng chục phút).
+# MemoryHigh luôn thấp hơn MemoryMax 1 GB: chạm High thì bị bóp chậm, chạm thẳng Max thì kernel giết wasm-ld. Build còn nghẽn thì nâng
+# tiếp lúc đang chạy bằng systemctl --user set-property --runtime <scope> MemoryMax=… (Max trước, High sau)
+systemd-run --user --scope -q -p MemoryMax=18G -p MemoryHigh=17G -p MemorySwapMax=2G nice -n 10 timeout -s TERM "$T" "$U" -batchmode -projectPath "$B" "$@"
