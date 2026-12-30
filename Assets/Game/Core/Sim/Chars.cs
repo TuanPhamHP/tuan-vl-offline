@@ -483,8 +483,11 @@ namespace LacKiem.Sim
             // Hỗ trợ mật tịch (điểm cộng vào dòng hỗ trợ, đợt MT2)
             public double BookAdd;
             public double ResOf(string e) => Res + (e == "kim" ? ResKim : e == "moc" ? ResMoc : e == "thuy" ? ResThuy : e == "hoa" ? ResHoa : e == "tho" ? ResTho : 0);
+            /// <summary>Sổ nguồn của Chars.Breakdown; null ở mọi lượt tính thường</summary>
+            public StatTrace Tr;
             public void Add(string k, double v)
             {
+                Tr?.Rec(k, v);
                 switch (k)
                 {
                     case "hp": Hp += v; break;
@@ -613,14 +616,18 @@ namespace LacKiem.Sim
             return h.Bs;
         }
 
-        public static Stats CalcStats(Char c, JsMap<Item> equip = null)
+        /// <summary>
+        /// Chỉ số của nhân vật từ tiềm năng, đồ đang mặc (equip, mặc định c.Equip), võ công, kinh mạch… tr: sổ nguồn của Breakdown (tab Chỉ số),
+        /// mỗi nguồn ghi phần nó cộng và cuối lượt dựng dòng thành phần từng chỉ số; null ở mọi lượt tính thường nên đường nóng không cấp phát thêm
+        /// </summary>
+        public static Stats CalcStats(Char c, JsMap<Item> equip = null, StatTrace tr = null)
         {
             if (equip == null) equip = c.Equip;
             var sd = Skills.SECTS[c.Sect];
             // a = { ...c.attr }: chỉ số theo thứ tự ATTR_IDS, cộng khóa tiềm năng trên đồ
             var a = new double[Attrs.ATTR_IDS.Length];
             for (int i = 0; i < a.Length; i++) { var k = Attrs.ATTR_IDS[i]; a[i] = c.Attr.TryGet(k, out var v) ? v : double.NaN; }
-            var p = new Pct();
+            var p = new Pct { Tr = tr };
             double iAtk = 0, iDef = 0, iHp = 0, hpReg = 0, dotP = 0;
             // Chỉ số JX2 của đồ (docs/thiet-ke/chien-dau-jx2.md): khoảng sát thương vũ khí, điểm phòng của mão, áo, hạ y
             double wPMin = 0, wPMax = 0, wMMin = 0, wMMax = 0, ePdef = 0, eMdef = 0;
@@ -630,8 +637,20 @@ namespace LacKiem.Sim
             {
                 var it = kv.Value;
                 if (!IsActive(c, it)) continue;
-                if (Items.HasJx2Base(it)) { var j = Items.Jx2Of(it); wPMin += j.PMin; wPMax += j.PMax; wMMin += j.MMin; wMMax += j.MMax; ePdef += j.PDef; eMdef += j.MDef; }
-                else if (it.T == null) { double m = Items.PlusMul(it); iAtk += it.Atk * m; iDef += it.Def * m; iHp += it.Hp * m; }
+                // Sổ nguồn: chỉ số gốc mang tên món, dòng thuộc tính thêm "(dòng)", đá quý khảm ghi riêng
+                string slotN = tr != null ? Items.SLOT_NAME[it.Slot] ?? it.Slot : null, itemN = tr != null ? slotN + ": " + Items.ItemName(it) : null;
+                if (tr != null) tr.Src = itemN;
+                if (Items.HasJx2Base(it))
+                {
+                    var j = Items.Jx2Of(it); wPMin += j.PMin; wPMax += j.PMax; wMMin += j.MMin; wMMax += j.MMax; ePdef += j.PDef; eMdef += j.MDef;
+                    if (tr != null) { tr.Rec("eq.pmin", j.PMin); tr.Rec("eq.pmax", j.PMax); tr.Rec("eq.mmin", j.MMin); tr.Rec("eq.mmax", j.MMax); tr.Rec("eq.pdef", j.PDef); tr.Rec("eq.mdef", j.MDef); }
+                }
+                else if (it.T == null)
+                {
+                    double m = Items.PlusMul(it); iAtk += it.Atk * m; iDef += it.Def * m; iHp += it.Hp * m;
+                    if (tr != null) { tr.Rec("eq.atk", it.Atk * m); tr.Rec("eq.def", it.Def * m); tr.Rec("eq.hp", it.Hp * m); }
+                }
+                if (tr != null) tr.Src = itemN + " (dòng)";
                 // Món dưỡng thành (Kim Xà, Hào Hiệp, Thiên Hạ Vô Song…): dòng theo điều kiện phát sinh của bảng (AddDt); món khác cộng dòng như cũ
                 bool dt = KimXa.IsDt(it);
                 if (dt) foreach (var f in it.Affix) AddDt(c, a, p, f);
@@ -639,8 +658,10 @@ namespace LacKiem.Sim
                 // Dòng ẩn Kim Xà đã mở theo cấp dưỡng thành
                 if (it.Hide != null) for (int hi = 0; hi < it.Hide.Count; hi++) if (KimXa.Unlocked(it, hi)) { if (dt) AddDt(c, a, p, it.Hide[hi]); else AddAffix(c, a, p, it.Hide[hi]); }
                 // Đá quý đang khảm: hiệu ứng theo ô thuộc tính của món (Data/Gem.cs)
+                if (tr != null && it.Gem != null) tr.Src = slotN + ": đá quý khảm";
                 if (it.Gem != null) { int part = Gem.PartOf(it.Slot); for (int gi = 0; gi < it.Gem.Count; gi++) if (it.Gem[gi] > Gem.HOLE_EMPTY) foreach (var f in Gem.Live(Gem.DefP(it.Gem[gi]), part)) AddAffix(c, a, p, f); }
                 // Dòng cố định của mẫu JX2 (không lưu trên món, đọc từ mẫu)
+                if (tr != null) tr.Src = itemN + " (dòng)";
                 if (it.T != null) foreach (var f in Jx2Attrs.FixedLive(Jx2Items.Get(it.T))) AddAffix(c, a, p, f);
                 // Hào Thạch đã khảm nằm ở it.Affix (cộng ở trên); món Bát Quái đã kích hoạt góp quẻ kép (Data/BatQuai.cs)
                 if (it.Kh == true && nbq < 4)
@@ -651,6 +672,7 @@ namespace LacKiem.Sim
             }
             // Quẻ kép (twin_diagram, engine 0x76ac90): mỗi cặp món Bát Quái đã kích hoạt cho món này một dòng tạm theo quẻ của nó và quẻ món kia,
             // cấp trung bình cấp quẻ của cặp; tính lại mỗi lần, không lưu. Món chưa kích hoạt không góp (lời Thần Du Chân Nhân) [Đ]
+            if (tr != null) tr.Src = "Bát Quái";
             for (int bi = 0; bi < nbq; bi++)
                 for (int bj = 0; bj < nbq; bj++)
                     if (bi != bj) foreach (var f in BatQuai.TwinLive(bqG[bi], bqG[bj], BatQuai.TwinLv(bqL[bi], bqL[bj]))) AddAffix(c, a, p, f);
@@ -659,11 +681,13 @@ namespace LacKiem.Sim
             var bqs = BqSuitWorn(c, equip); if (bqs?.A != null) foreach (var f in bqs.A) AddAffix(c, a, p, f);
             // Thú cưỡi đang cưỡi (docs/thiet-ke/thu-cuoi.md mục 2.3): dòng gốc khác tốc chạy cộng như dòng đồ; tốc chạy của ngựa cộng ngoài trần ở dưới
             var ride = Mounts.RideOf(c);
+            if (tr != null) tr.Src = "Thú cưỡi";
             if (ride != null) foreach (var f in Mounts.LiveBase(ride)) AddAffix(c, a, p, f);
             // Dòng script gắn thêm khi phát ngựa (Char.MountInfo, Mã Bài 3,403…): tốc chạy cộng ngoài trần, dòng khác như dòng đồ
             var rline = ride != null && c.MountInfo != null ? c.MountInfo[ride.Id]?.Lines : null; double rideSpd = ride?.SpeedP ?? 0;
             if (rline != null) { foreach (var f in Mounts.Live(rline)) AddAffix(c, a, p, f); foreach (var l in rline) rideSpd += Mounts.LineSpeed(l); }
             // Kinh mạch (Data/KinhMach.cs): thuộc tính các huyệt đã đả thông theo tầng; chưa có cảnh giới thì bỏ qua cả vòng
+            if (tr != null) tr.Src = "Kinh mạch";
             if (c.Mats != null && c.Mats[KinhMach.K_REALM] > 0)
                 foreach (var nd in KinhMach.NODES)
                 {
@@ -676,6 +700,7 @@ namespace LacKiem.Sim
                 }
             // Thuốc, bánh có hạn (Data/LatVat.cs, Sim/Game.LatVat.cs): giờ hết ở c.Mats theo c.Clock; Ngũ Hoa, Thất Hoa nhóm 196 một món, Bánh ít
             // Bát Bảo cả năm tiềm năng, Bánh ít chân gà sinh lực tối đa theo phần trăm. Mảng dòng dựng sẵn, không cấp phát
+            if (tr != null) tr.Src = "Thuốc, món ăn";
             if (c.Mats != null)
             {
                 int tnt = (int)c.Mats[LatVat.K_TNT];
@@ -686,6 +711,7 @@ namespace LacKiem.Sim
                 for (int fi = 0; fi < LatVat.FOOD.Length; fi++) if (c.Mats[LatVat.K_FOOD_END[fi]] > c.Clock) foreach (var f in LatVat.FOOD_LIVE[fi]) AddAffix(c, a, p, f);
             }
             // Dung Luyện (Data/DungLuyen.cs): hai thuộc tính theo cấp mỗi vị trí, chỉ khi ô đó đang mặc món còn hiệu lực
+            if (tr != null) tr.Src = "Dung Luyện";
 
             if (c.Mats != null)
                 for (int dp = 0; dp < DungLuyen.SLOT.Length; dp++)
@@ -695,8 +721,10 @@ namespace LacKiem.Sim
                     foreach (var f in DungLuyen.Live(dp, dl)) AddAffix(c, a, p, f);
                 }
             // Văn Sức (Chars.VanSuc.cs): điểm công, thủ ngũ hành, điểm thủ theo cường hóa, thưởng bộ năm món
+            if (tr != null) tr.Src = "Văn Sức";
             VanSucStats(c, equip, a, p, out var eleAtk, out var eleDef);
             // Thưởng bộ đồ (đợt 8): đếm số ô đang mặc món còn hiệu lực của cùng bộ, bật dòng theo Jx2Attrs.SuitOn
+            if (tr != null) tr.Src = "Thưởng bộ đồ";
             if (Jx2Attrs.SUITS.Count > 0)
             {
                 var sets = new SuitDef[8]; var cnt = new int[8]; int ns = 0;
@@ -714,6 +742,7 @@ namespace LacKiem.Sim
                 }
             }
             // Thương Hải Châu (Data/ThuongHai.cs): dòng của 7 ô châu và bộ châu cộng như dòng đồ; điểm công ngũ hành cộng chung mảng với Văn Sức
+            if (tr != null) tr.Src = "Thương Hải Châu";
             foreach (var f in ThuongHai.Affixes(c))
             {
                 if (!VanSuc.EleKey(f.K, out _, out _)) { AddAffix(c, a, p, f); continue; }
@@ -734,6 +763,7 @@ namespace LacKiem.Sim
                 // Bị động theo loại vũ khí (đao pháp, côn pháp): chỉ có tác dụng khi đang cầm đúng loại
                 if (!string.IsNullOrEmpty(sk.Weapon) && equip["weapon"]?.WeaponType != sk.Weapon) continue;
                 bool nw = Skills.IsNew(sk); double lv = nw ? 1 : kv.Value; var at = nw ? Skills.At(sk, kv.Value) : sk; var ps = at.Passive;
+                if (tr != null) tr.Src = sk.Name ?? kv.Key;
                 foreach (var e in ps)
                 {
                     // Tâm pháp mật tịch cộng tiềm năng (docs/thiet-ke/mat-tich-day-du.md mục 4): "Tất cả thuộc tính" vào năm tiềm năng JX2, khóa
@@ -758,7 +788,9 @@ namespace LacKiem.Sim
                     }
             }
             // Chân Võ Mật Tịch (Chars.ChanVo.cs): tầng chỉ số của cuốn đang mang đã thăng hoa, chỉ khi đúng hệ phái lúc thăng hoa
+            if (tr != null) tr.Src = "Chân Võ Mật Tịch";
             ChanVoStats(c, p);
+            if (tr != null) tr.Src = null;
             // Ngự Mã Thuật khi cưỡi (state_horse_armor_add + state_horse_armor_add_lvl_enhance / 100 × bậc ngựa): cộng vào hộ giáp ngoại, nội công
             if (ride != null && c.Skills[MountRules.HORSE_SKILL] > 0 && Skills.SKILL[MountRules.HORSE_SKILL] is SkillDef hsk && Skills.InUse(hsk, c.Sect, c.Branch))
             { double ha = MountRules.HorseArmor(c.Skills[MountRules.HORSE_SKILL], ride.Tier); p.PArmor += ha; p.MArmor += ha; }
@@ -777,6 +809,12 @@ namespace LacKiem.Sim
                 pts = Math.Min(attrCap, pts);
                 foreach (var (lk, v) in LIN[i]) lin[lk] += pts * v;
                 foreach (var ck in CUR[i]) cp[ck] = cp[ck] + pts;
+                if (tr != null)
+                {
+                    string an = Attrs.ATTRS[Attrs.ATTR_IDS[i]]?.Name ?? Attrs.ATTR_IDS[i];
+                    foreach (var (lk, v) in LIN[i]) tr.Rec("lin." + LIN_KEYS[lk], an, pts * v);
+                    foreach (var ck in CUR[i]) tr.Rec("cur." + CURVE_KEYS[ck], an, pts);
+                }
             }
             double cv(int k, double extra = 0) => Attrs.Curve(cp[k] + extra, CAP[k] ?? 0);
             // Phần trăm từ đồ và tâm pháp cũ đổi thành điểm, đi chung đường cong để không phá trần
@@ -836,7 +874,7 @@ namespace LacKiem.Sim
             double mpMax = Js.Round((Jx2Combat.ManaOf(br, c.Lvl, ene) + lin[L_MP] + p.Mp) * (1 + p.MpP) * PillK("mp"));
             // Mảng tiềm năng giữ làm Stats.Pot (NaN của tiềm năng chưa có thành 0; mọi chỗ đọc ở trên đã coi NaN là 0)
             for (int i = 0; i < a.Length; i++) if (double.IsNaN(a[i])) a[i] = 0;
-            return new Stats
+            var stats = new Stats
             {
                 Pot = a,
                 Patk = (pMin + pMax) / 2, Matk = (mMin + mMax) / 2, PatkMin = pMin, PatkMax = pMax, MatkMin = mMin, MatkMax = mMax, WpnPMin = wPMin, WpnPMax = wPMax, PArmor = p.PArmor, MArmor = p.MArmor,
@@ -871,7 +909,151 @@ namespace LacKiem.Sim
                 StaminaMax = Jx2Combat.STAMINA_BASE * (1 + p.StaminaP) + p.StaminaPt, Pts = PtsOf(a, str, dex, ene, vit, obs, attrCap),
                 EleAtk = eleAtk, EleDef = eleDef,
             };
+            if (tr != null) { tr.Stats = stats; BreakRows(); }
+            return stats;
+
+            // Dòng thành phần từng chỉ số cho tab Chỉ số (chỉ chạy khi có sổ nguồn), đúng công thức ở trên; dòng bằng 0 thì bỏ
+            void BreakRows()
+            {
+                string An(int k5) => Attrs.ATTRS[Jx2Combat.ATTR5[k5]]?.Name ?? Jx2Combat.ATTR5[k5];
+                string Nb(double x) => Js.Grp(Math.Floor(x));
+                string Pc(double x) => StatTrace.B.P(x);
+                double[] av = { str, dex, ene, vit, obs };
+                string Al(int k5) => An(k5) + " " + Nb(av[k5]);
+
+                // Ngoại công, nội công: vũ khí, thuộc tính chính (nhánh có tâm pháp cộng thêm Thân pháp, Linh hoạt), đồ cũ, dòng điểm sát thương,
+                // võ công theo tiềm năng, tiềm năng riêng; rồi phần trăm công, đan, thần thông nhân vào
+                void Atk(string id, bool mg)
+                {
+                    var rw = tr.Row(id);
+                    foreach (var (sv, hiV) in tr.Of(mg ? "eq.mmax" : "eq.pmax")) rw.Range(sv, tr.At(mg ? "eq.mmin" : "eq.pmin", sv), hiV);
+                    double km = mg ? kmEne : kmStr, mainV = mg ? ene : str; int mk5 = mg ? 2 : 0;
+                    string kmTxt = km > 0 ? " (kinh mạch +" + Pc(km) + ")" : "";
+                    if (ex != null && mg == noi) { rw.Pt(Al(mk5) + kmTxt, ex[0] * mainV * (1 + km)); rw.Pt(Al(1), ex[1] * dex); rw.Pt(Al(4), ex[2] * obs); }
+                    else rw.Pt(Al(mk5) + kmTxt, mainV * (1 + km));
+                    rw.From("eq.atk"); rw.From("dmg");
+                    rw.Pt("Võ công theo tiềm năng", kDmg);
+                    rw.From(mg ? "lin.matk" : "lin.patk");
+                    rw.FromMul("atkP"); rw.FromMul(mg ? "matkP" : "patkP");
+                    rw.Mul("Đan Tiểu Thế Giới", PillK(mg ? "matk" : "patk") - 1);
+                    rw.Mul("Thần thông Tiểu Thế Giới", Tt("dmg"));
+                }
+                Atk("patk", false); Atk("matk", true);
+
+                // Ngoại phòng, nội phòng: điểm giáp từng món, phần hệ phái và dòng phần trăm phòng thủ trang bị quy ra điểm giáp, Dẻo Dai, đồ cũ,
+                // tiềm năng riêng, dòng điểm phòng, võ công theo tiềm năng; rồi phần trăm phòng thủ chung, đan
+                void Def(string id, bool mg)
+                {
+                    var rw = tr.Row(id); double eqv = mg ? eMdef : ePdef, ad = adj?[mg ? 1 : 0] ?? 0;
+                    rw.From(mg ? "eq.mdef" : "eq.pdef");
+                    if (ad != 0) rw.Pt("Hệ phái " + (ad > 0 ? "giảm " : "tăng ") + Pc(Math.Abs(ad)) + " điểm giáp", -ad * eqv);
+                    foreach (var (sv, pv) in tr.Of(mg ? "mdefEq" : "pdefEq")) rw.Pt(sv + " (" + (pv >= 0 ? "+" : "−") + Pc(Math.Abs(pv)) + " điểm giáp)", pv * eqv);
+                    rw.Pt(Al(3), vitDef);
+                    rw.From("eq.def"); rw.From(mg ? "lin.mdef" : "lin.pdef"); rw.From(mg ? "mdef" : "pdef");
+                    rw.Pt("Võ công theo tiềm năng", K(mg ? Skills.K_MDEF : Skills.K_PDEF));
+                    rw.FromMul("defP");
+                    rw.Mul("Đan Tiểu Thế Giới", PillK(mg ? "mdef" : "pdef") - 1);
+                }
+                Def("pdef", false); Def("mdef", true);
+
+                {
+                    var rw = tr.Row("hp"); double l0 = Jx2Combat.LifeOf(br, c.Lvl, 0);
+                    rw.Pt("Cấp " + Nb(c.Lvl), l0); rw.Pt(Al(3), Jx2Combat.LifeOf(br, c.Lvl, vit) - l0);
+                    rw.Pt("Kinh mạch (thêm phần của " + An(3) + ")", vitLife);
+                    rw.From("lin.hp"); rw.From("eq.hp"); rw.From("hp");
+                    rw.FromMul("hpP"); rw.Mul("Đan Tiểu Thế Giới", PillK("hp") - 1);
+                }
+                {
+                    var rw = tr.Row("mp"); double m0 = Jx2Combat.ManaOf(br, c.Lvl, 0);
+                    rw.Pt("Cấp " + Nb(c.Lvl), m0); rw.Pt(Al(2), Jx2Combat.ManaOf(br, c.Lvl, ene) - m0);
+                    rw.From("lin.mp"); rw.From("mp");
+                    rw.FromMul("mpP"); rw.Mul("Đan Tiểu Thế Giới", PillK("mp") - 1);
+                }
+                {
+                    var rw = tr.Row("crit");
+                    rw.Pct("Gốc", Jx2Combat.CRIT_BASE); rw.Pct(Al(4), Jx2Combat.CRIT_OBS * obs); rw.FromPct("crit");
+                    rw.Cap(Jx2Combat.CRIT_BASE + Jx2Combat.CRIT_OBS * obs + p.Crit, Jx2Combat.CRIT_CAP);
+                    rw.Pct("Thần thông Tiểu Thế Giới", Tt("crit"));
+                }
+                { var rw = tr.Row("critD"); rw.Pct("Gốc", Jx2Combat.CRIT_DMG); rw.FromPct("critD"); }
+                {
+                    var rw = tr.Row("dodge");
+                    rw.Pt("Cấp " + Nb(c.Lvl), Jx2Combat.DODGE_LV * (c.Lvl + Jx2Combat.LV_ADD));
+                    rw.Pt("Trùng sinh " + Nb(c.Rebirth) + " lần", Jx2Combat.DODGE_TL * Jx2Combat.TlTimes(c.Rebirth));
+                    rw.Pt("Tổng năm tiềm năng " + Nb(sum5), Jx2Combat.DODGE_PT * sum5);
+                    rw.From("lin.dodgeR"); rw.From("dodgeR");
+                    rw.FromMul("dodgeP"); rw.Mul("Thần thông Tiểu Thế Giới", Tt("dodge"));
+                    rw.Sub("Điểm né tránh, quy ra tỉ lệ né quái cùng cấp", stats.DodgeR);
+                }
+                {
+                    var rw = tr.Row("acc");
+                    rw.Pt("Cấp " + Nb(c.Lvl), Jx2Combat.ACC_LV * (c.Lvl + Jx2Combat.LV_ADD));
+                    rw.Pt("Trùng sinh " + Nb(c.Rebirth) + " lần", Jx2Combat.ACC_TL * Jx2Combat.TlTimes(c.Rebirth));
+                    rw.Pt("Tổng năm tiềm năng " + Nb(sum5), Jx2Combat.ACC_PT * sum5);
+                    rw.From("lin.accR"); rw.From("accR"); rw.Pt("Võ công theo tiềm năng", K(Skills.K_ACC));
+                    rw.FromMul("accP"); rw.Mul("Thần thông Tiểu Thế Giới", Tt("acc"));
+                }
+                {
+                    var rw = tr.Row("haste");
+                    rw.Pct(Al(1), Jx2Combat.HASTE_DEX * dex); rw.Pct(Al(4), Jx2Combat.HASTE_OBS * obs); rw.FromPct("haste"); rw.Pct("Võ công theo tiềm năng", hasteK);
+                    rw.Cap(Jx2Combat.HASTE_DEX * dex + Jx2Combat.HASTE_OBS * obs + p.Haste + hasteK, CAPS.Haste);
+                }
+                { var rw = tr.Row("burst"); rw.FromPct("burst"); rw.Pct("Võ công theo tiềm năng", burstK); rw.Cap(p.Burst + burstK, CAPS.Haste); }
+                {
+                    var rw = tr.Row("speed"); rw.FromPct("speed"); rw.Cap(p.Speed, CAPS.Speed);
+                    rw.Pct("Thú cưỡi", rideSpd); rw.Pct("Thần thông Tiểu Thế Giới", Tt("speed"));
+                }
+
+                // Chỉ số theo đường cong: điểm của tiềm năng cộng điểm quy đổi từ phần trăm của đồ, võ công (Attrs.RatingOf), rồi Attrs.Curve; phần
+                // trăm của mỗi nguồn chia theo số điểm nó góp, phần vượt trần ghi chú riêng. used: phần trần đã dùng trước đường cong (kháng gốc)
+                void Curve(StatTrace.B rw, int ck, double rcap, double top, double used, params string[] keys)
+                {
+                    double ccap = CAP[ck] ?? 0, tot = 0; var src = new List<(string, double)>();
+                    foreach (var (sv, pv) in tr.Of("cur." + CURVE_KEYS[ck])) src.Add((sv + " " + Nb(pv) + " điểm", pv));
+                    foreach (var key in keys) foreach (var (sv, pv) in tr.Of(key)) src.Add((sv, Attrs.RatingOf(pv, rcap)));
+                    foreach (var (_, pv) in src) tot += pv;
+                    double val = Attrs.Curve(tot, ccap);
+                    foreach (var (sv, pv) in src) rw.Pct(sv, tot > 0 ? val * pv / tot : 0);
+                    rw.Cap(used + val, top);
+                    if (src.Count > 0) rw.Note("Điểm các nguồn cộng dồn rồi quy ra phần trăm theo đường cong, càng nhiều điểm thì mỗi điểm thêm càng ít");
+                }
+                Curve(tr.Row("cdr"), C_CDR, 0, CAPS.Cdr, 0);
+                Curve(tr.Row("ccRes"), C_CCRES, CAP[C_CCRES] ?? 0.7, CAPS.CcRes, 0, "ccRes");
+                {
+                    var rw = tr.Row("res"); double b0 = Attrs.BaseRes(c.Lvl);
+                    rw.Pct("Gốc theo cấp", b0); Curve(rw, C_ELERES, CAP[C_ELERES] ?? 0.3, CAPS.EleRes, b0, "res", "res_kim");
+                }
+                { var rw = tr.Row("potDur"); rw.FromPct("potDur"); rw.Cap(p.PotDur, Economy.POT_DUR_MAX); }
+                Curve(tr.Row("mpHealIn"), C_MPHEALIN, 0, CAPS.MpHealIn, 0);
+                Curve(tr.Row("dotRed"), C_DOTRED, CAP[C_DOTRED] ?? 0.5, CAPS.DotRed, 0, "dotRed");
+                Curve(tr.Row("ccDur"), C_CCDUR, 0, CAPS.CcDur, 0);
+                Curve(tr.Row("effHit"), C_EFFHIT, 0, CAPS.EffHit, 0);
+                Curve(tr.Row("effDur"), C_EFFDUR, 0, CAPS.EffDur, 0);
+                Curve(tr.Row("resPen"), C_RESPEN, 0, CAPS.ResPen, 0);
+                { var rw = tr.Row("critDRes"); rw.FromPct("critDRes"); Curve(rw, C_CRITDRES, 0, CAPS.CritDRes, 0); }
+                {
+                    // Hai số: lên tầng 2, lên tầng 3 (đường cong riêng mỗi tầng, dòng tâm pháp cộng vào cả hai)
+                    var rw = tr.Row("tier"); double c2 = 0, c3 = 0;
+                    foreach (var (_, pv) in tr.Of("cur." + CURVE_KEYS[C_TIER2])) c2 += pv;
+                    foreach (var (_, pv) in tr.Of("cur." + CURVE_KEYS[C_TIER3])) c3 += pv;
+                    double v2 = Attrs.Curve(c2, CAP[C_TIER2] ?? 0), v3 = Attrs.Curve(c3, CAP[C_TIER3] ?? 0);
+                    foreach (var (sv, pv) in tr.Of("cur." + CURVE_KEYS[C_TIER2])) rw.Pct2(sv + " " + Nb(pv) + " điểm", c2 > 0 ? v2 * pv / c2 : 0, c3 > 0 ? v3 * tr.At("cur." + CURVE_KEYS[C_TIER3], sv) / c3 : 0);
+                    foreach (var (sv, pv) in tr.Of("tierP")) rw.Pct2(sv, pv, pv);
+                    rw.Cap(v2 + p.TierP, CAPS.Tier2); rw.Cap(v3 + p.TierP, CAPS.Tier3);
+                }
+                { var rw = tr.Row("drop"); Curve(rw, C_DROP, 0, double.PositiveInfinity, 0); rw.Pct("Thần thông Tiểu Thế Giới", Tt("luck")); }
+                { var rw = tr.Row("leech"); rw.FromPct("leech"); rw.Pct("Thần thông Tiểu Thế Giới", Tt("leech")); }
+                {
+                    var rw = tr.Row("mpRegen");
+                    rw.Pt("Gốc theo cấp", 2.2 + c.Lvl * 0.09); rw.From("lin.mpRegen"); rw.From("mpRegen");
+                    foreach (var (sv, pv) in tr.Of("mpRegP")) rw.Pt(sv + " (" + Pc(pv) + " nội lực mỗi 10 giây)", mpMax * pv / 10);
+                    rw.Mul("Đan Tiểu Thế Giới", PillK("mpReg") - 1); rw.Pt("Thần thông Tiểu Thế Giới", mpMax * Tt("mpReg"));
+                }
+            }
         }
+
+        /// <summary>Thành phần từng chỉ số của nhân vật cho tab Chỉ số (CalcStats kèm sổ nguồn); chỉ gọi từ giao diện, không gọi trong vòng nóng</summary>
+        public static StatTrace Breakdown(Char c) { var tr = new StatTrace(); CalcStats(c, null, tr); return tr; }
 
         /// <summary>Điểm tiềm năng thật: năm tiềm năng JX2 lấy tổng thuộc tính (khởi đầu, hệ phái, tự phân, đồ), tiềm năng riêng lấy điểm có, kẹp trần tổng cap</summary>
         static double[] PtsOf(double[] a, double str, double dex, double ene, double vit, double obs, double cap)
@@ -918,6 +1100,70 @@ namespace LacKiem.Sim
             foreach (var kv in c.Equip) eq[kv.Key] = kv.Value;
             eq[Items.EquipSlot(c.Equip, it)] = it;
             return Power(CalcStats(c, eq), c.Lvl, Skills.DmgOf(c.Sect, c.Branch));
+        }
+    }
+
+    /// <summary>
+    /// Một dòng thành phần của một chỉ số (bảng Nhân vật, tab Chỉ số; Chars.Breakdown): nguồn và phần nó góp. Unit: PT điểm cộng (V2 là đầu
+    /// trên khi là khoảng), PCT phần trăm cộng thẳng (V2 là số thứ hai khi chỉ số có hai số), MUL phần trăm nhân vào tổng, NOTE ghi chú ở
+    /// Label, SUB tổng phụ
+    /// </summary>
+    public sealed class StatLine
+    {
+        public const byte PT = 0, PCT = 1, MUL = 2, NOTE = 3, SUB = 4;
+        public string Label;
+        public double V, V2 = double.NaN;
+        public byte Unit;
+    }
+
+    /// <summary>
+    /// Sổ nguồn chỉ số: Chars.Breakdown chạy CalcStats với sổ này, mỗi nguồn (món đồ, kinh mạch, võ công…) ghi phần nó cộng vào từng khóa,
+    /// cuối lượt tính dựng dòng thành phần của từng chỉ số theo đúng công thức. Rows: id chỉ số → các dòng; Stats: chỉ số gốc cùng lượt tính
+    /// (chưa có tăng sức đang chạy)
+    /// </summary>
+    public sealed class StatTrace
+    {
+        /// <summary>Nguồn đang cộng (ô và tên món, "Kinh mạch", tên võ công…)</summary>
+        internal string Src;
+        readonly Dictionary<string, List<(string Src, double V)>> parts = new Dictionary<string, List<(string Src, double V)>>();
+        public readonly Dictionary<string, List<StatLine>> Rows = new Dictionary<string, List<StatLine>>();
+        public Stats Stats;
+        static readonly List<(string Src, double V)> NONE = new List<(string Src, double V)>();
+
+        internal void Rec(string k, double v) => Rec(k, Src ?? "Khác", v);
+        /// <summary>Ghi v vào khóa k cho nguồn src; cùng nguồn thì cộng dồn, giữ thứ tự nguồn xuất hiện</summary>
+        internal void Rec(string k, string src, double v)
+        {
+            if (v == 0 || double.IsNaN(v)) return;
+            if (!parts.TryGetValue(k, out var l)) parts[k] = l = new List<(string Src, double V)>();
+            for (int i = 0; i < l.Count; i++) if (l[i].Src == src) { l[i] = (src, l[i].V + v); return; }
+            l.Add((src, v));
+        }
+        internal List<(string Src, double V)> Of(string k) => parts.TryGetValue(k, out var l) ? l : NONE;
+        internal double At(string k, string src) { foreach (var (s, v) in Of(k)) if (s == src) return v; return 0; }
+        internal B Row(string id) => new B(this, id);
+
+        /// <summary>Bộ dựng dòng của một chỉ số</summary>
+        internal sealed class B
+        {
+            readonly StatTrace tr; readonly List<StatLine> l;
+            internal B(StatTrace tr, string id) { this.tr = tr; l = tr.Rows[id] = new List<StatLine>(); }
+            void Put(string label, double v, double v2, byte u) => l.Add(new StatLine { Label = label, V = v, V2 = v2, Unit = u });
+            static bool Z(double v) => double.IsNaN(v) || Math.Abs(v) < 1e-12;
+            internal void Pt(string label, double v) { if (!Z(v)) Put(label, v, double.NaN, StatLine.PT); }
+            internal void Range(string label, double a, double b) { if (!Z(a) || !Z(b)) Put(label, a, b, StatLine.PT); }
+            internal void Pct(string label, double v) { if (!Z(v)) Put(label, v, double.NaN, StatLine.PCT); }
+            internal void Pct2(string label, double a, double b) { if (!Z(a) || !Z(b)) Put(label, a, b, StatLine.PCT); }
+            internal void Mul(string label, double v) { if (!Z(v)) Put(label, v, double.NaN, StatLine.MUL); }
+            internal void Note(string text) => Put(text, 0, double.NaN, StatLine.NOTE);
+            internal void Sub(string label, double v) => Put(label, v, double.NaN, StatLine.SUB);
+            internal void From(string key) { foreach (var (s, v) in tr.Of(key)) Pt(s, v); }
+            internal void FromPct(string key) { foreach (var (s, v) in tr.Of(key)) Pct(s, v); }
+            internal void FromMul(string key) { foreach (var (s, v) in tr.Of(key)) Mul(s, v); }
+            /// <summary>Ghi chú khi phần cộng vượt trần</summary>
+            internal void Cap(double raw, double cap) { if (raw > cap + 1e-9) Note("Chạm trần " + P(cap) + ", phần vượt " + P(raw - cap) + " không tính"); }
+            /// <summary>Phần trăm một chữ số lẻ, dấu phẩy, bỏ ",0"</summary>
+            internal static string P(double v) { var s = Js.Fixed(v * 100, 1).Replace('.', ','); if (s.EndsWith(",0")) s = s.Substring(0, s.Length - 2); return s + "%"; }
         }
     }
 }

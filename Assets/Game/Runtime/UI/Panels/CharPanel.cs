@@ -209,7 +209,7 @@ namespace LacKiem.Runtime.UI
             else if (fly == "stat")
             {
                 box = GearUi.Modal("Thuộc tính", () => { fly = null; Host.Refresh(); }, 320);
-                var sc = GearUi.ScrollMax(maxH); box.Add(sc);
+                var sc = GearUi.ScrollMax(maxH); box.Add(sc); KeepY(sc, "fly:stat");
                 var sg = GearUi.El(); sg.style.flexDirection = FlexDirection.Row; sg.style.flexWrap = Wrap.Wrap;
                 StatList(g, sg, 100); sc.Add(sg);
                 sc.Add(GearUi.SecHead("Từ trang bị"));
@@ -240,31 +240,150 @@ namespace LacKiem.Runtime.UI
             return msg;
         }
 
-        /// <summary>Các dòng chỉ số; pct là bề rộng mỗi dòng (49 cho hai cột, 100 cho một cột)</summary>
-        static void StatList(Game g, VisualElement sg, float pct)
+        /// <summary>Chỉ số đang mở bảng thành phần (tab Chỉ số, khung Thuộc tính), giữ qua các lần vẽ lại</summary>
+        readonly HashSet<string> statOpen = new HashSet<string>();
+
+        /// <summary>
+        /// Một dòng chỉ số: tên, id bảng thành phần (Chars.Breakdown; null là không mở được), các số của chỉ số (n: kèm tăng sức đang chạy), cách
+        /// in, số là phần trăm hay điểm (cách in phần của tăng sức)
+        /// </summary>
+        sealed class StatDef { public string Name, Id; public System.Func<Stats, bool, double[]> Num; public System.Func<double[], string> Show; public bool Pct; }
+
+        /// <summary>
+        /// Các dòng chỉ số; pct là bề rộng mỗi dòng (49 cho hai cột, 100 cho một cột). Chạm một dòng là mở hay đóng bảng thành phần ngay dưới
+        /// hàng của nó, rộng hết khung (chủ dự án 30/12/2026): từng nguồn kèm số nó góp, phần trăm nhân vào, ghi chú trần, phần của tăng sức
+        /// đang chạy, rồi Tổng
+        /// </summary>
+        void StatList(Game g, VisualElement sg, float pct)
         {
             // Chỉ số đang có, gồm cả buff đang chạy (Liên Hoa, Tu La…), tính như lúc đánh
-            var c = g.C; var s = g.StNow(g.Player);
-            void KV2(string k, string v) { var r = Pair(k, v); r.style.width = Length.Percent(pct); sg.Add(r); }
-            KV2("Ngoại công", Range(s.PatkMin, s.PatkMax)); KV2("Nội công", Range(s.MatkMin, s.MatkMax));
-            KV2("Ngoại phòng", Fmt.Num(s.Pdef)); KV2("Nội phòng", Fmt.Num(s.Mdef));
-            KV2("Sinh lực", Fmt.Num(s.HpMax)); KV2("Nội lực", Fmt.Num(s.MpMax));
-            KV2("Chí mạng", GearUi.Pct(s.Crit)); KV2("Sát thương chí mạng", GearUi.Pct(s.CritD));
-            KV2("Né quái cùng cấp", GearUi.Pct(System.Math.Min(Attrs.CAPS.Dodge, MobMiss(c.Lvl, s) + g.MissBuff(g.Player)))); KV2("Chính xác", Fmt.Num(s.AccR));
-            // Tốc đánh chỉ rút ngắn đòn thường, tốc xuất chiêu rút ngắn chiêu có hồi chiêu (Game.CastDur)
-            KV2("Tốc đánh", "+" + GearUi.Pct(s.Haste)); KV2("Tốc xuất chiêu", "+" + GearUi.Pct(s.Burst));
-            KV2("Tốc chạy", "+" + GearUi.Pct(s.Speed / 4.3 - 1));
-            KV2("Giảm hồi chiêu", GearUi.Pct(s.Cdr)); KV2("Kháng khống chế", GearUi.Pct(s.CcRes));
-            KV2("Kháng ngũ hành", GearUi.Pct(s.Res != null ? s.Res["kim"] : 0));
-            // Hiệu quả thương dược (dòng đồ) kéo dài thời gian thuốc; hồi phục nội lực nhận được từ Khí Hải (chủ dự án chốt 29/12/2026)
-            KV2("Kéo dài thời gian thương dược", "+" + GearUi.Pct(s.PotDur)); KV2("Hồi phục nội lực nhận được", "+" + GearUi.Pct(s.MpHealIn));
-            // Bốn tiềm năng tự phân mới (docs/thiet-ke/tiem-nang.md mục 9): Ý Chí giảm độc, rút ngắn hiệu ứng xấu; Linh Thức tăng hiệu ứng; Thân Ảnh giảm chí mạng nhận
-            KV2("Giảm sát thương độc", GearUi.Pct(s.DotRed)); KV2("Rút ngắn hiệu ứng xấu", GearUi.Pct(s.CcDur));
-            KV2("Tỉ lệ gây hiệu ứng", "+" + GearUi.Pct(s.EffHit)); KV2("Kéo dài hiệu ứng gây ra", "+" + GearUi.Pct(s.EffDur));
-            KV2("Xuyên kháng ngũ hành", GearUi.Pct(s.ResPen)); KV2("Giảm sát thương chí mạng nhận", GearUi.Pct(s.CritDRes));
-            KV2("Lên tầng 2 và 3", $"{GearUi.Pct(s.Tier2)}, {GearUi.Pct(s.Tier3)}"); KV2("Rơi đồ thêm", "+" + GearUi.Pct(s.Drop));
-            KV2("Hút máu", GearUi.Pct(s.Leech)); KV2("Hồi nội lực", Js.Fixed(s.MpRegen, 1).Replace('.', ',') + "/giây");
-            KV2("Tiền", Fmt.Money(c.Money));
+            var c = g.C; var now = g.StNow(g.Player);
+            var tr = statOpen.Count > 0 ? Chars.Breakdown(c) : null;
+            double Miss(Stats x, bool n) => System.Math.Min(Attrs.CAPS.Dodge, MobMiss(c.Lvl, x) + (n ? g.MissBuff(g.Player) : 0));
+            StatDef D(string name, string id, System.Func<Stats, bool, double[]> num, System.Func<double[], string> show, bool isPct = false) =>
+                new StatDef { Name = name, Id = id, Num = num, Show = show, Pct = isPct };
+            string P1(double[] v) => GearUi.Pct(v[0]);
+            string Pp(double[] v) => "+" + GearUi.Pct(v[0]);
+            string N1(double[] v) => Fmt.Num(v[0]);
+            var defs = new[]
+            {
+                D("Ngoại công", "patk", (x, n) => new[] { x.PatkMin, x.PatkMax }, v => Range(v[0], v[1])),
+                D("Nội công", "matk", (x, n) => new[] { x.MatkMin, x.MatkMax }, v => Range(v[0], v[1])),
+                D("Ngoại phòng", "pdef", (x, n) => new[] { x.Pdef }, N1), D("Nội phòng", "mdef", (x, n) => new[] { x.Mdef }, N1),
+                D("Sinh lực", "hp", (x, n) => new[] { x.HpMax }, N1), D("Nội lực", "mp", (x, n) => new[] { x.MpMax }, N1),
+                D("Chí mạng", "crit", (x, n) => new[] { x.Crit }, P1, true), D("Sát thương chí mạng", "critD", (x, n) => new[] { x.CritD }, P1, true),
+                D("Né quái cùng cấp", "dodge", (x, n) => new[] { Miss(x, n) }, P1, true), D("Chính xác", "acc", (x, n) => new[] { x.AccR }, N1),
+                // Tốc đánh chỉ rút ngắn đòn thường, tốc xuất chiêu rút ngắn chiêu có hồi chiêu (Game.CastDur)
+                D("Tốc đánh", "haste", (x, n) => new[] { x.Haste }, Pp, true), D("Tốc xuất chiêu", "burst", (x, n) => new[] { x.Burst }, Pp, true),
+                D("Tốc chạy", "speed", (x, n) => new[] { x.Speed / 4.3 - 1 }, Pp, true),
+                D("Giảm hồi chiêu", "cdr", (x, n) => new[] { x.Cdr }, P1, true), D("Kháng khống chế", "ccRes", (x, n) => new[] { x.CcRes }, P1, true),
+                D("Kháng ngũ hành", "res", (x, n) => new[] { x.Res != null ? x.Res["kim"] : 0 }, P1, true),
+                // Hiệu quả thương dược (dòng đồ) kéo dài thời gian thuốc; hồi phục nội lực nhận được từ Khí Hải (chủ dự án chốt 29/12/2026)
+                D("Kéo dài thời gian thương dược", "potDur", (x, n) => new[] { x.PotDur }, Pp, true), D("Hồi phục nội lực nhận được", "mpHealIn", (x, n) => new[] { x.MpHealIn }, Pp, true),
+                // Bốn tiềm năng tự phân mới (docs/thiet-ke/tiem-nang.md mục 9): Ý Chí giảm độc, rút ngắn hiệu ứng xấu; Linh Thức tăng hiệu ứng; Thân Ảnh giảm chí mạng nhận
+                D("Giảm sát thương độc", "dotRed", (x, n) => new[] { x.DotRed }, P1, true), D("Rút ngắn hiệu ứng xấu", "ccDur", (x, n) => new[] { x.CcDur }, P1, true),
+                D("Tỉ lệ gây hiệu ứng", "effHit", (x, n) => new[] { x.EffHit }, Pp, true), D("Kéo dài hiệu ứng gây ra", "effDur", (x, n) => new[] { x.EffDur }, Pp, true),
+                D("Xuyên kháng ngũ hành", "resPen", (x, n) => new[] { x.ResPen }, P1, true), D("Giảm sát thương chí mạng nhận", "critDRes", (x, n) => new[] { x.CritDRes }, P1, true),
+                D("Lên tầng 2 và 3", "tier", (x, n) => new[] { x.Tier2, x.Tier3 }, v => $"{GearUi.Pct(v[0])}, {GearUi.Pct(v[1])}", true),
+                D("Rơi đồ thêm", "drop", (x, n) => new[] { x.Drop }, Pp, true), D("Hút máu", "leech", (x, n) => new[] { x.Leech }, P1, true),
+                D("Hồi nội lực", "mpRegen", (x, n) => new[] { x.MpRegen }, v => Js.Fixed(v[0], 1).Replace('.', ',') + "/giây"),
+                D("Tiền", null, (x, n) => new[] { c.Money }, v => Fmt.Money(v[0])),
+            };
+            // Hai cột: bảng của dòng nào đang mở nằm ngay dưới hàng chứa nó, để hàng hai cột không lệch
+            int per = pct < 60 ? 2 : 1;
+            for (int i = 0; i < defs.Length; i += per)
+            {
+                for (int k = i; k < i + per && k < defs.Length; k++) sg.Add(StatHead(defs[k], now, pct));
+                for (int k = i; k < i + per && k < defs.Length; k++) if (tr != null && defs[k].Id != null && statOpen.Contains(defs[k].Id)) sg.Add(StatBody(defs[k], tr, now));
+            }
+        }
+
+        /// <summary>Hàng chỉ số: tam giác mở, đóng (sang phải là đang đóng, xuống là đang mở), tên, số; dòng đang mở sáng nền</summary>
+        VisualElement StatHead(StatDef d, Stats now, float pct)
+        {
+            var r = Pair(d.Name, d.Show(d.Num(now, true))); r.style.width = Length.Percent(pct);
+            if (d.Id == null) return r;
+            bool open = statOpen.Contains(d.Id);
+            var tri = GearUi.Tri(open ? 1 : 2, 7, Theme.Col(open ? Theme.TX1 : Theme.TX4)); tri.style.marginRight = 4; tri.style.alignSelf = Align.Center;
+            r.Insert(0, tri); r[1].style.flexGrow = 1;
+            if (open) r.style.backgroundColor = Theme.Col(Theme.BG2, 0.7f);
+            r.pickingMode = PickingMode.Position; var id = d.Id;
+            r.AddManipulator(new Clickable(() => { if (!statOpen.Remove(id)) statOpen.Add(id); Host.Refresh(); }));
+            return r;
+        }
+
+        /// <summary>Bảng thành phần của một chỉ số (Chars.Breakdown): dòng nguồn, nhóm "Nhân thêm phần trăm", ghi chú, tổng phụ, phần của tăng sức đang chạy, Tổng</summary>
+        VisualElement StatBody(StatDef d, StatTrace tr, Stats now)
+        {
+            var box = GearUi.El(); box.style.width = Length.Percent(100); box.style.marginTop = 1; box.style.marginBottom = 6;
+            GearUi.Bg(box, Theme.BG0, 0.7f); GearUi.Bd(box, Theme.Col(Theme.LINE, 0.6f)); Radius(box, 3);
+            box.style.paddingLeft = box.style.paddingRight = 8; box.style.paddingTop = box.style.paddingBottom = 4;
+            bool mul = false, any = false;
+            if (tr.Rows.TryGetValue(d.Id, out var lines))
+                foreach (var l in lines)
+                {
+                    if (l.Unit == StatLine.NOTE)
+                    {
+                        var n = Lbl(l.Label, 10, Theme.TX4); n.style.whiteSpace = WhiteSpace.Normal; n.style.unityFontStyleAndWeight = FontStyle.Italic; n.style.marginTop = 2; box.Add(n);
+                        continue;
+                    }
+                    any = true;
+                    if (l.Unit == StatLine.SUB) { box.Add(BreakSep()); box.Add(BreakLine(l.Label, BreakVal(l), Theme.TX2, Theme.TX1)); continue; }
+                    if (l.Unit == StatLine.MUL && !mul) { mul = true; var h = Lbl("Nhân thêm phần trăm", 10, Theme.TX4); h.style.marginTop = 3; box.Add(h); }
+                    box.Add(BreakLine(l.Label, BreakVal(l), Theme.TX3, Theme.TX1));
+                }
+            if (!any) box.Add(BreakLine("Chưa có nguồn nào", "", Theme.TX4, Theme.TX4));
+            // Phần của tăng sức đang chạy: chênh giữa chỉ số kèm tăng sức (số trên hàng) và chỉ số gốc của lượt tính thành phần
+            var b = d.Num(now, true); string buff = BreakDiff(d.Num(tr.Stats, false), b, d.Pct);
+            if (buff != null) box.Add(BreakLine("Tăng sức đang chạy", buff, Theme.TX3, Theme.OK));
+            box.Add(BreakSep());
+            box.Add(BreakLine("Tổng", d.Show(b), Theme.TX1, Theme.TX1));
+            return box;
+        }
+
+        /// <summary>Một dòng của bảng thành phần: nhãn xuống dòng được, số in đậm bên phải</summary>
+        static VisualElement BreakLine(string k, string v, string kc, string vc)
+        {
+            var r = Row(); r.style.flexShrink = 0; r.style.justifyContent = Justify.SpaceBetween; r.style.alignItems = Align.FlexStart; r.style.minHeight = S_LINE + 2;
+            var kl = Lbl(k, 11, kc); kl.style.flexShrink = 1; kl.style.whiteSpace = WhiteSpace.Normal; r.Add(kl);
+            var vl = Lbl(v, 11, vc, true); vl.style.flexShrink = 0; vl.style.marginLeft = 8; vl.style.whiteSpace = WhiteSpace.NoWrap; r.Add(vl);
+            return r;
+        }
+        static VisualElement BreakSep() { var e = GearUi.El(); e.style.height = 1; e.style.marginTop = e.style.marginBottom = 3; e.style.backgroundColor = Theme.Col(Theme.LINE, 0.8f); return e; }
+        static string Sg(double v) => v < 0 ? "−" : "+";
+        /// <summary>Số điểm: nguyên thì in nguyên, lẻ thì một chữ số sau dấu phẩy</summary>
+        static string Nm(double v) => System.Math.Abs(v - System.Math.Round(v)) < 1e-6 ? Fmt.Num(v) : Js.Fixed(v, 1).Replace('.', ',');
+        static string BreakVal(StatLine l)
+        {
+            switch (l.Unit)
+            {
+                case StatLine.PCT: return double.IsNaN(l.V2) ? Sg(l.V) + GearUi.Pct(System.Math.Abs(l.V)) : GearUi.Pct(l.V) + ", " + GearUi.Pct(l.V2);
+                case StatLine.MUL: return Sg(l.V) + GearUi.Pct(System.Math.Abs(l.V));
+                case StatLine.SUB: return Nm(l.V);
+                default: return double.IsNaN(l.V2) ? Sg(l.V) + Nm(System.Math.Abs(l.V)) : Nm(l.V) + " – " + Nm(l.V2);
+            }
+        }
+        /// <summary>Chênh giữa số kèm tăng sức b và số gốc a; không chênh thì null</summary>
+        static string BreakDiff(double[] a, double[] b, bool pct)
+        {
+            bool any = false; for (int i = 0; i < a.Length; i++) if (System.Math.Abs(b[i] - a[i]) > 1e-6) any = true;
+            if (!any) return null;
+            var parts = new List<string>();
+            for (int i = 0; i < a.Length; i++) { double v = b[i] - a[i]; parts.Add(Sg(v) + (pct ? GearUi.Pct(System.Math.Abs(v)) : Nm(System.Math.Abs(v)))); }
+            return string.Join(pct ? ", " : " – ", parts);
+        }
+
+        /// <summary>Vị trí cuộn đã lưu theo khóa (tab đang mở, khung Thuộc tính), để chạm mở, đóng dòng chỉ số không đẩy ô cuộn về đầu khi bảng vẽ lại</summary>
+        readonly Dictionary<string, float> keepY = new Dictionary<string, float>();
+        void KeepY(ScrollView sc, string key)
+        {
+            if (keepY.TryGetValue(key, out var y) && y > 0)
+            {
+                EventCallback<GeometryChangedEvent> once = null;
+                once = _ => { sc.contentContainer.UnregisterCallback(once); sc.scrollOffset = new Vector2(0, y); };
+                sc.contentContainer.RegisterCallback(once);
+            }
+            sc.verticalScroller.valueChanged += v => keepY[key] = v;
         }
 
         /// <summary>Hành trình: thời gian chơi, quái, boss, trọng thương</summary>
@@ -330,7 +449,7 @@ namespace LacKiem.Runtime.UI
             else
             {
                 var sc = Scroll(); sc.verticalScroller.style.width = 5; sc.style.flexGrow = 1;
-                TabBody(g, sd, sc);
+                TabBody(g, sd, sc); KeepY(sc, "tab:" + stab);
                 area.Add(sc);
             }
             Body.Add(root);
