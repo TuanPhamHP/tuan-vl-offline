@@ -24,12 +24,15 @@ namespace LacKiem.Runtime
         public TheLucView SonMon { get; private set; }
         /// <summary>Gốc cây giao diện của HUD (màn phủ kín như màn mở túi gắn vào đây)</summary>
         public VisualElement Root => root;
-        /// <summary>Trong trận lôi đài: ẩn bảng nhiệm vụ, nhật ký và hàng icon menu (loi-dai.md mục 7); hết trận hiện lại</summary>
+        /// <summary>
+        /// Trong trận lôi đài: ẩn bảng nhiệm vụ, nhật ký và hàng icon menu (loi-dai.md mục 7); hết trận hiện lại. Hàng ô phím tắt vật phẩm vẫn
+        /// hiện vì lôi đài cho uống thuốc (Arena.POTS bình sinh lực mỗi trận) và trên máy tính hai ô bình cũ đã nhập vào hàng này
+        /// </summary>
         public void DuelMode(bool on)
         {
             var v = on ? Visibility.Hidden : Visibility.Visible;
             // minimap cũng ẩn: map lôi đài chưa có hình thu nhỏ riêng
-            foreach (var e in new[] { questBox, logWrap, iconGrid, mmFrame, colBox, menuTall, menuLand, menuGrid, obBar }) if (e != null) e.style.visibility = v;
+            foreach (var e in new[] { questBox, logWrap, iconGrid, mmFrame, colBox, menuTall, menuLand, menuGrid }) if (e != null) e.style.visibility = v;
         }
         /// <summary>
         /// Mở Tiểu Thế Giới (TheLucView, lớp phủ kín màn): ẩn cụm chiêu, thuốc nhanh, minimap, bảng nhiệm vụ, nhật ký, hàng icon, khung người
