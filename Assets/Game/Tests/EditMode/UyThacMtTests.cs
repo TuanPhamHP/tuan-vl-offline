@@ -41,7 +41,7 @@ namespace LacKiem.Tests
             Assert.AreEqual(b.Id, c.MedOn, "đang ngồi thì save ghi cuốn đang luyện"); Assert.AreEqual(0, c.MedCv);
             double tuViT = c.TuViT;
             var r = g.MedAway(1000 * K);
-            Assert.AreEqual(98, r.Pts, "5,1 giây một điểm như khi ngồi thật"); Assert.AreEqual(98, r.TuVi);
+            Assert.AreEqual(98, r.Pts, "đúng nhịp một điểm như khi ngồi thật"); Assert.AreEqual(98, r.TuVi);
             Assert.AreEqual(500 - 98, c.TuVi, 1e-9, "không tích thêm tu vi trong lúc ủy thác"); Assert.AreEqual(tuViT, c.TuViT);
             Assert.AreEqual(1000 * K, r.Used, 1e-6); Assert.AreEqual(8 * 3600 - 1000 * K, g.OfflineLeft(), 1e-6, "chỉ trừ phần đã ngồi");
             Assert.IsTrue(g.Meditating, "còn Bạch Câu Hoàn thì vẫn ngồi"); Assert.IsTrue(r.Over); Assert.IsNull(r.End);
