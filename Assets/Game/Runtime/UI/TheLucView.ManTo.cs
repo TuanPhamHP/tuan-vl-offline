@@ -99,6 +99,9 @@ namespace LacKiem.Runtime.UI
 
         /* ---------------- Một con (mẫu 2) ---------------- */
 
+        /// <summary>Số ký tự công dụng kỹ năng còn vừa một dòng cỡ 22 trong ô kỹ năng (rộng 322)</summary>
+        const int DESC_ONE_LINE = 33;
+
         void ToMot(Game g, TlState t, TlDisciple sd)
         {
             if (talkDisc != sd.Id) { talkDisc = -1; talkLine = null; }
@@ -153,7 +156,10 @@ namespace LacKiem.Runtime.UI
             {
                 var pk = perks[i]; bool open = sd.Lvl >= pk.Lvl;
                 var box = B(Hop(), 30 + (i % 2) * 424, 422 + (i / 2) * 88, 412, 80); box.pickingMode = PickingMode.Position; if (!open) box.style.opacity = 0.55f;
-                box.Add(At(Hinh($"kn_{pk.Job}_{pk.Lvl}", 62, 62), 8, 6)); box.Add(At(Chu(pk.Name, 23), 82, 4)); box.Add(At(X(open ? pk.Desc : $"Mở ở cấp {pk.Lvl}"), 82, 38, 320));
+                box.Add(At(Hinh($"kn_{pk.Job}_{pk.Lvl}", 62, 62), 8, 6)); box.Add(At(Chu(pk.Name, 23), 82, 4));
+                // Công dụng dài (quá khoảng một dòng ở cỡ 22) thì hạ cỡ 17 và xuống hai dòng cho khỏi tràn ô (Giao hàng, Trồng trọt cấp 10)
+                string ds = open ? pk.Desc : $"Mở ở cấp {pk.Lvl}"; bool longDs = ds.Length > DESC_ONE_LINE;
+                box.Add(At(longDs ? Chu(ds, 17, CHU_X, true) : X(ds), 82, longDs ? 33 : 38, 322));
                 box.RegisterCallback<ClickEvent>(_ => MSay($"{pk.Name}: {pk.Lore}"));
             }
             // Đáy: Cho ăn, Thưởng đan hay Tâm nguyện; nút Thưởng (đổi qua lại với Cho ăn), Tự ăn
