@@ -322,6 +322,12 @@ namespace LacKiem.Sim
         /// luyện mật tịch thường. Nạp lại thì Game ngồi lại nếu vẫn ngồi được, Runtime ủy thác luyện bù thời gian vắng mặt bằng Bạch Câu Hoàn
         /// </summary>
         public double MedOn, MedCv;
+        /// <summary>
+        /// Nhân vật Nga Mi Phật gia đi kèm (save bản 34, docs/thiet-ke/buff-nga-mi.md, Game.NgaMi.cs): không hiện thân, cấp, kinh nghiệm,
+        /// tiềm năng, chiêu, 9 ô đồ riêng; nút Nga Mi Phật gia trên HUD đặt các chiêu tăng sức của nó lên nhân vật chính. Danh vọng, điểm sư
+        /// môn, công trạng, phe đọc của nhân vật chính (Game.NmSync). Null là chưa tạo
+        /// </summary>
+        public Char NgaMi;
     }
 
     /// <summary>

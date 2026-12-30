@@ -842,6 +842,8 @@ namespace LacKiem.Sim
             if (!b.Good && b.Src != a.Id && ImmuneP(a) is double ip && ip > 0 && (ip >= 1 || ccRng.Chance(ip))) { Emit(new ResistEvent { X = a.X, Y = a.Y, Id = a.Id, Skill = b.Id }); return; }
             // Thời gian hiệu ứng xấu người khác gây: Tử Hà của người gây dài thêm, Thiên Hà của người mang ngắn đi (thọ thương là khựng theo khung, giữ nguyên)
             if (!b.Good && b.Src != a.Id && b.Id != HURT_ID) DebuffTimeK(a, b);
+            // Tăng sức cùng chiêu của hai người tung khác nhau (nút Nga Mi buff, bot Nga Mi kiếm): giữ bản mạnh hơn (Game.NgaMi.cs KeepOldBuff)
+            if (b.Good) for (int i = 0; i < a.Buffs.Count; i++) if (a.Buffs[i].Id == b.Id) { if (KeepOldBuff(a.Buffs[i], b)) return; break; }
             a.Buffs = a.Buffs.FindAll(x => x.Id != b.Id); a.Buffs.Add(b); if (a == Player) Rev++;
             // Bị chảy máu thì ấn đang chờ trên người (Buff.Wound: Hủ Thương ấn) tan và phát độc của nó
             if (b.Bleed == true && a.Buffs.Exists(x => x.Wound != null))
@@ -1427,6 +1429,8 @@ namespace LacKiem.Sim
             HgDrop(m);
             // XclK: Bồng Lai Lộ Thủy, Tiên Thủy (Tiên Thảo Lộ, Sim/Game.LanHoa.cs) đang có thì nhân thêm; không có là 1, số giữ nguyên
             double xp = Js.Round(World.MobXpKill(d, m.Lvl) * (elite ? 4 : 1) * f * (1 + Player.St.XpP) * XclK); GainXp(xp);
+            // Nga Mi đi kèm nhận kinh nghiệm như tự hạ con này, nhân vật chính không bị chia (Game.NgaMi.cs)
+            NmKill(m, elite);
             // Giết địch hồi sinh lực, nội lực (dòng đồ JX2)
             var pl = Player;
             if (pl.Hp > 0 && pl.St.KillHp > 0) HealPlayer(pl.St.KillHp);
@@ -1474,7 +1478,8 @@ namespace LacKiem.Sim
             for (int i = 0; i < n; i++)
             {
                 double id = c.NextId++, lvl = m.Lvl + Rng.Int(-1, 1), q = boss && i == 0 ? Math.Max(2, Items.RollQuality(Rng, luck)) : Items.RollQuality(Rng, luck);
-                put(new Drop { Item = NewItem(Rng, id, c.Sect, lvl, q, null, wpnRng, BranchWeapon) });
+                // Khoảng 1/5 món gieo theo Nga Mi Phật gia nữ khi đã có Nga Mi (Game.NgaMi.cs, RNG riêng); chưa có Nga Mi thì như cũ
+                put(new Drop { Item = NmDropRoll() ? NmDropItem(id, lvl, q) : NewItem(Rng, id, c.Sect, lvl, q, null, wpnRng, BranchWeapon) });
             }
             if (Drops.Count > 80) Drops.RemoveRange(0, Drops.Count - 80);
             // Tiến độ nhiệm vụ
@@ -1518,6 +1523,8 @@ namespace LacKiem.Sim
                 GrantMounts(true);
                 // Bước nhiệm vụ "luyện tới cấp" (thế giới JX2) qua ngay khi đủ cấp
                 if (c.Quests.Count > 0) QuestLevel();
+                // Nga Mi đã đầy thanh ở trần cấp (bằng cấp nhân vật chính) thì lên theo (Game.NgaMi.cs)
+                NmCatchUp();
             }
             if (c.Lvl >= World.LEVEL_MAX) c.Xp = 0;
             return v;

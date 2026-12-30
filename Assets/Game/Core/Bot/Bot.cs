@@ -186,6 +186,8 @@ namespace LacKiem.Bot
         {
             var g = G; var c = g.C; var p = g.Player; var f = Cfg; g.PickQ = f.PickQ;
             if (banSay != null) { g.Log(banSay, "bot"); banSay = null; }
+            // Nga Mi buff (Bot.NgaMi.cs): bấm nút Nga Mi Phật gia khi buff thiếu hay sắp hết, ở mọi nơi kể cả chiến trường (lôi đài tự chặn)
+            NmThink(dt);
             // Chiến trường: auto ra trận như bot phe ta (Bot.ChienTruong.cs, chủ dự án chốt 27/12/2026; trước đó 24/12 auto nghỉ ở chiến trường)
             if (g.Bf != null) { BfThink(dt); return; }
             if (g.Dead) { OnDead(dt); return; }

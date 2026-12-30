@@ -132,6 +132,8 @@ namespace LacKiem.Sim
             // Khiên người chơi bật từ trước trận tính theo sát thương ngoài đài, bỏ đi cho công bằng; đấu thủ bật sẵn chiêu tăng sức
             // trong lúc đếm ngược như người chơi vẫn làm
             p.Buffs.RemoveAll(b => Tr(b.Shield));
+            // Tăng sức từ nút Nga Mi buff không mang lên đài (chủ dự án chốt 30/12/2026, Game.NgaMi.cs)
+            NmDuelStrip();
             Duel.Cds = new JsMap<double>();
             // Cấp bình sinh lực, nội lực tốt nhất người chơi đang mang; không mang bình thì đấu thủ cũng không có
             var hpRow = C.Pots["hp"]; if (hpRow != null) for (int i = 0; i < hpRow.Count; i++) if (hpRow[i] > 0) Duel.FoePotT = i;

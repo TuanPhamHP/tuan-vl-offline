@@ -369,6 +369,37 @@ namespace LacKiem.Save
             FixBarSets(c); c["v"] = 33.0;
         }
         /// <summary>
+        /// Bản 33 lên 34 (Nga Mi buff, chủ dự án chốt 30/12/2026, docs/thiet-ke/buff-nga-mi.md): thêm Char.NgaMi, nhân vật Nga Mi Phật gia đi
+        /// kèm. Save cũ chưa có nên để trống (Game tạo khi người chơi đặt tên ở tab Nga Mi); FixNgaMi dọn dữ liệu dị dạng mỗi lần nạp
+        /// </summary>
+        static void V33to34(JObject c)
+        {
+            c.Remove("ngaMi"); c["v"] = 34.0;
+        }
+        /// <summary>
+        /// Nhân vật Nga Mi (bản 34): không phải object, cấp không phải số hay sai phái thì bỏ (người chơi tạo lại ở tab Nga Mi); còn lại sửa phần
+        /// dị dạng, không ném lỗi: nhánh, giới tính đúng Nga Mi Phật gia; equip, attr, skills, mats là object, ô đồ chỉ giữ món là object; Nga Mi
+        /// không có túi riêng nên bag rỗng; cấp kẹp 1 tới World.LEVEL_MAX; số âm, NaN về 0; attr đủ khóa ATTR_IDS (CalcStats đọc khóa thiếu ra
+        /// NaN); bỏ Nga Mi lồng trong Nga Mi
+        /// </summary>
+        static void FixNgaMi(JObject c)
+        {
+            if (c["ngaMi"] == null) return;
+            if (!(c["ngaMi"] is JObject n) || !IsNum(n["lvl"]) || n["sect"] == null || n["sect"].Type != JTokenType.String || n["sect"].Value<string>() != NgaMi.SECT) { c.Remove("ngaMi"); return; }
+            n.Remove("ngaMi");
+            n["branch"] = NgaMi.BRANCH; n["gender"] = NgaMi.GENDER; n["v"] = Chars.SAVE_V;
+            if (n["name"] == null || n["name"].Type != JTokenType.String || n["name"].Value<string>().Trim().Length == 0) n["name"] = "Nga Mi";
+            foreach (var k in new[] { "equip", "attr", "skills", "mats" }) if (!(n[k] is JObject)) n[k] = new JObject();
+            foreach (var pe in new List<JProperty>(((JObject)n["equip"]).Properties())) if (!(pe.Value is JObject)) pe.Remove();
+            n["bag"] = new JArray();
+            double Clean(JToken t) { double v = IsNum(t) ? t.Value<double>() : 0; return double.IsNaN(v) || double.IsInfinity(v) || v < 0 ? 0 : v; }
+            n["lvl"] = Math.Max(1, Math.Min(World.LEVEL_MAX, Math.Floor(Clean(n["lvl"]))));
+            foreach (var k in new[] { "xp", "attrPts", "rebirth", "nextId" }) n[k] = Clean(n[k]);
+            var attr = (JObject)n["attr"]; var fa = new JObject(); foreach (var k in Attrs.ATTR_IDS) fa[k] = Clean(attr[k]); n["attr"] = fa;
+            var sk = (JObject)n["skills"]; var fs = new JObject(); foreach (var ps in sk.Properties()) { double v = Clean(ps.Value); if (v > 0) fs[ps.Name] = v; } n["skills"] = fs;
+            var mt = (JObject)n["mats"]; foreach (var pm in new List<JProperty>(mt.Properties())) if (!IsNum(pm.Value)) pm.Remove();
+        }
+        /// <summary>
         /// Ô bộ chiêu: phần tử không phải chuỗi thành ô trống; ô vật phẩm "o:&lt;khóa&gt;" giữ khóa lạ (OVatPham.Known sai) thì trống, một khóa chỉ giữ ở ô
         /// đầu tiên của mỗi bộ. Id chiêu giữ nguyên (Game.BarSkill tự bỏ chiêu không còn dùng được)
         /// </summary>
@@ -850,6 +881,7 @@ namespace LacKiem.Save
                 if (Num(c["v"]) < 31) V30to31(c);
                 if (Num(c["v"]) < 32) V31to32(c);
                 if (Num(c["v"]) < 33) V32to33(c);
+                if (Num(c["v"]) < 34) V33to34(c);
                 // Bù trường thiếu cho save đang ở bản mới nhất nhưng thiếu dữ liệu
                 var bot = (JObject)Json.ParseTree(Json.Stringify(BotConfig.DefaultBot()));
                 if (c["bot"] is JObject ob) foreach (var p in ob.Properties()) bot[p.Name] = p.Value.DeepClone();
@@ -905,6 +937,7 @@ namespace LacKiem.Save
                     FixPots(c, "boxPots");
                 }
                 FixTlt(c);
+                FixNgaMi(c);
                 // Tọa thiền lúc ghi save (bản 32): không phải số, âm hay không phải số nguyên thì coi như không ngồi
                 foreach (var k in new[] { "medOn", "medCv" }) { var t = c[k]; double v = IsNum(t) ? t.Value<double>() : 0; c[k] = double.IsNaN(v) || double.IsInfinity(v) || v < 0 || v != Math.Floor(v) ? 0 : v; }
                 return Json.FromTree<Char>(c);
