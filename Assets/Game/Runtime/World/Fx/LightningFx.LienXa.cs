@@ -51,8 +51,10 @@ namespace LacKiem.Runtime
             public bool Arrow; public float HeadLen, HeadWid, HeadBoost; public Color Head, Outline;
             /// <summary>Bản mềm (Lưu Quang bản 5): dải dày Thick lần, mặt cắt sáng dần vào giữa (texGlow thay nét cọ), đầu mũi tên mềm có lõi trắng</summary>
             public float Thick = 1; public bool Soft;
-            /// <summary>Phần đời của dải so với Liên Xạ (Lưu Quang bản 8: dải ngắn lại để các đợt cách nhau 10 ô tách thành từng chùm)</summary>
+            /// <summary>Phần đời của dải so với Liên Xạ (Lưu Quang bản 8: dải ngắn lại để các đợt cách nhau 10 ô tách thành từng chùm; bản 9 dài thêm 45%)</summary>
             public float Life = 1;
+            /// <summary>Đuôi khói sau đuôi dải (Lưu Quang bản 9, LightningFx.LuuQuang.cs LqSmoke)</summary>
+            public bool Smoke;
             public readonly Gradient Glow = new Gradient(), CoreG = new Gradient(), Wisp = new Gradient();
         }
 
@@ -61,6 +63,8 @@ namespace LacKiem.Runtime
             public double Id, Dir, Ox, Oy, Ux, Uy, Hx, Hy, Flown, Owner;
             /// <summary>Độ cao bay (cm, gồm làn) và độ cao lúc rời dây; tuổi, tuổi lúc dừng (âm là đang bay), tuổi ảo lúc rời dây, tốc (ô mỗi giây)</summary>
             public float Lift, Lift0, Age, End, Age0, V, Scale, Phase, Phase2, Ring2T;
+            /// <summary>Phần cụm khói đuôi chưa phát (Lưu Quang bản 9)</summary>
+            public float SmokeAcc;
             /// <summary>Mũi theo kiểu khác (KiStyle): độ hạ thẳng (cm mỗi ô) thay cho đường cong lúc rời dây, tầng của lần tung</summary>
             public KiStyle St; public float Drop; public int Tier;
             public bool Fin, Up, Seen, Pierce, Player;
@@ -373,6 +377,8 @@ namespace LacKiem.Runtime
             double rh = arrow && soft ? Math.Max(0, head - (st != null ? st.HeadLen : s.arrowLength * sc) * 0.45f * unit / Iso.GROUND) : head;
             int ng = RibPoints(sh, r.P[0], rh, tGlow, unit, s, pA, 0, 1);
             ShowRib(r, 0, ng, s.ribbonWidth * unit * rs, tBand, 1, s.glowBoost, ord - 6, s.glowDarken);
+            // Đuôi khói ở đuôi dải quầng (Lưu Quang bản 9): chỉ khi dải đã dài đủ để có đuôi rời khỏi chỗ rời dây
+            if (st != null && st.Smoke && ng > 0 && tGlow > 0) LqSmoke(sh, RibAt(sh, tGlow, unit, s, pA, 0, 1), dt, unit);
             int nw = FxLevel.Cur == FxLevel.THAP ? 0 : RibPoints(sh, r.P[2], rh, tWisp, unit, s, pA, 3.1416f, 0.8f);
             ShowRib(r, 2, nw, s.wispWidth * unit * rs, tBand, 1, s.glowBoost, ord - 5, s.glowDarken * 0.6f);
             int nc = RibPoints(sh, r.P[1], head, tCore, unit, s, pA, 0, 1);

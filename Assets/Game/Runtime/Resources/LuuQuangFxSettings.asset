@@ -35,7 +35,7 @@ MonoBehaviour:
   thick: 3.5
   laneSpread: 1.1
   perWave: 7
-  trailLife: 0.3
+  trailLife: 0.435
   jitterLat: 0.12
   jitterLead: 0.5
   soft: 1

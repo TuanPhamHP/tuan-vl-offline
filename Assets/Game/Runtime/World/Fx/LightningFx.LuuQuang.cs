@@ -66,7 +66,7 @@ namespace LacKiem.Runtime
             var s = LQ; var k = lqStyle;
             k.Size = s.size; k.Wave = s.wave; k.Core = s.coreColor; k.Tip = s.glowColor; k.Shadow = s.shadowColor; k.Ring = s.ringColor; k.Ground = s.ribbonColor;
             k.Arrow = s.arrowHead; k.HeadLen = s.headLength; k.HeadWid = s.headWidth; k.HeadBoost = s.headBoost; k.Head = s.headColor; k.Outline = s.outlineColor;
-            k.Thick = s.thick; k.Soft = s.soft; k.Life = s.trailLife;
+            k.Thick = s.thick; k.Soft = s.soft; k.Life = s.trailLife; k.Smoke = s.smoke;
             Keys(k.Glow, s.ribbonHead, s.ribbonColor, s.ribbonTail, 0.3f);
             Keys(k.CoreG, s.coreColor, Al(s.glowColor, 0.7f), Al(s.glowColor, 0), 0.4f);
             Keys(k.Wisp, Al(s.wispColor, s.wispColor.a * 0.5f), s.wispColor, Al(s.wispColor, 0), 0.35f);
@@ -437,8 +437,83 @@ namespace LacKiem.Runtime
         }
 
         /// <summary>Xóa phần Lưu Quang (KiClear đã trả mọi mũi trong kho chung)</summary>
+        /* ---------- Đuôi khói (bản 9, chủ dự án chốt 30/12/2026) ---------- */
+
+        static Texture2D texLqSmoke;
+        static Material matLqSmoke;
+        ParticleSystem lqSmokePs;
+
+        /// <summary>Hệ hạt khói đuôi: hạt quay mặt máy quay, trộn alpha, kết cấu mây mềm, nở theo đời, mờ vào rồi tan</summary>
+        ParticleSystem LqSmokeParts()
+        {
+            if (lqSmokePs != null) return lqSmokePs;
+            if (texLqSmoke == null)
+                texLqSmoke = Make("khoi-duoi", 64, 64, (float x, float y, out float a, out float l) =>
+                {
+                    // Mây mềm: năm cụm tròn lệch tâm cố định cộng lại, mép mờ hẳn
+                    float v = 0;
+                    v += Mathf.Exp(-((x + 0.18f) * (x + 0.18f) + (y - 0.1f) * (y - 0.1f)) * 7);
+                    v += Mathf.Exp(-((x - 0.22f) * (x - 0.22f) + (y + 0.05f) * (y + 0.05f)) * 8);
+                    v += 0.8f * Mathf.Exp(-((x - 0.02f) * (x - 0.02f) + (y + 0.3f) * (y + 0.3f)) * 9);
+                    v += 0.7f * Mathf.Exp(-((x + 0.05f) * (x + 0.05f) + (y - 0.32f) * (y - 0.32f)) * 10);
+                    v += 0.6f * Mathf.Exp(-(x * x + y * y) * 3);
+                    float d = Mathf.Sqrt(x * x + y * y);
+                    a = Mathf.Clamp01(v * 0.55f) * (1 - Smooth(0.75f, 1, d)); l = 1;
+                });
+            if (matLqSmoke == null) { matLqSmoke = new Material(matAlpha) { name = "luu quang khoi" }; matLqSmoke.mainTexture = texLqSmoke; matLqSmoke.SetFloat("_Boost", 1f); }
+            var go = new GameObject("luu-quang-khoi") { layer = gameObject.layer }; go.transform.SetParent(transform, false);
+            lqSmokePs = go.AddComponent<ParticleSystem>();
+            lqSmokePs.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            var main = lqSmokePs.main;
+            main.loop = true; main.playOnAwake = false; main.simulationSpace = ParticleSystemSimulationSpace.World; main.startSpeed = 0;
+            main.scalingMode = ParticleSystemScalingMode.Shape; main.gravityModifier = 0; main.maxParticles = LQ.maxSmoke;
+            main.startRotation = new ParticleSystem.MinMaxCurve(0, Mathf.PI * 2);
+            var em = lqSmokePs.emission; em.enabled = false;
+            var sh = lqSmokePs.shape; sh.enabled = false;
+            var col = lqSmokePs.colorOverLifetime; col.enabled = true;
+            var gr = new Gradient();
+            gr.SetKeys(new[] { new GradientColorKey(Color.white, 0), new GradientColorKey(Color.white, 1) },
+                       new[] { new GradientAlphaKey(0, 0), new GradientAlphaKey(1, 0.18f), new GradientAlphaKey(0.55f, 0.6f), new GradientAlphaKey(0, 1) });
+            col.color = gr;
+            var sz = lqSmokePs.sizeOverLifetime; sz.enabled = true; sz.size = new ParticleSystem.MinMaxCurve(1, AnimationCurve.EaseInOut(0, 0.45f, 1, 1));
+            var rot = lqSmokePs.rotationOverLifetime; rot.enabled = true; rot.z = new ParticleSystem.MinMaxCurve(-0.6f, 0.6f);
+            var lv = lqSmokePs.limitVelocityOverLifetime; lv.enabled = true; lv.limit = 1000; lv.drag = 1.8f; lv.multiplyDragByParticleSize = false; lv.multiplyDragByParticleVelocity = false;
+            var r = go.GetComponent<ParticleSystemRenderer>();
+            r.renderMode = ParticleSystemRenderMode.Billboard; r.sharedMaterial = matLqSmoke; r.sortingOrder = FxParticles.ORDER + 2; Off(r);
+            lqSmokePs.Play();
+            return lqSmokePs;
+        }
+
+        /// <summary>
+        /// Phát khói ở đuôi dải của mũi sh (at: điểm thế giới ở đuôi dải): smokeRate cụm mỗi giây ở mức Cao, một nửa ở Trung bình, không có ở Thấp;
+        /// cỡ lúc tan là smokeSize × smokeGrow, bay lên chậm, trôi rất nhẹ ngược hướng bay. Ngẫu nhiên của hình (R01), không đụng sim
+        /// </summary>
+        void LqSmoke(Shaft sh, Vector3 at, float dt, float unit)
+        {
+            var s = LQ; if (FxLevel.Cur == FxLevel.THAP || s.smokeRate <= 0) return;
+            sh.SmokeAcc += s.smokeRate * (FxLevel.Cur == FxLevel.CAO ? 1 : 0.5f) * dt;
+            if (sh.SmokeAcc < 1) return;
+            var ps = LqSmokeParts(); var dirL = LocalDir(sh.Ux, sh.Uy);
+            float big = s.smokeSize * s.smokeGrow * unit * (sh.St?.Size ?? 1) / 0.5f;
+            while (sh.SmokeAcc >= 1)
+            {
+                sh.SmokeAcc -= 1;
+                var off = new Vector3(Rs(s.smokeSpread), Rs(s.smokeSpread * 0.6f), Rs(s.smokeSpread)) * unit;
+                var vLocal = Vector3.up * (s.smokeRise * unit * Mathf.Lerp(0.6f, 1.3f, R01())) - dirL * (sh.V * Iso.GROUND * s.smokeDrift) + new Vector3(Rs(10), 0, Rs(10)) * unit;
+                var c = s.smokeColor; c.a *= Mathf.Lerp(0.7f, 1f, R01());
+                var ep = new ParticleSystem.EmitParams
+                {
+                    position = at + Iso.Tilt * off, velocity = Iso.Tilt * vLocal, applyShapeToPosition = false,
+                    startSize = big * Mathf.Lerp(0.8f, 1.15f, R01()), startColor = c, startLifetime = s.smokeLife * Mathf.Lerp(0.8f, 1.2f, R01()),
+                    rotation = R01() * 360f,
+                };
+                ps.Emit(ep, 1);
+            }
+        }
+
         void LqClear()
         {
+            if (lqSmokePs != null) lqSmokePs.Clear();
             lqLive.Clear(); lqOwnerT.Clear(); lqDeco.Clear(); lqFresh.Clear();
             foreach (var f in lqFx) FreeLqFx(f);
             lqFx.Clear();

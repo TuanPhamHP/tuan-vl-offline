@@ -51,9 +51,9 @@ namespace LacKiem.Runtime
         [SerializeField] internal float laneSpread = 1.1f;
         [Tooltip("Số mũi hình mỗi đợt 4 mũi sim (chủ dự án chốt 23:50 29/12/2026: 7; sim vẫn 4 mũi, sát thương không đổi): mũi thêm vào khe giữa mũi thật")]
         [Range(4, 12)] [SerializeField] internal int perWave = 7;
-        [Tooltip("Phần đời của dải so với Liên Xạ (bản 8, chủ dự án muốn thấy nhiều chùm cùng bay): đợt cách nhau 0,22 giây chia tốc đánh (8 tới 10 ô), dải 0,3 lần (khoảng 6 ô) "
-                 + "nên các đợt tách thành từng chùm thay vì liền một dải")]
-        [Range(0.1f, 1)] [SerializeField] internal float trailLife = 0.3f;
+        [Tooltip("Phần đời của dải so với Liên Xạ, tức độ dài mũi (bản 8 là 0,3, khoảng 6 ô, để các đợt tách thành từng chùm; bản 9 chủ dự án chốt 30/12/2026 "
+                 + "kéo dài thêm 45%: 0,435, khoảng 8,7 ô)")]
+        [Range(0.1f, 1)] [SerializeField] internal float trailLife = 0.435f;
         [Tooltip("So le trong đợt cho thành chùm tên, không thành hàng rào: lệch ngang tối đa (ô), lệch trước sau tối đa (ô), ổn định theo đợt")]
         [SerializeField] internal float jitterLat = 0.12f, jitterLead = 0.5f;
         [SerializeField] internal bool soft = true;
@@ -62,6 +62,17 @@ namespace LacKiem.Runtime
         [SerializeField] internal float mountLift = 430f, footLift = 260f, minLift = 45f;
         [Tooltip("Chỗ rời dây lùi sau người chừng này ô khi cưỡi (hình nhảy JX2 bật ra sau lưng ngựa)")]
         [SerializeField] internal float mountBack = 0.3f;
+
+        [Header("Đuôi khói (bản 9, chủ dự án chốt 30/12/2026): khói tím xám mềm sau đuôi dải mỗi mũi, nở to, bay lên nhẹ rồi tan")]
+        [SerializeField] internal bool smoke = true;
+        [Tooltip("Màu khói (trộn alpha, không cộng sáng, để đọc được trên nền sáng); alpha là độ đậm lúc đậm nhất")]
+        [SerializeField] internal Color smokeColor = new Color(0.72f, 0.64f, 0.82f, 0.38f);
+        [Tooltip("Số cụm khói mỗi giây mỗi mũi ở mức Cao (Trung bình một nửa, Thấp không có), cỡ lúc phát (cm), cỡ lúc tan so với lúc phát, đời (giây)")]
+        [SerializeField] internal float smokeRate = 24f, smokeSize = 70f, smokeGrow = 2.4f, smokeLife = 0.7f;
+        [Tooltip("Tốc bay lên (cm mỗi giây), độ tản ngang lúc phát (cm), độ trôi ngược hướng bay (phần tốc mũi, rất nhỏ cho khói đọng lại sau mũi)")]
+        [SerializeField] internal float smokeRise = 45f, smokeSpread = 18f, smokeDrift = 0.03f;
+        [Tooltip("Số cụm khói cùng lúc tối đa")]
+        [Range(50, 2000)] [SerializeField] internal int maxSmoke = 700;
 
         [Header("Vầng cung lúc mỗi đợt mũi rời dây (ở độ cao rời dây)")]
         [Tooltip("Cỡ vầng cung trăng khuyết theo trục dài (cm, khoảng 1,5 lần bề ngang một đợt 4 mũi), bề dày so với trục dài")]
