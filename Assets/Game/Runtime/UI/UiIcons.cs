@@ -20,8 +20,7 @@ namespace LacKiem.Runtime.UI
 
         static readonly (string Key, string Icon)[] RULES =
         {
-            // Nút của Nga Mi buff (Nga Mi mặc, Nga Mi buff): ấn phái Nga Mi
-            ("nga mi", "phai_ngami"), ("phân giải nhanh", "phan_giai_nhanh"), ("bán nhanh", "ban_nhanh"), ("sửa, cường hóa", "ren"), ("phân giải", "phan_giai"),
+            ("phân giải nhanh", "phan_giai_nhanh"), ("bán nhanh", "ban_nhanh"), ("sửa, cường hóa", "ren"), ("phân giải", "phan_giai"),
             ("sửa", "sua"), ("cường hóa", "cuong_hoa"), ("mặc", "mac"), ("bán", "ban"), ("mua", "mua"), ("giao dịch", "giao_dich"),
             ("gửi hết", "gui_het"), ("gửi", "gui_tien"), ("rút hết", "rut_het"), ("rút", "rut_tien"),
             ("mở trang", "mo_trang"), ("mở hết", "mo_het"), ("mở", "mo"), ("dùng", "dung"), ("uống", "uong"), ("khảm", "kham"),

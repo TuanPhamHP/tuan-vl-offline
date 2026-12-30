@@ -94,6 +94,13 @@ namespace LacKiem.Tests
             foreach (var key in Attrs.ATTR_IDS) Assert.IsTrue(fn.Attr.Has(key), key);
             Assert.AreEqual(0, fn.Attr["noinang"]); Assert.IsFalse(fn.Skills.Has("jx79")); Assert.AreEqual(NgaMi.BRANCH, fn.Branch); Assert.AreEqual(NgaMi.GENDER, fn.Gender);
             Assert.IsNotNull(new Game(f, 7).NmStats());
+            // Thiếu các trường danh sách (save sửa tay, bản dở): nạp, tính chỉ số, bấm nút vẫn chạy
+            var q = JObject.Parse(js); var qn = (JObject)q["ngaMi"];
+            foreach (var key in new[] { "pearls", "pearlBag", "box", "boxMats", "books", "mounts", "pots", "stat", "daily", "hotbar", "sumon", "quests", "name" }) qn.Remove(key);
+            var h = SaveFile.Parse(q.ToString(Newtonsoft.Json.Formatting.None), NOW); Assert.IsNotNull(h?.NgaMi);
+            var g3 = new Game(h, 7); Assert.IsNotNull(g3.NmStats()); Assert.IsNull(g3.NgaMiBuff()); Assert.Greater(g3.NmPower(), 0);
+            Assert.AreEqual("Nga Mi", h.NgaMi.Name, "thiếu tên thì đặt tên mặc định");
+            Assert.IsNotNull(SaveFile.Parse(SaveFile.Serialize(h), NOW)?.NgaMi);
         }
 
         [Test]

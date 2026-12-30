@@ -79,6 +79,12 @@ namespace LacKiem.Sim
             if (nm.Daily == null) nm.Daily = new Daily();
             if (nm.Hotbar == null) nm.Hotbar = Chars.NewHotbar();
             if (string.IsNullOrEmpty(nm.HairColor)) nm.HairColor = Chars.HAIR_COLORS[0];
+            if (nm.Pearls == null) nm.Pearls = new JsMap<Item>(); if (nm.PearlBag == null) nm.PearlBag = new List<Item>();
+            if (nm.Box == null) nm.Box = new List<Item>(); if (nm.BoxMats == null) nm.BoxMats = new JsMap<double>();
+            if (nm.Books == null) nm.Books = new List<Book>(); if (nm.Mounts == null) nm.Mounts = new List<string>();
+            // Nga Mi không có thú cưỡi (chín ô không có ô thú cưỡi)
+            nm.Mount = ""; nm.Riding = false;
+            if (string.IsNullOrWhiteSpace(nm.Name)) nm.Name = "Nga Mi";
             nm.Sect = NgaMi.SECT; nm.Branch = NgaMi.BRANCH; nm.Gender = NgaMi.GENDER;
             foreach (var k in nm.Equip.Keys())
             {
