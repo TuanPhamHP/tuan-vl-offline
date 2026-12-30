@@ -377,8 +377,8 @@ namespace LacKiem.Runtime
             double rh = arrow && soft ? Math.Max(0, head - (st != null ? st.HeadLen : s.arrowLength * sc) * 0.45f * unit / Iso.GROUND) : head;
             int ng = RibPoints(sh, r.P[0], rh, tGlow, unit, s, pA, 0, 1);
             ShowRib(r, 0, ng, s.ribbonWidth * unit * rs, tBand, 1, s.glowBoost, ord - 6, s.glowDarken);
-            // Đuôi khói ở đuôi dải quầng (Lưu Quang bản 9): chỉ khi dải đã dài đủ để có đuôi rời khỏi chỗ rời dây
-            if (st != null && st.Smoke && ng > 0 && tGlow > 0) LqSmoke(sh, RibAt(sh, tGlow, unit, s, pA, 0, 1), dt, unit);
+            // Đuôi khói ở phần đuôi còn thấy của dải quầng (Lưu Quang bản 9, smokeAt): chỉ khi dải đã dài đủ để có đuôi rời khỏi chỗ rời dây
+            if (st != null && st.Smoke && ng > 0 && tGlow > 0) LqSmoke(sh, RibAt(sh, tGlow + (rh - tGlow) * LQ.smokeAt, unit, s, pA, 0, 1), dt, unit);
             int nw = FxLevel.Cur == FxLevel.THAP ? 0 : RibPoints(sh, r.P[2], rh, tWisp, unit, s, pA, 3.1416f, 0.8f);
             ShowRib(r, 2, nw, s.wispWidth * unit * rs, tBand, 1, s.glowBoost, ord - 5, s.glowDarken * 0.6f);
             int nc = RibPoints(sh, r.P[1], head, tCore, unit, s, pA, 0, 1);

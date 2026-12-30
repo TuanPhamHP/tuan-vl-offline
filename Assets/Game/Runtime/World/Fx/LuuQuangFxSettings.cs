@@ -66,9 +66,11 @@ namespace LacKiem.Runtime
         [Header("Đuôi khói (bản 9, chủ dự án chốt 30/12/2026): khói tím xám mềm sau đuôi dải mỗi mũi, nở to, bay lên nhẹ rồi tan")]
         [SerializeField] internal bool smoke = true;
         [Tooltip("Màu khói (trộn alpha, không cộng sáng, để đọc được trên nền sáng); alpha là độ đậm lúc đậm nhất")]
-        [SerializeField] internal Color smokeColor = new Color(0.72f, 0.64f, 0.82f, 0.38f);
+        [SerializeField] internal Color smokeColor = new Color(0.6f, 0.54f, 0.7f, 0.62f);
         [Tooltip("Số cụm khói mỗi giây mỗi mũi ở mức Cao (Trung bình một nửa, Thấp không có), cỡ lúc phát (cm), cỡ lúc tan so với lúc phát, đời (giây)")]
-        [SerializeField] internal float smokeRate = 24f, smokeSize = 70f, smokeGrow = 2.4f, smokeLife = 0.7f;
+        [SerializeField] internal float smokeRate = 30f, smokeSize = 55f, smokeGrow = 2.2f, smokeLife = 0.45f;
+        [Tooltip("Chỗ phát khói trên dải, tính từ đuôi dải về đầu mũi (0 là đúng đuôi, nơi dải đã mờ hẳn; 1 là đầu mũi)")]
+        [Range(0, 1)] [SerializeField] internal float smokeAt = 0.3f;
         [Tooltip("Tốc bay lên (cm mỗi giây), độ tản ngang lúc phát (cm), độ trôi ngược hướng bay (phần tốc mũi, rất nhỏ cho khói đọng lại sau mũi)")]
         [SerializeField] internal float smokeRise = 45f, smokeSpread = 18f, smokeDrift = 0.03f;
         [Tooltip("Số cụm khói cùng lúc tối đa")]
