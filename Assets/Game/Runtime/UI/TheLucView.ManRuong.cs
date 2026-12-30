@@ -117,7 +117,7 @@ namespace LacKiem.Runtime.UI
                 var (d, ls) = farm[i];
                 B(Hinh($"linhthu_{d.Kind ?? TL.KindOf(d.Id)}", 62, 84), 36 + i * 190, 632);
                 string r = ls.Count == 1 ? $"{ls[0] + 1}" : ls[ls.Count - 1] - ls[0] == ls.Count - 1 ? $"{ls[0] + 1} đến {ls[ls.Count - 1] + 1}" : string.Join(", ", ls.ConvertAll(x => (x + 1).ToString()));
-                B(Chu($"{d.Name}\nluống\n{r}", 21, CHU_X, true), 100 + i * 190, 620, 126);
+                B(Chu($"{d.Name}\nluống {r}", 21, CHU_X, true), 100 + i * 190, 620, 126);
             }
             if (farm.Count > 3) B(X($"+{farm.Count - 3}"), 560, 700);
             double fert = g.TlCount(TL.GoodKey(TL.FERT)); int canFert = 0;
