@@ -919,7 +919,7 @@ namespace LacKiem.Runtime
         }
 
         /// <summary>Id giả của "cầm khúc" cho chủ sạp ủy thác: không có chuỗi động tác nên Hero3D ngồi thiền giữ khung cuối</summary>
-        const string OFF_SIT = "uy_thac_ngoi";
+        internal const string OFF_SIT = "uy_thac_ngoi";
         /// <summary>Giây tối thiểu chủ sạp ủy thác được vẽ có động tác trước khi đóng băng (đủ cho động tác ngồi xuống và hòa trộn)</summary>
         const float OFF_FREEZE = 1.2f;
         /// <summary>Chủ sạp ủy thác đang có model (đang được vẽ): HUD chỉ dựng tên, bảng hiệu cho người này</summary>

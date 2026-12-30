@@ -907,6 +907,9 @@ namespace LacKiem.Runtime
                     string shotTag = null; LacKiem.Runtime.UI.SkillsPanel.DevCv = false;
                     // "mattich": tab Mật tịch của bảng Võ công với một cuốn sư môn đã luyện vài cấp, yếu quyết, Tu Chân, Nhân sâm (Game.TestBooks)
                     if (pid == "mattich") { g.TestBooks(); LacKiem.Runtime.UI.SkillsPanel.DevTab = 1; pid = "skills"; }
+                    // "toathien": ngồi tọa thiền luyện cuốn của Game.TestBooks (không mở bảng), soi dáng ngồi và thanh tiến độ dưới tên; chụp xong đứng dậy
+                    bool medShot = pid == "toathien";
+                    if (medShot) { if (app.B != null && app.B.On) app.B.Stop(); g.TestBooks(); if (!g.Meditate(true)) Debug.Log("[LK hud] không tọa thiền được: " + g.MeditateWhy()); yield return new WaitForSecondsRealtime(2.5f); }
                     // "nhasuutam+": bảng đổi của Nhà Sưu Tầm Mật Tịch có sẵn sáu cuốn sơ cấp của nhánh (một cuốn đã khảm yếu quyết), Thiên Môn
                     // Kim Lệnh, Mảnh Mật Tịch và tiền, để soi danh sách chọn cuốn nộp; "nhasuutam" là bảng như đang có
                     if (pid == MatTichNguon.ROLE && pick && Jx2Books.Loaded)
@@ -1106,7 +1109,7 @@ namespace LacKiem.Runtime
                         if (pid == "shop-doctor" && rn != null) { app.Talk(rn.Id); yield return new WaitForSecondsRealtime(0.8f); }
                     }
                     if (pid == "shop-linh") { g.C.LsK = 99999; g.C.LsT = 9999; LacKiem.Runtime.UI.ShopPanel.DevTab = pick ? 1 : 0; LacKiem.Runtime.UI.ShopPanel.DevCart = pick; LacKiem.Runtime.UI.ShopPanel.DevLast = bags; }
-                    if (!duelShot && !duelAct && !plantShot && pid != "talk") app.Hud.Panels?.Open(pid);
+                    if (!duelShot && !duelAct && !plantShot && !medShot && pid != "talk") app.Hud.Panels?.Open(pid);
                     // Bảng Thế Giới "thegioi_go_<việc>": bấm Tới nơi như người chơi rồi chụp chỗ nhân vật tới (TheGioiGo)
                     if (shotTag != null && shotTag.StartsWith("thegioi_go_", StringComparison.Ordinal)) yield return TheGioiGo(g);
                     if (pouchShot != null) { yield return new WaitForSecondsRealtime(0.5f); LacKiem.Runtime.UI.PouchOpen.Show(app.Hud.Root, g, pouchShot == "pouch1" ? "tui_yq_daogia_4" : "tui_yq_daogia_3", pouchShot == "pouchall"); }
@@ -1117,6 +1120,7 @@ namespace LacKiem.Runtime
                     // Tấm hội thoại, quầy hàng trong tấm: đóng sau mỗi ảnh
                     app.Hud.CloseNpc();
                     if (tsLvl > 0) { g.C.Sect = tsSect; g.C.Branch = tsBranch; g.C.Lvl = tsLvl; tsLvl = 0; g.Refresh(); g.Rev++; }
+                    if (medShot) g.Meditate(false);
                     LacKiem.Runtime.UI.PouchOpen.CloseCurrent(); if (duelShot || duelAct) { g.ForfeitDuel(); LacKiem.Runtime.UI.DuelHud.Close(); g.Tick(0.05); g.Events.Clear(); g.LastDuel = null; }
                     if (duelAct && app.B.On) app.B.Stop();
                     // Tủ áo: số hiệu ứng trang sức đang gắn trên chân dung xem thử, layer của chúng (soi trang sức không hiện trên chân dung)

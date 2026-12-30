@@ -1477,9 +1477,13 @@ namespace LacKiem.Runtime
         // Luyện công xanh lá, Chiến đấu 1, 2, 3 vàng, tím, lam, Đồ sát đỏ, Tân Thủ trắng), thanh máu theo màu chế độ khi không Luyện công,
         // điểm PK từ GiangHo.PK_RED thì thanh máu đỏ (chủ dự án 24/12/2026)
         const string BAR_OK = "#3fd23a", BAR_LOW = "#f0a020", NAME_PC = "#f6f2e8", NAME_RED = "#ff5a4a";
+        /// <summary>Đỉnh đầu khi ngồi thiền so với lúc đứng (ước lượng theo động tác 打坐, soi hình rồi chỉnh)</summary>
+        const float SIT_HEAD = 0.62f;
+        /// <summary>Màu thanh tọa thiền (vàng kim, khác thanh máu)</summary>
+        const string BAR_MED = "#e8b838";
         /// <summary>Tên chủ sạp ủy thác (không online): xám nhạt</summary>
         const string NAME_OFF = "#c9c2b2";
-        sealed class Tag { public VisualElement El; public Label Name; public VisualElement Bar, Fill; public string LastName; }
+        sealed class Tag { public VisualElement El; public Label Name; public VisualElement Bar, Fill, Med, MedFill; public Label MedTxt; public string LastName, LastMed; }
         /// <summary>
         /// Cỡ chữ nhãn tên trên đầu (người chơi, bot, NPC, quái): cỡ chữ HUD 13 nhân FONT_K, bớt 2 trên máy tính, 1 trên màn cảm ứng
         /// (chủ dự án 25/12/2026)
@@ -1557,8 +1561,9 @@ namespace LacKiem.Runtime
         /// <summary>Độ cao điểm đặt nhãn tên (đáy nhãn) của a trên đầu, cùng công thức cho nhãn và chữ nổi: người chơi cưỡi thì nâng theo Hero3D.RIDE_HEAD</summary>
         float HeadZ(Game g, Actor a)
         {
-            if (a == g.Player) return app.View.HeroIs3D ? Crowd3D.Head(1f) + (g.Riding ? Hero3D.RIDE_HEAD * Hero3D.HEIGHT_UP * Iso.UP : 0) : 0.9f * WorldView.SizeOf(a) + 0.08f;
-            if (a.Kind == "ally" || a.Kind == "pc" || g.IsDuelFoe(a)) return app.View.HeroIs3D ? Crowd3D.Head(1f) : app.View.MobHeadZ(a);
+            // Ngồi thiền (người chơi tọa thiền, người chơi ảo ngồi): đầu thấp còn chừng SIT_HEAD chiều cao lúc đứng, nhãn hạ theo cho khỏi lơ lửng
+            if (a == g.Player) return app.View.HeroIs3D ? Crowd3D.Head(1f) * (g.Meditating && !g.Riding ? SIT_HEAD : 1) + (g.Riding ? Hero3D.RIDE_HEAD * Hero3D.HEIGHT_UP * Iso.UP : 0) : 0.9f * WorldView.SizeOf(a) + 0.08f;
+            if (a.Kind == "ally" || a.Kind == "pc" || g.IsDuelFoe(a)) return app.View.HeroIs3D ? Crowd3D.Head(1f) * (a.Kind == "pc" && g.PcSitting(a) ? SIT_HEAD : 1) : app.View.MobHeadZ(a);
             return app.View.MobHeadZ(a);
         }
 
@@ -1603,7 +1608,7 @@ namespace LacKiem.Runtime
                 t.Fill = new VisualElement { pickingMode = PickingMode.Ignore }; t.Fill.style.height = Length.Percent(100); t.Fill.style.backgroundColor = C(BAR_OK);
                 t.Bar.Add(t.Fill); t.El.Add(t.Name); t.El.Add(t.Bar); overlay.Add(t.El); tags.Add(t);
             }
-            var r = tags[tagN++]; r.El.style.display = DisplayStyle.Flex; return r;
+            var r = tags[tagN++]; r.El.style.display = DisplayStyle.Flex; if (r.Med != null) r.Med.style.display = DisplayStyle.None; return r;
         }
 
         void Place(VisualElement e, Vector3 world, float halfW)
@@ -1626,7 +1631,7 @@ namespace LacKiem.Runtime
 
         /// <summary>barCol khác null thì thanh máu tô màu đó (chế độ PK), không đổi sang vàng cam khi máu thấp</summary>
         /// <summary>Nhãn tên trên đầu: chữ viền tối, không hộp nền (chủ dự án 25/12/2026 bỏ nền tối của tên bot giang hồ); thanh máu nếu bar</summary>
-        void PutTag(Vector3 world, string name, string col, double hp, double max, bool bar, string barCol = null)
+        Tag PutTag(Vector3 world, string name, string col, double hp, double max, bool bar, string barCol = null)
         {
             var t = GetTag();
             if (t.LastName != name) { t.Name.text = name; t.LastName = name; }
@@ -1642,6 +1647,31 @@ namespace LacKiem.Runtime
             // Nhãn rơi vào sau cột menu hay bảng theo dõi nhiệm vụ thì ẩn: hai khối đó nền trong mờ, chữ phía sau hiện xuyên qua
             float px = t.El.style.left.value.value + 80, py = t.El.style.top.value.value;
             if (Behind(colBox, px, py) || Behind(questBox, px, py)) t.El.style.display = DisplayStyle.None;
+            return t;
+        }
+
+        /// <summary>
+        /// Thanh tọa thiền dưới thanh máu trong thẻ tên của nhân vật (chủ dự án 30/12/2026): thanh vàng rộng hơn thanh máu theo phần đã tích của
+        /// cấp đang luyện (Game.MedProgress), dòng chữ thứ đang luyện và phần trăm bên dưới. Dựng lần đầu cần tới, thẻ dùng lại thì GetTag ẩn đi
+        /// </summary>
+        void MedTag(Tag t, string what, double k)
+        {
+            if (t.Med == null)
+            {
+                t.Med = new VisualElement { pickingMode = PickingMode.Ignore }; t.Med.style.alignItems = Align.Center; t.Med.style.marginTop = TAG_BAR_GAP + 1;
+                var bar = new VisualElement { pickingMode = PickingMode.Ignore }; bar.style.width = 96; bar.style.height = TAG_BAR_H; bar.style.backgroundColor = C("#000000", 0.7f);
+                bar.style.borderLeftWidth = bar.style.borderRightWidth = bar.style.borderTopWidth = bar.style.borderBottomWidth = 1;
+                bar.style.borderLeftColor = bar.style.borderRightColor = bar.style.borderTopColor = bar.style.borderBottomColor = C("#5a4210", 0.95f);
+                t.MedFill = new VisualElement { pickingMode = PickingMode.Ignore }; t.MedFill.style.height = Length.Percent(100); t.MedFill.style.backgroundColor = C(BAR_MED);
+                bar.Add(t.MedFill); t.Med.Add(bar);
+                t.MedTxt = Lbl("", 11, "#ffe9a8", true); t.MedTxt.style.unityTextAlign = TextAnchor.MiddleCenter; t.MedTxt.style.whiteSpace = WhiteSpace.NoWrap;
+                t.MedTxt.style.fontSize = Mathf.Max(10, TagFont - 2); t.MedTxt.style.unityTextOutlineWidth = 0.22f; t.MedTxt.style.marginTop = 1;
+                t.Med.Add(t.MedTxt); t.El.Add(t.Med);
+            }
+            t.Med.style.display = DisplayStyle.Flex;
+            float f = Mathf.Clamp01((float)k); t.MedFill.style.width = Length.Percent(f * 100);
+            string s = "Tọa thiền: " + what + " · " + Mathf.FloorToInt(f * 100) + "%";
+            if (t.LastMed != s) { t.MedTxt.text = s; t.LastMed = s; }
         }
 
         /// <summary>Màu thanh máu theo PK: điểm PK từ PK_RED thì đỏ; Chiến đấu, Đồ sát thì màu chế độ; Luyện công, Tân Thủ thì null (xanh mặc định)</summary>
@@ -1722,7 +1752,9 @@ namespace LacKiem.Runtime
             // Model 3D cao Hero3D.HEIGHT_UP đơn vị đứng; chấm tròn cũ thấp hơn nhiều
             float headZ = HeadZ(g, p);
             // Trạng thái xấu đang dính ghi sau tên: "VanA(Choáng, Chậm)" (Game.WithBad, chủ dự án 28/12/2026)
-            PutTag(Iso.W(pp.x, pp.y, headZ), Game.WithBad(p.Name, p), PkPanel.Col(g.PkMode, g.PkNewbie), p.Hp, p.St.HpMax, true, PkBar(g.PkMode, g.PkNewbie, g.PkPts));
+            var me = PutTag(Iso.W(pp.x, pp.y, headZ), Game.WithBad(p.Name, p), PkPanel.Col(g.PkMode, g.PkNewbie), p.Hp, p.St.HpMax, true, PkBar(g.PkMode, g.PkNewbie, g.PkPts));
+            // Đang tọa thiền luyện mật tịch, tầng Chân Võ: thanh tiến độ dưới thanh máu
+            if (g.MedProgress(out var medWhat, out var medK)) MedTag(me, medWhat, medK);
             bubN = 0; signN = 0;
             if (g.MyStallOn) PutSign(Iso.W(pp.x, pp.y, headZ), g.MyStallSign);
             if (g.MeBubble is string mb) PutBubble(Iso.W(pp.x, pp.y, headZ), mb, g.MyStallOn ? SIGN_H : 0);

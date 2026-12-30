@@ -9,13 +9,12 @@ namespace LacKiem.Runtime
     /// <summary>
     /// Nút Khinh công (võ công căn bản JX2, Game.LeapTo; chủ dự án 23/12/2026 theo nút khinh công của JX2 bản điện thoại): icon gốc
     /// 轻功.spr (Icons/Skills/khinhcong). Chạm nhanh là nhảy hết tầm về hướng đang quay mặt; giữ hoặc kéo thì hiện vòng tầm QG_RANGE như
-    /// nút chiêu (HudCast.cs), thả để nhảy tới điểm đó, thả trên nút ✕ là hủy. Cảm ứng: nút nằm trên vòng của nút Auto ở góc LEAP_DEG,
-    /// ngoài cung chiêu, trên ô bình nhanh. Máy tính: nút đứng ngay bên phải ô chuột phải, phím V nhảy về phía con trỏ chuột (App.Manual).
+    /// nút chiêu (HudCast.cs), thả để nhảy tới điểm đó, thả trên nút ✕ là hủy. Cảm ứng: nút đứng đầu hàng nút dưới đáy bên trái cụm chiêu,
+    /// trước hai ô bình (HudLayout, chủ dự án 30/12/2026). Máy tính: nút đứng ngay bên phải ô chuột phải, phím V nhảy về phía con trỏ chuột (App.Manual).
     /// Mờ đi khi bị khống chế (choáng, ngủ, loạn, tê liệt, trói, phong tỏa khinh công), vòng quét theo giãn cách
     /// </summary>
     public sealed partial class Hud
     {
-        const float LEAP_DEG = 160;
         /// <summary>Bán kính vòng đáp ở điểm nhắm (ô)</summary>
         const float LEAP_RING = 0.6f;
         SkillBtn leapBtn; string leapState;
@@ -36,12 +35,11 @@ namespace LacKiem.Runtime
             AimDown(e, b, Skills.QG_ID);
         }
 
-        /// <summary>Cảm ứng: đặt nút trên vòng bán kính rl quanh tâm nút đánh (cr, cb tính từ góc phải dưới cụm chiêu), cỡ d</summary>
-        void LeapRing(float rl, float cr, float cb, float d)
+        /// <summary>Cảm ứng: đặt nút cỡ d, mép phải cách mép phải cụm chiêu right, đáy cách đáy cụm bottom</summary>
+        void LeapPut(float right, float bottom, float d)
         {
             var b = leapBtn; if (b == null) return;
-            float a = LEAP_DEG * Mathf.Deg2Rad;
-            Abs(b.El, null, null, cr - rl * Mathf.Cos(a) - d / 2, cb + rl * Mathf.Sin(a) - d / 2); Size(b.El, d, d); Round(b.El, d / 2);
+            Abs(b.El, null, null, right, bottom); Size(b.El, d, d); Round(b.El, d / 2);
             b.El.style.display = DisplayStyle.Flex; b.Key.style.display = DisplayStyle.None;
             b.Secs.style.fontSize = Mathf.Round(d * 0.34f);
         }

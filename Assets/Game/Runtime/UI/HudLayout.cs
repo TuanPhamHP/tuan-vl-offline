@@ -807,8 +807,9 @@ namespace LacKiem.Runtime
 
             // Cụm chiêu: f là bề ngang viền vàng của một nút chiêu (cỡ chạm tối thiểu), icon chiêu bằng 87,5% viền. Tâm nút đánh
             // chính cách mép phải cr, cách đáy cb; 3 ô vòng trong bán kính ri (178°, 133°, 88°), 5 ô vòng ngoài bán kính R (183° tới
-            // 83°, cách 25°). Mockup chỉ vẽ 5 chiêu nên hai bán kính ở đây chặt hơn mockup để đủ 8 ô. Auto ở trên cụm, Khóa trên
-            // Auto khi còn chỗ dưới minimap, không thì đứng cạnh Auto. Ô chuột phải (chỉ khi dùng chuột) ở ngoài cùng bên trái.
+            // 83°, cách 25°). Mockup chỉ vẽ 5 chiêu nên hai bán kính ở đây chặt hơn mockup để đủ 8 ô. Cảm ứng: Auto, Khóa dưới minimap cạnh
+            // nút ngựa, khinh công và hai ô bình thành hàng dưới đáy bên trái cụm (chủ dự án 30/12/2026, để cụm không che cảnh). Ô chuột phải
+            // (chỉ khi dùng chuột) ở ngoài cùng bên trái.
             float f = (tall ? 0.85f : 1) * u, d0 = 0.875f * f, ub = 1.5f * d0, lr = ub / 0.68f / 2;
             float ri = lr + 0.66f * f, R = ri + 1.06f * f, cr = 6 + lr, cb = 8 + lr, us = 0.82f * f, ls = 0.68f * f;
             // Võ Tông: thanh tụ khí nằm ngay trên cung ngoài, vòng nút Auto, Khóa lùi ra thêm bằng bề cao thanh
@@ -834,7 +835,8 @@ namespace LacKiem.Runtime
                 b.Secs.style.fontSize = Mathf.Round(d * 0.34f);
                 b.Tier.style.fontSize = Mathf.Round(d * 0.24f);
             }
-            LeapRing(rl, cr, cb, d0);
+            // Cảm ứng: hàng khinh công, hai ô bình (bề ngang rowW) dưới đáy, mép phải cách mép phải cụm rowR; khung chat (màn ngang) chừa chỗ này
+            float rowGap = 0.15f * f, rowW = 3 * d0 + 2 * rowGap, rowR = span + 0.1f * f;
             {
                 void Put(VisualElement e, float rr, float deg, float sz, float up = 0)
                 {
@@ -852,22 +854,39 @@ namespace LacKiem.Runtime
                 }
                 else rideBtn.style.display = DisplayStyle.None;
                 bool stack = cb + rl + 1.75f * f < H - mmBottom - rideH;
-                Put(qAuto, rl, 84, us);
-                if (stack) Put(lockBtn, rl, 84, ls, us * 0.5f + ls * 0.5f + Fs(16) + 6); else Put(lockBtn, rl, 103, ls);
-                // Hai ô bình trên cung ngoài cùng của nút khinh công, cùng tâm, cùng bán kính, đi tiếp lên từ nút đó (to-doi.md mục 3b): góc tính
-                // từ phương ngang bên trái của nút đánh, màn dọc 42° và 63°, màn ngang 39° và 58°; cỡ bằng nút khinh công
                 if (t)
                 {
+                    // Auto, Khóa dưới minimap cạnh nút ngựa (chủ dự án 30/12/2026): màn ngang một hàng sang trái của nút ngựa (Khóa, Auto, Ngựa),
+                    // màn dọc một cột xuống dưới nút ngựa (minimap hẹp). Vị trí tính từ đáy cụm chiêu, cụm sát đáy màn
+                    float underH = Fs(16) + 6, top0 = mmBottom + 2, rgap = 0.12f * f;
+                    if (tall)
+                    {
+                        Abs(qAuto, null, null, edge + (ls - us) / 2, H - (top0 + rideH + us)); Size(qAuto, us, us);
+                        Abs(lockBtn, null, null, edge, H - (top0 + rideH + us + underH + ls)); Size(lockBtn, ls, ls);
+                    }
+                    else
+                    {
+                        // Tâm ba nút cùng một đường ngang (Auto to hơn Khóa, Ngựa)
+                        Abs(qAuto, null, null, edge + ls + rgap, H - (top0 + (ls + us) / 2)); Size(qAuto, us, us);
+                        Abs(lockBtn, null, null, edge + ls + rgap + us + rgap, H - (top0 + ls)); Size(lockBtn, ls, ls);
+                    }
+                    // Hàng khinh công, nội lực, máu dưới đáy (máu sát cụm cho ngón cái); không đủ chỗ giữa joystick và cụm (màn dọc hẹp)
+                    // thì đứng ngay trên cụm, canh phải
+                    bool low = W - rowR - (24 + stickD + 16) >= rowW;
+                    float rr = low ? rowR : cr - d0 / 2, rb = low ? M : cb + rl + 0.2f * f;
                     foreach (var qb in new[] { qHp, qMp }) if (qb.parent != cluster) { qb.RemoveFromHierarchy(); cluster.Add(qb); qb.style.marginLeft = 0; }
-                    Put(qHp, rl, 180 - (tall ? 42 : 39), d0); Put(qMp, rl, 180 - (tall ? 63 : 58), d0);
+                    Abs(qHp, null, null, rr, rb); Size(qHp, d0, d0);
+                    Abs(qMp, null, null, rr + d0 + rowGap, rb); Size(qMp, d0, d0);
+                    LeapPut(rr + 2 * (d0 + rowGap), rb, d0);
                     foreach (var (qb, qn) in new[] { (qHp, qHpN), (qMp, qMpN) })
                     {
                         Round(qb, d0 / 2); qn.style.fontSize = Mathf.Round(d0 * 0.3f);
                         qn.style.left = 0; qn.style.right = 0; qn.style.bottom = -d0 * 0.06f; qn.style.unityTextAlign = TextAnchor.LowerCenter;
                     }
                 }
-                // Nút nói chuyện nhanh, thu hoạch: cùng vòng với Auto, bên trái cụm (cung trên đã có khinh công và hai ô bình)
-                Put(talkBtn, rl, t ? 180 : stack ? 104 : 121, ls); Round(talkBtn, ls / 2);
+                else { Put(qAuto, rl, 84, us); if (stack) Put(lockBtn, rl, 84, ls, us * 0.5f + ls * 0.5f + Fs(16) + 6); else Put(lockBtn, rl, 103, ls); }
+                // Nút nói chuyện nhanh, thu hoạch: cảm ứng ở chỗ cũ của ô bình trên vòng ngoài của cụm (hiện khi đứng gần NPC, cây trồng)
+                Put(talkBtn, rl, t ? 141 : stack ? 104 : 121, ls); Round(talkBtn, ls / 2);
                 Round(autoGlow, us / 2);
                 qAutoN.style.fontSize = Fs(20); lockName.style.fontSize = Fs(16);
             }
@@ -917,7 +936,7 @@ namespace LacKiem.Runtime
 
             // Hai ô bình nhanh: cảm ứng ở trong cụm chiêu (ở trên). Máy tính ẩn hẳn [Đ]: phím 1, 2 và hai ô thuốc nhanh đã sang ô 1, ô 2 của hàng ô
             // phím tắt vật phẩm (HudItemBar.cs, chủ dự án chốt 29/12/2026), để lại thì trùng hai nút cùng việc; khung chat dùng luôn chỗ cũ của hai ô
-            float q = Mathf.Max(t ? 0.9f * u : 56, 84 * k), qRight = t ? span + 0.1f * f : deskQ, qW = t ? 2 * (q + 8) : 0;
+            float q = Mathf.Max(t ? 0.9f * u : 56, 84 * k), qRight = t ? rowR : deskQ, qW = t ? rowW + 8 : 0;
             // Máy tính: khung chat đứng trên dòng khung/giây ở mép dưới trái (trước đây đè lên dòng đó)
             float logBot = t ? M : M + Mathf.Round(11 * FONT_K) + 2;
             quick.style.display = DisplayStyle.None;

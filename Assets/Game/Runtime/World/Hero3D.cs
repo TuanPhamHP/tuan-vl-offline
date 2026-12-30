@@ -260,9 +260,12 @@ namespace LacKiem.Runtime
         {
             // Cầm khúc ngồi tấu (Game.Playing) và vũ đạo (Game.Dancing; vùng của cầm khúc cũng mang Dance nên chỉ lấy khi không tấu)
             string song = g.Playing;
+            // Tọa thiền luyện mật tịch, tầng Chân Võ: ngồi thiền như chủ sạp ủy thác, không cầm binh khí (chủ dự án 30/12/2026)
+            bool med = song == null && g.Meditating;
+            if (med) song = WorldView.OFF_SIT;
             int leap = LeapPhase(g, a, pos, out float lk);
             // Thú cưỡi đặc biệt ẩn vũ khí khi cưỡi (bảng 0f0d83de HideWeapon); thú có bộ riêng vẽ theo Kind, còn lại theo MountDef.Draw
-            var mount = g.Riding ? g.CurMount : null; var wpn = mount?.HideWeapon == true ? null : g.C.Equip?["weapon"];
+            var mount = g.Riding ? g.CurMount : null; var wpn = med || mount?.HideWeapon == true ? null : g.C.Equip?["weapon"];
             DrawAs(a, pos, dt, talking, g.C.Sect, wpn, g.Riding, g.CurMount?.Id, g.CombatT < 4, song, song == null ? g.Dancing : null, leap, lk, g.Leap);
         }
 
@@ -341,7 +344,8 @@ namespace LacKiem.Runtime
             body.SyncOutfit(a.Look);
             // Thú cưỡi đặc biệt (bảng 0f0d83de): HideWeapon ẩn vũ khí cầm tay, HideNpc ẩn cả người (Diều Bay); chỉ khi đang có hình con thú
             var md = ride && horse != null ? Mounts.Get(mountId) : null;
-            body.HideArms(md != null && (md.HideWeapon || md.HideNpc));
+            // Ngồi thiền (tọa thiền, chủ sạp ủy thác, người chơi ảo ngồi) cũng cất binh khí: tay đặt trên gối, binh khí chĩa ngang trông lạ
+            body.HideArms(playing == WorldView.OFF_SIT || md != null && (md.HideWeapon || md.HideNpc));
             body.HideBody(md != null && md.HideNpc && rideDir != null);
             snap = false;
         }

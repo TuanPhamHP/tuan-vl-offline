@@ -236,6 +236,24 @@ namespace LacKiem.Sim
             Meditating = true; medT = 0; cvLayer = 0; cvT = 0; C.MedOn = BookTrain.Id; C.MedCv = 0;
             Log("Bắt đầu tọa thiền luyện " + Jx2Books.Book(BookTrain.N).Name + ".", "info"); Rev++; return true;
         }
+        /// <summary>
+        /// Tiến độ đang tọa thiền cho thanh trên đầu nhân vật (Hud, chủ dự án 30/12/2026): what là thứ đang luyện (tên cuốn kèm cấp, hay tầng
+        /// Chân Võ kèm cấp), k là phần đã tích của cấp đang luyện (0 tới 1, mật tịch tính cả giây đã ngồi của điểm đang tích). false khi không ngồi
+        /// </summary>
+        public bool MedProgress(out string what, out double k)
+        {
+            what = null; k = 0; if (!Meditating) return false;
+            if (cvLayer > 0)
+            {
+                var cv = CvWorn; var a = CvAppWorn; if (cv == null || a == null) return false;
+                what = "Chân Võ tầng " + cvLayer + " cấp " + Js.Grp(cv.L[cvLayer - 1]);
+                double cn = ChanVoData.Need(a, cv, cvLayer); k = cn > 0 ? Math.Min(1, cv.Pts / cn) : 0; return true;
+            }
+            var b = BookTrain; var d = b == null ? null : Jx2Books.Book(b.N); if (d == null) return false;
+            what = d.Name + " cấp " + Js.Grp(b.Lvl);
+            double need = Jx2Books.Need(d, b.Lvl, C.LuyenKy), spp = Jx2Books.SecPerPoint(MeditateMul);
+            k = need > 0 ? Math.Min(1, (b.Pts + (spp > 0 ? Math.Min(1, medT / spp) : 0)) / need) : 0; return true;
+        }
         void StopMeditate(string why)
         {
             if (!Meditating) return;
