@@ -53,6 +53,11 @@ namespace LacKiem.Data
         /// phần ba số đó công trạng (BT_DecPersonalPoint)
         /// </summary>
         public static readonly double[] KILL_PT = { 1, 2, 3, 6, 10, 15 };
+        /// <summary>
+        /// Điểm liên kích cộng thêm vào mạng thứ n hạ liên tục chưa gục (chủ dự án chốt 30/12/2026, thay nửa số mạng của server): mạng đầu không
+        /// thêm, từ mạng thứ hai thêm đúng n (mạng liên kích 4 được KILL_PT + 4). Áp cho mọi người trong trận, cả bot hai phe [Đ]
+        /// </summary>
+        public static double SeriesPt(int n) => n >= 2 ? n : 0;
         /// <summary>Trần điểm cá nhân mỗi trận (mainbattle/mission/mission_head.lua POINT_LIMITED)</summary>
         public const double PT_CAP = 1000;
         /// <summary>Điểm thắng, hòa, thua cuối trận (mission_head.lua WINNER_BONUS, DRAW_BONUS, LOSER_BONUS)</summary>

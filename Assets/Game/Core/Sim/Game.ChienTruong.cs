@@ -183,8 +183,9 @@ namespace LacKiem.Sim
 
         /// <summary>
         /// Một người vừa gục trong trận (playerdeath.lua OnDeath): cộng mạng cho phe kia; người hạ được điểm theo quân hàm người bị hạ
-        /// (ChienTruong.KILL_PT) cộng liên trảm (nửa số mạng hạ liên tục), điểm đó vào điểm công cộng phe người hạ. Người chơi hạ thì điểm cá
-        /// nhân, tích cực tăng; người chơi gục thì tích cực tăng, bị người phe địch hạ thì mất ⌈điểm của mình / 3⌉
+        /// (ChienTruong.KILL_PT) cộng điểm liên kích (ChienTruong.SeriesPt), điểm đó vào điểm công cộng phe người hạ. Người chơi hạ thì điểm cá
+        /// nhân, tích cực tăng, kênh chat báo tổng hạ gục, liên kích, tổng điểm; người chơi gục thì tích cực tăng, bị người phe địch hạ thì mất
+        /// ⌈điểm của mình / 3⌉
         /// </summary>
         void BfDown(Actor a, double src)
         {
@@ -205,7 +206,7 @@ namespace LacKiem.Sim
             int n = b.Series.TryGetValue(sid, out var s0) ? s0 + 1 : 1; b.Series[sid] = n;
             // Lệnh chỉ huy đếm người gục gần đây của mỗi phe (lệnh rút, Game.ChienTruong.Lenh.cs)
             (foe ? b.CmdFoe : b.CmdMine).Down.Add(b.T);
-            double pt = kp + Math.Floor(n / 2.0);
+            double pt = kp + ChienTruong.SeriesPt(n);
             // Kênh chiến trường (Game.ChienTruong.Talk.cs): chỉ đọc, đếm người gục, liên trảm, chỉ huy gục để hô và cà khịa
             BfTalkDown(a, sid, n);
             if (foe) b.PubMine += pt; else b.PubTheirs += pt;
@@ -218,6 +219,8 @@ namespace LacKiem.Sim
                 HpBattleKill();
                 b.Act = Math.Min(ChienTruong.ACT_MAX, b.Act + Math.Floor(ChienTruong.ACT_KILL * ChienTruong.ActK(C.Branch)));
                 BfGain(pt);
+                // Dòng báo mỗi mạng người chơi hạ (chủ dự án 30/12/2026): tổng điểm là điểm trận sau khi cộng
+                Log($"Hạ gục {a.Name}, tổng hạ gục: {Js.Grp(b.MyKills)}, liên kích: {Js.Grp(n)}, tổng điểm: {Js.Grp(b.Pts)}", "good");
             }
             if (me && byFoe) BfLose(Math.Ceiling(kp / 3));
             Rev++;

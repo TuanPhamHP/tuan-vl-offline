@@ -327,15 +327,22 @@ namespace LacKiem.Tests
             var g = Bf(); var c = g.C; Assert.IsTrue(g.EnterBattle());
             var down = typeof(Game).GetMethod("BfDown", BindingFlags.NonPublic | BindingFlags.Instance);
             var foes = g.Mobs.Where(m => m.Kind == "bf").ToList(); double me = g.Player.Id;
-            // Hạ hai bot (Binh sĩ, 1 điểm): mạng thứ hai có thêm ⌊2/2⌋ điểm liên trảm; điểm cá nhân vào điểm trận, công trạng, điểm tích lũy
+            // Hạ hai bot (Binh sĩ, 1 điểm): mạng thứ hai có thêm 2 điểm liên kích (chủ dự án chốt 30/12/2026, trước ⌊2/2⌋); điểm cá nhân vào điểm
+            // trận, công trạng, điểm tích lũy; mỗi mạng một dòng báo
+            g.Events.Clear();
             down.Invoke(g, new object[] { foes[0], me }); down.Invoke(g, new object[] { foes[1], me });
-            Assert.AreEqual(3, g.Bf.Pts, 1e-9); Assert.AreEqual(3, c.MeritSpend, 1e-9); Assert.AreEqual(3, c.Merit, 1e-9); Assert.AreEqual(3, g.Bf.PubMine, 1e-9);
+            Assert.AreEqual(4, g.Bf.Pts, 1e-9); Assert.AreEqual(4, c.MeritSpend, 1e-9); Assert.AreEqual(4, c.Merit, 1e-9); Assert.AreEqual(4, g.Bf.PubMine, 1e-9);
             Assert.AreEqual(60, g.Bf.Act, 1e-9);
-            // Bị bot địch hạ: Binh sĩ mất ⌈1/3⌉ điểm trận và điểm tích lũy, công trạng ⌈1/3⌉; tích cực thêm 10; liên trảm về 0
+            var logs = g.Events.OfType<LogEvent>().Select(e => e.Text).ToList();
+            Assert.Contains($"Hạ gục {foes[0].Name}, tổng hạ gục: 1, liên kích: 1, tổng điểm: 1", logs);
+            Assert.Contains($"Hạ gục {foes[1].Name}, tổng hạ gục: 2, liên kích: 2, tổng điểm: 4", logs);
+            // Liên kích 4 được 1 + 4 điểm; mạng đầu không thêm
+            Assert.AreEqual(0, ChienTruong.SeriesPt(1)); Assert.AreEqual(4, ChienTruong.SeriesPt(4));
+            // Bị bot địch hạ: Binh sĩ mất ⌈1/3⌉ điểm trận và điểm tích lũy, công trạng ⌈1/3⌉; tích cực thêm 10; liên kích về 0
             down.Invoke(g, new object[] { g.Player, (double)foes[2].Id });
-            Assert.AreEqual(2, g.Bf.Pts, 1e-9); Assert.AreEqual(2, c.MeritSpend, 1e-9); Assert.AreEqual(2, c.Merit, 1e-9); Assert.AreEqual(70, g.Bf.Act, 1e-9);
+            Assert.AreEqual(3, g.Bf.Pts, 1e-9); Assert.AreEqual(3, c.MeritSpend, 1e-9); Assert.AreEqual(3, c.Merit, 1e-9); Assert.AreEqual(70, g.Bf.Act, 1e-9);
             Assert.AreEqual(1, g.Bf.PubTheirs, 1e-9);
-            down.Invoke(g, new object[] { foes[3], me }); Assert.AreEqual(3, g.Bf.Pts, 1e-9);
+            down.Invoke(g, new object[] { foes[3], me }); Assert.AreEqual(4, g.Bf.Pts, 1e-9);
             Assert.AreEqual("bfaward", ChatCmd.Parse("ctdoi", null).Kind); Assert.AreEqual("bfaward", ChatCmd.Parse("đổi thưởng chiến trường", null).Kind);
         }
 
