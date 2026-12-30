@@ -6,6 +6,8 @@ Linh thú thay Linh dân ở Tiểu Thế Giới. Đọc [tieu-the-gioi.md](tieu
 
 **Bản 2 (28/12/2026):** tranh, cách ghép đồ nghề và bố cục (mục 7, 8) thay bằng [tieu-the-gioi-2.md](tieu-the-gioi-2.md). Câu bong bóng (mục 5) dùng chung với kho thoại mới. Loài, tên, kỹ năng, bảng chữ giữ nguyên.
 
+**Việc Giao hàng (30/12/2026):** chủ dự án duyệt bốn kỹ năng, câu bong bóng, chỗ đứng và cho Hổ Mọc Cánh chuyển việc hợp từ Canh gác sang Giao hàng. Riêng việc này chủ dự án cho đề xuất số.
+
 ## 1. Quyết định của chủ dự án
 
 | Việc | Chốt |
@@ -25,7 +27,7 @@ Linh thú thay Linh dân ở Tiểu Thế Giới. Đọc [tieu-the-gioi.md](tieu
 | `trau` | Trâu Vác Mây | Thanh Vân Ngưu | Trồng trọt | Cày xong vắt mây lên cổ lau mồ hôi. Ruộng bên cạnh vì thế mưa mãi không tạnh. |
 | `meo` | Mèo Canh Nửa Buổi | Song Vĩ Miêu | Canh gác | Nhận gác cả đêm, gác thật nửa đêm. Nửa còn lại do cái đuôi thứ hai trực thay. |
 | `rong` | Rồng Thổi Bếp | Đan Hỏa Long | Phụ luyện đan | Tổ tiên hô mưa gọi gió, đến đời nó thì hô lửa nhỏ lại kẻo khê mẻ đan. |
-| `ho` | Hổ Mọc Cánh | Phi Dực Hổ | Canh gác | Người ta nói như hổ thêm cánh. Nó thêm rồi, giờ đang tìm người dạy bay. |
+| `ho` | Hổ Mọc Cánh | Phi Dực Hổ | Giao hàng (trước 30/12/2026 là Canh gác) | Người ta nói như hổ thêm cánh. Nó thêm rồi, giờ đang tìm người dạy bay. |
 | `gau` | Gấu Ôm Đá | Tinh Thạch Hùng | Khai khoáng | Ngủ đông trong mỏ, tỉnh dậy đá đã mọc đầy lưng. Từ đó nó coi đi làm là đi thăm họ hàng. |
 | `soi` | Sói Ru Gà | Khiếu Nguyệt Lang | Chăn nuôi | Đàn gà sợ nó đúng một ngày. Hôm sau chúng bắt nó thổi sáo ru ngủ, thiếu một bài là mổ. |
 | `cao` | Cáo Đếm Đuôi | Cửu Vĩ Hồ | Phụ luyện đan | Có chín đuôi, sáng nào đếm cũng ra tám. Cái thứ chín đang quạt lò nên không giơ lên. |
@@ -51,7 +53,7 @@ Tên là một tiền tố cộng một hậu tố của loài, ví dụ "Lão N
 | `rua` | Rêu, Chậm, Thông, Mai, Rề, Đợi, Núi, Khề |
 | `coc` | Xu, Cắc, Tía, Ngậm, Phình, Nhảy, Kẽm, Chum |
 
-## 4. 24 kỹ năng bị động
+## 4. 28 kỹ năng bị động
 
 Công dụng giữ đúng đề bài. Icon là `kn_<việc>_<cấp>`. Lời dẫn hiện khi chạm vào icon.
 
@@ -109,9 +111,23 @@ Công dụng giữ đúng đề bài. Icon là `kn_<việc>_<cấp>`. Lời dẫ
 | `kn_khai_15` | 15 | Giấu Một Cục Trong Má | Mỗi chuyến thêm 1 khoáng | Hỏi có giấu gì không thì nó lắc đầu, trong miệng kêu lạo xạo. |
 | `kn_khai_20` | 20 | Nhặt Của Trời Rơi | Có lúc kèm khoáng loại cao nhất đã mở | Đang ngồi nghỉ thì khoáng quý rơi trúng đầu. Nó xin nghỉ thêm để thử vận may. |
 
+**Giao hàng** (`giao`, chủ dự án duyệt 30/12/2026, chưa có trong code)
+
+| Icon | Cấp | Tên | Công dụng (đã duyệt, agent code được góp ý số) | Lời dẫn |
+|---|---|---|---|---|
+| `kn_giao_5` | 5 | Hẹn Mai Lại Mai | Đơn ủy thác mới treo thêm 3 ngày mới hết hạn | Khách hỏi bao giờ có hàng, nó bảo mai. Hỏi mai nào thì nó đã đi khuất. |
+| `kn_giao_10` | 10 | Đứng Cười Chờ Thưởng | Đơn nó giao được thêm 10% nguyên khí và bản nguyên | Giao xong không về, cứ đứng cười. Khách thưởng thêm để nó đi chỗ khác cười. |
+| `kn_giao_15` | 15 | Gõ Cửa Hỏi Đơn | Đơn mới đến sau 1 ngày thay vì 2 | Gõ cửa hỏi nhà có thiếu gì không. Gõ tới lần thứ ba thì thiếu yên tĩnh, thế là có đơn. |
+| `kn_giao_20` | 20 | Đếm Luôn Cả Hộp | Món nào đơn đòi từ 3 trở lên thì thiếu 1 vẫn giao được, thưởng đủ | Khách đặt năm, nó giao bốn. Đếm lại vẫn đủ năm, vì nó đếm luôn cả cái hộp. |
+
+- Cả bốn không dùng xác suất, vì bước giao không rút số của bộ sinh số riêng của đảo.
+- Cấp 10 và 20 chỉ tính cho đơn linh thú giao, người chơi giao tay thì không. Kho đủ hàng thì vẫn lấy đủ, chỉ khi thiếu mới bớt 1.
+- Số ở cấp 15 chưa chắc nhất: có thể tăng gấp đôi số đơn. Nếu quá tay thì agent code báo lại chủ dự án.
+
 ## 5. Câu bong bóng
 
-- **Đang làm việc (chọn câu theo việc):** Trồng trọt: “Cây ơi lớn nhanh, ta còn đi ngủ.” · Hái thuốc: “Cây này hình như vừa nháy mắt với ta.” · Chăn nuôi: “Xếp hàng! Con nào chen thì ăn sau!” · Phụ luyện đan: “Lửa vừa rồi, đừng ai thở mạnh.” · Canh gác: “Ai đó? À, cái bóng của ta.” · Khai khoáng: “Hòn này kêu rỗng, y như bụng ta.”
+- **Đang làm việc (chọn câu theo việc):** Trồng trọt: “Cây ơi lớn nhanh, ta còn đi ngủ.” · Hái thuốc: “Cây này hình như vừa nháy mắt với ta.” · Chăn nuôi: “Xếp hàng! Con nào chen thì ăn sau!” · Phụ luyện đan: “Lửa vừa rồi, đừng ai thở mạnh.” · Canh gác: “Ai đó? À, cái bóng của ta.” · Khai khoáng: “Hòn này kêu rỗng, y như bụng ta.” · Giao hàng: “Hàng dễ vỡ. Tim ta cũng thế.”
+- **Giao hàng, câu dự phòng:** “Đơn ghi giao gấp. Ta gấp làm tư rồi đây.” · “Không ai ở nhà à? Vậy ta ăn hộ, à nhầm, nhận hộ.” · “Kho thiếu một củ. Đừng nhìn ta, ta mới ăn sáng.”
 - **Lười biếng:** “Hôm nay ta bận nằm.” · “Đất chỗ này êm, dậy thì phí.” · “Nghe mùi lộc nhung thì ta mới mở mắt.” · “Ta đang tu luyện. Tu môn không động đậy.” · “Mai làm. Mai của ngày mai ấy.” · “Khò… năm phút nữa… khò…”
 - **Được cho ăn:** “Ngon! Ta suýt quên là mình đang dỗi.” · “Còn nữa không? Hỏi cho biết thôi.” · “Ăn của ngươi rồi, thôi thì làm vậy.” · “Miếng này đáng giá ba luống cuốc.” · “Lần sau nhớ hâm nóng nhé.”
 - **Lên cấp:** “Ta vừa mạnh lên, hay là cái quần chật đi nhỉ?” · “Thấy chưa, ngủ đủ giấc là lên cấp!” · “Xin một tràng vỗ tay. Vỗ nhỏ thôi, gà đang ngủ.” · “Từ nay gọi ta là tiền bối.” · “Cấp mới, cơm cũng phải bát mới.”
@@ -242,4 +258,8 @@ Khung bảng, màu, font theo mục 4 của [tieu-the-gioi.md](tieu-the-gioi.md)
 2. **Linh dân trong save cũ:** đã chốt 25/12/2026: đổi tên người sang tên linh thú một lần, kèm dòng chữ ở cuối mục 6.
 3. **Giới tính:** tranh linh thú không phân nam nữ. Trường `Female` không còn ảnh hưởng tới hình.
 4. **Tranh vẽ đi cạnh model 3D:** linh thú là tranh phẳng, cư dân là model NPC. Trong mockup hai bên đều là tranh nên chưa kiểm được độ lệch chất. Agent code đã chụp cảnh ruộng giữa đảo có cả hai ngày 25/12/2026 (DevShot `-lk-theluc -lk-linhthu -lk-panel sm:son_mon:center`), chờ chủ dự án xem.
-5. **Việc Giao hàng** (`giao`, chủ dự án chốt 30/12/2026, luật ở [../tieu-the-gioi.md](../tieu-the-gioi.md) mục 12): agent code đã làm việc và công tắc Linh thú tự giao đơn, còn chờ thiết kế bốn kỹ năng cấp 5, 10, 15, 20 (tên, công dụng đề xuất, lời dẫn, icon `kn_giao_<cấp>`), câu bong bóng lúc làm việc, loài hợp việc nếu có, tranh đồ nghề `do_giao` cùng điểm cầm trong `bo-tri.json`, và chỗ đứng trên đảo (đang tạm đứng ở Bến Hư Không như hái thuốc). Prompt ở `prompt-linh-thu-giao-hang.md`. Trong lúc chờ, ô việc và huy hiệu việc tạm dùng tranh `toa_uy_thac`. Cũng chờ chủ dự án chốt xem tâm nguyện xin đổi việc có được xin làm Giao hàng không; hiện chưa được.
+5. **Việc Giao hàng** (`giao`, luật ở [../tieu-the-gioi.md](../tieu-the-gioi.md) mục 12): chủ dự án chốt 30/12/2026 bốn kỹ năng (mục 4), câu bong bóng (mục 5) và các điểm sau:
+   - **Loài hợp:** Hổ Mọc Cánh. Làm Giao hàng thì đơn nó giao thêm 9% nguyên khí, kinh nghiệm ×1,25 như các việc khác. Hổ đang nuôi mất cộng Canh gác (trộm ×0,88, kinh nghiệm ×1,25), Mèo vẫn hợp Canh gác.
+   - **Chỗ đứng:** giữ Bến Hư Không. `ChoLam` vốn xếp linh thú gần bảng ủy thác nên không cần đổi.
+   - **Tranh:** `do_giao` là hộp gỗ hai tầng có quai tre, dán tờ đơn, xách thấp. Cùng bốn icon `kn_giao_<cấp>`, tranh chờ vẽ.
+   - **Còn mở:** tâm nguyện xin đổi việc có được xin làm Giao hàng không; hiện chưa được.
