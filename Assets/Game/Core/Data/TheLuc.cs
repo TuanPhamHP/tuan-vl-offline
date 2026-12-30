@@ -120,9 +120,10 @@ namespace LacKiem.Data
         /// Phiên bản khối dữ liệu trong save (the_luc.phien_ban); 2 thêm Linh thú viên, Linh Phì, ủy thác, tay nghề linh dân; 3 đổi thành Tiểu Thế
         /// Giới (cấp Thế Lực 1, 2, 3 thành Lõi cấp 1, 3, 5; thưởng đơn ủy thác thành bản nguyên); 4 thêm phần đan đã dùng (Pill, Ngo, TuViDay, TuViN); 5 thêm Khí Phường (Forge, Made); 6 thêm Khai ngộ (Than, Manh, Slots, Rolls,
         /// RollDay, RollBuy) và cờ đã xem màn mở đầu (Seen); 7 chăm chỉ, cấp linh dân, tự cho ăn; 8 linh dân thành linh thú (loài Kind, tên theo loài);
-        /// 9 cấp từng tòa (Toa) và tòa đang nâng (Build), lò Đan phòng gộp vào cấp Đan phòng (Furnace chỉ còn để đọc save cũ)
+        /// 9 cấp từng tòa (Toa) và tòa đang nâng (Build), lò Đan phòng gộp vào cấp Đan phòng (Furnace chỉ còn để đọc save cũ); 10 công tắc
+        /// linh thú tự giao đơn ủy thác (AutoGive, mặc định bật)
         /// </summary>
-        public const double STATE_V = 9;
+        public const double STATE_V = 10;
         /// <summary>Số ngày nhật ký giữ lại</summary>
         public const int LOG_DAYS = 30;
 
@@ -415,6 +416,8 @@ namespace LacKiem.Data
             new TlJobDef { Id = "phu", Name = "Phụ luyện đan", Desc = "Cộng tỷ lệ thành công lúc khai lò" },
             new TlJobDef { Id = "gac", Name = "Canh gác", Desc = "Giảm tỷ lệ bị trộm" },
             new TlJobDef { Id = "khai", Name = "Khai khoáng", Desc = "Mỗi 2 ngày đào khoáng thạch ở mỏ linh khoáng, thể lực càng cao càng nhiều; mở từ cảnh Sơ Khai" },
+            // Giao hàng (chủ dự án chốt 30/12/2026): kỹ năng, câu bong bóng, loài hợp, tranh do_giao chờ agent thiết kế (prompt-linh-thu-giao-hang.md)
+            new TlJobDef { Id = "giao", Name = "Giao hàng", Desc = "Mỗi ngày xem bảng ủy thác ở Bến Hư Không, đơn nào kho đủ hàng thì giao" },
             new TlJobDef { Id = "nghi", Name = "Nghỉ", Desc = "Bị thương thì hồi phục nhanh gấp đôi" },
         };
         public static TlJobDef Job(string id) { foreach (var j in JOBS) if (j.Id == id) return j; return null; }
@@ -441,7 +444,10 @@ namespace LacKiem.Data
         /// <summary>Xin tiền tiêu vặt WISH_COIN_MIN..MAX nguyên khí; xin nghỉ phép WISH_REST ngày (không làm việc, vẫn nhận lương)</summary>
         public const int WISH_COIN_MIN = 10, WISH_COIN_MAX = 30, WISH_REST = 3;
 
-        /// <summary>Chỉ số mà mỗi việc luyện: trồng trọt linh căn, phụ luyện ngộ tính (chỉ ngày lò đang luyện), hái thuốc, chăn nuôi, canh gác thể lực</summary>
+        /// <summary>
+        /// Chỉ số mà mỗi việc luyện: trồng trọt linh căn, phụ luyện ngộ tính (chỉ ngày lò đang luyện), hái thuốc, chăn nuôi, canh gác thể lực;
+        /// giao hàng, nghỉ chưa luyện chỉ số nào (giao hàng chờ thiết kế chốt)
+        /// </summary>
         public static string JobStat(string job) => job switch { "trong" => "root", "phu" => "wit", "hai" => "body", "nuoi" => "body", "gac" => "body", "khai" => "body", _ => null };
         public static string StatName(string stat) => stat switch { "root" => "linh căn", "wit" => "ngộ tính", "body" => "thể lực", _ => "" };
         /// <summary>Số điểm luyện cần để chỉ số v lên thêm 1</summary>

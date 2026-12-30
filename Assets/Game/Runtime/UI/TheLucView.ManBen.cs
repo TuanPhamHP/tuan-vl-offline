@@ -12,8 +12,9 @@ namespace LacKiem.Runtime.UI
 {
     /// <summary>
     /// Màn Bến Hư Không (tieu-the-gioi-2.md mục 8, mẫu 10): thẻ Ủy thác (các đơn đang treo, đơn đang chọn, cần giao, được trả, Từ chối, Giao
-    /// hàng), Khách (khách hư không, nội dung bảng cũ), Về (rời Tiểu Thế Giới) và Nâng cấp. Điểm lệch 11 của kế hoạch: người giao giữ tên
-    /// trong game (ORDER_FROM), không chân dung, thẻ đơn dùng icon món hàng đầu tiên. Bản nguyên đọc từ TlOrderUy, số đơn treo từ TlOrderSlots.
+    /// hàng, công tắc linh thú tự giao đơn kèm dòng nhắc), Khách (khách hư không, nội dung bảng cũ), Về (rời Tiểu Thế Giới) và Nâng cấp.
+    /// Điểm lệch 11 của kế hoạch: người giao giữ tên trong game (ORDER_FROM), không chân dung, thẻ đơn dùng icon món hàng đầu tiên. Bản
+    /// nguyên đọc từ TlOrderUy, số đơn treo từ TlOrderSlots.
     /// </summary>
     public sealed partial class TheLucView
     {
@@ -41,9 +42,26 @@ namespace LacKiem.Runtime.UI
             BenUyThac(g, t);
         }
 
+        /// <summary>
+        /// Công tắc Linh thú tự giao đơn (TlState.AutoGive, chủ dự án chốt 30/12/2026) ở góc phải dưới, cạnh nút Giao hàng; dòng nhắc ở (30, hy),
+        /// rộng hw: bật mà chưa có linh thú Giao hàng đang làm được thì báo lý do, có thì báo con nào đang giao
+        /// </summary>
+        void BenTuGiao(Game g, TlState t, float hy, float hw)
+        {
+            B(Nut("toa_uy_thac", t.AutoGive ? "Tự giao: bật" : "Tự giao: tắt", () => MDo(() => { g.TlSetAutoGive(!t.AutoGive); return null; },
+                t.AutoGive ? "Đã tắt linh thú tự giao đơn." : "Đã bật linh thú tự giao đơn: mỗi ngày linh thú làm Giao hàng giao các đơn kho đủ hàng."), MSay, t.AutoGive), 626, 606);
+            if (!t.AutoGive) return;
+            var why = g.TlAutoGiveWhy(); var c = g.TlCourier();
+            B(X(why ?? $"{c?.Name} tự giao đơn kho đủ hàng mỗi ngày.", why == null ? XANH : "#b8741a", true), 30, hy, hw);
+        }
+
         void BenUyThac(Game g, TlState t)
         {
-            if (t.Orders.Count == 0) { B(Ten("Chưa có đơn"), 30, 20); B(Ld($"Cứ {TL.ORDER_GAP} ngày có thêm một đơn, treo cùng lúc tối đa {g.TlOrderSlots()} đơn."), 30, 68, 842); return; }
+            if (t.Orders.Count == 0)
+            {
+                B(Ten("Chưa có đơn"), 30, 20); B(Ld($"Cứ {TL.ORDER_GAP} ngày có thêm một đơn, treo cùng lúc tối đa {g.TlOrderSlots()} đơn."), 30, 68, 842);
+                BenTuGiao(g, t, 640, 560); return;
+            }
             if (t.Orders.Find(x => x.Id == selOrder) == null) selOrder = t.Orders[0].Id;
             bool big = t.Orders.Count <= 3;
             for (int i = 0; i < t.Orders.Count && i < 6; i++)
@@ -84,14 +102,16 @@ namespace LacKiem.Runtime.UI
             var pr = B(Hang(12), px, y0 + 138);
             HangAdd(pr, O(TtgArt.Tex("tien_ban_nguyen"), Fmt.Num(g.TlOrderUy(so)), false, false, false, 104, 104, 76), 12);
             HangAdd(pr, O(TtgArt.Tex("tien_nguyen_khi"), Fmt.Num(so.Lt), false, false, false, 104, 104, 76), 12);
+            // Đáy: tình trạng đơn, dòng nhắc tự giao (cột trái); Từ chối, công tắc Tự giao, Giao hàng (phải)
             var why = g.TlOrderWhy(so.Id); var soid = so.Id;
-            B(X(why == null ? "Đủ hàng trong Kho, giao được ngay" : why, why == null ? XANH : DO, true), 30, 640, 500);
+            B(X(why == null ? "Đủ hàng trong Kho, giao được ngay" : why, why == null ? XANH : DO, true), 30, 616, 400);
+            BenTuGiao(g, t, 676, 400);
             bool armed = mConfirm == "tc" + soid;
             B(Loc(null, armed ? "Chắc chứ?" : "Từ chối", armed, () =>
             {
                 if (!armed) { mConfirm = "tc" + soid; MSay("Bấm lần nữa: bỏ đơn này"); mRev = -1; }
                 else MDo(() => g.TlOrderDecline(soid));
-            }, null, 62), 560, 634);
+            }, null, 62), 440, 634);
             B(Nut("nut_tui", "Giao hàng", () => MDo(() => g.TlOrderDo(soid), "Đã giao đơn."), MSay, true, why), 752, 606);
         }
 

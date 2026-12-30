@@ -14,15 +14,21 @@ namespace LacKiem.Runtime.UI
     /// Cư dân, trẻ em, thú nhỏ, khách, linh thú vẽ bằng tranh, đứng ở điểm đứng cho_dung của khu, cao 96, 76, 100, 66 nhân z, có bóng bầu
     /// dục, cách nhau ít nhất 110 nhân z, đi thẳng giữa các điểm gần nhau, đổi hai khung khi đi, lật ngang theo hướng, chen vào vật theo
     /// chân. Linh thú đứng ở khu của việc (trồng trọt, canh gác ở Linh điền; chăn nuôi ở Linh súc viên; phụ luyện ở Đan phòng; khai khoáng
-    /// ở Mỏ; hái thuốc ở Bến Hư Không; nghỉ, bị thương ở Tổ Linh Thú), cầm đồ nghề ở khung lam (bóng, đồ nghề, thân), lười thì nằm kèm zzz;
-    /// một hai con không lười ghé khu sinh hoạt để diễn thoại (chỉ là phần nhìn). Cư dân mỗi khu chia tổng TheLuc.Crowd theo số điểm đứng
+    /// ở Mỏ; hái thuốc, giao hàng ở Bến Hư Không; nghỉ, bị thương ở Tổ Linh Thú), cầm đồ nghề ở khung lam (bóng, đồ nghề, thân; việc chưa có
+    /// tranh đồ nghề thì đứng), lười thì nằm kèm zzz; một hai con không lười ghé khu sinh hoạt để diễn thoại (chỉ là phần nhìn). Cư dân
+    /// mỗi khu chia tổng TheLuc.Crowd theo số điểm đứng
     /// của các khu đã mở, 2 tới 14 người. Thoại đọc thoai.json qua TtgChonThoai: các vai đi tới đứng cạnh nhau, quay mặt vào nhau rồi mới
     /// nói; tối đa hai đoạn cùng lúc, đứng xa nhau. Cư dân không lưu; ngẫu nhiên dùng System.Random riêng gieo theo giờ máy.
     /// </summary>
     public sealed partial class TheLucView
     {
-        /// <summary>Icon việc: tranh đồ nghề do_&lt;việc&gt; của linh thú (giao-dien/linh-thu.md mục 8); việc Nghỉ không có</summary>
-        static string JobIcon(string job) => job == "trong" || job == "hai" || job == "nuoi" || job == "phu" || job == "gac" || job == "khai" ? "do_" + job : null;
+        /// <summary>
+        /// Icon việc: tranh đồ nghề do_&lt;việc&gt; của linh thú (giao-dien/linh-thu.md mục 8); việc Nghỉ không có, việc chưa có tranh
+        /// (TtgKeys.CHO_TRANH, như Giao hàng) cũng không, nên linh thú làm việc đó đứng ở khu của việc mà không cầm đồ nghề
+        /// </summary>
+        static string JobIcon(string job) => job != null && job != TL.JOB_NEW && TL.Job(job) != null && !TtgKeys.ChoTranh("do_" + job) ? "do_" + job : null;
+        /// <summary>Tranh của ô việc, huy hiệu việc trong bảng: icon việc, Giao hàng chưa có do_giao thì tạm dùng tranh thẻ Ủy thác; null là không có</summary>
+        static string JobArt(string job) => JobIcon(job) ?? (job == "giao" ? "toa_uy_thac" : null);
 
         /// <summary>Chỉ cho công cụ chụp: linh thú này hiện mây lành lên cấp giữ yên ở giữa nhịp và nói câu lên cấp (bản 1; bản 2 chưa dùng)</summary>
         public static double DevLevel = -1;
@@ -69,7 +75,7 @@ namespace LacKiem.Runtime.UI
         /// <summary>Khu của việc linh thú (theo mục 5 và điểm lệch 8 của kế hoạch); khu chưa mở theo cỡ đảo thì về Tổ</summary>
         string KhuViec(TlDisciple d)
         {
-            string k = d.Hurt > 0 || d.Rest > 0 ? "to" : d.Job switch { "trong" => "ruong", "gac" => "ruong", "nuoi" => "suc", "phu" => "dan", "khai" => "mo", "hai" => "ben", _ => "to" };
+            string k = d.Hurt > 0 || d.Rest > 0 ? "to" : d.Job switch { "trong" => "ruong", "gac" => "ruong", "nuoi" => "suc", "phu" => "dan", "khai" => "mo", "hai" => "ben", "giao" => "ben", _ => "to" };
             var kd = BoTri?.KhuOf(k); return kd != null && kd.MoTuCo <= khuCo ? k : "to";
         }
 

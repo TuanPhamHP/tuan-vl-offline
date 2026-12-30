@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using LacKiem.Bot;
 using LacKiem.Core;
 using LacKiem.Data;
+using LacKiem.Present;
 using LacKiem.Save;
 using LacKiem.Sim;
 using NUnit.Framework;
@@ -321,7 +322,8 @@ namespace LacKiem.Tests
             var keys = new List<string> { "huy_hieu_cap", "an_luoi", "nut_cho_an", "nut_tu_cho_an", "zzz", "may_len_cap", "toa_to_linh_thu_1", "trong_to_linh_thu" };
             // Bản 2 (giao-dien/tieu-the-gioi-2.md mục 6): tay liền trong khung lam, không còn tranh _tay
             foreach (var k in KINDS) foreach (var s in new[] { "", "_dung", "_di_0", "_di_1", "_lam", "_luoi" }) keys.Add("linhthu_" + k.Id + s);
-            foreach (var j in JOBS) if (j.Id != "nghi") keys.Add("do_" + j.Id);
+            // Việc chưa có tranh đồ nghề (TtgKeys.CHO_TRANH, như do_giao) có đường lùi ở giao diện, chờ agent thiết kế
+            foreach (var j in JOBS) if (j.Id != "nghi" && !TtgKeys.ChoTranh("do_" + j.Id)) keys.Add("do_" + j.Id);
             foreach (var p in PERKS) keys.Add($"kn_{p.Job}_{p.Lvl}");
             foreach (var k in keys) Assert.IsTrue(System.IO.File.Exists(System.IO.Path.Combine(dir, k + ".png")), "thiếu tranh " + k);
         }
@@ -898,6 +900,134 @@ namespace LacKiem.Tests
                 foreach (var o in new List<TlOrder>(x.TL.Orders)) { if (o.Lines.Exists(l => l.Item == "ke_noan")) egg = true; x.TlOrderDecline(o.Id); }
             });
             Assert.IsTrue(egg, "nuôi Linh Kê thì có đơn đòi Linh Kê Noãn");
+        }
+
+        /* ---------- Linh thú Giao hàng tự giao đơn ủy thác (chủ dự án chốt 30/12/2026) ---------- */
+
+        /// <summary>
+        /// Đảo có một linh thú làm Giao hàng (chăm chỉ đầy, không thương, không nghỉ), một đơn cố định cần 5 Thanh Linh Thảo từ bậc 1 (hạn 10
+        /// ngày) thay đơn ngẫu nhiên lúc mở, không có đơn mới, tự cho ăn tắt
+        /// </summary>
+        static (Game g, TlDisciple d, TlOrder o) GiaoSetup()
+        {
+            var g = NewG(); var t = g.TL; t.Lt = 1e6; t.AutoFeed = false; g.TlRecruit(t.Candidates[0].Id);
+            var d = t.Disciples[0]; d.Job = "giao"; d.NextJob = null; d.Loyal = LOYAL_MAX; d.Hurt = 0; d.Rest = 0;
+            t.Orders.Clear(); t.OrderNext = 1e6;
+            var o = new TlOrder { Id = t.NextId++, From = ORDER_FROM[0], Lt = 77, Uy = 40, Due = t.Day + 10, Lines = new List<TlOrderLine> { new TlOrderLine { Kind = "herb", Item = "thanh_linh_thao", Min = 1, N = 5 } } };
+            t.Orders.Add(o);
+            return (g, d, o);
+        }
+
+        [Test]
+        public void GiaoHangTuGiaoDonKhoDuHang()
+        {
+            Assert.AreEqual("Giao hàng", Job("giao").Name); Assert.AreEqual(0, PerksOf("giao").Count, "kỹ năng chờ thiết kế");
+            Assert.IsNull(JobStat("giao"), "chưa luyện chỉ số nào"); Assert.IsNull(TalkWork("giao"), "câu bong bóng chờ thiết kế");
+            var (g, d, o) = GiaoSetup(); var t = g.TL; t.Toa["ben"] = 4;
+            Assert.IsTrue(t.AutoGive, "Tiểu Thế Giới mới: tự giao bật");
+            // Bậc 0 không đủ chuẩn; lấy từ bậc thấp nhất được nhận: 3 ở bậc 1, rồi 2 ở bậc 2
+            t.Store[HerbKey("thanh_linh_thao", 0)] = 10; t.Store[HerbKey("thanh_linh_thao", 1)] = 3; t.Store[HerbKey("thanh_linh_thao", 2)] = 4;
+            Assert.IsNull(g.TlAutoGiveWhy()); Assert.AreSame(d, g.TlCourier());
+            double lt = t.Lt, uy = t.Uy, gain = g.TlOrderUy(o); double exp = d.LvExp;
+            Assert.Greater(gain, o.Uy, "Bến cấp 4 cộng bản nguyên như giao tay");
+            Days(g, 1, SECONDS_PER_DAY);
+            Assert.IsFalse(t.Orders.Contains(o), "đơn đã giao");
+            Assert.AreEqual(10, g.TlCount(HerbKey("thanh_linh_thao", 0))); Assert.AreEqual(0, g.TlCount(HerbKey("thanh_linh_thao", 1)));
+            Assert.AreEqual(2, g.TlCount(HerbKey("thanh_linh_thao", 2)));
+            Assert.AreEqual(lt - WAGE + o.Lt, t.Lt, "nguyên khí của đơn (trừ lương ngày)"); Assert.AreEqual(uy + gain, t.Uy, "bản nguyên như giao tay");
+            Assert.IsTrue(t.Log.Exists(l => l.Text.StartsWith($"{d.Name} giao xong đơn của {o.From}: ")), "nhật ký ghi tên linh thú, người đặt");
+            Assert.Greater(d.LvExp, exp, "làm Giao hàng vẫn có kinh nghiệm như việc khác");
+
+            // Cùng đơn, cùng kho mà giao tay: nhận đúng như linh thú giao
+            var (h, _, ho) = GiaoSetup(); var ht = h.TL; ht.Toa["ben"] = 4;
+            ht.Store[HerbKey("thanh_linh_thao", 0)] = 10; ht.Store[HerbKey("thanh_linh_thao", 1)] = 3; ht.Store[HerbKey("thanh_linh_thao", 2)] = 4;
+            double hlt = ht.Lt, huy = ht.Uy; Assert.IsNull(h.TlOrderDo(ho.Id));
+            Assert.AreEqual(hlt + ho.Lt, ht.Lt); Assert.AreEqual(huy + gain, ht.Uy); Assert.AreEqual(2, h.TlCount(HerbKey("thanh_linh_thao", 2)));
+        }
+
+        [Test]
+        public void GiaoHangTinhHangVuaVaoKhoTrongNgay()
+        {
+            // Linh thú trồng trọt thu ô chín trong ngày, linh thú Giao hàng giao luôn đơn cần thứ vừa thu
+            var (g, d, o) = GiaoSetup(); var t = g.TL;
+            o.Lines[0].Min = 0; o.Lines[0].N = 1;
+            g.TlRecruit(t.Candidates[0].Id); var f = t.Disciples[1]; f.Job = "trong"; f.NextJob = null; f.Loyal = LOYAL_MAX; f.Hurt = 0; f.Rest = 0;
+            var p = t.Plots[0]; p.State = "ripe"; p.Crop = "thanh_linh_thao"; p.Age = Crop("thanh_linh_thao").Ripe; p.OrderGrade = 0; p.OrderCrop = null;
+            Assert.AreEqual(0, g.TlLineHave(o.Lines[0]));
+            Days(g, 1, SECONDS_PER_DAY);
+            Assert.IsFalse(t.Orders.Contains(o), "hàng thu trong ngày được tính");
+        }
+
+        [Test]
+        public void GiaoHangKhongGiaoKhiTatHayKhongLamDuoc()
+        {
+            void Full(Game x) { x.TL.Store[HerbKey("thanh_linh_thao", 1)] = 5; }
+            // Công tắc tắt
+            { var (g, _, o) = GiaoSetup(); Full(g); g.TlSetAutoGive(false); Assert.IsFalse(g.TL.AutoGive); StringAssert.Contains("tắt", g.TlAutoGiveWhy());
+              Days(g, 1, SECONDS_PER_DAY); Assert.IsTrue(g.TL.Orders.Contains(o)); Assert.AreEqual(5, g.TlCount(HerbKey("thanh_linh_thao", 1))); }
+            // Không có linh thú Giao hàng
+            { var (g, d, o) = GiaoSetup(); Full(g); d.Job = "nghi"; StringAssert.Contains("Chưa có linh thú", g.TlAutoGiveWhy()); Assert.IsNull(g.TlCourier());
+              Days(g, 1, SECONDS_PER_DAY); Assert.IsTrue(g.TL.Orders.Contains(o)); Assert.AreEqual(5, g.TlCount(HerbKey("thanh_linh_thao", 1))); }
+            // Bị thương, nghỉ phép, lười: hôm đó không làm việc nên không giao
+            foreach (var st in new[] { "hurt", "rest", "lazy" })
+            {
+                var (g, d, o) = GiaoSetup(); Full(g);
+                if (st == "hurt") d.Hurt = 3; else if (st == "rest") d.Rest = 2; else d.Loyal = 0;
+                Assert.IsNotNull(g.TlAutoGiveWhy(), st); Assert.IsNull(g.TlCourier(), st);
+                Days(g, 1, SECONDS_PER_DAY);
+                Assert.IsTrue(g.TL.Orders.Contains(o), "không giao khi " + st); Assert.AreEqual(5, g.TlCount(HerbKey("thanh_linh_thao", 1)), st);
+            }
+            // Giao việc hôm nay thì từ ngày sau mới làm: ngày đầu đã giao (việc mới có hiệu lực đầu ngày)
+            { var (g, d, o) = GiaoSetup(); Full(g); d.Job = "nghi"; Assert.IsNull(g.TlSetJob(d.Id, "giao")); Assert.AreSame(d, g.TlCourier(), "việc từ mai cũng tính");
+              Days(g, 1, SECONDS_PER_DAY); Assert.IsFalse(g.TL.Orders.Contains(o)); }
+        }
+
+        [Test]
+        public void GiaoHangKhoThieuHangGiuDon()
+        {
+            var (g, _, o) = GiaoSetup(); var t = g.TL;
+            t.Store[HerbKey("thanh_linh_thao", 0)] = 20; t.Store[HerbKey("thanh_linh_thao", 3)] = 4;
+            double lt = t.Lt, uy = t.Uy;
+            Days(g, 1, SECONDS_PER_DAY);
+            Assert.IsTrue(t.Orders.Contains(o), "thiếu hàng đủ chuẩn thì giữ đơn"); Assert.AreEqual(1, o.Lines.Count); Assert.AreEqual(5, o.Lines[0].N);
+            Assert.AreEqual(20, g.TlCount(HerbKey("thanh_linh_thao", 0))); Assert.AreEqual(4, g.TlCount(HerbKey("thanh_linh_thao", 3)));
+            Assert.AreEqual(lt - WAGE, t.Lt); Assert.AreEqual(uy, t.Uy);
+            Assert.IsFalse(t.Log.Exists(l => l.Text.Contains("giao xong")));
+        }
+
+        [Test]
+        public void GiaoHangKhongGieoSoCuaDao()
+        {
+            // Hai đảo giống hệt nhau, một bên tự giao, một bên tắt: sau một ngày bộ sinh số riêng của đảo ở cùng trạng thái
+            var (a, _, _) = GiaoSetup(); var (b, _, _) = GiaoSetup();
+            foreach (var x in new[] { a, b }) x.TL.Store[HerbKey("thanh_linh_thao", 1)] = 5;
+            b.TlSetAutoGive(false); Assert.AreEqual(a.TL.Rng, b.TL.Rng);
+            Days(a, 1, SECONDS_PER_DAY); Days(b, 1, SECONDS_PER_DAY);
+            Assert.AreEqual(0, a.TL.Orders.Count); Assert.AreEqual(1, b.TL.Orders.Count);
+            Assert.AreEqual(b.TL.Rng, a.TL.Rng, "bước giao không rút số");
+        }
+
+        [Test]
+        public void SaveCongTacTuGiaoDon()
+        {
+            // Save bản trước (9) chưa có công tắc: nạp lên là bật
+            var g = NewG(); var t = g.TL; t.V = 9; t.AutoGive = false;
+            var h = new Game(SaveFile.Parse(SaveFile.Serialize(g.C), NOW), 3); h.Tick(0.05);
+            Assert.AreEqual(STATE_V, h.TL.V); Assert.IsTrue(h.TL.AutoGive, "save cũ: tự giao bật");
+            var o = Newtonsoft.Json.Linq.JObject.Parse(SaveFile.Serialize(g.C)); var tl = (Newtonsoft.Json.Linq.JObject)o["theLuc"]; tl.Remove("autoGive");
+            h = new Game(SaveFile.Parse(o.ToString(), NOW), 3); h.Tick(0.05); Assert.IsTrue(h.TL.AutoGive, "save cũ thiếu trường: bật");
+            // Save mới: ghi, đọc lại giữ trạng thái công tắc
+            foreach (var on in new[] { false, true })
+            {
+                var x = NewG(); x.TlSetAutoGive(on); StringAssert.Contains("\"autoGive\":" + (on ? "true" : "false"), SaveFile.Serialize(x.C));
+                var y = new Game(SaveFile.Parse(SaveFile.Serialize(x.C), NOW), 3); y.Tick(0.05);
+                Assert.AreEqual(on, y.TL.AutoGive); Assert.AreEqual(STATE_V, y.TL.V);
+            }
+            // Dị dạng: về bật, không bỏ cả khối Tiểu Thế Giới
+            var z = NewG(); z.TL.Lt = 4321; z.TlSetAutoGive(false);
+            var oz = Newtonsoft.Json.Linq.JObject.Parse(SaveFile.Serialize(z.C)); ((Newtonsoft.Json.Linq.JObject)oz["theLuc"])["autoGive"] = "abc";
+            var w = new Game(SaveFile.Parse(oz.ToString(), NOW), 3); w.Tick(0.05);
+            Assert.AreEqual(4321, w.TL.Lt, "giữ khối"); Assert.IsTrue(w.TL.AutoGive);
         }
 
         [Test]

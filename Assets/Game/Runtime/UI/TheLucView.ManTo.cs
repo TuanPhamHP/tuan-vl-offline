@@ -22,7 +22,8 @@ namespace LacKiem.Runtime.UI
         /// <summary>Tên ngắn của việc trên ô việc (mẫu 2)</summary>
         static string JobShort(string job) => job switch
         {
-            "trong" => "Trồng", "hai" => "Hái", "nuoi" => "Nuôi", "phu" => "Luyện đan", "gac" => "Gác", "khai" => "Đào mỏ", "nghi" => "Nghỉ", _ => TL.Job(job)?.Name ?? job,
+            "trong" => "Trồng", "hai" => "Hái", "nuoi" => "Nuôi", "phu" => "Luyện đan", "gac" => "Gác", "khai" => "Đào mỏ", "giao" => "Giao hàng", "nghi" => "Nghỉ",
+            _ => TL.Job(job)?.Name ?? job,
         };
         /// <summary>Màu thanh chăm chỉ: xanh từ AUTO_FEED_AT, vàng dưới mốc đó, đỏ dưới LOYAL_WARN</summary>
         static string DiligCol(double v) => v >= TL.AUTO_FEED_AT ? "#8cc460" : v >= TL.LOYAL_WARN ? CHON : O_SAU;
@@ -42,12 +43,12 @@ namespace LacKiem.Runtime.UI
             ToDan(g, t, lv);
         }
 
-        /// <summary>Một con đứng trong cảnh: bóng, tranh (làm việc, đứng nghỉ, lười nằm ngủ kèm zzz), bong bóng thoại phía trên</summary>
+        /// <summary>Một con đứng trong cảnh: bóng, tranh (làm việc; nghỉ hay việc chưa có tranh đồ nghề thì đứng; lười nằm ngủ kèm zzz), bong bóng thoại phía trên</summary>
         void ToCanh(TlDisciple d, string say)
         {
             bool lazy = d.Loyal <= 0; string kind = KindOf(d);
             var sh = P(new VisualElement { pickingMode = PickingMode.Ignore }, 231, 691, 190, 42); Ui.Radius(sh, 95); sh.style.backgroundColor = C("#3a2418", 0.3f);
-            P(Hinh(lazy ? $"linhthu_{kind}_luoi" : d.Job == "nghi" ? $"linhthu_{kind}_dung" : $"linhthu_{kind}_lam", 320, 390), 170, 330);
+            P(Hinh(lazy ? $"linhthu_{kind}_luoi" : JobIcon(d.Job) == null ? $"linhthu_{kind}_dung" : $"linhthu_{kind}_lam", 320, 390), 170, 330);
             if (lazy) P(Hinh("zzz", 80, 80), 420, 330);
             if (say != null) P(Bong(say), 120, 236, 420);
         }
@@ -71,7 +72,7 @@ namespace LacKiem.Runtime.UI
                 var pic = At(Hinh(lz ? $"linhthu_{kind}_luoi" : $"linhthu_{kind}", 170, 126), 12, 8); if (lz) pic.style.opacity = 0.7f; c.Add(pic);
                 if (lz) c.Add(At(Hinh("zzz", 46, 46), 8, 60));
                 c.Add(At(LvBadge2(d.Lvl, 50), 2, 2));
-                if (JobIcon(d.Job) is string ic) c.Add(At(Hinh(ic, 38, 38), 152, 6));
+                if (JobArt(d.Job) is string ic) c.Add(At(Hinh(ic, 38, 38), 152, 6));
                 c.Add(At(Chu(d.Name, 22), 12, 138, 176));
                 c.Add(At(Chu(lz ? "lười rồi" : wn ? "sắp lười" : TL.Job(d.Job)?.Name ?? "", 19, lz ? DO : wn ? "#b8741a" : CHU_X), 12, 170));
                 c.Add(At(Thanh(d.Loyal / TL.LOYAL_MAX, DiligCol(d.Loyal), Fmt.Num(d.Loyal), 24), 12, 200, 170));
@@ -115,7 +116,7 @@ namespace LacKiem.Runtime.UI
             var sr = B(Hang(22), 30, 184);
             HangAdd(sr, X($"Linh căn {Fmt.Num(sd.Root)}"), 22); HangAdd(sr, X($"Ngộ tính {Fmt.Num(sd.Wit)}"), 22); HangAdd(sr, X($"Thể lực {Fmt.Num(sd.Body)}"), 22); HangAdd(sr, X($"Tiềm năng {Fmt.Num(sd.Pot)}"), 22);
             if (state.Length > 0) sr.Add(X(state, DO));
-            // Việc: 7 ô; việc mới có hiệu lực từ ngày sau thì ghi "Từ mai"
+            // Việc: một ô mỗi việc (8 ô từ khi có Giao hàng, ô hẹp lại cho vừa bảng); việc mới có hiệu lực từ ngày sau thì ghi "Từ mai"
             B(H("Việc"), 30, 226);
             bool armed = mConfirm == "roi" + sd.Id;
             B(Loc("nut_nho", armed ? "Chắc chứ?" : "Cho rời", armed, () =>
@@ -123,23 +124,27 @@ namespace LacKiem.Runtime.UI
                 if (!armed) { mConfirm = "roi" + sd.Id; MSay($"Bấm lần nữa: {sd.Name} rời Tiểu Thế Giới"); mRev = -1; }
                 else MDo(() => g.TlDismiss(sd.Id));
             }, null, 44), 720, 220);
-            var jr = B(Hang(12), 30, 262);
+            int nj = TL.JOBS.Length; float jg = nj > 7 ? 8 : 12, jw = Math.Min(109, (float)Math.Floor((842 - jg * (nj - 1)) / nj));
+            var jr = B(Hang(jg), 30, 262);
             foreach (var j in TL.JOBS)
             {
                 var jid = j.Id; bool cur = (sd.NextJob ?? sd.Job) == jid; string khoa = jid == "khai" && t.Lvl < TL.MINE_LVL ? $"Mỏ linh khoáng mở khi Lõi tới {TL.CoreName(TL.MINE_LVL)}." : null;
-                var cell = OChu(TtgArt.Tex(JobIcon(jid) ?? "zzz"), sd.NextJob == jid ? "Từ mai" : JobShort(jid), 109, 106, 56, cur, khoa != null);
+                string jl = sd.NextJob == jid ? "Từ mai" : JobShort(jid);
+                var cell = OChu(TtgArt.Tex(JobArt(jid) ?? "zzz"), jl, jw, 106, 56, cur, khoa != null);
+                // Ô hẹp: chữ dài ("Luyện đan", "Giao hàng") hạ cỡ chữ nhỏ nhất cho vừa ô
+                if (jw < 109 && jl.Length >= 8 && cell.Q<Label>() is Label jlb) jlb.style.fontSize = FS_MIN;
                 cell.RegisterCallback<ClickEvent>(_ =>
                 {
                     if (khoa != null) { MSay(khoa); return; }
                     if (cur) { MSay($"{j.Name}: {j.Desc}"); return; }
                     MDo(() => g.TlSetJob(sd.Id, jid), $"{sd.Name} sẽ {j.Name.ToLowerInvariant()} từ ngày mai.");
                 });
-                HangAdd(jr, cell, 12);
+                HangAdd(jr, cell, jg);
             }
             // Kỹ năng của việc đang giao (việc mới nếu vừa đổi): đã mở sáng kèm công dụng, chưa mở mờ kèm cấp mở; chạm đọc lời dẫn
             var pj = sd.NextJob ?? sd.Job; var perks = TL.PerksOf(pj);
             B(H($"Kỹ năng {TL.Job(pj)?.Name ?? pj}"), 30, 384);
-            if (perks.Count == 0) B(X("Việc này không có kỹ năng."), 30, 426);
+            if (perks.Count == 0) B(X(pj == TL.JOB_NEW ? "Việc này không có kỹ năng." : "Việc này chưa có kỹ năng."), 30, 426);
             for (int i = 0; i < perks.Count && i < 4; i++)
             {
                 var pk = perks[i]; bool open = sd.Lvl >= pk.Lvl;

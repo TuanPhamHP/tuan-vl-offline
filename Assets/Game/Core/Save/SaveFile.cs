@@ -480,6 +480,8 @@ namespace LacKiem.Save
                 if (!Nullish(o[k])) { if (!(o[k] is JObject jo)) o.Remove(k); else foreach (var pr in new List<JProperty>(jo.Properties())) if (!IsNum(pr.Value)) pr.Remove(); }
             if (!Nullish(o["slots"]) && (!(o["slots"] is JArray sa) || sa.Any(x => x.Type != JTokenType.String))) o.Remove("slots");
             if (!Nullish(o["seen"]) && o["seen"].Type != JTokenType.Boolean) o.Remove("seen");
+            // Công tắc linh thú tự giao đơn (bản 10) dị dạng thì về mặc định bật, không bỏ cả khối
+            if (!Nullish(o["autoGive"]) && o["autoGive"].Type != JTokenType.Boolean) o["autoGive"] = true;
             if (!Nullish(o["build"])) { if (!(o["build"] is JObject bo)) o.Remove("build"); else try { Json.FromTree<TlBuild>(bo); } catch (Exception) { o.Remove("build"); } }
             // Khí Phường (bản 5): lượt chế hay danh sách đồ chờ lấy dị dạng thì bỏ riêng phần đó; món đồ đọc không ra thì bỏ món đó
             if (!Nullish(o["forge"]))

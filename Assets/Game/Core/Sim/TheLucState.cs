@@ -20,6 +20,11 @@ namespace LacKiem.Sim
         public bool AutoBuy;
         /// <summary>Tự cho linh dân dưới TheLuc.AUTO_FEED_AT chăm chỉ ăn một món trong kho mỗi ngày (bản 7, mặc định bật)</summary>
         public bool AutoFeed;
+        /// <summary>
+        /// Linh thú tự giao đơn (bản 10, mặc định bật, chủ dự án chốt 30/12/2026): mỗi ngày linh thú làm việc Giao hàng giao các đơn ủy thác kho
+        /// đủ hàng, cùng luật giao tay
+        /// </summary>
+        public bool AutoGive;
         /// <summary>Ngày Thế Lực đã qua và số giây chơi đã tích chưa đủ một ngày</summary>
         public double Day, Secs;
         /// <summary>Trạng thái bộ sinh số riêng của ba hệ thống (mulberry32)</summary>

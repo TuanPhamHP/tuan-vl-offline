@@ -1,6 +1,7 @@
 // Khóa tranh Tiểu Thế Giới bản 2 mà giao diện dùng (tên tệp trong Pack2, không đuôi), để test TtgPack2Tests soát đủ tệp. Khóa cố định
 // liệt kê ở CO_DINH; khóa sinh từ dữ liệu luật (cây, đan, linh thú, kỹ năng, khoáng, sản vật, thần thông, cảnh) ở TuDuLieu. Giao diện
-// thêm tranh cố định mới thì thêm tên vào CO_DINH cùng commit.
+// thêm tranh cố định mới thì thêm tên vào CO_DINH cùng commit. Tranh luật đã cần mà agent thiết kế chưa vẽ nằm ở CHO_TRANH.
+using System;
 using System.Collections.Generic;
 using LacKiem.Data;
 
@@ -25,6 +26,13 @@ namespace LacKiem.Present
             "trong_kho", "trong_ben", "trong_khi_phuong",
         };
 
+        /// <summary>
+        /// Tranh mà luật đã cần nhưng agent thiết kế chưa vẽ: giao diện có đường lùi (không đòi tệp), test soát tệp bỏ qua. Có tệp trong Pack2
+        /// thì xóa tên khỏi đây cùng commit thêm tranh. do_giao: đồ nghề, icon việc Giao hàng (docs/thiet-ke/giao-dien/prompt-linh-thu-giao-hang.md)
+        /// </summary>
+        public static readonly string[] CHO_TRANH = { "do_giao" };
+        public static bool ChoTranh(string key) => Array.IndexOf(CHO_TRANH, key) >= 0;
+
         /// <summary>Khung của linh thú: chân dung (không đuôi) và các khung động tác</summary>
         public static readonly string[] KHUNG_LINH_THU = { "", "_dung", "_di_0", "_di_1", "_lam", "_luoi" };
 
@@ -39,7 +47,7 @@ namespace LacKiem.Present
             foreach (var r in TheLuc.RECIPES) yield return "dan_" + r.Id;
             foreach (var k in TheLuc.KINDS) foreach (var s in KHUNG_LINH_THU) yield return "linhthu_" + k.Id + s;
             foreach (var p in TheLuc.PERKS) yield return $"kn_{p.Job}_{p.Lvl}";
-            foreach (var j in TheLuc.JOBS) if (j.Id != TheLuc.JOB_NEW) yield return "do_" + j.Id;
+            foreach (var j in TheLuc.JOBS) if (j.Id != TheLuc.JOB_NEW && !ChoTranh("do_" + j.Id)) yield return "do_" + j.Id;
             foreach (var o in TheLuc.ORES) yield return TheLuc.OreKey(o.Id);
             foreach (var g in TheLuc.GOODS) yield return TheLuc.GoodKey(g.Id);
             foreach (var b in TheLuc.BEASTS) { yield return "thu_" + b.Id + "_0"; yield return "thu_" + b.Id + "_1"; }

@@ -37,7 +37,7 @@ namespace LacKiem.Sim
             int h = 0; unchecked { foreach (var ch in C.Name ?? "") h = h * 31 + ch; }
             var t = new TlState
             {
-                V = STATE_V, Lvl = 1, Lt = START_LT, AutoBuy = true, AutoFeed = true, Craft = 1, Furnace = 1, NextId = 1,
+                V = STATE_V, Lvl = 1, Lt = START_LT, AutoBuy = true, AutoFeed = true, AutoGive = true, Craft = 1, Furnace = 1, NextId = 1,
                 Rng = Js.ToUint32(0x71ea + (h & 0xfffff) + Math.Floor(C.Epoch / 1000) % 1e7),
                 Plots = new List<TlPlot>(), Recipes = new List<string>(), Disciples = new List<TlDisciple>(), Candidates = new List<TlDisciple>(),
                 Store = new JsMap<double>(), Log = new List<TlLog>(), Beasts = new List<TlBeast>(), Orders = new List<TlOrder>(), Pill = new JsMap<double>(), Made = new List<Item>(),
@@ -109,6 +109,8 @@ namespace LacKiem.Sim
                 double lo = double.IsNaN(t.Furnace) ? 1 : Math.Max(1, Math.Min(FURNACES.Length, Math.Floor(t.Furnace)));
                 t.Toa["dan"] = Math.Max(t.Toa["dan"], FURNACE_TO_DAN[(int)lo]);
             }
+            // Bản 10: công tắc linh thú tự giao đơn, mặc định bật (chủ dự án chốt 30/12/2026)
+            if (!(t.V >= 10)) t.AutoGive = true;
             if (!(t.V >= STATE_V)) t.V = STATE_V;
             t.Lvl = Math.Floor(Safe(t.Lvl, 1, CORE_MAX)); t.Uy = Safe(t.Uy, 0, 1e15); t.Lt = Safe(t.Lt, 0, 1e15); t.Pts = Math.Floor(Safe(t.Pts, 0, CORE_MAX));
             t.Day = Math.Floor(Safe(t.Day, 0, 1e9)); t.Secs = Safe(t.Secs, 0, SECONDS_PER_DAY); t.Refresh = Safe(t.Refresh, 0, 1e9);
@@ -198,7 +200,7 @@ namespace LacKiem.Sim
         /// <summary>
         /// Xử lý trọn một ngày theo thứ tự bắt buộc: việc mới có hiệu lực; 1 lương, chăm chỉ, tự cho ăn (linh dân không bao giờ bỏ đi); 2 hồi
         /// phục; 3 cây lớn, sâu bệnh, trộm; 4 linh dân làm việc (người lười biếng nghỉ), lên cấp; 5 lò đan; 6 nhật ký (cắt dòng cũ), ứng viên
-        /// làm mới mỗi 30 ngày
+        /// làm mới mỗi 30 ngày; ủy thác: đơn quá hạn bỏ, linh thú Giao hàng giao đơn kho đủ hàng (sau mọi bước làm ra hàng), đơn mới
         /// </summary>
         void TlDay()
         {
@@ -258,8 +260,8 @@ namespace LacKiem.Sim
                 }
             }
             // 4. Linh dân làm việc (người đang bị thương, nghỉ phép, lười biếng thì nghỉ), luyện tay nghề, mất chăm chỉ, lên cấp; chăn nuôi chỉ
-            // tính người có thể lực cao nhất
-            TlDisciple herder = null;
+            // tính người có thể lực cao nhất; giao hàng: con đầu tiên đang làm được, giao ở bước ủy thác cuối ngày
+            TlDisciple herder = null, courier = null;
             foreach (var d in t.Disciples)
             {
                 if (d.Hurt > 0) continue;
@@ -269,6 +271,7 @@ namespace LacKiem.Sim
                 else if (d.Job == "hai") TlHerb(d);
                 else if (d.Job == "nuoi" && (herder == null || d.Body > herder.Body)) herder = d;
                 else if (d.Job == "khai") TlMine(d);
+                else if (d.Job == "giao" && courier == null) courier = d;
                 TlPractice(d);
                 if (d.Job != "nghi") { d.Loyal = Math.Max(0, d.Loyal - (DILIGENT_WORK - TOA_DILIGENT * TlToaK("to"))); TlLevel(d); }
             }
@@ -299,8 +302,10 @@ namespace LacKiem.Sim
                 TlLog("detu", $"{d.Name} lăn ra ngủ, gọi không dậy. Cho ăn hay thưởng đan là chịu làm lại.");
                 Log($"Tiểu Thế Giới: linh thú {d.Name} lăn ra ngủ, không chịu làm việc. Cho ăn hay thưởng đan để nó dậy.", "bad");
             }
-            // Ủy thác: đơn quá hạn thì bỏ, còn chỗ thì cứ ORDER_GAP ngày thêm một đơn
+            // Ủy thác: đơn quá hạn thì bỏ; linh thú Giao hàng giao các đơn kho đủ hàng (sau thu hoạch, hái thuốc, nhặt sản vật, ra lò, nên hàng
+            // vừa vào kho được tính); còn chỗ thì cứ ORDER_GAP ngày thêm một đơn
             for (int i = t.Orders.Count - 1; i >= 0; i--) if (t.Day > t.Orders[i].Due) { TlLog("the_luc", $"Đơn ủy thác của {t.Orders[i].From} đã quá hạn."); t.Orders.RemoveAt(i); }
+            if (courier != null && t.AutoGive) TlAutoGive(courier);
             if (t.Orders.Count < TlOrderSlots() && t.Day >= t.OrderNext) { TlNewOrder(); t.OrderNext = t.Day + ORDER_GAP; }
             // Khách hư không: hết hạn thì đi, tới lượt thì ghé; thời tiết của ngày mới
             if (t.Merchant != null && t.Day >= t.Merchant.Until) { t.Merchant = null; TlLog("the_luc", "Khách hư không đã rời tiểu thế giới."); }
@@ -501,7 +506,8 @@ namespace LacKiem.Sim
             d.Wish = TlPick(kinds); d.WishDue = t.Day + WISH_DAYS; d.WishLast = t.Day; d.WishItem = null; d.WishN = 0;
             if (d.Wish == "dan") d.WishItem = TlPick(t.Recipes);
             else if (d.Wish == "tien") d.WishN = TlInt(WISH_COIN_MIN, WISH_COIN_MAX);
-            else if (d.Wish == "viec") { var js = new List<string>(); foreach (var j in JOBS) if (j.Id != d.Job && j.Id != "nghi") js.Add(j.Id); d.WishItem = TlPick(js); }
+            // Chưa xin làm Giao hàng (việc thêm 30/12/2026): tâm nguyện giữ như trước khi có việc này, chờ chủ dự án chốt
+            else if (d.Wish == "viec") { var js = new List<string>(); foreach (var j in JOBS) if (j.Id != d.Job && j.Id != "nghi" && j.Id != "giao") js.Add(j.Id); d.WishItem = TlPick(js); }
             TlLog("detu", $"{d.Name} có tâm nguyện: {TlWishText(d)}.");
         }
 
@@ -807,6 +813,8 @@ namespace LacKiem.Sim
         public void TlSetAutoBuy(bool on) { if (TL == null || TL.AutoBuy == on) return; TL.AutoBuy = on; TlTouch(); }
         /// <summary>Bật, tắt tự cho linh dân ăn khi chăm chỉ dưới AUTO_FEED_AT</summary>
         public void TlSetAutoFeed(bool on) { if (TL == null || TL.AutoFeed == on) return; TL.AutoFeed = on; TlTouch(); }
+        /// <summary>Bật, tắt linh thú tự giao đơn ủy thác (TlState.AutoGive)</summary>
+        public void TlSetAutoGive(bool on) { if (TL == null || TL.AutoGive == on) return; TL.AutoGive = on; TlTouch(); }
 
         /// <summary>Bón Linh Phì cho ô đang lớn hay đã chín: FERT_DAYS ngày tới cây tăng 2 ngày tuổi mỗi ngày; ô còn phì thì chưa bón thêm được</summary>
         public string TlFertilize(double plot)
@@ -1250,15 +1258,25 @@ namespace LacKiem.Sim
         {
             var w = TlWhy(); if (w != null) return w;
             var o = TL.Orders.Find(x => x.Id == id); if (o == null) return "Đơn này không còn.";
+            return TlOrderLack(o);
+        }
+
+        /// <summary>
+        /// Dòng hàng đầu tiên kho chưa đủ của đơn o ("Thiếu …: có x/y."); null là kho đủ cả đơn. Không xét điều kiện của người chơi, dùng
+        /// chung cho giao tay và linh thú giao
+        /// </summary>
+        string TlOrderLack(TlOrder o)
+        {
             foreach (var l in o.Lines) if (TlLineHave(l) < l.N) return $"Thiếu {OrderItemName(l.Kind, l.Item, (int)l.Min)}: có {Js.Grp(TlLineHave(l))}/{Js.Grp(l.N)}.";
             return null;
         }
 
-        /// <summary>Giao đơn ủy thác: lấy hàng đủ tiêu chuẩn từ bậc, phẩm thấp nhất được nhận, nhận nguyên khí và bản nguyên</summary>
-        public string TlOrderDo(double id)
+        /// <summary>
+        /// Phần lõi của việc giao đơn o (người gọi đã xét TlOrderLack): lấy hàng đủ tiêu chuẩn từ bậc, phẩm thấp nhất được nhận, nhận nguyên
+        /// khí và bản nguyên (theo cấp Bến), đơn mới chờ đủ ORDER_GAP ngày; trả bản nguyên đã nhận. Không dùng bộ sinh số
+        /// </summary>
+        double TlOrderGive(TlOrder o)
         {
-            var why = TlOrderWhy(id); if (why != null) return why;
-            var o = TL.Orders.Find(x => x.Id == id);
             foreach (var l in o.Lines)
             {
                 double left = l.N; int top = l.Kind == "sv" ? (int)l.Min + 1 : l.Kind == "herb" ? GRADES.Length : QUALS.Length;
@@ -1267,7 +1285,49 @@ namespace LacKiem.Sim
             double uy = TlOrderUy(o);
             TL.Orders.Remove(o); TL.Lt += o.Lt; TL.Uy += uy;
             TL.OrderNext = Math.Max(TL.OrderNext, TL.Day + ORDER_GAP);
+            return uy;
+        }
+
+        /// <summary>Giao đơn ủy thác: lấy hàng đủ tiêu chuẩn từ bậc, phẩm thấp nhất được nhận, nhận nguyên khí và bản nguyên</summary>
+        public string TlOrderDo(double id)
+        {
+            var why = TlOrderWhy(id); if (why != null) return why;
+            var o = TL.Orders.Find(x => x.Id == id); double uy = TlOrderGive(o);
             TlLog("the_luc", $"Giao xong đơn của {o.From}: {Js.Grp(o.Lt)} nguyên khí, bản nguyên +{Js.Grp(uy)}."); TlTouch(); return null;
+        }
+
+        /// <summary>
+        /// Linh thú Giao hàng d giao mọi đơn kho đủ hàng, đơn treo trước giao trước (cùng luật giao tay qua TlOrderGive), mỗi đơn một dòng
+        /// nhật ký kèm một dòng báo; gọi lúc qua ngày khi công tắc AutoGive bật và d làm việc hôm đó. Không dùng bộ sinh số
+        /// </summary>
+        void TlAutoGive(TlDisciple d)
+        {
+            foreach (var o in new List<TlOrder>(TL.Orders))
+            {
+                if (TlOrderLack(o) != null) continue;
+                double uy = TlOrderGive(o);
+                string m = $"{d.Name} giao xong đơn của {o.From}: {Js.Grp(o.Lt)} nguyên khí, bản nguyên +{Js.Grp(uy)}.";
+                TlLog("the_luc", m); Log("Tiểu Thế Giới: " + m, "good");
+            }
+        }
+
+        /// <summary>Linh thú làm Giao hàng (việc từ mai cũng tính) đang làm việc được, con đầu tiên theo thứ tự vào tổ; null là không có</summary>
+        public TlDisciple TlCourier()
+        {
+            if (TL == null) return null;
+            foreach (var d in TL.Disciples) if ((d.NextJob ?? d.Job) == "giao" && TlActive(d)) return d;
+            return null;
+        }
+
+        /// <summary>Lý do linh thú chưa tự giao đơn (dòng nhắc dưới công tắc ở Bến Hư Không); null là công tắc bật và có con Giao hàng đang làm được</summary>
+        public string TlAutoGiveWhy()
+        {
+            var w = TlWhy(); if (w != null) return w;
+            if (!TL.AutoGive) return "Linh thú tự giao đơn đang tắt.";
+            if (TlCourier() != null) return null;
+            var off = TL.Disciples.Find(d => (d.NextJob ?? d.Job) == "giao");
+            if (off == null) return "Chưa có linh thú nào làm Giao hàng. Giao việc này ở Tổ Linh Thú thì mỗi ngày tự giao đơn kho đủ hàng.";
+            return $"{off.Name} đang {(off.Loyal <= 0 ? "lười" : off.Hurt > 0 ? "bị thương" : "nghỉ phép")}, chưa giao đơn được.";
         }
 
         /// <summary>Từ chối một đơn: bỏ đơn, đơn mới vẫn chờ đủ ORDER_GAP ngày</summary>
