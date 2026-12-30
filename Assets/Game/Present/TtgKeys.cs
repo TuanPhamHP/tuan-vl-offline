@@ -62,11 +62,16 @@ namespace LacKiem.Present
         /// </summary>
         public static bool CoMipmap(string name, bool neoDay)
         {
+            // Tắt hẳn từ 30/12/2026: trên bản web, tranh có mipmap mà cỡ không phải lũy thừa của 2 không nén ASTC được (Unity để RGBA32), gói
+            // tranh-ttg lên 32,5 MiB, quá trần 25 MiB của Cloudflare. Bật lại khi agent thiết kế xuất tranh cỡ lũy thừa của 2 (luật dưới giữ để dùng lại)
+            if (!MIPMAP_WEB_OK) return false;
             if (!neoDay || name == null) return false;
             foreach (var p in KHONG_MIP) if (name.StartsWith(p, StringComparison.Ordinal)) return false;
             foreach (var c in TheLuc.CROPS) if (name.StartsWith("cay_" + c.Id + "_", StringComparison.Ordinal)) return false;
             return true;
         }
+        /// <summary>Tranh Pack2 xuất cỡ lũy thừa của 2 chưa (mipmap nén ASTC được trên WebGL); false thì không tranh nào bật mipmap</summary>
+        public const bool MIPMAP_WEB_OK = false;
         static readonly string[] KHONG_MIP = { "nen_", "map_", "trong_", "cudan_", "khach_", "thu_", "linhthu_", "do_", "mang_", "o_ruong", "cay_mam", "sau_benh" };
 
         /// <summary>Mọi khóa giao diện dùng</summary>

@@ -880,7 +880,8 @@ namespace LacKiem.EditorTools
         /// <summary>
         /// Tranh Tiểu Thế Giới bản 2 (Pack2, .meta do cong-cu/xuat-moi.py của agent thiết kế sinh với ASTC 8×8, tắt mipmap): giữ trần cỡ của gói
         /// xuất nhưng nén ASTC 6×6 như mọi texture web khác, vì 8×8 làm viền nâu đậm loang, vỡ khối khi màn khu phóng tranh 1,2 tới 2,3 lần và
-        /// map zoom 2,4 lần (30/12/2026); vật trong cảnh bật mipmap theo TtgKeys.CoMipmap. Xuất lại gói tranh thì lần nhập sau tự đặt lại
+        /// map zoom 2,4 lần (30/12/2026); mipmap theo TtgKeys.CoMipmap (đang tắt hẳn: tranh cỡ lẻ có mipmap không nén ASTC được trên WebGL, gói
+        /// quá 25 MiB). Xuất lại gói tranh thì lần nhập sau tự đặt lại
         /// </summary>
         static bool ApplyTtg(TextureImporter ti)
         {
