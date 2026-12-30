@@ -43,6 +43,12 @@ namespace LacKiem.Runtime
         /// phái, đưa nút lên): icon theo chế độ, tên chế độ bên dưới
         /// </summary>
         VisualElement pkBtn, pkRing; HudIcon pkArt; Label pkTxt; string pkShown;
+        /// <summary>
+        /// Nút Nga Mi Phật gia ngay sau nút PK (chủ dự án chốt 30/12/2026, docs/thiet-ke/buff-nga-mi.md): ấn phái Nga Mi dựng từ client JX2 trong
+        /// đế chung, tên bên dưới; bấm là nhận mọi buff Nga Mi đã học (Game.NgaMiBuff), chưa có Nga Mi thì mở tab Nga Mi để đặt tên. Ẩn khi
+        /// chưa bái sư; mờ khi chưa bấm được (lôi đài, Nga Mi chưa cầm kiếm, chưa học chiêu tăng sức), lý do ở tooltip và khi bấm
+        /// </summary>
+        VisualElement nmBtn, nmRing, nmArt; Label nmTxt; string nmShown = "\u0001";
         double xpV = -1, xpM = -1;
         readonly List<BuffIcon> buffIcons = new List<BuffIcon>();
         /// <summary>Tối đa icon trạng thái hiện cùng lúc (hai hàng trên màn dọc)</summary>
@@ -110,6 +116,17 @@ namespace LacKiem.Runtime
             pkBtn.AddManipulator(new Clickable(() => Panels?.Toggle("pk")));
             meBox.Add(pkBtn);
 
+            nmBtn = El(true); nmBtn.style.position = Position.Absolute; nmBtn.style.display = DisplayStyle.None;
+            nmRing = Pic("de_icon"); nmRing.style.position = Position.Absolute; nmBtn.Add(nmRing);
+            nmArt = El(); nmArt.style.position = Position.Absolute; nmArt.style.unityBackgroundScaleMode = ScaleMode.ScaleToFit;
+            var nmTex = UiIcons.Get("phai_ngami"); if (nmTex != null) nmArt.style.backgroundImage = new StyleBackground(nmTex);
+            nmBtn.Add(nmArt);
+            nmTxt = Lbl("Nga Mi Phật gia", 13, "#ffd6e4", true); nmTxt.style.position = Position.Absolute; nmTxt.style.whiteSpace = WhiteSpace.Normal;
+            nmTxt.style.unityTextAlign = TextAnchor.UpperCenter; nmTxt.style.unityTextOutlineColor = C("#2a1608"); nmTxt.style.unityTextOutlineWidth = 0.22f;
+            nmBtn.Add(nmTxt);
+            nmBtn.AddManipulator(new Clickable(NmClick));
+            meBox.Add(nmBtn);
+
             buffRow = El(); buffRow.style.position = Position.Absolute; buffRow.style.flexDirection = FlexDirection.Row; buffRow.style.flexWrap = Wrap.Wrap;
             buffRow.style.alignItems = Align.FlexStart;
             meBox.Add(buffRow);
@@ -168,6 +185,10 @@ namespace LacKiem.Runtime
             At(pkBtn, 490, 58, 70, 70);
             At(pkRing, 0, 0, 70, 70); At(pkArt, 4, 4, 62, 62);
             pkTxt.style.left = -34 * k; pkTxt.style.right = -34 * k; pkTxt.style.top = 70 * k; pkTxt.style.fontSize = Ft(15);
+            // Nút Nga Mi Phật gia sau nút PK, cùng cỡ, chừa chỗ cho tên chế độ PK tràn sang; tên xuống hai dòng để không đè tên chế độ PK
+            At(nmBtn, 612, 58, 70, 70);
+            At(nmRing, 0, 0, 70, 70); At(nmArt, 6, 6, 58, 58);
+            nmTxt.style.left = -14 * k; nmTxt.style.right = -14 * k; nmTxt.style.top = 70 * k; nmTxt.style.fontSize = Ft(15);
             buffS = t ? Mathf.Max(34, 40 * hk) : 34;
             buffRow.style.left = 132 * hk; buffRow.style.top = TopBottom + 2 * hk; buffRow.style.width = 6 * (buffS + 8) + 4;
             buffCap = BUFF_MAX;
@@ -187,8 +208,8 @@ namespace LacKiem.Runtime
         /// <summary>Màn dọc: mép dưới hàng icon trạng thái (icon và dòng giờ) nối bên phải khung người chơi</summary>
         float BuffBottom() => laidTall ? P(4) + buffS + Mathf.Round(10 * FONT_K) + 4 : 0;
 
-        /// <summary>Mép phải khung người chơi (cả nút PK), đơn vị mockup chưa nhân TOP_K</summary>
-        const float PK_RIGHT = 600;
+        /// <summary>Mép phải khung người chơi (cả nút PK và nút Nga Mi Phật gia), đơn vị mockup chưa nhân TOP_K</summary>
+        const float PK_RIGHT = 710;
         /// <summary>Mép phải khung người chơi tính bằng đơn vị HUD; HudLayout dùng để đặt khung mục tiêu</summary>
         float TopRight => PK_RIGHT * TOP_K * hk;
 
@@ -203,6 +224,27 @@ namespace LacKiem.Runtime
             pkArt.Kind = "pk_" + (mode == "baoho" ? "luyen" : mode); pkArt.Paint(C(col), C("#fff3d6"));
         }
 
+        /// <summary>
+        /// Nút Nga Mi Phật gia: hiện khi đã bái sư; mờ khi chưa bấm được, lý do ở tooltip. Chỉ ghi style khi trạng thái đổi (10 lần mỗi giây)
+        /// </summary>
+        void UpdateNm(Game g)
+        {
+            string why = g.NmShown ? g.NmBuffWhy() ?? "" : null;
+            if (why == nmShown) return; nmShown = why;
+            nmBtn.style.display = why == null ? DisplayStyle.None : DisplayStyle.Flex;
+            if (why == null) return;
+            bool ok = why.Length == 0;
+            nmBtn.style.opacity = ok ? 1f : 0.55f;
+            nmBtn.tooltip = ok ? "Nga Mi Phật gia: nhận mọi buff Nga Mi đã học" : "Nga Mi Phật gia: " + why;
+        }
+        /// <summary>Bấm nút Nga Mi Phật gia: chưa có Nga Mi thì mở tab Nga Mi để đặt tên; không buff được thì báo lý do</summary>
+        void NmClick()
+        {
+            var g = app?.G; if (g == null) return;
+            if (g.NmChar == null) { Panels?.Open("ngami"); var w = g.NmBuffWhy(); if (w != null) Toast(w); return; }
+            var why = g.NgaMiBuff(); if (why != null) Toast(why);
+        }
+
         void SizeBuff(BuffIcon ic)
         {
             Size(ic.Box, buffS, buffS); ic.Glyph.style.fontSize = Mathf.Round(buffS * 0.36f);
@@ -214,7 +256,7 @@ namespace LacKiem.Runtime
         {
             var c = g.C; var p = g.Player;
             hp.Set(p.Hp, p.St.HpMax); mp.Set(p.Mp, p.St.MpMax);
-            UpdatePk(g);
+            UpdatePk(g); UpdateNm(g);
             double xv = c.Lvl >= World.LEVEL_MAX ? 1 : c.Xp, xm = c.Lvl >= World.LEVEL_MAX ? 1 : World.XpNeed(c.Lvl, c.Rebirth);
             if (xv != xpV || xm != xpM) { xpV = xv; xpM = xm; xpFill.style.width = Length.Percent(Mathf.Clamp01((float)(xv / Math.Max(1, xm))) * 100); }
             double sv = Math.Floor(g.StaminaNow), sm = g.StaminaMax;

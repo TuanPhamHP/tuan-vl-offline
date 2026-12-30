@@ -37,7 +37,7 @@ namespace LacKiem.Runtime.UI
         /// <summary>Dòng tâm pháp tính bằng điểm (JX2 ghi số điểm), không phải phần trăm</summary>
         static readonly HashSet<string> PASSIVE_PTS = new HashSet<string> { "dmg", "pdef", "mdef", "accR", "parmor", "marmor" };
 
-        public override void OnOpen(Game g) { scroll = null; rev = g.Rev; sig = Sig(g); }
+        public override void OnOpen(Game g) { scroll = null; rev = g.Rev; sig = Nm ? SigNm(g) : Sig(g); }
 
         static double Sig(Game g)
         {
@@ -49,15 +49,16 @@ namespace LacKiem.Runtime.UI
         public override void Frame(Game g)
         {
             if (tab == 1) { BookFrame(g); if (g.Rev == rev) return; rev = g.Rev; Host.Refresh(); return; }
+            if (Nm) { if (g.Rev == rev) return; rev = g.Rev; double sn = SigNm(g); if (sn != sig) { sig = sn; Host.Refresh(); } return; }
             if (g.Rev == rev) return; rev = g.Rev;
             double s = Sig(g); if (s != sig) { sig = s; Host.Refresh(); }
         }
 
-        /// <summary>Tab đang mở: 0 Võ công, 1 Mật tịch (Mật Tịch JX2 là tab của bảng Kỹ năng như JX2)</summary>
+        /// <summary>Tab đang mở: 0 Võ công, 1 Mật tịch (Mật Tịch JX2 là tab của bảng Kỹ năng như JX2), 2 Võ công của Nga Mi buff (SkillsPanel.NgaMi.cs)</summary>
         static int tab;
         /// <summary>Công cụ chụp (DevShot "mattich") mở sẵn tab Mật tịch</summary>
         public static int DevTab { set => tab = value; }
-        static readonly string[] TABS = { "Võ công", "Mật tịch" };
+        static readonly string[] TABS = { "Võ công", "Mật tịch", "Võ công (Nga Mi buff)" };
 
         /// <summary>Chiêu đang xem chi tiết (giữ qua các lần dựng lại)</summary>
         static string sel;
@@ -82,23 +83,31 @@ namespace LacKiem.Runtime.UI
         /// </summary>
         public override void Render(Game g)
         {
-            var c = g.C; var keep = scroll?.scrollOffset ?? Vector2.zero;
-            if (Jx2Books.Loaded) Body.Add(UiB.Tabs(TABS, tab, i => { if (tab != i) { tab = i; scroll = null; Host.Refresh(); } }));
-            else tab = 0;
+            var keep = scroll?.scrollOffset ?? Vector2.zero;
+            // Tab hiện được: Võ công luôn có, Mật tịch khi đã nạp bảng sách JX2, Võ công (Nga Mi buff) khi đã bái sư (Game.NmShown)
+            var ids = new List<int> { 0 }; if (Jx2Books.Loaded) ids.Add(1); if (g.NmShown) ids.Add(2);
+            if (!ids.Contains(tab)) tab = 0;
+            if (ids.Count > 1) Body.Add(UiB.Tabs(ids.ConvertAll(i => TABS[i]).ToArray(), ids.IndexOf(tab), i => { int t = ids[i]; if (tab != t) { tab = t; scroll = null; sel = null; Host.Refresh(); } }));
             if (tab == 1) { RenderBook(g, keep); return; }
-            var head = Row(true); head.style.justifyContent = Justify.SpaceBetween; head.style.marginBottom = 6;
-            var br = Skills.Branch(c.Sect, c.Branch);
-            head.Add(Lbl(Skills.SECTS[c.Sect].Name + (br != null ? $", {br.Name}" : ""), 16, "#e8c46a", true));
-            if (br == null) head.Add(Lbl($"{Fmt.Num(c.SkillPts)} điểm võ công", 16, c.SkillPts > 0 ? UiB.Good : "#f6ead0", true));
-            else head.Add(Lbl($"Kinh nghiệm đang tích {Fmt.Num(c.Xp)}, tiền {Fmt.Money(c.Money)}", 14, "#f6ead0"));
-            Body.Add(head);
-            // Bộ chiêu sư phụ dạy, rồi chiêu mật tịch đang có theo số thành của cuốn đang mang, kể cả chiêu chung route 0 của cuốn phổ thông.
-            // Tâm pháp của cuốn có chiêu chủ động không thành ô riêng: gộp vào thẻ chiêu chủ động ở khối "Hiệu quả vĩnh viễn" như client JX2
-            var all = g.MySkills; var bks = g.BookSkills; bool bact = bks.Exists(x => x.Kind != "passive");
-            foreach (var bs in bks) if (!(bact && bs.Kind == "passive")) all.Add(bs);
-            // Kỹ năng huyệt cuối mạch Kinh mạch đã thông (Data/KinhMach.SKILL_DEFS)
-            all.AddRange(g.KmSkills);
-            if (Skills.NeedBranch(c.Sect, c.Branch) || all.Count == 0) { Body.Add(UiB.Note("Chưa chọn nhánh. Chọn nhánh ở bảng giữa màn hình để học võ công.")); scroll = null; return; }
+            List<SkillDef> all;
+            if (Nm) { if ((all = NmHead(g)) == null) { scroll = null; return; } }
+            else
+            {
+                var c = g.C;
+                var head = Row(true); head.style.justifyContent = Justify.SpaceBetween; head.style.marginBottom = 6;
+                var br = Skills.Branch(c.Sect, c.Branch);
+                head.Add(Lbl(Skills.SECTS[c.Sect].Name + (br != null ? $", {br.Name}" : ""), 16, "#e8c46a", true));
+                if (br == null) head.Add(Lbl($"{Fmt.Num(c.SkillPts)} điểm võ công", 16, c.SkillPts > 0 ? UiB.Good : "#f6ead0", true));
+                else head.Add(Lbl($"Kinh nghiệm đang tích {Fmt.Num(c.Xp)}, tiền {Fmt.Money(c.Money)}", 14, "#f6ead0"));
+                Body.Add(head);
+                // Bộ chiêu sư phụ dạy, rồi chiêu mật tịch đang có theo số thành của cuốn đang mang, kể cả chiêu chung route 0 của cuốn phổ thông.
+                // Tâm pháp của cuốn có chiêu chủ động không thành ô riêng: gộp vào thẻ chiêu chủ động ở khối "Hiệu quả vĩnh viễn" như client JX2
+                all = g.MySkills; var bks = g.BookSkills; bool bact = bks.Exists(x => x.Kind != "passive");
+                foreach (var bs in bks) if (!(bact && bs.Kind == "passive")) all.Add(bs);
+                // Kỹ năng huyệt cuối mạch Kinh mạch đã thông (Data/KinhMach.SKILL_DEFS)
+                all.AddRange(g.KmSkills);
+                if (Skills.NeedBranch(c.Sect, c.Branch) || all.Count == 0) { Body.Add(UiB.Note("Chưa chọn nhánh. Chọn nhánh ở bảng giữa màn hình để học võ công.")); scroll = null; return; }
+            }
             if (sel == null || !all.Exists(x => x.Id == sel)) sel = all[0].Id;
 
             // Màn dọc: lưới chiêu ở trên, chi tiết chiêu đang chọn ở dưới
@@ -109,7 +118,7 @@ namespace LacKiem.Runtime.UI
             grid.style.flexDirection = FlexDirection.Row; grid.style.flexWrap = Wrap.Wrap; grid.style.width = 5 * (CELL + GAP) + 18 + GAP; grid.style.flexShrink = 0;
             grid.style.backgroundColor = C("#0e0a08", 0.75f); Radius(grid, 6); Border(grid, "#c9a24a", 0.45f);
             grid.style.paddingLeft = grid.style.paddingTop = 8; grid.style.paddingRight = grid.style.paddingBottom = 8; grid.style.marginRight = 12;
-            if (c.Sect == "vodang") ElemGrid(g, grid, all); else foreach (var s in all) grid.Add(Cell(g, s));
+            if (Who(g).Sect == "vodang") ElemGrid(g, grid, all); else foreach (var s in all) grid.Add(Cell(g, s));
             wrap.Add(grid);
             // Chi tiết chiêu đang chọn
             if (Tall) { grid.style.marginRight = 0; grid.style.marginBottom = 8; grid.style.alignSelf = Align.Center; }
@@ -163,7 +172,7 @@ namespace LacKiem.Runtime.UI
         /// <summary>Một ô trong lưới: hình chiêu (thiếu tranh thì ô màu có hai chữ đầu), số cấp vàng ở góc, viền vàng khi đang chọn</summary>
         VisualElement Cell(Game g, SkillDef s)
         {
-            double lv = g.C.Skills[s.Id]; bool on = s.Id == sel, can = Skills.IsNew(s) ? g.LearnWhy(s.Id) == null : g.CanLearn(s.Id);
+            double lv = Who(g).Skills[s.Id]; bool on = s.Id == sel, can = Skills.IsNew(s) ? WhyOf(g, s.Id) == null : g.CanLearn(s.Id);
             var e = new VisualElement { pickingMode = PickingMode.Position };
             e.style.width = CELL; e.style.height = CELL; e.style.marginRight = GAP; e.style.marginBottom = GAP; Radius(e, Sheet ? 6 : 8);
             var tex = IconArt.Skill(s.Id);
@@ -190,7 +199,7 @@ namespace LacKiem.Runtime.UI
 
         void Detail(Game g, SkillDef s)
         {
-            var c = g.C; double lv = c.Skills[s.Id], need = Skills.NeedLvl(s, lv + 1), max = Skills.MaxLv(s); bool nw = Skills.IsNew(s);
+            var c = Who(g); double lv = c.Skills[s.Id], need = Skills.NeedLvl(s, lv + 1), max = Skills.MaxLv(s); bool nw = Skills.IsNew(s);
             var top = Row(); top.style.alignItems = Align.Center; top.style.marginBottom = 6;
             var icon = new VisualElement { pickingMode = PickingMode.Ignore }; icon.style.width = 72; icon.style.height = 72; icon.style.flexShrink = 0; icon.style.marginRight = 10; Radius(icon, 8);
             var tex = IconArt.Skill(s.Id);
@@ -212,12 +221,12 @@ namespace LacKiem.Runtime.UI
             if (!string.IsNullOrEmpty(s.Note)) scroll.Add(Lbl("Khác JX2: " + s.Note, 13, UiB.Dim));
             var eff = new VisualElement { pickingMode = PickingMode.Ignore }; eff.style.marginTop = 6;
             // Phần theo tiềm năng trong mô tả JX2 tính bằng tiềm năng hiện có của nhân vật (cả phần cộng thêm từ đồ, như bảng Nhân vật)
-            var pts = g.Player?.St?.Pts;
+            var pts = Nm ? g.NmStats()?.Pts : g.Player?.St?.Pts;
             Func<string, double> pf = k => { int i = Array.IndexOf(Attrs.ATTR_IDS, k); return pts != null && i >= 0 && i < pts.Length ? pts[i] : 0; };
             // Sát thương tính sẵn cạnh phần trăm lực đánh (chủ dự án 25/12/2026): lực đánh hiện có của nhân vật × phần trăm + phần cộng thẳng,
             // trước chí mạng, ngũ hành và phòng thủ của mục tiêu
             Func<double, double, string> df = null;
-            if (g.Player?.St != null)
+            if (g.Player?.St != null && !Nm)
             {
                 var (alo, ahi) = g.AtkSpan(s);
                 df = (x, z) => { double a = Math.Floor(alo * x + z), b = Math.Floor(ahi * x + z); return a == b ? Fmt.Num(a) : Fmt.Num(a) + "–" + Fmt.Num(b); };
@@ -231,9 +240,10 @@ namespace LacKiem.Runtime.UI
                 var h = Lbl("Cấp kế tiếp", 14, D_UP, true); h.style.marginTop = 8; scroll.Add(h);
                 foreach (var line in MetaParts(s, lv + 1, pf, df)) scroll.Add(Lbl(Num(Cap(line)), 13, D_TEXT));
             }
-            var hk = lv > 0 ? g.KeyFor(s.Id) : null; if (hk != null) scroll.Add(UiB.Note($"Phím tắt {hk}", 12, "#ffd75a"));
+            var hk = lv > 0 && !Nm ? g.KeyFor(s.Id) : null; if (hk != null) scroll.Add(UiB.Note($"Phím tắt {hk}", 12, "#ffd75a"));
+            if (Nm) NmNote(s);
             // Chỉnh số liệu chiêu này (Game.JueNote): yếu quyết đang khảm ở cuốn đang mang (đợt MT2), dòng bộ châu, Chân Võ, dòng chỉnh chiêu của đồ
-            var jn = lv > 0 ? g.JueNote(s.Id) : null; if (jn != null) scroll.Add(UiB.Note("Chiêu đang được chỉnh bởi yếu quyết, đồ đang mặc, châu: " + jn + ".", 12, UiB.Good));
+            var jn = lv > 0 && !Nm ? g.JueNote(s.Id) : null; if (jn != null) scroll.Add(UiB.Note("Chiêu đang được chỉnh bởi yếu quyết, đồ đang mặc, châu: " + jn + ".", 12, UiB.Good));
 
             // Dòng "Yêu cầu" (docs/thiet-ke/giao-dien/diem-va-tui.md mục 7.2): hai ô ghép Cấp | D.Vọng, vế đạt màu xanh, chưa đạt màu đỏ,
             // không ghi số còn thiếu; chiêu không đòi danh vọng chỉ hiện vế Cấp
@@ -267,22 +277,24 @@ namespace LacKiem.Runtime.UI
             }
             else if (lv >= max) acts.Add(Lbl("Đã luyện tới cấp cao nhất  ", 14, UiB.Gold, true));
             // Chiêu trấn phái cấp 6–10: luyện bằng số lần tung, 100 điểm mỗi cấp (Sim/Game.SatKhi.cs)
-            else if (nw && g.SkPracticing(s.Id))
+            // Nga Mi không ra trận: chiêu trấn phái dừng ở cấp luyện bằng số lần tung, sách trấn phái (Game.NmLearnWhy "luyen", "tran")
+            else if (nw && Nm && (WhyOf(g, s.Id) == "luyen" || WhyOf(g, s.Id) == "tran")) acts.Add(UiB.Note("Nga Mi không ra trận nên chiêu trấn phái dừng ở cấp này.  ", 12, UiB.Dim));
+            else if (nw && !Nm && g.SkPracticing(s.Id))
             {
                 double pr = g.SkPractice(s.Id), nl = Skills.NeedLvl(s, lv + 1);
                 string tail = pr >= SatKhi.PRACTICE && c.Lvl < nl ? $" Đã đủ điểm, lên cấp khi nhân vật đạt cấp {Js.Grp(nl)}." : "";
                 acts.Add(UiB.Note($"Cấp {Js.Grp(SatKhi.PRACTICE_FROM + 1)} tới {Js.Grp(SatKhi.PRACTICE_TO)} luyện bằng số lần tung, mỗi lần tung được 1 điểm luyện. Điểm luyện {Js.Grp(pr)}/{Js.Grp(SatKhi.PRACTICE)}.{tail}  ", 12, UiB.Dim));
             }
             // Chiêu trấn phái từ cấp 10: lên nhờ thành của sách trấn phái ở ô mật tịch phụ (Data/TranPhai.cs)
-            else if (nw && TranPhai.IsTranSkill(s.Id) && lv >= TranPhai.ULT_LEARN)
+            else if (nw && !Nm && TranPhai.IsTranSkill(s.Id) && lv >= TranPhai.ULT_LEARN)
             {
                 double tb = g.TranBonus(s.Id);
                 acts.Add(UiB.Note(TranPhai.SAY_LEARN + (tb > 0 ? $" Sách trấn phái đang cộng {Fmt.Num(tb)} cấp." : " Mang sách trấn phái ở ô mật tịch phụ, mỗi thành cộng một cấp.") + "  ", 12, tb > 0 ? UiB.Good : UiB.Dim));
             }
             else if (nw)
             {
-                var why = g.LearnWhy(s.Id); var k = g.LearnCost(s.Id); bool ok = why == null;
-                acts.Add(UiB.On(Btn(lv > 0 ? "Lên cấp" : "Học", () => { if (g.Learn(s.Id)) { sig = -1; Host.Refresh(); } }, ok ? "#5a3a18" : "#3a2a1a"), ok));
+                var why = WhyOf(g, s.Id); var k = CostOf(g, s.Id); bool ok = why == null;
+                acts.Add(UiB.On(Btn(lv > 0 ? "Lên cấp" : "Học", () => { if (LearnOf(g, s.Id)) { sig = -1; Host.Refresh(); } }, ok ? "#5a3a18" : "#3a2a1a"), ok));
                 if (why == "lvl") acts.Add(UiB.Note($"  Cần cấp {Fmt.Num(need)}  ", 12, UiB.Bad));
                 else if (why == "req" && s.Req != null)
                 {
@@ -292,7 +304,7 @@ namespace LacKiem.Runtime.UI
                 }
                 // Thiếu danh vọng (võ công cấp 55 cần 3.000, cấp 80 cần 10.000 như server): "Cần 3.000 danh vọng, đang có 455."
                 else if (why == "fame") acts.Add(UiB.Note($"  {g.FameWhy(s)}  ", 12, UiB.Bad));
-                else if (lv > 0) acts.Add(UiB.Note($"  {Fmt.Num(k.Xp)} kinh nghiệm, {Fmt.Money(k.Money)}  ", 12, ok ? "#d8cfbe" : UiB.Bad));
+                else if (lv > 0) acts.Add(UiB.Note($"  {Fmt.Num(k.Xp)} kinh nghiệm{(Nm ? " của Nga Mi" : "")}, {Fmt.Money(k.Money)}  ", 12, ok ? "#d8cfbe" : UiB.Bad));
             }
             else
             {
@@ -301,7 +313,7 @@ namespace LacKiem.Runtime.UI
                 if (!ok && (c.Lvl < need || g.FameOk(s))) acts.Add(UiB.Note(c.Lvl < need ? $"  Cần cấp {Fmt.Num(need)}  " : "  Hết điểm võ công  ", 12, UiB.Bad));
             }
             // Chiêu chủ động đã học: dùng thử ngay, hoặc đặt vào ô chuột trái, phải của cụm chiêu
-            if (lv > 0 && s.Kind != "passive")
+            if (lv > 0 && s.Kind != "passive" && !Nm)
             {
                 var id = s.Id; void Gap(VisualElement b) { b.style.marginLeft = 6; }
                 var u = Btn("Dùng", () => App.UseSkillId(id), "#1f3a4a", 13); Gap(u); acts.Add(u);
@@ -330,7 +342,7 @@ namespace LacKiem.Runtime.UI
         void UpBlocks(Game g, SkillDef s0, double lv)
         {
             var s = Skills.At(s0, lv); if (s.Ups == null || s.Ups.Length == 0) return;
-            var st = g.Player.St;
+            var st = Nm ? g.NmStats() : g.Player.St; if (st == null) return;
             for (int i = 0; i < s.Ups.Length; i++)
             {
                 var u = s.Ups[i]; double p = u.At(lv) + (i == 0 ? st.Tier2 : st.Tier3);

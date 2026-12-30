@@ -388,6 +388,48 @@ namespace LacKiem.Runtime
         /// Dựng cảnh Kim Xà để chụp (docs/thiet-ke/kim-xa.md): cấp 70; "char_kx" mặc ba món 1 sao (RNG cố định để ảnh lặp lại được), "bag_kx"
         /// đặt một món chưa khóa vào ô đầu Túi đồ, "shop_kx" đủ linh thạch và mở Ngự Các ở mục của Túi Kim Xà. Trả mã bảng cần mở
         /// </summary>
+        /// <summary>
+        /// Dựng cảnh Nga Mi buff để chụp (DevShot "ngami…", "skills_nm", "bag_nm"): thoát Thử võ công, nhân vật chính Dương Gia cấp 60; Nga Mi
+        /// "Tiểu Nga" cấp 50 (lên bằng kinh nghiệm như thật nên điểm tiềm năng đúng bảng), tiềm năng dồn Nội Công rồi Thể Chất, học các chiêu tăng
+        /// sức, mặc áo, mão, trang sức gieo theo Nga Mi; Túi đồ có thêm áo, hạ y cho Nga Mi. Trả id bảng cần mở
+        /// </summary>
+        static string NmSeed(LacKiem.Sim.Game g, string pid, bool pick)
+        {
+            g.EndTest(); if (g.C.Sect == "tanthu" || string.IsNullOrEmpty(g.C.Branch)) g.TestBoost("duonggia");
+            if (g.C.Lvl < 60) { g.C.Lvl = 60; g.Refresh(); }
+            g.C.Fame = Math.Max(g.C.Fame, 5000); g.C.Money = Math.Max(g.C.Money, 5e6);
+            if (pid == "ngami0") { g.C.NgaMi = null; g.Rev++; return "ngami"; }
+            if (g.C.NgaMi == null) g.NmCreate("Tiểu Nga");
+            var nm = g.C.NgaMi; if (nm == null) return "ngami";
+            for (int i = 0; i < 80 && nm.Lvl < 50; i++) g.NmGainXp(LacKiem.Data.World.XpNeed(nm.Lvl, 0) - nm.Xp);
+            if (nm.AttrPts > 0) { g.NmAddAttr("noinang", Math.Floor(nm.AttrPts * 0.6)); g.NmAddAttr("thechat", nm.AttrPts); }
+            foreach (var kv in new[] { ("jx75", 5.0), ("jx76", 4.0), ("jx78", 3.0), ("jx79", 3.0), ("jx80", 5.0), ("jx81", 3.0), ("jx83", 3.0), ("jx85", 2.0), ("jx86", 1.0), ("jx87", 1.0) })
+                if (nm.Skills[kv.Item1] < kv.Item2) nm.Skills[kv.Item1] = kv.Item2;
+            var rng = new LacKiem.Core.Rng(0x4e6d + g.C.NextId);
+            LacKiem.Core.Item Mk(string slot, double q) { var it = LacKiem.Sim.Items.MakeItem(rng, g.C.NextId++, NgaMi.SECT, 45, q, slot); LacKiem.Sim.Items.ApplyJx2(it, NgaMi.GENDER, NgaMi.BRANCH, true); return it; }
+            foreach (var (sl, q) in new[] { ("armor", 2.0), ("helm", 1.0), ("ring", 3.0) })
+            {
+                if (nm.Equip[sl] != null) continue; var it = Mk(sl, q);
+                if (LacKiem.Sim.Chars.BagFull(g.C)) g.C.Bag.RemoveAt(g.C.Bag.Count - 1);
+                g.C.Bag.Add(it); var w = g.NmEquip(it); if (w != null) Debug.Log("[LK hud] Nga Mi không mặc được " + LacKiem.Sim.Items.ItemName(it) + ": " + w);
+            }
+            foreach (var (sl, q) in new[] { ("pants", 3.0), ("armor", 4.0) })
+            {
+                if (LacKiem.Sim.Chars.BagFull(g.C)) g.C.Bag.RemoveAt(g.C.Bag.Count - 1);
+                g.C.Bag.Insert(0, Mk(sl, q));
+            }
+            g.Rev++;
+            if (pid != "ngami0" && g.NgaMiBuff() is string why) Debug.Log("[LK hud] Nga Mi chưa buff được: " + why);
+            if (pid == "skills_nm") { LacKiem.Runtime.UI.SkillsPanel.DevTab = 2; LacKiem.Runtime.UI.SkillsPanel.Focus("jx86"); return "skills"; }
+            if (pid == "bag_nm") { LacKiem.Runtime.UI.BagPanel.DevPickFirst = true; return "bag"; }
+            if (pick) LacKiem.Runtime.UI.NgaMiPanel.DevSel = "armor";
+            if (pid == "ngami_buff") LacKiem.Runtime.UI.NgaMiPanel.DevTab = "buff";
+            if (pid == "ngami_stat") LacKiem.Runtime.UI.NgaMiPanel.DevTab = "stat";
+            // "ngami_hud": không mở bảng, soi nút Nga Mi Phật gia cạnh nút PK và hàng icon buff Nga Mi
+            if (pid == "ngami_hud") return "hud_only";
+            return "ngami";
+        }
+
         static string KxSeed(LacKiem.Sim.Game g, string shot, bool pick)
         {
             var c = g.C; c.Lvl = 70; g.Refresh();
@@ -1142,6 +1184,11 @@ namespace LacKiem.Runtime
                         if (vn != null) { g.Player.X = vn.X; g.Player.Y = vn.Y + 1; }
                         pid = VsSeed(g, shotTag, pick);
                     }
+                    // Nga Mi buff (docs/thiet-ke/buff-nga-mi.md, NmSeed): "ngami0" tab Nga Mi khi chưa tạo (ô đặt tên); "ngami" đã có Nga Mi cấp 50 học đủ
+                    // chiêu tăng sức, mặc vài món, vừa bấm nút buff (soi nút trên HUD, hàng icon trạng thái); "ngami+" chọn sẵn ô áo (thẻ món đang mặc và
+                    // các món trong Túi đồ hợp ô); "ngami_buff", "ngami_stat" mở tab Buff, Thuộc tính; "skills_nm" bảng Võ công tab Nga Mi; "bag_nm" Túi đồ mở
+                    // thẻ một món Nga Mi mặc được (nút Mặc cho Nga Mi); "ngami_hud" chỉ HUD (nút Nga Mi Phật gia, hàng icon buff)
+                    if (pid.StartsWith("ngami", StringComparison.Ordinal) || pid == "skills_nm" || pid == "bag_nm") { shotTag = pid + (pick ? "_chon" : ""); pid = NmSeed(g, pid, pick); }
                     // Thương Hải Châu: "pearl", "pearl_bo", "pearl_id", "pearl_ql", "pearl_tach", "pearl_gt" dựng sẵn châu rồi mở bảng ở tab tương ứng
                     if (pid.StartsWith("pearl", StringComparison.Ordinal)) { shotTag = pid; LacKiem.Runtime.UI.PearlPanel.DevSeed(g, pid); pid = "pearl"; }
                     // Bảng Kinh mạch: "kinhmach_moi", "kinhmach_vt", "kinhmach_tay", "kinhmach_canh" dựng sẵn cảnh giới, huyệt rồi mở bảng (KinhMachPanel.DevSeed)

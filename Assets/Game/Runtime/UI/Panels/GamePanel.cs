@@ -29,6 +29,13 @@ namespace LacKiem.Runtime.UI
         public virtual string Companion => null;
         /// <summary>Bảng kèm đặt bên trái bảng này.</summary>
         public virtual bool CompanionFirst => false;
+        /// <summary>
+        /// Trong tờ: nhóm bảng gộp thành hàng tab theo thứ tự này (Nhân vật, Túi đồ, Nga Mi), thay cho cặp bảng chính và bảng kèm; null là theo
+        /// Companion. Bảng trong nhóm chỉ hiện tab khi InGroup
+        /// </summary>
+        public virtual string[] SheetGroup => null;
+        /// <summary>Bảng có tab trong nhóm SheetGroup lúc này không (tab Nga Mi chỉ hiện khi đã bái sư)</summary>
+        public virtual bool InGroup(Game g) => true;
         /// <summary>Khung theo token mới (nền tối, viền và tiêu đề màu nhấn của phái); bảng chưa chuyển giữ khung nâu cũ.</summary>
         public virtual bool Themed => false;
         /// <summary>Trong tờ (điện thoại): thân là khối lấp đầy chiều cao tờ, bảng tự chia cột cuộn riêng; false thì thân là vùng cuộn chung.</summary>

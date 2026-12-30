@@ -144,6 +144,21 @@ namespace LacKiem.Runtime
                 return portrait;
             }
         }
+        Portrait3D nmPortrait; bool nmPortraitTried;
+        /// <summary>
+        /// Chân dung 3D cho tab Nga Mi (nữ, Data/NgaMi.GENDER), dựng lần đầu khi cần; cùng chỗ đặt, cùng layer với Portrait nên mỗi lúc chỉ bật
+        /// một cái (bảng mở thì tắt cái kia). null khi không có HeroKit
+        /// </summary>
+        public Portrait3D NmPortrait
+        {
+            get
+            {
+                if (!nmPortraitTried) { nmPortraitTried = true; nmPortrait = Portrait3D.Create(transform, LacKiem.Data.NgaMi.GENDER); }
+                return nmPortrait;
+            }
+        }
+        /// <summary>Chân dung Nga Mi nếu đã dựng (tắt mà không dựng mới)</summary>
+        public Portrait3D NmPortraitBuilt => nmPortrait;
 
         /// <summary>Dựng lại nhân vật chính, binh khí bay và chân dung theo bộ model đang chọn (công tắc model thử nghiệm trong Cài đặt)</summary>
         public void RebuildHero()
@@ -152,6 +167,8 @@ namespace LacKiem.Runtime
             if (hero != null) Destroy(hero.gameObject);
             if (portrait != null) Destroy(portrait.gameObject);
             portrait = null; portraitTried = false;
+            if (nmPortrait != null) Destroy(nmPortrait.gameObject);
+            nmPortrait = null; nmPortraitTried = false;
             hero = Hero3D.Create(transform, app.G.C.Gender);
             weapon = hero != null ? FlyingWeapon.Create(transform, hero) : null;
         }

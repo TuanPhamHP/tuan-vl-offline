@@ -19,6 +19,11 @@ namespace LacKiem.Runtime.UI
 
         /// <summary>Hệ số chiều cao tranh lớn trong thẻ đồ; bảng dạng tờ (điện thoại) hạ xuống để chỉ số lên màn đầu, dựng xong đặt lại 1</summary>
         public static float ArtScale = 1;
+        /// <summary>
+        /// Nhân vật mà thẻ đồ, ô trang bị xét điều kiện mặc, hiệu lực, độ hợp dòng (null là nhân vật chính g.C); tab Nga Mi đặt Nga Mi trong
+        /// lúc dựng rồi trả về null (try/finally), như ArtScale
+        /// </summary>
+        public static LacKiem.Sim.Char Who;
 
         /// <summary>Phần trăm kiểu Việt: 12,5%</summary>
         public static string Pct(double v) => Js.Fixed(v * 100, 1).Replace('.', ',') + "%";
@@ -416,7 +421,7 @@ namespace LacKiem.Runtime.UI
         /// </summary>
         public static VisualElement Card(Game g, Item it, string head, bool compact, bool hasCmp, Item cmp, double? power, float width, params VisualElement[] acts)
         {
-            var c = g.C; var tone = Theme.Cur; string why = Chars.InactiveWhy(c, it); var look = Items.ItemLook(it);
+            var c = Who ?? g.C; var tone = Theme.Cur; string why = Chars.InactiveWhy(c, it); var look = Items.ItemLook(it);
             string qh = Theme.QHex(it.Q);
             // Món JX2: icon gốc 36 px, tên, yêu cầu và thuyết minh theo mẫu (Data/Jx2Items)
             var jx = Jx2Items.Get(it.T);
@@ -478,7 +483,7 @@ namespace LacKiem.Runtime.UI
 
         static void CardLines(Game g, Item it, VisualElement box, bool compact, bool hasCmp, Item cmp, double? power)
         {
-            var c = g.C; var tone = Theme.Cur; string why = Chars.InactiveWhy(c, it); var look = Items.ItemLook(it);
+            var c = Who ?? g.C; var tone = Theme.Cur; string why = Chars.InactiveWhy(c, it); var look = Items.ItemLook(it);
             var jx = Jx2Items.Get(it.T); var vs = VanSuc.Piece(it.T);
             // 3, 4. Loại, điều kiện mặc, chỉ số gốc
             var kx = KimXa.Piece(it.T); var reqs = Chars.EquipReqs(c, it);
@@ -658,7 +663,7 @@ namespace LacKiem.Runtime.UI
         /// <summary>Ô đồ trong lưới: tranh 128 trong viền màu phẩm chất, tam giác xanh mạnh hơn, ! chưa có hiệu lực, +n cường hóa ở góc</summary>
         public static Button Cell(Game g, Item it, bool sel, bool better, Action click, float size = 64)
         {
-            string why = Chars.InactiveWhy(g.C, it); string qh = Theme.QHex(it.Q);
+            string why = Chars.InactiveWhy(Who ?? g.C, it); string qh = Theme.QHex(it.Q);
             var b = new Button(click) { text = "" };
             b.style.width = size; b.style.height = size; NoMargin(b); b.style.marginRight = b.style.marginBottom = 4; Pad(b, 0, 0);
             b.style.backgroundColor = Theme.Mix(sel ? Theme.BG3 : Theme.BG2, qh, sel ? 0.2f : 0.11f);
@@ -716,7 +721,7 @@ namespace LacKiem.Runtime.UI
             b.style.backgroundColor = Theme.Mix(sel ? Theme.BG3 : Theme.BG2, qh, sel ? 0.22f : 0.13f);
             Bd(b, sel ? Theme.Col(Theme.Cur.Ac) : Theme.QCol(it.Q, 0.8f), sel ? 2 : 1);
             FillCell(b, it, size);
-            string why = Chars.InactiveWhy(g.C, it);
+            string why = Chars.InactiveWhy(Who ?? g.C, it);
             if (why != null) Mark(b, "!", Theme.NG, 14, true);
             else if (it.Dur < it.DurMax * 0.2) Mark(b, "!", Theme.BON, 14, true);
             return b;

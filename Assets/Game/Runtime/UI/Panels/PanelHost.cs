@@ -65,8 +65,11 @@ namespace LacKiem.Runtime.UI
         /// <summary>Tờ: lớp phóng (style.scale), hàng tab, hai kiểu thân (cuộn chung, hoặc bảng tự chia cột cuộn riêng)</summary>
         readonly VisualElement sheetRoot, sheetTabs, sheetFill;
         readonly ScrollView sheetScroll;
-        /// <summary>Hai bảng trong tờ gộp tab (bảng chính và bảng kèm theo thứ tự hiện); null là tờ một bảng</summary>
-        GamePanel tabA, tabB;
+        /// <summary>
+        /// Các bảng trong tờ gộp tab theo thứ tự hiện: bảng chính và bảng kèm (Companion), hoặc cả nhóm GamePanel.SheetGroup (Nhân vật, Túi đồ,
+        /// Nga Mi); một phần tử là tờ một bảng
+        /// </summary>
+        readonly List<GamePanel> tabs = new List<GamePanel>();
         float zoom = -1, fitW, fitH;
 
         /// <summary>Đang mở bảng dạng tờ (điện thoại, màn hẹp); bảng đọc để chọn bố cục</summary>
@@ -277,13 +280,19 @@ namespace LacKiem.Runtime.UI
         void OpenSheet(GamePanel p)
         {
             Hide(side); Hide(main);
-            if (p != tabA && p != tabB)
+            if (!tabs.Contains(p) || !GroupOk())
             {
-                var cp = p.Companion != null ? panels.Find(x => x.Id == p.Companion) : null;
-                if (cp == p) cp = null;
-                if (cp == null) { tabA = p; tabB = null; }
-                else if (p.CompanionFirst) { tabA = cp; tabB = p; }
-                else { tabA = p; tabB = cp; }
+                tabs.Clear();
+                var grp = p.SheetGroup;
+                if (grp != null) { foreach (var id in grp) { var gp = panels.Find(x => x.Id == id); if (gp != null && (gp == p || gp.InGroup(app.G))) tabs.Add(gp); } }
+                else
+                {
+                    var cp = p.Companion != null ? panels.Find(x => x.Id == p.Companion) : null;
+                    if (cp == p) cp = null;
+                    if (cp == null) tabs.Add(p);
+                    else if (p.CompanionFirst) { tabs.Add(cp); tabs.Add(p); }
+                    else { tabs.Add(p); tabs.Add(cp); }
+                }
             }
             bool again = sheet.P == p;
             sheetRoot.style.display = DisplayStyle.Flex;
@@ -293,15 +302,23 @@ namespace LacKiem.Runtime.UI
             Highlight();
         }
 
-        /// <summary>Hàng tab trên thanh tờ (chỉ khi gộp hai bảng); tab đang mở màu nhấn, gạch dưới</summary>
+        /// <summary>Nhóm tab đang dựng còn đúng (bảng nào của nhóm vừa hiện thêm, như tab Nga Mi sau khi bái sư, thì dựng lại)</summary>
+        bool GroupOk()
+        {
+            var grp = tabs.Count > 0 ? tabs[0].SheetGroup : null; if (grp == null) return true;
+            int n = 0; foreach (var id in grp) { var gp = panels.Find(x => x.Id == id); if (gp != null && (tabs.Contains(gp) || gp.InGroup(app.G))) n++; }
+            return n == tabs.Count;
+        }
+
+        /// <summary>Hàng tab trên thanh tờ (chỉ khi gộp từ hai bảng); tab đang mở màu nhấn, gạch dưới</summary>
         void SheetTabs()
         {
             sheetTabs.Clear();
-            bool two = tabB != null;
+            bool two = tabs.Count > 1;
             sheet.Title.style.display = two ? DisplayStyle.None : DisplayStyle.Flex;
             if (!two) return;
             var g = app.G; var ac = Theme.Of(g?.C.Sect).Ac; bool dense = sheet.P != null && sheet.P.Dense;
-            foreach (var t in new[] { tabA, tabB })
+            foreach (var t in tabs)
             {
                 var tp = t; bool on = sheet.P == t;
                 var b = new Button(() => { if (sheet.P != tp) { Show(sheet, tp); SheetTabs(); Highlight(); } }) { text = t.Title };
@@ -452,7 +469,7 @@ namespace LacKiem.Runtime.UI
         {
             if (s.P == null) return;
             s.P.OnClose(); s.P = null; s.Painted = null; s.Body.Clear(); s.Aside?.Clear(); s.Frame.style.display = DisplayStyle.None;
-            if (s == sheet) { sheetRoot.style.display = DisplayStyle.None; tabA = tabB = null; sheetTabs.Clear(); }
+            if (s == sheet) { sheetRoot.style.display = DisplayStyle.None; tabs.Clear(); sheetTabs.Clear(); }
         }
 
         /// <summary>

@@ -7,6 +7,8 @@ namespace LacKiem.Runtime.UI
         {
             h.Add(new BagPanel());
             h.Add(new CharPanel());
+            // Nga Mi buff: tab thứ ba cạnh Nhân vật, Túi đồ (docs/thiet-ke/buff-nga-mi.md)
+            h.Add(new NgaMiPanel());
             // Dược sư, Thương nhân, cửa hàng trang bị NPC là quầy hàng trong tấm hội thoại NPC (NpcSheet.Shop.cs): Hud nhận lời mở qua PanelHost.Redirect
             h.Add(new BoxPanel());
             // Thương Hải Châu (mở từ nút trong bảng Nhân vật như btnLeftPearl của JX2)

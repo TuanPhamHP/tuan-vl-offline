@@ -334,6 +334,13 @@ namespace LacKiem.Sim
             BuffAttr(nb, sd, src);
             return nb;
         }
+        /// <summary>Các buff nút Nga Mi Phật gia sẽ đặt lên nhân vật chính lúc này (chiêu, buff đã tính theo đồ, tiềm năng, cấp chiêu của Nga Mi), cho tab Buff</summary>
+        public List<(SkillDef Sd, Buff B)> NmPreview()
+        {
+            var r = new List<(SkillDef, Buff)>(); var st = NmStats(); if (st == null) return r; var src = NmCaster(st);
+            foreach (var sd in NmBuffSkills()) r.Add((sd, NmMake(sd, st, src)));
+            return r;
+        }
         /// <summary>
         /// Bấm nút Nga Mi Phật gia: nhận ngay mọi chiêu tăng sức Nga Mi đã học (chủ dự án chốt 30/12/2026), bấm lại thì làm mới. Buff cùng chiêu
         /// đang có từ người khác (bot Nga Mi kiếm) mạnh hơn thì giữ bản đó (AddBuff). auto: auto bấm (không ghi nhật ký, không dựng hiệu ứng mỗi

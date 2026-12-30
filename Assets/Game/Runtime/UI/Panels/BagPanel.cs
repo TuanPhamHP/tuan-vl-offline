@@ -27,6 +27,8 @@ namespace LacKiem.Runtime.UI
         public override Key? Hotkey => Key.B;
         public override string Companion => "char";
         public override bool CompanionFirst => true;
+        /// <summary>Tờ: tab Nhân vật | Túi đồ | Nga Mi (NgaMiPanel)</summary>
+        public override string[] SheetGroup => NgaMiPanel.GROUP;
         public override bool Themed => true;
         public override bool SheetFill => true;
         public override bool Dense => true;
@@ -1164,25 +1166,38 @@ namespace LacKiem.Runtime.UI
         /// <summary>Thẻ "Đồ mới" (chênh lệch so với đồ đang mặc) rồi thẻ "Đang mặc" thu gọn, cuộn chung; nút to ghim ở đáy cột</summary>
         void SheetDetail(Game g, VisualElement col, ScrollView sc, Item it, float cw)
         {
-            var c = g.C; var cur = c.Equip[Items.EquipSlot(c.Equip, it)];
-            double power = Chars.PowerWith(c, it) - powerNow;
-            GearUi.ArtScale = 0.5f;
+            var c = g.C;
+            // Nga Mi buff: món chỉ Nga Mi mặc được thì thẻ so với món Nga Mi đang mặc, lực chiến của Nga Mi, điều kiện mặc theo Nga Mi (GearUi.Who)
+            var nm = NmOnly(g, it) ? g.NmChar : null; var who = nm ?? c;
+            var cur = who.Equip[Items.EquipSlot(who.Equip, it)];
+            double power = nm != null ? Chars.PowerWith(nm, it) - Chars.CharPower(nm) : Chars.PowerWith(c, it) - powerNow;
+            GearUi.ArtScale = 0.5f; GearUi.Who = nm;
             try
             {
                 sc.Add(GearUi.Card(g, it, cur != null ? "Đồ mới" : "Ô đang trống", false, true, cur, power, cw));
-                if (cur != null) { var gap = GearUi.El(); gap.style.height = 8; sc.Add(gap); sc.Add(GearUi.Card(g, cur, "Đang mặc", true, false, null, null, cw)); }
+                if (cur != null) { var gap = GearUi.El(); gap.style.height = 8; sc.Add(gap); sc.Add(GearUi.Card(g, cur, nm != null ? "Nga Mi đang mặc" : "Đang mặc", true, false, null, null, cw)); }
             }
-            finally { GearUi.ArtScale = 1; }
+            finally { GearUi.ArtScale = 1; GearUi.Who = null; }
             // Kim Xà, Văn Sức không phân giải: không ghi số tinh thiết
             if (Items.CanDismantle(it)) { var info = Lbl($"Phân giải được {Fmt.Num(Items.IronYield(it))} tinh thiết.", 12, Theme.TX4); info.style.marginTop = 6; sc.Add(info); }
 
             var acts = Row(); acts.style.flexShrink = 0; acts.style.marginTop = 6;
             void Add(Button b) { b.style.height = S_ACT; b.style.flexGrow = 1; b.style.flexBasis = 0; b.style.fontSize = 13; acts.Add(b); }
-            Add(GearUi.BtnMain(cur != null ? "Mặc thay" : "Mặc", Act(() =>
+            // Nga Mi buff (docs/thiet-ke/buff-nga-mi.md): món chỉ Nga Mi mặc được thì nút Mặc thành Nga Mi mặc; cả hai mặc được thì nút Mặc cho Nga
+            // Mi nằm hàng riêng phía trên, để hàng nút không quá bốn nút mà chữ bị bẻ dọc
+            bool nmOk = g.NmCanEquip(it), mainOk = Chars.EquipWhy(c, it) == null; VisualElement nmRow = null;
+            // Chữ dài hơn các nút khác nên nút rộng hơn, để không bẻ thành ba dòng
+            if (nmOk && !mainOk) { var wb = GearUi.BtnMain("Nga Mi mặc", Act(() => NmWear(g, it))); Add(wb); wb.style.flexGrow = 1.4f; }
+            else Add(GearUi.BtnMain(cur != null ? "Mặc thay" : "Mặc", Act(() =>
             {
                 g.Equip(it);
                 if (c.Bag.Contains(it)) Fail(Chars.EquipWhy(c, it) is string ew && ew.StartsWith("Không thể đeo") ? ew : "Không mặc được món này. " + (Chars.EquipWhy(c, it) ?? "")); else { sel = null; Note = "Đã mặc " + Items.ItemName(it) + "."; }
             })));
+            if (nmOk && mainOk)
+            {
+                nmRow = Row(); nmRow.style.flexShrink = 0; nmRow.style.marginTop = 6;
+                var nb = GearUi.BtnSub("Mặc cho Nga Mi", Act(() => NmWear(g, it))); nb.style.height = S_ACT; nb.style.flexGrow = 1; nb.style.fontSize = 13; nmRow.Add(nb);
+            }
             // Ngoại trang không bán (docs/thiet-ke/thoi-trang.md mục 2): món vĩnh viễn thì thu vào Tủ áo
             if (ThoiTrang.Is(it)) { if (g.TtStoreWhy(it) == null) Add(GearUi.BtnSub("Thu vào tủ áo", Act(() => { if (g.TtStore(it)) { sel = null; Note = "Đã thu vào Tủ áo Thiên Biến Tiếu."; } else Fail(g.TtStoreWhy(it) ?? "Chưa thu được."); }))); }
             else Add(GearUi.BtnSub("Bán", Act(() =>
@@ -1196,7 +1211,17 @@ namespace LacKiem.Runtime.UI
                 double n = Items.IronYield(it);
                 if (g.Dismantle(it)) { sel = null; Note = $"Phân giải xong, được {Fmt.Num(n)} tinh thiết."; } else Fail("Không phân giải được món này.");
             })));
+            if (nmRow != null) col.Add(nmRow);
             col.Add(acts);
+        }
+
+        /// <summary>Món này chỉ Nga Mi mặc được (nhân vật chính thì không): thẻ đồ so với đồ, lực chiến của Nga Mi</summary>
+        static bool NmOnly(Game g, Item it) => g.NmCanEquip(it) && Chars.EquipWhy(g.C, it) != null;
+        /// <summary>Mặc món cho Nga Mi (Game.NmEquip): món đang mặc ở ô đó của Nga Mi về Túi đồ</summary>
+        void NmWear(Game g, Item it)
+        {
+            var w = g.NmEquip(it);
+            if (w != null) Fail(w); else { sel = null; Note = "Nga Mi " + g.NmChar.Name + " đã mặc " + Items.ItemName(it) + "."; }
         }
 
         static void Hint(VisualElement col, string t)
@@ -1210,10 +1235,17 @@ namespace LacKiem.Runtime.UI
         /// <summary>Hai thẻ cạnh nhau: trái "Đang mặc" thu gọn, mũi tên, phải "Đồ mới" đầy đủ kèm nút</summary>
         void Detail(Game g, VisualElement col, Item it)
         {
-            var c = g.C; var cur = c.Equip[Items.EquipSlot(c.Equip, it)];
+            var c = g.C;
+            // Nga Mi buff: món chỉ Nga Mi mặc được thì so với món Nga Mi đang mặc, lực chiến, điều kiện mặc theo Nga Mi (GearUi.Who)
+            var nm = NmOnly(g, it) ? g.NmChar : null; var who = nm ?? c;
+            var cur = who.Equip[Items.EquipSlot(who.Equip, it)];
             var row = GearUi.Cols(); row.style.justifyContent = Justify.Center;
-
-            if (cur != null) row.Add(GearUi.Card(g, cur, "Đang mặc", true, false, null, null, CUR_W));
+            GearUi.Who = nm;
+            try { DetailCards(g, col, it, c, nm, cur, row); } finally { GearUi.Who = null; }
+        }
+        void DetailCards(Game g, VisualElement col, Item it, LacKiem.Sim.Char c, LacKiem.Sim.Char nm, Item cur, VisualElement row)
+        {
+            if (cur != null) row.Add(GearUi.Card(g, cur, nm != null ? "Nga Mi đang mặc" : "Đang mặc", true, false, null, null, CUR_W));
             else
             {
                 var e = GearUi.El(); e.style.width = CUR_W; e.style.height = 160; GearUi.Bg(e, Theme.BG1, 0.8f); GearUi.Bd(e, Theme.Col(Theme.LINE)); Radius(e, 3);
@@ -1228,11 +1260,15 @@ namespace LacKiem.Runtime.UI
             row.Add(mid);
 
             var acts = new List<VisualElement>();
-            acts.Add(GearUi.BtnMain(cur != null ? "Mặc thay" : "Mặc", Act(() =>
+            // Nga Mi buff: món chỉ Nga Mi mặc được thì nút Mặc thành Nga Mi mặc; cả hai mặc được thì thêm nút của Nga Mi. Thẻ hẹp nên chữ ngắn
+            bool nmOk = g.NmCanEquip(it), mainOk = Chars.EquipWhy(c, it) == null;
+            if (nmOk && !mainOk) acts.Add(GearUi.BtnMain("Nga Mi mặc", Act(() => NmWear(g, it))));
+            else acts.Add(GearUi.BtnMain(cur != null ? "Mặc thay" : "Mặc", Act(() =>
             {
                 g.Equip(it);
                 if (c.Bag.Contains(it)) Fail(Chars.EquipWhy(c, it) is string ew && ew.StartsWith("Không thể đeo") ? ew : "Không mặc được món này. " + (Chars.EquipWhy(c, it) ?? "")); else { sel = null; Note = "Đã mặc " + Items.ItemName(it) + "."; }
             })));
+            if (nmOk && mainOk) acts.Add(GearUi.BtnSub("Nga Mi mặc", Act(() => NmWear(g, it))));
             // Ngoại trang không bán: món vĩnh viễn thì thu vào Tủ áo
             if (ThoiTrang.Is(it)) { if (g.TtStoreWhy(it) == null) acts.Add(GearUi.BtnSub("Thu vào tủ áo", Act(() => { if (g.TtStore(it)) { sel = null; Note = "Đã thu vào Tủ áo Thiên Biến Tiếu."; } else Fail(g.TtStoreWhy(it) ?? "Chưa thu được."); }))); }
             else acts.Add(GearUi.BtnSub("Bán", Act(() =>
@@ -1246,8 +1282,10 @@ namespace LacKiem.Runtime.UI
                 double n = Items.IronYield(it);
                 if (g.Dismantle(it)) { sel = null; Note = $"Phân giải xong, được {Fmt.Num(n)} tinh thiết."; } else Fail("Không phân giải được món này.");
             })));
-            double power = Chars.PowerWith(c, it) - powerNow;
+            double power = nm != null ? Chars.PowerWith(nm, it) - Chars.CharPower(nm) : Chars.PowerWith(c, it) - powerNow;
             row.Add(GearUi.Card(g, it, cur != null ? "Đồ mới" : "Ô đang trống", false, true, cur, power, NEW_W, acts.ToArray()));
+            // Card cho mọi nút rộng bằng nhau; nút Nga Mi mặc chữ dài hơn nên rộng hơn (đặt sau Card để đè)
+            if (nm != null && acts.Count > 0) acts[0].style.flexGrow = 1.6f;
             col.Add(row);
 
             if (!Items.CanDismantle(it)) return;

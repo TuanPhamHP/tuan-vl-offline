@@ -25,6 +25,8 @@ namespace LacKiem.Runtime.UI
         public override Key? Hotkey => Key.F3; // như VL2; C là phím tắt chiêu
         public override float Width => 540;
         public override string Companion => "bag";
+        /// <summary>Tờ: tab Nhân vật | Túi đồ | Nga Mi (NgaMiPanel)</summary>
+        public override string[] SheetGroup => NgaMiPanel.GROUP;
         public override bool Themed => true;
         public override bool SheetFill => true;
         public override bool Dense => true;
@@ -65,7 +67,7 @@ namespace LacKiem.Runtime.UI
         /// <summary>Chân dung 3D (WorldView dựng một lần); null khi không có HeroKit thì vẽ bóng người</summary>
         Portrait3D Pv => App != null && App.View != null ? App.View.Portrait : null;
 
-        public override void OnOpen(Game g) { base.OnOpen(g); Pv?.Show(true); }
+        public override void OnOpen(Game g) { base.OnOpen(g); App?.View?.NmPortraitBuilt?.Show(false); Pv?.Show(true); }
         public override void OnClose() => Pv?.Show(false);
         public override void Frame(Game g) => Pv?.Draw(g, Time.unscaledDeltaTime);
 
@@ -83,6 +85,8 @@ namespace LacKiem.Runtime.UI
             var tabs = Row(); tabs.style.marginBottom = 6;
             tabs.Add(GearUi.Tab("Trang bị", tab == 0, () => { tab = 0; Host.Refresh(); }));
             tabs.Add(GearUi.Tab("Tin tức", tab == 1, () => { tab = 1; Host.Refresh(); }));
+            // Nga Mi buff: bảng riêng NgaMiPanel, mở thay bảng này (Túi đồ vẫn kèm bên phải)
+            if (g.NmShown) tabs.Add(GearUi.Tab("Nga Mi", false, () => Host.Open("ngami")));
             col.Add(tabs);
             if (tab == 1) News(g, col); else Gear(g, col, sd, tone);
             Body.Add(col);
@@ -722,7 +726,7 @@ namespace LacKiem.Runtime.UI
         /// Mô tả một tiềm năng: vai với nhánh (chính, phụ), tác dụng riêng của nhánh trước (Skills.AttrNote: phần cộng vào công, tâm pháp,
         /// các chiêu theo tiềm năng này), rồi tác dụng chung và tên thuộc tính JX2
         /// </summary>
-        static string AttrText(Char c, string k, bool sect)
+        internal static string AttrText(Char c, string k, bool sect)
         {
             var d = Attrs.ATTRS[k]; int role = sect ? Skills.AttrRole(c.Sect, c.Branch, k) : 0;
             string note = sect ? Skills.AttrNote(c.Sect, c.Branch, k) : "";
