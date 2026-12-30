@@ -12,7 +12,9 @@ namespace LacKiem.Tests
 {
     public class UyThacMtTests
     {
-        const double DT = 0.05, SPP = 182.0 / 18, NOW = 1.8e12;
+        // SPP: giây mỗi điểm ở ×1; K: chủ dự án 30/12/2026 giảm thời gian luyện còn một nửa, các mốc thời gian nhân K để giữ số điểm
+        const double DT = 0.05, NOW = 1.8e12;
+        static readonly double SPP = Jx2Books.SecPerPoint(1), K = Jx2Books.MEDITATE_K;
 
         [SetUp]
         public void Nap()
@@ -38,31 +40,31 @@ namespace LacKiem.Tests
             var g = Hero(); var c = g.C; var b = Sit(g, 500, 8 * 3600);
             Assert.AreEqual(b.Id, c.MedOn, "đang ngồi thì save ghi cuốn đang luyện"); Assert.AreEqual(0, c.MedCv);
             double tuViT = c.TuViT;
-            var r = g.MedAway(1000);
-            Assert.AreEqual(98, r.Pts, "10,1 giây một điểm như khi ngồi thật"); Assert.AreEqual(98, r.TuVi);
+            var r = g.MedAway(1000 * K);
+            Assert.AreEqual(98, r.Pts, "5,1 giây một điểm như khi ngồi thật"); Assert.AreEqual(98, r.TuVi);
             Assert.AreEqual(500 - 98, c.TuVi, 1e-9, "không tích thêm tu vi trong lúc ủy thác"); Assert.AreEqual(tuViT, c.TuViT);
-            Assert.AreEqual(1000, r.Used, 1e-6); Assert.AreEqual(8 * 3600 - 1000, g.OfflineLeft(), 1e-6, "chỉ trừ phần đã ngồi");
+            Assert.AreEqual(1000 * K, r.Used, 1e-6); Assert.AreEqual(8 * 3600 - 1000 * K, g.OfflineLeft(), 1e-6, "chỉ trừ phần đã ngồi");
             Assert.IsTrue(g.Meditating, "còn Bạch Câu Hoàn thì vẫn ngồi"); Assert.IsTrue(r.Over); Assert.IsNull(r.End);
             // Ngồi tiếp qua mốc lên cấp (100 điểm cho cấp 1 lên 2)
-            var r2 = g.MedAway(100);
+            var r2 = g.MedAway(100 * K);
             Assert.AreEqual(2, b.Lvl); Assert.AreEqual(1, r2.Lv0); Assert.AreEqual(2, r2.Lv);
-            Assert.AreEqual(108, r.Pts + r2.Pts, "1.100 giây liền mạch được 108 điểm"); Assert.AreEqual(8, b.Pts);
+            Assert.AreEqual(108, r.Pts + r2.Pts, "550 giây liền mạch được 108 điểm"); Assert.AreEqual(8, b.Pts);
         }
 
         [Test]
         public void NhanSamDungHeSoVaTruGiay()
         {
-            var g = Hero(); var c = g.C; Sit(g, 500, 8 * 3600); c.SamDai = 47.0 / 18 * 5;
-            var r = g.MedAway(47.0 / 18 * 5 + SPP);
+            var g = Hero(); var c = g.C; Sit(g, 500, 8 * 3600); c.SamDai = Jx2Books.SecPerPoint(4) * 5;
+            var r = g.MedAway(Jx2Books.SecPerPoint(4) * 5 + SPP);
             Assert.AreEqual(6, r.Pts, 1e-9, "5 điểm ở ×4 rồi 1 điểm ở ×1"); Assert.AreEqual(0, c.SamDai, 1e-9);
         }
 
         [Test]
         public void DungKhiHetBachCauHoan()
         {
-            var g = Hero(); var c = g.C; var b = Sit(g, 500, 500);
+            var g = Hero(); var c = g.C; var b = Sit(g, 500, 500 * K);
             var r = g.MedAway(3600);
-            Assert.AreEqual(500, r.Total); Assert.AreEqual(500, r.Used, 1e-6); Assert.AreEqual(49, r.Pts);
+            Assert.AreEqual(500 * K, r.Total); Assert.AreEqual(500 * K, r.Used, 1e-6); Assert.AreEqual(49, r.Pts);
             Assert.AreEqual("hết thời gian Bạch Câu Hoàn", r.End); Assert.IsFalse(g.Meditating); Assert.AreEqual(0, c.MedOn, "đứng dậy thì xóa trạng thái ngồi");
             Assert.AreEqual(0, g.OfflineLeft());
             // Quỹ Đại trừ trước, rồi qua quỹ thường trong cùng lượt
@@ -102,7 +104,8 @@ namespace LacKiem.Tests
             var g = Hero(); var c = g.C; Sit(g, 500, 100);
             g.SetTabHidden(true);
             for (int i = 0; i < 20 / DT; i++) { g.Tick(DT); g.Events.Clear(); }
-            Assert.AreEqual(80, g.OfflineLeft(), 1e-6, "ẩn tab 20 giây trừ 20 giây Bạch Câu Hoàn"); Assert.IsTrue(g.Meditating); Assert.AreEqual(499, c.TuVi, 1e-9);
+            Assert.AreEqual(80, g.OfflineLeft(), 1e-6, "ẩn tab 20 giây trừ 20 giây Bạch Câu Hoàn"); Assert.IsTrue(g.Meditating);
+            Assert.AreEqual(500 - System.Math.Floor(20 / SPP), c.TuVi, 1e-9, "ẩn tab vẫn luyện theo tốc độ tọa thiền");
             for (int i = 0; i < 90 / DT; i++) { g.Tick(DT); g.Events.Clear(); }
             Assert.IsFalse(g.Meditating, "hết Bạch Câu Hoàn lúc ẩn tab thì đứng dậy"); Assert.AreEqual(0, g.OfflineLeft());
             // Hiện lại tab: tọa thiền bình thường, không trừ gì

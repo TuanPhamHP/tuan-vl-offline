@@ -110,10 +110,11 @@ namespace LacKiem.Data
         public const double TU_CHAN = 1000;
         /// <summary>
         /// Tọa thiền theo mặc định engine (chủ dự án chọn, vòng 1 mục mt-toa-thien): mỗi điểm luyện cách nhau floor(18 × MEDITATE_T / m) + 2
-        /// khung (18 khung một giây), m là hệ số nhân sâm 1, 2, 4. Bản offline đặt 0 nên chạy 18 điểm mỗi giây, game không theo bản đó
+        /// khung (18 khung một giây), m là hệ số nhân sâm 1, 2, 4. Bản offline đặt 0 nên chạy 18 điểm mỗi giây, game không theo bản đó.
+        /// MEDITATE_K nhân thời gian mỗi điểm: chủ dự án 30/12/2026 giảm thời gian luyện mật tịch còn một nửa (cả tọa thiền lẫn ủy thác)
         /// </summary>
-        public const double MEDITATE_T = 10;
-        public static double SecPerPoint(double mul) => (Math.Floor(18 * MEDITATE_T / mul) + 2) / 18;
+        public const double MEDITATE_T = 10, MEDITATE_K = 0.5;
+        public static double SecPerPoint(double mul) => (Math.Floor(18 * MEDITATE_T / mul) + 2) / 18 * MEDITATE_K;
         /// <summary>Mỗi quả nhân sâm cộng chừng này giây tọa thiền có hệ số (Tiểu ×2, Đại ×4); chỉ trừ khi đang tọa thiền</summary>
         public const double SAM_SEC = 4 * 3600;
         /// <summary>
