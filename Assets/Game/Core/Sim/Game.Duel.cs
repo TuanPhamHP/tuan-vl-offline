@@ -294,10 +294,12 @@ namespace LacKiem.Sim
                     {
                         double n = sd.Count ?? 1, b = JsMath.Atan2(p.Y - m.Y, p.X - m.X); m.Dir = b;
                         double fly = sd.Fly.HasValue ? sd.Range * sd.Fly.Value : sd.Range + 1.2;
+                        // Chiêu nhiều nhịp bắn mỗi nhịp một loạt theo mốc của nhịp, như người chơi (BeatShots, Game.Party.cs)
+                        foreach (var shot in BeatShots(sd, co, m.CastDur))
                         for (int i = 0; i < n; i++)
                         {
                             double a = b + (n > 1 ? (i / (n - 1) - 0.5) * (sd.Spread ?? 0) : 0), v = Skills.ProjV(sd);
-                            Projs.Add(new Projectile { Id = nid++, X = m.X, Y = m.Y, Vx = JsMath.Cos(a) * v, Vy = JsMath.Sin(a) * v, Left = fly, Owner = m.Id, Skill = sd, Coef = co, Pierce = sd.Pierce == true, Hit = new List<double>(), Fx = sd.Fx, Color = sd.Color, Friendly = false, R = Math.Max(0.35, sd.Radius) * Skills.PROJ_HIT_K, Delay = (sd.Gap ?? 0) * i });
+                            Projs.Add(new Projectile { Id = nid++, X = m.X, Y = m.Y, Vx = JsMath.Cos(a) * v, Vy = JsMath.Sin(a) * v, Left = fly, Owner = m.Id, Skill = sd, Coef = shot.Co, Pierce = sd.Pierce == true, Hit = new List<double>(), Fx = sd.Fx, Color = sd.Color, Friendly = false, R = Math.Max(0.35, sd.Radius) * Skills.PROJ_HIT_K, Delay = shot.Delay + (sd.Gap ?? 0) * i });
                         }
                         if (sd.Finish.HasValue)
                             Projs.Add(new Projectile { Id = nid++, X = m.X, Y = m.Y, Vx = JsMath.Cos(b) * Skills.ProjV(sd), Vy = JsMath.Sin(b) * Skills.ProjV(sd), Left = fly, Owner = m.Id, Skill = sd, Coef = co * sd.Finish.Value, Pierce = true, Hit = new List<double>(), Fx = sd.Fx, Color = sd.Color, Friendly = false, R = sd.Radius * 2 * Skills.PROJ_HIT_K, Delay = (sd.Gap ?? 0) * n });

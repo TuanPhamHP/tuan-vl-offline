@@ -263,10 +263,15 @@ namespace LacKiem.Runtime
                     // Người tung khác người chơi (Src: đấu thủ, bot PK, bot chiến trường): đạn dựng lại bắn từ chỗ người đó; ở xa người chơi thì bỏ
                     var src = f.Src != 0 ? ActorOf(g, f.Src) : g.Player;
                     if (f.Src != 0 && !Near(g, f.X, f.Y)) break;
+                    // Cầm khúc, vũ đạo của người khác: hình bám người (Keep) và hình trúng từng kẻ địch (ZoneHitEvent) lo, không đặt hình trúng lên chỗ
+                    // người tấu lúc phát khúc (người chơi tấu cũng không có hình đó)
+                    if (f.Src != 0 && Held(f.Skill)) break;
                     var v = I; v.game = g;
                     var sd = LacKiem.Data.Skills.SKILL[f.Skill];
-                    // Đạn JX2 lõi không có (đạn đứng yên, mưa kiếm, tường, vòng): dựng lại quanh chỗ nổ; khi đó hiệu ứng tan đi theo từng viên
-                    bool emu = !LoreShoots(sd) && !Tr(sd?.Ticks) && v.Emulate(g, l, f.X, f.Y, f.R, f.Dir, sd != null && sd.Beats != null && sd.Beats.Length > 1 ? 1f / sd.Beats.Length : 1f, src);
+                    // Đạn JX2 lõi không có (đạn đứng yên, mưa kiếm, tường, vòng): dựng lại quanh chỗ nổ; khi đó hiệu ứng tan đi theo từng viên. Đòn
+                    // nhiều nhịp của người chơi phát mỗi nhịp một phần; người khác dồn cả chuỗi nhịp vào một đòn nên dựng đủ cả loạt
+                    float share = f.Src == 0 && sd != null && sd.Beats != null && sd.Beats.Length > 1 ? 1f / sd.Beats.Length : 1f;
+                    bool emu = !LoreShoots(sd) && !Tr(sd?.Ticks) && v.Emulate(g, l, f.X, f.Y, f.R, f.Dir, share, src);
                     var fx = Pick(l, emu ? CENTER_ROLES : HIT_ROLES);
                     if (fx != null) v.Spawn(fx, f.X, f.Y, Iso.Yaw(f.Dir), false, 0, null);
                     break;
@@ -758,7 +763,8 @@ namespace LacKiem.Runtime
                     if (z.T < 0 || !JxZone(g, z, out var own)) continue;
                     var who = own ?? pl;
                     if (who != pl && !Near(g, z.X, z.Y)) continue;
-                    if ((z.Skill.Sit || z.Skill.Dance) && own != null) { Keep(z, own); continue; }
+                    // Cầm khúc, vũ đạo (bản chiêu của bot có thể đã bỏ cờ Dance nên tra cả định nghĩa gốc qua Held)
+                    if ((z.Skill.Sit || z.Skill.Dance || Held(z.Skill.Id)) && own != null) { Keep(z, own); continue; }
                     if (zoneNext.TryGetValue(z.Id, out var nt) && nt > clock) continue;
                     zoneNext[z.Id] = clock + Mathf.Max(0.5f, (float)z.Every);
                     var l = Of(z.Skill.Id);

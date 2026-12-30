@@ -647,6 +647,20 @@ namespace LacKiem.Sim
         }
 
         /// <summary>
+        /// Chiêu đạn nhiều nhịp của người chơi ảo, đồng đội, bot chiến trường (FoeResolve, AllyResolve): bắn mỗi nhịp một loạt như người chơi
+        /// (chủ dự án 30/12/2026: hiệu ứng Võ Đang kiếm, Côn Lôn thiên sư, Nga Mi đàn của bot lệch bản gốc vì cả chuỗi nhịp dồn vào một loạt).
+        /// Trả (giây trễ tính từ lúc phát, hệ số đòn) của từng nhịp: trễ theo mốc Beat.At so với nhịp đầu nhân thời gian ra chiêu cast, hệ số là
+        /// co (đã nhân tổng K) chia lại theo K của nhịp, nên tổng sát thương như cũ. Chiêu không có nhịp thì một phần (0, co)
+        /// </summary>
+        static (double Delay, double Co)[] BeatShots(SkillDef sd, double co, double cast)
+        {
+            if (sd.Beats == null || sd.Beats.Length < 2) return new[] { (0.0, co) };
+            double ks = 0; foreach (var b in sd.Beats) ks += b.K; if (!(ks > 0)) return new[] { (0.0, co) };
+            var r = new (double, double)[sd.Beats.Length]; double a0 = sd.Beats[0].At;
+            for (int i = 0; i < r.Length; i++) r[i] = (Math.Max(0, (sd.Beats[i].At - a0) * cast), co * sd.Beats[i].K / ks);
+            return r;
+        }
+        /// <summary>
         /// Phát chiêu của đồng đội: bản đối xứng của FoeResolve, mục tiêu là quái; đạn, vùng mang Friendly = true nên TickProj, TickZones
         /// tự xét trúng quái. Đòn nhiều nhịp dồn cả chuỗi vào một đòn như đấu thủ lôi đài
         /// </summary>
@@ -682,10 +696,12 @@ namespace LacKiem.Sim
                     {
                         double n = sd.Count ?? 1, b = JsMath.Atan2(ty - a.Y, tx - a.X); a.Dir = b;
                         double fly = sd.Fly.HasValue ? sd.Range * sd.Fly.Value : sd.Range + 1.2;
+                        // Chiêu nhiều nhịp bắn mỗi nhịp một loạt theo mốc của nhịp, như người chơi (BeatShots)
+                        foreach (var shot in BeatShots(sd, co, a.CastDur))
                         for (int i = 0; i < n; i++)
                         {
                             double an = b + (n > 1 ? (i / (n - 1) - 0.5) * (sd.Spread ?? 0) : 0);
-                            Projs.Add(new Projectile { Id = nid++, X = a.X, Y = a.Y, Vx = JsMath.Cos(an) * Skills.ProjV(sd), Vy = JsMath.Sin(an) * Skills.ProjV(sd), Left = fly, Owner = a.Id, Skill = sd, Coef = co, Pierce = sd.Pierce == true, Hit = new List<double>(), Fx = sd.Fx, Color = sd.Color, Friendly = true, R = sd.Radius * Skills.PROJ_HIT_K, Delay = (sd.Gap ?? 0) * i });
+                            Projs.Add(new Projectile { Id = nid++, X = a.X, Y = a.Y, Vx = JsMath.Cos(an) * Skills.ProjV(sd), Vy = JsMath.Sin(an) * Skills.ProjV(sd), Left = fly, Owner = a.Id, Skill = sd, Coef = shot.Co, Pierce = sd.Pierce == true, Hit = new List<double>(), Fx = sd.Fx, Color = sd.Color, Friendly = true, R = sd.Radius * Skills.PROJ_HIT_K, Delay = shot.Delay + (sd.Gap ?? 0) * i });
                         }
                         break;
                     }

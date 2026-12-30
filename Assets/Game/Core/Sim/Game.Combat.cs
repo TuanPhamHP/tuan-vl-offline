@@ -2072,8 +2072,9 @@ namespace LacKiem.Sim
         void ZoneTry(Zone z, Actor o, Actor m)
         {
             if (!(m.Hp > 0 && JsMath.Hypot(m.X - z.X, m.Y - z.Y) < z.R + (z.Friendly ? m.R : 0))) return;
-            // Cầm khúc, vũ đạo: báo kẻ địch tới lượt trúng để hình đặt hiệu ứng trúng lên nó (vùng theo nhịp không phát FxEvent)
-            if (z.Friendly && z.Skill != null && z.Skill.Dance) Emit(new ZoneHitEvent { Skill = z.Skill.Id, X = m.X, Y = m.Y, Id = m.Id });
+            // Cầm khúc, vũ đạo: báo kẻ địch tới lượt trúng để hình đặt hiệu ứng trúng lên nó (vùng theo nhịp không phát FxEvent). Cả khúc đàn của
+            // người chơi ảo, bot chiến trường phe địch (chủ dự án 30/12/2026: Nga Mi đàn của bot lệch bản gốc); chỉ là sự kiện hình
+            if (z.Skill != null && (z.Skill.Dance || z.Skill.Sit)) Emit(new ZoneHitEvent { Skill = z.Skill.Id, X = m.X, Y = m.Y, Id = m.Id });
             Hit(o, m, z.Coef, z.Skill);
             // Vùng đẩy lùi (vũ đạo Mị Hoa): mỗi nhịp đẩy kẻ địch ra xa tâm vùng; boss không bị đẩy
             if (z.Friendly && !z.Trap && Tr(z.Skill?.Push) && m.Hp > 0 && m.Def?.Boss != true && (!Tr(z.Skill.PushP) || ccRng.Chance(Math.Min(1, z.Skill.PushP.Value))))
