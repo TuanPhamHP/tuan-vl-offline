@@ -630,6 +630,8 @@ namespace LacKiem.EditorTools
             sb.Append("/StreamingAssets/jxm/*\n  Cache-Control: public, max-age=86400\n");
             // gói tranh Tiểu Thế Giới: URL có ?v=buildGUID nên bản mới không lấy nhầm đệm; vào lại khu lấy nền từ đệm trình duyệt
             sb.Append("/StreamingAssets/tranh-ttg*\n  Cache-Control: public, max-age=86400\n");
+            // tranh đồ lớn 120 px (ItemArt): URL có ?v=buildGUID như tranh Tiểu Thế Giới, mở lại túi lấy tranh từ đệm trình duyệt
+            sb.Append("/StreamingAssets/jx2-item-big/*\n  Cache-Control: public, max-age=86400\n");
             var dir = Path.Combine(OUT, "Build");
             if (Directory.Exists(dir))
                 foreach (var f in Directory.GetFiles(dir).OrderBy(x => x, StringComparer.Ordinal))
