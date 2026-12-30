@@ -35,9 +35,10 @@ namespace LacKiem.Runtime.UI
             float kw = bt != null ? (float)bt.KhungW : 2688, kh = bt != null ? (float)bt.KhungH : 1328;
             khuCam = new VisualElement { pickingMode = PickingMode.Ignore }; Ui.Abs(khuCam, 0, 0); khuCam.style.width = kw; khuCam.style.height = kh;
             khuCam.style.transformOrigin = new TransformOrigin(0, 0, 0); khuHost.Add(khuCam);
+            // Hai mảnh nền chồng nhau GHEP ở đường ghép giữa (TheLucView.Map.cs)
             for (int x = 0; x < 2; x++)
             {
-                var e = Anh(TtgArt.Tex($"nen_{khuId}_{x}")); Ui.Abs(e, x * kw / 2, 0); e.style.width = kw / 2 + 0.5f; e.style.height = kh; khuCam.Add(e);
+                var e = Anh(TtgArt.Tex($"nen_{khuId}_{x}")); Ui.Abs(e, x * kw / 2 - x * GHEP, 0); e.style.width = kw / 2 + GHEP; e.style.height = kh; khuCam.Add(e);
             }
             khuVat = new VisualElement { pickingMode = PickingMode.Ignore }; Ui.Abs(khuVat, 0, 0, 0, 0); khuCam.Add(khuVat);
             // Mưa (mua, linh_vu) phủ cả màn, dưới nút; bong bóng lời nói không phóng theo khung để chữ giữ cỡ

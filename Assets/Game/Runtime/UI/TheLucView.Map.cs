@@ -13,14 +13,20 @@ namespace LacKiem.Runtime.UI
     /// Tầng 1 của Tiểu Thế Giới bản 2, map tổng (docs/thiet-ke/giao-dien/tieu-the-gioi-2.md mục 2, mục 4): khung 2688 × 1328 phóng phủ kín
     /// màn, nền là 6 mảnh map_&lt;cỡ&gt;_&lt;cột&gt;&lt;hàng&gt;, trên đó vật rời của map theo cỡ đảo (tòa theo dáng, Lõi theo cảnh), ô ruộng và
     /// cây. Kéo, chụm hai ngón, lăn chuột để zoom từ 1 tới 2,4 lần; nhích quá 8 đơn vị thì không tính là bấm. Bấm vùng hay nhãn của khu
-    /// đã mở thì sang màn khu. Nhãn và vùng màu bật, tắt bằng nút Tên khu, nhớ trong cài đặt máy (PlayerPrefs, không vào save).
+    /// đã mở thì sang màn khu. Nhãn bật, tắt bằng nút Tên khu, nhớ trong cài đặt máy (PlayerPrefs, không vào save). Vùng màu, khung kẻ của
+    /// từng khu không vẽ nữa (chủ dự án 30/12/2026): vùng vẫn dùng để bấm, trỏ chuột vào vùng thì nhãn của khu sáng lên.
     /// </summary>
     public sealed partial class TheLucView
     {
         const float ZOOM_MAX = 2.4f, TAP_SLOP = 8, WHEEL_K = 1.15f, LBL_UP = 24;
+        /// <summary>
+        /// Các mảnh nền (map 6 mảnh, màn khu 2 mảnh) chồng lên nhau 1 đơn vị khung ở mỗi cạnh trong: ghép khít thì UI Toolkit để lộ một đường
+        /// màu trời mảnh ở đường ghép (đo trên ảnh chụp 30/12/2026); nới 1/896 bề rộng mảnh, tranh lệch không quá 1 đơn vị
+        /// </summary>
+        const float GHEP = 1;
         const string PREF_NHAN = "lk_ttg_nhan";
 
-        VisualElement mapCam, mapVat, mapZones, mapLbls, nhanBtn, nhanKnob, mapTop;
+        VisualElement mapCam, mapVat, mapLbls, nhanBtn, nhanKnob, mapTop;
         int mapCo; TtgMap mapDef;
         /// <summary>Mức zoom (1 tới 2,4) và tâm nhìn trên khung, giữ qua các lần vào lại map trong phiên</summary>
         float mapZ = 1; Vector2 mapC = new Vector2(-1, -1);
@@ -54,15 +60,15 @@ namespace LacKiem.Runtime.UI
             float kw = bt != null ? (float)bt.KhungW : 2688, kh = bt != null ? (float)bt.KhungH : 1328;
             mapCam = new VisualElement { pickingMode = PickingMode.Ignore }; Ui.Abs(mapCam, 0, 0); mapCam.style.width = kw; mapCam.style.height = kh;
             mapCam.style.transformOrigin = new TransformOrigin(0, 0, 0); mapHost.Add(mapCam);
-            // 6 mảnh nền, neo góc trái trên
+            // 6 mảnh nền, neo góc trái trên, chồng nhau GHEP ở cạnh trong
             float tw = kw / 3, th = kh / 2;
             for (int y = 0; y < 2; y++)
                 for (int x = 0; x < 3; x++)
                 {
-                    var e = Anh(TtgArt.Tex($"map_{mapCo}_{x}{y}")); Ui.Abs(e, x * tw, y * th); e.style.width = tw + 0.5f; e.style.height = th + 0.5f; mapCam.Add(e);
+                    float gl = x > 0 ? GHEP : 0, gr = x < 2 ? GHEP : 0, gt = y > 0 ? GHEP : 0, gb = y < 1 ? GHEP : 0;
+                    var e = Anh(TtgArt.Tex($"map_{mapCo}_{x}{y}")); Ui.Abs(e, x * tw - gl, y * th - gt); e.style.width = tw + gl + gr; e.style.height = th + gt + gb; mapCam.Add(e);
                 }
             mapVat = new VisualElement { pickingMode = PickingMode.Ignore }; Ui.Abs(mapVat, 0, 0, 0, 0); mapCam.Add(mapVat);
-            mapZones = new VisualElement { pickingMode = PickingMode.Ignore }; Ui.Abs(mapZones, 0, 0, 0, 0); mapZones.generateVisualContent += DrawZones; mapCam.Add(mapZones);
             mapLbls = new VisualElement { pickingMode = PickingMode.Ignore }; Ui.Abs(mapLbls, 0, 0, 0, 0); mapHost.Add(mapLbls);
             mapSig = null; MapVat(g);
             MapLabels(g);
@@ -87,7 +93,7 @@ namespace LacKiem.Runtime.UI
         {
             mapHost.UnregisterCallback<GeometryChangedEvent>(MapGeo);
             mapPtr.Clear(); mapLabels.Clear(); hoverKhu = null;
-            mapCam = mapVat = mapZones = mapLbls = nhanBtn = nhanKnob = mapTop = null;
+            mapCam = mapVat = mapLbls = nhanBtn = nhanKnob = mapTop = null;
             ArtRelease(TtgArt.MapGroup(mapCo));
         }
 
@@ -197,7 +203,7 @@ namespace LacKiem.Runtime.UI
             return DatTranh(host, name, x, y, tex.width * s);
         }
 
-        /* ---------------- Nhãn, vùng màu ---------------- */
+        /* ---------------- Nhãn ---------------- */
 
         void MapLabels(Game g)
         {
@@ -208,8 +214,6 @@ namespace LacKiem.Runtime.UI
                 bool toa = k.Nut != null;
                 var l = Nhan(k.Ten, toa); l.pickingMode = PickingMode.Position; l.userData = k.Id; l.style.position = Position.Absolute;
                 l.style.translate = new Translate(Length.Percent(-50), Length.Percent(-50));
-                l.RegisterCallback<PointerEnterEvent>(_ => { l.style.backgroundColor = C(CHON); l.style.color = C(CHU); });
-                l.RegisterCallback<PointerLeaveEvent>(_ => { l.style.backgroundColor = C(toa ? VIEN : GIAY); l.style.color = C(toa ? GIAY : CHU); });
                 mapLbls.Add(l); mapLabels.Add((l, k));
             }
             NhanStyle();
@@ -224,24 +228,16 @@ namespace LacKiem.Runtime.UI
         void NhanStyle()
         {
             if (mapLbls != null) mapLbls.style.display = nhan ? DisplayStyle.Flex : DisplayStyle.None;
-            mapZones?.MarkDirtyRepaint();
             if (nhanKnob != null) { nhanKnob.style.left = nhan ? 29 : 3; nhanKnob.parent.style.backgroundColor = C(nhan ? "#8fc95f" : "#cbbd9d"); }
         }
 
-        /// <summary>Vùng màu của khu (độ đục 0,26, viền 4 cùng màu) khi bật nhãn; khu đang trỏ chuột sáng lên như bản bấm thử</summary>
-        void DrawZones(MeshGenerationContext mgc)
+        /// <summary>Nhãn của khu đang trỏ chuột sáng lên (màu chọn), các nhãn khác về màu thường</summary>
+        void NhanSang()
         {
-            var bt = BoTri; if (bt == null) return; var p = mgc.painter2D;
-            foreach (var k in bt.Khu)
+            foreach (var (l, k) in mapLabels)
             {
-                if (k.MoTuCo > mapCo || k.Vung == null || k.Vung.Length < 3) continue;
-                bool hov = k.Id == hoverKhu; if (!nhan && !hov) continue;
-                var col = hov ? C("#fff3c4") : C(k.Mau); var edge = hov ? C("#fff8e0") : C(k.Mau);
-                p.BeginPath(); p.MoveTo(new Vector2((float)k.Vung[0].X, (float)k.Vung[0].Y));
-                for (int i = 1; i < k.Vung.Length; i++) p.LineTo(new Vector2((float)k.Vung[i].X, (float)k.Vung[i].Y));
-                p.ClosePath();
-                p.fillColor = new Color(col.r, col.g, col.b, hov ? 0.42f : 0.26f); p.Fill();
-                p.strokeColor = edge; p.lineWidth = 4; p.lineJoin = LineJoin.Round; p.Stroke();
+                bool on = k.Id == hoverKhu, toa = k.Nut != null;
+                l.style.backgroundColor = C(on ? CHON : toa ? VIEN : GIAY); l.style.color = C(on || !toa ? CHU : GIAY);
             }
         }
 
@@ -263,7 +259,7 @@ namespace LacKiem.Runtime.UI
             mapHost.RegisterCallback<PointerMoveEvent>(e =>
             {
                 if (tang != Tang.Map || mapCam == null) return;
-                if (!mapPtr.ContainsKey(e.pointerId)) { if (e.pointerType == "mouse") Hover(Local(e.position)); return; }
+                if (!mapPtr.ContainsKey(e.pointerId)) { if (e.pointerType == "mouse") Hover(Local(e.position), (e.target as VisualElement)?.userData as string); return; }
                 mapPtr[e.pointerId] = Local(e.position);
                 var (c, d) = MapTam();
                 mapDi += (c - mapCu).magnitude + Mathf.Abs(d - mapCuD);
@@ -287,7 +283,7 @@ namespace LacKiem.Runtime.UI
             mapHost.RegisterCallback<PointerUpEvent>(e => Up(e.pointerId));
             mapHost.RegisterCallback<PointerCancelEvent>(e => { mapPtr.Remove(e.pointerId); mapDi = TAP_SLOP + 1; });
             mapHost.RegisterCallback<PointerCaptureOutEvent>(e => { if (mapPtr.Remove(e.pointerId)) mapDi = TAP_SLOP + 1; });
-            mapHost.RegisterCallback<PointerLeaveEvent>(e => { if (hoverKhu != null) { hoverKhu = null; mapZones?.MarkDirtyRepaint(); } });
+            mapHost.RegisterCallback<PointerLeaveEvent>(e => { if (hoverKhu != null) { hoverKhu = null; NhanSang(); } });
             mapHost.RegisterCallback<WheelEvent>(e =>
             {
                 if (tang != Tang.Map || Busy || mapCam == null) return;
@@ -318,10 +314,11 @@ namespace LacKiem.Runtime.UI
             return bt.KhuTai((local.x - mapV.x) / k, (local.y - mapV.y) / k, mapCo)?.Id;
         }
 
-        void Hover(Vector2 local)
+        /// <summary>Khu dưới chuột: nhãn đang trỏ (userData là id khu) hay vùng chứa điểm</summary>
+        void Hover(Vector2 local, string nhanId = null)
         {
-            var h = KhuAt(local); if (h == hoverKhu) return;
-            hoverKhu = h; mapZones?.MarkDirtyRepaint();
+            var h = nhanId ?? KhuAt(local); if (h == hoverKhu) return;
+            hoverKhu = h; NhanSang();
         }
 
         void ZoomAt(Vector2 at, float f)

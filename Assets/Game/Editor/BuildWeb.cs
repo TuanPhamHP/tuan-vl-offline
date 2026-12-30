@@ -865,6 +865,7 @@ namespace LacKiem.EditorTools
         /// <summary>Đặt ghi đè WebGL nếu chưa có (hoặc đang lớn hơn trần của thư mục); trả true khi đã đổi</summary>
         public static bool Apply(TextureImporter ti)
         {
+            if (ti.assetPath.StartsWith(LacKiem.Runtime.UI.TtgArt.DIR, StringComparison.Ordinal)) return ApplyTtg(ti);
             var cur = ti.GetPlatformTextureSettings(PLATFORM);
             int max = MaxFor(ti);
             if (cur.overridden && cur.maxTextureSize <= max) return false;
@@ -874,6 +875,26 @@ namespace LacKiem.EditorTools
             cur.compressionQuality = 50;
             ti.SetPlatformTextureSettings(cur);
             return true;
+        }
+
+        /// <summary>
+        /// Tranh Tiểu Thế Giới bản 2 (Pack2, .meta do cong-cu/xuat-moi.py của agent thiết kế sinh với ASTC 8×8, tắt mipmap): giữ trần cỡ của gói
+        /// xuất nhưng nén ASTC 6×6 như mọi texture web khác, vì 8×8 làm viền nâu đậm loang, vỡ khối khi màn khu phóng tranh 1,2 tới 2,3 lần và
+        /// map zoom 2,4 lần (30/12/2026); vật trong cảnh bật mipmap theo TtgKeys.CoMipmap. Xuất lại gói tranh thì lần nhập sau tự đặt lại
+        /// </summary>
+        static bool ApplyTtg(TextureImporter ti)
+        {
+            bool doi = false;
+            var cur = ti.GetPlatformTextureSettings(PLATFORM);
+            if (!cur.overridden || cur.format != FORMAT || cur.maxTextureSize <= 0)
+            {
+                cur.overridden = true; cur.format = FORMAT; cur.compressionQuality = 50;
+                if (cur.maxTextureSize <= 0) cur.maxTextureSize = MAX;
+                ti.SetPlatformTextureSettings(cur); doi = true;
+            }
+            bool mip = LacKiem.Runtime.UI.TtgArt.CoMipmap(Path.GetFileNameWithoutExtension(ti.assetPath), ti.spritePivot.y < 0.01f);
+            if (ti.mipmapEnabled != mip) { ti.mipmapEnabled = mip; doi = true; }
+            return doi;
         }
 
         /// <summary>Quét mọi texture trong Assets, ghi đè WebGL rồi nhập lại món đã đổi (lần đầu lâu, các lần sau gần như không làm gì)</summary>

@@ -36,7 +36,8 @@ Thao tác trên map:
 
 - Kéo, zoom từ 1 tới 2,4 lần. Ở mức 1 cảnh phủ kín màn, không hở mép.
 - Kéo quá 8 đơn vị thì không tính là bấm.
-- Nút "Tên khu" (`nut_ten_khu`) góc phải dưới bật, tắt nhãn và vùng màu, nhớ lựa chọn. Tắt nhãn vẫn bấm được khu.
+- Nút "Tên khu" (`nut_ten_khu`) góc phải dưới bật, tắt nhãn, nhớ lựa chọn. Tắt nhãn vẫn bấm được khu.
+- Vùng màu và khung kẻ của từng khu không vẽ nữa, kể cả khi bật nhãn (chủ dự án 30/12/2026). Vùng vẫn dùng để bấm; trên máy tính, trỏ chuột vào vùng hay nhãn thì nhãn của khu sáng lên.
 - Nhãn giữ nguyên cỡ khi zoom. Khu chưa mở theo cỡ đảo thì không hiện nhãn và không bấm được.
 
 Bản bấm thử: `man-khu/index.html` (mở qua máy chủ tĩnh ở gốc repo).
@@ -80,6 +81,8 @@ Mọi tọa độ tính bằng điểm trên khung 2688 × 1328, gốc trái tr�
 
 `cong-cu/xem-bo-tri.html` dựng lại đúng cảnh chỉ từ `Pack2`, dùng để đối chiếu. Ví dụ `?canh=cu&nguoi=12`, `?canh=map2&dang=2&mo=24&loi=5`.
 
+**Agent code chỉnh chỗ đặt sau khi xuất** (30/12/2026): `python3 -I Tools/Ttg/chinh_bo_tri.py` dời một số vật (bảng `VAT`, lý do ghi từng dòng), xếp lại 60 ô ruộng (mục 7) và cập nhật `cho_dung` quanh vật đã dời. Chạy lại không dời hai lần. Mỗi lần `xuat-moi.py` ghi đè `bo-tri.json` thì chạy lệnh này ngay sau đó.
+
 ## 5. Người, thú trong màn khu
 
 - Cao: người 96, trẻ em 76, linh thú 100, thú nhỏ 66, nhân với `z` của khu.
@@ -94,7 +97,7 @@ Tay liền trong khung `lam`, không còn tranh `_tay`. Thứ tự vẽ: bóng, 
 
 ## 7. Ruộng 60 ô
 
-10 luống, mỗi luống 6 ô rời. `o_ruong` là ô đã mở, `o_ruong_khoa` là ô khóa; chỉ hiện luống khóa kế tiếp, các luống xa hơn để đất trống. Màn Linh điền: `mockup/7-linh-dien-60-o.jpg`. Mốc mở theo cảnh: 4, 8, 12, 16, 20, 24, rồi từ Trung Thiên mỗi cảnh thêm một luống tới 60 (chủ dự án duyệt 28/12/2026, [../tieu-the-gioi.md](../tieu-the-gioi.md) mục 11).
+10 luống, mỗi luống 6 ô rời. `o_ruong` là ô đã mở, `o_ruong_khoa` là ô khóa; chỉ hiện luống khóa kế tiếp, các luống xa hơn để đất trống. Trên map và màn khu Linh điền, luống nằm trên lưới luống của thiết kế: luống (a, b) cách nhau bước U theo hàng, V theo cột, lối giữa hai luống chừng 0,8 ô. Thứ tự mở (chủ dự án 30/12/2026: ô mở thêm phải liền cụm cũ) là (0, 0), (0, 1), (−1, 1), (0, 2), (−1, 2), (0, 3), (1, 1), (1, 2), rồi màn Linh điền thêm (1, 3), (1, 0); luống nào cũng sát một luống đã mở (test `RuongMoThemLienCanhCumCu`). Màn Linh điền bỏ chỗ (−1, 3) của thiết kế vì biển "Xin Đừng Nhổ" đứng đó. Map cỡ 3 chỉ vẽ 8 luống đầu (48 ô), vì hai chỗ (1, 0), (−1, 3) của map nằm trên biển nướng sẵn trong nền `map_3_*` (mục 11). Màn Linh điền: `mockup/7-linh-dien-60-o.jpg`. Mốc mở theo cảnh: 4, 8, 12, 16, 20, 24, rồi từ Trung Thiên mỗi cảnh thêm một luống tới 60 (chủ dự án duyệt 28/12/2026, [../tieu-the-gioi.md](../tieu-the-gioi.md) mục 11).
 
 **Tranh bên trái của màn Linh điền** (chủ dự án 30/12/2026, code ở `TheLucView.ManRuongVe.cs`). Nền vẫn là `trong_linh_dien`; trên đó các ô ruộng tách riêng xếp theo luống, mỗi luống 6 ô, luống 1 ở sau cùng, giữa hai luống có khe. Luật hiện ô giống map: ô đã mở vẽ `o_ruong`, phần còn lại của luống dở và luống kế tiếp vẽ `o_ruong_khoa` mờ kèm nhãn "Mở ở cảnh …" (mỗi cảnh một nhãn), xa hơn không vẽ. Lưới ô nằm trong mảnh ruộng nâu của tranh nền (bốn góc đo trên tranh, `RUONG_L/T/R/B`), co về tâm 0,9 và co thêm khi góc trái, phải lố ra phần tranh bị cắt hai bên; luống chạy song song cạnh trái trên như luống đất của tranh, mỗi ô là hình bình hành nội suy song tuyến và tranh `o_ruong` kéo xiên vừa mặt ô (chủ dự án chê lưới hình thoi cũ lệch và tràn ra cỏ, sửa cùng ngày). Bề sâu ruộng chia ít nhất 6 luống, hiện quá 6 luống thì chia theo số luống đang hiện, nên đầu game ô to và 60 ô vẫn nằm gọn. Cây theo giai đoạn như trên map: `cay_mam` khi chưa tới một phần ba thời gian chín, `cay_<cây>_1` khi đang lớn, `cay_<cây>_2` khi chín, cây lớn dần theo tuổi; ô sâu bệnh có `sau_benh`, ô chín có bong bóng `duoc_<cây>` trên ngọn. Chạm ô (hay cây trên ô) là sang thẻ Một ô của ô đó; ô đang chọn nổi lên có viền vàng, thẻ Cả ruộng viền luống đang chọn.
 
@@ -146,7 +149,7 @@ Thẻ chưa có mẫu riêng (Luyện hóa, Thần thông, Khai ngộ, Hóa sinh
 
 ## 10. Tranh
 
-428 PNG, danh sách đủ cỡ, neo, ASTC ở `style-moi/bang-tranh.tsv`. Sprite neo đáy giữa, icon và cảnh trong neo giữa, nền neo góc trái trên. Đã đặt sẵn trong `.meta`: PPU 100, tắt mipmap, ASTC 8×8, icon 6×6.
+428 PNG, danh sách đủ cỡ, neo, ASTC ở `style-moi/bang-tranh.tsv`. Sprite neo đáy giữa, icon và cảnh trong neo giữa, nền neo góc trái trên. `.meta` xuất ra đặt PPU 100, tắt mipmap, ASTC 8×8, icon 6×6. **Từ 30/12/2026 bản web nén mọi tệp ASTC 6×6** (8×8 làm viền nâu loang, vỡ khối khi màn khu phóng tranh 1,2 tới 2,3 lần, map zoom 2,4 lần), **vật neo đáy bật mipmap** trừ người, thú, đồ nghề, ô ruộng, cây ruộng (map tổng vẽ vật 0,12 tới 0,4 lần; màn khu vẽ người, ô, cây ruộng 0,55 tới 0,7 lần nên mipmap làm mờ). Luật ở `Present/TtgKeys.CoMipmap`, `Editor/BuildWeb.cs` (`WebTextures.ApplyTtg`) đặt lại khi nhập, test `CaiDatNhapTranh` soát `.meta`. Trên GPU (tính từ cỡ ảnh), tranh rời của gói chung từ khoảng 5,8 MB lên 10,7 MB (gồm 1,4 MB mipmap), nền mỗi khu từ 0,4 MB lên 0,7 MB, nền map mỗi cỡ từ 0,9 MB lên 1,6 MB; cỡ gói tải về tăng gần tương ứng, chưa đo trên bản web.
 
 | Nhóm | Số tệp | MB trên GPU (tính từ cỡ ảnh) |
 |---|---|---|
@@ -180,6 +183,8 @@ Bảng tên trên năm tòa mới để trống, không viết chữ.
 4. Icon riêng cho thẻ Thần thông.
 5. Hai cảnh Bến Hư Không, Tiềm năng hơi ngả xanh tím so với các cảnh khác.
 6. Tranh cây của Linh điền chỉ có ba giai đoạn (`cay_mam` dùng chung cho mọi cây, `_1`, `_2`). Các bậc sau khi chín (Lâu Năm, Trân Phẩm…) chưa có tranh riêng nên vẫn vẽ `_2`; chưa có tranh báo chín (lóe sáng, quả rụng) nên dùng bong bóng `duoc_<cây>`; ô khóa chưa có icon khóa nên dùng `o_ruong_khoa` mờ kèm nhãn chữ (mục 7).
+7. **Tranh gốc nhỏ hơn cỡ vẽ** (30/12/2026, chủ dự án thấy mờ nhòe): màn khu vẽ 1 đơn vị khung gần đúng 1 điểm ảnh điện thoại, mà `xuat-moi.py` thu cảnh vật về 256, tòa về 512, nền khu về 1792 × 888. Phóng quá 1,5 lần: `thuyen` (bố trí cũ 2,33 lần; agent code đã hạ cỡ vẽ còn 1,5 lần), `thap`, `dinh`, `cay_tron`, `hoa_dao`, `truc`, `den_da`, `cq_da_lon`, `khu_suc_1`, `khu_suc_2`, `day_a`, `tuulau`, tòa dáng 3 (1,56 tới 1,77 lần), nền khu 1,5 lần, nền map khi zoom 2,4 lần. Cần agent thiết kế xuất lại lớn hơn, prompt ở [prompt-ttg-tranh-mo.md](prompt-ttg-tranh-mo.md).
+8. **Biển nướng sẵn trong nền map cỡ 3** nằm đúng hai chỗ luống (1, 0), (−1, 3) quanh Linh điền, nên map cỡ 3 tạm vẽ 48 ô (mục 7). Nền map cỡ 2 có một cây ở chỗ luống (1, 1), không vướng vì cỡ 2 chỉ vẽ 36 ô. Khu Bến Hư Không trên nền map (cả ba cỡ) cũng nướng sẵn cầu tàu xa thuyền, khác màn khu đã sửa. Cần nướng lại nền map, prompt ở [prompt-ttg-tranh-mo.md](prompt-ttg-tranh-mo.md).
 
 **Điểm lệch, chỗ còn thiếu khi agent code làm bản 2** (kế hoạch ttg2 mục 4, 28/12/2026). Chủ dự án duyệt làm theo cột "Đang làm tạm"; dòng có đề xuất thì chọn đề xuất. Agent thiết kế chốt lại, đổi ý dòng nào thì ghi vào đây cho agent code sửa.
 
@@ -201,3 +206,6 @@ Bảng tên trên năm tòa mới để trống, không viết chữ.
 | 14 | Map cỡ 2 chỉ có 36 vị trí ruộng | Ràng buộc mốc ruộng: tới hết cảnh 8 không quá 36 ô (đã giữ trong luật) |
 | 15 | Việc Giao hàng (30/12/2026, [../tieu-the-gioi.md](../tieu-the-gioi.md) mục 12) | Đã có tranh `do_giao`, bốn icon `kn_giao_<cấp>` và điểm cầm `do_nghe.giao` ([linh-thu.md](linh-thu.md) mục 4, 5, 8). Code còn dùng đường lùi (`toa_uy_thac`, khung `dung`) tới khi bỏ `do_giao` khỏi `TtgKeys.CHO_TRANH`. Công tắc Tự giao ở thẻ Ủy thác vẫn dùng nút hình `toa_uy_thac` |
 | 16 | Tranh cảnh trong `trong_linh_dien` vẽ sẵn một mảnh ruộng nâu lớn không chia ô, mà chủ dự án muốn thấy rõ ô, luống và cây khi trồng (30/12/2026) | Giữ tranh làm nền, đặt lưới `o_ruong` chia luống lên giữa ruộng (mục 7); phần ruộng nâu quanh lưới vẫn thấy. Chủ dự án chốt 30/12/2026: giữ tranh nền như hiện tại (lưới đã bám mảnh ruộng), không vẽ lại |
+| 17 | Bố trí (chủ dự án 30/12/2026, ảnh map, Linh điền, Bến Hư Không): thuyền nằm trên cỏ cách mép đảo, mờ; biển "Mua Một Tặng Hư Không" đứng lạc giữa cỏ; cầu tàu ở xa thuyền; biển "Linh Phì Hảo Hạng" đè lên ô ruộng; luống mở thêm nhảy sang góc khác của ruộng | Agent code dời chỗ bằng `Tools/Ttg/chinh_bo_tri.py`: cầu tàu ra mép vách đá, thuyền neo cạnh cầu tàu ngoài mép đảo, rộng 234 (1,5 lần tranh), biển ở đầu cầu tàu; biển "Linh Phì Hảo Hạng" ra góc trước bên phải ruộng; thứ tự luống như mục 7. Cùng đợt soát 15 khu còn lại: tách hai biển chồng nhau ở Phố ẩm thực, dời "Cho Thuê Mộc Nhân" ra cạnh mộc nhân, biển chữ A ở Bệnh xá ra khỏi giá thuốc, "Cấm Húc Bờ Rào" ra cạnh cổng, "Nhận Hát Ru" khỏi mặt nhà, biển gỗ ở Mỏ vào giữa hai đèn, cây che biển gỗ ở Khí Phường, cột đèn ló trên mái tháp (Vườn dạo), mái trường, mái biển (Đan phòng) |
+| 18 | Vùng màu, khung kẻ từng khu trên map | Bỏ hẳn (chủ dự án 30/12/2026), giữ nhãn; mục 2 |
+| 19 | Đường kẻ màu trời mảnh ở đường ghép hai mảnh nền màn khu, sáu mảnh nền map | Mảnh nền chồng nhau 1 đơn vị (`TheLucView.GHEP`) |

@@ -32,6 +32,9 @@ namespace LacKiem.Runtime.UI
         public const string DIR_CU = "Assets/Game/Art/TieuTheGioi/Pack/";
         public static readonly string[] SPARE_CU = { "sen_thuc_khuya", "nam_nghi_nhieu", "thu_cuu_may_0", "thu_cuu_may_1", "thu_trau_li_0", "thu_trau_li_1", "sv_len_may", "sv_da_trau" };
 
+        /// <summary>Tranh bật mipmap khi nhập (Editor/BuildWeb.WebTextures dùng; luật ở Present/TtgKeys.CoMipmap)</summary>
+        public static bool CoMipmap(string name, bool neoDay) => LacKiem.Present.TtgKeys.CoMipmap(name, neoDay);
+
         /// <summary>Nhóm nền map theo cỡ đảo (1..3)</summary>
         public static string MapGroup(int co) => "map" + co;
         /// <summary>Nhóm nền của một khu (id trong bo-tri.json)</summary>

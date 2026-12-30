@@ -41,7 +41,8 @@ namespace LacKiem.Tests
             Need();
             Assert.AreEqual(2688, bt.KhungW); Assert.AreEqual(1328, bt.KhungH);
             Assert.AreEqual(17, bt.Khu.Length, "17 khu");
-            Assert.AreEqual(6, bt.MapOf(1).Ruong.Length); Assert.AreEqual(36, bt.MapOf(2).Ruong.Length); Assert.AreEqual(60, bt.MapOf(3).Ruong.Length);
+            // Map cỡ 3 vẽ 48 ô: hai chỗ luống còn lại của thiết kế nằm trên biển đã nướng vào nền map_3 (tieu-the-gioi-2.md mục 11, Tools/Ttg/chinh_bo_tri.py)
+            Assert.AreEqual(6, bt.MapOf(1).Ruong.Length); Assert.AreEqual(36, bt.MapOf(2).Ruong.Length); Assert.AreEqual(48, bt.MapOf(3).Ruong.Length);
             Assert.AreEqual(60, bt.KhuOf("ruong").Ruong.Length, "Linh điền 60 ô");
             Assert.AreEqual(9, bt.Khu.Count(k => k.Nut != null), "9 khu có nút vàng");
             Assert.AreEqual(30, bt.QuangCao.Count);
@@ -80,6 +81,72 @@ namespace LacKiem.Tests
             foreach (var d in bt.DoNghe.Keys) Chk("do_" + d);
             foreach (var b in bt.OChu.Keys) Chk(b);
             CollectionAssert.IsEmpty(miss, "thiếu tranh: " + string.Join(", ", miss));
+        }
+
+        /// <summary>Cỡ ảnh PNG (đọc đầu tệp)</summary>
+        static (int w, int h) CoAnh(string name)
+        {
+            var b = new byte[24];
+            using (var f = File.OpenRead(Path.Combine(dir, name + ".png"))) f.Read(b, 0, 24);
+            return ((b[16] << 24) | (b[17] << 16) | (b[18] << 8) | b[19], (b[20] << 24) | (b[21] << 16) | (b[22] << 8) | b[23]);
+        }
+
+        [Test]
+        public void RuongMoThemLienCanhCumCu()
+        {
+            // Mỗi luống (6 ô liền số) mở sau phải nằm sát một luống đã mở: tâm ô gần nhất cách không quá 1,15 bề rộng ô (cách một lối giữa
+            // hai luống), để ô mở thêm xếp liền mạch với cụm cũ thay vì nhảy sang góc khác của ruộng (chủ dự án 30/12/2026)
+            Need();
+            foreach (var (ten, ruong) in new[] { ("màn Linh điền", bt.KhuOf("ruong").Ruong), ("map cỡ 3", bt.MapOf(3).Ruong) })
+            {
+                for (int i = 0; i < ruong.Length; i++) Assert.AreEqual(i + 1, ruong[i].N, ten + ": số ô theo thứ tự");
+                for (int l = 1; l * 6 < ruong.Length; l++)
+                {
+                    double gan = double.MaxValue;
+                    for (int i = l * 6; i < l * 6 + 6; i++)
+                        for (int j = 0; j < l * 6; j++) gan = Math.Min(gan, Math.Sqrt(Math.Pow(ruong[i].X - ruong[j].X, 2) + Math.Pow(ruong[i].Y - ruong[j].Y, 2)));
+                    Assert.LessOrEqual(gan, ruong[0].W * 1.15, $"{ten}: luống {l + 1} nằm xa cụm luống đã mở");
+                }
+            }
+        }
+
+        [Test]
+        public void VatKhongDeLenORuong()
+        {
+            // Màn Linh điền: không vật nào (biển, tòa ở dáng lớn nhất, cây, đèn) che tâm một ô ruộng; mặt ô là hình thoi rộng w, cao 0,6w tính cả bờ
+            Need();
+            var k = bt.KhuOf("ruong");
+            foreach (var v in k.Vat)
+            {
+                var (w0, h0) = v.LaLoi ? CoAnh(TtgBoTri.TenLoi(12)) : CoAnh(TtgBoTri.TenTep(v, 3));
+                double w = v.LaLoi ? v.H * w0 / h0 : TtgBoTri.Rong(v, 3), h = w * h0 / w0;
+                foreach (var o in k.Ruong)
+                {
+                    double cx = o.X, cy = o.Y - o.W * 0.3;
+                    Assert.IsFalse(cx > v.X - w / 2 && cx < v.X + w / 2 && cy > v.Y - h && cy < v.Y, $"{v.T} ở ({v.X}, {v.Y}) che ô {o.N}");
+                }
+            }
+        }
+
+        [Test]
+        public void CaiDatNhapTranh()
+        {
+            // .meta của Pack2: bản web nén ASTC 6×6 (50) như mọi texture web, không dùng 8×8 (51) của gói xuất (vỡ viền khi phóng); mipmap
+            // đúng luật TtgKeys.CoMipmap (vật neo đáy mà map tổng vẽ thu nhỏ). Editor/BuildWeb.WebTextures đặt lại khi nhập, test giữ .meta khớp
+            Need();
+            var sai = new List<string>();
+            foreach (var f in Directory.GetFiles(dir, "*.png.meta"))
+            {
+                string name = Path.GetFileName(f); name = name.Substring(0, name.Length - ".png.meta".Length);
+                string m = File.ReadAllText(f).Replace("\r\n", "\n");
+                var web = Regex.Match(m, @"buildTarget: WebGL\n(?:\s+\w+: [^\n]*\n)*?\s+textureFormat: (-?\d+)");
+                if (!web.Success || web.Groups[1].Value != "50") sai.Add(name + " (WebGL " + (web.Success ? web.Groups[1].Value : "?") + ")");
+                var piv = Regex.Match(m, @"spritePivot: \{x: ([\d.]+), y: ([\d.]+)\}");
+                bool day = piv.Success && double.Parse(piv.Groups[2].Value, System.Globalization.CultureInfo.InvariantCulture) < 0.01;
+                bool mip = Regex.IsMatch(m, @"enableMipMap: 1");
+                if (mip != TtgKeys.CoMipmap(name, day)) sai.Add(name + (mip ? " (thừa mipmap)" : " (thiếu mipmap)"));
+            }
+            CollectionAssert.IsEmpty(sai, "cài đặt nhập sai: " + string.Join(", ", sai.Take(20)));
         }
 
         [Test]

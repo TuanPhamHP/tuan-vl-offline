@@ -55,6 +55,20 @@ namespace LacKiem.Present
             for (int i = 1; i <= TheLuc.REALMS.Length; i++) { yield return TtgBoTri.TenLoi(i); yield return "canh_" + i.ToString("00"); }
         }
 
+        /// <summary>
+        /// Tranh bật mipmap (cài đặt nhập ở Editor/BuildWeb.WebTextures, test TtgPack2Tests soát .meta): vật trong cảnh (neo đáy) mà map tổng
+        /// vẽ thu nhỏ 0,12 tới 0,4 lần, không có mipmap thì viền vỡ, lấm tấm khi kéo, zoom. Không bật cho người, thú, đồ nghề, ô ruộng, cây ruộng:
+        /// màn khu vẽ các tranh này 0,55 tới 0,7 lần, GPU (lọc song tuyến) lấy mức mip nửa cỡ nên tranh mờ đi. Nền, cảnh trong, icon không neo đáy
+        /// </summary>
+        public static bool CoMipmap(string name, bool neoDay)
+        {
+            if (!neoDay || name == null) return false;
+            foreach (var p in KHONG_MIP) if (name.StartsWith(p, StringComparison.Ordinal)) return false;
+            foreach (var c in TheLuc.CROPS) if (name.StartsWith("cay_" + c.Id + "_", StringComparison.Ordinal)) return false;
+            return true;
+        }
+        static readonly string[] KHONG_MIP = { "nen_", "map_", "trong_", "cudan_", "khach_", "thu_", "linhthu_", "do_", "mang_", "o_ruong", "cay_mam", "sau_benh" };
+
         /// <summary>Mọi khóa giao diện dùng</summary>
         public static IEnumerable<string> All()
         {

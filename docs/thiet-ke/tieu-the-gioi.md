@@ -296,6 +296,8 @@ Gói dữ liệu bản web (`.data.unityweb`) đang 24,68 MiB, trần Cloudflare
 - icon 128;
 - tắt mipmap. Tranh tạm cũ và hai script vẽ tạm đã xóa khi thay bằng tranh của agent thiết kế (24/12/2026).
 
+Tranh bản 2 (`Pack2`) nằm trong các gói AssetBundle riêng ngoài tệp data; từ 30/12/2026 nén WebGL ASTC 6×6 và vật neo đáy có mipmap, xem [giao-dien/tieu-the-gioi-2.md](giao-dien/tieu-the-gioi-2.md) mục 10.
+
 ## 11. Nâng cấp từng tòa, ruộng 60 ô, cỡ đảo (chủ dự án duyệt 28/12/2026)
 
 Đề bài ở `Art/_Example/tieu-the-gioi/style-moi/de-bai-nang-cap-toa.md`; kế hoạch Tiểu Thế Giới bản 2 mục 5, chủ dự án duyệt phương án 5a(a), 5b(a), 5c(a). Phần nhìn ở `giao-dien/tieu-the-gioi-2.md`. Không chạy sim theo yêu cầu chủ dự án 28/12/2026; luật mới làm đổi thu hoạch và chủ dự án đã duyệt điều đó.
