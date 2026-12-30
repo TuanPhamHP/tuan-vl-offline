@@ -87,28 +87,28 @@ Chủ dự án đề ra khung và duyệt số ở trang "Duyệt Năng động 
 
 Chủ dự án đổi ba việc ngày 25/12/2026: thăm Tiểu Thế Giới thay hạ trùm, chat một lần thay xong bước nhiệm vụ, phân giải trang bị thay cường hóa. Điểm từng việc giữ như cũ nên cả ngày vẫn 200 điểm. Bộ đếm của ba việc cũ trong save bị xóa khi qua ngày (`NangDong.OLD_TASKS`). Auto không chat và không vào đảo, nên chỉ người chơi tự làm hai việc đó.
 
-**Mốc ngày.** Kinh nghiệm nhân với cấp lúc nhận nhưng không dưới 50.000 ở mọi mốc có kinh nghiệm (`NdGift.XpMin`, chủ dự án thêm ngày 25/12/2026); nguyên khí vào ví Tiểu Thế Giới, chưa mở thì bỏ qua; điểm luyện là quỹ tu vi luyện mật tịch. Ngày 26/12/2026 mốc 200 thêm 2 linh thạch. Ngày 27/12/2026 chủ dự án thêm 1 linh thạch mỗi mốc, hộp nguyên liệu sự kiện cả ngày 200 hộp (nhận đúng số, không nhân 3, không khóa) và Điểm Tiếu Y của tủ áo cả ngày 30 điểm; cách chia hộp và Điểm Tiếu Y theo mốc là của agent code. Ngày 26/12/2026 chủ dự án thêm Cổ Linh Thạch (không khóa) và hạt giống bản khóa ở mọi mốc ngày. Chủ dự án chốt 29/12/2026: linh thạch khóa và linh thạch nhân 3, hạt giống nhân 2 (2 hạt mỗi mốc thay vì 1); Cổ Linh Thạch là nguyên liệu bộ trang bị, không phải linh thạch, nên giữ nguyên [Đ]. Chủ dự án chốt 30/12/2026: thêm Túi Quà Võ Lâm 2, 2, 3, 3, 5 (`NdGift.Tq`, không khóa, tính vào trần ngày của túi, xem [thoi-trang.md](thoi-trang.md) mục 15.6). Số cũ ghi trong ngoặc.
+**Mốc ngày.** Kinh nghiệm nhân với cấp lúc nhận nhưng không dưới 50.000 ở mọi mốc có kinh nghiệm (`NdGift.XpMin`, chủ dự án thêm ngày 25/12/2026); nguyên khí vào ví Tiểu Thế Giới, chưa mở thì bỏ qua; điểm luyện là quỹ tu vi luyện mật tịch. Ngày 26/12/2026 mốc 200 thêm 2 linh thạch. Ngày 27/12/2026 chủ dự án thêm 1 linh thạch mỗi mốc, hộp nguyên liệu sự kiện cả ngày 200 hộp (nhận đúng số, không nhân 3, không khóa) và Điểm Tiếu Y của tủ áo cả ngày 30 điểm; cách chia hộp và Điểm Tiếu Y theo mốc là của agent code. Ngày 26/12/2026 chủ dự án thêm Cổ Linh Thạch (không khóa) và hạt giống bản khóa ở mọi mốc ngày. Chủ dự án chốt 29/12/2026: linh thạch khóa và linh thạch nhân 3, hạt giống nhân 2 (2 hạt mỗi mốc thay vì 1); Cổ Linh Thạch là nguyên liệu bộ trang bị, không phải linh thạch, nên giữ nguyên [Đ]. Chủ dự án chốt 30/12/2026: thêm Túi Quà Võ Lâm 2, 2, 3, 3, 5 (`NdGift.Tq`, không khóa, tính vào trần ngày của túi, xem [thoi-trang.md](thoi-trang.md) mục 15.6), và nhân 2 lần nữa linh thạch khóa, linh thạch. Số trong ngoặc của hai cột linh thạch là số trước lần nhân 2 ngày 30/12/2026, các cột khác là số trước ngày 29/12/2026.
 
 | Mốc | Kinh nghiệm | LT khóa | Linh thạch | Nguyên khí | Danh vọng | Sư môn | Điểm luyện | Hộp nguyên liệu | Điểm Tiếu Y | Cổ Linh Thạch | Hạt giống (khóa) | Túi Quà Võ Lâm |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 20 | 300 × cấp | 30 (10) | 3 (1) | 20 | 1 | 1 | 0 | 20 | 3 | 3 | 2 Bồ Đề Bình Dân (1) | 2 |
-| 40 | 500 × cấp | 45 (15) | 3 (1) | 30 | 2 | 1 | 0 | 30 | 4 | 3 | 2 Bồ Đề Bình Dân (1) | 2 |
-| 70 | 800 × cấp | 60 (20) | 6 (2) | 50 | 2 | 1 | 0 | 40 | 6 | 4 | 2 Hồ Lô Hên Xui (1) | 3 |
-| 100 | 1.200 × cấp | 90 (30) | 9 (3) | 80 | 3 | 2 | 0 | 50 | 7 | 5 | 2 Hồ Lô Hên Xui (1) | 3 |
-| 200 | 0 | 300 (100) | 18 (6) | 180 | 3 | 3 | 300 | 60 | 10 | 5 | 2 Bồ Đề Rụng Vàng (1) | 5 |
-| Cả ngày | | 525 (175) | 39 (13) | 360 | 11 | 8 | 300 | 200 | 30 | 20 | 4 Bồ Đề Bình Dân, 4 Hồ Lô Hên Xui, 2 Bồ Đề Rụng Vàng | 15 |
+| 20 | 300 × cấp | 60 (30) | 6 (3) | 20 | 1 | 1 | 0 | 20 | 3 | 3 | 2 Bồ Đề Bình Dân (1) | 2 |
+| 40 | 500 × cấp | 90 (45) | 6 (3) | 30 | 2 | 1 | 0 | 30 | 4 | 3 | 2 Bồ Đề Bình Dân (1) | 2 |
+| 70 | 800 × cấp | 120 (60) | 12 (6) | 50 | 2 | 1 | 0 | 40 | 6 | 4 | 2 Hồ Lô Hên Xui (1) | 3 |
+| 100 | 1.200 × cấp | 180 (90) | 18 (9) | 80 | 3 | 2 | 0 | 50 | 7 | 5 | 2 Hồ Lô Hên Xui (1) | 3 |
+| 200 | 0 | 600 (300) | 36 (18) | 180 | 3 | 3 | 300 | 60 | 10 | 5 | 2 Bồ Đề Rụng Vàng (1) | 5 |
+| Cả ngày | | 1.050 (525) | 78 (39) | 360 | 11 | 8 | 300 | 200 | 30 | 20 | 4 Bồ Đề Bình Dân, 4 Hồ Lô Hên Xui, 2 Bồ Đề Rụng Vàng | 15 |
 
-**Mốc tuần.** Kinh nghiệm cũng nhân với cấp, không dưới 75.000 ở mọi mốc. Chủ dự án chốt 29/12/2026: linh thạch khóa và linh thạch nhân 3, danh vọng và điểm sư môn nhân 2. Ruột hai rương không có linh thạch, danh vọng hay điểm sư môn nên giữ nguyên; Cổ Linh Thạch và Thiên Kiêu Lệnh của mốc tuần cũng giữ nguyên. Số cũ ghi trong ngoặc.
+**Mốc tuần.** Kinh nghiệm cũng nhân với cấp, không dưới 75.000 ở mọi mốc. Chủ dự án chốt 29/12/2026: linh thạch khóa và linh thạch nhân 3, danh vọng và điểm sư môn nhân 2. Ruột hai rương không có linh thạch, danh vọng hay điểm sư môn nên giữ nguyên; Cổ Linh Thạch và Thiên Kiêu Lệnh của mốc tuần cũng giữ nguyên. Chủ dự án chốt 30/12/2026: linh thạch khóa và linh thạch nhân 2 lần nữa. Số trong ngoặc của hai cột linh thạch là số trước lần nhân 2 này, các cột khác là số trước ngày 29/12/2026.
 
 | Mốc | Kinh nghiệm | LT khóa | Linh thạch | Nguyên khí | Danh vọng | Sư môn | Rương |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 100 | 1.000 × cấp | 90 (30) | 0 | 50 | 6 (3) | 6 (3) | |
-| 200 | 1.500 × cấp | 120 (40) | 0 | 80 | 6 (3) | 6 (3) | |
-| 300 | 2.000 × cấp | 150 (50) | 6 (2) | 120 | 6 (3) | 6 (3) | 1 Rương Thế Giới |
-| 500 | 3.000 × cấp | 240 (80) | 9 (3) | 200 | 8 (4) | 8 (4) | 1 Rương Ngự Các |
-| 700 | 4.000 × cấp | 300 (100) | 15 (5) | 300 | 10 (5) | 10 (5) | 1 Rương Thế Giới, 1 Rương Ngự Các |
-| 1.400 | 6.000 × cấp | 600 (200) | 30 (10) | 500 | 12 (6) | 12 (6) | 3 Rương Ngự Các |
-| Cả tuần | | 1.500 (500) | 60 (20) | 1.250 | 48 (24) | 48 (24) | 2 Rương Thế Giới, 5 Rương Ngự Các |
+| 100 | 1.000 × cấp | 180 (90) | 0 | 50 | 6 (3) | 6 (3) | |
+| 200 | 1.500 × cấp | 240 (120) | 0 | 80 | 6 (3) | 6 (3) | |
+| 300 | 2.000 × cấp | 300 (150) | 12 (6) | 120 | 6 (3) | 6 (3) | 1 Rương Thế Giới |
+| 500 | 3.000 × cấp | 480 (240) | 18 (9) | 200 | 8 (4) | 8 (4) | 1 Rương Ngự Các |
+| 700 | 4.000 × cấp | 600 (300) | 30 (15) | 300 | 10 (5) | 10 (5) | 1 Rương Thế Giới, 1 Rương Ngự Các |
+| 1.400 | 6.000 × cấp | 1.200 (600) | 60 (30) | 500 | 12 (6) | 12 (6) | 3 Rương Ngự Các |
+| Cả tuần | | 3.000 (1.500) | 120 (60) | 1.250 | 48 (24) | 48 (24) | 2 Rương Thế Giới, 5 Rương Ngự Các |
 
 **Hai rương** (vào hành trang bản khóa, nút Dùng ở Túi đồ mở ra):
 
