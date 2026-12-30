@@ -258,13 +258,31 @@ namespace LacKiem.Tests
             var c2 = SaveFile.Parse(SaveFile.Serialize(g.C), AT21); var g2 = new Game(c2, 3) { GhOn = true }; g2.Enter(World.HOME); Run(g2, 1);
             var w2 = g2.StallWares(id);
             Assert.AreEqual(0, w2[i].Left); Assert.AreEqual(name, Items.ItemName(w2[i].It), "hàng sinh cố định theo bot và ngày");
-            // Bán tinh thiết hay món hàng cho đơn thu mua
+            // Bán tinh thiết hay món hàng cho đơn thu mua, đứng xa sạp vẫn bán được (30/12/2026)
             var buys = g.StallBuys(id); int bi = buys.FindIndex(b => b.Goods == "iron");
+            g.Player.X = a.X + 2 * GiangHo.STALL_R + 2; g.Player.Y = a.Y;
             if (bi >= 0)
             {
                 double iron = g.C.Iron, m0 = g.C.Money;
+                Assert.IsNull(g.StallSellWhy(id, bi), "đứng xa sạp vẫn bán cho đơn thu mua");
                 Assert.Greater(g.StallSell(id, bi, 100), 0); Assert.Less(g.C.Iron, iron); Assert.Greater(g.C.Money, m0);
             }
+        }
+
+        [Test]
+        public void DonThuMuaGapBaKhongTrung()
+        {
+            var g = NewGame(AT21); g.Enter(World.HOME); Run(g, 1);
+            int n = 0;
+            foreach (var x in g.Gh)
+            {
+                var bs = g.StallBuys(x.Def.Id); if (bs == null || Game.IsOff(x.Def.Id)) continue;
+                Assert.GreaterOrEqual(bs.Count, GiangHo.STALL_BUYS_K, x.Def.Id);
+                Assert.LessOrEqual(bs.Count, GiangHo.STALL_BUYS_K * GiangHo.STALL_BUYS, x.Def.Id);
+                var seen = new HashSet<string>(); foreach (var b in bs) Assert.IsTrue(seen.Add(b.Goods), "đơn thu mua không trùng món: " + b.Goods);
+                if (++n >= 30) break;
+            }
+            Assert.Greater(n, 0);
         }
 
         [Test]

@@ -13,7 +13,7 @@ namespace LacKiem.Runtime.UI
     /// Bảng Chợ (icon Chợ trên HUD), dựng thành cửa sổ kiểu JX2 theo ảnh cửa sổ Đấu giá của VLTK2 chủ dự án đưa ngày 24/12/2026 (JX2
     /// offline không có cửa sổ này): khung lớn có thanh tiêu đề (dg_frame), bốn tab tranh tab khung lớn (tab_big), dòng thông tin, bảng có
     /// đầu cột, mỗi trang ROWS dòng, hàng nút đáy (Trước, Sau và nút việc của tab). Tab Mua là phiên đấu giá đang chạy (docs/thiet-ke/
-    /// giang-ho.md mục 11c), Bán là bán cho đơn thu mua của sạp bot (mục 6; phải đứng cạnh sạp, đứng xa thì Đi tới rồi mở lại bảng), Đấu
+    /// giang-ho.md mục 11c), Bán là bán cho đơn thu mua của sạp bot (mục 6; bán ở mọi nơi, không cần tới sạp, chủ dự án 30/12/2026), Đấu
     /// giá là lượt người chơi đã trả giá, Hòm là món thắng lúc túi đầy. Cột bên phải hiện thẻ món đang chọn như bảng Sạp hàng. Chỉ gọi lệnh
     /// công khai của Game.
     /// </summary>
@@ -40,7 +40,8 @@ namespace LacKiem.Runtime.UI
         public static string Focus;
         /// <summary>Màu chữ: tiêu đề cột, tên người, chữ thường, chữ mờ, xanh dẫn giá, cam bị vượt</summary>
         const string HEADC = "#e9fff4", WHO = "#f0b860", TEXT = "#f6ead0", DIMC = "#c9bda6", GOOD = "#9ff0c4", WARNC = "#ffb27a";
-        int filter, pick = -1, page;
+        // Tab Bán mở ở lọc Mọi nơi vì bán được cho mọi sạp đang bày (30/12/2026)
+        int filter = 2, pick = -1, page;
         float next; int sig;
         double aucSlot = -1; int aucSec = -1; Label clock;
 
@@ -407,25 +408,20 @@ namespace LacKiem.Runtime.UI
                 w.Text(filter == 0 ? "Quanh đây không sạp nào đang thu mua. Chọn \"Mọi nơi\" để xem sạp ở thành khác." :
                        filter == 1 ? "Không sạp nào đang thu món bạn có." : "Giang hồ chưa ai bày sạp thu mua.", TX, 200, TW, 20, 12, DIMC, TextAnchor.MiddleCenter);
 
-            // Hàng đáy: đứng cạnh sạp thì Bán 1, Bán hết; sạp cùng map mà đứng xa thì Đi tới (tới nơi mở lại bảng ở tab này)
+            // Hàng đáy: Bán 1, Bán hết cho mọi đơn, ở đâu cũng bán được (chủ dự án 30/12/2026)
             var side = SideBox();
             if (pick < 0)
             {
-                if (Msg == null && Note == null) w.Text("Bán phải đứng cạnh sạp.", 12, FOOT_Y, 216, 21, 11, DIMC);
+                if (Msg == null && Note == null) w.Text("Bán được ở mọi nơi.", 12, FOOT_Y, 216, 21, 11, DIMC);
                 side.Add(LblB("Bán cho sạp thu mua", 15, "#ffd36b"));
-                side.Add(GearUi.Dim("Đơn thu mua của các sạp bot đang bày. Muốn bán thì phải đứng cạnh sạp; bot hết tiền trong ví thì thôi thu.", 12));
-                side.Add(GearUi.Dim("Chạm một đơn trong bảng để bán hay đi tới sạp.", 12));
+                side.Add(GearUi.Dim("Đơn thu mua của các sạp bot đang bày. Bán được ở mọi nơi, không cần tới sạp; bot hết tiền trong ví thì thôi thu.", 12));
+                side.Add(GearUi.Dim("Chạm một đơn trong bảng để bán.", 12));
                 return side;
             }
             var sel0 = rows[pick]; string botId = sel0.Bot.Def.Id; int oi = sel0.I;
-            string why = sel0.Near ? g.StallSellWhy(botId, oi) : sel0.Here ? "Lại gần sạp mới bán được." : "Sạp ở thành khác.";
-            if (sel0.Near)
-            {
-                StallPanel.TextBtn(w, "btn_4", 452, FOOT_Y, 67, 21, "Bán 1", why ?? "Bán một cái", Act(() => Sell(g, botId, oi, 1)), why == null);
-                StallPanel.TextBtn(w, "btn_4", 524, FOOT_Y, 67, 21, "Bán hết", why ?? "Bán hết số đang có", Act(() => Sell(g, botId, oi, double.MaxValue)), why == null);
-            }
-            else if (sel0.Here)
-                StallPanel.TextBtn(w, "btn_4", 524, FOOT_Y, 67, 21, "Đi tới", "Đi tới sạp rồi mở lại bảng", () => { App.GoStall(botId, Id); Host.Close(); }, true);
+            string why = g.StallSellWhy(botId, oi);
+            StallPanel.TextBtn(w, "btn_4", 452, FOOT_Y, 67, 21, "Bán 1", why ?? "Bán một cái", Act(() => Sell(g, botId, oi, 1)), why == null);
+            StallPanel.TextBtn(w, "btn_4", 524, FOOT_Y, 67, 21, "Bán hết", why ?? "Bán hết số đang có", Act(() => Sell(g, botId, oi, double.MaxValue)), why == null);
             side.Add(LblB(GoodsName(sel0.O.Goods), 14, "#ffd36b"));
             if (sel0.O.Goods != "iron") CardInto(side, g, null, sel0.O.Goods);
             side.Add(Lbl($"{sel0.Bot.Def.Name} trả {Fmt.Money(sel0.O.Price)} mỗi cái, còn cần {Fmt.Num(sel0.O.Left)}, bạn có {Fmt.Num(sel0.Owned)}.", 12, GearUi.DIM));

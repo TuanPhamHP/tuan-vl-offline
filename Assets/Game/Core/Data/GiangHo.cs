@@ -78,6 +78,11 @@ namespace LacKiem.Data
         /// </summary>
         public const double STALL_TRADE = 0.15, STALL_P = 0.9, STALL_STAY = 4, STALL_GAP = 1.8, STALL_VIEW = 0.7, STALL_R = 3, DISC_MIN = 0.05, DISC_MAX = 0.15, DISC_S = 600;
         public const int STALL_ITEMS = 6, STALL_GOODS = 2, STALL_BUYS = 2, RARE_PER_DAY = 3;
+        /// <summary>
+        /// Số dòng đơn thu mua mỗi sạp nhân STALL_BUYS_K: từ STALL_BUYS_K tới STALL_BUYS_K × STALL_BUYS dòng, không trùng món (chủ dự án
+        /// 30/12/2026 tăng gấp ba số dòng, trước 1 tới STALL_BUYS dòng); bán cho đơn thu mua được ở mọi nơi, không cần đứng cạnh sạp
+        /// </summary>
+        public const int STALL_BUYS_K = 3;
         /// <summary>Giá sạp của món Cực phẩm nhân thêm (hàng hiếm giá cao)</summary>
         public const double RARE_K = 1.8;
         /// <summary>

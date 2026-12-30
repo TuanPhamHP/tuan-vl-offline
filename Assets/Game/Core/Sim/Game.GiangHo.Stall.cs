@@ -1,7 +1,8 @@
 // Giang hồ 100 bot, vòng 4 (docs/thiet-ke/giang-ho.md): sạp hàng. Bot máu buôn bán đi dạo thành thì có lúc ngồi bày sạp quanh điểm vào
 // thành, có bảng hiệu. Hàng mỗi ngày sinh cố định theo bot và ngày (đồ JX2 hợp cấp bot, một nửa hợp giới tính và nhánh người chơi; món
 // hàng; đơn thu mua), save chỉ giữ món đã bán, số đã thu (GhBot.Sold, Bought), nên nạp lại trong ngày vẫn đúng hàng. Cả giang hồ mỗi ngày
-// chỉ GiangHo.RARE_PER_DAY món Cực phẩm. Mua, bán phải đứng gần bot; tiền đi qua ví của bot. Mặc cả qua chat (bớt đi…).
+// chỉ GiangHo.RARE_PER_DAY món Cực phẩm. Mua phải đứng gần bot, bán cho đơn thu mua thì ở mọi nơi; tiền đi qua ví của bot. Mặc cả qua chat
+// (bớt đi…).
 using System;
 using System.Collections.Generic;
 using LacKiem.Core;
@@ -108,10 +109,12 @@ namespace LacKiem.Sim
                 if (sc.Wares.Exists(w => w.Goods == id)) continue;
                 sc.Wares.Add(new StallWare { Goods = id, N = 1 + Math.Floor(rng.Next() * 4), Price = NicePrice(bac * Economy.DONG_PER_BAC * (0.85 + d.Trade * 0.3)) });
             }
-            int buys = 1 + (int)(rng.Next() * GiangHo.STALL_BUYS);
-            for (int i = 0; i < buys; i++)
+            // Đơn thu mua: STALL_BUYS_K tới STALL_BUYS_K × STALL_BUYS dòng, không trùng món (trùng thì bốc lại, tối đa số món có thể thu)
+            int lo = GiangHo.STALL_BUYS_K, buys = lo + (int)(rng.Next() * (lo * GiangHo.STALL_BUYS - lo + 1));
+            buys = Math.Min(buys, GiangHo.STALL_GOODS_LIST.Length + 1);
+            if (rng.Next() < 0.5) sc.Buys.Add(new StallOrder { Goods = "iron", Price = GiangHo.IRON_BUY, N = GiangHo.IRON_BUY_N });
+            for (int tries = 0; sc.Buys.Count < buys && tries < buys * 8; tries++)
             {
-                if (i == 0 && rng.Next() < 0.5) { sc.Buys.Add(new StallOrder { Goods = "iron", Price = GiangHo.IRON_BUY, N = GiangHo.IRON_BUY_N }); continue; }
                 var (id, bac) = GiangHo.STALL_GOODS_LIST[(int)(rng.Next() * GiangHo.STALL_GOODS_LIST.Length)];
                 if (sc.Buys.Exists(b => b.Goods == id)) continue;
                 sc.Buys.Add(new StallOrder { Goods = id, Price = NicePrice(bac * Economy.DONG_PER_BAC * GiangHo.BUY_K), N = 3 + Math.Floor(rng.Next() * 8) });
@@ -191,10 +194,15 @@ namespace LacKiem.Sim
         /// <summary>Số món hàng (hay tinh thiết) người chơi đang có, để bán cho đơn thu mua (món khóa không bán được)</summary>
         public double StallOwned(string goods) => goods == "iron" ? C.Iron : C.Mats[Shops.MatKey(goods, false)];
 
-        /// <summary>Lý do không bán được cho đơn thu mua i; null là bán được (ít nhất một cái)</summary>
+        /// <summary>
+        /// Lý do không bán được cho đơn thu mua i; null là bán được (ít nhất một cái). Bán ở mọi nơi, chỉ cần bot còn online và còn bày sạp
+        /// (chủ dự án 30/12/2026; trước phải đứng trong STALL_R ô quanh sạp)
+        /// </summary>
         public string StallSellWhy(string botId, int i)
         {
-            var g = GhById(botId); var why = StallWhere(g); if (why != null) return why;
+            var g = GhById(botId);
+            if (g == null || !g.On) return "Người này đã thoát game.";
+            if (!g.Stall) return "Sạp đã dọn.";
             var bs = StallBuys(botId); if (bs == null || i < 0 || i >= bs.Count) return "Không có đơn này.";
             var b = bs[i]; if (b.Left <= 0) return "Đã thu đủ.";
             if (StallOwned(b.Goods) < 1) return "Bạn không có món này.";
@@ -215,7 +223,8 @@ namespace LacKiem.Sim
             g.S.Bought[i] += n;
             Log($"Đã bán {Js.Grp(n)} {(b.Goods == "iron" ? "tinh thiết" : ItemLooks.Goods(b.Goods)?.Name ?? b.Goods)} cho {g.Def.Name}.", "good"); Rev++; NdAdd(NangDong.BAN);
             GhFr(g, GiangHo.FR_STALL); GhMet(g, "thu mua của bạn");
-            if (GhChatK > 0 && GhNext() < 0.6) GhSay(g, "ln", "cam_on_ban", 0.5, null, true);
+            // Cảm ơn trên kênh Lân cận chỉ khi đứng cạnh sạp; bán từ xa thì thôi
+            if (GhChatK > 0 && StallWhere(g) == null && GhNext() < 0.6) GhSay(g, "ln", "cam_on_ban", 0.5, null, true);
             return n;
         }
 
