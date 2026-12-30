@@ -511,6 +511,13 @@ for r in inh['rows']:
     fixed[k] = [(str(r.get('Số hiệu thuộc tính %d: ' % i)), int(r.get('Đẳng cấp thuộc tính %d: ' % i) or 1)) for i in (1, 2, 3)
                 if r.get('Số hiệu thuộc tính %d: ' % i)]
 for x in rows: x['fixed'] = fixed.get(x['id'], [])
+# Dòng cố định sửa riêng theo mã món (mã món: {mã dòng server: (mã dòng thay, cấp)}) [Đ]:
+# - áo sư môn 4 Dương Gia cung (Hổ Dực Mãnh Sỹ Chiến khải, hai dáng): dòng 490 "Nội công +50" (state_i_defence_point_add, tức điểm nội phòng)
+#   thành dòng 263 cấp 7 "Gân cốt +40" (state_add_vitality, Dẻo Dai của game; chủ dự án chốt 30/12/2026)
+FIXED_FIX = {'100_1831': {'490': ('263', 7)}, '100_1833': {'490': ('263', 7)}}
+for x in rows:
+    fx = FIXED_FIX.get(x['id'])
+    if fx: x['fixed'] = [fx.get(i, (i, n)) for i, n in x['fixed']]
 at = json.load(open(os.path.join(IT, 'item_attribute.json'), encoding='utf-8'))
 acol = lambda sub: next(c for c in at['columns'] if sub in c)
 A_MAGIC, A_VAL, A_DESC, A_TRIG, A_FLAG = acol('Loại hình thuộc tính 1'), acol('Trị số thuộc tính 1'), acol('Miêu tả'), acol('phát sinh khi'), acol('Thiết lập ngẫu nhiên')

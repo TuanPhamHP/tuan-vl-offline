@@ -40,6 +40,8 @@ Ngưỡng lấy từ script gắn vào cột "File gốc" của món (`script/on
 
 Chỉ số: bộ 1–2 thiên về sinh lực, điểm tiềm năng; bộ 3 thêm dòng kích hoạt khi đánh trúng (giảm tiềm năng địch, làm chậm); bộ 4–5 có tốc xuất chiêu 18–20%, chí mạng 10–15%. Bảng đủ ở `res-sumon/sumon_items.tsv`, `sumon_suits.tsv`.
 
+Dòng cố định sửa riêng **[Đ]** (`FIXED_FIX` trong `Tools/Jx2Gen/gen_items.py`, sửa ở đó rồi sinh lại bảng chứ không sửa tay `items.tsv`): áo bộ 4 Dương Gia cung (Hổ Dực Mãnh Sỹ Chiến khải, `100_1831`, `100_1833`) đổi dòng 490 "Nội công +50" (magic `state_i_defence_point_add`, thật ra là điểm nội phòng) thành dòng 263 cấp 7, Dẻo Dai +40 (chủ dự án chốt 30/12/2026; test `Jx2AttrTests.AoSuMon4DuongGiaCung`).
+
 ### 2.2 Điểm sư môn [S] so với game
 
 | | Server | Game hiện tại |

@@ -48,6 +48,20 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void AoSuMon4DuongGiaCung()
+        {
+            // Hổ Dực Mãnh Sỹ Chiến khải (áo sư môn 4 Dương Gia cung, hai dáng): dòng 490 "Nội công +50" (điểm nội phòng) đổi thành Dẻo Dai +40
+            // (dòng 263 cấp 7, FIXED_FIX của gen_items.py; chủ dự án chốt 30/12/2026)
+            foreach (var id in new[] { "100_1831", "100_1833" })
+            {
+                var live = Jx2Attrs.FixedLive(Jx2Items.Get(id));
+                Assert.AreEqual(40, live.Where(a => a.K == "thechat").Sum(a => a.V), id + ": Dẻo Dai +40");
+                Assert.IsFalse(live.Any(a => a.K == "mdef"), id + ": không còn điểm nội phòng +50");
+                Assert.AreEqual("Dẻo Dai +40", Jx2Attrs.FixedText(Jx2Attrs.FixedOf(Jx2Items.Get(id))[2]), id);
+            }
+        }
+
+        [Test]
         public void DongNgauNhienTheoPhamChat()
         {
             var t = Jx2Items.ALL.First(x => x.Slot == "armor" && x.Lvl >= 40);
