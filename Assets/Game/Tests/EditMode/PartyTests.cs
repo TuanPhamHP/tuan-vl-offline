@@ -230,5 +230,22 @@ namespace LacKiem.Tests
             g.Chat("đứng yên"); Assert.AreEqual("hold", g.PartyMode, "lệnh chat đi qua cùng lệnh");
             Assert.IsNull(g.PartyBusy());
         }
+
+        /// <summary>
+        /// Buff bot Nga Mi kiếm đặt lên người chơi nhân thời gian theo dòng kéo dài hỗ trợ trên đồ của bot, như người chơi tự tung (ThuongHai.BuffTimeK;
+        /// chủ dự án chốt 30/12/2026: cơ chế như nhau mọi phe)
+        /// </summary>
+        [Test]
+        public void BuffBotNhanThoiGianTheoDoNguoiTung()
+        {
+            var c = Chars.SimChar("Thử", BotConfig.DefaultBot()); var g = new Game(c, 5); c.Stat.Time = 3600 * 30;
+            Assert.IsTrue(g.InviteById("bot12")); var a = g.Allies[g.Allies.Count - 1]; Assert.AreEqual(Bots.BUFFER, g.AllyDef(a).Branch);
+            var p = g.Player; p.X = p.Px = a.X; p.Y = p.Py = a.Y;
+            var sd = Skills.At(Skills.SKILL["jx86"], 1); a.St.AtkBuffT = 1; Assert.AreEqual(2, ThuongHai.BuffTimeK(sd, a.St), 1e-9);
+            typeof(Game).GetMethod("AllyResolve", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Invoke(g, new object[] { a, sd, null, a.X, a.Y });
+            var b = p.Buffs.Find(x => x.Id == "jx86"); Assert.IsNotNull(b, "bot hỗ trợ buff cả người chơi");
+            Assert.AreEqual(sd.Buff.Dur * 2, b.T.Value, 1e-9, "thời gian nhân dòng kéo dài hỗ trợ của bot");
+            Assert.AreEqual(sd.Buff.Dur * 2, a.Buffs.Find(x => x.Id == "jx86").T.Value, 1e-9, "bot tự nhận cũng vậy");
+        }
     }
 }

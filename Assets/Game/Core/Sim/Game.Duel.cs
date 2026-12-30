@@ -353,7 +353,8 @@ namespace LacKiem.Sim
                 case "buff":
                     {
                         fx(m.X, m.Y, 1); var b = sd.Buff; if (b == null) break; var nb = b.Clone();
-                        nb.Id = sd.Id; nb.Name = sd.Name; nb.T = b.Dur; nb.Color = sd.Color;
+                        // Thời gian nhân dòng kéo dài hỗ trợ trên đồ của đối thủ như người chơi (ThuongHai.BuffTimeK, chủ dự án chốt 30/12/2026)
+                        nb.Id = sd.Id; nb.Name = sd.Name; nb.T = b.Dur * ThuongHai.BuffTimeK(sd, m.St); nb.Color = sd.Color;
                         // Khiên trên đài nhỏ theo cùng hệ số với sát thương đối kháng, không thì nó chặn gấp nhiều lần
                         nb.Shield = Tr(b.Shield) ? b.Shield.Value * Atk(m, DmgOf(sd)) * Arena.PVP_DMG : (double?)null; BuffAttr(nb, sd, m);
                         AddBuff(m, nb);

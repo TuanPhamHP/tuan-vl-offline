@@ -714,8 +714,10 @@ namespace LacKiem.Sim
                     {
                         fx(a.X, a.Y, 1); var b = sd.Buff; if (b == null) break;
                         double? shield = Tr(b.Shield) ? b.Shield.Value * Atk(a, DmgOf(sd)) : (double?)null;
-                        // Phần theo thuộc tính tính theo người tung, mọi người nhận cùng số
-                        void give(Actor o) { var nb = b.Clone(); nb.Id = sd.Id; nb.Name = sd.Name; nb.T = b.Dur; nb.Color = sd.Color; nb.Shield = shield; BuffAttr(nb, sd, a); AddBuff(o, nb); }
+                        // Phần theo thuộc tính tính theo người tung, mọi người nhận cùng số; thời gian nhân dòng kéo dài hỗ trợ trên đồ của người tung
+                        // như người chơi tự tung (ThuongHai.BuffTimeK; chủ dự án chốt 30/12/2026: cơ chế như nhau mọi phe)
+                        double bt = b.Dur * ThuongHai.BuffTimeK(sd, a.St);
+                        void give(Actor o) { var nb = b.Clone(); nb.Id = sd.Id; nb.Name = sd.Name; nb.T = bt; nb.Color = sd.Color; nb.Shield = shield; BuffAttr(nb, sd, a); AddBuff(o, nb); }
                         give(a);
                         // Nhánh hỗ trợ: buff phủ cả đội trong PARTY_BUFF_R ô (Bots.SUPPORT)
                         if (ally.TryGetValue(a.Id, out var st) && st.Def.Branch != null && Bots.SUPPORT.Contains(st.Def.Branch))
