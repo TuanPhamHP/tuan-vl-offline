@@ -270,3 +270,4 @@ Khung bảng, màu, font theo mục 4 của [tieu-the-gioi.md](tieu-the-gioi.md)
    - **Chỗ đứng:** giữ Bến Hư Không. `ChoLam` vốn xếp linh thú gần bảng ủy thác nên không cần đổi.
    - **Tranh:** đã vẽ và đặt vào `Pack2/` ngày 30/12/2026, xem cuối mục 8. Chưa thử trong Unity.
    - **Còn mở:** tâm nguyện xin đổi việc có được xin làm Giao hàng không; hiện chưa được.
+   - **Đã làm (30/12/2026):** agent code đã đưa kỹ năng, câu bong bóng, loài hợp, tranh vào game (`tieu-the-gioi.md` mục 12).

@@ -233,8 +233,8 @@ namespace LacKiem.Tests
         [Test]
         public void KyNangBiDongTheoViecVaCap()
         {
-            Assert.AreEqual(24, PERKS.Length, "6 việc × 4 mốc");
-            foreach (var j in new[] { "trong", "hai", "nuoi", "phu", "gac", "khai" })
+            Assert.AreEqual(28, PERKS.Length, "7 việc × 4 mốc");
+            foreach (var j in new[] { "trong", "hai", "nuoi", "phu", "gac", "khai", "giao" })
                 CollectionAssert.AreEqual(new[] { 5, 10, 15, 20 }, PerksOf(j).ConvertAll(x => x.Lvl), "mốc của việc " + j);
             Assert.AreEqual(0, PerksOf("nghi").Count);
             var g = NewG(); var t = g.TL; t.Lt = 1e6; t.AutoFeed = false; g.TlRecruit(t.Candidates[0].Id); var d = t.Disciples[0];
@@ -912,6 +912,7 @@ namespace LacKiem.Tests
         {
             var g = NewG(); var t = g.TL; t.Lt = 1e6; t.AutoFeed = false; g.TlRecruit(t.Candidates[0].Id);
             var d = t.Disciples[0]; d.Job = "giao"; d.NextJob = null; d.Loyal = LOYAL_MAX; d.Hurt = 0; d.Rest = 0;
+            d.Kind = "chuot"; d.Lvl = 1; // không hợp loài, chưa có kỹ năng: số thưởng như giao tay
             t.Orders.Clear(); t.OrderNext = 1e6;
             var o = new TlOrder { Id = t.NextId++, From = ORDER_FROM[0], Lt = 77, Uy = 40, Due = t.Day + 10, Lines = new List<TlOrderLine> { new TlOrderLine { Kind = "herb", Item = "thanh_linh_thao", Min = 1, N = 5 } } };
             t.Orders.Add(o);
@@ -919,10 +920,65 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void GiaoHangKyNangVaLoaiHop()
+        {
+            // Câu bong bóng xoay vòng câu chính và ba câu dự phòng theo id và ngày, không dùng bộ sinh số
+            var lines = new HashSet<string>(); for (int day = 0; day < 8; day++) lines.Add(TalkWork("giao", 5, day));
+            Assert.AreEqual(4, lines.Count); Assert.AreEqual(TalkWork("trong"), TalkWork("trong", 5, 3));
+            // Hổ Mọc Cánh hợp Giao hàng, không còn hợp Canh gác
+            Assert.AreEqual("giao", Kind("ho").Job); Assert.AreEqual("gac", Kind("meo").Job);
+            Assert.IsNotNull(FitNote("giao")); Assert.IsNull(FitNote("gac"));
+
+            // Hổ làm Giao hàng: đơn nó giao thêm 9% nguyên khí, bản nguyên không đổi; hổ Canh gác không còn hợp
+            {
+                var (g, d, o) = GiaoSetup(); var t = g.TL; d.Kind = "ho"; t.Store[HerbKey("thanh_linh_thao", 1)] = 5;
+                Assert.IsTrue(Game.TlFit(d)); double lt = t.Lt, uy = t.Uy, gain = g.TlOrderUy(o);
+                Days(g, 1, SECONDS_PER_DAY);
+                Assert.AreEqual(lt - WAGE + Math.Floor(77 * (1 + FIT_GIVE)), t.Lt, 1e-9); Assert.AreEqual(uy + gain, t.Uy, 1e-9);
+                d.Job = "gac"; Assert.IsFalse(Game.TlFit(d), "hổ Canh gác mất cộng theo loài");
+            }
+            // giao10 + hợp loài: nguyên khí cộng thẳng 19%; bản nguyên cộng thẳng 10% với phần của Bến, làm tròn một lần
+            {
+                var (g, d, o) = GiaoSetup(); var t = g.TL; d.Kind = "ho"; d.Lvl = 10; t.Toa["ben"] = 4; t.Store[HerbKey("thanh_linh_thao", 1)] = 5;
+                double lt = t.Lt, uy = t.Uy, k = (g.TlToaLvl("ben") - 1) * TOA_ORDER_UY;
+                Days(g, 1, SECONDS_PER_DAY);
+                Assert.AreEqual(lt - WAGE + Math.Floor(77 * (1 + PERK_GIVE_K + FIT_GIVE)), t.Lt, 1e-9);
+                Assert.AreEqual(uy + Math.Floor(40 * (1 + k + PERK_GIVE_K)), t.Uy, 1e-9);
+            }
+            // Giao tay không được giao10, giao20 (kể cả khi có con Giao hàng cấp 20)
+            {
+                var (g, d, o) = GiaoSetup(); var t = g.TL; d.Lvl = 20; t.AutoGive = false;
+                t.Store[HerbKey("thanh_linh_thao", 1)] = 4;
+                Assert.IsNotNull(g.TlOrderWhy(o.Id), "giao tay thiếu 1 thì không giao");
+                t.Store[HerbKey("thanh_linh_thao", 1)] = 5; double lt = t.Lt, uy = t.Uy, gain = g.TlOrderUy(o);
+                Assert.IsNull(g.TlOrderDo(o.Id)); Assert.AreEqual(lt + 77, t.Lt, 1e-9, "giao tay không thêm 10%"); Assert.AreEqual(uy + gain, t.Uy, 1e-9);
+            }
+            // giao20: món đòi từ 3 trở lên thiếu 1 vẫn giao, thưởng đủ, lấy hết số đang có; món đòi 2 thiếu 1 thì không
+            {
+                var (g, d, o) = GiaoSetup(); var t = g.TL; d.Lvl = 20; t.Store[HerbKey("thanh_linh_thao", 1)] = 4;
+                double lt = t.Lt; Days(g, 1, SECONDS_PER_DAY);
+                Assert.IsFalse(t.Orders.Contains(o), "thiếu 1 trên 5 vẫn giao"); Assert.AreEqual(0, g.TlCount(HerbKey("thanh_linh_thao", 1)));
+                Assert.AreEqual(lt - WAGE + Math.Floor(77 * (1 + PERK_GIVE_K)), t.Lt, 1e-9, "thưởng đủ (cấp 20 có cả giao10)");
+                var o2 = new TlOrder { Id = t.NextId++, From = ORDER_FROM[0], Lt = 10, Uy = 5, Due = t.Day + 10, Lines = new List<TlOrderLine> { new TlOrderLine { Kind = "herb", Item = "thanh_linh_thao", Min = 1, N = 2 } } };
+                t.Orders.Add(o2); t.Store[HerbKey("thanh_linh_thao", 1)] = 1; Days(g, 1, SECONDS_PER_DAY);
+                Assert.IsTrue(t.Orders.Contains(o2), "món đòi 2 thiếu 1 thì không giao");
+            }
+            // giao5: đơn mới treo thêm 3 ngày; giao15: đơn mới cách 1 ngày thay vì 2
+            {
+                var (g, d, o) = GiaoSetup(); var t = g.TL; t.Orders.Clear(); t.OrderNext = t.Day + 1; d.Lvl = 4;
+                Days(g, 1, SECONDS_PER_DAY); Assert.AreEqual(1, t.Orders.Count, "có đơn mới");
+                var a = t.Orders[0]; double due0 = a.Due - t.Day; Assert.LessOrEqual(due0, ORDER_DUE_MAX); Assert.AreEqual(t.Day + ORDER_GAP, t.OrderNext, "chưa có giao15");
+                t.Orders.Clear(); d.Lvl = 15; t.OrderNext = t.Day + 1; Days(g, 1, SECONDS_PER_DAY);
+                var b = t.Orders[0]; Assert.GreaterOrEqual(b.Due - t.Day, ORDER_DUE_MIN + PERK_DUE_ADD, "giao5: hạn thêm 3 ngày");
+                Assert.AreEqual(t.Day + PERK_ORDER_GAP, t.OrderNext, "giao15: đơn mới sau 1 ngày");
+            }
+        }
+
+        [Test]
         public void GiaoHangTuGiaoDonKhoDuHang()
         {
-            Assert.AreEqual("Giao hàng", Job("giao").Name); Assert.AreEqual(0, PerksOf("giao").Count, "kỹ năng chờ thiết kế");
-            Assert.IsNull(JobStat("giao"), "chưa luyện chỉ số nào"); Assert.IsNull(TalkWork("giao"), "câu bong bóng chờ thiết kế");
+            Assert.AreEqual("Giao hàng", Job("giao").Name); Assert.AreEqual(4, PerksOf("giao").Count, "bốn kỹ năng duyệt 30/12/2026");
+            Assert.IsNull(JobStat("giao"), "chưa luyện chỉ số nào"); Assert.AreEqual("Hàng dễ vỡ. Tim ta cũng thế.", TalkWork("giao"));
             var (g, d, o) = GiaoSetup(); var t = g.TL; t.Toa["ben"] = 4;
             Assert.IsTrue(t.AutoGive, "Tiểu Thế Giới mới: tự giao bật");
             // Bậc 0 không đủ chuẩn; lấy từ bậc thấp nhất được nhận: 3 ở bậc 1, rồi 2 ở bậc 2

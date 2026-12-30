@@ -248,7 +248,7 @@ Thứ tự đã duyệt: thiết kế giao diện, tranh, chữ hiển thị tr�
 - **Save:** khối `theLuc` lên bản 7: `lvl`, `lvExp` của từng linh dân, `autoFeed`.
 - **Test:** `LuongChamChiKhongBoDi`, `LuoiBiengChoAnTuChoAnLenCap`, `SaveCuCoCapVaTuChoAn`.
 - **Kỹ năng bị động (vòng 2, cùng ngày):**
-  - 24 kỹ năng, mỗi việc 4 kỹ năng mở ở cấp 5, 10, 15, 20 (`TheLuc.PERKS`, số liệu ở các hằng `PERK_*`, kiểm bằng `Game.TlPerk`).
+  - 24 kỹ năng, mỗi việc 4 kỹ năng mở ở cấp 5, 10, 15, 20 (`TheLuc.PERKS`, số liệu ở các hằng `PERK_*`, kiểm bằng `Game.TlPerk`). Từ 30/12/2026 thêm 4 kỹ năng của Giao hàng thành 28 (mục 12).
   - Chỉ có tác dụng khi linh dân đang làm đúng việc đó; đổi việc thì dùng bộ của việc mới.
   - Trồng trọt chăm thêm ô theo từng người; kỹ năng canh gác và phụ luyện tính theo bất kỳ người nào đang làm việc đó; kỹ năng chăn nuôi theo người chăn nuôi được chọn trong ngày.
   - Lên cấp mốc thì nhật ký báo kỹ năng vừa mở. Thẻ linh dân có khối Kỹ năng: đã mở thì sáng, chưa mở thì mờ kèm cấp mở.
@@ -353,5 +353,14 @@ Chủ dự án muốn linh thú tự xem bảng ủy thác ở Bến Hư Không,
 - **Cách giao:** đơn treo trước giao trước, đơn nào kho đủ hàng đủ chuẩn thì giao, đơn thiếu hàng thì giữ nguyên. Luật giống hệt lúc giao tay (`Game.TlOrderGive`, dùng chung với `TlOrderDo`): lấy hàng từ bậc, phẩm thấp nhất được nhận, nhận nguyên khí và bản nguyên theo cấp Bến, đơn mới chờ đủ 2 ngày. Mỗi đơn ghi một dòng nhật ký "<tên linh thú> giao xong đơn của <người đặt>: … nguyên khí, bản nguyên +…" kèm một dòng báo trong game. Bước giao không rút số của bộ sinh số riêng của đảo.
 - **Tâm nguyện xin đổi việc** chưa xin làm Giao hàng, nên tâm nguyện của save đang có không đổi. Có cho xin hay không thì chờ chủ dự án chốt.
 - **Save:** khối `theLuc` lên bản 10 và thêm `autoGive`. Save cũ nhận công tắc bật. Giá trị dị dạng cũng về bật mà không bỏ cả khối (`SaveFile.FixTheLuc`).
-- **Chờ agent thiết kế** (prompt ở `giao-dien/prompt-linh-thu-giao-hang.md`): bốn kỹ năng cấp 5, 10, 15, 20, câu bong bóng lúc làm việc, loài hợp việc (nếu có), tranh đồ nghề `do_giao` kèm điểm cầm trong `bo-tri.json`. Trong lúc chờ, thẻ Một con ghi "Việc này chưa có kỹ năng.", không có bong bóng, và linh thú đứng ở Bến mà không cầm đồ nghề. Ô việc, huy hiệu việc tạm dùng tranh thẻ Ủy thác `toa_uy_thac` (`TheLucView.JobArt`, `TtgKeys.CHO_TRANH`).
-- **Test:** `TheLucTests` (`GiaoHangTuGiaoDonKhoDuHang`, `GiaoHangTinhHangVuaVaoKhoTrongNgay`, `GiaoHangKhongGiaoKhiTatHayKhongLamDuoc`, `GiaoHangKhoThieuHangGiuDon`, `GiaoHangKhongGieoSoCuaDao`, `SaveCongTacTuGiaoDon`).
+- **Thiết kế đã duyệt 30/12/2026** (PR #28, `giao-dien/linh-thu.md` mục 2, 4, 5, 8): tranh `do_giao` (ô việc, huy hiệu, hộp xách tay ở khung `lam`; `do_giao` đã xóa khỏi `TtgKeys.CHO_TRANH`, `JobArt` bỏ đường lùi), bốn icon `kn_giao_*`. Bốn kỹ năng (`PERK_*` ở `TheLuc.cs`):
+
+| Cấp | Tên | Công dụng | Cách tính |
+|---|---|---|---|
+| 5 | Hẹn Mai Lại Mai | Đơn ủy thác mới treo thêm 3 ngày mới hết hạn | `PERK_DUE_ADD` cộng vào hạn lúc `TlNewOrder` khi có con Giao hàng đang làm việc mang kỹ năng; đơn đang treo không đổi |
+| 10 | Đứng Cười Chờ Thưởng | Đơn nó giao được thêm 10% nguyên khí và bản nguyên | Chỉ đơn linh thú giao, theo con đứng tên. Nguyên khí ⌊thưởng × (1 + 10% [+ 9% hợp loài])⌋; bản nguyên ⌊thưởng × (1 + 3% × (cấp Bến − 1) + 10%)⌋, cộng thẳng rồi làm tròn một lần (chủ dự án chọn) |
+| 15 | Gõ Cửa Hỏi Đơn | Đơn mới đến sau 1 ngày thay vì 2 | `TlOrderGap` = `PERK_ORDER_GAP` ở mọi chỗ đặt lại hạn chờ (giao, từ chối, có đơn mới); số đơn vẫn chặn theo số chỗ treo của Bến |
+| 20 | Đếm Luôn Cả Hộp | Món nào đơn đòi từ 3 trở lên thì thiếu 1 vẫn giao được, thưởng đủ | Chỉ đơn linh thú giao (`TlOrderLack(o, by)`); kho đủ thì lấy đủ, thiếu thì lấy hết số đang có; món đòi 1, 2 phải đủ |
+
+  Câu bong bóng "Hàng dễ vỡ. Tim ta cũng thế." xoay vòng với ba câu dự phòng theo id linh thú và ngày (`TheLuc.TalkWork(job, id, day)`, không rút số). Hổ Mọc Cánh đổi việc hợp từ Canh gác sang Giao hàng: đơn nó giao thêm 9% nguyên khí (`FIT_GIVE`), kinh nghiệm ×1,25; hổ đang nuôi mất cộng Canh gác (chủ dự án đồng ý). Dòng "hợp …" ở thẻ Một con và Hóa sinh ghi mức cộng (`TheLuc.FitNote`). Không kỹ năng nào gieo xác suất. Không thêm trường save.
+- **Test:** `TheLucTests` (`GiaoHangKyNangVaLoaiHop`, `GiaoHangTuGiaoDonKhoDuHang`, `GiaoHangTinhHangVuaVaoKhoTrongNgay`, `GiaoHangKhongGiaoKhiTatHayKhongLamDuoc`, `GiaoHangKhoThieuHangGiuDon`, `GiaoHangKhongGieoSoCuaDao`, `SaveCongTacTuGiaoDon`).

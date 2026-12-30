@@ -306,7 +306,7 @@ namespace LacKiem.Sim
             // vừa vào kho được tính); còn chỗ thì cứ ORDER_GAP ngày thêm một đơn
             for (int i = t.Orders.Count - 1; i >= 0; i--) if (t.Day > t.Orders[i].Due) { TlLog("the_luc", $"Đơn ủy thác của {t.Orders[i].From} đã quá hạn."); t.Orders.RemoveAt(i); }
             if (courier != null && t.AutoGive) TlAutoGive(courier);
-            if (t.Orders.Count < TlOrderSlots() && t.Day >= t.OrderNext) { TlNewOrder(); t.OrderNext = t.Day + ORDER_GAP; }
+            if (t.Orders.Count < TlOrderSlots() && t.Day >= t.OrderNext) { TlNewOrder(); t.OrderNext = t.Day + TlOrderGap(); }
             // Khách hư không: hết hạn thì đi, tới lượt thì ghé; thời tiết của ngày mới
             if (t.Merchant != null && t.Day >= t.Merchant.Until) { t.Merchant = null; TlLog("the_luc", "Khách hư không đã rời tiểu thế giới."); }
             if (t.Merchant == null && t.Day >= t.MerchantNext) TlNewMerchant();
@@ -555,7 +555,7 @@ namespace LacKiem.Sim
             }
             o.Lt = Math.Ceiling(value * (ORDER_PAY_MIN + TlNext() * (ORDER_PAY_MAX - ORDER_PAY_MIN)));
             o.Uy = ORDER_BN_K * Math.Min(ORDER_UY_MAX, 1 + Math.Floor(value / ORDER_UY_DIV));
-            o.Due = t.Day + TlInt(ORDER_DUE_MIN, ORDER_DUE_MAX);
+            o.Due = t.Day + TlInt(ORDER_DUE_MIN, ORDER_DUE_MAX) + (TlAnyPerk("giao5") ? PERK_DUE_ADD : 0);
             t.Orders.Add(o); TlLog("the_luc", $"Có đơn ủy thác mới của {o.From}.");
         }
 
@@ -1263,28 +1263,38 @@ namespace LacKiem.Sim
 
         /// <summary>
         /// Dòng hàng đầu tiên kho chưa đủ của đơn o ("Thiếu …: có x/y."); null là kho đủ cả đơn. Không xét điều kiện của người chơi, dùng
-        /// chung cho giao tay và linh thú giao
+        /// chung cho giao tay và linh thú giao; by là linh thú giao (null là giao tay): có kỹ năng giao20 thì món đòi từ PERK_SHORT_MIN trở
+        /// lên thiếu PERK_SHORT vẫn đủ
         /// </summary>
-        string TlOrderLack(TlOrder o)
+        string TlOrderLack(TlOrder o, TlDisciple by = null)
         {
-            foreach (var l in o.Lines) if (TlLineHave(l) < l.N) return $"Thiếu {OrderItemName(l.Kind, l.Item, (int)l.Min)}: có {Js.Grp(TlLineHave(l))}/{Js.Grp(l.N)}.";
+            double sh = TlPerk(by, "giao20") ? PERK_SHORT : 0;
+            foreach (var l in o.Lines)
+                if (TlLineHave(l) < l.N - (l.N >= PERK_SHORT_MIN ? sh : 0)) return $"Thiếu {OrderItemName(l.Kind, l.Item, (int)l.Min)}: có {Js.Grp(TlLineHave(l))}/{Js.Grp(l.N)}.";
             return null;
         }
 
+        /// <summary>Số ngày chờ đơn ủy thác mới: ORDER_GAP, có linh thú Giao hàng đang làm việc mang kỹ năng giao15 thì PERK_ORDER_GAP</summary>
+        double TlOrderGap() => TlAnyPerk("giao15") ? PERK_ORDER_GAP : ORDER_GAP;
+
         /// <summary>
-        /// Phần lõi của việc giao đơn o (người gọi đã xét TlOrderLack): lấy hàng đủ tiêu chuẩn từ bậc, phẩm thấp nhất được nhận, nhận nguyên
-        /// khí và bản nguyên (theo cấp Bến), đơn mới chờ đủ ORDER_GAP ngày; trả bản nguyên đã nhận. Không dùng bộ sinh số
+        /// Phần lõi của việc giao đơn o (người gọi đã xét TlOrderLack với cùng by): lấy hàng đủ tiêu chuẩn từ bậc, phẩm thấp nhất được nhận
+        /// (thiếu theo giao20 thì lấy hết số đang có), nhận nguyên khí và bản nguyên (theo cấp Bến), đơn mới chờ đủ TlOrderGap ngày; trả bản
+        /// nguyên, lt là nguyên khí đã nhận. by là linh thú giao (null là giao tay): giao10 thêm PERK_GIVE_K cả hai, hợp loài thêm FIT_GIVE
+        /// nguyên khí, cộng thẳng rồi làm tròn xuống một lần. Không dùng bộ sinh số
         /// </summary>
-        double TlOrderGive(TlOrder o)
+        double TlOrderGive(TlOrder o, out double lt, TlDisciple by = null)
         {
             foreach (var l in o.Lines)
             {
                 double left = l.N; int top = l.Kind == "sv" ? (int)l.Min + 1 : l.Kind == "herb" ? GRADES.Length : QUALS.Length;
                 for (int q = (int)l.Min; q < top && left > 0; q++) { var k = OrderKey(l.Kind, l.Item, q); double take = Math.Min(left, TL.Store[k]); if (take > 0) { StoreTake(k, take); left -= take; } }
             }
-            double uy = TlOrderUy(o);
-            TL.Orders.Remove(o); TL.Lt += o.Lt; TL.Uy += uy;
-            TL.OrderNext = Math.Max(TL.OrderNext, TL.Day + ORDER_GAP);
+            double perk = TlPerk(by, "giao10") ? PERK_GIVE_K : 0, fit = by != null && TlFit(by) ? FIT_GIVE : 0;
+            double uy = TlOrderUy(o, perk);
+            lt = perk + fit > 0 ? Math.Floor(o.Lt * (1 + perk + fit)) : o.Lt;
+            TL.Orders.Remove(o); TL.Lt += lt; TL.Uy += uy;
+            TL.OrderNext = Math.Max(TL.OrderNext, TL.Day + TlOrderGap());
             return uy;
         }
 
@@ -1292,8 +1302,8 @@ namespace LacKiem.Sim
         public string TlOrderDo(double id)
         {
             var why = TlOrderWhy(id); if (why != null) return why;
-            var o = TL.Orders.Find(x => x.Id == id); double uy = TlOrderGive(o);
-            TlLog("the_luc", $"Giao xong đơn của {o.From}: {Js.Grp(o.Lt)} nguyên khí, bản nguyên +{Js.Grp(uy)}."); TlTouch(); return null;
+            var o = TL.Orders.Find(x => x.Id == id); double uy = TlOrderGive(o, out double lt);
+            TlLog("the_luc", $"Giao xong đơn của {o.From}: {Js.Grp(lt)} nguyên khí, bản nguyên +{Js.Grp(uy)}."); TlTouch(); return null;
         }
 
         /// <summary>
@@ -1304,9 +1314,9 @@ namespace LacKiem.Sim
         {
             foreach (var o in new List<TlOrder>(TL.Orders))
             {
-                if (TlOrderLack(o) != null) continue;
-                double uy = TlOrderGive(o);
-                string m = $"{d.Name} giao xong đơn của {o.From}: {Js.Grp(o.Lt)} nguyên khí, bản nguyên +{Js.Grp(uy)}.";
+                if (TlOrderLack(o, d) != null) continue;
+                double uy = TlOrderGive(o, out double lt, d);
+                string m = $"{d.Name} giao xong đơn của {o.From}: {Js.Grp(lt)} nguyên khí, bản nguyên +{Js.Grp(uy)}.";
                 TlLog("the_luc", m); Log("Tiểu Thế Giới: " + m, "good");
             }
         }
@@ -1335,7 +1345,7 @@ namespace LacKiem.Sim
         {
             var w = TlWhy(); if (w != null) return w;
             var o = TL.Orders.Find(x => x.Id == id); if (o == null) return "Đơn này không còn.";
-            TL.Orders.Remove(o); TL.OrderNext = Math.Max(TL.OrderNext, TL.Day + ORDER_GAP);
+            TL.Orders.Remove(o); TL.OrderNext = Math.Max(TL.OrderNext, TL.Day + TlOrderGap());
             TlLog("the_luc", $"Từ chối đơn của {o.From}."); TlTouch(); return null;
         }
 
@@ -1507,8 +1517,11 @@ namespace LacKiem.Sim
 
         /// <summary>Số đơn ủy thác treo cùng lúc theo cấp Bến Hư Không</summary>
         public int TlOrderSlots() => OrderSlots(TlToaLvl("ben"));
-        /// <summary>Bản nguyên nhận khi giao đơn o: thưởng của đơn cộng TOA_ORDER_UY mỗi cấp Bến Hư Không trên 1</summary>
-        public double TlOrderUy(TlOrder o) { double k = TlToaK("ben"); return k > 0 ? Math.Floor(o.Uy * (1 + TOA_ORDER_UY * k)) : o.Uy; }
+        /// <summary>
+        /// Bản nguyên nhận khi giao đơn o: thưởng của đơn cộng TOA_ORDER_UY mỗi cấp Bến Hư Không trên 1, cộng thẳng phần thêm extra (kỹ năng
+        /// giao10 của linh thú giao) rồi làm tròn xuống một lần
+        /// </summary>
+        public double TlOrderUy(TlOrder o, double extra = 0) { double k = TlToaK("ben") * TOA_ORDER_UY + extra; return k > 0 ? Math.Floor(o.Uy * (1 + k)) : o.Uy; }
         /// <summary>Nguyên khí nhận khi bán n món key ở Kho: giá bán cộng TOA_SELL mỗi cấp Kho trên 1, làm tròn xuống trên tổng</summary>
         public double TlSellGain(string key, double n) => Math.Floor(SellPrice(key) * n * (1 + TOA_SELL * TlToaK("kho")));
         /// <summary>Bản nguyên nhận khi luyện hóa n món key ở Kho: TlRefineStoreValue cộng TOA_REFINE mỗi cấp Kho trên 1, làm tròn xuống trên tổng</summary>

@@ -103,11 +103,15 @@ namespace LacKiem.Runtime.UI
         {
             if (talkDisc != sd.Id) { talkDisc = -1; talkLine = null; }
             string kind = KindOf(sd); var kd = TL.Kind(kind); bool lazy = sd.Loyal <= 0;
-            string say = lazy ? TL.TALK_LAZY[(int)(Math.Abs(t.Day + sd.Id) % TL.TALK_LAZY.Length)] : talkLine ?? TL.TalkWork(sd.Job);
+            string say = lazy ? TL.TALK_LAZY[(int)(Math.Abs(t.Day + sd.Id) % TL.TALK_LAZY.Length)] : talkLine ?? TL.TalkWork(sd.Job, sd.Id, t.Day);
             ToCanh(sd, say);
             B(LvBadge2(sd.Lvl, 112), 30, 20);
             var hr = B(Hang(18), 162, 14); hr.style.alignItems = Align.FlexEnd; HangAdd(hr, Ten(sd.Name), 18);
-            if (kd != null) { var k = X($"{kd.Name} · hợp {TL.Job(kd.Job)?.Name ?? kd.Job}", Game.TlFit(sd) ? XANH : CHU_X); k.style.marginBottom = 6; hr.Add(k); }
+            if (kd != null)
+            {
+                string fit = TL.FitNote(kd.Job) is string fn ? $" ({fn})" : "";
+                var k = X($"{kd.Name} · hợp {TL.Job(kd.Job)?.Name ?? kd.Job}{fit}", Game.TlFit(sd) ? XANH : CHU_X); k.style.marginBottom = 6; hr.Add(k);
+            }
             if (kd != null) B(Ld(kd.Lore), 162, 64, 710);
             B(X("Kinh nghiệm"), 30, 144);
             B(sd.Lvl >= TL.LV_MAX ? Thanh(1, CHON, "tối đa") : Thanh(Math.Floor(sd.LvExp) / TL.LvNeed(sd.Lvl), CHON, $"{Fmt.Num(Math.Floor(sd.LvExp))}/{Fmt.Num(TL.LvNeed(sd.Lvl))} ngày"), 162, 146, 300);
@@ -215,7 +219,7 @@ namespace LacKiem.Runtime.UI
                 card.Add(At(Hinh($"linhthu_{kd?.Id}", 150, 170), 61, 8));
                 Label Mid(string s, int size, string col, float y) { var l = Chu(s, size, col, true); l.style.unityTextAlign = TextAnchor.UpperCenter; card.Add(At(l, 10, y, 246)); return l; }
                 Mid(d.Name, 26, CHU, 180);
-                if (kd != null) { Mid(kd.Name, 21, XANH, 216); Mid("hợp " + (TL.Job(kd.Job)?.Name ?? kd.Job).ToLowerInvariant(), 19, CHU_X, 246); Mid(kd.Lore, 18, CHU_LD, 274); }
+                if (kd != null) { Mid(kd.Name, 21, XANH, 216); Mid("hợp " + (TL.Job(kd.Job)?.Name ?? kd.Job).ToLowerInvariant() + (TL.FitNote(kd.Job) is string fn ? $", {fn}" : ""), 19, CHU_X, 246); Mid(kd.Lore, 18, CHU_LD, 274); }
                 float y = 362;
                 foreach (var (nm, v) in new[] { ("Linh căn", d.Root), ("Ngộ tính", d.Wit), ("Thể lực", d.Body) })
                 {

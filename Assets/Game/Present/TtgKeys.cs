@@ -28,9 +28,9 @@ namespace LacKiem.Present
 
         /// <summary>
         /// Tranh mà luật đã cần nhưng agent thiết kế chưa vẽ: giao diện có đường lùi (không đòi tệp), test soát tệp bỏ qua. Có tệp trong Pack2
-        /// thì xóa tên khỏi đây cùng commit thêm tranh. do_giao: đồ nghề, icon việc Giao hàng (docs/thiet-ke/giao-dien/prompt-linh-thu-giao-hang.md)
+        /// thì xóa tên khỏi đây cùng commit thêm tranh (do_giao có từ 30/12/2026, PR #28)
         /// </summary>
-        public static readonly string[] CHO_TRANH = { "do_giao" };
+        public static readonly string[] CHO_TRANH = { };
         public static bool ChoTranh(string key) => Array.IndexOf(CHO_TRANH, key) >= 0;
 
         /// <summary>Khung của linh thú: chân dung (không đuôi) và các khung động tác</summary>

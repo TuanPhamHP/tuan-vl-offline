@@ -378,6 +378,11 @@ namespace LacKiem.Data
             new TlPerkDef { Id = "khai10", Job = "khai", Lvl = 10, Name = "Đào Từ Phía Kia", Desc = "Mỗi ngày một chuyến thay vì 2", Lore = "Ai cũng đào từ ngoài vào. Nó hỏi sao không đào từ trong ra, và nó làm thật." },
             new TlPerkDef { Id = "khai15", Job = "khai", Lvl = 15, Name = "Giấu Một Cục Trong Má", Desc = "Mỗi chuyến thêm 1 khoáng", Lore = "Hỏi có giấu gì không thì nó lắc đầu, trong miệng kêu lạo xạo." },
             new TlPerkDef { Id = "khai20", Job = "khai", Lvl = 20, Name = "Nhặt Của Trời Rơi", Desc = "Mỗi chuyến 10% kèm 1 khoáng loại cao nhất đã mở", Lore = "Đang ngồi nghỉ thì khoáng quý rơi trúng đầu. Nó xin nghỉ thêm để thử vận may." },
+            // Giao hàng (giao-dien/linh-thu.md mục 4, chủ dự án duyệt 30/12/2026); cấp 10 và 20 chỉ tính cho đơn linh thú giao
+            new TlPerkDef { Id = "giao5", Job = "giao", Lvl = 5, Name = "Hẹn Mai Lại Mai", Desc = "Đơn ủy thác mới treo thêm 3 ngày mới hết hạn", Lore = "Khách hỏi bao giờ có hàng, nó bảo mai. Hỏi mai nào thì nó đã đi khuất." },
+            new TlPerkDef { Id = "giao10", Job = "giao", Lvl = 10, Name = "Đứng Cười Chờ Thưởng", Desc = "Đơn nó giao được thêm 10% nguyên khí và bản nguyên", Lore = "Giao xong không về, cứ đứng cười. Khách thưởng thêm để nó đi chỗ khác cười." },
+            new TlPerkDef { Id = "giao15", Job = "giao", Lvl = 15, Name = "Gõ Cửa Hỏi Đơn", Desc = "Đơn mới đến sau 1 ngày thay vì 2", Lore = "Gõ cửa hỏi nhà có thiếu gì không. Gõ tới lần thứ ba thì thiếu yên tĩnh, thế là có đơn." },
+            new TlPerkDef { Id = "giao20", Job = "giao", Lvl = 20, Name = "Đếm Luôn Cả Hộp", Desc = "Món nào đơn đòi từ 3 trở lên thì thiếu 1 vẫn giao được, thưởng đủ", Lore = "Khách đặt năm, nó giao bốn. Đếm lại vẫn đủ năm, vì nó đếm luôn cả cái hộp." },
         };
         public static TlPerkDef Perk(string id) { foreach (var p in PERKS) if (p.Id == id) return p; return null; }
         /// <summary>Bốn kỹ năng của một việc theo cấp mở; việc Nghỉ không có</summary>
@@ -389,6 +394,13 @@ namespace LacKiem.Data
         public const double PERK_GROW_P = 0.2, PERK_HURT_K = 0.5, PERK_SAM_P = 0.1, PERK_FREE_EAT_P = 0.2, PERK_GATHER_P = 0.2, PERK_HIDE_K = 1.5,
             PERK_HELP_5 = 2, PERK_HELP_15 = 3, PERK_PILL_P = 0.2, PERK_THEFT_K = 0.75, PERK_PEST_K = 0.8, PERK_ORE_P = 0.1;
         public const int PERK_HERB_DAYS = 2, PERK_MINE_DAYS = 1;
+        /// <summary>
+        /// Giao hàng: đơn mới treo thêm PERK_DUE_ADD ngày (giao5); đơn linh thú giao thêm PERK_GIVE_K nguyên khí và bản nguyên (giao10, cộng thẳng
+        /// với phần của Bến Hư Không, làm tròn xuống một lần); đơn mới cách PERK_ORDER_GAP ngày (giao15); món đơn đòi từ PERK_SHORT_MIN trở lên
+        /// thì thiếu PERK_SHORT vẫn giao (giao20)
+        /// </summary>
+        public const double PERK_GIVE_K = 0.1;
+        public const int PERK_DUE_ADD = 3, PERK_ORDER_GAP = 1, PERK_SHORT_MIN = 3, PERK_SHORT = 1;
         /// <summary>
         /// Linh dân chờ hóa sinh ở Linh dân cư (docs/thiet-ke/tieu-the-gioi.md mục 1): số người, tự ra lượt mới sau mỗi CANDIDATE_DAYS ngày;
         /// muốn ra lượt mới sớm thì trả RerollFee nguyên khí, cảnh càng cao càng đắt. Chỉ số ba người cộng STAT_REALM mỗi cảnh (cả sàn và trần, trần
@@ -471,7 +483,7 @@ namespace LacKiem.Data
             new TlKindDef { Id = "trau", Name = "Trâu Vác Mây", Old = "Thanh Vân Ngưu", Job = "trong", Lore = "Cày xong vắt mây lên cổ lau mồ hôi. Ruộng bên cạnh vì thế mưa mãi không tạnh.", Suf = new[] { "Nghé", "Mây", "Cày", "Rơm", "Lì", "Mõ", "Ụt", "Bừa" } },
             new TlKindDef { Id = "meo", Name = "Mèo Canh Nửa Buổi", Old = "Song Vĩ Miêu", Job = "gac", Lore = "Nhận gác cả đêm, gác thật nửa đêm. Nửa còn lại do cái đuôi thứ hai trực thay.", Suf = new[] { "Mướp", "Vện", "Rình", "Ngáp", "Khoang", "Chuông", "Vờn", "Nhem" } },
             new TlKindDef { Id = "rong", Name = "Rồng Thổi Bếp", Old = "Đan Hỏa Long", Job = "phu", Lore = "Tổ tiên hô mưa gọi gió, đến đời nó thì hô lửa nhỏ lại kẻo khê mẻ đan.", Suf = new[] { "Khè", "Vảy", "Than", "Nhang", "Uốn", "Khói", "Bễ", "Sấm" } },
-            new TlKindDef { Id = "ho", Name = "Hổ Mọc Cánh", Old = "Phi Dực Hổ", Job = "gac", Lore = "Người ta nói như hổ thêm cánh. Nó thêm rồi, giờ đang tìm người dạy bay.", Suf = new[] { "Vằn", "Gầm", "Cánh", "Vuốt", "Phành", "Oai", "Nhào", "Lông" } },
+            new TlKindDef { Id = "ho", Name = "Hổ Mọc Cánh", Old = "Phi Dực Hổ", Job = "giao", Lore = "Người ta nói như hổ thêm cánh. Nó thêm rồi, giờ đang tìm người dạy bay.", Suf = new[] { "Vằn", "Gầm", "Cánh", "Vuốt", "Phành", "Oai", "Nhào", "Lông" } },
             new TlKindDef { Id = "gau", Name = "Gấu Ôm Đá", Old = "Tinh Thạch Hùng", Job = "khai", Lore = "Ngủ đông trong mỏ, tỉnh dậy đá đã mọc đầy lưng. Từ đó nó coi đi làm là đi thăm họ hàng.", Suf = new[] { "Ú", "Phệ", "Đá", "Mật", "Nục", "Khều", "Đèn", "Cục" } },
             new TlKindDef { Id = "soi", Name = "Sói Ru Gà", Old = "Khiếu Nguyệt Lang", Job = "nuoi", Lore = "Đàn gà sợ nó đúng một ngày. Hôm sau chúng bắt nó thổi sáo ru ngủ, thiếu một bài là mổ.", Suf = new[] { "Hú", "Trăng", "Sáo", "Bờm", "Xám", "Ngân", "Tru", "Gió" } },
             new TlKindDef { Id = "cao", Name = "Cáo Đếm Đuôi", Old = "Cửu Vĩ Hồ", Job = "phu", Lore = "Có chín đuôi, sáng nào đếm cũng ra tám. Cái thứ chín đang quạt lò nên không giơ lên.", Suf = new[] { "Chín", "Tám", "Lửa", "Ranh", "Phẩy", "Bông", "Xòe", "Liếc" } },
@@ -505,9 +517,11 @@ namespace LacKiem.Data
         /// <summary>
         /// Cộng theo loài khi làm đúng việc hợp (chủ dự án chọn 25/12/2026, phương án cả hai nhỏ): trồng trọt, hái thuốc, chăn nuôi, khai khoáng
         /// thêm FIT_OUT cơ hội ra thêm 1 (bằng 3 cấp); phụ luyện đan +FIT_HELP tỷ lệ thành; canh gác trộm nhân FIT_THEFT_K; kinh nghiệm mỗi ngày
-        /// nhân FIT_EXP
+        /// nhân FIT_EXP; giao hàng thêm FIT_GIVE nguyên khí cho đơn nó giao (30/12/2026, Hổ Mọc Cánh chuyển từ Canh gác sang Giao hàng)
         /// </summary>
-        public const double FIT_OUT = 0.09, FIT_HELP = 2, FIT_THEFT_K = 0.88, FIT_EXP = 1.25;
+        public const double FIT_OUT = 0.09, FIT_HELP = 2, FIT_THEFT_K = 0.88, FIT_EXP = 1.25, FIT_GIVE = 0.09;
+        /// <summary>Mức cộng theo loài hiện sau chữ "hợp …" ở thẻ linh thú; việc chưa ghi mức thì null</summary>
+        public static string FitNote(string job) => job == "giao" ? $"đơn giao thêm {Math.Round(FIT_GIVE * 100)}% nguyên khí" : null;
         /// <summary>
         /// Câu bong bóng của linh thú (giao-dien/linh-thu.md mục 5): đang làm việc theo việc, lười biếng, được cho ăn, lên cấp, mở kỹ năng mới.
         /// Con lười chỉ nói câu lười; lên cấp mà mở luôn kỹ năng thì nói câu mở kỹ năng
@@ -515,8 +529,21 @@ namespace LacKiem.Data
         public static string TalkWork(string job) => job switch
         {
             "trong" => "Cây ơi lớn nhanh, ta còn đi ngủ.", "hai" => "Cây này hình như vừa nháy mắt với ta.", "nuoi" => "Xếp hàng! Con nào chen thì ăn sau!",
-            "phu" => "Lửa vừa rồi, đừng ai thở mạnh.", "gac" => "Ai đó? À, cái bóng của ta.", "khai" => "Hòn này kêu rỗng, y như bụng ta.", _ => null,
+            "phu" => "Lửa vừa rồi, đừng ai thở mạnh.", "gac" => "Ai đó? À, cái bóng của ta.", "khai" => "Hòn này kêu rỗng, y như bụng ta.",
+            "giao" => "Hàng dễ vỡ. Tim ta cũng thế.", _ => null,
         };
+        /// <summary>Câu dự phòng của việc Giao hàng (linh-thu.md mục 5), xen với câu chính theo id linh thú và ngày, không dùng bộ sinh số</summary>
+        public static readonly string[] TALK_GIAO_MORE =
+        {
+            "Đơn ghi giao gấp. Ta gấp làm tư rồi đây.", "Không ai ở nhà à? Vậy ta ăn hộ, à nhầm, nhận hộ.", "Kho thiếu một củ. Đừng nhìn ta, ta mới ăn sáng.",
+        };
+        /// <summary>Câu đang làm việc của linh thú id vào ngày day: việc Giao hàng xoay vòng câu chính và câu dự phòng, việc khác như TalkWork</summary>
+        public static string TalkWork(string job, double id, double day)
+        {
+            if (job != "giao") return TalkWork(job);
+            int i = (int)(Math.Abs(Math.Floor(id) + Math.Floor(day)) % (TALK_GIAO_MORE.Length + 1));
+            return i == 0 ? TalkWork(job) : TALK_GIAO_MORE[i - 1];
+        }
         public static readonly string[] TALK_LAZY =
         {
             "Hôm nay ta bận nằm.", "Đất chỗ này êm, dậy thì phí.", "Nghe mùi lộc nhung thì ta mới mở mắt.", "Ta đang tu luyện. Tu môn không động đậy.",

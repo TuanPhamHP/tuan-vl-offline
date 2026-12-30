@@ -24,11 +24,11 @@ namespace LacKiem.Runtime.UI
     {
         /// <summary>
         /// Icon việc: tranh đồ nghề do_&lt;việc&gt; của linh thú (giao-dien/linh-thu.md mục 8); việc Nghỉ không có, việc chưa có tranh
-        /// (TtgKeys.CHO_TRANH, như Giao hàng) cũng không, nên linh thú làm việc đó đứng ở khu của việc mà không cầm đồ nghề
+        /// (TtgKeys.CHO_TRANH) cũng không, nên linh thú làm việc đó đứng ở khu của việc mà không cầm đồ nghề
         /// </summary>
         static string JobIcon(string job) => job != null && job != TL.JOB_NEW && TL.Job(job) != null && !TtgKeys.ChoTranh("do_" + job) ? "do_" + job : null;
-        /// <summary>Tranh của ô việc, huy hiệu việc trong bảng: icon việc, Giao hàng chưa có do_giao thì tạm dùng tranh thẻ Ủy thác; null là không có</summary>
-        static string JobArt(string job) => JobIcon(job) ?? (job == "giao" ? "toa_uy_thac" : null);
+        /// <summary>Tranh của ô việc, huy hiệu việc trong bảng: icon việc (Giao hàng có do_giao từ 30/12/2026); null là không có</summary>
+        static string JobArt(string job) => JobIcon(job);
 
         /// <summary>Chỉ cho công cụ chụp: linh thú này hiện mây lành lên cấp giữ yên ở giữa nhịp và nói câu lên cấp (bản 1; bản 2 chưa dùng)</summary>
         public static double DevLevel = -1;
