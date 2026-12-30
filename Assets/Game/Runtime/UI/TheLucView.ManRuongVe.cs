@@ -31,8 +31,10 @@ namespace LacKiem.Runtime.UI
         /// </summary>
         static readonly Vector2 RUONG_L = new Vector2(0.003f, 0.535f), RUONG_T = new Vector2(0.501f, 0.335f), RUONG_R = new Vector2(0.992f, 0.535f), RUONG_B = new Vector2(0.5f, 0.825f);
         const float RV_CO = 0.9f;
-        /// <summary>Số luống chia theo bề sâu mảnh ruộng (cố định để ô không đổi cỡ khi mở thêm luống)</summary>
-        const int RV_ROWS = 10;
+        /// <summary>Số luống ít nhất chia theo bề sâu mảnh ruộng: đầu game ô to, hiện quá RV_ROWS luống thì chia theo số luống đang hiện (tối đa 10)</summary>
+        const int RV_ROWS = 6;
+        /// <summary>Số luống chia bề sâu lúc này (RuongHinh đặt)</summary>
+        int rvRows = RV_ROWS;
         /// <summary>Tranh o_ruong 246 × 148: mặt trên là hình thoi, góc trái và phải ở 69/148 chiều cao, đỉnh trên, dưới cách đó 0,2725 bề ngang</summary>
         const float O_W = 246, O_H = 148, O_CY = 69, O_HH = 0.2725f * 246;
         /// <summary>Quãng kéo (đơn vị khung thiết kế) trước khi chạm hạt thành kéo hạt</summary>
@@ -83,13 +85,13 @@ namespace LacKiem.Runtime.UI
         /// <summary>
         /// Hình học lưới: số ô hiện theo luật của map; lưới là mảnh ruộng nâu của tranh nền (RUONG_*) co về tâm theo RV_CO, co thêm nếu góc trái,
         /// phải lố ra phần tranh bị cắt hai bên khi màn hẹp. Ô k (luống l = k ÷ 6, vị trí u = k mod 6) là hình bình hành nội suy song tuyến
-        /// trong lưới: u chạy dọc cạnh trái trên (từ góc trái về góc trên), luống 1 ở sau cùng (sát cạnh trái trên), RV_ROWS luống theo bề sâu
+        /// trong lưới: u chạy dọc cạnh trái trên (từ góc trái về góc trên), luống 1 ở sau cùng (sát cạnh trái trên), rvRows luống theo bề sâu
         /// </summary>
         void RuongHinh(TlState t)
         {
             int mo = t.Plots.Count; rvShown = 0;
             for (int n = 1; n <= LUONG * LUONG_MAX; n++) if (TtgBoTri.OHien(n, mo) != TtgOHien.An) rvShown = n;
-            rvNl = Math.Max(1, (rvShown + LUONG - 1) / LUONG);
+            rvNl = Math.Max(1, (rvShown + LUONG - 1) / LUONG); rvRows = Math.Max(RV_ROWS, rvNl);
             rvM = mPicS > 1 ? PIC_W * (mPicS - 1) / (2 * mPicS) : 0;
             // Tranh nền đặt như ManCanh: cao 776, rộng theo tỉ lệ tranh, giữa khung, lên 5
             var tex = TtgArt.Tex("trong_linh_dien"); float bw = tex != null ? 776f * tex.width / Mathf.Max(1, tex.height) : 776, bx = (PIC_W - bw) / 2;
@@ -107,7 +109,7 @@ namespace LacKiem.Runtime.UI
         /// <summary>Khoảng s, r của ô k (f là phần ô vẽ trong chỗ của nó theo chiều dọc luống)</summary>
         void OKhoang(int k, float f, out float s0, out float s1, out float r0, out float r1)
         {
-            int u = k % LUONG, l = k / LUONG; float m = (1 - f) / 2, tot = RV_ROWS + (RV_ROWS - 1) * RV_GAP;
+            int u = k % LUONG, l = k / LUONG; float m = (1 - f) / 2, tot = rvRows + (rvRows - 1) * RV_GAP;
             s0 = (u + m) / LUONG; s1 = (u + 1 - m) / LUONG; r0 = l * (1 + RV_GAP) / tot; r1 = (l * (1 + RV_GAP) + 1) / tot;
         }
 
