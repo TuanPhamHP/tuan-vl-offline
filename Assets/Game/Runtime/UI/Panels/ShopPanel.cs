@@ -494,7 +494,8 @@ namespace LacKiem.Runtime.UI
             if (shop.Locks) art.Add(GearUi.Padlock(U(16)));
             box.Add(art);
 
-            var sc = Scroll(); sc.verticalScroller.style.width = 5; sc.style.minHeight = 0; sc.style.flexBasis = 0;
+            // Chữ chi tiết dài cuộn được, giữ chỗ cuộn khi bảng dựng lại (mua xong, đổi số lượng; Ui.Keep); chọn món khác thì về đầu
+            var sc = Ui.Keep(Scroll(), "shop-linh.card", shop.Id + "|" + d.Id); sc.verticalScroller.style.width = 5; sc.style.minHeight = 0; sc.style.flexBasis = 0;
             if (!tall) sc.style.marginTop = U(5);
 
             // Bảng tên

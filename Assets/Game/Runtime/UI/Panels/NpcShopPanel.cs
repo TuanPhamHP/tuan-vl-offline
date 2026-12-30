@@ -46,6 +46,8 @@ namespace LacKiem.Runtime.UI
         /// <summary>Tab đang xem của cửa hàng sư môn (−1 là chưa chọn: lúc dựng đặt tab cao nhất đã đủ điểm), số thứ tự tab đổi Ma Tinh</summary>
         int tab = -1, maTab = -1;
 
+        public override string CardKey => NpcId + "|" + tab + "|" + sel;
+
         public override void Open(Game g)
         {
             base.Open(g); sel = null; preview = null; previewT = null; tab = -1; maTab = -1; gN = 1;
@@ -115,7 +117,7 @@ namespace LacKiem.Runtime.UI
             // server, mã chọn là G_SEL cộng id món hàng
             var gds = dd ? TrangBiBoDd.GoodsAt(NpcId) : new List<TrangBiBoDd.DdGood>();
             bool selOk = sel != null && (wares.Exists(w => w.T == sel) || gds.Exists(x => G_SEL + x.Id == sel));
-            if (!selOk) { sel = gds.Count > 0 ? G_SEL + gds[0].Id : wares.Count > 0 ? wares[0].T : null; SelChanged = true; }
+            if (!selOk) sel = gds.Count > 0 ? G_SEL + gds[0].Id : wares.Count > 0 ? wares[0].T : null;
             if (gds.Count > 0)
             {
                 Head(s, "Vật phẩm");

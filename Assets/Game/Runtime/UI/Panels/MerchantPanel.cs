@@ -22,6 +22,7 @@ namespace LacKiem.Runtime.UI
         int maxQ = 0;
         /// <summary>Món đang chọn (Item.Id), số thứ tự của nó để bán xong thì chọn món đứng chỗ đó</summary>
         double sel = -1; int selAt;
+        public override string CardKey => LacKiem.Core.Js.Num(sel);
 
         public override void Open(Game g)
         {
@@ -40,7 +41,7 @@ namespace LacKiem.Runtime.UI
             var junk = GearUi.Junk(c, maxQ); var junkSet = new HashSet<Item>(junk); double sum = 0; foreach (var it in junk) sum += Items.SellPrice(it);
 
             int at = items.FindIndex(x => x.Id == sel);
-            if (at < 0 && items.Count > 0) { at = System.Math.Min(selAt, items.Count - 1); sel = items[at].Id; SelChanged = true; }
+            if (at < 0 && items.Count > 0) { at = System.Math.Min(selAt, items.Count - 1); sel = items[at].Id; }
             selAt = System.Math.Max(0, at);
             var grid = s.BagGrid();
             foreach (var it in items)

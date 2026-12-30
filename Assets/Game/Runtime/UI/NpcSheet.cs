@@ -182,7 +182,8 @@ namespace LacKiem.Runtime.UI
             var sc = scroll.verticalScroller; sc.style.width = 5; sc.style.marginLeft = 0; Abs(sc, null, 0, 5, 8);
             var track = sc.slider.Q("unity-tracker"); if (track != null) track.style.backgroundColor = Color.clear;
             var drag = sc.slider.Q("unity-dragger"); if (drag != null) drag.style.backgroundColor = C("#c9a24a", Op(0.7f));
-            var cc = scroll.contentContainer; cc.style.paddingBottom = 8 - GAP; cc.pickingMode = PickingMode.Ignore;
+            // Phần chứa nội dung giữ Position (Ui.FixScroll), không thì vuốt lên chữ trong lời NPC không cuộn được trên màn cảm ứng
+            var cc = scroll.contentContainer; cc.style.paddingBottom = 8 - GAP;
             sheet.Add(scroll);
 
             // Dải dịch vụ đứng yên ở đáy, kẻ trên vàng mờ; NPC không có dịch vụ thì ẩn

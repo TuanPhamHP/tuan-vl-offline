@@ -92,6 +92,8 @@ namespace LacKiem.Runtime
             root = doc.rootVisualElement;
             root.pickingMode = PickingMode.Ignore;
             root.style.position = Position.Absolute; root.style.left = 0; root.style.top = 0; root.style.right = 0; root.style.bottom = 0;
+            // Ngón tay đè trên giao diện: bảng, tấm NPC hoãn dựng lại theo g.Rev tới lúc nhấc tay (Ui.TouchHeld)
+            Ui.TrackTouch(root);
             LoadFonts();
             // Tuyết rơi (UI.Snow): dưới cùng của cây, trên cảnh mà dưới chữ trên thế giới, HUD và mọi bảng; phủ cả màn như lớp chữ trên thế giới
             snow = new Snow(0); root.Add(snow);
@@ -422,8 +424,10 @@ namespace LacKiem.Runtime
             Tracker(g);
             Death(g);
             BranchPrompt(g);
-            if (shopView != null && npcSheet.InShop) { if (shopRev != g.Rev) RenderShop(); }
-            else if (npcId != null) { GemSayTick(); if (npcRev != g.Rev) RenderNpc(); }
+            // Đang vuốt quầy hàng, thẻ chi tiết hay lời NPC thì chờ nhấc tay mới dựng lại (Ui.TouchHeld)
+            bool hold = Ui.TouchHeld;
+            if (shopView != null && npcSheet.InShop) { if (shopRev != g.Rev && !hold) RenderShop(); }
+            else if (npcId != null) { GemSayTick(); if (npcRev != g.Rev && !hold) RenderNpc(); }
             PotArt(g, "hp", qHp, ref potHpT); PotArt(g, "mp", qMp, ref potMpT);
             ItemBarRefresh(g);
         }
@@ -785,9 +789,10 @@ namespace LacKiem.Runtime
             var n = npcId != null ? World.Npc(npcId) : null;
             npcSheet.ShopHead(v.Title(g, n), v.Hint(g) ?? n?.Hint, raoSay ?? raoBase, Fmt.Money(g.C.Money));
             npcSheet.ShopIcon = v.Icon;
-            bool keepCard = !v.SelChanged; v.SelChanged = false;
-            npcSheet.ShopBegin(keepCard);
+            npcSheet.ShopBegin();
             v.Render(g, npcSheet);
+            // Thẻ giữ chỗ cuộn khi vẫn bày món cũ, đổi món (hay đổi quầy) thì về đầu
+            npcSheet.ShopCard(v.Id + "|" + v.CardKey);
         }
 
         /// <summary>Câu theo tình huống (mua xong, thiếu tiền…) thay lời rao trong NpcTalk.SAY_S giây rồi trở lại</summary>

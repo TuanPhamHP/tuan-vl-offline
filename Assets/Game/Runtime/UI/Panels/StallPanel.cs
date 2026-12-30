@@ -149,7 +149,10 @@ namespace LacKiem.Runtime.UI
             }
             var purse = GearUi.Purse(g, false, true); purse.style.marginTop = 4; col.Add(purse);
 
-            var scroll = GearUi.ScrollMax(BH * K - 150);
+            // Thẻ hàng cuộn được và giữ chỗ cuộn khi bảng dựng lại theo g.Rev (Ui.Keep); chọn món khác thì về đầu
+            var ware0 = pick >= 0 ? wares[pick] : null;
+            var scroll = Ui.Keep(GearUi.ScrollMax(BH * K - 150), "stall.card",
+                ware0 == null ? "" : BotId + "|" + (ware0.It != null ? "i" + LacKiem.Core.Js.Num(ware0.It.Id) : "g" + ware0.Goods));
             if (pick >= 0)
             {
                 var ware = wares[pick]; double price = g.StallPriceNow(BotId, ware);

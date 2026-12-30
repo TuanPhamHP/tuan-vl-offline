@@ -755,6 +755,13 @@ namespace LacKiem.Runtime.UI
         void Unsel() { sel = null; potSel = null; goodsSel = null; Msg = null; Note = null; Host.Refresh(); }
 
         /// <summary>
+        /// Vùng cuộn của thẻ chi tiết (cột thẻ dạng tờ, modal máy tính) giữ chỗ cuộn khi bảng dựng lại theo g.Rev (Ui.Keep); thứ đang xem là
+        /// món, bình hay món hàng đang chọn, chọn món khác thì thẻ về đầu
+        /// </summary>
+        const string CARD_AREA = "bag.card";
+        string CardKey => sel != null ? "i" + Js.Num(sel.Id) : potSel != null ? "p" + potSel : goodsSel != null ? "g" + goodsSel : "";
+
+        /// <summary>
         /// Máy tính: thẻ dạng modal bên trái cửa sổ Hành trang, ngang hàng nút trên của túi, có nút đóng (x): trang bị thì hai thẻ so sánh
         /// (đang mặc, đồ mới kèm nút Mặc, Bán, Phân giải), bình thuốc, món hàng thì thẻ kèm nút Uống, Dùng, Khảm…; đang chọn hàng loạt thì
         /// khung chọn hàng loạt. Dòng báo của thao tác nằm cuối khung; không còn khung nào thì báo bằng lời nhắc giữa màn
@@ -773,14 +780,14 @@ namespace LacKiem.Runtime.UI
             else if (sel != null)
             {
                 box = GearUi.Modal("So với đồ đang mặc", Unsel, CMP_W + 20);
-                var sc = GearUi.ScrollMax(maxH); box.Add(sc); Detail(g, sc, sel);
+                var sc = Ui.Keep(GearUi.ScrollMax(maxH), CARD_AREA, CardKey); box.Add(sc); Detail(g, sc, sel);
                 // Máy tính: gán trang bị vào hàng ô phím tắt dưới khung chat; bấm ô là mặc vào hay tháo ra (chủ dự án chốt 29/12/2026)
                 if (!Quality.Touch && bulk == 0) sc.Add(ObBindRow(g, OVatPham.EquipKey(sel.Id)));
             }
             else if (potSel != null || goodsSel != null)
             {
                 box = GearUi.Modal(potSel != null ? "Dược phẩm" : "Vật phẩm", Unsel, S_CARD + 20);
-                var sc = GearUi.ScrollMax(maxH); box.Add(sc);
+                var sc = Ui.Keep(GearUi.ScrollMax(maxH), CARD_AREA, CardKey); box.Add(sc);
                 sc.Add(potSel != null ? PotCard(g, S_CARD) : GoodsCard(g, S_CARD));
                 // Máy tính: gán món vào hàng ô phím tắt vật phẩm dưới khung chat
                 string obKey = potSel != null ? OVatPham.PotKey(potSel.Substring(0, 2), potSel[2] - '0') : goodsSel;
@@ -899,14 +906,14 @@ namespace LacKiem.Runtime.UI
             {
                 if (Narrow)
                 {
-                    var rsc = Scroll(); rsc.verticalScroller.style.width = 6; rsc.style.flexGrow = 1; rsc.style.flexShrink = 1; rsc.style.minHeight = 0;
+                    var rsc = Ui.Keep(Scroll(), CARD_AREA, CardKey); rsc.verticalScroller.style.width = 6; rsc.style.flexGrow = 1; rsc.style.flexShrink = 1; rsc.style.minHeight = 0;
                     col.Add(rsc); SheetDetail(g, col, rsc, sel, cw);
                 }
-                else { var sc = GearUi.ScrollMax(h - 40); sc.style.flexGrow = 1; col.Add(sc); Detail(g, sc, sel); }
+                else { var sc = Ui.Keep(GearUi.ScrollMax(h - 40), CARD_AREA, CardKey); sc.style.flexGrow = 1; col.Add(sc); Detail(g, sc, sel); }
             }
             else if (potSel != null || goodsSel != null)
             {
-                var sc = Scroll(); sc.verticalScroller.style.width = 6; sc.style.flexGrow = 1; sc.style.flexShrink = 1; sc.style.minHeight = 0; col.Add(sc);
+                var sc = Ui.Keep(Scroll(), CARD_AREA, CardKey); sc.verticalScroller.style.width = 6; sc.style.flexGrow = 1; sc.style.flexShrink = 1; sc.style.minHeight = 0; col.Add(sc);
                 GearUi.ArtScale = Narrow ? 0.6f : 1f;
                 try { sc.Add(potSel != null ? PotCard(g, cw) : GoodsCard(g, cw)); } finally { GearUi.ArtScale = 1; }
             }

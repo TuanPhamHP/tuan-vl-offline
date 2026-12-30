@@ -34,6 +34,8 @@ namespace LacKiem.Runtime.UI
         Button back;
         bool shop, canBack;
         Vector2 listKeep, cardKeep; bool keepShop;
+        /// <summary>Thứ thẻ chi tiết đang bày (SheetShop.CardKey của lần dựng trước); đổi thì thẻ về đầu</summary>
+        string cardFor;
         float shopHeadR, purseR, backR;
 
         /// <summary>Đang ở chế độ quầy hàng</summary>
@@ -68,7 +70,7 @@ namespace LacKiem.Runtime.UI
             kTabs = new VisualElement { pickingMode = PickingMode.Ignore }; kTabs.style.flexDirection = FlexDirection.Row; kTabs.style.marginBottom = 8; kTabs.style.flexShrink = 0;
             kLeft.Add(kTabs);
             kTop = new VisualElement { pickingMode = PickingMode.Ignore }; kTop.style.flexShrink = 0; kLeft.Add(kTop);
-            kList = ShopScroll(); kLeft.Add(kList);
+            kList = ShopScroll(); kList.name = "npc-kho-list"; kLeft.Add(kList);
             kBar = new VisualElement { pickingMode = PickingMode.Ignore }; kBar.style.flexDirection = FlexDirection.Row; kBar.style.alignItems = Align.Center;
             kBar.style.flexShrink = 0; kBar.style.paddingTop = 6; kLeft.Add(kBar);
 
@@ -77,7 +79,7 @@ namespace LacKiem.Runtime.UI
             kho.Add(card);
             cardHead = new VisualElement { pickingMode = PickingMode.Ignore }; cardHead.style.flexDirection = FlexDirection.Row; cardHead.style.alignItems = Align.Center; cardHead.style.flexShrink = 0;
             card.Add(cardHead);
-            cardScroll = ShopScroll(); cardScroll.style.marginTop = 8; card.Add(cardScroll);
+            cardScroll = ShopScroll(); cardScroll.name = "npc-card-scroll"; cardScroll.style.marginTop = 8; card.Add(cardScroll);
             cardFoot = new VisualElement { pickingMode = PickingMode.Ignore }; cardFoot.style.flexShrink = 0; card.Add(cardFoot);
         }
 
@@ -90,7 +92,7 @@ namespace LacKiem.Runtime.UI
             var sc = s.verticalScroller; sc.style.width = 4; sc.style.marginLeft = 0; Abs(sc, null, 0, -8, 0);
             var track = sc.slider.Q("unity-tracker"); if (track != null) track.style.backgroundColor = Color.clear;
             var drag = sc.slider.Q("unity-dragger"); if (drag != null) drag.style.backgroundColor = C("#c9a24a", Op(0.7f));
-            s.contentContainer.pickingMode = PickingMode.Ignore;
+            // Phần chứa nội dung giữ Position (Ui.FixScroll): để Ignore thì vuốt lên chữ của thẻ không cuộn được trên màn cảm ứng
             return s;
         }
 
@@ -125,7 +127,7 @@ namespace LacKiem.Runtime.UI
             if (!on) shrinkUntil = Time.unscaledTime + 0.4f;
             natLast = -1;
             ShopHeadLayout();
-            if (on) { kList.scrollOffset = Vector2.zero; cardScroll.scrollOffset = Vector2.zero; }
+            if (on) { kList.scrollOffset = Vector2.zero; cardScroll.scrollOffset = Vector2.zero; cardFor = null; }
         }
 
         /// <summary>Phần đầu theo chế độ: quầy hàng có lời rao dưới tên, túi tiền, nút quay lại; cầm dọc bỏ vai trò, túi tiền nằm cùng dòng tên</summary>
@@ -162,13 +164,27 @@ namespace LacKiem.Runtime.UI
         /// <summary>Đổi lời rao (câu theo tình huống thay lời rao rồi trở lại)</summary>
         public void SetRao(string t) { if (rao.text != (t ?? "")) rao.text = t ?? ""; }
 
-        /// <summary>Bắt đầu dựng lại quầy: xóa tab, đầu quầy, vùng cuộn, hàng đáy, thẻ; nhớ vị trí cuộn của quầy (keepCard: cả của thẻ)</summary>
-        public void ShopBegin(bool keepCard)
+        /// <summary>
+        /// Bắt đầu dựng lại quầy: xóa tab, đầu quầy, vùng cuộn, hàng đáy, thẻ; nhớ vị trí cuộn của quầy và của thẻ (đặt lại ở khung sau).
+        /// Dựng xong thì gọi ShopCard với thứ thẻ đang bày: khác lần trước thì thẻ về đầu
+        /// </summary>
+        public void ShopBegin()
         {
-            listKeep = kList.scrollOffset; cardKeep = keepCard ? cardScroll.scrollOffset : Vector2.zero; keepShop = true;
+            listKeep = kList.scrollOffset; cardKeep = cardScroll.scrollOffset; keepShop = true;
             kTabs.Clear(); kTabs.style.display = DisplayStyle.None;
             kTop.Clear(); kList.contentContainer.Clear(); kBar.Clear(); kBar.style.display = DisplayStyle.None;
             cardHead.Clear(); cardScroll.contentContainer.Clear(); cardFoot.Clear();
+        }
+
+        /// <summary>
+        /// Thứ thẻ chi tiết vừa dựng (id quầy cộng SheetShop.CardKey). Cùng thứ với lần dựng trước thì thẻ giữ chỗ cuộn (g.Rev đổi, mua xong,
+        /// chọn số lượng trong thẻ), khác thì về đầu. Trước đây quầy tự chọn món đầu trong lúc dựng cũng tính là đổi món, nên lần dựng lại
+        /// đầu tiên sau khi mở quầy (g.Rev đổi khi đang đánh quái) kéo thẻ đang đọc về đầu (chủ dự án 30/12/2026)
+        /// </summary>
+        public void ShopCard(string key)
+        {
+            key ??= "";
+            if (key != cardFor) { cardFor = key; cardKeep = Vector2.zero; }
         }
 
         void ShopFrame()
@@ -440,17 +456,17 @@ namespace LacKiem.Runtime.UI
         /// <summary>Hud gắn: dựng lại quầy ngay; đổi lời rao bằng câu theo tình huống trong NpcTalk.SAY_S giây</summary>
         public Action Refresh; public Action<string> Say;
         protected string Msg, Note;
-        /// <summary>Đổi món đang chọn (thẻ cuộn về đầu); Hud đọc rồi xóa</summary>
-        public bool SelChanged;
+        /// <summary>Thứ thẻ chi tiết đang bày (món đang chọn); đổi thì thẻ cuộn về đầu, giữ nguyên thì thẻ giữ chỗ cuộn khi quầy dựng lại</summary>
+        public abstract string CardKey { get; }
 
-        public virtual void Open(Game g) { Msg = null; Note = null; SelChanged = true; }
+        public virtual void Open(Game g) { Msg = null; Note = null; }
         public abstract void Render(Game g, NpcSheet s);
 
         /// <summary>Chạy một lệnh của Game rồi dựng lại quầy</summary>
         protected Action Act(Action fn) => () => { Msg = null; Note = null; fn(); Refresh?.Invoke(); };
         protected void Fail(string why) { Msg = why; }
-        /// <summary>Đổi món đang chọn: xóa câu báo cũ, thẻ cuộn về đầu, dựng lại</summary>
-        protected void Pick(Action fn) { Msg = null; Note = null; fn(); SelChanged = true; Refresh?.Invoke(); }
+        /// <summary>Đổi món đang chọn: xóa câu báo cũ, dựng lại (thẻ về đầu khi CardKey đổi)</summary>
+        protected void Pick(Action fn) { Msg = null; Note = null; fn(); Refresh?.Invoke(); }
 
         /// <summary>Câu báo của lệnh vừa chạy ở chân thẻ: lý do đỏ, đã mua, đã bán xanh</summary>
         protected void Msgs(NpcSheet s)

@@ -239,7 +239,9 @@ namespace LacKiem.Runtime.UI
             bool parts = put && pick.Goods != null && g.GoodsHave(pick.Goods, false) >= 1 && g.GoodsHave(pick.Goods, true) >= 1;
             float ctrlH = !stack ? 44 : 22 + (parts ? 30 : 0) + (have > 1 ? 34 : 0) + 58;
             if (!Quality.Touch) ctrlH += 18;
-            var sc = GearUi.ScrollMax(Mathf.Max(120, maxH - 44 - ctrlH)); box.Add(sc);
+            // Thẻ dài cuộn được và giữ chỗ cuộn khi bảng dựng lại theo g.Rev (Ui.Keep); chọn món khác thì về đầu
+            string pk = (put ? "g" : "r") + (pick.It != null ? "i" + LacKiem.Core.Js.Num(pick.It.Id) : pick.PotK != null ? "p" + pick.PotK + pick.PotT : "s" + pick.Goods);
+            var sc = Ui.Keep(GearUi.ScrollMax(Mathf.Max(120, maxH - 44 - ctrlH)), "box.card", pk); box.Add(sc);
             sc.Add(pick.It != null ? GearUi.Card(g, pick.It, put ? "Trong hành trang" : "Trong rương", false, false, null, null, CARD)
                 : pick.PotK != null ? GearUi.PotCard(g, pick.PotK, pick.PotT, CARD) : GearUi.GoodsCard(g, pick.Goods, CARD));
 

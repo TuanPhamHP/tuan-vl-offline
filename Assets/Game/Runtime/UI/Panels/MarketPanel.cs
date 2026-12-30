@@ -235,10 +235,15 @@ namespace LacKiem.Runtime.UI
             return col;
         }
 
-        /// <summary>Thẻ món trong cột phải: đồ so với đồ đang mặc, món hàng thì thẻ món hàng</summary>
-        void CardInto(VisualElement col, Game g, Item it, string goods)
+        /// <summary>
+        /// Thẻ món trong cột phải: đồ so với đồ đang mặc, món hàng thì thẻ món hàng. Thẻ nằm trong vùng cuộn (thẻ dài như Tụ Linh Đỉnh) giữ
+        /// chỗ cuộn khi bảng dựng lại theo g.Rev (Ui.Keep); chọn món khác, đổi tab thì về đầu
+        /// </summary>
+        void CardInto(VisualElement side, Game g, Item it, string goods)
         {
             float cw = SIDE - 22;
+            var col = Ui.Keep(GearUi.ScrollMax(WH * K - 150), "market.card", Tab + "|" + pick + "|" + (it != null ? "i" + Js.Num(it.Id) : "g" + goods));
+            side.Add(col);
             GearUi.ArtScale = 0.5f;
             try
             {
@@ -310,9 +315,7 @@ namespace LacKiem.Runtime.UI
             }
             var lot = lots[pick];
             side.Add(LblB(Game.AucName(lot), 14, lot.It != null ? Theme.QHex(lot.It.Q) : "#ffd36b"));
-            var scroll = GearUi.ScrollMax(WH * K - 150);
-            CardInto(scroll, g, lot.It, lot.Goods);
-            side.Add(scroll);
+            CardInto(side, g, lot.It, lot.Goods);
             side.Add(Lbl($"Khởi điểm {Fmt.Money(lot.Start)}, giá chốt {Fmt.Money(lot.Buyout)}, {Fmt.Num(lot.Bids)} lượt", 12, GearUi.DIM));
             double min = g.AucMin(pick), basis = lot.Lead == null ? lot.Start : lot.Price;
             double up10 = Math.Max(min, UpBac(basis * 1.1)), up25 = Math.Max(min, UpBac(basis * 1.25));

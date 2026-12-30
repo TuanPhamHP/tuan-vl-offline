@@ -24,6 +24,7 @@ namespace LacKiem.Runtime.UI
         /// <summary>Bình đang chọn: "hp" hay "mp" cộng phẩm cấp (mở quầy là chọn sẵn bình đầu)</summary>
         string psel;
 
+        public override string CardKey => psel;
         public override void Open(Game g) { base.Open(g); psel = "hp0"; }
 
         public override void Render(Game g, NpcSheet s)

@@ -48,8 +48,17 @@ namespace LacKiem.Runtime
         bool hudGiao;
         /// <summary>-lk-bf cùng -lk-tour: vào chiến trường, bỏ qua lúc chuẩn bị, chạy nhanh tới khi hai phe gặp nhau rồi chụp chỗ đang đánh</summary>
         bool hudBf;
-        /// <summary>-lk-goods id,id cùng -lk-tour: mỗi món hàng một cái vào túi trước khi chụp</summary>
+        /// <summary>
+        /// -lk-goods id,id cùng -lk-tour: mỗi món hàng một cái vào túi trước khi chụp. Cùng "bag#" trong danh sách -lk-panel: Túi đồ mở sẵn thẻ
+        /// món hàng đầu tiên của danh sách (mỗi món một cái bản khóa) thay cho Bạch Câu Hoàn
+        /// </summary>
         string hudGoods;
+        /// <summary>
+        /// -lk-swipe N cùng danh sách -lk-panel: trước khi chụp mỗi bảng, vuốt ngón tay giả lập (PointerDown, Move, Up kiểu cảm ứng gửi thẳng
+        /// vào cây giao diện) lên N đơn vị panel trên vùng cuộn của thẻ chi tiết, rồi tăng g.Rev cho bảng dựng lại; log "[LK swipe]" ghi chỗ
+        /// cuộn trước, sau khi vuốt và sau khi dựng lại (SwipeShot). Soi vuốt cuộn thẻ trên điện thoại và chỗ cuộn giữ qua lần dựng lại
+        /// </summary>
+        float hudSwipe;
         bool hudDrops; string hudKit;
         /// <summary>-lk-party: lập đội bot bằng chat trước khi chụp HUD</summary>
         bool hudParty;
@@ -182,6 +191,7 @@ namespace LacKiem.Runtime
                 if (float.TryParse(Arg(a, "-lk-dpr"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var dpr)) d.hudDpr = dpr;
                 d.hudDrops = Array.IndexOf(a, "-lk-drops") >= 0; d.hudKit = Arg(a, "-lk-kit"); d.hudWalk = Array.IndexOf(a, "-lk-walk") >= 0; d.hudDesk = Array.IndexOf(a, "-lk-desk") >= 0;
                 d.hudObar = Array.IndexOf(a, "-lk-obar") >= 0; d.hudLock = Array.IndexOf(a, "-lk-lock") >= 0;
+                if (float.TryParse(Arg(a, "-lk-swipe"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var swp)) d.hudSwipe = swp;
                 if (float.TryParse(Arg(a, "-lk-leap"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var lf)) d.hudLeap = lf;
                 d.hudYv = Arg(a, "-lk-yv");
                 d.hudMount = Arg(a, "-lk-mount");
@@ -211,6 +221,63 @@ namespace LacKiem.Runtime
             }
             g.Player.X = nn.X; g.Player.Y = nn.Y + 1;
             if (g.Map.Def.Id != nn.Map) Debug.Log($"[LK hud] chưa vào được map {nn.Map} của {id}, đang ở {g.Map.Def.Id}");
+        }
+
+        /// <summary>
+        /// Vuốt ngón tay giả lập trên vùng cuộn của thẻ chi tiết đang hiện (-lk-swipe): chọn vùng cuộn đang thấy, cuộn được, ưu tiên vùng gắn
+        /// Ui.Keep hay thẻ của quầy hàng NPC; gửi PointerDown, chuỗi PointerMove lên trên dy đơn vị panel, PointerUp kiểu cảm ứng vào cây giao
+        /// diện như Input System gửi (chạm vào chữ của thẻ, không vào nút); chờ cuộn quán tính dừng, tăng g.Rev cho bảng và tấm NPC dựng lại,
+        /// rồi ghi chỗ cuộn ở cả ba lúc vào log "[LK swipe]"
+        /// </summary>
+        IEnumerator SwipeShot(App app, LacKiem.Sim.Game g, float dy)
+        {
+            var root = app.Hud.Root;
+            UnityEngine.UIElements.ScrollView Find()
+            {
+                UnityEngine.UIElements.ScrollView best = null; int bestRank = -1;
+                foreach (var sv in UnityEngine.UIElements.UQueryExtensions.Query<UnityEngine.UIElements.ScrollView>(root).ToList())
+                {
+                    var wb = sv.worldBound; float hi = sv.verticalScroller.highValue;
+                    if (sv.panel == null || wb.width < 20 || wb.height < 20 || !sv.visible || float.IsNaN(hi) || hi < 2 || hi > 1e8f) continue;
+                    bool shown = true;
+                    for (var p = (UnityEngine.UIElements.VisualElement)sv; p != null; p = p.parent)
+                        if (p.resolvedStyle.display == UnityEngine.UIElements.DisplayStyle.None) { shown = false; break; }
+                    if (!shown) continue;
+                    string n = sv.name ?? "";
+                    int rank = n.StartsWith(LacKiem.Runtime.UI.Ui.KEEP_NAME, StringComparison.Ordinal) || n == "npc-card-scroll" ? 2 : 1;
+                    if (rank > bestRank) { best = sv; bestRank = rank; }
+                }
+                return best;
+            }
+            var s0 = Find();
+            if (s0 == null) { Debug.Log("[LK swipe] không thấy vùng cuộn nào cuộn được"); yield break; }
+            string name = s0.name; float y0 = s0.scrollOffset.y, hi0 = s0.verticalScroller.highValue;
+            // Điểm chạm: lệch trái và xuống dưới giữa vùng nhìn, để rơi vào chữ của thẻ chứ không vào nút
+            var vb = s0.contentViewport.worldBound; var at = new Vector2(vb.xMin + vb.width * 0.3f, vb.center.y + vb.height * 0.25f);
+            var hit = s0.panel.Pick(at);
+            Debug.Log($"[LK swipe] vùng {name}: cuộn {y0:0} / {hi0:0}, chạm ở ({at.x:0},{at.y:0}) trúng {(hit == null ? "không gì" : hit.GetType().Name + " " + hit.name)}");
+            void Send(UnityEngine.UIElements.EventBase e) { using (e) root.panel.visualTree.SendEvent(e); }
+            var t = new Touch { fingerId = 0, position = at, phase = TouchPhase.Began, tapCount = 1, pressure = 1, maximumPossiblePressure = 1, type = TouchType.Direct };
+            Send(UnityEngine.UIElements.PointerDownEvent.GetPooled(t));
+            yield return null;
+            const int STEPS = 12; var last = at;
+            for (int i = 1; i <= STEPS; i++)
+            {
+                var p = at + new Vector2(0, -dy * i / STEPS);
+                t.phase = TouchPhase.Moved; t.position = p; t.deltaPosition = p - last; t.deltaTime = Time.unscaledDeltaTime; last = p;
+                Send(UnityEngine.UIElements.PointerMoveEvent.GetPooled(t));
+                yield return null;
+            }
+            bool heldMid = LacKiem.Runtime.UI.Ui.TouchHeld;
+            t.phase = TouchPhase.Ended; t.deltaPosition = Vector2.zero;
+            Send(UnityEngine.UIElements.PointerUpEvent.GetPooled(t));
+            yield return new WaitForSecondsRealtime(1.2f);
+            var s1 = UnityEngine.UIElements.UQueryExtensions.Q<UnityEngine.UIElements.ScrollView>(root, name) ?? s0; float y1 = s1.scrollOffset.y;
+            g.Rev++;
+            yield return new WaitForSecondsRealtime(0.6f);
+            var s2 = UnityEngine.UIElements.UQueryExtensions.Q<UnityEngine.UIElements.ScrollView>(root, name); float y2 = s2 != null ? s2.scrollOffset.y : -1;
+            Debug.Log($"[LK swipe] vùng {name}: trước {y0:0}, sau khi vuốt {dy:0} là {y1:0} (giữ ngón: {(heldMid ? "có" : "không")}), sau khi dựng lại "
+                + $"{y2:0} ({(s2 == null ? "mất vùng cuộn" : s2 == s1 ? "cùng vùng cuộn" : "vùng cuộn mới")}), trần {(s2 != null ? s2.verticalScroller.highValue : 0):0}");
         }
 
         /// <summary>
@@ -963,6 +1030,12 @@ namespace LacKiem.Runtime
                         g.C.LsK = 99999; g.C.LsT = 9999;
                         g.BuyGoods(LacKiem.Data.Shops.NGU_CAC_KHOA, "bach_cau_hoan", 2); g.BuyGoods(LacKiem.Data.Shops.NGU_CAC, "dai_bach_cau_hoan", 1); g.BuyGoods(LacKiem.Data.Shops.NGU_CAC, "hat_ho_lo", 3);
                         LacKiem.Runtime.UI.BagPanel.DevGoods = "bach_cau_hoan";
+                        // -lk-goods: mở thẻ món hàng đầu của danh sách (soi thẻ dài như Tụ Linh Đỉnh, vuốt cuộn với -lk-swipe)
+                        if (hudGoods != null)
+                        {
+                            foreach (var gid in hudGoods.Split(',')) { var gk = Shops.MatKey(gid, true); g.C.Mats[gk] = g.C.Mats[gk] + 1; }
+                            LacKiem.Runtime.UI.BagPanel.DevGoods = hudGoods.Split(',')[0]; g.Rev++;
+                        }
                     }
                     // Kim Xà (docs/thiet-ke/kim-xa.md): "char_kx" cấp 70 mặc ba món 1 sao, "+" thì mở sẵn thẻ ô áo choàng; "bag_kx" Túi đồ có món Kim Xà
                     // chưa khóa ở ô đầu, mở sẵn thẻ của nó; "shop_kx" Ngự Các mục Kỳ Trân Các, chọn sẵn Túi Kim Xà
@@ -1114,6 +1187,7 @@ namespace LacKiem.Runtime
                     if (shotTag != null && shotTag.StartsWith("thegioi_go_", StringComparison.Ordinal)) yield return TheGioiGo(g);
                     if (pouchShot != null) { yield return new WaitForSecondsRealtime(0.5f); LacKiem.Runtime.UI.PouchOpen.Show(app.Hud.Root, g, pouchShot == "pouch1" ? "tui_yq_daogia_4" : "tui_yq_daogia_3", pouchShot == "pouchall"); }
                     yield return new WaitForSecondsRealtime(duelAct ? 0.02f : pouchShot == "pouchall" ? 2.5f : 1.5f);
+                    if (hudSwipe != 0) yield return SwipeShot(app, g, hudSwipe);
                     var w1 = Read(r1); var u1 = Read(r2); var a1 = w1.GetPixels32(); var b1 = u1.GetPixels32();
                     for (int i = 0; i < a1.Length; i++) { float k = 1 - b1[i].a / 255f; a1[i] = new Color32((byte)Mathf.Min(255, b1[i].r + a1[i].r * k), (byte)Mathf.Min(255, b1[i].g + a1[i].g * k), (byte)Mathf.Min(255, b1[i].b + a1[i].b * k), 255); }
                     w1.SetPixels32(a1); w1.Apply(); System.IO.File.WriteAllBytes(stem + "_" + (pouchShot ?? ndShot ?? shotTag ?? pid) + (pick ? "2" : goods ? "3" : bags ? "4" : "") + ".png", w1.EncodeToPNG());

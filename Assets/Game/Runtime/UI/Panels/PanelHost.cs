@@ -387,6 +387,8 @@ namespace LacKiem.Runtime.UI
                     sheetScroll.style.display = p.SheetFill ? DisplayStyle.None : DisplayStyle.Flex;
                     sheetScroll.scrollOffset = Vector2.zero;
                 }
+                // Mở bảng (hay chuyển tab tờ) thì các vùng cuộn giữ chỗ của bảng (Ui.Keep, khóa "<id>.…") về đầu như lần mở đầu tiên
+                Ui.ForgetScroll(p.Id + ".");
                 s.Body.Clear(); p.Attach(app, this, s.Body); p.OnOpen(g);
             }
             s.Title.text = p.Title;
@@ -550,15 +552,19 @@ namespace LacKiem.Runtime.UI
             if (kb != null && !typing)
                 foreach (var p in panels)
                     if (p.Hotkey != null && kb[p.Hotkey.Value].wasPressedThisFrame) { Toggle(p.Id); break; }
+            // Ngón tay đang đè trên giao diện (đang vuốt thẻ chi tiết, danh sách): hoãn mọi lần dựng lại tự động tới lúc nhấc tay. Dựng lại
+            // giữa lúc vuốt thay vùng cuộn mới, cử chỉ vuốt mất và thẻ đứng im (chủ dự án 30/12/2026: vuốt trên điện thoại không đọc được
+            // phần dưới thẻ); g.Rev đổi liên tục khi đang đánh quái, nhặt đồ, hiệu ứng hết hạn
+            bool hold = Ui.TouchHeld;
             // Tranh lớn của đồ JX2 vừa tải xong trên bản web (ItemArt.Jx2Best): vẽ lại các bảng đang mở một lần cho cả loạt
-            if (ItemArt.TakeBigNew() && IsOpen && g != null) Refresh();
+            if (!hold && ItemArt.TakeBigNew() && IsOpen && g != null) Refresh();
             if (!IsOpen || g == null) return;
             Fit();
             if (!Sheet) SyncSide();
             foreach (var s in slots)
             {
                 if (s.P == null) continue;
-                if (s.P.RenderOnRev && g.Rev != s.Rev) Draw(s, g);
+                if (s.P.RenderOnRev && g.Rev != s.Rev && !hold) Draw(s, g);
                 s.P.Frame(g);
             }
         }

@@ -373,18 +373,11 @@ namespace LacKiem.Runtime.UI
             return string.Join(pct ? ", " : " – ", parts);
         }
 
-        /// <summary>Vị trí cuộn đã lưu theo khóa (tab đang mở, khung Thuộc tính), để chạm mở, đóng dòng chỉ số không đẩy ô cuộn về đầu khi bảng vẽ lại</summary>
-        readonly Dictionary<string, float> keepY = new Dictionary<string, float>();
-        void KeepY(ScrollView sc, string key)
-        {
-            if (keepY.TryGetValue(key, out var y) && y > 0)
-            {
-                EventCallback<GeometryChangedEvent> once = null;
-                once = _ => { sc.contentContainer.UnregisterCallback(once); sc.scrollOffset = new Vector2(0, y); };
-                sc.contentContainer.RegisterCallback(once);
-            }
-            sc.verticalScroller.valueChanged += v => keepY[key] = v;
-        }
+        /// <summary>
+        /// Giữ vị trí cuộn theo khóa (tab đang mở, khung Thuộc tính), để chạm mở, đóng dòng chỉ số không đẩy ô cuộn về đầu khi bảng vẽ lại;
+        /// dùng chung cơ chế giữ chỗ cuộn của mọi bảng (Ui.Keep, khóa "char.…", mở lại bảng thì về đầu)
+        /// </summary>
+        static void KeepY(ScrollView sc, string key) => Ui.Keep(sc, "char." + key);
 
         /// <summary>Hành trình: thời gian chơi, quái, boss, trọng thương</summary>
         static void Journey(Game g, VisualElement hg, float pct)
@@ -422,7 +415,7 @@ namespace LacKiem.Runtime.UI
             root.Add(side);
             if (sel == MountUi.SLOT)
             {
-                var sc = Scroll(); sc.verticalScroller.style.width = 5; sc.style.flexGrow = 1;
+                var sc = Ui.Keep(Scroll(), "char.card", "mount"); sc.verticalScroller.style.width = 5; sc.style.flexGrow = 1;
                 GearUi.ArtScale = 0.45f;
                 try { var card = MountCard(g, S_CARD, false); card.style.alignSelf = Align.Center; sc.Add(card); }
                 finally { GearUi.ArtScale = 1; }
@@ -435,7 +428,8 @@ namespace LacKiem.Runtime.UI
             else if (sel != null)
             {
                 var it = c.Equip[sel]; var k = sel;
-                var sc = Scroll(); sc.verticalScroller.style.width = 5; sc.style.flexGrow = 1;
+                // Thẻ đồ đang mặc giữ chỗ cuộn khi bảng dựng lại theo g.Rev; chạm ô khác thì về đầu
+                var sc = Ui.Keep(Scroll(), "char.card", k + "|" + (it != null ? LacKiem.Core.Js.Num(it.Id) : "")); sc.verticalScroller.style.width = 5; sc.style.flexGrow = 1;
                 GearUi.ArtScale = 0.4f;
                 try { var card = GearUi.Card(g, it, "Đang mặc", false, false, null, null, S_CARD); card.style.alignSelf = Align.Center; sc.Add(card); }
                 finally { GearUi.ArtScale = 1; }

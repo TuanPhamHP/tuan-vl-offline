@@ -186,7 +186,118 @@ namespace LacKiem.Runtime.UI
             if (track != null) { Abs(track, 0, 0, 0, 0); track.style.backgroundColor = C("#000000", 0.35f); Radius(track, 3); }
             var dr = sl.Q("unity-dragger");
             if (dr != null) { dr.style.position = Position.Absolute; dr.style.left = 0; dr.style.right = 0; dr.style.width = Length.Percent(100); dr.style.backgroundColor = C("#c9a24a", 0.7f); Radius(dr, 3); }
+            // Vuốt cuộn trên màn cảm ứng: ScrollView chỉ bắt đầu cuộn khi lần chạm đi qua contentContainer (PointerDown pha TrickleDown).
+            // Phần chứa nội dung để Ignore thì chạm lên chữ (nhãn đều Ignore) rơi vào khung ngoài của ScrollView, vuốt không cuộn; con lăn
+            // chuột vẫn cuộn vì WheelEvent bắt ở chính ScrollView (thẻ chi tiết của quầy hàng NPC từng bị, 30/12/2026). Đừng đặt Ignore
+            s.contentContainer.pickingMode = PickingMode.Position;
+            // Vùng cuộn giữ con trỏ khi đang vuốt: lần nhấc tay chỉ tới chính phần chứa nội dung (pha TrickleDown của gốc không thấy), nên
+            // báo nhấc tay cho Ui.TouchHeld ở đây
+            s.contentContainer.RegisterCallback<PointerUpEvent>(e => TouchSet(e.pointerId, false), TrickleDown.TrickleDown);
+            s.contentContainer.RegisterCallback<PointerCancelEvent>(e => TouchSet(e.pointerId, false), TrickleDown.TrickleDown);
             return s;
+        }
+
+        /* ---------- Giữ vị trí cuộn qua lần dựng lại ---------- */
+
+        static readonly LacKiem.Present.ScrollMemo scrollMemo = new LacKiem.Present.ScrollMemo();
+        /// <summary>Tên đặt cho vùng cuộn đã gắn Keep (tiền tố cộng area), để DevShot tìm vùng cuộn mà vuốt thử</summary>
+        public const string KEEP_NAME = "lk-keep:";
+        /// <summary>Sau chừng này mili giây từ lúc gắn vào cây thì thôi cố cuộn về chỗ cũ (nội dung không cao lại đủ thì giữ chỗ hiện có)</summary>
+        const long KEEP_SETTLE_MS = 600;
+
+        /// <summary>
+        /// Giữ vị trí cuộn của sv qua các lần bảng dựng lại (g.Rev đổi khi đang đánh quái, nhặt đồ, hết hiệu ứng; bấm một nút). area là khóa
+        /// ổn định của chỗ cuộn, bắt đầu bằng id bảng ("bag.card", "char.card"…); subject là thứ đang xem trong chỗ đó (id món, khóa món
+        /// hàng). Cùng subject với lần dựng trước thì cuộn về chỗ cũ, khác thì về đầu. Mở lại bảng thì về đầu (PanelHost gọi ForgetScroll).
+        /// Gọi ngay sau khi tạo ScrollView, trước hay sau khi thêm vào cây đều được. Trả lại sv
+        /// </summary>
+        public static ScrollView Keep(ScrollView sv, string area, string subject = "")
+        {
+            sv.name = KEEP_NAME + area;
+            int gen = scrollMemo.Begin(area, subject, out float want);
+            bool settled = want <= 0.5f;
+            sv.verticalScroller.valueChanged += v => { if (settled) scrollMemo.Save(area, gen, v); };
+            if (settled) return sv;
+            // Đặt ngay khi chưa đo: con trượt mới tạo có trần rất lớn nên nhận số, lần đo đầu chỉ kẹp lại nếu nội dung ngắn đi; khung đầu
+            // tiên đã vẽ ở chỗ cũ, không nháy lên đầu rồi mới xuống
+            sv.scrollOffset = new Vector2(sv.scrollOffset.x, want);
+            EventCallback<GeometryChangedEvent> geo = null; EventCallback<PointerDownEvent> down = null; EventCallback<WheelEvent> wheel = null;
+            void Done()
+            {
+                if (settled) return;
+                settled = true;
+                sv.contentContainer.UnregisterCallback(geo);
+                sv.UnregisterCallback(down, TrickleDown.TrickleDown); sv.UnregisterCallback(wheel, TrickleDown.TrickleDown);
+                scrollMemo.Save(area, gen, sv.scrollOffset.y);
+            }
+            // Nội dung cao dần qua vài lần đo (tranh tải sau): cuộn lại về chỗ cũ tới khi đủ cao, người chơi chạm hay lăn chuột, hay hết giờ
+            geo = _ =>
+            {
+                float hi = sv.verticalScroller.highValue;
+                if (float.IsNaN(hi) || hi > 1e8f) return;
+                float y = Mathf.Min(want, Mathf.Max(0, hi));
+                if (Mathf.Abs(sv.scrollOffset.y - y) > 0.5f) sv.scrollOffset = new Vector2(sv.scrollOffset.x, y);
+                if (hi >= want - 0.5f) Done();
+            };
+            down = _ => Done(); wheel = _ => Done();
+            sv.contentContainer.RegisterCallback(geo);
+            sv.RegisterCallback(down, TrickleDown.TrickleDown); sv.RegisterCallback(wheel, TrickleDown.TrickleDown);
+            sv.schedule.Execute(Done).StartingIn(KEEP_SETTLE_MS);
+            return sv;
+        }
+
+        /// <summary>Quên chỗ cuộn của mọi vùng có khóa bắt đầu bằng prefix (bảng vừa mở lại)</summary>
+        public static void ForgetScroll(string prefix) => scrollMemo.Forget(prefix);
+
+        /* ---------- Ngón tay đang đè trên giao diện ---------- */
+
+        static readonly bool[] touchDown = new bool[PointerId.maxPointers];
+        static int touchN;
+        /// <summary>Giờ thật lúc ngón tay gần nhất đè xuống</summary>
+        static float touchAt;
+        /// <summary>Đè quá chừng này giây thì thôi coi là đang vuốt (lần nhấc tay bị lọt mà máy không có Touchscreen để hỏi): bảng lại dựng theo g.Rev</summary>
+        const float TOUCH_MAX_S = 6;
+
+        /// <summary>
+        /// Theo dõi ngón tay (cảm ứng, bút; không tính chuột) đè xuống và nhấc lên trên cây giao diện root (gốc UIDocument của HUD, gọi một
+        /// lần), ở pha TrickleDown của gốc. Phần tử đang giữ con trỏ (vùng cuộn đang vuốt, nút đang bấm) nhận lần nhấc tay một mình, gốc
+        /// không thấy: vùng cuộn qua FixScroll tự báo, còn lại TouchHeld hỏi Input System hay hết hạn TOUCH_MAX_S
+        /// </summary>
+        public static void TrackTouch(VisualElement root)
+        {
+            root.RegisterCallback<PointerDownEvent>(e => { if (e.pointerType != UnityEngine.UIElements.PointerType.mouse) TouchSet(e.pointerId, true); }, TrickleDown.TrickleDown);
+            root.RegisterCallback<PointerUpEvent>(e => TouchSet(e.pointerId, false), TrickleDown.TrickleDown);
+            root.RegisterCallback<PointerCancelEvent>(e => TouchSet(e.pointerId, false), TrickleDown.TrickleDown);
+        }
+
+        static void TouchSet(int id, bool on)
+        {
+            if (on) touchAt = Time.unscaledTime;
+            if (id < 0 || id >= touchDown.Length || touchDown[id] == on) return;
+            touchDown[id] = on; touchN += on ? 1 : -1;
+        }
+
+        static void TouchClear() { Array.Clear(touchDown, 0, touchDown.Length); touchN = 0; }
+
+        /// <summary>
+        /// Có ngón tay đang đè trên giao diện (đang vuốt thẻ, danh sách): bảng hoãn dựng lại theo g.Rev tới lúc nhấc tay, vì dựng lại thay
+        /// vùng cuộn mới giữa lúc vuốt thì cử chỉ vuốt mất (vùng mới không nhận lần chạm đầu). Lần nhấc tay có thể không tới gốc (phần tử
+        /// giữ con trỏ, nhấc ngoài mọi phần tử bắt chạm), nên máy có màn cảm ứng thì hỏi thêm Input System (không còn ngón nào đè thì xóa),
+        /// và đè quá TOUCH_MAX_S giây cũng xóa, để bảng không bao giờ đứng im mãi
+        /// </summary>
+        public static bool TouchHeld
+        {
+            get
+            {
+                if (touchN <= 0) return false;
+                if (Time.unscaledTime - touchAt > TOUCH_MAX_S) { TouchClear(); return false; }
+                var ts = UnityEngine.InputSystem.Touchscreen.current;
+                if (ts == null) return true;
+                var all = ts.touches;
+                for (int i = 0; i < all.Count; i++) if (all[i].press.isPressed) return true;
+                TouchClear();
+                return false;
+            }
         }
 
         /// <summary>Dòng "nhãn: giá trị".</summary>
