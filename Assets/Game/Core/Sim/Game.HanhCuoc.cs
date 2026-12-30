@@ -42,8 +42,15 @@ namespace LacKiem.Sim
 
         /// <summary>Giờ hiện tại (0..23,99) theo GMT+7 của đồng hồ game</summary>
         public double HourNow => ((C.Epoch + Economy.TZ_OFFSET_H * 3600e3) % 86400e3 + 86400e3) % 86400e3 / 3600e3;
-        /// <summary>Số lần đổi còn lại hôm nay ở Hành Cước Thương Nhân</summary>
-        public double HanhCuocLeft { get { var m = C.Mats; return m[HanhCuoc.K_DAY] == Economy.DayOf(C.Epoch) ? Math.Max(0, HanhCuoc.DAILY - m[HanhCuoc.K_N]) : HanhCuoc.DAILY; } }
+        /// <summary>Số lần đổi còn lại hôm nay ở Hành Cước Thương Nhân; vô hạn khi HanhCuoc.DAILY là 0 (không giới hạn)</summary>
+        public double HanhCuocLeft
+        {
+            get
+            {
+                if (HanhCuoc.DAILY <= 0) return double.PositiveInfinity;
+                var m = C.Mats; return m[HanhCuoc.K_DAY] == Economy.DayOf(C.Epoch) ? Math.Max(0, HanhCuoc.DAILY - m[HanhCuoc.K_N]) : HanhCuoc.DAILY;
+            }
+        }
 
         /// <summary>Điều kiện chung của mọi lần đổi: đúng thành, sau giờ HOUR, cấp và đã vào phái, còn lượt</summary>
         string HanhCuocBase(int times)

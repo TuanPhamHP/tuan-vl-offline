@@ -54,7 +54,7 @@ namespace LacKiem.Runtime.UI
             var c = g.C;
             Body.Add(UiB.Note(g.HourNow >= HanhCuoc.HOUR ? SAY : SAY_EARLY, 13));
             var st = Row(true); st.style.marginTop = 6;
-            st.Add(Lbl($"Hôm nay còn đổi {Fmt.Num(g.HanhCuocLeft)}/{Fmt.Num(HanhCuoc.DAILY)} lần", 14, GOLD, true));
+            st.Add(Lbl(HanhCuoc.DAILY > 0 ? $"Hôm nay còn đổi {Fmt.Num(g.HanhCuocLeft)}/{Fmt.Num(HanhCuoc.DAILY)} lần" : "Đổi không giới hạn", 14, GOLD, true));
             string card = HanhCuoc.CARD.TryGetValue(c.Sect ?? "", out var cd) ? $"{cd.Name}: {Fmt.Num(g.CardHave())}" : "Môn phái này không có Lệnh bài sư môn";
             var l1 = Lbl(card, 14, "#f6ead0"); l1.style.marginLeft = 18; st.Add(l1);
             var l2 = Lbl($"Tiền: {Fmt.Money(c.Money)}", 14, "#f6ead0"); l2.style.marginLeft = 18; st.Add(l2);
@@ -113,7 +113,7 @@ namespace LacKiem.Runtime.UI
                     r2.Add(line);
                 }
             }
-            scroll.Add(UiB.Note($"Luật: chỉ buôn bán ở Biện Kinh, Tương Dương, Thành Đô{(HanhCuoc.HOUR > 0 ? $" từ {Fmt.Num(HanhCuoc.HOUR)} giờ" : ", cả ngày")}; phải đạt cấp {Fmt.Num(HanhCuoc.LVL)} và đã vào môn phái; mỗi ngày tối đa {Fmt.Num(HanhCuoc.DAILY)} lần. Đã ra một cuốn hiếm thì phải đổi thêm {Fmt.Num(HanhCuoc.RARE_GAP)} lần và qua {Fmt.Num(HanhCuoc.RARE_DAYS)} ngày mới có lại cơ hội hiếm.", 11));
+            scroll.Add(UiB.Note($"Luật: chỉ buôn bán ở Biện Kinh, Tương Dương, Thành Đô{(HanhCuoc.HOUR > 0 ? $" từ {Fmt.Num(HanhCuoc.HOUR)} giờ" : ", cả ngày")}; phải đạt cấp {Fmt.Num(HanhCuoc.LVL)} và đã vào môn phái; {(HanhCuoc.DAILY > 0 ? $"mỗi ngày tối đa {Fmt.Num(HanhCuoc.DAILY)} lần" : "đổi bao nhiêu lần cũng được")}. Đã ra một cuốn hiếm thì phải đổi thêm {Fmt.Num(HanhCuoc.RARE_GAP)} lần và qua {Fmt.Num(HanhCuoc.RARE_DAYS)} ngày mới có lại cơ hội hiếm.", 11));
         }
     }
 

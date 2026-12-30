@@ -17,8 +17,11 @@ namespace LacKiem.Data
         /// (29/12/2026), nên HOUR = 0
         /// </summary>
         public const double HOUR = 0;
-        /// <summary>Số lần đổi tối đa mỗi ngày (gộp cả hai cách đổi), cấp tối thiểu (và phải đã vào phái)</summary>
-        public const double DAILY = 20, LVL = 11;
+        /// <summary>
+        /// Số lần đổi tối đa mỗi ngày (gộp cả hai cách đổi), 0 là không giới hạn; cấp tối thiểu (và phải đã vào phái). JX2 20 lần mỗi ngày,
+        /// chủ dự án bỏ giới hạn ngày 30/12/2026
+        /// </summary>
+        public const double DAILY = 0, LVL = 11;
         /// <summary>Đổi lệnh bài: mỗi yếu quyết cần CARDS lệnh bài sư môn của phái mình và COST Đồng (2 vàng JX2); đổi theo gói 1, 5, 10</summary>
         public const double CARDS = 2, COST = 20000 * JX;
         public static readonly int[] PACKS = { 1, 5, 10 };

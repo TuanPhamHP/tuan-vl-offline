@@ -336,15 +336,15 @@ namespace LacKiem.Tests
             double m0 = c.Money; var got = g.HanhCuocTrade(5);
             Assert.AreEqual(5, got.Count); Assert.AreEqual(50, c.Mats["lenh_bai_vodang"]); Assert.AreEqual(m0 - 5 * HanhCuoc.COST, c.Money, 1e-6);
             foreach (var id in got) Assert.IsTrue(Jx2Books.Jue(id).Cls == "pho" || Jx2Books.Jue(id).Cls == "hiem");
-            Assert.AreEqual(15, g.HanhCuocLeft);
+            Assert.AreEqual(double.PositiveInfinity, g.HanhCuocLeft, "không giới hạn số lần đổi (30/12/2026)");
             // Nộp 5 yếu quyết bất kỳ lấy 1 cuốn Võ Đang Đạo Gia
             var give = g.HanhCuocPick(); Assert.AreEqual(5, give.Count);
             int r = g.HanhCuocSwap(14, give); Assert.Greater(r, 0); Assert.AreEqual(14, Jx2Books.Jue(r).Route);
-            Assert.AreEqual(14, g.HanhCuocLeft);
-            // Đủ 20 lần mỗi ngày thì thôi; sang ngày mới đổi lại được
-            g.HanhCuocTrade(10); g.HanhCuocTrade(1); g.HanhCuocTrade(1); g.HanhCuocTrade(1); g.HanhCuocTrade(1);
-            Assert.AreEqual(0, g.HanhCuocLeft); Assert.IsNotNull(g.HanhCuocWhy(1));
-            c.Epoch += 86400e3; Assert.AreEqual(HanhCuoc.DAILY, g.HanhCuocLeft);
+            // Chủ dự án 30/12/2026 bỏ giới hạn 20 lần mỗi ngày (JX2): đổi quá 20 lần trong ngày vẫn được
+            Assert.AreEqual(0, HanhCuoc.DAILY);
+            c.Mats["lenh_bai_vodang"] = 100;
+            for (int i = 0; i < 4; i++) Assert.AreEqual(10, g.HanhCuocTrade(10).Count, "lần đổi thứ " + (6 + i * 10) + " trở đi trong ngày");
+            Assert.IsNull(g.HanhCuocWhy(10));
             // Vừa ra cuốn hiếm thì chưa có lại cơ hội hiếm: 2000 lần đổi không ra cuốn hiếm nào
             c.Mats[HanhCuoc.K_RARE_DAY] = Economy.DayOf(c.Epoch); c.Mats[HanhCuoc.K_RARE_N] = 0;
             var roll = typeof(Game).GetMethod("HanhCuocRoll", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
