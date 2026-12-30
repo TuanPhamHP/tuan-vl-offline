@@ -206,6 +206,10 @@ Icon	kn_gac_10	128	128	0.5, 0.5	6×6	7.6
 Icon	kn_gac_15	128	128	0.5, 0.5	6×6	7.6	
 Icon	kn_gac_20	128	128	0.5, 0.5	6×6	7.6	
 Icon	kn_gac_5	128	128	0.5, 0.5	6×6	7.6	
+Icon	kn_giao_10	128	128	0.5, 0.5	6×6	7.6	
+Icon	kn_giao_15	128	128	0.5, 0.5	6×6	7.6	
+Icon	kn_giao_20	128	128	0.5, 0.5	6×6	7.6	
+Icon	kn_giao_5	128	128	0.5, 0.5	6×6	7.6	
 Icon	kn_hai_10	128	128	0.5, 0.5	6×6	7.6	
 Icon	kn_hai_15	128	128	0.5, 0.5	6×6	7.6	
 Icon	kn_hai_20	128	128	0.5, 0.5	6×6	7.6	
@@ -239,6 +243,7 @@ Icon	nut_tu_cho_an	128	128	0.5, 0.5	6×6	7.6
 Icon	nut_tui	128	128	0.5, 0.5	6×6	7.6	
 Icon	nut_uong	128	128	0.5, 0.5	6×6	7.6	
 Đồ nghề	do_gac	153	192	0.5, 0	8×8	7.5	lắp vào tay linh thú, xem bảng nắm tay
+Đồ nghề	do_giao	132	192	0.5, 0	8×8	6.4	lắp vào tay linh thú, xem bảng nắm tay
 Đồ nghề	do_hai	165	192	0.5, 0	8×8	7.9	lắp vào tay linh thú, xem bảng nắm tay
 Đồ nghề	do_khai	192	190	0.5, 0	8×8	9.0	lắp vào tay linh thú, xem bảng nắm tay
 Đồ nghề	do_nuoi	191	189	0.5, 0	8×8	9.0	lắp vào tay linh thú, xem bảng nắm tay

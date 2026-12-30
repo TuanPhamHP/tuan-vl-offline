@@ -111,7 +111,7 @@ Công dụng giữ đúng đề bài. Icon là `kn_<việc>_<cấp>`. Lời dẫ
 | `kn_khai_15` | 15 | Giấu Một Cục Trong Má | Mỗi chuyến thêm 1 khoáng | Hỏi có giấu gì không thì nó lắc đầu, trong miệng kêu lạo xạo. |
 | `kn_khai_20` | 20 | Nhặt Của Trời Rơi | Có lúc kèm khoáng loại cao nhất đã mở | Đang ngồi nghỉ thì khoáng quý rơi trúng đầu. Nó xin nghỉ thêm để thử vận may. |
 
-**Giao hàng** (`giao`, chủ dự án duyệt 30/12/2026, chưa có trong code)
+**Giao hàng** (`giao`, chủ dự án duyệt 30/12/2026, chờ agent code làm theo `Art/_Example/tieu-the-gioi/prompt-agent-code-giao-hang.md`)
 
 | Icon | Cấp | Tên | Công dụng (đã duyệt, agent code được góp ý số) | Lời dẫn |
 |---|---|---|---|---|
@@ -252,6 +252,13 @@ Khung bảng, màu, font theo mục 4 của [tieu-the-gioi.md](tieu-the-gioi.md)
 
 **Nguồn:** vẽ bằng Figma AI (`gpt-image-2.5-flare`), 16 tờ, 144 credit. Tờ gốc ở `Art/_Example/tieu-the-gioi/goc/`, cách cắt và xuất ở `cong-cu/cat-linh-thu.py`, `cong-cu/xuat-linh-thu.py`. Khung nhảy của cóc vẽ thừa một chân sau, đã xóa lúc xuất.
 
+**Việc Giao hàng (30/12/2026, kiểu bản 2, ở `Pack2/`):**
+
+- `do_giao` (132 × 192, neo đáy giữa): hộp gỗ hai tầng có quai tre, dán tờ đơn. Vừa là icon việc, vừa xách ở tay trong khung `lam`.
+- Điểm cầm ở `do_nghe.giao` của `bo-tri.json`: `nam` [0,30, 0,05], `lat` 0, `cao` 0,38, `xoay` 0. Hộp treo thấp nên không che mặt và đáy không chìm dưới chân. Đủ mười loài ở hàng cuối `Art/_Example/tieu-the-gioi/style-moi/mockup/12-nam-do-nghe.jpg`.
+- `kn_giao_5` cuốn lịch lật tờ, `kn_giao_10` bàn tay thú xòe nhận thưởng, `kn_giao_15` cánh cửa có vòng gõ, `kn_giao_20` hộp năm ngăn có bốn viên đan; đều 128 × 128.
+- Chủ dự án vẽ tờ gốc bằng GPT. Cách cắt và xuất ở `style-moi/cong-cu/cat6.py`, `xuat-giao-hang.py`.
+
 ## 9. Chưa chốt
 
 1. **Cộng theo loài:** đã chốt 25/12/2026 (chủ dự án chọn phương án cả hai, nhỏ hơn): làm việc hợp thì +9% cơ hội ra thêm sản lượng (phụ luyện +2% tỷ lệ thành, canh gác trộm ×0,88) và kinh nghiệm ×1,25. Thẻ ghi sau chữ "hợp ...".
@@ -261,5 +268,5 @@ Khung bảng, màu, font theo mục 4 của [tieu-the-gioi.md](tieu-the-gioi.md)
 5. **Việc Giao hàng** (`giao`, luật ở [../tieu-the-gioi.md](../tieu-the-gioi.md) mục 12): chủ dự án chốt 30/12/2026 bốn kỹ năng (mục 4), câu bong bóng (mục 5) và các điểm sau:
    - **Loài hợp:** Hổ Mọc Cánh. Làm Giao hàng thì đơn nó giao thêm 9% nguyên khí, kinh nghiệm ×1,25 như các việc khác. Hổ đang nuôi mất cộng Canh gác (trộm ×0,88, kinh nghiệm ×1,25), Mèo vẫn hợp Canh gác.
    - **Chỗ đứng:** giữ Bến Hư Không. `ChoLam` vốn xếp linh thú gần bảng ủy thác nên không cần đổi.
-   - **Tranh:** `do_giao` là hộp gỗ hai tầng có quai tre, dán tờ đơn, xách thấp. Cùng bốn icon `kn_giao_<cấp>`, tranh chờ vẽ.
+   - **Tranh:** đã vẽ và đặt vào `Pack2/` ngày 30/12/2026, xem cuối mục 8. Chưa thử trong Unity.
    - **Còn mở:** tâm nguyện xin đổi việc có được xin làm Giao hàng không; hiện chưa được.
