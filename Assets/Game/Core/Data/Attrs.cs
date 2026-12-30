@@ -57,8 +57,8 @@ namespace LacKiem.Data
 
         public static readonly JsMap<AttrDef> ATTRS = new JsMap<AttrDef>
         {
-            ["coluc"] = new AttrDef { Name = "Sức Mạnh", Desc = "Tăng ngoại công, thêm chính xác và né tránh", Linear = new JsMap<double> { ["patk"] = 2, ["hp"] = 4, ["pdef"] = 0.5 } },
-            ["noinang"] = new AttrDef { Name = "Nội Công", Desc = "Tăng nội công và nội lực, thêm chính xác và né tránh", Linear = new JsMap<double> { ["matk"] = 2, ["mdef"] = 0.5 } },
+            ["coluc"] = new AttrDef { Name = "Sức Mạnh", Desc = "Tăng ngoại công, thêm chính xác và né tránh", Linear = new JsMap<double> { ["patk"] = 2, ["hp"] = 4 } },
+            ["noinang"] = new AttrDef { Name = "Nội Công", Desc = "Tăng nội công và nội lực, thêm chính xác và né tránh", Linear = new JsMap<double> { ["matk"] = 2 } },
             ["thechat"] = new AttrDef { Name = "Dẻo Dai", Old = "Gân cốt", Desc = "Tăng sinh lực, ngoại phòng và nội phòng (bằng nhau), thêm chính xác và né tránh", Linear = new JsMap<double> { ["hp"] = 15, ["pdef"] = 1, ["mdef"] = 1 } },
             // Bốn tiềm năng tự phân mới (docs/thiet-ke/tiem-nang.md mục 9, chủ dự án chốt 29/12/2026): hiệu ứng phần trăm theo đường cong trần × điểm /
             // (điểm + ATTR_K). Khí Hải bỏ hẳn giảm hồi chiêu (chủ dự án dặn) và tốc tích tài nguyên (không ai đọc); dòng hồi phục nhận được chuyển từ Ý Chí
