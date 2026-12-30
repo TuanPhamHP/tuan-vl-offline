@@ -13,7 +13,8 @@ namespace LacKiem.Runtime.UI
     /// <summary>
     /// Màn Linh điền (tieu-the-gioi-2.md mục 7, mục 8, mẫu 7): thẻ Cả ruộng (đếm ô theo trạng thái, 10 luống mỗi luống 6 ô, luống đang chọn,
     /// linh thú trồng trọt, Bón hết, Thu hết), Một ô (nội dung bảng ô ruộng cũ đặt vào khuôn mới), Nâng cấp (chờ luật cấp tòa). Ô thứ i của
-    /// t.Plots nằm ở luống i ÷ 6; chỉ hiện luống khóa kế tiếp, luống xa hơn không hiện.
+    /// t.Plots nằm ở luống i ÷ 6; chỉ hiện luống khóa kế tiếp, luống xa hơn không hiện. Tranh bên trái (ô chia theo luống, cây, kéo hạt gieo)
+    /// dựng ở TheLucView.ManRuongVe.cs.
     /// </summary>
     public sealed partial class TheLucView
     {
@@ -27,12 +28,12 @@ namespace LacKiem.Runtime.UI
         {
             mTitle = "Linh điền";
             var tb = ManTabs(("ca", "o_ruong", "Cả ruộng", null), ("mot", "cay_huyet_sam_2", "Một ô", t.Plots.Count == 0 ? "Chưa có ô ruộng." : null), TheNang(g, "ruong"));
-            ManCanh("trong_linh_dien");
+            if (tb == "nang") { ManNangCap(g, t, "ruong"); return; }
+            if (tb == "mot") RuongMot(g, t); else RuongCa(g, t);
+            // Tranh dựng sau bảng (luống, ô đang chọn đã tính xong): ô ruộng chia theo luống, cây, kéo hạt (TheLucView.ManRuongVe.cs); nhãn đáy đặt cuối để nằm trên lưới ô
+            RuongCanh(g, t, tb);
             int ri = TL.RealmIdx(t.Lvl); var nx = ri + 1 < TL.REALMS.Length ? TL.REALMS[ri + 1] : null;
             ManNhanCanh(null, $"{t.Plots.Count} ô đã mở" + (nx != null && nx.Plots > t.Plots.Count ? $", cảnh {nx.Name} thêm {nx.Plots - t.Plots.Count} ô" : ""));
-            if (tb == "mot") { RuongMot(g, t); return; }
-            if (tb == "nang") { ManNangCap(g, t, "ruong"); return; }
-            RuongCa(g, t);
         }
 
         /// <summary>Tranh của một ô: trống là o_ruong, mới gieo là mầm, đang lớn _1, chín _2</summary>
@@ -155,7 +156,7 @@ namespace LacKiem.Runtime.UI
             var hr = B(Hang(14), 160, 10); hr.style.alignItems = Align.FlexEnd;
             HangAdd(hr, Chu(c == null ? $"Ô {idx + 1} · trống" : c.Name, 34), 14);
             if (c != null) { var l = X($"Ô {idx + 1}" + (c.Alt != null ? $" · {c.Alt}" : "")); l.style.marginBottom = 4; hr.Add(l); }
-            if (c == null) B(X("Chạm một hạt để xem, bấm Gieo hạt để gieo; hết hạt thì mua bằng nguyên khí.", CHU_X, true), 160, 58, 700);
+            if (c == null) B(X("Chạm một hạt để xem, bấm Gieo hạt để gieo ô này; hết hạt thì mua bằng nguyên khí.", CHU_X, true), 160, 58, 700);
             else
             {
                 int gr = TL.GradeOf(p.Age, c.Ripe);
@@ -165,15 +166,17 @@ namespace LacKiem.Runtime.UI
                 if (p.Stolen) HangAdd(r1, X("· đã bị trộm một nửa", DO), 10);
                 if (gr + 1 < TL.GRADES.Length) B(X($"{Fmt.Num(Math.Max(0, Math.Ceiling(TL.GRADES[gr + 1].From * c.Ripe - p.Age)))} ngày nữa lên {TL.GRADES[gr + 1].Name}"), 160, 90);
             }
-            // Gieo hay gieo lại: chạm hạt chỉ chọn để đọc, bấm nút mới làm (chủ dự án 25/12/2026)
+            // Gieo hay gieo lại: chạm hạt chỉ chọn để đọc, bấm nút mới làm (chủ dự án 25/12/2026); giữ hạt rồi kéo qua các ô trống trên tranh
+            // thì gieo từng ô (chủ dự án 30/12/2026, TheLucView.ManRuongVe.cs). Ô hạt dùng tranh túi hạt hat_<cây>
             if (sowPlot != id || TL.Crop(sowSel) == null) { sowPlot = id; sowSel = p.OrderCrop ?? p.Crop ?? TL.CROPS[0].Id; }
             B(H(p.State == "empty" ? "Gieo" : "Gieo lại"), 30, 142);
+            B(Chu("Giữ hạt rồi kéo qua các ô trống trên tranh để gieo", 19, CHU_LD), 150, 147);
             var sr = B(Hang(10), 30, 178);
             foreach (var cd in TL.CROPS)
             {
                 var cid = cd.Id; bool open = cd.MinLvl <= t.Lvl; double seeds = g.TlCount(TL.SeedKey(cid));
-                var cell = O(TtgArt.Tex("duoc_" + cid), open ? Fmt.Num(seeds) : null, sowSel == cid, !open, false, 80, 80, 58);
-                cell.RegisterCallback<ClickEvent>(_ => MPick(() => sowSel = cid)); HangAdd(sr, cell, 14);
+                var cell = O(TtgArt.Tex("hat_" + cid), open ? Fmt.Num(seeds) : null, sowSel == cid, !open, false, 80, 80, 58);
+                KeoDat(cell, g, cid, () => MPick(() => sowSel = cid)); HangAdd(sr, cell, 14);
             }
             var sc = TL.Crop(sowSel); bool sOpen = sc.MinLvl <= t.Lvl; double sN = g.TlCount(TL.SeedKey(sc.Id));
             string sLock = sOpen ? null : $"{sc.Name} mở khi Lõi tới {TL.CoreName(sc.MinLvl)}.";

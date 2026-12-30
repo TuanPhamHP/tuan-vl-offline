@@ -109,6 +109,29 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void KeoHatGieoNhieuOLienTiep()
+        {
+            // Kéo hạt ở màn Linh điền (TheLucView.ManRuongVe.cs) gọi TlSow lần lượt từng ô kéo qua, đúng luật nút Gieo hạt: hạt trong kho trước,
+            // hết hạt thì mỗi ô mua một hạt bằng nguyên khí, không đủ nguyên khí thì báo lý do (giao diện thôi gieo tới khi thả tay); ô đang có
+            // cây, cây chưa mở thì không gieo, không tốn gì
+            var g = NewG(); var t = g.TL;
+            while (t.Plots.Count < 8) t.Plots.Add(new TlPlot { Id = t.NextId++, State = "empty" });
+            var c = Crop("tu_linh_hoa"); t.Store[SeedKey(c.Id)] = 2; t.Lt = c.Seed * 3 + 1;
+            Assert.IsNull(g.TlSow(t.Plots[2].Id, "thanh_linh_thao")); double lt0 = t.Lt;
+            StringAssert.Contains("đang có cây", g.TlSow(t.Plots[2].Id, c.Id));
+            StringAssert.Contains("mở khi Lõi tới", g.TlSow(t.Plots[0].Id, "huyet_sam"));
+            Assert.AreEqual(lt0, t.Lt); Assert.AreEqual(2, g.TlCount(SeedKey(c.Id)));
+            var why = new List<string>();
+            foreach (var p in t.Plots) { if (p.State != "empty") { why.Add("có cây"); continue; } var w = g.TlSow(p.Id, c.Id); why.Add(w); if (w != null) break; }
+            CollectionAssert.AreEqual(new[] { null, null, "có cây", null, null, null }, why.GetRange(0, 6), "hai ô dùng hạt, ba ô mua hạt");
+            StringAssert.Contains("Hết hạt", why[6]); Assert.AreEqual(7, why.Count, "thôi gieo ở ô đầu tiên không gieo được");
+            Assert.AreEqual(0, g.TlCount(SeedKey(c.Id))); Assert.AreEqual(1, t.Lt, "ba hạt mua giá gốc");
+            Assert.AreEqual("empty", t.Plots[6].State); Assert.AreEqual("empty", t.Plots[7].State);
+            foreach (var i in new[] { 0, 1, 3, 4, 5 }) { Assert.AreEqual("grow", t.Plots[i].State); Assert.AreEqual(c.Id, t.Plots[i].Crop); Assert.AreEqual(c.Id, t.Plots[i].OrderCrop); }
+            Assert.AreEqual("thanh_linh_thao", t.Plots[2].Crop, "ô đã có cây giữ nguyên");
+        }
+
+        [Test]
         public void ThuHoachTheoBacVaNhoBoCayChuaChin()
         {
             var g = NewG(); var p = g.TL.Plots[0];

@@ -1441,7 +1441,29 @@ namespace LacKiem.Runtime
                         if (tl != null && smp.Length > 1 && !map)
                         {
                             // "plot" là ô 1, "plotN" là ô N (ô trống thấy nút Gieo hạt)
-                            if (smp[1].StartsWith("plot") && tl.Plots.Count > 0) son.Select(plot: tl.Plots[Math.Min(tl.Plots.Count, int.TryParse(smp[1].Substring(4), out var pn1) ? Math.Max(1, pn1) : 1) - 1].Id);
+                            // Kéo hạt ở Linh điền (TheLucView.DevKeo, thêm "+" ở cuối để có 16 ô, như sm:plot:keo+): ô 5 trở đi về trống rồi kéo Thanh Linh Thảo; "keo" thẻ
+                            // Cả ruộng qua ô 5 tới 12, "keogiu" qua ô 11 tới 19 (vào phần ô khóa) và còn giữ hạt, "keomot" thẻ Một ô chọn sẵn ô 5 qua ô
+                            // 5 tới 10, "keohet" như keo khi chỉ còn 12 nguyên khí (hết hạt, mua hai hạt rồi thôi gieo). "o60": Lõi Vô Cực đủ 60 ô, ô 5
+                            // trở đi trồng đủ các loại cây ở mọi giai đoạn (soi lưới nhỏ nhất); để cuối danh sách vì đổi cả ruộng
+                            bool keoT = smp[1].StartsWith("keo");
+                            if (keoT)
+                            {
+                                for (int i = 4; i < tl.Plots.Count; i++) { var kp = tl.Plots[i]; kp.State = "empty"; kp.Crop = null; kp.Age = kp.Sick = kp.Fert = 0; kp.Stolen = false; }
+                                if (smp[1] == "keohet") tl.Lt = 12;
+                            }
+                            if (smp[1] == "o60")
+                            {
+                                tl.Lvl = 56; while (tl.Plots.Count < TheLuc.Realm(tl.Lvl).Plots) tl.Plots.Add(new LacKiem.Sim.TlPlot { Id = tl.NextId++, State = "empty" });
+                                for (int i = 4; i < tl.Plots.Count; i++)
+                                {
+                                    var kp = tl.Plots[i]; var cd = TheLuc.CROPS[i % TheLuc.CROPS.Length]; int ph = i % 5; if (ph == 4) continue;
+                                    kp.Crop = cd.Id; kp.State = ph == 3 ? "ripe" : ph == 2 && i % 3 == 0 ? "sick" : "grow"; kp.Age = ph == 0 ? 0 : ph == 1 ? cd.Ripe * 0.5 : ph == 2 ? cd.Ripe * 0.8 : cd.Ripe;
+                                }
+                                son.SetTab("ca");
+                            }
+                            else if (smp[1].StartsWith("plot") && tl.Plots.Count > 0) son.Select(plot: tl.Plots[Math.Min(tl.Plots.Count, int.TryParse(smp[1].Substring(4), out var pn1) ? Math.Max(1, pn1) : 1) - 1].Id);
+                            else if (smp[1] == "keomot" && tl.Plots.Count > 4) son.Select(plot: tl.Plots[4].Id);
+                            else if (keoT) son.SetTab("ca");
                             else if (smp[1] == "detu" && tl.Disciples.Count > 0) son.Select(disc: tl.Disciples[0].Id);
                             else if (smp[1] == "pen" || smp[1] == "board" || smp[1] == "merchant") son.Select(zone: smp[1]);
                             else if (smp[1] == "beast" && tl.Beasts.Count > 0) son.Select(beast: tl.Beasts[0].Id);
@@ -1454,6 +1476,12 @@ namespace LacKiem.Runtime
                                 son.SetTab(smp[1]);
                             }
                             yield return null; float w0 = Time.realtimeSinceStartup; while (!son.DevIdle && Time.realtimeSinceStartup - w0 < 8) yield return null;
+                            if (keoT)
+                            {
+                                yield return new WaitForSecondsRealtime(0.5f);
+                                var (ka, kb) = smp[1] == "keogiu" ? (11, 19) : smp[1] == "keomot" ? (5, 10) : (5, 12);
+                                son.DevKeo("thanh_linh_thao", ka, kb, smp[1] == "keogiu"); yield return new WaitForSecondsRealtime(0.3f);
+                            }
                         }
                         // Màn khu chờ lâu hơn cho người kịp đi tới chỗ, bắt đầu thoại
                         yield return new WaitForSecondsRealtime(khu ? 4f : 1.5f);

@@ -96,6 +96,10 @@ Tay liền trong khung `lam`, không còn tranh `_tay`. Thứ tự vẽ: bóng, 
 
 10 luống, mỗi luống 6 ô rời. `o_ruong` là ô đã mở, `o_ruong_khoa` là ô khóa; chỉ hiện luống khóa kế tiếp, các luống xa hơn để đất trống. Màn Linh điền: `mockup/7-linh-dien-60-o.jpg`. Mốc mở theo cảnh: 4, 8, 12, 16, 20, 24, rồi từ Trung Thiên mỗi cảnh thêm một luống tới 60 (chủ dự án duyệt 28/12/2026, [../tieu-the-gioi.md](../tieu-the-gioi.md) mục 11).
 
+**Tranh bên trái của màn Linh điền** (chủ dự án 30/12/2026, code ở `TheLucView.ManRuongVe.cs`). Nền vẫn là `trong_linh_dien`; trên đó các ô ruộng tách riêng xếp theo luống, mỗi luống 6 ô, luống 1 ở sau cùng, giữa hai luống có khe. Luật hiện ô giống map: ô đã mở vẽ `o_ruong`, phần còn lại của luống dở và luống kế tiếp vẽ `o_ruong_khoa` mờ kèm nhãn "Mở ở cảnh …" (mỗi cảnh một nhãn), xa hơn không vẽ. Ô ép dẹt còn 0,86 cho khớp phối cảnh của tranh nền, cỡ ô tự co theo số luống để 60 ô vẫn nằm gọn trong phần tranh còn thấy. Cây theo giai đoạn như trên map: `cay_mam` khi chưa tới một phần ba thời gian chín, `cay_<cây>_1` khi đang lớn, `cay_<cây>_2` khi chín, cây lớn dần theo tuổi; ô sâu bệnh có `sau_benh`, ô chín có bong bóng `duoc_<cây>` trên ngọn. Chạm ô (hay cây trên ô) là sang thẻ Một ô của ô đó; ô đang chọn nổi lên có viền vàng, thẻ Cả ruộng viền luống đang chọn.
+
+**Kéo hạt để gieo.** Giữ một hạt ở hàng Gieo của thẻ Một ô (ô hạt dùng tranh túi hạt `hat_<cây>`) hay ở khay hạt trên trời của tranh trong thẻ Cả ruộng, rồi kéo. Túi hạt đi theo ngón tay hay chuột, đi qua ô trống đã mở nào thì gieo ô đó bằng `Game.TlSow`, đúng luật của nút Gieo hạt: dùng hạt trong kho trước, hết hạt thì mỗi ô mua một hạt bằng nguyên khí. Không gieo được (không đủ nguyên khí, cây chưa mở) thì báo lý do và thôi gieo tới khi thả tay; đi qua ô khóa thì báo cảnh mở ô đó; ô đang có cây thì bỏ qua. Ô đang nhắm có viền xanh khi gieo được, đỏ khi không. Thả tay thì báo số ô đã gieo. Chạm hạt rồi bấm Gieo hạt như cũ vẫn dùng được. Chữ nhắc chức năng do agent code đặt: "Giữ hạt rồi kéo qua các ô trống trên tranh để gieo" cạnh đề mục Gieo, "Giữ hạt rồi kéo qua các ô trống để gieo" trên khay. Chụp bằng DevShot: `sm:plot:keo+`, `sm:plot:keogiu+` (còn giữ hạt trên ô khóa), `sm:plot:keomot+`, `sm:plot:keohet+` (hết nguyên khí giữa chừng), `sm:plot:o60+` (đủ 60 ô); dấu `+` phải đặt cuối.
+
 ## 8. Khuôn màn tính năng
 
 | Phần | Cỡ (đơn vị UI) |
@@ -175,6 +179,7 @@ Bảng tên trên năm tòa mới để trống, không viết chữ.
 3. ~~Cỡ đảo theo cảnh~~: đã chốt như mục 3 (cùng chỗ).
 4. Icon riêng cho thẻ Thần thông.
 5. Hai cảnh Bến Hư Không, Tiềm năng hơi ngả xanh tím so với các cảnh khác.
+6. Tranh cây của Linh điền chỉ có ba giai đoạn (`cay_mam` dùng chung cho mọi cây, `_1`, `_2`). Các bậc sau khi chín (Lâu Năm, Trân Phẩm…) chưa có tranh riêng nên vẫn vẽ `_2`; chưa có tranh báo chín (lóe sáng, quả rụng) nên dùng bong bóng `duoc_<cây>`; ô khóa chưa có icon khóa nên dùng `o_ruong_khoa` mờ kèm nhãn chữ (mục 7).
 
 **Điểm lệch, chỗ còn thiếu khi agent code làm bản 2** (kế hoạch ttg2 mục 4, 28/12/2026). Chủ dự án duyệt làm theo cột "Đang làm tạm"; dòng có đề xuất thì chọn đề xuất. Agent thiết kế chốt lại, đổi ý dòng nào thì ghi vào đây cho agent code sửa.
 
@@ -195,3 +200,4 @@ Bảng tên trên năm tòa mới để trống, không viết chữ.
 | 13 | `Pack2` không có tranh mây cho lúc chuyển tầng | Lớp phủ màu `#e2f0f6` có chữ như bản bấm thử |
 | 14 | Map cỡ 2 chỉ có 36 vị trí ruộng | Ràng buộc mốc ruộng: tới hết cảnh 8 không quá 36 ô (đã giữ trong luật) |
 | 15 | Việc Giao hàng (30/12/2026, [../tieu-the-gioi.md](../tieu-the-gioi.md) mục 12) | Đã có tranh `do_giao`, bốn icon `kn_giao_<cấp>` và điểm cầm `do_nghe.giao` ([linh-thu.md](linh-thu.md) mục 4, 5, 8). Code còn dùng đường lùi (`toa_uy_thac`, khung `dung`) tới khi bỏ `do_giao` khỏi `TtgKeys.CHO_TRANH`. Công tắc Tự giao ở thẻ Ủy thác vẫn dùng nút hình `toa_uy_thac` |
+| 16 | Tranh cảnh trong `trong_linh_dien` vẽ sẵn một mảnh ruộng nâu lớn không chia ô, mà chủ dự án muốn thấy rõ ô, luống và cây khi trồng (30/12/2026) | Giữ tranh làm nền, đặt lưới `o_ruong` chia luống lên giữa ruộng (mục 7); phần ruộng nâu quanh lưới vẫn thấy. Cần chốt: vẽ lại cảnh trong chỉ có cỏ, rào, trời để lưới ô là ruộng duy nhất, hay giữ như vậy |

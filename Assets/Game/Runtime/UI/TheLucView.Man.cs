@@ -81,12 +81,15 @@ namespace LacKiem.Runtime.UI
         void ManFrame(Game g, float dt)
         {
             if (mToastT > 0 && (mToastT -= dt) <= 0 && mToast != null) mToast.style.display = DisplayStyle.None;
-            if (g.TlRev != mRev) { ManBuild(g); return; }
+            // Đang giữ hạt ở Linh điền thì không dựng lại (mất ô hạt đang giữ con trỏ); thả tay xong mới dựng
+            KeoCanh(g, dt);
+            if (g.TlRev != mRev && !KeoGiu) { ManBuild(g); return; }
             if ((mUiT += dt) > 0.25f) { mUiT = 0; ManTopFrame(g.TL); }
         }
 
         void ManClose()
         {
+            KeoHuy(); rvHost = rvLop = null;
             mFrame = mCol = mPic = mBody = mToast = null; mNk = mBn = mDay = null; mConfirm = null;
         }
 
@@ -164,7 +167,7 @@ namespace LacKiem.Runtime.UI
             mCol.style.borderRightWidth = 5; mCol.style.borderRightColor = C(VIEN); mFrame.Add(mCol);
             // Cảnh trong: khung 660 × 766 phóng theo chiều cao vùng cảnh, giữa theo chiều ngang, cắt phần thừa
             var pic = At(new VisualElement { pickingMode = PickingMode.Position }, TAB_W, TOP_H, PIC_W, bh); pic.style.overflow = Overflow.Hidden; pic.style.backgroundColor = C(NEN_CANH); mFrame.Add(pic);
-            float s = bh / PIC_H;
+            float s = bh / PIC_H; mPicS = s; rvHost = rvLop = null;
             mPic = At(new VisualElement { pickingMode = PickingMode.Ignore }, (PIC_W - PIC_W * s) / 2, 0, PIC_W, PIC_H);
             mPic.style.transformOrigin = new TransformOrigin(0, 0); mPic.style.scale = new Scale(new Vector2(s, s)); pic.Add(mPic);
             var div = At(new VisualElement { pickingMode = PickingMode.Ignore }, TAB_W + PIC_W - 5, TOP_H, 6, bh); div.style.backgroundColor = C(VIEN); mFrame.Add(div);
