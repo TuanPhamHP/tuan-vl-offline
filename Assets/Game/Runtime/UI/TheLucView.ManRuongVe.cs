@@ -22,10 +22,19 @@ namespace LacKiem.Runtime.UI
     /// </summary>
     public sealed partial class TheLucView
     {
-        /// <summary>Khe giữa hai luống (theo cạnh ô), phần ô vẽ trong chỗ của nó, độ ép dẹt theo phối cảnh tranh nền, nửa bề ngang ô lớn nhất, độ nổi ô chọn</summary>
-        const float RV_GAP = 0.26f, RV_FILL = 0.95f, RV_SQ = 0.86f, RV_HW_MAX = 82, RV_NOI = 9;
-        /// <summary>Tranh o_ruong 246 × 148: mặt trên cao 0,545 lần bề ngang, tâm mặt trên ở 69/148 chiều cao tính từ đỉnh tranh</summary>
-        const float O_MAT = 0.545f, O_TAM = 69f / 148, O_TL = 148f / 246;
+        /// <summary>Khe giữa hai luống (phần bề sâu một luống), phần ô vẽ trong chỗ của nó theo chiều dọc luống, độ nổi ô chọn</summary>
+        const float RV_GAP = 0.26f, RV_FILL = 0.94f, RV_NOI = 9;
+        /// <summary>
+        /// Mảnh ruộng nâu của tranh nền trong_linh_dien (phần theo bề ngang, bề cao tranh; đo 30/12/2026): góc trái, trên, phải, dưới. Lưới ô
+        /// nằm trong mảnh ruộng này, co về tâm theo RV_CO (và thêm nếu hai góc trái phải bị cắt), luống song song cạnh trái trên như luống đất
+        /// của tranh (chủ dự án chê lưới cũ lệch và tràn ra cỏ)
+        /// </summary>
+        static readonly Vector2 RUONG_L = new Vector2(0.003f, 0.535f), RUONG_T = new Vector2(0.501f, 0.335f), RUONG_R = new Vector2(0.992f, 0.535f), RUONG_B = new Vector2(0.5f, 0.825f);
+        const float RV_CO = 0.9f;
+        /// <summary>Số luống chia theo bề sâu mảnh ruộng (cố định để ô không đổi cỡ khi mở thêm luống)</summary>
+        const int RV_ROWS = 10;
+        /// <summary>Tranh o_ruong 246 × 148: mặt trên là hình thoi, góc trái và phải ở 69/148 chiều cao, đỉnh trên, dưới cách đó 0,2725 bề ngang</summary>
+        const float O_W = 246, O_H = 148, O_CY = 69, O_HH = 0.2725f * 246;
         /// <summary>Quãng kéo (đơn vị khung thiết kế) trước khi chạm hạt thành kéo hạt</summary>
         const float KEO_SLOP = 14;
         /// <summary>Màu viền ô đang nhắm khi kéo: gieo được, không gieo được</summary>
@@ -35,8 +44,10 @@ namespace LacKiem.Runtime.UI
         float mPicS = 1;
         /// <summary>Lớp nhận chạm và lớp vẽ ô của tranh ruộng</summary>
         VisualElement rvHost, rvLop;
-        /// <summary>Số ô hiện (mở và khóa), số luống hiện, nửa bề ngang, nửa bề cao mặt ô, tâm mặt ô 1</summary>
-        int rvShown, rvNl; float rvHw, rvHh, rvOx, rvOy;
+        /// <summary>Số ô hiện (mở và khóa), số luống hiện, nửa bề ngang, nửa bề cao trung bình của ô (cỡ cây, dấu theo đó)</summary>
+        int rvShown, rvNl; float rvHw, rvHh;
+        /// <summary>Bốn góc lưới ô trong cảnh trong (góc trái, trên, phải, dưới của mảnh ruộng đã co)</summary>
+        Vector2 rvL, rvT, rvR, rvB;
         /// <summary>Phần tranh bị cắt mỗi bên (đơn vị cảnh trong) khi màn hẹp hơn khung thiết kế</summary>
         float rvM;
         /// <summary>Khung cây đã vẽ (chạm vào cây cũng chọn ô), từ sau ra trước</summary>
@@ -70,54 +81,103 @@ namespace LacKiem.Runtime.UI
         }
 
         /// <summary>
-        /// Hình học lưới: số ô hiện theo luật của map, cỡ ô vừa phần tranh còn thấy (trừ hai bên bị cắt khi màn hẹp) và trên nhãn đáy, lưới
-        /// giữa ruộng của tranh nền. Ô (u, l): tâm mặt = (ox + (u − l')·hw, oy + (u + l')·hh), l' = l·(1 + khe)
+        /// Hình học lưới: số ô hiện theo luật của map; lưới là mảnh ruộng nâu của tranh nền (RUONG_*) co về tâm theo RV_CO, co thêm nếu góc trái,
+        /// phải lố ra phần tranh bị cắt hai bên khi màn hẹp. Ô k (luống l = k ÷ 6, vị trí u = k mod 6) là hình bình hành nội suy song tuyến
+        /// trong lưới: u chạy dọc cạnh trái trên (từ góc trái về góc trên), luống 1 ở sau cùng (sát cạnh trái trên), RV_ROWS luống theo bề sâu
         /// </summary>
         void RuongHinh(TlState t)
         {
             int mo = t.Plots.Count; rvShown = 0;
             for (int n = 1; n <= LUONG * LUONG_MAX; n++) if (TtgBoTri.OHien(n, mo) != TtgOHien.An) rvShown = n;
             rvNl = Math.Max(1, (rvShown + LUONG - 1) / LUONG);
-            // Bề ngang lưới: tâm ô trải (5 + l'cuối) nửa ô theo mỗi trục, cộng nửa ô hai bên = (7 + l'cuối)·hw; bề cao tương tự theo hh
-            float lsLast = (rvNl - 1) * (1 + RV_GAP), span = LUONG + 1 + lsLast, k = O_MAT * RV_SQ;
             rvM = mPicS > 1 ? PIC_W * (mPicS - 1) / (2 * mPicS) : 0;
-            float x0 = rvM + 16, x1 = PIC_W - rvM - 16, y0 = 262, y1 = 684;
-            rvHw = Mathf.Min(RV_HW_MAX, Mathf.Min((x1 - x0) / span, (y1 - y0) / (span * k + 0.15f)));
-            rvHh = rvHw * k;
-            float cx = PIC_W / 2f, cy = 468;
-            rvOx = cx - (LUONG - 1 - lsLast) / 2 * rvHw; rvOy = cy - (LUONG - 1 + lsLast) / 2 * rvHh;
+            // Tranh nền đặt như ManCanh: cao 776, rộng theo tỉ lệ tranh, giữa khung, lên 5
+            var tex = TtgArt.Tex("trong_linh_dien"); float bw = tex != null ? 776f * tex.width / Mathf.Max(1, tex.height) : 776, bx = (PIC_W - bw) / 2;
+            Vector2 Sc(Vector2 n) => new Vector2(bx + n.x * bw, -5 + n.y * 776);
+            Vector2 fl = Sc(RUONG_L), ft = Sc(RUONG_T), fr = Sc(RUONG_R), fb = Sc(RUONG_B), c = (fl + ft + fr + fb) / 4;
+            float x0 = rvM + 14, x1 = PIC_W - rvM - 14;
+            float f = Mathf.Min(RV_CO, Mathf.Min((c.x - x0) / Mathf.Max(1, c.x - fl.x), (x1 - c.x) / Mathf.Max(1, fr.x - c.x)));
+            rvL = c + (fl - c) * f; rvT = c + (ft - c) * f; rvR = c + (fr - c) * f; rvB = c + (fb - c) * f;
+            var g0 = OGoc(0, 1, 0); rvHw = (g0[2].x - g0[0].x) / 2; rvHh = (g0[3].y - g0[1].y) / 2;
+        }
+
+        /// <summary>Điểm (s, r) của lưới: s dọc luống (0 góc trái, 1 góc trên), r theo bề sâu (0 cạnh trái trên, 1 cạnh dưới phải)</summary>
+        Vector2 RvQ(float s, float r) => Vector2.Lerp(Vector2.Lerp(rvL, rvT, s), Vector2.Lerp(rvB, rvR, s), r);
+
+        /// <summary>Khoảng s, r của ô k (f là phần ô vẽ trong chỗ của nó theo chiều dọc luống)</summary>
+        void OKhoang(int k, float f, out float s0, out float s1, out float r0, out float r1)
+        {
+            int u = k % LUONG, l = k / LUONG; float m = (1 - f) / 2, tot = RV_ROWS + (RV_ROWS - 1) * RV_GAP;
+            s0 = (u + m) / LUONG; s1 = (u + 1 - m) / LUONG; r0 = l * (1 + RV_GAP) / tot; r1 = (l * (1 + RV_GAP) + 1) / tot;
         }
 
         /// <summary>Tâm mặt trên của ô thứ k (0..59) trong lớp ô</summary>
-        Vector2 OTam(int k)
+        Vector2 OTam(int k) { OKhoang(k, RV_FILL, out var s0, out var s1, out var r0, out var r1); return RvQ((s0 + s1) / 2, (r0 + r1) / 2); }
+
+        /// <summary>Bốn góc mặt ô k (trái, trên, phải, dưới), phóng quanh tâm theo f, nâng lên lift (ô đang chọn nổi lên)</summary>
+        Vector2[] OGoc(int k, float f, float lift)
         {
-            int u = k % LUONG, l = k / LUONG; float lq = l * (1 + RV_GAP);
-            return new Vector2(rvOx + (u - lq) * rvHw, rvOy + (u + lq) * rvHh);
+            OKhoang(k, RV_FILL, out var s0, out var s1, out var r0, out var r1);
+            var g = new[] { RvQ(s0, r0), RvQ(s1, r0), RvQ(s1, r1), RvQ(s0, r1) };
+            Vector2 c = (g[0] + g[1] + g[2] + g[3]) / 4;
+            for (int i = 0; i < 4; i++) g[i] = c + (g[i] - c) * f - new Vector2(0, lift);
+            return g;
         }
 
-        /// <summary>Ô dưới điểm lp (tọa độ lớp ô): theo mặt thoi của ô; cay thì chạm vào cây (ô trước ưu tiên) cũng tính. −1 là không ô nào</summary>
+        /// <summary>Điểm p nằm trong tứ giác lồi q (bốn đỉnh theo một chiều)</summary>
+        static bool TrongTuGiac(Vector2 p, Vector2[] q)
+        {
+            float sg = 0;
+            for (int i = 0; i < 4; i++)
+            {
+                Vector2 a = q[i], b = q[(i + 1) % 4]; float cr = (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x);
+                if (cr == 0) continue; if (sg == 0) sg = Mathf.Sign(cr); else if (Mathf.Sign(cr) != sg) return false;
+            }
+            return true;
+        }
+
+        /// <summary>Ô dưới điểm lp (tọa độ lớp ô): theo mặt ô (ô trước ưu tiên); cay thì chạm vào cây (ô trước ưu tiên) cũng tính. −1 là không ô nào</summary>
         int RuongO(Vector2 lp, bool cay)
         {
             if (rvHw <= 0) return -1;
-            float a = (lp.x - rvOx) / rvHw, b = (lp.y - rvOy) / rvHh;
-            int u0 = Mathf.RoundToInt((a + b) / 2), l0 = Mathf.RoundToInt((b - a) / 2 / (1 + RV_GAP));
-            for (int dl = -1; dl <= 1; dl++)
-                for (int du = -1; du <= 1; du++)
-                {
-                    int u = u0 + du, l = l0 + dl; if (u < 0 || u >= LUONG || l < 0 || l >= rvNl) continue;
-                    int k = l * LUONG + u; if (k >= rvShown) continue;
-                    var c = OTam(k);
-                    if (Mathf.Abs(lp.x - c.x) / rvHw + Mathf.Abs(lp.y - c.y) / rvHh <= 1.02f) return k;
-                }
+            int best = -1; float by = float.MinValue;
+            for (int k = 0; k < rvShown; k++)
+            {
+                var c = OTam(k); if (Mathf.Abs(lp.x - c.x) > rvHw * 2.2f || Mathf.Abs(lp.y - c.y) > rvHh * 2.5f) continue;
+                if (TrongTuGiac(lp, OGoc(k, 1.04f, 0)) && c.y > by) { by = c.y; best = k; }
+            }
+            if (best >= 0) return best;
             if (cay) for (int i = rvCay.Count - 1; i >= 0; i--) if (rvCay[i].r.Contains(lp)) return rvCay[i].k;
             return -1;
         }
 
-        /// <summary>Bốn đỉnh mặt thoi của ô tâm c, thu theo f</summary>
-        Vector2[] Thoi(Vector2 c, float f)
+        /// <summary>
+        /// Tranh ô (o_ruong, o_ruong_khoa) kéo xiên vừa mặt ô g (trái, trên, phải, dưới): mặt thoi của tranh khớp bốn góc, phần thành đất dưới
+        /// mặt theo cùng phép biến đổi; vẽ bằng lưới hai tam giác
+        /// </summary>
+        static VisualElement OTranh(string name, Vector2[] g, float alpha)
         {
-            float w = rvHw * f, h = rvHh * f;
-            return new[] { new Vector2(c.x, c.y - h), new Vector2(c.x + w, c.y), new Vector2(c.x, c.y + h), new Vector2(c.x - w, c.y) };
+            var tex = TtgArt.Tex(name);
+            var e = new VisualElement { pickingMode = PickingMode.Ignore }; Ui.Abs(e, 0, 0, 0, 0);
+            if (tex == null) return e;
+            // Điểm (x, y) điểm ảnh của tranh → cảnh: theo hai cạnh mặt thoi (góc trái → góc trên, góc trái → góc dưới)
+            Vector2 e1 = g[1] - g[0], e2 = g[3] - g[0];
+            Vector2 M(float x, float y) { float a = x / (O_W / 2), b = (y - O_CY) / O_HH; return g[0] + e1 * ((a - b) / 2) + e2 * ((a + b) / 2); }
+            var p = new[] { M(0, 0), M(O_W, 0), M(O_W, O_H), M(0, O_H) };
+            var tint = new Color(1, 1, 1, alpha);
+            e.generateVisualContent += mgc =>
+            {
+                var mesh = mgc.Allocate(4, 6, tex);
+                mesh.SetAllVertices(new[]
+                {
+                    new Vertex { position = new Vector3(p[0].x, p[0].y, Vertex.nearZ), tint = tint, uv = new Vector2(0, 1) },
+                    new Vertex { position = new Vector3(p[1].x, p[1].y, Vertex.nearZ), tint = tint, uv = new Vector2(1, 1) },
+                    new Vertex { position = new Vector3(p[2].x, p[2].y, Vertex.nearZ), tint = tint, uv = new Vector2(1, 0) },
+                    new Vertex { position = new Vector3(p[3].x, p[3].y, Vertex.nearZ), tint = tint, uv = new Vector2(0, 0) },
+                });
+                mesh.SetAllIndices(new ushort[] { 0, 1, 2, 0, 2, 3 });
+            };
+            return e;
         }
 
         /// <summary>Viền đa giác (thoi ô, hình bình hành luống) vẽ bằng Painter2D: nét ngoài màu ngoai dày w + 6 (nếu có), nét trong màu trong dày w</summary>
@@ -144,18 +204,15 @@ namespace LacKiem.Runtime.UI
             if (rvLop == null || t == null) return;
             rvLop.Clear(); rvCay.Clear();
             int mo = t.Plots.Count, sel = mTab == "mot" ? t.Plots.FindIndex(p => p.Id == selPlot) : -1;
-            float tw = 2 * rvHw * RV_FILL, th = tw * O_TL * RV_SQ;
             // Thứ tự vẽ: tâm ô từ trên xuống
             var ord = new List<int>(rvShown); for (int k = 0; k < rvShown; k++) ord.Add(k);
             ord.Sort((a, b) => OTam(a).y.CompareTo(OTam(b).y));
             Vector2 Tam(int k) { var c = OTam(k); if (k == sel) c.y -= RV_NOI; return c; }
             foreach (int k in ord)
             {
-                var c = Tam(k);
-                var e = Pic(k < mo ? "o_ruong" : "o_ruong_khoa", tw, th, ScaleMode.StretchToFill); At(e, c.x - tw / 2, c.y - th * O_TAM);
                 // Ô khóa: mở ở cảnh kế tiếp thì mờ nhẹ, cảnh xa hơn thì mờ hẳn
-                if (k >= mo) e.style.opacity = CanhMoO(t, k + 1) == TL.RealmIdx(t.Lvl) + 1 ? 0.8f : 0.45f;
-                rvLop.Add(e);
+                float a = k < mo ? 1 : CanhMoO(t, k + 1) == TL.RealmIdx(t.Lvl) + 1 ? 0.8f : 0.45f;
+                rvLop.Add(OTranh(k < mo ? "o_ruong" : "o_ruong_khoa", OGoc(k, 1, k == sel ? RV_NOI : 0), a));
             }
             // Luống đang chọn ở Cả ruộng: hình bình hành ôm các ô đã hiện của luống
             if (mTab == "ca" && selLuong >= 0 && selLuong < rvNl)
@@ -163,11 +220,11 @@ namespace LacKiem.Runtime.UI
                 int k0 = selLuong * LUONG, k1 = Math.Min(rvShown, k0 + LUONG) - 1;
                 if (k1 >= k0)
                 {
-                    Vector2 a = OTam(k0), b = OTam(k1); float f = 1.04f;
-                    rvLop.Add(Vien(new[] { new Vector2(a.x, a.y - rvHh * f), new Vector2(b.x + rvHw * f, b.y), new Vector2(b.x, b.y + rvHh * f), new Vector2(a.x - rvHw * f, a.y) }, VANH, VIEN, 4));
+                    var ga = OGoc(k0, 1.06f, 0); var gb = OGoc(k1, 1.06f, 0);
+                    rvLop.Add(Vien(new[] { ga[0], gb[1], gb[2], ga[3] }, VANH, VIEN, 4));
                 }
             }
-            if (sel >= 0) rvLop.Add(Vien(Thoi(Tam(sel), RV_FILL * 1.02f), VANH, VIEN, 5));
+            if (sel >= 0) rvLop.Add(Vien(OGoc(sel, 1.02f, RV_NOI), VANH, VIEN, 5));
             // Cây theo giai đoạn: mầm cao 0,5 → 0,6 ô, đang lớn 0,74 → 0,94, chín 1,08 (theo bề ngang ô); dấu vẽ sau mọi cây
             var dau = new List<(int k, float x, float foot, float h, bool sau, bool chin, string crop)>();
             foreach (int k in ord)
@@ -204,7 +261,7 @@ namespace LacKiem.Runtime.UI
             {
                 int k = keo.Last; bool khoa = k >= mo, trong = !khoa && t.Plots[k].State == "empty";
                 string col = keo.Gieo.Contains(k) || (trong && keo.Stop == null) ? DICH_OK : khoa || keo.Stop != null ? DICH_KO : null;
-                if (col != null) rvLop.Add(Vien(Thoi(Tam(k), RV_FILL), col, VIEN, 5));
+                if (col != null) rvLop.Add(Vien(OGoc(k, 1, k == sel ? RV_NOI : 0), col, VIEN, 5));
             }
         }
 
