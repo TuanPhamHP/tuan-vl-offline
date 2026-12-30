@@ -268,6 +268,25 @@ namespace LacKiem.Data
         public static List<HtRow> RowsOf(int id, int lv) { Index(); var r = new List<HtRow>(); if (byId.TryGetValue(id, out var l)) foreach (var x in l) if (x.Has(lv)) r.Add(x); return r; }
         /// <summary>Các dòng ở ô part đổi chỉ định được ở cấp lv, theo thứ tự bảng</summary>
         public static List<HtRow> Pickable(int part, int lv) { var r = new List<HtRow>(); foreach (var x in ROWS) if (x.Part == part && PickCost(x, lv) > 0) r.Add(x); return r; }
+        /// <summary>
+        /// Món bỏ vào đỉnh ở thẻ Tụ Linh Đỉnh (khối "Bỏ vào đỉnh", theo thứ tự hiện; dùng qua Game.UseGoodsN như nút Dùng của món): Linh Thạch Nguyên
+        /// Thạch cấp 1 tới 7 và Linh Thạch bao cấp 7 mỗi món 1 lượt Hào Thạch đúng cấp, Túi Bảo Thạch 1 lượt Hào Thạch cấp ngẫu nhiên, Vạn Bảo đồ 1 lượt
+        /// phối phương cấp ngẫu nhiên. Hào Thạch đã lấy ra bỏ lại bằng Game.BqPut, BqPutLv (game thêm, jubaoping.lua không có) [Đ]
+        /// </summary>
+        public static readonly string[] DINH_SRC =
+        {
+            LatVat.Nt(1), LatVat.Nt(2), LatVat.Nt(3), LatVat.Nt(4), LatVat.Nt(5), LatVat.Nt(6), LatVat.Nt(7), BAO7, TUI_BAO_THACH, VAN_BAO_DO,
+        };
+        /// <summary>Lý do không bỏ Hào Thạch khóa vào đỉnh: viên lấy ra từ đỉnh luôn không khóa, bỏ viên khóa vào rồi lấy ra là gỡ khóa [Đ]</summary>
+        public const string PUT_LOCKED = "Hào Thạch khóa không bỏ vào đỉnh được.";
+        /// <summary>
+        /// Dòng nhắc nguồn khi chưa có món nào để bỏ vào đỉnh, theo dữ liệu: Linh Thạch Nguyên Thạch có trong bảng Bảo Rương Thiên Âm Tinh Lực của Địa
+        /// Huyền Cung (DiaHuyenCungCardsGen "DHC_jingli") và bảo rương Boss Đại Hoàng Kim Lương Sơn (HoangKimGen.A, B); Ngự Các bán Linh Thạch bao cấp 7,
+        /// Túi Bảo Thạch, Vạn Bảo đồ; chiến trường Nhạn Môn Quan, việc sư môn lần thứ 5 mỗi ngày cộng lượt thẳng vào đỉnh (mục 2.12 của bat-quai.md).
+        /// BatQuaiTests.NguonDinh giữ câu này khớp dữ liệu
+        /// </summary>
+        public const string DINH_SRC_HINT = "Linh Thạch Nguyên Thạch rơi từ Bảo Rương Thiên Âm Tinh Lực ở Địa Huyền Cung và bảo rương Boss Đại Hoàng Kim Lương Sơn. "
+            + "Ngự Các bán Linh Thạch bao cấp 7, Túi Bảo Thạch, Vạn Bảo Các Vạn Bảo đồ. Chiến trường Nhạn Môn Quan và việc sư môn lần thứ 5 mỗi ngày cộng lượt thẳng vào đỉnh.";
 
         /* ---------- Món hàng ---------- */
         /// <summary>Linh Thạch bao cấp 7 (2/1/30305, Ngự Các ib.txt dòng 50, 888 Xu): dùng thì cộng 1 lượt cấp 7 vào Tụ Linh Đỉnh</summary>
@@ -372,7 +391,7 @@ namespace LacKiem.Data
         /// <summary>Dòng công dụng ở thẻ món (Shops.UseLine); null khi không phải món của hệ này</summary>
         public static string UseLine(string id)
         {
-            if (id == DINH) return "Dùng ở Túi đồ: xem lượt Hào Thạch theo cấp, lấy viên ngẫu nhiên, đổi viên chọn thuộc tính (cấp 1 tới 5), nâng lượt cấp thấp lên cấp trên. Công Dã (Tương Dương, Dương Châu, Đại Lý) tặng một cái.";
+            if (id == DINH) return "Dùng ở Túi đồ: xem lượt Hào Thạch theo cấp, lấy viên ngẫu nhiên, bỏ Linh Thạch Nguyên Thạch và Hào Thạch không khóa vào đỉnh, đổi viên chọn thuộc tính (cấp 1 tới 5), nâng lượt cấp thấp lên cấp trên. Công Dã (Tương Dương, Dương Châu, Đại Lý) tặng một cái.";
             if (id == BAO7) return "Dùng: cộng 1 lượt Hào Thạch cấp 7 vào Tụ Linh Đỉnh.";
             int v = VongOf(id);
             if (v >= 0) return $"Kích hoạt trang bị Bát Quái quẻ {GUA_NAME[v]} ở Thần Du Chân Nhân (Biện Kinh, Thành Đô, Tuyền Châu), từ cấp {Js.Grp(ACT_LVL)}.";

@@ -238,7 +238,7 @@ namespace LacKiem.Runtime.UI
         VisualElement GoodsCard(Game g, float w)
         {
             string id = goodsSel; Button use = null;
-            // Hào Thạch: thẻ viên liệt kê trang bị linh khí khảm được (chuột phải để khảm của JX2); Tụ Linh Đỉnh: lượt theo cấp, lấy, nâng, đổi chỉ định
+            // Hào Thạch: thẻ viên liệt kê trang bị linh khí khảm được (chuột phải để khảm của JX2); Tụ Linh Đỉnh: ba thẻ con Lượt, Bỏ vào đỉnh, Đổi chỉ định
             if (BatQuai.IsStone(id)) return GearUi.GoodsCard(g, id, w, BqStoneBox(g, id));
             if (id == BatQuai.DINH) return GearUi.GoodsCard(g, id, w, BqDinhBox(g));
             if (id == BatQuai.BAO_DIEN) return GearUi.GoodsCard(g, id, w, BqBookBox(g));
@@ -570,8 +570,9 @@ namespace LacKiem.Runtime.UI
         }
 
         /// <summary>
-        /// Phần khảm trên thẻ Hào Thạch id: trang bị linh khí đang mặc rồi trong hành trang, mỗi món ghi linh khí hiện có, hào đã khảm, quẻ còn có thể
-        /// thành và nút Khảm (Game.BqInsert, lý do đỏ khi sai vị trí, vượt linh khí, trùng thuộc tính)
+        /// Phần thao tác trên thẻ Hào Thạch id: nút Bỏ vào đỉnh, Bỏ hết (Game.BqPut, chỉ viên không khóa), rồi trang bị linh khí đang mặc và
+        /// trong hành trang, mỗi món ghi linh khí hiện có, hào đã khảm, quẻ còn có thể thành và nút Khảm (Game.BqInsert, lý do đỏ khi sai vị trí, vượt
+        /// linh khí, trùng thuộc tính)
         /// </summary>
         VisualElement BqStoneBox(Game g, string id)
         {
@@ -579,6 +580,21 @@ namespace LacKiem.Runtime.UI
             var list = new List<Item>(); foreach (var s in BatQuai.PART_SLOT) if (BatQuai.Is(c.Equip[s])) list.Add(c.Equip[s]);
             foreach (var it in c.Bag) if (BatQuai.Is(it)) list.Add(it);
             var st = BatQuai.StoneOf(id); int shown = 0;
+            // Bỏ viên ngược vào Tụ Linh Đỉnh (game thêm, chủ dự án 30/12/2026) [Đ]: viên không khóa, mỗi viên 1 lượt Hào Thạch cùng cấp; viên khóa thì
+            // nút mờ kèm lý do (Game.BqPut)
+            var put = new VisualElement { name = STONE_PUT }; put.style.paddingBottom = 6; put.style.borderBottomWidth = 1; put.style.borderBottomColor = Theme.Col(Theme.LINE);
+            var pr = Row(); string why1 = g.BqPutWhy(id, 1); double free = System.Math.Floor(g.GoodsHave(id, false));
+            Button Put(string label, double n, string bg) => GearUi.Disable(Btn(label, Act(() =>
+            {
+                string no = g.BqPutWhy(id, n);
+                if (no != null || !g.BqPut(id, n)) { Fail(no ?? "Chưa bỏ vào được lúc này."); return; }
+                Note = g.BqLastText;
+            }), bg, 12), g.BqPutWhy(id, n) == null);
+            var p1 = Put("Bỏ vào đỉnh", 1, "#2d3a22"); p1.style.flexGrow = 1; p1.style.flexBasis = 0; pr.Add(p1);
+            if (free >= 2) { var pa = Put("Bỏ hết", free, "#3a3222"); pa.style.flexGrow = 1; pa.style.flexBasis = 0; pr.Add(pa); }
+            put.Add(pr);
+            put.Add(BqSmall(why1 ?? $"Mỗi viên không khóa được 1 lượt Hào Thạch cấp {st.Lv} trong Tụ Linh Đỉnh, viên mất.", why1 != null ? GearUi.WARN : GearUi.DIM));
+            box.Add(put);
             foreach (var it in list)
             {
                 if (BatQuai.PartOf(it.Slot) != st.Part) continue;
@@ -601,87 +617,294 @@ namespace LacKiem.Runtime.UI
             return box;
         }
 
-        /// <summary>Cấp, vị trí, loại (Hào Thạch hay phối phương) đang chọn ở phần đổi chỉ định của thẻ Tụ Linh Đỉnh (trạng thái giao diện, không vào save)</summary>
-        static int bqPickLv = 1, bqPickPart = 0; static bool bqPickPf;
+        /* ---------- Thẻ Tụ Linh Đỉnh (jubaoping.lua; docs/thiet-ke/bat-quai.md mục 2.5) ---------- */
+
+        /// <summary>Tên khối Tụ Linh Đỉnh trên thẻ món, khối Bỏ vào đỉnh trên thẻ Hào Thạch (DevShot cuộn tới đây trước khi chụp)</summary>
+        public const string DINH_BOX = "bq-dinh", STONE_PUT = "bq-put";
         /// <summary>
-        /// Phần lượt trên thẻ Tụ Linh Đỉnh (jubaoping.lua): lượt Hào Thạch cấp 1..7 kèm nút Lấy 1, Lấy hết, Nâng (3, 3, 5, 5 lượt ra 1 lượt cấp trên);
-        /// đổi chỉ định cấp 1..5 chọn vị trí, mỗi thuộc tính một nút ghi số lượt tốn
+        /// Trạng thái giao diện của thẻ Tụ Linh Đỉnh, không vào save: thẻ con đang mở (0 Lượt, 1 Bỏ vào đỉnh, 2 Đổi chỉ định; -1 là tự chọn: đỉnh chưa
+        /// có lượt mà túi có món bỏ vào được thì mở Bỏ vào đỉnh, không thì Lượt), và loại, cấp, vị trí đang chọn ở Đổi chỉ định
+        /// </summary>
+        static int bqTab = -1, bqPickLv = 1, bqPickPart = 0; static bool bqPickPf;
+        /// <summary>Bề rộng một cột nút ấn trong các bảng của thẻ đỉnh (đơn vị panel)</summary>
+        const float BQ_ACT = 38, BQ_LV = 46;
+        static readonly string[] BQ_TABS = { "Lượt", "Bỏ vào đỉnh", "Đổi chỉ định" };
+
+        /// <summary>Chỉ cho công cụ chụp: mở sẵn thẻ con tab của thẻ đỉnh (-1 tự chọn); thẻ Đổi chỉ định chọn sẵn Hào Thạch cấp 3, Y phục</summary>
+        public static void DevDinh(int tab)
+        {
+            bqTab = tab;
+            if (tab == 2) { bqPickPf = false; bqPickLv = 3; bqPickPart = 1; }
+        }
+
+        /// <summary>
+        /// Khối Tụ Linh Đỉnh trên thẻ món, ba thẻ con: Lượt (bảng lượt Hào Thạch, rồi lượt phối phương nếu có, một hàng một cấp với Lấy 1, Lấy hết,
+        /// Nâng; Đổi Nguyệt Hoa khi đủ lượt cấp 5), Bỏ vào đỉnh (món nguồn đang có, Bỏ 1, Bỏ hết gọi Game.UseGoodsN như nút Dùng của món; không có
+        /// thì dòng nhắc nguồn BatQuai.DINH_SRC_HINT), Đổi chỉ định (chọn loại, cấp, vị trí rồi mới hiện danh sách thuộc tính kèm số lượt tốn).
+        /// Nút thao tác là ấn tiên hiệp cùng cỡ thẳng cột, chữ của cột ở hàng đầu bảng
         /// </summary>
         VisualElement BqDinhBox(Game g)
         {
-            var box = new VisualElement(); box.style.flexDirection = FlexDirection.Column;
+            var box = new VisualElement(); box.style.flexDirection = FlexDirection.Column; box.name = DINH_BOX;
+            double luot = 0, src = 0;
+            for (int lv = 1; lv <= 7; lv++) luot += g.BqLuot(lv) + g.BqPfLuot(lv);
+            foreach (var id in BatQuai.DINH_SRC) src += g.GoodsHave(id, false) + g.GoodsHave(id, true);
+            for (int lv = 1; lv <= 7; lv++) src += g.BqStoneCount(lv, false);
+            int tab = bqTab >= 0 ? bqTab : luot <= 0 && src >= 1 ? 1 : 0;
+
+            var tabs = Row(); tabs.style.marginBottom = 2; tabs.style.borderBottomWidth = 1; tabs.style.borderBottomColor = Theme.Col(Theme.LINE);
+            for (int i = 0; i < BQ_TABS.Length; i++)
+            {
+                int i0 = i; string name = i == 1 && src >= 1 ? $"{BQ_TABS[i]} ({Fmt.Num(src)})" : BQ_TABS[i];
+                var t = GearUi.Tab(name, tab == i, () => { bqTab = i0; Msg = null; Note = null; Host.Refresh(); });
+                t.style.flexGrow = 1; t.style.flexShrink = 1; t.style.marginRight = 0; t.style.paddingLeft = t.style.paddingRight = 2; t.style.whiteSpace = WhiteSpace.NoWrap;
+                tabs.Add(t);
+            }
+            box.Add(tabs);
+            if (tab == 1) BqPutTab(g, box);
+            else if (tab == 2) BqPickTab(g, box);
+            else BqLuotTab(g, box, luot);
+            return box;
+        }
+
+        /// <summary>Thẻ con Lượt: bảng lượt Hào Thạch (luôn có), bảng lượt phối phương khi đỉnh có lượt phối phương</summary>
+        void BqLuotTab(Game g, VisualElement box, double luot)
+        {
+            box.Add(BqSec("Hào Thạch", SumText(g.BqLuot)));
+            bool any = false;
             for (int lv = 1; lv <= 7; lv++)
             {
-                double n = g.BqLuot(lv); if (n <= 0 && lv > 1) continue;
-                int l0 = lv; var r = BqRowBox(); r.style.alignItems = Align.Center;
-                var t = Lbl($"Cấp {lv}: {Fmt.Num(n)} lượt", 12, n > 0 ? Theme.TX1 : Theme.TX4); t.style.minWidth = 96; r.Add(t);
-                Button B(string label, System.Func<string> why, System.Func<bool> act, string bg)
-                {
-                    var b = GearUi.Disable(Btn(label, Act(() => { string no = why(); if (no != null || !act()) { Fail(no ?? "Chưa làm được lúc này."); return; } Note = g.BqLastText; }), bg, 12), why() == null);
-                    b.style.marginLeft = 3; return b;
-                }
-                r.Add(B("Lấy 1", () => g.BqTakeWhy(l0, 1), () => g.BqTake(l0, 1) != null, "#2d3a22"));
-                if (n >= 2) r.Add(B("Lấy hết", () => g.BqTakeWhy(l0, System.Math.Floor(g.BqLuot(l0))), () => g.BqTake(l0, System.Math.Floor(g.BqLuot(l0))) != null, "#3a3222"));
-                if (lv < BatQuai.UP_NEED.Length && n >= BatQuai.UP_NEED[lv])
-                    r.Add(B($"Nâng ({Fmt.Num(BatQuai.UP_NEED[lv])} ra 1 cấp {lv + 1})", () => g.BqUpWhy(l0, 1), () => g.BqUp(l0, 1), "#2d3a5a"));
-                // Đổi 5 lượt cấp 5 lấy 1 Nguyệt Hoa (jubaoping.lua)
-                if (lv == BatQuai.NGUYET_HOA_LV && n >= BatQuai.NGUYET_HOA_NEED)
-                    r.Add(B($"Đổi Nguyệt Hoa ({Fmt.Num(BatQuai.NGUYET_HOA_NEED)} lượt)", () => g.BqMoonWhy(1), () => g.BqMoon(1), "#3a2d5a"));
+                double n = g.BqLuot(lv); if (n <= 0) continue;
+                if (!any) { box.Add(BqHead("Cấp", "Lượt", "Lấy 1", "Lấy hết", "Nâng")); any = true; }
+                int l0 = lv; var r = BqTr(box.childCount);
+                r.Add(BqTd("Cấp " + lv, BQ_LV, Theme.TX2)); r.Add(BqTd(Fmt.Num(n), 0, Theme.TX1, true));
+                r.Add(BqIco(g, "rut_tien", "Lấy 1 Hào Thạch", () => g.BqTakeWhy(l0, 1), () => g.BqTake(l0, 1) != null));
+                double all = System.Math.Floor(n);
+                r.Add(n >= 2 ? BqIco(g, "rut_het", $"Lấy hết {Fmt.Num(all)} Hào Thạch", () => g.BqTakeWhy(l0, all), () => g.BqTake(l0, all) != null) : BqGap());
+                r.Add(lv < BatQuai.UP_NEED.Length
+                    ? BqIco(g, "cuong_hoa", $"Nâng: {Fmt.Num(BatQuai.UP_NEED[lv])} lượt ra 1 lượt cấp {lv + 1}", () => g.BqUpWhy(l0, 1), () => g.BqUp(l0, 1)) : BqGap());
                 box.Add(r);
             }
-            // Phối phương (lượt task 2328–2334, jubaoping.lua): lấy tấm ngẫu nhiên cùng cấp, nâng 3, 3, 5, 5, 5 lượt ra 1 lượt cấp trên
-            bool anyPf = false;
+            if (!any) box.Add(BqNote(luot > 0 ? "Chưa có lượt Hào Thạch." : "Đỉnh chưa có lượt. Bỏ Linh Thạch Nguyên Thạch hay Hào Thạch vào ở thẻ Bỏ vào đỉnh.", Theme.TX3));
+            else box.Add(BqNote($"Nâng: {UpText(BatQuai.UP_NEED)} lượt cùng cấp ra 1 lượt cấp trên.", Theme.TX4));
+            // Đổi 5 lượt cấp 5 lấy 1 Nguyệt Hoa (jubaoping.lua)
+            if (g.BqLuot(BatQuai.NGUYET_HOA_LV) >= BatQuai.NGUYET_HOA_NEED)
+            {
+                var m = BqBtn(g, $"Đổi Nguyệt Hoa ({Fmt.Num(BatQuai.NGUYET_HOA_NEED)} lượt cấp {BatQuai.NGUYET_HOA_LV})", () => g.BqMoonWhy(1), () => g.BqMoon(1), "#3a2d5a");
+                m.style.alignSelf = Align.FlexStart; m.style.marginTop = 4; box.Add(m);
+            }
+            // Phối phương (lượt task 2328–2334): lấy tấm ngẫu nhiên cùng cấp, nâng lên cấp trên
+            bool pf = false;
             for (int lv = 1; lv <= 7; lv++)
             {
                 double n = g.BqPfLuot(lv); if (n <= 0) continue;
-                if (!anyPf) { box.Add(BqSmall("Lượt phối phương: lấy tấm ngẫu nhiên cùng cấp, hay nâng lên cấp trên.", GearUi.DIM)); anyPf = true; }
-                int l0 = lv; var r = BqRowBox(); r.style.alignItems = Align.Center;
-                var t = Lbl($"Phối phương cấp {lv}: {Fmt.Num(n)}", 12, Theme.TX1); t.style.minWidth = 96; r.Add(t);
-                r.Add(BqBtn(g, "Lấy 1", () => g.BqPfTakeWhy(l0, 1), () => g.BqPfTake(l0, 1), "#2d3a22"));
-                if (lv < BatQuai.PF_UP_NEED.Length && n >= BatQuai.PF_UP_NEED[lv])
-                    r.Add(BqBtn(g, $"Nâng ({Fmt.Num(BatQuai.PF_UP_NEED[lv])} ra 1 cấp {lv + 1})", () => g.BqPfUpWhy(l0, 1), () => g.BqPfUp(l0, 1), "#2d3a5a"));
+                if (!pf) { box.Add(BqSec("Phối phương", SumText(g.BqPfLuot))); box.Add(BqHead("Cấp", "Lượt", "Lấy 1", "Lấy hết", "Nâng")); pf = true; }
+                int l0 = lv; var r = BqTr(box.childCount);
+                r.Add(BqTd("Cấp " + lv, BQ_LV, Theme.TX2)); r.Add(BqTd(Fmt.Num(n), 0, Theme.TX1, true));
+                r.Add(BqIco(g, "rut_tien", "Lấy 1 tấm phối phương", () => g.BqPfTakeWhy(l0, 1), () => g.BqPfTake(l0, 1)));
+                double all = System.Math.Floor(n);
+                r.Add(n >= 2 ? BqIco(g, "rut_het", $"Lấy hết {Fmt.Num(all)} tấm phối phương", () => g.BqPfTakeWhy(l0, all), () => g.BqPfTake(l0, all)) : BqGap());
+                r.Add(lv < BatQuai.PF_UP_NEED.Length
+                    ? BqIco(g, "cuong_hoa", $"Nâng: {Fmt.Num(BatQuai.PF_UP_NEED[lv])} lượt ra 1 lượt cấp {lv + 1}", () => g.BqPfUpWhy(l0, 1), () => g.BqPfUp(l0, 1)) : BqGap());
                 box.Add(r);
             }
-            // Đổi chỉ định: Hào Thạch cấp 1..5 hay phối phương cấp 1..6, vị trí, thuộc tính
-            box.Add(BqSmall("Đổi chỉ định: bỏ nhiều lượt cùng cấp để lấy Hào Thạch hay phối phương chọn thuộc tính và vị trí.", GearUi.DIM));
-            var mRow = BqRowBox();
-            foreach (var (label, pf) in new[] { ("Hào Thạch", false), ("Phối phương", true) })
-            { bool p0 = pf; var b = Btn(label, () => { bqPickPf = p0; Host.Refresh(); }, bqPickPf == pf ? "#5a3a18" : "#24201a", 12); b.style.marginRight = 3; mRow.Add(b); }
-            box.Add(mRow);
-            int maxLv = bqPickPf ? BatQuai.PF_PICK_MAX : BatQuai.PICK_MAX; if (bqPickLv > maxLv) bqPickLv = maxLv;
-            var lvRow = BqRowBox();
-            for (int lv = 1; lv <= maxLv; lv++) { int l0 = lv; var b = Btn("Cấp " + lv, () => { bqPickLv = l0; Host.Refresh(); }, bqPickLv == lv ? "#5a3a18" : "#24201a", 12); b.style.marginRight = 3; lvRow.Add(b); }
-            box.Add(lvRow);
-            var ptRow = BqRowBox();
-            for (int p = 0; p < 4; p++) { int p0 = p; var b = Btn(BatQuai.PART_NAME[p], () => { bqPickPart = p0; Host.Refresh(); }, bqPickPart == p ? "#5a3a18" : "#24201a", 12); b.style.marginRight = 3; ptRow.Add(b); }
-            box.Add(ptRow);
-            if (bqPickPf)
+            if (pf) box.Add(BqNote($"Lấy ra tấm ngẫu nhiên cùng cấp. Nâng: {UpText(BatQuai.PF_UP_NEED)} lượt ra 1 lượt cấp trên.", Theme.TX4));
+        }
+
+        /// <summary>
+        /// Thẻ con Bỏ vào đỉnh: bảng Món nguồn (mỗi món đang có một hàng: ô món kèm số đang có, tên, lượt nhận được; Bỏ 1 và Bỏ hết gọi Game.UseGoodsN
+        /// như nút Dùng của món), rồi bảng Hào Thạch trong túi gom theo cấp (Bỏ 1, Bỏ hết gọi Game.BqPutLv; chỉ viên không khóa, viên khóa thì nút mờ
+        /// kèm lý do). Không có gì để bỏ thì dòng nhắc nguồn theo dữ liệu (BatQuai.DINH_SRC_HINT)
+        /// </summary>
+        void BqPutTab(Game g, VisualElement box)
+        {
+            double nSrc = 0, nFree = 0, nLock = 0;
+            foreach (var id in BatQuai.DINH_SRC) nSrc += g.GoodsHave(id, false) + g.GoodsHave(id, true);
+            for (int lv = 1; lv <= 7; lv++) { nFree += g.BqStoneCount(lv, false); nLock += g.BqStoneCount(lv, true); }
+            if (nSrc < 1 && nFree + nLock < 1)
             {
+                box.Add(BqNote("Trong túi chưa có món bỏ vào đỉnh được.", Theme.TX2));
+                box.Add(BqNote(BatQuai.DINH_SRC_HINT, Theme.TX3));
+                return;
+            }
+            if (nSrc >= 1) BqSrcRows(g, box, nSrc);
+            if (nFree + nLock >= 1) BqStoneRows(g, box, nFree);
+        }
+        /// <summary>Bảng Hào Thạch trong túi theo cấp, cấp cao trước: số viên không khóa, số viên khóa (không bỏ được), Bỏ 1, Bỏ hết</summary>
+        void BqStoneRows(Game g, VisualElement box, double nFree)
+        {
+            box.Add(BqSec("Hào Thạch", $"{Fmt.Num(nFree)} viên không khóa"));
+            box.Add(BqHead("Cấp", "Viên", "Bỏ 1", "Bỏ hết"));
+            bool locked = false;
+            for (int lv = 7; lv >= 1; lv--)
+            {
+                double free = g.BqStoneCount(lv, false), lk = g.BqStoneCount(lv, true); if (free + lk < 1) continue;
+                int l0 = lv; var r = BqTr(box.childCount);
+                r.Add(BqTd("Cấp " + lv, BQ_LV, Theme.TX2));
+                var mid = new VisualElement { pickingMode = PickingMode.Ignore }; mid.style.flexGrow = 1; mid.style.flexShrink = 1; mid.style.flexBasis = 0; mid.style.flexDirection = FlexDirection.Row; mid.style.alignItems = Align.Center;
+                mid.Add(Lbl(Fmt.Num(free), 12, free >= 1 ? Theme.TX1 : Theme.TX4, true));
+                if (lk >= 1) { var kl = Lbl($"khóa {Fmt.Num(lk)}", 10, Theme.TX4); kl.style.whiteSpace = WhiteSpace.NoWrap; kl.style.marginLeft = 8; mid.Add(kl); locked = true; }
+                r.Add(mid);
+                r.Add(BqIco(g, "gui_tien", $"Bỏ 1 Hào Thạch cấp {lv} vào đỉnh", () => g.BqPutLvWhy(l0, 1), () => g.BqPutLv(l0, 1)));
+                double all = System.Math.Floor(free);
+                r.Add(free >= 2 ? BqIco(g, "gui_het", $"Bỏ hết {Fmt.Num(all)} Hào Thạch cấp {lv} vào đỉnh", () => g.BqPutLvWhy(l0, all), () => g.BqPutLv(l0, all)) : BqGap());
+                box.Add(r);
+            }
+            if (locked) box.Add(BqNote(BatQuai.PUT_LOCKED, GearUi.WARN));
+            box.Add(BqNote("Mỗi viên được 1 lượt cùng cấp, viên mất. Muốn chọn đúng viên thì bỏ ở thẻ của viên đó.", Theme.TX4));
+        }
+        /// <summary>Bảng Món nguồn: Linh Thạch Nguyên Thạch, Linh Thạch bao cấp 7, Túi Bảo Thạch, Vạn Bảo đồ đang có</summary>
+        void BqSrcRows(Game g, VisualElement box, double nSrc)
+        {
+            box.Add(BqSec("Món nguồn", $"{Fmt.Num(nSrc)} món"));
+            bool any = false;
+            foreach (var id0 in BatQuai.DINH_SRC)
+            {
+                string id = id0; double have = g.GoodsHave(id, false) + g.GoodsHave(id, true); if (have < 1) continue;
+                if (!any) { box.Add(BqHead("Món", null, "Bỏ 1", "Bỏ hết")); any = true; }
+                var r = BqTr(box.childCount); r.style.paddingTop = r.style.paddingBottom = 3;
+                var cell = GearUi.GoodsCell(g, id, false, null, 34); cell.style.marginRight = 6; cell.style.marginBottom = 0; cell.pickingMode = PickingMode.Ignore; r.Add(cell);
+                var t = new VisualElement { pickingMode = PickingMode.Ignore }; t.style.flexGrow = 1; t.style.flexShrink = 1; t.style.flexBasis = 0;
+                var look = ItemLooks.Goods(id); t.Add(GearUi.Lq(look.Name, look.Quality, 11, true));
+                t.Add(Lbl(BqGain(id), 10, Theme.TX3));
+                r.Add(t);
+                r.Add(BqIco(g, "gui_tien", "Bỏ 1 vào đỉnh", () => g.UseGoodsWhy(id), () => BqPut(g, id, 1)));
+                r.Add(have >= 2 ? BqIco(g, "gui_het", $"Bỏ hết {Fmt.Num(have)} vào đỉnh", () => g.UseGoodsWhy(id), () => BqPut(g, id, have)) : BqGap());
+                box.Add(r);
+            }
+        }
+        /// <summary>Lượt món nguồn id cộng vào đỉnh, ghi dưới tên ở thẻ Bỏ vào đỉnh</summary>
+        static string BqGain(string id)
+        {
+            int lv = Game.BqSourceLv(id);
+            if (lv > 0) return $"+1 lượt cấp {lv}";
+            return id == BatQuai.VAN_BAO_DO ? "+1 lượt phối phương cấp 4 tới 7" : "+1 lượt cấp 1 tới 7";
+        }
+        /// <summary>Bỏ n món nguồn id vào đỉnh (Game.UseGoodsN); dòng báo là câu kết quả của lõi, túi mở nhiều cái thì gộp số</summary>
+        bool BqPut(Game g, string id, double n)
+        {
+            double done = g.UseGoodsN(id, n); if (done < 1) return false;
+            Note = Game.BqSourceLv(id) > 0 || done < 2 ? g.BqLastText : $"Đã bỏ {Fmt.Num(done)} {ItemLooks.Goods(id).Name} vào Tụ Linh Đỉnh, lượt từng món ghi ở nhật ký.";
+            return true;
+        }
+
+        /// <summary>Thẻ con Đổi chỉ định: chọn loại, cấp, vị trí; dòng lượt đang có của cấp đó; rồi danh sách thuộc tính kèm số lượt tốn và nút Đổi</summary>
+        void BqPickTab(Game g, VisualElement box)
+        {
+            box.Add(BqSeg("Loại", new[] { "Hào Thạch", "Phối phương" }, bqPickPf ? 1 : 0, i => bqPickPf = i == 1));
+            int maxLv = bqPickPf ? BatQuai.PF_PICK_MAX : BatQuai.PICK_MAX; if (bqPickLv > maxLv) bqPickLv = maxLv;
+            var lvs = new string[maxLv]; for (int i = 0; i < maxLv; i++) lvs[i] = (i + 1).ToString();
+            box.Add(BqSeg("Cấp", lvs, bqPickLv - 1, i => bqPickLv = i + 1));
+            box.Add(BqSeg("Vị trí", BatQuai.PART_NAME, bqPickPart, i => bqPickPart = i));
+            int lv = bqPickLv, part = bqPickPart; bool pf = bqPickPf;
+            double have = pf ? g.BqPfLuot(lv) : g.BqLuot(lv);
+            box.Add(BqNote($"Đang có {Fmt.Num(have)} lượt {(pf ? "phối phương" : "Hào Thạch")} cấp {lv}.", have > 0 ? Theme.TX1 : Theme.TX3));
+            box.Add(BqHead("Thuộc tính", null, "Tốn", "Đổi"));
+            int shown = 0;
+            void Add(AttrRow ar, double cost, System.Func<string> why, System.Func<bool> act)
+            {
+                var r = BqTr(box.childCount); r.style.paddingTop = r.style.paddingBottom = 2;
+                var t = Lbl(BatQuai.Text(ar, lv, null, !BatQuai.Alive(ar, lv)), 11, Theme.TX1); t.style.flexGrow = 1; t.style.flexShrink = 1; t.style.flexBasis = 0; r.Add(t);
+                var c = BqTd($"{Fmt.Num(cost)} lượt", BQ_LV, cost <= have ? Theme.TX2 : Theme.TX4); c.style.unityTextAlign = UnityEngine.TextAnchor.MiddleRight; c.style.paddingRight = 4; r.Add(c);
+                r.Add(BqIco(g, "doi", "Đổi", why, act)); box.Add(r); shown++;
+            }
+            if (pf)
                 for (int k = 0; k < BatQuai.PF_PICK.GetLength(0); k++)
                 {
-                    if (BatQuai.PF_PICK[k, 1] != bqPickPart) continue; double cost = BatQuai.PfPickCost(k, bqPickLv); if (!(cost > 0)) continue;
-                    var ar = Jx2Attrs.Get(Js.Num(BatQuai.PF_PICK[k, 0])); if (ar == null) continue; int k0 = k, l0 = bqPickLv;
-                    var b = BqBtn(g, $"Phối phương: {BatQuai.Text(ar, bqPickLv, null, !BatQuai.Alive(ar, bqPickLv))} · {Fmt.Num(cost)} lượt", () => g.BqPfPickWhy(k0, l0), () => g.BqPfPick(k0, l0), "#2d3a22", 11);
-                    b.style.marginTop = 2; b.style.marginLeft = 0; b.style.whiteSpace = WhiteSpace.Normal; box.Add(b);
+                    if (BatQuai.PF_PICK[k, 1] != part) continue; double cost = BatQuai.PfPickCost(k, lv); if (!(cost > 0)) continue;
+                    var ar = Jx2Attrs.Get(Js.Num(BatQuai.PF_PICK[k, 0])); if (ar == null) continue; int k0 = k;
+                    Add(ar, cost, () => g.BqPfPickWhy(k0, lv), () => g.BqPfPick(k0, lv));
                 }
-                return box;
-            }
-            foreach (var row in BatQuai.Pickable(bqPickPart, bqPickLv))
-            {
-                var rr = row; var ar = Jx2Attrs.Get(Js.Num(row.Id)); if (ar == null) continue;
-                double cost = BatQuai.PickCost(row, bqPickLv); string why = g.BqPickWhy(bqPickLv, row.Part, row.Id);
-                string label = $"{BatQuai.Text(ar, bqPickLv, null, !BatQuai.Alive(ar, bqPickLv))} · {Fmt.Num(cost)} lượt";
-                var b = GearUi.Disable(Btn(label, Act(() =>
+            else
+                foreach (var row in BatQuai.Pickable(part, lv))
                 {
-                    string no = g.BqPickWhy(bqPickLv, rr.Part, rr.Id);
-                    if (no != null || !g.BqPick(bqPickLv, rr.Part, rr.Id)) { Fail(no ?? "Chưa đổi được lúc này."); return; }
-                    Note = g.BqLastText;
-                }), "#2d3a22", 11), why == null);
-                b.style.marginTop = 2; b.style.whiteSpace = WhiteSpace.Normal; box.Add(b);
-            }
-            return box;
+                    var rr = row; var ar = Jx2Attrs.Get(Js.Num(row.Id)); if (ar == null) continue;
+                    Add(ar, BatQuai.PickCost(row, lv), () => g.BqPickWhy(lv, rr.Part, rr.Id), () => g.BqPick(lv, rr.Part, rr.Id));
+                }
+            if (shown == 0) box.Add(BqNote("Không có thuộc tính đổi được ở cấp, vị trí này.", Theme.TX3));
+            box.Add(BqNote(pf ? "Bỏ nhiều lượt cùng cấp để lấy tấm phối phương tạo ra viên chọn thuộc tính và vị trí." : "Bỏ nhiều lượt cùng cấp để lấy Hào Thạch chọn thuộc tính và vị trí.", Theme.TX4));
         }
-        /// <summary>Nút lệnh Bát Quái ở thẻ món: tắt khi có lý do, bấm thì gọi lệnh, kết quả lên dòng báo</summary>
+
+        /// <summary>Tiêu đề bảng trong thẻ đỉnh (GearUi.SecHead), chữ phụ dồn về mép phải</summary>
+        static VisualElement BqSec(string t, string right)
+        {
+            var h = GearUi.SecHead(t, right); h.style.justifyContent = Justify.SpaceBetween; h.style.alignItems = Align.FlexEnd; return h;
+        }
+        /// <summary>Tổng lượt cấp 1 tới 7 của một loại (chữ bên phải tiêu đề bảng)</summary>
+        static string SumText(System.Func<int, double> luot) { double s = 0; for (int lv = 1; lv <= 7; lv++) s += luot(lv); return Fmt.Num(s) + " lượt"; }
+        /// <summary>Số lượt cần để nâng từng cấp, "3, 3, 5, 5"</summary>
+        static string UpText(double[] need) { var l = new List<string>(); for (int i = 1; i < need.Length; i++) l.Add(Fmt.Num(need[i])); return string.Join(", ", l); }
+        /// <summary>Dòng nhắc ngắn dưới bảng</summary>
+        static Label BqNote(string t, string col) { var l = Lbl(t, 11, col); l.style.whiteSpace = WhiteSpace.Normal; l.style.marginTop = 4; return l; }
+        /// <summary>Ô chữ của bảng: bề rộng w (0 là giãn hết chỗ còn lại)</summary>
+        static Label BqTd(string t, float w, string col, bool bold = false)
+        {
+            var l = Lbl(t, 12, col, bold); l.style.whiteSpace = WhiteSpace.NoWrap; l.style.unityTextAlign = UnityEngine.TextAnchor.MiddleLeft;
+            if (w > 0) { l.style.width = w; l.style.flexShrink = 0; } else { l.style.flexGrow = 1; l.style.flexShrink = 1; l.style.flexBasis = 0; }
+            return l;
+        }
+        /// <summary>Hàng đầu bảng: cột đầu (Cấp, Món, Thuộc tính), cột chữ giãn (null thì gộp vào cột đầu), rồi tên các cột nút ấn</summary>
+        static VisualElement BqHead(string first, string mid, params string[] acts)
+        {
+            var r = Row(); r.style.marginTop = 2; r.style.paddingBottom = 2;
+            if (mid != null) { r.Add(BqTd(first, BQ_LV, Theme.TX3)); r.Add(BqTd(mid, 0, Theme.TX3)); } else r.Add(BqTd(first, 0, Theme.TX3));
+            foreach (var a in acts)
+            {
+                var l = BqTd(a, a == "Tốn" ? BQ_LV : BQ_ACT, Theme.TX3); l.style.unityTextAlign = a == "Tốn" ? UnityEngine.TextAnchor.MiddleRight : UnityEngine.TextAnchor.MiddleCenter;
+                if (a == "Tốn") l.style.paddingRight = 4;
+                r.Add(l);
+            }
+            foreach (var c in r.Children()) ((Label)c).style.fontSize = 10;
+            return r;
+        }
+        /// <summary>Hàng bảng: cao đều, kẻ mảnh dưới, hàng xen kẽ nền nhạt</summary>
+        static VisualElement BqTr(int i)
+        {
+            var r = Row(); r.style.minHeight = 34; r.style.borderBottomWidth = 1; r.style.borderBottomColor = Theme.Col(Theme.LINE, 0.8f);
+            if (i % 2 == 0) r.style.backgroundColor = Theme.Col(Theme.BG2, 0.6f);
+            return r;
+        }
+        /// <summary>Ô trống giữ thẳng cột khi hàng không có nút đó</summary>
+        static VisualElement BqGap() { var e = GearUi.El(); e.style.width = BQ_ACT; e.style.flexShrink = 0; return e; }
+        /// <summary>
+        /// Nút ấn của bảng (UiIcons.Tile không chữ): cùng cỡ, thẳng cột, chữ đầy đủ ở tooltip và ở hàng đầu bảng; có lý do thì tắt và mờ, bấm thì
+        /// gọi lệnh của Game, kết quả lên dòng báo
+        /// </summary>
+        Button BqIco(Game g, string icon, string tip, System.Func<string> why, System.Func<bool> act)
+        {
+            var b = UiIcons.Tile(icon, null, Act(() =>
+            {
+                string no = why(); if (no != null || !act()) { Fail(no ?? "Chưa làm được lúc này."); return; }
+                Note ??= g.BqLastText;
+            }), 28, tip);
+            b.style.width = b.style.minWidth = BQ_ACT; b.style.flexShrink = 0; b.style.justifyContent = Justify.Center;
+            b.style.marginLeft = b.style.marginRight = b.style.marginTop = b.style.marginBottom = 0;
+            if (why() != null) { b.SetEnabled(false); b.style.opacity = 0.3f; }
+            return b;
+        }
+        /// <summary>Hàng chọn một trong các lựa chọn (loại, cấp, vị trí của Đổi chỉ định): nhãn trái, các ô liền nhau chia đều, ô đang chọn màu nhấn</summary>
+        VisualElement BqSeg(string label, string[] opts, int sel, System.Action<int> pick)
+        {
+            var r = Row(); r.style.marginTop = 5;
+            var l = Lbl(label, 11, Theme.TX3); l.style.width = BQ_LV; l.style.flexShrink = 0; r.Add(l);
+            var ac = Theme.Cur.Ac;
+            for (int i = 0; i < opts.Length; i++)
+            {
+                int i0 = i; bool on = i == sel;
+                var b = UseDisp(new Button(() => { pick(i0); Msg = null; Note = null; Host.Refresh(); }) { text = opts[i] });
+                b.style.flexGrow = 1; b.style.flexShrink = 1; b.style.flexBasis = 0; b.style.height = 26; b.style.fontSize = 12;
+                b.style.marginLeft = i == 0 ? 0 : -1; b.style.marginRight = b.style.marginTop = b.style.marginBottom = 0;
+                b.style.paddingLeft = b.style.paddingRight = 1; b.style.paddingTop = b.style.paddingBottom = 0;
+                b.style.whiteSpace = WhiteSpace.NoWrap; b.style.unityTextAlign = UnityEngine.TextAnchor.MiddleCenter;
+                b.style.color = Theme.Col(on ? ac : Theme.TX2); GearUi.Bg(b, on ? ac : Theme.BG2, on ? 0.2f : 1);
+                GearUi.Bd(b, Theme.Col(on ? ac : Theme.TX4, on ? 0.9f : 0.6f));
+                float rl = i == 0 ? 4 : 0, rr = i == opts.Length - 1 ? 4 : 0;
+                b.style.borderTopLeftRadius = b.style.borderBottomLeftRadius = rl; b.style.borderTopRightRadius = b.style.borderBottomRightRadius = rr;
+                r.Add(b);
+            }
+            return r;
+        }
+        /// <summary>Nút lệnh Bát Quái có chữ (Đổi Nguyệt Hoa): tắt khi có lý do, bấm thì gọi lệnh, kết quả lên dòng báo</summary>
         Button BqBtn(Game g, string label, System.Func<string> why, System.Func<bool> act, string bg, int size = 12)
         {
             var b = GearUi.Disable(Btn(label, Act(() => { string no = why(); if (no != null || !act()) { Fail(no ?? "Chưa làm được lúc này."); return; } Note = g.BqLastText; }), bg, size), why() == null);

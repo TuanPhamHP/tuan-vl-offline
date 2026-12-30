@@ -71,7 +71,11 @@ Trạng thái: vòng 1 (Hào Thạch, Tụ Linh Đỉnh, khảm, quẻ), vòng 2
 
 - Công Dã tặng một Tụ Linh Đỉnh khóa khi chưa có (`gongyeshijia.lua` dòng 24 tới 26). Game dùng nút "Nhận Tụ Linh Đỉnh" thay việc tự tặng khi bắt chuyện.
 - Đỉnh không giữ viên, chỉ đếm lượt Hào Thạch theo cấp ở `c.Mats` `tld_lt_1` tới `tld_lt_7` (task 2321 tới 2327). Lượt cộng được khi chưa có đỉnh, như server.
-- Thẻ Tụ Linh Đỉnh ở Túi đồ (`jubaoping.lua`):
+- Thẻ Tụ Linh Đỉnh ở Túi đồ (`jubaoping.lua`) chia ba thẻ con (chủ dự án 30/12/2026 thấy thẻ cũ rối và không thấy chỗ bỏ linh thạch vào đỉnh). Thẻ con đang mở, loại, cấp, vị trí đang chọn là trạng thái giao diện, không vào save. Nút thao tác là ấn tiên hiệp chỉ có hình, cùng cỡ, thẳng cột; tên cột ghi ở hàng đầu bảng.
+  - **Lượt**: bảng lượt Hào Thạch, một hàng một cấp đang có lượt, cột Lấy 1, Lấy hết, Nâng (cấp không nâng được để trống ô). Có lượt phối phương thì thêm bảng Phối phương cùng ba cột. Dưới mỗi bảng một dòng nhắc số lượt cần để nâng, đọc từ `UP_NEED`, `PF_UP_NEED`. Đủ 5 lượt cấp 5 thì có nút Đổi Nguyệt Hoa.
+  - **Bỏ vào đỉnh**: bảng Món nguồn rồi bảng Hào Thạch. Bảng Món nguồn có mỗi món nguồn đang có một hàng (ô món kèm số đang có, tên, lượt nhận được), nút Bỏ 1 và Bỏ hết gọi `Game.UseGoodsN` như nút Dùng của món. Món nguồn theo `BatQuai.DINH_SRC`: Linh Thạch Nguyên Thạch cấp 1 tới 7, Linh Thạch bao cấp 7, Túi Bảo Thạch, Vạn Bảo đồ. Nguyên Thạch, Linh Thạch bao bỏ nhiều viên một lần chỉ ghi một dòng nhật ký. Bảng Hào Thạch gom viên trong hành trang theo cấp, cấp cao trước, ghi số viên không khóa và số viên khóa, nút Bỏ 1, Bỏ hết gọi `Game.BqPutLv`. Không có gì để bỏ thì hiện dòng nhắc nguồn `BatQuai.DINH_SRC_HINT`; `BatQuaiTests.NguonDinh` kiểm câu này khớp bảng thưởng và Ngự Các. Tên thẻ con kèm tổng số món nguồn và viên không khóa đang có, và đỉnh chưa có lượt mà túi có thứ bỏ vào được thì thẻ tự mở ở Bỏ vào đỉnh.
+  - **Bỏ Hào Thạch ngược vào đỉnh** [Đ] (chủ dự án 30/12/2026 yêu cầu, `jubaoping.lua` không có chức năng này): mỗi viên Hào Thạch cấp n bỏ vào được 1 lượt Hào Thạch cấp n. Đỉnh không giữ viên nên viên mất, thuộc tính, ô, linh khí của viên không giữ lại. Phải mang đỉnh, như lấy, đổi, nâng. Chỉ viên không khóa trong hành trang bỏ vào được; viên đã khảm nằm trên trang bị nên không tính. Viên khóa bị từ chối với lý do "Hào Thạch khóa không bỏ vào đỉnh được." (`BatQuai.PUT_LOCKED`), vì viên lấy ra từ đỉnh luôn là viên không khóa (`BqGiveStone`), cho viên khóa vào thì lấy ra thành viên không khóa. Lệnh `BqPut(khóa viên, n)` bỏ đúng viên đó; `BqPutLv(cấp, n)` bỏ viên không khóa của cấp đó theo thứ tự hành trang (`BatQuai.BagOwned`: ô, mã dòng, linh khí), một dòng nhật ký. Thẻ của từng viên Hào Thạch có nút Bỏ vào đỉnh (một viên) và Bỏ hết (mọi viên không khóa loại đó) ở đầu thẻ, trên danh sách trang bị khảm được. Phối phương chưa bỏ ngược vào đỉnh được.
+  - **Đổi chỉ định**: chọn loại (Hào Thạch, Phối phương), cấp, vị trí bằng ba hàng ô chọn liền nhau, dòng số lượt đang có của cấp đó, rồi danh sách thuộc tính kèm số lượt tốn và nút Đổi.
   - Lấy: mỗi viên chọn đều một mã dòng có cấp tối thiểu tới cấp đó, rồi chọn đều một ô của mã (`ls_AddRandomLingShi`).
   - Đổi chỉ định cấp 1 tới 5: tốn cấp × tỉ trọng `tRandNum` lượt cùng cấp, được viên chọn thuộc tính và vị trí. Sinh lực cấp 5 tốn 10, Tốc độ xuất chiêu cấp 5 tốn 20.
   - Nâng lượt: 3 lượt cấp 1 ra 1 cấp 2, 3 cấp 2 ra 1 cấp 3, 5 cấp 3 ra 1 cấp 4, 5 cấp 4 ra 1 cấp 5.
@@ -214,13 +218,13 @@ Thần Du Chân Nhân ở server còn đưa vào Thái Hư Huyễn Cảnh, đổ
 | Quẻ kép, dòng bộ | `Chars.CalcStats` (`Chars.BqSuitWorn`), `Game.BuildProcs` |
 | Mua phôi (120 và 119) | `Game.BuyGoods`, `CartCost` (`Game.Shop.cs`), giới hạn linh khí ở `Game.BqPhoi` theo `BatQuai.PhoiLk` |
 | Hội thoại | `Assets/Game/Runtime/UI/HudBatQuai.cs`; vòng 4 `HudBatQuai.Rut.cs` (rút, Thiên Cơ Toàn, hợp thành, Nguyên Thạch ở Chủ tiệm tạp hóa) |
-| Thẻ Hào Thạch, Tụ Linh Đỉnh, Bảo Điển | `BagPanel.BqStoneBox`, `BqDinhBox`, `BqBookBox` |
+| Thẻ Hào Thạch, Tụ Linh Đỉnh, Bảo Điển | `BagPanel.BqStoneBox`, `BqDinhBox` (ba thẻ con `BqLuotTab`, `BqPutTab`, `BqPickTab`), `BqBookBox`; món nguồn, dòng nhắc nguồn ở `BatQuai.DINH_SRC`, `DINH_SRC_HINT`; DevShot `-lk-panel bag_dinh` (thẻ Lượt), `bag_dinh+` (Bỏ vào đỉnh), `bag_dinh!` (Đổi chỉ định), `bag_dinh#` (đỉnh trống), `bag_ht` (thẻ viên Hào Thạch có nút Bỏ vào đỉnh) |
 | Khối Bát Quái trên thẻ đồ | `GearUi.BqBlock` |
 | NPC | `gen_hoaphung.py` `NPCS`, `hp_models.tsv`, `jx2link.py` `HINT`, sinh lại `Jx2Maps.cs` |
 | Icon | khối ô 400 tới 432 (`BQ_FIRST_CELL`) và 433 tới 439 (`BQ34_FIRST_CELL`) cuối `gen_goods.py` |
 | Test | `BatQuaiTests` |
 
-Lệnh công khai: `BqDinhGive`, `BqTake`, `BqPick`, `BqUp`, `BqInsert`, `BqAct`; vòng 3 `BqCompose`, `BqDepose`, `BqMoon`, `BqBaoDienGive`; vòng 4 `BqNtBuy`, `BqRut`, `BqDrill`, `BqPfTake`, `BqPfUp`, `BqPfPick`, `BqMake`; mỗi lệnh có `…Why` trả lý do. Vòng 4 để đọc: `BqPfLuot`, `BqPfStones`, `Game.BqLineOf`, `Game.BqRutNo`, `Game.BqNtPrice`. Để đọc: `BqLuot`, `BqHasDinh`, `BqWorn`, `BqTwinOf`, `BqHasBaoDien`, `BqSuitCand`, `BqSuitPick`, `BqSuitGroup`, `BqAddWhy`, `Chars.BqSuitWorn`. Vật thêm vào truyền bằng `JsMap<double>` (id món hàng → số món). Linh Thạch Nguyên Thạch, Linh Thạch bao dùng qua `UseGoods`. Auto không gọi các lệnh này; bot không bán, không phân giải trang bị linh khí.
+Lệnh công khai: `BqDinhGive`, `BqTake`, `BqPick`, `BqUp`, `BqPut`, `BqPutLv` (bỏ Hào Thạch không khóa ngược vào đỉnh [Đ]; đọc số viên bằng `BqStoneCount`), `BqInsert`, `BqAct`; vòng 3 `BqCompose`, `BqDepose`, `BqMoon`, `BqBaoDienGive`; vòng 4 `BqNtBuy`, `BqRut`, `BqDrill`, `BqPfTake`, `BqPfUp`, `BqPfPick`, `BqMake`; mỗi lệnh có `…Why` trả lý do. Vòng 4 để đọc: `BqPfLuot`, `BqPfStones`, `Game.BqLineOf`, `Game.BqRutNo`, `Game.BqNtPrice`. Để đọc: `BqLuot`, `BqHasDinh`, `BqWorn`, `BqTwinOf`, `BqHasBaoDien`, `BqSuitCand`, `BqSuitPick`, `BqSuitGroup`, `BqAddWhy`, `Chars.BqSuitWorn`. Vật thêm vào truyền bằng `JsMap<double>` (id món hàng → số món). Linh Thạch Nguyên Thạch, Linh Thạch bao dùng qua `UseGoods`, `UseGoodsN` (nhiều viên một lần qua `BqUseSourceN`, một dòng nhật ký; nút Dùng của viên và nút Bỏ 1, Bỏ hết của thẻ đỉnh cùng gọi lệnh này). Auto không gọi các lệnh này; bot không bán, không phân giải trang bị linh khí.
 
 ## 6. Save
 
@@ -275,6 +279,7 @@ Hiệu ứng có tác dụng của các viên lưu ở `Affix` như dòng đồ 
 20. Túi Bảo Thạch 30 xu, Vạn Bảo đồ 100 xu ở Ngự Các (server không có nguồn); Mảnh Linh Thạch, mảnh phối phương kèm theo chưa làm.
 21. Sư môn lần 5, chiến trường Nhạn Môn Quan của auto cũng cộng lượt.
 22. Phôi linh khí 119 đủ 15 loại bán ở Ngự Các cùng giá phôi 120 (chủ dự án chốt 27/12/2026, server không bán phôi lẻ); tên ở Ngự Các thêm "(linh khí 119)" do agent code đặt, ghi ở mục 7 của `giao-dien/trang-bi.md`.
+23. Bỏ Hào Thạch ngược vào Tụ Linh Đỉnh (chủ dự án yêu cầu 30/12/2026, server không có): mỗi viên cấp n được 1 lượt cấp n, viên mất; phải mang đỉnh; chỉ viên không khóa trong hành trang; bỏ theo cấp thì lấy viên theo thứ tự hành trang (mục 2.5).
 
 ## 9. Việc còn lại
 

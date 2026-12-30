@@ -25,7 +25,7 @@ namespace LacKiem.Runtime.UI
             ("gửi hết", "gui_het"), ("gửi", "gui_tien"), ("rút hết", "rut_het"), ("rút", "rut_tien"),
             ("mở trang", "mo_trang"), ("mở hết", "mo_het"), ("mở", "mo"), ("dùng", "dung"), ("uống", "uong"), ("khảm", "kham"),
             ("mang", "mang"), ("cất", "cat"), ("trồng", "trong"), ("lấy đồ", "qua"), ("nhận thưởng", "qua"), ("nhận hết", "qua"),
-            ("nhận", "nhan"), ("trả", "tra"), ("bỏ chọn", "bo_chon"), ("bỏ", "bo"), ("tháo", "bo"),
+            ("nhận", "nhan"), ("trả", "tra"), ("bỏ hết vào", "gui_het"), ("=bỏ hết", "gui_het"), ("bỏ vào", "gui_tien"), ("bỏ chọn", "bo_chon"), ("bỏ", "bo"), ("tháo", "bo"),
             ("đi tới", "di_toi"), ("tới nơi", "di_toi"), ("=đi", "di_toi"), ("thần hành", "than_hanh"), ("về thành", "ve_thanh"), ("vào", "vao"),
             ("hồi sinh", "hoi_sinh"), ("lưu", "luu"), ("chơi", "choi"), ("trò khác", "doi"), ("dừng", "dung_lai"), ("thoát", "thoat"),
             ("nộp", "nop"), ("đổi", "doi"), ("bái sư", "bai_su"), ("theo", "theo"), ("lên ngựa", "len_ngua"), ("xuống ngựa", "len_ngua"),

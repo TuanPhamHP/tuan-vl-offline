@@ -213,8 +213,9 @@ namespace LacKiem.Sim
         }
 
         /// <summary>
-        /// Dùng tối đa n món id một lần (nút "Dùng N" ở Túi đồ), trả số đã dùng. Hộp Hên Xui, bánh Sự kiện tháng và túi đá quý gộp kết quả thành một
-        /// dòng nhật ký (SktOpen, SktUse, GemOpenPouch); món khác dùng lần lượt tới đủ n hay tới khi UseGoodsWhy báo lý do
+        /// Dùng tối đa n món id một lần (nút "Dùng N" ở Túi đồ, "Bỏ 1", "Bỏ hết" ở thẻ Tụ Linh Đỉnh), trả số đã dùng. Hộp Hên Xui, bánh Sự kiện
+        /// tháng, túi đá quý, Linh Thạch Nguyên Thạch và Linh Thạch bao cấp 7 gộp kết quả thành một dòng nhật ký (SktOpen, SktUse, GemOpenPouch,
+        /// BqUseSourceN); món khác dùng lần lượt tới đủ n hay tới khi UseGoodsWhy báo lý do
         /// </summary>
         public double UseGoodsN(string id, double n)
         {
@@ -226,6 +227,8 @@ namespace LacKiem.Sim
             if (SuKienThang.IsGoods(id) && SktCakeKind(id) >= 0) { SktUse(SktCakeKind(id), n); return h0 - GoodsAll(id); }
             if (Gem.PouchLv(id) > 0) return GemOpenPouch(id, n);
             if (NgoiSao.IsGoods(id)) { double ns = NsUseGoodsN(id, n); if (ns >= 0) return ns; }
+            // Linh Thạch Nguyên Thạch, Linh Thạch bao cấp 7: bỏ cả n viên vào Tụ Linh Đỉnh, một dòng nhật ký (Game.BatQuai.cs)
+            if (BqSourceLv(id) > 0) return BqUseSourceN(id, n);
             double k = 0; while (k < n && UseGoodsWhy(id) == null && UseGoods(id)) k++;
             return k;
         }

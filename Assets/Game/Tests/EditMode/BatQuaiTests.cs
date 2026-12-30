@@ -558,5 +558,81 @@ namespace LacKiem.Tests
             Assert.AreEqual(3, c.Mats[SatThu.K_STD_OPEN]);
             Assert.AreEqual(0, g.BqPfLuot(1), "từ cấp 80 không ra phối phương cấp 1"); Assert.AreEqual(0, g.BqPfLuot(6) + g.BqPfLuot(7));
         }
+
+        [Test]
+        public void BoVaoDinh()
+        {
+            Need();
+            var g = Hero(); var c = g.C;
+            // Bỏ hết 5 viên cấp 4 (2 khóa, 3 thường) một lần qua UseGoodsN như nút Bỏ hết của thẻ đỉnh: đủ 5 lượt, hết viên, một dòng nhật ký
+            Give(g, LatVat.Nt(4), 2, true); Give(g, LatVat.Nt(4), 3); g.Events.Clear();
+            Assert.AreEqual(5, g.UseGoodsN(LatVat.Nt(4), 99)); Assert.AreEqual(5, g.BqLuot(4)); Assert.AreEqual(0, Have(g, LatVat.Nt(4)));
+            Assert.AreEqual(1, g.Events.Count(e => e is LogEvent)); StringAssert.Contains("5 viên cấp 4", g.BqLastText);
+            // Bỏ 1: trừ viên khóa trước
+            Give(g, LatVat.Nt(2), 1, true); Give(g, LatVat.Nt(2), 2);
+            Assert.AreEqual(1, g.UseGoodsN(LatVat.Nt(2), 1)); Assert.AreEqual(1, g.BqLuot(2));
+            Assert.AreEqual(0, g.GoodsHave(LatVat.Nt(2), true)); Assert.AreEqual(2, g.GoodsHave(LatVat.Nt(2), false));
+            // Linh Thạch bao cấp 7 cộng lượt cấp 7; Túi Bảo Thạch, Vạn Bảo đồ cũng bỏ được qua UseGoodsN (lượt cấp ngẫu nhiên)
+            Give(g, BatQuai.BAO7, 2); Assert.AreEqual(2, g.UseGoodsN(BatQuai.BAO7, 2)); Assert.AreEqual(2, g.BqLuot(7));
+            double Sum(System.Func<int, double> f) { double s = 0; for (int lv = 1; lv <= 7; lv++) s += f(lv); return s; }
+            double lt = Sum(g.BqLuot), pf = Sum(g.BqPfLuot);
+            Give(g, BatQuai.TUI_BAO_THACH, 2); Assert.AreEqual(2, g.UseGoodsN(BatQuai.TUI_BAO_THACH, 2)); Assert.AreEqual(lt + 2, Sum(g.BqLuot));
+            Give(g, BatQuai.VAN_BAO_DO, 1); Assert.AreEqual(1, g.UseGoodsN(BatQuai.VAN_BAO_DO, 5)); Assert.AreEqual(pf + 1, Sum(g.BqPfLuot));
+            // Không có viên thì có lý do, không bỏ được; không cần mang đỉnh như server
+            Assert.IsFalse(g.BqHasDinh); StringAssert.Contains("Không có", g.UseGoodsWhy(LatVat.Nt(5))); Assert.AreEqual(0, g.UseGoodsN(LatVat.Nt(5), 1));
+            // Mọi món của khối Bỏ vào đỉnh đều có nút Dùng (UseGoodsN), không có Hào Thạch
+            foreach (var id in BatQuai.DINH_SRC) { Assert.IsTrue(Shops.Usable(id), id); Assert.IsNull(BatQuai.StoneOf(id), id); }
+            Assert.AreEqual(10, BatQuai.DINH_SRC.Distinct().Count());
+        }
+
+        [Test]
+        public void BoHaoThachVaoDinh()
+        {
+            Need();
+            var g = Hero(); var c = g.C;
+            // Viên lấy ra từ đỉnh là viên không khóa; cần mang đỉnh mới bỏ lại được
+            c.Mats[BatQuai.DinhKey(3)] = 3; Give(g, BatQuai.DINH, 1, true);
+            Assert.IsNotNull(g.BqTake(3, 3)); Assert.AreEqual(0, g.BqLuot(3));
+            var keys = BatQuai.BagOwned(c.Mats); Assert.IsTrue(keys.Count >= 1); string k0 = keys[0]; double h0 = g.GoodsHave(k0, false);
+            Assert.AreEqual(3, g.BqStoneCount(3, false)); Assert.AreEqual(0, g.BqStoneCount(3, true));
+            Give(g, BatQuai.DINH, 0, true); StringAssert.Contains("Tụ Linh Đỉnh", g.BqPutWhy(k0, 1)); StringAssert.Contains("Tụ Linh Đỉnh", g.BqPutLvWhy(3, 1));
+            Give(g, BatQuai.DINH, 1, true);
+            // Bỏ một viên đúng khóa: viên mất, cộng 1 lượt đúng cấp của viên, một dòng nhật ký
+            g.Events.Clear();
+            Assert.IsNull(g.BqPutWhy(k0, 1)); Assert.IsTrue(g.BqPut(k0, 1));
+            Assert.AreEqual(1, g.BqLuot(3)); Assert.AreEqual(h0 - 1, g.GoodsHave(k0, false)); Assert.AreEqual(1, g.Events.Count(e => e is LogEvent));
+            // Bỏ hết theo cấp: mọi viên cấp 3 không khóa, một dòng nhật ký
+            g.Events.Clear();
+            Assert.IsNull(g.BqPutLvWhy(3, 2)); Assert.IsTrue(g.BqPutLv(3, 2));
+            Assert.AreEqual(3, g.BqLuot(3)); Assert.AreEqual(0, g.BqStoneCount(3, false)); Assert.AreEqual(0, BatQuai.BagOwned(c.Mats).Count);
+            Assert.AreEqual(1, g.Events.Count(e => e is LogEvent)); StringAssert.Contains("2 Hào Thạch cấp 3", g.BqLastText);
+            // Viên khóa không bỏ được (lấy ra sẽ thành viên không khóa): cả khóa có tiền tố k_, cả theo cấp; không đổi gì
+            Give(g, k0, 2, true);
+            Assert.AreEqual(BatQuai.PUT_LOCKED, g.BqPutWhy(k0, 1)); Assert.AreEqual(BatQuai.PUT_LOCKED, g.BqPutWhy(Shops.MatKey(k0, true), 1));
+            Assert.AreEqual(BatQuai.PUT_LOCKED, g.BqPutLvWhy(3, 1)); Assert.AreEqual(2, g.BqStoneCount(3, true));
+            Assert.IsFalse(g.BqPut(k0, 1)); Assert.IsFalse(g.BqPutLv(3, 1)); Assert.AreEqual(3, g.BqLuot(3)); Assert.AreEqual(2, g.GoodsHave(k0, true));
+            // Không có viên, vượt số viên không khóa, không phải Hào Thạch, số lượng sai
+            Give(g, k0, 1); StringAssert.Contains("Chỉ có 1", g.BqPutWhy(k0, 2)); StringAssert.Contains("Chỉ có 1", g.BqPutLvWhy(3, 2));
+            StringAssert.Contains("Không có Hào Thạch cấp 5", g.BqPutLvWhy(5, 1));
+            var other = BatQuai.StoneKey(BatQuai.Pickable(0, 2)[0].Id, 0, 2, BatQuai.Pickable(0, 2)[0].LkMin[1]);
+            StringAssert.Contains("Không có", g.BqPutWhy(other, 1));
+            Assert.AreEqual("Không phải Hào Thạch.", g.BqPutWhy(LatVat.Nt(3), 1)); Assert.AreEqual("Số lượng không hợp lệ.", g.BqPutWhy(k0, 0.5));
+            Assert.AreEqual(1, g.BqStoneCount(3, false)); Assert.AreEqual(2, g.BqStoneCount(3, true));
+        }
+
+        [Test]
+        public void NguonDinh()
+        {
+            // Dòng nhắc nguồn ở thẻ đỉnh khớp dữ liệu: Linh Thạch Nguyên Thạch có trong bảng Bảo Rương Thiên Âm Tinh Lực của Địa Huyền Cung và bảo rương
+            // Boss Đại Hoàng Kim Lương Sơn; Ngự Các bán Linh Thạch bao cấp 7, Túi Bảo Thạch, Vạn Bảo đồ
+            Assert.IsTrue(DiaHuyenCungCardsGen.TABLES[DiaHuyenCung.JINGLI_TABLE].Any(x => LatVat.NtLv(x.Id) > 0));
+            Assert.IsTrue(HoangKimGen.A.Concat(HoangKimGen.B).Any(r => r.Item != null && LatVat.NtLv(r.Item.Id) > 0));
+            StringAssert.Contains(DiaHuyenCung.JINGLI_NAME, BatQuai.DINH_SRC_HINT); StringAssert.Contains("Địa Huyền Cung", BatQuai.DINH_SRC_HINT);
+            var ngu = Shops.ALL.First(s => s.Id == Shops.NGU_CAC).Goods.Select(x => x.Id).ToList();
+            foreach (var id in new[] { BatQuai.BAO7, BatQuai.TUI_BAO_THACH, BatQuai.VAN_BAO_DO })
+            {
+                Assert.Contains(id, ngu); StringAssert.Contains(ItemLooks.Goods(id).Name, BatQuai.DINH_SRC_HINT);
+            }
+        }
     }
 }

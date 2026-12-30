@@ -416,6 +416,51 @@ namespace LacKiem.Runtime
         }
 
         /// <summary>
+        /// Dựng cảnh thẻ Tụ Linh Đỉnh để chụp (docs/thiet-ke/bat-quai.md mục 2.5): có đỉnh khóa; "bag_dinh" có lượt Hào Thạch cấp 1, 2, 3, 5,
+        /// lượt phối phương cấp 2, 4, Linh Thạch Nguyên Thạch cấp 2, 4 (khóa), 6, Linh Thạch bao cấp 7, Túi Bảo Thạch trong túi và mở thẻ Lượt;
+        /// "+" mở thẻ Bỏ vào đỉnh, "!" mở thẻ Đổi chỉ định (Hào Thạch cấp 3, Y phục); "#" là đỉnh trống, không lượt, không món nguồn, không Hào
+        /// Thạch. Có lượt thì túi còn Hào Thạch không khóa cấp 2, 3 và một viên khóa cấp 4. Chọn sẵn thẻ Tụ Linh Đỉnh trong Túi đồ; stone (cảnh
+        /// "bag_ht") thì chọn sẵn thẻ viên Hào Thạch cấp 3 có hai viên không khóa. Trả mã bảng cần mở
+        /// </summary>
+        static string DinhSeed(LacKiem.Sim.Game g, bool pick, bool goods, bool bags, bool stone)
+        {
+            var c = g.C; var m = c.Mats;
+            m[Shops.MatKey(BatQuai.DINH, true)] = 1; m[Shops.MatKey(BatQuai.DINH, false)] = 0;
+            var src = new System.Collections.Generic.List<string> { BatQuai.BAO7, BatQuai.TUI_BAO_THACH, BatQuai.VAN_BAO_DO };
+            for (int k = 1; k <= LatVat.NT_MAX; k++) src.Add(LatVat.Nt(k));
+            src.AddRange(BatQuai.BagOwned(m));
+            foreach (var id in src) { m[Shops.MatKey(id, true)] = 0; m[Shops.MatKey(id, false)] = 0; }
+            for (int lv = 1; lv <= 7; lv++) { m[BatQuai.DinhKey(lv)] = 0; m[BatQuai.PfDinhKey(lv)] = 0; }
+            // Viên Hào Thạch thứ i đổi chỉ định được ở ô part, cấp lv (linh khí nhỏ nhất của dòng)
+            string Ht(int part, int lv, int i) { var rows = BatQuai.Pickable(part, lv); if (rows.Count == 0) return null; var r = rows[i % rows.Count]; return BatQuai.StoneKey(r.Id, r.Part, lv, r.LkMin[lv - 1]); }
+            string ht3 = Ht(1, 3, 1);
+            if (!goods)
+            {
+                m[BatQuai.DinhKey(1)] = 7; m[BatQuai.DinhKey(2)] = 4; m[BatQuai.DinhKey(3)] = 12; m[BatQuai.DinhKey(5)] = 6;
+                m[BatQuai.PfDinhKey(2)] = 3; m[BatQuai.PfDinhKey(4)] = 1;
+                m[Shops.MatKey(LatVat.Nt(2), false)] = 3; m[Shops.MatKey(LatVat.Nt(4), true)] = 5; m[Shops.MatKey(LatVat.Nt(6), false)] = 1;
+                m[Shops.MatKey(BatQuai.BAO7, true)] = 1; m[Shops.MatKey(BatQuai.TUI_BAO_THACH, false)] = 2;
+                foreach (var (key, n, lk) in new[] { (ht3, 2.0, false), (Ht(0, 2, 0), 1.0, false), (Ht(2, 2, 2), 2.0, false), (Ht(3, 4, 0), 1.0, true) })
+                    if (key != null) m[Shops.MatKey(key, lk)] = n;
+            }
+            LacKiem.Runtime.UI.BagPanel.DevGoods = stone && ht3 != null ? ht3 : BatQuai.DINH;
+            LacKiem.Runtime.UI.BagPanel.DevDinh(goods ? -1 : pick ? 1 : bags ? 2 : 0);
+            g.Rev++;
+            return "bag";
+        }
+
+        /// <summary>Chờ bảng dựng xong rồi cuộn khung cuộn chứa phần tử tên name sao cho phần tử nằm ở đầu khung (soi phần dưới của thẻ chi tiết)</summary>
+        IEnumerator ScrollToNamed(App app, string name)
+        {
+            yield return new WaitForSecondsRealtime(0.8f);
+            var e = app.Hud.Root == null ? null : UnityEngine.UIElements.UQueryExtensions.Q(app.Hud.Root, name); var sv = e?.GetFirstAncestorOfType<UnityEngine.UIElements.ScrollView>();
+            if (sv == null) { Debug.Log("[LK hud] không thấy " + name + " trong khung cuộn"); yield break; }
+            // Đổi tọa độ qua cây phần tử (bảng dạng tờ có phóng to, worldBound tính cả phép phóng nên lệch với scrollOffset)
+            var at = UnityEngine.UIElements.VisualElementExtensions.ChangeCoordinatesTo(e, sv.contentContainer, Vector2.zero);
+            sv.scrollOffset = new Vector2(0, Mathf.Max(0, at.y - 4));
+        }
+
+        /// <summary>
         /// Dựng cảnh Thời trang để chụp (docs/thiet-ke/thoi-trang.md mục 11): mặc ba ngoại trang đầu tiên hợp dáng, cấp 1 của bảng mẫu (bỏ
         /// ngoại trang cũ). "char_tt" mở bảng Nhân vật ("+" mở sẵn thẻ ô ngoại trang áo); "bag_tt" thêm một món hạn 7 ngày vào ô đầu Túi đồ
         /// và mở thẻ của nó. Trả mã bảng cần mở
@@ -1040,6 +1085,10 @@ namespace LacKiem.Runtime
                     // Kim Xà (docs/thiet-ke/kim-xa.md): "char_kx" cấp 70 mặc ba món 1 sao, "+" thì mở sẵn thẻ ô áo choàng; "bag_kx" Túi đồ có món Kim Xà
                     // chưa khóa ở ô đầu, mở sẵn thẻ của nó; "shop_kx" Ngự Các mục Kỳ Trân Các, chọn sẵn Túi Kim Xà
                     if (pid == "char_kx" || pid == "bag_kx" || pid == "shop_kx") { shotTag = pid; pid = KxSeed(g, shotTag, pick); }
+                    // "bag_dinh": thẻ Tụ Linh Đỉnh có lượt, Linh Thạch Nguyên Thạch trong túi (thẻ Lượt); "+" thẻ Bỏ vào đỉnh, "!" thẻ Đổi chỉ định,
+                    // "#" đỉnh trống (DinhSeed); "bag_ht": thẻ viên Hào Thạch có nút Bỏ vào đỉnh. Thẻ cuộn tới khối đó trước khi chụp
+                    bool dinhShot = pid == "bag_dinh" || pid == "bag_ht", htShot = pid == "bag_ht";
+                    if (dinhShot) { shotTag = pid; pid = DinhSeed(g, pick, goods, bags, htShot); }
                     // "cuonghoa": bảng Thợ rèn với đồ JX2 đã cường hóa (ChSeed); "cuonghoa+" mở thẻ vũ khí +4, "cuonghoa!" mở thẻ mão +11 ở bảng Nhân vật
                     if (pid == "cuonghoa") { shotTag = pid + (pick ? "_vk" : bags ? "_mao" : ""); pid = ChSeed(g, pick, bags); }
                     // "char_tab_<tab>" (attr, stat, pts, vs, tt): bảng Nhân vật dạng tờ mở sẵn tab đó ở khu còn lại
@@ -1183,6 +1232,7 @@ namespace LacKiem.Runtime
                     }
                     if (pid == "shop-linh") { g.C.LsK = 99999; g.C.LsT = 9999; LacKiem.Runtime.UI.ShopPanel.DevTab = pick ? 1 : 0; LacKiem.Runtime.UI.ShopPanel.DevCart = pick; LacKiem.Runtime.UI.ShopPanel.DevLast = bags; }
                     if (!duelShot && !duelAct && !plantShot && !medShot && pid != "talk") app.Hud.Panels?.Open(pid);
+                    if (dinhShot) yield return ScrollToNamed(app, htShot ? LacKiem.Runtime.UI.BagPanel.STONE_PUT : LacKiem.Runtime.UI.BagPanel.DINH_BOX);
                     // Bảng Thế Giới "thegioi_go_<việc>": bấm Tới nơi như người chơi rồi chụp chỗ nhân vật tới (TheGioiGo)
                     if (shotTag != null && shotTag.StartsWith("thegioi_go_", StringComparison.Ordinal)) yield return TheGioiGo(g);
                     if (pouchShot != null) { yield return new WaitForSecondsRealtime(0.5f); LacKiem.Runtime.UI.PouchOpen.Show(app.Hud.Root, g, pouchShot == "pouch1" ? "tui_yq_daogia_4" : "tui_yq_daogia_3", pouchShot == "pouchall"); }
