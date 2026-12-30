@@ -90,7 +90,7 @@ Mọi tọa độ tính bằng điểm trên khung 2688 × 1328, gốc trái tr�
 
 ## 6. Đồ nghề
 
-Tay liền trong khung `lam`, không còn tranh `_tay`. Thứ tự vẽ: bóng, đồ nghề, thân. Điểm nắm tay của loài là `nam_tay` (tỉ lệ rộng, cao từ góc trái trên của khung `lam`). Đồ nghề: `nam` là điểm cầm trên tranh đồ (tính trước khi lật), `lat` lật ngang, `cao` so với chiều cao thân, `xoay` độ, quay ngược kim đồng hồ quanh điểm nắm. Cả 60 tổ hợp ở `mockup/12-nam-do-nghe.jpg`.
+Tay liền trong khung `lam`, không còn tranh `_tay`. Thứ tự vẽ: bóng, đồ nghề, thân. Điểm nắm tay của loài là `nam_tay` (tỉ lệ rộng, cao từ góc trái trên của khung `lam`). Đồ nghề: `nam` là điểm cầm trên tranh đồ (tính trước khi lật), `lat` lật ngang, `cao` so với chiều cao thân, `xoay` độ, quay ngược kim đồng hồ quanh điểm nắm. Cả 70 tổ hợp ở `mockup/12-nam-do-nghe.jpg`.
 
 ## 7. Ruộng 60 ô
 
@@ -142,7 +142,7 @@ Thẻ chưa có mẫu riêng (Luyện hóa, Thần thông, Khai ngộ, Hóa sinh
 
 ## 10. Tranh
 
-423 PNG, danh sách đủ cỡ, neo, ASTC ở `style-moi/bang-tranh.tsv`. Sprite neo đáy giữa, icon và cảnh trong neo giữa, nền neo góc trái trên. Đã đặt sẵn trong `.meta`: PPU 100, tắt mipmap, ASTC 8×8, icon 6×6.
+428 PNG, danh sách đủ cỡ, neo, ASTC ở `style-moi/bang-tranh.tsv`. Sprite neo đáy giữa, icon và cảnh trong neo giữa, nền neo góc trái trên. Đã đặt sẵn trong `.meta`: PPU 100, tắt mipmap, ASTC 8×8, icon 6×6.
 
 | Nhóm | Số tệp | MB trên GPU (tính từ cỡ ảnh) |
 |---|---|---|
@@ -150,7 +150,7 @@ Thẻ chưa có mẫu riêng (Luyện hóa, Thần thông, Khai ngộ, Hóa sinh
 | Nền map | 18 | 2,6 |
 | Tòa | 31 | 1,3 |
 | Cảnh trong | 10 | 0,96 |
-| Icon | 102 | 0,78 |
+| Icon | 106 | 0,81 |
 | Linh thú | 60 | 0,63 |
 | Cảnh vật, đồ trong khu, biển | 82 | 0,76 |
 | Còn lại | 86 | khoảng 0,9 |
@@ -194,4 +194,4 @@ Bảng tên trên năm tòa mới để trống, không viết chữ.
 | 12 | Mockup Nâng cấp có icon gỗ, game không có gỗ | Vật liệu nâng cấp chỉ dùng thứ đã có: nguyên khí, tinh thiết, khoáng, một vật của chính đảo ([../tieu-the-gioi.md](../tieu-the-gioi.md) mục 11). Linh thạch khóa của Bến Hư Không không có tranh trong `Pack2`, tạm dùng icon JX2 |
 | 13 | `Pack2` không có tranh mây cho lúc chuyển tầng | Lớp phủ màu `#e2f0f6` có chữ như bản bấm thử |
 | 14 | Map cỡ 2 chỉ có 36 vị trí ruộng | Ràng buộc mốc ruộng: tới hết cảnh 8 không quá 36 ô (đã giữ trong luật) |
-| 15 | Việc Giao hàng (30/12/2026, [../tieu-the-gioi.md](../tieu-the-gioi.md) mục 12) chưa có tranh đồ nghề `do_giao`, chưa có điểm cầm trong `do_nghe` của `bo-tri.json` | Linh thú Giao hàng đứng ở Bến Hư Không như hái thuốc, khung `dung`, không cầm đồ nghề; ô việc ở Tổ Linh Thú và huy hiệu việc dùng tạm `toa_uy_thac`; hàng ô việc thành 8 ô hẹp hơn. Công tắc Tự giao ở thẻ Ủy thác dùng nút hình `toa_uy_thac`. Prompt ở `prompt-linh-thu-giao-hang.md` |
+| 15 | Việc Giao hàng (30/12/2026, [../tieu-the-gioi.md](../tieu-the-gioi.md) mục 12) | Đã có tranh `do_giao`, bốn icon `kn_giao_<cấp>` và điểm cầm `do_nghe.giao` ([linh-thu.md](linh-thu.md) mục 4, 5, 8). Code còn dùng đường lùi (`toa_uy_thac`, khung `dung`) tới khi bỏ `do_giao` khỏi `TtgKeys.CHO_TRANH`. Công tắc Tự giao ở thẻ Ủy thác vẫn dùng nút hình `toa_uy_thac` |
