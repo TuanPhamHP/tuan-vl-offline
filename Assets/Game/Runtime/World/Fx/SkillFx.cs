@@ -523,7 +523,9 @@ namespace LacKiem.Runtime
                 if (z.Friendly && z.Skill?.Id == CHANVU) { ChanVu(z, al); continue; }
                 if (z.Friendly && z.Skill?.Id == VANKIEM) { VanKiem(z, g, al); continue; }
                 if (z.Friendly && z.Skill?.Id == BATQUAI) continue; // hình nổ 8 lần dựng một lần ở BatQuai
-                if (z.Friendly && z.Skill != null && JxOwn(z.Skill.Id)) continue; // vùng của chiêu JX2: Jx2FxView phát lại hiệu ứng gốc mỗi nhịp
+                // Vùng của chiêu JX2 do phe người chơi hay một "người" tung (kể cả bot chiến trường phe địch): Jx2FxView phát lại hiệu ứng gốc mỗi
+                // nhịp nên không vẽ vòng chung; vùng địch còn đang báo trước (T < 0) vẫn có vòng cảnh báo đỏ
+                if (z.Skill != null && JxOwn(z.Skill.Id) && (z.Friendly || z.T >= 0) && Jx2FxView.JxZone(g, z, out _)) continue;
                 if (z.Wall) { WallDraw(z, al); continue; }
                 if (z.Follow.HasValue) { var pp = WorldView.PosOf(g.Player, al); x = pp.x; y = pp.y; }
                 var ground = Iso.W(x, y); float d = 2 * (float)z.R * FxKit.G;

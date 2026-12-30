@@ -860,8 +860,10 @@ namespace LacKiem.Runtime
                         return;
                     }
                     if (duelFoe) { DuelFoeDraw(a, h, ac, pos); return; }
+                    // Mỗi lần ra đòn: động tác chiêu và hiệu ứng ra chiêu gốc JX2 ở chỗ người đó như người chơi (chủ dự án 30/12/2026: hiệu ứng bot chiến
+                    // trường, người chơi ảo phải đúng bản gốc)
                     int n = app.G.AllyCastN(a, out var sk);
-                    if (!allyCast.TryGetValue(a.Id, out var seen) || seen != n) { allyCast[a.Id] = n; if (seen != 0 || n != 0) h.Cast(sk); }
+                    if (!allyCast.TryGetValue(a.Id, out var seen) || seen != n) { allyCast[a.Id] = n; if (seen != 0 || n != 0) { h.Cast(sk); Jx2FxView.ActorCast(app.G, a, sk); } }
                     // Bot giang hồ đang PK bằng bộ não chung khinh công như người chơi (Game.PkLeapOf): bật nhảy, bay, đáp đất
                     var pl = app.G.PkLeapOf(a); int pleap = 0; float plk = 0;
                     if (pl != null && a.State == "leap")

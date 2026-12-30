@@ -655,7 +655,8 @@ namespace LacKiem.Sim
             if (t != null) { tx = t.X; ty = t.Y; }
             double co = sd.Coef;
             if (sd.Beats != null) { double k = 0; foreach (var b in sd.Beats) k += b.K; co *= k; }
-            void fx(double x, double y, double r) => Emit(new FxEvent { Fx = sd.Fx, X = x, Y = y, Dir = a.Dir, R = r, Color = sd.Color, Skill = sd.Id });
+            // Người tung (Src) đi kèm như FoeResolve: Director không coi là chiêu người chơi, Jx2FxView dựng đạn từ chỗ đồng đội
+            void fx(double x, double y, double r) => Emit(new FxEvent { Fx = sd.Fx, X = x, Y = y, Dir = a.Dir, R = r, Color = sd.Color, Skill = sd.Id, Src = a.Id });
             List<Actor> around(double x, double y, double r) => Mobs.FindAll(m => m.Hp > 0 && JsMath.Hypot(m.X - x, m.Y - y) < r + m.R);
             Zone zone(double x, double y, double r, double dur, double every) =>
                 new Zone { Id = nid++, X = x, Y = y, R = r, T = 0, Dur = dur, Every = every, Next = 0.1, Owner = a.Id, Skill = sd, Coef = co, Fx = sd.Fx, Color = sd.Color, Friendly = true };

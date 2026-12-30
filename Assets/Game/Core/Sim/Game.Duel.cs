@@ -255,9 +255,9 @@ namespace LacKiem.Sim
             if (pkm != null && sd.Kind == "buff" && sd.Dance && sd.Buff == null) { PkSongStop(m, pkm); return; }
             // Đòn nhiều nhịp của Võ Tông: đấu thủ dồn cả chuỗi nhịp vào một đòn, và chưa theo luật tụ khí, chuỗi liên chiêu (làm ở đợt sau)
             if (sd.Beats != null) { double k = 0; foreach (var b in sd.Beats) k += b.K; co *= k; }
-            // Id chiêu đi kèm (hiệu ứng trúng gốc JX2 ở Jx2FxView) và người tung (Director không coi là chiêu người chơi); chiến trường đông
-            // người thì không kèm id để khỏi tràn hiệu ứng
-            void fx(double x, double y, double r) => Emit(new FxEvent { Fx = sd.Fx, X = x, Y = y, Dir = m.Dir, R = r, Color = sd.Color, Skill = Bf == null ? sd.Id : null, Src = m.Id });
+            // Id chiêu đi kèm (hiệu ứng trúng gốc JX2 ở Jx2FxView) và người tung (Director không coi là chiêu người chơi). Chiến trường cũng kèm
+            // id (chủ dự án 30/12/2026: hiệu ứng bot chiến trường phải đúng bản gốc); Jx2FxView có trần số hình và bỏ hình ở xa người chơi
+            void fx(double x, double y, double r) => Emit(new FxEvent { Fx = sd.Fx, X = x, Y = y, Dir = m.Dir, R = r, Color = sd.Color, Skill = sd.Id, Src = m.Id });
             bool near(double x, double y, double r) => p.Hp > 0 && JsMath.Hypot(p.X - x, p.Y - y) < r + p.R;
             // Đánh người trong vùng: ngoài chiến trường chỉ người bị nhắm; ở chiến trường mọi người phe người chơi trong vùng
             void strike(double x, double y, double r, double k)

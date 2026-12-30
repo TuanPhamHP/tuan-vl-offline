@@ -796,7 +796,7 @@ namespace LacKiem.Sim
                     double f = l > 1e-6 ? go / l : 0, nx = m.X + dx * f, ny = m.Y + dy * f;
                     if (!Blocked(nx, ny)) { m.X = nx; m.Y = ny; }
                 }
-                Emit(new FxEvent { Fx = q.Fx, X = t.X, Y = t.Y, Dir = m.Dir, R = q.Radius, Color = q.Color, Skill = Bf == null ? q.Id : null, Src = m.Id });
+                Emit(new FxEvent { Fx = q.Fx, X = t.X, Y = t.Y, Dir = m.Dir, R = q.Radius, Color = q.Color, Skill = q.Id, Src = m.Id });
                 if ((q.Coef > 0 || q.Debuff != null) && JsMath.Hypot(t.X - m.X, t.Y - m.Y) < q.Radius + 1 + t.R) Hit(m, t, q.Coef, q);
                 return;
             }

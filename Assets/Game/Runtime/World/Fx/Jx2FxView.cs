@@ -260,10 +260,13 @@ namespace LacKiem.Runtime
                     if (f.Skill == null) { if (f.Fx == "spark" && inst != null) inst.ProjHit(g, f); break; }
                     var l = Of(f.Skill);
                     if (l == null) break;
+                    // Người tung khác người chơi (Src: đấu thủ, bot PK, bot chiến trường): đạn dựng lại bắn từ chỗ người đó; ở xa người chơi thì bỏ
+                    var src = f.Src != 0 ? ActorOf(g, f.Src) : g.Player;
+                    if (f.Src != 0 && !Near(g, f.X, f.Y)) break;
                     var v = I; v.game = g;
                     var sd = LacKiem.Data.Skills.SKILL[f.Skill];
                     // Đạn JX2 lõi không có (đạn đứng yên, mưa kiếm, tường, vòng): dựng lại quanh chỗ nổ; khi đó hiệu ứng tan đi theo từng viên
-                    bool emu = !LoreShoots(sd) && !Tr(sd?.Ticks) && v.Emulate(g, l, f.X, f.Y, f.R, f.Dir, sd != null && sd.Beats != null && sd.Beats.Length > 1 ? 1f / sd.Beats.Length : 1f);
+                    bool emu = !LoreShoots(sd) && !Tr(sd?.Ticks) && v.Emulate(g, l, f.X, f.Y, f.R, f.Dir, sd != null && sd.Beats != null && sd.Beats.Length > 1 ? 1f / sd.Beats.Length : 1f, src);
                     var fx = Pick(l, emu ? CENTER_ROLES : HIT_ROLES);
                     if (fx != null) v.Spawn(fx, f.X, f.Y, Iso.Yaw(f.Dir), false, 0, null);
                     break;
@@ -289,9 +292,9 @@ namespace LacKiem.Runtime
         /// tròn; 0 tường vuông góc hướng ra chiêu; 1, 2 ở tâm. Đạn có tốc độ thì bay: quạt từ người tung, vòng tỏa ra từ tâm, thẳng theo hướng.
         /// Thứ tự sinh 2, 3, 5, 6 sinh lần lượt cách nhau Gap khung (cả loạt dồn trong 4 giây). Trả true khi có dựng
         /// </summary>
-        bool Emulate(Game g, List<Jx2FxTable.Entry> l, double x, double y, double r, double dir, float share, int turn = 1, int turns = 1)
+        bool Emulate(Game g, List<Jx2FxTable.Entry> l, double x, double y, double r, double dir, float share, Actor src, int turn = 1, int turns = 1)
         {
-            bool any = false; var pl = g.Player;
+            bool any = false; var pl = src ?? g.Player;
             for (int i = 0; i < l.Count; i++)
             {
                 var en = l[i];
@@ -411,12 +414,13 @@ namespace LacKiem.Runtime
         }
 
         /// <summary>
-        /// Một lần ra đòn của người khác người chơi có model người chơi (đấu thủ lôi đài, WorldView gọi khi số lần ra đòn đổi): hiệu ứng ra
-        /// chiêu, bám người của chiêu JX2 phát ở chỗ người đó và đi theo người đó, như CastEvent của người chơi
+        /// Một lần ra đòn của người khác người chơi có model người chơi (đấu thủ lôi đài, đồng đội, người chơi ảo, bot chiến trường; WorldView
+        /// gọi khi số lần ra đòn đổi): hiệu ứng ra chiêu, bám người của chiêu JX2 phát ở chỗ người đó và đi theo người đó, như CastEvent của
+        /// người chơi. Người ở xa người chơi (ngoài màn hình) thì bỏ, để hình của trận đông không chiếm trần CAP
         /// </summary>
         public static void ActorCast(Game g, Actor a, string skill)
         {
-            if (!On || g == null || a == null || skill == null) return;
+            if (!On || g == null || a == null || skill == null || !Near(g, a.X, a.Y)) return;
             var l = Of(skill); if (l == null || Held(skill) || LightningFx.OwnsCast(skill)) return;
             var v = I; v.game = g;
             float cast = (float)Math.Max(0.1, a.CastDur);
@@ -425,13 +429,34 @@ namespace LacKiem.Runtime
             if (!burst && !StateSkill(skill)) foreach (var en in l) if (en.Role == "persist") { v.actorQ.Add((v.clock, en, a.Id)); break; }
         }
 
-        /// <summary>Người tung id trên map (đấu thủ, quái, bot giang hồ) để hiệu ứng đi theo; null khi đã mất</summary>
+        /// <summary>Người tung id trên map (đấu thủ, quái, bot chiến trường, đồng đội, bot giang hồ) để hiệu ứng đi theo; null khi đã mất</summary>
         static Actor ActorOf(Game g, double id)
         {
             if (id == g.Player.Id) return g.Player;
             foreach (var m in g.Mobs) if (m.Id == id) return m;
             foreach (var a in g.Allies) if (a.Id == id) return a;
+            foreach (var a in g.Pcs) if (a.Id == id) return a;
             return null;
+        }
+
+        /// <summary>Bán kính (ô) quanh người chơi mà hiệu ứng của người khác còn được dựng; xa hơn là ngoài màn hình ở mọi nấc zoom</summary>
+        const double NEAR_R = 18;
+        static bool Near(Game g, double x, double y) { double dx = x - g.Player.X, dy = y - g.Player.Y; return dx * dx + dy * dy < NEAR_R * NEAR_R; }
+
+        /// <summary>"Người" theo nghĩa có chiêu JX2 như người chơi: người chơi, đồng đội, người chơi ảo, bot chiến trường, đấu thủ lôi đài</summary>
+        static bool Person(Game g, Actor a) => a != null && (a == g.Player || a.Kind == "ally" || a.Kind == "pc" || a.Kind == "bf" || g.IsDuelFoe(a));
+
+        /// <summary>
+        /// Vùng chiêu JX2 mà Jx2FxView phát hiệu ứng gốc (SkillFx thì thôi vẽ vòng chung): vùng của phe người chơi, hay vùng của một "người"
+        /// (Person) kể cả phe địch như bot chiến trường (chủ dự án 30/12/2026: hiệu ứng bot chiến trường phải đúng bản gốc). owner là người
+        /// tung còn trên map, null khi không tìm thấy
+        /// </summary>
+        public static bool JxZone(Game g, Zone z, out Actor owner)
+        {
+            owner = null;
+            if (g == null || z.Trap || z.Skill == null || !LacKiem.Data.SkillsJx2.IsJx(z.Skill.Branch)) return false;
+            owner = ActorOf(g, z.Owner);
+            return z.Friendly || Person(g, owner);
         }
         /// <summary>
         /// Hệ số cỡ mọi hiệu ứng JX2 so với cỡ gốc (chủ dự án 22/12/2026). Vùng trúng của đạn nhân theo Skills.PROJ_HIT_K, đổi cỡ hình
@@ -728,20 +753,22 @@ namespace LacKiem.Runtime
             {
                 foreach (var z in g.Zones)
                 {
-                    // Vùng của đấu thủ lôi đài (Friendly = false) cũng phát hiệu ứng gốc như vùng của người chơi
-                    bool duelZone = g.Duel != null && z.Owner == g.Duel.MobId;
-                    if ((!z.Friendly && !duelZone) || z.Trap || z.Skill == null || z.T < 0 || !LacKiem.Data.SkillsJx2.IsJx(z.Skill.Branch)) continue;
-                    if ((z.Skill.Sit || z.Skill.Dance) && z.Owner == pl.Id) { Keep(z, pl); continue; }
+                    // Vùng của phe người chơi và của mọi "người" kể cả phe địch (đấu thủ lôi đài, bot chiến trường, người chơi ảo) phát hiệu ứng gốc;
+                    // vị trí vùng đi theo người, hướng hình theo đúng chủ vùng. Chủ vùng ở xa người chơi thì bỏ
+                    if (z.T < 0 || !JxZone(g, z, out var own)) continue;
+                    var who = own ?? pl;
+                    if (who != pl && !Near(g, z.X, z.Y)) continue;
+                    if ((z.Skill.Sit || z.Skill.Dance) && own != null) { Keep(z, own); continue; }
                     if (zoneNext.TryGetValue(z.Id, out var nt) && nt > clock) continue;
                     zoneNext[z.Id] = clock + Mathf.Max(0.5f, (float)z.Every);
                     var l = Of(z.Skill.Id);
                     if (l == null) continue;
                     bool follow = z.Follow.HasValue;
-                    double zx = follow ? pl.X : z.X, zy = follow ? pl.Y : z.Y;
+                    double zx = follow ? who.X : z.X, zy = follow ? who.Y : z.Y;
                     // Số lượt phát của vùng (thời gian vùng chia nhịp phát, nhịp phát ít nhất 0,5 giây)
                     int turns = Mathf.Max(1, Mathf.RoundToInt((float)(z.Dur / Math.Max(0.5, z.Every))));
                     int turn = zoneTurn.TryGetValue(z.Id, out int tn) ? tn + 1 : 1; zoneTurn[z.Id] = turn;
-                    bool emu = !LoreShoots(z.Skill) && Emulate(g, l, zx, zy, z.R, pl.Dir, 1f / turns, Math.Min(turn, turns), turns);
+                    bool emu = !LoreShoots(z.Skill) && Emulate(g, l, zx, zy, z.R, who.Dir, 1f / turns, who, Math.Min(turn, turns), turns);
                     Jx2FxTable.Entry pick = null;
                     foreach (string role in emu ? CENTER_ROLES : ZONE_ROLES)
                     {
@@ -749,7 +776,9 @@ namespace LacKiem.Runtime
                         if (pick != null) break;
                     }
                     var fx = pick != null ? Get(pick) : null;
-                    if (fx != null) Spawn(fx, zx, zy, Iso.Yaw(pl.Dir), false, 0, null, follow);
+                    // Vùng quanh thân của người khác người chơi đi theo người đó (FollowId), của người chơi thì FollowPlayer như cũ
+                    var zl = fx != null ? Spawn(fx, zx, zy, Iso.Yaw(who.Dir), false, 0, null, follow && who == pl) : null;
+                    if (zl != null && follow && who != pl) zl.FollowId = who.Id;
                 }
                 if (zoneNext.Count > 64) { zoneNext.Clear(); zoneTurn.Clear(); }
             }
@@ -901,16 +930,17 @@ namespace LacKiem.Runtime
 
         /// <summary>
         /// Cầm khúc, vũ đạo: một hiệu ứng bám người lặp suốt thời gian vùng (Live.Zone giữ id vùng, vùng mất thì Seen tắt và hình tan),
-        /// thay cho dựng lại mỗi nhịp ở chân người chơi
+        /// thay cho dựng lại mỗi nhịp ở chân người tung; người tung khác người chơi (bot chiến trường, người chơi ảo) thì bám theo FollowId
         /// </summary>
-        void Keep(Zone z, Actor pl)
+        void Keep(Zone z, Actor who)
         {
             if (byZone.TryGetValue(z.Id, out var kl)) { kl.Seen = true; return; }
             var l = Of(z.Skill.Id);
             var fx = l != null ? Pick(l, KEEP_ROLES) : null;
             if (fx == null) return;
-            var nl = Spawn(fx, pl.X, pl.Y, Iso.Yaw(pl.Dir), true, 0, null, true);
-            if (nl != null) { nl.Zone = z.Id; byZone[z.Id] = nl; }
+            bool me = who == game?.Player;
+            var nl = Spawn(fx, who.X, who.Y, Iso.Yaw(who.Dir), true, 0, null, me);
+            if (nl != null) { nl.Zone = z.Id; byZone[z.Id] = nl; if (!me) nl.FollowId = who.Id; }
         }
 
         internal static float At(float[] t, int n, float ms, out int a, out int b)
