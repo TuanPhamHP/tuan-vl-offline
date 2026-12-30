@@ -44,6 +44,8 @@ namespace LacKiem.Runtime
         bool hudGh8;
         /// <summary>-lk-theluc cùng -lk-tour: dựng sẵn cảnh Thế Lực (TheLucSeed) để chụp khu sơn môn sm:son_mon, sm:dan, …</summary>
         bool hudTheLuc;
+        /// <summary>-lk-giao cùng -lk-theluc: linh thú đầu tiên làm Giao hàng, cấp 20, loài Hổ Mọc Cánh (soi hộp xách tay, bốn kỹ năng, dòng hợp loài)</summary>
+        bool hudGiao;
         /// <summary>-lk-bf cùng -lk-tour: vào chiến trường, bỏ qua lúc chuẩn bị, chạy nhanh tới khi hai phe gặp nhau rồi chụp chỗ đang đánh</summary>
         bool hudBf;
         /// <summary>-lk-goods id,id cùng -lk-tour: mỗi món hàng một cái vào túi trước khi chụp</summary>
@@ -170,7 +172,7 @@ namespace LacKiem.Runtime
             string fx = Arg(a, "-lk-fx"), hudShot = Arg(a, "-lk-hud"), bow = Arg(a, "-lk-bow");
             if (shot != null || fx != null || hudShot != null || bow != null)
             {
-                var d = app.gameObject.AddComponent<DevShot>(); d.path = shot; d.bowOut = bow; d.bowPass = Arg(a, "-lk-bowpass") ?? "ngua,bo"; d.auto = auto; d.map = map; d.secs = secs; d.hudOut = hudShot; d.hudPanel = Arg(a, "-lk-panel"); d.hudAim = Array.IndexOf(a, "-lk-aim") >= 0; d.hudBuffs = Array.IndexOf(a, "-lk-buffs") >= 0; d.hudTour = Arg(a, "-lk-tour"); d.hudChat = Arg(a, "-lk-chat"); d.hudGh8 = Array.IndexOf(a, "-lk-gh8") >= 0; d.hudTheLuc = Array.IndexOf(a, "-lk-theluc") >= 0; d.hudBf = Array.IndexOf(a, "-lk-bf") >= 0; d.hudGoods = Arg(a, "-lk-goods"); d.hudPk = Arg(a, "-lk-pk"); d.hudGoto = Arg(a, "-lk-goto"); d.hudParty = Array.IndexOf(a, "-lk-party") >= 0; d.hudTk = Array.IndexOf(a, "-lk-tangkiem") >= 0; d.hudWb = Arg(a, "-lk-wb"); if (int.TryParse(Arg(a, "-lk-tkstage"), out var tks)) d.hudTkStage = tks; if (int.TryParse(Arg(a, "-lk-zoom"), out var zi)) d.hudZoom = zi;
+                var d = app.gameObject.AddComponent<DevShot>(); d.path = shot; d.bowOut = bow; d.bowPass = Arg(a, "-lk-bowpass") ?? "ngua,bo"; d.auto = auto; d.map = map; d.secs = secs; d.hudOut = hudShot; d.hudPanel = Arg(a, "-lk-panel"); d.hudAim = Array.IndexOf(a, "-lk-aim") >= 0; d.hudBuffs = Array.IndexOf(a, "-lk-buffs") >= 0; d.hudTour = Arg(a, "-lk-tour"); d.hudChat = Arg(a, "-lk-chat"); d.hudGh8 = Array.IndexOf(a, "-lk-gh8") >= 0; d.hudTheLuc = Array.IndexOf(a, "-lk-theluc") >= 0; d.hudGiao = Array.IndexOf(a, "-lk-giao") >= 0; d.hudBf = Array.IndexOf(a, "-lk-bf") >= 0; d.hudGoods = Arg(a, "-lk-goods"); d.hudPk = Arg(a, "-lk-pk"); d.hudGoto = Arg(a, "-lk-goto"); d.hudParty = Array.IndexOf(a, "-lk-party") >= 0; d.hudTk = Array.IndexOf(a, "-lk-tangkiem") >= 0; d.hudWb = Arg(a, "-lk-wb"); if (int.TryParse(Arg(a, "-lk-tkstage"), out var tks)) d.hudTkStage = tks; if (int.TryParse(Arg(a, "-lk-zoom"), out var zi)) d.hudZoom = zi;
                 // Soi cung (-lk-bow) ở map chỉ định: Thần hành tới -lk-fxmap trước khi vào Thử võ công (ô lưu dùng chung có thể đang ở map hẹp, hình nhân đứng sát)
                 if (bow != null && Arg(a, "-lk-fxmap") is string bm) d.fxMap = bm;
                 // -lk-skill <id>: bảng Võ công mở ra chọn sẵn chiêu này (soi chi tiết chiêu, khối tầng)
@@ -1289,7 +1291,12 @@ namespace LacKiem.Runtime
                 if (hudGoods != null) foreach (var gid in hudGoods.Split(',')) { var gk = Shops.MatKey(gid, true); g.C.Mats[gk] = g.C.Mats[gk] + 1; }
                 // -lk-gh8 cùng -lk-tour: dựng sẵn cảnh giang hồ vòng 8 (hảo hữu, người gặp gần đây, cây của bot vừa chín cạnh người chơi)
                 if (hudGh8) { Gh8Seed(g); yield return new WaitForSecondsRealtime(1.5f); }
-                if (hudTheLuc) { TheLucSeed(g); yield return new WaitForSecondsRealtime(0.5f); }
+                if (hudTheLuc)
+                {
+                    TheLucSeed(g);
+                    if (hudGiao && g.TL?.Disciples.Count > 0) { var gd = g.TL.Disciples[0]; gd.Job = "giao"; gd.NextJob = null; gd.Lvl = 20; gd.Kind = "ho"; gd.Loyal = LacKiem.Data.TheLuc.LOYAL_MAX; gd.Hurt = 0; gd.Rest = 0; }
+                    yield return new WaitForSecondsRealtime(0.5f);
+                }
                 // -lk-wb live,dead cùng -lk-tour: cảnh boss thế giới (mỗi mục tour một cảnh theo thứ tự)
                 if (hudWb != null) { var wbs = hudWb.Split(','); string wm = wbs[Math.Min(wbI++, wbs.Length - 1)]; tag += "_wb-" + wm; yield return WbSeed(g, wm); }
                 // -lk-yv duchoa,kimbai,tamma cùng -lk-tour: cảnh Kiếm Đãng Yến Vân (mỗi mục tour một cảnh theo thứ tự)
