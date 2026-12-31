@@ -238,7 +238,7 @@ Mức theo hạng ở `FighterBuild.TIERS` (Luyện Tay Chân / Kỳ Phùng / Li
 
 - Đá quý: mũ, trang sức khảm Hổ Phách (sinh lực tối đa, sát thương chí mạng); vũ khí, áo, quần theo tiềm năng chính của nhánh (Sức mạnh Huyết Trích, Nội công Nguyệt Bạch, Thân pháp hay Gân cốt Hổ Phách, Linh hoạt Hắc Diệu). Đồ sư môn của bot không có trong bảng đục lỗ `Gem.HOLES`, nên khảm thẳng, coi bằng người chơi cùng hạng mặc đồ có lỗ **[Đ]**. Không có cổng cấp thì bot cấp 11 mang đá cấp 3 và hạ người một đòn ở lôi đài, Quần Hùng (test `QuanHungTests`, `DuelTests` bắt được).
 - Châu: bộ đủ bảy loại theo thứ tự ô chọn theo hạt giống, dòng phụ gieo bằng RNG riêng nên phần dựng đồ không lệch.
-- Chưa lắp: Bát Quái, trang sức Hào Hiệp, Dung Luyện, chỉ số thời trang, thú cưỡi thường (vòng sau).
+- Chưa lắp: Bát Quái, trang sức Hào Hiệp, Dung Luyện, chỉ số thời trang, thú cưỡi thường (mục 6.1).
 
 Lực chiến (`Chars.Power`) của `BuildFighter`, hạt giống 5, trước và sau (mỗi ô: Võ Đang Đạo Gia; Thiếu Lâm Tục Gia):
 
@@ -249,4 +249,16 @@ Lực chiến (`Chars.Power`) của `BuildFighter`, hạt giống 5, trước v�
 | 99, trùng sinh 1 | 49,6k → 62,0k; 105,8k → 124,9k | 97,5k → 206,4k; 196,1k → 342,8k | 159,7k → 478,2k; 298,3k → 682,9k |
 
 Toàn bộ test 1473 / 1477 qua, 3 bỏ qua; `BaPheTests.BichNgocRoiTuNhanKiemDiepMong` hỏng từ trước (cả ở 2c35c256).
+
+### 6.1 Việc để sau: các hệ bot chưa có
+
+Chủ dự án dặn ngày 31/12/2026 lưu lại để làm sau, chưa làm ngay; trước khi làm thì hỏi chủ dự án có build thử độ mạnh hiện tại trước không. Cách làm như vòng 3: mức theo hạng ở `FighterBuild.TIERS`, cổng cấp như người chơi, gieo ngẫu nhiên bằng RNG riêng để không lệch phần dựng đồ, chạy toàn bộ test (lôi đài, Quần Hùng, đồ sát dựng nhân vật cấp thấp nên bắt được mức quá tay) và đo lại lực chiến cho bảng ở mục 6.
+
+| Hệ | `CalcStats` đọc ở đâu | Việc cần làm |
+|---|---|---|
+| Bát Quái | món có `Item.Bs` ở các ô `BatQuai.PART_SLOT`, quẻ kép theo cặp món đã kích hoạt (`BatQuai.Gua`, `TwinLive`), Linh thạch đã khảm nằm ở `it.Affix` | Chọn bộ quẻ, cấp đá theo hạng; xem `docs/thiet-ke/bat-quai.md` để biết món nào mang quẻ và điều kiện kích hoạt |
+| Trang sức Hào Hiệp | món Hào Hiệp Giới, Bội ở ô nhẫn, ngọc bội (`Data/BaPhe.cs`, phối phương) | Hạng cao thay nhẫn, ngọc bội bằng món Hào Hiệp theo cấp mở |
+| Dung Luyện | `DungLuyen.Lvl(c, vị trí)`, chỉ khi ô đó đang mặc món còn hiệu lực (`DungLuyen.Live`) | Đặt cấp Dung Luyện mỗi vị trí theo hạng trong `c.Mats` |
+| Chỉ số thời trang | ngoại trang đang mặc ở ô `TrangSuc` (mão, áo, quần ngoại trang) | Cho hạng cao mặc ngoại trang có chỉ số |
+| Thú cưỡi thường | `Mounts.LiveBase` và dòng `Char.MountInfo` của con đang cưỡi | Hiện chỉ Dương Gia có chiến mã (`Chars.BotWarHorse`); cho mọi phái một con hợp hạng, nhớ luật chiêu theo ngựa (`Game.HorseMsg`) |
 
