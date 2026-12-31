@@ -629,16 +629,22 @@ namespace LacKiem.Sim
         double GoodsAll(string id) => Math.Max(0, GoodsHave(id, false)) + Math.Max(0, GoodsHave(id, true));
         /// <summary>Tiền bán n món id cho tiệm (Đồng)</summary>
         public double SellGoodsValue(string id, double n) => GoodsSellPrice(id) * n;
-        /// <summary>Giá bán một món cho tiệm: món thưởng boss thế giới (WorldBoss.SELL), món rơi Lan Hoa (LanHoa.SELL) hay Thiên Lý Truyền Âm Phù Chỉ (LatVat.SELL); 0 là không bán</summary>
-        static double GoodsSellPrice(string id) => id == null ? 0 : WorldBoss.GOODS[id] != null ? WorldBoss.SELL[id] : LanHoa.GOODS[id] != null ? LanHoa.SELL[id] : MonThuong.SELL[id] > 0 ? MonThuong.SELL[id] : LatVat.SELL[id];
+        /// <summary>
+        /// Giá bán một món cho tiệm: món thưởng boss thế giới (WorldBoss.SELL), món rơi Lan Hoa (LanHoa.SELL), Thiên Lý Truyền Âm Phù Chỉ (LatVat.SELL)
+        /// hay nguyên liệu 1, 2, 3 của Sự kiện tháng (SuKienThang.MAT_SELL); 0 là không bán
+        /// </summary>
+        static double GoodsSellPrice(string id) => id == null ? 0 : WorldBoss.GOODS[id] != null ? WorldBoss.SELL[id] : LanHoa.GOODS[id] != null ? LanHoa.SELL[id] : MonThuong.SELL[id] > 0 ? MonThuong.SELL[id]
+            : SuKienThang.IsMat(id) ? SuKienThang.MAT_SELL : LatVat.SELL[id];
 
         /// <summary>
         /// Vì sao chưa bán được n món id; null là bán được. Chỉ món thưởng boss thế giới, món rơi Lan Hoa chưa có công dụng (WorldBoss.GOODS,
-        /// LanHoa.GOODS) bán cho tiệm
+        /// LanHoa.GOODS) và nguyên liệu của sự kiện tháng đang chạy bán cho tiệm
         /// </summary>
         public string SellGoodsWhy(string id, double n)
         {
             if (!(GoodsSellPrice(id) > 0)) return "Món này không bán cho tiệm.";
+            // Nguyên liệu tháng khác chờ bị thu hồi ở lần xét sang tháng kế tiếp (SktExpire), không bán được để đổi ra tiền
+            if (SuKienThang.IsMat(id) && SuKienThang.MonthOfItem(id) != SktMonthNow) return "Món của sự kiện tháng khác, không còn bán được.";
             if (n < 1 || n != Math.Floor(n)) return "Số lượng không hợp lệ.";
             if (GoodsAll(id) < n) return "Không đủ " + ItemLooks.Goods(id).Name + " để bán.";
             return null;

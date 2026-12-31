@@ -113,6 +113,33 @@ namespace LacKiem.Tests
             c.Lvl = 45; Give(g, g.SktNow.Cake(1), 1); StringAssert.Contains("Cấp 50", g.SktUseWhy(0) ?? "");
         }
 
+        /// <summary>
+        /// Bán nguyên liệu (chủ dự án chốt 31/12/2026): nguyên liệu 1, 2, 3 bán cho tiệm 5 Bạc một cái, món khóa bán trước; hộp, Ngọc Lười, bánh không
+        /// bán; nguyên liệu tháng khác không bán được; sang tháng phần chưa bán bị thu hồi, không bù tiền, còn Ngọc Lười giữ nguyên
+        /// </summary>
+        [Test]
+        public void BanNguyenLieu()
+        {
+            var g = Hero(); g.SktExpire(); var mo = g.SktNow; var c = g.C;
+            Assert.AreEqual(5 * 1024, SuKienThang.MAT_SELL, 1e-9);
+            for (int i = 1; i <= 3; i++) Assert.IsTrue(SuKienThang.IsMat(mo.Mat(i)), mo.Mat(i));
+            foreach (var id in new[] { SuKienThang.HOP, SuKienThang.TDN, mo.Cake(1), mo.Cake(2), mo.Cake(3) })
+            { Assert.IsFalse(SuKienThang.IsMat(id), id); StringAssert.Contains("không bán", g.SellGoodsWhy(id, 1) ?? "", id); }
+            Give(g, mo.Mat(1), 30); c.Mats[Shops.MatKey(mo.Mat(1), true)] = 10; double money = c.Money;
+            Assert.IsTrue(g.SellGoods(mo.Mat(1), 25), g.SellGoodsWhy(mo.Mat(1), 25) ?? "");
+            Assert.AreEqual(money + 25 * 5 * 1024, c.Money, 1e-6, "25 cái, 5 Bạc mỗi cái");
+            Assert.AreEqual(0, g.GoodsHave(mo.Mat(1), true), 1e-9, "món khóa bán trước"); Assert.AreEqual(15, g.GoodsHave(mo.Mat(1), false), 1e-9);
+            StringAssert.Contains("Không đủ", g.SellGoodsWhy(mo.Mat(1), 16) ?? "");
+            Give(g, mo.Mat(3), 7); Assert.IsTrue(g.SellGoods(mo.Mat(3), 7)); Assert.AreEqual(0, Have(g, mo.Mat(3)), 1e-9);
+            var other = SuKienThang.Month(mo.Month == 12 ? 1 : mo.Month + 1); Give(g, other.Mat(2), 5);
+            StringAssert.Contains("tháng khác", g.SellGoodsWhy(other.Mat(2), 1) ?? "");
+            // Sang tháng: nguyên liệu chưa bán bị thu hồi, tiền không đổi; Ngọc Lười không thuộc tháng nào nên còn nguyên
+            Give(g, mo.Mat(2), 40); Give(g, SuKienThang.TDN, 9); money = c.Money; c.Epoch = Ms(2027, 1, 2);
+            Assert.IsTrue(g.SktExpire());
+            Assert.AreEqual(0, Have(g, mo.Mat(1)) + Have(g, mo.Mat(2)), 1e-9, "thu hồi phần chưa bán"); Assert.AreEqual(money, c.Money, 1e-9, "không bù tiền");
+            Assert.AreEqual(9, Have(g, SuKienThang.TDN), 1e-9, "Ngọc Lười giữ qua tháng");
+        }
+
         /// <summary>Hộp Hên Xui (chủ dự án 31/12/2026): nguyên liệu 1, 2 mỗi loại 39%, nguyên liệu 3 19%, mỗi lần 5 tới 20 cái; Ngọc Lười 3%, 2 tới 6 viên</summary>
         [Test]
         public void HopTiLeNgocLuoi()

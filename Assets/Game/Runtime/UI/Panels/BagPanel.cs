@@ -302,6 +302,15 @@ namespace LacKiem.Runtime.UI
             // Vật liệu uẩn linh (Cổ Linh Ngọc, Khắc bản, Thiên Huyễn Khắc Bản, Tinh Hoa Uẩn Linh): "Mở" thẻ Uẩn Linh của Tủ áo ở tiệm dùng vật liệu đó
             if (ThoiTrang.IsUlMat(id))
                 return GearUi.GoodsCard(g, id, w, Btn("Mở", () => { var sl = TuAoPanel.SecOf(id); TuAoPanel.Want = TuAoPanel.T_UL; TuAoPanel.WantSec = sl.Sec; TuAoPanel.WantLv = sl.Lv; Host.Open(ThoiTrang.PANEL); }, "#2d3a22", 14));
+            // Nguyên liệu 1, 2, 3 của Sự kiện tháng (chủ dự án chốt 31/12/2026): chọn số rồi bán cho tiệm (Game.SellGoods, SuKienThang.MAT_SELL mỗi cái),
+            // thay nút Dùng vốn chỉ báo mang tới Liên Chi; đổi bánh vẫn ở Liên Chi
+            if (SuKienThang.IsMat(id))
+                return GearUi.GoodsCard(g, id, w, UseRow(g.GoodsHave(id, false) + g.GoodsHave(id, true), "Bán", n =>
+                {
+                    double v = g.SellGoodsValue(id, n); string why = g.SellGoodsWhy(id, n);
+                    if (why != null || !g.SellGoods(id, n)) { Fail(why ?? "Chưa bán được lúc này."); return; }
+                    Note = $"Đã bán {Fmt.Num(n)} {ItemLooks.Goods(id).Name}, được {Fmt.Money(v)}.";
+                }));
             // Khắc bản Linh Hoạt, Hoàn Mỹ (Văn Sức vòng E1): "Dùng" mở bảng Văn Sức ở thẻ Mở khắc bản, chọn sẵn khắc bản này để chọn bộ, hệ, từng dòng
             if (VanSuc.Choosable(VanSuc.PlateOf(id)))
                 return GearUi.GoodsCard(g, id, w, Btn("Dùng", () => { VanSucPanel.Want(id); Host.Open(VanSuc.PANEL); }, "#2d3a22", 14));

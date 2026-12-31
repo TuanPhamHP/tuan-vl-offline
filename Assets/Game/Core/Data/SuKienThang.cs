@@ -210,6 +210,19 @@ namespace LacKiem.Data
         static HashSet<string> all;
         /// <summary>Món của sự kiện (hộp, Tiêu Dao Ngọc, 72 món của 12 tháng)</summary>
         public static bool IsGoods(string id) { if (id == null) return false; if (all == null) { var h = new HashSet<string>(LOOKS.Keys); all = h; } return all.Contains(id); }
+        /// <summary>
+        /// Giá bán một nguyên liệu 1, 2, 3 cho tiệm (Game.SellGoods, cả món khóa): 5 Bạc. Chủ dự án chốt 31/12/2026; sang tháng chưa bán thì vẫn bị
+        /// thu hồi như mọi món của tháng (Game.SktExpire), không bù tiền
+        /// </summary>
+        public const double MAT_SELL = 5 * Economy.DONG_PER_BAC;
+        static HashSet<string> mats;
+        /// <summary>Nguyên liệu 1, 2, 3 của một tháng (không gồm hộp, Ngọc Lười, bánh)</summary>
+        public static bool IsMat(string id)
+        {
+            if (id == null) return false;
+            if (mats == null) { var h = new HashSet<string>(); foreach (var m in MONTHS) for (int i = 1; i <= 3; i++) h.Add(m.Mat(i)); mats = h; }
+            return mats.Contains(id);
+        }
         /// <summary>Tháng của một món 2/200/x (1..12), 0 khi không phải</summary>
         public static int MonthOfItem(string id)
         {
@@ -246,8 +259,9 @@ namespace LacKiem.Data
             int mo = MonthOfItem(id); if (mo == 0) return null;
             var m = Month(mo); int i = System.Array.FindIndex(m.Items, x => x.Id == id);
             string when = $"Sự kiện {m.Name} (tháng {mo}). ";
-            if (i < 2) return when + $"Ở Liên Chi (Biện Kinh): {Js.Grp(EX_M1)} {m.Items[0].Name}, {Js.Grp(EX_M2)} {m.Items[1].Name} và {Js.Grp(EX_TDN)} {LOOKS[TDN].Name} đổi một bánh {m.Items[3].Name} hay {m.Items[4].Name}.";
-            if (i == 2) return when + $"Ở Liên Chi: 1 {m.Items[3].Name}, 1 {m.Items[4].Name} và {Js.Grp(EX_M3)} {m.Items[2].Name} đổi một {m.Items[5].Name}.";
+            string sell = $" Bán cho tiệm được {Economy.Money(MAT_SELL)} một cái; sang tháng chưa bán thì bị thu hồi, không bù tiền.";
+            if (i < 2) return when + $"Ở Liên Chi (Biện Kinh): {Js.Grp(EX_M1)} {m.Items[0].Name}, {Js.Grp(EX_M2)} {m.Items[1].Name} và {Js.Grp(EX_TDN)} {LOOKS[TDN].Name} đổi một bánh {m.Items[3].Name} hay {m.Items[4].Name}." + sell;
+            if (i == 2) return when + $"Ở Liên Chi: 1 {m.Items[3].Name}, 1 {m.Items[4].Name} và {Js.Grp(EX_M3)} {m.Items[2].Name} đổi một {m.Items[5].Name}." + sell;
             if (i < 5) return when + $"Dùng (từ cấp {Js.Grp(LVL)}): nhận kinh nghiệm và một phần thưởng ngẫu nhiên, mỗi tháng tối đa {Js.Grp(MAX_USE)} cái.";
             return when + $"Dùng (từ cấp {Js.Grp(LVL)}, đã dùng {Js.Grp(REQ_USE)} {m.Items[3].Name} và {Js.Grp(REQ_USE)} {m.Items[4].Name}): nhận kinh nghiệm, phần thưởng ngẫu nhiên và quà theo mốc số lần dùng.";
         }
