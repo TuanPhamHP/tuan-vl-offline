@@ -30,7 +30,7 @@ namespace LacKiem.Runtime
         {
             if (Application.isEditor || index != null) yield break;
             index = new Dictionary<string, string>();
-            string url = Application.streamingAssetsPath + "/" + INDEX + "?v=" + Application.buildGUID;
+            string url = Application.streamingAssetsPath + "/" + INDEX + StreamingUrl.V;
             using (var req = UnityWebRequest.Get(url))
             {
                 yield return req.SendWebRequest();
@@ -75,7 +75,7 @@ namespace LacKiem.Runtime
         /// <summary>Tải một gói không cần coroutine: xong thì nhớ gói (lần Get sau lấy được model), lỗi thì đánh dấu để khỏi tải lại</summary>
         static void Fetch(string pack)
         {
-            string url = Application.streamingAssetsPath + "/" + pack + "?v=" + Application.buildGUID;
+            string url = Application.streamingAssetsPath + "/" + pack + StreamingUrl.V;
             var req = UnityWebRequestAssetBundle.GetAssetBundle(url);
             req.SendWebRequest().completed += _ =>
             {

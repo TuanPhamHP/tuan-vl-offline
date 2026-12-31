@@ -46,7 +46,7 @@ namespace LacKiem.Runtime
         /// <summary>Tải gói của kiểu kind: xong thì nhớ bộ (lần Get sau lấy được), lỗi thì đánh dấu để khỏi tải lại</summary>
         static void Fetch(string kind)
         {
-            string url = Application.streamingAssetsPath + "/" + PackOf(kind) + "?v=" + Application.buildGUID;
+            string url = Application.streamingAssetsPath + "/" + PackOf(kind) + StreamingUrl.V;
             var req = UnityWebRequestAssetBundle.GetAssetBundle(url);
             req.SendWebRequest().completed += _ =>
             {

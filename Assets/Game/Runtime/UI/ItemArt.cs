@@ -32,7 +32,7 @@ namespace LacKiem.Runtime.UI
         public static IEnumerator Load()
         {
             if (Application.isEditor || pack != null) yield break;
-            string url = Application.streamingAssetsPath + "/" + PACK + "?v=" + Application.buildGUID;
+            string url = Application.streamingAssetsPath + "/" + PACK + StreamingUrl.V;
             using (var req = UnityWebRequestAssetBundle.GetAssetBundle(url))
             {
                 yield return req.SendWebRequest();
@@ -82,14 +82,14 @@ namespace LacKiem.Runtime.UI
         static readonly Dictionary<int, Texture2D> jxIcons = new Dictionary<int, Texture2D>();
 
         /// <summary>
-        /// Nạp bảng mẫu đồ JX2 và atlas icon trước khi dựng game. Bản web tải từ StreamingAssets (Editor/BuildWeb.CopyJx2Items chép
-        /// sang, địa chỉ kèm buildGUID); Editor đọc thẳng Jx2Data của dự án. Thiếu bảng thì game chạy với đồ lớp nền cũ
+        /// Nạp bảng mẫu đồ JX2 và atlas icon trước khi dựng game. Bản web, bản Android tải từ StreamingAssets (Editor/BuildWeb.CopyJx2Items chép
+        /// sang, địa chỉ kèm StreamingUrl.V); Editor đọc thẳng Jx2Data của dự án. Thiếu bảng thì game chạy với đồ lớp nền cũ
         /// </summary>
         public static IEnumerator LoadJx2()
         {
             if (Jx2Items.Loaded && atlas != null) yield break;
-            if (Application.platform != RuntimePlatform.WebGLPlayer) { LoadJx2Local(); yield break; }
-            string bas = Application.streamingAssetsPath + "/", v = "?v=" + Application.buildGUID;
+            if (!StreamingUrl.Streamed) { LoadJx2Local(); yield break; }
+            string bas = Application.streamingAssetsPath + "/", v = StreamingUrl.V;
             // Bảng dòng thuộc tính trước bảng mẫu (dòng cố định của mẫu quy đổi theo bảng này)
             using (var req = UnityWebRequest.Get(bas + Jx2Attrs.TSV + v))
             {
@@ -197,14 +197,14 @@ namespace LacKiem.Runtime.UI
 
         /// <summary>
         /// Tranh tốt nhất của ô atlas i: tranh lớn 120 px có mipmap (lọc Trilinear) nếu đã có, không thì icon nhỏ. Editor, bản máy tính đọc
-        /// thẳng Jx2Data/item-icons-big ngay; bản web tải không đồng bộ (BIG_PAR tệp một lúc, địa chỉ kèm buildGUID), trong lúc chờ trả icon
+        /// thẳng Jx2Data/item-icons-big ngay; bản web, bản Android tải không đồng bộ (BIG_PAR tệp một lúc, địa chỉ kèm StreamingUrl.V), trong lúc chờ trả icon
         /// nhỏ, tải xong thì TakeBigNew báo để PanelHost vẽ lại các bảng đang mở
         /// </summary>
         static Texture2D Jx2Best(int i)
         {
             if (i < 0) return null;
             if (bigIcons.TryGetValue(i, out var e)) { e.Use = Time.realtimeSinceStartup; return e.Tex != null ? e.Tex : Jx2Icon(i); }
-            if (Application.platform != RuntimePlatform.WebGLPlayer)
+            if (!StreamingUrl.Streamed)
             {
                 string f = System.IO.Path.GetFullPath(System.IO.Path.Combine(Application.dataPath, "..", "Jx2Data", SRC_BIG_DIR, i + ".png"));
                 var t = System.IO.File.Exists(f) ? BigTex(System.IO.File.ReadAllBytes(f), i) : null;
@@ -220,7 +220,7 @@ namespace LacKiem.Runtime.UI
             while (bigLoading < BIG_PAR && bigQueue.Count > 0)
             {
                 int i = bigQueue.Dequeue(); bigLoading++;
-                var req = UnityWebRequest.Get(Application.streamingAssetsPath + "/" + BIG_DIR + "/" + i + ".png?v=" + Application.buildGUID);
+                var req = UnityWebRequest.Get(Application.streamingAssetsPath + "/" + BIG_DIR + "/" + i + ".png" + StreamingUrl.V);
                 req.SendWebRequest().completed += _ =>
                 {
                     bigLoading--; bigWait.Remove(i);
@@ -309,18 +309,18 @@ namespace LacKiem.Runtime.UI
         public static Texture2D PearlCell(int i) { WantPearls(); return pearlIcons.Get(i); }
         /// <summary>Icon của món châu</summary>
         public static Texture2D Pearl(Item it) => PearlCell(ThuongHai.CellOf(it));
-        /// <summary>Editor, bản máy tính đọc thẳng Jx2Data; bản web tải từ StreamingAssets (Editor/BuildWeb chép sang) một lần, lỗi thì thôi</summary>
+        /// <summary>Editor, bản máy tính đọc thẳng Jx2Data; bản web, bản Android tải từ StreamingAssets (Editor/BuildWeb chép sang) một lần, lỗi thì thôi</summary>
         static void WantPearls()
         {
             if (pearlIcons.Ready || pearlAsked) return;
             pearlAsked = true;
-            if (Application.platform != RuntimePlatform.WebGLPlayer)
+            if (!StreamingUrl.Streamed)
             {
                 string f = System.IO.Path.GetFullPath(System.IO.Path.Combine(Application.dataPath, "..", "Jx2Data", ThuongHai.SRC_ICONS));
                 if (System.IO.File.Exists(f)) pearlIcons.Set(System.IO.File.ReadAllBytes(f));
                 return;
             }
-            var req = UnityWebRequest.Get(Application.streamingAssetsPath + "/" + ThuongHai.ICONS + "?v=" + Application.buildGUID);
+            var req = UnityWebRequest.Get(Application.streamingAssetsPath + "/" + ThuongHai.ICONS + StreamingUrl.V);
             req.SendWebRequest().completed += _ =>
             {
                 if (req.result == UnityWebRequest.Result.Success) { pearlIcons.Set(req.downloadHandler.data); PearlLoaded?.Invoke(); }
@@ -342,12 +342,12 @@ namespace LacKiem.Runtime.UI
         /// </summary>
         public static void WantBig(MonoBehaviour host, System.Action done)
         {
-            if (mtBig.Ready || bigAsked || host == null || Application.platform != RuntimePlatform.WebGLPlayer) return;
+            if (mtBig.Ready || bigAsked || host == null || !StreamingUrl.Streamed) return;
             bigAsked = true; host.StartCoroutine(LoadBig(done));
         }
         static IEnumerator LoadBig(System.Action done)
         {
-            using (var req = UnityWebRequest.Get(Application.streamingAssetsPath + "/" + Jx2Books.BIG + "?v=" + Application.buildGUID))
+            using (var req = UnityWebRequest.Get(Application.streamingAssetsPath + "/" + Jx2Books.BIG + StreamingUrl.V))
             {
                 yield return req.SendWebRequest();
                 if (req.result == UnityWebRequest.Result.Success) { mtBig.Set(req.downloadHandler.data); done?.Invoke(); }

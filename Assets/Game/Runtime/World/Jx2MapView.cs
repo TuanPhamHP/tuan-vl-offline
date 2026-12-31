@@ -41,6 +41,8 @@ namespace LacKiem.Runtime
 #if UNITY_WEBGL && !UNITY_EDITOR
                 dir = Application.streamingAssetsPath + "/" + WEB_DIR;
 #else
+                // Bản Android: gói map nằm trong APK (Editor/BuildAndroid chép vào StreamingAssets trước khi build), đọc qua jar:file://
+                if (Application.platform == RuntimePlatform.Android) return dir = Application.streamingAssetsPath + "/" + WEB_DIR;
                 var p = System.IO.Path.GetFullPath(System.IO.Path.Combine(Application.dataPath, "..", "Jx2Data", "maps"));
                 if (!System.IO.Directory.Exists(p)) p = System.IO.Path.Combine(Application.streamingAssetsPath, WEB_DIR);
                 dir = "file://" + p.Replace('\\', '/');

@@ -23,7 +23,7 @@ namespace LacKiem.Runtime
         public static IEnumerator Load()
         {
             if (Application.isEditor || pack != null) yield break;
-            string url = Application.streamingAssetsPath + "/" + PACK + "?v=" + Application.buildGUID;
+            string url = Application.streamingAssetsPath + "/" + PACK + StreamingUrl.V;
             using (var req = UnityWebRequestAssetBundle.GetAssetBundle(url))
             {
                 yield return req.SendWebRequest();

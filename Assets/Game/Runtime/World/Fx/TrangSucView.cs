@@ -62,7 +62,7 @@ namespace LacKiem.Runtime
         /// <summary>Tải gói của hiệu ứng fx: xong thì nhớ (lần Get sau lấy được), lỗi thì đánh dấu để khỏi tải lại</summary>
         static void Fetch(string fx)
         {
-            string url = Application.streamingAssetsPath + "/" + PackOf(fx) + "?v=" + Application.buildGUID;
+            string url = Application.streamingAssetsPath + "/" + PackOf(fx) + StreamingUrl.V;
             var req = UnityWebRequestAssetBundle.GetAssetBundle(url);
             req.SendWebRequest().completed += _ =>
             {

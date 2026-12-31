@@ -136,7 +136,7 @@ namespace LacKiem.Runtime
 
         static IEnumerator LoadPack(int bundle)
         {
-            string url = Application.streamingAssetsPath + "/" + PACK + bundle + "?v=" + Application.buildGUID;
+            string url = Application.streamingAssetsPath + "/" + PACK + bundle + StreamingUrl.V;
             using (var req = UnityWebRequestAssetBundle.GetAssetBundle(url))
             {
                 yield return req.SendWebRequest();

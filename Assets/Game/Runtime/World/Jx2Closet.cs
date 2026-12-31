@@ -35,7 +35,7 @@ namespace LacKiem.Runtime
         {
             if (Application.isEditor) yield break;
             if (pack != null) yield break;
-            string url = Application.streamingAssetsPath + "/" + PACK + "?v=" + Application.buildGUID;
+            string url = Application.streamingAssetsPath + "/" + PACK + StreamingUrl.V;
             using (var req = UnityWebRequestAssetBundle.GetAssetBundle(url))
             {
                 yield return req.SendWebRequest();
@@ -60,7 +60,7 @@ namespace LacKiem.Runtime
 #else
             if (!ttReq.TryGetValue(key, out var req))
             {
-                req = UnityWebRequestAssetBundle.GetAssetBundle(Application.streamingAssetsPath + "/" + PackTt(body, part) + "?v=" + Application.buildGUID);
+                req = UnityWebRequestAssetBundle.GetAssetBundle(Application.streamingAssetsPath + "/" + PackTt(body, part) + StreamingUrl.V);
                 req.SendWebRequest(); ttReq[key] = req; return null;
             }
             if (!req.isDone) return null;

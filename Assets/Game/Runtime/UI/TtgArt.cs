@@ -93,7 +93,7 @@ namespace LacKiem.Runtime.UI
             if (g.St == State.Ready || g.St == State.Loading) return;
             g.St = State.Loading; g.Error = null;
             int gen = ++g.Gen;
-            string url = Application.streamingAssetsPath + "/" + PackOf(group) + "?v=" + Application.buildGUID;
+            string url = Application.streamingAssetsPath + "/" + PackOf(group) + StreamingUrl.V;
             var req = g.Req = UnityWebRequestAssetBundle.GetAssetBundle(url);
             req.SendWebRequest().completed += _ =>
             {

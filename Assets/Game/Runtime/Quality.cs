@@ -10,7 +10,7 @@ namespace LacKiem.Runtime
 {
     /// <summary>
     /// Mức đồ họa và chế độ cảm ứng, đọc một lần lúc khởi động (App.Awake gọi Init, trước khi dựng WorldView, Hud).
-    /// Mức Thấp tự bật trên điện thoại (Application.isMobilePlatform, ở bản WebGL là trình duyệt điện thoại); ép bằng
+    /// Mức Thấp tự bật trên điện thoại (Application.isMobilePlatform, ở bản WebGL là trình duyệt điện thoại; bản cài Android không tự bật); ép bằng
     /// ?thap hoặc ?cao trên địa chỉ trang (bản web), -lkThap hoặc -lkCao trên dòng lệnh.
     /// Thấp: cỏ hoa rắc thêm còn 35%, núi phông thưa hơn, trần instance cây cỏ mỗi khung 12.000, tối đa MAX_CROWD_LOW NPC, quái 3D
     /// cùng lúc (con khác vẽ chấm tròn). Viền nhân vật (lượt Outline của LacKiemToon) tắt ở mọi mức từ 22/12/2026.
@@ -71,7 +71,8 @@ namespace LacKiem.Runtime
             bool mobile = Application.isMobilePlatform;
             string url = Application.absoluteURL ?? "";
             var args = Environment.GetCommandLineArgs();
-            Low = mobile;
+            // Bản cài Android (APK, Editor/BuildAndroid) chạy mức thường như máy tính, đồ họa nét hơn bản web; -lkThap vẫn ép được mức Thấp
+            Low = mobile && Application.platform != RuntimePlatform.Android;
             if (Has(url, "thap") || Array.IndexOf(args, "-lkThap") >= 0) Low = true;
             if (Has(url, "cao") || Array.IndexOf(args, "-lkCao") >= 0) Low = false;
             Touch = mobile;

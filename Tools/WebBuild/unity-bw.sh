@@ -2,11 +2,12 @@
 # Dựng bản web ở bản sao LacKiem-b đúng theo HEAD của bản chính, khi bản chính còn tệp chưa commit của phiên khác.
 # Đồng bộ Assets, Packages, ProjectSettings từ bản chính, rồi trả mọi tệp đã sửa về HEAD và xóa tệp chưa theo dõi (không đụng bản chính).
 # Dùng: unity-bw.sh <giây> <tham số Unity...>
+# LK_COPY, LK_LOCK (tùy chọn): bản sao và tệp khóa khác LacKiem-b, như unity-android.sh dựng APK ở LacKiem-android
 T=$1; shift
 A=/home/tuanpham/personal/LacKiem
-B=/home/tuanpham/personal/LacKiem-b
+B=${LK_COPY:-/home/tuanpham/personal/LacKiem-b}
 U=$HOME/Unity/Hub/Editor/6000.7.0f1/Editor/Unity
-exec 9>/tmp/lackiem-unity-b.lock
+exec 9>"${LK_LOCK:-/tmp/lackiem-unity-b.lock}"
 flock 9
 # Mỗi lúc chỉ một Unity trên máy (chủ dự án dặn tránh tràn RAM): chờ mọi Unity khác thoát, kể cả ở bản chính
 while pgrep -f "^$U " >/dev/null; do sleep 5; done
