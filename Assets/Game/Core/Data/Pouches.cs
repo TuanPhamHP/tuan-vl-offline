@@ -209,7 +209,8 @@ namespace LacKiem.Data
         {
             if (mats == null) return 0;
             int n = 0;
-            foreach (var id in IDS) if (mats[id] >= 1) n++;
+            // Túi bán ở Ngự Các (Shops.NGU_CAC_YQ) nằm trong Shops.HELD, hành trang đếm ở đó cùng phần khóa
+            foreach (var id in IDS) if (mats[id] >= 1 && !Shops.IsHeld(id)) n++;
             foreach (var id in HanhCuoc.CardKeys) if (mats[id] >= 1 || mats[Shops.LOCK + id] >= 1) n++;
             foreach (var id in BOOK_LOOKS.Keys()) if (mats[id] >= 1) n++;
             foreach (var k in mats.Keys())
@@ -228,7 +229,7 @@ namespace LacKiem.Data
         public static List<string> Owned(JsMap<double> mats)
         {
             var r = new List<string>(); if (mats == null) return r;
-            foreach (var id in IDS) if (mats[id] >= 1) r.Add(id);
+            foreach (var id in IDS) if (mats[id] >= 1 && !Shops.IsHeld(id)) r.Add(id);
             // Lệnh bài sư môn (Data/HanhCuoc.cs), cả món khóa
             foreach (var id in HanhCuoc.CardKeys) if (mats[id] >= 1 || mats[Shops.LOCK + id] >= 1) r.Add(id);
             foreach (var id in BOOK_LOOKS.Keys()) if (mats[id] >= 1) r.Add(id);

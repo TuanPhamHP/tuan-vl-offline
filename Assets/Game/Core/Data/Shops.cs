@@ -117,6 +117,25 @@ namespace LacKiem.Data
         }
 
         /// <summary>
+        /// Túi Yếu Quyết bậc Thường của từng hệ phái (túi khóa nhánh Pouches.LockedId, mở ra yếu quyết của hệ phái ghi trên túi), mỗi hệ phái một
+        /// ô ở mục Cửu Huyền, bày cuối hàng Ngự Các: YQ_BAG_LST linh thạch, Ngự Các khóa gấp LSK_RATE (chủ dự án chốt 31/12/2026: 5 linh thạch
+        /// hoặc 30 linh thạch khóa một túi, chỉ bán bậc Thường). Mua bằng linh thạch khóa thì túi khóa, mở ra yếu quyết khóa (Game.OpenPouch)
+        /// </summary>
+        public const double YQ_BAG_LST = 5;
+        public static readonly string[] NGU_CAC_YQ = YqBags();
+        static string[] YqBags()
+        {
+            var r = new System.Collections.Generic.List<string>();
+            foreach (var id in Pouches.IDS)
+            {
+                var d = Pouches.POUCH[id]; if (!d.Locked || d.Kind != Pouches.YQ || d.Quality != 0) continue;
+                r.Add(id); PRICE[id] = P(YQ_BAG_LST, false, true);
+            }
+            return r.ToArray();
+        }
+        static string[] Cat(string[] a, string[] b) { var r = new string[a.Length + b.Length]; a.CopyTo(r, 0); b.CopyTo(r, a.Length); return r; }
+
+        /// <summary>
         /// Ngự Các theo JX2 (chủ dự án chọn ở trang "Duyệt đồ JX2" 22/12/2026: thay hẳn bằng hàng Ngự Các của JX2, thêm Ngự Các khóa tiêu
         /// linh thạch khóa). Chỉ bày món game đã có công dụng, xếp theo mục của JX2 (catalog/rules/ngu_cac.tsv): Lạc Viên, Bảo Đường, Cửu
         /// Huyền, Thông Thiên, Bách Thú. Món có trong Ngự Các JX2 lấy giá xu × 2 linh thạch (NGU_CAC_XU); hạt giống, Bạch Câu Hoàn, Lõi
@@ -125,7 +144,7 @@ namespace LacKiem.Data
         /// bán cùng hàng, giá linh thạch khóa gấp LSK_RATE, món mua ra bị khóa. Ngựa (id ma&lt;particular&gt; của Data/Mounts) mua xong vào
         /// ô thú cưỡi, không vào c.Mats.
         /// </summary>
-        public static readonly string[] NGU_CAC_GOODS =
+        public static readonly string[] NGU_CAC_GOODS = Cat(new[]
         {
             Economy.PILL, Economy.PILL_DAI,
             // Tiêu Kiếp Tán (JX2 2/0/141, Ngự Các mục Bảo Đường 100 xu): giảm 1 điểm PK
@@ -201,7 +220,7 @@ namespace LacKiem.Data
             PotBags.VAN_VAT, PotBags.HAC_NGOC, PotBags.SINH_SINH, PotBags.CUU_CHUYEN,
             // Thái Dịch Đồ (hộp), (rương): Ngự Các JX2 mục Thông Thiên (ib.txt; Data/ThaiDich.cs), mở ra 10, 100 Thái Dịch Hỗn Nguyên Công Đồ
             ThaiDich.HOP, ThaiDich.RUONG,
-        };
+        }, NGU_CAC_YQ);
         /// <summary>
         /// Vật phẩm nhiệm vụ JX2 làm từ kỹ năng sống (Bánh Ngô, Linh Phù Chỉ, Chu Sa…): game chưa có kỹ năng sống nên bán ở Ngự Các khóa giá
         /// 1 linh thạch khóa (chủ dự án 23/12/2026), Ngự Các thường không bán. Nhiệm vụ mới đòi món kỹ năng sống thì thêm vào đây
@@ -422,6 +441,8 @@ namespace LacKiem.Data
             return m;
         }
 
+        /// <summary>Món nằm trong HELD (bán ở tiệm hay có tranh món hàng): hành trang, rương Thủ khố đọc nó theo MatKey, cả phần khóa</summary>
+        public static bool IsHeld(string id) => id != null && FREE_KEY[id] != null;
         /// <summary>Khóa của món trong c.Mats: món thường dùng id (hoặc khóa cũ ở MAT_ALIAS), món bị khóa thêm tiền tố LOCK</summary>
         public static string MatKey(string id, bool locked) => (locked ? LOCK_KEY : FREE_KEY)[id] ?? (locked ? LOCK : "") + (MAT_ALIAS[id] ?? id);
 

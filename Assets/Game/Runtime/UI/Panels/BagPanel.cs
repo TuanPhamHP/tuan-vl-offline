@@ -255,7 +255,7 @@ namespace LacKiem.Runtime.UI
                     PouchOpen.Show(Body, g, id, all);
                 }
                 var one = Btn("Dùng", () => Open(false), "#2d3a22", 14);
-                return g.C.Mats[id] >= 2 ? GearUi.GoodsCard(g, id, w, one, Btn("Mở hết", () => Open(true), "#3a3222", 14)) : GearUi.GoodsCard(g, id, w, one);
+                return g.PouchHave(id) >= 2 ? GearUi.GoodsCard(g, id, w, one, Btn("Mở hết", () => Open(true), "#3a3222", 14)) : GearUi.GoodsCard(g, id, w, one);
             }
             // Hạt giống: "Trồng" ở chỗ đang đứng (Game.Plant); kèm số cây còn trồng được hôm nay
             if (Plants.IsSeed(id))

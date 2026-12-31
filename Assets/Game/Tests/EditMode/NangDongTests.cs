@@ -126,11 +126,12 @@ namespace LacKiem.Tests
             double[] after = NangDong.NC_LOOT.Select(e => g.GoodsHave(e.Id, true)).ToArray();
             int changed = 0; for (int i = 0; i < before.Length; i++) if (after[i] != before[i]) { changed++; Assert.AreEqual(NangDong.NC_LOOT[i].N, after[i] - before[i]); }
             Assert.AreEqual(1, changed, "mở ra đúng một phần"); Assert.AreEqual(4, g.GoodsHave(NangDong.RUONG_NC, true));
-            // Rương Thế Giới: một túi khóa nhánh (nhánh ngẫu nhiên), phẩm chất tới Cực phẩm
-            var owned0 = Pouches.Owned(c.Mats).Count;
+            // Rương Thế Giới: một túi khóa nhánh (nhánh ngẫu nhiên), phẩm chất tới Cực phẩm. Túi bậc Thường bán ở Ngự Các (Shops.NGU_CAC_YQ)
+            // nằm trong Shops.HELD, nên đếm theo hành trang (Chars.BagGoods) chứ không theo Pouches.Owned
+            var owned0 = Chars.BagGoods(c).Count(Pouches.IsPouch);
             Assert.IsTrue(g.UseGoods(NangDong.RUONG_TG));
-            var got = Pouches.Owned(c.Mats).Where(id => Pouches.POUCH[id].Locked).ToList();
-            Assert.AreEqual(1, got.Count); Assert.LessOrEqual(Pouches.POUCH[got[0]].Quality, 3); Assert.AreEqual(owned0 + 1, Pouches.Owned(c.Mats).Count);
+            var got = Chars.BagGoods(c).Where(id => Pouches.IsPouch(id) && Pouches.POUCH[id].Locked).ToList();
+            Assert.AreEqual(1, got.Count); Assert.LessOrEqual(Pouches.POUCH[got[0]].Quality, 3); Assert.AreEqual(owned0 + 1, Chars.BagGoods(c).Count(Pouches.IsPouch));
         }
 
         [Test]

@@ -112,7 +112,7 @@ namespace LacKiem.Runtime.UI
             sub.text = Items.Q_NAME[Mathf.Clamp(gotQ, 0, Items.Q_NAME.Length - 1)] + " · " + Shops.UseLine(got, false);
             info.style.visibility = Visibility.Visible;
             btns.Clear(); btns.Add(Act("Nhận", Close, "#2d3a22"));
-            double left = g.C.Mats[pouch];
+            double left = g.PouchHave(pouch);
             if (left >= 1) btns.Add(Act($"Mở tiếp ({Fmt.Num(left)})", OpenOne, "#3a3222"));
         }
 
@@ -137,7 +137,7 @@ namespace LacKiem.Runtime.UI
             name.text = $"Mở {Fmt.Num(all.Count)} túi"; name.style.color = Theme.Col(Theme.TX1);
             sub.text = ""; info.style.visibility = Visibility.Visible;
             btns.Clear(); btns.Add(Act("Nhận hết", Close, "#2d3a22"));
-            double left = g.C.Mats[pouch];
+            double left = g.PouchHave(pouch);
             if (left >= 1) btns.Add(Act($"Mở tiếp ({Fmt.Num(left)})", OpenAll, "#3a3222"));
         }
 

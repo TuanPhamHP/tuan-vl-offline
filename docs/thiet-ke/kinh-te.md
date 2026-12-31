@@ -173,8 +173,9 @@ Giá ở ảnh mẫu chủ dự án gửi tính bằng "xu"; quy đổi **1 xu =
 | Lõi Luân Hồi | 2.000 | không bán | **đề xuất, chờ duyệt** |
 | Bạch Câu Hoàn | 10 | 60 | theo 1:6 như mọi món (chủ dự án chốt 31/12/2026, trước đó giá khóa riêng 500) |
 | Đại Bạch Câu Hoàn | 32 | 192 | Ngự Các JX2 16 xu; theo 1:6 như mọi món (chủ dự án chốt 31/12/2026, trước đó giá khóa riêng 1.250) |
+| Túi Yếu Quyết bậc Thường (mỗi hệ phái một ô) | 5 | 30 | chủ dự án chốt 31/12/2026 |
 
-Món có giá đề xuất không có trong ảnh mẫu, giá đặt theo món cùng tầm; trong dữ liệu mang cờ `Proposed`. Năm bìa mật tịch chỉ là tranh theo bậc, không phải món hàng, không bày trong cửa hàng. Lõi Luân Hồi mua ở Thiên Khố cộng thẳng vào nguyên liệu trùng sinh (`c.Mats["loiLuanHoi"]`), dùng được ngay. Các món còn lại mua về mới chỉ cất trong hành trang, công dụng mở cùng hệ thống của chúng.
+Món có giá đề xuất không có trong ảnh mẫu, giá đặt theo món cùng tầm; trong dữ liệu mang cờ `Proposed`. Năm bìa mật tịch chỉ là tranh theo bậc, không phải món hàng, không bày trong cửa hàng. Lõi Luân Hồi mua ở Thiên Khố cộng thẳng vào nguyên liệu trùng sinh (`c.Mats["loiLuanHoi"]`), dùng được ngay. Túi Yếu Quyết bày ở mục Cửu Huyền, mỗi hệ phái của các phái bái sư được một ô (`Shops.NGU_CAC_YQ`, là túi khóa nhánh `Pouches.LockedId` bậc Thường), chỉ bán bậc Thường; mở ra một yếu quyết ngẫu nhiên của hệ phái ghi trên túi. Túi mua bằng linh thạch khóa là túi khóa, mở trước túi thường và ra yếu quyết khóa. Chợ ủy thác và hàng đấu giá ngẫu nhiên không bày túi này (đấu giá vẫn có lô túi riêng bậc Hiếm trở lên). Các món còn lại mua về mới chỉ cất trong hành trang, công dụng mở cùng hệ thống của chúng.
 
 ### Đan ủy thác: treo máy lúc rời game tiêu giờ (chủ dự án chốt 19/12/2026)
 

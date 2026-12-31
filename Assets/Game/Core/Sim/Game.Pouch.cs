@@ -10,25 +10,32 @@ namespace LacKiem.Sim
         /// <summary>Số túi mở tối đa trong một lần "Mở hết"</summary>
         public const int POUCH_OPEN_MAX = 50;
 
+        /// <summary>Số túi id đang có, gồm túi khóa (mua ở Ngự Các khóa, Shops.NGU_CAC_YQ)</summary>
+        public double PouchHave(string id) => GoodsHave(id, false) + GoodsHave(id, true);
+
         /// <summary>Vì sao chưa mở được túi này; null là mở được</summary>
         public string OpenPouchWhy(string id)
         {
             var d = id == null ? null : Pouches.POUCH[id]; if (d == null) return "Không có món này.";
-            if (C.Mats[id] < 1) return "Không có " + Pouches.Look(id).Name + " trong hành trang.";
+            if (PouchHave(id) < 1) return "Không có " + Pouches.Look(id).Name + " trong hành trang.";
             return null;
         }
 
-        /// <summary>Mở một túi: trừ một túi, gieo một món của nhánh ghi trên túi rồi cất vào hành trang. Trả id món nhận được, không mở được thì null</summary>
+        /// <summary>
+        /// Mở một túi: trừ một túi (túi khóa trước túi thường), gieo một món của nhánh ghi trên túi rồi cất vào hành trang; túi khóa mở ra yếu
+        /// quyết khóa. Trả id món nhận được (id không khóa), không mở được thì null
+        /// </summary>
         public string OpenPouch(string id)
         {
             if (OpenPouchWhy(id) != null) return null;
             // Đồ JX2 theo nhánh người chơi (chưa vào nhánh thì theo nhánh ghi trên túi); túi khóa nhánh (Rương Thế Giới) theo nhánh ghi trên túi
             var d = Pouches.POUCH[id]; string br = d.Locked || string.IsNullOrEmpty(C.Branch) ? null : C.Branch;
             string got = Pouches.Roll(d, pouchRng, br, C.Lvl); if (got == null) return null;
-            var m = C.Mats; m[id] = m[id] - 1;
+            var m = C.Mats; string lk = Shops.MatKey(id, true), fk = Shops.MatKey(id, false); bool locked = m[lk] >= 1;
+            if (locked) m[lk] = m[lk] - 1; else m[fk] = m[fk] - 1;
             if (got.StartsWith(Pouches.P_JXBOOK, System.StringComparison.Ordinal)) GainBook(double.Parse(got.Substring(Pouches.P_JXBOOK.Length)), false);
-            else m[got] = m[got] + 1;
-            Log("Mở " + Pouches.Look(id).Name + ": được " + Pouches.Look(got).Name + ".", "good");
+            else { string gk = locked && Jx2Books.JueOfKey(got) > 0 ? Shops.LOCK + got : got; m[gk] = m[gk] + 1; }
+            Log("Mở " + Pouches.Look(id).Name + ": được " + Pouches.Look(got).Name + (locked ? " (khóa)." : "."), "good");
             Rev++; return got;
         }
 
