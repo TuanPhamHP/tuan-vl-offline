@@ -1847,15 +1847,21 @@ namespace LacKiem.Sim
         /// <summary>Thân vòng xét trúng của một viên đạn với một actor; true là dừng vòng (break)</summary>
         bool ProjTry(Projectile q, Actor m)
         {
-            if (m.Hp <= 0 || q.Hit.Contains(m.Id) || JsMath.Hypot(m.X - q.X, m.Y - q.Y) > q.R + m.R) return false;
+            // Đạn nổ khi chạm mà xuyên thấu (Toái Kim Tiễn kích Cung Pháp quyết; chủ dự án chốt 31/12/2026): không nổ ở con đầu mà bay hết quãng,
+            // mọi kẻ địch cách đường bay trong Blast ô ăn một đòn đủ sức, bị đẩy lùi theo hướng bay; không xuyên thì chạm theo q.R rồi nổ như cũ
+            bool wide = q.Pierce && q.Skill?.Blast > 0;
+            if (m.Hp <= 0 || q.Hit.Contains(m.Id) || JsMath.Hypot(m.X - q.X, m.Y - q.Y) > (wide ? q.Skill.Blast.Value : q.R) + m.R) return false;
             // Đạn trúng đủ số kẻ địch tối đa (đầu sói của Bôn Lang Thương) thì thôi gây sát thương nhưng vẫn bay hết quãng cho thấy hình
             if (q.Max > 0 && q.Hit.Count >= q.Max) return false;
             // Đạn nổ khi chạm (SkillDef.Blast): nổ ngay tại mục tiêu, đánh và đẩy lùi cả vùng; đạn của người chơi hay người chơi ảo đều vậy
-            if (q.Skill?.Blast > 0) { ProjBlast(q, m.X, m.Y, m); q.Left = 0; return true; }
+            if (q.Skill?.Blast > 0 && !q.Pierce) { ProjBlast(q, m.X, m.Y, m); q.Left = 0; return true; }
+            // Toái Kim xuyên: con trúng đầu tiên hiện hình nổ, các con sau tóe sáng như tên xuyên thường
+            bool boom = wide && q.Hit.Count == 0;
             q.Hit.Add(m.Id); var o = Actor(q.Owner);
             if (o != null)
             {
-                Hit(o, m, q.Coef, q.Skill); Emit(new FxEvent { Fx = "spark", X = m.X, Y = m.Y, Dir = JsMath.Atan2(q.Vy, q.Vx), R = 0.5, Color = q.Color });
+                Hit(o, m, q.Coef, q.Skill);
+                Emit(new FxEvent { Fx = boom ? "toaikim_no" : "spark", X = m.X, Y = m.Y, Dir = JsMath.Atan2(q.Vy, q.Vx), R = boom ? q.Skill.Blast.Value : 0.5, Color = q.Color });
                 if (q.Push > 0 && m.Hp > 0 && m.Def?.Boss != true) Knock(m, q.Vx, q.Vy, q.Push);
             }
             if (!q.Pierce) { q.Left = 0; return true; }

@@ -300,6 +300,49 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void ToaiKimXuyenDanhMoiConQuanhDuongBay()
+        {
+            // Chủ dự án chốt 31/12/2026: Toái Kim Tiễn kích xuyên thấu (Cung Pháp quyết) thì không nổ ở con đầu mà bay hết quãng; mọi kẻ địch cách
+            // đường bay trong 2 ô (SkillDef.Blast cộng bán kính thân) ăn đúng một đòn, con ngoài 2 ô không trúng dù còn trong vùng chạm q.R
+            var g = Test("duonggia", "jx18"); var p = g.Player; var sd = Skills.SKILL["jx741"];
+            var all = g.Mobs.FindAll(m => m.Def.Id == "honhan"); Assert.GreaterOrEqual(all.Count, 7);
+            // Dọn ô chặn trên dải 17 ô, rộng 3 ô mỗi bên, hướng về giữa map để tên bay qua cả hàng mà không chạm vách
+            int n = (int)g.Map.N; double dir = Math.Atan2(n / 2.0 - p.Y, n / 2.0 - p.X);
+            for (double d = 0; d <= 17; d += 0.25) for (double s = -3.5; s <= 3.5; s += 0.25)
+            {
+                int i = (int)Math.Floor(p.X + Math.Cos(dir) * d - Math.Sin(dir) * s), j = (int)Math.Floor(p.Y + Math.Sin(dir) * d + Math.Cos(dir) * s);
+                Assert.That(i >= 0 && j >= 0 && i < n && j < n, "dải thử nằm trong map"); g.Map.Block[j * n + i] = 0;
+            }
+            // Sáu con dọc đường bay lệch ngang tới 1,8 ô; con thứ bảy lệch quá 2 ô + bán kính thân nhưng vẫn trong vùng chạm của đạn không xuyên
+            double outS = sd.Blast.Value + all[6].R + 0.2;
+            Assert.Less(outS, sd.Radius * Skills.PROJ_HIT_K + all[6].R, "con thứ bảy phải nằm trong vùng chạm q.R để thử đúng bán kính 2 ô");
+            double[] along = { 6, 7.5, 9, 10.5, 12, 13.5, 9 }, side = { 0, 1.5, -1.8, 0.8, -1, 1.8, outS };
+            g.Mobs.Clear();
+            for (int i = 0; i < 7; i++)
+            {
+                var m = all[i]; m.X = p.X + Math.Cos(dir) * along[i] - Math.Sin(dir) * side[i]; m.Y = p.Y + Math.Sin(dir) * along[i] + Math.Cos(dir) * side[i];
+                m.Path.Clear(); m.Hp = m.St.HpMax; m.St.DodgeR = 0; g.Mobs.Add(m);
+            }
+            p.Dir = dir;
+            Assert.AreEqual("ok", g.Cast("jx741", all[0]));
+            Projectile q = null;
+            for (int i = 0; i < 120 && q == null; i++) { g.Tick(DT); g.Events.Clear(); q = g.Projs.Find(x => x.Skill?.Id == "jx741"); }
+            Assert.IsNotNull(q); Assert.IsEmpty(q.Hit, "tên chưa tới con đầu"); q.Pierce = true;
+            double x0 = all[0].X, y0 = all[0].Y; FxEvent boom = null;
+            var hits = new Dictionary<double, int>();
+            for (int i = 0; i < 60 && g.Projs.Contains(q); i++)
+            {
+                g.Tick(DT);
+                foreach (var e in g.Events) { if (e is DmgEvent d) hits[d.Id] = (hits.TryGetValue(d.Id, out var c) ? c : 0) + 1; if (boom == null && e is FxEvent f && f.Fx == "toaikim_no") boom = f; }
+                g.Events.Clear();
+            }
+            for (int i = 0; i < 6; i++) Assert.AreEqual(1, hits.TryGetValue(all[i].Id, out var c) ? c : 0, $"con thứ {i + 1} trên đường bay ăn đúng một đòn");
+            Assert.IsFalse(hits.ContainsKey(all[6].Id), "con lệch ngoài 2 ô không trúng");
+            Assert.IsNotNull(boom, "có hình nổ"); Assert.AreEqual(0, Dist(boom.X, boom.Y, x0, y0), 1e-6, "hình nổ ở con trúng đầu tiên");
+            Assert.Greater(Dist(all[0].X, all[0].Y, x0, y0), 2.0, "con đầu bị đẩy lùi theo hướng bay");
+        }
+
+        [Test]
         public void KyMonBamLaPhatMuoiMuiTenVaTheDung()
         {
             var g = Test("duonggia", "jx18"); var p = g.Player; g.Mobs.Clear(); p.Dir = 0.3;
