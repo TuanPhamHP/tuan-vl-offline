@@ -58,10 +58,10 @@ namespace LacKiem.Tests
         public void HopDoiDungBanhVaSangThang()
         {
             var g = Hero(12); var c = g.C; var mo = g.SktNow; Assert.AreEqual(12, g.SktMonthNow);
-            // Hộp: số server nhân 3; mở ra nguyên liệu của tháng, mỗi hộp 5 tới 20 cái
+            // Hộp: số server nhân 3; mở ra nguyên liệu của tháng (mỗi hộp 5 tới 20 cái) hay 2 tới 6 Ngọc Lười
             Assert.AreEqual(15, g.SktTestGive(5), 1e-9); Assert.AreEqual(15, Have(g, SuKienThang.HOP), 1e-9);
             Assert.IsNotNull(g.SktOpen(100)); Assert.AreEqual(0, Have(g, SuKienThang.HOP), 1e-9);
-            double mats = Have(g, mo.Mat(1)) + Have(g, mo.Mat(2)) + Have(g, mo.Mat(3)); Assert.That(mats, Is.InRange(15 * 5, 15 * 20));
+            double mats = Have(g, mo.Mat(1)) + Have(g, mo.Mat(2)) + Have(g, mo.Mat(3)) + Have(g, SuKienThang.TDN); Assert.That(mats, Is.InRange(15 * 2, 15 * 20));
             // Đổi ở Liên Chi: 10 + 10 nguyên liệu và 1 Tiêu Dao Ngọc mỗi bánh thường (chủ dự án 28/12/2026, server 20), ra A hay B
             StringAssert.Contains("Liên Chi", g.SktMakeWhy(false));
             AtLienChi(g);
@@ -80,14 +80,30 @@ namespace LacKiem.Tests
             Assert.GreaterOrEqual(c.Mats[TrangSuc.K_PTS], ph + 2000, "mốc 200: 2.000 điểm Phong Hoa");
             // Quà dùng đủ 2.000 bánh A: mỗi tháng một lần
             // (chủ dự án đặt lại 28/12/2026): 500 danh vọng, 500 sư môn, 500 vàng, 3.000 Phong Hoa, 100 triệu kinh nghiệm, 10 Quân Công Huy Hoàng
-            double fame = c.Fame, money = c.Money, hh = Have(g, LatVat.QC_HH), lvA = c.Lvl, xpA = c.Xp;
+            double fame = c.Fame, money = c.Money, hh = Have(g, LatVat.QC_HH), lvA = c.Lvl, xpA = c.Xp, td = Have(g, ThaiDich.DO);
             Assert.IsTrue(g.SktGift(0), g.SktGiftWhy(0)); Assert.AreEqual(fame + 500, c.Fame, 1e-6); StringAssert.Contains("đã nhận", g.SktGiftWhy(0));
             Assert.AreEqual(money + Economy.Vang(500), c.Money, 1e-6); Assert.AreEqual(hh + 10, Have(g, LatVat.QC_HH), 1e-9); Assert.IsTrue(c.Lvl > lvA || c.Xp > xpA + 1e6);
             // Quà 2.000 bánh B: 1 Thiên Môn Kim Lệnh, 1 Thiên Cang Lệnh, 100 triệu kinh nghiệm
             double kim = Have(g, TrangBiBo.KIM), cang = Have(g, TrangBiBo.CANG);
             Assert.IsTrue(g.SktGift(1), g.SktGiftWhy(1)); Assert.AreEqual(kim + 1, Have(g, TrangBiBo.KIM), 1e-9); Assert.AreEqual(cang + 1, Have(g, TrangBiBo.CANG), 1e-9);
+            // Chủ dự án 31/12/2026: quà 2.000 mỗi loại thêm 100 Thái Dịch Hỗn Nguyên Công Đồ (đã nhận hai lần ở trên)
+            Assert.AreEqual(td + 200, Have(g, ThaiDich.DO), 1e-9);
+            // Quà 5.000 mỗi loại (nhận ở Liên Chi): 6 tỉ kinh nghiệm, 3 Quân Công Vinh Dự, 500 Thái Dịch Hỗn Nguyên Công Đồ
+            Assert.AreEqual(-1, g.SktGiftNext()); StringAssert.Contains("5.000", g.SktGiftWhy(2) ?? "");
+            c.Mats[SuKienThang.K_A] = SuKienThang.MAX_USE; Assert.AreEqual(2, g.SktGiftNext()); Assert.AreEqual(1, g.SktGiftsWaiting());
+            double vd = Have(g, LatVat.QC_VD), td5 = Have(g, ThaiDich.DO);
+            Assert.IsTrue(g.SktGift(2), g.SktGiftWhy(2)); Assert.AreEqual(vd + 3, Have(g, LatVat.QC_VD), 1e-9); Assert.AreEqual(td5 + 500, Have(g, ThaiDich.DO), 1e-9);
+            Assert.IsFalse(g.SktGift(2)); Assert.IsTrue(g.SktGiftTaken(2)); Assert.IsFalse(g.SktGiftTaken(3));
             // Trần tháng 5.000 mỗi loại
             c.Mats[SuKienThang.K_B] = SuKienThang.MAX_USE; StringAssert.Contains("5.000", g.SktUseWhy(1) ?? "");
+            Assert.IsTrue(g.SktGift(3), g.SktGiftWhy(3)); Assert.AreEqual(vd + 6, Have(g, LatVat.QC_VD), 1e-9); Assert.AreEqual(-1, g.SktGiftNext());
+            // Mốc bánh C 2.000 (thêm 4 tỉ kinh nghiệm, 200 Thái Dịch Hỗn Nguyên Công Đồ cạnh 2 Thiên Môn Kim Lệnh) và 5.000 (12 tỉ kinh nghiệm, 3 Quân
+            // Công Vinh Dự, 1.000 Thái Dịch Hỗn Nguyên Công Đồ), trao ở lần dùng đúng mốc
+            Give(g, mo.Cake(3), 2); c.Mats[SuKienThang.K_C] = 1999; kim = Have(g, TrangBiBo.KIM); td5 = Have(g, ThaiDich.DO);
+            Assert.IsNotNull(g.SktUse(2, 1)); Assert.GreaterOrEqual(Have(g, TrangBiBo.KIM), kim + 2); Assert.GreaterOrEqual(Have(g, ThaiDich.DO), td5 + 200);
+            c.Mats[SuKienThang.K_C] = 4999; vd = Have(g, LatVat.QC_VD); td5 = Have(g, ThaiDich.DO);
+            Assert.IsNotNull(g.SktUse(2, 1)); Assert.GreaterOrEqual(Have(g, LatVat.QC_VD), vd + 3); Assert.GreaterOrEqual(Have(g, ThaiDich.DO), td5 + 1000);
+            Assert.AreEqual(SuKienThang.MAX_USE, g.SktUsed(2), 1e-9); Assert.IsNull(g.SktNextMilestone());
             // Sang tháng 1: thu hồi món tháng 12 và hộp, đặt lại số đã dùng; tháng 1 là Vui Tết Đoàn Viên
             g.SktTestGive(1); c.Epoch = Ms(2027, 1, 2);
             Assert.IsTrue(g.SktExpire()); Assert.AreEqual(1, g.SktMonthNow); Assert.AreEqual("Vui Tết Đoàn Viên", g.SktNow.Name);
@@ -97,7 +113,21 @@ namespace LacKiem.Tests
             c.Lvl = 45; Give(g, g.SktNow.Cake(1), 1); StringAssert.Contains("Cấp 50", g.SktUseWhy(0) ?? "");
         }
 
-        /// <summary>Chữ theo thiết kế giao-dien/su-kien-thang.md: đủ 12 tháng ở mỗi bảng, không câu rỗng; tên món mới (mục 5); đủ icon riêng ở Items/Pack</summary>
+        /// <summary>Hộp Hên Xui (chủ dự án 31/12/2026): nguyên liệu 1, 2 mỗi loại 39%, nguyên liệu 3 19%, mỗi lần 5 tới 20 cái; Ngọc Lười 3%, 2 tới 6 viên</summary>
+        [Test]
+        public void HopTiLeNgocLuoi()
+        {
+            Assert.AreEqual(1, SuKienThang.BOX_P.Sum(), 1e-9); Assert.AreEqual(4, SuKienThang.BOX_P.Length);
+            StringAssert.Contains("39%", SuKienThang.UseLine(SuKienThang.HOP)); StringAssert.Contains("3%", SuKienThang.UseLine(SuKienThang.HOP));
+            var g = Hero(); g.SktExpire(); var mo = g.SktNow; const double N = 4000; Give(g, SuKienThang.HOP, N);
+            Assert.IsNotNull(g.SktOpen(N)); Assert.AreEqual(0, Have(g, SuKienThang.HOP), 1e-9);
+            double m1 = Have(g, mo.Mat(1)), m2 = Have(g, mo.Mat(2)), m3 = Have(g, mo.Mat(3)), tdn = Have(g, SuKienThang.TDN);
+            // Kỳ vọng: nguyên liệu 1, 2 mỗi loại 0,39 × 12,5 × N, nguyên liệu 3 0,19 × 12,5 × N, Ngọc Lười 0,03 × 4 × N
+            Assert.That(m1, Is.InRange(0.35 * 12.5 * N, 0.43 * 12.5 * N)); Assert.That(m2, Is.InRange(0.35 * 12.5 * N, 0.43 * 12.5 * N));
+            Assert.That(m3, Is.InRange(0.16 * 12.5 * N, 0.22 * 12.5 * N)); Assert.That(tdn, Is.InRange(0.02 * 4 * N, 0.04 * 4 * N));
+            StringAssert.Contains(ItemLooks.Goods(SuKienThang.TDN).Name, g.SktLastText);
+        }
+
         /// <summary>Túi đồ "Dùng N" (Game.UseGoodsN): mở 155 Hộp Hên Xui hay túi đá quý một lần, kết quả gộp một dòng nhật ký</summary>
         [Test]
         public void DungNhieuMotLan()
@@ -114,6 +144,7 @@ namespace LacKiem.Tests
             Give(g, Economy.PILL, 3); Assert.AreEqual(3, g.UseGoodsN(Economy.PILL, 10), 1e-9);
         }
 
+        /// <summary>Chữ theo thiết kế giao-dien/su-kien-thang.md: đủ 12 tháng ở mỗi bảng, không câu rỗng; tên món mới (mục 5); đủ icon riêng ở Items/Pack</summary>
         [Test]
         public void ChuVaIconTheoThietKe()
         {

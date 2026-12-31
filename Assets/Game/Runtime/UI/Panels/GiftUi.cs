@@ -98,10 +98,15 @@ namespace LacKiem.Runtime.UI
             return ce;
         }
 
-        /// <summary>Số lượng trên ô quà: dấu chấm hàng nghìn; từ một triệu trở lên rút gọn kiểu "1,2 tr"</summary>
+        /// <summary>Số lượng trên ô quà: dấu chấm hàng nghìn; từ một triệu trở lên rút gọn kiểu "1,2 tr", từ một tỉ kiểu "2,1 tỉ"</summary>
         public static string Short(double v)
         {
             if (v < 1e6) return Fmt.Num(v);
+            if (v >= 1e9)
+            {
+                double b = System.Math.Floor(v / 1e8) / 10;
+                return b.ToString(b >= 100 || b == System.Math.Floor(b) ? "0" : "0.0", System.Globalization.CultureInfo.InvariantCulture).Replace('.', ',') + " tỉ";
+            }
             double m = System.Math.Floor(v / 1e5) / 10;
             return m.ToString(m >= 100 || m == System.Math.Floor(m) ? "0" : "0.0", System.Globalization.CultureInfo.InvariantCulture).Replace('.', ',') + " tr";
         }

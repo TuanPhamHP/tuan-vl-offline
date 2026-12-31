@@ -91,10 +91,14 @@ namespace LacKiem.Runtime.UI
             return r;
         }
 
-        /// <summary>Ô quà của một dòng thưởng (món, điểm Phong Hoa, danh vọng, điểm sư môn, công trạng); bình thuốc, kinh nghiệm thì null</summary>
+        /// <summary>
+        /// Ô quà của một dòng thưởng (món, điểm Phong Hoa, danh vọng, điểm sư môn, công trạng, kinh nghiệm cộng thẳng Exp); bình thuốc, tiền, kinh
+        /// nghiệm quy đổi Xp thì null
+        /// </summary>
         static Gift SkAwardGift(SktAward a)
         {
             if (a.Id != null) return GoodsGift(a.Id, a.N);
+            if (a.Exp > 0) return XpGift(a.Exp);
             if (a.Ph > 0) return Tinted(GiftOf(ItemArt.Get("diem_phong_hoa", true), "Điểm Phong Hoa", a.Ph, BD_FAME));
             if (a.Fame > 0) return Tinted(GiftOf(ItemArt.DanhVong(true), "Danh vọng", a.Fame, BD_FAME));
             if (a.Sumon > 0) return Tinted(GiftOf(ItemArt.SuMon(true), "Điểm sư môn", a.Sumon, BD_SUMON));
@@ -120,12 +124,12 @@ namespace LacKiem.Runtime.UI
             foreach (var x in items) { if (gr.Gifts.Count >= 12) break; gr.Gifts.Add(x.G); }
         }
 
-        /// <summary>Nhóm quà (mục 3): Hộp, hai bánh thường (AWARD1), bánh C (AWARD2), mốc bánh C (MILESTONES), quà dùng đủ 2.000 (GIFTS)</summary>
+        /// <summary>Nhóm quà (mục 3): Hộp, hai bánh thường (AWARD1), bánh C (AWARD2), mốc bánh C (MILESTONES), quà dùng đủ 2.000, 5.000 (GIFTS)</summary>
         List<GiftGroup> SkGifts(Game g)
         {
             var mo = g.SktNow; var r = new List<GiftGroup>();
             var box = new GiftGroup { Title = ItemLooks.Goods(SuKienThang.HOP)?.Name, Note = SuKienThangTalk.G_BOX_NOTE };
-            for (int i = 1; i <= 3; i++) { var gf = GoodsGift(mo.Mat(i), 1); gf.NoNum = true; box.Gifts.Add(gf); }
+            for (int i = 1; i <= 4; i++) { var gf = GoodsGift(i < 4 ? mo.Mat(i) : SuKienThang.TDN, 1); gf.NoNum = true; box.Gifts.Add(gf); }
             r.Add(box);
             var ab = new GiftGroup { Title = SuKienThangTalk.G_AB, Note = SuKienThangTalk.G_EACH }; SkTable(ab, SuKienThang.AWARD1); r.Add(ab);
             var cc = new GiftGroup { Title = mo.Items[5].Name, Note = SuKienThangTalk.G_EACH }; SkTable(cc, SuKienThang.AWARD2); r.Add(cc);
@@ -134,20 +138,31 @@ namespace LacKiem.Runtime.UI
             foreach (var ms in SuKienThang.MILESTONES)
             {
                 var gf = SkAwardGift(ms.A); if (gf == null) continue;
-                gf.Note = string.Format(SuKienThangTalk.G_MILE_TIP, Fmt.Num(ms.At), mo.Items[5].Name, Hud.SktAwardText(ms.A));
+                gf.Note = string.Format(SuKienThangTalk.G_MILE_TIP, Fmt.Num(ms.At), mo.Items[5].Name, Hud.SktMilestoneText(ms.At));
                 if (uC >= ms.At) { gf.Bd = WAIT; gf.Bw = 1; gf.Tint = false; }
                 mile.Gifts.Add(gf);
             }
             r.Add(mile);
-            var gift = new GiftGroup { Title = string.Format(SuKienThangTalk.G_GIFT, Fmt.Num(SuKienThang.GIFT_REQ)), Note = SuKienThangTalk.G_GIFT_NOTE };
-            foreach (var list in SuKienThang.GIFTS) foreach (var a in list) { var gf = SkAwardGift(a); if (gf != null) gift.Gifts.Add(gf); }
-            r.Add(gift);
+            // Mỗi mốc quà (2.000, 5.000) một nhóm gộp quà bánh A và bánh B; dòng giống hệt nhau (quà 5.000 hai loại như nhau) chỉ hiện một ô
+            var ats = new List<double>(); foreach (var at in SuKienThang.GIFT_AT) if (!ats.Contains(at)) ats.Add(at);
+            foreach (var at in ats)
+            {
+                var gift = new GiftGroup { Title = string.Format(SuKienThangTalk.G_GIFT, Fmt.Num(at)), Note = SuKienThangTalk.G_GIFT_NOTE }; var seen = new HashSet<string>();
+                for (int i = 0; i < SuKienThang.GIFTS.Length; i++)
+                    if (SuKienThang.GIFT_AT[i] == at)
+                        foreach (var a in SuKienThang.GIFTS[i])
+                        {
+                            if (!seen.Add($"{a.Id}|{a.N}|{a.Exp}|{a.Fame}|{a.Sumon}|{a.Ph}|{a.Merit}|{a.Money}")) continue;
+                            var gf = SkAwardGift(a); if (gf != null) gift.Gifts.Add(gf);
+                        }
+                r.Add(gift);
+            }
             return r;
         }
 
-        /// <summary>Có quà dùng đủ 2.000 chờ nhận</summary>
-        static bool SkGiftWaiting(Game g) { for (int i = 0; i < 2; i++) if (g.SktUsed(i) >= SuKienThang.GIFT_REQ && !g.SktGiftTaken(i)) return true; return false; }
-        /// <summary>Chấm đỏ ở tab Sự Kiện và nút Thế Giới trên HUD: có quà 2.000 chờ nhận, hay có mốc Tụ Bảo Trai chờ nhận</summary>
+        /// <summary>Có quà dùng đủ 2.000, 5.000 chờ nhận</summary>
+        static bool SkGiftWaiting(Game g) => g.SktGiftNext() >= 0;
+        /// <summary>Chấm đỏ ở tab Sự Kiện và nút Thế Giới trên HUD: có quà 2.000, 5.000 chờ nhận, hay có mốc Tụ Bảo Trai chờ nhận</summary>
         static bool SkDot(Game g) => SkGiftWaiting(g) || g.TbtAnyReady();
         /// <summary>Chấm đỏ của từng tab con Sự Kiện</summary>
         static bool SkSubDot(Game g, int i) => i == SK_TBT ? g.TbtAnyReady() : SkGiftWaiting(g);
@@ -161,12 +176,13 @@ namespace LacKiem.Runtime.UI
             s.Tag = !lvl ? string.Format(SuKienThangTalk.TAG_LVL, Fmt.Num(SuKienThang.LVL)) : left <= 0 ? SuKienThangTalk.TAG_LAST : string.Format(SuKienThangTalk.TAG_DAYS, left);
             s.TagOn = lvl;
             if (!lvl) { s.Status = string.Format(SuKienThangTalk.ST_LVL, Fmt.Num(SuKienThang.LVL), Fmt.Num(g.C.Lvl)); s.Tone = 2; }
-            else if (SkGiftWaiting(g)) { s.Status = string.Format(SuKienThangTalk.ST_GIFT, Fmt.Num(SuKienThang.GIFT_REQ)); s.Tone = 1; }
+            else if (SkGiftWaiting(g)) { s.Status = string.Format(SuKienThangTalk.ST_GIFT, Fmt.Num(SuKienThang.GIFT_AT[g.SktGiftNext()])); s.Tone = 1; }
             else if (box >= 1) s.Status = string.Format(SuKienThangTalk.ST_BOX, Fmt.Num(box));
             else s.Status = SuKienThangTalk.ST_IDLE;
             s.CanGo = lvl && World.Npc(SK_NPC) != null;
             if (s.CanGo) s.Go = () => App.GoNpcAt(SK_NPC);
-            s.Key = $"sk{m}:{day}:{box}:{g.SktUsed(0)}:{g.SktUsed(1)}:{g.SktUsed(2)}:{(g.SktGiftTaken(0) ? 1 : 0)}{(g.SktGiftTaken(1) ? 1 : 0)}";
+            var taken = new System.Text.StringBuilder(); for (int i = 0; i < SuKienThang.GIFTS.Length; i++) taken.Append(g.SktGiftTaken(i) ? '1' : '0');
+            s.Key = $"sk{m}:{day}:{box}:{g.SktUsed(0)}:{g.SktUsed(1)}:{g.SktUsed(2)}:{taken}";
             return s;
         }
 

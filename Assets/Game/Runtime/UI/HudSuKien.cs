@@ -33,7 +33,7 @@ namespace LacKiem.Runtime
             bool lvlOk = c.Rebirth * 100 + c.Lvl >= SuKienThang.LVL;
             double box = Have(SuKienThang.HOP), m1 = Have(mo.Mat(1)), m2 = Have(mo.Mat(2)), m3 = Have(mo.Mat(3)), tdn = Have(SuKienThang.TDN);
             double cA = Have(mo.Cake(1)), cB = Have(mo.Cake(2)), cC = Have(mo.Cake(3)), uA = g.SktUsed(0), uB = g.SktUsed(1), uC = g.SktUsed(2);
-            int gifts = 0; for (int i = 0; i < 2; i++) if (g.SktUsed(i) >= SuKienThang.GIFT_REQ && !g.SktGiftTaken(i)) gifts++;
+            int gifts = g.SktGiftsWaiting();
             bool cOpen = uA >= SuKienThang.REQ_USE && uB >= SuKienThang.REQ_USE;
             double mkAB = lvlOk ? Math.Floor(Math.Min(Math.Min(m1 / SuKienThang.EX_M1, m2 / SuKienThang.EX_M2), tdn / SuKienThang.EX_TDN)) : 0;
             double mkC = lvlOk ? Math.Floor(Math.Min(Math.Min(cA, cB), m3 / SuKienThang.EX_M3)) : 0;
@@ -143,11 +143,13 @@ namespace LacKiem.Runtime
                 var nm = Ui.Lbl(mo.Items[3 + k].Name, 14, "#f6ead0", true); nm.style.marginLeft = 8; nm.style.flexShrink = 1; nm.style.flexGrow = 1; nm.style.overflow = Overflow.Hidden; top.Add(nm);
                 top.Add(Ui.Lbl(narrow ? Fmt.Num(used) : $"{Fmt.Num(used)}/{Fmt.Num(SuKienThang.MAX_USE)}", 14, "#ffe6a8", true));
                 col.Add(top);
-                // Thanh: dài bằng trần MAX_USE, vạch trắng ở mốc (A, B: GIFT_REQ; C: mỗi mốc), qua mốc thì vạch xanh
+                // Thanh: dài bằng trần MAX_USE, vạch trắng ở mốc (A, B: mốc quà GIFT_AT; C: mỗi mốc), qua mốc thì vạch xanh
                 var bar = new VisualElement { pickingMode = PickingMode.Ignore }; bar.style.height = 9; bar.style.marginTop = 6; bar.style.backgroundColor = C("#0a0605"); Border(bar, "#5a4326", 1); Radius(bar, 3);
                 var fill = new VisualElement { pickingMode = PickingMode.Ignore }; fill.style.position = Position.Absolute; fill.style.left = 0; fill.style.top = 0; fill.style.bottom = 0;
                 fill.style.width = Length.Percent((float)(100 * Math.Min(1, used / SuKienThang.MAX_USE))); fill.style.backgroundColor = C("#d9a23a"); Radius(fill, 3); bar.Add(fill);
-                var marks = new List<double>(); if (k < 2) marks.Add(SuKienThang.GIFT_REQ); else foreach (var ms in SuKienThang.MILESTONES) marks.Add(ms.At);
+                var marks = new List<double>();
+                if (k < 2) { for (int i = 0; i < SuKienThang.GIFTS.Length; i++) if (SuKienThang.GiftKind(i) == k) marks.Add(SuKienThang.GIFT_AT[i]); }
+                else foreach (var ms in SuKienThang.MILESTONES) if (!marks.Contains(ms.At)) marks.Add(ms.At);
                 foreach (var at in marks)
                 {
                     var v = new VisualElement { pickingMode = PickingMode.Ignore }; v.style.position = Position.Absolute; v.style.top = -2; v.style.bottom = -2; v.style.width = 2;
@@ -157,10 +159,12 @@ namespace LacKiem.Runtime
                 string small; bool green = false;
                 if (k < 2)
                 {
-                    bool taken = g.SktGiftTaken(k);
-                    if (used < SuKienThang.GIFT_REQ) small = string.Format(SuKienThangTalk.BAR_GIFT_AT, Fmt.Num(SuKienThang.GIFT_REQ));
-                    else if (!taken) { small = string.Format(SuKienThangTalk.BAR_GIFT_READY, Fmt.Num(SuKienThang.GIFT_REQ)); green = true; }
-                    else small = string.Format(SuKienThangTalk.BAR_GIFT_DONE, Fmt.Num(SuKienThang.GIFT_REQ));
+                    // Quà đầu tiên của loại này chưa nhận: đủ số thì báo nhận, chưa đủ thì báo mốc; nhận hết thì báo mốc cuối đã nhận
+                    int q = -1, last = -1;
+                    for (int i = 0; i < SuKienThang.GIFTS.Length; i++) if (SuKienThang.GiftKind(i) == k) { last = i; if (q < 0 && !g.SktGiftTaken(i)) q = i; }
+                    if (q < 0) small = string.Format(SuKienThangTalk.BAR_GIFT_DONE, Fmt.Num(SuKienThang.GIFT_AT[last]));
+                    else if (used < SuKienThang.GIFT_AT[q]) small = string.Format(SuKienThangTalk.BAR_GIFT_AT, Fmt.Num(SuKienThang.GIFT_AT[q]));
+                    else { small = string.Format(SuKienThangTalk.BAR_GIFT_READY, Fmt.Num(SuKienThang.GIFT_AT[q])); green = true; }
                 }
                 else small = locked ? string.Format(SuKienThangTalk.BAR_C_LOCK, Fmt.Num(SuKienThang.REQ_USE)) : SuKienThangTalk.BAR_C_OPEN;
                 var sl = Ui.Lbl(small, 12, green ? "#8fe07a" : "#bfb4a0"); sl.style.marginTop = 3; col.Add(sl);
@@ -177,8 +181,7 @@ namespace LacKiem.Runtime
         {
             var c = g.C;
             if (withPerson && !lvlOk) return string.Format(SuKienThangTalk.NEXT_LVL, Fmt.Num(SuKienThang.LVL), Fmt.Num(c.Lvl));
-            bool gift = false; for (int i = 0; i < 2; i++) if (g.SktUsed(i) >= SuKienThang.GIFT_REQ && !g.SktGiftTaken(i)) gift = true;
-            if (withPerson && gift) return SuKienThangTalk.NEXT_GIFT;
+            if (withPerson && g.SktGiftNext() >= 0) return SuKienThangTalk.NEXT_GIFT;
             double needA = Math.Max(0, SuKienThang.REQ_USE - g.SktUsed(0)), needB = Math.Max(0, SuKienThang.REQ_USE - g.SktUsed(1));
             string A = mo.Items[3].Name, B = mo.Items[4].Name, Cn = mo.Items[5].Name;
             if (needA > 0 && needB > 0) return string.Format(SuKienThangTalk.NEXT_LOCK_BOTH, Fmt.Num(needA), A, Fmt.Num(needB), B, Cn);
@@ -186,7 +189,7 @@ namespace LacKiem.Runtime
             double uC = g.SktUsed(2);
             if (uC >= SuKienThang.MAX_USE) return string.Format(SuKienThangTalk.NEXT_C_CAP, Fmt.Num(SuKienThang.MAX_USE), Cn);
             var nx = g.SktNextMilestone();
-            if (nx != null) return string.Format(SuKienThangTalk.NEXT_MILESTONE, Fmt.Num(nx.Value.At - uC), Cn, SktAwardText(nx.Value.A));
+            if (nx != null) return string.Format(SuKienThangTalk.NEXT_MILESTONE, Fmt.Num(nx.Value.At - uC), Cn, SktMilestoneText(nx.Value.At));
             return string.Format(SuKienThangTalk.NEXT_NO_MILESTONE, Cn);
         }
 
@@ -198,12 +201,13 @@ namespace LacKiem.Runtime
             double box = Have(SuKienThang.HOP);
             var r = RowOf(true);
             var bp = SktPic(SuKienThang.HOP, 56); SktCorner(bp, Fmt.Num(box)); r.Add(bp); r.Add(Arrow());
-            for (int i = 1; i <= 3; i++) { var p = SktPic(mo.Mat(i), 48); SktCorner(p, Short(Have(mo.Mat(i)))); p.style.marginRight = 6; r.Add(p); }
+            for (int i = 1; i <= 4; i++) { string id = i < 4 ? mo.Mat(i) : SuKienThang.TDN; var p = SktPic(id, 48); SktCorner(p, Short(Have(id))); p.style.marginRight = 6; r.Add(p); }
             var sp = new VisualElement { pickingMode = PickingMode.Ignore }; sp.style.flexGrow = 1; r.Add(sp);
             r.Add(SktBtn(SuKienThangTalk.BOX_OPEN1, "mo", () => SktDo(() => g.SktOpen(1) != null, () => $"Không có {ItemLooks.Goods(SuKienThang.HOP)?.Name} trong hành trang.", g), box >= 1));
             if (box >= 2) r.Add(SktBtn(string.Format(SuKienThangTalk.BOX_OPEN_ALL, Fmt.Num(box)), "mo_het", () => SktDo(() => g.SktOpen(box) != null, () => "", g), true));
             f.Add(r);
-            if (box >= 1) f.Add(Note(string.Format(SuKienThangTalk.BOX_HAVE, Fmt.Num(Have(mo.Mat(1))), mo.Items[0].Name, Fmt.Num(Have(mo.Mat(2))), mo.Items[1].Name, Fmt.Num(Have(mo.Mat(3))), mo.Items[2].Name)));
+            if (box >= 1) f.Add(Note(string.Format(SuKienThangTalk.BOX_HAVE, Fmt.Num(Have(mo.Mat(1))), mo.Items[0].Name, Fmt.Num(Have(mo.Mat(2))), mo.Items[1].Name, Fmt.Num(Have(mo.Mat(3))), mo.Items[2].Name,
+                Fmt.Num(Have(SuKienThang.TDN)), ItemLooks.Goods(SuKienThang.TDN)?.Name)));
             else
             {
                 var e = RowOf(); var n = Note(SuKienThangTalk.BOX_EMPTY); n.style.flexShrink = 1; n.style.flexGrow = 1; e.Add(n);
@@ -281,16 +285,16 @@ namespace LacKiem.Runtime
         void SktGiftZone(Game g, SktMonth mo, bool doc)
         {
             var sh = npcSheet;
-            // Quà dùng đủ 2.000 bánh A, B: quà bằng tranh, dòng tình trạng, nút vàng Nhận quà / Đã nhận
+            // Quà dùng đủ 2.000, 5.000 bánh A, B: quà bằng tranh, dòng tình trạng, nút vàng Nhận quà / Đã nhận
             var top = SktFrame();
-            for (int i0 = 0; i0 < 2; i0++)
+            for (int i0 = 0; i0 < SuKienThang.GIFTS.Length; i0++)
             {
-                int i = i0; double used = g.SktUsed(i); bool taken = g.SktGiftTaken(i), ready = used >= SuKienThang.GIFT_REQ && !taken;
+                int i = i0, k = SuKienThang.GiftKind(i); double used = g.SktUsed(k), at = SuKienThang.GIFT_AT[i]; bool taken = g.SktGiftTaken(i), ready = g.SktGiftReady(i);
                 var r = RowOf(true); if (i > 0) r.style.marginTop = 10;
                 foreach (var a in SuKienThang.GIFTS[i]) { var p = SktAwardPic(a, 48); p.style.marginRight = 6; r.Add(p); }
                 var mid = new VisualElement { pickingMode = PickingMode.Ignore }; mid.style.flexGrow = 1; mid.style.flexShrink = 1; mid.style.marginLeft = 8;
-                string st = taken ? SuKienThangTalk.GIFT_DONE : ready ? string.Format(SuKienThangTalk.GIFT_READY, Fmt.Num(SuKienThang.GIFT_REQ), mo.Items[3 + i].Name)
-                    : string.Format(SuKienThangTalk.GIFT_LACK, Fmt.Num(SuKienThang.GIFT_REQ), mo.Items[3 + i].Name, Fmt.Num(SuKienThang.GIFT_REQ - used));
+                string st = taken ? SuKienThangTalk.GIFT_DONE : ready ? string.Format(SuKienThangTalk.GIFT_READY, Fmt.Num(at), mo.Items[3 + k].Name)
+                    : string.Format(SuKienThangTalk.GIFT_LACK, Fmt.Num(at), mo.Items[3 + k].Name, Fmt.Num(at - used));
                 mid.Add(Note(st, false, ready)); r.Add(mid);
                 var b = UiArt.Gold(taken ? SuKienThangTalk.GIFT_BTN_DONE : SuKienThangTalk.GIFT_BTN, () => SktDo(() => g.SktGift(i), () => g.SktGiftWhy(i), g), 40, 14);
                 b.style.width = doc ? 160 : 250; b.style.opacity = ready ? 1 : 0.45f; r.Add(b);
@@ -320,13 +324,24 @@ namespace LacKiem.Runtime
             var o = new VisualElement { pickingMode = PickingMode.Ignore }; o.style.width = o.style.height = size; o.style.flexShrink = 0;
             o.style.backgroundColor = C("#0b0807"); Border(o, border ?? "#5a4326", 1); Radius(o, 4);
             if (a.Ph > 0) { var t = ItemArt.Get("diem_phong_hoa", size <= 64); if (t != null) { o.style.backgroundImage = new StyleBackground(t); o.style.unityBackgroundScaleMode = ScaleMode.ScaleToFit; } SktCorner(o, Short(a.Ph)); }
-            else if (a.Exp > 0) { var t = ItemArt.KinhNghiem(size <= 64); if (t != null) { o.style.backgroundImage = new StyleBackground(t); o.style.unityBackgroundScaleMode = ScaleMode.ScaleToFit; } SktCorner(o, a.Exp >= 1e6 ? Fmt.Num(a.Exp / 1e6) + "tr" : Short(a.Exp)); }
+            else if (a.Exp > 0) { var t = ItemArt.KinhNghiem(size <= 64); if (t != null) { o.style.backgroundImage = new StyleBackground(t); o.style.unityBackgroundScaleMode = ScaleMode.ScaleToFit; } SktCorner(o, ExpShort(a.Exp)); }
             else if (a.Money > 0) { var s = UiIcons.Seal("qua", size - 10); s.pickingMode = PickingMode.Ignore; o.Add(s); SktCorner(o, Short(a.Money / Economy.DONG_PER_VANG) + "v"); }
             else { var s = UiIcons.Seal("qua", size - 10); s.pickingMode = PickingMode.Ignore; o.Add(s); SktCorner(o, Short(a.Fame + a.Sumon + a.Merit)); }
             if (dim) o.style.opacity = 0.5f;
             return o;
         }
 
+        /// <summary>Số kinh nghiệm ở góc ô: từ một tỉ ghi "2,1 tỉ", từ một triệu ghi "100tr"</summary>
+        static string ExpShort(double v) =>
+            v >= 1e9 ? (Math.Floor(v / 1e8) / 10).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture).Replace('.', ',') + " tỉ"
+            : v >= 1e6 ? Fmt.Num(v / 1e6) + "tr" : Short(v);
+        /// <summary>Chữ mọi dòng thưởng của một mốc bánh C (một mốc có thể có nhiều dòng cùng At), nối bằng dấu phẩy</summary>
+        public static string SktMilestoneText(double at)
+        {
+            var p = new List<string>();
+            foreach (var ms in SuKienThang.MILESTONES) if (ms.At == at) { var t = SktAwardText(ms.A); if (t != "") p.Add(t); }
+            return string.Join(", ", p);
+        }
         /// <summary>Chữ một dòng thưởng: số và tên món, hay số điểm</summary>
         public static string SktAwardText(SktAward a)
         {

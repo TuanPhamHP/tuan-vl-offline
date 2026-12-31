@@ -52,7 +52,8 @@ namespace LacKiem.Tests
             Assert.IsFalse(SuKienThang.DROP1.Any(d => d.Name.StartsWith("Quân Công")) || SuKienThang.DROP2.Any(d => d.Name.StartsWith("Quân Công") || d.Name.StartsWith("Bánh ít") || d.Name.StartsWith("Thất Hoa")));
             Assert.AreEqual(4, SuKienThang.AWARD2.Count(a => LatVat.TntOf(a.Id) >= 5));
             Assert.IsTrue(SuKienThang.AWARD2.Any(a => a.Id == LatVat.BANH_NGAI && a.Jx2 == "2/1/1123"));
-            CollectionAssert.AreEqual(new double[] { 10, 50, 300, 600 }, SuKienThang.MILESTONES.Where(m => LatVat.QcOf(m.A.Id) > 0).Select(m => m.At).ToArray());
+            // Mốc 5.000 (3 Quân Công Vinh Dự) thêm ngày 31/12/2026
+            CollectionAssert.AreEqual(new double[] { 10, 50, 300, 600, 5000 }, SuKienThang.MILESTONES.Where(m => LatVat.QcOf(m.A.Id) > 0).Select(m => m.At).ToArray());
             Assert.IsTrue(SuKienThang.MILESTONES.Select(m => m.At).SequenceEqual(SuKienThang.MILESTONES.Select(m => m.At).OrderBy(x => x)));
             Assert.IsTrue(TuiQua.ITEMS.Any(x => x.Id == LatVat.MANH_NGUA) && !TuiQua.DROPPED.Any(d => d.Name == "Mảnh Thú Cưỡi"));
             Assert.AreEqual(TuiQua.ITEM_TOTAL, TuiQua.ITEMS.Sum(x => x.W) + TuiQua.DROPPED.Sum(d => d.W), 1e-9);

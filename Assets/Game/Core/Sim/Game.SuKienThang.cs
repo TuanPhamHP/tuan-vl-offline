@@ -1,6 +1,6 @@
 // Sự kiện tháng (Data/SuKienThang.cs, docs/thiet-ke/su-kien-thang.md): hộp nhận từ hoạt động (số server nhân SuKienThang.BOX_MUL), mở ra
 // nguyên liệu của tháng; ở Liên Chi (Biện Kinh) đổi bánh A, B, C; dùng bánh cho kinh nghiệm quy đổi, một lần rút bảng thưởng, quà theo mốc bánh C
-// và quà khi đủ 2.000 bánh A, B. Sang tháng (GMT+7) thì thu hồi hộp, nguyên liệu, bánh của tháng khác và đặt lại số đã dùng. Mọi số ở c.Mats nên
+// và quà khi đủ 2.000, 5.000 bánh A, B. Sang tháng (GMT+7) thì thu hồi hộp, nguyên liệu, bánh của tháng khác và đặt lại số đã dùng. Mọi số ở c.Mats nên
 // không đổi hình dạng save; gieo bằng RNG riêng, không đụng chuỗi ngẫu nhiên chiến đấu.
 using System;
 using System.Collections.Generic;
@@ -79,21 +79,25 @@ namespace LacKiem.Sim
         /// <summary>Chỉ cho test, công cụ chụp: nhận hộp như một hoạt động (n hộp của server)</summary>
         public double SktTestGive(double n) => SktGive(n, "Thử");
 
-        /// <summary>Mở tối đa max hộp: mỗi hộp rút một lần nguyên liệu 1, 2, 3 (40, 40, 20%), mỗi lần 5 tới 20 cái, không khóa. Trả dòng kết quả hay null</summary>
+        /// <summary>
+        /// Mở tối đa max hộp: mỗi hộp rút một lần nguyên liệu 1, 2, 3 (39, 39, 19%, mỗi lần 5 tới 20 cái) hay Ngọc Lười (3%, 2 tới 6 viên), không
+        /// khóa. Trả dòng kết quả hay null
+        /// </summary>
         public string SktOpen(double max = 1)
         {
             if (SktExpire()) return null;
             if (GoodsAll(SuKienThang.HOP) < 1 || max < 1) return null;
-            var mo = SktNow; var rng = SktRng; var got = new double[3]; double boxes = 0;
+            var mo = SktNow; var rng = SktRng; var p = SuKienThang.BOX_P; var got = new double[p.Length]; double boxes = 0;
             while (boxes < max && GoodsAll(SuKienThang.HOP) >= 1)
             {
                 TakeGoods(SuKienThang.HOP, 1); boxes++;
-                double r = rng.Next(); int i = r < SuKienThang.BOX_P[0] ? 0 : r < SuKienThang.BOX_P[0] + SuKienThang.BOX_P[1] ? 1 : 2;
-                double n = rng.Int(SuKienThang.BOX_LO, SuKienThang.BOX_HI); got[i] += n;
-                var k = Shops.MatKey(mo.Mat(i + 1), false); C.Mats[k] = Math.Max(0, C.Mats[k]) + n;
+                double r = rng.Next(); int i = 0; while (i < p.Length - 1 && r >= p[i]) r -= p[i++];
+                bool tdn = i == 3;
+                double n = tdn ? rng.Int(SuKienThang.BOX_TDN_LO, SuKienThang.BOX_TDN_HI) : rng.Int(SuKienThang.BOX_LO, SuKienThang.BOX_HI); got[i] += n;
+                var k = Shops.MatKey(tdn ? SuKienThang.TDN : mo.Mat(i + 1), false); C.Mats[k] = Math.Max(0, C.Mats[k]) + n;
             }
             var parts = new List<string>();
-            for (int i = 0; i < 3; i++) if (got[i] > 0) parts.Add(Js.Num(got[i]) + " " + mo.Items[i].Name);
+            for (int i = 0; i < got.Length; i++) if (got[i] > 0) parts.Add(Js.Num(got[i]) + " " + (i == 3 ? SuKienThang.LOOKS[SuKienThang.TDN].Name : mo.Items[i].Name));
             string text = $"Mở {Js.Grp(boxes)} {SuKienThang.LOOKS[SuKienThang.HOP].Name}: được {string.Join(", ", parts)}.";
             Log(text, "good"); SktLastText = text; Rev++; return text;
         }
@@ -214,12 +218,13 @@ namespace LacKiem.Sim
                 double x = SuKienThang.Xp(kind == 2 ? SuKienThang.EXP_C : SuKienThang.EXP_AB, C.Lvl); if (x > 0) { RewardXp(x); s.Xp += x; }
                 SktGiveAward(SktRoll(kind == 2 ? SuKienThang.AWARD2 : SuKienThang.AWARD1, rng.Next()), s, mo.Items[3 + kind].Name);
                 if (kind == 2)
+                {
+                    // Một mốc có thể có nhiều dòng (cùng At): trao hết, ghi nhật ký một lần
+                    bool hit = false;
                     foreach (var ms in SuKienThang.MILESTONES)
-                        if (ms.At == SktUsed(2))
-                        {
-                            SktGiveAward(ms.A, s, "Mốc " + Js.Grp(ms.At));
-                            Log($"Đã dùng {Js.Grp(ms.At)} {mo.Items[5].Name}: nhận quà mốc.", "good");
-                        }
+                        if (ms.At == SktUsed(2)) { SktGiveAward(ms.A, s, "Mốc " + Js.Grp(ms.At)); hit = true; }
+                    if (hit) Log($"Đã dùng {Js.Grp(SktUsed(2))} {mo.Items[5].Name}: nhận quà mốc.", "good");
+                }
             }
             string text = $"Dùng {Js.Grp(s.N)} {mo.Items[3 + kind].Name}: được {s.Text()}.";
             // Đốt pháo hoa thứ Năm tới Chủ nhật của server tính theo bánh dùng trong ngày: Võ Lâm Bảo Hạp (Game.NgoiSao.cs)
@@ -233,15 +238,22 @@ namespace LacKiem.Sim
             return null;
         }
 
-        /// <summary>Tháng này đã nhận quà dùng đủ 2.000 bánh A (i 0) hay B (i 1) chưa</summary>
-        public bool SktGiftTaken(int i) => C.Mats != null && i >= 0 && i <= 1 && ((int)Math.Max(0, C.Mats[SuKienThang.K_GIFT]) & (1 << i)) != 0;
-        /// <summary>Vì sao chưa nhận được quà dùng đủ 2.000 bánh A (i 0) hay B (i 1); null là được</summary>
+        /// <summary>Tháng này đã nhận quà i của SuKienThang.GIFTS chưa (0, 1: đủ 2.000 bánh A, B; 2, 3: đủ 5.000 bánh A, B)</summary>
+        public bool SktGiftTaken(int i) => C.Mats != null && i >= 0 && i < SuKienThang.GIFTS.Length && ((int)Math.Max(0, C.Mats[SuKienThang.K_GIFT]) & (1 << i)) != 0;
+        /// <summary>Quà i đã đủ số bánh đã dùng và chưa nhận (không xét đứng gần Liên Chi)</summary>
+        public bool SktGiftReady(int i) => i >= 0 && i < SuKienThang.GIFTS.Length && !SktGiftTaken(i) && SktUsed(SuKienThang.GiftKind(i)) >= SuKienThang.GIFT_AT[i];
+        /// <summary>Quà đầu tiên chờ nhận theo thứ tự GIFTS, −1 khi không có</summary>
+        public int SktGiftNext() { for (int i = 0; i < SuKienThang.GIFTS.Length; i++) if (SktGiftReady(i)) return i; return -1; }
+        /// <summary>Số quà chờ nhận</summary>
+        public int SktGiftsWaiting() { int n = 0; for (int i = 0; i < SuKienThang.GIFTS.Length; i++) if (SktGiftReady(i)) n++; return n; }
+        /// <summary>Vì sao chưa nhận được quà i của SuKienThang.GIFTS; null là được</summary>
         public string SktGiftWhy(int i)
         {
-            if (i < 0 || i > 1) return "Không có quà này.";
+            if (i < 0 || i >= SuKienThang.GIFTS.Length) return "Không có quà này.";
             if (!Near(SuKienThang.ROLE)) return "Phải đứng gần Liên Chi ở Biện Kinh.";
-            if (((int)Math.Max(0, C.Mats[SuKienThang.K_GIFT]) & (1 << i)) != 0) return "Tháng này đã nhận quà này rồi.";
-            return SktUsed(i) < SuKienThang.GIFT_REQ ? $"Cần dùng đủ {Js.Grp(SuKienThang.GIFT_REQ)} {SktNow.Items[3 + i].Name}." : null;
+            if (SktGiftTaken(i)) return "Tháng này đã nhận quà này rồi.";
+            int k = SuKienThang.GiftKind(i);
+            return SktUsed(k) < SuKienThang.GIFT_AT[i] ? $"Cần dùng đủ {Js.Grp(SuKienThang.GIFT_AT[i])} {SktNow.Items[3 + k].Name}." : null;
         }
         public bool SktGift(int i)
         {
@@ -249,7 +261,7 @@ namespace LacKiem.Sim
             var why = SktGiftWhy(i); if (why != null) { Log(why, "bad"); return false; }
             C.Mats[SuKienThang.K_GIFT] = (int)Math.Max(0, C.Mats[SuKienThang.K_GIFT]) | (1 << i);
             var s = new SktSum(); foreach (var a in SuKienThang.GIFTS[i]) SktGiveAward(a, s, "Quà sự kiện");
-            Log(SktLastText = $"Nhận quà dùng đủ {Js.Grp(SuKienThang.GIFT_REQ)} {SktNow.Items[3 + i].Name}: {s.Text()}.", "good");
+            Log(SktLastText = $"Nhận quà dùng đủ {Js.Grp(SuKienThang.GIFT_AT[i])} {SktNow.Items[3 + SuKienThang.GiftKind(i)].Name}: {s.Text()}.", "good");
             Rev++; return true;
         }
 

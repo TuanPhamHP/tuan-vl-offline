@@ -55,9 +55,12 @@ namespace LacKiem.Data
         public const double EX_M1 = 10, EX_M2 = 10, EX_TDN = 1, EX_M3 = 20, EX_AB_P = 0.5;
         /// <summary>Ba nút đổi của NPC (×1, ×10, ×100)</summary>
         public static readonly double[] EX_TIMES = { 1, 10, 100 };
-        /// <summary>Mở hộp: rút một lần nguyên liệu 1 (40%), 2 (40%), 3 (20%), mỗi lần random(5, 20) cái (monthlyEvent_DropMaterial)</summary>
-        public static readonly double[] BOX_P = { 0.4, 0.4, 0.2 };
-        public const int BOX_LO = 5, BOX_HI = 20;
+        /// <summary>
+        /// Mở hộp: rút một lần nguyên liệu 1, 2, 3 hay Ngọc Lười (monthlyEvent_DropMaterial). Server là nguyên liệu 1 (40%), 2 (40%), 3 (20%), mỗi
+        /// lần random(5, 20) cái; chủ dự án 31/12/2026 đổi thành 39, 39, 19% và 3% ra BOX_TDN_LO tới BOX_TDN_HI Ngọc Lười
+        /// </summary>
+        public static readonly double[] BOX_P = { 0.39, 0.39, 0.19, 0.03 };
+        public const int BOX_LO = 5, BOX_HI = 20, BOX_TDN_LO = 2, BOX_TDN_HI = 6;
         /// <summary>Chủ dự án 26/12/2026: giữ ngưỡng server, bù bằng số hộp mỗi nguồn nhân BOX_MUL</summary>
         public const double BOX_MUL = 3;
         /// <summary>Số hộp mỗi nguồn theo ksg_system_listener.lua (trước khi nhân BOX_MUL)</summary>
@@ -163,7 +166,10 @@ namespace LacKiem.Data
         /// <summary>
         /// Mốc dùng bánh C (_g_monthlyEvent_AwardAccumulate): trao khi số đã dùng bằng đúng mốc. Giữ mốc có món game đã có; mốc 100 (Kinh Nghiệm
         /// Đơn-Cao), 1.200 (Cổ Phổ), 2.500 (Thẻ Ngoại Trang Chí Tôn), 3.000 (Khôi Lỗi Cơ Quan Nhân), 5.000 (Nguyệt Phách) bỏ; mốc 1.600 (3 Thần Tài
-        /// Bảo Rương) mở lại ngày 27/12/2026. Mốc 10, 50, 300, 600 mỗi mốc 2 Quân Công Chương, Đại, Huy Hoàng, Vinh Dự (Data/LatVat.cs), hạn 7 ngày bỏ
+        /// Bảo Rương) mở lại ngày 27/12/2026. Mốc 10, 50, 300, 600 mỗi mốc 2 Quân Công Chương, Đại, Huy Hoàng, Vinh Dự (Data/LatVat.cs), hạn 7 ngày bỏ.
+        /// Một mốc có nhiều dòng thì mỗi dòng một phần tử cùng At. Chủ dự án 31/12/2026: mốc 2.000 thêm 4 tỉ kinh nghiệm, 200 Thái Dịch Hỗn Nguyên
+        /// Công Đồ; thêm mốc 5.000 (lần dùng cuối của tháng) 12 tỉ kinh nghiệm, 3 Quân Công Vinh Dự, 1.000 Thái Dịch Hỗn Nguyên Công Đồ. Kinh nghiệm
+        /// cộng thẳng như quà ở GIFTS
         /// </summary>
         public static readonly (double At, SktAward A)[] MILESTONES =
         {
@@ -171,23 +177,33 @@ namespace LacKiem.Data
             (200, new SktAward { Ph = 2000 }), (300, new SktAward { Id = LatVat.QC_HH, N = 2 }), (400, new SktAward { Id = "manh_mat_tich", N = 300 }), (500, new SktAward { Id = TrangBiBoCt.TTTT, N = 2 }),
             (600, new SktAward { Id = LatVat.QC_VD, N = 2 }), (800, new SktAward { Id = MonPhoBan.DAI_DINH_HON }), (1600, new SktAward { Id = HoangKim.THAN_TAI, N = 3 }),
             (1800, new SktAward { Id = TrangBiBo.HPL, N = 2 }),
-            (2000, new SktAward { Id = TrangBiBo.KIM, N = 2, News = true }), (2200, new SktAward { Id = TrangBiBo.CANG, N = 2, News = true }),
+            (2000, new SktAward { Id = TrangBiBo.KIM, N = 2, News = true }), (2000, new SktAward { Exp = 4e9 }), (2000, new SktAward { Id = ThaiDich.DO, N = 200 }),
+            (2200, new SktAward { Id = TrangBiBo.CANG, N = 2, News = true }),
             (4000, new SktAward { Id = TrangBiBo.HPL, N = 3, News = true }),
+            (5000, new SktAward { Exp = 12e9 }), (5000, new SktAward { Id = LatVat.QC_VD, N = 3 }), (5000, new SktAward { Id = ThaiDich.DO, N = 1000 }),
         };
         /// <summary>
-        /// Quà khi đã dùng GIFT_REQ bánh A (Gift1) hay bánh B (Gift2), mỗi tháng nhận một lần ở Liên Chi. Chủ dự án đặt lại ngày 28/12/2026 (thay quà
-        /// server): bánh A cho 500 danh vọng, 500 điểm sư môn, 500 vàng, 3.000 điểm Phong Hoa, 100 triệu kinh nghiệm, 10 Quân Công Huy Hoàng; bánh B
-        /// cho 1 Thiên Môn Kim Lệnh, 1 Thiên Cang Lệnh, 100 triệu kinh nghiệm
+        /// Quà theo số bánh A, B đã dùng, mỗi quà mỗi tháng nhận một lần ở Liên Chi: quà i là của bánh GiftKind(i) (0 A, 1 B), nhận khi đã dùng
+        /// GIFT_AT[i] cái. Chủ dự án đặt lại ngày 28/12/2026 (thay quà server): đủ 2.000 bánh A cho 500 danh vọng, 500 điểm sư môn, 500 vàng, 3.000
+        /// điểm Phong Hoa, 100 triệu kinh nghiệm, 10 Quân Công Huy Hoàng; đủ 2.000 bánh B cho 1 Thiên Môn Kim Lệnh, 1 Thiên Cang Lệnh, 100 triệu kinh
+        /// nghiệm. Ngày 31/12/2026 quà 2.000 mỗi loại thêm 2 tỉ kinh nghiệm (gộp vào dòng kinh nghiệm) và 100 Thái Dịch Hỗn Nguyên Công Đồ; thêm quà
+        /// 5.000 mỗi loại: 6 tỉ kinh nghiệm, 3 Quân Công Vinh Dự, 500 Thái Dịch Hỗn Nguyên Công Đồ
         /// </summary>
         public static readonly SktAward[][] GIFTS =
         {
             new[] { new SktAward { Fame = 500 }, new SktAward { Sumon = 500 }, new SktAward { Money = Economy.Vang(500) }, new SktAward { Ph = 3000 },
-                new SktAward { Exp = 100e6 }, new SktAward { Id = LatVat.QC_HH, N = 10 } },
-            new[] { new SktAward { Id = TrangBiBo.KIM }, new SktAward { Id = TrangBiBo.CANG }, new SktAward { Exp = 100e6 } },
+                new SktAward { Exp = 100e6 + 2e9 }, new SktAward { Id = LatVat.QC_HH, N = 10 }, new SktAward { Id = ThaiDich.DO, N = 100 } },
+            new[] { new SktAward { Id = TrangBiBo.KIM }, new SktAward { Id = TrangBiBo.CANG }, new SktAward { Exp = 100e6 + 2e9 }, new SktAward { Id = ThaiDich.DO, N = 100 } },
+            new[] { new SktAward { Exp = 6e9 }, new SktAward { Id = LatVat.QC_VD, N = 3 }, new SktAward { Id = ThaiDich.DO, N = 500 } },
+            new[] { new SktAward { Exp = 6e9 }, new SktAward { Id = LatVat.QC_VD, N = 3 }, new SktAward { Id = ThaiDich.DO, N = 500 } },
         };
+        /// <summary>Mốc số bánh đã dùng của từng quà ở GIFTS</summary>
+        public static readonly double[] GIFT_AT = { GIFT_REQ, GIFT_REQ, MAX_USE, MAX_USE };
+        /// <summary>Loại bánh của quà i ở GIFTS: 0 bánh A, 1 bánh B</summary>
+        public static int GiftKind(int i) => i % 2;
 
         /* ---------- Lưu ở c.Mats ---------- */
-        /// <summary>Tháng đang ghi (năm × 12 + tháng), số bánh A, B, C đã dùng, cờ quà (bit 1 Gift1, bit 2 Gift2)</summary>
+        /// <summary>Tháng đang ghi (năm × 12 + tháng), số bánh A, B, C đã dùng, cờ quà (bit 1 &lt;&lt; i là đã nhận quà i của GIFTS)</summary>
         public const string K_VER = "skt_ver", K_A = "skt_dung_a", K_B = "skt_dung_b", K_C = "skt_dung_c", K_GIFT = "skt_qua";
 
         /* ---------- Món hàng ---------- */
@@ -222,7 +238,10 @@ namespace LacKiem.Data
         /// <summary>Dòng công dụng ở thẻ món (Shops.UseLine); null khi không phải món của sự kiện</summary>
         public static string UseLine(string id)
         {
-            if (id == HOP) return "Dùng: nhận 5 tới 20 nguyên liệu 1, 2 (40% mỗi loại) hay 3 (20%) của sự kiện tháng đang chạy. Hộp của tháng trước bị thu hồi khi sang tháng.";
+            static string Pct(double p) => Js.Num(System.Math.Round(p * 100));
+            if (id == HOP)
+                return $"Dùng: nhận {BOX_LO} tới {BOX_HI} nguyên liệu 1, 2 ({Pct(BOX_P[0])}% mỗi loại) hay 3 ({Pct(BOX_P[2])}%) của sự kiện tháng đang chạy, "
+                    + $"hoặc {BOX_TDN_LO} tới {BOX_TDN_HI} {LOOKS[TDN].Name} ({Pct(BOX_P[3])}%). Hộp của tháng trước bị thu hồi khi sang tháng.";
             if (id == TDN) return $"Đổi bánh sự kiện ở Liên Chi (Biện Kinh): mỗi bánh thường cần {Js.Grp(EX_TDN)} viên.";
             int mo = MonthOfItem(id); if (mo == 0) return null;
             var m = Month(mo); int i = System.Array.FindIndex(m.Items, x => x.Id == id);

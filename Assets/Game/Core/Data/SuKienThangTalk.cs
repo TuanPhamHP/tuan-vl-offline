@@ -46,7 +46,7 @@ namespace LacKiem.Data
             NEXT_C_CAP = "Dùng đủ {0} {1} rồi. Tháng này Liên Chi phải công nhận thiếu hiệp ăn khỏe.";
 
         /// <summary>Khu Mở hộp (mục 2.3)</summary>
-        public const string BOX_HAVE = "Mỗi hộp ra một loại nguyên liệu. Đang có {0} {1}, {2} {3}, {4} {5}.",
+        public const string BOX_HAVE = "Mỗi hộp ra một loại nguyên liệu. Đang có {0} {1}, {2} {3}, {4} {5}, {6} {7}.",
             BOX_EMPTY = "Hết hộp rồi. Đi phó bản, việc sư môn, chiến trường, boss, trồng cây hay online đủ giờ đều được nhét hộp.",
             BOX_OPEN1 = "Mở 1", BOX_OPEN_ALL = "Mở hết {0}", BOX_WHERE = "Xem chỗ kiếm";
         /// <summary>Khu Đổi bánh (mục 2.3)</summary>
