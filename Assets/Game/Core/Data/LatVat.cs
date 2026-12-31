@@ -190,7 +190,7 @@ namespace LacKiem.Data
                 + (q <= 3 ? $" Dùng: 1 Chương, 1 Đại, 1 Huy Hoàng và {Js.Grp(VD_VANG)} vàng đổi 1 Vinh Dự." : "");
             if (id == MANH_NGUA) return $"Dùng: {Js.Grp(Mounts.UPGRADE_COST)} mảnh nâng con vĩnh viễn ở ô thú cưỡi lên bản Đẹp (tốc chạy 140%).";
             if (id == PHU) return "Kênh Thế giới của khung chat hiện không tốn phù chỉ; bán cho tiệm được.";
-            if (NtLv(id) > 0) return $"Dùng: cộng 1 lượt Hào Thạch cấp {NtLv(id)} vào Tụ Linh Đỉnh (lấy viên ở thẻ Tụ Linh Đỉnh trong Túi đồ).";
+            if (NtLv(id) > 0) return $"Dùng: cộng 1 lượt Linh thạch (Khảm) cấp {NtLv(id)} vào Tụ Linh Đỉnh (lấy viên ở thẻ Tụ Linh Đỉnh trong Túi đồ).";
             return null;
         }
     }

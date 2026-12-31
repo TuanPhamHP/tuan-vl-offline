@@ -100,6 +100,9 @@ namespace LacKiem.Data
             [SatKhi.DAU_HON] = P(SatKhi.DAU_HON_LST),
             // Sư môn mật thất lệnh (2,0,1048, vật phẩm thu phí item_billing của server, không có giá xu): giá đề xuất, chờ duyệt
             [MatThat.LENH] = P(10, true),
+            // Túi Linh thạch tự chọn cấp 1 tới 7: 3, 8, 25, 70, 150, 400, 750 linh thạch (chủ dự án chốt 31/12/2026, BatQuai.TC_LST); Ngự Các khóa theo LSK_RATE
+            [BatQuai.TC_BAG[0]] = P(BatQuai.TC_LST[0]), [BatQuai.TC_BAG[1]] = P(BatQuai.TC_LST[1]), [BatQuai.TC_BAG[2]] = P(BatQuai.TC_LST[2]), [BatQuai.TC_BAG[3]] = P(BatQuai.TC_LST[3]),
+            [BatQuai.TC_BAG[4]] = P(BatQuai.TC_LST[4]), [BatQuai.TC_BAG[5]] = P(BatQuai.TC_LST[5]), [BatQuai.TC_BAG[6]] = P(BatQuai.TC_LST[6]),
         };
 
         static ShopGood[] Stock(double rate, params string[] ids)
@@ -182,6 +185,8 @@ namespace LacKiem.Data
             BatQuai.XICH_THIET,
             // Bát Quái vòng 4: Thiên Cơ Toàn (ib.txt dòng 42), Thiên Cơ đồ, Túi Bảo Thạch, Vạn Bảo đồ (server không bán, không có nguồn trong game)
             BatQuai.THIEN_CO_TOAN, BatQuai.THIEN_CO_DO, BatQuai.TUI_BAO_THACH, BatQuai.VAN_BAO_DO,
+            // Túi Linh thạch tự chọn cấp 1 tới 7 (chủ dự án chốt 31/12/2026), bày đầu mục Linh Khí trước các phôi
+            BatQuai.TC_BAG[0], BatQuai.TC_BAG[1], BatQuai.TC_BAG[2], BatQuai.TC_BAG[3], BatQuai.TC_BAG[4], BatQuai.TC_BAG[5], BatQuai.TC_BAG[6],
             BatQuai.PHOI[0].Id, BatQuai.PHOI[1].Id, BatQuai.PHOI[2].Id, BatQuai.PHOI[3].Id, BatQuai.PHOI[4].Id, BatQuai.PHOI[5].Id, BatQuai.PHOI[6].Id, BatQuai.PHOI[7].Id,
             BatQuai.PHOI[8].Id, BatQuai.PHOI[9].Id, BatQuai.PHOI[10].Id, BatQuai.PHOI[11].Id, BatQuai.PHOI[12].Id, BatQuai.PHOI[13].Id, BatQuai.PHOI[14].Id,
             BatQuai.PHOI_LE[0], BatQuai.PHOI_LE[1], BatQuai.PHOI_LE[2], BatQuai.PHOI_LE[3], BatQuai.PHOI_LE[4], BatQuai.PHOI_LE[5], BatQuai.PHOI_LE[6], BatQuai.PHOI_LE[7],
@@ -302,14 +307,14 @@ namespace LacKiem.Data
         /// mục đang có hàng
         /// </summary>
         public static readonly string[] NGU_CAC_TABS = { "Lạc Viên", "Bảo Đường", "Cửu Huyền", "Kỳ Trân Các", LINH_KHI, "Thông Thiên", "Quân Cơ", "Bách Thú", "Tình Duyên", "Thái Hoa", "Nhiệm vụ" };
-        /// <summary>Mục Ngự Các của phôi Thiên Địa Huyền Hoàng linh khí 120, 119 (BatQuai.PHOI, PHOI_LE)</summary>
+        /// <summary>Mục Ngự Các của phôi Thiên Địa Huyền Hoàng linh khí 120, 119 (BatQuai.PHOI, PHOI_LE) và Túi Linh thạch tự chọn (BatQuai.TC_BAG)</summary>
         public const string LINH_KHI = "Linh Khí";
         /// <summary>
         /// Mục của Ngự Các mà món nằm trong (tab ở bảng Ngự Các, dòng "Mục" trên thẻ món): theo mục JX2 bày món đó; Anh Hùng Thiếp JX2 không
         /// bán ở Ngự Các thì vào Thông Thiên cùng các loại thiệp, lệnh thư; phôi linh khí khảm Bát Quái vào mục Linh Khí, vật liệu Bát Quái vẫn ở
         /// Kỳ Trân Các; món lạ vào Lạc Viên
         /// </summary>
-        public static string NguCacTab(string id) => BatQuai.IsPhoi(id) ? LINH_KHI : PotBags.IsGoods(id) ? "Thái Hoa" : UyThac.IsGoods(id) ? "Bảo Đường" : System.Array.IndexOf(NGU_CAC_QUEST, id) >= 0 ? "Nhiệm vụ" : LatVat.QcOf(id) > 0 ? "Quân Cơ" : id == ThoiTrang.HL_Y || id == ThoiTrang.HL_TS || id == ThoiTrang.HL_CH ? "Tình Duyên" : ThoiTrang.Xu(id) > 0 ? "Kỳ Trân Các" : id == KimXa.BAG || id == VanSuc.LUU_KIM || id == VanSuc.THIEN_VAN || MonPhoBan.IsGoods(id) || BatQuai.IsGoods(id) ? "Kỳ Trân Các" : id.StartsWith("hat_") ? "Lạc Viên" : id == Economy.PILL || id == Economy.PILL_DAI || id == GiangHo.PK_PILL ? "Bảo Đường"
+        public static string NguCacTab(string id) => BatQuai.IsPhoi(id) || BatQuai.TcLv(id) > 0 ? LINH_KHI : PotBags.IsGoods(id) ? "Thái Hoa" : UyThac.IsGoods(id) ? "Bảo Đường" : System.Array.IndexOf(NGU_CAC_QUEST, id) >= 0 ? "Nhiệm vụ" : LatVat.QcOf(id) > 0 ? "Quân Cơ" : id == ThoiTrang.HL_Y || id == ThoiTrang.HL_TS || id == ThoiTrang.HL_CH ? "Tình Duyên" : ThoiTrang.Xu(id) > 0 ? "Kỳ Trân Các" : id == KimXa.BAG || id == VanSuc.LUU_KIM || id == VanSuc.THIEN_VAN || MonPhoBan.IsGoods(id) || BatQuai.IsGoods(id) ? "Kỳ Trân Các" : id.StartsWith("hat_") ? "Lạc Viên" : id == Economy.PILL || id == Economy.PILL_DAI || id == GiangHo.PK_PILL ? "Bảo Đường"
             : id.Contains("luan_hoi") || IsMatTich(id) ? "Cửu Huyền" : id == "mo_rong_ruong" || id == BAG_EXT_ITEM || id == TangKiem.TICKET || id == ThongThien.TTL || id == ThaiDich.HOP || id == ThaiDich.RUONG ? "Thông Thiên" : Mounts.Get(id) != null ? "Bách Thú" : "Lạc Viên";
 
         /// <summary>Giá một món ở Ngự Các tính bằng linh thạch thường (giá xu JX2 × 2, không có thì theo bảng PRICE); 0 nếu không bán</summary>

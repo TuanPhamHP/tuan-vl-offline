@@ -162,12 +162,12 @@ namespace LacKiem.Sim
             }
             Emit(new QuestEvent()); Rev++;
         }
-        /// <summary>Một lượt Hào Thạch cấp ngẫu nhiên theo cấp người chơi vào Tụ Linh Đỉnh (Game.BatQuai.cs); trên cấp 100 không có</summary>
+        /// <summary>Một lượt Linh thạch (Khảm) cấp ngẫu nhiên theo cấp người chơi vào Tụ Linh Đỉnh (Game.BatQuai.cs); trên cấp 100 không có</summary>
         void StStone()
         {
             var (lo, hi) = SatThu.LsRange(C.Lvl); if (lo <= 0) return;
             int lv = (int)StRngX.Int(lo, hi); BqAddLuot(lv, 1);
-            Log($"Bạn nhận được 1 viên cấp {lv} Hào Thạch, đã cho vào Tụ Linh Đỉnh.", "good"); Rev++;
+            Log($"Bạn nhận được 1 viên cấp {lv} Linh thạch (Khảm), đã cho vào Tụ Linh Đỉnh.", "good"); Rev++;
         }
         Actor StTimed(string key, double x, double y, string name, string kind, double life)
         {

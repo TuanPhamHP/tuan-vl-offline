@@ -302,7 +302,7 @@ namespace LacKiem.Sim
             SktGive(SuKienThang.SRC_CT * rate, "Thưởng chiến trường");
             // Chân khí Kinh mạch: trận chính Nhạn Môn Quan thua (hay hòa) 10, thắng 30 (AwardZhenQi_ZhanChang); chưa có cảnh giới thì không nhận
             KmGainQi(r > 0 ? KinhMach.QI_CT_WIN : KinhMach.QI_CT_LOSE, "Chiến trường Nhạn Môn Quan");
-            // Bát Quái: 1 Hào Thạch vào Tụ Linh Đỉnh theo cấp nhân vật (sign_up_primary_npc.lua; RNG riêng, Game.BatQuai.Rut.cs)
+            // Bát Quái: 1 Linh thạch (Khảm) vào Tụ Linh Đỉnh theo cấp nhân vật (sign_up_primary_npc.lua; RNG riêng, Game.BatQuai.Rut.cs)
             BqBattleLuot();
             double day = Economy.DayOf(c.Epoch), xp = 0;
             // Lần nhận thưởng đầu tiên trong ngày: kinh nghiệm trận nhân Quân Công Chương, rồi thêm 5.000.000 kinh nghiệm JX2 không nhân (get_all_award);

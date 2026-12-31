@@ -1,6 +1,6 @@
-// Linh Thạch Bát Quái vòng 1, 2 (Data/BatQuai.cs, docs/thiet-ke/bat-quai.md): Tụ Linh Đỉnh (lấy Hào Thạch ngẫu nhiên, đổi chỉ định, nâng lượt;
-// Công Dã tặng đỉnh; bỏ Hào Thạch không khóa ngược vào đỉnh do game thêm), nguồn lượt (Linh Thạch Nguyên Thạch, Linh Thạch bao cấp 7), khảm
-// Hào Thạch vào trang bị linh khí ở mọi nơi như chuột phải của JX2, kích hoạt món Bát Quái đang mặc ở Thần Du Chân Nhân từ cấp 70. Hiệu ứng viên lưu ở Item.Affix, hào ở Item.Hao, cờ kích hoạt ở
+// Linh Thạch Bát Quái vòng 1, 2 (Data/BatQuai.cs, docs/thiet-ke/bat-quai.md): Tụ Linh Đỉnh (lấy Linh thạch (Khảm) ngẫu nhiên, đổi chỉ định, nâng lượt;
+// Công Dã tặng đỉnh; bỏ Linh thạch (Khảm) không khóa ngược vào đỉnh do game thêm), nguồn lượt (Linh Thạch Nguyên Thạch, Linh Thạch bao cấp 7), khảm
+// Linh thạch (Khảm) vào trang bị linh khí ở mọi nơi như chuột phải của JX2, kích hoạt món Bát Quái đang mặc ở Thần Du Chân Nhân từ cấp 70. Hiệu ứng viên lưu ở Item.Affix, hào ở Item.Hao, cờ kích hoạt ở
 // Item.Kh (không tăng SAVE_V). RNG riêng. Auto không gọi các lệnh này.
 using System;
 using System.Collections.Generic;
@@ -23,7 +23,7 @@ namespace LacKiem.Sim
         /* ---------- Tụ Linh Đỉnh ---------- */
         /// <summary>Đang có Tụ Linh Đỉnh trong hành trang</summary>
         public bool BqHasDinh => GoodsAll(BatQuai.DINH) >= 1;
-        /// <summary>Số lượt Hào Thạch cấp lv trong Tụ Linh Đỉnh</summary>
+        /// <summary>Số lượt Linh thạch (Khảm) cấp lv trong Tụ Linh Đỉnh</summary>
         public double BqLuot(int lv) => lv >= 1 && lv <= 7 && C.Mats != null ? Math.Max(0, C.Mats[BatQuai.DinhKey(lv)]) : 0;
         void BqAddLuot(int lv, double n) { var k = BatQuai.DinhKey(lv); C.Mats[k] = Math.Max(0, C.Mats[k]) + n; }
         string BqDinhWhy() => BqHasDinh ? null : "Cần Tụ Linh Đỉnh trong hành trang (Công Dã ở Tương Dương, Dương Châu, Đại Lý tặng).";
@@ -60,7 +60,7 @@ namespace LacKiem.Sim
         {
             var w = BqDinhWhy(); if (w != null) return w;
             if (lv < 1 || lv > 7 || n < 1 || n != Math.Floor(n)) return "Số lượng không hợp lệ.";
-            return BqLuot(lv) < n ? (BqLuot(lv) <= 0 ? $"Hiện tại ngươi không có Hào Thạch cấp {lv} để ở chỗ ta." : $"Tụ Linh Đỉnh chỉ còn {Js.Grp(BqLuot(lv))} lượt Hào Thạch cấp {lv}.") : null;
+            return BqLuot(lv) < n ? (BqLuot(lv) <= 0 ? $"Hiện tại ngươi không có Linh thạch (Khảm) cấp {lv} để ở chỗ ta." : $"Tụ Linh Đỉnh chỉ còn {Js.Grp(BqLuot(lv))} lượt Linh thạch (Khảm) cấp {lv}.") : null;
         }
         /// <summary>Lấy n viên cấp lv (confirm_give_lingshi): mỗi viên một mã dòng, ô, linh khí ngẫu nhiên; trả câu kết quả hay null</summary>
         public string BqTake(int lv, double n)
@@ -74,7 +74,7 @@ namespace LacKiem.Sim
                 if (names.Count < 5) names.Add(BqStoneName(row, lv, lk));
             }
             C.Mats[BatQuai.DinhKey(lv)] = BqLuot(lv) - got;
-            string text = $"Lấy ra {Js.Grp(got)} Hào Thạch cấp {lv}: {string.Join("; ", names)}" + (got > names.Count ? $" và {Js.Grp(got - names.Count)} viên khác." : ".");
+            string text = $"Lấy ra {Js.Grp(got)} Linh thạch (Khảm) cấp {lv}: {string.Join("; ", names)}" + (got > names.Count ? $" và {Js.Grp(got - names.Count)} viên khác." : ".");
             BqLog(text); Rev++; return text;
         }
         /// <summary>Tên ngắn của viên cho nhật ký: Âm, Dương, linh khí, thuộc tính, vị trí</summary>
@@ -85,9 +85,9 @@ namespace LacKiem.Sim
         public string BqPickWhy(int lv, int part, int id)
         {
             var w = BqDinhWhy(); if (w != null) return w;
-            if (lv < 1 || lv > BatQuai.PICK_MAX) return $"Chỉ đổi chỉ định được Hào Thạch cấp 1 tới {BatQuai.PICK_MAX}.";
+            if (lv < 1 || lv > BatQuai.PICK_MAX) return $"Chỉ đổi chỉ định được Linh thạch (Khảm) cấp 1 tới {BatQuai.PICK_MAX}.";
             var row = BatQuai.Row(id, part); double cost = BatQuai.PickCost(row, lv);
-            if (!(cost > 0)) return "Không đổi được Hào Thạch này.";
+            if (!(cost > 0)) return "Không đổi được Linh thạch (Khảm) này.";
             return BqLuot(lv) < cost ? $"Bạn không đủ số lần ngẫu nhiên để đổi lấy loại đá bạn cần: cần {Js.Grp(cost)} lượt cấp {lv}, đang có {Js.Grp(BqLuot(lv))}." : null;
         }
         /// <summary>Đổi chỉ định (give_lingshi_zhiding): trừ cấp × tỉ trọng lượt cùng cấp, được một viên đúng thuộc tính và ô, linh khí ngẫu nhiên</summary>
@@ -96,7 +96,7 @@ namespace LacKiem.Sim
             var why = BqPickWhy(lv, part, id); if (why != null) { Log(why, "bad"); return false; }
             var row = BatQuai.Row(id, part); double cost = BatQuai.PickCost(row, lv), lk = BqRollLk(row, lv);
             C.Mats[BatQuai.DinhKey(lv)] = BqLuot(lv) - cost; BqGiveStone(row, lv, lk);
-            BqLog($"Bạn nhận được Hào Thạch cấp {lv}: {BqStoneName(row, lv, lk)}, tốn {Js.Grp(cost)} lượt."); Rev++; return true;
+            BqLog($"Bạn nhận được Linh thạch (Khảm) cấp {lv}: {BqStoneName(row, lv, lk)}, tốn {Js.Grp(cost)} lượt."); Rev++; return true;
         }
 
         /// <summary>Vì sao chưa nâng được n lượt lên cấp lv + 1; null là được: có đỉnh, cấp 1..4, đủ UP_NEED × n lượt cấp lv</summary>
@@ -112,50 +112,50 @@ namespace LacKiem.Sim
         {
             var why = BqUpWhy(lv, n); if (why != null) { Log(why, "bad"); return false; }
             C.Mats[BatQuai.DinhKey(lv)] = BqLuot(lv) - BatQuai.UP_NEED[lv] * n; BqAddLuot(lv + 1, n);
-            BqLog($"Bạn nhận được {Js.Grp(n)} lượt Hào Thạch cấp {lv + 1}, có thể tách lấy từ Tụ Linh Đỉnh."); Rev++; return true;
+            BqLog($"Bạn nhận được {Js.Grp(n)} lượt Linh thạch (Khảm) cấp {lv + 1}, có thể tách lấy từ Tụ Linh Đỉnh."); Rev++; return true;
         }
 
-        /* ---------- Bỏ Hào Thạch ngược vào đỉnh (game thêm, chủ dự án 30/12/2026; jubaoping.lua không có) [Đ] ---------- */
+        /* ---------- Bỏ Linh thạch (Khảm) ngược vào đỉnh (game thêm, chủ dự án 30/12/2026; jubaoping.lua không có) [Đ] ---------- */
         /// <summary>
-        /// Vì sao chưa bỏ được n viên Hào Thạch key vào Tụ Linh Đỉnh; null là được: mang đỉnh, là Hào Thạch, đủ n viên không khóa trong hành trang
+        /// Vì sao chưa bỏ được n viên Linh thạch (Khảm) key vào Tụ Linh Đỉnh; null là được: mang đỉnh, là Linh thạch (Khảm), đủ n viên không khóa trong hành trang
         /// (viên đã khảm không tính). Khóa có tiền tố k_, hay chỉ còn viên khóa, thì từ chối vì viên lấy ra từ đỉnh luôn không khóa (BatQuai.PUT_LOCKED)
         /// </summary>
         public string BqPutWhy(string key, double n)
         {
             var w = BqDinhWhy(); if (w != null) return w;
-            var s = BatQuai.StoneOf(key); if (s == null) return "Không phải Hào Thạch.";
+            var s = BatQuai.StoneOf(key); if (s == null) return "Không phải Linh thạch (Khảm).";
             if (n < 1 || n != Math.Floor(n)) return "Số lượng không hợp lệ.";
             if (key.StartsWith(Shops.LOCK, StringComparison.Ordinal)) return BatQuai.PUT_LOCKED;
             double free = Math.Max(0, GoodsHave(key, false));
-            if (free < 1) return GoodsHave(key, true) >= 1 ? BatQuai.PUT_LOCKED : "Không có viên Hào Thạch này trong hành trang.";
+            if (free < 1) return GoodsHave(key, true) >= 1 ? BatQuai.PUT_LOCKED : "Không có viên Linh thạch (Khảm) này trong hành trang.";
             return free < n ? $"Chỉ có {Js.Grp(free)} viên không khóa." : null;
         }
-        /// <summary>Bỏ n viên Hào Thạch key (không khóa) vào đỉnh: viên mất, cộng n lượt Hào Thạch đúng cấp của viên [Đ]</summary>
+        /// <summary>Bỏ n viên Linh thạch (Khảm) key (không khóa) vào đỉnh: viên mất, cộng n lượt Linh thạch (Khảm) đúng cấp của viên [Đ]</summary>
         public bool BqPut(string key, double n)
         {
             var why = BqPutWhy(key, n); if (why != null) { Log(why, "bad"); return false; }
             var s = BatQuai.StoneOf(key); var k = Shops.MatKey(key, false);
             C.Mats[k] = C.Mats[k] - n; BqAddLuot(s.Lv, n);
-            BqLog($"Đã bỏ {Js.Grp(n)} Hào Thạch {BqStoneName(s.Row, s.Lv, s.Lk)} vào Tụ Linh Đỉnh, thêm {Js.Grp(n)} lượt Hào Thạch cấp {s.Lv}."); Rev++; return true;
+            BqLog($"Đã bỏ {Js.Grp(n)} Linh thạch (Khảm) {BqStoneName(s.Row, s.Lv, s.Lk)} vào Tụ Linh Đỉnh, thêm {Js.Grp(n)} lượt Linh thạch (Khảm) cấp {s.Lv}."); Rev++; return true;
         }
-        /// <summary>Số viên Hào Thạch cấp lv trong hành trang: không khóa (bỏ vào đỉnh được) hay khóa</summary>
+        /// <summary>Số viên Linh thạch (Khảm) cấp lv trong hành trang: không khóa (bỏ vào đỉnh được) hay khóa</summary>
         public double BqStoneCount(int lv, bool locked)
         {
             double n = 0;
             foreach (var k in BatQuai.BagOwned(C.Mats)) if (BatQuai.StoneOf(k).Lv == lv) n += Math.Max(0, GoodsHave(k, locked));
             return n;
         }
-        /// <summary>Vì sao chưa bỏ được n viên Hào Thạch cấp lv (không khóa, mọi thuộc tính) vào đỉnh; null là được</summary>
+        /// <summary>Vì sao chưa bỏ được n viên Linh thạch (Khảm) cấp lv (không khóa, mọi thuộc tính) vào đỉnh; null là được</summary>
         public string BqPutLvWhy(int lv, double n)
         {
             var w = BqDinhWhy(); if (w != null) return w;
             if (lv < 1 || lv > 7 || n < 1 || n != Math.Floor(n)) return "Số lượng không hợp lệ.";
             double free = BqStoneCount(lv, false);
-            if (free < 1) return BqStoneCount(lv, true) >= 1 ? BatQuai.PUT_LOCKED : $"Không có Hào Thạch cấp {lv} trong hành trang.";
-            return free < n ? $"Chỉ có {Js.Grp(free)} viên Hào Thạch cấp {lv} không khóa." : null;
+            if (free < 1) return BqStoneCount(lv, true) >= 1 ? BatQuai.PUT_LOCKED : $"Không có Linh thạch (Khảm) cấp {lv} trong hành trang.";
+            return free < n ? $"Chỉ có {Js.Grp(free)} viên Linh thạch (Khảm) cấp {lv} không khóa." : null;
         }
         /// <summary>
-        /// Bỏ n viên Hào Thạch cấp lv không khóa vào đỉnh (nút Bỏ 1, Bỏ hết theo cấp ở thẻ Tụ Linh Đỉnh): lấy viên theo thứ tự hành trang
+        /// Bỏ n viên Linh thạch (Khảm) cấp lv không khóa vào đỉnh (nút Bỏ 1, Bỏ hết theo cấp ở thẻ Tụ Linh Đỉnh): lấy viên theo thứ tự hành trang
         /// (BatQuai.BagOwned: ô, mã dòng, linh khí), cộng n lượt cấp lv, một dòng nhật ký [Đ]
         /// </summary>
         public bool BqPutLv(int lv, double n)
@@ -170,7 +170,7 @@ namespace LacKiem.Sim
                 C.Mats[k] = C.Mats[k] - take; left -= take;
             }
             BqAddLuot(lv, n);
-            BqLog($"Đã bỏ {Js.Grp(n)} Hào Thạch cấp {lv} vào Tụ Linh Đỉnh, thêm {Js.Grp(n)} lượt Hào Thạch cấp {lv}."); Rev++; return true;
+            BqLog($"Đã bỏ {Js.Grp(n)} Linh thạch (Khảm) cấp {lv} vào Tụ Linh Đỉnh, thêm {Js.Grp(n)} lượt Linh thạch (Khảm) cấp {lv}."); Rev++; return true;
         }
 
         /* ---------- Nguồn lượt: Linh Thạch Nguyên Thạch, Linh Thạch bao cấp 7 ---------- */
@@ -184,7 +184,7 @@ namespace LacKiem.Sim
             if (id == BatQuai.TUI_BAO_THACH || id == BatQuai.VAN_BAO_DO) return BqUseBag(id);
             int lv = BqSourceLv(id); if (lv <= 0 || BqSourceWhy(id) != null) return false;
             TakeGoods(id, 1); BqAddLuot(lv, 1);
-            BqLog($"Các hạ nhận được 1 viên cấp {lv} Hào Thạch, đã cho vào Tụ Linh Đỉnh."); Rev++; return true;
+            BqLog($"Các hạ nhận được 1 viên cấp {lv} Linh thạch (Khảm), đã cho vào Tụ Linh Đỉnh."); Rev++; return true;
         }
         /// <summary>
         /// Bỏ tối đa n món nguồn id vào đỉnh một lần (UseGoodsN gọi; nút Bỏ 1, Bỏ hết ở thẻ Tụ Linh Đỉnh, Dùng N ở thẻ viên): như BqUseSource lặp
@@ -195,18 +195,49 @@ namespace LacKiem.Sim
             int lv = BqSourceLv(id); double k = Math.Min(Math.Floor(n), Math.Floor(GoodsAll(id)));
             if (lv <= 0 || !(k >= 1)) return 0;
             TakeGoods(id, k); BqAddLuot(lv, k);
-            BqLog($"Các hạ nhận được {Js.Grp(k)} viên cấp {lv} Hào Thạch, đã cho vào Tụ Linh Đỉnh."); Rev++; return k;
+            BqLog($"Các hạ nhận được {Js.Grp(k)} viên cấp {lv} Linh thạch (Khảm), đã cho vào Tụ Linh Đỉnh."); Rev++; return k;
         }
 
         /// <summary>Vì sao chưa dùng được món Bát Quái id ở Túi đồ (UseGoodsWhy gọi); null là dùng được (chỉ Linh Thạch bao cấp 7)</summary>
         string BqUseGoodsWhy(string id)
         {
             if (id == BatQuai.BAO7 || id == BatQuai.TUI_BAO_THACH || id == BatQuai.VAN_BAO_DO) return BqSourceWhy(id);
-            if (id == BatQuai.DINH) return "Lấy Hào Thạch, đổi, nâng lượt ở thẻ Tụ Linh Đỉnh trong Túi đồ.";
+            if (id == BatQuai.DINH) return "Lấy Linh thạch (Khảm), đổi, nâng lượt ở thẻ Tụ Linh Đỉnh trong Túi đồ.";
+            if (BatQuai.TcLv(id) > 0) return "Chọn thuộc tính, vị trí, Âm hay Dương ở thẻ túi trong Túi đồ rồi bấm Lấy.";
             if (id == BatQuai.BAO_DIEN) return "Bảng tra bộ Bát Quái nằm ngay trên thẻ Bảo Điển trong Túi đồ.";
-            if (BatQuai.IsValueItem(id)) return "Vật thêm vào khi hợp bộ, tách bộ, rút Hào Thạch ở Công Dã (Tương Dương, Dương Châu, Đại Lý).";
-            if (BatQuai.IsNguyenThach(id) || id == BatQuai.THIEN_CO_TOAN || id == BatQuai.THIEN_CO_DO) return "Rút Hào Thạch ở Công Dã (Tương Dương, Dương Châu, Đại Lý).";
+            if (BatQuai.IsValueItem(id)) return "Vật thêm vào khi hợp bộ, tách bộ, rút Linh thạch (Khảm) ở Công Dã (Tương Dương, Dương Châu, Đại Lý).";
+            if (BatQuai.IsNguyenThach(id) || id == BatQuai.THIEN_CO_TOAN || id == BatQuai.THIEN_CO_DO) return "Rút Linh thạch (Khảm) ở Công Dã (Tương Dương, Dương Châu, Đại Lý).";
             return "Mang tới Thần Du Chân Nhân (Biện Kinh, Thành Đô, Tuyền Châu) để kích hoạt trang bị Bát Quái.";
+        }
+
+        /* ---------- Túi Linh thạch tự chọn (chủ dự án chốt 31/12/2026, server không có) [Đ] ---------- */
+        /// <summary>
+        /// Vì sao chưa mở được Túi Linh thạch tự chọn bag để lấy viên mã id, ô part, Âm hay Dương (yang); null là được: là túi tự chọn, có túi trong
+        /// hành trang, dòng có ở ô đó từ cấp tối thiểu tới cấp túi, khoảng linh khí của dòng ở cấp túi có số đúng chẵn lẻ
+        /// </summary>
+        public string BqTcWhy(string bag, int part, int id, bool yang)
+        {
+            int lv = BatQuai.TcLv(bag); if (lv <= 0) return "Không phải Túi Linh thạch tự chọn.";
+            if (GoodsAll(bag) < 1) return $"Không có {ItemLooks.Goods(bag)?.Name} trong hành trang.";
+            var row = BatQuai.Row(id, part);
+            if (row == null || !row.Has(lv) || lv < row.MinLv) return $"Thuộc tính này không có Linh thạch (Khảm) cấp {lv} ở vị trí {(part >= 0 && part < BatQuai.PART_NAME.Length ? BatQuai.PART_NAME[part] : "này")}.";
+            return BatQuai.LkCan(row, lv, yang) ? null : $"Thuộc tính này ở cấp {lv} không có viên {(yang ? "Dương" : "Âm")}.";
+        }
+        /// <summary>
+        /// Mở Túi Linh thạch tự chọn: trừ một túi (khóa trước), cho một viên đúng mã, ô, cấp túi; linh khí gieo đều trong các số đúng chẵn lẻ của
+        /// khoảng dòng ở cấp đó (RNG riêng của Bát Quái). Túi khóa thì viên khóa, như món mua ở Ngự Các khóa
+        /// </summary>
+        public bool BqTcOpen(string bag, int part, int id, bool yang)
+        {
+            var why = BqTcWhy(bag, part, id, yang); if (why != null) { Log(why, "bad"); return false; }
+            int lv = BatQuai.TcLv(bag); var row = BatQuai.Row(id, part);
+            bool locked = GoodsHave(bag, true) >= 1; TakeGoods(bag, 1);
+            double a = Math.Ceiling(row.LkMin[lv - 1]), b = Math.Floor(row.LkMax[lv - 1]);
+            if (BatQuai.Yang(a) != yang) a++;
+            if (BatQuai.Yang(b) != yang) b--;
+            double lk = a + 2 * BqRng.Int(0, (b - a) / 2);
+            var k = Shops.MatKey(BatQuai.StoneKey(row.Id, row.Part, lv, lk), locked); C.Mats[k] = Math.Max(0, C.Mats[k]) + 1;
+            BqLog($"Mở {ItemLooks.Goods(bag)?.Name}: nhận {BqStoneName(row, lv, lk)}{(locked ? " (khóa)" : "")}, đã cất vào hành trang."); Rev++; return true;
         }
 
         /* ---------- Phôi Thiên Địa Huyền Hoàng ---------- */
@@ -232,13 +263,13 @@ namespace LacKiem.Sim
         {
             var w = BqOwnWhy(it); if (w != null) return w;
             if (!BatQuai.Is(it)) return "Chỉ khảm được vào trang bị linh khí.";
-            if (BatQuai.HaoN(it) >= BatQuai.HAO) return "Trang bị đã khảm đủ ba Hào Thạch.";
-            var s = BatQuai.StoneOf(stone); if (s == null) return "Không phải Hào Thạch.";
+            if (BatQuai.HaoN(it) >= BatQuai.HAO) return "Trang bị đã khảm đủ ba Linh thạch (Khảm).";
+            var s = BatQuai.StoneOf(stone); if (s == null) return "Không phải Linh thạch (Khảm).";
             if (GoodsAll(stone) < 1) return $"Không có {ItemLooks.Goods(stone)?.Name} trong hành trang.";
             if (s.Part != BatQuai.PartOf(it.Slot)) return $"Vị trí có thể: {BatQuai.PART_NAME[s.Part]}.";
             double left = it.Lk.Value - BatQuai.LkSum(it);
             if (s.Lk > left) return $"Linh khí của viên ({Js.Num(s.Lk)}) vượt linh khí còn lại của trang bị ({Js.Num(left)}).";
-            if (it.Hao != null) foreach (var h in it.Hao) if (h.J == Js.Num(s.Id)) return "Không khảm được hai Hào Thạch cùng thuộc tính lên một trang bị.";
+            if (it.Hao != null) foreach (var h in it.Hao) if (h.J == Js.Num(s.Id)) return "Không khảm được hai Linh thạch (Khảm) cùng thuộc tính lên một trang bị.";
             return null;
         }
         /// <summary>

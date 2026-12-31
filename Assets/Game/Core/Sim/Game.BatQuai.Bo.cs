@@ -160,15 +160,15 @@ namespace LacKiem.Sim
         }
 
         /* ---------- Nguyệt Hoa ở Tụ Linh Đỉnh ---------- */
-        /// <summary>Vì sao chưa đổi được Nguyệt Hoa; null là được: có đỉnh, đủ 5 lượt Hào Thạch cấp 5 mỗi viên, hành trang còn chỗ khi chưa có Nguyệt Hoa</summary>
+        /// <summary>Vì sao chưa đổi được Nguyệt Hoa; null là được: có đỉnh, đủ 5 lượt Linh thạch (Khảm) cấp 5 mỗi viên, hành trang còn chỗ khi chưa có Nguyệt Hoa</summary>
         public string BqMoonWhy(double n = 1)
         {
             var w = BqDinhWhy(); if (w != null) return w;
             if (n < 1 || n != Math.Floor(n)) return "Số lượng không hợp lệ.";
-            if (BqLuot(BatQuai.NGUYET_HOA_LV) < BatQuai.NGUYET_HOA_NEED * n) return $"Cần {Js.Grp(BatQuai.NGUYET_HOA_NEED * n)} lượt Hào Thạch cấp {BatQuai.NGUYET_HOA_LV}, đang có {Js.Grp(BqLuot(BatQuai.NGUYET_HOA_LV))}.";
+            if (BqLuot(BatQuai.NGUYET_HOA_LV) < BatQuai.NGUYET_HOA_NEED * n) return $"Cần {Js.Grp(BatQuai.NGUYET_HOA_NEED * n)} lượt Linh thạch (Khảm) cấp {BatQuai.NGUYET_HOA_LV}, đang có {Js.Grp(BqLuot(BatQuai.NGUYET_HOA_LV))}.";
             return GoodsAll(BatQuai.NGUYET_HOA) < 1 && Chars.BagFull(C) ? "Hành trang đã đầy." : null;
         }
-        /// <summary>Đổi 5 lượt Hào Thạch cấp 5 lấy 1 Nguyệt Hoa (jubaoping.lua dòng 625 tới 659)</summary>
+        /// <summary>Đổi 5 lượt Linh thạch (Khảm) cấp 5 lấy 1 Nguyệt Hoa (jubaoping.lua dòng 625 tới 659)</summary>
         public bool BqMoon(double n = 1)
         {
             var why = BqMoonWhy(n); if (why != null) { Log(why, "bad"); return false; }

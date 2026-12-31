@@ -1,5 +1,5 @@
 // Linh Thạch Bát Quái vòng 3, 4 (docs/thiet-ke/bat-quai.md mục 9, 10): bộ Bát Quái (hợp bộ, tách bộ, Bát Quái Bảo Điển), vật thêm vào theo
-// "giá trị" của itemvalue.txt, rút Hào Thạch bằng Thiên, Địa, Nhân Nguyên Thạch và Thiên Cơ Toàn, phối phương và hợp thành Hào Thạch (bật như
+// "giá trị" của itemvalue.txt, rút Linh thạch (Khảm) bằng Thiên, Địa, Nhân Nguyên Thạch và Thiên Cơ Toàn, phối phương và hợp thành Linh thạch (Khảm) (bật như
 // bản Trung Quốc, chủ dự án chốt 27/12/2026), nguồn lượt, phối phương. Bảng sinh ở BatQuaiData.cs (Tools/Jx2Gen/gen_batquai.py); luật chạy ở
 // Sim/Game.BatQuai.Bo.cs, Sim/Game.BatQuai.Rut.cs; dòng bộ cộng ở Chars.CalcStats.
 using System;
@@ -58,7 +58,7 @@ namespace LacKiem.Data
 
         /* ---------- Bộ Bát Quái (ba_gua_suit, ba_gua_attr_active; engine 0xa95a90–0xa95cc6) ---------- */
         public static BqSuitDef Suit(double id) { foreach (var s in SUITS) if (s.Id == id) return s; return null; }
-        /// <summary>Món đã hợp vào một bộ (Item.Bs): không bán, không rút Hào Thạch, không cường hóa cho tới khi tách</summary>
+        /// <summary>Món đã hợp vào một bộ (Item.Bs): không bán, không rút Linh thạch (Khảm), không cường hóa cho tới khi tách</summary>
         public static bool InSuit(Item it) => it?.Bs != null;
         /// <summary>Tỉ trọng cấp bộ lv (1..7) ở dòng của giá trị v (0xa99a7e)</summary>
         public static double ActiveW(double v, int lv) { var r = RangeAt(ACTIVE, v); return r == null || lv < 1 || lv > 7 ? 0 : r.V[lv - 1]; }
@@ -92,7 +92,7 @@ namespace LacKiem.Data
         /// <summary>Chữ dòng bộ đã hợp: lời gốc với trị số của lần lăn</summary>
         public static string SuitLine(HaoSlot h) { var r = Jx2Attrs.Get(h.J); return r == null ? "" : Text(r, (int)h.L, h.R, !Alive(r, (int)h.L)); }
 
-        /* ---------- Rút Hào Thạch (ba_gua_suit_raw_stone, ba_gua_suit_take_out_rate; gongyeshijia.lua chouqu_lingshi) ---------- */
+        /* ---------- Rút Linh thạch (Khảm) (ba_gua_suit_raw_stone, ba_gua_suit_take_out_rate; gongyeshijia.lua chouqu_lingshi) ---------- */
         /// <summary>Thiên, Địa, Nhân Nguyên Thạch phẩm Hạ, Trung, Thượng (2/1/2003–2011, tiệm tạp hóa 35), Thiên Cơ Toàn 2/1/1176 theo thứ tự bảng RAW</summary>
         public static readonly string[] RAW_ID =
         {
@@ -106,7 +106,7 @@ namespace LacKiem.Data
         public const double THIEN_CO_TOAN_XU = 1200, THIEN_CO_DO_XU = 600;
         /// <summary>Giá ở tiệm tạp hóa theo phẩm Hạ, Trung, Thượng (vàng JX2: 10 lượng, 1 vàng, 100 vàng; jx2-cua-hang-thu-kho.md cửa hàng 35)</summary>
         public static readonly double[] NT_VANG = { 0.1, 1, 100 };
-        /// <summary>Hệ số giá rút Hào Thạch AttrTransformRate của item_setting.ini; phí mỗi viên là cột Price của RAW nhân hệ số (đồng JX2) [Đ]</summary>
+        /// <summary>Hệ số giá rút Linh thạch (Khảm) AttrTransformRate của item_setting.ini; phí mỗi viên là cột Price của RAW nhân hệ số (đồng JX2) [Đ]</summary>
         public const double TRANSFORM_RATE = 1;
         public static int RawIdx(string id) => id == null ? -1 : Array.IndexOf(RAW_ID, id);
         /// <summary>Dòng rút của Nguyên Thạch (1 Thiên, 2 Địa, 3 Nhân; 0 là Thiên Cơ Toàn); −1 khi không phải</summary>
@@ -175,20 +175,20 @@ namespace LacKiem.Data
             var row = Row(PF_PICK[k, 0], PF_PICK[k, 1]); if (row?.W == null || PfFor(PF_PICK[k, 0], PF_PICK[k, 1], lv) < 0) return 0;
             return lv * row.W[lv - 1];
         }
-        /// <summary>Đổi 5 lượt Hào Thạch cấp 5 lấy 1 Nguyệt Hoa (jubaoping.lua dòng 625 tới 659)</summary>
+        /// <summary>Đổi 5 lượt Linh thạch (Khảm) cấp 5 lấy 1 Nguyệt Hoa (jubaoping.lua dòng 625 tới 659)</summary>
         public const int NGUYET_HOA_LV = 5; public const double NGUYET_HOA_NEED = 5;
         /// <summary>Chữ viên cần thứ k của công thức (lingshipeifang.lua OnUse): thuộc tính (hay "thuộc tính bất kỳ"), vị trí, cấp, số viên</summary>
         public static string PfNeedText(BqPf f, int k)
         {
             var r = f.NAttr(k) < 0 ? null : Jx2Attrs.Get(Js.Num(f.NAttr(k)));
-            string a = r == null ? "Hào Thạch thuộc tính bất kỳ" : Text(r, f.NLv(k), null);
+            string a = r == null ? "Linh thạch (Khảm) thuộc tính bất kỳ" : Text(r, f.NLv(k), null);
             return $"{Js.Num(f.NCount(k))} viên {a} ({PfPosText(f.NPos(k))}, cấp {f.NLv(k)})";
         }
         /// <summary>Chữ viên tạo ra của công thức</summary>
         public static string PfMakeText(BqPf f)
         {
             var r = f.Attr < 0 ? null : Jx2Attrs.Get(Js.Num(f.Attr));
-            return $"{(r == null ? "Hào Thạch thuộc tính bất kỳ" : Text(r, f.Lv, null))} ({PfPosText(f.Pos)}, cấp {f.Lv})";
+            return $"{(r == null ? "Linh thạch (Khảm) thuộc tính bất kỳ" : Text(r, f.Lv, null))} ({PfPosText(f.Pos)}, cấp {f.Lv})";
         }
         /// <summary>Vị trí theo tXqPos của lingshipeifang.lua: −1 vị trí tương ứng bất kỳ, 0..3 bốn ô, 4 vị trí tùy ý</summary>
         public static string PfPosText(int p) => p < 0 ? "vị trí tương ứng bất kỳ" : p >= 4 ? "vị trí tùy ý" : PART_NAME[p];
@@ -208,7 +208,7 @@ namespace LacKiem.Data
         public static (int Lo, int Hi) SectPfSpan(double lvl) => lvl < 30 ? (1, 1) : lvl < 40 ? (1, 2) : lvl < 50 ? (1, 3) : lvl < 60 ? (1, 4) : lvl < 80 ? (1, 5) : lvl <= 100 ? (2, 5) : (0, 0);
         /// <summary>Lần trả việc sư môn trong ngày được phối phương (nCurDayTimes == 5)</summary>
         public const double SECT_PF_AT = 5;
-        /// <summary>Cấp Hào Thạch thưởng chiến trường Nhạn Môn Quan theo cấp nhân vật (sign_up_primary_npc.lua: tới 70 cấp 1–4; tới 80 1–5; tới 100 2–5)</summary>
+        /// <summary>Cấp Linh thạch (Khảm) thưởng chiến trường Nhạn Môn Quan theo cấp nhân vật (sign_up_primary_npc.lua: tới 70 cấp 1–4; tới 80 1–5; tới 100 2–5)</summary>
         public static (int Lo, int Hi) BattleSpan(double lvl) => lvl <= 70 ? (1, 4) : lvl <= 80 ? (1, 5) : lvl <= 100 ? (2, 5) : (0, 0);
         /// <summary>
         /// Phối phương ở bảo rương Sát Thủ Đường (killer_hall_head.lua KH_LingShiPF_Award, dòng 324 tới 365): tỉ lệ gốc theo loại rương (Hương chủ 30,
@@ -273,8 +273,8 @@ namespace LacKiem.Data
             var f = PF[k];
             return new GoodsLook
             {
-                Name = $"Hào Thạch phối phương cấp {f.Lv} ({PfPosText(f.Pos)})", Kind = "Phối phương",
-                Desc = "Ghi chép công thức hợp thành Hào Thạch thời Thượng cổ Phong Thần lưu truyền.", Art = "jx2goods:" + CELL_PF, Quality = Math.Max(1, Math.Min(4, f.Q + 1)),
+                Name = $"Linh thạch (Khảm) phối phương cấp {f.Lv} ({PfPosText(f.Pos)})", Kind = "Phối phương",
+                Desc = "Ghi chép công thức hợp thành Linh thạch (Khảm) thời Thượng cổ Phong Thần lưu truyền.", Art = "jx2goods:" + CELL_PF, Quality = Math.Max(1, Math.Min(4, f.Q + 1)),
             };
         }
         /// <summary>Chữ công thức của tấm (dòng công dụng): các viên cần và viên tạo ra</summary>

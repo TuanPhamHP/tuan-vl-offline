@@ -23,7 +23,7 @@ namespace LacKiem.Runtime
 
         /// <summary>Vật thêm vào đang đặt ở hội thoại Công Dã (id món hàng → số món; trạng thái giao diện, không vào save)</summary>
         readonly JsMap<double> bqAdd = new JsMap<double>();
-        /// <summary>Hợp bộ, tách bộ và rút Hào Thạch dùng chung một bộ vật thêm vào (kẹp theo số đang có mỗi lần dựng)</summary>
+        /// <summary>Hợp bộ, tách bộ và rút Linh thạch (Khảm) dùng chung một bộ vật thêm vào (kẹp theo số đang có mỗi lần dựng)</summary>
         JsMap<double> BqAdd(Game g)
         {
             foreach (var v in BatQuai.VALUE_ITEMS) bqAdd[v.Id] = Math.Max(0, Math.Min(bqAdd[v.Id], g.GoodsHave(v.Id, true) + g.GoodsHave(v.Id, false)));
@@ -44,7 +44,7 @@ namespace LacKiem.Runtime
             {
                 var parts = new System.Collections.Generic.List<string>();
                 for (int lv = 1; lv <= 7; lv++) if (g.BqLuot(lv) > 0) parts.Add($"cấp {lv}: {Fmt.Num(g.BqLuot(lv))}");
-                Say("Tụ Linh Đỉnh của ngươi đang giữ lượt Hào Thạch " + (parts.Count > 0 ? string.Join(", ", parts) : "trống") + ". Mở Tụ Linh Đỉnh ở Túi đồ để lấy viên.");
+                Say("Tụ Linh Đỉnh của ngươi đang giữ lượt Linh thạch (Khảm) " + (parts.Count > 0 ? string.Join(", ", parts) : "trống") + ". Mở Tụ Linh Đỉnh ở Túi đồ để lấy viên.");
             }
             if (!g.BqHasBaoDien) sh.Choice("Lãnh Bát Quái Bảo Điển", () => BqDo(g.BqBaoDienGive, g.BqBaoDienWhy, g), sub: BatQuaiTalk.CD_BAO_DIEN, why: g.BqBaoDienWhy(), pic: ItemArt.Goods(BatQuai.BAO_DIEN, true), q: 2);
             var add = BqAdd(g);
@@ -101,7 +101,7 @@ namespace LacKiem.Runtime
             if (seen.Count > 0) Say(BatQuaiTalk.CD_DEPOSE);
         }
 
-        /// <summary>Phần vòng 4 (rút Hào Thạch, Thiên Cơ Toàn, hợp thành) dựng ở HudBatQuai.Rut.cs; vòng 3 để trống</summary>
+        /// <summary>Phần vòng 4 (rút Linh thạch (Khảm), Thiên Cơ Toàn, hợp thành) dựng ở HudBatQuai.Rut.cs; vòng 3 để trống</summary>
         partial void BqRound4Box(Game g, JsMap<double> add, Action<string> Say, Action<string> Why);
 
         void BqThanDuBox(Game g, Action<string> Say, Action<string> Why)

@@ -90,7 +90,7 @@ namespace LacKiem.Data
 
         /// <summary>
         /// Món hàng gán được: món có nút Dùng ở Túi đồ (Shops.Usable, dùng bằng Game.UseGoods) hay túi mở ra món (Pouches). Bỏ các món phải chọn
-        /// thêm ở thẻ món (đá Hào Thạch, khắc bản chọn dòng, hộp vũ khí chưa giám định, Tẩy Tủy, đá mài, đá nâng Văn Sức, Võ Lâm Bảo Điển) và món
+        /// thêm ở thẻ món (đá Linh thạch (Khảm), khắc bản chọn dòng, hộp vũ khí chưa giám định, Tẩy Tủy, đá mài, đá nâng Văn Sức, Võ Lâm Bảo Điển) và món
         /// mở bảng hay chỉ dùng một lần (Tụ Linh Đỉnh, tủ áo, vật liệu uẩn linh, sách mở rộng hành trang)
         /// </summary>
         public static bool GoodsBindable(string id)

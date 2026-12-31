@@ -1,5 +1,6 @@
 // Linh Thạch Bát Quái (灵石·八卦) của JX2, vòng 1 và 2 (docs/thiet-ke/bat-quai.md; tra cứu research/linh-thach-bat-quai của jx2-combat-formula).
-// Chủ dự án chốt 27/12/2026: viên đá khảm (Linh Thạch 2/18 của JX2) gọi là Hào Thạch vì "linh thạch" là tiền của game; món khác giữ tên server.
+// Viên đá khảm (Linh Thạch 2/18 của JX2) gọi là "Linh thạch (Khảm)" để khỏi lẫn với tiền linh thạch (chủ dự án chốt 31/12/2026; từ 27/12/2026 gọi là
+// Hào Thạch); món khác giữ tên server.
 // Trang bị linh khí là phôi Thiên Địa Huyền Hoàng linh khí 120 (equip_shop.lua g_tBaguaItem) và 119 (chủ dự án chốt 27/12/2026) bán ở Ngự Các. Khảm đủ ba viên, tổng linh khí
 // bằng giới hạn thì thành món Bát Quái; thứ tự Âm (linh khí chẵn), Dương (lẻ) của ba hào ra quẻ; Thần Du Chân Nhân kích hoạt; mỗi cặp món Bát
 // Quái đã kích hoạt đang mặc cho thêm một dòng quẻ kép. Bảng 137 dòng, cấp tối thiểu, 64 quẻ kép ở BatQuaiData.cs (Tools/Jx2Gen/gen_batquai.py);
@@ -157,7 +158,7 @@ namespace LacKiem.Data
         public const double LK_LVL = 70;
 
         /// <summary>
-        /// Chữ một dòng Hào Thạch cấp n theo lời gốc của bảng: /1, /2, /3 thay bằng trị số JX2 (roll null là khoảng của viên chưa khảm "lo-hi");
+        /// Chữ một dòng Linh thạch (Khảm) cấp n theo lời gốc của bảng: /1, /2, /3 thay bằng trị số JX2 (roll null là khoảng của viên chưa khảm "lo-hi");
         /// /t là số giây hiệu quả. Dòng không có hiệu ứng nào game đã có thì thêm "(chưa có tác dụng)" khi dead
         /// </summary>
         public static string Text(AttrRow r, int n, double? roll, bool dead = false)
@@ -205,14 +206,14 @@ namespace LacKiem.Data
         /// <summary>Cấp dòng quẻ kép của cặp: trung bình cấp quẻ hai món, làm tròn xuống (engine 0x76ac90)</summary>
         public static int TwinLv(int lvA, int lvB) => (lvA + lvB) / 2;
 
-        /* ---------- Hào Thạch trong hành trang ---------- */
-        /// <summary>Tiền tố khóa c.Mats của Hào Thạch: ht_&lt;mã dòng&gt;_&lt;ô&gt;_&lt;cấp&gt;_&lt;linh khí&gt;; viên xếp chồng, trị số gieo lúc khảm [Đ]</summary>
+        /* ---------- Linh thạch (Khảm) trong hành trang ---------- */
+        /// <summary>Tiền tố khóa c.Mats của Linh thạch (Khảm): ht_&lt;mã dòng&gt;_&lt;ô&gt;_&lt;cấp&gt;_&lt;linh khí&gt;; viên xếp chồng, trị số gieo lúc khảm [Đ]</summary>
         public const string HT = "ht_";
         public static string StoneKey(int id, int part, int lv, double lk) => HT + id + "_" + part + "_" + lv + "_" + Js.Num(lk);
         /// <summary>Một viên theo khóa: mã dòng, ô, cấp, linh khí, dòng lingshiattr và dòng thuộc tính</summary>
         public sealed class Stone { public int Id, Part, Lv; public double Lk; public HtRow Row; public AttrRow Attr; public bool Yang => BatQuai.Yang(Lk); }
         static readonly Dictionary<string, Stone> stones = new Dictionary<string, Stone>();
-        /// <summary>Viên theo khóa món hàng (bỏ tiền tố khóa k_); null khi không phải Hào Thạch hợp lệ</summary>
+        /// <summary>Viên theo khóa món hàng (bỏ tiền tố khóa k_); null khi không phải Linh thạch (Khảm) hợp lệ</summary>
         public static Stone StoneOf(string key)
         {
             if (key == null) return null;
@@ -228,7 +229,7 @@ namespace LacKiem.Data
             return stones[key] = s;
         }
         public static bool IsStone(string id) => StoneOf(id) != null;
-        /// <summary>Khóa (không tiền tố khóa) các Hào Thạch đang có trong c.Mats, cấp cao trước rồi theo ô, mã dòng, linh khí</summary>
+        /// <summary>Khóa (không tiền tố khóa) các Linh thạch (Khảm) đang có trong c.Mats, cấp cao trước rồi theo ô, mã dòng, linh khí</summary>
         public static List<string> BagOwned(JsMap<double> mats)
         {
             var r = new List<string>(); if (mats == null) return r;
@@ -249,7 +250,7 @@ namespace LacKiem.Data
         }
 
         /* ---------- Tụ Linh Đỉnh (script/item/jubaoping.lua, lib/lingshi_head.lua) ---------- */
-        /// <summary>Tụ Linh Đỉnh 2/0/1022: Công Dã tặng khi chưa có (gongyeshijia.lua dòng 24 tới 26); lượt Hào Thạch cấp 1..7 ở c.Mats tld_lt_&lt;cấp&gt; (task 2321–2327)</summary>
+        /// <summary>Tụ Linh Đỉnh 2/0/1022: Công Dã tặng khi chưa có (gongyeshijia.lua dòng 24 tới 26); lượt Linh thạch (Khảm) cấp 1..7 ở c.Mats tld_lt_&lt;cấp&gt; (task 2321–2327)</summary>
         public const string DINH = "tu_linh_dinh";
         public static string DinhKey(int lv) => "tld_lt_" + lv;
         /// <summary>Nâng lượt (jubaoping.lua dòng 538 tới 572): 3 lượt cấp 1 ra 1 cấp 2, 3 cấp 2 ra 1 cấp 3, 5 cấp 3 ra 1 cấp 4, 5 cấp 4 ra 1 cấp 5</summary>
@@ -270,15 +271,15 @@ namespace LacKiem.Data
         public static List<HtRow> Pickable(int part, int lv) { var r = new List<HtRow>(); foreach (var x in ROWS) if (x.Part == part && PickCost(x, lv) > 0) r.Add(x); return r; }
         /// <summary>
         /// Món bỏ vào đỉnh ở thẻ Tụ Linh Đỉnh (khối "Bỏ vào đỉnh", theo thứ tự hiện; dùng qua Game.UseGoodsN như nút Dùng của món): Linh Thạch Nguyên
-        /// Thạch cấp 1 tới 7 và Linh Thạch bao cấp 7 mỗi món 1 lượt Hào Thạch đúng cấp, Túi Bảo Thạch 1 lượt Hào Thạch cấp ngẫu nhiên, Vạn Bảo đồ 1 lượt
-        /// phối phương cấp ngẫu nhiên. Hào Thạch đã lấy ra bỏ lại bằng Game.BqPut, BqPutLv (game thêm, jubaoping.lua không có) [Đ]
+        /// Thạch cấp 1 tới 7 và Linh Thạch bao cấp 7 mỗi món 1 lượt Linh thạch (Khảm) đúng cấp, Túi Bảo Thạch 1 lượt Linh thạch (Khảm) cấp ngẫu nhiên, Vạn Bảo đồ 1 lượt
+        /// phối phương cấp ngẫu nhiên. Linh thạch (Khảm) đã lấy ra bỏ lại bằng Game.BqPut, BqPutLv (game thêm, jubaoping.lua không có) [Đ]
         /// </summary>
         public static readonly string[] DINH_SRC =
         {
             LatVat.Nt(1), LatVat.Nt(2), LatVat.Nt(3), LatVat.Nt(4), LatVat.Nt(5), LatVat.Nt(6), LatVat.Nt(7), BAO7, TUI_BAO_THACH, VAN_BAO_DO,
         };
-        /// <summary>Lý do không bỏ Hào Thạch khóa vào đỉnh: viên lấy ra từ đỉnh luôn không khóa, bỏ viên khóa vào rồi lấy ra là gỡ khóa [Đ]</summary>
-        public const string PUT_LOCKED = "Hào Thạch khóa không bỏ vào đỉnh được.";
+        /// <summary>Lý do không bỏ Linh thạch (Khảm) khóa vào đỉnh: viên lấy ra từ đỉnh luôn không khóa, bỏ viên khóa vào rồi lấy ra là gỡ khóa [Đ]</summary>
+        public const string PUT_LOCKED = "Linh thạch (Khảm) khóa không bỏ vào đỉnh được.";
         /// <summary>
         /// Dòng nhắc nguồn khi chưa có món nào để bỏ vào đỉnh, theo dữ liệu: Linh Thạch Nguyên Thạch có trong bảng Bảo Rương Thiên Âm Tinh Lực của Địa
         /// Huyền Cung (DiaHuyenCungCardsGen "DHC_jingli") và bảo rương Boss Đại Hoàng Kim Lương Sơn (HoangKimGen.A, B); Ngự Các bán Linh Thạch bao cấp 7,
@@ -292,13 +293,35 @@ namespace LacKiem.Data
         /// <summary>Linh Thạch bao cấp 7 (2/1/30305, Ngự Các ib.txt dòng 50, 888 Xu): dùng thì cộng 1 lượt cấp 7 vào Tụ Linh Đỉnh</summary>
         public const string BAO7 = "lt_bao_7";
         public const double BAO7_XU = 888;
+        /// <summary>
+        /// Túi Linh thạch tự chọn cấp 1 tới 7 (chủ dự án chốt 31/12/2026, server không có [Đ]): mở ở thẻ túi trong Túi đồ, chọn thuộc tính (dòng có cấp
+        /// tối thiểu tới cấp túi), vị trí và Âm hay Dương, nhận một viên Linh thạch (Khảm) đúng cấp vào hành trang; linh khí gieo trong khoảng của dòng ở
+        /// cấp đó, đúng chẵn lẻ đã chọn. Bán ở Ngự Các mục Linh Khí, giá linh thạch TC_LST (Ngự Các khóa theo Shops.LSK_RATE); túi khóa thì viên khóa
+        /// </summary>
+        public static readonly string[] TC_BAG = { "tui_lt_tc_1", "tui_lt_tc_2", "tui_lt_tc_3", "tui_lt_tc_4", "tui_lt_tc_5", "tui_lt_tc_6", "tui_lt_tc_7" };
+        public static readonly double[] TC_LST = { 3, 8, 25, 70, 150, 400, 750 };
+        /// <summary>Cấp của Túi Linh thạch tự chọn id (1 tới 7); 0 khi không phải</summary>
+        public static int TcLv(string id) => id == null ? 0 : Array.IndexOf(TC_BAG, id) + 1;
+        /// <summary>Dòng row ở cấp lv có viên Dương (linh khí lẻ) hay Âm (chẵn) không: khoảng linh khí của dòng ở cấp đó có số nguyên đúng chẵn lẻ</summary>
+        public static bool LkCan(HtRow row, int lv, bool yang)
+        {
+            if (row == null || !row.Has(lv) || lv < row.MinLv) return false;
+            double a = Math.Ceiling(row.LkMin[lv - 1]), b = Math.Floor(row.LkMax[lv - 1]);
+            for (double x = a; x <= b && x <= a + 1; x++) if (Yang(x) == yang) return true;
+            return false;
+        }
+        /// <summary>Các dòng chọn được ở Túi Linh thạch tự chọn cấp lv, vị trí part: mọi dòng của ô đó có cấp tối thiểu tới lv</summary>
+        public static List<HtRow> TcRows(int part, int lv) { var r = new List<HtRow>(); foreach (var x in ROWS) if (x.Part == part && x.Has(lv) && lv >= x.MinLv) r.Add(x); return r; }
         /// <summary>Vòng Thái Hư Bát Quái theo quẻ (2/1/469–476: Càn 469, Khôn 470, Khảm 471, Đoài 472, Ly 473, Chấn 474, Cấn 475, Tốn 476)</summary>
         public static readonly string[] VONG = { "thai_hu_kan", "thai_hu_kun", "thai_hu_zhen", "thai_hu_xun", "thai_hu_qian", "thai_hu_dui", "thai_hu_gen", "thai_hu_li" };
         public static readonly int[] VONG_P = { 471, 470, 474, 476, 469, 472, 475, 473 };
         /// <summary>Thần Mộc Bát Quái 2/95/550 (Cấn, Ly linh khí 80+), Tử Kim Bát Quái 2/95/551 (Chấn, Tốn linh khí 80+)</summary>
         public const string THAN_MOC = "than_moc_bat_quai", TU_KIM = "tu_kim_bat_quai";
-        /// <summary>Giá Ngự Các: server không bán Vòng Thái Hư, Thần Mộc, Tử Kim, phôi Thiên Địa Huyền Hoàng nên tự định (xu, 1 xu = 2 linh thạch) [Đ]</summary>
-        public const double VONG_XU = 10, MOC_KIM_XU = 20, PHOI_XU = 150;
+        /// <summary>
+        /// Giá Ngự Các: server không bán Vòng Thái Hư, Thần Mộc, Tử Kim, phôi Thiên Địa Huyền Hoàng nên tự định (xu, 1 xu = 2 linh thạch) [Đ]; phôi giảm
+        /// 70% từ 150 xu xuống 45 xu (chủ dự án chốt 31/12/2026)
+        /// </summary>
+        public const double VONG_XU = 10, MOC_KIM_XU = 20, PHOI_XU = 45;
         public static int VongOf(string id) => id == null ? -1 : Array.IndexOf(VONG, id);
 
         /// <summary>
@@ -339,7 +362,7 @@ namespace LacKiem.Data
         /// <summary>Mẫu của phôi theo giới tính nhân vật ("nu" lấy mẫu nữ khi có)</summary>
         public static string PhoiTpl(string id, string gender) { int i = PhoiOf(id); return i < 0 ? null : gender == "nu" && PHOI[i].Female != null ? PHOI[i].Female : PHOI[i].Male; }
 
-        /// <summary>Ô atlas jx2goods đầu tiên của khối (gen_goods.py BQ_FIRST_CELL, ô cố định 400 tới 432): Hào Thạch Âm 3 tranh, Dương 3 tranh, Tụ Linh Đỉnh, 8 Vòng Thái Hư, Thần Mộc, Tử Kim, Linh Thạch bao, 15 phôi (phôi 119 dùng chung ô của phôi 120)</summary>
+        /// <summary>Ô atlas jx2goods đầu tiên của khối (gen_goods.py BQ_FIRST_CELL, ô cố định 400 tới 432): Linh thạch (Khảm) Âm 3 tranh, Dương 3 tranh, Tụ Linh Đỉnh, 8 Vòng Thái Hư, Thần Mộc, Tử Kim, Linh Thạch bao, 15 phôi (phôi 119 dùng chung ô của phôi 120)</summary>
         public const int CELL = 400;
         static int StoneCell(bool yang, int lv) => CELL + (yang ? 3 : 0) + (lv <= 3 ? 0 : lv <= 6 ? 1 : 2);
         static int Q(int lv) => lv <= 2 ? 1 : lv <= 4 ? 2 : lv <= 6 ? 3 : 4;
@@ -350,21 +373,24 @@ namespace LacKiem.Data
         {
             var d = new Dictionary<string, GoodsLook>
             {
-                // quest.txt dòng 1402; câu trong ngoặc của server nói "Linh thạch", game gọi viên đá là Hào Thạch
-                [DINH] = new GoodsLook { Name = "Tụ Linh Đỉnh", Kind = "Thần bí", Desc = "Bảo đỉnh trong truyền thuyết được tiên nhân thượng cổ sử dụng, có thể dung nạp linh khí trên thế gian (dùng để lấy Hào Thạch ngẫu nhiên).", Art = "jx2goods:" + (CELL + 6), Quality = 3 },
+                // quest.txt dòng 1402; câu trong ngoặc của server nói "Linh thạch", game gọi viên đá là Linh thạch (Khảm)
+                [DINH] = new GoodsLook { Name = "Tụ Linh Đỉnh", Kind = "Thần bí", Desc = "Bảo đỉnh trong truyền thuyết được tiên nhân thượng cổ sử dụng, có thể dung nạp linh khí trên thế gian (dùng để lấy Linh thạch (Khảm) ngẫu nhiên).", Art = "jx2goods:" + (CELL + 6), Quality = 3 },
                 // other.txt dòng 1472, 1473 (sửa "đất,có" và "Thần Du Trân Nhân")
                 [THAN_MOC] = new GoodsLook { Name = "Thần Mộc Bát Quái", Kind = "Thần bí", Desc = "Thần Mộc Bát Quái Bàn bao hàm linh khí trời đất, có thể đến gặp Thần Du Chân Nhân kích hoạt Quái Vị chỉ định của trang bị Bát Quái.", Art = "jx2goods:" + (CELL + 15), Quality = 3 },
                 [TU_KIM] = new GoodsLook { Name = "Tử Kim Bát Quái", Kind = "Thần bí", Desc = "Tử Kim Bát Quái Bàn bao hàm linh khí trời đất, có thể đến gặp Thần Du Chân Nhân kích hoạt Quái Vị chỉ định của trang bị Bát Quái.", Art = "jx2goods:" + (CELL + 16), Quality = 3 },
                 // other.txt dòng 1665
                 [BAO7] = new GoodsLook { Name = "Linh Thạch bao cấp 7", Kind = "Thần bí", Desc = "Hành trang chứa 1 mảnh Linh Thạch cấp 7 (chuột phải sử dụng, mở ra nhận được 1 Linh Thạch cấp 7 thêm vào Tụ Linh Đỉnh).", Art = "jx2goods:" + (CELL + 17), Quality = 4 },
             };
+            // Túi Linh thạch tự chọn: tên, lời dẫn agent code đặt theo chủ dự án 31/12/2026, tranh dùng chung ô Linh Thạch bao của client
+            for (int i = 0; i < TC_BAG.Length; i++)
+                d[TC_BAG[i]] = new GoodsLook { Name = "Túi Linh thạch tự chọn cấp " + (i + 1), Kind = "Thần bí", Desc = $"Túi chứa 1 viên Linh thạch (Khảm) cấp {i + 1}.", Art = "jx2goods:" + (CELL + 17), Quality = Q(i + 1) };
             for (int g = 0; g < 8; g++)
                 d[VONG[g]] = new GoodsLook { Name = "Vòng Thái Hư Bát Quái - " + GUA_NAME[g], Kind = "Thần bí", Desc = "Pháp bảo của Cửu Thiên Huyền Nữ dùng trừ yêu diệt ma, chính giữa có chữ " + GUA_NAME[g] + ".", Art = "jx2goods:" + (CELL + 7 + g), Quality = 2 };
             return d;
         }
         public static bool IsGoods(string id) => id != null && (LOOKS.ContainsKey(id) || LOOKS34.ContainsKey(id));
         static readonly Dictionary<string, GoodsLook> dyn = new Dictionary<string, GoodsLook>();
-        /// <summary>Thẻ món dựng theo khóa (ItemLooks.Goods gọi): Hào Thạch (tên theo Âm, Dương và cấp; lời dẫn other.txt dòng 685 tới 690), phôi Thiên Địa Huyền Hoàng ở Ngự Các, tấm phối phương</summary>
+        /// <summary>Thẻ món dựng theo khóa (ItemLooks.Goods gọi): Linh thạch (Khảm) (tên theo Âm, Dương và cấp; lời dẫn other.txt dòng 685 tới 690), phôi Thiên Địa Huyền Hoàng ở Ngự Các, tấm phối phương</summary>
         public static GoodsLook Look(string id)
         {
             if (id == null) return null;
@@ -373,7 +399,7 @@ namespace LacKiem.Data
             if (pf >= 0 && !id.StartsWith(Shops.LOCK, StringComparison.Ordinal)) g = PfLook(pf);
             else if (s != null && !id.StartsWith(Shops.LOCK, StringComparison.Ordinal))
                 // Server ghi "chí âm" cả ở viên Dương (lỗi của bản Việt), game sửa thành "chí dương"
-                g = new GoodsLook { Name = (s.Yang ? "Dương" : "Âm") + " Hào Thạch cấp " + s.Lv, Kind = "Hào Thạch", Desc = "Bảo thạch tụ tập linh khí chí " + (s.Yang ? "dương" : "âm") + " của tam giới, có thể mang lại năng lực rất lớn.", Art = "jx2goods:" + StoneCell(s.Yang, s.Lv), Quality = Q(s.Lv) };
+                g = new GoodsLook { Name = (s.Yang ? "Dương" : "Âm") + " Linh thạch (Khảm) cấp " + s.Lv, Kind = "Linh thạch (Khảm)", Desc = "Bảo thạch tụ tập linh khí chí " + (s.Yang ? "dương" : "âm") + " của tam giới, có thể mang lại năng lực rất lớn.", Art = "jx2goods:" + StoneCell(s.Yang, s.Lv), Quality = Q(s.Lv) };
             else if (pi >= 0)
                 // Phôi 119 thêm "(linh khí 119)" sau tên để phân biệt ở Ngự Các (tên agent code đặt, chờ agent thiết kế: giao-dien/trang-bi.md mục 7)
                 g = new GoodsLook { Name = PHOI[pi].Name + (IsPhoiLe(id) ? $" (linh khí {Js.Grp(LK_PHOI_LE)})" : ""), Kind = "Trang bị linh khí", Desc = PHOI[pi].Desc, Art = "jx2goods:" + (CELL + 18 + pi), Quality = 3 };
@@ -391,25 +417,27 @@ namespace LacKiem.Data
         /// <summary>Dòng công dụng ở thẻ món (Shops.UseLine); null khi không phải món của hệ này</summary>
         public static string UseLine(string id)
         {
-            if (id == DINH) return "Dùng ở Túi đồ: xem lượt Hào Thạch theo cấp, lấy viên ngẫu nhiên, bỏ Linh Thạch Nguyên Thạch và Hào Thạch không khóa vào đỉnh, đổi viên chọn thuộc tính (cấp 1 tới 5), nâng lượt cấp thấp lên cấp trên. Công Dã (Tương Dương, Dương Châu, Đại Lý) tặng một cái.";
-            if (id == BAO7) return "Dùng: cộng 1 lượt Hào Thạch cấp 7 vào Tụ Linh Đỉnh.";
+            if (id == DINH) return "Dùng ở Túi đồ: xem lượt Linh thạch (Khảm) theo cấp, lấy viên ngẫu nhiên, bỏ Linh Thạch Nguyên Thạch và Linh thạch (Khảm) không khóa vào đỉnh, đổi viên chọn thuộc tính (cấp 1 tới 5), nâng lượt cấp thấp lên cấp trên. Công Dã (Tương Dương, Dương Châu, Đại Lý) tặng một cái.";
+            if (id == BAO7) return "Dùng: cộng 1 lượt Linh thạch (Khảm) cấp 7 vào Tụ Linh Đỉnh.";
+            int tc = TcLv(id);
+            if (tc > 0) return $"Mở ở thẻ túi trong Túi đồ: chọn thuộc tính, vị trí, Âm hay Dương, nhận 1 viên Linh thạch (Khảm) cấp {tc} vào hành trang để khảm. Túi khóa thì viên khóa.";
             int v = VongOf(id);
             if (v >= 0) return $"Kích hoạt trang bị Bát Quái quẻ {GUA_NAME[v]} ở Thần Du Chân Nhân (Biện Kinh, Thành Đô, Tuyền Châu), từ cấp {Js.Grp(ACT_LVL)}.";
             if (id == THAN_MOC) return "Kích hoạt trang bị Bát Quái quẻ Cấn, Ly có linh khí từ 80 ở Thần Du Chân Nhân: mỗi món 5 cái kèm 9 Vòng Thái Hư.";
             if (id == TU_KIM) return "Kích hoạt trang bị Bát Quái quẻ Chấn, Tốn có linh khí từ 80 ở Thần Du Chân Nhân: mỗi món 5 cái kèm 9 Vòng Thái Hư.";
-            if (id == XICH_THIET || id == NGUYET_HOA) return $"Vật thêm vào khi hợp bộ, tách bộ Bát Quái và rút Hào Thạch ở Công Dã: giá trị {Js.Grp(VALUE_ITEMS[ValueIdx(id)].Value)} mỗi món, tổng giá trị không quá {Js.Grp(VALUE_ITEMS[ValueIdx(id)].Max)} khi có món này." + (id == NGUYET_HOA ? $" Đổi ở Tụ Linh Đỉnh: {Js.Grp(NGUYET_HOA_NEED)} lượt Hào Thạch cấp {NGUYET_HOA_LV} lấy 1 viên." : "");
+            if (id == XICH_THIET || id == NGUYET_HOA) return $"Vật thêm vào khi hợp bộ, tách bộ Bát Quái và rút Linh thạch (Khảm) ở Công Dã: giá trị {Js.Grp(VALUE_ITEMS[ValueIdx(id)].Value)} mỗi món, tổng giá trị không quá {Js.Grp(VALUE_ITEMS[ValueIdx(id)].Max)} khi có món này." + (id == NGUYET_HOA ? $" Đổi ở Tụ Linh Đỉnh: {Js.Grp(NGUYET_HOA_NEED)} lượt Linh thạch (Khảm) cấp {NGUYET_HOA_LV} lấy 1 viên." : "");
             if (id == BAO_DIEN) return "Bảng tra 27 bộ Bát Quái: quẻ cần ở đầu, y phục, vũ khí, hạ y, khoảng linh khí và thuộc tính bộ. Công Dã tặng một quyển.";
-            if (IsNguyenThach(id)) return $"Rút Hào Thạch dòng {RawLine(id)} của trang bị ở Công Dã, tới cấp {RawMax(id)}; thành công thì viên thành Hào Thạch, trang bị mất. Bán ở Chủ tiệm tạp hóa.";
-            if (id == THIEN_CO_TOAN) return "Lấy một Hào Thạch khỏi trang bị Bát Quái ở Công Dã; trang bị mất, thêm Thiên Cơ đồ thì trang bị trở về chưa khảm.";
-            if (id == THIEN_CO_DO) return "Vật thêm vào khi lấy Hào Thạch bằng Thiên Cơ Toàn: giữ lại trang bị (trở về chưa khảm).";
-            if (id == TUI_BAO_THACH) return "Dùng: cộng 1 lượt Hào Thạch cấp 1 tới 7 vào Tụ Linh Đỉnh (cấp 1 tới 4 93,9%, cấp 5 5%, cấp 6 1%, cấp 7 0,1%).";
+            if (IsNguyenThach(id)) return $"Rút Linh thạch (Khảm) dòng {RawLine(id)} của trang bị ở Công Dã, tới cấp {RawMax(id)}; thành công thì viên thành Linh thạch (Khảm), trang bị mất. Bán ở Chủ tiệm tạp hóa.";
+            if (id == THIEN_CO_TOAN) return "Lấy một Linh thạch (Khảm) khỏi trang bị Bát Quái ở Công Dã; trang bị mất, thêm Thiên Cơ đồ thì trang bị trở về chưa khảm.";
+            if (id == THIEN_CO_DO) return "Vật thêm vào khi lấy Linh thạch (Khảm) bằng Thiên Cơ Toàn: giữ lại trang bị (trở về chưa khảm).";
+            if (id == TUI_BAO_THACH) return "Dùng: cộng 1 lượt Linh thạch (Khảm) cấp 1 tới 7 vào Tụ Linh Đỉnh (cấp 1 tới 4 93,9%, cấp 5 5%, cấp 6 1%, cấp 7 0,1%).";
             if (id == VAN_BAO_DO) return "Dùng: cộng 1 lượt phối phương cấp 4 tới 7 vào Tụ Linh Đỉnh (cấp 4 50%, cấp 5 25%, cấp 6 20%, cấp 7 5%).";
             int pk = PfIdx(id);
             if (pk >= 0) return "Công thức: " + PfText(PF[pk]) + ". Hợp thành ở Công Dã.";
             if (IsPhoi(id))
             {
                 double lk = PhoiLk(id); bool odd = Yang(lk);
-                return $"Trang bị linh khí {Js.Grp(lk)} ({(odd ? "lẻ" : "chẵn")}), ba lỗ trống. Khảm đủ ba Hào Thạch đúng vị trí, tổng linh khí bằng {Js.Grp(lk)} thì thành trang bị Bát Quái quẻ {PhoiGuaText(odd)}. Mua xong vào hành trang; khôi, giáp, trang theo giới tính nhân vật.";
+                return $"Trang bị linh khí {Js.Grp(lk)} ({(odd ? "lẻ" : "chẵn")}), ba lỗ trống. Khảm đủ ba Linh thạch (Khảm) đúng vị trí, tổng linh khí bằng {Js.Grp(lk)} thì thành trang bị Bát Quái quẻ {PhoiGuaText(odd)}. Mua xong vào hành trang; khôi, giáp, trang theo giới tính nhân vật.";
             }
             var s = StoneOf(id);
             if (s != null) return $"{Text(s.Attr, s.Lv, null, !Alive(s.Attr, s.Lv))}. Vị trí: {PART_NAME[s.Part]}. Cấp {s.Lv}, linh khí {Js.Num(s.Lk)} ({(s.Yang ? "Dương" : "Âm")}). Khảm vào trang bị linh khí ở thẻ món này.";

@@ -69,9 +69,9 @@ namespace LacKiem.Data
         public const double FAME_MIN = 3, FAME_MAX = 5;
         /// <summary>Hạ sát thủ: 30% có chuyện, trong đó 80% gọi 3 tới 5 đồng hành báo thù (sống 600 giây), 20% rơi Sát Thủ Lệnh; đồng hành gục 4% rơi Sát Thủ Lệnh</summary>
         public const double EVENT_P = 0.3, PAR_P = 0.8, PAR_LIFE = 600, PAR_LENH_P = 0.04;
-        /// <summary>Hạ sát thủ 10%, hạ sát thủ đầu mục 50% được một lượt Hào Thạch vào Tụ Linh Đỉnh (lspf_AddLingShiInBottle), cấp theo cấp người chơi (LsRange)</summary>
+        /// <summary>Hạ sát thủ 10%, hạ sát thủ đầu mục 50% được một lượt Linh thạch (Khảm) vào Tụ Linh Đỉnh (lspf_AddLingShiInBottle), cấp theo cấp người chơi (LsRange)</summary>
         public const double STONE_P = 0.1, TOP_STONE_P = 0.5;
-        /// <summary>Khoảng cấp Hào Thạch theo cấp người chơi (killer_fight.lua): tới 30 cấp 1, tới 40 cấp 1–2, tới 50 cấp 1–3, tới 60 cấp 1–4, tới 80 cấp 1–5, tới 100 cấp 2–5, trên 100 không có</summary>
+        /// <summary>Khoảng cấp Linh thạch (Khảm) theo cấp người chơi (killer_fight.lua): tới 30 cấp 1, tới 40 cấp 1–2, tới 50 cấp 1–3, tới 60 cấp 1–4, tới 80 cấp 1–5, tới 100 cấp 2–5, trên 100 không có</summary>
         public static (int Lo, int Hi) LsRange(double lvl) => lvl <= 30 ? (1, 1) : lvl <= 40 ? (1, 2) : lvl <= 50 ? (1, 3) : lvl <= 60 ? (1, 4) : lvl <= 80 ? (1, 5) : lvl <= 100 ? (2, 5) : (0, 0);
         public const int PAR_MIN = 3, PAR_MAX = 5;
         /// <summary>Tên hiện: "Sát thủ " + họ + tên; đồng hành thêm " đồng hành"</summary>

@@ -1348,9 +1348,9 @@ namespace LacKiem.Data
             new NpcDef { Id = "jx200_tdcn", Name = "Thần Du Chân Nhân", Role = "thandu", Map = "jx200", X = 156.5, Y = 311.5, Look = new Look { Body = "human", Model = "jx2:passby_031_031a_031a:60", Scale = 1 }, Hint = "Kích hoạt trang bị Bát Quái" }, // 武当掌门
             new NpcDef { Id = "jx300_tdcn", Name = "Thần Du Chân Nhân", Role = "thandu", Map = "jx300", X = 286.5, Y = 174.5, Look = new Look { Body = "human", Model = "jx2:passby_031_031a_031a:60", Scale = 1 }, Hint = "Kích hoạt trang bị Bát Quái" }, // 武当掌门
             new NpcDef { Id = "jx100_tdcn", Name = "Thần Du Chân Nhân", Role = "thandu", Map = "jx100", X = 101.5, Y = 152.5, Look = new Look { Body = "human", Model = "jx2:passby_031_031a_031a:60", Scale = 1 }, Hint = "Kích hoạt trang bị Bát Quái" }, // 武当掌门
-            new NpcDef { Id = "jx350_cdb", Name = "Công Dã binh", Role = "congda", Map = "jx350", X = 149.5, Y = 197.5, Look = new Look { Body = "human", Model = "jx2:passby_003_003_003a:60", Scale = 1 }, Hint = "Tụ Linh Đỉnh, Hào Thạch" }, // 中原武器店老板
-            new NpcDef { Id = "jx150_cdk", Name = "Công Dã khí", Role = "congda", Map = "jx150", X = 117.5, Y = 133.5, Look = new Look { Body = "human", Model = "jx2:passby_003_003_003a:60", Scale = 1 }, Hint = "Tụ Linh Đỉnh, Hào Thạch" }, // 中原武器店老板
-            new NpcDef { Id = "jx400_cdc", Name = "Công Dã cụ", Role = "congda", Map = "jx400", X = 151.5, Y = 153.5, Look = new Look { Body = "human", Model = "jx2:passby_003_003_003a:60", Scale = 1 }, Hint = "Tụ Linh Đỉnh, Hào Thạch" }, // 中原武器店老板
+            new NpcDef { Id = "jx350_cdb", Name = "Công Dã binh", Role = "congda", Map = "jx350", X = 149.5, Y = 197.5, Look = new Look { Body = "human", Model = "jx2:passby_003_003_003a:60", Scale = 1 }, Hint = "Tụ Linh Đỉnh, Linh thạch (Khảm)" }, // 中原武器店老板
+            new NpcDef { Id = "jx150_cdk", Name = "Công Dã khí", Role = "congda", Map = "jx150", X = 117.5, Y = 133.5, Look = new Look { Body = "human", Model = "jx2:passby_003_003_003a:60", Scale = 1 }, Hint = "Tụ Linh Đỉnh, Linh thạch (Khảm)" }, // 中原武器店老板
+            new NpcDef { Id = "jx400_cdc", Name = "Công Dã cụ", Role = "congda", Map = "jx400", X = 151.5, Y = 153.5, Look = new Look { Body = "human", Model = "jx2:passby_003_003_003a:60", Scale = 1 }, Hint = "Tụ Linh Đỉnh, Linh thạch (Khảm)" }, // 中原武器店老板
         };
     }
 }

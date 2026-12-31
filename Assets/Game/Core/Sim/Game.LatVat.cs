@@ -22,7 +22,7 @@ namespace LacKiem.Sim
             var c = C;
             if (id == LatVat.QC_VD) return "Chọn ở NPC báo danh chiến trường trước khi vào trận; hết trận tự trừ một cái.";
             if (id == LatVat.PHU) return "Kênh Thế giới của khung chat hiện không tốn Thiên Lý Truyền Âm Phù Chỉ.";
-            // Linh Thạch Nguyên Thạch: cộng 1 lượt Hào Thạch đúng cấp vào Tụ Linh Đỉnh (source_store.lua, Game.BatQuai.cs)
+            // Linh Thạch Nguyên Thạch: cộng 1 lượt Linh thạch (Khảm) đúng cấp vào Tụ Linh Đỉnh (source_store.lua, Game.BatQuai.cs)
             if (LatVat.NtLv(id) > 0) return BqSourceWhy(id);
             if (!LatVat.Usable(id)) return ItemLooks.Goods(id)?.Name + " chưa có công dụng, sẽ mở ở bản sau.";
             if (Dead) return "Đang trọng thương.";

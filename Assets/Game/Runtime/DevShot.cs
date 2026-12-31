@@ -458,11 +458,11 @@ namespace LacKiem.Runtime
         }
 
         /// <summary>
-        /// Dựng cảnh thẻ Tụ Linh Đỉnh để chụp (docs/thiet-ke/bat-quai.md mục 2.5): có đỉnh khóa; "bag_dinh" có lượt Hào Thạch cấp 1, 2, 3, 5,
+        /// Dựng cảnh thẻ Tụ Linh Đỉnh để chụp (docs/thiet-ke/bat-quai.md mục 2.5): có đỉnh khóa; "bag_dinh" có lượt Linh thạch (Khảm) cấp 1, 2, 3, 5,
         /// lượt phối phương cấp 2, 4, Linh Thạch Nguyên Thạch cấp 2, 4 (khóa), 6, Linh Thạch bao cấp 7, Túi Bảo Thạch trong túi và mở thẻ Lượt;
-        /// "+" mở thẻ Bỏ vào đỉnh, "!" mở thẻ Đổi chỉ định (Hào Thạch cấp 3, Y phục); "#" là đỉnh trống, không lượt, không món nguồn, không Hào
-        /// Thạch. Có lượt thì túi còn Hào Thạch không khóa cấp 2, 3 và một viên khóa cấp 4. Chọn sẵn thẻ Tụ Linh Đỉnh trong Túi đồ; stone (cảnh
-        /// "bag_ht") thì chọn sẵn thẻ viên Hào Thạch cấp 3 có hai viên không khóa. Trả mã bảng cần mở
+        /// "+" mở thẻ Bỏ vào đỉnh, "!" mở thẻ Đổi chỉ định (Linh thạch (Khảm) cấp 3, Y phục); "#" là đỉnh trống, không lượt, không món nguồn, không Hào
+        /// Thạch. Có lượt thì túi còn Linh thạch (Khảm) không khóa cấp 2, 3 và một viên khóa cấp 4. Chọn sẵn thẻ Tụ Linh Đỉnh trong Túi đồ; stone (cảnh
+        /// "bag_ht") thì chọn sẵn thẻ viên Linh thạch (Khảm) cấp 3 có hai viên không khóa. Trả mã bảng cần mở
         /// </summary>
         static string DinhSeed(LacKiem.Sim.Game g, bool pick, bool goods, bool bags, bool stone)
         {
@@ -473,7 +473,7 @@ namespace LacKiem.Runtime
             src.AddRange(BatQuai.BagOwned(m));
             foreach (var id in src) { m[Shops.MatKey(id, true)] = 0; m[Shops.MatKey(id, false)] = 0; }
             for (int lv = 1; lv <= 7; lv++) { m[BatQuai.DinhKey(lv)] = 0; m[BatQuai.PfDinhKey(lv)] = 0; }
-            // Viên Hào Thạch thứ i đổi chỉ định được ở ô part, cấp lv (linh khí nhỏ nhất của dòng)
+            // Viên Linh thạch (Khảm) thứ i đổi chỉ định được ở ô part, cấp lv (linh khí nhỏ nhất của dòng)
             string Ht(int part, int lv, int i) { var rows = BatQuai.Pickable(part, lv); if (rows.Count == 0) return null; var r = rows[i % rows.Count]; return BatQuai.StoneKey(r.Id, r.Part, lv, r.LkMin[lv - 1]); }
             string ht3 = Ht(1, 3, 1);
             if (!goods)
@@ -1128,7 +1128,7 @@ namespace LacKiem.Runtime
                     // chưa khóa ở ô đầu, mở sẵn thẻ của nó; "shop_kx" Ngự Các mục Kỳ Trân Các, chọn sẵn Túi Kim Xà
                     if (pid == "char_kx" || pid == "bag_kx" || pid == "shop_kx") { shotTag = pid; pid = KxSeed(g, shotTag, pick); }
                     // "bag_dinh": thẻ Tụ Linh Đỉnh có lượt, Linh Thạch Nguyên Thạch trong túi (thẻ Lượt); "+" thẻ Bỏ vào đỉnh, "!" thẻ Đổi chỉ định,
-                    // "#" đỉnh trống (DinhSeed); "bag_ht": thẻ viên Hào Thạch có nút Bỏ vào đỉnh. Thẻ cuộn tới khối đó trước khi chụp
+                    // "#" đỉnh trống (DinhSeed); "bag_ht": thẻ viên Linh thạch (Khảm) có nút Bỏ vào đỉnh. Thẻ cuộn tới khối đó trước khi chụp
                     bool dinhShot = pid == "bag_dinh" || pid == "bag_ht", htShot = pid == "bag_ht";
                     if (dinhShot) { shotTag = pid; pid = DinhSeed(g, pick, goods, bags, htShot); }
                     // "cuonghoa": bảng Thợ rèn với đồ JX2 đã cường hóa (ChSeed); "cuonghoa+" mở thẻ vũ khí +4, "cuonghoa!" mở thẻ mão +11 ở bảng Nhân vật
@@ -1217,6 +1217,8 @@ namespace LacKiem.Runtime
                     // "welfare_nd", "welfare_ndw": Phúc Lợi tab Năng động (Ngày, Tuần) đủ ba trạng thái mốc (NdSeed); tab Ngày thêm "#" thì khay chọn sẵn
                     // mốc đã nhận, "!" thì mốc chưa tới; tab Tuần thêm "+" thì mở sẵn thẻ nổi của ô rương đầu tiên. "bag_nd": nhận thêm mốc tuần 500 để túi có cả hai rương, mở Túi đồ ở thẻ rương Ngự Các
                     string ndShot = pid.StartsWith("welfare_nd", StringComparison.Ordinal) || pid == "bag_nd" ? pid : null;
+                    // "bag_tc": hành trang có hai Túi Linh thạch tự chọn cấp 7 (một túi khóa), Túi đồ mở sẵn thẻ túi (chọn vị trí, Âm Dương, thuộc tính)
+                    if (pid == "bag_tc") { shotTag = pid; g.C.Mats[Shops.MatKey(BatQuai.TC_BAG[6], false)] = 1; g.C.Mats[Shops.MatKey(BatQuai.TC_BAG[6], true)] = 1; g.Rev++; LacKiem.Runtime.UI.BagPanel.DevGoods = BatQuai.TC_BAG[6]; pid = "bag"; }
                     if (ndShot == "bag_nd") { NdSeed(g, true); g.NdClaim(true, 3); LacKiem.Runtime.UI.BagPanel.DevGoods = NangDong.RUONG_NC; pid = "bag"; }
                     else if (ndShot != null) { NdSeed(g, pid == "welfare_ndw"); LacKiem.Runtime.UI.WelfarePanel.DevSel = goods ? 0 : bags ? 3 : -1; LacKiem.Runtime.UI.WelfarePanel.DevTip = pick; pid = "welfare"; }
                     // "shop-npc:<id NPC>": tới đứng cạnh NPC đó (vào map của NPC), mở cửa hàng trang bị JX2; "+" thì chọn sẵn món đầu cho thấy thẻ đồ

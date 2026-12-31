@@ -30,14 +30,14 @@ Server đã tắt Mật thất (`do return end` ở đầu `backroom_main`), ẩ
 
 - Bộ đầu ở năm thành giao từ thứ Hai tới thứ Năm, 20:01 tới 23:59 GMT+7, cấp 20. Mỗi lần nhận cách nhau 5 phút. Sát thủ mang tên ghép họ, tên ngẫu nhiên, mẫu theo khu cấp (dưới 10 là 10, trên 70 là 70, còn lại hàng chục), đứng ở một điểm của `killer_pos.txt` có khu cấp không quá của người chơi và map có trong game (329 điểm). 30 phút phải hạ.
 - Sát thủ đứng chờ, bị đánh thì đánh lại [Đ: server là NPC trò chuyện, chọn "trừ hại" mới đánh; 10% đầu hàng không làm].
-- Hạ: cấp² × 12 kinh nghiệm JX2, việc chờ trả. 30% có chuyện: 80% gọi 3 tới 5 đồng hành báo thù (sống 600 giây, gục 4% rơi Sát Thủ Lệnh), 20% rơi Sát Thủ Lệnh. 10% thêm một lượt Hào Thạch vào Tụ Linh Đỉnh (Linh Thạch Bát Quái, `Game.BatQuai.cs`), cấp theo cấp người chơi.
+- Hạ: cấp² × 12 kinh nghiệm JX2, việc chờ trả. 30% có chuyện: 80% gọi 3 tới 5 đồng hành báo thù (sống 600 giây, gục 4% rơi Sát Thủ Lệnh), 20% rơi Sát Thủ Lệnh. 10% thêm một lượt Linh thạch (Khảm) vào Tụ Linh Đỉnh (Linh Thạch Bát Quái, `Game.BatQuai.cs`), cấp theo cấp người chơi.
 - Trả ở Bộ đầu: cấp lúc nhận² × 1,5 kinh nghiệm JX2, √cấp × 400 đồng JX2, 3 tới 5 danh vọng. Bỏ việc hay quá giờ thì thất bại; trừ 2 danh vọng không làm vì danh vọng của game chỉ tăng [Đ].
 
 ## 4. Sát Thủ Lệnh, Tàng Bảo Đồ, Pháo hoa đưa tin
 
 - Trác Thiên Hành (Tương Dương) giải Sát Thủ Lệnh: 67% một Tàng Bảo Đồ chỉ một chỗ chôn ngẫu nhiên (`cangbaotu_pos.txt`, 117 chỗ trên map có trong game, mỗi chỗ một món `tang_bao_do_<mã>`), còn lại Pháo hoa đưa tin.
 - Đào ở trong ±20 ô thế giới quanh chỗ chôn: 15% 5 vàng; 60% 3 tới 5 yêu quái kho báu theo khu cấp (sống 600 giây, mỗi con rơi một món trang bị trong `cangbaotu_equip.txt` mà game có mẫu); 10% độc khí mất nửa sinh lực; 14% đồ thần bí và 1% mũ lễ lao động game chưa có công dụng nên trống [Đ]; vé Tây Bắc (Bích Dao Thanh Tâm Đơn…) game chưa có [Đ].
-- Pháo hoa: ngoài thành, mỗi 15 phút một lần, gọi Sát thủ đầu mục theo khu cấp (từ 40) sống 3600 giây; hạ thì 50% một lượt Hào Thạch vào Tụ Linh Đỉnh.
+- Pháo hoa: ngoài thành, mỗi 15 phút một lần, gọi Sát thủ đầu mục theo khu cấp (từ 40) sống 3600 giây; hạ thì 50% một lượt Linh thạch (Khảm) vào Tụ Linh Đỉnh.
 
 ## 5. Sát Thủ Đường
 

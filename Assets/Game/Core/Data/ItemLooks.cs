@@ -479,7 +479,7 @@ namespace LacKiem.Data
         internal static readonly bool PhLooks = AddLooks(PhongHoa.LOOKS);
         /// <summary>Thế Lực Ba Phe, trang sức Hào Hiệp: Lưu Li Kim, Linh Thiết, Linh Ngọc, Lôi Viêm Thạch, phối phương, vật nhiệm vụ 315, 316, vật phẩm danh vọng thế lực (Data/BaPhe.LOOKS)</summary>
         internal static readonly bool BpLooks = AddLooks(BaPhe.LOOKS);
-        /// <summary>Bát Quái: Tụ Linh Đỉnh, tám Vòng Thái Hư, Thần Mộc, Tử Kim, Linh Thạch bao cấp 7 (Data/BatQuai.LOOKS); Hào Thạch, phôi dựng theo khóa ở Goods</summary>
+        /// <summary>Bát Quái: Tụ Linh Đỉnh, tám Vòng Thái Hư, Thần Mộc, Tử Kim, Linh Thạch bao cấp 7 (Data/BatQuai.LOOKS); Linh thạch (Khảm), phôi dựng theo khóa ở Goods</summary>
         internal static readonly bool BqLooks = AddLooks(BatQuai.LOOKS);
         /// <summary>Ngôi Sao May Mắn, Nữ Oa Bảo Hạp, Võ Lâm Bảo Hạp và ba chìa khóa (Data/NgoiSao.LOOKS)</summary>
         internal static readonly bool NsLooks = AddLooks(NgoiSao.LOOKS);
@@ -555,7 +555,7 @@ namespace LacKiem.Data
             var lb = HanhCuoc.Look(id); if (lb != null) return lb;
             // Đan Thế Lực lấy ra túi (Data/TheLuc.cs)
             var tl = TheLuc.Look(id); if (tl != null) return tl;
-            // Hào Thạch (khóa ht_…), phôi Thiên Địa Huyền Hoàng ở Ngự Các (Data/BatQuai.cs)
+            // Linh thạch (Khảm) (khóa ht_…), phôi Thiên Địa Huyền Hoàng ở Ngự Các (Data/BatQuai.cs)
             var bq = BatQuai.Look(id); if (bq != null) return bq;
             return Pouches.Look(id);
         }

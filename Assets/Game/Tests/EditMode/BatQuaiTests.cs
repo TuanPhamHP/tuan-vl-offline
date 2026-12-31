@@ -62,8 +62,8 @@ namespace LacKiem.Tests
             Assert.AreEqual(25, BatQuai.Live(Jx2Attrs.Get("65"), 7, 1).Single(a => a.K == "dmg").V, 1e-9);
             Assert.AreEqual(0, BatQuai.Live(Jx2Attrs.Get("110"), 7, 1).Count, "Sức lực chưa có tác dụng");
             // Thẻ món: tên Âm, Dương theo chẵn lẻ, tranh theo bậc cấp
-            Assert.AreEqual("Dương Hào Thạch cấp 7", ItemLooks.Goods(St(11, 0, 7, 27)).Name); Assert.AreEqual("jx2goods:405", ItemLooks.Goods(St(11, 0, 7, 27)).Art);
-            Assert.AreEqual("Âm Hào Thạch cấp 3", ItemLooks.Goods(St(11, 0, 3, 8)).Name); Assert.AreEqual("jx2goods:400", ItemLooks.Goods(St(11, 0, 3, 8)).Art);
+            Assert.AreEqual("Dương Linh thạch (Khảm) cấp 7", ItemLooks.Goods(St(11, 0, 7, 27)).Name); Assert.AreEqual("jx2goods:405", ItemLooks.Goods(St(11, 0, 7, 27)).Art);
+            Assert.AreEqual("Âm Linh thạch (Khảm) cấp 3", ItemLooks.Goods(St(11, 0, 3, 8)).Name); Assert.AreEqual("jx2goods:400", ItemLooks.Goods(St(11, 0, 3, 8)).Art);
             Assert.IsNull(BatQuai.StoneOf(St(11, 2, 7, 27)), "Sinh lực không có ở vũ khí");
             Assert.AreEqual("jx2goods:406", ItemLooks.Goods(BatQuai.DINH).Art); Assert.AreEqual("jx2goods:432", ItemLooks.Goods("phoi_bq_7_15").Art);
             for (int q = 0; q < 8; q++) Assert.AreEqual("Vòng Thái Hư Bát Quái - " + BatQuai.GUA_NAME[q], ItemLooks.Goods(BatQuai.VONG[q]).Name);
@@ -115,10 +115,10 @@ namespace LacKiem.Tests
             Assert.AreEqual(BatQuai.LI, BatQuai.Gua(helm)); Assert.AreEqual(7, BatQuai.GuaLv(helm)); Assert.AreEqual(3, helm.Q);
             StringAssert.Contains("linh khí tràn đầy", g.BqLastText); StringAssert.Contains("quẻ Ly", g.BqLastText);
             StringAssert.Contains("đủ ba", g.BqInsertWhy(helm, St(361, 0, 7, 62)));
-            // Mặc vào: sinh lực tăng đúng dòng Hào Thạch
+            // Mặc vào: sinh lực tăng đúng dòng Linh thạch (Khảm)
             double hp0 = Chars.CalcStats(c).HpMax; g.Equip(helm); Assert.AreSame(helm, c.Equip["helm"]);
             Assert.Greater(Chars.CalcStats(c).HpMax, hp0);
-            // Khảm vào món đang mặc vẫn được (chuột phải của JX2 ở mọi nơi), Hào Thạch đang mặc không bị bot bán, phân giải
+            // Khảm vào món đang mặc vẫn được (chuột phải của JX2 ở mọi nơi), Linh thạch (Khảm) đang mặc không bị bot bán, phân giải
             Assert.IsFalse(Items.CanDismantle(helm));
         }
 
@@ -139,7 +139,7 @@ namespace LacKiem.Tests
             Assert.IsNotNull(g.BqTake(3, 2)); Assert.AreEqual(0, g.BqLuot(3));
             var got = BatQuai.BagOwned(c.Mats); Assert.AreEqual(2, got.Sum(k => Have(g, k)));
             foreach (var k in got) { var s = BatQuai.StoneOf(k); Assert.AreEqual(3, s.Lv); Assert.IsTrue(s.Lk >= s.Row.LkMin[2] && s.Lk <= s.Row.LkMax[2]); Assert.IsTrue(s.Row.MinLv <= 3); }
-            StringAssert.Contains("không có Hào Thạch cấp 3", g.BqTakeWhy(3, 1));
+            StringAssert.Contains("không có Linh thạch (Khảm) cấp 3", g.BqTakeWhy(3, 1));
             // Nâng 3, 3, 5, 5
             c.Mats[BatQuai.DinhKey(1)] = 7; Assert.IsTrue(g.BqUp(1, 2)); Assert.AreEqual(1, g.BqLuot(1)); Assert.AreEqual(2, g.BqLuot(2));
             Assert.IsNotNull(g.BqUpWhy(1, 1)); c.Mats[BatQuai.DinhKey(4)] = 5; Assert.IsTrue(g.BqUp(4, 1)); Assert.AreEqual(1, g.BqLuot(5)); Assert.IsNotNull(g.BqUpWhy(5, 1));
@@ -226,7 +226,7 @@ namespace LacKiem.Tests
             return r;
         }
 
-        /// <summary>Khảm ba Hào Thạch thật cấp 7 (ba dòng lingshiattr khác mã ở ô của món, linh khí đúng Âm, Dương từng hào, tổng bằng giới hạn) cho ra quẻ gua</summary>
+        /// <summary>Khảm ba Linh thạch (Khảm) thật cấp 7 (ba dòng lingshiattr khác mã ở ô của món, linh khí đúng Âm, Dương từng hào, tổng bằng giới hạn) cho ra quẻ gua</summary>
         static void KhamQue(Game g, Item it, int gua)
         {
             int part = BatQuai.PartOf(it.Slot); double lim = it.Lk.Value;
@@ -274,7 +274,7 @@ namespace LacKiem.Tests
             // 27 bộ: bộ nào có khoảng linh khí chứa 119 và 120 thì đủ bốn quẻ bằng phôi Ngự Các (quẻ lẻ phôi 119, quẻ chẵn phôi 120)
             var ok = BatQuai.SUITS.Where(s => s.LkMin <= 119 && s.LkMax >= 120).ToArray();
             Assert.GreaterOrEqual(ok.Length, 1, "ít nhất một bộ dựng được bằng phôi Ngự Các");
-            // Dựng thật Tiềm Long (đầu Càn, áo Khôn, vũ khí Đoài, quần Khảm): mua phôi 119, 120, khảm Hào Thạch, kích hoạt, hợp bộ ở Công Dã
+            // Dựng thật Tiềm Long (đầu Càn, áo Khôn, vũ khí Đoài, quần Khảm): mua phôi 119, 120, khảm Linh thạch (Khảm), kích hoạt, hợp bộ ở Công Dã
             var tl = BatQuai.Suit(81001); Assert.Contains(tl, ok);
             string[] phoi = { "phoi_bq_helm", "phoi_bq_armor", "phoi_bq_2_39", "phoi_bq_pants" };
             var four = new Item[4];
@@ -380,7 +380,7 @@ namespace LacKiem.Tests
         {
             Need();
             var g = Hero(); var c = g.C; Stand(g, "jx350_cdb"); Assert.IsTrue(g.BqDinhGive());
-            // 5 lượt Hào Thạch cấp 5 đổi 1 Nguyệt Hoa
+            // 5 lượt Linh thạch (Khảm) cấp 5 đổi 1 Nguyệt Hoa
             c.Mats[BatQuai.DinhKey(5)] = 9; StringAssert.Contains("Cần 10", g.BqMoonWhy(2));
             Assert.IsTrue(g.BqMoon(1), g.BqMoonWhy(1)); Assert.AreEqual(4, g.BqLuot(5)); Assert.AreEqual(1, Have(g, BatQuai.NGUYET_HOA));
             // Bảo Điển: Công Dã tặng một quyển
@@ -411,7 +411,7 @@ namespace LacKiem.Tests
             Assert.AreEqual(109, BatQuai.PF_PICK.GetLength(0)); Assert.IsTrue(Enumerable.Range(0, 109).Any(k => BatQuai.PfPickCost(k, 6) > 0));
             Assert.AreEqual("Thiên Nguyên Thạch (Hạ)", ItemLooks.Goods("thien_nguyen_thach_ha").Name); Assert.AreEqual("jx2goods:356", ItemLooks.Goods("thien_nguyen_thach_ha").Art);
             Assert.AreEqual("jx2goods:358", ItemLooks.Goods(BatQuai.THIEN_CO_TOAN).Art); Assert.AreEqual("jx2goods:434", ItemLooks.Goods(BatQuai.VAN_BAO_DO).Art);
-            StringAssert.StartsWith("Hào Thạch phối phương cấp 3", ItemLooks.Goods(BatQuai.PfKey(2012)).Name); StringAssert.Contains("Công thức", Shops.UseLine(BatQuai.PfKey(2012), false));
+            StringAssert.StartsWith("Linh thạch (Khảm) phối phương cấp 3", ItemLooks.Goods(BatQuai.PfKey(2012)).Name); StringAssert.Contains("Công thức", Shops.UseLine(BatQuai.PfKey(2012), false));
             // Cấp lượt theo cấp nhân vật: sư môn lần 5, chiến trường Nhạn Môn Quan
             Assert.AreEqual((1, 1), BatQuai.SectPfSpan(20)); Assert.AreEqual((1, 5), BatQuai.SectPfSpan(79)); Assert.AreEqual((2, 5), BatQuai.SectPfSpan(100)); Assert.AreEqual((0, 0), BatQuai.SectPfSpan(101));
             Assert.AreEqual((1, 4), BatQuai.BattleSpan(70)); Assert.AreEqual((2, 5), BatQuai.BattleSpan(90)); Assert.AreEqual((0, 0), BatQuai.BattleSpan(110));
@@ -499,7 +499,7 @@ namespace LacKiem.Tests
         {
             Need();
             var g = Hero(); var c = g.C;
-            // Túi Bảo Thạch: 1 lượt Hào Thạch cấp 1 tới 7; Vạn Bảo đồ: 1 lượt phối phương cấp 4 tới 7
+            // Túi Bảo Thạch: 1 lượt Linh thạch (Khảm) cấp 1 tới 7; Vạn Bảo đồ: 1 lượt phối phương cấp 4 tới 7
             Give(g, BatQuai.TUI_BAO_THACH, 1); Give(g, BatQuai.VAN_BAO_DO, 1);
             Assert.IsTrue(g.UseGoods(BatQuai.TUI_BAO_THACH), g.UseGoodsWhy(BatQuai.TUI_BAO_THACH)); Assert.AreEqual(1, Enumerable.Range(1, 7).Sum(l => g.BqLuot(l)));
             Assert.IsTrue(g.UseGoods(BatQuai.VAN_BAO_DO), g.UseGoodsWhy(BatQuai.VAN_BAO_DO)); Assert.AreEqual(1, Enumerable.Range(4, 4).Sum(l => g.BqPfLuot(l)));
@@ -556,7 +556,7 @@ namespace LacKiem.Tests
                 var ch = g.Mobs.Find(x => x.Id == id); g.Player.X = g.Player.Px = ch.X + 0.5; g.Player.Y = g.Player.Py = ch.Y; g.Events.Clear();
                 double before = Pf();
                 Assert.IsTrue(g.StdOpen(id), g.StdOpenWhy(id)); Assert.AreEqual(before + 1, Pf(), "rương trong 7 rương đầu luôn có phối phương");
-                Assert.IsTrue(g.Events.Exists(e => e is LogEvent l && l.Text.StartsWith("Sát Thủ Đường: nhận 1 Hào Thạch phối phương cấp")), "thiếu dòng nhật ký");
+                Assert.IsTrue(g.Events.Exists(e => e is LogEvent l && l.Text.StartsWith("Sát Thủ Đường: nhận 1 Linh thạch (Khảm) phối phương cấp")), "thiếu dòng nhật ký");
             }
             Assert.AreEqual(3, c.Mats[SatThu.K_STD_OPEN]);
             Assert.AreEqual(0, g.BqPfLuot(1), "từ cấp 80 không ra phối phương cấp 1"); Assert.AreEqual(0, g.BqPfLuot(6) + g.BqPfLuot(7));
@@ -583,7 +583,7 @@ namespace LacKiem.Tests
             Give(g, BatQuai.VAN_BAO_DO, 1); Assert.AreEqual(1, g.UseGoodsN(BatQuai.VAN_BAO_DO, 5)); Assert.AreEqual(pf + 1, Sum(g.BqPfLuot));
             // Không có viên thì có lý do, không bỏ được; không cần mang đỉnh như server
             Assert.IsFalse(g.BqHasDinh); StringAssert.Contains("Không có", g.UseGoodsWhy(LatVat.Nt(5))); Assert.AreEqual(0, g.UseGoodsN(LatVat.Nt(5), 1));
-            // Mọi món của khối Bỏ vào đỉnh đều có nút Dùng (UseGoodsN), không có Hào Thạch
+            // Mọi món của khối Bỏ vào đỉnh đều có nút Dùng (UseGoodsN), không có Linh thạch (Khảm)
             foreach (var id in BatQuai.DINH_SRC) { Assert.IsTrue(Shops.Usable(id), id); Assert.IsNull(BatQuai.StoneOf(id), id); }
             Assert.AreEqual(10, BatQuai.DINH_SRC.Distinct().Count());
         }
@@ -608,18 +608,18 @@ namespace LacKiem.Tests
             g.Events.Clear();
             Assert.IsNull(g.BqPutLvWhy(3, 2)); Assert.IsTrue(g.BqPutLv(3, 2));
             Assert.AreEqual(3, g.BqLuot(3)); Assert.AreEqual(0, g.BqStoneCount(3, false)); Assert.AreEqual(0, BatQuai.BagOwned(c.Mats).Count);
-            Assert.AreEqual(1, g.Events.Count(e => e is LogEvent)); StringAssert.Contains("2 Hào Thạch cấp 3", g.BqLastText);
+            Assert.AreEqual(1, g.Events.Count(e => e is LogEvent)); StringAssert.Contains("2 Linh thạch (Khảm) cấp 3", g.BqLastText);
             // Viên khóa không bỏ được (lấy ra sẽ thành viên không khóa): cả khóa có tiền tố k_, cả theo cấp; không đổi gì
             Give(g, k0, 2, true);
             Assert.AreEqual(BatQuai.PUT_LOCKED, g.BqPutWhy(k0, 1)); Assert.AreEqual(BatQuai.PUT_LOCKED, g.BqPutWhy(Shops.MatKey(k0, true), 1));
             Assert.AreEqual(BatQuai.PUT_LOCKED, g.BqPutLvWhy(3, 1)); Assert.AreEqual(2, g.BqStoneCount(3, true));
             Assert.IsFalse(g.BqPut(k0, 1)); Assert.IsFalse(g.BqPutLv(3, 1)); Assert.AreEqual(3, g.BqLuot(3)); Assert.AreEqual(2, g.GoodsHave(k0, true));
-            // Không có viên, vượt số viên không khóa, không phải Hào Thạch, số lượng sai
+            // Không có viên, vượt số viên không khóa, không phải Linh thạch (Khảm), số lượng sai
             Give(g, k0, 1); StringAssert.Contains("Chỉ có 1", g.BqPutWhy(k0, 2)); StringAssert.Contains("Chỉ có 1", g.BqPutLvWhy(3, 2));
-            StringAssert.Contains("Không có Hào Thạch cấp 5", g.BqPutLvWhy(5, 1));
+            StringAssert.Contains("Không có Linh thạch (Khảm) cấp 5", g.BqPutLvWhy(5, 1));
             var other = BatQuai.StoneKey(BatQuai.Pickable(0, 2)[0].Id, 0, 2, BatQuai.Pickable(0, 2)[0].LkMin[1]);
             StringAssert.Contains("Không có", g.BqPutWhy(other, 1));
-            Assert.AreEqual("Không phải Hào Thạch.", g.BqPutWhy(LatVat.Nt(3), 1)); Assert.AreEqual("Số lượng không hợp lệ.", g.BqPutWhy(k0, 0.5));
+            Assert.AreEqual("Không phải Linh thạch (Khảm).", g.BqPutWhy(LatVat.Nt(3), 1)); Assert.AreEqual("Số lượng không hợp lệ.", g.BqPutWhy(k0, 0.5));
             Assert.AreEqual(1, g.BqStoneCount(3, false)); Assert.AreEqual(2, g.BqStoneCount(3, true));
         }
 
@@ -636,6 +636,46 @@ namespace LacKiem.Tests
             {
                 Assert.Contains(id, ngu); StringAssert.Contains(ItemLooks.Goods(id).Name, BatQuai.DINH_SRC_HINT);
             }
+        }
+
+        [Test]
+        public void TuiLinhThachTuChon()
+        {
+            // Bảy túi cấp 1 tới 7 ở Ngự Các mục Linh Khí: 3, 8, 25, 70, 150, 400, 750 linh thạch, khóa gấp 6 (chủ dự án chốt 31/12/2026); phôi giảm 70% còn 90
+            var nc = Shops.Of(Shops.NGU_CAC); var nk = Shops.Of(Shops.NGU_CAC_KHOA);
+            for (int i = 0; i < 7; i++)
+            {
+                string b = BatQuai.TC_BAG[i]; Assert.AreEqual(i + 1, BatQuai.TcLv(b)); Assert.AreEqual(Shops.LINH_KHI, Shops.NguCacTab(b));
+                Assert.AreEqual(new[] { 3.0, 8, 25, 70, 150, 400, 750 }[i], Shops.Good(nc, b).Price); Assert.AreEqual(Shops.Good(nc, b).Price * 6, Shops.Good(nk, b).Price);
+                Assert.AreEqual("Túi Linh thạch tự chọn cấp " + (i + 1), ItemLooks.Goods(b).Name); Assert.IsTrue(BatQuai.IsGoods(b));
+            }
+            Assert.AreEqual(90, Shops.Good(nc, BatQuai.PHOI[0].Id).Price); Assert.AreEqual(540, Shops.Good(nk, BatQuai.PHOI_LE[0]).Price);
+            Assert.AreEqual(0, BatQuai.TcLv(BatQuai.BAO7));
+            // Mua bằng linh thạch khóa: túi khóa; mở chọn Sinh lực (mã 11) ở đầu, Dương: viên cấp 7 khóa, linh khí lẻ trong khoảng của dòng
+            var g = Hero(); var c = g.C; c.LsK = 100000;
+            Assert.IsTrue(g.BuyGoods(Shops.NGU_CAC_KHOA, BatQuai.TC_BAG[6], 1)); Assert.AreEqual(1, g.GoodsHave(BatQuai.TC_BAG[6], true));
+            Assert.IsNotNull(g.UseGoodsWhy(BatQuai.TC_BAG[6]), "không mở bằng nút Dùng chung, phải chọn ở thẻ túi");
+            var row = BatQuai.Row(11, 0); Assert.IsNotNull(row); Assert.IsTrue(BatQuai.TcRows(0, 7).Contains(row));
+            Assert.IsNull(g.BqTcWhy(BatQuai.TC_BAG[6], 0, 11, true), g.BqTcWhy(BatQuai.TC_BAG[6], 0, 11, true));
+            Assert.IsTrue(g.BqTcOpen(BatQuai.TC_BAG[6], 0, 11, true)); Assert.AreEqual(0, Have(g, BatQuai.TC_BAG[6]));
+            var keys = BatQuai.BagOwned(c.Mats); Assert.AreEqual(1, keys.Count); var st = BatQuai.StoneOf(keys[0]);
+            Assert.AreEqual(11, st.Id); Assert.AreEqual(0, st.Part); Assert.AreEqual(7, st.Lv); Assert.IsTrue(st.Yang, "đúng Dương đã chọn");
+            Assert.That(st.Lk, Is.InRange(row.LkMin[6], row.LkMax[6])); Assert.AreEqual(1, g.GoodsHave(keys[0], true), "túi khóa thì viên khóa");
+            StringAssert.StartsWith("Mở Túi Linh thạch tự chọn cấp 7: nhận Dương", g.BqLastText);
+            // Âm, nhiều lần: linh khí luôn chẵn, luôn trong khoảng; hết túi thì báo
+            Give(g, BatQuai.TC_BAG[2], 20);
+            for (int i = 0; i < 20; i++) Assert.IsTrue(g.BqTcOpen(BatQuai.TC_BAG[2], 0, 11, false));
+            foreach (var k in BatQuai.BagOwned(c.Mats)) { var s = BatQuai.StoneOf(k); if (s.Lv != 3) continue; Assert.IsFalse(s.Yang); Assert.That(s.Lk, Is.InRange(row.LkMin[2], row.LkMax[2])); Assert.AreEqual(0, g.GoodsHave(k, true), "túi không khóa thì viên không khóa"); }
+            StringAssert.Contains("Không có", g.BqTcWhy(BatQuai.TC_BAG[2], 0, 11, false));
+            // Dòng không có ở ô đó, hay chưa tới cấp tối thiểu, hay không có viên đúng chẵn lẻ thì từ chối
+            Give(g, BatQuai.TC_BAG[0], 1);
+            Assert.IsNotNull(g.BqTcWhy(BatQuai.TC_BAG[0], 0, 999999, true)); Assert.IsNotNull(g.BqTcWhy(BatQuai.BAO7, 0, 11, true));
+            foreach (var r in BatQuai.ROWS)
+                for (int lv = 1; lv <= 7; lv++)
+                    foreach (bool y in new[] { false, true })
+                        if (r.Has(lv) && lv >= r.MinLv && !BatQuai.LkCan(r, lv, y)) Assert.AreEqual(r.LkMin[lv - 1], r.LkMax[lv - 1], "chỉ thiếu chẵn lẻ khi khoảng chỉ có một số");
+            var hi = BatQuai.ROWS.FirstOrDefault(r => r.MinLv > 1);
+            if (hi != null) StringAssert.Contains("không có Linh thạch (Khảm) cấp 1", g.BqTcWhy(BatQuai.TC_BAG[0], hi.Part, hi.Id, true));
         }
     }
 }

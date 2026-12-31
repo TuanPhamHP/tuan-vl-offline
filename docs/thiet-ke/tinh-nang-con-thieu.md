@@ -128,7 +128,7 @@ Phần đã có tập trung ở trang bị dưỡng thành, chuỗi phó bản H
 
 | Tính năng | Có ở | Trong game | Độ lớn | Ghi chú |
 |---|---|---|---|---|
-| Bát Quái, khảm linh thạch | server, CN, VNG | Chưa có | lớn | Tụ Linh Đỉnh luyện linh thạch 7 cấp, khảm vào đồ thành bộ Bát Quái (`s/item/lingshixiangqian.lua`, `s/task/bagua/`). Đã có món Linh Thạch Nguyên Thạch; `mon-pho-ban.md` mục 3 đổi tên viên khảm thành Hào Thạch |
+| Bát Quái, khảm linh thạch | server, CN, VNG | Chưa có | lớn | Tụ Linh Đỉnh luyện linh thạch 7 cấp, khảm vào đồ thành bộ Bát Quái (`s/item/lingshixiangqian.lua`, `s/task/bagua/`). Đã có món Linh Thạch Nguyên Thạch; `mon-pho-ban.md` mục 3 đổi tên viên khảm thành Linh thạch (Khảm) |
 | Trang bị Linh Đồ | server, CN, VNG | Một phần | vừa | Có món Linh Đồ trong bảng thưởng phó bản. Chưa có rèn và tách Linh Đồ; cần soát lại |
 | Nâng cấp vũ khí, giáp đời đầu | server, VNG | Một phần | vừa | Đã có Thương Ưng, Chiến Cuồng lên Hào Hiệp (`Game.TrangBiBo.Ct.cs`); từ 29/12/2026 có nguồn Diệu Dương, Thiên Cung, Chiến Cuồng ở ba tiệm equip_shop của server: tiệm 13 mở bằng Thiên Môn Kim Lệnh (đổi thẳng, nâng Long Đằng, Phụng Vũ, Hạo Nguyệt, Cửu Châu, trang sức lên Toái Hoàng), tiệm 3027 mở bằng Ma Tinh (Toái Hoàng lên Thiên Cung), Tiệm Chiến Cuồng 3034 ở Đới Tông (`Game.TrangBiBo.Dd.cs`, `trang-bi-su-mon-chien-truong.md` mục 10.3). Chưa có Thiên Chi Viêm Đế, Vô Song, Ngự Long, Phi Yến, Việt Yến (`s/vng/weapon_upgrade/`) và nón, áo, quần Chiến Cuồng lên Hào Hiệp (chuỗi `zk_main.lua`) |
 | Vũ khí Linh Phách, hiệu ứng vũ khí | server, VNG | Chưa có | vừa | Ép Linh Phách vào vũ khí đang dùng (`s/weaponeffect/`) |

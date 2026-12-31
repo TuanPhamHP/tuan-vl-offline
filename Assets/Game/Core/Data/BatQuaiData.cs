@@ -152,7 +152,7 @@ namespace LacKiem.Data
             new HtRow(354, 2, 1, new double[] { 5, 9, 14, 20, 23, 26, 29 }, new double[] { 6, 12, 17, 23, 26, 29, 32 }, new double[] { 1, 1, 2, 2, 3, 3, 4 }),
         };
 
-        /// <summary>Cấp tối thiểu (cột "Phạm vi đẳng cấp" của item_attribute) của mã dòng Hào Thạch, quẻ kép, bộ; trị số tính theo cấp − cấp tối thiểu</summary>
+        /// <summary>Cấp tối thiểu (cột "Phạm vi đẳng cấp" của item_attribute) của mã dòng Linh thạch (Khảm), quẻ kép, bộ; trị số tính theo cấp − cấp tối thiểu</summary>
         public static readonly Dictionary<int, int> MIN_LV = new Dictionary<int, int>
         {
             [4] = 7, [5] = 7, [7] = 5, [15] = 7, [29] = 4, [40] = 4, [46] = 5, [49] = 5, [50] = 5, [53] = 4, [54] = 4, [334] = 6,
@@ -283,7 +283,7 @@ namespace LacKiem.Data
         };
 
         /// <summary>
-        /// 686 công thức hợp thành Hào Thạch (lingshipeifang.txt): P của tấm phối phương 2/21/P (0 là công thức không cần tấm), mã dòng, ô, cấp
+        /// 686 công thức hợp thành Linh thạch (Khảm) (lingshipeifang.txt): P của tấm phối phương 2/21/P (0 là công thức không cần tấm), mã dòng, ô, cấp
         /// viên tạo ra (−1 là bất kỳ), phẩm của tấm, rồi từng bộ bốn số (mã dòng, ô, cấp, số viên) của viên cần; mã −1 là thuộc tính bất kỳ, ô −1
         /// "vị trí tương ứng bất kỳ", ô 4 "vị trí tùy ý" (lingshipeifang.lua tXqPos)
         /// </summary>

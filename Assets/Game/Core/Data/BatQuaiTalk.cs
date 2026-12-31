@@ -4,10 +4,10 @@ namespace LacKiem.Data
 {
     public static class BatQuaiTalk
     {
-        /// <summary>Công Dã: lời chào (rút gọn lời main của gongyeshijia.lua, viên đá gọi là Hào Thạch)</summary>
-        public const string CD_SAY = "Ta là truyền nhân Công Dã thế gia, cùng lão Lưu ở Tương Dương chế ra Hào Thạch và trang bị Bát Quái thần kỳ.";
+        /// <summary>Công Dã: lời chào (rút gọn lời main của gongyeshijia.lua, viên đá gọi là Linh thạch (Khảm))</summary>
+        public const string CD_SAY = "Ta là truyền nhân Công Dã thế gia, cùng lão Lưu ở Tương Dương chế ra Linh thạch (Khảm) và trang bị Bát Quái thần kỳ.";
         /// <summary>Công Dã: lời trước nút nhận Tụ Linh Đỉnh (tự viết)</summary>
-        public const string CD_DINH = "Ngươi chưa có Tụ Linh Đỉnh. Bảo đỉnh này dung nạp linh khí thế gian, Hào Thạch nhận được đều cất trong đó.";
+        public const string CD_DINH = "Ngươi chưa có Tụ Linh Đỉnh. Bảo đỉnh này dung nạp linh khí thế gian, Linh thạch (Khảm) nhận được đều cất trong đó.";
         /// <summary>Công Dã: lời trước nút Lãnh Bảo Điển (lời bagua_baodian)</summary>
         public const string CD_BAO_DIEN = "'Bát Quái Bảo điển' này ghi chép liên quan đến bộ Bát Quái!";
         /// <summary>Công Dã: chưa có vật thêm vào nào (tự viết)</summary>
@@ -18,16 +18,16 @@ namespace LacKiem.Data
         public const string CD_SUIT_NONE = "Muốn kích hoạt bộ Bát Quái, đầu tiên phải có đủ bốn trang bị Bát Quái đã kích hoạt đúng quái vị của bộ. Xem 'Bát Quái Bảo Điển'.";
         /// <summary>Công Dã: nhắc trước các nút tách bộ (lời chongzu_bagua)</summary>
         public const string CD_DEPOSE = "Xin chú ý! Cần phải nạp vào 10000 lượng giá trị mới có thể đảm bảo khi tách ra trang bị của bạn không biến mất.";
-        /// <summary>Công Dã: trước các nút rút Hào Thạch (rút gọn lời how_get_lingshi)</summary>
+        /// <summary>Công Dã: trước các nút rút Linh thạch (Khảm) (rút gọn lời how_get_lingshi)</summary>
         public const string CD_RUT = "Nguyên Thạch phân thành Thiên, Địa, Nhân, tương ứng với 3 vị trí thuộc tính 1, 2, 3. Muốn nhận được thuộc tính ở vị trí nào phải dùng loại Nguyên Thạch đó.";
         /// <summary>Công Dã: chưa rút được gì (rút gọn lời how_get_lingshi, chouqu_lingshi; tự viết phần chỗ mua)</summary>
-        public const string CD_RUT_NONE = "Muốn nhận Hào Thạch, phải có Nguyên Thạch trước và các trang bị hiệu quả trong hành trang. Nguyên Thạch có bán ở Chủ tiệm tạp hóa.";
+        public const string CD_RUT_NONE = "Muốn nhận Linh thạch (Khảm), phải có Nguyên Thạch trước và các trang bị hiệu quả trong hành trang. Nguyên Thạch có bán ở Chủ tiệm tạp hóa.";
         /// <summary>Công Dã: có Thiên Cơ Toàn mà không có trang bị Bát Quái trong hành trang (rút gọn lời how_chouqu)</summary>
-        public const string CD_DRILL_NONE = "Trang bị Bát Quái chỉ cần dùng Thiên Cơ toàn là có thể lấy, nhưng chỉ lấy được 1 Hào Thạch ra. Hãy cởi trang bị cần lấy cho vào hành trang.";
+        public const string CD_DRILL_NONE = "Trang bị Bát Quái chỉ cần dùng Thiên Cơ toàn là có thể lấy, nhưng chỉ lấy được 1 Linh thạch (Khảm) ra. Hãy cởi trang bị cần lấy cho vào hành trang.";
         /// <summary>Công Dã: trước các nút hợp thành (rút gọn lời hechenglingshi)</summary>
-        public const string CD_MAKE = "Chỉ cần phối phương và Hào Thạch cùng đặt trên cột hợp thành để tạo ra Hào Thạch theo phối phương.";
-        /// <summary>Công Dã: chưa đủ Hào Thạch cho phối phương nào (tự viết, theo lời lingshipeifanghuode)</summary>
-        public const string CD_MAKE_NONE = "Chưa đủ Hào Thạch cho phối phương nào. Hoàn thành nhiệm vụ sư môn mỗi ngày, chưởng môn sẽ tặng phối phương vào Tụ Linh Đỉnh.";
+        public const string CD_MAKE = "Chỉ cần phối phương và Linh thạch (Khảm) cùng đặt trên cột hợp thành để tạo ra Linh thạch (Khảm) theo phối phương.";
+        /// <summary>Công Dã: chưa đủ Linh thạch (Khảm) cho phối phương nào (tự viết, theo lời lingshipeifanghuode)</summary>
+        public const string CD_MAKE_NONE = "Chưa đủ Linh thạch (Khảm) cho phối phương nào. Hoàn thành nhiệm vụ sư môn mỗi ngày, chưởng môn sẽ tặng phối phương vào Tụ Linh Đỉnh.";
         /// <summary>Chủ tiệm tạp hóa: lời về Nguyên Thạch (rút gọn lời yuanshihuode của Công Dã)</summary>
         public const string TH_NT = "Nguyên Thạch khác nhau có vị trí thuộc tính linh khí tương ứng khác nhau, Nguyên Thạch không cùng đẳng cấp lấy được thuộc tính tối cao khác nhau.";
         /// <summary>Thần Du Chân Nhân: lời của choose_lingqi (Thái Hư Bát Quái Bài là Vòng Thái Hư Bát Quái)</summary>

@@ -68,7 +68,7 @@ namespace LacKiem.Sim
         }
         /// <summary>
         /// Id các món hàng đang chiếm ô hành trang, theo thứ tự ô của cửa sổ Hành trang: món Ngự Các và món cũ (Shops.HELD, gộp phần tự do
-        /// và phần khóa), túi, mật tịch, Yếu Quyết, đan Tiểu Thế Giới, châu chưa giám định, món boss thế giới, món Lan Hoa, Hào Thạch, phối
+        /// và phần khóa), túi, mật tịch, Yếu Quyết, đan Tiểu Thế Giới, châu chưa giám định, món boss thế giới, món Lan Hoa, Linh thạch (Khảm), phối
         /// phương. Hành trang (Jx2Bag.Slots) và rương Thủ khố (Game.BoxPutGoods) cùng đọc danh sách này, nên cờ lưu trong Mats không bao giờ
         /// thành món gửi được. Có cấp phát, đừng gọi mỗi nhịp.
         /// </summary>
@@ -83,7 +83,7 @@ namespace LacKiem.Sim
             // Món thưởng boss thế giới, món rơi của boss Lan Hoa game chưa có công dụng
             r.AddRange(WorldBoss.BagOwned(m));
             r.AddRange(LanHoa.BagOwned(m));
-            // Hào Thạch (mỗi loại viên một ô) và tấm phối phương Hào Thạch (mỗi tấm một ô)
+            // Linh thạch (Khảm) (mỗi loại viên một ô) và tấm phối phương Linh thạch (Khảm) (mỗi tấm một ô)
             r.AddRange(BatQuai.BagOwned(m));
             r.AddRange(BatQuai.PfOwned(m));
             return r;
@@ -663,7 +663,7 @@ namespace LacKiem.Sim
                 // Dòng cố định của mẫu JX2 (không lưu trên món, đọc từ mẫu)
                 if (tr != null) tr.Src = itemN + " (dòng)";
                 if (it.T != null) foreach (var f in Jx2Attrs.FixedLive(Jx2Items.Get(it.T))) AddAffix(c, a, p, f);
-                // Hào Thạch đã khảm nằm ở it.Affix (cộng ở trên); món Bát Quái đã kích hoạt góp quẻ kép (Data/BatQuai.cs)
+                // Linh thạch (Khảm) đã khảm nằm ở it.Affix (cộng ở trên); món Bát Quái đã kích hoạt góp quẻ kép (Data/BatQuai.cs)
                 if (it.Kh == true && nbq < 4)
                 {
                     int bg = BatQuai.Gua(it);

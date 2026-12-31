@@ -8,13 +8,13 @@ using LacKiem.Runtime.UI;
 namespace LacKiem.Runtime
 {
     /// <summary>
-    /// Hội thoại Bát Quái vòng 4 (Sim/Game.BatQuai.Rut.cs; docs/thiet-ke/bat-quai.md mục 2.10, 2.11): ở Công Dã rút Hào Thạch khỏi trang bị bằng
-    /// Nguyên Thạch, lấy một hào khỏi trang bị Bát Quái bằng Thiên Cơ Toàn, hợp thành Hào Thạch theo phối phương; Chủ tiệm tạp hóa bán Nguyên Thạch.
+    /// Hội thoại Bát Quái vòng 4 (Sim/Game.BatQuai.Rut.cs; docs/thiet-ke/bat-quai.md mục 2.10, 2.11): ở Công Dã rút Linh thạch (Khảm) khỏi trang bị bằng
+    /// Nguyên Thạch, lấy một hào khỏi trang bị Bát Quái bằng Thiên Cơ Toàn, hợp thành Linh thạch (Khảm) theo phối phương; Chủ tiệm tạp hóa bán Nguyên Thạch.
     /// Vật thêm vào dùng chung với hợp bộ (HudBatQuai.cs). Chỉ đọc state, bấm là gọi lệnh của Game
     /// </summary>
     public sealed partial class Hud
     {
-        /// <summary>Thêm Thiên Cơ đồ khi lấy Hào Thạch bằng Thiên Cơ Toàn (trạng thái giao diện, không vào save)</summary>
+        /// <summary>Thêm Thiên Cơ đồ khi lấy Linh thạch (Khảm) bằng Thiên Cơ Toàn (trạng thái giao diện, không vào save)</summary>
         bool bqKeep;
         /// <summary>Mỗi phần chỉ hiện chừng này nút, tránh tấm hội thoại quá dài</summary>
         const int BQ_LIST_MAX = 8;
@@ -53,7 +53,7 @@ namespace LacKiem.Runtime
                     if (st[k - 1] == null) continue; var (row, lv, _) = Game.BqLineOf(it, k);
                     lines.Add($"dòng {k} {BatQuai.Text(Jx2Attrs.Get(Js.Num(row.Id)), lv, null)} cấp {lv} ({ItemLooks.Goods(st[k - 1]).Name})"); fee += BatQuai.RawFee(st[k - 1]);
                 }
-                sh.Choice($"Rút Hào Thạch từ {Items.ItemName(it)}", () => BqDo(() => g.BqRut(x, s0, bqAdd), () => g.BqRutWhy(x, s0, bqAdd), g),
+                sh.Choice($"Rút Linh thạch (Khảm) từ {Items.ItemName(it)}", () => BqDo(() => g.BqRut(x, s0, bqAdd), () => g.BqRutWhy(x, s0, bqAdd), g),
                     sub: string.Join("; ", lines) + $". Mỗi viên thành công {Fmt.Num(rate)}%, phí {Fmt.Money(fee)}; rút được dù một dòng thì trang bị mất.", why: g.BqRutWhy(it, st, add), pic: ItemArt.Of(it, true), q: it.Q);
             }
             Say(shown > 0 ? BatQuaiTalk.CD_RUT : BatQuaiTalk.CD_RUT_NONE);
@@ -79,7 +79,7 @@ namespace LacKiem.Runtime
                 if (n == 0) Say(BatQuaiTalk.CD_DRILL_NONE);
             }
 
-            // Hợp thành Hào Thạch (ComposeLingShi): công thức có tấm đang mang hay công thức không cần tấm, đủ viên thì một nút
+            // Hợp thành Linh thạch (Khảm) (ComposeLingShi): công thức có tấm đang mang hay công thức không cần tấm, đủ viên thì một nút
             int made = 0;
             if (BatQuai.BagOwned(c.Mats).Count > 0)
                 for (int k = 0; k < BatQuai.PF.Length && made < BQ_LIST_MAX; k++)
