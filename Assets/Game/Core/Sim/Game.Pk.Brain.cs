@@ -487,16 +487,17 @@ namespace LacKiem.Sim
 
         /// <summary>
         /// Bản chiêu đã lên tầng up: hệ số, hiệu ứng xấu, cộng thẳng, đẩy lùi của tầng (đòn nhiều nhịp chỉ nhịp cuối được nhân K của tầng). Dùng
-        /// chung cho đối thủ PK (FoeRoll) và đồng đội AI (AllyCast)
+        /// chung cho đối thủ PK (FoeRoll) và đồng đội AI (AllyCast). kich là bản của một kích lẻ (chiêu gieo tầng từng kích, Game.ZoneKich,
+        /// KichShot): K nhân thẳng, cờ trúng trượt của tầng, người gọi tự nhân K vào hệ số của kích
         /// </summary>
-        static SkillDef UpDef(SkillDef sk, SkillUp up)
+        static SkillDef UpDef(SkillDef sk, SkillUp up, bool kich = false)
         {
             var u = sk.CloneDef(); double f = up.K;
-            if (!up.All && sk.Beats != null && sk.Beats.Length > 1) { double tot = 0; foreach (var b in sk.Beats) tot += b.K; double last = sk.Beats[sk.Beats.Length - 1].K; f = tot > 0 ? 1 + (up.K - 1) * last / tot : up.K; }
+            if (!kich && !up.All && sk.Beats != null && sk.Beats.Length > 1) { double tot = 0; foreach (var b in sk.Beats) tot += b.K; double last = sk.Beats[sk.Beats.Length - 1].K; f = tot > 0 ? 1 + (up.K - 1) * last / tot : up.K; }
             u.Coef = sk.Coef * f; u.Debuff = UpDebuff(sk.Debuff, up.Debuff);
             // Cờ gieo trúng trượt của chiêu con (SkillUp.UseAR) khi tầng thay cả lần tung; đòn nhiều nhịp chỉ nhịp cuối là chiêu con mà bản này gộp
             // cả loạt, nên giữ cờ của chiêu gốc [Đ]
-            if (up.All || sk.Beats == null || sk.Beats.Length <= 1) u.UseAR = up.UseAR;
+            if (kich || up.All || sk.Beats == null || sk.Beats.Length <= 1) u.UseAR = up.UseAR;
             if (up.Flat > 0) u.Flat = (u.Flat ?? 0) + up.Flat;
             if (up.Push > 0) u.Push = Math.Max(u.Push ?? 0, up.Push);
             if (up.MaxAtk) u.MaxAtk = true;
@@ -518,7 +519,8 @@ namespace LacKiem.Sim
         SkillDef FoeRoll(Actor m, PkMind km, SkillDef sk)
         {
             var rng = km.Rng; var u = sk;
-            var up = RollUp(sk, km.Lv.TryGetValue(sk.Id, out var l) ? l : 1, m.St, rng);
+            // Chiêu gieo tầng từng kích (Skills.UpPerHit) gieo ở mỗi nhịp vùng, mỗi loạt đạn (ZoneKich, KichShot), không gieo lúc tung
+            var up = Skills.UpPerHit(sk) ? null : RollUp(sk, km.Lv.TryGetValue(sk.Id, out var l) ? l : 1, m.St, rng);
             if (up != null) u = UpDef(sk, up);
             // Tỉ lệ gây hiệu ứng nhân thêm Linh Thức của người tung như người chơi (Game.ProcP)
             if (Tr(u.Debuff?.Chance) && !rng.Chance(Math.Min(1, ProcP(m, u.Debuff.Chance.Value)))) { if (ReferenceEquals(u, sk)) u = sk.CloneDef(); u.Debuff = null; }

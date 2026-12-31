@@ -151,9 +151,10 @@ namespace LacKiem.Sim
             }
             // Tỉ lệ gây hiệu ứng nhân thêm Linh Thức của người tung (ProcP)
             if (Tr(sd.Debuff?.Chance)) pend.Proc = procRng.Chance(ProcP(p, sd.Debuff.Chance.Value));
+            pend.ProcBase = pend.Proc;
             // Lên tầng chiêu (chiêu 1, chiêu 2 của JX2): xác suất theo cấp chiêu (SkillUp.P) cộng May Mắn; gieo tầng 3 trước rồi tầng 2,
-            // xác suất 0 thì không gieo
-            if (sd.Ups != null && sd.Ups.Length > 0)
+            // xác suất 0 thì không gieo. Chiêu gieo tầng từng kích (Skills.UpPerHit) không gieo ở đây mà gieo ở mỗi nhịp (KichUp)
+            if (sd.Ups != null && sd.Ups.Length > 0 && !Skills.UpPerHit(sd))
             {
                 double ulv = SkillLv(id), c3 = sd.Ups.Length > 1 ? sd.Ups[1].At(ulv) + p.St.Tier3 : 0, c2 = sd.Ups[0].At(ulv) + p.St.Tier2;
                 if (c3 > 0 && procRng.Chance(c3)) pend.Up = sd.Ups[1];
@@ -544,9 +545,17 @@ namespace LacKiem.Sim
             var p = Player; double lv = SkillLv(q.Sd.Id); bool nw = Skills.IsNew(q.Sd); var sd = SkillAt(q.Sd.Id);
             // Hệ số nhịp: X% của chiêu chia 100 nhân K của nhịp; phần theo thuộc tính, cộng thẳng tính ở Hit (HitFlat)
             double co = (nw ? sd.Coef : Skills.SkillCoef(sd, lv)) * q.K * (1 + ChainDmg(sd)); var t = MobAlive(q.Target);
+            // Chiêu gieo tầng từng kích (Skills.UpPerHit: Bích Hải của Nga My Tục Gia) mà nhiều nhịp: mỗi nhịp một kích, gieo tầng riêng, nhịp lên
+            // tầng thì gieo lại hiệu ứng xấu theo hiệu ứng của tầng, nhịp không lên thì lấy lần gieo theo hiệu ứng gốc. Vùng theo nhịp gieo ở ZoneKich
+            bool each = Skills.UpPerHit(sd) && !Tr(sd.Ticks);
+            if (each)
+            {
+                q.Up = KichUp(sd, p); var udb = q.Up != null ? UpDebuff(sd.Debuff, q.Up.Debuff) : null;
+                q.Proc = q.Up == null ? q.ProcBase : !Tr(udb?.Chance) || procRng.Chance(ProcP(p, udb.Chance.Value));
+            }
             // Tầng chiêu đã lên ở lần tung này: JX2 chỉ thay thức cuối bằng thức mạnh hơn (chủ dự án duyệt 24/12/2026), nên K và hiệu ứng xấu
             // của tầng chỉ áp vào nhịp cuối; chiêu một nhịp và vùng theo nhịp (cầm khúc, vũ đạo thay cả khúc) thì áp như cũ
-            bool upNow = q.Up != null && (q.Up.All || sd.Beats == null || sd.Beats.Length <= 1 || q.Beat >= sd.Beats.Length);
+            bool upNow = q.Up != null && (each || q.Up.All || sd.Beats == null || sd.Beats.Length <= 1 || q.Beat >= sd.Beats.Length);
             // Hệ số trước tầng: luồng kiếm tỏa sau vụ nổ không nhân K của tầng (JX2 tầng chỉ thay thức nổ)
             double coBase = co;
             if (upNow)
@@ -840,7 +849,7 @@ namespace LacKiem.Sim
             for (int i = 0; i < list.Count && !touch; i++) touch = list[i].Hp > 0 && JsMath.Hypot(list[i].X - z.X, list[i].Y - z.Y) < z.R + list[i].R;
             if (!touch) return false;
             Emit(new FxEvent { Fx = z.Fx, X = z.X, Y = z.Y, Dir = 0, R = z.R, Color = z.Color, Skill = z.Skill.Id });
-            for (int i = 0; i < list.Count; i++) ZoneTry(z, o, list[i]);
+            for (int i = 0; i < list.Count; i++) ZoneTry(z, o, list[i], z.Skill, z.Coef);
             return true;
         }
         void HealPlayer(double v) { var p = Player; v *= 1 + p.St.HealIn; double k = Math.Min(v, p.St.HpMax - p.Hp); if (k >= 1) { p.Hp += k; Emit(new HealEvent { X = p.X, Y = p.Y, V = Js.Round(k) }); } }
@@ -2024,15 +2033,17 @@ namespace LacKiem.Sim
                 if (z.Trap) { if (TrapTry(z, o)) z.T = z.Dur + 1; }
                 else if (z.Wall) { var list = Mobs; for (int i = 0; i < list.Count; i++) WallTry(z, o, list[i]); }
                 else if (z.Friendly && z.Skill?.DanceBuff == true) DanceBuffTick(z, o);
-                else if (z.Friendly) ZoneHitAll(z, o);
+                else if (z.Friendly) { var (ks, kc) = ZoneKich(z, o); ZoneHitAll(z, o, ks, kc); }
                 else
                 {
-                    var pets = Pets; ZoneTry(z, o, p); for (int i = 0; i < pets.Count; i++) ZoneTry(z, o, pets[i]);
-                    if (Bf != null) { var al = Allies; for (int i = 0; i < al.Count; i++) ZoneTry(z, o, al[i]); var nm = bfFoeHit; for (int i = 0; i < nm.Count; i++) ZoneTry(z, o, nm[i]); }
+                    // Một nhịp là một kích: gieo tầng một lần cho cả nhịp (ZoneKich), mọi người trong vùng cùng nhận
+                    var (ks, kc) = ZoneKich(z, o);
+                    var pets = Pets; ZoneTry(z, o, p, ks, kc); for (int i = 0; i < pets.Count; i++) ZoneTry(z, o, pets[i], ks, kc);
+                    if (Bf != null) { var al = Allies; for (int i = 0; i < al.Count; i++) ZoneTry(z, o, al[i], ks, kc); var nm = bfFoeHit; for (int i = 0; i < nm.Count; i++) ZoneTry(z, o, nm[i], ks, kc); }
                     // Vùng chiêu của boss thế giới trúng cả đồng đội và người chơi ảo giang hồ
-                    else if (Wb != null && WbOwns(z.Owner)) { var al = Allies; for (int i = 0; i < al.Count; i++) ZoneTry(z, o, al[i]); var pc = Pcs; for (int i = 0; i < pc.Count; i++) ZoneTry(z, o, pc[i]); }
+                    else if (Wb != null && WbOwns(z.Owner)) { var al = Allies; for (int i = 0; i < al.Count; i++) ZoneTry(z, o, al[i], ks, kc); var pc = Pcs; for (int i = 0; i < pc.Count; i++) ZoneTry(z, o, pc[i], ks, kc); }
                     // Vùng chiêu boss Kiếm Đãng Yến Vân trúng cả đồng đội (Game.YenVan.Script.cs)
-                    else if (Dungeon?.Yv != null) { var al = Allies; for (int i = 0; i < al.Count; i++) ZoneTry(z, o, al[i]); }
+                    else if (Dungeon?.Yv != null) { var al = Allies; for (int i = 0; i < al.Count; i++) ZoneTry(z, o, al[i], ks, kc); }
                 }
             }
             // Vùng bám người có đòn kết (Bích Nguyệt Phi Tinh Thương): hết hạn thì ném thương; vùng có đòn kết tại chỗ (Vạn Kiếm Hóa Vũ Trận)
@@ -2082,25 +2093,46 @@ namespace LacKiem.Sim
             if (!Blocked(nx, ny)) { m.X = nx; m.Y = ny; }
             if (!z.HitAt.TryGetValue(m.Id, out var at) || z.T - at >= Skills.WALL_HIT) { z.HitAt[m.Id] = z.T; Hit(o, m, z.Coef, z.Skill); }
         }
+        /// <summary>
+        /// Gieo lên tầng cho một kích của chiêu gieo tầng từng kích (Skills.UpPerHit, chủ dự án báo 31/12/2026: cầm khúc, Bích Hải của Nga My Tục
+        /// Gia, vũ đạo của Thúy Yên Vũ Tiên sinh nhiều kích, kích nào cũng có xác suất lên tầng 2, 3): tầng 3 trước rồi tầng 2 theo cấp của bản chiêu
+        /// (SkillDef.AtLv) cộng Tier2, Tier3 của người tung o, bằng kichRng; null là kích này ở tầng 1. Người chơi lên tầng thì hiện tên tầng như lúc tung
+        /// </summary>
+        SkillUp KichUp(SkillDef sd, Actor o)
+        {
+            var up = RollUp(sd, sd.AtLv > 0 ? sd.AtLv : 1, o.St, kichRng);
+            if (up != null && o == Player) Emit(new SkillUpEvent { X = o.X, Y = o.Y, Id = o.Id, Skill = sd.Id, Name = up.Name });
+            return up;
+        }
+        /// <summary>
+        /// Bản chiêu và hệ số của nhịp vùng này: chiêu gieo tầng từng kích thì nhịp là một kích, lên tầng thì mang hệ số K, hiệu ứng xấu, cộng thẳng,
+        /// cờ trúng trượt của tầng (UpDef một kích); chiêu khác giữ bản chiêu, hệ số của vùng (tầng đã gieo lúc tung)
+        /// </summary>
+        (SkillDef, double) ZoneKich(Zone z, Actor o)
+        {
+            var sd = z.Skill; if (!Skills.UpPerHit(sd)) return (sd, z.Coef);
+            var up = KichUp(sd, o); return up == null ? (sd, z.Coef) : (UpDef(sd, up, true), z.Coef * up.K);
+        }
         /// <summary>Một nhịp của vùng phe ta lên mọi kẻ địch; vùng của chiêu có MaxHit thì chỉ N kẻ gần tâm nhất (JX2 missle_damage_num)</summary>
-        void ZoneHitAll(Zone z, Actor o)
+        void ZoneHitAll(Zone z, Actor o, SkillDef sd, double co)
         {
             var list = Mobs; int mh = (int)(z.Skill?.MaxHit ?? 0);
-            if (mh <= 0) { for (int i = 0; i < list.Count; i++) ZoneTry(z, o, list[i]); return; }
+            if (mh <= 0) { for (int i = 0; i < list.Count; i++) ZoneTry(z, o, list[i], sd, co); return; }
             var c = list.FindAll(m => m.Hp > 0 && JsMath.Hypot(m.X - z.X, m.Y - z.Y) < z.R + m.R);
             if (c.Count > mh) { c.Sort((a, b) => JsMath.Hypot(a.X - z.X, a.Y - z.Y).CompareTo(JsMath.Hypot(b.X - z.X, b.Y - z.Y))); c.RemoveRange(mh, c.Count - mh); }
-            for (int i = 0; i < c.Count; i++) ZoneTry(z, o, c[i]);
+            for (int i = 0; i < c.Count; i++) ZoneTry(z, o, c[i], sd, co);
         }
-        void ZoneTry(Zone z, Actor o, Actor m)
+        /// <summary>Một kích của vùng z lên m: bản chiêu sd, hệ số co của nhịp này (ZoneKich; bẫy, vùng không gieo tầng từng kích là z.Skill, z.Coef)</summary>
+        void ZoneTry(Zone z, Actor o, Actor m, SkillDef sd, double co)
         {
             if (!(m.Hp > 0 && JsMath.Hypot(m.X - z.X, m.Y - z.Y) < z.R + (z.Friendly ? m.R : 0))) return;
             // Cầm khúc, vũ đạo: báo kẻ địch tới lượt trúng để hình đặt hiệu ứng trúng lên nó (vùng theo nhịp không phát FxEvent). Cả khúc đàn của
             // người chơi ảo, bot chiến trường phe địch (chủ dự án 30/12/2026: Nga Mi đàn của bot lệch bản gốc); chỉ là sự kiện hình
             if (z.Skill != null && (z.Skill.Dance || z.Skill.Sit)) Emit(new ZoneHitEvent { Skill = z.Skill.Id, X = m.X, Y = m.Y, Id = m.Id });
-            Hit(o, m, z.Coef, z.Skill);
+            Hit(o, m, co, sd);
             // Vùng đẩy lùi (vũ đạo Mị Hoa): mỗi nhịp đẩy kẻ địch ra xa tâm vùng; boss không bị đẩy
-            if (z.Friendly && !z.Trap && Tr(z.Skill?.Push) && m.Hp > 0 && m.Def?.Boss != true && (!Tr(z.Skill.PushP) || ccRng.Chance(Math.Min(1, z.Skill.PushP.Value))))
-                Knock(m, m.X - z.X, m.Y - z.Y, z.Skill.Push.Value);
+            if (z.Friendly && !z.Trap && Tr(sd?.Push) && m.Hp > 0 && m.Def?.Boss != true && (!Tr(sd.PushP) || ccRng.Chance(Math.Min(1, sd.PushP.Value))))
+                Knock(m, m.X - z.X, m.Y - z.Y, sd.Push.Value);
         }
     }
 }

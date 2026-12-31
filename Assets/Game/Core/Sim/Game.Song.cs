@@ -82,7 +82,8 @@ namespace LacKiem.Sim
                 }
                 songBeat++;
                 var z = songZone; z.X = p.X; z.Y = p.Y;
-                ZoneHitAll(z, p);
+                // Mỗi nhịp khúc là một kích, gieo lên tầng riêng (ZoneKich)
+                var (ks, kc) = ZoneKich(z, p); ZoneHitAll(z, p, ks, kc);
                 if (Dead) return true;
                 // Dòng nhịp thứ hai (SkillDef.Stream: luồng cầm khí thẳng của Thiên Âm Trấn Hồn Khúc từ cấp 11), cứ StreamEvery giây một luồng
                 if (songSd.Stream != null && SkillLv(songSd.Id) >= (songSd.StreamFrom ?? 1))

@@ -791,6 +791,8 @@ namespace LacKiem.Core
         public string[] After; public double? Link;
         /// <summary>Tầng 2, tầng 3 của chiêu (SkillUp); null là chiêu không lên tầng</summary>
         public SkillUp[] Ups;
+        /// <summary>Cấp của bản chiêu theo cấp (Skills.At đặt, 1 tới Max); 0 là bản gốc hay chiêu kiểu cũ. Gieo tầng từng kích đọc cấp ở đây (Game.KichUp)</summary>
+        public int AtLv;
         /// <summary>
         /// Chiêu triệu hồi kiếm (Vạn Kiếm Quy Tông): số thanh kiếm và bán kính tìm địch quanh điểm nhắm (ô). Mỗi thanh lao tới một kẻ
         /// địch, đâm Ticks lần cách nhau Every giây, mỗi lần gây sát thương trong bán kính Radius quanh kẻ địch đó

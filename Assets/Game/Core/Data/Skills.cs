@@ -456,6 +456,18 @@ namespace LacKiem.Data
         }
         public static double RangeOf(string sect, string branch) => Branch(sect, branch)?.Range ?? SECTS[sect].Range;
 
+        /// <summary>
+        /// Nhánh mà mỗi kích sát thương của chiêu gieo lên tầng riêng (chủ dự án báo 31/12/2026): Nga My Tục Gia (cầm khúc, Bích Hải), Thúy Yên
+        /// Vũ Tiên (vũ đạo). Nhánh khác gieo một lần lúc tung, tầng thay thức cuối
+        /// </summary>
+        public static readonly HashSet<string> UP_EACH = new HashSet<string> { "jx9", "jx29" };
+        /// <summary>
+        /// Chiêu có nhiều kích sát thương (vùng theo nhịp, đòn nhiều nhịp) ở nhánh UP_EACH và có tầng: mỗi kích gieo tầng 3 trước rồi tầng 2, kích
+        /// nào lên tầng thì kích đó mang hệ số, hiệu ứng của tầng. Điệu cổ vũ, chiêu tăng sức vẫn gieo một lần lúc tung
+        /// </summary>
+        public static bool UpPerHit(SkillDef s) => s?.Ups != null && s.Ups.Length > 0 && s.Branch != null && UP_EACH.Contains(s.Branch) && !s.DanceBuff
+            && s.Kind != "buff" && s.Kind != "heal" && ((s.Ticks ?? 0) > 0 || s.Beats != null && s.Beats.Length > 1);
+
         /* ---------- Cấp chiêu kiểu mới (vo-cong.md mục 6, 7) ---------- */
         public static bool IsNew(SkillDef s) => s.Max.HasValue;
         public static double MaxLv(SkillDef s) => s.Max ?? SKILL_MAX;
@@ -492,7 +504,7 @@ namespace LacKiem.Data
             var h = s.Hi ?? new SkillLv(); var top = s.Top ?? new SkillLv();
             double V(double a, double? b, double? c) { double v = a + ((b ?? a) - a) * t1; return l > 20 ? v + ((c ?? b ?? a) - v) * t2 : v; }
             double? N(double? a, double? b, double? c) => a.HasValue ? V(a.Value, b, c) : (double?)null;
-            var r = s.CloneDef();
+            var r = s.CloneDef(); r.AtLv = l;
             r.Range = V(s.Range, h.Range, top.Range); r.Radius = V(s.Radius, h.Radius, top.Radius); r.Cd = V(s.Cd, h.Cd, top.Cd);
             r.Mp = Math.Round(V(s.Mp, h.Mp, top.Mp)); r.Cast = V(s.Cast, h.Cast, top.Cast); r.Coef = V(s.Coef, h.Coef, top.Coef);
             r.Flat = N(s.Flat, h.Flat, top.Flat); r.FlatNpc = N(s.FlatNpc, h.FlatNpc, top.FlatNpc);

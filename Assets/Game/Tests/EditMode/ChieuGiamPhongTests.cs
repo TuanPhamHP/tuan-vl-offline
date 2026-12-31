@@ -180,7 +180,7 @@ namespace LacKiem.Tests
             // Tầng 1 không có tăng sức kèm
             FOE.Invoke(g, new object[] { m, sk, p.X, p.Y, true, null }); g.Events.Clear();
             Assert.IsNull(m.Buffs.Find(x => x.Id == "jx1893"), "tầng 1 không có tăng sức");
-            var u = (SkillDef)UP_DEF.Invoke(null, new object[] { sk, sk.Ups[0] });
+            var u = (SkillDef)UP_DEF.Invoke(null, new object[] { sk, sk.Ups[0], false });
             FOE.Invoke(g, new object[] { m, u, p.X, p.Y, true, null }); g.Events.Clear();
             var b = m.Buffs.Find(x => x.Id == "jx1893"); Assert.IsNotNull(b, "lên tầng thì đấu thủ có tăng sức bỏ qua phòng ngự");
             Assert.AreEqual(0.1, b.Pen.Value, 1e-9); Assert.IsTrue(b.Good); Assert.AreEqual(7, b.T.Value, 1e-9);

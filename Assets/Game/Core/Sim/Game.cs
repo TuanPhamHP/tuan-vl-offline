@@ -80,8 +80,8 @@ namespace LacKiem.Sim
             public double[] Dev;
             /// <summary>Tầng chiêu đã lên ở lần tung này (SkillDef.Ups); null là tầng 1</summary>
             public SkillUp Up;
-            /// <summary>Hiệu ứng xấu có xác suất (Buff.Chance) có dính ở lần tung này không</summary>
-            public bool Proc = true;
+            /// <summary>Hiệu ứng xấu có xác suất (Buff.Chance) có dính ở lần tung này không; ProcBase là lần gieo theo hiệu ứng gốc, nhịp không lên tầng của chiêu gieo tầng từng kích lấy lại</summary>
+            public bool Proc = true, ProcBase = true;
             /// <summary>Xung kích (SkillDef.Rush): quãng còn phải lao (ô) theo hướng (Rx, Ry) đã chuẩn hóa, tốc độ RushV ô mỗi giây</summary>
             public double RushLeft, Rx, Ry, RushV;
             /// <summary>Quãng lùi của SkillDef.Hop: không dừng khi chạm kẻ địch như xung kích</summary>
@@ -130,6 +130,8 @@ namespace LacKiem.Sim
         readonly Rng lvRng;
         /// <summary>Gieo mũi chệch hướng (SkillDef.Wobble), RNG riêng để không lệch chuỗi ngẫu nhiên chiến đấu</summary>
         readonly Rng wobRng;
+        /// <summary>Gieo lên tầng từng kích của chiêu nhiều kích (Skills.UpPerHit), mọi phe dùng chung; RNG riêng để không lệch chuỗi ngẫu nhiên chiến đấu</summary>
+        readonly Rng kichRng;
         /** Gieo gãy khúc khi đang tấu mà trúng đòn (Skills.SONG_BREAK): RNG riêng */
         readonly Rng songRng;
         /// <summary>Lời nguyền của Tâm Cổ (Buff.Curse): xác suất mỗi giây và trạng thái rơi vào</summary>
@@ -165,7 +167,7 @@ namespace LacKiem.Sim
         {
             C = c;
             int s = Js.ToInt32(seed);
-            Rng = new Rng(seed); wearRng = new Rng(s ^ 0x5bd1e995); attrRng = new Rng(s ^ 0x2545f491); wpnRng = new Rng(s ^ 0x6a09e667); procRng = new Rng(s ^ 0x1f83d9ab); qiRng = new Rng(s ^ 0x5be0cd19); qrng = new Rng(s ^ 0x2f6b1c3d); smRng = new Rng(s ^ 0x3c6ef372); smDropRng = new Rng(s ^ 0x1f83d9ab); pouchRng = new Rng(s ^ 0x510e527f); duelRng = new Rng(s ^ 0x1b873593); plantRng = new Rng(s ^ 0x4cf5ad43); bookRng = new Rng(s ^ 0x7137449a); letterRng = new Rng(s ^ 0x2b8e3f1d); ccRng = new Rng(s ^ 0x9b05688c); songRng = new Rng(s ^ 0x5d6a3e1f); curseRng = new Rng(s ^ 0x7a3b9c51); elemRng = new Rng(s ^ 0x3f84d5b5); lvRng = new Rng(s ^ 0x6c8e9cf5); wobRng = new Rng(s ^ 0x1b0c3e7d); horseRng = new Rng(s ^ 0x4a7c15e3);
+            Rng = new Rng(seed); wearRng = new Rng(s ^ 0x5bd1e995); attrRng = new Rng(s ^ 0x2545f491); wpnRng = new Rng(s ^ 0x6a09e667); procRng = new Rng(s ^ 0x1f83d9ab); qiRng = new Rng(s ^ 0x5be0cd19); qrng = new Rng(s ^ 0x2f6b1c3d); smRng = new Rng(s ^ 0x3c6ef372); smDropRng = new Rng(s ^ 0x1f83d9ab); pouchRng = new Rng(s ^ 0x510e527f); duelRng = new Rng(s ^ 0x1b873593); plantRng = new Rng(s ^ 0x4cf5ad43); bookRng = new Rng(s ^ 0x7137449a); letterRng = new Rng(s ^ 0x2b8e3f1d); ccRng = new Rng(s ^ 0x9b05688c); songRng = new Rng(s ^ 0x5d6a3e1f); curseRng = new Rng(s ^ 0x7a3b9c51); elemRng = new Rng(s ^ 0x3f84d5b5); lvRng = new Rng(s ^ 0x6c8e9cf5); wobRng = new Rng(s ^ 0x1b0c3e7d); kichRng = new Rng(s ^ 0x2d4f8a1b); horseRng = new Rng(s ^ 0x4a7c15e3);
             // RNG riêng của nhiệm vụ Võ Lâm Sứ Giả (Game.SuGia.cs) và Thương Hội (Game.ThuongHoi.cs)
             sgRng = new Rng(s ^ 0x6d2b79f5); thRng = new Rng(s ^ 0x2c1b3c6d);
             // RNG riêng của Nga Mi buff (Game.NgaMi.cs): món rơi gieo theo Nga Mi, kiếm nhập môn

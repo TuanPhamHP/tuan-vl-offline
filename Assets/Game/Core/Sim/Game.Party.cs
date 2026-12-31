@@ -642,6 +642,8 @@ namespace LacKiem.Sim
         /// </summary>
         SkillDef AllyUp(AllyState s, Actor a, SkillDef sk)
         {
+            // Chiêu gieo tầng từng kích (Skills.UpPerHit) gieo ở mỗi nhịp vùng, mỗi loạt đạn (ZoneKich, KichShot)
+            if (Skills.UpPerHit(sk)) return sk;
             var up = RollUp(sk, s.C?.Skills != null && s.C.Skills.TryGet(sk.Id, out var lv) ? lv : 1, a.St, PartyRng);
             return up != null ? UpDef(sk, up) : sk;
         }
@@ -652,6 +654,15 @@ namespace LacKiem.Sim
         /// Trả (giây trễ tính từ lúc phát, hệ số đòn) của từng nhịp: trễ theo mốc Beat.At so với nhịp đầu nhân thời gian ra chiêu cast, hệ số là
         /// co (đã nhân tổng K) chia lại theo K của nhịp, nên tổng sát thương như cũ. Chiêu không có nhịp thì một phần (0, co)
         /// </summary>
+        /// <summary>
+        /// Một loạt đạn (một nhịp) của người chơi ảo, đồng đội, bot chiến trường: chiêu gieo tầng từng kích (Skills.UpPerHit: Bích Hải) gieo tầng cho
+        /// loạt này như người chơi gieo mỗi nhịp (Game.ResolveBeat); lên tầng thì bản chiêu của tầng và hệ số nhân K. Chiêu khác giữ nguyên
+        /// </summary>
+        (SkillDef, double) KichShot(SkillDef sd, double co, Actor o)
+        {
+            if (!Skills.UpPerHit(sd) || sd.Beats == null || sd.Beats.Length < 2) return (sd, co);
+            var up = KichUp(sd, o); return up == null ? (sd, co) : (UpDef(sd, up, true), co * up.K);
+        }
         static (double Delay, double Co)[] BeatShots(SkillDef sd, double co, double cast)
         {
             if (sd.Beats == null || sd.Beats.Length < 2) return new[] { (0.0, co) };
@@ -698,10 +709,13 @@ namespace LacKiem.Sim
                         double fly = sd.Fly.HasValue ? sd.Range * sd.Fly.Value : sd.Range + 1.2;
                         // Chiêu nhiều nhịp bắn mỗi nhịp một loạt theo mốc của nhịp, như người chơi (BeatShots)
                         foreach (var shot in BeatShots(sd, co, a.CastDur))
+                        {
+                        var (ks, kc) = KichShot(sd, shot.Co, a);
                         for (int i = 0; i < n; i++)
                         {
                             double an = b + (n > 1 ? (i / (n - 1) - 0.5) * (sd.Spread ?? 0) : 0);
-                            Projs.Add(new Projectile { Id = nid++, X = a.X, Y = a.Y, Vx = JsMath.Cos(an) * Skills.ProjV(sd), Vy = JsMath.Sin(an) * Skills.ProjV(sd), Left = fly, Owner = a.Id, Skill = sd, Coef = shot.Co, Pierce = sd.Pierce == true, Hit = new List<double>(), Fx = sd.Fx, Color = sd.Color, Friendly = true, R = sd.Radius * Skills.PROJ_HIT_K, Delay = shot.Delay + (sd.Gap ?? 0) * i });
+                            Projs.Add(new Projectile { Id = nid++, X = a.X, Y = a.Y, Vx = JsMath.Cos(an) * Skills.ProjV(sd), Vy = JsMath.Sin(an) * Skills.ProjV(sd), Left = fly, Owner = a.Id, Skill = ks, Coef = kc, Pierce = sd.Pierce == true, Hit = new List<double>(), Fx = sd.Fx, Color = sd.Color, Friendly = true, R = sd.Radius * Skills.PROJ_HIT_K, Delay = shot.Delay + (sd.Gap ?? 0) * i });
+                        }
                         }
                         break;
                     }
