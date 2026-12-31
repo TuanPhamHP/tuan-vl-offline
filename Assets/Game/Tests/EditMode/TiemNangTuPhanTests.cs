@@ -238,7 +238,8 @@ namespace LacKiem.Tests
             Assert.IsTrue(Attrs.ATTR_IDS.All(k => c.Attr[Skills.MainOf(c.Sect, c.Branch)] >= c.Attr[k]), "tiềm năng chính vẫn nhiều nhất");
             // Người chơi ảo (Chars.BuildFighter): cấp 99 trùng sinh 5 cũng có điểm ở tiềm năng mới, tổng điểm đủ, không vượt trần
             var f = Chars.BuildFighter(new FighterSpec { Name = "Ảo", Gender = "nam", Sect = "vodang", Branch = "daogia", Lvl = 99, Rebirth = 5, Tier = 2, Seed = 3 });
-            Assert.IsTrue(Attrs.COMBAT4.All(k => f.Attr[k] > 0)); Assert.AreEqual(Chars.TotalPotential(99, 5), Attrs.ATTR_IDS.Sum(k => f.Attr[k]), 1e-9);
+            // Tổng gồm điểm Thái Dịch của hạng (FighterTier.TdN lần, mỗi lần ThaiDich.PTS, chủ dự án chốt 31/12/2026 lắp các hệ còn thiếu cho bot)
+            Assert.IsTrue(Attrs.COMBAT4.All(k => f.Attr[k] > 0)); Assert.AreEqual(Chars.TotalPotential(99, 5) + FighterBuild.TIERS[2].TdN * ThaiDich.PTS, Attrs.ATTR_IDS.Sum(k => f.Attr[k]), 1e-9);
             Assert.IsTrue(Attrs.ATTR_IDS.All(k => f.Attr[k] <= Attrs.AllocCap(5)));
         }
     }

@@ -223,3 +223,30 @@ Chủ dự án gửi ảnh Nhạn Môn Quan trên điện thoại, cả đám bo
 
 Đo `ct 6 1` trên bbeed5b, trước và sau đợt này. Độ tụ đo mỗi giây lúc giao chiến cho mọi người còn sống ngoài hậu doanh: số người cùng phe đứng trong 2 ô giảm từ 3,82 xuống 1,92 ở phe ta và từ 3,82 xuống 2,73 ở phe địch, còn khoảng cách tới tâm phe tăng từ 16,4 lên 17,1 ô ở phe ta và từ 19,9 lên 21,5 ô ở phe địch. Thắng / thua từ 6 / 0 thành 3 / 3, hạ / gục của phe ta từ 1544 / 1326 thành 1466 / 1591, vì phe địch đông hơn (25 bot so với 19 bot) và nay cũng chia nhóm như phe ta. Người chơi mỗi trận hạ 13 đến 28, gục 8 đến 13 trước, thành hạ 14 đến 35, gục 6 đến 14 sau. Lôi đài, đồ sát và sim 64 giờ cho kết quả giống từng byte với bản trước.
 
+## 6. Bot mạnh hơn: lắp các hệ còn thiếu (31/12/2026)
+
+Chủ dự án thấy bot khá yếu và chốt ngày 31/12/2026 qua AskUserQuestion ba hướng: buff Nga Mi cho bot chiến trường (`buff-nga-mi.md` mục 9), nhiều bot hạng cao hơn (`DoSat.ProfileTier`, mục 4.6 điểm 1) và lắp vào `Chars.BuildFighter` các hệ người chơi có mà bot chưa có. `BuildFighter` dựng đối thủ lôi đài, bot đồ sát, bot giang hồ và bot chiến trường, nên mọi nơi đều mạnh lên. Không chọn hướng bám lực chiến người chơi.
+
+Mức theo hạng ở `FighterBuild.TIERS` (Luyện Tay Chân / Kỳ Phùng / Liều Mạng) **[Đ: mức]**:
+
+| Hệ | Hạng 0 | Hạng 1 | Hạng 2 | Cổng |
+|---|---|---|---|---|
+| Kinh mạch: cảnh giới, tầng mọi huyệt | 1, tầng 1 | 2, tầng 2 | cao nhất mở được, tầng bằng cảnh giới | `KinhMach.UP_LVL`, `UP_REBIRTH` (từ cấp 80; Võ Tôn trở lên cần trùng sinh 6); ba huyệt tương xung chỉ mở một |
+| Thái Dịch (lần luyện, mỗi lần 5 điểm tiềm năng) | 0 | 20 | 60 | từ cấp 99 hay đã trùng sinh |
+| Đá quý: số viên mỗi món, cấp tối đa | không có | 2 viên, cấp 3 | 3 viên, cấp 5 | từ cấp 60, cấp đá tăng một mỗi 10 cấp (`FighterTier.GEM_FROM`, `GEM_STEP`), đã trùng sinh thì đủ cấp của hạng |
+| Thương Hải Châu: bộ bảy viên | không có | cấp 3 | cấp 5 | `ThuongHai.Open` (cấp 100 hay đã trùng sinh) |
+
+- Đá quý: mũ, trang sức khảm Hổ Phách (sinh lực tối đa, sát thương chí mạng); vũ khí, áo, quần theo tiềm năng chính của nhánh (Sức mạnh Huyết Trích, Nội công Nguyệt Bạch, Thân pháp hay Gân cốt Hổ Phách, Linh hoạt Hắc Diệu). Đồ sư môn của bot không có trong bảng đục lỗ `Gem.HOLES`, nên khảm thẳng, coi bằng người chơi cùng hạng mặc đồ có lỗ **[Đ]**. Không có cổng cấp thì bot cấp 11 mang đá cấp 3 và hạ người một đòn ở lôi đài, Quần Hùng (test `QuanHungTests`, `DuelTests` bắt được).
+- Châu: bộ đủ bảy loại theo thứ tự ô chọn theo hạt giống, dòng phụ gieo bằng RNG riêng nên phần dựng đồ không lệch.
+- Chưa lắp: Bát Quái, trang sức Hào Hiệp, Dung Luyện, chỉ số thời trang, thú cưỡi thường (vòng sau).
+
+Lực chiến (`Chars.Power`) của `BuildFighter`, hạt giống 5, trước và sau (mỗi ô: Võ Đang Đạo Gia; Thiếu Lâm Tục Gia):
+
+| Cấp | Hạng 0 | Hạng 1 | Hạng 2 |
+|---|---|---|---|
+| 81 | 38,8k → 49,9k; 82,1k → 99,0k | 51,0k → 82,1k; 103,1k → 142,4k | 72,5k → 124,3k; 137,2k → 201,3k |
+| 99 | 46,6k → 58,5k; 96,6k → 114,6k | 93,7k → 144,2k; 180,9k → 253,2k | 154,7k → 281,5k; 277,5k → 438,3k |
+| 99, trùng sinh 1 | 49,6k → 62,0k; 105,8k → 124,9k | 97,5k → 206,4k; 196,1k → 342,8k | 159,7k → 478,2k; 298,3k → 682,9k |
+
+Toàn bộ test 1473 / 1477 qua, 3 bỏ qua; `BaPheTests.BichNgocRoiTuNhanKiemDiepMong` hỏng từ trước (cả ở 2c35c256).
+

@@ -48,6 +48,9 @@ namespace LacKiem.Sim
 
             /* ---- Tiềm năng: tiềm năng chính tới đầy, (hạng trâu) Gân cốt, tiềm năng phụ, phần dư vào tiềm năng còn lại ---- */
             c.Attr = EmptyAttr(); double total = TotalPotential(s.Lvl, s.Rebirth), cap = Attrs.AllocCap(s.Rebirth);
+            // Thái Dịch (Data/ThaiDich.cs): mỗi lần luyện cộng ThaiDich.PTS điểm tiềm năng, từ cấp ThaiDich.LVL, theo hạng
+            double td = s.Lvl >= ThaiDich.LVL || s.Rebirth >= 1 ? Math.Min(ThaiDich.MAX, t.TdN) : 0;
+            if (td > 0) { total += td * ThaiDich.PTS; c.Mats[ThaiDich.K_N] = td; }
             if (!FighterBuild.POT.TryGetValue(c.Branch, out var pot))
                 foreach (var kv in Skills.AttrSplit(c.Attr, c.Sect, c.Branch, total, s.Rebirth)) c.Attr[kv.Key] = kv.Value;
             else
@@ -171,8 +174,70 @@ namespace LacKiem.Sim
                     var it = VanSuc.Make(best, t.VsQ, c.NextId++, rng); it.Plus = Math.Min(VanSuc.PlusMax, t.VsPlus); c.Equip[Items.EquipSlot(c.Equip, it)] = it;
                 }
             }
+            BotKinhMach(c, t, s.Seed); BotGems(c, t); BotPearls(c, t, s.Seed);
             BotWarHorse(c, s.Tier);
             return c;
+        }
+
+        /// <summary>
+        /// Kinh mạch của người chơi ảo (Data/KinhMach.cs): cảnh giới cao nhất cấp, trùng sinh đó lên được (KinhMach.UP_LVL, UP_REBIRTH), kẹp ở
+        /// t.KmRealm; mọi huyệt tới tầng t.KmNode, không quá cảnh giới (cảnh giới L mở tầng L). Ba huyệt tương xung chỉ mở một, chọn theo hạt giống
+        /// </summary>
+        static void BotKinhMach(Char c, FighterTier t, uint seed)
+        {
+            int r = 0; for (int k = 1; k < KinhMach.REALM.Length && k <= t.KmRealm; k++) if (c.Rebirth >= KinhMach.UP_REBIRTH[k] && (c.Lvl >= KinhMach.UP_LVL[k] || k <= 3 && c.Rebirth >= 1)) r = k;
+            if (r <= 0) return;
+            int lv = Math.Min(r, Math.Min(KinhMach.MAX_LEVEL, t.KmNode)), clash = KinhMach.CLASH[(int)(seed % (uint)KinhMach.CLASH.Length)];
+            c.Mats[KinhMach.K_REALM] = r;
+            foreach (var nd in KinhMach.NODES)
+            {
+                if (Array.IndexOf(KinhMach.CLASH, nd.Id) >= 0 && nd.Id != clash) continue;
+                c.Mats[KinhMach.NodeKey(nd.Id)] = lv;
+            }
+        }
+
+        /// <summary>
+        /// Đá quý của người chơi ảo (Data/Gem.cs): t.GemN viên trên mỗi món ở ô khảm được, từ cấp FighterTier.GEM_FROM, cấp đá theo cấp nhân vật kẹp
+        /// ở t.GemLv [Đ]. Đồ sư môn của bot không có trong bảng đục
+        /// lỗ (Gem.HOLES) nên khảm thẳng, coi như người chơi cùng hạng mặc đồ có lỗ. Mũ, trang sức Hổ Phách (sinh lực tối đa, sát thương chí mạng);
+        /// vũ khí, áo, quần theo tiềm năng chính của nhánh: Sức mạnh Huyết Trích, Nội công Nguyệt Bạch, Thân pháp Hổ Phách, Linh hoạt Hắc Diệu
+        /// </summary>
+        static void BotGems(Char c, FighterTier t)
+        {
+            int lv = (int)Math.Min(t.GemLv, Math.Floor((c.Lvl - FighterTier.GEM_FROM) / FighterTier.GEM_STEP) + 1);
+            if (c.Rebirth >= 1) lv = t.GemLv;
+            if (lv <= 0 || t.GemN <= 0) return;
+            string main = FighterBuild.POT.TryGetValue(c.Branch ?? "", out var pot) ? pot.Main : "coluc";
+            int byMain = main == "noinang" ? 2 : main == "phanxa" || main == "thechat" ? 3 : main == "cambien" ? 4 : 1;
+            int n = Math.Min(Gem.MAX_HOLE, t.GemN);
+            foreach (var sl in Items.SLOTS)
+            {
+                var it = c.Equip[sl]; int part = it != null ? Gem.PartOf(it.Slot) : -1; if (part < 0) continue;
+                int type = part == 0 || part == 2 ? 3 : byMain;
+                var g = Gem.DefP(type * 100 + lv); if (g == null) continue;
+                it.Gem = new List<double>(); for (int k = 0; k < n; k++) it.Gem.Add(g.P);
+            }
+        }
+
+        /// <summary>
+        /// Bộ Thương Hải Châu bảy viên cấp t.PearlLv của người chơi ảo (Data/ThuongHai.cs) khi tính năng mở (cấp ThuongHai.OPEN_LV hay đã trùng sinh):
+        /// bộ đầu tiên đủ bảy loại theo thứ tự ô chọn theo hạt giống, mỗi ô một viên đúng loại, đúng cấp, dòng phụ gieo bằng RNG riêng để không lệch
+        /// phần dựng đồ
+        /// </summary>
+        static void BotPearls(Char c, FighterTier t, uint seed)
+        {
+            if (t.PearlLv <= 0 || !ThuongHai.Open(c)) return;
+            var suits = new List<LpSuit>(); foreach (var su in ThuongHai.SUITS) if (su.Lv == t.PearlLv && su.Perm.Length == ThuongHai.SLOTS) suits.Add(su);
+            if (suits.Count == 0) return;
+            var suit = suits[(int)(seed % (uint)suits.Count)]; var prng = new Rng(seed ^ 0x9ea71u);
+            var pearls = new JsMap<Item>();
+            for (int i = 0; i < ThuongHai.SLOTS; i++)
+            {
+                LpPearl p = null; foreach (var x in ThuongHai.PEARLS) if (x.Cat == suit.Perm[i] && x.Lv == t.PearlLv && ThuongHai.MainLive(x)) { p = x; break; }
+                if (p == null) return;
+                pearls[(i + 1).ToString()] = ThuongHai.Make(p, c.NextId++, prng, true);
+            }
+            c.Pearls = pearls;
         }
 
         /// <summary>

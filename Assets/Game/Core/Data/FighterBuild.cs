@@ -42,6 +42,19 @@ namespace LacKiem.Data
         /// (chủ dự án chốt 29/12/2026: người mới 1–2, người chơi thường 4, người chịu chơi 8)
         /// </summary>
         public int Hunt;
+        /// <summary>
+        /// Các hệ lắp thêm ngày 31/12/2026 (chủ dự án chốt "lắp các hệ còn thiếu theo hạng", bot mạnh như người chơi thật cùng hạng) [Đ: mức]:
+        /// kinh mạch tới cảnh giới KmRealm, huyệt tới tầng KmNode (kẹp theo cảnh giới mở được ở cấp, trùng sinh đó); GemN viên đá quý cấp GemLv
+        /// trên mỗi món ở ô khảm được (mũ, áo, quần, trang sức, vũ khí); TdN lần luyện Thái Dịch (từ cấp ThaiDich.LVL); bộ Thương Hải Châu bảy viên
+        /// cấp PearlLv (khi tính năng mở). 0 là không có
+        /// </summary>
+        public int KmRealm, KmNode, GemLv, GemN, PearlLv;
+        public double TdN;
+        /// <summary>
+        /// Đá quý của người chơi ảo bắt đầu từ cấp GEM_FROM, cấp đá tăng một mỗi GEM_STEP cấp nhân vật rồi kẹp ở GemLv của hạng [Đ]: không có cổng
+        /// này thì bot cấp 11 mang đá cấp 3 (mũ thêm 4.000 sinh lực) và hạ người một đòn ở lôi đài, Quần Hùng
+        /// </summary>
+        public const double GEM_FROM = 60, GEM_STEP = 10;
     }
 
     public static class FighterBuild
@@ -53,9 +66,12 @@ namespace LacKiem.Data
         /// </summary>
         public static readonly FighterTier[] TIERS =
         {
-            new FighterTier { SetDown = -1, MaxSet = 3, Plus = 3, Q = 1, SideSkill = 0.6, Tank = false, Thanh = 0, BookS = 0, BookPg = 0, KxStar = 0, KxFeed = 0, VsQ = -1, VsPlus = 0, Hunt = 2 },
-            new FighterTier { SetDown = 0, MaxSet = 4, Plus = 3, Q = 1, SideSkill = 0.85, Tank = false, Thanh = 5, BookS = 50, BookPg = 2, KxStar = 2, KxFeed = 5, VsQ = 1, VsPlus = 5, VsFrom = 5, VsLv = 1, Hunt = 4 },
-            new FighterTier { SetDown = 0, MaxSet = 5, Plus = 8, Q = 3, SideSkill = 1, Tank = true, Thanh = 10, BookS = 100, BookPg = 4, KxStar = 3, KxFeed = 10, VsQ = 2, VsPlus = 10, VsFrom = 0, VsLv = 2, Hunt = 8 },
+            new FighterTier { SetDown = -1, MaxSet = 3, Plus = 3, Q = 1, SideSkill = 0.6, Tank = false, Thanh = 0, BookS = 0, BookPg = 0, KxStar = 0, KxFeed = 0, VsQ = -1, VsPlus = 0, Hunt = 2,
+                KmRealm = 1, KmNode = 1, GemLv = 0, GemN = 0, TdN = 0, PearlLv = 0 },
+            new FighterTier { SetDown = 0, MaxSet = 4, Plus = 3, Q = 1, SideSkill = 0.85, Tank = false, Thanh = 5, BookS = 50, BookPg = 2, KxStar = 2, KxFeed = 5, VsQ = 1, VsPlus = 5, VsFrom = 5, VsLv = 1, Hunt = 4,
+                KmRealm = 2, KmNode = 2, GemLv = 3, GemN = 2, TdN = 20, PearlLv = 3 },
+            new FighterTier { SetDown = 0, MaxSet = 5, Plus = 8, Q = 3, SideSkill = 1, Tank = true, Thanh = 10, BookS = 100, BookPg = 4, KxStar = 3, KxFeed = 10, VsQ = 2, VsPlus = 10, VsFrom = 0, VsLv = 2, Hunt = 8,
+                KmRealm = 6, KmNode = 6, GemLv = 5, GemN = 3, TdN = 60, PearlLv = 5 },
         };
 
         /// <summary>Tiềm năng theo nhánh. coluc Sức mạnh, noinang Nội công, thechat Gân cốt, phanxa Thân pháp, cambien Linh hoạt</summary>
