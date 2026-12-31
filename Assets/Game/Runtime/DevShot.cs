@@ -1217,6 +1217,22 @@ namespace LacKiem.Runtime
                     // "welfare_nd", "welfare_ndw": Phúc Lợi tab Năng động (Ngày, Tuần) đủ ba trạng thái mốc (NdSeed); tab Ngày thêm "#" thì khay chọn sẵn
                     // mốc đã nhận, "!" thì mốc chưa tới; tab Tuần thêm "+" thì mở sẵn thẻ nổi của ô rương đầu tiên. "bag_nd": nhận thêm mốc tuần 500 để túi có cả hai rương, mở Túi đồ ở thẻ rương Ngự Các
                     string ndShot = pid.StartsWith("welfare_nd", StringComparison.Ordinal) || pid == "bag_nd" ? pid : null;
+                    // "hk_thu", "hk_mo": dựng đợt Boss Đại Hoàng Kim ở chỗ ra đầu tiên (như gọi bằng tín vật), đứng cạnh chỗ ra, chụp HUD với khung Boss
+                    // Hoàng Kim thu về một dòng hay mở đủ (Hud.DevHk)
+                    if (pid == "hk_thu" || pid == "hk_mo")
+                    {
+                        shotTag = pid; if (app.B != null && app.B.On) app.B.Stop();
+                        if (g.Testing != null) g.EndTest();
+                        typeof(LacKiem.Sim.Game).GetMethod("HkStartSummoned", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Invoke(g, new object[] { 0, 0 });
+                        var hk = g.Hk;
+                        if (hk != null && g.Map.Def.Id != hk.Map)
+                        {
+                            g.Enter(hk.Map, new LacKiem.Core.Pt(hk.X + 3, hk.Y)); float hw0 = Time.realtimeSinceStartup; yield return new WaitForSecondsRealtime(0.5f);
+                            while (Jx2MapView.Busy && Time.realtimeSinceStartup - hw0 < 20) yield return null;
+                            yield return new WaitForSecondsRealtime(1.5f);
+                        }
+                        app.Hud.DevHk(pid == "hk_mo"); pid = "hud_only";
+                    }
                     // "bag_tc": hành trang có hai Túi Linh thạch tự chọn cấp 7 (một túi khóa), Túi đồ mở sẵn thẻ túi (chọn vị trí, Âm Dương, thuộc tính)
                     if (pid == "bag_tc") { shotTag = pid; g.C.Mats[Shops.MatKey(BatQuai.TC_BAG[6], false)] = 1; g.C.Mats[Shops.MatKey(BatQuai.TC_BAG[6], true)] = 1; g.Rev++; LacKiem.Runtime.UI.BagPanel.DevGoods = BatQuai.TC_BAG[6]; pid = "bag"; }
                     if (ndShot == "bag_nd") { NdSeed(g, true); g.NdClaim(true, 3); LacKiem.Runtime.UI.BagPanel.DevGoods = NangDong.RUONG_NC; pid = "bag"; }
