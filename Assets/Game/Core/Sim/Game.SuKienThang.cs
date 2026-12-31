@@ -175,6 +175,7 @@ namespace LacKiem.Sim
         void SktGiveAward(SktAward a, SktSum s, string from)
         {
             if (a.Xp > 0) { double x = SuKienThang.Xp(a.Xp, C.Lvl); if (x > 0) { RewardXp(x); s.Xp += x; } }
+            if (a.XpLv > 0 && C.Lvl < World.LEVEL_MAX) { double x = a.XpLv * C.Lvl; RewardXp(x); s.Xp += x; }
             // Kinh nghiệm cộng thẳng của quà tháng; cấp tối đa thì không có như kinh nghiệm quy đổi
             if (a.Exp > 0 && C.Lvl < World.LEVEL_MAX) { RewardXp(a.Exp); s.Xp += a.Exp; }
             if (a.Money > 0) { C.Money += a.Money; s.Money += a.Money; }

@@ -115,7 +115,7 @@ namespace LacKiem.Runtime.UI
             bool xp = false; var items = new List<(int Q, Gift G)>();
             foreach (var a in t)
             {
-                if (a.Xp > 0) { xp = true; continue; }
+                if (a.Xp > 0 || a.XpLv > 0) { xp = true; continue; }
                 var gf = SkAwardGift(a); if (gf == null) continue;
                 items.Add((a.Id != null ? ItemLooks.Goods(a.Id)?.Quality ?? 0 : 1, gf));
             }

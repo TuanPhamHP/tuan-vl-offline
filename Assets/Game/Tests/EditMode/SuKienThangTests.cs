@@ -39,8 +39,22 @@ namespace LacKiem.Tests
             foreach (var kv in SuKienThang.LOOKS) { Assert.AreSame(kv.Value, ItemLooks.Goods(kv.Key), kv.Key); Assert.IsTrue(Shops.Usable(kv.Key), kv.Key); StringAssert.EndsWith(".", kv.Value.Desc, kv.Key); }
             // Phần giữ cộng phần bỏ ra đúng tổng nRate server: bảng 1 là 100, bảng 2 là 101
             Assert.AreEqual(100, SuKienThang.AWARD1.Sum(a => a.W) + SuKienThang.DROP1.Sum(d => d.W), 1e-9);
-            // Bảng 1 (chủ dự án 28/12/2026): không còn bình bậc 4, danh vọng và điểm sư môn mỗi lần 6
-            Assert.IsTrue(SuKienThang.AWARD1.All(a => a.Pot == null)); Assert.IsTrue(SuKienThang.AWARD1.Where(a => a.Fame > 0 || a.Sumon > 0).All(a => a.Fame + a.Sumon == 6));
+            // Bảng 1: danh vọng và điểm sư môn mỗi lần 6 (chủ dự án 28/12/2026). Chủ dự án 31/12/2026: sáu dòng kinh nghiệm JX2 thay bằng 16 dòng theo
+            // phần trăm của cả bảng (tổng 36,4%), các dòng khác giữ tỉ lệ
+            Assert.IsTrue(SuKienThang.AWARD1.Where(a => a.Fame > 0 || a.Sumon > 0).All(a => a.Fame + a.Sumon == 6));
+            Assert.IsFalse(SuKienThang.AWARD1.Any(a => a.Xp > 0), "không còn kinh nghiệm JX2 quy đổi");
+            double w1 = SuKienThang.AWARD1.Sum(a => a.W);
+            double P1(Func<SktAward, bool> f) => SuKienThang.AWARD1.Where(f).Sum(a => a.W) / w1 * 100;
+            Assert.AreEqual(3.1, P1(a => a.Pot == "mp:4"), 0.01, "Vạn Vật Quy Nguyên Đơn"); Assert.AreEqual(3.1, P1(a => a.Pot == "hp:4"), 0.01, "Hắc Ngọc Đoạn Tục Cao");
+            Assert.AreEqual(3.1, P1(a => a.Pot == "hm:4"), 0.01, "Sinh Sinh Hóa Tán"); Assert.AreEqual(1.1, P1(a => a.Id == PotBags.CUU_CHUYEN), 0.01);
+            Assert.AreEqual(6, P1(a => a.Id == Jx2Books.K_TU_CHAN), 0.01); Assert.AreEqual(3, P1(a => a.Id == WeaponKf.BAN_LONG), 0.01);
+            Assert.AreEqual(2, P1(a => a.Id == TinhLuc.TIEU_HOAN), 0.01); Assert.AreEqual(0.5, P1(a => a.Id == BatQuai.TC_BAG[6]), 0.01);
+            Assert.AreEqual(1, P1(a => a.Id == ThongThien.TTL), 0.01); Assert.AreEqual(1, P1(a => a.Id == ThuongHai.TKL), 0.01);
+            Assert.AreEqual(6, P1(a => a.XpLv == 5000), 0.01); Assert.AreEqual(3, P1(a => a.XpLv == 7000), 0.01);
+            Assert.AreEqual(1.5, P1(a => a.XpLv == 10000), 0.01); Assert.AreEqual(0.5, P1(a => a.XpLv == 20000), 0.01);
+            Assert.AreEqual(0.5, P1(a => a.Id == LatVat.QC_VD), 0.01);
+            Assert.AreEqual((2 + 1 * 36 / 36.4) / 98.9 * 100, P1(a => a.Id == LatVat.QC_HH), 1e-9, "Quân Công Huy Hoàng: dòng cũ 2 cộng dòng mới 1%");
+            Assert.AreEqual(7 / 98.9 * 100, P1(a => a.Id == Economy.PILL), 1e-9, "Bạch Câu Hoàn giữ tỉ lệ cũ");
             Assert.AreEqual(101, SuKienThang.AWARD2.Sum(a => a.W) + SuKienThang.DROP2.Sum(d => d.W), 1e-9);
             foreach (var a in SuKienThang.AWARD1.Concat(SuKienThang.AWARD2).Concat(SuKienThang.MILESTONES.Select(m => m.A)).Concat(SuKienThang.GIFTS.SelectMany(x => x)))
             {
@@ -146,6 +160,27 @@ namespace LacKiem.Tests
             Assert.IsTrue(g.SktExpire());
             Assert.AreEqual(0, Have(g, mo.Mat(1)) + Have(g, mo.Mat(2)), 1e-9, "thu hồi phần chưa bán"); Assert.AreEqual(money, c.Money, 1e-9, "không bù tiền");
             Assert.AreEqual(9, Have(g, SuKienThang.TDN), 1e-9, "Ngọc Lười giữ qua tháng");
+        }
+
+        /// <summary>Dòng kinh nghiệm theo cấp của bảng 1 (chủ dự án 31/12/2026): cộng XpLv × cấp, cấp tối đa thì 0; dòng bình thuốc vào túi thuốc</summary>
+        [Test]
+        public void BangMotKinhNghiemTheoCap()
+        {
+            var give = typeof(Game).GetMethod("SktGiveAward", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            var sumT = typeof(Game).GetNestedType("SktSum", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public);
+            Assert.IsNotNull(give); Assert.IsNotNull(sumT);
+            var g = Hero(); var c = g.C; double xp = c.Xp;
+            give.Invoke(g, new[] { new SktAward { XpLv = 5000 }, Activator.CreateInstance(sumT, true), "thử" });
+            Assert.AreEqual(xp + 5000 * 85, c.Xp, 1e-6, "5.000 × cấp 85");
+            c.Lvl = World.LEVEL_MAX; c.Xp = 0; g.Refresh();
+            give.Invoke(g, new[] { new SktAward { XpLv = 20000 }, Activator.CreateInstance(sumT, true), "thử" });
+            Assert.AreEqual(0, c.Xp, 1e-9, "cấp tối đa không cộng");
+            // Bình thuốc 1/0/11 (Vạn Vật Quy Nguyên Đơn, bình bậc 4 dòng mp) vào túi thuốc
+            double pot = Chars.PotRowOf(c, "mp")[4];
+            give.Invoke(g, new[] { new SktAward { Pot = "mp:4" }, Activator.CreateInstance(sumT, true), "thử" });
+            Assert.AreEqual(pot + 1, Chars.PotRowOf(c, "mp")[4], 1e-9);
+            Assert.AreEqual("Vạn Vật Quy Nguyên Đơn", Economy.Pot("mp", 4).Name);
+            Assert.AreEqual("Hắc Ngọc Đoạn Tục Cao", Economy.Pot("hp", 4).Name); Assert.AreEqual("Sinh Sinh Hóa Tán", Economy.Pot("hm", 4).Name);
         }
 
         /// <summary>Hộp Hên Xui (chủ dự án 31/12/2026): nguyên liệu 1, 2 mỗi loại 39%, nguyên liệu 3 19%, mỗi lần 5 tới 20 cái; Ngọc Lười 3%, 2 tới 6 viên</summary>

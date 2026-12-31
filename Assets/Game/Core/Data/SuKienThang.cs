@@ -34,6 +34,8 @@ namespace LacKiem.Data
         public double Qi, Ll; public bool Book;
         /// <summary>Kinh nghiệm của game cộng thẳng, không quy đổi theo cấp như Xp; tiền tính bằng Đồng (quà tháng, chủ dự án 28/12/2026)</summary>
         public double Exp, Money;
+        /// <summary>Kinh nghiệm của game theo cấp: XpLv × cấp, cấp tối đa thì 0 như Xp (bảng 1, chủ dự án 31/12/2026)</summary>
+        public double XpLv;
     }
 
     public static partial class SuKienThang
@@ -90,15 +92,26 @@ namespace LacKiem.Data
         /// <summary>Bộ áo của tháng m (1..12)</summary>
         public static SktMonth Month(int m) => MONTHS[(m - 1 + 1200) % 12];
 
+        /// <summary>Hệ số đổi phần trăm chủ dự án cho (tổng 36,4%) ra trọng số của bảng 1, giữ đúng phần trọng số 36 của sáu dòng kinh nghiệm cũ</summary>
+        const double XP_SWAP = 36 / 36.4;
+
         /// <summary>
         /// Bảng 1 (bánh A, B; _g_monthlyEvent_AwardType1, tổng 100): chỉ giữ dòng game đã có, rút theo trọng số còn lại (chia lại, như Túi Quà).
-        /// Ba thuốc 1/0/6, 11, 16 quy về bình bậc 4 như MonPhoBan.POTS; Cây Bát Nhã nhỏ, Cây Bát Nhã là hạt cây Bồ Đề (MonPhoBan.SEED_OF). Hạn 7
+        /// Ba thuốc 1/0/6, 11, 16 là bình bậc 4 như MonPhoBan.POTS; Cây Bát Nhã nhỏ, Cây Bát Nhã là hạt cây Bồ Đề (MonPhoBan.SEED_OF). Hạn 7
         /// ngày của server bỏ, như Túi Quà
         /// </summary>
         public static readonly SktAward[] AWARD1 =
         {
-            new SktAward { W = 10, Xp = 5.9e6 }, new SktAward { W = 8, Xp = 6.8e6 }, new SktAward { W = 6, Xp = 7.9e6 },
-            new SktAward { W = 5, Xp = 8.6e6 }, new SktAward { W = 4, Xp = 9.9e6 }, new SktAward { W = 3, Xp = 12e6 },
+            // Chủ dự án 31/12/2026: sáu dòng kinh nghiệm JX2 (5,9 tới 12 triệu, tổng trọng số 36, tức 36,4% bảng) thay bằng 16 dòng dưới, ghi theo
+            // phần trăm của cả bảng (tổng 36,4%) nhân XP_SWAP để giữ đúng phần trọng số 36, các dòng khác không đổi tỉ lệ
+            new SktAward { W = 3.1 * XP_SWAP, Pot = "mp:4", Jx2 = "1/0/11" }, new SktAward { W = 3.1 * XP_SWAP, Pot = "hp:4", Jx2 = "1/0/6" },
+            new SktAward { W = 3.1 * XP_SWAP, Pot = "hm:4", Jx2 = "1/0/16" }, new SktAward { W = 1.1 * XP_SWAP, Id = PotBags.CUU_CHUYEN, Jx2 = "2/1/50255" },
+            new SktAward { W = 6 * XP_SWAP, Id = Jx2Books.K_TU_CHAN, Jx2 = "2/0/554" }, new SktAward { W = 3 * XP_SWAP, Id = WeaponKf.BAN_LONG, Jx2 = "2/1/1000" },
+            new SktAward { W = 2 * XP_SWAP, Id = TinhLuc.TIEU_HOAN }, new SktAward { W = 0.5 * XP_SWAP, Id = BatQuai.TC_BAG[6] },
+            new SktAward { W = 1 * XP_SWAP, Id = ThongThien.TTL }, new SktAward { W = 1 * XP_SWAP, Id = ThuongHai.TKL },
+            new SktAward { W = 6 * XP_SWAP, XpLv = 5000 }, new SktAward { W = 3 * XP_SWAP, XpLv = 7000 },
+            new SktAward { W = 1.5 * XP_SWAP, XpLv = 10000 }, new SktAward { W = 0.5 * XP_SWAP, XpLv = 20000 },
+            new SktAward { W = 0.5 * XP_SWAP, Id = LatVat.QC_VD }, new SktAward { W = 1 * XP_SWAP, Id = LatVat.QC_HH },
             // Chủ dự án 28/12/2026: danh vọng, điểm sư môn mỗi lần 6 (server 50); bỏ ba dòng bình bậc 4 (1/0/6, 11, 16; tổng trọng số 15), phần trọng
             // số đó chia cho Quân Công (+4,5) và nhóm vật phẩm Bạch Câu Hoàn, Tiểu Nhân Sâm, Thần Nông Đơn, Tiêu Kiếp Tán, Đấu hồn, Tàng Rương (+10,5)
             new SktAward { W = 2, Fame = 6 }, new SktAward { W = 2.5, Sumon = 6 },
