@@ -194,6 +194,9 @@ namespace LacKiem.Runtime.UI
                 lk.style.unityTextOutlineWidth = 0.3f; lk.style.unityTextOutlineColor = Color.black; e.Add(lk);
             }
             var id = s.Id; e.RegisterCallback<PointerUpEvent>(ev => { if (sel != id) { sel = id; scroll = null; Host.Refresh(); } });
+            // Máy tính: kéo chiêu chủ động đã học của chính nhân vật thả vào hàng ô phím tắt dưới khung chat (HudItemBar), bấm ô hay phím là ra chiêu
+            if (!Quality.Touch && Who(g) == g.C && g.Slottable(id) && id != g.BasicId)
+                e.RegisterCallback<PointerDownEvent>(ev => { if (ev.button == 0) App?.Hud?.ItemDragArm(OVatPham.SkillKey(id)); }, TrickleDown.TrickleDown);
             return e;
         }
 

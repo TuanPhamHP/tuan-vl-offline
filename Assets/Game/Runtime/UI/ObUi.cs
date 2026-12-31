@@ -11,7 +11,8 @@ namespace LacKiem.Runtime.UI
     /// Ô của một khóa ô vật phẩm (Data/OVatPham.cs) dùng chung cho hàng ô vật phẩm bản máy tính (HudItemBar), ô bộ chiêu trên cụm chiêu cảm ứng
     /// (HudLayout) và bảng Bộ chiêu (BarPanel), chủ dự án chốt 29/12/2026. Bình thuốc, thuốc nhanh vẽ bằng ô dược phẩm (thuốc nhanh vẽ bình sẽ
     /// uống), món hàng bằng ô món hàng, trang bị bằng ô đồ của Túi đồ, thú cưỡi bằng icon ngựa trong viền màu bậc. Hết món hay món đã mất thì ô
-    /// mờ (trang bị mất ghi chữ "Đã mất"); trang bị đang mặc, ngựa đang cưỡi thì viền màu nhấn và chấm xanh ở góc trên phải. Chỉ đọc state.
+    /// mờ (trang bị mất ghi chữ "Đã mất"); trang bị đang mặc, ngựa đang cưỡi thì viền màu nhấn và chấm xanh ở góc trên phải. Chiêu (chỉ hàng ô bản
+    /// máy tính, 31/12/2026) vẽ bằng icon chiêu như bảng Võ công, mờ khi không còn dùng được. Chỉ đọc state.
     /// </summary>
     static class ObUi
     {
@@ -53,6 +54,20 @@ namespace LacKiem.Runtime.UI
                     var l = Lbl("Đã mất", size >= 56 ? 11 : 9, Theme.TX3, true); l.style.unityTextAlign = TextAnchor.MiddleCenter; Abs(l, 0, 0, 0, 0); e.Add(l);
                     b = e;
                 }
+            }
+            else if (OVatPham.IsSkill(key, out var sid))
+            {
+                var d = Skills.SKILL[sid];
+                var e = new Button(click) { text = "" }; Box(e, size); GearUi.Bd(e, C(d.Color ?? "#c9a24a"), 1.5f);
+                var tex = IconArt.Skill(sid);
+                if (tex != null) { e.style.backgroundImage = new StyleBackground(tex); e.style.unityBackgroundScaleMode = ScaleMode.ScaleAndCrop; }
+                else
+                {
+                    e.style.backgroundColor = C(d.Color ?? "#1c1612", 0.45f);
+                    var w = d.Name.Split(' '); var l = Lbl(w.Length > 1 ? $"{w[0][0]}{w[1][0]}" : d.Name.Substring(0, 1), Mathf.RoundToInt(size * 0.36f), "#f6ead0", true);
+                    l.style.unityTextAlign = TextAnchor.MiddleCenter; Abs(l, 0, 0, 0, 0); l.pickingMode = PickingMode.Ignore; e.Add(l);
+                }
+                b = e;
             }
             else if (OVatPham.IsHorse(key, out var hid))
             {

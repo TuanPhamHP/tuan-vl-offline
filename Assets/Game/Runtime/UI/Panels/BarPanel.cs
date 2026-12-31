@@ -58,7 +58,7 @@ namespace LacKiem.Runtime.UI
                     if (s.Kind == "passive" || s.Id == basic || !g.Slottable(s.Id)) continue;
                     int at = -1; for (int j = 0; j < Chars.BAR_SLOTS; j++) if (g.BarSkill(j, set) == s.Id) { at = j; break; }
                     var id = s.Id;
-                    grid.Add(Cell(s, at >= 0 ? (at + 1).ToString() : null, false, () => Put(g, id)));
+                    grid.Add(DragToBar(Cell(s, at >= 0 ? (at + 1).ToString() : null, false, () => Put(g, id)), OVatPham.SkillKey(id)));
                     n++;
                 }
                 if (n == 0) grid.Add(UiB.Note("Chưa học chiêu chủ động nào. Mở bảng Võ công để học."));
@@ -68,7 +68,7 @@ namespace LacKiem.Runtime.UI
                 foreach (var key in tab == 1 ? UseKeys(g) : WearKeys(g))
                 {
                     int at = g.BarSlotOfItem(key, set); var k = key;
-                    grid.Add(ItemCell(g, key, at >= 0 ? (at + 1).ToString() : null, false, () => PutItem(g, k)));
+                    grid.Add(DragToBar(ItemCell(g, key, at >= 0 ? (at + 1).ToString() : null, false, () => PutItem(g, k)), key));
                     n++;
                 }
                 if (n == 0) grid.Add(UiB.Note(tab == 1 ? "Chưa có vật phẩm dùng được trong hành trang." : "Chưa có trang bị hay thú cưỡi nào."));
@@ -96,8 +96,18 @@ namespace LacKiem.Runtime.UI
             right.Add(slots);
             right.Add(UiB.Note("Chạm một ô để chọn, rồi chạm một chiêu, vật phẩm hay trang bị bên trái để đặt vào ô đó. Chạm lại ô đang chọn để bỏ món khỏi ô. Mỗi bộ xếp riêng; đổi bộ ngay trên màn hình bằng hàng nút 1 tới 4 dưới cụm chiêu.", 12));
             right.Add(UiB.Note("Trên cụm chiêu, chạm ô vật phẩm là dùng. Chạm ô trang bị là mặc vào, món cùng chỗ đang mặc về hành trang; chạm ô của món đang mặc (chấm xanh) là tháo ra. Ô thú cưỡi đổi sang con đó, chạm lại để lên hay xuống ngựa. Món đã bán hay mất thì ô mờ, vẫn giữ chỗ cho tới khi bỏ.", 12, UiB.Dim));
-            if (!Quality.Touch) right.Add(UiB.Note("Bàn phím: F1 tới F4 đổi bộ.", 12, UiB.Dim));
+            if (!Quality.Touch) right.Add(UiB.Note("Bàn phím: F1 tới F4 đổi bộ. Kéo chiêu, vật phẩm hay trang bị bên trái thả xuống hàng ô dưới khung chat để gán vào phím 1 tới 8.", 12, UiB.Dim));
             wrap.Add(right);
+        }
+
+        /// <summary>
+        /// Máy tính: bấm xuống ô ở lưới bên trái rồi kéo thả lên hàng ô phím tắt dưới khung chat là gán vào hàng ô đó (HudItemBar); chạm nhả tại chỗ
+        /// vẫn đặt vào ô của bộ đang xem như cũ
+        /// </summary>
+        VisualElement DragToBar(VisualElement cell, string key)
+        {
+            if (!Quality.Touch) cell.RegisterCallback<PointerDownEvent>(ev => { if (ev.button == 0) App?.Hud?.ItemDragArm(key); }, TrickleDown.TrickleDown);
+            return cell;
         }
 
         /// <summary>Ô sẽ đặt món: ô đang chọn, chưa chọn thì ô trống đầu tiên của bộ đang xem; hết ô trống thì báo và trả −1</summary>

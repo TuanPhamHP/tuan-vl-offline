@@ -4,7 +4,8 @@
 // định là thuốc nhanh sinh lực, nội lực như hai nút thuốc cũ. Lệnh gán, gỡ, dùng ở Sim/Game.OVatPham.cs; lưu ở Char.ItemBar (save bản 30).
 // Từ save bản 33 (chủ dự án chốt 29/12/2026) ô còn giữ được trang bị theo id món ("tb:<id>") và thú cưỡi theo id ngựa ("ngua:<id>"): bấm ô
 // là mặc, tháo (Game.ObWear) hay đổi ngựa, lên xuống ngựa (Game.ObHorse). Cùng các khóa đó, 8 ô của mỗi bộ chiêu (Hotbar.Sets) giữ được vật
-// phẩm, trang bị dưới dạng "o:<khóa>" (BarKey, Sim/Game.OBoChieu.cs).
+// phẩm, trang bị dưới dạng "o:<khóa>" (BarKey, Sim/Game.OBoChieu.cs). Từ 31/12/2026 (chủ dự án chốt) hàng ô bản máy tính giữ được cả chiêu
+// ("chieu:<id chiêu>", như F1 tới F8 của JX2): kéo chiêu từ bảng Võ công hay bảng Bộ chiêu thả vào ô, bấm ô hay phím là ra chiêu (App.UseSkillId).
 using System;
 using System.Collections.Generic;
 
@@ -21,7 +22,7 @@ namespace LacKiem.Data
         /// </summary>
         public static readonly string[] KEYS = { "1", "2", "3", "4", "5", "6", "7", "8" };
 
-        const string POT = "pot:", QUICK = "nhanh:", EQUIP = "tb:", HORSE = "ngua:";
+        const string POT = "pot:", QUICK = "nhanh:", EQUIP = "tb:", HORSE = "ngua:", SKILL = "chieu:";
         /// <summary>Tiền tố của ô bộ chiêu đang giữ vật phẩm, trang bị thay cho chiêu: "o:" rồi khóa ô (BarKey, IsBar)</summary>
         public const string BAR = "o:";
 
@@ -46,6 +47,17 @@ namespace LacKiem.Data
         {
             id = key != null && key.StartsWith(HORSE, StringComparison.Ordinal) ? key.Substring(HORSE.Length) : null;
             if (id != null && Mounts.Get(id) == null) id = null;
+            return id != null;
+        }
+
+        /// <summary>Khóa ô của chiêu id (Data/Skills)</summary>
+        public static string SkillKey(string id) => SKILL + id;
+
+        /// <summary>Khóa là chiêu có trong bảng chiêu thì trả id chiêu (học chưa, dùng được không thì Game.Slottable xét)</summary>
+        public static bool IsSkill(string key, out string id)
+        {
+            id = key != null && key.StartsWith(SKILL, StringComparison.Ordinal) ? key.Substring(SKILL.Length) : null;
+            if (id != null && Skills.SKILL[id] == null) id = null;
             return id != null;
         }
 
@@ -105,16 +117,21 @@ namespace LacKiem.Data
         }
 
         static bool Prefixed(string id) => id.StartsWith(POT, StringComparison.Ordinal) || id.StartsWith(QUICK, StringComparison.Ordinal)
-            || id.StartsWith(EQUIP, StringComparison.Ordinal) || id.StartsWith(HORSE, StringComparison.Ordinal) || id.StartsWith(BAR, StringComparison.Ordinal);
+            || id.StartsWith(EQUIP, StringComparison.Ordinal) || id.StartsWith(HORSE, StringComparison.Ordinal) || id.StartsWith(BAR, StringComparison.Ordinal)
+            || id.StartsWith(SKILL, StringComparison.Ordinal);
 
-        /// <summary>Khóa gán được vào ô: thuốc nhanh, bình thuốc có trong bảng thuốc, món hàng gán được, trang bị (theo id món), thú cưỡi có trong bảng</summary>
-        public static bool Bindable(string key) => IsQuick(key, out _) || IsPot(key, out _, out _) || GoodsBindable(key) || IsEquip(key, out _) || IsHorse(key, out _);
+        /// <summary>
+        /// Khóa gán được vào ô: thuốc nhanh, bình thuốc có trong bảng thuốc, món hàng gán được, trang bị (theo id món), thú cưỡi có trong bảng, chiêu
+        /// có trong bảng chiêu (chỉ hàng ô bản máy tính, Game.ObBindWhy xét đã học)
+        /// </summary>
+        public static bool Bindable(string key) => IsQuick(key, out _) || IsPot(key, out _, out _) || GoodsBindable(key) || IsEquip(key, out _) || IsHorse(key, out _)
+            || IsSkill(key, out _);
 
         /// <summary>
         /// Khóa còn đọc được (thuốc nhanh, bình có trong bảng, món có thẻ, trang bị theo id, ngựa có trong bảng): save giữ lại, ô vẽ được; khóa lạ thì
         /// bỏ khi nạp save. Trang bị đã mất vẫn giữ (ô mờ)
         /// </summary>
-        public static bool Known(string key) => IsQuick(key, out _) || IsPot(key, out _, out _) || IsEquip(key, out _) || IsHorse(key, out _)
+        public static bool Known(string key) => IsQuick(key, out _) || IsPot(key, out _, out _) || IsEquip(key, out _) || IsHorse(key, out _) || IsSkill(key, out _)
             || (!string.IsNullOrEmpty(key) && !Prefixed(key) && ItemLooks.Goods(key) != null);
 
         /// <summary>
@@ -126,6 +143,7 @@ namespace LacKiem.Data
             if (IsQuick(key, out var need)) return need == "hp" ? "Thuốc nhanh sinh lực" : "Thuốc nhanh nội lực";
             if (IsPot(key, out var k, out var t)) return Economy.Pot(k, t).Name;
             if (IsHorse(key, out var h)) return Mounts.Get(h).Name;
+            if (IsSkill(key, out var sk)) return Skills.SKILL[sk].Name;
             if (string.IsNullOrEmpty(key) || Prefixed(key)) return null;
             return ItemLooks.Goods(key)?.Name;
         }

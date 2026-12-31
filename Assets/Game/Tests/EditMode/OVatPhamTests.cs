@@ -126,6 +126,32 @@ namespace LacKiem.Tests
             Assert.IsTrue(g.ObUse(1)); Assert.AreEqual(0, g.ObCount(1)); Assert.AreEqual(Economy.PILL, g.ObKey(1), "hết món vẫn giữ gán");
         }
 
+        /// <summary>
+        /// Ô giữ chiêu (chủ dự án chốt 31/12/2026, như F1 tới F8 của JX2): gán được chiêu chủ động đã học, không gán tâm pháp, đòn thường, chiêu lạ;
+        /// ra chiêu do UI gọi App.UseSkillId nên ObUse trả false; quên chiêu thì ô mờ mà vẫn giữ gán; lưu, nạp lại giữ khóa chiêu
+        /// </summary>
+        [Test]
+        public void GanChieuVaoO()
+        {
+            var g = NewG(); Assert.IsTrue(g.TestBoost("vodang")); var c = g.C;
+            var act = g.MySkills.First(s => s.Kind != "passive" && s.Id != g.BasicId && g.Slottable(s.Id));
+            string key = OVatPham.SkillKey(act.Id);
+            Assert.IsTrue(OVatPham.IsSkill(key, out var sid)); Assert.AreEqual(act.Id, sid); Assert.IsTrue(OVatPham.Known(key));
+            Assert.IsNull(g.ObSetWhy(2, key)); Assert.IsTrue(g.ObSet(2, key)); Assert.AreEqual(key, g.ObKey(2));
+            Assert.AreEqual(1, g.ObCount(2)); Assert.AreEqual(act.Name, g.ObName(key)); Assert.IsNull(g.ObUseWhy(2));
+            Assert.IsFalse(g.ObUse(2), "ra chiêu qua App.UseSkillId, không qua ObUse");
+            // Đòn thường, tâm pháp, chiêu không có trong bảng
+            StringAssert.Contains("đòn thường", g.ObSetWhy(3, OVatPham.SkillKey(g.BasicId)));
+            var pas = g.MySkills.FirstOrDefault(s => s.Kind == "passive");
+            if (pas != null) StringAssert.Contains("tâm pháp", g.ObSetWhy(3, OVatPham.SkillKey(pas.Id)));
+            Assert.IsFalse(OVatPham.IsSkill("chieu:khong_co_chieu_nay", out _)); Assert.IsNotNull(g.ObSetWhy(3, "chieu:khong_co_chieu_nay"));
+            // Lưu, nạp lại giữ khóa chiêu
+            var d = SaveFile.Parse(SaveFile.Serialize(c), NOW); Assert.IsNotNull(d); Assert.AreEqual(key, d.ItemBar[2]);
+            // Quên chiêu: ô mờ (đếm 0), bấm báo lý do, vẫn giữ gán
+            c.Skills[act.Id] = 0;
+            Assert.AreEqual(0, g.ObCount(2)); StringAssert.Contains(act.Name, g.ObUseWhy(2) ?? ""); Assert.AreEqual(key, g.ObKey(2));
+        }
+
         [Test]
         public void LuuVaNapLai()
         {

@@ -2,12 +2,13 @@
 //   /shot?n=<tên>            chụp <thư mục>/<tên>.png
 //   /click?x=&y=             bấm chuột trái tại (x, y)
 //   /tap?x=&y=[&hold=ms]     chạm (cần TOUCH=1 lúc chạy)
+//   /drag?x=&y=&x2=&y2=[&steps=12&hold=ms]  bấm chuột trái tại (x, y), kéo qua steps bước tới (x2, y2) rồi nhả
 //   /type?t=<chữ>            gõ chữ (insertText)
 //   /wheel?x=&y=&dy=        lăn chuột
 //   /key?k=<Enter|Tab|Escape|Backspace|o|b|...>
 //   /eval?js=<biểu thức>     chạy JS trong trang, trả kết quả
 //   /quit                    đóng Chrome
-// Dùng: [TOUCH=1] node drive.mjs <url> <thư mục> <cổng điều khiển> [RxC=1280x720] [thư mục hồ sơ]
+// Dùng: [TOUCH=1] [DPR=2] node drive.mjs <url> <thư mục> <cổng điều khiển> [RxC=1280x720] [thư mục hồ sơ]
 import { spawn } from 'node:child_process';
 import { mkdirSync, appendFileSync, writeFileSync } from 'node:fs';
 import http from 'node:http';
@@ -37,7 +38,7 @@ ws.addEventListener('message', e => {
 });
 await send('Runtime.enable'); await send('Log.enable'); await send('Page.enable');
 const touch = !!process.env.TOUCH;
-await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: touch });
+await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: Number(process.env.DPR || 1), mobile: touch });
 if (touch) await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
 await send('Page.navigate', { url });
 const KC = { Enter: [13, 'Enter'], Tab: [9, 'Tab'], Escape: [27, 'Escape'], Backspace: [8, 'Backspace'] };
@@ -50,6 +51,14 @@ http.createServer(async (req, res) => {
       await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y });
       await send('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', clickCount: 1 }); await sleep(60);
       await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'left', clickCount: 1 }); res.end('ok'); return;
+    }
+    if (u.pathname === '/drag') {
+      const x = Number(q.x), y = Number(q.y), x2 = Number(q.x2), y2 = Number(q.y2), n = Number(q.steps || 12);
+      await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y });
+      await send('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', buttons: 1, clickCount: 1 }); await sleep(Number(q.hold || 120));
+      for (let i = 1; i <= n; i++) { await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: x + (x2 - x) * i / n, y: y + (y2 - y) * i / n, button: 'left', buttons: 1 }); await sleep(40); }
+      await sleep(120);
+      await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: x2, y: y2, button: 'left', buttons: 0, clickCount: 1 }); res.end('ok'); return;
     }
     if (u.pathname === '/tap') {
       const x = Number(q.x), y = Number(q.y), pts = [{ x, y, id: 1 }];

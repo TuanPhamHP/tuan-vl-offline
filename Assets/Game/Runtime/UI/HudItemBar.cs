@@ -14,7 +14,10 @@ namespace LacKiem.Runtime
     /// 1 tới 8 ở góc trên trái (Data/OVatPham.KEYS; ô 1, ô 2 mặc định là thuốc nhanh, vẽ bình sẽ uống như hai nút thuốc cũ); hết món thì ô mờ mà vẫn giữ gán; thuốc đang giãn cách khi PK thì phủ tối kèm số giây. Bấm ô
     /// hay bấm phím là dùng (Game.ObUse), chuột phải là gỡ, kéo ô sang ô khác là đổi chỗ, kéo ra ngoài là gỡ; kéo bình thuốc, món dùng được từ Túi
     /// đồ thả vào ô là gán (BagPanel gọi ItemDragArm). Từ 29/12/2026 ô giữ được cả trang bị (kéo món từ hành trang hay nút "Gán phím tắt" trên thẻ
-    /// so sánh): bấm là mặc vào, thay món cùng ô trang bị, hay tháo ra nếu đang mặc (Game.ObWear); chấm xanh là đang mặc; vẽ ô ở ObUi.
+    /// so sánh): bấm là mặc vào, thay món cùng ô trang bị, hay tháo ra nếu đang mặc (Game.ObWear); chấm xanh là đang mặc; vẽ ô ở ObUi. Từ 31/12/2026
+    /// (chủ dự án chốt) ô giữ được cả chiêu như F1 tới F8 của JX2: kéo chiêu từ bảng Võ công hay bảng Bộ chiêu, bấm ô hay phím là ra chiêu
+    /// (App.UseSkillId, cùng đường với nút Dùng của bảng Võ công), chiêu đang hồi thì phủ tối kèm số giây. Mọi món trong Túi đồ đều kéo được, món
+    /// không gán được thì thả xuống báo lý do.
     /// Màn cảm ứng ẩn cả hàng, giữ nguyên bố cục điện thoại. UI chỉ gọi lệnh của Game.
     /// </summary>
     public sealed partial class Hud
@@ -76,6 +79,7 @@ namespace LacKiem.Runtime
                 string key = g.ObKey(i); double cd = 0;
                 bool pot = ObPot(g, key, out var pk, out _);
                 if (pot && g.PotPk) cd = System.Math.Ceiling(g.PotCdLeft(pk));
+                if (OVatPham.IsSkill(key, out var sid)) cd = System.Math.Ceiling(g.Cds[sid]);
                 string sig = ObUi.Sig(g, key) + "|" + cd;
                 if (sig == obSig[i]) continue;
                 obSig[i] = sig;
@@ -112,6 +116,12 @@ namespace LacKiem.Runtime
         public void UseItemSlot(int i)
         {
             var g = app?.G; if (g == null || i < 0 || i >= OVatPham.N) return;
+            // Ô chiêu: ra chiêu như nút Dùng của bảng Võ công (tự nhắm mục tiêu đang khóa, con dưới con trỏ hay gần nhất; tự báo lý do không ra được)
+            if (OVatPham.IsSkill(g.ObKey(i), out var sid))
+            {
+                var why = g.ObUseWhy(i); if (why != null) { Toast(why); return; }
+                app.UseSkillId(sid); return;
+            }
             if (g.ObUse(i)) { ItemBarRefresh(g); return; }
             if (OVatPham.IsQuick(g.ObKey(i), out var need) && !g.Dead)
             {
@@ -123,10 +133,13 @@ namespace LacKiem.Runtime
         /// <summary>Khóa là bình thuốc thì trả dòng và cấp để vẽ: bình đúng khóa, hay bình mà ô thuốc nhanh đang chỉ tới (Game.ObQuickPot)</summary>
         static bool ObPot(Game g, string key, out string pk, out int pt) => ObUi.Pot(g, key, out pk, out pt);
 
-        /// <summary>Túi đồ gọi khi bấm xuống ô bình thuốc, ô món dùng được: kéo đi đủ xa rồi thả lên một ô là gán (chỉ máy tính)</summary>
+        /// <summary>
+        /// Túi đồ, bảng Võ công, bảng Bộ chiêu gọi khi bấm xuống ô món, ô chiêu: kéo đi đủ xa rồi thả lên một ô là gán (chỉ máy tính). Món không gán
+        /// được vẫn kéo được, thả xuống thì báo lý do của lõi (Game.ObSetWhy)
+        /// </summary>
         public void ItemDragArm(string key)
         {
-            if (Quality.Touch || obBar == null || !OVatPham.Bindable(key)) return;
+            if (Quality.Touch || obBar == null || string.IsNullOrEmpty(key)) return;
             ObArm(key, -1);
         }
 

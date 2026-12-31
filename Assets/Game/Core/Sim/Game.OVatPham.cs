@@ -3,6 +3,8 @@
 // như hai nút thuốc cũ, túi mở ra món qua OpenPouch, món hàng qua UseGoodsN. Lưu ở c.ItemBar (save bản 30). Auto không dùng các lệnh này.
 // Trang bị (khóa "tb:<id>", save bản 33, chủ dự án chốt 29/12/2026): bấm ô là mặc qua Equip nếu món đang trong hành trang (tự thay món ở ô
 // trang bị tương ứng), tháo qua Unequip nếu đang mặc; thú cưỡi ("ngua:<id>"): con đang ở ô thú cưỡi thì lên, xuống ngựa, con khác thì đổi.
+// Chiêu ("chieu:<id>", chủ dự án chốt 31/12/2026, chỉ hàng ô bản máy tính): gán được chiêu chủ động đã học (Slottable, trừ đòn thường); ra chiêu
+// cần chọn mục tiêu nên UI gọi App.UseSkillId như nút Dùng của bảng Võ công, ObKeyUse không tự ra chiêu.
 using System.Collections.Generic;
 using LacKiem.Core;
 using LacKiem.Data;
@@ -42,6 +44,8 @@ namespace LacKiem.Sim
             if (OVatPham.IsPot(key, out var k, out var t)) { var row = C.Pots?[k]; return row != null && t < row.Count ? row[t] : 0; }
             if (OVatPham.IsEquip(key, out var id)) return ObFind(id, out _) != null ? 1 : 0;
             if (OVatPham.IsHorse(key, out var h)) return HasMount(h) ? 1 : 0;
+            // Chiêu: 1 khi còn dùng được (đã học, đúng hệ phái đang theo), 0 thì ô mờ mà vẫn giữ gán
+            if (OVatPham.IsSkill(key, out var sk)) return Slottable(sk) ? 1 : 0;
             return string.IsNullOrEmpty(key) ? 0 : GoodsHave(key, false) + GoodsHave(key, true);
         }
 
@@ -122,7 +126,14 @@ namespace LacKiem.Sim
         /// <summary>Vì sao khóa key chưa gán được vào ô (hàng ô vật phẩm hay ô bộ chiêu); null là gán được. Trang bị, thú cưỡi phải đang có lúc gán</summary>
         public string ObBindWhy(string key)
         {
-            if (!OVatPham.Bindable(key)) return (OVatPham.Name(key) ?? "Món này") + " không gán vào ô phím tắt được, chỉ gán món dùng được bằng nút Dùng hay Uống, trang bị hay thú cưỡi.";
+            if (!OVatPham.Bindable(key)) return (OVatPham.Name(key) ?? "Món này") + " không gán vào ô phím tắt được, chỉ gán món dùng được bằng nút Dùng hay Uống, trang bị, thú cưỡi hay chiêu.";
+            if (OVatPham.IsSkill(key, out var sk))
+            {
+                var d = Skills.SKILL[sk];
+                if (d.Kind == "passive") return d.Name + " là tâm pháp, học rồi thì tự có tác dụng, không gán vào ô phím tắt.";
+                if (sk == BasicId) return d.Name + " là đòn thường, đã ở ô chuột trái.";
+                if (!Slottable(sk)) return "Chưa học " + d.Name + ", hay chiêu không thuộc hệ phái đang theo.";
+            }
             if (OVatPham.IsEquip(key, out var id) && ObFind(id, out _) == null) return "Không tìm thấy món trang bị này trong hành trang.";
             if (OVatPham.IsHorse(key, out var h) && !HasMount(h)) return "Chưa có thú cưỡi " + Mounts.Get(h).Name + ".";
             return null;
@@ -172,7 +183,7 @@ namespace LacKiem.Sim
         public string ObUseWhy(int i)
         {
             string key = ObKey(i);
-            if (key == "") return "Ô phím tắt " + (ObIn(i) ? OVatPham.KEYS[i] : "") + " còn trống: kéo món dùng được từ Túi đồ thả vào ô.";
+            if (key == "") return "Ô phím tắt " + (ObIn(i) ? OVatPham.KEYS[i] : "") + " còn trống: kéo món dùng được từ Túi đồ hay chiêu từ bảng Võ công thả vào ô.";
             return ObKeyUseWhy(key);
         }
 
@@ -182,6 +193,7 @@ namespace LacKiem.Sim
             if (OVatPham.IsQuick(key, out var need)) return QuickWhy(need);
             if (OVatPham.IsEquip(key, out var id)) return ObWearWhy(id);
             if (OVatPham.IsHorse(key, out var h)) return ObHorseWhy(h);
+            if (OVatPham.IsSkill(key, out var sk)) return Slottable(sk) ? null : "Chưa học " + Skills.SKILL[sk].Name + ", hay chiêu không thuộc hệ phái đang theo.";
             if (!OVatPham.Bindable(key)) return (OVatPham.Name(key) ?? "Món này") + " không dùng từ ô phím tắt được.";
             if (ObHave(key) < 1) return "Không còn " + OVatPham.Name(key) + " trong hành trang.";
             if (OVatPham.IsPot(key, out var k, out var t)) return PotWhy(k, t);
@@ -199,6 +211,8 @@ namespace LacKiem.Sim
             if (OVatPham.IsQuick(key, out var need)) return UsePot(need);
             if (OVatPham.IsEquip(key, out var id)) return ObWear(id);
             if (OVatPham.IsHorse(key, out var h)) return ObHorse(h);
+            // Chiêu ra qua App.UseSkillId (chọn mục tiêu, báo lý do không ra được), không qua đây
+            if (OVatPham.IsSkill(key, out _)) return false;
             if (ObKeyUseWhy(key) != null) return false;
             if (OVatPham.IsPot(key, out var k, out var t)) return UsePot(k, t);
             if (Pouches.IsPouch(key)) return OpenPouch(key) != null;

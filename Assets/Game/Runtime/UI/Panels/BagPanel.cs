@@ -1082,12 +1082,16 @@ namespace LacKiem.Runtime.UI
             string id = s.Goods;
             var gc = GearUi.GoodsCell(g, id, goodsSel == id, () => { if (bulk == 0) PickGoods(id); }, size);
             if (bulk != 0) gc.style.opacity = 0.5f;
-            else if (Jx2Books.JueOfKey(id) > 0) gc.RegisterCallback<PointerUpEvent>(ev => { if (ev.button == 1) JueRight(g, id); });
-            else if (OVatPham.GoodsBindable(id)) DragToBar(gc, id);
+            else
+            {
+                if (Jx2Books.JueOfKey(id) > 0) gc.RegisterCallback<PointerUpEvent>(ev => { if (ev.button == 1) JueRight(g, id); });
+                // Mọi món đều kéo được: món không gán được thì thả xuống hàng ô sẽ báo lý do (Game.ObBindWhy), trước đây kéo mà không có gì xảy ra
+                DragToBar(gc, id);
+            }
             return gc;
         }
 
-        /// <summary>Ô bình thuốc, ô món dùng được: bấm xuống rồi kéo thả lên hàng ô phím tắt dưới khung chat là gán (HudItemBar.cs, chỉ máy tính)</summary>
+        /// <summary>Ô bình thuốc, món hàng, trang bị: bấm xuống rồi kéo thả lên hàng ô phím tắt dưới khung chat là gán (HudItemBar.cs, chỉ máy tính)</summary>
         void DragToBar(VisualElement cell, string key)
         {
             if (Quality.Touch) return;
