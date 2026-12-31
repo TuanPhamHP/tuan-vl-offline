@@ -57,6 +57,7 @@ namespace LacKiem.Tests
             var g = NewGame(); var c = g.C; string id = SuGia.THAN_NONG; c.TheLuc = null;
             c.Mats[Shops.MatKey(id, false)] = 3; c.Mats[Shops.MatKey(id, true)] = 1;
             Assert.IsTrue(Shops.Usable(id)); StringAssert.Contains("700 nguyên khí", Shops.UseLine(id, false) ?? "");
+            Assert.AreEqual("Mở tiểu thế giới thì là Thần Nông, chưa mở thì là Thần Đằng :3", ItemLooks.Goods(id).Desc, "lời dẫn chủ dự án đặt");
             StringAssert.Contains("Tiểu Thế Giới", g.UseGoodsWhy(id) ?? ""); Assert.AreEqual(0, g.UseGoodsN(id, 1));
             typeof(Game).GetMethod("TlInit", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(g, null);
             Assert.IsNotNull(g.TL); double lt = g.TL.Lt;

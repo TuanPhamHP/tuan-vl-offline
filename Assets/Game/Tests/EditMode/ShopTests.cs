@@ -59,7 +59,8 @@ namespace LacKiem.Tests
                 // Món Văn Sức (khắc bản) giữ nguyên tên, lời dẫn của JX2 (bám server, docs/thiet-ke/van-suc.md mục 11 vòng C): tên khắc bản 6 chữ
                 // trở lên, lời dẫn một câu dài hơn 120 ký tự; vẫn phải có tên, lời dẫn kết thúc bằng dấu chấm
                 if (VanSuc.IsGoods(kv.Key) || ThoiTrang.IsGoods(kv.Key) || ThoiTrang.IsUlMat(kv.Key) || DanhVong.IsGoods(kv.Key) || BaPhe.IsGoods(kv.Key) || SuGia.IsGoods(kv.Key) || MonPhoBan.IsGoods(kv.Key) || LatVat.IsGoods(kv.Key) || Gem.IsGoods(kv.Key) || BatQuai.IsGoods(kv.Key)
- || KinhMach.IsGoods(kv.Key) || PotBags.IsGoods(kv.Key) || MonThuong.IsGoods(kv.Key) || MonDe.IsGoods(kv.Key) || ChiaVang.IsGoods(kv.Key) || HoangKimGoi.IsGoods(kv.Key) || ChanVoData.IsGoods(kv.Key) || HoangKim.LOOKS.ContainsKey(kv.Key) || MatThat.IsGoods(kv.Key) || SatThu.IsGoods(kv.Key) || ThaiHu.IsGoods(kv.Key) || ThaiDich.IsGoods(kv.Key) || TuBaoTrai.IsGoods(kv.Key) || System.Array.IndexOf(ItemLooks.JX2_LONG_NAME, kv.Key) >= 0 || kv.Key.StartsWith("tan_quyen_")) Assert.IsTrue(words >= 2 && len > 0 && d.Desc.EndsWith("."), $"{d.Name}: tên, lời dẫn JX2");
+ || KinhMach.IsGoods(kv.Key) || PotBags.IsGoods(kv.Key) || MonThuong.IsGoods(kv.Key) || MonDe.IsGoods(kv.Key) || ChiaVang.IsGoods(kv.Key) || HoangKimGoi.IsGoods(kv.Key) || ChanVoData.IsGoods(kv.Key) || HoangKim.LOOKS.ContainsKey(kv.Key) || MatThat.IsGoods(kv.Key) || SatThu.IsGoods(kv.Key) || ThaiHu.IsGoods(kv.Key) || ThaiDich.IsGoods(kv.Key) || TuBaoTrai.IsGoods(kv.Key) || System.Array.IndexOf(ItemLooks.JX2_LONG_NAME, kv.Key) >= 0 || kv.Key.StartsWith("tan_quyen_")) Assert.IsTrue(words >= 2 && len > 0 && (d.Desc.EndsWith(".") || kv.Key == SuGia.THAN_NONG), $"{d.Name}: tên, lời dẫn JX2");
+                // Thần Nông Đơn: lời dẫn chủ dự án đặt 31/12/2026 kết bằng mặt cười ":3", giữ nguyên chữ
                 else
                 {
                     Assert.IsTrue(words >= 2 && words <= 4, $"{d.Name}: {words} chữ, cần 2 đến 4");

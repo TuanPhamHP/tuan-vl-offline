@@ -153,7 +153,8 @@ namespace LacKiem.Data
         public static readonly Dictionary<string, GoodsLook> LOOKS = new Dictionary<string, GoodsLook>
         {
             [HKL] = new GoodsLook { Name = "Võ Lâm Hoàng Kim Lệnh", Kind = "Thần bí", Desc = "Phần thưởng do Võ Lâm Minh Chủ ban phát cho các vị anh hùng hào kiệt có cống hiến kiệt xuất. Có thể đến tìm Trưởng Lão Thần Binh Các để đổi trang bị Sư Môn Hoàng Kim.", Art = "jx2goods:" + (FIRST_CELL + 0), Quality = 3 },
-            [THAN_NONG] = new GoodsLook { Name = "Thần Nông Đơn", Kind = "Thần bí", Desc = "Tại khu vực thu thập, có thể ủy thác rời mạng 8 giờ vẫn thu thập.", Art = "jx2goods:" + (FIRST_CELL + 1), Quality = 2 },
+            // Lời dẫn chủ dự án đặt 31/12/2026 khi Thần Nông Đơn đổi công dụng sang nguyên khí Tiểu Thế Giới (giữ nguyên chữ, kể cả mặt cười cuối câu)
+            [THAN_NONG] = new GoodsLook { Name = "Thần Nông Đơn", Kind = "Thần bí", Desc = "Mở tiểu thế giới thì là Thần Nông, chưa mở thì là Thần Đằng :3", Art = "jx2goods:" + (FIRST_CELL + 1), Quality = 2 },
             [BAT_NHA] = new GoodsLook { Name = "Bát Nhã Chứng Thư", Kind = "Thần bí", Desc = "Chứng thư đã trồng cây thành công, nộp ở Võ Lâm Sứ Giả.", Art = "jx2goods:" + (FIRST_CELL + 2), Quality = 2 },
             [BACH_NGOC] = new GoodsLook { Name = "Ngự dụng bạch ngọc thạch", Kind = "Thần bí", Desc = "Ngọc thạch ngự dụng, tiêu hao kèm Sinh Thần Cang để gọi Bộ Phi Yên.", Art = "jx2goods:" + (FIRST_CELL + 3), Quality = 3 },
         };
