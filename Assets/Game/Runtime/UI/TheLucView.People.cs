@@ -75,7 +75,7 @@ namespace LacKiem.Runtime.UI
         /// <summary>Khu của việc linh thú (theo mục 5 và điểm lệch 8 của kế hoạch); khu chưa mở theo cỡ đảo thì về Tổ</summary>
         string KhuViec(TlDisciple d)
         {
-            string k = d.Hurt > 0 || d.Rest > 0 ? "to" : d.Job switch { "trong" => "ruong", "gac" => "ruong", "nuoi" => "suc", "phu" => "dan", "khai" => "mo", "hai" => "ben", "giao" => "ben", _ => "to" };
+            string k = d.Hurt > 0 || d.Rest > 0 ? "to" : d.Job switch { "trong" => "ruong", "gac" => "ruong", "nuoi" => "suc", "phu" => "dan", "khai" => "mo", "giao" => "ben", _ => "to" };
             var kd = BoTri?.KhuOf(k); return kd != null && kd.MoTuCo <= khuCo ? k : "to";
         }
 

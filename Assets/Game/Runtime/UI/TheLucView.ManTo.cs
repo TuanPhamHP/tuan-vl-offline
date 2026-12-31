@@ -22,7 +22,7 @@ namespace LacKiem.Runtime.UI
         /// <summary>Tên ngắn của việc trên ô việc (mẫu 2)</summary>
         static string JobShort(string job) => job switch
         {
-            "trong" => "Trồng", "hai" => "Hái", "nuoi" => "Nuôi", "phu" => "Luyện đan", "gac" => "Gác", "khai" => "Đào mỏ", "giao" => "Giao hàng", "nghi" => "Nghỉ",
+            "trong" => "Làm ruộng", "nuoi" => "Nuôi", "phu" => "Luyện đan", "gac" => "Gác", "khai" => "Đào mỏ", "giao" => "Giao hàng", "nghi" => "Nghỉ ngơi",
             _ => TL.Job(job)?.Name ?? job,
         };
         /// <summary>Màu thanh chăm chỉ: xanh từ AUTO_FEED_AT, vàng dưới mốc đó, đỏ dưới LOYAL_WARN</summary>

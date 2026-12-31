@@ -12,8 +12,8 @@ namespace LacKiem.Runtime.UI
 {
     /// <summary>
     /// Màn Kho (tieu-the-gioi-2.md mục 8, mẫu 3): thẻ Kho (lọc Tất cả, Dược, Đan, Khoáng, Sản vật; lưới ô; món đang chọn với Uống, Lấy,
-    /// Luyện, Bán), Quầy hạt (mua hạt, tự mua hạt khi hết) và Nâng cấp. Giá bán, bản nguyên luyện hóa đọc từ TlSellGain, TlRefineStoreGain
-    /// (đã tính cấp Kho). Lệnh giữ như bảng cũ: TlTakeOut, UseGoods, TlRefineStore, TlSell, TlBuySeed, TlSetAutoBuy.
+    /// Luyện, Bán), Quầy hạt (mua hạt; từ 31/12/2026 linh thú làm ruộng không tự mua) và Nâng cấp. Giá bán, bản nguyên luyện hóa đọc từ TlSellGain, TlRefineStoreGain
+    /// (đã tính cấp Kho). Lệnh giữ như bảng cũ: TlTakeOut, UseGoods, TlRefineStore, TlSell, TlBuySeed.
     /// </summary>
     public sealed partial class TheLucView
     {
@@ -94,8 +94,8 @@ namespace LacKiem.Runtime.UI
                 var hv = X($"có {Fmt.Num(t.Store[key])} hạt"); hv.style.unityTextAlign = TextAnchor.MiddleCenter; box.Add(At(hv, 0, 124, 196));
                 box.Add(At(Loc(null, $"Mua 5 · {Fmt.Num(cd.Seed * 5)}", false, () => MDo(() => g.TlBuySeed(cid, 5), $"Đã mua 5 hạt {cd.Name}."), null, 44), 22, 156));
             }
-            B(X("Linh thú tự mua hạt khi hết (trồng lại theo lệnh của ô)", CHU_X, true), 30, 650, 560);
-            B(Nut("hat_thanh_linh_thao", t.AutoBuy ? "Tự mua: bật" : "Tự mua: tắt", () => MDo(() => { g.TlSetAutoBuy(!t.AutoBuy); return null; }), MSay, t.AutoBuy), 752, 628);
+            // Làm ruộng không tự mua hạt (chủ dự án chốt 31/12/2026), nên bỏ nút Tự mua; TlState.AutoBuy giữ trong save
+            B(X("Linh thú làm ruộng chỉ gieo hạt có trong kho, không tự mua. Kho hết hạt thì nó về Nghỉ ngơi.", CHU_X, true), 30, 650, 860);
         }
     }
 }

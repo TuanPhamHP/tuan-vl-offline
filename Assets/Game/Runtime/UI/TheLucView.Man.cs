@@ -215,6 +215,9 @@ namespace LacKiem.Runtime.UI
         /// Cột thẻ của màn: (mã, hình, chữ, lý do khóa). Trả mã thẻ đang mở (thẻ đang chọn không có trong danh sách hay đang khóa thì lấy
         /// thẻ đầu). Chạm thẻ khác thì đổi thẻ, bỏ nút đang chờ bấm lần hai
         /// </summary>
+        /// <summary>Chỉ cho công cụ chụp: mở thẻ id của màn đang hiện (như chạm thẻ)</summary>
+        public void DevMTab(string id) => MPick(() => { mTab = id; mConfirm = null; });
+
         string ManTabs(params (string id, string icon, string label, string khoa)[] ts)
         {
             ts = Array.FindAll(ts, x => x.id != null);

@@ -231,7 +231,7 @@ Thứ tự đã duyệt: thiết kế giao diện, tranh, chữ hiển thị tr�
 
 - **Không bao giờ bỏ đi.** Trước đây trung thành về 0 là linh dân rời đảo; thiếu nguyên khí trả lương vài phút chơi là mất người.
 - **Chăm chỉ** 0 tới 100 thay trung thành (trường `Loyal` của save giữ tên).
-  - Mỗi ngày làm việc trừ 2 (`TheLuc.DILIGENT_WORK`); việc Nghỉ không trừ.
+  - Mỗi ngày làm việc trừ 2 (`TheLuc.DILIGENT_WORK`); việc Nghỉ không trừ. Từ 31/12/2026 trừ 0,4 và Nghỉ ngơi hồi 5 mỗi ngày (mục 13).
   - Thiếu lương trừ 5, đủ lương 5 ngày liền cộng 1 như cũ.
   - Về 0 thì **lười biếng**: ở lại nhưng không làm việc, không luyện tay nghề, không lên cấp, không tính vào canh gác, phụ luyện.
   - Lúc thành lười biếng thì nhật ký đảo và nhật ký chính đều báo.
@@ -257,7 +257,7 @@ Thứ tự đã duyệt: thiết kế giao diện, tranh, chữ hiển thị tr�
 | Việc | Cấp 5 | Cấp 10 | Cấp 15 | Cấp 20 |
 |---|---|---|---|---|
 | Trồng trọt | Chăm thêm 1 ô | Ô mình chăm 20% mỗi ngày lớn thêm 1 ngày | Chăm thêm 1 ô nữa | Mỗi lần thu chắc chắn thêm 1 |
-| Hái thuốc | Bị thương ít đi một nửa | Chuyến 2 ngày thay vì 3 | Tụ Linh Hoa gấp đôi | 10% thêm 1 Huyết Sâm |
+| Hái thuốc (bỏ 31/12/2026, mục 13) | Bị thương ít đi một nửa | Chuyến 2 ngày thay vì 3 | Tụ Linh Hoa gấp đôi | 10% thêm 1 Huyết Sâm |
 | Chăn nuôi | Mỗi con 20% một ngày không tốn khẩu phần | Thêm 20% cơ hội nhặt thêm 1 sản vật | Da lông gấp rưỡi | Thú non lớn 2 ngày tuổi mỗi ngày |
 | Phụ luyện đan | Tỉ lệ thành +2% | Mẻ khai lò ngắn 1 ngày (ít nhất 1) | Tỉ lệ thành +3% nữa | Mẻ thành 20% thêm 1 viên |
 | Canh gác | Trộm −25% | Sâu bệnh −20% | Trộm −25% nữa | Hết trộm |
@@ -318,7 +318,7 @@ Tranh bản 2 (`Pack2`) nằm trong các gói AssetBundle riêng ngoài tệp da
 |---|---|---|---|
 | Linh điền | Cơ hội thu thêm 1: +2% mỗi cấp, cả lúc linh thú thu lẫn lúc người chơi thu | Sâu bệnh: −4% mỗi cấp | +22%, −44% |
 | Linh súc viên | Cơ hội nhặt thêm 1 sản vật: +2%, cả lúc linh thú nhặt lẫn lúc người chơi nhặt | Da lông: 35% cộng 2 điểm mỗi cấp | +22%, 57% |
-| Tổ Linh Thú | Kinh nghiệm linh thú: +5% | Chăm chỉ mất mỗi ngày làm: 2, bớt 0,1 mỗi cấp | +55%, 0,9 |
+| Tổ Linh Thú | Kinh nghiệm linh thú: +5% | Chăm chỉ mất mỗi ngày làm: 0,4, bớt 0,02 mỗi cấp (31/12/2026, trước đó 2 và 0,1) | +55%, 0,18 |
 | Đan phòng | Tỷ lệ thành khai lò: +2 điểm mỗi cấp, thay nâng lò | | +22 điểm |
 | Khí Phường | Tỷ lệ thành chế đồ: +1 điểm mỗi cấp; điểm cống hiến lấp tới 100% rồi mới dời phẩm chất | | 71% |
 | Mỏ | Cơ hội thêm 1 khoáng: +2% | Bị thương: −4% | +22%, −44% |
@@ -366,3 +366,15 @@ Chủ dự án muốn linh thú tự xem bảng ủy thác ở Bến Hư Không,
 
   Câu bong bóng "Hàng dễ vỡ. Tim ta cũng thế." xoay vòng với ba câu dự phòng theo id linh thú và ngày (`TheLuc.TalkWork(job, id, day)`, không rút số). Hổ Mọc Cánh đổi việc hợp từ Canh gác sang Giao hàng: đơn nó giao thêm 9% nguyên khí (`FIT_GIVE`), kinh nghiệm ×1,25; hổ đang nuôi mất cộng Canh gác (chủ dự án đồng ý). Dòng "hợp …" ở thẻ Một con và Hóa sinh ghi mức cộng (`TheLuc.FitNote`). Không kỹ năng nào gieo xác suất. Không thêm trường save.
 - **Test:** `TheLucTests` (`GiaoHangKyNangVaLoaiHop`, `GiaoHangTuGiaoDonKhoDuHang`, `GiaoHangTinhHangVuaVaoKhoTrongNgay`, `GiaoHangKhongGiaoKhiTatHayKhongLamDuoc`, `GiaoHangKhoThieuHangGiuDon`, `GiaoHangKhongGieoSoCuaDao`, `SaveCongTacTuGiaoDon`).
+
+## 13. Làm ruộng thay Trồng trọt và Hái thuốc, chăm chỉ (chủ dự án chốt 31/12/2026)
+
+- **Việc Làm ruộng** (id `trong` giữ cho save, `TheLuc.JOBS`): "Tự động trồng và thu hoạch cây, tự bắt sâu. Không tự mua Hạt giống, chỉ dùng hạt giống có trong kho. Hết thì quay lại Nghỉ ngơi".
+  - Mỗi ngày, với từng ô mình chăm (cách chia ô giữ như Trồng trọt, `FarmPlots`, `TlFarmerOf`): bắt sâu, thu cây chín từ bậc ô đặt, bón Linh Phì theo lệnh của ô, gieo ô trống (`Game.TlFarm`).
+  - Hạt gieo lấy từ kho (`Game.TlSeedFor`): hạt theo lệnh của ô nếu kho còn, không thì loại hạt kho có nhiều nhất (bằng nhau thì theo thứ tự cây). Ô chưa đặt lệnh cũng được gieo. Không bao giờ tự mua hạt, nên màn Kho bỏ nút "Tự mua"; `TlState.AutoBuy` giữ trong save, không còn tác dụng.
+  - Kho hết sạch hạt và mọi ô mình chăm đều trống thì từ ngày sau linh thú về Nghỉ ngơi, nhật ký báo "Kho hết hạt giống, … về Nghỉ ngơi từ ngày mai." Còn cây đang lớn thì nó vẫn chăm cho tới khi thu xong. Người chơi mua hạt ở Quầy hạt rồi giao lại việc. [Đ: cách hiểu "hết thì quay lại Nghỉ ngơi"]
+  - Bốn kỹ năng của Trồng trọt giữ nguyên cho Làm ruộng. Tên ngắn trên ô việc là "Làm ruộng".
+- **Bỏ Hái thuốc** (`hai`): bỏ việc, bốn kỹ năng, câu bong bóng, hàm `TlHerb`. Save cũ có con đang Hái thuốc, sắp đổi sang Hái thuốc, hay có tâm nguyện xin Hái thuốc thì lúc sửa dữ liệu (`TlFix`) chuyển sang Làm ruộng (`TheLuc.JOB_HAI_OLD`). Chuột Tha Lộc hợp Hái thuốc nên chuyển sang hợp Làm ruộng [Đ, chờ agent thiết kế xem lại, `giao-dien/linh-thu.md` mục 9]. Thanh Linh Thảo giờ chỉ có từ ruộng, thương nhân và các nguồn khác.
+- **Chăm chỉ:** mỗi ngày làm việc trừ 0,4 thay 2 (`DILIGENT_WORK`, giảm còn 20%); phần Tổ Linh Thú bớt cũng giảm theo, 0,02 mỗi cấp (`TOA_DILIGENT`). Thiếu lương vẫn trừ 5 như cũ [Đ: đó là phạt thiếu lương, không phải tiêu hao khi làm việc].
+- **Nghỉ ngơi** (việc `nghi`, trước gọi là Nghỉ): mỗi ngày hồi 5 chăm chỉ (`REST_DILIGENT`), kể cả con đang bị thương hay đang lười, không vượt 100. Bị thương vẫn hồi nhanh gấp đôi như cũ. Nghỉ phép theo tâm nguyện không tính là Nghỉ ngơi.
+- **Test:** `TheLucTests` (`LamRuongChiDungHatTrongKho`, `SaveCuHaiThuocThanhLamRuong`, `LuoiBiengChoAnTuChoAnLenCap`, `LuongChamChiKhongBoDi`, `KyNangBiDongTheoViecVaCap`).

@@ -1650,6 +1650,8 @@ namespace LacKiem.Runtime
                             else if (smp[1] == "pen" || smp[1] == "board" || smp[1] == "merchant") son.Select(zone: smp[1]);
                             else if (smp[1] == "beast" && tl.Beasts.Count > 0) son.Select(beast: tl.Beasts[0].Id);
                             else if (smp[1] == "mine") son.Select(zone: "mine");
+                            // "sm:kho:hat": màn Kho mở thẻ Quầy hạt
+                            else if (smp[1] == "hat") son.DevMTab("hat");
                             else if (smp[1] == "kho") { var ks = tl.Store.Keys(); ks.RemoveAll(k => k.StartsWith("hat_")); ks.Sort(string.CompareOrdinal); if (ks.Count > 0) son.Select(key: ks[0]); }
                             else if (smp[1] != "hoasinh")
                             {
@@ -1892,7 +1894,7 @@ namespace LacKiem.Runtime
             for (int i = 0; i < t.Plots.Count && i < 4; i++) { g.TlSow(t.Plots[i].Id, crops[i]); g.TlSetOrder(t.Plots[i].Id, crops[i], 0); }
             t.Plots[0].State = "ripe"; t.Plots[0].Age = 9; t.Plots[1].Age = 3; t.Plots[2].Age = 1; t.Plots[3].State = "sick"; t.Plots[3].Age = 2;
             foreach (var c in new System.Collections.Generic.List<LacKiem.Sim.TlDisciple>(t.Candidates)) g.TlRecruit(c.Id);
-            if (t.Disciples.Count > 1) { g.TlSetJob(t.Disciples[0].Id, "trong"); t.Disciples[0].Job = "trong"; t.Disciples[0].NextJob = null; g.TlSetJob(t.Disciples[1].Id, "hai"); t.Disciples[1].Loyal = 15; }
+            if (t.Disciples.Count > 1) { g.TlSetJob(t.Disciples[0].Id, "trong"); t.Disciples[0].Job = "trong"; t.Disciples[0].NextJob = null; g.TlSetJob(t.Disciples[1].Id, "nuoi"); t.Disciples[1].Loyal = 15; }
             t.Store[TheLuc.HerbKey("thanh_linh_thao", 0)] = 7; t.Store[TheLuc.HerbKey("thanh_linh_thao", 1)] = 3; t.Store[TheLuc.HerbKey("tu_linh_hoa", 0)] = 2;
             t.Store[TheLuc.PillKey("hoi_khi_dan", 1)] = 4; t.Store[TheLuc.PillKey("tu_linh_dan", 2)] = 1;
             g.TlBrewStart("hoi_khi_dan", 0, "van");

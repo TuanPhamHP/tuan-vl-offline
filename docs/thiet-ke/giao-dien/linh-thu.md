@@ -23,7 +23,7 @@ Linh thú thay Linh dân ở Tiểu Thế Giới. Đọc [tieu-the-gioi.md](tieu
 
 | Khóa | Tên hiện | Tên cổ (dòng nhỏ) | Việc hợp | Lời dẫn |
 |---|---|---|---|---|
-| `chuot` | Chuột Tha Lộc | Tầm Dược Thử | Hái thuốc | Đi hái một gùi, về còn nửa gùi. Nửa kia nó bảo gửi tiền trang, tiền trang là cái hang sau Kho. |
+| `chuot` | Chuột Tha Lộc | Tầm Dược Thử | Làm ruộng (trước là Hái thuốc, mục 9) | Đi hái một gùi, về còn nửa gùi. Nửa kia nó bảo gửi tiền trang, tiền trang là cái hang sau Kho. |
 | `trau` | Trâu Vác Mây | Thanh Vân Ngưu | Trồng trọt | Cày xong vắt mây lên cổ lau mồ hôi. Ruộng bên cạnh vì thế mưa mãi không tạnh. |
 | `meo` | Mèo Canh Nửa Buổi | Song Vĩ Miêu | Canh gác | Nhận gác cả đêm, gác thật nửa đêm. Nửa còn lại do cái đuôi thứ hai trực thay. |
 | `rong` | Rồng Thổi Bếp | Đan Hỏa Long | Phụ luyện đan | Tổ tiên hô mưa gọi gió, đến đời nó thì hô lửa nhỏ lại kẻo khê mẻ đan. |
@@ -57,7 +57,7 @@ Tên là một tiền tố cộng một hậu tố của loài, ví dụ "Lão N
 
 Công dụng giữ đúng đề bài. Icon là `kn_<việc>_<cấp>`. Lời dẫn hiện khi chạm vào icon.
 
-**Trồng trọt** (`trong`)
+**Trồng trọt** (`trong`), từ 31/12/2026 gọi là Làm ruộng
 
 | Icon | Cấp | Tên | Công dụng | Lời dẫn |
 |---|---|---|---|---|
@@ -66,7 +66,7 @@ Công dụng giữ đúng đề bài. Icon là `kn_<việc>_<cấp>`. Lời dẫ
 | `kn_trong_15` | 15 | Hai Tay Hai Cuốc | Chăm thêm 1 ô nữa | Tay trái cuốc ô này, tay phải cuốc ô kia. Hỏi cầm bát cơm bằng gì thì nó chưa nghĩ tới. |
 | `kn_trong_20` | 20 | Vét Tận Gốc | Mỗi lần thu chắc chắn thêm 1 | Thu xong còn quay lại lật từng cục đất. Ruộng sạch tới mức giun cũng phải dọn nhà. |
 
-**Hái thuốc** (`hai`)
+**Hái thuốc** (`hai`): bỏ ngày 31/12/2026 khi gộp vào Làm ruộng (`../tieu-the-gioi.md` mục 13), bốn kỹ năng dưới đây không còn trong game.
 
 | Icon | Cấp | Tên | Công dụng | Lời dẫn |
 |---|---|---|---|---|
@@ -271,3 +271,7 @@ Khung bảng, màu, font theo mục 4 của [tieu-the-gioi.md](tieu-the-gioi.md)
    - **Tranh:** đã vẽ và đặt vào `Pack2/` ngày 30/12/2026, xem cuối mục 8. Chưa thử trong Unity.
    - **Còn mở:** tâm nguyện xin đổi việc có được xin làm Giao hàng không; hiện chưa được.
    - **Đã làm (30/12/2026):** agent code đã đưa kỹ năng, câu bong bóng, loài hợp, tranh vào game (`tieu-the-gioi.md` mục 12).
+6. **Làm ruộng thay Trồng trọt và Hái thuốc** (chủ dự án chốt 31/12/2026, luật ở [../tieu-the-gioi.md](../tieu-the-gioi.md) mục 13): agent code đã đổi tên việc thành "Làm ruộng", "Nghỉ" thành "Nghỉ ngơi", bỏ Hái thuốc cùng bốn kỹ năng và câu bong bóng của nó. Chờ agent thiết kế:
+   - **Loài hợp của Chuột Tha Lộc:** tạm chuyển sang Làm ruộng (ba loài hợp việc này cùng Trâu Vác Mây, Rùa Cõng Vườn). Lời dẫn "Đi hái một gùi…" vẫn nói chuyện hái.
+   - **Tranh việc `do_hai`, chỗ đứng Bến Hư Không của con hái thuốc:** không còn dùng.
+   - Câu bong bóng của Làm ruộng giữ câu của Trồng trọt; mô tả việc dùng nguyên câu chủ dự án đưa.

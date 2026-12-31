@@ -3,6 +3,7 @@
 // dược, ủy thác, tay nghề đệ tử (phần agent thêm).
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using LacKiem.Bot;
 using LacKiem.Core;
 using LacKiem.Data;
@@ -70,7 +71,9 @@ namespace LacKiem.Tests
                 t.Lt = 3000;
                 foreach (var c in new List<TlDisciple>(t.Candidates)) g.TlRecruit(c.Id);
                 if (t.Disciples.Count > 0) g.TlSetJob(t.Disciples[0].Id, "trong");
-                if (t.Disciples.Count > 1) g.TlSetJob(t.Disciples[1].Id, "hai");
+                if (t.Disciples.Count > 1) g.TlSetJob(t.Disciples[1].Id, "nuoi");
+                // Làm ruộng chỉ gieo hạt trong kho, không tự mua (chủ dự án chốt 31/12/2026)
+                t.Store[SeedKey("thanh_linh_thao")] = 400;
                 foreach (var p in t.Plots) { g.TlSow(p.Id, "thanh_linh_thao"); g.TlSetOrder(p.Id, "thanh_linh_thao", 0); g.TlSetOrderFert(p.Id, true); }
                 g.TlBuyBeast("linh_ke"); t.Store[HerbKey("thanh_linh_thao", 0)] = 40; g.TlFillTrough();
             }
@@ -216,9 +219,10 @@ namespace LacKiem.Tests
             var c = t.Candidates[0]; Assert.IsNull(g.TlRecruit(c.Id)); var d = t.Disciples[0];
             Assert.AreEqual(UY_RECRUIT, t.Uy); Assert.AreEqual(START_LT - RecruitFee(c.Root, c.Wit, c.Body), t.Lt);
             Assert.IsNotNull(g.TlRecruit(c.Id), "chiêu mộ hai lần chỉ tính một");
-            double lt = t.Lt; Days(g, 5, SECONDS_PER_DAY);
-            Assert.AreEqual(lt - 5 * WAGE, t.Lt); Assert.AreEqual(LOYAL_START + WAGE_UP, d.Loyal, "đủ lương 5 ngày +1");
-            t.Lt = 0; Days(g, 1, SECONDS_PER_DAY); Assert.AreEqual(LOYAL_START + WAGE_UP - WAGE_MISS, d.Loyal, "thiếu lương −5");
+            // Canh gác (không cần ruộng) để mỗi ngày làm việc mất DILIGENT_WORK; Nghỉ ngơi thì mỗi ngày còn +REST_DILIGENT
+            d.Job = "gac"; double lt = t.Lt; Days(g, 5, SECONDS_PER_DAY);
+            Assert.AreEqual(lt - 5 * WAGE, t.Lt); Assert.AreEqual(LOYAL_START + WAGE_UP - 5 * DILIGENT_WORK, d.Loyal, 1e-9, "đủ lương 5 ngày +1");
+            t.Lt = 0; Days(g, 1, SECONDS_PER_DAY); Assert.AreEqual(LOYAL_START + WAGE_UP - 6 * DILIGENT_WORK - WAGE_MISS, d.Loyal, 1e-9, "thiếu lương −5");
             // Chăm chỉ về 0 thì lười biếng nhưng không bao giờ bỏ đi (chủ dự án 25/12/2026)
             Days(g, 40, SECONDS_PER_DAY); Assert.AreEqual(0, d.Loyal); Assert.AreEqual(1, t.Disciples.Count, "không bỏ đi");
             Assert.AreEqual(0, t.Lt);
@@ -229,12 +233,12 @@ namespace LacKiem.Tests
         {
             var g = NewG(); var t = g.TL; t.Lt = 1e6; t.AutoFeed = false; g.TlRecruit(t.Candidates[0].Id); var d = t.Disciples[0];
             Assert.AreEqual(1, d.Lvl, "linh dân mới cấp 1");
-            d.Kind = "gau"; d.Job = "hai"; d.Loyal = 4;
-            Days(g, 1, SECONDS_PER_DAY); Assert.AreEqual(2, d.Loyal, "một ngày làm việc −2"); Assert.AreEqual(1, d.LvExp); Assert.AreEqual(1, d.Trip);
-            Days(g, 1, SECONDS_PER_DAY); Assert.AreEqual(0, d.Loyal); Assert.IsTrue(t.Log.Exists(l => l.Text.Contains("lăn ra ngủ")), "báo lười biếng");
+            d.Kind = "gau"; d.Job = "gac"; d.Loyal = 0.8;
+            Days(g, 1, SECONDS_PER_DAY); Assert.AreEqual(0.4, d.Loyal, 1e-9, "một ngày làm việc −0,4 (giảm còn 20% ngày 31/12/2026)"); Assert.AreEqual(1, d.LvExp);
+            Days(g, 1, SECONDS_PER_DAY); Assert.AreEqual(0, d.Loyal, 1e-9); Assert.IsTrue(t.Log.Exists(l => l.Text.Contains("lăn ra ngủ")), "báo lười biếng");
             // Không trả lương mấy ngày này để chuỗi đủ lương không cộng chăm chỉ (lười vẫn ở lại)
-            double exp = d.LvExp, trip = d.Trip; t.Lt = 0;
-            Days(g, 3, SECONDS_PER_DAY); t.Lt = 1e6; Assert.AreEqual(exp, d.LvExp, "lười thì không lên kinh nghiệm"); Assert.AreEqual(trip, d.Trip, "lười thì không đi hái thuốc");
+            double exp = d.LvExp; t.Lt = 0;
+            Days(g, 3, SECONDS_PER_DAY); t.Lt = 1e6; Assert.AreEqual(exp, d.LvExp, "lười thì không lên kinh nghiệm");
             Assert.AreEqual(1, t.Disciples.Count);
             // Cho ăn: món trong kho, cộng chăm chỉ theo món; món không ăn được thì từ chối
             string tlt = HerbKey("thanh_linh_thao", 0), noan = GoodKey("ke_noan");
@@ -242,11 +246,13 @@ namespace LacKiem.Tests
             Assert.IsNull(g.TlFeed(d.Id, tlt)); Assert.AreEqual(5, d.Loyal); Assert.AreEqual(2, t.Store[tlt]);
             Assert.IsNotNull(g.TlFeedWhy(d.Id, SeedKey(START_SEED)), "hạt giống không ăn được");
             d.Loyal = LOYAL_MAX; StringAssert.Contains("chăm chỉ đã đầy", g.TlFeedWhy(d.Id, tlt));
-            // Tự cho ăn: dưới 50 thì mỗi ngày ăn một món giá bán thấp nhất (Thanh Linh Thảo trước Linh Kê Noãn)
+            // Tự cho ăn: dưới 50 thì mỗi ngày ăn một món giá bán thấp nhất (Thanh Linh Thảo trước Linh Kê Noãn); Nghỉ ngơi thêm 5 mỗi ngày
             d.Job = "nghi"; d.Loyal = 40; d.Paid = 0; t.Store[noan] = 1; t.AutoFeed = true;
-            Days(g, 1, SECONDS_PER_DAY); Assert.AreEqual(45, d.Loyal); Assert.AreEqual(1, t.Store[tlt]); Assert.AreEqual(1, t.Store[noan]);
-            Days(g, 1, SECONDS_PER_DAY); Assert.AreEqual(50, d.Loyal); Assert.AreEqual(0, t.Store[tlt]);
-            Days(g, 1, SECONDS_PER_DAY); Assert.AreEqual(50, d.Loyal, "đủ 50 thì không tự ăn"); Assert.AreEqual(1, t.Store[noan]);
+            Days(g, 1, SECONDS_PER_DAY); Assert.AreEqual(50, d.Loyal, "ăn +5 rồi Nghỉ ngơi +5"); Assert.AreEqual(1, t.Store[tlt]); Assert.AreEqual(1, t.Store[noan]);
+            Days(g, 1, SECONDS_PER_DAY); Assert.AreEqual(55, d.Loyal, "đủ 50 thì không tự ăn, Nghỉ ngơi vẫn +5"); Assert.AreEqual(1, t.Store[tlt]); Assert.AreEqual(1, t.Store[noan]);
+            // Nghỉ ngơi hồi cả con đang lười, con đang bị thương; không vượt trần
+            t.AutoFeed = false; d.Loyal = 0; d.Hurt = 3; Days(g, 1, SECONDS_PER_DAY); Assert.AreEqual(REST_DILIGENT, d.Loyal); Assert.AreEqual(1, d.Hurt, "nghỉ ngơi hồi thương gấp đôi");
+            d.Loyal = LOYAL_MAX - 2; d.Hurt = 0; Days(g, 1, SECONDS_PER_DAY); Assert.AreEqual(LOYAL_MAX, d.Loyal);
             // Lên cấp: cấp n lên n + 1 cần 10 × n ngày làm việc
             d.Job = "gac"; d.Loyal = LOYAL_MAX; d.Lvl = 1; d.LvExp = 0;
             Days(g, LvNeed(1), SECONDS_PER_DAY); Assert.AreEqual(2, d.Lvl); Assert.AreEqual(0, d.LvExp);
@@ -256,20 +262,17 @@ namespace LacKiem.Tests
         [Test]
         public void KyNangBiDongTheoViecVaCap()
         {
-            Assert.AreEqual(28, PERKS.Length, "7 việc × 4 mốc");
-            foreach (var j in new[] { "trong", "hai", "nuoi", "phu", "gac", "khai", "giao" })
+            Assert.AreEqual(24, PERKS.Length, "6 việc × 4 mốc (Hái thuốc gộp vào Làm ruộng ngày 31/12/2026)");
+            Assert.AreEqual(0, PerksOf(JOB_HAI_OLD).Count); Assert.IsNull(Job(JOB_HAI_OLD));
+            foreach (var j in new[] { "trong", "nuoi", "phu", "gac", "khai", "giao" })
                 CollectionAssert.AreEqual(new[] { 5, 10, 15, 20 }, PerksOf(j).ConvertAll(x => x.Lvl), "mốc của việc " + j);
             Assert.AreEqual(0, PerksOf("nghi").Count);
             var g = NewG(); var t = g.TL; t.Lt = 1e6; t.AutoFeed = false; g.TlRecruit(t.Candidates[0].Id); var d = t.Disciples[0];
             // Chỉ có tác dụng khi làm đúng việc và đủ cấp
-            d.Job = "hai"; d.Lvl = 9; Assert.IsTrue(Game.TlPerk(d, "hai5")); Assert.IsFalse(Game.TlPerk(d, "hai10"));
-            d.Job = "khai"; Assert.IsFalse(Game.TlPerk(d, "hai5"), "đổi việc thì mất kỹ năng của việc cũ");
-            // Hái nhanh: mỗi 2 ngày một chuyến
-            d.Job = "hai"; d.Lvl = 10; d.Loyal = LOYAL_MAX; d.Trip = 0; d.Hurt = 0;
-            Days(g, 1, SECONDS_PER_DAY); Assert.AreEqual(1, d.Trip);
-            Days(g, 1, SECONDS_PER_DAY); Assert.AreEqual(0, d.Trip, "chuyến thứ hai ở ngày 2");
+            d.Job = "khai"; d.Lvl = 9; Assert.IsTrue(Game.TlPerk(d, "khai5")); Assert.IsFalse(Game.TlPerk(d, "khai10"));
+            d.Job = "gac"; Assert.IsFalse(Game.TlPerk(d, "khai5"), "đổi việc thì mất kỹ năng của việc cũ");
             // Đào nhanh: ngày nào cũng một chuyến
-            d.Job = "khai"; d.Hurt = 0; d.Trip = 0; d.Loyal = LOYAL_MAX;
+            d.Job = "khai"; d.Lvl = 10; d.Hurt = 0; d.Trip = 0; d.Loyal = LOYAL_MAX;
             Days(g, 1, SECONDS_PER_DAY); Assert.AreEqual(0, d.Trip);
             // Thú mau lớn: Linh Kê non lớn 2 ngày tuổi mỗi ngày, tới tuổi trưởng thành thì dừng
             d.Job = "nuoi"; d.Lvl = 20; d.Hurt = 0; d.Loyal = LOYAL_MAX; Assert.IsNull(g.TlBuyBeast("linh_ke")); t.Trough = TROUGH_MAX;
@@ -318,7 +321,9 @@ namespace LacKiem.Tests
                 foreach (var d in t.Candidates) { Assert.IsNotNull(Kind(d.Kind)); Assert.IsTrue(names.Add(d.Name), "tên trùng trong lượt: " + d.Name); }
             }
             // Làm việc hợp loài: kinh nghiệm ×1,25 (8 ngày đủ 10 kinh nghiệm), thưởng phụ luyện +2
-            var x = t.Disciples[0]; x.Kind = "trau"; x.Job = "trong"; x.Loyal = LOYAL_MAX; x.Lvl = 1; x.LvExp = 0; x.Hurt = 0; x.Rest = 0; t.AutoFeed = false;
+            // Làm ruộng cần hạt trong kho, không thì về Nghỉ ngơi (31/12/2026)
+            var x = t.Disciples[0]; x.Kind = "trau"; x.Job = "trong"; x.NextJob = null; x.Loyal = LOYAL_MAX; x.Lvl = 1; x.LvExp = 0; x.Hurt = 0; x.Rest = 0; t.AutoFeed = false;
+            t.Store[SeedKey("thanh_linh_thao")] = 100;
             Assert.IsTrue(Game.TlFit(x)); Days(g, 8, SECONDS_PER_DAY); Assert.AreEqual(2, x.Lvl); Assert.AreEqual(0, x.LvExp, 1e-9);
             x.Job = "phu"; x.Kind = "gau"; double b0 = g.TlHelpBonus(); x.Kind = "rong"; Assert.AreEqual(b0 + FIT_HELP, g.TlHelpBonus());
         }
@@ -470,15 +475,48 @@ namespace LacKiem.Tests
         }
 
         [Test]
-        public void HaiThuocVaBiThuong()
+        public void LamRuongChiDungHatTrongKho()
         {
-            var g = NewG(); var t = g.TL; t.Lt = 1e6;
-            g.TlRecruit(t.Candidates[0].Id); var d = t.Disciples[0]; g.TlSetJob(d.Id, "hai");
+            // Làm ruộng (chủ dự án chốt 31/12/2026): gieo bằng hạt trong kho, kể cả ô chưa đặt lệnh; không tự mua dù Tự mua đang bật; bắt sâu,
+            // thu hoạch; kho hết hạt và ô mình chăm trống hết thì từ ngày sau về Nghỉ ngơi
+            var g = NewG(); var t = g.TL; t.Lt = 1e6; t.AutoBuy = true; t.AutoFeed = false;
+            foreach (var p0 in t.Plots) { p0.State = "empty"; p0.Crop = null; p0.OrderCrop = null; }
+            foreach (var c in CROPS) t.Store.Delete(SeedKey(c.Id));
+            t.Store[SeedKey("thanh_linh_thao")] = 3;
+            g.TlRecruit(t.Candidates[0].Id); var d = t.Disciples[0]; d.Loyal = LOYAL_MAX; g.TlSetJob(d.Id, "trong");
             Assert.AreEqual(JOB_NEW, d.Job, "đổi việc có hiệu lực từ ngày sau");
-            Days(g, 300, SECONDS_PER_DAY);
-            Assert.AreEqual("hai", d.Job);
-            Assert.Greater(g.TlCount(HerbKey("thanh_linh_thao", 0)), 100, "300 ngày hái thuốc ra nhiều Thanh Linh Thảo bậc Thường");
-            Assert.IsTrue(t.Log.Exists(l => l.Text.Contains("hái về")));
+            Assert.AreEqual("Làm ruộng", Job("trong").Name); Assert.AreEqual("Nghỉ ngơi", Job(JOB_NEW).Name);
+            Days(g, 1, SECONDS_PER_DAY);
+            Assert.AreEqual("trong", d.Job); Assert.AreEqual(0, t.Store[SeedKey("thanh_linh_thao")], "dùng hết 3 hạt trong kho");
+            Assert.AreEqual(3, t.Plots.Count(p => p.State != "empty"), "ô thứ tư để trống vì kho hết hạt, không tự mua");
+            Assert.IsNull(d.NextJob, "còn cây đang lớn thì chưa về nghỉ");
+            // Sâu bệnh thì bắt
+            var sick = t.Plots.First(p => p.State != "empty"); sick.State = "sick"; sick.Sick = 0;
+            Days(g, 1, SECONDS_PER_DAY); Assert.AreNotEqual("sick", sick.State);
+            Assert.IsTrue(t.Log.Exists(l => l.Text.Contains("bắt sâu")));
+            // Thu hết rồi kho không còn hạt: về Nghỉ ngơi
+            Days(g, 12, SECONDS_PER_DAY);
+            Assert.IsTrue(t.Log.Exists(l => l.Kind == "dien" && l.Text.Contains(" thu ")), "có thu hoạch");
+            Assert.AreEqual(JOB_NEW, d.Job, "kho hết hạt, ruộng trống thì về Nghỉ ngơi");
+            Assert.IsTrue(t.Log.Exists(l => l.Text.Contains("về Nghỉ ngơi")));
+            Assert.Greater(g.TlCount(HerbKey("thanh_linh_thao", 0)) + g.TlCount(HerbKey("thanh_linh_thao", 1)) + g.TlCount(HerbKey("thanh_linh_thao", 2)) + g.TlCount(HerbKey("thanh_linh_thao", 3)), 0);
+            // Ô có lệnh mà kho hết hạt đó thì gieo hạt khác đang có
+            t.Store[SeedKey("tu_linh_hoa")] = 1; t.Plots[0].OrderCrop = "thanh_linh_thao"; foreach (var p0 in t.Plots) { p0.State = "empty"; p0.Crop = null; }
+            d.Job = "trong"; d.NextJob = null; Days(g, 1, SECONDS_PER_DAY);
+            Assert.AreEqual("tu_linh_hoa", t.Plots.First(p => p.State != "empty").Crop);
+        }
+
+        [Test]
+        public void SaveCuHaiThuocThanhLamRuong()
+        {
+            // Save cũ có con đang Hái thuốc, sắp Hái thuốc, mong được Hái thuốc: lúc sửa dữ liệu chuyển hết sang Làm ruộng
+            var g = NewG(); var t = g.TL; t.Lt = 1e6;
+            g.TlRecruit(t.Candidates[0].Id); g.TlRecruit(t.Candidates[0].Id);
+            var a = t.Disciples[0]; var b = t.Disciples[1];
+            a.Job = JOB_HAI_OLD; a.NextJob = null; b.Job = "gac"; b.NextJob = JOB_HAI_OLD; b.Wish = "viec"; b.WishItem = JOB_HAI_OLD; b.WishDue = t.Day + 99;
+            typeof(Game).GetField("tlFixed", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(g, false);
+            Days(g, 1, SECONDS_PER_DAY);
+            Assert.AreEqual("trong", a.Job); Assert.AreEqual("trong", b.Job, "việc sắp làm Hái thuốc thành Làm ruộng"); Assert.AreEqual("trong", b.WishItem);
         }
 
         [Test]
@@ -1199,7 +1237,7 @@ namespace LacKiem.Tests
         [Test]
         public void TamNguyenDeTu()
         {
-            var g = NewG(); var t = g.TL; t.Lt = 1e5; g.TlRecruit(t.Candidates[0].Id); var d = t.Disciples[0]; d.Job = "gac";
+            var g = NewG(); var t = g.TL; t.Lt = 1e5; t.AutoFeed = false; g.TlRecruit(t.Candidates[0].Id); var d = t.Disciples[0]; d.Job = "gac";
             int wishes = 0;
             Days(g, 300, SECONDS_PER_DAY, x => { if (d.Wish != null) { wishes++; if (x.TlWishDo(d.Id) != null) x.TlWishDecline(d.Id); } });
             Assert.Greater(wishes, 3, "300 ngày có vài tâm nguyện (4% mỗi ngày, cách nhau ít nhất 10 ngày)");
@@ -1333,11 +1371,11 @@ namespace LacKiem.Tests
             t.Store[k] = 20; double lt0 = t.Lt, uy0 = t.Uy;
             Assert.IsNull(g.TlSell(k, 10)); Assert.AreEqual(lt0 + Math.Floor(p * 10 * 1.22), t.Lt);
             Assert.IsNull(g.TlRefineStore(k, 10)); Assert.AreEqual(uy0 + Math.Floor(v * 10 * 1.22), t.Uy);
-            // Tổ Linh Thú cấp 12: chăm chỉ mất 0,9 mỗi ngày làm, kinh nghiệm ×1,55
+            // Tổ Linh Thú cấp 12: chăm chỉ mất 0,4 − 0,02 × 11 = 0,18 mỗi ngày làm, kinh nghiệm ×1,55
             g.TlRecruit(t.Candidates[0].Id); var d = t.Disciples[0];
-            d.Kind = "gau"; d.Job = "hai"; d.NextJob = null; d.Loyal = 50; d.Lvl = 1; d.LvExp = 0; d.Hurt = 0; d.Rest = 0; d.Trip = 0; d.Wish = null;
+            d.Kind = "gau"; d.Job = "gac"; d.NextJob = null; d.Loyal = 50; d.Lvl = 1; d.LvExp = 0; d.Hurt = 0; d.Rest = 0; d.Trip = 0; d.Wish = null;
             t.Toa["to"] = 12; Days(g, 1, SECONDS_PER_DAY);
-            Assert.AreEqual(50 - (DILIGENT_WORK - 1.1), d.Loyal, 1e-9); Assert.AreEqual(1.55, d.LvExp, 1e-9);
+            Assert.AreEqual(50 - (DILIGENT_WORK - TOA_DILIGENT * 11), d.Loyal, 1e-9); Assert.AreEqual(1.55, d.LvExp, 1e-9);
         }
 
         [Test]
@@ -1364,7 +1402,7 @@ namespace LacKiem.Tests
             foreach (var d in TOA) { Assert.Greater(ToaLines(d.Id, 1).Length, 0, d.Id); Assert.AreEqual(ToaLines(d.Id, 1).Length, ToaLines(d.Id, 12).Length); }
             Assert.AreEqual("+22%", ToaLines("ruong", 12)[0].value); Assert.AreEqual("−44%", ToaLines("ruong", 12)[1].value);
             Assert.AreEqual("57%", ToaLines("suc", 12)[1].value); Assert.AreEqual("35%", ToaLines("suc", 1)[1].value);
-            Assert.AreEqual("+55%", ToaLines("to", 12)[0].value); Assert.AreEqual("0,9", ToaLines("to", 12)[1].value); Assert.AreEqual("2", ToaLines("to", 1)[1].value);
+            Assert.AreEqual("+55%", ToaLines("to", 12)[0].value); Assert.AreEqual("0,18", ToaLines("to", 12)[1].value); Assert.AreEqual("0,4", ToaLines("to", 1)[1].value);
             Assert.AreEqual("+22 điểm", ToaLines("dan", 12)[0].value); Assert.AreEqual("71%", ToaLines("khi", 12)[0].value);
             Assert.AreEqual("6", ToaLines("ben", 12)[0].value); Assert.AreEqual("3", ToaLines("ben", 1)[0].value); Assert.AreEqual("+33%", ToaLines("ben", 12)[1].value);
         }

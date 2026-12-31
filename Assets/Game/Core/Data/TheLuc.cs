@@ -319,11 +319,12 @@ namespace LacKiem.Data
         public const int STAT_MIN = 20, STAT_MAX = 80;
         public const double LOYAL_START = 60, LOYAL_MAX = 100, LOYAL_WARN = 20;
         /// <summary>
-        /// Chăm chỉ (chủ dự án 25/12/2026): linh dân không bao giờ bỏ đi; mỗi ngày làm việc trừ DILIGENT_WORK, thiếu lương trừ WAGE_MISS; về 0
-        /// thì lười biếng (ở lại nhưng không làm việc, không luyện tay nghề, không lên cấp). Cho ăn (FEED), thưởng đan, đáp ứng tâm nguyện
-        /// thì hồi. Tự cho ăn (TlState.AutoFeed): mỗi ngày con nào dưới AUTO_FEED_AT thì ăn một món giá bán thấp nhất trong Kho
+        /// Chăm chỉ (chủ dự án 25/12/2026): linh dân không bao giờ bỏ đi; mỗi ngày làm việc trừ DILIGENT_WORK (chủ dự án 31/12/2026 giảm còn 20%,
+        /// từ 2 xuống 0,4), thiếu lương trừ WAGE_MISS; về 0 thì lười biếng (ở lại nhưng không làm việc, không luyện tay nghề, không lên cấp).
+        /// Cho ăn (FEED), thưởng đan, đáp ứng tâm nguyện thì hồi; việc Nghỉ ngơi hồi REST_DILIGENT mỗi ngày (31/12/2026). Tự cho ăn
+        /// (TlState.AutoFeed): mỗi ngày con nào dưới AUTO_FEED_AT thì ăn một món giá bán thấp nhất trong Kho
         /// </summary>
-        public const double DILIGENT_WORK = 2, AUTO_FEED_AT = 50;
+        public const double DILIGENT_WORK = 0.4, REST_DILIGENT = 5, AUTO_FEED_AT = 50;
         /// <summary>Món ăn của linh dân và chăm chỉ hồi mỗi món: cây (mọi bậc, khóa HerbKey) hay sản vật (Good, khóa GoodKey)</summary>
         public static readonly (string Id, bool Good, double Val)[] FEED =
         {
@@ -341,7 +342,7 @@ namespace LacKiem.Data
         }
         /// <summary>
         /// Cấp linh dân (chủ dự án 25/12/2026): 1 tới LV_MAX; mỗi ngày làm việc +1 kinh nghiệm, cấp n lên n + 1 cần LV_EXP_K × n; mỗi cấp
-        /// trên 1 thêm LV_BONUS cơ hội ra thêm 1 khi thu hoạch, hái thuốc, đào khoáng, nhặt sản vật. Kỹ năng bị động mở ở cấp 5, 10, 15, 20
+        /// trên 1 thêm LV_BONUS cơ hội ra thêm 1 khi thu hoạch, đào khoáng, nhặt sản vật. Kỹ năng bị động mở ở cấp 5, 10, 15, 20
         /// làm ở vòng sau
         /// </summary>
         public const double LV_MAX = 20, LV_EXP_K = 10, LV_BONUS = 0.03;
@@ -354,14 +355,11 @@ namespace LacKiem.Data
         /// </summary>
         public static readonly TlPerkDef[] PERKS =
         {
+            // Làm ruộng (trước là Trồng trọt; chủ dự án 31/12/2026 gộp Trồng trọt và Hái thuốc thành Làm ruộng, bỏ bốn kỹ năng của Hái thuốc)
             new TlPerkDef { Id = "trong5", Job = "trong", Lvl = 5, Name = "Tiện Tay Cuốc Luôn", Desc = "Chăm thêm 1 ô ruộng", Lore = "Cuốc xong ô nhà mình, thấy ô bên cạnh ngứa mắt. Thế là cuốc luôn, không ai nhờ." },
             new TlPerkDef { Id = "trong10", Job = "trong", Lvl = 10, Name = "Hát Cho Cây Nghe", Desc = "Mỗi ngày ô mình chăm có 20% lớn thêm 1 ngày tuổi", Lore = "Hát dở tới mức cây phải lớn nhanh để được thu hoạch đi chỗ khác." },
             new TlPerkDef { Id = "trong15", Job = "trong", Lvl = 15, Name = "Hai Tay Hai Cuốc", Desc = "Chăm thêm 1 ô ruộng nữa", Lore = "Tay trái cuốc ô này, tay phải cuốc ô kia. Hỏi cầm bát cơm bằng gì thì nó chưa nghĩ tới." },
             new TlPerkDef { Id = "trong20", Job = "trong", Lvl = 20, Name = "Vét Tận Gốc", Desc = "Mỗi lần thu hoạch chắc chắn thêm 1", Lore = "Thu xong còn quay lại lật từng cục đất. Ruộng sạch tới mức giun cũng phải dọn nhà." },
-            new TlPerkDef { Id = "hai5", Job = "hai", Lvl = 5, Name = "Ngã Có Bài Bản", Desc = "Tỉ lệ bị thương khi hái thuốc giảm một nửa", Lore = "Vẫn ngã đều như trước, chỉ khác là giờ biết chọn bụi mềm mà ngã." },
-            new TlPerkDef { Id = "hai10", Job = "hai", Lvl = 10, Name = "Đường Tắt Của Ông Nội", Desc = "Mỗi 2 ngày một chuyến thay vì 3", Lore = "Ông nội dặn lối này đi nhanh hơn. Ông không dặn là phải bơi." },
-            new TlPerkDef { Id = "hai15", Job = "hai", Lvl = 15, Name = "Mũi Ngửi Ra Hoa", Desc = "Tỉ lệ mang về Tụ Linh Hoa gấp đôi", Lore = "Đứng ở cổng ngửi được hoa trên đỉnh núi. Mùi chân mình thì chưa bao giờ ngửi thấy." },
-            new TlPerkDef { Id = "hai20", Job = "hai", Lvl = 20, Name = "Nhổ Nhầm Ông Sâm", Desc = "Mỗi chuyến 10% mang về thêm 1 Huyết Sâm", Lore = "Tưởng củ cải nên nhổ. Củ cải mở mắt hỏi nhổ xong có biết trồng lại không." },
             new TlPerkDef { Id = "nuoi5", Job = "nuoi", Lvl = 5, Name = "Kể Chuyện Trừ Cơm", Desc = "Mỗi ngày mỗi con 20% không tốn khẩu phần", Lore = "Kể chuyện hay quá, đàn gà nghe quên cả ăn. Chuyện nào cũng kết thúc bằng nồi cháo." },
             new TlPerkDef { Id = "nuoi10", Job = "nuoi", Lvl = 10, Name = "Nhặt Không Sót Quả Nào", Desc = "Mỗi con thêm 20% cơ hội nhặt thêm 1 sản vật", Lore = "Gà vừa nhấc chân đã thấy quả trứng biến mất. Nó đang nghi ngờ chính mình." },
             new TlPerkDef { Id = "nuoi15", Job = "nuoi", Lvl = 15, Name = "Chải Lông Có Nghề", Desc = "Tỉ lệ ra da lông gấp rưỡi", Lore = "Chải tới đâu lông rụng tới đó. Con nai khen mát, rồi soi gương và im lặng." },
@@ -388,12 +386,12 @@ namespace LacKiem.Data
         /// <summary>Bốn kỹ năng của một việc theo cấp mở; việc Nghỉ không có</summary>
         public static List<TlPerkDef> PerksOf(string job) { var r = new List<TlPerkDef>(); foreach (var p in PERKS) if (p.Job == job) r.Add(p); return r; }
         /// <summary>
-        /// Số liệu kỹ năng: cơ hội lớn thêm 1 ngày; hệ số tỉ lệ bị thương; chuyến hái, chuyến đào rút ngắn; cơ hội Huyết Sâm; cơ hội không tốn
-        /// khẩu phần; cơ hội nhặt thêm; hệ số da lông; điểm thành công phụ lò; cơ hội thêm viên; hệ số trộm, sâu bệnh; cơ hội khoáng quý
+        /// Số liệu kỹ năng: cơ hội lớn thêm 1 ngày; hệ số tỉ lệ bị thương; chuyến đào rút ngắn; cơ hội không tốn khẩu phần; cơ hội nhặt thêm; hệ
+        /// số da lông; điểm thành công phụ lò; cơ hội thêm viên; hệ số trộm, sâu bệnh; cơ hội khoáng quý
         /// </summary>
-        public const double PERK_GROW_P = 0.2, PERK_HURT_K = 0.5, PERK_SAM_P = 0.1, PERK_FREE_EAT_P = 0.2, PERK_GATHER_P = 0.2, PERK_HIDE_K = 1.5,
+        public const double PERK_GROW_P = 0.2, PERK_HURT_K = 0.5, PERK_FREE_EAT_P = 0.2, PERK_GATHER_P = 0.2, PERK_HIDE_K = 1.5,
             PERK_HELP_5 = 2, PERK_HELP_15 = 3, PERK_PILL_P = 0.2, PERK_THEFT_K = 0.75, PERK_PEST_K = 0.8, PERK_ORE_P = 0.1;
-        public const int PERK_HERB_DAYS = 2, PERK_MINE_DAYS = 1;
+        public const int PERK_MINE_DAYS = 1;
         /// <summary>
         /// Giao hàng: đơn mới treo thêm PERK_DUE_ADD ngày (giao5); đơn linh thú giao thêm PERK_GIVE_K nguyên khí và bản nguyên (giao10, cộng thẳng
         /// với phần của Bến Hư Không, làm tròn xuống một lần); đơn mới cách PERK_ORDER_GAP ngày (giao15); món đơn đòi từ PERK_SHORT_MIN trở lên
@@ -422,20 +420,23 @@ namespace LacKiem.Data
 
         public static readonly TlJobDef[] JOBS =
         {
-            new TlJobDef { Id = "trong", Name = "Trồng trọt", Desc = "Chăm 4 ô: chữa sâu, thu hoạch, gieo lại theo lệnh của ô" },
-            new TlJobDef { Id = "hai", Name = "Hái thuốc", Desc = "Mỗi 3 ngày mang về Thanh Linh Thảo, có lúc kèm Tụ Linh Hoa" },
+            // Làm ruộng (chủ dự án chốt 31/12/2026, thay Trồng trọt và Hái thuốc; id "trong" giữ cho save): chăm FARM_PLOTS ô, chỉ gieo hạt có trong
+            // kho, không tự mua; kho hết hạt và ô mình chăm trống hết thì về Nghỉ ngơi
+            new TlJobDef { Id = "trong", Name = "Làm ruộng", Desc = "Tự động trồng và thu hoạch cây, tự bắt sâu. Không tự mua Hạt giống, chỉ dùng hạt giống có trong kho. Hết thì quay lại Nghỉ ngơi" },
             new TlJobDef { Id = "nuoi", Name = "Chăn nuôi", Desc = "Đổ đầy máng ăn từ kho, nhặt sản vật và Linh Phì ở Linh súc viên về kho" },
             new TlJobDef { Id = "phu", Name = "Phụ luyện đan", Desc = "Cộng tỷ lệ thành công lúc khai lò" },
             new TlJobDef { Id = "gac", Name = "Canh gác", Desc = "Giảm tỷ lệ bị trộm" },
             new TlJobDef { Id = "khai", Name = "Khai khoáng", Desc = "Mỗi 2 ngày đào khoáng thạch ở mỏ linh khoáng, thể lực càng cao càng nhiều; mở từ cảnh Sơ Khai" },
             // Giao hàng (chủ dự án chốt 30/12/2026): kỹ năng, câu bong bóng, loài hợp, tranh do_giao chờ agent thiết kế (prompt-linh-thu-giao-hang.md)
             new TlJobDef { Id = "giao", Name = "Giao hàng", Desc = "Mỗi ngày xem bảng ủy thác ở Bến Hư Không, đơn nào kho đủ hàng thì giao" },
-            new TlJobDef { Id = "nghi", Name = "Nghỉ", Desc = "Bị thương thì hồi phục nhanh gấp đôi" },
+            new TlJobDef { Id = "nghi", Name = "Nghỉ ngơi", Desc = "Mỗi ngày hồi 5 chăm chỉ; bị thương thì hồi phục nhanh gấp đôi" },
         };
         public static TlJobDef Job(string id) { foreach (var j in JOBS) if (j.Id == id) return j; return null; }
         /// <summary>Việc mặc định của linh dân mới chiêu mộ</summary>
         public const string JOB_NEW = "nghi";
-        /// <summary>Trồng trọt: mỗi người chăm FARM_PLOTS ô; mỗi lần thu có (linh căn × FARM_BONUS_K)% thêm 1 sản lượng</summary>
+        /// <summary>Id việc Hái thuốc cũ (bỏ ngày 31/12/2026, gộp vào Làm ruộng): save cũ có con đang làm việc này thì chuyển sang Làm ruộng lúc nạp</summary>
+        public const string JOB_HAI_OLD = "hai";
+        /// <summary>Làm ruộng: mỗi người chăm FARM_PLOTS ô; mỗi lần thu có (linh căn × FARM_BONUS_K)% thêm 1 sản lượng</summary>
         public const int FARM_PLOTS = 4;
         public const double FARM_BONUS_K = 0.5;
         /// <summary>
@@ -457,18 +458,15 @@ namespace LacKiem.Data
         public const int WISH_COIN_MIN = 10, WISH_COIN_MAX = 30, WISH_REST = 3;
 
         /// <summary>
-        /// Chỉ số mà mỗi việc luyện: trồng trọt linh căn, phụ luyện ngộ tính (chỉ ngày lò đang luyện), hái thuốc, chăn nuôi, canh gác thể lực;
+        /// Chỉ số mà mỗi việc luyện: làm ruộng linh căn, phụ luyện ngộ tính (chỉ ngày lò đang luyện), chăn nuôi, canh gác, khai khoáng thể lực;
         /// giao hàng, nghỉ chưa luyện chỉ số nào (giao hàng chờ thiết kế chốt)
         /// </summary>
-        public static string JobStat(string job) => job switch { "trong" => "root", "phu" => "wit", "hai" => "body", "nuoi" => "body", "gac" => "body", "khai" => "body", _ => null };
+        public static string JobStat(string job) => job switch { "trong" => "root", "phu" => "wit", "nuoi" => "body", "gac" => "body", "khai" => "body", _ => null };
         public static string StatName(string stat) => stat switch { "root" => "linh căn", "wit" => "ngộ tính", "body" => "thể lực", _ => "" };
         /// <summary>Số điểm luyện cần để chỉ số v lên thêm 1</summary>
         public static double PracticeNeed(double v) => PRACTICE_BASE + Math.Floor(v / PRACTICE_DIV);
 
-        /// <summary>Hái thuốc: mỗi HERB_DAYS ngày một chuyến, HERB_MIN..HERB_MAX Thanh Linh Thảo bậc Thường, HERB_TU_P kèm 1 Tụ Linh Hoa</summary>
-        public const int HERB_DAYS = 3, HERB_MIN = 2, HERB_MAX = 5;
-        public const double HERB_TU_P = 0.2;
-        /// <summary>Bị thương mỗi chuyến hái thuốc: (INJURE_BASE − thể lực ÷ INJURE_DIV)%, tối thiểu INJURE_MIN%; nghỉ INJURE_DAYS ngày</summary>
+        /// <summary>Bị thương mỗi chuyến khai khoáng (trước dùng cả cho Hái thuốc, đã bỏ 31/12/2026): (INJURE_BASE − thể lực ÷ INJURE_DIV)%, tối thiểu INJURE_MIN%; nghỉ INJURE_DAYS ngày</summary>
         public const double INJURE_BASE = 10, INJURE_DIV = 10, INJURE_MIN = 2;
         public const int INJURE_DAYS = 5;
         /// <summary>Phụ luyện đan cộng (ngộ tính ÷ HELP_DIV) vào tỷ lệ, làm tròn xuống</summary>
@@ -479,7 +477,8 @@ namespace LacKiem.Data
         /// <summary>Mười loài linh thú (chủ dự án duyệt 25/12/2026); con nào cũng làm được mọi việc, làm việc hợp thì được cộng (FIT_*)</summary>
         public static readonly TlKindDef[] KINDS =
         {
-            new TlKindDef { Id = "chuot", Name = "Chuột Tha Lộc", Old = "Tầm Dược Thử", Job = "hai", Lore = "Đi hái một gùi, về còn nửa gùi. Nửa kia nó bảo gửi tiền trang, tiền trang là cái hang sau Kho.", Suf = new[] { "Gùi", "Lủm", "Tha", "Hột", "Nia", "Cót", "Râu", "Tót" } },
+            // Chuột Tha Lộc hợp Hái thuốc cũ, nay hợp Làm ruộng (31/12/2026 bỏ Hái thuốc; chờ agent thiết kế xem lại)
+            new TlKindDef { Id = "chuot", Name = "Chuột Tha Lộc", Old = "Tầm Dược Thử", Job = "trong", Lore = "Đi hái một gùi, về còn nửa gùi. Nửa kia nó bảo gửi tiền trang, tiền trang là cái hang sau Kho.", Suf = new[] { "Gùi", "Lủm", "Tha", "Hột", "Nia", "Cót", "Râu", "Tót" } },
             new TlKindDef { Id = "trau", Name = "Trâu Vác Mây", Old = "Thanh Vân Ngưu", Job = "trong", Lore = "Cày xong vắt mây lên cổ lau mồ hôi. Ruộng bên cạnh vì thế mưa mãi không tạnh.", Suf = new[] { "Nghé", "Mây", "Cày", "Rơm", "Lì", "Mõ", "Ụt", "Bừa" } },
             new TlKindDef { Id = "meo", Name = "Mèo Canh Nửa Buổi", Old = "Song Vĩ Miêu", Job = "gac", Lore = "Nhận gác cả đêm, gác thật nửa đêm. Nửa còn lại do cái đuôi thứ hai trực thay.", Suf = new[] { "Mướp", "Vện", "Rình", "Ngáp", "Khoang", "Chuông", "Vờn", "Nhem" } },
             new TlKindDef { Id = "rong", Name = "Rồng Thổi Bếp", Old = "Đan Hỏa Long", Job = "phu", Lore = "Tổ tiên hô mưa gọi gió, đến đời nó thì hô lửa nhỏ lại kẻo khê mẻ đan.", Suf = new[] { "Khè", "Vảy", "Than", "Nhang", "Uốn", "Khói", "Bễ", "Sấm" } },
@@ -515,7 +514,7 @@ namespace LacKiem.Data
             return NAME_PRE[at % NAME_PRE.Length] + " " + k.Suf[at / NAME_PRE.Length] + " " + Math.Floor(id);
         }
         /// <summary>
-        /// Cộng theo loài khi làm đúng việc hợp (chủ dự án chọn 25/12/2026, phương án cả hai nhỏ): trồng trọt, hái thuốc, chăn nuôi, khai khoáng
+        /// Cộng theo loài khi làm đúng việc hợp (chủ dự án chọn 25/12/2026, phương án cả hai nhỏ): làm ruộng, chăn nuôi, khai khoáng
         /// thêm FIT_OUT cơ hội ra thêm 1 (bằng 3 cấp); phụ luyện đan +FIT_HELP tỷ lệ thành; canh gác trộm nhân FIT_THEFT_K; kinh nghiệm mỗi ngày
         /// nhân FIT_EXP; giao hàng thêm FIT_GIVE nguyên khí cho đơn nó giao (30/12/2026, Hổ Mọc Cánh chuyển từ Canh gác sang Giao hàng)
         /// </summary>
@@ -528,7 +527,7 @@ namespace LacKiem.Data
         /// </summary>
         public static string TalkWork(string job) => job switch
         {
-            "trong" => "Cây ơi lớn nhanh, ta còn đi ngủ.", "hai" => "Cây này hình như vừa nháy mắt với ta.", "nuoi" => "Xếp hàng! Con nào chen thì ăn sau!",
+            "trong" => "Cây ơi lớn nhanh, ta còn đi ngủ.", "nuoi" => "Xếp hàng! Con nào chen thì ăn sau!",
             "phu" => "Lửa vừa rồi, đừng ai thở mạnh.", "gac" => "Ai đó? À, cái bóng của ta.", "khai" => "Hòn này kêu rỗng, y như bụng ta.",
             "giao" => "Hàng dễ vỡ. Tim ta cũng thế.", _ => null,
         };
@@ -805,12 +804,12 @@ namespace LacKiem.Data
         /// <summary>
         /// Hiệu quả mỗi cấp trên 1 (k = cấp − 1), cộng thẳng vào xác suất, hệ số đang có: Linh điền cơ hội thu thêm 1 +TOA_FARM_OUT, sâu bệnh
         /// ×(1 − TOA_PEST × k); Linh súc viên cơ hội nhặt thêm 1 +TOA_GATHER, da lông HIDE_P + TOA_HIDE × k; Tổ Linh Thú kinh nghiệm linh thú
-        /// ×(1 + TOA_EXP × k), chăm chỉ mất mỗi ngày DILIGENT_WORK − TOA_DILIGENT × k; Đan phòng tỷ lệ thành +TOA_BREW điểm (thay nâng lò);
+        /// ×(1 + TOA_EXP × k), chăm chỉ mất mỗi ngày DILIGENT_WORK − TOA_DILIGENT × k (cả hai giảm còn 20% ngày 31/12/2026); Đan phòng tỷ lệ thành +TOA_BREW điểm (thay nâng lò);
         /// Khí Phường tỷ lệ thành +TOA_FORGE điểm; Mỏ cơ hội thêm 1 khoáng +TOA_MINE_OUT, bị thương ×(1 − TOA_MINE_HURT × k); Kho giá bán và bản
         /// nguyên luyện hóa ×(1 + TOA_SELL × k), ×(1 + TOA_REFINE × k); Bến Hư Không đơn treo ORDER_SLOTS + cấp ÷ TOA_ORDER_EVERY, bản nguyên
         /// giao đơn ×(1 + TOA_ORDER_UY × k)
         /// </summary>
-        public const double TOA_FARM_OUT = 0.02, TOA_PEST = 0.04, TOA_GATHER = 0.02, TOA_HIDE = 0.02, TOA_EXP = 0.05, TOA_DILIGENT = 0.1,
+        public const double TOA_FARM_OUT = 0.02, TOA_PEST = 0.04, TOA_GATHER = 0.02, TOA_HIDE = 0.02, TOA_EXP = 0.05, TOA_DILIGENT = 0.02,
             TOA_BREW = 2, TOA_FORGE = 1, TOA_MINE_OUT = 0.02, TOA_MINE_HURT = 0.04, TOA_SELL = 0.02, TOA_REFINE = 0.02, TOA_ORDER_UY = 0.03;
         public const int TOA_ORDER_EVERY = 4;
         /// <summary>Số đơn ủy thác treo cùng lúc theo cấp Bến Hư Không: 3, thêm 1 ở cấp 4, 8, 12</summary>
@@ -828,7 +827,7 @@ namespace LacKiem.Data
             {
                 case "ruong": return new[] { ("Cơ hội thu thêm 1", "+" + P(TOA_FARM_OUT * k)), ("Sâu bệnh", "−" + P(TOA_PEST * k)) };
                 case "suc": return new[] { ("Cơ hội nhặt thêm 1 sản vật", "+" + P(TOA_GATHER * k)), ("Da lông", P(HIDE_P + TOA_HIDE * k)) };
-                case "to": return new[] { ("Kinh nghiệm linh thú", "+" + P(TOA_EXP * k)), ("Chăm chỉ mất mỗi ngày làm", LacKiem.Core.Js.Num(Math.Round((DILIGENT_WORK - TOA_DILIGENT * k) * 10) / 10).Replace('.', ',')) };
+                case "to": return new[] { ("Kinh nghiệm linh thú", "+" + P(TOA_EXP * k)), ("Chăm chỉ mất mỗi ngày làm", LacKiem.Core.Js.Num(Math.Round((DILIGENT_WORK - TOA_DILIGENT * k) * 100) / 100).Replace('.', ',')) };
                 case "dan": return new[] { ("Tỷ lệ thành khai lò", Pts(TOA_BREW * k) + " điểm") };
                 case "khi": return new[] { ("Tỷ lệ thành chế đồ", LacKiem.Core.Js.Num(FORGE_RATE + TOA_FORGE * k) + "%") };
                 case "mo": return new[] { ("Cơ hội thêm 1 khoáng", "+" + P(TOA_MINE_OUT * k)), ("Bị thương", "−" + P(TOA_MINE_HURT * k)) };

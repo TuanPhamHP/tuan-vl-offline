@@ -153,9 +153,13 @@ namespace LacKiem.Sim
                 {
                     d.Name ??= "Vô danh";
                     d.Root = Safe(d.Root, 1, 100); d.Wit = Safe(d.Wit, 1, 100); d.Body = Safe(d.Body, 1, 100); d.Loyal = Safe(d.Loyal, 0, LOYAL_MAX);
+                    // Hái thuốc đã gộp vào Làm ruộng (chủ dự án chốt 31/12/2026): con đang hái, sắp hái, mong được hái thì chuyển sang Làm ruộng
+                    if (d.Job == JOB_HAI_OLD) { d.Job = "trong"; d.Trip = 0; }
+                    if (d.NextJob == JOB_HAI_OLD) d.NextJob = d.Job == "trong" ? null : "trong";
+                    if (d.Wish == "viec" && d.WishItem == JOB_HAI_OLD) d.WishItem = "trong";
                     if (Job(d.Job) == null) { d.Job = JOB_NEW; bad++; }
                     if (d.NextJob != null && Job(d.NextJob) == null) { d.NextJob = null; bad++; }
-                    d.Hurt = Safe(d.Hurt, 0, 1e6); d.Trip = Safe(d.Trip, 0, HERB_DAYS); d.Paid = Safe(d.Paid, 0, WAGE_STREAK); d.GiftDay = Safe(d.GiftDay, -1, 1e9);
+                    d.Hurt = Safe(d.Hurt, 0, 1e6); d.Trip = Safe(d.Trip, 0, MINE_DAYS); d.Paid = Safe(d.Paid, 0, WAGE_STREAK); d.GiftDay = Safe(d.GiftDay, -1, 1e9);
                     // Save phiên bản 1 chưa có tiềm năng: lấy chỉ số cao nhất cộng giữa khoảng POT_MIN..POT_MAX (không dùng bộ sinh số khi sửa)
                     double top = Math.Max(d.Root, Math.Max(d.Wit, d.Body));
                     if (!(d.Pot > 0)) d.Pot = Math.Min(100, top + (POT_MIN + POT_MAX) / 2);
@@ -260,15 +264,16 @@ namespace LacKiem.Sim
                 }
             }
             // 4. Linh dân làm việc (người đang bị thương, nghỉ phép, lười biếng thì nghỉ), luyện tay nghề, mất chăm chỉ, lên cấp; chăn nuôi chỉ
-            // tính người có thể lực cao nhất; giao hàng: con đầu tiên đang làm được, giao ở bước ủy thác cuối ngày
+            // tính người có thể lực cao nhất; giao hàng: con đầu tiên đang làm được, giao ở bước ủy thác cuối ngày. Việc Nghỉ ngơi hồi
+            // REST_DILIGENT chăm chỉ mỗi ngày, kể cả con đang bị thương hay đang lười (chủ dự án chốt 31/12/2026)
             TlDisciple herder = null, courier = null;
             foreach (var d in t.Disciples)
             {
+                if (d.Job == "nghi") d.Loyal = Math.Min(LOYAL_MAX, d.Loyal + REST_DILIGENT);
                 if (d.Hurt > 0) continue;
                 if (d.Rest > 0) { d.Rest--; continue; }
                 if (d.Loyal <= 0) continue;
                 if (d.Job == "trong") { foreach (var f in farm) if (f.d == d) { TlFarm(d, f.from, f.n); break; } }
-                else if (d.Job == "hai") TlHerb(d);
                 else if (d.Job == "nuoi" && (herder == null || d.Body > herder.Body)) herder = d;
                 else if (d.Job == "khai") TlMine(d);
                 else if (d.Job == "giao" && courier == null) courier = d;
@@ -318,14 +323,18 @@ namespace LacKiem.Sim
             TlTouch();
         }
 
-        /// <summary>Linh dân trồng trọt chăm n ô từ from: chữa sâu, thu khi đạt bậc của lệnh (có cơ hội thêm 1), gieo lại theo lệnh của ô</summary>
+        /// <summary>
+        /// Làm ruộng (chủ dự án chốt 31/12/2026, thay Trồng trọt và Hái thuốc): với từng ô mình chăm, bắt sâu, thu hoạch cây chín từ bậc ô đặt,
+        /// gieo ô trống bằng hạt có trong kho (hạt theo lệnh của ô nếu kho còn, không thì loại hạt kho có nhiều nhất, TlSeedFor), không bao giờ
+        /// tự mua; bón Linh Phì theo lệnh của ô. Kho hết sạch hạt và các ô mình chăm đều trống thì từ ngày sau về Nghỉ ngơi
+        /// </summary>
         void TlFarm(TlDisciple d, int from, int n0)
         {
-            var t = TL;
+            var t = TL; bool busy = false;
             for (int i = from; i < Math.Min(t.Plots.Count, from + n0); i++)
             {
                 var p = t.Plots[i];
-                if (p.State == "sick") { p.State = "grow"; p.Sick = 0; TlLog("dien", $"Ô {i + 1}: {d.Name} chữa sâu bệnh."); }
+                if (p.State == "sick") { p.State = "grow"; p.Sick = 0; TlLog("dien", $"Ô {i + 1}: {d.Name} bắt sâu."); }
                 if (p.State == "ripe")
                 {
                     var c = Crop(p.Crop);
@@ -335,27 +344,31 @@ namespace LacKiem.Sim
                         TlLog("dien", $"Ô {i + 1}: {d.Name} thu {n} {c.Name} ({GRADES[g].Name}).");
                     }
                 }
-                if (p.State == "empty" && p.OrderCrop != null)
+                if (p.State == "empty")
                 {
-                    var c = Crop(p.OrderCrop);
-                    if (TlSowAt(p, c, t.AutoBuy)) TlLog("dien", $"Ô {i + 1}: {d.Name} gieo {c.Name}.");
-                    else TlLog("dien", $"Ô {i + 1}: hết hạt {c.Name}" + (t.AutoBuy ? $" và không đủ {Js.Grp(c.Seed)} nguyên khí mua hạt" : ", tự mua hạt đang tắt") + ", để trống.");
+                    var c = TlSeedFor(p);
+                    if (c != null && TlSowAt(p, c, false)) TlLog("dien", $"Ô {i + 1}: {d.Name} gieo {c.Name}.");
                 }
                 if (p.OrderFert && p.State == "grow" && p.Fert <= 0 && StoreTake(GoodKey(FERT), 1)) { p.Fert = FERT_DAYS; TlLog("dien", $"Ô {i + 1}: {d.Name} bón Linh Phì."); }
+                if (p.State != "empty") busy = true;
+            }
+            if (!busy && d.NextJob == null && TlSeedFor(null) == null)
+            {
+                d.NextJob = JOB_NEW;
+                TlLog("detu", $"Kho hết hạt giống, {d.Name} về Nghỉ ngơi từ ngày mai. Mua hạt ở Kho rồi giao lại việc Làm ruộng.");
             }
         }
-
-        /// <summary>Hái thuốc: mỗi HERB_DAYS ngày một chuyến; có lúc bị thương (nghỉ INJURE_DAYS ngày, chuyến đó không có gì)</summary>
-        void TlHerb(TlDisciple d)
+        /// <summary>
+        /// Hạt Làm ruộng gieo vào ô p, chỉ lấy hạt có trong kho: hạt theo lệnh của ô nếu kho còn, không thì loại kho có nhiều nhất (bằng nhau thì
+        /// theo thứ tự cây); p null là hỏi kho còn hạt nào không. Null khi kho hết hạt
+        /// </summary>
+        TlCropDef TlSeedFor(TlPlot p)
         {
-            if (++d.Trip < (TlPerk(d, "hai10") ? PERK_HERB_DAYS : HERB_DAYS)) return;
-            d.Trip = 0;
-            if (TlNext() < Math.Max(INJURE_MIN, INJURE_BASE - d.Body / INJURE_DIV) / 100 * (TlPerk(d, "hai5") ? PERK_HURT_K : 1))
-            { d.Hurt = INJURE_DAYS; TlLog("detu", $"{d.Name} bị thương khi hái thuốc, nghỉ {INJURE_DAYS} ngày."); return; }
-            int n = TlInt(HERB_MIN, HERB_MAX) + (TlNext() < TlOut(d) ? 1 : 0); StoreAdd(HerbKey("thanh_linh_thao", 0), n);
-            bool tu = TlNext() < HERB_TU_P * (TlPerk(d, "hai15") ? 2 : 1); if (tu) StoreAdd(HerbKey("tu_linh_hoa", 0), 1);
-            bool sam = TlPerk(d, "hai20") && TlNext() < PERK_SAM_P; if (sam) StoreAdd(HerbKey("huyet_sam", 0), 1);
-            TlLog("detu", $"{d.Name} hái về {n} Thanh Linh Thảo" + (tu ? ", 1 Tụ Linh Hoa" : "") + (sam ? ", 1 Huyết Sâm" : "") + ".");
+            var t = TL;
+            if (p?.OrderCrop != null) { var oc = Crop(p.OrderCrop); if (oc != null && t.Store[SeedKey(oc.Id)] >= 1) return oc; }
+            TlCropDef best = null; double most = 0;
+            foreach (var c in CROPS) { double n = t.Store[SeedKey(c.Id)]; if (n >= 1 && n > most) { best = c; most = n; } }
+            return best;
         }
 
         /// <summary>Chăn nuôi: đổ đầy máng từ kho, nhặt sản vật (mỗi con có cơ hội thêm 1 theo thể lực) và Linh Phì về kho</summary>

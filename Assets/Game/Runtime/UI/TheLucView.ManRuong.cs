@@ -111,7 +111,7 @@ namespace LacKiem.Runtime.UI
                 var e = farm.Find(x => x.d == d); if (e.d == null) { e = (d, new List<int>()); farm.Add(e); }
                 if (!e.ls.Contains(li)) e.ls.Add(li);
             }
-            if (farm.Count == 0) B(X("Chưa có linh thú trồng trọt. Giao việc Trồng trọt ở Tổ Linh Thú; ô không ai chăm vẫn lớn.", CHU_X, true), 48, 624, 540);
+            if (farm.Count == 0) B(X("Chưa có linh thú làm ruộng. Giao việc Làm ruộng ở Tổ Linh Thú; ô không ai chăm vẫn lớn.", CHU_X, true), 48, 624, 540);
             for (int i = 0; i < farm.Count && i < 3; i++)
             {
                 var (d, ls) = farm[i];
