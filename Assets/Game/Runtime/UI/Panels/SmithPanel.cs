@@ -29,7 +29,10 @@ namespace LacKiem.Runtime.UI
             scroll.Add(Head("Sửa đồ"));
             var worn = new List<Item>(); double total = 0;
             foreach (var k in Items.SLOTS) { var it = c.Equip[k]; if (it != null && it.Dur < it.DurMax) { worn.Add(it); total += Items.RepairCost(it); } }
-            if (worn.Count == 0) scroll.Add(GearUi.Dim("Đồ đang mặc còn nguyên độ bền.", 13));
+            // Ngựa mất độ bền hồi ở đây bằng cho ngựa ăn (Game.FeedMount, docs/thiet-ke/thu-cuoi.md mục 3.3). Trước 31/12/2026 bảng này không có
+            // dòng ngựa, nên ngựa mệt mà đồ còn nguyên độ bền thì không có nút nào để hồi
+            var tired = new List<string>(); foreach (var id in g.MountList) { double f = g.FeedCost(id); if (f > 0) { tired.Add(id); total += f; } }
+            if (worn.Count == 0 && tired.Count == 0) scroll.Add(GearUi.Dim("Đồ đang mặc và ngựa còn nguyên độ bền.", 13));
             foreach (var it in worn)
             {
                 var x = it; double cost = Items.RepairCost(it);
@@ -41,11 +44,24 @@ namespace LacKiem.Runtime.UI
                 }), "#3a2a1a", 12), c.Money >= cost));
                 scroll.Add(r);
             }
-            if (worn.Count > 0)
+            foreach (var id in tired)
+            {
+                var x = id; var d = Mounts.Get(id); double cost = g.FeedCost(id), dm = g.MountDurMax(id), dc = System.Math.Floor(g.MountDur(id));
+                var r = HorseLine(d.Name, (g.MountTired(id) ? "Ngựa quá mệt, chưa cưỡi được. " : "") + $"Độ bền {Fmt.Num(dc)}/{Fmt.Num(dm)}", dc < dm * 0.2 ? GearUi.RED : GearUi.DIM);
+                r.Add(Lbl(Fmt.Money(cost) + "  ", 13, c.Money >= cost ? "#ffe6a8" : GearUi.RED));
+                r.Add(GearUi.Disable(Btn("Cho ăn", Act(() =>
+                {
+                    if (g.FeedMount(x)) Note = $"Đã cho {d.Name} ăn, độ bền đầy lại."; else Fail(!g.Near("smith") ? "Phải đứng gần Thợ rèn." : "Không đủ tiền.");
+                }), "#3a2a1a", 12), c.Money >= cost));
+                scroll.Add(r);
+            }
+            if (worn.Count + tired.Count > 0)
                 scroll.Add(GearUi.Disable(Btn($"Sửa tất cả, {Fmt.Money(total)}", Act(() =>
                 {
-                    double n = g.RepairAll();
-                    if (n > 0) Note = $"Đã sửa {Fmt.Num(n)} món."; else Fail(!g.Near("smith") ? "Phải đứng gần Thợ rèn." : "Không đủ tiền.");
+                    double n = g.RepairAll(), left = 0; foreach (var id in g.MountList) if (g.FeedCost(id) > 0) left++;
+                    double fed = tired.Count - left, fixd = n - fed;
+                    if (n <= 0) Fail(!g.Near("smith") ? "Phải đứng gần Thợ rèn." : "Không đủ tiền.");
+                    else Note = fed > 0 && fixd > 0 ? $"Đã sửa {Fmt.Num(fixd)} món và cho {Fmt.Num(fed)} con ngựa ăn." : fed > 0 ? $"Đã cho {Fmt.Num(fed)} con ngựa ăn." : $"Đã sửa {Fmt.Num(fixd)} món.";
                 }), "#2d3a22", 13), c.Money >= total));
 
             /* ---- Cường hóa ---- */
@@ -154,6 +170,17 @@ namespace LacKiem.Runtime.UI
             var r = Row(); r.style.justifyContent = Justify.SpaceBetween; r.style.marginBottom = 3;
             var info = new VisualElement { pickingMode = PickingMode.Ignore }; info.style.flexGrow = 1; info.style.flexShrink = 1;
             info.Add(GearUi.Lq(GearUi.NameOf(it), it.Q, 13, true));
+            info.Add(Lbl(sub, 12, subCol));
+            r.Add(info);
+            return r;
+        }
+
+        /// <summary>Dòng một con ngựa ở mục Sửa đồ: tên màu vàng, dòng độ bền bên dưới; nút, giá thêm vào cuối</summary>
+        static VisualElement HorseLine(string name, string sub, string subCol)
+        {
+            var r = Row(); r.style.justifyContent = Justify.SpaceBetween; r.style.marginBottom = 3;
+            var info = new VisualElement { pickingMode = PickingMode.Ignore }; info.style.flexGrow = 1; info.style.flexShrink = 1;
+            info.Add(Lbl(name, 13, GearUi.GOLD));
             info.Add(Lbl(sub, 12, subCol));
             r.Add(info);
             return r;
