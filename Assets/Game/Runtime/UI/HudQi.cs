@@ -10,9 +10,10 @@ using UnityEngine.UIElements;
 namespace LacKiem.Runtime
 {
     /// <summary>
-    /// Tụ khí và chuỗi liên chiêu của Võ Tông trên HUD (docs/thiet-ke/giao-dien/vo-tong.md mục 3): thanh tràng hạt trên cụm chiêu,
-    /// chip số ô trên nút, nhãn tầng chuỗi (Khởi, Nối, Xả, Kết), vành đếm ngược cửa sổ nối chiêu, trạng thái Chưa tới tầng, Thiếu ô,
-    /// Đang bật (La Hán Trận), Đang vận (Thất Bảo). Chỉ hiện khi nhánh đang theo dùng tụ khí. Chỉ đọc state của Game.
+    /// Tụ khí và chuỗi liên chiêu của Võ Tông trên HUD (docs/thiet-ke/giao-dien/vo-tong.md mục 3): thanh tiến độ "Tụ khí (ô/trần)" ngay trên
+    /// khung chat như JX2 (chủ dự án 31/12/2026: thanh tràng hạt trên cụm chiêu to quá, che màn hình), chip số ô trên nút, nhãn tầng chuỗi
+    /// (Khởi, Nối, Xả, Kết), vành đếm ngược cửa sổ nối chiêu, trạng thái Chưa tới tầng, Thiếu ô, Đang bật (La Hán Trận), Đang vận (Thất Bảo).
+    /// Chỉ hiện khi nhánh đang theo dùng tụ khí. Chỉ đọc state của Game.
     /// </summary>
     public sealed partial class Hud
     {
@@ -20,10 +21,10 @@ namespace LacKiem.Runtime
         static readonly Color QI_EMPTY = Iso.Hex("#2a1a12"), QI_EMPTY_RIM = Iso.Hex("#8a6428"), QI_RED = Iso.Hex("#ff5a4a"), QI_RING = Iso.Hex("#ffc75a");
         static readonly string[] STAGE = { null, "Khởi", "Nối", "Xả", "Kết" };
 
-        /// <summary>Hình vẽ bằng Painter2D dùng chung: chuỗi hạt ngang, chip hạt trên nút, vành đếm ngược, vòng chấm đang vận</summary>
+        /// <summary>Hình vẽ bằng Painter2D dùng chung: chip hạt trên nút, vành đếm ngược, vòng chấm đang vận</summary>
         sealed class QiArt : VisualElement
         {
-            public enum Mode { Beads, Pips, Ring, Dots }
+            public enum Mode { Pips, Ring, Dots }
             readonly Mode mode; int max = -1, have = -1; float frac = -1; bool red;
             public QiArt(Mode m) { mode = m; pickingMode = PickingMode.Ignore; generateVisualContent += Draw; }
             /// <summary>Số hạt tối đa, số hạt đang có, độ sáng của hạt kế tiếp (0 tới 1, đang vận), báo đỏ</summary>
@@ -51,15 +52,6 @@ namespace LacKiem.Runtime
                 var p = mgc.painter2D; p.lineCap = LineCap.Round;
                 switch (mode)
                 {
-                    case Mode.Beads:
-                        {
-                            if (max <= 0) return; float step = W / max, r = Mathf.Min(H * 0.5f, step * 0.5f) * (max > 10 ? 0.86f : 0.8f), y = H / 2;
-                            // Dây xâu chạy qua tâm các hạt
-                            p.strokeColor = red ? QI_RED : Iso.Hex("#e3b65a", 0.85f); p.lineWidth = Mathf.Max(1.5f, H * 0.07f);
-                            p.BeginPath(); p.MoveTo(new Vector2(step * 0.5f, y)); p.LineTo(new Vector2(W - step * 0.5f, y)); p.Stroke();
-                            for (int i = 0; i < max; i++) Bead(p, new Vector2(step * (i + 0.5f), y), r, i < have ? 1 : i == have ? frac : 0, red);
-                            return;
-                        }
                     case Mode.Pips:
                         {
                             // Chip số ô chiêu tốn: hạt đủ thì cam, hạt thiếu là vòng rỗng đỏ
@@ -104,35 +96,46 @@ namespace LacKiem.Runtime
             public string Look, Id; public float Shake; public int LastSec = -1; public float Size;
         }
 
-        VisualElement qiBar; QiArt qiBeads; Label qiName, qiNum, qiFull;
-        float qiAlert, qiSpin; bool qiShown; string qiNumTxt;
+        VisualElement qiBar, qiFill; Label qiTxt;
+        float qiAlert, qiSpin; bool qiShown; string qiTxtNow; float qiPct = -1; bool qiRed;
         static Texture2D qiTranTex; static bool qiTranTried;
 
         void BuildQi()
         {
-            qiBar = El(); qiBar.style.position = Position.Absolute; qiBar.style.flexDirection = FlexDirection.Row; qiBar.style.alignItems = Align.Center;
-            qiBar.style.backgroundColor = C("#140c08", 0.78f); qiBar.style.display = DisplayStyle.None;
-            qiName = Lbl("Tụ khí", 14, "#f2c46a", true); qiName.style.unityTextOutlineColor = Color.black; qiName.style.unityTextOutlineWidth = 0.15f; qiBar.Add(qiName);
-            qiBeads = new QiArt(QiArt.Mode.Beads); qiBar.Add(qiBeads);
-            qiNum = Lbl("", 14, "#ffd75a", true); qiNum.style.unityTextOutlineColor = Color.black; qiNum.style.unityTextOutlineWidth = 0.15f; qiBar.Add(qiNum);
-            qiFull = Lbl("Đầy", 11, "#1a0e06", true); qiFull.style.backgroundColor = C("#ffd75a"); qiFull.style.display = DisplayStyle.None; qiBar.Add(qiFull);
-            cluster.Add(qiBar);
+            // Thanh tiến độ như thanh tụ chiêu (HudCast.cs): nền tối viền đen, phần đầy xanh lá, chữ "Tụ khí (ô/trần)" giữa thanh như JX2;
+            // không chặn chạm
+            qiBar = El(); qiBar.pickingMode = PickingMode.Ignore; qiBar.style.backgroundColor = T(Theme.BG0, 0.8f);
+            Ring(qiBar, T("#000000", 0.9f), 2); qiBar.style.overflow = Overflow.Hidden;
+            qiFill = El(); qiFill.pickingMode = PickingMode.Ignore; qiFill.style.position = Position.Absolute; qiFill.style.left = 0; qiFill.style.top = 0; qiFill.style.bottom = 0;
+            qiFill.style.backgroundColor = T("#35c94a"); qiBar.Add(qiFill);
+            qiTxt = Lbl("", 12, "#ffffff", true); qiTxt.pickingMode = PickingMode.Ignore; Fill(qiTxt); qiTxt.style.unityTextAlign = TextAnchor.MiddleCenter; qiTxt.style.whiteSpace = WhiteSpace.NoWrap;
+            qiTxt.style.unityTextOutlineColor = Color.black; qiTxt.style.unityTextOutlineWidth = 0.15f; qiBar.Add(qiTxt);
+            qiBar.style.display = DisplayStyle.None; QiPlace(laidTall, qiTallBottom);
         }
 
-        /// <summary>Thanh tụ khí cao bao nhiêu (đơn vị HUD) với cỡ nút f; Layout dùng để đẩy vòng nút Auto, Khóa ra nhường chỗ</summary>
-        static float QiBarH(float f) => 0.44f * f;
-
-        /// <summary>Đặt thanh tụ khí ngay trên cung chiêu ngoài: đáy thanh cách đáy cụm bottom, mép phải cách mép phải cụm right</summary>
-        void LayoutQi(float f, float right, float bottom, int max)
+        float qiTallBottom;
+        /// <summary>
+        /// Chỗ thanh tụ khí theo hướng màn (Layout gọi): màn ngang, máy tính nằm trong khối khung chat, ngay trên tin nhắn (dưới thanh tụ chiêu
+        /// nếu đang hiện), rộng bằng khung chat; màn dọc không có khung chat nên thanh ra lớp HUD ở mép trái, đáy cách đáy màn tallBottom (ngay
+        /// trên icon chat)
+        /// </summary>
+        void QiPlace(bool tall, float tallBottom)
         {
-            if (qiBar == null) BuildQi();
-            float h = QiBarH(f), bead = (max > 10 ? 0.25f : 0.31f) * f;
-            Abs(qiBar, null, null, right, bottom); qiBar.style.height = h; Round(qiBar, h / 2);
-            qiBar.style.paddingLeft = qiBar.style.paddingRight = h * 0.45f;
-            int fs = Mathf.RoundToInt(Mathf.Max(12, h * 0.52f));
-            qiName.style.fontSize = fs; qiNum.style.fontSize = fs; qiName.style.marginRight = h * 0.2f; qiNum.style.marginLeft = h * 0.2f;
-            Size(qiBeads, bead * Mathf.Max(1, max), h * 0.72f);
-            qiFull.style.fontSize = Mathf.RoundToInt(fs * 0.78f); qiFull.style.marginLeft = h * 0.2f; qiFull.style.paddingLeft = qiFull.style.paddingRight = h * 0.2f; Round(qiFull, h * 0.2f);
+            qiTallBottom = tallBottom; if (qiBar == null) return;
+            if (tall)
+            {
+                if (qiBar.parent != hud) { qiBar.RemoveFromHierarchy(); HudAdd(qiBar); }
+                qiBar.style.position = Position.Absolute; Abs(qiBar, 24, null, null, tallBottom); qiBar.style.width = P(180); qiBar.style.height = P(14);
+                qiBar.style.marginBottom = 0; Round(qiBar, P(7)); qiTxt.style.fontSize = P(10);
+            }
+            else
+            {
+                int at = logWrap.IndexOf(logBox);
+                if (qiBar.parent != logWrap || logWrap.IndexOf(qiBar) != at - 1) { qiBar.RemoveFromHierarchy(); logWrap.Insert(logWrap.IndexOf(logBox), qiBar); }
+                qiBar.style.position = Position.Relative; qiBar.style.left = qiBar.style.top = qiBar.style.right = qiBar.style.bottom = StyleKeyword.Auto;
+                qiBar.style.width = StyleKeyword.Auto; qiBar.style.height = 22; qiBar.style.marginBottom = 4; Round(qiBar, 11);
+                qiTxt.style.fontSize = Mathf.Round(12 * FONT_K);
+            }
         }
 
         /// <summary>Người chơi bấm chiêu mà thiếu ô hoặc chưa tới tầng: thanh tụ khí chớp đỏ (thiếu ô), nút lắc ngang 0,2 giây</summary>
@@ -185,17 +188,17 @@ namespace LacKiem.Runtime
         void QiFrame(Game g, float dt)
         {
             bool on = g.UsesQi;
-            if (on != qiShown) { qiShown = on; if (qiBar == null && on) BuildQi(); if (qiBar != null) Show(qiBar, on); Layout(); }
+            if (on != qiShown) { qiShown = on; if (qiBar == null && on) BuildQi(); if (qiBar != null) Show(qiBar, on); }
             if (!on) { foreach (var s in sk) if (s.Qi != null) HideQi(s); return; }
             var p = g.Player; int max = (int)g.QiMax, have = (int)g.Qi;
-            if (max != qiMaxLaid) { qiMaxLaid = max; Layout(); }
-            // Đang vận: hạt kế tiếp sáng dần tới mốc +1 ô
+            // Đang vận: ô kế tiếp đầy dần tới mốc +1 ô
             float grow = g.Gathering && p.State == "cast" && p.CastDur > 0 ? Mathf.Clamp01((float)(p.StateT / (p.CastDur * 0.6))) : 0;
             if (qiAlert > 0) qiAlert -= dt;
-            qiBeads.Set(max, have, grow, qiAlert > 0);
-            string nt = have + "/" + max; if (nt != qiNumTxt) { qiNumTxt = nt; qiNum.text = nt; }
-            var col = qiAlert > 0 ? QI_RED : (Color)Iso.Hex("#ffd75a"); if (qiNum.style.color != col) { qiNum.style.color = col; qiName.style.color = qiAlert > 0 ? QI_RED : (Color)Iso.Hex("#f2c46a"); }
-            Show(qiFull, max > 0 && have >= max);
+            // Thanh: phần đầy theo số ô (cộng phần ô đang vận), chữ "Tụ khí (ô/trần)"; bấm chiêu thiếu ô thì thanh chớp đỏ
+            float pct = max > 0 ? Mathf.Clamp01((have + (have < max ? grow : 0)) / max) * 100 : 0; pct = Mathf.Round(pct * 2) / 2;
+            if (pct != qiPct) { qiPct = pct; qiFill.style.width = Length.Percent(pct); }
+            bool red = qiAlert > 0; if (red != qiRed) { qiRed = red; qiFill.style.backgroundColor = red ? (Color)QI_RED : T("#35c94a"); }
+            string nt = $"Tụ khí ({have}/{max})"; if (nt != qiTxtNow) { qiTxtNow = nt; qiTxt.text = nt; }
             qiSpin = (qiSpin + dt * 60) % 360;
             bool tran = false; foreach (var b in p.Buffs) if (b.Id == "jx40") { tran = true; break; }
             foreach (var s in sk)
@@ -233,7 +236,6 @@ namespace LacKiem.Runtime
                 }
             }
         }
-        int qiMaxLaid = -1;
 
         void HideQi(SkillBtn s)
         {

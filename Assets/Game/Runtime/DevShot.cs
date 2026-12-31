@@ -1233,6 +1233,16 @@ namespace LacKiem.Runtime
                         }
                         app.Hud.DevHk(pid == "hk_mo"); pid = "hud_only";
                     }
+                    // "qi_hud", "qi_hud_x": Thử võ công Thiếu Lâm Võ Tông, đủ ô tụ khí (Thất Bảo cấp cao nhất), vừa ra La Hán Quyền (cửa sổ nối mở);
+                    // "_x" thì còn 7 ô. Chụp HUD với thanh tụ khí
+                    if (pid == "qi_hud" || pid == "qi_hud_x")
+                    {
+                        shotTag = pid; if (app.B != null && app.B.On) app.B.Stop();
+                        g.StartTest("thieulam", "votong"); g.TestQi("jx35");
+                        if (pid == "qi_hud_x") typeof(LacKiem.Sim.Game).GetMethod("SetQi", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Invoke(g, new object[] { 7.0 });
+                        g.Rev++; for (int i = 0; i < 20; i++) yield return null;
+                        pid = "hud_only";
+                    }
                     // "bag_tc": hành trang có hai Túi Linh thạch tự chọn cấp 7 (một túi khóa), Túi đồ mở sẵn thẻ túi (chọn vị trí, Âm Dương, thuộc tính)
                     if (pid == "bag_tc") { shotTag = pid; g.C.Mats[Shops.MatKey(BatQuai.TC_BAG[6], false)] = 1; g.C.Mats[Shops.MatKey(BatQuai.TC_BAG[6], true)] = 1; g.Rev++; LacKiem.Runtime.UI.BagPanel.DevGoods = BatQuai.TC_BAG[6]; pid = "bag"; }
                     if (ndShot == "bag_nd") { NdSeed(g, true); g.NdClaim(true, 3); LacKiem.Runtime.UI.BagPanel.DevGoods = NangDong.RUONG_NC; pid = "bag"; }

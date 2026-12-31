@@ -812,10 +812,8 @@ namespace LacKiem.Runtime
             // (chỉ khi dùng chuột) ở ngoài cùng bên trái.
             float f = (tall ? 0.85f : 1) * u, d0 = 0.875f * f, ub = 1.5f * d0, lr = ub / 0.68f / 2;
             float ri = lr + 0.66f * f, R = ri + 1.06f * f, cr = 6 + lr, cb = 8 + lr, us = 0.82f * f, ls = 0.68f * f;
-            // Võ Tông: thanh tụ khí nằm ngay trên cung ngoài, vòng nút Auto, Khóa lùi ra thêm bằng bề cao thanh
-            float qiH = qiShown ? QiBarH(f) + 0.1f * f : 0;
-            float span = cr + R + 0.55f * f + (t ? 4 : 1.2f * f), rl = R + 1.12f * f + qiH;
-            if (qiShown) LayoutQi(f, 4, cb + R + d0 * 0.5f + 0.1f * f, Mathf.Max(1, qiMaxLaid));
+            // Võ Tông: thanh tụ khí nằm trên khung chat (HudQi.cs QiPlace), cụm chiêu không chừa chỗ cho nó
+            float span = cr + R + 0.55f * f + (t ? 4 : 1.2f * f), rl = R + 1.12f * f;
             // Ô số sát khí (HudSatKhi.cs): góc trên trái của nút đánh chính, tâm ô ngay ngoài vòng nút ở hướng 135° (đặt trong vòng thì nút che mất)
             { float ss = 0.5f * f, o = lr * 0.74f - ss / 2; LayoutSk(ss, cr + o, cb + o); }
             Size(cluster, span, cb + rl + 2.2f * f);
@@ -910,7 +908,7 @@ namespace LacKiem.Runtime
                 const int n = 2;
                 float gap = 6 * k, sep = 10 * k, d = Mathf.Min(Mathf.Max(52, 64 * k), (W * 0.5f - sep) / n - gap);
                 float barW = n * d + (n - 1) * gap + sep, xr = (W - barW) / 2, nameGap = Fs(20) * 1.3f;
-                Size(cluster, W, M + 2.4f * d + QiBarH(f));
+                Size(cluster, W, M + 2.4f * d);
                 foreach (var b in sk)
                 {
                     int i = b.Slot == "L" ? 0 : b.Slot == "R" ? 1 : 2 + b.Bar;
@@ -926,8 +924,6 @@ namespace LacKiem.Runtime
                 Abs(talkBtn, null, null, ax - 2 * (14 * k + ls), M + nameGap); Size(talkBtn, ls, ls); Round(talkBtn, ls / 2);
                 float pld = 0.36f * f, step = pld + 8 * k, top = M + d + 0.22f * d;
                 for (int i = 0; i < setPills.Count; i++) Abs(setPills[i], null, null, xr + barW - pld - i * step, top);
-                // Thanh tụ khí một hàng riêng trên nút đổi bộ, canh phải theo thanh chiêu
-                if (qiShown) LayoutQi(f, xr, top + pld + 8 * k, Mathf.Max(1, qiMaxLaid));
                 // Ô số sát khí ngay trên thanh chiêu như client (cửa sổ [Momentum]), canh phải theo thanh, cùng hàng nút đổi bộ
                 LayoutSk(Mathf.Max(30, 0.5f * f), xr, top);
                 deskQ = xr + barW + 16 * k;
@@ -988,7 +984,7 @@ namespace LacKiem.Runtime
             }
             botTxt.style.fontSize = t ? P(12) : Mathf.Round(12 * FONT_K);
             botTxt.style.whiteSpace = WhiteSpace.NoWrap; botTxt.style.overflow = Overflow.Hidden; botTxt.style.textOverflow = TextOverflow.Ellipsis;
-            PlaceBotTxt(); CastPlace(tall);
+            PlaceBotTxt(); CastPlace(tall); QiPlace(tall, cb0 + ci + P(8));
             // Cỡ theo tranh JX2 (giao diện gốc 800 × 600) nhân chs; cảm ứng to hơn cho dễ chạm
             float chs = t ? Mathf.Clamp(u / 45f, 1.8f, 2.3f) : 1.45f * k;
             for (int i = 0; i < logTabs.Count; i++)

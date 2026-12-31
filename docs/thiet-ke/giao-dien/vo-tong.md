@@ -122,7 +122,7 @@ Mockup: `Art/_Example/vo-tong/mockup/vo-tong-ngang.png` (màn ngang 1920 × 886)
 
 ### 3.1 Đề xuất: dùng cả hai, vai trò khác nhau
 
-- **Thanh tụ khí trên cụm chiêu (chính, để đọc số):** chuỗi tràng hạt nằm ngang ngay trên cung chiêu ngoài, như VL2 đặt thanh "Tụ khí (x/10)" trên thanh chiêu. Nhãn "Tụ khí" bên trái, số "x/y" bên phải.
+- **Thanh tụ khí trên khung chat (chính, để đọc số):** từ ngày 31/12/2026 (chủ dự án báo thanh tràng hạt trên cụm chiêu to quá, che màn hình) là thanh tiến độ xanh lá mảnh, chữ "Tụ khí (x/y)" ở giữa, nằm ngay trên khung chat và rộng bằng khung chat như JX2. Màn dọc không có khung chat thì thanh nằm ở mép trái, ngay trên icon chat. Bấm chiêu thiếu ô thì thanh chớp đỏ, lúc vận Thất Bảo thì phần đầy nhích dần tới ô kế. Bản trước là chuỗi tràng hạt trên cung chiêu ngoài, nhãn "Tụ khí" bên trái, số "x/y" bên phải.
 - **Hạt quanh người (phụ, để cảm):** đúng tài liệu môn phái, các hạt tràng hạt linh thạch xoay quanh hông nhân vật, mỗi hạt một ô đang có. Chỉ trang trí; nhìn số thì nhìn thanh.
 
 Lý do dùng cả hai: hạt quanh người nhỏ, lẫn với hiệu ứng khi đánh đông, khó đếm 13/18; thanh trên cụm chiêu nằm ngay chỗ ngón cái đang bấm nên liếc là thấy.
