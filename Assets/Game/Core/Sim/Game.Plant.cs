@@ -12,6 +12,8 @@ namespace LacKiem.Sim
     {
         public string Kind;
         public double Xp, Fame, Sumon, Merit, Money, Iron, LsK;
+        /// <summary>Phần trăm kinh nghiệm của cấp đã gieo cho cây này (PlantDef.XpPctMin..XpPctMax), đã gộp vào Xp</summary>
+        public double XpPct;
         /// <summary>Túi nhận được (thưởng ngẫu nhiên và các mốc)</summary>
         public List<string> Pouches = new List<string>();
         /// <summary>Số trái rơi ra đất</summary>
@@ -130,6 +132,12 @@ namespace LacKiem.Sim
             SktGive(d.Seed == "hat_bo_de_vang" ? SuKienThang.SRC_PLANT_BIG : SuKienThang.SRC_PLANT_SMALL, "Thu hoạch cây");
             // Cố định
             r.Xp = c.Lvl >= World.LEVEL_MAX ? 0 : Js.Round(d.Xp * c.Lvl);
+            // Thêm phần trăm kinh nghiệm của cấp đang đứng (chủ dự án chốt 31/12/2026), gieo một số nguyên trong khoảng của loại cây
+            if (c.Lvl < World.LEVEL_MAX && d.XpPctMax > 0)
+            {
+                r.XpPct = d.XpPctMax > d.XpPctMin ? plantRng.Int(d.XpPctMin, d.XpPctMax) : d.XpPctMin;
+                r.Xp += Js.Round(World.XpNeed(c.Lvl, c.Rebirth) * r.XpPct / 100);
+            }
             GainFame(d.Fame); r.Fame += d.Fame;
             if (d.Sumon > 0 && c.Sect != "tanthu") { GainSumon(d.Sumon); r.Sumon += d.Sumon; }
             if (d.Merit > 0 && !string.IsNullOrEmpty(c.Side)) { GainMerit(d.Merit); r.Merit += d.Merit; }
@@ -146,7 +154,7 @@ namespace LacKiem.Sim
             bool all = true; foreach (var o in Plants.ALL) if (m[Plants.KHarvested(o.Id)] < o.DayCap) all = false;
             if (all && m[Plants.K_ALL] < 1) { m[Plants.K_ALL] = 1; Give(r, Plants.DAY_ALL); Log("Thu đủ cây của cả ba loại trong ngày.", "good"); }
             foreach (var k in Plants.LIFE) if (m[Plants.K_LIFE] == k.At) { Give(r, k); Log("Đã thu tổng cộng " + Js.Grp(k.At) + " cây.", "good"); }
-            string got = Js.Grp(r.Xp) + " kinh nghiệm, " + Js.Grp(r.Fame) + " danh vọng" + (r.Sumon > 0 ? ", " + Js.Grp(r.Sumon) + " điểm sư môn" : "") + (r.Merit > 0 ? ", " + Js.Grp(r.Merit) + " công trạng" : "")
+            string got = Js.Grp(r.Xp) + " kinh nghiệm" + (r.XpPct > 0 ? " (gồm " + Js.Num(r.XpPct) + "% kinh nghiệm cấp)" : "") + ", " + Js.Grp(r.Fame) + " danh vọng" + (r.Sumon > 0 ? ", " + Js.Grp(r.Sumon) + " điểm sư môn" : "") + (r.Merit > 0 ? ", " + Js.Grp(r.Merit) + " công trạng" : "")
                 + (r.Money > 0 ? ", " + Economy.Money(r.Money) : "") + (r.Iron > 0 ? ", " + Js.Grp(r.Iron) + " tinh thiết" : "") + (r.LsK > 0 ? ", " + Js.Grp(r.LsK) + " linh thạch khóa" : "");
             foreach (var pid in r.Pouches) got += ", " + Pouches.Look(pid).Name;
             Log("Thu " + ItemLooks.GOODS_LOOKS[d.Seed].Name + ": " + got + "." + (r.Fruits > 0 ? " Trái rụng quanh gốc, nhặt kẻo người khác lấy." : ""), "good");

@@ -71,13 +71,40 @@ namespace LacKiem.Tests
             c.Epoch += 51 * 1000; Assert.AreEqual(3, g.PlantStage(p)); Assert.AreEqual(0, g.PlantLeftSec(p));
             double fame = c.Fame, xp = c.Xp, lvl = c.Lvl; var r = g.Harvest();
             Assert.IsTrue(r != null && r.Fame == 2 && c.Fame == fame + 2 && r.Sumon == 0 && r.Merit == 0, "Tân Thủ chưa chọn phe chỉ được kinh nghiệm và danh vọng");
-            // Chủ dự án 26/12/2026: Bồ Đề Bình Dân 1.000 × cấp kinh nghiệm
-            Assert.IsTrue(r.Xp == 1000 * lvl && (c.Xp == xp + r.Xp || c.Lvl > lvl), "kinh nghiệm cây " + r.Xp);
+            // Chủ dự án 26/12/2026: Bồ Đề Bình Dân 1.000 × cấp kinh nghiệm; chủ dự án chốt 31/12/2026: thêm 1% kinh nghiệm của cấp đang đứng
+            Assert.AreEqual(1, r.XpPct);
+            Assert.IsTrue(r.Xp == 1000 * lvl + LacKiem.Core.Js.Round(World.XpNeed(lvl, c.Rebirth) * 0.01) && (c.Xp == xp + r.Xp || c.Lvl > lvl), "kinh nghiệm cây " + r.Xp);
             Assert.IsTrue(r.Money > 0 || r.Iron > 0 || r.LsK > 0 || r.Pouches.Count > 0, "thiếu thưởng ngẫu nhiên");
             Assert.IsTrue(g.PlantStage(p) == 4 && g.PlantHarvested("bo_de_binh_dan") == 1 && g.PlantLeft("bo_de_binh_dan") == 15 && g.Harvest() == null);
             // Cây đã thu đứng thêm một lúc rồi biến mất; trồng lại được ngay vì cây đã thu không còn tính
             Assert.IsNotNull(g.PlantWhy("bo_de_binh_dan")); c.Epoch += (Plants.HARVESTED + 1) * 1000; g.Tick(0.05);
             Assert.AreEqual(0, c.Plants.Count);
+        }
+
+        [Test]
+        public void KinhNghiemTheoPhanTramCapMoiCay()
+        {
+            // Chủ dự án chốt 31/12/2026: Hồ Lô Hên Xui thêm 1–3%, Bồ Đề Rụng Vàng thêm 3–5% kinh nghiệm của cấp đang đứng, gieo số nguyên mỗi cây
+            var g = Ready(); var c = g.C; c.Sect = "vodang"; c.Branch = "daogia"; g.Refresh();
+            foreach (var (kind, lo, hi) in new[] { ("ho_lo", 1.0, 3.0), ("bo_de_vang", 3.0, 5.0) })
+            {
+                var seen = new System.Collections.Generic.HashSet<double>(); var all = new System.Collections.Generic.List<double>();
+                for (int i = 1; i <= 16; i++)
+                {
+                    Step(g, i); Assert.IsTrue(g.Plant(kind), kind + " cây " + i + ": " + g.PlantWhy(kind)); Grow(g, kind);
+                    // Giữ cấp để so số: kinh nghiệm cây có thể làm lên cấp
+                    c.Lvl = 40; c.Xp = 0; g.Refresh();
+                    var r = g.Harvest(); Assert.IsNotNull(r, kind + " cây " + i);
+                    Assert.That(r.XpPct, Is.InRange(lo, hi), kind); Assert.AreEqual(System.Math.Floor(r.XpPct), r.XpPct, kind + ": phần trăm nguyên");
+                    Assert.AreEqual(Plants.Of(kind).Xp * 40 + LacKiem.Core.Js.Round(World.XpNeed(40, c.Rebirth) * r.XpPct / 100), r.Xp, kind + " cây " + i);
+                    seen.Add(r.XpPct); all.Add(r.XpPct); c.Epoch += (Plants.HARVESTED + 1) * 1000; g.Tick(0.05); g.Events.Clear();
+                }
+                // Gieo từng cây chứ không cố định một mức (16 cây chưa chắc gặp đủ ba mức, chuỗi RNG chia đều khi gieo nhiều)
+                Assert.Greater(seen.Count, 1, kind + ": phần trăm phải gieo theo từng cây " + string.Join(",", all));
+            }
+            // Cấp tối đa thì không có kinh nghiệm cây
+            c.Epoch += 86400e3; c.Lvl = World.LEVEL_MAX; g.Refresh(); Step(g, 3); Assert.IsTrue(g.Plant("bo_de_binh_dan")); Grow(g, "bo_de_binh_dan");
+            var m = g.Harvest(); Assert.IsTrue(m.Xp == 0 && m.XpPct == 0);
         }
 
         [Test]

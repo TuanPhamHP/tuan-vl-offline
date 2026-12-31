@@ -513,15 +513,16 @@ namespace LacKiem.Sim
         /// <summary>
         /// Thưởng nếu trả lệnh đang nhận lúc này: kinh nghiệm bằng số con phải hạ nhân kinh nghiệm một con quái cùng cấp nhân vật, nhân
         /// BOUNTY_XP_K; linh thạch theo thứ tự lần (Economy.BountyLsT); lần lớn (bội của BOUNTY_BIG) thêm BOUNTY_BIG_BAC bạc × thứ tự lần; danh
-        /// vọng BOUNTY_FAME, lần lớn BOUNTY_BIG_FAME
+        /// vọng BOUNTY_FAME, lần lớn BOUNTY_BIG_FAME. Kinh nghiệm cộng thêm BOUNTY_XP_PCT kinh nghiệm của cấp đang đứng, lần lớn BOUNTY_BIG_XP_PCT
         /// </summary>
         public BountyReward BountyReward()
         {
             double l = C.Lvl, a = BountyNth(); bool big = BountyBig(a);
             double money = 40 + l * 26 + (big ? Economy.Bac(Economy.BOUNTY_BIG_BAC * a) : 0);
+            double pct = l >= World.LEVEL_MAX ? 0 : Js.Round(World.XpNeed(l, C.Rebirth) * (big ? Economy.BOUNTY_BIG_XP_PCT : Economy.BOUNTY_XP_PCT));
             return new BountyReward
             {
-                Xp = Js.Round(World.MobXpAt(l) * C.Bounty.Need * Economy.BOUNTY_XP_K), Money = Js.Round(money * (big ? Economy.BOUNTY_BIG_MONEY_K : Economy.BOUNTY_MONEY_K)),
+                Xp = Js.Round(World.MobXpAt(l) * C.Bounty.Need * Economy.BOUNTY_XP_K) + pct, Money = Js.Round(money * (big ? Economy.BOUNTY_BIG_MONEY_K : Economy.BOUNTY_MONEY_K)),
                 Iron = 3 + Math.Floor(l / 5), LsK = Economy.STONE_BOUNTY,
                 Boxes = big ? Economy.BOUNTY_BIG_BOX : 0, LsT = Economy.BountyLsT(a, big), TuVi = big ? Economy.BOUNTY_BIG_TUVI : 0, TieuY = big ? Economy.BOUNTY_BIG_TIEUY : 0,
                 Fame = big ? Economy.BOUNTY_BIG_FAME : Economy.BOUNTY_FAME, Tq = big ? TuiQua.BOUNTY_BIG_N : 0,

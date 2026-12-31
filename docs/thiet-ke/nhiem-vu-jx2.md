@@ -58,6 +58,7 @@ Chủ dự án chốt ngày 23/12/2026. Dữ liệu ở `Core/Data/DuaThu.cs`, l
 - **Tăng thưởng việc hằng ngày, hoạt động (chủ dự án 28/12/2026):** số mới ghi đè các số ở trên.
   - Đưa thư: tiền mỗi lá nhân 30 (`DuaThu.MONEY_MUL`), tối đa 20 lá mỗi ngày (`DuaThu.PER_DAY`); lá thứ 10 và 20 thêm 5 linh thạch thường và 1 Hộp Mù Ngự Các (`NangDong.RUONG_NC`, bản khóa). Rương Đưa Thư chuyển sang lá thứ 20.
   - Truy nã: kinh nghiệm nhân 1,15 (`Economy.BOUNTY_XP_K`); mỗi lệnh 2 linh thạch thường, lệnh lớn thứ a (bội của 5) thay bằng max(floor(1 + a / 20), 4): lệnh 10 được 4, lệnh 100 được 6 (`Economy.BountyLsT`). Linh thạch khóa 1 mỗi lệnh và quà lệnh lớn khác giữ nguyên.
+  - Truy nã (chủ dự án chốt 31/12/2026, `Economy.BOUNTY_XP_PCT`, `BOUNTY_BIG_XP_PCT`): mỗi lệnh thêm 1% kinh nghiệm của cấp đang đứng, lệnh lớn (bội của 5) thêm 3% thay cho 1%, cộng ngoài phần theo số quái. Cấp tối đa thì không có. Auto làm truy nã nên sim đổi; theo luật đẩy nhanh, chưa chạy sim 64.
   - Việc sư môn: kinh nghiệm mỗi việc nhân 3, cả việc khép vòng (`Economy.SUMON_XP_MUL`); mỗi việc thêm 100 điểm luyện (`Economy.SUMON_TUVI`), không quá trần tu vi.
   - Chiến trường: lần nhận đầu trong ngày tối thiểu 5.000.000 kinh nghiệm (`docs/thiet-ke/chien-truong.md`).
   - Tàng Kiếm: điểm tích lũy mỗi ải nhân 50 (`TangKiem.SCORE_MUL`); Tàng Kiếm vàng rơi 5% ở trùm từ ải 3 (`TangKiem.BOSS_HK_P`, `BOSS_HK_STAGE`; trước là 2% mọi trùm), trùm ải 5 ở mức cao nhất vẫn quay thêm bảng vàng của server.

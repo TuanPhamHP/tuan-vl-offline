@@ -31,6 +31,11 @@ namespace LacKiem.Data
         /// nhân cấp; trước đây theo phần của một cấp), danh vọng, điểm sư môn, công trạng
         /// </summary>
         public double Xp, Fame, Sumon, Merit;
+        /// <summary>
+        /// Thêm kinh nghiệm theo phần trăm kinh nghiệm của cấp đang đứng (chủ dự án chốt 31/12/2026): mỗi cây gieo một số phần trăm nguyên
+        /// từ XpPctMin tới XpPctMax (bằng nhau thì không gieo), cộng ngoài Xp × cấp. Bồ Đề Bình Dân 1%, Hồ Lô Hên Xui 1–3%, Bồ Đề Rụng Vàng 3–5%
+        /// </summary>
+        public double XpPctMin, XpPctMax;
         /// <summary>Số trái rơi quanh gốc khi thu (Bồ Đề Rụng Vàng), mỗi trái gieo theo FRUIT</summary>
         public int Fruits;
         /// <summary>Bảng gieo một lần mỗi cây. Hồ Lô Hên Xui gieo lúc trồng để quả đổi màu theo dòng trúng (chỉ số dòng là phẩm 0..4)</summary>
@@ -67,14 +72,14 @@ namespace LacKiem.Data
             new PlantDef
             {
                 Id = "bo_de_binh_dan", Seed = "hat_bo_de_binh_dan", Art = "cay_bo_de_binh_dan", MinLvl = 10, Price = 3, Grow = 90, DayCap = 16,
-                Xp = 1000, Fame = 2, Sumon = 3,
+                Xp = 1000, XpPctMin = 1, XpPctMax = 1, Fame = 2, Sumon = 3,
                 Loot = new[] { new PlantLoot { W = 60, Money = 1 }, new PlantLoot { W = 30, Iron = 1 }, new PlantLoot { W = 9, LsK = 6 }, new PlantLoot { W = 1, Pouch = YQ(0) } },
                 Marks = new[] { new PlantMark { At = 4, LsK = 5 }, new PlantMark { At = 8, Pouch = YQ(0) }, new PlantMark { At = 12, LsK = 10 }, new PlantMark { At = 16, Pouch = YQ(1) } },
             },
             new PlantDef
             {
                 Id = "ho_lo", Seed = "hat_ho_lo", Art = "cay_ho_lo", MinLvl = 10, Price = 4, Grow = 150, DayCap = 16,
-                Xp = 2000, Fame = 2, Sumon = 3,
+                Xp = 2000, XpPctMin = 1, XpPctMax = 3, Fame = 2, Sumon = 3,
                 // Năm dòng theo màu quả: trắng xám, lục, lam, tím, vàng
                 Loot = new[] { new PlantLoot { W = 50, Money = 1, Iron = 1 }, new PlantLoot { W = 28, LsK = 9 }, new PlantLoot { W = 15, Pouch = YQ(1) }, new PlantLoot { W = 6, Pouch = YQ(2) }, new PlantLoot { W = 1, Pouch = YQ(3) } },
                 Marks = new[] { new PlantMark { At = 4, LsK = 5 }, new PlantMark { At = 8, Pouch = YQ(1) }, new PlantMark { At = 12, LsK = 10 }, new PlantMark { At = 16, Pouch = YQ(2) } },
@@ -82,7 +87,7 @@ namespace LacKiem.Data
             new PlantDef
             {
                 Id = "bo_de_vang", Seed = "hat_bo_de_vang", Art = "cay_bo_de_vang", MinLvl = 30, NeedSect = true, Price = 8, Grow = 240, DayCap = 16,
-                Xp = 5000, Fame = 3, Sumon = 5, Merit = 2, Fruits = 5,
+                Xp = 5000, XpPctMin = 3, XpPctMax = 5, Fame = 3, Sumon = 5, Merit = 2, Fruits = 5,
                 Loot = new[] { new PlantLoot { W = 85, LsK = 15 }, new PlantLoot { W = 12, Pouch = MT(0) }, new PlantLoot { W = 3, Pouch = MT(1) } },
                 Marks = new[] { new PlantMark { At = 4, LsK = 10 }, new PlantMark { At = 8, Pouch = MT(0) }, new PlantMark { At = 12, LsK = 20, Merit = 10 }, new PlantMark { At = 16, Pouch = MT(1), Sumon = 20 } },
             },
@@ -117,7 +122,8 @@ namespace LacKiem.Data
         {
             var d = OfSeed(seed); if (d == null) return null;
             return "Trồng trong thành, " + Js.Num(d.Grow / 60).Replace('.', ',') + " phút thì chín. Mỗi ngày trồng được " + Js.Num(d.DayCap) + " cây, mỗi lần một cây."
-                + (d.NeedSect ? " Cần cấp " + Js.Grp(d.MinLvl) + " và đã vào phái." : " Cần cấp " + Js.Grp(d.MinLvl) + ".");
+                + (d.NeedSect ? " Cần cấp " + Js.Grp(d.MinLvl) + " và đã vào phái." : " Cần cấp " + Js.Grp(d.MinLvl) + ".")
+                + (d.XpPctMax > 0 ? " Mỗi cây thu được thêm " + (d.XpPctMax > d.XpPctMin ? Js.Num(d.XpPctMin) + " tới " : "") + Js.Num(d.XpPctMax) + "% kinh nghiệm của cấp đang đứng." : "");
         }
     }
 }
