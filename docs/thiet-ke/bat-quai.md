@@ -35,7 +35,7 @@ Trạng thái: vòng 1 (Hào Thạch, Tụ Linh Đỉnh, khảm, quẻ), vòng 2
 ### 2.2 Trang bị linh khí
 
 - Phôi Thiên Địa Huyền Hoàng theo `script/equip_shop/equip_shop.lua` (`g_tBaguaItem`, `SetItemMaxLingQi(…, 120)`): khôi, giáp, trang (mẫu 85 cho nam, 87 cho nữ; game không có mẫu 86, 88) và 12 vũ khí cấp 70. Món phẩm Thường, không dòng, ba lỗ trống, giới hạn linh khí 120.
-- Server có code bán nhưng bảng `equip_shop_goods` không bày phôi nào. Game bán ở Ngự Các mục Kỳ Trân Các, 150 xu (300 linh thạch, Ngự Các khóa 3.000) mỗi món [Đ]. Khôi, giáp, trang lấy theo giới tính nhân vật lúc mua. Mua bằng linh thạch khóa thì món khóa.
+- Server có code bán nhưng bảng `equip_shop_goods` không bày phôi nào. Game bán ở Ngự Các mục Linh Khí riêng (chủ dự án tách khỏi Kỳ Trân Các ngày 31/12/2026, cả phôi 119), 150 xu (300 linh thạch, Ngự Các khóa 1.800 theo tỉ giá 1:6 từ 31/12/2026) mỗi món [Đ]. Khôi, giáp, trang lấy theo giới tính nhân vật lúc mua. Mua bằng linh thạch khóa thì món khóa.
 - Giới hạn 120 là số chẵn nên phôi chỉ ra được Khôn, Ly, Tốn, Đoài (mục 2.4).
 - **Phôi linh khí 119** [Đ: chủ dự án chốt 27/12/2026, server không bán phôi lẻ]: đủ 15 loại như phôi 120, id `phoi_bq_le_<đuôi id phôi 120>` (`BatQuai.PHOI_LE`, ví dụ `phoi_bq_le_helm`, `phoi_bq_le_2_39`), cùng mẫu, lời dẫn, icon và giá 150 xu. Giới hạn linh khí của món lấy theo id lúc mua (`BatQuai.PhoiLk`). Tên ở Ngự Các thêm "(linh khí 119)" sau tên phôi; dòng công dụng ghi "Trang bị linh khí 119 (lẻ)" và bốn quẻ ra được Càn, Khảm, Chấn, Cấn. Món trong hành trang giữ tên mẫu, thẻ đồ ghi "Linh khí x/119".
 - Trang bị linh khí và món có lỗ Đá quý không giao nhau (phôi không có trong bảng đục lỗ).
@@ -203,7 +203,7 @@ Thần Du Chân Nhân ở server còn đưa vào Thái Hư Huyễn Cảnh, đổ
   - ủy thác trồng cây (`task/plant_tuoguan/head.lua`);
   - Võ Lâm Tôn Quý Bảo (`item/wulinzunguibao.lua`: Cấn 2%).
 - Thần Mộc, Tử Kim chỉ có trong bảng món và lệnh GM, server không có nguồn.
-- Game bán ở Ngự Các mục Kỳ Trân Các: Vòng Thái Hư 10 xu (20 linh thạch), Thần Mộc, Tử Kim 20 xu (40 linh thạch) mỗi cái [Đ]. Ngự Các khóa gấp 10 như mọi món. Sạp ủy thác của người chơi ảo không bày món Bát Quái.
+- Game bán ở Ngự Các mục Kỳ Trân Các: Vòng Thái Hư 10 xu (20 linh thạch), Thần Mộc, Tử Kim 20 xu (40 linh thạch) mỗi cái [Đ]. Ngự Các khóa gấp 6 như mọi món (gấp 10 trước 31/12/2026). Sạp ủy thác của người chơi ảo không bày món Bát Quái.
 
 ## 5. Chỗ trong code
 

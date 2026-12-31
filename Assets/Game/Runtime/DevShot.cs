@@ -1280,6 +1280,8 @@ namespace LacKiem.Runtime
                         // Dược sư: mở hội thoại trước rồi mới mở quầy, soi đường tấm cao lên thành quầy ngay trong tấm
                         if (pid == "shop-doctor" && rn != null) { app.Talk(rn.Id); yield return new WaitForSecondsRealtime(0.8f); }
                     }
+                    // "shop-lk": Ngự Các mở sẵn mục Linh Khí (phôi khảm Bát Quái), chọn phôi đầu; "+" thì ở quầy khóa
+                    if (pid == "shop-lk") { shotTag = pid + (pick ? "_khoa" : ""); LacKiem.Runtime.UI.ShopPanel.DevGrp = Shops.LINH_KHI; LacKiem.Runtime.UI.ShopPanel.DevPick = LacKiem.Data.BatQuai.PHOI[0].Id; pid = "shop-linh"; }
                     if (pid == "shop-linh") { g.C.LsK = 99999; g.C.LsT = 9999; LacKiem.Runtime.UI.ShopPanel.DevTab = pick ? 1 : 0; LacKiem.Runtime.UI.ShopPanel.DevCart = pick; LacKiem.Runtime.UI.ShopPanel.DevLast = bags; }
                     if (!duelShot && !duelAct && !plantShot && !medShot && pid != "talk") app.Hud.Panels?.Open(pid);
                     if (dinhShot) yield return ScrollToNamed(app, htShot ? LacKiem.Runtime.UI.BagPanel.STONE_PUT : LacKiem.Runtime.UI.BagPanel.DINH_BOX);

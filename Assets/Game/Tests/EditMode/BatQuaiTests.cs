@@ -262,8 +262,11 @@ namespace LacKiem.Tests
                 StringAssert.Contains("linh khí 119 (lẻ)", BatQuai.UseLine(b)); StringAssert.Contains("quẻ Càn, Khảm, Chấn, Cấn", BatQuai.UseLine(b));
                 StringAssert.Contains("linh khí 120 (chẵn)", BatQuai.UseLine(a)); StringAssert.Contains("quẻ Khôn, Ly, Tốn, Đoài", BatQuai.UseLine(a));
                 Assert.AreEqual(Shops.Good(nc, a).Price, Shops.Good(nc, b).Price, b); Assert.AreEqual(Shops.Good(nck, a).Price, Shops.Good(nck, b).Price, b);
-                Assert.AreEqual("Kỳ Trân Các", Shops.NguCacTab(b));
+                // Phôi linh khí có mục riêng ở Ngự Các (chủ dự án chốt 31/12/2026), vật liệu Bát Quái vẫn ở Kỳ Trân Các
+                Assert.AreEqual(Shops.LINH_KHI, Shops.NguCacTab(a)); Assert.AreEqual(Shops.LINH_KHI, Shops.NguCacTab(b));
             }
+            Assert.AreEqual("Kỳ Trân Các", Shops.NguCacTab(BatQuai.THAN_MOC)); Assert.AreEqual("Kỳ Trân Các", Shops.NguCacTab(BatQuai.VONG[0]));
+            Assert.AreEqual(System.Array.IndexOf(Shops.NGU_CAC_TABS, "Kỳ Trân Các") + 1, System.Array.IndexOf(Shops.NGU_CAC_TABS, Shops.LINH_KHI), "mục Linh Khí ngay sau Kỳ Trân Các");
             // Mua bằng linh thạch khóa: món khóa, giới hạn 119, mẫu theo giới tính
             var g = Hero(); var c = g.C; c.LsK += 5000; int n0 = c.Bag.Count;
             Assert.IsTrue(g.BuyGoods(Shops.NGU_CAC_KHOA, BatQuai.PHOI_LE[0], 1));
