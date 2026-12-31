@@ -93,6 +93,15 @@ namespace LacKiem.Tests
             c.Money = TrangBiBo.Money(QuanHung.FEE_2) - 1; StringAssert.Contains("vàng", g.QhcWhy(false));
         }
 
+        /// <summary>Chủ dự án chốt 31/12/2026: vào và rời Quần hùng chiến thì thời gian chờ mọi chiêu (cả khinh công) và mọi loại thuốc về 0</summary>
+        [Test]
+        public void VaoVaRoiDaiXoaThoiGianCho()
+        {
+            var g = Ready(11, 1);
+            DuelTests.DirtyCds(g); Assert.IsTrue(g.QhcSignUp(QuanHung.SIGNUP[0], false)); DuelTests.AssertCdsClear(g, "vào đài");
+            DuelTests.DirtyCds(g); g.LeaveQhc(); Assert.IsNull(g.Bf, "rời đài"); DuelTests.AssertCdsClear(g, "rời đài");
+        }
+
         [Test]
         public void VaoDaiVaChuanBi()
         {

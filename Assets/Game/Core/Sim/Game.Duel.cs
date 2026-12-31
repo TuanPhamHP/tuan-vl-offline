@@ -115,7 +115,7 @@ namespace LacKiem.Sim
             string sect = foeSect ?? sects[(int)Math.Min(sects.Count - 1, Math.Floor(duelRng.Next() * sects.Count))];
             var def = World.MOBS["dauthu_" + sect];
             var at = PathFind.NearestFree(Map, new Pt(mid + Arena.START, mid - Arena.START)); if (at == null) return false;
-            Stop(); Refresh(); p.Hp = p.St.HpMax; p.Mp = p.St.MpMax;
+            Stop(); Refresh(); p.Hp = p.St.HpMax; p.Mp = p.St.MpMax; DuelResetCds();
             var m = MkMob(def, C.Lvl, at.X, at.Y, false);
             var who = ArenaText.FIGHTERS[sect]; var f = who[(int)Math.Min(who.Length - 1, Math.Floor(duelRng.Next() * who.Length))]; m.Name = f.Name;
             var brs = ArenaAi.Branches(sect); string branch = foeBranch ?? (brs.Count > 0 ? brs[(int)Math.Min(brs.Count - 1, Math.Floor(duelRng.Next() * brs.Count))] : "");
@@ -373,12 +373,19 @@ namespace LacKiem.Sim
             }
         }
 
+        /// <summary>
+        /// Đặt lại thời gian chờ của mọi chiêu (cả khinh công, cùng nằm trong Cds) và mọi loại thuốc về 0 lúc vào và lúc kết thúc trận lôi đài,
+        /// cả lôi đài một một lẫn Quần hùng chiến, Đội chiến (chủ dự án chốt 31/12/2026), như lúc vào ải Mật thất
+        /// </summary>
+        void DuelResetCds() { Cds = new JsMap<double>(); HpCd = 0; MpCd = 0; ClearPotCds(); }
+
         void EndDuel(Actor mob)
         {
             var d = Duel; var c = C; var p = Player; var t = Arena.TIERS[d.Tier]; bool win = d.Over == "win";
             // Câu chốt trận của đấu thủ (người chơi thắng thì đấu thủ cay, thua thì đấu thủ khoe); bỏ cuộc cũng là đấu thủ thắng
             if (mob != null && d.Over != "left") FoeSay(win ? "thua" : "thang", null, true);
             Duel = null; duelBrain = null; if (mob != null) PkDrop(mob); else if (dm != null) { PkPetsClear(dm); pkMinds.Remove(dm.Id); } dm = null;
+            DuelResetCds();
             if (mob != null) Mobs.Remove(mob);
             Projs = new List<Projectile>(); Zones = new List<Zone>();
             p.Buffs.RemoveAll(b => !b.Good); if (!Dead) { p.Hp = p.St.HpMax; p.Mp = p.St.MpMax; }

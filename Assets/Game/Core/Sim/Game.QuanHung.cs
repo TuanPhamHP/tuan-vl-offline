@@ -98,7 +98,7 @@ namespace LacKiem.Sim
             var c = C; int round = QhcRound(team);
             double fee = round == 2 ? (team ? QuanHung.DC_FEE_2 : QuanHung.FEE_2) : 0;
             if (fee > 0) c.Money -= TrangBiBo.Money(fee);
-            Stop(); qhcCast.Clear();
+            Stop(); qhcCast.Clear(); DuelResetCds();
             var q = new QhcState { Team = team, Round = round }; qhcStash.Clear();
             if (!team && Allies.Count > 0)
             {
@@ -395,6 +395,8 @@ namespace LacKiem.Sim
                 c.Money += TrangBiBo.Money(vang); Log($"Theo quy tắc nhận được phần thưởng {Js.Grp(vang)} vàng.", "good");
             }
             BfClear(); Enter(b.BackMap, b.BackAt); if (Dead) { Player.State = "idle"; Player.Hp = Player.St.HpMax; }
+            // Thời gian chờ chiêu, thuốc về 0 khi rời lôi đài (Game.Duel.cs DuelResetCds)
+            DuelResetCds();
             Rev++;
         }
 

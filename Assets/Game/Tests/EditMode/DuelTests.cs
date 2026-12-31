@@ -18,6 +18,32 @@ namespace LacKiem.Tests
         }
         static void Run(Game g, int ticks) { for (int i = 0; i < ticks && g.Duel != null; i++) { g.Tick(0.05); g.Events.Clear(); } }
 
+        /// <summary>Đặt thời gian chờ của chiêu (cả khinh công) và thuốc khác 0, như vừa đánh xong ngoài đài</summary>
+        internal static void DirtyCds(Game g)
+        {
+            g.Cds["chieu_thu"] = 12; g.Cds[Skills.QG_ID] = 8; g.HpCd = 5; g.MpCd = 5;
+            var pot = (double[])typeof(Game).GetField("potCd", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(g);
+            for (int i = 0; i < pot.Length; i++) pot[i] = 30;
+            Assert.Greater(g.PotCdLeft("hp"), 0);
+        }
+        /// <summary>Mọi thời gian chờ của chiêu và thuốc đều về 0</summary>
+        internal static void AssertCdsClear(Game g, string when)
+        {
+            Assert.AreEqual(0, g.Cds.Count, when + ": thời gian chờ chiêu");
+            Assert.AreEqual(0, g.HpCd + g.MpCd, 1e-9, when + ": thuốc nhanh");
+            foreach (var k in Economy.POT_KINDS) Assert.AreEqual(0, g.PotCdLeft(k), 1e-9, when + ": giãn cách thuốc " + k);
+        }
+
+        /// <summary>Chủ dự án chốt 31/12/2026: vào và kết thúc trận lôi đài thì thời gian chờ mọi chiêu (cả khinh công) và mọi loại thuốc về 0</summary>
+        [Test]
+        public void VaoVaKetThucTranXoaThoiGianCho()
+        {
+            var g = Ready();
+            DirtyCds(g); Assert.IsTrue(g.StartDuel(1)); AssertCdsClear(g, "vào trận");
+            DirtyCds(g); Assert.IsTrue(g.ForfeitDuel()); Run(g, 200); Assert.IsNull(g.Duel, "bỏ cuộc phải kết thúc trận");
+            AssertCdsClear(g, "kết thúc trận");
+        }
+
         [Test]
         public void DieuKienVaChonPhe()
         {
