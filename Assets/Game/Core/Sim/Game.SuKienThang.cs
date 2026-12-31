@@ -204,7 +204,7 @@ namespace LacKiem.Sim
         }
 
         /// <summary>
-        /// Dùng tối đa max bánh loại kind (monthlyEvent_OnUseItem): mỗi cái cộng kinh nghiệm quy đổi (A, B 10 triệu, C 20 triệu kinh nghiệm JX2), rút
+        /// Dùng tối đa max bánh loại kind (monthlyEvent_OnUseItem): mỗi cái cộng kinh nghiệm cố định theo cấp và số lần trùng sinh (SuKienThang.CakeXp), rút
         /// một lần bảng 1 (A, B) hay bảng 2 (C), bánh C đủ mốc thì nhận quà mốc. Dừng khi hết bánh hay chạm trần. Trả dòng kết quả, không dùng được thì null
         /// </summary>
         public string SktUse(int kind, double max = 1)
@@ -215,7 +215,7 @@ namespace LacKiem.Sim
             while (s.N < max && SktUseWhy(kind) == null)
             {
                 TakeGoods(mo.Cake(kind + 1), 1); s.N++; C.Mats[key] = SktUsed(kind) + 1;
-                double x = SuKienThang.Xp(kind == 2 ? SuKienThang.EXP_C : SuKienThang.EXP_AB, C.Lvl); if (x > 0) { RewardXp(x); s.Xp += x; }
+                double x = SuKienThang.CakeXp(kind == 2, C.Lvl, C.Rebirth); if (x > 0) { RewardXp(x); s.Xp += x; }
                 SktGiveAward(SktRoll(kind == 2 ? SuKienThang.AWARD2 : SuKienThang.AWARD1, rng.Next()), s, mo.Items[3 + kind].Name);
                 if (kind == 2)
                 {

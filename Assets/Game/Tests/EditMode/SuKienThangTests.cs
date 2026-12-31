@@ -47,8 +47,16 @@ namespace LacKiem.Tests
                 if (a.Id != null) Assert.IsNotNull(ItemLooks.Goods(a.Id), a.Id);
                 if (a.Pot != null) foreach (var part in a.Pot.Split(',')) { var kv = part.Split(':'); Assert.IsNotNull(Economy.POTS[kv[0]][int.Parse(kv[1])], a.Pot); }
             }
-            // Kinh nghiệm: 10 triệu JX2 bằng 2 × 500 × cấp (tỉ lệ Túi Quà); cấp tối đa thì 0
-            Assert.AreEqual(1000 * 85, SuKienThang.Xp(SuKienThang.EXP_AB, 85), 1e-6); Assert.AreEqual(0, SuKienThang.Xp(SuKienThang.EXP_C, World.LEVEL_MAX), 1e-9);
+            // Kinh nghiệm dòng thưởng: 10 triệu JX2 bằng 2 × 500 × cấp (tỉ lệ Túi Quà); cấp tối đa thì 0
+            Assert.AreEqual(1000 * 85, SuKienThang.Xp(10e6, 85), 1e-6); Assert.AreEqual(0, SuKienThang.Xp(20e6, World.LEVEL_MAX), 1e-9);
+            // Kinh nghiệm cố định mỗi bánh (chủ dự án chốt 31/12/2026): dưới cấp 100 A, B 6.000 × cấp, C 12.000 × cấp; từ cấp 100 A, B 10.000 × cấp,
+            // C 20.000 × cấp, nhân (1 + số lần trùng sinh / 100); cấp tối đa thì 0
+            Assert.AreEqual(6000 * 85, SuKienThang.CakeXp(false, 85, 3), 1e-6, "dưới cấp 100 không tính trùng sinh");
+            Assert.AreEqual(12000 * 99, SuKienThang.CakeXp(true, 99, 0), 1e-6);
+            Assert.AreEqual(10000 * 100, SuKienThang.CakeXp(false, 100, 0), 1e-6);
+            Assert.AreEqual(10000 * 110 * 1.05, SuKienThang.CakeXp(false, 110, 5), 1e-6);
+            Assert.AreEqual(20000 * 120 * 2.5, SuKienThang.CakeXp(true, 120, 150), 1e-6, "trùng sinh vô hạn, 150 lần nhân 2,5");
+            Assert.AreEqual(0, SuKienThang.CakeXp(true, World.LEVEL_MAX, 9), 1e-9);
             // Tiêu Dao Ngọc chỉ ở Ngự Các thường, 1 xu (2 linh thạch)
             Assert.AreEqual(2, Shops.ALL.First(s => s.Id == Shops.NGU_CAC).Goods.First(x => x.Id == SuKienThang.TDN).Price);
             Assert.IsFalse(Shops.ALL.First(s => s.Id == Shops.NGU_CAC_KHOA).Goods.Any(x => x.Id == SuKienThang.TDN));

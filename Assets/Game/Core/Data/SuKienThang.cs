@@ -72,8 +72,15 @@ namespace LacKiem.Data
         public const double SRC_CT = 20;
         /// <summary>Trồng cây: thu hoạch cây lớn 5, cây nhỏ 2 (Bát Nhã lớn, nhỏ của server; game là cây Bồ Đề)</summary>
         public const double SRC_PLANT_BIG = 5, SRC_PLANT_SMALL = 2;
-        /// <summary>Kinh nghiệm JX2 của bánh A, B và bánh C (MONTHLY_EVENT_AWARD_EXP1, 2)</summary>
-        public const double EXP_AB = 10e6, EXP_C = 20e6;
+        /// <summary>
+        /// Kinh nghiệm cố định mỗi bánh (chủ dự án chốt 31/12/2026, thay 10 triệu, 20 triệu kinh nghiệm JX2 của MONTHLY_EVENT_AWARD_EXP1, 2 quy đổi
+        /// theo Túi Quà): trước cấp CAKE_LV bánh A, B cho CAKE_AB_LO × cấp, bánh C CAKE_C_LO × cấp; từ cấp CAKE_LV bánh A, B cho CAKE_AB_HI × cấp,
+        /// bánh C CAKE_C_HI × cấp, nhân thêm (1 + số lần trùng sinh / 100)
+        /// </summary>
+        public const double CAKE_LV = 100, CAKE_AB_LO = 6000, CAKE_AB_HI = 10000, CAKE_C_LO = 12000, CAKE_C_HI = 20000;
+        /// <summary>Kinh nghiệm cố định của một bánh (c: bánh C) ở cấp lvl sau rebirth lần trùng sinh; cấp tối đa thì 0 như Xp</summary>
+        public static double CakeXp(bool c, double lvl, double rebirth) => lvl >= World.LEVEL_MAX ? 0
+            : lvl < CAKE_LV ? (c ? CAKE_C_LO : CAKE_AB_LO) * lvl : (c ? CAKE_C_HI : CAKE_AB_HI) * lvl * (1 + System.Math.Max(0, rebirth) / 100);
         /// <summary>
         /// Kinh nghiệm JX2 quy về game theo tỉ lệ Túi Quà đã chốt [Đ]: 5.000.000 kinh nghiệm JX2 bằng TuiQua.XP_PER_LVL × cấp; cấp tối đa thì 0 như
         /// Túi Quà
