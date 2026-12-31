@@ -1429,8 +1429,6 @@ namespace LacKiem.Sim
             HgDrop(m);
             // XclK: Bồng Lai Lộ Thủy, Tiên Thủy (Tiên Thảo Lộ, Sim/Game.LanHoa.cs) đang có thì nhân thêm; không có là 1, số giữ nguyên
             double xp = Js.Round(World.MobXpKill(d, m.Lvl) * (elite ? 4 : 1) * f * (1 + Player.St.XpP) * XclK); GainXp(xp);
-            // Nga Mi đi kèm nhận kinh nghiệm như tự hạ con này, nhân vật chính không bị chia (Game.NgaMi.cs)
-            NmKill(m, elite);
             // Giết địch hồi sinh lực, nội lực (dòng đồ JX2)
             var pl = Player;
             if (pl.Hp > 0 && pl.St.KillHp > 0) HealPlayer(pl.St.KillHp);
@@ -1506,11 +1504,13 @@ namespace LacKiem.Sim
         /// <summary>Cộng kinh nghiệm cho người chơi; trả số đã cộng sau các hệ số (0 khi đã cấp tối đa)</summary>
         public double GainXp(double v)
         {
-            var c = C; if (c.Lvl >= World.LEVEL_MAX) { c.Xp = 0; return 0; }
+            var c = C;
             // Hệ số tạm thời (Đại Bạch Câu Hoàn lúc chạy bù, Game.Shop.cs); bằng 1 thì không đụng tới số, sim giữ nguyên từng byte
             if (XpMul != 1) v = Js.Round(v * XpMul);
             // Huyệt Quan Nguyên: kinh nghiệm nhận được tăng % (chưa có cảnh giới thì 0, số giữ nguyên)
             double kmXp = KinhMach.SumOf(c, KinhMach.M_EXP); if (kmXp > 0) v = Js.Round(v * (1 + kmXp / 100));
+            // Nga Mi đi kèm nhận đúng số này dù nhân vật chính đã cấp tối đa (Game.NgaMi.cs)
+            if (c.Lvl >= World.LEVEL_MAX) { c.Xp = 0; NmShare(v); return 0; }
             c.Xp += v;
             while (c.Lvl < World.LEVEL_MAX && c.Xp >= World.XpNeed(c.Lvl, c.Rebirth))
             {
@@ -1527,6 +1527,9 @@ namespace LacKiem.Sim
                 NmCatchUp();
             }
             if (c.Lvl >= World.LEVEL_MAX) c.Xp = 0;
+            // Mọi kinh nghiệm nhân vật chính nhận, Nga Mi đi kèm nhận đúng số đó (chủ dự án chốt 31/12/2026, Game.NgaMi.cs); cộng sau khi nhân vật
+            // chính lên cấp để trần cấp của Nga Mi đã theo cấp mới
+            NmShare(v);
             return v;
         }
         /// <summary>

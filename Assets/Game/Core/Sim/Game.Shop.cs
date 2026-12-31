@@ -392,9 +392,11 @@ namespace LacKiem.Sim
         /// Vì sao chưa mua được món t ở cửa hàng của NPC npcId; null là mua được. Đồ sư môn cần đủ điểm sư môn tích lũy (không trừ điểm); bộ 4, 5
         /// cần Ma Tinh; đổi thưởng chiến trường cần quân hàm, điểm tích lũy, Nữ Oa Tinh Thạch hay Huân chương anh hùng theo ChienTruong.AWARD
         /// </summary>
-        public string BuyWareWhy(string npcId, string t)
+        public string BuyWareWhy(string npcId, string t) => BuyWhy(ShopOf(npcId), npcId, t);
+        /// <summary>Như BuyWareWhy với quầy s đã chọn của NPC npcId (cửa hàng của NPC, hay cửa hàng sư môn Nga Mi Phật gia ở Sứ giả, Game.NgaMi.cs)</summary>
+        string BuyWhy(NpcShop s, string npcId, string t)
         {
-            var s = ShopOf(npcId); if (s == null) return "NPC này không bán trang bị.";
+            if (s == null) return "NPC này không bán trang bị.";
             var w = Array.Find(s.Wares, x => x.T == t); var tp = Jx2Items.Get(t);
             if (w == null || tp == null) return "Cửa hàng không bày món này.";
             if (npcId != ChienTruong.AWARD_NPC && npcId != TrangBiBo.CL_SHOP && !TrangBiBoDd.ItemShop(npcId) && !NearNpc(npcId)) return "Phải đứng gần " + (World.Npc(npcId)?.Name ?? "chủ tiệm") + ".";
@@ -491,10 +493,11 @@ namespace LacKiem.Sim
             clShopKey = key; return clShop = new NpcShop { Id = "cl:" + c.Branch, Name = "Đổi bằng Cổ Linh Thạch", Wares = w.ToArray() };
         }
         /// <summary>Mua món t (mã mẫu JX2) ở cửa hàng của NPC: trừ tiền, món trắng phẩm Thường vào túi (Items.FromTpl); trả món đã mua hoặc null</summary>
-        public Item BuyWare(string npcId, string t)
+        public Item BuyWare(string npcId, string t) => BuyWareWhy(npcId, t) != null ? null : BuyFrom(ShopOf(npcId), npcId, t, C.Sect);
+        /// <summary>Mua món t ở quầy s của NPC npcId (đã xét BuyWhy); món dựng theo phái sect (cửa hàng sư môn Nga Mi Phật gia: phái của Nga Mi)</summary>
+        Item BuyFrom(NpcShop s, string npcId, string t, string sect)
         {
-            if (BuyWareWhy(npcId, t) != null) return null;
-            var c = C; var s = ShopOf(npcId); var w = Array.Find(s.Wares, x => x.T == t); var tp = Jx2Items.Get(t);
+            var c = C; var w = Array.Find(s.Wares, x => x.T == t); var tp = Jx2Items.Get(t);
             c.Money -= w.Price;
             var cost = new List<string> { Economy.Money(w.Price) };
             var a = s.Id.StartsWith("ct:") ? ChienTruong.AwardOf(tp) : null;
@@ -518,7 +521,7 @@ namespace LacKiem.Sim
             var dd = DdShopNpc(npcId) ? DdBuyPair(npcId, t) : null;
             if (dd != null) { cost.Clear(); foreach (var (id, n) in TrangBiBoCt.Mats(TrangBiBoCt.CostOf(dd))) { CtTake(id, n); cost.Add(Js.Num(n) + " " + CtMatName(id)); } if (w.Price > 0) cost.Add(Economy.Money(w.Price)); }
             // Ngoại trang: món riêng (Data/ThoiTrang.Make), vĩnh viễn, khóa
-            var it = ThoiTrang.IsSlot(tp.Slot) ? ThoiTrang.Make(c, tp) : Items.FromTpl(tp, c.NextId++, c.Sect); c.Bag.Add(it);
+            var it = ThoiTrang.IsSlot(tp.Slot) ? ThoiTrang.Make(c, tp) : Items.FromTpl(tp, c.NextId++, sect); c.Bag.Add(it);
             // Sư môn bộ 4, 5 không giao dịch được (cột giao dịch 2 của bảng đồ server)
             if (tp.Line == "sm" && tp.LTier >= 4) it.Bind = true;
             // Vũ khí Hỏa Phụng đổi ở cửa hàng equip_shop: món ra khóa

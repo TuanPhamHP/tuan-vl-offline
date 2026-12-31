@@ -1,6 +1,6 @@
-// Nga Mi buff (chủ dự án chốt 30/12/2026, docs/thiet-ke/buff-nga-mi.md, Sim/Game.NgaMi.cs): tạo Nga Mi Phật gia, save bản 34, kinh nghiệm như
-// tự hạ quái và trần cấp, tiềm năng, võ công bằng kinh nghiệm của Nga Mi và tiền chung, mặc đồ từ Túi đồ, nút buff, giữ bản mạnh hơn, lôi đài,
-// auto, đồ rơi gieo theo Nga Mi.
+// Nga Mi buff (chủ dự án chốt 30/12/2026, docs/thiet-ke/buff-nga-mi.md, Sim/Game.NgaMi.cs): tạo Nga Mi Phật gia, save bản 34, kinh nghiệm
+// như nhân vật chính từ mọi nguồn (31/12/2026) và trần cấp, tiềm năng, võ công bằng kinh nghiệm của Nga Mi và tiền chung, mặc đồ từ Túi đồ,
+// nút buff, giữ bản mạnh hơn, lôi đài, auto, đồ rơi gieo theo Nga Mi, cửa hàng sư môn Nga Mi Phật gia ở Sứ giả môn phái (31/12/2026).
 using System;
 using System.Linq;
 using System.Reflection;
@@ -104,9 +104,9 @@ namespace LacKiem.Tests
         }
 
         [Test]
-        public void KinhNghiemNhuTuHaQuaiNhanVatChinhKhongBiChia()
+        public void KinhNghiemMoiNguonNhuNhanVatChinhKhongBiChia()
         {
-            double Kill(Game g, out double nmGain, out Actor mob)
+            double Kill(Game g, out double nmGain)
             {
                 g.Enter("jx306"); Step(g);
                 var m = g.Mobs.Where(x => x.Hp > 0 && x.Def != null && x.Def.Boss != true && x.Elite != true).OrderBy(x => x.Id).First();
@@ -115,16 +115,29 @@ namespace LacKiem.Tests
                 for (int i = 0; i < 400 && m.Hp > 0; i++) Step(g);
                 Assert.LessOrEqual(m.Hp, 0); Assert.AreEqual(lv0, g.C.Lvl);
                 nmGain = nm == null ? 0 : nm.Xp - n0; Assert.AreEqual(nl0, nm?.Lvl ?? 0, "Nga Mi chưa lên cấp ở lượt thử");
-                mob = m; return g.C.Xp - xp0;
+                return g.C.Xp - xp0;
             }
-            var a = Hero(40, true); a.NmChar.Lvl = 39; double ga = Kill(a, out double na, out var ma);
-            var b = Hero(40, false); double gb = Kill(b, out _, out _);
+            // Hạ quái: Nga Mi nhận đúng số nhân vật chính nhận, nhân vật chính nhận như khi không có Nga Mi
+            var a = Hero(40, true); a.NmChar.Lvl = 39; double ga = Kill(a, out double na);
+            var b = Hero(40, false); double gb = Kill(b, out _);
             Assert.Greater(ga, 0); Assert.AreEqual(gb, ga, 1e-9, "nhân vật chính nhận đúng như khi không có Nga Mi");
-            double want = Js.Round(World.MobXpKill(ma.Def, ma.Lvl) * XpJx2.GapK(39, ma.Lvl) * (1 + a.NmStats().XpP));
-            Assert.Greater(na, 0); Assert.AreEqual(want, na, 1e-9, "Nga Mi nhận như tự hạ con đó"); Assert.AreEqual(want, a.NmXpOf(ma.Def, ma.Lvl, false));
-            Assert.AreEqual(4 * a.NmXpOf(ma.Def, ma.Lvl, false), a.NmXpOf(ma.Def, ma.Lvl, true), 2, "tinh anh gấp 4 (làm tròn)");
-            // Cao hơn quái quá ngưỡng thì giảm như người chơi
-            a.NmChar.Lvl = 40; double near = a.NmXpOf(ma.Def, 20, false); a.NmChar.Lvl = 12; Assert.Greater(a.NmXpOf(ma.Def, 20, false), near);
+            Assert.AreEqual(ga, na, 1e-9, "Nga Mi nhận đúng số nhân vật chính nhận");
+            // Nguồn khác (thưởng nhiệm vụ, vật phẩm): cùng số, kể cả hệ số tạm thời của nhân vật chính
+            var nm = a.NmChar; double n1 = nm.Xp, c1 = a.C.Xp;
+            double r = a.RewardXp(1234); Assert.AreEqual(1234, r); Assert.AreEqual(c1 + 1234, a.C.Xp); Assert.AreEqual(n1 + 1234, nm.Xp);
+            a.SetXpMul(2); double n2 = nm.Xp; double r2 = a.GainXp(100); a.SetXpMul(1);
+            Assert.AreEqual(200, r2); Assert.AreEqual(n2 + 200, nm.Xp, "hệ số của nhân vật chính tính cho cả Nga Mi");
+            // Nhân vật chính cấp tối đa vẫn chia cho Nga Mi
+            a.C.Lvl = World.LEVEL_MAX; double n3 = nm.Xp; Assert.AreEqual(0, a.GainXp(50)); Assert.AreEqual(n3 + 50, nm.Xp);
+        }
+
+        [Test]
+        public void ThuVoCongKhongChiaKinhNghiem()
+        {
+            var g = Hero(40); var nm = g.NmChar; nm.Lvl = 20;
+            g.StartTest("vodang"); Assert.IsNotNull(g.Testing);
+            g.GainXp(5000); Assert.AreEqual(0, g.NmChar.Xp, "đang thử võ công thì Nga Mi không nhận");
+            g.EndTest(); Assert.AreEqual(20, g.NmChar.Lvl); Assert.AreEqual(0, g.NmChar.Xp);
         }
 
         [Test]
@@ -134,8 +147,9 @@ namespace LacKiem.Tests
             g.NmGainXp(1e12);
             Assert.AreEqual(12, nm.Lvl, "không vượt cấp nhân vật chính"); Assert.AreEqual(World.XpNeed(12, 0), nm.Xp, "tích tới đầy thanh rồi dừng");
             Assert.AreEqual(pts0 + Attrs.PotAt(11, 0) + Attrs.PotAt(12, 0), nm.AttrPts, "lên cấp nhận điểm tiềm năng");
-            g.GainXp(World.XpNeed(12, c.Rebirth) - c.Xp);
-            Assert.AreEqual(13, c.Lvl); Assert.AreEqual(13, nm.Lvl, "nhân vật chính lên cấp thì Nga Mi đầy thanh lên theo"); Assert.AreEqual(0, nm.Xp);
+            double v = g.GainXp(World.XpNeed(12, c.Rebirth) - c.Xp);
+            Assert.AreEqual(13, c.Lvl); Assert.AreEqual(13, nm.Lvl, "nhân vật chính lên cấp thì Nga Mi đầy thanh lên theo");
+            Assert.AreEqual(Math.Min(v, World.XpNeed(13, 0)), nm.Xp, "rồi nhận thêm đúng số nhân vật chính vừa nhận");
         }
 
         [Test]
@@ -286,6 +300,37 @@ namespace LacKiem.Tests
             var nm = g.NmChar; nm.Lvl = 40; if (Jx2Items.Loaded && it.Slot != "weapon") Assert.IsNull(Chars.EquipWhy(nm, it), "Nga Mi cấp 40 mặc được");
             // Chưa có Nga Mi thì không gieo (không gọi RNG)
             var h = Hero(40, false); for (int i = 0; i < 50; i++) Assert.IsFalse((bool)roll.Invoke(h, null));
+        }
+
+        [Test]
+        public void CuaHangSuMonNgaMiPhatGiaOSuGia()
+        {
+            if (!Jx2Items.LoadDefault()) Assert.Ignore("chưa có Jx2Data/items.tsv");
+            const string ENVOY = "jx100_23";
+            Assert.IsNull(Hero(60, false).NmShopOf(ENVOY), "chưa có Nga Mi thì không bày");
+            var g = Hero(60); var c = g.C;
+            Assert.IsNull(g.NmShopOf(World.NPCS.First(x => !SectTasks.IsEnvoy(x)).Id), "chỉ Sứ giả môn phái bán");
+            Assert.AreEqual("sect:duonggia", g.ShopOf(ENVOY)?.Id, "cửa hàng sư môn của phái mình vẫn như cũ");
+            var s = g.NmShopOf(ENVOY); Assert.IsNotNull(s); StringAssert.StartsWith("sect:", s.Id);
+            var tpls = s.Wares.Select(w => Jx2Items.Get(w.T)).ToList();
+            Assert.IsTrue(tpls.All(t => t != null && t.Line == "sm" && t.Branch == NgaMi.BRANCH && t.Sex != 1), "chỉ đồ nữ nhánh Phật gia");
+            for (double tier = 1; tier <= 5; tier++) Assert.IsTrue(tpls.Exists(t => t.LTier == tier && t.Slot == "weapon"), "kiếm bộ " + tier);
+            // Mua ở Sứ giả bằng tiền, điểm sư môn của nhân vật chính (không trừ điểm); món vào Túi đồ, Nga Mi mặc được, nhân vật chính thì không
+            var kiem = s.Wares.First(w => Jx2Items.Get(w.T).Slot == "weapon" && Jx2Items.Get(w.T).LTier == 2);
+            StringAssert.Contains("gần", g.NmBuyWhy(ENVOY, kiem.T) ?? "mua được", "phải đứng gần Sứ giả");
+            var n = World.Npc(ENVOY); g.Enter(n.Map, new Pt(n.X, n.Y)); g.Player.X = n.X; g.Player.Y = n.Y + 1; g.Events.Clear();
+            Assert.AreEqual(ENVOY, g.NmEnvoy(), "Sứ giả gần nhất ở map đang đứng");
+            c.Sumon.Pts = 0; StringAssert.Contains("điểm sư môn", g.NmBuyWhy(ENVOY, kiem.T) ?? "mua được");
+            c.Sumon.Pts = kiem.Sumon; c.Money = kiem.Price; int bag0 = c.Bag.Count;
+            var it = g.NmBuy(ENVOY, kiem.T); Assert.IsNotNull(it, g.NmBuyWhy(ENVOY, kiem.T));
+            Assert.AreEqual(0, c.Money, 1e-6); Assert.AreEqual(kiem.Sumon, c.Sumon.Pts, 1e-9); Assert.AreEqual(bag0 + 1, c.Bag.Count); Assert.Contains(it, c.Bag);
+            Assert.AreEqual("sword", it.WeaponType); Assert.IsNotNull(Chars.EquipWhy(c, it), "nhân vật chính Dương Gia không mặc được");
+            g.NmChar.Lvl = 50; Assert.IsNull(g.NmEquip(it)); Assert.AreSame(it, g.NmChar.Equip["weapon"]);
+            // Bộ 4 đổi bằng Ma Tinh cộng vàng như cửa hàng sư môn của phái mình
+            var b4 = s.Wares.First(w => Jx2Items.Get(w.T).LTier == 4 && Jx2Items.Get(w.T).Slot == "armor");
+            c.Money = 1e12; StringAssert.Contains("Ma Tinh", g.NmBuyWhy(ENVOY, b4.T) ?? "mua được");
+            // Nhân vật chính đã là Nga Mi Phật gia: cửa hàng sư môn của mình đã đủ, không bày thêm
+            c.Sect = NgaMi.SECT; c.Branch = NgaMi.BRANCH; Assert.IsNull(g.NmShopOf(ENVOY)); Assert.IsNotNull(g.NmBuyWhy(ENVOY, kiem.T));
         }
     }
 }

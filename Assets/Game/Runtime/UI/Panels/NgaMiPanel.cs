@@ -134,7 +134,7 @@ namespace LacKiem.Runtime.UI
         {
             var box = GearUi.El(); GearUi.Bg(box, Theme.BG1, 0.9f); GearUi.Bd(box, Theme.Col(Theme.LINE)); Radius(box, 3); box.style.paddingLeft = box.style.paddingRight = 14; box.style.paddingTop = box.style.paddingBottom = 12;
             box.Add(GearUi.SecHead("Nga Mi Phật gia đi kèm"));
-            var t = Lbl("Nga Mi Phật gia đi kèm nhân vật chính, không ra trận. Nga Mi bắt đầu ở cấp 10, đã bái sư, cầm kiếm nhập môn. Mỗi con quái nhân vật chính hạ, Nga Mi nhận kinh nghiệm như tự hạ con đó và không vượt cấp nhân vật chính. Đồ lấy từ Túi đồ, chiêu học bằng kinh nghiệm của Nga Mi và tiền chung, danh vọng tính của nhân vật chính. Nút Nga Mi Phật gia cạnh nút chế độ PK đặt các chiêu tăng sức Nga Mi đã học lên nhân vật chính.", 13, Theme.TX2);
+            var t = Lbl("Nga Mi Phật gia đi kèm nhân vật chính, không ra trận. Nga Mi bắt đầu ở cấp 10, đã bái sư, cầm kiếm nhập môn. Mọi kinh nghiệm nhân vật chính nhận, Nga Mi cũng nhận đúng số đó, nhưng không vượt cấp nhân vật chính. Đồ lấy từ Túi đồ, chiêu học bằng kinh nghiệm của Nga Mi và tiền chung, danh vọng tính của nhân vật chính. Nút Nga Mi Phật gia cạnh nút chế độ PK đặt các chiêu tăng sức Nga Mi đã học lên nhân vật chính.", 13, Theme.TX2);
             t.style.whiteSpace = WhiteSpace.Normal; t.style.marginBottom = 10; box.Add(t);
             if (!g.NmCanCreate) { box.Add(Lbl(g.NmBuffWhy() ?? "Chưa tạo được Nga Mi.", 13, Theme.NG)); Body.Add(box); AddMsg(); return; }
             box.Add(Lbl("Đặt tên cho Nga Mi", 12, Theme.TX3));
@@ -184,11 +184,22 @@ namespace LacKiem.Runtime.UI
             if (!Wide) { var a = Acts(g); a.style.marginTop = 8; col.Add(a); }
         }
 
-        /// <summary>Hai nút: mở tab Võ công của Nga Mi, nhận buff ngay (như nút Nga Mi Phật gia trên HUD)</summary>
+        /// <summary>
+        /// Ba nút: mở tab Võ công của Nga Mi, cửa hàng sư môn Nga Mi Phật gia của Sứ giả môn phái gần nhất (xem ở đâu cũng được, mua thì phải
+        /// đứng gần Sứ giả), nhận buff ngay (như nút Nga Mi Phật gia trên HUD)
+        /// </summary>
         VisualElement Acts(Game g)
         {
-            var acts = Row(true);
+            var acts = Row(true); acts.style.flexWrap = Wrap.Wrap;
             acts.Add(GearUi.BtnSub("Võ công (Nga Mi buff)", () => SkillsPanel.OpenNm(Host)));
+            var sm = GearUi.BtnSub("Cửa hàng sư môn", Act(() =>
+            {
+                // Nhân vật chính đã là Nga Mi Phật gia thì cửa hàng sư môn của chính mình đã bày đủ đồ đó
+                var id = g.NmEnvoy(); bool nmShop = id != null && g.NmShopOf(id) != null;
+                if (id == null || (!nmShop && g.ShopOf(id) == null)) { Fail("Chưa mở được cửa hàng sư môn Nga Mi Phật gia."); return; }
+                NpcShopPanel.NpcId = id; NpcShopPanel.Nm = nmShop; App?.Hud?.OpenShop("shop-npc");
+            }));
+            sm.style.marginLeft = 6; acts.Add(sm);
             var bf = GearUi.BtnMain("Nga Mi buff", Act(() => { var why = g.NgaMiBuff(); if (why != null) Fail(why); else Note = "Đã nhận buff của Nga Mi."; }));
             bf.style.marginLeft = 6; if (g.NmBuffWhy() != null) { bf.SetEnabled(false); bf.style.opacity = 0.5f; }
             acts.Add(bf);
@@ -343,7 +354,6 @@ namespace LacKiem.Runtime.UI
             sc.Add(GearUi.Line("Ngoại phòng", Fmt.Num(st.Pdef))); sc.Add(GearUi.Line("Nội phòng", Fmt.Num(st.Mdef)));
             sc.Add(GearUi.Line("Chí mạng", GearUi.Pct(st.Crit))); sc.Add(GearUi.Line("Tốc xuất chiêu", "+" + GearUi.Pct(st.Burst)));
             sc.Add(GearUi.Line("Kéo dài hỗ trợ tấn công", "+" + GearUi.Pct(st.AtkBuffT))); sc.Add(GearUi.Line("Kéo dài hỗ trợ phòng thủ", "+" + GearUi.Pct(st.DefBuffT)));
-            sc.Add(GearUi.Line("Kinh nghiệm nhận thêm", "+" + GearUi.Pct(st.XpP)));
             if (st.Pts != null)
             {
                 var h = GearUi.SecHead("Tiềm năng (cả phần từ đồ)"); h.style.marginTop = 8; sc.Add(h);

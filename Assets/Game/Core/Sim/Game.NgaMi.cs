@@ -1,7 +1,7 @@
 // Nga Mi buff (chủ dự án chốt 30/12/2026, docs/thiet-ke/buff-nga-mi.md): nhân vật Nga Mi Phật gia đi kèm nhân vật chính, lưu ở Char.NgaMi,
-// không hiện thân. Nó lên cấp bằng kinh nghiệm như tự hạ con quái nhân vật chính hạ, nâng chiêu bằng kinh nghiệm của nó và tiền của nhân vật
-// chính, mặc đồ lấy từ Túi đồ nhân vật chính; nút Nga Mi Phật gia đặt các chiêu tăng sức đã học lên nhân vật chính, hiệu quả và thời gian tính
-// theo đồ, tiềm năng, cấp chiêu của Nga Mi. Bảng số ở Data/NgaMi.cs.
+// không hiện thân. Nó nhận đúng số kinh nghiệm nhân vật chính nhận từ mọi nguồn (chốt 31/12/2026), nâng chiêu bằng kinh nghiệm của nó và tiền
+// của nhân vật chính, mặc đồ lấy từ Túi đồ nhân vật chính, đồ mua ở cửa hàng sư môn Nga Mi Phật gia của Sứ giả môn phái; nút Nga Mi Phật gia
+// đặt các chiêu tăng sức đã học lên nhân vật chính, hiệu quả và thời gian tính theo đồ, tiềm năng, cấp chiêu của Nga Mi. Bảng số ở Data/NgaMi.cs.
 using System;
 using System.Collections.Generic;
 using LacKiem.Bot;
@@ -123,23 +123,17 @@ namespace LacKiem.Sim
         /* ---------- Kinh nghiệm, cấp ---------- */
 
         /// <summary>
-        /// Con quái nhân vật chính (hay đồng đội) hạ (KillMob): Nga Mi nhận kinh nghiệm như tự hạ con đó (chủ dự án chốt 30/12/2026): kinh nghiệm
-        /// gốc theo cấp quái, tinh anh gấp 4, giảm khi Nga Mi cao hơn quái quá ngưỡng (XpJx2.GapK theo cấp Nga Mi), nhân dòng % kinh nghiệm trên
-        /// đồ của Nga Mi; đan, huyệt, đồ của nhân vật chính không tính. Nhân vật chính không bị chia phần
+        /// Nhân vật chính vừa nhận v kinh nghiệm (GainXp, sau mọi hệ số của nhân vật chính): Nga Mi nhận đúng số đó, từ mọi nguồn (hạ quái, nhiệm
+        /// vụ, phó bản, vật phẩm, sự kiện, chạy bù; chủ dự án chốt 31/12/2026, thay cách tính như tự hạ quái của 30/12). Nhân vật chính không bị
+        /// chia phần; đang thử võ công thì không cộng
         /// </summary>
-        void NmKill(Actor m, bool elite) { if (C.NgaMi != null && m.Def != null) NmGainXp(NmXpOf(m.Def, m.Lvl, elite)); }
-        /// <summary>Kinh nghiệm Nga Mi nhận khi con quái mẫu d cấp mobLvl bị hạ (NmKill); 0 khi chưa có Nga Mi</summary>
-        public double NmXpOf(MobDef d, double mobLvl, bool elite)
-        {
-            var nm = C.NgaMi; if (nm == null || d == null) return 0;
-            return Js.Round(World.MobXpKill(d, mobLvl) * (elite ? 4 : 1) * XpJx2.GapK(nm.Lvl, mobLvl) * (1 + NmStats().XpP));
-        }
+        void NmShare(double v) { if (C.NgaMi != null && Testing == null) NmGainXp(v); }
         /// <summary>Trần cấp của Nga Mi: không vượt cấp nhân vật chính (chủ dự án chốt 30/12/2026), không quá World.LEVEL_MAX</summary>
         double NmCap() => Math.Min(World.LEVEL_MAX, C.Lvl);
         /// <summary>
         /// Cộng kinh nghiệm cho Nga Mi rồi lên cấp như người chơi (điểm tiềm năng theo bảng cấp JX2). Đã bằng cấp nhân vật chính thì kinh nghiệm
         /// tích tới đầy thanh cấp hiện tại rồi dừng (vẫn dùng nâng chiêu được); nhân vật chính lên cấp thì Nga Mi đầy thanh lên theo (NmCatchUp).
-        /// Nguồn trong game chỉ là hạ quái (NmKill); để công khai cho test như TestBoost, giao diện và auto không gọi
+        /// Nguồn trong game chỉ là kinh nghiệm của nhân vật chính (NmShare); để công khai cho test như TestBoost, giao diện và auto không gọi
         /// </summary>
         public void NmGainXp(double v)
         {
@@ -295,6 +289,61 @@ namespace LacKiem.Sim
             var it = Items.MakeItem(nmRng, id, NgaMi.SECT, lvl, q, null, null, wtype);
             Items.ApplyJx2(it, NgaMi.GENDER, NgaMi.BRANCH, true);
             return it;
+        }
+
+        /* ---------- Cửa hàng sư môn Nga Mi Phật gia ---------- */
+
+        NpcShop nmShop;
+        /// <summary>
+        /// Cửa hàng sư môn Nga Mi Phật gia ở Sứ giả môn phái (chủ dự án chốt 31/12/2026): nhân vật chính phái nào cũng mua được để Nga Mi mặc.
+        /// Null khi NPC không phải Sứ giả, chưa có Nga Mi, đang thử võ công, hay nhân vật chính đã là Nga Mi Phật gia (cửa hàng sư môn của mình đã
+        /// bày đủ). Mua bằng tiền, Ma Tinh và điểm sư môn của nhân vật chính như cửa hàng sư môn của phái mình (BuyWhy)
+        /// </summary>
+        public NpcShop NmShopOf(string npcId)
+        {
+            if (C.NgaMi == null || Testing != null || (C.Sect == NgaMi.SECT && C.Branch == NgaMi.BRANCH) || !SectTasks.IsEnvoy(World.Npc(npcId))) return null;
+            return NmShop();
+        }
+        /// <summary>
+        /// Hàng của cửa hàng sư môn Nga Mi Phật gia: ba bậc của phái Nga Mi (Jx2Shops.SectShop) bỏ món nhánh Tục gia, cùng bộ 4, bộ 5 nữ của nhánh
+        /// Phật gia đổi bằng Ma Tinh cộng vàng như SectShopFull. Id mở đầu "sect:" để BuyWhy, BuyFrom và quầy hàng xử như cửa hàng sư môn
+        /// </summary>
+        NpcShop NmShop()
+        {
+            if (nmShop != null) return nmShop;
+            var bs = Jx2Shops.SectShop(NgaMi.SECT); if (bs == null || !Jx2Items.Loaded) return null;
+            var w = new List<ShopWare>();
+            foreach (var x in bs.Wares) { var t = Jx2Items.Get(x.T); if (t != null && (string.IsNullOrEmpty(t.Branch) || t.Branch == NgaMi.BRANCH)) w.Add(x); }
+            foreach (var tier in new[] { 4.0, 5.0 })
+                foreach (var t in Jx2Items.ALL)
+                    if (t.Line == "sm" && t.LTier == tier && t.Branch == NgaMi.BRANCH && (t.Sex == 0 || t.Sex == 2) && (t.Body == 0 || t.Body == 3) && !w.Exists(x => x.T == t.Id))
+                        w.Add(new ShopWare(t.Id, TrangBiBo.Money(TrangBiBo.VangOf(t))));
+            return nmShop = new NpcShop { Id = "sect:" + NgaMi.SECT + "/" + NgaMi.BRANCH, Name = "Cửa hàng sư môn Nga Mi Phật gia", Wares = w.ToArray() };
+        }
+        /// <summary>Vì sao chưa mua được món t ở cửa hàng sư môn Nga Mi Phật gia của Sứ giả npcId; null là mua được</summary>
+        public string NmBuyWhy(string npcId, string t)
+        {
+            var s = NmShopOf(npcId);
+            if (s == null) return C.NgaMi == null ? "Chưa có Nga Mi." : "NPC này không bán đồ sư môn Nga Mi Phật gia.";
+            return BuyWhy(s, npcId, t);
+        }
+        /// <summary>Mua món t ở cửa hàng sư môn Nga Mi Phật gia: món vào Túi đồ nhân vật chính, dựng theo phái Nga Mi; trả món đã mua hoặc null</summary>
+        public Item NmBuy(string npcId, string t) => NmBuyWhy(npcId, t) != null ? null : BuyFrom(NmShopOf(npcId), npcId, t, NgaMi.SECT);
+        /// <summary>
+        /// Sứ giả môn phái để mở cửa hàng sư môn Nga Mi Phật gia từ tab Nga Mi: người gần nhất ở map đang đứng, không có thì người đầu tiên ở
+        /// thành Thần hành tới được; null là không có
+        /// </summary>
+        public string NmEnvoy()
+        {
+            NpcDef best = null; double bd = double.MaxValue;
+            foreach (var n in World.NPCS)
+            {
+                if (!SectTasks.IsEnvoy(n)) continue;
+                bool here = n.Map == Map.Def.Id; if (!here && !CanTravel(n.Map)) continue;
+                double d = here ? Dist(n.X, n.Y, Player.X, Player.Y) : 1e9;
+                if (d < bd) { bd = d; best = n; }
+            }
+            return best?.Id;
         }
 
         /* ---------- Nút Nga Mi Phật gia ---------- */
