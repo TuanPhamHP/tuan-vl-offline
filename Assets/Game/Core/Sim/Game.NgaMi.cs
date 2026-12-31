@@ -377,12 +377,13 @@ namespace LacKiem.Sim
         Actor NmCaster(Stats st) => new Actor { Id = NgaMi.SRC, Kind = "ngami", Name = C.NgaMi.Name, Lvl = C.NgaMi.Lvl, St = st, Hp = st.HpMax, Mp = st.MpMax, Buffs = new List<Buff>(), Path = new List<Pt>(), State = "idle" };
         /// <summary>
         /// Một tăng sức Nga Mi đặt lên nhân vật chính, như người chơi tự tung chiêu đó: thời gian nhân dòng kéo dài hỗ trợ trên đồ của Nga Mi
-        /// (ThuongHai.BuffTimeK), phần theo tiềm năng của Nga Mi (BuffAttr), khiên theo lực đánh của Nga Mi; nguồn NgaMi.SRC
+        /// (ThuongHai.BuffTimeK), phần theo tiềm năng của Nga Mi (BuffAttr), khiên theo lực đánh của Nga Mi; nguồn srcId (NgaMi.SRC, bot chiến trường
+        /// NgaMi.BOT_SRC)
         /// </summary>
-        Buff NmMake(SkillDef sd, Stats st, Actor src)
+        Buff NmMake(SkillDef sd, Stats st, Actor src, double srcId = NgaMi.SRC)
         {
             var b = sd.Buff; var nb = b.Clone();
-            nb.Id = sd.Id; nb.Name = sd.Name; nb.Color = sd.Color; nb.Good = true; nb.Src = NgaMi.SRC;
+            nb.Id = sd.Id; nb.Name = sd.Name; nb.Color = sd.Color; nb.Good = true; nb.Src = srcId;
             nb.T = b.Dur * ThuongHai.BuffTimeK(sd, st);
             nb.Shield = Tr(b.Shield) ? b.Shield.Value * Atk(src, sd.Dmg ?? Skills.DmgOf(NgaMi.SECT, NgaMi.BRANCH)) : (double?)null;
             if (Tr(b.PShield)) nb.PShield = b.PShield.Value + PtsOf(src, "thechat") * (b.PShieldK ?? Skills.PSHIELD_PER_THECHAT);

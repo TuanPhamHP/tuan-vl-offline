@@ -39,6 +39,8 @@ namespace LacKiem.Sim
             var ps = new PcState { Kit = kit, Cds = s.Cds, Knack = kn };
             s.Kit = kit; bfBrain[a.Id] = ps;
             k.Dec = new Rng((uint)(a.Id * 15485863 + 0x6bf));
+            // Buff Nga Mi theo cấp, hạng đồ của bot (Game.ChienTruong.NgaMi.cs, chủ dự án chốt 31/12/2026), đặt ở BfBrainLife
+            BfNmNew(a, tier);
             BfBrainLife(a, mine);
         }
 
@@ -56,6 +58,7 @@ namespace LacKiem.Sim
             // Gom quân khi hồi sinh (C3, Game.ChienTruong.Lenh.cs): đứng chờ đủ nhóm ở hậu doanh rồi mới ra; chỉ trận Nhạn Môn Quan
             if (Bf.Tmt == null && Bf.Qhc == null) bfGather[a.Id] = 0;
             bfFarAt.Remove(a.Id); bfFarHold.Remove(a.Id);
+            BfNmBuff(a);
         }
 
         /// <summary>Bot có bộ não đang gục chờ hồi sinh: hồi chiêu vẫn chạy như người chơi, khúc đàn, thú, mục tiêu bỏ</summary>
@@ -81,7 +84,7 @@ namespace LacKiem.Sim
             }
             else if (bfUpAcc.Count > 0 && bfUpAcc.TryGetValue(a.Id, out var u0) && u0 > 0) { dt += u0; bfUpAcc[a.Id] = 0; }
             var t = k.Target != 0 ? Actor(k.Target) : null; if (t != null && t.Hp <= 0) t = null;
-            PkAlways(a, k, ps, t, dt); PkPetsTick(k, t, dt); PkSongTick(a, k, t, dt); PkToggleTick(a, dt);
+            PkAlways(a, k, ps, t, dt); PkPetsTick(k, t, dt); PkSongTick(a, k, t, dt); PkToggleTick(a, dt); BfNmTick(a, dt);
         }
 
         /// <summary>Số giây việc mỗi nhịp của bot ở xa đã dồn chưa chạy (BfUpkeep)</summary>
@@ -495,6 +498,7 @@ namespace LacKiem.Sim
         {
             foreach (var kv in bfBrain) { var a = Actor(kv.Key); if (a != null) PkDrop(a); else pkMinds.Remove(kv.Key); }
             bfBrain.Clear(); bfWait.Clear(); bfRole.Clear(); bfGh.Clear(); bfGather.Clear(); bfFarAt.Clear(); bfFarHold.Clear(); bfCoef.Clear(); bfHoldMemo.Clear(); bfUpAcc.Clear();
+            BfNmClear();
         }
 
         /// <summary>Bộ đo Tools/Sim đọc: bot chiến trường có bộ não chung không, nó đang nhắm ai</summary>

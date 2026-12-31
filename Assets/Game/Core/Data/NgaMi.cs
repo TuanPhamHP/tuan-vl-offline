@@ -22,6 +22,8 @@ namespace LacKiem.Data
         public const double DROP_SHARE = 0.2;
         /// <summary>Nguồn (Buff.Src) đánh dấu tăng sức từ nút Nga Mi: id âm, không trùng id Actor nào (Actor đánh số từ 1)</summary>
         public const double SRC = -8;
+        /// <summary>Nguồn của buff Nga Mi đặt cho bot chiến trường (Game.ChienTruong.NgaMi.cs, chủ dự án chốt 31/12/2026), khác SRC để nút Nga Mi, lôi đài không đụng tới</summary>
+        public const double BOT_SRC = -9;
         /// <summary>
         /// Auto bấm lại nút khi một buff Nga Mi đã học còn thiếu, hay còn dưới REFRESH phần thời gian (ít nhất REFRESH_MIN giây), như Nga Mi
         /// kiếm đi theo làm mới buff (Bots.BUFF_REFRESH); xét mỗi AUTO_EVERY giây

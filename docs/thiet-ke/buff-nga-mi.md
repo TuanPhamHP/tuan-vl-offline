@@ -97,3 +97,14 @@ Soi hình bằng DevShot `-lk-panel ngami0,ngami,ngami+,ngami_buff,ngami_stat,sk
 - Ô ở hội thoại Sứ giả ghi "Sư môn Nga Mi" cho vừa một dòng, tên quầy ghi đủ "Sư môn Nga Mi Phật gia".
 - Lúc Thử võ công thì tab Nga Mi và nút buff ẩn.
 - Tên Nga Mi theo luật màn tạo nhân vật (2 tới 16 ký tự) và không được trùng tên nhân vật chính.
+
+## 9. Buff Nga Mi cho bot chiến trường (31/12/2026)
+
+Chủ dự án chốt ngày 31/12/2026 qua AskUserQuestion: bot chiến trường cả phe ta lẫn phe địch có buff Nga Mi, mạnh yếu theo hạng của bot; bot PK giang hồ (đồ sát, PK tự do) và lôi đài không có. Code ở `Assets/Game/Core/Sim/Game.ChienTruong.NgaMi.cs`, test `ChienTruongNgaMiTests`.
+
+- Bot có bộ não chung (nhánh không trống) nhận các chiêu trong `NgaMi.BUFFS` như một Nga Mi Phật gia nữ cùng cấp, cùng hạng đồ với bot đó buff cho nó (`Chars.BuildFighter`, trùng sinh 0). Nga Mi dựng một lần cho mỗi cặp cấp và hạng rồi dùng chung. Buff tính như nút Nga Mi (`NmMake`): thời gian theo dòng kéo dài hỗ trợ trên đồ, phần theo tiềm năng, cấp chiêu của Nga Mi đó.
+- Đặt lúc vào trận và mỗi lần hồi sinh (`BfBrainLife`); đang đầy máu thì giữ đầy theo giới hạn sinh lực mới của Bất Diệt Tâm Pháp. Mỗi `NgaMi.AUTO_EVERY` giây, thiếu một buff hay bản Nga Mi còn dưới `NgaMi.REFRESH` phần thời gian thì đặt lại cả bộ như auto của người chơi; Độ Nguyên Quyết (mất khi di chuyển, ra đòn) không tính.
+- Nguồn `NgaMi.BOT_SRC`, khác nguồn của nút Nga Mi. Bot Nga Mi Phật gia thật của phe ta vẫn tung buff cho người chơi và đồng đội như cũ; hai bản cùng chiêu thì giữ bản mạnh hơn (`AddBuff`, `KeepOldBuff`).
+- Đo ngày 31/12/2026 (`BfNmPreview`): cấp 80 hạng 0 có Lưu Thủy +41% tốc chạy, Bất Diệt +51% giới hạn sinh lực, Phật Quang Chiến Khí, Phật Âm Chiến Ý mỗi chiêu +27% lực đánh, giữ 300 giây; hạng 2 là +47%, +57%, +28%, giữ 510 giây. Cấp 99 hạng 0 là +44%, +54%, +27%, 300 giây; hạng 2 là +61%, +71%, +35%, khoảng 620 giây.
+- [Đ] Bot nhánh trống (dựng kiểu cũ, không có bộ não) không có buff Nga Mi.
+
