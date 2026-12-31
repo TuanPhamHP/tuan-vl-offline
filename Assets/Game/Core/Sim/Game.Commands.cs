@@ -574,6 +574,25 @@ namespace LacKiem.Sim
             var row = Chars.PotRowOf(c, k); if (!(row[t] > 0) && Chars.BagFull(c)) return 0;
             c.Money -= n * d.Price; row[t] += n; Rev++; return n;
         }
+        /// <summary>Vì sao chưa bán được n bình dòng k cấp t + 1 cho tiệm; null là bán được. Bình không bán ở Dược sư (Cửu Chuyển) thì không bán</summary>
+        public string SellPotWhy(string k, double n, int t)
+        {
+            var d = Economy.Pot(k, t); if (d == null || !(Economy.PotSellPrice(k, t) > 0)) return "Thuốc này không bán cho tiệm.";
+            if (!(n >= 1) || n != Math.Floor(n)) return "Số lượng không hợp lệ.";
+            if (Chars.PotRowOf(C, k)[t] < n) return "Không đủ " + d.Name + " để bán.";
+            return null;
+        }
+        /// <summary>
+        /// Bán n bình dòng k cấp t + 1 trong hành trang cho tiệm (chủ dự án chốt 31/12/2026): Economy.PotSellPrice mỗi bình, bán được ở mọi nơi như
+        /// trang bị (Sell) và món hàng (SellGoods); trả số tiền nhận được, không bán được thì 0
+        /// </summary>
+        public double SellPot(string k, double n, int t)
+        {
+            if (SellPotWhy(k, n, t) != null) return 0;
+            var row = Chars.PotRowOf(C, k); row[t] -= n; double v = n * Economy.PotSellPrice(k, t); C.Money += v;
+            Log("Bán " + Js.Grp(n) + " " + Economy.Pot(k, t).Name + ", được " + Economy.Money(v) + ".", "good");
+            Rev++; return v;
+        }
 
         /* ---------------- Lấy đồ để thử giao diện (nút "Lấy đồ" ở Túi đồ) ---------------- */
         /// <summary>

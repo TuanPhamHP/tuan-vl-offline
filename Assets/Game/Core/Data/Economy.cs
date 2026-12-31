@@ -320,6 +320,10 @@ namespace LacKiem.Data
         public static int PotTiers(string k) => POTS[k]?.Length ?? 0;
         /// <summary>Bình dòng k cấp t + 1; ngoài bảng thì null</summary>
         public static PotDef Pot(string k, int t) { var r = k == null ? null : POTS[k]; return r != null && t >= 0 && t < r.Length ? r[t] : null; }
+        /// <summary>Bán bình thuốc cho tiệm ở Túi đồ được chừng này phần giá Dược sư (chủ dự án chốt 31/12/2026: nửa giá)</summary>
+        public const double POT_SELL_K = 0.5;
+        /// <summary>Tiền bán một bình dòng k cấp t + 1 (làm tròn xuống); bình không bán ở Dược sư (Cửu Chuyển) thì 0, không bán được</summary>
+        public static double PotSellPrice(string k, int t) { var d = Pot(k, t); return d == null || !(d.Price > 0) ? 0 : Math.Floor(d.Price * POT_SELL_K); }
         /// <summary>Màu phẩm chất của bình (Theme.QHex, Items.POT_COLOR): cấp 1 tới 5 là 0 tới 4, Cửu Chuyển là 5</summary>
         public static int PotQ(string k, int t) => k == "cc" ? 5 : Math.Max(0, Math.Min(4, t));
         /// <summary>Chữ cấp hiện trên thẻ: "Cấp 1" … "Cấp 5", Cửu Chuyển "Cấp 7"</summary>

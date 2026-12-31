@@ -989,7 +989,20 @@ namespace LacKiem.Runtime.UI
             string k = potSel.Substring(0, 2); int t = potSel[2] - '0';
             var have = g.C.Pots[k]; bool any = have != null && t < have.Count && have[t] > 0;
             var drink = any ? Btn("Uống", Act(() => { var why = g.PotWhy(k, t); if (why != null || !g.UsePot(k, t)) Fail(why ?? "Chưa uống được lúc này."); }), "#2d3a22", 14) : null;
-            return GearUi.PotCard(g, k, t, w, drink);
+            // Bán cho tiệm (chủ dự án chốt 31/12/2026): nửa giá Dược sư mỗi bình, chọn số như nút Dùng; Cửu Chuyển không có giá Dược sư nên không bán.
+            // Nút Uống, dòng giá, hàng chọn số xếp dọc trong một khối vì các nút của thẻ thuốc nằm chung một hàng ngang
+            double price = Economy.PotSellPrice(k, t);
+            if (!any || !(price > 0)) return GearUi.PotCard(g, k, t, w, drink);
+            var acts = new VisualElement();
+            if (drink != null) { drink.style.marginBottom = 6; acts.Add(drink); }
+            var pl = Lbl($"Bán cho tiệm: {Fmt.Money(price)} một bình", 12, "#cdbfa6"); pl.style.marginBottom = 3; acts.Add(pl);
+            acts.Add(UseRow(have[t], "Bán", n =>
+            {
+                string why = g.SellPotWhy(k, n, t); double v = why == null ? g.SellPot(k, n, t) : 0;
+                if (!(v > 0)) { Fail(why ?? "Chưa bán được lúc này."); return; }
+                Note = $"Đã bán {Fmt.Num(n)} {Economy.Pot(k, t).Name}, được {Fmt.Money(v)}.";
+            }));
+            return GearUi.PotCard(g, k, t, w, acts);
         }
 
         public override void Render(Game g)

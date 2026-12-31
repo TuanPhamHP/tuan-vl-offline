@@ -26,6 +26,22 @@ namespace LacKiem.Tests
             for (int i = 0, n = (int)Math.Round(sec / DT); i < n; i++) { g.CombatT = 0; g.Tick(DT); g.Events.Clear(); }
         }
 
+        /// <summary>Bán bình thuốc cho tiệm ở Túi đồ (chủ dự án chốt 31/12/2026): nửa giá Dược sư làm tròn xuống, bán ở mọi nơi; Cửu Chuyển không bán</summary>
+        [Test]
+        public void BanThuocNuaGiaDuocSu()
+        {
+            Assert.AreEqual(512, Economy.PotSellPrice("hp", 0), 1e-9, "Kim Sáng Tán mua 1.024 đồng");
+            foreach (var k in new[] { "hp", "mp", "hm" })
+                for (int t = 0; t < Economy.PotTiers(k); t++) Assert.AreEqual(Math.Floor(Economy.Pot(k, t).Price / 2), Economy.PotSellPrice(k, t), 1e-9, k + t);
+            Assert.AreEqual(0, Economy.PotSellPrice("cc", 0), 1e-9, "Cửu Chuyển không có giá Dược sư");
+            var g = NewG(); var c = g.C; Chars.PotRowOf(c, "mp")[2] = 10; double money = c.Money, price = Economy.PotSellPrice("mp", 2);
+            Assert.AreEqual(4 * price, g.SellPot("mp", 4, 2), 1e-9);
+            Assert.AreEqual(6, Chars.PotRowOf(c, "mp")[2], 1e-9); Assert.AreEqual(money + 4 * price, c.Money, 1e-9);
+            StringAssert.Contains("Không đủ", g.SellPotWhy("mp", 7, 2) ?? ""); Assert.AreEqual(0, g.SellPot("mp", 7, 2), 1e-9);
+            Chars.PotRowOf(c, "cc")[0] = 3; StringAssert.Contains("không bán", g.SellPotWhy("cc", 1, 0) ?? ""); Assert.AreEqual(0, g.SellPot("cc", 1, 0), 1e-9);
+            Assert.AreEqual(3, Chars.PotRowOf(c, "cc")[0], 1e-9);
+        }
+
         [Test]
         public void NhanVatMoiCoMuoiBinh()
         {
