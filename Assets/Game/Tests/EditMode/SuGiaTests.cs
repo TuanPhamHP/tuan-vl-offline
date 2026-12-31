@@ -50,6 +50,22 @@ namespace LacKiem.Tests
         }
         static void NextDay(Game g) { g.C.Epoch += 86400e3; }
 
+        /// <summary>Thần Nông Đơn (chủ dự án chốt 31/12/2026): dùng ở Túi đồ, mỗi viên 700 nguyên khí Tiểu Thế Giới, viên khóa dùng trước; chưa mở Tiểu Thế Giới thì không dùng được</summary>
+        [Test]
+        public void ThanNongDonChoNguyenKhi()
+        {
+            var g = NewGame(); var c = g.C; string id = SuGia.THAN_NONG; c.TheLuc = null;
+            c.Mats[Shops.MatKey(id, false)] = 3; c.Mats[Shops.MatKey(id, true)] = 1;
+            Assert.IsTrue(Shops.Usable(id)); StringAssert.Contains("700 nguyên khí", Shops.UseLine(id, false) ?? "");
+            StringAssert.Contains("Tiểu Thế Giới", g.UseGoodsWhy(id) ?? ""); Assert.AreEqual(0, g.UseGoodsN(id, 1));
+            typeof(Game).GetMethod("TlInit", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(g, null);
+            Assert.IsNotNull(g.TL); double lt = g.TL.Lt;
+            Assert.IsNull(g.UseGoodsWhy(id));
+            Assert.AreEqual(3, g.UseGoodsN(id, 3));
+            Assert.AreEqual(lt + 3 * 700, g.TL.Lt, 1e-9, "mỗi viên 700 nguyên khí");
+            Assert.AreEqual(0, g.GoodsHave(id, true), 1e-9, "viên khóa dùng trước"); Assert.AreEqual(1, g.GoodsHave(id, false), 1e-9);
+        }
+
         [Test]
         public void DuLieu()
         {

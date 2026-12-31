@@ -473,6 +473,8 @@ namespace LacKiem.Data
             || SatThu.Usable(id)
             // Thiết chùy của Mạc Tam (trang sức Thái Hư, Data/ThaiHu.cs)
             || id == ThaiHu.CHUY
+            // Thần Nông Đơn: cộng nguyên khí Tiểu Thế Giới (Data/SuGia.THAN_NONG_NK)
+            || id == SuGia.THAN_NONG
             // Khắc bản Văn Sức mở ra món; Lưu Kim, Thiên Văn Thạch dùng ở Lưu Thi Anh nên không có nút Dùng
             || VanSuc.PlateOf(id) != null
             // Bảo rương Kiếm Đãng của hình thức Sao chép mở ra một lá (Game.YenVan.Copy.cs)
@@ -554,6 +556,7 @@ namespace LacKiem.Data
             if (id == DuaThu.CHEST) return "Dùng: mở ra ngẫu nhiên 10 linh thạch, Bạch Câu Hoàn, hạt Bồ Đề Bình Dân hoặc 10% kinh nghiệm một cấp; hiếm khi 100 linh thạch.";
             if (id == TuBaoTrai.HUYEN_THACH) return "Quay " + TuBaoTrai.NAME + " ở Chủ thương hội các thành: mỗi lượt tốn " + Js.Grp(TuBaoTrai.COST_FREE) + " viên, món ra là đồ khóa; danh vọng " + TuBaoTrai.NAME + " đã mở thì mỗi lượt thêm " + Js.Grp(TuBaoTrai.FAME_FREE) + " danh vọng.";
             if (id == GiangHo.PK_PILL) return "Dùng: giảm 1 điểm PK.";
+            if (id == SuGia.THAN_NONG) return "Dùng: nhận " + Js.Grp(SuGia.THAN_NONG_NK) + " nguyên khí Tiểu Thế Giới mỗi viên.";
             if (id == TuiQua.ID) return "Dùng: nhận " + Js.Grp(TuiQua.XP_PER_LVL) + " × cấp kinh nghiệm, thường kèm 1 tới 10 điểm Phong Hoa hoặc một món quý. Mỗi ngày nhận tối đa " + Js.Grp(TuiQua.DAILY_MAX) + " túi từ hoạt động (cuối tuần " + Js.Grp(TuiQua.DAILY_MAX * TuiQua.WEEKEND_RATE) + "); túi hết hạn khi sang tháng.";
             if (id == KimXa.BAG) return "Dùng: mở ra một món Kim Xà 1 tới 3 sao ngẫu nhiên (áo choàng, huy chương hoặc giày; 3 sao ngũ hành hiếm). Túi mua bằng linh thạch khóa thì món cũng khóa.";
             if (id == NangDong.RUONG_TG) return "Dùng: mở ra một túi yếu quyết hoặc túi mật tịch của một nhánh ngẫu nhiên (Thường 73%, Tốt 15%, Hiếm 10%, Cực phẩm 2%).";

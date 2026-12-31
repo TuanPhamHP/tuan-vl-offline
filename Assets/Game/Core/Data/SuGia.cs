@@ -53,6 +53,8 @@ namespace LacKiem.Data
         /// <summary>Mỗi lần trả được 1 Võ Lâm Hoàng Kim Lệnh 2/1/30284 (VET_Tier4DailyPersonalTaskAward, VET_Tier4DailyTeamTaskAward)</summary>
         public const string HKL = "vl_hoang_kim_lenh";
         public const string THAN_NONG = "than_nong_don", BAT_NHA = "bat_nha_chung_thu", BACH_NGOC = "ngu_dung_bach_ngoc";
+        /// <summary>Thần Nông Đơn dùng ở Túi đồ: mỗi viên cộng chừng này nguyên khí vào ví Tiểu Thế Giới (TlState.Lt; chủ dự án chốt 31/12/2026)</summary>
+        public const double THAN_NONG_NK = 700;
 
         /// <summary>
         /// Sáu việc cá nhân của DALIY_TASK_0912_PERSONAL_TASK_LIST (task/richangrenwu/init_task.lua), tỉ trọng 10, 20, 20, 10, 20, 20

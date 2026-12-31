@@ -440,6 +440,8 @@ namespace LacKiem.Runtime.UI
                     if (NgoiSao.IsGoods(id) && g.NsLastText != null) { Note = g.NsLastText + more; return; }
                     // Tam Thanh Hoàn, Lục Thần Hoàn: phút còn lại của các quỹ (Game.UyThac.cs)
                     if (UyThac.IsGoods(id)) { Note = g.UtNote(id, done) + more; return; }
+                    // Thần Nông Đơn: nguyên khí vào ví Tiểu Thế Giới (Game.UseGoods)
+                    if (id == SuGia.THAN_NONG) { Note = $"Đã dùng {Fmt.Num(done)} {name}, nhận {Fmt.Num(done * SuGia.THAN_NONG_NK)} nguyên khí Tiểu Thế Giới." + more; return; }
                     if (id == Shops.BAG_EXT_ITEM) { Note = $"Đã mở trang hành trang mở rộng thứ hai: hành trang có {Fmt.Num(Chars.BagCap(g.C))} ô."; Jx2Bag.Tab = 2; return; }
                     if (Jx2Books.Usable(id)) { Note = (id == Jx2Books.K_TU_CHAN ? $"Tu vi {Fmt.Num(g.C.TuVi)} / {Fmt.Num(g.TuViMax)}." : "Tọa thiền ở tab Mật tịch của bảng Võ công để hưởng Nhân sâm.") + more; return; }
                     // Chỉ hai viên đan ủy thác mới báo quỹ thời gian ủy thác (trước đây món nào cũng báo, chủ dự án thấy ở Hộp Hên Xui 26/12/2026)
