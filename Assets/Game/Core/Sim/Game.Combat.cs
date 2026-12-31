@@ -306,6 +306,8 @@ namespace LacKiem.Sim
         /// "hurtslow", "hurtatkslow" (Phồn Hoa Mậu làm chậm thêm 0,06% mỗi điểm Linh hoạt, trần 80%), giảm sát thương nhận "dr" (Kiếm Thủ Không
         /// Minh 0,05% → 0,1% mỗi điểm Gân cốt, trần 10% → 50%)
         /// </summary>
+        /// <summary>Bỏ phần lẻ dưới 1% của một tỉ lệ (phần): 0,456 thành 0,45</summary>
+        static double Pct1(double v) => Math.Floor(v * 100 + 1e-6) / 100;
         static void HurtK(Buff nb, JsMap<double> k, string key, double v, Actor src)
         {
             int dot = key.IndexOf('.'); if (dot < 0) return; string f = key.Substring(0, dot), a = key.Substring(dot + 1);
@@ -314,6 +316,10 @@ namespace LacKiem.Sim
             if (f == "hurtslow") nb.HurtSlow = Math.Min(cap, (nb.HurtSlow ?? 0) + add);
             else if (f == "hurtatkslow") nb.HurtAtkSlow = Math.Min(cap, (nb.HurtAtkSlow ?? 0) + add);
             else if (f == "dr") nb.Dr = Math.Min(cap, (nb.Dr ?? 0) + add);
+            // giới hạn sinh lực, tốc chạy theo tiềm năng có trần (Bất Diệt Tâm Pháp, Lưu Thủy Quyết: 0,05% mỗi điểm Gân cốt, trần 90%, 80%); trị
+            // trạng thái JX2 là số phần trăm nguyên nên bỏ phần lẻ dưới 1% như mô tả chiêu
+            else if (f == "hpmaxp") nb.HpMaxP = Pct1(Math.Min(cap, (nb.HpMaxP ?? 0) + add));
+            else if (f == "speed") nb.Speed = Pct1(Math.Min(cap, (nb.Speed ?? 0) + add));
             // kháng khống chế theo tiềm năng có trần (Thái Ất Tiêu Diêu Công: kháng định thân, đánh lui 0,03% mỗi điểm Thân pháp)
             else if (f == "ccroot") nb.CcRoot = Math.Min(cap, (nb.CcRoot ?? 0) + add);
             else if (f == "ccknock") nb.CcKnock = Math.Min(cap, (nb.CcKnock ?? 0) + add);
@@ -345,11 +351,13 @@ namespace LacKiem.Sim
                 double raw = kv.Value * PtsOf(src, Attrs.ATTR_IDS[ai]), v = st == Skills.K_HASTE || st == Skills.K_BURST || st == Skills.K_MAXDMG || st == Skills.K_ATKP || st == Skills.K_MPREGEN ? raw : Math.Floor(raw); if (!(v > 0)) continue;
                 switch (st)
                 {
-                    case Skills.K_HASTE: nb.Haste = (nb.Haste ?? 0) + v; break;
-                    case Skills.K_BURST: nb.Burst = (nb.Burst ?? 0) + v; break;
+                    // Tốc đánh, tốc xuất chiêu, lực đánh phần trăm: trị trạng thái JX2 là số phần trăm nguyên, bỏ phần lẻ như mô tả chiêu (Liên
+                    // Hoa Tâm Kinh 30% + 0,05% × 312 Gân cốt là 45%, không phải 45,6%; chủ dự án báo 31/12/2026 buff khác mô tả)
+                    case Skills.K_HASTE: nb.Haste = Pct1((nb.Haste ?? 0) + v); break;
+                    case Skills.K_BURST: nb.Burst = Pct1((nb.Burst ?? 0) + v); break;
                     case Skills.K_MAXDMG: nb.MaxDmgP = (nb.MaxDmgP ?? 0) + v; break;
                     // lực đánh phần trăm theo tiềm năng có trần (Sát ý: 0,05% → 0,1% mỗi điểm Linh hoạt, trần 10% → 25%)
-                    case Skills.K_ATKP: nb.AtkP = (nb.AtkP ?? 0) + (sd.BuffK.TryGet("atkp.cap", out var cap) ? Math.Min(cap, v) : v); break;
+                    case Skills.K_ATKP: nb.AtkP = Pct1((nb.AtkP ?? 0) + (sd.BuffK.TryGet("atkp.cap", out var cap) ? Math.Min(cap, v) : v)); break;
                     case Skills.K_MPREGEN: nb.MpRegenP = (nb.MpRegenP ?? 0) + v; break;
                     case Skills.K_DMG: nb.Dmg = (nb.Dmg ?? 0) + v; break;
                     case Skills.K_PDEF: nb.Pdef = (nb.Pdef ?? 0) + v; break;
@@ -845,6 +853,8 @@ namespace LacKiem.Sim
             // Tăng sức cùng chiêu của hai người tung khác nhau (nút Nga Mi buff, bot Nga Mi kiếm): giữ bản mạnh hơn (Game.NgaMi.cs KeepOldBuff)
             if (b.Good) for (int i = 0; i < a.Buffs.Count; i++) if (a.Buffs[i].Id == b.Id) { if (KeepOldBuff(a.Buffs[i], b)) return; break; }
             a.Buffs = a.Buffs.FindAll(x => x.Id != b.Id); a.Buffs.Add(b); if (a == Player) Rev++;
+            // Tăng giới hạn sinh lực (Buff.HpMaxP) có tác dụng ngay, không chờ nhịp sau
+            if (b.HpMaxP > 0 || a.HpBuffK != 1) HpBuffSync(a);
             // Bị chảy máu thì ấn đang chờ trên người (Buff.Wound: Hủ Thương ấn) tan và phát độc của nó
             if (b.Bleed == true && a.Buffs.Exists(x => x.Wound != null))
             {
@@ -1545,7 +1555,9 @@ namespace LacKiem.Sim
         public void Refresh()
         {
             SyncBookSkills(); KmSyncSkills();
-            var p = Player; double k = p.Hp / p.St.HpMax; var st = Chars.CalcStats(C); bool up = st.HpMax > p.St.HpMax; p.St = st; p.Lvl = C.Lvl;
+            // Giới hạn sinh lực theo tăng sức đang mang (Buff.HpMaxP) nhân ngay vào bộ chỉ số mới, để dựng lại chỉ số không cắt mất phần máu đó
+            var p = Player; double k = p.Hp / p.St.HpMax; var st = Chars.CalcStats(C); double hk = HpBuffOf(p); if (hk != 1) st.HpMax *= hk;
+            bool up = st.HpMax > p.St.HpMax; p.St = st; p.HpBuffK = hk; p.HpBuffSt = st; p.Lvl = C.Lvl;
             p.Hp = p.State == "dead" ? 0 : Math.Min(st.HpMax, up ? Math.Max(p.Hp, st.HpMax * k) : p.Hp); p.Mp = Math.Min(p.Mp, st.MpMax); Rev++;
             BuildProcs();
             // Yếu quyết đang khảm (đợt MT2): chỉnh số liệu chiêu, hiệu ứng kích, chỉ số thường trực

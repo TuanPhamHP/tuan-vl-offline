@@ -183,10 +183,23 @@ OVR = {
     # poi_dec là tỉ lệ phòng đúng loại (Buff.PdefR, MdefR −100%, lõi hạ tới 0 như Tu La Công; co-che-lech-29-12.md mục 5, trước DefP −1 xóa điểm phòng)
     79: {'cs': {'AllyR': 7.5}, 'buff': {'MpRegenP': 0.025, 'PdefR': -1, 'MdefR': -1, 'MoveDel': True, 'AtkDel': True},
          'lo': {'buff': {'MpRegenP': 0.008, 'PdefR': -1, 'MdefR': -1, 'MoveDel': True, 'AtkDel': True}},
-         'lvtab': {'Buff.MpRegenP': [0.008, 0.01, 0.012, 0.015, 0.02, 0.025]},
+         'lvtab': {'Buff.MpRegenP': [0.008, 0.01, 0.012, 0.015, 0.02, 0.025],
+                   # phần theo Nội công đúng mô tả server từng cấp (0,002% → 0,004% mỗi điểm; chủ dự án báo 31/12/2026 buff khác mô tả)
+                   'BuffK.mpregen.noinang': [0.00002, 0.000024, 0.000028, 0.000032, 0.000036, 0.00004]},
          'why': 'hồi nội lực mỗi giây 0,8%, 1,0%, 1,2%, 1,5%, 2,0%, 2,5% theo cấp (state_neili_per_per8f / 50) trong 10 giây; trước đó nội suy thẳng'},
-    85: {'buff': {'Dr': 0.28}, 'lo': {'buff': {'Dr': 0.12}}, 'cs': {'AllyR': 7.5},
-         'why': 'tăng giới hạn sinh lực 14% → 39% trong 300 giây; lõi chưa có tăng máu tạm thời nên quy về giảm sát thương tương đương máu hiệu dụng (1 − 1/1,14 → 1 − 1/1,39); trước đó 10% ở mọi cấp'},
+    # Bất Diệt Tâm Pháp (script server, state_life_max_percent_add): giới hạn sinh lực +14, 19, 24, 29, 39% theo cấp, cộng 0,05% mỗi điểm Gân
+    # cốt (b 5), trần 90% (m 90), trong 300 giây (Buff.HpMaxP; chủ dự án báo 31/12/2026 buff chỉ ghi giảm sát thương, không tăng máu)
+    85: {'buff': {'HpMaxP': 0.39}, 'lo': {'buff': {'HpMaxP': 0.14}}, 'cs': {'AllyR': 7.5},
+         'lvtab': {'Buff.HpMaxP': [0.14, 0.19, 0.24, 0.29, 0.39]}, 'buff_k': {'hpmaxp.thechat': 0.0005, 'hpmaxp.cap': 0.9},
+         'why': 'tăng giới hạn sinh lực 14%, 19%, 24%, 29%, 39% theo cấp, cộng 0,05% mỗi điểm Gân cốt, trần 90%, trong 300 giây (Buff.HpMaxP); trước 31/12/2026 lõi chưa có tăng máu tạm thời nên quy về giảm sát thương 12% → 28%'},
+    # Lưu Thủy Quyết: tốc chạy cộng 0,05% mỗi điểm Gân cốt, trần 80% như mô tả server (chủ dự án báo 31/12/2026 buff khác mô tả: 29% so với 44%)
+    83: {'buff_k': {'speed.thechat': 0.0005, 'speed.cap': 0.8},
+         'why': 'tốc chạy cộng 0,05% mỗi điểm Gân cốt, trần 80% (Buff.Speed); trước đó bộ sinh chưa đọc phần theo tiềm năng của tốc chạy'},
+    # Phật Quang Chiến Khí, Phật Âm Chiến Ý: lực đánh cộng 0,01% mỗi điểm Nội công ở cấp 1 tới 4, 0,02% từ cấp 5 như mô tả server (trước nội suy thẳng)
+    86: {'lvtab': {'BuffK.atkp.noinang': [0.0001, 0.0001, 0.0001, 0.0001, 0.0002, 0.0002]},
+         'why': 'phần lực đánh theo Nội công đúng từng cấp: 0,01% cấp 1 tới 4, 0,02% cấp 5, 6 (trước nội suy thẳng 0,01% → 0,02%)'},
+    87: {'lvtab': {'BuffK.atkp.noinang': [0.0001, 0.0001, 0.0001, 0.0001, 0.0002, 0.0002]},
+         'why': 'phần lực đánh theo Nội công đúng từng cấp: 0,01% cấp 1 tới 4, 0,02% cấp 5, 6 (trước nội suy thẳng 0,01% → 0,02%)'},
     # Vạn Tướng Thần Công (sát khí, script server): 30 giây triệt tiêu 500 → 5000 điểm sát thương ngoại công và chừng ấy nội công (đủ 5000
     # từ cấp 10; Buff.PShield, MShield); phòng ngự nội ngoại 0% tới cấp 10 rồi 5, 5, 5, 10, 10, 10, 15, 15, 20, 20% (quy về giảm sát thương
     # như cũ); tốc chạy 0% tới cấp 15 rồi 10, 10, 20, 20, 30%; miễn dịch trạng thái xấu 20% → 100% (Buff.Immune). Chiêu con 522 lan tỏa: cứ

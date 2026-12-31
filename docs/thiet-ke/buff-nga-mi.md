@@ -77,6 +77,8 @@ Soi hình bằng DevShot `-lk-panel ngami0,ngami,ngami+,ngami_buff,ngami_stat,sk
 - Buff trùng: luật giữ bản mạnh hơn áp cho mọi tăng sức cùng chiêu từ hai người tung khác nhau, không chỉ nút Nga Mi.
 - Thời gian buff của bot, đối thủ lôi đài, PK giờ nhân dòng kéo dài hỗ trợ trên đồ của chúng.
 
+- Sửa ngày 31/12/2026 (chủ dự án báo buff khác mô tả chiêu): Bất Diệt Tâm Pháp tăng giới hạn sinh lực 14% → 39% theo cấp, cộng 0,05% mỗi điểm Gân cốt, trần 90% (`Buff.HpMaxP`, `Game.HpBuffSync`), thay cho giảm sát thương quy đổi; Lưu Thủy Quyết có phần tốc chạy theo Gân cốt (trần 80%); Độ Nguyên Quyết, Phật Quang Chiến Khí, Phật Âm Chiến Ý lấy hệ số theo tiềm năng đúng từng cấp; tốc đánh, tốc xuất chiêu, lực đánh, tốc chạy, giới hạn sinh lực theo tiềm năng bỏ phần lẻ dưới 1% như mô tả JX2. Áp cho mọi người tung chiêu đó (người chơi, bot đồng đội, đấu thủ, người chơi ảo), không riêng nút Nga Mi. Test `NgaMiTests.BuffKhopMoTaChieu`, `BatDietTangGioiHanSinhLuc`.
+
 ## 7. Chưa làm, để vòng sau
 
 - Phật Quang Phổ Chiếu, Vạn Tướng Thần Công (trấn phái), mật tịch Như Ý Kim Đỉnh trên nút buff.

@@ -83,6 +83,7 @@ namespace LacKiem.Data
             if (T(b.MdefR)) r.Add($"tỉ lệ phòng nội công {Sign(b.MdefR.Value)}{Pct(b.MdefR.Value)}");
             if (T(b.ChargeP)) r.Add($"đòn xung kích kế tiếp mạnh thêm {Pct(b.ChargeP.Value)}");
             if (T(b.Dr)) r.Add(b.Dr.Value > 0 ? $"giảm {Pct(b.Dr.Value)} sát thương nhận vào" : $"nhận thêm {Pct(b.Dr.Value)} sát thương");
+            if (T(b.HpMaxP)) r.Add($"giới hạn sinh lực +{Pct(b.HpMaxP.Value)}");
             if (T(b.Haste)) r.Add($"tốc đánh (đòn thường) {Sign(b.Haste.Value)}{Pct(b.Haste.Value)}");
             if (T(b.Burst)) r.Add($"tốc xuất chiêu {Sign(b.Burst.Value)}{Pct(b.Burst.Value)}");
             if (T(b.Crit)) r.Add($"chí mạng {Sign(b.Crit.Value)}{Pct(b.Crit.Value)}");
@@ -176,6 +177,8 @@ namespace LacKiem.Data
                 case "hurtslow": return $"kẻ đánh trúng bị làm chậm thêm {per} mỗi điểm {ad.Name}{cap}";
                 case "hurtatkslow": return $"kẻ đánh trúng giảm tốc ra đòn thêm {per} mỗi điểm {ad.Name}{cap}";
                 case "dr": return $"giảm sát thương nhận vào {per} mỗi điểm {ad.Name}{cap}";
+                case "speed": return $"tốc chạy cộng thêm {per} mỗi điểm {ad.Name}{cap}";
+                case "hpmaxp": return $"giới hạn sinh lực cộng thêm {per} mỗi điểm {ad.Name}{cap}";
                 case "ccroot": return $"kháng định thân thêm {per} mỗi điểm {ad.Name}{cap}";
                 case "ccknock": return $"kháng đánh lui thêm {per} mỗi điểm {ad.Name}{cap}";
                 case "ccstun": return $"kháng choáng thêm {per} mỗi điểm {ad.Name}{cap}";

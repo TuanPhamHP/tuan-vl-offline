@@ -443,10 +443,34 @@ namespace LacKiem.Sim
                 }
             c.X = p.X; c.Y = p.Y;
         }
+        /// <summary>1 cộng tổng giới hạn sinh lực tăng thêm (Buff.HpMaxP) của các tăng sức a đang mang</summary>
+        static double HpBuffOf(Actor a)
+        {
+            double k = 1; var bs = a.Buffs; if (bs == null) return k;
+            for (int i = 0; i < bs.Count; i++) if (bs[i].HpMaxP > 0 && bs[i].T > 0) k += bs[i].HpMaxP.Value;
+            return k;
+        }
+        /// <summary>
+        /// Sinh lực tối đa của a theo tăng sức tăng giới hạn sinh lực (Buff.HpMaxP, JX2 state_life_max_percent_add): nhân 1 + tổng lên bộ chỉ số
+        /// (bản sao riêng của a lần đầu nhân, để không đổi bộ chỉ số dùng chung). Chỉ số bị dựng lại thì coi như chưa nhân. Sinh lực đang có giữ
+        /// nguyên, giới hạn hạ thì kẹp xuống. Không có tăng sức nào như vậy thì không đụng tới chỉ số, sim giữ nguyên từng byte
+        /// </summary>
+        void HpBuffSync(Actor a)
+        {
+            if (a.St == null) return;
+            if (a.HpBuffSt != a.St) a.HpBuffK = 1;
+            double k = HpBuffOf(a); if (k == a.HpBuffK) return;
+            if (a.HpBuffSt != a.St) a.St = a.St.Clone();
+            a.St.HpMax = a.St.HpMax / a.HpBuffK * k; a.HpBuffK = k; a.HpBuffSt = a.St;
+            if (a.Hp > a.St.HpMax) a.Hp = a.St.HpMax;
+            if (a == Player) Rev++;
+        }
         static void PreTick(Actor a, double dt) { a.Px = a.X; a.Py = a.Y; a.StateT += dt; if (Tr(a.Flash)) a.Flash = Math.Max(0, a.Flash.Value - dt); }
 
         void TickBuffs(Actor a, double dt)
         {
+            // Giới hạn sinh lực theo tăng sức (Buff.HpMaxP): buff hết hay bị gỡ ở bất kỳ đâu, chỉ số bị dựng lại thì nhịp này tính lại
+            if (a.HpBuffK != 1 || a.Buffs.Count > 0) HpBuffSync(a);
             if (a.Buffs.Count == 0) return;
             bool ended = false;
             var buffs = a.Buffs;

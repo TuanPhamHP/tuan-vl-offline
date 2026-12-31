@@ -425,7 +425,8 @@ namespace LacKiem.Tests
             var (g, _) = Dummy("duongmon", "jx31"); var p = g.Player;
             g.Use("jx1875"); Run(g, 1); var b = p.Buffs.Find(x => x.Id == "jx1875"); Assert.IsNotNull(b);
             double lh = p.St.Pts[Array.IndexOf(Attrs.ATTR_IDS, "cambien")];
-            Assert.AreEqual(Math.Min(0.25, 0.001 * lh), b.AtkP ?? 0, 1e-9);
+            // bỏ phần lẻ dưới 1% như mô tả chiêu JX2 ("Ngoại kích + 3 %" với 35 Linh hoạt; chủ dự án báo 31/12/2026 buff khác mô tả)
+            Assert.AreEqual(Math.Floor(Math.Min(0.25, 0.001 * lh) * 100 + 1e-6) / 100, b.AtkP ?? 0, 1e-9);
         }
 
         [Test]

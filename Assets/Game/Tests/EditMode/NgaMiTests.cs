@@ -232,11 +232,59 @@ namespace LacKiem.Tests
             nm.AttrPts = 500; g.NmAddAttr("noinang", 400); Assert.IsNull(g.NgaMiBuff());
             double atk1 = p.Buffs.Find(x => x.Id == "jx86").AtkP.Value; Assert.Greater(atk1, atk0, "thêm Nội công thì mạnh hơn");
             nm.Skills["jx86"] = 6; Assert.IsNull(g.NgaMiBuff()); Assert.Greater(p.Buffs.Find(x => x.Id == "jx86").AtkP.Value, atk1, "cấp chiêu cao hơn thì mạnh hơn");
-            double dr0 = p.Buffs.Find(x => x.Id == "jx85").Dr.Value; nm.Skills["jx85"] = 5; Assert.IsNull(g.NgaMiBuff()); Assert.Greater(p.Buffs.Find(x => x.Id == "jx85").Dr.Value, dr0);
+            double hp0 = p.Buffs.Find(x => x.Id == "jx85").HpMaxP.Value; nm.Skills["jx85"] = 5; Assert.IsNull(g.NgaMiBuff()); Assert.Greater(p.Buffs.Find(x => x.Id == "jx85").HpMaxP.Value, hp0);
             // Nhân vật chính có chỉ số theo buff
             g.Refresh();
             // Không cầm kiếm thì không buff
             Assert.IsNull(g.NmUnequip("weapon")); StringAssert.Contains("kiếm", g.NmBuffWhy()); Assert.IsNotNull(g.NgaMiBuff());
+        }
+
+        [Test]
+        public void BatDietTangGioiHanSinhLuc()
+        {
+            // Bất Diệt Tâm Pháp (JX2 state_life_max_percent_add, chủ dự án báo 31/12/2026): giới hạn sinh lực +19% ở cấp 2, cộng 0,05% mỗi điểm
+            // Dẻo Dai (Gân cốt) của Nga Mi, trần 90%; máu đang có giữ nguyên; dựng lại chỉ số không mất phần tăng; hết buff thì giới hạn về như cũ
+            var g = Hero(60); var nm = Learned(g); nm.Skills["jx85"] = 2; var p = g.Player;
+            g.Refresh(); double base0 = p.St.HpMax, hp0 = p.Hp;
+            Assert.IsNull(g.NgaMiBuff());
+            var bd = p.Buffs.Find(x => x.Id == "jx85"); Assert.IsNull(bd.Dr, "không còn quy về giảm sát thương");
+            double want = Math.Floor(Math.Min(0.9, 0.19 + 0.0005 * g.NmStats().Pts[Array.IndexOf(Attrs.ATTR_IDS, "thechat")]) * 100 + 1e-6) / 100;
+            Assert.AreEqual(want, bd.HpMaxP.Value, 1e-9);
+            Assert.AreEqual(base0 * (1 + want), p.St.HpMax, 1e-6, "sinh lực tối đa tăng ngay khi nhận buff"); Assert.AreEqual(hp0, p.Hp, 1e-9, "máu đang có giữ nguyên");
+            StringAssert.Contains("giới hạn sinh lực +", string.Join("; ", SkillText.BuffLines(bd)));
+            g.Refresh(); Assert.AreEqual(base0 * (1 + want), p.St.HpMax, 1e-6, "Refresh giữ phần tăng");
+            Assert.AreEqual(base0, Chars.CalcStats(g.C).HpMax, 1e-6, "chỉ số gốc không đổi");
+            p.Hp = p.St.HpMax; Step(g); Assert.AreEqual(base0 * (1 + want), p.St.HpMax, 1e-6, "nhịp sau vẫn giữ, không nhân hai lần");
+            // Hết buff: giới hạn về như cũ, máu kẹp xuống
+            bd.T = 0.01; for (int i = 0; i < 3; i++) { g.Tick(DT); g.Events.Clear(); }
+            Assert.IsNull(p.Buffs.Find(x => x.Id == "jx85")); Assert.AreEqual(base0, p.St.HpMax, 1e-6); Assert.LessOrEqual(p.Hp, base0 + 1e-6);
+            // Gân cốt cao thì kẹp ở 90% (người tung giả có 3.000 Dẻo Dai)
+            var sd5 = Skills.At(Skills.SKILL["jx85"], 5); var nb = sd5.Buff.Clone();
+            var pts = new double[Attrs.ATTR_IDS.Length]; pts[Array.IndexOf(Attrs.ATTR_IDS, "thechat")] = 3000;
+            var caster = new Actor { St = new Stats { Pts = pts }, Buffs = new System.Collections.Generic.List<Buff>() };
+            typeof(Game).GetMethod("BuffAttr", BindingFlags.NonPublic | BindingFlags.Static).Invoke(null, new object[] { nb, sd5, caster });
+            Assert.AreEqual(0.9, nb.HpMaxP.Value, 1e-9);
+        }
+
+        [Test]
+        public void BuffKhopMoTaChieu()
+        {
+            // Số của buff trên nút Nga Mi (tab Buff) bằng số trong mô tả chiêu JX2 tính bằng tiềm năng của Nga Mi (chủ dự án báo 31/12/2026: Lưu
+            // Thủy Quyết 29% so với 44%, Liên Hoa Tâm Kinh 45,6% so với 45%): phần theo tiềm năng, hệ số theo cấp, bỏ phần lẻ như mô tả
+            var g = Hero(90); var nm = Learned(g, 60);
+            nm.AttrPts = 2000; g.NmAddAttr("thechat", 300); g.NmAddAttr("noinang", 400);
+            var st = g.NmStats(); double P(string a) => st.Pts[Array.IndexOf(Attrs.ATTR_IDS, a)];
+            void Check(string id, int lv, int tok, Func<Buff, double?> get)
+            {
+                nm.Skills[id] = lv; var pv = g.NmPreview().Find(x => x.Sd.Id == id); Assert.IsNotNull(pv.B, id);
+                string want = SkillText.TokText(SkillText.Jx2Desc(id).Toks[tok], lv, P);
+                Assert.AreEqual(want, Js.Num(Math.Round(get(pv.B).Value * 100, 6)), id + " cấp " + lv);
+            }
+            Check("jx83", 9, 2, b => b.Speed); Check("jx83", 3, 2, b => b.Speed);
+            Check("jx81", 4, 1, b => b.Burst); Check("jx81", 8, 1, b => b.Burst);
+            Check("jx85", 2, 1, b => b.HpMaxP); Check("jx85", 5, 1, b => b.HpMaxP);
+            Check("jx86", 1, 1, b => b.AtkP); Check("jx86", 4, 1, b => b.AtkP); Check("jx86", 5, 1, b => b.AtkP);
+            Check("jx87", 6, 1, b => b.AtkP);
         }
 
         [Test]

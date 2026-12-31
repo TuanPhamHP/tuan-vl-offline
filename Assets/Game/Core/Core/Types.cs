@@ -279,6 +279,11 @@ namespace LacKiem.Core
         /// <summary>Điểm phòng ngự ngoại công, nội công và điểm lực đánh cộng thêm khi đang mang (số điểm JX2, trước phần trăm)</summary>
         public double? Pdef, Mdef, Dmg;
         public double? HpRegenP, MpRegenP, Shield;
+        /// <summary>
+        /// Giới hạn sinh lực tăng thêm (phần) khi đang mang (JX2 state_life_max_percent_add: Bất Diệt Tâm Pháp 14% → 39%, cộng 0,05% mỗi điểm Gân
+        /// cốt, trần 90%): Game.HpBuffSync nhân sinh lực tối đa của người mang với 1 + tổng các tăng sức đang có
+        /// </summary>
+        public double? HpMaxP;
         /// <summary>Thuốc hồi dần (Game.Pots.cs): điểm sinh lực, nội lực hồi mỗi giây trong lúc hiệu ứng còn (TickBuffs cộng)</summary>
         public double? HotHp, HotMp;
         public bool? Stun, Root;
@@ -493,7 +498,7 @@ namespace LacKiem.Core
                 case "AtkP": AtkP = v; break; case "DefP": DefP = v; break; case "Dr": Dr = v; break; case "Haste": Haste = v; break; case "Burst": Burst = v; break;
                 case "Crit": Crit = v; break; case "Dodge": Dodge = v; break; case "Speed": Speed = v; break;
                 case "Pdef": Pdef = v; break; case "Mdef": Mdef = v; break; case "Dmg": Dmg = v; break;
-                case "HpRegenP": HpRegenP = v; break; case "MpRegenP": MpRegenP = v; break; case "Shield": Shield = v; break;
+                case "HpRegenP": HpRegenP = v; break; case "MpRegenP": MpRegenP = v; break; case "Shield": Shield = v; break; case "HpMaxP": HpMaxP = v; break;
                 case "Slow": Slow = v; break; case "AtkSlow": AtkSlow = v; break; case "Dps": Dps = v; break;
                 case "Acc": Acc = v; break; case "MdefP": MdefP = v; break; case "PdefP": PdefP = v; break; case "AccP": AccP = v; break; case "Chance": Chance = v; break;
                 case "Drain": Drain = v; break; case "Thorns": Thorns = v; break; case "Pen": Pen = v; break; case "PtPen": PtPen = v; break; case "HalfDmg": HalfDmg = v; break;
@@ -1212,6 +1217,12 @@ namespace LacKiem.Core
         public double? Camp;
         public bool? Elite, Returning;
         public double? Life, SpecialCd, Repath, Tele, Flash;
+        /// <summary>
+        /// Hệ số sinh lực tối đa đang nhân theo tăng sức (Buff.HpMaxP, Game.HpBuffSync) và bộ chỉ số đã nhân: St bị dựng lại (khác HpBuffSt) thì
+        /// coi như chưa nhân. Không lưu
+        /// </summary>
+        public double HpBuffK = 1;
+        public Stats HpBuffSt;
     }
 
     /// <summary>Vật nhiệm vụ trên map: chỗ cần tới, vật cần điều tra, chỗ cần canh. Chỉ có khi người chơi đang làm bước cần nó</summary>

@@ -446,7 +446,7 @@ namespace LacKiem.Sim
             void A(double? v) { if (v.HasValue && !double.IsNaN(v.Value) && !double.IsInfinity(v.Value)) s += v.Value; }
             A(b.AtkP); A(b.DefP); A(b.Dr); A(b.Haste); A(b.Burst); A(b.Crit); A(b.Dodge); A(b.Speed); A(b.Pdef); A(b.Mdef); A(b.Dmg); A(b.MdefP);
             A(b.PdefR); A(b.MdefR); A(b.Acc); A(b.AccP); A(b.Shield); A(b.PShield); A(b.MShield); A(b.Thorns); A(b.Pen); A(b.PtPen); A(b.PdefP);
-            A(b.HalfDmg); A(b.HpRegenP); A(b.MpRegenP); A(b.DodgePt); A(b.Immune);
+            A(b.HalfDmg); A(b.HpRegenP); A(b.MpRegenP); A(b.DodgePt); A(b.Immune); A(b.HpMaxP);
             return s;
         }
         /// <summary>
