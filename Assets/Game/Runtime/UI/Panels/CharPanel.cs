@@ -116,10 +116,12 @@ namespace LacKiem.Runtime.UI
             var mid = Row(); mid.style.alignItems = Align.FlexStart; mid.style.justifyContent = Justify.SpaceBetween;
             mid.Add(SlotCol(g, LEFT));
             var pf = Portrait(c, sd, tone);
-            // Hai nút bật bảng bên cạnh ở góc trên phải khung chân dung (như nút Thuộc tính của bảng nhân vật JX2)
+            // Hai nút bật bảng bên cạnh ở góc trên phải khung chân dung (như nút Thuộc tính của bảng nhân vật JX2), rồi nút mở bảng Kinh mạch
+            // (chủ dự án 31/12/2026 không thấy bảng này: trước đó chỉ mở được ở Nhạc Bất Quần, Hoa Sơn)
             var fb = GearUi.El(); Abs(fb, null, 48, 4, null); fb.style.alignItems = Align.Center;
             fb.Add(FlyBtn("chi_so", "Thuộc tính", "stat"));
             fb.Add(FlyBtn("tiem_nang", c.AttrPts > 0 ? $"Tiềm năng ({Fmt.Num(c.AttrPts)})" : "Tiềm năng", "attr"));
+            fb.Add(KmBtn(40));
             pf.Add(fb);
             mid.Add(pf);
             mid.Add(SlotCol(g, RIGHT));
@@ -184,6 +186,14 @@ namespace LacKiem.Runtime.UI
             b.style.marginBottom = 6; Radius(b, 4);
             if (fly == id) { GearUi.Bg(b, Theme.BG3, 0.95f); GearUi.Bd(b, Theme.Col(Theme.Cur.Ac, 0.8f)); }
             else GearUi.Bg(b, Theme.BG0, 0.7f);
+            return b;
+        }
+
+        /// <summary>Nút mở bảng Kinh mạch (KinhMachPanel) ở bảng Nhân vật, ấn luyen_ky như ấn "Bảng Kinh mạch" ở Nhạc Bất Quần</summary>
+        Button KmBtn(float size)
+        {
+            var b = UiIcons.Tile("luyen_ky", "Kinh mạch", () => { Msg = null; Note = null; Host.Open("kinhmach"); }, size);
+            b.style.marginBottom = 6; Radius(b, 4); GearUi.Bg(b, Theme.BG0, 0.7f);
             return b;
         }
 
@@ -454,7 +464,10 @@ namespace LacKiem.Runtime.UI
             AddMsg();
         }
 
-        /// <summary>Năm tab của khu còn lại: ấn icon kèm chữ nhỏ (nut-kiem-hiep), tab đang mở sáng nền viền màu nhấn; Tiềm năng ghi số điểm chưa cộng</summary>
+        /// <summary>
+        /// Năm tab của khu còn lại: ấn icon kèm chữ nhỏ (nut-kiem-hiep), tab đang mở sáng nền viền màu nhấn; Tiềm năng ghi số điểm chưa cộng. Hàng tab
+        /// có thêm ô Kinh mạch ở cuối mở bảng Kinh mạch (KmBtn)
+        /// </summary>
         static readonly (string Id, string Icon, string Name)[] S_TABS =
         {
             ("attr", "tiem_nang", "Tiềm năng"), ("stat", "chi_so", "Chỉ số"), ("pts", "danh_vong", "Danh vọng"), ("vs", "van_suc", "Văn Sức"), ("tt", "ngoai_trang", "Ngoại trang"),
@@ -473,6 +486,9 @@ namespace LacKiem.Runtime.UI
                 if (on) { GearUi.Bg(b, Theme.BG3, 0.95f); GearUi.Bd(b, Theme.Col(Theme.Cur.Ac, 0.8f)); } else GearUi.Bg(b, Theme.BG0, 0.7f);
                 bar.Add(b);
             }
+            // Ô cuối mở bảng Kinh mạch (không phải tab của khu này)
+            var km = KmBtn(26); km.style.flexGrow = 1; km.style.flexBasis = 0; km.style.marginLeft = km.style.marginRight = 2; km.style.marginBottom = 0; km.style.paddingTop = km.style.paddingBottom = 3;
+            bar.Add(km);
             return bar;
         }
 

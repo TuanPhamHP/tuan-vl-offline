@@ -164,6 +164,8 @@ Bản để nhập: `Art/_Example/kinh-mach/mo-ta-huyet.tsv` (id, câu). Tên hu
 
 Khung bảng lớn dùng chung (`Themed`). Bên trái là bản đồ 66 huyệt trên nền sao của client, bên phải là trạng thái và thẻ chi tiết. Mọi thao tác nằm trên một màn, không hộp thoại chồng.
 
+Lối vào: ấn "Bảng Kinh mạch" ở hội thoại Nhạc Bất Quần, và nút "Kinh mạch" ở bảng Nhân vật (máy tính: nút thứ ba trên khung chân dung, dưới Thuộc tính, Tiềm năng; điện thoại: ô cuối hàng tab), cùng ấn `luyen_ky`. Nút ở bảng Nhân vật thêm ngày 31/12/2026 vì chủ dự án không tìm thấy bảng khi chỉ có lối qua NPC.
+
 ### 2.1. Bốn cỡ màn
 
 | Màn | Bản đồ | Cột phải |
