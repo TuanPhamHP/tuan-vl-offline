@@ -192,7 +192,7 @@ namespace LacKiem.Tests
         [Test]
         public void VoAnhCuocMoCuaSo5GiayChoVoAnhDaiTu()
         {
-            // Chủ dự án chốt 31/12/2026: Vô Ảnh Cước đá xong có 5 giây để tung tiếp Vô Ảnh Cước hay Đại Tu Di Chưởng; tung trong 5 giây thì dứt đòn
+            // Chủ dự án chốt 31/12/2026: Vô Ảnh Cước, Đại Tu Di Chưởng xong có 5 giây để tung tiếp Vô Ảnh Cước hay Đại Tu Di Chưởng; tung trong 5 giây thì dứt đòn
             // lại có 5 giây mới, quá 5 giây thì phải đi lại chuỗi từ đầu (trước đây cửa sổ chỉ tính từ Vi Đà, Văn Thù nên không đá tiếp được)
             var g = VoTong(); var p = g.Player;
             UseDone(g, "jx34");
@@ -209,6 +209,11 @@ namespace LacKiem.Tests
             // Nạp lại ô (Thất Bảo cấp 10 chỉ 10 ô, chuỗi vừa tiêu 9) để chỉ còn xét cửa sổ
             typeof(Game).GetMethod("SetQi", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Invoke(g, new object[] { g.QiMax });
             Assert.AreEqual(5, g.ChainWin, 1e-9); Run(g, 4.5); Assert.AreEqual("ok", g.CanCast("jx42"), $"cửa sổ làm mới sau cú đá thứ hai (ô {g.Qi}/{g.QiMax}, còn {g.ChainT:0.00} giây)");
+            // Đại Tu Di Chưởng trong cửa sổ cũng mở 5 giây mới cho Vô Ảnh Cước, Đại Tu Di Chưởng
+            Assert.AreEqual(5, Skills.SKILL["jx41"].Link, "Đại Tu Di Chưởng mở 5 giây");
+            Assert.AreEqual("ok", g.Cast("jx41", t)); Idle(g);
+            Assert.AreEqual(5, g.ChainWin, 1e-9); Run(g, 4.5);
+            Assert.AreEqual("ok", g.CanCast("jx41"), "sau Đại Tu Di tung tiếp được Đại Tu Di"); Assert.AreEqual("ok", g.CanCast("jx42"), "sau Đại Tu Di tung được Vô Ảnh Cước");
             // Quá 5 giây không tung thì lỡ nhịp, phải đi lại từ La Hán Quyền, Ca Diệp Thối
             Run(g, 1); Assert.AreEqual("chain", g.CanCast("jx42")); Assert.AreEqual("chain", g.CanCast("jx41"));
             Assert.IsTrue(g.ChainLapsed(Skills.SKILL["jx42"]), "báo lỡ nhịp");

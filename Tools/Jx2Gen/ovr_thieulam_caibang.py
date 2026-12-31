@@ -129,12 +129,13 @@ OVR = {
          'why': 'tiêu 2 ô, phải vừa ra La Hán Quyền hoặc Ca Diệp Thối; mở 2 giây. Tầng 2 Vi Đà Phục Ma thay thức 2 (chiêu 182): mô tả "lực tấn công tăng 25%, '
                 'định thân 1 giây", K 1,25 nhân nhịp cuối và định thân 1 giây chắc chắn (script server của chiêu 183 chép nguyên thức 1 nên bộ sinh ra K 0,686)'},
     39: {'cs': {'Qi': 2, 'Link': 2, 'Chain': 2}, 'after': [35, 36], 'cd': 0.05, 'why': 'tiêu 2 ô, phải vừa ra La Hán Quyền hoặc Ca Diệp Thối; mở 2 giây'},
-    # Vô Ảnh Cước đá xong mở cửa sổ 5 giây (tính từ lúc dứt động tác) cho Vô Ảnh Cước hay Đại Tu Di Chưởng; tung Vô Ảnh Cước trong cửa sổ thì
-    # dứt đòn lại có 5 giây, quá 5 giây thì đi lại chuỗi từ đầu (chủ dự án chốt 31/12/2026; server JX2 FormerSkillID chỉ có Vi Đà, Văn Thù)
-    41: {'cs': {'Qi': 2, 'Link': 2, 'Chain': 3}, 'after': [38, 42], 'cd': 0.05,
-         'why': 'tiêu 2 ô, nối sau Vi Đà Quyền hoặc trong 5 giây sau Vô Ảnh Cước (chủ dự án chốt 31/12/2026). Phá phòng (damage_attack_enemy_def_add 1, 2, 2, 2, 3, 3, 4% sát thương mỗi 1% tỷ lệ ngoại phòng của mục tiêu; '
+    # Vô Ảnh Cước, Đại Tu Di Chưởng dứt đòn mở cửa sổ 5 giây (tính từ lúc dứt động tác) cho Vô Ảnh Cước hay Đại Tu Di Chưởng; tung một trong
+    # hai trong cửa sổ thì dứt đòn lại có 5 giây, quá 5 giây thì đi lại chuỗi từ đầu (chủ dự án chốt 31/12/2026; server JX2 FormerSkillID chỉ
+    # có Vi Đà, Văn Thù)
+    41: {'cs': {'Qi': 2, 'Link': 5, 'Chain': 3}, 'after': [38, 41, 42], 'cd': 0.05,
+         'why': 'tiêu 2 ô, nối sau Vi Đà Quyền hoặc trong 5 giây sau Vô Ảnh Cước, Đại Tu Di Chưởng; dứt đòn mở 5 giây cho hai chiêu đó (chủ dự án chốt 31/12/2026). Phá phòng (damage_attack_enemy_def_add 1, 2, 2, 2, 3, 3, 4% sát thương mỗi 1% tỷ lệ ngoại phòng của mục tiêu; '
                 'tầng 2, 3 cộng thêm 1%, 2%) chưa làm: lõi chưa có hệ số theo phòng ngự mục tiêu'},
-    42: {'single': None, 'radius': 1.2, 'cs': {'Qi': 3, 'Link': 5, 'Chain': 3}, 'after': [38, 39, 42], 'cd': 0.05,
+    42: {'single': None, 'radius': 1.2, 'cs': {'Qi': 3, 'Link': 5, 'Chain': 3}, 'after': [38, 39, 41, 42], 'cd': 0.05,
          'why': '"đối với nhóm lớn kẻ địch, nhún người bay lên đá liên tục" (DamageRange 9): đá quạt trước mặt, không phải một mục tiêu; '
                 'đá xong mở 5 giây cho Vô Ảnh Cước, Đại Tu Di Chưởng (chủ dự án chốt 31/12/2026)'},
     # 43 Long Trảo Thủ: 15 giây đòn thường thành Long Trảo Thủ (chiêu 192: mỗi trảo 75% → 135% nội công, Buff.Basic), bỏ qua 45% → 75%
