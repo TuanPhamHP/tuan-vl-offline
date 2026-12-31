@@ -45,8 +45,11 @@ namespace LacKiem.Data
         public const string LOCK = "k_";
         /// <summary>Số món nhiều nhất của một dòng trong một lần mua</summary>
         public const double BUY_MAX = 999;
-        /// <summary>Giá linh thạch khóa ở Ngự Các khóa bằng bấy nhiêu lần giá linh thạch của cùng món (tỉ lệ 100/10 chủ dự án đặt 18/12/2026)</summary>
-        public const double LSK_RATE = 10;
+        /// <summary>
+        /// Giá linh thạch khóa ở Ngự Các khóa bằng bấy nhiêu lần giá linh thạch của cùng món: tỉ giá 1 linh thạch = 6 linh thạch khóa, áp cho mọi
+        /// món kể cả đan ủy thác (chủ dự án chốt 31/12/2026; trước đó gấp 10 từ 18/12/2026, đan ủy thác gấp 50)
+        /// </summary>
+        public const double LSK_RATE = 6;
 
         /// <summary>LsK: giá linh thạch khóa do chủ dự án đặt riêng, không theo LSK_RATE; null thì theo LSK_RATE</summary>
         sealed class Cost { public double LsT; public double? LsK; public bool Proposed, MatTich; }
@@ -59,8 +62,11 @@ namespace LacKiem.Data
         /// </summary>
         static readonly JsMap<Cost> PRICE = new JsMap<Cost>
         {
+            // Tiểu Nhân Sâm 4, Đại Nhân Sâm 10 linh thạch (chủ dự án chốt 31/12/2026, thay giá xu Ngự Các JX2 30, 90 xu); Ngự Các khóa theo LSK_RATE
+            // là 24, 60 linh thạch khóa
+            ["tieu_nhan_sam"] = P(4, false, true), ["dai_nhan_sam"] = P(10, false, true),
             // Theo ảnh mẫu (xu × 2). Lõi Tái Thiết theo đan tẩy điểm 400 xu, Đá cường hóa bậc cao theo đá tinh luyện 30 xu
-            ["tu_chan_yeu_quyet"] = P(12, false, true), ["tieu_nhan_sam"] = P(40, false, true), ["dai_nhan_sam"] = P(120, false, true),
+            ["tu_chan_yeu_quyet"] = P(12, false, true),
             ["vo_ngan_thuy"] = P(400, false, true), ["nu_oa_tinh_thach"] = P(1600, false, true),
             ["loi_tai_thiet"] = P(800), ["da_cuong_hoa_cao"] = P(60),
             // Giá đề xuất, chờ duyệt
@@ -69,8 +75,9 @@ namespace LacKiem.Data
             ["ngu_hanh_kim"] = P(140, true), ["ngu_hanh_moc"] = P(140, true), ["ngu_hanh_thuy"] = P(140, true),
             ["ngu_hanh_hoa"] = P(140, true), ["ngu_hanh_tho"] = P(140, true),
             ["manh_loi_luan_hoi"] = P(200, true), ["loi_luan_hoi"] = P(2000, true),
-            // Đan ủy thác: chủ dự án đặt giá riêng cho từng quầy (19/12/2026), không theo luật nhân LSK_RATE
-            [Economy.PILL] = new Cost { LsT = 10, LsK = 500 }, [Economy.PILL_DAI] = new Cost { LsT = 25, LsK = 1250 },
+            // Đan ủy thác: Bạch Câu Hoàn 10 linh thạch, Đại Bạch Câu Hoàn lấy giá xu ở NGU_CAC_XU (16 xu, tức 32); Ngự Các khóa theo LSK_RATE như mọi
+            // món (chủ dự án chốt 31/12/2026, bỏ giá khóa riêng 500, 1.250 của 19/12/2026)
+            [Economy.PILL] = P(10), [Economy.PILL_DAI] = P(25),
             // Hạt giống (chủ dự án chốt 20/12/2026): 3, 4, 8 linh thạch một hạt, Ngự Các khóa theo LSK_RATE
             ["hat_bo_de_binh_dan"] = P(3), ["hat_ho_lo"] = P(4), ["hat_bo_de_vang"] = P(8),
             // Vật phẩm nhiệm vụ làm từ kỹ năng sống (chủ dự án 23/12/2026): chỉ bán ở Ngự Các khóa, 1 linh thạch khóa mỗi món
@@ -112,7 +119,7 @@ namespace LacKiem.Data
         /// Huyền, Thông Thiên, Bách Thú. Món có trong Ngự Các JX2 lấy giá xu × 2 linh thạch (NGU_CAC_XU); hạt giống, Bạch Câu Hoàn, Lõi
         /// Luân Hồi là món riêng của game mà hệ thống trồng cây, treo máy, trùng sinh cần, vẫn bày ở Ngự Các với giá cũ (chủ dự án chốt
         /// 22/12/2026). Ngự Các khóa
-        /// bán cùng hàng, giá linh thạch khóa gấp LSK_RATE (đan ủy thác giữ giá khóa riêng), món mua ra bị khóa. Ngựa (id ma&lt;particular&gt; của Data/Mounts) mua xong vào
+        /// bán cùng hàng, giá linh thạch khóa gấp LSK_RATE, món mua ra bị khóa. Ngựa (id ma&lt;particular&gt; của Data/Mounts) mua xong vào
         /// ô thú cưỡi, không vào c.Mats.
         /// </summary>
         public static readonly string[] NGU_CAC_GOODS =
@@ -216,7 +223,8 @@ namespace LacKiem.Data
         static readonly JsMap<double> NGU_CAC_XU = new JsMap<double>
         {
             [Economy.PILL_DAI] = 16, ["mo_rong_ruong"] = 1000, [GiangHo.PK_PILL] = 100,
-            ["tu_chan_yeu_quyet"] = 15, ["tieu_nhan_sam"] = 30, ["dai_nhan_sam"] = 90, ["nu_oa_tinh_thach"] = 1000, ["vo_ngan_thuy"] = 400,
+            // Tiểu, Đại Nhân Sâm (30, 90 xu ở ib.txt) không lấy giá xu: chủ dự án đặt giá riêng ở PRICE (31/12/2026)
+            ["tu_chan_yeu_quyet"] = 15, ["nu_oa_tinh_thach"] = 1000, ["vo_ngan_thuy"] = 400,
             ["ma15"] = 200, ["ma49"] = 200, ["ma50"] = 200, ["ma34"] = 200, ["ma16"] = 150, ["ma19"] = 150, ["ma20"] = 150,
             ["ma30001"] = 400, ["ma30002"] = 400, ["ma30003"] = 400, ["ma30004"] = 400,
             // Sứ giả Tàng Kiếm bán 1 Anh Hùng Thiếp lấy 20 Vật phẩm Xu (TKH:3539-3547)
@@ -309,7 +317,7 @@ namespace LacKiem.Data
             for (int i = 0; i < NGU_CAC_GOODS.Length; i++)
             {
                 string id = NGU_CAC_GOODS[i]; double lsT = LsTOf(id);
-                // Giá khóa chủ dự án đặt riêng (đan ủy thác) vẫn giữ, món khác gấp LSK_RATE
+                // Giá khóa đặt riêng (Cost.LsK, hiện chỉ có vật phẩm nhiệm vụ) vẫn giữ, món khác gấp LSK_RATE
                 r[i] = new ShopGood { Id = id, Price = lsK ? PRICE[id]?.LsK ?? lsT * LSK_RATE : lsT };
             }
             // Ngự Các khóa bày thêm vật phẩm nhiệm vụ, giá riêng 1 linh thạch khóa

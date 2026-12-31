@@ -111,12 +111,12 @@ namespace LacKiem.Tests
         {
             var nc = Shops.Of(Shops.NGU_CAC); var nk = Shops.Of(Shops.NGU_CAC_KHOA);
             Assert.AreEqual(160, Shops.Good(nc, VanSuc.LUU_KIM).Price, "Lưu Kim 80 xu × 2"); Assert.AreEqual(100, Shops.Good(nc, VanSuc.THIEN_VAN).Price, "Thiên Văn Thạch 50 xu × 2");
-            Assert.AreEqual(1600, Shops.Good(nk, VanSuc.LUU_KIM).Price); Assert.AreEqual(1000, Shops.Good(nk, VanSuc.THIEN_VAN).Price);
+            Assert.AreEqual(960, Shops.Good(nk, VanSuc.LUU_KIM).Price); Assert.AreEqual(600, Shops.Good(nk, VanSuc.THIEN_VAN).Price, "khóa gấp 6 (chủ dự án chốt 31/12/2026)");
             Assert.AreEqual("Kỳ Trân Các", Shops.NguCacTab(VanSuc.LUU_KIM));
             var g = NewGame(); var c = g.C; c.LsT = 1000; c.LsK = 5000;
             Assert.IsTrue(g.BuyGoods(Shops.NGU_CAC, VanSuc.LUU_KIM, 2)); Assert.IsTrue(g.BuyGoods(Shops.NGU_CAC_KHOA, VanSuc.THIEN_VAN, 3));
             Assert.AreEqual(2, g.GoodsHave(VanSuc.LUU_KIM, false)); Assert.AreEqual(3, g.GoodsHave(VanSuc.THIEN_VAN, true));
-            Assert.AreEqual(1000 - 320, c.LsT); Assert.AreEqual(5000 - 3000, c.LsK);
+            Assert.AreEqual(1000 - 320, c.LsT); Assert.AreEqual(5000 - 1800, c.LsK);
             Assert.AreEqual(2, g.VsHave(VanSuc.LUU_KIM)); Assert.AreEqual(3, g.VsHave(VanSuc.THIEN_VAN));
             StringAssert.Contains("Lưu Thi Anh", g.UseGoodsWhy(VanSuc.LUU_KIM)); Assert.IsFalse(g.UseGoods(VanSuc.LUU_KIM));
             Assert.AreEqual(2, g.GoodsHave(VanSuc.LUU_KIM, false), "không dùng được bằng nút Dùng");
