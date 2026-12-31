@@ -253,6 +253,8 @@ namespace LacKiem.Runtime
             BuildParty();
             questBox.Add(questBody); questBox.Add(partyStrip); hud.Add(questBox);
             QuestShow();
+            // Ẩn hẳn từ đầu (chủ dự án 31/12/2026, xem MenuShow)
+            questBox.style.display = DisplayStyle.None;
 
             // Nút ☰ của màn dọc (hàng 2, trái) và lưới icon nó mở ra: không nền, không viền, khoảng trống giữa icon vẫn nhận chạm của khung chơi
             menuTall = MenuToggle(out menuTallArt, out menuTallDot, () => { menuOpenTall = !menuOpenTall; MenuShow(); });
@@ -462,7 +464,9 @@ namespace LacKiem.Runtime
             menuTall.style.display = tall ? DisplayStyle.Flex : DisplayStyle.None;
             menuLand.style.display = tall ? DisplayStyle.None : DisplayStyle.Flex;
             menuTallArt.Kind = menuOpenTall ? "close" : "menu"; menuLandArt.Kind = menuOpenLand ? "close" : "menu";
-            questBox.style.display = tall && menuOpenTall ? DisplayStyle.None : DisplayStyle.Flex;
+            // Bảng theo dõi (Nhiệm vụ, Truy nã, Tổ đội) ẩn hẳn ở màn ngoài cho đỡ rối (chủ dự án 31/12/2026): việc hằng ngày và nút Auto ở bảng Thế Giới
+            // mục Hằng ngày, tổ đội ở tab Tổ đội của bảng đó. Vẫn dựng để các chỗ khác đọc được, chỉ không hiện
+            questBox.style.display = DisplayStyle.None;
             MenuDots();
         }
 

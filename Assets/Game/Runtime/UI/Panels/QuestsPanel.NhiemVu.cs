@@ -28,7 +28,14 @@ namespace LacKiem.Runtime.UI
         static bool showDone;
 
         /// <summary>Một dòng của danh sách: đầu chuỗi (Head), việc (Key), hay dòng ghi chú (Note); Doing là việc đang làm (chọn trước khi mở bảng)</summary>
-        sealed class Entry { public string Key, Name, Sub, SubCol, Right, RightCol; public bool Head, Note, Dim, Doing; }
+        sealed class Entry
+        {
+            public string Key, Name, Sub, SubCol, Right, RightCol; public bool Head, Note, Dim, Doing;
+            /// <summary>Nút Auto ở cuối dòng Hằng ngày (chủ dự án 31/12/2026, thay các nút Bắt đầu của bảng theo dõi đã ẩn): bấm gọi Auto; AutoOn là đang chạy (nút ghi Dừng)</summary>
+            public Action Auto; public bool AutoOn;
+            /// <summary>Chữ nút khi AutoOn: "Dừng" cho chế độ tự làm, "Tắt" cho công tắc đưa thư</summary>
+            public string AutoOnText = "Dừng";
+        }
 
         /// <summary>Chi tiết một việc: tên, người giao, lời giao, các bước (chữ, 0 chưa tới, 1 đang làm, 2 xong, tiến độ), lời thêm, quà, dòng kèm theo, dòng phụ, chân bảng</summary>
         sealed class Det
@@ -210,15 +217,30 @@ namespace LacKiem.Runtime.UI
         /// <summary>Dòng phụ của việc hằng ngày đã làm đủ số lần hôm nay</summary>
         const string DONE_DAY = "Đủ rồi, mai tiếp";
 
-        /// <summary>Hằng ngày: Truy nã quái, Việc sư môn, Đưa thư cho Dã Tẩu, Võ Lâm Sứ Giả, Thương Hội; bên phải là số lần hôm nay trên số lần tối đa</summary>
-        static List<Entry> Ngay(Game g)
+        /// <summary>
+        /// Hằng ngày: Truy nã quái, Truy nã sát thủ, Việc sư môn, Đưa thư cho Dã Tẩu, Võ Lâm Sứ Giả, Thương Hội; bên phải là số lần hôm nay trên số
+        /// lần tối đa. Truy nã quái, sát thủ, việc sư môn có nút Auto bật tắt tự làm (App.ToggleHunt, ToggleKiller, ToggleSect như các nút Bắt đầu
+        /// của bảng theo dõi cũ); đưa thư có nút Auto bật tắt BotCfg.LetterJobs (như công tắc ở Cài đặt)
+        /// </summary>
+        List<Entry> Ngay(Game g)
         {
-            var c = g.C; var b = c.Bounty; var r = new List<Entry>();
+            var c = g.C; var b = c.Bounty; var r = new List<Entry>(); var bot = App?.B;
             var e = new Entry { Key = "bounty", Name = "Truy nã quái", Right = Fmt.Num(g.BountyToday()), RightCol = GOLD };
             if (c.Lvl < BOUNTY_OPEN) { e.Sub = "Cấp " + Fmt.Num(BOUNTY_OPEN) + " hẵng tới"; e.Dim = true; }
             else if (b.On && b.N >= b.Need) { e.Sub = "Đủ số, về trả"; e.SubCol = Theme.OK; e.Doing = true; }
             else if (b.On) { e.Sub = "Đang lùng " + (World.MOBS[b.Mob]?.Name ?? ""); e.Doing = true; }
             else e.Sub = "Chưa nhận";
+            if (c.Lvl >= BOUNTY_OPEN && bot != null) { e.Auto = () => App.ToggleHunt(); e.AutoOn = bot.Hunt; }
+            r.Add(e);
+
+            // Truy nã sát thủ: dòng của tab Truy nã ở bảng theo dõi cũ; Auto đi một lượt rồi làm tiếp việc cũ (Bot.StartKiller)
+            double st = g.StState; bool kOpen = SatThu.KillerOpen(c.Epoch);
+            e = new Entry { Key = "killer", Name = "Truy nã sát thủ" };
+            if (c.Lvl < SatThu.LVL_MIN) { e.Sub = "Cấp " + Fmt.Num(SatThu.LVL_MIN) + " hẵng tới"; e.Dim = true; }
+            else if (st == 2) { e.Sub = "Đã hạ, về Bộ đầu trả"; e.SubCol = Theme.OK; e.Doing = true; }
+            else if (st == 1) { e.Sub = "Đang lùng " + g.StKillerName; e.Doing = true; }
+            else e.Sub = kOpen ? "Bộ đầu đang công bố" : "Chưa tới giờ công bố";
+            if (c.Lvl >= SatThu.LVL_MIN && bot != null && (bot.KillerRun || st >= 1 || kOpen)) { e.Auto = () => App.ToggleKiller(); e.AutoOn = bot.KillerRun; }
             r.Add(e);
 
             var sm = g.Sumon; var t = g.SectTaskNow;
@@ -227,12 +249,15 @@ namespace LacKiem.Runtime.UI
             else if (g.SectTaskReady) { e.Sub = "Đủ số, về trả"; e.SubCol = Theme.OK; e.Doing = true; }
             else if (t != null) { e.Sub = "Đang chạy việc"; e.Doing = true; }
             else e.Sub = g.SectTaskLeft > 0 ? "Chưa nhận" : DONE_DAY;
+            if (g.SectTaskOpen && bot != null) { e.Auto = () => App.ToggleSect(); e.AutoOn = bot.SectRun; }
             r.Add(e);
 
             e = new Entry { Key = "letter", Name = "Đưa thư cho Dã Tẩu", Right = $"{Fmt.Num(g.DuaThuDone())}/{Fmt.Num(DuaThu.PER_DAY)}", RightCol = GOLD };
             if (!g.DuaThuOpen()) { e.Sub = "Dã Tẩu chưa tin bạn"; e.Dim = true; }
             else if (g.DuaThuTo() != null) { e.Sub = "Thư còn trong ngực áo"; e.Doing = true; }
             else e.Sub = g.DuaThuDone() >= DuaThu.PER_DAY ? DONE_DAY : "Chưa nhận";
+            // Đưa thư không có chế độ tự làm riêng: Auto là công tắc BotCfg.LetterJobs (auto đang bật thì rảnh tay đi đưa thư), như ở Cài đặt
+            if (g.DuaThuOpen() && c.Bot != null) { var cfg = c.Bot; e.Auto = () => cfg.LetterJobs = !cfg.LetterJobs; e.AutoOn = cfg.LetterJobs; e.AutoOnText = "Tắt"; }
             r.Add(e);
             // Võ Lâm Sứ Giả, Thương Hội (QuestsPanel.SuGia.cs)
             NgayDaily(g, r);
@@ -260,6 +285,17 @@ namespace LacKiem.Runtime.UI
             if (e.Sub != null) { var sb = Lbl(e.Sub, d.FSmall, e.SubCol ?? Theme.TX3); sb.style.whiteSpace = WhiteSpace.NoWrap; sb.style.overflow = Overflow.Hidden; sb.style.textOverflow = TextOverflow.Ellipsis; mid.Add(sb); }
             r.Add(mid);
             if (!string.IsNullOrEmpty(e.Right)) { var rt = Lbl(e.Right, d.FRight, e.RightCol ?? GOLD, true); rt.style.flexShrink = 0; rt.style.marginLeft = 8; rt.style.whiteSpace = WhiteSpace.NoWrap; r.Add(rt); }
+            if (e.Auto != null)
+            {
+                // Nút Auto cuối dòng: đang chạy thì nền đỏ sẫm, viền xanh, chữ Dừng (Tắt); bấm không chọn dòng (chặn sự kiện lan lên hàng)
+                var fn = e.Auto;
+                var ab = Btn(e.AutoOn ? e.AutoOnText : "Auto", () => { fn(); Host.Refresh(); }, e.AutoOn ? "#4a2420" : "#2d3a22", d.FSmall + 1);
+                ab.style.flexShrink = 0; ab.style.marginLeft = 10; ab.style.marginRight = 0; ab.style.minWidth = sheet ? 54 : 64; ab.style.height = Mathf.Round(d.Row * 0.62f);
+                ab.style.paddingTop = ab.style.paddingBottom = 0;
+                if (e.AutoOn) GearUi.Bd(ab, Theme.Col(Theme.OK));
+                ab.RegisterCallback<PointerDownEvent>(ev => ev.StopPropagation()); ab.RegisterCallback<PointerUpEvent>(ev => ev.StopPropagation());
+                r.Add(ab);
+            }
             if (e.Dim) r.style.opacity = 0.55f;
             var key = e.Key; int sub = SubOf[T_NV];
             r.AddManipulator(new Clickable(() => { if (SelOf[sub] == key) return; SelOf[sub] = key; toDetail = tall; Host.Refresh(); }));
@@ -293,6 +329,7 @@ namespace LacKiem.Runtime.UI
         Det Detail(Game g, string key)
         {
             if (key == "bounty") return BountyDet(g);
+            if (key == "killer") return KillerDet(g);
             if (key == "sect") return SectDet(g);
             if (key == "letter") return LetterDet(g);
             if (key == "sugia") return SgDet(g);
@@ -423,6 +460,24 @@ namespace LacKiem.Runtime.UI
                 f.Status = $"Đang bắt giặc hộ lần {Fmt.Num(nth)} hôm nay."; f.CanGo = !g.Dead; f.Go = go;
             }
             else { f.Status = $"{npcName} đang uống trà{(npc != null ? " ở " + MapName(npc.Map) : "")}, tới lấy lệnh truy nã quái."; f.CanGo = npc != null && !g.Dead; f.Go = go; }
+            return t;
+        }
+
+        /// <summary>
+        /// Truy nã sát thủ (dòng của tab Truy nã ở bảng theo dõi cũ, chuyển vào đây 31/12/2026): sát thủ đang truy và thời gian còn lại, giờ Bộ đầu
+        /// công bố; Tới nơi tới map của sát thủ hay về Bộ đầu trả. Nút Auto ở dòng danh sách đi một lượt (Bot.StartKiller)
+        /// </summary>
+        Det KillerDet(Game g)
+        {
+            var c = g.C; double st = g.StState; var sp = g.StPosNow; var npc = BountyNpc(g);
+            var t = new Det { Title = "Truy nã sát thủ", Giver = "Bộ đầu ở các thành" };
+            if (st >= 1) t.Steps.Add((st == 2 ? $"Đã hạ {g.StKillerName}" : $"Hạ {g.StKillerName} ở {sp?.MapName}", st == 2 ? 2 : 1, st == 1 ? Fmt.Dur(g.StLeft) : null));
+            t.Info = "Bộ đầu công bố truy nã sát thủ từ thứ Hai tới thứ Năm, 20:01 tới 23:59. Nút Auto ở dòng danh sách đi một lượt truy nã sát thủ rồi làm tiếp việc đang làm.";
+            var f = t.Foot;
+            if (c.Lvl < SatThu.LVL_MIN) { f.Status = $"Cần cấp {Fmt.Num(SatThu.LVL_MIN)}."; f.Tone = 2; }
+            else if (st == 2) { f.Status = $"Đã hạ {g.StKillerName}, về Bộ đầu trả."; f.Tone = 1; f.CanGo = npc != null && !g.Dead; if (npc != null) f.Go = () => App.GoNpcAt(npc.Id); }
+            else if (st == 1) { f.Status = $"{g.StKillerName} đang ở {sp?.MapName}, còn {Fmt.Dur(g.StLeft)}."; f.CanGo = sp != null && World.MAP[sp.Map] != null && !g.Dead; if (sp != null) f.Go = () => App.GoMob(sp.Map, null); }
+            else { f.Status = SatThu.KillerOpen(c.Epoch) ? "Bộ đầu đang công bố truy nã sát thủ." : "Chưa tới giờ Bộ đầu công bố truy nã sát thủ."; f.Tone = 3; }
             return t;
         }
 
