@@ -19,8 +19,8 @@ namespace LacKiem.Sim
         /// <summary>PcState của bộ não chung nếu a là bot chiến trường đã gắn bộ não; null nếu không</summary>
         PcState BfPs(Actor a) => Bf != null && bfBrain.Count > 0 && bfBrain.TryGetValue(a.Id, out var s) ? s : null;
 
-        /// <summary>Hạng đồ của bot chiến trường như bot giang hồ hiện thân (GhTier); giang hồ tắt thì theo chăm cày của hồ sơ</summary>
-        int BfTier(GhDef d) { var g = Gh.Count > 0 ? GhById(d.Id) : null; return g != null ? GhTier(g) : d.Grind >= DoSat.GRIND_TIER ? 1 : 0; }
+        /// <summary>Hạng đồ của bot chiến trường như bot giang hồ hiện thân (GhTier); giang hồ tắt thì theo hồ sơ (DoSat.ProfileTier)</summary>
+        int BfTier(GhDef d) { var g = Gh.Count > 0 ? GhById(d.Id) : null; return g != null ? GhTier(g) : DoSat.ProfileTier(d); }
 
         /// <summary>Tay nghề theo hồ sơ (như PcKnack của bot giang hồ: hiếu chiến, chăm cày, cấp)</summary>
         static double BfKnack(GhDef d, double lv) => Math.Min(1, 0.25 + 0.45 * d.War + 0.2 * d.Grind + Math.Min(0.1, lv / 900));
@@ -40,7 +40,7 @@ namespace LacKiem.Sim
             s.Kit = kit; bfBrain[a.Id] = ps;
             k.Dec = new Rng((uint)(a.Id * 15485863 + 0x6bf));
             // Buff Nga Mi theo cấp, hạng đồ của bot (Game.ChienTruong.NgaMi.cs, chủ dự án chốt 31/12/2026), đặt ở BfBrainLife
-            BfNmNew(a, tier);
+            BfNmNew(a, tier, c.Rebirth);
             BfBrainLife(a, mine);
         }
 

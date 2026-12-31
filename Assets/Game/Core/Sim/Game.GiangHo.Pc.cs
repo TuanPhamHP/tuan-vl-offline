@@ -264,12 +264,12 @@ namespace LacKiem.Sim
 
         /// <summary>
         /// Hạng đồ của bot giang hồ (FighterBuild.TIERS) [Đ]: quỹ giang hồ đã nâng đồ hai bậc hay cường hóa từ 6 là hạng cao nhất (như người chơi
-        /// chịu chơi), nâng một bậc hay rất chăm cày là hạng giữa, còn lại như người mới
+        /// chịu chơi), nâng một bậc là hạng giữa; hạng theo hồ sơ (DoSat.ProfileTier, chăm cày, hiếu chiến) cao hơn thì lấy hạng đó
         /// </summary>
         int GhTier(GhLive g)
         {
             var gs = g.S; double gear = gs?.Gear ?? 0, plus = gs?.Plus ?? 0;
-            return gear >= 2 || plus >= 6 ? 2 : gear >= 1 || g.Def.Grind >= DoSat.GRIND_TIER ? 1 : 0;
+            return Math.Max(gear >= 2 || plus >= 6 ? 2 : gear >= 1 ? 1 : 0, DoSat.ProfileTier(g.Def));
         }
 
         /// <summary>Nhân vật đầy đủ của bot (Chars.BuildFighter) ở cấp lv, hạng tier; cường hóa của quỹ giang hồ (GhBot.Plus) cao hơn thì giữ theo quỹ</summary>

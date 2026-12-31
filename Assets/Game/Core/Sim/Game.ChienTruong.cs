@@ -151,7 +151,8 @@ namespace LacKiem.Sim
             // não PK chung (Game.ChienTruong.Brain.cs); nhánh trống thì dựng kiểu cũ (BotChar) và đánh như cũ
             int tier = BfTier(d); bool brain = !string.IsNullOrEmpty(d.Branch);
             List<SkillDef> kit; Char c;
-            if (brain) { c = Chars.BuildFighter(new FighterSpec { Name = d.Name, Gender = d.Female ? "nu" : "nam", Sect = d.Sect, Branch = d.Branch, Lvl = lv, Tier = tier, Epoch = C.Epoch, Seed = GiangHo.Mix(GiangHo.Hash(d.Id), (uint)lv) }); kit = PcFarmKit(c); }
+            // Trùng sinh bằng người chơi (chủ dự án chốt 31/12/2026): cấp bám theo người chơi nên số lần trùng sinh cũng vậy, như người chơi thật cùng server
+            if (brain) { c = Chars.BuildFighter(new FighterSpec { Name = d.Name, Gender = d.Female ? "nu" : "nam", Sect = d.Sect, Branch = d.Branch, Lvl = lv, Rebirth = C.Rebirth, Tier = tier, Epoch = C.Epoch, Seed = GiangHo.Mix(GiangHo.Hash(d.Id), (uint)lv) }); kit = PcFarmKit(c); }
             else c = BotChar(b, lv, out kit);
             var st = Chars.CalcStats(c);
             var at = BfSpot(mine ? Bf.Side : Bf.Foe);

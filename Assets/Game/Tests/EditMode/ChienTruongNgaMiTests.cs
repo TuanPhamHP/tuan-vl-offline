@@ -50,6 +50,24 @@ namespace LacKiem.Tests
             Assert.IsTrue(lo.Buffs.All(b => b.Src == NgaMi.BOT_SRC && b.Good));
         }
 
+        /// <summary>
+        /// Chủ dự án chốt 31/12/2026: nhiều bot hạng cao hơn (DoSat.ProfileTier theo chăm cày, hiếu chiến; quỹ giang hồ nâng cao hơn thì theo quỹ) và
+        /// bot chiến trường trùng sinh bằng người chơi
+        /// </summary>
+        [Test]
+        public void HangTheoHoSoVaTrungSinhBangNguoiChoi()
+        {
+            var ds = GiangHo.ALL.Where(d => !string.IsNullOrEmpty(d.Branch)).ToList();
+            int t2 = ds.Count(d => DoSat.ProfileTier(d) == 2), t1 = ds.Count(d => DoSat.ProfileTier(d) == 1), t0 = ds.Count - t1 - t2;
+            Assert.That(t2, Is.InRange(ds.Count / 6, ds.Count / 3)); Assert.That(t1, Is.InRange(ds.Count / 4, ds.Count / 2)); Assert.Less(t0, ds.Count / 2);
+            var c = Chars.SimChar("Thử", BotConfig.DefaultBot()); c.Lvl = 80; c.Rebirth = 1; c.Sect = "vodang"; c.Branch = "daogia"; c.Side = Points.SIDE_TONG;
+            c.Skills = new JsMap<double> { [Skills.Basic("vodang", "daogia").Id] = 1 };
+            var g = new Game(c, 13); g.Enter(World.HubOf(ChienTruong.MAP)); g.Refresh();
+            Assert.IsTrue(g.EnterBattle(), g.BattleWhy());
+            var bots = g.Allies.Concat(g.Mobs.Where(m => m.Kind == "bf")).Select(a => g.PkMindOf(a)).Where(k => k != null).ToList();
+            Assert.Greater(bots.Count, 10); Assert.IsTrue(bots.All(k => k.Char.Rebirth == 1));
+        }
+
         [Test]
         public void HetBuffThiTuLamMoi()
         {

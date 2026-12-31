@@ -6,8 +6,14 @@ namespace LacKiem.Data
 {
     public static class DoSat
     {
-        /// <summary>Hạng đồ (FighterBuild.TIERS) của bot chưa được quỹ giang hồ nâng đồ: chăm cày từ GRIND_TIER thì hạng giữa</summary>
-        public const double GRIND_TIER = 0.7;
+        /// <summary>
+        /// Hạng đồ (FighterBuild.TIERS) theo hồ sơ, khi quỹ giang hồ chưa nâng đồ cao hơn: chăm cày cộng hiếu chiến từ TIER2_SUM là người chơi chịu
+        /// chơi (hạng cao nhất), chăm cày từ TIER1_GRIND hay hiếu chiến từ TIER1_WAR là người chơi thường, còn lại như người mới. Chủ dự án chốt
+        /// 31/12/2026 "nhiều bot hạng cao hơn": trước đó chỉ chăm cày từ 0,7 mới lên hạng giữa (72% bot ở hạng thấp nhất, hạng cao nhất chỉ nhờ
+        /// quỹ); nay theo 100 hồ sơ có khoảng 23% hạng cao nhất, 37% hạng giữa, 40% hạng thấp nhất [Đ: ngưỡng]
+        /// </summary>
+        public const double TIER1_GRIND = 0.5, TIER1_WAR = 0.6, TIER2_SUM = 1.2;
+        public static int ProfileTier(GhDef d) => d.Grind + d.War >= TIER2_SUM ? 2 : d.Grind >= TIER1_GRIND || d.War >= TIER1_WAR ? 1 : 0;
 
         /// <summary>
         /// Cân nhắc gây sự mỗi LOOK giây; chỉ gây sự khi máu từ READY_HP. Thế trận = (sinh lực hiệu dụng × sát thương mỗi giây) của mình chia của

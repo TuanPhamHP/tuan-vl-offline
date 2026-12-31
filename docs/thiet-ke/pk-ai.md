@@ -134,7 +134,7 @@ Mỗi bảng 5 nhân vật người chơi (Đạo Gia, Phật Gia, Ám Khí, Tà
 
 Chủ dự án chốt ngày 26/12/2026:
 
-1. Mọi số của `Data/DoSat.cs` và cách xếp hạng đồ bot `GhTier` (quỹ giang hồ nâng đồ hai bậc hay cường hóa từ 6 là hạng Liều Mạng, nâng một bậc hay chăm cày từ 0,7 là Kỳ Phùng, còn lại Luyện Tay Chân): giữ bản nháp.
+1. Mọi số của `Data/DoSat.cs` và cách xếp hạng đồ bot `GhTier` (quỹ giang hồ nâng đồ hai bậc hay cường hóa từ 6 là hạng Liều Mạng, nâng một bậc hay chăm cày từ 0,7 là Kỳ Phùng, còn lại Luyện Tay Chân): giữ bản nháp. Chủ dự án đổi ngày 31/12/2026 ("nhiều bot hạng cao hơn"): hạng theo hồ sơ `DoSat.ProfileTier` (chăm cày cộng hiếu chiến từ 1,2 là Liều Mạng, chăm cày từ 0,5 hay hiếu chiến từ 0,6 là Kỳ Phùng), quỹ nâng cao hơn thì theo quỹ; 100 hồ sơ ra khoảng 23% Liều Mạng, 37% Kỳ Phùng, 40% Luyện Tay Chân, trước đó 0%, 28%, 72% khi quỹ chưa nâng.
 2. Bot chỉ nhắm người chơi như hiện tại; đồng đội của người chơi làm thế trận xấu đi nhưng không bị bot nhắm riêng.
 3. Agent code tự viết câu gọi đồng bọn, câu bỏ chạy riêng của đồ sát (đã làm, `Data/DoSatTalk.cs`).
 4. Auto của người chơi ưu tiên đánh trả bot đang PK mình (đã làm, mục 4.1).
@@ -152,7 +152,7 @@ Còn tự quyết [Đ]:
 
 ### 5.1 Đã làm
 
-- **Bot hai phe là nhân vật đầy đủ.** Đồng đội phe ta (Kind "ally") và bot phe địch (Kind "bf") dựng bằng `Chars.BuildFighter` như bot giang hồ cùng cấp (hạng đồ `GhTier` của bot giang hồ cùng tên, giang hồ tắt thì theo chăm cày), mỗi con một `PkMind` và một `PcState` của bộ não chung (`Game.ChienTruong.Brain.cs`, `BfBrainNew`). Bot nhánh trống (không có) dựng như cũ.
+- **Bot hai phe là nhân vật đầy đủ.** Đồng đội phe ta (Kind "ally") và bot phe địch (Kind "bf") dựng bằng `Chars.BuildFighter` như bot giang hồ cùng cấp (từ 31/12/2026 trùng sinh bằng người chơi, có buff Nga Mi theo hạng: `buff-nga-mi.md` mục 9) (hạng đồ `GhTier` của bot giang hồ cùng tên, giang hồ tắt thì theo chăm cày), mỗi con một `PkMind` và một `PcState` của bộ não chung (`Game.ChienTruong.Brain.cs`, `BfBrainNew`). Bot nhánh trống (không có) dựng như cũ.
 - **Cùng bộ não cho hai phe.** Bộ não chung biết đứng về phe nào (`PkMind.Ally`): phe ta phát chiêu qua `AllyResolve` (đạn, vùng Friendly trúng kẻ địch trong Mobs; khúc đàn ngồi tấu thành vùng Friendly), né vùng, đạn và chiêu đang niệm của bot phe địch (`PcDodge(…, vsFoes)`), ra khỏi vùng của phe địch (`PkFoeZone`); phe địch phát chiêu qua `FoeResolve` nhắm đúng người (người chơi hay đồng đội). Phe ta bỏ gọi thú, bẫy (bản của người chơi ảo chỉ đánh được phe người chơi). Mỗi lần sống (vào trận, hồi sinh) có thân mới: bình đầy (6 bình theo cấp), khinh công, quan sát lại từ đầu; gục thì khúc đàn, thú, mục tiêu bỏ, hồi chiêu vẫn chạy.
 - **Vùng, đạn của địch trúng đồng đội**: đã có từ trước (`TickZones`, `TickProj`, `FoeResolve` ở chiến trường xét cả `Allies`); test `VungCuaDichTrungDongDoi` giữ luật này.
 - **Chiến thuật đội** (`Data/BfAi.cs`):

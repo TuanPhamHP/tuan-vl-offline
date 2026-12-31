@@ -13,18 +13,18 @@ namespace LacKiem.Sim
     {
         /// <summary>Nga Mi Phật gia dựng sẵn theo cấp và hạng: chỉ số, người tung tạm cho BuffAttr, Atk, các chiêu buff đã học đúng cấp</summary>
         sealed class BfNm { public Stats St; public Actor Src; public List<SkillDef> Skills; }
-        /// <summary>Nga Mi theo khóa cấp × 8 + hạng (dựng một lần mỗi phiên, nhiều bot cùng cấp, cùng hạng dùng chung)</summary>
+        /// <summary>Nga Mi theo khóa (trùng sinh × 1000 + cấp) × 8 + hạng (dựng một lần mỗi phiên, nhiều bot cùng cấp, cùng hạng dùng chung)</summary>
         readonly Dictionary<long, BfNm> bfNm = new Dictionary<long, BfNm>();
         /// <summary>Nga Mi buff của từng bot (theo Actor.Id) và số giây từ lần xét làm mới trước</summary>
         readonly Dictionary<double, BfNm> bfNmOf = new Dictionary<double, BfNm>();
         readonly Dictionary<double, double> bfNmAt = new Dictionary<double, double>();
 
-        /// <summary>Nga Mi Phật gia cấp lv, hạng tier như người chơi ảo cùng cấp, cùng hạng (trùng sinh 0)</summary>
-        BfNm BfNmBuild(double lv, int tier)
+        /// <summary>Nga Mi Phật gia cấp lv, trùng sinh rb, hạng tier như người chơi ảo cùng cấp, cùng hạng</summary>
+        BfNm BfNmBuild(double lv, int tier, double rb = 0)
         {
-            long key = (long)lv * 8 + tier;
+            long key = ((long)rb * 1000 + (long)lv) * 8 + tier;
             if (bfNm.TryGetValue(key, out var r)) return r;
-            var c = Chars.BuildFighter(new FighterSpec { Name = "Nga Mi", Gender = NgaMi.GENDER, Sect = NgaMi.SECT, Branch = NgaMi.BRANCH, Lvl = lv, Tier = tier, Epoch = C.Epoch, Seed = (uint)key ^ 0x4e4d });
+            var c = Chars.BuildFighter(new FighterSpec { Name = "Nga Mi", Gender = NgaMi.GENDER, Sect = NgaMi.SECT, Branch = NgaMi.BRANCH, Lvl = lv, Rebirth = rb, Tier = tier, Epoch = C.Epoch, Seed = (uint)key ^ 0x4e4d });
             var st = Chars.CalcStats(c); var list = new List<SkillDef>();
             foreach (var id in NgaMi.BUFFS)
             {
@@ -35,8 +35,8 @@ namespace LacKiem.Sim
             return bfNm[key] = new BfNm { St = st, Src = src, Skills = list };
         }
 
-        /// <summary>Gắn Nga Mi buff cho bot vừa dựng bộ não (BfBrainNew), theo cấp và hạng đồ của bot</summary>
-        void BfNmNew(Actor a, int tier) { bfNmOf[a.Id] = BfNmBuild(a.Lvl, tier); bfNmAt[a.Id] = 0; }
+        /// <summary>Gắn Nga Mi buff cho bot vừa dựng bộ não (BfBrainNew), theo cấp, trùng sinh và hạng đồ của bot</summary>
+        void BfNmNew(Actor a, int tier, double rb) { bfNmOf[a.Id] = BfNmBuild(a.Lvl, tier, rb); bfNmAt[a.Id] = 0; }
 
         /// <summary>Đặt mọi buff Nga Mi lên bot; đang đầy máu thì giữ đầy theo giới hạn sinh lực mới (Bất Diệt Tâm Pháp)</summary>
         void BfNmBuff(Actor a)
@@ -67,9 +67,9 @@ namespace LacKiem.Sim
         }
 
         /// <summary>Bộ buff Nga Mi mà bot cấp lv, hạng tier nhận (test, bộ đo đọc), kèm tổng độ mạnh theo cách so bản mạnh hơn của AddBuff</summary>
-        public (List<Buff> Buffs, double Pow) BfNmPreview(double lv, int tier)
+        public (List<Buff> Buffs, double Pow) BfNmPreview(double lv, int tier, double rb = 0)
         {
-            var n = BfNmBuild(lv, tier); var r = new List<Buff>(); double pow = 0;
+            var n = BfNmBuild(lv, tier, rb); var r = new List<Buff>(); double pow = 0;
             foreach (var sd in n.Skills) { var b = NmMake(sd, n.St, n.Src, NgaMi.BOT_SRC); r.Add(b); pow += BuffPow(b); }
             return (r, pow);
         }
