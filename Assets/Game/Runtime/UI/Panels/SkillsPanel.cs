@@ -245,6 +245,7 @@ namespace LacKiem.Runtime.UI
             }
             var hk = lv > 0 && !Nm ? g.KeyFor(s.Id) : null; if (hk != null) scroll.Add(UiB.Note($"Phím tắt {hk}", 12, "#ffd75a"));
             if (Nm) NmNote(s);
+            AssistNote(g, s, lv);
             // Chỉnh số liệu chiêu này (Game.JueNote): yếu quyết đang khảm ở cuốn đang mang (đợt MT2), dòng bộ châu, Chân Võ, dòng chỉnh chiêu của đồ
             var jn = lv > 0 && !Nm ? g.JueNote(s.Id) : null; if (jn != null) scroll.Add(UiB.Note("Chiêu đang được chỉnh bởi yếu quyết, đồ đang mặc, châu: " + jn + ".", 12, UiB.Good));
 
@@ -460,6 +461,23 @@ namespace LacKiem.Runtime.UI
                 }
             }
             if (rows > 0) scroll.Add(box);
+        }
+
+        /// <summary>
+        /// Dòng loại hỗ trợ của chiêu tăng sức (chủ dự án chốt 31/12/2026): hỗ trợ tấn công, phòng thủ theo Style1 của skills.txt (ThuongHai.AssistOf)
+        /// và thời gian duy trì sau khi nhân dòng thời gian hỗ trợ tăng của người tung (ThuongHai.BuffTimeK; tab Nga Mi buff đọc chỉ số của Nga Mi).
+        /// Chiêu tăng sức ngoài hai loại thì ghi dòng đó không kéo dài chiêu này
+        /// </summary>
+        void AssistNote(Game g, SkillDef s, double lv)
+        {
+            var b = Skills.At(s, Math.Max(1, lv))?.Buff ?? s.Buff; if (b == null || !(b.Dur > 0)) return;
+            int k = ThuongHai.AssistOf(s.Id);
+            if (k == 0) { scroll.Add(UiB.Note("Không thuộc hỗ trợ tấn công hay phòng thủ: dòng thời gian hỗ trợ tăng không kéo dài chiêu này.", 12, UiB.Dim)); return; }
+            var st = Nm ? g.NmStats() : g.Player?.St; double tk = ThuongHai.BuffTimeK(s, st);
+            string S(double x) => Js.Num(Math.Round(x * 10) / 10).Replace('.', ',');
+            string t = (k == 8 ? "Hỗ trợ tấn công" : "Hỗ trợ phòng thủ") + $" · duy trì {S(b.Dur)} giây";
+            if (tk > 1 + 1e-9) t += $" (+{S((tk - 1) * 100)}% → {S(b.Dur * tk)} giây)";
+            scroll.Add(UiB.Note(t, 12, tk > 1 + 1e-9 ? UiB.Good : UiB.Dim));
         }
 
         static List<string> MetaParts(SkillDef s0, double lv, Func<string, double> pts = null, Func<double, double, string> dmg = null)

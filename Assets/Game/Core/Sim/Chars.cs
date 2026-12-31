@@ -857,6 +857,10 @@ namespace LacKiem.Sim
             bool noi = Skills.DmgOf(c.Sect, c.Branch) == "noi";
             double K(int st) { int o = st * 5; return pk5 == null ? 0 : pk5[o] * str + pk5[o + 1] * dex + pk5[o + 2] * ene + pk5[o + 3] * vit + pk5[o + 4] * obs; }
             double kDmg = K(Skills.K_DMG);
+            // Thời gian hỗ trợ kéo dài theo tiềm năng (Ngọc Nữ Tâm Kinh 0,2% mỗi điểm Thân pháp): trị trạng thái JX2 là số phần trăm nguyên, bỏ
+            // phần lẻ như mô tả chiêu
+            double PctFloor(double x) => Math.Floor(x * 100 + 1e-9) / 100;
+            double kAtkBuffT = PctFloor(K(Skills.K_ATKBUFFT)), kDefBuffT = PctFloor(K(Skills.K_DEFBUFFT));
             double pAdd = (ex != null && !noi ? ex[0] * str * (1 + kmStr) + ex[1] * dex + ex[2] * obs : str * (1 + kmStr)) + iAtk + p.Dmg + kDmg + lin[L_PATK];
             double mAdd = (ex != null && noi ? ex[0] * ene * (1 + kmEne) + ex[1] * dex + ex[2] * obs : ene * (1 + kmEne)) + iAtk + p.Dmg + kDmg + lin[L_MATK];
             double pk = (1 + p.AtkP + p.PatkP) * PillK("patk"), mk = (1 + p.AtkP + p.MatkP) * PillK("matk");
@@ -904,7 +908,7 @@ namespace LacKiem.Sim
                 // Trần riêng của từng dòng (Attrs.CAPS chưa có các chỉ số này)
                 Thorns = Math.Min(0.5, p.Thorns + (tt ? Tt("thorns") : 0)), Pen = Math.Min(0.6, p.Pen), HalfDmg = Math.Min(0.5, p.HalfDmg), ManaCost = Math.Min(0.5, p.ManaCost),
                 ManaLeech = Math.Min(0.2, p.ManaLeech), KillHp = p.KillHp, KillMp = p.KillMp, NpcP = p.NpcP, IgnHalf = p.IgnHalf, BookAdd = p.BookAdd,
-                CritDef = p.CritDef, CritDRes = p.CritDRes + Math.Min(CAPS.CritDRes, cv(C_CRITDRES)), PhaDich = p.PhaDich, VoCu = p.VoCu, AtkBuffT = p.AtkBuffT, DefBuffT = p.DefBuffT,
+                CritDef = p.CritDef, CritDRes = p.CritDRes + Math.Min(CAPS.CritDRes, cv(C_CRITDRES)), PhaDich = p.PhaDich, VoCu = p.VoCu, AtkBuffT = p.AtkBuffT + kAtkBuffT, DefBuffT = p.DefBuffT + kDefBuffT,
                 IgnIgnDef = p.IgnIgnDef, Spatter = p.Spatter, IgnDodge = Math.Min(1, p.IgnDodge), Recover = Jx2Combat.HURT_FRAMES, FastRec = p.FastRec, RetrRate = p.RetrRate,
                 StaminaMax = Jx2Combat.STAMINA_BASE * (1 + p.StaminaP) + p.StaminaPt, Pts = PtsOf(a, str, dex, ene, vit, obs, attrCap),
                 EleAtk = eleAtk, EleDef = eleDef,

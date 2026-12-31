@@ -349,7 +349,7 @@ namespace LacKiem.Sim
             foreach (var kv in sd.BuffK)
             {
                 if (!Skills.SplitK(kv.Key, out int st, out int ai)) { HurtK(nb, sd.BuffK, kv.Key, kv.Value, src); DefOfK(nb, kv.Key, kv.Value, src); continue; }
-                double raw = kv.Value * PtsOf(src, Attrs.ATTR_IDS[ai]), v = st == Skills.K_HASTE || st == Skills.K_BURST || st == Skills.K_MAXDMG || st == Skills.K_ATKP || st == Skills.K_MPREGEN ? raw : Math.Floor(raw); if (!(v > 0)) continue;
+                double raw = kv.Value * PtsOf(src, Attrs.ATTR_IDS[ai]), v = Skills.PctK(st) ? raw : Math.Floor(raw); if (!(v > 0)) continue;
                 switch (st)
                 {
                     // Tốc đánh, tốc xuất chiêu, lực đánh phần trăm: trị trạng thái JX2 là số phần trăm nguyên, bỏ phần lẻ như mô tả chiêu (Liên

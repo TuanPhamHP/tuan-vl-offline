@@ -122,10 +122,13 @@ namespace LacKiem.Data
             return Js.Round(lo + (hi - lo) * Math.Max(0, Math.Min(1, roll)));
         }
 
-        /// <summary>Loại hiệu ứng game chưa có trong Jx2Attrs.MAGIC mà Kim Xà, châu đã quy theo engine: kéo dài hỗ trợ tấn công, phòng thủ, tấn công phạm vi</summary>
+        /// <summary>
+        /// Loại hiệu ứng game chưa có trong Jx2Attrs.MAGIC mà Kim Xà, châu đã quy theo engine: tấn công phạm vi (thời gian hỗ trợ tấn công, phòng
+        /// thủ đã vào Jx2Attrs.MAGIC ngày 31/12/2026)
+        /// </summary>
         static readonly Dictionary<string, string> ALIAS = new Dictionary<string, string>
         {
-            ["state_attack_buff_time"] = "atkBuffT", ["state_defence_buff_time"] = "defBuffT", ["state_spatter"] = "spatter",
+            ["state_spatter"] = "spatter",
         };
         /// <summary>
         /// Hiệu ứng có tác dụng của dòng r cấp n lăn roll, theo khóa chỉ số của game (lưu vào Item.Affix khi khảm; quẻ kép tính mỗi lần): trị số

@@ -411,7 +411,7 @@ Cột "Khóa game" theo `Assets/Game/Core/Data/Jx2Attrs.cs` bảng `MAGIC` (dòn
 | Chuyển hóa sát thương thành nội lực | `state_damage_to_mana` | `manaLeech` (trần 20%) | |
 | Giết địch hồi sinh lực, nội lực | `state_add_life/neili_immd` | `killHp`, `killMp` | Khớp |
 | Kinh nghiệm nhận | `state_inc_exp_gain` | `xpP` | Khớp |
-| Thời gian hỗ trợ tấn công, phòng thủ | `state_attack/defence_buff_time` | chỉ châu/Kim Xà (`atkBuffT`, `defBuffT`) | Đồ thường chưa có |
+| Thời gian hỗ trợ tấn công, phòng thủ | `state_attack/defence_buff_time` | `atkBuffT`, `defBuffT` trên mọi nguồn (đồ thường từ 31/12/2026, châu, Kim Xà, Bát Quái, Kinh mạch, Ngọc Nữ Tâm Kinh theo Thân pháp) | Khớp: trị bảng chia 10, nhân thời gian tăng sức Style1 8 và 10. Bộ não đồ chưa có cột trọng số nên auto coi là dòng chết |
 | Tấn công phạm vi | `state_spatter` | chỉ châu/Kim Xà | Đồ thường chưa có |
 | Đánh ngã đối phương | `state_retrusive_rate_add` | `retrRate` | |
 | Thể lực | `state_stamina_max_point/percent_add` | `staminaPt`, `staminaP` | Khớp |

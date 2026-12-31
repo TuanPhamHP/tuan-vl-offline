@@ -327,7 +327,9 @@ def passive_lines_cs(o):
 # Tâm pháp có trị số theo thuộc tính (JX2 damage_factor_a..e, mô tả "Hiệu quả liên quan đến Thân pháp"): a..e là % mỗi điểm thuộc tính,
 # lõi cộng hệ số × tổng thuộc tính (SkillDef.PassiveK, khóa "<chỉ số>.<tiềm năng>" như BuffK): lực đánh, điểm phòng, điểm chính xác
 PASSIVE_K = {'state_damage_point': 'dmg', 'state_weapondam_point_add': 'dmg', 'state_o_defence_point_add': 'pdef', 'state_i_defence_point_add': 'mdef',
-             'state_accuracy_point_increase': 'acc', 'state_burst_enhance_rate': 'burst', 'state_attack_speed_add': 'haste'}
+             'state_accuracy_point_increase': 'acc', 'state_burst_enhance_rate': 'burst', 'state_attack_speed_add': 'haste',
+             # thời gian hỗ trợ tấn công, phòng thủ kéo dài theo tiềm năng (Ngọc Nữ Tâm Kinh 0,2% mỗi điểm Thân pháp; chủ dự án 31/12/2026)
+             'state_attack_buff_time': 'atkbufft', 'state_defence_buff_time': 'defbufft'}
 
 
 def passive_k(s):
@@ -339,7 +341,7 @@ def passive_k(s):
             v = ends(x.get('damage_factor_' + k))
             if v and v[1]:
                 # tốc thi triển theo tiềm năng: a..e là phần trăm mỗi điểm (Võ Đang Kiếm Kinh 0,05% Thân pháp), lõi lưu phần (chia thêm 100)
-                sc = 10000 if f in ('haste', 'burst') else 100
+                sc = 10000 if f in ('haste', 'burst', 'atkbufft', 'defbufft') else 100
                 key = '%s.%s' % (f, J.ATTR_OF[k]); lo[key], hi[key] = lo.get(key, 0) + v[0] / sc, hi.get(key, 0) + v[1] / sc
     return lo, hi
 

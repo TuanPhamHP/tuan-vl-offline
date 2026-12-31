@@ -300,11 +300,14 @@ namespace LacKiem.Data
         public static JsMap<double> RatioOf(string sect, string branch) => Branch(sect, branch)?.Ratio ?? SECTS[sect].Ratio;
         public static List<string> SubOf(string sect, string branch) => Branch(sect, branch)?.Sub ?? SECTS[sect].Sub;
         /// <summary>Chỉ số của khóa hệ số theo thuộc tính (SkillDef.PassiveK, BuffK): điểm lực đánh, phòng ngoại, phòng nội, chính xác</summary>
-        public static readonly string[] K_STATS = { "dmg", "pdef", "mdef", "acc", "haste", "maxdmg", "atkp", "mpregen", "burst" };
+        public static readonly string[] K_STATS = { "dmg", "pdef", "mdef", "acc", "haste", "maxdmg", "atkp", "mpregen", "burst", "atkbufft", "defbufft" };
         /// <summary>K_HASTE: tốc thi triển (phần) mỗi điểm tiềm năng (JX2 state_burst_enhance_rate c: Võ Đang Kiếm Kinh 0,05% Thân pháp), trần theo Passive "hasteCap" của chiêu</summary>
         /// <summary>K_MAXDMG: tỉ lệ sát thương tối đa (phần) mỗi điểm tiềm năng (Thiên Hỏa Diễm Dương 0,01% Thân pháp), chỉ dùng cho tăng sức (BuffK)</summary>
         /// <summary>K_ATKP: lực đánh phần trăm mỗi điểm tiềm năng, kẹp trần theo khóa BuffK "atkp.cap" (Sát ý); K_MPREGEN: hồi nội lực mỗi giây (phần) mỗi điểm (Độ Nguyên Quyết)</summary>
-        public const int K_DMG = 0, K_PDEF = 1, K_MDEF = 2, K_ACC = 3, K_HASTE = 4, K_MAXDMG = 5, K_ATKP = 6, K_MPREGEN = 7, K_BURST = 8;
+        /// <summary>K_ATKBUFFT, K_DEFBUFFT: thời gian hỗ trợ tấn công, phòng thủ tăng (phần) mỗi điểm tiềm năng (Ngọc Nữ Tâm Kinh 0,2% Thân pháp), vào Stats.AtkBuffT, DefBuffT</summary>
+        public const int K_DMG = 0, K_PDEF = 1, K_MDEF = 2, K_ACC = 3, K_HASTE = 4, K_MAXDMG = 5, K_ATKP = 6, K_MPREGEN = 7, K_BURST = 8, K_ATKBUFFT = 9, K_DEFBUFFT = 10;
+        /// <summary>Khóa K_STATS lưu phần mỗi điểm (in "x% mỗi điểm", không làm tròn xuống thành điểm); còn lại là điểm mỗi điểm tiềm năng</summary>
+        public static bool PctK(int st) => st == K_HASTE || st == K_BURST || st == K_MAXDMG || st == K_ATKP || st == K_MPREGEN || st == K_ATKBUFFT || st == K_DEFBUFFT;
         /// <summary>
         /// Tách khóa "&lt;chỉ số&gt;.&lt;tiềm năng&gt;" thành chỉ số trong K_STATS và tiềm năng trong Attrs.ATTR_IDS, không cắt chuỗi (calcStats gọi
         /// rất nhiều); khóa lạ thì false
@@ -338,9 +341,12 @@ namespace LacKiem.Data
             double atk = k == (noi ? "noinang" : "coluc") ? (ex?[0] ?? 1) : k == "phanxa" ? (ex?[1] ?? 0) : k == "cambien" ? (ex?[2] ?? 0) : 0;
             if (atk > 0) parts.Add("mỗi điểm cộng " + N(atk) + " " + kind + (k == "phanxa" || k == "cambien" ? " nhờ tâm pháp của hệ" : ""));
             var hit = new List<string>();
-            // Cùng thứ tự K_STATS (dmg, pdef, mdef, acc, haste, maxdmg, atkp, mpregen, burst); trước chỉ có năm tên nên tâm pháp có khóa
-            // maxdmg, atkp, mpregen, burst làm bảng Nhân vật ném IndexOutOfRange (Văn Sức vòng D, 25/12/2026)
-            string[] what = { "sát thương", "ngoại phòng", "nội phòng", "chính xác", "tốc đánh", "sát thương tối đa", "công kích", "hồi nội lực", "tốc xuất chiêu" };
+            // Cùng thứ tự K_STATS (dmg, pdef, mdef, acc, haste, maxdmg, atkp, mpregen, burst, atkbufft, defbufft); trước chỉ có năm tên nên tâm
+            // pháp có khóa maxdmg, atkp, mpregen, burst làm bảng Nhân vật ném IndexOutOfRange (Văn Sức vòng D, 25/12/2026)
+            string[] what = { "sát thương", "ngoại phòng", "nội phòng", "chính xác", "tốc đánh", "sát thương tối đa", "công kích", "hồi nội lực", "tốc xuất chiêu",
+                "thời gian hỗ trợ tấn công", "thời gian hỗ trợ phòng thủ" };
+            // Khóa lưu phần (PctK) in phần trăm mỗi điểm: 0,002 là 0,2%, không làm tròn thành 0
+            string NK(int st, double x) => PctK(st) ? Js.Num(Math.Round(x * 10000) / 100).Replace('.', ',') + "%" : N(x);
             foreach (var s in Of(sect, branch))
             {
                 // Tâm pháp luôn có tác dụng, tăng sức chỉ khi đang vận: cộng theo thuộc tính lúc tung chiêu
@@ -348,7 +354,7 @@ namespace LacKiem.Data
                 {
                     if (map == null) continue;
                     foreach (var kv in map)
-                        if (SplitK(kv.Key, out int st, out int ai) && Attrs.ATTR_IDS[ai] == k && kv.Value > 0 && st < what.Length) parts.Add(s.Name + when + " cộng thêm " + N(kv.Value) + " " + what[st] + " mỗi điểm");
+                        if (SplitK(kv.Key, out int st, out int ai) && Attrs.ATTR_IDS[ai] == k && kv.Value > 0 && st < what.Length) parts.Add(s.Name + when + " cộng thêm " + NK(st, kv.Value) + " " + what[st] + " mỗi điểm");
                 }
                 var ak = s.Hi?.AttrK ?? s.AttrK; var dk = s.Hi?.DpsK ?? s.DpsK;
                 if ((ak != null && ak[k] > 0) || (dk != null && dk[k] > 0)) hit.Add(s.Name);

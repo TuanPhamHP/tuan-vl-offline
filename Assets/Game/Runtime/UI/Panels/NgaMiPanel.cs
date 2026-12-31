@@ -353,7 +353,7 @@ namespace LacKiem.Runtime.UI
             sc.Add(GearUi.Line("Ngoại công", Range(st.PatkMin, st.PatkMax))); sc.Add(GearUi.Line("Nội công", Range(st.MatkMin, st.MatkMax)));
             sc.Add(GearUi.Line("Ngoại phòng", Fmt.Num(st.Pdef))); sc.Add(GearUi.Line("Nội phòng", Fmt.Num(st.Mdef)));
             sc.Add(GearUi.Line("Chí mạng", GearUi.Pct(st.Crit))); sc.Add(GearUi.Line("Tốc xuất chiêu", "+" + GearUi.Pct(st.Burst)));
-            sc.Add(GearUi.Line("Kéo dài hỗ trợ tấn công", "+" + GearUi.Pct(st.AtkBuffT))); sc.Add(GearUi.Line("Kéo dài hỗ trợ phòng thủ", "+" + GearUi.Pct(st.DefBuffT)));
+            sc.Add(GearUi.Line("Thời gian hỗ trợ tấn công tăng", "+" + GearUi.Pct(st.AtkBuffT))); sc.Add(GearUi.Line("Thời gian hỗ trợ phòng thủ tăng", "+" + GearUi.Pct(st.DefBuffT)));
             if (st.Pts != null)
             {
                 var h = GearUi.SecHead("Tiềm năng (cả phần từ đồ)"); h.style.marginTop = 8; sc.Add(h);

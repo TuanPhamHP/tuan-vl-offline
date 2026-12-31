@@ -154,14 +154,15 @@ namespace LacKiem.Data
                 default: return null;
             }
         }
-        static readonly string[] K_WHAT = { "lực đánh", "ngoại phòng", "nội phòng", "chính xác", "tốc đánh (đòn thường)", "tỉ lệ sát thương tối đa", "lực đánh", "hồi nội lực mỗi giây", "tốc xuất chiêu" };
+        static readonly string[] K_WHAT = { "lực đánh", "ngoại phòng", "nội phòng", "chính xác", "tốc đánh (đòn thường)", "tỉ lệ sát thương tối đa", "lực đánh", "hồi nội lực mỗi giây", "tốc xuất chiêu",
+            "thời gian hỗ trợ tấn công", "thời gian hỗ trợ phòng thủ" };
         /// <summary>Các vế trị số theo thuộc tính (SkillDef.PassiveK, BuffK): "ngoại phòng cộng thêm 70% Dẻo Dai"</summary>
         public static List<string> KLines(JsMap<double> k)
         {
             var r = new List<string>(); if (k == null) return r;
             foreach (var kv in k)
                 if (kv.Value > 0 && Skills.SplitK(kv.Key, out int st, out int ai))
-                    r.Add(st == Skills.K_HASTE || st == Skills.K_BURST || st == Skills.K_MAXDMG || st == Skills.K_ATKP || st == Skills.K_MPREGEN ? $"{K_WHAT[st]} cộng thêm {Js.Num(Math.Round(kv.Value * 10000) / 100).Replace('.', ',')}% mỗi điểm {Attrs.ATTRS[Attrs.ATTR_IDS[ai]].Name}"
+                    r.Add(Skills.PctK(st) ? $"{K_WHAT[st]} cộng thêm {Js.Num(Math.Round(kv.Value * 10000) / 100).Replace('.', ',')}% mỗi điểm {Attrs.ATTRS[Attrs.ATTR_IDS[ai]].Name}"
                         : $"{K_WHAT[st]} cộng thêm {Pct(kv.Value)} {Attrs.ATTRS[Attrs.ATTR_IDS[ai]].Name}");
                 else if (kv.Value > 0) { var t = KLine(k, kv.Key, kv.Value); if (t != null) r.Add(t); }
             return r;

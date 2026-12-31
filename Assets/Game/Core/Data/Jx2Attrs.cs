@@ -237,6 +237,10 @@ namespace LacKiem.Data
             // Miễn dịch phá phòng (người bị đánh gieo trước, trúng thì đòn đó không bỏ qua phòng ngự, Game.Hit): dùng chung cho châu, Kim Xà, Uẩn Linh
             // chuyển sinh và đồ (13243, 14228); trước chỉ châu có (ThuongHai.ALIAS)
             ["state_ignore_ignore_defence"] = ("ignIgnDef", 1),
+            // Thời gian hỗ trợ tấn công, phòng thủ tăng (chủ dự án chốt 31/12/2026): dòng đồ thường 41, 42 (vũ khí), 292, 293, 13022, 13023 và
+            // dòng ghép (852, 13012, 13325, 13581, 13705); trước chỉ châu, Kim Xà, Bát Quái, Kinh mạch có. Người tung đọc khi đặt tăng sức có
+            // Style1 8 (tấn công), 10 (phòng thủ) theo skills.txt (ThuongHai.BuffTimeK)
+            ["state_attack_buff_time"] = ("atkBuffT", 1), ["state_defence_buff_time"] = ("defBuffT", 1),
         };
         /// <summary>Khóa chỉ số của game và hệ số của một loại hiệu ứng JX2 (MAGIC); false là loại chưa có tác dụng</summary>
         public static bool MagicKey(string magic, out string key, out double m)
@@ -362,7 +366,8 @@ namespace LacKiem.Data
             ["staminaPt"] = R("Thể lực tối đa", false), ["staminaP"] = R("Thể lực tối đa", true),
             ["retrRate"] = R("Đánh ngã đối phương", true), ["fastRec"] = R("Giảm thời gian trúng thương", true),
             ["tierP"] = R("Xác suất xuất chiêu", true), ["ignDodge"] = R("Bỏ qua né tránh đối phương", true),
-            ["atkBuffT"] = D("Hỗ trợ tấn công kéo dài", true, l => 0), ["defBuffT"] = D("Hỗ trợ phòng thủ kéo dài", true, l => 0),
+            // Thời gian hỗ trợ tấn công, phòng thủ tăng: dòng đồ thường lấy đúng trị bảng chia RAW_DIV như châu, Kim Xà (dòng 41 cấp 1 là 5%)
+            ["atkBuffT"] = R("Thời gian hỗ trợ tấn công tăng", true), ["defBuffT"] = R("Thời gian hỗ trợ phòng thủ tăng", true),
             ["spatter"] = D("Tấn công phạm vi", true, l => 0),
             ["phaDich"] = D("Điểm Phá Địch", false, l => 0), ["voCu"] = D("Điểm Vô Cụ", false, l => 0),
             ["critDef"] = D("Phòng thủ bạo kích", true, l => 0), ["critDRes"] = D("Giảm sát thương bạo kích", true, l => 0),
