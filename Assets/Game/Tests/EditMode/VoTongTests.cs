@@ -190,6 +190,31 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void VoAnhCuocMoCuaSo5GiayChoVoAnhDaiTu()
+        {
+            // Chủ dự án chốt 31/12/2026: Vô Ảnh Cước đá xong có 5 giây để tung tiếp Vô Ảnh Cước hay Đại Tu Di Chưởng; tung trong 5 giây thì dứt đòn
+            // lại có 5 giây mới, quá 5 giây thì phải đi lại chuỗi từ đầu (trước đây cửa sổ chỉ tính từ Vi Đà, Văn Thù nên không đá tiếp được)
+            var g = VoTong(); var p = g.Player;
+            UseDone(g, "jx34");
+            var t = g.Mobs.Find(m => m.Def.Id == "honhan"); g.Mobs.RemoveAll(m => m != t); t.X = p.X + 1; t.Y = p.Y; t.Path.Clear();
+            Assert.AreEqual(5, Skills.SKILL["jx42"].Link, "Vô Ảnh Cước mở 5 giây");
+            Assert.AreEqual("ok", g.Cast("jx36", t)); Idle(g);
+            Assert.AreEqual("ok", g.Cast("jx39", t)); Idle(g);
+            Assert.AreEqual("ok", g.Cast("jx42", t)); Idle(g);
+            Assert.AreEqual("ok", g.CanCast("jx42"), "sau Vô Ảnh Cước tung tiếp được Vô Ảnh Cước");
+            Assert.AreEqual("ok", g.CanCast("jx41"), "sau Vô Ảnh Cước tung được Đại Tu Di Chưởng");
+            Run(g, 4.5); Assert.AreEqual("ok", g.CanCast("jx42"), "còn trong 5 giây");
+            // Đá tiếp trong cửa sổ: dứt đòn lại có đủ 5 giây
+            Assert.AreEqual("ok", g.Cast("jx42", t)); Idle(g);
+            // Nạp lại ô (Thất Bảo cấp 10 chỉ 10 ô, chuỗi vừa tiêu 9) để chỉ còn xét cửa sổ
+            typeof(Game).GetMethod("SetQi", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Invoke(g, new object[] { g.QiMax });
+            Assert.AreEqual(5, g.ChainWin, 1e-9); Run(g, 4.5); Assert.AreEqual("ok", g.CanCast("jx42"), $"cửa sổ làm mới sau cú đá thứ hai (ô {g.Qi}/{g.QiMax}, còn {g.ChainT:0.00} giây)");
+            // Quá 5 giây không tung thì lỡ nhịp, phải đi lại từ La Hán Quyền, Ca Diệp Thối
+            Run(g, 1); Assert.AreEqual("chain", g.CanCast("jx42")); Assert.AreEqual("chain", g.CanCast("jx41"));
+            Assert.IsTrue(g.ChainLapsed(Skills.SKILL["jx42"]), "báo lỡ nhịp");
+        }
+
+        [Test]
         public void DoiMapGiuOTuKhi()
         {
             var g = VoTong(); Assert.AreEqual("ok", g.Cast("jx34")); Idle(g); double q = g.Qi; Assert.Greater(q, 0);

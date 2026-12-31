@@ -51,7 +51,8 @@ namespace LacKiem.Sim
             var g = PkGather(s); if (g == null || km == null) return null;
             SkillDef K(string id) { foreach (var k in s.Kit) if (k.Id == id && s.Cds[k.Id] <= 0 && m.Mp >= FoeMp(m, k) && PkQiOk(km, k)) return k; return null; }
             var hue = K("jx37"); if (hue != null && km.Qi >= 4 && !m.Buffs.Exists(b => b.Id == "jx37")) return hue;
-            if (km.ChainT > 0 && km.ChainTier >= 1 && km.ChainTier < 3) { int i = (int)km.ChainTier; var n = K(DQ_FIST[i]) ?? K(DQ_KICK[i]); if (n != null) return n; }
+            // Sau Vô Ảnh Cước (tầng 3) cửa sổ 5 giây cho Vô Ảnh Cước, Đại Tu Di Chưởng như người chơi (PkQiOk xét SkillDef.After)
+            if (km.ChainT > 0 && km.ChainTier >= 1 && km.ChainTier <= 3) { int i = Math.Min(2, (int)km.ChainTier); var n = K(DQ_FIST[i]) ?? K(DQ_KICK[i]); if (n != null) return n; }
             // Ngoài cửa sổ nối: đủ ô cho cả chuỗi (1 + 2 + 2) mới mở; thiếu thì vận trước khi đối thủ còn ở xa hay đang dính khống chế
             if (km.Qi < Math.Min(5, PkQiMax(km, s)) && (dist > 3.5 || HeldLeft(t) > 0.8) && s.Cds[g.Id] <= 0 && m.Mp >= FoeMp(m, g)) return g;
             var first = K(DQ_FIST[0]) ?? K(DQ_KICK[0]); if (first != null) return first;

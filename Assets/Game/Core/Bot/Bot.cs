@@ -1310,10 +1310,11 @@ namespace LacKiem.Bot
             DauHon(t);
             if (ok("jx44") && d < 3 && SkOk(Skills.At(Skills.SKILL["jx44"], g.SkillLv("jx44")), near, t.Def.Boss == true || t.Elite == true)) { g.Attack(t.Id, "jx44"); return; }
             var plan = near >= 2 ? QI_KICK : QI_FIST; var alt = near >= 2 ? QI_FIST : QI_KICK;
-            // Đang trong cửa sổ nối chiêu: lên tầng kế, ưu tiên đường đang đi, không được thì nối chéo (CanCast xét SkillDef.After)
-            if (g.ChainT > 0 && g.ChainTier >= 1 && g.ChainTier < 3)
+            // Đang trong cửa sổ nối chiêu: lên tầng kế, ưu tiên đường đang đi, không được thì nối chéo (CanCast xét SkillDef.After). Sau Vô Ảnh
+            // Cước (tầng 3) cửa sổ 5 giây cho Vô Ảnh Cước, Đại Tu Di Chưởng nên đánh tiếp tầng 3; sau Đại Tu Di thì không nối được, mở lại chuỗi
+            if (g.ChainT > 0 && g.ChainTier >= 1 && g.ChainTier <= 3)
             {
-                int i = (int)g.ChainTier;
+                int i = Math.Min(2, (int)g.ChainTier);
                 if (ok(plan[i])) { g.Attack(t.Id, plan[i], true, plan[0]); return; }
                 if (ok(alt[i])) { g.Attack(t.Id, alt[i], true, plan[0]); return; }
             }
