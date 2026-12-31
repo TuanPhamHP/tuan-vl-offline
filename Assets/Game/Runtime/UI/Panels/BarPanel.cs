@@ -184,6 +184,8 @@ namespace LacKiem.Runtime.UI
                 if (s != null) { n.style.position = Position.Absolute; n.style.right = round ? 12 : 4; n.style.bottom = 1; }
                 n.style.unityTextOutlineWidth = 0.3f; n.style.unityTextOutlineColor = Color.black; e.Add(n);
             }
+            // Chạm ô chiêu bên trái để đặt, chạm ô số bên phải để chọn hay bỏ (f02501ef xóa nhầm dòng này, ô chiêu không nhận chạm)
+            e.RegisterCallback<PointerUpEvent>(ev => fn());
             return e;
         }
     }
