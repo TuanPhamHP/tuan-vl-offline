@@ -15,7 +15,7 @@ w=rd(R+'Art/_Example/npc/mockup/hoi-thoai-npc.html')
 I={k:uri(UI+k+'.png',w=128) for k in 'dong mac bo ngu_cac'.split()}; I['canh']=re.search('"canh": "(data:[^"]+)"',w)[1]
 uri_canh=lambda:I['canh']
 head=lambda t,css:f'<!doctype html><html lang="vi"><meta charset="utf-8"><title>{t}</title><style>{font}{css}</style><body>'
-js=rd(H+'chu.js')+f'const K={json.dumps({i:uri(H+"../khung/goc2x/khung_%d.png"%i,q=92) for i in range(1,6)})};'+rd(H+'ten.js')
+js=rd(H+'chu.js')+f'const K={json.dumps({i:uri(H+"../khung/goc2x/khung_%d.png"%i,q=92) for i in range(1,6)})};const V='+rd(H+'khung.json')+';'+rd(H+'ten.js')
 open(H+'../mockup/bang-danh-hieu.html','w',encoding='utf8').write(head('Bảng Danh hiệu',rd(H+'bang.css'))+f'<script>const I={json.dumps(I)};{js}{rd(H+"bang.js")}</script>')
 K={k:uri(G+'ve_'+k+'.png',w=512) for k in('co_a','tuyet','daxam')}; K.update({k:uri(UI+k+'.png',w=128) for k in 'tiem_nang chi_so danh_vong van_suc ngoai_trang luyen_ky mac'.split()}); K['canh']=uri_canh(); K['pho']=uri(R+'Art/_Example/thanh-ve-tay/mockup/ghep-thu.png',(560,330,1100,650)); K['nv']=uri(R+'Art/_Example/hud/icon/nhan_vat.png')
 open(H+'../mockup/khung.html','w',encoding='utf8').write(head('Nền khung danh hiệu',rd(H+'khung.css'))+f'<script>const I={json.dumps(K)};{js}{rd(H+"khung.js")}</script>')
