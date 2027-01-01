@@ -36,21 +36,28 @@ namespace LacKiem.Tests
             Assert.IsTrue(NangDong.Task(NangDong.CHAT).Need == 1 && NangDong.Task(NangDong.CHAT).Pts == 15, "chat một lần");
             Assert.IsTrue(NangDong.Task(NangDong.PHAN_GIAI).Need == 3 && NangDong.Task(NangDong.PHAN_GIAI).Pts == 10, "phân giải trang bị");
             Assert.IsTrue(NangDong.OLD_TASKS.All(id => NangDong.Task(id) == null), "việc đã bỏ không còn trong bảng");
-            CollectionAssert.AreEqual(new double[] { 50000, 50000, 50000, 50000, 0 }, NangDong.DAY.Select(d => d.XpMin).ToArray(), "kinh nghiệm tối thiểu mốc ngày");
-            Assert.IsTrue(NangDong.WEEK.All(d => d.XpMin == 75000), "kinh nghiệm tối thiểu mốc tuần");
+            // Chủ dự án chốt 01/01/2027: kinh nghiệm bốn mốc ngày đầu nhân 4, mốc ngày 200 thêm 10.000 × cấp, mốc tuần nhân 3 (mốc 1.400 nhân 5);
+            // mức tối thiểu nhân cùng hệ số; mỗi mốc ngày thêm 2%, mỗi mốc tuần thêm 8% kinh nghiệm lên cấp
+            CollectionAssert.AreEqual(new double[] { 1200, 2000, 3200, 4800, 10000 }, NangDong.DAY.Select(d => d.XpPerLvl).ToArray(), "kinh nghiệm × cấp mốc ngày");
+            CollectionAssert.AreEqual(new double[] { 3000, 4500, 6000, 9000, 12000, 30000 }, NangDong.WEEK.Select(d => d.XpPerLvl).ToArray(), "kinh nghiệm × cấp mốc tuần");
+            CollectionAssert.AreEqual(new double[] { 200000, 200000, 200000, 200000, 0 }, NangDong.DAY.Select(d => d.XpMin).ToArray(), "kinh nghiệm tối thiểu mốc ngày");
+            CollectionAssert.AreEqual(new double[] { 225000, 225000, 225000, 225000, 225000, 375000 }, NangDong.WEEK.Select(d => d.XpMin).ToArray(), "kinh nghiệm tối thiểu mốc tuần");
+            Assert.IsTrue(NangDong.DAY.All(d => d.XpPct == 2) && NangDong.WEEK.All(d => d.XpPct == 8), "phần trăm kinh nghiệm lên cấp mỗi mốc");
             CollectionAssert.AreEqual(new double[] { 20, 40, 70, 100, 200 }, NangDong.DAY.Select(d => d.At).ToArray());
             CollectionAssert.AreEqual(new double[] { 1, 2, 2, 3, 3 }, NangDong.DAY.Select(d => d.Fame).ToArray(), "danh vọng mốc ngày");
             CollectionAssert.AreEqual(new double[] { 1, 1, 1, 2, 3 }, NangDong.DAY.Select(d => d.Sumon).ToArray(), "sư môn mốc ngày");
             var d200 = NangDong.DAY[4];
-            Assert.IsTrue(d200.XpPerLvl == 0 && d200.LsK == 600 && d200.LsT == 36 && d200.Nk == 180 && d200.TuVi == 300, "mốc 200 điểm (linh thạch khóa và linh thạch nhân 3 ngày 29/12/2026, nhân 2 ngày 30/12/2026)");
+            Assert.IsTrue(d200.XpPerLvl == 10000 && d200.LsK == 600 && d200.LsT == 36 && d200.Nk == 180 && d200.TuVi == 300, "mốc 200 điểm (linh thạch khóa và linh thạch nhân 3 ngày 29/12/2026, nhân 2 ngày 30/12/2026)");
             // Chủ dự án 27/12/2026: mỗi mốc thêm 1 linh thạch, hộp nguyên liệu sự kiện cả ngày 200, Điểm Tiếu Y cả ngày 30. Chủ dự án chốt
             // 29/12/2026: linh thạch khóa và linh thạch nhân 3 (trước là 10, 15, 20, 30, 100 và 1, 1, 2, 3, 6); chủ dự án chốt 30/12/2026 nhân 2 lần nữa
             CollectionAssert.AreEqual(new double[] { 60, 90, 120, 180, 600 }, NangDong.DAY.Select(d => d.LsK).ToArray(), "linh thạch khóa mốc ngày");
             CollectionAssert.AreEqual(new double[] { 6, 6, 12, 18, 36 }, NangDong.DAY.Select(d => d.LsT).ToArray(), "linh thạch mốc ngày");
             Assert.AreEqual(1050, NangDong.DAY.Sum(d => d.LsK), "cả ngày 1.050 linh thạch khóa"); Assert.AreEqual(78, NangDong.DAY.Sum(d => d.LsT), "cả ngày 78 linh thạch");
-            CollectionAssert.AreEqual(new double[] { 20, 30, 40, 50, 60 }, NangDong.DAY.Select(d => d.Boxes).ToArray(), "hộp nguyên liệu mốc ngày");
-            Assert.AreEqual(200, NangDong.DAY.Sum(d => d.Boxes)); Assert.AreEqual(30, NangDong.DAY.Sum(d => d.TieuY), "Điểm Tiếu Y cả ngày");
-            Assert.IsTrue(NangDong.WEEK.All(d => d.Boxes == 0 && d.TieuY == 0), "mốc tuần không đổi");
+            // Chủ dự án chốt 01/01/2027: hộp mốc ngày nhân 2 (trước là 20, 30, 40, 50, 60), mốc tuần thêm 100 mỗi mốc, mốc 700 là 150, mốc 1.400 là 450
+            CollectionAssert.AreEqual(new double[] { 40, 60, 80, 100, 120 }, NangDong.DAY.Select(d => d.Boxes).ToArray(), "hộp nguyên liệu mốc ngày");
+            Assert.AreEqual(400, NangDong.DAY.Sum(d => d.Boxes)); Assert.AreEqual(30, NangDong.DAY.Sum(d => d.TieuY), "Điểm Tiếu Y cả ngày");
+            CollectionAssert.AreEqual(new double[] { 100, 100, 100, 100, 150, 450 }, NangDong.WEEK.Select(d => d.Boxes).ToArray(), "hộp nguyên liệu mốc tuần");
+            Assert.IsTrue(NangDong.WEEK.All(d => d.TieuY == 0), "mốc tuần không có Điểm Tiếu Y");
             // Chủ dự án chốt 30/12/2026: Túi Quà Võ Lâm 2, 2, 3, 3, 5 ở mốc ngày, mốc tuần không có
             CollectionAssert.AreEqual(new double[] { 2, 2, 3, 3, 5 }, NangDong.DAY.Select(d => d.Tq).ToArray(), "Túi Quà Võ Lâm mốc ngày");
             Assert.IsTrue(NangDong.WEEK.All(d => d.Tq == 0), "mốc tuần không có Túi Quà Võ Lâm");
@@ -90,13 +97,13 @@ namespace LacKiem.Tests
             g.NdTestAdd(NangDong.SUMON); Assert.AreEqual(30, g.NdPoints(), "việc đã xong không cộng thêm");
             // Mốc 20 chờ nhận: nhận được một lần, đúng thưởng
             Assert.AreEqual(NangDong.READY, g.NdState(false, 0)); Assert.AreEqual(1, g.NdReady());
-            Assert.AreEqual(50000, g.NdXp(NangDong.DAY[0]), "300 × cấp 20 dưới mức tối thiểu 50.000");
+            Assert.AreEqual(200000 + Pct(g, 2), g.NdXp(NangDong.DAY[0]), "1.200 × cấp 20 dưới mức tối thiểu 200.000, cộng 2% kinh nghiệm lên cấp");
             double fame = c.Fame, box0 = g.GoodsHave(SuKienThang.HOP, false), seed0 = g.GoodsHave(Welfare.SEED_NHO, true), tq0 = g.TqHave(); Assert.IsTrue(g.NdClaim(false, 0));
             Assert.AreEqual(tq0 + 2, g.TqHave(), "mốc 20: 2 Túi Quà Võ Lâm (30/12/2026)");
             Assert.AreEqual(60, c.LsK, "mốc 20: 60 linh thạch khóa (30/12/2026)"); Assert.AreEqual(fame + 1, c.Fame);
             Assert.AreEqual(6, c.LsT, "mốc 20: 6 linh thạch (30/12/2026)"); Assert.AreEqual(3, c.Mats[ThoiTrang.K_PTS], "3 Điểm Tiếu Y");
             Assert.AreEqual(seed0 + 2, g.GoodsHave(Welfare.SEED_NHO, true), "mốc 20: 2 hạt Bồ Đề Bình Dân khóa (29/12/2026)");
-            Assert.AreEqual(box0 + 20, g.GoodsHave(SuKienThang.HOP, false), "20 hộp nguyên liệu sự kiện, không nhân ba");
+            Assert.AreEqual(box0 + 40, g.GoodsHave(SuKienThang.HOP, false), "40 hộp nguyên liệu sự kiện, không nhân ba");
             Assert.AreEqual(NangDong.CLAIMED, g.NdState(false, 0)); Assert.IsFalse(g.NdClaim(false, 0), "nhận lần hai");
             Assert.IsFalse(g.NdClaim(false, 1), "chưa đủ 40 điểm");
             // Qua ngày: tiến độ, điểm ngày, mốc ngày về 0; điểm tuần giữ
@@ -113,8 +120,9 @@ namespace LacKiem.Tests
         public void MocTuanCoRuongVaMoRuong()
         {
             var g = NewGame(); var c = g.C; c.Mats[NangDong.K_WEEK] = NangDong.WeekOf(Economy.DayOf(c.Epoch)); c.Mats[NangDong.K_WPTS] = 1400;
-            double fame0 = c.Fame, sumon0 = g.Sumon.Pts;
+            double fame0 = c.Fame, sumon0 = g.Sumon.Pts, box0 = g.GoodsHave(SuKienThang.HOP, false);
             for (int i = 0; i < NangDong.WEEK.Length; i++) Assert.IsTrue(g.NdClaim(true, i), "mốc tuần " + i);
+            Assert.AreEqual(box0 + 1000, g.GoodsHave(SuKienThang.HOP, false), "hộp nguyên liệu sáu mốc tuần (01/01/2027)");
             // Sáu mốc tuần (chủ dự án chốt 29/12/2026, linh thạch nhân 2 ngày 30/12/2026): 3.000 linh thạch khóa, 120 linh thạch, 48 danh vọng, 48 điểm sư môn
             Assert.AreEqual(3000, c.LsK, "linh thạch khóa sáu mốc tuần"); Assert.AreEqual(120, c.LsT, "linh thạch sáu mốc tuần");
             Assert.AreEqual(fame0 + 48, c.Fame, "danh vọng sáu mốc tuần"); Assert.AreEqual(sumon0 + 48, g.Sumon.Pts, "điểm sư môn sáu mốc tuần");
@@ -138,22 +146,27 @@ namespace LacKiem.Tests
         public void KinhNghiemToiThieuCuaMoc()
         {
             var g = NewGame();
-            Assert.AreEqual(50000, g.NdXp(NangDong.DAY[3]), "1.200 × cấp 20 = 24.000, lấy mức tối thiểu ngày");
-            Assert.AreEqual(0, g.NdXp(NangDong.DAY[4]), "mốc 200 điểm không có kinh nghiệm");
-            Assert.AreEqual(75000, g.NdXp(NangDong.WEEK[0]), "1.000 × cấp 20 = 20.000, lấy mức tối thiểu tuần");
-            Assert.AreEqual(120000, g.NdXp(NangDong.WEEK[5]), "6.000 × cấp 20 trên mức tối thiểu thì giữ cách tính");
+            Assert.AreEqual(200000 + Pct(g, 2), g.NdXp(NangDong.DAY[3]), "4.800 × cấp 20 = 96.000, lấy mức tối thiểu ngày, cộng 2% kinh nghiệm lên cấp");
+            Assert.AreEqual(200000 + Pct(g, 2), g.NdXp(NangDong.DAY[4]), "mốc 200 điểm: 10.000 × cấp, không có mức tối thiểu");
+            Assert.AreEqual(225000 + Pct(g, 8), g.NdXp(NangDong.WEEK[0]), "3.000 × cấp 20 = 60.000, lấy mức tối thiểu tuần, cộng 8%");
+            Assert.AreEqual(600000 + Pct(g, 8), g.NdXp(NangDong.WEEK[5]), "30.000 × cấp 20 trên mức tối thiểu 375.000 thì giữ cách tính");
+            Assert.Greater(Pct(g, 8), 0);
             g.C.Lvl = 59;
-            Assert.AreEqual(70800, g.NdXp(NangDong.DAY[3]), "1.200 × cấp 59, chưa nhân hệ số theo cấp");
-            // Hệ số theo cấp (chủ dự án 28/12/2026): 60–79 nhân 3, 80–99 nhân 5, 100–125 nhân 7, nhân sau khi lấy mức tối thiểu
+            Assert.AreEqual(283200 + Pct(g, 2), g.NdXp(NangDong.DAY[3]), "4.800 × cấp 59, chưa nhân hệ số theo cấp");
+            // Hệ số theo cấp (chủ dự án 28/12/2026): 60–79 nhân 3, 80–99 nhân 5, 100–125 nhân 7, nhân sau khi lấy mức tối thiểu; phần trăm kinh
+            // nghiệm lên cấp không nhân hệ số này
             g.C.Lvl = 60;
-            Assert.AreEqual(72000 * 3, g.NdXp(NangDong.DAY[3]), "1.200 × cấp 60, nhân 3");
-            Assert.AreEqual(75000 * 3, g.NdXp(NangDong.WEEK[0]), "1.000 × cấp 60 = 60.000 dưới mức tối thiểu tuần, mức tối thiểu nhân 3");
+            Assert.AreEqual(288000 * 3 + Pct(g, 2), g.NdXp(NangDong.DAY[3]), "4.800 × cấp 60, nhân 3");
+            Assert.AreEqual(225000 * 3 + Pct(g, 8), g.NdXp(NangDong.WEEK[0]), "3.000 × cấp 60 = 180.000 dưới mức tối thiểu tuần, mức tối thiểu nhân 3");
             g.C.Lvl = 80;
-            Assert.AreEqual(96000 * 5, g.NdXp(NangDong.DAY[3]), "1.200 × cấp 80, nhân 5");
+            Assert.AreEqual(384000 * 5 + Pct(g, 2), g.NdXp(NangDong.DAY[3]), "4.800 × cấp 80, nhân 5");
             g.C.Lvl = 100;
-            Assert.AreEqual(600000 * 7, g.NdXp(NangDong.WEEK[5]), "6.000 × cấp 100, nhân 7");
+            Assert.AreEqual(3000000 * 7 + Pct(g, 8), g.NdXp(NangDong.WEEK[5]), "30.000 × cấp 100, nhân 7");
             g.C.Lvl = 125; Assert.AreEqual(0, g.NdXp(NangDong.WEEK[5]), "cấp tối đa không có kinh nghiệm");
         }
+
+        /// <summary>pct% kinh nghiệm lên cấp của cấp đang đứng, làm tròn như Game.NdXp</summary>
+        static double Pct(Game g, double pct) => Js.Round(World.XpNeed(g.C.Lvl, g.C.Rebirth) * pct / 100);
 
         [Test]
         public void ChatPhanGiaiThamTieuTheGioi()

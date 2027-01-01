@@ -20,6 +20,8 @@ namespace LacKiem.Data
     public sealed class NdGift
     {
         public double At, XpPerLvl, XpMin, LsK, LsT, Nk, Fame, Sumon, TuVi, RuongTg, RuongNc;
+        /// <summary>Phần trăm kinh nghiệm lên cấp của cấp đang đứng (World.XpNeed), cộng ngoài phần hệ số × cấp (chủ dự án 01/01/2027)</summary>
+        public double XpPct;
         /// <summary>Hộp nguyên liệu sự kiện (Hộp Quà Sự Kiện, không khóa) và Điểm Tiếu Y của tủ áo (chủ dự án 27/12/2026)</summary>
         public double Boxes, TieuY;
         /// <summary>Túi Quà Võ Lâm (không khóa, qua trần ngày của túi; chủ dự án chốt 30/12/2026)</summary>
@@ -70,8 +72,14 @@ namespace LacKiem.Data
             new NdTask { Id = KILL_ANY, Name = "Diệt quái (cấp nào cũng được)", Need = 500, Pts = 10 },
         };
 
-        /// <summary>Kinh nghiệm tối thiểu mỗi mốc có kinh nghiệm (chủ dự án 25/12/2026): mốc ngày, mốc tuần; hệ số × cấp thấp hơn thì lấy số này</summary>
-        public const double DAY_XP_MIN = 50000, WEEK_XP_MIN = 75000;
+        /// <summary>
+        /// Kinh nghiệm tối thiểu mỗi mốc có kinh nghiệm (chủ dự án 25/12/2026): mốc ngày, mốc tuần; hệ số × cấp thấp hơn thì lấy số này. Chủ dự
+        /// án 01/01/2027 nhân cùng hệ số với kinh nghiệm mốc: 50.000 thành 200.000 (ngày nhân 4), 75.000 thành 225.000 (tuần nhân 3), mốc tuần
+        /// 1.400 nhân 5 nên lấy WEEK_XP_MIN_TOP
+        /// </summary>
+        public const double DAY_XP_MIN = 200000, WEEK_XP_MIN = 225000, WEEK_XP_MIN_TOP = 375000;
+        /// <summary>Phần trăm kinh nghiệm lên cấp mỗi mốc ngày, mỗi mốc tuần (NdGift.XpPct; chủ dự án 01/01/2027)</summary>
+        public const double DAY_XP_PCT = 2, WEEK_XP_PCT = 8;
 
         /// <summary>Hạt Bồ Đề Rụng Vàng (cây lớn, Data/Plants); hạt Bồ Đề Bình Dân và Hồ Lô Hên Xui là Welfare.SEED_NHO, SEED_TRUNG</summary>
         public const string SEED_LON = "hat_bo_de_vang";
@@ -84,31 +92,34 @@ namespace LacKiem.Data
         /// sự kiện 20, 30, 40, 50, 60 (cả ngày 200) và Điểm Tiếu Y 3, 4, 6, 7, 10 (cả ngày 30). Chủ dự án chốt 29/12/2026: linh thạch khóa
         /// và linh thạch nhân 3 (trước là 10, 15, 20, 30, 100 và 1, 1, 2, 3, 6), hạt giống nhân 2 (trước là 1 hạt mỗi mốc); Cổ Linh Thạch giữ nguyên.
         /// Chủ dự án chốt 30/12/2026: Túi Quà Võ Lâm 2, 2, 3, 3, 5 (cả ngày 15); linh thạch khóa và linh thạch nhân 2 lần nữa (trước là 30, 45, 60,
-        /// 90, 300 và 3, 3, 6, 9, 18)
+        /// 90, 300 và 3, 3, 6, 9, 18). Chủ dự án chốt 01/01/2027: kinh nghiệm bốn mốc đầu nhân 4 (trước là 300, 500, 800, 1.200 × cấp), mốc 200
+        /// thêm 10.000 × cấp, mỗi mốc thêm DAY_XP_PCT% kinh nghiệm lên cấp; hộp nguyên liệu sự kiện nhân 2 (trước là 20, 30, 40, 50, 60)
         /// </summary>
         public static readonly NdGift[] DAY =
         {
-            new NdGift { At = 20, XpPerLvl = 300, XpMin = DAY_XP_MIN, LsK = 60, LsT = 6, Nk = 20, Fame = 1, Sumon = 1, Boxes = 20, TieuY = 3, Tq = 2, Goods = G((TrangBiBo.CO_LINH, 3, false), (Welfare.SEED_NHO, 2, true)) },
-            new NdGift { At = 40, XpPerLvl = 500, XpMin = DAY_XP_MIN, LsK = 90, LsT = 6, Nk = 30, Fame = 2, Sumon = 1, Boxes = 30, TieuY = 4, Tq = 2, Goods = G((TrangBiBo.CO_LINH, 3, false), (Welfare.SEED_NHO, 2, true)) },
-            new NdGift { At = 70, XpPerLvl = 800, XpMin = DAY_XP_MIN, LsK = 120, LsT = 12, Nk = 50, Fame = 2, Sumon = 1, Boxes = 40, TieuY = 6, Tq = 3, Goods = G((TrangBiBo.CO_LINH, 4, false), (Welfare.SEED_TRUNG, 2, true)) },
-            new NdGift { At = 100, XpPerLvl = 1200, XpMin = DAY_XP_MIN, LsK = 180, LsT = 18, Nk = 80, Fame = 3, Sumon = 2, Boxes = 50, TieuY = 7, Tq = 3, Goods = G((TrangBiBo.CO_LINH, 5, false), (Welfare.SEED_TRUNG, 2, true)) },
-            new NdGift { At = 200, LsK = 600, LsT = 36, Nk = 180, Fame = 3, Sumon = 3, TuVi = 300, Boxes = 60, TieuY = 10, Tq = 5, Goods = G((TrangBiBo.CO_LINH, 5, false), (SEED_LON, 2, true)) },
+            new NdGift { At = 20, XpPerLvl = 1200, XpMin = DAY_XP_MIN, XpPct = DAY_XP_PCT, LsK = 60, LsT = 6, Nk = 20, Fame = 1, Sumon = 1, Boxes = 40, TieuY = 3, Tq = 2, Goods = G((TrangBiBo.CO_LINH, 3, false), (Welfare.SEED_NHO, 2, true)) },
+            new NdGift { At = 40, XpPerLvl = 2000, XpMin = DAY_XP_MIN, XpPct = DAY_XP_PCT, LsK = 90, LsT = 6, Nk = 30, Fame = 2, Sumon = 1, Boxes = 60, TieuY = 4, Tq = 2, Goods = G((TrangBiBo.CO_LINH, 3, false), (Welfare.SEED_NHO, 2, true)) },
+            new NdGift { At = 70, XpPerLvl = 3200, XpMin = DAY_XP_MIN, XpPct = DAY_XP_PCT, LsK = 120, LsT = 12, Nk = 50, Fame = 2, Sumon = 1, Boxes = 80, TieuY = 6, Tq = 3, Goods = G((TrangBiBo.CO_LINH, 4, false), (Welfare.SEED_TRUNG, 2, true)) },
+            new NdGift { At = 100, XpPerLvl = 4800, XpMin = DAY_XP_MIN, XpPct = DAY_XP_PCT, LsK = 180, LsT = 18, Nk = 80, Fame = 3, Sumon = 2, Boxes = 100, TieuY = 7, Tq = 3, Goods = G((TrangBiBo.CO_LINH, 5, false), (Welfare.SEED_TRUNG, 2, true)) },
+            new NdGift { At = 200, XpPerLvl = 10000, XpPct = DAY_XP_PCT, LsK = 600, LsT = 36, Nk = 180, Fame = 3, Sumon = 3, TuVi = 300, Boxes = 120, TieuY = 10, Tq = 5, Goods = G((TrangBiBo.CO_LINH, 5, false), (SEED_LON, 2, true)) },
         };
 
         /// <summary>
         /// Sáu mốc tuần; Rương Thế Giới ở mốc 300 và 700, Rương Ngự Các 1, 1, 3 ở mốc 500, 700, 1.400. Chủ dự án 26/12/2026 thêm Cổ Linh Thạch
         /// 5, 5, 7, 8, 15, 30 và Thiên Kiêu Lệnh bản khóa 1, 2, 3, 4, 4, 6. Chủ dự án chốt 29/12/2026: linh thạch khóa và linh thạch nhân 3 (trước
         /// là 30, 40, 50, 80, 100, 200 và 0, 0, 2, 3, 5, 10), danh vọng và điểm sư môn nhân 2 (trước là 3, 3, 3, 4, 5, 6); ruột hai rương giữ nguyên.
-        /// Chủ dự án chốt 30/12/2026: linh thạch khóa và linh thạch nhân 2 lần nữa (trước là 90, 120, 150, 240, 300, 600 và 0, 0, 6, 9, 15, 30)
+        /// Chủ dự án chốt 30/12/2026: linh thạch khóa và linh thạch nhân 2 lần nữa (trước là 90, 120, 150, 240, 300, 600 và 0, 0, 6, 9, 15, 30).
+        /// Chủ dự án chốt 01/01/2027: kinh nghiệm nhân 3, riêng mốc 1.400 nhân 5 (trước là 1.000, 1.500, 2.000, 3.000, 4.000, 6.000 × cấp), mỗi
+        /// mốc thêm WEEK_XP_PCT% kinh nghiệm lên cấp; thêm hộp nguyên liệu sự kiện 100 mỗi mốc, mốc 700 là 150, mốc 1.400 là 450
         /// </summary>
         public static readonly NdGift[] WEEK =
         {
-            new NdGift { At = 100, XpPerLvl = 1000, XpMin = WEEK_XP_MIN, LsK = 180, Nk = 50, Fame = 6, Sumon = 6, Goods = G((TrangBiBo.CO_LINH, 5, false), (ThuongHai.TKL, 1, true)) },
-            new NdGift { At = 200, XpPerLvl = 1500, XpMin = WEEK_XP_MIN, LsK = 240, Nk = 80, Fame = 6, Sumon = 6, Goods = G((TrangBiBo.CO_LINH, 5, false), (ThuongHai.TKL, 2, true)) },
-            new NdGift { At = 300, XpPerLvl = 2000, XpMin = WEEK_XP_MIN, LsK = 300, LsT = 12, Nk = 120, Fame = 6, Sumon = 6, RuongTg = 1, Goods = G((TrangBiBo.CO_LINH, 7, false), (ThuongHai.TKL, 3, true)) },
-            new NdGift { At = 500, XpPerLvl = 3000, XpMin = WEEK_XP_MIN, LsK = 480, LsT = 18, Nk = 200, Fame = 8, Sumon = 8, RuongNc = 1, Goods = G((TrangBiBo.CO_LINH, 8, false), (ThuongHai.TKL, 4, true)) },
-            new NdGift { At = 700, XpPerLvl = 4000, XpMin = WEEK_XP_MIN, LsK = 600, LsT = 30, Nk = 300, Fame = 10, Sumon = 10, RuongTg = 1, RuongNc = 1, Goods = G((TrangBiBo.CO_LINH, 15, false), (ThuongHai.TKL, 4, true)) },
-            new NdGift { At = 1400, XpPerLvl = 6000, XpMin = WEEK_XP_MIN, LsK = 1200, LsT = 60, Nk = 500, Fame = 12, Sumon = 12, RuongNc = 3, Goods = G((TrangBiBo.CO_LINH, 30, false), (ThuongHai.TKL, 6, true)) },
+            new NdGift { At = 100, XpPerLvl = 3000, XpMin = WEEK_XP_MIN, XpPct = WEEK_XP_PCT, Boxes = 100, LsK = 180, Nk = 50, Fame = 6, Sumon = 6, Goods = G((TrangBiBo.CO_LINH, 5, false), (ThuongHai.TKL, 1, true)) },
+            new NdGift { At = 200, XpPerLvl = 4500, XpMin = WEEK_XP_MIN, XpPct = WEEK_XP_PCT, Boxes = 100, LsK = 240, Nk = 80, Fame = 6, Sumon = 6, Goods = G((TrangBiBo.CO_LINH, 5, false), (ThuongHai.TKL, 2, true)) },
+            new NdGift { At = 300, XpPerLvl = 6000, XpMin = WEEK_XP_MIN, XpPct = WEEK_XP_PCT, Boxes = 100, LsK = 300, LsT = 12, Nk = 120, Fame = 6, Sumon = 6, RuongTg = 1, Goods = G((TrangBiBo.CO_LINH, 7, false), (ThuongHai.TKL, 3, true)) },
+            new NdGift { At = 500, XpPerLvl = 9000, XpMin = WEEK_XP_MIN, XpPct = WEEK_XP_PCT, Boxes = 100, LsK = 480, LsT = 18, Nk = 200, Fame = 8, Sumon = 8, RuongNc = 1, Goods = G((TrangBiBo.CO_LINH, 8, false), (ThuongHai.TKL, 4, true)) },
+            new NdGift { At = 700, XpPerLvl = 12000, XpMin = WEEK_XP_MIN, XpPct = WEEK_XP_PCT, Boxes = 150, LsK = 600, LsT = 30, Nk = 300, Fame = 10, Sumon = 10, RuongTg = 1, RuongNc = 1, Goods = G((TrangBiBo.CO_LINH, 15, false), (ThuongHai.TKL, 4, true)) },
+            new NdGift { At = 1400, XpPerLvl = 30000, XpMin = WEEK_XP_MIN_TOP, XpPct = WEEK_XP_PCT, Boxes = 450, LsK = 1200, LsT = 60, Nk = 500, Fame = 12, Sumon = 12, RuongNc = 3, Goods = G((TrangBiBo.CO_LINH, 30, false), (ThuongHai.TKL, 6, true)) },
         };
 
         /// <summary>Id hai rương (món hàng trong c.Mats, bản khóa khi nhận từ mốc)</summary>

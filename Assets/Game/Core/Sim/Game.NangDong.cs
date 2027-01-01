@@ -98,9 +98,16 @@ namespace LacKiem.Sim
 
         /// <summary>
         /// Kinh nghiệm mốc này cho nếu nhận lúc này: hệ số nhân cấp, không dưới mức tối thiểu của mốc, rồi nhân hệ số theo cấp
-        /// Welfare.XpLvlMul (từ cấp 60, chủ dự án 28/12/2026); mốc không có kinh nghiệm, cấp tối đa thì 0
+        /// Welfare.XpLvlMul (từ cấp 60, chủ dự án 28/12/2026); cộng NdGift.XpPct% kinh nghiệm lên cấp của cấp đang đứng (không nhân XpLvlMul,
+        /// như cây trồng). Mốc không có kinh nghiệm, cấp tối đa thì 0
         /// </summary>
-        public double NdXp(NdGift gift) => C.Lvl >= World.LEVEL_MAX || !(gift.XpPerLvl > 0) ? 0 : Math.Max(gift.XpMin, gift.XpPerLvl * C.Lvl) * Welfare.XpLvlMul(C.Lvl);
+        public double NdXp(NdGift gift)
+        {
+            if (C.Lvl >= World.LEVEL_MAX) return 0;
+            double xp = gift.XpPerLvl > 0 ? Math.Max(gift.XpMin, gift.XpPerLvl * C.Lvl) * Welfare.XpLvlMul(C.Lvl) : 0;
+            if (gift.XpPct > 0) xp += Js.Round(World.XpNeed(C.Lvl, C.Rebirth) * gift.XpPct / 100);
+            return xp;
+        }
 
         /// <summary>
         /// Nhận thưởng mốc i: mỗi mốc một lần mỗi ngày (mốc ngày) hay mỗi tuần (mốc tuần), chỉ khi đủ điểm. Nguyên khí vào ví Tiểu Thế Giới
@@ -113,7 +120,7 @@ namespace LacKiem.Sim
             var c = C; var m = c.Mats; var gift = NdGifts(week)[i]; string kc = week ? NangDong.K_WCLAIM : NangDong.K_DCLAIM;
             m[kc] = (long)m[kc] | (1L << i);
             var got = new List<string>(); double xp = NdXp(gift);
-            if (xp > 0) got.Add(Js.Grp(xp) + " kinh nghiệm");
+            if (xp > 0) got.Add(Js.Grp(xp) + " kinh nghiệm" + (gift.XpPct > 0 ? " (gồm " + Js.Num(gift.XpPct) + "% kinh nghiệm cấp)" : ""));
             if (gift.LsK > 0) { c.LsK += gift.LsK; got.Add(Js.Grp(gift.LsK) + " linh thạch khóa"); }
             if (gift.LsT > 0) { c.LsT += gift.LsT; got.Add(Js.Grp(gift.LsT) + " linh thạch"); }
             if (gift.Nk > 0 && TL != null) { TL.Lt += gift.Nk; got.Add(Js.Grp(gift.Nk) + " nguyên khí"); }

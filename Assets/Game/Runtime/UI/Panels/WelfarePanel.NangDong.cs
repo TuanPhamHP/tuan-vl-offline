@@ -393,7 +393,7 @@ namespace LacKiem.Runtime.UI
             chest(NangDong.RUONG_TG, gift.RuongTg); chest(NangDong.RUONG_NC, gift.RuongNc);
             // Món hàng khác của mốc (Cổ Linh Thạch, hạt giống, Thiên Kiêu Lệnh: chủ dự án 26/12/2026)
             if (gift.Goods != null) foreach (var (id, n, _) in gift.Goods) add(ItemArt.Goods(id, true), n, ItemLooks.Goods(id).Name, BD_SEED, null, id, false);
-            if (gift.XpPerLvl > 0) { var c = add(ItemArt.KinhNghiem(true), 0, "Kinh nghiệm", BD_XP, null, null, false, xp: true); bx.XpCell = c.Root; bx.Xp = c.Num; }
+            if (gift.XpPerLvl > 0 || gift.XpPct > 0) { var c = add(ItemArt.KinhNghiem(true), 0, "Kinh nghiệm", BD_XP, null, null, false, xp: true); bx.XpCell = c.Root; bx.Xp = c.Num; }
             if (gift.LsK > 0) add(ItemArt.LinhThachKhoa, gift.LsK, "LT khóa", BD_LSK, null, null, false);
             if (gift.LsT > 0) add(ItemArt.LinhThach, gift.LsT, "Linh thạch", BD_LST, GLOW_LST, null, false);
             if (gift.Nk > 0)
