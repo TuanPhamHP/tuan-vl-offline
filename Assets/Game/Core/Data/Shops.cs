@@ -242,9 +242,9 @@ namespace LacKiem.Data
             QuestsJx2ViecNho.CAT_CANH, QuestsJx2ViecNho.XA_HUONG, QuestsJx2ViecNho.TUY_MONG };
         /// <summary>
         /// Món chỉ bán ở Ngự Các thường (linh thạch), không bày ở Ngự Các khóa: Tiêu Dao Ngọc của Sự kiện tháng (ib.txt 1 xu, chủ dự án chốt 26/12/2026
-        /// không bán bằng linh thạch khóa)
+        /// không bán bằng linh thạch khóa), Túi Ngọc Lười 1.000 viên (chủ dự án chốt 01/01/2027), Thẻ Tiền Đồ
         /// </summary>
-        public static readonly string[] NGU_CAC_FREE_ONLY = { SuKienThang.TDN, DanhHieu.THE };
+        public static readonly string[] NGU_CAC_FREE_ONLY = { SuKienThang.TDN, SuKienThang.TUI_TDN, DanhHieu.THE };
         /// <summary>Giá xu ở Ngự Các JX2 của các món có trong bảng ib.txt (Đại Bạch Câu hoàn 2/1/1007, Lệnh bài mở rộng rương 2/1/50257, ngựa Bách Thú)</summary>
         static readonly JsMap<double> NGU_CAC_XU = new JsMap<double>
         {
@@ -272,6 +272,8 @@ namespace LacKiem.Data
             [KimXa.BAG] = KimXa.BAG_XU,
             // Tiêu Dao Ngọc 1 xu một viên (ib.txt dòng 4, 5: túi 100 viên 100 xu, bao 1.000 viên 1.000 xu; game bán lẻ từng viên)
             [SuKienThang.TDN] = 1,
+            // Túi Ngọc Lười là Bao Tiêu Dao Ngọc 1.000 viên, 1.000 xu (ib.txt dòng 3), tức 2.000 linh thạch (chủ dự án chốt 01/01/2027)
+            [SuKienThang.TUI_TDN] = 1000,
             // Bí Ngân Toản 120 xu, Bí Ngân Chùy 180 xu, Luyện Lô Thiết cấp 3 1.800 xu (tin VNG 6376); Băng Tinh Thạch 90 xu (chú thích đầu bingjingshi.lua)
             [MonPhoBan.BI_NGAN_TOAN] = 120, [MonPhoBan.BI_NGAN_CHUY] = 180, ["luyen_lo_thiet_3"] = 1800, [MonPhoBan.BANG_TINH] = 90,
             // Bao mảnh Thiên Thạch (100 mảnh) 1.000 xu, Đại Định Hồn 5.000 xu (ib.txt dòng 51, 55)

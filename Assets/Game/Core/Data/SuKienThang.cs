@@ -42,6 +42,13 @@ namespace LacKiem.Data
     {
         /// <summary>Hộp Quà Sự Kiện 2/1/50263, Tiêu Dao Ngọc 2/1/30603</summary>
         public const string HOP = "hop_qua_su_kien", TDN = "tieu_dao_ngoc";
+        /// <summary>
+        /// Túi Ngọc Lười (Bao Tiêu Dao Ngọc 2/1/30605 của JX2, ib.txt dòng 3: 1.000 viên giá 1.000 xu): bán ở Ngự Các thường 2.000 linh thạch, dùng nhận
+        /// TUI_TDN_N Ngọc Lười (chủ dự án chốt 01/01/2027). Không thu hồi khi sang tháng như Ngọc Lười; tranh ô TUI_TDN_CELL của atlas icon JX2
+        /// </summary>
+        public const string TUI_TDN = "tui_ngoc_luoi";
+        public const double TUI_TDN_N = 1000;
+        public const int TUI_TDN_CELL = 772;
         /// <summary>Vai NPC Liên Chi ở Biện Kinh (autoload_npc.lua: map 200 (1332, 2794), mẫu Chủ quản Hỏa Khí phòng)</summary>
         public const string ROLE = "lienchi";
         /// <summary>
@@ -247,7 +254,7 @@ namespace LacKiem.Data
 
         /* ---------- Món hàng ---------- */
         static HashSet<string> all;
-        /// <summary>Món của sự kiện (hộp, Tiêu Dao Ngọc, 72 món của 12 tháng)</summary>
+        /// <summary>Món của sự kiện (hộp, Tiêu Dao Ngọc, Túi Ngọc Lười, 72 món của 12 tháng)</summary>
         public static bool IsGoods(string id) { if (id == null) return false; if (all == null) { var h = new HashSet<string>(LOOKS.Keys); all = h; } return all.Contains(id); }
         /// <summary>
         /// Giá bán một nguyên liệu 1, 2, 3 cho tiệm (Game.SellGoods, cả món khóa): 5 Bạc. Chủ dự án chốt 31/12/2026; sang tháng chưa bán thì vẫn bị
@@ -278,6 +285,8 @@ namespace LacKiem.Data
             {
                 [HOP] = new GoodsLook { Name = "Hộp Hên Xui", Kind = "Túi", Desc = "Hên thì cười, xui thì cười méo. Đằng nào cũng mở thêm hộp nữa.", Art = HOP, Quality = 3 },
                 [TDN] = new GoodsLook { Name = "Ngọc Lười", Kind = "Nguyên liệu", Desc = "Cầm lên là muốn nằm. Người mài viên ngọc này mài được một nửa thì đi ngủ.", Art = TDN, Quality = 2 },
+                // Lời dẫn tạm của agent code, chờ agent thiết kế viết lại (giao-dien/su-kien-thang.md, mục Chưa chốt)
+                [TUI_TDN] = new GoodsLook { Name = "Túi Ngọc Lười", Kind = "Túi", Desc = "Một nghìn viên Ngọc Lười gói chung một túi, vì mở từng viên thì lười.", Art = "jx2goods:" + TUI_TDN_CELL, Quality = 3 },
             };
             foreach (var m in MONTHS)
                 for (int i = 0; i < m.Items.Length; i++)
@@ -295,6 +304,7 @@ namespace LacKiem.Data
                 return $"Dùng: nhận {BOX_LO} tới {BOX_HI} nguyên liệu 1, 2 ({Pct(BOX_P[0])}% mỗi loại) hay 3 ({Pct(BOX_P[2])}%) của sự kiện tháng đang chạy, "
                     + $"hoặc {BOX_TDN_LO} tới {BOX_TDN_HI} {LOOKS[TDN].Name} ({Pct(BOX_P[3])}%). Hộp của tháng trước bị thu hồi khi sang tháng.";
             if (id == TDN) return $"Đổi bánh sự kiện ở Liên Chi (Biện Kinh): mỗi bánh thường cần {Js.Grp(EX_TDN)} viên.";
+            if (id == TUI_TDN) return $"Dùng: nhận {Js.Grp(TUI_TDN_N)} {LOOKS[TDN].Name} để đổi bánh sự kiện ở Liên Chi (Biện Kinh). Túi khóa thì ngọc cũng khóa. Không bị thu hồi khi sang tháng.";
             int mo = MonthOfItem(id); if (mo == 0) return null;
             var m = Month(mo); int i = System.Array.FindIndex(m.Items, x => x.Id == id);
             string when = $"Sự kiện {m.Name} (tháng {mo}). ";

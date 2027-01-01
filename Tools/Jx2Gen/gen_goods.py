@@ -802,6 +802,11 @@ for _i, _g in enumerate([
 ]):
     AT[TD_FIRST_CELL + _i] = _g
 
+# Túi Ngọc Lười (Data/SuKienThang.cs TUI_TDN_CELL), ô cố định 772 (AT, việc 01/01/2027): Bao Tiêu Dao Ngọc 2/1/30605 (1.000 viên, ib.txt dòng 3), tranh
+# lớn theo cột "Hiện hình lớn trên giao diện" của other.txt (红色高级包裹). Dán riêng: GOODS_OUT=<tệp tạm> ... --chi-o 772 rồi chỉ chép ô này
+TDN_BAG_CELL = 772
+AT[TDN_BAG_CELL] = ('tui_ngoc_luoi', _O + '红色高级包裹a0.spr', 'Bao Tiêu Dao Ngọc')
+
 if __name__ == '__main__':
     if '--chi-o' in sys.argv:
         spec = sys.argv[sys.argv.index('--chi-o') + 1]; cells = []

@@ -8,6 +8,7 @@ Ký hiệu: **[S]** theo server, **[Đ]** suy đoán hay quy đổi của game.
 
 - Làm đủ 12 tháng (72 món), chạy theo tháng dương lịch GMT+7 như server.
 - Tiêu Dao Ngọc (vật liệu đổi bánh thường) bán ở Ngự Các giá 2 linh thạch một viên như server (1 xu); không bán bằng linh thạch khóa.
+- Túi Ngọc Lười (chủ dự án chốt 01/01/2027) là Bao Tiêu Dao Ngọc 2/1/30605 của server (ib.txt dòng 3, 1.000 viên giá 1.000 xu): bán ở Ngự Các thường 2.000 linh thạch, không bán bằng linh thạch khóa; dùng ở Túi đồ nhận 1.000 Ngọc Lười, túi khóa thì ngọc khóa, dùng nhiều một lần gộp một dòng nhật ký (`SuKienThang.TUI_TDN`, `Game.SktOpenTdnBag`). Túi và Ngọc Lười không bị thu hồi khi sang tháng. Icon là tranh gốc client 红色高级包裹 ở ô 772 của atlas `goods-icons.png` (`Tools/Jx2Gen/gen_goods.py`).
 - Giữ ngưỡng và mốc của server (mở bánh C sau 2.000 bánh A và 2.000 bánh B, trần 5.000 mỗi loại, mốc tới 5.000), bù lại bằng cách nhân số Hộp Quà Sự Kiện của mọi nguồn lên 3 lần.
 - Thưởng game chưa có thì bỏ rồi chia lại trọng số như Túi Quà.
 
@@ -53,7 +54,7 @@ Tên giữ đúng chữ server, chỉ sửa chữ dính ("Túi ThơmĐặc Biệ
 - `Assets/Game/Core/Data/SuKienThang.cs`: hằng số, bảng thưởng, mốc, quà, thông tin hiển thị; `SuKienThangData.cs` sinh bởi `gen_sukien.py`.
 - `Assets/Game/Core/Sim/Game.SuKienThang.cs`: sang tháng, nhận, mở hộp, đổi, dùng bánh, quà. Nguồn hộp gắn ở `Game.Welfare.cs`, `LuongSon`, `VanKiemTrung`, `DiaHuyenCung`, `ThaiNhatThap`, `Dungeon` (Tàng Kiếm), `YenVan`, `SectTask`, `Plant`, `ChienTruong`, `WorldBoss`.
 - `Assets/Game/Runtime/UI/HudSuKien.cs`: hội thoại Liên Chi.
-- Ngự Các: Tiêu Dao Ngọc trong `Shops.NGU_CAC_FREE_ONLY` (chỉ bày ở Ngự Các thường).
+- Ngự Các: Tiêu Dao Ngọc, Túi Ngọc Lười trong `Shops.NGU_CAC_FREE_ONLY` (chỉ bày ở Ngự Các thường).
 - Kiểm tra: `SuKienThangTests`.
 
 ## 5. Chưa chốt

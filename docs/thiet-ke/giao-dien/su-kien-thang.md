@@ -337,3 +337,4 @@ Mọi chỗ {A}, {B}, {C}, Hộp Quà Sự Kiện, Tiêu Dao Ngọc trong tài l
 1. Tranh đầu của Boss, Tàng Kiếm, Chiến trường và năm phó bản có vẽ lại cùng kiểu tiên hiệp này hay không.
 2. Chấm đỏ có nên bật thêm khi sắp hết tháng mà còn hộp, bánh chưa dùng hay không.
 3. Chân dung Liên Chi chụp từ model `passby_085_085_085a`; ảnh nền vẽ cô mặc áo đỏ trắng thêu vàng, có thể khác model. Cần ảnh chụp trong game để so.
+4. Túi Ngọc Lười (món mới 01/01/2027, tên do chủ dự án đặt, bán ở Ngự Các 2.000 linh thạch, dùng nhận 1.000 Ngọc Lười): lời dẫn đang là câu tạm của agent code "Một nghìn viên Ngọc Lười gói chung một túi, vì mở từng viên thì lười.", icon đang mượn tranh gốc client Bao Tiêu Dao Ngọc (túi lụa đỏ, ô 772 atlas jx2goods). Agent thiết kế viết lại lời dẫn và quyết có vẽ tranh riêng hay không.

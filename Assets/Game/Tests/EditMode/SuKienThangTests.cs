@@ -230,6 +230,31 @@ namespace LacKiem.Tests
             Give(g, Economy.PILL, 3); Assert.AreEqual(3, g.UseGoodsN(Economy.PILL, 10), 1e-9);
         }
 
+        /// <summary>
+        /// Túi Ngọc Lười (chủ dự án chốt 01/01/2027): 2.000 linh thạch chỉ ở Ngự Các thường, dùng nhận 1.000 Ngọc Lười; dùng nhiều một dòng nhật
+        /// ký; túi khóa ra ngọc khóa; túi và ngọc không bị thu hồi khi sang tháng
+        /// </summary>
+        [Test]
+        public void TuiNgocLuoi()
+        {
+            Assert.AreEqual(2000, Shops.ALL.First(s => s.Id == Shops.NGU_CAC).Goods.First(x => x.Id == SuKienThang.TUI_TDN).Price);
+            Assert.IsFalse(Shops.ALL.First(s => s.Id == Shops.NGU_CAC_KHOA).Goods.Any(x => x.Id == SuKienThang.TUI_TDN), "không bán bằng linh thạch khóa");
+            Assert.AreEqual("Túi Ngọc Lười", ItemLooks.Goods(SuKienThang.TUI_TDN).Name); Assert.IsTrue(Shops.Usable(SuKienThang.TUI_TDN));
+            StringAssert.Contains("1.000", Shops.UseLine(SuKienThang.TUI_TDN, false));
+            var g = Hero(); g.SktExpire(); Give(g, SuKienThang.TUI_TDN, 1);
+            Assert.IsNull(g.UseGoodsWhy(SuKienThang.TUI_TDN)); Assert.IsTrue(g.UseGoods(SuKienThang.TUI_TDN));
+            Assert.AreEqual(1000, g.GoodsHave(SuKienThang.TDN, false), 1e-9); Assert.AreEqual(0, Have(g, SuKienThang.TUI_TDN), 1e-9);
+            StringAssert.Contains("hành trang", g.UseGoodsWhy(SuKienThang.TUI_TDN) ?? ""); Assert.IsFalse(g.UseGoods(SuKienThang.TUI_TDN));
+            // Dùng nhiều: túi khóa trước, ra ngọc khóa; một dòng nhật ký
+            Give(g, SuKienThang.TUI_TDN, 3); g.C.Mats[Shops.MatKey(SuKienThang.TUI_TDN, true)] = 2;
+            Assert.AreEqual(4, g.UseGoodsN(SuKienThang.TUI_TDN, 4), 1e-9); Assert.AreEqual(1, Have(g, SuKienThang.TUI_TDN), 1e-9);
+            Assert.AreEqual(2000, g.GoodsHave(SuKienThang.TDN, true), 1e-9); Assert.AreEqual(3000, g.GoodsHave(SuKienThang.TDN, false), 1e-9);
+            StringAssert.StartsWith("Mở 4 Túi Ngọc Lười: được 4.000 Ngọc Lười", g.SktLastText);
+            // Sang tháng: túi và Ngọc Lười còn nguyên
+            g.C.Epoch = Ms(2027, 1, 15); Assert.IsTrue(g.SktExpire());
+            Assert.AreEqual(1, Have(g, SuKienThang.TUI_TDN), 1e-9); Assert.AreEqual(5000, Have(g, SuKienThang.TDN), 1e-9);
+        }
+
         /// <summary>Chữ theo thiết kế giao-dien/su-kien-thang.md: đủ 12 tháng ở mỗi bảng, không câu rỗng; tên món mới (mục 5); đủ icon riêng ở Items/Pack</summary>
         [Test]
         public void ChuVaIconTheoThietKe()
@@ -252,6 +277,8 @@ namespace LacKiem.Tests
             var pack = System.IO.Path.Combine(d.FullName, "Assets", "Game", "Art", "Items", "Pack");
             foreach (var kv in SuKienThang.LOOKS)
             {
+                // Túi Ngọc Lười dùng icon gốc client (Bao Tiêu Dao Ngọc) trong atlas jx2goods, không có tranh vẽ riêng
+                if (kv.Key == SuKienThang.TUI_TDN) { Assert.AreEqual("jx2goods:" + SuKienThang.TUI_TDN_CELL, kv.Value.Art); continue; }
                 Assert.AreEqual(kv.Key, kv.Value.Art, kv.Key);
                 Assert.IsTrue(System.IO.File.Exists(System.IO.Path.Combine(pack, kv.Key + ".png")) && System.IO.File.Exists(System.IO.Path.Combine(pack, kv.Key + "_s.png")), kv.Key);
             }

@@ -272,12 +272,28 @@ namespace LacKiem.Sim
         {
             if (id == SuKienThang.HOP) return GoodsAll(id) < 1 ? $"Không có {SuKienThang.LOOKS[id].Name} trong hành trang." : null;
             if (id == SuKienThang.TDN) return "Mang tới Liên Chi ở Biện Kinh để đổi bánh sự kiện.";
+            if (id == SuKienThang.TUI_TDN) return GoodsAll(id) < 1 ? $"Không có {SuKienThang.LOOKS[id].Name} trong hành trang." : null;
             int k = SktCakeKind(id); if (k >= 0) return SktUseWhy(k);
             int mo = SuKienThang.MonthOfItem(id);
             if (mo != SktMonthNow) return "Món của sự kiện tháng khác, không còn dùng được.";
             return "Mang tới Liên Chi ở Biện Kinh để đổi bánh sự kiện.";
         }
         /// <summary>Dùng một món sự kiện ở Túi đồ (UseGoods gọi trước khi trừ món): mở một hộp hay dùng một bánh</summary>
-        bool SktUseGoods(string id) => id == SuKienThang.HOP ? SktOpen(1) != null : SktUse(SktCakeKind(id), 1) != null;
+        bool SktUseGoods(string id) => id == SuKienThang.HOP ? SktOpen(1) != null : id == SuKienThang.TUI_TDN ? SktOpenTdnBag(1) != null : SktUse(SktCakeKind(id), 1) != null;
+        /// <summary>
+        /// Mở tối đa max Túi Ngọc Lười (túi khóa trước): mỗi túi ra SuKienThang.TUI_TDN_N Ngọc Lười, túi khóa thì ngọc khóa; một dòng nhật ký. Null
+        /// khi không có túi
+        /// </summary>
+        public string SktOpenTdnBag(double max = 1)
+        {
+            var m = C.Mats; string lk = Shops.MatKey(SuKienThang.TUI_TDN, true), fk = Shops.MatKey(SuKienThang.TUI_TDN, false);
+            double nl = Math.Min(Math.Floor(max), Math.Floor(Math.Max(0, m[lk]))), nf = Math.Min(Math.Floor(max) - nl, Math.Floor(Math.Max(0, m[fk])));
+            if (!(nl + nf >= 1)) return null;
+            m[lk] = m[lk] - nl; m[fk] = m[fk] - nf;
+            void Give(bool lock_, double bags) { if (bags > 0) { var k = Shops.MatKey(SuKienThang.TDN, lock_); m[k] = Math.Max(0, m[k]) + bags * SuKienThang.TUI_TDN_N; } }
+            Give(true, nl); Give(false, nf);
+            string text = $"Mở {Js.Grp(nl + nf)} {SuKienThang.LOOKS[SuKienThang.TUI_TDN].Name}: được {Js.Grp((nl + nf) * SuKienThang.TUI_TDN_N)} {SuKienThang.LOOKS[SuKienThang.TDN].Name}.";
+            Log(text, "good"); SktLastText = text; Rev++; return text;
+        }
     }
 }

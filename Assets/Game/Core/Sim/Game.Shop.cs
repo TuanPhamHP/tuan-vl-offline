@@ -259,6 +259,7 @@ namespace LacKiem.Sim
             n = Math.Floor(n); if (!(n >= 1) || UseGoodsWhy(id) != null) return 0;
             double h0 = GoodsAll(id);
             if (id == SuKienThang.HOP) { SktOpen(n); return h0 - GoodsAll(id); }
+            if (id == SuKienThang.TUI_TDN) { SktOpenTdnBag(n); return h0 - GoodsAll(id); }
             if (SuKienThang.IsGoods(id) && SktCakeKind(id) >= 0) { SktUse(SktCakeKind(id), n); return h0 - GoodsAll(id); }
             if (Gem.PouchLv(id) > 0) return GemOpenPouch(id, n);
             if (NgoiSao.IsGoods(id)) { double ns = NsUseGoodsN(id, n); if (ns >= 0) return ns; }
