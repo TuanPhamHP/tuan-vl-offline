@@ -10,7 +10,7 @@ namespace LacKiem.Runtime.UI
 {
     /// <summary>
     /// Tầng 2 của Tiểu Thế Giới bản 2, màn khu (docs/thiet-ke/giao-dien/tieu-the-gioi-2.md mục 2 tới 7): khung 2688 × 1328 phóng phủ kín
-    /// màn, không kéo, không zoom. Nền nen_&lt;khu&gt;_0, _1 rộng 1344 mỗi mảnh, vật của khu theo cỡ đảo và đúng thứ tự mảng (tòa theo dáng,
+    /// màn, không zoom, chỉ màn dọc kéo ngang được (KhuKeo). Nền nen_&lt;khu&gt;_0, _1 rộng 1344 mỗi mảnh, vật của khu theo cỡ đảo và đúng thứ tự mảng (tòa theo dáng,
     /// Lõi theo cảnh ở Điện Lõi, 60 ô ruộng ở Linh điền), người và thú chen theo chân (TheLucView.People.cs). Biển quảng cáo có câu to
     /// viết trong ô o_chu, cùng lớp với biển nên vật phía trước che được; bấm biển thì câu nhỏ hiện trong bong bóng. Góc trái trên là nút
     /// "‹ Map" và tên khu; khu có màn tính năng thì nút vàng góc phải dưới mở màn đó. Mưa chỉ vẽ ở tầng này.
@@ -20,6 +20,8 @@ namespace LacKiem.Runtime.UI
         VisualElement khuCam, khuVat, khuBub, khuRain, khuTop, khuMo; Label khuDo;
         TtgKhu khuDef; int khuCo; string khuSig;
         float khuK = 1; Vector2 khuV;
+        /// <summary>Màn dọc: tâm nhìn ngang trên khung (đơn vị khung) khi kéo, âm là giữa khung; vào khu mới thì về giữa</summary>
+        float khuCx = -1;
         /// <summary>Vật tĩnh của khu theo thứ tự vẽ, kèm chân y (người chen vào giữa)</summary>
         readonly List<(VisualElement e, double y)> khuTinh = new List<(VisualElement, double)>();
         readonly List<double> khuTinhY = new List<double>();
@@ -57,7 +59,8 @@ namespace LacKiem.Runtime.UI
                 var mo = khuMo = NutA(khuDef.Nut, () => OpenMan(khuId), vang: true); Ui.Abs(mo, null, null, 28, 28); khuHost.Add(mo);
             }
             khuHost.RegisterCallback<GeometryChangedEvent>(KhuGeo);
-            KhuFit();
+            if (!khuKeoOn) { khuKeoOn = true; KhuKeo(); }
+            khuCx = -1; KhuFit();
             NguoiUp(g);
         }
 
@@ -65,22 +68,58 @@ namespace LacKiem.Runtime.UI
         {
             khuHost.UnregisterCallback<GeometryChangedEvent>(KhuGeo);
             NguoiDown();
-            khuCam = khuVat = khuBub = khuRain = khuTop = khuMo = null; khuDo = null; khuDef = null; khuTinh.Clear(); khuTinhY.Clear(); khuBien.Clear(); bienBong = null; bienBongCua = null;
+            khuPtr = -1; khuCam = khuVat = khuBub = khuRain = khuTop = khuMo = null; khuDo = null; khuDef = null; khuTinh.Clear(); khuTinhY.Clear(); khuBien.Clear(); bienBong = null; bienBongCua = null;
             ArtRelease(TtgArt.NenGroup(khuId));
         }
 
         void KhuGeo(GeometryChangedEvent e) => KhuFit();
 
-        /// <summary>Phóng khung phủ kín màn, đặt giữa (màn khác tỉ lệ 2,02 : 1 thì cắt đều hai bên)</summary>
+        /// <summary>
+        /// Phóng khung phủ kín màn, đặt giữa (màn khác tỉ lệ 2,02 : 1 thì cắt đều hai bên). Màn dọc chỉ thấy khoảng một phần tư bề ngang khung
+        /// nên cho kéo ngang (KhuKeo), giữ tâm nhìn khuCx qua các lần đổi cỡ màn
+        /// </summary>
         void KhuFit()
         {
             var bt = BoTri; float w = khuHost.resolvedStyle.width, h = khuHost.resolvedStyle.height;
             if (khuCam == null || bt == null || float.IsNaN(w) || float.IsNaN(h) || w < 2 || h < 2) return;
             khuK = (float)bt.PhuMan(w, h);
-            khuV = new Vector2((w - (float)bt.KhungW * khuK) / 2, (h - (float)bt.KhungH * khuK) / 2);
+            float cx = IsDoc(w, h) && khuCx >= 0 ? khuCx : (float)bt.KhungW / 2;
+            khuV = new Vector2((float)TtgBoTri.KepDich(w / 2 - cx * khuK, bt.KhungW * khuK, w), (h - (float)bt.KhungH * khuK) / 2);
             khuCam.style.translate = new Translate(khuV.x, khuV.y); khuCam.style.scale = new Scale(new Vector3(khuK, khuK, 1));
             float k = CtlK; Phong(khuTop, k, 0, 0); Phong(khuMo, k, 100, 100);
-            BienHit();
+            BienHit(); BienBongDat();
+        }
+
+        bool khuKeoOn; int khuPtr = -1; float khuDi, khuX0; bool khuKeo;
+        /// <summary>
+        /// Kéo ngang màn khu khi cầm dọc: chạm xuống chưa giữ con trỏ, quá TAP_SLOP mới giữ và kéo (chạm biển vẫn hiện câu nhỏ); nút của tầng
+        /// (‹ Map, nút vàng) không kéo. Màn ngang giữ như thiết kế: không kéo
+        /// </summary>
+        void KhuKeo()
+        {
+            khuHost.RegisterCallback<PointerDownEvent>(e =>
+            {
+                if (tang != Tang.Khu || Busy || khuCam == null || khuPtr >= 0 || !IsDoc(khuHost.resolvedStyle.width, khuHost.resolvedStyle.height)) return;
+                for (var p = e.target as VisualElement; p != null; p = p.parent) if (p == khuTop || p == khuMo) return;
+                khuPtr = e.pointerId; khuDi = 0; khuKeo = false; khuX0 = khuHost.WorldToLocal(e.position).x;
+            }, TrickleDown.TrickleDown);
+            khuHost.RegisterCallback<PointerMoveEvent>(e =>
+            {
+                if (e.pointerId != khuPtr || khuCam == null || BoTri == null) return;
+                float x = khuHost.WorldToLocal(e.position).x, dx = x - khuX0; khuX0 = x; khuDi += Mathf.Abs(dx);
+                if (!khuKeo) { if (khuDi <= TAP_SLOP) return; khuKeo = true; khuHost.CapturePointer(khuPtr); }
+                float w = khuHost.resolvedStyle.width;
+                khuV.x = (float)TtgBoTri.KepDich(khuV.x + dx, BoTri.KhungW * khuK, w); khuCx = (w / 2 - khuV.x) / khuK;
+                khuCam.style.translate = new Translate(khuV.x, khuV.y); BienBongDat();
+            }, TrickleDown.TrickleDown);
+            void Up(int id)
+            {
+                if (id != khuPtr) return;
+                khuPtr = -1; if (khuHost.HasPointerCapture(id)) khuHost.ReleasePointer(id);
+            }
+            khuHost.RegisterCallback<PointerUpEvent>(e => { bool keo = khuKeo && e.pointerId == khuPtr; Up(e.pointerId); if (keo) e.StopPropagation(); }, TrickleDown.TrickleDown);
+            khuHost.RegisterCallback<PointerCancelEvent>(e => Up(e.pointerId));
+            khuHost.RegisterCallback<PointerCaptureOutEvent>(e => Up(e.pointerId));
         }
 
         /// <summary>Điểm của khung ra tọa độ màn (đơn vị khuHost)</summary>
@@ -165,8 +204,14 @@ namespace LacKiem.Runtime.UI
             bienBong = Bong(qc.Nho, 24); bienBong.style.position = Position.Absolute; bienBong.style.maxWidth = 460;
             bienBong.style.translate = new Translate(Length.Percent(-50), Length.Percent(-100)); Phong(bienBong, CtlK, 50, 100); khuBub.Add(bienBong);
             bienBongCua = e; bienBongT = (float)TtgThoai.ThoiGianCau(qc.Nho, true);
+            BienBongDat();
+        }
+        /// <summary>Đặt bong bóng câu nhỏ trên biển đang nói theo vị trí khung hiện tại (sau khi kéo, đổi cỡ màn)</summary>
+        void BienBongDat()
+        {
+            if (bienBong == null || bienBongCua == null) return; var e = bienBongCua;
             var p = KhuMan(e.style.left.value.value + e.style.width.value.value / 2, e.style.top.value.value);
-            bienBong.style.left = p.x; bienBong.style.top = p.y - 16;
+            bienBong.style.left = KepBong(bienBong, p.x); bienBong.style.top = p.y - 16;
         }
 
         /* ---------------- Mưa ---------------- */
@@ -203,6 +248,7 @@ namespace LacKiem.Runtime.UI
             if (!khuChuXong) BienChu();
             if (Mua(t)) { rainT += dt; khuRain.MarkDirtyRepaint(); }
             if (bienBong != null && (bienBongT -= dt) <= 0) { bienBong.RemoveFromHierarchy(); bienBong = null; }
+            else BienBongDat();
             NguoiFrame(g, dt);
             if ((khuT += dt) < 0.5f) return; khuT = 0;
             if (CoDao(t) != khuCo) { GoMap(); return; }

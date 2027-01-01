@@ -527,7 +527,17 @@ namespace LacKiem.Runtime.UI
             return d.Cay.TryGetValue(vai, out var c) ? c : d.Tam;
         }
 
-        void DatBong(VisualElement b, Vector2 at) { var p = KhuMan(at.x, at.y); b.style.left = p.x; b.style.top = p.y - 18; }
+        void DatBong(VisualElement b, Vector2 at) { var p = KhuMan(at.x, at.y); b.style.left = KepBong(b, p.x); b.style.top = p.y - 18; }
+        /// <summary>
+        /// Tâm ngang của bong bóng (đặt giữa theo translate −50%, phóng CtlK) kẹp cho cả bóng nằm trong màn, cách mép 8; màn dọc chỉ thấy một phần
+        /// khung nên người đứng sát mép màn hay gặp. Bóng chưa đo được cỡ thì để nguyên
+        /// </summary>
+        float KepBong(VisualElement b, float x)
+        {
+            float w = khuHost.resolvedStyle.width, bw = b.resolvedStyle.width * b.resolvedStyle.scale.value.x;
+            if (float.IsNaN(w) || float.IsNaN(bw) || bw < 2) return x;
+            float half = bw / 2 + 8; return half * 2 >= w ? w / 2 : Mathf.Clamp(x, half, w - half);
+        }
 
         void KetThuc(Dien d)
         {

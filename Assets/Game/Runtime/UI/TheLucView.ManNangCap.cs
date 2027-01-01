@@ -21,9 +21,9 @@ namespace LacKiem.Runtime.UI
             var d = TL.Toa(id); if (d == null) return;
             int n = g.TlToaLvl(id), cap = g.TlToaCap(), dang = TL.ToaDang(n); bool max = n >= TL.TOA_MAX;
             int dk = max ? dang : TL.ToaDang(n + 1) > dang ? dang + 1 : Math.Min(3, dang + 1);
-            // Cảnh: trời, cỏ, dáng kế của tòa đứng giữa
+            // Cảnh: trời, cỏ, dáng kế của tòa đứng giữa; trời lố 200 mỗi bên để màn dọc (cảnh trong rộng hơn 660) không hở nền cỏ ở hai góc trên
             mPic.Clear();
-            var sky = P(new VisualElement { pickingMode = PickingMode.Ignore }, 0, 0, PIC_W, 330); sky.style.backgroundColor = C("#96cdee");
+            var sky = P(new VisualElement { pickingMode = PickingMode.Ignore }, -200, 0, PIC_W + 400, 330); sky.style.backgroundColor = C("#96cdee");
             var sh = P(new VisualElement { pickingMode = PickingMode.Ignore }, 120, 610, 420, 70); Ui.Radius(sh, 210); sh.style.backgroundColor = C("#3a2418", 0.25f);
             P(Hinh($"{d.Tranh}_{dk}", 560, 528), 50, 140);
             ManNhanCanh(null, max ? $"{d.Name} cấp cao nhất" : "Xem trước dáng kế");

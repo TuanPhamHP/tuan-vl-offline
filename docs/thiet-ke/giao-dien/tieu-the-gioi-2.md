@@ -130,6 +130,12 @@ Màu: giấy `#fbf1d9`, giấy đậm `#f3e2bd`, gỗ `#c98d54`, gỗ đậm `#a
 
 Thẻ chưa có mẫu riêng (Luyện hóa, Thần thông, Khai ngộ, Hóa sinh, danh sách đàn, một ô ruộng, Ủy thác) giữ nội dung đang có trong game, đặt vào khuôn trên. Icon thẻ Tiềm năng là `the_tiem_nang`, tinh thiết là `tinh_thiet`; thẻ Thần thông mượn `kn_gac_15`.
 
+**Màn dọc** (điện thoại cầm đứng, tức màn cao hơn rộng 1,15 lần, cùng ngưỡng với HUD; chủ dự án giao 01/01/2027). Ba tầng vẫn như trên, chỉ đổi cách đặt:
+
+- Map kéo, zoom như màn ngang. Nút và nhãn phóng theo khung xoay 842 × 1710, nên trên điện thoại cầm đứng chúng to gần bằng khi cầm ngang.
+- Màn khu phủ kín theo chiều cao, nên chỉ thấy khoảng một phần tư bề ngang khung. Vì vậy màn dọc cho kéo ngang, kéo quá 8 đơn vị mới tính là kéo, và vào khu mới thì tâm nhìn về giữa khung. Màn ngang vẫn không kéo.
+- Màn tính năng xếp chồng trong khung rộng 909: thanh trên, cảnh trong phủ kín bề ngang (cao tới khoảng 900, thiếu chỗ thì thấp lại nhưng không dưới 360), hàng thẻ nằm ngang cao 134, rồi bảng 901 × 766 giữa bề ngang. Thanh trên hạ tên màn xuống cỡ 28 và thu khoảng giữa các viên tiền còn 10.
+
 ## 9. Thoại
 
 `thoai.json`: 25 chủ đề, 400 đoạn, 1.690 câu, 38 vai. Thay hẳn `AMBIENT_TALK`, `AMBIENT_REPLY`, `AMBIENT_KID_TALK`. Nguồn sửa ở `style-moi/thoai/kho/`, bản đọc ở `thoai.md`, cách chọn đoạn và cách diễn ở `thoai/quy-cach.md`.

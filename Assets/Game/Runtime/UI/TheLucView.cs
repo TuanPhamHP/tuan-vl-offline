@@ -45,7 +45,7 @@ namespace LacKiem.Runtime.UI
             warnBox.style.left = Length.Percent(50); warnBox.style.translate = new Translate(Length.Percent(-50), 0); warnBox.style.display = DisplayStyle.None;
             warnBox.Add(ChuDai("Thân ngoài sắp gục", 23, BAO)); layer.Add(warnBox);
             deadBox = Giay(4, 22); deadBox.pickingMode = PickingMode.Position; deadBox.style.position = Position.Absolute; deadBox.style.left = Length.Percent(50); deadBox.style.top = Length.Percent(30);
-            deadBox.style.translate = new Translate(Length.Percent(-50), 0); deadBox.style.width = 600; deadBox.style.display = DisplayStyle.None;
+            deadBox.style.translate = new Translate(Length.Percent(-50), 0); deadBox.style.width = 600; deadBox.style.maxWidth = Length.Percent(94); deadBox.style.display = DisplayStyle.None;
             deadBox.style.paddingLeft = deadBox.style.paddingRight = 28; deadBox.style.paddingTop = deadBox.style.paddingBottom = 22;
             deadBox.Add(ChuDai("Thân ngoài đã trọng thương", 32, BAO)); var dt0 = ChuDai("Ngươi vẫn đang ngắm Tiểu Thế Giới. Về ngay để hồi sinh, hay kệ nó cho auto lo.", 23); dt0.style.marginTop = 8; deadBox.Add(dt0);
             var dr = Ui.Row(); dr.style.marginTop = 18; dr.style.justifyContent = Justify.FlexEnd;
@@ -55,7 +55,7 @@ namespace LacKiem.Runtime.UI
             MayInit();
             // Màn chờ tải gói tranh chung (lần đầu mở trong phiên)
             loadBox = Giay(4, 22); loadBox.pickingMode = PickingMode.Position; loadBox.style.position = Position.Absolute; loadBox.style.left = Length.Percent(50); loadBox.style.top = Length.Percent(38);
-            loadBox.style.translate = new Translate(Length.Percent(-50), 0); loadBox.style.width = 620; loadBox.style.display = DisplayStyle.None;
+            loadBox.style.translate = new Translate(Length.Percent(-50), 0); loadBox.style.width = 620; loadBox.style.maxWidth = Length.Percent(94); loadBox.style.display = DisplayStyle.None;
             loadBox.style.paddingLeft = loadBox.style.paddingRight = 28; loadBox.style.paddingTop = loadBox.style.paddingBottom = 22;
             loadLbl = ChuDai("", 24); loadBox.Add(loadLbl); retryRow = Ui.Row(); retryRow.style.marginTop = 14; retryRow.style.justifyContent = Justify.FlexEnd; loadBox.Add(retryRow);
             hud.Add(layer); hud.Add(loadBox);
@@ -96,9 +96,20 @@ namespace LacKiem.Runtime.UI
 
         /// <summary>
         /// Hệ số phóng nút, nhãn, bong bóng của map và màn khu theo khung thiết kế 1710 × 842 như màn tính năng (TtgUi.MAN_W, MAN_H): màn điện
-        /// thoại ngang là 1, máy tính (cỡ giao diện 0,8) to lên cho khớp thanh trên của màn tính năng
+        /// thoại ngang là 1, máy tính (cỡ giao diện 0,8) to lên cho khớp thanh trên của màn tính năng. Màn dọc lấy khung xoay 842 × 1710, nên
+        /// điện thoại cầm đứng cũng gần 1
         /// </summary>
-        float CtlK { get { float w = layer.resolvedStyle.width, h = layer.resolvedStyle.height; return float.IsNaN(w) || float.IsNaN(h) || w < 10 || h < 10 ? 1 : Mathf.Min(w / MAN_W, h / MAN_H); } }
+        float CtlK
+        {
+            get
+            {
+                float w = layer.resolvedStyle.width, h = layer.resolvedStyle.height;
+                if (float.IsNaN(w) || float.IsNaN(h) || w < 10 || h < 10) return 1;
+                return IsDoc(w, h) ? Mathf.Min(w / MAN_H, h / MAN_W) : Mathf.Min(w / MAN_W, h / MAN_H);
+            }
+        }
+        /// <summary>Màn dọc (điện thoại cầm đứng): cao hơn rộng 1,15 lần, cùng ngưỡng với HUD (HudLayout.Layout)</summary>
+        static bool IsDoc(float w, float h) => h > w * 1.15f;
         /// <summary>Phóng phần tử k lần quanh điểm (ox %, oy %) của nó</summary>
         static void Phong(VisualElement e, float k, float ox, float oy)
         {
@@ -343,7 +354,7 @@ namespace LacKiem.Runtime.UI
             CloseIntro();
             intro = new VisualElement { pickingMode = PickingMode.Position }; Ui.Abs(intro, 0, 0, 0, 0); intro.style.backgroundColor = C("#3a2414", 0.55f);
             intro.style.alignItems = Align.Center; intro.style.justifyContent = Justify.Center;
-            var box = Giay(4, 22); box.style.width = 900; box.style.paddingLeft = box.style.paddingRight = 40; box.style.paddingTop = 30; box.style.paddingBottom = 30;
+            var box = Giay(4, 22); box.style.width = 900; box.style.maxWidth = Length.Percent(94); box.style.paddingLeft = box.style.paddingRight = 40; box.style.paddingTop = 30; box.style.paddingBottom = 30;
             box.Add(ChuDai("Thức hải khai mở", 52));
             var p1 = ChuDai("Vừa nhắm mắt định ngủ trưa, ngươi bỗng thấy cả một bầu trời sao trong đầu mình. Giữa biển mây có một hòn đảo nhỏ, một cục đá biết phát sáng, và hai người đang cãi nhau xem ai tưới cây.", 25); p1.style.marginTop = 14; box.Add(p1);
             var p2 = ChuDai("Từ nay ngươi có một thế giới của riêng mình. Nó hơi bừa.", 25, GO_DAM); p2.style.marginTop = 12; box.Add(p2);

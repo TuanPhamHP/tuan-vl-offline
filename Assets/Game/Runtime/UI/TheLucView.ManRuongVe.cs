@@ -44,6 +44,8 @@ namespace LacKiem.Runtime.UI
 
         /// <summary>Hệ số phóng của cảnh trong (ManBuild đặt): lớn hơn 1 là màn hẹp hơn khung thiết kế, tranh bị cắt hai bên</summary>
         float mPicS = 1;
+        /// <summary>Bề rộng khung chứa cảnh trong (đơn vị khung thiết kế): PIC_W ở màn ngang, cả bề ngang ở màn dọc</summary>
+        float mPicCw = PIC_W;
         /// <summary>Lớp nhận chạm và lớp vẽ ô của tranh ruộng</summary>
         VisualElement rvHost, rvLop;
         /// <summary>Số ô hiện (mở và khóa), số luống hiện, nửa bề ngang, nửa bề cao trung bình của ô (cỡ cây, dấu theo đó)</summary>
@@ -92,7 +94,7 @@ namespace LacKiem.Runtime.UI
             int mo = t.Plots.Count; rvShown = 0;
             for (int n = 1; n <= LUONG * LUONG_MAX; n++) if (TtgBoTri.OHien(n, mo) != TtgOHien.An) rvShown = n;
             rvNl = Math.Max(1, (rvShown + LUONG - 1) / LUONG); rvRows = Math.Max(RV_ROWS, rvNl);
-            rvM = mPicS > 1 ? PIC_W * (mPicS - 1) / (2 * mPicS) : 0;
+            rvM = Mathf.Max(0, (PIC_W - mPicCw / mPicS) / 2);
             // Tranh nền đặt như ManCanh: cao 776, rộng theo tỉ lệ tranh, giữa khung, lên 5
             var tex = TtgArt.Tex("trong_linh_dien"); float bw = tex != null ? 776f * tex.width / Mathf.Max(1, tex.height) : 776, bx = (PIC_W - bw) / 2;
             Vector2 Sc(Vector2 n) => new Vector2(bx + n.x * bw, -5 + n.y * 776);
