@@ -22,6 +22,36 @@ namespace LacKiem.Tests
         /// <summary>Đi sang chỗ khác vài ô để trồng cây kế tiếp không sát cây trước</summary>
         static void Step(Game g, int i) { var p = g.Player; var at = PathFind.NearestFree(g.Map, new LacKiem.Core.Pt(36.5 + (i % 5) * 3, 37.5 + (i / 5 % 4) * 3)); p.X = at.X; p.Y = at.Y; }
 
+        /// <summary>
+        /// Tự trồng và thu (Bot.TrongCay.cs, chủ dự án 01/01/2027): bấm Auto trong thành thì auto gieo đủ ba loại quanh chỗ bấm, cây chín thì tới
+        /// thu rồi gieo tiếp, hết hạt và không còn cây đang lớn thì tự dừng; tự di chuyển thì dừng; ngoài thành không bắt đầu được
+        /// </summary>
+        [Test]
+        public void AutoTrongVaThuBaLoai()
+        {
+            var g = Ready(); var c = g.C; c.Sect = "vodang"; c.Bot.AutoQuest = false; g.Refresh();
+            foreach (var d in Plants.ALL) c.Mats[d.Seed] = 2;
+            Assert.IsTrue(g.Town, "nhân vật thử phải đứng trong thành");
+            var b = new LacKiem.Bot.Bot(g);
+            Assert.IsNull(b.StartPlant()); Assert.IsTrue(b.On && b.PlantRun);
+            b.Moved(); Assert.IsFalse(b.On || b.PlantRun, "tự di chuyển mà chưa dừng tự trồng cây");
+            Assert.IsNull(b.StartPlant()); Assert.IsNull(b.StartHunt()); Assert.IsFalse(b.PlantRun, "bật truy nã quái mà tự trồng cây chưa tắt"); b.Stop();
+            Assert.IsNull(b.StartPlant());
+            string stop = null;
+            for (int i = 0; i < 20 * 60 * 20 && b.PlantRun; i++)
+            {
+                g.Tick(0.05); b.Tick(0.05);
+                foreach (var e in g.Events) { b.OnEvent(e); if (e is LacKiem.Core.LogEvent l && l.Text.Contains("dừng tự trồng cây")) stop = l.Text; }
+                g.Events.Clear();
+            }
+            Assert.IsFalse(b.PlantRun || b.On, "chạy 20 phút mà chưa tự dừng (đang: " + b.Status + ")");
+            StringAssert.Contains("Hết hạt", stop ?? "");
+            foreach (var d in Plants.ALL) { Assert.AreEqual(2, g.PlantHarvested(d.Id), d.Id + ": thu đủ 2 cây"); Assert.AreEqual(0, g.SeedHave(d.Seed), d.Id + ": hết hạt"); }
+            Assert.IsFalse(c.Plants.Exists(x => x.Done <= 0), "không còn cây chưa thu");
+            // Hết hạt thì không bắt đầu được
+            StringAssert.Contains("hết hạt", b.StartPlant() ?? "");
+        }
+
         [Test]
         public void BangCayDungSoDaChot()
         {

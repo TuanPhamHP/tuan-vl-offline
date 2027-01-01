@@ -20,7 +20,7 @@ Mỗi loại chỉ trồng một cây một lúc, tức cùng lúc nhiều nhấ
 - Cây lớn theo đồng hồ giờ thật, tắt game vẫn lớn. Bốn giai đoạn: mới gieo, cây non (từ 35% thời gian), có trái (đã chín), đã thu.
 - Trên ngọn hiện tên cây, tên chủ và đồng hồ; chín thì ghi "Đã chín".
 - Lại gần cây đã chín thì nút nói chuyện nhanh thành nút Thu hoạch. Cây đã thu đứng thêm 12 giây rồi biến mất.
-- Auto không trồng và không thu.
+- Auto thường không trồng và không thu. Từ 01/01/2027 (chủ dự án giao) có chế độ tự trồng riêng: nút Auto ở dòng Trồng cây của bảng Thế Giới, mục Hằng ngày (`Bot/Bot.TrongCay.cs`). Bấm khi đang đứng trong thành thì auto gieo mỗi loại gieo được một cây ở ô trống quanh chỗ bấm, nhặt trái rơi, đuổi kẻ hôi đang ôm trái, cây chín thì tới thu rồi gieo tiếp; cây trồng từ trước ở thành khác thì chín rồi mới thần hành tới thu. Hết hạt hay đủ số cây trong ngày mà không còn cây đang lớn thì tự dừng; người chơi tự di chuyển thì dừng; không chạy cùng tự làm truy nã quái, việc sư môn.
 
 ## 3. Thưởng
 

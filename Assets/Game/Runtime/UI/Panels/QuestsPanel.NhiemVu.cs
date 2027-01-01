@@ -259,6 +259,18 @@ namespace LacKiem.Runtime.UI
             // Đưa thư không có chế độ tự làm riêng: Auto là công tắc BotCfg.LetterJobs (auto đang bật thì rảnh tay đi đưa thư), như ở Cài đặt
             if (g.DuaThuOpen() && c.Bot != null) { var cfg = c.Bot; e.Auto = () => cfg.LetterJobs = !cfg.LetterJobs; e.AutoOn = cfg.LetterJobs; e.AutoOnText = "Tắt"; }
             r.Add(e);
+
+            // Trồng cây (Game.Plant.cs): số cây đã thu hôm nay trên tổng số cây mỗi ngày của ba loại; Auto tự trồng và thu (Bot.StartPlant, 01/01/2027)
+            double hv = 0, cap = 0, ripe = 0, grow = 0, minLvl = double.MaxValue;
+            foreach (var pd in Plants.ALL) { hv += g.PlantHarvested(pd.Id); cap += pd.DayCap; minLvl = Math.Min(minLvl, pd.MinLvl); }
+            foreach (var x in c.Plants) if (x.Done <= 0) { if (g.PlantStage(x) == 3) ripe++; else grow++; }
+            e = new Entry { Key = "plant", Name = "Trồng cây", Right = $"{Fmt.Num(hv)}/{Fmt.Num(cap)}", RightCol = GOLD };
+            if (c.Lvl < minLvl) { e.Sub = "Cấp " + Fmt.Num(minLvl) + " hẵng trồng"; e.Dim = true; }
+            else if (ripe > 0) { e.Sub = $"{Fmt.Num(ripe)} cây đã chín, tới thu"; e.SubCol = Theme.OK; e.Doing = true; }
+            else if (grow > 0) { e.Sub = $"{Fmt.Num(grow)} cây đang lớn"; e.Doing = true; }
+            else e.Sub = hv >= cap ? DONE_DAY : "Chưa trồng";
+            if (c.Lvl >= minLvl && bot != null) { e.Auto = () => App.TogglePlant(); e.AutoOn = bot.PlantRun; }
+            r.Add(e);
             // Võ Lâm Sứ Giả, Thương Hội (QuestsPanel.SuGia.cs)
             NgayDaily(g, r);
             return r;
@@ -332,6 +344,7 @@ namespace LacKiem.Runtime.UI
             if (key == "killer") return KillerDet(g);
             if (key == "sect") return SectDet(g);
             if (key == "letter") return LetterDet(g);
+            if (key == "plant") return PlantDet(g);
             if (key == "sugia") return SgDet(g);
             if (key == "thuonghoi") return ThDet(g);
             var q = Quests.QUEST[key.Substring(2)]; if (q == null) return null;
@@ -478,6 +491,31 @@ namespace LacKiem.Runtime.UI
             else if (st == 2) { f.Status = $"Đã hạ {g.StKillerName}, về Bộ đầu trả."; f.Tone = 1; f.CanGo = npc != null && !g.Dead; if (npc != null) f.Go = () => App.GoNpcAt(npc.Id); }
             else if (st == 1) { f.Status = $"{g.StKillerName} đang ở {sp?.MapName}, còn {Fmt.Dur(g.StLeft)}."; f.CanGo = sp != null && World.MAP[sp.Map] != null && !g.Dead; if (sp != null) f.Go = () => App.GoMob(sp.Map, null); }
             else { f.Status = SatThu.KillerOpen(c.Epoch) ? "Bộ đầu đang công bố truy nã sát thủ." : "Chưa tới giờ Bộ đầu công bố truy nã sát thủ."; f.Tone = 3; }
+            return t;
+        }
+
+        /// <summary>
+        /// Trồng cây (Game.Plant.cs, docs/thiet-ke/trong-cay.md): mỗi loại cây một dòng (số hạt, cây đang lớn hay đã chín, số đã thu hôm nay trên số
+        /// cây mỗi ngày). Nút Auto ở dòng danh sách tự trồng và thu quanh chỗ đang đứng (Bot.TrongCay.cs)
+        /// </summary>
+        Det PlantDet(Game g)
+        {
+            var c = g.C; string here = g.Map.Def.Id; bool anyRipe = false;
+            var t = new Det { Title = "Trồng cây", Giver = "Trồng trong thành, mỗi loại một cây một lúc" };
+            foreach (var pd in Plants.ALL)
+            {
+                string name = ItemLooks.Goods(pd.Seed)?.Name ?? pd.Id; var tr = c.Plants.Find(x => x.Kind == pd.Id && x.Done <= 0);
+                bool ripe = tr != null && g.PlantStage(tr) == 3; anyRipe |= ripe;
+                string st = tr == null ? "" : (ripe ? ", cây đã chín" : ", cây còn " + Fmt.Dur(g.PlantLeftSec(tr))) + (tr.Map != here ? " ở " + MapName(tr.Map) : "");
+                string need = c.Lvl < pd.MinLvl ? $" (cần cấp {Fmt.Num(pd.MinLvl)})" : pd.NeedSect && c.Sect == "tanthu" ? " (cần vào phái)" : "";
+                t.Steps.Add(($"{name}: còn {Fmt.Num(g.SeedHave(pd.Seed))} hạt{st}{need}", ripe ? 2 : tr != null ? 1 : 0, $"{Fmt.Num(g.PlantHarvested(pd.Id))}/{Fmt.Num(pd.DayCap)}"));
+            }
+            t.Info = "Nút Auto ở dòng danh sách: auto đứng quanh chỗ bấm trong thành, gieo mỗi loại một cây ở ô trống quanh đó, nhặt trái rơi, cây chín thì tới thu rồi gieo tiếp. Hết hạt hay đủ số cây trong ngày mà không còn cây đang lớn thì auto tự dừng; tự di chuyển cũng dừng.";
+            var f = t.Foot; bool run = App?.B?.PlantRun == true;
+            if (run) { f.Status = "Đang tự trồng và thu cây."; f.Tone = 1; }
+            else if (anyRipe) { f.Status = "Có cây đã chín, lại gần cây rồi bấm Thu hoạch, hay bấm Auto."; f.Tone = 1; }
+            else if (!g.Town) f.Status = "Vào thành rồi mới trồng được.";
+            else f.Status = "Bấm Trồng trên thẻ hạt trong Túi đồ, hay bấm Auto ở dòng Trồng cây.";
             return t;
         }
 

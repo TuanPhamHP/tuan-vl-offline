@@ -109,17 +109,18 @@ namespace LacKiem.Bot
             anchor = null; anchorMap = null; backTo = null; reanchor = true; idleSaid = false;
             Set("Bắt đầu"); G.Log("Bật auto.", "bot");
         }
-        public void Stop() { On = false; Hunt = false; SectRun = false; KillerRun = false; G.C.BotOn = false; G.PickQ = 0; G.Stop(); Set("Đang tắt"); G.Log("Tắt auto.", "bot"); }
+        public void Stop() { On = false; Hunt = false; SectRun = false; KillerRun = false; PlantRun = false; G.C.BotOn = false; G.PickQ = 0; G.Stop(); Set("Đang tắt"); G.Log("Tắt auto.", "bot"); }
         /// <summary>Người chơi vừa điều khiển tay: nhường quyền vài giây rồi làm tiếp</summary>
         public void Yield(double sec = 4) { if (On) { Paused = sec; Set("Nhường tay lái"); reanchor = true; backTo = null; } }
         /// <summary>
-        /// Người chơi tự di chuyển (phím, joystick, bấm đất, nút Tới nơi): đang tự làm truy nã quái hay việc sư môn (Bot.SuMon.cs) thì dừng hẳn,
-        /// không thì nhường như Yield. Đang đi một lượt truy nã sát thủ thì thôi lượt đó; bấm lúc auto đang tắt thì tắt luôn auto
+        /// Người chơi tự di chuyển (phím, joystick, bấm đất, nút Tới nơi): đang tự làm truy nã quái, việc sư môn (Bot.SuMon.cs) hay tự trồng cây
+        /// (Bot.TrongCay.cs) thì dừng hẳn, không thì nhường như Yield. Đang đi một lượt truy nã sát thủ thì thôi lượt đó; bấm lúc auto đang tắt
+        /// thì tắt luôn auto
         /// </summary>
         public void Moved(double sec = 4)
         {
             if (KillerRun) { KillerRun = false; G.Log("Tự di chuyển nên thôi truy nã sát thủ.", "bot"); if (stWasOff) { Stop(); return; } }
-            if (Hunt) StopHunt("Tự di chuyển nên dừng truy nã quái."); else if (SectRun) StopSect(SECT_MOVED); else Yield(sec);
+            if (Hunt) StopHunt("Tự di chuyển nên dừng truy nã quái."); else if (SectRun) StopSect(SECT_MOVED); else if (PlantRun) StopPlant(PLANT_MOVED); else Yield(sec);
         }
         /// <summary>Bắt đầu tự làm truy nã quái (bật auto nếu đang tắt); trả lý do không bắt đầu được, null là đã bắt đầu</summary>
         public string StartHunt()
@@ -128,8 +129,8 @@ namespace LacKiem.Bot
             if (g.C.Lvl < BOUNTY_LVL) return $"Truy nã quái mở từ cấp {Js.Grp(BOUNTY_LVL)}.";
             if (!g.C.Bounty.On && g.BountyWhy() != null) return g.BountyWhy();
             if (!On) Start();
-            // Không chạy cùng tự làm việc sư môn: bật truy nã quái thì tắt việc sư môn. Đang đi lượt sát thủ thì xong lượt làm tiếp truy nã quái
-            SectRun = false; Hunt = true; stWasOff = false; Paused = 0; deathsAt = new List<double>(); Set("Truy nã quái"); g.Log("Bắt đầu tự làm truy nã quái.", "bot"); return null;
+            // Không chạy cùng tự làm việc sư môn, tự trồng cây: bật truy nã quái thì tắt hai cái đó. Đang đi lượt sát thủ thì xong lượt làm tiếp truy nã quái
+            SectRun = false; PlantRun = false; Hunt = true; stWasOff = false; Paused = 0; deathsAt = new List<double>(); Set("Truy nã quái"); g.Log("Bắt đầu tự làm truy nã quái.", "bot"); return null;
         }
         /// <summary>Dừng tự làm truy nã quái và tắt auto; why là dòng nhật ký nói lý do</summary>
         public void StopHunt(string why = null) { if (!Hunt) return; if (why != null) G.Log(why, "bot"); Stop(); }
@@ -210,6 +211,8 @@ namespace LacKiem.Bot
             if (HkHold(dt)) return;
             // Một lượt truy nã sát thủ (nút riêng, Bot.MatThat.cs): làm trước truy nã quái, việc sư môn, auto thường; trong phó bản thì chờ ra
             if (KillerRun && g.Dungeon == null) { ThinkKiller(dt); return; }
+            // Tự trồng và thu cây (nút Auto ở dòng Trồng cây, Bot.TrongCay.cs)
+            if (PlantRun) { ThinkPlant(dt); return; }
             // Đưa thư cho Dã Tẩu ở chế độ chỉ đánh và nhặt (Bot.DuaThu.cs): rời chỗ đang đánh đi đưa thư, xong thì quay lại
             if (DtHold(dt)) return;
             if (Simple) { ThinkSimple(dt); return; }

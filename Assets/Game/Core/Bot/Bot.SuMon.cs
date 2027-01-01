@@ -13,8 +13,8 @@ namespace LacKiem.Bot
     {
         /// <summary>Đang tự làm việc sư môn (Bot.SuMon.cs); không bật cùng lúc với Hunt</summary>
         public bool SectRun { get; private set; }
-        /// <summary>Đang ở chế độ một việc (tự làm truy nã quái, việc sư môn, một lượt truy nã sát thủ): chỉ làm việc đó, không đi boss thế giới, không đụng tới đồ</summary>
-        bool Errand => Hunt || SectRun || KillerRun;
+        /// <summary>Đang ở chế độ một việc (tự làm truy nã quái, việc sư môn, một lượt truy nã sát thủ, tự trồng cây): chỉ làm việc đó, không đi boss thế giới, không đụng tới đồ</summary>
+        bool Errand => Hunt || SectRun || KillerRun || PlantRun;
 
         const string SECT_MOVED = "Tự di chuyển nên dừng việc sư môn.";
         const string SECT_NO_SECT = "Chưa nhập môn nên chưa có việc sư môn.";
@@ -30,7 +30,7 @@ namespace LacKiem.Bot
             if (!g.SectTaskOpen) return SECT_NO_SECT;
             if (g.SectTaskNow == null && g.SectTaskLeft <= 0) return SectDoneMsg();
             if (!On) Start();
-            Hunt = false; SectRun = true; stWasOff = false; Paused = 0; deathsAt = new List<double>(); sectN = -1; sectT = 0;
+            Hunt = false; PlantRun = false; SectRun = true; stWasOff = false; Paused = 0; deathsAt = new List<double>(); sectN = -1; sectT = 0;
             Set("Việc sư môn"); g.Log("Bắt đầu tự làm việc sư môn.", "bot"); return null;
         }
         /// <summary>Dừng tự làm việc sư môn và tắt auto; why là dòng nhật ký nói lý do</summary>

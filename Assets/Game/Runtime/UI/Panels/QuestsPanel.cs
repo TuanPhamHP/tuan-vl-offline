@@ -99,7 +99,7 @@ namespace LacKiem.Runtime.UI
 
         /// <summary>Trạng thái các nút Auto của danh sách Hằng ngày (truy nã quái, việc sư môn, truy nã sát thủ, đưa thư); auto tự dừng thì dựng lại cho nút đổi chữ</summary>
         int autoSig = -1;
-        int AutoSig(Game g) { var b = App?.B; return b == null ? 0 : (b.Hunt ? 1 : 0) | (b.SectRun ? 2 : 0) | (b.KillerRun ? 4 : 0) | (g.C.Bot?.LetterJobs == true ? 8 : 0); }
+        int AutoSig(Game g) { var b = App?.B; return b == null ? 0 : (b.Hunt ? 1 : 0) | (b.SectRun ? 2 : 0) | (b.KillerRun ? 4 : 0) | (g.C.Bot?.LetterJobs == true ? 8 : 0) | (b.PlantRun ? 16 : 0); }
 
         /// <summary>Chữ ký những gì bảng hiện: tiến độ nhiệm vụ, cấp, truy nã, sư môn, đưa thư; đổi thì dựng lại</summary>
         static double Sig(Game g)
@@ -110,6 +110,9 @@ namespace LacKiem.Runtime.UI
             s += g.DuaThuDone() * 59 + (g.DuaThuTo()?.Length ?? 0) * 61 + (g.DuaThuOpen() ? 67 : 0) + (g.Dead ? 71 : 0);
             // Truy nã sát thủ (dòng Hằng ngày): trạng thái lượt; số đồng đội (tên tab Tổ đội)
             s += g.StState * 73 + g.Allies.Count * 79;
+            // Trồng cây (dòng Hằng ngày): số cây đang đứng, cây đã chín, số đã thu hôm nay
+            foreach (var x in c.Plants) s += 83 + (g.PlantStage(x) == 3 ? 89 : 0);
+            foreach (var pd in Plants.ALL) s += g.PlantHarvested(pd.Id) * 97;
             return s;
         }
 

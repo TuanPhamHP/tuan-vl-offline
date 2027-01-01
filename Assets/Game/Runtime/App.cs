@@ -428,6 +428,8 @@ namespace LacKiem.Runtime
         public void ToggleKiller() { if (B.KillerRun) B.StopKiller("Dừng truy nã sát thủ."); else { var why = B.StartKiller(); if (why != null) Hud.Toast(why); } }
         /// <summary>Nút Bắt đầu, Dừng ở dòng sư môn (tab Nhiệm vụ) của bảng theo dõi: tự làm việc sư môn (Bot.StartSect); không bắt đầu được thì báo lý do</summary>
         public void ToggleSect() { if (B.SectRun) B.StopSect("Dừng việc sư môn."); else { var why = B.StartSect(); if (why != null) Hud.Toast(why); } }
+        /// <summary>Nút Auto ở dòng Trồng cây (bảng Thế Giới, mục Hằng ngày): tự trồng và thu ba loại cây quanh chỗ đang đứng (Bot.StartPlant); không bắt đầu được thì báo lý do</summary>
+        public void TogglePlant() { if (B.PlantRun) B.StopPlant("Dừng tự trồng cây."); else { var why = B.StartPlant(); if (why != null) Hud.Toast(why); } }
 
         public void Pot(string k)
         {
