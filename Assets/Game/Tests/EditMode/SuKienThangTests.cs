@@ -102,32 +102,37 @@ namespace LacKiem.Tests
             c.Mats[SuKienThang.K_A] = 2000; c.Mats[SuKienThang.K_B] = 2000; c.Mats[SuKienThang.K_C] = 199;
             double ph = Math.Max(0, c.Mats[TrangSuc.K_PTS]); Assert.IsNotNull(g.SktUse(2, 1)); Assert.AreEqual(200, g.SktUsed(2), 1e-9);
             Assert.GreaterOrEqual(c.Mats[TrangSuc.K_PTS], ph + 2000, "mốc 200: 2.000 điểm Phong Hoa");
+            // Chủ dự án 01/01/2027: quà 1.200 mỗi loại 1 tỉ kinh nghiệm, đứng đầu GIFTS; cờ đã lưu của quà 2.000 (bit 0) vẫn chỉ quà 2.000
+            Assert.AreEqual(4, g.SktGiftsWaiting()); Assert.AreEqual(0, g.SktGiftNext());
+            c.Mats[SuKienThang.K_GIFT] = 1; Assert.IsTrue(g.SktGiftTaken(2)); Assert.IsFalse(g.SktGiftTaken(0)); c.Mats[SuKienThang.K_GIFT] = 0;
+            double xp12 = c.Xp, lv12 = c.Lvl; Assert.IsTrue(g.SktGift(0), g.SktGiftWhy(0)); Assert.IsTrue(c.Lvl > lv12 || c.Xp >= xp12 + 1e9 - 1);
+            Assert.IsTrue(g.SktGift(1), g.SktGiftWhy(1)); Assert.IsTrue(g.SktGiftTaken(0) && g.SktGiftTaken(1)); Assert.AreEqual(2, g.SktGiftNext());
             // Quà dùng đủ 2.000 bánh A: mỗi tháng một lần
             // (chủ dự án đặt lại 28/12/2026): 500 danh vọng, 500 sư môn, 500 vàng, 3.000 Phong Hoa, 100 triệu kinh nghiệm, 10 Quân Công Huy Hoàng
             double fame = c.Fame, money = c.Money, hh = Have(g, LatVat.QC_HH), lvA = c.Lvl, xpA = c.Xp, td = Have(g, ThaiDich.DO);
-            Assert.IsTrue(g.SktGift(0), g.SktGiftWhy(0)); Assert.AreEqual(fame + 500, c.Fame, 1e-6); StringAssert.Contains("đã nhận", g.SktGiftWhy(0));
+            Assert.IsTrue(g.SktGift(2), g.SktGiftWhy(2)); Assert.AreEqual(fame + 500, c.Fame, 1e-6); StringAssert.Contains("đã nhận", g.SktGiftWhy(2));
             Assert.AreEqual(money + Economy.Vang(500), c.Money, 1e-6); Assert.AreEqual(hh + 10, Have(g, LatVat.QC_HH), 1e-9); Assert.IsTrue(c.Lvl > lvA || c.Xp > xpA + 1e6);
             // Quà 2.000 bánh B: 1 Thiên Môn Kim Lệnh, 1 Thiên Cang Lệnh, 100 triệu kinh nghiệm
             double kim = Have(g, TrangBiBo.KIM), cang = Have(g, TrangBiBo.CANG);
-            Assert.IsTrue(g.SktGift(1), g.SktGiftWhy(1)); Assert.AreEqual(kim + 1, Have(g, TrangBiBo.KIM), 1e-9); Assert.AreEqual(cang + 1, Have(g, TrangBiBo.CANG), 1e-9);
+            Assert.IsTrue(g.SktGift(3), g.SktGiftWhy(3)); Assert.AreEqual(kim + 1, Have(g, TrangBiBo.KIM), 1e-9); Assert.AreEqual(cang + 1, Have(g, TrangBiBo.CANG), 1e-9);
             // Chủ dự án 31/12/2026: quà 2.000 mỗi loại thêm 100 Thái Dịch Hỗn Nguyên Công Đồ (đã nhận hai lần ở trên)
             Assert.AreEqual(td + 200, Have(g, ThaiDich.DO), 1e-9);
             // Quà 5.000 mỗi loại (nhận ở Liên Chi): 6 tỉ kinh nghiệm, 3 Quân Công Vinh Dự, 500 Thái Dịch Hỗn Nguyên Công Đồ
-            Assert.AreEqual(-1, g.SktGiftNext()); StringAssert.Contains("5.000", g.SktGiftWhy(2) ?? "");
-            c.Mats[SuKienThang.K_A] = 5000; Assert.AreEqual(2, g.SktGiftNext()); Assert.AreEqual(1, g.SktGiftsWaiting());
+            Assert.AreEqual(-1, g.SktGiftNext()); StringAssert.Contains("5.000", g.SktGiftWhy(4) ?? "");
+            c.Mats[SuKienThang.K_A] = 5000; Assert.AreEqual(4, g.SktGiftNext()); Assert.AreEqual(1, g.SktGiftsWaiting());
             double vd = Have(g, LatVat.QC_VD), td5 = Have(g, ThaiDich.DO);
-            Assert.IsTrue(g.SktGift(2), g.SktGiftWhy(2)); Assert.AreEqual(vd + 3, Have(g, LatVat.QC_VD), 1e-9); Assert.AreEqual(td5 + 500, Have(g, ThaiDich.DO), 1e-9);
-            Assert.IsFalse(g.SktGift(2)); Assert.IsTrue(g.SktGiftTaken(2)); Assert.IsFalse(g.SktGiftTaken(3));
+            Assert.IsTrue(g.SktGift(4), g.SktGiftWhy(4)); Assert.AreEqual(vd + 3, Have(g, LatVat.QC_VD), 1e-9); Assert.AreEqual(td5 + 500, Have(g, ThaiDich.DO), 1e-9);
+            Assert.IsFalse(g.SktGift(4)); Assert.IsTrue(g.SktGiftTaken(4)); Assert.IsFalse(g.SktGiftTaken(5));
             c.Mats[SuKienThang.K_B] = 5000; StringAssert.DoesNotContain("5.000", g.SktUseWhy(1) ?? "", "bánh B chưa chạm trần ở 5.000");
-            Assert.IsTrue(g.SktGift(3), g.SktGiftWhy(3)); Assert.AreEqual(vd + 6, Have(g, LatVat.QC_VD), 1e-9); Assert.AreEqual(-1, g.SktGiftNext());
+            Assert.IsTrue(g.SktGift(5), g.SktGiftWhy(5)); Assert.AreEqual(vd + 6, Have(g, LatVat.QC_VD), 1e-9); Assert.AreEqual(-1, g.SktGiftNext());
             // Chủ dự án 01/01/2027: trần bánh A, B 8.000 mỗi loại (bánh C giữ 5.000), quà 8.000 mỗi loại: 1 Lõi Luân Hồi, 15 Nhân Sâm (Vô), 50 Phiếu
             // Đổi Ngoại Trang
             Assert.AreEqual(8000, SuKienThang.MaxUse(0), 1e-9); Assert.AreEqual(8000, SuKienThang.MaxUse(1), 1e-9); Assert.AreEqual(5000, SuKienThang.MaxUse(2), 1e-9);
-            StringAssert.Contains("8.000", g.SktGiftWhy(4) ?? "");
+            StringAssert.Contains("8.000", g.SktGiftWhy(6) ?? "");
             c.Mats[SuKienThang.K_A] = SuKienThang.MAX_AB; c.Mats[SuKienThang.K_B] = SuKienThang.MAX_AB;
             StringAssert.Contains("8.000", g.SktUseWhy(0) ?? ""); StringAssert.Contains("8.000", g.SktUseWhy(1) ?? ""); Assert.AreEqual(2, g.SktGiftsWaiting());
             double loi = Have(g, "loi_luan_hoi"), sam = Have(g, MonPhoBan.NHAN_SAM_VO), phieu = Have(g, PhongHoa.PHIEU);
-            Assert.IsTrue(g.SktGift(4), g.SktGiftWhy(4)); Assert.IsTrue(g.SktGift(5), g.SktGiftWhy(5)); Assert.AreEqual(-1, g.SktGiftNext());
+            Assert.IsTrue(g.SktGift(6), g.SktGiftWhy(6)); Assert.IsTrue(g.SktGift(7), g.SktGiftWhy(7)); Assert.AreEqual(-1, g.SktGiftNext());
             Assert.AreEqual(loi + 2, Have(g, "loi_luan_hoi"), 1e-9); Assert.AreEqual(loi + 2, c.Mats["loiLuanHoi"], 1e-9, "Lõi Luân Hồi vào đúng khóa trùng sinh đọc");
             Assert.AreEqual(sam + 30, Have(g, MonPhoBan.NHAN_SAM_VO), 1e-9); Assert.AreEqual(phieu + 100, Have(g, PhongHoa.PHIEU), 1e-9);
             // Mốc bánh C 2.000 (thêm 4 tỉ kinh nghiệm, 200 Thái Dịch Hỗn Nguyên Công Đồ cạnh 2 Thiên Môn Kim Lệnh) và 5.000 (12 tỉ kinh nghiệm, 3 Quân

@@ -124,7 +124,7 @@ namespace LacKiem.Runtime.UI
             foreach (var x in items) { if (gr.Gifts.Count >= 12) break; gr.Gifts.Add(x.G); }
         }
 
-        /// <summary>Nhóm quà (mục 3): Hộp, hai bánh thường (AWARD1), bánh C (AWARD2), mốc bánh C (MILESTONES), quà dùng đủ 2.000, 5.000 (GIFTS)</summary>
+        /// <summary>Nhóm quà (mục 3): Hộp, hai bánh thường (AWARD1), bánh C (AWARD2), mốc bánh C (MILESTONES), quà dùng đủ 1.200, 2.000, 5.000, 8.000 (GIFTS)</summary>
         List<GiftGroup> SkGifts(Game g)
         {
             var mo = g.SktNow; var r = new List<GiftGroup>();

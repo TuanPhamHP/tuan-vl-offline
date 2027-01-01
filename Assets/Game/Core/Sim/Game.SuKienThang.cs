@@ -239,8 +239,9 @@ namespace LacKiem.Sim
             return null;
         }
 
-        /// <summary>Tháng này đã nhận quà i của SuKienThang.GIFTS chưa (0, 1: đủ 2.000 bánh A, B; 2, 3: đủ 5.000; 4, 5: đủ 8.000)</summary>
-        public bool SktGiftTaken(int i) => C.Mats != null && i >= 0 && i < SuKienThang.GIFTS.Length && ((int)Math.Max(0, C.Mats[SuKienThang.K_GIFT]) & (1 << i)) != 0;
+        /// <summary>Tháng này đã nhận quà i của SuKienThang.GIFTS chưa (0, 1: đủ 1.200 bánh A, B; 2, 3: đủ 2.000; 4, 5: đủ 5.000; 6, 7: đủ 8.000)</summary>
+        public bool SktGiftTaken(int i) => C.Mats != null && i >= 0 && i < SuKienThang.GIFTS.Length
+            && ((int)Math.Max(0, C.Mats[SuKienThang.K_GIFT]) & (1 << SuKienThang.GIFT_BIT[i])) != 0;
         /// <summary>Quà i đã đủ số bánh đã dùng và chưa nhận (không xét đứng gần Liên Chi)</summary>
         public bool SktGiftReady(int i) => i >= 0 && i < SuKienThang.GIFTS.Length && !SktGiftTaken(i) && SktUsed(SuKienThang.GiftKind(i)) >= SuKienThang.GIFT_AT[i];
         /// <summary>Quà đầu tiên chờ nhận theo thứ tự GIFTS, −1 khi không có</summary>
@@ -260,7 +261,7 @@ namespace LacKiem.Sim
         {
             if (SktExpire()) return false;
             var why = SktGiftWhy(i); if (why != null) { Log(why, "bad"); return false; }
-            C.Mats[SuKienThang.K_GIFT] = (int)Math.Max(0, C.Mats[SuKienThang.K_GIFT]) | (1 << i);
+            C.Mats[SuKienThang.K_GIFT] = (int)Math.Max(0, C.Mats[SuKienThang.K_GIFT]) | (1 << SuKienThang.GIFT_BIT[i]);
             var s = new SktSum(); foreach (var a in SuKienThang.GIFTS[i]) SktGiveAward(a, s, "Quà sự kiện");
             Log(SktLastText = $"Nhận quà dùng đủ {Js.Grp(SuKienThang.GIFT_AT[i])} {SktNow.Items[3 + SuKienThang.GiftKind(i)].Name}: {s.Text()}.", "good");
             Rev++; return true;

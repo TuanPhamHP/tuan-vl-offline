@@ -217,10 +217,13 @@ namespace LacKiem.Data
         /// điểm Phong Hoa, 100 triệu kinh nghiệm, 10 Quân Công Huy Hoàng; đủ 2.000 bánh B cho 1 Thiên Môn Kim Lệnh, 1 Thiên Cang Lệnh, 100 triệu kinh
         /// nghiệm. Ngày 31/12/2026 quà 2.000 mỗi loại thêm 2 tỉ kinh nghiệm (gộp vào dòng kinh nghiệm) và 100 Thái Dịch Hỗn Nguyên Công Đồ; thêm quà
         /// 5.000 mỗi loại: 6 tỉ kinh nghiệm, 3 Quân Công Vinh Dự, 500 Thái Dịch Hỗn Nguyên Công Đồ. Ngày 01/01/2027 thêm quà 8.000 mỗi loại (trần mới
-        /// của bánh A, B): 1 Lõi Luân Hồi, 15 Nhân Sâm (Vô), 50 Phiếu Đổi Ngoại Trang
+        /// của bánh A, B): 1 Lõi Luân Hồi, 15 Nhân Sâm (Vô), 50 Phiếu Đổi Ngoại Trang; cùng ngày thêm quà 1.200 mỗi loại: 1 tỉ kinh nghiệm (đứng đầu
+        /// bảng cho đúng thứ tự mốc, bit lưu theo GIFT_BIT)
         /// </summary>
         public static readonly SktAward[][] GIFTS =
         {
+            new[] { new SktAward { Exp = 1e9 } },
+            new[] { new SktAward { Exp = 1e9 } },
             new[] { new SktAward { Fame = 500 }, new SktAward { Sumon = 500 }, new SktAward { Money = Economy.Vang(500) }, new SktAward { Ph = 3000 },
                 new SktAward { Exp = 100e6 + 2e9 }, new SktAward { Id = LatVat.QC_HH, N = 10 }, new SktAward { Id = ThaiDich.DO, N = 100 } },
             new[] { new SktAward { Id = TrangBiBo.KIM }, new SktAward { Id = TrangBiBo.CANG }, new SktAward { Exp = 100e6 + 2e9 }, new SktAward { Id = ThaiDich.DO, N = 100 } },
@@ -230,12 +233,16 @@ namespace LacKiem.Data
             new[] { new SktAward { Id = "loi_luan_hoi" }, new SktAward { Id = MonPhoBan.NHAN_SAM_VO, N = 15 }, new SktAward { Id = PhongHoa.PHIEU, N = 50 } },
         };
         /// <summary>Mốc số bánh đã dùng của từng quà ở GIFTS (quà 5.000 là trần cũ của server, quà 8.000 là trần mới MAX_AB)</summary>
-        public static readonly double[] GIFT_AT = { GIFT_REQ, GIFT_REQ, 5000, 5000, MAX_AB, MAX_AB };
+        public static readonly double[] GIFT_AT = { 1200, 1200, GIFT_REQ, GIFT_REQ, 5000, 5000, MAX_AB, MAX_AB };
+        /// <summary>
+        /// Bit cờ của quà i ở K_GIFT: quà 1.200 thêm sau dùng bit 6, 7 để cờ đã lưu của quà 2.000, 5.000, 8.000 (bit 0 tới 5) giữ nguyên nghĩa
+        /// </summary>
+        public static readonly int[] GIFT_BIT = { 6, 7, 0, 1, 2, 3, 4, 5 };
         /// <summary>Loại bánh của quà i ở GIFTS: 0 bánh A, 1 bánh B</summary>
         public static int GiftKind(int i) => i % 2;
 
         /* ---------- Lưu ở c.Mats ---------- */
-        /// <summary>Tháng đang ghi (năm × 12 + tháng), số bánh A, B, C đã dùng, cờ quà (bit 1 &lt;&lt; i là đã nhận quà i của GIFTS)</summary>
+        /// <summary>Tháng đang ghi (năm × 12 + tháng), số bánh A, B, C đã dùng, cờ quà (bit 1 &lt;&lt; GIFT_BIT[i] là đã nhận quà i của GIFTS)</summary>
         public const string K_VER = "skt_ver", K_A = "skt_dung_a", K_B = "skt_dung_b", K_C = "skt_dung_c", K_GIFT = "skt_qua";
 
         /* ---------- Món hàng ---------- */
