@@ -108,5 +108,5 @@ Nguồn và công cụ ở `Art/_Example/danh-hieu/`. Tổng bốn ảnh GPT Fla
 
 1. **Chưa tra được client JX2** tìm icon thẻ, lệnh bài, vì máy chủ dự án không kết nối lúc làm. Thẻ Tiền Đồ là tranh vẽ mới.
 2. Chưa chạy trong Unity. `.meta` viết theo mẫu tệp có sẵn, cần xem lại khi Unity nhập.
-3. Chỗ đông bot, danh hiệu có thể chồng lên nhau. Xem trong game rồi chủ dự án quyết có cần công tắc ẩn danh hiệu người khác hay không.
+3. Chỗ đông bot, danh hiệu có thể chồng lên nhau. Chủ dự án chốt ngày 01/01/2027: trên đầu chỉ hiện danh hiệu của người chơi và 10 bot đầu bảng xếp hạng lực chiến, tối đa 11 khung (`DanhHieu.SHOW_TOP`, `Game.DhTop`); tác dụng của danh hiệu vẫn có ở mọi bot.
 4. Bố cục bảng, thông báo, việc tự đeo và các câu ở đáy bảng: chủ dự án đã xem mẫu, chưa nhận xét riêng.

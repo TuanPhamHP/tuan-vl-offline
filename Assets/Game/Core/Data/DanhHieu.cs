@@ -43,6 +43,12 @@ namespace LacKiem.Data
         /// <summary>Giá Thẻ Tiền Đồ, linh thạch thường, không bán ở Ngự Các khóa (chủ dự án chốt 01/01/2027)</summary>
         public const double THE_LS = 1000;
         public const int HANH_TAU = 1, TREO_MAY = 2, THAN_KE = 3, PHA_GIA = 4, THAT_BAI = 5, MAX_LV = 5;
+        /// <summary>
+        /// Thẻ tên trên đầu chỉ hiện danh hiệu của người chơi và SHOW_TOP bot đầu bảng xếp hạng lực chiến (chủ dự án 01/01/2027: tối đa 11 khung
+        /// cho đỡ rối mắt; tác dụng của danh hiệu vẫn có ở mọi bot); danh sách làm mới mỗi SHOW_REFRESH giây
+        /// </summary>
+        public const int SHOW_TOP = 10;
+        public const double SHOW_REFRESH = 5;
         /// <summary>Cỡ chữ mà FRAMES đo (gấp 4 cỡ 14 trên đầu nhân vật)</summary>
         public const double FRAME_FS = 56;
 

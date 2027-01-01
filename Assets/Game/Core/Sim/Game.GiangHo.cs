@@ -124,6 +124,12 @@ namespace LacKiem.Sim
                 foreach (var g in Gh) { g.S.Lvl = GhSeedLvl(g.Def); g.S.Money = Math.Max(g.S.Money, GhSeedMoney(g.Def, g.S.Lvl)); }
                 C.Mats[GiangHo.K_GIEO] = 1;
             }
+            // Nạp ví lên mức gốc theo giá Chợ một lần (GiangHo.K_VI)
+            if (C.Mats != null && C.Mats[GiangHo.K_VI] < 1)
+            {
+                foreach (var g in Gh) g.S.Money = Math.Max(g.S.Money, GhSeedMoney(g.Def, g.S.Lvl));
+                C.Mats[GiangHo.K_VI] = 1;
+            }
             // Lúc mở game: ai đang online thì đã online sẵn (không chào hàng loạt)
             foreach (var g in Gh) { g.On = !GhAway(g, C.Epoch) && GhNext() < GiangHo.OnlineP(g.Def, C.Epoch); if (g.On) GhPickAct(g); }
         }
@@ -136,16 +142,18 @@ namespace LacKiem.Sim
         }
         /// <summary>Cấp gieo của bot d: cấp người chơi cộng GiangHo.LVL_LO..LVL_HI, cố định theo bot</summary>
         double GhSeedLvl(GhDef d) => Math.Max(1, Math.Min(Bots.LVL_MAX, Math.Floor(C.Lvl + GiangHo.LVL_LO + GiangHo.DayRoll(d, 0, 12) * (GiangHo.LVL_HI - GiangHo.LVL_LO))));
-        static double GhSeedMoney(GhDef d, double lvl) => Math.Floor(lvl * lvl * 300 * (0.5 + d.Trade));
+        /// <summary>Mức ví gốc của bot d ở cấp lvl: sức mua ở đấu giá (GiangHo.WALLET_INCOME, WALLET_CAP)</summary>
+        static double GhSeedMoney(GhDef d, double lvl) => GiaCho.Purse(Math.Floor(lvl), d.Trade);
 
         static bool GhAway(GhLive g, double now) => g.S.Quit > now;
 
-        /// <summary>Lên cấp, kiếm tiền sau chừng này giờ online</summary>
+        /// <summary>Lên cấp, kiếm tiền sau chừng này giờ online (ví theo giá Chợ: GiangHo.WALLET_INCOME, WALLET_CAP)</summary>
         static void GhGrow(GhLive g, double hours)
         {
             var d = g.Def; var s = g.S;
             s.Lvl = Math.Min(Bots.LVL_MAX, s.Lvl + GiangHo.LvlPerHour(s.Lvl) * GiangHo.LVL_SPEED * d.Rate * (0.6 + 0.8 * d.Grind) * hours);
-            s.Money += Math.Floor(Math.Floor(s.Lvl) * GiangHo.INCOME * (0.6 + 0.8 * d.Trade) * hours);
+            double purse = GhSeedMoney(d, s.Lvl);
+            if (s.Money < purse * GiangHo.WALLET_CAP) s.Money += Math.Floor(purse * GiangHo.WALLET_INCOME * hours);
         }
 
         void GhCatch(double t0, double hours)

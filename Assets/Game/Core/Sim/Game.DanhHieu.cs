@@ -1,6 +1,7 @@
 // Danh hiệu (Data/DanhHieu.cs; docs/thiet-ke/giao-dien/prompt-danh-hieu.md, danh-hieu.md): xét lên cấp theo bộ đếm mỗi nhịp, lệnh đeo, tháo của
 // người chơi, đếm lần cường hóa thất bại, dùng Thẻ Tiền Đồ. Chỉ số cộng ở Chars.CalcStats; người chơi ảo nhận danh hiệu ở Chars.BuildFighter.
 using System;
+using System.Collections.Generic;
 using LacKiem.Core;
 using LacKiem.Data;
 
@@ -29,15 +30,30 @@ namespace LacKiem.Sim
         }
 
         /// <summary>
-        /// Danh hiệu đang đeo của a để thẻ tên trên đầu vẽ: người chơi, đồng đội, người chơi ảo (giang hồ, Quần Hùng, chiến trường), đấu thủ lôi
-        /// đài; false khi không đeo hay a không có nhân vật
+        /// Danh hiệu đang đeo của a để thẻ tên trên đầu vẽ: người chơi, và đồng đội, người chơi ảo (giang hồ, Quần Hùng, chiến trường), đấu thủ
+        /// lôi đài mang tên một bot trong DanhHieu.SHOW_TOP người đầu bảng lực chiến (DhTop); false khi không đeo, không hiện hay a không có nhân vật
         /// </summary>
         public bool TitleOf(Actor a, out int id, out int lv)
         {
             id = 0; lv = 0; if (a == null) return false;
             var c = a == Player ? C : IsDuelFoe(a) ? Duel.Char : a.Kind == "pc" || a.Kind == "ally" || a.Kind == "bf" ? AllyChar(a) : null;
+            if (c == null || a != Player && !DhTop().Contains(c.Name)) return false;
             var d = DanhHieu.Worn(c); if (d == null) return false;
             id = d.Id; lv = DanhHieu.Lv(c, d); return true;
+        }
+
+        readonly HashSet<string> dhTop = new HashSet<string>(); double dhTopAt = double.NegativeInfinity;
+        /// <summary>
+        /// Tên DanhHieu.SHOW_TOP bot giang hồ đầu bảng xếp hạng lực chiến (GhRank "power", bỏ hàng của người chơi), làm mới mỗi
+        /// DanhHieu.SHOW_REFRESH giây theo đồng hồ game; giang hồ tắt thì rỗng
+        /// </summary>
+        HashSet<string> DhTop()
+        {
+            if (C.Clock >= dhTopAt && C.Clock - dhTopAt < DanhHieu.SHOW_REFRESH) return dhTop;
+            dhTopAt = C.Clock; dhTop.Clear();
+            if (GhOn && Gh.Count > 0)
+                foreach (var r in GhRank("power", out _)) { if (r.Me) continue; dhTop.Add(r.Name); if (dhTop.Count >= DanhHieu.SHOW_TOP) break; }
+            return dhTop;
         }
 
         /// <summary>Vì sao chưa đeo được danh hiệu id; null là đeo được</summary>

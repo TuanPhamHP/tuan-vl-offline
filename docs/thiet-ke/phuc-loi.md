@@ -126,7 +126,7 @@ Thiết kế đầy đủ và phần nguồn ở bản của agent thiết kế 
 - Một lần tiêu cộng cùng lúc vào bộ đếm ngày (làm mới 00:00 GMT+7, `Economy.DayOf`) và bộ đếm tháng (làm mới 00:00 ngày 1 GMT+7, `Game.MonthOf`).
 - Mở từ cấp 10 như Năng động, dưới cấp 10 không đếm **[Đ]**. Đang Thử võ công thì không đếm.
 - Đủ mốc thì bấm nhận từng mốc. Mọi món là bản khóa, kể cả Thiên Môn Kim Lệnh, Thiên Cang Lệnh và Mảnh Thú Cưỡi **[Đ]**; thưởng không có linh thạch thường nên không có vòng lặp. Tiểu Ngộ Đạo Đan và Đại Ngộ Đạo Đan là đan Tiểu Thế Giới có sẵn trong game, vào túi ở phẩm Cực phẩm (lò chỉ ra Ngộ Đạo Đan ở phẩm này) với đúng khóa của đan lấy ra từ kho (`TheLuc.BagId`, `tl_tieu_ngo_dao_dan_3`, `tl_dai_ngo_dao_dan_3`), vì đan trong túi không có bản khóa riêng; đan trong túi vốn không bán cho tiệm, không lên sạp hay chợ được, nên vẫn là đồ không đem bán được. Dùng theo luật và trần sẵn có của Ngộ Đạo Đan **[Đ]**.
-- Kinh nghiệm: hệ số × cấp lúc nhận, không dưới mức tối thiểu, rồi nhân `Welfare.XpLvlMul` (cấp 60 tới 79 nhân 3, 80 tới 99 nhân 5, từ 100 nhân 7); cấp tối đa thì không có; cộng qua `GainXp`. Chủ dự án chốt khoảng 12:55 ngày 29/12/2026: hệ số và mức tối thiểu của mốc ngày nhân 15, của mốc tháng nhân 10 so với bảng thiết kế.
+- Kinh nghiệm: hệ số × cấp lúc nhận, không dưới mức tối thiểu, rồi nhân `Welfare.XpLvlMul` (cấp 60 tới 79 nhân 3, 80 tới 99 nhân 5, từ 100 nhân 7); cấp tối đa thì không có; cộng qua `GainXp`. Chủ dự án chốt khoảng 12:55 ngày 29/12/2026: hệ số và mức tối thiểu của mốc ngày nhân 15, của mốc tháng nhân 10 so với bảng thiết kế. Ngày 01/01/2027 chủ dự án nhân 2 cả phần kinh nghiệm của các mốc ngày từ 500 và các mốc tháng từ 1.000 (`TltGift.XpK`), mốc ngày 5.000 thêm 50 Thái Dịch Hỗn Nguyên Công Đồ (bản khóa như mọi món của mục này).
 - Số món và linh thạch khóa nhân khoảng 1,5 so với bảng thiết kế (chủ dự án chọn mức hoàn lại cao). Món một chiếc làm tròn xen kẽ lên, xuống để cả thang giữ khoảng 1,5 lần **[Đ]**.
 - Khoảng 14:15 ngày 29/12/2026 chủ dự án chốt lại món của mốc ngày 1.000, 2.000, 5.000 và cả ba mốc tháng 10.000, 20.000, 50.000 (thêm linh thạch khóa, Thiên Cang Lệnh, Ngộ Đạo Đan, giữ thần thú ở mốc 50.000). Kinh nghiệm mọi mốc và linh thạch khóa của mốc ngày giữ nguyên; các mốc khác giữ nguyên.
 - Thú cưỡi hiếm ở mốc tháng 20.000 và 50.000: chọn một con vĩnh viễn trong nhóm, cấp bằng `GainMount`; con đang có bản có hạn (ngựa trùng sinh, Mã Bài) chưa tính là có, nhận xong thì bỏ hạn **[Đ]**. Có đủ cả nhóm vĩnh viễn thì mốc đó trao 1.000 Mảnh Thú Cưỡi bản khóa.
@@ -145,7 +145,7 @@ Kinh nghiệm tối thiểu mỗi mốc 750.000. "Hoàn lại" là giá trị qu
 | 500 | 15.000 × cấp | 300 | 2 Thiên Kiêu Lệnh, 1 Tu Chân Yếu Quyết | 140 | 176 |
 | 1.000 | 22.500 × cấp | 300 | 5 Thiên Kiêu Lệnh, 5 Thông Thiên Lệnh, 2 Bồ Đề Rụng Vàng | 446 | 622 |
 | 2.000 | 37.500 × cấp | 300 | 2 Quân Công Đại, 5 Thiên Kiêu Lệnh, 5 Thông Thiên Lệnh | 590 | 1.212 |
-| 5.000 | 60.000 × cấp | 450 | 2 Quân Công Huy Hoàng | 845 | 2.057 |
+| 5.000 | 60.000 × cấp | 450 | 2 Quân Công Huy Hoàng, 50 Thái Dịch Hỗn Nguyên Công Đồ (thêm 01/01/2027) | 845 | 2.057 |
 
 ### 3b.3. Mốc tháng
 

@@ -47,8 +47,14 @@ namespace LacKiem.Data
         public const double CATCH_MAX_H = 24 * 30;
         /// <summary>Đổi việc (map, bãi, thành) trung bình mỗi ACT_MIN phút online</summary>
         public const double ACT_MIN = 25;
-        /// <summary>Tiền kiếm mỗi giờ online: cấp × INCOME đồng (người chơi auto 64 giờ có khoảng 3 tới 5 vàng)</summary>
-        public const double INCOME = 1000;
+        /// <summary>
+        /// Ví bot theo thang giá của Chợ (chủ dự án 01/01/2027: bot hay hết tiền, món vài trăm vàng không ai mua; trước đó hồ sơ mới có cấp² × 300
+        /// đồng và mỗi giờ online kiếm cấp × 1.000 đồng, bot cấp 100 chỉ vài vàng): mức ví gốc bằng sức mua ở đấu giá GiaCho.Purse(cấp, máu buôn
+        /// bán), cấp 100 khoảng 500 tới 1.500 vàng. Mỗi giờ online kiếm WALLET_INCOME phần mức gốc, ví đã quá WALLET_CAP lần mức gốc thì thôi
+        /// kiếm; thế giới đã có nạp ví lên mức gốc một lần (cờ K_VI trong c.Mats, không đổi save)
+        /// </summary>
+        public const double WALLET_INCOME = 0.1, WALLET_CAP = 3;
+        public const string K_VI = "gh_vi_cho";
         /// <summary>
         /// Hiện thân (vòng 2): xuất hiện cách người chơi PC_NEAR..PC_SPAWN ô (từ ngoài khung nhìn đi vào), xa quá PC_FAR thì biến; đánh quái
         /// trong PC_ENGAGE ô quanh mốc; trong thành dạo trong PC_ROAM ô quanh mốc; gục PC_DOWN giây rồi về thành; đồ phẩm chất PC_GEAR_Q

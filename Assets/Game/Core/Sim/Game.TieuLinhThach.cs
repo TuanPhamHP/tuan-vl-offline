@@ -98,8 +98,8 @@ namespace LacKiem.Sim
         /// <summary>Số mốc chờ nhận ở cả hai tab (chấm đỏ của icon Phúc Lợi và của tab)</summary>
         public int TltReady() => TltReadyOf(false) + TltReadyOf(true);
 
-        /// <summary>Kinh nghiệm mốc này cho nếu nhận lúc này: hệ số nhân cấp, không dưới mức tối thiểu, nhân Welfare.XpLvlMul; cấp tối đa thì 0</summary>
-        public double TltXp(TltGift gift) => C.Lvl >= World.LEVEL_MAX || !(gift.XpPerLvl > 0) ? 0 : Math.Max(gift.XpMin, gift.XpPerLvl * C.Lvl) * Welfare.XpLvlMul(C.Lvl);
+        /// <summary>Kinh nghiệm mốc này cho nếu nhận lúc này: hệ số nhân cấp, không dưới mức tối thiểu, nhân Welfare.XpLvlMul và XpK của mốc; cấp tối đa thì 0</summary>
+        public double TltXp(TltGift gift) => C.Lvl >= World.LEVEL_MAX || !(gift.XpPerLvl > 0) ? 0 : Math.Max(gift.XpMin, gift.XpPerLvl * C.Lvl) * Welfare.XpLvlMul(C.Lvl) * gift.XpK;
 
         /// <summary>Đã có con này vĩnh viễn (bản có hạn của ngựa trùng sinh, Mã Bài không tính là có)</summary>
         public bool TltHasMount(string id) => HasMount(id) && MountExpire(id) == null;

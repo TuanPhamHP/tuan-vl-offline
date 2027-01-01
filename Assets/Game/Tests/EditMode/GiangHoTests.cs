@@ -483,6 +483,40 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void ViBotTheoGiaCho()
+        {
+            // Chủ dự án 01/01/2027: bot hay hết tiền ở Chợ; ví gốc bằng sức mua đấu giá (GiaCho.Purse), bot cấp 100 mua được món vài trăm vàng
+            var g = NewGame(AT21); g.C.Lvl = 100; Run(g, 1);
+            foreach (var b in g.Gh) Assert.GreaterOrEqual(b.S.Money, GiaCho.Purse(Math.Floor(b.S.Lvl), b.Def.Trade) - 1, b.Def.Id);
+            Assert.Greater(GiaCho.Purse(100, 0), Economy.Vang(300), "bot cấp 100 ít máu buôn bán nhất vẫn có hơn 300 vàng");
+            // Save cũ: ví theo kinh tế cũ (vài vàng), chưa có cờ thì nạp lên mức gốc một lần
+            foreach (var b in g.C.Gh.Bots) b.Money = Economy.Vang(2);
+            g.C.Mats.Delete(GiangHo.K_VI);
+            var c2 = SaveFile.Parse(SaveFile.Serialize(g.C), AT21); var g2 = new Game(c2, 3) { GhOn = true }; Run(g2, 1);
+            Assert.AreEqual(1, c2.Mats[GiangHo.K_VI], 1e-9);
+            foreach (var b in g2.Gh) Assert.GreaterOrEqual(b.S.Money, GiaCho.Purse(Math.Floor(b.S.Lvl), b.Def.Trade) - 1, b.Def.Id);
+            // Mỗi giờ online kiếm WALLET_INCOME phần mức gốc
+            var on = g2.Gh.Find(x => x.On); Assert.IsNotNull(on); on.S.Money = 0; Run(g2, 60);
+            Assert.Greater(on.S.Money, 0, "bot online kiếm thêm tiền");
+        }
+
+        [Test]
+        public void DanhHieuTrenDauChiTop10LucChien()
+        {
+            // Chủ dự án 01/01/2027: thẻ tên chỉ hiện danh hiệu của người chơi và 10 bot đầu bảng lực chiến; tác dụng vẫn có ở mọi bot
+            var g = NewGame(AT21); g.Enter(FieldFor(40) ?? FieldFor(30)); g.GhViewCap = 30;
+            var a = BringBot(g, "luyen", out var bot); var c = g.AllyChar(a); Assert.IsNotNull(c);
+            var d = DanhHieu.Of(DanhHieu.TREO_MAY); c.Mats[d.Key] = 3; c.Mats[DanhHieu.K_DEO] = d.Id;
+            void Wait() { for (int i = 0; i < (DanhHieu.SHOW_REFRESH + 0.5) / 0.05; i++) { bot.On = true; bot.S.Quit = 0; bot.ActT = 9999; g.Tick(0.05); g.Events.Clear(); } }
+            foreach (var o in g.Gh) if (o != bot) o.S.Lvl = 1;
+            Wait(); Assert.IsTrue(g.TitleOf(a, out int id, out int lv), "bot đầu bảng lực chiến hiện danh hiệu"); Assert.AreEqual(d.Id, id); Assert.AreEqual(3, lv);
+            foreach (var o in g.Gh) if (o != bot) o.S.Lvl = 125;
+            Wait(); Assert.IsFalse(g.TitleOf(a, out _, out _), "ngoài 10 bot đầu bảng thì ẩn");
+            // Người chơi luôn hiện
+            g.C.Mats[d.Key] = 1; g.C.Mats[DanhHieu.K_DEO] = d.Id; Assert.IsTrue(g.TitleOf(g.Player, out _, out _));
+        }
+
+        [Test]
         public void BotDoSatDanhNguoiChoi()
         {
             var g = NewGame(AT21); g.C.Lvl = 40; g.Refresh(); g.Enter(FieldFor(40) ?? FieldFor(30)); g.GhViewCap = 30;
