@@ -94,8 +94,13 @@ namespace LacKiem.Data
         public const double GEAR_RESELL = 0.6;
         /// <summary>Bot hiếu chiến (GhDef.War) từ mức này chọn dòng đồ theo PK, bot khác theo luyện công (bộ não đồ) [Đ]</summary>
         public const double WAR_PVP = 0.5;
-        /// <summary>Thu mua tinh thiết: giá mỗi khối (đồng), số khối mỗi đơn</summary>
+        /// <summary>Thu mua tinh thiết: giá mỗi khối (đồng), số khối mỗi đơn (trước khi nhân STALL_BUY_QTY_K)</summary>
         public const double IRON_BUY = 15, IRON_BUY_N = 2000;
+        /// <summary>
+        /// Số lượng mỗi đơn thu mua của sạp bot nhân STALL_BUY_QTY_K (chủ dự án 01/01/2027 "tăng gấp 4 lần cho sôi động"): tinh thiết IRON_BUY_N × 4
+        /// khối, món hàng (3 tới 10) × 4 món; số dòng đơn vẫn theo STALL_BUYS_K
+        /// </summary>
+        public const double STALL_BUY_QTY_K = 4;
         /// <summary>
         /// Giá món Ngự Các ở mọi sạp (bot online và chợ ủy thác): giá linh thạch ở Ngự Các × LT_BAC bạc, theo tỉ giá chủ dự án chốt 24/12/2026
         /// "1 linh thạch = 1 vàng". Cùng ngày chủ dự án chọn kéo sạp bot online về cùng công thức với chợ ủy thác (trước đó giá đặt tay, món đắt

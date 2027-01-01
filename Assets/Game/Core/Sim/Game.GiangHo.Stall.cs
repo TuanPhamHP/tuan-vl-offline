@@ -112,12 +112,13 @@ namespace LacKiem.Sim
             // Đơn thu mua: STALL_BUYS_K tới STALL_BUYS_K × STALL_BUYS dòng, không trùng món (trùng thì bốc lại, tối đa số món có thể thu)
             int lo = GiangHo.STALL_BUYS_K, buys = lo + (int)(rng.Next() * (lo * GiangHo.STALL_BUYS - lo + 1));
             buys = Math.Min(buys, GiangHo.STALL_GOODS_LIST.Length + 1);
-            if (rng.Next() < 0.5) sc.Buys.Add(new StallOrder { Goods = "iron", Price = GiangHo.IRON_BUY, N = GiangHo.IRON_BUY_N });
+            // Số lượng mỗi đơn nhân GiangHo.STALL_BUY_QTY_K (chủ dự án 01/01/2027), số lần gieo giữ nguyên
+            if (rng.Next() < 0.5) sc.Buys.Add(new StallOrder { Goods = "iron", Price = GiangHo.IRON_BUY, N = GiangHo.IRON_BUY_N * GiangHo.STALL_BUY_QTY_K });
             for (int tries = 0; sc.Buys.Count < buys && tries < buys * 8; tries++)
             {
                 var (id, bac) = GiangHo.STALL_GOODS_LIST[(int)(rng.Next() * GiangHo.STALL_GOODS_LIST.Length)];
                 if (sc.Buys.Exists(b => b.Goods == id)) continue;
-                sc.Buys.Add(new StallOrder { Goods = id, Price = NicePrice(bac * Economy.DONG_PER_BAC * GiangHo.BUY_K), N = 3 + Math.Floor(rng.Next() * 8) });
+                sc.Buys.Add(new StallOrder { Goods = id, Price = NicePrice(bac * Economy.DONG_PER_BAC * GiangHo.BUY_K), N = (3 + Math.Floor(rng.Next() * 8)) * GiangHo.STALL_BUY_QTY_K });
             }
             return sc;
         }

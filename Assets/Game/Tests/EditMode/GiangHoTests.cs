@@ -280,6 +280,10 @@ namespace LacKiem.Tests
                 Assert.GreaterOrEqual(bs.Count, GiangHo.STALL_BUYS_K, x.Def.Id);
                 Assert.LessOrEqual(bs.Count, GiangHo.STALL_BUYS_K * GiangHo.STALL_BUYS, x.Def.Id);
                 var seen = new HashSet<string>(); foreach (var b in bs) Assert.IsTrue(seen.Add(b.Goods), "đơn thu mua không trùng món: " + b.Goods);
+                // Số lượng mỗi đơn gấp 4 (chủ dự án 01/01/2027): tinh thiết 8.000 khối, món hàng 12 tới 40 món, bội của 4
+                foreach (var b in bs)
+                    if (b.Goods == "iron") Assert.AreEqual(GiangHo.IRON_BUY_N * 4, b.N, 1e-9, "đơn thu tinh thiết");
+                    else { Assert.That(b.N, Is.InRange(12, 40), b.Goods); Assert.AreEqual(0, b.N % 4, 1e-9, b.Goods); }
                 if (++n >= 30) break;
             }
             Assert.Greater(n, 0);
