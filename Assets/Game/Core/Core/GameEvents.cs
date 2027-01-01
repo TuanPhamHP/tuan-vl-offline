@@ -189,6 +189,14 @@ namespace LacKiem.Core
         public RebirthEvent() : base("rebirth") { }
     }
 
+    /// <summary>Nhận danh hiệu mới hay danh hiệu lên cấp (Sim/Game.DanhHieu.cs): Id danh hiệu, cấp mới; Worn là vừa tự đeo vì đang không đeo gì</summary>
+    public sealed class DanhHieuEvent : GameEvent
+    {
+        public int Id, Lv;
+        public bool New, Worn;
+        public DanhHieuEvent() : base("danhhieu") { }
+    }
+
     /// <summary>{ t: 'sect' }</summary>
     public sealed class SectEvent : GameEvent
     {

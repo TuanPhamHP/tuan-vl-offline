@@ -234,11 +234,12 @@ namespace LacKiem.Sim
             {
                 // Hỏng không đá ở +11…+15 (Fail_1_Item 0): mất món (LOC_IE2_AL_DESTORY "Văn Sức biến mất"); giao diện đã hỏi lại (VsRisky)
                 C.Bag.Remove(it); foreach (var s in VanSuc.SLOTS) if (C.Equip[s] == it) C.Equip.Delete(s);
-                Emit(new EnhanceEvent { Ok = false, Plus = it.Plus });
+                DhEnhFail(); Emit(new EnhanceEvent { Ok = false, Plus = it.Plus });
                 Log("Cường hóa " + name + " lên +" + Js.Grp(e.Lv) + " thất bại khi không đủ Thiên Văn Thạch: Văn Sức biến mất.", "bad");
                 if (worn) Refresh();
                 Rev++; return "fail";
             }
+            if (!ok) DhEnhFail();
             Emit(new EnhanceEvent { Ok = ok, Plus = it.Plus });
             Log(ok ? "Cường hóa " + name + " thành công: lên +" + Js.Grp(it.Plus) + "."
                 : "Cường hóa " + name + " thất bại" + (useStone ? ", Thiên Văn Thạch giữ được +" : ", còn +") + Js.Grp(it.Plus) + ".", ok ? "good" : "bad");

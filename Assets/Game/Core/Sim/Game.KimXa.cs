@@ -241,6 +241,7 @@ namespace LacKiem.Sim
             if (safe) TakeGoods(SafeQuyen(it), 1);
             bool ok = KxRng.Next() * 100 < r.Odd;
             if (ok) it.Plus++; else if (!safe) it.Plus = KimXa.EnhFailTo(it, it.Plus);
+            if (!ok) DhEnhFail();
             Emit(new EnhanceEvent { Ok = ok, Plus = it.Plus });
             if (ok) Log(it.Plus >= 10 ? $"Người chơi {C.Name} cường hóa {Items.ItemName(it)} lên +{Js.Grp(it.Plus)}!" : $"{Items.ItemName(it)} lên +{Js.Grp(it.Plus)}.", it.Plus >= 10 ? "ht" : "good");
             else Log($"Cường hóa {Items.ItemName(it)} thất bại, còn +{Js.Grp(it.Plus)}.", "bad");

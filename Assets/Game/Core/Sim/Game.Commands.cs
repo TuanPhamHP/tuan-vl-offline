@@ -561,6 +561,7 @@ namespace LacKiem.Sim
             if (ok) { it.Plus++; EnhPtsSet(it, 0); }
             else if (hi) EnhPtsSet(it, EnhPts(it) + 1);
             else if (!safe) it.Plus = Items.FailTo(it, from);
+            if (!ok) DhEnhFail();
             Emit(new EnhanceEvent { Ok = ok, Plus = it.Plus });
             string tail = it.Plus == from ? "vẫn giữ +" + Js.Grp(it.Plus) + (hi ? $", điểm cường hóa {Js.Grp(EnhPts(it))}/{Js.Grp(Items.PityMax(from))}" : "") : "rớt về +" + Js.Grp(it.Plus);
             Log(ok ? Items.ItemName(it) + " lên +" + Js.Grp(it.Plus) + "." : (safe ? "Cường hóa an toàn " : "Cường hóa ") + Items.ItemName(it) + " lên +" + Js.Grp(target) + " thất bại, " + tail + ".", ok ? "good" : "bad");

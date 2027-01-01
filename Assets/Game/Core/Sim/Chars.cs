@@ -720,6 +720,17 @@ namespace LacKiem.Sim
                     var dit = equip?[DungLuyen.SLOT[dp]]; if (dit == null || !IsActive(c, dit)) continue;
                     foreach (var f in DungLuyen.Live(dp, dl)) AddAffix(c, a, p, f);
                 }
+            // Danh hiệu (Data/DanhHieu.cs): dòng khi đeo của danh hiệu đang đeo, dòng khi không đeo của mọi danh hiệu đã có còn lại
+            if (tr != null) tr.Src = "Danh hiệu";
+            if (c.Mats != null)
+            {
+                int dhDeo = (int)c.Mats[DanhHieu.K_DEO];
+                foreach (var dh in DanhHieu.ALL)
+                {
+                    int dl = DanhHieu.Lv(c, dh); if (dl <= 0) continue;
+                    foreach (var f in dh.Id == dhDeo ? dh.WearLive[dl - 1] : dh.HaveLive[dl - 1]) AddAffix(c, a, p, f);
+                }
+            }
             // Văn Sức (Chars.VanSuc.cs): điểm công, thủ ngũ hành, điểm thủ theo cường hóa, thưởng bộ năm món
             if (tr != null) tr.Src = "Văn Sức";
             VanSucStats(c, equip, a, p, out var eleAtk, out var eleDef);

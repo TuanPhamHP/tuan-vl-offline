@@ -176,6 +176,7 @@ namespace LacKiem.Sim
             }
             BotKinhMach(c, t, s.Seed); BotGems(c, t); BotPearls(c, t, s.Seed);
             BotWarHorse(c, s.Tier);
+            DanhHieu.GiveBot(c, s.Tier, s.Seed);
             return c;
         }
 

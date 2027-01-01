@@ -69,6 +69,8 @@ namespace LacKiem.Data
             ["tu_chan_yeu_quyet"] = P(12, false, true),
             ["vo_ngan_thuy"] = P(400, false, true), ["nu_oa_tinh_thach"] = P(1600, false, true),
             ["loi_tai_thiet"] = P(800), ["da_cuong_hoa_cao"] = P(60),
+            // Thẻ Tiền Đồ (danh hiệu Phá Gia Chi Bảo): 1.000 linh thạch, chỉ Ngự Các thường (chủ dự án chốt 01/01/2027)
+            [DanhHieu.THE] = P(DanhHieu.THE_LS),
             // Giá đề xuất, chờ duyệt
             ["bua_x2_kn"] = P(24, true), ["bua_may_man"] = P(36, true), ["bua_bao_ho"] = P(100, true), ["giay_giam_dinh"] = P(20, true),
             ["manh_mat_tich"] = P(50, true, true), ["mo_rong_tui"] = P(200, true), ["mo_rong_ruong"] = P(200, true),
@@ -242,7 +244,7 @@ namespace LacKiem.Data
         /// Món chỉ bán ở Ngự Các thường (linh thạch), không bày ở Ngự Các khóa: Tiêu Dao Ngọc của Sự kiện tháng (ib.txt 1 xu, chủ dự án chốt 26/12/2026
         /// không bán bằng linh thạch khóa)
         /// </summary>
-        public static readonly string[] NGU_CAC_FREE_ONLY = { SuKienThang.TDN };
+        public static readonly string[] NGU_CAC_FREE_ONLY = { SuKienThang.TDN, DanhHieu.THE };
         /// <summary>Giá xu ở Ngự Các JX2 của các món có trong bảng ib.txt (Đại Bạch Câu hoàn 2/1/1007, Lệnh bài mở rộng rương 2/1/50257, ngựa Bách Thú)</summary>
         static readonly JsMap<double> NGU_CAC_XU = new JsMap<double>
         {
@@ -334,7 +336,7 @@ namespace LacKiem.Data
         /// Kỳ Trân Các; món lạ vào Lạc Viên
         /// </summary>
         public static string NguCacTab(string id) => BatQuai.IsPhoi(id) || BatQuai.TcLv(id) > 0 ? LINH_KHI : PotBags.IsGoods(id) ? "Thái Hoa" : UyThac.IsGoods(id) ? "Bảo Đường" : System.Array.IndexOf(NGU_CAC_QUEST, id) >= 0 ? "Nhiệm vụ" : LatVat.QcOf(id) > 0 ? "Quân Cơ" : id == ThoiTrang.HL_Y || id == ThoiTrang.HL_TS || id == ThoiTrang.HL_CH ? "Tình Duyên" : ThoiTrang.Xu(id) > 0 ? "Kỳ Trân Các" : id == KimXa.BAG || id == VanSuc.LUU_KIM || id == VanSuc.THIEN_VAN || MonPhoBan.IsGoods(id) || BatQuai.IsGoods(id) ? "Kỳ Trân Các" : id.StartsWith("hat_") ? "Lạc Viên" : id == Economy.PILL || id == Economy.PILL_DAI || id == GiangHo.PK_PILL ? "Bảo Đường"
-            : id.Contains("luan_hoi") || IsMatTich(id) ? "Cửu Huyền" : id == "mo_rong_ruong" || id == BAG_EXT_ITEM || id == TangKiem.TICKET || id == ThongThien.TTL || id == ThaiDich.HOP || id == ThaiDich.RUONG ? "Thông Thiên" : Mounts.Get(id) != null ? "Bách Thú" : "Lạc Viên";
+            : id.Contains("luan_hoi") || IsMatTich(id) ? "Cửu Huyền" : id == "mo_rong_ruong" || id == BAG_EXT_ITEM || id == TangKiem.TICKET || id == DanhHieu.THE || id == ThongThien.TTL || id == ThaiDich.HOP || id == ThaiDich.RUONG ? "Thông Thiên" : Mounts.Get(id) != null ? "Bách Thú" : "Lạc Viên";
 
         /// <summary>Giá một món ở Ngự Các tính bằng linh thạch thường (giá xu JX2 × 2, không có thì theo bảng PRICE); 0 nếu không bán</summary>
         public static double LsTOf(string id) => NGU_CAC_XU.TryGet(id, out var xu) ? xu * 2 : PRICE[id]?.LsT ?? 0;
@@ -498,6 +500,8 @@ namespace LacKiem.Data
             || id == ThaiHu.CHUY
             // Thần Nông Đơn: cộng nguyên khí Tiểu Thế Giới (Data/SuGia.THAN_NONG_NK)
             || id == SuGia.THAN_NONG
+            // Thẻ Tiền Đồ: nhận, nâng cấp danh hiệu Phá Gia Chi Bảo (Data/DanhHieu.cs)
+            || id == DanhHieu.THE
             // Khắc bản Văn Sức mở ra món; Lưu Kim, Thiên Văn Thạch dùng ở Lưu Thi Anh nên không có nút Dùng
             || VanSuc.PlateOf(id) != null
             // Bảo rương Kiếm Đãng của hình thức Sao chép mở ra một lá (Game.YenVan.Copy.cs)
@@ -579,6 +583,7 @@ namespace LacKiem.Data
             if (id == DuaThu.CHEST) return "Dùng: mở ra ngẫu nhiên 10 linh thạch, Bạch Câu Hoàn, hạt Bồ Đề Bình Dân hoặc 10% kinh nghiệm một cấp; hiếm khi 100 linh thạch.";
             if (id == TuBaoTrai.HUYEN_THACH) return "Quay " + TuBaoTrai.NAME + " ở Chủ thương hội các thành: mỗi lượt tốn " + Js.Grp(TuBaoTrai.COST_FREE) + " viên, món ra là đồ khóa; danh vọng " + TuBaoTrai.NAME + " đã mở thì mỗi lượt thêm " + Js.Grp(TuBaoTrai.FAME_FREE) + " danh vọng.";
             if (id == GiangHo.PK_PILL) return "Dùng: giảm 1 điểm PK.";
+            if (id == DanhHieu.THE) return "Dùng để nhận và nâng cấp danh hiệu Phá Gia Chi Bảo.";
             if (id == SuGia.THAN_NONG) return "Dùng: nhận " + Js.Grp(SuGia.THAN_NONG_NK) + " nguyên khí Tiểu Thế Giới mỗi viên.";
             if (id == TuiQua.ID) return "Dùng: nhận " + Js.Grp(TuiQua.XP_PER_LVL) + " × cấp kinh nghiệm, thường kèm 1 tới 10 điểm Phong Hoa hoặc một món quý. Mỗi ngày nhận tối đa " + Js.Grp(TuiQua.DAILY_MAX) + " túi từ hoạt động (cuối tuần " + Js.Grp(TuiQua.DAILY_MAX * TuiQua.WEEKEND_RATE) + "); túi hết hạn khi sang tháng.";
             if (id == KimXa.BAG) return "Dùng: mở ra một món Kim Xà 1 tới 3 sao ngẫu nhiên (áo choàng, huy chương hoặc giày; 3 sao ngũ hành hiếm). Túi mua bằng linh thạch khóa thì món cũng khóa.";

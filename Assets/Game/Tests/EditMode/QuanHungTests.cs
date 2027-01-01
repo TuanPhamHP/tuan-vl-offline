@@ -161,8 +161,9 @@ namespace LacKiem.Tests
             Assert.AreEqual(TrangBiBo.Money(QuanHung.FEE_2), m0 - c.Money, 1, "nộp 2 vàng");
             Calm(g, QuanHung.READY + 0.2); double pool = g.Bf.Qhc.Pool; Assert.AreEqual(QuanHung.FEE_2 * (QuanHung.BOTS + 1), pool);
             Kill(g, Bots(g)[0]); Assert.AreEqual(TrangBiBo.Money(QuanHung.KILL_VANG_2 - QuanHung.FEE_2), c.Money - m0, 1, "hạ một người được 1 vàng");
-            g.Bf.T = QuanHung.FIGHT - 0.01; Calm(g, 0.3); Assert.IsNull(g.Bf);
-            Assert.AreEqual(TrangBiBo.Money(QuanHung.KILL_VANG_2 - QuanHung.FEE_2 + pool * QuanHung.BONUS_RATE), c.Money - m0, 1, "thắng nhận 40% tổng phí");
+            // Bot mạnh (danh hiệu, chí mạng) có thể hạ gọn một bot khác trong một nhịp dù Calm hồi máu đầu nhịp, thành đồng hạng nhất: phần thưởng chia đều
+            var q = g.Bf.Qhc; g.Bf.T = QuanHung.FIGHT - 0.01; Calm(g, 0.3); Assert.IsNull(g.Bf); Assert.AreEqual("win", q.Over);
+            Assert.AreEqual(TrangBiBo.Money(QuanHung.KILL_VANG_2 - QuanHung.FEE_2 + System.Math.Floor(pool * QuanHung.BONUS_RATE / q.Winners * 100) / 100), c.Money - m0, 1, "thắng nhận 40% tổng phí, chia đều người cùng thắng");
             Assert.AreEqual(f0, c.Fame, "trận 2 không có PayAward");
         }
 
