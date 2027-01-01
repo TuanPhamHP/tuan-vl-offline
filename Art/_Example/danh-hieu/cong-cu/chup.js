@@ -1,0 +1,7 @@
+// NODE_PATH=$(npm root -g) node chup.js [lọc]
+const {chromium}=require('playwright'),D=require('path').resolve(__dirname,'../mockup'),T=process.argv[2];
+(async()=>{const b=await chromium.launch();const S=[['ngang',1195,550,2],['nho',834,469,2],['doc',550,1040,2],['pc',2000,1125,1]];
+const J=S.flatMap(([m,w,h,d])=>[[`${m}-dang-deo`,`?man=${m}`,w,h,d],[`${m}-chua-co`,`?man=${m}&chon=4`,w,h,d]]);J.push(['ngang-toi-da','?man=ngang&st=max&chon=3',1195,550,2],['ngang-da-co','?man=ngang&chon=2',1195,550,2]);
+for(const[t,q,w,h,d]of J){if(T&&!t.match(T))continue;const p=await b.newPage({viewport:{width:w,height:h},deviceScaleFactor:d});p.on('pageerror',e=>console.log('LỖI',e.message));await p.goto(`file://${D}/bang-danh-hieu.html${q}`);await p.evaluate(()=>document.fonts.ready);
+console.log(t,await p.evaluate(()=>[...document.querySelectorAll('.ct,.ds,.hq,.r,.tong,.dau')].filter(e=>e.scrollHeight>e.clientHeight+1||e.scrollWidth>e.clientWidth+1).map(e=>e.className+' '+(e.scrollHeight-e.clientHeight)+'/'+(e.scrollWidth-e.clientWidth)).join('; ')||'vừa'));await p.screenshot({path:`${D}/${t}.jpg`,quality:88,type:'jpeg'});await p.close()}
+if(!T||'khung'.match(T)){const p=await b.newPage({viewport:{width:1500,height:900},deviceScaleFactor:1});p.on('pageerror',e=>console.log('LỖI',e.message));await p.goto(`file://${D}/khung.html`);await p.evaluate(()=>document.fonts.ready);await p.screenshot({path:`${D}/khung.png`,fullPage:true})}await b.close()})()
