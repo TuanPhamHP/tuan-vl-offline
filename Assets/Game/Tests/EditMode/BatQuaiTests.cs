@@ -677,5 +677,85 @@ namespace LacKiem.Tests
             var hi = BatQuai.ROWS.FirstOrDefault(r => r.MinLv > 1);
             if (hi != null) StringAssert.Contains("không có Linh thạch (Khảm) cấp 1", g.BqTcWhy(BatQuai.TC_BAG[0], hi.Part, hi.Id, true));
         }
+
+        [Test]
+        public void DoVo()
+        {
+            // Đồ [Vô] và viên cấp 8 (chủ dự án chốt 02/01/2027)
+            Need();
+            var g = Hero(); var c = g.C; c.LsT = 100000;
+            Assert.AreEqual(15, BatQuai.PHOI_VO.Length); Assert.AreEqual(Shops.LINH_KHI, Shops.NguCacTab(BatQuai.PHOI_VO[0])); Assert.AreEqual(Shops.LINH_KHI, Shops.NguCacTab(BatQuai.TC8));
+            Assert.AreEqual(5000, Shops.Good(Shops.Of(Shops.NGU_CAC), BatQuai.PHOI_VO[1]).Price); Assert.AreEqual(5000, Shops.Good(Shops.Of(Shops.NGU_CAC), BatQuai.TC8).Price);
+            var armor = Phoi(g, BatQuai.PHOI_VO[1]);
+            Assert.IsTrue(BatQuai.IsVo(armor)); Assert.AreEqual(240, armor.Lk); Assert.AreEqual(4, armor.Q, "phẩm Thần binh");
+            StringAssert.StartsWith("[Vô] ", Items.ItemName(armor)); StringAssert.StartsWith("[Vô] ", ItemLooks.Goods(BatQuai.PHOI_VO[1]).Name);
+            // Chỉ số gốc gấp 1,22 món cùng mẫu cùng hạt (FromTpl gieo theo id món)
+            var same = Items.FromTpl(Jx2Items.Get(BatQuai.PhoiTpl(BatQuai.PHOI_VO[1], c.Gender)), armor.Id, c.Sect);
+            Assert.Greater(same.PDef, 0); Assert.AreEqual(System.Math.Round(same.PDef * 1.22), armor.PDef); Assert.AreEqual(System.Math.Round(same.MDef * 1.22), armor.MDef);
+
+            // Cấp 8: mức cao nhất cấp 7 nhân 1,3 (Sinh lực cấp 7 tối đa 400 thành 520), luôn tối đa
+            var hp = Jx2Attrs.Get("11"); Assert.AreEqual((520.0, 520.0), BatQuai.Range(hp, 0, 8)); Assert.AreEqual(520, BatQuai.Live(hp, 8, 0).Single(x => x.K == "hp").V, 1e-9);
+            // Viên cấp 8 khảm được dòng của ô khác (368 không có ở y phục), linh khí 50–80
+            Assert.IsNull(BatQuai.Row(368, 1)); Assert.IsNotNull(BatQuai.StoneOf(St(368, 1, 8, 60)));
+            Assert.IsNull(BatQuai.StoneOf(St(11, 1, 8, 49))); Assert.IsNull(BatQuai.StoneOf(St(11, 1, 8, 81)));
+            // Viên cấp 8 chỉ vào đồ [Vô]; đồ thường vẫn ba hào
+            var plain = Phoi(g, "phoi_bq_armor"); Give(g, St(11, 1, 8, 60));
+            StringAssert.Contains("[Vô]", g.BqInsertWhy(plain, St(11, 1, 8, 60)));
+            Kham(g, armor, (11, 8, 60), (340, 8, 60), (341, 8, 61));
+            Assert.AreEqual(-1, BatQuai.Gua(armor)); Assert.IsFalse(BatQuai.VoFull(armor));
+            Kham(g, armor, (368, 8, 59));
+            Assert.IsTrue(BatQuai.VoFull(armor)); Assert.AreEqual(8, BatQuai.GuaLv(armor)); Assert.AreEqual(-1, BatQuai.Gua(armor), "chưa chọn quẻ");
+            Give(g, St(357, 1, 8, 60)); StringAssert.Contains("đủ bốn", g.BqInsertWhy(armor, St(357, 1, 8, 60)));
+            Assert.AreEqual(520, armor.Affix.Where(x => x.K == "hp").Sum(x => x.V), 1e-9, "viên cấp 8 trị số tối đa");
+            // Viên cấp 8 không bỏ vào Tụ Linh Đỉnh
+            Give(g, BatQuai.DINH, 1, true); StringAssert.Contains("cấp 8", g.BqPutWhy(St(357, 1, 8, 60), 1));
+
+            // Kích hoạt ở Thần Du Chân Nhân: chọn quẻ và ba dòng quẻ kép trong cả 64 dòng, lần đầu 30 Vòng của quẻ, 10 Thần Mộc, 10 Tử Kim
+            Stand(g, "jx200_tdcn"); g.Equip(armor);
+            StringAssert.Contains("[Vô]", g.BqActWhy("armor"));
+            // Chỉ dòng có tác dụng chọn được; dòng đầu là Ly × Ly Tăng Sinh lực
+            int li = BatQuai.LI; var alive = Enumerable.Range(0, 64).Where(BatQuai.TwinOk).ToList();
+            Assert.Greater(alive.Count, 20); Assert.Less(alive.Count, 64, "có dòng chưa có tác dụng, không cho chọn");
+            int dead = Enumerable.Range(0, 64).First(x => !BatQuai.TwinOk(x));
+            var rest = alive.Where(x => x != BatQuai.TwinCode(li, li)).ToList();
+            var ln = new List<int> { BatQuai.TwinCode(li, li), rest[0], rest[1] };
+            StringAssert.Contains("chưa có tác dụng", g.BqVoActWhy("armor", li, new List<int> { ln[0], ln[1], dead }));
+            StringAssert.Contains("đúng 3", g.BqVoActWhy("armor", li, ln.Take(2).ToList()));
+            StringAssert.Contains("khác nhau", g.BqVoActWhy("armor", li, new List<int> { ln[0], ln[0], ln[1] }));
+            StringAssert.Contains("Vòng Thái Hư", g.BqVoActWhy("armor", li, ln));
+            Give(g, BatQuai.VONG[li], 30, true); Give(g, BatQuai.THAN_MOC, 10); Give(g, BatQuai.TU_KIM, 9);
+            StringAssert.Contains("Tử Kim", g.BqVoActWhy("armor", li, ln)); Give(g, BatQuai.TU_KIM, 10);
+            double hp0 = Chars.CalcStats(c).HpMax;
+            Assert.IsTrue(g.BqVoAct("armor", li, ln), g.BqVoActWhy("armor", li, ln));
+            Assert.AreEqual(true, armor.Kh); Assert.AreEqual(li, BatQuai.Gua(armor)); Assert.AreEqual(0, Have(g, BatQuai.VONG[li])); Assert.AreEqual(0, Have(g, BatQuai.THAN_MOC)); Assert.AreEqual(0, Have(g, BatQuai.TU_KIM));
+            var tw = g.BqTwinOf(armor); Assert.AreEqual(3, tw.Count); Assert.IsTrue(tw.All(x => x.Lv == 8)); Assert.AreEqual(11, tw[0].Id);
+            Assert.AreEqual(520, tw[0].Live.Single(x => x.K == "hp").V, 1e-9, "Ly với Ly Tăng Sinh lực cấp 8");
+            Assert.GreaterOrEqual(Chars.CalcStats(c).HpMax, hp0 + 500, "ba dòng tự chọn có tác dụng khi chỉ mặc một món (sinh lực làm tròn theo Jx2Combat.RoundLife)");
+            StringAssert.Contains("đúng quẻ", g.BqVoActWhy("armor", li, ln));
+            // Chọn lại: 10 Vòng của quẻ mới, không tốn Thần Mộc, Tử Kim
+            var ln2 = new List<int> { ln[0], ln[1], rest[2] };
+            Give(g, BatQuai.VONG[BatQuai.XUN], 10);
+            Assert.IsTrue(g.BqVoAct("armor", BatQuai.XUN, ln2), g.BqVoActWhy("armor", BatQuai.XUN, ln2));
+            Assert.AreEqual(BatQuai.XUN, BatQuai.Gua(armor)); CollectionAssert.AreEqual(ln2.Select(x => (double)x), armor.Vd);
+
+            // Món thường ghép quẻ kép với quẻ đã chọn của đồ [Vô]; đồ [Vô] không nhận quẻ kép tự ghép
+            var helm = Phoi(g, "phoi_bq_helm"); Kham(g, helm, (11, 7, 27), (39, 7, 32), (357, 7, 61)); g.Equip(helm);
+            Give(g, BatQuai.VONG[li], 9); Give(g, BatQuai.THAN_MOC, 5); Assert.IsTrue(g.BqAct("helm"), g.BqActWhy("helm"));
+            var th = g.BqTwinOf(helm); Assert.AreEqual(1, th.Count); Assert.AreEqual(BatQuai.TWIN[li, BatQuai.XUN], th[0].Id); Assert.AreEqual(7, th[0].Lv);
+            Assert.AreEqual(3, g.BqTwinOf(armor).Count);
+
+            // Túi Linh thạch tự chọn cấp 8: vị trí, mọi dòng, linh khí 50–80; túi khóa ra viên khóa
+            Give(g, BatQuai.TC8, 1, true);
+            StringAssert.Contains("50", g.BqTc8Why(2, 11, 49)); Assert.IsNotNull(g.BqTc8Why(2, 11, 60.5)); Assert.IsNotNull(g.BqTc8Why(4, 11, 60));
+            Assert.IsTrue(g.BqTc8Open(2, 11, 66), g.BqTc8Why(2, 11, 66));
+            Assert.AreEqual(1, g.GoodsHave(St(11, 2, 8, 66), true)); Assert.AreEqual(0, Have(g, BatQuai.TC8));
+            Assert.AreEqual(BatQuai.ROWS.Select(r => r.Id).Distinct().Count(), BatQuai.Tc8Ids().Count, "mọi mã dòng của cả bốn ô");
+            Assert.Greater(BatQuai.Tc8Ids().Count, BatQuai.ROWS.Count(r => r.Part == 1), "nhiều hơn dòng của riêng một ô");
+            StringAssert.Contains("cấp 8", Shops.UseLine(BatQuai.TC8, true));
+
+            // Lưu và nạp lại giữ quẻ, ba dòng
+            var back = SaveFile.Parse(SaveFile.Serialize(c), 0).Equip["armor"];
+            Assert.AreEqual(BatQuai.XUN, back.Vq); CollectionAssert.AreEqual(armor.Vd, back.Vd); Assert.AreEqual(BatQuai.XUN, BatQuai.Gua(back));
+        }
     }
 }

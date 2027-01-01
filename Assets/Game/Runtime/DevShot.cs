@@ -649,6 +649,22 @@ namespace LacKiem.Runtime
         /// Dựng tiến độ Năng động để chụp đủ ba trạng thái mốc như mockup: cấp 60, hôm nay 85 điểm (mốc 20, 40 đã nhận, 70 chờ nhận, 100
         /// là mốc kế tiếp), vài việc làm dở; tab Tuần thì tuần này 560 điểm, ba mốc đầu đã nhận, 500 chờ nhận. Mở bảng ở đúng tab con
         /// </summary>
+        /// <summary>Đồ [Vô] cho ảnh chụp: cấp 90, mua một [Vô] giáp ở Ngự Các, khảm bốn viên cấp 8 (tổng 240), mặc vào, thêm vật tiêu kích hoạt quẻ Ly</summary>
+        static void BqVoSeed(LacKiem.Sim.Game g)
+        {
+            if (g.Testing != null) g.EndTest();
+            var c = g.C; if (c.Lvl < 90) c.Lvl = 90;
+            c.Mats[Shops.MatKey(BatQuai.VONG[BatQuai.LI], false)] = 30; c.Mats[Shops.MatKey(BatQuai.THAN_MOC, false)] = 10; c.Mats[Shops.MatKey(BatQuai.TU_KIM, false)] = 10;
+            if (BatQuai.IsVo(c.Equip["armor"])) return;
+            // Ô lưu thử thường đầy hành trang: bỏ bớt món cuối (chỉ ảnh chụp) cho có chỗ nhận món mua và áo đang mặc cởi ra
+            while (c.Bag.Count > 0 && LacKiem.Sim.Chars.BagUsed(c) > LacKiem.Sim.Chars.BagCap(c) - 2) c.Bag.RemoveAt(c.Bag.Count - 1);
+            c.LsT += BatQuai.VO_XU * 2;
+            if (!g.BuyGoods(Shops.NGU_CAC, BatQuai.PHOI_VO[1], 1)) { Debug.Log("[LK bq_vo] không mua được: " + g.BuyGoodsWhy(Shops.NGU_CAC, new[] { new System.Collections.Generic.KeyValuePair<string, double>(BatQuai.PHOI_VO[1], 1) })); return; }
+            var it = c.Bag[c.Bag.Count - 1];
+            foreach (var (id, lk) in new[] { (11, 60.0), (340, 60.0), (341, 61.0), (368, 59.0) }) { var k = BatQuai.StoneKey(id, 1, BatQuai.LV8, lk); c.Mats[k] = c.Mats[k] + 1; g.BqInsert(it, k); }
+            g.Equip(it); g.Rev++;
+        }
+
         /// <summary>
         /// Tiêu Linh Thạch cho ảnh chụp: cấp 60, bộ đếm về 0 rồi tiêu 12.000 hôm nay và 320.000 tháng này (mốc 1 vạn, 30 vạn chờ nhận, 3 vạn, 90 vạn
         /// chưa tới), nhận sẵn sáu mốc ngày đầu (dải mốc cuộn tới mốc 1 vạn) và hai mốc tháng đầu; mở tab Tiêu Linh Thạch ở tab con Mỗi ngày hay Tháng
@@ -1284,6 +1300,10 @@ namespace LacKiem.Runtime
                     }
                     // "talk:<id NPC>": tới cạnh NPC đó, mở hộp thoại của nó (soi model NPC và nút trong hộp thoại)
                     // "shop-nm:<id Sứ giả môn phái>": dựng Nga Mi như cảnh "ngami" (NmSeed) rồi mở cửa hàng sư môn Nga Mi Phật gia của Sứ giả đó
+                    // "bq_vo": đồ [Vô] y phục đủ bốn viên cấp 8 đang mặc, có vật tiêu kích hoạt, mở hội thoại Thần Du Chân Nhân; "bq_vo_chon" mở sẵn bộ chọn
+                    // quẻ, dòng (quẻ Ly, hai dòng đã chọn). Không dùng hậu tố "+" vì "talk:<id>+" đổi nhân vật thành chưa nhập môn
+                    string bqVoTag = pid == "bq_vo" || pid == "bq_vo_chon" ? pid : null;
+                    if (bqVoTag != null) { BqVoSeed(g); if (bqVoTag == "bq_vo_chon") LacKiem.Runtime.Hud.DevBqVo = "armor"; pid = "talk:jx200_tdcn"; }
                     bool nmShop = pid.StartsWith("shop-nm:", StringComparison.Ordinal);
                     if (nmShop) { NmSeed(g, "ngami", false); shotTag = "shop_nm" + (pick ? "_chon" : ""); pid = "shop-npc:" + pid.Substring(8); }
                     bool boxShot = pid.StartsWith("box:", StringComparison.Ordinal), talkShot = pid.StartsWith("talk:", StringComparison.Ordinal);
@@ -1316,6 +1336,7 @@ namespace LacKiem.Runtime
                         else { LacKiem.Runtime.UI.NpcShopPanel.NpcId = nid; LacKiem.Runtime.UI.NpcShopPanel.Nm = nmShop; LacKiem.Runtime.UI.NpcShopPanel.DevPickFirst = pick; pid = "shop-npc"; }
                     }
                     if (gemShot != null) shotTag = gemShot;
+                    if (bqVoTag != null) shotTag = bqVoTag;
                     // "shop-doctor", "shop-merchant": tới cạnh Dược sư, Thương nhân (map đang đứng, không có thì thành nhà) rồi mở quầy hàng trong tấm
                     // hội thoại; Thương nhân thì túi có đồ thử để bày
                     if (pid == "shop-doctor" || pid == "shop-merchant")

@@ -88,10 +88,12 @@ namespace LacKiem.Sim
             var s = BatQuai.Suit(suitId); var pick = BqSuitPick(s); double v = BatQuai.Value(add); int avg = BatQuai.SuitAvg(pick);
             string addText = BqAddText(add); BqTakeAdd(add);
             var lines = new List<HaoSlot>(); var parts = new List<string>();
+            // Bốn món [Vô] cùng cấp quẻ 8 (mỗi món bốn viên cấp 8): mọi dòng bộ cấp 8, trị số tối đa (chủ dự án chốt 02/01/2027) [Đ]
+            bool all8 = avg >= BatQuai.LV8;
             foreach (var id in s.Attr)
             {
                 var (lo, hi) = BatQuai.SuitSpan(v, avg, BatQuai.MinLv(id));
-                int lv = BqRollLv(v, lo, hi); double roll = BqRng.Next();
+                int lv = all8 ? BatQuai.LV8 : BqRollLv(v, lo, hi); double roll = all8 ? 1 : BqRng.Next();
                 var h = new HaoSlot { J = Js.Num(id), L = lv, R = roll }; lines.Add(h); parts.Add(BatQuai.SuitLine(h) + " (cấp " + lv + ")");
             }
             double grp = pick[0].Id; bool worn = false;

@@ -191,6 +191,20 @@ Trạng thái: vòng 1 (Linh thạch (Khảm), Tụ Linh Đỉnh, khảm, quẻ)
 
 - Sư môn, chiến trường của auto cũng cộng lượt (như người chơi); gieo cấp bằng RNG riêng của Bát Quái nên chuỗi ngẫu nhiên khác không đổi.
 
+### 2.13 Đồ [Vô] và cấp 8 (chủ dự án chốt 02/01/2027, server không có) [Đ]
+
+Chủ dự án giao 02/01/2027 một bậc trên đồ Thiên Địa Huyền Hoàng; bốn điểm chốt qua câu hỏi cùng ngày (quẻ chọn khi kích hoạt, ba dòng chọn trong cả 64 dòng, cấp 8 bằng tối đa cấp 7 nhân 1,3, túi cấp 8 chọn mọi dòng của cả bốn ô).
+
+- **Đồ [Vô]**: 15 mẫu như phôi 120 (`BatQuai.PHOI_VO`, id `phoi_bq_vo_<đuôi>`), bán ở Ngự Các mục Linh Khí 2.500 xu (5.000 linh thạch, Ngự Các khóa gấp 6). Tên thêm "[Vô] " trước tên mẫu (`Items.ItemName`), phẩm luôn Thần binh (vàng), hình như món Linh khí. Giới hạn linh khí 240, bốn lỗ (`BatQuai.HaoMax`). Ngoại công, nội công, ngoại phòng, nội phòng gốc gấp `VO_K` = 1,22 món cùng mẫu cùng hạt (chủ dự án: cao hơn 20–25%), nhân lúc mua (`Game.BqPhoi`).
+- **Quẻ**: không xét Âm Dương. Đủ bốn viên và tổng linh khí đúng 240 (`BatQuai.VoFull`) thì tới Thần Du Chân Nhân chọn quẻ. Cấp quẻ là trung bình cấp bốn viên làm tròn xuống (bốn viên cấp 8 thì cấp 8).
+- **Kích hoạt** (`Game.BqVoAct`, `BqVoActWhy`; hội thoại Thần Du có bộ chọn): món đang mặc, cấp 70 trở lên; chọn quẻ và đúng ba dòng khác nhau trong 64 dòng quẻ kép (`Item.Vd`, mã quẻ món nhận × 8 + quẻ món kia). Lần đầu tốn 30 Vòng Thái Hư của quẻ chọn, 10 Thần Mộc, 10 Tử Kim Bát Quái; đã kích hoạt mà chọn lại quẻ, dòng thì 10 Vòng của quẻ mới.
+- **Tác dụng**: ba dòng ở cấp 8, trị số tối đa, có tác dụng khi mặc món dù không mặc món Bát Quái nào khác (`Chars.CalcStats`, `BatQuai.TwinLive8`; dòng kích hoạt khi đánh trúng vào `Game.BqTwinProcs`). Món [Vô] không nhận quẻ kép tự ghép; món Bát Quái thường vẫn ghép quẻ kép với nó theo quẻ đã chọn, cấp cặp kẹp ở 7.
+- **Cấp 8**: mỗi hiệu ứng lấy mức cao nhất cấp 7 nhân `LV8_K` = 1,3, một số (`BatQuai.Range` với n ≥ 8). Dòng kích hoạt khi đánh trúng quy theo `Jx2Attrs.Line` ở cấp tương đối n − m + 1 như các cấp khác.
+- **Viên cấp 8**: chỉ ra từ Túi Linh thạch tự chọn cấp 8 (`BatQuai.TC8`, 5.000 linh thạch, Ngự Các mục Linh Khí). Mở ở thẻ túi: chọn vị trí viên, linh khí 50 tới 80 (chẵn Âm, lẻ Dương), một dòng trong mọi mã của cả bốn ô (`BatQuai.Tc8Ids`, 75 mã), nhận viên `ht_<mã>_<ô>_8_<linh khí>` (`Game.BqTc8Open`; túi khóa ra viên khóa). Viên cấp 8 chỉ khảm vào đồ [Vô], trị số luôn tối đa (không gieo), không bỏ vào Tụ Linh Đỉnh, Thiên Cơ Toàn và Nguyên Thạch không lấy ra được (chỉ lấy viên cấp 1 tới 7 ở ba hào đầu). Đồ [Vô] vẫn khảm được viên cấp 1 tới 7.
+- **Bộ**: đồ [Vô] vào được các bộ khoảng linh khí 80 tới 120 (`BatQuai.SuitFits`). Bốn món [Vô] cùng cấp quẻ 8 thì mọi dòng bộ cấp 8, trị số tối đa (`Game.BqCompose`).
+- Thiên Cơ Toàn kèm Thiên Cơ đồ đưa đồ [Vô] về chưa khảm thì bỏ cả quẻ, dòng đã chọn, giữ phẩm Thần binh.
+- Tên, lời dẫn của túi cấp 8 và chữ "[Vô]" do agent code đặt theo lời chủ dự án; icon dùng ô sẵn có (Linh Thạch bao, phôi). Test `BatQuaiTests.DoVo`.
+
 ## 3. NPC
 
 Model lấy từ client theo mẫu của `global/autoexec.lua`; chỗ đứng là ô đi được gần tọa độ server nhất (`jx2link.py`), `Jx2MapTests` kiểm đi tới được từ điểm vào thành. Như NPC danh vọng ba phe, các NPC này không nhận thư sư môn (`Game.SectTask`), để chuỗi ngẫu nhiên của sim giữ như trước.
@@ -236,7 +250,7 @@ Lệnh công khai: `BqDinhGive`, `BqTake`, `BqPick`, `BqUp`, `BqPut`, `BqPutLv` 
 
 ## 6. Save
 
-Không tăng `SAVE_V`. Trường mới của `Item`, null ở save cũ là món thường:
+Không tăng `SAVE_V`. Trường mới của `Item`, null ở save cũ là món thường (đồ [Vô] thêm `vq` quẻ đã chọn, `vd` ba mã dòng tự chọn, mục 2.13):
 
 - `lk`: giới hạn linh khí;
 - `hao`: danh sách hào `{ j, p, l, lk, r }` (mã dòng, ô, cấp, linh khí, lần lăn);

@@ -92,7 +92,7 @@ namespace LacKiem.Sim
         /// Tên hiển thị: món JX2 lấy tên mẫu; đồ lớp nền lấy tên riêng theo bảng nếu có, không thì tên lưu trên món (đồ cũ giữ tên ghép
         /// trong save, chỉ đổi lúc hiển thị)
         /// </summary>
-        public static string ItemName(Item it) => Jx2Items.Get(it.T)?.Name ?? ItemLook(it)?.Name ?? it.Name;
+        public static string ItemName(Item it) => (BatQuai.IsVo(it) ? BatQuai.VO_PRE : "") + (Jx2Items.Get(it.T)?.Name ?? ItemLook(it)?.Name ?? it.Name);
 
         /// <summary>
         /// Trang sức (món Slot "ring" ở hai ô ring, pendant; ngọc bội cũ Slot "pendant"): không cường hóa được và không hiện cấp +N ở đâu cả (chủ

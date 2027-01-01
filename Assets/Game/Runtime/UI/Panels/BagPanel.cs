@@ -245,6 +245,8 @@ namespace LacKiem.Runtime.UI
             if (id == BatQuai.DINH) return GearUi.GoodsCard(g, id, w, BqDinhBox(g));
             // Túi Linh thạch tự chọn: chọn vị trí, Âm Dương rồi thuộc tính, nút Lấy mở túi (Game.BqTcOpen)
             if (BatQuai.TcLv(id) > 0) return GearUi.GoodsCard(g, id, w, BqTcBox(g, id));
+            // Túi Linh thạch tự chọn cấp 8: vị trí, linh khí 50–80, rồi mọi thuộc tính của cả bốn vị trí, nút Lấy (Game.BqTc8Open)
+            if (id == BatQuai.TC8) return GearUi.GoodsCard(g, id, w, BqTc8Box(g));
             // Túi Uẩn Linh tự chọn: chọn nón, áo hay quần rồi uẩn linh, nút Lấy cất vào ngăn Uẩn Linh của Tủ áo (Game.TtUlTcOpen)
             if (ThoiTrang.UlTcLv(id) > 0) return GearUi.GoodsCard(g, id, w, UlTcBox(g, id));
             if (id == BatQuai.BAO_DIEN) return GearUi.GoodsCard(g, id, w, BqBookBox(g));
@@ -620,7 +622,9 @@ namespace LacKiem.Runtime.UI
                 r.Add(GearUi.Lq(GearUi.NameOf(it) + (c.Equip[it.Slot] == it ? " (đang mặc)" : ""), it.Q, 12, true));
                 var hao = new List<string>(); if (it.Hao != null) foreach (var h in it.Hao) hao.Add((BatQuai.Yang(h.Lk) ? "Dương " : "Âm ") + Fmt.Num(h.Lk));
                 r.Add(BqSmall($"Linh khí {Fmt.Num(BatQuai.LkSum(it))}/{Fmt.Num(it.Lk ?? 0)}; hào đã khảm: {(hao.Count > 0 ? string.Join(", ", hao) : "chưa có")}.", GearUi.DIM));
-                if (BatQuai.HaoN(it) < BatQuai.HAO) r.Add(BqSmall("Quẻ còn có thể thành: " + BqReach(it) + ".", GearUi.DIM));
+                // Đồ [Vô] không xét Âm Dương: đủ bốn viên, đầy linh khí thì chọn quẻ ở Thần Du Chân Nhân
+                if (BatQuai.IsVo(it)) { if (BatQuai.HaoN(it) < BatQuai.HAO_VO) r.Add(BqSmall($"Trang bị [Vô]: đủ bốn viên, tổng linh khí {Fmt.Num(BatQuai.LK_VO)} thì chọn quẻ và ba dòng quẻ kép ở Thần Du Chân Nhân.", GearUi.DIM)); }
+                else if (BatQuai.HaoN(it) < BatQuai.HAO) r.Add(BqSmall("Quẻ còn có thể thành: " + BqReach(it) + ".", GearUi.DIM));
                 if (why != null) r.Add(BqSmall(why, GearUi.WARN));
                 var b = GearUi.Disable(Btn("Khảm", Act(() =>
                 {
@@ -872,6 +876,39 @@ namespace LacKiem.Runtime.UI
             }
             if (shown == 0) box.Add(BqNote("Vị trí này không có Linh thạch (Khảm) cấp " + lv + ".", Theme.TX3));
             box.Add(BqNote("Linh khí của viên gieo trong khoảng ở cột Linh khí: Âm là số chẵn, Dương là số lẻ. Lấy xong khảm ở thẻ viên trong Túi đồ.", Theme.TX4));
+            return box;
+        }
+
+        /// <summary>Vị trí, linh khí đang chọn ở thẻ Túi Linh thạch tự chọn cấp 8 (trạng thái giao diện, không vào save)</summary>
+        static int bqTc8Part = 0; static double bqTc8Lk = 60;
+        /// <summary>
+        /// Thẻ Túi Linh thạch tự chọn cấp 8 (chủ dự án chốt 02/01/2027): hàng ô chọn vị trí, hàng chỉnh linh khí (−10, −1, +1, +10 trong 50–80, số
+        /// chẵn là Âm, lẻ là Dương), rồi mọi thuộc tính của cả bốn vị trí ở cấp 8 (trị số tối đa) kèm nút Lấy. Viên cấp 8 chỉ khảm vào đồ [Vô]
+        /// </summary>
+        VisualElement BqTc8Box(Game g)
+        {
+            var box = new VisualElement(); box.style.flexDirection = FlexDirection.Column;
+            box.Add(BqSeg("Vị trí", BatQuai.PART_NAME, bqTc8Part, i => bqTc8Part = i));
+            var lr = Row(); lr.style.marginTop = 5;
+            var ll = Lbl("Linh khí", 11, Theme.TX3); ll.style.width = BQ_LV; ll.style.flexShrink = 0; lr.Add(ll);
+            void Step(double d) { var b = Btn((d > 0 ? "+" : "−") + Fmt.Num(System.Math.Abs(d)), () => { bqTc8Lk = System.Math.Max(BatQuai.LK8_MIN, System.Math.Min(BatQuai.LK8_MAX, bqTc8Lk + d)); Msg = null; Note = null; Host.Refresh(); }, "#22303a", 12); b.style.marginTop = b.style.marginBottom = 0; lr.Add(b); }
+            Step(-10); Step(-1);
+            var v = Lbl($"{Fmt.Num(bqTc8Lk)} ({(BatQuai.Yang(bqTc8Lk) ? "Dương" : "Âm")})", 13, Theme.TX1, true); v.style.marginLeft = v.style.marginRight = 8; lr.Add(v);
+            Step(1); Step(10);
+            box.Add(lr);
+            if (g.GoodsHave(BatQuai.TC8, true) > 0) box.Add(BqNote("Túi khóa mở trước, viên ra khóa.", Theme.TX3));
+            box.Add(BqHead("Thuộc tính cấp 8", null, "Lấy"));
+            int part = bqTc8Part; double lk = bqTc8Lk;
+            foreach (var hid in BatQuai.Tc8Ids())
+            {
+                int id0 = hid; var ar = Jx2Attrs.Get(Js.Num(hid)); if (ar == null) continue;
+                var r = BqTr(box.childCount); r.style.paddingTop = r.style.paddingBottom = 2;
+                var t = Lbl(BatQuai.Text(ar, BatQuai.LV8, null, !BatQuai.Alive(ar, BatQuai.LV8)), 11, BatQuai.Row(hid, part) != null ? Theme.TX1 : Theme.TX2);
+                t.style.flexGrow = 1; t.style.flexShrink = 1; t.style.flexBasis = 0; r.Add(t);
+                r.Add(BqIco(g, "rut_tien", $"Lấy 1 viên cấp 8 linh khí {Fmt.Num(lk)}", () => g.BqTc8Why(part, id0, lk), () => g.BqTc8Open(part, id0, lk)));
+                box.Add(r);
+            }
+            box.Add(BqNote($"Dòng chữ sáng là dòng vốn có ở vị trí {BatQuai.PART_NAME[part]}, dòng mờ là dòng của vị trí khác, khảm được như nhau. Viên cấp 8 chỉ khảm vào trang bị [Vô] (linh khí {Fmt.Num(BatQuai.LK_VO)}, bốn lỗ).", Theme.TX4));
             return box;
         }
 

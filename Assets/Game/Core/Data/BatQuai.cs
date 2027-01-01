@@ -33,6 +33,35 @@ namespace LacKiem.Data
         /// </summary>
         public const int HAO = 3;
         public const double LK_PHOI = 120, LK_PHOI_LE = 119, ACT_LVL = 70;
+        /// <summary>
+        /// Đồ Bát Quái [Vô] (chủ dự án chốt 02/01/2027, server không có [Đ]): linh khí 240, bốn ô khảm, phẩm Thần binh, ngoại công, nội công, ngoại
+        /// phòng, nội phòng gốc gấp VO_K món Thiên Địa Huyền Hoàng cùng mẫu (chủ dự án: cao hơn 20–25%), hình như món Linh khí; Ngự Các mục Linh Khí
+        /// 5.000 linh thạch (VO_XU xu). Quẻ không xét Âm Dương: đủ bốn viên, đầy 240 linh khí thì tới Thần Du Chân Nhân chọn quẻ và VO_LINES dòng quẻ
+        /// kép trong cả 64 dòng (Item.Vq, Vd), các dòng ở cấp 8. Món [Vô] không nhận quẻ kép tự ghép, chỉ nhận ba dòng tự chọn; món khác vẫn ghép
+        /// quẻ kép với nó theo quẻ đã chọn
+        /// </summary>
+        public const double LK_VO = 240, VO_K = 1.22, VO_XU = 2500;
+        public const int HAO_VO = 4, VO_LINES = 3;
+        /// <summary>Món là đồ [Vô] (giới hạn linh khí 240)</summary>
+        public static bool IsVo(Item it) => it?.Lk == LK_VO;
+        /// <summary>Chữ đứng trước tên đồ [Vô] (Items.ItemName, thẻ Ngự Các)</summary>
+        public const string VO_PRE = "[Vô] ";
+        /// <summary>Số ô khảm của món: đồ [Vô] bốn, món linh khí khác ba</summary>
+        public static int HaoMax(Item it) => IsVo(it) ? HAO_VO : HAO;
+        /// <summary>Đồ [Vô] đủ bốn viên và linh khí đầy 240: chọn quẻ, kích hoạt được ở Thần Du Chân Nhân</summary>
+        public static bool VoFull(Item it) => IsVo(it) && HaoN(it) >= HAO_VO && LkSum(it) == LK_VO;
+        /// <summary>
+        /// Cấp 8 (chủ dự án chốt 02/01/2027, server chỉ tới cấp 7 [Đ]): viên Linh thạch (Khảm) cấp 8 và dòng quẻ kép tự chọn của đồ [Vô] lấy mức cao
+        /// nhất của cấp 7 nhân LV8_K, luôn tối đa. Viên cấp 8 chỉ ra từ Túi Linh thạch tự chọn cấp 8: chọn được mọi dòng của cả bốn ô, linh khí tự
+        /// chọn LK8_MIN tới LK8_MAX, chỉ khảm vào đồ [Vô]
+        /// </summary>
+        public const int LV8 = 8;
+        public const double LV8_K = 1.3, LK8_MIN = 50, LK8_MAX = 80;
+        /// <summary>
+        /// Vật tiêu khi kích hoạt đồ [Vô] lần đầu: VO_ACT_VONG Vòng Thái Hư của quẻ chọn, VO_ACT_MK Thần Mộc và VO_ACT_MK Tử Kim Bát Quái; đã kích hoạt
+        /// mà chọn lại quẻ, dòng thì VO_RE_VONG Vòng của quẻ mới [Đ]
+        /// </summary>
+        public const double VO_ACT_VONG = 30, VO_ACT_MK = 10, VO_RE_VONG = 10;
         /// <summary>Tên bốn ô theo lời NPC server (Mão, Y phục, Vũ khí, Hạ y); ô của lingshiattr: 0 đầu, 1 áo, 2 vũ khí, 3 quần</summary>
         public static readonly string[] PART_NAME = { "Mão", "Y phục", "Vũ khí", "Hạ y" };
         public static readonly string[] PART_SLOT = { "helm", "armor", "weapon", "pants" };
@@ -59,16 +88,18 @@ namespace LacKiem.Data
         /// <summary>Quẻ của món (0..7 theo GUA_NAME): đủ ba hào và linh khí hiện có bằng giới hạn (engine 0x74ee24); −1 là chưa thành món Bát Quái</summary>
         public static int Gua(Item it)
         {
+            // Đồ [Vô]: quẻ chọn lúc kích hoạt, còn hiệu lực khi vẫn đủ bốn viên và đầy linh khí
+            if (IsVo(it)) return VoFull(it) && it.Vq is double q && q >= 0 && q <= 7 ? (int)q : -1;
             if (!Is(it) || HaoN(it) < HAO || LkSum(it) != it.Lk) return -1;
             int b = 0; for (int k = 0; k < HAO; k++) if (Yang(it.Hao[k].Lk)) b |= 1 << k;
             return Array.IndexOf(GUA_BITS, b);
         }
-        /// <summary>Cấp quẻ: trung bình cấp ba viên, làm tròn xuống (engine 0x74ef3a); 0 khi chưa đủ ba hào</summary>
+        /// <summary>Cấp quẻ: trung bình cấp các viên (ba viên, đồ [Vô] bốn viên), làm tròn xuống (engine 0x74ef3a); 0 khi chưa đủ hào</summary>
         public static int GuaLv(Item it)
         {
-            if (HaoN(it) < HAO) return 0;
-            double s = 0; for (int k = 0; k < HAO; k++) s += it.Hao[k].L;
-            return (int)Math.Floor(s / HAO);
+            int n = HaoMax(it); if (HaoN(it) < n) return 0;
+            double s = 0; for (int k = 0; k < n; k++) s += it.Hao[k].L;
+            return (int)Math.Floor(s / n);
         }
         /// <summary>Món Bát Quái đã kích hoạt (góp quẻ kép)</summary>
         public static bool Active(Item it) => it?.Kh == true && Gua(it) >= 0;
@@ -98,6 +129,10 @@ namespace LacKiem.Data
         }
         /// <summary>Dòng của mã id ở ô part; null khi không có</summary>
         public static HtRow Row(int id, int part) { Index(); if (byId.TryGetValue(id, out var l)) foreach (var r in l) if (r.Part == part) return r; return null; }
+        /// <summary>Dòng đầu của mã id ở bất kỳ ô nào (viên cấp 8 khảm được dòng của ô khác); null khi không có</summary>
+        public static HtRow Row8(int id) { Index(); return byId.TryGetValue(id, out var l) && l.Count > 0 ? l[0] : null; }
+        /// <summary>Mã dòng chọn được ở Túi Linh thạch tự chọn cấp 8: mọi mã của bảng (cả bốn ô), tăng dần, có dòng thuộc tính tra được</summary>
+        public static List<int> Tc8Ids() { Index(); var r = new List<int>(); foreach (var id in ids) if (Jx2Attrs.Get(Js.Num(id)) != null) r.Add(id); return r; }
         /// <summary>Cấp tối thiểu của mã dòng (cột "Phạm vi đẳng cấp" của item_attribute; không ghi là 1)</summary>
         public static int MinLv(int id) => MIN_LV.TryGetValue(id, out var m) ? m : 1;
         public static int MinLv(AttrRow r) => r != null && int.TryParse(r.Id, out var id) ? MinLv(id) : 1;
@@ -109,6 +144,8 @@ namespace LacKiem.Data
         public static (double Lo, double Hi) Range(AttrRow r, int i, int n)
         {
             if (r == null || r.Magics[i] == null) return (0, 0);
+            // Cấp 8: mức cao nhất cấp 7 nhân LV8_K, một số (viên cấp 8, dòng tự chọn của đồ [Vô])
+            if (n >= LV8) { double v8 = Js.Round(Range(r, i, LV8 - 1).Hi * LV8_K); return (v8, v8); }
             double a = r.As[i] / 10, b = r.Bs[i] / 10; int m = MinLv(r);
             if (r.Flag == 1) { double v = a + b * (n - m); return (v, v); }
             if (n <= m) return (Math.Floor(a / 2), a);
@@ -205,7 +242,22 @@ namespace LacKiem.Data
             return twinLive[k];
         }
         /// <summary>Bỏ bộ đệm dựng từ bảng thuộc tính (dòng quẻ kép, viên, thẻ món; Jx2Attrs nạp lại bảng thì gọi)</summary>
-        public static void Reset() { for (int i = 0; i < twinLive.Length; i++) twinLive[i] = null; stones.Clear(); dyn.Clear(); }
+        public static void Reset() { for (int i = 0; i < twinLive.Length; i++) twinLive[i] = null; for (int i = 0; i < twin8.Length; i++) twin8[i] = null; stones.Clear(); dyn.Clear(); }
+        static readonly Affix[][] twin8 = new Affix[64][];
+        /// <summary>Mã dòng tự chọn của đồ [Vô] (Item.Vd): quẻ món nhận × 8 + quẻ món kia, như ô TWIN[g, h]</summary>
+        public static int TwinCode(int g, int h) => g * 8 + h;
+        /// <summary>
+        /// Dòng quẻ kép mã code (TwinCode) chọn được cho đồ [Vô]: mã 0..63, dòng thuộc tính tra được và có ít nhất một hiệu ứng game đã có ở cấp 8
+        /// (dòng chưa có tác dụng không cho chọn, tránh tốn Vòng vô ích) [Đ]
+        /// </summary>
+        public static bool TwinOk(int code) => code >= 0 && code < 64 && TWIN[code / 8, code % 8] > 0 && TwinLive8(code).Length > 0;
+        /// <summary>Hiệu ứng có tác dụng của dòng quẻ kép mã code ở cấp 8 (dòng tự chọn của đồ [Vô]); dựng một lần, CalcStats đọc không cấp phát</summary>
+        public static Affix[] TwinLive8(int code)
+        {
+            if (code < 0 || code >= 64) return NONE;
+            if (twin8[code] == null) { var r = Jx2Attrs.Get(Js.Num(TWIN[code / 8, code % 8])); twin8[code] = r == null ? NONE : Live(r, LV8, 1).ToArray(); }
+            return twin8[code];
+        }
         /// <summary>Cấp dòng quẻ kép của cặp: trung bình cấp quẻ hai món, làm tròn xuống (engine 0x76ac90)</summary>
         public static int TwinLv(int lvA, int lvB) => (lvA + lvB) / 2;
 
@@ -226,8 +278,10 @@ namespace LacKiem.Data
             var p = key.Substring(HT.Length).Split('_');
             if (p.Length == 4 && int.TryParse(p[0], out var id) && int.TryParse(p[1], out var part) && int.TryParse(p[2], out var lv) && double.TryParse(p[3], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var lk))
             {
-                var row = Row(id, part);
-                if (row != null && row.Has(lv)) s = new Stone { Id = id, Part = part, Lv = lv, Lk = lk, Row = row, Attr = Jx2Attrs.Get(p[0]) };
+                // Viên cấp 8: mọi dòng của cả bốn ô vào ô chọn, linh khí LK8_MIN..LK8_MAX; Row là dòng đầu của mã (có thể của ô khác)
+                var row = lv == LV8 ? Row8(id) : Row(id, part);
+                bool ok = lv == LV8 ? part >= 0 && part < PART_NAME.Length && lk >= LK8_MIN && lk <= LK8_MAX && lk == Math.Floor(lk) : row?.Has(lv) == true;
+                if (row != null && ok) s = new Stone { Id = id, Part = part, Lv = lv, Lk = lk, Row = row, Attr = Jx2Attrs.Get(p[0]) };
             }
             return stones[key] = s;
         }
@@ -303,6 +357,13 @@ namespace LacKiem.Data
         /// </summary>
         public static readonly string[] TC_BAG = { "tui_lt_tc_1", "tui_lt_tc_2", "tui_lt_tc_3", "tui_lt_tc_4", "tui_lt_tc_5", "tui_lt_tc_6", "tui_lt_tc_7" };
         public static readonly double[] TC_LST = { 3, 8, 25, 70, 150, 400, 750 };
+        /// <summary>
+        /// Túi Linh thạch tự chọn cấp 8 (chủ dự án chốt 02/01/2027, server không có [Đ]): 5.000 linh thạch (TC8_LST); mở ở thẻ túi trong Túi đồ, chọn
+        /// vị trí viên, một dòng trong mọi dòng của cả bốn ô (Tc8Ids) và linh khí LK8_MIN..LK8_MAX, nhận một viên cấp 8 trị số tối đa (Game.BqTc8Open).
+        /// Món riêng, không nằm trong TC_BAG
+        /// </summary>
+        public const string TC8 = "tui_lt_tc_8";
+        public const double TC8_LST = 5000;
         /// <summary>Cấp của Túi Linh thạch tự chọn id (1 tới 7); 0 khi không phải</summary>
         public static int TcLv(string id) => id == null ? 0 : Array.IndexOf(TC_BAG, id) + 1;
         /// <summary>Dòng row ở cấp lv có viên Dương (linh khí lẻ) hay Âm (chẵn) không: khoảng linh khí của dòng ở cấp đó có số nguyên đúng chẵn lẻ</summary>
@@ -351,17 +412,22 @@ namespace LacKiem.Data
         public static readonly string[] PHOI_LE = PhoiLeIds();
         const string PHOI_PRE = "phoi_bq_", PHOI_LE_PRE = "phoi_bq_le_";
         static string[] PhoiLeIds() { var r = new string[PHOI.Length]; for (int i = 0; i < PHOI.Length; i++) r[i] = PHOI_LE_PRE + PHOI[i].Id.Substring(PHOI_PRE.Length); return r; }
-        /// <summary>Chỉ số mẫu (trong PHOI) của phôi 120 hay phôi lẻ 119; −1 khi không phải phôi</summary>
+        /// <summary>Đồ [Vô] bán ở Ngự Các (chủ dự án chốt 02/01/2027): cùng 15 mẫu với phôi 120, id "phoi_bq_vo_" + đuôi id phôi 120, linh khí LK_VO</summary>
+        public static readonly string[] PHOI_VO = PhoiVoIds();
+        const string PHOI_VO_PRE = "phoi_bq_vo_";
+        static string[] PhoiVoIds() { var r = new string[PHOI.Length]; for (int i = 0; i < PHOI.Length; i++) r[i] = PHOI_VO_PRE + PHOI[i].Id.Substring(PHOI_PRE.Length); return r; }
+        /// <summary>Chỉ số mẫu (trong PHOI) của phôi 120, phôi lẻ 119 hay đồ [Vô]; −1 khi không phải phôi</summary>
         public static int PhoiOf(string id)
         {
             if (id == null || !id.StartsWith(PHOI_PRE, StringComparison.Ordinal)) return -1;
-            for (int i = 0; i < PHOI.Length; i++) if (PHOI[i].Id == id || PHOI_LE[i] == id) return i;
+            for (int i = 0; i < PHOI.Length; i++) if (PHOI[i].Id == id || PHOI_LE[i] == id || PHOI_VO[i] == id) return i;
             return -1;
         }
+        public static bool IsPhoiVo(string id) => id != null && id.StartsWith(PHOI_VO_PRE, StringComparison.Ordinal) && Array.IndexOf(PHOI_VO, id) >= 0;
         public static bool IsPhoi(string id) => PhoiOf(id) >= 0;
         public static bool IsPhoiLe(string id) => id != null && id.StartsWith(PHOI_LE_PRE, StringComparison.Ordinal) && Array.IndexOf(PHOI_LE, id) >= 0;
         /// <summary>Giới hạn linh khí của món mua từ phôi id (119 hay 120); 0 khi không phải phôi</summary>
-        public static double PhoiLk(string id) => IsPhoiLe(id) ? LK_PHOI_LE : IsPhoi(id) ? LK_PHOI : 0;
+        public static double PhoiLk(string id) => IsPhoiVo(id) ? LK_VO : IsPhoiLe(id) ? LK_PHOI_LE : IsPhoi(id) ? LK_PHOI : 0;
         /// <summary>Mẫu của phôi theo giới tính nhân vật ("nu" lấy mẫu nữ khi có)</summary>
         public static string PhoiTpl(string id, string gender) { int i = PhoiOf(id); return i < 0 ? null : gender == "nu" && PHOI[i].Female != null ? PHOI[i].Female : PHOI[i].Male; }
 
@@ -387,6 +453,8 @@ namespace LacKiem.Data
             // Túi Linh thạch tự chọn: tên, lời dẫn agent code đặt theo chủ dự án 31/12/2026, tranh dùng chung ô Linh Thạch bao của client
             for (int i = 0; i < TC_BAG.Length; i++)
                 d[TC_BAG[i]] = new GoodsLook { Name = "Túi Linh thạch tự chọn cấp " + (i + 1), Kind = "Thần bí", Desc = $"Túi chứa 1 viên Linh thạch (Khảm) cấp {i + 1}.", Art = "jx2goods:" + (CELL + 17), Quality = Q(i + 1) };
+            // Túi cấp 8: tên, lời dẫn agent code đặt theo chủ dự án 02/01/2027, tranh chung ô Linh Thạch bao
+            d[TC8] = new GoodsLook { Name = "Túi Linh thạch tự chọn cấp 8", Kind = "Thần bí", Desc = "Túi chứa 1 viên Linh thạch (Khảm) cấp 8, tự chọn thuộc tính của mọi vị trí và linh khí.", Art = "jx2goods:" + (CELL + 17), Quality = 4 };
             for (int g = 0; g < 8; g++)
                 d[VONG[g]] = new GoodsLook { Name = "Vòng Thái Hư Bát Quái - " + GUA_NAME[g], Kind = "Thần bí", Desc = "Pháp bảo của Cửu Thiên Huyền Nữ dùng trừ yêu diệt ma, chính giữa có chữ " + GUA_NAME[g] + ".", Art = "jx2goods:" + (CELL + 7 + g), Quality = 2 };
             return d;
@@ -404,8 +472,9 @@ namespace LacKiem.Data
                 // Server ghi "chí âm" cả ở viên Dương (lỗi của bản Việt), game sửa thành "chí dương"
                 g = new GoodsLook { Name = (s.Yang ? "Dương" : "Âm") + " Linh thạch (Khảm) cấp " + s.Lv, Kind = "Linh thạch (Khảm)", Desc = "Bảo thạch tụ tập linh khí chí " + (s.Yang ? "dương" : "âm") + " của tam giới, có thể mang lại năng lực rất lớn.", Art = "jx2goods:" + StoneCell(s.Yang, s.Lv), Quality = Q(s.Lv) };
             else if (pi >= 0)
-                // Phôi 119 thêm "(linh khí 119)" sau tên để phân biệt ở Ngự Các (tên agent code đặt, chờ agent thiết kế: giao-dien/trang-bi.md mục 7)
-                g = new GoodsLook { Name = PHOI[pi].Name + (IsPhoiLe(id) ? $" (linh khí {Js.Grp(LK_PHOI_LE)})" : ""), Kind = "Trang bị linh khí", Desc = PHOI[pi].Desc, Art = "jx2goods:" + (CELL + 18 + pi), Quality = 3 };
+                // Phôi 119 thêm "(linh khí 119)" sau tên để phân biệt ở Ngự Các (tên agent code đặt, chờ agent thiết kế: giao-dien/trang-bi.md mục 7);
+                // đồ [Vô] thêm "[Vô] " trước tên, phẩm Thần binh, cùng icon
+                g = new GoodsLook { Name = (IsPhoiVo(id) ? VO_PRE : "") + PHOI[pi].Name + (IsPhoiLe(id) ? $" (linh khí {Js.Grp(LK_PHOI_LE)})" : ""), Kind = "Trang bị linh khí", Desc = PHOI[pi].Desc, Art = "jx2goods:" + (CELL + 18 + pi), Quality = IsPhoiVo(id) ? 4 : 3 };
             return dyn[id] = g;
         }
 
@@ -424,6 +493,7 @@ namespace LacKiem.Data
             if (id == BAO7) return "Dùng: cộng 1 lượt Linh thạch (Khảm) cấp 7 vào Tụ Linh Đỉnh.";
             int tc = TcLv(id);
             if (tc > 0) return $"Mở ở thẻ túi trong Túi đồ: chọn thuộc tính, vị trí, Âm hay Dương, nhận 1 viên Linh thạch (Khảm) cấp {tc} vào hành trang để khảm. Túi khóa thì viên khóa.";
+            if (id == TC8) return $"Mở ở thẻ túi trong Túi đồ: chọn vị trí, một thuộc tính của mọi vị trí và linh khí {Js.Grp(LK8_MIN)} tới {Js.Grp(LK8_MAX)}, nhận 1 viên Linh thạch (Khảm) cấp 8 trị số tối đa. Viên cấp 8 chỉ khảm vào trang bị [Vô]. Túi khóa thì viên khóa.";
             int v = VongOf(id);
             if (v >= 0) return $"Kích hoạt trang bị Bát Quái quẻ {GUA_NAME[v]} ở Thần Du Chân Nhân (Biện Kinh, Thành Đô, Tuyền Châu), từ cấp {Js.Grp(ACT_LVL)}.";
             if (id == THAN_MOC) return "Kích hoạt trang bị Bát Quái quẻ Cấn, Ly có linh khí từ 80 ở Thần Du Chân Nhân: mỗi món 5 cái kèm 9 Vòng Thái Hư.";
@@ -437,6 +507,8 @@ namespace LacKiem.Data
             if (id == VAN_BAO_DO) return "Dùng: cộng 1 lượt phối phương cấp 4 tới 7 vào Tụ Linh Đỉnh (cấp 4 50%, cấp 5 25%, cấp 6 20%, cấp 7 5%).";
             int pk = PfIdx(id);
             if (pk >= 0) return "Công thức: " + PfText(PF[pk]) + ". Hợp thành ở Công Dã.";
+            if (IsPhoiVo(id))
+                return $"Trang bị [Vô] linh khí {Js.Grp(LK_VO)}, bốn lỗ trống, phẩm Thần binh, chỉ số gốc gấp {Js.Num(VO_K).Replace('.', ',')} món Thiên Địa Huyền Hoàng. Khảm đủ bốn Linh thạch (Khảm) đúng vị trí, tổng linh khí bằng {Js.Grp(LK_VO)}, rồi tới Thần Du Chân Nhân chọn quẻ và ba dòng quẻ kép cấp 8. Khôi, giáp, trang theo giới tính nhân vật.";
             if (IsPhoi(id))
             {
                 double lk = PhoiLk(id); bool odd = Yang(lk);

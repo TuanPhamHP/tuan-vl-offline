@@ -117,6 +117,12 @@ namespace LacKiem.Core
         public List<HaoSlot> Hao;
         /// <summary>Món Bát Quái đã kích hoạt ở Thần Du Chân Nhân (cờ 0x4000 của engine); null là chưa</summary>
         public bool? Kh;
+        /// <summary>
+        /// Đồ Bát Quái [Vô] (linh khí 240, BatQuai.IsVo; chủ dự án chốt 02/01/2027): quẻ người chơi chọn lúc kích hoạt (0..7 theo GUA_NAME) và ba dòng
+        /// quẻ kép tự chọn (mã quẻ món nhận × 8 + quẻ món kia trong bảng BatQuai.TWIN), cấp 8; null là chưa kích hoạt
+        /// </summary>
+        public double? Vq;
+        public List<double> Vd;
         /// <summary>Bộ Bát Quái đã hợp ở Công Dã (vật "bộ" 0/100/81xx của JX2, docs/thiet-ke/bat-quai.md mục 9); null là món chưa vào bộ nào</summary>
         public BqSuit Bs;
     }

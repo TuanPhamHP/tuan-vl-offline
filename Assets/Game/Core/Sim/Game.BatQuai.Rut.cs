@@ -301,6 +301,7 @@ namespace LacKiem.Sim
             if (BatQuai.Gua(it) < 0) return "Thiên Cơ Toàn chỉ lấy Linh thạch (Khảm) trên trang bị Bát Quái.";
             if (BatQuai.InSuit(it)) return "Món đã hợp bộ Bát Quái, tách bộ trước.";
             if (k < 1 || k > BatQuai.HaoN(it)) return "Chọn hào cần lấy.";
+            if (BqLineOf(it, k).Row == null) return "Hào này không lấy ra được: Thiên Cơ Toàn chỉ lấy viên cấp 1 tới 7 ở ba hào đầu.";
             if (GoodsAll(BatQuai.THIEN_CO_TOAN) < 1) return "Cần Thiên Cơ Toàn (Ngự Các).";
             if (keep && GoodsAll(BatQuai.THIEN_CO_DO) < 1) return "Cần Thiên Cơ đồ để giữ lại trang bị.";
             w = BqAddWhy(add); if (w != null) return w;
@@ -318,7 +319,8 @@ namespace LacKiem.Sim
             C.Money -= BatQuai.RawFee(BatQuai.THIEN_CO_TOAN); BqTakeAdd(add); TakeGoods(BatQuai.THIEN_CO_TOAN, 1); if (keep) TakeGoods(BatQuai.THIEN_CO_DO, 1);
             if (!(BqRng.Next() * 100 < rate)) { BqLog($"Lấy Linh thạch (Khảm) khỏi {name} thất bại, trang bị còn nguyên."); Rev++; return true; }
             var (row, lv, old) = BqLineOf(it, k); double lk = BqRollLkKeep(row, lv, old); BqGiveStone(row, lv, lk);
-            if (keep) { it.Hao = null; it.Kh = null; it.Affix = new List<Affix>(); it.Q = 0; }
+            // Đồ [Vô] về chưa khảm thì bỏ cả quẻ, dòng đã chọn, giữ phẩm Thần binh
+            if (keep) { it.Hao = null; it.Kh = null; it.Vq = null; it.Vd = null; it.Affix = new List<Affix>(); it.Q = BatQuai.IsVo(it) ? Items.Q_NAME.Length - 1 : 0; }
             else C.Bag.Remove(it);
             BqLog($"Lấy được {BqStoneName(row, lv, lk)} cấp {lv} khỏi {name}. " + (keep ? "Nhờ Thiên Cơ đồ, trang bị trở về chưa khảm." : "Trang bị đã mất.")); Rev++; return true;
         }

@@ -353,7 +353,7 @@ namespace LacKiem.Runtime.UI
             var ht = Lbl("Bát Quái", 13, Theme.TX1, true); ht.style.flexGrow = 1; head.Add(ht);
             head.Add(Lbl($"Linh khí {Fmt.Num(BatQuai.LkSum(it))}/{Fmt.Num(it.Lk ?? 0)}", 12, Theme.TX3));
             box.Add(head);
-            for (int k = 0; k < BatQuai.HAO; k++)
+            for (int k = 0; k < BatQuai.HaoMax(it); k++)
             {
                 var h = k < BatQuai.HaoN(it) ? it.Hao[k] : null; string t;
                 if (h == null) t = $"Hào {k + 1}: còn trống";
@@ -365,6 +365,12 @@ namespace LacKiem.Runtime.UI
                 var l = Lbl(t, 12, h == null ? Theme.TX4 : Theme.TX2); l.style.whiteSpace = WhiteSpace.Normal; box.Add(l);
             }
             int gua = BatQuai.Gua(it);
+            // Đồ [Vô] đủ bốn viên mà chưa chọn quẻ: nhắc tới Thần Du Chân Nhân
+            if (gua < 0 && BatQuai.VoFull(it))
+            {
+                var q = Lbl($"Đủ bốn viên, cấp quẻ {BatQuai.GuaLv(it)}: tới Thần Du Chân Nhân chọn quẻ và ba dòng quẻ kép cấp 8", 13, Theme.TX2);
+                q.style.marginTop = 2; q.style.whiteSpace = WhiteSpace.Normal; box.Add(q);
+            }
             if (gua >= 0)
             {
                 var q = Lbl($"Quẻ {BatQuai.GuaText(gua)} cấp {BatQuai.GuaLv(it)}, {(it.Kh == true ? "đã kích hoạt" : "chưa kích hoạt (Thần Du Chân Nhân)")}", 13, it.Kh == true ? Theme.AFF : Theme.TX2);
@@ -380,6 +386,18 @@ namespace LacKiem.Runtime.UI
                 if (it.Bs.L != null) foreach (var h in it.Bs.L) { var l = Lbl($"{BatQuai.SuitLine(h)} (cấp {Fmt.Num(h.L)})", 12, on ? Theme.AFF : Theme.TX4); l.style.whiteSpace = WhiteSpace.Normal; box.Add(l); }
             }
             if (it.Kh != true || g == null) return;
+            // Đồ [Vô]: ba dòng tự chọn cấp 8, sáng khi đang mặc, còn hiệu lực
+            if (BatQuai.IsVo(it))
+            {
+                bool live8 = g.BqWorn().Exists(x => x.It == it);
+                foreach (var d in Game.BqVoLines(it))
+                {
+                    var r = Jx2Attrs.Get(Js.Num(BatQuai.TWIN[d / 8, d % 8])); if (r == null) continue; var a = BatQuai.TwinLive8(d);
+                    string t = $"Dòng tự chọn ({BatQuai.GUA_NAME[d / 8]} × {BatQuai.GUA_NAME[d % 8]}, cấp 8): " + (a.Length > 0 ? string.Join(", ", Jx2Attrs.Lines(a)) : BatQuai.Text(r, BatQuai.LV8, 1, true));
+                    var l = Lbl(t, 12, live8 && a.Length > 0 ? Theme.AFF : Theme.TX4); l.style.whiteSpace = WhiteSpace.Normal; box.Add(l);
+                }
+                return;
+            }
             foreach (var (id, lv, live) in g.BqTwinOf(it))
             {
                 var r = Jx2Attrs.Get(Js.Num(id)); if (r == null) continue;

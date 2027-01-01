@@ -105,6 +105,8 @@ namespace LacKiem.Data
             // Túi Linh thạch tự chọn cấp 1 tới 7: 3, 8, 25, 70, 150, 400, 750 linh thạch (chủ dự án chốt 31/12/2026, BatQuai.TC_LST); Ngự Các khóa theo LSK_RATE
             [BatQuai.TC_BAG[0]] = P(BatQuai.TC_LST[0]), [BatQuai.TC_BAG[1]] = P(BatQuai.TC_LST[1]), [BatQuai.TC_BAG[2]] = P(BatQuai.TC_LST[2]), [BatQuai.TC_BAG[3]] = P(BatQuai.TC_LST[3]),
             [BatQuai.TC_BAG[4]] = P(BatQuai.TC_LST[4]), [BatQuai.TC_BAG[5]] = P(BatQuai.TC_LST[5]), [BatQuai.TC_BAG[6]] = P(BatQuai.TC_LST[6]),
+            // Túi Linh thạch tự chọn cấp 8: 5.000 linh thạch (chủ dự án chốt 02/01/2027, BatQuai.TC8_LST); Ngự Các khóa theo LSK_RATE
+            [BatQuai.TC8] = P(BatQuai.TC8_LST),
         };
 
         static ShopGood[] Stock(double rate, params string[] ids)
@@ -207,7 +209,10 @@ namespace LacKiem.Data
             // Bát Quái vòng 4: Thiên Cơ Toàn (ib.txt dòng 42), Thiên Cơ đồ, Túi Bảo Thạch, Vạn Bảo đồ (server không bán, không có nguồn trong game)
             BatQuai.THIEN_CO_TOAN, BatQuai.THIEN_CO_DO, BatQuai.TUI_BAO_THACH, BatQuai.VAN_BAO_DO,
             // Túi Linh thạch tự chọn cấp 1 tới 7 (chủ dự án chốt 31/12/2026), bày đầu mục Linh Khí trước các phôi
-            BatQuai.TC_BAG[0], BatQuai.TC_BAG[1], BatQuai.TC_BAG[2], BatQuai.TC_BAG[3], BatQuai.TC_BAG[4], BatQuai.TC_BAG[5], BatQuai.TC_BAG[6],
+            BatQuai.TC_BAG[0], BatQuai.TC_BAG[1], BatQuai.TC_BAG[2], BatQuai.TC_BAG[3], BatQuai.TC_BAG[4], BatQuai.TC_BAG[5], BatQuai.TC_BAG[6], BatQuai.TC8,
+            // Đồ [Vô] (chủ dự án chốt 02/01/2027) bày trước phôi 120, 119
+            BatQuai.PHOI_VO[0], BatQuai.PHOI_VO[1], BatQuai.PHOI_VO[2], BatQuai.PHOI_VO[3], BatQuai.PHOI_VO[4], BatQuai.PHOI_VO[5], BatQuai.PHOI_VO[6], BatQuai.PHOI_VO[7],
+            BatQuai.PHOI_VO[8], BatQuai.PHOI_VO[9], BatQuai.PHOI_VO[10], BatQuai.PHOI_VO[11], BatQuai.PHOI_VO[12], BatQuai.PHOI_VO[13], BatQuai.PHOI_VO[14],
             BatQuai.PHOI[0].Id, BatQuai.PHOI[1].Id, BatQuai.PHOI[2].Id, BatQuai.PHOI[3].Id, BatQuai.PHOI[4].Id, BatQuai.PHOI[5].Id, BatQuai.PHOI[6].Id, BatQuai.PHOI[7].Id,
             BatQuai.PHOI[8].Id, BatQuai.PHOI[9].Id, BatQuai.PHOI[10].Id, BatQuai.PHOI[11].Id, BatQuai.PHOI[12].Id, BatQuai.PHOI[13].Id, BatQuai.PHOI[14].Id,
             BatQuai.PHOI_LE[0], BatQuai.PHOI_LE[1], BatQuai.PHOI_LE[2], BatQuai.PHOI_LE[3], BatQuai.PHOI_LE[4], BatQuai.PHOI_LE[5], BatQuai.PHOI_LE[6], BatQuai.PHOI_LE[7],
@@ -306,6 +311,11 @@ namespace LacKiem.Data
             [BatQuai.PHOI[4].Id] = BatQuai.PHOI_XU, [BatQuai.PHOI[5].Id] = BatQuai.PHOI_XU, [BatQuai.PHOI[6].Id] = BatQuai.PHOI_XU, [BatQuai.PHOI[7].Id] = BatQuai.PHOI_XU,
             [BatQuai.PHOI[8].Id] = BatQuai.PHOI_XU, [BatQuai.PHOI[9].Id] = BatQuai.PHOI_XU, [BatQuai.PHOI[10].Id] = BatQuai.PHOI_XU, [BatQuai.PHOI[11].Id] = BatQuai.PHOI_XU,
             [BatQuai.PHOI[12].Id] = BatQuai.PHOI_XU, [BatQuai.PHOI[13].Id] = BatQuai.PHOI_XU, [BatQuai.PHOI[14].Id] = BatQuai.PHOI_XU,
+            // Đồ [Vô] 2.500 xu, tức 5.000 linh thạch mỗi món (chủ dự án chốt 02/01/2027)
+            [BatQuai.PHOI_VO[0]] = BatQuai.VO_XU, [BatQuai.PHOI_VO[1]] = BatQuai.VO_XU, [BatQuai.PHOI_VO[2]] = BatQuai.VO_XU, [BatQuai.PHOI_VO[3]] = BatQuai.VO_XU,
+            [BatQuai.PHOI_VO[4]] = BatQuai.VO_XU, [BatQuai.PHOI_VO[5]] = BatQuai.VO_XU, [BatQuai.PHOI_VO[6]] = BatQuai.VO_XU, [BatQuai.PHOI_VO[7]] = BatQuai.VO_XU,
+            [BatQuai.PHOI_VO[8]] = BatQuai.VO_XU, [BatQuai.PHOI_VO[9]] = BatQuai.VO_XU, [BatQuai.PHOI_VO[10]] = BatQuai.VO_XU, [BatQuai.PHOI_VO[11]] = BatQuai.VO_XU,
+            [BatQuai.PHOI_VO[12]] = BatQuai.VO_XU, [BatQuai.PHOI_VO[13]] = BatQuai.VO_XU, [BatQuai.PHOI_VO[14]] = BatQuai.VO_XU,
             // Phôi linh khí 119 cùng giá phôi 120 (chủ dự án chốt 27/12/2026, server không bán phôi lẻ [Đ])
             [BatQuai.PHOI_LE[0]] = BatQuai.PHOI_XU, [BatQuai.PHOI_LE[1]] = BatQuai.PHOI_XU, [BatQuai.PHOI_LE[2]] = BatQuai.PHOI_XU, [BatQuai.PHOI_LE[3]] = BatQuai.PHOI_XU,
             [BatQuai.PHOI_LE[4]] = BatQuai.PHOI_XU, [BatQuai.PHOI_LE[5]] = BatQuai.PHOI_XU, [BatQuai.PHOI_LE[6]] = BatQuai.PHOI_XU, [BatQuai.PHOI_LE[7]] = BatQuai.PHOI_XU,
@@ -337,7 +347,7 @@ namespace LacKiem.Data
         /// bán ở Ngự Các thì vào Thông Thiên cùng các loại thiệp, lệnh thư; phôi linh khí khảm Bát Quái vào mục Linh Khí, vật liệu Bát Quái vẫn ở
         /// Kỳ Trân Các; món lạ vào Lạc Viên
         /// </summary>
-        public static string NguCacTab(string id) => BatQuai.IsPhoi(id) || BatQuai.TcLv(id) > 0 ? LINH_KHI : PotBags.IsGoods(id) ? "Thái Hoa" : UyThac.IsGoods(id) ? "Bảo Đường" : System.Array.IndexOf(NGU_CAC_QUEST, id) >= 0 ? "Nhiệm vụ" : LatVat.QcOf(id) > 0 ? "Quân Cơ" : id == ThoiTrang.HL_Y || id == ThoiTrang.HL_TS || id == ThoiTrang.HL_CH ? "Tình Duyên" : ThoiTrang.Xu(id) > 0 ? "Kỳ Trân Các" : id == KimXa.BAG || id == VanSuc.LUU_KIM || id == VanSuc.THIEN_VAN || MonPhoBan.IsGoods(id) || BatQuai.IsGoods(id) ? "Kỳ Trân Các" : id.StartsWith("hat_") ? "Lạc Viên" : id == Economy.PILL || id == Economy.PILL_DAI || id == GiangHo.PK_PILL ? "Bảo Đường"
+        public static string NguCacTab(string id) => BatQuai.IsPhoi(id) || BatQuai.TcLv(id) > 0 || id == BatQuai.TC8 ? LINH_KHI : PotBags.IsGoods(id) ? "Thái Hoa" : UyThac.IsGoods(id) ? "Bảo Đường" : System.Array.IndexOf(NGU_CAC_QUEST, id) >= 0 ? "Nhiệm vụ" : LatVat.QcOf(id) > 0 ? "Quân Cơ" : id == ThoiTrang.HL_Y || id == ThoiTrang.HL_TS || id == ThoiTrang.HL_CH ? "Tình Duyên" : ThoiTrang.Xu(id) > 0 ? "Kỳ Trân Các" : id == KimXa.BAG || id == VanSuc.LUU_KIM || id == VanSuc.THIEN_VAN || MonPhoBan.IsGoods(id) || BatQuai.IsGoods(id) ? "Kỳ Trân Các" : id.StartsWith("hat_") ? "Lạc Viên" : id == Economy.PILL || id == Economy.PILL_DAI || id == GiangHo.PK_PILL ? "Bảo Đường"
             : id.Contains("luan_hoi") || IsMatTich(id) ? "Cửu Huyền" : id == "mo_rong_ruong" || id == BAG_EXT_ITEM || id == TangKiem.TICKET || id == DanhHieu.THE || id == ThongThien.TTL || id == ThaiDich.HOP || id == ThaiDich.RUONG ? "Thông Thiên" : Mounts.Get(id) != null ? "Bách Thú" : "Lạc Viên";
 
         /// <summary>Giá một món ở Ngự Các tính bằng linh thạch thường (giá xu JX2 × 2, không có thì theo bảng PRICE); 0 nếu không bán</summary>

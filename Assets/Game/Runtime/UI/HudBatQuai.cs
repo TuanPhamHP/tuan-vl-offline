@@ -1,8 +1,10 @@
 using System;
+using System.Collections.Generic;
 using LacKiem.Core;
 using LacKiem.Data;
 using LacKiem.Sim;
 using LacKiem.Runtime.UI;
+using UnityEngine.UIElements;
 
 namespace LacKiem.Runtime
 {
@@ -114,6 +116,7 @@ namespace LacKiem.Runtime
             {
                 var it = c.Equip[slot]; if (!BatQuai.Is(it)) continue;
                 shown++; string s0 = slot; int gua = BatQuai.Gua(it); string part = BatQuai.PART_NAME[BatQuai.PartOf(slot)];
+                if (BatQuai.IsVo(it)) { BqVoRow(g, s0, it, part); continue; }
                 string sub;
                 if (it.Kh == true) sub = $"Quẻ {BatQuai.GuaText(gua)} cấp {BatQuai.GuaLv(it)}, đã kích hoạt.";
                 else if (gua < 0) sub = $"Chưa thành trang bị Bát Quái: linh khí {Fmt.Num(BatQuai.LkSum(it))}/{Fmt.Num(it.Lk ?? 0)}, {BatQuai.HaoN(it)}/{BatQuai.HAO} hào.";
@@ -126,6 +129,101 @@ namespace LacKiem.Runtime
                     pic: ItemArt.Of(it, true), q: it.Q, enabled: it.Kh != true);
             }
             if (shown == 0) Say(BatQuaiTalk.TD_NONE);
+        }
+
+        /* ---------- Đồ [Vô]: chọn quẻ và ba dòng quẻ kép cấp 8 (chủ dự án chốt 02/01/2027) ---------- */
+        /// <summary>Ô đồ [Vô] đang mở bộ chọn (null là đóng), quẻ đang chọn, nhóm dòng đang xem (quẻ món nhận), các dòng đã chọn (trạng thái giao diện, không vào save)</summary>
+        string bqVoSlot; int bqVoGua = -1, bqVoGrp; readonly List<int> bqVoSel = new List<int>();
+        /// <summary>DevShot: ô đồ [Vô] mở sẵn bộ chọn (quẻ Ly, hai dòng đã chọn) ở lần dựng hội thoại Thần Du kế tiếp</summary>
+        public static string DevBqVo;
+
+        /// <summary>
+        /// Một dòng đồ [Vô] ở hội thoại Thần Du: chưa đủ bốn viên thì ghi còn thiếu gì; đủ thì nút Kích hoạt (đã kích hoạt là Chọn lại) mở, đóng bộ chọn
+        /// ngay dưới, nạp sẵn quẻ và dòng đang có
+        /// </summary>
+        void BqVoRow(Game g, string slot, Item it, string part)
+        {
+            var sh = npcSheet; string name = Items.ItemName(it);
+            if (!BatQuai.VoFull(it))
+            {
+                sh.Choice($"Kích hoạt {part}: {name}", () => { }, sub: $"Chưa đủ: linh khí {Fmt.Num(BatQuai.LkSum(it))}/{Fmt.Num(BatQuai.LK_VO)}, {BatQuai.HaoN(it)}/{BatQuai.HAO_VO} hào. Khảm đủ bốn Linh thạch (Khảm), tổng linh khí {Fmt.Num(BatQuai.LK_VO)} thì chọn quẻ được.",
+                    pic: ItemArt.Of(it, true), q: it.Q, enabled: false);
+                return;
+            }
+            bool on = it.Kh == true; var cur = Game.BqVoLines(it);
+            if (DevBqVo == slot)
+            {
+                DevBqVo = null; bqVoSlot = slot; bqVoGua = bqVoGrp = BatQuai.LI; bqVoSel.Clear();
+                for (int h = 0; h < 8 && bqVoSel.Count < 2; h++) if (BatQuai.TwinOk(BatQuai.TwinCode(BatQuai.LI, h))) bqVoSel.Add(BatQuai.TwinCode(BatQuai.LI, h));
+            }
+            var texts = new List<string>(); foreach (var d in cur) texts.Add(BqVoText(d));
+            string sub = on ? $"Quẻ {BatQuai.GuaText(BatQuai.Gua(it))}, cấp quẻ {BatQuai.GuaLv(it)}. Ba dòng cấp 8: {string.Join("; ", texts)}."
+                : $"Cấp quẻ {BatQuai.GuaLv(it)}. Chọn quẻ và ba dòng quẻ kép cấp 8; lần đầu tốn {Fmt.Num(BatQuai.VO_ACT_VONG)} Vòng Thái Hư của quẻ chọn, {Fmt.Num(BatQuai.VO_ACT_MK)} Thần Mộc, {Fmt.Num(BatQuai.VO_ACT_MK)} Tử Kim Bát Quái.";
+            sh.Choice((on ? "Chọn lại quẻ, dòng " : "Kích hoạt ") + $"{part}: {name}", () =>
+            {
+                if (bqVoSlot == slot) bqVoSlot = null;
+                else { bqVoSlot = slot; bqVoGua = on ? BatQuai.Gua(it) : -1; bqVoGrp = Math.Max(0, bqVoGua); bqVoSel.Clear(); bqVoSel.AddRange(cur); }
+                npcRev = -1;
+            }, sub: sub, pic: ItemArt.Of(it, true), q: it.Q);
+            if (bqVoSlot == slot) sh.Add(BqVoPicker(g, slot, it));
+        }
+
+        /// <summary>Chữ một dòng quẻ kép mã code ở cấp 8 ("Ly × Ly: Sinh lực +520")</summary>
+        static string BqVoText(int code)
+        {
+            var r = Jx2Attrs.Get(Js.Num(BatQuai.TWIN[code / 8, code % 8]));
+            return $"{BatQuai.GUA_NAME[code / 8]} × {BatQuai.GUA_NAME[code % 8]}: {BatQuai.Text(r, BatQuai.LV8, null, r != null && !BatQuai.Alive(r, BatQuai.LV8))}";
+        }
+
+        /// <summary>
+        /// Bộ chọn của đồ [Vô]: hàng tám quẻ của món, hàng tám nhóm dòng (quẻ món nhận trong bảng quẻ kép) và các dòng có tác dụng của nhóm đang xem
+        /// (chạm để chọn, bỏ; tối đa ba), các dòng đã chọn, vật tiêu và nút Kích hoạt gọi Game.BqVoAct
+        /// </summary>
+        VisualElement BqVoPicker(Game g, string slot, Item it)
+        {
+            var box = new VisualElement(); box.style.flexDirection = FlexDirection.Column; box.style.marginBottom = 8;
+            box.style.paddingLeft = box.style.paddingRight = 8; box.style.paddingTop = box.style.paddingBottom = 6;
+            GearUi.Bg(box, Theme.BG2, 0.6f); GearUi.Bd(box, Theme.Col(Theme.LINE));
+            Label Head(string t) { var l = Ui.Lbl(t, 13, Theme.TX2, true); l.style.marginTop = 4; l.style.whiteSpace = WhiteSpace.Normal; return l; }
+            VisualElement Tabs(int sel, Action<int> pick)
+            {
+                var r = Ui.Row(true);
+                for (int q = 0; q < 8; q++) { int q0 = q; var b = GearUi.Tab(BatQuai.GuaText(q), q == sel, () => { pick(q0); npcRev = -1; }); b.style.marginRight = 4; b.style.marginBottom = 4; r.Add(b); }
+                return r;
+            }
+            box.Add(Head("Quẻ của món"));
+            box.Add(Tabs(bqVoGua, q => bqVoGua = q));
+            box.Add(Head($"Ba dòng quẻ kép cấp 8, đã chọn {bqVoSel.Count}/{BatQuai.VO_LINES}. Nhóm dòng:"));
+            box.Add(Tabs(bqVoGrp, q => bqVoGrp = q));
+            for (int h = 0; h < 8; h++)
+            {
+                int code = BatQuai.TwinCode(bqVoGrp, h); if (!BatQuai.TwinOk(code)) continue;
+                bool picked = bqVoSel.Contains(code), full = !picked && bqVoSel.Count >= BatQuai.VO_LINES;
+                var b = Ui.Btn((picked ? "✓ " : "") + BqVoText(code), () => { if (bqVoSel.Contains(code)) bqVoSel.Remove(code); else if (bqVoSel.Count < BatQuai.VO_LINES) bqVoSel.Add(code); npcRev = -1; },
+                    picked ? "#4a3a12" : "#1e2a2e", 13);
+                b.style.whiteSpace = WhiteSpace.Normal; b.style.unityTextAlign = UnityEngine.TextAnchor.MiddleLeft; b.style.marginTop = 2; b.style.marginLeft = b.style.marginRight = 0;
+                if (full) b.style.opacity = 0.5f;
+                box.Add(b);
+            }
+            if (bqVoSel.Count > 0)
+            {
+                var t = new List<string>(); foreach (var d in bqVoSel) t.Add(BqVoText(d));
+                var l = Ui.Lbl("Đã chọn: " + string.Join("; ", t) + ".", 12, Theme.TX1); l.style.whiteSpace = WhiteSpace.Normal; l.style.marginTop = 4; box.Add(l);
+            }
+            var (n, mk) = Game.BqVoCost(it);
+            string cost = bqVoGua < 0 ? "Chọn quẻ để xem vật tiêu." : $"Tốn {Fmt.Num(n)} {ItemLooks.Goods(BatQuai.VONG[bqVoGua]).Name}" + (mk > 0 ? $", {Fmt.Num(mk)} {ItemLooks.Goods(BatQuai.THAN_MOC).Name}, {Fmt.Num(mk)} {ItemLooks.Goods(BatQuai.TU_KIM).Name}." : ".");
+            var cl = Ui.Lbl(cost, 12, Theme.TX3); cl.style.whiteSpace = WhiteSpace.Normal; cl.style.marginTop = 4; box.Add(cl);
+            string why = g.BqVoActWhy(slot, bqVoGua, bqVoSel);
+            var go = Ui.Btn(it.Kh == true ? "Chọn lại" : "Kích hoạt", () =>
+            {
+                var sel = new List<int>(bqVoSel);
+                BqDo(() => g.BqVoAct(slot, bqVoGua, sel), () => g.BqVoActWhy(slot, bqVoGua, sel), g);
+                if (!npcBad) bqVoSlot = null;
+            }, "#5a3d10", 14);
+            go.style.marginTop = 6; go.style.alignSelf = Align.FlexStart;
+            if (why != null) { go.SetEnabled(false); go.style.opacity = 0.5f; var wl = Ui.Lbl(why, 12, "#ff8a7a"); wl.style.whiteSpace = WhiteSpace.Normal; box.Add(wl); }
+            box.Add(go);
+            return box;
         }
     }
 }
