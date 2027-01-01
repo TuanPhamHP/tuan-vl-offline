@@ -700,7 +700,7 @@ namespace LacKiem.Runtime.UI
                 Small = "Chọn một lần, ở Lôi Đài hoặc chỗ báo danh Biện Kinh, không đổi được. Bên kia cũng nghĩ mình là phe chính nghĩa.",
             });
             r.Add(new InfoRow { Label = "Điều kiện", Value = $"Cấp {Fmt.Num(ChienTruong.LVL)} trở lên, đã vào phái, đã chọn phe" });
-            r.Add(new InfoRow { Label = "Hôm nay", Value = $"Đã đánh {Fmt.Num(ChienTruong.DAILY - turns)}/{Fmt.Num(ChienTruong.DAILY)} trận", Small = "Kinh nghiệm chỉ tính trận đầu trong ngày." });
+            r.Add(new InfoRow { Label = "Hôm nay", Value = $"Đã đánh {Fmt.Num(ChienTruong.DAILY - turns)}/{Fmt.Num(ChienTruong.DAILY)} trận", Small = $"Cả {Fmt.Num(ChienTruong.FULL_TIMES)} trận đầu trong ngày đều nhận đủ thưởng như nhau." });
             return r;
         }
 
@@ -721,8 +721,8 @@ namespace LacKiem.Runtime.UI
             double hcWin = LatVat.QC_HC_WIN[0] + LatVat.KSG_HC * LatVat.KsgRate(0, true);
             if (hcWin > 0) end.Gifts.Add(GoodsGift(VanSuc.HUAN_CHUONG, hcWin));
             r.Add(end);
-            // Linh thạch theo hạng điểm cá nhân lúc hết trận (ChienTruong.RankLsT), chỉ vài lượt đầu trong ngày (Game.EndBattle)
-            var rk = new GiftGroup { Title = "Theo hạng", Note = $"{Fmt.Num(ChienTruong.RANK_LST_TIMES)} trận đầu mỗi ngày" };
+            // Linh thạch theo hạng điểm cá nhân lúc hết trận (ChienTruong.RankLsT), ở ChienTruong.FULL_TIMES lượt đầu trong ngày (Game.EndBattle)
+            var rk = new GiftGroup { Title = "Theo hạng", Note = $"{Fmt.Num(ChienTruong.FULL_TIMES)} trận đầu mỗi ngày" };
             foreach (var (lab, v) in new[] { ("Hạng 1", ChienTruong.RANK_LST_1), ("Hạng 2–5", ChienTruong.RANK_LST_5), ("Hạng 6–10", ChienTruong.RANK_LST_10) })
             {
                 var gf = GiftOf(ItemArt.LinhThach, "Linh thạch", v, BD_LST, GLOW_LST); gf.Note = lab; rk.Gifts.Add(gf);

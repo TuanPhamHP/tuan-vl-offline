@@ -147,14 +147,16 @@ namespace LacKiem.Tests
             }
             Assert.AreEqual(50, Fight(300, 0), "lượt 1, hạng 1");
             Assert.AreEqual(30, Fight(300, 3), "lượt 2, hạng 4");
-            Assert.AreEqual(0, Fight(300, 0), "lượt 3 không còn thưởng theo hạng");
+            // Chủ dự án 01/01/2027: cả ba lượt đầu đủ thưởng ngang nhau
+            Assert.AreEqual(50, Fight(300, 0), "lượt 3 vẫn có thưởng theo hạng");
         }
 
         [Test]
         public void TuiQuaBaTranDau()
         {
-            // Chủ dự án chốt 30/12/2026: Túi Quà Võ Lâm 15, 15, 10 ở ba lượt đầu trong ngày, thắng thua như nhau; rời giữa trận thì không có
-            CollectionAssert.AreEqual(new double[] { 15, 15, 10 }, TuiQua.CT_N);
+            // Chủ dự án chốt 30/12/2026: Túi Quà Võ Lâm ở ba lượt đầu trong ngày, thắng thua như nhau; rời giữa trận thì không có. Từ 01/01/2027
+            // ba lượt bằng nhau 15 (trước 15, 15, 10)
+            CollectionAssert.AreEqual(new double[] { 15, 15, 15 }, TuiQua.CT_N);
             var c = Chars.SimChar("Thử", BotConfig.DefaultBot()); c.Lvl = 45; c.Sect = "vodang"; c.Branch = "daogia"; c.Side = Points.SIDE_TONG;
             c.Skills = new JsMap<double> { [Skills.Basic("vodang", "daogia").Id] = 1 };
             var g = new Game(c, 11); g.Enter(World.HubOf(ChienTruong.MAP)); g.Refresh();
@@ -167,7 +169,7 @@ namespace LacKiem.Tests
             }
             Assert.AreEqual(15, Fight(true), "lượt 1");
             Assert.AreEqual(15, Fight(false), "lượt 2, thua vẫn có");
-            Assert.AreEqual(10, Fight(true), "lượt 3");
+            Assert.AreEqual(15, Fight(true), "lượt 3 ngang lượt đầu");
             // Qua ngày: lượt đầu rời giữa trận thì mất túi của lượt đó, lượt sau tính là lượt 2
             g.C.Epoch += 24 * 3600e3;
             Assert.IsTrue(g.EnterBattle()); double t1 = g.TqHave(); g.LeaveBattle(); Assert.AreEqual(t1, g.TqHave(), "rời giữa trận");

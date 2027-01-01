@@ -278,7 +278,8 @@ namespace LacKiem.Sim
 
         /// <summary>
         /// Hết giờ: phe nhiều điểm công cộng hơn thắng (bằng nhau thì hòa); thưởng theo BT_EndBattle (ChienTruong.Award): điểm tích lũy, công
-        /// trạng, Huân chương anh hùng khi thắng; kinh nghiệm chỉ trận đầu mỗi ngày. Về lại map trước khi vào trận
+        /// trạng, Huân chương anh hùng khi thắng; kinh nghiệm, linh thạch theo hạng, Túi Quà đủ ở ChienTruong.FULL_TIMES lượt đầu mỗi ngày. Về lại
+        /// map trước khi vào trận
         /// </summary>
         void EndBattle()
         {
@@ -306,9 +307,12 @@ namespace LacKiem.Sim
             // Bát Quái: 1 Linh thạch (Khảm) vào Tụ Linh Đỉnh theo cấp nhân vật (sign_up_primary_npc.lua; RNG riêng, Game.BatQuai.Rut.cs)
             BqBattleLuot();
             double day = Economy.DayOf(c.Epoch), xp = 0;
-            // Lần nhận thưởng đầu tiên trong ngày: kinh nghiệm trận nhân Quân Công Chương, rồi thêm 5.000.000 kinh nghiệm JX2 không nhân (get_all_award);
-            // cả phần không dưới ChienTruong.XP_DAY_MIN (chủ dự án 28/12/2026)
-            if (c.Mats[ChienTruong.K_XP] != day)
+            // Lượt đủ thưởng (ChienTruong.FULL_TIMES lượt đầu trong ngày, chủ dự án 01/01/2027): lượt đếm lúc vào trận; trận vào hôm trước mà
+            // xong sau nửa đêm cũng tính đủ
+            int nth = (int)c.Mats[ChienTruong.K_N]; bool full = c.Mats[ChienTruong.K_DAY] != day || nth <= ChienTruong.FULL_TIMES;
+            // Kinh nghiệm trận nhân Quân Công Chương, rồi thêm 5.000.000 kinh nghiệm JX2 không nhân (get_all_award); cả phần không dưới
+            // ChienTruong.XP_DAY_MIN (chủ dự án 28/12/2026). Trước 01/01/2027 chỉ lần nhận thưởng đầu trong ngày
+            if (full)
             {
                 c.Mats[ChienTruong.K_XP] = day;
                 xp = Js.Round(aw.Xp * World.XpNeed(c.Lvl, c.Rebirth) * LatVat.QC_XP[qc]) + WorldBoss.Xp(ChienTruong.XP_DAY_JX2, c.Lvl, c.Rebirth);
@@ -316,9 +320,9 @@ namespace LacKiem.Sim
             }
             Log($"Thưởng chiến trường: {Js.Grp(aw.Pts)} điểm tích lũy, {Js.Grp(merit)} công trạng" + (xp > 0 ? $", {Js.Grp(xp)} kinh nghiệm" : "") + $", {Js.Grp(hc + hcK)} Huân chương anh hùng"
                 + (qc > 0 ? $" (dùng {ItemLooks.Goods(LatVat.QC[qc]).Name})" : "") + $" (tích cực {Js.Grp(Math.Min(ChienTruong.ACT_MAX, b.Act))}%).", "good");
-            // Linh thạch theo hạng điểm cá nhân, chỉ ChienTruong.RANK_LST_TIMES lượt đầu trong ngày (chủ dự án chốt 29/12/2026)
+            // Linh thạch theo hạng điểm cá nhân (chủ dự án chốt 29/12/2026), ở lượt đủ thưởng
             int rank = BfRank(out int nPeople);
-            if (c.Mats[ChienTruong.K_DAY] == day && c.Mats[ChienTruong.K_N] <= ChienTruong.RANK_LST_TIMES)
+            if (full)
             {
                 double lst = ChienTruong.RankLsT(rank);
                 if (lst > 0)
@@ -328,9 +332,12 @@ namespace LacKiem.Sim
                 }
                 else Log($"Xếp hạng {Js.Grp(rank)}/{Js.Grp(nPeople)} điểm cá nhân, chưa vào top 10 nên không có linh thạch.", "info");
             }
-            // Túi Quà Võ Lâm ở vài lượt đầu trong ngày, theo lượt đếm lúc vào trận như linh thạch theo hạng (TuiQua.CT_N, chủ dự án chốt 30/12/2026)
-            int nth = (int)c.Mats[ChienTruong.K_N];
-            if (c.Mats[ChienTruong.K_DAY] == day && nth >= 1 && nth <= TuiQua.CT_N.Length) TqGive(TuiQua.CT_N[nth - 1], $"Chiến trường trận thứ {Js.Grp(nth)} hôm nay");
+            // Túi Quà Võ Lâm ở lượt đủ thưởng, theo lượt đếm lúc vào trận (TuiQua.CT_N, chủ dự án chốt 30/12/2026; ba lượt bằng nhau từ 01/01/2027)
+            if (full && TuiQua.CT_N.Length > 0)
+            {
+                int ti = Math.Max(1, Math.Min(nth, TuiQua.CT_N.Length));
+                TqGive(TuiQua.CT_N[ti - 1], $"Chiến trường trận thứ {Js.Grp(Math.Max(1, nth))} hôm nay");
+            }
 
             BfClear(); Enter(b.BackMap, b.BackAt); if (Dead) { Player.State = "idle"; Player.Hp = Player.St.HpMax; }
             if (xp > 0) GainXp(xp);

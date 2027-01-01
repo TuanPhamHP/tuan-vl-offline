@@ -186,7 +186,7 @@ namespace LacKiem.Data
             if (fo >= 0) return (fo == 0 ? "Dùng: sức mạnh +90, mỗi 10 giây hồi 600 sinh lực" : fo == 1 ? "Dùng: nội công +90, mỗi 10 giây hồi 6 nội lực" : "Dùng: gân cốt +80, sinh lực tối đa +1.000")
                 + $" trong {Js.Grp(FOOD_DUR / 60)} phút. Ba món ăn cộng dồn với nhau.";
             int q = QcOf(id);
-            if (q > 0) return $"Chọn ở NPC báo danh chiến trường, hết trận tự trừ một cái: công trạng nhân {Js.Grp(QC_MERIT[q])}, kinh nghiệm trận đầu trong ngày nhân {Js.Num(QC_XP[q]).Replace('.', ',')}, thêm Huân chương anh hùng."
+            if (q > 0) return $"Chọn ở NPC báo danh chiến trường, hết trận tự trừ một cái: công trạng nhân {Js.Grp(QC_MERIT[q])}, kinh nghiệm trận nhân {Js.Num(QC_XP[q]).Replace('.', ',')} ở ba trận đầu mỗi ngày, thêm Huân chương anh hùng."
                 + (q <= 3 ? $" Dùng: 1 Chương, 1 Đại, 1 Huy Hoàng và {Js.Grp(VD_VANG)} vàng đổi 1 Vinh Dự." : "");
             if (id == MANH_NGUA) return $"Dùng: {Js.Grp(Mounts.UPGRADE_COST)} mảnh nâng con vĩnh viễn ở ô thú cưỡi lên bản Đẹp (tốc chạy 140%).";
             if (id == PHU) return "Kênh Thế giới của khung chat hiện không tốn phù chỉ; bán cho tiệm được.";

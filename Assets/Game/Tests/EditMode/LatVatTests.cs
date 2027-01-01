@@ -196,10 +196,14 @@ namespace LacKiem.Tests
             // Chủ dự án 28/12/2026: cả phần không dưới 5.000.000; đủ lên cấp thì so tổng kinh nghiệm đã nhận
             double want = Math.Max(ChienTruong.XP_DAY_MIN, Js.Round(aw.Xp * World.XpNeed(45, 0)) + WorldBoss.Xp(ChienTruong.XP_DAY_JX2, 45, 0));
             Assert.AreEqual(want, XpGot(g), 1);
-            // Trận thứ hai cùng ngày: không còn kinh nghiệm, kể cả phần 5.000.000
-            double xp1 = c.Xp; Assert.IsTrue(g.EnterBattle());
-            g.Bf.Phase = "fight"; g.Bf.T = ChienTruong.FIGHT; g.Bf.PubMine = 500; g.Bf.PubTheirs = 100; g.Bf.Act = 100;
-            g.Tick(DT); Assert.IsNull(g.Bf); Assert.AreEqual(xp1, c.Xp, 1e-6, "mỗi ngày chỉ nhận kinh nghiệm một lần");
+            // Chủ dự án 01/01/2027: trận thứ hai, thứ ba cùng ngày cũng nhận đủ kinh nghiệm như trận đầu (kể cả phần 5.000.000)
+            for (int k = 2; k <= ChienTruong.FULL_TIMES; k++)
+            {
+                double xp1 = c.Xp, lv1 = c.Lvl; Assert.IsTrue(g.EnterBattle(), "trận thứ " + k);
+                g.Bf.Phase = "fight"; g.Bf.T = ChienTruong.FIGHT; g.Bf.PubMine = 500; g.Bf.PubTheirs = 100; g.Bf.Act = 100;
+                g.Tick(DT); Assert.IsNull(g.Bf);
+                Assert.IsTrue(c.Lvl > lv1 || c.Xp > xp1, "trận thứ " + k + " vẫn có kinh nghiệm");
+            }
         }
 
         [Test]

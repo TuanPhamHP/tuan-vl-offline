@@ -40,11 +40,11 @@ namespace LacKiem.Data
         public const double ONLINE_MIN = 60, ONLINE_N = 5, WB_KILL_N = 50, WB_SMALL_N = 10, WB_BIG_N = 20;
         /// <summary>
         /// Nguồn riêng của game (chủ dự án chốt 30/12/2026): mỗi lá thư của Dã Tẩu THU_N, mỗi việc sư môn SECT_N, mỗi lệnh truy nã lớn (bội của
-        /// Economy.BOUNTY_BIG) BOUNTY_BIG_N; chiến trường Nhạn Môn Quan theo lượt vào trận trong ngày, CT_N[i] ở lượt thứ i + 1. Mốc Năng động
-        /// ngày ở NdGift.Tq (Data/NangDong.cs). Mọi nguồn đều qua trần ngày
+        /// Economy.BOUNTY_BIG) BOUNTY_BIG_N; chiến trường Nhạn Môn Quan theo lượt vào trận trong ngày, CT_N[i] ở lượt thứ i + 1 (chủ dự án
+        /// 01/01/2027: ba lượt bằng nhau 15, trước 15, 15, 10). Mốc Năng động ngày ở NdGift.Tq (Data/NangDong.cs). Mọi nguồn đều qua trần ngày
         /// </summary>
         public const double THU_N = 1, SECT_N = 1, BOUNTY_BIG_N = 3;
-        public static readonly double[] CT_N = { 15, 15, 10 };
+        public static readonly double[] CT_N = { 15, 15, 15 };
 
         /// <summary>Trần túi của ngày chứa mốc epochMs (GMT+7): DAILY_MAX, cuối tuần gấp WEEKEND_RATE</summary>
         public static double Limit(double epochMs)

@@ -78,9 +78,16 @@ namespace LacKiem.Data
         /// <summary>
         /// Kinh nghiệm cuối trận, phần của một cấp (World.XpNeed) khi tích cực 100, cân bằng 1, quân hàm Binh sĩ [Đ]: server tính theo bình
         /// phương cấp với bảng kinh nghiệm JX2 (cấp 70 được hơn hai cấp, cấp 90 được 4,6% một cấp) nên không quy đổi thẳng được; giữ mức chủ dự án
-        /// duyệt 24/12/2026 (khoảng 30 phút luyện công) với tỉ lệ thắng, hòa, thua 35 : 30 : 25 của EXP_AWARD_WIN, DRAW, LOSE. Chỉ trận đầu mỗi ngày
+        /// duyệt 24/12/2026 (khoảng 30 phút luyện công) với tỉ lệ thắng, hòa, thua 35 : 30 : 25 của EXP_AWARD_WIN, DRAW, LOSE. Nhận ở FULL_TIMES
+        /// lượt đầu mỗi ngày (trước 01/01/2027 chỉ trận đầu)
         /// </summary>
         public const double XP_WIN = 0.35, XP_DRAW = 0.30, XP_LOSE = 0.25;
+        /// <summary>
+        /// Chủ dự án 01/01/2027: FULL_TIMES lượt đầu mỗi ngày (bằng DAILY, tức mọi lượt) nhận đủ thưởng ngang nhau: kinh nghiệm trận cộng phần
+        /// 5.000.000 kinh nghiệm JX2, linh thạch theo hạng, Túi Quà Võ Lâm (TuiQua.CT_N). Trước đó kinh nghiệm chỉ lượt đầu, linh thạch hai lượt đầu,
+        /// Túi Quà 15, 15, 10. Lượt đếm lúc vào trận (K_N); trận vào hôm trước mà xong sau nửa đêm vẫn nhận đủ
+        /// </summary>
+        public const int FULL_TIMES = 3;
         /// <summary>
         /// Huân chương anh hùng (2,1,30499, VanSuc.HUAN_CHUONG) khi nhận thưởng trận không dùng Quân Công Chương: thắng 1, hòa hay thua 0, không khóa
         /// (sign_up_npc.lua tYinXiongXunZhang[0] = {0, 1}); dùng loại k thì thua k, thắng k + 1 (LatVat.QC_HC_LOSE, QC_HC_WIN). Thưởng thêm KSG
@@ -94,10 +101,9 @@ namespace LacKiem.Data
         public const string K_XP = "ct_kn";
         /// <summary>
         /// Linh thạch theo hạng điểm cá nhân lúc hết trận chính (Game.BfRank, xếp chung hai phe; chủ dự án chốt 29/12/2026): hạng 1 RANK_LST_1,
-        /// hạng 2–5 RANK_LST_5, hạng 6–10 RANK_LST_10; chỉ RANK_LST_TIMES lượt đầu trong ngày (lượt đếm lúc vào trận, K_N)
+        /// hạng 2–5 RANK_LST_5, hạng 6–10 RANK_LST_10; FULL_TIMES lượt đầu trong ngày (lượt đếm lúc vào trận, K_N; trước 01/01/2027 hai lượt)
         /// </summary>
         public const double RANK_LST_1 = 50, RANK_LST_5 = 30, RANK_LST_10 = 15;
-        public const int RANK_LST_TIMES = 2;
         public static double RankLsT(int rank) => rank == 1 ? RANK_LST_1 : rank >= 2 && rank <= 5 ? RANK_LST_5 : rank >= 6 && rank <= 10 ? RANK_LST_10 : 0;
         /// <summary>
         /// Kinh nghiệm JX2 thưởng thêm ở lần nhận thưởng đầu tiên trong ngày của trận chính (sign_up_npc.lua get_all_award: nGetExpAwardCount &lt; 1
