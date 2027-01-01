@@ -27,6 +27,7 @@ Chốt với chủ dự án ngày 16/12/2026. Thư mục này là nguồn chuẩ
 | [kinh-mach.md](kinh-mach.md) | Kinh mạch: bảng đồ thị 66 huyệt, hội thoại Nhạc Bất Quần (đột phá, ghép), tên và lời dẫn sáu món, câu báo toàn server | Chờ duyệt, viết 26/12 |
 | [mat-tich.md](mat-tich.md) | Mật tịch: bảng Nhà Sưu Tầm và ba tiệm danh vọng, bảng Chân Võ, lời NPC, lời dẫn món | Chờ duyệt, viết 27/12 |
 | [icon-code.md](icon-code.md) | Ấn tròn của nút và tab, icon HUD còn thiếu, ấn mười phái, icon tâm pháp: thay hình code tự vẽ | Tranh xong 28/12, chờ agent code nối |
+| [danh-hieu.md](danh-hieu.md) | Danh hiệu nhân vật: tên, lời dẫn, năm nền khung, khung trên đầu, bảng Danh hiệu, thông báo, Thẻ Tiền Đồ | Nền khung duyệt 01/01/2027, tranh đã xuất, chờ agent code |
 
 Đọc cùng: [../trang-bi.md](../trang-bi.md) (hệ thống trang bị), [../the-gioi.md](../the-gioi.md) (lore, giọng điệu ở mục 1, hình ảnh ở mục 9), [../kinh-te.md](../kinh-te.md) (cửa hàng, dược phẩm), [../vo-cong.md](../vo-cong.md) (chiêu, ngũ hành).
 
