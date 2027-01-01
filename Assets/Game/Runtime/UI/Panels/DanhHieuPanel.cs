@@ -181,7 +181,8 @@ namespace LacKiem.Runtime.UI
             if (lv > 0) top.Add(Lbl($"Cấp {lv}/{DanhHieu.MAX_LV}", fs, Theme.TX1, true));
             info.Add(top);
             var nx = Next(c, d, false, out float k);
-            var bar = GearUi.Bar(k, Theme.Col(GOLD), 5); bar.style.marginTop = 5; bar.style.marginBottom = 5; info.Add(bar);
+            // GearUi.Bar giãn theo trục chính (flexGrow 1, dùng trong hàng ngang); trong cột thì phải tắt, không thì thanh phình theo chiều cao hàng
+            var bar = GearUi.Bar(k, Theme.Col(GOLD), 5); bar.style.flexGrow = 0; bar.style.marginTop = 5; bar.style.marginBottom = 5; info.Add(bar);
             info.Add(Lbl(nx, fsS + 1, Theme.TX3, true));
             b.Add(info);
             return b;
