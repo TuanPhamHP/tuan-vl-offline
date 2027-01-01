@@ -12,8 +12,11 @@ namespace LacKiem.Runtime
         /// <summary>Số nguyên có dấu chấm ngăn nghìn như vi-VN</summary>
         public static string Num(double v) => Math.Floor(v + 0.5).ToString("#,0", VI);
 
+        /// <summary>Số gọn: từ một tỉ "1,06 tỉ" (tối đa hai số lẻ, làm tròn xuống; chủ dự án 02/01/2027), từ một triệu "12,35 triệu", từ mười nghìn "12,3k"</summary>
         public static string Short(double v) =>
-            v >= 1e6 ? (v / 1e6).ToString("0.00", VI) + " triệu" : v >= 1e4 ? (v / 1e3).ToString("0.0", VI) + "k" : Num(v);
+            v >= 1e9 ? Ti(v) : v >= 1e6 ? (v / 1e6).ToString("0.00", VI) + " triệu" : v >= 1e4 ? (v / 1e3).ToString("0.0", VI) + "k" : Num(v);
+        /// <summary>Số từ một tỉ theo đơn vị tỉ: tối đa hai số lẻ, làm tròn xuống để không ghi hơn số thật ("1,06 tỉ", "2 tỉ"); từ một trăm tỉ bỏ số lẻ</summary>
+        public static string Ti(double v) { double b = Math.Floor(v / 1e7) / 100; return (b >= 100 ? Math.Floor(b) : b).ToString("#,0.##", VI) + " tỉ"; }
 
         public static string Dur(double s)
         {

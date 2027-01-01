@@ -649,6 +649,21 @@ namespace LacKiem.Runtime
         /// Dựng tiến độ Năng động để chụp đủ ba trạng thái mốc như mockup: cấp 60, hôm nay 85 điểm (mốc 20, 40 đã nhận, 70 chờ nhận, 100
         /// là mốc kế tiếp), vài việc làm dở; tab Tuần thì tuần này 560 điểm, ba mốc đầu đã nhận, 500 chờ nhận. Mở bảng ở đúng tab con
         /// </summary>
+        /// <summary>
+        /// Tiêu Linh Thạch cho ảnh chụp: cấp 60, bộ đếm về 0 rồi tiêu 12.000 hôm nay và 320.000 tháng này (mốc 1 vạn, 30 vạn chờ nhận, 3 vạn, 90 vạn
+        /// chưa tới), nhận sẵn sáu mốc ngày đầu (dải mốc cuộn tới mốc 1 vạn) và hai mốc tháng đầu; mở tab Tiêu Linh Thạch ở tab con Mỗi ngày hay Tháng
+        /// </summary>
+        static void TltSeed(LacKiem.Sim.Game g, bool month)
+        {
+            if (g.Testing != null) g.EndTest();
+            if (g.C.Lvl < 60) g.C.Lvl = 60;
+            g.C.Tlt = null; g.TltTestSpend(12000); g.C.Tlt.MonthSpent = 320000;
+            for (int i = 0; i < 6; i++) g.TltClaim(false, i);
+            for (int i = 0; i < 2; i++) g.TltClaim(true, i);
+            LacKiem.Runtime.UI.WelfarePanel.Tab = LacKiem.Runtime.UI.WelfarePanel.TAB_TLT; LacKiem.Runtime.UI.WelfarePanel.TltMonth = month;
+            LacKiem.Runtime.UI.WelfarePanel.TltDevSel = month ? 9 : -1;
+        }
+
         static void NdSeed(LacKiem.Sim.Game g, bool week)
         {
             if (g.Testing != null) g.EndTest();
@@ -1255,6 +1270,8 @@ namespace LacKiem.Runtime
                     if (pid == "bag_tc") { shotTag = pid; g.C.Mats[Shops.MatKey(BatQuai.TC_BAG[6], false)] = 1; g.C.Mats[Shops.MatKey(BatQuai.TC_BAG[6], true)] = 1; g.Rev++; LacKiem.Runtime.UI.BagPanel.DevGoods = BatQuai.TC_BAG[6]; pid = "bag"; }
                     if (ndShot == "bag_nd") { NdSeed(g, true); g.NdClaim(true, 3); LacKiem.Runtime.UI.BagPanel.DevGoods = NangDong.RUONG_NC; pid = "bag"; }
                     else if (ndShot != null) { NdSeed(g, pid == "welfare_ndw"); LacKiem.Runtime.UI.WelfarePanel.DevSel = goods ? 0 : bags ? 3 : -1; LacKiem.Runtime.UI.WelfarePanel.DevTip = pick; pid = "welfare"; }
+                    // "welfare_tlt", "welfare_tltm": Phúc Lợi tab Tiêu Linh Thạch (Mỗi ngày, Tháng chọn sẵn mốc 30 vạn), đủ ba trạng thái mốc (TltSeed)
+                    if (pid == "welfare_tlt" || pid == "welfare_tltm") { shotTag = pid; TltSeed(g, pid == "welfare_tltm"); pid = "welfare"; }
                     // "shop-npc:<id NPC>": tới đứng cạnh NPC đó (vào map của NPC), mở cửa hàng trang bị JX2; "+" thì chọn sẵn món đầu cho thấy thẻ đồ
                     // "box:<id NPC>": tới cạnh Thủ khố đó, gửi sẵn vài món và ít tiền, mở bảng Rương
                     // Đá quý: "gem_trong", "gem_kham", "gem_duc", "gem_thieu", "gem_thay", "gem_ghep", "gem_ruong" dựng sẵn món có lỗ và đá rồi mở
@@ -1591,7 +1608,9 @@ namespace LacKiem.Runtime
                     // Thiên kèm của cải, "*" Lõi Vô Cực, "~N" đặt thẳng cấp Lõi N (soi cỡ đảo: 1–5 cỡ 1, 6–40 cỡ 2, 41–60 cỡ 3)
                     // Phúc Lợi, tab Năng động: welfare_nd (Ngày), welfare_ndw (Tuần); dựng sẵn ít tiến độ để thấy mốc chờ nhận
                     if (pn != null && pn.StartsWith("welfare_nd")) NdSeed(g, pn == "welfare_ndw");
-                    string pid = pn == "stall_uy" ? "stall" : pn == "market_dg" ? "market" : pn != null && pn.StartsWith("welfare_nd") ? "welfare" : pn, sm = pid != null && pid.StartsWith("sm:") ? pid.Substring(3) : null;
+                    // Phúc Lợi, tab Tiêu Linh Thạch: welfare_tlt (Mỗi ngày), welfare_tltm (Tháng, chọn sẵn mốc 30 vạn); dựng đủ ba trạng thái mốc (TltSeed)
+                    if (pn == "welfare_tlt" || pn == "welfare_tltm") TltSeed(g, pn == "welfare_tltm");
+                    string pid = pn == "stall_uy" ? "stall" : pn == "market_dg" ? "market" : pn != null && (pn.StartsWith("welfare_nd") || pn.StartsWith("welfare_tlt")) ? "welfare" : pn, sm = pid != null && pid.StartsWith("sm:") ? pid.Substring(3) : null;
                     if (sm != null)
                     {
                         string smn = sm; int smLv = -1;

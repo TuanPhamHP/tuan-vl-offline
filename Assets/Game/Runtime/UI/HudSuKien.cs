@@ -331,10 +331,8 @@ namespace LacKiem.Runtime
             return o;
         }
 
-        /// <summary>Số kinh nghiệm ở góc ô: từ một tỉ ghi "2,1 tỉ", từ một triệu ghi "100tr"</summary>
-        static string ExpShort(double v) =>
-            v >= 1e9 ? (Math.Floor(v / 1e8) / 10).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture).Replace('.', ',') + " tỉ"
-            : v >= 1e6 ? Fmt.Num(v / 1e6) + "tr" : Short(v);
+        /// <summary>Số kinh nghiệm ở góc ô: từ một tỉ ghi "1,06 tỉ" (Fmt.Ti), từ một triệu ghi "100tr"</summary>
+        static string ExpShort(double v) => v >= 1e9 ? Fmt.Ti(v) : v >= 1e6 ? Fmt.Num(v / 1e6) + "tr" : Short(v);
         /// <summary>Chữ mọi dòng thưởng của một mốc bánh C (một mốc có thể có nhiều dòng cùng At), nối bằng dấu phẩy</summary>
         public static string SktMilestoneText(double at)
         {

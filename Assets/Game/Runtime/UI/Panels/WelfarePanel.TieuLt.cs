@@ -22,9 +22,12 @@ namespace LacKiem.Runtime.UI
         /// <summary>DevShot: mốc tháng chọn sẵn khi mở bảng (-1 là tự chọn như người chơi mở)</summary>
         public static int TltDevSel = -1;
 
-        /// <summary>Màu cấp sáu mốc ngày (màu tab Tuần của Năng động), tám mốc tháng thêm hồng đào và đỏ son cho hai mốc thú cưỡi</summary>
-        static readonly string[] TLT_DAY_COL = { "#b9b5cf", "#53e08c", "#4fb2ff", "#bc72ff", "#ff7a45", "#ffc94d" };
-        static readonly string[] TLT_MONTH_COL = { "#b9b5cf", "#53e08c", "#4fb2ff", "#bc72ff", "#ff7a45", "#ffc94d", "#ff6fb5", "#ff4d4d" };
+        /// <summary>
+        /// Màu cấp tám mốc ngày (sáu màu tab Tuần của Năng động, hai mốc vạn thêm hồng đào, đỏ son), mười một mốc tháng: hồng đào và đỏ son cho hai
+        /// mốc thú cưỡi, ba mốc chục vạn tím hoa cà, lam băng, vàng kim nhạt
+        /// </summary>
+        static readonly string[] TLT_DAY_COL = { "#b9b5cf", "#53e08c", "#4fb2ff", "#bc72ff", "#ff7a45", "#ffc94d", "#ff6fb5", "#ff4d4d" };
+        static readonly string[] TLT_MONTH_COL = { "#b9b5cf", "#53e08c", "#4fb2ff", "#bc72ff", "#ff7a45", "#ffc94d", "#ff6fb5", "#ff4d4d", "#d36bff", "#4de3ff", "#ffe98a" };
         /// <summary>Viền ô thú cưỡi, chữ "Đã có" trên ô thú</summary>
         const string BD_MOUNT = "#c9953a", TLT_HAVE = "#9fb0b6";
 
@@ -36,13 +39,18 @@ namespace LacKiem.Runtime.UI
         double tltShown = -1; int tltSel = -1, tltClockSec = -1, tltGroupSel = -2; float tltLast, tltShelfNext;
         /// <summary>Thú đang chọn theo mốc tháng (chỉ số mốc), giữ qua Host.Refresh(); mở lại bảng thì bỏ</summary>
         readonly string[] tltPick = new string[TieuLinhThach.MONTH.Length];
+        /// <summary>Hai mốc tháng có thú cưỡi hiếm (Kỳ Thú, Thần Thú) theo thứ tự trong bảng; từ 02/01/2027 không còn là hai mốc cuối</summary>
+        static readonly int[] TLT_MOUNT_MILES = MountMiles();
+        static int[] MountMiles() { var r = new System.Collections.Generic.List<int>(); for (int i = 0; i < TieuLinhThach.MONTH.Length; i++) if (TieuLinhThach.MONTH[i].Mounts != null) r.Add(i); return r.ToArray(); }
+        /// <summary>Vùng cuộn ngang của dải mốc tab Tháng (mũi nhọn của khay theo chỗ cuộn); null ở tab Mỗi ngày</summary>
+        ScrollView tltHs;
 
         VisualElement TltView(Game g, bool sheet, bool tall)
         {
             var d = nd = !sheet ? ND_DESK : tall ? ND_PORT : ND_LAND; bool month = TltMonth;
             var gifts = TieuLinhThach.Of(month); int n = gifts.Length;
             tltShown = -1; tltClockSec = -1; tltGroupSel = -2; tltLast = Time.unscaledTime; tltShelfNext = 0; lastPhase = -1;
-            ndTip = ndScrim = null; tltFill = null; tltTray = null; tltBoxes = null; tltShelf = null; tltGroups = null; tltConfirm = null;
+            ndTip = ndScrim = null; tltFill = null; tltTray = null; tltBoxes = null; tltShelf = null; tltGroups = null; tltConfirm = null; tltHs = null;
             var main = GearUi.El(); main.style.flexGrow = 1; main.style.flexShrink = 1; main.style.flexBasis = 0; main.style.minWidth = 0; main.style.minHeight = 0;
             ndRoot = main;
 
@@ -90,24 +98,85 @@ namespace LacKiem.Runtime.UI
                 main.Add(sc);
                 return main;
             }
-            // Màn dọc tab Tháng: tám huy hiệu một hàng nên thu nhỏ huy hiệu cho vừa bề ngang
+            // Màn dọc tab Tháng: tám huy hiệu một khung nhìn nên thu nhỏ huy hiệu cho vừa bề ngang
             float med = month && tall ? Mathf.Min(d.Med, 50) : d.Med; int fMed = month && tall ? 13 : d.FMed;
-            var track = TltTrack(gifts, month, med, fMed); track.style.marginTop = d.Body; main.Add(track);
-            tltLeft = TltLeftEl(); main.Add(tltLeft);
+            var track = TltTrack(gifts, month, med, fMed);
+            tltLeft = TltLeftEl();
             if (!month)
             {
+                // Tám thẻ ngày (chủ dự án 02/01/2027): mỗi thẻ rộng như khi có sáu thẻ, dải mốc và hàng thẻ cuộn ngang cùng nhau; dòng "Còn …"
+                // lên trên dải mốc cho khỏi cuộn theo
                 tltBoxes = new NdBox[n];
                 var row = GearUi.El(); row.style.flexDirection = FlexDirection.Row; row.style.alignItems = Align.Stretch; row.style.flexGrow = 1; row.style.flexShrink = 1; row.style.minHeight = 0;
                 row.style.marginTop = d.Body + 6;
                 for (int i = 0; i < n; i++) { var c = TltCard(g, gifts[i], i, false); if (i > 0) c.style.marginLeft = d.Gap; row.Add(c); }
-                main.Add(row);
+                var col = GearUi.El(); col.style.flexDirection = FlexDirection.Column; col.Add(track); col.Add(row);
+                tltLeft.style.marginTop = d.Body; main.Add(tltLeft);
+                var hs = TltHScroll(col, n, 6, TltFocus(g, false), false); hs.style.marginTop = 2; hs.style.flexGrow = 1; hs.style.flexShrink = 1; hs.style.minHeight = 0; main.Add(hs);
                 return main;
             }
+            // Tab Tháng: dải mốc cuộn ngang, mỗi huy hiệu một ô rộng như khi có tám mốc
+            var ths = tltHs = TltHScroll(track, n, 8, tltSel, true); ths.style.marginTop = d.Body; ths.style.flexShrink = 0; main.Add(ths);
+            main.Add(tltLeft);
             var tray = TrayEl(tall, out tltTray, TltClaimAt); tray.style.marginTop = d.Body + 6; main.Add(tray);
             tltTray.Week = true;
             TltFillTray(g, tltSel);
             main.Add(TltShelfEl(g, tall));
             return main;
+        }
+
+        /// <summary>Chỗ cuộn ngang của dải mốc tab Mỗi ngày (0), Tháng (1), giữ qua Host.Refresh(); -1 (mở lại bảng) là cuộn cho mốc đang cần vào giữa</summary>
+        static readonly float[] tltScrollX = { -1, -1 };
+
+        /// <summary>Mốc đang cần của tab: mốc chờ nhận đầu tiên, không có thì mốc chưa tới đầu tiên, hết thì mốc cuối</summary>
+        int TltFocus(Game g, bool month)
+        {
+            int n = TieuLinhThach.Of(month).Length;
+            for (int i = 0; i < n; i++) if (g.TltState(month, i) == TieuLinhThach.READY) return i;
+            for (int i = 0; i < n; i++) if (g.TltState(month, i) == TieuLinhThach.LOCKED) return i;
+            return n - 1;
+        }
+
+        /// <summary>
+        /// Vùng cuộn ngang của dải mốc (tab Mỗi ngày gồm cả hàng thẻ): nội dung rộng bằng khung nhìn nhân n / per, nên mỗi mốc rộng như khi chỉ
+        /// có per mốc; giữ chỗ cuộn qua Host.Refresh(), lần đầu mở bảng cuộn cho mốc focus vào giữa. Máy tính có thanh cuộn mảnh vàng như
+        /// Ui.FixScroll, màn cảm ứng vuốt. Theme rỗng nên tự đặt style khung nhìn, phần chứa như Ui.FixScroll
+        /// </summary>
+        ScrollView TltHScroll(VisualElement content, int n, int per, int focus, bool month)
+        {
+            var hs = new ScrollView(ScrollViewMode.Horizontal); hs.style.overflow = Overflow.Hidden; hs.style.minWidth = 0;
+            hs.verticalScrollerVisibility = ScrollerVisibility.Hidden;
+            hs.horizontalScrollerVisibility = n > per && !Quality.Touch ? ScrollerVisibility.Auto : ScrollerVisibility.Hidden;
+            var vp = hs.contentViewport; vp.style.flexGrow = 1; vp.style.flexShrink = 1; vp.style.overflow = Overflow.Hidden;
+            var rc = vp.parent; if (rc != null) { rc.style.flexDirection = FlexDirection.Row; rc.style.flexGrow = 1; rc.style.flexShrink = 1; }
+            // Tab Mỗi ngày (vùng cuộn giãn hết chiều cao): phần chứa co theo chiều cao khung nhìn để hàng thẻ và CellFit vừa chỗ như khi không cuộn;
+            // tab Tháng cao theo dải mốc
+            bool fill = !month;
+            var cc = hs.contentContainer; cc.style.flexGrow = 1; cc.style.flexShrink = fill ? 1 : 0; cc.style.alignSelf = Align.FlexStart; cc.pickingMode = PickingMode.Position;
+            if (fill) { cc.style.minHeight = 0; if (rc != null) rc.style.minHeight = 0; vp.style.minHeight = 0; content.style.flexShrink = 1; content.style.minHeight = 0; }
+            content.style.flexGrow = 1; cc.Add(content);
+            var sc = hs.horizontalScroller; sc.style.height = 6; sc.style.marginTop = 4; sc.style.flexShrink = 0;
+            sc.lowButton.style.display = DisplayStyle.None; sc.highButton.style.display = DisplayStyle.None;
+            var sl = sc.slider; sl.style.flexGrow = 1; sl.style.marginLeft = sl.style.marginRight = sl.style.marginTop = sl.style.marginBottom = 0;
+            var drag = sl.Q("unity-drag-container"); if (drag != null) drag.style.flexGrow = 1;
+            var tr = sl.Q("unity-tracker"); if (tr != null) { Abs(tr, 0, 0, 0, 0); tr.style.backgroundColor = Theme.Col("#000000", 0.35f); Radius(tr, 3); }
+            var dr = sl.Q("unity-dragger");
+            if (dr != null) { dr.style.position = Position.Absolute; dr.style.top = 0; dr.style.bottom = 0; dr.style.height = Length.Percent(100); dr.style.backgroundColor = Theme.Col("#c9a24a", 0.7f); Radius(dr, 3); }
+            int k = month ? 1 : 0; float lastView = -1; bool placed = false;
+            hs.RegisterCallback<GeometryChangedEvent>(_ =>
+            {
+                float view = vp.layout.width; if (float.IsNaN(view) || view <= 1 || Mathf.Abs(view - lastView) < 0.5f) return;
+                lastView = view; float w = view * Mathf.Max(1f, (float)n / per); cc.style.width = w;
+                if (placed) return; placed = true;
+                float x = Mathf.Clamp(tltScrollX[k] >= 0 ? tltScrollX[k] : (focus + 0.5f) / n * w - view / 2, 0, Mathf.Max(0, w - view));
+                // Đặt sau lần đo kế tiếp (phần chứa vừa đổi bề rộng), rồi mới ghi chỗ cuộn để lần đặt đầu không ghi đè chỗ cũ
+                hs.schedule.Execute(() =>
+                {
+                    hs.scrollOffset = new Vector2(x, 0); if (month) TltNotch();
+                    hs.horizontalScroller.valueChanged += v => { tltScrollX[k] = v; if (month) TltNotch(); };
+                });
+            });
+            return hs;
         }
 
         /// <summary>Một nút của cặp Mỗi ngày, Tháng (cùng hình nút Ngày, Tuần của Năng động); trả về chấm đỏ của nút</summary>
@@ -269,11 +338,25 @@ namespace LacKiem.Runtime.UI
             var bg = Theme.Mix(ND_BG, tc, 0.1f);
             bx.Box.style.backgroundColor = bg; GearUi.Bd(bx.Box, Theme.Mix(Theme.LINE, tc, 0.45f));
             bx.Notch.style.backgroundColor = bg; bx.Notch.style.borderTopColor = bx.Notch.style.borderLeftColor = Theme.Col(tc);
-            bx.Notch.style.left = Length.Percent((i + 0.5f) / TieuLinhThach.MONTH.Length * 100);
+            TltNotch();
             RibbonBg(bx.Rib, tc, nd.RibW); bx.RibNum.text = TieuLinhThach.Short(gift.At);
             bx.RibNum.style.fontSize = gift.At >= 10000 ? nd.FRibNum - 4 : nd.FRibNum;
             bx.Seal.style.display = DisplayStyle.None;
             TltCells(g, bx, gift, true);
+        }
+
+        /// <summary>
+        /// Mũi nhọn của khay tháng chỉ lên huy hiệu mốc đang chọn: tâm huy hiệu trong phần chứa dải mốc trừ chỗ cuộn (khay và vùng cuộn cùng bề
+        /// ngang); huy hiệu đã cuộn khuất thì ẩn mũi nhọn. Chưa đo được thì đặt theo phần trăm như khi dải mốc không cuộn
+        /// </summary>
+        void TltNotch()
+        {
+            var bx = tltTray; if (bx?.Notch == null || bx.I < 0) return;
+            int n = TieuLinhThach.MONTH.Length; float w = tltHs != null ? tltHs.contentContainer.layout.width : float.NaN;
+            if (float.IsNaN(w) || w <= 1) { bx.Notch.style.display = DisplayStyle.Flex; bx.Notch.style.left = Length.Percent((bx.I + 0.5f) / n * 100); return; }
+            float x = (bx.I + 0.5f) / n * w - tltHs.scrollOffset.x, view = tltHs.contentViewport.layout.width;
+            bx.Notch.style.display = x < 8 || x > view - 8 ? DisplayStyle.None : DisplayStyle.Flex;
+            bx.Notch.style.left = x;
         }
 
         /// <summary>
@@ -333,10 +416,10 @@ namespace LacKiem.Runtime.UI
         {
             var d = nd; bool desk = d == ND_DESK; float s = desk ? 56 : tall ? 44 : 42;
             var sc = NdScroll(); sc.style.marginTop = d.Body;
-            var list = new System.Collections.Generic.List<TltMountEl>(); tltGroups = new VisualElement[2];
-            for (int gi = 0; gi < 2; gi++)
+            var list = new System.Collections.Generic.List<TltMountEl>(); tltGroups = new VisualElement[TLT_MOUNT_MILES.Length];
+            for (int gi = 0; gi < TLT_MOUNT_MILES.Length; gi++)
             {
-                int mile = TieuLinhThach.MONTH.Length - 2 + gi; var gift = TieuLinhThach.MONTH[mile];
+                int mile = TLT_MOUNT_MILES[gi]; var gift = TieuLinhThach.MONTH[mile];
                 var grp = GearUi.El(); grp.style.flexShrink = 0; if (gi > 0) grp.style.marginTop = d.Body + 2; tltGroups[gi] = grp;
                 var hd = Row(); hd.style.flexShrink = 0;
                 hd.Add(Lbl($"{gift.Group}, mốc {TieuLinhThach.Short(gift.At)}", d.FTitle, TLT_MONTH_COL[mile], true));
@@ -470,7 +553,7 @@ namespace LacKiem.Runtime.UI
             if (tltGroupSel != tltSel)
             {
                 tltGroupSel = tltSel;
-                for (int gi = 0; gi < tltGroups.Length; gi++) tltGroups[gi].style.opacity = tltSel == TieuLinhThach.MONTH.Length - 2 + gi ? 1 : 0.6f;
+                for (int gi = 0; gi < tltGroups.Length; gi++) tltGroups[gi].style.opacity = tltSel == TLT_MOUNT_MILES[gi] ? 1 : 0.6f;
             }
             foreach (var me in tltShelf)
             {
@@ -521,8 +604,9 @@ namespace LacKiem.Runtime.UI
             if (!month && bx.Conn != null) bx.Conn.style.backgroundColor = Theme.Col(v >= gift.At ? GOLD2 : ND_BAR);
             if (st == TieuLinhThach.LOCKED)
             {
-                double left = System.Math.Max(0, gift.At - v);
-                if (left != bx.Left) { bx.Left = left; bx.B.Text.text = "Còn <color=#ffffff>" + Fmt.Num(left) + "</color> linh thạch"; }
+                // Còn từ một vạn thì bỏ chữ "linh thạch" cho vừa nút của thẻ hẹp (số năm chữ số tràn nút)
+            double left = System.Math.Max(0, gift.At - v);
+                if (left != bx.Left) { bx.Left = left; bx.B.Text.text = "Còn <color=#ffffff>" + Fmt.Num(left) + "</color>" + (left >= 10000 ? "" : " linh thạch"); }
             }
             if (st == TieuLinhThach.CLAIMED) { if (bx.Stamp >= 0) StampStep(bx.Seal, ref bx.Stamp, dt); }
             else bx.Stamp = -1;

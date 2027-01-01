@@ -39,7 +39,7 @@ namespace LacKiem.Data
 
         /// <summary>Tên món dùng trong bảng thưởng</summary>
         const string BD = Welfare.SEED_NHO, HL = Welfare.SEED_TRUNG, BV = NangDong.SEED_LON, TC = Jx2Books.K_TU_CHAN, TKL = ThuongHai.TKL,
-            TTL = ThongThien.TTL, QCD = LatVat.QC_DAI, QCH = LatVat.QC_HH, KIM = TrangBiBo.KIM, CANG = TrangBiBo.CANG;
+            TTL = ThongThien.TTL, QCD = LatVat.QC_DAI, QCH = LatVat.QC_HH, KIM = TrangBiBo.KIM, CANG = TrangBiBo.CANG, NSV = MonPhoBan.NHAN_SAM_VO;
         static (string, double)[] G(params (string, double)[] a) => a;
 
         /// <summary>
@@ -58,12 +58,15 @@ namespace LacKiem.Data
         /// khóa túi TheLuc.BagId ở phẩm Cực phẩm vì lò chỉ ra Ngộ Đạo Đan ở phẩm này. Dùng theo luật và trần sẵn có của Ngộ Đạo Đan (Game.TlUse)
         /// </summary>
         public static readonly string TNDD = TheLuc.BagId("tieu_ngo_dao_dan", TheLuc.QUALS.Length - 1), DNDD = TheLuc.BagId("dai_ngo_dao_dan", TheLuc.QUALS.Length - 1);
+        /// <summary>Thiên Ngộ Đạo Đan (đan 3 tiềm năng) ở mốc tháng 15 vạn, 30 vạn, 90 vạn (chủ dự án chốt 02/01/2027): cùng khóa túi Cực phẩm như TNDD</summary>
+        public static readonly string TGDD = TheLuc.BagId(TheLuc.NGO_THIEN, TheLuc.QUALS.Length - 1);
 
         /// <summary>
-        /// Sáu mốc ngày, làm mới 00:00 GMT+7. Bảng của thiết kế nhân số món và linh thạch khóa lên khoảng 1,5 lần (chủ dự án chốt hoàn lại cao),
+        /// Tám mốc ngày, làm mới 00:00 GMT+7. Bảng của thiết kế nhân số món và linh thạch khóa lên khoảng 1,5 lần (chủ dự án chốt hoàn lại cao),
         /// món một chiếc làm tròn xen kẽ lên, xuống để cả thang giữ khoảng 1,5 lần; kinh nghiệm nhân 15 so với bảng. Chủ dự án chốt lại món của
         /// mốc 1.000, 2.000, 5.000 khoảng 14:15 ngày 29/12/2026, linh thạch khóa và kinh nghiệm giữ nguyên. Ngày 01/01/2027: kinh nghiệm các mốc
-        /// từ 500 nhân 2 (XpK), mốc 5.000 thêm 50 Thái Dịch Hỗn Nguyên Công Đồ; cùng ngày thêm hộp sự kiện 10, 20, 100, 200, 300, 500
+        /// từ 500 nhân 2 (XpK), mốc 5.000 thêm 50 Thái Dịch Hỗn Nguyên Công Đồ; cùng ngày thêm hộp sự kiện 10, 20, 100, 200, 300, 500. Ngày
+        /// 02/01/2027 thêm mốc 1 vạn (kinh nghiệm gấp đôi mốc 5.000) và 3 vạn (gấp đôi mốc 1 vạn), nối cuối bảng để bit đã nhận trong save giữ nghĩa
         /// </summary>
         public static readonly TltGift[] DAY =
         {
@@ -73,12 +76,15 @@ namespace LacKiem.Data
             new TltGift { At = 1000, XpPerLvl = 22500, XpMin = DAY_XP_MIN, XpK = 2, LsK = 300, Boxes = 200, Goods = G((TKL, 5), (TTL, 5), (BV, 2)) },
             new TltGift { At = 2000, XpPerLvl = 37500, XpMin = DAY_XP_MIN, XpK = 2, LsK = 300, Boxes = 300, Goods = G((QCD, 2), (TKL, 5), (TTL, 5)) },
             new TltGift { At = 5000, XpPerLvl = 60000, XpMin = DAY_XP_MIN, XpK = 2, LsK = 450, Boxes = 500, Goods = G((QCH, 2), (ThaiDich.DO, 50)) },
+            new TltGift { At = 10000, XpPerLvl = 60000, XpMin = DAY_XP_MIN, XpK = 4, Boxes = 500, Goods = G((ThaiDich.DO, 100)) },
+            new TltGift { At = 30000, XpPerLvl = 60000, XpMin = DAY_XP_MIN, XpK = 8, Boxes = 500, Goods = G((ThaiDich.DO, 200), (NSV, 1)) },
         };
 
         /// <summary>
-        /// Tám mốc tháng, làm mới 00:00 ngày 1 GMT+7. Năm mốc đầu nhân 1,5 như mốc ngày; kinh nghiệm nhân 10 so với bảng. Ba mốc 10.000, 20.000,
+        /// Mười một mốc tháng, làm mới 00:00 ngày 1 GMT+7. Năm mốc đầu nhân 1,5 như mốc ngày; kinh nghiệm nhân 10 so với bảng. Ba mốc 10.000, 20.000,
         /// 50.000 theo bảng chủ dự án chốt khoảng 14:15 ngày 29/12/2026: thêm linh thạch khóa, Thiên Cang Lệnh, Ngộ Đạo Đan, thú cưỡi giữ một con.
-        /// Ngày 01/01/2027: kinh nghiệm các mốc từ 1.000 nhân 2 (XpK); cùng ngày thêm hộp sự kiện 20, 40, 50, 200, 500, 700 từ mốc 1.000
+        /// Ngày 01/01/2027: kinh nghiệm các mốc từ 1.000 nhân 2 (XpK); cùng ngày thêm hộp sự kiện 20, 40, 50, 200, 500, 700 từ mốc 1.000. Ngày
+        /// 02/01/2027 thêm mốc 15 vạn, 30 vạn, 90 vạn chỉ có món (Nhân Sâm (Vô), Thiên Ngộ Đạo Đan, Túi Uẩn Linh tự chọn), nối cuối bảng như mốc ngày
         /// </summary>
         public static readonly TltGift[] MONTH =
         {
@@ -90,6 +96,9 @@ namespace LacKiem.Data
             new TltGift { At = 10000, XpPerLvl = 120000, XpMin = MONTH_XP_MIN, XpK = 2, LsK = 1000, Boxes = 200, Goods = G((KIM, 1), (QCD, 2), (TKL, 5), (TTL, 5)) },
             new TltGift { At = 20000, XpPerLvl = 200000, XpMin = MONTH_XP_MIN, XpK = 2, LsK = 2000, Boxes = 500, Goods = G((CANG, 1), (QCH, 1), (QCD, 2), (TNDD, 1)), Mounts = KY_THU, Group = "Kỳ Thú" },
             new TltGift { At = 50000, XpPerLvl = 300000, XpMin = MONTH_XP_MIN, XpK = 2, LsK = 5000, Boxes = 700, Goods = G((CANG, 1), (QCH, 1), (QCD, 2), (DNDD, 1)), Mounts = THAN_THU, Group = "Thần Thú" },
+            new TltGift { At = 150000, Goods = G((NSV, 5), (KIM, 1), (CANG, 1), (TGDD, 1)) },
+            new TltGift { At = 300000, Goods = G((NSV, 10), (TGDD, 2), (ThoiTrang.UlTc(6), 1)) },
+            new TltGift { At = 900000, Goods = G((NSV, 15), (TGDD, 3), (ThoiTrang.UlTc(7), 1)) },
         };
 
         /// <summary>Danh sách mốc tháng hay mốc ngày</summary>

@@ -149,6 +149,15 @@ Kinh nghiệm tối thiểu mỗi mốc 750.000. "Hoàn lại" là giá trị qu
 
 Chủ dự án chốt 01/01/2027: mỗi mốc ngày thêm Hộp Hên Xui của Sự kiện tháng (không khóa, nhận đúng số như Năng động, `TltGift.Boxes`) theo thứ tự mốc 10, 20, 100, 200, 300, 500, cả ngày 1.130 hộp. Cột giá trị không tính hộp.
 
+Chủ dự án chốt 02/01/2027 thêm hai mốc ngày, nối cuối bảng nên bit mốc đã nhận của save giữ nguyên nghĩa (bit 6, 7):
+
+| Mốc đã tiêu | Kinh nghiệm | Hộp Hên Xui | Món (khóa) |
+| --- | --- | --- | --- |
+| 1 vạn | gấp đôi mốc 5.000 (60.000 × cấp và mức tối thiểu, `XpK` = 4) | 500 | 100 Thái Dịch Hỗn Nguyên Công Đồ |
+| 3 vạn | gấp đôi mốc 1 vạn (`XpK` = 8) | 500 | 200 Thái Dịch Hỗn Nguyên Công Đồ, 1 Nhân Sâm (Vô) |
+
+Hai mốc này không có linh thạch khóa. Tab Mỗi ngày có tám thẻ nên dải mốc và hàng thẻ cuộn ngang, mỗi thẻ rộng như khi có sáu thẻ (chủ dự án 02/01/2027).
+
 ### 3b.3. Mốc tháng
 
 Kinh nghiệm tối thiểu mỗi mốc 1.000.000. Thú cưỡi quy 800, Thiên Môn Kim Lệnh và Thiên Cang Lệnh mỗi lệnh 540 như thiết kế. Ngộ Đạo Đan không có giá linh thạch trong game (chỉ luyện ở lò Tiểu Thế Giới), nên không quy đổi mà tính riêng như kinh nghiệm **[Đ]**.
@@ -165,6 +174,18 @@ Kinh nghiệm tối thiểu mỗi mốc 1.000.000. Thú cưỡi quy 800, Thiên 
 | 50.000 | 300.000 × cấp | 5.000 | 1 Thiên Cang Lệnh, 1 thú Thần Thú (chọn), 1 Quân Công Huy Hoàng, 2 Quân Công Đại, 1 Đại Ngộ Đạo Đan | 2.400 | 6.659 |
 
 Chủ dự án chốt 01/01/2027: mốc tháng thêm Hộp Hên Xui theo thứ tự mốc 0, 0, 20, 40, 50, 200, 500, 700 (mốc 100 và 500 không có), cả tháng 1.510 hộp, không khóa. Cột giá trị không tính hộp.
+
+Chủ dự án chốt 02/01/2027 thêm ba mốc tháng chỉ có món (không kinh nghiệm, linh thạch khóa, hộp), nối cuối bảng (bit 8, 9, 10):
+
+| Mốc đã tiêu | Món (khóa) |
+| --- | --- |
+| 15 vạn | 5 Nhân Sâm (Vô), 1 Thiên Môn Kim Lệnh, 1 Thiên Cang Lệnh, 1 Thiên Ngộ Đạo Đan |
+| 30 vạn | 10 Nhân Sâm (Vô), 2 Thiên Ngộ Đạo Đan, 1 Túi Uẩn Linh tự chọn cấp 6 |
+| 90 vạn | 15 Nhân Sâm (Vô), 3 Thiên Ngộ Đạo Đan, 1 Túi Uẩn Linh tự chọn cấp 7 |
+
+- "Đan 3 tiềm năng" là Thiên Ngộ Đạo Đan (+3 điểm tiềm năng mỗi viên), vào túi ở phẩm Cực phẩm như hai Ngộ Đạo Đan kia (`TieuLinhThach.TGDD`).
+- Túi Uẩn Linh tự chọn cấp 6, 7 (`ThoiTrang.UL_TC`) là món mới **[Đ]**: uẩn linh cấp 6 vốn đổi bằng 16 Tinh Hoa, cấp 7 chỉ có ở ba tiệm danh vọng, nên thưởng "1 Uẩn Linh" trao bằng túi để người chơi tự chọn. Mở ở thẻ túi trong Túi đồ: chọn Nón, Áo hay Quần rồi một uẩn linh có tác dụng đúng cấp túi (`ThoiTrang.UlTcRows`), uẩn linh vào ngăn Uẩn Linh của Tủ áo như đổi ở tiệm (`Game.TtUlTcOpen`). Tên, lời dẫn tạm, icon mượn ô Tinh Hoa Uẩn Linh cấp 6, ghi ở mục Chưa chốt của `giao-dien/thoi-trang.md`.
+- Tab Tháng có mười một huy hiệu nên dải mốc cuộn ngang, mỗi huy hiệu một ô rộng như khi có tám mốc; lần đầu mở bảng tự cuộn tới mốc đang chọn.
 
 - **Kỳ Thú** (11 con): Tuyết Lý Tống Bao, Tú Xuân Cẩm, Tỉnh Tuế, Ngô Ngư, Tầm Ngư, Xích Ngọc Phi Luyện, Lan Châu Vân Trác, Bình Kim Tỏa, Bạch Liên Hoa, Hồng Liên Hoa, Tử Liên Hoa.
 - **Thần Thú** (6 con): Hoa sen, Long Mã, Huyền Lân, Tơ Vàng Ánh Bạc, Kim Ngọc Tường Nhuệ Tiên Hạc, Cửu Vĩ Tuyết Hồ (ba con sau cùng Huyền Lân cưỡi thì không ra chiêu, thẻ thú ghi rõ).

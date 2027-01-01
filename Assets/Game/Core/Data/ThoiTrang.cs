@@ -198,6 +198,27 @@ namespace LacKiem.Data
             TINH_HOA4 = "tinh_hoa_ul4", TINH_HOA5 = "tinh_hoa_ul5", TINH_HOA6 = "tinh_hoa_ul6";
         public static readonly string[] UL_MATS = { CO_LINH_NGOC, KHAC_BAN, TH_KB1, TH_KB2, TH_KB3, TINH_HOA4, TINH_HOA5, TINH_HOA6 };
         public static bool IsUlMat(string id) => id != null && Array.IndexOf(UL_MATS, id) >= 0;
+        /// <summary>
+        /// Túi Uẩn Linh tự chọn cấp 6, 7 (quà Tiêu Linh Thạch tháng 30 vạn, 90 vạn; chủ dự án chốt 02/01/2027, server không có [Đ]): mở ở thẻ túi
+        /// trong Túi đồ, chọn nón, áo hay quần rồi một uẩn linh có tác dụng đúng cấp túi; uẩn linh vào ngăn Uẩn Linh của Tủ áo như đổi ở tiệm
+        /// (Game.TtUlTcOpen). Cấp 6 vốn đổi bằng 16 Tinh Hoa, cấp 7 chỉ có ở tiệm danh vọng nên cần túi này
+        /// </summary>
+        public static readonly string[] UL_TC = { "tui_uan_linh_tc6", "tui_uan_linh_tc7" };
+        static readonly int[] UL_TC_LV = { 6, 7 };
+        /// <summary>Cấp của Túi Uẩn Linh tự chọn id; 0 khi không phải</summary>
+        public static int UlTcLv(string id) { int i = id == null ? -1 : Array.IndexOf(UL_TC, id); return i < 0 ? 0 : UL_TC_LV[i]; }
+        /// <summary>Túi Uẩn Linh tự chọn cấp lv; cấp không có túi thì null</summary>
+        public static string UlTc(int lv) { int i = Array.IndexOf(UL_TC_LV, lv); return i < 0 ? null : UL_TC[i]; }
+        /// <summary>
+        /// Uẩn linh chọn được ở túi tự chọn cấp lv, ô slot: phối phương đúng cấp, đúng ô, có tác dụng; mỗi mã món một dòng (dòng đầu của mã như
+        /// UlOfT, đúng dòng tiệm trao khi đổi)
+        /// </summary>
+        public static List<UlDef> UlTcRows(int lv, string slot)
+        {
+            var r = new List<UlDef>();
+            foreach (var u in ULS) if (u.Lvl == lv && u.Slot == slot && UlOfT(u.T) == u && UlLive(u)) r.Add(u);
+            return r;
+        }
         /// <summary>Tên, loại, lời dẫn (other.txt của server) và icon (atlas goods-icons ô 107–114, Tools/Jx2Gen/gen_goods.py) của vật liệu uẩn linh</summary>
         static readonly bool MatLooks = AddMatLooks();
         static bool AddMatLooks()
@@ -208,6 +229,9 @@ namespace LacKiem.Data
                 LOOKS[i == 1 ? TH_KB1 : i == 2 ? TH_KB2 : TH_KB3] = new GoodsLook { Name = "Thiên Huyễn Khắc Bản cấp " + i, Kind = "Khắc bản", Desc = "Đổi bộ vị thuộc tính Uẩn Linh cấp " + i + ".", Art = "jx2goods:" + (108 + i), Quality = i < 3 ? 2 : 3 };
             for (int i = 4; i <= 6; i++)
                 LOOKS[TinhHoa(i)] = new GoodsLook { Name = "Tinh Hoa Uẩn Linh Cấp " + i, Kind = "Nguyên liệu", Desc = "Thu thập đủ 16 cái, sẽ đổi được 1 Uẩn Linh Cấp " + i + ".", Art = "jx2goods:" + (108 + i), Quality = 3 };
+            // Túi Uẩn Linh tự chọn: tên, lời dẫn tạm của agent code, icon mượn ô Tinh Hoa Uẩn Linh cấp 6 (giao-dien/thoi-trang.md mục Chưa chốt)
+            for (int i = 0; i < UL_TC.Length; i++)
+                LOOKS[UL_TC[i]] = new GoodsLook { Name = "Túi Uẩn Linh tự chọn cấp " + UL_TC_LV[i], Kind = "Thần bí", Desc = $"Túi chứa 1 Uẩn Linh cấp {UL_TC_LV[i]}, mở ra tự chọn nón, áo hay quần và thuộc tính.", Art = "jx2goods:114", Quality = UL_TC_LV[i] >= 7 ? 4 : 3 };
             return true;
         }
         /// <summary>Tinh Hoa Uẩn Linh cấp lvl (4–6); cấp khác null</summary>
@@ -253,6 +277,8 @@ namespace LacKiem.Data
             if (th > 0) return "Đổi 1 uẩn linh cấp " + th + " (nón, áo hay quần) ở thẻ Uẩn Linh của Tủ áo.";
             int lv = id == TINH_HOA4 ? 4 : id == TINH_HOA5 ? 5 : id == TINH_HOA6 ? 6 : 0;
             if (lv > 0) return "16 viên đổi 1 uẩn linh cấp " + lv + "; đính kèm phối phương cấp " + lv + " khi lấy ngoại trang ra khỏi tủ.";
+            int tc = UlTcLv(id);
+            if (tc > 0) return "Mở ở thẻ túi trong Túi đồ: chọn nón, áo hay quần rồi một uẩn linh cấp " + tc + ", uẩn linh vào ngăn Uẩn Linh của Tủ áo.";
             return null;
         }
         /// <summary>Giá xu ở Ngự Các (ib.txt); 0 là không bán</summary>

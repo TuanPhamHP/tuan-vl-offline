@@ -245,6 +245,8 @@ namespace LacKiem.Runtime.UI
             if (id == BatQuai.DINH) return GearUi.GoodsCard(g, id, w, BqDinhBox(g));
             // Túi Linh thạch tự chọn: chọn vị trí, Âm Dương rồi thuộc tính, nút Lấy mở túi (Game.BqTcOpen)
             if (BatQuai.TcLv(id) > 0) return GearUi.GoodsCard(g, id, w, BqTcBox(g, id));
+            // Túi Uẩn Linh tự chọn: chọn nón, áo hay quần rồi uẩn linh, nút Lấy cất vào ngăn Uẩn Linh của Tủ áo (Game.TtUlTcOpen)
+            if (ThoiTrang.UlTcLv(id) > 0) return GearUi.GoodsCard(g, id, w, UlTcBox(g, id));
             if (id == BatQuai.BAO_DIEN) return GearUi.GoodsCard(g, id, w, BqBookBox(g));
             // Túi: "Dùng" mở một túi, "Mở hết" khi có từ hai túi cùng loại; kết quả hiện ở màn mở túi (PouchOpen)
             if (Pouches.IsPouch(id))
@@ -870,6 +872,36 @@ namespace LacKiem.Runtime.UI
             }
             if (shown == 0) box.Add(BqNote("Vị trí này không có Linh thạch (Khảm) cấp " + lv + ".", Theme.TX3));
             box.Add(BqNote("Linh khí của viên gieo trong khoảng ở cột Linh khí: Âm là số chẵn, Dương là số lẻ. Lấy xong khảm ở thẻ viên trong Túi đồ.", Theme.TX4));
+            return box;
+        }
+
+        /// <summary>Ô ngoại trang đang chọn ở thẻ Túi Uẩn Linh tự chọn (chỉ số trong ThoiTrang.SLOTS; trạng thái giao diện, không vào save)</summary>
+        static int ulTcSlot = 0;
+        /// <summary>
+        /// Thẻ Túi Uẩn Linh tự chọn cấp n (chủ dự án chốt 02/01/2027): hàng ô chọn Nón, Áo, Quần như thẻ Túi Linh thạch tự chọn, rồi mọi uẩn linh
+        /// cấp n có tác dụng của ô đó (nhóm và các dòng hiệu ứng theo thang của game) kèm nút Lấy; lấy xong uẩn linh nằm ở ngăn Uẩn Linh của Tủ áo
+        /// </summary>
+        VisualElement UlTcBox(Game g, string bag)
+        {
+            var box = new VisualElement(); box.style.flexDirection = FlexDirection.Column;
+            int lv = ThoiTrang.UlTcLv(bag); var parts = new string[ThoiTrang.SLOTS.Length];
+            for (int i = 0; i < parts.Length; i++) parts[i] = ThoiTrang.PartName(ThoiTrang.SLOTS[i]);
+            box.Add(BqSeg("Ngoại trang", parts, ulTcSlot, i => ulTcSlot = i));
+            box.Add(BqHead("Uẩn linh", null, "Lấy"));
+            var rows = ThoiTrang.UlTcRows(lv, ThoiTrang.SLOTS[ulTcSlot]);
+            foreach (var u in rows)
+            {
+                var uu = u; var r = BqTr(box.childCount); r.style.paddingTop = r.style.paddingBottom = 3;
+                var col = new VisualElement(); col.style.flexGrow = 1; col.style.flexShrink = 1; col.style.flexBasis = 0;
+                col.Add(Lbl(ThoiTrang.UlShort(u), 12, Theme.TX1, true));
+                var eff = Lbl(string.Join(", ", Jx2Attrs.Lines(ThoiTrang.UlEffect(u))), 11, Theme.TX2); eff.style.whiteSpace = WhiteSpace.Normal; col.Add(eff);
+                r.Add(col);
+                r.Add(BqIco(g, "rut_tien", $"Lấy {ThoiTrang.UlShort(u)} cấp {lv}", () => g.TtUlTcWhy(bag, uu.Idx),
+                    () => { if (!g.TtUlTcOpen(bag, uu.Idx)) return false; Note = $"Đã nhận {ThoiTrang.UlShort(uu)} cấp {lv} ({ThoiTrang.PartName(uu.Slot)}), xem ở thẻ Uẩn Linh của Tủ áo."; return true; }));
+                box.Add(r);
+            }
+            if (rows.Count == 0) box.Add(BqNote("Ô này chưa có uẩn linh cấp " + lv + " có tác dụng.", Theme.TX3));
+            box.Add(BqNote("Uẩn linh vào ngăn Uẩn Linh của Tủ áo, gắn lên ngoại trang hay lưu phối phương ở đó.", Theme.TX4));
             return box;
         }
 

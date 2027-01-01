@@ -76,7 +76,7 @@ namespace LacKiem.Runtime.UI
         VisualElement ndRoot, ndFill, ndTip, ndScrim, ndDotDay, ndDotWeek; Label ndPts, ndDoneTxt;
         double ndPtsShown = -1; int ndDoneShown = -1, ndSel = -1; float ndNext, ndLast, ndScrollY; bool ndTlNull;
 
-        public override void OnOpen(Game g) { base.OnOpen(g); ndSel = DevSel; ndScrollY = 0; tltSel = TltDevSel; System.Array.Clear(tltPick, 0, tltPick.Length); }
+        public override void OnOpen(Game g) { base.OnOpen(g); ndSel = DevSel; ndScrollY = 0; tltSel = TltDevSel; System.Array.Clear(tltPick, 0, tltPick.Length); tltScrollX[0] = tltScrollX[1] = -1; }
 
         VisualElement NdView(Game g, bool sheet, bool tall)
         {

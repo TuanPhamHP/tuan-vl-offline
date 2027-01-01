@@ -284,6 +284,26 @@ namespace LacKiem.Sim
             else { var g = ThoiTrang.GoodsOfJx(t); string k = Shops.MatKey(g, x.Bind); C.Mats[k] = Math.Max(0, C.Mats[k]) + n; got = Js.Grp(n) + " " + (ItemLooks.Goods(g)?.Name ?? g) + (x.Bind ? " (khóa)" : ""); }
             Log("Đổi " + got + ", hết " + string.Join(", ", cost) + ".", "good"); Rev++; return true;
         }
+        /// <summary>
+        /// Vì sao chưa mở được Túi Uẩn Linh tự chọn bag để lấy uẩn linh idx; null là được: là túi tự chọn, có túi trong hành trang, uẩn linh nằm
+        /// trong danh sách chọn được của túi (ThoiTrang.UlTcRows: đúng cấp túi, có tác dụng)
+        /// </summary>
+        public string TtUlTcWhy(string bag, int idx)
+        {
+            int lv = ThoiTrang.UlTcLv(bag); if (lv <= 0) return "Không phải Túi Uẩn Linh tự chọn.";
+            if (GoodsAll(bag) < 1) return $"Không có {ItemLooks.Goods(bag)?.Name} trong hành trang.";
+            var u = ThoiTrang.Ul(idx);
+            return u != null && ThoiTrang.UlTcRows(lv, u.Slot).Contains(u) ? null : $"Túi này chỉ cho uẩn linh cấp {lv} có tác dụng.";
+        }
+        /// <summary>Mở Túi Uẩn Linh tự chọn: trừ một túi (khóa trước), uẩn linh idx vào ngăn Uẩn Linh của tủ áo như đổi ở tiệm (TtUlBuy)</summary>
+        public bool TtUlTcOpen(string bag, int idx)
+        {
+            var why = TtUlTcWhy(bag, idx); if (why != null) { Log(why, "bad"); return false; }
+            var u = ThoiTrang.Ul(idx); string name = ItemLooks.Goods(bag)?.Name; TakeGoods(bag, 1);
+            C.Mats[ThoiTrang.KeyUlN(idx)] = TtUlHave(idx) + 1;
+            Log($"Mở {name}: nhận {u.Name} ({ThoiTrang.UlShort(u)} cấp {Js.Grp(u.Lvl)}), đã cất vào ngăn Uẩn Linh của Tủ áo.", "good"); Rev++; return true;
+        }
+
         /// <summary>Hàng đầu tiên của tiệm Tụ Bảo bày uẩn linh mã t (cấp 1–3), (-1, -1) nếu không có</summary>
         static (int Shop, int I) TbWare(string t)
         {
