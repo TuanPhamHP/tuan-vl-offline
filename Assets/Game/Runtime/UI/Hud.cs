@@ -1677,9 +1677,9 @@ namespace LacKiem.Runtime
         float DhTag(Game g, Tag t, Actor a)
         {
             if (!g.TitleOf(a, out int id, out int lv)) return 0;
-            if (t.Dh == null) { t.Dh = new DhKhung(); t.El.Insert(0, t.Dh); }
-            t.Dh.style.marginBottom = DH_GAP - (Ui.LINE_UP - NAME_TOP) * TagFont;
-            t.Dh.style.display = DisplayStyle.Flex; t.Dh.Set(id, lv, DH_FS);
+            if (t.Dh == null) { t.Dh = new DhKhung(); t.Dh.style.marginBottom = DH_GAP - (Ui.LINE_UP - NAME_TOP) * TagFont; t.El.Insert(0, t.Dh); }
+            if (t.Dh.style.display != DisplayStyle.Flex) t.Dh.style.display = DisplayStyle.Flex;
+            t.Dh.Set(id, lv, DH_FS);
             return DhH(id) + DH_GAP;
         }
 

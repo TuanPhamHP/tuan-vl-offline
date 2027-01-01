@@ -57,7 +57,7 @@ namespace LacKiem.Runtime.UI
         {
             var c = g.C; bool sheet = Sheet, tall = sheet && Tall;
             int fs = sheet ? 13 : 14, fsS = sheet ? 11 : 12;
-            float rowFs = tall ? 17 : sheet ? 15 : 16, bigFs = tall ? 30 : sheet ? 26 : 30;
+            float rowFs = tall ? 17 : sheet ? 15 : 16, bigFs = tall ? 30 : sheet ? 24 : 30;
             var list = Sorted(c);
             if (DanhHieu.Of(sel) == null) sel = list[0].Id;
             var d = DanhHieu.Of(sel);
@@ -69,6 +69,7 @@ namespace LacKiem.Runtime.UI
             else { inner = Row(); inner.style.alignItems = Align.Stretch; inner.style.flexGrow = 1; inner.style.minHeight = 0; root.Add(inner); }
 
             /* ----- Danh sách ----- */
+            // Trong vùng cuộn, khối cao hơn chỗ hiện thì bị co lại và chữ đè nhau: mọi khối con của vùng cuộn đặt không co (flexShrink 0)
             var left = GearUi.El(); left.style.flexShrink = 0;
             if (tall) left.style.marginBottom = 10; else { left.style.width = sheet ? 380 : 420; left.style.marginRight = 12; }
             left.Add(Tabs(c, fs));
@@ -91,7 +92,7 @@ namespace LacKiem.Runtime.UI
             inner.Add(left);
 
             /* ----- Chi tiết ----- */
-            var right = GearUi.El(); right.style.flexGrow = 1; right.style.flexShrink = 1; right.style.minWidth = 0;
+            var right = GearUi.El(); right.style.flexGrow = 1; right.style.flexShrink = tall ? 0 : 1; right.style.minWidth = 0;
             right.style.backgroundColor = Theme.Col(Theme.BG1, 0.85f); GearUi.Bd(right, Theme.Col(ROW_BD)); Radius(right, 3);
             right.style.paddingLeft = right.style.paddingRight = tall ? 12 : 16; right.style.paddingTop = 10; right.style.paddingBottom = 10;
             if (tall) right.Add(Detail(g, d, bigFs, fs, fsS));
@@ -115,17 +116,13 @@ namespace LacKiem.Runtime.UI
         {
             var box = Row(true); box.style.alignItems = Align.Center; box.style.flexShrink = 0; box.style.marginBottom = 8; box.style.paddingBottom = 6;
             box.style.borderBottomWidth = 1; box.style.borderBottomColor = Theme.Col(ROW_BD);
-            var n = Row(); n.style.alignItems = Align.Center; n.style.marginRight = 16;
-            n.Add(Lbl("Đã có ", fs, Theme.TX3, true)); n.Add(Lbl($"{DanhHieu.Count(c)}/{DanhHieu.ALL.Length}", fs + 2, GOLD, true));
-            box.Add(n);
+            box.Add(Sp(Lbl($"Đã có <color={GOLD}>{DanhHieu.Count(c)}/{DanhHieu.ALL.Length}</color>", fs + 1, Theme.TX3, true), 18));
             box.Add(Sp(Lbl("Cộng dồn khi không đeo", fs, Theme.TX3), 14));
             var w = DanhHieu.Worn(c); bool any = false;
             foreach (var d in DanhHieu.ALL)
             {
                 int lv = DanhHieu.Lv(c, d); if (lv <= 0 || d == w) continue; any = true;
-                var r = Row(); r.style.marginRight = 14;
-                r.Add(Lbl(d.Stat + " ", fs, Theme.TX1, true)); r.Add(Lbl("+" + DanhHieu.Val(d, false, lv), fs, Theme.OK, true));
-                box.Add(r);
+                box.Add(Sp(Lbl($"{d.Stat} <color={Theme.OK}>+{DanhHieu.Val(d, false, lv)}</color>", fs, Theme.TX1, true), 14));
             }
             if (!any) box.Add(Lbl("Chưa có gì để cộng.", fs, Theme.TX3));
             return box;
@@ -172,7 +169,7 @@ namespace LacKiem.Runtime.UI
         {
             var c = g.C; int lv = DanhHieu.Lv(c, d); bool on = d.Id == sel; int id = d.Id;
             var b = new Button(() => { sel = id; Host.Refresh(); }) { text = "" };
-            b.style.flexDirection = FlexDirection.Row; b.style.alignItems = Align.Center; b.style.marginLeft = b.style.marginRight = 0; b.style.marginBottom = 4;
+            b.style.flexDirection = FlexDirection.Row; b.style.alignItems = Align.Center; b.style.marginLeft = b.style.marginRight = 0; b.style.marginBottom = 4; b.style.flexShrink = 0;
             b.style.paddingLeft = 8; b.style.paddingRight = 10; b.style.paddingTop = b.style.paddingBottom = 6; Radius(b, 2);
             b.style.backgroundColor = Theme.Col(on ? ROW_ON : ROW_BG, on ? 0.95f : 0.8f);
             GearUi.Bd(b, Theme.Col(on ? GOLD : ROW_BD, on ? 0.9f : 1));
@@ -194,7 +191,7 @@ namespace LacKiem.Runtime.UI
         VisualElement Detail(Game g, DhDef d, float bigFs, int fs, int fsS)
         {
             var c = g.C; int lv = DanhHieu.Lv(c, d); bool has = lv > 0, worn = DanhHieu.Worn(c) == d;
-            var box = GearUi.El();
+            var box = GearUi.El(); box.style.flexShrink = 0;
 
             // 1. Tên trên nền khung cỡ lớn, trạng thái, cấp
             var top = Row(true); top.style.alignItems = Align.Center;
@@ -288,8 +285,7 @@ namespace LacKiem.Runtime.UI
             if (lv >= DanhHieu.MAX_LV) b.Add(Lbl("Đã tối đa", fs + 1, GOLD, true));
             else if (has)
             {
-                var nx = Row(); nx.Add(Lbl($"Cấp {lv + 1}: ", fs + 1, Theme.TX3, true)); nx.Add(Lbl(DanhHieu.Val(d, wear, lv + 1).TrimStart('+'), fs + 1, Theme.BON, true));
-                b.Add(nx);
+                b.Add(Lbl($"Cấp {lv + 1}: <color={Theme.BON}>{DanhHieu.Val(d, wear, lv + 1)}</color>", fs + 1, Theme.TX3, true));
             }
             return b;
         }
