@@ -695,15 +695,21 @@ namespace LacKiem.Tests
 
             // Cấp 8: mức cao nhất cấp 7 nhân 1,3 (Sinh lực cấp 7 tối đa 400 thành 520), luôn tối đa
             var hp = Jx2Attrs.Get("11"); Assert.AreEqual((520.0, 520.0), BatQuai.Range(hp, 0, 8)); Assert.AreEqual(520, BatQuai.Live(hp, 8, 0).Single(x => x.K == "hp").V, 1e-9);
-            // Viên cấp 8 khảm được dòng của ô khác (368 không có ở y phục), linh khí 50–80
-            Assert.IsNull(BatQuai.Row(368, 1)); Assert.IsNotNull(BatQuai.StoneOf(St(368, 1, 8, 60)));
+            // Tốc độ xuất chiêu cấp 8 tối đa 30% (không phải 33)
+            Assert.AreEqual((30.0, 30.0), BatQuai.Range(Jx2Attrs.Get("371"), 0, 8));
+            // Viên cấp 8: dòng có ở nhiều ô khảm được cả ô khác (348 có ở mão, vũ khí, khảm vào y phục); dòng chỉ có ở một ô chỉ ra đúng ô đó
+            // (371 Tốc độ xuất chiêu chỉ ở mão, 368 Ngoại công % chỉ ở vũ khí); linh khí 50–80
+            Assert.IsNull(BatQuai.Row(348, 1)); Assert.IsNotNull(BatQuai.StoneOf(St(348, 1, 8, 60)));
+            Assert.IsNull(BatQuai.StoneOf(St(368, 1, 8, 60))); Assert.IsNotNull(BatQuai.StoneOf(St(368, 2, 8, 60)));
+            Assert.IsNull(BatQuai.StoneOf(St(371, 2, 8, 60))); Assert.IsNotNull(BatQuai.StoneOf(St(371, 0, 8, 60)));
+            Assert.AreEqual(0, BatQuai.Lv8Only(371)); Assert.AreEqual(-1, BatQuai.Lv8Only(11));
             Assert.IsNull(BatQuai.StoneOf(St(11, 1, 8, 49))); Assert.IsNull(BatQuai.StoneOf(St(11, 1, 8, 81)));
             // Viên cấp 8 chỉ vào đồ [Vô]; đồ thường vẫn ba hào
             var plain = Phoi(g, "phoi_bq_armor"); Give(g, St(11, 1, 8, 60));
             StringAssert.Contains("[Vô]", g.BqInsertWhy(plain, St(11, 1, 8, 60)));
             Kham(g, armor, (11, 8, 60), (340, 8, 60), (341, 8, 61));
             Assert.AreEqual(-1, BatQuai.Gua(armor)); Assert.IsFalse(BatQuai.VoFull(armor));
-            Kham(g, armor, (368, 8, 59));
+            Kham(g, armor, (348, 8, 59));
             Assert.IsTrue(BatQuai.VoFull(armor)); Assert.AreEqual(8, BatQuai.GuaLv(armor)); Assert.AreEqual(-1, BatQuai.Gua(armor), "chưa chọn quẻ");
             Give(g, St(357, 1, 8, 60)); StringAssert.Contains("đủ bốn", g.BqInsertWhy(armor, St(357, 1, 8, 60)));
             Assert.AreEqual(520, armor.Affix.Where(x => x.K == "hp").Sum(x => x.V), 1e-9, "viên cấp 8 trị số tối đa");
@@ -749,8 +755,12 @@ namespace LacKiem.Tests
             StringAssert.Contains("50", g.BqTc8Why(2, 11, 49)); Assert.IsNotNull(g.BqTc8Why(2, 11, 60.5)); Assert.IsNotNull(g.BqTc8Why(4, 11, 60));
             Assert.IsTrue(g.BqTc8Open(2, 11, 66), g.BqTc8Why(2, 11, 66));
             Assert.AreEqual(1, g.GoodsHave(St(11, 2, 8, 66), true)); Assert.AreEqual(0, Have(g, BatQuai.TC8));
-            Assert.AreEqual(BatQuai.ROWS.Select(r => r.Id).Distinct().Count(), BatQuai.Tc8Ids().Count, "mọi mã dòng của cả bốn ô");
-            Assert.Greater(BatQuai.Tc8Ids().Count, BatQuai.ROWS.Count(r => r.Part == 1), "nhiều hơn dòng của riêng một ô");
+            // Y phục: 29 mã có ở nhiều ô cộng 10 mã chỉ có ở y phục; mão có Tốc độ xuất chiêu, vũ khí không
+            var ids = BatQuai.ROWS.Select(r => r.Id).Distinct().ToList();
+            Assert.AreEqual(ids.Count(i => BatQuai.Lv8Only(i) < 0 || BatQuai.Lv8Only(i) == 1), BatQuai.Tc8Ids(1).Count);
+            Assert.Greater(BatQuai.Tc8Ids(1).Count, BatQuai.ROWS.Count(r => r.Part == 1), "nhiều hơn dòng vốn có của y phục");
+            Assert.Contains(371, BatQuai.Tc8Ids(0)); Assert.IsFalse(BatQuai.Tc8Ids(2).Contains(371));
+            Give(g, BatQuai.TC8, 1); StringAssert.Contains("Mão", g.BqTc8Why(2, 371, 60)); Assert.IsNull(g.BqTc8Why(0, 371, 60));
             StringAssert.Contains("cấp 8", Shops.UseLine(BatQuai.TC8, true));
 
             // Lưu và nạp lại giữ quẻ, ba dòng

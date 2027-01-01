@@ -661,7 +661,7 @@ namespace LacKiem.Runtime
             c.LsT += BatQuai.VO_XU * 2;
             if (!g.BuyGoods(Shops.NGU_CAC, BatQuai.PHOI_VO[1], 1)) { Debug.Log("[LK bq_vo] không mua được: " + g.BuyGoodsWhy(Shops.NGU_CAC, new[] { new System.Collections.Generic.KeyValuePair<string, double>(BatQuai.PHOI_VO[1], 1) })); return; }
             var it = c.Bag[c.Bag.Count - 1];
-            foreach (var (id, lk) in new[] { (11, 60.0), (340, 60.0), (341, 61.0), (368, 59.0) }) { var k = BatQuai.StoneKey(id, 1, BatQuai.LV8, lk); c.Mats[k] = c.Mats[k] + 1; g.BqInsert(it, k); }
+            foreach (var (id, lk) in new[] { (11, 60.0), (340, 60.0), (341, 61.0), (348, 59.0) }) { var k = BatQuai.StoneKey(id, 1, BatQuai.LV8, lk); c.Mats[k] = c.Mats[k] + 1; g.BqInsert(it, k); }
             g.Equip(it); g.Rev++;
         }
 

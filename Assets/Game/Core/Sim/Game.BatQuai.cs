@@ -251,6 +251,7 @@ namespace LacKiem.Sim
             if (GoodsAll(BatQuai.TC8) < 1) return $"Không có {ItemLooks.Goods(BatQuai.TC8)?.Name} trong hành trang.";
             if (part < 0 || part >= BatQuai.PART_NAME.Length) return "Chọn vị trí của viên: Mão, Y phục, Vũ khí hay Hạ y.";
             if (BatQuai.Row8(id) == null || Jx2Attrs.Get(Js.Num(id)) == null) return "Thuộc tính này không có trong bảng Linh thạch (Khảm).";
+            if (!BatQuai.Lv8Part(id, part)) { int only = BatQuai.Lv8Only(id); return $"Thuộc tính này chỉ có ở vị trí {(only >= 0 ? BatQuai.PART_NAME[only] : "khác")}."; }
             if (!(lk >= BatQuai.LK8_MIN && lk <= BatQuai.LK8_MAX) || lk != Math.Floor(lk)) return $"Linh khí của viên cấp 8 chọn từ {Js.Grp(BatQuai.LK8_MIN)} tới {Js.Grp(BatQuai.LK8_MAX)}.";
             return null;
         }

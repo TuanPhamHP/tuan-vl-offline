@@ -58,6 +58,11 @@ namespace LacKiem.Data
         public const int LV8 = 8;
         public const double LV8_K = 1.3, LK8_MIN = 50, LK8_MAX = 80;
         /// <summary>
+        /// Trần trị số JX2 ở cấp 8 theo mã dòng (chủ dự án chốt 02/01/2027): Tốc độ xuất chiêu (371) tối đa 30%, thay cho 33 của cấp 7 nhân 1,3. Thêm
+        /// dòng cần giới hạn thì thêm mục vào bảng
+        /// </summary>
+        public static readonly Dictionary<int, double> LV8_CAP = new Dictionary<int, double> { [371] = 30 };
+        /// <summary>
         /// Vật tiêu khi kích hoạt đồ [Vô] lần đầu: VO_ACT_VONG Vòng Thái Hư của quẻ chọn, VO_ACT_MK Thần Mộc và VO_ACT_MK Tử Kim Bát Quái; đã kích hoạt
         /// mà chọn lại quẻ, dòng thì VO_RE_VONG Vòng của quẻ mới [Đ]
         /// </summary>
@@ -131,8 +136,25 @@ namespace LacKiem.Data
         public static HtRow Row(int id, int part) { Index(); if (byId.TryGetValue(id, out var l)) foreach (var r in l) if (r.Part == part) return r; return null; }
         /// <summary>Dòng đầu của mã id ở bất kỳ ô nào (viên cấp 8 khảm được dòng của ô khác); null khi không có</summary>
         public static HtRow Row8(int id) { Index(); return byId.TryGetValue(id, out var l) && l.Count > 0 ? l[0] : null; }
-        /// <summary>Mã dòng chọn được ở Túi Linh thạch tự chọn cấp 8: mọi mã của bảng (cả bốn ô), tăng dần, có dòng thuộc tính tra được</summary>
-        public static List<int> Tc8Ids() { Index(); var r = new List<int>(); foreach (var id in ids) if (Jx2Attrs.Get(Js.Num(id)) != null) r.Add(id); return r; }
+        /// <summary>
+        /// Viên cấp 8 mã id đặt được ở ô part (chủ dự án chốt 02/01/2027): mã mà bảng lingshiattr chỉ có ở một ô (46 mã, như Tốc độ xuất chiêu chỉ ở
+        /// mão, Ngoại công % chỉ ở vũ khí) thì chỉ ở đúng ô đó; mã có ở từ hai ô trở lên đặt được ở cả bốn ô
+        /// </summary>
+        public static bool Lv8Part(int id, int part)
+        {
+            Index(); if (part < 0 || part >= PART_NAME.Length || !byId.TryGetValue(id, out var l) || l.Count == 0) return false;
+            int only = l[0].Part; foreach (var x in l) if (x.Part != only) return true;
+            return part == only;
+        }
+        /// <summary>Ô duy nhất của mã id khi bảng chỉ có nó ở một ô; −1 khi mã có ở nhiều ô (viên cấp 8 đặt ở ô nào cũng được) hay không có</summary>
+        public static int Lv8Only(int id)
+        {
+            Index(); if (!byId.TryGetValue(id, out var l) || l.Count == 0) return -1;
+            foreach (var x in l) if (x.Part != l[0].Part) return -1;
+            return l[0].Part;
+        }
+        /// <summary>Mã dòng chọn được ở Túi Linh thạch tự chọn cấp 8 cho ô part: mã có dòng thuộc tính tra được và đặt được ở ô đó (Lv8Part), tăng dần</summary>
+        public static List<int> Tc8Ids(int part) { Index(); var r = new List<int>(); foreach (var id in ids) if (Lv8Part(id, part) && Jx2Attrs.Get(Js.Num(id)) != null) r.Add(id); return r; }
         /// <summary>Cấp tối thiểu của mã dòng (cột "Phạm vi đẳng cấp" của item_attribute; không ghi là 1)</summary>
         public static int MinLv(int id) => MIN_LV.TryGetValue(id, out var m) ? m : 1;
         public static int MinLv(AttrRow r) => r != null && int.TryParse(r.Id, out var id) ? MinLv(id) : 1;
@@ -145,7 +167,12 @@ namespace LacKiem.Data
         {
             if (r == null || r.Magics[i] == null) return (0, 0);
             // Cấp 8: mức cao nhất cấp 7 nhân LV8_K, một số (viên cấp 8, dòng tự chọn của đồ [Vô])
-            if (n >= LV8) { double v8 = Js.Round(Range(r, i, LV8 - 1).Hi * LV8_K); return (v8, v8); }
+            if (n >= LV8)
+            {
+                double v8 = Js.Round(Range(r, i, LV8 - 1).Hi * LV8_K);
+                if (int.TryParse(r.Id, out var rid) && LV8_CAP.TryGetValue(rid, out var cap)) v8 = Math.Min(v8, cap);
+                return (v8, v8);
+            }
             double a = r.As[i] / 10, b = r.Bs[i] / 10; int m = MinLv(r);
             if (r.Flag == 1) { double v = a + b * (n - m); return (v, v); }
             if (n <= m) return (Math.Floor(a / 2), a);
@@ -280,7 +307,7 @@ namespace LacKiem.Data
             {
                 // Viên cấp 8: mọi dòng của cả bốn ô vào ô chọn, linh khí LK8_MIN..LK8_MAX; Row là dòng đầu của mã (có thể của ô khác)
                 var row = lv == LV8 ? Row8(id) : Row(id, part);
-                bool ok = lv == LV8 ? part >= 0 && part < PART_NAME.Length && lk >= LK8_MIN && lk <= LK8_MAX && lk == Math.Floor(lk) : row?.Has(lv) == true;
+                bool ok = lv == LV8 ? Lv8Part(id, part) && lk >= LK8_MIN && lk <= LK8_MAX && lk == Math.Floor(lk) : row?.Has(lv) == true;
                 if (row != null && ok) s = new Stone { Id = id, Part = part, Lv = lv, Lk = lk, Row = row, Attr = Jx2Attrs.Get(p[0]) };
             }
             return stones[key] = s;
@@ -493,7 +520,7 @@ namespace LacKiem.Data
             if (id == BAO7) return "Dùng: cộng 1 lượt Linh thạch (Khảm) cấp 7 vào Tụ Linh Đỉnh.";
             int tc = TcLv(id);
             if (tc > 0) return $"Mở ở thẻ túi trong Túi đồ: chọn thuộc tính, vị trí, Âm hay Dương, nhận 1 viên Linh thạch (Khảm) cấp {tc} vào hành trang để khảm. Túi khóa thì viên khóa.";
-            if (id == TC8) return $"Mở ở thẻ túi trong Túi đồ: chọn vị trí, một thuộc tính của mọi vị trí và linh khí {Js.Grp(LK8_MIN)} tới {Js.Grp(LK8_MAX)}, nhận 1 viên Linh thạch (Khảm) cấp 8 trị số tối đa. Viên cấp 8 chỉ khảm vào trang bị [Vô]. Túi khóa thì viên khóa.";
+            if (id == TC8) return $"Mở ở thẻ túi trong Túi đồ: chọn vị trí, thuộc tính và linh khí {Js.Grp(LK8_MIN)} tới {Js.Grp(LK8_MAX)}, nhận 1 viên Linh thạch (Khảm) cấp 8 trị số tối đa. Thuộc tính vốn có ở nhiều vị trí đặt được ở cả bốn vị trí; thuộc tính chỉ có ở một vị trí (như Tốc độ xuất chiêu ở mão) chỉ ra đúng vị trí đó. Viên cấp 8 chỉ khảm vào trang bị [Vô]. Túi khóa thì viên khóa.";
             int v = VongOf(id);
             if (v >= 0) return $"Kích hoạt trang bị Bát Quái quẻ {GUA_NAME[v]} ở Thần Du Chân Nhân (Biện Kinh, Thành Đô, Tuyền Châu), từ cấp {Js.Grp(ACT_LVL)}.";
             if (id == THAN_MOC) return "Kích hoạt trang bị Bát Quái quẻ Cấn, Ly có linh khí từ 80 ở Thần Du Chân Nhân: mỗi món 5 cái kèm 9 Vòng Thái Hư.";

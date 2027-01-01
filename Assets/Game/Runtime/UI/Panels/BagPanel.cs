@@ -883,7 +883,8 @@ namespace LacKiem.Runtime.UI
         static int bqTc8Part = 0; static double bqTc8Lk = 60;
         /// <summary>
         /// Thẻ Túi Linh thạch tự chọn cấp 8 (chủ dự án chốt 02/01/2027): hàng ô chọn vị trí, hàng chỉnh linh khí (−10, −1, +1, +10 trong 50–80, số
-        /// chẵn là Âm, lẻ là Dương), rồi mọi thuộc tính của cả bốn vị trí ở cấp 8 (trị số tối đa) kèm nút Lấy. Viên cấp 8 chỉ khảm vào đồ [Vô]
+        /// chẵn là Âm, lẻ là Dương), rồi các thuộc tính đặt được ở vị trí đó (BatQuai.Tc8Ids) ở cấp 8 (trị số tối đa) kèm nút Lấy. Viên cấp 8 chỉ khảm
+        /// vào đồ [Vô]
         /// </summary>
         VisualElement BqTc8Box(Game g)
         {
@@ -899,7 +900,7 @@ namespace LacKiem.Runtime.UI
             if (g.GoodsHave(BatQuai.TC8, true) > 0) box.Add(BqNote("Túi khóa mở trước, viên ra khóa.", Theme.TX3));
             box.Add(BqHead("Thuộc tính cấp 8", null, "Lấy"));
             int part = bqTc8Part; double lk = bqTc8Lk;
-            foreach (var hid in BatQuai.Tc8Ids())
+            foreach (var hid in BatQuai.Tc8Ids(part))
             {
                 int id0 = hid; var ar = Jx2Attrs.Get(Js.Num(hid)); if (ar == null) continue;
                 var r = BqTr(box.childCount); r.style.paddingTop = r.style.paddingBottom = 2;
@@ -908,7 +909,7 @@ namespace LacKiem.Runtime.UI
                 r.Add(BqIco(g, "rut_tien", $"Lấy 1 viên cấp 8 linh khí {Fmt.Num(lk)}", () => g.BqTc8Why(part, id0, lk), () => g.BqTc8Open(part, id0, lk)));
                 box.Add(r);
             }
-            box.Add(BqNote($"Dòng chữ sáng là dòng vốn có ở vị trí {BatQuai.PART_NAME[part]}, dòng mờ là dòng của vị trí khác, khảm được như nhau. Viên cấp 8 chỉ khảm vào trang bị [Vô] (linh khí {Fmt.Num(BatQuai.LK_VO)}, bốn lỗ).", Theme.TX4));
+            box.Add(BqNote($"Dòng chữ sáng là dòng vốn có ở vị trí {BatQuai.PART_NAME[part]}, dòng mờ là dòng của vị trí khác, khảm được như nhau. Dòng chỉ có ở một vị trí (như Tốc độ xuất chiêu ở Mão) chỉ hiện ở đúng vị trí đó. Viên cấp 8 chỉ khảm vào trang bị [Vô] (linh khí {Fmt.Num(BatQuai.LK_VO)}, bốn lỗ).", Theme.TX4));
             return box;
         }
 
