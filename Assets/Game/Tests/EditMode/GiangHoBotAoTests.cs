@@ -263,7 +263,7 @@ namespace LacKiem.Tests
         {
             // Bot làm cùng bước với người chơi tới lấy mất vật điều tra: vật biến, người chơi không được tiến độ, có câu cà khịa; vài chục giây
             // sau vật hiện lại đúng chỗ; trong lúc chờ, auto của người chơi tới đứng ở chỗ vật rồi làm tiếp khi vật hiện lại
-            var g = NewGame(); g.GhGrabP = 1;
+            var g = NewGame(); g.GhGrabP = 1; g.GhGrabSayP = 1;
             var q = Quests.QUEST["q1"]; int step = q.Steps.FindIndex(x => x.Kind == "interact");
             g.C.Quests["q1"] = new QState { Step = step, N = 0 }; g.Enter(q.Steps[step].Map); g.GhViewCap = 24;
             var obj = g.Qobjs.Find(o => o.Quest == "q1"); Assert.IsNotNull(obj, "có vật điều tra");

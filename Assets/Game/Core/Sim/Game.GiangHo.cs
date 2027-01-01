@@ -118,21 +118,25 @@ namespace LacKiem.Sim
             double gapH = Math.Min(GiangHo.CATCH_MAX_H, Math.Max(0, (C.Epoch - w.T) / 3600e3));
             if (gapH >= 1) GhCatch(w.T, gapH);
             w.T = C.Epoch; OffNewDay(Economy.DayOf(C.Epoch));
+            // Gieo lại cấp một lần theo cấp người chơi lúc này, sau bước chạy bù để cấp rơi đúng khoảng LVL_LO..LVL_HI (GiangHo.K_GIEO)
+            if (C.Mats != null && C.Mats[GiangHo.K_GIEO] < 1)
+            {
+                foreach (var g in Gh) { g.S.Lvl = GhSeedLvl(g.Def); g.S.Money = Math.Max(g.S.Money, GhSeedMoney(g.Def, g.S.Lvl)); }
+                C.Mats[GiangHo.K_GIEO] = 1;
+            }
             // Lúc mở game: ai đang online thì đã online sẵn (không chào hàng loạt)
             foreach (var g in Gh) { g.On = !GhAway(g, C.Epoch) && GhNext() < GiangHo.OnlineP(g.Def, C.Epoch); if (g.On) GhPickAct(g); }
         }
 
-        /// <summary>
-        /// Hồ sơ mới: cấp bám theo người chơi, một phần ba quanh cấp người chơi (đi đội được), một phần ba cao hơn, một phần ba thấp hơn;
-        /// tiền theo cấp và máu buôn bán
-        /// </summary>
+        /// <summary>Hồ sơ mới: cấp theo người chơi (GhSeedLvl), tiền theo cấp và máu buôn bán</summary>
         GhBot GhNew(GhDef d)
         {
-            double me = C.Lvl, u = GiangHo.DayRoll(d, 0, 11), v = GiangHo.DayRoll(d, 0, 12);
-            double lvl = u < 0.34 ? me - 8 + v * 16 : u < 0.67 ? me + 10 + v * 30 : me - 25 + v * 20;
-            lvl = Math.Max(1, Math.Min(110, Math.Floor(lvl)));
-            return new GhBot { Id = d.Id, Lvl = lvl, Money = Math.Floor(lvl * lvl * 300 * (0.5 + d.Trade)), Map = World.HOME };
+            double lvl = GhSeedLvl(d);
+            return new GhBot { Id = d.Id, Lvl = lvl, Money = GhSeedMoney(d, lvl), Map = World.HOME };
         }
+        /// <summary>Cấp gieo của bot d: cấp người chơi cộng GiangHo.LVL_LO..LVL_HI, cố định theo bot</summary>
+        double GhSeedLvl(GhDef d) => Math.Max(1, Math.Min(Bots.LVL_MAX, Math.Floor(C.Lvl + GiangHo.LVL_LO + GiangHo.DayRoll(d, 0, 12) * (GiangHo.LVL_HI - GiangHo.LVL_LO))));
+        static double GhSeedMoney(GhDef d, double lvl) => Math.Floor(lvl * lvl * 300 * (0.5 + d.Trade));
 
         static bool GhAway(GhLive g, double now) => g.S.Quit > now;
 
@@ -140,7 +144,7 @@ namespace LacKiem.Sim
         static void GhGrow(GhLive g, double hours)
         {
             var d = g.Def; var s = g.S;
-            s.Lvl = Math.Min(Bots.LVL_MAX, s.Lvl + GiangHo.LvlPerHour(s.Lvl) * d.Rate * (0.6 + 0.8 * d.Grind) * hours);
+            s.Lvl = Math.Min(Bots.LVL_MAX, s.Lvl + GiangHo.LvlPerHour(s.Lvl) * GiangHo.LVL_SPEED * d.Rate * (0.6 + 0.8 * d.Grind) * hours);
             s.Money += Math.Floor(Math.Floor(s.Lvl) * GiangHo.INCOME * (0.6 + 0.8 * d.Trade) * hours);
         }
 

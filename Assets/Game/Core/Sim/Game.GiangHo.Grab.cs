@@ -16,6 +16,8 @@ namespace LacKiem.Sim
         readonly List<QGrab> qGrab = new List<QGrab>();
         /// <summary>Phần bot làm cùng bước với người chơi quyết giành (test đặt 1 để chắc chắn); mặc định GiangHo.GIANH_P</summary>
         public double GhGrabP = GiangHo.GIANH_P;
+        /// <summary>Phần giành được thì cà khịa trên kênh Lân cận (test đặt 1 để chắc chắn); mặc định GiangHo.GIANH_SAY_P</summary>
+        public double GhGrabSayP = GiangHo.GIANH_SAY_P;
 
         /// <summary>Vật của việc id đang bị giành (chờ hiện lại) ở chỗ nào; null là không có. Auto tới đó đứng chờ vật hiện lại</summary>
         public Pt QuestGrabAt(string id) { foreach (var g in qGrab) if (g.O.Quest == id) return new Pt(g.O.X, g.O.Y); return null; }
@@ -81,7 +83,7 @@ namespace LacKiem.Sim
 
         void PcGrabSay(Actor a, PcState s)
         {
-            if (GhChatK > 0 && GhNextA() < GiangHo.GIANH_SAY_P && Dist(a.X, a.Y, Player.X, Player.Y) < GiangHo.LN_R + 4) GhSay(s.G, "ln", "nv_gianh", 0.4 + GhNextA());
+            if (GhChatK > 0 && GhNextA() < GhGrabSayP && Dist(a.X, a.Y, Player.X, Player.Y) < GiangHo.LN_R + 4) GhSay(s.G, "ln", "nv_gianh", 0.4 + GhNextA());
         }
 
         /// <summary>

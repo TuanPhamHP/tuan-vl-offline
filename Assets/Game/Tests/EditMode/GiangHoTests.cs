@@ -89,6 +89,28 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void CapBotTheoNguoiChoiVaGieoLai()
+        {
+            // Chủ dự án 01/01/2027: bot mới lấy cấp người chơi −5 tới +20; thế giới đã có gieo lại một lần theo cấp người chơi lúc nạp
+            var g = NewGame(AT21); Run(g, 1);
+            Assert.AreEqual(1, g.C.Mats[GiangHo.K_GIEO], 1e-9);
+            foreach (var b in g.C.Gh.Bots) Assert.That(b.Lvl, Is.InRange(35, 61), b.Id);
+            // Save cũ: bot tụt xa dưới người chơi cấp 100, chưa có cờ gieo lại
+            foreach (var b in g.C.Gh.Bots) b.Lvl = 30;
+            g.C.Lvl = 100; g.C.Mats.Delete(GiangHo.K_GIEO);
+            var c2 = SaveFile.Parse(SaveFile.Serialize(g.C), AT21); var g2 = new Game(c2, 3) { GhOn = true }; Run(g2, 1);
+            Assert.AreEqual(1, c2.Mats[GiangHo.K_GIEO], 1e-9); int above = 0;
+            foreach (var b in c2.Gh.Bots) { Assert.That(b.Lvl, Is.InRange(95, 121), b.Id); if (b.Lvl > 100) above++; }
+            Assert.Greater(above, 50, "phần lớn bot cao hơn người chơi");
+            // Đã gieo rồi thì lần nạp sau không gieo nữa
+            foreach (var b in c2.Gh.Bots) b.Lvl = 30;
+            var c3 = SaveFile.Parse(SaveFile.Serialize(c2), AT21); var g3 = new Game(c3, 3) { GhOn = true }; Run(g3, 1);
+            foreach (var b in c3.Gh.Bots) Assert.Less(b.Lvl, 31, b.Id);
+            // Tốc độ lên cấp nhân GiangHo.LVL_SPEED
+            Assert.AreEqual(4, GiangHo.LVL_SPEED, 1e-9);
+        }
+
+        [Test]
         public void HoSoBotLuuTrongSave()
         {
             var g = NewGame(AT21); Run(g, 10);
@@ -447,8 +469,9 @@ namespace LacKiem.Tests
         static Actor BringBot(Game g, string mode, out Game.GhLive bot, double maxLvl = 999)
         {
             if (g.Gh.Count == 0) { g.Tick(0.05); g.Events.Clear(); }
-            bot = g.Gh.Find(x => Game.BotPkMode(x.Def) == mode && x.S.Lvl >= 15 && x.S.Lvl <= maxLvl);
-            Assert.IsNotNull(bot, "dàn bot phải có người chế độ " + mode);
+            // Bot gieo từ cấp người chơi −5 trở lên (GiangHo.LVL_LO) nên trần cấp của test thì hạ cấp bot xuống trần
+            bot = g.Gh.Find(x => Game.BotPkMode(x.Def) == mode && x.S.Lvl >= 15);
+            Assert.IsNotNull(bot, "dàn bot phải có người chế độ " + mode); bot.S.Lvl = Math.Min(bot.S.Lvl, maxLvl);
             for (int i = 0; i < 20 * 30; i++)
             {
                 bot.On = true; bot.S.Quit = 0; bot.Act = "luyen"; bot.Stall = false; bot.S.Map = g.Map.Def.Id; bot.ActT = 9999;

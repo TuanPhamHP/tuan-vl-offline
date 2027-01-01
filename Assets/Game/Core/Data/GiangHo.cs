@@ -429,8 +429,20 @@ namespace LacKiem.Data
         /// </summary>
         public const double TREE_OFF_MIN = 60, TREE_OFF_MAX = 300, TREE_OFF_WAIT = 1800, TREE_CALL_WAIT = 90, CAY_BACK_P = 0.35;
 
-        /// <summary>Cấp tăng mỗi giờ online theo cấp hiện tại (trước khi nhân Rate và độ chăm cày)</summary>
+        /// <summary>Cấp tăng mỗi giờ online theo cấp hiện tại (trước khi nhân LVL_SPEED, Rate và độ chăm cày)</summary>
         public static double LvlPerHour(double lvl) => lvl < 20 ? 1.6 : lvl < 40 ? 0.9 : lvl < 60 ? 0.5 : lvl < 80 ? 0.2 : lvl < 100 ? 0.08 : 0.03;
+        /// <summary>
+        /// Hệ số tốc độ lên cấp của mọi bot (chủ dự án 01/01/2027 tăng tốc): bot online khoảng một phần ba thời gian nên mỗi ngày thật bot cấp 60
+        /// tới 80 lên khoảng 6 cấp, 80 tới 100 khoảng 2,5 cấp, trên 100 khoảng 1 cấp (trước đó 1,5, 0,6, 0,2)
+        /// </summary>
+        public const double LVL_SPEED = 4;
+        /// <summary>
+        /// Cấp bot so với người chơi: hồ sơ mới lấy cấp người chơi cộng LVL_LO tới LVL_HI (chủ dự án 01/01/2027; trước đó một phần ba quanh cấp
+        /// người chơi, một phần ba cao hơn 10 tới 40, một phần ba thấp hơn 5 tới 25). Cấp bot chỉ gieo lúc tạo thế giới rồi tự lên theo giờ, chậm
+        /// hơn người chơi nhiều, nên thế giới đã có được gieo lại một lần theo cấp người chơi lúc đó (cờ K_GIEO trong c.Mats, không đổi save)
+        /// </summary>
+        public const double LVL_LO = -5, LVL_HI = 20;
+        public const string K_GIEO = "gh_gieo_cap";
 
         /// <summary>
         /// Kênh chat Thế giới: số tin tự nói mỗi phút theo số bot online; cộng lời đáp (REPLY_P), chuỗi cãi nhau, tin than chết, tin đội bot thì
