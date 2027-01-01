@@ -46,7 +46,8 @@ namespace LacKiem.Tests
                 // 28/12/2026: mỗi lệnh 2 linh thạch, lệnh lớn thứ a được max(floor(1 + a / 20), 4)
                 Assert.AreEqual(Js.Round((40 + 26 * c.Lvl + (big ? Economy.Bac(22 * a) : 0)) * (big ? 1.3 : 3)), r.Money, "tiền lần " + a);
                 Assert.AreEqual(big ? Math.Max(Math.Floor(1 + a / 20.0), 4) : 2, r.LsT, "linh thạch lần " + a);
-                Assert.IsTrue(big ? r.Boxes == 5 && r.TuVi == 50 && r.TieuY == 3 : r.Boxes == 0 && r.TuVi == 0 && r.TieuY == 0, "quà thêm lần " + a);
+                // Hộp Hên Xui (chủ dự án 01/01/2027): lệnh thường 3, lệnh lớn 25
+                Assert.IsTrue(big ? r.Boxes == 25 && r.TuVi == 50 && r.TieuY == 3 : r.Boxes == 3 && r.TuVi == 0 && r.TieuY == 0, "quà thêm lần " + a);
                 // Chủ dự án chốt 29/12/2026: mỗi lệnh 1 danh vọng, lệnh lớn (bội của 5) 3 danh vọng thay cho 1
                 Assert.AreEqual(big ? 3 : 1, r.Fame, "danh vọng lần " + a);
                 // Chủ dự án chốt 30/12/2026: lệnh lớn 3 Túi Quà Võ Lâm (11 lệnh lớn là 33 túi, chưa chạm trần ngày)
@@ -90,7 +91,7 @@ namespace LacKiem.Tests
             AtBounty(g); Assert.IsTrue(g.AcceptBounty());
             // Save cũ: lệnh nhận trước khi có giới hạn ngày không có thứ tự, thưởng như lệnh thường và vẫn tính một lần hôm nay
             c.Mats.Delete(Economy.K_BOUNTY_NTH); c.Bounty.N = c.Bounty.Need;
-            Assert.AreEqual(Js.Round((40 + 26 * c.Lvl) * 3), g.BountyReward().Money); Assert.AreEqual(0, g.BountyReward().Boxes);
+            Assert.AreEqual(Js.Round((40 + 26 * c.Lvl) * 3), g.BountyReward().Money); Assert.AreEqual(Economy.BOUNTY_BOX, g.BountyReward().Boxes, "hộp của lệnh thường");
             Assert.IsTrue(g.TurnInBounty()); Assert.AreEqual(1, g.BountyToday());
         }
 

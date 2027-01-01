@@ -524,7 +524,7 @@ namespace LacKiem.Sim
             {
                 Xp = Js.Round(World.MobXpAt(l) * C.Bounty.Need * Economy.BOUNTY_XP_K) + pct, Money = Js.Round(money * (big ? Economy.BOUNTY_BIG_MONEY_K : Economy.BOUNTY_MONEY_K)),
                 Iron = 3 + Math.Floor(l / 5), LsK = Economy.STONE_BOUNTY,
-                Boxes = big ? Economy.BOUNTY_BIG_BOX : 0, LsT = Economy.BountyLsT(a, big), TuVi = big ? Economy.BOUNTY_BIG_TUVI : 0, TieuY = big ? Economy.BOUNTY_BIG_TIEUY : 0,
+                Boxes = big ? Economy.BOUNTY_BIG_BOX : Economy.BOUNTY_BOX, LsT = Economy.BountyLsT(a, big), TuVi = big ? Economy.BOUNTY_BIG_TUVI : 0, TieuY = big ? Economy.BOUNTY_BIG_TIEUY : 0,
                 Fame = big ? Economy.BOUNTY_BIG_FAME : Economy.BOUNTY_FAME, Tq = big ? TuiQua.BOUNTY_BIG_N : 0,
             };
         }

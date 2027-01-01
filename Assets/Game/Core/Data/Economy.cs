@@ -227,9 +227,10 @@ namespace LacKiem.Data
         public const double BOUNTY_BIG = 5, BOUNTY_BIG_KILL = 20, BOUNTY_BIG_BAC = 22, BOUNTY_KILL_MIN = 20, BOUNTY_KILL_MAX = 30;
         /// <summary>
         /// Chủ dự án 27/12/2026: lệnh thường nhân tiền thưởng BOUNTY_MONEY_K; lệnh lớn (bội của BOUNTY_BIG) nhân BOUNTY_BIG_MONEY_K và thêm
-        /// BOUNTY_BIG_BOX hộp nguyên liệu sự kiện, BOUNTY_BIG_TUVI điểm luyện, BOUNTY_BIG_TIEUY Điểm Tiếu Y
+        /// BOUNTY_BIG_TUVI điểm luyện, BOUNTY_BIG_TIEUY Điểm Tiếu Y. Hộp nguyên liệu sự kiện (Hộp Hên Xui, cộng thẳng, không nhân BOX_MUL): lệnh
+        /// thường BOUNTY_BOX, lệnh lớn BOUNTY_BIG_BOX (chủ dự án 01/01/2027: 3 và 25; trước lệnh thường 0, lệnh lớn 5)
         /// </summary>
-        public const double BOUNTY_MONEY_K = 3, BOUNTY_BIG_MONEY_K = 1.3, BOUNTY_BIG_BOX = 5, BOUNTY_BIG_TUVI = 50, BOUNTY_BIG_TIEUY = 3;
+        public const double BOUNTY_MONEY_K = 3, BOUNTY_BIG_MONEY_K = 1.3, BOUNTY_BOX = 3, BOUNTY_BIG_BOX = 25, BOUNTY_BIG_TUVI = 50, BOUNTY_BIG_TIEUY = 3;
         /// <summary>
         /// Chủ dự án 28/12/2026: kinh nghiệm truy nã nhân BOUNTY_XP_K; mỗi lệnh BOUNTY_LST linh thạch, lệnh lớn thứ a (bội của BOUNTY_BIG) thay bằng
         /// max(floor(1 + a / BOUNTY_BIG_LST_DIV), BOUNTY_BIG_LST_MIN): lệnh 10 được 4, lệnh 100 được 6

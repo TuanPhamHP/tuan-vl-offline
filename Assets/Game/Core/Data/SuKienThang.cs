@@ -72,8 +72,11 @@ namespace LacKiem.Data
         /// cộng 1 khi thắng); game chỉ có trận chính Nhạn Môn Quan
         /// </summary>
         public const double SRC_CT = 20;
-        /// <summary>Trồng cây: thu hoạch cây lớn 5, cây nhỏ 2 (Bát Nhã lớn, nhỏ của server; game là cây Bồ Đề)</summary>
-        public const double SRC_PLANT_BIG = 5, SRC_PLANT_SMALL = 2;
+        /// <summary>
+        /// Trồng cây: thu hoạch cây lớn (Bồ Đề Rụng Vàng) SRC_PLANT_BIG, cây nhỏ SRC_PLANT_SMALL, trước khi nhân BOX_MUL. Server là 5 và 2 (Bát Nhã
+        /// lớn, nhỏ); chủ dự án 01/01/2027 tăng gấp đôi thành 10 và 4, tức 30 và 12 hộp mỗi cây
+        /// </summary>
+        public const double SRC_PLANT_BIG = 10, SRC_PLANT_SMALL = 4;
         /// <summary>
         /// Kinh nghiệm cố định mỗi bánh (chủ dự án chốt 31/12/2026, thay 10 triệu, 20 triệu kinh nghiệm JX2 của MONTHLY_EVENT_AWARD_EXP1, 2 quy đổi
         /// theo Túi Quà): trước cấp CAKE_LV bánh A, B cho CAKE_AB_LO × cấp, bánh C CAKE_C_LO × cấp; từ cấp CAKE_LV bánh A, B cho CAKE_AB_HI × cấp,

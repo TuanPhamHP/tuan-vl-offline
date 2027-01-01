@@ -37,7 +37,7 @@ namespace LacKiem.Tests
             b.Moved(); Assert.IsFalse(b.On || b.PlantRun, "tự di chuyển mà chưa dừng tự trồng cây");
             Assert.IsNull(b.StartPlant()); Assert.IsNull(b.StartHunt()); Assert.IsFalse(b.PlantRun, "bật truy nã quái mà tự trồng cây chưa tắt"); b.Stop();
             Assert.IsNull(b.StartPlant());
-            string stop = null;
+            string stop = null; double box0 = g.GoodsHave(SuKienThang.HOP, false);
             for (int i = 0; i < 20 * 60 * 20 && b.PlantRun; i++)
             {
                 g.Tick(0.05); b.Tick(0.05);
@@ -48,6 +48,8 @@ namespace LacKiem.Tests
             StringAssert.Contains("Hết hạt", stop ?? "");
             foreach (var d in Plants.ALL) { Assert.AreEqual(2, g.PlantHarvested(d.Id), d.Id + ": thu đủ 2 cây"); Assert.AreEqual(0, g.SeedHave(d.Seed), d.Id + ": hết hạt"); }
             Assert.IsFalse(c.Plants.Exists(x => x.Done <= 0), "không còn cây chưa thu");
+            // Hộp Hên Xui mỗi cây (chủ dự án 01/01/2027 gấp đôi): cây nhỏ 4 × 3 = 12, Bồ Đề Rụng Vàng 10 × 3 = 30; hai lượt ba loại là 108 hộp
+            Assert.AreEqual(box0 + 2 * 12 + 2 * 12 + 2 * 30, g.GoodsHave(SuKienThang.HOP, false), 1e-9, "hộp sự kiện khi thu cây");
             // Hết hạt thì không bắt đầu được
             StringAssert.Contains("hết hạt", b.StartPlant() ?? "");
         }
