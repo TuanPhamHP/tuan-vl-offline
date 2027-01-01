@@ -10,7 +10,7 @@ const pct=d=>{const x=s(d.id);return x.c==5?1:Math.min(1,x.n/d.moc[x.c])};
 const phu=d=>{const x=s(d.id);return x.c==5?'Đã tối đa':`Cấp ${x.c+1}: ${f(x.n)} / ${f(d.moc[x.c])}`};
 const co=DH.filter(d=>s(d.id).c),cong=co.filter(d=>!s(d.id).deo);
 const thu=[...DH].sort((a,b)=>(s(b.id).deo||0)-(s(a.id).deo||0)||s(b.id).c-s(a.id).c||pct(b)-pct(a));
-function ve(){const fs=man=='pc'?28:man=='ngang'?23:man=='nho'?18:22,fl=man=='pc'?56:man=='ngang'?44:man=='nho'?36:46;
+function ve(){const fs=man=='pc'?24:man=='ngang'?20:man=='nho'?16:21,fl=man=='pc'?46:man=='ngang'?40:man=='nho'?34:42;
 const L=thu.filter(d=>loc=='tat'||(loc=='co')==!!s(d.id).c),d=DH.find(x=>x.id==chon),x=s(chon),c=x.c,ke=c<5?c+1:0,c1=Math.max(1,c);
 const hang=e=>`<div class="hg ${e.id==chon?'on':''}" data-i="${e.id}"><div class="n">${ten(e,fs,s(e.id).c,!s(e.id).c)}</div><div class="r">${tt(e)}<span>${s(e.id).c?`Cấp ${s(e.id).c}/5`:''}</span></div><div class="th"><i style="width:${pct(e)*100}%"></i></div><small>${phu(e)}</small></div>`;
 const dong=(nh,a,bat)=>`<div class="hq ${bat?'bat':''}"><h5>${nh}<u>${bat?'Đang có tác dụng':c?'Đang nghỉ':'Chưa có'}</u></h5><p>${so(d,a,c1)}</p>${ke&&c?`<small>Cấp ${ke}: <b>${a[ke-1]}</b></small>`:c?'<small>Đã tối đa</small>':'<small>Số của cấp 1</small>'}</div>`;
