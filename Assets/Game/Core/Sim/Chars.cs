@@ -276,6 +276,13 @@ namespace LacKiem.Sim
         /// </summary>
         public static bool CanEquip(Char c, Item it) => EquipWhy(c, it) == null;
         /// <summary>
+        /// Cấp xét cấp yêu cầu của đồ: cấp quy đổi trùng sinh × 100 + cấp, kể cả món yêu cầu dưới 100 (chủ dự án 01/01/2027: trùng sinh về cấp 10
+        /// không khóa lại đồ cũ, món cấp 90 thì trùng sinh 1 cấp 10 vẫn mặc được). Cổng cấp của tính năng vẫn xét cấp hiện tại
+        /// </summary>
+        public static double EquipLvl(Char c) => c.Rebirth * 100 + c.Lvl;
+        /// <summary>Đủ cấp yêu cầu need của đồ (EquipLvl); need từ 100 trở lên là cấp quy đổi JX2 (590 là trùng sinh 5 cấp 90)</summary>
+        public static bool EquipLvlOk(Char c, double need) => EquipLvl(c) >= need;
+        /// <summary>
         /// Vũ khí hợp phái (chủ dự án 24/12/2026: "mỗi phái chỉ được đeo đúng vũ khí của phái đó"): Tân Thủ dùng mọi loại; đã vào phái thì
         /// chỉ loại của nhánh (WeaponTypesOf), ví dụ Cái Bang Tĩnh Y và Thiếu Lâm Võ Tông chỉ đeo bao tay. Món không phải vũ khí, vũ khí
         /// chưa có loại (đồ cũ) thì coi là hợp. Không tạo object (calcStats gọi qua InactiveWhy)
@@ -308,12 +315,12 @@ namespace LacKiem.Sim
                 return "Không thể đeo vũ khí này: " + Skills.SECTS[c.Sect].Name + (b != null ? " " + b.Name : "") + " chỉ dùng " + WeaponTypeNames(c) + ".";
             }
             // Kim Xà xét cấp theo bảng riêng (Data/KimXa), kể cả khi chưa nạp bảng mẫu JX2
-            var kx = KimXa.Piece(it?.T); if (kx != null && !KimXa.LvlOk(kx.Lvl, c.Lvl, c.Rebirth)) return KimXa.LvlWhy(kx.Lvl);
+            var kx = KimXa.Piece(it?.T); if (kx != null && !EquipLvlOk(c, kx.Lvl)) return KimXa.LvlWhy(kx.Lvl);
             // Văn Sức mặc từ cấp VanSuc.REQ_LVL (Data/VanSuc), kể cả khi chưa nạp bảng mẫu JX2
-            if (VanSuc.Is(it) && c.Lvl < VanSuc.REQ_LVL) return "Cần đạt cấp " + Js.Grp(VanSuc.REQ_LVL) + ".";
+            if (VanSuc.Is(it) && !EquipLvlOk(c, VanSuc.REQ_LVL)) return "Cần đạt cấp " + Js.Grp(VanSuc.REQ_LVL) + ".";
             var t = Jx2Items.Get(it?.T); if (t == null) return null;
-            // Cấp từ 100 trở lên là cấp quy đổi của JX2 (590 là trùng sinh 5 cấp 90), xét như Kim Xà; huyệt Kiến Li giảm cấp yêu cầu
-            if (kx == null && !KimXa.LvlOk(t.Lvl - KinhMach.SumOf(c, KinhMach.M_EQUIP_NEED), c.Lvl, c.Rebirth)) return KimXa.LvlWhy(t.Lvl);
+            // Cấp xét theo cấp quy đổi (EquipLvl; cấp từ 100 trở lên là cấp quy đổi của JX2, 590 là trùng sinh 5 cấp 90); huyệt Kiến Li giảm cấp yêu cầu
+            if (kx == null && !EquipLvlOk(c, t.Lvl - KinhMach.SumOf(c, KinhMach.M_EQUIP_NEED))) return KimXa.LvlWhy(t.Lvl);
             bool nu = c.Gender == "nu";
             if (t.Sex == 1 && nu) return "Chỉ nam mặc được.";
             if (t.Sex == 2 && !nu) return "Chỉ nữ mặc được.";
@@ -391,13 +398,14 @@ namespace LacKiem.Sim
                 Add(REQ_WEAPON, "Loại vũ khí", ok ? wn : wn + ", " + Skills.SECTS[c.Sect].Name + (b != null ? " " + b.Name : "") + " chỉ dùng " + WeaponTypeNames(c), ok);
             }
             var kx = KimXa.Piece(it.T); var t = Jx2Items.Get(it.T); bool vs = VanSuc.Is(it);
-            // Cấp: Kim Xà theo bảng riêng; Văn Sức từ VanSuc.REQ_LVL; món JX2 theo mẫu, huyệt Kiến Li của kinh mạch giảm cấp yêu cầu
-            if (kx != null) Add(REQ_LVL, "Cấp yêu cầu", LvlText(kx.Lvl), KimXa.LvlOk(kx.Lvl, c.Lvl, c.Rebirth));
+            // Cấp (theo cấp quy đổi EquipLvl): Kim Xà theo bảng riêng; Văn Sức từ VanSuc.REQ_LVL; món JX2 theo mẫu, huyệt Kiến Li của kinh mạch
+            // giảm cấp yêu cầu
+            if (kx != null) Add(REQ_LVL, "Cấp yêu cầu", LvlText(kx.Lvl), EquipLvlOk(c, kx.Lvl));
             else if (t != null || vs)
             {
                 double red = t != null ? KinhMach.SumOf(c, KinhMach.M_EQUIP_NEED) : 0, need = t != null ? t.Lvl - red : 0;
-                bool ok = t == null || KimXa.LvlOk(need, c.Lvl, c.Rebirth);
-                if (vs) { ok = ok && c.Lvl >= VanSuc.REQ_LVL; if (VanSuc.REQ_LVL > need) { need = VanSuc.REQ_LVL; red = 0; } }
+                bool ok = t == null || EquipLvlOk(c, need);
+                if (vs) { ok = ok && EquipLvlOk(c, VanSuc.REQ_LVL); if (VanSuc.REQ_LVL > need) { need = VanSuc.REQ_LVL; red = 0; } }
                 Add(REQ_LVL, "Cấp yêu cầu", LvlText(need) + (red > 0 ? $" (kinh mạch giảm {Js.Grp(red)})" : ""), ok);
             }
             if (t == null) return r;

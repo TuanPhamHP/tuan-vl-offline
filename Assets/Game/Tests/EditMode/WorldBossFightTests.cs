@@ -229,7 +229,7 @@ namespace LacKiem.Tests
             // cùng phần trăm một cấp (docs/thiet-ke/kinh-nghiem-cap-jx2.md mục 6)
             Assert.AreEqual(MatThatGen.JX2_NEED[90], WorldBoss.JX2_NEED_90);
             foreach (double lv in new double[] { 70, 79, 90, 99 }) Assert.AreEqual(WorldBoss.JX2_KILL_XP, WorldBoss.Xp(WorldBoss.JX2_KILL_XP, lv, 0), "cấp " + lv);
-            Assert.AreEqual(Js.Round(WorldBoss.JX2_KILL_XP * World.REBIRTH_XP), WorldBoss.Xp(WorldBoss.JX2_KILL_XP, 85, 1));
+            Assert.AreEqual(Js.Round(WorldBoss.JX2_KILL_XP * World.RebirthXpK(1)), WorldBoss.Xp(WorldBoss.JX2_KILL_XP, 85, 1));
             Assert.AreEqual(Js.Round(8000000 / WorldBoss.JX2_NEED_90 * World.XpNeed(60, 0)), WorldBoss.Xp(WorldBoss.JX2_KILL_XP, 60, 0), "dưới 70 theo mốc cấp 90");
         }
 

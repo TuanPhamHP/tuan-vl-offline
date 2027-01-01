@@ -33,7 +33,7 @@ Kết quả đo ở mục 7.
 - **Cấp 60 đến 100:** mỗi cấp tốn thêm khoảng 2,4% thời gian so với cấp trước (`XP_SLOPE[0]`), cộng phần tăng theo kinh nghiệm quái cùng cấp. Đây là đoạn chương 2, nhiệm vụ dày.
 - **Cấp 100 đến 125:** mỗi cấp tốn thêm khoảng 7,2% (`XP_SLOPE[1]`). Đây là đoạn cày cuối, khoảng 5 tuần; tháp vô tận, trùng sinh, ba cửa hàng sẽ là việc chính ở đây.
 - Sau cấp 60 là ước tính theo giả định tốc độ hạ quái giữ như cấp 60. Khi có map chương 2 thì đo lại bằng sim và chỉnh hai hệ số dốc.
-- Sau trùng sinh nhân `REBIRTH_XP` (0,6) như cũ.
+- Sau trùng sinh nhân `World.RebirthXpK(n)` = 1 + 0,2 × số lần trùng sinh: lần 1 gấp 1,2, lần 2 gấp 1,4, lần 5 gấp 2, không trần (chủ dự án chốt 01/01/2027; trước đó mọi lần đều nhân 0,6).
 - **Từ 28/12/2026 cấp 70 tới 99 lấy đúng số server JX2** (`settings/uplevel.txt`, bảng `XpJx2`), cấp trên 99 giữ dáng cũ neo ở số cấp 99; gạch đầu dòng cấp 60 đến 100 ở trên chỉ còn đúng cho cấp 60 đến 69, gạch cấp 100 đến 125 còn đúng về tỉ lệ giữa các cấp nhưng số đã nâng theo mốc server. Kinh nghiệm hạ quái từ cấp 70 cũng theo `settings/npcs.txt` của server. Chi tiết ở [kinh-nghiem-cap-jx2.md](kinh-nghiem-cap-jx2.md).
 
 ## 4. Chuỗi nhiệm vụ chương 1: 26 hồi

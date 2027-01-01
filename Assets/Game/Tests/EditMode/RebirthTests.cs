@@ -55,7 +55,15 @@ namespace LacKiem.Tests
                 if (l == 97 || l == 98) Assert.AreEqual(World.XpNeed(96), World.XpNeed(l), $"cấp {l} bằng cấp 96 như server");
                 else Assert.IsTrue(World.XpNeed(l) > World.XpNeed(l - 1), $"xpNeed không tăng ở cấp {l}");
             }
-            Assert.IsTrue(World.XpNeed(80, 1) < World.XpNeed(80, 0), "sau trùng sinh không cần ít kinh nghiệm hơn");
+            // Chủ dự án chốt 01/01/2027: mỗi lần trùng sinh thêm 0,2 lần số chưa trùng sinh (lần 1 gấp 1,2, lần 2 gấp 1,4, lần 5 gấp 2), không trần
+            foreach (double l in new double[] { 10, 50, 80, 90, 124 })
+            {
+                // XpNeed làm tròn sau khi nhân hệ số, nên lệch số đã làm tròn nhân hệ số tối đa 1
+                Assert.AreEqual(World.XpNeed(l) * 1.2, World.XpNeed(l, 1), 1, $"cấp {l} trùng sinh 1");
+                Assert.AreEqual(World.XpNeed(l) * 1.4, World.XpNeed(l, 2), 1, $"cấp {l} trùng sinh 2");
+                Assert.AreEqual(World.XpNeed(l) * 2, World.XpNeed(l, 5), 1, $"cấp {l} trùng sinh 5");
+                for (double n = 1; n <= 20; n++) Assert.Greater(World.XpNeed(l, n), World.XpNeed(l, n - 1), $"cấp {l}: trùng sinh {n} cần nhiều hơn lần trước");
+            }
         }
 
         [Test]
@@ -68,7 +76,7 @@ namespace LacKiem.Tests
             {
                 Assert.AreEqual(MatThatGen.JX2_NEED[l], XpJx2.NEED[l - XpJx2.FROM], $"bảng XpJx2 lệch uplevel.txt ở cấp {l}");
                 Assert.AreEqual(MatThatGen.JX2_NEED[l], World.XpNeed(l), $"cấp {l}");
-                Assert.AreEqual(Js.Round(MatThatGen.JX2_NEED[l] * World.REBIRTH_XP), World.XpNeed(l, 1), $"cấp {l} sau trùng sinh");
+                Assert.AreEqual(Js.Round(MatThatGen.JX2_NEED[l] * World.RebirthXpK(1)), World.XpNeed(l, 1), $"cấp {l} sau trùng sinh");
             }
             Assert.AreEqual(12710867, World.XpNeed(70)); Assert.AreEqual(169047146, World.XpNeed(79)); Assert.AreEqual(857601585, World.XpNeed(90));
             Assert.AreEqual(2000000000, World.XpNeed(99));

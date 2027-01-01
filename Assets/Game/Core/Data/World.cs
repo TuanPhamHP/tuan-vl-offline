@@ -129,12 +129,18 @@ namespace LacKiem.Data
         /// Nhịp lên cấp (docs/thiet-ke/nhip-do.md, chốt 15/12/2026 với 8 giờ auto mỗi ngày): cấp 60 khoảng 56 giờ, cấp 100 khoảng
         /// 170 giờ (hết nhiệm vụ), cấp 125 lần đầu khoảng 480 giờ. Tới cấp 60 nhân đường cong gốc theo XP_MUL (nội suy theo cấp, đo bằng sim);
         /// sau 60 mỗi cấp tốn thêm XP_SLOPE[0] tới cấp XP_KNEE rồi XP_SLOPE[1], và tăng theo kinh nghiệm quái cùng cấp.
-        /// Phần sau cấp 60 là ước tính, chỉnh khi có map chương 2. Sau trùng sinh nhân REBIRTH_XP. Từ 28/12/2026 cấp 70 tới 99 thay bằng số
+        /// Phần sau cấp 60 là ước tính, chỉnh khi có map chương 2. Sau trùng sinh nhân RebirthXpK. Từ 28/12/2026 cấp 70 tới 99 thay bằng số
         /// server JX2 (XpJx2), các hệ số ở đây chỉ còn quyết định cấp dưới 70 và dáng của cấp trên 99.
         /// </summary>
         public static readonly double[][] XP_MUL = { new double[] { 1, 9 }, new double[] { 5, 10.5 }, new double[] { 15, 24.5 }, new double[] { 25, 19 }, new double[] { 35, 19 }, new double[] { 45, 13.5 }, new double[] { 55, 9.5 }, new double[] { 60, 8.4 } };
         public static readonly double[] XP_SLOPE = { 0.024, 0.072 };
-        public const double XP_KNEE = 100, REBIRTH_XP = 0.6;
+        public const double XP_KNEE = 100;
+        /// <summary>
+        /// Kinh nghiệm lên cấp sau trùng sinh: mỗi lần trùng sinh thêm REBIRTH_XP_STEP lần số chưa trùng sinh (chủ dự án chốt 01/01/2027: lần 1 gấp
+        /// 1,2, lần 2 gấp 1,4, lần 3 gấp 1,6, không trần; trước đó mọi lần đều nhân 0,6)
+        /// </summary>
+        public const double REBIRTH_XP_STEP = 0.2;
+        public static double RebirthXpK(double rebirth) => 1 + REBIRTH_XP_STEP * Math.Max(0, rebirth);
         static double XpMul(double l)
         {
             for (int i = 1; i < XP_MUL.Length; i++)
@@ -150,9 +156,9 @@ namespace LacKiem.Data
             l <= 60 ? XpLow(l) : XpLow(60) * (MobXp(l) / MobXp(60)) * JsMath.Exp(XP_SLOPE[0] * (Math.Min(l, XP_KNEE) - 60) + XP_SLOPE[1] * Math.Max(0, l - XP_KNEE));
         /// <summary>
         /// Kinh nghiệm để qua cấp l. Cấp 70 tới 99 theo uplevel.txt của server JX2 (XpJx2, chủ dự án 28/12/2026), dưới 70 giữ đường cong cũ,
-        /// trên 99 giữ dáng cũ neo ở số server của cấp 99 (docs/thiet-ke/kinh-nghiem-cap-jx2.md). Sau trùng sinh nhân REBIRTH_XP như cũ [Đ]
+        /// trên 99 giữ dáng cũ neo ở số server của cấp 99 (docs/thiet-ke/kinh-nghiem-cap-jx2.md). Sau trùng sinh nhân RebirthXpK
         /// </summary>
-        public static double XpNeed(double l, double rebirth = 0) => Js.Round(XpJx2.Apply(l, x => XpOld(x)) * (rebirth > 0 ? REBIRTH_XP : 1));
+        public static double XpNeed(double l, double rebirth = 0) => Js.Round(XpJx2.Apply(l, x => XpOld(x)) * RebirthXpK(rebirth));
         /// <summary>
         /// Độ cứng của quái (tăng 15/12/2026 vì quái cũ chết sau 2 giây, người chơi gần như không phải uống thuốc).
         /// Máu và công nhân thêm, giữ như cũ tới cấp `from`, tăng dần tới đủ ở cấp `full`, để Tân Thủ không bị đuối.

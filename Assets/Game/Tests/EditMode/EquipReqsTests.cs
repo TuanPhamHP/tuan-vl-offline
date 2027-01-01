@@ -88,6 +88,10 @@ namespace LacKiem.Tests
             Assert.AreEqual("Chỉ Dương Gia Cung Kỵ dùng được.", Chars.EquipWhy(Ch("ngami", "jx8", "nu", 68), Of(T("101_1853"))));
             // Trùng sinh 5 cấp 90 thì Khởi Phượng Chương đủ
             Assert.IsTrue(R(Chars.EquipReqs(Ch("duonggia", "jx18", "nam", 90, 5), Of(T("153_34"))), Chars.REQ_LVL).Ok);
+            // Chủ dự án 01/01/2027: cấp yêu cầu của đồ xét cấp quy đổi, trùng sinh về cấp 10 vẫn mặc lại được mão cấp 80 (trùng sinh 1 cấp 10 là 110)
+            var ts1 = Ch("duonggia", "jx18", "nam", 10, 1);
+            Assert.IsTrue(R(Chars.EquipReqs(ts1, Of(T("103_95"))), Chars.REQ_LVL).Ok); Assert.IsNull(Chars.EquipWhy(ts1, Of(T("103_95"))));
+            Assert.IsFalse(R(Chars.EquipReqs(ts1, Of(T("153_34"))), Chars.REQ_LVL).Ok, "trùng sinh 1 cấp 10 chưa tới trùng sinh 5 cấp 90");
             // Vũ khí sai loại: dòng loại vũ khí đỏ kèm loại phái dùng được
             var bow = Jx2Items.ALL.First(x => x.Slot == "weapon" && x.WType == "bow" && x.Branch == null && x.Sex == 0 && x.Line == null && x.Lvl <= 60);
             var wv = R(Chars.EquipReqs(Ch("vodang", "daogia", "nam", 68), Of(bow)), Chars.REQ_WEAPON);

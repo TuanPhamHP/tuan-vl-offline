@@ -196,7 +196,7 @@ namespace LacKiem.Tests
             {
                 foreach (bool held in new[] { false, true })
                 {
-                    var g = Vkt(); if (held) g.C.Mats[BaPhe.K_HELD] = 315;
+                    var g = Vkt(run); if (held) g.C.Mats[BaPhe.K_HELD] = 315;
                     g.Dungeon.Stage = 3; var v = OpenStage(g);
                     foreach (var key in VanKiemTrung.DIEP)
                     {
@@ -214,11 +214,17 @@ namespace LacKiem.Tests
             }
             Assert.Greater(got, 0, "50% mỗi lần hạ");
         }
-        static Game Vkt()
+        /// <summary>
+        /// Nhân vật trùng sinh 7 cấp 90 vào Vạn Kiếm Trũng thường với đội 4 người. reform lần thay một đồng đội: RNG phụ như BpRng lấy hạt theo số
+        /// hiệu đối tượng lúc dùng lần đầu, nên vòng thử lại của test rơi đồ phải có số hiệu khác nhau mới ra kết quả khác nhau
+        /// </summary>
+        static Game Vkt(int reform = 0)
         {
             var c = Chars.SimChar("Thử", BotConfig.DefaultBot()); var g = new Game(c, 3);
             Assert.IsTrue(g.TestBoost("vodang")); c.Lvl = 90; c.Rebirth = 7; c.Stat.Time = 3600 * 1000; g.Refresh();
-            g.Enter(VanKiemTrungGen.TOWN, new Pt(VanKiemTrungGen.HTQ[0] + 1, VanKiemTrungGen.HTQ[1])); g.FormParty(4, VanKiemTrung.ROLE); g.Tick(DT); g.Events.Clear();
+            g.Enter(VanKiemTrungGen.TOWN, new Pt(VanKiemTrungGen.HTQ[0] + 1, VanKiemTrungGen.HTQ[1])); g.FormParty(4, VanKiemTrung.ROLE);
+            for (int i = 0; i < reform && g.Allies.Count > 0; i++) { g.KickAlly(g.Allies[g.Allies.Count - 1].Id); g.FormParty(4, VanKiemTrung.ROLE); }
+            g.Tick(DT); g.Events.Clear();
             Assert.IsTrue(g.EnterVkt(VanKiemTrung.NORMAL), g.VktWhy(VanKiemTrung.NORMAL)); g.Events.Clear(); return g;
         }
         static VktState OpenStage(Game g)

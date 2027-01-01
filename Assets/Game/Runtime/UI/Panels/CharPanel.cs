@@ -1032,7 +1032,7 @@ namespace LacKiem.Runtime.UI
             var sd = n >= VanSuc.SuitNeed && suit > 0 ? VanSuc.Suit(suit) : null;
             var hd = Row(); hd.style.flexShrink = 0; hd.style.marginBottom = desk ? 5 : 3;
             hd.Add(Lbl("Văn Sức", fs + 1, Theme.Cur.Ac, true));
-            string info = n == 0 && c.Lvl < VanSuc.REQ_LVL ? $"mở từ cấp {Fmt.Num(VanSuc.REQ_LVL)}" : $"{n}/{VanSuc.SLOTS.Length}" + (sd != null ? " · bộ " + sd.Name : "");
+            string info = n == 0 && !Chars.EquipLvlOk(c, VanSuc.REQ_LVL) ? $"mở từ cấp {Fmt.Num(VanSuc.REQ_LVL)}" : $"{n}/{VanSuc.SLOTS.Length}" + (sd != null ? " · bộ " + sd.Name : "");
             var il = Lbl(info, fs - 1, sd != null ? Theme.SETC : Theme.TX3); il.style.marginLeft = 5; il.style.flexGrow = 1; il.style.flexShrink = 1; il.style.minWidth = 0;
             il.style.whiteSpace = WhiteSpace.NoWrap; il.style.overflow = Overflow.Hidden; hd.Add(il);
             var la = Lbl("công", fs - 1, VS_ATK); la.style.flexShrink = 0; hd.Add(la);
@@ -1048,7 +1048,7 @@ namespace LacKiem.Runtime.UI
                 w.Add(GearUi.SlotCell(g, k, it, sel == k, () =>
                 {
                     Msg = null; Note = null;
-                    if (it == null) Note = c.Lvl < VanSuc.REQ_LVL ? $"Văn Sức mở từ cấp {Fmt.Num(VanSuc.REQ_LVL)}." : "Ô Văn Sức còn trống: nhận khắc bản ở Bách Hiểu Sinh (Đại Lý phủ), mở trong hành trang rồi mặc vào.";
+                    if (it == null) Note = !Chars.EquipLvlOk(c, VanSuc.REQ_LVL) ? $"Văn Sức mở từ cấp {Fmt.Num(VanSuc.REQ_LVL)}." : "Ô Văn Sức còn trống: nhận khắc bản ở Bách Hiểu Sinh (Đại Lý phủ), mở trong hành trang rồi mặc vào.";
                     else sel = sel == k ? null : k;
                     Host.Refresh();
                 }, cell, VS_SHORT[i], desk ? 10 : col ? 7 : 9));

@@ -24,7 +24,7 @@ Code: bảng `Assets/Game/Core/Data/XpJx2.cs`, hàm `World.XpNeed` và bản sao
 - **[Đ] Cấp 99** lấy dòng cấp 100 (2.000.000.000): server không cho lên 100 nên dòng này chỉ là trần, nhưng game có cấp tới 125 nên cần một số để qua 99.
 - **[Đ] Cấp 96, 97, 98** cùng 1.950.000.000 như server (dòng 97, 98, 99 bằng nhau). Test đường cong cho hai cấp này bằng cấp 96, mọi cấp khác vẫn phải tăng ngặt.
 - **[Đ] Cấp 100 tới 125**: server không có số. Giữ tỉ lệ giữa các cấp của đường cong cũ và neo ở cấp 99, tức `XpNeed(L) = 2.000.000.000 × cũ(L) / cũ(99)`; cấp 100 hơn cấp 99 khoảng 4%, cấp 124 gấp khoảng 8,3 lần cấp 99. Mọi cấp trên 99 vì thế gấp khoảng 270 lần số cũ.
-- **[Đ] Trùng sinh** giữ cách tính cũ: nhân `REBIRTH_XP` (0,6) lên số mới. Cột chuyển sinh của server thuộc luật khác hẳn: chuyển sinh n đòi nhiều hơn chưa chuyển sinh (cấp 80 chuyển sinh 1 là 300.000.000), có cột `ExpAdd` khác 0 ở cấp cao và số không tăng đều (chuyển sinh 2 cấp 83 là 2.000.000.000, cấp 84 là 500.000.000 kèm `ExpAdd` 1), còn trùng sinh của game là từ cấp 125 về cấp 10 (`Economy.REBIRTH_LEVEL`, `REBIRTH_START`). Ghép cột server vào luật đó sẽ làm lệch cả hệ trùng sinh, nên chưa làm.
+- **Trùng sinh** nhân `World.RebirthXpK(n)` = 1 + 0,2 × số lần trùng sinh lên số mới (chủ dự án chốt 01/01/2027, thay hệ số 0,6 cũ của agent): mỗi lần trùng sinh cần nhiều kinh nghiệm hơn lần trước, lần 1 gấp 1,2, lần 2 gấp 1,4, không trần. Cột chuyển sinh của server thuộc luật khác hẳn: chuyển sinh n đòi nhiều hơn chưa chuyển sinh (cấp 80 chuyển sinh 1 là 300.000.000), có cột `ExpAdd` khác 0 ở cấp cao và số không tăng đều (chuyển sinh 2 cấp 83 là 2.000.000.000, cấp 84 là 500.000.000 kèm `ExpAdd` 1), còn trùng sinh của game là từ cấp 125 về cấp 10 (`Economy.REBIRTH_LEVEL`, `REBIRTH_START`). Ghép cột server vào luật đó sẽ làm lệch cả hệ trùng sinh, nên chưa làm.
 
 ## 3. Bảng cũ và mới
 
@@ -93,7 +93,7 @@ Hệ số × 2 của thưởng nhiệm vụ: không phải hệ số game tự n
 
 Server tính kinh nghiệm để qua cấp L bằng dòng cấp L + 1 của `uplevel.txt` (mục 1). Trước 28/12/2026 hai bộ quy đổi đọc dòng cấp L, lệch một dòng.
 
-- `MatThat.Xp` (cùng phần trăm một cấp ở cấp hiện tại): nay lấy `MatThatGen.JX2_NEED[L]`, tức dòng cấp L + 1, ở mọi cấp 1 tới 99. Vì `World.XpNeed` ở cấp 70 tới 99 đã là số server, người chưa trùng sinh ở dải này nhận đúng số JX2 như server; người đã trùng sinh nhận 0,6 lần, cùng phần trăm một cấp. Dưới 70 thưởng giảm theo tỉ lệ dòng L trên dòng L + 1, khoảng 11 tới 15% ở cấp 20 tới 69, vì trước đó số chia nhỏ hơn số đúng.
+- `MatThat.Xp` (cùng phần trăm một cấp ở cấp hiện tại): nay lấy `MatThatGen.JX2_NEED[L]`, tức dòng cấp L + 1, ở mọi cấp 1 tới 99. Vì `World.XpNeed` ở cấp 70 tới 99 đã là số server, người chưa trùng sinh ở dải này nhận đúng số JX2 như server; người đã trùng sinh nhận theo `World.RebirthXpK` (lần 1 gấp 1,2), cùng phần trăm một cấp. Dưới 70 thưởng giảm theo tỉ lệ dòng L trên dòng L + 1, khoảng 11 tới 15% ở cấp 20 tới 69, vì trước đó số chia nhỏ hơn số đúng.
 - `WorldBoss.Xp`: `JX2_NEED_90` đổi từ 745.740.509 (dòng cấp 90) sang 857.601.585 (dòng cấp 91). **[Đ]** Ở cấp 70 tới 99 hàm lấy kinh nghiệm lên cấp JX2 của chính cấp người chơi (`XpJx2.NEED`) thay vì mốc cấp 90, nên ở dải này cũng nhận đúng số JX2 như server; trước đó cấp 80 chỉ nhận 0,26 lần, cấp 99 nhận 2,68 lần. Cấp dưới 70 và trên 99 vẫn theo mốc cấp 90 như thiết kế cũ, thưởng giảm 13% vì mốc đúng lớn hơn.
 - Hạ boss thế giới 8 triệu ở cấp 90 là 0,93% một cấp (trước ghi 1,07%).
 
