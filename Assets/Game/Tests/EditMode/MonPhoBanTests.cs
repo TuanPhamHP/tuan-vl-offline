@@ -62,6 +62,11 @@ namespace LacKiem.Tests
             Give(g, MonPhoBan.NHAN_SAM_VN, 2); double xp = c.Xp, lv = c.Lvl; Assert.IsTrue(g.UseGoods(MonPhoBan.NHAN_SAM_VN)); Assert.IsTrue(c.Lvl > lv || c.Xp > xp);
             c.Mats[MonPhoBan.K_NHAN_SAM_N] = 200; StringAssert.Contains("Tháng này", g.UseGoodsWhy(MonPhoBan.NHAN_SAM_VN));
             c.Lvl = 50; c.Mats[MonPhoBan.K_NHAN_SAM_N] = 0; StringAssert.Contains("Cấp 60", g.UseGoodsWhy(MonPhoBan.NHAN_SAM_VN)); c.Lvl = 80;
+            // Nhân Sâm (Vô) (quà 8.000 bánh A, B của Sự kiện tháng): mỗi viên 1 tỉ kinh nghiệm, cấp tối đa thì không dùng
+            Give(g, MonPhoBan.NHAN_SAM_VO, 2); lv = c.Lvl;
+            Assert.IsTrue(g.UseGoods(MonPhoBan.NHAN_SAM_VO), g.UseGoodsWhy(MonPhoBan.NHAN_SAM_VO)); Assert.Greater(c.Lvl, lv, "1 tỉ kinh nghiệm qua cấp 80");
+            Assert.AreEqual(1, Have(g, MonPhoBan.NHAN_SAM_VO), 1e-9); StringAssert.Contains("1.000.000.000", Shops.UseLine(MonPhoBan.NHAN_SAM_VO, false));
+            double lvS = c.Lvl; c.Lvl = World.LEVEL_MAX; StringAssert.Contains("cấp tối đa", g.UseGoodsWhy(MonPhoBan.NHAN_SAM_VO)); c.Lvl = lvS;
             // Mảnh Thiên Môn: 200 mảnh ghép 1 Thiên Môn Kim Lệnh
             Give(g, MonPhoBan.MANH_THIEN_MON, 199); StringAssert.Contains("200", g.UseGoodsWhy(MonPhoBan.MANH_THIEN_MON));
             Give(g, MonPhoBan.MANH_THIEN_MON, 200); double k0 = Have(g, TrangBiBo.KIM); Assert.IsTrue(g.UseGoods(MonPhoBan.MANH_THIEN_MON));

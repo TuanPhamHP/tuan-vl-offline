@@ -37,7 +37,7 @@ namespace LacKiem.Runtime
             bool cOpen = uA >= SuKienThang.REQ_USE && uB >= SuKienThang.REQ_USE;
             double mkAB = lvlOk ? Math.Floor(Math.Min(Math.Min(m1 / SuKienThang.EX_M1, m2 / SuKienThang.EX_M2), tdn / SuKienThang.EX_TDN)) : 0;
             double mkC = lvlOk ? Math.Floor(Math.Min(Math.Min(cA, cB), m3 / SuKienThang.EX_M3)) : 0;
-            double useNow = lvlOk ? Math.Min(cA, SuKienThang.MAX_USE - uA) + Math.Min(cB, SuKienThang.MAX_USE - uB) + (cOpen ? Math.Min(cC, SuKienThang.MAX_USE - uC) : 0) : 0;
+            double useNow = lvlOk ? Math.Min(cA, SuKienThang.MAX_AB - uA) + Math.Min(cB, SuKienThang.MAX_AB - uB) + (cOpen ? Math.Min(cC, SuKienThang.MAX_C - uC) : 0) : 0;
             var badge = new[] { (int)box, (int)(mkAB + mkC), (int)Math.Max(0, useNow), gifts };
             // Mở tấm: ô đầu tiên có số đỏ theo thứ tự Quà mốc, Mở hộp, Đổi bánh, Dùng bánh; không có thì Mở hộp
             if (sktZone < 0)
@@ -136,24 +136,24 @@ namespace LacKiem.Runtime
             bool cOpen = g.SktUsed(0) >= SuKienThang.REQ_USE && g.SktUsed(1) >= SuKienThang.REQ_USE;
             for (int k = 0; k < 3; k++)
             {
-                double used = g.SktUsed(k); bool locked = k == 2 && !cOpen;
+                double used = g.SktUsed(k), cap = SuKienThang.MaxUse(k); bool locked = k == 2 && !cOpen;
                 var col = new VisualElement { pickingMode = PickingMode.Ignore }; col.style.flexGrow = 1; col.style.flexBasis = 0; col.style.minWidth = 0;
                 if (!doc && k > 0) col.style.marginLeft = 18; if (doc && k > 0) col.style.marginTop = 8;
                 var top = RowOf(); top.Add(SktPic(mo.Cake(k + 1), 44, locked));
                 var nm = Ui.Lbl(mo.Items[3 + k].Name, 14, "#f6ead0", true); nm.style.marginLeft = 8; nm.style.flexShrink = 1; nm.style.flexGrow = 1; nm.style.overflow = Overflow.Hidden; top.Add(nm);
-                top.Add(Ui.Lbl(narrow ? Fmt.Num(used) : $"{Fmt.Num(used)}/{Fmt.Num(SuKienThang.MAX_USE)}", 14, "#ffe6a8", true));
+                top.Add(Ui.Lbl(narrow ? Fmt.Num(used) : $"{Fmt.Num(used)}/{Fmt.Num(cap)}", 14, "#ffe6a8", true));
                 col.Add(top);
-                // Thanh: dài bằng trần MAX_USE, vạch trắng ở mốc (A, B: mốc quà GIFT_AT; C: mỗi mốc), qua mốc thì vạch xanh
+                // Thanh: dài bằng trần của loại bánh (SuKienThang.MaxUse), vạch trắng ở mốc (A, B: mốc quà GIFT_AT; C: mỗi mốc), qua mốc thì vạch xanh
                 var bar = new VisualElement { pickingMode = PickingMode.Ignore }; bar.style.height = 9; bar.style.marginTop = 6; bar.style.backgroundColor = C("#0a0605"); Border(bar, "#5a4326", 1); Radius(bar, 3);
                 var fill = new VisualElement { pickingMode = PickingMode.Ignore }; fill.style.position = Position.Absolute; fill.style.left = 0; fill.style.top = 0; fill.style.bottom = 0;
-                fill.style.width = Length.Percent((float)(100 * Math.Min(1, used / SuKienThang.MAX_USE))); fill.style.backgroundColor = C("#d9a23a"); Radius(fill, 3); bar.Add(fill);
+                fill.style.width = Length.Percent((float)(100 * Math.Min(1, used / cap))); fill.style.backgroundColor = C("#d9a23a"); Radius(fill, 3); bar.Add(fill);
                 var marks = new List<double>();
                 if (k < 2) { for (int i = 0; i < SuKienThang.GIFTS.Length; i++) if (SuKienThang.GiftKind(i) == k) marks.Add(SuKienThang.GIFT_AT[i]); }
                 else foreach (var ms in SuKienThang.MILESTONES) if (!marks.Contains(ms.At)) marks.Add(ms.At);
                 foreach (var at in marks)
                 {
                     var v = new VisualElement { pickingMode = PickingMode.Ignore }; v.style.position = Position.Absolute; v.style.top = -2; v.style.bottom = -2; v.style.width = 2;
-                    v.style.left = Length.Percent((float)(100 * at / SuKienThang.MAX_USE)); v.style.backgroundColor = C(used >= at ? "#8fe07a" : "#ffffff"); bar.Add(v);
+                    v.style.left = Length.Percent((float)(100 * at / cap)); v.style.backgroundColor = C(used >= at ? "#8fe07a" : "#ffffff"); bar.Add(v);
                 }
                 col.Add(bar);
                 string small; bool green = false;
@@ -187,7 +187,7 @@ namespace LacKiem.Runtime
             if (needA > 0 && needB > 0) return string.Format(SuKienThangTalk.NEXT_LOCK_BOTH, Fmt.Num(needA), A, Fmt.Num(needB), B, Cn);
             if (needA > 0 || needB > 0) return string.Format(SuKienThangTalk.NEXT_LOCK_ONE, Fmt.Num(needA > 0 ? needA : needB), needA > 0 ? A : B, Cn);
             double uC = g.SktUsed(2);
-            if (uC >= SuKienThang.MAX_USE) return string.Format(SuKienThangTalk.NEXT_C_CAP, Fmt.Num(SuKienThang.MAX_USE), Cn);
+            if (uC >= SuKienThang.MAX_C) return string.Format(SuKienThangTalk.NEXT_C_CAP, Fmt.Num(SuKienThang.MAX_C), Cn);
             var nx = g.SktNextMilestone();
             if (nx != null) return string.Format(SuKienThangTalk.NEXT_MILESTONE, Fmt.Num(nx.Value.At - uC), Cn, SktMilestoneText(nx.Value.At));
             return string.Format(SuKienThangTalk.NEXT_NO_MILESTONE, Cn);
@@ -273,7 +273,7 @@ namespace LacKiem.Runtime
                 col.Add(btns);
                 string red = !lvlOk ? string.Format(SuKienThangTalk.USE_LVL, Fmt.Num(SuKienThang.LVL))
                     : locked ? string.Format(SuKienThangTalk.USE_LOCK, Fmt.Num(SuKienThang.REQ_USE), mo.Items[3].Name, mo.Items[4].Name)
-                    : g.SktUsed(k) >= SuKienThang.MAX_USE ? string.Format(SuKienThangTalk.USE_CAP, Fmt.Num(SuKienThang.MAX_USE))
+                    : g.SktUsed(k) >= SuKienThang.MaxUse(k) ? string.Format(SuKienThangTalk.USE_CAP, Fmt.Num(SuKienThang.MaxUse(k)))
                     : have <= 0 ? SuKienThangTalk.USE_NONE : null;
                 if (red != null) { var n = Note(red, true); n.style.unityTextAlign = doc ? TextAnchor.UpperLeft : TextAnchor.UpperCenter; col.Add(n); }
                 row.Add(col);
@@ -285,7 +285,7 @@ namespace LacKiem.Runtime
         void SktGiftZone(Game g, SktMonth mo, bool doc)
         {
             var sh = npcSheet;
-            // Quà dùng đủ 2.000, 5.000 bánh A, B: quà bằng tranh, dòng tình trạng, nút vàng Nhận quà / Đã nhận
+            // Quà dùng đủ 2.000, 5.000, 8.000 bánh A, B: quà bằng tranh, dòng tình trạng, nút vàng Nhận quà / Đã nhận
             var top = SktFrame();
             for (int i0 = 0; i0 < SuKienThang.GIFTS.Length; i0++)
             {

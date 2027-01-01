@@ -615,6 +615,7 @@ namespace LacKiem.Data
             if (id == WeaponKf.THIEN_THACH || id == WeaponKf.PHU) return "Vật liệu Kích hoạt vũ khí cấp 76 chưa giám định.";
             // Ma Đao Thạch: chuỗi LOC_KNIFE_STONE_NOTICE2 của client
             if (MonPhoBan.MdtLv(id) > 0) return "Trong phạm vi nhất định ngẫu nhiên điều chỉnh sức công kích vũ khí.";
+            if (id == MonPhoBan.NHAN_SAM_VO) return "Dùng: nhận " + Js.Grp(MonPhoBan.NHAN_SAM_VO_XP) + " kinh nghiệm.";
             if (id == TrangBiBoCt.TTTT || id == TrangBiBoCt.DINH_HON || id == TrangBiBoCt.XU || id == TrangBiBoCt.THIEN_QUAI) return "Nguyên liệu nâng đồ chiến trường ở Học trò Thợ rèn Lưu (Tương Dương).";
             if (id == TrangBiBoCt.PHI_YEN) return "Chế Thiên Quái Thạch ở Học trò Thợ rèn Lưu, nâng đồ Nguyên Soái. Tách đồ Tàng Kiếm ở Thợ rèn Lưu để có.";
             if (id == TrangBiBoCt.TINH_HOA) return "Đổi vũ khí Hỏa Phụng ở Hỏa Phụng Tử (Tuyền Châu).";

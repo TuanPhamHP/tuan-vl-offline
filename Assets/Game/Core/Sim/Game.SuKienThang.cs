@@ -147,7 +147,7 @@ namespace LacKiem.Sim
             var mo = SktNow;
             if (!SktLvlOk) return $"Cấp {Js.Grp(SuKienThang.LVL)} trở lên mới dùng được {mo.Items[3 + kind].Name}.";
             if (GoodsAll(mo.Cake(kind + 1)) < 1) return $"Không có {mo.Items[3 + kind].Name} trong hành trang.";
-            if (SktUsed(kind) >= SuKienThang.MAX_USE) return $"Tháng này đã dùng {Js.Grp(SuKienThang.MAX_USE)} {mo.Items[3 + kind].Name}.";
+            if (SktUsed(kind) >= SuKienThang.MaxUse(kind)) return $"Tháng này đã dùng {Js.Grp(SuKienThang.MaxUse(kind))} {mo.Items[3 + kind].Name}.";
             if (kind == 2 && (SktUsed(0) < SuKienThang.REQ_USE || SktUsed(1) < SuKienThang.REQ_USE))
                 return $"Cần dùng đủ {Js.Grp(SuKienThang.REQ_USE)} {mo.Items[3].Name} và {Js.Grp(SuKienThang.REQ_USE)} {mo.Items[4].Name} trước.";
             return null;
@@ -239,7 +239,7 @@ namespace LacKiem.Sim
             return null;
         }
 
-        /// <summary>Tháng này đã nhận quà i của SuKienThang.GIFTS chưa (0, 1: đủ 2.000 bánh A, B; 2, 3: đủ 5.000 bánh A, B)</summary>
+        /// <summary>Tháng này đã nhận quà i của SuKienThang.GIFTS chưa (0, 1: đủ 2.000 bánh A, B; 2, 3: đủ 5.000; 4, 5: đủ 8.000)</summary>
         public bool SktGiftTaken(int i) => C.Mats != null && i >= 0 && i < SuKienThang.GIFTS.Length && ((int)Math.Max(0, C.Mats[SuKienThang.K_GIFT]) & (1 << i)) != 0;
         /// <summary>Quà i đã đủ số bánh đã dùng và chưa nhận (không xét đứng gần Liên Chi)</summary>
         public bool SktGiftReady(int i) => i >= 0 && i < SuKienThang.GIFTS.Length && !SktGiftTaken(i) && SktUsed(SuKienThang.GiftKind(i)) >= SuKienThang.GIFT_AT[i];

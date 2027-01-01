@@ -65,7 +65,7 @@ namespace LacKiem.Runtime.UI
             r.Add(new InfoRow { Label = SuKienThangTalk.ROW_MONTH, Value = mo.Name, Small = SuKienThangTalk.CARD_SMALL[m] });
             r.Add(new InfoRow { Label = SuKienThangTalk.ROW_TIME, Value = string.Format(SuKienThangTalk.ROW_TIME_V, days, m), Small = SuKienThangTalk.ROW_TIME_S });
             var used = GearUi.El();
-            for (int k = 0; k < 3; k++) used.Add(Lbl($"{mo.Items[3 + k].Name} {Fmt.Num(g.SktUsed(k))}/{Fmt.Num(SuKienThang.MAX_USE)}", d.FText, "#e6eef0"));
+            for (int k = 0; k < 3; k++) used.Add(Lbl($"{mo.Items[3 + k].Name} {Fmt.Num(g.SktUsed(k))}/{Fmt.Num(SuKienThang.MaxUse(k))}", d.FText, "#e6eef0"));
             r.Add(new InfoRow { Label = SuKienThangTalk.ROW_USED, Extra = used, Small = Hud.SktNextLine(g, mo, SkLvlOk(g), false) });
             // Nhãn nguồn hộp: tên nguồn và số hộp mỗi lần (SRC_* nhân BOX_MUL)
             var chips = GearUi.El(); chips.style.flexDirection = FlexDirection.Row; chips.style.flexWrap = Wrap.Wrap;

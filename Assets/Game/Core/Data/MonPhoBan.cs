@@ -86,6 +86,12 @@ namespace LacKiem.Data
         /// <summary>Nhân Sâm Vạn Năm 2/1/30071: 5.000.000 kinh nghiệm JX2, từ cấp 60, tối đa 200 viên mỗi tháng (ginseng_item.lua dòng 14 tới 39)</summary>
         public const double NHAN_SAM_XP = 5000000, NHAN_SAM_LVL = 60, NHAN_SAM_MONTH = 200;
         public const string K_NHAN_SAM_THANG = "nsvn_thang", K_NHAN_SAM_N = "nsvn_n";
+        /// <summary>
+        /// Nhân Sâm (Vô): quà dùng đủ 8.000 bánh A, B của Sự kiện tháng (chủ dự án 01/01/2027, không có ở server): mỗi viên NHAN_SAM_VO_XP kinh
+        /// nghiệm cộng thẳng, không trần tháng; tranh mượn ô Nhân Sâm Vạn Năm của client, khung phẩm cao hơn một bậc
+        /// </summary>
+        public const string NHAN_SAM_VO = "nhan_sam_vo";
+        public const double NHAN_SAM_VO_XP = 1e9;
         /// <summary>Mảnh Thiên Cang 2/1/30390: 1 mảnh đổi 400.000 kinh nghiệm JX2, hay 999 mảnh ghép 1 Thiên Cang Lệnh báo toàn server (tiangangsuipian.lua dòng 19 tới 57)</summary>
         public const double THIEN_CANG_XP = 400000, THIEN_CANG_GHEP = 999;
         /// <summary>
@@ -160,6 +166,7 @@ namespace LacKiem.Data
             [MANH_THIEN_MON] = new GoodsLook { Name = "Mảnh Thiên Môn", Kind = "Thần bí", Desc = "Có thể ghép thành Thiên Môn Kim Lệnh.", Art = "jx2goods:133", Quality = 2 },
             [TUI_TIEN] = new GoodsLook { Name = "Túi tiền", Kind = "Thần bí", Desc = "Túi đựng tiền, mở ra nhận 9 vàng.", Art = "jx2goods:134", Quality = 2 },
             [NHAN_SAM_VN] = new GoodsLook { Name = "Nhân Sâm Vạn Năm", Kind = "Dược phẩm", Desc = "Giang hồ đồn rằng, ai sử dụng Nhân Sâm Vạn Năm sẽ được trường sinh bất lão.", Art = "jx2goods:135", Quality = 3 },
+            [NHAN_SAM_VO] = new GoodsLook { Name = "Nhân Sâm (Vô)", Kind = "Dược phẩm", Desc = "Tiền không mua được tất cả? Vậy đây là cái gì hả?", Art = "jx2goods:135", Quality = 4 },
             [MANH_THIEN_CANG] = new GoodsLook { Name = "Mảnh Thiên Cang", Kind = "Thần bí", Desc = "Có thể ghép thành Thiên Cang Lệnh, đổi các loại kỳ binh diệu khí.", Art = "jx2goods:136", Quality = 3 },
             [TT_LINH_THACH] = new GoodsLook { Name = "Thiên Thạch linh thạch", Kind = "Thần bí", Desc = "Có thể tăng cấp vũ khí đến một giới hạn nhất định. Trực tiếp tăng đến cấp 7, đến Thợ rèn Lưu để thao tác.", Art = "jx2goods:137", Quality = 3 },
             [BAO_THIEN_THACH] = new GoodsLook { Name = "Bao Thiên Thạch", Kind = "Thần bí", Desc = "Thiên Thạch lớn, chứa 100 Thiên Thạch.", Art = "jx2goods:138", Quality = 3 },

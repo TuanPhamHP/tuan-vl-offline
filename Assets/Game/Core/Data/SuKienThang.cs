@@ -48,8 +48,13 @@ namespace LacKiem.Data
         /// Cấp tham gia (GetBigLevel = trùng sinh × 100 + cấp). Server MONTHLY_EVENT_REQUIRE_LEVEL là 80; chủ dự án 26/12/2026 hạ xuống 50 [Đ]
         /// </summary>
         public const double LVL = 50;
-        /// <summary>Trần dùng mỗi loại bánh mỗi tháng (MONTHLY_EVENT_MAX_USE); bánh C mở khi đã dùng REQ_USE bánh A và REQ_USE bánh B; quà khi đủ GIFT_REQ</summary>
-        public const double MAX_USE = 5000, REQ_USE = 2000, GIFT_REQ = 2000;
+        /// <summary>
+        /// Trần dùng mỗi tháng: bánh A, B mỗi loại MAX_AB, bánh C MAX_C (MONTHLY_EVENT_MAX_USE của server là 5.000 mỗi loại; chủ dự án 01/01/2027
+        /// nâng bánh A, B lên 8.000); bánh C mở khi đã dùng REQ_USE bánh A và REQ_USE bánh B; quà khi đủ GIFT_REQ
+        /// </summary>
+        public const double MAX_AB = 8000, MAX_C = 5000, REQ_USE = 2000, GIFT_REQ = 2000;
+        /// <summary>Trần dùng trong tháng của bánh loại kind (0 A, 1 B, 2 C)</summary>
+        public static double MaxUse(int kind) => kind == 2 ? MAX_C : MAX_AB;
         /// <summary>
         /// Đổi bánh thường: 3 nguyên liệu 1, 3 nguyên liệu 2, 1 Tiêu Dao Ngọc ra một bánh A hay B (50%); bánh C: 1 A, 1 B, 6 nguyên liệu 3. Server
         /// cần 10, 10 nguyên liệu và 20 Tiêu Dao Ngọc, bánh C 20 nguyên liệu 3; chủ dự án 28/12/2026 hạ món mua bằng linh thạch xuống 1 mỗi bánh,
@@ -211,7 +216,8 @@ namespace LacKiem.Data
         /// GIFT_AT[i] cái. Chủ dự án đặt lại ngày 28/12/2026 (thay quà server): đủ 2.000 bánh A cho 500 danh vọng, 500 điểm sư môn, 500 vàng, 3.000
         /// điểm Phong Hoa, 100 triệu kinh nghiệm, 10 Quân Công Huy Hoàng; đủ 2.000 bánh B cho 1 Thiên Môn Kim Lệnh, 1 Thiên Cang Lệnh, 100 triệu kinh
         /// nghiệm. Ngày 31/12/2026 quà 2.000 mỗi loại thêm 2 tỉ kinh nghiệm (gộp vào dòng kinh nghiệm) và 100 Thái Dịch Hỗn Nguyên Công Đồ; thêm quà
-        /// 5.000 mỗi loại: 6 tỉ kinh nghiệm, 3 Quân Công Vinh Dự, 500 Thái Dịch Hỗn Nguyên Công Đồ
+        /// 5.000 mỗi loại: 6 tỉ kinh nghiệm, 3 Quân Công Vinh Dự, 500 Thái Dịch Hỗn Nguyên Công Đồ. Ngày 01/01/2027 thêm quà 8.000 mỗi loại (trần mới
+        /// của bánh A, B): 1 Lõi Luân Hồi, 15 Nhân Sâm (Vô), 50 Phiếu Đổi Ngoại Trang
         /// </summary>
         public static readonly SktAward[][] GIFTS =
         {
@@ -220,9 +226,11 @@ namespace LacKiem.Data
             new[] { new SktAward { Id = TrangBiBo.KIM }, new SktAward { Id = TrangBiBo.CANG }, new SktAward { Exp = 100e6 + 2e9 }, new SktAward { Id = ThaiDich.DO, N = 100 } },
             new[] { new SktAward { Exp = 6e9 }, new SktAward { Id = LatVat.QC_VD, N = 3 }, new SktAward { Id = ThaiDich.DO, N = 500 } },
             new[] { new SktAward { Exp = 6e9 }, new SktAward { Id = LatVat.QC_VD, N = 3 }, new SktAward { Id = ThaiDich.DO, N = 500 } },
+            new[] { new SktAward { Id = "loi_luan_hoi" }, new SktAward { Id = MonPhoBan.NHAN_SAM_VO, N = 15 }, new SktAward { Id = PhongHoa.PHIEU, N = 50 } },
+            new[] { new SktAward { Id = "loi_luan_hoi" }, new SktAward { Id = MonPhoBan.NHAN_SAM_VO, N = 15 }, new SktAward { Id = PhongHoa.PHIEU, N = 50 } },
         };
-        /// <summary>Mốc số bánh đã dùng của từng quà ở GIFTS</summary>
-        public static readonly double[] GIFT_AT = { GIFT_REQ, GIFT_REQ, MAX_USE, MAX_USE };
+        /// <summary>Mốc số bánh đã dùng của từng quà ở GIFTS (quà 5.000 là trần cũ của server, quà 8.000 là trần mới MAX_AB)</summary>
+        public static readonly double[] GIFT_AT = { GIFT_REQ, GIFT_REQ, 5000, 5000, MAX_AB, MAX_AB };
         /// <summary>Loại bánh của quà i ở GIFTS: 0 bánh A, 1 bánh B</summary>
         public static int GiftKind(int i) => i % 2;
 
@@ -286,7 +294,7 @@ namespace LacKiem.Data
             string sell = $" Bán cho tiệm được {Economy.Money(MAT_SELL)} một cái; sang tháng chưa bán thì bị thu hồi, không bù tiền.";
             if (i < 2) return when + $"Ở Liên Chi (Biện Kinh): {Js.Grp(EX_M1)} {m.Items[0].Name}, {Js.Grp(EX_M2)} {m.Items[1].Name} và {Js.Grp(EX_TDN)} {LOOKS[TDN].Name} đổi một bánh {m.Items[3].Name} hay {m.Items[4].Name}." + sell;
             if (i == 2) return when + $"Ở Liên Chi: 1 {m.Items[3].Name}, 1 {m.Items[4].Name} và {Js.Grp(EX_M3)} {m.Items[2].Name} đổi một {m.Items[5].Name}." + sell;
-            if (i < 5) return when + $"Dùng (từ cấp {Js.Grp(LVL)}): nhận kinh nghiệm và một phần thưởng ngẫu nhiên, mỗi tháng tối đa {Js.Grp(MAX_USE)} cái.";
+            if (i < 5) return when + $"Dùng (từ cấp {Js.Grp(LVL)}): nhận kinh nghiệm và một phần thưởng ngẫu nhiên, mỗi tháng tối đa {Js.Grp(MAX_AB)} cái.";
             return when + $"Dùng (từ cấp {Js.Grp(LVL)}, đã dùng {Js.Grp(REQ_USE)} {m.Items[3].Name} và {Js.Grp(REQ_USE)} {m.Items[4].Name}): nhận kinh nghiệm, phần thưởng ngẫu nhiên và quà theo mốc số lần dùng.";
         }
     }

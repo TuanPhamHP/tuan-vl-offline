@@ -30,6 +30,7 @@ namespace LacKiem.Sim
                 case MonPhoBan.NHAN_SAM_VN:
                     if (c.Lvl < MonPhoBan.NHAN_SAM_LVL) return $"Cấp {Js.Grp(MonPhoBan.NHAN_SAM_LVL)} trở lên mới dùng được Nhân Sâm Vạn Năm.";
                     return NhanSamMonth() >= MonPhoBan.NHAN_SAM_MONTH ? $"Tháng này đã dùng {Js.Grp(MonPhoBan.NHAN_SAM_MONTH)} Nhân Sâm Vạn Năm." : null;
+                case MonPhoBan.NHAN_SAM_VO: return c.Lvl >= World.LEVEL_MAX ? "Đã đạt cấp tối đa, không nhận thêm kinh nghiệm." : null;
                 case MonPhoBan.HOA_THI_BICH:
                     if (c.Lvl < MonPhoBan.HTB_LVL_MIN) return $"Cấp {Js.Grp(MonPhoBan.HTB_LVL_MIN)} trở lên mới dùng được Hòa Thị Bích.";
                     return c.Lvl < MonPhoBan.HTB_LVL_FREE && c.Mats[MonPhoBan.K_HTB_DAY] == Economy.DayOf(c.Epoch) ? "Dưới cấp 76 mỗi ngày chỉ dùng được một Hòa Thị Bích." : null;
@@ -103,6 +104,10 @@ namespace LacKiem.Sim
                     double mo = MonthOf(c.Epoch); if (c.Mats[MonPhoBan.K_NHAN_SAM_THANG] != mo) { c.Mats[MonPhoBan.K_NHAN_SAM_THANG] = mo; c.Mats[MonPhoBan.K_NHAN_SAM_N] = 0; }
                     c.Mats[MonPhoBan.K_NHAN_SAM_N] = c.Mats[MonPhoBan.K_NHAN_SAM_N] + 1;
                     double xp = WorldBoss.Xp(MonPhoBan.NHAN_SAM_XP, c.Lvl, c.Rebirth); GainXp(xp); Log($"Dùng Nhân Sâm Vạn Năm: nhận {Js.Grp(xp)} kinh nghiệm.", "good"); break;
+                }
+                case MonPhoBan.NHAN_SAM_VO:
+                {
+                    double xp = RewardXp(MonPhoBan.NHAN_SAM_VO_XP); Log($"Dùng {MonPhoBan.LOOKS[id].Name}: nhận {Js.Grp(xp)} kinh nghiệm.", "good"); break;
                 }
                 case MonPhoBan.MANH_THIEN_CANG:
                 {
