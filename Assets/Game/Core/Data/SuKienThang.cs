@@ -51,10 +51,11 @@ namespace LacKiem.Data
         /// <summary>Trần dùng mỗi loại bánh mỗi tháng (MONTHLY_EVENT_MAX_USE); bánh C mở khi đã dùng REQ_USE bánh A và REQ_USE bánh B; quà khi đủ GIFT_REQ</summary>
         public const double MAX_USE = 5000, REQ_USE = 2000, GIFT_REQ = 2000;
         /// <summary>
-        /// Đổi bánh thường: 10 nguyên liệu 1, 10 nguyên liệu 2, 1 Tiêu Dao Ngọc ra một bánh A hay B (50%); bánh C: 1 A, 1 B, 20 nguyên liệu 3. Server
-        /// cần 20 Tiêu Dao Ngọc; chủ dự án 28/12/2026 hạ món mua bằng linh thạch xuống 1 mỗi bánh
+        /// Đổi bánh thường: 3 nguyên liệu 1, 3 nguyên liệu 2, 1 Tiêu Dao Ngọc ra một bánh A hay B (50%); bánh C: 1 A, 1 B, 6 nguyên liệu 3. Server
+        /// cần 10, 10 nguyên liệu và 20 Tiêu Dao Ngọc, bánh C 20 nguyên liệu 3; chủ dự án 28/12/2026 hạ món mua bằng linh thạch xuống 1 mỗi bánh,
+        /// 01/01/2027 hạ nguyên liệu mở từ Hộp Hên Xui xuống 1/3 làm tròn xuống (10 thành 3, 20 thành 6), Ngọc Lười giữ 1
         /// </summary>
-        public const double EX_M1 = 10, EX_M2 = 10, EX_TDN = 1, EX_M3 = 20, EX_AB_P = 0.5;
+        public const double EX_M1 = 3, EX_M2 = 3, EX_TDN = 1, EX_M3 = 6, EX_AB_P = 0.5;
         /// <summary>Ba nút đổi của NPC (×1, ×10, ×100)</summary>
         public static readonly double[] EX_TIMES = { 1, 10, 100 };
         /// <summary>

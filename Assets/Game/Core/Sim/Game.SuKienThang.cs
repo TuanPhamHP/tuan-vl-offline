@@ -116,7 +116,7 @@ namespace LacKiem.Sim
             foreach (var x in need) if (GoodsAll(x.Id) < x.N) return $"Cần {Js.Grp(x.N)} {ItemLooks.Goods(x.Id)?.Name}.";
             return null;
         }
-        /// <summary>Đổi n lần: bánh thường ra A hay B mỗi bên một nửa (IsRate(50)), bánh C từ 1 A, 1 B, 20 nguyên liệu 3. Món ra không khóa</summary>
+        /// <summary>Đổi n lần: bánh thường ra A hay B mỗi bên một nửa (IsRate(50)), bánh C từ 1 A, 1 B, 6 nguyên liệu 3. Món ra không khóa</summary>
         public bool SktMake(bool cake3, double n = 1)
         {
             var why = SktMakeWhy(cake3, n); if (why != null) { Log(why, "bad"); return false; }

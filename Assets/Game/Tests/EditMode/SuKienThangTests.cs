@@ -84,16 +84,18 @@ namespace LacKiem.Tests
             Assert.AreEqual(15, g.SktTestGive(5), 1e-9); Assert.AreEqual(15, Have(g, SuKienThang.HOP), 1e-9);
             Assert.IsNotNull(g.SktOpen(100)); Assert.AreEqual(0, Have(g, SuKienThang.HOP), 1e-9);
             double mats = Have(g, mo.Mat(1)) + Have(g, mo.Mat(2)) + Have(g, mo.Mat(3)) + Have(g, SuKienThang.TDN); Assert.That(mats, Is.InRange(15 * 2, 15 * 20));
-            // Đổi ở Liên Chi: 10 + 10 nguyên liệu và 1 Tiêu Dao Ngọc mỗi bánh thường (chủ dự án 28/12/2026, server 20), ra A hay B
+            // Đổi ở Liên Chi: 3 + 3 nguyên liệu và 1 Tiêu Dao Ngọc mỗi bánh thường, bánh C 6 nguyên liệu 3 (server 10, 10, 20 Tiêu Dao Ngọc và 20;
+            // chủ dự án hạ Tiêu Dao Ngọc 28/12/2026, nguyên liệu xuống 1/3 làm tròn xuống 01/01/2027), ra A hay B
+            Assert.AreEqual(3, SuKienThang.EX_M1, 1e-9); Assert.AreEqual(3, SuKienThang.EX_M2, 1e-9); Assert.AreEqual(6, SuKienThang.EX_M3, 1e-9);
             StringAssert.Contains("Liên Chi", g.SktMakeWhy(false));
             AtLienChi(g);
-            Give(g, mo.Mat(1), 1000); Give(g, mo.Mat(2), 1000); Give(g, mo.Mat(3), 100); Give(g, SuKienThang.TDN, 0);
+            Give(g, mo.Mat(1), 300); Give(g, mo.Mat(2), 300); Give(g, mo.Mat(3), 100); Give(g, SuKienThang.TDN, 0);
             StringAssert.Contains(ItemLooks.Goods(SuKienThang.TDN).Name, g.SktMakeWhy(false)); Give(g, SuKienThang.TDN, 100);
             Assert.AreEqual(1, SuKienThang.EX_TDN, 1e-9);
             Assert.IsTrue(g.SktMake(false, 100)); Assert.AreEqual(100, Have(g, mo.Cake(1)) + Have(g, mo.Cake(2)), 1e-9);
             Assert.Greater(Have(g, mo.Cake(1)), 20); Assert.Greater(Have(g, mo.Cake(2)), 20);
-            Assert.AreEqual(0, Have(g, mo.Mat(1)), 1e-9); Assert.AreEqual(0, Have(g, SuKienThang.TDN), 1e-9);
-            Assert.IsTrue(g.SktMake(true, 1)); Assert.AreEqual(1, Have(g, mo.Cake(3)), 1e-9); Assert.AreEqual(80, Have(g, mo.Mat(3)), 1e-9);
+            Assert.AreEqual(0, Have(g, mo.Mat(1)), 1e-9); Assert.AreEqual(0, Have(g, mo.Mat(2)), 1e-9); Assert.AreEqual(0, Have(g, SuKienThang.TDN), 1e-9);
+            Assert.IsTrue(g.SktMake(true, 1)); Assert.AreEqual(1, Have(g, mo.Cake(3)), 1e-9); Assert.AreEqual(94, Have(g, mo.Mat(3)), 1e-9);
             // Bánh A: kinh nghiệm quy đổi, đếm số đã dùng; bánh C cần đủ 2.000 A và 2.000 B
             double xp0 = c.Xp, lv0 = c.Lvl; Assert.IsNotNull(g.SktUse(0, 1)); Assert.AreEqual(1, g.SktUsed(0), 1e-9); Assert.IsTrue(c.Lvl > lv0 || c.Xp > xp0);
             StringAssert.Contains("2.000", g.SktUseWhy(2) ?? "");
