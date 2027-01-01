@@ -327,12 +327,12 @@ namespace LacKiem.Runtime.UI
                 Item src = null; bool buy = false;
                 foreach (var p in g.DdWays(NpcId, t.Id)) { if (TrangBiBoDd.IsBuy(p.Recipe)) buy = true; else src ??= g.DdWorn(p); }
                 if (src != null) r.Add(("Nâng từ " + Items.ItemName(src) + Items.PlusTag(src), "#8fe07a"));
-                // Cửa hàng Huân Chương Anh Hùng chỉ đổi thẳng: thẻ hàng ghi số Huân chương cần
-                else if (NpcId == TrangBiBoDd.HC_SHOP)
+                // Cửa hàng Huân Chương Anh Hùng, bàn đổi điểm Thiên Môn Trận chỉ đổi thẳng: thẻ hàng ghi số Huân chương, số điểm cần
+                else if (NpcId == TrangBiBoDd.HC_SHOP || NpcId == ThienMonTran.SIGNUP)
                 {
                     foreach (var p in g.DdWays(NpcId, t.Id))
                         foreach (var (id, n) in TrangBiBoCt.Mats(TrangBiBoCt.CostOf(p)))
-                            r.Add(($"Đổi cần {Fmt.Num(n)} {Game.CtMatName(id)}", g.GoodsHave(id, false) + g.GoodsHave(id, true) >= n ? OK : NG));
+                            r.Add(($"Đổi cần {Fmt.Num(n)} {Game.CtMatName(id)}", g.DdHave(id) >= n ? OK : NG));
                 }
                 else r.Add((buy ? "Đổi thẳng hay nâng cấp" : "Nâng từ món đang mặc", OK));
             }

@@ -168,7 +168,7 @@ namespace LacKiem.Tests
             Assert.AreNotEqual(ThienMonTran.MAP, g.Map.Def.Id, "về chỗ cũ");
             Assert.AreEqual(ThienMonTran.MERIT_WIN[0], c.Merit - merit, 1e-9, "quân công phe thắng 400");
             Assert.AreEqual(ThienMonTran.HC_WIN[0], c.Mats[VanSuc.HUAN_CHUONG] - hc, 1e-9, "Huân chương anh hùng phe thắng 2");
-            Assert.AreEqual(ThienMonTran.MARK, c.Mats[ThienMonTran.K_MARK], 1e-9, "20 điểm Thiên Môn");
+            Assert.AreEqual(ThienMonTran.MARK_WIN, c.Mats[ThienMonTran.K_MARK], 1e-9, "80 điểm Thiên Môn");
             Assert.Greater(c.Xp + c.Lvl * 1e12, xp, "có kinh nghiệm");
         }
 
@@ -180,6 +180,24 @@ namespace LacKiem.Tests
             g.Tick(DT); g.Events.Clear(); Assert.IsNull(g.Bf);
             Assert.AreEqual(ThienMonTran.MERIT_LOSE[0], c.Merit - merit, 1e-9, "hết 40 phút là hòa, nhận như phe thua");
             Assert.AreEqual(ThienMonTran.HC_LOSE[0], c.Mats[VanSuc.HUAN_CHUONG] - hc, 1e-9);
+            Assert.AreEqual(ThienMonTran.MARK_LOSE, c.Mats[ThienMonTran.K_MARK], 1e-9, "hòa nhận 50 điểm Thiên Môn như thua");
+        }
+
+        /// <summary>Dùng Quân Công Chương Đại thì điểm Thiên Môn nhân như quân công (thắng 80 × 2.000 / 400 = 400); đầy trần 20.000 thì dừng</summary>
+        [Test]
+        public void DiemThienMonNhanTheoQuanCongVaTran()
+        {
+            var g = Fight(); var c = g.C; var t = g.Bf.Tmt;
+            c.Mats[LatVat.QC[2]] = 1; Assert.IsTrue(g.QcChoose(2)); c.Mats[ThienMonTran.K_MARK] = 100;
+            for (int i = 0; i < 4; i++) t.Eye[i] = Points.SIDE_TONG;
+            g.Bf.PubMine = ThienMonTran.WIN_PT - ThienMonTran.EYE_TICK * 4; t.Tick = ThienMonTran.PT_TICK - DT / 2;
+            g.Tick(DT); g.Events.Clear(); Assert.IsNull(g.Bf);
+            Assert.AreEqual(100 + 400, c.Mats[ThienMonTran.K_MARK], 1e-9);
+            // Gần trần: chỉ cộng tới 20.000
+            var g2 = Fight(); var c2 = g2.C; c2.Mats[ThienMonTran.K_MARK] = ThienMonTran.MARK_MAX - 30;
+            g2.Bf.PubMine = 900; g2.Bf.PubTheirs = 100; g2.Bf.T = ThienMonTran.FIGHT;
+            g2.Tick(DT); g2.Events.Clear(); Assert.IsNull(g2.Bf);
+            Assert.AreEqual(ThienMonTran.MARK_MAX, c2.Mats[ThienMonTran.K_MARK], 1e-9);
         }
 
         [Test]

@@ -2,7 +2,8 @@
 // Data/TrangBiBoDd.cs). Ba cửa hàng equip_shop của server: tiệm 13 mở khi dùng Thiên Môn Kim Lệnh, tiệm 3027 mở khi dùng Ma Tinh, tiệm 3034 ở
 // Thần Hành Thái Bảo Đới Tông ba thành. Quầy bày món ra; mỗi món có các cách đổi: đổi thẳng bằng nguyên liệu (dd0, cc0) hay nâng món gốc đang
 // mặc qua khung nâng đồ chiến trường (Game.CtUp). Món ra luôn khóa. Cùng khuôn: tiệm 3029 Cửa hàng Huân Chương Anh Hùng mở khi dùng Huân chương
-// anh hùng (mục 10.4): Lôi Hổ Dũng Sĩ đổi thẳng (hc0), thêm các hàng không phải trang bị (TrangBiBoDd.GoodsAt, DdGoodWhy, DdGoodBuy).
+// anh hùng (mục 10.4): Lôi Hổ Dũng Sĩ đổi thẳng (hc0), thêm các hàng không phải trang bị (TrangBiBoDd.GoodsAt, DdGoodWhy, DdGoodBuy). Bàn đổi
+// điểm Thiên Môn Trận ở Quách Quân Bằng (mục 12): Tinh Khắc (tk0), Thiên Nghĩa (tn0) đổi thẳng bằng điểm tích lũy Thiên Môn Trận.
 using System;
 using System.Collections.Generic;
 using LacKiem.Core;
@@ -13,8 +14,8 @@ namespace LacKiem.Sim
     public partial class Game
     {
         NpcShop ddShop; string ddShopKey;
-        /// <summary>Tiệm npcId là một trong các tiệm của khuôn này: tiệm 13, 3027, 3029 (mở bằng món) hay Đới Tông (vai LuongSon.ROLE)</summary>
-        public static bool DdShopNpc(string npcId) => TrangBiBoDd.ItemShop(npcId) || World.Npc(npcId)?.Role == LuongSon.ROLE;
+        /// <summary>Tiệm npcId là một trong các tiệm của khuôn này: tiệm 13, 3027, 3029 (mở bằng món), Quách Quân Bằng hay Đới Tông (vai LuongSon.ROLE)</summary>
+        public static bool DdShopNpc(string npcId) => TrangBiBoDd.ItemShop(npcId) || npcId == ThienMonTran.SIGNUP || World.Npc(npcId)?.Role == LuongSon.ROLE;
 
         /// <summary>
         /// Quầy của tiệm npcId cho người chơi: mọi món ra của các cách đổi làm ở đó, hợp lưu phái, giới tính, dáng, có mẫu trong bảng đồ, xếp theo ô
@@ -24,7 +25,7 @@ namespace LacKiem.Sim
         NpcShop DdShop(string npcId)
         {
             var c = C;
-            string kind = npcId == TrangBiBoDd.DD_SHOP ? "dd" : npcId == TrangBiBoDd.TC_SHOP ? "tc" : npcId == TrangBiBoDd.HC_SHOP ? "hc" : "cc";
+            string kind = npcId == TrangBiBoDd.DD_SHOP ? "dd" : npcId == TrangBiBoDd.TC_SHOP ? "tc" : npcId == TrangBiBoDd.HC_SHOP ? "hc" : npcId == ThienMonTran.SIGNUP ? "tmt" : "cc";
             if (!Jx2Items.Loaded || (kind != "hc" && string.IsNullOrEmpty(c.Branch))) return null;
             string key = kind + c.Branch + c.Gender;
             if (ddShop != null && ddShopKey == key) return ddShop;
@@ -38,15 +39,16 @@ namespace LacKiem.Sim
             }
             list.Sort((a, b) => a.o != b.o ? a.o.CompareTo(b.o) : string.CompareOrdinal(a.t, b.t));
             var w = new List<ShopWare>(); foreach (var x in list) w.Add(new ShopWare(x.t, x.price));
-            string name = kind == "dd" ? "Đổi trang bị Thông Thiên Diệu Dương" : kind == "tc" ? "Cửa hàng Ma Tinh Giới Chỉ cấp 3" : kind == "hc" ? "Cửa hàng Huân Chương Anh Hùng" : "Tiệm Chiến Cuồng";
+            string name = kind == "dd" ? "Đổi trang bị Thông Thiên Diệu Dương" : kind == "tc" ? "Cửa hàng Ma Tinh Giới Chỉ cấp 3" : kind == "hc" ? "Cửa hàng Huân Chương Anh Hùng"
+                : kind == "tmt" ? TrangBiBoDd.TMT_NAME : "Tiệm Chiến Cuồng";
             ddShopKey = key; return ddShop = new NpcShop { Id = kind + ":" + c.Branch, Name = name, Wares = w.ToArray() };
         }
-        /// <summary>Mọi cặp của ba tiệm (đổi thẳng lẫn nâng), một lần mỗi phiên</summary>
+        /// <summary>Mọi cặp của các tiệm khuôn này (đổi thẳng lẫn nâng), một lần mỗi phiên</summary>
         List<CtUpPair> DdAllPairs()
         {
             if (ddAll != null) return ddAll;
             var r = new List<CtUpPair>(); var from = new HashSet<string>();
-            foreach (var src in new[] { TrangBiBoDdGen.PAIRS, TrangBiBoDd.NHKT_PAIRS })
+            foreach (var src in new[] { TrangBiBoDdGen.PAIRS, TrangBiBoDd.NHKT_PAIRS, TrangBiBoDd.TMT_PAIRS })
                 foreach (var s in src)
                 {
                     var f = s.Split('|'); string k = f[2] == "" ? "#" + f[0] : f[2];
@@ -68,6 +70,8 @@ namespace LacKiem.Sim
             r.Sort((a, b) => (TrangBiBoDd.IsBuy(a.Recipe) ? 0 : 1).CompareTo(TrangBiBoDd.IsBuy(b.Recipe) ? 0 : 1));
             return r;
         }
+        /// <summary>Số đang có của nguyên liệu id trong bảng giá (món hàng cả khóa lẫn không khóa, điểm tích lũy chiến trường, điểm Thiên Môn Trận)</summary>
+        public double DdHave(string id) => CtHave(id);
         /// <summary>Món gốc của cách nâng p mà người chơi đang mặc; null nếu không mặc (hay p là đổi thẳng)</summary>
         public Item DdWorn(CtUpPair p)
         {

@@ -512,3 +512,17 @@ Tên hiệu ứng hiện ra là "Giảm ngoại phòng" hay "Giảm nội phòng
 **Châu Thương Hải** (sửa 29/12/2026, vòng V1 của `co-che-lech-29-12.md`). Dòng `*_parmor_per_dec` của châu (18, 20, 60, 61) thôi giảm tỉ lệ phòng, mà lấy kiểu theo loại hiệu ứng qua `Jx2Attrs.ProcKind` như dòng đồ (`pdefdown`, `mdefdown`). Khóa `lpp_pdefR` đã lưu trên châu cũ không cần đổi. Xem `thuong-hai-chau.md` mục 7.
 
 **Còn lệch, chờ chốt.** Dòng kích hoạt của Kim Xà, dưỡng thành (13320, 13322, 444, 13464…) vẫn chưa có tác dụng như trước (`KimXa.Live`), làm ở vòng V4.
+
+## 12. Bộ Tinh Khắc, Thiên Nghĩa: đổi điểm Thiên Môn Trận (01/01/2027)
+
+Nguồn đã tra ở `~/personal/jx2-combat-formula/research/thien-mon-tran-trang-bi/tmt_trang_bi.md`. Tinh Khắc (星刻) cấp 80, Thiên Nghĩa (天仪) cấp 85, mỗi bậc 49 món: nón, áo, quần (4 dáng × Cửu Dương, Cửu Âm), 5 trang sức ngũ hành, 20 vũ khí theo lưu phái. Server chạy đường ghép bằng Mảnh Tinh Ngấn, Ngũ Hành Huyền Thạch (`item_synth.lua`, nguyên liệu chỉ từ Tàng Kiếm lượt 7, thiếu vũ khí Minh Giáo) và tắt đường đổi điểm Thiên Môn Trận, nâng bậc (`tmz_npc.lua` dòng 763 tới 766 bị chú thích).
+
+Chủ dự án chốt 01/01/2027 qua bốn câu hỏi:
+
+- **Đường nhận:** đổi điểm tích lũy Thiên Môn Trận ở Quách Quân Bằng (`ThienMonTran.SIGNUP`), dùng khuôn tiệm đổi của mục 10.3 (`TrangBiBoDd.TK0`, `TN0`, quầy `Game.DdShop`, nút ở bảng NPC). Chưa có đường ghép nguyên liệu.
+- **Giá** (`TrangBiBoDd.TMT_COSTS`, theo bảng `tAwardCloth`, `tAwardWeapon` ở `tmz_head.lua` dòng 636 tới 683): Tinh Khắc nón, áo, quần 1.600 điểm, vũ khí 2.600; Thiên Nghĩa nón, áo, quần 3.200, vũ khí 5.200 (cột 6 "đổi Long Phụng" của bảng, không có code đọc). Trang sức server không có giá, game lấy như nón, áo, quần của bậc (1.600, 3.200) [Đ]. Không tốn vàng.
+- **Đổi thẳng**, không cần đang mặc món bậc trước (server đòi mặc món bậc trước khi nâng). Món ra +0, khóa.
+- **Vũ khí Minh Giáo** (Thánh Chiến, Trận Binh, Huyết Nhân) đổi như phái khác.
+- **Điểm mỗi trận:** thắng 80, thua và hòa 50, nhân theo quân công khi dùng Quân Công Chương; trần 20.000 (`nhiem-vu-thien-mon-tran-chien.md` mục 3).
+
+Quầy bày theo nhân vật: phải đã vào phái và đứng gần Quách Quân Bằng; nón, áo, quần chỉ dáng 1 (nam) và 3 (nữ) game đã dựng, cả Cửu Dương lẫn Cửu Âm; năm trang sức cho mọi người; vũ khí đúng nhánh (`TrangBiBoDd.TMT_PAIRS`, 37 cặp mỗi bậc). Nhậm Hiệp (lưu phái 31), Kiếm Tôn (32) không có vũ khí hai bộ này vì bảng đồ server không có. Thẻ Thiên Môn Trận ở tab Hoạt động ghi giá và điểm mỗi trận, đọc từ dữ liệu. Test `TinhKhacThienNghiaTests`, `ThienMonTranChienTests.DiemThienMonNhanTheoQuanCongVaTran`.

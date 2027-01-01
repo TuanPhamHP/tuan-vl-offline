@@ -60,6 +60,13 @@ namespace LacKiem.Runtime.UI
             r.Add(new InfoRow { Label = "Điều kiện", Value = $"Cấp {Fmt.Num(ThienMonTran.LVL)} trở lên, đã vào phái, điểm PK dưới {Fmt.Num(ThienMonTran.PK_MAX)}" });
             r.Add(new InfoRow { Label = "Vé vào", Value = $"{Fmt.Num(ThienMonTran.FEE_VANG)} vàng mỗi trận" });
             r.Add(new InfoRow { Label = "Hôm nay", Value = $"Đã đánh {Fmt.Num(ThienMonTran.DAILY - turns)}/{Fmt.Num(ThienMonTran.DAILY)} trận", Small = $"Điểm Thiên Môn đang có {Fmt.Num(Math.Max(0, c.Mats[ThienMonTran.K_MARK]))}/{Fmt.Num(ThienMonTran.MARK_MAX)}." });
+            // Bàn đổi điểm ở Quách Quân Bằng (TrangBiBoDd.TMT_COSTS): giá nón, áo, quần và vũ khí của hai bậc, điểm mỗi trận theo ThienMonTran.MarkOf
+            string Pts(string rc, string grp) => Fmt.Num(TrangBiBoCt.Mats(Array.Find(TrangBiBoDd.TMT_COSTS, x => x.Recipe == rc && x.Group == grp))[0].n);
+            r.Add(new InfoRow
+            {
+                Label = "Đổi điểm", Value = $"Tinh Khắc {Pts(TrangBiBoDd.TK0, "nón")}, vũ khí {Pts(TrangBiBoDd.TK0, "vũ khí")}; Thiên Nghĩa {Pts(TrangBiBoDd.TN0, "nón")}, vũ khí {Pts(TrangBiBoDd.TN0, "vũ khí")}",
+                Small = $"Đổi ở Quách Quân Bằng, món ra khóa. Mỗi trận thắng được {Fmt.Num(ThienMonTran.MarkOf(true, 0))} điểm, thua hay hòa {Fmt.Num(ThienMonTran.MarkOf(false, 0))}; dùng Quân Công Chương thì điểm nhân theo quân công.",
+            });
             return r;
         }
 

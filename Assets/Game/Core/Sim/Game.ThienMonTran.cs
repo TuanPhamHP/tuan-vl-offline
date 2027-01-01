@@ -253,9 +253,9 @@ namespace LacKiem.Sim
         /// <summary>
         /// Hết trận Thiên Môn Trận (res: 1 thắng, 0 hòa, −1 thua) và nhận thưởng ngay như tmz_confirm_award (server nhận ở Quách Quân Bằng [Đ]):
         /// Quân Công Chương đã chọn trước (LatVat.QC) trừ một cái và đổi loại thưởng; kinh nghiệm JX2 (phần tham gia, phần tích cực, thêm 5 triệu)
-        /// quy theo cấp bằng WorldBoss.Xp; quân công vào công trạng; Huân chương anh hùng; phe thắng thêm một món ngẫu nhiên và chân khí; 20 điểm
-        /// Thiên Môn. Hòa nhận như thua (chỉ PLAY_RESULT = 2 là thắng). Bước "thắng một trận Thiên Môn Trận" của chuỗi 1401 tính khi phe mình đạt
-        /// 1.000 điểm (tmz_npc.lua: TASKID_TMZ_PLAY_POINT &gt;= OVER_GAME_POINT)
+        /// quy theo cấp bằng WorldBoss.Xp; quân công vào công trạng; Huân chương anh hùng; phe thắng thêm một món ngẫu nhiên và chân khí; điểm
+        /// Thiên Môn theo thắng thua và loại nhận (ThienMonTran.MarkOf, trần MARK_MAX). Hòa nhận như thua (chỉ PLAY_RESULT = 2 là thắng). Bước
+        /// "thắng một trận Thiên Môn Trận" của chuỗi 1401 tính khi phe mình đạt 1.000 điểm (tmz_npc.lua: TASKID_TMZ_PLAY_POINT &gt;= OVER_GAME_POINT)
         /// </summary>
         void EndTmt(int res)
         {
@@ -271,7 +271,7 @@ namespace LacKiem.Sim
             double merit = (win ? ThienMonTran.MERIT_WIN : ThienMonTran.MERIT_LOSE)[qc]; c.Merit += merit;
             double hc = (win ? ThienMonTran.HC_WIN : ThienMonTran.HC_LOSE)[qc];
             if (hc > 0) c.Mats[VanSuc.HUAN_CHUONG] = Math.Max(0, c.Mats[VanSuc.HUAN_CHUONG]) + hc;
-            double mark = Math.Max(0, Math.Min(ThienMonTran.MARK, ThienMonTran.MARK_MAX - Math.Max(0, c.Mats[ThienMonTran.K_MARK])));
+            double mark = Math.Max(0, Math.Min(ThienMonTran.MarkOf(win, qc), ThienMonTran.MARK_MAX - Math.Max(0, c.Mats[ThienMonTran.K_MARK])));
             if (mark > 0) c.Mats[ThienMonTran.K_MARK] = Math.Max(0, c.Mats[ThienMonTran.K_MARK]) + mark;
             string extra = "";
             if (win)

@@ -44,7 +44,7 @@ Server nhận ở Quách Quân Bằng và chặn báo danh khi chưa nhận; gam
 - Quân công vào công trạng: thắng 400, 800, 2.000, 4.000, 4.800; thua và hòa 200, 400, 900, 1.800, 2.400.
 - Huân chương anh hùng: thắng 2 tới 6, thua 0 tới 4.
 - Phe thắng trúng một món theo trọng số `g_tWinExtraAward` (Thiết Tinh cấp 1 tới 3, Ma Đao Thạch cấp 1 tới 3, 1, 4, 10, 100 vàng, Đôn Hoàng Huyền Thiết) bằng RNG riêng của trận, và chân khí Kinh mạch theo mức tích cực.
-- 20 điểm Thiên Môn mỗi trận, trần 6.000, giữ ở `c.Mats["tmt_diem"]` (không đổi cấu trúc save).
+- Điểm Thiên Môn giữ ở `c.Mats["tmt_diem"]` (không đổi cấu trúc save). Server chỉ khai báo 20 điểm mỗi trận, trần 6.000 mà không cộng ở đâu; chủ dự án chốt 01/01/2027: thắng 80, thua và hòa 50 với loại không dùng Quân Công Chương, loại khác nhân theo tỉ lệ quân công (thắng ×1, 2, 5, 10, 12; thua ×1, 2, 4,5, 9, 12), trần 20.000 (`ThienMonTran.MarkOf`, `MARK_MAX`) [Đ]. Điểm đổi Tinh Khắc, Thiên Nghĩa ở Quách Quân Bằng (`trang-bi-su-mon-chien-truong.md` mục 12).
 - Độ tích cực: chết từ 6 lần +1, hạ từ 3 người +2, sát thương lên người phe địch từ 200.000 +1, phá từ 1 trận nhãn +2, đoạt kỳ +4; mục hạ 6 quái và hồi 100.000 máu chưa tính vì chưa có quái trung lập, chưa đếm lượng hồi [Đ].
 - Không làm: Mộc Rương, `extra_tianmenzhen_award`, nhiệm vụ chuyển sinh, Đồng Hành.
 
@@ -65,6 +65,6 @@ Test `ThienMonTranChienTests` (13 ca) và `ThienMonTranTests` (đi hết chuỗi
 ## 7. Còn lại, chưa chốt
 
 - Quái trung lập (Hoa Nam Hổ, sói, tiểu tặc, Cường đạo La La), sáu hòm buff, Nga Mi tiểu sư tỷ hồi máu ở hậu doanh, Quân nhu quan, hai NPC báo danh ở Thành Đô, Đại Lý.
-- Bàn đổi điểm Thiên Môn (bộ đồ, vũ khí Thiên Môn `tAwardCloth`, `tAwardWeapon`, đá).
+- Bàn đổi điểm Thiên Môn: Tinh Khắc, Thiên Nghĩa đã có từ 01/01/2027; còn vũ khí bậc Thiên Môn (cấp 75) và đá Ngũ Hành Tinh (10 điểm mỗi viên) của `tmz_change_mark`.
 - Tranh đầu thẻ Hoạt động đang mượn tranh Chiến trường, lời dẫn là bản tạm của agent code (ghi ở `giao-dien/the-gioi.md` mục Chưa chốt).
 - Số [Đ] chờ chủ dự án duyệt: giữ chỗ 8 giây và 15 giây thay đánh gục cán cờ, nhận kinh nghiệm mỗi trận, không rút về hậu doanh, phe theo `c.Side`.

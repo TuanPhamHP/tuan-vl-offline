@@ -162,7 +162,7 @@ namespace LacKiem.Data
             {
                 pairs = new Dictionary<string, List<CtUpPair>>();
                 // Cặp của tiệm Diệu Dương, Thiên Cung, Chiến Cuồng (TrangBiBoDd) có thêm giới tính, dáng của món ra
-                foreach (var s in Concat(Concat(Concat(Concat(TrangBiBoCtGen.PAIRS, TC_PAIRS), HH_PAIRS), TrangBiBoDdGen.PAIRS), TrangBiBoDd.NHKT_PAIRS))
+                foreach (var s in Concat(Concat(Concat(Concat(Concat(TrangBiBoCtGen.PAIRS, TC_PAIRS), HH_PAIRS), TrangBiBoDdGen.PAIRS), TrangBiBoDd.NHKT_PAIRS), TrangBiBoDd.TMT_PAIRS))
                 {
                     var f = s.Split('|');
                     var pr = new CtUpPair { Recipe = f[0], Group = f[1], From = f[2], To = f[3], Side = f[4], Route = f[5] };
@@ -175,7 +175,8 @@ namespace LacKiem.Data
             return t != null && pairs.TryGetValue(t, out var r) ? r : EMPTY;
         }
         static readonly List<CtUpPair> EMPTY = new List<CtUpPair>();
-        public static CtUpCost CostOf(CtUpPair p) => p.Recipe == HH ? HH_COST : TrangBiBoDd.Is(p.Recipe) ? Array.Find(TrangBiBoDdGen.COSTS, c => c.Recipe == p.Recipe && c.Group == p.Group)
+        public static CtUpCost CostOf(CtUpPair p) => p.Recipe == HH ? HH_COST : TrangBiBoDd.IsTmt(p.Recipe) ? Array.Find(TrangBiBoDd.TMT_COSTS, c => c.Recipe == p.Recipe && c.Group == p.Group)
+            : TrangBiBoDd.Is(p.Recipe) ? Array.Find(TrangBiBoDdGen.COSTS, c => c.Recipe == p.Recipe && c.Group == p.Group)
             : Array.Find(TrangBiBoCtGen.COSTS, c => c.Recipe == p.Recipe && c.Group == p.Group) ?? Array.Find(TC_COSTS, c => c.Recipe == p.Recipe && c.Group == p.Group);
         static IEnumerable<string> Concat(IEnumerable<string> a, string[] b) { foreach (var x in a) yield return x; foreach (var x in b) yield return x; }
         /// <summary>Nguyên liệu của dòng giá: danh sách (khóa, số)</summary>

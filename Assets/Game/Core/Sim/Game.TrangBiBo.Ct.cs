@@ -24,10 +24,16 @@ namespace LacKiem.Sim
             : npcId == HoaPhung.VLD_HPT ? TrangBiBoCt.AT_VLD.Contains(recipe)
             : ChienTruong.CampOfNpc(npcId) != null && TrangBiBoCt.AT_BAODANH.Contains(recipe);
         bool IsWorn(Item it) { foreach (var kv in C.Equip) if (kv.Value == it) return true; return false; }
-        double CtHave(string id) => id == TrangBiBoCt.DIEM ? C.MeritSpend : GoodsAll(id);
-        void CtTake(string id, double n) { if (id == TrangBiBoCt.DIEM) C.MeritSpend -= n; else TakeGoods(id, n); }
+        // Điểm tích lũy chiến trường giữ ở c.MeritSpend, điểm tích lũy Thiên Môn Trận ở c.Mats[ThienMonTran.K_MARK]; còn lại là món hàng
+        double CtHave(string id) => id == TrangBiBoCt.DIEM ? C.MeritSpend : id == ThienMonTran.K_MARK ? Math.Max(0, C.Mats[id]) : GoodsAll(id);
+        void CtTake(string id, double n)
+        {
+            if (id == TrangBiBoCt.DIEM) C.MeritSpend -= n;
+            else if (id == ThienMonTran.K_MARK) C.Mats[id] = Math.Max(0, C.Mats[id]) - n;
+            else TakeGoods(id, n);
+        }
         /// <summary>Tên nguyên liệu trong bảng giá</summary>
-        public static string CtMatName(string id) => id == TrangBiBoCt.DIEM ? "điểm tích lũy chiến trường" : ItemLooks.Goods(id)?.Name ?? id;
+        public static string CtMatName(string id) => id == TrangBiBoCt.DIEM ? "điểm tích lũy chiến trường" : id == ThienMonTran.K_MARK ? "điểm tích lũy Thiên Môn Trận" : ItemLooks.Goods(id)?.Name ?? id;
 
         /// <summary>Cặp nâng của món it ở NPC npcId (công thức làm ở đó; Hỏa Phụng theo lưu phái người chơi); null nếu không nâng được ở đó</summary>
         public CtUpPair CtPairOf(Item it, string npcId) { var l = CtPairsOf(it, npcId); return l.Count > 0 ? l[0] : null; }

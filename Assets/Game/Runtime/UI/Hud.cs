@@ -935,7 +935,7 @@ namespace LacKiem.Runtime
                 if (npcId == ThienMonTran.SIGNUP)
                 {
                     var tid = npcId; double mark = Math.Max(0, c.Mats[ThienMonTran.K_MARK]);
-                    var tl = $"Thiên Môn Trận mở lúc 11:00 tới 13:00 và 16:00 tới 18:00, cấp {Fmt.Num(ThienMonTran.LVL)} trở lên, phí {Fmt.Num(ThienMonTran.FEE_VANG)} vàng. Hôm nay còn {g.TmtTurns()}/{ThienMonTran.DAILY} trận, điểm Thiên Môn {Fmt.Num(mark)}.";
+                    var tl = $"Thiên Môn Trận mở lúc 11:00 tới 13:00 và 16:00 tới 18:00, cấp {Fmt.Num(ThienMonTran.LVL)} trở lên, phí {Fmt.Num(ThienMonTran.FEE_VANG)} vàng. Hôm nay còn {g.TmtTurns()}/{ThienMonTran.DAILY} trận, điểm Thiên Môn {Fmt.Num(mark)}/{Fmt.Num(ThienMonTran.MARK_MAX)}.";
                     var tw = g.TmtSignUpWhy(npcId);
                     if (tw != null) { Say(tl); Why(tw); }
                     else sh.Task(tl).Gold("Báo danh Thiên Môn Trận", () => { CloseNpc(); g.TmtSignUp(tid); }).Gold("Vào trận cùng Nga Mi buff", () => { CloseNpc(); g.TmtSignUp(tid, true); });
@@ -1139,7 +1139,7 @@ namespace LacKiem.Runtime
                 }
                 // Cửa hàng trang bị JX2 của NPC (Data/Jx2Shops): vũ khí, y phục, trang sức; Sứ giả môn phái bán đồ sư môn của phái; NPC báo danh đổi thưởng chiến trường
                 var shop = g.ShopOf(npcId);
-                if (shop != null && Jx2Items.Loaded) { var sid = npcId; sh.Svc(shop.Id.StartsWith("sect:") ? "Cửa hàng sư môn" : shop.Id.StartsWith("mt:") ? "Đổi trang bị sư môn" : shop.Id.StartsWith("ct:") ? "Đổi thưởng chiến trường" : shop.Id.StartsWith("hp:") ? "Đổi vũ khí Hỏa Phụng" : shop.Id.StartsWith("tbc:") ? "Đổi trang bị Sư Môn Hoàng Kim bộ 4" : shop.Id.StartsWith("cc:") ? "Tiệm Chiến Cuồng" : "Mua hàng", () => { NpcShopPanel.NpcId = sid; NpcShopPanel.Nm = false; OpenShop("shop-npc"); }); }
+                if (shop != null && Jx2Items.Loaded) { var sid = npcId; sh.Svc(shop.Id.StartsWith("sect:") ? "Cửa hàng sư môn" : shop.Id.StartsWith("mt:") ? "Đổi trang bị sư môn" : shop.Id.StartsWith("ct:") ? "Đổi thưởng chiến trường" : shop.Id.StartsWith("hp:") ? "Đổi vũ khí Hỏa Phụng" : shop.Id.StartsWith("tbc:") ? "Đổi trang bị Sư Môn Hoàng Kim bộ 4" : shop.Id.StartsWith("cc:") ? "Tiệm Chiến Cuồng" : shop.Id.StartsWith("tmt:") ? TrangBiBoDd.TMT_NAME : "Mua hàng", () => { NpcShopPanel.NpcId = sid; NpcShopPanel.Nm = false; OpenShop("shop-npc"); }); }
                 // Sứ giả môn phái còn bán đồ sư môn Nga Mi Phật gia cho Nga Mi đi kèm (Game.NgaMi.cs, chủ dự án chốt 31/12/2026)
                 if (g.NmShopOf(npcId) != null) { var sid = npcId; sh.Svc("Sư môn Nga Mi", () => { NpcShopPanel.NpcId = sid; NpcShopPanel.Nm = true; OpenShop("shop-npc"); }, "phai_ngami"); }
                 switch (n.Role)

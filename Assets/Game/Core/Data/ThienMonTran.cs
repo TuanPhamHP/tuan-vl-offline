@@ -87,8 +87,17 @@ namespace LacKiem.Data
         public static readonly double[] HC_WIN = { 2, 3, 4, 5, 6 }, HC_LOSE = { 0, 1, 2, 3, 4 };
         /// <summary>Chân khí Kinh mạch chỉ phe thắng nhận, theo mức tích cực 1 tới 6 (meridian_award_zhenqi.lua t_award_tianmenzhen)</summary>
         public static readonly double[] QI_WIN = { 0, 180, 240, 300, 360, 420 };
-        /// <summary>Điểm tích lũy Thiên Môn mỗi trận (GIVE_AWARD_MARK), trần MAX_MARK; để đổi đồ Thiên Môn (chưa có bàn đổi), giữ ở Char.Mats K_MARK</summary>
-        public const double MARK = 20, MARK_MAX = 6000;
+        /// <summary>
+        /// Điểm tích lũy Thiên Môn mỗi trận, giữ ở Char.Mats K_MARK, đổi Tinh Khắc, Thiên Nghĩa ở Quách Quân Bằng (TrangBiBoDd.TK0, TN0). Server chỉ
+        /// khai báo GIVE_AWARD_MARK = 20 và MAX_MARK = 6.000 mà không cộng ở đâu; chủ dự án chốt 01/01/2027: loại nhận thẳng thắng 80, thua và hòa 50,
+        /// trần 20.000 [Đ]
+        /// </summary>
+        public const double MARK_WIN = 80, MARK_LOSE = 50, MARK_MAX = 20000;
+        /// <summary>
+        /// Điểm Thiên Môn của một trận nhận theo loại qc (LatVat.QC): điểm loại 0 nhân tỉ lệ quân công của loại so với loại 0 (MERIT_WIN, MERIT_LOSE),
+        /// tức thắng ×1, 2, 5, 10, 12 và thua ×1, 2, 4,5, 9, 12 (chủ dự án chốt 01/01/2027) [Đ]
+        /// </summary>
+        public static double MarkOf(bool win, int qc) => win ? MARK_WIN * MERIT_WIN[qc] / MERIT_WIN[0] : MARK_LOSE * MERIT_LOSE[qc] / MERIT_LOSE[0];
         public const string K_MARK = "tmt_diem";
 
         /// <summary>Một món của thưởng thêm phe thắng (g_tWinExtraAward): Goods là mã món của game (khóa như server ghi), Money là đồng JX2; trúng một món theo trọng số</summary>
