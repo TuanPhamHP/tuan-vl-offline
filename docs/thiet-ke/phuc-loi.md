@@ -147,6 +147,8 @@ Kinh nghiệm tối thiểu mỗi mốc 750.000. "Hoàn lại" là giá trị qu
 | 2.000 | 37.500 × cấp | 300 | 2 Quân Công Đại, 5 Thiên Kiêu Lệnh, 5 Thông Thiên Lệnh | 590 | 1.212 |
 | 5.000 | 60.000 × cấp | 450 | 2 Quân Công Huy Hoàng, 50 Thái Dịch Hỗn Nguyên Công Đồ (thêm 01/01/2027) | 845 | 2.057 |
 
+Chủ dự án chốt 01/01/2027: mỗi mốc ngày thêm Hộp Hên Xui của Sự kiện tháng (không khóa, nhận đúng số như Năng động, `TltGift.Boxes`) theo thứ tự mốc 10, 20, 100, 200, 300, 500, cả ngày 1.130 hộp. Cột giá trị không tính hộp.
+
 ### 3b.3. Mốc tháng
 
 Kinh nghiệm tối thiểu mỗi mốc 1.000.000. Thú cưỡi quy 800, Thiên Môn Kim Lệnh và Thiên Cang Lệnh mỗi lệnh 540 như thiết kế. Ngộ Đạo Đan không có giá linh thạch trong game (chỉ luyện ở lò Tiểu Thế Giới), nên không quy đổi mà tính riêng như kinh nghiệm **[Đ]**.
@@ -161,6 +163,8 @@ Kinh nghiệm tối thiểu mỗi mốc 1.000.000. Thú cưỡi quy 800, Thiên 
 | 10.000 | 120.000 × cấp | 1.000 | 1 Thiên Môn Kim Lệnh, 2 Quân Công Đại, 5 Thiên Kiêu Lệnh, 5 Thông Thiên Lệnh | 1.200 | 2.159 |
 | 20.000 | 200.000 × cấp | 2.000 | 1 Thiên Cang Lệnh, 1 thú Kỳ Thú (chọn), 1 Quân Công Huy Hoàng, 2 Quân Công Đại, 1 Tiểu Ngộ Đạo Đan | 2.100 | 4.259 |
 | 50.000 | 300.000 × cấp | 5.000 | 1 Thiên Cang Lệnh, 1 thú Thần Thú (chọn), 1 Quân Công Huy Hoàng, 2 Quân Công Đại, 1 Đại Ngộ Đạo Đan | 2.400 | 6.659 |
+
+Chủ dự án chốt 01/01/2027: mốc tháng thêm Hộp Hên Xui theo thứ tự mốc 0, 0, 20, 40, 50, 200, 500, 700 (mốc 100 và 500 không có), cả tháng 1.510 hộp, không khóa. Cột giá trị không tính hộp.
 
 - **Kỳ Thú** (11 con): Tuyết Lý Tống Bao, Tú Xuân Cẩm, Tỉnh Tuế, Ngô Ngư, Tầm Ngư, Xích Ngọc Phi Luyện, Lan Châu Vân Trác, Bình Kim Tỏa, Bạch Liên Hoa, Hồng Liên Hoa, Tử Liên Hoa.
 - **Thần Thú** (6 con): Hoa sen, Long Mã, Huyền Lân, Tơ Vàng Ánh Bạc, Kim Ngọc Tường Nhuệ Tiên Hạc, Cửu Vĩ Tuyết Hồ (ba con sau cùng Huyền Lân cưỡi thì không ra chiêu, thẻ thú ghi rõ).

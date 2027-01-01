@@ -317,6 +317,8 @@ namespace LacKiem.Runtime.UI
             if (gift.Goods != null) foreach (var (id, n) in gift.Goods) { var lk = ItemLooks.Goods(id); add(ItemArt.Goods(id, true), n, lk.Name, Theme.QHex(System.Math.Max(1, lk.Quality)), id, true); }
             if (gift.XpPerLvl > 0) { var c = add(ItemArt.KinhNghiem(true), 0, "Kinh nghiệm", BD_XP, null, false); bx.XpCell = c.Root; bx.Xp = c.Num; }
             if (gift.LsK > 0) add(ItemArt.LinhThachKhoa, gift.LsK, "LT khóa", BD_LSK, null, false);
+            // Hộp Hên Xui của Sự kiện tháng, không khóa (chủ dự án 01/01/2027)
+            if (gift.Boxes > 0) { var hl = ItemLooks.Goods(SuKienThang.HOP); add(ItemArt.Goods(SuKienThang.HOP, true), gift.Boxes, hl?.Name ?? "Hộp sự kiện", Theme.QHex(hl?.Quality ?? 3), SuKienThang.HOP, false); }
             bx.XpV = -1;
         }
 

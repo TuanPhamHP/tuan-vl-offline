@@ -54,6 +54,9 @@ namespace LacKiem.Tests
             // Chủ dự án 01/01/2027: kinh nghiệm mốc ngày từ 500, mốc tháng từ 1.000 nhân 2
             CollectionAssert.AreEqual(new double[] { 1, 1, 2, 2, 2, 2 }, TieuLinhThach.DAY.Select(x => x.XpK).ToArray(), "hệ số kinh nghiệm mốc ngày");
             CollectionAssert.AreEqual(new double[] { 1, 1, 2, 2, 2, 2, 2, 2 }, TieuLinhThach.MONTH.Select(x => x.XpK).ToArray(), "hệ số kinh nghiệm mốc tháng");
+            // Chủ dự án 01/01/2027: Hộp Hên Xui của Sự kiện tháng ở mốc ngày và mốc tháng
+            CollectionAssert.AreEqual(new double[] { 10, 20, 100, 200, 300, 500 }, TieuLinhThach.DAY.Select(x => x.Boxes).ToArray(), "hộp sự kiện mốc ngày");
+            CollectionAssert.AreEqual(new double[] { 0, 0, 20, 40, 50, 200, 500, 700 }, TieuLinhThach.MONTH.Select(x => x.Boxes).ToArray(), "hộp sự kiện mốc tháng");
             CollectionAssert.AreEqual(new[] { (TrangBiBo.KIM, 1.0), (LatVat.QC_DAI, 2.0), (ThuongHai.TKL, 5.0), (ThongThien.TTL, 5.0) }, Gs(TieuLinhThach.MONTH[5]), "tháng 10.000");
             CollectionAssert.AreEqual(new[] { (TrangBiBo.CANG, 1.0), (LatVat.QC_HH, 1.0), (LatVat.QC_DAI, 2.0), (TieuLinhThach.TNDD, 1.0) }, Gs(TieuLinhThach.MONTH[6]), "tháng 20.000");
             CollectionAssert.AreEqual(new[] { (TrangBiBo.CANG, 1.0), (LatVat.QC_HH, 1.0), (LatVat.QC_DAI, 2.0), (TieuLinhThach.DNDD, 1.0) }, Gs(TieuLinhThach.MONTH[7]), "tháng 50.000");
@@ -98,8 +101,9 @@ namespace LacKiem.Tests
             var gift = TieuLinhThach.DAY[2];
             Assert.AreEqual(750000 * 2, g.TltXp(gift), "15.000 × cấp 30 thấp hơn mức tối thiểu 750.000, mốc 500 nhân 2");
             Assert.AreEqual(750000, g.TltXp(TieuLinhThach.DAY[1]), "mốc 100 không nhân");
-            double lv = c.Lvl, xp = c.Xp;
+            double lv = c.Lvl, xp = c.Xp, box = g.GoodsHave(SuKienThang.HOP, false);
             Assert.IsTrue(g.TltClaim(false, 2));
+            Assert.AreEqual(box + 100, g.GoodsHave(SuKienThang.HOP, false), "mốc ngày 500: 100 Hộp Hên Xui không khóa, không nhân ba");
             Assert.AreEqual(300, c.LsK); Assert.AreEqual(2, Locked(g, ThuongHai.TKL)); Assert.AreEqual(1, Locked(g, Jx2Books.K_TU_CHAN));
             Assert.AreEqual(0, g.GoodsHave(ThuongHai.TKL, false), "mọi món là bản khóa");
             Assert.IsTrue(c.Lvl > lv || c.Xp > xp, "có kinh nghiệm");
@@ -107,6 +111,7 @@ namespace LacKiem.Tests
             Assert.IsFalse(g.TltClaim(false, 2), "nhận lại bị từ chối"); Assert.AreEqual(300, c.LsK);
             Assert.IsFalse(g.TltClaim(false, 3), "chưa đạt mốc 1.000");
             Assert.AreEqual(2, g.TltClaimAll(false)); Assert.AreEqual(0, g.TltReadyOf(false));
+            Assert.AreEqual(box + 130, g.GoodsHave(SuKienThang.HOP, false), "thêm 10 và 20 hộp của mốc ngày 50, 100");
             Assert.AreEqual(3, Locked(g, Welfare.SEED_NHO)); Assert.AreEqual(3, Locked(g, Welfare.SEED_TRUNG));
             // Cấp tối đa không có kinh nghiệm
             c.Lvl = World.LEVEL_MAX; Assert.AreEqual(0, g.TltXp(gift));
