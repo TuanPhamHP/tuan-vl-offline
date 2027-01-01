@@ -74,7 +74,8 @@ Tra client JX2 trước (`~/personal/jx2-assets`, bảng món ở `settings/item
 Thiết kế bảng để người chơi xem và quản lý mọi danh hiệu, đủ bốn cỡ màn theo README, điện thoại trước: điện thoại ngang, cầm dọc, màn 16:9 nhỏ, máy tính.
 
 - **Chỗ mở:** bạn đề xuất. Hiện bảng Nhân vật (`Assets/Game/Runtime/UI/Panels/CharPanel.cs`) có hai tab Trang bị, Tin tức trên máy tính; bản điện thoại có hàng năm tab Tiềm năng, Chỉ số, Danh vọng, Văn Sức, Ngoại trang cộng ô Kinh mạch (`S_TABS`). Có thể thêm tab, thêm nút trên khung chân dung như nút Thuộc tính, Tiềm năng, hay làm bảng riêng mở từ đó. Nếu thêm ô vào hàng tab điện thoại thì cần ấn icon tiên hiệp mới theo quy tắc nút của README.
-- **Mỗi danh hiệu cần hiện:** khung có tên; trạng thái Đang đeo, Đã có hay Chưa có; với danh hiệu chưa có thì cách nhận và tiến độ tới mốc ("37 / 100 lần", "52 / 168 giờ"), danh hiệu nhận bằng vật phẩm thì nói rõ mua ở đâu; hai dòng tác dụng khi đeo, khi không đeo, làm rõ dòng nào đang có hiệu lực; lời dẫn; nút Đeo, Tháo.
+- **Mỗi danh hiệu trong bảng gồm năm phần** (chủ dự án chốt 01/01/2027): tên (trên khung của nó), mô tả siêu hài hước, cách kiếm, hiệu quả khi đeo, hiệu quả khi không đeo. Mô tả chính là lời dẫn ở bảng nháp, viết cho thật hài. Cách kiếm ghi rõ mốc và tiến độ khi chưa có ("37 / 100 lần", "52 / 168 giờ"), danh hiệu nhận bằng vật phẩm thì nói rõ mua ở đâu. Hai dòng hiệu quả làm rõ dòng nào đang có tác dụng.
+- **Kèm theo:** trạng thái Đang đeo, Đã có hay Chưa có; nút Đeo, Tháo.
 - **Tổng hợp:** số danh hiệu đã có trên tổng số, và tổng các dòng khi không đeo đang cộng dồn, để người chơi thấy lợi của việc sưu tầm.
 - **Sắp xếp, lọc:** đợt đầu chỉ năm danh hiệu nhưng sau sẽ nhiều thêm, nên bố cục phải chịu được vài chục danh hiệu (cuộn, lọc Đã có, Chưa có).
 - **Thông báo lúc nhận danh hiệu mới:** đề xuất kiểu thông báo, và có tự đeo khi đang không đeo gì hay không.
