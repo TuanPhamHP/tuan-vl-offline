@@ -1490,7 +1490,7 @@ namespace LacKiem.Runtime
         const string BAR_MED = "#e8b838";
         /// <summary>Tên chủ sạp ủy thác (không online): xám nhạt</summary>
         const string NAME_OFF = "#c9c2b2";
-        sealed class Tag { public VisualElement El; public Label Name; public VisualElement Bar, Fill, Med, MedFill; public Label MedTxt; public string LastName, LastMed; }
+        sealed class Tag { public VisualElement El; public Label Name; public VisualElement Bar, Fill, Med, MedFill; public Label MedTxt; public string LastName, LastMed; public DhKhung Dh; }
         /// <summary>
         /// Cỡ chữ nhãn tên trên đầu (người chơi, bot, NPC, quái): cỡ chữ HUD 13 nhân FONT_K, bớt 2 trên máy tính, 1 trên màn cảm ứng
         /// (chủ dự án 25/12/2026)
@@ -1498,6 +1498,10 @@ namespace LacKiem.Runtime
         static float TagFont => Mathf.Round(13 * FONT_K) - (Quality.Touch ? 1 : 2);
         /// <summary>Thanh máu dưới tên: cao và cách tên bao nhiêu điểm ảnh panel (chữ nổi tính chỗ đứng theo hai số này)</summary>
         const float TAG_BAR_H = 6, TAG_BAR_GAP = 2;
+        /// <summary>Bề rộng thẻ tên (canh giữa theo điểm đặt): đủ cho khung danh hiệu rộng nhất ở cỡ DH_FS (167 điểm)</summary>
+        const float TAG_W = 200;
+        /// <summary>Danh hiệu trên đầu (docs/thiet-ke/giao-dien/danh-hieu.md mục 3): chữ cỡ DH_FS, đáy khung cách đỉnh chữ của tên DH_GAP điểm</summary>
+        const float DH_FS = 14, DH_GAP = 3;
         readonly List<Tag> tags = new List<Tag>(); int tagN;
 
         /// <summary>
@@ -1597,6 +1601,8 @@ namespace LacKiem.Runtime
             f.W = Iso.W(x, y, z) + new Vector3(f.Jit, 0, 0);
             float nameTop = 0;
             if (kind > 0) nameTop = (Ui.LINE_UP + Ui.LINE_DOWN) * TagFont + (kind == 2 ? TAG_BAR_H + TAG_BAR_GAP : 0) - (Ui.LINE_UP - NAME_TOP) * TagFont;
+            // Có danh hiệu thì số bắt đầu trên đỉnh khung, không đè lên danh hiệu
+            if (kind > 0 && f.A != null && g.TitleOf(f.A, out int dhId, out _)) nameTop += DhH(dhId) + DH_GAP;
             f.Lift = nameTop + FLOAT_GAP - Ui.LINE_DOWN * f.Size;
         }
 
@@ -1605,7 +1611,7 @@ namespace LacKiem.Runtime
             if (tagN == tags.Count)
             {
                 var t = new Tag { El = new VisualElement { pickingMode = PickingMode.Ignore } };
-                Abs(t.El, 0, 0); t.El.style.width = 160; t.El.style.alignItems = Align.Center;
+                Abs(t.El, 0, 0); t.El.style.width = TAG_W; t.El.style.alignItems = Align.Center;
                 t.Name = Lbl("", 13, "#f0e6d0", true); t.Name.style.unityTextAlign = TextAnchor.MiddleCenter; t.Name.style.whiteSpace = WhiteSpace.NoWrap;
                 t.Name.style.fontSize = TagFont;
                 t.Name.style.unityTextOutlineWidth = 0.22f;
@@ -1615,7 +1621,8 @@ namespace LacKiem.Runtime
                 t.Fill = new VisualElement { pickingMode = PickingMode.Ignore }; t.Fill.style.height = Length.Percent(100); t.Fill.style.backgroundColor = C(BAR_OK);
                 t.Bar.Add(t.Fill); t.El.Add(t.Name); t.El.Add(t.Bar); overlay.Add(t.El); tags.Add(t);
             }
-            var r = tags[tagN++]; r.El.style.display = DisplayStyle.Flex; if (r.Med != null) r.Med.style.display = DisplayStyle.None; return r;
+            // Thẻ dùng lại giữa các nhân vật: ẩn thanh tọa thiền, khung danh hiệu của người trước
+            var r = tags[tagN++]; r.El.style.display = DisplayStyle.Flex; if (r.Med != null) r.Med.style.display = DisplayStyle.None; if (r.Dh != null) r.Dh.style.display = DisplayStyle.None; return r;
         }
 
         void Place(VisualElement e, Vector3 world, float halfW)
@@ -1649,12 +1656,29 @@ namespace LacKiem.Runtime
                 float k = Mathf.Clamp01((float)(hp / Math.Max(1, max)));
                 t.Fill.style.width = Length.Percent(k * 100); t.Fill.style.backgroundColor = C(barCol ?? (k < 0.3f ? BAR_LOW : BAR_OK));
             }
-            Place(t.El, world, 80);
+            Place(t.El, world, TAG_W / 2);
             t.El.style.translate = new Translate(0, Length.Percent(-100));
             // Nhãn rơi vào sau cột menu hay bảng theo dõi nhiệm vụ thì ẩn: hai khối đó nền trong mờ, chữ phía sau hiện xuyên qua
-            float px = t.El.style.left.value.value + 80, py = t.El.style.top.value.value;
+            float px = t.El.style.left.value.value + TAG_W / 2, py = t.El.style.top.value.value;
             if (Behind(colBox, px, py) || Behind(questBox, px, py)) t.El.style.display = DisplayStyle.None;
             return t;
+        }
+
+        /// <summary>Cao của khung danh hiệu id trên đầu (điểm panel)</summary>
+        static float DhH(int id) => (float)(DanhHieu.FRAMES[id].H * DH_FS / DanhHieu.FRAME_FS);
+
+        /// <summary>
+        /// Khung danh hiệu đang đeo của a ở đầu thẻ t, trên tên (docs/thiet-ke/giao-dien/danh-hieu.md mục 3). Hộp dòng của tên đã chừa khoảng
+        /// (Ui.LINE_UP − NAME_TOP) lần cỡ chữ trên đỉnh chữ, nên lề dưới khung trừ phần đó. Khung chỉ đổi tranh, chữ khi danh hiệu, cấp đổi
+        /// (DhKhung.Set). Trả độ cao khung cộng khoảng cách, 0 khi không đeo, để bảng hiệu, bong bóng nhấc lên theo
+        /// </summary>
+        float DhTag(Game g, Tag t, Actor a)
+        {
+            if (!g.TitleOf(a, out int id, out int lv)) return 0;
+            if (t.Dh == null) { t.Dh = new DhKhung(); t.El.Insert(0, t.Dh); }
+            t.Dh.style.marginBottom = DH_GAP - (Ui.LINE_UP - NAME_TOP) * TagFont;
+            t.Dh.style.display = DisplayStyle.Flex; t.Dh.Set(id, lv, DH_FS);
+            return DhH(id) + DH_GAP;
         }
 
         /// <summary>
@@ -1701,7 +1725,7 @@ namespace LacKiem.Runtime
         /// Bảng hiệu sạp trên đầu chủ sạp theo JX2 (ui/bf048072: dải quảng cáo ghép trái, giữa, phải, chữ vàng 255,255,120 viền đen): dải nền
         /// gỗ sẫm viền vàng nằm ngay trên nhãn tên. Ba mảnh tranh gốc (\Spr\第三版\b摆摊\) chưa có trong dữ liệu đã giải nên dựng bằng nền, viền
         /// </summary>
-        void PutSign(Vector3 head, string text)
+        void PutSign(Vector3 head, string text, float lift = 0)
         {
             if (signN == signs.Count)
             {
@@ -1720,7 +1744,7 @@ namespace LacKiem.Runtime
             Place(r.El, head, 0);
             // Ngay trên nhãn tên (một dòng chữ cộng thanh máu)
             r.El.style.translate = new Translate(Length.Percent(-50), Length.Percent(-100));
-            r.El.style.top = r.El.style.top.value.value - 22;
+            r.El.style.top = r.El.style.top.value.value - 22 - lift;
         }
 
         /// <summary>Bong bóng chữ trên nhãn tên ở điểm thế giới head (chữ có biểu cảm JX2 qua Emo.Rich); dùng lại phần tử, không tạo mỗi khung</summary>
@@ -1762,15 +1786,17 @@ namespace LacKiem.Runtime
             var me = PutTag(Iso.W(pp.x, pp.y, headZ), Game.WithBad(p.Name, p), PkPanel.Col(g.PkMode, g.PkNewbie), p.Hp, p.St.HpMax, true, PkBar(g.PkMode, g.PkNewbie, g.PkPts));
             // Đang tọa thiền luyện mật tịch, tầng Chân Võ: thanh tiến độ dưới thanh máu
             if (g.MedProgress(out var medWhat, out var medK)) MedTag(me, medWhat, medK);
+            float meDh = DhTag(g, me, p);
             bubN = 0; signN = 0;
-            if (g.MyStallOn) PutSign(Iso.W(pp.x, pp.y, headZ), g.MyStallSign);
-            if (g.MeBubble is string mb) PutBubble(Iso.W(pp.x, pp.y, headZ), mb, g.MyStallOn ? SIGN_H : 0);
+            if (g.MyStallOn) PutSign(Iso.W(pp.x, pp.y, headZ), g.MyStallSign, meDh);
+            if (g.MeBubble is string mb) PutBubble(Iso.W(pp.x, pp.y, headZ), mb, (g.MyStallOn ? SIGN_H : 0) + meDh);
             foreach (var a in g.Allies)
             {
                 var ap = WorldView.PosOf(a, al); var aw = Iso.W(ap.x, ap.y, HeadZ(g, a));
-                PutTag(aw, a.Hp > 0 ? Game.WithBad($"{a.Name} {Fmt.Num(a.Lvl)}", a) : $"{a.Name} (gục)", "#9ff0c4", Math.Max(0, a.Hp), a.St.HpMax, true);
+                var allyTag = PutTag(aw, a.Hp > 0 ? Game.WithBad($"{a.Name} {Fmt.Num(a.Lvl)}", a) : $"{a.Name} (gục)", "#9ff0c4", Math.Max(0, a.Hp), a.St.HpMax, true);
+                float aDh = DhTag(g, allyTag, a);
                 // Đồng đội chiến trường vừa nói trên kênh chiến trường: bong bóng trên đầu
-                if (g.BfBubble(a) is string ab) PutBubble(aw, ab);
+                if (g.BfBubble(a) is string ab) PutBubble(aw, ab, aDh);
             }
             // NPC phe người chơi ở chiến trường (lính, tướng, hỏa pháo): tên xanh như đồng đội, kèm cấp, thanh máu
             foreach (var a in g.BfNpcMine)
@@ -1787,9 +1813,10 @@ namespace LacKiem.Runtime
                 var ap = WorldView.PosOf(a, al); var w = Iso.W(ap.x, ap.y, HeadZ(g, a));
                 if (Mathf.Abs(w.x - cp.x) > half || Mathf.Abs(w.y - cp.y) > halfH) continue;
                 string pm = g.PcPkMode(a); bool nb = g.PcNewbie(a); string bc = PkBar(pm, nb, g.PcPkPts(a));
-                PutTag(w, a.Hp > 0 ? Game.WithBad(a.Name, a) : $"{a.Name} (gục)", PkPanel.Col(pm, nb), Math.Max(0, a.Hp), a.St.HpMax, g.PcHostile(a) || a.Hp < a.St.HpMax || bc != null, bc);
-                var sg = g.PcSign(a); if (sg != null) PutSign(w, sg);
-                if (g.PcBubble(a) is string b) PutBubble(w, b, sg != null ? SIGN_H : 0);
+                var pcTag = PutTag(w, a.Hp > 0 ? Game.WithBad(a.Name, a) : $"{a.Name} (gục)", PkPanel.Col(pm, nb), Math.Max(0, a.Hp), a.St.HpMax, g.PcHostile(a) || a.Hp < a.St.HpMax || bc != null, bc);
+                float pDh = DhTag(g, pcTag, a);
+                var sg = g.PcSign(a); if (sg != null) PutSign(w, sg, pDh);
+                if (g.PcBubble(a) is string b) PutBubble(w, b, (sg != null ? SIGN_H : 0) + pDh);
             }
             // Chủ sạp ủy thác: tên xám nhạt (không online), bảng hiệu như sạp thường; chỉ người đang có model (WorldView.OffDraw chọn)
             foreach (var a in g.Offs)
@@ -1816,10 +1843,12 @@ namespace LacKiem.Runtime
                 // NPC phe ta, vật trong Kiếm Đãng Yến Vân: chỉ tên
                 if (g.YvIsNpc(m)) { PutTag(w, m.Name, "#9ff0c4", 1, 1, false); continue; }
                 // Đấu thủ lôi đài: tên, thanh máu như người chơi ảo đang đánh mình (màu Đồ sát), bong bóng câu nói trên đầu
-                if (g.IsDuelFoe(m)) { PutTag(w, Game.WithBad(m.Name, m), PkPanel.Col("dosat", false), m.Hp, m.St.HpMax, true); if (g.DuelBubble(m) is string db) PutBubble(w, db); continue; }
-                PutTag(w, Game.WithBad($"{m.Name} {Fmt.Num(m.Lvl)}", m), boss ? "#ffcf3d" : m.Elite == true ? "#ffb070" : focus ? "#fff2c0" : "#f4efe2", m.Hp, m.St.HpMax, true);
+                if (g.IsDuelFoe(m)) { var foeTag = PutTag(w, Game.WithBad(m.Name, m), PkPanel.Col("dosat", false), m.Hp, m.St.HpMax, true); float dDh = DhTag(g, foeTag, m); if (g.DuelBubble(m) is string db) PutBubble(w, db, dDh); continue; }
+                var mobTag = PutTag(w, Game.WithBad($"{m.Name} {Fmt.Num(m.Lvl)}", m), boss ? "#ffcf3d" : m.Elite == true ? "#ffb070" : focus ? "#fff2c0" : "#f4efe2", m.Hp, m.St.HpMax, true);
+                // Người chơi ảo đánh trận (Quần Hùng, chiến trường) mang danh hiệu như người chơi
+                float mDh = m.Kind == "bf" ? DhTag(g, mobTag, m) : 0;
                 // Bot phe địch chiến trường vừa nói trên kênh chung: bong bóng trên đầu
-                if (m.Kind == "bf" && g.BfBubble(m) is string fb) PutBubble(w, fb);
+                if (m.Kind == "bf" && g.BfBubble(m) is string fb) PutBubble(w, fb, mDh);
             }
             // NPC của map đang đứng; dấu ?, ! chỉ tính lại khi state đổi (g.Rev) hoặc sang map khác
             var here = World.NpcsOf(g.Map.Def.Id);

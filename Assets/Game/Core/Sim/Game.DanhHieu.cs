@@ -28,6 +28,18 @@ namespace LacKiem.Sim
             if (changed) { Refresh(); Rev++; }
         }
 
+        /// <summary>
+        /// Danh hiệu đang đeo của a để thẻ tên trên đầu vẽ: người chơi, đồng đội, người chơi ảo (giang hồ, Quần Hùng, chiến trường), đấu thủ lôi
+        /// đài; false khi không đeo hay a không có nhân vật
+        /// </summary>
+        public bool TitleOf(Actor a, out int id, out int lv)
+        {
+            id = 0; lv = 0; if (a == null) return false;
+            var c = a == Player ? C : IsDuelFoe(a) ? Duel.Char : a.Kind == "pc" || a.Kind == "ally" || a.Kind == "bf" ? AllyChar(a) : null;
+            var d = DanhHieu.Worn(c); if (d == null) return false;
+            id = d.Id; lv = DanhHieu.Lv(c, d); return true;
+        }
+
         /// <summary>Vì sao chưa đeo được danh hiệu id; null là đeo được</summary>
         public string DhWearWhy(int id)
         {
