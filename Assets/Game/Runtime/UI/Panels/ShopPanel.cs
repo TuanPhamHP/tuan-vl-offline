@@ -64,6 +64,9 @@ namespace LacKiem.Runtime.UI
         static string[][] freeKeys, lockKeys;
         double sig = double.NaN;
         float k = 1;
+        /// <summary>Mục Mua lại (Game.Buyback): số lượng đặt bán theo id món, phần trăm giá lúc dựng, dòng đồng hồ đổi giá (Frame đổi chữ mỗi giây)</summary>
+        readonly Dictionary<string, int> sellQty = new Dictionary<string, int>();
+        double sellPct = -1; Label sellClock;
 
         static Dictionary<string, int>[] NewQty()
         {
@@ -79,6 +82,7 @@ namespace LacKiem.Runtime.UI
         {
             base.OnOpen(g);
             foreach (var q in qty) q.Clear();
+            sellQty.Clear();
             if (DevTab >= 0 && DevTab < Shops.ALL.Length) tab = DevTab;
             if (DevLast) { grp[tab] = "Bách Thú"; page[tab] = 0; sel[tab] = null; }
             if (DevGrp != null) { grp[tab] = DevGrp; page[tab] = 0; sel[tab] = DevPick; }
@@ -127,7 +131,13 @@ namespace LacKiem.Runtime.UI
         {
             double now = Sig(g);
             // NaN khác chính nó: không so thêm thì một số dư hỏng sẽ làm bảng dựng lại mỗi khung
-            if (now != sig && !(double.IsNaN(now) && double.IsNaN(sig))) Host.Refresh();
+            if (now != sig && !(double.IsNaN(now) && double.IsNaN(sig))) { Host.Refresh(); return; }
+            // Mục Mua lại: sang khung giá mới thì dựng lại (giá từng món đổi); trong khung chỉ đổi chữ đồng hồ
+            if (sellClock != null && SellOn(Shops.ALL[tab]))
+            {
+                if (g.BuybackPct != sellPct) { Host.Refresh(); return; }
+                string t = SellClockText(g); if (sellClock.text != t) sellClock.text = t;
+            }
         }
 
         int Qty(string id) => qty[tab].TryGetValue(id, out int n) ? n : 0;
@@ -159,7 +169,8 @@ namespace LacKiem.Runtime.UI
         void Turn(int by, int pages)
         {
             int p = Mathf.Clamp(page[tab] + by, 0, pages - 1); if (p == page[tab]) return;
-            page[tab] = p; sel[tab] = View(Shops.ALL[tab])[p * PER].Id; Msg = null; Note = null; Host.Refresh();
+            // Món đầu trang mới do Render chọn (mục Mua lại không có danh sách ShopGood của View)
+            page[tab] = p; sel[tab] = null; Msg = null; Note = null; Host.Refresh();
         }
 
         /// <summary>Các mục của quầy đang có hàng, theo thứ tự Shops.TabsOf (mục Ngự Các, hay mục riêng của quầy NPC)</summary>
@@ -167,8 +178,12 @@ namespace LacKiem.Runtime.UI
         {
             var r = new List<string>();
             foreach (var t in Shops.TabsOf(shop)) foreach (var d in shop.Goods) if (Shops.TabOf(shop, d.Id) == t) { r.Add(t); break; }
+            // Mục Mua lại ở cuối hàng mục của quầy Ngự Các (linh thạch); quầy khóa, quầy NPC không có
+            if (shop.Id == Shops.NGU_CAC) r.Add(Shops.BUYBACK_TAB);
             return r;
         }
+        /// <summary>Đang xem mục Mua lại của quầy Ngự Các</summary>
+        bool SellOn(ShopDef shop) => shop.Id == Shops.NGU_CAC && grp[tab] == Shops.BUYBACK_TAB;
 
         /// <summary>Hàng của mục đang chọn ở quầy đang mở, theo thứ tự bày; mục không còn hàng thì về mục đầu</summary>
         List<ShopGood> View(ShopDef shop)
@@ -186,7 +201,8 @@ namespace LacKiem.Runtime.UI
             tab = Mathf.Clamp(tab, 0, Shops.ALL.Length - 1);
             // Quầy NPC chỉ hiện khi mở từ NPC đó; mở bằng icon, phím tắt thì về quầy Ngự Các đầu tiên
             if (!Shows(Shops.ALL[tab])) tab = Mathf.Max(0, System.Array.FindIndex(Shops.ALL, Shows));
-            var shop = Shops.ALL[tab]; var view = View(shop);
+            var shop = Shops.ALL[tab]; var view = View(shop); sellClock = null;
+            if (SellOn(shop)) { RenderSell(g, shop, sheet, tall); return; }
             int pages = Mathf.Max(1, (view.Count + PER - 1) / PER); page[tab] = Mathf.Clamp(page[tab], 0, pages - 1);
             if (!view.Exists(x => x.Id == sel[tab])) sel[tab] = view[page[tab] * PER].Id;
 
@@ -235,7 +251,7 @@ namespace LacKiem.Runtime.UI
                 else { b.style.marginRight = 0; b.style.marginBottom = U(4); b.style.borderLeftWidth = 3; b.style.borderLeftColor = on ? Theme.Col(ac) : Theme.Col(Theme.LINE); }
                 box.Add(b);
             }
-            var cap = Lbl(shop.Locks ? "Trả bằng linh thạch khóa. Món mua ra bị khóa." : "Trả bằng linh thạch.", F(10), Theme.TX4);
+            var cap = Lbl(SellOn(shop) ? "Ngự Các mua lại món không khóa, trả bằng linh thạch." : shop.Locks ? "Trả bằng linh thạch khóa. Món mua ra bị khóa." : "Trả bằng linh thạch.", F(10), Theme.TX4);
             if (row) { cap.style.flexGrow = 1; cap.style.flexShrink = 1; cap.style.marginLeft = U(4); } else cap.style.marginTop = U(4);
             box.Add(cap);
             return box;
@@ -531,6 +547,8 @@ namespace LacKiem.Runtime.UI
             }
             else pr.Add(Lbl("Chưa bán", F(11), Theme.TX3, true));
             sc.Add(pr);
+            // Mục Mua lại: giá Ngự Các mua lại một món lúc này
+            if (SellOn(shop)) { double pct = g.BuybackPct; sc.Add(Line("Mua lại", $"{Fmt.Num(Shops.BuybackUnit(d.Id, pct))} linh thạch một món ({Fmt.Num(pct)}% giá)", Theme.OK)); }
             var horse = Mounts.Get(d.Id);
             if (horse != null)
             {
@@ -613,6 +631,162 @@ namespace LacKiem.Runtime.UI
             double n = 0; foreach (var ln in lines) n += ln.Value;
             qty[tab].Clear();
             Note = $"Đã mua {Fmt.Num(n)} món, hết {AmtName(shop, total)}." + (shop.Locks ? " Món mua ra bị khóa." : "");
+        }
+
+        /* =================== Mục Mua lại (Game.Buyback, Shops.BUYBACK_*) =================== */
+
+        /// <summary>
+        /// Mục Mua lại: lưới các món Ngự Các không khóa đang có trong hành trang (Game.BuybackList), mỗi ô đặt số lượng bán; cột chi tiết như mục
+        /// mua kèm dòng giá mua lại; đáy bảng ghi phần trăm giá đang mua lại, đồng hồ tới lần đổi giá, tổng linh thạch nhận và nút Bán
+        /// </summary>
+        void RenderSell(Game g, ShopDef shop, bool sheet, bool tall)
+        {
+            var ids = g.BuybackList(); sellPct = g.BuybackPct;
+            foreach (var id in new List<string>(sellQty.Keys)) { int mx = (int)g.GoodsHave(id, false); if (!ids.Contains(id) || mx <= 0) sellQty.Remove(id); else if (sellQty[id] > mx) sellQty[id] = mx; }
+            int pages = Mathf.Max(1, (ids.Count + PER - 1) / PER); page[tab] = Mathf.Clamp(page[tab], 0, pages - 1);
+            if (ids.Count > 0 && !ids.Contains(sel[tab])) sel[tab] = ids[Mathf.Min(ids.Count - 1, page[tab] * PER)];
+
+            var root = GearUi.El(); root.style.flexDirection = FlexDirection.Column; root.style.alignItems = Align.Stretch;
+            if (sheet) { root.style.flexGrow = 1; root.style.flexShrink = 1; root.style.minHeight = 0; } else root.style.height = U(H);
+            var detail = ids.Count > 0 ? Detail(g, shop, tall) : SellEmpty(tall);
+            if (tall)
+            {
+                root.Add(TabBar(shop, true));
+                root.Add(SellGrid(g, shop, ids, pages, true));
+                root.Add(detail);
+            }
+            else
+            {
+                var main = GearUi.El(); main.style.flexDirection = FlexDirection.Row; main.style.alignItems = Align.Stretch;
+                main.style.flexGrow = 1; main.style.flexShrink = 1; main.style.minHeight = 0;
+                main.Add(TabBar(shop, false)); main.Add(detail); main.Add(SellGrid(g, shop, ids, pages, false));
+                root.Add(main);
+            }
+            root.Add(SellBottom(g, shop, tall));
+            Body.Add(root);
+        }
+
+        /// <summary>Cột chi tiết khi hành trang không có món nào bán được</summary>
+        VisualElement SellEmpty(bool tall)
+        {
+            var box = GearUi.El(); box.style.flexShrink = 0; GearUi.Bg(box, Theme.BG0, 0.97f); GearUi.Bd(box, Theme.Col(Theme.LINE)); Radius(box, 3);
+            box.style.paddingLeft = box.style.paddingRight = U(8); box.style.paddingTop = box.style.paddingBottom = U(8); box.style.justifyContent = Justify.Center;
+            if (tall) { box.style.flexGrow = 1; box.style.flexShrink = 1; box.style.flexBasis = 0; box.style.marginTop = U(6); } else { box.style.width = U(214); box.style.marginRight = U(8); }
+            var l = Lbl("Hành trang chưa có món Ngự Các nào không khóa để bán. Món mua ở Ngự Các khóa, món khóa nhận từ thưởng thì Ngự Các không mua lại.", F(11), Theme.TX3);
+            l.style.whiteSpace = WhiteSpace.Normal; box.Add(l);
+            return box;
+        }
+
+        /// <summary>Lưới ô bán của mục Mua lại: hàng mục, lưới 2 × 2, cột lật trang</summary>
+        VisualElement SellGrid(Game g, ShopDef shop, List<string> ids, int pages, bool tall)
+        {
+            var col = GearUi.El(); col.style.flexDirection = FlexDirection.Column; col.style.alignItems = Align.Stretch; col.style.minHeight = 0;
+            if (tall) { col.style.height = U(334); col.style.flexShrink = 0; } else { col.style.flexGrow = 1; col.style.flexShrink = 1; col.style.flexBasis = 0; col.style.minWidth = 0; }
+            col.Add(GroupBar(shop));
+            var area = GearUi.El(); area.style.flexDirection = FlexDirection.Row; area.style.alignItems = Align.Stretch; area.style.minHeight = 0;
+            area.style.flexGrow = 1; area.style.flexShrink = 1; area.style.flexBasis = 0; area.style.minWidth = 0;
+            var grid = GearUi.El(); grid.style.flexGrow = 1; grid.style.flexShrink = 1; grid.style.flexBasis = 0; grid.style.minWidth = 0; grid.style.minHeight = 0;
+            int from = page[tab] * PER;
+            for (int r = 0; r < PER / COLS; r++)
+            {
+                var row = GearUi.El(); row.style.flexDirection = FlexDirection.Row; row.style.alignItems = Align.Stretch;
+                row.style.flexGrow = 1; row.style.flexShrink = 1; row.style.flexBasis = 0; row.style.minHeight = 0;
+                if (r > 0) row.style.marginTop = U(6);
+                for (int x = 0; x < COLS; x++)
+                {
+                    int i = from + r * COLS + x;
+                    var t = i < ids.Count ? SellTile(g, shop, ids[i]) : Blank();
+                    if (x > 0) t.style.marginLeft = U(6);
+                    row.Add(t);
+                }
+                grid.Add(row);
+            }
+            area.Add(grid); area.Add(Pager(pages)); col.Add(area);
+            return col;
+        }
+
+        /// <summary>Một ô bán: tên màu phẩm chất, tranh, nút giảm tăng số lượng (tối đa số không khóa đang có), giá mua lại một món, thành tiền, số đang có</summary>
+        VisualElement SellTile(Game g, ShopDef shop, string id)
+        {
+            var look = ItemLooks.Goods(id); var d = Shops.Good(shop, id); bool on = sel[tab] == id; int q = look.Quality;
+            int n = sellQty.TryGetValue(id, out int v) ? v : 0, have = (int)g.GoodsHave(id, false); double unit = Shops.BuybackUnit(id, sellPct);
+            var t = GearUi.El(); t.style.flexGrow = 1; t.style.flexShrink = 1; t.style.flexBasis = 0; t.style.minWidth = 0; t.style.overflow = Overflow.Hidden;
+            GearUi.Bg(t, on ? Theme.BG3 : Theme.BG1, 0.92f); GearUi.Bd(t, on ? Theme.Col(Theme.Cur.Ac) : Theme.Col(Theme.LINE), 1); Radius(t, 3);
+            var head = new Button(() => Pick(id)) { text = look.Name };
+            head.style.fontSize = F(11); head.style.color = Theme.QCol(q, 1); UseDisp(head);
+            head.style.height = U(22); head.style.flexShrink = 0; head.style.backgroundColor = Theme.QCol(q, 0.10f);
+            head.style.marginLeft = head.style.marginRight = head.style.marginTop = head.style.marginBottom = 0;
+            head.style.paddingLeft = head.style.paddingRight = U(4); head.style.paddingTop = head.style.paddingBottom = 0;
+            head.style.borderLeftWidth = head.style.borderRightWidth = head.style.borderTopWidth = 0;
+            head.style.borderBottomWidth = 1; head.style.borderBottomColor = Theme.QCol(q, 0.4f);
+            head.style.unityTextAlign = TextAnchor.MiddleCenter; head.style.whiteSpace = WhiteSpace.NoWrap;
+            head.style.overflow = Overflow.Hidden; head.style.textOverflow = TextOverflow.Ellipsis;
+            t.Add(head);
+            var body = Row(); body.style.flexGrow = 1; body.style.flexShrink = 1; body.style.minHeight = 0;
+            body.style.paddingLeft = body.style.paddingRight = U(6); body.style.paddingTop = body.style.paddingBottom = U(4);
+            body.Add(ArtCell(shop, d, look, U(72), true));
+            var right = GearUi.El(); right.style.flexGrow = 1; right.style.flexShrink = 1; right.style.flexBasis = 0; right.style.minWidth = 0; right.style.marginLeft = U(6);
+            var step = Row(); step.style.justifyContent = Justify.SpaceBetween; step.style.marginBottom = U(4);
+            step.Add(StepBtn(false, n > 0, () => SellBump(g, id, -1)));
+            var num = Lbl(Fmt.Num(n), F(13), n > 0 ? Theme.TX1 : Theme.TX4, true); num.style.flexGrow = 1; num.style.unityTextAlign = TextAnchor.MiddleCenter; step.Add(num);
+            step.Add(StepBtn(true, n < have, () => SellBump(g, id, 1)));
+            right.Add(step);
+            right.Add(PriceRow("Mua lại", shop, unit, Theme.OK));
+            right.Add(PriceRow("Nhận", shop, n * unit, n > 0 ? Theme.TX1 : Theme.TX4));
+            var hv = Lbl("Có " + Fmt.Num(have), F(10), Theme.TX3); hv.style.whiteSpace = WhiteSpace.NoWrap; right.Add(hv);
+            body.Add(right);
+            t.Add(body);
+            return t;
+        }
+
+        void SellBump(Game g, string id, int by)
+        {
+            int cur = sellQty.TryGetValue(id, out int v) ? v : 0, n = Mathf.Clamp(cur + by, 0, (int)g.GoodsHave(id, false));
+            if (n > 0) sellQty[id] = n; else sellQty.Remove(id);
+            sel[tab] = id; Msg = null; Note = null; Host.Refresh();
+        }
+
+        static string SellClockText(Game g) => $"Ngự Các đang mua lại {Fmt.Num(g.BuybackPct)}% giá linh thạch, {Fmt.Dur(g.BuybackLeft)} nữa đổi giá.";
+
+        /// <summary>Đáy mục Mua lại: phần trăm giá và đồng hồ đổi giá (hay lời báo), số dư linh thạch, tổng linh thạch nhận, nút Bán</summary>
+        VisualElement SellBottom(Game g, ShopDef shop, bool tall)
+        {
+            double total = 0, cnt = 0; foreach (var kv in sellQty) { total += kv.Value * Shops.BuybackUnit(kv.Key, sellPct); cnt += kv.Value; }
+            var box = GearUi.El(); box.style.flexShrink = 0; box.style.marginTop = U(5); box.style.paddingTop = U(4);
+            box.style.borderTopWidth = 1; box.style.borderTopColor = Theme.Col(Theme.LINE);
+            bool msg = !string.IsNullOrEmpty(Msg) || !string.IsNullOrEmpty(Note);
+            var ml = Lbl(!string.IsNullOrEmpty(Msg) ? Msg : !string.IsNullOrEmpty(Note) ? Note : SellClockText(g), F(11), !string.IsNullOrEmpty(Msg) ? Theme.NG : !string.IsNullOrEmpty(Note) ? Theme.OK : Theme.BON);
+            ml.style.whiteSpace = WhiteSpace.Normal; if (!msg) sellClock = ml;
+            if (tall) { ml.style.marginBottom = U(4); ml.style.minHeight = U(14); box.Add(ml); }
+            var row = Row(); row.style.height = U(34);
+            var c1 = Coin(shop, U(18)); c1.style.marginRight = U(4); row.Add(c1);
+            var bl = Lbl("Số dư  ", F(11), Theme.TX3); bl.style.whiteSpace = WhiteSpace.NoWrap; bl.style.marginRight = U(5); row.Add(bl);
+            var bv = Lbl(Fmt.Num(g.ShopBalance(shop.Id)), F(13), "#9ff0ff", true); bv.style.whiteSpace = WhiteSpace.NoWrap; row.Add(bv);
+            if (tall) { var fill = GearUi.El(); fill.style.flexGrow = 1; row.Add(fill); }
+            else { ml.style.flexGrow = 1; ml.style.flexShrink = 1; ml.style.flexBasis = 0; ml.style.marginLeft = U(12); ml.style.marginRight = U(8); row.Add(ml); }
+            var tl = Lbl("Nhận  ", F(11), Theme.TX3); tl.style.whiteSpace = WhiteSpace.NoWrap; row.Add(tl);
+            var c2 = Coin(shop, U(18)); c2.style.marginRight = U(4); row.Add(c2);
+            var tv = Lbl(Fmt.Num(total), F(14), cnt > 0 ? Theme.OK : Theme.TX4, true); tv.style.whiteSpace = WhiteSpace.NoWrap; tv.style.marginRight = U(10); row.Add(tv);
+            var sell = GearUi.BtnMain("Bán", Act(() => SellAll(g)), F(13));
+            sell.style.height = U(32); sell.style.minWidth = U(104); sell.style.marginRight = 0; sell.style.marginTop = sell.style.marginBottom = 0; sell.style.paddingTop = sell.style.paddingBottom = 0;
+            GearUi.Disable(sell, cnt > 0);
+            row.Add(sell);
+            box.Add(row);
+            return box;
+        }
+
+        /// <summary>Bán mọi dòng đã đặt ở giá mua lại lúc bấm (Game.Buyback); dòng nào không bán được thì báo lý do, các dòng khác vẫn bán</summary>
+        void SellAll(Game g)
+        {
+            double got = 0, n = 0; string why = null;
+            foreach (var kv in new List<KeyValuePair<string, int>>(sellQty))
+            {
+                var w = g.BuybackWhy(kv.Key, kv.Value); if (w != null) { why ??= w; continue; }
+                double v = g.Buyback(kv.Key, kv.Value); if (v > 0) { got += v; n += kv.Value; }
+            }
+            sellQty.Clear();
+            if (n <= 0) { Fail(why ?? "Chưa bán được lúc này."); return; }
+            Note = $"Đã bán {Fmt.Num(n)} món, được {Fmt.Num(got)} linh thạch." + (why != null ? " Có món chưa bán được: " + why : "");
         }
     }
 }

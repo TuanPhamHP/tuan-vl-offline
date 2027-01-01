@@ -19,6 +19,39 @@ namespace LacKiem.Sim
         /// <summary>Số món đang có trong hành trang: locked là phần bị khóa (mua ở Ngự Các khóa), không thì phần tự do</summary>
         public double GoodsHave(string id, bool locked) => id == null || C.Mats == null ? 0 : C.Mats[Shops.MatKey(id, locked)];
 
+        /* ---------- Mua lại ở Ngự Các (Shops.BUYBACK_*, chủ dự án chốt 01/01/2027) ---------- */
+
+        /// <summary>Phần trăm giá linh thạch Ngự Các đang mua lại (đổi mỗi Shops.BUYBACK_SEC giây)</summary>
+        public double BuybackPct => Shops.BuybackPct(C.Epoch);
+        /// <summary>Giây còn lại tới lần Ngự Các đổi giá mua lại</summary>
+        public double BuybackLeft { get { double ms = Shops.BUYBACK_SEC * 1000, at = (C.Epoch % ms + ms) % ms; return Math.Max(1, Math.Ceiling((ms - at) / 1000)); } }
+        /// <summary>Món Ngự Các mua lại được lúc này: món của quầy Ngự Các có phần không khóa trong hành trang, giá mua lại từ 1 linh thạch, theo thứ tự bày</summary>
+        public List<string> BuybackList()
+        {
+            var r = new List<string>(); double pct = BuybackPct;
+            foreach (var d in Shops.Of(Shops.NGU_CAC).Goods) if (GoodsHave(d.Id, false) >= 1 && Shops.BuybackUnit(d.Id, pct) >= 1) r.Add(d.Id);
+            return r;
+        }
+        /// <summary>Vì sao Ngự Các chưa mua lại n món id (phần không khóa); null là bán được</summary>
+        public string BuybackWhy(string id, double n)
+        {
+            var look = id == null ? null : ItemLooks.Goods(id);
+            if (look == null || Shops.Good(Shops.Of(Shops.NGU_CAC), id) == null) return "Ngự Các không mua lại món này.";
+            if (!(Shops.BuybackUnit(id, BuybackPct) >= 1)) return "Giá mua lại dưới 1 linh thạch, Ngự Các không mua.";
+            if (!(n >= 1) || n != Math.Floor(n)) return "Số lượng không hợp lệ.";
+            if (GoodsHave(id, false) < n) return "Không đủ " + look.Name + " không khóa để bán.";
+            return null;
+        }
+        /// <summary>Bán n món id (phần không khóa) cho Ngự Các ở giá mua lại lúc này, nhận linh thạch; bán ở mọi nơi như mua. Trả số linh thạch nhận được, không bán được thì 0</summary>
+        public double Buyback(string id, double n)
+        {
+            if (BuybackWhy(id, n) != null) return 0;
+            double pct = BuybackPct, v = Shops.BuybackUnit(id, pct) * n; string k = Shops.MatKey(id, false);
+            C.Mats[k] = C.Mats[k] - n; C.LsT += v;
+            Log("Ngự Các mua lại " + Js.Grp(n) + " " + ItemLooks.Goods(id).Name + " (" + Js.Num(pct) + "% giá), được " + Js.Grp(v) + " linh thạch.", "good");
+            Rev++; return v;
+        }
+
         /// <summary>
         /// Vì sao chưa mua được giỏ hàng này; null là mua được. Mỗi dòng là id món và số lượng (số nguyên từ 1 tới Shops.BUY_MAX).
         /// Món chưa định giá, món không bày ở cửa hàng, số lượng sai hay thiếu tiền đều chặn cả giỏ.

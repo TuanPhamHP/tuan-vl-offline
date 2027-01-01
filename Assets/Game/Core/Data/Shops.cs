@@ -394,6 +394,29 @@ namespace LacKiem.Data
             return null;
         }
 
+        /// <summary>
+        /// Mua lại ở Ngự Các (chủ dự án chốt 01/01/2027): Ngự Các mua lại món nó bán (quầy linh thạch NGU_CAC) còn trong hành trang, chỉ phần
+        /// không khóa, giá bằng BUYBACK_MIN tới BUYBACK_MAX phần trăm giá linh thạch của món, làm tròn xuống, trả bằng linh thạch. Phần trăm là số
+        /// nguyên, đổi mỗi BUYBACK_SEC giây theo đồng hồ giờ thật (c.Epoch) và gieo theo số khung giờ, nên trong một khung ai mở cũng thấy cùng
+        /// một giá, không đụng chuỗi ngẫu nhiên của trận đấu. Ngựa (vào ô thú cưỡi) và phôi Thiên Địa Huyền Hoàng (thành món đồ) không nằm trong
+        /// hành trang dạng món hàng nên không mua lại. Mục "Mua lại" ở cuối hàng mục của quầy Ngự Các (ShopPanel)
+        /// </summary>
+        public const double BUYBACK_MIN = 30, BUYBACK_MAX = 60, BUYBACK_SEC = 300;
+        public const string BUYBACK_TAB = "Mua lại";
+        /// <summary>Phần trăm mua lại của khung BUYBACK_SEC giây chứa epochMs (số nguyên BUYBACK_MIN..BUYBACK_MAX, băm số khung giờ)</summary>
+        public static double BuybackPct(double epochMs)
+        {
+            long slot = (long)System.Math.Floor(epochMs / (BUYBACK_SEC * 1000));
+            ulong h = unchecked((ulong)slot * 0x9E3779B97F4A7C15UL); h ^= h >> 31; h = unchecked(h * 0xBF58476D1CE4E5B9UL); h ^= h >> 29;
+            return BUYBACK_MIN + h % (ulong)(BUYBACK_MAX - BUYBACK_MIN + 1);
+        }
+        /// <summary>Giá mua lại một món id ở pct phần trăm (linh thạch, làm tròn xuống); món Ngự Các không mua lại thì 0</summary>
+        public static double BuybackUnit(string id, double pct)
+        {
+            if (id == null || Mounts.Get(id) != null || BatQuai.IsPhoi(id)) return 0;
+            var d = Good(Of(NGU_CAC), id); return d?.Price == null ? 0 : System.Math.Floor(d.Price.Value * pct / 100);
+        }
+
         public static ShopGood Good(ShopDef s, string id)
         {
             if (s == null || id == null) return null;

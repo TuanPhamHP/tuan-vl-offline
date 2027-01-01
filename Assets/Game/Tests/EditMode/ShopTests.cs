@@ -43,6 +43,37 @@ namespace LacKiem.Tests
 
         static ShopGood Good(string shop, string id) => Shops.Good(Shops.Of(shop), id);
 
+        /// <summary>
+        /// Mua lại ở Ngự Các (chủ dự án chốt 01/01/2027): phần trăm nguyên 30 tới 60, đứng yên trong một khung 5 phút và đổi theo khung; giá mua lại
+        /// là giá linh thạch của món nhân phần trăm, làm tròn xuống; chỉ bán phần không khóa; ngựa, món không bán ở Ngự Các thì không mua lại
+        /// </summary>
+        [Test]
+        public void MuaLaiNguCac()
+        {
+            const double SLOT = Shops.BUYBACK_SEC * 1000; double t0 = Economy.SIM_EPOCH - Economy.SIM_EPOCH % SLOT;
+            var seen = new HashSet<double>();
+            for (int i = 0; i < 400; i++)
+            {
+                double p = Shops.BuybackPct(t0 + i * SLOT);
+                Assert.That(p, Is.InRange(30, 60), "phần trăm mua lại"); Assert.AreEqual(System.Math.Floor(p), p, "phần trăm là số nguyên");
+                Assert.AreEqual(p, Shops.BuybackPct(t0 + i * SLOT + SLOT - 1), "trong một khung 5 phút giá đứng yên");
+                seen.Add(p);
+            }
+            Assert.Greater(seen.Count, 20, "qua nhiều khung thì phần trăm phải đổi");
+            var g = NewGame(); var c = g.C; c.Epoch = t0 + 7 * SLOT + 1000; double pct = g.BuybackPct;
+            Assert.AreEqual(SLOT / 1000 - 1, g.BuybackLeft, 1e-9, "giây còn lại tới lần đổi giá");
+            var pill = Good(Shops.NGU_CAC, Economy.PILL); Assert.IsNotNull(pill?.Price);
+            double unit = Shops.BuybackUnit(Economy.PILL, pct); Assert.AreEqual(System.Math.Floor(pill.Price.Value * pct / 100), unit, 1e-9);
+            Assert.AreEqual(0, Shops.BuybackUnit(Shops.Of(Shops.DUONG_MA).Goods[0].Id, 50), "ngựa không mua lại");
+            Assert.AreEqual(0, Shops.BuybackUnit("khong_co_mon_nay", 50));
+            c.Mats[Shops.MatKey(Economy.PILL, false)] = 5; c.Mats[Shops.MatKey(Economy.PILL, true)] = 3; double ls = c.LsT;
+            CollectionAssert.Contains(g.BuybackList(), Economy.PILL);
+            StringAssert.Contains("Không đủ", g.BuybackWhy(Economy.PILL, 6) ?? "", "phần khóa không tính vào số bán được");
+            Assert.AreEqual(4 * unit, g.Buyback(Economy.PILL, 4), 1e-9);
+            Assert.AreEqual(ls + 4 * unit, c.LsT, 1e-9); Assert.AreEqual(1, g.GoodsHave(Economy.PILL, false), 1e-9); Assert.AreEqual(3, g.GoodsHave(Economy.PILL, true), 1e-9, "phần khóa giữ nguyên");
+            g.Buyback(Economy.PILL, 1); CollectionAssert.DoesNotContain(g.BuybackList(), Economy.PILL, "hết phần không khóa thì không còn trong danh sách");
+        }
+
         /* ---------------- Dữ liệu hiển thị ---------------- */
 
         [Test]
