@@ -79,10 +79,11 @@ namespace LacKiem.Data
         public const double STALL_TRADE = 0.15, STALL_P = 0.9, STALL_STAY = 4, STALL_GAP = 1.8, STALL_VIEW = 0.7, STALL_R = 3, DISC_MIN = 0.05, DISC_MAX = 0.15, DISC_S = 600;
         public const int STALL_ITEMS = 6, STALL_GOODS = 2, STALL_BUYS = 2, RARE_PER_DAY = 3;
         /// <summary>
-        /// Số dòng đơn thu mua mỗi sạp nhân STALL_BUYS_K: từ STALL_BUYS_K tới STALL_BUYS_K × STALL_BUYS dòng, không trùng món (chủ dự án
-        /// 30/12/2026 tăng gấp ba số dòng, trước 1 tới STALL_BUYS dòng); bán cho đơn thu mua được ở mọi nơi, không cần đứng cạnh sạp
+        /// Số dòng đơn thu mua mỗi sạp nhân STALL_BUYS_K: từ STALL_BUYS_K tới STALL_BUYS_K × STALL_BUYS dòng, không trùng món, chọn trong
+        /// StallBuyList. Chủ dự án 30/12/2026 tăng gấp ba số dòng (trước 1 tới STALL_BUYS dòng), 01/01/2027 gấp bốn nữa "cho sôi động" (12 tới 24
+        /// dòng, trước 3 tới 6); số lượng mỗi đơn giữ nguyên. Bán cho đơn thu mua được ở mọi nơi, không cần đứng cạnh sạp
         /// </summary>
-        public const int STALL_BUYS_K = 3;
+        public const int STALL_BUYS_K = 12;
         /// <summary>Giá sạp của món Cực phẩm nhân thêm (hàng hiếm giá cao)</summary>
         public const double RARE_K = 1.8;
         /// <summary>
@@ -94,13 +95,8 @@ namespace LacKiem.Data
         public const double GEAR_RESELL = 0.6;
         /// <summary>Bot hiếu chiến (GhDef.War) từ mức này chọn dòng đồ theo PK, bot khác theo luyện công (bộ não đồ) [Đ]</summary>
         public const double WAR_PVP = 0.5;
-        /// <summary>Thu mua tinh thiết: giá mỗi khối (đồng), số khối mỗi đơn (trước khi nhân STALL_BUY_QTY_K)</summary>
+        /// <summary>Thu mua tinh thiết: giá mỗi khối (đồng), số khối mỗi đơn</summary>
         public const double IRON_BUY = 15, IRON_BUY_N = 2000;
-        /// <summary>
-        /// Số lượng mỗi đơn thu mua của sạp bot nhân STALL_BUY_QTY_K (chủ dự án 01/01/2027 "tăng gấp 4 lần cho sôi động"): tinh thiết IRON_BUY_N × 4
-        /// khối, món hàng (3 tới 10) × 4 món; số dòng đơn vẫn theo STALL_BUYS_K
-        /// </summary>
-        public const double STALL_BUY_QTY_K = 4;
         /// <summary>
         /// Giá món Ngự Các ở mọi sạp (bot online và chợ ủy thác): giá linh thạch ở Ngự Các × LT_BAC bạc, theo tỉ giá chủ dự án chốt 24/12/2026
         /// "1 linh thạch = 1 vàng". Cùng ngày chủ dự án chọn kéo sạp bot online về cùng công thức với chợ ủy thác (trước đó giá đặt tay, món đắt
@@ -115,6 +111,23 @@ namespace LacKiem.Data
             var r = new (string, double)[ids.Length];
             for (int i = 0; i < ids.Length; i++) r[i] = (ids[i], Shops.LsTOf(ids[i]) * LT_BAC);
             return r;
+        }
+        /// <summary>
+        /// Món hàng sạp bot thu mua (chủ dự án chốt 01/01/2027: mọi món Ngự Các có giá linh thạch, trừ ngựa vào ô thú cưỡi và phôi Thiên Địa Huyền
+        /// Hoàng thành món đồ), theo thứ tự bày ở Ngự Các, giá mỗi món theo công thức của STALL_GOODS_LIST; thu mua trả BUY_K giá đó. Dựng lười ở
+        /// lần dùng đầu (bảng Ngự Các ở lớp Shops)
+        /// </summary>
+        public static (string id, double bac)[] StallBuyList => stallBuyList ??= BuildBuyList();
+        static (string id, double bac)[] stallBuyList;
+        static (string id, double bac)[] BuildBuyList()
+        {
+            var r = new List<(string, double)>();
+            foreach (var d in Shops.Of(Shops.NGU_CAC).Goods)
+            {
+                if (d.Price == null || Mounts.Get(d.Id) != null || BatQuai.IsPhoi(d.Id)) continue;
+                double lt = Shops.LsTOf(d.Id); if (lt > 0) r.Add((d.Id, lt * LT_BAC));
+            }
+            return r.ToArray();
         }
         public const double BUY_K = 0.7;
         /// <summary>

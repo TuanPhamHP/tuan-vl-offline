@@ -272,6 +272,10 @@ namespace LacKiem.Tests
         [Test]
         public void DonThuMuaGapBaKhongTrung()
         {
+            // Danh sách thu mua đủ món cho 24 dòng không trùng (mọi món Ngự Các trừ ngựa, phôi Bát Quái)
+            Assert.AreEqual(12, GiangHo.STALL_BUYS_K, "12 tới 24 dòng mỗi sạp");
+            Assert.GreaterOrEqual(GiangHo.StallBuyList.Length, GiangHo.STALL_BUYS_K * GiangHo.STALL_BUYS);
+            foreach (var (id, bac) in GiangHo.StallBuyList) { Assert.Greater(bac, 0, id); Assert.IsNull(Mounts.Get(id), id); Assert.IsFalse(BatQuai.IsPhoi(id), id); }
             var g = NewGame(AT21); g.Enter(World.HOME); Run(g, 1);
             int n = 0;
             foreach (var x in g.Gh)
@@ -280,10 +284,10 @@ namespace LacKiem.Tests
                 Assert.GreaterOrEqual(bs.Count, GiangHo.STALL_BUYS_K, x.Def.Id);
                 Assert.LessOrEqual(bs.Count, GiangHo.STALL_BUYS_K * GiangHo.STALL_BUYS, x.Def.Id);
                 var seen = new HashSet<string>(); foreach (var b in bs) Assert.IsTrue(seen.Add(b.Goods), "đơn thu mua không trùng món: " + b.Goods);
-                // Số lượng mỗi đơn gấp 4 (chủ dự án 01/01/2027): tinh thiết 8.000 khối, món hàng 12 tới 40 món, bội của 4
+                // Chủ dự án 01/01/2027: số dòng gấp 4 (12 tới 24), món chọn trong mọi món Ngự Các, số lượng mỗi đơn giữ nguyên
                 foreach (var b in bs)
-                    if (b.Goods == "iron") Assert.AreEqual(GiangHo.IRON_BUY_N * 4, b.N, 1e-9, "đơn thu tinh thiết");
-                    else { Assert.That(b.N, Is.InRange(12, 40), b.Goods); Assert.AreEqual(0, b.N % 4, 1e-9, b.Goods); }
+                    if (b.Goods == "iron") Assert.AreEqual(GiangHo.IRON_BUY_N, b.N, 1e-9, "đơn thu tinh thiết");
+                    else { Assert.That(b.N, Is.InRange(3, 10), b.Goods); Assert.IsTrue(System.Array.Exists(GiangHo.StallBuyList, x => x.id == b.Goods), b.Goods); }
                 if (++n >= 30) break;
             }
             Assert.Greater(n, 0);
