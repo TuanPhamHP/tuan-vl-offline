@@ -22,7 +22,7 @@ namespace LacKiem.Sim
                 int lv = DanhHieu.LevelAt(d, DanhHieu.Progress(c, d)); c.Mats[d.Key] = lv; changed = true;
                 bool worn = had == 0 && DanhHieu.Worn(c) == null;
                 if (worn) c.Mats[DanhHieu.K_DEO] = d.Id;
-                Emit(new DanhHieuEvent { Id = d.Id, Lv = lv, New = had == 0, Worn = worn });
+                Emit(new DanhHieuEvent { Id = d.Id, Lv = lv, From = had, New = had == 0, Worn = worn });
                 Log(had == 0 ? "Nhận danh hiệu " + d.Name + (worn ? ", đã đeo." : ".") : "Danh hiệu " + d.Name + " lên cấp " + lv + "/" + DanhHieu.MAX_LV + ".", "good");
             }
             if (changed) { Refresh(); Rev++; }

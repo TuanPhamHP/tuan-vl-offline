@@ -406,6 +406,7 @@ namespace LacKiem.Runtime
             SonMon?.Frame(g, dt);
             if (bannerT > 0 && (bannerT -= dt) <= 0) bannerBox.style.display = DisplayStyle.None;
             if (toastT > 0 && (toastT -= dt) <= 0) toast.style.display = DisplayStyle.None;
+            DhNoteFrame(dt);
             Overlay(g, dt, al);
             NpcFrame(g);
             ChatFrame(g); DungeonFrame(g); BattleFrame(g); PartyFrame(g); WorldBossFrame(g); BossSuMonFrame(g); HoangKimFrame(g); PlaceBoxes(); MenuOutside(); PlaceBotTxt(); ChatIcoFrame();
@@ -1449,6 +1450,7 @@ namespace LacKiem.Runtime
                 case MapEvent m: { var d = World.MAP[m.Id]; if (d != null) Show(d.Name, d.Town == true ? "" : $"Cấp {Fmt.Num(d.Min)} đến {Fmt.Num(d.Max)}"); CloseNpc(); break; }
                 case LevelEvent l: Show($"Cấp {Fmt.Num(l.Lvl)}", "Thăng cấp"); break;
                 case RebirthEvent r: Show($"Trùng sinh lần {Fmt.Num(r.N)}", "Đi lại con đường cũ bằng đôi chân mới"); break;
+                case DanhHieuEvent dh: DhNote(dh); break;
                 case BossEvent b: Line($"{b.Name} đã xuất hiện.", "bad"); break;
                 // Tụ khí đầy: chỉ báo khi người chơi tự vận, auto không hiện chữ
                 case QiEvent q when q.Full && app != null && !app.B.On: Toast("Tràng hạt đã sáng đủ, ra quyền thôi."); break;

@@ -18,6 +18,7 @@ namespace LacKiem.Runtime.UI
             h.Add(new VanSucPanel());
             // Kinh mạch: bảng huyệt (mở từ hội thoại Nhạc Bất Quần ở Hoa Sơn)
             h.Add(new KinhMachPanel());
+            h.Add(new DanhHieuPanel());
             h.Add(new DungLuyenPanel());
             h.Add(new ShopPanel());
             h.Add(new WelfarePanel());

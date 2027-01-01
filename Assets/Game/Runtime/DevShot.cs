@@ -1193,6 +1193,14 @@ namespace LacKiem.Runtime
                     if (pid.StartsWith("pearl", StringComparison.Ordinal)) { shotTag = pid; LacKiem.Runtime.UI.PearlPanel.DevSeed(g, pid); pid = "pearl"; }
                     // Bảng Kinh mạch: "kinhmach_moi", "kinhmach_vt", "kinhmach_tay", "kinhmach_canh" dựng sẵn cảnh giới, huyệt rồi mở bảng (KinhMachPanel.DevSeed)
                     if (pid.StartsWith("kinhmach_", StringComparison.Ordinal)) { shotTag = pid; LacKiem.Runtime.UI.KinhMachPanel.DevSeed(g, pid); pid = "kinhmach"; }
+                    // Danh hiệu: "danhhieu", "danhhieu_max", "danhhieu_chua" dựng sẵn danh hiệu rồi mở bảng (DanhHieuPanel.DevSeed); "danhhieu_hud" chỉ dựng sẵn,
+                    // không mở bảng, bắn thông báo lên cấp để soi khung trên đầu và dải thông báo
+                    bool dhHud = pid == "danhhieu_hud";
+                    if (pid.StartsWith("danhhieu", StringComparison.Ordinal))
+                    {
+                        shotTag = pid; LacKiem.Runtime.UI.DanhHieuPanel.DevSeed(g, pid); pid = "danhhieu";
+                        if (dhHud) { g.Emit(new LacKiem.Core.DanhHieuEvent { Id = DanhHieu.TREO_MAY, Lv = 2, From = 1 }); yield return new WaitForSecondsRealtime(0.5f); }
+                    }
                     // Bảng Dung Luyện: "dungluyen_moi", "dungluyen_dang", "dungluyen_bac" dựng sẵn cấp, bậc, nguyên liệu rồi mở bảng (DungLuyenPanel.DevSeed)
                     if (pid.StartsWith("dungluyen_", StringComparison.Ordinal)) { shotTag = pid; LacKiem.Runtime.UI.DungLuyenPanel.DevSeed(g, pid); pid = "dungluyen"; }
                     // Bảng Thế Giới: "thegioi_chinh", "thegioi_phu", "thegioi_ngay", "thegioi_xong", "thegioi_boss", "thegioi_tk", "thegioi_ct" dựng sẵn tiến độ rồi mở đúng tab (QuestsPanel.DevSeed)
@@ -1311,7 +1319,7 @@ namespace LacKiem.Runtime
                     // "shop-lk": Ngự Các mở sẵn mục Linh Khí (phôi khảm Bát Quái), chọn phôi đầu; "+" thì ở quầy khóa
                     if (pid == "shop-lk") { shotTag = pid + (pick ? "_khoa" : ""); LacKiem.Runtime.UI.ShopPanel.DevGrp = Shops.LINH_KHI; LacKiem.Runtime.UI.ShopPanel.DevPick = LacKiem.Data.BatQuai.PHOI[0].Id; pid = "shop-linh"; }
                     if (pid == "shop-linh") { g.C.LsK = 99999; g.C.LsT = 9999; LacKiem.Runtime.UI.ShopPanel.DevTab = pick ? 1 : 0; LacKiem.Runtime.UI.ShopPanel.DevCart = pick; LacKiem.Runtime.UI.ShopPanel.DevLast = bags; }
-                    if (!duelShot && !duelAct && !plantShot && !medShot && pid != "talk") app.Hud.Panels?.Open(pid);
+                    if (!duelShot && !duelAct && !plantShot && !medShot && !dhHud && pid != "talk") app.Hud.Panels?.Open(pid);
                     if (dinhShot) yield return ScrollToNamed(app, htShot ? LacKiem.Runtime.UI.BagPanel.STONE_PUT : LacKiem.Runtime.UI.BagPanel.DINH_BOX);
                     // Bảng Thế Giới "thegioi_go_<việc>": bấm Tới nơi như người chơi rồi chụp chỗ nhân vật tới (TheGioiGo)
                     if (shotTag != null && shotTag.StartsWith("thegioi_go_", StringComparison.Ordinal)) yield return TheGioiGo(g);

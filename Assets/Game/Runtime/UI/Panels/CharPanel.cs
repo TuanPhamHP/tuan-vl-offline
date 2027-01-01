@@ -122,6 +122,7 @@ namespace LacKiem.Runtime.UI
             fb.Add(FlyBtn("chi_so", "Thuộc tính", "stat"));
             fb.Add(FlyBtn("tiem_nang", c.AttrPts > 0 ? $"Tiềm năng ({Fmt.Num(c.AttrPts)})" : "Tiềm năng", "attr"));
             fb.Add(KmBtn(40));
+            fb.Add(DhBtn(40));
             pf.Add(fb);
             mid.Add(pf);
             mid.Add(SlotCol(g, RIGHT));
@@ -193,6 +194,14 @@ namespace LacKiem.Runtime.UI
         Button KmBtn(float size)
         {
             var b = UiIcons.Tile("luyen_ky", "Kinh mạch", () => { Msg = null; Note = null; Host.Open("kinhmach"); }, size);
+            b.style.marginBottom = 6; Radius(b, 4); GearUi.Bg(b, Theme.BG0, 0.7f);
+            return b;
+        }
+
+        /// <summary>Nút mở bảng Danh hiệu (DanhHieuPanel, docs/thiet-ke/giao-dien/danh-hieu.md mục 4), ấn danh_hieu, dưới nút Kinh mạch</summary>
+        Button DhBtn(float size)
+        {
+            var b = UiIcons.Tile("danh_hieu", "Danh hiệu", () => { Msg = null; Note = null; Host.Open(DanhHieuPanel.ID); }, size);
             b.style.marginBottom = 6; Radius(b, 4); GearUi.Bg(b, Theme.BG0, 0.7f);
             return b;
         }
@@ -466,7 +475,7 @@ namespace LacKiem.Runtime.UI
 
         /// <summary>
         /// Năm tab của khu còn lại: ấn icon kèm chữ nhỏ (nut-kiem-hiep), tab đang mở sáng nền viền màu nhấn; Tiềm năng ghi số điểm chưa cộng. Hàng tab
-        /// có thêm ô Kinh mạch ở cuối mở bảng Kinh mạch (KmBtn)
+        /// có thêm ô Kinh mạch mở bảng Kinh mạch (KmBtn), ô Danh hiệu mở bảng Danh hiệu (DhBtn)
         /// </summary>
         static readonly (string Id, string Icon, string Name)[] S_TABS =
         {
@@ -489,6 +498,9 @@ namespace LacKiem.Runtime.UI
             // Ô cuối mở bảng Kinh mạch (không phải tab của khu này)
             var km = KmBtn(26); km.style.flexGrow = 1; km.style.flexBasis = 0; km.style.marginLeft = km.style.marginRight = 2; km.style.marginBottom = 0; km.style.paddingTop = km.style.paddingBottom = 3;
             bar.Add(km);
+            // Ô thứ bảy mở bảng Danh hiệu (danh-hieu.md mục 4)
+            var dh = DhBtn(26); dh.style.flexGrow = 1; dh.style.flexBasis = 0; dh.style.marginLeft = dh.style.marginRight = 2; dh.style.marginBottom = 0; dh.style.paddingTop = dh.style.paddingBottom = 3;
+            bar.Add(dh);
             return bar;
         }
 
