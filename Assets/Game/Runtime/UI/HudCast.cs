@@ -153,7 +153,7 @@ namespace LacKiem.Runtime
         /// Chạm nhanh: tung như trước (ô chuột thì chiêu trong ô, chiêu trên cung thì chính nó), tự chọn mục tiêu; nút khinh công thì nhảy
         /// hết tầm về hướng đang quay mặt
         /// </summary>
-        void QuickCast(SkillBtn b) { if (b == leapBtn) app?.LeapAt(null); else if (b.Slot != null) app?.CastSlot(b.Slot); else app?.UseSkillId(b.Id); }
+        void QuickCast(SkillBtn b) { if (b == leapBtn || (b.Slot == null && b.Id == Skills.QG_ID)) app?.LeapAt(null); else if (b.Slot != null) app?.CastSlot(b.Slot); else app?.UseSkillId(b.Id); }
 
         void AimBegin(Game g)
         {

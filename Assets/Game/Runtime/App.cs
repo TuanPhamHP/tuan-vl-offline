@@ -435,10 +435,13 @@ namespace LacKiem.Runtime
         {
             var g = G;
             if (g.UsePot(k) || g.Dead) return;
-            var pl = g.Player; if (k == "hp" ? pl.Hp >= pl.St.HpMax : pl.Mp >= pl.St.MpMax) return;
-            if (Chars.PotQuick(g.C, k) <= 0) { Hud.Toast($"Hết thuốc {(k == "hp" ? "sinh lực" : "nội lực")}. Mua ở chỗ Dược sư trong trấn."); return; }
+            // Ô thứ ba của màn cảm ứng (k = "hm"): thuốc sinh lực và nội lực, chỉ đầy cả hai mới thôi
+            var pl = g.Player; bool hpFull = pl.Hp >= pl.St.HpMax, mpFull = pl.Mp >= pl.St.MpMax;
+            if (k == "hm" ? hpFull && mpFull : k == "hp" ? hpFull : mpFull) return;
+            double have = k == "hm" ? Chars.PotTotal(g.C, "hm") : Chars.PotQuick(g.C, k);
+            if (have <= 0) { Hud.Toast($"Hết thuốc {(k == "hp" ? "sinh lực" : k == "mp" ? "nội lực" : "sinh lực và nội lực")}. Mua ở chỗ Dược sư trong trấn."); return; }
             // Còn bình mà chưa uống được: báo đang giãn cách khi PK hay thuốc cùng dòng đang có tác dụng (Game.Pots.cs)
-            foreach (var kk in new[] { k, "hm" })
+            foreach (var kk in k == "hm" ? new[] { "hm" } : new[] { k, "hm" })
             {
                 double cd = g.PotCdLeft(kk);
                 if (g.PotPk && cd > 0 && Chars.PotTotal(g.C, kk) > 0) { Hud.Toast($"{Economy.POT_KIND_NAME[kk]} đang giãn cách khi PK, chờ {Fmt.Num(System.Math.Ceiling(cd))} giây."); return; }

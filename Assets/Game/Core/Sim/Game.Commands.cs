@@ -325,13 +325,13 @@ namespace LacKiem.Sim
         public string BarSkill(int slot, int set = -1)
         {
             if (set < 0) set = BarSet; if (set >= Chars.BAR_SETS || slot < 0 || slot >= Chars.BAR_SLOTS) return null;
-            var id = Bar[set][slot]; return !string.IsNullOrEmpty(id) && Slottable(id) && id != BasicId ? id : null;
+            var id = Bar[set][slot]; return !string.IsNullOrEmpty(id) && BarOk(id) && id != BasicId ? id : null;
         }
         /// <summary>Đặt chiêu vào một ô (id null là bỏ trống, cả ô đang giữ vật phẩm, trang bị). Trong một bộ mỗi chiêu chỉ ở một ô: ô cũ của chiêu đó thành trống</summary>
         public void SetBarSlot(int set, int slot, string id)
         {
             if (set < 0 || set >= Chars.BAR_SETS || slot < 0 || slot >= Chars.BAR_SLOTS) return;
-            if (id != null && (!Slottable(id) || id == BasicId)) return;
+            if (id != null && (!BarOk(id) || id == BasicId)) return;
             var l = Bar[set];
             if (id != null) for (int i = 0; i < l.Count; i++) if (l[i] == id) l[i] = "";
             l[slot] = id ?? ""; Rev++;
@@ -353,6 +353,26 @@ namespace LacKiem.Sim
                         if (BarEmpty(j, i)) { bar[i][j] = s.Id; has = true; any = true; break; }
             }
             if (any) Rev++;
+        }
+        /// <summary>
+        /// Đặt được vào ô bộ chiêu: như Slottable, thêm Khinh công (võ công căn bản ai cũng có, không nằm trong bảng chiêu; chủ dự án 02/01/2027:
+        /// điện thoại bỏ nút khinh công riêng, khinh công tự cài vào ô như chiêu khác). Ô chuột, phím tắt vẫn theo Slottable
+        /// </summary>
+        public bool BarOk(string id) => id == Skills.QG_ID || Slottable(id);
+        /// <summary>Khóa c.Mats đánh dấu đã tự xếp Khinh công vào bộ chiêu một lần (LeapBarOnce)</summary>
+        public const string K_QG_BAR = "qg_bar";
+        /// <summary>
+        /// Xếp Khinh công vào ô trống đầu tiên của bộ chiêu một lần (Hud màn cảm ứng gọi khi dựng cụm chiêu, thay nút khinh công riêng đã bỏ): đã có
+        /// ở ô nào hay đã xếp lần trước thì thôi, người chơi gỡ ra thì không tự xếp lại; hết ô trống thì để người chơi tự cài ở bảng Bộ chiêu
+        /// </summary>
+        public void LeapBarOnce()
+        {
+            var c = C; if (c.Mats == null || c.Mats[K_QG_BAR] >= 1) return;
+            var bar = Bar; bool has = false; foreach (var l in bar) if (l.Contains(Skills.QG_ID)) { has = true; break; }
+            for (int i = 0; i < Chars.BAR_SETS && !has; i++)
+                for (int j = 0; j < Chars.BAR_SLOTS; j++)
+                    if (BarEmpty(j, i)) { bar[i][j] = Skills.QG_ID; has = true; break; }
+            c.Mats[K_QG_BAR] = 1; Rev++;
         }
         /// <summary>Chiêu đặt được vào ô chuột, gán được phím: chiêu chủ động đã học của bộ chiêu đang dùng</summary>
         public bool Slottable(string id) { var s = id == null ? null : Skills.SKILL[id]; return s != null && s.Kind != "passive" && Tr(SkillLv(id)) && Skills.InUse(s, C.Sect, C.Branch); }

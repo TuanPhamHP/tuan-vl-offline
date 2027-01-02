@@ -22,7 +22,7 @@ namespace LacKiem.Runtime
 
         /* ---------- Phần tử ---------- */
         VisualElement meBox, portraitRing, lvlBadge, trBox, iconGrid, mmBox, mmInner, mmDot, mmMarks;
-        VisualElement questBox, questBody, questFold, logWrap, logFold, cluster, lockBtn, talkBtn, quick, qHp, qMp, qAuto;
+        VisualElement questBox, questBody, questFold, logWrap, logFold, cluster, lockBtn, talkBtn, quick, qHp, qMp, qHm, qAuto;
         /// <summary>Nút lên, xuống ngựa của màn cảm ứng (dưới minimap): đế, vòng sáng khi đang cưỡi hay đang lên ngựa, tranh con ngựa ở ô thú cưỡi</summary>
         VisualElement rideBtn, rideGlow, rideArt; Label rideName; int lastRide = -1; string lastRideIco;
         Label talkName; string talkId;
@@ -31,7 +31,7 @@ namespace LacKiem.Runtime
         /// <summary>NPC đứng trong tầm này (ô) thì hiện nút nói chuyện nhanh cạnh cụm chiêu, khỏi phải chạm vào NPC (chủ dự án 19/12/2026)</summary>
         const double TALK_R = 3.5;
         HudIcon portraitArt, tgtArt, questFoldArt, autoArt, tgtLock;
-        Label lvlTxt, mmName, mmXY, questTitle, bountyTxt, infoTxt, qHpN, qMpN, qAutoN, bountyDay;
+        Label lvlTxt, mmName, mmXY, questTitle, bountyTxt, infoTxt, qHpN, qMpN, qHmN, qAutoN, bountyDay;
         /// <summary>Tab Truy nã: hàng số lần truy nã quái hôm nay và nút Bắt đầu, Dừng tự làm truy nã quái (Bot.Hunt)</summary>
         VisualElement bountyRow; Button bountyBtn;
         /// <summary>
@@ -107,7 +107,7 @@ namespace LacKiem.Runtime
 
         /* ---------- Trạng thái hiển thị (chỉ cập nhật khi đổi) ---------- */
         string toneSect, meKey, tgtKey, mmMap, botStatus;
-        double lastLvl = -1, lastMoney = -1, lastHpN = -1, lastMpN = -1, lastTgt = -1; bool lastLk;
+        double lastLvl = -1, lastMoney = -1, lastHpN = -1, lastMpN = -1, lastHmN = -1, lastTgt = -1; bool lastLk;
         int mmObjs = -1, mmX = int.MinValue, mmY = int.MinValue, questTab, logTab;
         bool lastBot, lastBotSet;
         /// <summary>Bảng theo dõi đang mở đủ tab hay thu còn một dòng: màn dọc mặc định thu, màn ngang mặc định mở, nhớ riêng từng hướng</summary>
@@ -370,6 +370,8 @@ namespace LacKiem.Runtime
             quick = El(); Abs(quick, null, null, 300, M); quick.style.flexDirection = FlexDirection.Row; hud.Add(quick);
             qHp = QuickSlot("hp", "1", () => app?.Pot("hp"), out qHpN, out _);
             qMp = QuickSlot("mp", "2", () => app?.Pot("mp"), out qMpN, out _);
+            // Ô thứ ba (chỉ màn cảm ứng): thuốc sinh lực và nội lực (dòng "hm"), thay chỗ nút khinh công (chủ dự án 02/01/2027)
+            qHm = QuickSlot("hm", "3", () => app?.Pot("hm"), out qHmN, out _);
             botTxt = Lbl("", 12, "#cfe8c8"); Abs(botTxt, null, null, 300, 80); botTxt.style.unityTextAlign = TextAnchor.LowerRight;
             botTxt.style.backgroundColor = T(Theme.BG0, 0.5f); Round(botTxt, 3); botTxt.style.paddingLeft = botTxt.style.paddingRight = 4;
             hud.Add(botTxt);
@@ -522,6 +524,8 @@ namespace LacKiem.Runtime
         void BuildSkills(Game g)
         {
             sect = g.C.Sect; branch = g.C.Branch; ClosePicker();
+            // Màn cảm ứng không còn nút khinh công riêng: xếp Khinh công vào ô trống của bộ chiêu một lần (Game.LeapBarOnce)
+            if (Quality.Touch) g.LeapBarOnce();
             foreach (var s in sk) { s.El.RemoveFromHierarchy(); keyLabels.Remove(s.Key); }
             foreach (var c in touchChips) c.RemoveFromHierarchy();
             sk.Clear(); touchChips.Clear();
@@ -604,6 +608,8 @@ namespace LacKiem.Runtime
             if (b == leapBtn) { LeapDown(e, b); return; }
             // Ô bộ chiêu giữ vật phẩm, trang bị: chạm là dùng, mặc hay tháo (chủ dự án chốt 29/12/2026)
             if (b.Bar >= 0 && b.Slot == null && g.BarItem(b.Bar) != null) { BarItemTap(g, b.Bar); return; }
+            // Ô bộ chiêu giữ Khinh công: như nút khinh công (chạm nhảy hết tầm, giữ hay kéo để nhắm điểm đáp)
+            if (b.Bar >= 0 && b.Slot == null && b.Id == Skills.QG_ID) { LeapDown(e, b); return; }
             string id = b.Slot != null ? g.SlotSkill(b.Slot) : b.Id; var s = id != null ? Skills.SKILL[id] : null;
             if (b.Bar >= 0 && s == null) { Panels?.Open("bar"); return; }
             // Bẫy tuy đặt quanh người nhưng nhắm được: giữ hoặc kéo để chọn chỗ, nhân vật chạy tới rồi đặt
@@ -876,11 +882,13 @@ namespace LacKiem.Runtime
                     // thì đứng ngay trên cụm, canh phải
                     bool low = W - rowR - (24 + stickD + 16) >= rowW;
                     float rr = low ? rowR : cr - d0 / 2, rb = low ? M : cb + rl + 0.2f * f;
-                    foreach (var qb in new[] { qHp, qMp }) if (qb.parent != cluster) { qb.RemoveFromHierarchy(); cluster.Add(qb); qb.style.marginLeft = 0; }
+                    foreach (var qb in new[] { qHp, qMp, qHm }) if (qb.parent != cluster) { qb.RemoveFromHierarchy(); cluster.Add(qb); qb.style.marginLeft = 0; }
                     Abs(qHp, null, null, rr, rb); Size(qHp, d0, d0);
                     Abs(qMp, null, null, rr + d0 + rowGap, rb); Size(qMp, d0, d0);
-                    LeapPut(rr + 2 * (d0 + rowGap), rb, d0);
-                    foreach (var (qb, qn) in new[] { (qHp, qHpN), (qMp, qMpN) })
+                    // Ô thứ ba là thuốc sinh lực và nội lực ở chỗ cũ của nút khinh công; khinh công cài vào ô bộ chiêu (chủ dự án 02/01/2027)
+                    Abs(qHm, null, null, rr + 2 * (d0 + rowGap), rb); Size(qHm, d0, d0); qHm.style.display = DisplayStyle.Flex;
+                    if (leapBtn != null) leapBtn.El.style.display = DisplayStyle.None;
+                    foreach (var (qb, qn) in new[] { (qHp, qHpN), (qMp, qMpN), (qHm, qHmN) })
                     {
                         Round(qb, d0 / 2); qn.style.fontSize = Mathf.Round(d0 * 0.3f);
                         qn.style.left = 0; qn.style.right = 0; qn.style.bottom = -d0 * 0.06f; qn.style.unityTextAlign = TextAnchor.LowerCenter;
@@ -942,6 +950,9 @@ namespace LacKiem.Runtime
             quick.style.display = DisplayStyle.None;
             if (!t)
             {
+                // Ô thuốc sinh lực và nội lực chỉ có ở màn cảm ứng; máy tính dùng hàng ô vật phẩm
+                if (qHm.parent != quick) { qHm.RemoveFromHierarchy(); quick.Add(qHm); }
+                qHm.style.display = DisplayStyle.None;
                 foreach (var qb in new[] { qHp, qMp })
                     if (qb.parent != quick)
                     {
@@ -1040,7 +1051,7 @@ namespace LacKiem.Runtime
             talkBtn.style.backgroundColor = C("#1a0e06", 0.88f); Ring(talkBtn, T("#86ff5c", 0.8f), 1.5f); talkBtn.Q<HudIcon>()?.Paint(T("#d8ffd0"), T(Theme.BG0));
             Ring(autoGlow, C("#ffd75a"), 3);
             foreach (var b in sk) PaintSkill(b, t);
-            qHp.Q<HudIcon>().Paint(T("#d8443a"), T(Theme.LORE)); qMp.Q<HudIcon>().Paint(T("#3a7ad8"), T(Theme.LORE));
+            qHp.Q<HudIcon>().Paint(T("#d8443a"), T(Theme.LORE)); qMp.Q<HudIcon>().Paint(T("#3a7ad8"), T(Theme.LORE)); qHm.Q<HudIcon>().Paint(T("#b04ad8"), T(Theme.LORE));
             lastBotSet = false;
             QuestShow(); LogShow();
         }
@@ -1270,7 +1281,7 @@ namespace LacKiem.Runtime
                     {
                         var d = id == null ? null : Skills.SKILL[id];
                         s.Id = id; s.Elem = d?.Elem; s.Max = 0; s.LastState = null; s.LastTier = -1; s.LastLeft = -1; s.LastSec = -1;
-                        s.Glyph.text = d != null ? Initials(d.Name) : s.Bar >= 0 ? (s.Bar + 1).ToString() : "+"; PaintSkill(s, tone);
+                        s.Glyph.text = d != null ? Initials(d.Name) : id == Skills.QG_ID ? "KC" : s.Bar >= 0 ? (s.Bar + 1).ToString() : "+"; PaintSkill(s, tone);
                     }
                     float fl = s.Slot != null && flashT.TryGetValue(s.Slot, out var f0) ? f0 : 0;
                     if (fl > 0) { flashT[s.Slot] = fl - 0.1f; Ring(s.El, T("#ffffff", 0.95f), 3); if (fl - 0.1f <= 0) PaintSkill(s, tone); }
@@ -1281,6 +1292,13 @@ namespace LacKiem.Runtime
                     if (k != s.LastKey) { s.LastKey = k; s.Key.text = k ?? ""; s.Key.style.display = k != null ? DisplayStyle.Flex : DisplayStyle.None; }
                 }
                 if (s.Id == null) { if (s.LastState != "none") { s.LastState = "none"; s.El.style.opacity = s.Bar >= 0 ? 0.6f : 0.75f; s.Tier.style.display = DisplayStyle.None; s.Secs.text = ""; s.Cd.Frac = 0; if (s.Key != null) s.Key.style.display = DisplayStyle.None; } continue; }
+                // Khinh công ở ô bộ chiêu: mờ khi bị khống chế như nút khinh công (HudLeap.LeapFrame), không có cấp; vòng giãn cách theo Cds như chiêu
+                if (s.Id == Skills.QG_ID)
+                {
+                    string qs = g.CanLeap() == "lock" ? "lock" : "ok";
+                    if (qs != s.LastState) { s.LastState = qs; s.El.style.opacity = qs == "lock" ? 0.38f : 1; s.Tier.style.display = DisplayStyle.None; }
+                    continue;
+                }
                 string st = g.CanCast(s.Id); double lv = g.SkillLv(s.Id);
                 if (st != s.LastState) { s.LastState = st; s.El.style.opacity = st == "lock" ? 0.38f : st == "horse" || st == "foot" || st == "warhorse" || st == "ride" || st == "weapon" || st == "skban" ? 0.45f : st == "mp" || st == "sk" ? 0.62f : 1; }
                 if (lv != s.LastTier) { s.LastTier = lv; s.Tier.text = lv > 0 ? Fmt.Num(lv) : ""; s.Tier.style.display = lv > 0 ? DisplayStyle.Flex : DisplayStyle.None; }
@@ -1302,9 +1320,11 @@ namespace LacKiem.Runtime
             if (nid != talkId) { talkId = nid; talkBtn.style.display = nid != null ? DisplayStyle.Flex : DisplayStyle.None; if (nid != null) SetText(talkName, nid == HARVEST ? "Thu hoạch" : stall != null ? "Sạp " + stall.Name : near.Name); }
 
             // Ô nhanh
-            double nh = Chars.PotQuick(c, "hp"), nm = Chars.PotQuick(c, "mp");
-            if (nh != lastHpN) { lastHpN = nh; qHpN.text = Fmt.Num(nh); qHp.style.opacity = nh > 0 ? 1 : 0.5f; }
-            if (nm != lastMpN) { lastMpN = nm; qMpN.text = Fmt.Num(nm); qMp.style.opacity = nm > 0 ? 1 : 0.5f; }
+            // Ô sinh lực, nội lực ghi số bình của dòng mình (dòng cả hai có ô riêng), mờ khi không còn bình uống được kể cả dòng cả hai
+            double nh = Chars.PotTotal(c, "hp"), nm = Chars.PotTotal(c, "mp"), nb = Chars.PotTotal(c, "hm"), sig = nh * 1e6 + nb, sigM = nm * 1e6 + nb;
+            if (sig != lastHpN) { lastHpN = sig; qHpN.text = Fmt.Num(nh); qHp.style.opacity = nh + nb > 0 ? 1 : 0.5f; }
+            if (sigM != lastMpN) { lastMpN = sigM; qMpN.text = Fmt.Num(nm); qMp.style.opacity = nm + nb > 0 ? 1 : 0.5f; }
+            if (nb != lastHmN) { lastHmN = nb; qHmN.text = Fmt.Num(nb); qHm.style.opacity = nb > 0 ? 1 : 0.5f; }
             if (!lastBotSet || bot.On != lastBot)
             {
                 lastBotSet = true; lastBot = bot.On;

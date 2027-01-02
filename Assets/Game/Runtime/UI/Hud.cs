@@ -429,12 +429,12 @@ namespace LacKiem.Runtime
             bool hold = Ui.TouchHeld;
             if (shopView != null && npcSheet.InShop) { if (shopRev != g.Rev && !hold) RenderShop(); }
             else if (npcId != null) { GemSayTick(); if (npcRev != g.Rev && !hold) RenderNpc(); }
-            PotArt(g, "hp", qHp, ref potHpT); PotArt(g, "mp", qMp, ref potMpT);
+            PotArt(g, "hp", qHp, ref potHpT); PotArt(g, "mp", qMp, ref potMpT); if (Quality.Touch) PotArt(g, "hm", qHm, ref potHmT);
             ItemBarRefresh(g);
         }
 
         /* ---------- Tranh dược phẩm trên nút thuốc nhanh ---------- */
-        int potHpT = -1, potMpT = -1;
+        int potHpT = -1, potMpT = -1, potHmT = -1;
 
         /// <summary>
         /// Nút thuốc nhanh hiện tranh bình sẽ uống khi bấm (Game.PotNext: dòng đúng nhu cầu rồi dòng cả hai), không có thì bình cấp cao nhất

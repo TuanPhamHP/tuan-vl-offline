@@ -208,5 +208,21 @@ namespace LacKiem.Tests
             Assert.AreEqual(true, Skills.SKILL["jx112"].Debuff?.NoQg, "Túy Quyền (state_block_qinggong)");
             foreach (var u in Skills.SKILL["jx112"].Ups) Assert.AreEqual(true, u.Debuff?.NoQg, u.Name);
         }
+    
+        [Test]
+        public void CaiVaoOBoChieu()
+        {
+            // Chủ dự án 02/01/2027: điện thoại bỏ nút khinh công riêng, Khinh công cài vào ô bộ chiêu như chiêu khác; ô chuột, phím tắt không nhận
+            var g = New(); var c = g.C;
+            Assert.IsTrue(g.BarOk(Skills.QG_ID)); Assert.IsFalse(g.Slottable(Skills.QG_ID), "ô chuột, phím tắt vẫn chỉ nhận chiêu trong bảng");
+            g.SetBarSlot(0, 2, Skills.QG_ID); Assert.AreEqual(Skills.QG_ID, g.BarSkill(2, 0)); Assert.IsFalse(g.BarEmpty(2, 0));
+            g.SetBarSlot(0, 5, Skills.QG_ID); Assert.AreEqual(Skills.QG_ID, g.BarSkill(5, 0)); Assert.IsNull(g.BarSkill(2, 0), "mỗi bộ chỉ một ô khinh công");
+            g.SetSlot("R", Skills.QG_ID); Assert.AreNotEqual(Skills.QG_ID, g.SlotSkill("R"));
+            // Xếp một lần vào ô trống đầu tiên; gỡ ra thì không tự xếp lại
+            var g2 = New(); var c2 = g2.C; for (int j = 0; j < Chars.BAR_SLOTS; j++) if (g2.BarSkill(j, 0) == Skills.QG_ID) g2.SetBarSlot(0, j, null);
+            int first = -1; for (int j = 0; j < Chars.BAR_SLOTS && first < 0; j++) if (g2.BarEmpty(j, 0)) first = j;
+            g2.LeapBarOnce(); Assert.AreEqual(Skills.QG_ID, g2.BarSkill(first, 0)); Assert.AreEqual(1, c2.Mats[Game.K_QG_BAR]);
+            g2.SetBarSlot(0, first, null); g2.LeapBarOnce(); Assert.IsNull(g2.BarSkill(first, 0), "đã xếp một lần thì không tự xếp lại");
+        }
     }
 }

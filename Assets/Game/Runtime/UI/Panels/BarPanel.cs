@@ -61,6 +61,11 @@ namespace LacKiem.Runtime.UI
                     grid.Add(DragToBar(Cell(s, at >= 0 ? (at + 1).ToString() : null, false, () => Put(g, id)), OVatPham.SkillKey(id)));
                     n++;
                 }
+                // Khinh công (võ công căn bản, không nằm trong bảng chiêu): cài vào ô như chiêu khác (chủ dự án 02/01/2027)
+                {
+                    int at = -1; for (int j = 0; j < Chars.BAR_SLOTS; j++) if (g.BarSkill(j, set) == Skills.QG_ID) { at = j; break; }
+                    grid.Add(Cell(QG_CELL, at >= 0 ? (at + 1).ToString() : null, false, () => Put(g, Skills.QG_ID)));
+                }
                 if (n == 0) grid.Add(UiB.Note("Chưa học chiêu chủ động nào. Mở bảng Võ công để học."));
             }
             else
@@ -85,7 +90,7 @@ namespace LacKiem.Runtime.UI
             slots.style.flexDirection = FlexDirection.Row; slots.style.flexWrap = Wrap.Wrap; slots.style.width = 4 * (CELL + 8) + 8;
             for (int j = 0; j < Chars.BAR_SLOTS; j++)
             {
-                int k = j; var id = g.BarSkill(j, set); var s = id != null ? Skills.SKILL[id] : null; var ik = g.BarItem(j, set);
+                int k = j; var id = g.BarSkill(j, set); var s = id == Skills.QG_ID ? QG_CELL : id != null ? Skills.SKILL[id] : null; var ik = g.BarItem(j, set);
                 System.Action tap = () =>
                 {
                     if (pick == k) { if (!g.BarEmpty(k)) g.SetBarSlot(g.BarSet, k, null); pick = -1; } else pick = k;
@@ -175,6 +180,8 @@ namespace LacKiem.Runtime.UI
         }
 
         /// <summary>Ô hình chiêu: tranh icon (thiếu thì ô màu có hai chữ đầu), nhãn số ở góc, viền vàng khi đang chọn; round thì ô tròn</summary>
+        /// <summary>Ô Khinh công của lưới và của ô bộ chiêu: chỉ tên, id (icon Icons/Skills/khinhcong theo id); không phải chiêu trong bảng</summary>
+        static readonly SkillDef QG_CELL = new SkillDef { Id = Skills.QG_ID, Name = Skills.QG_NAME, Color = "#8fd0ff" };
         static VisualElement Cell(SkillDef s, string tag, bool on, System.Action fn, bool round = false)
         {
             var e = new VisualElement { pickingMode = PickingMode.Position };
