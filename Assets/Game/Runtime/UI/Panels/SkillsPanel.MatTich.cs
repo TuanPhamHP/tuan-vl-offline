@@ -285,8 +285,24 @@ namespace LacKiem.Runtime.UI
                 var m = UiB.On(Btn("Mang", () => { if (!g.BookEquip(uid)) App.Hud.Toast(g.BookWhy(g.BookById(uid))); Host.Refresh(); }, "#5a3a18", 12), why == null);
                 // Tên sách dài không được ép nút xuống hai dòng ("Ma / ng")
                 m.style.flexShrink = 0; m.style.whiteSpace = WhiteSpace.NoWrap; row.Add(m);
+                // Phân giải Chân Quyển ra Chân Quyển Tinh Hoa theo cấp (Game.CvBreak, chủ dự án chốt 02/01/2027): bấm hai lần trong 4 giây, lần đầu
+                // nút ghi số Tinh Hoa sẽ nhận
+                double tinh = Game.CvBreakOf(x);
+                if (tinh > 0)
+                {
+                    string tag = "pg:" + Js.Num(uid); bool arm = armed == tag && Time.unscaledTime - armedT < 4;
+                    var pgb = Btn(arm ? $"Bấm lần nữa: {Fmt.Num(tinh)} Tinh Hoa" : "Phân giải", () =>
+                    {
+                        if (armed == tag && Time.unscaledTime - armedT < 4) { armed = null; if (g.CvBreak(uid) <= 0) App.Hud.Toast(g.CvBreakWhy(uid)); }
+                        else { armed = tag; armedT = Time.unscaledTime; }
+                        Host.Refresh();
+                    }, arm ? "#6a2a1a" : "#3a2a1a", 12);
+                    pgb.style.flexShrink = 0; pgb.style.whiteSpace = WhiteSpace.NoWrap; pgb.style.marginLeft = 6; row.Add(pgb);
+                }
                 bl.Add(row);
                 if (why != null) bl.Add(UiB.Note(why, 11, UiB.Bad));
+                if (tinh > 0 && armed == "pg:" + Js.Num(uid) && Time.unscaledTime - armedT < 4)
+                    bl.Add(UiB.Note($"Phân giải {xd.Name} cấp {Fmt.Num(x.Lvl)} ra {Fmt.Num(tinh)} Chân Quyển Tinh Hoa (cấp 99 ra {Fmt.Num(ChanVoData.SplitOf(xd))}). Cuốn mất hẳn cả Chân Võ đã thăng hoa, yếu quyết đã khảm về hành trang.", 11, UiB.Bad));
             }
             if (other == 0) bl.Add(UiB.Note("Không có cuốn nào khác.", 12));
             // Màn dọc (một cột): việc dùng nhiều lên trước (cuốn đang mang, tọa thiền, trang phụ lục, yếu quyết), rồi Chân Võ, ô phụ, danh sách

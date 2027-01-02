@@ -93,6 +93,23 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void PhanGiaiMoiCap()
+        {
+            // Phân giải ở tab Mật tịch (chủ dự án chốt 02/01/2027): Chân Quyển mọi cấp, ở đâu cũng được, Tinh Hoa = số tách × cấp / 99 làm tròn
+            // xuống, ít nhất 1; yếu quyết đã khảm về hành trang
+            var g = Hero(); var b71 = Give(g, 205, 71); var cao = Give(g, 30002); var sieu50 = Give(g, 30019, 50); var moi = Give(g, 205, 1); var so = Give(g, 3);
+            Assert.AreEqual(7, Game.CvBreakOf(b71)); Assert.AreEqual(20, Game.CvBreakOf(cao)); Assert.AreEqual(15, Game.CvBreakOf(sieu50)); Assert.AreEqual(1, Game.CvBreakOf(moi));
+            Assert.AreEqual(0, Game.CvBreakOf(so)); StringAssert.Contains("Chân Quyển", g.CvBreakWhy(so.Id)); Assert.AreEqual(0, g.CvBreak(so.Id)); Assert.IsNotNull(g.BookById(so.Id));
+            b71.Jue.Add(89); b71.Jue.Add(93); double j89 = g.JueHave(89);
+            Assert.IsNull(g.CvBreakWhy(b71.Id), "không cần đứng ở Tương Dương");
+            Assert.AreEqual(7, g.CvBreak(b71.Id)); Assert.IsNull(g.BookById(b71.Id), "cuốn bị hủy");
+            Assert.AreEqual(j89 + 1, g.JueHave(89)); Assert.AreEqual(1, g.JueHave(93), "yếu quyết đã khảm về hành trang");
+            Assert.AreEqual(20, g.CvBreak(cao.Id)); Assert.AreEqual(15, g.CvBreak(sieu50.Id)); Assert.AreEqual(1, g.CvBreak(moi.Id));
+            Assert.AreEqual(43, g.C.Mats[Shops.LOCK + ChanVoData.TINH_HOA], "Tinh Hoa khóa");
+            var worn = Give(g, 205); Assert.IsTrue(g.BookEquip(worn.Id)); StringAssert.Contains("Cất", g.CvBreakWhy(worn.Id), "cuốn đang mang phải cất trước");
+        }
+
+        [Test]
         public void TachVaTiemTinhHoa()
         {
             var g = Hero(); var b = Give(g, 205); var cao = Give(g, 30002); var sieu = Give(g, 30019); var thap = Give(g, 205, 98); var so = Give(g, 3);

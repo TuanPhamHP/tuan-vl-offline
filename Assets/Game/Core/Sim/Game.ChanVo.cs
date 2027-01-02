@@ -71,6 +71,48 @@ namespace LacKiem.Sim
             return n;
         }
 
+        /* ---------------- Phân giải Chân Quyển ở tab Mật tịch (chủ dự án chốt 02/01/2027, server không có) [Đ] ---------------- */
+
+        /// <summary>
+        /// Tinh Hoa nhận khi phân giải cuốn b: số của bảng tách (10, 20, 30 ở cấp 99) nhân cấp cuốn chia 99, làm tròn xuống, ít nhất 1; cấp 99 bằng
+        /// đúng số tách ở Trác Thiên Hành. 0 khi cuốn không phải Chân Quyển, cao cấp, siêu cấp
+        /// </summary>
+        public static double CvBreakOf(Book b)
+        {
+            double full = ChanVoData.SplitOf(b == null ? null : Jx2Books.Book(b.N)); if (full <= 0) return 0;
+            return Math.Max(1, Math.Floor(full * Math.Min(b.Lvl, Jx2Books.MAX_LV) / Jx2Books.MAX_LV));
+        }
+        /// <summary>
+        /// Vì sao chưa phân giải được cuốn uid; null là được: cuốn Chân Quyển, cao cấp, siêu cấp ở cấp bất kỳ, nằm trong hành trang (không ở hai ô
+        /// mật tịch). Làm ở đâu cũng được
+        /// </summary>
+        public string CvBreakWhy(double uid)
+        {
+            var busy = CvBusy(); if (busy != null) return busy;
+            var b = BookById(uid); var d = b == null ? null : Jx2Books.Book(b.N);
+            if (d == null) return "Không có cuốn này trong hành trang.";
+            if (ChanVoData.SplitOf(d) <= 0) return "Chỉ phân giải được Chân Quyển, Chân Quyển cao cấp, siêu cấp.";
+            if (b.Id == C.BookOn || b.Id == C.BookPhu) return "Cất " + d.Name + " về hành trang trước khi phân giải.";
+            return null;
+        }
+        /// <summary>
+        /// Phân giải cuốn uid: yếu quyết đã khảm về hành trang (không tốn Nữ Oa), cuốn mất hẳn cả Chân Võ đã thăng hoa, nhận Tinh Hoa khóa theo
+        /// CvBreakOf; trả số Tinh Hoa
+        /// </summary>
+        public double CvBreak(double uid)
+        {
+            if (CvBreakWhy(uid) != null) return 0;
+            var b = BookById(uid); var d = Jx2Books.Book(b.N); double n = CvBreakOf(b);
+            if (b.Jue != null && b.Jue.Count > 0)
+            {
+                var names = new List<string>();
+                foreach (var id in b.Jue) { string k = Jx2Books.JueKey(id); C.Mats[k] = C.Mats[k] + 1; names.Add(Jx2Books.Jue(id)?.Name ?? "yếu quyết"); }
+                Log("Yếu quyết của " + d.Name + " về hành trang: " + string.Join(", ", names) + ".", "good");
+            }
+            C.Books.Remove(b); CvGive(ChanVoData.TINH_HOA, n, "Phân giải " + d.Name + " cấp " + Js.Grp(b.Lvl));
+            return n;
+        }
+
         /* ---------------- Cửa Hàng Chân Võ Tinh Hoa (tiệm 3072) ---------------- */
 
         /// <summary>Hai món của tiệm 3072 theo thứ tự hàng: Quán Thông Quyển (30 Tinh Hoa), Chân Võ Thủ Ký (10 Tinh Hoa)</summary>
