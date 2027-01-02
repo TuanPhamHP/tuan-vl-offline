@@ -105,6 +105,14 @@ namespace LacKiem.Data
             new BotDef { Id = "bot40", Name = "Hồng Nhan Bạo Lực", Female = true, Sect = "thuyyen", Branch = "jx29", Base = 71, Rate = 0.7 }
         };
 
+        /// <summary>Hồ sơ mang phái, nhánh tạm đóng (Skills.CLOSED_SECTS, CLOSED_BRANCHES) đổi sang nhánh còn mở, cố định theo id (chạy khi nạp lớp)</summary>
+        static readonly bool closedFixed = FixClosed();
+        static bool FixClosed()
+        {
+            foreach (var b in ALL) if (Skills.Closed(b.Sect, b.Branch)) { var (s, br) = Skills.OpenAlt(b.Id, b.Female, b.Sect); b.Sect = s; b.Branch = br; }
+            return true;
+        }
+
         /// <summary>Cấp của bot sau chừng này giây chơi</summary>
         public static double LvlAt(BotDef b, double playSecs) => Math.Min(LVL_MAX, Math.Floor(b.Base + playSecs / 3600 * b.Rate));
 

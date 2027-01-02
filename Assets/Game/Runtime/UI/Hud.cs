@@ -1160,7 +1160,7 @@ namespace LacKiem.Runtime
                         var opts = new List<(string label, Action act, string icon)>();
                         foreach (var s in Skills.JOINABLE)
                         {
-                            var sid = s; if (!g.CanJoin(sid)) continue; var bs = Skills.BranchesOf(sid);
+                            var sid = s; if (!g.CanJoin(sid)) continue; var bs = Skills.OpenBranchesOf(sid);
                             if (bs.Count == 0) { opts.Add(($"Bái sư {Skills.SECTS[sid].Name}", () => g.JoinSect(sid), "phai_" + sid)); continue; }
                             foreach (var b in bs) { var bid = b.Id; opts.Add(($"Bái sư {Skills.SECTS[sid].Name}, nhánh {b.Name} ({b.Weapon}, {b.Role.ToLowerInvariant()})", () => g.JoinSect(sid, bid), "phai_" + sid)); }
                         }

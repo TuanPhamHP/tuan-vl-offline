@@ -124,7 +124,7 @@ namespace LacKiem.Sim
             p.RecruitT = GiangHo.TK_RECRUIT_MIN + GhNext() * (GiangHo.TK_RECRUIT_MAX - GiangHo.TK_RECRUIT_MIN);
             if (GhChatK <= 0) return;
             var have = new HashSet<string>(); foreach (var m in p.Members) have.Add(m.Def.Sect);
-            var free = new List<string>(); foreach (var s in Skills.JOINABLE) if (!have.Contains(s)) free.Add(s);
+            var free = new List<string>(); foreach (var s in Skills.OPEN) if (!have.Contains(s)) free.Add(s);
             p.NeedSect = free.Count > 0 ? free[(int)(GhNext() * free.Count)] : null;
             ghPty = p; GhSay(p.Leader, "tg", "tuyen"); ghPty = null;
             ghRecruit = p; ghRecruitUntil = ghClock + GiangHo.TK_RECRUIT_S;

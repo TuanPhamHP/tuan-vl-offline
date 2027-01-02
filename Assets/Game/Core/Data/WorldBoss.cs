@@ -214,13 +214,13 @@ namespace LacKiem.Data
             return (b, p);
         }
         /// <summary>
-        /// Phái võ công của đợt (chủ dự án 25/12/2026): bốc một trong Skills.JOINABLE (10 phái chơi được) bằng lượt rút thứ ba của cùng hạt
+        /// Phái võ công của đợt (chủ dự án 25/12/2026): bốc một trong Skills.OPEN (phái chơi được còn mở) bằng lượt rút thứ ba của cùng hạt
         /// giống, sau lượt chọn boss và chỗ ra của Pick, nên phần boss, chỗ ra giữ nguyên
         /// </summary>
         public static string SectOf(double seed)
         {
             var r = new Rng(seed); int b = (int)r.Int(0, BOSSES.Length - 1); r.Int(0, BOSSES[b].PosCount - 1);
-            return Skills.JOINABLE[(int)r.Int(0, Skills.JOINABLE.Length - 1)];
+            return Skills.OPEN[(int)r.Int(0, Skills.OPEN.Length - 1)];
         }
         /// <summary>
         /// Chiêu tấn công boss được dùng: chiêu chủ động có sát thương hay hiệu ứng xấu (đánh thường, đánh quanh thân, đạn, nổ vùng, lướt
@@ -307,7 +307,7 @@ namespace LacKiem.Data
         /// <summary>Số người của đợt: lượt rút thứ tư của hạt giống, sau boss, chỗ ra (Pick) và phái (SectOf), nên ba phần đó giữ nguyên</summary>
         public static int CrowdN(double seed)
         {
-            var r = new Rng(seed); int b = (int)r.Int(0, BOSSES.Length - 1); r.Int(0, BOSSES[b].PosCount - 1); r.Int(0, Skills.JOINABLE.Length - 1);
+            var r = new Rng(seed); int b = (int)r.Int(0, BOSSES.Length - 1); r.Int(0, BOSSES[b].PosCount - 1); r.Int(0, Skills.OPEN.Length - 1);
             return CROWD_MIN + (int)r.Int(0, CROWD_MAX - CROWD_MIN);
         }
         /// <summary>
@@ -360,7 +360,7 @@ namespace LacKiem.Data
                 else name = FAN_HEAD[(int)(R(4 + t * 10) * FAN_HEAD.Length)] + " " + FAN_TAIL[(int)(R(5 + t * 10) * FAN_TAIL.Length)] + (t > 8 ? " " + (t - 8) : "");
             }
             used.Add(name);
-            var brs = new List<BranchDef>(); foreach (var b in Skills.BRANCHES) if (Array.IndexOf(Skills.JOINABLE, b.Sect) >= 0) brs.Add(b);
+            var brs = new List<BranchDef>(); foreach (var b in Skills.BRANCHES) if (Array.IndexOf(Skills.OPEN, b.Sect) >= 0 && !Skills.CLOSED_BRANCHES.Contains(b.Id)) brs.Add(b);
             var br = brs[(int)(R(6) * brs.Count)]; var g = Skills.SECTS[br.Sect]?.Gender;
             bool female = g == "nu" || (g != "nam" && R(7) < 0.4);
             lvl = FAN_LVL_MIN + Math.Floor(R(8) * FAN_LVL_SPAN);

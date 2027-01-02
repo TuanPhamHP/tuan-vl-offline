@@ -209,8 +209,8 @@ namespace LacKiem.Tests
             foreach (var sect in Arena.SECTS) Assert.AreEqual(8, ArenaText.FIGHTERS[sect].Length, sect);
             Assert.AreEqual(40, Arena.SECTS.SelectMany(x => ArenaText.FIGHTERS[x]).Select(f => f.Name).Distinct().Count(), "40 đấu thủ không trùng tên");
             Assert.AreEqual(Arena.TIERS.Length, ArenaText.TIER_DESC.Length);
-            // Đấu thủ lấy từ cả năm phái (mọi nhánh đã dùng chiêu JX2, save bản 17)
-            CollectionAssert.AreEqual(Arena.SECTS, Arena.ReadySects());
+            // Đấu thủ lấy từ cả năm phái (mọi nhánh đã dùng chiêu JX2, save bản 17), trừ phái tạm đóng (Skills.CLOSED_SECTS, 02/01/2027)
+            CollectionAssert.AreEqual(Arena.SECTS.Where(s => !Skills.Closed(s)).ToList(), Arena.ReadySects());
             var seen = new HashSet<string>();
             for (int seed = 1; seed <= 12; seed++) { var gs = Ready(seed); Assert.IsTrue(gs.StartDuel(0)); CollectionAssert.Contains(Arena.SECTS, gs.Duel.Sect, "hạt " + seed); seen.Add(gs.Duel.Sect); }
             Assert.Greater(seen.Count, 1, "12 trận mà chỉ gặp một phái"); Assert.AreEqual("Kỳ Phùng Địch Thủ", Arena.TIERS[1].Name);

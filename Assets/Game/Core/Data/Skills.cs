@@ -256,6 +256,35 @@ namespace LacKiem.Data
             SKILL = new JsMap<SkillDef>();
             foreach (var s in SKILLS) SKILL[s.Id] = s;
             foreach (var id in NEED_PET) if (SKILL[id] != null) SKILL[id].NeedPet = true;
+            OPEN = Array.FindAll(JOINABLE, s => !CLOSED_SECTS.Contains(s));
+        }
+        /// <summary>
+        /// Phái, nhánh tạm đóng (chủ dự án chốt 02/01/2027: Ngũ Độc quá mạnh so với phái khác, Thúy Yên Linh Nữ): không bái sư, không chuyển sang
+        /// bằng Tu Luyện Châu, bot không mang (hồ sơ bot thuộc phái, nhánh đóng đổi sang nhánh còn mở, OpenAlt); nhân vật người chơi đang thuộc
+        /// phái, nhánh đó giữ nguyên
+        /// </summary>
+        public static readonly HashSet<string> CLOSED_SECTS = new HashSet<string> { "ngudoc" }, CLOSED_BRANCHES = new HashSet<string> { "jx30" };
+        public static bool Closed(string sect, string branch = null) => sect != null && CLOSED_SECTS.Contains(sect) || !string.IsNullOrEmpty(branch) && CLOSED_BRANCHES.Contains(branch);
+        /// <summary>Phái bái sư được và còn mở (JOINABLE trừ CLOSED_SECTS)</summary>
+        public static readonly string[] OPEN;
+        /// <summary>Nhánh còn mở của phái</summary>
+        public static List<BranchDef> OpenBranchesOf(string sect) => BRANCHES.FindAll(b => b.Sect == sect && !CLOSED_BRANCHES.Contains(b.Id));
+        /// <summary>
+        /// Phái, nhánh thay cho hồ sơ bot mang phái, nhánh đã đóng: cố định theo id. Phái còn mở mà chỉ đóng một nhánh thì sang nhánh còn mở
+        /// của chính phái đó; phái đóng thì xoay qua các nhánh còn mở của phái hợp giới tính
+        /// </summary>
+        public static (string Sect, string Branch) OpenAlt(string id, bool female, string sect = null)
+        {
+            var c = sect != null && !CLOSED_SECTS.Contains(sect) ? OpenBranchesOf(sect) : new List<BranchDef>();
+            if (c.Count == 0) foreach (var s in OPEN)
+            {
+                var sd = SECTS[s]; if (sd == null || !string.IsNullOrEmpty(sd.Gender) && sd.Gender != (female ? "nu" : "nam")) continue;
+                // Như dàn bot gốc: Thiếu Lâm chỉ nam, Nga Mi, Thúy Yên chỉ nữ (dáng đồ theo giới, TangKiem)
+                if (female ? s == "thieulam" : s == "ngami" || s == "thuyyen") continue;
+                c.AddRange(OpenBranchesOf(s));
+            }
+            uint h = 2166136261; foreach (char ch in id ?? "") { h ^= ch; h *= 16777619; }
+            var x = c[(int)(h % (uint)c.Count)]; return (x.Sect, x.Id);
         }
         /// <summary>Chiêu nổ cương thi của chính mình (SkillDef.NeedPet): Thi Bộc Đại Pháp của Tà Hiệp</summary>
         static readonly string[] NEED_PET = { "jx369" };

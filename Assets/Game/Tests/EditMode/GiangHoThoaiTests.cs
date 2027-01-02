@@ -73,8 +73,10 @@ namespace LacKiem.Tests
                 Assert.IsTrue(GiangHoThoaiGen.TINH[t.Id].ContainsKey("on"), t.Id);
             }
             // Mọi cảnh đều có đủ bot trong dàn 100 người cho từng vai có điều kiện
+            // (trừ cảnh cần phái, nhánh tạm đóng: không bot nào mang, cảnh đó không được chọn)
             foreach (var c in GiangHoThoaiGen.CANH)
                 foreach (char r in c.Roles)
+                    if (!(c.Sect.TryGetValue(r, out var cs) && Skills.Closed(cs)) && !(c.Branch.TryGetValue(r, out var cb) && Skills.Closed(null, cb)))
                     Assert.IsTrue(GiangHo.ALL.Exists(d => (!c.Sect.TryGetValue(r, out var s) || d.Sect == s) && (!c.Branch.TryGetValue(r, out var b) || d.Branch == b)
                         && (!c.Tinh.TryGetValue(r, out var ts) || Array.IndexOf(ts, GiangHoThoai.TinhOf(d).Id) >= 0)), $"cảnh {c.Id}: không bot nào đóng được vai {r}");
         }

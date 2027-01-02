@@ -214,7 +214,7 @@ namespace LacKiem.Sim
             Rev++; return true;
         }
         /** Bái sư được không: đang là Tân Thủ, đủ cấp, đúng giới tính phái nhận */
-        public bool CanJoin(string id) { var c = C; var sd = Skills.SECTS[id]; return id != "tanthu" && c.Sect == "tanthu" && c.Lvl >= Skills.SECT_JOIN_LVL && (string.IsNullOrEmpty(sd.Gender) || sd.Gender == c.Gender); }
+        public bool CanJoin(string id) { var c = C; var sd = Skills.SECTS[id]; return id != "tanthu" && !Skills.Closed(id) && c.Sect == "tanthu" && c.Lvl >= Skills.SECT_JOIN_LVL && (string.IsNullOrEmpty(sd.Gender) || sd.Gender == c.Gender); }
         /**
          * Bái sư nhập môn ở Sứ giả các phái: đổi phái (và chọn nhánh nếu phái có nhánh), bỏ chiêu Tân Thủ và hoàn điểm võ công,
          * học đòn thường, tẩy tiềm năng miễn phí một lần, nhận một vũ khí của phái. Phái có nhánh mà không nêu nhánh thì vào nhánh đầu.
@@ -225,7 +225,8 @@ namespace LacKiem.Sim
         {
             var c = C; if (Dead || (!test && (!Near("sect") || !CanJoin(id)))) return false;
             if (test && (id == "tanthu" || Skills.SECTS[id] == null)) return false;
-            var bs = Skills.BranchesOf(id); if (bs.Count > 0) { branch = branch ?? bs[0].Id; if (Skills.Branch(id, branch) == null) return false; } else branch = "";
+            // Nhánh tạm đóng (Skills.CLOSED_BRANCHES) không bái sư được; không nêu nhánh thì vào nhánh đầu còn mở
+            var bs = test ? Skills.BranchesOf(id) : Skills.OpenBranchesOf(id); if (bs.Count > 0) { branch = branch ?? bs[0].Id; if (Skills.Branch(id, branch) == null || !test && Skills.Closed(id, branch)) return false; } else branch = "";
             double spent = 0; foreach (var kv in c.Skills) spent += Skills.SKILL[kv.Key]?.Sect == "tanthu" ? kv.Value : 0;
             c.Sect = id; c.Branch = branch; c.Skills = new JsMap<double> { [Skills.Basic(id, branch).Id] = 1 }; c.SkillPts += Math.Max(0, spent - 1); var oldHb = c.Hotbar; c.Hotbar = Chars.NewHotbar(); KeepBarItems(oldHb); LearnGather(); ResetQi();
             c.Attr = Chars.EmptyAttr(); Chars.SetGoc1(c); c.AttrPts = PotTotal();

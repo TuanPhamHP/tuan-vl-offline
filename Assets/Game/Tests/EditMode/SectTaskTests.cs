@@ -29,7 +29,9 @@ namespace LacKiem.Tests
             g.GoNpc("sugia"); Run(g, 600, () => g.NearEnvoy());
             Assert.IsTrue(g.NearEnvoy(), "không đi tới được Sứ giả Tịch Phong");
             c.Lvl = Math.Max(lvl, Skills.SECT_JOIN_LVL);
-            Assert.IsTrue(g.JoinSect(sect), "không bái sư được " + sect);
+            // Phái tạm đóng (Skills.CLOSED_SECTS) không bái sư mới được: dựng như nhân vật có sẵn của phái đó
+            if (Skills.Closed(sect)) { c.Sect = sect; c.Branch = Skills.BranchesOf(sect)[0].Id; c.Skills = new JsMap<double> { [Skills.Basic(sect, c.Branch).Id] = 1 }; g.Refresh(); }
+            else Assert.IsTrue(g.JoinSect(sect), "không bái sư được " + sect);
             return g;
         }
         /// <summary>Nhận rồi bỏ cho tới khi gieo ra đúng loại việc (bỏ việc không mất lượt trong ngày)</summary>

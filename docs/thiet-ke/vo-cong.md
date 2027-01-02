@@ -27,6 +27,16 @@ Thú cưỡi làm sau, nên Thiết Vệ Quân đánh bộ cho tới khi có h�
 
 Nhân vật mới không chọn phái ngay (đã làm). Lúc tạo chỉ đặt tên và chọn loài muông thú (cáo, mèo, gấu trúc, thỏ, hổ) rồi vào game là Tân Thủ, với hai chiêu tân thủ. Cấp 10 nhận nhiệm vụ "Chọn đường" và gặp Sứ giả Tịch Phong ở Lạc Hà Trấn để bái sư. Từ 15/12/2026 loài thay cho giới tính, kiểu tóc, màu tóc ở màn tạo nhân vật, nên bỏ giới hạn giới tính: phái nào cũng nhận mọi loài. Bái sư là chọn cả phái và nhánh; xong thì tiềm năng được tẩy miễn phí và phái tặng một vũ khí phổ thông đúng loại của nhánh. Auto có tùy chọn "Phái tự nhập khi đủ cấp 10", mặc định không tự chọn mà chỉ nhắc người chơi.
 
+### 1.0 Phái, nhánh tạm đóng (chủ dự án chốt 02/01/2027)
+
+Cả phái Ngũ Độc và nhánh Thúy Yên Linh Nữ (`jx30`) tạm đóng. Lý do là chiêu Vạn Độc Đoạt Mệnh Đao của Ngũ Độc, dù hệ số khớp server, vẫn mạnh hơn hẳn chiêu tương đương của phái khác: mỗi lần tung ngang Toái Kim Tiễn nhưng sát thương mỗi giây gấp 1,4 đến 1,9 lần, nên hai bên ngang cấp có thể bị hạ trong một chiêu. Danh sách nằm ở `Skills.CLOSED_SECTS` và `Skills.CLOSED_BRANCHES`, còn phái bái sư được mà chưa đóng là `Skills.OPEN`. Khi đã đóng thì:
+
+- Không bái sư mới vào phái, nhánh đó, và Tu Luyện Châu cũng không chuyển sang được. Bảng bái sư chỉ hiện các nhánh còn mở.
+- Bot không mang phái, nhánh đó. Hồ sơ bot cũ thuộc Ngũ Độc chuyển sang một nhánh còn mở của phái hợp giới tính, cố định theo id bot (`Skills.OpenAlt`), còn bot Thúy Yên Linh Nữ sang Thúy Yên Vũ Tiên. Tên bot giữ nguyên. Lôi đài, Quần Hùng, chiến trường, sạp ủy thác, đấu giá, boss thế giới, tổ đội và chat của bot đều chỉ lấy phái, nhánh còn mở.
+- Nhân vật người chơi đang thuộc phái, nhánh đó giữ nguyên, vẫn chơi và đổi đi bằng Tu Luyện Châu như thường. Phòng thử võ công vẫn thử được mọi phái.
+
+Mở lại thì bỏ id khỏi hai danh sách trên. Hồ sơ bot tự về phái gốc vì việc đổi chỉ chạy khi nạp dữ liệu, không ghi vào save.
+
 ### 1.1 Đổi môn phái (chốt 16/12/2026)
 
 Đã nhập môn rồi thì muốn đổi sang phái khác phải hoàn thành một nhiệm vụ đổi phái, không đổi thẳng trên hồ sơ nhân vật. Mỗi lần đổi được ghi vào lịch sử đổi phái của nhân vật. Đổi phái xong thì nhánh về trống cho tới khi chọn nhánh mới của phái mới; đồ phổ thông vẫn dùng được, đồ của nhánh cũ mất hiệu lực nhưng không bị tháo hay xóa. Quy trình, schema và các điểm còn chờ chốt (võ công, tiềm năng, nhiệm vụ phái cũ, chi phí) nằm ở [trang-bi.md](trang-bi.md) mục 5.6, 7 và 11.9. Đổi nhánh trong cùng một phái giữ luật ở mục 7, không cần nhiệm vụ.

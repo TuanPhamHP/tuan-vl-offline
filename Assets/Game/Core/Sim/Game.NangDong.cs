@@ -154,7 +154,7 @@ namespace LacKiem.Sim
         void NdOpenTg()
         {
             var rng = NdRng; var brs = new List<BranchDef>();
-            foreach (var s in Skills.JOINABLE) brs.AddRange(Skills.BranchesOf(s));
+            foreach (var s in Skills.OPEN) brs.AddRange(Skills.OpenBranchesOf(s));
             var br = brs[(int)Math.Min(brs.Count - 1, Math.Floor(rng.Next() * brs.Count))];
             string kind = rng.Next() < 0.5 ? Pouches.YQ : Pouches.MT;
             double sum = 0; foreach (var w in NangDong.TG_Q) sum += w;

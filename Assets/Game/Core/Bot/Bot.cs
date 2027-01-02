@@ -398,7 +398,8 @@ namespace LacKiem.Bot
         }
 
         /// <summary>Nhánh auto chọn: nhánh đặt trong cấu hình nếu phái có nhánh đó, không thì nhánh đầu</summary>
-        string PickBranch(string sect) { var b = Cfg.AutoBranch; return Skills.Branch(sect, b) != null ? b : Skills.BranchesOf(sect).Find(_ => true)?.Id; }
+        // Nhánh tạm đóng (Skills.CLOSED_BRANCHES) không chọn được: lùi về nhánh đầu còn mở
+        string PickBranch(string sect) { var b = Cfg.AutoBranch; return Skills.Branch(sect, b) != null && !Skills.Closed(sect, b) ? b : Skills.OpenBranchesOf(sect).Find(_ => true)?.Id; }
 
         /* ---------- Phát triển nhân vật ---------- */
         void Grow()

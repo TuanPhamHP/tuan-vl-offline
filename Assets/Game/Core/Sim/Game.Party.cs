@@ -110,7 +110,7 @@ namespace LacKiem.Sim
         static Dictionary<string, string> SectNames()
         {
             if (sectNames != null) return sectNames;
-            var d = new Dictionary<string, string>(); foreach (var id in Skills.JOINABLE) d[id] = Skills.SECTS[id].Name;
+            var d = new Dictionary<string, string>(); foreach (var id in Skills.OPEN) d[id] = Skills.SECTS[id].Name;
             return sectNames = d;
         }
 

@@ -71,7 +71,8 @@ namespace LacKiem.Data
         public static System.Collections.Generic.List<string> ReadySects()
         {
             var r = new System.Collections.Generic.List<string>();
-            foreach (var s in SECTS) if (Skills.BranchesOf(s).Count > 0) r.Add(s);
+            // Phái tạm đóng (Skills.CLOSED_SECTS) không lên đài
+            foreach (var s in SECTS) if (!Skills.Closed(s) && Skills.OpenBranchesOf(s).Count > 0) r.Add(s);
             if (r.Count == 0) r.AddRange(SECTS);
             return r;
         }

@@ -87,7 +87,7 @@ namespace LacKiem.Sim
         {
             var d = g.Def; double lv = g.S.StallLvl;
             var rng = new Rng(GiangHo.Mix(GiangHo.Hash(d.Id), (uint)(long)day));
-            if (stallBranches == null) { stallBranches = new List<BranchDef>(); foreach (var b in Skills.BRANCHES) if (Array.IndexOf(Skills.JOINABLE, b.Sect) >= 0) stallBranches.Add(b); }
+            if (stallBranches == null) { stallBranches = new List<BranchDef>(); foreach (var b in Skills.BRANCHES) if (Array.IndexOf(Skills.OPEN, b.Sect) >= 0 && !Skills.CLOSED_BRANCHES.Contains(b.Id)) stallBranches.Add(b); }
             var mine = string.IsNullOrEmpty(C.Branch) ? null : Skills.Branch(C.Sect, C.Branch);
             int rareAt = RareToday(d, day) ? (int)(rng.Next() * GiangHo.STALL_ITEMS) : -1;
             var sc = new StallCache { Day = day, Wares = new List<StallWare>(), Buys = new List<StallOrder>() };

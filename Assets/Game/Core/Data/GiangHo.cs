@@ -550,13 +550,16 @@ namespace LacKiem.Data
             {
                 var (name, sect, female) = NEW[i];
                 turn.TryGetValue(sect, out int k); turn[sect] = k + 1;
-                var br = branches[sect];
-                Add(new GhDef { Id = "gh" + (i + 41).ToString("000"), Name = name, Sect = sect, Branch = br[(k + 1) % br.Count], Female = female });
+                // Phái tạm đóng không còn trong dàn tổ đội (Bots đã đổi): lấy nhánh đầu của phái rồi Add đổi sang nhánh còn mở
+                string branch = branches.TryGetValue(sect, out var br) ? br[(k + 1) % br.Count] : Skills.BranchesOf(sect).Find(_ => true)?.Id ?? "";
+                Add(new GhDef { Id = "gh" + (i + 41).ToString("000"), Name = name, Sect = sect, Branch = branch, Female = female });
             }
         }
 
         static void Add(GhDef d)
         {
+            // Phái, nhánh tạm đóng (Skills.CLOSED_SECTS, CLOSED_BRANCHES): người mới mang phái đó đổi sang nhánh còn mở (người tổ đội đã đổi ở Bots)
+            if (Skills.Closed(d.Sect, d.Branch)) { var (s, br) = Skills.OpenAlt(d.Id, d.Female, d.Sect); d.Sect = s; d.Branch = br; }
             uint h = Hash(d.Id);
             double R(int salt) => (Mix(h, (uint)salt) & 0xffffff) / (double)0x1000000;
             // Kiểu lịch theo tỉ lệ KIND_SHARE

@@ -105,7 +105,7 @@ namespace LacKiem.Sim
 
         static List<BranchDef> StallBranches()
         {
-            if (stallBranches == null) { stallBranches = new List<BranchDef>(); foreach (var b in Skills.BRANCHES) if (Array.IndexOf(Skills.JOINABLE, b.Sect) >= 0) stallBranches.Add(b); }
+            if (stallBranches == null) { stallBranches = new List<BranchDef>(); foreach (var b in Skills.BRANCHES) if (Array.IndexOf(Skills.OPEN, b.Sect) >= 0 && !Skills.CLOSED_BRANCHES.Contains(b.Id)) stallBranches.Add(b); }
             return stallBranches;
         }
 

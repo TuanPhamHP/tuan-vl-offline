@@ -40,14 +40,17 @@ namespace LacKiem.Tests
                 Assert.IsTrue(ids.Add(d.Id), "trùng id " + d.Id); Assert.IsTrue(names.Add(d.Name), "trùng tên " + d.Name);
                 perSect.TryGetValue(d.Sect, out int n); perSect[d.Sect] = n + 1;
                 Assert.IsNotNull(Skills.Branch(d.Sect, d.Branch), d.Name + ": nhánh lạ " + d.Branch);
+                Assert.IsFalse(Skills.Closed(d.Sect, d.Branch), d.Name + ": bot không mang phái, nhánh tạm đóng");
                 branches.Add(d.Sect + "/" + d.Branch);
                 if (d.Sect == "thieulam") Assert.IsFalse(d.Female, d.Name);
                 if (d.Sect == "ngami" || d.Sect == "thuyyen") Assert.IsTrue(d.Female, d.Name);
                 Assert.IsTrue(GiangHoTalk.Clean(d.Name), d.Name);
             }
-            Assert.AreEqual(10, perSect.Count);
-            foreach (var kv in perSect) Assert.AreEqual(10, kv.Value, kv.Key);
-            Assert.AreEqual(22, branches.Count, "đủ 22 nhánh");
+            Assert.AreEqual(Skills.OPEN.Length, perSect.Count, "mọi phái còn mở đều có bot");
+            // Bot phái, nhánh tạm đóng dồn sang phái còn mở, nên phái nào cũng giữ ít nhất 10 người
+            foreach (var kv in perSect) Assert.GreaterOrEqual(kv.Value, 10, kv.Key);
+            int open = 0; foreach (var s in Skills.OPEN) open += Skills.OpenBranchesOf(s).Count;
+            Assert.AreEqual(open, branches.Count, "đủ mọi nhánh còn mở");
             // 40 người tổ đội giữ nguyên id, tên
             for (int i = 0; i < Bots.ALL.Count; i++) { Assert.AreEqual(Bots.ALL[i].Id, GiangHo.ALL[i].Id); Assert.AreEqual(Bots.ALL[i].Name, GiangHo.ALL[i].Name); }
         }
@@ -856,12 +859,16 @@ namespace LacKiem.Tests
             // Bộ não PK (chủ dự án báo 24/12/2026 bot không né chiêu): vùng chiêu của người chơi phủ lên bot đang đánh nhau thì bot có lúc chạy
             // ra (xác suất, phản xạ theo tay nghề), không đứng chịu trận mọi lần
             var g = NewGame(AT21); g.C.Sect = "vodang"; g.C.Branch = "daogia"; g.Refresh(); g.Enter(FieldFor(40) ?? FieldFor(30)); g.GhViewCap = 30;
-            var a = BringBot(g, "dosat", out _);
+            // Bot cao cấp có đủ hệ thống (mật tịch khi đã nạp Jx2Books) một đòn hạ người chơi cấp 40 dù hồi đầy mỗi nhịp, rồi nghỉ DoSat.SATED: hạ cấp bot
+            var a = BringBot(g, "dosat", out _, 45);
             for (int i = 0; i < 20 * 10 && !g.PcHostile(a); i++) { g.Tick(0.05); g.Events.Clear(); Heal(g, a); Near(g, a); }
             Assert.IsTrue(g.PcHostile(a), "bot Đồ sát lao vào đánh");
             var sd = Skills.Of("vodang", "daogia")[0]; int dodged = 0, n = 16;
             for (int k = 0; k < n; k++)
             {
+                // Bot hạ được người chơi hay thấy bất lợi bỏ chạy thì thôi giao chiến một lúc (DoSat.SATED, DoSat.BACK): chờ nó giao chiến lại mới phủ vùng
+                for (int i = 0; i < 20 * 60 && !g.PcHostile(a); i++) { g.Tick(0.05); g.Events.Clear(); Heal(g, a); Near(g, a); }
+                Assert.IsTrue(g.PcHostile(a), "bot Đồ sát giao chiến lại");
                 // Đang ra đòn thì không né được: chờ bot dứt đòn rồi mới phủ vùng
                 for (int i = 0; i < 40 && a.State == "cast"; i++) { g.Tick(0.05); g.Events.Clear(); Heal(g, a); }
                 double cx = a.X, cy = a.Y; bool left = false;

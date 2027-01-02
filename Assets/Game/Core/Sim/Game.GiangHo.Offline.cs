@@ -45,7 +45,7 @@ namespace LacKiem.Sim
                 name = gamer ? GiangHoTalk.OFF_GAMER[(int)(R(2 + t * 10) * GiangHoTalk.OFF_GAMER.Length)] + (t > 0 ? (t + 1).ToString() : "")
                     : GiangHoTalk.OFF_TITLE[(int)(R(3 + t * 10) * GiangHoTalk.OFF_TITLE.Length)] + " " + GiangHoTalk.OFF_NICK[(int)(R(4 + t * 10) * GiangHoTalk.OFF_NICK.Length)];
             }
-            var brs = new List<BranchDef>(); foreach (var b in Skills.BRANCHES) if (Array.IndexOf(Skills.JOINABLE, b.Sect) >= 0) brs.Add(b);
+            var brs = new List<BranchDef>(); foreach (var b in Skills.BRANCHES) if (Array.IndexOf(Skills.OPEN, b.Sect) >= 0 && !Skills.CLOSED_BRANCHES.Contains(b.Id)) brs.Add(b);
             var br = brs[(int)(R(5) * brs.Count)];
             d = new GhDef { Id = id, Name = name, Sect = br.Sect, Branch = br.Id, Female = R(6) < 0.5, Trade = 0.5, Kind = 3 };
             offDefs[id] = d; return d;
@@ -179,7 +179,7 @@ namespace LacKiem.Sim
         {
             var d = g.Def; var parts = d.Id.Split('_'); string map = parts.Length >= 3 ? parts[1] : ""; int idx = parts.Length >= 3 && int.TryParse(parts[2], out var ii) ? ii : 0;
             var rng = new Rng(Mix(Hash(d.Id), (uint)(long)day ^ 0x5a5au));
-            if (stallBranches == null) { stallBranches = new List<BranchDef>(); foreach (var b in Skills.BRANCHES) if (Array.IndexOf(Skills.JOINABLE, b.Sect) >= 0) stallBranches.Add(b); }
+            if (stallBranches == null) { stallBranches = new List<BranchDef>(); foreach (var b in Skills.BRANCHES) if (Array.IndexOf(Skills.OPEN, b.Sect) >= 0 && !Skills.CLOSED_BRANCHES.Contains(b.Id)) stallBranches.Add(b); }
             var mine = string.IsNullOrEmpty(C.Branch) ? null : Skills.Branch(C.Sect, C.Branch);
             int rareAt = OffRare(map, idx, day) ? (int)(rng.Next() * OFF_ITEMS) : -1;
             var sc = new StallCache { Day = day, Wares = new List<StallWare>(), Buys = new List<StallOrder>() };

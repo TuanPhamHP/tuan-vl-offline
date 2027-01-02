@@ -127,7 +127,7 @@ namespace LacKiem.Runtime.UI
         static int tab;
         /// <summary>Đồng đội đang chờ bấm "Kích thật" (0 là không ai); chân bảng đang hỏi giải tán</summary>
         static double armId; static bool disbandArm;
-        /// <summary>Lọc Mời người: -2 tất cả, -1 phái đội chưa có, từ 0 là phái thứ i của Skills.JOINABLE; chữ đang tìm</summary>
+        /// <summary>Lọc Mời người: -2 tất cả, -1 phái đội chưa có, từ 0 là phái thứ i của Skills.OPEN; chữ đang tìm</summary>
         static int filter = -2; static string query = "";
         /// <summary>Nơi đang chọn ở Lập nhanh (chỉ số trong QUICK)</summary>
         static int quickSel;
@@ -634,7 +634,7 @@ namespace LacKiem.Runtime.UI
             {
                 if (!on && (fq.Length == 0 || Search.Fold(name) != fq)) return false;
                 if (filter == -1 && have.Contains(sect)) return false;
-                if (filter >= 0 && filter < Skills.JOINABLE.Length && sect != Skills.JOINABLE[filter]) return false;
+                if (filter >= 0 && filter < Skills.OPEN.Length && sect != Skills.OPEN[filter]) return false;
                 return q.Length == 0 || Search.Match(q, name);
             }
             if (g.GhPool)
@@ -696,7 +696,7 @@ namespace LacKiem.Runtime.UI
             else { chipRow = Row(true); bar.Add(chipRow); }
             chipRow.Add(SearchBox(g));
             AddChip(chipRow, "Tất cả", -2); AddChip(chipRow, "Phái đội chưa có", -1);
-            for (int i = 0; i < Skills.JOINABLE.Length; i++) AddChip(chipRow, Skills.SECTS[Skills.JOINABLE[i]]?.Name ?? Skills.JOINABLE[i], i);
+            for (int i = 0; i < Skills.OPEN.Length; i++) AddChip(chipRow, Skills.SECTS[Skills.OPEN[i]]?.Name ?? Skills.OPEN[i], i);
             PaintChips();
             content.Add(bar);
 

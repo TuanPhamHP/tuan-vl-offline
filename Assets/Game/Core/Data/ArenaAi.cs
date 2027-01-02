@@ -62,7 +62,7 @@ namespace LacKiem.Data
         public static System.Collections.Generic.List<string> Branches(string sect)
         {
             var r = new System.Collections.Generic.List<string>();
-            foreach (var b in Skills.BranchesOf(sect)) r.Add(b.Id);
+            foreach (var b in Skills.OpenBranchesOf(sect)) r.Add(b.Id);
             return r;
         }
     }

@@ -364,6 +364,9 @@ namespace LacKiem.Sim
             {
                 var c = all[i];
                 if (ghSceneRecent.Contains(c.Id) || (c.Dem && !night) || (c.Wb && !wb) || (c.ChuDe == "dem" && !night)) continue;
+                // Cảnh cần vai thuộc phái, nhánh tạm đóng (Skills.CLOSED_SECTS, CLOSED_BRANCHES): không bot nào đóng được nên bỏ
+                bool shut = false; foreach (var kv in c.Sect) if (Skills.Closed(kv.Value)) shut = true; foreach (var kv in c.Branch) if (Skills.Closed(null, kv.Value)) shut = true;
+                if (shut) continue;
                 w[i] = Math.Max(0.15, GiangHoThoai.TopicCtx(c.ChuDe, min, wb, 50)); sum += w[i];
             }
             for (int tries = 0; tries < 6 && sum > 0; tries++)

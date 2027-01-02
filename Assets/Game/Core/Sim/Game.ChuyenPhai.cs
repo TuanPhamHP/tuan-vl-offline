@@ -33,14 +33,14 @@ namespace LacKiem.Sim
         }
 
         /* ---------- Chuyển phái ---------- */
-        /// <summary>Các phái, nhánh chuyển sang được: phái bái sư được (Skills.JOINABLE) đúng giới tính, mọi nhánh trừ nhánh đang theo</summary>
+        /// <summary>Các phái, nhánh chuyển sang được: phái bái sư được và còn mở (Skills.OPEN) đúng giới tính, mọi nhánh còn mở trừ nhánh đang theo</summary>
         public List<(string Sect, string Branch)> CpTargets()
         {
             var r = new List<(string, string)>(); var c = C;
-            foreach (var s in Skills.JOINABLE)
+            foreach (var s in Skills.OPEN)
             {
                 var sd = Skills.SECTS[s]; if (sd == null || (!string.IsNullOrEmpty(sd.Gender) && sd.Gender != c.Gender)) continue;
-                var bs = Skills.BranchesOf(s);
+                var bs = Skills.OpenBranchesOf(s);
                 if (bs.Count == 0) { if (s != c.Sect) r.Add((s, "")); continue; }
                 foreach (var b in bs) if (s != c.Sect || b.Id != c.Branch) r.Add((s, b.Id));
             }

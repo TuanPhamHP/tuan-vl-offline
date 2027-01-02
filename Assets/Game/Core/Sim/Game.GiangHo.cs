@@ -456,7 +456,7 @@ namespace LacKiem.Sim
                 case "sect2":
                 {
                     if (ghPty?.NeedSect != null) return Skills.SECTS[ghPty.NeedSect]?.Name;
-                    var js = Skills.JOINABLE; if (js.Length < 2) return null;
+                    var js = Skills.OPEN; if (js.Length < 2) return null;
                     string s; do s = js[(int)(GhNext() * js.Length)]; while (s == d.Sect);
                     return Skills.SECTS[s]?.Name;
                 }

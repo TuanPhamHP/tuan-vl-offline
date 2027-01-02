@@ -38,7 +38,16 @@ namespace LacKiem.Tests
             double cx = Arena.RIM + 1.5;
             for (int i = 0; i < sec / DT && g.Bf != null; i++)
             {
-                foreach (var a in Bots(g)) if (a.Hp > 0) { a.Hp = a == keep ? 1 : a.St.HpMax; if (keep != null && a != keep) { a.X = a.Px = cx; a.Y = a.Py = cx; a.Path.Clear(); } }
+                // Lúc hạ một người (keep): người khác dồn vào góc và choáng, vì cả đám đứng chung một chỗ thì đòn lan của nhau trong một nhịp có thể
+                // vượt máu tối đa dù được hồi đầy mỗi nhịp
+                foreach (var a in Bots(g)) if (a.Hp > 0)
+                {
+                    a.Hp = a == keep ? 1 : a.St.HpMax; if (keep == null) continue;
+                    // Người bị hạ không giữ tăng sức tự buff (Bất Diệt Tâm Pháp, hồi máu theo thời gian của Nga Mi) để một đòn là gục
+                    if (a == keep) { a.Buffs.Clear(); continue; }
+                    a.X = a.Px = cx; a.Y = a.Py = cx; a.Path.Clear();
+                    if (!a.Buffs.Exists(b => b.Id == "t_calm")) a.Buffs.Add(new Buff { Id = "t_calm", Name = "Choáng", Stun = true, T = 1, Dur = 1 });
+                }
                 foreach (var a in g.Allies) if (a.Hp > 0) a.Hp = a.St.HpMax;
                 if (!g.Dead) g.Player.Hp = g.Player.St.HpMax;
                 g.Tick(DT); g.Events.Clear();
