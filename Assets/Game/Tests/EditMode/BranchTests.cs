@@ -148,6 +148,13 @@ namespace LacKiem.Tests
             Assert.AreEqual("lvl", g.LearnWhy("jx125"));
             c.Lvl = 11; Assert.AreEqual("xp", g.LearnWhy("jx125"));
             var k = g.LearnCost("jx125"); Assert.IsTrue(k.Xp > 0 && k.Money > 0, "lên cấp phải tốn");
+            // Số cố định theo cấp chiêu (chủ dự án 02/01/2027): không đổi theo cấp hay số lần trùng sinh của nhân vật, tính theo cấp nhân vật
+            // mà cấp chiêu đó yêu cầu
+            double need2 = Skills.NeedLvl(Skills.SKILL["jx125"], 2);
+            Assert.AreEqual(Js.Round(World.XpNeed(need2) * (Economy.SKILL_UP_XP_BASE + Economy.SKILL_UP_XP_STEP * 2)), k.Xp, 1e-9);
+            c.Lvl = 94; c.Rebirth = 3; Assert.AreEqual(k, g.LearnCost("jx125"), "cấp 94, trùng sinh 3 lần vẫn tốn như cấp 11");
+            c.Lvl = World.LEVEL_MAX; Assert.AreEqual(0, g.LearnCost("jx125").Xp, "cấp tối đa không tích được kinh nghiệm nên chỉ tốn tiền");
+            c.Lvl = 11; c.Rebirth = 0;
             c.Xp = k.Xp + 5; c.Money = k.Money - 1; Assert.AreEqual("money", g.LearnWhy("jx125"));
             c.Money = k.Money + 7;
             Assert.IsTrue(g.Learn("jx125"), "không lên cấp được");

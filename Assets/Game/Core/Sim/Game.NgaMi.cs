@@ -193,8 +193,7 @@ namespace LacKiem.Sim
         public (double Xp, double Money) NmLearnCost(string id)
         {
             var nm = C.NgaMi; var sd = Skills.SKILL[id]; if (nm == null || sd == null) return (0, 0); double k = nm.Skills[id] + 1;
-            double xpNeed = nm.Lvl >= World.LEVEL_MAX ? 0 : World.XpNeed(nm.Lvl, nm.Rebirth);
-            return Economy.SkillUpCost(k, Skills.NeedLvl(sd, k), xpNeed);
+            return Economy.SkillUpCost(k, Skills.NeedLvl(sd, k), nm.Lvl >= World.LEVEL_MAX);
         }
         /// <summary>Đã có các chiêu phải học trước (SkillDef.Req) ở Nga Mi, như ReqOk</summary>
         public bool NmReqOk(SkillDef sd)

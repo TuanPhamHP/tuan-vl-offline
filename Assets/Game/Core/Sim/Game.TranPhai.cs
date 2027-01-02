@@ -41,12 +41,12 @@ namespace LacKiem.Sim
         void UltCap()
         {
             var c = C; if (c.Skills == null || Testing != null) return;
-            double xpNeed = c.Lvl >= World.LEVEL_MAX ? 0 : World.XpNeed(c.Lvl, c.Rebirth), xp = 0, money = 0; var names = new List<string>();
+            bool maxed = c.Lvl >= World.LEVEL_MAX; double xp = 0, money = 0; var names = new List<string>();
             foreach (var k in new List<string>(c.Skills.Keys()))
             {
                 var sd = Skills.SKILL[k]; double lv = c.Skills[k];
                 if (sd == null || !TranPhai.IsTranSkill(k) || !Skills.IsNew(sd) || lv <= TranPhai.ULT_LEARN) continue;
-                for (double n = TranPhai.ULT_LEARN + 1; n <= lv; n++) { var cost = Economy.SkillUpCost(n, Skills.NeedLvl(sd, n), xpNeed); xp += cost.Xp; money += cost.Money; }
+                for (double n = TranPhai.ULT_LEARN + 1; n <= lv; n++) { var cost = Economy.SkillUpCost(n, Skills.NeedLvl(sd, n), maxed); xp += cost.Xp; money += cost.Money; }
                 c.Skills[k] = TranPhai.ULT_LEARN; names.Add(sd.Name);
             }
             if (names.Count == 0) return;

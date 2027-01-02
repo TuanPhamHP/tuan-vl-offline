@@ -530,8 +530,7 @@ namespace LacKiem.Sim
         public (double Xp, double Money) LearnCost(string id)
         {
             var c = C; var sd = Skills.SKILL[id]; double k = c.Skills[id] + 1;
-            double xpNeed = c.Lvl >= World.LEVEL_MAX ? 0 : World.XpNeed(c.Lvl, c.Rebirth);
-            return Economy.SkillUpCost(k, Skills.NeedLvl(sd, k), xpNeed);
+            return Economy.SkillUpCost(k, Skills.NeedLvl(sd, k), c.Lvl >= World.LEVEL_MAX);
         }
         /// <summary>Đã có các chiêu phải học trước (SkillDef.Req, theo script sư phụ JX2): đủ mọi chiêu, hoặc một trong số đó khi ReqAny</summary>
         public bool ReqOk(SkillDef sd)

@@ -287,7 +287,7 @@ Renderer đọc pha và nhịp đánh để chọn động tác, nên chuyển �
 
 - Mỗi chiêu khai báo số liệu ở cấp 1 và cấp tối đa (nội lực hoặc tài nguyên, hồi chiêu, tầm, bán kính, sát thương, thời gian hiệu ứng); cấp ở giữa nội suy tuyến tính. Thay công thức cũ `coef × (1 + 0,08 × (cấp − 1))` và `SKILL_MAX = 10`.
 - Cấp tối đa 20; trấn phái tối đa 30 (chốt).
-- Học chiêu (lên cấp 1) miễn phí khi đủ cấp mở. Mỗi cấp sau tốn **kinh nghiệm và tiền**, rất nhiều và tăng theo cấp chiêu; kinh nghiệm trừ vào phần đang tích của cấp nhân vật hiện tại, không làm tụt cấp. Không còn điểm võ công. Công thức đặt trong `Economy`, chốt bằng sim, vì kinh nghiệm bị tiêu làm chậm nhịp lên cấp.
+- Học chiêu (lên cấp 1) miễn phí khi đủ cấp mở. Mỗi cấp sau tốn **kinh nghiệm và tiền**, rất nhiều và tăng theo cấp chiêu; kinh nghiệm trừ vào phần đang tích của cấp nhân vật hiện tại, không làm tụt cấp. Không còn điểm võ công. Công thức đặt trong `Economy`, chốt bằng sim, vì kinh nghiệm bị tiêu làm chậm nhịp lên cấp. Chủ dự án chốt 02/01/2027: mỗi cấp chiêu tốn một số kinh nghiệm cố định, bằng `(0,02 + 0,005 × cấp chiêu)` phần kinh nghiệm cần của cấp nhân vật mà cấp chiêu đó yêu cầu, tính như chưa trùng sinh (`Economy.SkillUpCost`). Số này không đổi theo cấp hay số lần trùng sinh của nhân vật. Trước đó lấy theo cấp nhân vật hiện tại, nên nhân vật cấp 94 đã trùng sinh lên cấp 2 Thất Bảo Chiếu Pháp tốn gần 54 triệu kinh nghiệm.
 - Điều kiện cấp nhân vật ở mục 7.
 
 ### Lên tầng chiêu (giữ từ thiết kế cũ, chủ dự án xác nhận 18/12/2026)

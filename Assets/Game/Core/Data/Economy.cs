@@ -178,14 +178,17 @@ namespace LacKiem.Data
         /* ---------- Lên cấp chiêu kiểu mới (vo-cong.md mục 6, Cấp chiêu) ---------- */
         /// <summary>
         /// Công thức tạm, chốt bằng sim ở vòng cân bằng của Võ Đang. Học (cấp 1) miễn phí. Lên cấp k tốn kinh nghiệm bằng
-        /// (XpBase + XpStep × k) phần kinh nghiệm cần của cấp nhân vật hiện tại, trừ vào phần đang tích, không làm tụt cấp;
-        /// và tiền bằng Money × (cấp nhân vật cần)² × k / 10 Đồng. Ở cấp tối đa kinh nghiệm không tích được nên chỉ tốn tiền.
+        /// (XpBase + XpStep × k) phần kinh nghiệm cần của cấp nhân vật mà cấp chiêu đó yêu cầu (needLvl, chưa trùng sinh), trừ vào phần đang tích,
+        /// không làm tụt cấp; và tiền bằng Money × (cấp nhân vật cần)² × k / 10 Đồng. Mỗi cấp chiêu một số cố định, không đổi theo cấp hay số lần
+        /// trùng sinh của nhân vật (chủ dự án 02/01/2027; trước lấy theo cấp nhân vật hiện tại nên nhân vật cấp cao học chiêu cấp thấp tốn hàng chục
+        /// triệu kinh nghiệm). maxed: nhân vật ở cấp tối đa không tích được kinh nghiệm nên chỉ tốn tiền
         /// </summary>
         public const double SKILL_UP_XP_BASE = 0.02, SKILL_UP_XP_STEP = 0.005, SKILL_UP_MONEY = 2;
-        public static (double Xp, double Money) SkillUpCost(double k, double needLvl, double xpNeedNow)
+        public static (double Xp, double Money) SkillUpCost(double k, double needLvl, bool maxed = false)
         {
             if (k <= 1) return (0, 0);
-            return (Js.Round(xpNeedNow * (SKILL_UP_XP_BASE + SKILL_UP_XP_STEP * k)), Js.Round(SKILL_UP_MONEY * needLvl * needLvl * k / 10));
+            double xp = maxed ? 0 : World.XpNeed(Math.Max(1, needLvl)) * (SKILL_UP_XP_BASE + SKILL_UP_XP_STEP * k);
+            return (Js.Round(xp), Js.Round(SKILL_UP_MONEY * needLvl * needLvl * k / 10));
         }
 
         /* ---------- Nhóm C: trùng sinh ---------- */
