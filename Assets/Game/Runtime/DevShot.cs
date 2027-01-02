@@ -649,20 +649,40 @@ namespace LacKiem.Runtime
         /// Dựng tiến độ Năng động để chụp đủ ba trạng thái mốc như mockup: cấp 60, hôm nay 85 điểm (mốc 20, 40 đã nhận, 70 chờ nhận, 100
         /// là mốc kế tiếp), vài việc làm dở; tab Tuần thì tuần này 560 điểm, ba mốc đầu đã nhận, 500 chờ nhận. Mở bảng ở đúng tab con
         /// </summary>
-        /// <summary>Đồ [Vô] cho ảnh chụp: cấp 90, mua một [Vô] giáp ở Ngự Các, khảm bốn viên cấp 8 (tổng 240), mặc vào, thêm vật tiêu kích hoạt quẻ Ly</summary>
+        /// <summary>
+        /// Bộ [Vô] cho ảnh chụp: cấp 90, mua đủ bốn món [Vô] (mão, y phục, vũ khí, hạ y) ở Ngự Các, mỗi món khảm bốn viên cấp 8 tổng 240 linh khí, mặc
+        /// vào, thêm Thần Mộc, Tử Kim đủ tạo bộ
+        /// </summary>
         static void BqVoSeed(LacKiem.Sim.Game g)
         {
             if (g.Testing != null) g.EndTest();
             var c = g.C; if (c.Lvl < 90) c.Lvl = 90;
-            c.Mats[Shops.MatKey(BatQuai.VONG[BatQuai.LI], false)] = 30; c.Mats[Shops.MatKey(BatQuai.THAN_MOC, false)] = 10; c.Mats[Shops.MatKey(BatQuai.TU_KIM, false)] = 10;
-            if (BatQuai.IsVo(c.Equip["armor"])) return;
-            // Ô lưu thử thường đầy hành trang: bỏ bớt món cuối (chỉ ảnh chụp) cho có chỗ nhận món mua và áo đang mặc cởi ra
-            while (c.Bag.Count > 0 && LacKiem.Sim.Chars.BagUsed(c) > LacKiem.Sim.Chars.BagCap(c) - 2) c.Bag.RemoveAt(c.Bag.Count - 1);
-            c.LsT += BatQuai.VO_XU * 2;
-            if (!g.BuyGoods(Shops.NGU_CAC, BatQuai.PHOI_VO[1], 1)) { Debug.Log("[LK bq_vo] không mua được: " + g.BuyGoodsWhy(Shops.NGU_CAC, new[] { new System.Collections.Generic.KeyValuePair<string, double>(BatQuai.PHOI_VO[1], 1) })); return; }
-            var it = c.Bag[c.Bag.Count - 1];
-            foreach (var (id, lk) in new[] { (11, 60.0), (340, 60.0), (341, 61.0), (348, 59.0) }) { var k = BatQuai.StoneKey(id, 1, BatQuai.LV8, lk); c.Mats[k] = c.Mats[k] + 1; g.BqInsert(it, k); }
-            g.Equip(it); g.Rev++;
+            c.Mats[Shops.MatKey(BatQuai.THAN_MOC, false)] = BatQuai.VO_SET_MK; c.Mats[Shops.MatKey(BatQuai.TU_KIM, false)] = BatQuai.VO_SET_MK;
+            // Bốn viên mỗi ô: dòng đặt được ở ô đó (Tc8Ids), linh khí 60 cộng lại đủ 240
+            for (int part = 0; part < 4; part++)
+            {
+                string slot = BatQuai.PART_SLOT[part]; if (BatQuai.IsVo(c.Equip[slot])) continue;
+                // Ô lưu thử thường đầy hành trang: bỏ bớt món cuối (chỉ ảnh chụp) cho có chỗ nhận món mua và món đang mặc cởi ra
+                while (c.Bag.Count > 0 && LacKiem.Sim.Chars.BagUsed(c) > LacKiem.Sim.Chars.BagCap(c) - 2) c.Bag.RemoveAt(c.Bag.Count - 1);
+                string id = null;
+                // Vũ khí: mẫu đúng loại vũ khí của phái (mặc được)
+                foreach (var v in BatQuai.PHOI_VO)
+                {
+                    var t = Jx2Items.Get(BatQuai.PhoiTpl(v, c.Gender));
+                    if (t?.Slot == slot && LacKiem.Sim.Chars.CanEquip(c, LacKiem.Sim.Items.FromTpl(t, 0, c.Sect))) { id = v; break; }
+                }
+                if (id == null) continue;
+                c.LsT += BatQuai.VO_XU * 2;
+                if (!g.BuyGoods(Shops.NGU_CAC, id, 1)) { Debug.Log("[LK bq_vo] không mua được: " + g.BuyGoodsWhy(Shops.NGU_CAC, new[] { new System.Collections.Generic.KeyValuePair<string, double>(id, 1) })); continue; }
+                var it = c.Bag[c.Bag.Count - 1]; int n = 0;
+                foreach (var sid in BatQuai.Tc8Ids(part))
+                {
+                    if (n >= BatQuai.HAO_VO) break;
+                    var k = BatQuai.StoneKey(sid, part, BatQuai.LV8, 60); c.Mats[k] = c.Mats[k] + 1; if (g.BqInsert(it, k)) n++;
+                }
+                g.Equip(it);
+            }
+            g.Rev++;
         }
 
         /// <summary>
@@ -1300,10 +1320,10 @@ namespace LacKiem.Runtime
                     }
                     // "talk:<id NPC>": tới cạnh NPC đó, mở hộp thoại của nó (soi model NPC và nút trong hộp thoại)
                     // "shop-nm:<id Sứ giả môn phái>": dựng Nga Mi như cảnh "ngami" (NmSeed) rồi mở cửa hàng sư môn Nga Mi Phật gia của Sứ giả đó
-                    // "bq_vo": đồ [Vô] y phục đủ bốn viên cấp 8 đang mặc, có vật tiêu kích hoạt, mở hội thoại Thần Du Chân Nhân; "bq_vo_chon" mở sẵn bộ chọn
-                    // quẻ, dòng (quẻ Ly, hai dòng đã chọn). Không dùng hậu tố "+" vì "talk:<id>+" đổi nhân vật thành chưa nhập môn
+                    // "bq_vo": bốn món [Vô] đủ bốn viên cấp 8 đang mặc, đủ vật tiêu tạo bộ, mở hội thoại Thần Du Chân Nhân; "bq_vo_chon" mở sẵn bộ chọn
+                    // (tên mẫu, nhóm Ly, hai dòng đã chọn). Không dùng hậu tố "+" vì "talk:<id>+" đổi nhân vật thành chưa nhập môn
                     string bqVoTag = pid == "bq_vo" || pid == "bq_vo_chon" ? pid : null;
-                    if (bqVoTag != null) { BqVoSeed(g); if (bqVoTag == "bq_vo_chon") LacKiem.Runtime.Hud.DevBqVo = "armor"; pid = "talk:jx200_tdcn"; }
+                    if (bqVoTag != null) { BqVoSeed(g); if (bqVoTag == "bq_vo_chon") LacKiem.Runtime.Hud.DevBqVo = "Tứ Tượng"; pid = "talk:jx200_tdcn"; }
                     bool nmShop = pid.StartsWith("shop-nm:", StringComparison.Ordinal);
                     if (nmShop) { NmSeed(g, "ngami", false); shotTag = "shop_nm" + (pick ? "_chon" : ""); pid = "shop-npc:" + pid.Substring(8); }
                     bool boxShot = pid.StartsWith("box:", StringComparison.Ordinal), talkShot = pid.StartsWith("talk:", StringComparison.Ordinal);

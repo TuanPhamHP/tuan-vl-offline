@@ -227,7 +227,7 @@ namespace LacKiem.Sim
             if (it == null) return "Chưa chọn trang bị.";
             if (KimXa.IsDt(it) || VanSuc.Is(it) || ThoiTrang.Is(it) || ThuongHai.Is(it)) return "Trang bị này không rút được Linh thạch (Khảm).";
             if (BatQuai.InSuit(it)) return "Món đã hợp bộ Bát Quái, tách bộ trước.";
-            if (BatQuai.Gua(it) >= 0) return "Trang bị Bát Quái thì không thể, chỉ dùng Thiên Cơ Toàn.";
+            if (BatQuai.IsBq(it)) return "Trang bị Bát Quái thì không thể, chỉ dùng Thiên Cơ Toàn.";
             if (it.T != null && Jx2Attrs.SuitOf(Jx2Items.Get(it.T)) != null) return "Đồ bộ không rút được Linh thạch (Khảm).";
             return BatQuai.PartOf(it.Slot) < 0 ? "Chỉ rút được ở đầu, y phục, vũ khí, hạ y." : null;
         }
@@ -298,7 +298,7 @@ namespace LacKiem.Sim
         {
             var w = BqCdWhy(); if (w != null) return w;
             if (it == null || !C.Bag.Contains(it)) return "Đặt trang bị trong hành trang (cởi ra trước).";
-            if (BatQuai.Gua(it) < 0) return "Thiên Cơ Toàn chỉ lấy Linh thạch (Khảm) trên trang bị Bát Quái.";
+            if (!BatQuai.IsBq(it)) return "Thiên Cơ Toàn chỉ lấy Linh thạch (Khảm) trên trang bị Bát Quái.";
             if (BatQuai.InSuit(it)) return "Món đã hợp bộ Bát Quái, tách bộ trước.";
             if (k < 1 || k > BatQuai.HaoN(it)) return "Chọn hào cần lấy.";
             if (BqLineOf(it, k).Row == null) return "Hào này không lấy ra được: Thiên Cơ Toàn chỉ lấy viên cấp 1 tới 7 ở ba hào đầu.";
@@ -319,8 +319,8 @@ namespace LacKiem.Sim
             C.Money -= BatQuai.RawFee(BatQuai.THIEN_CO_TOAN); BqTakeAdd(add); TakeGoods(BatQuai.THIEN_CO_TOAN, 1); if (keep) TakeGoods(BatQuai.THIEN_CO_DO, 1);
             if (!(BqRng.Next() * 100 < rate)) { BqLog($"Lấy Linh thạch (Khảm) khỏi {name} thất bại, trang bị còn nguyên."); Rev++; return true; }
             var (row, lv, old) = BqLineOf(it, k); double lk = BqRollLkKeep(row, lv, old); BqGiveStone(row, lv, lk);
-            // Đồ [Vô] về chưa khảm thì bỏ cả quẻ, dòng đã chọn, giữ phẩm Thần binh
-            if (keep) { it.Hao = null; it.Kh = null; it.Vq = null; it.Vd = null; it.Affix = new List<Affix>(); it.Q = BatQuai.IsVo(it) ? Items.Q_NAME.Length - 1 : 0; }
+            // Đồ [Vô] về chưa khảm vẫn giữ phẩm Thần binh
+            if (keep) { it.Hao = null; it.Kh = null; it.Affix = new List<Affix>(); it.Q = BatQuai.IsVo(it) ? Items.Q_NAME.Length - 1 : 0; }
             else C.Bag.Remove(it);
             BqLog($"Lấy được {BqStoneName(row, lv, lk)} cấp {lv} khỏi {name}. " + (keep ? "Nhờ Thiên Cơ đồ, trang bị trở về chưa khảm." : "Trang bị đã mất.")); Rev++; return true;
         }

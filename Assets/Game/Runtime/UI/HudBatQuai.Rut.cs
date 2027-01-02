@@ -67,7 +67,7 @@ namespace LacKiem.Runtime
                 int n = 0;
                 foreach (var it in new List<Item>(c.Bag))
                 {
-                    if (BatQuai.Gua(it) < 0 || BatQuai.InSuit(it)) continue;
+                    if (!BatQuai.IsBq(it) || BatQuai.InSuit(it)) continue;
                     for (int k = 1; k <= BatQuai.HaoN(it) && n < BQ_LIST_MAX; k++)
                     {
                         n++; var x = it; int k0 = k; var h = it.Hao[k - 1]; bool keep = bqKeep;

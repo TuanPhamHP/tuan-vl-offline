@@ -117,23 +117,20 @@ namespace LacKiem.Core
         public List<HaoSlot> Hao;
         /// <summary>Món Bát Quái đã kích hoạt ở Thần Du Chân Nhân (cờ 0x4000 của engine); null là chưa</summary>
         public bool? Kh;
-        /// <summary>
-        /// Đồ Bát Quái [Vô] (linh khí 240, BatQuai.IsVo; chủ dự án chốt 02/01/2027): quẻ người chơi chọn lúc kích hoạt (0..7 theo GUA_NAME) và ba dòng
-        /// quẻ kép tự chọn (mã quẻ món nhận × 8 + quẻ món kia trong bảng BatQuai.TWIN), cấp 8; null là chưa kích hoạt
-        /// </summary>
-        public double? Vq;
-        public List<double> Vd;
         /// <summary>Bộ Bát Quái đã hợp ở Công Dã (vật "bộ" 0/100/81xx của JX2, docs/thiet-ke/bat-quai.md mục 9); null là món chưa vào bộ nào</summary>
         public BqSuit Bs;
     }
 
     /// <summary>
     /// Bộ Bát Quái của một món (bốn món cùng nhóm, mỗi món giữ một bản): mã bộ S (ba_gua_suit), nhóm G (Id của món đầu lúc hợp), các dòng bộ L
-    /// (mã dòng J, cấp L, lần lăn R của HaoSlot; P, Lk không dùng) và hiệu ứng có tác dụng A của chúng (cộng khi mặc đủ bốn món cùng nhóm)
+    /// (mã dòng J, cấp L, lần lăn R của HaoSlot; P, Lk không dùng) và hiệu ứng có tác dụng A của chúng (cộng khi mặc đủ bốn món cùng nhóm).
+    /// Bộ [Vô] (S = BatQuai.VO_SET, chủ dự án chốt 02/01/2027): tên N người chơi đặt, ba dòng quẻ kép tự chọn cấp 8 (J mã dòng của ô
+    /// BatQuai.TWIN, P mã TwinCode, R = 1); bộ của bảng thì N null
     /// </summary>
     public class BqSuit
     {
         public double S, G;
+        public string N;
         public List<HaoSlot> L;
         public List<Affix> A;
     }

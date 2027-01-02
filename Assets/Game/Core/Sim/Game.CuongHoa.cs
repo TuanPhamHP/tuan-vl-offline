@@ -24,7 +24,7 @@ namespace LacKiem.Sim
             if (it == null) return "Chưa chọn món.";
             if (Items.IsJewel(it)) return Items.JEWEL_NO_ENH;
             if (KimXa.Is(it)) return "Trang bị dưỡng thành cường hóa ở Thợ rèn Lưu (Tương Dương).";
-            if (VanSuc.Is(it) || ThoiTrang.Is(it) || BatQuai.InSuit(it)) return "Món này không cường hóa ở Thợ rèn.";
+            if (VanSuc.Is(it) || ThoiTrang.Is(it) || BatQuai.InSuitLock(it)) return "Món này không cường hóa ở Thợ rèn.";
             if (!Near("smith")) return "Phải đứng gần Thợ rèn.";
             if (it.Plus >= Items.PlusMaxOf(it)) return "Đã đạt mức tối đa.";
             var e = Items.EnhanceCost(it); if (C.Money < e.Money || C.Iron < e.Iron) return "Không đủ tiền hoặc tinh thiết.";
@@ -41,7 +41,7 @@ namespace LacKiem.Sim
             if (it == null) return "Chưa chọn món.";
             if (Items.IsJewel(it)) return Items.JEWEL_NO_ENH;
             if (KimXa.Is(it)) return "Trang bị dưỡng thành định hồn ở Thợ rèn Lưu (Tương Dương).";
-            if (VanSuc.Is(it) || ThoiTrang.Is(it) || BatQuai.InSuit(it)) return "Món này không cường hóa ở Thợ rèn.";
+            if (VanSuc.Is(it) || ThoiTrang.Is(it) || BatQuai.InSuitLock(it)) return "Món này không cường hóa ở Thợ rèn.";
             if (!Near("smith")) return "Phải đứng gần Thợ rèn.";
             if (!IsWorn(it) && !C.Bag.Contains(it)) return "Món phải đang mặc hay nằm trong túi.";
             if (KimXa.HasDh(it, big ? KimXa.DH10 : KimXa.DH7)) return $"Món đã định hồn (+{(big ? 10 : 7)}).";

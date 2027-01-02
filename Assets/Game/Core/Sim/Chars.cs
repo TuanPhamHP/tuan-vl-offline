@@ -640,7 +640,7 @@ namespace LacKiem.Sim
             // Chỉ số JX2 của đồ (docs/thiet-ke/chien-dau-jx2.md): khoảng sát thương vũ khí, điểm phòng của mão, áo, hạ y
             double wPMin = 0, wPMax = 0, wMMin = 0, wMMax = 0, ePdef = 0, eMdef = 0;
             // Món Bát Quái đã kích hoạt đang mặc (quẻ, cấp quẻ) cho dòng quẻ kép ở dưới; mảng chỉ cấp khi có món như vậy
-            int nbq = 0; int[] bqG = null, bqL = null; bool[] bqV = null;
+            int nbq = 0; int[] bqG = null, bqL = null;
             foreach (var kv in equip)
             {
                 var it = kv.Value;
@@ -675,13 +675,7 @@ namespace LacKiem.Sim
                 if (it.Kh == true && nbq < 4)
                 {
                     int bg = BatQuai.Gua(it);
-                    if (bg >= 0)
-                    {
-                        if (bqG == null) { bqG = new int[4]; bqL = new int[4]; bqV = new bool[4]; }
-                        bool vo = BatQuai.IsVo(it); bqG[nbq] = bg; bqL[nbq] = BatQuai.GuaLv(it); bqV[nbq] = vo; nbq++;
-                        // Đồ [Vô] (chủ dự án chốt 02/01/2027): ba dòng quẻ kép tự chọn ở cấp 8, thay cho quẻ kép tự ghép của chính nó
-                        if (vo && it.Vd != null) for (int vi = 0; vi < it.Vd.Count; vi++) foreach (var f in BatQuai.TwinLive8((int)it.Vd[vi])) AddAffix(c, a, p, f);
-                    }
+                    if (bg >= 0) { if (bqG == null) { bqG = new int[4]; bqL = new int[4]; } bqG[nbq] = bg; bqL[nbq] = BatQuai.GuaLv(it); nbq++; }
                 }
             }
             // Quẻ kép (twin_diagram, engine 0x76ac90): mỗi cặp món Bát Quái đã kích hoạt cho món này một dòng tạm theo quẻ của nó và quẻ món kia,
@@ -689,9 +683,9 @@ namespace LacKiem.Sim
             if (tr != null) tr.Src = "Bát Quái";
             for (int bi = 0; bi < nbq; bi++)
                 for (int bj = 0; bj < nbq; bj++)
-                    if (bi != bj && !bqV[bi]) foreach (var f in BatQuai.TwinLive(bqG[bi], bqG[bj], BatQuai.TwinLv(bqL[bi], bqL[bj]))) AddAffix(c, a, p, f);
-            // Bộ Bát Quái (ba_gua_suit, docs/thiet-ke/bat-quai.md mục 9): mặc đủ bốn món đầu, áo, vũ khí, quần cùng một nhóm đã hợp, cả bốn còn hiệu
-            // lực thì cộng các dòng bộ (lưu trên món lúc hợp)
+                    if (bi != bj) foreach (var f in BatQuai.TwinLive(bqG[bi], bqG[bj], BatQuai.TwinLv(bqL[bi], bqL[bj]))) AddAffix(c, a, p, f);
+            // Bộ Bát Quái (ba_gua_suit, docs/thiet-ke/bat-quai.md mục 9) hay bộ [Vô] (mục 2.13): mặc đủ bốn món đầu, áo, vũ khí, quần cùng một nhóm
+            // đã hợp, cả bốn còn hiệu lực thì cộng các dòng bộ (lưu trên món lúc hợp)
             var bqs = BqSuitWorn(c, equip); if (bqs?.A != null) foreach (var f in bqs.A) AddAffix(c, a, p, f);
             // Thú cưỡi đang cưỡi (docs/thiet-ke/thu-cuoi.md mục 2.3): dòng gốc khác tốc chạy cộng như dòng đồ; tốc chạy của ngựa cộng ngoài trần ở dưới
             var ride = Mounts.RideOf(c);

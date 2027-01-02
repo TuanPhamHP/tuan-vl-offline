@@ -58,8 +58,10 @@ namespace LacKiem.Data
 
         /* ---------- Bộ Bát Quái (ba_gua_suit, ba_gua_attr_active; engine 0xa95a90–0xa95cc6) ---------- */
         public static BqSuitDef Suit(double id) { foreach (var s in SUITS) if (s.Id == id) return s; return null; }
-        /// <summary>Món đã hợp vào một bộ (Item.Bs): không bán, không rút Linh thạch (Khảm), không cường hóa cho tới khi tách</summary>
+        /// <summary>Món đã hợp vào một bộ (Item.Bs): không bán, không rút Linh thạch (Khảm) cho tới khi tách</summary>
         public static bool InSuit(Item it) => it?.Bs != null;
+        /// <summary>Món thuộc bộ của bảng ba_gua_suit: không cường hóa cho tới khi tách; bộ [Vô] vẫn cường hóa được (chủ dự án chốt 02/01/2027)</summary>
+        public static bool InSuitLock(Item it) => it?.Bs != null && it.Bs.S != VO_SET;
         /// <summary>Tỉ trọng cấp bộ lv (1..7) ở dòng của giá trị v (0xa99a7e)</summary>
         public static double ActiveW(double v, int lv) { var r = RangeAt(ACTIVE, v); return r == null || lv < 1 || lv > 7 ? 0 : r.V[lv - 1]; }
         /// <summary>Cấp thấp nhất, cao nhất có tỉ trọng ở dòng của giá trị v (0xa998aa, 0xa99994); (0, 0) khi giá trị ngoài bảng</summary>
@@ -82,14 +84,9 @@ namespace LacKiem.Data
         }
         /// <summary>Trung bình cấp quẻ của các món, làm tròn xuống (engine 0xa95a1b: tổng cấp quẻ chia số món)</summary>
         public static int SuitAvg(IList<Item> items) { int s = 0; foreach (var it in items) s += GuaLv(it); return items.Count == 0 ? 0 : s / items.Count; }
-        /// <summary>
-        /// Món it vào được ô part của bộ s: món Bát Quái đã kích hoạt, đúng ô, đúng quẻ, giới hạn linh khí trong khoảng của bộ, chưa thuộc bộ nào. Đồ
-        /// [Vô] (linh khí 240) tính như món của khoảng 80 tới 120 (chủ dự án chốt 02/01/2027) [Đ]
-        /// </summary>
+        /// <summary>Món it vào được ô part của bộ s: món Bát Quái đã kích hoạt, đúng ô, đúng quẻ, giới hạn linh khí trong khoảng của bộ, chưa thuộc bộ nào</summary>
         public static bool SuitFits(BqSuitDef s, int part, Item it) => s != null && it != null && PartOf(it.Slot) == part && Active(it) && Gua(it) == s.Gua[part]
-            && (IsVo(it) ? s.LkMax >= VO_SUIT_LK : it.Lk >= s.LkMin && it.Lk <= s.LkMax) && it.Bs == null;
-        /// <summary>Đồ [Vô] vào được bộ có cận trên khoảng linh khí từ mức này (các bộ 80 tới 120)</summary>
-        public const double VO_SUIT_LK = 80;
+            && it.Lk >= s.LkMin && it.Lk <= s.LkMax && it.Bs == null;
         /// <summary>Phần trăm mất 1, 2, 3 món khi tách bộ với giá trị v (ba_gua_suit_scatter.txt); null khi ngoài bảng</summary>
         public static double[] ScatterP(double v) => RangeAt(SCATTER, v)?.V;
         /// <summary>Quẻ g có số hào Dương lẻ: món quẻ này cần giới hạn linh khí lẻ (tổng linh khí ba hào bằng giới hạn)</summary>

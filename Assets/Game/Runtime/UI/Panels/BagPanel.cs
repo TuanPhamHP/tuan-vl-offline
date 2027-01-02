@@ -622,8 +622,8 @@ namespace LacKiem.Runtime.UI
                 r.Add(GearUi.Lq(GearUi.NameOf(it) + (c.Equip[it.Slot] == it ? " (đang mặc)" : ""), it.Q, 12, true));
                 var hao = new List<string>(); if (it.Hao != null) foreach (var h in it.Hao) hao.Add((BatQuai.Yang(h.Lk) ? "Dương " : "Âm ") + Fmt.Num(h.Lk));
                 r.Add(BqSmall($"Linh khí {Fmt.Num(BatQuai.LkSum(it))}/{Fmt.Num(it.Lk ?? 0)}; hào đã khảm: {(hao.Count > 0 ? string.Join(", ", hao) : "chưa có")}.", GearUi.DIM));
-                // Đồ [Vô] không xét Âm Dương: đủ bốn viên, đầy linh khí thì chọn quẻ ở Thần Du Chân Nhân
-                if (BatQuai.IsVo(it)) { if (BatQuai.HaoN(it) < BatQuai.HAO_VO) r.Add(BqSmall($"Trang bị [Vô]: đủ bốn viên, tổng linh khí {Fmt.Num(BatQuai.LK_VO)} thì chọn quẻ và ba dòng quẻ kép ở Thần Du Chân Nhân.", GearUi.DIM)); }
+                // Đồ [Vô] không xét Âm Dương: đủ bốn viên, đầy linh khí thì vào được bộ [Vô] ở Thần Du Chân Nhân
+                if (BatQuai.IsVo(it)) { if (BatQuai.HaoN(it) < BatQuai.HAO_VO) r.Add(BqSmall($"Trang bị [Vô]: đủ bốn viên, tổng linh khí {Fmt.Num(BatQuai.LK_VO)}, mặc đủ bốn món [Vô] thì tạo bộ [Vô] ở Thần Du Chân Nhân.", GearUi.DIM)); }
                 else if (BatQuai.HaoN(it) < BatQuai.HAO) r.Add(BqSmall("Quẻ còn có thể thành: " + BqReach(it) + ".", GearUi.DIM));
                 if (why != null) r.Add(BqSmall(why, GearUi.WARN));
                 var b = GearUi.Disable(Btn("Khảm", Act(() =>

@@ -88,12 +88,10 @@ namespace LacKiem.Sim
             var s = BatQuai.Suit(suitId); var pick = BqSuitPick(s); double v = BatQuai.Value(add); int avg = BatQuai.SuitAvg(pick);
             string addText = BqAddText(add); BqTakeAdd(add);
             var lines = new List<HaoSlot>(); var parts = new List<string>();
-            // Bốn món [Vô] cùng cấp quẻ 8 (mỗi món bốn viên cấp 8): mọi dòng bộ cấp 8, trị số tối đa (chủ dự án chốt 02/01/2027) [Đ]
-            bool all8 = avg >= BatQuai.LV8;
             foreach (var id in s.Attr)
             {
                 var (lo, hi) = BatQuai.SuitSpan(v, avg, BatQuai.MinLv(id));
-                int lv = all8 ? BatQuai.LV8 : BqRollLv(v, lo, hi); double roll = all8 ? 1 : BqRng.Next();
+                int lv = BqRollLv(v, lo, hi); double roll = BqRng.Next();
                 var h = new HaoSlot { J = Js.Num(id), L = lv, R = roll }; lines.Add(h); parts.Add(BatQuai.SuitLine(h) + " (cấp " + lv + ")");
             }
             double grp = pick[0].Id; bool worn = false;
@@ -127,6 +125,7 @@ namespace LacKiem.Sim
             var w = BqCdWhy(); if (w != null) return w;
             w = BqOwnWhy(it); if (w != null) return w;
             if (it.Bs == null) return "Món này chưa hợp vào bộ Bát Quái nào.";
+            if (BatQuai.IsVoSet(it)) return "Bộ [Vô] tách ở Thần Du Chân Nhân, không mất món.";
             w = BqAddWhy(add); if (w != null) return w;
             return BatQuai.ScatterP(BatQuai.Value(add)) == null ? "Giá trị vật thêm vào vượt bảng." : null;
         }

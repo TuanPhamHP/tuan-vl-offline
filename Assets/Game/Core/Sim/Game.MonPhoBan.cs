@@ -188,7 +188,7 @@ namespace LacKiem.Sim
             if (!NearNpc(SMITH_LUU)) return "Phải đứng gần Thợ rèn Lưu.";
             it ??= C.Equip["weapon"]; if (it == null) return "Phải đang cầm vũ khí.";
             if (!IsWorn(it) && !C.Bag.Contains(it)) return "Món phải đang mặc hay nằm trong túi.";
-            if (Array.IndexOf(MonPhoBan.TT_LINH_SLOTS, it.Slot) < 0 || VanSuc.Is(it) || ThoiTrang.Is(it) || BatQuai.InSuit(it)) return "Món này không dùng Thiên Thạch linh thạch được.";
+            if (Array.IndexOf(MonPhoBan.TT_LINH_SLOTS, it.Slot) < 0 || VanSuc.Is(it) || ThoiTrang.Is(it) || BatQuai.InSuitLock(it)) return "Món này không dùng Thiên Thạch linh thạch được.";
             return it.Plus >= MonPhoBan.TT_LINH_PLUS ? $"{Items.ItemName(it)} đã +{Js.Grp(MonPhoBan.TT_LINH_PLUS)} trở lên." : null;
         }
         /// <summary>Dùng Thiên Thạch linh thạch: món it (null là vũ khí đang cầm) lên thẳng +7</summary>

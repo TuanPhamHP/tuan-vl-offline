@@ -96,7 +96,7 @@ namespace LacKiem.Runtime
             var all = new System.Collections.Generic.List<Item>(); foreach (var sl in BatQuai.PART_SLOT) if (c.Equip[sl]?.Bs != null) all.Add(c.Equip[sl]); foreach (var it in c.Bag) if (it.Bs != null) all.Add(it);
             foreach (var it in all)
             {
-                if (seen.Contains(it.Bs.G)) continue; seen.Add(it.Bs.G); var x = it; var s = BatQuai.Suit(it.Bs.S);
+                if (BatQuai.IsVoSet(it) || seen.Contains(it.Bs.G)) continue; seen.Add(it.Bs.G); var x = it; var s = BatQuai.Suit(it.Bs.S);
                 string sub = p == null ? "" : $"Giá trị {Fmt.Num(v)}: mất 1 món {Fmt.Num(p[0])}%, 2 món {Fmt.Num(p[1])}%, 3 món {Fmt.Num(p[2])}%, không mất {Fmt.Num(Math.Max(0, 100 - p[0] - p[1] - p[2]))}%.";
                 sh.Choice($"Tách {s?.Name ?? "bộ Bát Quái"} ({Fmt.Num(g.BqSuitGroup(it).Count)} món)", () => BqDo(() => g.BqDepose(x, bqAdd), () => g.BqDeposeWhy(x, bqAdd), g), sub: sub, why: g.BqDeposeWhy(x, add), pic: ItemArt.Of(x, true), q: x.Q);
             }
@@ -114,9 +114,8 @@ namespace LacKiem.Runtime
             int shown = 0;
             foreach (var slot in BatQuai.PART_SLOT)
             {
-                var it = c.Equip[slot]; if (!BatQuai.Is(it)) continue;
+                var it = c.Equip[slot]; if (!BatQuai.Is(it) || BatQuai.IsVo(it)) continue;
                 shown++; string s0 = slot; int gua = BatQuai.Gua(it); string part = BatQuai.PART_NAME[BatQuai.PartOf(slot)];
-                if (BatQuai.IsVo(it)) { BqVoRow(g, s0, it, part); continue; }
                 string sub;
                 if (it.Kh == true) sub = $"Quẻ {BatQuai.GuaText(gua)} cấp {BatQuai.GuaLv(it)}, đã kích hoạt.";
                 else if (gua < 0) sub = $"Chưa thành trang bị Bát Quái: linh khí {Fmt.Num(BatQuai.LkSum(it))}/{Fmt.Num(it.Lk ?? 0)}, {BatQuai.HaoN(it)}/{BatQuai.HAO} hào.";
@@ -128,44 +127,68 @@ namespace LacKiem.Runtime
                 sh.Choice($"Kích hoạt {part}: {Items.ItemName(it)}", () => BqDo(() => g.BqAct(s0), () => g.BqActWhy(s0), g), sub: sub, why: it.Kh == true ? null : g.BqActWhy(s0),
                     pic: ItemArt.Of(it, true), q: it.Q, enabled: it.Kh != true);
             }
-            if (shown == 0) Say(BatQuaiTalk.TD_NONE);
+            if (!BqVoBox(g) && shown == 0) Say(BatQuaiTalk.TD_NONE);
         }
 
-        /* ---------- Đồ [Vô]: chọn quẻ và ba dòng quẻ kép cấp 8 (chủ dự án chốt 02/01/2027) ---------- */
-        /// <summary>Ô đồ [Vô] đang mở bộ chọn (null là đóng), quẻ đang chọn, nhóm dòng đang xem (quẻ món nhận), các dòng đã chọn (trạng thái giao diện, không vào save)</summary>
-        string bqVoSlot; int bqVoGua = -1, bqVoGrp; readonly List<int> bqVoSel = new List<int>();
-        /// <summary>DevShot: ô đồ [Vô] mở sẵn bộ chọn (quẻ Ly, hai dòng đã chọn) ở lần dựng hội thoại Thần Du kế tiếp</summary>
+        /* ---------- Bộ [Vô]: bốn món [Vô], tên và ba dòng quẻ kép cấp 8 cho cả bộ (chủ dự án chốt 02/01/2027) ---------- */
+        /// <summary>Bộ chọn bộ [Vô] đang mở, nhóm dòng đang xem (quẻ món nhận), các dòng đã chọn, tên đang gõ (trạng thái giao diện, không vào save)</summary>
+        bool bqVoOpen; int bqVoGrp; readonly List<int> bqVoSel = new List<int>(); string bqVoName = "";
+        /// <summary>DevShot: tên bộ [Vô] mở sẵn bộ chọn (nhóm Ly, hai dòng đã chọn) ở lần dựng hội thoại Thần Du kế tiếp</summary>
         public static string DevBqVo;
 
         /// <summary>
-        /// Một dòng đồ [Vô] ở hội thoại Thần Du: chưa đủ bốn viên thì ghi còn thiếu gì; đủ thì nút Kích hoạt (đã kích hoạt là Chọn lại) mở, đóng bộ chọn
-        /// ngay dưới, nạp sẵn quẻ và dòng đang có
+        /// Phần bộ [Vô] ở hội thoại Thần Du: một dòng ghi bốn ô và vật tiêu, chạm để mở, đóng bộ chọn ngay dưới (bốn món đang mặc đã là một bộ thì nạp
+        /// sẵn tên, ba dòng của bộ); mỗi bộ [Vô] đang mặc hay trong hành trang một nút Tách. Trả false khi không có món [Vô] nào để hiện
         /// </summary>
-        void BqVoRow(Game g, string slot, Item it, string part)
+        bool BqVoBox(Game g)
         {
-            var sh = npcSheet; string name = Items.ItemName(it);
-            if (!BatQuai.VoFull(it))
+            var sh = npcSheet; var c = g.C; var p = g.BqVoPick(); Item first = null; int full = 0;
+            foreach (var it in p) if (BatQuai.IsVo(it)) { first ??= it; if (BatQuai.VoFull(it)) full++; }
+            var sets = new List<Item>(); var seen = new List<double>();
+            foreach (var it in p) if (BatQuai.IsVoSet(it) && !seen.Contains(it.Bs.G)) { seen.Add(it.Bs.G); sets.Add(it); }
+            foreach (var it in c.Bag) if (BatQuai.IsVoSet(it) && !seen.Contains(it.Bs.G)) { seen.Add(it.Bs.G); sets.Add(it); }
+            if (first == null && sets.Count == 0) return false;
+            bool again = g.BqVoSetWorn();
+            if (DevBqVo != null)
             {
-                sh.Choice($"Kích hoạt {part}: {name}", () => { }, sub: $"Chưa đủ: linh khí {Fmt.Num(BatQuai.LkSum(it))}/{Fmt.Num(BatQuai.LK_VO)}, {BatQuai.HaoN(it)}/{BatQuai.HAO_VO} hào. Khảm đủ bốn Linh thạch (Khảm), tổng linh khí {Fmt.Num(BatQuai.LK_VO)} thì chọn quẻ được.",
-                    pic: ItemArt.Of(it, true), q: it.Q, enabled: false);
-                return;
-            }
-            bool on = it.Kh == true; var cur = Game.BqVoLines(it);
-            if (DevBqVo == slot)
-            {
-                DevBqVo = null; bqVoSlot = slot; bqVoGua = bqVoGrp = BatQuai.LI; bqVoSel.Clear();
+                bqVoOpen = true; bqVoName = DevBqVo; DevBqVo = null; bqVoGrp = BatQuai.LI; bqVoSel.Clear();
                 for (int h = 0; h < 8 && bqVoSel.Count < 2; h++) if (BatQuai.TwinOk(BatQuai.TwinCode(BatQuai.LI, h))) bqVoSel.Add(BatQuai.TwinCode(BatQuai.LI, h));
             }
-            var texts = new List<string>(); foreach (var d in cur) texts.Add(BqVoText(d));
-            string sub = on ? $"Quẻ {BatQuai.GuaText(BatQuai.Gua(it))}, cấp quẻ {BatQuai.GuaLv(it)}. Ba dòng cấp 8: {string.Join("; ", texts)}."
-                : $"Cấp quẻ {BatQuai.GuaLv(it)}. Chọn quẻ và ba dòng quẻ kép cấp 8; lần đầu tốn {Fmt.Num(BatQuai.VO_ACT_VONG)} Vòng Thái Hư của quẻ chọn, {Fmt.Num(BatQuai.VO_ACT_MK)} Thần Mộc, {Fmt.Num(BatQuai.VO_ACT_MK)} Tử Kim Bát Quái.";
-            sh.Choice((on ? "Chọn lại quẻ, dòng " : "Kích hoạt ") + $"{part}: {name}", () =>
+            if (first != null)
             {
-                if (bqVoSlot == slot) bqVoSlot = null;
-                else { bqVoSlot = slot; bqVoGua = on ? BatQuai.Gua(it) : -1; bqVoGrp = Math.Max(0, bqVoGua); bqVoSel.Clear(); bqVoSel.AddRange(cur); }
-                npcRev = -1;
-            }, sub: sub, pic: ItemArt.Of(it, true), q: it.Q);
-            if (bqVoSlot == slot) sh.Add(BqVoPicker(g, slot, it));
+                var st = new List<string>();
+                for (int i = 0; i < p.Length; i++)
+                {
+                    var it = p[i]; string part = BatQuai.PART_NAME[i];
+                    st.Add(!BatQuai.IsVo(it) ? part + " chưa mặc đồ [Vô]" : BatQuai.VoFull(it) ? part + " đủ" : $"{part} linh khí {Fmt.Num(BatQuai.LkSum(it))}/{Fmt.Num(BatQuai.LK_VO)}, {BatQuai.HaoN(it)}/{BatQuai.HAO_VO} viên");
+                }
+                string sub;
+                if (again)
+                {
+                    var t = new List<string>(); foreach (var d in Game.BqVoLines(p[0])) t.Add(BqVoText(d));
+                    sub = $"Ba dòng cấp 8: {string.Join("; ", t)}. Đổi dòng tốn {Fmt.Num(BatQuai.VO_RE_MK)} Thần Mộc, {Fmt.Num(BatQuai.VO_RE_MK)} Tử Kim; đổi tên miễn phí.";
+                }
+                else sub = string.Join(", ", st) + $". Tạo bộ tốn {Fmt.Num(BatQuai.VO_SET_MK)} {ItemLooks.Goods(BatQuai.THAN_MOC).Name}, {Fmt.Num(BatQuai.VO_SET_MK)} {ItemLooks.Goods(BatQuai.TU_KIM).Name}; mặc đủ bốn món thì ba dòng có tác dụng.";
+                sh.Choice(again ? $"Bộ [Vô] {p[0].Bs.N}: đổi dòng, đổi tên" : $"Tạo bộ [Vô] ({full}/4 món đủ)", () =>
+                {
+                    bqVoOpen = !bqVoOpen;
+                    if (bqVoOpen)
+                    {
+                        bqVoSel.Clear(); bqVoName = "";
+                        if (g.BqVoSetWorn()) { bqVoSel.AddRange(Game.BqVoLines(p[0])); bqVoName = p[0].Bs.N ?? ""; }
+                        bqVoGrp = bqVoSel.Count > 0 ? bqVoSel[0] / 8 : 0;
+                    }
+                    npcRev = -1;
+                }, sub: sub, pic: ItemArt.Of(first, true), q: 4);
+                if (bqVoOpen) sh.Add(BqVoPicker(g, again));
+            }
+            foreach (var it in sets)
+            {
+                var x = it; int n = g.BqSuitGroup(it).Count;
+                sh.Choice($"Tách bộ [Vô] {it.Bs.N} ({Fmt.Num(n)} món)", () => BqDo(() => g.BqVoSplit(x), () => g.BqVoSplitWhy(x), g),
+                    sub: "Miễn phí, không mất món: các món trở về trang bị [Vô] rời, mất tên và ba dòng của bộ.", why: g.BqVoSplitWhy(it), pic: ItemArt.Of(it, true), q: it.Q);
+            }
+            return true;
         }
 
         /// <summary>Chữ một dòng quẻ kép mã code ở cấp 8 ("Ly × Ly: Sinh lực +520")</summary>
@@ -176,25 +199,30 @@ namespace LacKiem.Runtime
         }
 
         /// <summary>
-        /// Bộ chọn của đồ [Vô]: hàng tám quẻ của món, hàng tám nhóm dòng (quẻ món nhận trong bảng quẻ kép) và các dòng có tác dụng của nhóm đang xem
-        /// (chạm để chọn, bỏ; tối đa ba), các dòng đã chọn, vật tiêu và nút Kích hoạt gọi Game.BqVoAct
+        /// Bộ chọn của bộ [Vô]: ô đặt tên, hàng tám nhóm dòng (quẻ món nhận trong bảng quẻ kép) và các dòng có tác dụng của nhóm đang xem (chạm để
+        /// chọn, bỏ; tối đa ba), các dòng đã chọn, vật tiêu và nút Tạo bộ (bộ đang mặc là Lưu) gọi Game.BqVoSet. Gõ tên không dựng lại hội thoại, chỉ
+        /// cập nhật lý do và nút
         /// </summary>
-        VisualElement BqVoPicker(Game g, string slot, Item it)
+        VisualElement BqVoPicker(Game g, bool again)
         {
             var box = new VisualElement(); box.style.flexDirection = FlexDirection.Column; box.style.marginBottom = 8;
             box.style.paddingLeft = box.style.paddingRight = 8; box.style.paddingTop = box.style.paddingBottom = 6;
             GearUi.Bg(box, Theme.BG2, 0.6f); GearUi.Bd(box, Theme.Col(Theme.LINE));
             Label Head(string t) { var l = Ui.Lbl(t, 13, Theme.TX2, true); l.style.marginTop = 4; l.style.whiteSpace = WhiteSpace.Normal; return l; }
-            VisualElement Tabs(int sel, Action<int> pick)
+            box.Add(Head($"Tên bộ ({BatQuai.VO_NAME_MIN} tới {BatQuai.VO_NAME_MAX} ký tự)"));
+            var f = new TextField { maxLength = BatQuai.VO_NAME_MAX, value = bqVoName }; f.style.marginTop = 4; f.style.marginLeft = 0; f.style.maxWidth = 320;
+            // Ô chữ mặc định của UI Toolkit trong suốt trên nền tối: nền, viền, chữ theo token như ô đặt tên Nga Mi
+            var input = f.Q(className: TextField.inputUssClassName);
+            if (input != null)
             {
-                var r = Ui.Row(true);
-                for (int q = 0; q < 8; q++) { int q0 = q; var b = GearUi.Tab(BatQuai.GuaText(q), q == sel, () => { pick(q0); npcRev = -1; }); b.style.marginRight = 4; b.style.marginBottom = 4; r.Add(b); }
-                return r;
+                GearUi.Bg(input, Theme.BG1, 1); GearUi.Bd(input, Theme.Col(Theme.Cur.Ac, 0.6f));
+                input.style.color = Theme.Col(Theme.TX1); input.style.fontSize = 15; input.style.height = 32; input.style.paddingLeft = 8;
             }
-            box.Add(Head("Quẻ của món"));
-            box.Add(Tabs(bqVoGua, q => bqVoGua = q));
+            box.Add(f);
             box.Add(Head($"Ba dòng quẻ kép cấp 8, đã chọn {bqVoSel.Count}/{BatQuai.VO_LINES}. Nhóm dòng:"));
-            box.Add(Tabs(bqVoGrp, q => bqVoGrp = q));
+            var tabs = Ui.Row(true);
+            for (int q = 0; q < 8; q++) { int q0 = q; var b = GearUi.Tab(BatQuai.GuaText(q), q == bqVoGrp, () => { bqVoGrp = q0; npcRev = -1; }); b.style.marginRight = 4; b.style.marginBottom = 4; tabs.Add(b); }
+            box.Add(tabs);
             for (int h = 0; h < 8; h++)
             {
                 int code = BatQuai.TwinCode(bqVoGrp, h); if (!BatQuai.TwinOk(code)) continue;
@@ -210,19 +238,24 @@ namespace LacKiem.Runtime
                 var t = new List<string>(); foreach (var d in bqVoSel) t.Add(BqVoText(d));
                 var l = Ui.Lbl("Đã chọn: " + string.Join("; ", t) + ".", 12, Theme.TX1); l.style.whiteSpace = WhiteSpace.Normal; l.style.marginTop = 4; box.Add(l);
             }
-            var (n, mk) = Game.BqVoCost(it);
-            string cost = bqVoGua < 0 ? "Chọn quẻ để xem vật tiêu." : $"Tốn {Fmt.Num(n)} {ItemLooks.Goods(BatQuai.VONG[bqVoGua]).Name}" + (mk > 0 ? $", {Fmt.Num(mk)} {ItemLooks.Goods(BatQuai.THAN_MOC).Name}, {Fmt.Num(mk)} {ItemLooks.Goods(BatQuai.TU_KIM).Name}." : ".");
+            double mk = g.BqVoCost(bqVoSel);
+            string cost = mk > 0 ? $"Tốn {Fmt.Num(mk)} {ItemLooks.Goods(BatQuai.THAN_MOC).Name}, {Fmt.Num(mk)} {ItemLooks.Goods(BatQuai.TU_KIM).Name}." : "Giữ ba dòng, chỉ đổi tên: miễn phí.";
             var cl = Ui.Lbl(cost, 12, Theme.TX3); cl.style.whiteSpace = WhiteSpace.Normal; cl.style.marginTop = 4; box.Add(cl);
-            string why = g.BqVoActWhy(slot, bqVoGua, bqVoSel);
-            var go = Ui.Btn(it.Kh == true ? "Chọn lại" : "Kích hoạt", () =>
+            var wl = Ui.Lbl("", 12, "#ff8a7a"); wl.style.whiteSpace = WhiteSpace.Normal;
+            var go = Ui.Btn(again ? "Lưu" : "Tạo bộ", () =>
             {
-                var sel = new List<int>(bqVoSel);
-                BqDo(() => g.BqVoAct(slot, bqVoGua, sel), () => g.BqVoActWhy(slot, bqVoGua, sel), g);
-                if (!npcBad) bqVoSlot = null;
+                var sel = new List<int>(bqVoSel); string n = bqVoName;
+                BqDo(() => g.BqVoSet(sel, n), () => g.BqVoSetWhy(sel, n), g);
+                if (!npcBad) bqVoOpen = false;
             }, "#5a3d10", 14);
             go.style.marginTop = 6; go.style.alignSelf = Align.FlexStart;
-            if (why != null) { go.SetEnabled(false); go.style.opacity = 0.5f; var wl = Ui.Lbl(why, 12, "#ff8a7a"); wl.style.whiteSpace = WhiteSpace.Normal; box.Add(wl); }
-            box.Add(go);
+            void Upd()
+            {
+                string why = g.BqVoSetWhy(bqVoSel, bqVoName);
+                wl.text = why ?? ""; wl.style.display = why == null ? DisplayStyle.None : DisplayStyle.Flex; go.SetEnabled(why == null); go.style.opacity = why == null ? 1f : 0.5f;
+            }
+            f.RegisterValueChangedCallback(e => { bqVoName = e.newValue ?? ""; Upd(); });
+            Upd(); box.Add(wl); box.Add(go);
             return box;
         }
     }

@@ -36,9 +36,9 @@ namespace LacKiem.Data
         /// <summary>
         /// Đồ Bát Quái [Vô] (chủ dự án chốt 02/01/2027, server không có [Đ]): linh khí 240, bốn ô khảm, phẩm Thần binh, ngoại công, nội công, ngoại
         /// phòng, nội phòng gốc gấp VO_K món Thiên Địa Huyền Hoàng cùng mẫu (chủ dự án: cao hơn 20–25%), hình như món Linh khí; Ngự Các mục Linh Khí
-        /// 5.000 linh thạch (VO_XU xu). Quẻ không xét Âm Dương: đủ bốn viên, đầy 240 linh khí thì tới Thần Du Chân Nhân chọn quẻ và VO_LINES dòng quẻ
-        /// kép trong cả 64 dòng (Item.Vq, Vd), các dòng ở cấp 8. Món [Vô] không nhận quẻ kép tự ghép, chỉ nhận ba dòng tự chọn; món khác vẫn ghép
-        /// quẻ kép với nó theo quẻ đã chọn
+        /// 5.000 linh thạch (VO_XU xu). Đồ [Vô] không có quẻ, không ghép quẻ kép, không vào bộ của bảng ba_gua_suit: mặc đủ bốn món [Vô] ở đầu, áo,
+        /// vũ khí, quần, mỗi món đủ bốn viên và đầy 240 linh khí, thì tới Thần Du Chân Nhân tạo bộ [Vô], đặt tên và chọn VO_LINES dòng quẻ kép trong
+        /// cả 64 dòng ở cấp 8 cho cả bộ (Item.Bs, S = VO_SET); mặc đủ bốn món cùng bộ thì ba dòng có tác dụng
         /// </summary>
         public const double LK_VO = 240, VO_K = 1.22, VO_XU = 2500;
         public const int HAO_VO = 4, VO_LINES = 3;
@@ -48,7 +48,7 @@ namespace LacKiem.Data
         public const string VO_PRE = "[Vô] ";
         /// <summary>Số ô khảm của món: đồ [Vô] bốn, món linh khí khác ba</summary>
         public static int HaoMax(Item it) => IsVo(it) ? HAO_VO : HAO;
-        /// <summary>Đồ [Vô] đủ bốn viên và linh khí đầy 240: chọn quẻ, kích hoạt được ở Thần Du Chân Nhân</summary>
+        /// <summary>Đồ [Vô] đủ bốn viên và linh khí đầy 240: vào được bộ [Vô]</summary>
         public static bool VoFull(Item it) => IsVo(it) && HaoN(it) >= HAO_VO && LkSum(it) == LK_VO;
         /// <summary>
         /// Cấp 8 (chủ dự án chốt 02/01/2027, server chỉ tới cấp 7 [Đ]): viên Linh thạch (Khảm) cấp 8 và dòng quẻ kép tự chọn của đồ [Vô] lấy mức cao
@@ -63,10 +63,16 @@ namespace LacKiem.Data
         /// </summary>
         public static readonly Dictionary<int, double> LV8_CAP = new Dictionary<int, double> { [371] = 30 };
         /// <summary>
-        /// Vật tiêu khi kích hoạt đồ [Vô] lần đầu: VO_ACT_VONG Vòng Thái Hư của quẻ chọn, VO_ACT_MK Thần Mộc và VO_ACT_MK Tử Kim Bát Quái; đã kích hoạt
-        /// mà chọn lại quẻ, dòng thì VO_RE_VONG Vòng của quẻ mới [Đ]
+        /// Bộ [Vô] (chủ dự án chốt 02/01/2027): tạo bộ tốn VO_SET_MK Thần Mộc và VO_SET_MK Tử Kim Bát Quái; bộ đang mặc đổi ba dòng tốn VO_RE_MK mỗi
+        /// thứ; chỉ đổi tên thì miễn phí; tách bộ miễn phí, không mất món
         /// </summary>
-        public const double VO_ACT_VONG = 30, VO_ACT_MK = 10, VO_RE_VONG = 10;
+        public const double VO_SET_MK = 40, VO_RE_MK = 10;
+        /// <summary>Mã bộ (BqSuit.S) của bộ [Vô], ngoài dải mã của ba_gua_suit</summary>
+        public const double VO_SET = -1;
+        /// <summary>Tên bộ [Vô] sau khi gộp khoảng trắng: từ VO_NAME_MIN tới VO_NAME_MAX ký tự như tên Nga Mi</summary>
+        public const int VO_NAME_MIN = 2, VO_NAME_MAX = 16;
+        /// <summary>Món thuộc một bộ [Vô]</summary>
+        public static bool IsVoSet(Item it) => it?.Bs != null && it.Bs.S == VO_SET;
         /// <summary>Tên bốn ô theo lời NPC server (Mão, Y phục, Vũ khí, Hạ y); ô của lingshiattr: 0 đầu, 1 áo, 2 vũ khí, 3 quần</summary>
         public static readonly string[] PART_NAME = { "Mão", "Y phục", "Vũ khí", "Hạ y" };
         public static readonly string[] PART_SLOT = { "helm", "armor", "weapon", "pants" };
@@ -93,8 +99,8 @@ namespace LacKiem.Data
         /// <summary>Quẻ của món (0..7 theo GUA_NAME): đủ ba hào và linh khí hiện có bằng giới hạn (engine 0x74ee24); −1 là chưa thành món Bát Quái</summary>
         public static int Gua(Item it)
         {
-            // Đồ [Vô]: quẻ chọn lúc kích hoạt, còn hiệu lực khi vẫn đủ bốn viên và đầy linh khí
-            if (IsVo(it)) return VoFull(it) && it.Vq is double q && q >= 0 && q <= 7 ? (int)q : -1;
+            // Đồ [Vô] không có quẻ (dòng quẻ kép đến từ bộ [Vô])
+            if (IsVo(it)) return -1;
             if (!Is(it) || HaoN(it) < HAO || LkSum(it) != it.Lk) return -1;
             int b = 0; for (int k = 0; k < HAO; k++) if (Yang(it.Hao[k].Lk)) b |= 1 << k;
             return Array.IndexOf(GUA_BITS, b);
@@ -106,6 +112,8 @@ namespace LacKiem.Data
             double s = 0; for (int k = 0; k < n; k++) s += it.Hao[k].L;
             return (int)Math.Floor(s / n);
         }
+        /// <summary>Món đã thành trang bị Bát Quái: có quẻ, hay đồ [Vô] đủ bốn viên và đầy linh khí (rút viên chỉ bằng Thiên Cơ Toàn)</summary>
+        public static bool IsBq(Item it) => Gua(it) >= 0 || VoFull(it);
         /// <summary>Món Bát Quái đã kích hoạt (góp quẻ kép)</summary>
         public static bool Active(Item it) => it?.Kh == true && Gua(it) >= 0;
 
@@ -271,14 +279,14 @@ namespace LacKiem.Data
         /// <summary>Bỏ bộ đệm dựng từ bảng thuộc tính (dòng quẻ kép, viên, thẻ món; Jx2Attrs nạp lại bảng thì gọi)</summary>
         public static void Reset() { for (int i = 0; i < twinLive.Length; i++) twinLive[i] = null; for (int i = 0; i < twin8.Length; i++) twin8[i] = null; stones.Clear(); dyn.Clear(); }
         static readonly Affix[][] twin8 = new Affix[64][];
-        /// <summary>Mã dòng tự chọn của đồ [Vô] (Item.Vd): quẻ món nhận × 8 + quẻ món kia, như ô TWIN[g, h]</summary>
+        /// <summary>Mã dòng tự chọn của bộ [Vô] (HaoSlot.P của dòng bộ): quẻ món nhận × 8 + quẻ món kia, như ô TWIN[g, h]</summary>
         public static int TwinCode(int g, int h) => g * 8 + h;
         /// <summary>
-        /// Dòng quẻ kép mã code (TwinCode) chọn được cho đồ [Vô]: mã 0..63, dòng thuộc tính tra được và có ít nhất một hiệu ứng game đã có ở cấp 8
+        /// Dòng quẻ kép mã code (TwinCode) chọn được cho bộ [Vô]: mã 0..63, dòng thuộc tính tra được và có ít nhất một hiệu ứng game đã có ở cấp 8
         /// (dòng chưa có tác dụng không cho chọn, tránh tốn Vòng vô ích) [Đ]
         /// </summary>
         public static bool TwinOk(int code) => code >= 0 && code < 64 && TWIN[code / 8, code % 8] > 0 && TwinLive8(code).Length > 0;
-        /// <summary>Hiệu ứng có tác dụng của dòng quẻ kép mã code ở cấp 8 (dòng tự chọn của đồ [Vô]); dựng một lần, CalcStats đọc không cấp phát</summary>
+        /// <summary>Hiệu ứng có tác dụng của dòng quẻ kép mã code ở cấp 8 (dòng tự chọn của bộ [Vô]); dựng một lần, dùng chung, đừng sửa phần tử</summary>
         public static Affix[] TwinLive8(int code)
         {
             if (code < 0 || code >= 64) return NONE;

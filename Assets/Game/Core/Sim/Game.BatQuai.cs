@@ -321,7 +321,7 @@ namespace LacKiem.Sim
             it.Q = Math.Max(it.Q, BatQuai.HaoN(it));
             bool full = BatQuai.LkSum(it) == it.Lk; int gua = BatQuai.Gua(it);
             string text = full ? "Khảm nạm thành công, linh khí tràn đầy." : "Khảm nạm thành công.";
-            if (BatQuai.VoFull(it)) text += $" {Items.ItemName(it)} đủ bốn viên, cấp quẻ {BatQuai.GuaLv(it)}: tới Thần Du Chân Nhân chọn quẻ và ba dòng quẻ kép để kích hoạt.";
+            if (BatQuai.VoFull(it)) text += $" {Items.ItemName(it)} đủ bốn viên, linh khí đầy: mặc đủ bốn món [Vô] rồi tới Thần Du Chân Nhân tạo bộ [Vô].";
             else if (gua >= 0) text += $" {Items.ItemName(it)} thành trang bị Bát Quái quẻ {BatQuai.GUA_NAME[gua]} cấp {BatQuai.GuaLv(it)}, chưa kích hoạt.";
             else if (BatQuai.HaoN(it) >= BatQuai.HaoMax(it)) text += $" Tổng linh khí {Js.Num(BatQuai.LkSum(it))}/{Js.Num(it.Lk.Value)} chưa đầy nên không thành trang bị Bát Quái.";
             BqLog(text); BqChanged(it); return true;
@@ -341,14 +341,10 @@ namespace LacKiem.Sim
             }
             return r;
         }
-        /// <summary>
-        /// Dòng quẻ kép món it đang nhận (thẻ đồ): mỗi món Bát Quái kích hoạt khác đang mặc một dòng (mã dòng, cấp, hiệu ứng có tác dụng); đồ [Vô]
-        /// là ba dòng tự chọn cấp 8
-        /// </summary>
+        /// <summary>Dòng quẻ kép món it đang nhận (thẻ đồ): mỗi món Bát Quái kích hoạt khác đang mặc một dòng (mã dòng, cấp, hiệu ứng có tác dụng)</summary>
         public List<(int Id, int Lv, Affix[] Live)> BqTwinOf(Item it)
         {
             var r = new List<(int, int, Affix[])>(); var w = BqWorn(); int me = w.FindIndex(x => x.It == it); if (me < 0) return r;
-            if (BatQuai.IsVo(it)) { foreach (var d in BqVoLines(it)) r.Add((BatQuai.TWIN[d / 8, d % 8], BatQuai.LV8, BatQuai.TwinLive8(d))); return r; }
             for (int j = 0; j < w.Count; j++)
                 if (j != me) { int lv = BatQuai.TwinLv(w[me].Lv, w[j].Lv); r.Add((BatQuai.TwinId(w[me].Gua, w[j].Gua), lv, BatQuai.TwinLive(w[me].Gua, w[j].Gua, lv))); }
             return r;
@@ -356,15 +352,12 @@ namespace LacKiem.Sim
         /// <summary>Dòng quẻ kép loại kích hoạt khi đánh trúng của nhân vật c (CharProcs gọi, cho người chơi và mọi phe mặc đồ)</summary>
         static void BqTwinProcs(Char c, List<ProcLine> list)
         {
-            bool any = false; foreach (var kv in c.Equip) if (kv.Value?.Kh == true) { any = true; break; }
+            // Bộ [Vô] không có món kích hoạt: xét cả món đã vào bộ, không thì bỏ sót dòng bộ
+            bool any = false; foreach (var kv in c.Equip) if (kv.Value?.Kh == true || kv.Value?.Bs != null) { any = true; break; }
             if (!any) return;
             var w = BqWorn(c);
             for (int i = 0; i < w.Count; i++)
-            {
-                // Đồ [Vô]: ba dòng tự chọn cấp 8 thay cho quẻ kép tự ghép
-                if (BatQuai.IsVo(w[i].It)) { foreach (var d in BqVoLines(w[i].It)) Jx2Attrs.AddProcs(BatQuai.TwinLive8(d), list); continue; }
                 for (int j = 0; j < w.Count; j++) if (i != j) Jx2Attrs.AddProcs(BatQuai.TwinLive(w[i].Gua, w[j].Gua, BatQuai.TwinLv(w[i].Lv, w[j].Lv)), list);
-            }
             // Dòng bộ Bát Quái loại kích hoạt khi đánh trúng (như Chars.CalcStats)
             var bs = Chars.BqSuitWorn(c); if (bs?.A != null) Jx2Attrs.AddProcs(bs.A, list);
         }
@@ -382,7 +375,7 @@ namespace LacKiem.Sim
             var it = C.Equip[slot]; if (it == null) return "Ngươi không mặc nó trên người!";
             int g = BatQuai.Gua(it);
             if (!BatQuai.Is(it)) return "Trang bị ngươi đang mặc không phải trang bị bát quái.";
-            if (BatQuai.IsVo(it)) return "Trang bị [Vô] kích hoạt bằng cách chọn quẻ và ba dòng quẻ kép.";
+            if (BatQuai.IsVo(it)) return "Trang bị [Vô] không kích hoạt riêng: mặc đủ bốn món [Vô] rồi tạo bộ [Vô].";
             if (it.Kh == true) return "Trang bị trên người ngươi đã kích hoạt rồi.";
             if (g < 0) return "Trang bị ngươi đang mặc không phải trang bị bát quái chưa kích hoạt.";
             var (n, extra, en) = BatQuai.ActCost(it.Lk.Value, g);
@@ -401,57 +394,107 @@ namespace LacKiem.Sim
             BqLog($"Chúc mừng bạn đã kích hoạt {BatQuai.PART_NAME[BatQuai.PartOf(slot)]} trang bị thuộc tính bát quái (quẻ {BatQuai.GUA_NAME[g]})."); BqChanged(it); return true;
         }
 
-        /* ---------- Kích hoạt đồ [Vô] (chủ dự án chốt 02/01/2027, server không có) [Đ] ---------- */
-        /// <summary>Ba dòng tự chọn (mã TwinCode) của đồ [Vô] đã kích hoạt; rỗng khi chưa kích hoạt hay món không phải [Vô]</summary>
+        /* ---------- Bộ [Vô] ở Thần Du Chân Nhân (chủ dự án chốt 02/01/2027, server không có) [Đ] ---------- */
+        /// <summary>Bốn món đang mặc ở ô đầu, áo, vũ khí, quần (thứ tự BatQuai.PART_SLOT); null ở ô trống</summary>
+        public Item[] BqVoPick() { var r = new Item[4]; for (int i = 0; i < 4; i++) r[i] = C.Equip[BatQuai.PART_SLOT[i]]; return r; }
+        /// <summary>Bốn món đang mặc đã là một bộ [Vô] (cùng nhóm): lưu lại là đổi dòng, đổi tên bộ đó</summary>
+        public bool BqVoSetWorn()
+        {
+            var p = BqVoPick(); foreach (var it in p) if (!BatQuai.IsVoSet(it) || it.Bs.G != p[0].Bs.G) return false;
+            return true;
+        }
+        /// <summary>Ba dòng (mã TwinCode) của bộ [Vô] mà món it thuộc; rỗng khi không thuộc bộ [Vô]</summary>
         public static List<int> BqVoLines(Item it)
         {
-            var r = new List<int>(BatQuai.VO_LINES); if (!BatQuai.IsVo(it) || it.Vd == null) return r;
-            foreach (var d in it.Vd) if (d >= 0 && d < 64) r.Add((int)d);
+            var r = new List<int>(BatQuai.VO_LINES); if (!BatQuai.IsVoSet(it) || it.Bs.L == null) return r;
+            foreach (var h in it.Bs.L) if (h.P >= 0 && h.P < 64) r.Add((int)h.P);
             return r;
         }
-        /// <summary>Vật tiêu khi kích hoạt đồ it với quẻ g: lần đầu VO_ACT_VONG Vòng của quẻ g, VO_ACT_MK Thần Mộc, VO_ACT_MK Tử Kim; đã kích hoạt thì VO_RE_VONG Vòng</summary>
-        public static (double Vong, double MocKim) BqVoCost(Item it) => it?.Kh == true ? (BatQuai.VO_RE_VONG, 0) : (BatQuai.VO_ACT_VONG, BatQuai.VO_ACT_MK);
+        /// <summary>Tên bộ [Vô] đã gộp khoảng trắng</summary>
+        public static string BqVoName(string name) => string.Join(" ", (name ?? "").Split(new[] { ' ', '\t', '\n', '\r' }, StringSplitOptions.RemoveEmptyEntries));
+        /// <summary>Số Thần Mộc (bằng số Tử Kim) cần khi lưu bộ với ba dòng lines: tạo mới VO_SET_MK, bộ đang mặc đổi dòng VO_RE_MK, giữ dòng (chỉ đổi tên) 0</summary>
+        public double BqVoCost(IList<int> lines)
+        {
+            if (!BqVoSetWorn()) return BatQuai.VO_SET_MK;
+            var cur = BqVoLines(C.Equip["helm"]); bool same = lines != null && cur.Count == lines.Count;
+            if (same) foreach (var d in lines) if (!cur.Contains(d)) same = false;
+            return same ? 0 : BatQuai.VO_RE_MK;
+        }
         /// <summary>
-        /// Vì sao chưa kích hoạt được đồ [Vô] đang mặc ở ô slot với quẻ g và ba dòng lines (mã TwinCode); null là được: đứng gần Thần Du Chân Nhân, từ
-        /// cấp 70, món [Vô] đang mặc, đủ bốn viên và đầy 240 linh khí, quẻ 0..7, đúng ba dòng khác nhau có trong bảng quẻ kép, khác lựa chọn đang có,
-        /// đủ vật tiêu (BqVoCost)
+        /// Vì sao chưa tạo (hay lưu lại) được bộ [Vô] tên name với ba dòng lines (mã TwinCode); null là được: đứng gần Thần Du Chân Nhân, từ cấp 70,
+        /// mặc đủ bốn món [Vô] ở đầu, áo, vũ khí, quần, mỗi món đủ bốn viên và đầy 240 linh khí, không món nào thuộc bộ khác, tên từ VO_NAME_MIN tới
+        /// VO_NAME_MAX ký tự, đúng ba dòng khác nhau có tác dụng, có gì đổi so với bộ đang mặc, đủ Thần Mộc và Tử Kim (BqVoCost)
         /// </summary>
-        public string BqVoActWhy(string slot, int g, IList<int> lines)
+        public string BqVoSetWhy(IList<int> lines, string name)
         {
             if (!Near(BatQuai.ROLE_TD)) return "Phải đứng gần Thần Du Chân Nhân ở Biện Kinh, Thành Đô hay Tuyền Châu.";
-            if (!KimXa.LvlOk(BatQuai.ACT_LVL, C.Lvl, C.Rebirth)) return $"Cấp {Js.Grp(BatQuai.ACT_LVL)} trở lên mới kích hoạt được lực bát quái của trang bị.";
-            if (BatQuai.PartOf(slot) < 0) return "Chỉ kích hoạt được đầu, y phục, hạ y, vũ khí.";
-            var it = C.Equip[slot]; if (it == null) return "Ngươi không mặc nó trên người!";
-            if (!BatQuai.IsVo(it)) return "Trang bị ngươi đang mặc không phải trang bị [Vô].";
-            if (!BatQuai.VoFull(it)) return $"Khảm đủ bốn Linh thạch (Khảm), tổng linh khí bằng {Js.Grp(BatQuai.LK_VO)} rồi hãy đến gặp ta.";
-            if (g < 0 || g > 7) return "Chọn một quẻ trước.";
+            if (!KimXa.LvlOk(BatQuai.ACT_LVL, C.Lvl, C.Rebirth)) return $"Cấp {Js.Grp(BatQuai.ACT_LVL)} trở lên mới tạo được bộ [Vô].";
+            var p = BqVoPick(); bool again = BqVoSetWorn();
+            for (int i = 0; i < p.Length; i++)
+            {
+                var it = p[i];
+                if (!BatQuai.IsVo(it)) return $"Mặc đủ bốn món [Vô] ở Mão, Y phục, Vũ khí, Hạ y: ô {BatQuai.PART_NAME[i]} chưa có.";
+                if (!BatQuai.VoFull(it)) return $"{Items.ItemName(it)} chưa khảm đủ bốn Linh thạch (Khảm), tổng linh khí {Js.Grp(BatQuai.LK_VO)}.";
+                if (!again && it.Bs != null) return $"{Items.ItemName(it)} đang thuộc bộ khác, tách bộ đó trước.";
+            }
+            string n = BqVoName(name);
+            if (n.Length < BatQuai.VO_NAME_MIN || n.Length > BatQuai.VO_NAME_MAX) return $"Tên bộ cần từ {BatQuai.VO_NAME_MIN} tới {BatQuai.VO_NAME_MAX} ký tự.";
             if (lines == null || lines.Count != BatQuai.VO_LINES) return $"Chọn đúng {BatQuai.VO_LINES} dòng quẻ kép.";
             for (int i = 0; i < lines.Count; i++)
             {
                 if (!BatQuai.TwinOk(lines[i])) return "Dòng quẻ kép này không có trong bảng hay chưa có tác dụng trong game.";
                 for (int j = 0; j < i; j++) if (lines[j] == lines[i]) return "Ba dòng quẻ kép phải khác nhau.";
             }
-            if (it.Kh == true && it.Vq == g)
-            {
-                var cur = BqVoLines(it); bool same = cur.Count == lines.Count; foreach (var d in lines) if (!cur.Contains(d)) same = false;
-                if (same) return "Trang bị đã kích hoạt đúng quẻ và ba dòng này rồi.";
-            }
-            var (n, mk) = BqVoCost(it);
-            if (GoodsAll(BatQuai.VONG[g]) < n) return $"Cần {Js.Grp(n)} {ItemLooks.Goods(BatQuai.VONG[g]).Name}, đang có {Js.Grp(GoodsAll(BatQuai.VONG[g]))}.";
-            if (mk > 0 && GoodsAll(BatQuai.THAN_MOC) < mk) return $"Cần {Js.Grp(mk)} {ItemLooks.Goods(BatQuai.THAN_MOC).Name}, đang có {Js.Grp(GoodsAll(BatQuai.THAN_MOC))}.";
-            if (mk > 0 && GoodsAll(BatQuai.TU_KIM) < mk) return $"Cần {Js.Grp(mk)} {ItemLooks.Goods(BatQuai.TU_KIM).Name}, đang có {Js.Grp(GoodsAll(BatQuai.TU_KIM))}.";
+            double mk = BqVoCost(lines);
+            if (again && mk <= 0 && n == p[0].Bs.N) return "Bộ đã có đúng tên và ba dòng này rồi.";
+            if (GoodsAll(BatQuai.THAN_MOC) < mk) return $"Cần {Js.Grp(mk)} {ItemLooks.Goods(BatQuai.THAN_MOC).Name}, đang có {Js.Grp(GoodsAll(BatQuai.THAN_MOC))}.";
+            if (GoodsAll(BatQuai.TU_KIM) < mk) return $"Cần {Js.Grp(mk)} {ItemLooks.Goods(BatQuai.TU_KIM).Name}, đang có {Js.Grp(GoodsAll(BatQuai.TU_KIM))}.";
             return null;
         }
-        /// <summary>Kích hoạt (hay chọn lại) đồ [Vô]: trừ vật tiêu (khóa trước), lưu quẻ và ba dòng, đặt cờ kích hoạt</summary>
-        public bool BqVoAct(string slot, int g, IList<int> lines)
+        /// <summary>
+        /// Tạo bộ [Vô] từ bốn món đang mặc (hay đổi dòng, đổi tên bộ đang mặc): trừ Thần Mộc, Tử Kim (khóa trước), bốn món mang cùng nhóm (giữ nhóm
+        /// cũ khi lưu lại), tên và bản sao ba dòng cấp 8 trị số tối đa
+        /// </summary>
+        public bool BqVoSet(IList<int> lines, string name)
         {
-            var why = BqVoActWhy(slot, g, lines); if (why != null) { Log(why, "bad"); return false; }
-            var it = C.Equip[slot]; var (n, mk) = BqVoCost(it); bool again = it.Kh == true;
-            TakeGoods(BatQuai.VONG[g], n);
+            var why = BqVoSetWhy(lines, name); if (why != null) { Log(why, "bad"); return false; }
+            var p = BqVoPick(); bool again = BqVoSetWorn(); double mk = BqVoCost(lines); string n = BqVoName(name), old = again ? p[0].Bs.N : null;
             if (mk > 0) { TakeGoods(BatQuai.THAN_MOC, mk); TakeGoods(BatQuai.TU_KIM, mk); }
-            it.Kh = true; it.Vq = g; it.Vd = new List<double>(); foreach (var d in lines) it.Vd.Add(d);
-            var names = new List<string>(); foreach (var d in lines) names.Add(BatQuai.Text(Jx2Attrs.Get(Js.Num(BatQuai.TWIN[d / 8, d % 8])), BatQuai.LV8, null));
-            BqLog($"{(again ? "Đã chọn lại" : "Chúc mừng bạn đã kích hoạt")} {Items.ItemName(it)}: quẻ {BatQuai.GUA_NAME[g]}, ba dòng cấp 8 {string.Join("; ", names)}."); BqChanged(it); return true;
+            double grp = again ? p[0].Bs.G : p[0].Id;
+            var names = new List<string>();
+            foreach (var d in lines) names.Add(BatQuai.Text(Jx2Attrs.Get(Js.Num(BatQuai.TWIN[d / 8, d % 8])), BatQuai.LV8, null));
+            foreach (var it in p)
+            {
+                var ls = new List<HaoSlot>(); var aff = new List<Affix>();
+                foreach (var d in lines)
+                {
+                    string j = Js.Num(BatQuai.TWIN[d / 8, d % 8]); ls.Add(new HaoSlot { J = j, P = d, L = BatQuai.LV8, R = 1 });
+                    var r = Jx2Attrs.Get(j); if (r != null) aff.AddRange(BatQuai.Live(r, BatQuai.LV8, 1));
+                }
+                it.Bs = new BqSuit { S = BatQuai.VO_SET, G = grp, N = n, L = ls, A = aff };
+            }
+            string lineText = "ba dòng cấp 8 " + string.Join("; ", names);
+            if (!again) BqLog($"Chúc mừng bạn đã tạo bộ [Vô] {n}: {lineText}. Mặc đủ bốn món thì ba dòng có tác dụng.");
+            else if (mk > 0) BqLog($"Bộ [Vô] {n}{(old != n ? $" (trước là {old})" : "")} đổi sang {lineText}.");
+            else BqLog($"Đã đổi tên bộ [Vô] {old} thành {n}.");
+            Refresh(); Rev++; return true;
+        }
+        /// <summary>Vì sao chưa tách được bộ [Vô] của món it; null là được: đứng gần Thần Du Chân Nhân, món thuộc bộ [Vô], đang mặc hay trong hành trang</summary>
+        public string BqVoSplitWhy(Item it)
+        {
+            if (!Near(BatQuai.ROLE_TD)) return "Phải đứng gần Thần Du Chân Nhân ở Biện Kinh, Thành Đô hay Tuyền Châu.";
+            if (!BatQuai.IsVoSet(it)) return "Món này không thuộc bộ [Vô] nào.";
+            if (!IsWorn(it) && !C.Bag.Contains(it)) return "Món phải ở trên người hay trong hành trang.";
+            return null;
+        }
+        /// <summary>Tách bộ [Vô] (miễn phí, không mất món): mọi món cùng nhóm đang mặc, trong hành trang bỏ tên và ba dòng, trở về đồ [Vô] rời</summary>
+        public bool BqVoSplit(Item it)
+        {
+            var why = BqVoSplitWhy(it); if (why != null) { Log(why, "bad"); return false; }
+            var grp = BqSuitGroup(it); string n = it.Bs.N; bool worn = false;
+            foreach (var r in grp) { r.Bs = null; if (IsWorn(r)) worn = true; }
+            BqLog($"Đã tách bộ [Vô] {n}: {grp.Count} món trở về trang bị [Vô] rời.");
+            if (worn) Refresh(); Rev++; return true;
         }
     }
 }

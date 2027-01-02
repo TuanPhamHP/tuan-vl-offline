@@ -193,16 +193,18 @@ Trạng thái: vòng 1 (Linh thạch (Khảm), Tụ Linh Đỉnh, khảm, quẻ)
 
 ### 2.13 Đồ [Vô] và cấp 8 (chủ dự án chốt 02/01/2027, server không có) [Đ]
 
-Chủ dự án giao 02/01/2027 một bậc trên đồ Thiên Địa Huyền Hoàng; bốn điểm chốt qua câu hỏi cùng ngày (quẻ chọn khi kích hoạt, ba dòng chọn trong cả 64 dòng, cấp 8 bằng tối đa cấp 7 nhân 1,3, túi cấp 8 chọn mọi dòng của cả bốn ô).
+Chủ dự án giao 02/01/2027 một bậc trên đồ Thiên Địa Huyền Hoàng; các điểm chốt qua câu hỏi cùng ngày: ba dòng chọn trong cả 64 dòng, cấp 8 bằng tối đa cấp 7 nhân 1,3, túi cấp 8 chọn mọi dòng của cả bốn ô. Cùng ngày chủ dự án đổi từ kích từng món (mỗi món chọn quẻ và ba dòng) sang bộ: bốn món [Vô] thành một bộ có ba dòng, người chơi đặt tên bộ khi tạo; tạo bộ chỉ tốn Thần Mộc, Tử Kim; món trong bộ vẫn cường hóa, mài được; tách bộ không mất món.
 
 - **Đồ [Vô]**: 15 mẫu như phôi 120 (`BatQuai.PHOI_VO`, id `phoi_bq_vo_<đuôi>`), bán ở Ngự Các mục Linh Khí 2.500 xu (5.000 linh thạch, Ngự Các khóa gấp 6). Tên thêm "[Vô] " trước tên mẫu (`Items.ItemName`), phẩm luôn Thần binh (vàng), hình như món Linh khí. Giới hạn linh khí 240, bốn lỗ (`BatQuai.HaoMax`). Ngoại công, nội công, ngoại phòng, nội phòng gốc gấp `VO_K` = 1,22 món cùng mẫu cùng hạt (chủ dự án: cao hơn 20–25%), nhân lúc mua (`Game.BqPhoi`).
-- **Quẻ**: không xét Âm Dương. Đủ bốn viên và tổng linh khí đúng 240 (`BatQuai.VoFull`) thì tới Thần Du Chân Nhân chọn quẻ. Cấp quẻ là trung bình cấp bốn viên làm tròn xuống (bốn viên cấp 8 thì cấp 8).
-- **Kích hoạt** (`Game.BqVoAct`, `BqVoActWhy`; hội thoại Thần Du có bộ chọn): món đang mặc, cấp 70 trở lên; chọn quẻ và đúng ba dòng khác nhau trong 64 dòng quẻ kép (`Item.Vd`, mã quẻ món nhận × 8 + quẻ món kia). Lần đầu tốn 30 Vòng Thái Hư của quẻ chọn, 10 Thần Mộc, 10 Tử Kim Bát Quái; đã kích hoạt mà chọn lại quẻ, dòng thì 10 Vòng của quẻ mới.
-- **Tác dụng**: ba dòng ở cấp 8, trị số tối đa, có tác dụng khi mặc món dù không mặc món Bát Quái nào khác (`Chars.CalcStats`, `BatQuai.TwinLive8`; dòng kích hoạt khi đánh trúng vào `Game.BqTwinProcs`). Món [Vô] không nhận quẻ kép tự ghép; món Bát Quái thường vẫn ghép quẻ kép với nó theo quẻ đã chọn, cấp cặp kẹp ở 7.
+- **Quẻ**: đồ [Vô] không có quẻ (`BatQuai.Gua` trả −1), không kích hoạt riêng, không ghép quẻ kép với món Bát Quái khác và không vào bộ của bảng `ba_gua_suit`. Đủ bốn viên và tổng linh khí đúng 240 (`BatQuai.VoFull`) thì tính là trang bị Bát Quái khi rút viên (`BatQuai.IsBq`: chỉ Thiên Cơ Toàn, không rút bằng Nguyên Thạch).
+- **Bộ [Vô]** (`Game.BqVoSet`, `BqVoSetWhy`; hội thoại Thần Du Chân Nhân có ô đặt tên và bộ chọn dòng): cấp 70 trở lên, mặc đủ bốn món [Vô] ở mão, y phục, vũ khí, hạ y, mỗi món `VoFull`, chưa thuộc bộ khác; tên 2 tới 16 ký tự (gộp khoảng trắng); đúng ba dòng khác nhau trong 64 dòng quẻ kép, chỉ dòng có tác dụng trong game (`BatQuai.TwinOk`). Bốn món mang chung `Item.Bs` với `S = BatQuai.VO_SET` (−1), nhóm là Id món mão lúc tạo, tên `N`, ba dòng dạng hào (`J` mã dòng ô `TWIN`, `P` mã quẻ món nhận × 8 + quẻ món kia, cấp 8, `R` = 1) và hiệu ứng của chúng. Tạo bộ tốn 40 Thần Mộc và 40 Tử Kim Bát Quái (`VO_SET_MK`); bốn món đang mặc đã là một bộ thì lưu lại là đổi dòng, tốn 10 mỗi thứ (`VO_RE_MK`), giữ dòng chỉ đổi tên thì miễn phí (`Game.BqVoCost`).
+- **Tác dụng**: ba dòng của bộ ở cấp 8, trị số tối đa, có tác dụng khi mặc đủ bốn món cùng bộ, còn hiệu lực (`Chars.BqSuitWorn` như bộ của bảng; dòng kích hoạt khi đánh trúng vào `Game.BqTwinProcs`). Cởi một món là mất cả ba dòng.
+- **Món trong bộ [Vô]**: không bán, không rút Linh thạch (`BatQuai.InSuit`); vẫn cường hóa, Thiên Thạch linh thạch, mài Ma Đao Thạch được (`BatQuai.InSuitLock` chỉ khóa bộ của bảng). Thẻ đồ ghi "Bộ [Vô] <tên> (n/4)" và ba dòng kèm cặp quẻ.
+- **Tách bộ [Vô]** (`Game.BqVoSplit`): ở Thần Du Chân Nhân, miễn phí, không mất món; mọi món cùng nhóm đang mặc, trong hành trang bỏ tên và ba dòng, trở về đồ [Vô] rời. Công Dã không tách bộ [Vô].
 - **Cấp 8**: mỗi hiệu ứng lấy mức cao nhất cấp 7 nhân `LV8_K` = 1,3, một số (`BatQuai.Range` với n ≥ 8), kẹp theo trần từng dòng `LV8_CAP`: Tốc độ xuất chiêu (371) tối đa 30% (chủ dự án chốt 02/01/2027). Dòng kích hoạt khi đánh trúng quy theo `Jx2Attrs.Line` ở cấp tương đối n − m + 1 như các cấp khác.
 - **Viên cấp 8**: chỉ ra từ Túi Linh thạch tự chọn cấp 8 (`BatQuai.TC8`, 5.000 linh thạch, Ngự Các mục Linh Khí). Mở ở thẻ túi: chọn vị trí viên, linh khí 50 tới 80 (chẵn Âm, lẻ Dương), một dòng đặt được ở vị trí đó (`BatQuai.Tc8Ids`), nhận viên `ht_<mã>_<ô>_8_<linh khí>` (`Game.BqTc8Open`; túi khóa ra viên khóa). Luật vị trí (chủ dự án chốt 02/01/2027, `BatQuai.Lv8Part`): 46 mã mà `lingshiattr` chỉ có ở một ô chỉ ra đúng ô đó (Tốc độ xuất chiêu, Nội lực tiêu hao, chống choáng, chống tê liệt, chống định thân ở mão; Ngoại công %, Nội công %, Bỏ qua phòng ngự, Chí mạng, Tốc độ đánh, Xác suất xuất chiêu, Sát thương ở vũ khí; Phản đòn, Khắc né, Kháng choáng ở y phục; Né tránh, chống chậm, chống đánh lùi, đánh ngã ở hạ y…); 29 mã có ở từ hai ô trở lên (Sinh lực, tiềm năng, Tất cả thuộc tính, giảm tiềm năng đối phương…) đặt được ở cả bốn ô, nên y phục có 39 dòng chọn được thay vì dòng vốn có. Viên cấp 8 chỉ khảm vào đồ [Vô], trị số luôn tối đa (không gieo), không bỏ vào Tụ Linh Đỉnh, Thiên Cơ Toàn và Nguyên Thạch không lấy ra được (chỉ lấy viên cấp 1 tới 7 ở ba hào đầu). Đồ [Vô] vẫn khảm được viên cấp 1 tới 7.
-- **Bộ**: đồ [Vô] vào được các bộ khoảng linh khí 80 tới 120 (`BatQuai.SuitFits`). Bốn món [Vô] cùng cấp quẻ 8 thì mọi dòng bộ cấp 8, trị số tối đa (`Game.BqCompose`).
-- Thiên Cơ Toàn kèm Thiên Cơ đồ đưa đồ [Vô] về chưa khảm thì bỏ cả quẻ, dòng đã chọn, giữ phẩm Thần binh.
+- Thiên Cơ Toàn kèm Thiên Cơ đồ đưa đồ [Vô] về chưa khảm thì giữ phẩm Thần binh.
+- Ma Đao Thạch mài vũ khí [Vô] theo bảng mẫu nhân `VO_K` (`Items.KnifeBase`), khoảng hiện trên thẻ đá cũng vậy.
 - Tên, lời dẫn của túi cấp 8 và chữ "[Vô]" do agent code đặt theo lời chủ dự án; icon dùng ô sẵn có (Linh Thạch bao, phôi). Test `BatQuaiTests.DoVo`.
 
 ## 3. NPC
@@ -250,13 +252,13 @@ Lệnh công khai: `BqDinhGive`, `BqTake`, `BqPick`, `BqUp`, `BqPut`, `BqPutLv` 
 
 ## 6. Save
 
-Không tăng `SAVE_V`. Trường mới của `Item`, null ở save cũ là món thường (đồ [Vô] thêm `vq` quẻ đã chọn, `vd` ba mã dòng tự chọn, mục 2.13):
+Không tăng `SAVE_V`. Trường mới của `Item`, null ở save cũ là món thường (bộ [Vô] dùng `bs` với `s` = −1 và tên `n`, mục 2.13; trường `vq`, `vd` của bản kích từng món đã bỏ, save cũ có thì bị bỏ qua):
 
 - `lk`: giới hạn linh khí;
 - `hao`: danh sách hào `{ j, p, l, lk, r }` (mã dòng, ô, cấp, linh khí, lần lăn);
 - `kh`: đã kích hoạt;
 - tấm phối phương là món hàng `pp_<P>`, lượt phối phương ở `c.Mats` `tld_pf_1` tới `tld_pf_7`;
-- `bs`: bộ đã hợp `{ s, g, l, a }` (mã bộ, nhóm là Id món đầu lúc hợp, các dòng bộ dạng hào `{ j, l, r }`, hiệu ứng có tác dụng của chúng). Bốn món cùng nhóm mỗi món giữ một bản.
+- `bs`: bộ đã hợp `{ s, g, n, l, a }` (mã bộ, nhóm là Id món đầu lúc hợp, tên bộ [Vô], các dòng bộ dạng hào `{ j, l, r }` và `p` mã quẻ kép ở bộ [Vô], hiệu ứng có tác dụng của chúng). Bốn món cùng nhóm mỗi món giữ một bản.
 
 Hiệu ứng có tác dụng của các viên lưu ở `Affix` như dòng đồ thường. Dòng quẻ kép không lưu. Lượt Tụ Linh Đỉnh và viên trong hành trang ở `c.Mats`.
 

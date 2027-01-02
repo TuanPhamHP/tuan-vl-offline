@@ -365,10 +365,10 @@ namespace LacKiem.Runtime.UI
                 var l = Lbl(t, 12, h == null ? Theme.TX4 : Theme.TX2); l.style.whiteSpace = WhiteSpace.Normal; box.Add(l);
             }
             int gua = BatQuai.Gua(it);
-            // Đồ [Vô] đủ bốn viên mà chưa chọn quẻ: nhắc tới Thần Du Chân Nhân
-            if (gua < 0 && BatQuai.VoFull(it))
+            // Đồ [Vô] đủ bốn viên mà chưa vào bộ: nhắc tạo bộ ở Thần Du Chân Nhân
+            if (BatQuai.VoFull(it) && it.Bs == null)
             {
-                var q = Lbl($"Đủ bốn viên, cấp quẻ {BatQuai.GuaLv(it)}: tới Thần Du Chân Nhân chọn quẻ và ba dòng quẻ kép cấp 8", 13, Theme.TX2);
+                var q = Lbl("Đủ bốn viên, linh khí đầy: mặc đủ bốn món [Vô] rồi tới Thần Du Chân Nhân tạo bộ [Vô], đặt tên và chọn ba dòng quẻ kép cấp 8", 13, Theme.TX2);
                 q.style.marginTop = 2; q.style.whiteSpace = WhiteSpace.Normal; box.Add(q);
             }
             if (gua >= 0)
@@ -376,28 +376,23 @@ namespace LacKiem.Runtime.UI
                 var q = Lbl($"Quẻ {BatQuai.GuaText(gua)} cấp {BatQuai.GuaLv(it)}, {(it.Kh == true ? "đã kích hoạt" : "chưa kích hoạt (Thần Du Chân Nhân)")}", 13, it.Kh == true ? Theme.AFF : Theme.TX2);
                 q.style.marginTop = 2; box.Add(q);
             }
-            // Bộ Bát Quái đã hợp (Item.Bs): tên bộ, số món cùng nhóm đang mặc, các dòng bộ; sáng khi mặc đủ bốn món
+            // Bộ Bát Quái đã hợp (Item.Bs): tên bộ (bộ [Vô] là tên người chơi đặt), số món cùng nhóm đang mặc, các dòng bộ; sáng khi mặc đủ bốn món
             if (it.Bs != null)
             {
                 var s = BatQuai.Suit(it.Bs.S); int worn = 0;
                 if (g != null) foreach (var sl in BatQuai.PART_SLOT) { var w = g.C.Equip[sl]; if (w?.Bs != null && w.Bs.G == it.Bs.G) worn++; }
                 bool on = g != null && Chars.BqSuitWorn(g.C)?.G == it.Bs.G;
-                var hl = Lbl($"Bộ {s?.Name ?? "Bát Quái"} ({Fmt.Num(worn)}/4)", 13, Theme.SETC, true); hl.style.marginTop = 3; box.Add(hl);
-                if (it.Bs.L != null) foreach (var h in it.Bs.L) { var l = Lbl($"{BatQuai.SuitLine(h)} (cấp {Fmt.Num(h.L)})", 12, on ? Theme.AFF : Theme.TX4); l.style.whiteSpace = WhiteSpace.Normal; box.Add(l); }
+                string sn = BatQuai.IsVoSet(it) ? "[Vô] " + it.Bs.N : s?.Name ?? "Bát Quái";
+                var hl = Lbl($"Bộ {sn} ({Fmt.Num(worn)}/4)", 13, Theme.SETC, true); hl.style.marginTop = 3; box.Add(hl);
+                bool vs = BatQuai.IsVoSet(it);
+                if (it.Bs.L != null) foreach (var h in it.Bs.L)
+                {
+                    // Dòng bộ [Vô] ghi cặp quẻ của ô quẻ kép đã chọn (HaoSlot.P)
+                    string pre = vs && h.P >= 0 && h.P < 64 ? $"{BatQuai.GUA_NAME[(int)h.P / 8]} × {BatQuai.GUA_NAME[(int)h.P % 8]}: " : "";
+                    var l = Lbl($"{pre}{BatQuai.SuitLine(h)} (cấp {Fmt.Num(h.L)})", 12, on ? Theme.AFF : Theme.TX4); l.style.whiteSpace = WhiteSpace.Normal; box.Add(l);
+                }
             }
             if (it.Kh != true || g == null) return;
-            // Đồ [Vô]: ba dòng tự chọn cấp 8, sáng khi đang mặc, còn hiệu lực
-            if (BatQuai.IsVo(it))
-            {
-                bool live8 = g.BqWorn().Exists(x => x.It == it);
-                foreach (var d in Game.BqVoLines(it))
-                {
-                    var r = Jx2Attrs.Get(Js.Num(BatQuai.TWIN[d / 8, d % 8])); if (r == null) continue; var a = BatQuai.TwinLive8(d);
-                    string t = $"Dòng tự chọn ({BatQuai.GUA_NAME[d / 8]} × {BatQuai.GUA_NAME[d % 8]}, cấp 8): " + (a.Length > 0 ? string.Join(", ", Jx2Attrs.Lines(a)) : BatQuai.Text(r, BatQuai.LV8, 1, true));
-                    var l = Lbl(t, 12, live8 && a.Length > 0 ? Theme.AFF : Theme.TX4); l.style.whiteSpace = WhiteSpace.Normal; box.Add(l);
-                }
-                return;
-            }
             foreach (var (id, lv, live) in g.BqTwinOf(it))
             {
                 var r = Jx2Attrs.Get(Js.Num(id)); if (r == null) continue;
