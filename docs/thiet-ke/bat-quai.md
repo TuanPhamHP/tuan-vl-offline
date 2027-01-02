@@ -162,7 +162,7 @@ Trạng thái: vòng 1 (Linh thạch (Khảm), Tụ Linh Đỉnh, khảm, quẻ)
   - Rút được dù một dòng thì món gốc mất. Trượt cả thì món còn nguyên [Đ].
   - Phí mỗi viên là cột Price của bảng nhân `AttrTransformRate = 1`, tính bằng đồng JX2 (Hạ 1 lượng, Trung 1 vàng, Địa Trung 50 lượng, Thượng 10 vàng) [Đ].
 - **Thiên Cơ Toàn** (2/1/1176, Ngự Các 1200 Xu như `ib.txt` dòng 42): lấy một hào khỏi trang bị Bát Quái trong hành trang (chưa hợp bộ). Thành công theo cùng bảng tỉ lệ [Đ], phí 10 vàng (cột Price 100.000) [Đ]. Viên lấy ra giữ thuộc tính, cấp, Âm, Dương; linh khí gieo lại ("biến tính"). Món mất; thêm **Thiên Cơ đồ** (2/1/1179) thì món trở về chưa khảm (bỏ cả ba hào, chưa kích hoạt, phẩm Thường). Trượt thì món còn nguyên [Đ]. Thiên Cơ đồ server không bán, không có nguồn: Ngự Các 600 xu [Đ].
-- Tháo không mất đồ ở Học trò Thợ rèn Lưu: server tắt menu, game không làm.
+- **Tháo không mất** (chủ dự án chốt 03/01/2027; server tắt menu tháo ở Học trò Thợ rèn Lưu) [Đ]: ở Công Dã, mỗi hào của món linh khí đang mặc hay trong hành trang một nút "Tháo hào k khỏi …" (`Game.BqUnset`, `BqUnsetWhy`). Tháo được mọi hào, mọi cấp, kể cả viên cấp 8 và hào 4 của đồ [Vô]; miễn phí, không thất bại, món còn nguyên. Viên về hành trang đúng mã dòng, vị trí, cấp, linh khí, bản khóa (để tháo không thành cách gỡ khóa giao dịch). Các dòng của viên rời món, phẩm chất theo số hào còn lại (đồ [Vô] giữ Thần binh). Trạng thái kích hoạt giữ nguyên nên khảm lại đủ quẻ là có tác dụng lại; món trong bộ [Vô] tháo được mà không phải tách bộ, món trong bộ của bảng ba_gua_suit phải tách bộ trước.
 
 ### 2.11 Phối phương, hợp thành Linh thạch (Khảm) (vòng 4)
 

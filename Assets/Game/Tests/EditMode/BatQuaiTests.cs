@@ -699,6 +699,40 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void ThaoVienKhongMat()
+        {
+            // Tháo Linh thạch (Khảm) ở Công Dã (chủ dự án chốt 03/01/2027): mọi hào, cả viên cấp 8 và hào 4 của đồ [Vô], miễn phí, không thất bại, món
+            // còn nguyên, viên về hành trang (khóa) đúng mã, vị trí, cấp, linh khí; dòng của viên rời món; khảm lại được
+            Need();
+            var g = Hero(); var c = g.C; c.LsT = 100000;
+            var armor = Phoi(g, BatQuai.PHOI_VO[1]);
+            Kham(g, armor, (11, 8, 60), (340, 8, 60), (341, 8, 61));
+            Kham(g, armor, (348, 8, 59));
+            Assert.IsTrue(BatQuai.VoFull(armor));
+            Assert.IsNotNull(g.BqUnsetWhy(armor, 4), "phải đứng gần Công Dã");
+            Stand(g, "jx350_cdb");
+            double money = c.Money, lst = c.LsT; var hp0 = armor.Affix.Where(x => x.K == "hp").Sum(x => x.V);
+            Assert.AreEqual(520, hp0, 1e-9);
+            // Hào 4 (viên cấp 8) tháo được
+            Assert.IsTrue(g.BqUnset(armor, 4), g.BqUnsetWhy(armor, 4));
+            Assert.AreEqual(1, g.GoodsHave(St(348, 1, 8, 59), true), "viên về hành trang, bản khóa");
+            Assert.AreEqual(3, BatQuai.HaoN(armor)); Assert.IsFalse(BatQuai.VoFull(armor)); Assert.IsTrue(c.Bag.Contains(armor), "món còn nguyên");
+            Assert.AreEqual(money, c.Money); Assert.AreEqual(lst, c.LsT); Assert.AreEqual(4, armor.Q, "đồ [Vô] giữ phẩm Thần binh");
+            // Hào 1 (Sinh lực +520): dòng của viên rời món
+            Assert.IsTrue(g.BqUnset(armor, 1), g.BqUnsetWhy(armor, 1));
+            Assert.AreEqual(0, armor.Affix.Where(x => x.K == "hp").Sum(x => x.V), 1e-9, "dòng Sinh lực rời món");
+            Assert.AreEqual(1, g.GoodsHave(St(11, 1, 8, 60), true));
+            // Khảm lại viên vừa tháo
+            Assert.IsNull(g.BqInsertWhy(armor, Shops.MatKey(St(11, 1, 8, 60), true)), g.BqInsertWhy(armor, Shops.MatKey(St(11, 1, 8, 60), true)));
+            Assert.IsTrue(g.BqInsert(armor, Shops.MatKey(St(11, 1, 8, 60), true)));
+            Assert.AreEqual(520, armor.Affix.Where(x => x.K == "hp").Sum(x => x.V), 1e-9);
+            // Món đang mặc cũng tháo được
+            g.Equip(armor); Assert.AreSame(armor, c.Equip["armor"], "mặc vào");
+            Assert.IsNull(g.BqUnsetWhy(armor, 1), g.BqUnsetWhy(armor, 1));
+            Assert.IsTrue(g.BqUnset(armor, 1)); Assert.AreSame(armor, c.Equip["armor"], "tháo khi đang mặc, món vẫn mặc");
+        }
+
+        [Test]
         public void DoVo()
         {
             // Đồ [Vô] và viên cấp 8 (chủ dự án chốt 02/01/2027)

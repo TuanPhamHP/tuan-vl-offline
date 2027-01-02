@@ -79,6 +79,23 @@ namespace LacKiem.Runtime
                 if (n == 0) Say(BatQuaiTalk.CD_DRILL_NONE);
             }
 
+            // Tháo Linh thạch (Khảm) không mất (chủ dự án chốt 03/01/2027): mỗi hào của món linh khí đang mặc hay trong hành trang một nút, miễn phí
+            {
+                int n = 0; var items = new List<Item>(); foreach (var kv in c.Equip) if (kv.Value != null) items.Add(kv.Value); items.AddRange(c.Bag);
+                foreach (var it in items)
+                {
+                    if (!BatQuai.Is(it) || BatQuai.HaoN(it) == 0 || BatQuai.InSuitLock(it)) continue;
+                    for (int k = 1; k <= BatQuai.HaoN(it) && n < BQ_LIST_MAX; k++)
+                    {
+                        n++; var x = it; int k0 = k; var h = it.Hao[k - 1];
+                        var st = Jx2Attrs.Get(h.J);
+                        sh.Choice($"Tháo hào {k} khỏi {Items.ItemName(it)}", () => BqDo(() => g.BqUnset(x, k0), () => g.BqUnsetWhy(x, k0), g),
+                            sub: $"{(BatQuai.Yang(h.Lk) ? "Dương" : "Âm")} {Fmt.Num(h.Lk)} {(st != null ? BatQuai.Text(st, (int)h.L, null) : "")} cấp {Fmt.Num(h.L)}. Miễn phí, không mất viên hay trang bị; viên về hành trang (khóa).",
+                            why: g.BqUnsetWhy(it, k), pic: ItemArt.Of(it, true), q: it.Q);
+                    }
+                }
+            }
+
             // Hợp thành Linh thạch (Khảm) (ComposeLingShi): công thức có tấm đang mang hay công thức không cần tấm, đủ viên thì một nút
             int made = 0;
             if (BatQuai.BagOwned(c.Mats).Count > 0)

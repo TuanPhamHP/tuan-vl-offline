@@ -324,5 +324,42 @@ namespace LacKiem.Sim
             else C.Bag.Remove(it);
             BqLog($"Lấy được {BqStoneName(row, lv, lk)} cấp {lv} khỏi {name}. " + (keep ? "Nhờ Thiên Cơ đồ, trang bị trở về chưa khảm." : "Trang bị đã mất.")); Rev++; return true;
         }
+
+        /* ---------- Tháo Linh thạch (Khảm) không mất (chủ dự án chốt 03/01/2027; server tắt menu tháo ở Học trò Thợ rèn Lưu) [Đ] ---------- */
+        /// <summary>
+        /// Vì sao chưa tháo được hào k (1 tới số hào) khỏi món it; null là được: đứng gần Công Dã, món linh khí đang mặc hay trong hành trang, không
+        /// thuộc bộ của bảng ba_gua_suit (bộ [Vô] tháo được), hành trang còn chỗ khi chưa có viên cùng loại. Mọi hào, mọi cấp (cả viên cấp 8)
+        /// </summary>
+        public string BqUnsetWhy(Item it, int k)
+        {
+            var w = BqCdWhy(); if (w != null) return w;
+            w = BqOwnWhy(it); if (w != null) return w;
+            if (!BatQuai.Is(it) || k < 1 || k > BatQuai.HaoN(it)) return "Chọn viên Linh thạch (Khảm) cần tháo.";
+            if (BatQuai.InSuitLock(it)) return "Món đã hợp bộ Bát Quái, tách bộ trước.";
+            var key = BqUnsetKey(it, k); if (key == null || BatQuai.StoneOf(key) == null) return "Viên này không tháo được.";
+            if (GoodsAll(key) < 1 && Chars.BagFull(C)) return "Hành trang đã đầy.";
+            return null;
+        }
+        /// <summary>Khóa món hàng của viên ở hào k: đúng mã dòng, vị trí, cấp, linh khí lúc khảm</summary>
+        static string BqUnsetKey(Item it, int k)
+        {
+            var h = it.Hao[k - 1]; return int.TryParse(h.J, out var id) ? BatQuai.StoneKey(id, (int)h.P, (int)h.L, h.Lk) : null;
+        }
+        /// <summary>
+        /// Tháo hào k khỏi món it: miễn phí, không thất bại, món còn nguyên; viên về hành trang đúng mã dòng, vị trí, cấp, linh khí, bản khóa (để tháo
+        /// không thành cách gỡ khóa giao dịch). Bỏ hào và các dòng của viên đó khỏi món, phẩm chất theo số hào còn lại (đồ [Vô] giữ Thần binh). Trạng
+        /// thái kích hoạt giữ nguyên, khảm lại đủ quẻ là có tác dụng lại; bộ [Vô] giữ tên và ba dòng
+        /// </summary>
+        public bool BqUnset(Item it, int k)
+        {
+            var why = BqUnsetWhy(it, k); if (why != null) { Log(why, "bad"); return false; }
+            var h = it.Hao[k - 1]; var key = BqUnsetKey(it, k); var s = BatQuai.StoneOf(key); string name = Items.ItemName(it);
+            var mk = Shops.MatKey(key, true); C.Mats[mk] = Math.Max(0, C.Mats[mk]) + 1;
+            it.Hao.RemoveAt(k - 1); if (it.Hao.Count == 0) it.Hao = null;
+            it.Affix?.RemoveAll(a => a.J == h.J && (a.L ?? 0) == h.L);
+            it.Q = BatQuai.IsVo(it) ? Items.Q_NAME.Length - 1 : BatQuai.HaoN(it);
+            BqLog($"Đã tháo {BqStoneName(s.Row, s.Lv, s.Lk)} cấp {s.Lv} khỏi {name}, viên đã cất vào hành trang (khóa).");
+            BqChanged(it); return true;
+        }
     }
 }
