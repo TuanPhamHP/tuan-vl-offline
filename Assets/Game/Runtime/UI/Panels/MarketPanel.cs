@@ -25,11 +25,26 @@ namespace LacKiem.Runtime.UI
         public override bool Bare => true;
         public override bool Dense => true;
         /// <summary>Cỡ khung (điểm ảnh tranh dg_frame), khoảng cách, bề rộng cột phải; bảng: đầu cột ở HEAD_Y, dòng đầu ở ROW_Y, mỗi dòng ROW</summary>
-        const float WW = 600, WH = 453, GAP = 6, SIDE = 300, HEAD_Y = 88, ROW_Y = 112, ROW = 50, FOOT_Y = 422, TX = 8, TW = 584;
-        const int ROWS = 6;
-        float K => Sheet ? 1f : 1.25f;
-        public override float Width => WW * K + SIDE + GAP * 3;
-        public override Vector2 SheetBox => new Vector2(Width, WH * K + 40);
+        const float WW = 600, WH = 453, GAP = 6, SIDE = 300, HEAD_Y = 88, ROW_Y = 112, ROW = 50, FOOT_Y0 = 422, TX = 8, TW = 584;
+        /// <summary>
+        /// Màn dọc: cửa sổ cao thêm extra dòng bảng (dải tranh lặp từ SPLIT_Y, thân tranh dg_frame là mảng màu đều dưới thanh tiêu đề), tối đa
+        /// EXTRA_MAX, theo chiều cao tờ trừ phần thẻ món bên dưới; màn ngang extra = 0. Đặt ở đầu mỗi lần dựng
+        /// </summary>
+        const float SPLIT_Y = 200, TALL_SIDE = 260; const int ROWS0 = 6, EXTRA_MAX = 6;
+        int extra;
+        /// <summary>Số dòng mỗi trang và dòng của hàng nút đáy (điểm ảnh tranh), theo extra</summary>
+        int ROWS => ROWS0 + extra;
+        float FOOT_Y => FOOT_Y0 + extra * ROW;
+        /// <summary>
+        /// Hệ số cỡ tranh: máy tính 1,25, tờ màn ngang 1; tờ màn dọc co giãn cho cửa sổ vừa bề ngang tờ (điện thoại cầm đứng chỉ rộng khoảng 560
+        /// đơn vị tờ, cửa sổ 600 bị cắt mất mép phải cùng nút đóng)
+        /// </summary>
+        float K => !Sheet ? 1.25f : Tall && Host.RoomW > 0 ? Mathf.Clamp((Host.RoomW - GAP * 2) / WW, 0.6f, 1.25f) : 1f;
+        /// <summary>Màn dọc: cột thẻ món xuống dưới cửa sổ, rộng bằng cửa sổ</summary>
+        float SideW => Sheet && Tall ? WW * K : SIDE;
+        public override float Width => Sheet && Tall ? WW * K + GAP * 2 : WW * K + SIDE + GAP * 3;
+        /// <summary>Tờ màn ngang: cao vừa cửa sổ; màn dọc: cao theo nội dung (cửa sổ rồi thẻ món), quá màn thì cuộn</summary>
+        public override Vector2 SheetBox => Tall ? new Vector2(Width, 0) : new Vector2(Width, WH * K + 40);
 
         public const int TAB_MUA = 0, TAB_BAN = 1, TAB_DAU = 2, TAB_HOM = 3;
         static readonly string[] TABS = { "Mua", "Bán", "Đấu giá", "Hòm" };
@@ -101,9 +116,11 @@ namespace LacKiem.Runtime.UI
 
         public override void Render(Game g)
         {
-            clock = null;
-            var row = Row(); row.style.alignItems = Align.FlexStart;
-            var w = new Jx2Win("dg_frame", WW, WH, K);
+            clock = null; bool tall = Sheet && Tall;
+            extra = tall && Host.SheetH > 0 ? Mathf.Clamp(Mathf.FloorToInt((Host.SheetH * 0.9f - TALL_SIDE - WH * K) / (ROW * K)), 0, EXTRA_MAX) : 0;
+            var row = Row(); row.style.alignItems = tall ? Align.Center : Align.FlexStart;
+            if (tall) row.style.flexDirection = FlexDirection.Column;
+            var w = new Jx2Win("dg_frame", WW, WH, K, SPLIT_Y, ROW, extra);
             w.Text("Chợ", 0, 5, WW, 18, 13, Jx2Win.TITLE, TextAnchor.MiddleCenter);
             w.Btn("btn_close", WW - 28, 4, "Đóng", Host.Close);
             int box = g.AucOn ? g.AucBoxList.Count : 0;
@@ -127,7 +144,8 @@ namespace LacKiem.Runtime.UI
             }
             Footer(w);
             row.Add(w.Root);
-            side.style.marginLeft = GAP; row.Add(side);
+            if (tall) side.style.marginTop = GAP; else side.style.marginLeft = GAP;
+            row.Add(side);
             Body.Add(row);
         }
 
@@ -226,12 +244,13 @@ namespace LacKiem.Runtime.UI
         /// <summary>Cột phải: nền tối viền xanh ngọc như bảng Sạp hàng</summary>
         VisualElement SideBox()
         {
-            var col = new VisualElement(); col.style.width = SIDE; col.style.flexShrink = 0;
+            var col = new VisualElement(); col.style.width = SideW; col.style.flexShrink = 0;
             col.style.backgroundColor = new Color(0.03f, 0.07f, 0.075f, 0.94f); Radius(col, 4);
             col.style.borderLeftWidth = col.style.borderRightWidth = col.style.borderTopWidth = col.style.borderBottomWidth = 1;
             col.style.borderLeftColor = col.style.borderRightColor = col.style.borderTopColor = col.style.borderBottomColor = C("#3f7f74");
             col.style.paddingLeft = col.style.paddingRight = 10; col.style.paddingTop = col.style.paddingBottom = 8;
-            col.style.maxHeight = WH * K;
+            // Màn dọc: thẻ món nằm dưới cửa sổ, cao theo nội dung (tờ cuộn chung)
+            if (!(Sheet && Tall)) col.style.maxHeight = WH * K;
             return col;
         }
 
@@ -241,8 +260,8 @@ namespace LacKiem.Runtime.UI
         /// </summary>
         void CardInto(VisualElement side, Game g, Item it, string goods)
         {
-            float cw = SIDE - 22;
-            var col = Ui.Keep(GearUi.ScrollMax(WH * K - 150), "market.card", Tab + "|" + pick + "|" + (it != null ? "i" + Js.Num(it.Id) : "g" + goods));
+            float cw = SideW - 22;
+            var col = Ui.Keep(GearUi.ScrollMax(Sheet && Tall ? 640 : WH * K - 150), "market.card", Tab + "|" + pick + "|" + (it != null ? "i" + Js.Num(it.Id) : "g" + goods));
             side.Add(col);
             GearUi.ArtScale = 0.5f;
             try

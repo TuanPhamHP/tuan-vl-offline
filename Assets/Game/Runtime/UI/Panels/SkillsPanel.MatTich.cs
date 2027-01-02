@@ -87,11 +87,16 @@ namespace LacKiem.Runtime.UI
             return e;
         }
 
+        /// <summary>Màn dọc: phần tờ ngoài vùng cuộn của tab Mật tịch (thanh trên có nút đóng, hàng tab, lề)</summary>
+        const float TALL_CHROME = 200;
+
         void RenderBook(Game g, Vector2 keep)
         {
             var c = g.C; tuViLbl = ptsLbl = medLbl = awayLbl = null; ptsFill = null; medBtn = null;
             ItemArt.WantBig(App, () => Host.Refresh());
-            scroll = Scroll(); scroll.style.flexGrow = 1; scroll.style.flexShrink = 1; scroll.style.maxHeight = Tall ? 560 : Sheet ? 470 : 520; Body.Add(scroll);
+            // Màn dọc: vùng cuộn cao theo tờ (trừ thanh trên, hàng tab), không thì cả tab chỉ chiếm chừng nửa màn điện thoại cầm đứng
+            float tallH = Host.SheetH > 0 ? Mathf.Max(560, Host.SheetH * 0.95f - TALL_CHROME) : 560;
+            scroll = Scroll(); scroll.style.flexGrow = 1; scroll.style.flexShrink = 1; scroll.style.maxHeight = Tall ? tallH : Sheet ? 470 : 520; Body.Add(scroll);
             var wrap = Row(); wrap.style.alignItems = Align.FlexStart; scroll.Add(wrap);
             if (Tall) wrap.style.flexDirection = FlexDirection.Column;
             var left = new VisualElement { pickingMode = PickingMode.Ignore }; left.style.width = Tall ? Length.Percent(100) : 330; left.style.flexShrink = 0; left.style.marginRight = Tall ? 0 : 12;
@@ -145,7 +150,7 @@ namespace LacKiem.Runtime.UI
                 var off = Btn("Cất sách", () => { g.BookOff(); Host.Refresh(); }, "#3a2a1a", 13); off.style.marginTop = 8; off.style.alignSelf = Align.FlexStart; box.Add(off);
             }
             // Chân Võ Mật Tịch (SkillsPanel.ChanVo.cs): tám tầng của cuốn đang mang đã thăng hoa, hay lời nhắc thăng hoa khi cuốn đủ điều kiện
-            int cv0 = left.childCount; ChanVoBlock(g, b, left);
+            int cv0 = left.childCount; ChanVoBlock(g, b, left); int cv1 = left.childCount;
             // Công cụ chụp ("chanvo_mt"): cuộn tới khối Chân Võ
             if (DevCv && left.childCount > cv0) { var cvb = left[cv0]; var sv0 = scroll; sv0.schedule.Execute(() => sv0.ScrollTo(cvb)).StartingIn(100); }
 
@@ -284,6 +289,16 @@ namespace LacKiem.Runtime.UI
                 if (why != null) bl.Add(UiB.Note(why, 11, UiB.Bad));
             }
             if (other == 0) bl.Add(UiB.Note("Không có cuốn nào khác.", 12));
+            // Màn dọc (một cột): việc dùng nhiều lên trước (cuốn đang mang, tọa thiền, trang phụ lục, yếu quyết), rồi Chân Võ, ô phụ, danh sách
+            // sách dài xuống cuối; thứ tự hai cột của màn ngang giữ nguyên
+            if (Tall)
+            {
+                var cv = new List<VisualElement>(); for (int i = cv0; i < cv1; i++) cv.Add(left[i]);
+                left.Clear(); right.Clear();
+                foreach (var e in new[] { box, tv, pg, jl }) left.Add(e);
+                foreach (var e in cv) left.Add(e);
+                left.Add(phu); left.Add(bl);
+            }
             // Công cụ chụp ("mattich_list"): cuộn tới danh sách sách trong hành trang
             if (DevList) { var sv = scroll; sv.schedule.Execute(() => sv.ScrollTo(bl)).StartingIn(100); }
 
