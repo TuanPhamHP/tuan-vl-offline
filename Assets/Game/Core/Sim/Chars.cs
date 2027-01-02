@@ -206,8 +206,8 @@ namespace LacKiem.Sim
         public const string K_POT_JX2 = "tn_jx2";
         /// <summary>Khóa c.Mats đánh dấu save đã đổi sang luật tiềm năng 27/12/2026: không điểm trên cấp 99, gốc 1 sau bái sư (Game.ToJx2PotB)</summary>
         public const string K_POT_B = "tn_jx2_b";
-        /// <summary>Khóa c.Mats đánh dấu save đã nhận bù điểm các cấp trên 99 theo luật 02/01/2027 (Game.ToPotAbove99)</summary>
-        public const string K_POT_C = "tn_tren99";
+        /// <summary>Khóa c.Mats đánh dấu save đã chỉnh điểm tiềm năng theo luật trùng sinh vô hạn 02/01/2027 (Game.ToPotTs)</summary>
+        public const string K_POT_C = "tn_ts_vh";
         /// <summary>
         /// Khóa c.Mats: đã vào hệ phái hay đã tẩy điểm, gốc năm thuộc tính về 1 và phần chênh của điểm khởi đầu thành điểm tự do, như
         /// ResetProperty của server JX2 (faction_head.lua:494; docs/thiet-ke/tiem-nang.md mục 3)

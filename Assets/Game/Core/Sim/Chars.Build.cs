@@ -47,7 +47,7 @@ namespace LacKiem.Sim
             var rng = new Rng(s.Seed == 0 ? 7 : s.Seed);
 
             /* ---- Tiềm năng: tiềm năng chính tới đầy, (hạng trâu) Gân cốt, tiềm năng phụ, phần dư vào tiềm năng còn lại ---- */
-            c.Attr = EmptyAttr(); double total = TotalPotential(s.Lvl, s.Rebirth), cap = Attrs.AllocCap(s.Rebirth);
+            c.Attr = EmptyAttr(); double total = TotalPotential(s.Lvl, s.Rebirth) + Attrs.RebirthPts(s.Rebirth), cap = Attrs.AllocCap(s.Rebirth);
             // Thái Dịch (Data/ThaiDich.cs): mỗi lần luyện cộng ThaiDich.PTS điểm tiềm năng, từ cấp ThaiDich.LVL, theo hạng
             double td = s.Lvl >= ThaiDich.LVL || s.Rebirth >= 1 ? Math.Min(ThaiDich.MAX, t.TdN) : 0;
             if (td > 0) { total += td * ThaiDich.PTS; c.Mats[ThaiDich.K_N] = td; }

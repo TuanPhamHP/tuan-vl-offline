@@ -400,7 +400,7 @@ namespace LacKiem.Sim
         /// Tổng điểm tiềm năng tự phân được: bảng cấp JX2, điểm thưởng vĩnh viễn (BonusPts: Lõi, Ngộ Đạo Đan, Tiên Thiên Thái Dịch Hỗn Nguyên Công),
         /// 15 điểm khởi đầu khi gốc đã về 1
         /// </summary>
-        public double PotTotal() { var c = C; return Chars.TotalPotential(c.Lvl, c.Rebirth) + BonusPts() + Chars.FreeStart(c); }
+        public double PotTotal() { var c = C; return Chars.TotalPotential(c.Lvl, c.Rebirth) + Attrs.RebirthPts(c.Rebirth) + BonusPts() + Chars.FreeStart(c); }
         /// <summary>Điểm tiềm năng thưởng vĩnh viễn: Lõi và Ngộ Đạo Đan của Tiểu Thế Giới (TlAttrBonus), Thái Dịch (TdPts); tẩy điểm, trùng sinh, bái sư giữ nguyên</summary>
         public double BonusPts() => TlAttrBonus() + TdPts();
         /// <summary>Tổng điểm tiềm năng đã cộng vào tám tiềm năng</summary>
@@ -421,7 +421,7 @@ namespace LacKiem.Sim
         /// <summary>
         /// Save trước luật tiềm năng 27/12/2026 (docs/thiet-ke/tiem-nang.md): nhân vật đã bái sư có gốc năm thuộc tính về 1 và 15 điểm khởi đầu
         /// thành điểm tự do. Trả hết điểm đã phân rồi đặt điểm chưa phân bằng tổng mới, như engine kiểm lại lúc đăng nhập. Tổng mới đã tính điểm các
-        /// cấp trên 99 theo luật 02/01/2027 nên đánh dấu luôn Chars.K_POT_C. Chạy một lần (Chars.K_POT_B)
+        /// cấp theo luật trùng sinh vô hạn 02/01/2027 nên đánh dấu luôn Chars.K_POT_C. Chạy một lần (Chars.K_POT_B)
         /// </summary>
         void ToJx2PotB()
         {
@@ -434,21 +434,28 @@ namespace LacKiem.Sim
             Log("Điểm tiềm năng chỉnh theo server JX2: đã bái sư thì năm tiềm năng gốc về 1 và 15 điểm khởi đầu thành điểm tự do. Đã trả lại toàn bộ, có " + Js.Grp(total) + " điểm để phân lại.", "info");
         }
         /// <summary>
-        /// Save trước luật 02/01/2027 (docs/thiet-ke/tiem-nang.md mục 3): cấp trên 99 lại nhận điểm bằng cấp 99 của cột trùng sinh hiện tại. Nhân vật
-        /// và Nga Mi đi kèm đang trên cấp 99 nhận bù một lần điểm các cấp từ 100 tới cấp hiện tại vào điểm chưa phân, điểm đã phân giữ nguyên.
-        /// Chạy một lần mỗi nhân vật (Chars.K_POT_C); gọi sau NmShape
+        /// Save trước luật 02/01/2027 (docs/thiet-ke/tiem-nang.md mục 3): điểm mỗi cấp theo cột chưa chuyển sinh cộng ⌊0,5 × số lần trùng sinh⌋, cấp
+        /// trên 99 bằng cấp 99, thưởng 10 điểm mỗi lần trùng sinh. Tổng mới thấp hơn điểm đang có (đã phân cộng chưa phân) thì tẩy lại một lần: trả
+        /// hết điểm đã phân, điểm chưa phân bằng tổng mới; cao hơn thì cộng phần thiếu vào điểm chưa phân. Nga Mi đi kèm cũng vậy. Chạy một lần mỗi
+        /// nhân vật (Chars.K_POT_C); gọi sau NmShape
         /// </summary>
-        void ToPotAbove99()
+        void ToPotTs()
         {
-            double fix(Char c)
+            var c = C;
+            if (c.Mats[Chars.K_POT_C] < 1)
             {
-                if (c == null || c.Mats[Chars.K_POT_C] >= 1) return 0;
                 c.Mats[Chars.K_POT_C] = 1;
-                double n = 0; for (int l = Attrs.MAX_POT_LVL + 1; l <= c.Lvl; l++) n += Attrs.PotAt(l, c.Rebirth);
-                c.AttrPts += n; return n;
+                double have = AttrSpent() + c.AttrPts, total = PotTotal();
+                if (total < have - 1e-9) { c.Attr = Chars.EmptyAttr(); c.AttrPts = total; Log("Điểm tiềm năng đổi theo luật trùng sinh vô hạn: mỗi cấp thêm nửa điểm mỗi lần trùng sinh (làm tròn xuống), mỗi lần trùng sinh thưởng " + Js.Grp(Attrs.REBIRTH_PTS) + " điểm. Đã trả lại toàn bộ, có " + Js.Grp(total) + " điểm để phân lại.", "info"); }
+                else if (total > have + 1e-9) { c.AttrPts += total - have; Log("Điểm tiềm năng đổi theo luật trùng sinh vô hạn: nhận thêm " + Js.Grp(total - have) + " điểm chưa phân.", "info"); }
             }
-            double me = fix(C); fix(C.NgaMi);
-            if (me > 0) Log("Từ cấp " + Js.Grp(Attrs.MAX_POT_LVL + 1) + " mỗi cấp lại nhận điểm tiềm năng bằng cấp " + Js.Grp(Attrs.MAX_POT_LVL) + ": đã bù " + Js.Grp(me) + " điểm cho các cấp đã lên, vào điểm chưa phân.", "info");
+            var nm = c.NgaMi;
+            if (nm != null && nm.Mats[Chars.K_POT_C] < 1)
+            {
+                nm.Mats[Chars.K_POT_C] = 1;
+                double have = NmAttrSpent() + nm.AttrPts, total = Chars.TotalPotential(nm.Lvl, nm.Rebirth) + Attrs.RebirthPts(nm.Rebirth) + Chars.FreeStart(nm);
+                if (total < have - 1e-9) { nm.Attr = Chars.EmptyAttr(); nm.AttrPts = total; } else if (total > have + 1e-9) nm.AttrPts += total - have;
+            }
         }
         public double AttrSpent() { double n = 0; var c = C; foreach (var k in Attrs.ATTR_IDS) n += c.Attr[k]; return n; }
         /// <summary>Lý do chưa tẩy điểm tiềm năng miễn phí được; null là tẩy được. Dưới cấp Attrs.FREE_RESET_LVL thì tẩy được, không tính lúc Thử võ công</summary>

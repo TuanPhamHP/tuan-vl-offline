@@ -79,7 +79,7 @@ namespace LacKiem.Tests
             // Bái sư (đổi phái) và nút thử đặt lại tiềm năng bằng PotTotal: vẫn có 15 điểm Thái Dịch
             Assert.IsTrue(g.TestBoost("thieulam"));
             Assert.AreEqual(g.PotTotal(), Attrs.ATTR_IDS.Sum(k => c.Attr[k]) + c.AttrPts, 1e-9);
-            Assert.AreEqual(Chars.TotalPotential(c.Lvl, c.Rebirth) + g.TlAttrBonus() + 15 + Chars.FreeStart(c), g.PotTotal(), 1e-9);
+            Assert.AreEqual(Chars.TotalPotential(c.Lvl, c.Rebirth) + Attrs.RebirthPts(c.Rebirth) + g.TlAttrBonus() + 15 + Chars.FreeStart(c), g.PotTotal(), 1e-9);
             // Tẩy điểm miễn phí (dưới cấp 30) trả lại cả phần Thái Dịch đã cộng
             c.Lvl = 20; c.Attr = Chars.EmptyAttr(); c.AttrPts = g.PotTotal(); g.AddAttr("coluc", 40); Assert.IsTrue(g.ResetAttrs());
             Assert.AreEqual(g.PotTotal(), c.AttrPts, 1e-9);
@@ -87,7 +87,7 @@ namespace LacKiem.Tests
             c.Lvl = 125; c.Money = Economy.Vang(3); c.Mats["loiLuanHoi"] = 1;
             g.Enter("lacha"); g.GoNpc("huyenco"); for (int i = 0; i < 600 && !g.Near("rebirth"); i++) { g.Tick(DT); g.Events.Clear(); }
             Assert.IsTrue(g.Rebirth());
-            Assert.AreEqual(Chars.TotalPotential(10, 1) + g.TlAttrBonus() + 15 + Chars.FreeStart(c), c.AttrPts, 1e-9);
+            Assert.AreEqual(Chars.TotalPotential(10, 1) + Attrs.RebirthPts(1) + g.TlAttrBonus() + 15 + Chars.FreeStart(c), c.AttrPts, 1e-9);
             Assert.AreEqual(3, g.TdN);
         }
 

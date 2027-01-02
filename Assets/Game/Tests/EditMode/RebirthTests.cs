@@ -27,20 +27,20 @@ namespace LacKiem.Tests
             var k0 = Economy.RebirthCost(0);
             Assert.IsTrue(g.Rebirth(), "không trùng sinh được lần 1");
             Assert.IsTrue(c.Rebirth == 1 && c.Lvl == 10 && c.Xp == 0, $"sau lần 1: rebirth {c.Rebirth}, cấp {c.Lvl}");
-            Assert.AreEqual(28 + 15, c.AttrPts, "điểm sau lần 1 (gồm 15 điểm khởi đầu khi gốc về 1)");
+            Assert.AreEqual(28 + 10 + 15, c.AttrPts, "điểm sau lần 1 (gồm 10 điểm thưởng trùng sinh, 15 điểm khởi đầu khi gốc về 1)");
             Assert.IsTrue(c.Money == Economy.Vang(3) - k0.Money && c.Mats["loiLuanHoi"] == 0, "trừ sai chi phí lần 1");
             Assert.AreEqual(4, c.Skills["jx136"], "mất võ công sau trùng sinh");
 
-            // Lần 2: vẫn 28 điểm (bảng JX2 chỉ cho nhiều hơn ở cấp cao), cần 8 vàng, 10 linh thạch thường, 2 Lõi
+            // Lần 2: cấp 2 tới 10 mỗi cấp thêm 1 điểm (37), thưởng 20 điểm; cần 8 vàng, 10 linh thạch thường, 2 Lõi
             var k1 = Economy.RebirthCost(1);
             Assert.IsTrue(k1.Money == Economy.Vang(8) && k1.LsT == 10 && k1.Core == 2, "chi phí lần 2 sai");
             c.Lvl = 125; c.Money = Economy.Vang(8); c.LsT = 10; c.Mats["loiLuanHoi"] = 2;
             Assert.IsTrue(g.Rebirth(), "không trùng sinh được lần 2");
-            Assert.AreEqual(28 + 15, c.AttrPts, "điểm sau lần 2");
+            Assert.AreEqual(37 + 20 + 15, c.AttrPts, "điểm sau lần 2");
 
-            // Lên cấp 11 sau trùng sinh lần 2: 4 điểm như bảng JX2 cột chuyển sinh 2
+            // Lên cấp 11 sau trùng sinh lần 2: 4 điểm gốc cộng 1
             double before = c.AttrPts; g.GainXp(World.XpNeed(10, c.Rebirth));
-            Assert.IsTrue(c.Lvl == 11 && c.AttrPts - before == 4, $"lên cấp sau lần 2 được {c.AttrPts - before} điểm, mong 4");
+            Assert.IsTrue(c.Lvl == 11 && c.AttrPts - before == 5, $"lên cấp sau lần 2 được {c.AttrPts - before} điểm, mong 5");
         }
 
         [Test]
@@ -120,12 +120,12 @@ namespace LacKiem.Tests
         [Test]
         public void TongTiemNang()
         {
-            // TotalPotential theo bảng uplevel.txt của JX2 (25/12/2026): cấp 30 có 120 điểm; trùng sinh về cấp 10 có 28 ở mọi cột; cột chuyển sinh
-            // cho nhiều hơn ở cấp cao (cấp 80: 525 chưa chuyển sinh, 538 chuyển sinh 1)
+            // TotalPotential theo cột chưa chuyển sinh của uplevel.txt cộng ⌊0,5 × số lần trùng sinh⌋ mỗi cấp (chủ dự án chốt 02/01/2027): cấp 30 có 120
+            // điểm; cấp 10 có 28 khi trùng sinh 1, 37 khi trùng sinh 2; cấp 80 có 525, trùng sinh 2 thêm 79
             Assert.AreEqual(120, Chars.TotalPotential(30, 0));
             Assert.AreEqual(28, Chars.TotalPotential(10, 1));
-            Assert.AreEqual(28, Chars.TotalPotential(10, 2));
-            Assert.AreEqual(525, Chars.TotalPotential(80, 0)); Assert.AreEqual(538, Chars.TotalPotential(80, 1));
+            Assert.AreEqual(37, Chars.TotalPotential(10, 2));
+            Assert.AreEqual(525, Chars.TotalPotential(80, 0)); Assert.AreEqual(525, Chars.TotalPotential(80, 1)); Assert.AreEqual(604, Chars.TotalPotential(80, 2));
         }
     }
 }

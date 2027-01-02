@@ -99,40 +99,28 @@ namespace LacKiem.Data
         public const double CRIT_BASE = 0.05;
         public const double CRIT_DMG_BASE = 1.6;
 
-        /// <summary>Điểm tiềm năng mỗi cấp theo số lần trùng sinh</summary>
         /// <summary>
-        /// Điểm tiềm năng nhận khi lên từng cấp 2…99 theo bảng uplevel.txt của server JX2 (docs/thiet-ke/van-suc.md mục 7, chủ dự án 25/12/2026:
-        /// bám sát JX2): cột 0 là 3 + ⌊cấp/10⌋, cột 1…5 là Phục Sinh 1…5 (cho nhiều hơn từ khoảng cấp 66; trùng sinh n của game dùng cột min(n, 5)). Trước bản này
-        /// game cho 5 điểm mỗi cấp, cộng 0,5 mỗi lần trùng sinh
+        /// Điểm tiềm năng gốc khi lên từng cấp 2…99: cột chưa chuyển sinh của bảng uplevel.txt server JX2, 3 + ⌊cấp/10⌋ (docs/thiet-ke/van-suc.md
+        /// mục 7). Năm cột Phục Sinh của bảng không dùng nữa vì game trùng sinh vô hạn (chủ dự án chốt 02/01/2027, docs/thiet-ke/tiem-nang.md mục 2)
         /// </summary>
-        static readonly string[] POT_LV_SRC =
-        {
-            "3,3,3,3,3,3,3,3,4,4,4,4,4,4,4,4,4,4,5,5,5,5,5,5,5,5,5,5,6,6,6,6,6,6,6,6,6,6,7,7,7,7,7,7,7,7,7,7,8,8,8,8,8,8,8,8,8,8,9,9,9,9,9,9,9,9,9,9,10,10,10,10,10,10,10,10,10,10,11,11,11,11,11,11,11,11,11,11,12,12,12,12,12,12,12,12,12,12",
-            "3,3,3,3,3,3,3,3,4,4,4,4,4,4,4,4,4,4,5,5,5,5,5,5,5,5,5,5,6,6,6,6,6,6,6,6,6,6,7,7,7,7,7,7,7,7,7,7,8,8,8,8,8,8,8,8,8,8,9,9,9,9,9,9,9,9,9,9,10,10,10,10,12,12,12,12,12,12,12,12,12,12,12,14,14,14,14,14,15,15,16,16,16,17,20,23,30,40",
-            "3,3,3,3,3,3,3,3,4,4,4,4,4,4,4,4,4,4,5,5,5,5,5,5,5,5,5,5,6,6,6,6,6,6,6,6,6,6,7,7,7,7,7,7,7,7,7,7,8,8,8,8,8,8,8,8,8,8,9,9,9,9,9,9,9,9,9,9,10,10,10,10,12,12,14,14,14,14,14,16,16,16,16,16,16,16,18,18,18,18,20,20,24,26,28,32,40,62",
-            "3,3,3,3,3,3,3,3,4,4,4,4,4,4,4,4,4,4,5,5,5,5,5,5,5,5,5,5,6,6,6,6,6,6,6,6,6,6,7,7,7,7,7,7,7,7,7,7,8,8,8,8,8,8,8,8,8,8,9,9,9,9,9,9,9,9,9,10,10,10,10,10,12,12,14,14,14,14,14,16,16,16,16,16,16,16,18,18,18,18,20,20,29,36,43,52,65,87",
-            "3,3,3,3,3,3,3,3,4,4,4,4,4,4,4,4,4,4,5,5,5,5,5,5,5,5,5,5,6,6,6,6,6,6,6,6,6,6,7,7,7,7,7,7,7,7,7,7,8,8,8,8,8,8,8,8,8,8,9,9,9,9,9,9,9,9,9,10,10,10,10,10,14,14,16,16,16,16,16,16,18,18,18,18,18,18,20,20,20,20,20,20,33,45,57,69,75,99",
-            "3,3,3,3,3,3,3,3,4,4,4,4,4,4,4,4,4,4,5,5,5,5,5,5,5,5,5,5,6,6,6,6,6,6,6,6,6,6,7,7,7,7,7,7,7,7,7,7,8,8,8,8,8,8,8,8,8,8,9,9,9,9,9,9,9,9,9,10,10,10,10,10,18,18,20,20,20,20,20,20,22,22,22,22,22,22,24,24,24,24,24,24,36,48,60,70,84,100",
-        };
-        static int[][] potLv;
-        /// <summary>Cấp cuối của bảng uplevel.txt (cấp tối đa của server JX2); cấp trên đó nhận điểm bằng cấp này</summary>
+        const string POT_LV_SRC = "3,3,3,3,3,3,3,3,4,4,4,4,4,4,4,4,4,4,5,5,5,5,5,5,5,5,5,5,6,6,6,6,6,6,6,6,6,6,7,7,7,7,7,7,7,7,7,7,8,8,8,8,8,8,8,8,8,8,9,9,9,9,9,9,9,9,9,9,10,10,10,10,10,10,10,10,10,10,11,11,11,11,11,11,11,11,11,11,12,12,12,12,12,12,12,12,12,12";
+        static int[] potLv;
+        /// <summary>Cấp cuối của bảng uplevel.txt (cấp tối đa của server JX2); cấp trên đó nhận điểm gốc bằng cấp này (12)</summary>
         public const int MAX_POT_LVL = 99;
+        /// <summary>Mỗi lần trùng sinh, mỗi cấp nhận thêm chừng này điểm, làm tròn xuống ở từng cấp: ⌊0,5 × số lần⌋ (chủ dự án chốt 02/01/2027)</summary>
+        public const double POT_TS_STEP = 0.5;
+        /// <summary>Điểm thưởng tiềm năng mỗi lần trùng sinh, cộng dồn: nhận REBIRTH_PTS × số lần đã trùng sinh, giữ tới lần sau (chủ dự án chốt 02/01/2027)</summary>
+        public const double REBIRTH_PTS = 10;
+        public static double RebirthPts(double rebirth) => REBIRTH_PTS * Math.Max(0, Math.Floor(rebirth));
         /// <summary>
-        /// Điểm tiềm năng nhận khi lên cấp lvl với số lần trùng sinh rebirth (cột min(rebirth, 5)). Cấp trên 99 nhận bằng cấp 99 của cùng cột: 12, 40,
-        /// 62, 87, 99, 100 điểm mỗi cấp theo số lần trùng sinh 0 tới 5 trở lên (chủ dự án chốt 02/01/2027, docs/thiet-ke/tiem-nang.md mục 2; từ
-        /// 27/12/2026 tới đó cấp trên 99 không cho điểm như dòng cấp 100 của uplevel.txt)
+        /// Điểm tiềm năng nhận khi lên cấp lvl với số lần trùng sinh rebirth (chủ dự án chốt 02/01/2027): điểm gốc theo POT_LV_SRC, cấp trên 99 bằng
+        /// cấp 99, cộng ⌊POT_TS_STEP × số lần trùng sinh⌋. Trước đó dùng cột Phục Sinh min(trùng sinh, 5) của JX2, cấp trên 99 không cho điểm
         /// </summary>
         public static double PotAt(double lvl, double rebirth)
         {
-            if (potLv == null)
-            {
-                var t = new int[POT_LV_SRC.Length][];
-                for (int k = 0; k < t.Length; k++) { var f = POT_LV_SRC[k].Split(','); t[k] = new int[f.Length]; for (int i = 0; i < f.Length; i++) t[k][i] = int.Parse(f[i]); }
-                potLv = t;
-            }
+            if (potLv == null) { var f = POT_LV_SRC.Split(','); var t = new int[f.Length]; for (int i = 0; i < f.Length; i++) t[i] = int.Parse(f[i]); potLv = t; }
             int l = (int)Math.Floor(lvl); if (l < 2) return 0; if (l > MAX_POT_LVL) l = MAX_POT_LVL;
-            var col = potLv[(int)Math.Max(0, Math.Min(potLv.Length - 1, rebirth))];
-            return col[l - 2];
+            return potLv[l - 2] + Math.Floor(POT_TS_STEP * Math.Max(0, rebirth));
         }
         /// <summary>
         /// Trần điểm tự phân vào một tiềm năng: JX2 350, sau Phục Sinh 1–5 là 450, 500, 550, 600, 650 (trùng sinh n của game dùng mức Phục Sinh n);

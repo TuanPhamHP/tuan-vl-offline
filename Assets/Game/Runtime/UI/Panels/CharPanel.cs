@@ -770,7 +770,9 @@ namespace LacKiem.Runtime.UI
         {
             var c = g.C; var tl = c.TheLuc; double loi = tl?.Pts ?? 0, ngo = tl?.Ngo ?? 0, td = g.TdPts();
             string bonus = $"Điểm thưởng vĩnh viễn {Fmt.Num(g.BonusPts())}: Lõi {Fmt.Num(loi)}, Ngộ Đạo Đan {Fmt.Num(ngo)}, Thái Dịch {Fmt.Num(td)} ({Fmt.Num(g.TdN)}/{Fmt.Num(ThaiDich.MAX)} lần).";
-            var l = Lbl(bonus + $" Mỗi tiềm năng tự phân tối đa {Fmt.Num(Attrs.AllocCap(c.Rebirth))} điểm.", 11, Theme.TX3);
+            // Luật trùng sinh vô hạn (02/01/2027): thưởng mỗi lần trùng sinh và phần cộng thêm mỗi cấp
+            string ts = c.Rebirth > 0 ? $" Trùng sinh {Fmt.Num(c.Rebirth)} lần: thưởng {Fmt.Num(Attrs.RebirthPts(c.Rebirth))} điểm, mỗi cấp thêm {Fmt.Num(Attrs.PotAt(2, c.Rebirth) - Attrs.PotAt(2, 0))} điểm." : "";
+            var l = Lbl(bonus + ts + $" Mỗi tiềm năng tự phân tối đa {Fmt.Num(Attrs.AllocCap(c.Rebirth))} điểm.", 11, Theme.TX3);
             l.style.whiteSpace = WhiteSpace.Normal; l.style.marginBottom = 4; return l;
         }
         /// <summary>Lời nhắc dưới danh sách tiềm năng khi còn dưới cấp tẩy điểm miễn phí</summary>
