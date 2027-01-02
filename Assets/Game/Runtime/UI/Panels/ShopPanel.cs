@@ -159,6 +159,34 @@ namespace LacKiem.Runtime.UI
         /// <summary>Số lượng tối đa đặt được cho một món: ngựa một con (đã có thì 0), món chưa tới mốc danh vọng 0, món khác Shops.BUY_MAX</summary>
         static int MaxOf(Game g, ShopGood d) => FameLocked(g, d) ? 0 : Mounts.Get(d.Id) == null ? (int)Shops.BUY_MAX : g.HasMount(d.Id) ? 0 : 1;
 
+        /// <summary>
+        /// Ô số lượng gõ được bằng bàn phím (chủ dự án 02/01/2027), thay số đứng giữa hai nút giảm, tăng: chạm để gõ (điện thoại hiện bàn phím
+        /// số), Enter hay chạm ra ngoài thì nhận (isDelayed, nên gõ dở không dựng lại bảng), bỏ ký tự không phải số, kẹp 0..max rồi gọi set
+        /// </summary>
+        VisualElement NumField(int n, int max, System.Action<int> set)
+        {
+            var f = new TextField { value = n.ToString(), isDelayed = true, maxLength = 6 };
+            f.keyboardType = TouchScreenKeyboardType.NumberPad;
+            f.style.flexGrow = 1; f.style.flexShrink = 1; f.style.minWidth = U(28);
+            f.style.marginLeft = f.style.marginRight = U(3); f.style.marginTop = f.style.marginBottom = 0;
+            // Ô chữ mặc định của UI Toolkit trong suốt trên nền tối: nền, viền, chữ theo token như ô đặt tên Nga Mi
+            var input = f.Q(className: TextField.inputUssClassName);
+            if (input != null)
+            {
+                GearUi.Bg(input, Theme.BG2, 1); GearUi.Bd(input, Theme.Col(Theme.LINE)); Radius(input, 2);
+                input.style.color = Theme.Col(n > 0 ? Theme.TX1 : Theme.TX4); input.style.fontSize = F(13); input.style.unityFontStyleAndWeight = FontStyle.Bold;
+                input.style.unityTextAlign = TextAnchor.MiddleCenter; input.style.height = U(24); input.style.paddingLeft = input.style.paddingRight = 2;
+                input.style.paddingTop = input.style.paddingBottom = 0;
+            }
+            f.RegisterValueChangedCallback(e =>
+            {
+                var b = new System.Text.StringBuilder(); foreach (var ch in e.newValue ?? "") if (ch >= '0' && ch <= '9') b.Append(ch);
+                int v = b.Length == 0 ? 0 : long.TryParse(b.ToString(), out long x) ? (int)System.Math.Min(x, max) : max;
+                set(Mathf.Clamp(v, 0, max));
+            });
+            return f;
+        }
+
         void Bump(Game g, ShopGood d, int by)
         {
             int n = Mathf.Clamp(Qty(d.Id) + by, 0, MaxOf(g, d));
@@ -356,8 +384,8 @@ namespace LacKiem.Runtime.UI
                 // [−] n [+]
                 var step = Row(); step.style.justifyContent = Justify.SpaceBetween; step.style.marginBottom = U(4);
                 step.Add(StepBtn(false, n > 0, () => Bump(g, d, -1)));
-                var num = Lbl(Fmt.Num(n), F(13), n > 0 ? Theme.TX1 : Theme.TX4, true); num.style.flexGrow = 1; num.style.unityTextAlign = TextAnchor.MiddleCenter;
-                step.Add(num);
+                // Ô số gõ được bằng bàn phím (chủ dự án 02/01/2027)
+                step.Add(NumField(n, MaxOf(g, d), v => Bump(g, d, v - Qty(d.Id))));
                 step.Add(StepBtn(true, n < MaxOf(g, d), () => Bump(g, d, 1)));
                 right.Add(step);
                 double bal = g.ShopBalance(shop.Id);
@@ -728,7 +756,7 @@ namespace LacKiem.Runtime.UI
             var right = GearUi.El(); right.style.flexGrow = 1; right.style.flexShrink = 1; right.style.flexBasis = 0; right.style.minWidth = 0; right.style.marginLeft = U(6);
             var step = Row(); step.style.justifyContent = Justify.SpaceBetween; step.style.marginBottom = U(4);
             step.Add(StepBtn(false, n > 0, () => SellBump(g, id, -1)));
-            var num = Lbl(Fmt.Num(n), F(13), n > 0 ? Theme.TX1 : Theme.TX4, true); num.style.flexGrow = 1; num.style.unityTextAlign = TextAnchor.MiddleCenter; step.Add(num);
+            step.Add(NumField(n, have, x => SellBump(g, id, x - (sellQty.TryGetValue(id, out int cv) ? cv : 0))));
             step.Add(StepBtn(true, n < have, () => SellBump(g, id, 1)));
             right.Add(step);
             right.Add(PriceRow("Mua lại", shop, unit, Theme.OK));
