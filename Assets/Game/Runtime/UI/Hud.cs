@@ -26,13 +26,24 @@ namespace LacKiem.Runtime
         public VisualElement Root => root;
         /// <summary>
         /// Trong trận lôi đài: ẩn bảng nhiệm vụ, nhật ký và hàng icon menu (loi-dai.md mục 7); hết trận hiện lại. Hàng ô phím tắt vật phẩm vẫn
-        /// hiện vì lôi đài cho uống thuốc (Arena.POTS bình sinh lực mỗi trận) và trên máy tính hai ô bình cũ đã nhập vào hàng này
+        /// hiện vì lôi đài cho uống thuốc (Arena.POTS bình sinh lực mỗi trận) và trên máy tính hai ô bình cũ đã nhập vào hàng này. Thanh tụ khí và
+        /// thanh vận chiêu nằm trong khối nhật ký ở màn ngang nên được giữ hiện riêng (DuelKeep; chủ dự án báo 02/01/2027 mất thanh đếm tụ khí khi PK)
         /// </summary>
         public void DuelMode(bool on)
         {
             var v = on ? Visibility.Hidden : Visibility.Visible;
             // minimap cũng ẩn: map lôi đài chưa có hình thu nhỏ riêng
             foreach (var e in new[] { questBox, logWrap, iconGrid, mmFrame, colBox, menuTall, menuLand, menuGrid }) if (e != null) e.style.visibility = v;
+            duelOn = on; DuelKeep();
+        }
+        bool duelOn;
+        /// <summary>
+        /// Trong trận lôi đài: thanh tụ khí, thanh vận chiêu hiện dù khối nhật ký chứa chúng bị ẩn (visibility của con đè của cha); hết trận trả về
+        /// theo cha để Tiểu Thế Giới ẩn khối nhật ký thì ẩn theo. Gọi lại khi dựng thanh tụ khí giữa trận
+        /// </summary>
+        void DuelKeep()
+        {
+            foreach (var e in new[] { qiBar, castBox }) if (e != null) e.style.visibility = duelOn ? new StyleEnum<Visibility>(Visibility.Visible) : new StyleEnum<Visibility>(StyleKeyword.Null);
         }
         /// <summary>
         /// Mở Tiểu Thế Giới (TheLucView, lớp phủ kín màn): ẩn cụm chiêu, thuốc nhanh, minimap, bảng nhiệm vụ, nhật ký, hàng icon, khung người

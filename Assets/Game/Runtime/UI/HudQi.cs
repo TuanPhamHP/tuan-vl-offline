@@ -110,7 +110,7 @@ namespace LacKiem.Runtime
             qiFill.style.backgroundColor = T("#35c94a"); qiBar.Add(qiFill);
             qiTxt = Lbl("", 12, "#ffffff", true); qiTxt.pickingMode = PickingMode.Ignore; Fill(qiTxt); qiTxt.style.unityTextAlign = TextAnchor.MiddleCenter; qiTxt.style.whiteSpace = WhiteSpace.NoWrap;
             qiTxt.style.unityTextOutlineColor = Color.black; qiTxt.style.unityTextOutlineWidth = 0.15f; qiBar.Add(qiTxt);
-            qiBar.style.display = DisplayStyle.None; QiPlace(laidTall, qiTallBottom);
+            qiBar.style.display = DisplayStyle.None; QiPlace(laidTall, qiTallBottom); DuelKeep();
         }
 
         float qiTallBottom;

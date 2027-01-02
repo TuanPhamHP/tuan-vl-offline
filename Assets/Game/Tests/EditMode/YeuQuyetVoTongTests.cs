@@ -59,6 +59,24 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void LongTraoThuDoiDonThuongKhiCoThatBao()
+        {
+            // Tăng sức Thất Bảo Chiếu Pháp luôn bật đổi đòn thường thành Thất Bảo Quyền Pháp; bật Long Trảo Thủ thì đòn thường thành Long Trảo Thủ
+            // đánh rất nhanh (chủ dự án báo 02/01/2027 không thấy đổi: trước lấy tăng sức đứng đầu danh sách)
+            var g = VoTong(); var p = g.Player; g.Mobs.Clear();
+            Assert.IsTrue(g.Gather(), "vận tụ khí");
+            for (int i = 0; i < 200 && !p.Buffs.Exists(b => b.Id == "jx34"); i++) { g.Tick(DT); g.Events.Clear(); }
+            Assert.IsTrue(p.Buffs.Exists(b => b.Id == "jx34" && b.Basic == "jx175"), "có tăng sức Thất Bảo");
+            Assert.AreEqual("jx175", g.SkillAt(g.BasicId).Id, "đòn thường thành Thất Bảo Quyền Pháp");
+            g.Stop(); for (int i = 0; i < 100 && p.State == "cast"; i++) { g.Tick(DT); g.Events.Clear(); }
+            g.Use("jx43");
+            for (int i = 0; i < 100 && !p.Buffs.Exists(b => b.Id == "jx43"); i++) { g.Tick(DT); g.Events.Clear(); }
+            Assert.IsTrue(p.Buffs.Exists(b => b.Id == "jx34"), "Thất Bảo vẫn còn");
+            var sd = g.SkillAt(g.BasicId); Assert.AreEqual("jx192", sd.Id, "đòn thường thành Long Trảo Thủ");
+            Assert.Less(sd.Cast, 0.3, "Long Trảo Thủ ra đòn rất nhanh");
+        }
+
+        [Test]
         public void LongTraoThuHoi45Giay() => Assert.AreEqual(45, Skills.At(Skills.SKILL["jx43"], 7).Cd, 1e-9, "chủ dự án 02/01/2027: 60 → 45 giây");
 
         [Test]

@@ -427,10 +427,20 @@ namespace LacKiem.Sim
         /// <summary>Số liệu chiêu của người chơi ở cấp đang học, đã chỉnh theo yếu quyết (bản sao; không có yếu quyết thì như Skills.At)</summary>
         public SkillDef SkillAt(string id)
         {
-            // Đổi đòn thường (Buff.Basic): đòn thường thành chiêu thay thế ở cấp của chiêu gốc đang bật
+            // Đổi đòn thường (Buff.Basic): đòn thường thành chiêu thay thế ở cấp của chiêu gốc đang bật. Tăng sức của chiêu thường (Thiếu Lâm Long
+            // Trảo Thủ → Long Trảo Thủ) đè tăng sức của chiêu tụ khí luôn bật (Thất Bảo Chiếu Pháp → Thất Bảo Quyền Pháp); trước lấy tăng sức đứng
+            // đầu danh sách nên Long Trảo Thủ không đổi được đòn thường (chủ dự án báo 02/01/2027)
             if (id != null && id == BasicId && Player != null)
+            {
+                Buff gb = null;
                 foreach (var b in Player.Buffs)
-                    if (!string.IsNullOrEmpty(b.Basic) && Skills.SKILL[b.Basic] is SkillDef bs) return Skills.At(bs, Math.Max(1, SkillLv(b.Id)));
+                {
+                    if (string.IsNullOrEmpty(b.Basic) || !(Skills.SKILL[b.Basic] is SkillDef bs)) continue;
+                    if (Skills.SKILL[b.Id]?.Gather == true) { gb ??= b; continue; }
+                    return Skills.At(bs, Math.Max(1, SkillLv(b.Id)));
+                }
+                if (gb != null) return Skills.At(Skills.SKILL[gb.Basic], Math.Max(1, SkillLv(gb.Id)));
+            }
             var sd = Skills.At(Skills.SKILL[id], SkillLv(id));
             return jueMods.TryGetValue(id, out var m) ? JueApply(sd, m) : sd;
         }
