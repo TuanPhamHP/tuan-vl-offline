@@ -72,9 +72,9 @@ namespace LacKiem.Tests
         public void ToaThienTheoMacDinhEngine()
         {
             // Engine 182 và 47 khung mỗi điểm; chủ dự án 30/12/2026 giảm thời gian luyện còn một nửa rồi giảm thêm 40% (0,3), 02/01/2027 tăng tốc
-            // độ thêm 30% (MEDITATE_K = 0,3 / 1,3)
-            Assert.AreEqual(0.3 / 1.3, Jx2Books.MEDITATE_K, 1e-12);
-            Assert.AreEqual(182.0 / 18 * 0.3 / 1.3, Jx2Books.SecPerPoint(1), 1e-9); Assert.AreEqual(47.0 / 18 * 0.3 / 1.3, Jx2Books.SecPerPoint(4), 1e-9);
+            // độ thêm 30% rồi gấp 3 lần (MEDITATE_K = 0,3 / 1,3 / 3)
+            Assert.AreEqual(0.3 / 1.3 / 3, Jx2Books.MEDITATE_K, 1e-12);
+            Assert.AreEqual(182.0 / 18 * 0.3 / 1.3 / 3, Jx2Books.SecPerPoint(1), 1e-9); Assert.AreEqual(47.0 / 18 * 0.3 / 1.3 / 3, Jx2Books.SecPerPoint(4), 1e-9);
             var g = Test("vodang", "daogia"); var c = g.C;
             var b = g.GainBook(17); Assert.IsNotNull(b);
             Assert.IsTrue(g.BookEquip(b.Id)); Assert.AreSame(b, g.BookWorn);

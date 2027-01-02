@@ -67,8 +67,8 @@ namespace LacKiem.Tests
             Assert.AreEqual(500 * K, r.Total); Assert.AreEqual(500 * K, r.Used, 1e-6); Assert.AreEqual(49, r.Pts);
             Assert.AreEqual("hết thời gian Bạch Câu Hoàn", r.End); Assert.IsFalse(g.Meditating); Assert.AreEqual(0, c.MedOn, "đứng dậy thì xóa trạng thái ngồi");
             Assert.AreEqual(0, g.OfflineLeft());
-            // Quỹ Đại trừ trước, rồi qua quỹ thường trong cùng lượt
-            var g2 = Hero(); Sit(g2, 500, 300); g2.C.Mats[Economy.OFFLINE_DAI_S] = 200;
+            // Quỹ Đại trừ trước, rồi qua quỹ thường trong cùng lượt (đủ tu vi để không dừng vì hết tu vi trước 450 giây)
+            var g2 = Hero(); Sit(g2, 5000, 300); g2.C.Mats[Economy.OFFLINE_DAI_S] = 200;
             var r3 = g2.MedAway(450); Assert.AreEqual(450, r3.Used, 1e-6); Assert.AreEqual(0, g2.C.Mats[Economy.OFFLINE_DAI_S]); Assert.AreEqual(50, g2.C.Mats[Economy.OFFLINE_S], 1e-6);
         }
 
