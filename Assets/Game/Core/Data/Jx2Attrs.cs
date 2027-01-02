@@ -85,6 +85,9 @@ namespace LacKiem.Data
                 for (int i = 1; i < 3; i++) if (f.Length > 15 + 3 * i + 2 && f[15 + 3 * i].Length > 0) { r.Magics[i] = f[15 + 3 * i]; r.As[i] = N(16 + 3 * i); r.Bs[i] = N(17 + 3 * i); }
                 if (f.Length > 31) { r.Prob = N(24) / 1000; for (int i = 0; i < 7; i++) r.Dur[i] = N(25 + i) / 18; }
                 if (PROC_FIX.TryGetValue(r.Id, out var pf)) { r.Prob = pf.Prob; for (int i = 0; i < 7; i++) r.Dur[i] = pf.Dur; }
+                // Dòng giảm phòng đối phương khi đánh trúng mà server ghi xác suất 50% thì kích mỗi lần trúng (chủ dự án chốt 02/01/2027: "tỉ lệ trừ
+                // là 100% cho các dòng ghi rõ trừ thủ"); dòng ghi xác suất khác trong lời (25%, 30%) giữ nguyên, thời gian giữ theo bảng
+                if (r.Trig == 5 && r.Prob == 0.5 && Array.IndexOf(DEF_DEC, r.Magic) >= 0) r.Prob = 1;
                 if (f.Length > 32) { r.Match = f[32] == "1"; hasMatch = true; }
                 BY_ID[r.Id] = r;
             }
@@ -287,6 +290,12 @@ namespace LacKiem.Data
         static readonly Dictionary<string, (double Prob, double Dur)> PROC_FIX = new Dictionary<string, (double, double)>
         {
             ["63"] = (1, 10), ["64"] = (1, 10),
+        };
+        /// <summary>Hiệu ứng giảm phòng đối phương (điểm, tỉ lệ, phần trăm điểm; ngoại, nội) của dòng kích hoạt khi đánh trúng</summary>
+        static readonly string[] DEF_DEC =
+        {
+            "state_physical_def_point_dec", "state_neili_defence_point_dec", "state_physical_parmor_poi_dec", "state_magic_parmor_poi_dec",
+            "state_physical_parmor_per_dec", "state_magic_parmor_per_dec",
         };
         /// <summary>Hiệu ứng phát sinh khi hạ địch (điều kiện 2) mà lõi đã tính: giết địch hồi sinh lực, nội lực</summary>
         static readonly HashSet<string> ON_KILL = new HashSet<string> { "state_add_life_immd", "state_add_neili_immd" };

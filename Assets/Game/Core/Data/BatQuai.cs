@@ -63,6 +63,12 @@ namespace LacKiem.Data
         /// </summary>
         public static readonly Dictionary<int, double> LV8_CAP = new Dictionary<int, double> { [371] = 30 };
         /// <summary>
+        /// Dòng chỉ có ở viên cấp 8 (Túi Linh thạch tự chọn cấp 8), ngoài bảng lingshiattr (chủ dự án chốt 02/01/2027) [Đ]: mã dòng item_attribute
+        /// → vị trí khảm được và trị số cố định của viên (đơn vị của Range, áp cho mọi hiệu ứng của dòng). Công kích 15% (389: công kích ngoại công
+        /// lẫn nội công cùng tăng) ở Y phục, Hạ y. Không vào viên cấp 1 tới 7 và Tụ Linh Đỉnh
+        /// </summary>
+        public static readonly Dictionary<int, (int[] Parts, double V)> TC8_EXTRA = new Dictionary<int, (int[], double)> { [389] = (new[] { 1, 3 }, 15) };
+        /// <summary>
         /// Bộ [Vô] (chủ dự án chốt 02/01/2027): tạo bộ tốn VO_SET_MK Thần Mộc và VO_SET_MK Tử Kim Bát Quái; bộ đang mặc đổi ba dòng tốn VO_RE_MK mỗi
         /// thứ; chỉ đổi tên thì miễn phí; tách bộ miễn phí, không mất món
         /// </summary>
@@ -142,14 +148,22 @@ namespace LacKiem.Data
         }
         /// <summary>Dòng của mã id ở ô part; null khi không có</summary>
         public static HtRow Row(int id, int part) { Index(); if (byId.TryGetValue(id, out var l)) foreach (var r in l) if (r.Part == part) return r; return null; }
-        /// <summary>Dòng đầu của mã id ở bất kỳ ô nào (viên cấp 8 khảm được dòng của ô khác); null khi không có</summary>
-        public static HtRow Row8(int id) { Index(); return byId.TryGetValue(id, out var l) && l.Count > 0 ? l[0] : null; }
+        /// <summary>Dòng đầu của mã id ở bất kỳ ô nào (viên cấp 8 khảm được dòng của ô khác); dòng riêng của viên cấp 8 (TC8_EXTRA) dựng tạm; null khi không có</summary>
+        public static HtRow Row8(int id)
+        {
+            Index(); if (byId.TryGetValue(id, out var l) && l.Count > 0) return l[0];
+            if (!TC8_EXTRA.TryGetValue(id, out var ex)) return null;
+            if (!extra8.TryGetValue(id, out var r)) extra8[id] = r = new HtRow(id, ex.Parts[0], LV8, new double[7], new double[7], new double[7]);
+            return r;
+        }
+        static readonly Dictionary<int, HtRow> extra8 = new Dictionary<int, HtRow>();
         /// <summary>
         /// Viên cấp 8 mã id đặt được ở ô part (chủ dự án chốt 02/01/2027): mã mà bảng lingshiattr chỉ có ở một ô (46 mã, như Tốc độ xuất chiêu chỉ ở
         /// mão, Ngoại công % chỉ ở vũ khí) thì chỉ ở đúng ô đó; mã có ở từ hai ô trở lên đặt được ở cả bốn ô
         /// </summary>
         public static bool Lv8Part(int id, int part)
         {
+            if (TC8_EXTRA.TryGetValue(id, out var ex)) return Array.IndexOf(ex.Parts, part) >= 0;
             Index(); if (part < 0 || part >= PART_NAME.Length || !byId.TryGetValue(id, out var l) || l.Count == 0) return false;
             int only = l[0].Part; foreach (var x in l) if (x.Part != only) return true;
             return part == only;
@@ -157,12 +171,24 @@ namespace LacKiem.Data
         /// <summary>Ô duy nhất của mã id khi bảng chỉ có nó ở một ô; −1 khi mã có ở nhiều ô (viên cấp 8 đặt ở ô nào cũng được) hay không có</summary>
         public static int Lv8Only(int id)
         {
+            if (TC8_EXTRA.TryGetValue(id, out var ex)) return ex.Parts.Length == 1 ? ex.Parts[0] : -1;
             Index(); if (!byId.TryGetValue(id, out var l) || l.Count == 0) return -1;
             foreach (var x in l) if (x.Part != l[0].Part) return -1;
             return l[0].Part;
         }
+        /// <summary>Tên các vị trí viên cấp 8 mã id khảm được, nối bằng dấu phẩy (báo lý do ở túi cấp 8)</summary>
+        public static string Lv8Where(int id)
+        {
+            var r = new List<string>(); for (int p = 0; p < PART_NAME.Length; p++) if (Lv8Part(id, p)) r.Add(PART_NAME[p]);
+            return r.Count > 0 ? string.Join(", ", r) : "khác";
+        }
         /// <summary>Mã dòng chọn được ở Túi Linh thạch tự chọn cấp 8 cho ô part: mã có dòng thuộc tính tra được và đặt được ở ô đó (Lv8Part), tăng dần</summary>
-        public static List<int> Tc8Ids(int part) { Index(); var r = new List<int>(); foreach (var id in ids) if (Lv8Part(id, part) && Jx2Attrs.Get(Js.Num(id)) != null) r.Add(id); return r; }
+        public static List<int> Tc8Ids(int part)
+        {
+            Index(); var r = new List<int>(); foreach (var id in ids) if (Lv8Part(id, part) && Jx2Attrs.Get(Js.Num(id)) != null) r.Add(id);
+            foreach (var kv in TC8_EXTRA) if (Lv8Part(kv.Key, part) && Jx2Attrs.Get(Js.Num(kv.Key)) != null && !r.Contains(kv.Key)) r.Add(kv.Key);
+            r.Sort(); return r;
+        }
         /// <summary>Cấp tối thiểu của mã dòng (cột "Phạm vi đẳng cấp" của item_attribute; không ghi là 1)</summary>
         public static int MinLv(int id) => MIN_LV.TryGetValue(id, out var m) ? m : 1;
         public static int MinLv(AttrRow r) => r != null && int.TryParse(r.Id, out var id) ? MinLv(id) : 1;
@@ -177,6 +203,7 @@ namespace LacKiem.Data
             // Cấp 8: mức cao nhất cấp 7 nhân LV8_K, một số (viên cấp 8, dòng tự chọn của đồ [Vô])
             if (n >= LV8)
             {
+                if (int.TryParse(r.Id, out var xid) && TC8_EXTRA.TryGetValue(xid, out var ex)) return (ex.V, ex.V);
                 double v8 = Js.Round(Range(r, i, LV8 - 1).Hi * LV8_K);
                 if (int.TryParse(r.Id, out var rid) && LV8_CAP.TryGetValue(rid, out var cap)) v8 = Math.Min(v8, cap);
                 return (v8, v8);
@@ -217,7 +244,8 @@ namespace LacKiem.Data
                 var key = Jx2Attrs.KeyAt(r, i);
                 if (key != null && key.StartsWith("proc_", StringComparison.Ordinal))
                 {
-                    foreach (var a in Jx2Attrs.Line(r, Math.Max(1, n - MinLv(r) + 1), roll, LK_LVL)) if ((int)(a.I ?? 0) == i) res.Add(a);
+                    foreach (var a in Jx2Attrs.Line(r, Math.Max(1, n - MinLv(r) + 1), roll, LK_LVL))
+                        if ((int)(a.I ?? 0) == i) { if (PROC_RAW.Contains(key)) a.V = ProcRawV(r, i, n, roll); res.Add(a); }
                     continue;
                 }
                 if (key == null && r.Trig == 0 && ALIAS.TryGetValue(r.Magics[i], out var al)) key = al;
@@ -231,6 +259,36 @@ namespace LacKiem.Data
         }
         /// <summary>Cấp món dùng để quy dòng kích hoạt khi đánh trúng (phôi Thiên Địa Huyền Hoàng cấp 70)</summary>
         public const double LK_LVL = 70;
+        /// <summary>
+        /// Dòng kích hoạt phần trăm lên đối phương (giảm phòng, giảm công) lấy đúng trị số của viên như chữ in trên viên (chủ dự án báo 02/01/2027:
+        /// viên vũ khí "nội phòng đối phương −15%" khảm vào chỉ còn 11,3% vì quy theo đường cong dòng đồ cấp 70)
+        /// </summary>
+        public static readonly HashSet<string> PROC_RAW = new HashSet<string>
+        {
+            "proc_pdefdown", "proc_mdefdown", "proc_pdefrdown", "proc_mdefrdown", "proc_defdown", "proc_atkdown",
+        };
+        /// <summary>Trị số (phần) của dòng kích hoạt PROC_RAW hiệu ứng i của viên cấp n lần lăn roll: trị số JX2 của viên chia 100</summary>
+        public static double ProcRawV(AttrRow r, int i, int n, double roll) => Math.Round(Raw(r, i, n, roll) / 100, 4);
+        /// <summary>
+        /// Tính lại dòng PROC_RAW của các viên đã khảm trên món (hào it.Hao, dòng bộ [Vô] it.Bs) theo ProcRawV; trả số dòng đã đổi. Save khảm trước
+        /// 02/01/2027 lưu trị quy theo đường cong nên nạp lại một lần (Game.FixOld)
+        /// </summary>
+        public static int FixProcRaw(Item it)
+        {
+            int n = 0; if (it == null) return 0;
+            void Fix(List<Affix> affs, List<HaoSlot> hs)
+            {
+                if (affs == null || hs == null) return;
+                foreach (var a in affs)
+                {
+                    if (a?.K == null || !PROC_RAW.Contains(a.K)) continue;
+                    var h = hs.Find(x => x.J == a.J && x.L == (a.L ?? 0)); var r = h != null ? Jx2Attrs.Get(a.J) : null; if (r == null) continue;
+                    double v = ProcRawV(r, (int)(a.I ?? 0), (int)(a.L ?? 1), h.R); if (v != a.V) { a.V = v; n++; }
+                }
+            }
+            Fix(it.Affix, it.Hao); Fix(it.Bs?.A, it.Bs?.L);
+            return n;
+        }
 
         /// <summary>
         /// Chữ một dòng Linh thạch (Khảm) cấp n theo lời gốc của bảng: /1, /2, /3 thay bằng trị số JX2 (roll null là khoảng của viên chưa khảm "lo-hi");
