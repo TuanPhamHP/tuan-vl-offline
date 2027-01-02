@@ -113,9 +113,9 @@ namespace LacKiem.Data
         /// khung (18 khung một giây), m là hệ số nhân sâm 1, 2, 4. Bản offline đặt 0 nên chạy 18 điểm mỗi giây, game không theo bản đó.
         /// MEDITATE_K nhân thời gian mỗi điểm: chủ dự án 30/12/2026 giảm thời gian luyện mật tịch còn một nửa (cả tọa thiền lẫn ủy thác), rồi
         /// cùng ngày giảm thêm 40% (0,5 × 0,6); 02/01/2027 tăng tốc độ luyện thêm 30% (thời gian mỗi điểm chia 1,3), rồi cùng ngày tăng gấp 3 lần
-        /// (chia thêm 3). Luyện tầng Chân Võ không theo hệ số này
+        /// hai lượt (chia thêm 9). Luyện tầng Chân Võ không theo hệ số này
         /// </summary>
-        public const double MEDITATE_T = 10, MEDITATE_K = 0.3 / 1.3 / 3;
+        public const double MEDITATE_T = 10, MEDITATE_K = 0.3 / 1.3 / 9;
         public static double SecPerPoint(double mul) => (Math.Floor(18 * MEDITATE_T / mul) + 2) / 18 * MEDITATE_K;
         /// <summary>Mỗi quả nhân sâm cộng chừng này giây tọa thiền có hệ số (Tiểu ×2, Đại ×4); chỉ trừ khi đang tọa thiền</summary>
         public const double SAM_SEC = 4 * 3600;
