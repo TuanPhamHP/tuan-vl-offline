@@ -55,7 +55,7 @@ namespace LacKiem.Tests
             for (int i = 0; i < 400; i++)
             {
                 double p = Shops.BuybackPct(t0 + i * SLOT);
-                Assert.That(p, Is.InRange(10, 25), "phần trăm mua lại (chủ dự án 02/01/2027: 10–25%)"); Assert.AreEqual(System.Math.Floor(p), p, "phần trăm là số nguyên");
+                Assert.That(p, Is.InRange(15, 45), "phần trăm mua lại (chủ dự án 02/01/2027: 15–45%)"); Assert.AreEqual(System.Math.Floor(p), p, "phần trăm là số nguyên");
                 Assert.AreEqual(p, Shops.BuybackPct(t0 + i * SLOT + SLOT - 1), "trong một khung 5 phút giá đứng yên");
                 seen.Add(p);
             }

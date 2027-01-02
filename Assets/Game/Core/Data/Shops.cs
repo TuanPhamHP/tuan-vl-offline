@@ -412,13 +412,13 @@ namespace LacKiem.Data
 
         /// <summary>
         /// Mua lại ở Ngự Các (chủ dự án chốt 01/01/2027): Ngự Các mua lại món nó bán (quầy linh thạch NGU_CAC) còn trong hành trang, chỉ phần
-        /// không khóa, giá bằng BUYBACK_MIN tới BUYBACK_MAX phần trăm giá linh thạch của món (30–60%, chủ dự án hạ còn 10–25% ngày 02/01/2027),
+        /// không khóa, giá bằng BUYBACK_MIN tới BUYBACK_MAX phần trăm giá linh thạch của món (30–60%, chủ dự án hạ còn 10–25% rồi nâng lên 15–45% ngày 02/01/2027),
         /// làm tròn xuống, trả bằng linh thạch. Phần trăm là số
         /// nguyên, đổi mỗi BUYBACK_SEC giây theo đồng hồ giờ thật (c.Epoch) và gieo theo số khung giờ, nên trong một khung ai mở cũng thấy cùng
         /// một giá, không đụng chuỗi ngẫu nhiên của trận đấu. Ngựa (vào ô thú cưỡi) và phôi Thiên Địa Huyền Hoàng (thành món đồ) không nằm trong
         /// hành trang dạng món hàng nên không mua lại. Mục "Mua lại" ở cuối hàng mục của quầy Ngự Các (ShopPanel)
         /// </summary>
-        public const double BUYBACK_MIN = 10, BUYBACK_MAX = 25, BUYBACK_SEC = 300;
+        public const double BUYBACK_MIN = 15, BUYBACK_MAX = 45, BUYBACK_SEC = 300;
         public const string BUYBACK_TAB = "Mua lại";
         /// <summary>Phần trăm mua lại của khung BUYBACK_SEC giây chứa epochMs (số nguyên BUYBACK_MIN..BUYBACK_MAX, băm số khung giờ)</summary>
         public static double BuybackPct(double epochMs)
