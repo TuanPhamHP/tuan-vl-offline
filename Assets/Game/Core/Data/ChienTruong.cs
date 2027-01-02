@@ -1,6 +1,7 @@
 // Chiến trường Tống Liêu, trận chính Nhạn Môn Quan (docs/thiet-ke/chien-truong.md, chủ dự án duyệt 24/12/2026). Số gốc lấy từ script
 // server JX2 (script/newbattles/mainbattle, bản đồ 884 "Nhạn Môn Rực Lửa"), thu về trận 15 phút, phe người chơi 20 người (người chơi và
-// 19 bot), phe địch 25 bot, 3 trận mỗi ngày tự mở.
+// 19 bot), phe địch 25 bot, 3 trận mỗi ngày tự mở. Từ 02/01/2027 trận đánh trên bản đồ Thiên Môn Trận (jx6006, chủ dự án chốt), luật giữ
+// nguyên; chỗ đứng hai phe, thôn giữa và mục tiêu trận (ChienTruongMuc) đặt lại theo địa hình bản đồ đó.
 using System;
 using LacKiem.Core;
 
@@ -8,13 +9,20 @@ namespace LacKiem.Data
 {
     public static class ChienTruong
     {
-        /// <summary>Bản đồ Chiến trường chính gốc JX2 (bản đồ 884, cạnh 418 ô)</summary>
+        /// <summary>
+        /// Mã trận Nhạn Môn Quan theo bản đồ JX2 884: bước nhiệm vụ thắng trận (QuestStep.Map để trống), thành báo danh (MapDef.Hub). Save cũ
+        /// đứng ở map này thì về thành
+        /// </summary>
         public const string MAP = "jx884";
+        /// <summary>Bản đồ đánh trận: dùng chung bản đồ Thiên Môn Trận (chủ dự án chốt 02/01/2027, trước là jx884)</summary>
+        public const string FIELD = ThienMonTran.MAP;
         /// <summary>Cấp vào trận và phải đã vào phái (JX2 mở menu chiến trường từ cấp 40)</summary>
         public const double LVL = 40;
         /// <summary>Số trận mỗi ngày (giờ Việt Nam), đếm trong Char.Mats bằng K_DAY, K_N</summary>
         public const int DAILY = 3;
         public const string K_DAY = "ct_ngay", K_N = "ct_luot";
+        /// <summary>Char.Mats: 1 khi đang trong trận Nhạn Môn Quan, để save thoát giữa trận về đúng thành báo danh (bản đồ trận dùng chung với Thiên Môn Trận)</summary>
+        public const string K_IN = "ct_dang_tran";
         /// <summary>Chuẩn bị và giao chiến (giây): JX2 15 phút và 45 phút, ở đây 1 phút và 14 phút (chủ dự án chốt 29/12/2026, trước 19 phút)</summary>
         public const double READY = 60, FIGHT = 14 * 60;
         /// <summary>Số bot phe người chơi (cộng người chơi là 20) và phe địch</summary>
@@ -38,12 +46,17 @@ namespace LacKiem.Data
         public const double PVP_DMG = 1;
 
         /// <summary>
-        /// Chỗ đứng của mỗi phe: lối ra hậu doanh trong script JX2 (Tống (1593, 3668), Liêu (1893, 3687)), quy sang ô của bản đồ jx884.
-        /// Hậu doanh Tống gốc là vùng tách riêng chỉ nối bằng trap nên lưới đi được của game đã bỏ; vòng sau dựng lại hậu doanh, ngự đạo
+        /// Chỗ đứng của mỗi phe trên bản đồ jx6006 [Đ]: bãi trống ngay ngoài lối ra doanh trại Thiên Môn Trận (doanh trại gốc của bản đồ cách lối
+        /// ra 120 tới 200 ô đường đi nên không dùng), Liêu là điểm đối xứng của Tống qua tâm bản đồ rồi dời vào ô trống gần nhất; hai chỗ cách
+        /// nhau 130 ô đường đi (jx884 cũ 141 ô đường chim bay)
         /// </summary>
-        public static readonly Pt CAMP_TONG = new Pt(219.5, 319.5), CAMP_LIEU = new Pt(325.5, 225.5);
-        /// <summary>Thôn giữa (Thủ lĩnh thổ dân (1756, 3519) trong script): bot không thấy địch thì tiến qua đây</summary>
-        public static readonly Pt MID = new Pt(223.5, 215.5);
+        public static readonly Pt CAMP_TONG = new Pt(140.5, 88.5), CAMP_LIEU = new Pt(156.5, 218.5);
+        /// <summary>
+        /// Thôn giữa, nơi bot không thấy địch thì tiến qua [Đ]: tâm vòng tường giữa, cũng là tâm của Thiên Môn Trận (ThienMonTran.MID). Mỗi phe vào
+        /// qua một hành lang riêng, cách chỗ đứng 65 ô đường đi (69 khi ngự đạo phe đó còn chặn). Đã thử đặt ở giữa đường vòng phía tây nhưng lối
+        /// vào từ phía Liêu là khe hẹp giữ rất dễ, bộ đo nghiêng hẳn về Liêu
+        /// </summary>
+        public static readonly Pt MID = new Pt(148.5, 153.5);
 
         /* ---------- Điểm và thưởng (docs/thiet-ke/trang-bi-su-mon-chien-truong.md mục 3.2; chủ dự án 25/12/2026: theo server, không chia 10) ---------- */
         /// <summary>

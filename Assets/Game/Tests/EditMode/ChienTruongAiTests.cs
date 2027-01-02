@@ -210,7 +210,9 @@ namespace LacKiem.Tests
             Assert.GreaterOrEqual(far, 4, "có nhóm chặn đường, đánh vòng ngoài thôn giữa");
             double near = live.Average(a => live.Count(o => o != a && Dist(a, o.X, o.Y) < 2));
             Assert.Less(near, 2.0, "không dồn một cục: trung bình dưới 2 người cùng phe trong 2 ô");
-            double minD = double.MaxValue; foreach (var a in live) foreach (var o in live) if (a != o) minD = Math.Min(minD, Dist(a, o.X, o.Y));
+            // Chỉ xét người đang đứng: người đang đi lướt qua người đứng yên trong một nhịp không phải đứng chồng
+            var stand = live.Where(a => a.State != "move").ToList();
+            double minD = double.MaxValue; foreach (var a in stand) foreach (var o in stand) if (a != o) minD = Math.Min(minD, Dist(a, o.X, o.Y));
             Assert.Greater(minD, 0.5, "không đứng chồng lên nhau");
         }
 

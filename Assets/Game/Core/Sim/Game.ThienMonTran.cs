@@ -30,8 +30,8 @@ namespace LacKiem.Sim
         }
         Rng tmtRng;
 
-        /// <summary>Bản đồ của trận đang đánh (Nhạn Môn Quan hay Thiên Môn Trận)</summary>
-        string BfMapId => Bf?.Qhc != null ? QuanHung.MAP : Bf?.Tmt != null ? ThienMonTran.MAP : ChienTruong.MAP;
+        /// <summary>Bản đồ của trận đang đánh (Nhạn Môn Quan từ 02/01/2027 cũng đánh trên bản đồ Thiên Môn Trận)</summary>
+        string BfMapId => Bf?.Qhc != null ? QuanHung.MAP : Bf?.Tmt != null ? ThienMonTran.MAP : ChienTruong.FIELD;
         /// <summary>Giây chuẩn bị, giây giao chiến của trận đang đánh</summary>
         double BfReadyT => Bf?.Qhc != null ? QuanHung.READY : Bf?.Tmt != null ? ThienMonTran.READY : ChienTruong.READY;
         double BfFightT => Bf?.Qhc != null ? QuanHung.FIGHT : Bf?.Tmt != null ? ThienMonTran.FIGHT : ChienTruong.FIGHT;

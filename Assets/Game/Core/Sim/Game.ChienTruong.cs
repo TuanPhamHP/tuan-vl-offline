@@ -127,7 +127,7 @@ namespace LacKiem.Sim
             bfRng = new Rng(0xbf17 + c.Clock * 7 + nid);
             Enter(BfMapId, BfCamp(Bf.Side));
             // Nhạn Môn Quan: bản đồ trận là bản sao riêng để chặn, mở ngự đạo trên lưới (Game.ChienTruong.Npc.cs)
-            if (tmt == null) BfOwnMap();
+            if (tmt == null) { BfOwnMap(); c.Mats[ChienTruong.K_IN] = 1; }
             // Người chơi ảo giang hồ chia hai phe, mỗi trận một lượt xáo; cấp đẩy vào dải của người chơi
             var pool = new List<GhDef>(GiangHo.ALL);
             for (int i = pool.Count - 1; i > 0; i--) { int j = (int)Math.Floor(bfRng.Next() * (i + 1)); var t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
@@ -363,7 +363,7 @@ namespace LacKiem.Sim
             BfBrainClear(); BfNpcClear();
             foreach (var a in Allies) ally.Remove(a.Id); Allies.Clear();
             foreach (var a in bfFoes) { ally.Remove(a.Id); Mobs.Remove(a); }
-            bfFoes.Clear(); Bf = null; bft = null; Rev++;
+            bfFoes.Clear(); Bf = null; bft = null; C.Mats.Delete(ChienTruong.K_IN); Rev++;
             if (keep != null) QhcRestore(keep);
         }
 

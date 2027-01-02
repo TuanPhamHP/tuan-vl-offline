@@ -196,9 +196,11 @@ namespace LacKiem.Sim
             if (c.Map == LuongSonGen.MAP) c.Map = World.HubOf(LuongSonGen.MAP);
             // Địa Huyền Cung: lần sau đứng ở Phượng Tường (map 427 chỉ vào qua Vân Hi Hòa)
             if (c.Map == DiaHuyenCungGen.MAP) c.Map = DiaHuyenCungGen.TOWN;
-            // Chiến trường không lưu: thoát game giữa trận thì lần sau đứng ở thành gần chiến trường (trận đó tính thua, đã mất lượt)
+            // Chiến trường không lưu: thoát game giữa trận thì lần sau đứng ở thành gần chiến trường (trận đó tính thua, đã mất lượt). jx884 chỉ
+            // còn ở save cũ; Nhạn Môn Quan giờ đánh trên bản đồ của Thiên Môn Trận, phân biệt bằng dấu ChienTruong.K_IN
             if (c.Map == ChienTruong.MAP) c.Map = World.HubOf(ChienTruong.MAP);
-            if (c.Map == ThienMonTran.MAP) c.Map = World.HubOf(ThienMonTran.MAP);
+            if (c.Map == ThienMonTran.MAP) c.Map = World.HubOf(c.Mats[ChienTruong.K_IN] > 0 ? ChienTruong.MAP : ThienMonTran.MAP);
+            c.Mats.Delete(ChienTruong.K_IN);
             // Save đứng ở map của thế giới cũ (World.JX2_ONLY đóng các map đó): về thành JX2 có bãi hợp cấp, đứng ở điểm vào của thành
             if (!World.Open(c.Map)) c.Map = World.TownFor(c.Lvl);
             // Đồ cũ chưa có mẫu JX2 đổi sang đồ JX2 cùng ô, cùng cấp (cần bảng mẫu đã nạp, Data/Jx2Items)

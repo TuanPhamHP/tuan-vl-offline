@@ -1,8 +1,9 @@
 // Mục tiêu trận Nhạn Môn Quan (docs/thiet-ke/chien-truong-bot.md mục C2, chủ dự án chốt 28/12/2026): lính, sĩ quan, chuỗi tướng, ngự đạo và ba
 // hỏa pháo theo script server JX2 (script/newbattles/mainbattle) và bảng mẫu NPC của server (pak_settings_s/38ebcb17.txt). Số người thu về
 // trận 20 người đánh 25 người theo phần đã duyệt 24/12/2026 (chien-truong.md mục 9): mỗi phe 10 lính, 3 Hiệu úy, 2 Đô thống, máu NPC chia
-// 10, chuỗi tướng đúng ngưỡng JX2 với số người thật. Chỗ đứng đổi từ ô 32 đơn vị của CreateNpc sang ô của bản đồ jx884 bằng
-// Tools/Jx2Gen/npc_spot.py (--cell). Chỗ nào không có trong server ghi [Đ].
+// 10, chuỗi tướng đúng ngưỡng JX2 với số người thật. Chỗ nào không có trong server ghi [Đ]. Từ 02/01/2027 trận đánh trên bản đồ Thiên Môn
+// Trận (ChienTruong.FIELD): chỗ đứng của server (đổi từ ô 32 đơn vị của CreateNpc sang ô jx884 bằng Tools/Jx2Gen/npc_spot.py --cell) được
+// đặt lại theo địa hình jx6006 [Đ], giữ số lượng và thứ bậc từ hậu doanh ra tiền tuyến như bản cũ.
 using LacKiem.Core;
 
 namespace LacKiem.Data
@@ -65,49 +66,51 @@ namespace LacKiem.Data
         /// <summary>Ngưỡng tướng: điểm công cộng của một phe đạt 100, 200, 400 nhân số người phe kia thì Tiên phong, Tướng quân, Nguyên soái phe kia ra (mainbattle_head.lua 414–436)</summary>
         public static readonly double[] STAGE_PT = { 100, 200, 400 };
 
-        /// <summary>Chỗ đứng NPC của một phe (position.lua, đổi sang ô jx884)</summary>
+        /// <summary>Chỗ đứng NPC của một phe trên bản đồ trận (ô jx6006)</summary>
         public sealed class Spots { public Pt[] Soldier, Looey, Captain, Tower; public Pt Pioneer, General, Marshal; }
-        // Lính: 10 chỗ rải đều trong 35 chỗ của server (thứ tự 0, 3, 7, 10, 14, 17, 21, 24, 28, 31 trong tSoldierSong, tSoldierLiao) [Đ chọn];
-        // Hiệu úy thứ tự 0, 4, 8 trong 12 chỗ (tLooeySong, tLooeyLiao); Đô thống thứ tự 1, 4 trong 6 chỗ (tCaptainSong, tCaptainLiao); tướng đúng
-        // một chỗ của server (tPioneer, tGeneral, tMarshal); tiễn tháp hai chỗ mỗi phe (tArrowBuildingSong, tArrowBuildingLiao)
+        // Số lượng theo bản jx884 (10 lính rải trong 35 chỗ của server, Hiệu úy 3 trong 12, Đô thống 2 trong 6, mỗi tướng một chỗ, hai tiễn tháp;
+        // position.lua). Chỗ đứng đặt lại trên jx6006 [Đ], theo thứ bậc của bản jx884, đo bằng đường đi: Nguyên soái ngay sau chỗ đứng của phe
+        // (10 ô), Tướng quân 22 ô, Tiên phong 40 ô, sĩ quan ở hai cánh 34 tới 54 ô, lính 16 tới 57 ô, chỗ nào cũng gần phe mình hơn phe kia ít
+        // nhất 35 ô. Phe Liêu là điểm đối xứng của phe Tống qua tâm bản đồ (thôn giữa), dời vào ô trống gần nhất, nên khoảng cách tới phe mình,
+        // tới phe kia và tới thôn giữa của hai phe phần lớn lệch dưới 10 ô; riêng Đô thống và Hiệu úy cánh tây của Liêu gần thôn giữa hơn chỗ
+        // tương ứng bên Tống (35, 37 ô so với 75, 67 ô). Bộ đo 8 trận mỗi phe (Tools/Sim ct, LK_CT_SIDE) cho hai phe cùng kết quả; bản jx884 cũ
+        // lệch hẳn về Tống (người chơi phe Tống thắng 5/6, phe Liêu thắng 0/6)
         static readonly Spots TONG = new Spots
         {
-            // (1710,3429) (1682,3423) (1629,3444) (1602,3468) (1603,3538) (1621,3606) (1615,3674) (1674,3611) (1665,3614) (1659,3480)
-            Soldier = new[] { new Pt(178.5, 200.5), new Pt(167.5, 208.5), new Pt(156.5, 232.5), new Pt(155.5, 249.5), new Pt(179.5, 272.5), new Pt(207.5, 289.5), new Pt(228.5, 314.5), new Pt(227.5, 273.5), new Pt(225.5, 277.5), new Pt(178.5, 234.5) },
-            // (1627,3447) (1667,3421) (1642,3517)
-            Looey = new[] { new Pt(156.5, 234.5), new Pt(161.5, 212.5), new Pt(185.5, 252.5) },
-            // (1684,3407) (1658,3498)
-            Captain = new[] { new Pt(162.5, 202.5), new Pt(184.5, 241.5) },
-            // (1670,3655) (1670,3688)
-            Tower = new[] { new Pt(240.5, 289.5), new Pt(250.5, 300.5) },
-            Pioneer = new Pt(169.5, 258.5), General = new Pt(200.5, 291.5), Marshal = new Pt(221.5, 307.5), // (1609,3502) (1607,3599) (1614,3653)
+            Soldier = new[] { new Pt(156.5, 104.5), new Pt(120.5, 113.5), new Pt(110.5, 100.5), new Pt(157.5, 96.5), new Pt(90.5, 110.5), new Pt(140.5, 105.5), new Pt(94.5, 130.5), new Pt(92.5, 136.5), new Pt(184.5, 116.5), new Pt(108.5, 124.5) },
+            Looey = new[] { new Pt(86.5, 118.5), new Pt(170.5, 122.5), new Pt(86.5, 102.5) },
+            Captain = new[] { new Pt(90.5, 94.5), new Pt(178.5, 126.5) },
+            Tower = new[] { new Pt(126.5, 110.5), new Pt(152.5, 110.5) },
+            Pioneer = new Pt(100.5, 120.5), General = new Pt(118.5, 102.5), Marshal = new Pt(146.5, 98.5),
         };
         static readonly Spots LIEU = new Spots
         {
-            // (1868,3645) (1893,3615) (1913,3618) (1894,3545) (1894,3448) (1850,3407) (1821,3419) (1796,3562) (1831,3617) (1846,3467)
-            Soldier = new[] { new Pt(303.5, 220.5), new Pt(301.5, 201.5), new Pt(309.5, 196.5), new Pt(278.5, 178.5), new Pt(246.5, 145.5), new Pt(217.5, 146.5), new Pt(212.5, 160.5), new Pt(251.5, 216.5), new Pt(281.5, 223.5), new Pt(236.5, 168.5) },
-            // (1799,3426) (1880,3441) (1867,3519)
-            Looey = new[] { new Pt(207.5, 170.5), new Pt(239.5, 148.5), new Pt(260.5, 178.5) },
-            // (1838,3412) (1854,3526)
-            Captain = new[] { new Pt(215.5, 152.5), new Pt(258.5, 185.5) },
-            // (1830,3653) (1830,3682)
-            Tower = new[] { new Pt(293.5, 235.5), new Pt(302.5, 244.5) },
-            Pioneer = new Pt(265.5, 162.5), General = new Pt(297.5, 199.5), Marshal = new Pt(311.5, 216.5), // (1899,3502) (1891,3605) (1885,3652)
+            Soldier = new[] { new Pt(140.5, 202.5), new Pt(176.5, 193.5), new Pt(186.5, 206.5), new Pt(139.5, 210.5), new Pt(206.5, 196.5), new Pt(156.5, 201.5), new Pt(202.5, 176.5), new Pt(204.5, 170.5), new Pt(112.5, 190.5), new Pt(189.5, 180.5) },
+            Looey = new[] { new Pt(210.5, 188.5), new Pt(126.5, 184.5), new Pt(210.5, 204.5) },
+            Captain = new[] { new Pt(206.5, 212.5), new Pt(118.5, 180.5) },
+            Tower = new[] { new Pt(170.5, 196.5), new Pt(144.5, 196.5) },
+            Pioneer = new Pt(196.5, 186.5), General = new Pt(178.5, 204.5), Marshal = new Pt(150.5, 208.5),
         };
         public static Spots SpotsOf(string side) => side == Points.SIDE_LIEU ? LIEU : TONG;
 
         /// <summary>
-        /// Dải trap ngự đạo mỗi phe (InitMission, mission.lua 26–34: x = 1669, 1670 với y 3650–3695 bên trái, phe Tống; x = 1828, 1829 với y
-        /// 3650–3690 bên phải, phe Liêu), đổi sang ô jx884: chặn tới khi Tướng quân phe đó ra (trap_royal_road.lua 17)
+        /// Dải trap ngự đạo mỗi phe: chặn tới khi Tướng quân phe đó ra (trap_royal_road.lua 17; dải gốc ở mission.lua 26–34). jx6006 không có lối
+        /// tắt tự nhiên nào đối xứng cho hai phe, nên ngự đạo đặt như jx884 [Đ]: dải 22 ô chắn ngang trước Nguyên soái, hai tiễn tháp đứng hai đầu,
+        /// Liêu là điểm đối xứng của Tống. Chặn thì từ thôn giữa tới chỗ đứng mỗi phe dài thêm 4 ô (65 thành 69), từ hành lang vào tới Nguyên soái
+        /// dài thêm 4 tới 8 ô; đường nối hai chỗ đứng không đổi (130 ô)
         /// </summary>
-        static readonly Pt[] ROAD_TONG = { new Pt(238.3, 288.0), new Pt(253.6, 302.7) }, ROAD_LIEU = { new Pt(291.3, 235.0), new Pt(305.0, 248.0) };
+        static readonly Pt[] ROAD_TONG = { new Pt(128.5, 110.5), new Pt(150.5, 110.5) }, ROAD_LIEU = { new Pt(168.5, 196.5), new Pt(146.5, 196.5) };
         public static Pt[] RoadOf(string side) => side == Points.SIDE_LIEU ? ROAD_LIEU : ROAD_TONG;
 
-        /// <summary>Ba hỏa pháo (tEmplacementPos, position.lua 256–260): [0] giữa (1765,3376), [1] bên Tống (1668,3457), [2] bên Liêu (1839,3449)</summary>
-        public static readonly Pt[] CANNON_AT = { new Pt(179.5, 164.5), new Pt(173.5, 224.5), new Pt(228.5, 164.5) };
+        /// <summary>
+        /// Ba hỏa pháo (tEmplacementPos, position.lua 256–260: giữa, bên Tống, bên Liêu), đặt lại trên jx6006 [Đ]: [0] phía đông, cách chỗ đứng
+        /// hai phe cùng 72 ô đường đi, cách thôn giữa 54 ô (ngoài tầm bắn), thành chỗ tranh thứ hai như khẩu giữa của jx884; [1] bên Tống, [2] bên
+        /// Liêu là điểm đối xứng của nó, mỗi khẩu cách chỗ đứng phe mình 28 ô đường đi
+        /// </summary>
+        public static readonly Pt[] CANNON_AT = { new Pt(202.5, 150.5), new Pt(152.5, 116.5), new Pt(146.5, 190.5) };
         /// <summary>
         /// Tầm bắn (ô): 80 đơn vị cho khẩu giữa, 60 cho hai khẩu bên (EMPLACEMENT0RANGE…, mainbattle_head.lua 105–107, đo bằng BT_GetDistance trên
-        /// tọa độ CreateNpc); một đơn vị đó bằng khoảng 0,47 ô jx884
+        /// tọa độ CreateNpc); một đơn vị đó bằng khoảng 0,47 ô (jx884 và jx6006 cùng cỡ ô)
         /// </summary>
         public static readonly double[] CANNON_R = { 37.6, 28.2, 28.2 };
         /// <summary>Pháo bắn mỗi 10 giây (INTERVAL_TIME = 10 × 18 khung, mission_head.lua 103)</summary>

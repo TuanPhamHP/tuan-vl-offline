@@ -42,7 +42,7 @@ namespace LacKiem.Tests
         {
             var g = Ready(); string back = g.Map.Def.Id;
             Assert.IsTrue(g.EnterBattle());
-            Assert.AreEqual(ChienTruong.MAP, g.Map.Def.Id);
+            Assert.AreEqual(ChienTruong.FIELD, g.Map.Def.Id);
             Assert.AreEqual(ChienTruong.ALLY_N, g.Allies.Count, "phe mình phải có 19 bot");
             Assert.AreEqual(ChienTruong.FOE_N, g.Mobs.Count(m => m.Kind == "bf"), "phe địch phải có 25 bot");
             Assert.AreEqual(ChienTruong.DAILY - 1, g.BattleTurns(), "vào trận phải mất một lượt");
@@ -93,7 +93,7 @@ namespace LacKiem.Tests
             for (int i = 0; i < ChienTruong.DAILY; i++)
             {
                 Assert.IsTrue(g.EnterBattle(), "trận thứ " + (i + 1));
-                g.LeaveBattle(); Assert.IsNull(g.Bf); Assert.AreNotEqual(ChienTruong.MAP, g.Map.Def.Id);
+                g.LeaveBattle(); Assert.IsNull(g.Bf); Assert.AreNotEqual(ChienTruong.FIELD, g.Map.Def.Id);
             }
             StringAssert.Contains("đủ 3 trận", g.BattleWhy());
             // Sang ngày mới (giờ Việt Nam) thì đủ lại lượt

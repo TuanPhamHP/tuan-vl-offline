@@ -1421,7 +1421,8 @@ namespace LacKiem.Runtime
                 // Tranh toàn map chụp từ cảnh thật; chưa chụp được thì dùng ảnh tô màu theo ô
                 var ov = app?.View?.Overview() as RenderTexture; mmOv = ov != null;
                 mmInner.style.backgroundImage = ov != null ? new StyleBackground(Background.FromRenderTexture(ov)) : new StyleBackground(MapPanel.Tex(m));
-                mmName.text = m.Def.Name;
+                // Nhạn Môn Quan đánh trên bản đồ Thiên Môn Trận: bản đồ nhỏ vẫn ghi tên trận
+                mmName.text = g.Bf != null && g.Bf.Tmt == null && g.Bf.Qhc == null && m.Def.Id == ChienTruong.FIELD ? World.MAP[ChienTruong.MAP]?.Name ?? m.Def.Name : m.Def.Name;
                 mmLast = new Vector2(-1e6f, 0);
             }
             // Map JX2 nạp tranh toàn map sau khi vào map: chưa có thì hỏi lại mỗi khung tới khi có

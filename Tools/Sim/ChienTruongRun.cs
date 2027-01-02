@@ -6,6 +6,7 @@
 //   dotnet run -c Release --project Tools/Sim -- ct [số trận] [số trận ghi diễn biến]
 //   LK_CT_OUT=<thư mục>  ghi bảng (bang.md) và diễn biến (dien-bien-*.txt)
 //   LK_CT_ME=vodang:daogia  nhân vật người chơi; LK_CT_LVL=60
+//   LK_CT_SIDE=lieu  người chơi đứng phe Liêu (mặc định phe Tống), để so hai phe trên cùng bản đồ
 //   LK_CT_TMT=1  đo Thiên Môn Trận (Game.ThienMonTran.cs: 15 bot phe ta, 16 bot phe kia, tối đa 40 phút, cấp ít nhất 70) thay Nhạn Môn Quan;
 //                cột "Hết lúc" là giây giao chiến khi một phe đủ 1.000 điểm, diễn biến ghi chủ bốn trận nhãn
 //
@@ -84,7 +85,7 @@ namespace LacKiem.Tools.SimRun
 
         static Battle One(string sect, string branch, double lvl, int seed, bool timeline)
         {
-            var c = Chars.SimChar("Chiến binh thử", BotConfig.DefaultBot(), "tho"); c.Lvl = 30; c.Side = Points.SIDE_TONG;
+            var c = Chars.SimChar("Chiến binh thử", BotConfig.DefaultBot(), "tho"); c.Lvl = 30; c.Side = Environment.GetEnvironmentVariable("LK_CT_SIDE") == "lieu" ? Points.SIDE_LIEU : Points.SIDE_TONG;
             var g = new Game(c, seed); g.Refresh();
             if (!g.TestBoost(sect, branch)) { Console.Error.WriteLine($"không đổi được sang {sect}/{branch}"); return null; }
             c.Lvl = lvl; c.Pots["hp"][3] = 99; if (c.Pots["mp"] != null) c.Pots["mp"][3] = 99; c.Bot.AutoQuest = false; c.Bot.SideQuests = false; c.Bot.SectJobs = false; c.Bot.DvJobs = false;

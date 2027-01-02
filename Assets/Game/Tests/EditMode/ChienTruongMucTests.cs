@@ -132,12 +132,16 @@ namespace LacKiem.Tests
             Assert.AreEqual(150000000, ms.A.St.HpMax, 1e-6);
             Assert.IsTrue(g.BfRoadOpen(b.Foe), "Tướng quân ra thì ngự đạo phe đó mở");
             // Người chơi hạ Nguyên soái (tới sát, còn 1 máu, người chơi tạm bất tử); trận hết ngay trong nhịp hạ hay nhịp sau
-            bool won = false; var p = g.Player; ms.A.Hp = 1;
+            // Né của Nguyên soái bằng 0 như PlayerKill (luật trúng trượt 29/12/2026): hậu doanh địch ngay cạnh, trượt vài đòn là bị khống chế hết giờ
+            bool won = false; var p = g.Player; ms.A.Hp = 1; ms.A.St.DodgeR = 0;
             var at = PathFind.NearestFree(g.Map, new Pt(ms.A.X + 0.9, ms.A.Y)) ?? new Pt(ms.A.X, ms.A.Y); p.X = p.Px = at.X; p.Y = p.Py = at.Y; p.Path = new List<Pt>();
             g.Attack(ms.A.Id);
             for (int i = 0; i < 6 / DT && g.Bf != null; i++)
             {
                 if (g.Order == null) g.Attack(ms.A.Id);
+                // Bot phe địch đứng trong hậu doanh của chúng (vùng hòa bình, không đánh được): Nguyên soái chỉ cách hậu doanh địch 10 ô đường đi,
+                // bot vừa dậy khống chế người chơi liên tục thì không xét được luật hạ Nguyên soái thắng ngay
+                foreach (var f in g.Mobs.Where(m => m.Kind == "bf").ToList()) { var cp = ChienTruong.CampOf(b.Foe); f.X = f.Px = cp.X; f.Y = f.Py = cp.Y; f.Path = new List<Pt>(); }
                 ms.A.Hp = Math.Min(ms.A.Hp, 1); g.Tick(DT);
                 foreach (var e in g.Events) if (e is LogEvent l && l.Text.StartsWith("Chiến trường kết thúc", StringComparison.Ordinal)) won = l.Text.Contains("thắng");
                 g.Events.Clear();
@@ -192,9 +196,15 @@ namespace LacKiem.Tests
             Run(g, 2);
             var cmd = g.BfCmdOf(true); Assert.AreEqual("danh_tuong", cmd.Kind, "tướng địch ra thì chỉ huy phe ta ra lệnh dồn đánh tướng");
             Assert.AreEqual(gen.Id, cmd.Target);
-            Run(g, 25);
-            var alive = bots.Where(a => a.Hp > 0).ToList();
-            if (gen.Hp > 0) Assert.Less(alive.Average(a => Dist(a, gen.X, gen.Y)), d0 - 5, "bot phải kéo về phía tướng địch");
+            // Đo lúc gần nhất trong 25 giây: đường tới tướng có thể qua chỗ phe địch đông hơn đang giữ, bot gục rồi dậy ở hậu doanh nên đo cuối
+            // cửa sổ thì không còn thấy đã kéo tới
+            double best = double.MaxValue;
+            for (int i = 0; i < 25 && gen.Hp > 0; i++)
+            {
+                Run(g, 1); var alive = bots.Where(a => a.Hp > 0).ToList();
+                if (alive.Count > 0) best = Math.Min(best, alive.Average(a => Dist(a, gen.X, gen.Y)));
+            }
+            if (gen.Hp > 0) Assert.Less(best, d0 - 5, "bot phải kéo về phía tướng địch");
         }
 
         [Test]
@@ -204,7 +214,8 @@ namespace LacKiem.Tests
             var g = Fight(); var al = g.Allies.First(a => g.PkMindOf(a) != null);
             Run(g, 30); Out(g);
             al.Hp = 0; g.Tick(DT); g.Events.Clear();
-            Run(g, ChienTruong.REVIVE + 0.5);
+            // Xét ngay nhịp vừa dậy: người rút về hồi đầy rồi đi ra làm số người trong hậu doanh đổi liên tục, đo trễ thì không còn khớp lúc bot quyết
+            for (int i = 0; i < (ChienTruong.REVIVE + 1) / DT && al.Hp <= 0; i++) Run(g, DT);
             Assert.Greater(al.Hp, 0, "đã hồi sinh");
             var cp = ChienTruong.CampOf(g.Bf.Side);
             // Người đã hồi đầy trong hậu doanh, kể cả người chơi đứng ở đó (BfGather đếm như vậy)
