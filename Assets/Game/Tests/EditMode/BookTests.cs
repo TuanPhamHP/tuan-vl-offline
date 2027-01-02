@@ -71,9 +71,10 @@ namespace LacKiem.Tests
         [Test]
         public void ToaThienTheoMacDinhEngine()
         {
-            // Engine 182 và 47 khung mỗi điểm; chủ dự án 30/12/2026 giảm thời gian luyện còn một nửa rồi giảm thêm 40% (MEDITATE_K = 0,3)
-            Assert.AreEqual(0.3, Jx2Books.MEDITATE_K);
-            Assert.AreEqual(182.0 / 18 * 0.3, Jx2Books.SecPerPoint(1), 1e-9); Assert.AreEqual(47.0 / 18 * 0.3, Jx2Books.SecPerPoint(4), 1e-9);
+            // Engine 182 và 47 khung mỗi điểm; chủ dự án 30/12/2026 giảm thời gian luyện còn một nửa rồi giảm thêm 40% (0,3), 02/01/2027 tăng tốc
+            // độ thêm 30% (MEDITATE_K = 0,3 / 1,3)
+            Assert.AreEqual(0.3 / 1.3, Jx2Books.MEDITATE_K, 1e-12);
+            Assert.AreEqual(182.0 / 18 * 0.3 / 1.3, Jx2Books.SecPerPoint(1), 1e-9); Assert.AreEqual(47.0 / 18 * 0.3 / 1.3, Jx2Books.SecPerPoint(4), 1e-9);
             var g = Test("vodang", "daogia"); var c = g.C;
             var b = g.GainBook(17); Assert.IsNotNull(b);
             Assert.IsTrue(g.BookEquip(b.Id)); Assert.AreSame(b, g.BookWorn);
@@ -81,7 +82,7 @@ namespace LacKiem.Tests
             c.TuVi = 500; Assert.IsTrue(g.Meditate(true));
             // Thời gian đo nhân theo MEDITATE_K để số điểm giữ nguyên khi đổi hệ số
             for (int i = 0; i < 96 * Jx2Books.MEDITATE_K / DT; i++) { g.Tick(DT); g.Events.Clear(); }
-            Assert.AreEqual(9, b.Pts + (b.Lvl - 1) * 100, 1e-9, "khoảng 3 giây một điểm ở ×1");
+            Assert.AreEqual(9, b.Pts + (b.Lvl - 1) * 100, 1e-9, "khoảng 2,3 giây một điểm ở ×1");
             Assert.AreEqual(491, c.TuVi, 1e-9);
             // Đại Nhân sâm: nhanh gấp 4, giây nhân sâm chỉ trừ khi đang ngồi
             g.Meditate(false); c.SamDai = Jx2Books.SAM_SEC; double p0 = b.Pts + (b.Lvl - 1) * 100; Assert.IsTrue(g.Meditate(true));
