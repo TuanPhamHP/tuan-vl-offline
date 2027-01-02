@@ -679,6 +679,26 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void MaiDoVo()
+        {
+            // Ma Đao Thạch với vũ khí [Vô]: khoảng mài và lần mài theo mẫu nhân VO_K (Items.KnifeBase), không rơi về lực công của món thường cùng mẫu
+            Need();
+            var g = Hero(); var c = g.C; c.LsT = 100000; c.Money = 1e12; g.CombatT = 99;
+            string id = BatQuai.PHOI_VO.First(x => Jx2Items.Get(BatQuai.PhoiTpl(x, c.Gender))?.Slot == "weapon");
+            var w = Phoi(g, id); var t = Jx2Items.Get(w.T); Assert.IsTrue(BatQuai.IsVo(w)); Assert.Greater(t.PMax, 0);
+            var rg = Game.KnifeRange(w).Value; var s = Items.Jx2Of(w);
+            Assert.That(s.PMin, Is.InRange(rg.Lo.PMin, rg.Hi.PMin)); Assert.That(s.PMax, Is.InRange(rg.Lo.PMax, rg.Hi.PMax));
+            Assert.Greater(rg.Hi.PMax, Items.KnifeSpan(t.PMax).Hi, "cao nhất của đồ [Vô] trên mức món thường");
+            var sp = Items.KnifeSpan(System.Math.Round(t.PMax * BatQuai.VO_K));
+            Give(g, MonPhoBan.MDT_1, 50, true);
+            for (int i = 0; i < 20; i++)
+            {
+                Assert.IsTrue(g.Knife(w), g.KnifeWhy(w));
+                Assert.That(w.PMax, Is.InRange(sp.Lo, sp.Hi)); Assert.LessOrEqual(w.PMin, w.PMax); Assert.IsTrue(BatQuai.IsVo(w));
+            }
+        }
+
+        [Test]
         public void DoVo()
         {
             // Đồ [Vô] và viên cấp 8 (chủ dự án chốt 02/01/2027)

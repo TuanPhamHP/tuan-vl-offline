@@ -246,15 +246,20 @@ namespace LacKiem.Sim
             return (Math.Max(1, Math.Floor(xa - xa * ea / 100)), Math.Max(1, Math.Floor(xb - xb * eb / 100 + nb - 1)));
         }
         /// <summary>
+        /// Đầu lực công v của bảng mẫu tính cho món it khi mài: đồ Bát Quái [Vô] nhân BatQuai.VO_K như lúc mua (Game.BqPhoi), không thì mài làm
+        /// mất phần tăng của đồ [Vô]; món khác giữ nguyên v
+        /// </summary>
+        public static double KnifeBase(Item it, double v) => v > 0 && BatQuai.IsVo(it) ? Math.Round(v * BatQuai.VO_K) : v;
+        /// <summary>
         /// Mài vũ khí: gieo lại bốn đầu lực công gốc PMin, PMax, MMin, MMax từ bảng mẫu t, mỗi đầu độc lập (KnifeRoll); đầu bằng 0 của mẫu giữ
-        /// nguyên số trên món; sau đó min không vượt max như engine. Không đụng cường hóa, dòng thuộc tính, khóa hay trường nào khác
+        /// nguyên số trên món; đồ [Vô] lấy mẫu nhân VO_K (KnifeBase); sau đó min không vượt max như engine. Không đụng cường hóa, dòng thuộc tính, khóa hay trường nào khác
         /// </summary>
         public static void KnifeReroll(Item it, ItemTpl t, Rng r)
         {
-            if (t.PMin > 0) it.PMin = KnifeRoll(r, t.PMin, out _);
-            if (t.PMax > 0) it.PMax = KnifeRoll(r, t.PMax, out _);
-            if (t.MMin > 0) it.MMin = KnifeRoll(r, t.MMin, out _);
-            if (t.MMax > 0) it.MMax = KnifeRoll(r, t.MMax, out _);
+            if (t.PMin > 0) it.PMin = KnifeRoll(r, KnifeBase(it, t.PMin), out _);
+            if (t.PMax > 0) it.PMax = KnifeRoll(r, KnifeBase(it, t.PMax), out _);
+            if (t.MMin > 0) it.MMin = KnifeRoll(r, KnifeBase(it, t.MMin), out _);
+            if (t.MMax > 0) it.MMax = KnifeRoll(r, KnifeBase(it, t.MMax), out _);
             if (it.PMax > 0 && it.PMin > it.PMax) it.PMin = it.PMax;
             if (it.MMax > 0 && it.MMin > it.MMax) it.MMin = it.MMax;
         }

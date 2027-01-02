@@ -240,14 +240,14 @@ namespace LacKiem.Sim
         }
         /// <summary>
         /// Lực công (đã cường hóa, như Items.Jx2Of) thấp nhất và cao nhất mà lần mài tới có thể ra cho vũ khí w, theo bảng mẫu; null khi không phải
-        /// vũ khí có mẫu JX2. Cao nhất là chuỗi LOC_KNIFE_STONE_WEAPON_ATK của client
+        /// vũ khí có mẫu JX2; đồ [Vô] tính theo mẫu nhân VO_K như lần mài (Items.KnifeBase). Cao nhất là chuỗi LOC_KNIFE_STONE_WEAPON_ATK của client
         /// </summary>
         public static (Items.Jx2Stat Lo, Items.Jx2Stat Hi)? KnifeRange(Item w)
         {
             var t = w == null ? null : Jx2Items.Get(w.T); if (t == null || w.Slot != "weapon") return null;
             Items.Jx2Stat At(bool hi)
             {
-                double S(double v, double cur) => v > 0 ? (hi ? Items.KnifeSpan(v).Hi : Items.KnifeSpan(v).Lo) : cur;
+                double S(double v, double cur) { if (!(v > 0)) return cur; var sp = Items.KnifeSpan(Items.KnifeBase(w, v)); return hi ? sp.Hi : sp.Lo; }
                 var x = new Item { Slot = "weapon", Plus = w.Plus, PMin = S(t.PMin, w.PMin), PMax = S(t.PMax, w.PMax), MMin = S(t.MMin, w.MMin), MMax = S(t.MMax, w.MMax) };
                 if (x.PMax > 0 && x.PMin > x.PMax) x.PMin = x.PMax;
                 if (x.MMax > 0 && x.MMin > x.MMax) x.MMin = x.MMax;
