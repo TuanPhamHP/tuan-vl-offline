@@ -47,11 +47,13 @@ namespace LacKiem.Tests
         [Test]
         public void BotTrungSinhKhiDuCap()
         {
-            var g = NewGame(); var b = g.C.Gh.Bots.First(x => !(x.Quit > 0)); b.Lvl = Bots.LVL_MAX - 0.001; double rb = b.Rebirth;
+            var g = NewGame(); var b = g.C.Gh.Bots.First(x => !(x.Quit > 0)); double rb = b.Rebirth;
+            // Cấp trùng sinh như người chơi: lần đầu 115, mỗi lần sau thêm 1 (bot gieo trùng sinh 1..3 nên cần 116..118)
+            Assert.Less(Economy.RebirthLevel(rb), Bots.LVL_MAX); b.Lvl = Economy.RebirthLevel(rb) - 0.001;
             var c = SaveFile.Parse(SaveFile.Serialize(g.C), AT21); c.Epoch = AT21 + 72 * H;
             var g2 = new Game(c, 3) { GhOn = true }; Run(g2, 0.1);
             var b2 = g2.C.Gh.Bots.First(x => x.Id == b.Id);
-            Assert.AreEqual(rb + 1, b2.Rebirth, "tới cấp tối đa thì trùng sinh"); Assert.Less(b2.Lvl, Bots.LVL_MAX, "về cấp thấp rồi lên lại");
+            Assert.AreEqual(rb + 1, b2.Rebirth, "tới cấp trùng sinh thì trùng sinh"); Assert.Less(b2.Lvl, Economy.RebirthLevel(rb), "về cấp thấp rồi lên lại");
         }
 
         [Test]

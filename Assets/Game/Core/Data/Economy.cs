@@ -189,7 +189,10 @@ namespace LacKiem.Data
         }
 
         /* ---------- Nhóm C: trùng sinh ---------- */
-        public const double REBIRTH_LEVEL = 125, REBIRTH_START = 10;
+        /// <summary>REBIRTH_LEVEL là cấp trùng sinh cao nhất; lần đầu trùng sinh ở REBIRTH_FIRST (chủ dự án chốt 02/01/2027)</summary>
+        public const double REBIRTH_LEVEL = 125, REBIRTH_START = 10, REBIRTH_FIRST = 115;
+        /// <summary>Cấp cần để trùng sinh khi đã trùng sinh `n` lần: lần đầu cấp 115, mỗi lần sau thêm 1 cấp, tối đa 125</summary>
+        public static double RebirthLevel(double n) => Math.Min(REBIRTH_LEVEL, REBIRTH_FIRST + Math.Max(0, n));
         /// <summary>`n` là số lần đã trùng sinh</summary>
         public static RebirthCostDef RebirthCost(double n) => new RebirthCostDef { Money = Vang(2 * JsMath.Pow(n + 1, 2)), LsT = n >= 1 ? 10 * n : 0, Core = n + 1 };
 

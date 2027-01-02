@@ -23,9 +23,13 @@ namespace LacKiem.Tests
             Assert.IsFalse(g.Rebirth(), "cho trùng sinh khi chưa đủ cấp");
 
             // Lần 1: về cấp 10, điểm tiềm năng theo bảng JX2 cấp 2 tới 10 (8 × 3 + 4 = 28, docs/thiet-ke/van-suc.md mục 7), trừ đúng chi phí
-            c.Lvl = 125; c.Money = Economy.Vang(3); c.Mats["loiLuanHoi"] = 1; c.Skills["jx136"] = 4;
-            var k0 = Economy.RebirthCost(0);
+            // Cấp trùng sinh (chủ dự án chốt 02/01/2027): lần đầu 115, mỗi lần sau thêm 1, tối đa 125
+            Assert.IsTrue(Economy.RebirthLevel(0) == 115 && Economy.RebirthLevel(1) == 116 && Economy.RebirthLevel(10) == 125 && Economy.RebirthLevel(40) == 125, "cấp trùng sinh sai");
+            c.Lvl = 114; c.Money = Economy.Vang(3); c.Mats["loiLuanHoi"] = 1; c.Skills["jx136"] = 4;
+            Assert.IsFalse(g.CanRebirth(), "lần 1 cần cấp 115");
+            c.Lvl = 115; var k0 = Economy.RebirthCost(0); var tlc = Shops.MatKey(ChuyenPhai.TLC, true);
             Assert.IsTrue(g.Rebirth(), "không trùng sinh được lần 1");
+            Assert.AreEqual(1, c.Mats[tlc], "mỗi lần trùng sinh nhận 1 Tu Luyện Châu khóa");
             Assert.IsTrue(c.Rebirth == 1 && c.Lvl == 10 && c.Xp == 0, $"sau lần 1: rebirth {c.Rebirth}, cấp {c.Lvl}");
             Assert.AreEqual(28 + 10 + 15, c.AttrPts, "điểm sau lần 1 (gồm 10 điểm thưởng trùng sinh, 15 điểm khởi đầu khi gốc về 1)");
             Assert.IsTrue(c.Money == Economy.Vang(3) - k0.Money && c.Mats["loiLuanHoi"] == 0, "trừ sai chi phí lần 1");
@@ -34,8 +38,11 @@ namespace LacKiem.Tests
             // Lần 2: cấp 2 tới 10 mỗi cấp thêm 1 điểm (37), thưởng 20 điểm; cần 8 vàng, 10 linh thạch thường, 2 Lõi
             var k1 = Economy.RebirthCost(1);
             Assert.IsTrue(k1.Money == Economy.Vang(8) && k1.LsT == 10 && k1.Core == 2, "chi phí lần 2 sai");
-            c.Lvl = 125; c.Money = Economy.Vang(8); c.LsT = 10; c.Mats["loiLuanHoi"] = 2;
+            c.Lvl = 115; c.Money = Economy.Vang(8); c.LsT = 10; c.Mats["loiLuanHoi"] = 2;
+            Assert.IsFalse(g.CanRebirth(), "lần 2 cần cấp 116");
+            c.Lvl = 116;
             Assert.IsTrue(g.Rebirth(), "không trùng sinh được lần 2");
+            Assert.AreEqual(2, c.Mats[tlc], "lần 2 nhận thêm 1 Tu Luyện Châu");
             Assert.AreEqual(37 + 20 + 15, c.AttrPts, "điểm sau lần 2");
 
             // Lên cấp 11 sau trùng sinh lần 2: 4 điểm gốc cộng 1

@@ -210,7 +210,7 @@ Chủ dự án giao 02/01/2027: mọi bot trong hay ngoài chiến trường có
 **Vòng 1, khuôn dựng chung, trùng sinh và phe riêng:**
 - `GhBot` thêm `Rebirth` và `Side` (trường tùy chọn, không đổi `SAVE_V`). Hồ sơ mới lấy số lần trùng sinh của người chơi lệch −1 tới +1 cố định theo bot (`GiangHo.RB_LO`, `RB_HI`), không âm; thế giới cũ gieo một lần khi nạp (cờ `gh_ts_phe`).
 - Phe cố định `GiangHo.SideOf`: xếp 100 hồ sơ theo băm id, nửa đầu Tống, nửa sau Liêu.
-- Bot lên tới cấp 125 thì trùng sinh về cấp 10 như người chơi, cả lúc chạy bù; tốc lên cấp chia `World.RebirthXpK` theo số lần trùng sinh như kinh nghiệm của người chơi.
+- Bot lên tới cấp trùng sinh như người chơi (`Economy.RebirthLevel`: lần đầu 115, mỗi lần sau thêm 1, tối đa 125) thì trùng sinh về cấp 10, cả lúc chạy bù; tốc lên cấp chia `World.RebirthXpK` theo số lần trùng sinh như kinh nghiệm của người chơi.
 - Chiến trường, Thiên Môn Trận khi đã có thế giới giang hồ: đồng đội lấy từ bot cùng phe người chơi, địch từ phe kia; bot mang cấp, trùng sinh riêng; ưu tiên bot đủ cấp vào trận (40, Thiên Môn Trận 70) và đang không bỏ game, thiếu thì lấy bot cùng phe đã bái sư. Chưa có thế giới giang hồ thì như cũ (xáo, cấp theo dải của người chơi). Quần Hùng cũng mang cấp, trùng sinh riêng, bot đủ cấp lên đài trước.
 - Bot vào đội (mời, nhóm bot giang hồ) dùng cùng nhân vật đầy đủ như lúc hiện thân (`GhFighter`), không yếu đi như bản dựng cũ; lực chiến trên bảng xếp hạng tính bằng đúng nhân vật đó.
 - Cường hóa quỹ giang hồ đã nâng (`GhBot.Plus`) cộng thêm trên mức cường hóa của hạng, tối đa +20 (trước đó chỉ giữ khi cao hơn mức của hạng nên bot hạng cao nhất được nâng mà không mạnh lên).

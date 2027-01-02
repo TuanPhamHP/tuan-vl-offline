@@ -84,10 +84,12 @@ Trùng sinh không giới hạn nghĩa là chỉ số tăng mãi. Muốn game kh
 
 Điều kiện trùng sinh:
 
-- Đạt cấp 125.
+- Đạt cấp trùng sinh (chủ dự án chốt 02/01/2027): lần đầu cấp 115, mỗi lần sau cần thêm 1 cấp, từ lần thứ 11 trở đi luôn là cấp 125 (`Economy.RebirthLevel`). Bot giang hồ trùng sinh theo cùng mốc này.
 - Chi phí tăng theo số lần đã trùng sinh (nhóm C trong [kinh-te.md](kinh-te.md)): `2 × (n + 1)²` vàng, `10 × n` linh thạch thường (từ lần thứ 2), và `n + 1` Lõi Luân Hồi.
 - Lõi Luân Hồi rơi ngẫu nhiên từ boss cấp 100 trở lên (khoảng 3% mỗi lần hạ), tỉ lệ cao hơn ở Boss Hoàng Kim và boss thế giới.
 - Gặp NPC Trùng Sinh trong trấn.
+
+Mỗi lần trùng sinh nhận một Tu Luyện Châu khóa để chuyển môn phái (chủ dự án chốt 02/01/2027, xem [chuyen-phai.md](chuyen-phai.md)).
 
 Nhịp lên cấp (chủ dự án chốt: khó hơn mức 100 và 60 giờ khoảng 30%): lần đầu từ cấp 1 lên 125 khoảng 130 giờ auto; mỗi lần trùng sinh từ cấp 10 lên 125 khoảng 78 giờ, chưa tính thời gian săn Lõi Luân Hồi. Giữ nhịp cấp 1 đến 60 gần như hiện tại để người mới không nản, độ khó dồn vào đoạn sau cấp 60. Chỉnh bằng sim.
 

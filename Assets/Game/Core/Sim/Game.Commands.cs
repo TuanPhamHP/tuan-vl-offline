@@ -197,8 +197,8 @@ namespace LacKiem.Sim
         public double ReviveCost() => Dungeon != null ? 0 : Economy.ReviveCost(C.Daily.Deaths); // trong phó bản hồi sinh tại chỗ miễn phí
 
         /** Đủ điều kiện trùng sinh: cấp, tiền, linh thạch thường, Lõi Luân Hồi. Xem docs/thiet-ke/vo-cong.md mục 3 */
-        public bool CanRebirth() { var c = C; var k = Economy.RebirthCost(c.Rebirth); return c.Lvl >= Economy.REBIRTH_LEVEL && c.Money >= k.Money && c.LsT >= k.LsT && c.Mats["loiLuanHoi"] >= k.Core; }
-        /** Trùng sinh: về cấp 10, tiềm năng trả lại theo công thức mới; giữ võ công, đồ, tiền, nhiệm vụ */
+        public bool CanRebirth() { var c = C; var k = Economy.RebirthCost(c.Rebirth); return c.Lvl >= Economy.RebirthLevel(c.Rebirth) && c.Money >= k.Money && c.LsT >= k.LsT && c.Mats["loiLuanHoi"] >= k.Core; }
+        /** Trùng sinh: về cấp 10, tiềm năng trả lại theo công thức mới, nhận một Tu Luyện Châu khóa; giữ võ công, đồ, tiền, nhiệm vụ */
         public bool Rebirth()
         {
             var c = C; if (Dead || !Near("rebirth") || !CanRebirth()) return false;
@@ -210,6 +210,9 @@ namespace LacKiem.Sim
             if (rh != null && GainMountTimed(rh, MountRules.REBIRTH_HORSE_DAYS * 86400)) Log("Nhận thú cưỡi " + Mounts.Get(rh).Name + " (" + Js.Grp(MountRules.REBIRTH_HORSE_DAYS) + " ngày).", "good");
             // Ngoại trang chuyển sinh (define_reborn.lua g_tbRebornCoats): bộ của tầng min(n, 10) theo hướng đã chọn (Game.ChuyenSinhTrang.cs)
             CsOnRebirth();
+            // Mỗi lần trùng sinh tặng một Tu Luyện Châu khóa để chuyển môn phái (chủ dự án chốt 02/01/2027)
+            var tk = Shops.MatKey(ChuyenPhai.TLC, true); c.Mats[tk] = Math.Max(0, c.Mats[tk]) + 1;
+            Log("Nhận 1 " + ItemLooks.Goods(ChuyenPhai.TLC).Name + ", dùng trong Túi đồ để chuyển môn phái.", "good");
             Emit(new RebirthEvent { N = c.Rebirth }); Log("Trùng sinh lần " + Js.Grp(c.Rebirth) + ". Về cấp " + Js.Grp(Economy.REBIRTH_START) + ", có " + Js.Grp(c.AttrPts) + " điểm tiềm năng; lên cấp nhận điểm theo bảng chuyển sinh " + Js.Grp(Math.Min(5, c.Rebirth)) + " của JX2.", "good");
             Rev++; return true;
         }

@@ -8,7 +8,7 @@ JX2 không có vật phẩm chuyển phái riêng. Server KSG có hệ Phụ Tu 
 
 ## 2. Luật trong game
 
-- **Tu Luyện Châu** (`ChuyenPhai.TLC`): đổi ở Sứ giả môn phái (7 thành) bằng 3 Thiên Môn Kim Lệnh, 3 Thiên Cang Lệnh, 3 Hoàng Kim Đại Hồng Bao (đầy), 3 Nữ Oa Tinh Thạch (`ChuyenPhai.COST`, `Game.CpBuy`); vật đổi trừ phần khóa trước, món nhận luôn khóa như server.
+- **Tu Luyện Châu** (`ChuyenPhai.TLC`): đổi ở Sứ giả môn phái (7 thành) bằng 3 Thiên Môn Kim Lệnh, 3 Thiên Cang Lệnh, 3 Hoàng Kim Đại Hồng Bao (đầy), 3 Nữ Oa Tinh Thạch (`ChuyenPhai.COST`, `Game.CpBuy`); vật đổi trừ phần khóa trước, món nhận luôn khóa như server. Ngoài ra mỗi lần trùng sinh tặng một Tu Luyện Châu khóa (chủ dự án chốt 02/01/2027, `Game.Rebirth`).
 - **Dùng** (`Game.CpChange`, `CpWhy`; thẻ món trong Túi đồ): chọn một phái, nhánh trong `Game.CpTargets` (phái bái sư được, đúng giới tính, mọi nhánh trừ nhánh đang theo, kể cả nhánh khác cùng phái). Điều kiện: đã trùng sinh ít nhất 1 lần (`REBIRTH_MIN`), đã nhập môn, không thử võ công, không trọng thương, không trong phó bản, chiến trường hay trạng thái chiến đấu, hành trang đủ ô cho mọi trang bị đang mặc.
 - **Khi chuyển**, tốn một Tu Luyện Châu:
   - mọi trang bị đang mặc trừ ngoại trang về hành trang (chủ dự án: cởi hết; server chỉ bắt tháo vũ khí và đồ khác hệ phái);

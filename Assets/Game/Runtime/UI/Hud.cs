@@ -1337,7 +1337,7 @@ namespace LacKiem.Runtime
                         // Trùng sinh và ngoại trang chuyển sinh (docs/thiet-ke/thoi-trang.md mục 15, vòng T6; ksgvn lib_reborn.lua): chọn hướng tu
                         // luyện (lần đầu miễn phí, đổi hướng tầng × 100 Xu), mỗi lần trùng sinh nhận bộ ngoại trang tầng min(n, 10), nhận lại 100 × tầng vàng
                         var rk = Economy.RebirthCost(c.Rebirth);
-                        sh.Task($"Trùng sinh lần {Fmt.Num(c.Rebirth + 1)}: cần cấp {Fmt.Num(Economy.REBIRTH_LEVEL)}, {Fmt.Money(rk.Money)}, {Fmt.Num(rk.LsT)} linh thạch, {Fmt.Num(rk.Core)} Lõi Luân Hồi. Về cấp {Fmt.Num(Economy.REBIRTH_START)}, giữ võ công, đồ, tiền.")
+                        sh.Task($"Trùng sinh lần {Fmt.Num(c.Rebirth + 1)}: cần cấp {Fmt.Num(Economy.RebirthLevel(c.Rebirth))}, {Fmt.Money(rk.Money)}, {Fmt.Num(rk.LsT)} linh thạch, {Fmt.Num(rk.Core)} Lõi Luân Hồi. Về cấp {Fmt.Num(Economy.REBIRTH_START)}, giữ võ công, đồ, tiền, nhận 1 Tu Luyện Châu.")
                             .Gold("Trùng sinh", () => { if (!g.Rebirth()) { npcSay = "Chưa đủ điều kiện trùng sinh."; npcBad = true; npcRev = -1; } }, g.CanRebirth());
                         int csT = g.CsTang, csR = g.CsRoute;
                         Say(csR == 0 ? "Chưa chọn hướng tu luyện. Chọn rồi thì mỗi lần trùng sinh nhận một bộ ngoại trang chuyển sinh theo hướng."

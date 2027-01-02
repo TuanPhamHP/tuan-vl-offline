@@ -157,14 +157,15 @@ namespace LacKiem.Sim
 
         /// <summary>
         /// Lên cấp, kiếm tiền sau chừng này giờ online (ví theo giá Chợ: GiangHo.WALLET_INCOME, WALLET_CAP). Kinh nghiệm mỗi cấp nhân
-        /// World.RebirthXpK theo số lần trùng sinh như người chơi nên bot trùng sinh nhiều lên chậm hơn; tới Bots.LVL_MAX thì trùng sinh về cấp
-        /// Economy.REBIRTH_START (chủ dự án chốt 02/01/2027, trùng sinh vô hạn như người chơi)
+        /// World.RebirthXpK theo số lần trùng sinh như người chơi nên bot trùng sinh nhiều lên chậm hơn; tới cấp trùng sinh như người chơi
+        /// (Economy.RebirthLevel: lần đầu 115, mỗi lần sau thêm 1, tối đa 125) thì trùng sinh về cấp Economy.REBIRTH_START (chủ dự án chốt
+        /// 02/01/2027, trùng sinh vô hạn như người chơi)
         /// </summary>
         static void GhGrow(GhLive g, double hours)
         {
             var d = g.Def; var s = g.S;
             s.Lvl = Math.Min(Bots.LVL_MAX, s.Lvl + GiangHo.LvlPerHour(s.Lvl) * GiangHo.LVL_SPEED * d.Rate * (0.6 + 0.8 * d.Grind) * hours / World.RebirthXpK(s.Rebirth));
-            if (s.Lvl >= Bots.LVL_MAX) { s.Rebirth++; s.Lvl = Economy.REBIRTH_START; }
+            if (s.Lvl >= Economy.RebirthLevel(s.Rebirth)) { s.Rebirth++; s.Lvl = Economy.REBIRTH_START; }
             double purse = GhSeedMoney(d, s.Lvl);
             if (s.Money < purse * GiangHo.WALLET_CAP) s.Money += Math.Floor(purse * GiangHo.WALLET_INCOME * hours);
         }
