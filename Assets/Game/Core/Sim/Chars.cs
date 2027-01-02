@@ -45,15 +45,16 @@ namespace LacKiem.Sim
         public const double SAVE_V = 34;
         /// <summary>
         /// Hành trang theo JX2 (chủ dự án chốt 23/12/2026): mỗi trang 5 × 6 = BAG_PAGE ô (ini update_c/4b7593bb hành trang, 0fd2045a mở rộng
-        /// hành trang). Có sẵn trang chính và trang mở rộng thứ nhất (BAG_BASE ô); trang mở rộng thứ hai (+BAG_EXT) mở bằng món
+        /// hành trang). Có sẵn bốn trang (BAG_BASE ô: trang chính, trang mở rộng thứ nhất, hai trang chủ dự án thêm ngày 02/01/2027); trang mở
+        /// rộng thứ hai (+BAG_EXT) mở bằng món
         /// Shops.BAG_EXT_ITEM, ghi ở Mats[K_BAG_EXT] (không đổi hình dạng save). Dược phẩm (mỗi loại mỗi phẩm cấp một ô) và món hàng (mỗi loại
         /// một ô) chiếm ô như JX2 (StackCells). Hỏi chỗ trống bằng BagFull, BagFree, đừng so c.Bag.Count với hằng.
         /// </summary>
-        public const int BAG_PAGE = 30, BAG_BASE = 60, BAG_EXT = 30;
+        public const int BAG_PAGE = 30, BAG_BASE = 120, BAG_EXT = 30;
         public const string K_BAG_EXT = "bag_ext";
         [Obsolete("Sức chứa theo từng nhân vật: dùng BagCap, BagFull, BagFree")]
         public const int BAG_MAX = BAG_BASE;
-        /// <summary>Số ô hành trang của nhân vật: 60, hoặc 90 khi đã mở trang mở rộng thứ hai</summary>
+        /// <summary>Số ô hành trang của nhân vật: 120, hoặc 150 khi đã mở trang mở rộng thứ hai</summary>
         public static int BagCap(Char c) => BAG_BASE + (c?.Mats != null && c.Mats[K_BAG_EXT] >= 1 ? BAG_EXT : 0);
         /// <summary>Số ô dược phẩm và món hàng đang chiếm (không cấp phát, gọi được mỗi nhịp)</summary>
         public static int StackCells(Char c)

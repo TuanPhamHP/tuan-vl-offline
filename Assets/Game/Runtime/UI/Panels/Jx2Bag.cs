@@ -50,7 +50,7 @@ namespace LacKiem.Runtime.UI
         }
 
         /// <summary>
-        /// Số tab túi: ba túi đủ sức chứa tối đa (cả túi còn khóa); số ô nhiều hơn sức chứa tối đa (món xếp chồng tràn) thì thêm túi cho
+        /// Số tab túi: đủ túi cho sức chứa tối đa (năm túi, cả túi còn khóa); số ô nhiều hơn sức chứa tối đa (món xếp chồng tràn) thì thêm túi cho
         /// thấy hết
         /// </summary>
         public static int Tabs(int n) => Math.Max((Chars.BAG_BASE + Chars.BAG_EXT) / Chars.BAG_PAGE, (n + Chars.BAG_PAGE - 1) / Chars.BAG_PAGE);

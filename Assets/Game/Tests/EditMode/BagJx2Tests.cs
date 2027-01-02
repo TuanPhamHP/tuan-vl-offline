@@ -1,4 +1,4 @@
-// Hành trang theo JX2 (chủ dự án 23/12/2026): 60 ô có sẵn, 90 khi dùng món mở rộng; dược phẩm, món hàng chiếm ô; tự động sắp xếp
+// Hành trang theo JX2 (chủ dự án 23/12/2026; thêm hai trang 02/01/2027): 120 ô có sẵn, 150 khi dùng món mở rộng; dược phẩm, món hàng chiếm ô; tự động sắp xếp
 using LacKiem.Bot;
 using LacKiem.Core;
 using LacKiem.Data;
@@ -17,15 +17,15 @@ namespace LacKiem.Tests
         }
 
         [Test]
-        public void SucChua60Va90()
+        public void SucChua120Va150()
         {
             var g = New(out var c);
-            Assert.AreEqual(60, Chars.BagCap(c));
+            Assert.AreEqual(120, Chars.BagCap(c));
             Assert.AreEqual(0, Chars.StackCells(c));
             c.Mats[Shops.BAG_EXT_ITEM] = 2;
             Assert.IsNull(g.UseGoodsWhy(Shops.BAG_EXT_ITEM));
             Assert.IsTrue(g.UseGoods(Shops.BAG_EXT_ITEM));
-            Assert.AreEqual(90, Chars.BagCap(c));
+            Assert.AreEqual(150, Chars.BagCap(c));
             Assert.IsNotNull(g.UseGoodsWhy(Shops.BAG_EXT_ITEM), "đã mở trang mở rộng thứ hai thì không dùng thêm được");
             Assert.AreEqual(1, c.Mats[Shops.BAG_EXT_ITEM], "dùng một món");
         }
@@ -43,7 +43,7 @@ namespace LacKiem.Tests
             Assert.AreEqual(Pouches.Owned(c.Mats).Count + 4, Chars.StackCells(c), "đếm khớp với danh sách ô của Túi đồ");
             // Đầy ô thì không nhận thêm trang bị
             while (!Chars.BagFull(c)) c.Bag.Add(new Item { Id = c.NextId++, Slot = "ring", Lvl = 1, Q = 0 });
-            Assert.AreEqual(55, c.Bag.Count, "60 ô trừ 5 ô dược phẩm, món hàng");
+            Assert.AreEqual(115, c.Bag.Count, "120 ô trừ 5 ô dược phẩm, món hàng");
             Assert.AreEqual(0, Chars.BagFree(c));
             var w = c.Equip["weapon"]; if (w != null) { g.Unequip("weapon"); Assert.AreSame(w, c.Equip["weapon"], "túi đầy thì không tháo đồ được"); }
         }

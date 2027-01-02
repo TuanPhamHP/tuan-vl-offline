@@ -11,7 +11,7 @@ namespace LacKiem.Runtime.UI
 {
     /// <summary>
     /// Túi đồ dựng đúng cửa sổ Hành trang của JX2 (chủ dự án 23/12/2026, Jx2Bag): lưới 5 × 6, hàng nút trên, tiền vàng, bạc, đồng; cột ba
-    /// tab túi dọc bên phải (30 ô mỗi túi, chủ dự án chốt 29/12/2026). Sức chứa 60 ô, 90 khi đã dùng món mở rộng (Chars.BagCap);
+    /// tab túi dọc bên phải (30 ô mỗi túi, chủ dự án chốt 29/12/2026). Sức chứa 120 ô, 150 khi đã dùng món mở rộng (Chars.BagCap);
     /// trang bị, dược phẩm, món hàng đều nằm trong ô như JX2. Cạnh cửa sổ là cột thẻ (Side): bấm một món thì hai thẻ so sánh (đang mặc | đồ
     /// mới) kèm nút Mặc, Bán, Phân giải; bình thuốc, món hàng thì thẻ có nút Uống, Dùng, Khảm. Ô Tách và Bày bán của JX2 thành hai ấn
     /// Phân giải hàng loạt và Bán hàng loạt (BulkBar): chạm để chọn nhiều món (phủ tối, dấu tích) rồi làm một lần. Màn hình đủ rộng thì

@@ -25,7 +25,17 @@ namespace LacKiem.Tests
                 // Mỗi dòng mặc được (loại vũ khí hoặc ô có trong Items.SLOTS, dòng dùng chung tính một lần) một chiếc, tối đa bằng số ô còn trống
                 int rows = ItemLooks.BASE_LOOKS.Where(kv => !string.IsNullOrEmpty(kv.Value?.Art)).Select(kv => kv.Value).Distinct().Count();
                 Assert.AreEqual(7 * 16 - 6, rows, "số dòng mặc được có tranh");
-                int art = System.Math.Min(rows, room);
+                // Dòng phát được: khóa t<bậc>_<loại vũ khí hoặc ô mặc được>, mỗi tranh một lần theo thứ tự bảng như TestKit (hành trang 120 ô từ
+                // 02/01/2027 nên không còn đầy trước khi hết dòng; trước đó số dòng tranh 106 lớn hơn số ô trống nên không lộ chỗ đếm lệch)
+                var seen = new System.Collections.Generic.HashSet<ItemLook>(); int wear = 0;
+                foreach (var kv in ItemLooks.BASE_LOOKS)
+                {
+                    if (string.IsNullOrEmpty(kv.Value?.Art)) continue;
+                    string rest = kv.Key.Substring(kv.Key.IndexOf('_') + 1);
+                    if (!Equipment.WEAPON_TYPES.Has(rest) && System.Array.IndexOf(Items.SLOTS, rest) < 0) continue;
+                    if (seen.Add(kv.Value)) wear++;
+                }
+                int art = System.Math.Min(wear, room);
                 Assert.AreEqual(art, n, "số món nhận được");
                 Assert.AreEqual(art, c.Bag.Count, "số món trong túi");
                 foreach (var it in c.Bag)
