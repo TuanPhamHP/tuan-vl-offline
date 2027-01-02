@@ -65,6 +65,8 @@ namespace LacKiem.Data
             // Tiểu Nhân Sâm 4, Đại Nhân Sâm 10 linh thạch (chủ dự án chốt 31/12/2026, thay giá xu Ngự Các JX2 30, 90 xu); Ngự Các khóa theo LSK_RATE
             // là 24, 60 linh thạch khóa
             ["tieu_nhan_sam"] = P(4, false, true), ["dai_nhan_sam"] = P(10, false, true),
+            // Tiêu Kiếp Tán 15 linh thạch (chủ dự án chốt 02/01/2027, thay giá xu Ngự Các JX2 100 xu); Ngự Các khóa theo LSK_RATE là 90 linh thạch khóa
+            [GiangHo.PK_PILL] = P(15),
             // Theo ảnh mẫu (xu × 2). Lõi Tái Thiết theo đan tẩy điểm 400 xu, Đá cường hóa bậc cao theo đá tinh luyện 30 xu
             ["tu_chan_yeu_quyet"] = P(12, false, true),
             ["vo_ngan_thuy"] = P(400, false, true), ["nu_oa_tinh_thach"] = P(1600, false, true),
@@ -151,7 +153,7 @@ namespace LacKiem.Data
         public static readonly string[] NGU_CAC_GOODS = Cat(new[]
         {
             Economy.PILL, Economy.PILL_DAI,
-            // Tiêu Kiếp Tán (JX2 2/0/141, Ngự Các mục Bảo Đường 100 xu): giảm 1 điểm PK
+            // Tiêu Kiếp Tán (JX2 2/0/141, Ngự Các mục Bảo Đường; giá 15 linh thạch ở PRICE): giảm 1 điểm PK
             GiangHo.PK_PILL,
             "hat_bo_de_binh_dan", "hat_ho_lo", "hat_bo_de_vang",
             "loi_luan_hoi",
@@ -253,7 +255,7 @@ namespace LacKiem.Data
         /// <summary>Giá xu ở Ngự Các JX2 của các món có trong bảng ib.txt (Đại Bạch Câu hoàn 2/1/1007, Lệnh bài mở rộng rương 2/1/50257, ngựa Bách Thú)</summary>
         static readonly JsMap<double> NGU_CAC_XU = new JsMap<double>
         {
-            [Economy.PILL_DAI] = 16, ["mo_rong_ruong"] = 1000, [GiangHo.PK_PILL] = 100,
+            [Economy.PILL_DAI] = 16, ["mo_rong_ruong"] = 1000,
             // Tiểu, Đại Nhân Sâm (30, 90 xu ở ib.txt) không lấy giá xu: chủ dự án đặt giá riêng ở PRICE (31/12/2026)
             ["tu_chan_yeu_quyet"] = 15, ["nu_oa_tinh_thach"] = 1000, ["vo_ngan_thuy"] = 400,
             ["ma15"] = 200, ["ma49"] = 200, ["ma50"] = 200, ["ma34"] = 200, ["ma16"] = 150, ["ma19"] = 150, ["ma20"] = 150,
@@ -410,12 +412,13 @@ namespace LacKiem.Data
 
         /// <summary>
         /// Mua lại ở Ngự Các (chủ dự án chốt 01/01/2027): Ngự Các mua lại món nó bán (quầy linh thạch NGU_CAC) còn trong hành trang, chỉ phần
-        /// không khóa, giá bằng BUYBACK_MIN tới BUYBACK_MAX phần trăm giá linh thạch của món, làm tròn xuống, trả bằng linh thạch. Phần trăm là số
+        /// không khóa, giá bằng BUYBACK_MIN tới BUYBACK_MAX phần trăm giá linh thạch của món (30–60%, chủ dự án hạ còn 10–25% ngày 02/01/2027),
+        /// làm tròn xuống, trả bằng linh thạch. Phần trăm là số
         /// nguyên, đổi mỗi BUYBACK_SEC giây theo đồng hồ giờ thật (c.Epoch) và gieo theo số khung giờ, nên trong một khung ai mở cũng thấy cùng
         /// một giá, không đụng chuỗi ngẫu nhiên của trận đấu. Ngựa (vào ô thú cưỡi) và phôi Thiên Địa Huyền Hoàng (thành món đồ) không nằm trong
         /// hành trang dạng món hàng nên không mua lại. Mục "Mua lại" ở cuối hàng mục của quầy Ngự Các (ShopPanel)
         /// </summary>
-        public const double BUYBACK_MIN = 30, BUYBACK_MAX = 60, BUYBACK_SEC = 300;
+        public const double BUYBACK_MIN = 10, BUYBACK_MAX = 25, BUYBACK_SEC = 300;
         public const string BUYBACK_TAB = "Mua lại";
         /// <summary>Phần trăm mua lại của khung BUYBACK_SEC giây chứa epochMs (số nguyên BUYBACK_MIN..BUYBACK_MAX, băm số khung giờ)</summary>
         public static double BuybackPct(double epochMs)

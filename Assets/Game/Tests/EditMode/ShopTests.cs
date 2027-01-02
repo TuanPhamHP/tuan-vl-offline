@@ -55,11 +55,11 @@ namespace LacKiem.Tests
             for (int i = 0; i < 400; i++)
             {
                 double p = Shops.BuybackPct(t0 + i * SLOT);
-                Assert.That(p, Is.InRange(30, 60), "phần trăm mua lại"); Assert.AreEqual(System.Math.Floor(p), p, "phần trăm là số nguyên");
+                Assert.That(p, Is.InRange(10, 25), "phần trăm mua lại (chủ dự án 02/01/2027: 10–25%)"); Assert.AreEqual(System.Math.Floor(p), p, "phần trăm là số nguyên");
                 Assert.AreEqual(p, Shops.BuybackPct(t0 + i * SLOT + SLOT - 1), "trong một khung 5 phút giá đứng yên");
                 seen.Add(p);
             }
-            Assert.Greater(seen.Count, 20, "qua nhiều khung thì phần trăm phải đổi");
+            Assert.Greater(seen.Count, 10, "qua nhiều khung thì phần trăm phải đổi");
             var g = NewGame(); var c = g.C; c.Epoch = t0 + 7 * SLOT + 1000; double pct = g.BuybackPct;
             Assert.AreEqual(SLOT / 1000 - 1, g.BuybackLeft, 1e-9, "giây còn lại tới lần đổi giá");
             var pill = Good(Shops.NGU_CAC, Economy.PILL); Assert.IsNotNull(pill?.Price);
@@ -199,8 +199,8 @@ namespace LacKiem.Tests
             var lsT = new (string id, double price)[]
             {
                 (Economy.PILL, 10), (Economy.PILL_DAI, 32),
-                // Tiêu Kiếp Tán: Ngự Các JX2 mục Bảo Đường 100 xu (khóa 1.200, đúng LSK_RATE)
-                (GiangHo.PK_PILL, 200),
+                // Tiêu Kiếp Tán: 15 linh thạch (chủ dự án chốt 02/01/2027; khóa 90, đúng LSK_RATE)
+                (GiangHo.PK_PILL, 15),
                 ("hat_bo_de_binh_dan", 3), ("hat_ho_lo", 4), ("hat_bo_de_vang", 8),
                 ("loi_luan_hoi", 2000), ("mo_rong_ruong", 2000), ("mo_rong_tui", 200),
                 // Mật Tịch JX2 (đợt MT1): giá xu ở Ngự Các JX2 × 2; Tiểu, Đại Nhân Sâm 4, 10 linh thạch (chủ dự án chốt 31/12/2026)
