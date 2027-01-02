@@ -124,6 +124,14 @@ namespace LacKiem.Sim
             // Người chơi ảo giang hồ, mỗi trận một lượt xáo
             var pool = new List<GhDef>(GiangHo.ALL);
             for (int i = pool.Count - 1; i > 0; i--) { int j = (int)Math.Floor(qhcRng.Next() * (i + 1)); var t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
+            // Có thế giới giang hồ: bot mang cấp, trùng sinh riêng (chủ dự án chốt 02/01/2027), bot đủ cấp của trận và đang không bỏ game lên đài trước
+            bfOwn = C.Gh?.Bots != null && C.Gh.Bots.Count > 0;
+            if (bfOwn)
+            {
+                double lo = team || round == 1 ? QuanHung.DC_LVL : QuanHung.LVL_2;
+                bool fit(GhDef d) { var r = GhRec(d); return r != null && Math.Floor(r.Lvl) >= lo && !(r.Quit > C.Epoch); }
+                var first = pool.FindAll(fit); first.AddRange(pool.FindAll(d => !fit(d))); pool = first;
+            }
             int n = 0;
             for (int gi = 1; gi < groups && pool.Count > 0; gi++)
                 for (int k = 0; k < size; k++, n++) QhcSpawn(pool[n % pool.Count], gi, spot(gi, k));
@@ -137,11 +145,14 @@ namespace LacKiem.Sim
         void QhcSpawn(GhDef d, int gi, Pt at)
         {
             var q = Bf.Qhc; double lo = q.Team || q.Round == 1 ? QuanHung.DC_LVL : QuanHung.LVL_2;
-            double lv = Math.Max(Math.Max(Skills.SECT_JOIN_LVL, lo), Math.Min(Bots.LVL_MAX, C.Lvl + Math.Round(qhcRng.Range(QuanHung.LV_LO, QuanHung.LV_HI))));
+            // Cấp, trùng sinh riêng của bot khi có thế giới giang hồ (bfOwn), không dưới cấp của trận; không thì theo dải của người chơi
+            var rec = bfOwn ? GhRec(d) : null;
+            double lv = Math.Max(Math.Max(Skills.SECT_JOIN_LVL, lo), Math.Min(Bots.LVL_MAX, rec != null ? Math.Floor(rec.Lvl) : C.Lvl + Math.Round(qhcRng.Range(QuanHung.LV_LO, QuanHung.LV_HI))));
+            double rb = rec?.Rebirth ?? C.Rebirth;
             var b = new BotDef { Id = "qhc_" + d.Id, Name = d.Name, Sect = d.Sect, Branch = d.Branch, Female = d.Female };
             int tier = BfTier(d); bool brain = !string.IsNullOrEmpty(d.Branch);
             List<SkillDef> kit; Char c;
-            if (brain) { c = Chars.BuildFighter(new FighterSpec { Name = d.Name, Gender = d.Female ? "nu" : "nam", Sect = d.Sect, Branch = d.Branch, Lvl = lv, Tier = tier, Epoch = C.Epoch, Seed = GiangHo.Mix(GiangHo.Hash(d.Id), (uint)lv) }); kit = PcFarmKit(c); }
+            if (brain) { c = Chars.BuildFighter(new FighterSpec { Name = d.Name, Gender = d.Female ? "nu" : "nam", Sect = d.Sect, Branch = d.Branch, Lvl = lv, Rebirth = rb, Tier = tier, Epoch = C.Epoch, Seed = GiangHo.Mix(GiangHo.Hash(d.Id), (uint)lv) }); kit = PcFarmKit(c); }
             else c = BotChar(b, lv, out kit);
             var st = Chars.CalcStats(c);
             var a = new Actor

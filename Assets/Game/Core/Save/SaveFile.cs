@@ -549,6 +549,9 @@ namespace LacKiem.Save
                 // Hảo hữu, Gần đây, điểm PK (vòng 8, tùy chọn): dị dạng thì bỏ riêng trường đó
                 foreach (var k in new[] { "pal", "met", "pk" }) if (!Nullish(o[k]) && !IsNum(o[k])) o.Remove(k);
                 if (!Nullish(o["metWhy"]) && o["metWhy"].Type != JTokenType.String) o.Remove("metWhy");
+                // Quỹ nâng đồ, trùng sinh riêng, phe cố định (tùy chọn): dị dạng thì bỏ riêng trường đó (trùng sinh, phe gieo lại lúc nạp nếu cần)
+                foreach (var k in new[] { "gear", "plus", "rebirth" }) if (!Nullish(o[k]) && !IsNum(o[k])) o.Remove(k);
+                if (!Nullish(o["side"]) && (o["side"].Type != JTokenType.String || (o["side"].Value<string>() != "tong" && o["side"].Value<string>() != "lieu"))) o.Remove("side");
                 // Danh sách sạp dị dạng thì bỏ riêng danh sách đó (hàng trong ngày bày lại)
                 foreach (var k in new[] { "sold", "bought" })
                     if (!Nullish(o[k]) && (!(o[k] is JArray arr) || !AllNum(arr))) o.Remove(k);

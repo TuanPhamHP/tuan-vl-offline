@@ -272,14 +272,17 @@ namespace LacKiem.Sim
             return Math.Max(gear >= 2 || plus >= 6 ? 2 : gear >= 1 ? 1 : 0, DoSat.ProfileTier(g.Def));
         }
 
-        /// <summary>Nhân vật đầy đủ của bot (Chars.BuildFighter) ở cấp lv, hạng tier; cường hóa của quỹ giang hồ (GhBot.Plus) cao hơn thì giữ theo quỹ</summary>
+        /// <summary>
+        /// Nhân vật đầy đủ của bot (Chars.BuildFighter) ở cấp lv, hạng tier, trùng sinh riêng; cấp cường hóa quỹ giang hồ đã nâng (GhBot.Plus) cộng
+        /// thêm trên mức của hạng, tối đa Items.PLUS_MAX (02/01/2027, trước đó chỉ giữ theo quỹ khi cao hơn nên bot hạng cao nhất được nâng mà không mạnh lên)
+        /// </summary>
         Char GhFighter(GhLive g, double lv, int tier)
         {
             var d = g.Def;
-            var c = Chars.BuildFighter(new FighterSpec { Name = d.Name, Gender = d.Female ? "nu" : "nam", Sect = d.Sect, Branch = d.Branch, Lvl = lv, Tier = tier, Epoch = C.Epoch, Seed = GiangHo.Mix(GiangHo.Hash(d.Id), (uint)lv) });
+            var c = Chars.BuildFighter(new FighterSpec { Name = d.Name, Gender = d.Female ? "nu" : "nam", Sect = d.Sect, Branch = d.Branch, Lvl = lv, Rebirth = g.S?.Rebirth ?? 0, Tier = tier, Epoch = C.Epoch, Seed = GiangHo.Mix(GiangHo.Hash(d.Id), (uint)lv) });
             double plus = g.S?.Plus ?? 0;
             // Trang sức không cường hóa được (chủ dự án chốt 29/12/2026, Items.IsJewel)
-            if (plus > 0) foreach (var sl in Items.SLOTS) { var it = c.Equip[sl]; if (it != null && !Items.IsJewel(it) && it.Plus < plus) it.Plus = Math.Min(Items.PLUS_MAX, plus); }
+            if (plus > 0) foreach (var sl in Items.SLOTS) { var it = c.Equip[sl]; if (it != null && !Items.IsJewel(it)) it.Plus = Math.Min(Items.PLUS_MAX, it.Plus + plus); }
             return c;
         }
 

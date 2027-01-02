@@ -124,6 +124,12 @@ namespace LacKiem.Sim
                 foreach (var g in Gh) { g.S.Lvl = GhSeedLvl(g.Def); g.S.Money = Math.Max(g.S.Money, GhSeedMoney(g.Def, g.S.Lvl)); }
                 C.Mats[GiangHo.K_GIEO] = 1;
             }
+            // Trùng sinh riêng và phe cố định của bot (chủ dự án chốt 02/01/2027): thế giới cũ gieo một lần (GiangHo.K_TS)
+            if (C.Mats != null && C.Mats[GiangHo.K_TS] < 1)
+            {
+                foreach (var g in Gh) { g.S.Rebirth = GhSeedRb(g.Def); g.S.Side = GiangHo.SideOf(g.Def); }
+                C.Mats[GiangHo.K_TS] = 1;
+            }
             // Nạp ví lên mức gốc theo giá Chợ một lần (GiangHo.K_VI)
             if (C.Mats != null && C.Mats[GiangHo.K_VI] < 1)
             {
@@ -138,8 +144,10 @@ namespace LacKiem.Sim
         GhBot GhNew(GhDef d)
         {
             double lvl = GhSeedLvl(d);
-            return new GhBot { Id = d.Id, Lvl = lvl, Money = GhSeedMoney(d, lvl), Map = World.HOME };
+            return new GhBot { Id = d.Id, Lvl = lvl, Money = GhSeedMoney(d, lvl), Map = World.HOME, Rebirth = GhSeedRb(d), Side = GiangHo.SideOf(d) };
         }
+        /// <summary>Số lần trùng sinh gieo của bot d: số lần của người chơi cộng GiangHo.RB_LO..RB_HI, cố định theo bot, không âm</summary>
+        double GhSeedRb(GhDef d) => Math.Max(0, C.Rebirth + Math.Floor(GiangHo.RB_LO + GiangHo.DayRoll(d, 0, 29) * (GiangHo.RB_HI - GiangHo.RB_LO + 1)));
         /// <summary>Cấp gieo của bot d: cấp người chơi cộng GiangHo.LVL_LO..LVL_HI, cố định theo bot</summary>
         double GhSeedLvl(GhDef d) => Math.Max(1, Math.Min(Bots.LVL_MAX, Math.Floor(C.Lvl + GiangHo.LVL_LO + GiangHo.DayRoll(d, 0, 12) * (GiangHo.LVL_HI - GiangHo.LVL_LO))));
         /// <summary>Mức ví gốc của bot d ở cấp lvl: sức mua ở đấu giá (GiangHo.WALLET_INCOME, WALLET_CAP)</summary>
@@ -147,11 +155,16 @@ namespace LacKiem.Sim
 
         static bool GhAway(GhLive g, double now) => g.S.Quit > now;
 
-        /// <summary>Lên cấp, kiếm tiền sau chừng này giờ online (ví theo giá Chợ: GiangHo.WALLET_INCOME, WALLET_CAP)</summary>
+        /// <summary>
+        /// Lên cấp, kiếm tiền sau chừng này giờ online (ví theo giá Chợ: GiangHo.WALLET_INCOME, WALLET_CAP). Kinh nghiệm mỗi cấp nhân
+        /// World.RebirthXpK theo số lần trùng sinh như người chơi nên bot trùng sinh nhiều lên chậm hơn; tới Bots.LVL_MAX thì trùng sinh về cấp
+        /// Economy.REBIRTH_START (chủ dự án chốt 02/01/2027, trùng sinh vô hạn như người chơi)
+        /// </summary>
         static void GhGrow(GhLive g, double hours)
         {
             var d = g.Def; var s = g.S;
-            s.Lvl = Math.Min(Bots.LVL_MAX, s.Lvl + GiangHo.LvlPerHour(s.Lvl) * GiangHo.LVL_SPEED * d.Rate * (0.6 + 0.8 * d.Grind) * hours);
+            s.Lvl = Math.Min(Bots.LVL_MAX, s.Lvl + GiangHo.LvlPerHour(s.Lvl) * GiangHo.LVL_SPEED * d.Rate * (0.6 + 0.8 * d.Grind) * hours / World.RebirthXpK(s.Rebirth));
+            if (s.Lvl >= Bots.LVL_MAX) { s.Rebirth++; s.Lvl = Economy.REBIRTH_START; }
             double purse = GhSeedMoney(d, s.Lvl);
             if (s.Money < purse * GiangHo.WALLET_CAP) s.Money += Math.Floor(purse * GiangHo.WALLET_INCOME * hours);
         }

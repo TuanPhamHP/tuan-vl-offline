@@ -136,6 +136,13 @@ namespace LacKiem.Sim
         public string MetWhy;
         /// <summary>Quỹ giang hồ đã nâng cho bot này (trường tùy chọn): số bậc phẩm chất đồ thêm (0..2), cấp cường hóa mọi món</summary>
         public double Gear, Plus;
+        /// <summary>
+        /// Số lần trùng sinh riêng của bot (trường tùy chọn, chủ dự án chốt 02/01/2027): lên GiangHo.LVL_MAX thì trùng sinh về cấp
+        /// Economy.REBIRTH_START như người chơi, dùng ở mọi nơi bot hiện thân, kể cả chiến trường, Quần Hùng
+        /// </summary>
+        public double Rebirth;
+        /// <summary>Phe chiến trường cố định của bot ("tong", "lieu"; trường tùy chọn, GiangHo.SideOf, chủ dự án chốt 02/01/2027)</summary>
+        public string Side;
     }
 
     /// <summary>

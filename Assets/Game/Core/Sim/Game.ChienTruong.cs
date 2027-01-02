@@ -128,13 +128,35 @@ namespace LacKiem.Sim
             Enter(BfMapId, BfCamp(Bf.Side));
             // Nhạn Môn Quan: bản đồ trận là bản sao riêng để chặn, mở ngự đạo trên lưới (Game.ChienTruong.Npc.cs)
             if (tmt == null) { BfOwnMap(); c.Mats[ChienTruong.K_IN] = 1; }
-            // Người chơi ảo giang hồ chia hai phe, mỗi trận một lượt xáo; cấp đẩy vào dải của người chơi
+            // Người chơi ảo giang hồ, mỗi trận một lượt xáo
             var pool = new List<GhDef>(GiangHo.ALL);
             for (int i = pool.Count - 1; i > 0; i--) { int j = (int)Math.Floor(bfRng.Next() * (i + 1)); var t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
-            int k = 0;
             int an = tmt != null ? ThienMonTran.ALLY_N : ChienTruong.ALLY_N, fn = tmt != null ? ThienMonTran.FOE_N : ChienTruong.FOE_N;
-            for (int i = 0; i < an && pool.Count > 0; i++, k++) BfSpawn(pool[k % pool.Count], true, i);
-            for (int i = 0; i < fn && pool.Count > 0; i++, k++) BfSpawn(pool[k % pool.Count], false, i);
+            // Thế giới giang hồ đã dựng (chủ dự án chốt 02/01/2027): phe cố định theo hồ sơ, đồng đội lấy từ phe người chơi, địch từ phe kia; bot
+            // mang cấp, trùng sinh riêng, ưu tiên bot đủ cấp vào trận và đang không bỏ game, thiếu thì lấy bot cùng phe đã bái sư
+            bfOwn = C.Gh?.Bots != null && C.Gh.Bots.Count > 0;
+            if (bfOwn)
+            {
+                double min = tmt != null ? ThienMonTran.LVL : ChienTruong.LVL;
+                var mine = new List<GhDef>(); var foe = new List<GhDef>();
+                for (int pass = 0; pass < 2; pass++)
+                    foreach (var d in pool)
+                    {
+                        var r = GhRec(d); if (r == null || mine.Contains(d) || foe.Contains(d)) continue;
+                        double lv = Math.Floor(r.Lvl); if (pass == 0 ? lv < min || r.Quit > C.Epoch : lv < Skills.SECT_JOIN_LVL) continue;
+                        var to = (r.Side ?? GiangHo.SideOf(d)) == Bf.Side ? mine : foe;
+                        if (to.Count < (to == mine ? an : fn)) to.Add(d);
+                    }
+                for (int i = 0; i < mine.Count; i++) BfSpawn(mine[i], true, i);
+                for (int i = 0; i < foe.Count; i++) BfSpawn(foe[i], false, i);
+            }
+            else
+            {
+                // Chưa có thế giới giang hồ: chia hai phe theo lượt xáo, cấp đẩy vào dải của người chơi, trùng sinh bằng người chơi
+                int k = 0;
+                for (int i = 0; i < an && pool.Count > 0; i++, k++) BfSpawn(pool[k % pool.Count], true, i);
+                for (int i = 0; i < fn && pool.Count > 0; i++, k++) BfSpawn(pool[k % pool.Count], false, i);
+            }
             // Vai của bot theo hồ sơ giang hồ (Game.ChienTruong.Lenh.cs, chỉ trận Nhạn Môn Quan)
             if (tmt == null) { BfAssignRoles(Allies); BfAssignRoles(bfFoes); }
             Log((tmt != null ? "Vào Thiên Môn Trận, Quân " : "Vào chiến trường Nhạn Môn Quan, phe ") + Points.SideName(Bf.Side) + ". Còn " + Js.Grp(BfReadyT) + " giây chuẩn bị.", "good");
@@ -142,17 +164,30 @@ namespace LacKiem.Sim
             Rev++;
         }
 
+        /// <summary>Trận đang dựng dùng cấp, trùng sinh, phe riêng của bot (có thế giới giang hồ)</summary>
+        bool bfOwn;
+        /// <summary>Bản ghi giang hồ của hồ sơ d (cấp, trùng sinh, phe riêng); đọc cả khi giang hồ đang tắt; null khi thế giới chưa dựng</summary>
+        GhBot GhRec(GhDef d)
+        {
+            var l = Gh.Count > 0 ? GhById(d.Id) : null; if (l != null) return l.S;
+            if (C.Gh?.Bots != null) foreach (var x in C.Gh.Bots) if (x?.Id == d.Id) return x;
+            return null;
+        }
+
         /// <summary>Dựng một bot chiến trường từ hồ sơ giang hồ: phe ta vào Allies, phe địch vào Mobs (Kind "bf") và danh sách bfFoes</summary>
         void BfSpawn(GhDef d, bool mine, int slot)
         {
             var b = new BotDef { Id = "ct_" + d.Id, Name = d.Name, Sect = d.Sect, Branch = d.Branch, Female = d.Female };
-            double lv = Math.Max(Skills.SECT_JOIN_LVL, Math.Min(Bots.LVL_MAX, C.Lvl + Math.Round(mine ? bfRng.Range(ChienTruong.ALLY_LV_LO, ChienTruong.ALLY_LV_HI) : bfRng.Range(ChienTruong.FOE_LV_LO, ChienTruong.FOE_LV_HI))));
+            // Cấp, trùng sinh riêng của bot khi có thế giới giang hồ (bfOwn); không thì cấp theo dải của người chơi, trùng sinh bằng người chơi
+            var rec = bfOwn ? GhRec(d) : null;
+            double lv = Math.Max(Skills.SECT_JOIN_LVL, Math.Min(Bots.LVL_MAX, rec != null ? Math.Floor(rec.Lvl) : C.Lvl + Math.Round(mine ? bfRng.Range(ChienTruong.ALLY_LV_LO, ChienTruong.ALLY_LV_HI) : bfRng.Range(ChienTruong.FOE_LV_LO, ChienTruong.FOE_LV_HI))));
+            double rb = rec?.Rebirth ?? C.Rebirth;
             // Vòng C (pk-ai.md mục 5): bot hai phe là nhân vật đầy đủ như người chơi cùng cấp (Chars.BuildFighter như bot giang hồ), đánh bằng bộ
             // não PK chung (Game.ChienTruong.Brain.cs); nhánh trống thì dựng kiểu cũ (BotChar) và đánh như cũ
             int tier = BfTier(d); bool brain = !string.IsNullOrEmpty(d.Branch);
             List<SkillDef> kit; Char c;
-            // Trùng sinh bằng người chơi (chủ dự án chốt 31/12/2026): cấp bám theo người chơi nên số lần trùng sinh cũng vậy, như người chơi thật cùng server
-            if (brain) { c = Chars.BuildFighter(new FighterSpec { Name = d.Name, Gender = d.Female ? "nu" : "nam", Sect = d.Sect, Branch = d.Branch, Lvl = lv, Rebirth = C.Rebirth, Tier = tier, Epoch = C.Epoch, Seed = GiangHo.Mix(GiangHo.Hash(d.Id), (uint)lv) }); kit = PcFarmKit(c); }
+            // Trùng sinh riêng của bot (chủ dự án chốt 02/01/2027, thay luật bám người chơi 31/12/2026)
+            if (brain) { c = Chars.BuildFighter(new FighterSpec { Name = d.Name, Gender = d.Female ? "nu" : "nam", Sect = d.Sect, Branch = d.Branch, Lvl = lv, Rebirth = rb, Tier = tier, Epoch = C.Epoch, Seed = GiangHo.Mix(GiangHo.Hash(d.Id), (uint)lv) }); kit = PcFarmKit(c); }
             else c = BotChar(b, lv, out kit);
             var st = Chars.CalcStats(c);
             var at = BfSpot(mine ? Bf.Side : Bf.Foe);

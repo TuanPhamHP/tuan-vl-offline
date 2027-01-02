@@ -173,9 +173,12 @@ namespace LacKiem.Sim
         public double GhPower(GhLive g)
         {
             double lv = Math.Max(1, Math.Floor(g.S.Lvl));
-            double up = g.S.Gear * 100 + g.S.Plus;
+            // Khóa nhớ gồm trùng sinh, quỹ nâng đồ, hạng: đổi thì dựng lại
+            double up = g.S.Rebirth * 1e6 + g.S.Gear * 1e4 + g.S.Plus * 10 + GhTier(g);
             if (ghPow.TryGetValue(g.Def.Id, out var v) && v.lvl == lv && v.up == up) return v.pow;
-            var c = PcChar(g.Def, lv, null); double pw = Chars.CharPower(c);
+            // Cùng nhân vật như lúc hiện thân (GhFighter khi đã bái sư, có nhánh), để lực chiến trên bảng khớp đồ bot thật sự mặc
+            var c = lv >= Skills.SECT_JOIN_LVL && !string.IsNullOrEmpty(g.Def.Branch) ? GhFighter(g, lv, GhTier(g)) : PcChar(g.Def, lv, null);
+            double pw = Chars.CharPower(c);
             ghPow[g.Def.Id] = (lv, up, pw); return pw;
         }
 

@@ -27,7 +27,10 @@ namespace LacKiem.Data
         public const double READY = 60, FIGHT = 14 * 60;
         /// <summary>Số bot phe người chơi (cộng người chơi là 20) và phe địch</summary>
         public const int ALLY_N = 19, FOE_N = 25;
-        /// <summary>Cấp bot so với người chơi: phe ta trừ 3 tới cộng 1, phe địch trừ 1 tới cộng 3 (phe địch vừa đông vừa nhỉnh cấp)</summary>
+        /// <summary>
+        /// Cấp bot so với người chơi khi chưa có thế giới giang hồ: phe ta trừ 3 tới cộng 1, phe địch trừ 1 tới cộng 3 (phe địch vừa đông vừa nhỉnh
+        /// cấp). Có thế giới giang hồ thì bot mang cấp, trùng sinh, phe riêng (Game.BfBegin, chủ dự án chốt 02/01/2027)
+        /// </summary>
         public const double ALLY_LV_LO = -3, ALLY_LV_HI = 1, FOE_LV_LO = -1, FOE_LV_HI = 3;
         /// <summary>Giây chờ hồi sinh ở hậu doanh (script JX2 không ghi, engine quyết định; số tự chọn đã duyệt)</summary>
         public const double REVIVE = 10;

@@ -453,6 +453,27 @@ namespace LacKiem.Data
         /// </summary>
         public const double LVL_LO = -5, LVL_HI = 20;
         public const string K_GIEO = "gh_gieo_cap";
+        /// <summary>
+        /// Trùng sinh riêng của bot (chủ dự án chốt 02/01/2027): hồ sơ mới lấy số lần trùng sinh của người chơi cộng RB_LO tới RB_HI (cố định theo
+        /// bot, không âm); thế giới đã có gieo một lần khi nạp (cờ K_TS trong c.Mats), cùng lúc gán phe cố định (SideOf)
+        /// </summary>
+        public const double RB_LO = -1, RB_HI = 1;
+        public const string K_TS = "gh_ts_phe";
+        static Dictionary<string, string> sides;
+        /// <summary>
+        /// Phe chiến trường cố định của bot (chủ dự án chốt 02/01/2027): xếp mọi hồ sơ theo băm id, nửa đầu phe Tống, nửa sau phe Liêu, nên hai phe
+        /// luôn bằng nhau và không đổi giữa các lần chơi
+        /// </summary>
+        public static string SideOf(GhDef d)
+        {
+            if (sides == null)
+            {
+                var all = new List<GhDef>(ALL); all.Sort((a, b) => Mix(Hash(a.Id), 0x51de).CompareTo(Mix(Hash(b.Id), 0x51de)));
+                var m = new Dictionary<string, string>(); for (int i = 0; i < all.Count; i++) m[all[i].Id] = i < all.Count / 2 ? Points.SIDE_TONG : Points.SIDE_LIEU;
+                sides = m;
+            }
+            return sides.TryGetValue(d.Id, out var s) ? s : Points.SIDE_TONG;
+        }
 
         /// <summary>
         /// Kênh chat Thế giới: số tin tự nói mỗi phút theo số bot online; cộng lời đáp (REPLY_P), chuỗi cãi nhau, tin than chết, tin đội bot thì

@@ -356,7 +356,12 @@ namespace LacKiem.Sim
         void AddAlly(BotDef b)
         {
             var p = Player; double lv = BotLvl(b);
-            var c = BotChar(b, lv, out var kit); var st = Chars.CalcStats(c);
+            // Bot giang hồ đã bái sư, có nhánh: cùng nhân vật đầy đủ như lúc nó hiện thân (GhFighter: đồ, kinh mạch, đá, châu, Kim Xà, Văn Sức,
+            // trùng sinh riêng; chủ dự án chốt 02/01/2027 mọi bot đủ hệ thống), không yếu đi khi vào đội; Tân Thủ và bot ngoài giang hồ dựng như cũ
+            var gh = Gh.Count > 0 ? GhById(b.Id) : null; Char c; List<SkillDef> kit;
+            if (gh != null && lv >= Skills.SECT_JOIN_LVL && !string.IsNullOrEmpty(gh.Def.Branch)) { c = GhFighter(gh, lv, GhTier(gh)); kit = PcFarmKit(c); }
+            else c = BotChar(b, lv, out kit);
+            var st = Chars.CalcStats(c);
             // Hình như người chơi: model JX2 theo giới tính, đồ đang mặc (Chars.LookOf), renderer dùng Hero3D như nhân vật chính
             var look = Chars.LookOf(c);
             var at = PathFind.NearestFree(Map, new Pt(p.X + PartyRng.Range(-1.5, 1.5), p.Y + PartyRng.Range(-1.5, 1.5))) ?? new Pt(p.X, p.Y);
