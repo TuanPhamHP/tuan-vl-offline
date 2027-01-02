@@ -205,7 +205,7 @@ namespace LacKiem.Sim
         void PcRemove(Actor a, PcState s)
         {
             if (s.Rob?.Carry != null) Log($"{s.G.Def.Name} đã ôm mất một trái.", "bad");
-            PkForget(a); PkDrop(a); Pcs.Remove(a); pcs.Remove(a.Id);
+            PkForget(a); PkDrop(a); Pcs.Remove(a); pcs.Remove(a.Id); bfNmOf.Remove(a.Id); bfNmAt.Remove(a.Id);
         }
 
         /// <summary>
@@ -242,6 +242,8 @@ namespace LacKiem.Sim
                 // Bộ não PK chung gắn từ lúc hiện thân: yếu quyết của mật tịch theo hạng sửa chiêu, chỉ số (dòng kích hoạt của đồ đang mặc ở Game.ActorProcs.cs)
                 var k = PkNew(a, c); PkJue(k, c, st, tier); a.Hp = st.HpMax; a.Mp = st.MpMax;
                 ps.PkKit = PkKit(k, c, c.Sect, c.Branch, lv); ps.Pow = Chars.Power(st, lv, Skills.DmgOf(c.Sect, c.Branch));
+                // Nga Mi buff đi kèm như người chơi (Game.ChienTruong.NgaMi.cs, 02/01/2027 mọi bot đủ hệ thống): theo cấp, hạng, trùng sinh của bot
+                BfNmNew(a, tier, c.Rebirth); BfNmBuff(a);
             }
             Pcs.Add(a); pcs[a.Id] = ps;
             if (!own) return;
@@ -528,6 +530,7 @@ namespace LacKiem.Sim
                     return;
                 }
                 TickBuffs(a, dt); if (a.Hp <= 0) return;
+                BfNmTick(a, dt);
                 // Việc không tốn lượt của bộ não (kể cả lúc bị choáng): hồi chiêu, máu, nội lực, bình, quan sát người chơi, thú, khúc đàn, trận
                 if (km != null) { PkAlways(a, km, s, Player, dt); PkPetsTick(km, Player, dt); PkSongTick(a, km, Player, dt); PkToggleTick(a, dt); if (a.Hp <= 0) return; }
                 // Khinh công trên đường đi (kịch bản hiện thân): bay hết cú nhảy kể cả khi dính khống chế, như người chơi

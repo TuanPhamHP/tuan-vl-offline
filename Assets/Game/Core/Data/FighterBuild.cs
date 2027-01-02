@@ -51,6 +51,14 @@ namespace LacKiem.Data
         public int KmRealm, KmNode, GemLv, GemN, PearlLv;
         public double TdN;
         /// <summary>
+        /// Các hệ lắp thêm ngày 02/01/2027 (chủ dự án chốt mọi bot đủ hệ thống như nhân vật chính trừ Tiểu Thế Giới, mạnh theo hạng) [Đ: mức]:
+        /// cường hóa Kim Xà KxPlus; Dung Luyện mỗi vị trí tới cấp DlCap (khi mở: trùng sinh 9, cấp 90); thuốc, món ăn Food (0 không, 1 một món ăn
+        /// hợp tiềm năng chính, 2 Thất Hoa hai tiềm năng, ba món ăn, Bánh ít Bát Bảo, chân gà; lôi đài không dùng); tâm pháp [Siêu] thành SieuThanh từ cấp 99 (thay tâm
+        /// pháp Bí Điển cùng hệ); mật tịch chung bị động (Ngũ Hành Tụ Thủ, Bách Thảo) thành ChungThanh
+        /// </summary>
+        public double KxPlus, DlCap, SieuThanh, ChungThanh;
+        public int Food;
+        /// <summary>
         /// Đá quý của người chơi ảo bắt đầu từ cấp GEM_FROM, cấp đá tăng một mỗi GEM_STEP cấp nhân vật rồi kẹp ở GemLv của hạng [Đ]: không có cổng
         /// này thì bot cấp 11 mang đá cấp 3 (mũ thêm 4.000 sinh lực) và hạ người một đòn ở lôi đài, Quần Hùng
         /// </summary>
@@ -60,18 +68,19 @@ namespace LacKiem.Data
     public static class FighterBuild
     {
         /// <summary>
-        /// Ba hạng theo thứ tự Arena.TIERS: Luyện Tay Chân như người mới chơi (bộ thấp một bậc, +3, chiêu phụ luyện dở), Kỳ Phùng như người chơi
+        /// Ba hạng theo thứ tự Arena.TIERS (02/01/2027 mọi hạng có đủ hệ, mạnh yếu theo mức: người mới cũng có chút mật tịch, Kim Xà một sao, Văn
+        /// Sức, đá cấp 2, Thái Dịch 10 lần; Thái Dịch, đá các hạng trên nâng lên 40/100 lần, cấp 4/6): Luyện Tay Chân như người mới chơi (bộ thấp một bậc, +3, chiêu phụ luyện dở), Kỳ Phùng như người chơi
         /// thường (bộ cao nhất tới bộ 4, +3, mật tịch hai trang, Kim Xà 2 sao), Liều Mạng như người chơi chịu chơi (bộ cao nhất kể cả bộ 5, +8, trâu,
         /// mật tịch đủ trang, Kim Xà 3 sao, Văn Sức). [Đ] agent code chọn mức, chỉnh theo số đo ArenaRun (mục 9.6 tài liệu)
         /// </summary>
         public static readonly FighterTier[] TIERS =
         {
-            new FighterTier { SetDown = -1, MaxSet = 3, Plus = 3, Q = 1, SideSkill = 0.6, Tank = false, Thanh = 0, BookS = 0, BookPg = 0, KxStar = 0, KxFeed = 0, VsQ = -1, VsPlus = 0, Hunt = 2,
-                KmRealm = 1, KmNode = 1, GemLv = 0, GemN = 0, TdN = 0, PearlLv = 0 },
+            new FighterTier { SetDown = -1, MaxSet = 3, Plus = 3, Q = 1, SideSkill = 0.6, Tank = false, Thanh = 2, BookS = 20, BookPg = 1, KxStar = 1, KxFeed = 2, VsQ = 0, VsPlus = 0, VsFrom = 10, VsLv = 1, Hunt = 2,
+                KmRealm = 1, KmNode = 1, GemLv = 2, GemN = 1, TdN = 10, PearlLv = 1, KxPlus = 3, DlCap = 10, Food = 0, SieuThanh = 1, ChungThanh = 1 },
             new FighterTier { SetDown = 0, MaxSet = 4, Plus = 3, Q = 1, SideSkill = 0.85, Tank = false, Thanh = 5, BookS = 50, BookPg = 2, KxStar = 2, KxFeed = 5, VsQ = 1, VsPlus = 5, VsFrom = 5, VsLv = 1, Hunt = 4,
-                KmRealm = 2, KmNode = 2, GemLv = 3, GemN = 2, TdN = 20, PearlLv = 3 },
+                KmRealm = 2, KmNode = 2, GemLv = 4, GemN = 2, TdN = 40, PearlLv = 3, KxPlus = 6, DlCap = 25, Food = 1, SieuThanh = 5, ChungThanh = 5 },
             new FighterTier { SetDown = 0, MaxSet = 5, Plus = 8, Q = 3, SideSkill = 1, Tank = true, Thanh = 10, BookS = 100, BookPg = 4, KxStar = 3, KxFeed = 10, VsQ = 2, VsPlus = 10, VsFrom = 0, VsLv = 2, Hunt = 8,
-                KmRealm = 6, KmNode = 6, GemLv = 5, GemN = 3, TdN = 60, PearlLv = 5 },
+                KmRealm = 6, KmNode = 6, GemLv = 6, GemN = 3, TdN = 100, PearlLv = 5, KxPlus = 12, DlCap = 50, Food = 2, SieuThanh = 10, ChungThanh = 10 },
         };
 
         /// <summary>Tiềm năng theo nhánh. coluc Sức mạnh, noinang Nội công, thechat Gân cốt, phanxa Thân pháp, cambien Linh hoạt</summary>

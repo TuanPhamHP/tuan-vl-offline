@@ -82,5 +82,25 @@ namespace LacKiem.Tests
             Assert.IsTrue(c.Equip.Values().Any(it => it != null && it.T != null && Jx2Items.Get(it.T)?.Line == "sm"), "đồng đội mặc đồ sư môn như lúc PK");
             Assert.AreEqual(g.GhPower(on), Chars.CharPower(c), 1e-6, "lực chiến trên bảng khớp nhân vật trong đội");
         }
+
+        [Test]
+        public void DungHeThongTheoHang()
+        {
+            // Đợt 2a: cường hóa Kim Xà, Dung Luyện, thuốc và món ăn, tâm pháp [Siêu], mật tịch chung bị động, Thái Dịch, đá theo hạng
+            FighterSpec Spec(int tier, bool arena = false) => new FighterSpec { Name = "Ảo", Gender = "nam", Sect = "vodang", Branch = "daogia", Lvl = 110, Rebirth = 9, Tier = tier, Seed = 7, Arena = arena };
+            var f = Chars.BuildFighter(Spec(2)); var t = FighterBuild.TIERS[2];
+            Assert.IsTrue(KimXa.SLOTS.All(sl => f.Equip[sl] == null || f.Equip[sl].Plus == t.KxPlus), "Kim Xà cường hóa theo hạng");
+            for (int p = 0; p < DungLuyen.SLOT.Length; p++) Assert.AreEqual(System.Math.Min(t.DlCap, DungLuyen.CapOf(0, DungLuyen.MAX_RANK)), f.Mats[DungLuyen.LvlKey(p)], "Dung Luyện vị trí " + p);
+            Assert.Greater(f.Mats[LatVat.K_TNT_END], 0); Assert.Greater(f.Mats[LatVat.K_BB_END], 0); Assert.IsTrue(LatVat.K_FOOD_END.All(k => f.Mats[k] > 0), "hạng cao ăn đủ ba món");
+            Assert.IsTrue(f.Skills.Keys().Any(MatTich99.IsTamPhap), "tâm pháp [Siêu] từ cấp 99");
+            Assert.AreEqual(t.ChungThanh, f.Skills["jx495"]); Assert.AreEqual(t.ChungThanh, f.Skills["jx496"]);
+            Assert.AreEqual(ThaiDich.MAX, f.Mats[ThaiDich.K_N], "Thái Dịch đủ 100 lần ở hạng cao nhất");
+            // Lôi đài không thuốc, món ăn; hạng thấp nhất vẫn có đá, Thái Dịch, Kim Xà, mật tịch chung
+            var a = Chars.BuildFighter(Spec(2, true)); Assert.AreEqual(0, a.Mats[LatVat.K_TNT_END]); Assert.IsTrue(LatVat.K_FOOD_END.All(k => a.Mats[k] == 0));
+            var low = Chars.BuildFighter(Spec(0)); Assert.Greater(low.Mats[ThaiDich.K_N], 0); Assert.Greater(low.Skills["jx495"], 0);
+            Assert.IsTrue(Items.SLOTS.Any(sl => low.Equip[sl]?.Gem != null && low.Equip[sl].Gem.Count > 0), "người mới cũng có đá");
+            // Chỉ số hạng cao hơn hẳn hạng thấp
+            Assert.Greater(Chars.CharPower(f), Chars.CharPower(low) * 1.2);
+        }
     }
 }

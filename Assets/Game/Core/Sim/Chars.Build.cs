@@ -18,6 +18,8 @@ namespace LacKiem.Sim
         public double Lvl, Rebirth, Epoch;
         public int Tier;
         public uint Seed;
+        /// <summary>Dựng cho lôi đài (một chọi một, Quần Hùng): không thuốc, món ăn (BotFood)</summary>
+        public bool Arena;
     }
 
     public static partial class Chars
@@ -114,6 +116,15 @@ namespace LacKiem.Sim
             // Mật tịch sư môn của nhánh: cấp chiêu theo thành của cuốn (Game.SyncBookSkills), chỉ khi tới cấp mở của chiêu
             // (tâm pháp [Siêu] Mật Tịch Siêu Cấp 99 của VNG thêm ở vòng M7 không vào bộ dựng sẵn, để lực chiến người chơi ảo cấp 99 giữ như cũ)
             if (t.Thanh > 0) foreach (var d in Skills.BookOf(c.Sect, c.Branch)) if (s.Lvl >= d.Unlock && !MatTich99.IsTamPhap(d.Id)) sk[d.Id] = Math.Min(Skills.MaxLv(d), t.Thanh);
+            // Tâm pháp [Siêu] (Data/MatTich99.cs) từ cấp 99: thay tâm pháp Bí Điển cùng hệ, không cộng hai lần; mật tịch chung bị động (Sect "chung")
+            if (t.SieuThanh > 0 && s.Lvl >= MatTich99.LVL)
+                for (int i = 0; i < MatTich99.ROWS.Length; i++)
+                {
+                    var tp = Skills.SKILL[MatTich99.TpId(i)]; if (tp == null || tp.Branch != c.Branch) continue;
+                    sk.Delete("jx" + MatTich99.ROWS[i].BdTp); sk[tp.Id] = Math.Min(Skills.MaxLv(tp), t.SieuThanh); break;
+                }
+            if (t.ChungThanh > 0)
+                foreach (var id in CHUNG_PASSIVE) { var d = Skills.SKILL[id]; if (d != null && s.Lvl >= d.Unlock) sk[id] = Math.Min(Skills.MaxLv(d), t.ChungThanh); }
             c.Skills = sk;
 
             /* ---- Đồ ---- */
@@ -155,7 +166,8 @@ namespace LacKiem.Sim
                     KxPiece best = null;
                     foreach (var p in KimXa.PIECES) if (p.Slot == sl && p.Star <= t.KxStar && KimXa.LvlOk(p.Lvl, s.Lvl, s.Rebirth) && (best == null || p.Star > best.Star)) best = p;
                     if (best == null) continue;
-                    var it = KimXa.Make(best, c.NextId++, rng); it.Fl = Math.Max(1, Math.Min(t.KxFeed, KimXa.MaxLv(best))); KimXa.Regrow(it); c.Equip[sl] = it;
+                    var it = KimXa.Make(best, c.NextId++, rng); it.Fl = Math.Max(1, Math.Min(t.KxFeed, KimXa.MaxLv(best))); KimXa.Regrow(it);
+                    it.Plus = Math.Min(Items.PlusMaxOf(it), t.KxPlus); c.Equip[sl] = it;
                 }
             // Văn Sức từ cấp 90 + VsFrom: cấp món VsLv, thêm một mỗi 10 cấp; tới cấp có bộ năm món thì mặc đủ một bộ (thưởng bộ), chưa tới thì
             // món lẻ cùng một hệ
@@ -175,9 +187,45 @@ namespace LacKiem.Sim
                 }
             }
             BotKinhMach(c, t, s.Seed); BotGems(c, t); BotPearls(c, t, s.Seed);
+            BotDungLuyen(c, t); BotFood(c, t, s.Arena);
             BotWarHorse(c, s.Tier);
             DanhHieu.GiveBot(c, s.Tier, s.Seed);
             return c;
+        }
+
+        /// <summary>Mật tịch chung bị động người chơi ảo mang (Ngũ Hành Tụ Thủ Tâm Pháp: năm tiềm năng; Bách Thảo Hoàn Thần Thuật: sinh lực, nội lực)</summary>
+        static readonly string[] CHUNG_PASSIVE = { "jx495", "jx496" };
+
+        /// <summary>
+        /// Dung Luyện của người chơi ảo (Data/DungLuyen.cs) khi mở (đã vào phái, trùng sinh DungLuyen.OPEN_REBIRTH, cấp OPEN_LVL): bốn vị trí tới cấp
+        /// t.DlCap, kẹp ở cấp tối đa của bậc DungLuyen.MAX_RANK, bậc theo cấp như người chơi lên từng bậc
+        /// </summary>
+        static void BotDungLuyen(Char c, FighterTier t)
+        {
+            if (t.DlCap <= 0 || c.Sect == "tanthu" || c.Rebirth < DungLuyen.OPEN_REBIRTH || c.Lvl < DungLuyen.OPEN_LVL) return;
+            double lv = Math.Min(t.DlCap, DungLuyen.CapOf(0, DungLuyen.MAX_RANK));
+            for (int p = 0; p < DungLuyen.SLOT.Length; p++) { c.Mats[DungLuyen.LvlKey(p)] = lv; c.Mats[DungLuyen.RankKey(p)] = Math.Max(0, Math.Min(DungLuyen.MAX_RANK, Math.Ceiling(lv / 10) - 1)); }
+        }
+
+        /// <summary>
+        /// Thuốc, món ăn của người chơi ảo (Data/LatVat.cs) theo t.Food: giờ hết đặt xa vì đồng hồ c.Clock của bot không chạy (chỉ số dựng một lần
+        /// lúc hiện thân), như người chơi chịu chơi luôn giữ thuốc khi đánh. 1: một món ăn hợp tiềm năng chính; 2: thêm hai món ăn kia, Thất Hoa hai
+        /// tiềm năng (chính, phụ; không có thì Ngũ Hoa tiềm năng chính), Bánh ít Bát Bảo, chân gà. Lôi đài (một chọi một, Quần Hùng) bot không dùng
+        /// thuốc, món ăn [Đ]: server chỉ cấm hai bánh, nhưng thêm cả Thất Hoa 50 điểm đã làm lệch kế đánh đã chỉnh theo số đo của đấu thủ lôi đài
+        /// </summary>
+        static void BotFood(Char c, FighterTier t, bool arena)
+        {
+            if (t.Food <= 0 || arena) return;
+            const double END = 1e12;
+            string main = "coluc", sub = null; if (FighterBuild.POT.TryGetValue(c.Branch ?? "", out var pot)) { main = pot.Main; sub = pot.Sub; }
+            int mf = main == "noinang" ? 1 : main == "thechat" ? 2 : 0;
+            for (int fi = 0; fi < LatVat.FOOD.Length; fi++) if (fi == mf || t.Food >= 2) c.Mats[LatVat.K_FOOD_END[fi]] = END;
+            if (t.Food < 2) return;
+            int a = Array.IndexOf(LatVat.POT, main), b = sub == null ? -1 : Array.IndexOf(LatVat.POT, sub), tnt = a;
+            if (a >= 0 && b >= 0)
+                for (int i = 5; i < LatVat.TNT_POT.Length; i++) { var q = LatVat.TNT_POT[i]; if (q.Length == 2 && (q[0] == a && q[1] == b || q[0] == b && q[1] == a)) { tnt = i; break; } }
+            if (tnt >= 0) { c.Mats[LatVat.K_TNT] = tnt + 1; c.Mats[LatVat.K_TNT_END] = END; }
+            c.Mats[LatVat.K_BB_END] = END; c.Mats[LatVat.K_GA_END] = END;
         }
 
         /// <summary>

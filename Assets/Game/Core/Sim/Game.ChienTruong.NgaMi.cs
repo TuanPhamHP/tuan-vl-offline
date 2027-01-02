@@ -19,12 +19,12 @@ namespace LacKiem.Sim
         readonly Dictionary<double, BfNm> bfNmOf = new Dictionary<double, BfNm>();
         readonly Dictionary<double, double> bfNmAt = new Dictionary<double, double>();
 
-        /// <summary>Nga Mi Phật gia cấp lv, trùng sinh rb, hạng tier như người chơi ảo cùng cấp, cùng hạng</summary>
+        /// <summary>Nga Mi Phật gia cấp lv, trùng sinh rb, hạng tier như người chơi ảo cùng cấp, cùng hạng; người buff vô hình nên không kèm thuốc, món ăn (FighterSpec.Arena)</summary>
         BfNm BfNmBuild(double lv, int tier, double rb = 0)
         {
             long key = ((long)rb * 1000 + (long)lv) * 8 + tier;
             if (bfNm.TryGetValue(key, out var r)) return r;
-            var c = Chars.BuildFighter(new FighterSpec { Name = "Nga Mi", Gender = NgaMi.GENDER, Sect = NgaMi.SECT, Branch = NgaMi.BRANCH, Lvl = lv, Rebirth = rb, Tier = tier, Epoch = C.Epoch, Seed = (uint)key ^ 0x4e4d });
+            var c = Chars.BuildFighter(new FighterSpec { Name = "Nga Mi", Gender = NgaMi.GENDER, Sect = NgaMi.SECT, Branch = NgaMi.BRANCH, Lvl = lv, Rebirth = rb, Tier = tier, Epoch = C.Epoch, Seed = (uint)key ^ 0x4e4d, Arena = true });
             var st = Chars.CalcStats(c); var list = new List<SkillDef>();
             foreach (var id in NgaMi.BUFFS)
             {
@@ -74,7 +74,5 @@ namespace LacKiem.Sim
             return (r, pow);
         }
 
-        /// <summary>Bỏ Nga Mi buff của mọi bot (hết trận, BfBrainClear); bảng Nga Mi dựng sẵn theo cấp, hạng giữ cho trận sau</summary>
-        void BfNmClear() { bfNmOf.Clear(); bfNmAt.Clear(); }
     }
 }

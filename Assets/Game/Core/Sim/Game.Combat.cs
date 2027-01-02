@@ -985,8 +985,9 @@ namespace LacKiem.Sim
             else if (Pcs.Count > 0 && ((src == Player && dst.Kind == "pc") || (dst == Player && src.Kind == "pc"))) { pvp = true; d *= pvk = GiangHo.PK_DMG; }
             // Chiến trường: đòn giữa người với người (người chơi, đồng đội, bot địch) nhân ChienTruong.PVP_DMG (chien-truong.md mục 9)
             else if (Bf != null && BfPerson(src) && BfPerson(dst)) { pvp = true; d *= pvk = ChienTruong.PVP_DMG; }
-            // Tăng sát thương lên quái (Thích Cốt Ấn của Minh Giáo, Stats.NpcP), không áp lên đấu thủ lôi đài
-            else if (src == Player && dst.Kind == "mob") d *= 1 + src.St.NpcP;
+            // Tăng sát thương lên quái (Thích Cốt Ấn của Minh Giáo, Stats.NpcP), không áp lên đấu thủ lôi đài; người chơi ảo (đồng đội, bot giang hồ,
+            // bot chiến trường) cũng có như người chơi (02/01/2027), thú của bot thì không
+            else if (dst.Kind == "mob" && (src == Player || (src.Kind == "ally" || src.Kind == "pc" || src.Kind == "bf") && !IsPkPet(src))) d *= 1 + src.St.NpcP;
             // Hộ giáp (Stats.PArmor, MArmor) trừ thẳng điểm ở đòn giữa người với người, sau phần xuyên giáp trên người bị đánh (Buff.ArmorDec)
             if (pvp) { double ar = (t == "noi" ? dst.St.MArmor : dst.St.PArmor) - Mod(dst, ModK.ArmorDec); if (ar > 0) d = Math.Max(1, d - ar); }
             // Xác suất giảm nửa sát thương nhận (dòng đồ JX2, Buff HalfDmg), trừ phần bỏ qua của người đánh (Stats.IgnHalf); chỉ gieo attrRng khi có xác suất

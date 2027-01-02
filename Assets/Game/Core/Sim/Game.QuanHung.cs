@@ -152,7 +152,7 @@ namespace LacKiem.Sim
             var b = new BotDef { Id = "qhc_" + d.Id, Name = d.Name, Sect = d.Sect, Branch = d.Branch, Female = d.Female };
             int tier = BfTier(d); bool brain = !string.IsNullOrEmpty(d.Branch);
             List<SkillDef> kit; Char c;
-            if (brain) { c = Chars.BuildFighter(new FighterSpec { Name = d.Name, Gender = d.Female ? "nu" : "nam", Sect = d.Sect, Branch = d.Branch, Lvl = lv, Rebirth = rb, Tier = tier, Epoch = C.Epoch, Seed = GiangHo.Mix(GiangHo.Hash(d.Id), (uint)lv) }); kit = PcFarmKit(c); }
+            if (brain) { c = Chars.BuildFighter(new FighterSpec { Name = d.Name, Gender = d.Female ? "nu" : "nam", Sect = d.Sect, Branch = d.Branch, Lvl = lv, Rebirth = rb, Tier = tier, Epoch = C.Epoch, Seed = GiangHo.Mix(GiangHo.Hash(d.Id), (uint)lv), Arena = true }); kit = PcFarmKit(c); }
             else c = BotChar(b, lv, out kit);
             var st = Chars.CalcStats(c);
             var a = new Actor

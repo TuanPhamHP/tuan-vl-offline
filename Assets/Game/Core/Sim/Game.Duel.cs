@@ -203,7 +203,7 @@ namespace LacKiem.Sim
         Char FoeChar(string sect, string branch, bool female, string name, double lvl, int tier)
         {
             string gender = female ? "nu" : "nam"; uint seed = GiangHo.Mix(GiangHo.Hash(name), (uint)(lvl * 7 + tier));
-            var c = Chars.BuildFighter(new FighterSpec { Name = name, Gender = gender, Sect = sect, Branch = branch, Lvl = lvl, Rebirth = C.Rebirth, Tier = tier, Epoch = C.Epoch, Seed = seed });
+            var c = Chars.BuildFighter(new FighterSpec { Name = name, Gender = gender, Sect = sect, Branch = branch, Lvl = lvl, Rebirth = C.Rebirth, Tier = tier, Epoch = C.Epoch, Seed = seed, Arena = true });
             var rng = new Rng(seed ^ 0x5bd1e995);
             // Ngoại trang (một bộ nón, áo, quần cùng nhóm) và trang sức: theo hạng, chỉ khi bảng món JX2 đã nạp
             int body = female ? 3 : 1;

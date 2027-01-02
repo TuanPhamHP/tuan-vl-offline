@@ -371,6 +371,8 @@ namespace LacKiem.Sim
                 Hp = st.HpMax, Mp = st.MpMax, St = st, Buffs = new List<Buff>(), State = "idle", StateT = 0, CastDur = 0, Path = new List<Pt>(), Target = 0, Look = look,
             };
             Allies.Add(a); ally[a.Id] = new AllyState { Def = b, C = c, Kit = kit, Slot = Allies.Count - 1 };
+            // Bot giang hồ vào đội mang Nga Mi buff như lúc hiện thân (02/01/2027 mọi bot đủ hệ thống)
+            if (gh != null && c.Sect != "tanthu") { BfNmNew(a, GhTier(gh), c.Rebirth); BfNmBuff(a); }
             Say(b, Bots.SAY["join"]); Rev++;
             if (Gh.Count > 0) GhJoined(b);
         }
@@ -574,6 +576,7 @@ namespace LacKiem.Sim
                     continue;
                 }
                 TickBuffs(a, dt); if (a.Hp <= 0) continue;
+                if (bps == null) BfNmTick(a, dt);
                 // Lôi đài là chuyện một chọi một: đồng đội đứng ngoài
                 if (Duel != null) { a.Path = new List<Pt>(); continue; }
                 if (bps != null) { BfUpkeep(a, bps, dt); if (a.Hp <= 0) continue; }

@@ -216,6 +216,15 @@ Chủ dự án giao 02/01/2027: mọi bot trong hay ngoài chiến trường có
 - Cường hóa quỹ giang hồ đã nâng (`GhBot.Plus`) cộng thêm trên mức cường hóa của hạng, tối đa +20 (trước đó chỉ giữ khi cao hơn mức của hạng nên bot hạng cao nhất được nâng mà không mạnh lên).
 - Lôi đài một chọi một giữ đấu thủ khớp cấp, trùng sinh người chơi: đấu thủ là danh sách riêng theo phái sinh cho từng trận, không phải bot giang hồ; lệch trùng sinh làm đấu thủ hơn 85 chính xác, 100 né mỗi lần, làm lệch cả thang lôi đài.
 
+**Vòng 2, đợt 2a (02/01/2027), hệ thống lắp thêm trong `Chars.BuildFighter`, mạnh yếu theo hạng (`FighterBuild.TIERS`) [Đ: mức]:**
+- Mọi hạng đều có đủ hệ: hạng người mới nay có chút mật tịch (thành 2), Kim Xà một sao, Văn Sức phẩm thấp, đá cấp 2 một viên, Thái Dịch 10 lần, châu cấp 1. Thái Dịch hai hạng trên lên 40 và 100 lần, đá lên cấp 4 và 6.
+- Cường hóa Kim Xà +3, +6, +12 theo hạng; Dung Luyện bốn vị trí tới cấp 10, 25, 50 khi mở (trùng sinh 9, cấp 90).
+- Thuốc, món ăn: hạng thường một món ăn hợp tiềm năng chính; hạng chịu chơi đủ ba món ăn, Thất Hoa hai tiềm năng, Bánh ít Bát Bảo, chân gà. Giữ suốt lúc hiện thân (bot không có đồng hồ riêng), như người chịu chơi luôn giữ thuốc khi đánh. Lôi đài một chọi một và Quần Hùng không dùng: thêm cả Thất Hoa 50 điểm đã làm lệch kế đánh đã chỉnh theo số đo của đấu thủ lôi đài; Nga Mi buff của bot cũng dựng không thuốc.
+- Tâm pháp [Siêu] thành 1, 5, 10 từ cấp 99, thay tâm pháp Bí Điển cùng hệ; mật tịch chung bị động Ngũ Hành Tụ Thủ (năm tiềm năng), Bách Thảo (sinh lực, nội lực) thành 1, 5, 10.
+- Nga Mi buff đi kèm như người chơi cho bot giang hồ hiện thân và bot giang hồ vào đội (trước chỉ bot chiến trường, Quần Hùng); hết trận chỉ bỏ buff của bot trận.
+- Tăng sát thương lên quái (Thích Cốt Ấn, `Stats.NpcP`) áp cho mọi người chơi ảo như người chơi, trừ thú của bot.
+- Còn lại cho đợt 2b, 2c: Chân Võ, dòng châu chỉnh chiêu, dưỡng thành khác, thời trang uẩn linh, ngoại trang chuyển sinh; Bát Quái và [Vô], huyệt kích hoạt, dòng kích hoạt Văn Sức, văng sát thương, mật tịch chung chủ động. Thú cưỡi: người chơi cũng xuống ngựa để đánh (đa số chiêu không ra được trên ngựa) và đa số ngựa chỉ cộng tốc chạy, nên chỉ Dương Gia cưỡi chiến mã như trước.
+
 ## 12. Chưa chốt
 
 - Có làm cửa sổ chọn biểu cảm như JX2 (11 × 2 ô) và cho biểu cảm động không.

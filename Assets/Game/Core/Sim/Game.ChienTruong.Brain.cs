@@ -496,9 +496,8 @@ namespace LacKiem.Sim
         /// <summary>Bỏ bộ não của mọi bot chiến trường (hết trận)</summary>
         void BfBrainClear()
         {
-            foreach (var kv in bfBrain) { var a = Actor(kv.Key); if (a != null) PkDrop(a); else pkMinds.Remove(kv.Key); }
+            foreach (var kv in bfBrain) { var a = Actor(kv.Key); if (a != null) PkDrop(a); else pkMinds.Remove(kv.Key); bfNmOf.Remove(kv.Key); bfNmAt.Remove(kv.Key); }
             bfBrain.Clear(); bfWait.Clear(); bfRole.Clear(); bfGh.Clear(); bfGather.Clear(); bfFarAt.Clear(); bfFarHold.Clear(); bfCoef.Clear(); bfHoldMemo.Clear(); bfUpAcc.Clear();
-            BfNmClear();
         }
 
         /// <summary>Bộ đo Tools/Sim đọc: bot chiến trường có bộ não chung không, nó đang nhắm ai</summary>
