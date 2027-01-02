@@ -150,7 +150,7 @@ namespace LacKiem.Sim
                         case "state_cast_interval_reduce": case "state_burst_enhance_rate": case "state_burst_enhance_rate2": case "state_burst_enhance_rate_spec_1":
                         case "state_missle_damage_range_add": case "state_skill_use_range_add": case "state_skill_persist_time_add": case "state_mana_cost_reduce":
                         case "state_sub1_rate_add": case "state_sub2_rate_add": case "imme_damage_life": case "state_p_attack_percent_add": case "state_m_attack_percent_add":
-                        case "state_gas_limit_add": case "lk_self_circle":
+                        case "state_gas_limit_add": case "lk_self_circle": case "state_cast_effect_time_add":
                             sc += w; break;
                         // Bỏ qua phòng ngự, né tránh (Tâm Nhãn, Huệ Nhãn, Thu Minh quyết, Bá Hoàng Đoạn), hiệu ứng kích khi đánh trúng, bị đánh,
                         // ra chiêu: người chơi ảo cũng khảm như người chơi (cơ chế chiêu như nhau, chủ dự án 28/12/2026) [Đ]

@@ -43,6 +43,25 @@ namespace LacKiem.Tests
         }
 
         [Test]
+        public void ViDaQuyetKeoDaiCuaSoNoi()
+        {
+            // Vi Đà quyết (15): "kéo dài thời gian trong 15* giây" cộng vào cửa sổ nối sau Vi Đà Quyền (chủ dự án báo 02/01/2027 không có tác dụng)
+            var g0 = VoTong(); double link0 = g0.SkillAt("jx38").Link ?? 0; Assert.Greater(link0, 0);
+            var g = VoTong(15); double s = g.JueS(2);
+            Assert.AreEqual(link0 + Math.Truncate(15 * s / 100), g.SkillAt("jx38").Link ?? 0, 1e-9, "cửa sổ nối +15* giây");
+            Assert.AreEqual(Game.JueCover(Jx2Books.Jue(15)).all, Game.JueCover(Jx2Books.Jue(15)).live, "mọi hiệu ứng của Vi Đà quyết có tác dụng");
+            // Tung Vi Đà Quyền sau La Hán Quyền: cửa sổ nối mở đúng độ dài mới, quá cửa sổ cũ vẫn nối được Vô ảnh Cước
+            var p = g.Player; g.Mobs.Clear(); g.TestQi("jx35"); g.Events.Clear();
+            Assert.AreEqual("ok", g.CastAt("jx38", p.X + 1, p.Y));
+            Assert.AreEqual(g.SkillAt("jx38").Link ?? 0, g.ChainWin, 1e-9);
+            for (int i = 0; i < (link0 + 3) / DT; i++) { g.Tick(DT); g.Events.Clear(); }
+            Assert.IsTrue(g.ChainOpen(g.SkillAt("jx42")), "quá cửa sổ gốc vẫn nối được Vô ảnh Cước");
+        }
+
+        [Test]
+        public void LongTraoThuHoi45Giay() => Assert.AreEqual(45, Skills.At(Skills.SKILL["jx43"], 7).Cd, 1e-9, "chủ dự án 02/01/2027: 60 → 45 giây");
+
+        [Test]
         public void VoAnhQuyetVongTronVaBaCuocCuoi()
         {
             var g0 = VoTong(); var sd0 = g0.SkillAt("jx42");

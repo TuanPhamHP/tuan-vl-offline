@@ -230,6 +230,7 @@ Chủ dự án gửi chín clip thi triển của bản VL2 offline (nhân vật
 - Văn Thù Xuất Vân Thoái không lướt, vì nó gây sát thương phạm vi rộng.
 - Đại Tu Di Chưởng tầm 2 ô.
 - Thiếu Lâm Long Trảo Thủ giữ là chộp kéo về và khóa (bản VL2 là chiêu tự cường hóa tốc đánh 15 giây, không theo).
+- Bản Unity theo dữ liệu JX2 (`jx43`): tăng sức 15 giây, đòn thường thành Long Trảo Thủ, bỏ qua 45% → 75% điểm phòng mọi đòn. Chủ dự án chốt 02/01/2027 hồi chiêu 60 → 45 giây (`Skills.CD_OVER`, tệp `SkillsJx2.cs` sinh tự động không sửa tay).
 - Như Lai Thần Chưởng là một đòn (bản VL2 là 30 chưởng liên hoàn rồi đòn kết Vạn Phật Triều Tôn, không theo).
 - La Hán Trận là chiêu bật tắt: vòng bán kính 7 ô quanh nhân vật, tăng tốc chạy và nội phòng (tới 10%, tăng theo cấp chiêu), tốn 10 nội lực mỗi giây tới khi tắt.
 - Văn Thù Xuất Vân Thoái và Vô Ảnh Cước đánh lan bán kính mặc định 2 ô; Yếu Quyết của mỗi chiêu vừa tăng bán kính (thêm 6 ô ở mức hỗ trợ 100%) vừa tăng sát thương (tạm lấy nhịp cuối +30%).

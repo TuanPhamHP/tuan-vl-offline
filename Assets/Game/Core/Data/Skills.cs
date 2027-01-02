@@ -256,6 +256,7 @@ namespace LacKiem.Data
             SKILL = new JsMap<SkillDef>();
             foreach (var s in SKILLS) SKILL[s.Id] = s;
             foreach (var id in NEED_PET) if (SKILL[id] != null) SKILL[id].NeedPet = true;
+            foreach (var kv in CD_OVER) if (SKILL[kv.Key] != null) SKILL[kv.Key].Cd = kv.Value;
             OPEN = Array.FindAll(JOINABLE, s => !CLOSED_SECTS.Contains(s));
         }
         /// <summary>
@@ -286,6 +287,11 @@ namespace LacKiem.Data
             uint h = 2166136261; foreach (char ch in id ?? "") { h ^= ch; h *= 16777619; }
             var x = c[(int)(h % (uint)c.Count)]; return (x.Sect, x.Id);
         }
+        /// <summary>
+        /// Hồi chiêu (giây) chủ dự án chỉnh lại cho chiêu sinh từ JX2, đè Cd của SkillsJx2 (tệp sinh, không sửa tay) lúc nạp: Thiếu Lâm Long Trảo
+        /// Thủ 60 → 45 giây (02/01/2027)
+        /// </summary>
+        public static readonly Dictionary<string, double> CD_OVER = new Dictionary<string, double> { ["jx43"] = 45 };
         /// <summary>Chiêu nổ cương thi của chính mình (SkillDef.NeedPet): Thi Bộc Đại Pháp của Tà Hiệp</summary>
         static readonly string[] NEED_PET = { "jx369" };
 

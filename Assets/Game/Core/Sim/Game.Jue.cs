@@ -20,6 +20,8 @@ namespace LacKiem.Sim
             public double SelfR;
             /// <summary>K nhân thêm của nhịp tính từ cuối (Jx2Books.SUB_BEAT: tăng công cước con của Vô ảnh quyết); null là không</summary>
             public Dictionary<int, double> BeatK;
+            /// <summary>Giây cộng vào cửa sổ nối chiêu sau chiêu này (SkillDef.Link; state_cast_effect_time_add: Vi Đà quyết)</summary>
+            public double LinkAdd;
             /// <summary>
             /// Phần riêng của dòng chỉnh chiêu trên đồ (Data/SkillMods.cs, Game.GearMods.cs): hồi chiêu nhân, thời gian duy trì nhân (vùng theo nhịp,
             /// không có thì tăng sức, không có thì hiệu ứng xấu), giây cộng vào hiệu ứng (hiệu ứng xấu, không có thì tăng sức), ô tụ khí cộng rồi
@@ -112,7 +114,7 @@ namespace LacKiem.Sim
             "state_cast_interval_reduce", "state_burst_enhance_rate", "state_burst_enhance_rate2", "state_burst_enhance_rate_spec_1",
             "state_missle_damage_range_add", "state_skill_use_range_add", "state_skill_persist_time_add", "state_skill_persist_time_dec",
             "state_mana_cost_reduce", "state_sub1_rate_add", "state_sub2_rate_add", "imme_damage_life", "state_attack_npc_add_spec",
-            "state_deep_sleep", "state_gas_limit_add", "lk_self_circle",
+            "state_deep_sleep", "state_gas_limit_add", "lk_self_circle", "state_cast_effect_time_add",
         };
         /// <summary>
         /// Hiệu ứng lên mục tiêu khi đánh trúng: loại thuộc tính → kiểu hiệu ứng của ApplyProc. Giảm phòng tách ngoại, nội như dòng đồ
@@ -203,7 +205,8 @@ namespace LacKiem.Sim
         /// <summary>
         /// Luật yếu quyết riêng của game (chủ dự án chốt 02/01/2027), dùng chung BuildJue của người chơi và PkJue của người chơi ảo, xét trước
         /// bước lọc trùng theo chiêu: tụ khí tối đa (state_gas_limit_add, Thất Bảo Chiếu quyết "tụ khí tối đa tăng 4* ô", trước đây không có
-        /// tác dụng) cộng vào qi; vòng tròn quanh người tung (lk_self_circle của Jx2Books.JUE_OVER, Vô ảnh quyết); tăng công của cước con
+        /// tác dụng) cộng vào qi; vòng tròn quanh người tung (lk_self_circle của Jx2Books.JUE_OVER, Vô ảnh quyết); cửa sổ nối chiêu dài thêm
+        /// (state_cast_effect_time_add, Vi Đà quyết); tăng công của cước con
         /// (Jx2Books.SUB_BEAT) nhân K đúng nhịp của chiêu gốc, thay vì thành tăng sức 3 khung lúc ra chiêu (hết trước khi trúng đòn nào từ cấp 7
         /// Vô ảnh Cước) và bị lọc trùng mất hai dòng. true là đã xử lý
         /// </summary>
@@ -213,6 +216,9 @@ namespace LacKiem.Sim
             {
                 case "state_gas_limit_add": if (seen.Add(j.Id + "|qi")) qi += JueV(e, s); return true;
                 case "lk_self_circle": { var m = mod(); m.SelfR = Math.Max(m.SelfR, JueV(e, s) / 100.0); return true; }
+                // Vi Đà quyết "kéo dài thời gian trong 15* giây": cửa sổ nối chiêu sau Vi Đà Quyền dài thêm, để kịp tụ khí rồi nối Vô ảnh Cước
+                // (chủ dự án báo 02/01/2027: đã khảm mà không thấy tác dụng, trước đây hiệu ứng này không có cơ chế)
+                case "state_cast_effect_time_add": mod().LinkAdd += JueV(e, s); return true;
             }
             if ((e.Magic == "state_p_attack_percent_add" || e.Magic == "state_m_attack_percent_add") && e.Target == "bản thân"
                 && Jx2Books.SUB_BEAT.TryGetValue(e.Skill, out int back))
@@ -436,6 +442,7 @@ namespace LacKiem.Sim
             s.Cast *= m.CastK; s.Radius += m.RadiusAdd; s.Range *= m.RangeK; s.Mp *= m.MpK;
             // Vòng tròn quanh người tung (lk_self_circle): đòn quạt 360 độ, không nhỏ hơn vùng trước mặt của đòn thường (Radius + 0,7)
             if (m.SelfR > 0 && s.Kind == "strike" && !s.Single) { s.Arc = 360; s.Radius = Math.Max(s.Radius + 0.7, m.SelfR); }
+            if (m.LinkAdd > 0 && s.Link.HasValue) s.Link = s.Link.Value + m.LinkAdd;
             if (m.BeatK != null && s.Beats != null)
             {
                 var bs = (Beat[])s.Beats.Clone();
