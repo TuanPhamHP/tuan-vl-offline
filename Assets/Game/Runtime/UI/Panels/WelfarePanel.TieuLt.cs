@@ -23,11 +23,11 @@ namespace LacKiem.Runtime.UI
         public static int TltDevSel = -1;
 
         /// <summary>
-        /// Màu cấp tám mốc ngày (sáu màu tab Tuần của Năng động, hai mốc vạn thêm hồng đào, đỏ son), mười một mốc tháng: hồng đào và đỏ son cho hai
-        /// mốc thú cưỡi, ba mốc chục vạn tím hoa cà, lam băng, vàng kim nhạt
+        /// Màu cấp mười mốc ngày (sáu màu tab Tuần của Năng động, hai mốc vạn thêm hồng đào, đỏ son, 5 vạn và 10 vạn tím hoa cà, lam băng), mười ba
+        /// mốc tháng: hồng đào và đỏ son cho hai mốc thú cưỡi, ba mốc chục vạn tím hoa cà, lam băng, vàng kim nhạt, 150 và 300 vạn cam hổ phách, hồng sen
         /// </summary>
-        static readonly string[] TLT_DAY_COL = { "#b9b5cf", "#53e08c", "#4fb2ff", "#bc72ff", "#ff7a45", "#ffc94d", "#ff6fb5", "#ff4d4d" };
-        static readonly string[] TLT_MONTH_COL = { "#b9b5cf", "#53e08c", "#4fb2ff", "#bc72ff", "#ff7a45", "#ffc94d", "#ff6fb5", "#ff4d4d", "#d36bff", "#4de3ff", "#ffe98a" };
+        static readonly string[] TLT_DAY_COL = { "#b9b5cf", "#53e08c", "#4fb2ff", "#bc72ff", "#ff7a45", "#ffc94d", "#ff6fb5", "#ff4d4d", "#d36bff", "#4de3ff" };
+        static readonly string[] TLT_MONTH_COL = { "#b9b5cf", "#53e08c", "#4fb2ff", "#bc72ff", "#ff7a45", "#ffc94d", "#ff6fb5", "#ff4d4d", "#d36bff", "#4de3ff", "#ffe98a", "#ffa03a", "#ff3df0" };
         /// <summary>Viền ô thú cưỡi, chữ "Đã có" trên ô thú</summary>
         const string BD_MOUNT = "#c9953a", TLT_HAVE = "#9fb0b6";
 
@@ -402,6 +402,8 @@ namespace LacKiem.Runtime.UI
             if (gift.LsK > 0) add(ItemArt.LinhThachKhoa, gift.LsK, "LT khóa", BD_LSK, null, false);
             // Hộp Hên Xui của Sự kiện tháng, không khóa (chủ dự án 01/01/2027)
             if (gift.Boxes > 0) { var hl = ItemLooks.Goods(SuKienThang.HOP); add(ItemArt.Goods(SuKienThang.HOP, true), gift.Boxes, hl?.Name ?? "Hộp sự kiện", Theme.QHex(hl?.Quality ?? 3), SuKienThang.HOP, false); }
+            // Điểm Phong Hoa của Tủ áo (icon diem_phong_hoa như dòng thưởng Sự kiện tháng)
+            if (gift.Ph > 0) add(ItemArt.Get("diem_phong_hoa", true), gift.Ph, "Điểm Phong Hoa", Theme.QHex(3), null, false);
             bx.XpV = -1;
         }
 

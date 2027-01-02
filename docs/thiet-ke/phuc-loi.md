@@ -158,6 +158,13 @@ Chủ dự án chốt 02/01/2027 thêm hai mốc ngày, nối cuối bảng nên
 
 Hai mốc này không có linh thạch khóa. Tab Mỗi ngày có tám thẻ nên dải mốc và hàng thẻ cuộn ngang, mỗi thẻ rộng như khi có sáu thẻ (chủ dự án 02/01/2027).
 
+Chủ dự án chốt 02/01/2027 (lần hai) thêm hai mốc ngày chỉ có hộp và Nhân Sâm (Vô) (mỗi viên 1 tỉ kinh nghiệm), không kinh nghiệm theo cấp, không linh thạch khóa, nối cuối bảng (bit 8, 9):
+
+| Mốc đã tiêu | Hộp Hên Xui | Món (khóa) |
+| --- | --- | --- |
+| 5 vạn | 500 | 1 Nhân Sâm (Vô) |
+| 10 vạn | 500 | 2 Nhân Sâm (Vô) |
+
 ### 3b.3. Mốc tháng
 
 Kinh nghiệm tối thiểu mỗi mốc 1.000.000. Thú cưỡi quy 800, Thiên Môn Kim Lệnh và Thiên Cang Lệnh mỗi lệnh 540 như thiết kế. Ngộ Đạo Đan không có giá linh thạch trong game (chỉ luyện ở lò Tiểu Thế Giới), nên không quy đổi mà tính riêng như kinh nghiệm **[Đ]**.
@@ -182,6 +189,13 @@ Chủ dự án chốt 02/01/2027 thêm ba mốc tháng chỉ có món (không ki
 | 15 vạn | 5 Nhân Sâm (Vô), 1 Thiên Môn Kim Lệnh, 1 Thiên Cang Lệnh, 1 Thiên Ngộ Đạo Đan |
 | 30 vạn | 10 Nhân Sâm (Vô), 2 Thiên Ngộ Đạo Đan, 1 Túi Uẩn Linh tự chọn cấp 6 |
 | 90 vạn | 15 Nhân Sâm (Vô), 3 Thiên Ngộ Đạo Đan, 1 Túi Uẩn Linh tự chọn cấp 7 |
+
+Chủ dự án chốt 02/01/2027 (lần hai) thêm hai mốc tháng nối cuối bảng (bit 11, 12), không kinh nghiệm, không linh thạch khóa. "Điểm hào hoa" là điểm Phong Hoa của Tủ áo (`TltGift.Ph`, cộng vào `c.Mats[TrangSuc.K_PTS]`), "bao Linh thạch 8" là Túi Linh thạch tự chọn cấp 8 (`BatQuai.TC8`) **[Đ]**:
+
+| Mốc đã tiêu | Hộp Hên Xui | Điểm Phong Hoa | Món (khóa) |
+| --- | --- | --- | --- |
+| 150 vạn | 500 | 500 | 15 Nhân Sâm (Vô), 1 Thiên Cang Lệnh, 1 Thiên Môn Kim Lệnh, 50 Phiếu Đổi Ngoại Trang, 1 Thiên Ngộ Đạo Đan |
+| 300 vạn | 500 | 500 | 15 Nhân Sâm (Vô), 1 Thiên Cang Lệnh, 1 Thiên Môn Kim Lệnh, 80 Phiếu Đổi Ngoại Trang, 2 Thiên Ngộ Đạo Đan, 1 Túi Linh thạch tự chọn cấp 8 |
 
 - "Đan 3 tiềm năng" là Thiên Ngộ Đạo Đan (+3 điểm tiềm năng mỗi viên), vào túi ở phẩm Cực phẩm như hai Ngộ Đạo Đan kia (`TieuLinhThach.TGDD`).
 - Túi Uẩn Linh tự chọn cấp 6, 7 (`ThoiTrang.UL_TC`) là món mới **[Đ]**: uẩn linh cấp 6 vốn đổi bằng 16 Tinh Hoa, cấp 7 chỉ có ở ba tiệm danh vọng, nên thưởng "1 Uẩn Linh" trao bằng túi để người chơi tự chọn. Mở ở thẻ túi trong Túi đồ: chọn Nón, Áo hay Quần rồi một uẩn linh có tác dụng đúng cấp túi (`ThoiTrang.UlTcRows`), uẩn linh vào ngăn Uẩn Linh của Tủ áo như đổi ở tiệm (`Game.TtUlTcOpen`). Tên, lời dẫn tạm, icon mượn ô Tinh Hoa Uẩn Linh cấp 6, ghi ở mục Chưa chốt của `giao-dien/thoi-trang.md`.

@@ -172,6 +172,8 @@ namespace LacKiem.Sim
                 foreach (var (id, n) in gift.Goods) { AddLocked(id, n); got.Add(Js.Grp(n) + " " + ItemLooks.Goods(id).Name + (TheLuc.BagSplit(id).recipe != null ? "" : " (khóa)")); }
             // Hộp Hên Xui của Sự kiện tháng (không khóa, không nhân BOX_MUL; chủ dự án 01/01/2027)
             if (gift.Boxes > 0 && SktGiveN(gift.Boxes, null) > 0) got.Add(Js.Grp(gift.Boxes) + " " + SuKienThang.LOOKS[SuKienThang.HOP].Name);
+            // Điểm Phong Hoa của Tủ áo
+            if (gift.Ph > 0) { c.Mats[TrangSuc.K_PTS] = Math.Max(0, c.Mats[TrangSuc.K_PTS]) + gift.Ph; got.Add(Js.Grp(gift.Ph) + " điểm Phong Hoa"); }
             if (xp > 0) got.Insert(0, Js.Grp(xp) + " kinh nghiệm");
             if (gift.LsK > 0) { c.LsK += gift.LsK; got.Insert(xp > 0 ? 1 : 0, Js.Grp(gift.LsK) + " linh thạch khóa"); }
             string kind = month ? "tháng" : "mỗi ngày";

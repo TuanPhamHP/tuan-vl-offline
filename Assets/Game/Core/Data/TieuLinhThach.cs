@@ -16,6 +16,8 @@ namespace LacKiem.Data
         public double XpK = 1;
         /// <summary>Hộp nguyên liệu sự kiện (Hộp Hên Xui, không khóa, nhận đúng số như Năng động; chủ dự án chốt 01/01/2027)</summary>
         public double Boxes;
+        /// <summary>Điểm Phong Hoa của Tủ áo (c.Mats[TrangSuc.K_PTS], chủ dự án gọi "điểm hào hoa"; mốc tháng 150, 300 vạn, 02/01/2027)</summary>
+        public double Ph;
         public (string Id, double N)[] Goods;
         public string[] Mounts;
         /// <summary>Tên nhóm thú hiện trên bảng ("Kỳ Thú", "Thần Thú")</summary>
@@ -78,6 +80,9 @@ namespace LacKiem.Data
             new TltGift { At = 5000, XpPerLvl = 60000, XpMin = DAY_XP_MIN, XpK = 2, LsK = 450, Boxes = 500, Goods = G((QCH, 2), (ThaiDich.DO, 50)) },
             new TltGift { At = 10000, XpPerLvl = 60000, XpMin = DAY_XP_MIN, XpK = 4, Boxes = 500, Goods = G((ThaiDich.DO, 100)) },
             new TltGift { At = 30000, XpPerLvl = 60000, XpMin = DAY_XP_MIN, XpK = 8, Boxes = 500, Goods = G((ThaiDich.DO, 200), (NSV, 1)) },
+            // Chủ dự án 02/01/2027: 5 vạn, 10 vạn chỉ có hộp và Nhân Sâm (Vô) (mỗi viên 1 tỉ kinh nghiệm), không kèm kinh nghiệm theo cấp
+            new TltGift { At = 50000, Boxes = 500, Goods = G((NSV, 1)) },
+            new TltGift { At = 100000, Boxes = 500, Goods = G((NSV, 2)) },
         };
 
         /// <summary>
@@ -99,6 +104,9 @@ namespace LacKiem.Data
             new TltGift { At = 150000, Goods = G((NSV, 5), (KIM, 1), (CANG, 1), (TGDD, 1)) },
             new TltGift { At = 300000, Goods = G((NSV, 10), (TGDD, 2), (ThoiTrang.UlTc(6), 1)) },
             new TltGift { At = 900000, Goods = G((NSV, 15), (TGDD, 3), (ThoiTrang.UlTc(7), 1)) },
+            // Chủ dự án 02/01/2027: 150 vạn, 300 vạn; "điểm hào hoa" là điểm Phong Hoa, "bao Linh thạch 8" là Túi Linh thạch tự chọn cấp 8
+            new TltGift { At = 1500000, Boxes = 500, Ph = 500, Goods = G((NSV, 15), (CANG, 1), (KIM, 1), (PhongHoa.PHIEU, 50), (TGDD, 1)) },
+            new TltGift { At = 3000000, Boxes = 500, Ph = 500, Goods = G((NSV, 15), (CANG, 1), (KIM, 1), (PhongHoa.PHIEU, 80), (TGDD, 2), (BatQuai.TC8, 1)) },
         };
 
         /// <summary>Danh sách mốc tháng hay mốc ngày</summary>
