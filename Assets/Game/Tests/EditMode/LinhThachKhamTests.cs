@@ -70,5 +70,35 @@ namespace LacKiem.Tests
             StringAssert.Contains("15", BatQuai.Text(s.Attr, BatQuai.LV8, null));
             Assert.IsTrue(g.BqTc8Open(3, 389, 61), g.BqTc8Why(3, 389, 61));
         }
+
+        [Test]
+        public void TuiCap8CoNoiCongOAoQuan()
+        {
+            // Nội công % (369, bảng chỉ có ở vũ khí): chủ dự án chốt 03/01/2027 thêm Y phục, Hạ y cho viên cấp 8, trị số theo công thức cấp 8 (20%)
+            foreach (int p in new[] { 1, 2, 3 }) Assert.Contains(369, BatQuai.Tc8Ids(p), BatQuai.PART_NAME[p]);
+            Assert.IsFalse(BatQuai.Tc8Ids(0).Contains(369), "không có ở mão");
+            Assert.IsFalse(BatQuai.TcRows(1, 7).Any(x => x.Id == 369) || BatQuai.TcRows(3, 7).Any(x => x.Id == 369), "không vào viên cấp 1 tới 7 ở áo, quần");
+            var r = Jx2Attrs.Get("369"); var live = BatQuai.Live(r, BatQuai.LV8, 1);
+            Assert.AreEqual(1, live.Count); Assert.AreEqual("matkP", live[0].K); Assert.AreEqual(0.2, live[0].V, 1e-9, "cấp 8 là 20% như viên vũ khí");
+            var g = Hero(); g.C.Mats[Shops.MatKey(BatQuai.TC8, true)] = 1;
+            Assert.IsTrue(g.BqTc8Open(3, 369, 60), g.BqTc8Why(3, 369, 60));
+            var s = BatQuai.StoneOf(BatQuai.StoneKey(369, 3, BatQuai.LV8, 60)); Assert.IsNotNull(s, "viên hạ y đọc được");
+        }
+
+        [Test]
+        public void TruDiemPhongCap8DungSoInTrenVien()
+        {
+            // 353, 354 viên cấp 8 in −130 mà trước khảm vào chỉ −115 (chủ dự án báo 03/01/2027)
+            foreach (var id in new[] { "353", "354" })
+            {
+                var r = Jx2Attrs.Get(id);
+                foreach (int n in new[] { 5, 7, BatQuai.LV8 })
+                {
+                    var a = BatQuai.Live(r, n, 1).Single(x => x.K.StartsWith("proc_"));
+                    Assert.AreEqual(BatQuai.Range(r, 0, n).Hi, a.V, 1e-9, $"{id} cấp {n}");
+                }
+            }
+            Assert.AreEqual(130, BatQuai.Live(Jx2Attrs.Get("354"), BatQuai.LV8, 1).Single().V, 1e-9);
+        }
     }
 }

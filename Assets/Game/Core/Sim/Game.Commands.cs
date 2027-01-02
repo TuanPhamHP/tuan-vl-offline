@@ -111,8 +111,8 @@ namespace LacKiem.Sim
                 if (c.Gh?.AucBoxes != null) foreach (var b in c.Gh.AucBoxes) P(b?.It);
                 c.Mats[K_DONG_PROC] = 1;
             }
-            // Viên Linh thạch (Khảm) giảm phòng, giảm công đối phương khảm trước 02/01/2027 lưu trị quy theo đường cong dòng đồ cấp 70: tính lại một
-            // lần theo trị số của viên (BatQuai.FixProcRaw)
+            // Viên Linh thạch (Khảm) giảm phòng, giảm công đối phương khảm trước 02/01/2027 lưu trị quy theo đường cong dòng đồ cấp 70, trừ điểm phòng
+            // trước 03/01/2027 theo cấp tương đối: tính lại một lần theo trị số của viên (BatQuai.FixProcRaw; khóa đổi tên để save đã chạy bản 02/01 chạy lại)
             if (Jx2Attrs.Loaded && c.Mats[K_DONG_HT] != 1)
             {
                 foreach (var it in c.Bag) BatQuai.FixProcRaw(it);
@@ -126,7 +126,7 @@ namespace LacKiem.Sim
         /// Khóa c.Mats: save đã đổi dòng ngẫu nhiên sang trị bảng server (ToJx2Base, 28/12/2026), đã thay dòng ngoài bể server (lần hai), đã đổi
         /// dòng kích hoạt giảm phòng sang khóa theo loại (29/12/2026)
         /// </summary>
-        public const string K_DONG_RAW = "dong_raw", K_DONG_RAW2 = "dong_raw2", K_DONG_PROC = "dong_proc", K_DONG_HT = "dong_ht_proc";
+        public const string K_DONG_RAW = "dong_raw", K_DONG_RAW2 = "dong_raw2", K_DONG_PROC = "dong_proc", K_DONG_HT = "dong_ht_proc2";
         /// <summary>
         /// Bộ đồ khởi đầu JX2 cho nhân vật mới (nền chiến đấu JX2: lực đánh là sát thương vũ khí cộng thuộc tính, tay không gần như không
         /// đánh được): vũ khí, mão, áo, hạ y cấp 1 phẩm thường, mặc luôn. Chỉ nhân vật cấp 1 chưa chơi giây nào, chưa có món nào; RNG riêng

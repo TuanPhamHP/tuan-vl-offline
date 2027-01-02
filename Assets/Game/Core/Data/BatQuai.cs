@@ -63,11 +63,15 @@ namespace LacKiem.Data
         /// </summary>
         public static readonly Dictionary<int, double> LV8_CAP = new Dictionary<int, double> { [371] = 30 };
         /// <summary>
-        /// Dòng chỉ có ở viên cấp 8 (Túi Linh thạch tự chọn cấp 8), ngoài bảng lingshiattr (chủ dự án chốt 02/01/2027) [Đ]: mã dòng item_attribute
-        /// → vị trí khảm được và trị số cố định của viên (đơn vị của Range, áp cho mọi hiệu ứng của dòng). Công kích 15% (389: công kích ngoại công
-        /// lẫn nội công cùng tăng) ở Y phục, Hạ y. Không vào viên cấp 1 tới 7 và Tụ Linh Đỉnh
+        /// Vị trí thêm cho viên cấp 8 (Túi Linh thạch tự chọn cấp 8; chủ dự án chốt 02/01/2027) [Đ]: mã dòng item_attribute → vị trí khảm được thêm
+        /// và trị số cố định của viên (đơn vị của Range, áp cho mọi hiệu ứng của dòng; 0 là theo công thức cấp 8). Công kích 15% (389: công kích
+        /// ngoại công lẫn nội công cùng tăng, ngoài bảng lingshiattr) và Nội công % (369, bảng chỉ có ở vũ khí, cấp 8 ra 20%) ở Y phục, Hạ y. Không
+        /// vào viên cấp 1 tới 7 và Tụ Linh Đỉnh
         /// </summary>
-        public static readonly Dictionary<int, (int[] Parts, double V)> TC8_EXTRA = new Dictionary<int, (int[], double)> { [389] = (new[] { 1, 3 }, 15) };
+        public static readonly Dictionary<int, (int[] Parts, double V)> TC8_EXTRA = new Dictionary<int, (int[], double)>
+        {
+            [389] = (new[] { 1, 3 }, 15), [369] = (new[] { 1, 3 }, 0),
+        };
         /// <summary>
         /// Bộ [Vô] (chủ dự án chốt 02/01/2027): tạo bộ tốn VO_SET_MK Thần Mộc và VO_SET_MK Tử Kim Bát Quái; bộ đang mặc đổi ba dòng tốn VO_RE_MK mỗi
         /// thứ; chỉ đổi tên thì miễn phí; tách bộ miễn phí, không mất món
@@ -163,7 +167,7 @@ namespace LacKiem.Data
         /// </summary>
         public static bool Lv8Part(int id, int part)
         {
-            if (TC8_EXTRA.TryGetValue(id, out var ex)) return Array.IndexOf(ex.Parts, part) >= 0;
+            if (TC8_EXTRA.TryGetValue(id, out var ex) && Array.IndexOf(ex.Parts, part) >= 0) return true;
             Index(); if (part < 0 || part >= PART_NAME.Length || !byId.TryGetValue(id, out var l) || l.Count == 0) return false;
             int only = l[0].Part; foreach (var x in l) if (x.Part != only) return true;
             return part == only;
@@ -171,7 +175,8 @@ namespace LacKiem.Data
         /// <summary>Ô duy nhất của mã id khi bảng chỉ có nó ở một ô; −1 khi mã có ở nhiều ô (viên cấp 8 đặt ở ô nào cũng được) hay không có</summary>
         public static int Lv8Only(int id)
         {
-            if (TC8_EXTRA.TryGetValue(id, out var ex)) return ex.Parts.Length == 1 ? ex.Parts[0] : -1;
+            int n = 0, one = -1; for (int p = 0; p < PART_NAME.Length; p++) if (Lv8Part(id, p)) { n++; one = p; }
+            if (TC8_EXTRA.ContainsKey(id)) return n == 1 ? one : -1;
             Index(); if (!byId.TryGetValue(id, out var l) || l.Count == 0) return -1;
             foreach (var x in l) if (x.Part != l[0].Part) return -1;
             return l[0].Part;
@@ -203,7 +208,7 @@ namespace LacKiem.Data
             // Cấp 8: mức cao nhất cấp 7 nhân LV8_K, một số (viên cấp 8, dòng tự chọn của đồ [Vô])
             if (n >= LV8)
             {
-                if (int.TryParse(r.Id, out var xid) && TC8_EXTRA.TryGetValue(xid, out var ex)) return (ex.V, ex.V);
+                if (int.TryParse(r.Id, out var xid) && TC8_EXTRA.TryGetValue(xid, out var ex) && ex.V > 0) return (ex.V, ex.V);
                 double v8 = Js.Round(Range(r, i, LV8 - 1).Hi * LV8_K);
                 if (int.TryParse(r.Id, out var rid) && LV8_CAP.TryGetValue(rid, out var cap)) v8 = Math.Min(v8, cap);
                 return (v8, v8);
@@ -245,7 +250,7 @@ namespace LacKiem.Data
                 if (key != null && key.StartsWith("proc_", StringComparison.Ordinal))
                 {
                     foreach (var a in Jx2Attrs.Line(r, Math.Max(1, n - MinLv(r) + 1), roll, LK_LVL))
-                        if ((int)(a.I ?? 0) == i) { if (PROC_RAW.Contains(key)) a.V = ProcRawV(r, i, n, roll); res.Add(a); }
+                        if ((int)(a.I ?? 0) == i) { if (PROC_RAW.Contains(key)) a.V = ProcRawV(r, i, n, roll, key); res.Add(a); }
                     continue;
                 }
                 if (key == null && r.Trig == 0 && ALIAS.TryGetValue(r.Magics[i], out var al)) key = al;
@@ -266,12 +271,18 @@ namespace LacKiem.Data
         public static readonly HashSet<string> PROC_RAW = new HashSet<string>
         {
             "proc_pdefdown", "proc_mdefdown", "proc_pdefrdown", "proc_mdefrdown", "proc_defdown", "proc_atkdown",
+            // Trừ điểm phòng (353, 354): viên cấp 8 in −130 mà quy theo cấp tương đối của dòng đồ chỉ còn −115 (chủ dự án báo 03/01/2027)
+            "proc_pdefptdown", "proc_mdefptdown",
         };
-        /// <summary>Trị số (phần) của dòng kích hoạt PROC_RAW hiệu ứng i của viên cấp n lần lăn roll: trị số JX2 của viên chia 100</summary>
-        public static double ProcRawV(AttrRow r, int i, int n, double roll) => Math.Round(Raw(r, i, n, roll) / 100, 4);
+        /// <summary>Trị số của dòng kích hoạt PROC_RAW khóa key, hiệu ứng i của viên cấp n lần lăn roll: trị số JX2 của viên, khóa phần trăm chia 100</summary>
+        public static double ProcRawV(AttrRow r, int i, int n, double roll, string key)
+        {
+            double v = Raw(r, i, n, roll);
+            return key != null && Jx2Attrs.CURVE.TryGetValue(key, out var d) && d.Pct ? Math.Round(v / 100, 4) : v;
+        }
         /// <summary>
         /// Tính lại dòng PROC_RAW của các viên đã khảm trên món (hào it.Hao, dòng bộ [Vô] it.Bs) theo ProcRawV; trả số dòng đã đổi. Save khảm trước
-        /// 02/01/2027 lưu trị quy theo đường cong nên nạp lại một lần (Game.FixOld)
+        /// 02/01/2027 lưu trị quy theo đường cong, trừ điểm phòng khảm trước 03/01/2027 lưu trị theo cấp tương đối, nên nạp lại một lần (Game.FixOld)
         /// </summary>
         public static int FixProcRaw(Item it)
         {
@@ -283,7 +294,7 @@ namespace LacKiem.Data
                 {
                     if (a?.K == null || !PROC_RAW.Contains(a.K)) continue;
                     var h = hs.Find(x => x.J == a.J && x.L == (a.L ?? 0)); var r = h != null ? Jx2Attrs.Get(a.J) : null; if (r == null) continue;
-                    double v = ProcRawV(r, (int)(a.I ?? 0), (int)(a.L ?? 1), h.R); if (v != a.V) { a.V = v; n++; }
+                    double v = ProcRawV(r, (int)(a.I ?? 0), (int)(a.L ?? 1), h.R, a.K); if (v != a.V) { a.V = v; n++; }
                 }
             }
             Fix(it.Affix, it.Hao); Fix(it.Bs?.A, it.Bs?.L);

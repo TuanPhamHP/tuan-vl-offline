@@ -798,7 +798,7 @@ namespace LacKiem.Tests
             Assert.AreEqual(1, g.GoodsHave(St(11, 2, 8, 66), true)); Assert.AreEqual(0, Have(g, BatQuai.TC8));
             // Y phục: 29 mã có ở nhiều ô cộng 10 mã chỉ có ở y phục; mão có Tốc độ xuất chiêu, vũ khí không
             var ids = BatQuai.ROWS.Select(r => r.Id).Distinct().ToList();
-            Assert.AreEqual(ids.Count(i => BatQuai.Lv8Only(i) < 0 || BatQuai.Lv8Only(i) == 1) + BatQuai.TC8_EXTRA.Count(kv => kv.Value.Parts.Contains(1)), BatQuai.Tc8Ids(1).Count);
+            Assert.AreEqual(ids.Count(i => BatQuai.Lv8Only(i) < 0 || BatQuai.Lv8Only(i) == 1) + BatQuai.TC8_EXTRA.Keys.Count(k => !ids.Contains(k) && BatQuai.Lv8Part(k, 1)), BatQuai.Tc8Ids(1).Count);
             Assert.Greater(BatQuai.Tc8Ids(1).Count, BatQuai.ROWS.Count(r => r.Part == 1), "nhiều hơn dòng vốn có của y phục");
             Assert.Contains(371, BatQuai.Tc8Ids(0)); Assert.IsFalse(BatQuai.Tc8Ids(2).Contains(371));
             Give(g, BatQuai.TC8, 1); StringAssert.Contains("Mão", g.BqTc8Why(2, 371, 60)); Assert.IsNull(g.BqTc8Why(0, 371, 60));
