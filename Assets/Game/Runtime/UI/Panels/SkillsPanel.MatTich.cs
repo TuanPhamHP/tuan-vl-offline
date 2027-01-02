@@ -214,7 +214,7 @@ namespace LacKiem.Runtime.UI
                     if (j != null)
                     {
                         double s = b.S[Math.Max(0, Math.Min(3, j.Type - 1))];
-                        col.Add(Lbl(Jx2Books.JueText(j, s), 12, "#d8cfbe"));
+                        col.Add(Lbl(GearUi.JueRich(Jx2Books.JueText(j, s)), 12, "#d8cfbe"));
                         var (live, all) = Game.JueCover(j);
                         string cov = live == all ? "Đang có tác dụng." : live == 0 ? "Chưa có tác dụng trong bản này." : $"Có tác dụng {live}/{all} hiệu ứng, phần còn lại chưa có trong bản này.";
                         col.Add(UiB.Note($"Theo dòng {Jx2Books.LINE[Math.Max(0, Math.Min(3, j.Type - 1))]} {F(s)}%. {cov}", 11, live == all ? UiB.Good : UiB.Dim));
@@ -252,7 +252,7 @@ namespace LacKiem.Runtime.UI
                 var col = new VisualElement { pickingMode = PickingMode.Ignore }; col.style.flexShrink = 1; col.style.flexGrow = 1; row.Add(col);
                 col.Add(Lbl($"{j.Name} ×{Fmt.Num(g.JueHave(j.Id))}", 14, "#f6ead0", true));
                 col.Add(UiB.Note(Jx2Books.ClsName(j.Cls) + ", dòng " + Jx2Books.LINE[Math.Max(0, Math.Min(3, j.Type - 1))], 11));
-                col.Add(Lbl(Jx2Books.JueText(j, -1), 12, "#d8cfbe"));
+                col.Add(Lbl(GearUi.JueRich(Jx2Books.JueText(j, -1)), 12, "#d8cfbe"));
                 string why = g.JueWhy(j.Id); double id = j.Id;
                 var k = UiB.On(Btn("Khảm", () => { if (!g.JueInsert(id)) App.Hud.Toast(g.JueWhy(id)); Host.Refresh(); }, "#5a3a18", 12), why == null);
                 k.style.alignSelf = Align.FlexStart; k.style.marginTop = 2; col.Add(k);

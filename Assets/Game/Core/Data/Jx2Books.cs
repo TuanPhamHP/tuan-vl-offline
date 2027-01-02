@@ -132,6 +132,18 @@ namespace LacKiem.Data
         public static readonly List<BookDef> BOOKS = new List<BookDef>();
         public static readonly Dictionary<int, BookDef> BOOK = new Dictionary<int, BookDef>();
         public static readonly List<JueDef> JUES = new List<JueDef>();
+        /// <summary>
+        /// Yếu quyết chủ dự án chỉnh lại, ghi đè dòng của jue.tsv lúc nạp (bảng sinh từ server, không sửa tay): id → lời (cột 7) và hiệu ứng (cột
+        /// 8, cùng dạng chiêu|chiêu gốc|thuộc tính|đối tượng|trị số|cờ|tỉ lệ|cờ|khung|cờ|lúc kích|điều kiện)
+        /// </summary>
+        public static readonly Dictionary<int, (string text, string fx)> JUE_OVER = new Dictionary<int, (string, string)>
+        {
+            // Toái Tiễn quyết (chủ dự án 02/01/2027): ngoại phòng đối phương giảm 25%* trong 6 giây (108 khung) và Dương Gia Toái Kim Tiễn (741, đạn
+            // 762) tăng lực công 15%* (hệ số chiêu), thay cho bản server giảm tỷ lệ ngoại phòng 25%* trong 5 giây, ngoại phòng −100* (lời server
+            // ghi nhầm "nội phòng")
+            [138] = ("Dương Gia Toái Kim Tiễn: Khiến ngoại phòng đối phương giảm 25%* trong 6 giây, tăng lực công kích của Dương Gia Toái Kim Tiễn thêm 15%*",
+                "741||state_physical_parmor_per_dec|mục tiêu|25|||1|108|1|1|;762|741|state_physical_parmor_per_dec|mục tiêu|25|||1|108|1|1|;741||state_p_attack_percent_add|mục tiêu|15|||1|-1|1|1|"),
+        };
         public static readonly Dictionary<int, JueDef> JUE = new Dictionary<int, JueDef>();
         public static bool Loaded => BOOKS.Count > 0 && JUES.Count > 0;
 
@@ -172,8 +184,10 @@ namespace LacKiem.Data
             foreach (var f in Rows(jues, 9))
             {
                 var d = new JueDef { Id = I(f[0]), Name = f[1], Route = I(f[2]), Cls = f[3], Type = I(f[4]), Excl = I(f[5]), Icon = I(f[6]), Text = f[7] == "-" ? "" : f[7] };
-                if (f[8] != "-")
-                    foreach (var e in f[8].Split(';'))
+                string fxs = f[8];
+                if (JUE_OVER.TryGetValue(d.Id, out var jo)) { d.Text = jo.text; fxs = jo.fx; }
+                if (fxs != "-")
+                    foreach (var e in fxs.Split(';'))
                     {
                         var c = e.Split('|'); if (c.Length < 12) continue;
                         d.Fx.Add(new JueFx

@@ -951,6 +951,39 @@ namespace LacKiem.Runtime.UI
         /// tên kèm nhãn phẩm chất (món "Thần binh màu" không hiện nhãn), dòng Loại khi tên hiển thị là tên hài, dòng công dụng lấy từ
         /// dữ liệu cửa hàng, lời dẫn in nghiêng, "Đang có n, khóa m", rồi các nút.
         /// </summary>
+        /// <summary>Màu số kèm đơn vị và màu từ trạng thái (choáng, định thân, độc…) trong chữ tác dụng của yếu quyết</summary>
+        public const string JUE_NUM = "#ffd45a", JUE_ST = "#ff8f5a";
+        static readonly System.Text.RegularExpressions.Regex JUE_NUM_RX = new System.Text.RegularExpressions.Regex(@"\d+(?:[.,]\d+)?%?\*?(?: (?:giây|lần|điểm|ô|khung|tầng)\b)?");
+        // Dài trước ngắn ("ngủ mê" trước "ngủ", "trúng độc" trước "độc"); chữ thường, thêm chữ hoa đầu câu của vài từ hay đứng đầu tác dụng
+        static readonly System.Text.RegularExpressions.Regex JUE_ST_RX = new System.Text.RegularExpressions.Regex(
+            @"\b(?:ngủ mê|gây mê|trúng độc|độc sát|Độc sát|hỗn loạn|Hỗn loạn|định thân|Định thân|tê liệt|Tê liệt|làm chậm|Làm chậm|giảm tốc|đánh lui|đẩy lùi|đánh ngã|miễn dịch|bất động|choáng|Choáng|ngủ|trói|độc|Độc)\b");
+        /// <summary>
+        /// Chữ tác dụng của yếu quyết có tô màu (rich text của UI Toolkit): số kèm %, dấu * và đơn vị (giây, lần, điểm, ô…) màu JUE_NUM, trạng
+        /// thái đặc biệt màu JUE_ST (chủ dự án 02/01/2027)
+        /// </summary>
+        public static string JueRich(string t)
+        {
+            if (string.IsNullOrEmpty(t)) return "";
+            t = JUE_NUM_RX.Replace(t, m => "<color=" + JUE_NUM + ">" + m.Value + "</color>");
+            return JUE_ST_RX.Replace(t, m => "<color=" + JUE_ST + ">" + m.Value + "</color>");
+        }
+        /// <summary>
+        /// Các dòng của thẻ yếu quyết (chủ dự án 02/01/2027): Chiêu (tên chiêu đứng trước dấu hai chấm của lời), Khảm vào (dòng hỗ trợ của mật tịch
+        /// mà số có dấu * nhân theo), Tác dụng (JueRich, ở mức dòng hỗ trợ 100%), rồi một dòng ghi chú cách khảm
+        /// </summary>
+        internal static void JueLines(VisualElement box, JueDef j)
+        {
+            string t = j.Text ?? ""; int c = t.IndexOf(": ", StringComparison.Ordinal);
+            string sk = c > 0 ? t.Substring(0, c) : null, fx = c > 0 ? t.Substring(c + 2) : t;
+            if (fx.Length > 0) fx = char.ToUpperInvariant(fx[0]) + fx.Substring(1);
+            if (sk != null) box.Add(Line("Chiêu", sk));
+            box.Add(Line("Khảm vào", Jx2Books.LINE[Mathf.Clamp(j.Type - 1, 0, 3)]));
+            var r = Line("Tác dụng", JueRich(fx)); if (r.childCount > 1 && r[1] is Label v) v.style.whiteSpace = WhiteSpace.Normal;
+            box.Add(r);
+            var n = Lbl("Khảm vào trang phụ lục của mật tịch đang mang; số có dấu * nhân theo dòng hỗ trợ của sách.", 11, Theme.TX3);
+            n.style.whiteSpace = WhiteSpace.Normal; n.style.marginTop = 3; box.Add(n);
+        }
+
         public static VisualElement GoodsCard(Game g, string id, float width, params VisualElement[] acts)
         {
             var d = ItemLooks.Goods(id); var tone = Theme.Cur; int q = d.Quality; string qh = Theme.QHex(q);
@@ -978,8 +1011,14 @@ namespace LacKiem.Runtime.UI
             box.Add(plate);
 
             if (d.Kind != d.Name) box.Add(Line("Loại", d.Kind));
-            // Công dụng: món dùng được màu xanh, món chờ hệ thống màu nhạt
-            var use = Lbl(Shops.UseLine(id, false), 13, Shops.Usable(id) || id == "loi_luan_hoi" || Pouches.IsPouch(id) || Plants.IsSeed(id) ? Theme.AFF : Theme.TX3); use.style.marginTop = 2; box.Add(use);
+            // Yếu quyết: các dòng nhãn, nội dung (Chiêu, Khảm vào, Tác dụng) thay đoạn công dụng liền (chủ dự án 02/01/2027)
+            var jd = Jx2Books.JueOfKey(id) is int ju && ju > 0 ? Jx2Books.Jue(ju) : null;
+            if (jd != null) JueLines(box, jd);
+            else
+            {
+                // Công dụng: món dùng được màu xanh, món chờ hệ thống màu nhạt
+                var use = Lbl(Shops.UseLine(id, false), 13, Shops.Usable(id) || id == "loi_luan_hoi" || Pouches.IsPouch(id) || Plants.IsSeed(id) ? Theme.AFF : Theme.TX3); use.style.marginTop = 2; box.Add(use);
+            }
             // Ngộ Đạo Đan: số viên đã dùng trên số viên tối đa của loại đó
             var ngo = g.NgoUsedLine(id); if (ngo != null) { var nl = Lbl(ngo, 12, Theme.TX2); nl.style.marginTop = 2; box.Add(nl); }
 

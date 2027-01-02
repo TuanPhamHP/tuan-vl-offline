@@ -918,6 +918,11 @@ Mỗi bậc mật tịch dạy một chiêu mật tịch riêng (cột 7), bậc
 - **Ngũ Hành, Bách Thảo, Tứ Linh, 0/107/155–157, 159–165:** có bốn dòng hỗ trợ đều nhau, không gắn hệ phái.
 - **Mật tịch mở rộng, 0/112:** Lăng Ba Vi Bộ (78), Lăng Ba Vi Bộ toàn tập (158), Mật Tịch Tiêu Dao, Tàn Quyển, Tàn Chương (224–226), và 22 cuốn Trấn phái (101–114, 192–197, 236–237) dạy tuyệt kỹ trấn phái như 32 Dịch Cân Kinh, 113 Giáng Long Thập Bát Chưởng. Không có dòng hỗ trợ, không có phụ lục.
 
+## 6.4 Chỉnh của chủ dự án
+
+- **Ghi đè yếu quyết** (`Jx2Books.JUE_OVER`, áp lúc nạp `jue.tsv`, bảng sinh không sửa tay): Toái Tiễn quyết (138, chủ dự án 02/01/2027) thành "Khiến ngoại phòng đối phương giảm 25%* trong 6 giây, tăng lực công kích của Dương Gia Toái Kim Tiễn thêm 15%*": giảm tỷ lệ ngoại phòng 25%* trong 108 khung lên mục tiêu của Toái Kim Tiễn (741, đạn 762), cộng `state_p_attack_percent_add` 15%* vào hệ số chiêu; bỏ giảm điểm ngoại phòng 100* của bản server (lời server ghi nhầm "nội phòng"). Số có dấu * vẫn nhân theo dòng hỗ trợ của sách như mọi yếu quyết.
+- **Thẻ yếu quyết** (Túi đồ, thẻ món; chủ dự án 02/01/2027) theo dạng nhãn, nội dung: Loại, Chiêu (tên chiêu trước dấu hai chấm của lời), Khảm vào (dòng hỗ trợ), Tác dụng; số kèm %, dấu * và đơn vị (giây, lần, điểm, ô) tô vàng, từ trạng thái (choáng, hỗn loạn, định thân, ngủ mê, tê liệt, đánh lui, đánh ngã, độc, miễn dịch…) tô cam (`GearUi.JueRich`). Chữ tác dụng ở tab Mật tịch và tiệm Hành Cước cũng tô màu như vậy.
+
 ## 7. Chưa rõ và suy luận
 
 - **Đã giải ở mục 2.10:** công thức dòng hỗ trợ theo cấp, mức trần (S kẹp 255, cộng thêm B từ đồ không kẹp), ý nghĩa ba bảng phẩm chất và cột 16, 17. Các ý dưới đây ghi lại suy luận cũ.

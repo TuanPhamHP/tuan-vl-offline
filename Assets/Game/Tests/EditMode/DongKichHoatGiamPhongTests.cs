@@ -133,6 +133,31 @@ namespace LacKiem.Tests
             var s = g.StNow(m); Assert.Less(s.Pdef, pd); Assert.AreEqual(md, s.Mdef, 1e-9);
         }
 
+        [Test]
+        public void ToaiTienQuyetGiamNgoaiPhong6GiayVaTangCong()
+        {
+            if (!Jx2Books.LoadDefault()) Assert.Ignore("chưa có Jx2Data/books.tsv, jue.tsv (chạy Tools/Jx2Gen/gen_books.py)");
+            // Chủ dự án 02/01/2027 (Jx2Books.JUE_OVER): ngoại phòng đối phương giảm 25%* trong 6 giây, Dương Gia Toái Kim Tiễn lực công +15%*
+            var jd = Jx2Books.Jue(138); Assert.IsNotNull(jd); StringAssert.Contains("ngoại phòng", jd.Text); StringAssert.Contains("6 giây", jd.Text);
+            Assert.AreEqual(3, jd.Fx.Count); Assert.IsTrue(jd.Fx.All(Game.JueLive), "mọi hiệu ứng có tác dụng");
+            Assert.IsFalse(jd.Fx.Any(e => e.Magic == "state_physical_def_point_dec"), "bỏ giảm điểm ngoại phòng");
+            var br = Skills.BRANCHES.Find(b => b.Id == jd.Branch); Assert.IsNotNull(br, "nhánh " + jd.Branch);
+            var c = Chars.SimChar("Thử", BotConfig.DefaultBot()); var g = new Game(c, 5); g.StartTest(br.Sect, br.Id); g.Events.Clear();
+            const string sk = "jx741"; if (!(g.C.Skills[sk] > 0)) g.C.Skills[sk] = 10;
+            var bk = Jx2Books.BOOKS.First(b => b.Route == jd.Route);
+            var book = g.GainBook(bk.Id); Assert.IsNotNull(book); g.BookEquip(book.Id); book.Pg = 4; for (int i = 0; i < book.S.Count; i++) book.S[i] = 100;
+            g.Refresh(); double coef0 = g.SkillAt(sk).Coef;
+            g.GainJue(138); Assert.IsTrue(g.JueInsert(138), g.JueWhy(138)); g.Refresh();
+            Assert.AreEqual(coef0 * 1.15, g.SkillAt(sk).Coef, coef0 * 1e-6, "lực công Toái Kim Tiễn +15% ở dòng hỗ trợ 100%");
+            var m = Near(g, g.Player); double pd = m.St.Pdef, md = m.St.Mdef;
+            Buff b = null;
+            for (int i = 0; i < 40 && b == null; i++) { Hit(g, g.Player, m, Skills.SKILL[sk]); b = m.Buffs.Find(x => x.Id.StartsWith("gear:jue138:")); }
+            Assert.IsNotNull(b, "yếu quyết chưa kích");
+            Assert.AreEqual("Giảm ngoại phòng", b.Name); Assert.Less(b.PdefP ?? 0, 0); Assert.AreEqual(6, b.Dur, 1e-6, "6 giây");
+            Assert.IsTrue(b.MdefP == null && b.Mdef == null && b.MdefR == null, "không đụng nội phòng");
+            var st = g.StNow(m); Assert.Less(st.Pdef, pd); Assert.AreEqual(md, st.Mdef, 1e-9);
+        }
+
         static string FieldFor(double lv)
         {
             foreach (var m in World.MAPS)
