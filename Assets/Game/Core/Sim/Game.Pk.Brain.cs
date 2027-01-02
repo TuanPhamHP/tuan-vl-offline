@@ -342,7 +342,7 @@ namespace LacKiem.Sim
             var pc = PkCastOf(p);
             foreach (var sk in s.Kit)
             {
-                if (!Tr(sk.Cd) || s.Cds[sk.Id] > 0 || m.Mp < FoeMp(m, sk) || sk.Gather || sk.Trap || sk.Kind == "summon" || sk.Toggle || sk.Sit || !PkQiOk(km, sk)) continue;
+                if (!Tr(sk.Cd) || s.Cds[sk.Id] > 0 || m.Mp < FoeMp(m, sk) || sk.Gather || sk.Trap || sk.Kind == "summon" || sk.Toggle || sk.Sit || !PkQiOk(km, sk) || sk.NeedPet && km.Pets.Count == 0) continue;
                 if (sk.Kind == "buff")
                 {
                     if (sk.Buff == null || m.Buffs.Exists(b => b.Id == sk.Id)) continue;
@@ -367,6 +367,8 @@ namespace LacKiem.Sim
                 if (sk.Trap) { double ts = DuelTrapScore(m, s, sk, p, dist); if (ts > 0) { ts += km.Dec.Next() * 0.2; if (ts > bs) { bs = ts; best = sk; } } continue; }
                 // Gọi thú: khi chưa có thú (hết giờ, bị hạ) thì gọi trước, thú gánh đòn và cắn đối thủ
                 if (sk.Kind == "summon") { if (km.Pets.Count == 0) { double ps = 1.3 + km.Dec.Next() * 0.2; if (ps > bs) { bs = ps; best = sk; } } continue; }
+                // Nổ cương thi (SkillDef.NeedPet): chưa có thú thì chưa dùng được
+                if (sk.NeedPet && km.Pets.Count == 0) continue;
                 bool dash = sk.Kind == "dash", isCtrl = Ctrl(sk.Debuff), opener = DuelOpener(m, sk) && !p.Buffs.Exists(b => b.Id == sk.Id);
                 double rate = DuelRate(m, sk, still), k = topRate > 0 ? Math.Min(1, rate / topRate) : 0, reach = PvpReach(sk, p), cast = CastDur(m, sk), hit = cast * (sk.Impact ?? 0.45);
                 if (sk.Kind == "nova" && dist > sk.Radius + 1) continue;
@@ -692,7 +694,7 @@ namespace LacKiem.Sim
             // Đang tàng hình vô địch (Tàn Ảnh): không ra đòn (ra đòn là hiện ra), chỉ giữ chỗ chờ kế đánh gọi Tàn Ảnh Thích
             if (Hidden(m) && m.Buffs.Exists(b => b.Inv == true)) { PkMove(m, k, s, p, dist, ranged, dt); return; }
             // Kế đánh theo nhánh trước (Data/PkPlan.cs), không có bước nào làm được thì chấm điểm chiêu chung
-            var sk = PkPlanPick(m, k, s, p, dist, x => PkCdOk(m, s, x) && m.Mp >= FoeMp(m, x) && PkQiOk(k, x) && (x.Kind != "summon" || k.Pets.Count == 0))
+            var sk = PkPlanPick(m, k, s, p, dist, x => PkCdOk(m, s, x) && m.Mp >= FoeMp(m, x) && PkQiOk(k, x) && (x.Kind != "summon" || k.Pets.Count == 0) && (!x.NeedPet || k.Pets.Count > 0))
                 ?? PkPick(m, k, s, p, dist, ranged);
             if (sk == null) { PkMove(m, k, s, p, dist, ranged, dt); return; }
             bool nova = sk.Kind == "nova", self = (Skills.SelfCast(sk) && !nova) || PkStealthFirst(m, sk);

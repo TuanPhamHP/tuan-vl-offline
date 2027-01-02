@@ -296,7 +296,7 @@ namespace LacKiem.Sim
             {
                 double sl = c.Skills[s.Id]; if (!(sl > 0)) continue;
                 // Chiêu trấn phái (SkillDef.Sk) không dùng khi đánh quái: người chơi ảo giữ sát khí cho PK [Đ] (Game.SatKhi.cs)
-                if (s.Kind == "passive" || s.Kind == "summon" || s.Kind == "heal" || s.Gather || s.Toggle || s.Trap || s.Wall.HasValue || s.Sk > 0) continue;
+                if (s.Kind == "passive" || s.Kind == "summon" || s.NeedPet || s.Kind == "heal" || s.Gather || s.Toggle || s.Trap || s.Wall.HasValue || s.Sk > 0) continue;
                 var sd = Skills.At(s, sl);
                 if (sd.Dance) { sd = sd.CloneDef(); sd.Dance = false; if (Tr(sd.Ticks)) sd.Ticks = Math.Min(sd.Ticks.Value, 8); }
                 if (sd.Stealth.HasValue) continue;
@@ -323,7 +323,7 @@ namespace LacKiem.Sim
             foreach (var s in Skills.Of(sect, branch))
             {
                 if (s.Unlock > lv) continue; double sl = FoeSkillLv(s, lv); sk[s.Id] = sl;
-                if (kit == null || s.Kind == "passive" || s.Kind == "summon" || s.Kind == "heal" || s.Gather || s.Toggle || s.Trap || s.Wall.HasValue || s.Sk > 0) continue;
+                if (kit == null || s.Kind == "passive" || s.Kind == "summon" || s.NeedPet || s.Kind == "heal" || s.Gather || s.Toggle || s.Trap || s.Wall.HasValue || s.Sk > 0) continue;
                 var sd = Skills.At(s, sl);
                 if (sd.Dance) { sd = sd.CloneDef(); sd.Dance = false; if (Tr(sd.Ticks)) sd.Ticks = Math.Min(sd.Ticks.Value, 8); }
                 kit.Add(sd);

@@ -397,7 +397,7 @@ namespace LacKiem.Sim
                 if (s.Unlock > lv) continue; double sl = FoeSkillLv(s, lv); sk[s.Id] = sl;
                 // Đồng đội bot không tung chiêu trấn phái (SkillDef.Sk): không có sát khí riêng, phó bản lại xóa sát khí [Đ] (Game.SatKhi.cs)
                 // Xung kích (SkillDef.Rush) dùng được từ 28/12/2026: lao tới chung ở Game.BotDash.cs
-                if (s.Kind == "passive" || s.Kind == "summon" || s.Gather || s.Toggle || s.Trap || s.Wall.HasValue || s.Sk > 0) continue;
+                if (s.Kind == "passive" || s.Kind == "summon" || s.NeedPet || s.Gather || s.Toggle || s.Trap || s.Wall.HasValue || s.Sk > 0) continue;
                 var sd = Skills.At(s, sl);
                 // Vũ đạo, cầm khúc của bot là vùng có hạn (không trừ nội lực, không dừng điệu của người chơi)
                 if (sd.Dance) { sd = sd.CloneDef(); sd.Dance = false; if (Tr(sd.Ticks)) sd.Ticks = Math.Min(sd.Ticks.Value, 8); }

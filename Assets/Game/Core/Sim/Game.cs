@@ -719,7 +719,7 @@ namespace LacKiem.Sim
                     // Cưỡi ngự kiếm (không ra chiêu, kể cả đòn thường): bỏ lệnh đánh như server từ chối
                     if (r == "ride") { Order = null; return; }
                     // Chiêu sai trạng thái cưỡi (Horse 1 khi cưỡi, Horse 2 khi đi bộ hay ngựa không phải chiến mã Dương Môn) chuyển sang đòn thường
-                    if ((r == "cd" || r == "mp" || r == "hp" || r == "silence" || r == "chain" || r == "horse" || r == "foot" || r == "warhorse" || r == "weapon" || (r == "qi" && o.Skill != BasicId)) && BasicId != null) o.Skill = BasicId;
+                    if ((r == "cd" || r == "mp" || r == "hp" || r == "silence" || r == "chain" || r == "horse" || r == "foot" || r == "warhorse" || r == "weapon" || r == "pet" || (r == "qi" && o.Skill != BasicId)) && BasicId != null) o.Skill = BasicId;
                     // Võ Tông hết ô giữa lệnh đánh: tự vận tụ khí tới đầy rồi đánh tiếp (bấm lại mục tiêu là thôi vận, đánh bằng ô đang có)
                     else if (r == "qi" && !Gathering) { var gs = GatherSkill; if (gs != null && Cast(gs.Id) == "ok") { Gathering = true; return; } }
                     // Đang múa thì không đánh được (Game.CanCast) nhưng đi được: lệnh đánh thành đi tới mục tiêu cho vùng múa trúng nó

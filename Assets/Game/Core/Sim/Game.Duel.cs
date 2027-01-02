@@ -311,6 +311,14 @@ namespace LacKiem.Sim
                         break;
                     }
                 case "blast":
+                    // Nổ cương thi (SkillDef.NeedPet) như người chơi: thú của bot gần chỗ nhắm nhất nổ rồi mất; không có thú thì không có tác dụng
+                    if (sd.NeedPet)
+                    {
+                        Actor pet = null; double pid = 0;
+                        if (pkm != null) foreach (var id in pkm.Pets) { var x = Actor(id); if (x != null && x.Hp > 0 && (pet == null || Dist(x.X, x.Y, tx, ty) < Dist(pet.X, pet.Y, tx, ty))) { pet = x; pid = id; } }
+                        if (pet == null) break;
+                        tx = pet.X; ty = pet.Y; pet.Hp = 0; pkm.Pets.Remove(pid); pkPets.Remove(pid); Mobs.Remove(pet);
+                    }
                     fx(tx, ty, sd.Radius);
                     if (sd.Swords.HasValue)
                     {

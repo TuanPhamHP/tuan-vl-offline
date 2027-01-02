@@ -32,6 +32,8 @@ namespace LacKiem.Sim
             if (Testing == null && id != BasicId && !Chars.Armed(C)) return "weapon";
             // Bước hai của chiêu tàng hình (Tàn Ảnh Thích khi đang tàng hình) không xét hồi chiêu: hồi chiêu đã tính từ lần tàng hình (StealthSecond)
             if (Tr(Cds[id]) && !StealthSecond(Player, sd)) return "cd";
+            // Nổ cương thi (Thi Bộc Đại Pháp): chưa có thú gọi ra còn sống thì không tung
+            if (sd.NeedPet && !Pets.Exists(x => x.Hp > 0)) return "pet";
             // Ô tụ khí cần theo số liệu đã chỉnh (dòng chỉnh chiêu của đồ bớt tụ khí tiêu hao: Vô Ảnh Cước bộ Chu Tước Vô Ngã, Game.GearMods.cs)
             if (!ChainOpen(sd)) return "chain"; if (Tr(sd.Qi) && Qi < (jueMods.ContainsKey(id) ? SkillAt(id).Qi ?? 0 : sd.Qi)) return "qi";
             // Chiêu trấn phái (SkillDef.Sk, Game.SatKhi.cs): chiến trường, lôi đài cấm; thiếu sát khí thì không tung. Thử võ công không tốn
@@ -665,6 +667,13 @@ namespace LacKiem.Sim
                     PlaceTrap(p, sd, co, q.Aim, tx, ty);
                     break;
                 case "blast":
+                    // Nổ cương thi (SkillDef.NeedPet): vụ nổ ở con gần chỗ nhắm nhất, con đó mất; không còn con nào thì chiêu không có tác dụng
+                    if (sd.NeedPet)
+                    {
+                        Actor pet = null; foreach (var x in Pets) if (x.Hp > 0 && (pet == null || Dist(x.X, x.Y, tx, ty) < Dist(pet.X, pet.Y, tx, ty))) pet = x;
+                        if (pet == null) break;
+                        tx = pet.X; ty = pet.Y; pet.Hp = 0; Pets.Remove(pet);
+                    }
                     fx(tx, ty, sd.Radius);
                     if (sd.Swords.HasValue)
                     {

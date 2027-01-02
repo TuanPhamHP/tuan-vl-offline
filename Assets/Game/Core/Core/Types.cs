@@ -714,6 +714,11 @@ namespace LacKiem.Core
         public string SubSkill; public double? SubEvery, SubCount, SubR;
         /// <summary>Hiệu ứng xấu chỉ gắn ở nhịp cuối của đòn nhiều nhịp (JX2 thức 2 mới có: Đạt Ma Võ Kinh 30% choáng 2 giây)</summary>
         public bool DebuffLast;
+        /// <summary>
+        /// Nổ cương thi của chính mình (Thi Bộc Đại Pháp, JX2 imme_npc_corpse_clear "khiến cương thi phát nổ"; chủ dự án báo 02/01/2027 chiêu nổ
+        /// không cần xác thi): chỉ tung được khi có thú gọi ra còn sống, vụ nổ đặt ở con gần chỗ nhắm nhất, con đó mất (Skills.NEED_PET)
+        /// </summary>
+        public bool NeedPet;
         /// <summary>Thời gian ra chiêu không chịu tốc đánh (JX2 BurstSpeed âm: trảo Long Trảo Thủ)</summary>
         public bool NoHaste;
         /// <summary>Vùng bám người của chiêu tan khi người ra chiêu bước đi (JX2 state_move_del_magic của chiêu con miễn dịch: Tẩy Tủy Kinh, Đả Cẩu Côn Trận)</summary>

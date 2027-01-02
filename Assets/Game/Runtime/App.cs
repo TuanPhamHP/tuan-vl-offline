@@ -472,6 +472,8 @@ namespace LacKiem.Runtime
             // Dương Môn, cưỡi ngự kiếm; server từ chối, không tự lên, xuống ngựa
             if (st == "horse" || st == "foot" || st == "warhorse" || st == "ride") { Hud.Toast(Game.HorseMsg(st)); return; }
             if (st == "cd") return;
+            // Nổ cương thi (SkillDef.NeedPet, Thi Bộc Đại Pháp): phải có cương thi đã gọi ra
+            if (st == "pet") { Hud.Toast($"{s.Name} cần cương thi để nổ: gọi cương thi trước đã."); return; }
             // Võ Tông (vo-tong.md mục 5.1): thiếu ô, lỡ nhịp nối chiêu, hoặc chưa ra chiêu tầng dưới
             if (st == "qi") { Hud.Toast($"Tràng hạt chưa đủ, cần {s.Qi} hạt. Ngồi vận công đi đã."); Hud.QiDeny(s.Id, true); return; }
             if (st == "chain") { Hud.Toast(g.ChainLapsed(s) ? "Lỡ nhịp rồi, đánh lại từ Khởi chiêu." : $"Phải ra {g.ChainNeed(s)} trước đã."); Hud.QiDeny(s.Id, false); return; }

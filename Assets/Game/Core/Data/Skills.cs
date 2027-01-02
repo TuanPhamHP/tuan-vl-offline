@@ -255,7 +255,10 @@ namespace LacKiem.Data
                 }
             SKILL = new JsMap<SkillDef>();
             foreach (var s in SKILLS) SKILL[s.Id] = s;
+            foreach (var id in NEED_PET) if (SKILL[id] != null) SKILL[id].NeedPet = true;
         }
+        /// <summary>Chiêu nổ cương thi của chính mình (SkillDef.NeedPet): Thi Bộc Đại Pháp của Tà Hiệp</summary>
+        static readonly string[] NEED_PET = { "jx369" };
 
         /// <summary>Thứ tự ô kỹ năng trên thanh: 1..5 là chủ động, ô cuối là tâm pháp</summary>
         public static List<SkillDef> SectSkills(string s) => SKILLS.FindAll(k => k.Sect == s);
