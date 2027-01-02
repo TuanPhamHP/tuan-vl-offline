@@ -969,9 +969,10 @@ namespace LacKiem.Runtime.UI
         }
         /// <summary>
         /// Các dòng của thẻ yếu quyết (chủ dự án 02/01/2027): Chiêu (tên chiêu đứng trước dấu hai chấm của lời), Khảm vào (dòng hỗ trợ của mật tịch
-        /// mà số có dấu * nhân theo), Tác dụng (JueRich, ở mức dòng hỗ trợ 100%), rồi một dòng ghi chú cách khảm
+        /// mà số có dấu * nhân theo), Tác dụng (JueRich, ở mức dòng hỗ trợ 100%), Theo sách đang mang (số đã nhân dòng hỗ trợ của cuốn đang mang,
+        /// gồm dòng đồ "Hỗ trợ mật tịch", như lúc tính hiệu lực Game.JueS; chỉ khi có g và đang mang sách), rồi một dòng ghi chú cách khảm
         /// </summary>
-        internal static void JueLines(VisualElement box, JueDef j)
+        internal static void JueLines(VisualElement box, JueDef j, Game g = null)
         {
             string t = j.Text ?? ""; int c = t.IndexOf(": ", StringComparison.Ordinal);
             string sk = c > 0 ? t.Substring(0, c) : null, fx = c > 0 ? t.Substring(c + 2) : t;
@@ -980,6 +981,16 @@ namespace LacKiem.Runtime.UI
             box.Add(Line("Khảm vào", Jx2Books.LINE[Mathf.Clamp(j.Type - 1, 0, 3)]));
             var r = Line("Tác dụng", JueRich(fx)); if (r.childCount > 1 && r[1] is Label v) v.style.whiteSpace = WhiteSpace.Normal;
             box.Add(r);
+            double s = g?.JueS(j.Type) ?? -1;
+            if (s >= 0)
+            {
+                string cur = Jx2Books.JueText(j, s); int cc = cur.IndexOf(": ", StringComparison.Ordinal); if (cc > 0) cur = cur.Substring(cc + 2);
+                if (cur.Length > 0) cur = char.ToUpperInvariant(cur[0]) + cur.Substring(1);
+                var r2 = Line("Theo sách đang mang", JueRich(cur)); if (r2.childCount > 1 && r2[1] is Label v2) v2.style.whiteSpace = WhiteSpace.Normal;
+                box.Add(r2);
+                double add = g.Player?.St?.BookAdd ?? 0;
+                box.Add(Line("Dòng hỗ trợ", Fmt.Num(Math.Floor(s)) + "%" + (add > 0 ? $" (gồm +{Fmt.Num(Math.Floor(add))}% từ dòng Hỗ trợ mật tịch trên đồ)" : "")));
+            }
             var n = Lbl("Khảm vào trang phụ lục của mật tịch đang mang; số có dấu * nhân theo dòng hỗ trợ của sách.", 11, Theme.TX3);
             n.style.whiteSpace = WhiteSpace.Normal; n.style.marginTop = 3; box.Add(n);
         }
@@ -1013,7 +1024,7 @@ namespace LacKiem.Runtime.UI
             if (d.Kind != d.Name) box.Add(Line("Loại", d.Kind));
             // Yếu quyết: các dòng nhãn, nội dung (Chiêu, Khảm vào, Tác dụng) thay đoạn công dụng liền (chủ dự án 02/01/2027)
             var jd = Jx2Books.JueOfKey(id) is int ju && ju > 0 ? Jx2Books.Jue(ju) : null;
-            if (jd != null) JueLines(box, jd);
+            if (jd != null) JueLines(box, jd, g);
             else
             {
                 // Công dụng: món dùng được màu xanh, món chờ hệ thống màu nhạt

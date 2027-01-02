@@ -125,14 +125,16 @@ namespace LacKiem.Runtime.UI
                 var bar = new VisualElement { pickingMode = PickingMode.Ignore }; bar.style.height = 10; bar.style.marginTop = 8; bar.style.backgroundColor = C("#0b0806", 0.9f); Radius(bar, 5); Border(bar, "#c9a24a", 0.5f);
                 ptsFill = new VisualElement { pickingMode = PickingMode.Ignore }; ptsFill.style.height = Length.Percent(100); ptsFill.style.backgroundColor = C("#e0b040", 0.95f); Radius(ptsFill, 5); bar.Add(ptsFill); box.Add(bar);
                 ptsLbl = UiB.Note("", 12); box.Add(ptsLbl);
-                // Bốn dòng hỗ trợ
+                // Bốn dòng hỗ trợ: cộng dòng đồ "Hỗ trợ mật tịch" (Stats.BookAdd) như lúc tính yếu quyết (Game.JueS), phần từ đồ ghi trong ngoặc
+                double add = g.Player?.St?.BookAdd ?? 0;
                 var lines = new VisualElement { pickingMode = PickingMode.Ignore }; lines.style.marginTop = 6; box.Add(lines);
                 for (int i = 0; i < 4; i++)
                 {
                     var r = Row(); r.style.justifyContent = Justify.SpaceBetween;
-                    var ln = Lbl(Jx2Books.LINE[i], 13, LINE_A); var lv = Lbl(F(b.S[i]) + "%", 14, LINE_A, true);
+                    var ln = Lbl(Jx2Books.LINE[i], 13, LINE_A); var lv = Lbl(F(b.S[i] + add) + "%" + (add > 0 ? $" (+{F(add)})" : ""), 14, LINE_A, true);
                     r.Add(ln); r.Add(lv); lines.Add(r); Shimmer(ln, lv, i);
                 }
+                if (add > 0) lines.Add(UiB.Note($"Dòng Hỗ trợ mật tịch trên đồ đang cộng {F(add)}% vào cả bốn dòng.", 11, UiB.Good));
                 if (d.SkillName != null)
                 {
                     // Chiêu mật tịch có khi cuốn đã lĩnh hội từ 1 thành, cấp chiêu bằng số thành (đợt MT3); tâm pháp cùng cuốn hiện ở khối
@@ -213,11 +215,12 @@ namespace LacKiem.Runtime.UI
                     col.Add(Lbl(j?.Name ?? "Yếu quyết lạ", 14, "#ffe6a8", true));
                     if (j != null)
                     {
-                        double s = b.S[Math.Max(0, Math.Min(3, j.Type - 1))];
+                        // Dòng hỗ trợ như lúc tính hiệu lực (Game.JueS): dòng của cuốn đang mang cộng dòng đồ "Hỗ trợ mật tịch"
+                        double s = g.JueS(j.Type), add = g.Player?.St?.BookAdd ?? 0;
                         col.Add(Lbl(GearUi.JueRich(Jx2Books.JueText(j, s)), 12, "#d8cfbe"));
                         var (live, all) = Game.JueCover(j);
                         string cov = live == all ? "Đang có tác dụng." : live == 0 ? "Chưa có tác dụng trong bản này." : $"Có tác dụng {live}/{all} hiệu ứng, phần còn lại chưa có trong bản này.";
-                        col.Add(UiB.Note($"Theo dòng {Jx2Books.LINE[Math.Max(0, Math.Min(3, j.Type - 1))]} {F(s)}%. {cov}", 11, live == all ? UiB.Good : UiB.Dim));
+                        col.Add(UiB.Note($"Theo dòng {Jx2Books.LINE[Math.Max(0, Math.Min(3, j.Type - 1))]} {F(s)}%{(add > 0 ? $" (gồm +{F(add)}% từ đồ)" : "")}. {cov}", 11, live == all ? UiB.Good : UiB.Dim));
                     }
                     var btns = Row(true); btns.style.marginTop = 2; col.Add(btns);
                     int page = i;
@@ -252,7 +255,8 @@ namespace LacKiem.Runtime.UI
                 var col = new VisualElement { pickingMode = PickingMode.Ignore }; col.style.flexShrink = 1; col.style.flexGrow = 1; row.Add(col);
                 col.Add(Lbl($"{j.Name} ×{Fmt.Num(g.JueHave(j.Id))}", 14, "#f6ead0", true));
                 col.Add(UiB.Note(Jx2Books.ClsName(j.Cls) + ", dòng " + Jx2Books.LINE[Math.Max(0, Math.Min(3, j.Type - 1))], 11));
-                col.Add(Lbl(GearUi.JueRich(Jx2Books.JueText(j, -1)), 12, "#d8cfbe"));
+                // Số đã nhân theo dòng hỗ trợ của cuốn đang mang (gồm dòng đồ Hỗ trợ mật tịch), như khi khảm vào
+                col.Add(Lbl(GearUi.JueRich(Jx2Books.JueText(j, g.JueS(j.Type))), 12, "#d8cfbe"));
                 string why = g.JueWhy(j.Id); double id = j.Id;
                 var k = UiB.On(Btn("Khảm", () => { if (!g.JueInsert(id)) App.Hud.Toast(g.JueWhy(id)); Host.Refresh(); }, "#5a3a18", 12), why == null);
                 k.style.alignSelf = Align.FlexStart; k.style.marginTop = 2; col.Add(k);

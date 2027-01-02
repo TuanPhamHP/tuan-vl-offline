@@ -141,7 +141,8 @@ namespace LacKiem.Runtime.UI
                 var b = SkillsJx2.BRANCHES.Find(x => x.Id == j.Branch);
                 col.Add(Lbl($"{j.Name}{(g.JueHave(j.Id) > 0 ? $" (đang có {Fmt.Num(g.JueHave(j.Id))})" : "")}", 14, "#f6ead0", true));
                 col.Add(UiB.Note((b != null ? b.Name + ", " : "") + "dòng " + Jx2Books.LINE[Math.Max(0, Math.Min(3, j.Type - 1))], 11));
-                col.Add(Lbl(GearUi.JueRich(Jx2Books.JueText(j, -1)), 12, "#d8cfbe"));
+                // Số đã nhân theo dòng hỗ trợ của cuốn đang mang (gồm dòng đồ Hỗ trợ mật tịch); chưa mang sách thì giữ số gốc
+                col.Add(Lbl(GearUi.JueRich(Jx2Books.JueText(j, g.JueS(j.Type))), 12, "#d8cfbe"));
                 string why = g.YqBuyWhy(j.Id); double id = j.Id;
                 var buy = UiB.On(Btn("Mua", () => { if (!g.YqBuy(id)) App.Hud.Toast(g.YqBuyWhy(id)); Host.Refresh(); }, "#5a3a18", 12), why == null);
                 buy.style.flexShrink = 0; row.Add(buy);
