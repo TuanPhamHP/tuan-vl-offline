@@ -47,7 +47,7 @@ Mỗi vòng ra bản chạy được, chủ dự án bấm Play thử rồi góp
 
 - Online: mỗi 5 giây, bot online thoát với xác suất `1 − e^(−dt/L)` (L là độ dài trung bình một lần chơi theo kiểu lịch), bot offline vào với tốc độ `p / ((1 − p) L)`, nên phần trăm online tiến dần về `p` của giờ đó. `p` lấy từ bảng `GiangHo.HOURS` theo kiểu lịch, nhân lệch trong ngày (±35%, cố định theo bot và ngày) và hệ số cuối tuần. Mở game thì bot được gieo online sẵn theo `p`, không chào hàng loạt.
 - Bỏ game: mỗi ngày mỗi bot 1,5% khả năng nghỉ 2 tới 7 ngày; quay lại thì chào kiểu "lâu lắm mới vào".
-- Lên cấp: mỗi giờ online tăng `LvlPerHour(cấp) × LVL_SPEED × Rate × (0,6 + 0,8 × chăm cày)` (1,6 dưới cấp 20 xuống 0,03 từ cấp 100; `LVL_SPEED` = 4 từ ngày 01/01/2027, vì bot cũ chỉ lên khoảng 0,6 cấp mỗi ngày ở cấp 80 tới 100 nên tụt xa người chơi). Tiền (chủ dự án đổi ngày 01/01/2027 vì bot hay hết tiền, món vài trăm vàng ở Chợ không ai mua): ví gốc bằng sức mua ở đấu giá `GiaCho.Purse(cấp, máu buôn bán)`, cấp 100 khoảng 500 tới 1.500 vàng; mỗi giờ online kiếm `WALLET_INCOME` (10%) ví gốc, ví quá `WALLET_CAP` (3) lần ví gốc thì thôi kiếm; thế giới đã có nạp ví lên ví gốc một lần (cờ `gh_vi_cho`). Trước đó là cấp × 1.000 đồng mỗi giờ online.
+- Lên cấp: mỗi giờ online tăng `LvlPerHour(cấp) × LVL_SPEED × Rate × (0,6 + 0,8 × chăm cày)` (1,6 dưới cấp 20 xuống 0,03 từ cấp 100; `LVL_SPEED` = 4 từ ngày 01/01/2027, 4,8 từ ngày 02/01/2027 (chủ dự án tăng tốc độ lên cấp 20%), vì bot cũ chỉ lên khoảng 0,6 cấp mỗi ngày ở cấp 80 tới 100 nên tụt xa người chơi). Tiền (chủ dự án đổi ngày 01/01/2027 vì bot hay hết tiền, món vài trăm vàng ở Chợ không ai mua): ví gốc bằng sức mua ở đấu giá `GiaCho.Purse(cấp, máu buôn bán)`, cấp 100 khoảng 500 tới 1.500 vàng; mỗi giờ online kiếm `WALLET_INCOME` (13% từ ngày 02/01/2027, chủ dự án tăng tốc độ kiếm tiền 30%; trước là 10%) ví gốc, ví quá `WALLET_CAP` (3) lần ví gốc thì thôi kiếm; thế giới đã có nạp ví lên ví gốc một lần (cờ `gh_vi_cho`). Trước đó là cấp × 1.000 đồng mỗi giờ online.
 - Việc: luyện công ở map hợp cấp, dạo thành, đi phó bản (từ cấp 30); treo máy thì luôn luyện công. Đổi việc trung bình 25 phút một lần.
 - Chat: kênh Thế giới tự nói `min(3,5, số online / 20)` tin mỗi phút, cộng lời đáp (55% tin có tình huống đáp), chuỗi cãi nhau, tin than chết, tin đội bot thì cao điểm khoảng 7 tin (đo lại ngày 23/12/2026: trần 5 tin tự nói cũ ra khoảng 10 tin mỗi phút nên hạ xuống 3,5); Rao bán bằng 35% số đó; thông báo hệ thống khoảng 0,12 tin mỗi phút. Lời đáp chờ 2,5 tới 10 giây cộng thời gian gõ theo tốc độ gõ của bot. Gõ sai 5% (đảo hai chữ), tin sau sửa bằng dấu sao.
 - Giá rao tạm: giá thương nhân thu mua nhân 150, nhân theo máu buôn bán; vòng 4 làm giá thị trường thật.
@@ -135,7 +135,7 @@ Theo mô tả chủ dự án dán ngày 24/12/2026. Số đánh dấu "ước l�
 - Đồ rơi văng quanh chỗ chết trong 2,5 ô, nằm 120 giây (ước lượng). Hồi sinh tại chỗ thì nhặt lại được; về thành là mất. RNG riêng (`PkRng`). Trong phó bản, lôi đài không phạt.
 - Điểm PK không tự giảm nữa (trước 24/12/2026 giảm một điểm mỗi 30 phút chơi). Có hai cách xóa:
   - Đầu thú ở Bộ đầu Biện Kinh (`jx200_20`, NPC 捕头 ở tọa độ 173,5 / 167,5, đúng chỗ Bộ Khoái 174/165 trong mô tả; nút "Đầu thú, vào đại lao" trong hộp thoại). Người chơi ngồi đại lao 10 phút mỗi điểm (`PK_JAIL_S`, ước lượng), đứng yên, mọi lệnh bị bỏ, auto tạm dừng; mãn hạn thì điểm PK về 0. Thời gian lưu ở `Char.Pk.Jail`, chạy cả khi chạy bù.
-  - Tiêu Kiếp Tán (`tieu_kiep_tan`): mỗi viên giảm 1 điểm. Tên, lời dẫn, tranh lấy nguyên của JX2 (vật phẩm 2/0/141, tranh `rich_006a0.spr` ở ô 4 của atlas `Jx2Goods`). Bán ở Ngự Các mục Bảo Đường đúng giá JX2: 100 xu, tức 200 linh thạch hoặc 2000 linh thạch khóa.
+  - Tiêu Kiếp Tán (`tieu_kiep_tan`): mỗi viên giảm 1 điểm. Tên, lời dẫn, tranh lấy nguyên của JX2 (vật phẩm 2/0/141, tranh `rich_006a0.spr` ở ô 4 của atlas `Jx2Goods`). Bán ở Ngự Các mục Bảo Đường, giá 15 linh thạch hay 90 linh thạch khóa (chủ dự án chốt 02/01/2027; trước là giá JX2 100 xu, tức 200 linh thạch).
 - Hoạt động đặc biệt (Lôi đài, Tống Liêu, Công thành) khóa màu theo phe và không tính điểm PK. Hiện chỉ có lôi đài, vốn không tính PK.
 
 ## 9. Đội bot, tuyển đội, boss (vòng 7)
@@ -181,6 +181,7 @@ Chủ dự án đặt: bot bày bán offline ở giữa các thành, chỗ ngồ
   - Sang ngày, quỹ nâng đồ cho 40 bot chăm cày cộng hiếu chiến nhất. Mỗi lần mua lần nâng rẻ nhất trong số đó:
     - cường hóa mọi món lên n + 1: 20.000 × (n + 1)² × cấp ÷ 10 đồng, tối đa +12;
     - đổi cả bộ lên bậc Hiếm, rồi Cực phẩm: 3 triệu, 12 triệu × cấp ÷ 10.
+    - mọi giá nâng chia `FUND_SPEED` = 1,15 (chủ dự án 02/01/2027 tăng tốc độ gia tăng sức mạnh bot 15%).
   - Đồ của bot hiện thân, lực chiến trên bảng xếp hạng theo phần đã nâng, nên bot PK mạnh dần theo thời gian.
   - Thông báo hệ thống khi bot cường hóa từ +8 hay đổi bộ đồ, tối đa 3 tin mỗi lần sang ngày.
   - Ước tính ở cấp 40: quỹ có khoảng 28 vàng mỗi ngày, 40 bot lên khoảng +6 sau hai tuần.

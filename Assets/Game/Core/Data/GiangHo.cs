@@ -51,9 +51,10 @@ namespace LacKiem.Data
         /// Ví bot theo thang giá của Chợ (chủ dự án 01/01/2027: bot hay hết tiền, món vài trăm vàng không ai mua; trước đó hồ sơ mới có cấp² × 300
         /// đồng và mỗi giờ online kiếm cấp × 1.000 đồng, bot cấp 100 chỉ vài vàng): mức ví gốc bằng sức mua ở đấu giá GiaCho.Purse(cấp, máu buôn
         /// bán), cấp 100 khoảng 500 tới 1.500 vàng. Mỗi giờ online kiếm WALLET_INCOME phần mức gốc, ví đã quá WALLET_CAP lần mức gốc thì thôi
-        /// kiếm; thế giới đã có nạp ví lên mức gốc một lần (cờ K_VI trong c.Mats, không đổi save)
+        /// kiếm; thế giới đã có nạp ví lên mức gốc một lần (cờ K_VI trong c.Mats, không đổi save). Chủ dự án 02/01/2027 tăng tốc độ kiếm tiền
+        /// 30%: WALLET_INCOME 0,1 thành 0,13
         /// </summary>
-        public const double WALLET_INCOME = 0.1, WALLET_CAP = 3;
+        public const double WALLET_INCOME = 0.13, WALLET_CAP = 3;
         public const string K_VI = "gh_vi_cho";
         /// <summary>
         /// Hiện thân (vòng 2): xuất hiện cách người chơi PC_NEAR..PC_SPAWN ô (từ ngoài khung nhìn đi vào), xa quá PC_FAR thì biến; đánh quái
@@ -264,6 +265,8 @@ namespace LacKiem.Data
         /// </summary>
         public const int FUND_TOP = 40, OFF_DAYS_MAX = 7, FUND_NEWS = 3;
         public const double FUND_PLUS_COST = 20000, FUND_PLUS_MAX = 12;
+        /// <summary>Tốc độ gia tăng sức mạnh bot (chủ dự án 02/01/2027 tăng 15%): giá mỗi lần quỹ nâng đồ chia hệ số này, cùng quỹ nâng được nhiều hơn 15%</summary>
+        public const double FUND_SPEED = 1.15;
         public static readonly double[] FUND_GEAR_COST = { 3000000, 12000000 };
 
         /// <summary>
@@ -439,9 +442,10 @@ namespace LacKiem.Data
         public static double LvlPerHour(double lvl) => lvl < 20 ? 1.6 : lvl < 40 ? 0.9 : lvl < 60 ? 0.5 : lvl < 80 ? 0.2 : lvl < 100 ? 0.08 : 0.03;
         /// <summary>
         /// Hệ số tốc độ lên cấp của mọi bot (chủ dự án 01/01/2027 tăng tốc): bot online khoảng một phần ba thời gian nên mỗi ngày thật bot cấp 60
-        /// tới 80 lên khoảng 6 cấp, 80 tới 100 khoảng 2,5 cấp, trên 100 khoảng 1 cấp (trước đó 1,5, 0,6, 0,2)
+        /// tới 80 lên khoảng 6 cấp, 80 tới 100 khoảng 2,5 cấp, trên 100 khoảng 1 cấp (trước đó 1,5, 0,6, 0,2). Chủ dự án 02/01/2027 tăng tốc độ
+        /// lên cấp 20%: 4 thành 4,8
         /// </summary>
-        public const double LVL_SPEED = 4;
+        public const double LVL_SPEED = 4.8;
         /// <summary>
         /// Cấp bot so với người chơi: hồ sơ mới lấy cấp người chơi cộng LVL_LO tới LVL_HI (chủ dự án 01/01/2027; trước đó một phần ba quanh cấp
         /// người chơi, một phần ba cao hơn 10 tới 40, một phần ba thấp hơn 5 tới 25). Cấp bot chỉ gieo lúc tạo thế giới rồi tự lên theo giờ, chậm

@@ -265,7 +265,7 @@ namespace LacKiem.Sim
         /// <summary>Giá lần nâng kế của bot: cường hóa thêm một cấp, đổi bộ đồ lên bậc kế; vô cùng khi đã tối đa</summary>
         static (double plus, double gear) FundCost(GhBot s)
         {
-            double lk = Math.Max(1, Math.Floor(s.Lvl) / 10);
+            double lk = Math.Max(1, Math.Floor(s.Lvl) / 10) / FUND_SPEED;
             double plus = s.Plus >= FUND_PLUS_MAX ? double.MaxValue : FUND_PLUS_COST * (s.Plus + 1) * (s.Plus + 1) * lk;
             double gear = s.Gear >= FUND_GEAR_COST.Length ? double.MaxValue : FUND_GEAR_COST[(int)s.Gear] * lk;
             return (plus, gear);

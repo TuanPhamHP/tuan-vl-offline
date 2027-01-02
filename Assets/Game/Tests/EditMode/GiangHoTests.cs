@@ -106,8 +106,8 @@ namespace LacKiem.Tests
             foreach (var b in c2.Gh.Bots) b.Lvl = 30;
             var c3 = SaveFile.Parse(SaveFile.Serialize(c2), AT21); var g3 = new Game(c3, 3) { GhOn = true }; Run(g3, 1);
             foreach (var b in c3.Gh.Bots) Assert.Less(b.Lvl, 31, b.Id);
-            // Tốc độ lên cấp nhân GiangHo.LVL_SPEED
-            Assert.AreEqual(4, GiangHo.LVL_SPEED, 1e-9);
+            // Tốc độ lên cấp nhân GiangHo.LVL_SPEED (chủ dự án 02/01/2027: 4 tăng 20% thành 4,8); kiếm tiền 0,1 tăng 30%; quỹ nâng đồ nhanh hơn 15%
+            Assert.AreEqual(4.8, GiangHo.LVL_SPEED, 1e-9); Assert.AreEqual(0.13, GiangHo.WALLET_INCOME, 1e-9); Assert.AreEqual(1.15, GiangHo.FUND_SPEED, 1e-9);
         }
 
         [Test]
