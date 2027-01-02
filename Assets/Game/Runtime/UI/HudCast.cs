@@ -146,7 +146,8 @@ namespace LacKiem.Runtime
             if (!on) QuickCast(b);
             else if (cancel) { }
             else if (id == Skills.QG_ID) app?.LeapAt(at);
-            else app?.CastAtPoint(id, at);
+            // Tắt "Tự chọn mục tiêu trong tầm chiêu" thì đòn đơn kéo nhắm cũng không tự bắt con gần nhất (App.AutoAim)
+            else app?.CastAtPoint(id, at, App.AutoAim);
         }
 
         /// <summary>

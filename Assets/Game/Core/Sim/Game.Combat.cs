@@ -194,7 +194,7 @@ namespace LacKiem.Sim
         /// kéo về đúng tầm, nhân vật quay mặt về điểm đó. Chiêu quanh thân thì như Cast. Bỏ lệnh đánh đang có. Auto không dùng lệnh này.
         /// 'ok' | 'cd' | 'mp' | 'lock' | 'busy'
         /// </summary>
-        public string CastAt(string id, double x, double y)
+        public string CastAt(string id, double x, double y, bool aim = true)
         {
             var p = Player; if (p.State == "cast" || p.State == "leap" || p.State == "dead" || Channel != null) return "busy";
             var r = CanCast(id); if (r != "ok") return r;
@@ -203,8 +203,9 @@ namespace LacKiem.Sim
             var sd = SkillAt(id);
             if (sd.Trap) return TrapAt(id, sd, x, y);
             if (Skills.SelfCast(sd)) return Cast(id);
-            // Đòn đơn (Phá Phong Thương, chủ dự án 23/12/2026): tự nhắm kẻ địch ở điểm nhắm, không có thì kẻ địch gần nhất trong tầm chiêu
-            if (sd.Kind == "strike" && sd.Single) { var t = SingleAim(sd, x, y); if (t != null) return Cast(id, t); }
+            // Đòn đơn (Phá Phong Thương, chủ dự án 23/12/2026): tự nhắm kẻ địch ở điểm nhắm, không có thì kẻ địch gần nhất trong tầm chiêu;
+            // aim = false (tắt "Tự chọn mục tiêu trong tầm chiêu") thì chỉ nhắm kẻ địch ở điểm nhắm hay đứng trước mặt theo hướng nhắm
+            if (sd.Kind == "strike" && sd.Single) { var t = SingleAim(sd, x, y, aim); if (t != null) return Cast(id, t); }
             double dx = x - p.X, dy = y - p.Y, d = JsMath.Hypot(dx, dy);
             if (!(d > 1e-6)) { dx = JsMath.Cos(p.Dir); dy = JsMath.Sin(p.Dir); d = 1; x = p.X + dx; y = p.Y + dy; }
             if (d > sd.Range) { x = p.X + dx / d * sd.Range; y = p.Y + dy / d * sd.Range; }
@@ -228,17 +229,47 @@ namespace LacKiem.Sim
         public Zone MoveHold { get { foreach (var z in Zones) if (z.Owner == Player.Id && Tr(z.Follow) && z.Skill?.MoveStop == true && z.T < z.Dur) return z; return null; } }
         public bool Holding { get { foreach (var z in Zones) if (z.Friendly && z.Owner == Player.Id && z.Skill != null && z.Skill.Hold && z.T <= z.Dur) return true; return false; } }
         /// <summary>Mục tiêu tự nhắm của đòn đơn: kẻ địch đứng ở điểm nhắm (trong 0,8 ô) nếu trong tầm, không thì kẻ địch gần người nhất trong tầm</summary>
-        Actor SingleAim(SkillDef sd, double x, double y)
+        Actor SingleAim(SkillDef sd, double x, double y, bool any = true)
         {
-            var p = Player; double rg = CastRange(sd), bd = double.MaxValue; Actor at = null, near = null;
+            var p = Player; double rg = CastRange(sd), bd = double.MaxValue, bf = double.MaxValue; Actor at = null, near = null, front = null;
+            double ax = x - p.X, ay = y - p.Y, al = JsMath.Hypot(ax, ay); if (!(al > 1e-6)) { ax = JsMath.Cos(p.Dir); ay = JsMath.Sin(p.Dir); al = 1; }
             foreach (var m in Mobs)
             {
                 if (m.Hp <= 0 || IsProp(m)) continue; double d = Dist(p.X, p.Y, m.X, m.Y) - m.R * 0.6;
                 if (d > rg || !ClearLine(p.X, p.Y, m.X, m.Y, 0.05)) continue;
                 if (at == null && Dist(m.X, m.Y, x, y) < 0.8 + m.R) at = m;
                 if (d < bd) { bd = d; near = m; }
+                // Trước mặt: lệch hướng nhắm không quá FRONT_COS, lấy con gần nhất
+                double mx = m.X - p.X, my = m.Y - p.Y, ml = JsMath.Hypot(mx, my);
+                if (d < bf && (!(ml > 1e-6) || (mx * ax + my * ay) / (ml * al) >= FRONT_COS)) { bf = d; front = m; }
             }
-            return at ?? near;
+            return at ?? (any ? near : front);
+        }
+        /// <summary>Đòn đơn tung theo hướng (tắt "Tự chọn mục tiêu trong tầm chiêu") trúng kẻ địch lệch hướng nhắm tới 30 độ [Đ]</summary>
+        const double FRONT_COS = 0.866;
+
+        /// <summary>Lệnh tung chiêu về một điểm đang chờ hết đòn (UseAt)</summary>
+        sealed class AtQueue { public string Id; public double X, Y; public bool Aim; }
+        AtQueue atQ;
+        /// <summary>
+        /// Tung chiêu về điểm (x, y) như CastAt; đang dở đòn thì xếp hàng, hết đòn mới tung (như Use), để bấm chiêu liền tay không mất lệnh.
+        /// Cài đặt "Tự chọn mục tiêu trong tầm chiêu" tắt thì mọi chiêu tung theo hướng qua lệnh này (App.UseSkillId)
+        /// </summary>
+        public string UseAt(string id, double x, double y, bool aim = true)
+        {
+            var p = Player; if (Dead) return "dead";
+            if (p.State == "cast" || p.State == "leap")
+            {
+                var r = CanCast(id); if (r != "ok") return r;
+                atQ = new AtQueue { Id = id, X = x, Y = y, Aim = aim }; Queued = null; return "ok";
+            }
+            atQ = null; return CastAt(id, x, y, aim);
+        }
+        /// <summary>Hết đòn thì tung lệnh đang chờ của UseAt; true là đã tung</summary>
+        bool AtQueued()
+        {
+            var q = atQ; atQ = null;
+            return q != null && CastAt(q.Id, q.X, q.Y, q.Aim) == "ok";
         }
         /// <summary>
         /// Đặt bẫy ở một điểm (chủ dự án 22/12/2026): bẫy Đường Môn chỉ đặt được trong tầm TrapReach quanh người (1 ô, bẫy mật tịch 5 ô),
@@ -1411,7 +1442,7 @@ namespace LacKiem.Sim
             }
             if (a == p)
             {
-                p.State = "dead"; p.StateT = 0; p.Path = new List<Pt>(); p.Buffs = new List<Buff>(); Order = null; Queued = null; pend = null; Channel = null; Pets = new List<Actor>(); Gathering = false;
+                p.State = "dead"; p.StateT = 0; p.Path = new List<Pt>(); p.Buffs = new List<Buff>(); Order = null; Queued = null; atQ = null; pend = null; Channel = null; Pets = new List<Actor>(); Gathering = false;
                 // Trong phó bản và chiến trường chết không bị phạt (Tàng Kiếm, chiến trường JX2 đều SetDeathPunish(0))
                 C.Stat.Deaths++; C.Daily.Deaths++; double lost = Dungeon != null || Bf != null ? 0 : Js.Round(C.Xp * 0.03 * PkLossK()); C.Xp -= lost;
                 DeadBy = Actor(src)?.Name ?? "độc phát"; Emit(new DeathEvent { By = DeadBy }); Log("Bị " + DeadBy + " đánh bại.", "bad"); Rev++;

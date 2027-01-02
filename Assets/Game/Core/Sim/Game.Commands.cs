@@ -36,11 +36,11 @@ namespace LacKiem.Sim
             // Đang tấu cầm khúc (cả lúc ngồi xuống): Đoạn Thủy dừng khúc ngay rồi tung; chiêu khác xếp hàng chờ hết khúc (Game.Song.cs)
             Channel = null; Gathering = false;
             if (Playing != null) { if (id == Skills.SONG_CUT) { StopSong(); Cast(id); } else Queued = id; return; }
-            if (Player.State == "cast" || Player.State == "leap") Queued = id; else Cast(id);
+            if (Player.State == "cast" || Player.State == "leap") { Queued = id; atQ = null; } else Cast(id);
         }
-        public void Stop() { Player.Path = new List<Pt>(); Order = null; Queued = null; NpcGoal = null; Gathering = false; trapGo = null; leapQ = null; }
+        public void Stop() { Player.Path = new List<Pt>(); Order = null; Queued = null; atQ = null; NpcGoal = null; Gathering = false; trapGo = null; leapQ = null; }
         /// <summary>Đánh một mục tiêu bằng chiêu skill (mặc định đòn thường); lặp lại thì sau đó đánh bằng main (mặc định đòn thường)</summary>
-        public void Attack(double target, string skill = null, bool repeat = true, string main = null) { if (Dead) return; skill = skill ?? main ?? BasicId; if (skill == null) return; Channel = null; NpcGoal = null; Gathering = false; trapGo = null; Order = new Order { Target = target, Skill = skill, Repeat = repeat, Main = main }; }
+        public void Attack(double target, string skill = null, bool repeat = true, string main = null) { if (Dead) return; skill = skill ?? main ?? BasicId; if (skill == null) return; Channel = null; NpcGoal = null; Gathering = false; trapGo = null; atQ = null; Order = new Order { Target = target, Skill = skill, Repeat = repeat, Main = main }; }
         /// <summary>Đòn thường của bộ chiêu đang dùng; null khi phái có nhánh mà chưa chọn nhánh</summary>
         public string BasicId => Skills.Basic(C.Sect, C.Branch)?.Id;
         /// <summary>

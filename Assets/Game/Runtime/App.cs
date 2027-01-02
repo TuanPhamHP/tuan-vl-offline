@@ -32,6 +32,16 @@ namespace LacKiem.Runtime
             get => PlayerPrefs.GetFloat("lk_gh_chat", 1f);
             set { PlayerPrefs.SetFloat("lk_gh_chat", (float)value); PlayerPrefs.Save(); if (G != null) G.GhChatK = value; }
         }
+        /// <summary>
+        /// Cài đặt "Tự chọn mục tiêu trong tầm chiêu" (chủ dự án chốt 02/01/2027), mặc định bật; lưu ở PlayerPrefs theo máy, không đụng save.
+        /// Bật: chiêu quay về mục tiêu đang khóa hay con gần nhất trong tầm chiêu (Game.AimInRange), không có ai thì tung theo hướng mặt.
+        /// Tắt: mọi chiêu tung theo hướng mặt, không nhắm mục tiêu khóa hay quái trong tầm, không chạy theo ai (UseSkillId)
+        /// </summary>
+        public static bool AutoAim
+        {
+            get => PlayerPrefs.GetInt("lk_tu_nham", 1) != 0;
+            set { PlayerPrefs.SetInt("lk_tu_nham", value ? 1 : 0); PlayerPrefs.Save(); }
+        }
         public WorldView View { get; private set; }
         public Hud Hud { get; private set; }
         /// <summary>Đồng bộ save giữa các máy (Web/worker/README.md); tắt khi soi tự động</summary>
@@ -450,8 +460,9 @@ namespace LacKiem.Runtime
         }
 
         /// <summary>
-        /// Tung một chiêu theo id: chiêu quanh thân thì dùng ngay; chiêu cần mục tiêu thì đánh t, không có thì con quái đang trỏ,
-        /// đang đánh hoặc gần nhất. Đánh xong thì đánh tiếp bằng chiêu ở ô chuột trái.
+        /// Tung một chiêu theo id: chiêu quanh thân thì dùng ngay; chiêu cần mục tiêu thì đánh t (quái được chỉ định, ví dụ bấm chuột phải lên
+        /// quái). Không chỉ định con nào thì theo cài đặt AutoAim: bật là mục tiêu khóa hay con gần nhất trong tầm chiêu, tắt hay không có ai thì
+        /// tung theo hướng mặt. Đòn thường đánh trúng một con thì đánh tiếp bằng chiêu ở ô chuột trái.
         /// </summary>
         public void UseSkillId(string id, Actor t = null)
         {
@@ -485,19 +496,16 @@ namespace LacKiem.Runtime
             // Không có gì để nhắm (chạm nhanh trên màn cảm ứng, bấm nút chiêu trên HUD) thì đặt ngay cạnh người
             if (s.Trap) { var tp = TrapPoint(t); if (tp.HasValue) CastAtPoint(s.Id, tp.Value); else g.Use(s.Id); return; }
             if (Skills.SelfCast(s)) { g.Use(s.Id); return; }
+            // Tắt "Tự chọn mục tiêu trong tầm chiêu" (chủ dự án chốt 02/01/2027): không chỉ định con nào thì tung theo hướng mặt, không nhắm
+            // mục tiêu khóa hay quái trong tầm, không chạy theo ai (Thiếu Lâm quyền cước không bị kéo đi); đòn đơn chỉ trúng con đứng trước mặt
+            if (t == null && !AutoAim) { CastAtPoint(s.Id, FacePoint(s), false); return; }
             // Dương Gia (chủ dự án 22/12/2026): mọi chiêu cung, thương bắn, lao theo hướng chỉ, không cần chọn đúng mục tiêu
             if (s.Sect == "duonggia") { CastAtPoint(s.Id, AimPoint(s, t)); return; }
-            // Không chỉ định con nào: mục tiêu đang khóa (nút Khóa, phím Tab), rồi con dưới con trỏ, con đang đánh, con gần nhất (Game.AimTarget)
-            if (t == null) t = g.AimTarget(View.Hover);
-            if (t == null)
-            {
-                // Thiếu Lâm đánh quyền cước không cần mục tiêu (chủ dự án 21/12/2026): không có quái gần thì tung về phía con trỏ chuột,
-                // màn cảm ứng thì tung về hướng đang quay mặt
-                if (s.Sect != "thieulam") { Hud.Toast("Không có mục tiêu ở gần."); return; }
-                var ms = UnityEngine.InputSystem.Mouse.current;
-                var at = !Quality.Touch && ms != null ? View.ScreenToSim(ms.position.ReadValue()) : new Vector2((float)g.Player.X, (float)g.Player.Y);
-                CastAtPoint(s.Id, at); return;
-            }
+            // Không chỉ định con nào: mục tiêu đang khóa (nút Khóa, phím Tab), rồi con dưới con trỏ, rồi con đang đánh hay con gần nhất trong
+            // tầm chiêu (Game.AimInRange), nên chỉ chạy tới mục tiêu khóa; không có ai thì tung theo hướng mặt (trước: con gần nhất trong 9 ô
+            // dù ngoài tầm, phái khác Thiếu Lâm báo không có mục tiêu)
+            if (t == null) t = g.AimInRange(s, View.Hover);
+            if (t == null) { CastAtPoint(s.Id, FacePoint(s)); return; }
             // Chiêu có hồi chiêu chỉ tung một lần rồi đứng yên, không tự đánh thường tiếp (chủ dự án 18/12/2026); đòn thường thì đánh lặp
             // Chiêu tốn tụ khí cũng vậy: bấm một lần ra một chiêu, không đánh lặp tới cạn ô (chủ dự án 21/12/2026)
             if (s.Cd > 0 || s.Qi.HasValue) g.Attack(t.Id, s.Id, false);
@@ -525,6 +533,18 @@ namespace LacKiem.Runtime
         }
 
         /// <summary>
+        /// Điểm tung khi không nhắm ai: máy tính bấm chuột trên đất thì về phía con trỏ; màn cảm ứng hay bấm nút chiêu trên HUD thì hết tầm chiêu
+        /// theo hướng đang quay mặt
+        /// </summary>
+        Vector2 FacePoint(SkillDef s)
+        {
+            var p = G.Player; var ms = UnityEngine.InputSystem.Mouse.current;
+            if (!Quality.Touch && ms != null) { var mp = ms.position.ReadValue(); if (!Hud.OverUi(mp)) return View.ScreenToSim(mp); }
+            double r = Math.Max(1, s.Range);
+            return new Vector2((float)(p.X + Math.Cos(p.Dir) * r), (float)(p.Y + Math.Sin(p.Dir) * r));
+        }
+
+        /// <summary>
         /// Chỗ đặt bẫy: quái được chỉ định hoặc dưới con trỏ, không có thì con trỏ chuột trên đất (máy tính, chuột không nằm trên giao
         /// diện); null là không có gì để nhắm
         /// </summary>
@@ -539,11 +559,12 @@ namespace LacKiem.Runtime
         }
 
         /// <summary>Tung chiêu vào điểm đã nhắm trên đất (giữ nút chiêu rồi kéo, HudCast.cs)</summary>
-        public void CastAtPoint(string id, Vector2 sim)
+        /// <summary>Tung chiêu về điểm sim; đang dở đòn thì xếp hàng (Game.UseAt). aim = false: đòn đơn không tự nhắm con gần nhất</summary>
+        public void CastAtPoint(string id, Vector2 sim, bool aim = true)
         {
             var g = G; if (id == null || g.Dead) return;
             B.Yield();
-            var r = g.CastAt(id, sim.x, sim.y);
+            var r = g.UseAt(id, sim.x, sim.y, aim);
             if (r == "mp") Hud.Toast("Không đủ nội lực.");
         }
 

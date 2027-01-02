@@ -70,6 +70,23 @@ namespace LacKiem.Sim
             return NearestMob();
         }
 
+        /// <summary>
+        /// Cài đặt "Tự chọn mục tiêu trong tầm chiêu" đang bật (chủ dự án chốt 02/01/2027): mục tiêu đang khóa (ở đâu cũng được), rồi con dưới
+        /// con trỏ (hover), rồi con đang đánh hay con gần nhất trong tầm chiêu sd, thấy được, tức là quay người đánh luôn không phải chạy tới.
+        /// null là không có ai, khi đó chiêu tung theo hướng mặt
+        /// </summary>
+        public Actor AimInRange(SkillDef sd, double hover = 0)
+        {
+            var t = Locked; if (t != null) return t;
+            if (hover != 0) foreach (var m in Mobs) if (m.Id == hover && m.Hp > 0) return m;
+            var p = Player; double rg = CastRange(sd);
+            bool near(Actor m) => m.Hp > 0 && m.Returning != true && !IsProp(m) && Dist(p.X, p.Y, m.X, m.Y) - m.R * 0.6 <= rg && ClearLine(p.X, p.Y, m.X, m.Y, 0.05);
+            if (Order != null) foreach (var m in Mobs) if (m.Id == Order.Target && near(m)) return m;
+            Actor best = null; double bd = double.MaxValue;
+            foreach (var m in Mobs) { if (!near(m)) continue; double d = Dist(p.X, p.Y, m.X, m.Y); if (d < bd) { bd = d; best = m; } }
+            return best;
+        }
+
         /// <summary>Mỗi nhịp: mục tiêu khóa chết, biến mất (đổi map, bị dọn) hay ra xa quá LOCK_FAR ô thì bỏ khóa</summary>
         void TickLock()
         {

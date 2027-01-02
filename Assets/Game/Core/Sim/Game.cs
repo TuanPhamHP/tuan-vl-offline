@@ -264,7 +264,7 @@ namespace LacKiem.Sim
                 Hp = old != null && old.Hp > 0 ? Math.Min(old.Hp, st.HpMax) : st.HpMax, Mp = old != null ? Math.Min(old.Mp, st.MpMax) : st.MpMax, St = st, Buffs = old?.Buffs ?? new List<Buff>(),
                 State = "idle", StateT = 0, CastDur = 0, Path = new List<Pt>(), Target = 0, Look = look, AtkCd = 0, Moved = 0,
             };
-            Mobs = new List<Actor>(); Pets = new List<Actor>(); Drops = new List<Drop>(); Projs = new List<Projectile>(); Zones = new List<Zone>(); respawn = new List<RespawnAt>(); Order = null; Queued = null; pend = null; tails.Clear(); trapGo = null; Meditating = false; Channel = null; NpcGoal = null; bossId = 0; ResetQi(true); MountLeft = 0; MountTotal = 0;
+            Mobs = new List<Actor>(); Pets = new List<Actor>(); Drops = new List<Drop>(); Projs = new List<Projectile>(); Zones = new List<Zone>(); respawn = new List<RespawnAt>(); Order = null; Queued = null; atQ = null; pend = null; tails.Clear(); trapGo = null; Meditating = false; Channel = null; NpcGoal = null; bossId = 0; ResetQi(true); MountLeft = 0; MountTotal = 0;
             Leap = null; leapQ = null;
             // Đổi map thì bỏ khóa mục tiêu (Game.Lock.cs)
             LockTarget = 0;
@@ -704,6 +704,7 @@ namespace LacKiem.Sim
             if (Gathering && GatherNext()) return;
             if (leapQ != null && LeapQueued()) return;
             if (Queued != null) { var q = Queued; Queued = null; var qr = Cast(q); if (qr == "ok" || qr == "hide") return; }
+            if (atQ != null && AtQueued()) return;
             if (trapGo != null && TrapStep(p)) return;
             if (Order != null)
             {

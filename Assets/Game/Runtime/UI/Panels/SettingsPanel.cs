@@ -161,6 +161,11 @@ namespace LacKiem.Runtime.UI
             s.Add(UiB.Choice("Chat của người chơi khác", "Kênh Thế giới, Rao bán, Lân cận. Tắt thì người chơi khác vẫn online, đi lại, đánh quái, chỉ không nói",
                 new (double, string)[] { (0, "Tắt"), (0.35, "Ít"), (1, "Vừa") }, () => App.GhChat, v => App.GhChat = v));
 
+            s.Add(Head("Điều khiển"));
+            s.Add(UiB.Switch("Tự chọn mục tiêu trong tầm chiêu",
+                "Bật: tung chiêu thì quay về mục tiêu đang khóa hay con gần nhất trong tầm chiêu. Tắt: chiêu tung theo hướng mặt, không nhắm ai, không chạy theo mục tiêu. Bấm thẳng lên quái thì vẫn đánh con đó; lưu riêng máy này",
+                () => App.AutoAim, on => App.AutoAim = on));
+
             s.Add(Head("Phím tắt"));
             foreach (var (k, t) in KEYS) s.Add(KV(k, t));
         }
