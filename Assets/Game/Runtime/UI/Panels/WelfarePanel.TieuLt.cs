@@ -404,6 +404,8 @@ namespace LacKiem.Runtime.UI
             if (gift.Boxes > 0) { var hl = ItemLooks.Goods(SuKienThang.HOP); add(ItemArt.Goods(SuKienThang.HOP, true), gift.Boxes, hl?.Name ?? "Hộp sự kiện", Theme.QHex(hl?.Quality ?? 3), SuKienThang.HOP, false); }
             // Điểm Phong Hoa của Tủ áo (icon diem_phong_hoa như dòng thưởng Sự kiện tháng)
             if (gift.Ph > 0) add(ItemArt.Get("diem_phong_hoa", true), gift.Ph, "Điểm Phong Hoa", Theme.QHex(3), null, false);
+            // Tinh thiết: tranh tinh_thiet chỉ có trong gói tranh Tiểu Thế Giới tải riêng, gói chưa tải thì ô chỉ có số và tên
+            if (gift.Iron > 0) add(TtgArt.Tex("tinh_thiet"), gift.Iron, "Tinh thiết", Theme.QHex(2), null, false);
             bx.XpV = -1;
         }
 

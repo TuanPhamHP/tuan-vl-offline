@@ -18,6 +18,8 @@ namespace LacKiem.Data
         public double Boxes;
         /// <summary>Điểm Phong Hoa của Tủ áo (c.Mats[TrangSuc.K_PTS], chủ dự án gọi "điểm hào hoa"; mốc tháng 150, 300 vạn, 02/01/2027)</summary>
         public double Ph;
+        /// <summary>Tinh thiết cộng thẳng vào c.Iron (mốc tháng 15, 30, 90 vạn; chủ dự án 02/01/2027)</summary>
+        public double Iron;
         public (string Id, double N)[] Goods;
         public string[] Mounts;
         /// <summary>Tên nhóm thú hiện trên bảng ("Kỳ Thú", "Thần Thú")</summary>
@@ -101,12 +103,14 @@ namespace LacKiem.Data
             new TltGift { At = 10000, XpPerLvl = 120000, XpMin = MONTH_XP_MIN, XpK = 2, LsK = 1000, Boxes = 200, Goods = G((KIM, 1), (QCD, 2), (TKL, 5), (TTL, 5)) },
             new TltGift { At = 20000, XpPerLvl = 200000, XpMin = MONTH_XP_MIN, XpK = 2, LsK = 2000, Boxes = 500, Goods = G((CANG, 1), (QCH, 1), (QCD, 2), (TNDD, 1)), Mounts = KY_THU, Group = "Kỳ Thú" },
             new TltGift { At = 50000, XpPerLvl = 300000, XpMin = MONTH_XP_MIN, XpK = 2, LsK = 5000, Boxes = 700, Goods = G((CANG, 1), (QCH, 1), (QCD, 2), (DNDD, 1)), Mounts = THAN_THU, Group = "Thần Thú" },
-            new TltGift { At = 150000, Goods = G((NSV, 5), (KIM, 1), (CANG, 1), (TGDD, 1)) },
-            new TltGift { At = 300000, Goods = G((NSV, 10), (TGDD, 2), (ThoiTrang.UlTc(6), 1)) },
-            new TltGift { At = 900000, Goods = G((NSV, 15), (TGDD, 3), (ThoiTrang.UlTc(7), 1)) },
+            // Chủ dự án 02/01/2027 bổ sung cho năm mốc từ 15 vạn: thêm Nhân Sâm (Vô) 2, 3, 3, 4, 5 và 50 Phiếu Đổi Ngoại Trang mỗi mốc; 15 vạn thêm
+            // Túi Uẩn Linh tự chọn cấp 6 ("Uẩn Linh 6"), 500 hộp, 15.000 tinh thiết; 30 vạn thêm 500 hộp, 30.000 tinh thiết; 90 vạn thêm 90.000 tinh thiết
+            new TltGift { At = 150000, Boxes = 500, Iron = 15000, Goods = G((NSV, 7), (KIM, 1), (CANG, 1), (TGDD, 1), (ThoiTrang.UlTc(6), 1), (PhongHoa.PHIEU, 50)) },
+            new TltGift { At = 300000, Boxes = 500, Iron = 30000, Goods = G((NSV, 13), (TGDD, 2), (ThoiTrang.UlTc(6), 1), (PhongHoa.PHIEU, 50)) },
+            new TltGift { At = 900000, Iron = 90000, Goods = G((NSV, 18), (TGDD, 3), (ThoiTrang.UlTc(7), 1), (PhongHoa.PHIEU, 50)) },
             // Chủ dự án 02/01/2027: 150 vạn, 300 vạn; "điểm hào hoa" là điểm Phong Hoa, "bao Linh thạch 8" là Túi Linh thạch tự chọn cấp 8
-            new TltGift { At = 1500000, Boxes = 500, Ph = 500, Goods = G((NSV, 15), (CANG, 1), (KIM, 1), (PhongHoa.PHIEU, 50), (TGDD, 1)) },
-            new TltGift { At = 3000000, Boxes = 500, Ph = 500, Goods = G((NSV, 15), (CANG, 1), (KIM, 1), (PhongHoa.PHIEU, 80), (TGDD, 2), (BatQuai.TC8, 1)) },
+            new TltGift { At = 1500000, Boxes = 500, Ph = 500, Goods = G((NSV, 19), (CANG, 1), (KIM, 1), (PhongHoa.PHIEU, 100), (TGDD, 1)) },
+            new TltGift { At = 3000000, Boxes = 500, Ph = 500, Goods = G((NSV, 20), (CANG, 1), (KIM, 1), (PhongHoa.PHIEU, 130), (TGDD, 2), (BatQuai.TC8, 1)) },
         };
 
         /// <summary>Danh sách mốc tháng hay mốc ngày</summary>

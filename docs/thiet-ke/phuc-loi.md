@@ -197,6 +197,18 @@ Chủ dự án chốt 02/01/2027 (lần hai) thêm hai mốc tháng nối cuối
 | 150 vạn | 500 | 500 | 15 Nhân Sâm (Vô), 1 Thiên Cang Lệnh, 1 Thiên Môn Kim Lệnh, 50 Phiếu Đổi Ngoại Trang, 1 Thiên Ngộ Đạo Đan |
 | 300 vạn | 500 | 500 | 15 Nhân Sâm (Vô), 1 Thiên Cang Lệnh, 1 Thiên Môn Kim Lệnh, 80 Phiếu Đổi Ngoại Trang, 2 Thiên Ngộ Đạo Đan, 1 Túi Linh thạch tự chọn cấp 8 |
 
+Chủ dự án chốt 02/01/2027 (lần ba) bổ sung năm mốc từ 15 vạn. Mỗi mốc thêm Nhân Sâm (Vô) và 50 Phiếu Đổi Ngoại Trang; ba mốc chục vạn thêm tinh thiết (`TltGift.Iron`, cộng thẳng vào `c.Iron`). "Uẩn Linh 6" là Túi Uẩn Linh tự chọn cấp 6 **[Đ]**. Bảng sau khi bổ sung:
+
+| Mốc đã tiêu | Hộp Hên Xui | Điểm Phong Hoa | Tinh thiết | Món (khóa) |
+| --- | --- | --- | --- | --- |
+| 15 vạn | 500 | 0 | 15.000 | 7 Nhân Sâm (Vô), 1 Thiên Môn Kim Lệnh, 1 Thiên Cang Lệnh, 1 Thiên Ngộ Đạo Đan, 1 Túi Uẩn Linh tự chọn cấp 6, 50 Phiếu Đổi Ngoại Trang |
+| 30 vạn | 500 | 0 | 30.000 | 13 Nhân Sâm (Vô), 2 Thiên Ngộ Đạo Đan, 1 Túi Uẩn Linh tự chọn cấp 6, 50 Phiếu Đổi Ngoại Trang |
+| 90 vạn | 0 | 0 | 90.000 | 18 Nhân Sâm (Vô), 3 Thiên Ngộ Đạo Đan, 1 Túi Uẩn Linh tự chọn cấp 7, 50 Phiếu Đổi Ngoại Trang |
+| 150 vạn | 500 | 500 | 0 | 19 Nhân Sâm (Vô), 1 Thiên Cang Lệnh, 1 Thiên Môn Kim Lệnh, 100 Phiếu Đổi Ngoại Trang, 1 Thiên Ngộ Đạo Đan |
+| 300 vạn | 500 | 500 | 0 | 20 Nhân Sâm (Vô), 1 Thiên Cang Lệnh, 1 Thiên Môn Kim Lệnh, 130 Phiếu Đổi Ngoại Trang, 2 Thiên Ngộ Đạo Đan, 1 Túi Linh thạch tự chọn cấp 8 |
+
+Ô tinh thiết dùng tranh `tinh_thiet` của gói tranh Tiểu Thế Giới tải riêng; gói chưa tải thì ô chỉ có số và tên.
+
 - "Đan 3 tiềm năng" là Thiên Ngộ Đạo Đan (+3 điểm tiềm năng mỗi viên), vào túi ở phẩm Cực phẩm như hai Ngộ Đạo Đan kia (`TieuLinhThach.TGDD`).
 - Túi Uẩn Linh tự chọn cấp 6, 7 (`ThoiTrang.UL_TC`) là món mới **[Đ]**: uẩn linh cấp 6 vốn đổi bằng 16 Tinh Hoa, cấp 7 chỉ có ở ba tiệm danh vọng, nên thưởng "1 Uẩn Linh" trao bằng túi để người chơi tự chọn. Mở ở thẻ túi trong Túi đồ: chọn Nón, Áo hay Quần rồi một uẩn linh có tác dụng đúng cấp túi (`ThoiTrang.UlTcRows`), uẩn linh vào ngăn Uẩn Linh của Tủ áo như đổi ở tiệm (`Game.TtUlTcOpen`). Tên, lời dẫn tạm, icon mượn ô Tinh Hoa Uẩn Linh cấp 6, ghi ở mục Chưa chốt của `giao-dien/thoi-trang.md`.
 - Tab Tháng có mười một huy hiệu nên dải mốc cuộn ngang, mỗi huy hiệu một ô rộng như khi có tám mốc; lần đầu mở bảng tự cuộn tới mốc đang chọn.

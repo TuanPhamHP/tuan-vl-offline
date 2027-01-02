@@ -174,6 +174,7 @@ namespace LacKiem.Sim
             if (gift.Boxes > 0 && SktGiveN(gift.Boxes, null) > 0) got.Add(Js.Grp(gift.Boxes) + " " + SuKienThang.LOOKS[SuKienThang.HOP].Name);
             // Điểm Phong Hoa của Tủ áo
             if (gift.Ph > 0) { c.Mats[TrangSuc.K_PTS] = Math.Max(0, c.Mats[TrangSuc.K_PTS]) + gift.Ph; got.Add(Js.Grp(gift.Ph) + " điểm Phong Hoa"); }
+            if (gift.Iron > 0) { c.Iron += gift.Iron; got.Add(Js.Grp(gift.Iron) + " tinh thiết"); }
             if (xp > 0) got.Insert(0, Js.Grp(xp) + " kinh nghiệm");
             if (gift.LsK > 0) { c.LsK += gift.LsK; got.Insert(xp > 0 ? 1 : 0, Js.Grp(gift.LsK) + " linh thạch khóa"); }
             string kind = month ? "tháng" : "mỗi ngày";
