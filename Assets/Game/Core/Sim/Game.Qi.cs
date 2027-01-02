@@ -29,8 +29,8 @@ namespace LacKiem.Sim
         SkillDef GatherSkill => Skills.GatherOf(C.Sect, C.Branch);
         /// <summary>Nhánh đang theo dùng tụ khí (Võ Tông)</summary>
         public bool UsesQi => GatherSkill != null;
-        /// <summary>Số ô tối đa: bằng cấp Thất Bảo Chiếu Pháp (skill_gaslimit), không quá trần QI_CAP</summary>
-        public double QiMax { get { var s = GatherSkill; return s == null ? 0 : Math.Min(Skills.QI_CAP, SkillLv(s.Id)); } }
+        /// <summary>Số ô tối đa: bằng cấp Thất Bảo Chiếu Pháp (skill_gaslimit) cộng ô của yếu quyết (Thất Bảo Chiếu quyết, Game.JueOwn), không quá trần QI_CAP</summary>
+        public double QiMax { get { var s = GatherSkill; return s == null ? 0 : Math.Min(Skills.QI_CAP, SkillLv(s.Id) + jueQi); } }
 
         /// <summary>Giá trị tâm pháp bị động của một chiêu đang có tác dụng (0 khi chưa học hoặc chiêu thuộc nhánh khác)</summary>
         double Pas(string id, string key)

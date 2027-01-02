@@ -60,9 +60,10 @@ namespace LacKiem.Data
         /// Không đứng chết khi không thấy địch (chủ dự án báo bot hai phe đứng AFK giữa bản đồ 28/12/2026, [Đ] số): cả phe không ai nhắm kẻ địch
         /// QUIET_PUSH giây mà ở thôn giữa trở lên có từ HOLD_MIN người thì đi tìm địch (tới chỗ đám địch ngoài hậu doanh, không còn ai thì đẩy lên sát
         /// hậu doanh địch); mọi chỗ đứng (vòng thôn giữa, hàng chặn, hai cánh, hàng đẩy lên) đi tuần một vòng nhỏ PATROL_W ô, đổi góc mỗi PATROL_T
-        /// giây; chờ người sau tối đa WAIT_MAX giây
+        /// giây; chờ người sau tối đa WAIT_MAX giây. Tới cách chỗ đứng HOLD_ARRIVE ô thì dừng, nhỏ hơn hẳn PATROL_W để mỗi lần đổi góc thật sự
+        /// đi một quãng (02/01/2027: trước dừng cách 0,6 ô nên mỗi lần đi tuần chỉ nhích khoảng 0,3 ô, lúc rút lui bot đứng yên hơn 16 giây)
         /// </summary>
-        public const double QUIET_PUSH = 10, PATROL_T = 5, PATROL_W = 0.8, WAIT_MAX = 6;
+        public const double QUIET_PUSH = 10, PATROL_T = 5, PATROL_W = 0.8, WAIT_MAX = 6, HOLD_ARRIVE = 0.3;
 
         /// <summary>
         /// Rút về hậu doanh hồi máu: máu dưới RETREAT_HP, hay dưới RETREAT_DRY mà hết bình (bình đã uống đủ, đang hồi); mỗi lần sống mang tối đa

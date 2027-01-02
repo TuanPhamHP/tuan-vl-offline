@@ -242,7 +242,7 @@ namespace LacKiem.Sim
             else if (!free && bfWait.Count > 0) bfWait.Remove(a.Id);
             if (fresh) bfHoldMemo[a.Id] = new HoldMemo { At = now, Plan = plan, To = to, Free = free };
             if (plan == HOLD_WAIT) { if (a.State == "move") { a.State = "idle"; a.Path = new List<Pt>(); } return; }
-            if (Dist(a.X, a.Y, to.X, to.Y) > 0.6) BfGo(a, to, 0.4, dt);
+            if (Dist(a.X, a.Y, to.X, to.Y) > BfAi.HOLD_ARRIVE) BfGo(a, to, BfAi.HOLD_ARRIVE * 0.5, dt);
             else if (a.State == "move") { a.State = "idle"; a.Path = new List<Pt>(); }
         }
 

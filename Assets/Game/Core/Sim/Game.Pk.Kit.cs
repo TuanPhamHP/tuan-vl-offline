@@ -32,7 +32,7 @@ namespace LacKiem.Sim
         /// <summary>Chiêu tụ khí (Thất Bảo Chiếu Pháp) trong bộ; null là nhánh không tụ khí</summary>
         static SkillDef PkGather(PcState s) { foreach (var k in s.Kit) if (k.Gather) return k; return null; }
         /// <summary>Ô tối đa: cấp Thất Bảo, không quá QI_CAP</summary>
-        static double PkQiMax(PkMind k, PcState s) { var g = PkGather(s); return g == null ? 0 : Math.Min(Skills.QI_CAP, k.Lv.TryGetValue(g.Id, out var l) ? l : 1); }
+        static double PkQiMax(PkMind k, PcState s) { var g = PkGather(s); return g == null ? 0 : Math.Min(Skills.QI_CAP, (k.Lv.TryGetValue(g.Id, out var l) ? l : 1) + k.QiAdd); }
         /// <summary>Chiêu nối được: không cần chiêu trước, hay vừa ra một chiêu trong After và cửa sổ còn mở (ChainOpen của người chơi)</summary>
         static bool PkChainOpen(PkMind k, SkillDef sd) => sd.After == null || (k.ChainT > 0 && k.LastLink != null && Array.IndexOf(sd.After, k.LastLink) >= 0);
         /// <summary>Chiêu dùng được về tụ khí: đủ ô, chuỗi mở (bot không có bộ não thì không xét)</summary>
@@ -130,7 +130,7 @@ namespace LacKiem.Sim
         /// </summary>
         void PkJue(PkMind k, Char c, Stats st, int tier)
         {
-            var duelJueMods = k.JueMods; var DuelJues = k.Jues; duelJueMods.Clear(); DuelJues.Clear(); k.JueProcs.Clear();
+            var duelJueMods = k.JueMods; var DuelJues = k.Jues; duelJueMods.Clear(); DuelJues.Clear(); k.JueProcs.Clear(); k.QiAdd = 0;
             // Dòng chỉnh chiêu của đồ đang mặc (dòng bộ, dòng cố định; Game.GearMods.cs) như BuildJue của người chơi, có cả khi không mang sách
             GearModsTo(duelJueMods, c);
             var t = FighterBuild.TIERS[Math.Max(0, Math.Min(FighterBuild.TIERS.Length - 1, tier))];
@@ -150,6 +150,7 @@ namespace LacKiem.Sim
                         case "state_cast_interval_reduce": case "state_burst_enhance_rate": case "state_burst_enhance_rate2": case "state_burst_enhance_rate_spec_1":
                         case "state_missle_damage_range_add": case "state_skill_use_range_add": case "state_skill_persist_time_add": case "state_mana_cost_reduce":
                         case "state_sub1_rate_add": case "state_sub2_rate_add": case "imme_damage_life": case "state_p_attack_percent_add": case "state_m_attack_percent_add":
+                        case "state_gas_limit_add": case "lk_self_circle":
                             sc += w; break;
                         // Bỏ qua phòng ngự, né tránh (Tâm Nhãn, Huệ Nhãn, Thu Minh quyết, Bá Hoàng Đoạn), hiệu ứng kích khi đánh trúng, bị đánh,
                         // ra chiêu: người chơi ảo cũng khảm như người chơi (cơ chế chiêu như nhau, chủ dự án 28/12/2026) [Đ]
@@ -169,9 +170,11 @@ namespace LacKiem.Sim
                 {
                     if (!JueLive(e)) continue; string id = JueSkill(e);
                     if (id != null && !(c.Skills[id] > 0)) continue;
+                    JueMod M() { if (!duelJueMods.TryGetValue(id, out var m)) duelJueMods[id] = m = new JueMod(); return m; }
+                    // Luật riêng của game như người chơi (Thất Bảo Chiếu quyết, Vô ảnh quyết; Game.JueOwn)
+                    if (id != null && JueOwn(j, e, s, M, seen, ref k.QiAdd)) continue;
                     if (!seen.Add(j.Id + "|" + id + "|" + e.Magic + "|" + e.When)) continue;
                     double v = JueV(e, s), rate = JueRate(e, s); bool self = e.Target == "bản thân";
-                    JueMod M() { if (!duelJueMods.TryGetValue(id, out var m)) duelJueMods[id] = m = new JueMod(); return m; }
                     switch (e.Magic)
                     {
                         case "state_cast_interval_reduce": if (id != null) M().CdSub += v / 18; continue;

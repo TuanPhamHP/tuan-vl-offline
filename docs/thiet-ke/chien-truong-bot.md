@@ -194,6 +194,7 @@ Code ở `Game.ChienTruong.Lenh.cs`. Mỗi giây chỉ huy mỗi phe xem thế t
 - Giữ tướng: tướng phe mình có từ 2 kẻ địch trong 12 ô thì thủ, hỗ trợ về quanh tướng 30 giây.
 - Rút: phe mình gục từ 4 người trong 15 giây, nhiều hơn gấp đôi phe kia, thì 20 giây cả phe lùi về chỗ cách thôn giữa 8 ô phía hậu doanh mình, ai dưới 50% máu thì về hậu doanh, kèm gom quân 30 giây.
 - Dồn lên: phe mình đông hơn rõ ở tiền tuyến, hay yên ắng 10 giây ngoài lúc lặng, thì đợt dồn 75 giây; hết đợt là lúc lặng 40 giây (đứng giữ chỗ, đi tuần, không đi tìm địch).
+- Đi tuần quanh chỗ đứng (02/01/2027): mỗi 5 giây đổi góc trên vòng 0,8 ô (`BfAi.PATROL_T`, `PATROL_W`), tới cách chỗ đứng 0,3 ô mới dừng (`BfAi.HOLD_ARRIVE`). Trước đây dừng cách 0,6 ô nên mỗi lần chỉ nhích khoảng 0,3 ô; lúc phe rút lui bot trông như đứng AFK hơn 16 giây (test `ChienTruongAiTests.KhongThayDichThiKhongDungChet` lộ ra khi bot Võ Tông đổi yếu quyết làm trận diễn khác đi).
 - Bị đè: phe kia đẩy tới sát hậu doanh thì gom quân 30 giây.
 - Chiếm pháo: pháo giữa chưa phải của phe mình mà ở tiền tuyến có từ 5 người thì thủ, nhặt điểm tới pháo 60 giây.
 - Dồn kẻ liên trảm: kẻ địch liên trảm từ 3 mạng thì 30 giây mọi bot cộng điểm khi nhắm nó.

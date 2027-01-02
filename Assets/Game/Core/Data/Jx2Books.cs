@@ -144,7 +144,17 @@ namespace LacKiem.Data
             // ghi nhầm "nội phòng")
             [138] = ("Dương Gia Toái Kim Tiễn: Khiến ngoại phòng đối phương giảm 25%* trong 6 giây, tăng lực công kích của Dương Gia Toái Kim Tiễn thêm 15%*",
                 "741||state_physical_parmor_per_dec|mục tiêu|25|||1|108|1|1|;762|741|state_physical_parmor_per_dec|mục tiêu|25|||1|108|1|1|;741||state_p_attack_percent_add|mục tiêu|15|||1|-1|1|1|"),
+            // Vô ảnh quyết (chủ dự án 02/01/2027): Vô ảnh Cước đánh trúng mọi kẻ địch trong vòng tròn quanh người thi triển, bán kính 7 ô ở dòng
+            // hỗ trợ 100% (lk_self_circle, trị số tính bằng phần trăm ô, nhân theo dòng), thay phạm vi +6* ô của server; ba dòng tăng công của cước
+            // con 189, 190, 191 giữ như server nhưng vào K của ba nhịp cuối (SUB_BEAT) thay vì tăng sức 3 khung lúc ra chiêu
+            [19] = ("Vô ảnh Cước: Đánh trúng mọi kẻ địch trong vòng tròn bán kính 7,0* ô quanh người thi triển, lực tấn công cước cuối tăng 220%*, hai cước trước đó tăng 140%* và 90%*",
+                "189|42|state_m_attack_percent_add|bản thân|220|||1|3|1|0|;190|42|state_m_attack_percent_add|bản thân|140|||1|3|1|0|;191|42|state_m_attack_percent_add|bản thân|90|||1|3|1|0|;42||lk_self_circle|bản thân|700|||1|0|1|0|"),
         };
+        /// <summary>
+        /// Cước con của JX2 mà game gộp vào chiêu gốc thành các nhịp (SkillDef.Beats): id chiêu con → nhịp tính từ cuối (0 là nhịp cuối). Yếu quyết
+        /// tăng công của chiêu con nhân K của đúng nhịp đó (Game.JueOwn; chủ dự án chốt 02/01/2027): Vô ảnh Cước 42, cước cuối 189, hai cước trước 190, 191
+        /// </summary>
+        public static readonly Dictionary<int, int> SUB_BEAT = new Dictionary<int, int> { [189] = 0, [190] = 1, [191] = 2 };
         public static readonly Dictionary<int, JueDef> JUE = new Dictionary<int, JueDef>();
         public static bool Loaded => BOOKS.Count > 0 && JUES.Count > 0;
 

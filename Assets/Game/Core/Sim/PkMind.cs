@@ -50,6 +50,8 @@ namespace LacKiem.Sim
         public Rng JueRng = new Rng(17);
         /// <summary>Tụ khí (Võ Tông): ô khí, giây còn của cửa sổ nối, tầng chuỗi, chiêu vừa mở cửa sổ</summary>
         public double Qi, ChainT, ChainTier; public string LastLink;
+        /// <summary>Ô tụ khí tối đa cộng thêm từ yếu quyết như người chơi (Thất Bảo Chiếu quyết, Game.JueOwn), dựng lại ở PkJue</summary>
+        public double QiAdd;
         /// <summary>Sát khí của người chơi ảo (chiêu trấn phái, SkillDef.Sk): bot giang hồ PK ở map thường hiện thân với SatKhi.FOE_START ô [Đ], không tích thêm</summary>
         public double Sk = SatKhi.FOE_START;
         /// <summary>Cổ trùng đang gọi ra (Actor.Id, nằm trong Mobs)</summary>

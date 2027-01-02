@@ -16,6 +16,10 @@ namespace LacKiem.Sim
         internal sealed class JueMod
         {
             public double CdSub, CastK = 1, RadiusAdd, RangeK = 1, DurK = 1, MpK = 1, ChanceAdd, CoefK = 1, CoefAdd;
+            /// <summary>Đòn đánh trúng cả vòng tròn quanh người tung bán kính SelfR ô (lk_self_circle: Vô ảnh quyết); 0 là không</summary>
+            public double SelfR;
+            /// <summary>K nhân thêm của nhịp tính từ cuối (Jx2Books.SUB_BEAT: tăng công cước con của Vô ảnh quyết); null là không</summary>
+            public Dictionary<int, double> BeatK;
             /// <summary>
             /// Phần riêng của dòng chỉnh chiêu trên đồ (Data/SkillMods.cs, Game.GearMods.cs): hồi chiêu nhân, thời gian duy trì nhân (vùng theo nhịp,
             /// không có thì tăng sức, không có thì hiệu ứng xấu), giây cộng vào hiệu ứng (hiệu ứng xấu, không có thì tăng sức), ô tụ khí cộng rồi
@@ -108,7 +112,7 @@ namespace LacKiem.Sim
             "state_cast_interval_reduce", "state_burst_enhance_rate", "state_burst_enhance_rate2", "state_burst_enhance_rate_spec_1",
             "state_missle_damage_range_add", "state_skill_use_range_add", "state_skill_persist_time_add", "state_skill_persist_time_dec",
             "state_mana_cost_reduce", "state_sub1_rate_add", "state_sub2_rate_add", "imme_damage_life", "state_attack_npc_add_spec",
-            "state_deep_sleep",
+            "state_deep_sleep", "state_gas_limit_add", "lk_self_circle",
         };
         /// <summary>
         /// Hiệu ứng lên mục tiêu khi đánh trúng: loại thuộc tính → kiểu hiệu ứng của ApplyProc. Giảm phòng tách ngoại, nội như dòng đồ
@@ -194,6 +198,33 @@ namespace LacKiem.Sim
             if (self && e.When == 8) return PASSIVE.Contains(e.Magic);
             return self && SELF.Contains(e.Magic);
         }
+        /// <summary>Ô tụ khí tối đa cộng thêm từ yếu quyết (state_gas_limit_add: Thất Bảo Chiếu quyết), dựng lại ở BuildJue</summary>
+        double jueQi;
+        /// <summary>
+        /// Luật yếu quyết riêng của game (chủ dự án chốt 02/01/2027), dùng chung BuildJue của người chơi và PkJue của người chơi ảo, xét trước
+        /// bước lọc trùng theo chiêu: tụ khí tối đa (state_gas_limit_add, Thất Bảo Chiếu quyết "tụ khí tối đa tăng 4* ô", trước đây không có
+        /// tác dụng) cộng vào qi; vòng tròn quanh người tung (lk_self_circle của Jx2Books.JUE_OVER, Vô ảnh quyết); tăng công của cước con
+        /// (Jx2Books.SUB_BEAT) nhân K đúng nhịp của chiêu gốc, thay vì thành tăng sức 3 khung lúc ra chiêu (hết trước khi trúng đòn nào từ cấp 7
+        /// Vô ảnh Cước) và bị lọc trùng mất hai dòng. true là đã xử lý
+        /// </summary>
+        static bool JueOwn(JueDef j, JueFx e, double s, Func<JueMod> mod, HashSet<string> seen, ref double qi)
+        {
+            switch (e.Magic)
+            {
+                case "state_gas_limit_add": if (seen.Add(j.Id + "|qi")) qi += JueV(e, s); return true;
+                case "lk_self_circle": { var m = mod(); m.SelfR = Math.Max(m.SelfR, JueV(e, s) / 100.0); return true; }
+            }
+            if ((e.Magic == "state_p_attack_percent_add" || e.Magic == "state_m_attack_percent_add") && e.Target == "bản thân"
+                && Jx2Books.SUB_BEAT.TryGetValue(e.Skill, out int back))
+            {
+                if (!seen.Add(j.Id + "|" + e.Skill + "|" + e.Magic)) return true;
+                var m = mod(); m.BeatK ??= new Dictionary<int, double>();
+                m.BeatK[back] = (m.BeatK.TryGetValue(back, out var k0) ? k0 : 1) * (1 + JueV(e, s) / 100.0);
+                return true;
+            }
+            return false;
+        }
+
         /// <summary>Số hiệu ứng có tác dụng trên tổng số hiệu ứng của một yếu quyết</summary>
         public static (int live, int all) JueCover(JueDef j)
         {
@@ -208,7 +239,7 @@ namespace LacKiem.Sim
         /// </summary>
         void BuildJue()
         {
-            jueMods.Clear(); jueProcs.Clear(); juePierce = 0; jueMount = 0;
+            jueMods.Clear(); jueProcs.Clear(); juePierce = 0; jueMount = 0; jueQi = 0;
             // Dòng bộ Thương Hải Châu riêng của lưu phái (Game.ThuongHai.cs) chỉnh chiêu như yếu quyết, có cả khi không mang sách
             PearlMods();
             // Dòng chỉnh chiêu của đồ đang mặc: dòng thưởng bộ đang bật, dòng cố định của mẫu (Game.GearMods.cs; mọi bộ, kể cả Hỏa Phụng trở lên)
@@ -228,9 +259,10 @@ namespace LacKiem.Sim
                     if (!JueLive(e)) continue;
                     string id = JueSkill(e);
                     if (id != null && !(c.Skills[id] > 0)) continue;
+                    JueMod M() { if (!jueMods.TryGetValue(id, out var m)) jueMods[id] = m = new JueMod(); return m; }
+                    if (id != null && JueOwn(j, e, s, M, seen, ref jueQi)) continue;
                     if (!seen.Add(j.Id + "|" + id + "|" + e.Magic + "|" + e.When)) continue;
                     double v = JueV(e, s), rate = JueRate(e, s); bool self = e.Target == "bản thân";
-                    JueMod M() { if (!jueMods.TryGetValue(id, out var m)) jueMods[id] = m = new JueMod(); return m; }
                     switch (e.Magic)
                     {
                         case "state_cast_interval_reduce": M().CdSub += v / 18; continue;
@@ -402,6 +434,14 @@ namespace LacKiem.Sim
             var s = s0.CloneDef();
             if ((m.CdSub > 0 || m.CdK != 1) && s.Cd > 0) s.Cd = Math.Max(Math.Min(s.Cd, 0.5), (s.Cd - m.CdSub) * m.CdK);
             s.Cast *= m.CastK; s.Radius += m.RadiusAdd; s.Range *= m.RangeK; s.Mp *= m.MpK;
+            // Vòng tròn quanh người tung (lk_self_circle): đòn quạt 360 độ, không nhỏ hơn vùng trước mặt của đòn thường (Radius + 0,7)
+            if (m.SelfR > 0 && s.Kind == "strike" && !s.Single) { s.Arc = 360; s.Radius = Math.Max(s.Radius + 0.7, m.SelfR); }
+            if (m.BeatK != null && s.Beats != null)
+            {
+                var bs = (Beat[])s.Beats.Clone();
+                foreach (var kv in m.BeatK) { int i = bs.Length - 1 - kv.Key; if (i < 0) continue; bs[i] = bs[i].Clone(); bs[i].K *= kv.Value; }
+                s.Beats = bs;
+            }
             s.Coef = s.Coef * m.CoefK + (s.Coef > 0 ? m.CoefAdd : 0);
             if (m.DurK != 1)
             {
