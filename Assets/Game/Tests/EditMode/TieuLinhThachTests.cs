@@ -62,8 +62,11 @@ namespace LacKiem.Tests
             CollectionAssert.AreEqual(new[] { (TrangBiBo.CANG, 1.0), (LatVat.QC_HH, 1.0), (LatVat.QC_DAI, 2.0), (TieuLinhThach.DNDD, 1.0) }, Gs(TieuLinhThach.MONTH[7]), "tháng 50.000");
             // Chủ dự án 02/01/2027: mốc ngày 1 vạn, 3 vạn và mốc tháng 15 vạn, 30 vạn, 90 vạn nối cuối bảng
             string ns = MonPhoBan.NHAN_SAM_VO, td = TieuLinhThach.TGDD;
-            CollectionAssert.AreEqual(new[] { (ThaiDich.DO, 100.0) }, Gs(TieuLinhThach.DAY[6]), "ngày 1 vạn");
-            CollectionAssert.AreEqual(new[] { (ThaiDich.DO, 200.0), (ns, 1.0) }, Gs(TieuLinhThach.DAY[7]), "ngày 3 vạn");
+            // Chủ dự án 03/01/2027 bổ sung bốn mốc vạn ngày: Nhân Sâm (Vô) +1/+1/+1/+2, 3 vạn Tiểu Ngộ Đạo Đan, 5 vạn Đại Ngộ Đạo Đan, 10 vạn Túi Uẩn Linh cấp 7
+            CollectionAssert.AreEqual(new[] { (ThaiDich.DO, 100.0), (ns, 1.0) }, Gs(TieuLinhThach.DAY[6]), "ngày 1 vạn");
+            CollectionAssert.AreEqual(new[] { (ThaiDich.DO, 200.0), (ns, 2.0), (TieuLinhThach.TNDD, 1.0) }, Gs(TieuLinhThach.DAY[7]), "ngày 3 vạn");
+            CollectionAssert.AreEqual(new[] { (ns, 2.0), (TieuLinhThach.DNDD, 1.0) }, Gs(TieuLinhThach.DAY[8]), "ngày 5 vạn");
+            CollectionAssert.AreEqual(new[] { (ns, 4.0), (ThoiTrang.UlTc(7), 1.0) }, Gs(TieuLinhThach.DAY[9]), "ngày 10 vạn");
             // Cùng ngày bổ sung: Nhân Sâm (Vô) +2/+3/+3/+4/+5, 50 Phiếu Đổi Ngoại Trang mỗi mốc từ 15 vạn; 15 vạn thêm Túi Uẩn Linh cấp 6
             string pn = PhongHoa.PHIEU;
             CollectionAssert.AreEqual(new[] { (ns, 7.0), (TrangBiBo.KIM, 1.0), (TrangBiBo.CANG, 1.0), (td, 1.0), (ThoiTrang.UlTc(6), 1.0), (pn, 50.0) }, Gs(TieuLinhThach.MONTH[8]), "tháng 15 vạn");
@@ -96,7 +99,9 @@ namespace LacKiem.Tests
             var g = NewGame(30); var c = g.C; g.TltTestSpend(100000);
             double box = g.GoodsHave(SuKienThang.HOP, false), lv = c.Lvl, xp = c.Xp;
             Assert.IsTrue(g.TltClaim(false, 8)); Assert.IsTrue(g.TltClaim(false, 9));
-            Assert.AreEqual(3, Locked(g, MonPhoBan.NHAN_SAM_VO)); Assert.AreEqual(box + 1000, g.GoodsHave(SuKienThang.HOP, false));
+            Assert.AreEqual(6, Locked(g, MonPhoBan.NHAN_SAM_VO)); Assert.AreEqual(box + 1000, g.GoodsHave(SuKienThang.HOP, false));
+            Assert.AreEqual(1, g.GoodsHave(TieuLinhThach.DNDD, false), "Đại Ngộ Đạo Đan vào túi đúng khóa đan Tiểu Thế Giới");
+            Assert.AreEqual(1, Locked(g, ThoiTrang.UlTc(7)), "Túi Uẩn Linh tự chọn cấp 7");
             Assert.IsTrue(c.Lvl == lv && c.Xp == xp && c.LsK == 0, "không kinh nghiệm, không linh thạch khóa");
             Assert.AreEqual(1L << 8 | 1L << 9, (long)c.Tlt.DayClaim, "bit 8, 9 nối cuối bảng");
 
@@ -122,7 +127,8 @@ namespace LacKiem.Tests
             Assert.AreEqual(TieuLinhThach.READY, g.TltState(false, 6)); Assert.AreEqual(TieuLinhThach.LOCKED, g.TltState(false, 7));
             g.TltTestSpend(1); double box = g.GoodsHave(SuKienThang.HOP, false);
             Assert.IsTrue(g.TltClaim(false, 6)); Assert.IsTrue(g.TltClaim(false, 7));
-            Assert.AreEqual(300, Locked(g, ThaiDich.DO)); Assert.AreEqual(1, Locked(g, MonPhoBan.NHAN_SAM_VO)); Assert.AreEqual(box + 1000, g.GoodsHave(SuKienThang.HOP, false));
+            Assert.AreEqual(300, Locked(g, ThaiDich.DO)); Assert.AreEqual(3, Locked(g, MonPhoBan.NHAN_SAM_VO)); Assert.AreEqual(box + 1000, g.GoodsHave(SuKienThang.HOP, false));
+            Assert.AreEqual(1, g.GoodsHave(TieuLinhThach.TNDD, false), "Tiểu Ngộ Đạo Đan ở mốc 3 vạn");
             Assert.AreEqual(0, c.LsK, "hai mốc vạn không có linh thạch khóa");
             Assert.AreEqual(1L << 6 | 1L << 7, (long)c.Tlt.DayClaim, "bit 6, 7: bit của sáu mốc cũ giữ nguyên nghĩa");
 
@@ -249,7 +255,8 @@ namespace LacKiem.Tests
             Assert.IsTrue(m.TltHasMount(TieuLinhThach.KY_THU[1]), "Kỳ Thú: con đầu đã có nên lấy con thứ hai");
             Assert.IsTrue(m.TltHasMount(TieuLinhThach.THAN_THU[0]), "Thần Thú: con đầu tiên");
             Assert.AreEqual(1, Locked(m, TrangBiBo.KIM), "mọi mốc tháng tự vào hành trang"); Assert.AreEqual(2, Locked(m, TrangBiBo.CANG));
-            Assert.AreEqual(1, m.GoodsHave(TieuLinhThach.TNDD, false)); Assert.AreEqual(1, m.GoodsHave(TieuLinhThach.DNDD, false));
+            // Mỗi loại Ngộ Đạo Đan một viên của mốc tháng 2 vạn, 5 vạn và một viên của mốc ngày 3 vạn, 5 vạn (bổ sung 03/01/2027), cùng tự vào hành trang
+            Assert.AreEqual(2, m.GoodsHave(TieuLinhThach.TNDD, false)); Assert.AreEqual(2, m.GoodsHave(TieuLinhThach.DNDD, false));
         }
 
         [Test]

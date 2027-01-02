@@ -80,11 +80,13 @@ namespace LacKiem.Data
             new TltGift { At = 1000, XpPerLvl = 22500, XpMin = DAY_XP_MIN, XpK = 2, LsK = 300, Boxes = 200, Goods = G((TKL, 5), (TTL, 5), (BV, 2)) },
             new TltGift { At = 2000, XpPerLvl = 37500, XpMin = DAY_XP_MIN, XpK = 2, LsK = 300, Boxes = 300, Goods = G((QCD, 2), (TKL, 5), (TTL, 5)) },
             new TltGift { At = 5000, XpPerLvl = 60000, XpMin = DAY_XP_MIN, XpK = 2, LsK = 450, Boxes = 500, Goods = G((QCH, 2), (ThaiDich.DO, 50)) },
-            new TltGift { At = 10000, XpPerLvl = 60000, XpMin = DAY_XP_MIN, XpK = 4, Boxes = 500, Goods = G((ThaiDich.DO, 100)) },
-            new TltGift { At = 30000, XpPerLvl = 60000, XpMin = DAY_XP_MIN, XpK = 8, Boxes = 500, Goods = G((ThaiDich.DO, 200), (NSV, 1)) },
-            // Chủ dự án 02/01/2027: 5 vạn, 10 vạn chỉ có hộp và Nhân Sâm (Vô) (mỗi viên 1 tỉ kinh nghiệm), không kèm kinh nghiệm theo cấp
-            new TltGift { At = 50000, Boxes = 500, Goods = G((NSV, 1)) },
-            new TltGift { At = 100000, Boxes = 500, Goods = G((NSV, 2)) },
+            // Chủ dự án 03/01/2027 bổ sung bốn mốc vạn: 1 vạn thêm 1 Nhân Sâm (Vô); 3 vạn thêm 1 Nhân Sâm (Vô), 1 Tiểu Ngộ Đạo Đan; 5 vạn thêm 1 Nhân
+            // Sâm (Vô), 1 Đại Ngộ Đạo Đan; 10 vạn thêm 2 Nhân Sâm (Vô), 1 Túi Uẩn Linh tự chọn cấp 7
+            new TltGift { At = 10000, XpPerLvl = 60000, XpMin = DAY_XP_MIN, XpK = 4, Boxes = 500, Goods = G((ThaiDich.DO, 100), (NSV, 1)) },
+            new TltGift { At = 30000, XpPerLvl = 60000, XpMin = DAY_XP_MIN, XpK = 8, Boxes = 500, Goods = G((ThaiDich.DO, 200), (NSV, 2), (TNDD, 1)) },
+            // Chủ dự án 02/01/2027: 5 vạn, 10 vạn chỉ có hộp và món (Nhân Sâm (Vô) mỗi viên 1 tỉ kinh nghiệm), không kèm kinh nghiệm theo cấp
+            new TltGift { At = 50000, Boxes = 500, Goods = G((NSV, 2), (DNDD, 1)) },
+            new TltGift { At = 100000, Boxes = 500, Goods = G((NSV, 4), (ThoiTrang.UlTc(7), 1)) },
         };
 
         /// <summary>

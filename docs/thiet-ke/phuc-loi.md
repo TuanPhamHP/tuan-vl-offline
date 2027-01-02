@@ -209,6 +209,15 @@ Chủ dự án chốt 02/01/2027 (lần ba) bổ sung năm mốc từ 15 vạn. 
 
 Ô tinh thiết dùng tranh `tinh_thiet` của gói tranh Tiểu Thế Giới tải riêng; gói chưa tải thì ô chỉ có số và tên.
 
+Chủ dự án chốt 03/01/2027 bổ sung bốn mốc vạn của mốc ngày (món khóa; Ngộ Đạo Đan vào túi ở phẩm Cực phẩm như mốc tháng):
+
+| Mốc ngày | Món sau khi bổ sung (kèm 500 Hộp Hên Xui như trước) |
+| --- | --- |
+| 1 vạn | 100 Thái Dịch Hỗn Nguyên Công Đồ, 1 Nhân Sâm (Vô) |
+| 3 vạn | 200 Thái Dịch Hỗn Nguyên Công Đồ, 2 Nhân Sâm (Vô), 1 Tiểu Ngộ Đạo Đan |
+| 5 vạn | 2 Nhân Sâm (Vô), 1 Đại Ngộ Đạo Đan |
+| 10 vạn | 4 Nhân Sâm (Vô), 1 Túi Uẩn Linh tự chọn cấp 7 |
+
 - "Đan 3 tiềm năng" là Thiên Ngộ Đạo Đan (+3 điểm tiềm năng mỗi viên), vào túi ở phẩm Cực phẩm như hai Ngộ Đạo Đan kia (`TieuLinhThach.TGDD`).
 - Túi Uẩn Linh tự chọn cấp 6, 7 (`ThoiTrang.UL_TC`) là món mới **[Đ]**: uẩn linh cấp 6 vốn đổi bằng 16 Tinh Hoa, cấp 7 chỉ có ở ba tiệm danh vọng, nên thưởng "1 Uẩn Linh" trao bằng túi để người chơi tự chọn. Mở ở thẻ túi trong Túi đồ: chọn Nón, Áo hay Quần rồi một uẩn linh có tác dụng đúng cấp túi (`ThoiTrang.UlTcRows`), uẩn linh vào ngăn Uẩn Linh của Tủ áo như đổi ở tiệm (`Game.TtUlTcOpen`). Tên, lời dẫn tạm, icon mượn ô Tinh Hoa Uẩn Linh cấp 6, ghi ở mục Chưa chốt của `giao-dien/thoi-trang.md`.
 - Tab Tháng có mười một huy hiệu nên dải mốc cuộn ngang, mỗi huy hiệu một ô rộng như khi có tám mốc; lần đầu mở bảng tự cuộn tới mốc đang chọn.
