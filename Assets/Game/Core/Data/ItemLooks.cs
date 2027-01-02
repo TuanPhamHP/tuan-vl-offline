@@ -454,6 +454,8 @@ namespace LacKiem.Data
         internal static readonly bool PbLooks = AddLooks(PotBags.LOOKS);
         /// <summary>Lặt vặt nhóm B: thuốc tăng tiềm năng, bánh ít, Quân Công, Mảnh Thú Cưỡi, phù chỉ, Nguyên Thạch (Data/LatVat.LOOKS)</summary>
         internal static readonly bool LvLooks = AddLooks(LatVat.LOOKS);
+        /// <summary>Tu Luyện Châu: chuyển môn phái (Data/ChuyenPhai.LOOKS)</summary>
+        internal static readonly bool CpLooks = AddLooks(ChuyenPhai.LOOKS);
 
         /// <summary>Túi Quà Võ Lâm (Data/TuiQua.LOOKS)</summary>
         internal static readonly bool TqLooks = AddLooks(TuiQua.LOOKS);

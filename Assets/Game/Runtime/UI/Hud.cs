@@ -1145,7 +1145,15 @@ namespace LacKiem.Runtime
                 switch (n.Role)
                 {
                     case "sect":
-                        if (c.Sect != "tanthu") Say($"Đã là đệ tử {Skills.SECTS[c.Sect]?.Name}. Trốn học cũng vẫn là đệ tử {Skills.SECTS[c.Sect]?.Name}.");
+                        if (c.Sect != "tanthu")
+                        {
+                            Say($"Đã là đệ tử {Skills.SECTS[c.Sect]?.Name}. Trốn học cũng vẫn là đệ tử {Skills.SECTS[c.Sect]?.Name}.");
+                            // Tu Luyện Châu: đổi ở đây, dùng trong Túi đồ để chuyển phái (Data/ChuyenPhai.cs, chủ dự án chốt 02/01/2027)
+                            var cost = new List<string>(); foreach (var (gid, gn) in ChuyenPhai.COST) cost.Add($"{Fmt.Num(gn)} {ItemLooks.Goods(gid).Name} (có {Fmt.Num(g.GoodsHave(gid, false) + g.GoodsHave(gid, true))})");
+                            sh.Choice("Đổi " + ItemLooks.Goods(ChuyenPhai.TLC).Name, () => { if (g.CpBuy()) { npcSay = g.CpLastText; npcBad = false; } else { npcSay = g.CpBuyWhy(); npcBad = true; } npcRev = -1; },
+                                sub: "Tốn " + string.Join(", ", cost) + $". Dùng trong Túi đồ để chuyển phái, nhánh; cần đã trùng sinh ít nhất {Fmt.Num(ChuyenPhai.REBIRTH_MIN)} lần.",
+                                why: g.CpBuyWhy(), pic: ItemArt.Goods(ChuyenPhai.TLC, true), q: 4, icon: "doi");
+                        }
                         else if (c.Lvl < Skills.SECT_JOIN_LVL) Say($"Tới cấp {Fmt.Num(Skills.SECT_JOIN_LVL)} mới bái sư được. Sư phụ nào cũng ngại dạy lại từ đầu.");
                         // Danh sách hệ phái chia trang SECT_PAGE mục (lưới hai cột ba hàng), nút trang trước, trang sau bằng icon JX2 (chủ dự án
                         // 24/12/2026: hơn 20 nhánh nhét một lúc thì không đọc được gì). Mỗi mục mang ấn phai_<id phái> (UiIcons.Get lùi về bai_su)

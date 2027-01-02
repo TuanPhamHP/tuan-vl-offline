@@ -247,6 +247,8 @@ namespace LacKiem.Runtime.UI
             if (BatQuai.TcLv(id) > 0) return GearUi.GoodsCard(g, id, w, BqTcBox(g, id));
             // Túi Linh thạch tự chọn cấp 8: vị trí, linh khí 50–80, rồi mọi thuộc tính của cả bốn vị trí, nút Lấy (Game.BqTc8Open)
             if (id == BatQuai.TC8) return GearUi.GoodsCard(g, id, w, BqTc8Box(g));
+            // Tu Luyện Châu: chọn phái, nhánh rồi nút Chuyển phái (Game.CpChange)
+            if (id == ChuyenPhai.TLC) return GearUi.GoodsCard(g, id, w, CpBox(g));
             // Túi Uẩn Linh tự chọn: chọn nón, áo hay quần rồi uẩn linh, nút Lấy cất vào ngăn Uẩn Linh của Tủ áo (Game.TtUlTcOpen)
             if (ThoiTrang.UlTcLv(id) > 0) return GearUi.GoodsCard(g, id, w, UlTcBox(g, id));
             if (id == BatQuai.BAO_DIEN) return GearUi.GoodsCard(g, id, w, BqBookBox(g));
@@ -910,6 +912,46 @@ namespace LacKiem.Runtime.UI
                 box.Add(r);
             }
             box.Add(BqNote($"Dòng chữ sáng là dòng vốn có ở vị trí {BatQuai.PART_NAME[part]}, dòng mờ là dòng của vị trí khác, khảm được như nhau. Dòng chỉ có ở một vị trí (như Tốc độ xuất chiêu ở Mão) chỉ hiện ở đúng vị trí đó. Viên cấp 8 chỉ khảm vào trang bị [Vô] (linh khí {Fmt.Num(BatQuai.LK_VO)}, bốn lỗ).", Theme.TX4));
+            return box;
+        }
+
+        /// <summary>Phái, nhánh đang chọn ở thẻ Tu Luyện Châu (trạng thái giao diện, không vào save); null là chưa chọn</summary>
+        static string cpSect, cpBranch;
+        /// <summary>
+        /// Thẻ Tu Luyện Châu (chủ dự án chốt 02/01/2027): lời báo những gì sẽ mất, mỗi phái một dòng tên kèm các nhánh chuyển sang được (Game.CpTargets)
+        /// thành ô chọn, rồi nút Chuyển phái cho lựa chọn đang chọn (Game.CpChange); lý do chưa được hiện ngay trên nút
+        /// </summary>
+        VisualElement CpBox(Game g)
+        {
+            var box = new VisualElement(); box.style.flexDirection = FlexDirection.Column; var c = g.C;
+            box.Add(BqNote($"Đang theo {Skills.SECTS[c.Sect]?.Name}" + (Skills.Branch(c.Sect, c.Branch) is BranchDef cb ? $", nhánh {cb.Name}" : "") + ". Chuyển phái thì tẩy toàn bộ tiềm năng, cởi mọi trang bị (trừ ngoại trang) về hành trang, bỏ võ công phái cũ và học sẵn võ công phái mới tới cấp cao nhất đủ điều kiện. Cấp chiêu trấn phái được giữ riêng cho từng phái; điểm sư môn, danh vọng giữ nguyên.", Theme.TX2));
+            var ts = g.CpTargets(); string last = null; VisualElement row = null; var ac = Theme.Cur.Ac;
+            foreach (var (sect, branch) in ts)
+            {
+                if (sect != last)
+                {
+                    last = sect; var h = Lbl(Skills.SECTS[sect].Name, 12, Theme.TX1, true); h.style.marginTop = 6; box.Add(h);
+                    row = Row(true); box.Add(row);
+                }
+                string s0 = sect, b0 = branch; bool on = cpSect == sect && cpBranch == branch; var bd = Skills.Branch(sect, branch);
+                var b = UseDisp(new Button(() => { cpSect = s0; cpBranch = b0; Msg = null; Note = null; Host.Refresh(); }) { text = bd != null ? $"{bd.Name} ({bd.Weapon})" : Skills.SECTS[sect].Name });
+                b.style.height = 26; b.style.fontSize = 12; b.style.marginLeft = 0; b.style.marginRight = 4; b.style.marginTop = 3; b.style.marginBottom = 0;
+                b.style.paddingLeft = b.style.paddingRight = 8; b.style.color = Theme.Col(on ? ac : Theme.TX2); GearUi.Bg(b, on ? ac : Theme.BG2, on ? 0.2f : 1);
+                GearUi.Bd(b, Theme.Col(on ? ac : Theme.TX4, on ? 0.9f : 0.6f));
+                row.Add(b);
+            }
+            bool picked = cpSect != null && ts.Exists(x => x.Sect == cpSect && x.Branch == cpBranch);
+            string why = picked ? g.CpWhy(cpSect, cpBranch) : "Chọn phái, nhánh muốn chuyển sang.";
+            string label = picked ? $"Chuyển sang {Skills.SECTS[cpSect].Name}" + (Skills.Branch(cpSect, cpBranch) is BranchDef pb ? $", nhánh {pb.Name}" : "") : "Chuyển phái";
+            var go = GearUi.Disable(Btn(label, Act(() =>
+            {
+                string s1 = cpSect, b1 = cpBranch; string no = g.CpWhy(s1, b1);
+                if (no != null || !g.CpChange(s1, b1)) { Fail(no ?? "Chưa chuyển được lúc này."); return; }
+                cpSect = cpBranch = null; Note = g.CpLastText;
+            }), "#5a3a18", 13), why == null);
+            go.style.marginTop = 8; go.style.alignSelf = Align.FlexStart;
+            if (why != null) box.Add(BqNote(why, picked ? GearUi.WARN : Theme.TX3));
+            box.Add(go);
             return box;
         }
 

@@ -102,3 +102,8 @@ Chủ dự án chốt đổi cả tên dược phẩm sang kiểu hài hước n
    - Lý do: "… đang giãn cách khi PK, chờ … giây.", "Lôi đài mỗi trận chỉ uống tối đa … bình sinh lực.", "Sinh lực, nội lực đang đầy.", "Thuốc đang có tác dụng, chờ hết rồi uống tiếp.", "Hành trang đã đầy, chừa một ô cho loại thuốc mới.", "Hành trang đã đầy, chừa một ô để nhận thuốc."
    - Túi Ngự Các: lời dẫn bỏ dấu gạch dưới và chữ màu của server ("Hắc Ngọc Đoạn Tục Cao túi nhỏ, chứa 100 bình …"), dòng công dụng "Dùng: mở ra 100 bình … vào hành trang.", nhật ký "Mở …: nhận được 100 bình …".
 
+5. **Tu Luyện Châu** (agent code thêm ngày 02/01/2027, [../chuyen-phai.md](../chuyen-phai.md)): tên và icon theo món đổi phái 2/1/50017 của server KSG (icon Nguyên Thạch trung cấp, ô `LatVat.CELL + 23`). Chữ tạm do agent code viết, chờ agent thiết kế:
+   - Lời dẫn: "Hạt châu giúp người đã trùng sinh bỏ võ công cũ, chuyển sang môn phái khác."
+   - Dòng công dụng: "Dùng: chuyển sang phái hay nhánh khác (đã trùng sinh ít nhất một lần). Tẩy toàn bộ tiềm năng, cởi mọi trang bị về hành trang, bỏ võ công phái cũ, học sẵn võ công phái mới."
+   - Hội thoại Sứ giả môn phái: nút "Đổi Tu Luyện Châu", dòng phụ "Tốn … Dùng trong Túi đồ để chuyển phái, nhánh; cần đã trùng sinh ít nhất 1 lần."
+   - Thẻ món trong Túi đồ: câu báo những gì sẽ mất, nút "Chuyển sang <phái>, nhánh <nhánh>".
