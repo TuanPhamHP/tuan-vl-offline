@@ -212,6 +212,8 @@ namespace LacKiem.Sim
             ToJx2PotB();
             // Nga Mi đi kèm (Game.NgaMi.cs): bù trường thiếu, trả đồ không thuộc chín ô của nó về Túi đồ
             NmShape();
+            // Điểm tiềm năng các cấp trên 99 (luật 02/01/2027): bù một lần cho nhân vật, Nga Mi đã lên quá 99 khi chưa có luật
+            ToPotAbove99();
             // Chiêu trấn phái học quá cấp 10 (trước sách trấn phái) về cấp 10, trả lại kinh nghiệm, tiền (Sim/Game.TranPhai.cs)
             UltCap();
             // Sát khí: save đã học chiêu trấn phái trước khi có sát khí nhận 10 điểm như quà sư phụ (Sim/Game.SatKhi.cs)

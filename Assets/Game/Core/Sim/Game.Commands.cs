@@ -419,19 +419,36 @@ namespace LacKiem.Sim
             Log("Điểm tiềm năng đổi theo luật JX2: mỗi cấp nhận 3 tới 12 điểm tùy cấp, chỉ " + string.Join(", ", names) + " nhận điểm. Đã trả lại toàn bộ, có " + Js.Grp(total) + " điểm để phân lại.", "info");
         }
         /// <summary>
-        /// Save trước luật tiềm năng 27/12/2026 (docs/thiet-ke/tiem-nang.md): cấp trên 99 không còn điểm, nhân vật đã bái sư có gốc năm thuộc tính
-        /// về 1 và 15 điểm khởi đầu thành điểm tự do. Trả hết điểm đã phân rồi đặt điểm chưa phân bằng tổng mới, như engine kiểm lại lúc đăng
-        /// nhập. Chạy một lần (Chars.K_POT_B)
+        /// Save trước luật tiềm năng 27/12/2026 (docs/thiet-ke/tiem-nang.md): nhân vật đã bái sư có gốc năm thuộc tính về 1 và 15 điểm khởi đầu
+        /// thành điểm tự do. Trả hết điểm đã phân rồi đặt điểm chưa phân bằng tổng mới, như engine kiểm lại lúc đăng nhập. Tổng mới đã tính điểm các
+        /// cấp trên 99 theo luật 02/01/2027 nên đánh dấu luôn Chars.K_POT_C. Chạy một lần (Chars.K_POT_B)
         /// </summary>
         void ToJx2PotB()
         {
             var c = C; if (c.Mats[Chars.K_POT_B] >= 1) return;
-            c.Mats[Chars.K_POT_B] = 1;
+            c.Mats[Chars.K_POT_B] = 1; c.Mats[Chars.K_POT_C] = 1;
             if (c.Sect != "tanthu") Chars.SetGoc1(c);
             double spent = AttrSpent(), total = PotTotal();
             if (spent <= 0 && c.AttrPts == total) return;
             c.Attr = Chars.EmptyAttr(); c.AttrPts = total;
-            Log("Điểm tiềm năng chỉnh theo server JX2: từ cấp " + Js.Grp(Attrs.MAX_POT_LVL + 1) + " không nhận thêm điểm, đã bái sư thì năm tiềm năng gốc về 1 và 15 điểm khởi đầu thành điểm tự do. Đã trả lại toàn bộ, có " + Js.Grp(total) + " điểm để phân lại.", "info");
+            Log("Điểm tiềm năng chỉnh theo server JX2: đã bái sư thì năm tiềm năng gốc về 1 và 15 điểm khởi đầu thành điểm tự do. Đã trả lại toàn bộ, có " + Js.Grp(total) + " điểm để phân lại.", "info");
+        }
+        /// <summary>
+        /// Save trước luật 02/01/2027 (docs/thiet-ke/tiem-nang.md mục 3): cấp trên 99 lại nhận điểm bằng cấp 99 của cột trùng sinh hiện tại. Nhân vật
+        /// và Nga Mi đi kèm đang trên cấp 99 nhận bù một lần điểm các cấp từ 100 tới cấp hiện tại vào điểm chưa phân, điểm đã phân giữ nguyên.
+        /// Chạy một lần mỗi nhân vật (Chars.K_POT_C); gọi sau NmShape
+        /// </summary>
+        void ToPotAbove99()
+        {
+            double fix(Char c)
+            {
+                if (c == null || c.Mats[Chars.K_POT_C] >= 1) return 0;
+                c.Mats[Chars.K_POT_C] = 1;
+                double n = 0; for (int l = Attrs.MAX_POT_LVL + 1; l <= c.Lvl; l++) n += Attrs.PotAt(l, c.Rebirth);
+                c.AttrPts += n; return n;
+            }
+            double me = fix(C); fix(C.NgaMi);
+            if (me > 0) Log("Từ cấp " + Js.Grp(Attrs.MAX_POT_LVL + 1) + " mỗi cấp lại nhận điểm tiềm năng bằng cấp " + Js.Grp(Attrs.MAX_POT_LVL) + ": đã bù " + Js.Grp(me) + " điểm cho các cấp đã lên, vào điểm chưa phân.", "info");
         }
         public double AttrSpent() { double n = 0; var c = C; foreach (var k in Attrs.ATTR_IDS) n += c.Attr[k]; return n; }
         /// <summary>Lý do chưa tẩy điểm tiềm năng miễn phí được; null là tẩy được. Dưới cấp Attrs.FREE_RESET_LVL thì tẩy được, không tính lúc Thử võ công</summary>

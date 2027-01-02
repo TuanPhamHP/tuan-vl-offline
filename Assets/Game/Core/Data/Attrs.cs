@@ -115,11 +115,12 @@ namespace LacKiem.Data
             "3,3,3,3,3,3,3,3,4,4,4,4,4,4,4,4,4,4,5,5,5,5,5,5,5,5,5,5,6,6,6,6,6,6,6,6,6,6,7,7,7,7,7,7,7,7,7,7,8,8,8,8,8,8,8,8,8,8,9,9,9,9,9,9,9,9,9,10,10,10,10,10,18,18,20,20,20,20,20,20,22,22,22,22,22,22,24,24,24,24,24,24,36,48,60,70,84,100",
         };
         static int[][] potLv;
-        /// <summary>Cấp cuối cùng còn nhận điểm tiềm năng (cấp tối đa của server JX2)</summary>
+        /// <summary>Cấp cuối của bảng uplevel.txt (cấp tối đa của server JX2); cấp trên đó nhận điểm bằng cấp này</summary>
         public const int MAX_POT_LVL = 99;
         /// <summary>
-        /// Điểm tiềm năng nhận khi lên cấp lvl với số lần trùng sinh rebirth (cột min(rebirth, 5)). Cấp trên 99 không cho điểm: uplevel.txt dòng cấp 100
-        /// bằng 0 và engine không cho lên quá 99 (docs/thiet-ke/tiem-nang.md mục 2, 27/12/2026; trước đó cấp 100–125 cho bằng cấp 99)
+        /// Điểm tiềm năng nhận khi lên cấp lvl với số lần trùng sinh rebirth (cột min(rebirth, 5)). Cấp trên 99 nhận bằng cấp 99 của cùng cột: 12, 40,
+        /// 62, 87, 99, 100 điểm mỗi cấp theo số lần trùng sinh 0 tới 5 trở lên (chủ dự án chốt 02/01/2027, docs/thiet-ke/tiem-nang.md mục 2; từ
+        /// 27/12/2026 tới đó cấp trên 99 không cho điểm như dòng cấp 100 của uplevel.txt)
         /// </summary>
         public static double PotAt(double lvl, double rebirth)
         {
@@ -129,7 +130,7 @@ namespace LacKiem.Data
                 for (int k = 0; k < t.Length; k++) { var f = POT_LV_SRC[k].Split(','); t[k] = new int[f.Length]; for (int i = 0; i < f.Length; i++) t[k][i] = int.Parse(f[i]); }
                 potLv = t;
             }
-            int l = (int)Math.Floor(lvl); if (l < 2 || l > MAX_POT_LVL) return 0;
+            int l = (int)Math.Floor(lvl); if (l < 2) return 0; if (l > MAX_POT_LVL) l = MAX_POT_LVL;
             var col = potLv[(int)Math.Max(0, Math.Min(potLv.Length - 1, rebirth))];
             return col[l - 2];
         }

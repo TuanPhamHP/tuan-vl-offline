@@ -15,7 +15,10 @@ namespace LacKiem.Tests
         {
             // Cột chưa chuyển sinh: 3 + ⌊cấp/10⌋ ở cấp 2–99
             for (int l = 2; l <= 99; l++) Assert.AreEqual(3 + l / 10, Attrs.PotAt(l, 0), "cấp " + l);
-            Assert.AreEqual(0, Attrs.PotAt(1, 0)); Assert.AreEqual(0, Attrs.PotAt(100, 0), "cấp 100 không cho điểm (27/12/2026)"); Assert.AreEqual(0, Attrs.PotAt(110, 5));
+            // Cấp trên 99 nhận bằng cấp 99 của cùng cột (chủ dự án chốt 02/01/2027): 12, 40, 62, 87, 99, 100
+            Assert.AreEqual(0, Attrs.PotAt(1, 0)); Assert.AreEqual(12, Attrs.PotAt(100, 0)); Assert.AreEqual(100, Attrs.PotAt(110, 5)); Assert.AreEqual(100, Attrs.PotAt(125, 9));
+            double[] at99 = { 12, 40, 62, 87, 99, 100 };
+            for (int r = 0; r < at99.Length; r++) Assert.AreEqual(at99[r], Attrs.PotAt(120, r), "cấp 120, trùng sinh " + r);
             // Tổng tới cấp 99 theo sáu cột (uplevel.txt): 744, 864, 984, 1.085, 1.185, 1.285
             double[] top = { 744, 864, 984, 1085, 1185, 1285 };
             for (int r = 0; r < top.Length; r++) Assert.AreEqual(top[r], Chars.TotalPotential(99, r), "chuyển sinh " + r);

@@ -17,7 +17,7 @@ Ký hiệu [Đ] là quyết định của agent trong đợt làm không hỏi 2
 
 | Điểm | Luật | Nguồn |
 |---|---|---|
-| Điểm mỗi cấp | Bảng `uplevel.txt` sáu cột như cũ; **cấp 100 tới 125 không cho điểm** [Đ] | dòng cấp 100 của `uplevel.txt`, engine dừng ở 99 |
+| Điểm mỗi cấp | Bảng `uplevel.txt` sáu cột như cũ; **cấp 100 tới 125 mỗi cấp nhận bằng cấp 99 của cùng cột trùng sinh**: 12, 40, 62, 87, 99, 100 điểm theo trùng sinh 0 tới 5 trở lên (chủ dự án chốt 02/01/2027; từ 27/12/2026 tới đó cấp trên 99 không cho điểm như dòng cấp 100 của `uplevel.txt`). Cấp 125 có 1.056 điểm khi chưa trùng sinh, 3.885 điểm từ trùng sinh 5 | chủ dự án 02/01/2027; server dừng ở 99 |
 | Khởi đầu | Tân Thủ 5, 4, 4, 5, 2; **bái sư, trùng sinh, tẩy điểm miễn phí hay nút thử thì gốc về 1 và 15 điểm thành điểm tự do**, một lần, cờ `c.Mats["tn_goc1"]` [Đ] | `ResetProperty` |
 | Trần phân điểm | So với gốc gồm điểm khởi đầu: sau bái sư mỗi thuộc tính nhận tối đa `AllocCap − 1` điểm (349 tới 649); từ trùng sinh 6 mỗi lần thêm 50, không dừng (mục 7, chủ dự án chốt 29/12/2026) [Đ] | VA 0x5a95d8 |
 | Tổng thuộc tính | `min(trần Kinh mạch + 50 × max(0, trùng sinh − 5), gốc + điểm tự phân + dòng đồ) + hệ phái` [Đ] (phần trùng sinh từ 29/12/2026, mục 7) | VA 0x60737e |
@@ -31,11 +31,13 @@ Lý do giữ hai dòng về trùng sinh: server tính Chuyển Sinh 1 tới 5 kh
 
 ## 3. Save
 
+Luật 02/01/2027 (điểm trên cấp 99): cờ `c.Mats["tn_tren99"]` (`Chars.K_POT_C`) chạy một lần khi nạp (`Game.ToPotAbove99`, sau `NmShape`): nhân vật và Nga Mi đi kèm đang trên cấp 99 nhận bù điểm các cấp từ 100 tới cấp hiện tại theo cột trùng sinh hiện tại, cộng vào điểm chưa phân, điểm đã phân giữ nguyên; nhật ký báo số điểm bù. Save chưa qua cờ `tn_jx2_b` thì bước dưới đặt lại tổng theo luật mới và bật luôn cờ này, không bù hai lần. Nga Mi tạo mới mang sẵn cờ.
+
 Không tăng `SAVE_V`. Cờ `c.Mats["tn_jx2_b"]` chạy một lần khi nạp (`Game.ToJx2PotB`): nhân vật đã bái sư thì bật cờ gốc 1, rồi trả hết điểm đã phân và đặt điểm chưa phân bằng tổng mới (bảng cấp tới 99, điểm thưởng Tiểu Thế Giới, 15 điểm khởi đầu nếu gốc đã về 1), như engine kiểm lại lúc đăng nhập. Nhật ký báo người chơi. Auto đang bật thì tự phân lại theo tỉ lệ của nhánh.
 
 ## 4. Code
 
-- `Attrs.PotAt` trả 0 khi cấp trên `Attrs.MAX_POT_LVL` (99).
+- `Attrs.PotAt` trả điểm của cấp `Attrs.MAX_POT_LVL` (99) cho mọi cấp trên đó (02/01/2027; trước đó trả 0).
 - `Chars.Goc1`, `StartOf`, `FreeStart`, `SetGoc1`; `CalcStats` dùng gốc theo cờ và cộng hệ phái ngoài trần, cộng `Jx2Combat.ACC_TL`, `DODGE_TL` × `TlTimes(trùng sinh)`. `TlTimes` là đúng số lần đã trùng sinh, không trần (bỏ `TL_MAX` = 5 ngày 30/12/2026); phần cấp nhân `cấp + Jx2Combat.LV_ADD` (1).
 - `Game.PotTotal` thay cho `TotalPotential + TlAttrBonus` ở trùng sinh, bái sư, tẩy, nút thử, chuyển save; `Game.AllocRoom` tính chỗ còn phân được; `Skills.AttrSplit` nhận điểm khởi đầu để auto không cộng quá trần.
 - Bát Bảo Tẩy Tủy Tiên Đơn 2,0,138 (`MonPhoBan.BAT_BAO_TAY_TUY`, atlas `jx2goods` ô 310, tranh client `rich_003a0.spr`): dùng ở Túi đồ, cả năm tiềm năng về gốc 1 (lần đầu thêm 15 điểm khởi đầu), như `babaoxisuixiandan.lua`; nguồn là bảng thưởng 2 của Sự kiện tháng (trọng số 1 như server, trước đây ở danh sách món game chưa có).

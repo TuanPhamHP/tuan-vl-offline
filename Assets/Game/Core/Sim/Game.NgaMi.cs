@@ -49,7 +49,7 @@ namespace LacKiem.Sim
             nm.Skills = new JsMap<double> { [Skills.Basic(NgaMi.SECT, NgaMi.BRANCH).Id] = 1 };
             // Nga Mi không có túi, rương, bình riêng: đồ lấy từ Túi đồ nhân vật chính, nên bỏ bình khởi đầu cho save gọn
             nm.Pots = Chars.PotMap(); nm.BoxPots = Chars.PotMap();
-            nm.Mats[Chars.K_POT_JX2] = 1; nm.Mats[Chars.K_POT_B] = 1;
+            nm.Mats[Chars.K_POT_JX2] = 1; nm.Mats[Chars.K_POT_B] = 1; nm.Mats[Chars.K_POT_C] = 1;
             nm.Attr = Chars.EmptyAttr(); Chars.SetGoc1(nm); nm.AttrPts = Chars.TotalPotential(nm.Lvl, 0) + Chars.FreeStart(nm);
             // Kiếm nhập môn như GiveSectWeapon: cùng cấp, phẩm NgaMi.WEAPON_Q, loại vũ khí của nhánh; id món theo dãy id của nhân vật chính để
             // món tháo về Túi đồ không trùng id

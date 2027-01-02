@@ -18,10 +18,12 @@ namespace LacKiem.Tests
         }
 
         [Test]
-        public void KhongDiemTrenCap99()
+        public void TrenCap99MoiCapBangCap99()
         {
-            Assert.AreEqual(744, Chars.TotalPotential(125, 0), "cấp 125 chưa trùng sinh vẫn chỉ 744 điểm như cấp 99");
-            Assert.AreEqual(1285, Chars.TotalPotential(125, 5));
+            // Chủ dự án chốt 02/01/2027: mỗi cấp trên 99 nhận bằng cấp 99 của lần trùng sinh đó
+            Assert.AreEqual(744 + 26 * 12, Chars.TotalPotential(125, 0));
+            Assert.AreEqual(864 + 11 * 40, Chars.TotalPotential(110, 1));
+            Assert.AreEqual(1285 + 26 * 100, Chars.TotalPotential(125, 5));
         }
 
         [Test]
@@ -93,9 +95,25 @@ namespace LacKiem.Tests
             var g = new Game(c, 1);
             Assert.IsTrue(Chars.Goc1(c), "đã bái sư thì gốc về 1");
             Assert.IsTrue(Attrs.ATTR_IDS.All(k => c.Attr[k] == 0), "trả lại mọi điểm đã phân");
-            Assert.AreEqual(744 + 15 + g.TlAttrBonus(), c.AttrPts, "tổng theo bảng tới cấp 99 cộng 15 điểm khởi đầu");
+            Assert.AreEqual(744 + 11 * 12 + 15 + g.TlAttrBonus(), c.AttrPts, "tổng theo bảng tới cấp 110 cộng 15 điểm khởi đầu");
+            Assert.AreEqual(1, c.Mats[Chars.K_POT_C], "tổng đã gồm điểm trên cấp 99, không bù thêm");
             g.AddAttr("coluc", 10); new Game(c, 1);
             Assert.AreEqual(10, c.Attr["coluc"], "chỉ trả một lần");
+        }
+
+        [Test]
+        public void SaveTrenCap99BuDiemMotLan()
+        {
+            // Save đã qua luật 27/12/2026 (cấp trên 99 không cho điểm), đang cấp 112 trùng sinh 2: bù 13 cấp × 62 điểm, điểm đã phân giữ nguyên
+            var c = Chars.SimChar("Thử", BotConfig.DefaultBot()); c.Lvl = 112; c.Rebirth = 2;
+            c.Mats[Chars.K_POT_JX2] = 1; c.Mats[Chars.K_POT_B] = 1; c.Attr["coluc"] = 300; c.AttrPts = 40;
+            new Game(c, 1);
+            Assert.AreEqual(40 + 13 * 62, c.AttrPts); Assert.AreEqual(300, c.Attr["coluc"], "điểm đã phân giữ nguyên");
+            new Game(c, 1);
+            Assert.AreEqual(40 + 13 * 62, c.AttrPts, "chỉ bù một lần");
+            // Nhân vật mới qua luật B lúc nạp đầu thì không bù thêm khi lên quá 99 sau đó
+            var d = Chars.SimChar("Mới", BotConfig.DefaultBot()); var g = new Game(d, 1); d.Lvl = 105; double pts = d.AttrPts; new Game(d, 1);
+            Assert.AreEqual(pts, d.AttrPts, "nhân vật mới không được bù");
         }
 
         [Test]
