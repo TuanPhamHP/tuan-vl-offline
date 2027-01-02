@@ -1630,8 +1630,9 @@ namespace LacKiem.Runtime
                     // Bảng sạp của bot: chọn chủ sạp đầu tiên đang hiện thân, đứng sát sạp để mua được
                     if (pn == "stall_uy" && g.Offs.Count > 0) { var ua = g.Offs.Find(x => LacKiem.Sim.Game.OffShop(g.PcBotId(x))) ?? g.Offs[0]; LacKiem.Runtime.UI.StallPanel.BotId = g.PcBotId(ua); g.Player.X = ua.X + 1.2; g.Player.Y = ua.Y; }
                     if (pn == "stall") { var sa = g.Pcs.Find(x => g.PcSign(x) != null); if (sa != null) { LacKiem.Runtime.UI.StallPanel.BotId = g.PcDef(sa).Id; g.Player.X = sa.X + 1.2; g.Player.Y = sa.Y; } }
-                    // Bảng Chợ, tab Đấu giá
-                    LacKiem.Runtime.UI.MarketPanel.Tab = pn == "market_dg" ? LacKiem.Runtime.UI.MarketPanel.TAB_MUA : LacKiem.Runtime.UI.MarketPanel.TAB_BAN;
+                    // Bảng Chợ, tab Đấu giá; "market_dg_chon" chọn sẵn lô đầu (màn dọc: thẻ món nổi trên bảng)
+                    bool mkPick = pn == "market_dg_chon"; if (mkPick) LacKiem.Runtime.UI.MarketPanel.DevPick = 0;
+                    LacKiem.Runtime.UI.MarketPanel.Tab = pn == "market_dg" || mkPick ? LacKiem.Runtime.UI.MarketPanel.TAB_MUA : LacKiem.Runtime.UI.MarketPanel.TAB_BAN;
                     // Bảng Chợ: đứng sát sạp đầu tiên có đơn thu mua để hiện nút Bán
                     if (pn == "market") { var sa = g.Pcs.Find(x => g.PcSign(x) != null && g.StallBuys(g.PcDef(x).Id)?.Count > 0); if (sa != null) { g.Player.X = sa.X + 1.2; g.Player.Y = sa.Y; } }
                     // Cửa sổ chat: dựng sẵn một lời hỏi mua (món đầu tiên trong túi) để soi dải Bán, Không bán
@@ -1651,7 +1652,7 @@ namespace LacKiem.Runtime
                     if (pn != null && pn.StartsWith("welfare_nd")) NdSeed(g, pn == "welfare_ndw");
                     // Phúc Lợi, tab Tiêu Linh Thạch: welfare_tlt (Mỗi ngày), welfare_tltm (Tháng, chọn sẵn mốc 30 vạn); dựng đủ ba trạng thái mốc (TltSeed)
                     if (pn == "welfare_tlt" || pn == "welfare_tltm") TltSeed(g, pn == "welfare_tltm");
-                    string pid = pn == "stall_uy" ? "stall" : pn == "market_dg" ? "market" : pn != null && (pn.StartsWith("welfare_nd") || pn.StartsWith("welfare_tlt")) ? "welfare" : pn, sm = pid != null && pid.StartsWith("sm:") ? pid.Substring(3) : null;
+                    string pid = pn == "stall_uy" ? "stall" : pn == "market_dg" || pn == "market_dg_chon" ? "market" : pn != null && (pn.StartsWith("welfare_nd") || pn.StartsWith("welfare_tlt")) ? "welfare" : pn, sm = pid != null && pid.StartsWith("sm:") ? pid.Substring(3) : null;
                     if (sm != null)
                     {
                         string smn = sm; int smLv = -1;

@@ -40,8 +40,8 @@ namespace LacKiem.Runtime.UI
         /// đơn vị tờ, cửa sổ 600 bị cắt mất mép phải cùng nút đóng)
         /// </summary>
         float K => !Sheet ? 1.25f : Tall && Host.RoomW > 0 ? Mathf.Clamp((Host.RoomW - GAP * 2) / WW, 0.6f, 1.25f) : 1f;
-        /// <summary>Màn dọc: cột thẻ món xuống dưới cửa sổ, rộng bằng cửa sổ</summary>
-        float SideW => Sheet && Tall ? WW * K : SIDE;
+        /// <summary>Màn dọc: cột thẻ món xuống dưới cửa sổ (hay nổi đè lên bảng khi đang chọn một dòng), rộng bằng bảng</summary>
+        float SideW => Sheet && Tall ? TW * K : SIDE;
         public override float Width => Sheet && Tall ? WW * K + GAP * 2 : WW * K + SIDE + GAP * 3;
         /// <summary>Tờ màn ngang: cao vừa cửa sổ; màn dọc: cao theo nội dung (cửa sổ rồi thẻ món), quá màn thì cuộn</summary>
         public override Vector2 SheetBox => Tall ? new Vector2(Width, 0) : new Vector2(Width, WH * K + 40);
@@ -63,7 +63,9 @@ namespace LacKiem.Runtime.UI
         /// <summary>Một dòng của tab Bán: đơn thứ I của sạp bot</summary>
         struct Order { public Game.GhLive Bot; public Game.StallOrder O; public int I; public bool Here, Near; public double Dist, Owned; }
 
-        public override void OnOpen(Game g) { base.OnOpen(g); pick = -1; page = 0; next = Time.unscaledTime + 1; sig = Sig(g); }
+        /// <summary>DevShot ("market_dg_chon"): lần mở kế tiếp chọn sẵn dòng này</summary>
+        public static int DevPick = -1;
+        public override void OnOpen(Game g) { base.OnOpen(g); pick = DevPick; DevPick = -1; page = 0; next = Time.unscaledTime + 1; sig = Sig(g); }
         public override void OnClose() { Focus = null; }
 
         void Go(int tab) { Tab = tab; pick = -1; page = 0; Msg = null; Note = null; Host.Refresh(); }
@@ -144,9 +146,25 @@ namespace LacKiem.Runtime.UI
             }
             Footer(w);
             row.Add(w.Root);
-            if (tall) side.style.marginTop = GAP; else side.style.marginLeft = GAP;
-            row.Add(side);
+            if (tall && pick >= 0) Overlay(w, side);
+            else { if (tall) side.style.marginTop = GAP; else side.style.marginLeft = GAP; row.Add(side); }
             Body.Add(row);
+        }
+
+        /// <summary>
+        /// Màn dọc: chạm một dòng thì thẻ món (dòng thuộc tính của đồ, giá, nút trả giá) nổi đè lên bảng, giữa đầu bảng và hàng nút đáy, thấy
+        /// ngay không phải cuộn xuống dưới cửa sổ (chủ dự án 02/01/2027); nút ✕ đóng thẻ, bỏ chọn
+        /// </summary>
+        void Overlay(Jx2Win w, VisualElement side)
+        {
+            side.style.position = Position.Absolute; side.style.left = TX * K; side.style.top = HEAD_Y * K; side.style.width = TW * K;
+            side.style.maxHeight = (FOOT_Y - HEAD_Y - 4) * K; side.style.overflow = Overflow.Hidden; side.style.paddingRight = 44;
+            // Nền đặc hẳn: nền gần đặc của cột thẻ vẫn lộ chữ các dòng bảng phía sau (bản web trộn màu tuyến tính)
+            side.style.backgroundColor = new Color(0.03f, 0.07f, 0.075f, 1);
+            var x = new Button(() => { pick = -1; Msg = null; Note = null; Host.Refresh(); }) { text = "✕" };
+            NoBox(x); x.style.position = Position.Absolute; x.style.right = 6; x.style.top = 6; x.style.width = x.style.height = 32; x.style.fontSize = 18;
+            x.style.color = C("#e9fff4"); x.style.backgroundColor = C("#2f7a70", 0.95f); Radius(x, 16); x.style.unityTextAlign = TextAnchor.MiddleCenter;
+            side.Add(x); w.Root.Add(side);
         }
 
         /// <summary>Nút tab tranh ba khung: khung 2 (sáng nhất) là tab đang chọn; chữ giữa nút</summary>
@@ -261,7 +279,8 @@ namespace LacKiem.Runtime.UI
         void CardInto(VisualElement side, Game g, Item it, string goods)
         {
             float cw = SideW - 22;
-            var col = Ui.Keep(GearUi.ScrollMax(Sheet && Tall ? 640 : WH * K - 150), "market.card", Tab + "|" + pick + "|" + (it != null ? "i" + Js.Num(it.Id) : "g" + goods));
+            // Màn dọc: thẻ nổi trên bảng (Overlay), vùng cuộn thẻ vừa khoảng giữa đầu bảng và hàng nút đáy trừ tên, giá, nút trả giá
+            var col = Ui.Keep(GearUi.ScrollMax(Sheet && Tall ? Mathf.Max(200, (FOOT_Y - HEAD_Y) * K - 170) : WH * K - 150), "market.card", Tab + "|" + pick + "|" + (it != null ? "i" + Js.Num(it.Id) : "g" + goods));
             side.Add(col);
             GearUi.ArtScale = 0.5f;
             try
